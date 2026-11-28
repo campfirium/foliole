@@ -6,6 +6,7 @@ import './companionCaptureViewport.css';
 import { EpubImportReleaseModeChoice } from '../features/import/components/EpubImportReleaseModeChoice';
 import { cn } from '../shared/lib/utils';
 import { useTranslation } from '../shared/localization/LocalizationProvider';
+import type { ChooseEpubSplit } from '../shared/platform/import/selectedEpubImport';
 import { SELECTED_TEXT_IMPORT_ACCEPT, type SelectedImportFile } from '../shared/platform/import/selectedImportFile';
 import {
   AppDialog,
@@ -21,6 +22,7 @@ import {
 import { COMPANION_ANDROID_CAPTURE_BACK_EVENT } from './companionAndroidBackEvent';
 import type { CompanionCaptureTextSaveError, CompanionCaptureTextSaveResult } from './companionCaptureTextController';
 import { companionMobileRailClassName } from './companionCssCompatibility';
+import { CompanionEpubSplitDialog } from './CompanionEpubSplitDialog';
 import { CompanionFileImportNotice } from './CompanionFileImportNotice';
 import { useCompanionCaptureClipboard } from './useCompanionCaptureClipboard';
 import { useCompanionCaptureDraft, type CompanionCaptureOpenChange } from './useCompanionCaptureDraft';
@@ -138,10 +140,24 @@ function resolveCaptureErrorLabel(error: CompanionCaptureTextSaveError | null, t
   return t('companion.capture.error.saveFailed');
 }
 
+function CaptureEpubDialogs({ epubMode, epubSplit, importWarning }: ReturnType<typeof useCompanionCaptureDraft>) {
+  const t = useTranslation();
+  return (
+    <>
+      {epubSplit ? <CompanionEpubSplitDialog key={epubSplit.fileName} question={epubSplit} /> : null}
+      {epubMode.choice && !importWarning ? <EpubImportReleaseModeChoice key={epubMode.choice.fileName}
+        fileName={epubMode.choice.fileName} mobile description={t('companion.capture.import.readingModeDescription')}
+        busy={epubMode.busy} error={epubMode.failed ? t('companion.selection.saveError') : null}
+        onSelect={epubMode.select} onClose={epubMode.close} /> : null}
+    </>
+  );
+}
+
 export function CompanionCaptureSheet(props: {
   draftScope: string;
   onSave(text: string): Promise<CompanionCaptureTextSaveResult>;
-  onImportFile?(files: readonly SelectedImportFile[], signal?: AbortSignal): Promise<CompanionCaptureTextSaveResult>;
+  onImportFile?(files: readonly SelectedImportFile[], signal?: AbortSignal,
+    chooseEpubSplit?: ChooseEpubSplit): Promise<CompanionCaptureTextSaveResult>;
   onClipboardCreated?(nodeId: string): void;
   onOpenChange: CompanionCaptureOpenChange;
   open: boolean;
@@ -190,10 +206,7 @@ export function CompanionCaptureSheet(props: {
         </CaptureSheetViewport>
       </AppDialogPortal>}
     </AppDialog>
-    {state.epubMode.choice && !state.importWarning ? <EpubImportReleaseModeChoice key={state.epubMode.choice.fileName} fileName={state.epubMode.choice.fileName} mobile
-      description={t('companion.capture.import.readingModeDescription')}
-      busy={state.epubMode.busy} error={state.epubMode.failed ? t('companion.selection.saveError') : null}
-      onSelect={state.epubMode.select} onClose={state.epubMode.close} /> : null}
+    <CaptureEpubDialogs {...state} />
     <CompanionFileImportNotice warning={state.importWarning} onClose={state.dismissImportWarning} />
     </>
   );

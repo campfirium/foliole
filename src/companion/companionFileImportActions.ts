@@ -8,6 +8,7 @@ import { runCompanionHistoryMutation } from '../shared/platform/companion/runtim
 import { completeCompanionPdfTextImport } from '../shared/platform/companion/runtime/companionImportedPdfText';
 import { persistCompanionImportedTextWithDb } from '../shared/platform/companion/runtime/companionImportedText';
 import { getIosCompanionDatabaseOwner } from '../shared/platform/companion/runtime/iosCompanionDatabaseBootstrap';
+import { SelectedImportCancelled, type ChooseEpubSplit } from '../shared/platform/import/selectedEpubImport';
 import { prepareSelectedTextImport, type SelectedImportFile, type SelectedImportWarning, type PreparedSelectedFileImport } from '../shared/platform/import/selectedImportFile';
 
 import { assertCaptureParentAvailable, getCompanionCaptureTextErrorCode } from './companionCaptureTextActions';
@@ -16,12 +17,13 @@ import type { CompanionEpubReadingModeChoice } from './useCompanionEpubReadingMo
 import type { useCompanionWorkspaceSync } from './useCompanionWorkspaceSync';
 
 type ImportedFileOutcome = { nodeId: string; importWarning?: SelectedImportWarning; epubReadingMode?: CompanionEpubReadingModeChoice; interrupted?: true }
-  | { error: CompanionCaptureTextSaveError };
+  | { error: CompanionCaptureTextSaveError } | { cancelled: true };
 
 /** Imports the chosen files one after another and refreshes the workspace once for the whole batch. */
 export function createCompanionFileImportHandler(workspace: Pick<ReturnType<typeof useCompanionWorkspaceSync>, 'refreshAfterMutation'>,
   parentNodeId = INBOX_NODE_ID) {
-  return async (selection: SelectedImportFile | readonly SelectedImportFile[], signal?: AbortSignal): Promise<CompanionCaptureTextSaveResult> => {
+  return async (selection: SelectedImportFile | readonly SelectedImportFile[], signal?: AbortSignal,
+    chooseEpubSplit?: ChooseEpubSplit): Promise<CompanionCaptureTextSaveResult> => {
     const files = Array.isArray(selection) ? selection : [selection as SelectedImportFile];
     const owner = getIosCompanionDatabaseOwner();
     const refresh = () => {
@@ -31,14 +33,16 @@ export function createCompanionFileImportHandler(workspace: Pick<ReturnType<type
     const imported: Extract<ImportedFileOutcome, { nodeId: string }>[] = [];
     let firstError: CompanionCaptureTextSaveError | null = null;
     let failedFileCount = 0;
+    let cancelled = false;
     for (const file of files) {
       if (signal?.aborted || owner !== getIosCompanionDatabaseOwner()) break;
-      const outcome = await importSelectedFile(file, parentNodeId, owner, signal);
-      if ('error' in outcome) { failedFileCount += 1; firstError ??= outcome.error; }
+      const outcome = await importSelectedFile(file, parentNodeId, owner, signal, chooseEpubSplit);
+      if ('cancelled' in outcome) cancelled = true;
+      else if ('error' in outcome) { failedFileCount += 1; firstError ??= outcome.error; }
       else imported.push(outcome);
     }
     const last = imported.at(-1);
-    if (!last) return { error: firstError ?? 'save-failed' };
+    if (!last) return cancelled && !firstError ? { cancelled: true } : { error: firstError ?? 'save-failed' };
     const importWarning = imported.find(item => item.importWarning)?.importWarning;
     const epubReadingModes = imported.flatMap(item => item.epubReadingMode ? [item.epubReadingMode] : []);
     const result = { nodeId: last.nodeId, ...(importWarning ? { importWarning } : {}),
@@ -52,14 +56,15 @@ export function createCompanionFileImportHandler(workspace: Pick<ReturnType<type
 }
 
 async function importSelectedFile(file: SelectedImportFile, parentNodeId: string,
-  owner: ReturnType<typeof getIosCompanionDatabaseOwner>, signal: AbortSignal | undefined): Promise<ImportedFileOutcome> {
+  owner: ReturnType<typeof getIosCompanionDatabaseOwner>, signal: AbortSignal | undefined,
+  chooseEpubSplit: ChooseEpubSplit | undefined): Promise<ImportedFileOutcome> {
   const committed = { nodeId: null as string | null };
   let epubReadingMode: CompanionEpubReadingModeChoice | undefined;
   let importWarning: SelectedImportWarning | undefined;
   const outcome = () => ({ nodeId: committed.nodeId!, ...(importWarning ? { importWarning } : {}), ...(epubReadingMode ? { epubReadingMode } : {}) });
   try {
     signal?.throwIfAborted();
-    const prepared = await prepareSelectedTextImport(file, signal);
+    const prepared = await prepareSelectedTextImport(file, signal, chooseEpubSplit);
     importWarning = prepared.importWarning;
     signal?.throwIfAborted();
     const commit = () => persistSelectedFile(prepared, file, parentNodeId, owner, signal, node => {
@@ -73,8 +78,14 @@ async function importSelectedFile(file: SelectedImportFile, parentNodeId: string
       : await publishCompanionImportedFiles(bodyImageFiles(prepared), commit, owner, signal);
     committed.nodeId = node.id;
     if (prepared.pdfSource) await completeCompanionPdfTextImport(prepared.pdfSource, node.id, owner, signal);
+    // A choice made before importing is saved now; if that fails, the book asks again with a retry.
+    if (prepared.epubReleaseMode && epubReadingMode) {
+      try { await epubReadingMode.apply(prepared.epubReleaseMode); epubReadingMode = undefined; }
+      catch { /* keep the pending choice */ }
+    }
     return outcome();
   } catch (error) {
+    if (error instanceof SelectedImportCancelled) return { cancelled: true };
     if (committed.nodeId) return { ...outcome(), interrupted: true };
     return { error: getCompanionCaptureTextErrorCode(error) ?? 'save-failed' };
   }

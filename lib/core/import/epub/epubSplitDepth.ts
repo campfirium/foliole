@@ -147,7 +147,8 @@ function toMergedNode(node: RawBookNode): MergedNode {
 /** Image links grow when stored as attachments, and inline image data shrinks to a link. */
 function fitsOneArticle(node: RawBookNode) {
   const text = node.content.replace(/data:[^)\s"'>]+/g, 'data:');
-  return utf8ByteLength(text) + node.embeddedImages.length * 80 <= TEXT_BODY_MAX_BYTES;
+  // The book topic also gets its title written as a heading above this content.
+  return utf8ByteLength(`# ${node.title}\n\n${text}`) + node.embeddedImages.length * 80 <= TEXT_BODY_MAX_BYTES;
 }
 
 function mergeSubtree(

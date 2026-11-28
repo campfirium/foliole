@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import type { ChooseEpubSplit } from '../shared/platform/import/selectedEpubImport';
 import type { SelectedImportFile, SelectedImportWarning } from '../shared/platform/import/selectedImportFile';
 
 import { clearCaptureBackDraft, persistCaptureBackDraft, readCaptureBackDraft } from './companionCaptureDraftStorage';
 import type { CompanionCaptureTextSaveError, CompanionCaptureTextSaveResult } from './companionCaptureTextController';
 import { useCompanionEpubReadingMode, type CompanionEpubReadingModeChoice } from './useCompanionEpubReadingMode';
+import { useCompanionEpubSplit } from './useCompanionEpubSplit';
 
 function useCaptureDraftState(open: boolean, draftScope: string) {
   const [draft, setDraft] = useState(() => readCaptureBackDraft(draftScope));
@@ -47,7 +49,8 @@ export type CompanionCaptureOpenChange = (open: boolean, reason?: 'saving-draft'
 interface CaptureDraftProps {
   draftScope: string;
   onSave(text: string): Promise<CompanionCaptureTextSaveResult>;
-  onImportFile?(files: readonly SelectedImportFile[], signal?: AbortSignal): Promise<CompanionCaptureTextSaveResult>;
+  onImportFile?(files: readonly SelectedImportFile[], signal?: AbortSignal,
+    chooseEpubSplit?: ChooseEpubSplit): Promise<CompanionCaptureTextSaveResult>;
   onClipboardCreated?(nodeId: string): void;
   onOpenChange: CompanionCaptureOpenChange;
   open: boolean;
@@ -56,6 +59,7 @@ interface CaptureDraftProps {
 export function useCompanionCaptureDraft(props: CaptureDraftProps) {
   const state = useCaptureDraftState(props.open, props.draftScope);
   const epubMode = useCompanionEpubReadingMode();
+  const epubSplit = useCompanionEpubSplit();
   const { draft, error, isSaving, retryRefresh, resetDraft, preserveOnClose, handleDraftChange } = state;
   const handleOpenChange = (open: boolean) => {
     if (!open) resetDraft();
@@ -69,9 +73,9 @@ export function useCompanionCaptureDraft(props: CaptureDraftProps) {
     if (draft.trim()) props.onOpenChange(false, 'preserve-draft');
     else props.onOpenChange(false);
   };
-  const saveText = createCaptureTextSaver(props, state, handleOpenChange, epubMode.offer);
+  const saveText = createCaptureTextSaver(props, state, handleOpenChange, { offerEpubMode: epubMode.offer, askEpubSplit: epubSplit.ask });
   return {
-    epubMode, draft, error, isSaving, isSaved: Boolean(retryRefresh), importWarning: state.importWarning,
+    epubMode, epubSplit: epubSplit.question, draft, error, isSaving, isSaved: Boolean(retryRefresh), importWarning: state.importWarning,
     dismissImportWarning: () => state.setImportWarning(null),
     canSave: (Boolean(retryRefresh) || draft.trim().length > 0) && !isSaving,
     handleDraftChange, handleOpenChange, handleSave: () => saveText(draft, false),
@@ -106,7 +110,10 @@ function createCaptureCompletion(props: CaptureDraftProps, state: ReturnType<typ
 }
 
 function createCaptureTextSaver(props: CaptureDraftProps, state: ReturnType<typeof useCaptureDraftState>,
-  handleOpenChange: (open: boolean) => void, offerEpubMode: (choices: readonly CompanionEpubReadingModeChoice[]) => void) {
+  handleOpenChange: (open: boolean) => void, epub: {
+    offerEpubMode(choices: readonly CompanionEpubReadingModeChoice[]): void;
+    askEpubSplit: ReturnType<typeof useCompanionEpubSplit>['ask'];
+  }) {
   const { draft, retryRefresh, attempt, preserveOnClose, setError, setIsSaving, setRetryRefresh } = state;
   return async (text: string | readonly SelectedImportFile[], clipboard: boolean) => {
     if (attempt.current.busy || (!retryRefresh && typeof text === 'string' && !text.trim())) return;
@@ -115,7 +122,7 @@ function createCaptureTextSaver(props: CaptureDraftProps, state: ReturnType<type
       return;
     }
     const session = attempt.current.session;
-    const complete = createCaptureCompletion(props, state, { session, clipboard, handleOpenChange, offerEpubMode });
+    const complete = createCaptureCompletion(props, state, { session, clipboard, handleOpenChange, offerEpubMode: epub.offerEpubMode });
     attempt.current.busy = true;
     const controller = typeof text === 'string' ? null : new AbortController();
     attempt.current.controller = controller;
@@ -130,10 +137,13 @@ function createCaptureTextSaver(props: CaptureDraftProps, state: ReturnType<type
       let result: CompanionCaptureTextSaveResult | null = null;
       if (retryRefresh) { await retryRefresh(); return; }
       else if (typeof text === 'string') result = await props.onSave(text);
-      else if (props.onImportFile) result = await props.onImportFile(text, controller?.signal);
+      else if (props.onImportFile) {
+        result = await props.onImportFile(text, controller?.signal,
+          (fileName, outlines) => epub.askEpubSplit(fileName, outlines, controller?.signal));
+      }
       if (session !== attempt.current.session) return;
       if (result && 'error' in result) setError(result.error);
-      else if (result?.retryRefresh) {
+      else if (result && 'nodeId' in result && result.retryRefresh) {
         const retry = result.retryRefresh;
         const nodeId = result.nodeId;
         const warning = result.importWarning;

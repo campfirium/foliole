@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import type { EpubImportReleaseMode } from '../../../../lib/core/import/epub/epubReadingMode';
 import type { EpubSplitDepth, EpubSplitOutline } from '../../../../lib/core/import/epub/epubSplitDepth';
-import { useLocalization, type Translate } from '../../../shared/localization/LocalizationProvider';
+import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import {
   AppButton,
   AppDialog,
@@ -17,47 +17,7 @@ import {
 } from '../../../shared/ui';
 
 import { EpubImportReleaseModeOptions } from './EpubImportReleaseModeChoice';
-
-const LEVEL_KEYS = [
-  'desktop.epubImport.split.whole',
-  'desktop.epubImport.split.levelOne',
-  'desktop.epubImport.split.levelTwo',
-  'desktop.epubImport.split.levelThree'
-] as const;
-
-function levelLabel(t: Translate, depth: EpubSplitDepth | null) {
-  return t(depth === null ? 'desktop.epubImport.split.default' : LEVEL_KEYS[depth]);
-}
-
-function OutlineList(props: { autoLabel: string; outline: EpubSplitOutline; label: string; locale: string }) {
-  const numbers = new Intl.NumberFormat(props.locale);
-  return (
-    <ul aria-label={props.label} className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-      {props.outline.rows.map((row, index) => (
-        <li
-          aria-level={row.level}
-          className="flex items-baseline text-[13px] leading-5"
-          key={index}
-        >
-          {Array.from({ length: row.level - 1 }, (_, depth) => (
-            <span aria-hidden className="ml-2 w-3 self-stretch border-l border-border-subtle" key={depth} />
-          ))}
-          <span className={`min-w-0 flex-1 px-1.5 py-1 ${row.level === 1 ? 'font-medium text-foreground' : 'text-foreground/80'}`}>
-            {row.title}
-            {row.autoSplit ? (
-              <span className="ml-2 inline-block rounded border border-border-subtle px-1 text-[11px] font-normal text-foreground/65">
-                {props.autoLabel}
-              </span>
-            ) : null}
-          </span>
-          {row.characters ? (
-            <span className="shrink-0 pr-2 text-[12px] tabular-nums text-foreground/55">{numbers.format(row.characters)}</span>
-          ) : null}
-        </li>
-      ))}
-    </ul>
-  );
-}
+import { EpubOutlineList, epubSplitLevelLabel, epubSplitTooLongTitle } from './epubSplitPresentation';
 
 function ChoicePanel(props: {
   depth: EpubSplitDepth | null;
@@ -74,7 +34,7 @@ function ChoicePanel(props: {
         ariaLabel={t('desktop.epubImport.split.level')}
         className="w-full shrink-0 [&>button]:max-w-none [&>button]:min-w-0 [&>button]:flex-1 [&>button]:px-1"
         onChange={(value) => props.onDepth(props.outlines.find((item) => String(item.depth) === value)?.depth ?? null)}
-        options={props.outlines.map((item) => ({ label: levelLabel(t, item.depth), value: String(item.depth) }))}
+        options={props.outlines.map((item) => ({ label: epubSplitLevelLabel(t, item.depth), value: String(item.depth) }))}
         value={String(props.depth)}
       />
       {props.warning ? (
@@ -131,11 +91,7 @@ export function EpubImportSplitDialog(props: {
   const [splitDepth, setSplitDepth] = useState<EpubSplitDepth | null>(null);
   const [confirming, setConfirming] = useState<EpubImportReleaseMode | null>(null);
   const outline = props.outlines.find((item) => item.depth === splitDepth) ?? props.outlines[0];
-  const tooLong = outline?.rows.some((row) => row.autoSplit)
-    ? t(splitDepth === 0 ? 'desktop.epubImport.split.tooLongWhole' : 'desktop.epubImport.split.tooLong', {
-      level: levelLabel(t, splitDepth)
-    })
-    : null;
+  const tooLong = epubSplitTooLongTitle(t, outline, splitDepth);
   return (
     <AppDialog onOpenChange={(open) => (open ? undefined : props.onClose())} open>
       <AppDialogPortal>
@@ -149,7 +105,7 @@ export function EpubImportSplitDialog(props: {
             <section className="flex min-h-0 flex-col border-r border-[var(--app-floating-divider-color)]">
               <h3 className="px-6 pb-2 pt-4 text-[12px] text-foreground/55">{t('desktop.epubImport.split.structure')}</h3>
               {outline ? (
-                <OutlineList autoLabel={t('desktop.epubImport.split.autoTag')}
+                <EpubOutlineList autoLabel={t('desktop.epubImport.split.autoTag')}
                   label={t('desktop.epubImport.split.structure')} locale={locale} outline={outline} />
               ) : null}
             </section>

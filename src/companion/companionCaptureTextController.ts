@@ -14,6 +14,8 @@ export type CompanionCaptureTextSaveError = 'empty' | 'inbox-unavailable' | 'tar
 
 export type CompanionCaptureTextSaveResult =
   | { error: CompanionCaptureTextSaveError }
+  /** Every selected book was cancelled, so nothing was written. */
+  | { cancelled: true }
   | {
     nodeId: string;
     retryRefresh?: () => Promise<unknown>;

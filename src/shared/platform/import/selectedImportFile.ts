@@ -6,7 +6,7 @@ import { formatImportImageDegradation, isUnmanagedImportImage } from '../../../.
 import { rewriteImportedImageReferences } from '../../../../lib/core/import/importImageReferences';
 import { readTextFileImportPayload } from '../../../../lib/core/import/textFilePayload';
 
-import type { prepareSelectedEpubImport } from './selectedEpubImport';
+import type { ChooseEpubSplit, prepareSelectedEpubImport } from './selectedEpubImport';
 import { prepareSelectedPdfImport } from './selectedPdfImport';
 
 export type SelectedImportFile = Pick<File, 'name' | 'arrayBuffer'>;
@@ -15,16 +15,18 @@ export const SELECTED_TEXT_IMPORT_ACCEPT = '.txt,.md,.markdown,.html,.htm,.pdf,.
 export type PreparedSelectedFileImport = PreparedImportRecord & {
   importWarning?: SelectedImportWarning;
   epubBook?: Awaited<ReturnType<typeof prepareSelectedEpubImport>>['epubBook'];
+  epubReleaseMode?: Awaited<ReturnType<typeof prepareSelectedEpubImport>>['epubReleaseMode'];
   pdfSource?: { bytes: Uint8Array; storageKey: string };
   inlineImageFiles?: { bytes: Uint8Array; storageKey: string }[];
 };
 
 /** File objects grant access to the selected bytes, never to an adjacent directory. */
-export async function prepareSelectedTextImport(file: SelectedImportFile, signal?: AbortSignal): Promise<PreparedSelectedFileImport> {
+export async function prepareSelectedTextImport(file: SelectedImportFile, signal?: AbortSignal,
+  chooseEpubSplit?: ChooseEpubSplit): Promise<PreparedSelectedFileImport> {
   const kind = resolveImportFileKind(file.name.slice(file.name.lastIndexOf('.')));
   const bytes = new Uint8Array(await file.arrayBuffer());
   signal?.throwIfAborted();
-  if (kind === 'epub') return (await import('./selectedEpubImport')).prepareSelectedEpubImport(bytes, file.name, signal);
+  if (kind === 'epub') return (await import('./selectedEpubImport')).prepareSelectedEpubImport(bytes, file.name, signal, chooseEpubSplit);
   if (kind === 'pdf') return prepareSelectedPdfImport(bytes, file.name);
   const payload = readTextFileImportPayload(bytes, kind);
   const source = createPreparedDesktopTextImport({
