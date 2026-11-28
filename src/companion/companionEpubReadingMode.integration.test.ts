@@ -34,13 +34,14 @@ it('persists the sequential source preference and one released topic through lib
   const result = await importBook();
   await result.choice.apply('sequential');
   expect(await loadCompanionWorkspaceNode(result.nodeId)).toHaveProperty('sequentialReadingEnabled', true);
-  expect(states()).toEqual([{ title: 'First section', state: 'locked' }, { title: 'Part One', state: 'active' }, { title: 'Second section', state: 'locked' }]);
+  // The title-only "Part One" topic is empty, so it never enters the queue.
+  expect(states()).toEqual([{ title: 'First section', state: 'active' }, { title: 'Second section', state: 'locked' }]);
   const snapshot = (await loadCompanionWorkspaceSyncState()).workspace_snapshot!;
   expect(snapshot.nodesById[result.nodeId]!.sequentialReadingEnabled).toBe(true);
   const { db } = await reopenSearchLibrary(library.root, '2026-11-03T10:00:00Z');
   expect(await loadCompanionWorkspaceNode(result.nodeId)).toHaveProperty('sequentialReadingEnabled', true);
   expect(db.prepare("SELECT count(*) AS count FROM node_reading WHERE state='active'").get()).toEqual({ count: 1 });
-  expect(db.prepare("SELECT count(*) AS count FROM node_reading WHERE state='locked'").get()).toEqual({ count: 2 });
+  expect(db.prepare("SELECT count(*) AS count FROM node_reading WHERE state='locked'").get()).toEqual({ count: 1 });
 });
 it('makes all topics available in free mode while preserving prior progress and intervals', async () => {
   const result = await importBook();
@@ -109,12 +110,12 @@ it.each(['sequential', 'free'] as const)('continues through the imported chapter
   const historyKey = 'flow_history:epub-continue';
   const readSnapshot = async () => (await loadCompanionWorkspaceSyncState()).workspace_snapshot!;
   const initial = await readSnapshot();
-  const part = findNextSequentialReadingTopic({ ...initial, currentNodeId: result.nodeId })!;
-  expect(initial.nodesById[part]!.title).toBe('Part One');
-  let { session } = await openCompanionDailyFlow({ now, mode, preferredNodeId: part });
-  expect(session.currentNodeId).toBe(part);
+  const first = findNextSequentialReadingTopic({ ...initial, currentNodeId: result.nodeId })!;
+  expect(initial.nodesById[first]!.title).toBe('First section');
+  let { session } = await openCompanionDailyFlow({ now, mode, preferredNodeId: first });
+  expect(session.currentNodeId).toBe(first);
   const engine = await getCompanionReadIntents();
-  for (const title of ['First section', 'Second section']) {
+  for (const title of ['Second section']) {
     const before = await readSnapshot();
     const nextTopicId = findNextSequentialReadingTopic({ ...before, currentNodeId: session.currentNodeId! })!;
     expect(before.nodesById[nextTopicId]!.title).toBe(title);
