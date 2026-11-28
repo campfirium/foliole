@@ -92,6 +92,7 @@ it('previews both split choices and writes one article per first-level entry wit
   const { outlines } = await loadEpubPreview(source(filePath));
   expect(outlines?.map((outline) => [outline.depth, outline.rows.map((row) => row.title)])).toEqual([
     [null, ['Part One', 'Chapter 1', 'Chapter 2']],
+    [0, ['Split Book']],
     [1, ['Part One']]
   ]);
   expect(readTopics()).toEqual([]);
@@ -108,4 +109,56 @@ it('previews both split choices and writes one article per first-level entry wit
   expect(body.indexOf('## Chapter 2')).toBeLessThan(body.indexOf('Second body.'));
   const attachments = [...body.matchAll(/!\[(?:first|second)\]\((asset:\/\/[^)\s]+)\)/g)].map((match) => match[1]);
   expect(new Set(attachments).size).toBe(2);
+});
+
+it('writes the whole book as the body of the book topic', async () => {
+  const result = await runEpubImport(source(await writeNestedEpub()), '2026-11-29T00:00:00.000Z', {
+    sequentialReadingMode: 'sequential',
+    splitDepth: 0
+  });
+
+  expect([result.resultStatus, result.degradedReason]).toEqual(['imported', null]);
+  const topics = readTopics();
+  expect(topics.map((topic) => topic.title)).toEqual(['Split Book']);
+  const body = topics[0]?.content ?? '';
+  for (const [before, after] of [['## Part One', 'Part intro.'], ['Part intro.', '### Chapter 1'], ['First body.', '### Chapter 2']]) {
+    expect(body.indexOf(before!)).toBeGreaterThanOrEqual(0);
+    expect(body.indexOf(before!)).toBeLessThan(body.indexOf(after!));
+  }
+  expect([...body.matchAll(/\(asset:\/\//g)]).toHaveLength(2);
+});
+
+/** One page per contents level, each entry nested inside the previous one. */
+async function writeLeveledEpub(levels: number) {
+  const pages = Array.from({ length: Math.max(levels, 2) }, (_, index) => `c${index}`);
+  const nav = Array.from({ length: levels }, (_, index) => levels - 1 - index)
+    .reduce((inner, index) => `<ol><li><a href="c${index}.xhtml">C${index}</a>${inner}</li></ol>`, '');
+  const entries = [
+    { name: 'mimetype', content: 'application/epub+zip' },
+    {
+      name: 'META-INF/container.xml',
+      content: '<?xml version="1.0"?><container version="1.0"><rootfiles><rootfile full-path="book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'
+    },
+    {
+      name: 'book.opf',
+      content: `<?xml version="1.0"?><package version="3.0" xmlns:dc="http://purl.org/dc/elements/1.1/"><metadata><dc:title>Leveled</dc:title></metadata><manifest>${levels ? '<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>' : ''}${pages.map((name) => `<item id="${name}" href="${name}.xhtml" media-type="application/xhtml+xml"/>`).join('')}</manifest><spine>${pages.map((name) => `<itemref idref="${name}"/>`).join('')}</spine></package>`
+    },
+    ...(levels ? [{ name: 'nav.xhtml', content: page(`<nav epub:type="toc">${nav}</nav>`) }] : []),
+    ...pages.map((name) => ({ name: `${name}.xhtml`, content: page(`<h1>${name.toUpperCase()}</h1><p>Body.</p>`) }))
+  ];
+  const filePath = path.join(tempRoot, `levels-${levels}.epub`);
+  await fs.writeFile(filePath, createTestZip(entries.map((entry) => ({ ...entry, compression: 'store' as const }))));
+  return filePath;
+}
+
+it.each([
+  [0, undefined],
+  [1, [null, 0]],
+  [2, [null, 0, 1]],
+  [3, [null, 0, 1, 2]],
+  [4, [null, 0, 1, 2, 3]]
+])('offers the split choices that a contents list with %i levels can change', async (levels, depths) => {
+  const { outlines } = await loadEpubPreview(source(await writeLeveledEpub(levels)));
+
+  expect(outlines?.map((outline) => outline.depth)).toEqual(depths);
 });

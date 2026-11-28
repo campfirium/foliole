@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
+import type { EpubSplitDepth } from '../../../lib/core/import/epub/epubSplitDepth';
 import type { RuntimeImportedTextFile } from '../../shared/platform/importExecutionRuntimeRepository';
 
 import {
@@ -17,7 +18,7 @@ interface EpubImportReleaseModeDialogSnapshot {
 
 export interface EpubImportChoice {
   mode: EpubImportReleaseMode;
-  splitDepth: 1 | null;
+  splitDepth: EpubSplitDepth | null;
 }
 
 interface PendingSelection extends EpubImportReleaseModeDialogSnapshot {
@@ -107,7 +108,7 @@ function toSnapshot(selection: PendingSelection): EpubImportReleaseModeDialogSna
   };
 }
 
-export function closeEpubImportReleaseModeDialog(mode: EpubImportReleaseMode | null, splitDepth: 1 | null = null) {
+export function closeEpubImportReleaseModeDialog(mode: EpubImportReleaseMode | null, splitDepth: EpubSplitDepth | null = null) {
   const selection = currentSelection;
   if (!selection) return;
   currentSelection = null;

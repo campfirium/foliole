@@ -1,18 +1,26 @@
+import { TEXT_BODY_MAX_BYTES, utf8ByteLength } from '../../nodes/textBodyBudget.js';
 import type { PreparedImportEmbeddedImage } from '../contract.js';
 import { collectMarkdownImageReferences, parseMarkdownImageTarget } from '../markdownImageReferences.js';
 
 import type { RawBookNode } from './epubImportTree.js';
 import { normalizeSectionTitle } from './epubTitleOnlyContent.js';
 
+/** 0 keeps the whole book as one article; otherwise nothing is split below that contents level. */
+export type EpubSplitDepth = 0 | 1 | 2 | 3;
+
+export const EPUB_SPLIT_DEPTHS: readonly EpubSplitDepth[] = [0, 1, 2, 3];
+
 export interface EpubOutlineRow {
+  /** Too long for one article at the chosen level, so it stays split one level further. */
+  autoSplit?: boolean;
   characters: number;
   level: number;
   title: string;
 }
 
-/** `depth: null` is the default split; otherwise nothing is split below that contents level. */
+/** `depth: null` is the default split. */
 export interface EpubSplitOutline {
-  depth: 1 | null;
+  depth: EpubSplitDepth | null;
   rows: EpubOutlineRow[];
 }
 
@@ -136,36 +144,105 @@ function toMergedNode(node: RawBookNode): MergedNode {
   };
 }
 
-/** Folds every node deeper than `depth` into its ancestor at that depth, keeping the reading order. */
+/** Image links grow when stored as attachments, and inline image data shrinks to a link. */
+function fitsOneArticle(node: RawBookNode) {
+  const text = node.content.replace(/data:[^)\s"'>]+/g, 'data:');
+  return utf8ByteLength(text) + node.embeddedImages.length * 80 <= TEXT_BODY_MAX_BYTES;
+}
+
+function mergeSubtree(
+  node: RawBookNode,
+  descendants: readonly RawBookNode[],
+  paths: ReadonlyMap<string, string[]>,
+  renameImage: RenameImage
+): RawBookNode {
+  const target = toMergedNode(node);
+  const level = paths.get(node.key)?.length ?? 1;
+  for (const descendant of descendants) {
+    const distance = (paths.get(descendant.key)?.length ?? level) - level;
+    appendSection(target, descendant, Math.min(6, distance + 1), renameImage);
+  }
+  return {
+    content: target.parts.filter(Boolean).join('\n\n'),
+    degradedReason: [...target.reasons].join('; ') || null,
+    embeddedImages: [...target.images.values()],
+    key: node.key,
+    parentKey: node.parentKey,
+    title: node.title
+  };
+}
+
+/**
+ * Folds everything below `depth` into its ancestor at that depth, keeping the reading order. A branch
+ * too long for one article keeps its next level and is folded there instead.
+ */
 export function collapseEpubNodes(input: {
   depth: number;
   nodes: readonly RawBookNode[];
   renameImage?: RenameImage;
-}): RawBookNode[] {
+}): { autoSplit: Set<string>; nodes: RawBookNode[] } {
   const renameImage = input.renameImage ?? ((image, destination) => ({ ...image, destination }));
   const paths = nodeLevels(input.nodes);
-  const byKey = new Map(input.nodes.map((node) => [node.key, node]));
-  const merged = new Map<string, MergedNode>();
+  const descendants = new Map<string, RawBookNode[]>();
   for (const node of input.nodes) {
-    const path = paths.get(node.key) ?? [];
-    const ancestor = path.length > input.depth ? byKey.get(path[input.depth - 1] ?? '') : undefined;
-    if (!ancestor) continue;
-    const target = merged.get(ancestor.key) ?? toMergedNode(ancestor);
-    merged.set(ancestor.key, target);
-    appendSection(target, node, Math.min(6, path.length - input.depth + 1), renameImage);
+    for (const ancestor of (paths.get(node.key) ?? []).slice(0, -1)) {
+      const list = descendants.get(ancestor) ?? [];
+      list.push(node);
+      descendants.set(ancestor, list);
+    }
   }
-  return input.nodes.filter((node) => (paths.get(node.key)?.length ?? 0) <= input.depth).map((node) => {
-    const target = merged.get(node.key);
-    if (!target) return node;
-    return {
-      content: target.parts.filter(Boolean).join('\n\n'),
-      degradedReason: [...target.reasons].join('; ') || null,
-      embeddedImages: [...target.images.values()],
-      key: node.key,
-      parentKey: node.parentKey,
-      title: node.title
-    };
+  const absorbed = new Set<string>();
+  const autoSplit = new Set<string>();
+  const merged = new Map<string, RawBookNode>();
+  // Parents precede their children in the list, so a branch is decided before anything below it.
+  for (const node of input.nodes) {
+    const below = descendants.get(node.key);
+    if (!below || absorbed.has(node.key) || (paths.get(node.key)?.length ?? 0) < input.depth) continue;
+    const candidate = mergeSubtree(node, below, paths, renameImage);
+    if (!fitsOneArticle(candidate)) {
+      autoSplit.add(node.key);
+      continue;
+    }
+    merged.set(node.key, candidate);
+    for (const item of below) absorbed.add(item.key);
+  }
+  return {
+    autoSplit,
+    nodes: input.nodes.filter((node) => !absorbed.has(node.key)).map((node) => merged.get(node.key) ?? node)
+  };
+}
+
+const WHOLE_BOOK_KEY = 'whole-book';
+
+/** The book topic takes part only in the whole-book choice, where it receives every chapter. */
+export function splitEpubBook(input: {
+  book: Pick<RawBookNode, 'content' | 'degradedReason' | 'embeddedImages' | 'title'>;
+  depth: EpubSplitDepth;
+  nodes: readonly RawBookNode[];
+  renameImage?: RenameImage;
+}) {
+  const root: RawBookNode = { ...input.book, key: WHOLE_BOOK_KEY, parentKey: null };
+  const whole = input.depth === 0;
+  const result = collapseEpubNodes({
+    depth: whole ? 1 : input.depth,
+    nodes: whole
+      ? [root, ...input.nodes.map((node) => ({
+        content: node.content, degradedReason: node.degradedReason, embeddedImages: node.embeddedImages,
+        key: node.key, parentKey: node.parentKey ?? WHOLE_BOOK_KEY, title: node.title
+      }))]
+      : input.nodes,
+    ...(input.renameImage ? { renameImage: input.renameImage } : {})
   });
+  if (!whole) return { autoSplit: result.autoSplit, nodes: result.nodes, root };
+  const [mergedRoot = root, ...rest] = result.nodes;
+  return {
+    autoSplit: result.autoSplit,
+    nodes: rest.map((node) => node.parentKey === WHOLE_BOOK_KEY
+      ? { content: node.content, degradedReason: node.degradedReason, embeddedImages: node.embeddedImages,
+        key: node.key, parentKey: null, title: node.title }
+      : node),
+    root: mergedRoot
+  };
 }
 
 /** Characters a reader sees: Markdown marks, link targets, images and spacing are not counted. */
@@ -189,7 +266,10 @@ export function countReadableCharacters(markdown: string) {
 }
 
 /** Rows in topic-tree order: each node is followed by its children. */
-export function describeEpubOutline(nodes: readonly RawBookNode[]): EpubOutlineRow[] {
+export function describeEpubOutline(
+  nodes: readonly RawBookNode[],
+  autoSplit: ReadonlySet<string> = new Set()
+): EpubOutlineRow[] {
   const children = new Map<string | null, RawBookNode[]>();
   for (const node of nodes) {
     const siblings = children.get(node.parentKey) ?? [];
@@ -199,7 +279,10 @@ export function describeEpubOutline(nodes: readonly RawBookNode[]): EpubOutlineR
   const rows: EpubOutlineRow[] = [];
   const visit = (parentKey: string | null, level: number) => {
     for (const node of children.get(parentKey) ?? []) {
-      rows.push({ characters: countReadableCharacters(node.content), level, title: node.title });
+      rows.push({
+        ...(autoSplit.has(node.key) ? { autoSplit: true } : {}),
+        characters: countReadableCharacters(node.content), level, title: node.title
+      });
       visit(node.key, level + 1);
     }
   };

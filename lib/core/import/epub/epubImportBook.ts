@@ -22,6 +22,8 @@ import { readEpubToc } from './epubToc.js';
 
 
 export interface RawEpubBook {
+  /** The book lists its own contents; without that, topics are one per page and there is nothing to choose. */
+  hasContents: boolean;
   nodes: RawBookNode[];
   rootContent: string;
   rootDegradedReason: string | null;
@@ -93,6 +95,7 @@ export async function buildRawEpubBook(entries: EpubBookEntries, sourceName: str
   );
 
   const book = {
+    hasContents: toc.length > 0,
     nodes: buildBookNodes({ chapters: nodes, coverHrefs: builtSpine.coverHrefs, navigationHrefs, toc, storeNode }),
     rootContent: rootCover?.content ?? '',
     rootDegradedReason: appendReason(rootCover?.degradedReason ?? null, healthReason),

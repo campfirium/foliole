@@ -7,6 +7,7 @@ import { attachStagedEpubText, createFileBackedEpubImage, epubImageFilePath, sta
 type StagedImage = Omit<PreparedImportEmbeddedImage, 'bytes'> & { filePath: string };
 type StagedNode = Omit<RawBookNode, 'content' | 'embeddedImages'> & { contentPath: string; embeddedImages: StagedImage[] };
 export interface StagedEpubBook {
+  hasContents: boolean;
   nodes: StagedNode[];
   rootContentPath: string;
   rootDegradedReason: string | null;
@@ -22,6 +23,7 @@ function stageImage(image: PreparedImportEmbeddedImage): StagedImage {
 
 export function serializeStagedEpubBook(book: RawEpubBook): StagedEpubBook {
   return {
+    hasContents: book.hasContents,
     nodes: book.nodes.map((node) => ({
       contentPath: stagedEpubTextPath(node, 'content'),
       degradedReason: node.degradedReason, embeddedImages: node.embeddedImages.map(stageImage),
@@ -38,7 +40,7 @@ export function hydrateStagedEpubBook(staged: StagedEpubBook): RawEpubBook {
   const nodes = staged.nodes.map(({ contentPath, embeddedImages, ...node }) =>
     attachStagedEpubText({ ...node, content: '', embeddedImages: embeddedImages.map(reviveImage) }, 'content', contentPath));
   return attachStagedEpubText({
-    nodes, rootContent: '', rootDegradedReason: staged.rootDegradedReason,
+    hasContents: staged.hasContents, nodes, rootContent: '', rootDegradedReason: staged.rootDegradedReason,
     rootEmbeddedImages: staged.rootEmbeddedImages.map(reviveImage), title: staged.title
   }, 'rootContent', staged.rootContentPath);
 }

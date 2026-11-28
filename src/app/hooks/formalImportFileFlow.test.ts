@@ -205,3 +205,14 @@ it('writes nothing for a cancelled nested EPUB and still imports the next one', 
   expect(runRuntimeTextFileImport.mock.calls.map((call) => call[2])).toEqual([{ filePath: '/tmp/second.epub' }]);
   expect(setNodeSequentialReading.mock.calls).toEqual([['second', false]]);
 });
+
+it('passes the whole-book choice, which is depth zero, to the import', async () => {
+  selectRuntimeImportTextFile.mockResolvedValue([nestedBook('book')]);
+  requestEpubImportChoice.mockResolvedValue({ mode: 'free', splitDepth: 0 });
+
+  await runFormalImportFileFlow();
+
+  expect(runRuntimeTextFileImport).toHaveBeenCalledWith(undefined, undefined, {
+    epubSplitDepth: 0, filePath: '/tmp/book.epub'
+  });
+});

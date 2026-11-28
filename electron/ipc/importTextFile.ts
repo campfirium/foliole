@@ -3,6 +3,7 @@ import path from 'node:path';
 import { dialog, type BrowserWindow, type OpenDialogOptions } from 'electron';
 
 import type { PersistedImportRecord } from '../../lib/core/import/contract.js';
+import { EPUB_SPLIT_DEPTHS } from '../../lib/core/import/epub/epubSplitDepth.js';
 import type {
   NativeImportedTextFile,
   NativeTextImportArgs,
@@ -84,7 +85,8 @@ export async function runImportForFilePath(filePath: string, args?: NativeTextIm
     if (source.kind === 'epub') {
       return toNativeTextImportResult(
         await runEpubImport(source, importedAt, {
-          ...(args?.epub_split_depth === 1 ? { splitDepth: args.epub_split_depth } : {}),
+          ...(args?.epub_split_depth !== undefined && EPUB_SPLIT_DEPTHS.includes(args.epub_split_depth)
+            ? { splitDepth: args.epub_split_depth } : {}),
           ...(args?.sequential_reading_mode === 'free' || args?.sequential_reading_mode === 'sequential'
             ? { sequentialReadingMode: args.sequential_reading_mode }
             : {})

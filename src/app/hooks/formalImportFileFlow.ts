@@ -47,7 +47,7 @@ export async function runFormalImportFileFlow(options: FormalImportFileFlowOptio
     if (selectedFile.epubOutlines && !choice) continue;
     const result = await runRuntimeTextFileImport(undefined, undefined, {
       filePath: selectedFile.filePath,
-      ...(choice?.splitDepth ? { epubSplitDepth: choice.splitDepth } : {})
+      ...(choice && choice.splitDepth !== null ? { epubSplitDepth: choice.splitDepth } : {})
     });
     if (!result) continue;
     lastResult = result;

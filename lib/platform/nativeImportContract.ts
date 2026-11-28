@@ -7,7 +7,7 @@ export type NativeDirectoryImportConsumePolicy = 'archive' | 'clear' | 'keep';
 
 export interface NativeTextImportArgs {
   file_path?: string;
-  epub_split_depth?: 1;
+  epub_split_depth?: import('../core/import/epub/epubSplitDepth.js').EpubSplitDepth;
   highlight_policy?: NativeImportHighlightPolicy;
   sequential_reading_mode?: 'free' | 'sequential';
   target_parent_node_id?: string;

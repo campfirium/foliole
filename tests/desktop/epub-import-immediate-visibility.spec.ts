@@ -32,7 +32,8 @@ async function importEpub(
 ) {
   await installEpubSelection(desktopApp, fixturePath);
   await desktopWindow.getByRole('button', { name: 'Import', exact: true }).click();
-  const modeDialog = desktopWindow.getByRole('dialog', { name: 'Choose reading mode' });
+  // A book with a contents list asks before it is written; one without asks afterwards.
+  const modeDialog = desktopWindow.getByRole('dialog', { name: /^(Choose reading mode|Import EPUB)/ });
   await expect(modeDialog).toBeVisible();
   await modeDialog.getByRole('button', { name: new RegExp(`^${modeName}`) }).click();
   await expect(modeDialog).toBeHidden();

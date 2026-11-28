@@ -29,3 +29,27 @@ it('shows the structure each split level produces and returns the chosen level w
   fireEvent.click(screen.getByRole('button', { name: /Sequential reading/ }));
   expect(onSelect).toHaveBeenCalledWith('sequential', 1);
 });
+
+it('marks what is too long and asks once more before importing it', () => {
+  const onSelect = vi.fn();
+  const long = [
+    { depth: null, rows: [{ characters: 1, level: 1, title: 'Part' }] },
+    { depth: 0 as const, rows: [{ autoSplit: true, characters: 0, level: 1, title: 'Book' }] }
+  ];
+  render(
+    <LocalizationProvider>
+      <EpubImportSplitDialog fileName="book.epub" onClose={() => undefined} onSelect={onSelect} outlines={long} />
+    </LocalizationProvider>
+  );
+
+  fireEvent.click(screen.getByRole('radio', { name: 'Whole book' }));
+  expect(screen.getByRole('listitem').textContent).toBe('BookSplit automatically');
+  expect(screen.getByRole('status').textContent).toContain('Too long for a single Topic.');
+
+  fireEvent.click(screen.getByRole('button', { name: /Free reading/ }));
+  expect(onSelect).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Choose again' }));
+  fireEvent.click(screen.getByRole('button', { name: /Free reading/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Import anyway' }));
+  expect(onSelect).toHaveBeenCalledWith('free', 0);
+});

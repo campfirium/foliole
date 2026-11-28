@@ -73,10 +73,15 @@ test('imports a mixed batch past a failed text file and keeps each EPUB reading 
   await expect.poll(() => desktopWindow.evaluate(async () => {
     const overview = await window.electronAPI!.invoke('load_import_overview', {});
     return overview.recent_runs.filter((run) => run.source_name.startsWith('batch-')).length;
+  })).toBe(3);
+  // The last book has a contents list, so it asks before it is written.
+  const splitDialog = desktopWindow.getByRole('dialog', { name: /^Import EPUB/ });
+  await splitDialog.getByRole('button', { name: /^Free reading/ }).click();
+  await expect(splitDialog).toBeHidden();
+  await expect.poll(() => desktopWindow.evaluate(async () => {
+    const overview = await window.electronAPI!.invoke('load_import_overview', {});
+    return overview.recent_runs.filter((run) => run.source_name.startsWith('batch-')).length;
   })).toBe(4);
-  await expect(modeDialog).toBeVisible();
-  await modeDialog.getByRole('button', { name: /^Free reading/ }).click();
-  await expect(modeDialog).toBeHidden();
   for (const reload of [false, true]) {
     if (reload) {
       await desktopWindow.reload();
