@@ -50,27 +50,50 @@ export function loadDesktopReadingResume(driver: DatabaseDriver, nodeId: string,
     offset: readReadingResumeOffset(state, contentHash) ?? null };
 }
 
+function readLocalActor(driver: DatabaseDriver) {
+  const device = driver.queryOne<{ local_device_identity_key: string }>(
+    "SELECT local_device_identity_key FROM sync_group_local_state WHERE singleton_id = 1 AND state = 'active'"
+  )?.local_device_identity_key ?? loadStandaloneDeviceUuid(driver);
+  const epoch = readLibraryEpoch(driver);
+  return device && epoch ? { actor: JSON.stringify([device, epoch]), epoch } : null;
+}
+
+function writeResumeState(driver: DatabaseDriver, nodeId: string, next: ReturnType<typeof advanceReadingResume>,
+  hostName: string, updatedAt: string) {
+  driver.execute(WRITE_READING_RESUME_SQL, [nodeId, JSON.stringify(next)]);
+  upsertSyncObjectState(driver, {
+    objectType: 'node_reading_resume', objectId: nodeId,
+    contentHash: computeSyncContentHash('node_reading_resume', next),
+    lastModifiedByHostName: hostName, updatedAt, syncDirty: true
+  });
+}
+
+/** Records the saved position again for a body rewritten by a migration, including a trashed one. */
+export function carryDesktopReadingResume(driver: DatabaseDriver, input: {
+  nodeId: string; previousHash: string; nextHash: string; mapOffset: (offset: number) => number;
+  hostName: string; updatedAt: string;
+}) {
+  const state = readResumeState(driver, input.nodeId);
+  const offset = readReadingResumeOffset(state, input.previousHash);
+  const local = readLocalActor(driver);
+  if (offset === undefined || !local) return;
+  writeResumeState(driver, input.nodeId,
+    advanceReadingResume(state, input.nextHash, local.actor, input.mapOffset(offset)), input.hostName, input.updatedAt);
+}
+
 export function saveDesktopReadingResume(
   driver: DatabaseDriver,
   input: { offset: number; context: NativeReadingResumeContext; hostName: string; updatedAt: string }
 ) {
   const { context, offset } = input;
   if (readContentHash(driver, context.nodeId, context.pdfAttachmentId) !== context.contentHash) return;
-  const device = driver.queryOne<{ local_device_identity_key: string }>(
-    "SELECT local_device_identity_key FROM sync_group_local_state WHERE singleton_id = 1 AND state = 'active'"
-  )?.local_device_identity_key ?? loadStandaloneDeviceUuid(driver);
-  const epoch = readLibraryEpoch(driver);
-  if (!device || epoch !== context.libraryEpoch) return;
-  const actor = JSON.stringify([device, epoch]);
+  const local = readLocalActor(driver);
+  if (!local || local.epoch !== context.libraryEpoch) return;
+  const { actor } = local;
   const state = readResumeState(driver, context.nodeId);
   const own = state?.positions.find(([content, value]) => content === context.contentHash &&
     value.actor === actor && value.clock[actor]! > (context.clock[actor] ?? 0))?.[1];
   if ((own?.offset ?? context.offset) === offset) return;
   const next = advanceReadingResume(state, context.contentHash, actor, offset, context.clock);
-  driver.execute(WRITE_READING_RESUME_SQL, [context.nodeId, JSON.stringify(next)]);
-  upsertSyncObjectState(driver, {
-    objectType: 'node_reading_resume', objectId: context.nodeId,
-    contentHash: computeSyncContentHash('node_reading_resume', next),
-    lastModifiedByHostName: input.hostName, updatedAt: input.updatedAt, syncDirty: true
-  });
+  writeResumeState(driver, context.nodeId, next, input.hostName, input.updatedAt);
 }

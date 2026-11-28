@@ -4,6 +4,8 @@ import { migrateLegacyAttachmentReferences } from './legacyAttachmentReferenceMi
 import { migrateLegacyBodyConsistency } from './legacyBodyConsistencyMigration.js';
 import { seedLegacyResourceAvailability } from './legacyResourceAvailability.js';
 import { migrateOrphanedInactiveReadingState } from './orphanedReadingStateMigration.js';
+import { migrateStoredDataImages } from './storedDataImageMigration.js';
+import { storedDataImageMigrationTarget } from './storedDataImageMigrationVersion.js';
 
 export interface DesktopLibraryUpgradeInput {
   assetsDir: string;
@@ -24,4 +26,8 @@ export function runDesktopLibraryDataUpgrade(connection: Pick<DatabaseConnection
   prepareLegacyAttachmentFiles(input.assetsDir, input.attachmentTargets);
   migrateLegacyAttachmentReferences(connection, input.attachmentTargets, input.hostName);
   if (input.version < 141) seedLegacyResourceAvailability(connection.sqlite, input.assetsDir);
+  const dataImageTarget = storedDataImageMigrationTarget();
+  if (!input.fresh && dataImageTarget !== null && input.version < dataImageTarget) {
+    migrateStoredDataImages(connection, input);
+  }
 }

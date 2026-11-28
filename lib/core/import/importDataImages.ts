@@ -23,13 +23,13 @@ export interface ImportDataImage {
   storageKey: string;
 }
 
-interface Replacement {
+export interface TextReplacement {
   from: number;
   to: number;
   text: string;
 }
 
-function decodeImage(destination: string): ImportDataImage | null {
+export function decodeDataImage(destination: string): ImportDataImage | null {
   const url = normalizeSafeMarkdownDataImageUrl(destination);
   if (!url) return null;
   const payload = url.slice(url.indexOf(',') + 1);
@@ -46,7 +46,7 @@ function decodeImage(destination: string): ImportDataImage | null {
   return storageKey ? { bytes, hash, mimeType, storageKey } : null;
 }
 
-function applyReplacements(content: string, replacements: Replacement[]) {
+export function applyTextReplacements(content: string, replacements: TextReplacement[]) {
   let next = '';
   let cursor = 0;
   for (const replacement of replacements) {
@@ -54,6 +54,10 @@ function applyReplacements(content: string, replacements: Replacement[]) {
     cursor = replacement.to;
   }
   return next + content.slice(cursor);
+}
+
+export function dataImageResourceReference(storageKey: string): NodeResourceReference {
+  return { storage_key: storageKey, original_name: `inline-image${storageKey.slice(storageKey.lastIndexOf('.'))}`, role: 'image' };
 }
 
 function rewriteHighlights(highlights: PreparedImportHighlightRecord[] | undefined, renames: Map<string, string>) {
@@ -79,7 +83,7 @@ export function localizeDataImageContent(source: string) {
     return { content: source, degradedReason: null, images: [], resources: [], renames };
   }
   const content = compactConsecutiveSmallDataImages(source);
-  const replacements: Replacement[] = [];
+  const replacements: TextReplacement[] = [];
   let kept = 0;
   let removed = 0;
 
@@ -88,7 +92,7 @@ export function localizeDataImageContent(source: string) {
 
   for (const node of nodes) {
     const original = content.slice(node.from, node.to);
-    const image = decodeImage(node.destination);
+    const image = decodeDataImage(node.destination);
     let text: string;
     if (image) {
       images.set(image.storageKey, image);
@@ -110,11 +114,9 @@ export function localizeDataImageContent(source: string) {
 
   const reasons = [kept ? `Inline images kept as text data: ${kept}` : null,
     removed ? `Inline images could not be imported: ${removed}` : null].filter(Boolean);
-  const resources: NodeResourceReference[] = [...images.keys()].map(storageKey => ({
-    storage_key: storageKey, original_name: `inline-image${storageKey.slice(storageKey.lastIndexOf('.'))}`, role: 'image'
-  }));
+  const resources = [...images.keys()].map(dataImageResourceReference);
   return {
-    content: applyReplacements(content, replacements),
+    content: applyTextReplacements(content, replacements),
     degradedReason: reasons.join('; ') || null,
     images: [...images.values()],
     resources,
