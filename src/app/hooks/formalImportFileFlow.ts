@@ -8,14 +8,18 @@ import {
 import { refreshWorkspaceState } from '../../store/workspaceRefreshScheduler';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
-import { requestEpubImportReleaseMode } from './epubImportReleaseModeDialogStore';
+import { requestEpubImportChoice, requestEpubImportReleaseMode, type EpubImportChoice } from './epubImportReleaseModeDialogStore';
 import { applyImportWorkspacePatch, refreshImportWorkspaceOnce } from './formalImportWorkspacePatch';
 
 export interface FormalImportFileFlowOptions {
   onImportStarted?: () => void;
 }
 
-async function applyImportedFile(file: RuntimeImportedTextFile, result: RuntimeTextImportResult) {
+async function applyImportedFile(
+  file: RuntimeImportedTextFile,
+  result: RuntimeTextImportResult,
+  choice: EpubImportChoice | null
+) {
   if (!result.nodeId || result.resultStatus === 'failed') {
     return;
   }
@@ -23,7 +27,7 @@ async function applyImportedFile(file: RuntimeImportedTextFile, result: RuntimeT
     await refreshImportWorkspaceOnce(result.importId, () => refreshWorkspaceState('formal-import'));
   }
   if (file.kind !== 'epub') return;
-  const mode = await requestEpubImportReleaseMode(file);
+  const mode = choice?.mode ?? await requestEpubImportReleaseMode(file);
   if (!mode) {
     return;
   }
@@ -39,11 +43,16 @@ export async function runFormalImportFileFlow(options: FormalImportFileFlowOptio
   let lastResult: RuntimeTextImportResult | null = null;
   let failedResult: RuntimeTextImportResult | null = null;
   for (const selectedFile of selectedFiles) {
-    const result = await runRuntimeTextFileImport(undefined, undefined, { filePath: selectedFile.filePath });
+    const choice = selectedFile.epubOutlines ? await requestEpubImportChoice(selectedFile) : null;
+    if (selectedFile.epubOutlines && !choice) continue;
+    const result = await runRuntimeTextFileImport(undefined, undefined, {
+      filePath: selectedFile.filePath,
+      ...(choice?.splitDepth ? { epubSplitDepth: choice.splitDepth } : {})
+    });
     if (!result) continue;
     lastResult = result;
     if (result.resultStatus === 'failed' && (!failedResult || isImportAccessDenied(result.failureReason))) failedResult = result;
-    await applyImportedFile(selectedFile, result);
+    await applyImportedFile(selectedFile, result, choice);
   }
   return failedResult ?? lastResult;
 }

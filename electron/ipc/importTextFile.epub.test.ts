@@ -45,7 +45,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   resetImportPathAuthorizationForTests();
   showOpenDialog.mockResolvedValue({ canceled: false, filePaths: ['/tmp/book.epub'] });
-  loadEpubPreview.mockResolvedValue('# Sample Book\n\n# Chapter 1\n\nBody');
+  loadEpubPreview.mockResolvedValue({ content: '# Sample Book\n\n# Chapter 1\n\nBody' });
   runEpubImport.mockResolvedValue({
     contentFingerprint: 'epub-content-fingerprint',
     degradedReason: null,

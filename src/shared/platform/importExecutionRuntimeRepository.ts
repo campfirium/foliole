@@ -15,6 +15,7 @@ export type ImportHighlightPolicy = 'adopt' | 'reference_only';
 export type ImportNodeTitleStrategy = 'file_name' | 'heading';
 type ImportSequentialReadingMode = 'free' | 'sequential';
 export interface RuntimeTextImportOptions {
+  epubSplitDepth?: 1;
   filePath?: string;
   sequentialReadingMode?: ImportSequentialReadingMode;
   targetParentNodeId?: string;
@@ -27,6 +28,7 @@ function toImportArgs(
   options?: RuntimeTextImportOptions
 ) {
   return {
+    ...(options?.epubSplitDepth ? { epub_split_depth: options.epubSplitDepth } : {}),
     ...(options?.filePath ? { file_path: options.filePath } : {}),
     ...(highlightPolicy ? { highlight_policy: highlightPolicy } : {}),
     ...(options?.sequentialReadingMode ? { sequential_reading_mode: options.sequentialReadingMode } : {}),

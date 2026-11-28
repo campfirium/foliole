@@ -7,6 +7,7 @@ import type { NodeResourceReference } from '../../lib/core/database/nodeResource
 import { readBodyPartIds } from '../../lib/core/database/partitionedNodeBody.js';
 import { partitionStoredNodeBody } from '../../lib/core/database/partitionedNodeBodyMutation.js';
 import { prepareEpubBookNode, buildEpubRootContent, localizeEpubDataImages, type PreparedBookNode } from '../../lib/core/import/epub/epubPreparedBook.js';
+import { collapseEpubNodes, describeEpubOutline, epubTreeDepth } from '../../lib/core/import/epub/epubSplitDepth.js';
 import { createEpubGeneratedNodeId } from '../../lib/core/import/epubGeneratedNodeIdentity.js';
 import { createPreparedDesktopTextImport } from '../../lib/core/import/fingerprint.js';
 import { TEXT_BODY_MAX_BYTES, utf8ByteLength } from '../../lib/core/nodes/textBodyBudget.js';
@@ -21,12 +22,13 @@ import { appendReason, applyAggregateDegrade } from './epubImportResult.js';
 import { ensureTrackedImportTarget } from './epubImportTracking.js';
 import { type RawBookNode } from './epubImportTree.js';
 import { applyEpubSequentialReadingMode } from './epubSequentialReading.js';
-import { stageEpubText } from './epubStagedContent.js';
+import { createFileBackedEpubImage, epubImageFilePath, stageEpubText } from './epubStagedContent.js';
 import { type ImportSourceDescriptor } from './importSourcePipeline.js';
 
 interface EpubImportOptions {
   sequentialReadingMode?: 'free' | 'sequential';
   sourceIdentity?: string;
+  splitDepth?: 1;
   sourceTrackingMode?: 'tracked' | 'untracked';
   targetNodeId?: string;
 }
@@ -48,6 +50,23 @@ function stageDataImages<T extends { content: string; degradedReason: string | n
 function prepareImportNode(node: RawBookNode, index: number, importedAt: string, root?: string): ImportBookNode {
   const prepared = stageDataImages(prepareEpubBookNode(node, index, importedAt));
   return root ? stageEpubText(prepared, ['content'], root) : prepared;
+}
+
+function splitBookNodes(nodes: RawBookNode[], depth: number) {
+  return collapseEpubNodes({ depth, nodes, renameImage: (image, destination) => {
+    const filePath = epubImageFilePath(image);
+    const metadata = { destination, mimeType: image.mimeType, originalName: image.originalName };
+    return filePath ? createFileBackedEpubImage(metadata, filePath) : { ...metadata, bytes: image.bytes };
+  } });
+}
+
+/** Books with nested contents show what each split choice produces before anything is written. */
+function describeSplitOutlines(nodes: RawBookNode[]) {
+  if (epubTreeDepth(nodes) < 2) return undefined;
+  return [
+    { depth: null, rows: describeEpubOutline(nodes) },
+    { depth: 1 as const, rows: describeEpubOutline(splitBookNodes(nodes, 1)) }
+  ];
 }
 
 function createBookNodes(
@@ -112,14 +131,17 @@ export async function loadEpubPreview(source: ImportSourceDescriptor) {
   try {
     const importedAt = new Date().toISOString();
     const nodes = book.nodes.map((node, index) => prepareBookNode(node, index, importedAt, book.workingDirectory));
-    return [buildEpubRootContent(book.title, book.rootContent), ...nodes.map((node) => node.content)].join('\n\n').trim();
+    const content = [buildEpubRootContent(book.title, book.rootContent), ...nodes.map((node) => node.content)].join('\n\n').trim();
+    const outlines = describeSplitOutlines(book.nodes);
+    return { content, ...(outlines ? { outlines } : {}) };
   } finally { await book.dispose?.(); }
 }
 
 export async function runEpubImport(source: ImportSourceDescriptor, importedAt: string, options?: EpubImportOptions) {
   const book = await readRawEpubBook(source);
   try {
-    const nodes = book.nodes.map((node, index) => prepareImportNode(node, index, importedAt, book.workingDirectory));
+    const bookNodes = options?.splitDepth ? splitBookNodes(book.nodes, options.splitDepth) : book.nodes;
+    const nodes = bookNodes.map((node, index) => prepareImportNode(node, index, importedAt, book.workingDirectory));
     const rootNode = stageDataImages(createPreparedDesktopTextImport({
       content: buildEpubRootContent(book.title, book.rootContent),
       degradedReason: book.rootDegradedReason,

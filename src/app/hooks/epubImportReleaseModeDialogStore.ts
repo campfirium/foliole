@@ -15,8 +15,13 @@ interface EpubImportReleaseModeDialogSnapshot {
   selectedMode: EpubImportReleaseMode;
 }
 
+export interface EpubImportChoice {
+  mode: EpubImportReleaseMode;
+  splitDepth: 1 | null;
+}
+
 interface PendingSelection extends EpubImportReleaseModeDialogSnapshot {
-  resolve: (mode: EpubImportReleaseMode | null) => void;
+  resolve: (choice: EpubImportChoice | null) => void;
 }
 
 let currentSelection: PendingSelection | null = null;
@@ -42,7 +47,12 @@ export function useEpubImportReleaseModeDialogSnapshot() {
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }
 
-export function requestEpubImportReleaseMode(file: RuntimeImportedTextFile) {
+export async function requestEpubImportReleaseMode(file: RuntimeImportedTextFile) {
+  return (await requestEpubImportChoice(file))?.mode ?? null;
+}
+
+/** For books with split choices this is asked before anything is written. */
+export function requestEpubImportChoice(file: RuntimeImportedTextFile) {
   return requestEpubImportReleaseModeSnapshot({
     file,
     hasHighlights: detectEpubPreviewHighlights(file.content),
@@ -50,11 +60,11 @@ export function requestEpubImportReleaseMode(file: RuntimeImportedTextFile) {
   });
 }
 
-export function requestReadwiseBookEpubImportReleaseMode(input: {
+export async function requestReadwiseBookEpubImportReleaseMode(input: {
   fileName: string;
   hasHighlights: boolean;
 }) {
-  return requestEpubImportReleaseModeSnapshot({
+  const choice = await requestEpubImportReleaseModeSnapshot({
     file: {
       content: '',
       fileName: input.fileName,
@@ -64,6 +74,7 @@ export function requestReadwiseBookEpubImportReleaseMode(input: {
     hasHighlights: input.hasHighlights,
     recommendedMode: input.hasHighlights ? 'free' : 'sequential'
   });
+  return choice?.mode ?? null;
 }
 
 function requestEpubImportReleaseModeSnapshot(input: {
@@ -74,7 +85,7 @@ function requestEpubImportReleaseModeSnapshot(input: {
   if (currentSelection) {
     currentSelection.resolve(null);
   }
-  return new Promise<EpubImportReleaseMode | null>((resolve) => {
+  return new Promise<EpubImportChoice | null>((resolve) => {
     currentSelection = {
       file: input.file,
       hasHighlights: input.hasHighlights,
@@ -96,11 +107,11 @@ function toSnapshot(selection: PendingSelection): EpubImportReleaseModeDialogSna
   };
 }
 
-export function closeEpubImportReleaseModeDialog(mode: EpubImportReleaseMode | null) {
+export function closeEpubImportReleaseModeDialog(mode: EpubImportReleaseMode | null, splitDepth: 1 | null = null) {
   const selection = currentSelection;
   if (!selection) return;
   currentSelection = null;
   currentSnapshot = null;
-  selection.resolve(mode);
+  selection.resolve(mode ? { mode, splitDepth } : null);
   emitChange();
 }

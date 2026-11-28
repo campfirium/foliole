@@ -1,12 +1,14 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
 const {
+  requestEpubImportChoice,
   requestEpubImportReleaseMode,
   runRuntimeTextFileImport,
   setNodeSequentialReading,
   storeRehydrate,
   selectRuntimeImportTextFile
 } = vi.hoisted(() => ({
+  requestEpubImportChoice: vi.fn(),
   requestEpubImportReleaseMode: vi.fn(),
   runRuntimeTextFileImport: vi.fn(),
   setNodeSequentialReading: vi.fn(),
@@ -20,6 +22,7 @@ vi.mock('../../shared/platform/importExecutionRuntimeRepository', () => ({
 }));
 
 vi.mock('./epubImportReleaseModeDialogStore', () => ({
+  requestEpubImportChoice,
   requestEpubImportReleaseMode
 }));
 
@@ -166,4 +169,39 @@ it('continues to the next EPUB after dismissing the first reading-mode choice', 
   expect(requestEpubImportReleaseMode.mock.calls.map((call) => call[0])).toEqual(files);
   expect(storeRehydrate).toHaveBeenCalledTimes(2);
   expect(setNodeSequentialReading.mock.calls).toEqual([['second-book', true]]);
+});
+
+function nestedBook(name: string) {
+  return {
+    content: '# Book', epubOutlines: [{ depth: null, rows: [] }, { depth: 1 as const, rows: [] }],
+    fileName: `${name}.epub`, filePath: `/tmp/${name}.epub`, kind: 'epub' as const
+  };
+}
+
+it('asks how to split a nested EPUB before writing it and applies both choices', async () => {
+  selectRuntimeImportTextFile.mockResolvedValue([nestedBook('book')]);
+  requestEpubImportChoice.mockImplementation(async () => {
+    expect(runRuntimeTextFileImport).not.toHaveBeenCalled();
+    return { mode: 'sequential', splitDepth: 1 };
+  });
+  runRuntimeTextFileImport.mockResolvedValue({ importId: 'import-book', nodeId: 'node-book', resultStatus: 'imported' });
+
+  await runFormalImportFileFlow();
+
+  expect(runRuntimeTextFileImport).toHaveBeenCalledWith(undefined, undefined, {
+    epubSplitDepth: 1, filePath: '/tmp/book.epub'
+  });
+  expect(setNodeSequentialReading).toHaveBeenCalledWith('node-book', true);
+  expect(requestEpubImportReleaseMode).not.toHaveBeenCalled();
+});
+
+it('writes nothing for a cancelled nested EPUB and still imports the next one', async () => {
+  selectRuntimeImportTextFile.mockResolvedValue([nestedBook('first'), nestedBook('second')]);
+  requestEpubImportChoice.mockResolvedValueOnce(null).mockResolvedValueOnce({ mode: 'free', splitDepth: null });
+  runRuntimeTextFileImport.mockResolvedValue({ importId: 'second', nodeId: 'second', resultStatus: 'imported' });
+
+  await runFormalImportFileFlow();
+
+  expect(runRuntimeTextFileImport.mock.calls.map((call) => call[2])).toEqual([{ filePath: '/tmp/second.epub' }]);
+  expect(setNodeSequentialReading.mock.calls).toEqual([['second', false]]);
 });

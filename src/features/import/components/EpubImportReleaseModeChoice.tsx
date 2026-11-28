@@ -32,6 +32,30 @@ const MODE_OPTIONS: Array<{
   }
 ];
 
+export function EpubImportReleaseModeOptions(props: {
+  disabled?: boolean | undefined;
+  onSelect(mode: EpubImportReleaseMode): void;
+}) {
+  const t = useTranslation();
+  return (
+    <div aria-label={t('desktop.epubImport.mode.aria')} className="grid gap-2" role="group">
+      {MODE_OPTIONS.map((option) => (
+        <button
+          className="rounded-md border border-border-subtle p-3 text-left transition-colors hover:bg-foreground/[0.03] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          key={option.mode}
+          onClick={() => props.onSelect(option.mode)}
+          disabled={props.disabled}
+          type="button"
+        >
+          <span className="block text-[13px] font-medium text-foreground">{t(option.labelKey)}</span>
+          <span className="mt-1 block text-[12px] text-foreground/55">{t(option.suitabilityKey)}</span>
+          <span className="mt-1 block text-[12px] leading-5 text-foreground/60">{t(option.descriptionKey)}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function EpubImportReleaseModeChoice(props: {
   fileName: string;
   busy?: boolean;
@@ -53,21 +77,7 @@ export function EpubImportReleaseModeChoice(props: {
             <AppDialogDescription className="text-[13px] leading-5 text-foreground/70">
               {props.description ?? t('desktop.epubImport.mode.description')}
             </AppDialogDescription>
-            <div aria-label={t('desktop.epubImport.mode.aria')} className="grid gap-2">
-              {MODE_OPTIONS.map((option) => (
-                <button
-                  className="rounded-md border border-border-subtle p-3 text-left transition-colors hover:bg-foreground/[0.03] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                  key={option.mode}
-                  onClick={() => props.onSelect(option.mode)}
-                  disabled={props.busy}
-                  type="button"
-                >
-                  <span className="block text-[13px] font-medium text-foreground">{t(option.labelKey)}</span>
-                  <span className="mt-1 block text-[12px] text-foreground/55">{t(option.suitabilityKey)}</span>
-                  <span className="mt-1 block text-[12px] leading-5 text-foreground/60">{t(option.descriptionKey)}</span>
-                </button>
-              ))}
-            </div>
+            <EpubImportReleaseModeOptions disabled={props.busy} onSelect={props.onSelect} />
             {props.error ? <p role="alert" className="text-sm text-destructive">{props.error}</p> : null}
           </AppDialogBody>
           <AppDialogActions>

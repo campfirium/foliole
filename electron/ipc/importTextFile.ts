@@ -84,6 +84,7 @@ export async function runImportForFilePath(filePath: string, args?: NativeTextIm
     if (source.kind === 'epub') {
       return toNativeTextImportResult(
         await runEpubImport(source, importedAt, {
+          ...(args?.epub_split_depth === 1 ? { splitDepth: args.epub_split_depth } : {}),
           ...(args?.sequential_reading_mode === 'free' || args?.sequential_reading_mode === 'sequential'
             ? { sequentialReadingMode: args.sequential_reading_mode }
             : {})
@@ -145,8 +146,10 @@ export async function selectImportTextFile(window?: BrowserWindow | null): Promi
   const files: NativeImportedTextFile[] = [];
   for (const filePath of filePaths) {
     const source = resolveSingleFileImportSource(filePath);
+    const preview = source.kind === 'epub' ? await loadEpubPreview(source) : null;
     files.push({
-      content: source.kind === 'epub' ? await loadEpubPreview(source) : '',
+      content: preview?.content ?? '',
+      ...(preview?.outlines ? { epub_outlines: preview.outlines } : {}),
       file_name: path.basename(filePath),
       file_path: filePath,
       kind: source.kind

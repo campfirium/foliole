@@ -1,7 +1,10 @@
+import type { EpubSplitOutline } from '../../../lib/core/import/epub/epubSplitDepth';
+
 import { isNodeMutationPatchResult } from './workspaceRuntimeMutationResults';
 import type { WorkspaceNodeMutationPatchResult } from './workspaceRuntimeTypes';
 
 export interface RuntimeImportedTextFile {
+  epubOutlines?: EpubSplitOutline[];
   fileName: string;
   filePath: string;
   content: string;
@@ -87,6 +90,7 @@ export function toRuntimeImportedTextFile(value: unknown): RuntimeImportedTextFi
   }
   return {
     content: payload.content,
+    ...(Array.isArray(payload.epub_outlines) ? { epubOutlines: payload.epub_outlines as EpubSplitOutline[] } : {}),
     fileName: payload.file_name,
     filePath: payload.file_path,
     kind: payload.kind
