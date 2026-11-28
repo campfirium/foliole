@@ -32,14 +32,17 @@ function isDataDestination(destination: string) {
   return isDataUrlDestination(destination) || Boolean(normalizeSafeMarkdownDataImageUrl(destination));
 }
 
-function markdownImage(node: SyntaxNode, content: string, definitions: Definitions): ImportDataImageNode | null {
+type Accepts = (destination: string) => boolean;
+
+function markdownImage(node: SyntaxNode, content: string, definitions: Definitions,
+  accepts: Accepts): ImportDataImageNode | null {
   const { from, to } = node;
   const url = node.getChild('URL');
   const reference = url ? null : resolveMarkdownReference(node, content, definitions);
   const raw = url ? content.slice(url.from, url.to) : reference?.raw;
   if (!raw) return null;
   const destination = unwrapDestination(raw);
-  if (!isDataDestination(destination)) return null;
+  if (!accepts(destination)) return null;
   const ownBytes = utf8ByteLength(content.slice(from, to));
   if (url) {
     return {
@@ -59,10 +62,12 @@ function readImageAttributes(tag: string) {
   return new Map(element?.attrs?.map(attribute => [attribute.name, attribute.value]) ?? []);
 }
 
-function htmlImage(tag: string, from: number): ImportDataImageNode | null {
+function htmlImage(tag: string, from: number, accepts: Accepts): ImportDataImageNode | null {
   const attributes = readImageAttributes(tag);
-  const destination = (attributes.get('src') ?? '').replace(/\s+/g, '');
-  if (!isDataDestination(destination)) return null;
+  const source = (attributes.get('src') ?? '').trim();
+  // Base64 may be folded over lines; spaces inside a file path are part of the name.
+  const destination = /^data:/i.test(source) ? source.replace(/\s+/g, '') : source;
+  if (!destination || !accepts(destination)) return null;
   const alt = (attributes.get('alt') ?? '').replace(/\s+/g, ' ').trim().replace(/[\\[\]]/g, '\\$&');
   const width = /^\s*([1-9]\d*)(?:px)?\s*$/i.exec(attributes.get('width') ?? '')?.[1];
   const title = (attributes.get('title') ?? '').replace(/\s+/g, ' ').trim().replace(/[\\"]/g, '\\$&');
@@ -72,7 +77,7 @@ function htmlImage(tag: string, from: number): ImportDataImageNode | null {
   };
 }
 
-function htmlImages(node: SyntaxNode, content: string) {
+function htmlImages(node: SyntaxNode, content: string, accepts: Accepts) {
   const source = content.slice(node.from, node.to);
   const images: ImportDataImageNode[] = [];
   const isTopLevelBlock = node.name === 'HTMLBlock' && node.parent?.name === 'Document';
@@ -83,7 +88,7 @@ function htmlImages(node: SyntaxNode, content: string) {
     const isImage = /^<img\b/i.test(token);
     wrapped ||= Boolean(source.slice(cursor, match.index).trim()) || !isImage;
     cursor = match.index + token.length;
-    const image = isImage ? htmlImage(token, node.from + match.index) : null;
+    const image = isImage ? htmlImage(token, node.from + match.index, accepts) : null;
     if (!image) continue;
     // Markdown is not read inside an HTML block, so a wrapped image has to start a paragraph of its own.
     const gap = source[match.index - 1] === '\n' ? '\n' : '\n\n';
@@ -92,8 +97,11 @@ function htmlImages(node: SyntaxNode, content: string) {
   return images;
 }
 
-/** Data images written as `![](…)`, as a reference, or as a bare `<img>`; code is never read. */
-export function collectImportDataImageNodes(content: string) {
+/**
+ * Images written as `![](…)`, as a reference, or as a bare `<img>`; code is never read.
+ * Only data images are collected unless the caller accepts other destinations.
+ */
+export function collectImportDataImageNodes(content: string, accepts: Accepts = isDataDestination) {
   const tree = folioleMarkdownParser.parse(content);
   const definitions = collectMarkdownReferenceDefinitions(tree, content);
   const nodes: ImportDataImageNode[] = [];
@@ -101,10 +109,10 @@ export function collectImportDataImageNodes(content: string) {
   tree.iterate({
     enter(node) {
       if (node.name === 'Image') {
-        const image = markdownImage(node.node, content, definitions);
+        const image = markdownImage(node.node, content, definitions, accepts);
         if (image) nodes.push(image);
       } else if (node.name === 'HTMLTag' || node.name === 'HTMLBlock') {
-        nodes.push(...htmlImages(node.node, content));
+        nodes.push(...htmlImages(node.node, content, accepts));
       } else if (node.name === 'Link' && !node.node.getChild('URL')) {
         const reference = resolveMarkdownReference(node.node, content, definitions);
         if (reference) linkedLabels.add(reference.key);

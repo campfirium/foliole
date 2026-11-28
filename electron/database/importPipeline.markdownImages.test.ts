@@ -258,3 +258,26 @@ it('resolves obsidian image embeds from the configured external attachment folde
   expect(nodeRow.content).not.toContain('[Missing local image:');
   expect(listNodeAttachments(imported.nodeId as string)).toHaveLength(1);
 });
+
+it('attaches reference and raw HTML local images and leaves sample code untouched', async () => {
+  const sourceRoot = await fs.mkdtemp(path.join(tempRoot, 'markdown-forms-'));
+  await fs.writeFile(path.join(sourceRoot, 'ref.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 7]));
+  await fs.writeFile(path.join(sourceRoot, 'raw.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 8]));
+  const sample = '```\n![sample](ref.png)\n```';
+  const imported = runPreparedImport(createPreparedDesktopTextImport({
+    content: `![Ref][pic]\n\n<img src="raw.png" alt="Raw">\n\n${sample}\n\n[pic]: ref.png\n`,
+    degradedReason: null, fileName: 'forms.md', filePath: path.join(sourceRoot, 'forms.md'),
+    importedAt: '2026-11-29T00:00:00.000Z', kind: 'markdown'
+  }));
+  const nodeId = imported.nodeId as string;
+  const { content } = openDatabaseConnection().sqlite
+    .prepare(`SELECT ${buildNodeBodyContentSql('n')} AS content FROM nodes n
+      LEFT JOIN content_blob_data cbd ON cbd.hash = n.body_blob_hash WHERE n.id = ?`)
+    .get(nodeId) as { content: string };
+
+  expect(imported.resultStatus).toBe('imported');
+  expect(content).toMatch(/^!\[Ref\]\(asset:\/\/[a-f0-9]{64}\.png\)\n\n!\[Raw\]\(asset:\/\/[a-f0-9]{64}\.png\)\n\n/);
+  expect(content).toContain(sample);
+  expect(content).not.toContain('[pic]:');
+  expect(listNodeAttachments(nodeId)).toHaveLength(2);
+});
