@@ -160,12 +160,18 @@ function splitChapterByFragments(
     return next === null ? candidate.blockIndex : Math.min(next, candidate.blockIndex);
   }, null);
 
+  const foundIndexes = located.flatMap((item) => item.blockIndex >= 0 ? [item.blockIndex] : []);
+  // With no anchor to cut at, splitting would leave every section empty and drop the page.
+  if (foundIndexes.length === 0) return null;
+  const firstBlockIndex = Math.min(...foundIndexes);
+
   return located.map((item, index) => {
     if (!item.fragment || item.blockIndex < 0) {
       return buildMissingFragmentChapter(chapter, item.entry, `EPUB TOC fragment could not be matched: ${item.entry.href ?? item.fragment}`);
     }
     const nextBlockIndex = findNextPhysicalBlockIndex(item.blockIndex);
-    const start = index === 0 && includePreambleInFirstFragment ? 0 : item.blockIndex;
+    // Text ahead of the first anchor goes to the section that physically comes first.
+    const start = includePreambleInFirstFragment && item.blockIndex === firstBlockIndex ? 0 : item.blockIndex;
     const end = nextBlockIndex ?? blocks.length;
     const duplicateReason = item.matches > 1 ? `EPUB TOC fragment matched multiple anchors: ${item.entry.href}` : null;
     return buildFragmentChapter({
@@ -192,6 +198,7 @@ export function splitEpubChaptersByTocFragments(input: {
     const intro = keepBaseChapter ? buildIntroChapter(chapter, tocEntries, input.entries) : null;
     if (!intro && tocEntries.length <= 1) return [chapter];
     const fragments = splitChapterByFragments(chapter, tocEntries, !keepBaseChapter, input.entries);
+    if (!fragments) return [chapter];
     return keepBaseChapter ? [intro ?? chapter, ...fragments] : fragments;
   });
   const chapterHrefs = new Set(input.chapters.map((chapter) => chapter.href));

@@ -88,8 +88,12 @@ export async function buildRawEpubBook(entries: EpubBookEntries, sourceName: str
   const healthReason = diagnoseEpubImportHealth(nodes);
   const rootCover = builtSpine.rootCover ?? buildRootCoverFromImage({ entries, manifest, opfXml });
 
+  const navigationHrefs = new Set(
+    Array.from(manifest.values()).flatMap((item) => item.properties.includes('nav') ? [item.href] : [])
+  );
+
   const book = {
-    nodes: buildBookNodes({ chapters: nodes, coverHrefs: builtSpine.coverHrefs, toc, storeNode }),
+    nodes: buildBookNodes({ chapters: nodes, coverHrefs: builtSpine.coverHrefs, navigationHrefs, toc, storeNode }),
     rootContent: rootCover?.content ?? '',
     rootDegradedReason: appendReason(rootCover?.degradedReason ?? null, healthReason),
     rootEmbeddedImages: rootCover?.embeddedImages ?? [],

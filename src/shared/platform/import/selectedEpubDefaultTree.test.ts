@@ -110,3 +110,114 @@ it('keeps a blank page listed in the toc as an empty node', async () => {
 
   expect(tree).toEqual([[0, 'Notes', ''], [0, 'One', oneBody]]);
 });
+
+const text = (body: string) => page(`<p>${body}</p>`);
+
+it('merges a page the toc does not name into the node before it in reading order', async () => {
+  const { tree } = await importBook(
+    { 'c1_000.xhtml': one, 'c1_001.xhtml': text('Continued.'), 'c1_002.xhtml': text('Still going.'), 'c2.xhtml': text('Second.') },
+    [['One', 'c1_000.xhtml'], ['Two', 'c2.xhtml']]
+  );
+
+  expect(tree).toEqual([[0, 'One', `${oneBody}\n\nContinued.\n\nStill going.`], [0, 'Two', 'Second.']]);
+});
+
+it('keeps the body that follows a listed title page, including under nested entries', async () => {
+  const { tree } = await importBook(
+    { 'part.xhtml': page('<h1>Part One</h1>'), 'intro.xhtml': text('Part intro.'), 'c1.xhtml': one, 'tail.xhtml': text('Tail.') },
+    [['Part One', 'part.xhtml', [['One', 'c1.xhtml']]]]
+  );
+
+  expect(tree).toEqual([[0, 'Part One', '# Part One\n\nPart intro.'], [1, 'One', `${oneBody}\n\nTail.`]]);
+});
+
+it('does not let an unlisted page overwrite a node that shares its page title', async () => {
+  const { tree } = await importBook(
+    { 'a.xhtml': page('<p>First body.</p>', 'x'), 'b.xhtml': text('Last body.') },
+    [['Sample Book', 'a.xhtml']]
+  );
+
+  expect(tree).toHaveLength(1);
+  expect(tree[0]?.[2]).toContain('First body.');
+  expect(tree[0]?.[2]).toContain('Last body.');
+});
+
+it('does not repeat the generated page heading inside a merged chapter', async () => {
+  const split = (body: string) => page(`<p>${body}</p>`, 'One');
+  const { tree } = await importBook({ 'c1_000.xhtml': split('A.'), 'c1_001.xhtml': split('B.') }, [['One', 'c1_000.xhtml']]);
+
+  expect(tree).toEqual([[0, 'One', '# One\n\nA.\n\nB.']]);
+});
+
+it('keeps unlisted pages before the first entry as their own nodes without adding title shells', async () => {
+  const { tree } = await importBook(
+    { 'half.xhtml': page('<h1>Sample Book</h1>'), 'blank.xhtml': page('<p> </p>'), 'preface.xhtml': page('<h1>Preface</h1><p>Hello.</p>'), 'c1.xhtml': one },
+    [['One', 'c1.xhtml']]
+  );
+
+  expect(tree).toEqual([[0, 'Preface', '# Preface\n\nHello.'], [0, 'One', oneBody]]);
+});
+
+it('keeps images of merged pages, splitting off a page whose image path means a different file', async () => {
+  const image = '<img src="a.png"/>';
+  const { tree } = await importBook(
+    { 'c1.xhtml': page(`<p>A.</p>${image}`), 'same.xhtml': page(`<p>B.</p>${image}`), 'sub/other.xhtml': page(`<p>C.</p>${image}`) },
+    [['One', 'c1.xhtml']]
+  );
+
+  expect(tree.map(([, title, content]) => [title, content])).toEqual([
+    ['One', 'A.\n\n![](asset)\n\nB.\n\n![](asset)'],
+    [expect.any(String), 'C.\n\n[EPUB image not imported: Image (a.png)]']
+  ]);
+});
+
+it.each([
+  ['a heading that differs from its label', '<p>Before.</p><h2 id="a">The Beginning</h2><p>After.</p>'],
+  ['no matching anchor', '<p>Before.</p><p>After.</p>']
+])('keeps the whole page for a lone anchored entry with %s', async (_name, body) => {
+  const { tree } = await importBook({ 'c1.xhtml': page(body) }, [['1. Start', 'c1.xhtml#a']]);
+
+  expect(tree).toHaveLength(1);
+  expect(tree[0]?.[2]).toContain('Before.');
+  expect(tree[0]?.[2]).toContain('After.');
+});
+
+it('keeps the text ahead of the first anchor that exists', async () => {
+  const { tree } = await importBook(
+    { 'c1.xhtml': page('<p>Before.</p><h2 id="b">Beta</h2><p>B.</p>') },
+    [['Alpha', 'c1.xhtml#missing'], ['Beta', 'c1.xhtml#b']]
+  );
+
+  expect(tree.map(([, title]) => title)).toEqual(['Alpha', 'Beta']);
+  expect(tree[1]?.[2]).toContain('Before.');
+});
+
+it('keeps the page when none of its anchors exist', async () => {
+  const { tree } = await importBook(
+    { 'c0.xhtml': one, 'c1.xhtml': page('<p>Only body.</p>') },
+    [['One', 'c0.xhtml'], ['Alpha', 'c1.xhtml#a'], ['Beta', 'c1.xhtml#b']]
+  );
+
+  expect(tree.map(([, , content]) => content).join('\n')).toContain('Only body.');
+});
+
+it('keeps the body of a group entry whose repeated page cannot be cut by title', async () => {
+  const { tree } = await importBook(
+    { 'c0.xhtml': one, 'c1.xhtml': text('Only body.') },
+    [['One', 'c0.xhtml'], ['Group', 'c1.xhtml', [['Again', 'c1.xhtml']]]]
+  );
+
+  expect(tree.map(([, , content]) => content).join('\n')).toContain('Only body.');
+});
+
+it('loses no text when two entries share a file and only one has a heading there', async () => {
+  const { tree } = await importBook(
+    { 'c1.xhtml': page('<p>Epigraph.</p><h1>One</h1><p>Body.</p><h1>Appendix</h1><p>Extra.</p>') },
+    [['Part', 'c1.xhtml'], ['One', 'c1.xhtml']]
+  );
+  const all = tree.map(([, , content]) => content).join('\n');
+
+  expect(all).toContain('Epigraph.');
+  expect(all).toContain('Body.');
+  expect(all).toContain('Extra.');
+});

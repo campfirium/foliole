@@ -143,7 +143,7 @@ it('keeps repeated anchored toc entries as distinct book nodes', () => {
   ]);
 });
 
-it('marks unresolved same-file toc fragments as degraded instead of silently importing empty sections', () => {
+it('keeps the whole page when a lone toc fragment cannot be matched by title', () => {
   const nodes = buildBookNodes({
     chapters: [
       {
@@ -165,19 +165,12 @@ it('marks unresolved same-file toc fragments as degraded instead of silently imp
     ]
   });
 
-  expect(nodes).toEqual([
-    {
-      content: '',
-      degradedReason: 'EPUB TOC fragment could not be matched: OPS/book.xhtml#missing-fragment',
-      embeddedImages: [],
-      key: 'toc-1',
-      parentKey: null,
-      title: 'Missing Chapter'
-    }
+  expect(nodes.map((node) => [node.title, node.content])).toEqual([
+    ['Missing Chapter', '# Real Chapter\n\nReadable body.']
   ]);
 });
 
-it('uses the navigation tree once and fills its body from an otherwise unconsumed same-title spine chapter', () => {
+it('uses the navigation tree once and continues a node with the unlisted chapters after it', () => {
   const nodes = buildBookNodes({
     chapters: [
       {
@@ -202,7 +195,7 @@ it('uses the navigation tree once and fills its body from an otherwise unconsume
 
   expect(nodes.map((node) => [node.title, node.parentKey, node.content])).toEqual([
     ['Volume One', null, ''],
-    ['Chapter 2', 'toc-1', '# Chapter 2\n\nCorrect body.']
+    ['Chapter 2', 'toc-1', '# Wrong body\n\nWrong chapter.\n\nCorrect body.\n\n# Contents\n\nNavigation links.']
   ]);
 });
 
