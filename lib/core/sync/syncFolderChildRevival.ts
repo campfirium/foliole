@@ -1,13 +1,14 @@
 
 import type { DbPort } from './dbPort.js';
 import { applySyncNodesWithDbPort } from './syncNodeApplyExecutor.js';
-import { loadCurrentSyncNodeRecord, loadStoredSyncNodeVersionRecord } from './syncNodeGraph.js';
+import { loadCurrentSyncNodeRecord, loadRetainedSyncNodeVersionFact } from './syncNodeGraph.js';
 import type { SyncNodeRecordMetadata } from './syncNodeRecordSource.js';
 import { buildResolutionRecord } from './syncNodeResolution.js';
 
 async function isNewFolderPlacement(port: DbPort, child: SyncNodeRecordMetadata) {
   if (!child.parent_version_id) return true;
-  const previous = await loadStoredSyncNodeVersionRecord(port, child.parent_version_id, false);
+  // Only the previous placement matters here, and that history body may already be retired.
+  const previous = await loadRetainedSyncNodeVersionFact(port, child.parent_version_id, false);
   return previous !== null && previous.snapshot.parent_id !== child.snapshot.parent_id;
 }
 

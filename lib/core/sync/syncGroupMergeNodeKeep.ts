@@ -7,7 +7,7 @@ import { readCurrentParentOrderWithDbPort, saveLocalCurrentParentOrderWithDbPort
 import type { DbPort, DbRow } from './dbPort.js';
 import { unionNodeVersionAncestors } from './nodeVersionAncestry.js';
 import { createOpaqueVersionRef } from './opaqueSyncRefs.js';
-import { predatesSyncGroupMerge, SYNC_GROUP_MERGE_LEDGER_SQL, SYNC_GROUP_MERGE_NODE_PREFIX } from './syncGroupMerge.js';
+import { loadActiveSyncGroupMerge, SYNC_GROUP_MERGE_NODE_PREFIX } from './syncGroupMerge.js';
 import { applySyncNodesWithDbPort } from './syncNodeApplyExecutor.js';
 import { loadCurrentSyncNodeRecord } from './syncNodeGraph.js';
 import { hashText } from './syncNodeResolution.js';
@@ -58,12 +58,10 @@ export async function keepMergedNodeBeforeDeletion(
 async function mergeEpochFor(tx: DbPort, nodeId: string, deletedAt: string) {
   const [candidate] = await tx.query<{ value: string }>('SELECT value FROM sync_group_metadata WHERE key = ?',
     [`${SYNC_GROUP_MERGE_NODE_PREFIX}${nodeId}`]);
-  if (candidate?.value !== '') return null;
-  const [ledger] = await tx.query<{ value: string }>(SYNC_GROUP_MERGE_LEDGER_SQL);
-  const [local] = await tx.query<{ group_id: string }>(
-    "SELECT group_id FROM sync_group_local_state WHERE singleton_id = 1 AND state = 'active'");
-  if (!local || !predatesSyncGroupMerge(ledger?.value, local.group_id, deletedAt)) return null;
-  return (JSON.parse(ledger!.value) as { libraryEpoch: string }).libraryEpoch;
+  // A node brought out of the trash by the merge can still be permanently deleted by an older deletion.
+  if (!candidate || (candidate.value && (JSON.parse(candidate.value) as { kept?: string }).kept)) return null;
+  const merge = await loadActiveSyncGroupMerge(tx);
+  return merge?.predates(deletedAt) ? merge.libraryEpoch : null;
 }
 
 async function loadLocalHostName(tx: DbPort) {

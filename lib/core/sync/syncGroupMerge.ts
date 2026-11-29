@@ -1,4 +1,4 @@
-import type { DbParams } from './dbPort.js';
+import type { DbParams, DbPort } from './dbPort.js';
 import { SYNC_GROUP_COMPLETED_ADOPTION_KEY, type SyncGroupLocalAdoption } from './syncGroupLocalAdoption.js';
 import { reclaimTombstoneStatements } from './syncHistoryCollectionSql.js';
 
@@ -17,6 +17,22 @@ export const SYNC_GROUP_MERGE_LEDGER_SQL = `SELECT ledger.value FROM sync_group_
   JOIN node_version_local_proof_state proof ON proof.singleton_id = 1
     AND proof.library_epoch = json_extract(ledger.value, '$.libraryEpoch')
   WHERE ledger.key = '${SYNC_GROUP_MERGE_KEY}'`;
+
+/** Built-in content shares its identity across every library, so a merge neither copies nor restores it. */
+const SYNC_GROUP_MERGE_FIXED_NODES_SQL = "id NOT LIKE 'special-%' AND id NOT LIKE 'welcome-to-foliole%'";
+
+/** The merge this library is still settling in the group it currently belongs to. */
+export async function loadActiveSyncGroupMerge(db: DbPort) {
+  const [ledger] = await db.query<{ value: string }>(SYNC_GROUP_MERGE_LEDGER_SQL);
+  if (!ledger) return null;
+  const [local] = await db.query<{ group_id: string }>(
+    "SELECT group_id FROM sync_group_local_state WHERE singleton_id = 1 AND state = 'active'");
+  if (!local) return null;
+  return {
+    libraryEpoch: (JSON.parse(ledger.value) as { libraryEpoch: string }).libraryEpoch,
+    predates: (at: string) => predatesSyncGroupMerge(ledger.value, local.group_id, at)
+  };
+}
 
 /** Whether something the group did at the given time already happened when this device merged into it. */
 export function predatesSyncGroupMerge(ledger: string | null | undefined, groupId: string, at: string) {
@@ -52,7 +68,7 @@ export function syncGroupMergeStatements(input: {
     { sql: `DELETE FROM sync_group_metadata WHERE key >= '${SYNC_GROUP_MERGE_NODE_PREFIX}'
       AND key < 'sync_group_merge_node;'`, params: [] },
     { sql: `INSERT INTO sync_group_metadata (key, value, updated_at)
-      SELECT '${SYNC_GROUP_MERGE_NODE_PREFIX}' || id, '', ? FROM nodes WHERE id NOT LIKE 'special-%'`,
+      SELECT '${SYNC_GROUP_MERGE_NODE_PREFIX}' || id, '', ? FROM nodes WHERE ${SYNC_GROUP_MERGE_FIXED_NODES_SQL}`,
       params: [committedAt] },
     { sql: SAVE_METADATA_SQL, params: [SYNC_GROUP_COMPLETED_ADOPTION_KEY, JSON.stringify(adoption), committedAt] },
     { sql: SAVE_METADATA_SQL, params: [SYNC_GROUP_MERGE_KEY, JSON.stringify({ groupId: adoption.groupId,

@@ -162,3 +162,15 @@ it.each([
 
   expect(nodes(device)).toEqual([]);
 });
+
+it('still keeps a node the merge had brought out of the trash', async () => {
+  const records = await groupDeletions(new Date(Date.now() - HOUR).toISOString());
+  const device = mergingDevice();
+  merge(device);
+  device.db.prepare(`UPDATE sync_group_metadata SET value = '{"restored":true}'
+    WHERE key LIKE 'sync_group_merge_node:%'`).run();
+
+  await receive(device, records);
+
+  await expectKeptCopies(device);
+});

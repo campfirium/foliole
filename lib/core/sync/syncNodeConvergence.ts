@@ -4,6 +4,7 @@ import type { DbPort } from './dbPort.js';
 import { collectNodeVersionPayloads } from './nodeVersionPayloadCollector.js';
 import { reviveDeletedFoldersForLaterChildren } from './syncFolderChildRevival.js';
 import { resolveFolderSourceConflict } from './syncFolderResolution.js';
+import { captureMergedTrashState, keepMergedNodesOutOfTrash } from './syncGroupMergeTrash.js';
 import { resolveItemSourceConflict } from './syncItemResolution.js';
 import { applySyncNodeSourceWithDbPort, type ApplySyncNodesWithDbPortOptions } from './syncNodeApplyExecutor.js';
 import { arraySyncNodeRecordSource, type SyncNodeRecordMetadata, type SyncNodeRecordSource } from './syncNodeRecordSource.js';
@@ -30,6 +31,7 @@ export function applyConvergentSyncNodeSource<M extends SyncNodeRecordMetadata>(
 async function convergeNodeSource<M extends SyncNodeRecordMetadata>(port: DbPort,
   source: SyncNodeRecordSource<M>, options: ConvergeOptions, historySource: SyncNodeRecordSource<M>) {
   const knownNodeIds = await loadKnownNodeStateIds(port, source.records);
+  const trashState = await captureMergedTrashState(port, source.records);
   const resolved = new Map<string, string>();
   const result = await applySyncNodeSourceWithDbPort(port, source, {
     enqueueSearchInvalidations: false, deferBodyRetirement: options.collectVersionPayloads === false,
@@ -61,13 +63,14 @@ async function convergeNodeSource<M extends SyncNodeRecordMetadata>(port: DbPort
   const revivedIds = await reviveDeletedFoldersForLaterChildren(
     port, records, new Set([...result.appliedIds, ...resolvedNodeIds])
   );
+  revivedIds.push(...await keepMergedNodesOutOfTrash(port, trashState, records));
   if (options.collectVersionPayloads !== false) for (const nodeId of new Set(records.map(record => record.object_id))) {
     await collectNodeVersionPayloads(port, nodeId, Number.MAX_SAFE_INTEGER);
   }
   return {
     workspaceStructureChanged: result.workspaceStructureChanged,
     workspaceScopeExpanded: expired || result.workspaceScopeExpanded || revivedIds.length > 0 || conflicts.length > 0,
-    workspaceNodeIds: [...new Set([...result.appliedIds,
+    workspaceNodeIds: [...new Set([...result.appliedIds, ...revivedIds,
       ...result.anchorRepairRecords.map(record => record.nodeId),
       ...result.unmappedAnchorRecords.map(record => record.nodeId)])],
     appliedNodeCount: new Set([
@@ -78,7 +81,7 @@ async function convergeNodeSource<M extends SyncNodeRecordMetadata>(port: DbPort
     handledConflictCount: conflicts.length,
     newNodeIds: records.filter((record) => !knownNodeIds.has(record.object_id))
       .map((record) => record.object_id),
-    processedNodeIds: [...new Set([...records.map((record) => record.object_id), ...result.appliedIds])]
+    processedNodeIds: [...new Set([...records.map((record) => record.object_id), ...result.appliedIds, ...revivedIds])]
   };
 }
 

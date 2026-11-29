@@ -3,6 +3,7 @@ import type { NativeSyncNodeRecord } from '../../platform/nativeSyncContract.js'
 import { hasContentEditingSession } from './contentEditingSession.js';
 import type { DbPort, DbRow } from './dbPort.js';
 import { keepMergedNodeBeforeDeletion } from './syncGroupMergeNodeKeep.js';
+import { isMergedTrashMeetingLiveContent } from './syncGroupMergeTrash.js';
 import { applyAcceptedRemoteNode, upsertRemoteVersion } from './syncNodeApplyAcceptedRemote.js';
 import type { ApplySyncNodesWithDbPortOptions, ApplySyncNodesWithDbPortResult } from './syncNodeApplyExecutor.js';
 import { decideIncomingNodeApply, type LocalSyncNodeState, type SyncNodeApplyOperation } from './syncNodeApplyRules.js';
@@ -108,6 +109,8 @@ export async function applyIncomingRecord(input: {
   if (await handleTombstoneGuard(input)) return false;
   const localNode = await loadLocalNodeSyncState(tx, record.object_id);
   let decision = await decideNodeApply(tx, localNode, record, options.operation);
+  if (decision === 'block_incoming' && (!options.operation || options.operation === 'remote_sync') &&
+      await isMergedTrashMeetingLiveContent(tx, localNode, record)) decision = 'record_conflict';
   if (record.snapshot.kind === 'topic' && localNode && !localNode.deleted_at &&
       !record.snapshot.deleted_at && hasContentEditingSession(tx, record.object_id) &&
       record.version_id !== localNode.current_version_id) {
