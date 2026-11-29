@@ -14,6 +14,7 @@ import { verifyDatabaseIntegrity } from './integrity.js';
 import { prepareLegacyAttachmentFiles } from './legacyAttachmentFiles.js';
 import { captureLegacyAttachmentTargets, migrateLegacyAttachmentReferences } from './legacyAttachmentReferenceMigration.js';
 import { migrateLegacyBodyConsistency } from './legacyBodyConsistencyMigration.js';
+import { convertMergeSourceImages } from './mergeSourceImageConversion.js';
 import { migrateOrphanedInactiveReadingState } from './orphanedReadingStateMigration.js';
 import { migrateStoredDataImages } from './storedDataImageMigration.js';
 import { storedDataImageMigrationTarget } from './storedDataImageMigrationVersion.js';
@@ -53,6 +54,10 @@ function upgrade(sqlite: InstanceType<typeof Database>) {
   const version = readUserVersion(sqlite);
   if (input.scope === 'restored-library-images') {
     convertRestoredLibraryImages(sqlite);
+    return version;
+  }
+  if (input.scope === 'merge-source-images') {
+    convertMergeSourceImages(sqlite, { assetsDir: input.assetsDir, dbPath: input.dbPath, onProgress: reportImages });
     return version;
   }
   if (version === 0 || version >= DATABASE_SCHEMA_VERSION) return version;

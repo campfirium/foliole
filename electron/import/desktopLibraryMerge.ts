@@ -6,6 +6,7 @@ import { setImmediate as yieldToEventLoop } from 'node:timers/promises';
 import Database from 'better-sqlite3';
 
 import { bootstrapCompanionDatabase, CompanionDatabaseBlockedError } from '../../lib/core/database/companionDatabaseLifecycle.js';
+import { readUserVersion } from '../../lib/core/database/databaseUserVersion.js';
 import { initializeDatabaseSchema } from '../../lib/core/database/migrations.js';
 import type { NodeAnchorLinkPayload, NodeImageRegionGroupPayload, UpsertNodeSnapshotInput } from '../../lib/core/database/nodeMutationPayloads.js';
 import { runLibraryMerge, type LibraryMergeHost, type LibraryMergeReport, type LibraryMergeSourceNode } from '../../lib/core/import/libraryMerge.js';
@@ -17,8 +18,10 @@ import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { createDatabaseRestoreArtifacts } from '../database/databaseRestoreArtifacts.js';
 import { upsertNodeSnapshot } from '../database/nodeMutations.js';
 import { verifySqliteDatabaseFileOffMainThread } from '../database/sqliteFileOffMainThread.js';
+import { needsStoredDataImageMigration } from '../database/storedDataImageMigrationVersion.js';
 
 import { captureLibraryMergeTarget, copyLibraryMergeAttachments, type LibraryMergeTarget, withLibraryMergeTarget } from './desktopLibraryMergeAttachments.js';
+import { convertLibraryMergeSourceImages } from './libraryMergeSourceImages.js';
 import { stageMobileLibrarySource } from './mobileLibraryMergeSource.js';
 
 export interface DesktopLibraryMergeResult extends Omit<LibraryMergeReport, 'attachmentKeys'> {
@@ -116,13 +119,17 @@ function sourceTables(sqlite: Database.Database) {
     .map(row => row.name));
 }
 
-/** Brings the private copy to the current schema: a phone library through its own migrations, a desktop one through the desktop's. */
+/**
+ * Brings the private copy to the current schema: a phone library through its own migrations, a desktop one through
+ * the desktop's. Returns whether it may still hold inline images; phones have no migration of their own for them.
+ */
 async function migrateSource(sqlite: Database.Database, now: string) {
   const tables = sourceTables(sqlite);
   if (!tables.has('nodes') || !tables.has('review_log')) throw new Error('library_merge_source_not_library');
   if (!tables.has('companion_meta')) {
+    const version = readUserVersion(sqlite);
     initializeDatabaseSchema(sqlite);
-    return;
+    return needsStoredDataImageMigration(version);
   }
   const meta = sqlite.prepare("SELECT value FROM companion_meta WHERE key IN ('host_name', 'device_id') ORDER BY key DESC")
     .all() as { value: string }[];
@@ -130,10 +137,20 @@ async function migrateSource(sqlite: Database.Database, now: string) {
     // The copy keeps its own host name, so its per-device state stays where it was.
     await bootstrapCompanionDatabase(createBetterSqliteDbPort(sqlite), {
       allowCreate: false, expectedHostName: meta.find(row => row.value?.trim())?.value ?? 'phone', now });
+    return true;
   } catch (error) {
     if (!(error instanceof CompanionDatabaseBlockedError)) throw error;
     throw new Error(error.reason === 'newer-version' ? 'library_merge_source_newer' : 'library_merge_source_not_library', { cause: error });
   }
+}
+
+async function prepareSource(databasePath: string, assetsDir: string | undefined, now: string) {
+  const sqlite = new Database(databasePath, { fileMustExist: true });
+  let holdsInlineImages: boolean;
+  try { holdsInlineImages = await migrateSource(sqlite, now); } finally { sqlite.close(); }
+  if (!holdsInlineImages) return;
+  if (!assetsDir) throw new Error('attachment library path snapshot is unavailable');
+  await convertLibraryMergeSourceImages({ assetsDir, dbPath: databasePath });
 }
 
 /**
@@ -154,9 +171,9 @@ export async function mergeDesktopLibrary(input: {
     const fingerprint = await hashFile(mobile?.databasePath ?? input.sourcePath);
     const databasePath = await snapshotBackupRestoreSource(artifacts, mobile?.databasePath ?? input.sourcePath, workDirectory);
     await verifySqliteDatabaseFileOffMainThread(databasePath);
+    await prepareSource(databasePath, target.assetsDir, now);
     const sqlite = new Database(databasePath, { fileMustExist: true });
     try {
-      await migrateSource(sqlite, now);
       const host = desktopHost(fingerprint, input.folderTitle, now);
       const report = await runLibraryMerge({ source: createBetterSqliteDbPort(sqlite), now,
         target: ownedPort(createBetterSqliteDbPort(connection.sqlite), target), host,

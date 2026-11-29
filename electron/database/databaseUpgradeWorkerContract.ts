@@ -6,7 +6,7 @@ export interface DatabaseUpgradeWorkerInput {
    * A restore candidate sits at a temporary path, so it skips repairs bound to the library location;
    * its inline images are converted once it has replaced the library.
    */
-  scope: 'library' | 'restore-candidate' | 'restored-library-images';
+  scope: 'library' | 'restore-candidate' | 'restored-library-images' | 'merge-source-images';
   snapshotPath: string | null;
 }
 
