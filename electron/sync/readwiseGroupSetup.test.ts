@@ -7,12 +7,15 @@ const cutover = { annotations: [], batchId: 'batch', cohortDocumentIds: [],
   completedAt: 'done', completionVersion: 7, documents: [], phase: null,
   retiredNodeIds: [], sourceHost: 'Mac', startedAt: 'start', status: 'api', version: 2 };
 const state = vi.hoisted(() => ({
-  autoOwner: false, localMode: 'api' as 'api' | 'relay', localReady: true,
+  autoOwner: false, awaitingMerge: false, remoteSettling: false, localMode: 'api' as 'api' | 'relay', localReady: true,
   owner: null as string | null,
   remoteMode: 'api' as 'api' | 'relay', remoteReady: true, reachable: true
 }));
 const calls = vi.hoisted(() => ({ activate: vi.fn(), post: vi.fn(), write: vi.fn() }));
 
+vi.mock('../database/syncGroupMergeState.js', () => ({
+  isAwaitingMergedGroupSettings: () => state.awaitingMerge
+}));
 vi.mock('../database/connection.js', () => {
   const connection = { driver: { transaction: (run: (driver: unknown) => unknown) => run({}) } };
   return { openDatabaseConnection: () => connection, runWithDatabaseConnectionOwner: async (run: () => unknown) => run() };
@@ -57,7 +60,7 @@ vi.mock('./desktopSyncGroupHttp.js', () => ({
     calls.post(body.action);
     if (body.action === 'adopt-api') state.remoteMode = 'api';
     return body.action === 'activate' ? { is_active: true } : {
-      deviceId: 'win', deviceName: 'Windows PC', mode: state.remoteMode,
+      deviceId: 'win', deviceName: 'Windows PC', mode: state.remoteMode, settling: state.remoteSettling,
       ready: state.remoteReady, apiProof: state.remoteMode === 'api'
         ? { completion, cutover } : null
     };
@@ -76,9 +79,29 @@ import { handleReadwiseGroupSetup, resolveReadwiseJoinDecision } from './readwis
 
 beforeEach(() => {
   state.localMode = 'api'; state.localReady = true; state.owner = null;
-  state.autoOwner = false;
+  state.autoOwner = false; state.awaitingMerge = false; state.remoteSettling = false;
   state.remoteMode = 'api'; state.remoteReady = true; state.reachable = true;
   Object.values(calls).forEach((call) => call.mockReset());
+});
+
+it('chooses no import device while a merging join is still receiving the group settings', async () => {
+  state.awaitingMerge = true; state.remoteReady = false;
+  await expect(resolveReadwiseJoinDecision()).resolves.toEqual({ kind: 'none', devices: [] });
+  expect(calls.post).not.toHaveBeenCalled();
+  expect(calls.activate).not.toHaveBeenCalled();
+});
+
+it('leaves a member that is still receiving the group settings out of any choice', async () => {
+  state.remoteSettling = true; state.localReady = false;
+  await expect(resolveReadwiseJoinDecision()).resolves.toEqual({ kind: 'none', devices: [] });
+  expect(calls.post.mock.calls.map((call) => call[0])).toEqual(['inspect']);
+});
+
+it('refuses to take over while it is still receiving the group settings', async () => {
+  state.awaitingMerge = true;
+  await expect(handleReadwiseGroupSetup(JSON.stringify({ action: 'activate' }), 'win'))
+    .rejects.toThrow('readwise_group_setup_settling');
+  expect(calls.activate).not.toHaveBeenCalled();
 });
 
 it('asks for a device when both desktops have usable API connections', async () => {

@@ -3,6 +3,7 @@ import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../datab
 import { canPrepareReadwiseOnThisHost, loadReadwiseHostAssignment } from '../database/readwiseHostAssignment.js';
 import { loadReadwiseSourceModeState } from '../database/readwiseSourceMode.js';
 import { loadJsonSetting } from '../database/settingsStore.js';
+import { isAwaitingMergedGroupSettings } from '../database/syncGroupMergeState.js';
 import { loadDesktopSyncGroup } from '../database/syncGroupStore.js';
 
 import { postDesktopWorkgroupJson } from './desktopSyncGroupHttp.js';
@@ -18,7 +19,7 @@ import { loadDesktopWorkgroupKey } from './workgroupKeyStore.js';
 export const READWISE_GROUP_SETUP_PATH = '/companion/readwise-group-setup';
 
 type SetupStatus = { deviceId: string; deviceName: string; mode: 'off' | 'relay' | 'api';
-  ready: boolean; apiProof: ApiProof | null };
+  ready: boolean; apiProof: ApiProof | null; settling?: boolean };
 export type ReadwiseJoinDecision = { kind: 'none' | 'waiting' | 'choose' | 'switching';
   devices: Array<{ device_id: string; device_name: string }>; reason?: string };
 
@@ -34,7 +35,8 @@ function localStatus(): SetupStatus {
   const member = group.devices.find((item) => item.device_identity_key === group.local_device_identity_key);
   const state = loadReadwiseSourceModeState();
   const cutover = loadJsonSetting('readwise_source_cutover_v2');
-  return { deviceId: group.local_device_identity_key,
+  return { settling: isAwaitingMergedGroupSettings(openDatabaseConnection().driver, group.group_id),
+    deviceId: group.local_device_identity_key,
     deviceName: member?.device_name ?? group.local_device_identity_key,
     mode: state.mode,
     ready: canPrepareReadwiseOnThisHost(),
@@ -45,11 +47,14 @@ function localStatus(): SetupStatus {
 export async function handleReadwiseGroupSetup(bodyText: string, senderId: string) {
   const group = loadDesktopSyncGroup();
   const sender = group?.devices.find((item) => item.device_identity_key === senderId);
-  if (!sender || sender.state !== 'active' || !isDesktopSyncGroupPlatform(sender.platform)) {
+  if (!group || !sender || sender.state !== 'active' || !isDesktopSyncGroupPlatform(sender.platform)) {
     throw new Error('readwise_group_member_invalid');
   }
   const request = JSON.parse(bodyText) as { action?: string; automatic?: boolean; proofGzip?: string };
   if (request.action === 'inspect') return localStatus();
+  if (isAwaitingMergedGroupSettings(openDatabaseConnection().driver, group.group_id)) {
+    throw new Error('readwise_group_setup_settling');
+  }
   if (request.action === 'adopt-api') {
     adoptApiProof(decodeApiProof(request.proofGzip), senderId);
     return localStatus();
@@ -129,6 +134,8 @@ function captureJoinSetup() {
   const group = loadDesktopSyncGroup();
   if (!group) return null;
   const connection = openDatabaseConnection();
+  // Choosing an import device now would compete with the group's choice that has not arrived yet.
+  if (isAwaitingMergedGroupSettings(connection.driver, group.group_id)) return null;
   const assertCurrent = () => {
     const current = loadDesktopSyncGroup();
     if (openDatabaseConnection() !== connection || !current || current.group_id !== group.group_id ||
@@ -155,6 +162,7 @@ export async function resolveReadwiseJoinDecision(): Promise<ReadwiseJoinDecisio
       .map(async (member) => parseStatus(await postSetup(peers.get(member.device_identity_key)!,
         { action: 'inspect' }, assertCurrent), member.device_identity_key)));
     await runWithDatabaseConnectionOwner(assertCurrent);
+    if (remote.some((status) => status.settling)) return { kind: 'none', devices: [] };
     const all = [local, ...remote];
     const ownerStatus = all.find((status) =>
       status.deviceId === initial.assignment.active_device_identity_key);

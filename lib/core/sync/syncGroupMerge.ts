@@ -2,6 +2,7 @@ import type { SyncGroupMergeConflictTitles } from '../localization/syncGroupMerg
 
 import type { DbParams, DbPort } from './dbPort.js';
 import { SYNC_GROUP_COMPLETED_ADOPTION_KEY, type SyncGroupLocalAdoption } from './syncGroupLocalAdoption.js';
+import { SYNC_GROUP_MERGE_READWISE_STATEMENTS } from './syncGroupMergeReadwise.js';
 import { SYNC_GROUP_MERGE_SEARCH_ALIASES_STATEMENT } from './syncGroupMergeSearchAliases.js';
 import { reclaimTombstoneStatements } from './syncHistoryCollectionSql.js';
 
@@ -43,6 +44,17 @@ export async function loadActiveSyncGroupMerge(db: DbPort) {
   };
 }
 
+/** Matches while the merging device of the given group has not yet completed a round. */
+export const SYNC_GROUP_MERGE_UNSETTLED_SQL = `${SYNC_GROUP_MERGE_LEDGER_SQL}
+  AND json_extract(ledger.value, '$.groupId') = ?
+  AND json_extract(ledger.value, '$.firstRoundCompletedAt') IS NULL`;
+
+/** Records the first time the merging device's database round with the group ended without a difference. */
+export const SYNC_GROUP_MERGE_SETTLE_SQL = `UPDATE sync_group_metadata
+  SET value = json_set(value, '$.firstRoundCompletedAt', ?)
+  WHERE key = '${SYNC_GROUP_MERGE_KEY}' AND json_extract(value, '$.groupId') = ?
+    AND json_extract(value, '$.firstRoundCompletedAt') IS NULL`;
+
 /** Whether something the group did at the given time already happened when this device merged into it. */
 export function predatesSyncGroupMerge(ledger: string | null | undefined, groupId: string, at: string) {
   if (!ledger) return false;
@@ -74,6 +86,7 @@ export function syncGroupMergeStatements(input: {
     { sql: 'DELETE FROM node_version_device_revisions WHERE group_id = ?', params: [adoption.groupId] },
     { sql: 'DELETE FROM node_version_local_source_revisions', params: [] },
     SYNC_GROUP_MERGE_SEARCH_ALIASES_STATEMENT,
+    ...SYNC_GROUP_MERGE_READWISE_STATEMENTS,
     // Removals made while apart say nothing about what the group holds.
     { sql: `DELETE FROM sync_object_state WHERE object_type IN ('import_source', 'external_document')
       AND deleted_at IS NOT NULL`, params: [] },

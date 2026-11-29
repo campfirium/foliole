@@ -5,6 +5,7 @@ import { loadSyncGroupLocalAdoption } from '../../lib/core/sync/syncGroupLocalAd
 import { isMobileSyncPlatform } from '../../lib/platform/syncSchedulingPlatform.js';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
+import { markMergedGroupSettingsArrived } from '../database/syncGroupMergeState.js';
 import { loadDesktopSyncGroup } from '../database/syncGroupStore.js';
 import { loadPendingWatchedFolderConflicts } from '../database/watchedFolderConflictDecisions.js';
 
@@ -140,6 +141,8 @@ Promise<{ complete: boolean; attachmentProgress?: number; attachmentYielded?: bo
     peerRound, ...(input.signal ? { signal: input.signal } : {}) });
   return withRequestSyncPeerRound(exchange, peerRound, async () => {
     const database = await runDesktopRequestSyncDatabaseRound(input);
+    if (database.complete) await runWithDatabaseConnectionOwner(() =>
+      markMergedGroupSettingsArrived(openDatabaseConnection().driver, input.peer.group_id));
     const resources = await continueDesktopRequestSyncResources({ ...input, boundedSlice: !database.complete && database.madeProgress });
     peerRound.attachmentsConfirmed = resources.pending === 0 && !resources.yielded;
     return { ...database, complete: database.complete && resources.pending === 0, attachmentProgress: resources.blocks ?? 0, attachmentYielded: resources.yielded };

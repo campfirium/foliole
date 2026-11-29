@@ -2,8 +2,9 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 const runtime = vi.hoisted(() => ({
   exchangeMemberState: vi.fn(), framedRound: vi.fn(),
-  pendingConflicts: vi.fn()
+  pendingConflicts: vi.fn(), settingsArrived: vi.fn()
 }));
+vi.mock('../database/syncGroupMergeState.js', () => ({ markMergedGroupSettingsArrived: runtime.settingsArrived }));
 vi.mock('../database/connection.js', () => ({
   registerDatabaseConnectionCleanup: vi.fn(),
   openDatabaseConnection: () => ({ driver: {} }),
@@ -39,6 +40,7 @@ vi.mock('../../lib/core/sync/requestSyncPeerRound.js', () => ({
   withRequestSyncPeerRound: async (_exchange: unknown, _round: unknown, run: () => Promise<unknown>) => run()
 }));
 
+import { continueDesktopRequestSyncResources } from './desktopRequestSyncResources.js';
 import { continueDesktopSyncGroupSync } from './desktopSyncGroupTransport.js';
 
 const peer = {
@@ -62,6 +64,19 @@ it('routes a normal compatible peer through the request database round', async (
     localLibraryEpoch: 'epoch-a', peer, peerState: undefined, remoteLibraryEpoch: 'epoch-b'
   }));
   expect(runtime.exchangeMemberState).toHaveBeenCalledTimes(2);
+  expect(runtime.settingsArrived).toHaveBeenCalledWith(expect.anything(), 'group');
+});
+
+it('treats the group settings as arrived while attachments are still pending', async () => {
+  vi.mocked(continueDesktopRequestSyncResources).mockResolvedValueOnce({ pending: 3 } as never);
+  await expect(continueDesktopSyncGroupSync(peer)).resolves.toMatchObject({ complete: false });
+  expect(runtime.settingsArrived).toHaveBeenCalledOnce();
+});
+
+it('keeps waiting for the group settings while the database round is unfinished', async () => {
+  runtime.framedRound.mockResolvedValue({ complete: false, pending: 1, transferred: 0 });
+  await continueDesktopSyncGroupSync(peer);
+  expect(runtime.settingsArrived).not.toHaveBeenCalled();
 });
 
 it('does not start the request round while a watched conflict is pending', async () => {

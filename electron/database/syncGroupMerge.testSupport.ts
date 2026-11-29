@@ -5,12 +5,13 @@ import { initializeWorkspaceSearchSidecar } from '../../lib/core/database/worksp
 import { readFramedSyncInventory } from '../../lib/core/sync/framedSyncInventoryRead.js';
 import { bindParentOrderWriterWithDbPort } from '../../lib/core/sync/parentOrderWriter.js';
 import { runRequestSyncDatabaseRound } from '../../lib/core/sync/requestSyncDatabaseRound.js';
-import { SYNC_GROUP_MERGE_TOMBSTONES_SQL, syncGroupMergeStatements } from '../../lib/core/sync/syncGroupMerge.js';
+import { SYNC_GROUP_MERGE_TOMBSTONES_SQL } from '../../lib/core/sync/syncGroupMerge.js';
 import { applyConvergentSyncNodesWithDbPort } from '../../lib/core/sync/syncNodeConvergence.js';
 import type { NativeSyncNodeRecord } from '../../lib/platform/nativeSyncContract.js';
 
 import { createBetterSqlite3Driver } from './betterSqlite3Driver.js';
 import { requestNodeRound, restoreFixture, transfer, type RestorePeer } from './requestSyncRestoreRecovery.testSupport.js';
+import { desktopSyncGroupMergeStatements } from './syncGroupMergeState.js';
 import { textBranch } from './topicTextState.testSupport.js';
 
 const HOUR = 60 * 60_000;
@@ -104,7 +105,7 @@ function merge(joiner: RestorePeer) {
   const adoption = { groupId: 'group', libraryEpoch: 'merge-epoch', endpointUrl: 'http://provider.local',
     providerDeviceId: 'target', providerDeviceName: 'group', providerPlatform: 'desktop' };
   const discardedNodeIds = joiner.sqlite.prepare(SYNC_GROUP_MERGE_TOMBSTONES_SQL).pluck().all() as string[];
-  for (const statement of syncGroupMergeStatements({ adoption, committedAt: new Date().toISOString(),
+  for (const statement of desktopSyncGroupMergeStatements({ adoption, committedAt: new Date().toISOString(),
     discardedNodeIds, conflictTitles: { root: 'Conflicts', kept: 'Group deleted', discarded: 'Local deleted', restored: 'Trash differs' } })) {
     joiner.sqlite.prepare(statement.sql).run(...statement.params as unknown[]);
   }
