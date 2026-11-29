@@ -7,13 +7,18 @@ import { loadActiveDesktopSyncRun, runDesktopSyncCoordinator } from './desktopSy
 import { desktopSyncPeerRoundOwner } from './desktopSyncPeerRoundOwner.js';
 import { stopLanWorkspaceSyncServer } from './lanWorkspaceSyncServer.js';
 
-async function stopFixtureSync() {
-  await stopLanWorkspaceSyncServer();
+/** Settles the active run and any follow-up round it queued, without stopping synchronization. */
+export async function awaitSyncIdle() {
   let active = loadActiveDesktopSyncRun();
   while (active) {
     await active.catch(() => undefined);
     active = loadActiveDesktopSyncRun();
   }
+}
+
+async function stopFixtureSync() {
+  await stopLanWorkspaceSyncServer();
+  await awaitSyncIdle();
 }
 
 export async function reopenAfterSyncStops() {

@@ -50,16 +50,15 @@ it('resumes a blocked use-group adoption after provider migration without anothe
     const before = readAdoption(peers[0]!.database);
     expect(before).not.toBeNull();
     const identity = localIdentity(peers[0]!.database);
+    // The blocked join queues a follow-up round; restarting the provider under it would hand its failure to the retry.
+    await applicant!.send('joinAwaitSyncIdle');
     withDatabase(peers[1]!.database, restorePreCurrentParentOrderFixture);
     await provider!.send('reopen');
     await provider!.send('joinProviderEnable');
     await completeJoinWithDiagnostics(applicant!, provider!);
     expect(localIdentity(peers[0]!.database)).toBe(identity);
     expect(readAdoption(peers[0]!.database)).toBeNull();
-    const completed = withDatabase(peers[0]!.database, (db) => parseSyncGroupLocalAdoption(z.string().parse(
-      db.prepare("SELECT value FROM sync_group_metadata WHERE key = 'sync_group_completed_adoption'").pluck().get()
-    )));
-    expect(completed?.libraryEpoch).toBe(before?.libraryEpoch);
+    expect(readCompletedAdoption(peers[0]!.database)?.libraryEpoch).toBe(before?.libraryEpoch);
     await applicant!.send('holdSyncRound', { ...peers[1]! });
     await applicant!.send('startContendedSync', { ...peers[1]! });
     for (const worker of [applicant!, provider!]) {
@@ -111,6 +110,12 @@ function readAdoption(databasePath: string) {
     if (row === undefined) return null;
     return parseSyncGroupLocalAdoption(z.string().parse(row));
   });
+}
+
+function readCompletedAdoption(databasePath: string) {
+  return withDatabase(databasePath, (db) => parseSyncGroupLocalAdoption(z.string().parse(db.prepare(
+    "SELECT value FROM sync_group_metadata WHERE key = 'sync_group_completed_adoption'"
+  ).pluck().get())));
 }
 
 function localIdentity(databasePath: string) {
