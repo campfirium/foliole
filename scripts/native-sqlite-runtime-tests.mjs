@@ -67,4 +67,9 @@ export const controlledRuntimeSqliteTests = [
   'electron/database/localDerivedIndexMigration.integration.test.ts',
   'electron/database/nodeSyncStateBackfill.integration.test.ts',
   'src/shared/platform/companion/runtime/companionPdfSearchOwnerScan.sqlite.test.ts',
+  'electron/database/storedDataImageMigration.integration.test.ts',
+  'electron/database/storedDataImageUpgradeFlow.integration.test.ts',
+  'electron/database/storedDataImageUpgradeSpace.integration.test.ts',
+  'electron/import/desktopLibraryMergeImages.integration.test.ts',
+  'electron/sync/desktopStoredDataImageSync.integration.test.ts',
 ];
