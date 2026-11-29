@@ -26,6 +26,9 @@ export function useRememberedFolderListSort(
   return {
     direction: shown.direction,
     key: shown.key,
+    setChoice: (choice: FolderListSortChoice) => {
+      if (listId) rememberFolderListSort(listId, choice, fallback);
+    },
     setDirection: (direction: FolderListSortDirection) => {
       if (listId) rememberFolderListSort(listId, { ...current(), direction }, fallback);
     },

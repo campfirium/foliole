@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 
+import { externalFolderListSortId } from '../../../lib/platform/folderListSortMemoryContract';
 import { getNodeListRowSpacing } from '../../features/nodes/components/nodeListRowSpacingSettings';
 import { createNodeListRowKeydownHandler } from '../../features/nodes/components/NodeListTreeKeyboard';
 import { NodeTreeRow } from '../../features/nodes/components/NodeTreeRow';
@@ -40,10 +41,10 @@ function containsQuery(value: string, query: string) {
 export function ExternalLibraryListPanel(props: ExternalLibraryListPanelProps) {
   const t = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
-  const contentSort = useWorkspaceContentSort();
   const lastOpenedAtByPath = useExternalDocumentLastOpenedAt();
-  const normalizedSort = normalizeWorkspaceContentSort(contentSort.sort, ['modifiedAt', 'lastOpenedAt', 'name']);
   const browseSelection = resolveExternalBrowseSelection(props.selection);
+  const contentSort = useWorkspaceContentSort(resolveExternalListSortId(browseSelection));
+  const normalizedSort = normalizeWorkspaceContentSort(contentSort.sort, ['modifiedAt', 'lastOpenedAt', 'name']);
   const documents = useExternalDocumentListState(
     { ...props, selection: browseSelection },
     searchQuery,
@@ -70,6 +71,14 @@ export function ExternalLibraryListPanel(props: ExternalLibraryListPanelProps) {
         />
       </div>
     </aside>
+  );
+}
+
+function resolveExternalListSortId(selection: ExternalLibrarySelection) {
+  if (!('folderId' in selection)) return selection.kind === 'group' ? `external-group:${selection.groupId}` : 'external-root';
+  return externalFolderListSortId(
+    selection.folderId,
+    selection.kind === 'directory' ? selection.directoryPath : null
   );
 }
 

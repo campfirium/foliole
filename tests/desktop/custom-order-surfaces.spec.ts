@@ -31,7 +31,7 @@ async function dragTopicBefore(page: Page, sourceFrame: Locator, targetFrame: Lo
   await page.mouse.down();
   await page.mouse.move(sourceBox.x + sourceBox.width / 2, sourceBox.y - 8, { steps: 4 });
   await page.mouse.move(targetBox.x + targetBox.width / 2, targetBox.y + 1, { steps: 8 });
-  await expect(targetFrame).toHaveClass(/border-t-2/);
+  await expect(targetFrame).toHaveAttribute('data-drop-intent', 'before');
   await page.mouse.up();
 }
 
@@ -59,7 +59,7 @@ test('folder custom order is edited in the topic column and only displayed in co
         content: 'Beta body', id: 'custom-order-beta', kind: 'topic',
         parentNodeId: 'custom-order-folder', title: 'Beta topic'
       }
-    ], { persist: false });
+    ]);
   });
 
   await desktopWindow.getByRole('treeitem', { name: 'Custom order folder' }).click();
@@ -80,6 +80,8 @@ test('folder custom order is edited in the topic column and only displayed in co
   });
   await chooseManualSort(desktopWindow, folderView);
   await expectCardOrder(folderView, ['Open Beta topic', 'Open Alpha topic']);
+  // A failed save reverts the optimistic reorder, so the column must still show it here.
+  await expect(column.getByRole('treeitem').first()).toHaveAttribute('data-node-id', 'custom-order-beta');
 
   await mkdir(path.dirname(SCREENSHOT_PATH), { recursive: true });
   await desktopWindow.screenshot({ path: SCREENSHOT_PATH });

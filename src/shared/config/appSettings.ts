@@ -130,7 +130,6 @@ export const APP_SETTINGS_STORAGE_KEYS = {
   nodeListManualCollapsed: 'foliole-node-list-manual-collapsed',
   nodeListManualExpanded: 'foliole-node-list-manual-expanded',
   nodeTrashManualCollapsed: 'foliole-node-trash-manual-collapsed',
-  workspaceContentSort: 'foliole-workspace-content-sort',
   viewHideDismissedTopics: 'foliole-view-hide-dismissed-topics',
   externalFoldersEnabled: 'foliole-external-folders-enabled',
   externalLibraryCollapsed: 'foliole-external-library-collapsed',

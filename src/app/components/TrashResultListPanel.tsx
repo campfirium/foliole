@@ -8,6 +8,7 @@ import { NodeListTreeMenu } from '../../features/nodes/components/NodeListTreeMe
 import { useNodeSelectionHandler, useSelectionOnlyNodeListState, type NodeListState } from '../../features/nodes/components/NodeListTreeState';
 import { TrashListRows } from '../../features/nodes/components/TrashListRows';
 import { buildFlatNodeRows } from '../../features/nodes/model/nodeTree';
+import { TRASH_NODE_ID } from '../../features/nodes/model/specialNodes';
 import { filterTrashRootIdsByTitle, selectTrashRootIds } from '../../features/nodes/model/trashRootModel';
 import type { WorkspaceListNodesById } from '../../features/nodes/model/workspaceListNode';
 import { useOptionalAppearanceSettings } from '../../features/settings/context/AppearanceSettingsProvider';
@@ -28,7 +29,7 @@ interface TrashResultListPanelProps {
 }
 
 function useTrashRows(props: TrashResultListPanelProps, searchQuery: string) {
-  const contentSort = useWorkspaceContentSort();
+  const contentSort = useWorkspaceContentSort(TRASH_NODE_ID, { direction: 'desc', key: 'deletedAt' });
   const deletedAtById = useWorkspaceStore((state) => state.trashedNodeDeletedAtById);
   const normalizedSort = normalizeWorkspaceContentSort(contentSort.sort, ['deletedAt', 'name']);
   const rows = useMemo(() => {

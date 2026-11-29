@@ -1,13 +1,10 @@
-import { beforeEach, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 
 import type { NodeTreeRow } from '../../features/nodes/model/nodeTree';
 import type { WorkspaceListNodesById } from '../../features/nodes/model/workspaceListNode';
-import { APP_SETTINGS_STORAGE_KEYS } from '../../shared/config/appSettings';
 
 import { sortWorkspaceContentNodeIds } from './workspaceContentNodeOrder';
 import {
-  loadWorkspaceContentSortPreference,
-  saveWorkspaceContentSortPreference,
   sortExternalDocuments,
   sortWorkspaceContentRows
 } from './workspaceContentSort';
@@ -38,35 +35,6 @@ function createRow(id: string, title: string, updatedAt: string, createdAt = '20
     }
   };
 }
-
-beforeEach(() => {
-  window.localStorage.clear();
-});
-
-it('persists the workspace content sort preference', () => {
-  saveWorkspaceContentSortPreference({ direction: 'asc', key: 'name' });
-
-  expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.workspaceContentSort)).toBe(
-    JSON.stringify({ direction: 'asc', key: 'name' })
-  );
-  expect(loadWorkspaceContentSortPreference()).toEqual({ direction: 'asc', key: 'name' });
-});
-
-it('loads last opened as newest first even when an older preference stored ascending order', () => {
-  window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.workspaceContentSort, JSON.stringify({ direction: 'asc', key: 'lastOpenedAt' }));
-
-  expect(loadWorkspaceContentSortPreference()).toEqual({ direction: 'desc', key: 'lastOpenedAt' });
-});
-
-it('migrates previous saved/import time sort keys to modified time', () => {
-  window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.workspaceContentSort, JSON.stringify({ direction: 'desc', key: 'savedAt' }));
-
-  expect(loadWorkspaceContentSortPreference()).toEqual({ direction: 'desc', key: 'modifiedAt' });
-
-  window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.workspaceContentSort, JSON.stringify({ direction: 'desc', key: 'importedAt' }));
-
-  expect(loadWorkspaceContentSortPreference()).toEqual({ direction: 'desc', key: 'modifiedAt' });
-});
 
 it('sorts external documents by newest date by default and supports name descending', () => {
   const documents = [

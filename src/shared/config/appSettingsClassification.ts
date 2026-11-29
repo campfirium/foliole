@@ -137,7 +137,6 @@ const RUNTIME_MIRRORED_APP_SETTING_NAMES = [
   'nodeListManualCollapsed',
   'nodeListManualExpanded',
   'nodeTrashManualCollapsed',
-  'workspaceContentSort',
   'viewHideDismissedTopics',
   'externalFoldersEnabled',
   'externalLibraryCollapsed',

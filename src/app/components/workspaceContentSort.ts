@@ -1,7 +1,5 @@
 import type { NodeTreeRow } from '../../features/nodes/model/nodeTree';
 import type { WorkspaceListNode } from '../../features/nodes/model/workspaceListNode';
-import { APP_SETTINGS_STORAGE_KEYS } from '../../shared/config/appSettings';
-import { getWhitelistedLocalStorageItem, setWhitelistedLocalStorageItem } from '../../shared/platform/storage';
 
 import type { ExternalLibraryDocumentItem } from './externalLibraryBrowseModel';
 
@@ -44,44 +42,6 @@ export function resolveDefaultWorkspaceContentSortDirection(key: WorkspaceConten
   return key === 'manual' || key === 'name' ? 'asc' : 'desc';
 }
 
-function isWorkspaceContentSortKey(value: string): value is WorkspaceContentSortKey {
-  return (
-    value === 'deletedAt' ||
-    value === 'importedAt' ||
-    value === 'lastOpenedAt' ||
-    value === 'manual' ||
-    value === 'modifiedAt' ||
-    value === 'name' ||
-    value === 'savedAt'
-  );
-}
-
-function isWorkspaceContentSortDirection(value: string): value is WorkspaceContentSortDirection {
-  return value === 'asc' || value === 'desc';
-}
-
-export function loadWorkspaceContentSortPreference(): WorkspaceContentSortState {
-  const raw = getWhitelistedLocalStorageItem(APP_SETTINGS_STORAGE_KEYS.workspaceContentSort);
-  if (!raw) return DEFAULT_WORKSPACE_CONTENT_SORT;
-  try {
-    const parsed = JSON.parse(raw) as Partial<WorkspaceContentSortState>;
-    const key = migrateWorkspaceContentSortKey(String(parsed.key));
-    const direction = String(parsed.direction);
-    if (key && isWorkspaceContentSortDirection(direction)) {
-      return { direction: key === 'lastOpenedAt' ? 'desc' : key === 'manual' ? 'asc' : direction, key };
-    }
-  } catch {
-    return DEFAULT_WORKSPACE_CONTENT_SORT;
-  }
-  return DEFAULT_WORKSPACE_CONTENT_SORT;
-}
-
-function migrateWorkspaceContentSortKey(value: string) {
-  if (value === 'date' || value === 'savedAt' || value === 'importedAt') return 'modifiedAt';
-  if (value === 'title') return 'name';
-  return isWorkspaceContentSortKey(value) ? value : null;
-}
-
 export function normalizeWorkspaceContentSort(
   sort: WorkspaceContentSortState,
   supportedKeys: WorkspaceContentSortKey[]
@@ -94,10 +54,6 @@ export function normalizeWorkspaceContentSort(
     direction: resolveDefaultWorkspaceContentSortDirection(key),
     key
   };
-}
-
-export function saveWorkspaceContentSortPreference(value: WorkspaceContentSortState) {
-  setWhitelistedLocalStorageItem(APP_SETTINGS_STORAGE_KEYS.workspaceContentSort, JSON.stringify(value));
 }
 
 export function compareWorkspaceContentNodes(

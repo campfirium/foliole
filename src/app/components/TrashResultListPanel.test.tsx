@@ -1,12 +1,14 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { TRASH_NODE_ID } from '../../features/nodes/model/specialNodes';
 import type { WorkspaceListNode } from '../../features/nodes/model/workspaceListNode';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
+import { rememberFolderListSort, resetFolderListSortMemoryForTests } from '../../shared/platform/desktop/folderListSortMemoryStore';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
 import { TrashResultListPanel } from './TrashResultListPanel';
-import { saveWorkspaceContentSortPreference, type WorkspaceContentSortState } from './workspaceContentSort';
+import type { WorkspaceContentSortState } from './workspaceContentSort';
 
 function createNode(args: {
   id: string;
@@ -38,7 +40,11 @@ function renderTrashPanel(args: {
   trashedNodeIds: string[];
 }) {
   if (args.sort) {
-    saveWorkspaceContentSortPreference(args.sort);
+    rememberFolderListSort(
+      TRASH_NODE_ID,
+      { direction: args.sort.direction, key: args.sort.key === 'name' ? 'name' : 'dateDeleted' },
+      { direction: 'desc', key: 'dateDeleted' }
+    );
   }
   const nodesById = args.nodesById ?? {
     folder: createNode({ id: 'folder', kind: 'folder', title: 'Folder A' }),
@@ -65,6 +71,7 @@ function renderTrashPanel(args: {
 
 beforeEach(() => {
   window.localStorage.clear();
+  resetFolderListSortMemoryForTests();
 });
 
 it('shows deleted roots without exposing covered descendants', () => {

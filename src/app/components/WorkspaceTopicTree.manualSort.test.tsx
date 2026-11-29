@@ -3,6 +3,7 @@ import { beforeEach, expect, it } from 'vitest';
 
 import { toWorkspaceListNodesById } from '../../features/nodes/model/workspaceListNode';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
+import { resetFolderListSortMemoryForTests } from '../../shared/platform/desktop/folderListSortMemoryStore';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
 import { WorkspaceTopicTree } from './WorkspaceTopicTree';
@@ -118,6 +119,7 @@ function ManualTopicTreeHarness() {
 
 beforeEach(() => {
   window.localStorage.clear();
+  resetFolderListSortMemoryForTests();
   useWorkspaceStore.setState((state) => ({
     ...state,
     nodeViewById: {},

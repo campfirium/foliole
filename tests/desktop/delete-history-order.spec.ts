@@ -77,6 +77,6 @@ async function moveSecondBeforeFirst(page: Page) {
   await page.mouse.down();
   await page.mouse.move(sourceBox.x + sourceBox.width / 2, sourceBox.y - 8, { steps: 4 });
   await page.mouse.move(targetBox.x + targetBox.width / 2, targetBox.y + 1, { steps: 8 });
-  await expect(target).toHaveClass(/border-t-2/);
+  await expect(target).toHaveAttribute('data-drop-intent', 'before');
   await page.mouse.up();
 }

@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { APP_SETTINGS_STORAGE_KEYS } from '../../shared/config/appSettings';
+import { externalFolderListSortId } from '../../../lib/platform/folderListSortMemoryContract';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
+import { rememberFolderListSort, resetFolderListSortMemoryForTests } from '../../shared/platform/desktop/folderListSortMemoryStore';
 
 import { ExternalLibraryListPanel } from './ExternalLibraryListPanel';
 import { sortExternalDocuments } from './workspaceContentSort';
@@ -56,9 +57,11 @@ function Panel(props: { tick: number }) {
 describe('ExternalLibraryListPanel re-renders', () => {
   beforeEach(() => {
     window.localStorage.clear();
-    window.localStorage.setItem(
-      APP_SETTINGS_STORAGE_KEYS.workspaceContentSort,
-      JSON.stringify({ direction: 'asc', key: 'name' })
+    resetFolderListSortMemoryForTests();
+    rememberFolderListSort(
+      externalFolderListSortId('folder-1'),
+      { direction: 'asc', key: 'name' },
+      { direction: 'desc', key: 'dateSaved' }
     );
     vi.mocked(sortExternalDocuments).mockClear();
   });
