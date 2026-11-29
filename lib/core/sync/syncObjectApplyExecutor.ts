@@ -14,6 +14,7 @@ import type { DbPort, DbRow } from './dbPort.js';
 import { readForegroundSource, shouldApplyForegroundSource } from './foregroundSource.js';
 import { applyReadingResumeRecord } from './readingResumeApply.js';
 import { combineMergedSearchAliases } from './syncGroupMergeSearchAliases.js';
+import { keepMergedSourceRecord } from './syncGroupMergeSourceRecords.js';
 import { pruneLearningRowsWithoutVisibleNodes } from './syncNodeVisibilityPruning.js';
 import { applySyncObjectPayloadWithDbPort } from './syncObjectPayloadExecutor.js';
 import { asObject, text } from './syncObjectPayloadValues.js';
@@ -151,6 +152,7 @@ async function applySingleSyncObjectInTransaction(
   }
   const combined = await combineMergedSearchAliases(port, record, options);
   if (combined) return combined;
+  if (await keepMergedSourceRecord(port, record, options.hostName)) return null;
   const status = await getSyncObjectApplyStatus(port, record);
   if (status === 'already_applied') {
     await restoreMissingExternalBody(port, record);

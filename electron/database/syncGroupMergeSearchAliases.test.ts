@@ -2,11 +2,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { parseSearchAliasDocument } from '../../lib/core/search/searchAliasDocument.js';
-import { readFramedSyncInventory } from '../../lib/core/sync/framedSyncInventoryRead.js';
-import { runRequestSyncDatabaseRound } from '../../lib/core/sync/requestSyncDatabaseRound.js';
 
 import { createBetterSqlite3Driver } from './betterSqlite3Driver.js';
-import { transfer, type RestorePeer } from './requestSyncRestoreRecovery.testSupport.js';
+import type { RestorePeer } from './requestSyncRestoreRecovery.testSupport.js';
 import { writeSettingRecord } from './settingRecords.js';
 import { afterMerge, before, mergeFixture, STARTERS } from './syncGroupMerge.testSupport.js';
 
@@ -26,37 +24,9 @@ function read(peer: RestorePeer) {
   return (JSON.parse(value) as { text: string }).text;
 }
 
-async function round(source: RestorePeer, target: RestorePeer) {
-  const settings = async (peer: RestorePeer) =>
-    (await readFramedSyncInventory(peer.db)).filter((entry) => entry.objectType === 'setting');
-  const failures: string[] = [];
-  await runRequestSyncDatabaseRound({
-    exchangeInventory: async () => ({ local: await settings(source), remote: await settings(target) }),
-    transferObjects: async (differences) => {
-      const results = [];
-      for (const difference of differences) {
-        const [sender, receiver] = difference.direction === 'local_to_remote' ? [source, target] : [target, source];
-        let error = '';
-        try {
-          await transfer(sender, receiver, { groupId: 'group', overwriteId: 'unused', providerDeviceId: sender.id,
-            providerLibraryEpoch: sender.epoch, receiverDeviceId: receiver.id, receiverLibraryEpoch: receiver.epoch },
-          difference, receiver.desktop);
-        } catch (failure) { error = failure instanceof Error ? failure.message : String(failure); }
-        results.push({ requestId: new Uint8Array(16), objectType: difference.objectType, globalId: difference.globalId, error });
-      }
-      return results;
-    },
-    reportObjectError: (_difference, error) => { failures.push(error instanceof Error ? error.message : String(error)); }
-  });
-  return failures;
-}
-
 /** Both sides must hold the same text once the rounds settle. */
 async function sync(starter: string) {
-  const [a, b] = starter === 'joining device' ? [fixture.joiner, fixture.group] : [fixture.group, fixture.joiner];
-  let failures: string[] = [];
-  for (let attempt = 0; attempt < 3; attempt++) failures = await round(a, b);
-  expect(failures).toEqual([]);
+  await fixture.syncObjects(starter, 'setting');
   expect(read(fixture.group)).toBe(read(fixture.joiner));
   return read(fixture.joiner);
 }

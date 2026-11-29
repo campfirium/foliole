@@ -74,6 +74,9 @@ export function syncGroupMergeStatements(input: {
     { sql: 'DELETE FROM node_version_device_revisions WHERE group_id = ?', params: [adoption.groupId] },
     { sql: 'DELETE FROM node_version_local_source_revisions', params: [] },
     SYNC_GROUP_MERGE_SEARCH_ALIASES_STATEMENT,
+    // Removals made while apart say nothing about what the group holds.
+    { sql: `DELETE FROM sync_object_state WHERE object_type IN ('import_source', 'external_document')
+      AND deleted_at IS NOT NULL`, params: [] },
     { sql: 'UPDATE node_version_local_proof_state SET library_epoch = ?, proof_revision = 0 WHERE singleton_id = 1',
       params: [adoption.libraryEpoch] },
     { sql: `DELETE FROM sync_group_metadata WHERE key >= '${SYNC_GROUP_MERGE_NODE_PREFIX}'

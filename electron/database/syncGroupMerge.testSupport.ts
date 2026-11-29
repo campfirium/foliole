@@ -2,13 +2,15 @@ import { expect } from 'vitest';
 
 import { deleteNodesPermanently } from '../../lib/core/database/nodePermanentDeleteMutations.js';
 import { initializeWorkspaceSearchSidecar } from '../../lib/core/database/workspaceSearchSidecar.js';
+import { readFramedSyncInventory } from '../../lib/core/sync/framedSyncInventoryRead.js';
 import { bindParentOrderWriterWithDbPort } from '../../lib/core/sync/parentOrderWriter.js';
+import { runRequestSyncDatabaseRound } from '../../lib/core/sync/requestSyncDatabaseRound.js';
 import { SYNC_GROUP_MERGE_TOMBSTONES_SQL, syncGroupMergeStatements } from '../../lib/core/sync/syncGroupMerge.js';
 import { applyConvergentSyncNodesWithDbPort } from '../../lib/core/sync/syncNodeConvergence.js';
 import type { NativeSyncNodeRecord } from '../../lib/platform/nativeSyncContract.js';
 
 import { createBetterSqlite3Driver } from './betterSqlite3Driver.js';
-import { requestNodeRound, restoreFixture, type RestorePeer } from './requestSyncRestoreRecovery.testSupport.js';
+import { requestNodeRound, restoreFixture, transfer, type RestorePeer } from './requestSyncRestoreRecovery.testSupport.js';
 import { textBranch } from './topicTextState.testSupport.js';
 
 const HOUR = 60 * 60_000;
@@ -42,7 +44,41 @@ export async function mergeFixture() {
       }
     },
     merge: () => merge(joiner),
-    sync: (starter: string) => sync(starter, joiner, group) };
+    sync: (starter: string) => sync(starter, joiner, group),
+    syncObjects: (starter: string, ...types: string[]) => syncObjects(
+      starter === 'joining device' ? [joiner, group] : [group, joiner], types) };
+}
+
+/** Request rounds over the named object types; nothing may still fail once they settle. */
+async function syncObjects([source, target]: RestorePeer[], types: string[]) {
+  let failures: string[] = [];
+  for (let attempt = 0; attempt < 3; attempt++) failures = await objectRound(source!, target!, types);
+  expect(failures).toEqual([]);
+}
+
+async function objectRound(source: RestorePeer, target: RestorePeer, types: string[]) {
+  const entries = async (peer: RestorePeer) =>
+    (await readFramedSyncInventory(peer.db)).filter((entry) => types.includes(entry.objectType));
+  const failures: string[] = [];
+  await runRequestSyncDatabaseRound({
+    exchangeInventory: async () => ({ local: await entries(source), remote: await entries(target) }),
+    transferObjects: async (differences) => {
+      const results = [];
+      for (const difference of differences) {
+        const [sender, receiver] = difference.direction === 'local_to_remote' ? [source, target] : [target, source];
+        let error = '';
+        try {
+          await transfer(sender, receiver, { groupId: 'group', overwriteId: 'unused', providerDeviceId: sender.id,
+            providerLibraryEpoch: sender.epoch, receiverDeviceId: receiver.id, receiverLibraryEpoch: receiver.epoch },
+          difference, receiver.desktop);
+        } catch (failure) { error = failure instanceof Error ? failure.message : String(failure); }
+        results.push({ requestId: new Uint8Array(16), objectType: difference.objectType, globalId: difference.globalId, error });
+      }
+      return results;
+    },
+    reportObjectError: (_difference, error) => { failures.push(error instanceof Error ? error.message : String(error)); }
+  });
+  return failures;
 }
 
 export interface Change { body?: string; trashedAt?: string; parentId?: string; folder?: boolean }
