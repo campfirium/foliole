@@ -9,8 +9,7 @@ import { prepareCanonicalImageAttachment } from '../attachments/importImageAttac
 import { resolveAttachmentStoragePath } from '../attachments/resourceResolver.js';
 
 import { openDatabaseConnection } from './connection.js';
-import { resolveExternalSearchFolder } from './externalSearchFolderOwnership.js';
-import { loadExternalSearchFolders } from './externalSearchFolders.js';
+import type { createLocalImageLocator } from './importImageSourcePaths.js';
 import { replaceNodePdfResourceReference } from './nodeResources.js';
 import { enqueuePdfAttachmentIndexing, markPdfAttachmentIndexPending } from './pdfIndexing.js';
 
@@ -20,33 +19,6 @@ const PDF_MIME_TYPE = 'application/pdf';
 
 function createContentHash(bytes: Uint8Array) {
   return createHash('sha256').update(bytes).digest('hex');
-}
-
-function isAbsoluteLocalPath(destination: string) {
-  return path.isAbsolute(destination) || path.posix.isAbsolute(destination) || path.win32.isAbsolute(destination);
-}
-
-function decodeMarkdownPath(destination: string) {
-  try {
-    return decodeURIComponent(destination);
-  } catch {
-    return destination;
-  }
-}
-
-function resolveExternalAttachmentRoot(sourceLocator: string) {
-  const matchingFolder = resolveExternalSearchFolder(sourceLocator, loadExternalSearchFolders());
-  return matchingFolder?.attachment_root_path?.trim() || null;
-}
-
-function resolveLocalImageSourcePaths(destination: string, sourceLocator: string) {
-  const decodedDestination = decodeMarkdownPath(destination);
-  if (isAbsoluteLocalPath(decodedDestination)) return [decodedDestination];
-  const candidates: string[] = [];
-  if (sourceLocator.trim()) candidates.push(path.resolve(path.dirname(sourceLocator), decodedDestination));
-  const attachmentRootPath = resolveExternalAttachmentRoot(sourceLocator);
-  if (attachmentRootPath) candidates.push(path.resolve(attachmentRootPath, decodedDestination));
-  return [...new Set(candidates)];
 }
 
 export function persistAttachmentFile(storagePath: string, bytes: Uint8Array) {
@@ -91,17 +63,17 @@ function importLocalImageAttachment(nodeId: string, sourcePath: string) {
 
 export function importMarkdownImageAttachment(input: {
   destination: string;
+  locate: ReturnType<typeof createLocalImageLocator>;
   nodeId: string;
-  sourceLocator: string;
   syntax: 'markdown' | 'obsidian';
 }) {
   if (!isUnmanagedImportImage(input.destination, input.syntax)) return { status: 'skipped' as const };
-  const candidatePaths = resolveLocalImageSourcePaths(input.destination, input.sourceLocator);
-  const sourcePath = candidatePaths.find((candidate) => fs.existsSync(candidate)) ?? candidatePaths[0] ?? null;
-  if (!sourcePath) {
-    return { status: 'skipped' as const };
+  const location = input.locate(input.destination, input.syntax);
+  if (location.status === 'unresolvable') return { status: 'skipped' as const };
+  if (location.status === 'ambiguous') {
+    return { message: `Ambiguous local image name: ${location.sourcePath}`, status: 'error' as const };
   }
-  return importLocalImageAttachment(input.nodeId, sourcePath);
+  return importLocalImageAttachment(input.nodeId, location.sourcePath);
 }
 
 export function importPdfSourceAttachment(nodeId: string, sourcePath: string) {

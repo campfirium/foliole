@@ -12,6 +12,7 @@ import { rewriteImportedImageReferences } from '../../lib/core/import/importImag
 
 import { openDatabaseConnection } from './connection.js';
 import { prepareImportedNodeDeletionVersions } from './importedNodeDeletionVersions.js';
+import { createLocalImageLocator } from './importImageSourcePaths.js';
 import { importMarkdownImageAttachment, importPdfSourceAttachment } from './importPipelineAttachments.js';
 import { linkImportImages, stageImportDataImages } from './importPipelineDataImages.js';
 
@@ -53,8 +54,9 @@ function rewriteImportLocalImages(record: PersistedImportRecord, prepared: Prepa
   const nodeId = record.nodeId;
   const persistedNode = readImportNodeContent(nodeId);
   const currentContent = persistedNode?.content ?? prepared.content;
+  const locate = createLocalImageLocator(prepared.sourceLocator);
   const { content: rewrittenContent, degradedMessages } = rewriteImportedImageReferences(currentContent,
-    reference => importMarkdownImageAttachment({ ...reference, nodeId, sourceLocator: prepared.sourceLocator }));
+    reference => importMarkdownImageAttachment({ ...reference, locate, nodeId }));
 
   if (rewrittenContent === currentContent && degradedMessages.length === 0) {
     return record;
