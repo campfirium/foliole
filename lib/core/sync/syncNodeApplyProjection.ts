@@ -2,6 +2,7 @@ import type { NativeSyncNodeRecord } from '../../platform/nativeSyncContract.js'
 
 import { hasContentEditingSession } from './contentEditingSession.js';
 import type { DbPort, DbRow } from './dbPort.js';
+import { keepMergedNodeBeforeDeletion } from './syncGroupMergeNodeKeep.js';
 import { applyAcceptedRemoteNode, upsertRemoteVersion } from './syncNodeApplyAcceptedRemote.js';
 import type { ApplySyncNodesWithDbPortOptions, ApplySyncNodesWithDbPortResult } from './syncNodeApplyExecutor.js';
 import { decideIncomingNodeApply, type LocalSyncNodeState, type SyncNodeApplyOperation } from './syncNodeApplyRules.js';
@@ -50,6 +51,10 @@ async function handleTombstoneGuard(input: {
     if (localTombstone?.parent_version_id && input.record.version_id &&
         await isStoredAncestorVersion(input.tx, input.record.version_id, localTombstone.parent_version_id)) {
       return true;
+    }
+    if (!input.options.operation || input.options.operation === 'remote_sync') {
+      await keepMergedNodeBeforeDeletion(input.tx, input.record, input.result,
+        input.options.enqueueSearchInvalidations !== false);
     }
     if (await applyRemoteNodeTombstone(
       input.tx, input.record, input.options.enqueueSearchInvalidations !== false, input.result.appliedIds

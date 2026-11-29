@@ -37,6 +37,9 @@ it.each([false, true])('keeps both libraries when a computer that never joined m
   const peer = await provider.send('init', { groupId, name: 'Provider' });
   await provider.send('seed', { id: 'group-note', content: 'Group body' });
   await provider.send('seed', { id: 'delete-me', content: 'Still in the group' });
+  await provider.send('seed', { id: 'gone-parent', content: 'Removed by the group' });
+  await provider.send('seed', { id: 'gone-child', parentId: 'gone-parent', content: 'Removed by the group too' });
+  await provider.send('delete', { permanently: true, nodeIds: ['gone-parent', 'gone-child'] });
   if (restoredBefore) {
     const backup = await provider.send('backup') as unknown as { destinationPath: string };
     await provider.send('restore', { file: backup.destinationPath });
@@ -46,6 +49,8 @@ it.each([false, true])('keeps both libraries when a computer that never joined m
   await joining.send('seed', { id: 'own-child', parentId: 'own-parent', content: 'Own child' });
   await joining.send('seed', { id: 'delete-me', content: 'Deleted before joining' });
   await joining.send('delete', { permanently: true });
+  await joining.send('seed', { id: 'gone-parent', content: 'Held parent' });
+  await joining.send('seed', { id: 'gone-child', parentId: 'gone-parent', content: 'Held child' });
   await provider.send('joinProviderEnable');
   await expect.poll(async () => {
     const overview = await provider.send('joinOverview') as unknown as { server_status: { state: string } };
@@ -60,6 +65,8 @@ it.each([false, true])('keeps both libraries when a computer that never joined m
     if (!error.message.includes('sync_group_sync_incomplete')) throw error;
     return { status: 'pending' };
   }), { timeout: 20000 }).toMatchObject({ status: 'completed' });
+  // The kept copies are made while receiving the deletions, so a second round carries them to the group.
+  await expect(joining.send('sync', { ...peer })).resolves.toMatchObject({ status: 'completed' });
 
   for (const worker of [joining, provider]) {
     const { nodesById } = (await worker.send('reopen')).library;
@@ -67,6 +74,11 @@ it.each([false, true])('keeps both libraries when a computer that never joined m
     expect(nodesById['delete-me']?.content).toBe('Still in the group');
     expect(nodesById['own-parent']?.content).toBe('Own parent');
     expect(nodesById['own-child']).toMatchObject({ content: 'Own child', parentNodeId: 'own-parent' });
+    expect(nodesById['gone-parent']).toBeUndefined();
+    expect(nodesById['gone-child']).toBeUndefined();
+    const held = Object.values(nodesById).filter((node) => node?.content?.startsWith('Held '));
+    const parent = held.find((node) => node!.content === 'Held parent')!;
+    expect(held.find((node) => node!.content === 'Held child')?.parentNodeId).toBe(parent.id);
   }
   const restore = (await provider.send('snapshot')).restore;
   if (restoredBefore) expect(restore).toMatchObject({ applied: true });

@@ -7,6 +7,9 @@ export const SYNC_GROUP_MERGE_KEY = 'sync_group_merge';
 export const SYNC_GROUP_MERGE_TOMBSTONES_SQL = `SELECT node_id FROM node_sync_tombstones tomb
   WHERE NOT EXISTS (SELECT 1 FROM nodes WHERE id = tomb.node_id) ORDER BY node_id`;
 
+/** One row per node held when this device merged; the value names the copy that kept it, once needed. */
+export const SYNC_GROUP_MERGE_NODE_PREFIX = 'sync_group_merge_node:';
+
 /** Devices set their clocks automatically; this only absorbs their remaining difference. */
 export const SYNC_GROUP_MERGE_CLOCK_MARGIN_MS = 10 * 60 * 1000;
 /** The ledger of the current library epoch; one left over from an earlier membership no longer applies. */
@@ -46,6 +49,11 @@ export function syncGroupMergeStatements(input: {
     { sql: 'DELETE FROM node_version_local_source_revisions', params: [] },
     { sql: 'UPDATE node_version_local_proof_state SET library_epoch = ?, proof_revision = 0 WHERE singleton_id = 1',
       params: [adoption.libraryEpoch] },
+    { sql: `DELETE FROM sync_group_metadata WHERE key >= '${SYNC_GROUP_MERGE_NODE_PREFIX}'
+      AND key < 'sync_group_merge_node;'`, params: [] },
+    { sql: `INSERT INTO sync_group_metadata (key, value, updated_at)
+      SELECT '${SYNC_GROUP_MERGE_NODE_PREFIX}' || id, '', ? FROM nodes WHERE id NOT LIKE 'special-%'`,
+      params: [committedAt] },
     { sql: SAVE_METADATA_SQL, params: [SYNC_GROUP_COMPLETED_ADOPTION_KEY, JSON.stringify(adoption), committedAt] },
     { sql: SAVE_METADATA_SQL, params: [SYNC_GROUP_MERGE_KEY, JSON.stringify({ groupId: adoption.groupId,
       libraryEpoch: adoption.libraryEpoch, committedAt, discardedNodeIds: discarded }), committedAt] }

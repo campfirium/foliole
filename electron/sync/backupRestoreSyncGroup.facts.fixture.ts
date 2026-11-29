@@ -42,9 +42,9 @@ export async function appendRestoreFacts() {
     newImageReferences: [{ storage_key: result.storage_key, original_name: result.original_name, role: 'image' }] });
 }
 
-export function deletePausedNode(permanently = false) {
-  if (permanently) return deleteNodesPermanently({ nodeIds: ['delete-me'] });
-  softDeleteNodes({ nodeIds: ['delete-me'], deletedAt: new Date().toISOString() });
+export function deletePausedNode(permanently = false, nodeIds = ['delete-me']) {
+  if (permanently) return deleteNodesPermanently({ nodeIds });
+  softDeleteNodes({ nodeIds, deletedAt: new Date().toISOString() });
 }
 
 export async function restoreFactsSnapshot() {
