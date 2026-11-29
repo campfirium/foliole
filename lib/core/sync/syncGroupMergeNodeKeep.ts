@@ -1,4 +1,6 @@
 import type { NativeSyncNodeRecord } from '../../platform/nativeSyncContract.js';
+import { bodyPartPrefix } from '../database/bodyPartitionIdentity.js';
+import { RETIRE_NODE_CHILD_STATE_SQL } from '../database/nodeChildStateSql.js';
 import { recomputeNodeReviewWithDb } from '../database/reviewProjection.js';
 import { computeSyncContentHash } from '../database/syncState.js';
 import { NEXT_SYNC_STATE_SEQ_SQL } from '../database/syncStateSequenceSchemaStatements.js';
@@ -9,10 +11,13 @@ import { unionNodeVersionAncestors } from './nodeVersionAncestry.js';
 import { createOpaqueVersionRef } from './opaqueSyncRefs.js';
 import { loadActiveSyncGroupMerge, SYNC_GROUP_MERGE_NODE_PREFIX } from './syncGroupMerge.js';
 import { moveMergedNodeReferences } from './syncGroupMergeReferences.js';
+import { reclaimTombstoneStatements } from './syncHistoryCollectionSql.js';
 import { applySyncNodesWithDbPort } from './syncNodeApplyExecutor.js';
 import { loadCurrentSyncNodeRecord } from './syncNodeGraph.js';
 import { hashText } from './syncNodeResolution.js';
 import { canonicalResolutionJson } from './syncNodeResolutionMetadata.js';
+import { enqueueAppliedNodeDeleteSearchInvalidation } from './syncNodeSearchInvalidations.js';
+import { LOCAL_NODE_CLEANUP_TARGETS } from './syncNodeTombstoneApply.js';
 import { readTopicAlternativeRecords, writeTopicAlternative } from './topicAlternativeStore.js';
 
 interface KeepResult { appliedIds: string[]; workspaceStructureChanged: boolean }
@@ -41,12 +46,65 @@ export async function keepMergedNodeBeforeDeletion(
   const [node] = await tx.query<LocalNode>(`${NODE_SQL} id = ?`, [record.object_id]);
   if (!node) return;
   const keep = { tx, hostName: await loadLocalHostName(tx), now: new Date().toISOString(), index, result };
-  const keptId = `node-${uuidFrom(`${libraryEpoch}\n${node.id}`)}`;
+  const keptId = await keptIdentity(tx, libraryEpoch, node);
   await copyUnderIdentity(keep, node, keptId);
-  await tx.run('UPDATE sync_group_metadata SET value = ?, updated_at = ? WHERE key = ?',
-    [JSON.stringify({ kept: keptId }), keep.now, `${SYNC_GROUP_MERGE_NODE_PREFIX}${node.id}`]);
+  await markKept(keep, node, keptId);
+  await renameBodyParts(keep, node.id, keptId);
   result.appliedIds.push(keptId);
   result.workspaceStructureChanged = true;
+}
+
+function isBodyPartOf(node: Pick<LocalNode, 'id' | 'parent_id'>) {
+  return !!node.parent_id && node.id.startsWith(bodyPartPrefix(node.parent_id));
+}
+
+/**
+ * A long body continues in child nodes named after their holder, at every level. A part's copy is named
+ * after the holder's copy, so it is the same whether the part or its holder is kept first.
+ */
+async function keptIdentity(tx: DbPort, libraryEpoch: string,
+  node: Pick<LocalNode, 'id' | 'parent_id'>): Promise<string> {
+  if (!isBodyPartOf(node)) return `node-${uuidFrom(`${libraryEpoch}\n${node.id}`)}`;
+  const [holder] = await tx.query<LocalNode>(`${NODE_SQL} id = ?`, [node.parent_id]);
+  const holderId = await keptIdentity(tx, libraryEpoch, holder!);
+  return `${bodyPartPrefix(holderId)}${node.id.slice(bodyPartPrefix(node.parent_id!).length)}`;
+}
+
+async function markKept(keep: Keep, node: LocalNode, keptId: string) {
+  // A body part is listed through its holder, never on its own among the recovered content.
+  await keep.tx.run('UPDATE sync_group_metadata SET value = ?, updated_at = ? WHERE key = ?',
+    [JSON.stringify({ kept: keptId, ...(isBodyPartOf(node) ? { indexed: true } : {}) }), keep.now,
+      `${SYNC_GROUP_MERGE_NODE_PREFIX}${node.id}`]);
+}
+
+/**
+ * Parts that moved under the copy still carry names derived from the original, so the copy could not find
+ * them. Their old names leave without deletion records; the group's own deletions, if any, still apply.
+ */
+async function renameBodyParts(keep: Keep, holderId: string, keptHolderId: string) {
+  const prefix = bodyPartPrefix(holderId);
+  const parts = await keep.tx.query<LocalNode>(`${NODE_SQL} parent_id = ? AND id >= ? AND id < ? ORDER BY id`,
+    [keptHolderId, prefix, `${prefix}:`]);
+  for (const part of parts) {
+    const keptId = `${bodyPartPrefix(keptHolderId)}${part.id.slice(prefix.length)}`;
+    await copyUnderIdentity(keep, part, keptId);
+    await markKept(keep, { ...part, parent_id: holderId }, keptId);
+    await renameBodyParts(keep, part.id, keptId);
+    await discardRenamedNode(keep.tx, part.id, keep.index);
+    keep.result.appliedIds.push(keptId);
+  }
+}
+
+/** Removes a node that now lives under another identity, leaving no deletion record behind. */
+export async function discardRenamedNode(tx: DbPort, nodeId: string, index: boolean) {
+  for (const sql of RETIRE_NODE_CHILD_STATE_SQL) await tx.run(sql, [nodeId]);
+  for (const target of LOCAL_NODE_CLEANUP_TARGETS) {
+    const table = target.slice(0, target.indexOf(' '));
+    const [present] = await tx.query('SELECT 1 FROM sqlite_master WHERE name = ?', [table]);
+    if (present) await tx.run(`DELETE FROM ${target}`, [nodeId]);
+  }
+  for (const sql of reclaimTombstoneStatements([nodeId])) await tx.run(sql, [nodeId]);
+  if (index) await enqueueAppliedNodeDeleteSearchInvalidation(tx, nodeId, new Date().toISOString());
 }
 
 /**

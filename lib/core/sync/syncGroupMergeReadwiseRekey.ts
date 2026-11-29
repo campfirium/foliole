@@ -1,5 +1,4 @@
 import { bodyPartPrefix } from '../database/bodyPartitionIdentity.js';
-import { RETIRE_NODE_CHILD_STATE_SQL } from '../database/nodeChildStateSql.js';
 import { computeSyncContentHash } from '../database/syncState.js';
 import { NEXT_SYNC_STATE_SEQ_SQL } from '../database/syncStateSequenceSchemaStatements.js';
 import { buildReadwiseUnlocatedNodeId } from '../readwise/readwiseBookUnlocated.js';
@@ -13,7 +12,7 @@ import {
 import { buildCanonicalExternalDocumentPayload } from './canonicalExternalResourcePayload.js';
 import type { DbPort, DbRow, DbValue } from './dbPort.js';
 import { saveMergedMemberList } from './syncGroupMergeMemberList.js';
-import { copyNodeToIdentity, loadLocalHostName } from './syncGroupMergeNodeKeep.js';
+import { copyNodeToIdentity, discardRenamedNode, loadLocalHostName } from './syncGroupMergeNodeKeep.js';
 import {
   loadReadwiseConnectionRef,
   parseReadwiseBindings,
@@ -21,9 +20,6 @@ import {
   type ReadwiseRekeyTable
 } from './syncGroupMergeReadwiseTable.js';
 import { SYNC_GROUP_MERGE_COMBINE_AT } from './syncGroupMergeSearchAliases.js';
-import { reclaimTombstoneStatements } from './syncHistoryCollectionSql.js';
-import { enqueueAppliedNodeDeleteSearchInvalidation } from './syncNodeSearchInvalidations.js';
-import { LOCAL_NODE_CLEANUP_TARGETS } from './syncNodeTombstoneApply.js';
 import { SYNC_OBJECT_PAYLOAD_SQL_BY_TYPE } from './syncObjectPayloadSql.js';
 
 interface SourceRow extends DbRow {
@@ -98,7 +94,7 @@ async function rekeySource(rekey: Rekey, row: SourceRow, group: GroupSource | nu
     renamed.push(nodeId);
   }
   for (const nodeId of renamed) {
-    await discardOldNode(rekey, nodeId);
+    await discardRenamedNode(rekey.tx, nodeId, rekey.index);
     rekey.renamed.set(nodeId, names.get(nodeId)!);
   }
   await rekeySourceRow(rekey, row, fingerprint, names, group !== null);
@@ -165,18 +161,6 @@ async function copyReadingPosition(tx: DbPort, nodeId: string, targetId: string)
       SELECT ${columns.map((column) => column === 'node_id' ? '?' : column).join(', ')}
       FROM ${table} WHERE node_id = ?`, [targetId, nodeId]);
   }
-}
-
-async function discardOldNode(rekey: Rekey, nodeId: string) {
-  const { tx } = rekey;
-  for (const sql of RETIRE_NODE_CHILD_STATE_SQL) await tx.run(sql, [nodeId]);
-  for (const target of LOCAL_NODE_CLEANUP_TARGETS) {
-    const table = target.slice(0, target.indexOf(' '));
-    const [present] = await tx.query('SELECT 1 FROM sqlite_master WHERE name = ?', [table]);
-    if (present) await tx.run(`DELETE FROM ${target}`, [nodeId]);
-  }
-  for (const sql of reclaimTombstoneStatements([nodeId])) await tx.run(sql, [nodeId]);
-  if (rekey.index) await enqueueAppliedNodeDeleteSearchInvalidation(tx, nodeId, new Date().toISOString());
 }
 
 async function rekeySourceRow(
