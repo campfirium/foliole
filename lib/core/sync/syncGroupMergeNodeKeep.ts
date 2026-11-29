@@ -12,6 +12,7 @@ import { applySyncNodesWithDbPort } from './syncNodeApplyExecutor.js';
 import { loadCurrentSyncNodeRecord } from './syncNodeGraph.js';
 import { hashText } from './syncNodeResolution.js';
 import { canonicalResolutionJson } from './syncNodeResolutionMetadata.js';
+import { readTopicAlternativeRecords, writeTopicAlternative } from './topicAlternativeStore.js';
 
 interface KeepResult { appliedIds: string[]; workspaceStructureChanged: boolean }
 interface LocalNode extends DbRow {
@@ -43,6 +44,7 @@ export async function keepMergedNodeBeforeDeletion(
   const order = await readCurrentParentOrderWithDbPort(tx, node.id);
   const parentOrder = node.parent_id ? await readCurrentParentOrderWithDbPort(tx, node.parent_id) : null;
   const keptVersionId = await copyNode(keep, node, keptId);
+  await copyAlternatives(keep, node.id, keptId);
   await moveChildren(keep, node, keptId, keptVersionId);
   await copyLearningState(keep, node.id, keptId);
   if (order.length) await saveParentOrder(keep, keptId, order);
@@ -127,6 +129,16 @@ async function copyNode(keep: Keep, node: LocalNode, keptId: string) {
   const record = localRecord(keep, source, { ...source.snapshot, id: keptId }, null);
   await writeVersion(keep, record);
   return record.version_id;
+}
+
+/** A body still waiting for the user's choice is content; it follows the copy with its original deadline. */
+async function copyAlternatives(keep: Keep, nodeId: string, keptId: string) {
+  for (const row of await readTopicAlternativeRecords(keep.tx, nodeId)) {
+    if (row.expires_at <= keep.now) continue;
+    // An alternative identity belongs to one node, so the copy needs its own.
+    await writeTopicAlternative(keep.tx, { ...row, node_id: keptId, updated_at: keep.now,
+      alternative_id: `alternative#${hashText(`${keptId}\n${row.alternative_id}`).slice(0, 24)}` }, true);
+  }
 }
 
 async function moveChildren(keep: Keep, node: LocalNode, keptId: string, keptVersionId: string | null) {

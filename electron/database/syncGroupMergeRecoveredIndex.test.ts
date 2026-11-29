@@ -2,11 +2,13 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { deleteNodesPermanently } from '../../lib/core/database/nodePermanentDeleteMutations.js';
+import { hashTextBody } from '../../lib/core/database/textBodyHash.js';
 import { initializeWorkspaceSearchSidecar } from '../../lib/core/database/workspaceSearchSidecar.js';
+import { writeTopicAlternative } from '../../lib/core/sync/topicAlternativeStore.js';
 
 import { createBetterSqlite3Driver } from './betterSqlite3Driver.js';
 import type { RestorePeer } from './requestSyncRestoreRecovery.testSupport.js';
-import { apply, before, mergeFixture, STARTERS, version } from './syncGroupMerge.testSupport.js';
+import { afterMerge, apply, before, mergeFixture, STARTERS, version } from './syncGroupMerge.testSupport.js';
 
 let fixture: Awaited<ReturnType<typeof mergeFixture>>;
 beforeEach(async () => { fixture = await mergeFixture(); });
@@ -48,6 +50,23 @@ describe.each(STARTERS)('recovered content index, rounds started by the %s', (st
     expect(indexes(fixture.group)).toEqual(indexes(fixture.joiner));
     expect(fixture.group.sqlite.prepare('SELECT parent_id FROM nodes WHERE id = ?').pluck().get(keptId))
       .toBe('folder');
+  });
+
+  it('sends the copy together with its pending other body', async () => {
+    await fixture.share(version('topic', 'topic-base'));
+    await writeTopicAlternative(fixture.joiner.db, { alternative_id: 'pending', node_id: 'topic',
+      source_version_id: 'other-version', body_text: 'Other body', body_blob_hash: hashTextBody('Other body'),
+      source_host_name: 'elsewhere', created_at: before(0), expires_at: afterMerge(), status: 'available',
+      updated_at: before(0), resource_references: '[]', image_sources: null }, true);
+    permanentlyDelete(fixture.group, 'topic');
+    fixture.merge();
+
+    const [keptId] = Object.keys(await fixture.sync(starter));
+
+    const read = (peer: RestorePeer) => peer.sqlite.prepare(
+      'SELECT alternative_id, node_id, body_text, status FROM node_text_alternatives').all();
+    expect(read(fixture.group)).toMatchObject([{ node_id: keptId, body_text: 'Other body', status: 'available' }]);
+    expect(read(fixture.group)).toEqual(read(fixture.joiner));
   });
 
   it('lists what came back from the trash, including the folder that came with it', async () => {

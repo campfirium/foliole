@@ -3,11 +3,14 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 
 import { upsertNodeSnapshot } from '../../lib/core/database/nodeMutations.js';
 import { deleteNodesPermanently } from '../../lib/core/database/nodePermanentDeleteMutations.js';
+import { hashTextBody } from '../../lib/core/database/textBodyHash.js';
 import { initializeWorkspaceSearchSidecar } from '../../lib/core/database/workspaceSearchSidecar.js';
 import { syncGroupMergeStatements } from '../../lib/core/sync/syncGroupMerge.js';
 import { applySyncNodesWithDbPort } from '../../lib/core/sync/syncNodeApplyExecutor.js';
 import type { SyncNodeApplyOperation } from '../../lib/core/sync/syncNodeApplyRules.js';
 import { loadRetainedSyncNodeVersionRecords } from '../../lib/core/sync/syncNodeGraph.js';
+import { writeTopicAlternative } from '../../lib/core/sync/topicAlternativeStore.js';
+import { mutateTopicText } from '../../lib/core/sync/topicTextMutation.js';
 
 import { flushNodeSyncVersionWithDriver } from './nodeSyncVersionFromDriver.js';
 import { closeLibraries, createPeer, joinPeers, startLibraries, type Peer } from './syncLibrary.testSupport.js';
@@ -173,4 +176,58 @@ it('still keeps a node the merge had brought out of the trash', async () => {
   await receive(device, records);
 
   await expectKeptCopies(device);
+});
+
+const EXPIRES_AT = new Date(Date.now() + 24 * HOUR).toISOString();
+
+function alternative(device: Peer, id: string, change: { status?: 'dismissed'; expiresAt?: string } = {}) {
+  const body = change.status ? '' : `other ${id}`;
+  return writeTopicAlternative(device.port, { alternative_id: id, node_id: 'topic', source_version_id: 'other-version',
+    body_text: body, body_blob_hash: hashTextBody(body), source_host_name: 'elsewhere', created_at: SEEDED_AT,
+    expires_at: change.expiresAt ?? EXPIRES_AT, status: change.status ?? 'available', updated_at: SEEDED_AT,
+    resource_references: '[]', image_sources: null }, true);
+}
+
+function alternatives(device: Peer) {
+  return device.db.prepare(`SELECT alternative_id, node_id, body_text, source_host_name, created_at, expires_at, status
+    FROM node_text_alternatives ORDER BY alternative_id`).all() as Array<Record<string, string>>;
+}
+
+it('carries only the pending other body to the kept copy, with its original deadline', async () => {
+  const records = await groupDeletions(new Date(Date.now() - HOUR).toISOString());
+  const device = mergingDevice();
+  await alternative(device, 'pending');
+  await alternative(device, 'dismissed', { status: 'dismissed' });
+  await alternative(device, 'expired', { expiresAt: SEEDED_AT });
+  merge(device);
+
+  await receive(device, records);
+  await receive(device, records);
+
+  const keptId = keptByTitle(device).topic!.id;
+  expect(alternatives(device)).toEqual([{ alternative_id: expect.not.stringMatching(/^pending$/), node_id: keptId,
+    body_text: 'other pending', source_host_name: 'elsewhere', created_at: SEEDED_AT, expires_at: EXPIRES_AT,
+    status: 'available' }]);
+  expect(device.db.prepare(`SELECT sync_dirty, deleted_at FROM sync_object_state
+    WHERE object_type = 'node_text_alternative'`).all()).toEqual([{ sync_dirty: 1, deleted_at: null }]);
+});
+
+it('lets the carried body still be chosen after an unversioned copy is saved', async () => {
+  const records = await groupDeletions(new Date(Date.now() - HOUR).toISOString());
+  const device = mergingDevice();
+  await alternative(device, 'pending');
+  merge(device);
+  device.driver.transaction((driver) => {
+    upsertNodeSnapshot(driver, { anchorLink: null, content: 'unsaved', createdAt: SEEDED_AT, hostName: 'joining',
+      isTitleManual: true, kind: 'topic', nodeId: 'topic', parentNodeId: 'parent', position: null, reveal: null,
+      title: 'topic', updatedAt: SEEDED_AT });
+  });
+  await receive(device, records);
+  const keptId = keptByTitle(device).topic!.id;
+  device.driver.transaction((driver) => flushNodeSyncVersionWithDriver(driver, keptId, 'joining', SEEDED_AT));
+
+  await mutateTopicText(device.port, { nodeId: keptId, alternativeId: alternatives(device)[0]?.alternative_id ?? '',
+    action: 'promoted', now: new Date().toISOString(), versionId: 'promoted-version', hostName: 'joining' });
+
+  expect(device.db.prepare('SELECT content FROM nodes WHERE id = ?').pluck().get(keptId)).toBe('other pending');
 });
