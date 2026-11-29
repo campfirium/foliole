@@ -1,3 +1,4 @@
+import { mainViewFolderListSortId } from '../../../lib/platform/folderListSortMemoryContract';
 import {
   resolveDefaultFolderListSortDirection,
   type FolderListSortKey
@@ -6,7 +7,7 @@ import {
 import { useRememberedFolderListSort } from './useRememberedFolderListSort';
 
 export function useDocumentPanelFolderListSort(containerId: string | null, defaultKey: FolderListSortKey) {
-  return useRememberedFolderListSort(containerId, {
+  return useRememberedFolderListSort(containerId ? mainViewFolderListSortId(containerId) : null, {
     direction: resolveDefaultFolderListSortDirection(defaultKey),
     key: defaultKey
   }, defaultKey === 'dateDeleted' ? undefined : 'dateDeleted');

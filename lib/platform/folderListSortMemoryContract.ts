@@ -90,6 +90,11 @@ export function externalFolderListSortId(folderId: string, directoryPath?: strin
   return directoryPath ? `external:${folderId}:${directoryPath}` : `external:${folderId}`;
 }
 
+/** The desktop main area keeps its own choice, apart from the side column's choice for the same list. */
+export function mainViewFolderListSortId(listId: string) {
+  return `main:${listId}`;
+}
+
 export const NATIVE_FOLDER_LIST_SORT_COMMANDS = {
   loadFolderListSortMemory: 'load_folder_list_sort_memory',
   saveFolderListSortMemory: 'save_folder_list_sort_memory'

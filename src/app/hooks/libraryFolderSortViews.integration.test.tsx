@@ -8,7 +8,7 @@ import { openDatabaseConnection } from '../../../electron/database/connection.js
 import { restoreNodesWithParents, softDeleteNodesWithParents } from '../../../electron/database/nodeTrashTransitions.js';
 import { loadJsonSetting, saveJsonSetting } from '../../../electron/database/settingsStore.js';
 import { TRASH_NODE_ID, VIRTUAL_PUBLISHED_NODE_ID } from '../../../lib/core/database/specialNodeIds';
-import { FOLDER_LIST_SORT_MEMORY_SETTING_KEY } from '../../../lib/platform/folderListSortMemoryContract';
+import { FOLDER_LIST_SORT_MEMORY_SETTING_KEY, mainViewFolderListSortId } from '../../../lib/platform/folderListSortMemoryContract';
 import { hydrateFolderListSortMemory, resetFolderListSortMemoryForTests } from '../../shared/platform/desktop/folderListSortMemoryStore';
 import { refreshWorkspaceState } from '../../store/workspaceRefreshScheduler';
 import { useWorkspaceStore } from '../../store/workspaceStore';
@@ -67,7 +67,7 @@ it.each([
   await screen.findByRole('button', { name: 'Sort list by Name' });
   expect(topicOrder()).toEqual(['Open Alpha', 'Open Zulu']);
   await waitFor(() => expect(loadJsonSetting(FOLDER_LIST_SORT_MEMORY_SETTING_KEY)).toMatchObject({
-    sortByListId: { [listId]: { direction: 'asc', key: 'name' } }
+    sortByListId: { [mainViewFolderListSortId(listId)]: { direction: 'asc', key: 'name' } }
   }));
 
   view.unmount();
@@ -119,7 +119,7 @@ it('keeps the daily folder order separate from its Trash order through restore a
   expect(screen.getByRole('button', { name: 'Sort list by Name' })).toBeInTheDocument();
   expect(topicOrder()).toEqual(['Open Alpha', 'Open Zulu']);
   await waitFor(() => expect(loadJsonSetting(FOLDER_LIST_SORT_MEMORY_SETTING_KEY)).toMatchObject({ sortByListId: {
-    archive: { direction: 'asc', key: 'name' }, 'trash:archive': { direction: 'asc', key: 'dateDeleted' }
+    'main:archive': { direction: 'asc', key: 'name' }, 'main:trash:archive': { direction: 'asc', key: 'dateDeleted' }
   } }));
 
   view.unmount();
@@ -134,7 +134,7 @@ it('keeps the daily folder order separate from its Trash order through restore a
 
 it('applies a direction change to the visible sort when a restored folder has an older Trash sort', async () => {
   saveJsonSetting(FOLDER_LIST_SORT_MEMORY_SETTING_KEY, { version: 1,
-    sortByListId: { archive: { direction: 'asc', key: 'dateDeleted' } } });
+    sortByListId: { 'main:archive': { direction: 'asc', key: 'dateDeleted' } } });
   await seedArchive();
   await hydrateSorts();
   renderSectionWithProps(archiveSection());
@@ -142,6 +142,6 @@ it('applies a direction change to the visible sort when a restored folder has an
   chooseSort('Oldest first');
   expect(topicOrder()).toEqual(['Open Alpha', 'Open Zulu']);
   await waitFor(() => expect(loadJsonSetting(FOLDER_LIST_SORT_MEMORY_SETTING_KEY)).toMatchObject({ sortByListId: {
-    archive: { direction: 'asc', key: 'dateSaved' }
+    'main:archive': { direction: 'asc', key: 'dateSaved' }
   } }));
 });

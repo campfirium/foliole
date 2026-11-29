@@ -115,7 +115,7 @@ it('keeps each folder on its own sort and restores it after the library reopens'
 
   view.unmount();
   await reopen();
-  expect(saved).toEqual({ sortByListId: { inbox: { direction: 'asc', key: 'name' } }, version: 1 });
+  expect(saved).toEqual({ sortByListId: { 'main:inbox': { direction: 'asc', key: 'name' } }, version: 1 });
   renderWithLocalization(<MainPanelFolders />);
   expect(screen.getByRole('button', { name: 'Sort list by Name' })).toBeInTheDocument();
   expect(titles()).toEqual(['Alpha inbox', 'Beta inbox']);
@@ -153,7 +153,7 @@ it('remembers a list the caller does not control when it carries a list id', asy
   view.unmount();
 
   await reopen();
-  expect(saved).toEqual({ sortByListId: { 'dive-1': { direction: 'asc', key: 'dateSaved' } }, version: 1 });
+  expect(saved).toEqual({ sortByListId: { 'main:dive-1': { direction: 'asc', key: 'dateSaved' } }, version: 1 });
   renderWithLocalization(list);
   expect(titles()).toEqual(['Alpha archive', 'Beta archive']);
 });

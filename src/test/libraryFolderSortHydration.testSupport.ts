@@ -11,7 +11,7 @@ import { saveCurrentLibraryHome } from '../../electron/ipc/libraryPathBootstrap.
 import { updateLibraryPathSetting } from '../../electron/ipc/libraryPaths.js';
 import { handleStorageCommand } from '../../electron/ipc/storageCommands.js';
 import { INBOX_NODE_ID } from '../../lib/core/database/specialNodeIds';
-import { FOLDER_LIST_SORT_MEMORY_SETTING_KEY } from '../../lib/platform/folderListSortMemoryContract';
+import { FOLDER_LIST_SORT_MEMORY_SETTING_KEY, mainViewFolderListSortId } from '../../lib/platform/folderListSortMemoryContract';
 import { resetFolderListSortMemoryForTests } from '../shared/platform/desktop/folderListSortMemoryStore';
 import { createInitialWorkspaceState, useWorkspaceStore } from '../store/workspaceStore';
 
@@ -30,9 +30,10 @@ vi.mock('../../electron/sync/desktopMemberSyncCadence.js', () => ({ requestDeskt
 
 export const mockPublishedTopics = host.published;
 
-export const FIRST_LIBRARY = { version: 1, sortByListId: { [INBOX_NODE_ID]: { direction: 'asc', key: 'name' } } };
+export const MAIN_INBOX_SORT_ID = mainViewFolderListSortId(INBOX_NODE_ID);
+export const FIRST_LIBRARY = { version: 1, sortByListId: { [MAIN_INBOX_SORT_ID]: { direction: 'asc', key: 'name' } } };
 export const SECOND_LIBRARY = { version: 1, sortByListId: {
-  [INBOX_NODE_ID]: { direction: 'desc', key: 'dateImported' },
+  [MAIN_INBOX_SORT_ID]: { direction: 'desc', key: 'dateImported' },
   archive: { direction: 'asc', key: 'dateSaved' }
 } };
 let root: string;

@@ -11,7 +11,7 @@ import { FOLDER_LIST_SORT_MEMORY_SETTING_KEY } from '../../../lib/platform/folde
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 import { hydrateFolderListSortMemory } from '../../shared/platform/desktop/folderListSortMemoryStore';
 import { refreshWorkspaceState } from '../../store/workspaceRefreshScheduler';
-import { FIRST_LIBRARY, invoke, openLibrary, SECOND_LIBRARY, selectSecondLibrary } from '../../test/libraryFolderSortHydration.testSupport';
+import { FIRST_LIBRARY, invoke, MAIN_INBOX_SORT_ID, openLibrary, SECOND_LIBRARY, selectSecondLibrary } from '../../test/libraryFolderSortHydration.testSupport';
 import { useDocumentPanelFolderListSort } from '../components/useDocumentPanelFolderListSort';
 
 import { useLibrarySettingsHydration } from './useLibrarySettingsHydration';
@@ -37,7 +37,7 @@ it('loads the new library in the same window and preserves its other sort choice
   act(() => result.current.setKey('name'));
   await waitFor(() => expect(loadJsonSetting(FOLDER_LIST_SORT_MEMORY_SETTING_KEY)).toEqual({
     ...SECOND_LIBRARY,
-    sortByListId: { ...SECOND_LIBRARY.sortByListId, [INBOX_NODE_ID]: { direction: 'desc', key: 'name' } }
+    sortByListId: { ...SECOND_LIBRARY.sortByListId, [MAIN_INBOX_SORT_ID]: { direction: 'desc', key: 'name' } }
   }));
 
   openLibrary('first');
@@ -99,7 +99,7 @@ it('saves an edit to the newly selected library while its first sort read is pen
   await waitFor(() => expect(result.current.key).toBe('name'));
   await waitFor(() => expect(loadJsonSetting(FOLDER_LIST_SORT_MEMORY_SETTING_KEY)).toEqual({
     ...SECOND_LIBRARY,
-    sortByListId: { ...SECOND_LIBRARY.sortByListId, [INBOX_NODE_ID]: { direction: 'desc', key: 'name' } }
+    sortByListId: { ...SECOND_LIBRARY.sortByListId, [MAIN_INBOX_SORT_ID]: { direction: 'desc', key: 'name' } }
   }));
   openLibrary('first');
   expect(loadJsonSetting(FOLDER_LIST_SORT_MEMORY_SETTING_KEY)).toEqual(FIRST_LIBRARY);

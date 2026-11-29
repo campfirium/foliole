@@ -30,21 +30,13 @@ it('keeps a separate side list sort for each folder', () => {
   expect(view.result.current.side.sort).toEqual({ direction: 'desc', key: 'importedAt' });
 });
 
-it('shows the same sort in the side list and the main list, whichever one changed it', () => {
+it('keeps the side list and the main list sorts apart', () => {
   const view = renderBothLists('inbox');
   act(() => view.result.current.side.setSortKey('importedAt'));
-  expect(view.result.current.main).toMatchObject({ direction: 'desc', key: 'dateImported' });
+  expect(view.result.current.main).toMatchObject({ direction: 'desc', key: 'dateSaved' });
 
   act(() => view.result.current.main.setKey('name'));
-  expect(view.result.current.side.sort.key).toBe('name');
-});
-
-it('shares a dive sort with its main list', () => {
-  const view = renderHook(() => ({
-    main: useDocumentPanelFolderListSort('d1', 'dateSaved'),
-    side: useWorkspaceTopicTreeContentSort('dive:d1', false)
-  }));
-  act(() => view.result.current.side.setSortKey('name'));
+  expect(view.result.current.side.sort.key).toBe('importedAt');
   expect(view.result.current.main.key).toBe('name');
 });
 

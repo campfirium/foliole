@@ -1,5 +1,6 @@
 import { type ReactNode, useMemo, useRef } from 'react';
 
+import { mainViewFolderListSortId } from '../../../lib/platform/folderListSortMemoryContract';
 import {
   DEFAULT_FOLDER_LIST_SORT_KEY,
   resolveDefaultFolderListSortDirection,
@@ -126,7 +127,7 @@ function useResolvedFolderListState(props: FolderListViewProps) {
     ? 'manual'
     : props.sortOptions?.[0]?.key ?? DEFAULT_FOLDER_LIST_SORT_KEY;
   const usesSortMemory = props.sortKey === undefined && Boolean(props.sortMemoryId);
-  const rememberedSort = useRememberedFolderListSort(usesSortMemory ? props.sortMemoryId : null, {
+  const rememberedSort = useRememberedFolderListSort(usesSortMemory ? mainViewFolderListSortId(props.sortMemoryId!) : null, {
     direction: resolveDefaultFolderListSortDirection(defaultSortKey),
     key: defaultSortKey
   });
