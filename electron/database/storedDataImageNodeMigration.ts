@@ -1,3 +1,4 @@
+import { BODY_PART_ID_PREFIX } from '../../lib/core/database/bodyPartitionIdentity.js';
 import type { DatabaseDriver } from '../../lib/core/database/driver.js';
 import { FRAMED_SYNC_RESOURCE_AVAILABILITY_SQL } from '../../lib/core/database/framedSyncResourceAvailability.js';
 import { writeNodeBody } from '../../lib/core/database/nodeBodyMutation.js';
@@ -17,6 +18,7 @@ export interface StoredDataImageMigrationInput {
 }
 
 interface NodeRow extends Record<string, unknown> {
+  anchor_link: string | null;
   content: string;
   title: string;
   updated_at: string;
@@ -72,10 +74,13 @@ function linkResources({ conversion, driver, nodeId }: Change, current: string) 
  * look recently edited and two libraries reach the same content.
  */
 export function migrateStoredDataImageNode(driver: DatabaseDriver, nodeId: string,
-  input: StoredDataImageMigrationInput) {
+  input: StoredDataImageMigrationInput, breakpoints: readonly number[] = []) {
   const row = driver.queryOne<NodeRow>(
-    'SELECT content, title, updated_at, resource_references FROM nodes WHERE id = ?', [nodeId]);
-  const conversion = row && convertStoredDataImageContent(row.content);
+    'SELECT content, title, updated_at, resource_references, anchor_link FROM nodes WHERE id = ?', [nodeId]);
+  // A part holds only a piece of its material, and an excerpt quotes its source: neither is cleaned up.
+  const wholeMaterial = !nodeId.startsWith(BODY_PART_ID_PREFIX) && !row?.anchor_link;
+  const conversion = row && convertStoredDataImageContent(row.content,
+    wholeMaterial ? { residue: { breakpoints } } : {});
   if (!row || !conversion) return false;
   const change: Change = { conversion, driver, hostName: input.hostName, nodeId, previousContent: row.content };
   // Files first, so a stored body never points at an image that does not exist yet.

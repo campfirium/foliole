@@ -20,12 +20,10 @@ interface ChildRow extends Record<string, unknown> {
   updated_at: string;
 }
 
-const DATA_URL_HINT = /data(?::|%3a)/i;
-
 // An image too large for one body that cannot become a file would be cut again by any new split.
-function canRejoin(content: string) {
-  if (!DATA_URL_HINT.test(content)) return false;
-  const conversion = convertStoredDataImageContent(content);
+function canRejoin({ content, gaps }: StoredBodyFamily) {
+  // Not gated on `data:`: the remains of an image whose first part was removed no longer contain it.
+  const conversion = convertStoredDataImageContent(content, { residue: { breakpoints: gaps } });
   return Boolean(conversion) && !collectDataImageSourceSpans(conversion!.content)
     .some(({ from, to }) => utf8ByteLength(conversion!.content.slice(from, to)) > TEXT_BODY_MAX_BYTES);
 }
@@ -141,12 +139,12 @@ function recordVersions(driver: DatabaseDriver, nodes: Array<{ id: string; updat
 export function migrateStoredDataImageFamily(driver: DatabaseDriver, rootId: string,
   input: StoredDataImageMigrationInput) {
   const family = readStoredBodyFamily(driver, rootId);
-  if (!family?.parts.length || !canRejoin(family.content)) return false;
+  if (!family?.parts.length || !canRejoin(family)) return false;
   const { root, parts } = family;
   joinFamilyPositions(driver, family, { hostName: input.hostName, contentHash: hashTextBody(family.content) });
   const children = [...readChildren(driver, root.id), ...gatherUnderRoot(driver, family)];
   writeJoinedBody(driver, family);
-  migrateStoredDataImageNode(driver, root.id, input);
+  migrateStoredDataImageNode(driver, root.id, input, family.gaps);
   const converted = driver.queryOne<{ content: string }>('SELECT content FROM nodes WHERE id = ?', [root.id])!;
   const oversized = utf8ByteLength(converted.content) > TEXT_BODY_MAX_BYTES;
   const keptIds = new Set(oversized ? splitAgain(driver, family, input) : []);

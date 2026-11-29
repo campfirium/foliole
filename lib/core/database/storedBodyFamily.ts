@@ -16,6 +16,8 @@ export interface StoredBodyMember {
 
 export interface StoredBodyFamily {
   content: string;
+  /** Offsets in `content` where a removed part's text is missing. */
+  gaps: number[];
   root: StoredBodyMember;
   parts: StoredBodyMember[];
 }
@@ -55,11 +57,15 @@ export function readStoredBodyFamily(driver: DatabaseDriver, rootId: string): St
   const parts: StoredBodyMember[] = [];
   const texts = [root.content];
   let length = root.content.length;
+  const gaps: number[] = [];
   const visit = (containerId: string) => {
     const slots = [...readBodyPartSlots(driver, containerId).values()].reverse();
     for (const slot of slots) {
       const row = readMemberRow(driver, slot.id);
-      if (!row || !belongs(row, containerId, root.deletedAt)) continue;
+      if (!row || !belongs(row, containerId, root.deletedAt)) {
+        gaps.push(length);
+        continue;
+      }
       parts.push(toMember(slot.id, row, length));
       texts.push(row.content);
       length += row.content.length;
@@ -67,7 +73,7 @@ export function readStoredBodyFamily(driver: DatabaseDriver, rootId: string): St
     }
   };
   visit(rootId);
-  return { content: texts.join(''), root, parts };
+  return { content: texts.join(''), gaps, root, parts };
 }
 
 /** Topics that own automatic parts. Parts cannot be traced back by id, so every owner is checked once. */

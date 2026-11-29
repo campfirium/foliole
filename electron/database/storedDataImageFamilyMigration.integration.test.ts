@@ -229,6 +229,29 @@ it('splits a trashed long material again without taking it out of Trash', () => 
   expect(quoted(connection, 'old:end').text).toBe('end');
 });
 
+it('clears what a removed part left of a cut image, without touching excerpts that quote it', () => {
+  let connection = initializeDatabase();
+  for (const id of ['headless', 'tailless']) {
+    addMaterial(connection, id, BODY, ['closing mark', 'middle mark'].filter(text => text !== 'middle mark' || id === 'tailless'));
+    upgradeSplit(connection, id, BODY);
+  }
+  const removed = [readBodyPartIds(connection.driver, 'headless')[0]!, readBodyPartIds(connection.driver, 'tailless')[1]!];
+  const remains = read(connection, readBodyPartIds(connection.driver, 'tailless')[0]!).content;
+  const excerpt = remains.slice(remains.lastIndexOf('![b]'), remains.lastIndexOf('![b]') + 2000);
+  add(connection, 'excerpt', excerpt, 'tailless', { from: 0, text: 'x' });
+  softDeleteNodes(connection.driver, { nodeIds: removed, deletedAt: TRASHED });
+
+  connection = upgrade();
+
+  expect(read(connection, 'headless').content).toBe('[Image could not be imported]\n\nclosing mark');
+  expect(quoted(connection, 'headless:closing mark').text).toBe('closing mark');
+  const tailless = read(connection, 'tailless').content;
+  expect(tailless).toMatch(/middle mark\n\n\[Image could not be imported\]$/);
+  expect(tailless).not.toContain('data:');
+  expect(quoted(connection, 'tailless:middle mark').text).toBe('middle mark');
+  expect(read(connection, 'excerpt').content).toBe(excerpt);
+});
+
 it('keeps the parts when an unconvertible image is too large, converting the other images in place', () => {
   let connection = initializeDatabase();
   const svg = `![big](data:image/svg+xml;base64,${Buffer.from(`<svg>${' '.repeat(900_000)}</svg>`).toString('base64')})`;
@@ -243,4 +266,5 @@ it('keeps the parts when an unconvertible image is too large, converting the oth
   const joined = readPartitionedNodeBody(connection.driver, 'vector');
   expect(joined).toContain(svg);
   expect(joined).not.toContain('data:image/png');
+  expect(joined).not.toContain('[Image could not be imported]');
 });

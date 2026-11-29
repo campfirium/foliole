@@ -3,9 +3,11 @@ import type { NodeResourceReference } from '../database/nodeResourceReferences.j
 import { folioleMarkdownParser } from '../markdown/folioleMarkdownParser.js';
 
 import { isCompleteImage } from './dataImageCompleteness.js';
+import { collectBrokenImageText, isDataImageResidue } from './dataImageResidue.js';
 import { collectImportDataImageNodes, collectUnusedDefinitionRemovals } from './importDataImageNodes.js';
 import {
-  applyTextReplacements, dataImageResourceReference, decodeDataImage, type ImportDataImage, type TextReplacement
+  applyTextReplacements, dataImageResourceReference, decodeDataImage, UNIMPORTABLE_IMAGE_PLACEHOLDER,
+  type ImportDataImage, type TextReplacement
 } from './importDataImages.js';
 
 export interface StoredDataImageConversion {
@@ -36,45 +38,69 @@ function collectCodeSpans(content: string) {
   return spans;
 }
 
-function epubHintReplacements(content: string, images: Map<string, ImportDataImage>) {
-  const matches = [...content.matchAll(EPUB_HINT)];
-  if (!matches.length) return [];
+function outsideCode<T extends TextReplacement>(content: string, replacements: T[]) {
+  if (!replacements.length) return replacements;
   const code = collectCodeSpans(content);
-  return matches.flatMap((match): TextReplacement[] => {
-    const from = match.index;
-    const to = from + match[0].length;
-    const image = code.some(span => from < span.to && to > span.from) ? null : decodeCompleteImage(match[2]!);
-    if (!image) return [];
+  return replacements.filter(({ from, to }) => !code.some(span => from < span.to && to > span.from));
+}
+
+function epubHintReplacements(content: string, images: Map<string, ImportDataImage>, removeResidue: boolean) {
+  const hints = [...content.matchAll(EPUB_HINT)].map(match => ({
+    from: match.index, to: match.index + match[0].length, text: '', label: match[1]!, destination: match[2]!
+  }));
+  return outsideCode(content, hints).flatMap(({ from, to, label, destination }): TextReplacement[] => {
+    const image = decodeCompleteImage(destination);
+    if (!image) {
+      return removeResidue && isDataImageResidue(destination) ? [{ from, to, text: UNIMPORTABLE_IMAGE_PLACEHOLDER }] : [];
+    }
     images.set(image.storageKey, image);
-    const alt = match[1]!.replace(/[\\[\]]/g, '\\$&');
+    const alt = label.replace(/[\\[\]]/g, '\\$&');
     return [{ from, to, text: `![${alt}](${buildAssetMarkdownUrl(image.storageKey)})` }];
   });
 }
 
-function markdownImageReplacements(content: string, images: Map<string, ImportDataImage>) {
+function markdownImageReplacements(content: string, images: Map<string, ImportDataImage>, removeResidue: boolean) {
   const { nodes, definitions, linkedLabels } = collectImportDataImageNodes(content);
   const replacedLabels = new Set<string>();
   const keptLabels = new Set<string>();
   const replacements: TextReplacement[] = [];
   for (const node of nodes) {
     const image = decodeCompleteImage(node.destination);
-    if (node.referenceLabel !== undefined) (image ? replacedLabels : keptLabels).add(node.referenceLabel);
-    if (!image) continue;
-    images.set(image.storageKey, image);
-    replacements.push({ from: node.from, to: node.to, text: node.render(buildAssetMarkdownUrl(image.storageKey)) });
+    const residue = !image && removeResidue && isDataImageResidue(node.destination);
+    if (node.referenceLabel !== undefined) (image || residue ? replacedLabels : keptLabels).add(node.referenceLabel);
+    if (image) images.set(image.storageKey, image);
+    else if (!residue) continue;
+    replacements.push({ from: node.from, to: node.to,
+      text: image ? node.render(buildAssetMarkdownUrl(image.storageKey)) : UNIMPORTABLE_IMAGE_PLACEHOLDER });
   }
   const unused = [...replacedLabels].filter(label => !linkedLabels.has(label) && !keptLabels.has(label));
   return [...replacements, ...collectUnusedDefinitionRemovals(content, definitions, unused)];
 }
 
+export interface StoredDataImageOptions {
+  /** Set for material bodies that hold all their text; `breakpoints` mark where a part was removed. */
+  residue?: { breakpoints: readonly number[] };
+}
+
+// Text left without an image around it; anything an image replacement already covers is not read twice.
+function brokenTextReplacements(content: string, taken: TextReplacement[], breakpoints: readonly number[]) {
+  return outsideCode(content, collectBrokenImageText(content, breakpoints))
+    .filter(found => !taken.some(other => found.from < other.to && found.to > other.from));
+}
+
 /**
  * Turns the complete inline images of an already stored body into attachments. Unlike import, nothing
- * else changes: images that cannot be converted keep their exact text.
+ * else changes: images that cannot be converted keep their exact text, except confirmed remains of a
+ * cut image when `residue` is given.
  */
-export function convertStoredDataImageContent(content: string): StoredDataImageConversion | null {
+export function convertStoredDataImageContent(content: string,
+  options: StoredDataImageOptions = {}): StoredDataImageConversion | null {
   const images = new Map<string, ImportDataImage>();
-  const replacements = [...markdownImageReplacements(content, images), ...epubHintReplacements(content, images)]
-    .sort((left, right) => left.from - right.from);
+  const removeResidue = Boolean(options.residue);
+  const found = [...markdownImageReplacements(content, images, removeResidue),
+    ...epubHintReplacements(content, images, removeResidue)];
+  if (options.residue) found.push(...brokenTextReplacements(content, found, options.residue.breakpoints));
+  const replacements = found.sort((left, right) => left.from - right.from);
   if (!replacements.length) return null;
   return {
     content: applyTextReplacements(content, replacements),

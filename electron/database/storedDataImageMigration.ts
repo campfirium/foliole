@@ -24,7 +24,7 @@ export function migrateStoredDataImages(connection: Pick<DatabaseConnection, 'dr
   const { driver, sqlite } = connection;
   const result = { converted: 0, failed: [] as string[] };
   const kept = new Set<string>();
-  const attempt = (nodeId: string, migrate: typeof migrateStoredDataImageNode) => {
+  const attempt = (nodeId: string, migrate: typeof migrateStoredDataImageFamily) => {
     try {
       if (driver.transaction(() => migrate(driver, nodeId, input))) result.converted += 1;
       return true;
