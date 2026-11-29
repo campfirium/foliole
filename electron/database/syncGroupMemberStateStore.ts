@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { mergedSyncGroupDeviceMembership, SYNC_GROUP_DEVICE_MEMBERSHIP_UPDATE_SQL } from '../../lib/core/sync/syncGroupDeviceMembership.js';
 import type { SyncGroupDevicePayload } from '../../lib/platform/syncGroupContract.js';
 import type {
   SyncGroupMemberStatePayload,
@@ -118,13 +119,13 @@ export function applyDesktopSyncGroupMemberState(
           incoming.restore?.event.restore_id === localRestore.event.restore_id) {
         const receiver = incoming.devices.find((device) =>
           device.device_identity_key === authenticatedDeviceId && device.state === 'active');
-        if (receiver) mergeDevice(incoming.group_id, receiver, local.sender_device_identity_key);
+        if (receiver) mergeDevice(incoming.group_id, receiver, incoming, local.sender_device_identity_key);
       }
       return;
     }
     applyDesktopSyncGroupAdoptionPeerProof(incoming, local);
     for (const removal of incoming.removals) mergeRemoval(incoming.group_id, removal);
-    for (const device of incoming.devices) mergeDevice(incoming.group_id, device, local.sender_device_identity_key, incoming.removals);
+    for (const device of incoming.devices) mergeDevice(incoming.group_id, device, incoming, local.sender_device_identity_key, incoming.removals);
     if (!local.adopting_from) applyWatchedFolderGroupMemberState(incoming, authenticatedDeviceId);
     for (const removal of loadRemovals(incoming.group_id)) {
       if (removal.superseded_at) continue;
@@ -181,7 +182,8 @@ function mergeRemoval(groupId: string, removal: SyncGroupRemovalDecisionPayload)
     confirmation.confirming_device_identity_key, confirmation.kind, confirmation.confirmed_at);
 }
 
-function mergeDevice(groupId: string, device: SyncGroupDevicePayload, localDeviceId: string,
+function mergeDevice(groupId: string, device: SyncGroupDevicePayload,
+  sender: Pick<SyncGroupMemberStatePayload, 'sender_device_identity_key'>, localDeviceId: string,
   incomingRemovals: SyncGroupRemovalDecisionPayload[] = []) {
   if (!device || device.contract_version !== 1 || typeof device.device_identity_key !== 'string') {
     throw new Error('sync_group_member_state_invalid');
@@ -196,20 +198,20 @@ function mergeDevice(groupId: string, device: SyncGroupDevicePayload, localDevic
   }
   const driver = openDatabaseConnection().driver;
   const existing = driver.queryOne<Pick<SyncGroupDevicePayload,
-    'device_anchor' | 'canonical_library_path' | 'state' | 'device_name' | 'platform' | 'updated_at'>>(`SELECT device_anchor, canonical_library_path, state,
-    device_name, platform, updated_at
+    'device_anchor' | 'canonical_library_path' | 'state' | 'device_name' | 'platform' | 'joined_at' | 'updated_at'>>(`SELECT
+    device_anchor, canonical_library_path, state, device_name, platform, joined_at, updated_at
     FROM sync_group_devices WHERE group_id = ? AND device_identity_key = ?`, [groupId, device.device_identity_key]);
   if (existing && (existing.device_anchor !== device.device_anchor ||
       existing.canonical_library_path !== device.canonical_library_path)) {
     throw new Error('sync_group_device_identity_mismatch');
   }
   const blocked = isDesktopSyncGroupDeviceBlocked(groupId, device.device_identity_key);
-  const canRevive = device.state === 'active' && hasSupersededRemoval(groupId, device.device_identity_key) && !blocked;
   const staleRemoval = !blocked && incomingRemovals.some(removal => !removal.superseded_at &&
     removal.target_device_identity_key === device.device_identity_key);
-  const state = device.device_identity_key === localDeviceId ? 'active'
-    : existing?.state === 'active' && staleRemoval ? 'active'
-    : existing?.state === 'left' && !canRevive ? 'left' : device.state;
+  const { state, joinedAt } = mergedSyncGroupDeviceMembership({ existing, incoming: device, blocked, staleRemoval,
+    isSelfReport: device.device_identity_key === sender.sender_device_identity_key,
+    isLocal: device.device_identity_key === localDeviceId,
+    removalSuperseded: hasSupersededRemoval(groupId, device.device_identity_key) });
   const keepMetadata = existing && (device.device_identity_key === localDeviceId ||
     device.updated_at <= existing.updated_at);
   driver.execute(`INSERT INTO sync_group_devices (group_id, device_identity_key, device_anchor,
@@ -217,13 +219,11 @@ function mergeDevice(groupId: string, device: SyncGroupDevicePayload, localDevic
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(group_id, device_identity_key) DO UPDATE SET
       device_name = excluded.device_name, platform = excluded.platform, updated_at = excluded.updated_at,
-      state = excluded.state,
-      left_at = CASE WHEN excluded.state = 'active' THEN NULL
-        ELSE COALESCE(sync_group_devices.left_at, excluded.left_at) END,
+      ${SYNC_GROUP_DEVICE_MEMBERSHIP_UPDATE_SQL},
       last_seen_at = COALESCE(excluded.last_seen_at, sync_group_devices.last_seen_at)`,
   [groupId, device.device_identity_key, device.device_anchor, device.canonical_library_path,
     keepMetadata ? existing.device_name : device.device_name,
-    keepMetadata ? existing.platform : device.platform, state, device.joined_at, device.left_at,
+    keepMetadata ? existing.platform : device.platform, state, joinedAt, device.left_at,
     device.last_seen_at, keepMetadata ? existing.updated_at : device.updated_at]);
 }
 

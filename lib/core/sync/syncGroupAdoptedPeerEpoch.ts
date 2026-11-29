@@ -9,8 +9,8 @@ export function adoptedPeerEpochKey(incoming: SyncGroupMemberStatePayload, epoch
 export function adoptedPeerEpochStatements(
   incoming: SyncGroupMemberStatePayload, knownEpoch: string | undefined, alreadySeen: boolean
 ): { sql: string; params: DbParams }[] {
-  if (!incoming.adopted_from || !incoming.devices.some((device) =>
-    device.device_identity_key === incoming.adopted_from && device.state === 'active')) return [];
+  // The provider may have left since; that says nothing about the library this member holds now.
+  if (!incoming.adopted_from) return [];
   const changed = knownEpoch !== undefined && knownEpoch !== incoming.library_epoch;
   if (changed && alreadySeen) return [];
   const epochs = changed ? [knownEpoch, incoming.library_epoch] : [incoming.library_epoch];

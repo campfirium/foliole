@@ -1,6 +1,7 @@
 import type { DbPort, DbRow } from '../../../../../lib/core/sync/dbPort';
 import { loadSyncGroupCoverage, loadSyncGroupLocalExpiry, mergeIncomingSyncGroupCoverage,
   syncGroupMembersCurrent } from '../../../../../lib/core/sync/syncGroupCoverageStore';
+import { mergedSyncGroupDeviceMembership, SYNC_GROUP_DEVICE_MEMBERSHIP_UPDATE_SQL } from '../../../../../lib/core/sync/syncGroupDeviceMembership';
 import { completedSyncGroupAdoptionSource, loadSyncGroupLocalAdoption, syncGroupPeerAdoptionKey, SYNC_GROUP_COMPLETED_ADOPTION_KEY } from '../../../../../lib/core/sync/syncGroupLocalAdoption';
 import { loadSyncGroupOverwriteProgress } from '../../../../../lib/core/sync/syncGroupOverwriteProgress';
 import {
@@ -81,7 +82,7 @@ async function applyMemberState(tx: DbPort, incoming: SyncGroupMemberStatePayloa
   if (!adoption) await mergeIncomingSyncGroupCoverage(tx, context.groupId, incoming.coverage);
   const normalSyncReady = companionMemberStateReady(incoming, adoption, localRestore, context.localDeviceId) &&
     (adoption ? true : incoming.adopting_from === context.localDeviceId ? !await loadSyncGroupLocalExpiry(tx, context.groupId)
-      : await syncGroupMembersCurrent(tx, context.groupId, authenticatedDeviceId, incoming.coverage));
+      : await syncGroupMembersCurrent(tx, context.groupId, authenticatedDeviceId, incoming.coverage, incoming.devices));
   if (!normalSyncReady) {
     if (!adoption && await canMergeRestoreSourceMembers(tx, incoming, localRestore, context.localDeviceId)) {
       await mergeMemberMetadata(tx, incoming, context.localDeviceId);
@@ -129,7 +130,7 @@ export async function isCompanionSyncGroupDeviceBlocked(groupId: string, deviceI
 
 async function mergeMemberMetadata(db: DbPort, incoming: SyncGroupMemberStatePayload, localId: string) {
   for (const removal of incoming.removals) await mergeRemoval(db, incoming.group_id, removal);
-  for (const device of incoming.devices) await mergeDevice(db, incoming.group_id, device, localId, incoming.removals);
+  for (const device of incoming.devices) await mergeDevice(db, incoming.group_id, device, incoming.sender_device_identity_key, localId, incoming.removals);
 }
 
 async function loadContext(db: DbPort): Promise<Context | null> {
@@ -187,7 +188,7 @@ async function mergeRemoval(db: DbPort, groupId: string, removal: SyncGroupRemov
   }
 }
 
-async function mergeDevice(db: DbPort, groupId: string, device: SyncGroupDevicePayload, localId: string,
+async function mergeDevice(db: DbPort, groupId: string, device: SyncGroupDevicePayload, senderId: string, localId: string,
   incomingRemovals: SyncGroupRemovalDecisionPayload[]) {
   if (!device || device.contract_version !== 1 || typeof device.device_identity_key !== 'string') {
     throw new Error('sync_group_member_state_invalid');
@@ -200,7 +201,8 @@ async function mergeDevice(db: DbPort, groupId: string, device: SyncGroupDeviceP
   if (identity.identity_key !== device.device_identity_key) {
     throw new Error('sync_group_device_identity_mismatch');
   }
-  const existing = (await db.query<DbRow>(`SELECT device_anchor, canonical_library_path, state
+  const existing = (await db.query<DbRow & Pick<SyncGroupDevicePayload, 'joined_at' | 'state'>>(`SELECT
+    device_anchor, canonical_library_path, state, joined_at
     FROM sync_group_devices WHERE group_id = ? AND device_identity_key = ?`,
   [groupId, device.device_identity_key]))[0];
   if (existing && (existing.device_anchor !== device.device_anchor ||
@@ -209,22 +211,20 @@ async function mergeDevice(db: DbPort, groupId: string, device: SyncGroupDeviceP
   }
   const deviceBlocked = await hasActiveRemoval(db, groupId, device.device_identity_key);
   const removalSuperseded = await hasSupersededRemoval(db, groupId, device.device_identity_key);
-  const canRevive = device.state === 'active' && removalSuperseded && !deviceBlocked;
   const staleRemoval = !deviceBlocked && incomingRemovals.some(removal => !removal.superseded_at &&
     removal.target_device_identity_key === device.device_identity_key);
-  const state = device.device_identity_key === localId ? 'active'
-    : existing?.state === 'active' && staleRemoval ? 'active'
-    : existing?.state === 'left' && !canRevive ? 'left' : device.state;
+  const { state, joinedAt } = mergedSyncGroupDeviceMembership({ existing, incoming: device, blocked: deviceBlocked,
+    staleRemoval, isSelfReport: device.device_identity_key === senderId,
+    isLocal: device.device_identity_key === localId, removalSuperseded });
   await db.run(`INSERT INTO sync_group_devices (group_id, device_identity_key, device_anchor,
     canonical_library_path, device_name, platform, state, joined_at, left_at, last_seen_at, updated_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(group_id, device_identity_key) DO UPDATE SET
-      device_name = excluded.device_name, platform = excluded.platform, state = excluded.state,
-      left_at = CASE WHEN excluded.state = 'active' THEN NULL
-        ELSE COALESCE(sync_group_devices.left_at, excluded.left_at) END,
+      device_name = excluded.device_name, platform = excluded.platform,
+      ${SYNC_GROUP_DEVICE_MEMBERSHIP_UPDATE_SQL},
       last_seen_at = COALESCE(excluded.last_seen_at, sync_group_devices.last_seen_at)`,
   [groupId, device.device_identity_key, device.device_anchor, device.canonical_library_path,
-    device.device_name, device.platform, state, device.joined_at, device.left_at,
+    device.device_name, device.platform, state, joinedAt, device.left_at,
     device.last_seen_at, device.updated_at]);
 }
 

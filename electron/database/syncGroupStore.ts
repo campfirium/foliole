@@ -188,8 +188,14 @@ function writeGroupAndLocalDevice(args: {
       ) VALUES (?, ?, ?, ?, ?, ?, 'active', ?, NULL, ?, ?)
       ON CONFLICT(group_id, device_identity_key) DO UPDATE SET
         device_name = excluded.device_name, platform = excluded.platform, state = 'active',
-        left_at = NULL, last_seen_at = excluded.last_seen_at, updated_at = excluded.updated_at`,
+        joined_at = excluded.joined_at, left_at = NULL, last_seen_at = excluded.last_seen_at, updated_at = excluded.updated_at`,
       deviceValues(args.device, args.deviceName, args.platform, args.createdAt)
+    );
+    // A removal this device obeyed earlier must not travel back with its new membership.
+    driver.execute(
+      `UPDATE sync_group_removal_decisions SET superseded_at = ?
+       WHERE group_id = ? AND target_device_identity_key = ? AND superseded_at IS NULL`,
+      [args.createdAt, args.device.group_id, args.device.identity_key]
     );
     driver.execute(
       `INSERT INTO sync_group_local_state

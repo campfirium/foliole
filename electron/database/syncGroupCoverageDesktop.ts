@@ -8,6 +8,7 @@ import {
   SYNC_GROUP_COVERAGE_VALUE_SQL,
   SYNC_GROUP_LOCAL_MEMBER_SQL,
   syncGroupCoverageKey,
+  syncGroupSenderMembership,
   type SyncGroupMemberRow
 } from '../../lib/core/sync/syncGroupCoverageStore.js';
 import { mergeSyncGroupCoverage, type SyncGroupCoveragePayload } from '../../lib/platform/syncGroupCoverageContract.js';
@@ -30,9 +31,9 @@ export function mergeDesktopSyncGroupCoverage(driver: DatabaseDriver, groupId: s
 
 /** A member silent past the expiry may only come back by overwriting itself from the group. */
 export function isDesktopSyncGroupMemberCurrent(driver: DatabaseDriver, groupId: string, memberId: string,
-  incoming?: SyncGroupCoveragePayload) {
-  const member = driver.queryAll<SyncGroupMemberRow>(SYNC_GROUP_ACTIVE_MEMBERS_SQL, [groupId])
-    .find(row => row.device_identity_key === memberId);
+  incoming?: SyncGroupCoveragePayload, reported: readonly SyncGroupMemberRow[] = []) {
+  const member = syncGroupSenderMembership(driver.queryAll<SyncGroupMemberRow>(SYNC_GROUP_ACTIVE_MEMBERS_SQL, [groupId])
+    .find(row => row.device_identity_key === memberId), reported);
   return isSyncGroupMemberCurrent(loadDesktopSyncGroupCoverage(driver, groupId), incoming, member);
 }
 
@@ -43,7 +44,7 @@ export function isDesktopLocalSyncGroupMemberExpired(driver: DatabaseDriver, gro
 
 /** Ordinary rounds need both sides current; an expired side first overwrites itself from the group. */
 export function bothMembersCurrent(driver: DatabaseDriver, incoming: SyncGroupMemberStatePayload, senderId: string) {
-  return isDesktopSyncGroupMemberCurrent(driver, incoming.group_id, senderId, incoming.coverage) &&
+  return isDesktopSyncGroupMemberCurrent(driver, incoming.group_id, senderId, incoming.coverage, incoming.devices) &&
     !isDesktopLocalSyncGroupMemberExpired(driver, incoming.group_id);
 }
 

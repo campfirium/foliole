@@ -78,6 +78,13 @@ export async function loadSyncGroupHistoryHorizon(db: DbPort, groupId: string) {
   return syncGroupHistoryHorizon(await loadSyncGroupCoverage(db, groupId), members, local?.local_device_identity_key);
 }
 
+/** The sender may have joined again since this device last heard of it. */
+export function syncGroupSenderMembership(member: SyncGroupMemberRow | undefined,
+  reported: readonly SyncGroupMemberRow[]) {
+  const own = member && reported.find(row => row.device_identity_key === member.device_identity_key);
+  return member && own && own.joined_at > member.joined_at ? { ...member, joined_at: own.joined_at } : member;
+}
+
 /** Whether a member, judged with the coverage it brings along, may still take part in ordinary rounds. */
 export function isSyncGroupMemberCurrent(coverage: SyncGroupCoveragePayload, incoming: SyncGroupCoveragePayload | undefined,
   member: SyncGroupMemberRow | undefined) {
@@ -108,9 +115,9 @@ export async function coverAdoptedSyncGroupLibrary(db: DbPort, input: {
 
 /** Ordinary rounds need both sides current; an expired side first overwrites itself from the group. */
 export async function syncGroupMembersCurrent(db: DbPort, groupId: string, senderId: string,
-  incoming: SyncGroupCoveragePayload | undefined) {
+  incoming: SyncGroupCoveragePayload | undefined, reported: readonly SyncGroupMemberRow[]) {
   const members = await db.query<SyncGroupMemberRow>(SYNC_GROUP_ACTIVE_MEMBERS_SQL, [groupId]);
   const coverage = await loadSyncGroupCoverage(db, groupId);
-  const sender = members.find(row => row.device_identity_key === senderId);
+  const sender = syncGroupSenderMembership(members.find(row => row.device_identity_key === senderId), reported);
   return isSyncGroupMemberCurrent(coverage, incoming, sender) && !await loadSyncGroupLocalExpiry(db, groupId);
 }

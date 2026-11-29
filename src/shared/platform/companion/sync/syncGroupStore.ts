@@ -68,7 +68,7 @@ export function joinCompanionSyncGroup(args: {
          workgroup_key = excluded.workgroup_key, updated_at = excluded.updated_at`,
       [args.device.group_id, args.displayName, args.workgroupKey, now, now]
     );
-    await saveDevice(tx, args.device, args.deviceName, args.platform, now);
+    await saveJoiningDevice(tx, args.device, args.deviceName, args.platform, now);
     if (args.provider.device.group_id !== args.device.group_id
         || args.provider.device.identity_key === args.device.identity_key) {
       throw new Error('sync_group_provider_identity_invalid');
@@ -173,6 +173,19 @@ async function saveDevice(
     [device.group_id, device.identity_key, device.device_anchor, device.canonical_library_path,
       deviceName, platform, now, now, now]
   );
+}
+
+/** This join starts a new membership for this device; the provider's own date is its to report. */
+async function saveJoiningDevice(
+  db: DbPort,
+  device: SyncGroupDeviceIdentity,
+  deviceName: string,
+  platform: string,
+  now: string
+) {
+  await saveDevice(db, device, deviceName, platform, now);
+  await db.run('UPDATE sync_group_devices SET joined_at = ? WHERE group_id = ? AND device_identity_key = ?',
+    [now, device.group_id, device.identity_key]);
 }
 
 async function count(db: DbPort, table: string) {
