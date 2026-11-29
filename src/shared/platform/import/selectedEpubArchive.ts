@@ -1,7 +1,8 @@
 import type { PreparedImportEmbeddedImage } from '../../../../lib/core/import/contract';
 import { readEpubArchiveIndex, type EpubZipEntry } from '../../../../lib/core/import/epub/epubArchive';
 import type { EpubBookEntries } from '../../../../lib/core/import/epub/epubBookEntries';
-import { epubCrc32 } from '../../../../lib/core/import/epub/epubEntryChecksum';
+
+import { inflateSelectedZipEntry } from './selectedZipEntry';
 
 export class SelectedEpubArchive extends Map<string, Uint8Array> implements EpubBookEntries {
   private readonly images = new Set<string>();
@@ -26,29 +27,7 @@ export class SelectedEpubArchive extends Map<string, Uint8Array> implements Epub
     this.signal?.throwIfAborted();
     const entry = this.index.get(name);
     if (!entry || super.has(name)) return;
-    if (entry.method !== 0 && entry.method !== 8) throw new Error('Unsupported EPUB ZIP compression.');
-    const input = this.bytes.subarray(entry.dataOffset, entry.dataOffset + entry.compressedSize);
-    const stream = new Blob([Uint8Array.from(input)]).stream();
-    const reader = (entry.method === 8 ? stream.pipeThrough(new DecompressionStream('deflate-raw')) : stream).getReader();
-    const abort = () => { void reader.cancel(this.signal?.reason).catch(() => undefined); };
-    this.signal?.addEventListener('abort', abort, { once: true });
-    const chunks: Uint8Array[] = [];
-    let length = 0; let crc = 0;
-    try {
-      while (true) {
-        this.signal?.throwIfAborted();
-        const chunk = await reader.read();
-        if (chunk.done) break;
-        length += chunk.value.length;
-        if (length > entry.size) throw new Error('EPUB import failed: ZIP output exceeds declared size');
-        crc = epubCrc32(chunk.value, crc); chunks.push(chunk.value);
-      }
-      this.signal?.throwIfAborted();
-      if (length !== entry.size || crc !== entry.crc) throw new Error('EPUB import failed: ZIP size or checksum mismatch');
-      const output = new Uint8Array(length);
-      let offset = 0;
-      for (const chunk of chunks) { output.set(chunk, offset); offset += chunk.length; }
-      this.set(name, output);
-    } finally { this.signal?.removeEventListener('abort', abort); await reader.cancel(); }
+    this.set(name, await inflateSelectedZipEntry(this.bytes.subarray(entry.dataOffset, entry.dataOffset + entry.compressedSize),
+      entry, this.signal));
   }
 }

@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { readImagePathSpellings } from '../../lib/core/import/zipImportEntries.js';
+
 import { resolveExternalSearchFolder } from './externalSearchFolderOwnership.js';
 import { loadExternalSearchFolders } from './externalSearchFolders.js';
 
@@ -18,22 +20,11 @@ function isAbsoluteLocalPath(destination: string) {
   return path.isAbsolute(destination) || path.posix.isAbsolute(destination) || path.win32.isAbsolute(destination);
 }
 
-function decodeMarkdownPath(destination: string) {
-  try {
-    return decodeURIComponent(destination);
-  } catch {
-    return destination;
-  }
-}
-
-/** The path as written comes first; looser readings only apply when it names no file. */
-export function readPathSpellings(destination: string) {
+function readPathSpellings(destination: string) {
   if (/^file:/i.test(destination)) {
     try { return [fileURLToPath(destination)]; } catch { return [destination]; }
   }
-  const withoutQuery = destination.split('?')[0] ?? '';
-  const written = [destination, withoutQuery].filter(Boolean).map(decodeMarkdownPath);
-  return [...new Set([...written, ...written.map(spelling => spelling.replace(/\\/g, '/'))])];
+  return readImagePathSpellings(destination);
 }
 
 function indexFolderFiles(rootPath: string) {

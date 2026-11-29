@@ -2,22 +2,26 @@ import type { PreparedImportRecord } from '../../../../lib/core/import/contract'
 import { createPreparedDesktopTextImport } from '../../../../lib/core/import/fingerprint';
 import { localizeImportDataImages } from '../../../../lib/core/import/importDataImages';
 import { resolveImportFileKind } from '../../../../lib/core/import/importFileKind';
-import { formatImportImageDegradation, isUnmanagedImportImage } from '../../../../lib/core/import/importImagePolicy';
+import { formatImportImageDegradation, isUnmanagedImportImage, type SkippedImportImage } from '../../../../lib/core/import/importImagePolicy';
 import { rewriteImportedImageReferences } from '../../../../lib/core/import/importImageReferences';
 import { readTextFileImportPayload } from '../../../../lib/core/import/textFilePayload';
 
 import type { ChooseEpubSplit, prepareSelectedEpubImport } from './selectedEpubImport';
 import { prepareSelectedPdfImport } from './selectedPdfImport';
+import { readImageName, type SelectedSkippedImages } from './selectedSkippedImages';
 
-export type SelectedImportFile = Pick<File, 'name' | 'arrayBuffer'>;
+/** `slice` and `size` let a large package be read piece by piece. */
+export type SelectedImportFile = Pick<File, 'name' | 'arrayBuffer'>
+  & { size?: number; slice?(start: number, end: number): Pick<Blob, 'arrayBuffer'> };
 export type SelectedImportWarning = 'images' | 'conversion';
-export const SELECTED_TEXT_IMPORT_ACCEPT = '.txt,.md,.markdown,.html,.htm,.pdf,.epub,application/epub+zip,text/plain,text/markdown,text/html,application/pdf';
+export const SELECTED_TEXT_IMPORT_ACCEPT = '.txt,.md,.markdown,.html,.htm,.pdf,.epub,.zip,application/epub+zip,application/zip,text/plain,text/markdown,text/html,application/pdf';
 export type PreparedSelectedFileImport = PreparedImportRecord & {
   importWarning?: SelectedImportWarning;
   epubBook?: Awaited<ReturnType<typeof prepareSelectedEpubImport>>['epubBook'];
   epubReleaseMode?: Awaited<ReturnType<typeof prepareSelectedEpubImport>>['epubReleaseMode'];
   pdfSource?: { bytes: Uint8Array; storageKey: string };
   inlineImageFiles?: { bytes: Uint8Array; storageKey: string }[];
+  skippedImages?: SelectedSkippedImages;
 };
 
 /** File objects grant access to the selected bytes, never to an adjacent directory. */
@@ -39,11 +43,17 @@ export async function prepareSelectedTextImport(file: SelectedImportFile, signal
   if (kind === 'text') {
     return prepared.degradedReason === source.degradedReason ? prepared : { ...prepared, importWarning: 'conversion' };
   }
-  const rewritten = rewriteImportedImageReferences(prepared.content, reference =>
-    isUnmanagedImportImage(reference.destination, reference.syntax)
-      ? { status: 'error', message: `Missing local image: ${reference.destination}` } : { status: 'skipped' });
+  const missing = new Map<string, SkippedImportImage>();
+  const rewritten = rewriteImportedImageReferences(prepared.content, reference => {
+    if (!isUnmanagedImportImage(reference.destination, reference.syntax)) return { status: 'skipped' };
+    missing.set(reference.destination, { path: readImageName(reference.destination), reason: 'missing' });
+    return { status: 'error', message: `Missing local image: ${reference.destination}` };
+  });
   const reason = formatImportImageDegradation(kind, rewritten.degradedMessages);
   const degradedReason = [prepared.degradedReason, reason].filter(Boolean).join('; ') || null;
   const importWarning: SelectedImportWarning | undefined = reason ? 'images' : degradedReason ? 'conversion' : undefined;
-  return { ...prepared, content: rewritten.content, degradedReason, ...(importWarning ? { importWarning } : {}) };
+  const skippedImages = missing.size
+    ? { sourceName: file.name, suggestPackage: kind === 'markdown', images: [...missing.values()] } : null;
+  return { ...prepared, content: rewritten.content, degradedReason, ...(importWarning ? { importWarning } : {}),
+    ...(skippedImages ? { skippedImages } : {}) };
 }

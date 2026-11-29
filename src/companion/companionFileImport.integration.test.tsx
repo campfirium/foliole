@@ -201,7 +201,7 @@ it.each([
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
   }
   expect(await screen.findByTestId('imported-topic')).toHaveTextContent('Readable body');
-  expect(await screen.findByRole('alert')).toHaveTextContent('Text imported. Some local images');
+  expect(await screen.findByRole('alert')).toHaveTextContent('figure.png — not found');
   expect(runs()).toHaveLength(1);
   expect(runs()[0]).toMatchObject({ result_status: 'degraded', source_name: name });
   fireEvent.click(screen.getByRole('button', { name: 'Close' }));

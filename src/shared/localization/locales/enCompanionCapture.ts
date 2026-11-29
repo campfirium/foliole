@@ -7,6 +7,8 @@ export const EN_COMPANION_CAPTURE_TRANSLATIONS = {
   'companion.capture.error.clipboardEmpty': 'No text found on the clipboard.',
   'companion.capture.error.clipboardFailed': 'Could not read the clipboard. Allow clipboard access and try again.',
   'companion.capture.upload': 'Upload File',
+  'companion.capture.error.zipNoMarkdown': 'The package has no Markdown file with text.',
+  'companion.capture.error.zipUnreadable': 'The package could not be read. It may be damaged or password protected.',
   'companion.capture.import.imagesUnavailable': 'Text imported. Some local images could not be imported from the selected file.',
   'companion.capture.import.conversionIncomplete': 'File imported. Some formatting or embedded content could not be converted.',
   'companion.capture.close': 'Close',

@@ -7,6 +7,8 @@
   "companion.capture.error.clipboardEmpty": "क्लिपबोर्ड में कोई टेक्स्ट नहीं मिला।",
   "companion.capture.error.clipboardFailed": "क्लिपबोर्ड पढ़ा नहीं जा सका। क्लिपबोर्ड की अनुमति दें और फिर कोशिश करें।",
   "companion.capture.upload": "फ़ाइल अपलोड करें",
+  "companion.capture.error.zipNoMarkdown": "पैकेज में टेक्स्ट वाली कोई Markdown फ़ाइल नहीं है।",
+  "companion.capture.error.zipUnreadable": "पैकेज पढ़ा नहीं जा सका। हो सकता है वह खराब हो या पासवर्ड से सुरक्षित हो।",
   "companion.capture.import.imagesUnavailable": "टेक्स्ट इंपोर्ट हो गया। चुनी हुई फ़ाइल से कुछ स्थानीय चित्र इंपोर्ट नहीं हो सके।",
   "companion.capture.import.conversionIncomplete": "फ़ाइल इंपोर्ट हो गई। उसकी कुछ फ़ॉर्मैटिंग या अंदर जोड़ी गई सामग्री बदली नहीं जा सकी।",
   "companion.capture.close": "बंद करें",

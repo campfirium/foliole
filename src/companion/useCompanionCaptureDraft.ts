@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { ChooseEpubSplit } from '../shared/platform/import/selectedEpubImport';
 import type { SelectedImportFile, SelectedImportWarning } from '../shared/platform/import/selectedImportFile';
+import type { SelectedSkippedImages } from '../shared/platform/import/selectedSkippedImages';
 
 import { clearCaptureBackDraft, persistCaptureBackDraft, readCaptureBackDraft } from './companionCaptureDraftStorage';
 import type { CompanionCaptureTextSaveError, CompanionCaptureTextSaveResult } from './companionCaptureTextController';
@@ -14,6 +15,7 @@ function useCaptureDraftState(open: boolean, draftScope: string) {
   const [isSaving, setIsSaving] = useState(false);
   const [retryRefresh, setRetryRefresh] = useState<(() => Promise<unknown>) | null>(null);
   const [importWarning, setImportWarning] = useState<SelectedImportWarning | null>(null);
+  const [skippedImages, setSkippedImages] = useState<SelectedSkippedImages[]>([]);
   const attempt = useRef({ session: 0, busy: false, controller: null as AbortController | null });
   const preserveOnClose = useRef(false);
   const wasOpen = useRef(open);
@@ -40,6 +42,7 @@ function useCaptureDraftState(open: boolean, draftScope: string) {
   };
   return {
     draft, error, isSaving, retryRefresh, attempt, resetDraft, preserveOnClose, importWarning, setImportWarning,
+    skippedImages, setSkippedImages,
     setError, setIsSaving, setRetryRefresh, handleDraftChange
   };
 }
@@ -76,7 +79,8 @@ export function useCompanionCaptureDraft(props: CaptureDraftProps) {
   const saveText = createCaptureTextSaver(props, state, handleOpenChange, { offerEpubMode: epubMode.offer, askEpubSplit: epubSplit.ask });
   return {
     epubMode, epubSplit: epubSplit.question, draft, error, isSaving, isSaved: Boolean(retryRefresh), importWarning: state.importWarning,
-    dismissImportWarning: () => state.setImportWarning(null),
+    skippedImages: state.skippedImages,
+    dismissImportWarning: () => { state.setImportWarning(null); state.setSkippedImages([]); },
     canSave: (Boolean(retryRefresh) || draft.trim().length > 0) && !isSaving,
     handleDraftChange, handleOpenChange, handleSave: () => saveText(draft, false),
     handleSaveClipboard: (text: string) => saveText(text, true), closeForSystemBack,
@@ -89,7 +93,8 @@ function createCaptureCompletion(props: CaptureDraftProps, state: ReturnType<typ
   offerEpubMode(choices: readonly CompanionEpubReadingModeChoice[]): void;
 }) {
   const { draft, attempt, preserveOnClose, setError, setRetryRefresh } = state;
-  return (nodeId: string, warning?: SelectedImportWarning, choices?: readonly CompanionEpubReadingModeChoice[], failedFileCount = 0) => {
+  return (result: Extract<CompanionCaptureTextSaveResult, { nodeId: string }>) => {
+    const { nodeId, importWarning: warning, epubReadingModes: choices, failedFileCount = 0 } = result;
     if (options.session !== attempt.current.session) return;
     if (failedFileCount) {
       // Keep the sheet open so a partly failed batch is not mistaken for a complete import.
@@ -98,6 +103,7 @@ function createCaptureCompletion(props: CaptureDraftProps, state: ReturnType<typ
       return;
     }
     if (warning) state.setImportWarning(warning);
+    state.setSkippedImages(result.skippedImages ?? []);
     if (options.clipboard) {
       persistCaptureBackDraft(props.draftScope, draft);
       preserveOnClose.current = true;
@@ -144,15 +150,12 @@ function createCaptureTextSaver(props: CaptureDraftProps, state: ReturnType<type
       if (session !== attempt.current.session) return;
       if (result && 'error' in result) setError(result.error);
       else if (result && 'nodeId' in result && result.retryRefresh) {
+        const saved = result;
         const retry = result.retryRefresh;
-        const nodeId = result.nodeId;
-        const warning = result.importWarning;
-        const choices = result.epubReadingModes;
-        const failed = result.failedFileCount;
-        setRetryRefresh(() => async () => { await retry(); complete(nodeId, warning, choices, failed); });
+        setRetryRefresh(() => async () => { await retry(); complete(saved); });
       } else if (result && 'nodeId' in result) {
         reopenForRecovery = false;
-        complete(result.nodeId, result.importWarning, result.epubReadingModes, result.failedFileCount);
+        complete(result);
       }
     } catch {
       if (session === attempt.current.session && !retryRefresh) setError('save-failed');

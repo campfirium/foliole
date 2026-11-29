@@ -15,6 +15,8 @@
   "companion.capture.import.readingModeDescription": "章を復習キューに追加する方法を選択します。",
   "companion.capture.error.clipboardEmpty": "クリップボードにテキストが見つかりません。",
   "companion.capture.error.clipboardFailed": "クリップボードを読み取れませんでした。アクセスを許可して再試行してください。",
+  "companion.capture.error.zipNoMarkdown": "圧縮ファイルに本文のある Markdown ファイルがありません。",
+  "companion.capture.error.zipUnreadable": "圧縮ファイルを読み込めませんでした。破損しているか、パスワードで保護されている可能性があります。",
   "companion.capture.import.imagesUnavailable": "テキストをインポートしました。選択したファイルから一部のローカル画像をインポートできませんでした。",
   "companion.capture.import.conversionIncomplete": "ファイルをインポートしました。一部の書式や埋め込みコンテンツを変換できませんでした。",
   "companion.capture.error.targetUnavailable": "この場所は利用できなくなりました。キャプチャを閉じて別の場所を選択してください。"

@@ -5,37 +5,19 @@ import path from 'node:path';
 import type { PersistedImportRecord } from '../../lib/core/import/contract.js';
 import { rewriteImportedImageReferences } from '../../lib/core/import/importImageReferences.js';
 import { readTextFileImportPayload } from '../../lib/core/import/textFilePayload.js';
+import {
+  decodeZipEntryName, findZipImageEntry, isZipImportName, listZipImportEntries, listZipImportNotes
+} from '../../lib/core/import/zipImportEntries.js';
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
-import { readPathSpellings, type LocalImageLocator } from '../database/importImageSourcePaths.js';
+import type { LocalImageLocator } from '../database/importImageSourcePaths.js';
 import { runPreparedImport } from '../database/importPipeline.js';
 
 import { readEpubArchiveIndex, type EpubZipEntry } from './epubArchive.js';
 import { extractEpubEntry } from './epubArchiveExtraction.js';
 import { buildPreparedImportRecord, type LoadPreparedImportOptions } from './importPreparedRecord.js';
 
-const MARKDOWN_ENTRY = /\.(?:md|markdown)$/i;
-
 export function isZipImportPath(filePath: string) {
-  return path.extname(filePath).toLowerCase() === '.zip';
-}
-
-/**
- * Archivers that do not flag UTF-8 write either UTF-8 (macOS) or the system code page (Chinese Windows).
- * Common GBK names such as 图片 are also valid UTF-8, as two-byte characters, so outside Unix those read as GBK.
- */
-function decodeEntryName(bytes: Uint8Array, source: { madeOnUnix: boolean; utf8Flagged: boolean }) {
-  if (source.utf8Flagged) return new TextDecoder().decode(bytes);
-  try {
-    const name = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-    if (source.madeOnUnix || !/[\u0080-\u07ff]/.test(name)) return name;
-  } catch {
-    // Not UTF-8 at all.
-  }
-  return new TextDecoder('gbk').decode(bytes);
-}
-
-function isArchiverMetadata(name: string) {
-  return name.startsWith('__MACOSX/') || path.posix.basename(name).startsWith('._');
+  return isZipImportName(filePath);
 }
 
 function asZipError(error: unknown) {
@@ -44,11 +26,7 @@ function asZipError(error: unknown) {
 }
 
 async function openPackage(zipPath: string, root: string) {
-  const index = await readEpubArchiveIndex(zipPath, decodeEntryName);
-  const entries = new Map<string, EpubZipEntry>();
-  for (const [name, entry] of index) {
-    if (!isArchiverMetadata(name)) entries.set(name.normalize('NFC'), entry);
-  }
+  const entries = listZipImportEntries<EpubZipEntry>(await readEpubArchiveIndex(zipPath, decodeZipEntryName));
   const extracted = new Map<string, string>();
   return {
     entries,
@@ -64,16 +42,6 @@ async function openPackage(zipPath: string, root: string) {
   };
 }
 
-/** The entry an image destination names, relative to its note; nothing outside the package qualifies. */
-function findImageEntry(entries: ReadonlyMap<string, unknown>, noteName: string, destination: string) {
-  for (const spelling of readPathSpellings(destination)) {
-    if (spelling.startsWith('/') || /^[a-z]:/i.test(spelling)) continue;
-    const name = path.posix.join(path.posix.dirname(noteName), spelling).normalize('NFC');
-    if (entries.has(name)) return name;
-  }
-  return null;
-}
-
 async function prepareNote(zip: Awaited<ReturnType<typeof openPackage>>, zipPath: string, noteName: string,
   options: Omit<LoadPreparedImportOptions, 'importedAt'>) {
   const bytes = await readFile(await zip.extract(noteName));
@@ -87,11 +55,11 @@ async function prepareNote(zip: Awaited<ReturnType<typeof openPackage>>, zipPath
     return { status: 'skipped' };
   });
   for (const destination of destinations) {
-    const entryName = findImageEntry(zip.entries, noteName, destination);
+    const entryName = findZipImageEntry(zip.entries, noteName, destination);
     if (entryName) await zip.extract(entryName);
   }
   const locate: LocalImageLocator = destination => {
-    const entryName = findImageEntry(zip.entries, noteName, destination);
+    const entryName = findZipImageEntry(zip.entries, noteName, destination);
     const sourcePath = entryName ? zip.extracted.get(entryName) : undefined;
     return sourcePath ? { status: 'found', sourcePath, label: entryName! }
       : { status: 'missing', sourcePath: entryName ?? destination };
@@ -110,7 +78,7 @@ export async function runZipImport(zipPath: string,
     const notes: Awaited<ReturnType<typeof prepareNote>>[] = [];
     try {
       const zip = await openPackage(zipPath, root);
-      const noteNames = [...zip.entries.keys()].filter(name => MARKDOWN_ENTRY.test(name)).sort();
+      const noteNames = listZipImportNotes(zip.entries);
       if (noteNames.length === 0) throw new Error('the package has no Markdown file');
       for (const noteName of noteNames) notes.push(await prepareNote(zip, zipPath, noteName, options));
     } catch (error) {

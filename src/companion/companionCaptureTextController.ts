@@ -1,4 +1,5 @@
 import type { SelectedImportWarning } from '../shared/platform/import/selectedImportFile';
+import type { SelectedSkippedImages } from '../shared/platform/import/selectedSkippedImages';
 
 import {
   getCompanionCaptureTextErrorCode,
@@ -10,7 +11,8 @@ import type { useCompanionWorkspaceSync } from './useCompanionWorkspaceSync';
 
 type CompanionWorkspaceSyncApi = ReturnType<typeof useCompanionWorkspaceSync>;
 
-export type CompanionCaptureTextSaveError = 'empty' | 'inbox-unavailable' | 'target-unavailable' | 'save-failed';
+export type CompanionCaptureTextSaveError = 'empty' | 'inbox-unavailable' | 'target-unavailable' | 'save-failed'
+  | 'zip-no-markdown' | 'zip-unreadable';
 
 export type CompanionCaptureTextSaveResult =
   | { error: CompanionCaptureTextSaveError }
@@ -20,6 +22,7 @@ export type CompanionCaptureTextSaveResult =
     nodeId: string;
     retryRefresh?: () => Promise<unknown>;
     importWarning?: SelectedImportWarning;
+    skippedImages?: SelectedSkippedImages[];
     epubReadingModes?: readonly CompanionEpubReadingModeChoice[];
     /** Files of a multi-file import that could not be imported while the others were saved. */
     failedFileCount?: number;

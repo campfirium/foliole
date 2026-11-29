@@ -137,6 +137,8 @@ function resolveCaptureErrorLabel(error: CompanionCaptureTextSaveError | null, t
   if (!error) return null;
   if (error === 'inbox-unavailable') return t('companion.capture.error.inboxUnavailable');
   if (error === 'target-unavailable') return t('companion.capture.error.targetUnavailable');
+  if (error === 'zip-no-markdown') return t('companion.capture.error.zipNoMarkdown');
+  if (error === 'zip-unreadable') return t('companion.capture.error.zipUnreadable');
   return t('companion.capture.error.saveFailed');
 }
 
@@ -207,7 +209,8 @@ export function CompanionCaptureSheet(props: {
       </AppDialogPortal>}
     </AppDialog>
     <CaptureEpubDialogs {...state} />
-    <CompanionFileImportNotice warning={state.importWarning} onClose={state.dismissImportWarning} />
+    <CompanionFileImportNotice warning={state.importWarning} skippedImages={state.skippedImages}
+      onClose={state.dismissImportWarning} />
     </>
   );
 }

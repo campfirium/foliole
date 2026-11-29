@@ -15,6 +15,8 @@
   "companion.capture.import.readingModeDescription": "Escolha como os capítulos entram na fila de revisão.",
   "companion.capture.error.clipboardEmpty": "Nenhum texto encontrado na área de transferência.",
   "companion.capture.error.clipboardFailed": "Não foi possível ler a área de transferência. Permita o acesso e tente novamente.",
+  "companion.capture.error.zipNoMarkdown": "O pacote não tem nenhum arquivo Markdown com texto.",
+  "companion.capture.error.zipUnreadable": "Não foi possível ler o pacote. Ele pode estar danificado ou protegido por senha.",
   "companion.capture.import.imagesUnavailable": "Texto importado. Não foi possível importar algumas imagens locais do arquivo selecionado.",
   "companion.capture.import.conversionIncomplete": "Arquivo importado. Não foi possível converter parte da formatação ou do conteúdo incorporado.",
   "companion.capture.error.targetUnavailable": "Este local não está mais disponível. Feche Capturar e escolha outro local."

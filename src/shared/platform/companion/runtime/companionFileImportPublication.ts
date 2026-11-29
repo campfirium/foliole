@@ -8,8 +8,11 @@ import { currentCompanionRequestSyncDatabaseHost } from '../sync/framed/companio
 import { companionFramedFileOwner } from './companionFramedPayloadBudget';
 import { getIosCompanionDatabaseOwner } from './iosCompanionDatabaseBootstrap';
 
+export type CompanionImportedFileSource = { storageKey: string; bytes: Uint8Array }
+  | { storageKey: string; byteLength: number; read(): Promise<Uint8Array> };
+
 /** Reuse the library's verified attachment receiver, retaining its lease through the database commit. */
-export async function publishCompanionImportedFile<T>(source: { bytes: Uint8Array; storageKey: string },
+export async function publishCompanionImportedFile<T>(source: CompanionImportedFileSource,
   commit: () => Promise<T>, owner: ReturnType<typeof getIosCompanionDatabaseOwner>, signal?: AbortSignal): Promise<T> {
   const db = await currentCompanionRequestSyncDatabaseHost();
   if (owner !== getIosCompanionDatabaseOwner()) throw new Error('Import library changed.');
@@ -21,22 +24,28 @@ export async function publishCompanionImportedFile<T>(source: { bytes: Uint8Arra
     async () => {
       committed.result = await commit();
     }, () => {});
-  const resource = { storageKey: source.storageKey, byteLength: source.bytes.length };
+  const byteLength = 'bytes' in source ? source.bytes.length : source.byteLength;
+  const resource = { storageKey: source.storageKey, byteLength };
   const hash = source.storageKey.slice(0, 64);
   try {
     let offset = 0;
-    while (offset < source.bytes.length) {
+    let loaded: Uint8Array | null = null;
+    while (offset < byteLength) {
       signal?.throwIfAborted();
       const start = offset;
       const result = await session.receiveWindow(resource, start, async () => {
         if (!start) await files.truncate(hash, 0);
+        loaded ??= 'bytes' in source ? source.bytes : await source.read();
+        if (loaded.length !== byteLength) throw new Error('Import file changed while being read.');
         let blocks = 0;
-        for (; blocks < 64 && offset < source.bytes.length; blocks++) {
+        for (; blocks < 64 && offset < byteLength; blocks++) {
           signal?.throwIfAborted();
-          const bytes = source.bytes.subarray(offset, offset + ATTACHMENT_BLOCK_BYTES);
+          const bytes = loaded.subarray(offset, offset + ATTACHMENT_BLOCK_BYTES);
           await files.append(hash, offset, bytes);
           offset += bytes.length;
         }
+        // Later files are published inside this lease; do not hold every image until the commit.
+        if (offset >= byteLength) loaded = null;
         return { offset, blocks, pending: false };
       });
       offset = result.offset;
@@ -48,7 +57,7 @@ export async function publishCompanionImportedFile<T>(source: { bytes: Uint8Arra
 }
 
 /** Acquire resources in canonical order, keeping each lease until the entire book commits. */
-export async function publishCompanionImportedFiles<T>(sources: { bytes: Uint8Array; storageKey: string }[],
+export async function publishCompanionImportedFiles<T>(sources: CompanionImportedFileSource[],
   commit: () => Promise<T>, owner: ReturnType<typeof getIosCompanionDatabaseOwner>, signal?: AbortSignal): Promise<T> {
   const ordered = [...new Map(sources.map(source => [source.storageKey, source])).values()]
     .sort((left, right) => left.storageKey.localeCompare(right.storageKey));

@@ -15,6 +15,8 @@
   "companion.capture.import.readingModeDescription": "Scegli come inserire i capitoli nella coda di ripasso.",
   "companion.capture.error.clipboardEmpty": "Nessun testo trovato negli appunti.",
   "companion.capture.error.clipboardFailed": "Impossibile leggere gli appunti. Consenti l’accesso e riprova.",
+  "companion.capture.error.zipNoMarkdown": "Il pacchetto non contiene alcun file Markdown con testo.",
+  "companion.capture.error.zipUnreadable": "Impossibile leggere il pacchetto. Potrebbe essere danneggiato o protetto da password.",
   "companion.capture.import.imagesUnavailable": "Testo importato. Alcune immagini locali non sono state importate dal file selezionato.",
   "companion.capture.import.conversionIncomplete": "File importato. Alcuni elementi di formattazione o contenuti incorporati non sono stati convertiti.",
   "companion.capture.error.targetUnavailable": "Questa posizione non è più disponibile. Chiudi Cattura e scegli un’altra posizione."

@@ -15,6 +15,8 @@
   "companion.capture.import.readingModeDescription": "Wählen Sie, wie Kapitel in die Wiederholungswarteschlange aufgenommen werden.",
   "companion.capture.error.clipboardEmpty": "Kein Text in der Zwischenablage gefunden.",
   "companion.capture.error.clipboardFailed": "Die Zwischenablage konnte nicht gelesen werden. Erlauben Sie den Zugriff und versuchen Sie es erneut.",
+  "companion.capture.error.zipNoMarkdown": "Das Paket enthält keine Markdown-Datei mit Text.",
+  "companion.capture.error.zipUnreadable": "Das Paket konnte nicht gelesen werden. Es ist möglicherweise beschädigt oder passwortgeschützt.",
   "companion.capture.import.imagesUnavailable": "Text importiert. Einige lokale Bilder konnten nicht aus der ausgewählten Datei importiert werden.",
   "companion.capture.import.conversionIncomplete": "Datei importiert. Einige Formatierungen oder eingebettete Inhalte konnten nicht konvertiert werden.",
   "companion.capture.error.targetUnavailable": "Dieser Speicherort ist nicht mehr verfügbar. Schließen Sie die Erfassung und wählen Sie einen anderen Speicherort."
