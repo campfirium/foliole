@@ -213,7 +213,8 @@ async function handleOwned(command: string, args: Record<string, unknown>) {
   if (command === NATIVE_COMMANDS.stopDiscoverSyncGroups) return discovery.stop();
   if (command === NATIVE_COMMANDS.requestSyncGroupJoin) {
     if (loadBackupRestorePendingSync()) throw new Error('backup_restore_sync_confirmation_required');
-    await requestDesktopSyncGroupJoin(asString(args.endpoint_url, 'endpoint_url'), args.mode);
+    await requestDesktopSyncGroupJoin(asString(args.endpoint_url, 'endpoint_url'), args.mode,
+      asString(args.locale, 'locale'));
     return overview();
   }
   if (command === NATIVE_COMMANDS.completeSyncGroupJoin) {

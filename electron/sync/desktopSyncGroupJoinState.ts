@@ -1,3 +1,4 @@
+import type { RegisteredAppLocale } from '../../lib/core/localization/appLocaleRegistry.js';
 import type {
   DesktopSyncGroupJoinCandidatePayload,
   DesktopSyncGroupJoinRequestPayload
@@ -9,6 +10,10 @@ type JoinKey = Awaited<ReturnType<typeof import('./desktopSyncGroupJoinCrypto.js
 export interface DesktopSyncGroupPendingJoin {
   candidate: DesktopSyncGroupJoinCandidatePayload;
   key: JoinKey;
+  /** Set once the pre-merge backup exists, so a retried completion does not write another. */
+  libraryPreserved?: boolean;
+  /** Interface language at request time; names what a merging join creates. */
+  locale: RegisteredAppLocale;
   mode: SyncGroupJoinMode;
   request: DesktopSyncGroupJoinRequestPayload;
 }

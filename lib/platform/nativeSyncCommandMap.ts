@@ -137,7 +137,7 @@ export type NativeSyncCommandMap = {
     result: SyncGroupDiscoverySnapshot;
   };
   [NATIVE_COMMANDS.requestSyncGroupJoin]: {
-    args: { endpoint_url: string; mode: SyncGroupJoinMode };
+    args: { endpoint_url: string; locale: string; mode: SyncGroupJoinMode };
     result: DesktopSyncGroupOverviewPayload;
   };
   [NATIVE_COMMANDS.completeSyncGroupJoin]: {

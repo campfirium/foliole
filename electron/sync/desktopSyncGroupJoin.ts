@@ -1,3 +1,4 @@
+import { resolveRegisteredAppLocale } from '../../lib/core/localization/appLocaleRegistry.js';
 import { loadSyncGroupLocalAdoption } from '../../lib/core/sync/syncGroupLocalAdoption.js';
 import {
   parseSyncGroupJoinGroupInfo,
@@ -9,6 +10,7 @@ import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { loadDesktopSyncGroup } from '../database/syncGroupStore.js';
 import { loadDesktopDeviceIdentity } from '../deviceAnchorStore.js';
+import { resolveRuntimeSystemAppLocale } from '../runtimeSystemLanguage.js';
 
 import { resolveDesktopHostName, resolveDesktopPlatformLabel } from './companionLanPayloads.js';
 import { runDesktopSyncCoordinator } from './desktopSyncCoordinator.js';
@@ -29,6 +31,7 @@ import { loadDesktopSyncGroupRoutes } from './desktopSyncGroupRoutes.js';
 import {
   saveDesktopSyncGroupRoute, type DesktopSyncGroupPeer
 } from './desktopSyncGroupRoutes.js';
+import { preserveDesktopLibraryBeforeMerge } from './preserveDesktopGroupRestore.js';
 
 let joinCompletionInFlight: Promise<ReturnType<typeof loadDesktopSyncGroup>> | null = null;
 
@@ -36,7 +39,7 @@ type CompleteDesktopSyncGroupJoinOptions = {
   onMembershipCommitted?(): void | Promise<void>;
 };
 
-export async function requestDesktopSyncGroupJoin(endpointUrl: string, modeValue: unknown) {
+export async function requestDesktopSyncGroupJoin(endpointUrl: string, modeValue: unknown, uiLanguage: string) {
   const mode = parseSyncGroupJoinMode(modeValue);
   const state = loadDesktopSyncGroupJoinState();
   const candidate = state.candidates.find((item) => item.endpoint_url === endpointUrl);
@@ -66,6 +69,7 @@ export async function requestDesktopSyncGroupJoin(endpointUrl: string, modeValue
   saveDesktopSyncGroupPendingJoin({
     candidate,
     key,
+    locale: resolveRegisteredAppLocale(uiLanguage) ?? resolveRuntimeSystemAppLocale(),
     mode,
     request: {
       endpoint_url: endpointUrl,
@@ -113,7 +117,12 @@ async function completeDesktopSyncGroupJoinOnce(options: CompleteDesktopSyncGrou
   );
   const groupInfo = parseSyncGroupJoinGroupInfo(JSON.parse(plaintext));
   if (groupInfo.group_id !== pending.candidate.group_id) throw new Error('sync_group_identity_mismatch');
-  if (pending.mode === 'merge') await applyDesktopReadwiseRekey(pending.key.privateKey, acceptance);
+  if (pending.mode === 'merge') {
+    // Before anything touches the library: a failed backup leaves the join pending.
+    if (!pending.libraryPreserved) await preserveDesktopLibraryBeforeMerge();
+    pending.libraryPreserved = true;
+    await applyDesktopReadwiseRekey(pending.key.privateKey, acceptance);
+  }
   const route = await runWithDatabaseConnectionOwner(() => commitDesktopSyncGroupJoin(pending, groupInfo));
   saveDesktopSyncGroupRoute(route);
   await options.onMembershipCommitted?.();

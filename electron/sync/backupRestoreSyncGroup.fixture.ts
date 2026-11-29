@@ -110,7 +110,7 @@ async function runJoinFixture(action: string, args: Record<string, unknown>) {
   if (action === 'joinRequest') {
     const discovery = await fetch(`${String(args.origin)}/companion/discovery`).then((response) => response.json());
     saveDesktopSyncGroupCandidates([{ ...discovery, endpoint_url: String(args.origin) }]);
-    return handleSyncGroupCommand(NATIVE_COMMANDS.requestSyncGroupJoin, { endpoint_url: args.origin, mode: args.mode });
+    return handleSyncGroupCommand(NATIVE_COMMANDS.requestSyncGroupJoin, { endpoint_url: args.origin, locale: 'en', mode: args.mode });
   }
   if (action === 'joinAccept' || action === 'joinReject') {
     return handleSyncGroupCommand(action === 'joinAccept' ? NATIVE_COMMANDS.acceptSyncGroupJoinRequest :

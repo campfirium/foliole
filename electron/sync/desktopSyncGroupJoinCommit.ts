@@ -10,7 +10,6 @@ import { publishBackupRestoreEvent } from '../database/syncGroupBackupRestore.js
 import { desktopSyncGroupMergeStatements } from '../database/syncGroupMergeState.js';
 import { joinDesktopSyncGroup } from '../database/syncGroupStore.js';
 import { loadDesktopDeviceIdentity } from '../deviceAnchorStore.js';
-import { resolveRuntimeSystemAppLocale } from '../runtimeSystemLanguage.js';
 
 import { resolveDesktopHostName, resolveDesktopPlatformLabel } from './companionLanPayloads.js';
 import { saveDesktopSyncGroupPendingJoin, type DesktopSyncGroupPendingJoin } from './desktopSyncGroupJoinState.js';
@@ -32,7 +31,7 @@ export async function commitDesktopSyncGroupJoin(pending: DesktopSyncGroupPendin
         .map((row) => row.node_id);
       const committedAt = new Date().toISOString();
       for (const statement of desktopSyncGroupMergeStatements({ discardedNodeIds, committedAt,
-        conflictTitles: syncGroupMergeConflictTitles(resolveRuntimeSystemAppLocale()),
+        conflictTitles: syncGroupMergeConflictTitles(pending.locale),
         adoption: adoptionFor(pending, info.group_id, `merge-${randomUUID()}`) })) {
         tx.execute(statement.sql, statement.params);
       }

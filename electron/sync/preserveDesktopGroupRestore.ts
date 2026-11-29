@@ -9,10 +9,19 @@ export async function preserveDesktopIdentityRestore(groupId: string, restoreId:
     const connection = openDatabaseConnection();
     const restore = loadDesktopSyncGroupRestoreState(connection.driver, groupId);
     if (!restore || restore.applied || restore.event.restore_id !== restoreId) return;
-    const snapshot = await createManagedSafetySnapshotWithBackup({
-      destinationDirectory: resolveManagedBackupDirectory(loadBackupSettings()), reason: 'pre-restore',
-      sourceDatabase: connection.sqlite, sourcePath: connection.dbPath
-    });
-    snapshot.release();
+    await preserveCurrentLibrary(connection);
   });
+}
+
+/** A merging join changes the whole group and cannot be undone, so the library is saved first. */
+export async function preserveDesktopLibraryBeforeMerge() {
+  await runWithDatabaseConnectionOwner(() => preserveCurrentLibrary(openDatabaseConnection()));
+}
+
+async function preserveCurrentLibrary(connection: ReturnType<typeof openDatabaseConnection>) {
+  const snapshot = await createManagedSafetySnapshotWithBackup({
+    destinationDirectory: resolveManagedBackupDirectory(loadBackupSettings()), reason: 'pre-restore',
+    sourceDatabase: connection.sqlite, sourcePath: connection.dbPath
+  });
+  snapshot.release();
 }

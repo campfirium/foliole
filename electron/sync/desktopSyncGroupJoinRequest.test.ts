@@ -28,6 +28,7 @@ const mocks = vi.hoisted(() => ({
   })),
   existingGroup: null as typeof JOINED_GROUP | null,
   join: vi.fn(() => JOINED_GROUP),
+  preserve: vi.fn(async () => undefined),
   ownerDepth: 0,
   requestJson: vi.fn(async (url: string, init?: { body: string }) => {
     void init;
@@ -66,6 +67,7 @@ vi.mock('./companionLanPayloads.js', () => ({
 }));
 vi.mock('./desktopSyncCoordinator.js', () => ({ runDesktopSyncCoordinator: mocks.coordinator }));
 vi.mock('./desktopSyncGroupHttp.js', () => ({ requestJson: mocks.requestJson }));
+vi.mock('./preserveDesktopGroupRestore.js', () => ({ preserveDesktopLibraryBeforeMerge: mocks.preserve }));
 vi.mock('./desktopSyncGroupJoinReadwise.js', () => ({ applyDesktopReadwiseRekey: vi.fn() }));
 vi.mock('./desktopSyncGroupJoinCrypto.js', () => ({
   createDesktopSyncGroupJoinKey: async () => ({ privateKey: 'private', publicKey: 'public' }),
@@ -95,7 +97,7 @@ afterEach(() => {
 
 it('requests a Device-scoped join without retired library or authorization metadata', async () => {
   mocks.state.candidates = [CANDIDATE];
-  await requestDesktopSyncGroupJoin(CANDIDATE.endpoint_url, 'overwrite');
+  await requestDesktopSyncGroupJoin(CANDIDATE.endpoint_url, 'overwrite', 'en');
 
   const request = mocks.requestJson.mock.calls[0]![1] as { body: string };
   expect(JSON.parse(request.body)).toEqual({
@@ -114,7 +116,7 @@ it('requests a Device-scoped join without retired library or authorization metad
 
 it('commits membership before queueing initial convergence', async () => {
   mocks.state.pending = {
-    candidate: CANDIDATE, mode: 'overwrite', key: { privateKey: 'private', publicKey: 'public' },
+    candidate: CANDIDATE, locale: 'en' as const, mode: 'overwrite', key: { privateKey: 'private', publicKey: 'public' },
     request: { endpoint_url: CANDIDATE.endpoint_url, expires_at: '2099-08-27T00:02:00.000Z',
       group_id: 'group-1', request_id: 'request-1', status: 'pending' }
   };
@@ -136,7 +138,7 @@ it('commits membership before queueing initial convergence', async () => {
 
 it('keeps the committed membership successful when initial sync fails', async () => {
   mocks.state.pending = {
-    candidate: CANDIDATE, mode: 'overwrite', key: { privateKey: 'private', publicKey: 'public' },
+    candidate: CANDIDATE, locale: 'en' as const, mode: 'overwrite', key: { privateKey: 'private', publicKey: 'public' },
     request: { endpoint_url: CANDIDATE.endpoint_url, expires_at: '2099-08-27T00:02:00.000Z',
       group_id: 'group-1', request_id: 'request-1', status: 'pending' }
   };
@@ -154,7 +156,7 @@ it('keeps the committed membership successful when initial sync fails', async ()
 it('retains a mobile peer route after initial convergence', async () => {
   const mobile = { ...CANDIDATE, provider_platform: 'android-capacitor' };
   mocks.state.pending = {
-    candidate: mobile, mode: 'overwrite', key: { privateKey: 'private', publicKey: 'public' },
+    candidate: mobile, locale: 'en' as const, mode: 'overwrite', key: { privateKey: 'private', publicKey: 'public' },
     request: { endpoint_url: mobile.endpoint_url, expires_at: '2099-08-27T00:02:00.000Z',
       group_id: 'group-1', request_id: 'request-1', status: 'pending' }
   };
@@ -169,7 +171,7 @@ it('retains a mobile peer route after initial convergence', async () => {
 
 it('clears an expired request without contacting or migrating its endpoint', async () => {
   mocks.state.pending = {
-    candidate: CANDIDATE, mode: 'overwrite', key: { privateKey: 'private', publicKey: 'public' },
+    candidate: CANDIDATE, locale: 'en' as const, mode: 'overwrite', key: { privateKey: 'private', publicKey: 'public' },
     request: { endpoint_url: CANDIDATE.endpoint_url, expires_at: '2020-08-27T00:02:00.000Z',
       group_id: 'group-1', request_id: 'request-1', status: 'pending' }
   };
@@ -177,4 +179,46 @@ it('clears an expired request without contacting or migrating its endpoint', asy
   await expect(completeDesktopSyncGroupJoin()).rejects.toThrow('sync_group_join_request_expired');
   expect(mocks.savePending).toHaveBeenCalledWith(null);
   expect(mocks.requestJson).not.toHaveBeenCalled();
+});
+
+it('keeps a merging join pending when the library cannot be backed up first', async () => {
+  mocks.state.pending = {
+    candidate: CANDIDATE, locale: 'en' as const, mode: 'merge', key: { privateKey: 'private', publicKey: 'public' },
+    request: { endpoint_url: CANDIDATE.endpoint_url, expires_at: '2099-08-27T00:02:00.000Z',
+      group_id: 'group-1', request_id: 'request-1', status: 'pending' }
+  };
+  mocks.preserve.mockRejectedValueOnce(new Error('disk_full'));
+
+  await expect(completeDesktopSyncGroupJoin()).rejects.toThrow('disk_full');
+
+  expect(mocks.join).not.toHaveBeenCalled();
+  expect(mocks.savePending).not.toHaveBeenCalled();
+});
+
+it('backs a merging join up once even when the commit has to be retried', async () => {
+  mocks.state.pending = {
+    candidate: CANDIDATE, locale: 'en' as const, mode: 'merge', key: { privateKey: 'private', publicKey: 'public' },
+    request: { endpoint_url: CANDIDATE.endpoint_url, expires_at: '2099-08-27T00:02:00.000Z',
+      group_id: 'group-1', request_id: 'request-1', status: 'pending' }
+  };
+  mocks.join.mockImplementation(() => { throw new Error('commit_failed'); });
+
+  await expect(completeDesktopSyncGroupJoin()).rejects.toThrow('commit_failed');
+  await expect(completeDesktopSyncGroupJoin()).rejects.toThrow('commit_failed');
+
+  expect(mocks.preserve).toHaveBeenCalledOnce();
+  mocks.join.mockImplementation(() => JOINED_GROUP);
+});
+
+it('does not back up for a join that is not merging', async () => {
+  mocks.state.pending = {
+    candidate: CANDIDATE, locale: 'en' as const, mode: 'overwrite', key: { privateKey: 'private', publicKey: 'public' },
+    request: { endpoint_url: CANDIDATE.endpoint_url, expires_at: '2099-08-27T00:02:00.000Z',
+      group_id: 'group-1', request_id: 'request-1', status: 'pending' }
+  };
+  mocks.existingGroup = JOINED_GROUP;
+
+  await completeDesktopSyncGroupJoin();
+
+  expect(mocks.preserve).not.toHaveBeenCalled();
 });

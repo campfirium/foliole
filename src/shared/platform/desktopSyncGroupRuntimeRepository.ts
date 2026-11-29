@@ -8,6 +8,7 @@ import type { SyncGroupJoinMode } from '../../../lib/platform/syncGroupJoinMode'
 import { parseSyncGroupRemovingEntries } from '../../../lib/platform/syncGroupRemovalModel';
 import type { WatchedFolderConflict } from '../../../lib/platform/watchedFolderConflictContract';
 import { webDavRelayOverviewSchema, type WebDavAttachmentPolicy } from '../../../lib/platform/webDavRelayContract';
+import { getStoredAppLocale } from '../localization/appLanguage';
 
 import { normalizeJoinCandidates, normalizeJoinRequest } from './desktop/syncGroupJoinNormalization';
 import { normalizeSyncGroup } from './desktop/syncGroupNormalization';
@@ -115,7 +116,8 @@ export function removeDesktopSyncGroupDevice(deviceIdentityKey: string) {
 }
 
 export function requestDesktopSyncGroupJoin(endpointUrl: string, mode: SyncGroupJoinMode) {
-  return invokeDesktopSyncGroupCommand(NATIVE_COMMANDS.requestSyncGroupJoin, { endpoint_url: endpointUrl, mode });
+  return invokeDesktopSyncGroupCommand(NATIVE_COMMANDS.requestSyncGroupJoin,
+    { endpoint_url: endpointUrl, locale: getStoredAppLocale(), mode });
 }
 
 export function completeDesktopSyncGroupJoin() {
