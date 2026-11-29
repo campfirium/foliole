@@ -8,6 +8,7 @@ import type { DbPort, DbRow } from './dbPort.js';
 import { unionNodeVersionAncestors } from './nodeVersionAncestry.js';
 import { createOpaqueVersionRef } from './opaqueSyncRefs.js';
 import { loadActiveSyncGroupMerge, SYNC_GROUP_MERGE_NODE_PREFIX } from './syncGroupMerge.js';
+import { moveMergedNodeReferences } from './syncGroupMergeReferences.js';
 import { applySyncNodesWithDbPort } from './syncNodeApplyExecutor.js';
 import { loadCurrentSyncNodeRecord } from './syncNodeGraph.js';
 import { hashText } from './syncNodeResolution.js';
@@ -47,6 +48,7 @@ export async function keepMergedNodeBeforeDeletion(
   await copyAlternatives(keep, node.id, keptId);
   await moveChildren(keep, node, keptId, keptVersionId);
   await copyLearningState(keep, node.id, keptId);
+  await moveMergedNodeReferences(tx, node.id, keptId, keep.hostName, keep.now);
   if (order.length) await saveParentOrder(keep, keptId, order);
   if (parentOrder?.includes(node.id)) {
     await saveParentOrder(keep, node.parent_id!, parentOrder.map((id) => id === node.id ? keptId : id));

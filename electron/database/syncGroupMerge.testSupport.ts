@@ -1,10 +1,13 @@
 import { expect } from 'vitest';
 
+import { deleteNodesPermanently } from '../../lib/core/database/nodePermanentDeleteMutations.js';
+import { initializeWorkspaceSearchSidecar } from '../../lib/core/database/workspaceSearchSidecar.js';
 import { bindParentOrderWriterWithDbPort } from '../../lib/core/sync/parentOrderWriter.js';
 import { SYNC_GROUP_MERGE_TOMBSTONES_SQL, syncGroupMergeStatements } from '../../lib/core/sync/syncGroupMerge.js';
 import { applyConvergentSyncNodesWithDbPort } from '../../lib/core/sync/syncNodeConvergence.js';
 import type { NativeSyncNodeRecord } from '../../lib/platform/nativeSyncContract.js';
 
+import { createBetterSqlite3Driver } from './betterSqlite3Driver.js';
 import { requestNodeRound, restoreFixture, type RestorePeer } from './requestSyncRestoreRecovery.testSupport.js';
 import { textBranch } from './topicTextState.testSupport.js';
 
@@ -12,6 +15,14 @@ const HOUR = 60 * 60_000;
 export const before = (minutes: number) => new Date(Date.now() - HOUR + minutes * 60_000).toISOString();
 export const afterMerge = () => new Date(Date.now() + HOUR).toISOString();
 export const STARTERS = ['joining device', 'group member'];
+
+/** Deletes for good on one side, an hour before the merge. */
+export function permanentlyDelete(peer: RestorePeer, ...nodeIds: string[]) {
+  peer.sqlite.exec("ATTACH DATABASE ':memory:' AS search");
+  const driver = createBetterSqlite3Driver(peer.sqlite);
+  initializeWorkspaceSearchSidecar({ sqlite: peer.sqlite, driver });
+  deleteNodesPermanently(driver, { nodeIds, deletedAt: before(1) });
+}
 
 /** A joining library and a group member, sharing whatever the test seeds into both. */
 export async function mergeFixture() {

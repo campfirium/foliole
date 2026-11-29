@@ -3,10 +3,9 @@ import { createManualVirtualNodeFilter } from '../nodes/virtualNodeFilter.js';
 
 import type { DbPort } from './dbPort.js';
 import { type loadActiveSyncGroupMerge, SYNC_GROUP_MERGE_INDEX_PREFIX } from './syncGroupMerge.js';
+import { saveMergedMemberList } from './syncGroupMergeMemberList.js';
 import { loadLocalHostName, localRecord, uuidFrom, writeVersion } from './syncGroupMergeNodeKeep.js';
 import type { Recovered } from './syncGroupMergeRecoveredIndex.js';
-import { loadCurrentSyncNodeRecord } from './syncNodeGraph.js';
-import { buildResolutionRecord } from './syncNodeResolution.js';
 import { ensureSyncSpecialRootNodes } from './syncSpecialRootNodes.js';
 
 const VIRTUAL_ROOT_ID = 'special-virtual-root';
@@ -42,7 +41,7 @@ export async function fileMergeConflicts(db: DbPort, merge: Merge, recovered: Re
       written.push(await createFolder(author, index.id, root.id, merge.conflictTitles[reason], members));
       await saveMarker(author, reason, index.id);
     } else if (JSON.stringify(members) !== JSON.stringify(index.listed)) {
-      await saveMembers(author, index, members);
+      await saveMergedMemberList(db, { id: index.id, sync_dirty: index.row.sync_dirty }, members);
       written.push(index.id);
     }
   }
@@ -94,18 +93,6 @@ function localDate(at: string) {
 async function saveMarker(author: Author, key: 'root' | MergeConflictReason, nodeId: string) {
   await author.tx.run('INSERT INTO sync_group_metadata (key, value, updated_at) VALUES (?, ?, ?)',
     [`${SYNC_GROUP_MERGE_INDEX_PREFIX}${key}`, nodeId, author.now]);
-}
-
-async function saveMembers(author: Author, index: Folder, members: string[]) {
-  const order = JSON.stringify(members);
-  const current = index.row!.sync_dirty === 1 ? null : await loadCurrentSyncNodeRecord(author.tx, index.id);
-  if (!current) {
-    await author.tx.run('UPDATE nodes SET manual_child_order = ?, updated_at = ?, sync_dirty = 1 WHERE id = ?',
-      [order, author.now, index.id]);
-  } else {
-    await writeVersion(author, buildResolutionRecord([current], current, '',
-      { ...current.snapshot, manual_child_order: order, updated_at: author.now }));
-  }
 }
 
 /** With members the folder is a manual index; without, a plain folder that holds the indexes. */

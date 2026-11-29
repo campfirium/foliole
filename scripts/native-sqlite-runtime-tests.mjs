@@ -4,6 +4,7 @@ export const controlledRuntimeSqliteTests = [
   'electron/database/syncGroupMergeRestore.test.ts',
   'electron/database/syncGroupMergeTrash.test.ts',
   'electron/database/syncGroupMergeRecoveredIndex.test.ts',
+  'electron/database/syncGroupMergeReferences.test.ts',
   'src/shared/platform/companion/sync/companionWebDavSendWindow.integration.test.ts',
   'src/app/components/nodeBacklinksFreshness.integration.test.tsx',
   'src/companion/companionHighlightRange.integration.test.tsx',

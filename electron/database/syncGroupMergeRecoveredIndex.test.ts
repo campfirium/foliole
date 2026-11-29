@@ -2,26 +2,17 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { validateMoveStructure } from '../../lib/core/database/nodeMoveStructure.js';
-import { deleteNodesPermanently } from '../../lib/core/database/nodePermanentDeleteMutations.js';
 import { hashTextBody } from '../../lib/core/database/textBodyHash.js';
-import { initializeWorkspaceSearchSidecar } from '../../lib/core/database/workspaceSearchSidecar.js';
 import { ensureSyncSpecialRootNodes } from '../../lib/core/sync/syncSpecialRootNodes.js';
 import { writeTopicAlternative } from '../../lib/core/sync/topicAlternativeStore.js';
 
 import { createBetterSqlite3Driver } from './betterSqlite3Driver.js';
 import type { RestorePeer } from './requestSyncRestoreRecovery.testSupport.js';
-import { afterMerge, apply, before, mergeFixture, STARTERS, version } from './syncGroupMerge.testSupport.js';
+import { afterMerge, apply, before, mergeFixture, permanentlyDelete, STARTERS, version } from './syncGroupMerge.testSupport.js';
 
 let fixture: Awaited<ReturnType<typeof mergeFixture>>;
 beforeEach(async () => { fixture = await mergeFixture(); });
 afterEach(() => fixture.close());
-
-function permanentlyDelete(peer: RestorePeer, ...nodeIds: string[]) {
-  peer.sqlite.exec("ATTACH DATABASE ':memory:' AS search");
-  const driver = createBetterSqlite3Driver(peer.sqlite);
-  initializeWorkspaceSearchSidecar({ sqlite: peer.sqlite, driver });
-  deleteNodesPermanently(driver, { nodeIds, deletedAt: before(1) });
-}
 
 interface Row { id: string; title: string; virtual_filter: string | null; manual_child_order: string | null;
   deleted_at: string | null }
