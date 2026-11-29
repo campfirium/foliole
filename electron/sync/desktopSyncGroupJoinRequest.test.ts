@@ -66,6 +66,7 @@ vi.mock('./companionLanPayloads.js', () => ({
 }));
 vi.mock('./desktopSyncCoordinator.js', () => ({ runDesktopSyncCoordinator: mocks.coordinator }));
 vi.mock('./desktopSyncGroupHttp.js', () => ({ requestJson: mocks.requestJson }));
+vi.mock('./desktopSyncGroupJoinReadwise.js', () => ({ applyDesktopReadwiseRekey: vi.fn() }));
 vi.mock('./desktopSyncGroupJoinCrypto.js', () => ({
   createDesktopSyncGroupJoinKey: async () => ({ privateKey: 'private', publicKey: 'public' }),
   decryptDesktopSyncGroupJoinInfo: mocks.decrypt

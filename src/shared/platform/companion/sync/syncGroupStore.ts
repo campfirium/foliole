@@ -3,6 +3,8 @@ import { syncGroupMergeConflictTitles } from '../../../../../lib/core/localizati
 import type { DbPort, DbRow } from '../../../../../lib/core/sync/dbPort';
 import { beginSyncGroupLocalAdoption, SYNC_GROUP_LOCAL_ADOPTION_KEY, type SyncGroupLocalAdoption } from '../../../../../lib/core/sync/syncGroupLocalAdoption';
 import { SYNC_GROUP_MERGE_TOMBSTONES_SQL, syncGroupMergeStatements } from '../../../../../lib/core/sync/syncGroupMerge';
+import { rekeyReadwiseBeforeMerge } from '../../../../../lib/core/sync/syncGroupMergeReadwiseRekey';
+import type { ReadwiseRekeyTable } from '../../../../../lib/core/sync/syncGroupMergeReadwiseTable';
 import { SYNC_GROUP_OVERWRITE_PROGRESS_KEY } from '../../../../../lib/core/sync/syncGroupOverwriteProgress';
 import { publishSyncGroupRestoreEvent } from '../../../../../lib/core/sync/syncGroupRestorePublication';
 import type { SyncGroupLibraryFacts, SyncGroupPayload } from '../../../../../lib/platform/syncGroupContract';
@@ -53,6 +55,7 @@ export function joinCompanionSyncGroup(args: {
     platform: string;
   };
   workgroupKey: string;
+  readwiseRekey?: ReadwiseRekeyTable | null;
 }) {
   return owner().runWriter((db) => db.transaction(async (tx) => {
     const mode = parseSyncGroupJoinMode(args.mode);
@@ -90,7 +93,10 @@ export function joinCompanionSyncGroup(args: {
         providerDeviceId: args.provider.device.identity_key,
         providerDeviceName: args.provider.deviceName, providerPlatform: args.provider.platform };
       if (mode === 'use-group') await beginSyncGroupLocalAdoption(tx, adoption);
-      else await beginSyncGroupMerge(tx, adoption, now);
+      else {
+        if (args.readwiseRekey) await rekeyReadwiseBeforeMerge(tx, args.readwiseRekey, { index: false });
+        await beginSyncGroupMerge(tx, adoption, now);
+      }
     }
     return (await loadGroup(tx))!;
   }), { kind: 'business' });

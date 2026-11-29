@@ -42,21 +42,43 @@ export async function keepMergedNodeBeforeDeletion(
   if (!node) return;
   const keep = { tx, hostName: await loadLocalHostName(tx), now: new Date().toISOString(), index, result };
   const keptId = `node-${uuidFrom(`${libraryEpoch}\n${node.id}`)}`;
-  const order = await readCurrentParentOrderWithDbPort(tx, node.id);
-  const parentOrder = node.parent_id ? await readCurrentParentOrderWithDbPort(tx, node.parent_id) : null;
-  const keptVersionId = await copyNode(keep, node, keptId);
-  await copyAlternatives(keep, node.id, keptId);
-  await moveChildren(keep, node, keptId, keptVersionId);
-  await copyLearningState(keep, node.id, keptId);
-  await moveMergedNodeReferences(tx, node.id, keptId, keep.hostName, keep.now);
-  if (order.length) await saveParentOrder(keep, keptId, order);
-  if (parentOrder?.includes(node.id)) {
-    await saveParentOrder(keep, node.parent_id!, parentOrder.map((id) => id === node.id ? keptId : id));
-  }
+  await copyUnderIdentity(keep, node, keptId);
   await tx.run('UPDATE sync_group_metadata SET value = ?, updated_at = ? WHERE key = ?',
     [JSON.stringify({ kept: keptId }), keep.now, `${SYNC_GROUP_MERGE_NODE_PREFIX}${node.id}`]);
   result.appliedIds.push(keptId);
   result.workspaceStructureChanged = true;
+}
+
+/**
+ * Moves everything a node holds to a copy of it under another identity: its body and pending alternative,
+ * children, review and reading records, local references and its place in the lists. The original stays.
+ */
+export async function copyNodeToIdentity(
+  tx: DbPort, nodeId: string, targetId: string,
+  options: { index: boolean; sourceFingerprint?: string }
+) {
+  const [node] = await tx.query<LocalNode>(`${NODE_SQL} id = ?`, [nodeId]);
+  if (!node) return;
+  const keep: Keep = { tx, hostName: await loadLocalHostName(tx), now: new Date().toISOString(),
+    index: options.index, result: { appliedIds: [], workspaceStructureChanged: false } };
+  await copyUnderIdentity(keep, node, targetId,
+    options.sourceFingerprint ? { import_source_fingerprint: options.sourceFingerprint } : {});
+}
+
+async function copyUnderIdentity(keep: Keep, node: LocalNode, targetId: string,
+  changes: { import_source_fingerprint?: string } = {}) {
+  const { tx } = keep;
+  const order = await readCurrentParentOrderWithDbPort(tx, node.id);
+  const parentOrder = node.parent_id ? await readCurrentParentOrderWithDbPort(tx, node.parent_id) : null;
+  const versionId = await copyNode(keep, node, targetId, changes);
+  await copyAlternatives(keep, node.id, targetId);
+  await moveChildren(keep, node, targetId, versionId);
+  await copyLearningState(keep, node.id, targetId);
+  await moveMergedNodeReferences(tx, node.id, targetId, keep.hostName, keep.now);
+  if (order.length) await saveParentOrder(keep, targetId, order);
+  if (parentOrder?.includes(node.id)) {
+    await saveParentOrder(keep, node.parent_id!, parentOrder.map((id) => id === node.id ? targetId : id));
+  }
 }
 
 async function mergeEpochFor(tx: DbPort, nodeId: string, deletedAt: string) {
@@ -121,14 +143,16 @@ function currentRecord(tx: DbPort, node: LocalNode) {
   return node.sync_dirty === 1 || !node.current_version_id ? null : loadCurrentSyncNodeRecord(tx, node.id);
 }
 
-async function copyNode(keep: Keep, node: LocalNode, keptId: string) {
+async function copyNode(keep: Keep, node: LocalNode, keptId: string,
+  changes: { import_source_fingerprint?: string }) {
   const source = await currentRecord(keep.tx, node);
   if (!source) {
     // An edit not yet versioned lives only in the rows; copy them and let the local version pass cover it.
-    await copyRows(keep.tx, 'nodes', 'id', node.id, keptId, { current_version_id: null, sync_dirty: 1 });
+    await copyRows(keep.tx, 'nodes', 'id', node.id, keptId,
+      { ...changes, current_version_id: null, sync_dirty: 1 });
     return null;
   }
-  const record = localRecord(keep, source, { ...source.snapshot, id: keptId }, null);
+  const record = localRecord(keep, source, { ...source.snapshot, ...changes, id: keptId }, null);
   await writeVersion(keep, record);
   return record.version_id;
 }

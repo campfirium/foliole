@@ -42,7 +42,7 @@ export async function loadNodeSyncTombstone(port: DbPort, nodeId: string) {
   return rows[0] ?? null;
 }
 
-const LOCAL_NODE_CLEANUP_TARGETS = [
+export const LOCAL_NODE_CLEANUP_TARGETS = [
   'review_log WHERE node_id = ?',
   'node_review WHERE node_id = ?',
   'node_reading WHERE node_id = ?',

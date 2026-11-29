@@ -60,7 +60,7 @@ extension FolioleCompanionSyncPlugin {
                     "group_id": provider.groupId,
                     "device": try request.registeredDevice(groupId: provider.groupId)
                 ])
-                _ = try provider.accept(requestId)
+                _ = try provider.accept(requestId, readwiseRekey: call.getString("readwise_rekey"))
                 self.publishProviderState()
                 return try self.providerState()
             }

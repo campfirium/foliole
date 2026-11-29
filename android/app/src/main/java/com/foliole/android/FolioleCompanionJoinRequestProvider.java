@@ -68,6 +68,10 @@ final class FolioleCompanionJoinRequestProvider {
     }
 
     synchronized JSObject accept(String requestId, long nowMs) throws Exception {
+        return accept(requestId, nowMs, null);
+    }
+
+    synchronized JSObject accept(String requestId, long nowMs, String readwiseRekey) throws Exception {
         FolioleCompanionJoinRequest request = requirePending(requestId, nowMs);
         request.acceptance = new JSONObject()
             .put("encrypted_group_info", FolioleCompanionSyncGroupJoinCrypto.encrypt(
@@ -75,6 +79,10 @@ final class FolioleCompanionJoinRequestProvider {
             ))
             .put("expires_at", request.expiresAt)
             .put("request_id", request.requestId);
+        if (readwiseRekey != null) {
+            request.acceptance.put("encrypted_readwise_rekey",
+                FolioleCompanionSyncGroupJoinCrypto.encrypt(request.publicKey, readwiseRekey));
+        }
         return new JSObject(request.acceptance.toString());
     }
 

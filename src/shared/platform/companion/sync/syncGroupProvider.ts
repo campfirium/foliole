@@ -1,3 +1,4 @@
+import { loadReadwiseRekeyTable } from '../../../../../lib/core/sync/syncGroupMergeReadwiseTable';
 import type { NativeCompanionBootstrapState } from '../../../../../lib/platform/nativeCompanionContract';
 import type { SyncGroupPayload } from '../../../../../lib/platform/syncGroupContract';
 import {
@@ -10,6 +11,7 @@ import {
   isNativeCompanionSyncGroupRuntime,
   isNativeCompanionSyncParticipationRuntime
 } from '../../companionWorkspaceRuntimeRepository';
+import { getIosCompanionDatabaseOwner } from '../runtime/iosCompanionDatabaseBootstrap';
 
 import { ensureCompanionSyncGroupDataOwner } from './syncGroupProviderDataOwner';
 
@@ -85,8 +87,11 @@ export async function setCompanionSyncPaused(paused: boolean) {
   return publishParticipation(await FolioleCompanionSync.setSyncPaused({ sync_paused: paused }));
 }
 
-export function acceptCompanionSyncGroupJoinRequest(requestId: string) {
-  return FolioleCompanionSync.acceptSyncGroupJoinRequest({ request_id: requestId });
+export async function acceptCompanionSyncGroupJoinRequest(requestId: string) {
+  const table = await getIosCompanionDatabaseOwner().readSnapshot((db) => loadReadwiseRekeyTable(db));
+  return FolioleCompanionSync.acceptSyncGroupJoinRequest({
+    request_id: requestId, ...(table ? { readwise_rekey: JSON.stringify(table) } : {})
+  });
 }
 
 export function rejectCompanionSyncGroupJoinRequest(requestId: string) {

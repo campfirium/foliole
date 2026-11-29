@@ -1,3 +1,4 @@
+import { parseReadwiseRekeyTable } from '../../../lib/core/sync/syncGroupMergeReadwiseTable';
 import {
   parseSyncGroupJoinGroupInfo,
   SYNC_GROUP_JOIN_CONTRACT_VERSION,
@@ -84,6 +85,9 @@ export async function completeCompanionSyncGroupJoin(args: {
   const plaintext = await decryptCompanionSyncGroupJoinInfo(keyId, acceptance.encrypted_group_info);
   const info = parseSyncGroupJoinGroupInfo(JSON.parse(plaintext));
   if (info.group_id !== pending!.groupId) throw new Error('sync_group_identity_mismatch');
+  const readwiseRekey = pending!.mode === 'merge' && acceptance.encrypted_readwise_rekey
+    ? parseReadwiseRekeyTable(await decryptCompanionSyncGroupJoinInfo(keyId, acceptance.encrypted_readwise_rekey))
+    : null;
   const facts = await FolioleCompanionSync.loadSyncGroupDeviceIdentity({ database_path: args.databasePath });
   const provider = providerFromDiscovery(args, info.group_id);
   const group = await joinCompanionSyncGroup({
@@ -95,7 +99,8 @@ export async function completeCompanionSyncGroupJoin(args: {
     displayName: info.display_name,
     platform: facts.platform,
     provider,
-    workgroupKey: info.workgroup_key
+    workgroupKey: info.workgroup_key,
+    readwiseRekey
   });
   args.onAccepted?.();
   if (pending!.mode === 'use-group') await runPendingCompanionSyncGroupAdoption();

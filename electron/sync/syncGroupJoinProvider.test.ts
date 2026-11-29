@@ -21,6 +21,20 @@ beforeEach(() => {
   Object.defineProperty(globalThis, 'crypto', { configurable: true, value: webcrypto });
 });
 
+describe('desktop Sync Group join provider, merging joins', () => {
+  it('encrypts the Readwise names it is given for the accepted request key', async () => {
+    const provider = createProvider();
+    const keyId = 'requester-readwise';
+    const request = provider.receive(await input(keyId), NOW);
+    const accepted = await provider.accept(request.request_id, NOW + 1, '{"connectionRef":"group-ref"}');
+
+    expect(JSON.stringify(accepted)).not.toContain('group-ref');
+    expect(await decryptCompanionSyncGroupJoinInfo(keyId, accepted.encrypted_readwise_rekey!))
+      .toBe('{"connectionRef":"group-ref"}');
+    dropCompanionSyncGroupJoinPrivateKey(keyId);
+  });
+});
+
 describe('desktop Sync Group join provider', () => {
   it('reuses one request for retries until rejection, expiration, or collection', async () => {
     const provider = createProvider();

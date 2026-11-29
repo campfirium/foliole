@@ -51,17 +51,22 @@ final class FolioleCompanionSyncGroupJoinProvider {
         }
     }
 
-    func accept(_ requestId: String, now: Date = Date()) throws -> [String: Any] {
+    func accept(_ requestId: String, readwiseRekey: String? = nil, now: Date = Date()) throws -> [String: Any] {
         try lock.withLock {
             let request = try requirePending(requestId, now: now)
             let plaintext = try JSONSerialization.data(withJSONObject: groupInfo, options: [.sortedKeys])
-            let acceptance: [String: Any] = [
+            var acceptance: [String: Any] = [
                 "encrypted_group_info": try FolioleCompanionSyncGroupJoinCrypto.encrypt(
                     publicKey: request.publicKey, plaintext: plaintext
                 ),
                 "expires_at": FolioleCompanionSyncGroupJoinRequest.timestamp(request.expiresAt),
                 "request_id": request.requestId
             ]
+            if let readwiseRekey {
+                acceptance["encrypted_readwise_rekey"] = try FolioleCompanionSyncGroupJoinCrypto.encrypt(
+                    publicKey: request.publicKey, plaintext: Data(readwiseRekey.utf8)
+                )
+            }
             request.acceptance = acceptance
             return acceptance
         }

@@ -18,6 +18,7 @@ import {
   createDesktopSyncGroupJoinKey,
   decryptDesktopSyncGroupJoinInfo
 } from './desktopSyncGroupJoinCrypto.js';
+import { applyDesktopReadwiseRekey } from './desktopSyncGroupJoinReadwise.js';
 import {
   loadDesktopSyncGroupJoinState,
   saveDesktopSyncGroupPendingJoin
@@ -112,6 +113,7 @@ async function completeDesktopSyncGroupJoinOnce(options: CompleteDesktopSyncGrou
   );
   const groupInfo = parseSyncGroupJoinGroupInfo(JSON.parse(plaintext));
   if (groupInfo.group_id !== pending.candidate.group_id) throw new Error('sync_group_identity_mismatch');
+  if (pending.mode === 'merge') await applyDesktopReadwiseRekey(pending.key.privateKey, acceptance);
   const route = await runWithDatabaseConnectionOwner(() => commitDesktopSyncGroupJoin(pending, groupInfo));
   saveDesktopSyncGroupRoute(route);
   await options.onMembershipCommitted?.();

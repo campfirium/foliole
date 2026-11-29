@@ -41,6 +41,8 @@ export interface SyncGroupJoinGroupInfo {
 
 export interface SyncGroupJoinAcceptance {
   encrypted_group_info: SyncGroupJoinEncryptedInfoPayload;
+  /** Optional: how the group names Readwise content, for a merging join. */
+  encrypted_readwise_rekey?: SyncGroupJoinEncryptedInfoPayload;
   expires_at: string;
   request_id: string;
 }
