@@ -54,6 +54,8 @@ export function version(nodeId: string, versionId: string, parent?: NativeSyncNo
   record.snapshot = { ...record.snapshot, id: nodeId, title: nodeId, deleted_at: change.trashedAt ?? null,
     parent_id: change.parentId ?? parent?.snapshot.parent_id ?? null,
     kind: change.folder ? 'folder' : parent?.snapshot.kind ?? 'topic' };
+  // A version that leaves the body alone keeps pointing at the version that wrote it.
+  if (parent && change.body === undefined) record.snapshot.text_selection = parent.snapshot.text_selection!;
   return record;
 }
 

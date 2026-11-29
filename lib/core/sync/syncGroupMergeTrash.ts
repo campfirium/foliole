@@ -1,5 +1,6 @@
 import type { DbPort } from './dbPort.js';
 import { loadActiveSyncGroupMerge, SYNC_GROUP_MERGE_NODE_PREFIX } from './syncGroupMerge.js';
+import { keepMergedTrashLosingText } from './syncGroupMergeTrashAlternatives.js';
 import { applySyncNodesWithDbPort } from './syncNodeApplyExecutor.js';
 import type { LocalSyncNodeState } from './syncNodeApplyRules.js';
 import { isStoredAncestorVersion, loadCurrentSyncNodeRecord } from './syncNodeGraph.js';
@@ -43,7 +44,8 @@ export async function isMergedTrashMeetingLiveContent(
  * Restore it where it was, as a later version every member accepts.
  */
 export async function keepMergedNodesOutOfTrash(
-  db: DbPort, state: MergedTrashState | null, records: readonly SyncNodeRecordMetadata[]
+  db: DbPort, state: MergedTrashState | null, records: readonly SyncNodeRecordMetadata[],
+  settleAlternatives: boolean
 ) {
   const restoredIds: string[] = [];
   if (!state) return restoredIds;
@@ -55,7 +57,7 @@ export async function keepMergedNodesOutOfTrash(
     // A restored node under a trashed folder would stay out of sight.
     for (let row: TrashRow | undefined = after; row?.deleted_at && state.merge.predates(row.deleted_at);
       row = row.parent_id ? await loadTrashRow(db, row.parent_id) : undefined) {
-      await restoreFromTrash(db, row.id);
+      await restoreFromTrash(db, row.id, state.before.get(row.id)?.current_version_id, settleAlternatives);
       restoredIds.push(row.id);
     }
   }
@@ -92,7 +94,8 @@ async function otherSideHeldItLive(db: DbPort, merge: Merge, before: TrashRow,
   return others.size > 0;
 }
 
-async function restoreFromTrash(db: DbPort, nodeId: string) {
+async function restoreFromTrash(db: DbPort, nodeId: string, mine: string | null | undefined,
+  settleAlternatives: boolean) {
   const [row] = await db.query<{ sync_dirty: number }>('SELECT sync_dirty FROM nodes WHERE id = ?', [nodeId]);
   const current = row?.sync_dirty === 1 ? null : await loadCurrentSyncNodeRecord(db, nodeId);
   if (!current) {
@@ -104,6 +107,7 @@ async function restoreFromTrash(db: DbPort, nodeId: string) {
     const applied = await applySyncNodesWithDbPort(db, [restored],
       { enqueueSearchInvalidations: false, operation: 'local_restore' });
     if (!applied.appliedIds.includes(nodeId)) throw new Error(`sync_group_merge_trash_not_restored:${nodeId}`);
+    if (mine) await keepMergedTrashLosingText(db, current, mine, settleAlternatives);
   }
   await db.run('UPDATE sync_group_metadata SET value = ?, updated_at = ? WHERE key = ?',
     [JSON.stringify({ restored: true }), new Date().toISOString(), `${SYNC_GROUP_MERGE_NODE_PREFIX}${nodeId}`]);

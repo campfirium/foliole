@@ -65,7 +65,7 @@ async function convergeNodeSource<M extends SyncNodeRecordMetadata>(port: DbPort
   const revivedIds = await reviveDeletedFoldersForLaterChildren(
     port, records, new Set([...result.appliedIds, ...resolvedNodeIds])
   );
-  revivedIds.push(...await keepMergedNodesOutOfTrash(port, trashState, records));
+  revivedIds.push(...await keepMergedNodesOutOfTrash(port, trashState, records, !options.deferAlternativeSettlement));
   revivedIds.push(...await collectMergeRecoveredNodes(port, trashState?.merge, records, revivedIds));
   if (trashState) {
     revivedIds.push(...await followMergedCopiesInLists(port, records.map((record) => record.object_id)));
