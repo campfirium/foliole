@@ -113,7 +113,8 @@ test('imports all three inline image forms with a highlight in place and repeats
 
   await desktopWindow.reload();
   await expectWorkspaceShell(desktopWindow);
-  await desktopWindow.evaluate((id) => window.__folioleWorkspaceDebug?.openNode?.(id), nodeId);
+  await desktopWindow.waitForFunction(() => window.__folioleWorkspaceDebug?.isHydrated());
+  expect(await desktopWindow.evaluate((id) => window.__folioleWorkspaceDebug!.openNode(id), nodeId)).toBe(true);
   await expectImageWithMenu(desktopWindow, 'Big figure', 900, 700);
   await expectImageWithMenu(desktopWindow, 'Reference figure', 300, 200);
   await expectImageWithMenu(desktopWindow, 'Raw figure', 320, 240);
