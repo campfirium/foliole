@@ -2,7 +2,9 @@ import Database from 'better-sqlite3';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { ANDROID_COMPANION_CORE_SCHEMA_STATEMENTS } from '../../../../../lib/core/database/androidCompanionCoreSchemaStatements';
+import { ANDROID_COMPANION_SYNC_SCHEMA_STATEMENTS } from '../../../../../lib/core/database/androidCompanionSyncSchemaStatements';
 import { DESKTOP_SOURCE_SCHEMA_STATEMENTS } from '../../../../../lib/core/database/desktopSourceSchemaStatements.js';
+import { NODE_CHILD_OWNER_SCHEMA } from '../../../../../lib/core/database/nodeChildStateSql.js';
 import { NODE_VERSION_RETENTION_SCHEMA_STATEMENTS } from '../../../../../lib/core/database/nodeVersionRetentionSchemaStatements.js';
 import { SYNC_GROUP_RESTORE_SCHEMA_STATEMENTS } from '../../../../../lib/core/database/syncGroupRestoreSchemaStatements';
 import { SYNC_GROUP_SCHEMA_STATEMENTS } from '../../../../../lib/core/database/syncGroupSchemaStatements';
@@ -51,8 +53,8 @@ beforeEach(() => {
   for (const statement of ANDROID_COMPANION_CORE_SCHEMA_STATEMENTS) sqlite.exec(statement);
   for (const statement of DESKTOP_SOURCE_SCHEMA_STATEMENTS) sqlite.exec(statement);
   for (const statement of NODE_VERSION_RETENTION_SCHEMA_STATEMENTS) sqlite.exec(statement);
-  sqlite.exec('CREATE TABLE sync_delivery_receipts (peer_id TEXT)');
-  sqlite.exec('CREATE TABLE sync_peer_cursors (peer_id TEXT)');
+  for (const statement of ANDROID_COMPANION_SYNC_SCHEMA_STATEMENTS) sqlite.exec(statement);
+  for (const statement of NODE_CHILD_OWNER_SCHEMA) sqlite.exec(statement);
   const driver: DbPort = {
     query: async <T extends DbRow>(sql: string, params: DbParams = []) =>
       sqlite.prepare(sql).all(...params) as T[],
@@ -141,6 +143,25 @@ it('rolls membership back if publishing the chosen overwrite fails', async () =>
   expect(await loadCompanionSyncGroup()).toBeNull();
   expect(sqlite.prepare('SELECT COUNT(*) FROM sync_groups').pluck().get()).toBe(0);
   expect(sqlite.prepare('SELECT COUNT(*) FROM sync_group_restore_events').pluck().get()).toBe(0);
+});
+
+it('keeps local nodes and drops local deletion records when a phone merges into a group', async () => {
+  sqlite.exec(`
+    INSERT INTO nodes (id, title, content, created_at, updated_at) VALUES ('own', 'Own', 'Own body', 'now', 'now');
+    INSERT INTO node_sync_tombstones (node_id, version_id, host_name, content_hash, snapshot_json,
+      deleted_at, created_at) VALUES ('gone', 'gone-version', 'mobile', 'hash', '{}', 'now', 'now');
+  `);
+
+  await join('merge');
+
+  expect(sqlite.prepare('SELECT content FROM nodes WHERE id = ?').pluck().get('own')).toBe('Own body');
+  expect(sqlite.prepare('SELECT COUNT(*) FROM node_sync_tombstones').pluck().get()).toBe(0);
+  expect(await loadSyncGroupLocalAdoption(database.driver)).toBeNull();
+  const ledger = sqlite.prepare("SELECT value FROM sync_group_metadata WHERE key = 'sync_group_merge'")
+    .pluck().get() as string;
+  expect(JSON.parse(ledger)).toMatchObject({ groupId: 'group-1', discardedNodeIds: ['gone'] });
+  expect(sqlite.prepare('SELECT library_epoch FROM node_version_local_proof_state').pluck().get())
+    .toMatch(/^merge-/);
 });
 
 it('leaves a pending first reception without deleting local nodes', async () => {

@@ -1,6 +1,7 @@
 import { forgetDepartedExternalFoldersWithDbPort } from '../../../../../lib/core/database/externalFolderRetirement';
 import type { DbPort, DbRow } from '../../../../../lib/core/sync/dbPort';
-import { beginSyncGroupLocalAdoption, SYNC_GROUP_LOCAL_ADOPTION_KEY } from '../../../../../lib/core/sync/syncGroupLocalAdoption';
+import { beginSyncGroupLocalAdoption, SYNC_GROUP_LOCAL_ADOPTION_KEY, type SyncGroupLocalAdoption } from '../../../../../lib/core/sync/syncGroupLocalAdoption';
+import { SYNC_GROUP_MERGE_TOMBSTONES_SQL, syncGroupMergeStatements } from '../../../../../lib/core/sync/syncGroupMerge';
 import { SYNC_GROUP_OVERWRITE_PROGRESS_KEY } from '../../../../../lib/core/sync/syncGroupOverwriteProgress';
 import { publishSyncGroupRestoreEvent } from '../../../../../lib/core/sync/syncGroupRestorePublication';
 import type { SyncGroupLibraryFacts, SyncGroupPayload } from '../../../../../lib/platform/syncGroupContract';
@@ -80,15 +81,25 @@ export function joinCompanionSyncGroup(args: {
       group_id: args.device.group_id, restore_id: `restore-${createCompanionUuid()}`,
       restored_at: now, source_device_identity_key: args.device.identity_key
     });
-    if (mode === 'use-group') {
+    if (mode !== 'overwrite') {
       if (!args.endpointUrl) throw new Error('sync_group_endpoint_required');
-      await beginSyncGroupLocalAdoption(tx, { endpointUrl: args.endpointUrl,
-        groupId: args.device.group_id, libraryEpoch: `adoption-${createCompanionUuid()}`,
+      const adoption = { endpointUrl: args.endpointUrl, groupId: args.device.group_id,
+        libraryEpoch: `${mode === 'merge' ? 'merge' : 'adoption'}-${createCompanionUuid()}`,
         providerDeviceId: args.provider.device.identity_key,
-        providerDeviceName: args.provider.deviceName, providerPlatform: args.provider.platform });
+        providerDeviceName: args.provider.deviceName, providerPlatform: args.provider.platform };
+      if (mode === 'use-group') await beginSyncGroupLocalAdoption(tx, adoption);
+      else await beginSyncGroupMerge(tx, adoption, now);
     }
     return (await loadGroup(tx))!;
   }), { kind: 'business' });
+}
+
+async function beginSyncGroupMerge(tx: DbPort, adoption: SyncGroupLocalAdoption, committedAt: string) {
+  const discardedNodeIds = (await tx.query<{ node_id: string }>(SYNC_GROUP_MERGE_TOMBSTONES_SQL))
+    .map((row) => row.node_id);
+  for (const statement of syncGroupMergeStatements({ adoption, committedAt, discardedNodeIds })) {
+    await tx.run(statement.sql, statement.params);
+  }
 }
 
 export function leaveCompanionSyncGroupDevice() {

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
-import { SYNC_GROUP_LOCAL_ADOPTION_KEY } from '../../lib/core/sync/syncGroupLocalAdoption.js';
+import { SYNC_GROUP_LOCAL_ADOPTION_KEY, type SyncGroupLocalAdoption } from '../../lib/core/sync/syncGroupLocalAdoption.js';
+import { SYNC_GROUP_MERGE_TOMBSTONES_SQL, syncGroupMergeStatements } from '../../lib/core/sync/syncGroupMerge.js';
 import type { SyncGroupJoinGroupInfo } from '../../lib/platform/syncGroupJoinContract.js';
 import { parseSyncGroupJoinMode } from '../../lib/platform/syncGroupJoinMode.js';
 import { openDatabaseConnection } from '../database/connection.js';
@@ -23,15 +24,21 @@ export async function commitDesktopSyncGroupJoin(pending: DesktopSyncGroupPendin
       group_id: joined.group_id, restore_id: `restore-${randomUUID()}`,
       restored_at: new Date().toISOString(), source_device_identity_key: joined.local_device_identity_key
     });
+    if (mode === 'merge') {
+      const discardedNodeIds = tx.queryAll<{ node_id: string }>(SYNC_GROUP_MERGE_TOMBSTONES_SQL)
+        .map((row) => row.node_id);
+      for (const statement of syncGroupMergeStatements({ discardedNodeIds, committedAt: new Date().toISOString(),
+        adoption: adoptionFor(pending, info.group_id, `merge-${randomUUID()}`) })) {
+        tx.execute(statement.sql, statement.params);
+      }
+    }
     if (mode === 'use-group') {
       tx.execute('DELETE FROM sync_group_restore_events WHERE group_id = ?', [info.group_id]);
       tx.execute('DELETE FROM node_version_local_source_revisions');
       const libraryEpoch = `adoption-${randomUUID()}`;
       tx.execute(`INSERT INTO sync_group_metadata (key, value, updated_at) VALUES (?, ?, ?)
         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
-      [SYNC_GROUP_LOCAL_ADOPTION_KEY, JSON.stringify({ libraryEpoch, groupId: info.group_id,
-        endpointUrl: pending.candidate.endpoint_url, providerDeviceId: pending.candidate.provider_device_id,
-        providerDeviceName: pending.candidate.provider_device_name, providerPlatform: pending.candidate.provider_platform }),
+      [SYNC_GROUP_LOCAL_ADOPTION_KEY, JSON.stringify(adoptionFor(pending, info.group_id, libraryEpoch)),
         new Date().toISOString()]);
       tx.execute('UPDATE node_version_local_proof_state SET library_epoch = ?, proof_revision = 0 WHERE singleton_id = 1',
         [libraryEpoch]);
@@ -44,4 +51,10 @@ export async function commitDesktopSyncGroupJoin(pending: DesktopSyncGroupPendin
     local_device_id: group.local_device_identity_key, peer_device_id: pending.candidate.provider_device_id,
     peer_device_name: pending.candidate.provider_device_name, peer_platform: pending.candidate.provider_platform
   } satisfies DesktopSyncGroupPeer;
+}
+
+function adoptionFor(pending: DesktopSyncGroupPendingJoin, groupId: string, libraryEpoch: string): SyncGroupLocalAdoption {
+  return { libraryEpoch, groupId, endpointUrl: pending.candidate.endpoint_url,
+    providerDeviceId: pending.candidate.provider_device_id, providerDeviceName: pending.candidate.provider_device_name,
+    providerPlatform: pending.candidate.provider_platform };
 }

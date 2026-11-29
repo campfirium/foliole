@@ -93,13 +93,13 @@ async function restoredApplicant(platform: string) {
   return { groupId, local, peer, provider };
 }
 
-it.each(['ios-capacitor', 'android-capacitor'])('%s rejects the removed merge mode and explicitly joins by overwrite', { meta: { calibratedMs: 90000 } }, async (platform) => {
+it.each(['ios-capacitor', 'android-capacitor'])('%s rejects an unknown mode and explicitly joins by overwrite', { meta: { calibratedMs: 90000 } }, async (platform) => {
   const { groupId, local, peer, provider } = await restoredApplicant(platform);
   const clientPath = '../../src/shared/platform/companionSyncGroupJoinClient';
   const { requestCompanionSyncGroupJoin, completeCompanionSyncGroupJoin } = await import(clientPath);
   const args = { databasePath: local.database, endpointUrl: peer.origin, groupId };
   const before = sqlite!.prepare('SELECT id, content FROM nodes ORDER BY id').all();
-  await expect(requestCompanionSyncGroupJoin({ ...args, mode: 'merge' }))
+  await expect(requestCompanionSyncGroupJoin({ ...args, mode: 'invalid' }))
     .rejects.toThrow('sync_group_join_mode_required');
   expect(sqlite!.prepare('SELECT id, content FROM nodes ORDER BY id').all()).toEqual(before);
   expect(sqlite!.prepare('SELECT * FROM sync_group_local_state').all()).toHaveLength(0);
