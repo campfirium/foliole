@@ -24,7 +24,7 @@ async function importBook(failRefresh = false) {
     if (failRefresh) throw new Error('Refresh unavailable');
     return (await loadCompanionWorkspaceSyncState()).workspace_snapshot;
   } })(new File([Uint8Array.from(companionEpubBook(false))], 'Book.epub'));
-  if ('error' in result) throw new Error(result.error);
+  if (!('nodeId' in result)) throw new Error('Import failed');
   expect(result.epubReadingModes).toHaveLength(1);
   return { ...result, choice: result.epubReadingModes![0]! };
 }

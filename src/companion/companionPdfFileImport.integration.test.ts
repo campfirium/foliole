@@ -62,7 +62,7 @@ async function importPdf(name = 'Reading.pdf', source: Uint8Array = bytes, failR
 
 it('publishes byte-identical original PDF storage and persists a reopenable original-reader reference', async () => {
   const result = await importPdf();
-  if ('error' in result) throw new Error(result.error);
+  if (!('nodeId' in result)) throw new Error('Import failed');
   expect(await readFile(path.join(directory, storageKey))).toEqual(bytes);
   const expected = { title: 'Reading',
     resourceReferences: [{ storage_key: storageKey, original_name: 'Reading.pdf', role: 'reference' }] };
@@ -166,7 +166,7 @@ it('cancels during the original write and retries from the same partial storage 
 it('keeps a malformed PDF original imported when page-text extraction fails', async () => {
   const broken = new TextEncoder().encode('%PDF-1.4\nThis document is truncated.');
   const result = await importPdf('Broken.pdf', broken);
-  if ('error' in result) throw new Error(result.error);
+  if (!('nodeId' in result)) throw new Error('Import failed');
   const hash = createHash('sha256').update(broken).digest('hex');
   expect(await readFile(path.join(directory, `${hash}.pdf`))).toEqual(Buffer.from(broken));
   expect(library.database.prepare('SELECT status,version FROM pdf_index_state WHERE attachment_id=?').get(hash))
@@ -191,7 +191,7 @@ it('retains the original and rolls back derived pages when their transaction fai
 it('keeps image-only PDFs readable as originals while persisting their page dimensions', async () => {
   const imageOnly = Buffer.from(bytes.toString('latin1').replace(/BT[\s\S]*?ET/gu, text => ' '.repeat(text.length)), 'latin1');
   const result = await importPdf('Scanned.pdf', imageOnly);
-  if ('error' in result) throw new Error(result.error);
+  if (!('nodeId' in result)) throw new Error('Import failed');
   const hash = createHash('sha256').update(imageOnly).digest('hex');
   expect(await loadIosPdfPageText(hash)).toEqual([1, 2, 3].map(page => ({ page, text: '', page_width: 612, page_height: 792 })));
   const document = await loadIosCompanionNodeDocument(result.nodeId);

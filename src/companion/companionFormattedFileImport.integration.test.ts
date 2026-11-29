@@ -34,7 +34,7 @@ async function importFile(body: string | Uint8Array, name: string) {
 it.each(['md', 'markdown', 'MD'])('imports .%s with the shared frontmatter, headings and inline formatting rules', async extension => {
   const { result, current } = await importFile('---\ntitle: My source\n---\r\n# Heading\r\n\r\n**Bold** and [a link](https://example.com).', `source.${extension}`);
   expect(result).toMatchObject({ nodeId: expect.any(String) });
-  if ('error' in result) throw new Error(result.error);
+  if (!('nodeId' in result)) throw new Error('Import failed');
   const node = await loadCompanionWorkspaceNode(result.nodeId);
   expect(node).toMatchObject({ title: 'My source', hideTitleHeading: true,
     content: '# My source\n\n## Heading\n\n**Bold** and [a link](https://example.com).' });
@@ -47,7 +47,7 @@ it.each(['md', 'markdown', 'MD'])('imports .%s with the shared frontmatter, head
 
 it.each(['html', 'htm', 'HTML'])('converts .%s to readable Markdown and reopens the durable result', async extension => {
   const { result } = await importFile('<html><head><meta charset="utf-8"></head><body><h1>Saved page</h1><p><b>Bold</b> and <a href="https://example.com">a link</a>.</p><ul><li>First</li><li>Second</li></ul><script>Never import this script</script></body></html>', `source.${extension}`);
-  if ('error' in result) throw new Error(result.error);
+  if (!('nodeId' in result)) throw new Error('Import failed');
   const node = await loadCompanionWorkspaceNode(result.nodeId);
   expect(node).toMatchObject({ title: 'Saved page', hideTitleHeading: true });
   expect(node!.content).toContain('**Bold** and [a link](https://example.com).');
@@ -64,7 +64,7 @@ it('decodes the declared HTML charset before conversion through the same desktop
   const tail = new TextEncoder().encode('</p>');
   const bytes = new Uint8Array([...head, 0x93, 0xfa, 0x96, 0x7b, ...tail]);
   const { result } = await importFile(bytes, 'japanese.htm');
-  if ('error' in result) throw new Error(result.error);
+  if (!('nodeId' in result)) throw new Error('Import failed');
   expect(await loadCompanionWorkspaceNode(result.nodeId)).toMatchObject({ content: '日本' });
 });
 
@@ -73,7 +73,7 @@ it.each([
   ['source.html', '<h1>Imported</h1><p>Readable body</p><img src="images/figure.png" alt="Figure">']
 ])('keeps the body and unavailable local image reference from %s with a durable incomplete result', async (name, body) => {
   const { result } = await importFile(body, name);
-  if ('error' in result) throw new Error(result.error);
+  if (!('nodeId' in result)) throw new Error('Import failed');
   expect(result.importWarning).toBe('images');
   const node = await loadCompanionWorkspaceNode(result.nodeId);
   expect(node!.content).toContain('Readable body');
@@ -87,7 +87,7 @@ it.each([
 
 it('preserves remote images without misreporting them as unavailable local files', async () => {
   const { result } = await importFile('# Images\n\n![Remote](https://example.com/figure.png)', 'images.md');
-  if ('error' in result) throw new Error(result.error);
+  if (!('nodeId' in result)) throw new Error('Import failed');
   expect(result.importWarning).toBeUndefined();
   const node = await loadCompanionWorkspaceNode(result.nodeId);
   expect(node!.content).toContain('![Remote](https://example.com/figure.png)');
@@ -96,7 +96,7 @@ it('preserves remote images without misreporting them as unavailable local files
 
 it('keeps extensionless Obsidian note embeds outside the image import path, as desktop does', async () => {
   const { result } = await importFile('# Notes\n\n![[Reference]]\n\n![[.png]]', 'notes.md');
-  if ('error' in result) throw new Error(result.error);
+  if (!('nodeId' in result)) throw new Error('Import failed');
   expect(result.importWarning).toBeUndefined();
   expect((await loadCompanionWorkspaceNode(result.nodeId))!.content).toContain('![[.png]]');
   expect(library.database.prepare('SELECT result_status FROM import_runs').get()).toEqual({ result_status: 'imported' });
@@ -104,7 +104,7 @@ it('keeps extensionless Obsidian note embeds outside the image import path, as d
 
 it('warns about an unsupported HTML embed while retaining the converted body and placeholder', async () => {
   const { result } = await importFile('<p>Readable text</p><iframe src="https://example.com/embed"></iframe>', 'embedded.html');
-  if ('error' in result) throw new Error(result.error);
+  if (!('nodeId' in result)) throw new Error('Import failed');
   expect(result.importWarning).toBe('conversion');
   expect((await loadCompanionWorkspaceNode(result.nodeId))!.content).toContain('[Embedded iframe: https://example.com/embed]');
 });
