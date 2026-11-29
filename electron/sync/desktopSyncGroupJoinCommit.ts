@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { syncGroupMergeRecoveredIndexTitle } from '../../lib/core/localization/syncGroupMergeRecoveredIndexTitle.js';
+import { syncGroupMergeConflictTitles } from '../../lib/core/localization/syncGroupMergeConflictTitles.js';
 import { SYNC_GROUP_LOCAL_ADOPTION_KEY, type SyncGroupLocalAdoption } from '../../lib/core/sync/syncGroupLocalAdoption.js';
 import { SYNC_GROUP_MERGE_TOMBSTONES_SQL, syncGroupMergeStatements } from '../../lib/core/sync/syncGroupMerge.js';
 import type { SyncGroupJoinGroupInfo } from '../../lib/platform/syncGroupJoinContract.js';
@@ -31,7 +31,7 @@ export async function commitDesktopSyncGroupJoin(pending: DesktopSyncGroupPendin
         .map((row) => row.node_id);
       const committedAt = new Date().toISOString();
       for (const statement of syncGroupMergeStatements({ discardedNodeIds, committedAt,
-        recoveredIndexTitle: syncGroupMergeRecoveredIndexTitle(resolveRuntimeSystemAppLocale(), committedAt),
+        conflictTitles: syncGroupMergeConflictTitles(resolveRuntimeSystemAppLocale()),
         adoption: adoptionFor(pending, info.group_id, `merge-${randomUUID()}`) })) {
         tx.execute(statement.sql, statement.params);
       }

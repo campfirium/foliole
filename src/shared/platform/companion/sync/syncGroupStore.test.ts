@@ -160,7 +160,7 @@ it('keeps local nodes and drops local deletion records when a phone merges into 
   expect(await loadSyncGroupLocalAdoption(database.driver)).toBeNull();
   const ledger = sqlite.prepare("SELECT value FROM sync_group_metadata WHERE key = 'sync_group_merge'")
     .pluck().get() as string;
-  expect(JSON.parse(ledger)).toMatchObject({ groupId: 'group-1', recoveredIndexTitle: expect.stringContaining('(') });
+  expect(JSON.parse(ledger)).toMatchObject({ groupId: 'group-1', conflictTitles: { root: expect.any(String), kept: expect.any(String) } });
   expect(sqlite.prepare("SELECT key FROM sync_group_metadata WHERE key LIKE 'sync_group_merge_discarded:%'")
     .pluck().all()).toEqual(['sync_group_merge_discarded:gone']);
   expect(sqlite.prepare('SELECT library_epoch FROM node_version_local_proof_state').pluck().get())

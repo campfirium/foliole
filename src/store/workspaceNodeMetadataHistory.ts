@@ -70,6 +70,7 @@ function assertWorkspaceMetadataParentWithSubtree(node: WorkspaceNodeSnapshot, p
   }
   const parent = nodes[parentId];
   if (!parent || parent.deletedAt || parentId === 'special-home' || parentId === 'special-virtual-root' || parent.virtualFilter ||
+    parent.parentNodeId === 'special-virtual-root' ||
     !canCreateChildNodeKind(parent.kind, node.kind)) throw new Error('node_parent_unavailable');
   if (nodes[node.id] && (!canNodeBeMoved(node) || !canNodeAcceptMovedNode(parent, node))) throw new Error('node_move_unavailable');
   if ((subtreeIds ?? new Set(collectWorkspaceMetadataSubtree(node.id, nodes))).has(parentId)) throw new Error('node_parent_cycle');

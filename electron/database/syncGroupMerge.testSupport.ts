@@ -56,14 +56,14 @@ function merge(joiner: RestorePeer) {
     providerDeviceId: 'target', providerDeviceName: 'group', providerPlatform: 'desktop' };
   const discardedNodeIds = joiner.sqlite.prepare(SYNC_GROUP_MERGE_TOMBSTONES_SQL).pluck().all() as string[];
   for (const statement of syncGroupMergeStatements({ adoption, committedAt: new Date().toISOString(),
-    discardedNodeIds, recoveredIndexTitle: 'Recovered' })) {
+    discardedNodeIds, conflictTitles: { root: 'Conflicts', kept: 'Group deleted', discarded: 'Local deleted', restored: 'Trash differs' } })) {
     joiner.sqlite.prepare(statement.sql).run(...statement.params as unknown[]);
   }
 }
 
 function state(peer: RestorePeer) {
   const rows = peer.sqlite.prepare(`SELECT id, content, deleted_at IS NOT NULL AS trashed FROM nodes
-    WHERE id NOT LIKE 'special-%' AND virtual_filter IS NULL ORDER BY id`).all() as
+    WHERE id NOT LIKE 'special-%' AND virtual_filter IS NULL AND parent_id IS NOT 'special-virtual-root' ORDER BY id`).all() as
     { id: string; content: string; trashed: number }[];
   return Object.fromEntries(rows.map((row) => [row.id, row.trashed ? 'trashed' : row.content]));
 }

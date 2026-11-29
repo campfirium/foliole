@@ -1,5 +1,5 @@
 import { forgetDepartedExternalFoldersWithDbPort } from '../../../../../lib/core/database/externalFolderRetirement';
-import { syncGroupMergeRecoveredIndexTitle } from '../../../../../lib/core/localization/syncGroupMergeRecoveredIndexTitle';
+import { syncGroupMergeConflictTitles } from '../../../../../lib/core/localization/syncGroupMergeConflictTitles';
 import type { DbPort, DbRow } from '../../../../../lib/core/sync/dbPort';
 import { beginSyncGroupLocalAdoption, SYNC_GROUP_LOCAL_ADOPTION_KEY, type SyncGroupLocalAdoption } from '../../../../../lib/core/sync/syncGroupLocalAdoption';
 import { SYNC_GROUP_MERGE_TOMBSTONES_SQL, syncGroupMergeStatements } from '../../../../../lib/core/sync/syncGroupMerge';
@@ -99,8 +99,8 @@ export function joinCompanionSyncGroup(args: {
 async function beginSyncGroupMerge(tx: DbPort, adoption: SyncGroupLocalAdoption, committedAt: string) {
   const discardedNodeIds = (await tx.query<{ node_id: string }>(SYNC_GROUP_MERGE_TOMBSTONES_SQL))
     .map((row) => row.node_id);
-  const recoveredIndexTitle = syncGroupMergeRecoveredIndexTitle(getStoredAppLocale(), committedAt);
-  for (const statement of syncGroupMergeStatements({ adoption, committedAt, discardedNodeIds, recoveredIndexTitle })) {
+  const conflictTitles = syncGroupMergeConflictTitles(getStoredAppLocale());
+  for (const statement of syncGroupMergeStatements({ adoption, committedAt, discardedNodeIds, conflictTitles })) {
     await tx.run(statement.sql, statement.params);
   }
 }

@@ -112,3 +112,14 @@ it('keeps deleted ancestry and sorting when opening an actual trash folder', () 
   expect(resolveCompanionTrashFolderViewByNodeId(snapshot, 'manual')).toBeNull();
   expect(resolveCompanionTrashFolderViewByNodeId(snapshot, 'missing')).toBeNull();
 });
+
+it('opens a plain folder of the Virtual root level by level', () => {
+  const snapshot = createSnapshot();
+  snapshot.nodesById.holder = folder('holder', 'Merge Conflicts', 'special-virtual-root');
+  snapshot.nodesById.reason = { ...folder('reason', 'Deleted Locally', 'holder'), manualChildOrder: ['topic-a'],
+    virtualFilter: createManualVirtualNodeFilter() };
+  snapshot.nodeOrder.push('holder', 'reason');
+
+  expect(resolveCompanionFolderViewByNodeId(snapshot, 'holder')?.items.map((item) => item.nodeId)).toEqual(['reason']);
+  expect(resolveCompanionFolderViewByNodeId(snapshot, 'reason')?.items.map((item) => item.nodeId)).toEqual(['topic-a']);
+});

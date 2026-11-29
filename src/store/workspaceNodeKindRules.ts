@@ -46,7 +46,8 @@ export function canMoveRootsIntoTarget(
     return rootNodeIds.every((rootNodeId) => isVirtualNode(state.nodesById[rootNodeId])) &&
       nextParentNodeId === VIRTUAL_ROOT_NODE_ID;
   }
-  if (nextParentNodeId === HOME_NODE_ID || nextParentNodeId === VIRTUAL_ROOT_NODE_ID) {
+  if (nextParentNodeId === HOME_NODE_ID || nextParentNodeId === VIRTUAL_ROOT_NODE_ID ||
+      (nextParentNodeId && state.nodesById[nextParentNodeId]?.specialKind === 'virtual')) {
     return false;
   }
   if (nextParentNodeId === null) {
