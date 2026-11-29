@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import type { Page } from '@playwright/test';
 import type { BrowserWindow, OpenDialogOptions } from 'electron';
 
 import { createTestZip } from '../../electron/ipc/testZipBuilder';
@@ -82,6 +83,18 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
 const PNG_KEY = `${createHash('sha256').update(PNG).digest('hex')}.png`;
 const PHONE_NOTE = 'library-merge-phone-note';
 
+/** Today's Flow is already built and empty before the merge. */
+async function openEmptyFlow(page: Page) {
+  const opened = await page.evaluate(async () => {
+    const snapshot = await window.electronAPI.invoke('load_workspace_snapshot', {});
+    for (const node of Object.values(snapshot.nodesById)) {
+      if (node.kind === 'topic' || node.kind === 'item') await window.__folioleWorkspaceDebug!.deleteNode(node.id);
+    }
+    return window.electronAPI.invoke('open_daily_flow', { now: new Date().toISOString(), mode: 'recommended' });
+  });
+  expect(opened.session.currentNodeId).toBeNull();
+}
+
 test('merges a phone backup zip from Settings with the attachments inside it', async ({ desktopSession }, testInfo) => {
   const page = desktopSession.firstWindow;
   await page.waitForFunction(() => window.__folioleWorkspaceDebug?.isHydrated());
@@ -117,6 +130,8 @@ test('merges a phone backup zip from Settings with the attachments inside it', a
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [file] });
   }, zip);
 
+  await openEmptyFlow(page);
+
   const settings = await openBackupsSection(page);
   await settings.getByRole('button', { name: /^(Choose library|选择资料库)$/ }).click();
   await expect(settings.getByText(/phone-backup\.zip/)).toBeVisible();
@@ -135,10 +150,12 @@ test('merges a phone backup zip from Settings with the attachments inside it', a
       return {
         note: db.prepare(`SELECT n.content, n.sync_dirty, p.title AS folder FROM nodes n JOIN nodes p ON p.id = n.parent_id
           WHERE n.id = ?`).get(id),
-        review: db.prepare('SELECT reps FROM node_review WHERE node_id = ?').get(id)
+        review: db.prepare('SELECT reps FROM node_review WHERE node_id = ?').get(id),
+        flow: db.prepare('SELECT active FROM daily_flow_entries WHERE node_id = ?').get(id)
       };
     });
   }, PHONE_NOTE);
+  expect(facts.flow).toEqual({ active: 1 });
   expect(facts.note).toMatchObject({ content: expect.stringContaining('Seen on the phone'), sync_dirty: 1 });
   expect(facts.note.folder).toMatch(/^(Merged library|并入的资料) · phone-backup\.zip · \d{4}-\d{2}-\d{2}$/);
   expect(facts.review).toEqual({ reps: 1 });

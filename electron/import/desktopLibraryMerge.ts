@@ -159,9 +159,11 @@ async function prepareSource(databasePath: string, assetsDir: string | undefined
  */
 export async function mergeDesktopLibrary(input: {
   sourcePath: string; attachmentsDirectory: string | null; folderTitle: string; now?: string; batchSize?: number;
+  /** The library the caller captured, when it has more work for that same library after the merge. */
+  target?: LibraryMergeTarget;
 }): Promise<DesktopLibraryMergeResult> {
   const now = input.now ?? new Date().toISOString();
-  const target = await runWithDatabaseConnectionOwner(captureLibraryMergeTarget);
+  const target = input.target ?? await runWithDatabaseConnectionOwner(captureLibraryMergeTarget);
   const { connection } = target;
   if (path.resolve(input.sourcePath) === path.resolve(connection.dbPath)) throw new Error('library_merge_source_is_current');
   const workDirectory = path.dirname(connection.dbPath);

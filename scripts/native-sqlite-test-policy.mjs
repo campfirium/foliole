@@ -282,6 +282,7 @@ const controlledElectronSqliteTests = [
   'src/test/companionSandbox.integration.test.ts',
   'electron/import/desktopLibraryMerge.integration.test.ts',
   'electron/import/mobileLibraryMerge.integration.test.ts',
+  'electron/ipc/libraryMergeCommands.integration.test.ts',
   'electron/sync/desktopFolderListSortSync.integration.test.ts',
   'electron/sync/libraryMergeSync.integration.test.ts'
 ];

@@ -6,7 +6,12 @@ import { dialog, type BrowserWindow, type OpenDialogOptions } from 'electron';
 import { COMPANION_FOLDER_BACKUP_FILES } from '../../lib/platform/companionFolderBackupContract.js';
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
 import type { NativeLibraryMergeResult, NativeLibraryMergeSource } from '../../lib/platform/nativeLibraryMergeContract.js';
+import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
+import { runWithDatabaseConnectionOwner } from '../database/connection.js';
+import { refreshDesktopDailyFlowMembership } from '../database/dailyFlow.js';
+import { appendMainProcessDiagnosticLog } from '../diagnostics/mainProcessDiagnostics.js';
 import { mergeDesktopLibrary } from '../import/desktopLibraryMerge.js';
+import { captureLibraryMergeTarget, type LibraryMergeTarget, withLibraryMergeTarget } from '../import/desktopLibraryMergeAttachments.js';
 
 import { asNullableString, asString } from './commandParsers.js';
 import { notifyWorkspaceContentChanged } from './workspaceContentChangedEvents.js';
@@ -36,13 +41,32 @@ async function pickSource(window: BrowserWindow | null): Promise<NativeLibraryMe
   return sourcePath ? { sourcePath, attachmentsDirectory: guessLibraryMergeAttachments(sourcePath) } : null;
 }
 
+/**
+ * Adds what the merge made due to the target's already built Flow of today. The merged facts stay committed when this
+ * fails, and it runs even when nothing new arrived, so merging the same source again repairs a missed refresh.
+ */
+async function refreshLibraryMergeFlow(target: LibraryMergeTarget) {
+  try {
+    return await withLibraryMergeTarget(target, () => refreshDesktopDailyFlowMembership(
+      createBetterSqliteDbPort(target.connection.sqlite, { transactionMode: 'deferred' })));
+  } catch (error) {
+    appendMainProcessDiagnosticLog('library_merge_flow_refresh_failed', { error });
+    return false;
+  }
+}
+
 async function runMerge(args: Record<string, unknown>): Promise<NativeLibraryMergeResult> {
+  const target = await runWithDatabaseConnectionOwner(captureLibraryMergeTarget);
   const { alternativesChanged, ...result } = await mergeDesktopLibrary({
     sourcePath: asString(args.sourcePath, 'sourcePath'),
     attachmentsDirectory: asNullableString(args.attachmentsDirectory, 'attachmentsDirectory'),
-    folderTitle: asString(args.folderTitle, 'folderTitle')
+    folderTitle: asString(args.folderTitle, 'folderTitle'),
+    target
   });
-  if (result.added || alternativesChanged || result.reviewsAdded || result.attachmentsCopied) notifyWorkspaceContentChanged(null);
+  const flowChanged = await refreshLibraryMergeFlow(target);
+  if (result.added || alternativesChanged || result.reviewsAdded || result.attachmentsCopied || flowChanged) {
+    notifyWorkspaceContentChanged(null);
+  }
   return result;
 }
 
