@@ -1,6 +1,7 @@
 import type { DbPort } from './dbPort.js';
 import { loadSyncGroupHistoryHorizon } from './syncGroupCoverageStore.js';
 import { syncGroupLocalPublicationBlockReason } from './syncGroupLocalAdoption.js';
+import { releaseSettledSyncGroupMerge, SYNC_GROUP_MERGE_RELEASE_BATCH } from './syncGroupMergeRelease.js';
 import {
   RECLAIMABLE_HISTORY_SQL,
   RECLAIMABLE_TOMBSTONES_SQL,
@@ -26,7 +27,8 @@ async function reclaimBatch(db: DbPort, groupId: string, settledHorizon: string 
     .map(row => row.node_id);
   if (tombstones.length) for (const sql of reclaimTombstoneStatements(tombstones)) await db.run(sql, tombstones);
   const marks = await reclaimStateTombstones(db, horizon);
-  return { versions: versions.length, tombstones: tombstones.length + marks, horizon };
+  const merge = await releaseSettledSyncGroupMerge(db, groupId, horizon);
+  return { versions: versions.length, tombstones: tombstones.length + marks, merge, horizon };
 }
 
 async function reclaimStateTombstones(db: DbPort, horizon: string) {
@@ -47,7 +49,7 @@ async function reclaimStateTombstones(db: DbPort, horizon: string) {
 export type SettledSyncHistoryHorizons = Map<string, string>;
 
 /**
- * After a completed round: drop history and deletions that every active member already owns.
+ * After a completed round: drop history, deletions and merge records that every active member is past.
  * Nothing is coordinated with peers; history no longer takes part in comparison.
  */
 export async function collectSyncGroupHistory(write: Write, groupId: string,
@@ -58,7 +60,7 @@ export async function collectSyncGroupHistory(write: Write, groupId: string,
     if (!batch) return total;
     total.versions += batch.versions;
     total.tombstones += batch.tombstones;
-    if (batch.versions < BATCH && batch.tombstones < BATCH) {
+    if (batch.versions < BATCH && batch.tombstones < BATCH && batch.merge < SYNC_GROUP_MERGE_RELEASE_BATCH) {
       settled?.horizons.set(settled.key, batch.horizon);
       return total;
     }
