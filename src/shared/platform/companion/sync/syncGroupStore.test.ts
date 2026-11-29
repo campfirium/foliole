@@ -10,6 +10,7 @@ import { SYNC_GROUP_RESTORE_SCHEMA_STATEMENTS } from '../../../../../lib/core/da
 import { SYNC_GROUP_SCHEMA_STATEMENTS } from '../../../../../lib/core/database/syncGroupSchemaStatements';
 import type { DbParams, DbPort, DbRow } from '../../../../../lib/core/sync/dbPort';
 import { loadSyncGroupLocalAdoption } from '../../../../../lib/core/sync/syncGroupLocalAdoption';
+import { receiveSyncGroupRestoreEvent } from '../../../../../lib/core/sync/syncGroupRestoreEvents';
 import type { SyncGroupJoinMode } from '../../../../../lib/platform/syncGroupJoinMode';
 import { createSyncGroupDeviceIdentity } from '../../../../../lib/platform/syncGroupUnifiedContract';
 
@@ -162,6 +163,15 @@ it('keeps local nodes and drops local deletion records when a phone merges into 
   expect(JSON.parse(ledger)).toMatchObject({ groupId: 'group-1', discardedNodeIds: ['gone'] });
   expect(sqlite.prepare('SELECT library_epoch FROM node_version_local_proof_state').pluck().get())
     .toMatch(/^merge-/);
+});
+
+it('settles only the group restores made before a phone merged', async () => {
+  await join('merge');
+  const restore = (id: string, restoredAt: string) => receiveSyncGroupRestoreEvent(database.driver, {
+    group_id: 'group-1', restore_id: id, restored_at: restoredAt, source_device_identity_key: provider.identity_key });
+
+  expect(await restore('before', new Date(Date.now() - 60_000).toISOString())).toMatchObject({ applied: true });
+  expect(await restore('after', new Date(Date.now() + 60 * 60_000).toISOString())).toMatchObject({ applied: false });
 });
 
 it('leaves a pending first reception without deleting local nodes', async () => {

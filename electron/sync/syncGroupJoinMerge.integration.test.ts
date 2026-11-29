@@ -23,7 +23,8 @@ async function port() {
   return address.port;
 }
 
-it('keeps both libraries when a computer that never joined merges into a group', { meta: { calibratedMs: 90000 } }, async () => {
+it.each([false, true])('keeps both libraries when a computer that never joined merges into a group, restored before: %s',
+  { meta: { calibratedMs: 90000 } }, async (restoredBefore) => {
   await fs.mkdir('.tmp/artifacts/sync-join', { recursive: true });
   root = await fs.mkdtemp(path.resolve('.tmp/artifacts/sync-join/merge-'));
   await fs.symlink(path.resolve('node_modules'), path.join(root, 'node_modules'), 'dir');
@@ -36,6 +37,10 @@ it('keeps both libraries when a computer that never joined merges into a group',
   const peer = await provider.send('init', { groupId, name: 'Provider' });
   await provider.send('seed', { id: 'group-note', content: 'Group body' });
   await provider.send('seed', { id: 'delete-me', content: 'Still in the group' });
+  if (restoredBefore) {
+    const backup = await provider.send('backup') as unknown as { destinationPath: string };
+    await provider.send('restore', { file: backup.destinationPath });
+  }
   await joining.send('initLocal');
   await joining.send('seed', { id: 'own-parent', content: 'Own parent' });
   await joining.send('seed', { id: 'own-child', parentId: 'own-parent', content: 'Own child' });
@@ -63,6 +68,8 @@ it('keeps both libraries when a computer that never joined merges into a group',
     expect(nodesById['own-parent']?.content).toBe('Own parent');
     expect(nodesById['own-child']).toMatchObject({ content: 'Own child', parentNodeId: 'own-parent' });
   }
-  expect((await joining.send('snapshot')).restore).toBeNull();
-  expect((await provider.send('snapshot')).restore).toBeNull();
+  const restore = (await provider.send('snapshot')).restore;
+  if (restoredBefore) expect(restore).toMatchObject({ applied: true });
+  else expect(restore).toBeNull();
+  expect((await joining.send('snapshot')).restore).toEqual(restore);
 });
