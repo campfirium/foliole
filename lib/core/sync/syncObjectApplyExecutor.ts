@@ -13,6 +13,7 @@ import { applyCurrentParentOrderRecord } from './currentParentOrderStore.js';
 import type { DbPort, DbRow } from './dbPort.js';
 import { readForegroundSource, shouldApplyForegroundSource } from './foregroundSource.js';
 import { applyReadingResumeRecord } from './readingResumeApply.js';
+import { combineMergedSearchAliases } from './syncGroupMergeSearchAliases.js';
 import { pruneLearningRowsWithoutVisibleNodes } from './syncNodeVisibilityPruning.js';
 import { applySyncObjectPayloadWithDbPort } from './syncObjectPayloadExecutor.js';
 import { asObject, text } from './syncObjectPayloadValues.js';
@@ -148,6 +149,8 @@ async function applySingleSyncObjectInTransaction(
     if (merged) await upsertAppliedSyncObjectState(port, merged);
     return merged || options.includeAlreadyApplied ? `node_reading_resume:${record.object_id}` : null;
   }
+  const combined = await combineMergedSearchAliases(port, record, options);
+  if (combined) return combined;
   const status = await getSyncObjectApplyStatus(port, record);
   if (status === 'already_applied') {
     await restoreMissingExternalBody(port, record);

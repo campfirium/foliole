@@ -2,6 +2,7 @@ import type { SyncGroupMergeConflictTitles } from '../localization/syncGroupMerg
 
 import type { DbParams, DbPort } from './dbPort.js';
 import { SYNC_GROUP_COMPLETED_ADOPTION_KEY, type SyncGroupLocalAdoption } from './syncGroupLocalAdoption.js';
+import { SYNC_GROUP_MERGE_SEARCH_ALIASES_STATEMENT } from './syncGroupMergeSearchAliases.js';
 import { reclaimTombstoneStatements } from './syncHistoryCollectionSql.js';
 
 export const SYNC_GROUP_MERGE_KEY = 'sync_group_merge';
@@ -72,6 +73,7 @@ export function syncGroupMergeStatements(input: {
     { sql: 'DELETE FROM sync_group_metadata WHERE key = ?', params: [`sync_group_coverage:${adoption.groupId}`] },
     { sql: 'DELETE FROM node_version_device_revisions WHERE group_id = ?', params: [adoption.groupId] },
     { sql: 'DELETE FROM node_version_local_source_revisions', params: [] },
+    SYNC_GROUP_MERGE_SEARCH_ALIASES_STATEMENT,
     { sql: 'UPDATE node_version_local_proof_state SET library_epoch = ?, proof_revision = 0 WHERE singleton_id = 1',
       params: [adoption.libraryEpoch] },
     { sql: `DELETE FROM sync_group_metadata WHERE key >= '${SYNC_GROUP_MERGE_NODE_PREFIX}'
