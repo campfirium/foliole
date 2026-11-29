@@ -36,7 +36,7 @@ it('imports the chosen file independently and keeps the draft after closing and 
   fireEvent.click(screen.getByRole('button', { name: 'Upload File' }));
   const file = choose();
   await waitFor(() => expect(props.onClipboardCreated).toHaveBeenCalledWith('imported'));
-  expect(props.onImportFile).toHaveBeenCalledWith([file], expect.any(AbortSignal));
+  expect(props.onImportFile).toHaveBeenCalledWith([file], expect.any(AbortSignal), expect.any(Function));
   expect(props.onSave).not.toHaveBeenCalled();
   rerender(<CompanionCaptureSheet {...props} open={false} />);
   rerender(<CompanionCaptureSheet {...props} />);
@@ -95,7 +95,7 @@ it('lets the picker select several files and imports them as one batch', async (
   fireEvent.change(input, { target: { files } });
   await waitFor(() => expect(props.onClipboardCreated).toHaveBeenCalledWith('imported'));
   expect(props.onImportFile).toHaveBeenCalledTimes(1);
-  expect(props.onImportFile).toHaveBeenCalledWith(files, expect.any(AbortSignal));
+  expect(props.onImportFile).toHaveBeenCalledWith(files, expect.any(AbortSignal), expect.any(Function));
 });
 
 it('keeps the sheet open with an error when part of a batch fails', async () => {
