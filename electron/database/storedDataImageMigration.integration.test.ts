@@ -102,8 +102,8 @@ it('moves stored inline images into attachments when an older library is upgrade
 
   expect(read(connection, 'trashed')).toMatchObject({ deleted_at: '2026-08-02T00:00:00.000Z', content: topic.content });
   expect(read(connection, 'broken').content).toBe(BODY);
-  expect(read(connection, 'split').content).toBe(BODY);
-  expect(read(connection, `${bodyPartPrefix('split')}000000000001`).content).toBe(BODY);
+  expect(read(connection, 'split').content).toBe(topic.content + topic.content);
+  expect(read(connection, `${bodyPartPrefix('split')}000000000001`).content).toBe('');
 
   const version = connection.sqlite.prepare('SELECT body_text, created_at FROM node_sync_versions WHERE version_id = ?')
     .get(topic.current_version_id);

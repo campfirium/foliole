@@ -68,17 +68,29 @@ function writeResumeState(driver: DatabaseDriver, nodeId: string, next: ReturnTy
   });
 }
 
-/** Records the saved position again for a body rewritten by a migration, including a trashed one. */
+export function readDesktopReadingResumeOffset(driver: DatabaseDriver, nodeId: string, contentHash: string) {
+  return readReadingResumeOffset(readResumeState(driver, nodeId), contentHash);
+}
+
+/** Records a position for a body written by a migration, including a trashed one. */
+export function recordDesktopReadingResume(driver: DatabaseDriver, input: {
+  nodeId: string; contentHash: string; offset: number; hostName: string; updatedAt: string;
+}) {
+  const local = readLocalActor(driver);
+  if (!local) return;
+  writeResumeState(driver, input.nodeId, advanceReadingResume(readResumeState(driver, input.nodeId),
+    input.contentHash, local.actor, input.offset), input.hostName, input.updatedAt);
+}
+
+/** Records the saved position again for a body rewritten by a migration. */
 export function carryDesktopReadingResume(driver: DatabaseDriver, input: {
   nodeId: string; previousHash: string; nextHash: string; mapOffset: (offset: number) => number;
   hostName: string; updatedAt: string;
 }) {
-  const state = readResumeState(driver, input.nodeId);
-  const offset = readReadingResumeOffset(state, input.previousHash);
-  const local = readLocalActor(driver);
-  if (offset === undefined || !local) return;
-  writeResumeState(driver, input.nodeId,
-    advanceReadingResume(state, input.nextHash, local.actor, input.mapOffset(offset)), input.hostName, input.updatedAt);
+  const offset = readDesktopReadingResumeOffset(driver, input.nodeId, input.previousHash);
+  if (offset === undefined) return;
+  recordDesktopReadingResume(driver, { nodeId: input.nodeId, contentHash: input.nextHash,
+    offset: input.mapOffset(offset), hostName: input.hostName, updatedAt: input.updatedAt });
 }
 
 export function saveDesktopReadingResume(
