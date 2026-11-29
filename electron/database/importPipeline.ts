@@ -12,7 +12,7 @@ import { rewriteImportedImageReferences } from '../../lib/core/import/importImag
 
 import { openDatabaseConnection } from './connection.js';
 import { prepareImportedNodeDeletionVersions } from './importedNodeDeletionVersions.js';
-import { createLocalImageLocator } from './importImageSourcePaths.js';
+import { createLocalImageLocator, type LocalImageLocator } from './importImageSourcePaths.js';
 import { importMarkdownImageAttachment, importPdfSourceAttachment } from './importPipelineAttachments.js';
 import { linkImportImages, stageImportDataImages } from './importPipelineDataImages.js';
 
@@ -41,7 +41,8 @@ function readImportNodeContent(nodeId: string) {
   return { content: body.content, title: row.title };
 }
 
-function rewriteImportLocalImages(record: PersistedImportRecord, prepared: PreparedImportRecord) {
+function rewriteImportLocalImages(record: PersistedImportRecord, prepared: PreparedImportRecord,
+  imageLocator: LocalImageLocator | undefined) {
   if (
     (prepared.sourceKind !== 'markdown' && prepared.sourceKind !== 'html') ||
     !record.nodeId ||
@@ -54,7 +55,7 @@ function rewriteImportLocalImages(record: PersistedImportRecord, prepared: Prepa
   const nodeId = record.nodeId;
   const persistedNode = readImportNodeContent(nodeId);
   const currentContent = persistedNode?.content ?? prepared.content;
-  const locate = createLocalImageLocator(prepared.sourceLocator);
+  const locate = imageLocator ?? createLocalImageLocator(prepared.sourceLocator);
   const { content: rewrittenContent, degradedMessages } = rewriteImportedImageReferences(currentContent,
     reference => importMarkdownImageAttachment({ ...reference, locate, nodeId }));
 
@@ -96,7 +97,8 @@ function rewriteImportLocalImages(record: PersistedImportRecord, prepared: Prepa
   };
 }
 
-export function runPreparedImport(input: PreparedImportRecord, options?: RunPreparedImportOptions) {
+export function runPreparedImport(input: PreparedImportRecord, options?: RunPreparedImportOptions,
+  imageLocator?: LocalImageLocator) {
   const { driver, sqlite } = openDatabaseConnection();
   const staged = stageImportDataImages(input);
   const { prepared } = staged;
@@ -113,7 +115,7 @@ export function runPreparedImport(input: PreparedImportRecord, options?: RunPrep
     const imported = runPreparedImportViaDriver(driver, prepared, {
       ...options, prepareDeletionVersions: (nodeIds, deletedAt) => prepareImportedNodeDeletionVersions(driver, nodeIds, deletedAt)
     });
-    const record = rewriteImportLocalImages(imported, prepared);
+    const record = rewriteImportLocalImages(imported, prepared, imageLocator);
     linkImportImages(record, staged);
     if (input.sourceKind === 'pdf' && record.nodeId && record.resultStatus !== 'failed') {
       importPdfSourceAttachment(record.nodeId, input.sourceLocator);

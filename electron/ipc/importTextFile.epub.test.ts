@@ -89,7 +89,7 @@ it('routes EPUB previews and imports through the dedicated extractor', async () 
 
   expect(showOpenDialog).toHaveBeenCalledWith(
     expect.objectContaining({
-      filters: [{ extensions: ['md', 'markdown', 'html', 'htm', 'txt', 'epub', 'pdf'], name: 'Markdown / HTML / Text / EPUB / PDF' }],
+      filters: [{ extensions: ['md', 'markdown', 'html', 'htm', 'txt', 'epub', 'pdf', 'zip'], name: 'Markdown / HTML / Text / EPUB / PDF / ZIP' }],
       properties: ['openFile', 'multiSelections']
     })
   );

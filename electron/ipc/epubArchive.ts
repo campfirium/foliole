@@ -1,8 +1,8 @@
 import { open } from 'node:fs/promises';
 
-import { readEpubArchiveIndex as readIndex } from '../../lib/core/import/epub/epubArchive.js';
+import { readEpubArchiveIndex as readIndex, type ZipNameDecoder } from '../../lib/core/import/epub/epubArchive.js';
 export type { EpubZipEntry } from '../../lib/core/import/epub/epubArchive.js';
-export async function readEpubArchiveIndex(filePath: string) {
+export async function readEpubArchiveIndex(filePath: string, decodeName?: ZipNameDecoder) {
   const file = await open(filePath, 'r');
   try {
     return await readIndex({ size: (await file.stat()).size, async read(offset, length) {
@@ -14,6 +14,6 @@ export async function readEpubArchiveIndex(filePath: string) {
         done += result.bytesRead;
       }
       return bytes;
-    } });
+    } }, decodeName);
   } finally { await file.close(); }
 }

@@ -8,8 +8,11 @@ import { loadExternalSearchFolders } from './externalSearchFolders.js';
 /** Beyond this a bare file name cannot be proven unique at a bounded cost, so it is left missing. */
 const FOLDER_INDEX_ENTRY_LIMIT = 20_000;
 
-export type LocalImageLocation = { status: 'found' | 'missing'; sourcePath: string }
-  | { status: 'ambiguous'; sourcePath: string } | { status: 'unresolvable' };
+/** `label` names the image to the user when `sourcePath` is a temporary copy. */
+export type LocalImageLocation = { status: 'found'; sourcePath: string; label?: string }
+  | { status: 'ambiguous'; sourcePath: string } | { status: 'missing'; sourcePath: string }
+  | { status: 'unresolvable' };
+export type LocalImageLocator = (destination: string, syntax: 'markdown' | 'obsidian') => LocalImageLocation;
 
 function isAbsoluteLocalPath(destination: string) {
   return path.isAbsolute(destination) || path.posix.isAbsolute(destination) || path.win32.isAbsolute(destination);
@@ -24,7 +27,7 @@ function decodeMarkdownPath(destination: string) {
 }
 
 /** The path as written comes first; looser readings only apply when it names no file. */
-function readPathSpellings(destination: string) {
+export function readPathSpellings(destination: string) {
   if (/^file:/i.test(destination)) {
     try { return [fileURLToPath(destination)]; } catch { return [destination]; }
   }
@@ -55,11 +58,11 @@ function indexFolderFiles(rootPath: string) {
 }
 
 /** Locates the images of one imported document; its folder is listed at most once. */
-export function createLocalImageLocator(sourceLocator: string) {
+export function createLocalImageLocator(sourceLocator: string): LocalImageLocator {
   const hasSource = Boolean(sourceLocator.trim());
   let folderIndex: Map<string, string[]> | null = null;
 
-  return (destination: string, syntax: 'markdown' | 'obsidian'): LocalImageLocation => {
+  return (destination, syntax) => {
     const spellings = readPathSpellings(destination);
     const attachmentRoot = resolveExternalSearchFolder(sourceLocator, loadExternalSearchFolders())
       ?.attachment_root_path?.trim();

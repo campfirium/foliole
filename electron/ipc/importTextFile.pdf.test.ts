@@ -85,7 +85,7 @@ it('supports selecting and importing PDF files through the manual import flow', 
   });
 
   expect(showOpenDialog).toHaveBeenCalledWith({
-    filters: [{ extensions: ['md', 'markdown', 'html', 'htm', 'txt', 'epub', 'pdf'], name: 'Markdown / HTML / Text / EPUB / PDF' }],
+    filters: [{ extensions: ['md', 'markdown', 'html', 'htm', 'txt', 'epub', 'pdf', 'zip'], name: 'Markdown / HTML / Text / EPUB / PDF / ZIP' }],
     properties: ['openFile', 'multiSelections']
   });
   expect(runPreparedImport).toHaveBeenCalledWith(

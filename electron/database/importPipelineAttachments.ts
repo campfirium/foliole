@@ -9,7 +9,7 @@ import { prepareCanonicalImageAttachment } from '../attachments/importImageAttac
 import { resolveAttachmentStoragePath } from '../attachments/resourceResolver.js';
 
 import { openDatabaseConnection } from './connection.js';
-import type { createLocalImageLocator } from './importImageSourcePaths.js';
+import type { LocalImageLocator } from './importImageSourcePaths.js';
 import { replaceNodePdfResourceReference } from './nodeResources.js';
 import { enqueuePdfAttachmentIndexing, markPdfAttachmentIndexPending } from './pdfIndexing.js';
 
@@ -33,14 +33,13 @@ export function persistAttachmentFile(storagePath: string, bytes: Uint8Array) {
   return true;
 }
 
-function importLocalImageAttachment(nodeId: string, sourcePath: string) {
-  if (!fs.existsSync(sourcePath)) return { message: `Missing local image: ${sourcePath}`, status: 'error' as const };
+function importLocalImageAttachment(nodeId: string, sourcePath: string, label = sourcePath) {
   let createdFile = false;
   let storagePath = '';
   try {
     const sourceBytes = fs.readFileSync(sourcePath);
     const prepared = prepareCanonicalImageAttachment(sourceBytes);
-    if (!prepared) return { message: `Unsupported local image: ${sourcePath}`, status: 'error' as const };
+    if (!prepared) return { message: `Unsupported local image: ${label}`, status: 'error' as const };
     storagePath = resolveAttachmentStoragePath(prepared.hash, undefined, prepared.mimeType);
     createdFile = persistAttachmentFile(storagePath, sourceBytes);
     openDatabaseConnection().driver.execute(FRAMED_SYNC_RESOURCE_AVAILABILITY_SQL, [prepared.hash, 1]);
@@ -49,21 +48,21 @@ function importLocalImageAttachment(nodeId: string, sourcePath: string) {
       const row = driver.queryOne<{ resource_references: string }>('SELECT resource_references FROM nodes WHERE id = ?', [nodeId]);
       if (!row) throw new Error('image_import_node_unavailable');
       driver.execute('UPDATE nodes SET resource_references = ?, sync_dirty = 1 WHERE id = ?',
-        [upsertNodeResourceReference(row.resource_references, { storage_key: prepared.storageKey, original_name: path.basename(sourcePath), role: IMAGE_ATTACHMENT_ROLE }), nodeId]);
+        [upsertNodeResourceReference(row.resource_references, { storage_key: prepared.storageKey, original_name: path.basename(label), role: IMAGE_ATTACHMENT_ROLE }), nodeId]);
     });
     return {
-      attachmentId: prepared.hash, mimeType: prepared.mimeType, originalName: path.basename(sourcePath),
+      attachmentId: prepared.hash, mimeType: prepared.mimeType, originalName: path.basename(label),
       status: 'imported' as const, storageKey: prepared.storageKey
     };
   } catch {
     if (createdFile && storagePath) fs.rmSync(storagePath, { force: true });
-    return { message: `Local image unavailable: ${sourcePath}`, status: 'error' as const };
+    return { message: `Local image unavailable: ${label}`, status: 'error' as const };
   }
 }
 
 export function importMarkdownImageAttachment(input: {
   destination: string;
-  locate: ReturnType<typeof createLocalImageLocator>;
+  locate: LocalImageLocator;
   nodeId: string;
   syntax: 'markdown' | 'obsidian';
 }) {
@@ -73,7 +72,10 @@ export function importMarkdownImageAttachment(input: {
   if (location.status === 'ambiguous') {
     return { message: `Ambiguous local image name: ${location.sourcePath}`, status: 'error' as const };
   }
-  return importLocalImageAttachment(input.nodeId, location.sourcePath);
+  if (location.status === 'missing') {
+    return { message: `Missing local image: ${location.sourcePath}`, status: 'error' as const };
+  }
+  return importLocalImageAttachment(input.nodeId, location.sourcePath, location.label);
 }
 
 export function importPdfSourceAttachment(nodeId: string, sourcePath: string) {

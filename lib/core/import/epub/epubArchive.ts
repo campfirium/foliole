@@ -88,14 +88,19 @@ function readEntrySizes(header: Uint8Array, extra: Uint8Array) {
   return { size, compressedSize, localOffset };
 }
 
-async function readEntry(file: EpubArchiveReader, offset: number, end: number, dataEnd: number) {
+export type ZipNameDecoder = (bytes: Uint8Array, source: { madeOnUnix: boolean; utf8Flagged: boolean }) => string;
+const decodeUtf8Name: ZipNameDecoder = bytes => new TextDecoder().decode(bytes);
+
+async function readEntry(file: EpubArchiveReader, offset: number, end: number, dataEnd: number,
+  decodeName: ZipNameDecoder) {
   const header = await readAt(file, offset, 46, end);
   if (u32(header, 0) !== 0x02014b50) throw new Error('EPUB import failed: invalid ZIP directory entry');
   const nameLength = u16(header, 28);
   const extraLength = u16(header, 30);
   const commentLength = u16(header, 32);
   const variable = await readAt(file, offset + 46, nameLength + extraLength + commentLength, end);
-  const name = new TextDecoder().decode(variable.subarray(0, nameLength)).replace(/\\/g, '/').replace(/^\.\//, '');
+  const name = decodeName(variable.subarray(0, nameLength),
+    { madeOnUnix: u16(header, 4) >> 8 === 3, utf8Flagged: Boolean(u16(header, 8) & 0x800) }).replace(/\\/g, '/').replace(/^\.\//, '');
   const { size, compressedSize, localOffset } = readEntrySizes(header, variable.subarray(nameLength, nameLength + extraLength));
   const local = await readAt(file, localOffset, 30, dataEnd);
   const method = u16(header, 10);
@@ -110,12 +115,12 @@ async function readEntry(file: EpubArchiveReader, offset: number, end: number, d
   } };
 }
 
-export async function readEpubArchiveIndex(file: EpubArchiveReader) {
+export async function readEpubArchiveIndex(file: EpubArchiveReader, decodeName = decodeUtf8Name) {
   const directory = await readDirectory(file, file.size);
   const entries = new Map<string, EpubZipEntry>();
   let offset = directory.offset;
   for (let index = 0; index < directory.count; index++) {
-    const result = await readEntry(file, offset, directory.end, directory.offset);
+    const result = await readEntry(file, offset, directory.end, directory.offset, decodeName);
     offset = result.next;
     if (result.name && !result.name.endsWith('/')) entries.set(result.name, result.entry);
   }

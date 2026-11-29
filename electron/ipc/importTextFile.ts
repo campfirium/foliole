@@ -30,6 +30,7 @@ import {
   resolveImportNodeTitleStrategy,
   resolveSingleFileImportSource
 } from './importSourcePipeline.js';
+import { isZipImportPath, runZipImport } from './zipImport.js';
 
 export function toNativeTextImportResult(record: PersistedImportRecord): NativeTextImportResult {
   return {
@@ -49,18 +50,23 @@ export function toNativeTextImportResult(record: PersistedImportRecord): NativeT
   };
 }
 
-function getImportFileDialogOptions() {
+const SOURCE_FILE_FILTER = { name: 'Markdown / HTML / Text / EPUB / PDF',
+  extensions: ['md', 'markdown', 'html', 'htm', 'txt', 'epub', 'pdf'] };
+const IMPORT_FILE_FILTER = { name: 'Markdown / HTML / Text / EPUB / PDF / ZIP',
+  extensions: [...SOURCE_FILE_FILTER.extensions, 'zip'] };
+
+function getImportFileDialogOptions(filter: typeof SOURCE_FILE_FILTER) {
   return {
-    filters: [{ name: 'Markdown / HTML / Text / EPUB / PDF', extensions: ['md', 'markdown', 'html', 'htm', 'txt', 'epub', 'pdf'] }],
+    filters: [filter],
     properties: ['openFile', 'multiSelections'],
     ...(shouldRequestSecurityScopedBookmarks() ? { securityScopedBookmarks: true } : {})
   } satisfies OpenDialogOptions;
 }
 
-async function selectImportFilePaths(window?: BrowserWindow | null) {
+async function selectImportFilePaths(window?: BrowserWindow | null, filter = IMPORT_FILE_FILTER) {
   const selection = window
-    ? await dialog.showOpenDialog(window, getImportFileDialogOptions())
-    : await dialog.showOpenDialog(getImportFileDialogOptions());
+    ? await dialog.showOpenDialog(window, getImportFileDialogOptions(filter))
+    : await dialog.showOpenDialog(getImportFileDialogOptions(filter));
 
   if (selection.canceled || selection.filePaths.length === 0) {
     return null;
@@ -71,7 +77,7 @@ async function selectImportFilePaths(window?: BrowserWindow | null) {
 }
 
 export async function selectImportFilePath(window?: BrowserWindow | null) {
-  const filePaths = await selectImportFilePaths(window);
+  const filePaths = await selectImportFilePaths(window, SOURCE_FILE_FILTER);
   return filePaths?.[0] ?? null;
 }
 
@@ -120,6 +126,32 @@ export async function runImportForFilePath(filePath: string, args?: NativeTextIm
   }
 }
 
+/** A package yields one result per Markdown file, or a single failure for the whole package. */
+async function runImportResultsForFilePath(filePath: string, args?: NativeTextImportArgs) {
+  if (!isZipImportPath(filePath)) return [await runImportForFilePath(filePath, args)];
+  const options = {
+    highlightPolicy: resolveImportHighlightPolicy(args),
+    sourceTrackingMode: 'untracked' as const,
+    ...importTargetParentNodeProps(args),
+    titleStrategy: resolveImportNodeTitleStrategy(args)
+  };
+  try {
+    return (await runZipImport(filePath, options)).map(toNativeTextImportResult);
+  } catch (error) {
+    const failureReason = error instanceof Error ? error.message : 'Unknown import failure';
+    logMainProcessOperationFailure('import_file', { source_kind: 'markdown' }, error, 'Import failed');
+    return [toNativeTextImportResult(
+      await runWithDatabaseConnectionOwner(() => recordPreparedImportFailure(
+        buildPreparedImportRecord(
+          { filePath, kind: 'markdown', sourceName: path.basename(filePath) },
+          { ...options, content: '', importedAt: new Date().toISOString() }
+        ),
+        failureReason
+      ))
+    )];
+  }
+}
+
 export function runImportForMirrorDocument(documentId: string, args?: NativeTextImportArgs) {
   return runWithDatabaseConnectionOwner(() => {
     const source = loadExternalSearchMirrorImportSource(documentId);
@@ -147,6 +179,10 @@ export async function selectImportTextFile(window?: BrowserWindow | null): Promi
   }
   const files: NativeImportedTextFile[] = [];
   for (const filePath of filePaths) {
+    if (isZipImportPath(filePath)) {
+      files.push({ content: '', file_name: path.basename(filePath), file_path: filePath, kind: 'markdown' });
+      continue;
+    }
     const source = resolveSingleFileImportSource(filePath);
     const preview = source.kind === 'epub' ? await loadEpubPreview(source) : null;
     files.push({
@@ -164,26 +200,24 @@ export async function runTextFileImport(
   window?: BrowserWindow | null,
   args?: NativeTextImportArgs
 ): Promise<NativeTextImportResult | null> {
-  if (typeof args?.file_path === 'string' && args.file_path.trim()) {
-    const filePath = await assertAuthorizedImportFilePath(args.file_path);
-    const imported = await runImportForFilePath(filePath, args);
-    const result = await runWithDatabaseConnectionOwner(() => withTextImportNodeMutationPatch(imported));
+  const requestedPath = typeof args?.file_path === 'string' && args.file_path.trim() ? args.file_path : null;
+  const filePaths = requestedPath
+    ? [await assertAuthorizedImportFilePath(requestedPath)]
+    : await selectImportFilePaths(window);
+  if (!filePaths?.length) {
+    return null;
+  }
+  const results: NativeTextImportResult[] = [];
+  for (const filePath of filePaths) {
+    results.push(...await runImportResultsForFilePath(filePath, args));
+  }
+  const lastResult = results.at(-1) ?? null;
+  if (requestedPath && results.length === 1) {
+    const result = await runWithDatabaseConnectionOwner(() => withTextImportNodeMutationPatch(lastResult));
     if (result?.import_id) {
       notifyManagedInboxUpdated(result.import_id, result.node_mutation_patch);
     }
     return result;
-  }
-  const filePaths = await selectImportFilePaths(window);
-  if (!filePaths?.length) {
-    return null;
-  }
-  let lastResult: NativeTextImportResult | null = null;
-  const results: NativeTextImportResult[] = [];
-  for (const filePath of filePaths) {
-    lastResult = await runImportForFilePath(filePath, args);
-    if (lastResult) {
-      results.push(lastResult);
-    }
   }
   return runWithDatabaseConnectionOwner(() => {
     if (!lastResult?.import_id) return withTextImportNodeMutationPatch(lastResult);
