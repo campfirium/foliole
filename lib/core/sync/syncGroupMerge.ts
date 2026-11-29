@@ -3,12 +3,15 @@ import { SYNC_GROUP_COMPLETED_ADOPTION_KEY, type SyncGroupLocalAdoption } from '
 import { reclaimTombstoneStatements } from './syncHistoryCollectionSql.js';
 
 export const SYNC_GROUP_MERGE_KEY = 'sync_group_merge';
+export const SYNC_GROUP_MERGE_RECOVERED_INDEX_KEY = 'sync_group_merge_recovered_index';
 /** Permanent deletions this library made before joining; a merge must not carry them into the group. */
 export const SYNC_GROUP_MERGE_TOMBSTONES_SQL = `SELECT node_id FROM node_sync_tombstones tomb
   WHERE NOT EXISTS (SELECT 1 FROM nodes WHERE id = tomb.node_id) ORDER BY node_id`;
 
 /** One row per node held when this device merged; the value names the copy that kept it, once needed. */
 export const SYNC_GROUP_MERGE_NODE_PREFIX = 'sync_group_merge_node:';
+/** One row per node this device had permanently deleted before merging, in case the group still has it. */
+export const SYNC_GROUP_MERGE_DISCARDED_PREFIX = 'sync_group_merge_discarded:';
 
 /** Devices set their clocks automatically; this only absorbs their remaining difference. */
 export const SYNC_GROUP_MERGE_CLOCK_MARGIN_MS = 10 * 60 * 1000;
@@ -29,7 +32,7 @@ export async function loadActiveSyncGroupMerge(db: DbPort) {
     "SELECT group_id FROM sync_group_local_state WHERE singleton_id = 1 AND state = 'active'");
   if (!local) return null;
   return {
-    libraryEpoch: (JSON.parse(ledger.value) as { libraryEpoch: string }).libraryEpoch,
+    ...(JSON.parse(ledger.value) as { libraryEpoch: string; recoveredIndexTitle: string }),
     predates: (at: string) => predatesSyncGroupMerge(ledger.value, local.group_id, at)
   };
 }
@@ -52,6 +55,7 @@ const DELETION_BATCH = 500;
  */
 export function syncGroupMergeStatements(input: {
   adoption: SyncGroupLocalAdoption; committedAt: string; discardedNodeIds: readonly string[];
+  recoveredIndexTitle: string;
 }): { sql: string; params: DbParams }[] {
   const { adoption, committedAt } = input;
   const discarded = [...input.discardedNodeIds];
@@ -70,8 +74,15 @@ export function syncGroupMergeStatements(input: {
     { sql: `INSERT INTO sync_group_metadata (key, value, updated_at)
       SELECT '${SYNC_GROUP_MERGE_NODE_PREFIX}' || id, '', ? FROM nodes WHERE ${SYNC_GROUP_MERGE_FIXED_NODES_SQL}`,
       params: [committedAt] },
+    { sql: `DELETE FROM sync_group_metadata WHERE key >= '${SYNC_GROUP_MERGE_DISCARDED_PREFIX}'
+      AND key < 'sync_group_merge_discarded;'`, params: [] },
+    { sql: `INSERT INTO sync_group_metadata (key, value, updated_at)
+      SELECT '${SYNC_GROUP_MERGE_DISCARDED_PREFIX}' || value, '', ? FROM json_each(?)`,
+      params: [committedAt, JSON.stringify(discarded)] },
+    { sql: `DELETE FROM sync_group_metadata WHERE key = '${SYNC_GROUP_MERGE_RECOVERED_INDEX_KEY}'`, params: [] },
     { sql: SAVE_METADATA_SQL, params: [SYNC_GROUP_COMPLETED_ADOPTION_KEY, JSON.stringify(adoption), committedAt] },
     { sql: SAVE_METADATA_SQL, params: [SYNC_GROUP_MERGE_KEY, JSON.stringify({ groupId: adoption.groupId,
-      libraryEpoch: adoption.libraryEpoch, committedAt, discardedNodeIds: discarded }), committedAt] }
+      libraryEpoch: adoption.libraryEpoch, committedAt, recoveredIndexTitle: input.recoveredIndexTitle }),
+      committedAt] }
   ];
 }

@@ -1,4 +1,5 @@
 import { forgetDepartedExternalFoldersWithDbPort } from '../../../../../lib/core/database/externalFolderRetirement';
+import { syncGroupMergeRecoveredIndexTitle } from '../../../../../lib/core/localization/syncGroupMergeRecoveredIndexTitle';
 import type { DbPort, DbRow } from '../../../../../lib/core/sync/dbPort';
 import { beginSyncGroupLocalAdoption, SYNC_GROUP_LOCAL_ADOPTION_KEY, type SyncGroupLocalAdoption } from '../../../../../lib/core/sync/syncGroupLocalAdoption';
 import { SYNC_GROUP_MERGE_TOMBSTONES_SQL, syncGroupMergeStatements } from '../../../../../lib/core/sync/syncGroupMerge';
@@ -8,6 +9,7 @@ import type { SyncGroupLibraryFacts, SyncGroupPayload } from '../../../../../lib
 import { parseSyncGroupJoinMode, type SyncGroupJoinMode } from '../../../../../lib/platform/syncGroupJoinMode';
 import { syncGroupRemovingEntries, syncGroupDisplayDeviceNames } from '../../../../../lib/platform/syncGroupRemovalModel';
 import type { SyncGroupDeviceIdentity } from '../../../../../lib/platform/syncGroupUnifiedContract';
+import { getStoredAppLocale } from '../../../localization/appLanguage';
 import { createCompanionUuid } from '../../companionUuid';
 import { getIosCompanionDatabaseOwner } from '../runtime/iosCompanionDatabaseBootstrap';
 
@@ -97,7 +99,8 @@ export function joinCompanionSyncGroup(args: {
 async function beginSyncGroupMerge(tx: DbPort, adoption: SyncGroupLocalAdoption, committedAt: string) {
   const discardedNodeIds = (await tx.query<{ node_id: string }>(SYNC_GROUP_MERGE_TOMBSTONES_SQL))
     .map((row) => row.node_id);
-  for (const statement of syncGroupMergeStatements({ adoption, committedAt, discardedNodeIds })) {
+  const recoveredIndexTitle = syncGroupMergeRecoveredIndexTitle(getStoredAppLocale(), committedAt);
+  for (const statement of syncGroupMergeStatements({ adoption, committedAt, discardedNodeIds, recoveredIndexTitle })) {
     await tx.run(statement.sql, statement.params);
   }
 }

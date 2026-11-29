@@ -35,7 +35,7 @@ it.each([
   const adoption = { groupId: 'group-1', libraryEpoch: 'merge-epoch', endpointUrl: 'http://provider.local',
     providerDeviceId: identities[0]!.identity_key, providerDeviceName: '0', providerPlatform: 'desktop' };
   for (const statement of syncGroupMergeStatements({ adoption, committedAt: new Date().toISOString(),
-    discardedNodeIds: [] })) joining.prepare(statement.sql).run(...statement.params as unknown[]);
+    discardedNodeIds: [], recoveredIndexTitle: 'Recovered' })) joining.prepare(statement.sql).run(...statement.params as unknown[]);
   const result = applyDesktopSyncGroupMemberState(fromProvider, identities[0]!.identity_key);
 
   expect(result.state.restore).toMatchObject({ applied, event: { restore_id: 'restore-1' } });

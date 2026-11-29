@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { syncGroupMergeRecoveredIndexTitle } from '../../lib/core/localization/syncGroupMergeRecoveredIndexTitle.js';
 import { SYNC_GROUP_LOCAL_ADOPTION_KEY, type SyncGroupLocalAdoption } from '../../lib/core/sync/syncGroupLocalAdoption.js';
 import { SYNC_GROUP_MERGE_TOMBSTONES_SQL, syncGroupMergeStatements } from '../../lib/core/sync/syncGroupMerge.js';
 import type { SyncGroupJoinGroupInfo } from '../../lib/platform/syncGroupJoinContract.js';
@@ -8,6 +9,7 @@ import { openDatabaseConnection } from '../database/connection.js';
 import { publishBackupRestoreEvent } from '../database/syncGroupBackupRestore.js';
 import { joinDesktopSyncGroup } from '../database/syncGroupStore.js';
 import { loadDesktopDeviceIdentity } from '../deviceAnchorStore.js';
+import { resolveRuntimeSystemAppLocale } from '../runtimeSystemLanguage.js';
 
 import { resolveDesktopHostName, resolveDesktopPlatformLabel } from './companionLanPayloads.js';
 import { saveDesktopSyncGroupPendingJoin, type DesktopSyncGroupPendingJoin } from './desktopSyncGroupJoinState.js';
@@ -27,7 +29,9 @@ export async function commitDesktopSyncGroupJoin(pending: DesktopSyncGroupPendin
     if (mode === 'merge') {
       const discardedNodeIds = tx.queryAll<{ node_id: string }>(SYNC_GROUP_MERGE_TOMBSTONES_SQL)
         .map((row) => row.node_id);
-      for (const statement of syncGroupMergeStatements({ discardedNodeIds, committedAt: new Date().toISOString(),
+      const committedAt = new Date().toISOString();
+      for (const statement of syncGroupMergeStatements({ discardedNodeIds, committedAt,
+        recoveredIndexTitle: syncGroupMergeRecoveredIndexTitle(resolveRuntimeSystemAppLocale(), committedAt),
         adoption: adoptionFor(pending, info.group_id, `merge-${randomUUID()}`) })) {
         tx.execute(statement.sql, statement.params);
       }

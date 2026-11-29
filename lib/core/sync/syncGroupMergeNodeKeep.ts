@@ -64,7 +64,7 @@ async function mergeEpochFor(tx: DbPort, nodeId: string, deletedAt: string) {
   return merge?.predates(deletedAt) ? merge.libraryEpoch : null;
 }
 
-async function loadLocalHostName(tx: DbPort) {
+export async function loadLocalHostName(tx: DbPort) {
   const [phone] = await tx.query("SELECT 1 AS value FROM sqlite_master WHERE type = 'table' AND name = 'companion_meta'");
   const [row] = await tx.query<{ value: string }>(phone
     ? "SELECT value FROM companion_meta WHERE key = 'host_name'"
@@ -73,13 +73,13 @@ async function loadLocalHostName(tx: DbPort) {
   return row.value;
 }
 
-function uuidFrom(seed: string) {
+export function uuidFrom(seed: string) {
   const hex = hashText(seed);
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20, 32)].join('-');
 }
 
 /** A new version of `source` carrying `snapshot`, authored by this device. */
-function localRecord(keep: Keep, source: NativeSyncNodeRecord, snapshot: NativeSyncNodeRecord['snapshot'],
+export function localRecord(keep: Pick<Keep, 'hostName' | 'now'>, source: NativeSyncNodeRecord, snapshot: NativeSyncNodeRecord['snapshot'],
   parentVersionId: string | null): NativeSyncNodeRecord {
   const body = source.body_text ?? source.snapshot.content ?? '';
   const content = { ...snapshot, content: body };
@@ -104,7 +104,7 @@ function localRecord(keep: Keep, source: NativeSyncNodeRecord, snapshot: NativeS
   };
 }
 
-async function writeVersion(keep: Keep, record: NativeSyncNodeRecord) {
+export async function writeVersion(keep: Pick<Keep, 'tx' | 'index'>, record: NativeSyncNodeRecord) {
   const applied = await applySyncNodesWithDbPort(keep.tx, [record], {
     enqueueSearchInvalidations: keep.index, includeAlreadyApplied: true, operation: 'local_mutation'
   });

@@ -2,14 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { resolveRegisteredAppLocale, type RegisteredAppLocale } from '../lib/core/localization/appLocaleRegistry.js';
-import { readPrimaryLanguage } from '../lib/core/localization/systemLanguage.js';
+import type { RegisteredAppLocale } from '../lib/core/localization/appLocaleRegistry.js';
 
 import { seedPendingGuidedSample } from './database/guidedSampleLibrarySeed.js';
 import { appendMainProcessDiagnosticLog } from './diagnostics/mainProcessDiagnostics.js';
 import { scheduleMirrorSync } from './mirror/mirrorSyncScheduler.js';
 import { resolveRendererIndexPath } from './runtimePaths.js';
-import { RUNTIME_SYSTEM_LANGUAGE_ENV_KEY } from './runtimeSystemLanguage.js';
+import { resolveRuntimeSystemAppLocale } from './runtimeSystemLanguage.js';
 
 const GUIDED_SAMPLE_ASSET_DIRNAME = 'guided-sample-assets';
 
@@ -18,8 +17,7 @@ export function resolveGuidedSampleSeedLocale(env: NodeJS.ProcessEnv = process.e
   const override = env.FOLIOLE_GUIDED_SAMPLE_LOCALE?.trim();
   if (override === 'en-US') return 'en';
   if (override === 'zh-CN') return 'zh-Hans';
-  const systemLanguage = env[RUNTIME_SYSTEM_LANGUAGE_ENV_KEY]?.trim();
-  return (systemLanguage ? resolveRegisteredAppLocale(readPrimaryLanguage([systemLanguage])) : null) ?? 'en';
+  return resolveRuntimeSystemAppLocale(env);
 }
 
 /** The assets beside the renderer the window loads, then the source copy used by dev runs. */

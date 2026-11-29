@@ -4,6 +4,7 @@ import type { DbPort } from './dbPort.js';
 import { collectNodeVersionPayloads } from './nodeVersionPayloadCollector.js';
 import { reviveDeletedFoldersForLaterChildren } from './syncFolderChildRevival.js';
 import { resolveFolderSourceConflict } from './syncFolderResolution.js';
+import { collectMergeRecoveredNodes } from './syncGroupMergeRecoveredIndex.js';
 import { captureMergedTrashState, keepMergedNodesOutOfTrash } from './syncGroupMergeTrash.js';
 import { resolveItemSourceConflict } from './syncItemResolution.js';
 import { applySyncNodeSourceWithDbPort, type ApplySyncNodesWithDbPortOptions } from './syncNodeApplyExecutor.js';
@@ -64,6 +65,7 @@ async function convergeNodeSource<M extends SyncNodeRecordMetadata>(port: DbPort
     port, records, new Set([...result.appliedIds, ...resolvedNodeIds])
   );
   revivedIds.push(...await keepMergedNodesOutOfTrash(port, trashState, records));
+  revivedIds.push(...await collectMergeRecoveredNodes(port, trashState?.merge, records, revivedIds));
   if (options.collectVersionPayloads !== false) for (const nodeId of new Set(records.map(record => record.object_id))) {
     await collectNodeVersionPayloads(port, nodeId, Number.MAX_SAFE_INTEGER);
   }

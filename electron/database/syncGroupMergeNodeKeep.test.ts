@@ -60,7 +60,7 @@ function merge(device: Peer) {
   const adoption = { groupId: 'group', libraryEpoch: 'merge-epoch', endpointUrl: 'http://provider.local',
     providerDeviceId: 'provider', providerDeviceName: 'group', providerPlatform: 'desktop' };
   for (const statement of syncGroupMergeStatements({ adoption, committedAt: new Date().toISOString(),
-    discardedNodeIds: [] })) device.db.prepare(statement.sql).run(...statement.params as unknown[]);
+    discardedNodeIds: [], recoveredIndexTitle: 'Recovered' })) device.db.prepare(statement.sql).run(...statement.params as unknown[]);
 }
 
 function receive(device: Peer, records: Awaited<ReturnType<typeof groupDeletions>>,
