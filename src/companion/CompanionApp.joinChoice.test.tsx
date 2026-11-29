@@ -20,7 +20,7 @@ it('hosts the real join mode choice and allows cancellation without a selection'
   let choice!: ReturnType<typeof chooseSyncGroupJoinMode>;
   act(() => { choice = chooseSyncGroupJoinMode(t, 'Home Library'); });
   expect(await screen.findByRole('dialog')).toHaveTextContent('Join sync group');
-  expect(screen.queryByRole('button', { name: 'Merge data' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Merge both sets of data' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /overwrite this device/ })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /overwrite the entire group/ })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -33,6 +33,12 @@ function startChoice() {
   act(() => { choice = chooseSyncGroupJoinMode(t, 'Home Library'); });
   return () => choice;
 }
+
+it('returns merge without extra confirmation', async () => {
+  const choice = startChoice();
+  fireEvent.click(await screen.findByRole('button', { name: 'Merge both sets of data' }));
+  await expect(choice()).resolves.toBe('merge');
+});
 
 it('returns use-group without extra confirmation', async () => {
   const choice = startChoice();
@@ -83,11 +89,13 @@ it.each(['first', 'final'])('cancels the overwrite when the %s confirmation is d
   await expect(choice()).resolves.toBeNull();
 });
 
-it('offers only the group data on a phone', async () => {
+it('offers merge and the group data on a phone', async () => {
   render(<CompanionApp />);
   let choice!: ReturnType<typeof chooseSyncGroupJoinMode>;
   act(() => { choice = chooseSyncGroupJoinMode(t, 'Home Library', { allowOverwrite: false }); });
-  expect(await screen.findByRole('dialog')).toHaveTextContent('This device’s data will be replaced');
+  expect(await screen.findByRole('dialog')).toHaveTextContent('Merging keeps the data from both sides');
+  expect(screen.getByRole('dialog')).not.toHaveTextContent('backed up');
+  expect(screen.getByRole('button', { name: 'Merge both sets of data' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Other options' })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: /overwrite this device/ }));
   await expect(choice).resolves.toBe('use-group');

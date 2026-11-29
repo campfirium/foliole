@@ -69,7 +69,7 @@ async function bindReturnRoute(provider: DesktopSession, joining: DesktopSession
   }, `http://127.0.0.1:${port}`);
 }
 
-for (const mode of ['overwrite', 'use-group']) {
+for (const mode of ['merge', 'overwrite', 'use-group']) {
   test(`chooses ${mode} before joining and applying group data`, async ({ desktopSession }, info) => {
     const provider = await launchDesktopSession({ env: { ...process.env,
       FOLIOLE_ELECTRON_TEST_STATE_ROOT: info.outputPath('provider'),
@@ -86,20 +86,35 @@ for (const mode of ['overwrite', 'use-group']) {
       await settings.getByRole('button', { name: /^(Join|加入)$/ }).click();
       const choice = desktopSession.firstWindow.getByRole('dialog', { name: /^(Join sync group|加入同步组)$/ });
       await expect(choice).toBeVisible();
-      await expect(choice.getByRole('button', { name: /^(Merge data|合并资料)$/ })).toHaveCount(0);
+      await expect(choice.getByRole('button', { name: /^(Merge both sets of data|合并两边资料)$/ })).toBeVisible();
       expect((await invoke<Overview>(provider, 'load_sync_group_overview')).join_requests).toEqual([]);
       await fs.mkdir('.tmp/artifacts/sync-group-join-mode', { recursive: true });
       const screenshot = await desktopSession.firstWindow.screenshot({ path: path.resolve('.tmp/artifacts/sync-group-join-mode', `${mode}.png`) });
       await info.attach('join-mode-dialog', { body: screenshot, contentType: 'image/png' });
-      await choice.getByRole('button', { name: mode === 'use-group'
-        ? /Use the sync group’s data to overwrite|用同步组资料覆盖本机/
-        : /Use this device’s data to overwrite|用本机资料覆盖整个组/ }).click();
+      if (mode === 'overwrite') await choice.getByRole('button', { name: /^(Other options|其他选项)$/ }).click();
+      await choice.getByRole('button', { name: {
+        merge: /Merge both sets of data|合并两边资料/,
+        'use-group': /Use the sync group’s data to overwrite|用同步组资料覆盖本机/,
+        overwrite: /Use this device’s data to overwrite|用本机资料覆盖整个组/
+      }[mode]! }).click();
+      if (mode === 'overwrite') {
+        const page = desktopSession.firstWindow;
+        await page.getByRole('button', { name: /^(Confirm|确认)$/ }).click();
+        const input = page.getByRole('textbox', { name: /^(Sync group name|同步组名称)$/ });
+        await input.fill((await input.getAttribute('placeholder'))!);
+        await page.getByRole('button', { name: /^(Overwrite the entire group|覆盖整个同步组)$/ }).click();
+      }
       await expect.poll(async () => (await invoke<Overview>(provider, 'load_sync_group_overview')).join_requests.length).toBe(1);
       const requestId = (await invoke<Overview>(provider, 'load_sync_group_overview')).join_requests[0]!.request_id;
       expect((await invoke<Overview>(desktopSession, 'load_sync_group_overview')).sync_group).toBeNull();
       await invoke(provider, 'accept_sync_group_join_request', { request_id: requestId });
       await expect.poll(async () => (await invoke<Overview>(desktopSession, 'load_sync_group_overview')).sync_group?.group_id).toBe(groupId);
-      if (mode === 'use-group') {
+      if (mode === 'merge') {
+        await expect.poll(() => persisted(desktopSession, remoteId), { timeout: 20000 }).toBe(true);
+        await expect.poll(() => persisted(provider, localId), { timeout: 20000 }).toBe(true);
+        expect(await persisted(desktopSession, localId)).toBe(true);
+        expect(await persisted(provider, remoteId)).toBe(true);
+      } else if (mode === 'use-group') {
         await expect.poll(() => persisted(desktopSession, remoteId), { timeout: 20000 }).toBe(true);
         expect(await persisted(desktopSession, localId)).toBe(false);
         expect(await persisted(provider, remoteId)).toBe(true);

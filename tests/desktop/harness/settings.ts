@@ -9,7 +9,7 @@ const CATEGORY_NAMES = {
   Hotkeys: /^(Hotkeys|快捷键)$/,
   Import: /^(Watched folders|监听文件夹)$/,
   ReadwiseReader: /^Readwise Reader$/,
-  Sync: /^(Sync|同步)$/,
+  Sync: /^(Sync|同步|Sync \(LAN\)|同步（局域网）)$/,
   EditorMenu: /^(Editor menu|编辑器菜单)$/,
   Typography: /^(Typography|字体与排版)$/
 } as const;

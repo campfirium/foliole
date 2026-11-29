@@ -24,8 +24,8 @@ extension FoliolePhysicalSyncGroupUITests {
         join.tap()
         XCTAssertTrue(app.buttons["Use the sync group’s data to overwrite this device"]
             .waitForExistence(timeout: 15))
-        XCTAssertFalse(app.buttons["Merge data"].exists)
-        XCTAssertTrue(app.buttons["Use this device’s data to overwrite the entire group"].exists)
+        XCTAssertTrue(app.buttons["Merge both sets of data"].exists)
+        XCTAssertFalse(app.buttons["Use this device’s data to overwrite the entire group"].exists)
         attachScreenshot(named: "Fri-join-mode-choice")
         tapButton(named: "Cancel", in: app, timeout: 15)
         XCTAssertTrue(join.waitForExistence(timeout: 15), "Cancel did not retain the discovered group.")
@@ -44,7 +44,6 @@ extension FoliolePhysicalSyncGroupUITests {
         waitForLocalNetworkDecision(allow: true)
         let groupId = requiredEnvironment("FOLIOLE_PHYSICAL_SYNC_GROUP_ID")
         tapButton(named: "Join \(groupId)", in: app, timeout: 90)
-        XCTAssertFalse(app.buttons["Merge data"].exists)
         tapButton(named: "Use the sync group’s data to overwrite this device", in: app, timeout: 30)
         XCTAssertTrue(app.staticTexts["Current Sync Group"].waitForExistence(timeout: 240),
                       "The group data was not adopted through the public join flow.")
