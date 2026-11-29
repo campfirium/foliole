@@ -51,7 +51,7 @@ async function children(id: string) {
 }
 it('imports the desktop book hierarchy, ordered chapters and embedded images, then reopens without an EPUB original', async () => {
   const result = await importBook();
-  if ('error' in result) throw new Error(result.error);
+  if (!('nodeId' in result)) throw new Error('Import failed');
   expect(await loadCompanionWorkspaceNode(result.nodeId)).toMatchObject({ title: 'Pocket Book',
     openingText: expect.stringContaining('First chapter body.'),
     resourceReferences: [{ storage_key: imageKey, original_name: 'cover.png', role: 'image' }] });
@@ -137,7 +137,7 @@ it('does not save any chapters when cancellation happens while publishing book i
 
 it('creates independent roots and chapters when the same book is selected again', async () => {
   const first = await importBook(); const second = await importBook();
-  if ('error' in first || 'error' in second) throw new Error('Book import failed');
+  if (!('nodeId' in first) || !('nodeId' in second)) throw new Error('Book import failed');
   expect(first.nodeId).not.toBe(second.nodeId);
   const firstPart = (await children(first.nodeId))[0]!; const secondPart = (await children(second.nodeId))[0]!;
   expect(firstPart.id).not.toBe(secondPart.id);
@@ -157,7 +157,7 @@ it.each(['android', 'ios'])('stores inline chapter images as attachments on %s, 
   const bigKey = `${createHash('sha256').update(big).digest('hex')}.png`;
   const result = await importBook(companionEpubBook(false, false,
     `<p><img src="data:image/png;base64,${big.toString('base64')}" alt="Inline"/></p>`));
-  if ('error' in result) throw new Error(result.error);
+  if (!('nodeId' in result)) throw new Error('Import failed');
   expect(result.importWarning).toBeUndefined();
   const part = (await children(result.nodeId))[0]!;
   const section = (await children(part.id))[0]!;

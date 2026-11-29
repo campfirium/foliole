@@ -57,7 +57,7 @@ it.each(['android', 'ios'])('stores all three inline image forms as attachments 
   const body = `# Images\n\n![Big](${url(BIG_PNG)})\n\n![Linked][one]\n\n<img src="${url(HTML_PNG)}" alt="Raw">\n\n` +
     `\`\`\`\n![Sample](${url(SMALL_PNG)})\n\`\`\`\n\n[one]: ${url(REFERENCE_PNG)}\n`;
   const result = await importFile(body, 'images.md');
-  if ('error' in result) throw new Error(result.error);
+  if (!('nodeId' in result)) throw new Error('Import failed');
   expect(result.importWarning).toBeUndefined();
   const node = (await loadCompanionWorkspaceNode(result.nodeId))!;
   expect(node.content).toContain(`![Big](asset://${key(BIG_PNG)})`);
@@ -77,7 +77,7 @@ it.each(['android', 'ios'])('stores all three inline image forms as attachments 
 it.each(['notes.txt', 'page.html'])('converts inline images from %s', async name => {
   const result = await importFile(name === 'page.html'
     ? `<p>Before</p><img src="${url(BIG_PNG)}" alt="Shot">` : `Before\n\n![Shot](${url(BIG_PNG)})`, name);
-  if ('error' in result) throw new Error(result.error);
+  if (!('nodeId' in result)) throw new Error('Import failed');
   expect((await loadCompanionWorkspaceNode(result.nodeId))!.content).toContain(`![Shot](asset://${key(BIG_PNG)})`);
   expect(await published()).toEqual([key(BIG_PNG)]);
 });
@@ -92,7 +92,7 @@ it('imports the same image again without a second file', async () => {
 
 it.each(['broken.md', 'broken.txt'])('keeps an unreadable inline image in %s and reports the incomplete conversion', async name => {
   const result = await importFile('Text\n\n![Broken](data:image/png;base64,cG5n)', name);
-  if ('error' in result) throw new Error(result.error);
+  if (!('nodeId' in result)) throw new Error('Import failed');
   expect(result.importWarning).toBe('conversion');
   expect((await loadCompanionWorkspaceNode(result.nodeId))!.content).toContain('![Broken](data:image/png;base64,cG5n)');
   expect(run()).toEqual({ result_status: 'degraded', degraded_reason: 'Inline images kept as text data: 1' });
