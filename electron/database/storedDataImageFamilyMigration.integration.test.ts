@@ -11,11 +11,8 @@ vi.mock('../ipc/paths.js', () => ({ resolveAppPaths: () => ({
   app_config_dir: path.join(appRoot, 'config'), app_log_dir: path.join(appRoot, 'logs'),
   documents_dir: path.join(appRoot, 'Documents')
 }) }));
-let target: number | null = null;
-vi.mock('./storedDataImageMigrationVersion.js', () => ({ storedDataImageMigrationTarget: () => target }));
 
 import { bodyPartNodeId } from '../../lib/core/database/bodyPartitionIdentity.js';
-import { DATABASE_SCHEMA_VERSION } from '../../lib/core/database/migrations.js';
 import { writeNodeBody } from '../../lib/core/database/nodeBodyMutation.js';
 import {
   PARTITION_ANCHORS_SQL, PARTITION_SOURCE_SQL, planNodeBodyMigrationPartitions, type PartitionAnchor,
@@ -30,9 +27,10 @@ import { convertStoredDataImageContent } from '../../lib/core/import/storedDataI
 import { TEXT_BODY_MAX_BYTES, utf8ByteLength } from '../../lib/core/nodes/textBodyBudget.js';
 import { resolveDesktopHostName } from '../sync/companionLanPayloads.js';
 
-import { closeDatabaseConnection } from './connection.js';
+import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
 import { initializeDatabase } from './migrate.js';
 import { loadDesktopReadingResume, saveDesktopReadingResume } from './readingResume.js';
+import { storedDataImageMigrationTarget } from './storedDataImageMigrationVersion.js';
 
 const TINY = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+yZB8AAAAASUVORK5CYII=', 'base64');
@@ -53,7 +51,7 @@ const words = (label: string, bytes: number) => `${label} `.repeat(Math.ceil(byt
 const SECOND = image('b', 700_000);
 const BODY = `opening mark\n\n${image('a', 300_000)}\n\nmiddle mark\n\n${SECOND}\n\nclosing mark`;
 
-beforeEach(async () => { target = null; appRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-families-')); });
+beforeEach(async () => { appRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-families-')); });
 afterEach(async () => { closeDatabaseConnection(); await fs.rm(appRoot, { recursive: true, force: true }); });
 
 type Connection = ReturnType<typeof initializeDatabase>;
@@ -95,8 +93,8 @@ function quoted(connection: Connection, childId: string) {
 }
 
 function upgrade() {
+  openDatabaseConnection().sqlite.pragma(`user_version = ${storedDataImageMigrationTarget() - 1}`);
   closeDatabaseConnection();
-  target = DATABASE_SCHEMA_VERSION + 1;
   return initializeDatabase();
 }
 

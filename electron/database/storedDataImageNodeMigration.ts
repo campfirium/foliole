@@ -15,6 +15,8 @@ import { writeStoredDataImageFiles } from './storedDataImageFiles.js';
 export interface StoredDataImageMigrationInput {
   assetsDir: string;
   hostName: string;
+  /** Materials handled so far out of those found at the start. */
+  onProgress?: (done: number, total: number) => void;
 }
 
 interface NodeRow extends Record<string, unknown> {

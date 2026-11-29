@@ -110,5 +110,7 @@ export const SYNC_MODEL_SCHEMA_MIGRATIONS: NumberedSchemaMigration[] = [
   { version: 202, migrate: db => addColumnIfMissing(db, 'nodes', 'enforce_priority', 'INTEGER') },
   { version: 203, migrate: db => addColumnIfMissing(db, 'node_reading', 'history_order_at', 'TEXT') },
   { version: 204, migrate: db => db.exec(NODE_DELETED_AT_INDEX_RETIREMENT) },
-  { version: 205, migrate: migrateLocalDerivedIndexes }
+  { version: 205, migrate: migrateLocalDerivedIndexes },
+  // Marks libraries whose stored inline images were moved into attachments by the desktop data upgrade.
+  { version: 206, migrate: () => {} }
 ];

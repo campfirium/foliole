@@ -29,6 +29,7 @@ import {
 } from './managedSafetySnapshots.js';
 import { initializeDatabase } from './migrate.js';
 import { loadReadwiseHostAssignment } from './readwiseHostAssignment.js';
+import { backupNeedsStoredDataImageMigration, convertRestoredLibraryDataImages } from './restoredLibraryDataImages.js';
 import { rebuildRestoredLibrarySearchIndex } from './restoredLibrarySearchIndex.js';
 import { startSearchAliasMirror } from './searchAliasMirror.js';
 import { restoreSqliteDatabase, type SqliteRestoreResult } from './sqliteBackupRestore.js';
@@ -59,6 +60,7 @@ async function restoreBackup(sourcePath: string, restoredAt: string, choice?: Ba
     await verifySqliteDatabaseFileOffMainThread(databasePath);
     const selection = await selectBackupRestoreSync({ sourcePath, databasePath,
       targetPath, current: connection.driver, ...(choice ? { choice } : {}) });
+    const convertImages = backupNeedsStoredDataImageMigration(databasePath);
     await prepareForegroundTimeBackupCandidate(databasePath, foregroundTime, loadOrCreateDesktopHostName());
     safetySnapshot = await createManagedSafetySnapshotWithBackup({
       destinationDirectory: backupDirectory,
@@ -71,10 +73,7 @@ async function restoreBackup(sourcePath: string, restoredAt: string, choice?: Ba
     connectionClosed = true;
     const result = await replaceWithVerifiedCandidate(databasePath, targetPath, artifacts);
     replacementComplete = true;
-    const restored = initializeRestoredLibrary();
-    if (selection.snapshot) finishSyncGroupBackupRestore(restored.driver, selection.snapshot, restoredAt,
-      selection.mode === 'pause' ? 'pause' : 'overwrite');
-    else finishLocalOnlyBackupRestore(restored.driver, selection.host);
+    const restored = await finishRestoredLibrary(selection, restoredAt, convertImages);
     await rebuildRestoredLibrarySearchIndex(restored);
     reapplyBackupSettingsAfterRestore(backupSettings);
     await startSearchAliasMirror('restore');
@@ -129,6 +128,16 @@ async function finishRestoreArtifacts(artifacts: DatabaseRestoreArtifacts,
     args.snapshot?.release();
     console.error('[backup] restore outcome preserved; temporary cleanup failed', error);
   });
+}
+
+async function finishRestoredLibrary(selection: Awaited<ReturnType<typeof selectBackupRestoreSync>>,
+  restoredAt: string, convertImages: boolean) {
+  const restored = initializeRestoredLibrary();
+  if (selection.snapshot) finishSyncGroupBackupRestore(restored.driver, selection.snapshot, restoredAt,
+    selection.mode === 'pause' ? 'pause' : 'overwrite');
+  else finishLocalOnlyBackupRestore(restored.driver, selection.host);
+  if (!convertImages) return restored;
+  return convertRestoredLibraryDataImages(restored, loadOrCreateDesktopHostName(), initializeRestoredLibrary);
 }
 
 function initializeRestoredLibrary() {

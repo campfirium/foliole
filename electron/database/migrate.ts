@@ -44,6 +44,7 @@ import { ensureReadwiseSourceModeInitialized } from './readwiseSourceMode.js';
 import { cleanAbandonedRequestSyncFiles } from './requestSyncTemporaryCleanup.js';
 import { resolveRuntimeDataPaths } from './runtimeDataPaths.js';
 import { rebindStartupMemberIdentity } from './startupMemberIdentity.js';
+import { assertStoredDataImageUpgradeSpace } from './storedDataImageUpgradeSpace.js';
 import { seedInitialWorkspace } from './workspaceBootstrap.js';
 
 export { DATABASE_SCHEMA_VERSION, initializeDatabaseSchema } from '../../lib/core/database/migrations.js';
@@ -215,6 +216,8 @@ function createPreMigrationSnapshotIfNeeded(connection: ReturnType<typeof openDa
   if (currentVersion < NUMBERED_MIGRATION_BASE_VERSION || (currentVersion >= DATABASE_SCHEMA_VERSION && !retryRepair)) {
     return null;
   }
+  const { dbPath, sqlite } = connection;
+  assertStoredDataImageUpgradeSpace(sqlite, { assetsDir: resolveRuntimeDataPaths().assetsDir, dbPath, version: currentVersion });
   return createManagedSafetySnapshotForMigration({
     reason: 'pre-migration',
     sourceDatabase: connection.sqlite,

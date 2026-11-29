@@ -15,6 +15,9 @@ import { prepareLegacyAttachmentFiles } from './legacyAttachmentFiles.js';
 import { captureLegacyAttachmentTargets, migrateLegacyAttachmentReferences } from './legacyAttachmentReferenceMigration.js';
 import { migrateLegacyBodyConsistency } from './legacyBodyConsistencyMigration.js';
 import { migrateOrphanedInactiveReadingState } from './orphanedReadingStateMigration.js';
+import { migrateStoredDataImages } from './storedDataImageMigration.js';
+import { storedDataImageMigrationTarget } from './storedDataImageMigrationVersion.js';
+import { assertStoredDataImageUpgradeSpace, StoredDataImageSpaceError } from './storedDataImageUpgradeSpace.js';
 
 const require = createRequire(import.meta.url);
 const Database = require('better-sqlite3') as typeof import('better-sqlite3');
@@ -32,9 +35,30 @@ function writeVerifiedSnapshot(sqlite: InstanceType<typeof Database>, destinatio
   }
 }
 
+const reportImages = (done: number, total: number) =>
+  post({ type: 'progress', images: true, from: 0, to: total, version: done });
+
+function convertRestoredLibraryImages(sqlite: InstanceType<typeof Database>) {
+  const driver = createBetterSqlite3Driver(sqlite);
+  assertStoredDataImageUpgradeSpace(sqlite, { assetsDir: input.assetsDir, dbPath: input.dbPath,
+    version: storedDataImageMigrationTarget() - 1 });
+  initializeDatabaseSchema(sqlite, { beforeVersionCommit: () => {
+    bindParentOrderWriter(driver, loadDesktopLibraryWriterBinding(input.dbPath));
+    migrateStoredDataImages({ driver, sqlite },
+      { assetsDir: input.assetsDir, hostName: input.hostName, onProgress: reportImages });
+  } });
+}
+
 function upgrade(sqlite: InstanceType<typeof Database>) {
   const version = readUserVersion(sqlite);
+  if (input.scope === 'restored-library-images') {
+    convertRestoredLibraryImages(sqlite);
+    return version;
+  }
   if (version === 0 || version >= DATABASE_SCHEMA_VERSION) return version;
+  if (input.scope === 'library') {
+    assertStoredDataImageUpgradeSpace(sqlite, { assetsDir: input.assetsDir, dbPath: input.dbPath, version });
+  }
   if (input.snapshotPath) writeVerifiedSnapshot(sqlite, input.snapshotPath);
   const driver = createBetterSqlite3Driver(sqlite);
   const attachmentTargets = captureLegacyAttachmentTargets({ driver, sqlite });
@@ -50,7 +74,7 @@ function upgrade(sqlite: InstanceType<typeof Database>) {
       }
       bindParentOrderWriter(driver, loadDesktopLibraryWriterBinding(input.dbPath));
       runDesktopLibraryDataUpgrade({ driver, sqlite }, { assetsDir: input.assetsDir, attachmentTargets,
-        fresh: false, hostName: input.hostName, version });
+        fresh: false, hostName: input.hostName, onImageProgress: reportImages, version });
     },
     onMigrationApplied: (progress) => post({ type: 'progress', ...progress })
   });
@@ -67,7 +91,8 @@ try {
   sqlite.pragma('busy_timeout = 5000');
   post({ type: 'result', ok: true, previousVersion: upgrade(sqlite) });
 } catch (error) {
-  post({ type: 'result', ok: false, message: error instanceof Error ? error.message : String(error) });
+  post({ type: 'result', ok: false, message: error instanceof Error ? error.message : String(error),
+    retryOnMainThread: !(error instanceof StoredDataImageSpaceError) });
 } finally {
   sqlite.close();
 }

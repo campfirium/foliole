@@ -30,13 +30,13 @@ const dirty = (sqlite: Database.Database) =>
 
 describe('desktop local derived indexes (schema 205)', () => {
   it('upgrades a 204 library to the same shape a new library gets', () => {
-    expect(DATABASE_SCHEMA_VERSION).toBe(205);
+    expect(DATABASE_SCHEMA_VERSION).toBeGreaterThanOrEqual(205);
     const fresh = freshLibrary();
     const upgraded = freshLibrary();
     restorePreLocalDerivedIndexSchema(upgraded, 204);
     expect(readSchemaShape(upgraded)).not.toEqual(readSchemaShape(fresh));
     initializeDatabaseSchema(upgraded);
-    expect(upgraded.pragma('user_version', { simple: true })).toBe(205);
+    expect(upgraded.pragma('user_version', { simple: true })).toBe(DATABASE_SCHEMA_VERSION);
     expect(readSchemaShape(upgraded)).toEqual(readSchemaShape(fresh));
   });
 

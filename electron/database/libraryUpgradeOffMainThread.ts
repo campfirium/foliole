@@ -9,7 +9,7 @@ import { resolveDesktopHostName } from '../sync/companionLanPayloads.js';
 import {
   clearDatabaseConnectionUnavailable, closeDatabaseConnection, markDatabaseConnectionUnavailable, resolveDatabasePath
 } from './connection.js';
-import { runDatabaseUpgradeWorker } from './databaseUpgradeWorkerClient.js';
+import { DatabaseUpgradeWorkerError, runDatabaseUpgradeWorker } from './databaseUpgradeWorkerClient.js';
 import type { DatabaseUpgradeProgress } from './databaseUpgradeWorkerContract.js';
 import { reserveManagedMigrationSnapshot } from './managedSafetySnapshots.js';
 import { resolveRuntimeDataPaths } from './runtimeDataPaths.js';
@@ -28,8 +28,9 @@ function readStoredSchemaVersion(dbPath: string) {
 
 /**
  * Upgrade an existing library on a worker before the main connection opens it, so the window keeps
- * responding. The worker owns one schema transaction; on any failure it rolls back and the ordinary
- * main-thread initialization retries with its own snapshot, recovery and error surface.
+ * responding. The worker owns one schema transaction; on failure it rolls back and the ordinary
+ * main-thread initialization retries with its own snapshot, recovery and error surface. A failed inline
+ * image migration or missing disk space is reported instead of retried.
  */
 export async function upgradeLibraryDatabaseOffMainThread(
   onProgress: (progress: DatabaseUpgradeProgress) => void = () => undefined
@@ -58,6 +59,7 @@ export async function upgradeLibraryDatabaseOffMainThread(
   } catch (error) {
     snapshot.protection.release();
     rmSync(snapshot.destinationPath, { force: true });
+    if (error instanceof DatabaseUpgradeWorkerError && !error.retryOnMainThread) throw error;
     console.error('[database] background upgrade failed; retrying on the main connection', error);
     return 'fallback';
   } finally {

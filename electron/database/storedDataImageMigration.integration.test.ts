@@ -4,6 +4,7 @@ import { promises as fs, readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import Database from 'better-sqlite3';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 let appRoot = '';
@@ -12,25 +13,23 @@ vi.mock('../ipc/paths.js', () => ({ resolveAppPaths: () => ({
   app_config_dir: path.join(appRoot, 'config'), app_log_dir: path.join(appRoot, 'logs'),
   documents_dir: path.join(appRoot, 'Documents')
 }) }));
-let target: number | null = null;
-vi.mock('./storedDataImageMigrationVersion.js', () => ({ storedDataImageMigrationTarget: () => target }));
 
 import { bodyPartPrefix } from '../../lib/core/database/bodyPartitionIdentity.js';
-import { DATABASE_SCHEMA_VERSION } from '../../lib/core/database/migrations.js';
 import { softDeleteNodes, upsertNodeSnapshot } from '../../lib/core/database/nodeMutations.js';
 import { resolveDesktopHostName } from '../sync/companionLanPayloads.js';
 
-import { closeDatabaseConnection } from './connection.js';
+import { closeDatabaseConnection, resolveDatabasePath } from './connection.js';
 import { initializeDatabase } from './migrate.js';
 import { loadDesktopReadingResume, saveDesktopReadingResume } from './readingResume.js';
 import { resolveRuntimeDataPaths } from './runtimeDataPaths.js';
+import { storedDataImageMigrationTarget } from './storedDataImageMigrationVersion.js';
 
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+yZB8AAAAASUVORK5CYII=';
 const IMAGE = `![One](data:image/png;base64,${PNG})`;
 const BODY = `start\n\n${IMAGE}\n\nbetween\n\n${IMAGE}\n\ntail`;
 const WRITTEN = '2026-08-01T00:00:00.000Z';
 
-beforeEach(async () => { target = null; appRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-data-images-')); });
+beforeEach(async () => { appRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-data-images-')); });
 afterEach(async () => { closeDatabaseConnection(); await fs.rm(appRoot, { recursive: true, force: true }); });
 
 type Connection = ReturnType<typeof initializeDatabase>;
@@ -74,12 +73,12 @@ function seed() {
     .run(resolveDesktopHostName(), BODY.indexOf('tail'), BODY.indexOf('between'), BODY.indexOf('between') + 7, WRITTEN);
   saveDesktopReadingResume(connection.driver, { offset: BODY.indexOf('tail'), hostName: 'here', updatedAt: WRITTEN,
     context: { ...loadDesktopReadingResume(connection.driver, 'topic')!, offset: null } });
+  connection.sqlite.pragma(`user_version = ${storedDataImageMigrationTarget() - 1}`);
   closeDatabaseConnection();
 }
 
 it('moves stored inline images into attachments when an older library is upgraded', () => {
   seed();
-  target = DATABASE_SCHEMA_VERSION + 1;
   const connection = initializeDatabase();
 
   const topic = read(connection, 'topic');
@@ -110,8 +109,11 @@ it('moves stored inline images into attachments when an older library is upgrade
   expect(version).toEqual({ body_text: topic.content, created_at: WRITTEN });
 });
 
-it('leaves a library alone while no migration version is set', () => {
+it('leaves a library already at the migration version alone', () => {
   seed();
+  const sqlite = new Database(resolveDatabasePath());
+  sqlite.pragma(`user_version = ${storedDataImageMigrationTarget()}`);
+  sqlite.close();
   expect(read(initializeDatabase(), 'topic').content).toBe(BODY);
 });
 
@@ -121,9 +123,9 @@ it('rolls the whole upgrade back on a storage failure', async () => {
   const { assetsDir } = resolveRuntimeDataPaths();
   await fs.rm(assetsDir, { recursive: true, force: true });
   await fs.writeFile(assetsDir, 'occupied');
-  target = DATABASE_SCHEMA_VERSION + 1;
   expect(() => initializeDatabase()).toThrow(/EEXIST|ENOTDIR/);
-  target = null;
-  await fs.rm(assetsDir, { force: true });
-  expect(read(initializeDatabase(), 'topic').content).toBe(BODY);
+  const sqlite = new Database(resolveDatabasePath(), { readonly: true });
+  expect(sqlite.pragma('user_version', { simple: true })).toBe(storedDataImageMigrationTarget() - 1);
+  expect(sqlite.prepare("SELECT content FROM nodes WHERE id = 'topic'").get()).toEqual({ content: BODY });
+  sqlite.close();
 });

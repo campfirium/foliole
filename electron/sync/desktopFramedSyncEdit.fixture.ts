@@ -3,6 +3,8 @@ import { releaseLocalEditBase, retainLocalEditBase } from '../../lib/core/sync/n
 import { currentLibraryScope } from '../database/attachmentResourceDescription.js';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
+import { softDeleteNodes } from '../database/nodeMutations.js';
+import { flushDirtyNodeSyncVersions } from '../database/nodeSyncVersions.js';
 import { handleContentEditingSession } from '../ipc/storageContentEditingSession.js';
 import { handleLocalContentEditCommand } from '../ipc/storageLocalContentEditCommand.js';
 
@@ -14,6 +16,10 @@ export async function runDesktopFramedSyncEditCommand(action: string, args: Read
   if (action === 'content_editing_session') return handleContentEditingSession({
     ...args, libraryScope: currentLibraryScope()
   });
+  if (action === 'trash') {
+    softDeleteNodes({ nodeIds: [requiredString(args, 'nodeId')], deletedAt: requiredString(args, 'deletedAt') });
+    return flushDirtyNodeSyncVersions();
+  }
   const db = createBetterSqliteDbPort(openDatabaseConnection().sqlite);
   const nodeId = requiredString(args, 'nodeId');
   if (action === 'retain_edit') return retainLocalEditBase(db, {

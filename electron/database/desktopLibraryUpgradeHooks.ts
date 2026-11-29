@@ -5,13 +5,14 @@ import { migrateLegacyBodyConsistency } from './legacyBodyConsistencyMigration.j
 import { seedLegacyResourceAvailability } from './legacyResourceAvailability.js';
 import { migrateOrphanedInactiveReadingState } from './orphanedReadingStateMigration.js';
 import { migrateStoredDataImages } from './storedDataImageMigration.js';
-import { storedDataImageMigrationTarget } from './storedDataImageMigrationVersion.js';
+import { needsStoredDataImageMigration } from './storedDataImageMigrationVersion.js';
 
 export interface DesktopLibraryUpgradeInput {
   assetsDir: string;
   attachmentTargets: ReadonlyMap<string, string>;
   fresh: boolean;
   hostName: string;
+  onImageProgress?: (done: number, total: number) => void;
   version: number;
 }
 
@@ -26,8 +27,8 @@ export function runDesktopLibraryDataUpgrade(connection: Pick<DatabaseConnection
   prepareLegacyAttachmentFiles(input.assetsDir, input.attachmentTargets);
   migrateLegacyAttachmentReferences(connection, input.attachmentTargets, input.hostName);
   if (input.version < 141) seedLegacyResourceAvailability(connection.sqlite, input.assetsDir);
-  const dataImageTarget = storedDataImageMigrationTarget();
-  if (!input.fresh && dataImageTarget !== null && input.version < dataImageTarget) {
-    migrateStoredDataImages(connection, input);
+  if (!input.fresh && needsStoredDataImageMigration(input.version)) {
+    migrateStoredDataImages(connection, { ...input,
+      ...(input.onImageProgress ? { onProgress: input.onImageProgress } : {}) });
   }
 }

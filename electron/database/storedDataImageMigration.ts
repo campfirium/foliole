@@ -24,6 +24,11 @@ export function migrateStoredDataImages(connection: Pick<DatabaseConnection, 'dr
   const { driver, sqlite } = connection;
   const result = { converted: 0, failed: [] as string[] };
   const kept = new Set<string>();
+  // Split materials first: rejoining empties the parts they retire.
+  const rootIds = listStoredBodyFamilyRootIds(driver);
+  const total = rootIds.length + readCandidateIds(driver).length;
+  let done = 0;
+  const advance = () => { if (total) input.onProgress?.(Math.min(done, total), total); };
   const attempt = (nodeId: string, migrate: typeof migrateStoredDataImageFamily) => {
     try {
       if (driver.transaction(() => migrate(driver, nodeId, input))) result.converted += 1;
@@ -33,10 +38,13 @@ export function migrateStoredDataImages(connection: Pick<DatabaseConnection, 'dr
       result.failed.push(nodeId);
       console.error('[database] stored inline images kept after a conversion error', { nodeId, error });
       return false;
+    } finally {
+      done += 1;
+      advance();
     }
   };
-  // Split materials first: rejoining empties the parts they retire.
-  for (const rootId of listStoredBodyFamilyRootIds(driver)) {
+  advance();
+  for (const rootId of rootIds) {
     if (!attempt(rootId, migrateStoredDataImageFamily)) {
       for (const id of readStoredDataImageFamilyIds(driver, rootId)) kept.add(id);
     }
@@ -44,5 +52,7 @@ export function migrateStoredDataImages(connection: Pick<DatabaseConnection, 'dr
   for (const nodeId of readCandidateIds(driver)) {
     if (!kept.has(nodeId)) attempt(nodeId, migrateStoredDataImageNode);
   }
+  done = total;
+  advance();
   return result;
 }
