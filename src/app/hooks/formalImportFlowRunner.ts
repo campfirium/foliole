@@ -5,6 +5,7 @@ import {
 import { refreshWorkspaceState } from '../../store/workspaceRefreshScheduler';
 
 import { notifyFormalImportAccessDenied, notifyFormalImportResultAccessDenied } from './formalImportAccessNotice';
+import { notifyFormalImportSkippedImages } from './formalImportSkippedImagesNotice';
 import {
   applyCancelledImportStatus,
   applyImportFailureStatus,
@@ -55,6 +56,7 @@ export async function runImportFlow<Result extends RuntimeTextImportResult | Run
     await refreshOverview();
     useFormalImportState.setState({ isImporting: false });
     notifyFormalImportResultAccessDenied(importResult, chooseAgain);
+    notifyFormalImportSkippedImages(importResult);
     return true;
   } catch (error) {
     applyImportFailureStatus(error instanceof Error ? error.message : 'Unknown import failure');

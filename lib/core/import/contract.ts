@@ -50,6 +50,7 @@ export interface PreparedImportRecord {
 }
 
 export interface PersistedImportRecord {
+  skippedImages?: import('./importImagePolicy.js').SkippedImportImage[];
   importId: string;
   provider: ImportProvider;
   sourceName: string;

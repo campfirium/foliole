@@ -42,6 +42,7 @@ export async function runFormalImportFileFlow(options: FormalImportFileFlowOptio
   options.onImportStarted?.();
   let lastResult: RuntimeTextImportResult | null = null;
   let failedResult: RuntimeTextImportResult | null = null;
+  const skippedImages: NonNullable<RuntimeTextImportResult['skippedImages']> = [];
   for (const selectedFile of selectedFiles) {
     const choice = selectedFile.epubOutlines ? await requestEpubImportChoice(selectedFile) : null;
     if (selectedFile.epubOutlines && !choice) continue;
@@ -51,8 +52,10 @@ export async function runFormalImportFileFlow(options: FormalImportFileFlowOptio
     });
     if (!result) continue;
     lastResult = result;
+    skippedImages.push(...result.skippedImages ?? []);
     if (result.resultStatus === 'failed' && (!failedResult || isImportAccessDenied(result.failureReason))) failedResult = result;
     await applyImportedFile(selectedFile, result, choice);
   }
-  return failedResult ?? lastResult;
+  const shown = failedResult ?? lastResult;
+  return shown && skippedImages.length ? { ...shown, skippedImages } : shown;
 }

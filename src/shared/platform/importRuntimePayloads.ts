@@ -1,4 +1,6 @@
 import type { EpubSplitOutline } from '../../../lib/core/import/epub/epubSplitDepth';
+import type { SkippedImportImage } from '../../../lib/core/import/importImagePolicy';
+import type { NativeSkippedImportImages } from '../../../lib/platform/nativeImportContract';
 
 import { isNodeMutationPatchResult } from './workspaceRuntimeMutationResults';
 import type { WorkspaceNodeMutationPatchResult } from './workspaceRuntimeTypes';
@@ -11,7 +13,14 @@ export interface RuntimeImportedTextFile {
   kind: 'epub' | 'html' | 'markdown' | 'pdf' | 'text';
 }
 
+export interface RuntimeSkippedImportImages {
+  images: SkippedImportImage[];
+  sourceName: string;
+  suggestPackage: boolean;
+}
+
 export interface RuntimeTextImportResult {
+  skippedImages?: RuntimeSkippedImportImages[];
   contentFingerprint: string;
   degradedReason: string | null;
   duplicateSemantic: 'new' | 'updated' | 'duplicate';
@@ -97,6 +106,13 @@ export function toRuntimeImportedTextFile(value: unknown): RuntimeImportedTextFi
   };
 }
 
+function toRuntimeSkippedImages(value: unknown): RuntimeSkippedImportImages[] {
+  if (!Array.isArray(value)) return [];
+  return (value as NativeSkippedImportImages[]).map(entry => ({
+    images: entry.images, sourceName: entry.source_name, suggestPackage: entry.suggest_package
+  }));
+}
+
 export function toRuntimeTextImportResult(value: unknown): RuntimeTextImportResult | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     return null;
@@ -119,7 +135,9 @@ export function toRuntimeTextImportResult(value: unknown): RuntimeTextImportResu
   ) {
     return null;
   }
+  const skippedImages = toRuntimeSkippedImages(payload.skipped_images);
   return {
+    ...(skippedImages.length ? { skippedImages } : {}),
     contentFingerprint: payload.content_fingerprint,
     degradedReason: payload.degraded_reason,
     duplicateSemantic: payload.duplicate_semantic,

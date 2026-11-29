@@ -22,6 +22,7 @@ import {
   assertAuthorizedImportFilePath,
   authorizeSelectedImportFilePaths
 } from './importPathAuthorization.js';
+import { suggestImagePackage, withBatchSkippedImages } from './importSkippedImages.js';
 import {
   buildPreparedImportRecord,
   importTargetParentNodeProps,
@@ -34,6 +35,9 @@ import { isZipImportPath, runZipImport } from './zipImport.js';
 
 export function toNativeTextImportResult(record: PersistedImportRecord): NativeTextImportResult {
   return {
+    ...(record.skippedImages?.length ? { skipped_images: [
+      { source_name: record.sourceName, suggest_package: false, images: record.skippedImages }
+    ] } : {}),
     content_fingerprint: record.contentFingerprint,
     degraded_reason: record.degradedReason,
     duplicate_semantic: record.duplicateSemantic,
@@ -128,7 +132,7 @@ export async function runImportForFilePath(filePath: string, args?: NativeTextIm
 
 /** A package yields one result per Markdown file, or a single failure for the whole package. */
 async function runImportResultsForFilePath(filePath: string, args?: NativeTextImportArgs) {
-  if (!isZipImportPath(filePath)) return [await runImportForFilePath(filePath, args)];
+  if (!isZipImportPath(filePath)) return [suggestImagePackage(await runImportForFilePath(filePath, args))];
   const options = {
     highlightPolicy: resolveImportHighlightPolicy(args),
     sourceTrackingMode: 'untracked' as const,
@@ -211,7 +215,7 @@ export async function runTextFileImport(
   for (const filePath of filePaths) {
     results.push(...await runImportResultsForFilePath(filePath, args));
   }
-  const lastResult = results.at(-1) ?? null;
+  const lastResult = withBatchSkippedImages(results);
   if (requestedPath && results.length === 1) {
     const result = await runWithDatabaseConnectionOwner(() => withTextImportNodeMutationPatch(lastResult));
     if (result?.import_id) {

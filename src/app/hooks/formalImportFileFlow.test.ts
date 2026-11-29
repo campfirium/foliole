@@ -216,3 +216,16 @@ it('passes the whole-book choice, which is depth zero, to the import', async () 
     epubSplitDepth: 0, filePath: '/tmp/book.epub'
   });
 });
+
+it('carries the skipped images of every selected file on the returned result', async () => {
+  selectRuntimeImportTextFile.mockResolvedValue(['first', 'second'].map(name => (
+    { content: '', fileName: `${name}.md`, filePath: `/tmp/${name}.md`, kind: 'markdown' })));
+  const skipped = (name: string) => [{ images: [], sourceName: name, suggestPackage: true }];
+  runRuntimeTextFileImport
+    .mockResolvedValueOnce({ importId: 'a', nodeId: null, resultStatus: 'degraded', skippedImages: skipped('first.md') })
+    .mockResolvedValueOnce({ importId: 'b', nodeId: null, resultStatus: 'degraded', skippedImages: skipped('second.md') });
+
+  await expect(runFormalImportFileFlow()).resolves.toMatchObject({
+    importId: 'b', skippedImages: [...skipped('first.md'), ...skipped('second.md')]
+  });
+});

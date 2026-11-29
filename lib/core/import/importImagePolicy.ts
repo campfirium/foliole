@@ -4,6 +4,12 @@ import type { ImportSourceKind } from './contract.js';
 
 const IMAGE_EXTENSIONS = new Set(['gif', 'jpeg', 'jpg', 'png', 'webp']);
 
+/** An image the document names that the import could not bring in; `path` is as the document wrote it. */
+export interface SkippedImportImage {
+  path: string;
+  reason: 'ambiguous' | 'missing' | 'unreadable' | 'unsupported';
+}
+
 export function isUnmanagedImportImage(destination: string, syntax: 'markdown' | 'obsidian') {
   let remote = false;
   try { remote = ['http:', 'https:'].includes(new URL(destination).protocol); } catch { /* Relative file reference. */ }

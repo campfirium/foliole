@@ -7,7 +7,7 @@ import { loadNodeBodyResolution, NodeBodyUnavailableError } from '../../lib/core
 import { applyParentContentChange } from '../../lib/core/database/parentContentMutation.js';
 import { expandPartitionedNodeForImport, partitionStoredNodeBody } from '../../lib/core/database/partitionedNodeBodyMutation.js';
 import type { PersistedImportRecord, PreparedImportRecord } from '../../lib/core/import/contract.js';
-import { formatImportImageDegradation } from '../../lib/core/import/importImagePolicy.js';
+import { formatImportImageDegradation, type SkippedImportImage } from '../../lib/core/import/importImagePolicy.js';
 import { rewriteImportedImageReferences } from '../../lib/core/import/importImageReferences.js';
 
 import { openDatabaseConnection } from './connection.js';
@@ -26,6 +26,14 @@ function appendDegradedReason(currentReason: string | null, nextReason: string |
     return nextReason;
   }
   return `${currentReason}; ${nextReason}`;
+}
+
+function readImageName(destination: string) {
+  try {
+    return decodeURIComponent(destination);
+  } catch {
+    return destination;
+  }
 }
 
 function readImportNodeContent(nodeId: string) {
@@ -56,8 +64,14 @@ function rewriteImportLocalImages(record: PersistedImportRecord, prepared: Prepa
   const persistedNode = readImportNodeContent(nodeId);
   const currentContent = persistedNode?.content ?? prepared.content;
   const locate = imageLocator ?? createLocalImageLocator(prepared.sourceLocator);
-  const { content: rewrittenContent, degradedMessages } = rewriteImportedImageReferences(currentContent,
-    reference => importMarkdownImageAttachment({ ...reference, locate, nodeId }));
+  const skipped = new Map<string, SkippedImportImage>();
+  const { content: rewrittenContent, degradedMessages } = rewriteImportedImageReferences(currentContent, reference => {
+    const result = importMarkdownImageAttachment({ ...reference, locate, nodeId });
+    if (result.status === 'error') {
+      skipped.set(reference.destination, { path: readImageName(reference.destination), reason: result.reason });
+    }
+    return result;
+  });
 
   if (rewrittenContent === currentContent && degradedMessages.length === 0) {
     return record;
@@ -93,7 +107,8 @@ function rewriteImportLocalImages(record: PersistedImportRecord, prepared: Prepa
   return {
     ...record,
     degradedReason,
-    resultStatus: 'degraded' as const
+    resultStatus: 'degraded' as const,
+    ...(skipped.size ? { skippedImages: [...skipped.values()] } : {})
   };
 }
 

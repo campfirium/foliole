@@ -16,6 +16,7 @@ import {
   shouldRehydrateWorkspace
 } from './formalImportFlowRunner';
 import { runResetImportDataFlow } from './formalImportReset';
+import { useFormalImportSkippedImagesNotice } from './formalImportSkippedImagesNotice';
 import {
   applyImportFailureStatus,
   applyImportResultStatus,
@@ -81,6 +82,7 @@ async function refreshFormalImportOverview(
 
 export function resetFormalImportState() {
   useFormalImportAccessNotice.setState({ notice: null });
+  useFormalImportSkippedImagesNotice.setState({ documents: [] });
   managedInboxRefreshInFlight = null;
   managedInboxQueuedRefreshImportId = null;
   resetAppliedImportWorkspacePatches();

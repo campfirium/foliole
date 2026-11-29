@@ -130,7 +130,15 @@ export interface NativeImportedTextFile {
   kind: 'epub' | 'html' | 'markdown' | 'pdf' | 'text';
 }
 
+export interface NativeSkippedImportImages {
+  source_name: string;
+  /** The images could not be read from a single file, so packing them with it would help. */
+  suggest_package: boolean;
+  images: import('../core/import/importImagePolicy.js').SkippedImportImage[];
+}
+
 export interface NativeTextImportResult {
+  skipped_images?: NativeSkippedImportImages[];
   import_id: string;
   provider: 'desktop_text_file';
   source_name: string;

@@ -39,7 +39,7 @@ function importLocalImageAttachment(nodeId: string, sourcePath: string, label = 
   try {
     const sourceBytes = fs.readFileSync(sourcePath);
     const prepared = prepareCanonicalImageAttachment(sourceBytes);
-    if (!prepared) return { message: `Unsupported local image: ${label}`, status: 'error' as const };
+    if (!prepared) return { message: `Unsupported local image: ${label}`, reason: 'unsupported' as const, status: 'error' as const };
     storagePath = resolveAttachmentStoragePath(prepared.hash, undefined, prepared.mimeType);
     createdFile = persistAttachmentFile(storagePath, sourceBytes);
     openDatabaseConnection().driver.execute(FRAMED_SYNC_RESOURCE_AVAILABILITY_SQL, [prepared.hash, 1]);
@@ -56,7 +56,7 @@ function importLocalImageAttachment(nodeId: string, sourcePath: string, label = 
     };
   } catch {
     if (createdFile && storagePath) fs.rmSync(storagePath, { force: true });
-    return { message: `Local image unavailable: ${label}`, status: 'error' as const };
+    return { message: `Local image unavailable: ${label}`, reason: 'unreadable' as const, status: 'error' as const };
   }
 }
 
@@ -70,10 +70,10 @@ export function importMarkdownImageAttachment(input: {
   const location = input.locate(input.destination, input.syntax);
   if (location.status === 'unresolvable') return { status: 'skipped' as const };
   if (location.status === 'ambiguous') {
-    return { message: `Ambiguous local image name: ${location.sourcePath}`, status: 'error' as const };
+    return { message: `Ambiguous local image name: ${location.sourcePath}`, reason: 'ambiguous' as const, status: 'error' as const };
   }
   if (location.status === 'missing') {
-    return { message: `Missing local image: ${location.sourcePath}`, status: 'error' as const };
+    return { message: `Missing local image: ${location.sourcePath}`, reason: 'missing' as const, status: 'error' as const };
   }
   return importLocalImageAttachment(input.nodeId, location.sourcePath, location.label);
 }
