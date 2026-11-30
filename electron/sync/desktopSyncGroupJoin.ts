@@ -6,6 +6,7 @@ import {
   type SyncGroupJoinAcceptance
 } from '../../lib/platform/syncGroupJoinContract.js';
 import { parseSyncGroupJoinMode } from '../../lib/platform/syncGroupJoinMode.js';
+import { isMobileSyncPlatform } from '../../lib/platform/syncSchedulingPlatform.js';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { loadDesktopSyncGroup } from '../database/syncGroupStore.js';
@@ -163,6 +164,8 @@ async function resumeDesktopSyncGroupJoin(
 }
 
 function queueInitialSync(route: DesktopSyncGroupPeer) {
+  // A phone cannot be dialled; it runs the first round with this device itself.
+  if (isMobileSyncPlatform(route.peer_platform)) return;
   void runDesktopSyncCoordinator('initial', route)
     .catch((error) => {
       console.info('[sync-group] initial convergence will retry while the member remains active', {

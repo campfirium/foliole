@@ -19,3 +19,15 @@ export function isAwaitingMergedGroupSettings(driver: DatabaseDriver, groupId: s
 export function markMergedGroupSettingsArrived(driver: DatabaseDriver, groupId: string) {
   driver.execute(SYNC_GROUP_MERGE_SETTLE_SQL, [new Date().toISOString(), groupId]);
 }
+
+/**
+ * A peer that cannot be reached, such as a phone, runs the rounds itself; the coverage it reports then shows
+ * this device holds what that peer had at a time after the merge.
+ */
+export function markMergedGroupSettingsArrivedByPeer(driver: DatabaseDriver, groupId: string,
+  heldPeerChangesBefore: string | undefined) {
+  const ledger = driver.queryOne<{ value: string }>(SYNC_GROUP_MERGE_UNSETTLED_SQL, [groupId]);
+  if (!ledger || !heldPeerChangesBefore) return;
+  const { committedAt } = JSON.parse(ledger.value) as { committedAt: string };
+  if (Date.parse(heldPeerChangesBefore) > Date.parse(committedAt)) markMergedGroupSettingsArrived(driver, groupId);
+}

@@ -46,7 +46,7 @@ vi.mock('../database/connection.js', () => ({
   openDatabaseConnection: () => ({ dbPath: '/library/Data/foliole.db', driver: {
     queryOne: () => ({ library_epoch: 'library-epoch-1', proof_revision: 0 }),
     queryAll: () => [],
-    transaction: (work: (tx: unknown) => unknown) => work({})
+    transaction: (work: (tx: unknown) => unknown) => work({ execute: () => undefined, queryAll: () => [] })
   } }),
   runWithDatabaseConnectionOwner: async (execute: () => unknown) => {
     mocks.ownerDepth += 1;
@@ -153,20 +153,22 @@ it('keeps the committed membership successful when initial sync fails', async ()
   expect(mocks.savePending).toHaveBeenCalledWith(null);
 });
 
-it('retains a mobile peer route after initial convergence', async () => {
+it('merges through a phone without dialling it for the first round', async () => {
   const mobile = { ...CANDIDATE, provider_platform: 'android-capacitor' };
   mocks.state.pending = {
-    candidate: mobile, locale: 'en' as const, mode: 'overwrite', key: { privateKey: 'private', publicKey: 'public' },
+    candidate: mobile, locale: 'en' as const, mode: 'merge', key: { privateKey: 'private', publicKey: 'public' },
     request: { endpoint_url: mobile.endpoint_url, expires_at: '2099-08-27T00:02:00.000Z',
       group_id: 'group-1', request_id: 'request-1', status: 'pending' }
   };
   mocks.existingGroup = JOINED_GROUP;
 
-  await completeDesktopSyncGroupJoin();
+  await expect(completeDesktopSyncGroupJoin()).resolves.toBe(JOINED_GROUP);
 
+  expect(mocks.preserve).toHaveBeenCalledOnce();
   expect(mocks.route).toHaveBeenCalledWith(expect.objectContaining({ peer_platform: 'android-capacitor',
     peer_device_id: mobile.provider_device_id }));
   expect(mocks.removeRoute).not.toHaveBeenCalled();
+  expect(mocks.coordinator).not.toHaveBeenCalled();
 });
 
 it('clears an expired request without contacting or migrating its endpoint', async () => {

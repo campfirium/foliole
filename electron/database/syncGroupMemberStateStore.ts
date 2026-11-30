@@ -21,6 +21,7 @@ import { bothMembersCurrent, isDesktopLocalSyncGroupMemberExpired, loadDesktopSy
   mergeDesktopSyncGroupCoverage } from './syncGroupCoverageDesktop.js';
 import { applyDesktopSyncGroupAdoptionPeerProof, loadDesktopCompletedAdoptionSource, loadDesktopSyncGroupLocalAdoption, saveDesktopSyncGroupPeerAdoption } from './syncGroupLocalAdoptionStore.js';
 import { loadDevices, loadRemovals, completeEligibleRemovals } from './syncGroupMemberStateReads.js';
+import { markMergedGroupSettingsArrivedByPeer } from './syncGroupMergeState.js';
 import {
   loadDesktopSyncGroupRestoreState,
   receiveDesktopSyncGroupRestoreState,
@@ -109,7 +110,11 @@ export function applyDesktopSyncGroupMemberState(
     const localRestore = settleUnreceivableDesktopSyncGroupRestore(driver,
       receiveDesktopSyncGroupRestoreState(driver, incoming.group_id, incoming.restore), incoming.devices, now);
     // Coverage is plain fact; even a peer that may not sync yet tells this device how far the group moved.
-    if (!local.adopting_from) mergeDesktopSyncGroupCoverage(driver, incoming.group_id, incoming.coverage);
+    if (!local.adopting_from) {
+      mergeDesktopSyncGroupCoverage(driver, incoming.group_id, incoming.coverage);
+      markMergedGroupSettingsArrivedByPeer(driver, incoming.group_id, loadDesktopSyncGroupCoverage(driver,
+        incoming.group_id).cells[local.sender_device_identity_key]?.[authenticatedDeviceId]);
+    }
     normalSyncReady = local.adopting_from
       ? local.adopting_from === authenticatedDeviceId && !incoming.adopting_from && incoming.restore?.applied !== false
       : incoming.adopting_from === local.sender_device_identity_key ? !isDesktopLocalSyncGroupMemberExpired(driver, incoming.group_id)
