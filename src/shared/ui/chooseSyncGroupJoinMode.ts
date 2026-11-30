@@ -5,7 +5,7 @@ import { requestAppChoice, type AppChoiceOptions } from './appChoice';
 import { requestAppConfirmation, requestAppTextInput } from './appConfirmation';
 
 export async function chooseSyncGroupJoinMode(
-  t: Translate, groupName: string, { allowOverwrite = true } = {}
+  t: Translate, groupName: string, { allowGroupOverwrite = true, backsUpLibrary = true } = {}
 ): Promise<SyncGroupJoinMode | null> {
   const choices: AppChoiceOptions['choices'] = [
     { value: 'merge', label: t('syncGroup.join.mode.merge'), tone: 'primary' },
@@ -13,11 +13,11 @@ export async function chooseSyncGroupJoinMode(
   ];
   const choice = await requestAppChoice({
     title: t('syncGroup.join.mode.title'),
-    ...(allowOverwrite ? {
-      description: t('syncGroup.join.mode.description'),
+    description: t(backsUpLibrary ? 'syncGroup.join.mode.description' : 'syncGroup.join.mode.phoneDescription'),
+    ...(allowGroupOverwrite ? {
       moreLabel: t('syncGroup.join.mode.more'),
       choices: [...choices, { value: 'overwrite', label: t('syncGroup.join.mode.overwrite'), tone: 'danger' as const }]
-    } : { description: t('syncGroup.join.mode.phoneDescription'), choices })
+    } : { choices })
   });
   const mode = choice === null ? null : parseSyncGroupJoinMode(choice);
   if (mode !== 'overwrite') return mode;

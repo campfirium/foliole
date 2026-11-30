@@ -42,9 +42,10 @@ beforeEach(() => {
 
 afterEach(() => vi.useRealTimers());
 
-function renderActions(setOverview = vi.fn()) {
+function renderActions(setOverview = vi.fn(), providerPlatform = 'darwin') {
   const hook = renderHook(() => useDesktopSyncGroupJoinActions({
-    overview: { join_candidates: [{ endpoint_url: 'http://maci.local:38641', group_display_name: 'Home Library' }] } as never,
+    overview: { join_candidates: [{ endpoint_url: 'http://maci.local:38641', group_display_name: 'Home Library',
+      provider_platform: providerPlatform }] } as never,
     setError: vi.fn(), setIsLoading: vi.fn(), setOverview, setPendingActionId: vi.fn()
   }));
   return { ...hook, setOverview };
@@ -55,7 +56,7 @@ it('requests admission before stopping discovery, then completes after approval'
 
   await act(() => result.current.requestJoin('http://maci.local:38641'));
 
-  expect(choice.select).toHaveBeenCalledWith(expect.any(Function), 'Home Library');
+  expect(choice.select).toHaveBeenCalledWith(expect.any(Function), 'Home Library', { allowGroupOverwrite: true });
   expect(runtime.events).toEqual(['request', 'stop', 'complete']);
   expect(setOverview).toHaveBeenLastCalledWith({
     current_device: { device_name: 'V', platform: 'win32' }
@@ -92,4 +93,14 @@ it.each(['use-group', 'overwrite'])('passes the explicit %s direction before req
   const { result } = renderActions();
   await act(() => result.current.requestJoin('http://maci.local:38641'));
   expect(runtime.request).toHaveBeenCalledWith('http://maci.local:38641', mode);
+});
+
+it('does not offer replacing the whole group when joining through a phone', async () => {
+  choice.select.mockResolvedValue(null);
+  const { result } = renderActions(vi.fn(), 'android-capacitor');
+
+  await act(() => result.current.requestJoin('http://maci.local:38641'));
+
+  expect(choice.select).toHaveBeenCalledWith(expect.any(Function), 'Home Library', { allowGroupOverwrite: false });
+  expect(runtime.request).not.toHaveBeenCalled();
 });

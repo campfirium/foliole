@@ -150,7 +150,7 @@ function useJoinRequest(args: { config: SyncGroupJoinArgs; discoveries: Companio
     const candidate = discoveries.find((value) => value.endpointUrl === endpointUrl);
     if (!candidate) throw new Error('sync_group_discovery_candidate_missing');
     // A computer never fetches from a phone, so a phone cannot offer to overwrite the group.
-    const mode = await chooseSyncGroupJoinMode(t, candidate.groupDisplayName, { allowOverwrite: false });
+    const mode = await chooseSyncGroupJoinMode(t, candidate.groupDisplayName, { allowGroupOverwrite: false, backsUpLibrary: false });
     if (!mode) return null;
     setStatus('requesting'); args.config.onError(null);
     try {

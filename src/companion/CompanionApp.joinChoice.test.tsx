@@ -92,7 +92,7 @@ it.each(['first', 'final'])('cancels the overwrite when the %s confirmation is d
 it('offers merge and the group data on a phone', async () => {
   render(<CompanionApp />);
   let choice!: ReturnType<typeof chooseSyncGroupJoinMode>;
-  act(() => { choice = chooseSyncGroupJoinMode(t, 'Home Library', { allowOverwrite: false }); });
+  act(() => { choice = chooseSyncGroupJoinMode(t, 'Home Library', { allowGroupOverwrite: false, backsUpLibrary: false }); });
   expect(await screen.findByRole('dialog')).toHaveTextContent('Merging keeps the data from both sides');
   expect(screen.getByRole('dialog')).not.toHaveTextContent('backed up');
   expect(screen.getByRole('button', { name: 'Merge both sets of data' })).toBeInTheDocument();

@@ -138,3 +138,24 @@ it('keeps discovery open while a found provider probe is still pending', async (
   await vi.waitFor(() => expect(snapshots.some(({ change }) => change === 'found')).toBe(true));
   session.stop();
 });
+
+it('offers a computer over a phone that serves the same group', async () => {
+  const snapshots: SyncGroupDiscoverySnapshot[] = [];
+  const platforms: Record<string, string> = { '192.168.0.21': 'android-capacitor', '192.168.0.22': 'darwin' };
+  const session = new DesktopSyncGroupDiscoverySession((snapshot) => snapshots.push(snapshot),
+    vi.fn(async (url: string | URL | Request) => {
+      const address = new URL(String(url)).hostname;
+      return new Response(JSON.stringify({ group_display_name: 'Daily Group', group_id: 'group-1', group_tag: 'tag-1',
+        provider_device_id: address, provider_platform: platforms[address], protocol: CURRENT_SYNC_PROTOCOL_DESCRIPTOR }));
+    }));
+  session.start();
+  for (const address of Object.keys(platforms)) {
+    runtime.onService?.({ kind: 'found', service: { addresses: [address], domain: 'local.', fqdn: address,
+      host: `${address}.`, interfaceIndex: 1, name: address, port: 38641, type: '_foliole-sync._tcp',
+      txt: { device_id: address, group_id: 'group-1', group_tag: 'tag-1', ipv4_addresses: address,
+        runtime_instance_id: 'remote', ...serializeSyncProtocolTxt() } } });
+    await vi.waitFor(() => expect(snapshots.at(-1)?.candidates.length).toBe(1));
+  }
+  await vi.waitFor(() => expect(snapshots.at(-1)?.candidates[0]?.provider_platform).toBe('darwin'));
+  session.stop();
+});

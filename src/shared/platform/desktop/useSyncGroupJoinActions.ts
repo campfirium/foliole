@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 
 import type { DesktopSyncGroupOverviewPayload } from '../../../../lib/platform/nativeCompanionSyncContract';
+import { isMobileSyncPlatform } from '../../../../lib/platform/syncSchedulingPlatform';
 import { useTranslation } from '../../localization/LocalizationProvider';
 import { chooseSyncGroupJoinMode } from '../../ui/chooseSyncGroupJoinMode';
 import {
@@ -65,7 +66,9 @@ export function useDesktopSyncGroupJoinActions(args: {
     requestJoin: async (endpointUrl: string) => {
       const candidate = args.overview.join_candidates?.find((value) => value.endpoint_url === endpointUrl);
       if (!candidate) throw new Error('sync_group_discovery_candidate_missing');
-      const mode = await chooseSyncGroupJoinMode(t, candidate.group_display_name);
+      // Replacing the whole group runs between computers only.
+      const mode = await chooseSyncGroupJoinMode(t, candidate.group_display_name,
+        { allowGroupOverwrite: !isMobileSyncPlatform(candidate.provider_platform) });
       if (!mode) return;
       return run('request-sync-group-join', async () => {
         const overview = await requestDesktopSyncGroupJoin(endpointUrl, mode);

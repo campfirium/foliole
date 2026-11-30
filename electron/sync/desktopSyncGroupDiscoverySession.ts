@@ -5,6 +5,7 @@ import type { SyncGroupDiscoverySnapshot } from '../../lib/platform/syncGroupDis
 import { normalizeDesktopSyncGroupPlatform } from '../../lib/platform/syncGroupPlatform.js';
 import { evaluateSyncProtocolCompatibility, parseSyncProtocolTxt,
   syncProtocolVersionHintMatchesDescriptor } from '../../lib/platform/syncProtocolContract.js';
+import { isMobileSyncPlatform } from '../../lib/platform/syncSchedulingPlatform.js';
 
 import { resolveCompanionMdnsServiceEndpoints } from './companionMdnsServiceEndpoints.js';
 import { startDesktopDnsSdSession, type DesktopDnsSdSession } from './desktopDnsSd.js';
@@ -182,7 +183,9 @@ function selectJoinCandidates(candidates: DesktopSyncGroupJoinCandidatePayload[]
     current.push(candidate);
     groups.set(candidate.group_tag, current);
   }
-  return [...groups.values()].map(members => members[0]!)
+  // A computer serves a join better than a phone, which must stay in the foreground.
+  return [...groups.values()]
+    .map(members => members.find(member => !isMobileSyncPlatform(member.provider_platform)) ?? members[0]!)
     .sort((left, right) => left.group_display_name.localeCompare(right.group_display_name));
 }
 
