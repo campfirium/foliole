@@ -98,5 +98,17 @@ it('offers merge and the group data on a phone', async () => {
   expect(screen.getByRole('button', { name: 'Merge both sets of data' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Other options' })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: /overwrite this device/ }));
+  expect(await screen.findByText(/no automatic backup/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /overwrite this device/ }));
   await expect(choice).resolves.toBe('use-group');
+});
+
+it('keeps the phone library when the replacement is not confirmed', async () => {
+  render(<CompanionApp />);
+  let choice!: ReturnType<typeof chooseSyncGroupJoinMode>;
+  act(() => { choice = chooseSyncGroupJoinMode(t, 'Home Library', { allowGroupOverwrite: false, backsUpLibrary: false }); });
+  fireEvent.click(await screen.findByRole('button', { name: /overwrite this device/ }));
+  await screen.findByText(/no automatic backup/);
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  await expect(choice).resolves.toBeNull();
 });

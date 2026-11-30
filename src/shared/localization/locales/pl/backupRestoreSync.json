@@ -18,6 +18,7 @@
   "syncGroup.join.mode.overwrite": "Nadpisz całą grupę danymi z tego urządzenia",
   "syncGroup.join.mode.useGroup": "Nadpisz to urządzenie danymi grupy synchronizacji",
   "syncGroup.join.mode.more": "Inne opcje",
+  "syncGroup.join.useGroup.phoneConfirm": "Dane na tym telefonie zostaną zastąpione. Telefon nie ma automatycznej kopii zapasowej, więc nie będzie można ich odzyskać.",
   "syncGroup.join.overwrite.confirmTitle": "Nadpisać całą grupę synchronizacji danymi tego urządzenia?",
   "syncGroup.join.overwrite.confirmDescription": "Biblioteka na wszystkich urządzeniach w grupie zostanie zastąpiona biblioteką z tego urządzenia.",
   "syncGroup.join.overwrite.finalTitle": "Potwierdź ponownie: dane tego urządzenia zastąpią wszystko",

@@ -18,6 +18,7 @@
   "syncGroup.join.mode.overwrite": "Перезаписать всю группу данными этого устройства",
   "syncGroup.join.mode.useGroup": "Перезаписать это устройство данными группы синхронизации",
   "syncGroup.join.mode.more": "Другие варианты",
+  "syncGroup.join.useGroup.phoneConfirm": "Данные на этом телефоне будут заменены. Автоматического резервного копирования на телефоне нет, поэтому восстановить их нельзя.",
   "syncGroup.join.overwrite.confirmTitle": "Перезаписать всю группу синхронизации данными этого устройства?",
   "syncGroup.join.overwrite.confirmDescription": "Библиотека на всех устройствах группы будет заменена библиотекой этого устройства.",
   "syncGroup.join.overwrite.finalTitle": "Подтвердите ещё раз: данные этого устройства заменят всё",

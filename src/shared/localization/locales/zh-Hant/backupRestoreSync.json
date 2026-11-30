@@ -18,6 +18,7 @@
   "syncGroup.join.mode.overwrite": "用本機資料覆寫整個群組",
   "syncGroup.join.mode.useGroup": "用同步群組資料覆寫本機",
   "syncGroup.join.mode.more": "其他選項",
+  "syncGroup.join.useGroup.phoneConfirm": "這支手機上現有的資料會被取代，手機沒有自動備份，無法復原。",
   "syncGroup.join.overwrite.confirmTitle": "確定要用本機資料覆寫整個同步群組嗎？",
   "syncGroup.join.overwrite.confirmDescription": "同步群組內所有裝置的資料都會被替換成本機的資料庫。",
   "syncGroup.join.overwrite.finalTitle": "再次確認：將以本機資料替換全部內容",

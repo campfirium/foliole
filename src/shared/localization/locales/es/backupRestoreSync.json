@@ -18,6 +18,7 @@
   "syncGroup.join.mode.overwrite": "Usar los datos de este dispositivo para sobrescribir todo el grupo",
   "syncGroup.join.mode.useGroup": "Usar los datos del grupo de sincronización para sobrescribir este dispositivo",
   "syncGroup.join.mode.more": "Otras opciones",
+  "syncGroup.join.useGroup.phoneConfirm": "Los datos de este teléfono se reemplazarán. El teléfono no tiene copia de seguridad automática, así que no se podrán recuperar.",
   "syncGroup.join.overwrite.confirmTitle": "¿Sobrescribir todo el grupo de sincronización con los datos de este dispositivo?",
   "syncGroup.join.overwrite.confirmDescription": "La biblioteca de todos los dispositivos del grupo se reemplazará por la de este dispositivo.",
   "syncGroup.join.overwrite.finalTitle": "Confirma de nuevo: los datos de este dispositivo lo reemplazarán todo",

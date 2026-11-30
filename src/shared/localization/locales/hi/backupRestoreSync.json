@@ -18,6 +18,7 @@
   "syncGroup.join.mode.overwrite": "इस डिवाइस के डेटा से पूरे समूह का डेटा बदलें",
   "syncGroup.join.mode.useGroup": "सिंक समूह के डेटा से इस डिवाइस का डेटा बदलें",
   "syncGroup.join.mode.more": "अन्य विकल्प",
+  "syncGroup.join.useGroup.phoneConfirm": "इस फ़ोन का मौजूदा डेटा बदल दिया जाएगा। फ़ोन पर अपने-आप बैकअप नहीं होता, इसलिए इसे वापस नहीं पाया जा सकता।",
   "syncGroup.join.overwrite.confirmTitle": "इस डिवाइस के डेटा से पूरे सिंक समूह का डेटा बदलें?",
   "syncGroup.join.overwrite.confirmDescription": "समूह के हर डिवाइस पर इस डिवाइस की लाइब्रेरी आ जाएगी।",
   "syncGroup.join.overwrite.finalTitle": "फिर पुष्टि करें: इस डिवाइस का डेटा सारे डेटा की जगह लेगा",

@@ -18,6 +18,7 @@
   "syncGroup.join.mode.overwrite": "Utiliser les données de cet appareil pour écraser tout le groupe",
   "syncGroup.join.mode.useGroup": "Utiliser les données du groupe de synchronisation pour écraser cet appareil",
   "syncGroup.join.mode.more": "Autres options",
+  "syncGroup.join.useGroup.phoneConfirm": "Les données de ce téléphone seront remplacées. Le téléphone n’est pas sauvegardé automatiquement : elles ne pourront pas être récupérées.",
   "syncGroup.join.overwrite.confirmTitle": "Écraser tout le groupe de synchronisation avec les données de cet appareil ?",
   "syncGroup.join.overwrite.confirmDescription": "La bibliothèque de tous les appareils du groupe sera remplacée par celle de cet appareil.",
   "syncGroup.join.overwrite.finalTitle": "Confirmez à nouveau : les données de cet appareil remplaceront tout",

@@ -18,6 +18,7 @@
   "syncGroup.join.mode.overwrite": "このデバイスのデータでグループ全体を上書き",
   "syncGroup.join.mode.useGroup": "同期グループのデータでこのデバイスを上書き",
   "syncGroup.join.mode.more": "その他のオプション",
+  "syncGroup.join.useGroup.phoneConfirm": "このスマートフォンの現在のデータは置き換えられます。スマートフォンには自動バックアップがないため、元に戻せません。",
   "syncGroup.join.overwrite.confirmTitle": "このデバイスのデータで同期グループ全体を上書きしますか？",
   "syncGroup.join.overwrite.confirmDescription": "グループ内のすべてのデバイスのデータが、このデバイスのライブラリに置き換えられます。",
   "syncGroup.join.overwrite.finalTitle": "再確認：このデバイスのデータですべてを置き換えます",

@@ -18,6 +18,7 @@ export const ZH_HANS_BACKUP_RESTORE_SYNC_TRANSLATIONS = {
   'syncGroup.join.mode.overwrite': '用本机资料覆盖整个组',
   'syncGroup.join.mode.useGroup': '用同步组资料覆盖本机',
   'syncGroup.join.mode.more': '其他选项',
+  'syncGroup.join.useGroup.phoneConfirm': '这台手机上现有的资料会被替换，手机没有自动备份，无法恢复。',
   'syncGroup.join.overwrite.confirmTitle': '确定要用本机资料覆盖整个同步组吗？',
   'syncGroup.join.overwrite.confirmDescription': '同步组内所有设备的资料都会被替换成本机的资料库。',
   'syncGroup.join.overwrite.finalTitle': '再次确认：将以本机资料替换全部内容',

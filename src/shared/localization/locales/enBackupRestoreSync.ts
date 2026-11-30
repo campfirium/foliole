@@ -18,6 +18,7 @@ export const EN_BACKUP_RESTORE_SYNC_TRANSLATIONS = {
   'syncGroup.join.mode.overwrite': 'Use this device’s data to overwrite the entire group',
   'syncGroup.join.mode.useGroup': 'Use the sync group’s data to overwrite this device',
   'syncGroup.join.mode.more': 'Other options',
+  'syncGroup.join.useGroup.phoneConfirm': 'The data on this phone will be replaced. Phones have no automatic backup, so it cannot be recovered.',
   'syncGroup.join.overwrite.confirmTitle': 'Overwrite the entire sync group with this device’s data?',
   'syncGroup.join.overwrite.confirmDescription': 'Every device in the group will be replaced with this device’s library.',
   'syncGroup.join.overwrite.finalTitle': 'Confirm again: this device’s data will replace everything',

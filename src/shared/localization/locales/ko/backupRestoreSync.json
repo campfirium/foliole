@@ -18,6 +18,7 @@
   "syncGroup.join.mode.overwrite": "이 기기의 데이터로 그룹 전체 덮어쓰기",
   "syncGroup.join.mode.useGroup": "동기화 그룹의 데이터로 이 기기 덮어쓰기",
   "syncGroup.join.mode.more": "기타 옵션",
+  "syncGroup.join.useGroup.phoneConfirm": "이 휴대전화의 기존 데이터가 대체됩니다. 휴대전화는 자동 백업이 없으므로 복구할 수 없습니다.",
   "syncGroup.join.overwrite.confirmTitle": "이 기기의 데이터로 동기화 그룹 전체를 덮어쓸까요?",
   "syncGroup.join.overwrite.confirmDescription": "그룹의 모든 기기 데이터가 이 기기의 라이브러리로 교체됩니다.",
   "syncGroup.join.overwrite.finalTitle": "다시 확인: 이 기기의 데이터로 모든 것을 교체합니다",
