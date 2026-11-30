@@ -166,6 +166,7 @@ function runPackagedAcceptance(version) {
     'xvfb-run', '--auto-servernum', process.execPath, 'node_modules/playwright/cli.js',
     'test', '--config', 'playwright.desktop.config.ts',
     'tests/desktop/linux-deb-core.spec.ts',
+    'tests/desktop/linux-deb-first-launch.spec.ts',
     'tests/desktop/rc-golden-journey.spec.ts'
   ], { env }));
 }

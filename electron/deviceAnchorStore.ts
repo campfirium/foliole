@@ -62,7 +62,20 @@ export function resolveDesktopDeviceAnchorFilePath(options: DesktopDeviceAnchorO
     }
     return path.win32.join(localAppData, 'Foliole', 'device-identity', ANCHOR_FILE);
   }
+  if (platform === 'linux') return resolveLinuxAnchorFilePath(env);
   throw new Error(`device_anchor_platform_unsupported:${platform}`);
+}
+
+/** XDG data home, outside userData and the library; the spec ignores relative overrides. */
+function resolveLinuxAnchorFilePath(env: NodeJS.ProcessEnv) {
+  const configured = env.XDG_DATA_HOME?.trim();
+  let dataHome = configured && path.posix.isAbsolute(configured) ? configured : null;
+  if (!dataHome) {
+    const home = env.HOME?.trim();
+    if (!home || !path.posix.isAbsolute(home)) throw new Error('device_anchor_home_unavailable');
+    dataHome = path.posix.join(home, '.local', 'share');
+  }
+  return path.posix.join(dataHome, 'Foliole', 'device-identity', ANCHOR_FILE);
 }
 
 export async function loadOrCreateDesktopDeviceAnchor(

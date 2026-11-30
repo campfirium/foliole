@@ -45,6 +45,17 @@ it('keeps Windows anchor outside channel-specific Roaming userData', () => {
   expect(resolveDesktopDeviceAnchorFilePath(options)).toBe(expected);
 });
 
+it('keeps the Linux anchor in the XDG data home, outside userData', () => {
+  const fallback = '/home/me/.local/share/Foliole/device-identity/anchor-v1';
+  const resolve = (env: NodeJS.ProcessEnv) => resolveDesktopDeviceAnchorFilePath({ env, platform: 'linux' });
+
+  expect(resolve({ HOME: '/home/me' })).toBe(fallback);
+  expect(resolve({ HOME: '/home/me', XDG_DATA_HOME: 'relative/data' })).toBe(fallback);
+  expect(resolve({ HOME: '/home/me', XDG_DATA_HOME: '/mnt/data' }))
+    .toBe('/mnt/data/Foliole/device-identity/anchor-v1');
+  expect(() => resolve({})).toThrow('device_anchor_home_unavailable');
+});
+
 it('uses the source build data root without opening the Foliole App Group', () => {
   const loadAdapter = vi.fn();
   expect(resolveDesktopDeviceAnchorFilePath({
