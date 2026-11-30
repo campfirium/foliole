@@ -1,6 +1,8 @@
 export const controlledRuntimeSqliteTests = [
   'electron/sync/syncGroupJoinMerge.integration.test.ts',
+  'electron/database/syncGroupMergeFirstRound.test.ts',
   'electron/database/syncGroupMergeNodeKeep.test.ts',
+  'electron/database/syncGroupMergeRejoin.test.ts',
   'electron/database/syncGroupMergeRestore.test.ts',
   'electron/database/syncGroupMergeTrash.test.ts',
   'electron/database/syncGroupMergeTrashText.test.ts',
@@ -9,6 +11,8 @@ export const controlledRuntimeSqliteTests = [
   'electron/database/syncGroupMergeReadwise.test.ts',
   'electron/database/syncGroupMergeSearchAliases.test.ts',
   'electron/database/syncGroupMergeSourceRecords.test.ts',
+  'src/shared/platform/companion/sync/companionExpiredMemberOverwrite.sqlite.test.ts',
+  'src/shared/platform/companion/sync/syncGroupMergeRejoin.test.ts',
   'src/shared/platform/companion/sync/companionWebDavSendWindow.integration.test.ts',
   'src/app/components/nodeBacklinksFreshness.integration.test.tsx',
   'src/companion/companionHighlightRange.integration.test.tsx',
