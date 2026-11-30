@@ -44,6 +44,7 @@ import {
   loadDesktopSyncGroupMemberEndpoints,
   startDesktopSyncGroupMemberStateSession
 } from './desktopSyncGroupMemberStateSession.js';
+import { loadDesktopSyncGroupPhoneEndpoints } from './desktopSyncGroupPhoneEndpoints.js';
 import type { DesktopSyncGroupPeer } from './desktopSyncGroupRoutes.js';
 import {
   clearDesktopSyncGroupRoutes, loadDesktopSyncGroupRoutes,
@@ -269,4 +270,16 @@ it('only offers a seen phone to a pending replacement', async () => {
   expect(state.resumePhone).toHaveBeenCalledWith('phone', 'http://192.0.2.10:38641');
   expect(activate).not.toHaveBeenCalled();
   expect(state.exchange).not.toHaveBeenCalled();
+});
+
+it('keeps a phone address apart from routes until the phone disappears', async () => {
+  const phone = { ...service('phone'), txt: { group_id: group.group_id, device_id: 'phone', platform: 'android' } };
+  await emit('found', phone);
+  expect(loadDesktopSyncGroupPhoneEndpoints(group.group_id)).toEqual([expect.objectContaining({
+    peer_device_id: 'phone', peer_platform: 'android', endpoint_url: expect.stringContaining('38641')
+  })]);
+  expect(loadDesktopSyncGroupMemberEndpoints(group.group_id)).toHaveLength(0);
+  expect(loadDesktopSyncGroupRoutes(group.group_id)).toHaveLength(0);
+  await emit('lost', phone);
+  expect(loadDesktopSyncGroupPhoneEndpoints(group.group_id)).toHaveLength(0);
 });

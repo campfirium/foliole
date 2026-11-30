@@ -9,6 +9,7 @@ import type { RecoverableDesktopDnsSdSession } from './desktopDnsSdRecoverySessi
 import { subscribeDesktopForeground } from './desktopForegroundPresence.js';
 import { installDesktopForegroundPresence, subscribeDesktopApplicationForeground } from './desktopForegroundPresenceRuntime.js';
 import { updateDesktopSyncFreshness } from './desktopMemberSyncCadence.js';
+import { loadDesktopPhonesToDial, syncDesktopPhonesNow } from './desktopPhoneManualSync.js';
 import { recordDesktopSyncNoPeer } from './desktopSyncActivityStore.js';
 import { closeDesktopSyncChangeSessions, desktopSyncChangeSessions } from './desktopSyncChangeSessions.js';
 import { loadActiveDesktopSyncRun, runDesktopScheduledWebDav, runDesktopSyncCoordinator, subscribeDesktopSyncCompleted } from './desktopSyncCoordinator.js';
@@ -176,6 +177,17 @@ async function runDesktopManualSync() {
   const group = await runWithDatabaseConnectionOwner(() => loadDesktopSyncGroup());
   if (current !== generation) return null;
   if (!group) return runDesktopSyncCoordinator('manual');
+  try {
+    return await syncComputersNow(group, current);
+  } finally {
+    // After the computers, so one outbound round runs at a time; phones never decide the outcome.
+    if (current === generation && await runWithDatabaseConnectionOwner(isDesktopCompanionSyncParticipating)) {
+      await syncDesktopPhonesNow(group.group_id);
+    }
+  }
+}
+
+async function syncComputersNow(group: NonNullable<ReturnType<typeof loadDesktopSyncGroup>>, current: number) {
   if (desktopSyncChangeSessions().hasSessions() && !loadDesktopSyncGroupRoutes(group.group_id).length) {
     return runDesktopSyncCoordinator('manual');
   }
@@ -195,7 +207,7 @@ async function runDesktopManualSync() {
   }
   if (!loadDesktopSyncGroupRoutes(group.group_id).length) {
     if (await runWithDatabaseConnectionOwner(() => isDesktopCompanionSyncParticipating() && loadDesktopBoundWebDavRelay())) return runDesktopSyncCoordinator('manual');
-    await recordDesktopSyncNoPeer('manual');
+    if (!loadDesktopPhonesToDial(group.group_id).length) await recordDesktopSyncNoPeer('manual');
     return null;
   }
   if (!await refreshEligibility(group.group_id, () => current === generation)) return null;

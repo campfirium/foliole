@@ -82,6 +82,14 @@ it('dials a phone only to replace this library with it', async () => {
   expect(runtime.framedRound).toHaveBeenCalledTimes(1);
 });
 
+it('dials a phone for an explicit sync unless this library is being replaced', async () => {
+  const phone = { ...peer as object, peer_platform: 'android' } as never;
+  await expect(continueDesktopSyncGroupSync(phone, undefined, { manualPhone: true }))
+    .resolves.toMatchObject({ complete: true });
+  runtime.adoption.mockResolvedValue({ groupId: 'group', providerDeviceId: 'a-computer', providerPlatform: 'darwin' });
+  await expect(continueDesktopSyncGroupSync(phone, undefined, { manualPhone: true })).resolves.toBeNull();
+});
+
 it('treats the group settings as arrived while attachments are still pending', async () => {
   vi.mocked(continueDesktopRequestSyncResources).mockResolvedValueOnce({ pending: 3 } as never);
   await expect(continueDesktopSyncGroupSync(peer)).resolves.toMatchObject({ complete: false });

@@ -42,11 +42,12 @@ export function loadDesktopSyncUpstreamPeers() {
 
 export async function continueDesktopSyncGroupSync(
   peer?: DesktopSyncGroupPeer,
-  activity?: DesktopSyncActivityContext
+  activity?: DesktopSyncActivityContext,
+  options?: { manualPhone: true }
 ): Promise<{ complete: boolean; pendingCause?: string; attachmentProgress?: number; attachmentYielded?: boolean | undefined; dynamicBacklog?: boolean } | null> {
   const target = peer ?? loadDesktopSyncGroupPeers()[0];
   if (!target) return null;
-  if (!await mayDial(target)) return null;
+  if (!await mayDial(target, Boolean(options?.manualPhone))) return null;
   return runDesktopSyncGroupPeerSingleFlight(
     target.peer_device_id,
     async () => {
@@ -67,14 +68,15 @@ export async function continueDesktopSyncGroupSync(
 }
 
 /**
- * Phones run ordinary rounds themselves. Replacing this library with a phone's is the exception: only the
- * receiving side can ask for it, and until it is done no other member can stand in.
+ * Phones run ordinary rounds themselves; this desktop dials one only for an explicit "sync now". Replacing
+ * this library with a phone's is different: only the receiving side can ask for it, and until it is done
+ * no other member can stand in.
  */
-async function mayDial(target: DesktopSyncGroupPeer) {
+async function mayDial(target: DesktopSyncGroupPeer, manualPhone: boolean) {
   const adoption = await runWithDatabaseConnectionOwner(() =>
     loadSyncGroupLocalAdoption(createBetterSqliteDbPort(openDatabaseConnection().sqlite)));
   const source = adoption?.groupId === target.group_id && adoption.providerDeviceId === target.peer_device_id;
-  if (isMobileSyncPlatform(target.peer_platform)) return source;
+  if (isMobileSyncPlatform(target.peer_platform)) return source || (manualPhone && !adoption);
   return source || !adoption || !isMobileSyncPlatform(adoption.providerPlatform);
 }
 

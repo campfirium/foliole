@@ -8,6 +8,11 @@ import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { loadDesktopSyncGroupDiscoveryError } from './desktopSyncGroupDiscoveryStatus.js';
 import { loadDesktopSyncGroupRoutes } from './desktopSyncGroupRoutes.js';
 
+const phoneSync = vi.hoisted(() => ({ toDial: vi.fn(() => [] as unknown[]), sync: vi.fn(async () => true) }));
+vi.mock('./desktopPhoneManualSync.js', () => ({
+  loadDesktopPhonesToDial: phoneSync.toDial, syncDesktopPhonesNow: phoneSync.sync
+}));
+
 const runtime = getRuntime();
 const desktop = { endpoint_url: 'http://windows:38641', group_id: 'group-1', local_device_id: 'desktop-a',
   peer_device_id: 'desktop-b', peer_device_name: 'Windows', peer_platform: 'win32' };
@@ -86,6 +91,25 @@ it('records no reachable peer without inventing an anchor or starting a round', 
   await expect(runDesktopManualSyncWithDiscovery()).resolves.toBeNull();
   expect(runtime.recordNoPeer).toHaveBeenCalledWith('manual');
   expect(runtime.coordinator).not.toHaveBeenCalled();
+});
+
+it('reaches phones after the computers only for an explicit sync', async () => {
+  runtime.memberEndpoints = [desktop];
+  await startDesktopSyncGroupAutoSync();
+  await runtime.memberSessionArgs?.onMember(desktop);
+  expect(phoneSync.sync).not.toHaveBeenCalled();
+  await runDesktopManualSyncWithDiscovery();
+  expect(runtime.coordinator.mock.invocationCallOrder[0])
+    .toBeLessThan(phoneSync.sync.mock.invocationCallOrder[0]!);
+  expect(phoneSync.sync).toHaveBeenCalledWith('group-1');
+});
+
+it('does not report no available device when a phone can be dialed', async () => {
+  runtime.requireOwner = true;
+  phoneSync.toDial.mockReturnValueOnce([phone]);
+  await expect(runDesktopManualSyncWithDiscovery()).resolves.toBeNull();
+  expect(runtime.recordNoPeer).not.toHaveBeenCalled();
+  expect(phoneSync.sync).toHaveBeenCalledWith('group-1');
 });
 
 it('reports discovery denial and recovers the existing peer discovery session', async () => {

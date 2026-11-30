@@ -15,6 +15,7 @@ import {
   publishDesktopSyncGroupMemberState
 } from './desktopSyncGroupMemberState.js';
 import { isCurrentGroupPeerService, readSyncGroupServiceDeviceId } from './desktopSyncGroupPeerService.js';
+import { forgetDesktopSyncGroupPhone, rememberDesktopSyncGroupPhone } from './desktopSyncGroupPhoneEndpoints.js';
 import type { DesktopSyncGroupPeer } from './desktopSyncGroupRoutes.js';
 import { loadDesktopSyncGroupRoutes } from './desktopSyncGroupRoutes.js';
 import { lanPeerHttp } from './lanPeerHttp.js';
@@ -43,6 +44,7 @@ export function startDesktopSyncGroupMemberStateSession(
   );
   const resetDiscovery = () => {
     discovery.reset();
+    forgetDesktopSyncGroupPhone();
     const routes = loadDesktopSyncGroupRoutes(group.group_id).filter(peer => !isMobileSyncPlatform(peer.peer_platform));
     const peers = [...loadDesktopSyncGroupMemberEndpoints(group.group_id), ...routes];
     const deviceIds = new Set(peers.map(peer => peer.peer_device_id));
@@ -63,7 +65,7 @@ export function startDesktopSyncGroupMemberStateSession(
       if (!deviceId) return;
       const known = group.devices.find(device => device.device_identity_key === deviceId);
       if (isMobileSyncPlatform(known?.platform ?? String(service.txt.provider_platform ?? service.txt.platform ?? '')))
-        return resumePhoneAdoption(deviceId, kind, service);
+        return observePhone(group, deviceId, kind, service);
       if (kind === 'lost') return discovery.lost(deviceId, service);
       const endpointUrl = resolveCompanionMdnsServiceEndpoints(service)[0];
       if (!endpointUrl) return;
@@ -76,17 +78,21 @@ export function startDesktopSyncGroupMemberStateSession(
       active = false;
       discovery.reset();
       runtime.stop();
-      endpoints.clear();
-      activatedMembers.clear();
+      endpoints.clear(); activatedMembers.clear();
+      forgetDesktopSyncGroupPhone();
     }
   };
 }
 
-/** Phones are no route or upstream; seeing one only matters while this library is being replaced with its data. */
-function resumePhoneAdoption(deviceId: string, kind: string,
+/** Phones are no route or upstream: their address serves "sync now" and an unfinished replacement from them. */
+function observePhone(group: SyncGroupPayload, deviceId: string, kind: string,
   service: Parameters<typeof resolveCompanionMdnsServiceEndpoints>[0]) {
   const endpointUrl = kind === 'lost' ? undefined : resolveCompanionMdnsServiceEndpoints(service)[0];
-  if (!endpointUrl) return;
+  if (!endpointUrl) return forgetDesktopSyncGroupPhone(deviceId);
+  const known = group.devices.find(device => device.device_identity_key === deviceId);
+  rememberDesktopSyncGroupPhone({ endpoint_url: endpointUrl, group_id: group.group_id,
+    local_device_id: group.local_device_identity_key, peer_device_id: deviceId,
+    peer_device_name: known?.device_name ?? deviceId, peer_platform: known?.platform ?? 'android' });
   void import('./desktopPhoneAdoptionResume.js').then(({ schedulePhoneAdoptionResume }) =>
     schedulePhoneAdoptionResume(deviceId, endpointUrl));
 }
