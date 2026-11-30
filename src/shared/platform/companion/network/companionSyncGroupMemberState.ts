@@ -43,7 +43,10 @@ export async function exchangeCompanionSyncGroupMemberState(target: CompanionWor
       localRestore.event.source_device_identity_key === target.deviceId
       ? localRestore.event.restore_id : null
   };
-  rememberCompanionRequestSyncPeerState(incoming, result.normalSyncReady || Boolean(result.restoreFromPeer));
+  // A member replacing its library with this phone's asks for rounds itself, although none start from here.
+  const asksThisDevice = incoming.adopting_from === state.sender_device_identity_key && applied.normal_sync_ready;
+  rememberCompanionRequestSyncPeerState(incoming,
+    result.normalSyncReady || asksThisDevice || Boolean(result.restoreFromPeer));
   return result;
 }
 

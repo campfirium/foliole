@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 const runtime = vi.hoisted(() => ({
   exchangeMemberState: vi.fn(), framedRound: vi.fn(),
-  pendingConflicts: vi.fn(), settingsArrived: vi.fn()
+  pendingConflicts: vi.fn(), settingsArrived: vi.fn(), adoption: vi.fn()
 }));
 vi.mock('../database/syncGroupMergeState.js', () => ({ markMergedGroupSettingsArrived: runtime.settingsArrived }));
 vi.mock('../database/connection.js', () => ({
@@ -11,7 +11,7 @@ vi.mock('../database/connection.js', () => ({
   runWithDatabaseConnectionOwner: async (task: () => unknown) => task()
 }));
 vi.mock('../database/betterSqliteDbPort.js', () => ({ createBetterSqliteDbPort: () => ({}) }));
-vi.mock('../../lib/core/sync/syncGroupLocalAdoption.js', () => ({ loadSyncGroupLocalAdoption: async () => null }));
+vi.mock('../../lib/core/sync/syncGroupLocalAdoption.js', () => ({ loadSyncGroupLocalAdoption: runtime.adoption }));
 vi.mock('../database/syncGroupStore.js', () => ({ loadDesktopSyncGroup: vi.fn() }));
 vi.mock('../database/watchedFolderConflictDecisions.js', () => ({
   loadPendingWatchedFolderConflicts: runtime.pendingConflicts
@@ -50,6 +50,7 @@ const peer = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  runtime.adoption.mockResolvedValue(null);
   runtime.pendingConflicts.mockReturnValue([]);
   runtime.exchangeMemberState.mockResolvedValue({
     localExited: false, localLibraryEpoch: 'epoch-a', normalSyncReady: true,
@@ -65,6 +66,18 @@ it('routes a normal compatible peer through the request database round', async (
   }));
   expect(runtime.exchangeMemberState).toHaveBeenCalledTimes(2);
   expect(runtime.settingsArrived).toHaveBeenCalledWith(expect.anything(), 'group');
+});
+
+it('dials a phone only to replace this library with it', async () => {
+  const phone = { ...peer as object, peer_platform: 'android' } as never;
+  await expect(continueDesktopSyncGroupSync(phone)).resolves.toBeNull();
+  runtime.adoption.mockResolvedValue({ groupId: 'group', providerDeviceId: 'another-device' });
+  await expect(continueDesktopSyncGroupSync(phone)).resolves.toBeNull();
+  expect(runtime.framedRound).not.toHaveBeenCalled();
+
+  runtime.adoption.mockResolvedValue({ groupId: 'group', providerDeviceId: 'device-b' });
+  await expect(continueDesktopSyncGroupSync(phone)).resolves.toMatchObject({ complete: true });
+  expect(runtime.framedRound).toHaveBeenCalledTimes(1);
 });
 
 it('treats the group settings as arrived while attachments are still pending', async () => {

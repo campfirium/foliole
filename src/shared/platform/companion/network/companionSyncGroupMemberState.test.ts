@@ -19,6 +19,8 @@ vi.mock('../sync/syncGroupMemberStateStore', () => ({
 }));
 vi.mock('./signedRequest', () => ({ prepareNativeCompanionWorkgroupRequest: mocks.sign }));
 
+import { requireCompanionRequestSyncPeerState } from '../sync/framed/companionRequestSyncPeerState';
+
 import { exchangeCompanionSyncGroupMemberState } from './companionSyncGroupMemberState';
 
 const state = {
@@ -60,4 +62,17 @@ it('persists member state before allowing companion data sync', async () => {
   expect(mocks.apply).toHaveBeenCalledWith(expect.objectContaining({
     sender_device_identity_key: 'device-desktop'
   }), 'device-desktop');
+});
+
+it('keeps serving a member that replaces its library with this device while not starting rounds', async () => {
+  mocks.request.mockResolvedValue({ body: JSON.stringify({
+    ...state, sender_device_identity_key: 'device-desktop', adopting_from: 'device-mobile'
+  }), status: 200 });
+
+  await expect(exchangeCompanionSyncGroupMemberState({
+    deviceId: 'device-desktop', deviceName: 'Mac', endpointUrl: 'http://mac:38641', groupId: 'group-1'
+  })).resolves.toMatchObject({ normalSyncReady: false });
+
+  expect(requireCompanionRequestSyncPeerState('group-1', 'device-desktop', 'epoch'))
+    .toMatchObject({ adopting_from: 'device-mobile' });
 });

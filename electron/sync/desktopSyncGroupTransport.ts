@@ -46,7 +46,7 @@ export async function continueDesktopSyncGroupSync(
 ): Promise<{ complete: boolean; attachmentProgress?: number; attachmentYielded?: boolean; dynamicBacklog?: boolean } | null> {
   const target = peer ?? loadDesktopSyncGroupPeers()[0];
   if (!target) return null;
-  if (isMobileSyncPlatform(target.peer_platform)) return null;
+  if (isMobileSyncPlatform(target.peer_platform) && !await isAdoptionSource(target)) return null;
   return runDesktopSyncGroupPeerSingleFlight(
     target.peer_device_id,
     async () => {
@@ -62,6 +62,16 @@ export async function continueDesktopSyncGroupSync(
       }
     }
   );
+}
+
+/**
+ * Phones run ordinary rounds themselves. Replacing this library with a phone's is the exception: only the
+ * receiving side can ask for it.
+ */
+async function isAdoptionSource(target: DesktopSyncGroupPeer) {
+  const adoption = await runWithDatabaseConnectionOwner(() =>
+    loadSyncGroupLocalAdoption(createBetterSqliteDbPort(openDatabaseConnection().sqlite)));
+  return adoption?.groupId === target.group_id && adoption.providerDeviceId === target.peer_device_id;
 }
 
 async function continuePeerSync(

@@ -4,6 +4,9 @@ import { FRAMED_SYNC_PROTOCOL_VERSION } from '../../lib/core/sync/framedSyncCont
 import { CURRENT_SYNC_PROTOCOL_DESCRIPTOR } from '../../lib/platform/syncProtocolContract.js';
 
 import { assertDesktopSyncGroupPeerCompatible } from './desktopSyncGroupPeerCompatibility.js';
+import { rememberDesktopPeerTier } from './desktopSyncUpstream.js';
+
+vi.mock('./desktopSyncUpstream.js', () => ({ rememberDesktopPeerTier: vi.fn() }));
 
 const peer = {
   endpoint_url: 'http://peer.local', group_id: 'group-1', local_device_id: 'local-1',
@@ -58,4 +61,11 @@ it('rejects a provider missing the current request transport', async () => {
   await expect(assertDesktopSyncGroupPeerCompatible(
     peer, vi.fn(async () => response(protocol)) as typeof fetch
   )).rejects.toThrow('sync_group_peer_incompatible:required_capability_missing');
+});
+
+it('gives a phone no place among the known desktop priorities', async () => {
+  vi.mocked(rememberDesktopPeerTier).mockClear();
+  await assertDesktopSyncGroupPeerCompatible({ ...peer, peer_platform: 'android' },
+    vi.fn(async () => response()) as typeof fetch);
+  expect(rememberDesktopPeerTier).not.toHaveBeenCalled();
 });
