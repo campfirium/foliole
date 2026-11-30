@@ -51,11 +51,6 @@ function restoreNotYetReceived(world: SimWorld, device: SimDevice) {
     .prepare('SELECT 1 FROM sync_group_restore_events WHERE restore_id = ? AND applied_at IS NOT NULL').get(id)));
 }
 
-/** Known defect: a computer that already knows this phone's library epoch refuses the one an overwrite brings. */
-const knownToAComputer = (world: SimWorld, phone: SimDevice) => !phone.desktop && world.devices.some(other =>
-  other.desktop && other.peer.sqlite.prepare('SELECT 1 FROM node_version_device_revisions WHERE device_identity_key = ?')
-    .get(phone.peer.deviceId));
-
 const listsAsLeft = (device: SimDevice, other: SimDevice) => Boolean(device.peer.sqlite.prepare(
   `SELECT 1 FROM sync_group_devices WHERE device_identity_key = ? AND state = 'left'`).get(other.peer.deviceId));
 
@@ -139,7 +134,7 @@ export async function randomMembershipChange(world: SimWorld) {
 async function randomJoin(world: SimWorld, joiner: SimDevice, provider: SimDevice) {
   world.leftSilently.delete(joiner.id);
   world.leftByNotice.delete(joiner.id);
-  const modes = knownToAComputer(world, joiner) || departureKnownElsewhere(world, joiner, provider)
+  const modes = departureKnownElsewhere(world, joiner, provider)
     ? JOIN_MODES.filter(mode => mode !== 'overwrite') : JOIN_MODES;
   await join(world, joiner, provider, world.random.pick(modes));
 }

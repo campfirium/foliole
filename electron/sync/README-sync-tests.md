@@ -64,11 +64,9 @@ to require convergence and delete its allowance — an object exemption in `sync
 
 | Defect | Random steps avoid it with |
 |---|---|
-| A phone that left cannot rejoin by overwrite | `knownToAComputer` |
 | Removing a computer before others received its restore leaves them waiting | `restoreNotYetReceived` |
 | A computer rejoining by overwrite is dropped if another device heard it leave | `departureKnownElsewhere` |
 | A phone with an old member list lists a departed computer again | `revivesADepartedComputer` |
-| A computer still receiving the group is refused by a phone until it finishes | `meet()` in the rounds file |
 
 ## New test files
 

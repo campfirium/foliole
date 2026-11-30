@@ -1,6 +1,7 @@
 import type { DatabaseDriver } from '../../lib/core/database/driver.js';
 import { adoptedPeerEpochKey, adoptedPeerEpochStatements } from '../../lib/core/sync/syncGroupAdoptedPeerEpoch.js';
 import { completedSyncGroupAdoptionSource, parseSyncGroupLocalAdoption, syncGroupPeerAdoptionKey, SYNC_GROUP_COMPLETED_ADOPTION_KEY, SYNC_GROUP_LOCAL_ADOPTION_KEY } from '../../lib/core/sync/syncGroupLocalAdoption.js';
+import { restoredPeerEpochStatement } from '../../lib/core/sync/syncGroupRestoredPeerEpoch.js';
 import type { SyncGroupMemberStatePayload } from '../../lib/platform/syncGroupMemberStateContract.js';
 
 import { openDatabaseConnection } from './connection.js';
@@ -38,6 +39,8 @@ export function applyDesktopSyncGroupAdoptionPeerProof(incoming: SyncGroupMember
       driver.execute(statement.sql, statement.params);
     }
   }
+  const restored = restoredPeerEpochStatement(incoming);
+  driver.execute(restored.sql, restored.params);
   if (incoming.adopting_from !== local.sender_device_identity_key && !local.adopting_from) {
     assertDesktopPeerProofFresh(incoming);
   }

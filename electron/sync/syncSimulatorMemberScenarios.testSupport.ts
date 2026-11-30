@@ -87,16 +87,53 @@ export async function expiredPhoneComesBack(world: SimWorld) {
   }
 }
 
-// The ones below state what happens today. Each looks like a product defect; the random sequences avoid them
-// (syncSimulatorMembership.testSupport.ts). When one is fixed, turn it into the expectation of a healthy group.
+/** The computers knew the phone's earlier library; its overwrite goes on under the restore it published. */
+export async function phoneRejoinsByOverwrite(world: SimWorld) {
+  const [source, target, phone] = world.devices as Devices;
+  // Both computers learn the phone's library by receiving something from it.
+  await edit(world, phone, 'sim-t1', 'Edited on the phone before it left');
+  await simRound(world, phone, source);
+  await simRound(world, phone, target);
+  await leave(world, phone);
+  await join(world, phone, source, 'overwrite');
+  await simRound(world, phone, source);
+  await simRound(world, target, source);
+  await edit(world, phone, 'sim-t2', 'Edited after rejoining');
+  await expectWhole(world, 'sim-t2', 'Edited after rejoining');
+}
 
-/** The computer keeps the library epoch it knew, and a phone rejoining by overwrite brings a new one. */
-export async function phoneRejoiningByOverwriteIsRefused(world: SimWorld) {
+/** A second overwrite from a phone whose clock fell back must still supersede its first one. */
+export async function phoneRejoinsByOverwriteOnASlowerClock(world: SimWorld) {
   const [source, , phone] = world.devices as Devices;
   await leave(world, phone);
   await join(world, phone, source, 'overwrite');
-  await expect(simRound(world, phone, source)).rejects.toThrow('node_version_peer_restore_requires_rejoin');
+  // The computer learns this library by receiving something from it.
+  await edit(world, phone, 'sim-t1', 'Edited after rejoining once');
+  await simRound(world, phone, source);
+  await leave(world, phone);
+  phone.skewMs = -15 * 60_000;
+  await join(world, phone, source, 'overwrite');
+  await simRound(world, phone, source);
+  await edit(world, phone, 'sim-t2', 'Edited after rejoining twice');
+  await expectWhole(world, 'sim-t2', 'Edited after rejoining twice');
 }
+
+/** A phone that knows a computer's old library waits while that computer receives the group's, then syncs. */
+export async function phoneWaitsForAComputerReceivingTheGroup(world: SimWorld) {
+  const [source, target, phone] = world.devices as Devices;
+  // The phone learns the computer's library by receiving something from it.
+  await edit(world, target, 'sim-t1', 'Edited on the computer before it left');
+  await simRound(world, phone, target);
+  await leave(world, target);
+  await join(world, target, source, 'use-group');
+  expect((await exchangeMemberState(phone, target)).ready).toBe(false);
+  // Once it has the group's library, its report says where the new library came from and it is let in.
+  await edit(world, source, 'sim-t2', 'Edited while the computer was receiving');
+  await expectWhole(world, 'sim-t2', 'Edited while the computer was receiving');
+}
+
+// The ones below state what happens today. Each looks like a product defect; the random sequences avoid them
+// (syncSimulatorMembership.testSupport.ts). When one is fixed, turn it into the expectation of a healthy group.
 
 /** The others keep waiting for the restore of a computer that was removed before they received it. */
 export async function removingARestoringComputerLeavesTheGroupWaiting(world: SimWorld) {
@@ -138,18 +175,4 @@ export async function rejoiningPhoneBringsBackADepartedComputer(world: SimWorld)
   await join(world, phone, source, 'merge');
   await settleAll(world, true);
   expect(membershipProblems(world)).toContain('membership: source still lists target, which is out of the group');
-}
-
-/** A phone that knows a computer's old library refuses it, not just waits, while it receives the group's. */
-export async function phoneRefusesAComputerReceivingTheGroup(world: SimWorld) {
-  const [source, target, phone] = world.devices as Devices;
-  // The phone learns the computer's library by receiving something from it.
-  await edit(world, target, 'sim-t1', 'Edited on the computer before it left');
-  await simRound(world, phone, target);
-  await leave(world, target);
-  await join(world, target, source, 'use-group');
-  await expect(exchangeMemberState(phone, target)).rejects.toThrow('node_version_peer_restore_requires_rejoin');
-  // Once it has the group's library, its report says where the new library came from and it is let in.
-  await settleAll(world, true);
-  expect([...brokenInvariants(world), ...membershipProblems(world)]).toEqual([]);
 }

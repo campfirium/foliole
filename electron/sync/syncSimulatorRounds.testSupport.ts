@@ -20,19 +20,14 @@ import type { SimDevice, SimWorld } from './syncSimulatorWorld.testSupport.js';
 export type RoundMode = 'normal' | 'twice' | 'interrupted';
 
 const INTERRUPTED = 'request_sync_http_interrupted';
-const REFUSED = 'node_version_peer_restore_requires_rejoin';
 const message = (error: unknown) => error instanceof Error ? error.message : String(error);
 
 /** The two exchange member state; null when the round stops there. */
 async function meet(world: SimWorld, left: SimDevice, right: SimDevice) {
-  const members = await exchangeMemberState(left, right).catch((error: unknown) => {
-    // Known defect: a device that knows the old library of a computer receiving another's refuses its member state.
-    if (message(error) === REFUSED && (receivesElsewhere(left, right) || receivesElsewhere(right, left))) return null;
-    throw error;
-  });
+  const members = await exchangeMemberState(left, right);
   // A removed device finds out here and leaves.
   for (const device of [left, right]) if (!inGroup(device)) world.leaveBehind(device);
-  const why = !members ? 'refused while receiving' : members.exited ? 'exited' : members.blocked ? 'blocked'
+  const why = members.exited ? 'exited' : members.blocked ? 'blocked'
     : !members.ready && !members.restoreFromPeer ? 'not ready' : null;
   if (!why) return members;
   world.trace.push(`${left.id}<>${right.id} skipped: ${why}`);

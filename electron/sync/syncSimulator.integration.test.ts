@@ -48,7 +48,8 @@ import {
   cycleAfterThePreviousFolderWasTrashed, foldersMovedIntoEachOther, phoneAndComputerMoveIntoEachOther, threeFoldersMovedInACycle
 } from './syncSimulatorCycleScenarios.testSupport.js';
 import {
-  expiredPhoneComesBack, phoneOverwritesTheGroup, phoneRefusesAComputerReceivingTheGroup, phoneRejoiningByOverwriteIsRefused,
+  expiredPhoneComesBack, phoneOverwritesTheGroup, phoneRejoinsByOverwrite, phoneRejoinsByOverwriteOnASlowerClock,
+  phoneWaitsForAComputerReceivingTheGroup,
   rejoiningPhoneBringsBackADepartedComputer, rejoinByOverwriteUndoneByAnEarlierDeparture, removedComputerMergesBack,
   removingARestoringComputerLeavesTheGroupWaiting, secondComputerHearsOfThePhoneThroughTheFirst
 } from './syncSimulatorMemberScenarios.testSupport.js';
@@ -85,12 +86,14 @@ it('lets a computer that only heard of a new phone through another carry on', SC
   scenario(secondComputerHearsOfThePhoneThroughTheFirst));
 it('takes back what a removed computer wrote when it merges again', SCENARIO, scenario(removedComputerMergesBack));
 it('lets an expired phone back only by replacing its library', SCENARIO, scenario(expiredPhoneComesBack));
-it('currently refuses a phone that left and rejoins by overwrite', SCENARIO, scenario(phoneRejoiningByOverwriteIsRefused));
+it('lets a phone that left rejoin by overwrite', SCENARIO, scenario(phoneRejoinsByOverwrite));
+it('lets a phone whose clock fell back rejoin by overwrite again', SCENARIO,
+  scenario(phoneRejoinsByOverwriteOnASlowerClock));
 it('currently stays waiting after a restoring computer is removed', SCENARIO,
   scenario(removingARestoringComputerLeavesTheGroupWaiting));
 it('currently drops a computer rejoining by overwrite when another member heard it leave', SCENARIO,
   scenario(rejoinByOverwriteUndoneByAnEarlierDeparture));
 it('currently lists a departed computer again when a phone with an old member list rejoins', SCENARIO,
   scenario(rejoiningPhoneBringsBackADepartedComputer));
-it('currently has a phone refuse a computer that is receiving the group, until it has', SCENARIO,
-  scenario(phoneRefusesAComputerReceivingTheGroup));
+it('has a phone wait for a computer that is receiving the group', SCENARIO,
+  scenario(phoneWaitsForAComputerReceivingTheGroup));

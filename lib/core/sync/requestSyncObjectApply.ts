@@ -15,6 +15,7 @@ import { assertNodeVersionPeerEpoch } from './nodeVersionPeerProof.js';
 import { openRequestSyncInbound, recordRequestSyncInbound, type RequestSyncBatchScope } from './requestSyncBatchScope.js';
 import { changesCurrentVersion, finishReceivedNode, receivedObjectFacts } from './requestSyncObjectFacts.js';
 import { reconcileAdoptedPeerEpoch } from './syncGroupAdoptedPeerEpoch.js';
+import { restoredPeerEpochStatement } from './syncGroupRestoredPeerEpoch.js';
 import type { DeferredVisibilityPruning } from './syncNodeVisibilityPruning.js';
 import type { ApplySyncObjectsWithDbPortOptions } from './syncObjectApplyExecutor.js';
 
@@ -48,6 +49,8 @@ async function assertPeer(tx: DbPort, input: RequestSyncObjectInput, overwriting
   if (!active) throw new Error('request_sync_peer_inactive');
   if (overwriting) return;
   await reconcileAdoptedPeerEpoch(tx, peerState);
+  const restored = restoredPeerEpochStatement(peerState);
+  await tx.run(restored.sql, restored.params);
   const [known] = await tx.query<{ library_epoch: string }>(
     'SELECT library_epoch FROM node_version_device_revisions WHERE group_id = ? AND device_identity_key = ?',
     [context.groupId, context.senderDeviceId]);

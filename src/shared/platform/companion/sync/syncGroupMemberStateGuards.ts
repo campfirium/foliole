@@ -17,7 +17,9 @@ export function companionMemberStateReady(incoming: SyncGroupMemberStatePayload,
   adoption: SyncGroupLocalAdoption | null, restore: SyncGroupRestoreState | null, localDeviceId: string) {
   return adoption ? adoption.providerDeviceId === incoming.sender_device_identity_key &&
     !incoming.adopting_from && incoming.restore?.applied !== false
-    : incoming.adopting_from === localDeviceId || syncGroupRestorePeersReady(restore, incoming.restore);
+    // A peer receiving from someone else holds a library whose epoch it cannot account for until it finishes.
+    : incoming.adopting_from === localDeviceId ||
+      (!incoming.adopting_from && syncGroupRestorePeersReady(restore, incoming.restore));
 }
 
 /** Restore dependencies may arrive before ordinary bilateral synchronization is ready. */

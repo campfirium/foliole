@@ -118,7 +118,7 @@ export function applyDesktopSyncGroupMemberState(
     normalSyncReady = local.adopting_from
       ? local.adopting_from === authenticatedDeviceId && !incoming.adopting_from && incoming.restore?.applied !== false
       : incoming.adopting_from === local.sender_device_identity_key ? !isDesktopLocalSyncGroupMemberExpired(driver, incoming.group_id)
-        : syncGroupRestorePeersReady(localRestore, incoming.restore) && bothMembersCurrent(driver, incoming, authenticatedDeviceId);
+        : !incoming.adopting_from && syncGroupRestorePeersReady(localRestore, incoming.restore) && bothMembersCurrent(driver, incoming, authenticatedDeviceId);
     if (!normalSyncReady) {
       if (localRestore?.applied && localRestore.event.source_device_identity_key === local.sender_device_identity_key &&
           incoming.restore?.event.restore_id === localRestore.event.restore_id) {
