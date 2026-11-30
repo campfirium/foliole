@@ -34,7 +34,9 @@ export function createLinuxBuilderConfig(base, target = 'deb') {
     linux: { ...base.linux, target: [target] },
     ...(target === 'AppImage' ? {
       afterPack: 'scripts/linux/appimage-after-pack.mjs',
-      appImage: { ...base.appImage, executableArgs: [] }
+      appImage: { ...base.appImage, executableArgs: [] },
+      // The static runtime starts without libfuse2, so the sandbox message can reach the user.
+      toolsets: { ...base.toolsets, appimage: '1.0.3' }
     } : {}),
     publish: null
   };

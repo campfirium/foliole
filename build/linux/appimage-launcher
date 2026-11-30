@@ -2,7 +2,7 @@
 set -euo pipefail
 
 show_sandbox_error() {
-  local message='Foliole requires the Electron sandbox. It is disabled or unavailable, so Foliole will close.'
+  local message='Foliole requires the Electron sandbox. It is disabled or unavailable, so Foliole will close. On Ubuntu or Debian, install the DEB package instead.'
   printf '%s\n' "$message" >&2
   if command -v zenity >/dev/null 2>&1; then
     zenity --error --title='Foliole cannot start' --text="$message" 2>/dev/null || true

@@ -27,6 +27,7 @@ it('separates DEB and AppImage builds and guards the AppImage launcher', () => {
   const appImage = createLinuxBuilderConfig({ directories: {}, linux: {}, appImage: {} }, 'AppImage');
   expect(appImage.linux.target).toEqual(['AppImage']);
   expect(appImage.appImage.executableArgs).toEqual([]);
+  expect(appImage.toolsets).toEqual({ appimage: '1.0.3' });
   expect(appImage.afterPack).toBe('scripts/linux/appimage-after-pack.mjs');
   expect(appImage.extraFiles).toEqual([]);
 });

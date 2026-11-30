@@ -120,10 +120,18 @@ jobs:
         run: >-
           dbus-run-session -- node scripts/linux/accept-linux-deb.mjs
           --directory=artifacts/linux --target-sha="$TARGET_SHA" --version="$TARGET_VERSION"
+      - name: Show the DEB guidance on a default Ubuntu host
+        if: ${{ always() && steps.package.outcome == 'success' }}
+        env:
+          TARGET_VERSION: ${{ steps.identity.outputs.target_version }}
+        run: |
+          set -euo pipefail
+          test "$(sysctl -n kernel.apparmor_restrict_unprivileged_userns)" = 1
+          node scripts/linux/test-linux-appimage.mjs --default-host \
+            --directory=artifacts/linux --target-sha="$TARGET_SHA" --version="$TARGET_VERSION"
       - name: Start the real AppImage twice as a new user
         if: ${{ always() && steps.package.outcome == 'success' }}
         env:
-          APPIMAGE_EXTRACT_AND_RUN: '1'
           TARGET_VERSION: ${{ steps.identity.outputs.target_version }}
         run: |
           set -euo pipefail
@@ -166,6 +174,7 @@ jobs:
           name: linux-acceptance-${{ env.TARGET_SHA }}-${{ github.run_attempt }}
           path: |
             .tmp/artifacts/linux-appimage-test/result.json
+            .tmp/artifacts/linux-appimage-default-host-test/result.json
             .tmp/artifacts/linux-deb-acceptance
             .tmp/artifacts/desktop-acceptance
             .tmp/playwright-results/desktop
