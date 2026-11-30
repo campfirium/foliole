@@ -7,9 +7,11 @@ import { build } from 'vite';
 import type { FixtureReply } from './backupRestoreSyncGroup.fixture.js';
 
 export async function buildRestoreFixture(outputPath: string) {
-  await build({ configFile: false, logLevel: 'silent', ssr: { noExternal: ['electron'] },
+  await build({ configFile: false, logLevel: 'silent', ssr: { noExternal: ['electron', '@foliole/desktop-dnssd'] },
     plugins: [{ name: 'isolate-electron-os', enforce: 'pre', resolveId(id, importer) {
       if (id === 'electron') return path.resolve('electron/sync/backupRestoreSyncGroup.electron.fixture.ts');
+      // These fixtures join at explicit loopback endpoints and exercise the real HTTP and SQLite paths.
+      if (id === '@foliole/desktop-dnssd') return path.resolve('electron/sync/desktopSyncGroupActivationDns.fixture.ts');
       if (importer && id.startsWith('.') && id.endsWith('.js')) {
         const source = path.resolve(path.dirname(importer), id.slice(0, -3) + '.ts');
         if (existsSync(source)) return source;
@@ -18,7 +20,8 @@ export async function buildRestoreFixture(outputPath: string) {
     } }],
     build: { ssr: true, outDir: path.dirname(outputPath), emptyOutDir: false, minify: false,
       rolldownOptions: { input: 'electron/sync/backupRestoreSyncGroup.fixture.ts', platform: 'node',
-        external: (id) => id !== 'electron' && !id.startsWith('.') && !path.isAbsolute(id),
+        external: (id) => !['electron', '@foliole/desktop-dnssd'].includes(id) &&
+          !id.startsWith('.') && !path.isAbsolute(id),
         output: { entryFileNames: path.basename(outputPath), chunkFileNames: '[name]-[hash].mjs',
           format: 'esm', codeSplitting: false,
           banner: "import { createRequire as __createRequire } from 'node:module'; const require = __createRequire(import.meta.url);" } }

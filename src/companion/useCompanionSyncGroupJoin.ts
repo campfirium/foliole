@@ -4,9 +4,9 @@ import type { NativeCompanionBootstrapState } from '../../lib/platform/nativeCom
 import { useTranslation } from '../shared/localization/LocalizationProvider';
 import { publishCompanionSyncMembershipChanged } from '../shared/platform/companion/sync/companionSyncApplied';
 import { hydrateCompanionSyncGroupAdoptionRun } from '../shared/platform/companion/sync/companionSyncGroupAdoptionRun';
+import { createCompanionOwnSyncGroup } from '../shared/platform/companion/sync/companionSyncGroupCreateClient';
 import { loadCompanionSyncGroup } from '../shared/platform/companion/sync/syncGroupStore';
 import { startCompanionSyncGroupDiscoverySession } from '../shared/platform/companion/syncGroupDiscoverySession';
-import { createCompanionOwnSyncGroup } from '../shared/platform/companionSyncGroupCreateClient';
 import {
   cancelCompanionSyncGroupJoin,
   completeCompanionSyncGroupJoin,
