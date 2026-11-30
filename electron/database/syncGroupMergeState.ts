@@ -6,8 +6,8 @@ import { SYNC_GROUP_MERGE_READWISE_DROPPED_KEYS } from '../../lib/core/sync/sync
 /** The shared merge statements plus the desktop-only copy of the settings they remove. */
 export function desktopSyncGroupMergeStatements(input: Parameters<typeof syncGroupMergeStatements>[0]) {
   const keys = SYNC_GROUP_MERGE_READWISE_DROPPED_KEYS;
-  return [...syncGroupMergeStatements(input),
-    { sql: `DELETE FROM settings WHERE key IN (${keys.map(() => '?').join(', ')})`, params: keys }];
+  return [...syncGroupMergeStatements(input), ...(input.keepOwnReadwiseSetup ? []
+    : [{ sql: `DELETE FROM settings WHERE key IN (${keys.map(() => '?').join(', ')})`, params: keys }])];
 }
 
 /** True between a merging join and its first completed round, while the group's settings are still arriving. */

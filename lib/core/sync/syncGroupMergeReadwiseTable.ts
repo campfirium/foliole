@@ -6,6 +6,7 @@ import {
 import { readwiseAnnotationNodeIdFor } from '../readwise/readwiseRemoteNodeIds.js';
 
 import type { DbPort } from './dbPort.js';
+import { SYNC_GROUP_MERGE_READWISE_DROPPED_KEYS } from './syncGroupMergeReadwise.js';
 
 /** How the group names the Readwise content a joining library may also have imported. */
 export interface ReadwiseRekeyTable {
@@ -87,6 +88,26 @@ export function parseReadwiseBindings(json: string) {
   } catch {
     return [];
   }
+}
+
+/** Not a table: devices that only know tables read it as none. */
+const UNCONFIGURED_NOTICE = JSON.stringify({ version: 1, unconfigured: true });
+
+/**
+ * What an approving device says about the group's Readwise: the table naming its content, that the group never
+ * set it up, or nothing when there is a setup without API content.
+ */
+export async function loadReadwiseJoinNotice(db: DbPort) {
+  const table = await loadReadwiseRekeyTable(db);
+  if (table) return JSON.stringify(table);
+  const keys = SYNC_GROUP_MERGE_READWISE_DROPPED_KEYS;
+  const setup = await db.query(`SELECT 1 AS present FROM setting_records WHERE scope = 'user_space'
+    AND deleted_at IS NULL AND key IN (${keys.map(() => '?').join(', ')}) LIMIT 1`, [...keys]);
+  return setup.length ? null : UNCONFIGURED_NOTICE;
+}
+
+export function isReadwiseUnconfiguredNotice(json: string) {
+  return json === UNCONFIGURED_NOTICE;
 }
 
 /** A table from an approving device that cannot be understood is simply absent. */

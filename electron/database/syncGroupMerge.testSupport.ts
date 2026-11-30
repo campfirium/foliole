@@ -44,7 +44,7 @@ export async function mergeFixture() {
         await apply(group, record);
       }
     },
-    merge: () => merge(joiner),
+    merge: (keepOwnReadwiseSetup = false) => merge(joiner, keepOwnReadwiseSetup),
     sync: (starter: string) => sync(starter, joiner, group),
     syncObjects: (starter: string, ...types: string[]) => syncObjects(
       starter === 'joining device' ? [joiner, group] : [group, joiner], types) };
@@ -101,11 +101,12 @@ export function apply(peer: RestorePeer, ...records: NativeSyncNodeRecord[]) {
 }
 
 /** Runs what the join commit writes for a merging join. */
-function merge(joiner: RestorePeer) {
+function merge(joiner: RestorePeer, keepOwnReadwiseSetup: boolean) {
   const adoption = { groupId: 'group', libraryEpoch: 'merge-epoch', endpointUrl: 'http://provider.local',
     providerDeviceId: 'target', providerDeviceName: 'group', providerPlatform: 'desktop' };
   const discardedNodeIds = joiner.sqlite.prepare(SYNC_GROUP_MERGE_TOMBSTONES_SQL).pluck().all() as string[];
-  for (const statement of desktopSyncGroupMergeStatements({ adoption, committedAt: new Date().toISOString(),
+  for (const statement of desktopSyncGroupMergeStatements({ adoption, keepOwnReadwiseSetup,
+    committedAt: new Date().toISOString(),
     discardedNodeIds, conflictTitles: { root: 'Conflicts', kept: 'Group deleted', discarded: 'Local deleted', restored: 'Trash differs' } })) {
     joiner.sqlite.prepare(statement.sql).run(...statement.params as unknown[]);
   }

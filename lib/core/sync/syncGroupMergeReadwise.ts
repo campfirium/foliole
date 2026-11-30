@@ -12,6 +12,18 @@ export const SYNC_GROUP_MERGE_READWISE_DROPPED_KEYS = WORKSPACE_SETTING_KEYS
 
 const dropped = SYNC_GROUP_MERGE_READWISE_DROPPED_KEYS;
 const placeholders = dropped.map(() => '?').join(', ');
+const kept = [SOURCE_MODE, ...dropped].map(objectId);
+
+/**
+ * For a group that never set up Readwise: a joining setup becomes the group's, dated at the join so it also
+ * wins over the mode the group wrote at startup. A library without a setup still takes the group's mode.
+ */
+export function syncGroupMergeKeptReadwiseStatements(committedAt: string) {
+  return [{ sql: `UPDATE sync_object_state SET updated_at = CASE WHEN EXISTS (SELECT 1 FROM setting_records
+      WHERE scope = 'user_space' AND deleted_at IS NULL AND key IN (${placeholders})) THEN ? ELSE ? END
+    WHERE object_type = 'setting' AND deleted_at IS NULL AND object_id IN (${kept.map(() => '?').join(', ')})`,
+  params: [...dropped, committedAt, SYNC_GROUP_MERGE_COMBINE_AT, ...kept] }];
+}
 
 /**
  * Newer-wins would let a joining library switch the whole group's Readwise setup. Its setup is removed without

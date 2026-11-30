@@ -68,7 +68,9 @@ vi.mock('./companionLanPayloads.js', () => ({
 vi.mock('./desktopSyncCoordinator.js', () => ({ runDesktopSyncCoordinator: mocks.coordinator }));
 vi.mock('./desktopSyncGroupHttp.js', () => ({ requestJson: mocks.requestJson }));
 vi.mock('./preserveDesktopGroupRestore.js', () => ({ preserveDesktopLibraryBeforeMerge: mocks.preserve }));
-vi.mock('./desktopSyncGroupJoinReadwise.js', () => ({ applyDesktopReadwiseRekey: vi.fn() }));
+vi.mock('./desktopSyncGroupJoinReadwise.js', () => ({
+  applyDesktopReadwiseRekey: vi.fn(async () => ({ groupUnconfigured: false }))
+}));
 vi.mock('./desktopSyncGroupJoinCrypto.js', () => ({
   createDesktopSyncGroupJoinKey: async () => ({ privateKey: 'private', publicKey: 'public' }),
   decryptDesktopSyncGroupJoinInfo: mocks.decrypt

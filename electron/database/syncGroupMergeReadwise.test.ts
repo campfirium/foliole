@@ -1,6 +1,11 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import {
+  isReadwiseUnconfiguredNotice,
+  loadReadwiseJoinNotice
+} from '../../lib/core/sync/syncGroupMergeReadwiseTable.js';
+
 import { createBetterSqlite3Driver } from './betterSqlite3Driver.js';
 import type { RestorePeer } from './requestSyncRestoreRecovery.testSupport.js';
 import { writeSettingRecord } from './settingRecords.js';
@@ -59,12 +64,41 @@ describe.each(STARTERS)('Readwise setup on a merging join, rounds started by the
     expect(await sync(starter)).toEqual({ readwise_source_mode: relay });
   });
 
+  it('keeps the joining setup when the group never set one up', async () => {
+    write(fixture.group, 'readwise_source_mode', relay, before(5));
+    write(fixture.joiner, 'readwise_source_mode', api, before(1));
+    write(fixture.joiner, 'readwise_source_cutover_v2', { status: 'api' }, before(1));
+    write(fixture.joiner, 'readwise_active_host', { host_name: 'joiner' }, before(1));
+    fixture.merge(true);
+
+    expect(fixture.joiner.sqlite.prepare("SELECT COUNT(*) FROM settings WHERE key LIKE 'readwise_%'").pluck().get())
+      .toBe(3);
+    expect(await sync(starter)).toEqual({ readwise_source_mode: api,
+      readwise_source_cutover_v2: { status: 'api' }, readwise_active_host: { host_name: 'joiner' } });
+  });
+
+  it('takes the group mode when neither side has a setup', async () => {
+    write(fixture.group, 'readwise_source_mode', relay, before(1));
+    write(fixture.joiner, 'readwise_source_mode', api, before(5));
+    fixture.merge(true);
+
+    expect(await sync(starter)).toEqual({ readwise_source_mode: relay });
+  });
+
   it('lets the newer setup win without a merge', async () => {
     write(fixture.group, 'readwise_source_mode', api, before(1));
     write(fixture.joiner, 'readwise_source_mode', relay, before(5));
 
     expect(await sync(starter)).toEqual({ readwise_source_mode: relay });
   });
+});
+
+it('reports an unconfigured group only when the approving library holds no setup', async () => {
+  write(fixture.group, 'readwise_source_mode', relay, before(1));
+  expect(isReadwiseUnconfiguredNotice((await loadReadwiseJoinNotice(fixture.group.db))!)).toBe(true);
+
+  write(fixture.group, 'readwise_active_host', { host_name: 'group' }, before(2));
+  expect(await loadReadwiseJoinNotice(fixture.group.db)).toBeNull();
 });
 
 describe('Readwise import device after a merging join', () => {

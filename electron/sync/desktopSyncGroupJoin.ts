@@ -118,13 +118,16 @@ async function completeDesktopSyncGroupJoinOnce(options: CompleteDesktopSyncGrou
   );
   const groupInfo = parseSyncGroupJoinGroupInfo(JSON.parse(plaintext));
   if (groupInfo.group_id !== pending.candidate.group_id) throw new Error('sync_group_identity_mismatch');
+  let keepOwnReadwiseSetup = false;
   if (pending.mode === 'merge') {
     // Before anything touches the library: a failed backup leaves the join pending.
     if (!pending.libraryPreserved) await preserveDesktopLibraryBeforeMerge();
     pending.libraryPreserved = true;
-    await applyDesktopReadwiseRekey(pending.key.privateKey, acceptance);
+    const readwise = await applyDesktopReadwiseRekey(pending.key.privateKey, acceptance);
+    keepOwnReadwiseSetup = readwise.groupUnconfigured;
   }
-  const route = await runWithDatabaseConnectionOwner(() => commitDesktopSyncGroupJoin(pending, groupInfo));
+  const route = await runWithDatabaseConnectionOwner(() =>
+    commitDesktopSyncGroupJoin(pending, groupInfo, { keepOwnReadwiseSetup }));
   saveDesktopSyncGroupRoute(route);
   await options.onMembershipCommitted?.();
   await exchangeDesktopSyncGroupMemberState(route).catch((error) => {

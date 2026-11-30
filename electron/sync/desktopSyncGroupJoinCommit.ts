@@ -15,7 +15,8 @@ import { resolveDesktopHostName, resolveDesktopPlatformLabel } from './companion
 import { saveDesktopSyncGroupPendingJoin, type DesktopSyncGroupPendingJoin } from './desktopSyncGroupJoinState.js';
 import type { DesktopSyncGroupPeer } from './desktopSyncGroupRoutes.js';
 
-export async function commitDesktopSyncGroupJoin(pending: DesktopSyncGroupPendingJoin, info: SyncGroupJoinGroupInfo) {
+export async function commitDesktopSyncGroupJoin(pending: DesktopSyncGroupPendingJoin, info: SyncGroupJoinGroupInfo,
+  { keepOwnReadwiseSetup = false } = {}) {
   const mode = parseSyncGroupJoinMode(pending.mode);
   const connection = openDatabaseConnection();
   const { identity } = await loadDesktopDeviceIdentity({ groupId: info.group_id, libraryPath: connection.dbPath });
@@ -30,7 +31,7 @@ export async function commitDesktopSyncGroupJoin(pending: DesktopSyncGroupPendin
       const discardedNodeIds = tx.queryAll<{ node_id: string }>(SYNC_GROUP_MERGE_TOMBSTONES_SQL)
         .map((row) => row.node_id);
       const committedAt = new Date().toISOString();
-      for (const statement of desktopSyncGroupMergeStatements({ discardedNodeIds, committedAt,
+      for (const statement of desktopSyncGroupMergeStatements({ discardedNodeIds, committedAt, keepOwnReadwiseSetup,
         conflictTitles: syncGroupMergeConflictTitles(pending.locale),
         adoption: adoptionFor(pending, info.group_id, `merge-${randomUUID()}`) })) {
         tx.execute(statement.sql, statement.params);
