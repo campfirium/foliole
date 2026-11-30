@@ -9,7 +9,12 @@ import { assertQualityCommandAllowed } from '../quality/quality-command-contract
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 async function runSync(env, runner) {
-  let code = await runner('npm', ['run', 'android:web:build'], { cwd: REPO_ROOT, env });
+  let code = await runner('npm', ['run', 'android:schema:generate'], { cwd: REPO_ROOT, env });
+  if (code !== 0) return code;
+  // Vite alone peaks near the gate's memory limit; skip the `npm run android:web:build`
+  // wrapper so no idle npm process stays resident beside it.
+  const viteCli = path.join(REPO_ROOT, 'node_modules', 'vite', 'bin', 'vite.js');
+  code = await runner(process.execPath, [viteCli, 'build', '--config', 'vite.companion.config.ts'], { cwd: REPO_ROOT, env });
   if (code !== 0) return code;
   const capCli = path.join(REPO_ROOT, 'node_modules', '@capacitor', 'cli', 'bin', 'capacitor');
   code = await runner(process.execPath, [capCli, 'sync', 'android'], { cwd: REPO_ROOT, env });
