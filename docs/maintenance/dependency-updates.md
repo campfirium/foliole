@@ -172,30 +172,7 @@ cleanup still owed by its owner.
 
 | Proposal | Reviewed head | Target | Adoption | Local evidence | Required QA |
 | --- | --- | --- | --- | --- | --- |
-| [#267](https://github.com/campfirium/foliole/pull/267) | `c79e5665b57100980c6b22fed7b197d4b3ace7bc` | Electron 45.5.0 | `5afc16a8b` | See November 30 evidence below | Full and dependency hardening |
-| [#310](https://github.com/campfirium/foliole/pull/310) | `b8d21c50e366a7f6417dfbb2b0efbd25c938bc57` | lucide-react 1.77.0 | `5afc16a8b` | See November 30 evidence below | Full and dependency hardening |
-| [#316](https://github.com/campfirium/foliole/pull/316) | `13f9a49d71a34ecffb0af2abe3258502d55a4e55` | npm 12.2.3 | `5afc16a8b` | See November 30 evidence below | Full and dependency hardening |
-| [#321](https://github.com/campfirium/foliole/pull/321) | `af4190b49e384919c8b02966a44a8fbf654355f9` | Vitest 5.1.1 | `5afc16a8b` | See November 30 evidence below | Full and dependency hardening |
-| [#322](https://github.com/campfirium/foliole/pull/322) | `b9ee7a47484b95e73d60ebcf848e3e8776323945` | Android Gradle Plugin 9.5.3 | `bbe9ffcc1` | JDK 21 debug APK and verified Wrapper distribution | Full, Android build and dependency hardening |
-| [#323](https://github.com/campfirium/foliole/pull/323) | `c000a3d48c7e068bb86d127247ec5986f8d97bfd` | Knip 6.48.0 | `5afc16a8b` | See November 30 evidence below | Full and dependency hardening |
-| [#324](https://github.com/campfirium/foliole/pull/324) | `b3b3bf0d3a787b647ad6d676ae978da2d2bd3aaf` | jest-dom 8.0.0 | `5afc16a8b` | See November 30 evidence below | Full and dependency hardening |
-| [#325](https://github.com/campfirium/foliole/pull/325) | `675808d3f1f5dafec7883483151c93fc84a62165` | Autoprefixer 10.7.0 | `5afc16a8b` | See November 30 evidence below | Full and dependency hardening |
-| [#326](https://github.com/campfirium/foliole/pull/326) | `ef0b1f36faac532dc6aeed64d5618b0dcd38a56c` | tailwind-merge 3.7.1 | `5afc16a8b` | See November 30 evidence below | Full and dependency hardening |
-| [#327](https://github.com/campfirium/foliole/pull/327) | `6826dd8adc1462147f648a1c6c55b89d3d240e44` | Lezer Common 1.5.6 | `5afc16a8b` | See November 30 evidence below | Full and dependency hardening |
-| [#332](https://github.com/campfirium/foliole/pull/332) | `79ab1fb63dd15f3472182fbd62a8dc20a42a88b1` | Gradle 9.9.3 | `bbe9ffcc1` | JDK 21 debug APK and verified Wrapper distribution | Full, Android build and dependency hardening |
-| [#334](https://github.com/campfirium/foliole/pull/334) | `8916aa2a4e9d726b96312e61a7dee70d1e02a806` | FSRS WASM binding 0.6.2 | `5afc16a8b` | See November 30 evidence below | Full and dependency hardening |
-| [#335](https://github.com/campfirium/foliole/pull/335) | `6fc641f388fb5df54b4d2e17ceb5614f2873d6f1` | React Virtual 3.14.28 | `5afc16a8b` | See November 30 evidence below | Full and dependency hardening |
-| [#336](https://github.com/campfirium/foliole/pull/336) | `a889c075bd2cb8d9945470b86c38c3b99e5c2064` | ts-fsrs 6.0.1 | `5afc16a8b` | See November 30 evidence below | Full and dependency hardening |
-
-November 30 batch: all current proposals were verified as `app/renovate` against
-`dev`. The shared package batch passed a clean install with npm 12.2.3, native
-Electron rebuild and health, desktop and companion builds, focused review,
-editor, icon and virtualization tests, Electron SQLite review migrations, Knip
-and production dependency audit. The Android build used JDK 21 and the official
-Gradle 9.9.3 distribution checksum. Gradle regeneration reproduced the checked-in
-Wrapper JAR and scripts. The Wrapper rejected a modified distribution and the
-updated Android Gradle toolchain built a debug APK.
-
+| [#310](https://github.com/campfirium/foliole/pull/310) | `299c402fd8c87519512bab6bb6414fa40e3f3dd6` | lucide-react 1.78.0 | Not adopted | None yet | Local adoption, then full and dependency hardening |
 
 November 25 pre-release batch: all three heads are verified `app/renovate`
 proposals against `dev`, adopted together in `d72e5ed7f`. Local checks passed:
@@ -216,6 +193,22 @@ pending because its head moved to a newer lucide-react after review.
 
 TypeScript 7 (#193) remains deferred: typescript-eslint 8.73.0 still requires
 TypeScript below 6.1 and its TS 7.1 backend is experimental.
+
+### Completed November 30 centralized batch
+
+The batch recorded in `5afc16a8b` (shared packages, Electron 45.5.0, npm
+12.2.3) and `bbe9ffcc1` (Android Gradle Plugin 9.5.3, Gradle 9.9.3) passed
+[full run 46444672746, attempt 5](https://github.com/campfirium/foliole/actions/runs/46444672746)
+with dependency hardening at `045c3041b`. Local checks before the candidate
+froze: a clean install, native Electron rebuild and health, desktop and
+companion builds, focused tests, Knip, the production audit and a JDK 21 debug
+APK with a verified Gradle distribution. Integration `e66a9a007` reached remote
+`dev`, `preview` advanced to `045c3041b` and the QA workspace was released.
+#267, #316, #322, #324, #326, #332 and #336 were closed by the bot with their
+source refs absent. #321, #323, #325, #327, #334 and #335 still proposed the
+adopted versions after bot rebases, were closed, and their source branches
+deleted with exact-SHA leases. #310 stays pending because it moved from the
+adopted lucide-react 1.77.0 to 1.78.0.
 
 ### Completed November 23 centralized batch
 
