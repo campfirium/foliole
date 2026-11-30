@@ -31,7 +31,10 @@ vi.mock('../../src/shared/platform/companion/runtime/iosCompanionDatabaseBootstr
 });
 vi.mock('@capacitor/core', () => ({ Capacitor: { getPlatform: () => 'android', isNativePlatform: () => true }, registerPlugin: vi.fn(() => ({})) }));
 
-import { runSeed, selectedSeeds } from './syncSimulatorRun.testSupport.js';
+import { runSeed, selectedSeeds, withWorld } from './syncSimulatorRun.testSupport.js';
+import {
+  foldersMovedIntoEachOther, movedIntoPermanentlyDeletedFolder, refusedRecordBesideGoodOnes, slowClockUndoAgainstDeletion
+} from './syncSimulatorScenarios.testSupport.js';
 
 const range = (count: number) => Array.from({ length: count }, (_, index) => index + 1);
 /** A few seeds on a developer's Mac; remote quality runs them all. */
@@ -41,3 +44,12 @@ const STEPS = Number(process.env.FOLIOLE_SYNC_SIM_STEPS ?? 40);
 it.each(SEEDS)('keeps computers and phone whole through random sync, seed %i',
   { meta: { calibratedMs: 5_000 }, timeout: 300_000 },
   async seed => { await runSeed(seed, STEPS, next => { ids.next = next; }); });
+
+const SCENARIO = { meta: { calibratedMs: 3_000 }, timeout: 120_000 };
+const scenario = (body: Parameters<typeof withWorld>[2]) => () => withWorld(0, next => { ids.next = next; }, body);
+
+it('keeps an undo made on a slow clock over a later deletion', SCENARIO, scenario(slowClockUndoAgainstDeletion));
+it('delivers the rest of a batch around a refused record', SCENARIO, scenario(refusedRecordBesideGoodOnes));
+// These two state known defects; once a fix lands they fail, and are then rewritten to require convergence.
+it('still cannot converge folders moved into each other', SCENARIO, scenario(foldersMovedIntoEachOther));
+it('still strands a phone note moved into a deleted folder', SCENARIO, scenario(movedIntoPermanentlyDeletedFolder));

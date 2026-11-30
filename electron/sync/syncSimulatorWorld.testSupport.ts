@@ -65,6 +65,9 @@ export class SimWorld {
 
   next() { return ++this.sequence; }
 
+  /** Lets time pass for the whole group, so a skewed clock can fall between two earlier acts. */
+  wait(ms: number) { this.now += ms; }
+
   /** Moves the group's time on and sets this process to the given device's clock. */
   at(device: SimDevice) {
     this.now += 1000 + this.random.int(4000);

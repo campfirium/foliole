@@ -29,6 +29,13 @@ async function seedLibrary(world: SimWorld) {
     await actions.create({ nodeId, parentNodeId: parentNodeId as string, kind, title: nodeId,
       content: kind === 'folder' ? '' : `Body of ${nodeId}`, reveal: kind === 'item' ? 'Answer' : null, at });
   }
+  for (const [nodeId, , kind] of LIBRARY) {
+    if (kind !== 'topic') continue;
+    const at = world.at(first!);
+    // Every topic starts already read, so a later undo usually goes back to a value rather than to nothing.
+    await actions.saveReading(nodeId, { intervalDurationMs: 86_400_000, intervalGrowthFactor: 1.3, lastHandledAt: at,
+      nextAt: at, priority: 3, readingPosition: 0, repetitionCount: 1, state: 'active' }, at);
+  }
   await settleAll(world, true);
 }
 
@@ -44,21 +51,15 @@ async function openWorld(seed: number) {
   return { fixture, world: new SimWorld(simRandom(seed), devices) };
 }
 
-/** Runs one seed and fails with the seed, what broke, every step taken and how to replay it. */
-export async function runSeed(seed: number, steps: number, ids: (next: (() => string) | null) => void) {
+/** Opens the seeded library on fresh devices, runs `body` against it and always releases the devices. */
+export async function withWorld<T>(seed: number, ids: (next: (() => string) | null) => void,
+  body: (world: SimWorld) => Promise<T>) {
   vi.useFakeTimers({ toFake: ['Date'] });
   const { fixture, world } = await openWorld(seed);
   ids(world.random.uuid);
-  let problems: string[];
   try {
     await seedLibrary(world);
-    for (let step = 0; step < steps; step++) {
-      if (world.random.next() < 0.35) await randomRound(world);
-      else await randomEdit(world, world.random.pick(world.devices));
-    }
-    problems = brokenInvariants(world, await settleAll(world));
-  } catch (error) {
-    problems = [error instanceof Error ? error.stack ?? error.message : String(error)];
+    return await body(world);
   } finally {
     ids(null);
     vi.useRealTimers();
@@ -66,9 +67,22 @@ export async function runSeed(seed: number, steps: number, ids: (next: (() => st
     await waitForManagedSafetySnapshotSettlements();
     await fixture.close();
   }
-  if (process.env.FOLIOLE_SYNC_SIM_TRACE) console.log(`seed ${seed}\n${world.trace.join('\n')}`);
+}
+
+/** Runs one seed and fails with the seed, what broke, every step taken and how to replay it. */
+export async function runSeed(seed: number, steps: number, ids: (next: (() => string) | null) => void) {
+  let trace: string[] = [];
+  const problems = await withWorld(seed, ids, async world => {
+    trace = world.trace;
+    for (let step = 0; step < steps; step++) {
+      if (world.random.next() < 0.35) await randomRound(world);
+      else await randomEdit(world, world.random.pick(world.devices));
+    }
+    return brokenInvariants(world, await settleAll(world));
+  }).catch((error: unknown) => [error instanceof Error ? error.stack ?? error.message : String(error)]);
+  if (process.env.FOLIOLE_SYNC_SIM_TRACE) process.stdout.write(`seed ${seed}\n${trace.join('\n')}\n`);
   if (!problems.length) return;
-  throw new Error(`sync simulator seed ${seed} failed\n${problems.slice(0, 12).join('\n')}\n\nsteps:\n${world.trace.join('\n')}
+  throw new Error(`sync simulator seed ${seed} failed\n${problems.slice(0, 12).join('\n')}\n\nsteps:\n${trace.join('\n')}
 \nreplay: FOLIOLE_SYNC_SIM_SEED=${seed} FOLIOLE_SYNC_SIM_STEPS=${steps} node scripts/with-resource-gate.mjs node-heavy -- npm run test:sqlite:electron -- electron/sync/syncSimulator.integration.test.ts`);
 }
 

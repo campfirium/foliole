@@ -21,8 +21,11 @@ const act: SimStep = async (world, device, nodes) => {
   return true;
 };
 
-export const sameReading = (left: ReadingProfile | null, right: ReadingProfile | null) =>
-  JSON.stringify(left && { ...left, readingPosition: 0 }) === JSON.stringify(right && { ...right, readingPosition: 0 });
+/** Compares the shared columns; the scroll position stays on each device. */
+const shared = (reading: ReadingProfile | null) => reading && [reading.intervalDurationMs, reading.intervalGrowthFactor,
+  reading.lastHandledAt, reading.nextAt, reading.priority, reading.repetitionCount, reading.state].join('|');
+
+export const sameReading = (left: ReadingProfile | null, right: ReadingProfile | null) => shared(left) === shared(right);
 
 /** Undo is refused when the stored reading is no longer the one this device wrote, as in the app. */
 const undo: SimStep = async (world, device, nodes) => {
