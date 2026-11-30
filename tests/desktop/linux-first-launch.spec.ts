@@ -30,9 +30,9 @@ async function launchOnce(executablePath: string, home: string) {
   return readFile(path.join(home, '.local', 'share', 'Foliole', 'device-identity', 'anchor-v1'), 'utf8');
 }
 
-test('opens the installed Linux app for a new user and keeps its device identity', async () => {
+test('opens the packaged Linux app for a new user and keeps its device identity', async () => {
   const executablePath = process.env.FOLIOLE_ELECTRON_INSTALLED_EXE_PATH;
-  test.skip(process.platform !== 'linux' || !executablePath, 'requires the installed Linux package');
+  test.skip(process.platform !== 'linux' || !executablePath, 'requires a Linux package');
   const home = await mkdtemp(path.join(os.tmpdir(), 'foliole-linux-first-launch-'));
   try {
     const first = await launchOnce(executablePath!, home);

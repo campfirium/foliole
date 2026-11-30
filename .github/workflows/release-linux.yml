@@ -120,6 +120,20 @@ jobs:
         run: >-
           dbus-run-session -- node scripts/linux/accept-linux-deb.mjs
           --directory=artifacts/linux --target-sha="$TARGET_SHA" --version="$TARGET_VERSION"
+      - name: Start the real AppImage twice as a new user
+        if: ${{ always() && steps.package.outcome == 'success' }}
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+          TARGET_VERSION: ${{ steps.identity.outputs.target_version }}
+        run: |
+          set -euo pipefail
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          export FOLIOLE_ELECTRON_INSTALLED_EXE_PATH="$PWD/artifacts/linux/Foliole-Linux-Experimental-amd64-$TARGET_VERSION.AppImage"
+          dbus-run-session -- node scripts/with-resource-gate.mjs preview -- \
+            xvfb-run --auto-servernum node node_modules/playwright/cli.js test \
+            --config playwright.desktop.config.ts --reporter=list \
+            --output=.tmp/playwright-results/linux-appimage-first-launch \
+            tests/desktop/linux-first-launch.spec.ts
       - name: Test real AppImage startup without sandbox on Ubuntu VM
         if: ${{ always() && steps.package.outcome == 'success' }}
         env:
@@ -155,6 +169,7 @@ jobs:
             .tmp/artifacts/linux-deb-acceptance
             .tmp/artifacts/desktop-acceptance
             .tmp/playwright-results/desktop
+            .tmp/playwright-results/linux-appimage-first-launch
             .tmp/playwright-report/desktop
           if-no-files-found: warn
           retention-days: 14
