@@ -1,8 +1,8 @@
-import { createSyncGroupDeviceIdentity } from '../../../lib/platform/syncGroupUnifiedContract';
+import { createSyncGroupDeviceIdentity } from '../../../../../lib/platform/syncGroupUnifiedContract';
+import { createCompanionUuid } from '../../companionUuid';
+import { FolioleCompanionSync } from '../../companionWorkspaceRuntimeRepository';
 
-import { createCompanionSyncGroup } from './companion/sync/syncGroupStore';
-import { createCompanionUuid } from './companionUuid';
-import { FolioleCompanionSync } from './companionWorkspaceRuntimeRepository';
+import { createCompanionSyncGroup } from './syncGroupStore';
 
 export async function createCompanionOwnSyncGroup(databasePath: string) {
   const facts = await FolioleCompanionSync.loadSyncGroupDeviceIdentity({ database_path: databasePath });
