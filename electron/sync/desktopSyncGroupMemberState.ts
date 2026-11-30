@@ -26,6 +26,8 @@ export function acceptDesktopSyncGroupMemberState(bodyText: string, authenticate
   const applied = applyMemberStateWithDecisionChange(incoming, authenticatedDeviceId);
   updateMemberStateReadiness(incoming, applied, authenticatedDeviceId);
   if (applied.watchedDecisionReceived && !applied.localExited) scheduleWatchedDecisionSync();
+  // A phone reporting in is in the foreground, so a replacement of this library with its data can go on.
+  if (!applied.localExited) scheduleAdoptionResume(authenticatedDeviceId);
   if (!applied.normalSyncReady && applied.state.restore && !applied.state.restore.applied) {
     scheduleRestoreSync();
   }
@@ -42,6 +44,11 @@ function updateMemberStateReadiness(incoming: SyncGroupMemberStatePayload,
   if (applied.normalSyncReady) markDesktopSyncGroupMemberStateReady(authenticatedDeviceId, 'normal', incoming);
   else if (canSupplyRestore) markDesktopSyncGroupMemberStateReady(authenticatedDeviceId, 'restore', incoming);
   else revokeDesktopSyncGroupMemberStateReadiness(authenticatedDeviceId);
+}
+
+function scheduleAdoptionResume(deviceId: string) {
+  void import('./desktopPhoneAdoptionResume.js').then(({ schedulePhoneAdoptionResume }) =>
+    schedulePhoneAdoptionResume(deviceId));
 }
 
 function scheduleRestoreSync() {

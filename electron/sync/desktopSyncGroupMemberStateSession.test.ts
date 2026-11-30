@@ -12,8 +12,10 @@ const state = vi.hoisted(() => ({
     onService(event: DesktopDnsSdServiceChange): void;
     onError(error: Error): void;
   },
-  exchange: vi.fn(async (): Promise<void> => undefined)
+  exchange: vi.fn(async (): Promise<void> => undefined),
+  resumePhone: vi.fn()
 }));
+vi.mock('./desktopPhoneAdoptionResume.js', () => ({ schedulePhoneAdoptionResume: state.resumePhone }));
 
 vi.mock('../database/connection.js', () => ({
   runWithDatabaseConnectionOwner: async (run: () => unknown) => run()
@@ -257,4 +259,14 @@ it.each(['error', 'restart'] as const)('retires a manually discovered route on d
 
   await emit('found', { ...service('new'), addresses: ['192.0.2.20'] });
   expect(loadDesktopSyncGroupRoutes(group.group_id)).toEqual([phoneRoute, { ...route, endpoint_url: 'http://192.0.2.20:38641' }]);
+});
+
+it('only offers a seen phone to a pending replacement', async () => {
+  const phone = service('phone-runtime');
+  phone.txt = { ...phone.txt, device_id: 'phone', provider_platform: 'android' };
+  await emit('found', phone);
+  await vi.dynamicImportSettled();
+  expect(state.resumePhone).toHaveBeenCalledWith('phone', 'http://192.0.2.10:38641');
+  expect(activate).not.toHaveBeenCalled();
+  expect(state.exchange).not.toHaveBeenCalled();
 });

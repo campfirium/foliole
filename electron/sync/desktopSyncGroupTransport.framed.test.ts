@@ -71,11 +71,13 @@ it('routes a normal compatible peer through the request database round', async (
 it('dials a phone only to replace this library with it', async () => {
   const phone = { ...peer as object, peer_platform: 'android' } as never;
   await expect(continueDesktopSyncGroupSync(phone)).resolves.toBeNull();
-  runtime.adoption.mockResolvedValue({ groupId: 'group', providerDeviceId: 'another-device' });
+  runtime.adoption.mockResolvedValue({ groupId: 'group', providerDeviceId: 'another-device', providerPlatform: 'ios' });
   await expect(continueDesktopSyncGroupSync(phone)).resolves.toBeNull();
+  // No computer can stand in for the phone this library is being replaced from.
+  await expect(continueDesktopSyncGroupSync(peer)).resolves.toBeNull();
   expect(runtime.framedRound).not.toHaveBeenCalled();
 
-  runtime.adoption.mockResolvedValue({ groupId: 'group', providerDeviceId: 'device-b' });
+  runtime.adoption.mockResolvedValue({ groupId: 'group', providerDeviceId: 'device-b', providerPlatform: 'android' });
   await expect(continueDesktopSyncGroupSync(phone)).resolves.toMatchObject({ complete: true });
   expect(runtime.framedRound).toHaveBeenCalledTimes(1);
 });

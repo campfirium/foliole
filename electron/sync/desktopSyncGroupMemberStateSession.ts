@@ -62,7 +62,8 @@ export function startDesktopSyncGroupMemberStateSession(
       const deviceId = readSyncGroupServiceDeviceId(service);
       if (!deviceId) return;
       const known = group.devices.find(device => device.device_identity_key === deviceId);
-      if (isMobileSyncPlatform(known?.platform ?? String(service.txt.provider_platform ?? service.txt.platform ?? ''))) return;
+      if (isMobileSyncPlatform(known?.platform ?? String(service.txt.provider_platform ?? service.txt.platform ?? '')))
+        return resumePhoneAdoption(deviceId, kind, service);
       if (kind === 'lost') return discovery.lost(deviceId, service);
       const endpointUrl = resolveCompanionMdnsServiceEndpoints(service)[0];
       if (!endpointUrl) return;
@@ -79,6 +80,15 @@ export function startDesktopSyncGroupMemberStateSession(
       activatedMembers.clear();
     }
   };
+}
+
+/** Phones are no route or upstream; seeing one only matters while this library is being replaced with its data. */
+function resumePhoneAdoption(deviceId: string, kind: string,
+  service: Parameters<typeof resolveCompanionMdnsServiceEndpoints>[0]) {
+  const endpointUrl = kind === 'lost' ? undefined : resolveCompanionMdnsServiceEndpoints(service)[0];
+  if (!endpointUrl) return;
+  void import('./desktopPhoneAdoptionResume.js').then(({ schedulePhoneAdoptionResume }) =>
+    schedulePhoneAdoptionResume(deviceId, endpointUrl));
 }
 
 export function loadDesktopSyncGroupMemberEndpoints(groupId: string) {
