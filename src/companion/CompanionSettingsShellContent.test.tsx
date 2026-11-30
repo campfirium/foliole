@@ -132,6 +132,8 @@ describe('Companion About and test tools', () => {
     expect(screen.getByRole('link', { name: 'Changelog' })).toHaveAttribute('href', 'https://foliole.app/changelog/');
     expect(screen.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', 'https://foliole.app/privacy/');
     expect(screen.getByRole('link', { name: 'Discuss' })).toHaveAttribute('href', 'https://github.com/campfirium/foliole/discussions');
+    expect(screen.getByRole('link', { name: 'Issues' })).toHaveAttribute('href', 'https://github.com/campfirium/foliole/issues');
+    expect(screen.getByRole('link', { name: 'Email' })).toHaveAttribute('href', 'mailto:hello@foliole.app');
   });
 
   it('does not show a package version as installed in the browser', async () => {

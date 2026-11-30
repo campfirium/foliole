@@ -1,4 +1,4 @@
-import { FileText, Globe, ShieldCheck } from 'lucide-react';
+import { FileText, Globe, Mail, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import appIcon from '../../assets/brand/foliole-app-icon.png';
@@ -35,7 +35,9 @@ export function CompanionAboutSettingsContent() {
       { title: 'Homepage', Icon: Globe, url: website },
       { title: 'GitHub', Icon: Github, url: FOLIOLE_RELEASE_LINKS.repository },
       { title: 'Discuss', Icon: Github, url: FOLIOLE_RELEASE_LINKS.discussions },
-      { title: 'YouTube', Icon: Youtube, url: FOLIOLE_RELEASE_LINKS.youtubePlaylist }
+      { title: t('settings.about.issues'), Icon: Github, url: FOLIOLE_RELEASE_LINKS.issues },
+      { title: 'YouTube', Icon: Youtube, url: FOLIOLE_RELEASE_LINKS.youtubePlaylist },
+      { title: t('settings.about.emailSupport'), Icon: Mail, url: FOLIOLE_RELEASE_LINKS.contactEmail }
     ]
   ];
 
