@@ -14,7 +14,7 @@ import type { CompanionSyncGroupDataRequest } from '../../../../../lib/platform/
 
 const native = vi.hoisted(() => ({
   listener: null as null | ((request: CompanionSyncGroupDataRequest) => void),
-  resolve: vi.fn(), read: vi.fn(), adopt: vi.fn(), exchange: vi.fn()
+  resolve: vi.fn(), read: vi.fn(), adopt: vi.fn(), exchange: vi.fn(), discover: vi.fn()
 }));
 vi.mock('../../companionWorkspaceRuntimeRepository', () => ({ FolioleCompanionSync: {
   addListener: async (_name: string, listener: (request: CompanionSyncGroupDataRequest) => void) => {
@@ -27,6 +27,7 @@ vi.mock('../../companionWorkspaceRuntimeRepository', () => ({ FolioleCompanionSy
 vi.mock('../runtime/iosCompanionDatabaseBootstrap', () => ({
   getIosCompanionDatabaseOwner: () => ({ read: native.read })
 }));
+vi.mock('../../companionWorkspaceDiscovery', () => ({ discoverCompanionDesktops: native.discover }));
 vi.mock('../network/companionSyncGroupMemberState', () => ({
   exchangeCompanionSyncGroupMemberState: native.exchange
 }));
@@ -85,3 +86,23 @@ function nativeCredentialRequest() {
       payload: { group_id: 'group-1' } });
   });
 }
+
+it('finds a providing phone again after it came back on another address', async () => {
+  native.read.mockResolvedValue({
+    endpointUrl: 'http://iphone:50000', groupId: 'group-1', libraryEpoch: 'adoption',
+    providerDeviceId: 'iphone', providerDeviceName: 'iPhone', providerPlatform: 'ios-capacitor'
+  });
+  native.discover.mockResolvedValue([
+    { endpointUrl: 'http://other:1', discovery: { provider_device_id: 'other' } },
+    { endpointUrl: 'http://iphone:50001', discovery: { provider_device_id: 'iphone' } }
+  ]);
+  native.exchange.mockResolvedValue({
+    localExited: false, peerRemoved: false, normalSyncReady: true, peerLibraryEpoch: 'iphone-epoch'
+  });
+  native.adopt.mockResolvedValue(undefined);
+
+  await completeCompanionSyncGroupAdoption();
+
+  expect(native.exchange).toHaveBeenLastCalledWith(expect.objectContaining({ endpointUrl: 'http://iphone:50001' }));
+  expect(native.adopt).toHaveBeenLastCalledWith('http://iphone:50001', expect.anything());
+});
