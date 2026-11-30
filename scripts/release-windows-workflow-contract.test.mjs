@@ -60,4 +60,31 @@ describe('release Windows workflow contract', () => {
       'contents: write', 'GH_TOKEN', 'gh release', 'releases/github/', 'Copy reviewed release body'
     ]) expect(source).not.toContain(rejected);
   });
+
+  it('accepts a pinned preview build and publishes only its signed installer and checksum', () => {
+    const preview = parse(fs.readFileSync('.github/workflows/windows-preview.yml', 'utf8'));
+    const job = preview.jobs.package;
+    expect(preview.on.workflow_dispatch.inputs.target_sha.required).toBe(true);
+    expect(job.if).toBe("github.ref == 'refs/heads/dev'");
+    expect(job.uses).toBe('./.github/workflows/release-windows.yml');
+    expect(job.with).toMatchObject({
+      execution_lane: 'preview',
+      target_sha: '${{ inputs.target_sha }}',
+      trigger_ref: 'refs/heads/preview',
+      updater_baseline_version: ''
+    });
+    expect(job.permissions.contents).toBe('read');
+
+    const steps = workflow.jobs['release-windows'].steps;
+    expect(steps.find((step) => step.id === 'identity').run).toContain(
+      'git ls-remote --exit-code origin refs/heads/preview'
+    );
+    const previewUpload = steps.find((step) => step.if === "inputs.execution_lane == 'preview'");
+    expect(previewUpload.with.name).toBe('foliole-windows-preview-${{ inputs.target_sha }}');
+    expect(previewUpload.with.path.trim().split('\n')).toEqual([
+      'artifacts/windows/*.exe', 'artifacts/windows/SHA256SUMS.txt'
+    ]);
+    expect(steps.find((step) => step.with?.name === 'foliole-windows-release').if)
+      .toBe("inputs.execution_lane == 'release-t7'");
+  });
 });

@@ -47,7 +47,7 @@ concurrency:
 
 jobs:
   release-windows:
-    name: Build, sign, install, and attest Windows release
+    name: Build, sign, install, and attest Windows installer
     runs-on: windows-latest
     timeout-minutes: 60
     outputs:
@@ -75,19 +75,35 @@ jobs:
         with:
           node-version: 26.13.0
           cache: npm
-      - name: Verify same-run Windows package context
+      - name: Verify Windows package context
+        id: identity
         shell: pwsh
         env:
           RUN_SHA: ${{ github.sha }}
+          RUN_REF: ${{ github.ref }}
+          EXECUTION_LANE: ${{ inputs.execution_lane }}
           TARGET_REF: ${{ inputs.trigger_ref }}
           TARGET_SHA: ${{ inputs.target_sha }}
           TARGET_VERSION: ${{ inputs.target_version }}
         run: |
-          $package = Get-Content package.json | ConvertFrom-Json
-          if ($env:TARGET_REF -ne "refs/heads/release") { throw "Release ref must be refs/heads/release" }
-          if ($env:RUN_SHA -ne $env:TARGET_SHA) { throw "Run SHA does not match target SHA" }
+          if ($env:TARGET_SHA -cnotmatch '^[0-9a-f]{40}$') { throw "Expected a complete commit SHA" }
           if ((git rev-parse HEAD) -ne $env:TARGET_SHA) { throw "Checked out SHA does not match target SHA" }
-          if ($package.version -ne $env:TARGET_VERSION) { throw "Package version does not match target version" }
+          $package = Get-Content package.json | ConvertFrom-Json
+          if ($env:EXECUTION_LANE -eq 'preview') {
+            if ($env:RUN_REF -ne 'refs/heads/dev' -or $env:TARGET_REF -ne 'refs/heads/preview') {
+              throw "Preview packages must be requested from dev and built from preview."
+            }
+            $preview = git ls-remote --exit-code origin refs/heads/preview
+            if ($LASTEXITCODE -ne 0 -or ($preview -split '\s+')[0] -ne $env:TARGET_SHA) {
+              throw "Target SHA is no longer the current preview HEAD."
+            }
+          } else {
+            if ($env:EXECUTION_LANE -ne 'release-t7') { throw "Unknown Windows package lane" }
+            if ($env:TARGET_REF -ne "refs/heads/release") { throw "Release ref must be refs/heads/release" }
+            if ($env:RUN_SHA -ne $env:TARGET_SHA) { throw "Run SHA does not match target SHA" }
+            if ($package.version -ne $env:TARGET_VERSION) { throw "Package version does not match target version" }
+          }
+          "target_version=$($package.version)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
       - name: Install dependencies
         run: node scripts/quality/hosted-npm-ci.mjs
       - name: Install Electron runtime
@@ -110,7 +126,7 @@ jobs:
           node scripts/windows/verify-artifact-signatures.mjs --root artifacts/windows --extensions exe
       - name: Verify packaged Windows distribution identity
         env:
-          TARGET_VERSION: ${{ inputs.target_version }}
+          TARGET_VERSION: ${{ steps.identity.outputs.target_version }}
         run: |
           node scripts/desktop-update-packaged-identity.mjs --version="$env:TARGET_VERSION" --asar=artifacts/windows/win-unpacked/resources/app.asar
       - name: Check out verified updater baseline
@@ -153,10 +169,12 @@ jobs:
           $hash = (Get-FileHash -Algorithm SHA256 $installer.FullName).Hash.ToLowerInvariant()
           "$hash *$($installer.Name)" | Set-Content -Path artifacts/windows/SHA256SUMS.txt -Encoding ascii
       - name: Verify Windows updater artifacts
+        if: inputs.execution_lane == 'release-t7'
         env:
           TARGET_VERSION: ${{ inputs.target_version }}
         run: node scripts/desktop-update-artifact-contract.mjs --platform=windows --version="$env:TARGET_VERSION" --directory=artifacts/windows
       - name: Build and verify Windows validation kit
+        if: inputs.execution_lane == 'release-t7'
         env:
           GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
           GITHUB_RUN_ID: ${{ github.run_id }}
@@ -166,6 +184,7 @@ jobs:
         with:
           subject-checksums: artifacts/windows/SHA256SUMS.txt
       - name: Upload installer artifacts
+        if: inputs.execution_lane == 'release-t7'
         uses: actions/upload-artifact@v4
         with:
           name: foliole-windows-release
@@ -177,7 +196,18 @@ jobs:
             artifacts/windows/validation-kit
           if-no-files-found: error
           retention-days: 14
+      - name: Upload preview installer
+        if: inputs.execution_lane == 'preview'
+        uses: actions/upload-artifact@v4
+        with:
+          name: foliole-windows-preview-${{ inputs.target_sha }}
+          path: |
+            artifacts/windows/*.exe
+            artifacts/windows/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
       - name: Export Windows package artifact
+        if: inputs.execution_lane == 'release-t7'
         id: package-output
         shell: pwsh
         run: |

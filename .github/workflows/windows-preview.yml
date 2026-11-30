@@ -1,0 +1,35 @@
+name: Windows Preview Package
+
+run-name: Windows Preview Package @ ${{ inputs.target_sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_sha:
+        description: Exact current preview HEAD to build
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package Windows preview
+    if: github.ref == 'refs/heads/dev'
+    permissions:
+      artifact-metadata: write
+      attestations: write
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/release-windows.yml
+    with:
+      execution_lane: preview
+      target_sha: ${{ inputs.target_sha }}
+      target_version: ''
+      trigger_ref: refs/heads/preview
+      updater_baseline_version: ''
+    secrets:
+      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
