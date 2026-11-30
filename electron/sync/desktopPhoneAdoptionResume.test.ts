@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, expect, it, vi } from 'vitest';
 
-const runtime = vi.hoisted(() => ({ adoption: vi.fn(), participating: vi.fn(), run: vi.fn() }));
+const runtime = vi.hoisted(() => ({ adoption: vi.fn(), notify: vi.fn(), participating: vi.fn(), run: vi.fn() }));
 vi.mock('../../lib/core/sync/syncGroupLocalAdoption.js', () => ({ loadSyncGroupLocalAdoption: runtime.adoption }));
 vi.mock('../database/betterSqliteDbPort.js', () => ({ createBetterSqliteDbPort: () => ({}) }));
 vi.mock('../database/connection.js', () => ({
@@ -13,8 +13,9 @@ vi.mock('../database/syncGroupStore.js', () => ({
 }));
 vi.mock('./desktopCompanionSyncPreference.js', () => ({ isDesktopCompanionSyncParticipating: runtime.participating }));
 vi.mock('./desktopSyncCoordinator.js', () => ({ runDesktopSyncCoordinator: runtime.run }));
+vi.mock('./desktopSyncGroupOverviewNotifier.js', () => ({ notifyDesktopSyncGroupOverviewChanged: runtime.notify }));
 
-import { resumeDesktopPhoneAdoption } from './desktopPhoneAdoptionResume.js';
+import { isDesktopReplacingFromPhone, resumeDesktopPhoneAdoption } from './desktopPhoneAdoptionResume.js';
 
 const adoption = { groupId: 'group', libraryEpoch: 'adoption-1', endpointUrl: 'http://phone:1',
   providerDeviceId: 'phone', providerDeviceName: 'Phone', providerPlatform: 'ios' };
@@ -44,4 +45,12 @@ it.each([
   arrange();
   await resumeDesktopPhoneAdoption('phone');
   expect(runtime.run).not.toHaveBeenCalled();
+});
+
+it('reports a replacement only while a phone is its source', async () => {
+  expect(await isDesktopReplacingFromPhone('group')).toBe(true);
+  runtime.adoption.mockResolvedValue({ ...adoption, providerPlatform: 'darwin' });
+  expect(await isDesktopReplacingFromPhone('group')).toBe(false);
+  runtime.adoption.mockResolvedValue(null);
+  expect(await isDesktopReplacingFromPhone('group')).toBe(false);
 });

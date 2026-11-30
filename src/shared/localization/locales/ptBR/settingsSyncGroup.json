@@ -14,6 +14,8 @@
   "settings.companionSync.group.join": "Entrar",
   "settings.companionSync.group.join.complete": "Concluir entrada",
   "settings.companionSync.group.join.waiting": "Aguardando aprovação. Depois, a sincronização começará automaticamente.",
+  "settings.companionSync.group.replacing.title": "Sobrescrevendo este dispositivo com os dados do grupo de sincronização",
+  "settings.companionSync.group.replacing.description": "Mantenha o Foliole aberto no telefone.",
   "settings.companionSync.group.join.named": "Entrar em {name}",
   "settings.companionSync.group.devices.title": "Dispositivos",
   "settings.companionSync.group.devices.description": "Os dispositivos mantêm a participação quando outro dispositivo está offline.",

@@ -12,6 +12,7 @@ const runtime = vi.hoisted(() => ({
     runtime.events.push('complete');
     return { current_device: { device_name: 'V', platform: 'win32' } };
   }),
+  overview: vi.fn(async () => ({ replacing_from_phone: true })),
   request: vi.fn(async () => {
     runtime.events.push('request');
     return {
@@ -27,6 +28,7 @@ const runtime = vi.hoisted(() => ({
 vi.mock('../desktopSyncGroupRuntimeRepository', () => ({
   completeDesktopSyncGroupJoin: runtime.complete,
   discoverDesktopSyncGroups: vi.fn(),
+  loadDesktopSyncGroupOverview: runtime.overview,
   onDesktopSyncGroupDiscoveryChanged: vi.fn(),
   requestDesktopSyncGroupJoin: runtime.request,
   stopDiscoveringDesktopSyncGroups: runtime.stop
@@ -80,6 +82,18 @@ it.each(['sync_group_join_not_accepted', 'sync_group_sync_incomplete'])(
   expect(runtime.events).toEqual(['request', 'stop', 'complete-pending', 'complete']);
 });
 
+
+it('leaves a replacement from a phone to the settings notice when the join window closes', async () => {
+  vi.useFakeTimers();
+  runtime.complete.mockImplementation(async () => { throw new Error('sync_group_sync_incomplete'); });
+  const { result, setOverview } = renderActions(vi.fn(), 'ios');
+
+  const completion = result.current.requestJoin('http://maci.local:38641');
+  await vi.advanceTimersByTimeAsync(61_000);
+  await act(() => completion);
+
+  expect(setOverview).toHaveBeenLastCalledWith({ replacing_from_phone: true });
+});
 
 it('does not request or start sync when the data choice is cancelled', async () => {
   choice.select.mockResolvedValue(null);

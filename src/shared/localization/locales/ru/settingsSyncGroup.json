@@ -14,6 +14,8 @@
   "settings.companionSync.group.join": "Присоединиться",
   "settings.companionSync.group.join.complete": "Завершить присоединение",
   "settings.companionSync.group.join.waiting": "Ожидание одобрения. После этого синхронизация начнется автоматически.",
+  "settings.companionSync.group.replacing.title": "Это устройство перезаписывается данными группы синхронизации",
+  "settings.companionSync.group.replacing.description": "Не закрывайте Foliole на телефоне.",
   "settings.companionSync.group.join.named": "Присоединиться к {name}",
   "settings.companionSync.group.devices.title": "Устройства",
   "settings.companionSync.group.devices.description": "Устройства сохраняют членство, когда другое устройство не в сети.",

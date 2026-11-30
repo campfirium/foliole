@@ -243,6 +243,8 @@ export interface DesktopSyncGroupJoinRequestPayload {
 export interface DesktopSyncGroupOverviewPayload {
   webdav_relay?: WebDavRelayOverview;
   pending_backup_restore?: string | null;
+  /** This library is being replaced with a phone's data, which only the phone being available can finish. */
+  replacing_from_phone?: boolean;
   /** This device has not completed a sync for longer than the group keeps history for it. */
   expired_member?: boolean;
   /** Items that did not sync with a peer and are still retried. */

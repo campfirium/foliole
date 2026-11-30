@@ -171,6 +171,11 @@ it('shows the persisted overwrite notice while restored sync is paused', () => {
   expect(screen.getByText(/including later edits/)).toBeVisible();
 });
 
+it('says what to do while this library is replaced with a phone’s data', () => {
+  renderSyncSection(true, STOPPED_SYNC_GROUP_DISCOVERY, null, { replacing_from_phone: true });
+  expect(screen.getByText('Keep Foliole open on the phone.')).toBeVisible();
+});
+
 it('keeps removing targets out of normal devices and displays all remaining confirmers', () => {
   const devices: SyncGroupDevicePayload[] = ['Mac', 'Phone'].map(device_name => ({
     device_name, device_identity_key: device_name, canonical_library_path: `/private/${device_name}`,

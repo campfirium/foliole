@@ -111,7 +111,7 @@ export function SettingsCompanionSyncSection() {
         enabled={state.overview.sync_enabled}
         onToggle={() => void (state.overview.sync_enabled ? state.disableSync() : state.enableSync())}
       />
-      <PendingBackupRestoreNotice pending={Boolean(state.overview.pending_backup_restore)} />
+      <PendingLibraryNotices overview={state.overview} />
       <ExpiredMemberNotice busy={!state.isDesktopRuntime || state.pendingActionId !== null || state.isLoading}
         expired={Boolean(state.overview.expired_member)} onOverwrite={state.overwriteExpiredMember} />
       <SyncNowRow
@@ -151,10 +151,15 @@ export function SettingsCompanionSyncSection() {
   );
 }
 
-function PendingBackupRestoreNotice({ pending }: { pending: boolean }) {
+/** States that last until something else happens: a restore awaiting confirmation, or a phone being available. */
+function PendingLibraryNotices({ overview }: { overview: ReturnType<typeof useDesktopSyncGroup>['overview'] }) {
   const t = useTranslation();
-  return pending ? <SettingsRow title={t('settings.backups.restore.sync.pendingTitle')}
-    description={t('settings.backups.restore.sync.pendingDescription')} /> : null;
+  return <>
+    {overview.pending_backup_restore ? <SettingsRow title={t('settings.backups.restore.sync.pendingTitle')}
+      description={t('settings.backups.restore.sync.pendingDescription')} /> : null}
+    {overview.replacing_from_phone ? <SettingsRow title={t('settings.companionSync.group.replacing.title')}
+      description={t('settings.companionSync.group.replacing.description')} /> : null}
+  </>;
 }
 
 /** A device silent past the group's history window can only resume by taking the group's data. */

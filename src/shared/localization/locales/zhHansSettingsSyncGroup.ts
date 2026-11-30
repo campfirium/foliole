@@ -115,6 +115,8 @@ export const ZH_HANS_SETTINGS_SYNC_GROUP_TRANSLATIONS: Partial<Record<Translatio
   'settings.companionSync.group.join': '加入',
   'settings.companionSync.group.join.complete': '完成加入',
   'settings.companionSync.group.join.waiting': '正在等待批准；批准后会自动开始同步。',
+  'settings.companionSync.group.replacing.title': '正在用同步组资料覆盖本机',
+  'settings.companionSync.group.replacing.description': '请让手机上的 Foliole 保持打开。',
   'settings.companionSync.group.join.named': '加入 {name}',
   'settings.companionSync.group.devices.title': '设备',
   'settings.companionSync.group.devices.description': '其他设备离线时，本设备仍会保留成员身份。',

@@ -14,6 +14,8 @@
   "settings.companionSync.group.join": "加入",
   "settings.companionSync.group.join.complete": "完成加入",
   "settings.companionSync.group.join.waiting": "正在等待核准；核准後會自動開始同步。",
+  "settings.companionSync.group.replacing.title": "正在用同步群組資料覆寫本機",
+  "settings.companionSync.group.replacing.description": "請讓手機上的 Foliole 保持開啟。",
   "settings.companionSync.group.join.named": "加入 {name}",
   "settings.companionSync.group.devices.title": "裝置",
   "settings.companionSync.group.devices.description": "其他裝置離線時，本裝置仍會保留成員身分。",

@@ -113,6 +113,8 @@
   "settings.companionSync.group.join": "शामिल हों",
   "settings.companionSync.group.join.complete": "शामिल होने का काम पूरा करें",
   "settings.companionSync.group.join.waiting": "मंज़ूरी का इंतज़ार है। इसके बाद सिंक अपने आप शुरू होगा।",
+  "settings.companionSync.group.replacing.title": "सिंक समूह के डेटा से इस डिवाइस का डेटा बदला जा रहा है",
+  "settings.companionSync.group.replacing.description": "फ़ोन पर Foliole खुला रखें।",
   "settings.companionSync.group.join.named": "{name} में शामिल हों",
   "settings.companionSync.group.devices.title": "डिवाइस",
   "settings.companionSync.group.devices.description": "दूसरे डिवाइस के ऑफ़लाइन होने पर भी इस डिवाइस की सदस्यता बनी रहती है।",

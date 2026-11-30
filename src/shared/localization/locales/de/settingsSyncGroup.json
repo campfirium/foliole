@@ -14,6 +14,8 @@
   "settings.companionSync.group.join": "Beitreten",
   "settings.companionSync.group.join.complete": "Beitritt abschließen",
   "settings.companionSync.group.join.waiting": "Warten auf Genehmigung. Danach startet die Synchronisierung automatisch.",
+  "settings.companionSync.group.replacing.title": "Dieses Gerät wird mit den Daten der Synchronisierungsgruppe überschrieben",
+  "settings.companionSync.group.replacing.description": "Lass Foliole auf dem Telefon geöffnet.",
   "settings.companionSync.group.join.named": "{name} beitreten",
   "settings.companionSync.group.devices.title": "Geräte",
   "settings.companionSync.group.devices.description": "Geräte behalten ihre Mitgliedschaft, wenn ein anderes Gerät offline ist.",

@@ -6,9 +6,15 @@ import { loadDesktopSyncGroup } from '../database/syncGroupStore.js';
 
 import { isDesktopCompanionSyncParticipating } from './desktopCompanionSyncPreference.js';
 import { runDesktopSyncCoordinator } from './desktopSyncCoordinator.js';
+import { notifyDesktopSyncGroupOverviewChanged } from './desktopSyncGroupOverviewNotifier.js';
 
 /** A phone's address as last advertised; the one kept with the adoption goes stale when its port changes. */
 const advertised = new Map<string, string>();
+
+export async function isDesktopReplacingFromPhone(groupId: string) {
+  const adoption = await loadSyncGroupLocalAdoption(createBetterSqliteDbPort(openDatabaseConnection().sqlite));
+  return adoption?.groupId === groupId && isMobileSyncPlatform(adoption.providerPlatform);
+}
 
 /**
  * Only this computer can finish replacing its library with a phone's, so it goes back to that phone whenever
@@ -27,7 +33,9 @@ export async function resumeDesktopPhoneAdoption(deviceId: string, endpointUrl?:
       peer_device_name: adoption.providerDeviceName, peer_platform: adoption.providerPlatform
     };
   });
-  if (route) await runDesktopSyncCoordinator('automatic', route);
+  if (!route) return;
+  await runDesktopSyncCoordinator('automatic', route);
+  notifyDesktopSyncGroupOverviewChanged();
 }
 
 export function schedulePhoneAdoptionResume(deviceId: string, endpointUrl?: string) {

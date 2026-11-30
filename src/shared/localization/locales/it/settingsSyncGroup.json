@@ -14,6 +14,8 @@
   "settings.companionSync.group.join": "Unisciti",
   "settings.companionSync.group.join.complete": "Completa l’accesso",
   "settings.companionSync.group.join.waiting": "In attesa di approvazione. La sincronizzazione si avvierà automaticamente subito dopo.",
+  "settings.companionSync.group.replacing.title": "Sovrascrittura di questo dispositivo con i dati del gruppo di sincronizzazione",
+  "settings.companionSync.group.replacing.description": "Tieni Foliole aperto sul telefono.",
   "settings.companionSync.group.join.named": "Unisciti a {name}",
   "settings.companionSync.group.devices.title": "Dispositivi",
   "settings.companionSync.group.devices.description": "I dispositivi mantengono l’appartenenza quando un altro dispositivo è offline.",

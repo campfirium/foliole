@@ -14,6 +14,8 @@
   "settings.companionSync.group.join": "참여",
   "settings.companionSync.group.join.complete": "참여 완료",
   "settings.companionSync.group.join.waiting": "승인을 기다리는 중입니다. 승인 후 동기화가 자동으로 시작됩니다.",
+  "settings.companionSync.group.replacing.title": "동기화 그룹의 데이터로 이 기기를 덮어쓰는 중",
+  "settings.companionSync.group.replacing.description": "휴대전화에서 Foliole을 열어 두세요.",
   "settings.companionSync.group.join.named": "{name} 참여",
   "settings.companionSync.group.devices.title": "기기",
   "settings.companionSync.group.devices.description": "다른 기기가 오프라인이어도 기기의 그룹 멤버십은 유지됩니다.",

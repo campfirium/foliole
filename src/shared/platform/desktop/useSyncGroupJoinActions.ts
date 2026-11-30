@@ -7,6 +7,7 @@ import { chooseSyncGroupJoinMode } from '../../ui/chooseSyncGroupJoinMode';
 import {
   completeDesktopSyncGroupJoin,
   discoverDesktopSyncGroups,
+  loadDesktopSyncGroupOverview,
   onDesktopSyncGroupDiscoveryChanged,
   requestDesktopSyncGroupJoin,
   stopDiscoveringDesktopSyncGroups
@@ -21,6 +22,11 @@ async function waitForJoinAcceptance(expiresAt: string) {
     try { return await completeDesktopSyncGroupJoin(); }
     catch (error) { lastError = error; }
     await new Promise((resolve) => window.setTimeout(resolve, JOIN_ACCEPTANCE_POLL_MS));
+  }
+  // A replacement from a phone goes on after this window; the settings page says so instead of an error code.
+  if (String(lastError).includes('sync_group_sync_incomplete')) {
+    const overview = await loadDesktopSyncGroupOverview();
+    if (overview.replacing_from_phone) return overview;
   }
   throw lastError;
 }

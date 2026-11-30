@@ -35,6 +35,7 @@ import {
   resumeDesktopCompanionSync
 } from '../sync/desktopCompanionSyncParticipation.js';
 import { loadDesktopCompanionSyncParticipation } from '../sync/desktopCompanionSyncPreference.js';
+import { isDesktopReplacingFromPhone } from '../sync/desktopPhoneAdoptionResume.js';
 import {
   recoverDesktopSyncGroupDiscovery,
   resumeDesktopSyncAfterWatchedDecision,
@@ -114,6 +115,7 @@ async function overview() {
       credential_offline_rotation_available: canQueueDesktopWebDavRotation(group.group_id),
       ...await loadDesktopWebDavRelayStatus(), usage: await loadDesktopWebDavUsage() } } : {}),
     expired_member: group ? loadDesktopLocalSyncGroupMemberExpired(group.group_id) : false,
+    replacing_from_phone: group ? await isDesktopReplacingFromPhone(group.group_id) : false,
     unsynced_items: group ? await loadSyncUnsyncedView(createBetterSqliteDbPort(openDatabaseConnection().sqlite)) : [],
     removing_devices: presentation.removing_devices,
     ...loadDesktopCompanionSyncParticipation()

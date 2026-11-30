@@ -14,6 +14,8 @@
   "settings.companionSync.group.join": "参加",
   "settings.companionSync.group.join.complete": "参加を完了",
   "settings.companionSync.group.join.waiting": "承認を待っています。承認後、同期が自動的に始まります。",
+  "settings.companionSync.group.replacing.title": "同期グループのデータでこのデバイスを上書き中",
+  "settings.companionSync.group.replacing.description": "スマートフォンで Foliole を開いたままにしてください。",
   "settings.companionSync.group.join.named": "{name} に参加",
   "settings.companionSync.group.devices.title": "デバイス",
   "settings.companionSync.group.devices.description": "別のデバイスがオフラインでも、各デバイスのメンバーシップは維持されます。",

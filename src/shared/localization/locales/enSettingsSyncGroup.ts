@@ -113,6 +113,8 @@ export const EN_SETTINGS_SYNC_GROUP_TRANSLATIONS = {
   'settings.companionSync.group.join': 'Join',
   'settings.companionSync.group.join.complete': 'Finish joining',
   'settings.companionSync.group.join.waiting': 'Waiting for approval. Sync starts automatically afterward.',
+  'settings.companionSync.group.replacing.title': 'Overwriting this device with the sync group’s data',
+  'settings.companionSync.group.replacing.description': 'Keep Foliole open on the phone.',
   'settings.companionSync.group.join.named': 'Join {name}',
   'settings.companionSync.group.devices.title': 'Devices',
   'settings.companionSync.group.devices.description': 'Devices keep their membership when another device is offline.',
