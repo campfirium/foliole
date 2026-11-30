@@ -11,7 +11,8 @@ async function renderAutoSyncHook(
 ) {
   vi.doMock('../shared/platform/companionWorkspaceRuntimeRepository', () => ({
     isAvailableNativeCompanionRuntime: () => isNativeRuntime,
-    isNativeAndroidCompanionRuntime: () => isNativeRuntime
+    isNativeAndroidCompanionRuntime: () => isNativeRuntime,
+    isNativeCompanionNetworkRuntime: () => isNativeRuntime
   }));
   const backgroundHandlers: Array<() => void> = [];
   const foregroundHandlers: Array<() => void> = [];
@@ -228,13 +229,9 @@ describe('useForegroundAutoSync triggers', () => {
     expect(tryForegroundAutoSync).toHaveBeenCalledTimes(2);
   });
 
-  it('runs after the native sync endpoint loads during bootstrap', async () => {
+  it('syncs a member that has no saved sync address, as after creating a group on this phone', async () => {
     vi.spyOn(Date, 'now').mockReturnValue(1_000);
-    const { hook, tryForegroundAutoSync } = await renderAutoSyncHook(true, null);
-
-    expect(tryForegroundAutoSync).not.toHaveBeenCalled();
-
-    hook.rerender({ pairingReady: true, syncState: createSyncState('http://10.0.2.2:38641') });
+    const { tryForegroundAutoSync } = await renderAutoSyncHook(true, null);
 
     expect(tryForegroundAutoSync).toHaveBeenCalledTimes(1);
   });

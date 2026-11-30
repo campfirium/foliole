@@ -32,7 +32,7 @@ function panel(joinStatus: 'idle' | 'adopting' = 'idle') {
     syncProgress={null}
     syncGroup={null}
     onCancelJoin={vi.fn()}
-    onClearError={vi.fn()}
+    onClearError={vi.fn()} onCreateGroup={vi.fn()}
     onDiscover={vi.fn()}
     onLeaveSyncGroup={vi.fn()}
     onOpenSettingsPage={vi.fn()}

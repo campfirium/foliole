@@ -6,6 +6,7 @@ import { publishCompanionSyncMembershipChanged } from '../shared/platform/compan
 import { hydrateCompanionSyncGroupAdoptionRun } from '../shared/platform/companion/sync/companionSyncGroupAdoptionRun';
 import { loadCompanionSyncGroup } from '../shared/platform/companion/sync/syncGroupStore';
 import { startCompanionSyncGroupDiscoverySession } from '../shared/platform/companion/syncGroupDiscoverySession';
+import { createCompanionOwnSyncGroup } from '../shared/platform/companionSyncGroupCreateClient';
 import {
   cancelCompanionSyncGroupJoin,
   completeCompanionSyncGroupJoin,
@@ -94,6 +95,22 @@ function useJoinCompletion(args: {
     }).finally(() => { completionRef.current = null; });
     return completionRef.current;
   }, [databasePath, pendingRequest, pendingRequestRef, setJoined, setPendingRequest, setStatus]);
+}
+
+function useGroupCreation(config: SyncGroupJoinArgs, setJoined: (value: boolean) => void) {
+  return useCallback(async () => {
+    const databasePath = config.bootstrapState.database_path;
+    if (!databasePath) return;
+    config.onError(null);
+    try {
+      await createCompanionOwnSyncGroup(databasePath);
+    } catch (error) {
+      config.onError(error instanceof Error ? error.message : String(error));
+      return;
+    }
+    setJoined(true);
+    publishCompanionSyncMembershipChanged();
+  }, [config, setJoined]);
 }
 
 function useJoinCancellation(args: {
@@ -212,6 +229,7 @@ export function useCompanionSyncGroupJoin(args: SyncGroupJoinArgs) {
       }
     });
   }, [args, complete, stopDiscovery]);
+  const create = useGroupCreation(args, setJoined);
   const request = useJoinRequest({ config: args, discoveries, pendingRequestRef, setPendingRequest, setStatus });
 
   useEffect(() => () => { void stopRef.current?.(); }, []);
@@ -229,6 +247,6 @@ export function useCompanionSyncGroupJoin(args: SyncGroupJoinArgs) {
   const adoption = useCompanionSyncGroupAdoptionRun();
   const markLeft = useCallback(() => { setJoined(false); setStatus('idle'); }, []);
   const adopting = joined && adoption.phase !== 'none';
-  return { cancel, complete, discoveries, discover, joined: joined && !adopting, member: joined, markLeft, pendingRequest, request,
+  return { cancel, complete, create, discoveries, discover, joined: joined && !adopting, member: joined, markLeft, pendingRequest, request,
     status: adopting ? 'adopting' as const : status };
 }

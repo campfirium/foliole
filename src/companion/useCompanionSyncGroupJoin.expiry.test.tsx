@@ -196,7 +196,7 @@ it('does not show an approved request as expired while group data is still arriv
       joinRequest={result.current.pendingRequest} joinStatus={result.current.status}
       lastSyncedAt={null} rememberedTargets={[]} syncConflictCount={0}
       syncEvents={[]} syncProgress={null} syncGroup={null}
-      onCancelJoin={result.current.cancel} onClearError={vi.fn()} onDiscover={vi.fn()}
+      onCancelJoin={result.current.cancel} onClearError={vi.fn()} onCreateGroup={vi.fn()} onDiscover={vi.fn()}
       onLeaveSyncGroup={vi.fn()} onPull={vi.fn()} onRemoveRememberedTarget={vi.fn()}
       onRequestJoin={vi.fn()} onSaveEndpoint={vi.fn()} onOpenSettingsPage={vi.fn()}
       page="sync" status="idle" />);

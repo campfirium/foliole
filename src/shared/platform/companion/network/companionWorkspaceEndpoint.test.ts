@@ -207,3 +207,24 @@ it('uses a higher-ranked phone as upstream only while no desktop is reachable', 
   runtime.discover.mockResolvedValue([phone('device-aaa')]);
   await expect(resolveReachableCompanionWorkspaceSyncEndpoints('http://old:38641', { mobilePeersOnly: true })).resolves.toEqual([]);
 });
+
+it('reaches a lower-ranked phone only on a manual round, since nobody is above this one', async () => {
+  runtime.discover.mockResolvedValue([{ compatibility: { status: 'compatible' }, endpointUrl: 'http://aaa:38641',
+    discovery: { group_id: 'group-1', provider_device_id: 'device-aaa', provider_platform: 'ios-capacitor' } }]);
+
+  await expect(resolveReachableCompanionWorkspaceSyncEndpoints('http://old:38641')).resolves.toEqual([]);
+  const targets = await resolveReachableCompanionWorkspaceSyncEndpoints('http://old:38641', { manual: true });
+  expect(targets.map(target => target.deviceId)).toEqual(['device-aaa']);
+});
+
+it('reports no other members instead of a failed search in a group that holds only this device', async () => {
+  runtime.discover.mockResolvedValue([]);
+  const onNoOtherMembers = vi.fn();
+  await expect(resolveReachableCompanionWorkspaceSyncEndpoints('http://old:38641', { onNoOtherMembers }))
+    .rejects.toThrow('discovery_no_devices');
+  runtime.loadGroup.mockResolvedValue({ ...group, devices: [group.devices[0]] });
+
+  await expect(resolveReachableCompanionWorkspaceSyncEndpoints('http://old:38641', { onNoOtherMembers }))
+    .resolves.toEqual([]);
+  expect(onNoOtherMembers).toHaveBeenCalledOnce();
+});

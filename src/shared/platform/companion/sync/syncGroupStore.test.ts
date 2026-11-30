@@ -28,7 +28,8 @@ import {
   readCompanionSyncGroupAdoptionRun
 } from './companionSyncGroupAdoptionRun';
 import {
-  joinCompanionSyncGroup, leaveCompanionSyncGroupDevice, loadCompanionSyncGroup
+  createCompanionSyncGroup, joinCompanionSyncGroup, leaveCompanionSyncGroupDevice, loadCompanionSyncGroup,
+  loadCompanionSyncGroupWorkgroupKey
 } from './syncGroupStore';
 
 let sqlite: Database.Database;
@@ -199,4 +200,17 @@ it('discards pending reception when the local membership has already been cleare
 
   expect(readCompanionSyncGroupAdoptionRun()).toEqual({ phase: 'none' });
   expect(await hydrateCompanionSyncGroupAdoptionRun()).toBe(false);
+});
+
+it('creates a group with this phone as its only active device, named after it', async () => {
+  const create = () => createCompanionSyncGroup({
+    device: local, deviceName: 'iPhone', platform: 'ios-capacitor', workgroupKey: 'secret'
+  });
+
+  await expect(create()).resolves.toMatchObject({
+    display_name: 'iPhone', group_id: 'group-1', local_device_identity_key: local.identity_key,
+    devices: [{ device_identity_key: local.identity_key }]
+  });
+  await expect(loadCompanionSyncGroupWorkgroupKey()).resolves.toBe('secret');
+  await expect(create()).rejects.toThrow('sync_group_identity_mismatch');
 });

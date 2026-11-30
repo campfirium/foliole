@@ -36,7 +36,7 @@ import { loadActiveCompanionSyncRun } from './companionSyncRunOwner';
 import { buildCompanionSyncRunSummary } from './companionSyncRunSummary';
 import { tryForegroundAutoSyncTarget } from './companionSyncTargetFlow';
 import { tryCompanionWebDavRelay } from './companionWebDavRelay';
-import { resolveCompanionWorkspaceSyncEndpoint } from './companionWorkspaceSyncEndpoint';
+import { resolveCompanionSyncDiscoveryHint } from './companionWorkspaceSyncEndpoint';
 
 export type CompanionWorkspaceSyncStatus = 'idle' | 'loading' | 'syncing';
 export type { ForegroundAutoSyncOutcome } from './companionForegroundSyncRunner';
@@ -174,15 +174,18 @@ export async function tryForegroundAutoSync(
 ): Promise<ForegroundAutoSyncOutcome> {
   if (args.scheduledWebDav && (args.cancelled() || !await (args.foregroundWebDavReceive ? loadCompanionWebDavRelay(true, true) : loadCompanionWebDavRelay(true)) || args.cancelled())) return 'skipped';
   const triggeredAt = args.triggeredAt ?? new Date().toISOString();
-  const storedEndpointUrl = resolveCompanionWorkspaceSyncEndpoint(args.state);
+  const storedEndpointUrl = resolveCompanionSyncDiscoveryHint(args.state);
   if (!storedEndpointUrl) return args.scheduledWebDav ? await tryCompanionWebDavRelay(args) ?? 'skipped' : 'skipped';
   let targets;
   let reusedSession = false;
   let shortenedDiscovery = false;
+  let alone = false;
   try {
     targets = await resolveTargets(storedEndpointUrl, {
       ...(args.signal ? { signal: args.signal } : {}),
       allowWhileNotParticipating: args.triggerReason === 'manual',
+      manual: args.triggerReason === 'manual',
+      onNoOtherMembers: () => { alone = true; },
       onSessionReused: () => { reusedSession = true; },
       onDiscoveryShortened: () => { shortenedDiscovery = true; }
     });
@@ -196,6 +199,11 @@ export async function tryForegroundAutoSync(
     args.setError(error instanceof Error ? error.message : 'discovery_no_devices');
     if (!loadActiveCompanionSyncRun()) args.setStatus('idle');
     return 'failed';
+  }
+  // With nobody else in the group a manual round ends quietly instead of reporting a failure.
+  if (alone && args.triggerReason === 'manual') {
+    if (!loadActiveCompanionSyncRun()) args.setStatus('idle');
+    return 'session-ended';
   }
   const mobilePeers = targets.filter(target => isMobileSyncPlatform(target.platform ?? ''));
   const foregroundTargets = targets.filter(target => !mobilePeers.includes(target));

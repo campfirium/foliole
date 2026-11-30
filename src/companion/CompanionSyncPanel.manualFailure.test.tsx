@@ -56,7 +56,7 @@ function renderConnectedSettings(runtimeKind: 'android-capacitor' | 'ios-capacit
           local_device_identity_key: 'device-1'
         }}
         onCancelJoin={vi.fn()}
-        onClearError={vi.fn()}
+        onClearError={vi.fn()} onCreateGroup={vi.fn()}
         onDiscover={vi.fn()}
         onLeaveSyncGroup={vi.fn()}
         onOpenSettingsPage={vi.fn()}
@@ -127,7 +127,7 @@ it.each(['protocol_incompatible', 'framed_sync_http_400:framed_sync_protocol_ver
       syncProgress={null}
       syncGroup={null}
       onCancelJoin={vi.fn()}
-      onClearError={vi.fn()}
+      onClearError={vi.fn()} onCreateGroup={vi.fn()}
       onDiscover={vi.fn()}
       onLeaveSyncGroup={vi.fn()}
       onOpenSettingsPage={vi.fn()}

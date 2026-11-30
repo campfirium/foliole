@@ -164,17 +164,32 @@ export function ReceivingGroupDataState(props: { run: CompanionSyncGroupAdoption
   </SyncStatusCard>;
 }
 
+/** Shown while this device is the only one in its group. */
+export function AwaitingMembersState() {
+  const t = useTranslation();
+  return (
+    <div data-testid="companion-sync-awaiting-members">
+      <SyncStatusCard detail={t('companion.syncSetup.alone.detail')} title={t('companion.syncSetup.alone.title')} />
+    </div>
+  );
+}
+
 export function EmptyDiscoveryState(props: {
   disabled: boolean;
+  onCreate(): void;
   onTryAgain(): void;
 }) {
   const t = useTranslation();
   return (
     <SyncStatusCard detail={t('companion.syncSetup.instructions')} title={t('companion.syncSetup.title')}>
-      <div>
+      <div className="space-y-3">
         <PrimaryAction loading={props.disabled} loadingLabel={t('companion.syncSetup.looking')} onClick={props.onTryAgain} testId="companion-sync-discover">
           {t('companion.syncSetup.connect')}
         </PrimaryAction>
+        <button className="w-full rounded-2xl border border-companion-divider px-4 py-3 text-sm font-semibold text-foreground disabled:opacity-45"
+          data-testid="companion-sync-create" disabled={props.disabled} onClick={props.onCreate} type="button">
+          {t('settings.companionSync.group.create')}
+        </button>
       </div>
     </SyncStatusCard>
   );

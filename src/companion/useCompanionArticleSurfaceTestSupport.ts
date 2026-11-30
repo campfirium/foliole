@@ -54,6 +54,7 @@ export function createWorkspaceSync(snapshot: WorkspaceSnapshot | null = createC
     cancelJoin: vi.fn(),
     completeJoin: vi.fn(),
     completeSyncGroupJoin: vi.fn(),
+    createSyncGroup: vi.fn(),
     discoverSyncGroups: vi.fn(),
     error: null,
     isWorkspaceSyncStateReady: true,

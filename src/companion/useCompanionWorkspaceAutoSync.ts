@@ -23,7 +23,7 @@ import {
   type TryForegroundAutoSync
 } from './companionForegroundSyncRunner';
 import { loadActiveCompanionSyncRun } from './companionSyncRunOwner';
-import { resolveCompanionWorkspaceSyncEndpoint } from './companionWorkspaceSyncEndpoint';
+import { resolveCompanionSyncDiscoveryHint, resolveCompanionWorkspaceSyncEndpoint } from './companionWorkspaceSyncEndpoint';
 import { useCompanionWebDavSendWindow } from './useCompanionWebDavSendWindow';
 
 function useForegroundSyncRefs(isSyncGroupReady: boolean, state: NativeCompanionWorkspaceSyncState) {
@@ -72,7 +72,7 @@ function subscribeForegroundSyncEvents(
     refs.isAppActiveRef.current = true;
     cadence.updateFreshness({
       eligible: refs.isSyncGroupReadyRef.current
-        && Boolean(resolveCompanionWorkspaceSyncEndpoint(refs.stateRef.current)),
+        && Boolean(resolveCompanionSyncDiscoveryHint(refs.stateRef.current)),
       input: 'freshness'
     });
     void cadence.requestImmediate('foreground');
@@ -122,7 +122,7 @@ export function useForegroundAutoSync(
     (reason: ForegroundSyncReason, endpointUrl?: string) => unknown
   >(() => undefined);
   const cadenceRef = useRef<MemberSyncCadence<ForegroundSyncReason> | null>(null);
-  const endpointUrl = resolveCompanionWorkspaceSyncEndpoint(state);
+  const [endpointUrl, discoveryHint] = [resolveCompanionWorkspaceSyncEndpoint(state), resolveCompanionSyncDiscoveryHint(state)];
   useScheduledWebDav(isSyncGroupReady, tryForegroundAutoSync, { setError, setState, setSyncProgress, setStatus, state });
 
   useEffect(() => {
@@ -166,9 +166,9 @@ export function useForegroundAutoSync(
 
   useEffect(() => {
     cadenceRef.current?.updateFreshness({
-      eligible: isSyncGroupReady && refs.isAppActiveRef.current && Boolean(endpointUrl),
+      eligible: isSyncGroupReady && refs.isAppActiveRef.current && Boolean(discoveryHint),
       input: 'freshness',
       ...actualSyncTime(state.last_synced_at)
     });
-  }, [endpointUrl, isSyncGroupReady, refs, state.last_synced_at]);
+  }, [discoveryHint, endpointUrl, isSyncGroupReady, refs, state.last_synced_at]);
 }

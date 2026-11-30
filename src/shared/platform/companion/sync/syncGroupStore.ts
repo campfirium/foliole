@@ -42,6 +42,27 @@ export function loadCompanionSyncGroupLibraryFacts(): Promise<SyncGroupLibraryFa
   }));
 }
 
+/** A phone starts a group of its own: itself as the only device, named after this device. */
+export function createCompanionSyncGroup(args: {
+  device: SyncGroupDeviceIdentity;
+  deviceName: string;
+  platform: string;
+  workgroupKey: string;
+}) {
+  return owner().runWriter((db) => db.transaction(async (tx) => {
+    if (await loadGroup(tx)) throw new Error('sync_group_identity_mismatch');
+    const now = new Date().toISOString();
+    await tx.run(
+      `INSERT INTO sync_groups (group_id, display_name, workgroup_key, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?)`,
+      [args.device.group_id, args.deviceName, args.workgroupKey, now, now]
+    );
+    await saveJoiningDevice(tx, args.device, args.deviceName, args.platform, now);
+    await saveLocalMembership(tx, args.device, now);
+    return (await loadGroup(tx))!;
+  }), { kind: 'business' });
+}
+
 export function joinCompanionSyncGroup(args: {
   mode: SyncGroupJoinMode;
   endpointUrl?: string;
@@ -76,12 +97,7 @@ export function joinCompanionSyncGroup(args: {
     await saveDevice(
       tx, args.provider.device, args.provider.deviceName, args.provider.platform, now
     );
-    await tx.run(
-      `INSERT INTO sync_group_local_state
-       (singleton_id, group_id, local_device_identity_key, state, updated_at)
-       VALUES (1, ?, ?, 'active', ?)`,
-      [args.device.group_id, args.device.identity_key, now]
-    );
+    await saveLocalMembership(tx, args.device, now);
     if (mode === 'overwrite') await publishSyncGroupRestoreEvent(tx, {
       group_id: args.device.group_id, restore_id: `restore-${createCompanionUuid()}`,
       restored_at: now, source_device_identity_key: args.device.identity_key
@@ -100,6 +116,15 @@ export function joinCompanionSyncGroup(args: {
     }
     return (await loadGroup(tx))!;
   }), { kind: 'business' });
+}
+
+async function saveLocalMembership(tx: DbPort, device: SyncGroupDeviceIdentity, now: string) {
+  await tx.run(
+    `INSERT INTO sync_group_local_state
+     (singleton_id, group_id, local_device_identity_key, state, updated_at)
+     VALUES (1, ?, ?, 'active', ?)`,
+    [device.group_id, device.identity_key, now]
+  );
 }
 
 async function beginSyncGroupMerge(tx: DbPort, adoption: SyncGroupLocalAdoption, committedAt: string) {

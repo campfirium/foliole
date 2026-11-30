@@ -23,7 +23,7 @@ import {
 } from './companionSelectionAnnotationController';
 import { createCompanionTopicContentSaveHandler } from './companionTopicEditingController';
 import { createCompanionTrashRestoreHandler } from './companionTrashController';
-import { resolveCompanionWorkspaceSyncEndpoint } from './companionWorkspaceSyncEndpoint';
+import { resolveCompanionSyncDiscoveryHint } from './companionWorkspaceSyncEndpoint';
 import type { useCompanionArticleSurface } from './useCompanionArticleSurface';
 import { useCompanionReadingNavigation, type CompanionReadingNavigation, type CompanionReadingNavigationControls } from './useCompanionReadingNavigation';
 import type { useCompanionWorkspaceSync } from './useCompanionWorkspaceSync';
@@ -34,7 +34,7 @@ type Surface = ReturnType<typeof useCompanionArticleSurface>;
 type WorkspaceSync = ReturnType<typeof useCompanionWorkspaceSync>;
 
 function resolveShellSyncEndpoint(workspaceSync: WorkspaceSync) {
-  return workspaceSync.state ? resolveCompanionWorkspaceSyncEndpoint(workspaceSync.state) : null;
+  return workspaceSync.state ? resolveCompanionSyncDiscoveryHint(workspaceSync.state) : null;
 }
 
 export function continueCompanionAttachmentResourceSync(workspaceSync: WorkspaceSync) {

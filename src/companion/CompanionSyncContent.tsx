@@ -29,6 +29,7 @@ function buildSyncPanelProps(args: {
     syncGroup: args.syncGroup,
     onCancelJoin: workspaceSync.cancelJoin,
     onClearError: workspaceSync.clearError,
+    onCreateGroup: workspaceSync.createSyncGroup,
     onDiscover: workspaceSync.discoverSyncGroups,
     onLeaveSyncGroup: workspaceSync.leaveSyncGroup,
     onOpenSettingsPage: args.onOpenSettingsPage ?? (() => undefined),

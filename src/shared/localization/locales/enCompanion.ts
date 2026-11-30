@@ -136,8 +136,9 @@ export const EN_COMPANION_TRANSLATIONS = {
   'companion.syncBackground.channel': 'Sync progress',
   'companion.syncSetup.waiting': 'Waiting for approval... {seconds}s left',
   'companion.syncSetup.title': 'Connect to a Sync Group',
-  'companion.syncSetup.instructions':
-    'Open Sync Group on an active device on this network, then approve this device.',
+  'companion.syncSetup.instructions': 'Create a Sync Group, or join one offered by an active device on this network.',
+  'companion.syncSetup.alone.title': 'Waiting for other devices',
+  'companion.syncSetup.alone.detail': 'Find the Sync Group on another device. Keep this phone on this page while you approve it.',
   'companion.syncSetup.connect': 'Connect to Sync Group',
   'companion.syncSetup.looking': 'Looking...',
   'companion.topicBody.waiting.title': 'Waiting for topic body.',

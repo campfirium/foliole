@@ -9,7 +9,7 @@ import type { CompanionDesktopSyncProgress } from '../shared/platform/companionD
 import { isAvailableNativeCompanionRuntime } from '../shared/platform/companionWorkspaceRuntimeRepository';
 
 import { shouldRunForegroundAutoSyncCheck } from './companionAutoSync';
-import { resolveCompanionWorkspaceSyncEndpoint } from './companionWorkspaceSyncEndpoint';
+import { resolveCompanionSyncDiscoveryHint, resolveCompanionWorkspaceSyncEndpoint } from './companionWorkspaceSyncEndpoint';
 
 export type CompanionWorkspaceSyncStatus = 'idle' | 'loading' | 'syncing';
 export type ForegroundAutoSyncOutcome = 'backlog' | 'completed' | 'failed' | 'pending' | 'relay-pending' | 'session-ended' | 'skipped';
@@ -113,7 +113,7 @@ function shouldStartForegroundSync(
   if (args.cancelled() || !args.isAppActiveRef.current) return false;
   if (!args.isSyncGroupReadyRef.current) return false;
   // A pending adoption carries its own provider endpoint.
-  if (!resolveCompanionWorkspaceSyncEndpoint(args.stateRef.current) && !hasPendingCompanionSyncGroupAdoption()) return false;
+  if (!resolveCompanionSyncDiscoveryHint(args.stateRef.current) && !hasPendingCompanionSyncGroupAdoption()) return false;
   if (reason === 'foreground') {
     const elapsed = now - args.lastForegroundAtRef.current;
     if (elapsed >= 0 && elapsed < FOREGROUND_DUPLICATE_EVENT_WINDOW_MS) return false;

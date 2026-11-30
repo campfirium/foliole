@@ -30,7 +30,8 @@ export async function bindCompanionWorkspaceSyncTarget(target: CompanionWorkspac
 
 export async function resolveReachableCompanionWorkspaceSyncEndpoints(
   endpointUrl: string,
-  options: CompanionDiscoveryOptions & { mobilePeersOnly?: boolean; onSessionReused?(): void } = {}
+  options: CompanionDiscoveryOptions & { mobilePeersOnly?: boolean; manual?: boolean;
+    onNoOtherMembers?(): void; onSessionReused?(): void } = {}
 ): Promise<CompanionWorkspaceSyncTarget[]> {
   const normalized = normalizeEndpointUrl(endpointUrl);
   const group = await loadCompanionSyncGroup().catch(() => null);
@@ -50,6 +51,12 @@ export async function resolveReachableCompanionWorkspaceSyncEndpoints(
       && candidate.discovery.provider_device_id !== group.local_device_identity_key;
   });
   if (matches.length === 0 && options.mobilePeersOnly) return [];
+  // A group that holds only this device has nobody to be found; that is not a failed search.
+  if (matches.length === 0 && group.devices?.length === 1
+    && group.devices[0]?.device_identity_key === group.local_device_identity_key) {
+    options.onNoOtherMembers?.();
+    return [];
+  }
   if (matches.length === 0) {
     const incompatible = discovered.some((candidate) => candidate.compatibility.status === 'incompatible'
       && candidate.discovery.group_id === group.group_id);
@@ -65,7 +72,10 @@ export async function resolveReachableCompanionWorkspaceSyncEndpoints(
       : match.discovery.foreground ? SYNC_PRIORITY_TIER.foregroundDesktop : SYNC_PRIORITY_TIER.desktop,
     deviceId: match.discovery.provider_device_id }));
   const selected = upstream && !isMobileSyncPlatform(upstream.discovery.provider_platform ?? '') ? upstream : null;
-  const targets = upstream && (!options.mobilePeersOnly || !selected) ? [upstream] : [];
+  // A manual round on the highest phone has nobody above it, so it reaches the phones below instead.
+  const targets = upstream && (!options.mobilePeersOnly || !selected) ? [upstream]
+    : !upstream && options.manual ? matches.filter(match => isMobileSyncPlatform(match.discovery.provider_platform ?? ''))
+      : [];
   const incompatibleTargets = incompatiblePeers.filter(match => (!selected && !options.mobilePeersOnly)
     || isMobileSyncPlatform(match.discovery.provider_platform ?? ''));
   return [...targets, ...incompatibleTargets].map((match) => {

@@ -187,7 +187,7 @@ export function useCompanionWorkspaceSync(bootstrapState: NativeCompanionBootstr
   useCompanionAutoSync(
     viewState,
     setMergedSyncProgress,
-    join.member,
+    join.member && isWorkspaceSyncStateReady,
     participationActions.participation.hydrated,
     participationActions.participation.sync_enabled,
     participationActions.participation.sync_paused
@@ -211,7 +211,7 @@ export function useCompanionWorkspaceSync(bootstrapState: NativeCompanionBootstr
     saveEndpoint: snapshotActions.saveEndpoint,
     saveSyncOnboardingStatus: snapshotActions.saveSyncOnboardingStatus,
     cancelJoin: join.cancel,
-    completeSyncGroupJoin: join.complete,
+    completeSyncGroupJoin: join.complete, createSyncGroup: join.create,
     syncGroupDiscoveries: join.discoveries,
     discoverSyncGroups: join.discover,
     syncGroupJoined: join.joined,

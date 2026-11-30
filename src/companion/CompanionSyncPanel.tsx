@@ -36,6 +36,7 @@ type CompanionSyncPanelProps = {
   syncGroup: SyncGroupPayload | null;
   onCancelJoin(): void;
   onClearError(): void;
+  onCreateGroup(): Promise<unknown>;
   onDiscover(): Promise<unknown>;
   onLeaveSyncGroup(): Promise<unknown>;
   onPull(endpointUrl: string): Promise<unknown>;
@@ -130,7 +131,8 @@ export function CompanionSyncPanel(props: CompanionSyncPanelProps) {
           manualSyncFailureDetail={formatManualSyncFailure(props.error, t)} />
           : props.joinRequest
             ? <AwaitingApprovalState expiresAt={props.joinRequest.expiresAt} onCancel={props.onCancelJoin} />
-            : searching ? null : <EmptyDiscoveryState disabled={busy} onTryAgain={() => void props.onDiscover()} />}
+            : searching ? null : <EmptyDiscoveryState disabled={busy} onCreate={() => void props.onCreateGroup()}
+              onTryAgain={() => void props.onDiscover()} />}
         {props.error && !manualSyncFailed ? <p className="text-sm text-error" data-error-code={props.error}
           data-testid="companion-sync-error">{formatSyncPanelError(props.error, t)}</p> : null}
         {receiving ? null : <CompanionSyncDiscoveryDialog groups={props.syncGroup || props.joinRequest ? [] : props.discoveries}

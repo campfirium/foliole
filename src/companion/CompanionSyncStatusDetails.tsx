@@ -16,6 +16,7 @@ import {
 } from './CompanionSyncGroupJoinApproval';
 import { CompanionSyncGroupOverview } from './CompanionSyncGroupOverview';
 import { CompanionSyncGroupRows } from './CompanionSyncGroupRows';
+import { AwaitingMembersState } from './CompanionSyncSetupStates';
 import { formatClock, resolveLastSyncRow } from './companionSyncStatusRows';
 import type { CompanionSettingsPage } from './useCompanionSyncSettingsPage';
 import { useCompanionSyncUnsyncedItems } from './useCompanionSyncUnsyncedItems';
@@ -96,6 +97,7 @@ function SyncOverview(props: SyncStatusDetailsProps & { provider: ReturnType<typ
       </div>
       <SyncUnsyncedList copyText={writeClipboardText} deviceNames={deviceNames} items={unsynced}
         loadAppVersion={loadCompanionReportVersion} />
+      {props.syncGroup.devices.length === 1 ? <AwaitingMembersState /> : null}
       <CompanionSyncGroupJoinApproval provider={props.provider} />
       <CompanionSyncGroupOverview group={props.syncGroup} isSyncing={props.status === 'syncing'}
         onOpen={() => props.onOpenPage('syncGroup')} sourceHostName={null} />
