@@ -20,7 +20,7 @@ const edit: SimStep = async (world, device, nodes) => {
 
 const create: SimStep = async (world, device, nodes) => {
   const folders = openFolders(nodes);
-  if (!device.desktop || !folders.length) return false;
+  if (!folders.length) return false;
   const parent = world.random.pick(folders);
   const nodeId = `sim-new-${world.next()}`;
   const marker = `«e${world.next()}»`;
@@ -65,13 +65,12 @@ const restore: SimStep = async (world, device, nodes) => {
 
 const purge: SimStep = async (world, device, nodes) => {
   const candidates = nodes.filter(node => node.deleted_at);
-  if (!device.desktop || !candidates.length) return false;
+  if (!candidates.length) return false;
   const ids = subtreeIds(nodes, world.random.pick(candidates).id);
   if (ids.some(id => !nodes.find(node => node.id === id)!.deleted_at)) return false;
   world.at(device);
   world.log(device, `delete permanently ${ids.join(' ')}`);
   await actionsFor(device).purge(ids);
-  for (const id of ids) world.purged.add(id);
   recordStructure(world, device, ids, 'purge');
   return true;
 };

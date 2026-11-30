@@ -7,10 +7,11 @@ import { closeDatabaseConnection } from '../database/connection.js';
 import { waitForManagedSafetySnapshotSettlements } from '../database/managedSafetySnapshots.js';
 import { restoreFixture } from '../database/requestSyncRestoreRecovery.testSupport.js';
 
-import { phoneRuntime } from './syncDesktopRuntime.testSupport.js';
 import { switchDesktop } from './syncDesktopSwitch.testSupport.js';
 import { actionsFor } from './syncSimulatorActions.testSupport.js';
 import { brokenInvariants } from './syncSimulatorInvariants.testSupport.js';
+import { SIM_MEMBERS, SIM_OUTSIDER, usePhone } from './syncSimulatorMembers.testSupport.js';
+import { membershipProblems, randomMembershipChange } from './syncSimulatorMembership.testSupport.js';
 import { randomEdit } from './syncSimulatorOps.testSupport.js';
 import { randomRound, settleAll } from './syncSimulatorRounds.testSupport.js';
 import { type SimDevice, simRandom, SimWorld } from './syncSimulatorWorld.testSupport.js';
@@ -40,14 +41,14 @@ async function seedLibrary(world: SimWorld) {
 }
 
 async function openWorld(seed: number) {
-  const fixture = await restoreFixture();
+  const fixture = await restoreFixture([...SIM_MEMBERS, SIM_OUTSIDER]);
   switchDesktop(path.join(fixture.root, 'app-start'), 'start-host');
   const device = (id: string, desktop: boolean, peer: SimDevice['peer']): SimDevice =>
     ({ id, desktop, peer, skewMs: 0, known: new Set(), undoable: new Map() });
   const devices = [device('source', true, fixture.peer('source')), device('target', true, fixture.peer('target')),
-    device('observer', false, await fixture.companionPeer('observer'))];
-  const phone = devices[2]!.peer;
-  Object.assign(phoneRuntime, { db: phone.db, databasePath: phone.file });
+    device('observer', false, await fixture.companionPeer('observer')),
+    device(SIM_OUTSIDER.id, false, await fixture.companionPeer(SIM_OUTSIDER.id, false))];
+  usePhone(devices[2]!);
   return { fixture, world: new SimWorld(simRandom(seed), devices) };
 }
 
@@ -75,10 +76,13 @@ export async function runSeed(seed: number, steps: number, ids: (next: (() => st
   const problems = await withWorld(seed, ids, async world => {
     trace = world.trace;
     for (let step = 0; step < steps; step++) {
-      if (world.random.next() < 0.35) await randomRound(world);
+      const roll = world.random.next();
+      if (roll < 0.35) await randomRound(world);
+      else if (roll < 0.43) await randomMembershipChange(world);
       else await randomEdit(world, world.random.pick(world.devices));
     }
-    return brokenInvariants(world, await settleAll(world));
+    const differing = await settleAll(world);
+    return [...brokenInvariants(world, differing), ...membershipProblems(world)];
   }).catch((error: unknown) => [error instanceof Error ? error.stack ?? error.message : String(error)]);
   if (process.env.FOLIOLE_SYNC_SIM_TRACE) process.stdout.write(`seed ${seed}\n${trace.join('\n')}\n`);
   if (!problems.length) return;

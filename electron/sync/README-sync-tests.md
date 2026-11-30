@@ -3,15 +3,18 @@
 Two tests drive production sync code between in-process libraries (real SQLite files, in-memory transport):
 
 - `syncEdgeLibrary.integration.test.ts` syncs a frozen library of awkward content between desktops and a phone.
-- `syncSimulator.integration.test.ts` lets two computers and a phone act and sync in a seeded random order, then runs
-  a few fixed sequences.
+- `syncSimulator.integration.test.ts` lets two computers and two phones (one outside the group at the start) act, sync,
+  join (merge, use-group, overwrite), leave and remove each other in a seeded random order, then runs fixed sequences.
 
 Once a sync has settled, four things must hold: every device has the same inventory and user-visible content; every
 edit is still the current content or a candidate or history entry; sync finishes within a few passes; and nothing
 permanently deleted or undone comes back.
 
-Not covered: attachment bytes, PDF and Readwise material, the HTTP and encryption layers, native bridges, and random
-membership changes (leave, overwrite, member expiry, a fourth device).
+Membership checks: no join, overwrite or restore stays unfinished, members list each other, and a device that is out
+is no longer listed except where it left without telling. Edits only an outside device holds are not required.
+
+Not covered: attachment bytes, the HTTP and encryption layers, native bridges, and member expiry at random times (a fixed
+sequence covers it).
 
 ## Run
 
@@ -40,10 +43,12 @@ First write one sentence on why these tests missed it, then close that gap:
 - **Missing operation** (something a user or device does): add a step to `syncSimulatorOps.testSupport.ts` or
   `syncSimulatorReadingOps.testSupport.ts`. A step only picks what the device's own library allows, as the UI would,
   and calls the production write path (`syncSimulatorActions.testSupport.ts` and the desktop and phone files).
+  Membership steps are in `syncSimulatorMembership.testSupport.ts`; the member-state exchange repeats the inner steps of
+  the HTTP handlers in `syncSimulatorMembers.testSupport.ts`, so a change to those handlers must be copied there.
 - **Missing invariant** (devices end up wrong without any check noticing): add it to
   `syncSimulatorInvariants.testSupport.ts`.
 - **A sequence random seeds practically never produce**: add a fixed sequence to
-  `syncSimulatorScenarios.testSupport.ts` and register it in `syncSimulator.integration.test.ts`.
+  `syncSimulatorScenarios.testSupport.ts` (membership: `syncSimulatorMemberScenarios.testSupport.ts`) and register it in `syncSimulator.integration.test.ts`.
 
 Then revert the fix and confirm the new check fails. A seed number is only good for replaying: changing any operation
 or weight changes what every seed does, so keep a regression as a fixed sequence, not as a seed.
@@ -53,9 +58,17 @@ never met passes silently and leaves its invariant inert.
 
 ## Known defects
 
-`syncSimulatorKnownDefects.testSupport.ts` lets through only the objects an unfixed product defect strands, and a
-fixed sequence states each defect as it behaves today. The fix makes that sequence fail: rewrite it to require
-convergence and delete the allowance. None is open now.
+A fixed sequence states each unfixed product defect as it behaves today. The fix makes that sequence fail: rewrite it
+to require convergence and delete its allowance — an object exemption in `syncSimulatorKnownDefects.testSupport.ts`
+(none now), or a condition that keeps random steps from reaching the defect. Open ones:
+
+| Defect | Random steps avoid it with |
+|---|---|
+| A phone that left cannot rejoin by overwrite | `knownToAComputer` |
+| Removing a computer before others received its restore leaves them waiting | `restoreNotYetReceived` |
+| A computer rejoining by overwrite is dropped if another device heard it leave | `departureKnownElsewhere` |
+| A phone with an old member list lists a departed computer again | `revivesADepartedComputer` |
+| A computer still receiving the group is refused by a phone until it finishes | `meet()` in the rounds file |
 
 ## New test files
 

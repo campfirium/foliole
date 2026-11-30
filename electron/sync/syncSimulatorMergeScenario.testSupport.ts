@@ -7,8 +7,9 @@ import { computeSyncContentHash } from '../../lib/core/database/syncState.js';
 import { readFramedSyncObjectPayload } from '../../lib/core/sync/framedSyncObjectStatePayload.js';
 import { openDatabaseConnection } from '../database/connection.js';
 
-import { asDesktop, mergeIntoGroup } from './syncDesktopSwitch.testSupport.js';
-import { settleAll } from './syncSimulatorRounds.testSupport.js';
+import { asDesktop } from './syncDesktopSwitch.testSupport.js';
+import { join, remove } from './syncSimulatorMembership.testSupport.js';
+import { settleAll, simRound } from './syncSimulatorRounds.testSupport.js';
 import type { SimDevice, SimWorld } from './syncSimulatorWorld.testSupport.js';
 
 const ID = 'sim-source:Book.md';
@@ -34,13 +35,14 @@ export async function sourceRemovedBeforeMergingBack(world: SimWorld) {
   expect(hasImportSource(target)).toBe(true);
   // The second computer is on its own from here: it drops the record, then merges its library back in.
   const removedAt = world.at(target);
+  await remove(world, source, target);
+  await simRound(world, source, target);
   await asDesktop(target.peer, () => {
     const { driver, sqlite } = openDatabaseConnection();
     sqlite.prepare('DELETE FROM import_sources WHERE source_fingerprint = ?').run(ID);
     recordImportSourceDeletionSync(driver, ID, removedAt);
   });
-  world.at(target);
-  mergeIntoGroup(target.peer, source.peer, source.peer.epoch);
+  await join(world, target, source, 'merge');
   await settleAll(world, true);
   expect(hasImportSource(source), 'the group keeps its record').toBe(true);
   expect(hasImportSource(target), 'the merged computer takes it back').toBe(true);

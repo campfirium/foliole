@@ -1,0 +1,155 @@
+// Fixed membership sequences. Their order is what matters, so random seeds practically never produce them.
+import { expect } from 'vitest';
+
+import { loadSyncGroupLocalExpiry } from '../../lib/core/sync/syncGroupCoverageStore.js';
+import { beginSyncGroupLocalAdoption } from '../../lib/core/sync/syncGroupLocalAdoption.js';
+
+import { actionsFor } from './syncSimulatorActions.testSupport.js';
+import { brokenInvariants } from './syncSimulatorInvariants.testSupport.js';
+import { exchangeMemberState, simMember } from './syncSimulatorMembers.testSupport.js';
+import { join, leave, membershipProblems, remove } from './syncSimulatorMembership.testSupport.js';
+import { settleAll, simRound } from './syncSimulatorRounds.testSupport.js';
+import { node } from './syncSimulatorScenarios.testSupport.js';
+import { isMember, type SimDevice, type SimWorld } from './syncSimulatorWorld.testSupport.js';
+
+type Devices = [SimDevice, SimDevice, SimDevice, SimDevice];
+
+async function edit(world: SimWorld, device: SimDevice, nodeId: string, content: string) {
+  const at = world.at(device);
+  await actionsFor(device).edit(node(device, nodeId), content, at);
+}
+
+async function expectWhole(world: SimWorld, nodeId: string, content: string) {
+  await settleAll(world, true);
+  expect([...brokenInvariants(world), ...membershipProblems(world)]).toEqual([]);
+  for (const device of world.members) expect(node(device, nodeId).content, device.id).toBe(content);
+}
+
+/** A phone that replaces the group's data cannot be fetched from, so the computers merge it instead of waiting. */
+export async function phoneOverwritesTheGroup(world: SimWorld) {
+  const [source, , , pocket] = world.devices as Devices;
+  await join(world, pocket, source, 'overwrite');
+  await simRound(world, pocket, source);
+  await edit(world, source, 'sim-t1', 'Edited after the phone joined');
+  await expectWhole(world, 'sim-t1', 'Edited after the phone joined');
+}
+
+/** The second computer only hears of the new phone, and of its restore, from the first. */
+export async function secondComputerHearsOfThePhoneThroughTheFirst(world: SimWorld) {
+  const [source, target, , pocket] = world.devices as Devices;
+  await join(world, pocket, source, 'overwrite');
+  await simRound(world, pocket, source);
+  await simRound(world, target, source);
+  expect(target.peer.sqlite.prepare('SELECT COUNT(*) FROM sync_group_restore_events WHERE applied_at IS NULL')
+    .pluck().get(), 'the second computer is not waiting for a phone').toBe(0);
+  await edit(world, target, 'sim-t2', 'Edited on the second computer');
+  await expectWhole(world, 'sim-t2', 'Edited on the second computer');
+}
+
+export async function removedComputerMergesBack(world: SimWorld) {
+  const [source, target] = world.devices as Devices;
+  await remove(world, source, target);
+  await simRound(world, source, target);
+  expect(isMember(target)).toBe(false);
+  await edit(world, target, 'sim-t3', 'Edited while removed');
+  await join(world, target, source, 'merge');
+  await settleAll(world, true);
+  expect(membershipProblems(world)).toEqual([]);
+  for (const device of world.members) {
+    expect(device.peer.sqlite.prepare(`SELECT COUNT(*) FROM nodes WHERE content = 'Edited while removed'`).pluck().get(),
+      `${device.id} has what was written while removed`).toBeGreaterThan(0);
+  }
+}
+
+/** A member silent past the expiry returns only by replacing its library with the group's, once confirmed. */
+export async function expiredPhoneComesBack(world: SimWorld) {
+  const [source, target, phone] = world.devices as Devices;
+  await edit(world, phone, 'sim-t1', 'Never synced from the silent phone');
+  world.wait(100 * 24 * 60 * 60_000);
+  world.at(source);
+  await simRound(world, source, target);
+  await edit(world, source, 'sim-t2', 'Edited while the phone was away');
+  await simRound(world, source, target);
+  await simRound(world, phone, source);
+  expect(node(phone, 'sim-t2').content, 'no ordinary round lets it back').not.toBe('Edited while the phone was away');
+  expect(node(source, 'sim-t1').content).not.toBe('Never synced from the silent phone');
+  expect(await loadSyncGroupLocalExpiry(phone.peer.db, 'group')).toBe(true);
+  // What the confirmation writes (companionExpiredMemberOverwrite.ts), without its network discovery.
+  const upstream = simMember(source.id);
+  await phone.peer.db.transaction(db => beginSyncGroupLocalAdoption(db, { groupId: 'group', libraryEpoch: 'adoption-back',
+    endpointUrl: 'http://source.local', providerDeviceId: upstream.deviceId, providerDeviceName: source.id,
+    providerPlatform: upstream.platform }));
+  await settleAll(world, true);
+  expect(membershipProblems(world)).toEqual([]);
+  expect(node(phone, 'sim-t2').content).toBe('Edited while the phone was away');
+  for (const device of world.members) {
+    expect(node(device, 'sim-t1').content, device.id).not.toBe('Never synced from the silent phone');
+  }
+}
+
+// The ones below state what happens today. Each looks like a product defect; the random sequences avoid them
+// (syncSimulatorMembership.testSupport.ts). When one is fixed, turn it into the expectation of a healthy group.
+
+/** The computer keeps the library epoch it knew, and a phone rejoining by overwrite brings a new one. */
+export async function phoneRejoiningByOverwriteIsRefused(world: SimWorld) {
+  const [source, , phone] = world.devices as Devices;
+  await leave(world, phone);
+  await join(world, phone, source, 'overwrite');
+  await expect(simRound(world, phone, source)).rejects.toThrow('node_version_peer_restore_requires_rejoin');
+}
+
+/** The others keep waiting for the restore of a computer that was removed before they received it. */
+export async function removingARestoringComputerLeavesTheGroupWaiting(world: SimWorld) {
+  const [source, target, phone] = world.devices as Devices;
+  await leave(world, target);
+  await join(world, target, source, 'overwrite');
+  await simRound(world, target, phone);
+  await simRound(world, phone, source);
+  await remove(world, source, target);
+  await expect(settleAll(world, true)).rejects.toThrow('not stuck');
+}
+
+/**
+ * The provider registers the returning computer under its old join date, so the departure a phone passes on looks
+ * current. Waiting for that computer's restore, the provider never takes its own newer report, and refuses its data.
+ */
+export async function rejoinByOverwriteUndoneByAnEarlierDeparture(world: SimWorld) {
+  const [source, target, phone] = world.devices as Devices;
+  await leave(world, target);
+  await simRound(world, phone, source);
+  await join(world, target, source, 'overwrite');
+  await simRound(world, phone, source);
+  expect(source.peer.sqlite.prepare('SELECT state FROM sync_group_devices WHERE device_identity_key = ?')
+    .pluck().get(target.peer.deviceId)).toBe('left');
+  await expect(settleAll(world, true)).rejects.toThrow('request_sync_peer_inactive');
+}
+
+/**
+ * A removal the computer's return superseded lets any older "active" revive it, even one from before it left again.
+ */
+export async function rejoiningPhoneBringsBackADepartedComputer(world: SimWorld) {
+  const [source, target, phone] = world.devices as Devices;
+  await leave(world, phone);
+  await remove(world, source, target);
+  await simRound(world, source, target);
+  await join(world, target, source, 'merge');
+  await settleAll(world, true);
+  await leave(world, target);
+  await join(world, phone, source, 'merge');
+  await settleAll(world, true);
+  expect(membershipProblems(world)).toContain('membership: source still lists target, which is out of the group');
+}
+
+/** A phone that knows a computer's old library refuses it, not just waits, while it receives the group's. */
+export async function phoneRefusesAComputerReceivingTheGroup(world: SimWorld) {
+  const [source, target, phone] = world.devices as Devices;
+  // The phone learns the computer's library by receiving something from it.
+  await edit(world, target, 'sim-t1', 'Edited on the computer before it left');
+  await simRound(world, phone, target);
+  await leave(world, target);
+  await join(world, target, source, 'use-group');
+  await expect(exchangeMemberState(phone, target)).rejects.toThrow('node_version_peer_restore_requires_rejoin');
+  // Once it has the group's library, its report says where the new library came from and it is let in.
+  await settleAll(world, true);
+  expect([...brokenInvariants(world), ...membershipProblems(world)]).toEqual([]);
+}

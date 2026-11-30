@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Seeded random sync between two computers and a phone. A failure prints its seed and steps; replay it with
+// Seeded random sync between two computers, a phone and a second phone that starts outside the group. A failure prints its seed and steps; replay it with
 // FOLIOLE_SYNC_SIM_SEED. See electron/sync/README-sync-tests.md.
 import path from 'node:path';
 
@@ -22,18 +22,36 @@ vi.mock('../ipc/paths.js', async () => {
 vi.mock('./companionLanPayloads.js', async (importOriginal) => {
   const { desktopRuntime } = await import('./syncDesktopRuntime.testSupport.js');
   return { ...(await importOriginal<typeof import('./companionLanPayloads.js')>()),
-    resolveDesktopHostName: () => desktopRuntime.hostName };
+    resolveDesktopHostName: () => desktopRuntime.hostName, resolveDesktopPlatformLabel: () => 'desktop' };
 });
 vi.mock('../../src/shared/platform/companion/runtime/iosCompanionDatabaseBootstrap.js', async () => {
   const { phoneRuntime } = await import('./syncDesktopRuntime.testSupport.js');
-  const run = (task: (db: unknown) => unknown) => task(phoneRuntime.db);
-  return { getIosCompanionDatabaseOwner: () => ({ databasePath: phoneRuntime.databasePath, read: run, runWriter: run }) };
+  // One owner per phone library, as one app has: writes check it did not change under them.
+  const owners = new Map<string, object>();
+  return { getIosCompanionDatabaseOwner: () => {
+    const { db, databasePath } = phoneRuntime;
+    if (!owners.has(databasePath)) {
+      const run = (task: (db: unknown) => unknown) => task(db);
+      owners.set(databasePath, { databasePath, read: run, runWriter: run });
+    }
+    return owners.get(databasePath);
+  } };
+});
+vi.mock('../deviceAnchorStore.js', async (importOriginal) => {
+  const { desktopRuntime } = await import('./syncDesktopRuntime.testSupport.js');
+  return { ...(await importOriginal<typeof import('../deviceAnchorStore.js')>()),
+    loadDesktopDeviceIdentity: () => Promise.resolve({ anchor_file: '', identity: desktopRuntime.identity }) };
 });
 vi.mock('@capacitor/core', () => ({ Capacitor: { getPlatform: () => 'android', isNativePlatform: () => true }, registerPlugin: vi.fn(() => ({})) }));
 
 import {
   cycleAfterThePreviousFolderWasTrashed, foldersMovedIntoEachOther, phoneAndComputerMoveIntoEachOther, threeFoldersMovedInACycle
 } from './syncSimulatorCycleScenarios.testSupport.js';
+import {
+  expiredPhoneComesBack, phoneOverwritesTheGroup, phoneRefusesAComputerReceivingTheGroup, phoneRejoiningByOverwriteIsRefused,
+  rejoiningPhoneBringsBackADepartedComputer, rejoinByOverwriteUndoneByAnEarlierDeparture, removedComputerMergesBack,
+  removingARestoringComputerLeavesTheGroupWaiting, secondComputerHearsOfThePhoneThroughTheFirst
+} from './syncSimulatorMemberScenarios.testSupport.js';
 import { sourceRemovedBeforeMergingBack } from './syncSimulatorMergeScenario.testSupport.js';
 import { runSeed, selectedSeeds, withWorld } from './syncSimulatorRun.testSupport.js';
 import {
@@ -61,3 +79,18 @@ it('converges folders a phone and a computer moved into each other', SCENARIO, s
 it('undoes one move of a three-folder cycle', SCENARIO, scenario(threeFoldersMovedInACycle));
 it('puts the undone folder into Inbox when its old folder is in Trash', SCENARIO,
   scenario(cycleAfterThePreviousFolderWasTrashed));
+it('merges a phone that joins by replacing the group, since nothing can fetch from it', SCENARIO,
+  scenario(phoneOverwritesTheGroup));
+it('lets a computer that only heard of a new phone through another carry on', SCENARIO,
+  scenario(secondComputerHearsOfThePhoneThroughTheFirst));
+it('takes back what a removed computer wrote when it merges again', SCENARIO, scenario(removedComputerMergesBack));
+it('lets an expired phone back only by replacing its library', SCENARIO, scenario(expiredPhoneComesBack));
+it('currently refuses a phone that left and rejoins by overwrite', SCENARIO, scenario(phoneRejoiningByOverwriteIsRefused));
+it('currently stays waiting after a restoring computer is removed', SCENARIO,
+  scenario(removingARestoringComputerLeavesTheGroupWaiting));
+it('currently drops a computer rejoining by overwrite when another member heard it leave', SCENARIO,
+  scenario(rejoinByOverwriteUndoneByAnEarlierDeparture));
+it('currently lists a departed computer again when a phone with an old member list rejoins', SCENARIO,
+  scenario(rejoiningPhoneBringsBackADepartedComputer));
+it('currently has a phone refuse a computer that is receiving the group, until it has', SCENARIO,
+  scenario(phoneRefusesAComputerReceivingTheGroup));

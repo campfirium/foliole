@@ -24,14 +24,14 @@ export async function slowClockUndoAgainstDeletion(world: SimWorld) {
   const before = storedReading(source, 'sim-t1')!;
   let at = world.at(source);
   await actionsFor(source).saveReading('sim-t1', read('dismissed', at), at);
-  await simRound(source, target);
+  await simRound(world, source, target);
   at = world.at(target);
   await actionsFor(target).saveReading('sim-t1', before, at, true);
   at = world.at(phone);
   await actionsFor(phone).saveReading('sim-t1', null, at);
-  await simRound(target, phone);
+  await simRound(world, target, phone);
   await settleAll(world, true);
-  for (const device of world.devices) expect(sameReading(storedReading(device, 'sim-t1'), before), device.id).toBe(true);
+  for (const device of world.members) expect(sameReading(storedReading(device, 'sim-t1'), before), device.id).toBe(true);
 }
 
 /** One record every receiver refuses must not keep the rest of its batch from arriving. */
@@ -42,9 +42,9 @@ export async function refusedRecordBesideGoodOnes(world: SimWorld) {
   at = world.at(source!);
   await actionsFor(source!).edit(node(source!, 'sim-t3'), 'Edited beside a refused record', at);
   const failures = [];
-  for (const [left, right] of pairs(world.devices)) failures.push(...await simRound(left, right));
+  for (const [left, right] of pairs(world.devices)) failures.push(...await simRound(world, left, right));
   expect(new Set(failures.map(failure => failure.nodeId))).toEqual(new Set(['sim-t1']));
-  for (const device of world.devices) {
+  for (const device of world.members) {
     expect(node(device, 'sim-t3').content, device.id).toBe('Edited beside a refused record');
   }
 }
@@ -60,11 +60,11 @@ export async function movedIntoPermanentlyDeletedFolder(world: SimWorld) {
   at = world.at(phone);
   await actionsFor(phone).move(node(phone, 'sim-i2'), 'sim-f1', at);
   await settleAll(world, true);
-  for (const device of world.devices) expect(node(device, 'sim-i2').parent_id, device.id).toBe(INBOX_NODE_ID);
+  for (const device of world.members) expect(node(device, 'sim-i2').parent_id, device.id).toBe(INBOX_NODE_ID);
   at = world.at(source);
   await actionsFor(source).edit(node(source, 'sim-i2'), 'Edited after the folder was deleted', at);
   await settleAll(world, true);
-  for (const device of world.devices) {
+  for (const device of world.members) {
     expect(node(device, 'sim-i2').content, device.id).toBe('Edited after the folder was deleted');
   }
 }

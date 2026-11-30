@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 
 import { sameReading } from './syncSimulatorReadingOps.testSupport.js';
-import { type SimDevice, type SimWorld, type SimWrite, storedReading } from './syncSimulatorWorld.testSupport.js';
+import { isMember, type SimDevice, type SimWorld, type SimWrite, storedReading } from './syncSimulatorWorld.testSupport.js';
 
 const rows = (device: SimDevice, sql: string, ...params: unknown[]) => device.peer.sqlite.prepare(sql).all(...params);
 
@@ -33,16 +33,20 @@ function holdsEdit(device: SimDevice, write: SimWrite) {
     || found('SELECT 1 FROM node_sync_conflicts WHERE snapshot_json LIKE ?', marker);
 }
 
+/** What the group should still hold: not what was replaced, nor what stays with a device outside it. */
+const expected = (write: SimWrite) => !write.discarded && (!write.away || isMember(write.away));
+
 function lost(world: SimWorld, skip: ReadonlySet<string>) {
   const problems: string[] = [];
-  for (const device of world.devices) {
-    for (const write of world.writes) {
-      if (write.marker && !world.purged.has(write.nodeId) && !skip.has(write.nodeId) && !holdsEdit(device, write)) {
+  const gone = world.gone;
+  for (const device of world.devices.filter(isMember)) {
+    for (const write of world.writes.filter(expected)) {
+      if (write.marker && !gone.has(write.nodeId) && !skip.has(write.nodeId) && !holdsEdit(device, write)) {
         problems.push(`not lost: ${device.id} no longer holds edit ${write.marker} of ${write.nodeId}`);
       }
     }
-    for (const { opId, nodeId } of world.reviews) {
-      if (!world.purged.has(nodeId) && !skip.has(nodeId) && !rows(device, 'SELECT 1 FROM review_log WHERE op_id = ?', opId).length) {
+    for (const { opId, nodeId } of world.reviews.filter(review => expected(review.write))) {
+      if (!gone.has(nodeId) && !skip.has(nodeId) && !rows(device, 'SELECT 1 FROM review_log WHERE op_id = ?', opId).length) {
         problems.push(`not lost: ${device.id} no longer holds a review of ${nodeId}`);
       }
     }
@@ -56,18 +60,18 @@ const TOUCHES_READING = new Set(['reading', 'undo', 'structure', 'purge']);
 function reverted(world: SimWorld, skip: ReadonlySet<string>) {
   const problems: string[] = [];
   for (const undo of world.writes.filter(write => write.kind === 'undo' && !world.purged.has(write.nodeId)
-    && !skip.has(write.nodeId))) {
+    && !skip.has(write.nodeId) && expected(write))) {
     const rival = world.writes.some(write => write.id !== undo.id && write.nodeId === undo.nodeId
       && TOUCHES_READING.has(write.kind) && !undo.seen!.has(write.id));
     if (rival) continue;
-    for (const device of world.devices) {
+    for (const device of world.devices.filter(isMember)) {
       const shown = storedReading(device, undo.nodeId);
       if (!sameReading(shown, undo.reading!)) {
         problems.push(`no revert: ${device.id} shows ${JSON.stringify(shown)} for ${undo.nodeId} after its undo`);
       }
     }
   }
-  for (const device of world.devices) {
+  for (const device of world.devices.filter(isMember)) {
     for (const id of world.purged) {
       if (rows(device, 'SELECT 1 FROM nodes WHERE id = ?', id).length) {
         problems.push(`no revert: ${device.id} brought back permanently deleted ${id}`);
@@ -86,7 +90,7 @@ function comparedDigest(device: SimDevice, skip: ReadonlySet<string>) {
 }
 
 function different(world: SimWorld, skip: ReadonlySet<string>) {
-  const [first, ...rest] = world.devices;
+  const [first, ...rest] = world.devices.filter(isMember);
   const expected = comparedDigest(first!, skip);
   const problems: string[] = [];
   for (const device of rest) {

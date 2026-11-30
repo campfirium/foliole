@@ -45,7 +45,7 @@ export async function asDesktop(peer: RestorePeer, edit: () => void | Promise<vo
 /** What the join commit writes when a desktop keeps its own library and merges it into the group. */
 export function mergeIntoGroup(joiner: RestorePeer, provider: RestorePeer, libraryEpoch = 'merge-epoch') {
   const adoption = { groupId: 'group', libraryEpoch, endpointUrl: 'http://provider.local',
-    providerDeviceId: provider.id, providerDeviceName: provider.id, providerPlatform: 'desktop' };
+    providerDeviceId: provider.deviceId, providerDeviceName: provider.id, providerPlatform: 'desktop' };
   const discardedNodeIds = joiner.sqlite.prepare(SYNC_GROUP_MERGE_TOMBSTONES_SQL).pluck().all() as string[];
   for (const statement of desktopSyncGroupMergeStatements({ adoption, keepOwnReadwiseSetup: false,
     committedAt: new Date().toISOString(), discardedNodeIds,

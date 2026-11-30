@@ -11,6 +11,7 @@ import type { RequestSyncObjectResult } from '../../lib/core/sync/requestSyncBat
 import { runRequestSyncDatabaseRound } from '../../lib/core/sync/requestSyncDatabaseRound.js';
 import { RequestSyncFiles } from '../../lib/core/sync/requestSyncFiles.js';
 import { writeRequestSyncSnapshot } from '../../lib/core/sync/requestSyncSnapshot.js';
+import type { SyncGroupMemberStatePayload } from '../../lib/platform/syncGroupMemberStateContract.js';
 
 import type { RestorePeer } from './requestSyncRestoreRecovery.testSupport.js';
 import { copyExpanded } from './upgradeScaleFixture.testSupport.js';
@@ -59,7 +60,8 @@ const message = (error: unknown) => error instanceof Error ? error.message : Str
  * the batch in one transaction (nodes first) and replays it object by object if one object rolls it back. Only the
  * HTTP framing and encryption are left out.
  */
-export async function deliverBatch(sender: RestorePeer, receiver: RestorePeer, differences: readonly FramedSyncInventoryDifference[]) {
+export async function deliverBatch(sender: RestorePeer, receiver: RestorePeer,
+  differences: readonly FramedSyncInventoryDifference[], peerState?: SyncGroupMemberStatePayload) {
   const results = new Map<FramedSyncInventoryDifference, RequestSyncObjectResult>();
   const staged: (StagedRequestSyncObject & { difference: FramedSyncInventoryDifference })[] = [];
   try {
@@ -78,10 +80,10 @@ export async function deliverBatch(sender: RestorePeer, receiver: RestorePeer, d
     }
     const applied = await applyReceivedRequestSyncBatch({ ...receiver.host, enqueueSearchInvalidations: receiver.desktop }, {
       context: { groupId: 'group', protocolVersion: FRAMED_SYNC_PROTOCOL_VERSION,
-        initiatorDeviceId: sender.id, initiatorLibraryEpoch: sender.epoch,
-        responderDeviceId: receiver.id, responderLibraryEpoch: receiver.epoch },
+        initiatorDeviceId: sender.deviceId, initiatorLibraryEpoch: sender.epoch,
+        responderDeviceId: receiver.deviceId, responderLibraryEpoch: receiver.epoch },
       author: 'initiator',
-      peerState: { contract_version: 3, group_id: 'group', sender_device_identity_key: sender.id, library_epoch: sender.epoch,
+      peerState: peerState ?? { contract_version: 3, group_id: 'group', sender_device_identity_key: sender.deviceId, library_epoch: sender.epoch,
         proof_revision: 0, source_proof_revisions: {}, devices: [], removals: [], restore: null }
     }, staged);
     staged.forEach((object, index) => results.set(object.difference, applied[index]!));

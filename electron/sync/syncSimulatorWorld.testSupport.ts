@@ -45,23 +45,54 @@ export interface SimDevice {
 export interface SimWrite {
   id: number;
   nodeId: string;
-  kind: 'content' | 'reading' | 'undo' | 'structure' | 'purge';
+  kind: 'content' | 'reading' | 'review' | 'undo' | 'structure' | 'purge';
   /** For an edit: the text and version it added. */
   marker?: string;
   versionId?: string;
   /** For an undo: the reading it put back, and the writes its device had seen by then. */
   reading?: ReadingProfile | null;
   seen?: ReadonlySet<number>;
+  /** The device that made it. */
+  origin: SimDevice;
+  /** The one device that alone keeps it outside the group: it was made there, or left with that device. */
+  away?: SimDevice;
+  /** Replaced by another library before any other device had it; nothing is expected to keep it. */
+  discarded?: boolean;
+  /** A permanent deletion its computer later imposed on the group by joining with overwrite. */
+  imposed?: boolean;
 }
+
+export const isMember = (device: SimDevice) => Boolean(device.peer.sqlite
+  .prepare(`SELECT 1 FROM sync_group_local_state WHERE singleton_id = 1 AND state = 'active'`).get());
 
 export class SimWorld {
   readonly trace: string[] = [];
   readonly writes: SimWrite[] = [];
-  readonly purged = new Set<string>();
-  readonly reviews: { opId: string; nodeId: string }[] = [];
+  /** Phones that left: a phone announces nothing, so others may keep listing it. */
+  readonly leftSilently = new Set<string>();
+  /** Computers that left and told the other computers. */
+  readonly leftByNotice = new Set<string>();
+  readonly reviews: { opId: string; nodeId: string; write: SimWrite }[] = [];
   private now = Date.parse('2026-10-01T00:00:00.000Z');
   private sequence = 0;
   constructor(readonly random: SimRandom, readonly devices: SimDevice[]) {}
+
+  /**
+   * Permanent deletions the group must keep. One made outside the group, or never passed on before its device left
+   * or was replaced, stays with that device: joining only adds.
+   */
+  get purged() {
+    return new Set(this.writes.filter(write => write.kind === 'purge' && !write.away && !write.discarded)
+      .map(write => write.nodeId));
+  }
+
+  /** Nodes the group may therefore no longer hold. */
+  get gone() {
+    return new Set([...this.purged, ...this.writes.filter(write => write.imposed).map(write => write.nodeId)]);
+  }
+
+  /** The devices in the group now. */
+  get members() { return this.devices.filter(isMember); }
 
   next() { return ++this.sequence; }
 
@@ -76,11 +107,26 @@ export class SimWorld {
     return new Date(time).toISOString();
   }
 
-  record(device: SimDevice, write: Omit<SimWrite, 'id' | 'seen'>) {
-    const entry = { ...write, id: this.next(), ...(write.kind === 'undo' ? { seen: new Set(device.known) } : {}) };
+  record(device: SimDevice, write: Omit<SimWrite, 'id' | 'seen' | 'origin'>) {
+    const entry: SimWrite = { ...write, id: this.next(), origin: device, ...(isMember(device) ? {} : { away: device }),
+      ...(write.kind === 'undo' ? { seen: new Set(device.known) } : {}) };
     this.writes.push(entry);
     device.known.add(entry.id);
     return entry;
+  }
+
+  /** Marks what only this device has: replacing its library, or its leaving, takes that away from the group. */
+  private onlyOn(device: SimDevice) {
+    const others = this.devices.filter(other => other !== device && isMember(other));
+    return this.writes.filter(write => device.known.has(write.id) && !others.some(other => other.known.has(write.id)));
+  }
+
+  discardOnlyCopies(device: SimDevice) {
+    for (const write of this.onlyOn(device)) write.discarded = true;
+  }
+
+  leaveBehind(device: SimDevice) {
+    for (const write of this.onlyOn(device)) write.away = device;
   }
 
   log(device: SimDevice, text: string) {

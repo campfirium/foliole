@@ -15,14 +15,14 @@ async function move(world: SimWorld, device: SimDevice, nodeId: string, parentId
 }
 
 function expectParents(world: SimWorld, expected: Record<string, string>) {
-  for (const device of world.devices) {
+  for (const device of world.members) {
     for (const [nodeId, parentId] of Object.entries(expected)) {
       expect(node(device, nodeId).parent_id, `${device.id} ${nodeId}`).toBe(parentId);
     }
   }
 }
 
-const versions = (world: SimWorld, nodeId: string) => new Set(world.devices.map(device => node(device, nodeId).current_version_id));
+const versions = (world: SimWorld, nodeId: string) => new Set(world.members.map(device => node(device, nodeId).current_version_id));
 
 /** Two computers move two folders into each other; the later move stays, even renamed since. */
 export async function foldersMovedIntoEachOther(world: SimWorld) {
@@ -34,7 +34,7 @@ export async function foldersMovedIntoEachOther(world: SimWorld) {
   await settleAll(world, true);
   expectParents(world, { 'sim-f1': 'sim-root', 'sim-f2': 'sim-f1' });
   expect(versions(world, 'sim-f1').size).toBe(1);
-  for (const device of world.devices) expect(node(device, 'sim-f1').content, device.id).toBe('Edited after the move');
+  for (const device of world.members) expect(node(device, 'sim-f1').content, device.id).toBe('Edited after the move');
 }
 
 /** The phone makes the earlier move and meets both computers before they meet each other. */
@@ -43,8 +43,8 @@ export async function phoneAndComputerMoveIntoEachOther(world: SimWorld) {
   await move(world, phone, 'sim-f2', 'sim-f1');
   await move(world, source, 'sim-f1', 'sim-f2');
   world.at(phone);
-  await simRound(target, phone);
-  await simRound(source, phone);
+  await simRound(world, target, phone);
+  await simRound(world, source, phone);
   await settleAll(world, true);
   expectParents(world, { 'sim-f1': 'sim-f2', 'sim-f2': 'sim-root' });
   expect(versions(world, 'sim-f2').size).toBe(1);
@@ -58,7 +58,7 @@ export async function threeFoldersMovedInACycle(world: SimWorld) {
   await move(world, phone, 'sim-f3', 'sim-f1');
   for (const [left, right] of [...pairs(world.devices)].reverse()) {
     world.at(left);
-    await simRound(left, right);
+    await simRound(world, left, right);
   }
   await settleAll(world, true);
   expectParents(world, { 'sim-f1': 'sim-root', 'sim-f2': 'sim-f3', 'sim-f3': 'sim-f1' });

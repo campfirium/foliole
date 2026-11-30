@@ -10,6 +10,7 @@ import type { CanonicalFact } from '../../lib/core/sync/framedSyncCanonicalManif
 import { FRAMED_SYNC_PROTOCOL_VERSION } from '../../lib/core/sync/framedSyncContract.js';
 import type { FramedSyncInventoryDifference } from '../../lib/core/sync/framedSyncInventory.js';
 import { readFramedSyncInventory, readFramedSyncOverwriteInventory, readRequestSyncInventorySnapshot } from '../../lib/core/sync/framedSyncInventoryRead.js';
+import { bindParentOrderWriterWithDbPort } from '../../lib/core/sync/parentOrderWriter.js';
 import { runRequestSyncDatabaseRound } from '../../lib/core/sync/requestSyncDatabaseRound.js';
 import { withRequestSyncFiles } from '../../lib/core/sync/requestSyncFiles.js';
 import { applyRequestSyncObject } from '../../lib/core/sync/requestSyncObjectApply.js';
@@ -25,15 +26,28 @@ import { createBetterSqliteDbPort } from './betterSqliteDbPort.js';
 import { textBranch } from './topicTextState.testSupport.js';
 
 export const time = '2026-09-27T12:00:00.000Z';
-export async function restoreFixture() {
+/** A member as production identifies it; without these, peers use their short name for every identity field. */
+export interface FixtureMember {
+  id: string; deviceId: string; anchor: string; libraryPath: string; platform: string; joinedAt: string;
+  /** Has an identity but is not in the group yet. */
+  outside?: boolean;
+}
+
+export async function restoreFixture(members?: readonly FixtureMember[]) {
   const root = await mkdtemp(path.join(os.tmpdir(), 'foliole-request-restore-'));
   const peers: RestorePeer[] = [];
-  return { root, peer(id: string) { const peer = new RestorePeer(root, id); peers.push(peer); return peer; },
-    async companionPeer(id: string) {
-      const peer = new RestorePeer(root, id, false);
+  return { root, peer(id: string, join = true) {
+      const peer = new RestorePeer(root, id, true, members, join); peers.push(peer); return peer;
+    },
+    async companionPeer(id: string, join = true) {
+      const peer = new RestorePeer(root, id, false, members, join);
       peers.push(peer);
       await peer.db.transaction(db => createCompanionDatabase(db, COMPANION_DATABASE_VERSION));
-      peer.join();
+      const member = members?.find(entry => entry.id === id);
+      // Phone start-up binds this; without it a phone cannot record a folder order it settles itself.
+      if (member) await bindParentOrderWriterWithDbPort(peer.db,
+        { deviceAnchor: member.anchor, libraryPath: member.libraryPath });
+      if (join) peer.join();
       peer.sqlite.prepare("INSERT OR REPLACE INTO companion_meta (key, value, updated_at) VALUES ('host_name', ?, 'now')").run(id);
       return peer;
     },
@@ -43,19 +57,32 @@ export async function restoreFixture() {
 export class RestorePeer {
   sqlite: Database.Database;
   readonly file: string;
-  constructor(readonly root: string, readonly id: string, readonly desktop = true) {
+  /** The identity sync addresses this peer by. */
+  readonly deviceId: string;
+  constructor(readonly root: string, readonly id: string, readonly desktop = true,
+    private readonly members?: readonly FixtureMember[], join = true) {
+    this.deviceId = members?.find(member => member.id === id)?.deviceId ?? id;
     this.file = path.join(root, `${id}.db`);
     this.sqlite = new Database(this.file);
     if (desktop) {
       initializeDatabaseSchema(this.sqlite);
-      this.join();
+      if (join) this.join();
+      else sqliteEpoch(this.sqlite, id);
     }
   }
   join() {
-    const { id } = this;
+    const { id, deviceId, members } = this;
     this.sqlite.exec(`INSERT INTO sync_groups VALUES ('group', 'Group', 'secret', 'now', 'now');
-      INSERT INTO sync_group_local_state VALUES (1, 'group', '${id}', 'active', 'now');
-      UPDATE node_version_local_proof_state SET library_epoch = '${id}-epoch';`);
+      INSERT INTO sync_group_local_state VALUES (1, 'group', '${deviceId}', 'active', 'now');`);
+    sqliteEpoch(this.sqlite, id);
+    if (members) {
+      const insert = this.sqlite.prepare(`INSERT INTO sync_group_devices (group_id, device_identity_key, device_anchor,
+        canonical_library_path, device_name, platform, state, joined_at, updated_at)
+        VALUES ('group', ?, ?, ?, ?, ?, 'active', ?, ?)`);
+      for (const member of members.filter(entry => !entry.outside)) insert.run(member.deviceId, member.anchor, member.libraryPath, member.id,
+        member.platform, member.joinedAt, member.joinedAt);
+      return;
+    }
     for (const member of ['source', 'target', 'observer']) this.sqlite.prepare(`INSERT INTO sync_group_devices
       (group_id, device_identity_key, device_anchor, canonical_library_path, device_name, platform, state, joined_at, updated_at)
       VALUES ('group', ?, ?, ?, ?, 'desktop', 'active', 'now', 'now')`).run(member, member, `/${member}`, member);
@@ -74,13 +101,16 @@ export class RestorePeer {
   }
 }
 
+const sqliteEpoch = (sqlite: Database.Database, id: string) =>
+  sqlite.prepare('UPDATE node_version_local_proof_state SET library_epoch = ?').run(`${id}-epoch`);
+
 export function event(source: RestorePeer, id: string, restoredAt = time) {
-  return { group_id: 'group', restore_id: id, restored_at: restoredAt, source_device_identity_key: source.id };
+  return { group_id: 'group', restore_id: id, restored_at: restoredAt, source_device_identity_key: source.deviceId };
 }
 export async function prepare(source: RestorePeer, target: RestorePeer, id: string, restoredAt = time) {
   await receiveSyncGroupRestoreEvent(target.db, event(source, id, restoredAt));
-  const progress = { groupId: 'group', overwriteId: id, providerDeviceId: source.id,
-    providerLibraryEpoch: source.epoch, receiverDeviceId: target.id, receiverLibraryEpoch: id };
+  const progress = { groupId: 'group', overwriteId: id, providerDeviceId: source.deviceId,
+    providerLibraryEpoch: source.epoch, receiverDeviceId: target.deviceId, receiverLibraryEpoch: id };
   await prepareSyncGroupOverwrite(target.db, progress);
   return progress;
 }
@@ -97,7 +127,7 @@ export async function transfer(source: RestorePeer, target: RestorePeer, progres
     const selected = await writeRequestSyncSnapshot(source.db, { ...difference, direction: 'local_to_remote' }, request);
     for (const fact of extraFacts) await request.writeFact(fact);
     await applyRequestSyncObject(target.db, { context: context(progress),
-      peerState: { contract_version: 3, group_id: 'group', sender_device_identity_key: source.id,
+      peerState: { contract_version: 3, group_id: 'group', sender_device_identity_key: source.deviceId,
         library_epoch: progress.providerLibraryEpoch, proof_revision: 0, source_proof_revisions: {},
         devices: [], removals: [], restore: null }, objectType: difference.objectType, globalId: difference.globalId,
       requestId: new Uint8Array(16), ...(selected.currentVersionId ? { currentVersionId: selected.currentVersionId } : {}), enqueueSearchInvalidations, facts: () => request.readFacts(), loadBody: (_db, blob) => request.loadBody(blob) });
@@ -139,8 +169,8 @@ export async function requestNodeRound(source: RestorePeer, target: RestorePeer,
       const results = [];
       for (const difference of differences) {
         const [sender, receiver] = difference.direction === 'local_to_remote' ? [source, target] : [target, source];
-        const progress = { groupId: 'group', overwriteId: 'unused', providerDeviceId: sender.id,
-          providerLibraryEpoch: sender.epoch, receiverDeviceId: receiver.id, receiverLibraryEpoch: receiver.epoch };
+        const progress = { groupId: 'group', overwriteId: 'unused', providerDeviceId: sender.deviceId,
+          providerLibraryEpoch: sender.epoch, receiverDeviceId: receiver.deviceId, receiverLibraryEpoch: receiver.epoch };
         let error = '';
         try { await transfer(sender, receiver, progress, difference, receiver.desktop); }
         catch (failure) { error = failure instanceof Error ? failure.message : String(failure); }

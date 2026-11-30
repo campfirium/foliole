@@ -63,7 +63,7 @@ const review: SimStep = async (world, device, nodes) => {
   const at = world.at(device);
   world.log(device, `review ${node.id} grade ${grade}`);
   await actionsFor(device).review(node.id, opId, grade, at);
-  world.reviews.push({ opId, nodeId: node.id });
+  world.reviews.push({ opId, nodeId: node.id, write: world.record(device, { nodeId: node.id, kind: 'review' }) });
   return true;
 };
 
