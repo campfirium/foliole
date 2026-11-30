@@ -1,5 +1,5 @@
 import type {
-  DesktopDnsSdEvent, DesktopDnsSdService, DesktopDnsSdHandle, DesktopDnsSdResolveInput
+  DesktopDnsSdEvent, DesktopDnsSdService, DesktopDnsSdHandle, DesktopDnsSdRegistrationInput, DesktopDnsSdResolveInput
 } from '@foliole/desktop-dnssd';
 
 const browsers = new Set<(event: DesktopDnsSdEvent) => void>();
@@ -26,6 +26,15 @@ export function resolve(input: DesktopDnsSdResolveInput, callback: (event: Deskt
   return { cancel, stop: cancel };
 }
 
-export function register() {
-  return { cancel() {}, stop() {} };
+export function register(input: DesktopDnsSdRegistrationInput, callback: (event: DesktopDnsSdEvent) => void) {
+  let active = true;
+  queueMicrotask(() => {
+    if (!active) return;
+    callback({ kind: 'registered', service: {
+      ...input, addresses: ['127.0.0.1'], fqdn: `${input.name}.${input.type}.${input.domain}`,
+      host: input.host ?? 'localhost', interfaceIndex: input.interfaceIndex ?? 0
+    } });
+  });
+  const cancel = () => { active = false; };
+  return { cancel, stop: cancel };
 }
