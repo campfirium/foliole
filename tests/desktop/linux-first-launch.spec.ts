@@ -21,7 +21,10 @@ function createUserEnvironment(home: string) {
 }
 
 async function launchOnce(executablePath: string, home: string) {
-  const app = await electron.launch({ env: createUserEnvironment(home), executablePath });
+  // Playwright adds --no-sandbox on Linux unless asked not to; the AppImage refuses that flag.
+  const app = await electron.launch({
+    chromiumSandbox: true, env: createUserEnvironment(home), executablePath
+  });
   try {
     await expectWorkspaceShell(await app.firstWindow());
   } finally {
