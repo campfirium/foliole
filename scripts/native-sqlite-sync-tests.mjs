@@ -264,4 +264,5 @@ export const controlledSyncSqliteTests = [
   'src/shared/platform/companion/sync/framedSyncMemberRemoval.integration.test.ts',
   'src/store/workspaceContentEditSync.integration.test.ts',
   'electron/sync/syncEdgeLibrary.integration.test.ts',
+  'electron/sync/syncSimulator.integration.test.ts',
 ];

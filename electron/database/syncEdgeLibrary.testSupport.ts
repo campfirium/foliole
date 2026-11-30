@@ -25,6 +25,10 @@ export function installSyncEdgeLibrary(documentsDir: string) {
 
 const hash = (value: unknown) => createHash('sha256').update(String(value ?? '')).digest('hex').slice(0, 16);
 
+export interface DigestNode {
+  parent_id: string | null; content: string; bytes: number; trashed: number; [column: string]: unknown;
+}
+
 /**
  * What a user would see of the edge library, read the same way from desktop and phone libraries: bodies, answers,
  * anchors, trash state, image references, review facts and reading progress. Device-local columns are left out.
@@ -35,7 +39,8 @@ export function userContentDigest(sqlite: Database.Database) {
     nodes: Object.fromEntries(rows<Record<string, unknown>>(`SELECT id, parent_id, kind, title, content, reveal,
         anchor_link, deleted_at IS NOT NULL AS trashed, resource_references FROM nodes
         WHERE id LIKE 'edge-%' OR parent_id = 'edge-oversized' ORDER BY id`)
-      .map(({ id, content, ...rest }) => [id, { ...rest, content: hash(content), bytes: Buffer.byteLength(String(content)) }])),
+      .map(({ id, content, ...rest }) => [String(id), { ...rest, content: hash(content),
+        bytes: Buffer.byteLength(String(content)) } as DigestNode])),
     review: rows(`SELECT node_id, due, state, reps, lapses FROM node_review WHERE node_id LIKE 'edge-%' ORDER BY node_id`),
     reviewLog: rows(`SELECT op_id, node_id, grade, reviewed_at, kind FROM review_log WHERE node_id LIKE 'edge-%' ORDER BY op_id`),
     reading: rows(`SELECT node_id, state, next_at, priority, repetition_count FROM node_reading
@@ -50,7 +55,7 @@ const message = (error: unknown) => error instanceof Error ? error.message : Str
  * the batch in one transaction (nodes first) and replays it object by object if one object rolls it back. Only the
  * HTTP framing and encryption are left out.
  */
-async function deliverBatch(sender: RestorePeer, receiver: RestorePeer, differences: readonly FramedSyncInventoryDifference[]) {
+export async function deliverBatch(sender: RestorePeer, receiver: RestorePeer, differences: readonly FramedSyncInventoryDifference[]) {
   const results = new Map<FramedSyncInventoryDifference, RequestSyncObjectResult>();
   const staged: (StagedRequestSyncObject & { difference: FramedSyncInventoryDifference })[] = [];
   try {

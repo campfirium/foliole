@@ -1,0 +1,112 @@
+// What must hold once every device has synced: same content, nothing lost, nothing coming back.
+import { createHash } from 'node:crypto';
+
+import { sameReading } from './syncSimulatorReadingOps.testSupport.js';
+import { type SimDevice, type SimWorld, type SimWrite, storedReading } from './syncSimulatorWorld.testSupport.js';
+
+const rows = (device: SimDevice, sql: string, ...params: unknown[]) => device.peer.sqlite.prepare(sql).all(...params);
+
+const USER_NODES = `id NOT LIKE 'special-%' AND virtual_filter IS NULL AND parent_id IS NOT 'special-virtual-root'`;
+
+/** What a user would see, read the same way from desktop and phone libraries. */
+export function simDigest(device: SimDevice) {
+  const nodes = rows(device, `SELECT id, parent_id, kind, title, content, reveal, anchor_link,
+    deleted_at IS NOT NULL AS trashed FROM nodes WHERE ${USER_NODES} ORDER BY id`) as Record<string, unknown>[];
+  return {
+    nodes: Object.fromEntries(nodes.map(({ id, content, ...rest }) =>
+      [String(id), { ...rest, content: createHash('sha256').update(String(content ?? '')).digest('hex').slice(0, 12) }])),
+    reading: rows(device, 'SELECT node_id, state, next_at, priority, repetition_count FROM node_reading ORDER BY node_id'),
+    review: rows(device, 'SELECT node_id, due, state, reps, lapses FROM node_review ORDER BY node_id'),
+    reviewLog: rows(device, 'SELECT op_id, node_id, grade, reviewed_at FROM review_log ORDER BY op_id')
+  };
+}
+
+/** An edit survives in the text, in the current version's ancestry, or as a candidate or copy a user can reach. */
+function holdsEdit(device: SimDevice, write: SimWrite) {
+  const marker = `%${write.marker}%`;
+  const found = (sql: string, ...params: unknown[]) => rows(device, sql, ...params).length > 0;
+  return found('SELECT 1 FROM nodes WHERE content LIKE ?', marker)
+    || found(`WITH RECURSIVE line(version_id) AS (SELECT current_version_id FROM nodes WHERE id = ?
+        UNION SELECT p.parent_version_id FROM node_sync_version_parents p JOIN line l ON l.version_id = p.version_id)
+      SELECT 1 FROM line WHERE version_id = ?`, write.nodeId, write.versionId)
+    || found('SELECT 1 FROM node_text_alternatives WHERE body_text LIKE ?', marker)
+    || found('SELECT 1 FROM node_sync_conflicts WHERE snapshot_json LIKE ?', marker);
+}
+
+function lost(world: SimWorld, skip: ReadonlySet<string>) {
+  const problems: string[] = [];
+  for (const device of world.devices) {
+    for (const write of world.writes) {
+      if (write.marker && !world.purged.has(write.nodeId) && !skip.has(write.nodeId) && !holdsEdit(device, write)) {
+        problems.push(`not lost: ${device.id} no longer holds edit ${write.marker} of ${write.nodeId}`);
+      }
+    }
+    for (const { opId, nodeId } of world.reviews) {
+      if (!world.purged.has(nodeId) && !skip.has(nodeId) && !rows(device, 'SELECT 1 FROM review_log WHERE op_id = ?', opId).length) {
+        problems.push(`not lost: ${device.id} no longer holds a review of ${nodeId}`);
+      }
+    }
+  }
+  return problems;
+}
+
+const TOUCHES_READING = new Set(['reading', 'undo', 'structure', 'purge']);
+
+/** An undo that no other change raced or followed must be what every device now shows. */
+function reverted(world: SimWorld, skip: ReadonlySet<string>) {
+  const problems: string[] = [];
+  for (const undo of world.writes.filter(write => write.kind === 'undo' && !world.purged.has(write.nodeId)
+    && !skip.has(write.nodeId))) {
+    const rival = world.writes.some(write => write.id !== undo.id && write.nodeId === undo.nodeId
+      && TOUCHES_READING.has(write.kind) && !undo.seen!.has(write.id));
+    if (rival) continue;
+    for (const device of world.devices) {
+      const shown = storedReading(device, undo.nodeId);
+      if (!sameReading(shown, undo.reading!)) {
+        problems.push(`no revert: ${device.id} shows ${JSON.stringify(shown)} for ${undo.nodeId} after its undo`);
+      }
+    }
+  }
+  for (const device of world.devices) {
+    for (const id of world.purged) {
+      if (rows(device, 'SELECT 1 FROM nodes WHERE id = ?', id).length) {
+        problems.push(`no revert: ${device.id} brought back permanently deleted ${id}`);
+      }
+    }
+  }
+  return problems;
+}
+
+/** The digest without the nodes left out of the comparison. */
+function comparedDigest(device: SimDevice, skip: ReadonlySet<string>) {
+  const digest = simDigest(device);
+  const kept = (rows: unknown[]) => rows.filter(row => !skip.has((row as { node_id: string }).node_id));
+  return { nodes: Object.fromEntries(Object.entries(digest.nodes).filter(([id]) => !skip.has(id))),
+    reading: kept(digest.reading), review: kept(digest.review), reviewLog: kept(digest.reviewLog) };
+}
+
+function different(world: SimWorld, skip: ReadonlySet<string>) {
+  const [first, ...rest] = world.devices;
+  const expected = comparedDigest(first!, skip);
+  const problems: string[] = [];
+  for (const device of rest) {
+    const actual = comparedDigest(device, skip);
+    for (const part of ['reading', 'review', 'reviewLog'] as const) {
+      if (JSON.stringify(actual[part]) !== JSON.stringify(expected[part])) {
+        problems.push(`same content: ${part} differs between ${first!.id} and ${device.id}`);
+      }
+    }
+    for (const id of new Set([...Object.keys(expected.nodes), ...Object.keys(actual.nodes)])) {
+      const [left, right] = [expected.nodes[id], actual.nodes[id]];
+      if (JSON.stringify(left) !== JSON.stringify(right)) {
+        problems.push(`same content: ${id} is ${JSON.stringify(left)} on ${first!.id}, ${JSON.stringify(right)} on ${device.id}`);
+      }
+    }
+  }
+  return problems;
+}
+
+/** `skip` holds the nodes a known defect left differing. */
+export function brokenInvariants(world: SimWorld, skip: ReadonlySet<string> = new Set()) {
+  return [...different(world, skip), ...lost(world, skip), ...reverted(world, skip)];
+}

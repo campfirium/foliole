@@ -16,5 +16,9 @@
     "types": ["node"]
   },
   "include": ["./**/*.ts", "../lib/**/*.ts", "../scripts/agent-control/foliole-agent-routes.mjs", "../src/test/vitestTaskMeta.d.ts"],
-  "exclude": ["../lib/core/database/androidCompanion*.ts"]
+  "exclude": [
+    "../lib/core/database/androidCompanion*.ts",
+    "./sync/syncEdgeLibrary.integration.test.ts",
+    "./sync/syncSimulator*.ts"
+  ]
 }

@@ -1,27 +1,27 @@
 // @vitest-environment node
 // The frozen edge library must sync whole, both ways, between desktops and a phone: no object error, settled within
 // a few passes, identical inventories and identical user-visible content. See electron/sync/README-sync-tests.md.
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync } from 'node:fs';
 import path from 'node:path';
 
 import Database from 'better-sqlite3';
 import { afterEach, expect, it, vi } from 'vitest';
 
-const runtime = vi.hoisted(() => ({ appRoot: '', hostName: 'edge-seed-host' }));
-vi.mock('../ipc/paths.js', () => ({
-  resolveAppPaths: () => ({
+vi.mock('../ipc/paths.js', async () => {
+  const { desktopRuntime: runtime } = await import('./syncDesktopRuntime.testSupport.js');
+  return { resolveAppPaths: () => ({
     app_cache_dir: path.join(runtime.appRoot, 'cache'), app_config_dir: path.join(runtime.appRoot, 'config'),
     app_data_dir: path.join(runtime.appRoot, 'app-data'), app_log_dir: path.join(runtime.appRoot, 'logs'),
     documents_dir: path.join(runtime.appRoot, 'Documents')
-  })
-}));
-vi.mock('./companionLanPayloads.js', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./companionLanPayloads.js')>()), resolveDesktopHostName: () => runtime.hostName
-}));
+  }) };
+});
+vi.mock('./companionLanPayloads.js', async (importOriginal) => {
+  const { desktopRuntime } = await import('./syncDesktopRuntime.testSupport.js');
+  return { ...(await importOriginal<typeof import('./companionLanPayloads.js')>()), resolveDesktopHostName: () => desktopRuntime.hostName };
+});
 vi.mock('@capacitor/core', () => ({ Capacitor: { getPlatform: () => 'android', isNativePlatform: () => true }, registerPlugin: vi.fn(() => ({})) }));
 
 import { bodyPartNodeId } from '../../lib/core/database/bodyPartitionIdentity.js';
-import { SYNC_GROUP_MERGE_TOMBSTONES_SQL } from '../../lib/core/sync/syncGroupMerge.js';
 import { loadCurrentSyncNodeRecord } from '../../lib/core/sync/syncNodeGraph.js';
 import { saveCompanionContentEditWithDb } from '../../src/shared/platform/companion/editing/companionContentEditing.js';
 import { closeDatabaseConnection } from '../database/connection.js';
@@ -34,8 +34,9 @@ import { createVersionedNodeSnapshot, upsertVersionedNodeSnapshot } from '../dat
 import { restoreFixture, type RestorePeer } from '../database/requestSyncRestoreRecovery.testSupport.js';
 import { installSyncEdgeLibrary, settle, userContentDigest } from '../database/syncEdgeLibrary.testSupport.js';
 import { AWKWARD_TEXT } from '../database/syncEdgeLibrarySeed.testSupport.js';
-import { desktopSyncGroupMergeStatements } from '../database/syncGroupMergeState.js';
-import { saveDefaultLibraryHome } from '../ipc/libraryPathBootstrap.js';
+
+import { desktopRuntime } from './syncDesktopRuntime.testSupport.js';
+import { asDesktop, mergeIntoGroup, switchDesktop } from './syncDesktopSwitch.testSupport.js';
 
 let fixture: Awaited<ReturnType<typeof restoreFixture>> | null = null;
 afterEach(async () => {
@@ -48,41 +49,13 @@ afterEach(async () => {
 /** Each case moves a whole library through three devices; locally 6–10 s, slower on shared runners. */
 const EDGE_TEST = { meta: { calibratedMs: 15_000 }, timeout: 300_000 };
 
-const appDatabase = () => path.join(runtime.appRoot, 'Documents', 'Foliole', 'Data', 'foliole.db');
-
-/** One process plays every desktop in turn; each starts on its own default library, like a separate machine. */
-function switchDesktop(appRoot: string, hostName: string) {
-  // Applying synced objects on a desktop peer can reopen the process-wide connection for derived search work.
-  closeDatabaseConnection();
-  runtime.appRoot = appRoot;
-  runtime.hostName = hostName;
-  saveDefaultLibraryHome();
-}
-
-/** Run desktop production writes against one peer's library, as that desktop would after starting up. */
-async function asDesktop(peer: RestorePeer, edit: () => void | Promise<void>) {
-  peer.sqlite.close();
-  switchDesktop(path.join(peer.root, `app-${peer.id}`), `${peer.id}-host`);
-  mkdirSync(path.dirname(appDatabase()), { recursive: true });
-  copyFileSync(peer.file, appDatabase());
-  initializeDatabase(undefined, { deferSearchIndex: true });
-  try {
-    await edit();
-  } finally {
-    closeDatabaseConnection();
-    await waitForManagedSafetySnapshotSettlements();
-  }
-  copyFileSync(appDatabase(), peer.file);
-  peer.sqlite = new Database(peer.file);
-}
-
 /** Source desktop holding the edge library, plus an empty desktop and an empty phone in the same group. */
 async function edgeGroup() {
   fixture = await restoreFixture();
   const source = fixture.peer('source');
   source.sqlite.close();
   switchDesktop(path.join(fixture.root, 'app-source'), 'edge-seed-host');
-  const installed = installSyncEdgeLibrary(path.join(runtime.appRoot, 'Documents'));
+  const installed = installSyncEdgeLibrary(path.join(desktopRuntime.appRoot, 'Documents'));
   initializeDatabase(undefined, { deferSearchIndex: true });
   closeDatabaseConnection();
   await waitForManagedSafetySnapshotSettlements();
@@ -169,18 +142,6 @@ it('keeps every side\'s edits when desktops and the phone all change the library
   expect(text('edge-awkward')).toContain('Edited on source 🌍');
   expect(text('edge-long').startsWith('Edited on phone 📱')).toBe(true);
 });
-
-/** What the join commit writes when a desktop keeps its own library and merges it into the group. */
-function mergeIntoGroup(joiner: RestorePeer, provider: RestorePeer) {
-  const adoption = { groupId: 'group', libraryEpoch: 'merge-epoch', endpointUrl: 'http://provider.local',
-    providerDeviceId: provider.id, providerDeviceName: provider.id, providerPlatform: 'desktop' };
-  const discardedNodeIds = joiner.sqlite.prepare(SYNC_GROUP_MERGE_TOMBSTONES_SQL).pluck().all() as string[];
-  for (const statement of desktopSyncGroupMergeStatements({ adoption, keepOwnReadwiseSetup: false,
-    committedAt: new Date().toISOString(), discardedNodeIds,
-    conflictTitles: { root: 'Conflicts', kept: 'Group deleted', discarded: 'Local deleted', restored: 'Trash differs' } })) {
-    joiner.sqlite.prepare(statement.sql).run(...statement.params as unknown[]);
-  }
-}
 
 it('merges a joining desktop\'s own library into the group that holds the edge library', EDGE_TEST, async () => {
   const { source, desktop: joiner, phone } = await edgeGroup();

@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["ES2022", "ES2023.Array", "DOM", "DOM.Iterable"] },
+  "include": [
+    "electron/sync/syncEdgeLibrary.integration.test.ts",
+    "electron/sync/syncSimulator*.ts",
+    "electron/sync/syncDesktop*.testSupport.ts",
+    "src/**/*.d.ts"
+  ]
+}
