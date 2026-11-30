@@ -140,18 +140,22 @@ async function runOwnedSync(request: SyncRequest, continuations: DesktopSyncGrou
     }
     if (peers.length === 0) return await syncWithoutUpstream(activity, reason);
     let complete = true;
+    const pendingCauses: string[] = [];
     for (const peer of peers) {
       try {
         const outcome = await continueDesktopSyncGroupSync(peer, activity);
         if (!outcome?.complete) {
           complete = false;
+          pendingCauses.push(outcome ? outcome.pendingCause ?? 'incomplete' : 'not_dialled');
           if ((outcome?.attachmentProgress ?? 0) > 0 || outcome?.attachmentYielded || outcome?.dynamicBacklog) continuations.push(peer);
         }
       } catch (error) {
         if (!isSyncPeerRoundRetryableError(error)) throw error;
         complete = false;
+        pendingCauses.push(error instanceof Error ? error.message : String(error));
       }
     }
+    if (!complete) console.warn('[sync] round pending', { reason, runId, causes: pendingCauses });
     if (!complete) return await persistResult({ error: null, finished_at: new Date().toISOString(), reason,
       run_id: runId, started_at: startedAt, status: 'pending' });
     await runWithDatabaseConnectionOwner(() => markWatchedConflictDecisionsSynced(startedAt));

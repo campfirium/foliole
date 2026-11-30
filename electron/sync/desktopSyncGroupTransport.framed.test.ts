@@ -96,7 +96,7 @@ it('keeps waiting for the group settings while the database round is unfinished'
 
 it('does not start the request round while a watched conflict is pending', async () => {
   runtime.pendingConflicts.mockReturnValue([{ conflict_key: 'same-path' }]);
-  await expect(continueDesktopSyncGroupSync(peer)).resolves.toEqual({ complete: false });
+  await expect(continueDesktopSyncGroupSync(peer)).resolves.toEqual({ complete: false, pendingCause: 'watched_conflict' });
   expect(runtime.framedRound).not.toHaveBeenCalled();
 });
 

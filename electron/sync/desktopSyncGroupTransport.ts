@@ -43,7 +43,7 @@ export function loadDesktopSyncUpstreamPeers() {
 export async function continueDesktopSyncGroupSync(
   peer?: DesktopSyncGroupPeer,
   activity?: DesktopSyncActivityContext
-): Promise<{ complete: boolean; attachmentProgress?: number; attachmentYielded?: boolean; dynamicBacklog?: boolean } | null> {
+): Promise<{ complete: boolean; pendingCause?: string; attachmentProgress?: number; attachmentYielded?: boolean | undefined; dynamicBacklog?: boolean } | null> {
   const target = peer ?? loadDesktopSyncGroupPeers()[0];
   if (!target) return null;
   if (!await mayDial(target)) return null;
@@ -57,7 +57,9 @@ export async function continueDesktopSyncGroupSync(
           ...(session ? { signal: session.controller.signal } : {}),
           execute: (id, lease) => continuePeerSync(target, activity, { id, lease, admitted: false, ...(sessionId ? { sessionId } : {}) }) });
       } catch (error) {
-        if (session?.controller.signal.aborted || isSyncPeerRoundRetryableError(error)) return { complete: false };
+        if (session?.controller.signal.aborted || isSyncPeerRoundRetryableError(error)) {
+          return { complete: false, pendingCause: error instanceof Error ? error.message : String(error) };
+        }
         throw error;
       }
     }
@@ -129,7 +131,7 @@ async function continuePeerSync(
   const startedAt = new Date().toISOString();
   const result = await runPeerSyncStage('sync_pack', () => continueDatabaseAndResources(input), target, activity);
   if (result.complete) await closeCompletedPeerSync(target, activity, startedAt, !memberState.restoreFromPeer);
-  return { complete: result.complete, ...(result.dynamicBacklog ? { dynamicBacklog: true } : {}), attachmentProgress: result.attachmentProgress ?? 0, attachmentYielded: result.attachmentYielded };
+  return { complete: result.complete, ...(result.pendingCause ? { pendingCause: result.pendingCause } : {}), ...(result.dynamicBacklog ? { dynamicBacklog: true } : {}), attachmentProgress: result.attachmentProgress ?? 0, attachmentYielded: result.attachmentYielded };
 }
 
 /** The closing member state tells the peer this ordinary round completed, which may move the group line. */
@@ -141,7 +143,7 @@ async function closeCompletedPeerSync(target: DesktopSyncGroupPeer, activity: De
 }
 
 async function continueDatabaseAndResources(input: Parameters<typeof runDesktopRequestSyncDatabaseRound>[0]):
-Promise<{ complete: boolean; attachmentProgress?: number; attachmentYielded?: boolean; dynamicBacklog?: boolean }> {
+Promise<{ complete: boolean; pendingCause?: string; attachmentProgress?: number; attachmentYielded?: boolean | undefined; dynamicBacklog?: boolean }> {
   const key = await runWithDatabaseConnectionOwner(() => loadDesktopWorkgroupKey(input.peer.group_id));
   const { peerRound } = input;
   if (!key || !peerRound) throw new Error('sync_round_context_missing');
@@ -157,7 +159,9 @@ Promise<{ complete: boolean; attachmentProgress?: number; attachmentYielded?: bo
       markMergedGroupSettingsArrived(openDatabaseConnection().driver, input.peer.group_id));
     const resources = await continueDesktopRequestSyncResources({ ...input, boundedSlice: !database.complete && database.madeProgress });
     peerRound.attachmentsConfirmed = resources.pending === 0 && !resources.yielded;
-    return { ...database, complete: database.complete && resources.pending === 0, attachmentProgress: resources.blocks ?? 0, attachmentYielded: resources.yielded };
+    const pendingCause = database.complete && resources.pending === 0 ? undefined
+      : `database_complete=${database.complete} resources_pending=${resources.pending} yielded=${Boolean(resources.yielded)}`;
+    return { ...database, ...(pendingCause ? { pendingCause } : {}), complete: database.complete && resources.pending === 0, attachmentProgress: resources.blocks ?? 0, attachmentYielded: resources.yielded };
   });
 }
 
@@ -172,7 +176,7 @@ async function skipPeerSync(
       result: 'blocked', stage: 'member_state', status: 'skipped'
     }, peer);
   }
-  return { complete: false };
+  return { complete: false, pendingCause: reason };
 }
 
 async function runPeerSyncStage<T>(
