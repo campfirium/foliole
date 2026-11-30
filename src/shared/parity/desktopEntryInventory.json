@@ -266,7 +266,7 @@
   {"id": "setting:settings.backups.scope.title", "mobile": "desktopOnly", "reason": "说明桌面备份范围（来源镜像、外部原文件等），手机备份页有自己的说明"},
   {"id": "setting:settings.backups.sourceHandling.savedTitle", "mobile": "desktopOnly", "reason": "导入管理判定不做"},
   {"id": "setting:settings.capture.accessibility.title", "mobile": "desktopOnly", "reason": "系统级全局抓取，拍板不做", "capmapRef": "global-clip"},
-  {"id": "setting:settings.companionSync.expired.title", "mobile": "later", "task": "T852-24"},
+  {"id": "setting:settings.companionSync.expired.title", "mobile": "entry", "mobileEntry": "设置 → 同步 → 覆盖本机（设备过期时出现）", "capmapRef": "lan-sync"},
   {"id": "setting:settings.companionSync.group.join.title", "mobile": "entry", "mobileEntry": "设置 → 同步 → 加入请求", "capmapRef": "lan-sync"},
   {"id": "setting:settings.companionSync.group.replacing.title", "mobile": "desktopOnly", "reason": "电脑经手机覆盖本机未收完时的提示；手机端接收状态在自己的同步页显示"},
   {"id": "setting:settings.companionSync.group.syncNow.title", "mobile": "entry", "mobileEntry": "设置 → 同步 → 立即同步", "capmapRef": "manual-sync"},

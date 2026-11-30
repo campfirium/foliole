@@ -8,6 +8,7 @@ import type { CompanionDesktopSyncProgress } from '../shared/platform/companionD
 import { isFullSyncCompletedEvent } from '../shared/platform/companionSyncEventSemantics';
 import { syncUnsyncedDeviceNames, SyncUnsyncedList, visibleSyncUnsyncedItems } from '../shared/ui/SyncUnsyncedList';
 
+import { CompanionExpiredMemberNotice } from './CompanionExpiredMemberNotice';
 import { isReportableSyncEvent } from './companionSyncActivityCopy';
 import { CompanionSyncActivityPage } from './CompanionSyncActivityPage';
 import {
@@ -88,6 +89,8 @@ function SyncOverview(props: SyncStatusDetailsProps & { provider: ReturnType<typ
   const partlySynced = unsyncedCount > 0 && props.status === 'idle' && !props.syncProgress && lastSync.valueTone !== 'error';
   return (
     <div className="space-y-5">
+      <CompanionExpiredMemberNotice endpointUrl={props.endpointUrl} groupId={props.syncGroup.group_id}
+        syncEvents={props.syncEvents} />
       <div className="border-y border-companion-divider">
         <SettingsRow detail={partlySynced ? t('companion.sync.unsynced.synced', { count: unsyncedCount }) : lastSync.detail} label={lastSync.label} value={lastSync.value}
           valueTone={lastSync.valueTone} />
