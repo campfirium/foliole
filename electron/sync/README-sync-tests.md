@@ -55,7 +55,7 @@ never met passes silently and leaves its invariant inert.
 
 `syncSimulatorKnownDefects.testSupport.ts` lets through only the objects an unfixed product defect strands, and a
 fixed sequence states each defect as it behaves today. The fix makes that sequence fail: rewrite it to require
-convergence and delete the allowance.
+convergence and delete the allowance. None is open now.
 
 ## New test files
 

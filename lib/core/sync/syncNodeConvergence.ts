@@ -11,6 +11,7 @@ import { resolveItemSourceConflict } from './syncItemResolution.js';
 import { applySyncNodeSourceWithDbPort, type ApplySyncNodesWithDbPortOptions } from './syncNodeApplyExecutor.js';
 import { arraySyncNodeRecordSource, type SyncNodeRecordMetadata, type SyncNodeRecordSource } from './syncNodeRecordSource.js';
 import type { DeferredVisibilityPruning } from './syncNodeVisibilityPruning.js';
+import { breakNodeParentCycles } from './syncParentCycleResolution.js';
 import { resolveTopicSourceConflict } from './syncTopicConflict.js';
 import { expireTopicText, findTopicsWithExpiredText } from './topicTextExpiry.js';
 
@@ -67,9 +68,8 @@ async function convergeNodeSource<M extends SyncNodeRecordMetadata>(port: DbPort
   );
   revivedIds.push(...await keepMergedNodesOutOfTrash(port, trashState, records, !options.deferAlternativeSettlement));
   revivedIds.push(...await collectMergeRecoveredNodes(port, trashState?.merge, records, revivedIds));
-  if (trashState) {
-    revivedIds.push(...await followMergedCopiesInLists(port, records.map((record) => record.object_id)));
-  }
+  if (trashState) revivedIds.push(...await followMergedCopiesInLists(port, records.map((record) => record.object_id)));
+  revivedIds.push(...await breakNodeParentCycles(port, [...new Set([...result.appliedIds, ...resolvedNodeIds, ...revivedIds])]));
   if (options.collectVersionPayloads !== false) for (const nodeId of new Set(records.map(record => record.object_id))) {
     await collectNodeVersionPayloads(port, nodeId, Number.MAX_SAFE_INTEGER);
   }

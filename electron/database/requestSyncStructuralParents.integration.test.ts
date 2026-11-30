@@ -90,14 +90,13 @@ it('applies an independent child without overwriting an existing acyclic ancesto
   } finally { await fixture.close(); }
 });
 
-it.each([false, true])('rejects a structural parent cycle without receiver changes, existing path=%s', async existing => {
+it('rejects a parent cycle of two new nodes without receiver changes', async () => {
   const fixture = await restoreFixture();
   const source = fixture.peer('source'); const target = fixture.peer('target');
   try {
     const a = record('a-parent', 'a-base', null);
     const b = record('b-child', 'b-base', a.object_id);
     await applySyncNodesWithDbPort(source.db, [a, b]);
-    if (existing) await applySyncNodesWithDbPort(target.db, [a, b]);
     const moved = record('a-parent', 'a-cycle', b.object_id, a);
     await applySyncNodesWithDbPort(source.db, [moved]);
     const before = originals(target);
@@ -127,28 +126,24 @@ it('rejects a new node whose structural parent is itself before retaining facts'
 });
 
 
-it('defers a structural cycle while retaining an independent object through reopen', async () => {
+it('undoes the move that closes a parent cycle with the nodes the receiver already holds', async () => {
   const fixture = await restoreFixture();
   const source = fixture.peer('source'); const target = fixture.peer('target');
   try {
     const parent = record('a-parent', 'a-base', null);
     const child = record('b-child', 'b-base', parent.object_id);
     for (const peer of [source, target]) await applySyncNodesWithDbPort(peer.db, [parent, child]);
-    const before = originals(target);
     const cycle = record('a-parent', 'a-cycle', child.object_id, parent);
     const healthy = record('z-healthy', 'healthy-version', null);
     await applySyncNodesWithDbPort(source.db, [cycle, healthy]);
-    const errors: string[] = [];
-    expect(await round(source, target, errors)).toMatchObject({ complete: false });
-    expect(errors.length).toBeGreaterThan(0);
-    expect(errors.every(error => error === 'framed_sync_node_parent_cycle')).toBe(true);
+    await round(source, target);
+    expect(await round(source, target)).toMatchObject({ complete: true, pending: 0 });
     target.reopen();
-    expect(target.sqlite.prepare("SELECT content, current_version_id FROM nodes WHERE id = 'z-healthy'").get())
-      .toEqual({ content: healthy.body_text, current_version_id: healthy.version_id });
-    const after = originals(target);
-    expect(after[0]!.filter(node => (node as { id: string }).id !== healthy.object_id)).toEqual(before[0]);
-    expect(after[1]!.filter(version => (version as { object_id: string }).object_id !== healthy.object_id)).toEqual(before[1]);
-    expect(after[2]).toEqual(before[2]);
+    for (const peer of [source, target]) {
+      expect(peer.sqlite.prepare("SELECT id, parent_id FROM nodes WHERE id IN ('a-parent', 'b-child', 'z-healthy') ORDER BY id").all())
+        .toEqual([{ id: 'a-parent', parent_id: null }, { id: 'b-child', parent_id: parent.object_id },
+          { id: 'z-healthy', parent_id: null }]);
+    }
     expect(target.sqlite.pragma('foreign_key_check')).toEqual([]);
   } finally { await fixture.close(); }
 });

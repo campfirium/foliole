@@ -49,16 +49,6 @@ export async function refusedRecordBesideGoodOnes(world: SimWorld) {
   }
 }
 
-/** Known defect: folders moved into each other on two devices never converge. */
-export async function foldersMovedIntoEachOther(world: SimWorld) {
-  const [source, target] = world.devices as [SimDevice, SimDevice];
-  let at = world.at(source);
-  await actionsFor(source).move(node(source, 'sim-f1'), 'sim-f2', at);
-  at = world.at(target);
-  await actionsFor(target).move(node(target, 'sim-f2'), 'sim-f1', at);
-  await expect(settleAll(world, true)).rejects.toThrow('framed_sync_node_parent_cycle');
-}
-
 /** A note the phone moved into a folder a computer permanently deleted lands in Inbox and keeps syncing. */
 export async function movedIntoPermanentlyDeletedFolder(world: SimWorld) {
   const [source, target, phone] = world.devices as [SimDevice, SimDevice, SimDevice];

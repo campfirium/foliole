@@ -14,9 +14,9 @@ export async function assertCurrentNodeParentChain(db: DbPort, nodeId: string) {
   }
 }
 
-/** One read checks every chain: a chain ends at a missing node or a root, so a chain without an end is a cycle. */
-export async function assertCurrentNodeParentChains(db: DbPort, nodeIds: readonly string[]) {
-  if (!nodeIds.length) return;
+/** One read checks every chain: a chain ends at a missing node or a root, so a chain without an end loops. */
+export async function findNodeOnParentCycle(db: DbPort, nodeIds: readonly string[]) {
+  if (!nodeIds.length) return undefined;
   const [cycle] = await db.query<{ start: string }>(`WITH RECURSIVE chain(start, id) AS (
       SELECT value, value FROM json_each(?)
       UNION SELECT chain.start, node.parent_id FROM chain JOIN nodes node ON node.id = chain.id
@@ -24,5 +24,9 @@ export async function assertCurrentNodeParentChains(db: DbPort, nodeIds: readonl
     SELECT start FROM chain GROUP BY start
     HAVING SUM(CASE WHEN EXISTS (SELECT 1 FROM nodes node WHERE node.id = chain.id AND node.parent_id IS NOT NULL)
       THEN 0 ELSE 1 END) = 0 LIMIT 1`, [JSON.stringify(nodeIds)]);
-  if (cycle) throw new Error('framed_sync_node_parent_cycle');
+  return cycle?.start;
+}
+
+export async function assertCurrentNodeParentChains(db: DbPort, nodeIds: readonly string[]) {
+  if (await findNodeOnParentCycle(db, nodeIds) !== undefined) throw new Error('framed_sync_node_parent_cycle');
 }

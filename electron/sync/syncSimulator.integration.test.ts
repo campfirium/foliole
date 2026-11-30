@@ -31,10 +31,13 @@ vi.mock('../../src/shared/platform/companion/runtime/iosCompanionDatabaseBootstr
 });
 vi.mock('@capacitor/core', () => ({ Capacitor: { getPlatform: () => 'android', isNativePlatform: () => true }, registerPlugin: vi.fn(() => ({})) }));
 
+import {
+  cycleAfterThePreviousFolderWasTrashed, foldersMovedIntoEachOther, phoneAndComputerMoveIntoEachOther, threeFoldersMovedInACycle
+} from './syncSimulatorCycleScenarios.testSupport.js';
 import { sourceRemovedBeforeMergingBack } from './syncSimulatorMergeScenario.testSupport.js';
 import { runSeed, selectedSeeds, withWorld } from './syncSimulatorRun.testSupport.js';
 import {
-  foldersMovedIntoEachOther, movedIntoPermanentlyDeletedFolder, refusedRecordBesideGoodOnes, slowClockUndoAgainstDeletion
+  movedIntoPermanentlyDeletedFolder, refusedRecordBesideGoodOnes, slowClockUndoAgainstDeletion
 } from './syncSimulatorScenarios.testSupport.js';
 
 const range = (count: number) => Array.from({ length: count }, (_, index) => index + 1);
@@ -53,5 +56,8 @@ it('keeps an undo made on a slow clock over a later deletion', SCENARIO, scenari
 it('delivers the rest of a batch around a refused record', SCENARIO, scenario(refusedRecordBesideGoodOnes));
 it('keeps a source record a computer removed before merging back', SCENARIO, scenario(sourceRemovedBeforeMergingBack));
 it('keeps a phone note moved into a deleted folder syncing from Inbox', SCENARIO, scenario(movedIntoPermanentlyDeletedFolder));
-// This one states a known defect; once a fix lands it fails, and is then rewritten to require convergence.
-it('still cannot converge folders moved into each other', SCENARIO, scenario(foldersMovedIntoEachOther));
+it('undoes the earlier of two moves of folders into each other', SCENARIO, scenario(foldersMovedIntoEachOther));
+it('converges folders a phone and a computer moved into each other', SCENARIO, scenario(phoneAndComputerMoveIntoEachOther));
+it('undoes one move of a three-folder cycle', SCENARIO, scenario(threeFoldersMovedInACycle));
+it('puts the undone folder into Inbox when its old folder is in Trash', SCENARIO,
+  scenario(cycleAfterThePreviousFolderWasTrashed));

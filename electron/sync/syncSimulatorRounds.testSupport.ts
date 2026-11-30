@@ -93,7 +93,7 @@ export async function settleAll(world: SimWorld, strict = false, maxPasses = 4) 
     open = await openDifferences(world);
     if (!open.length && !failures.length) return new Set<string>();
   }
-  const known = strict ? new Set<string>() : knownDefectNodes(world, failures);
+  const known = strict ? new Set<string>() : knownDefectNodes();
   if ([...open, ...failures].every(entry => known.has(entry.nodeId))) return known;
   const line = (entry: { nodeId: string; where: string }) => `${entry.where}/${entry.nodeId}`;
   throw new Error(`not stuck: after ${maxPasses} passes\n  differing: ${open.map(line).join('\n  ')}
