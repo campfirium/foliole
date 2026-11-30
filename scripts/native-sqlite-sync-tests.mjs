@@ -132,6 +132,7 @@ export const controlledSyncSqliteTests = [
   'src/shared/platform/companion/sync/framed/companionRequestSyncFirstAdoption.integration.test.ts',
   'src/shared/platform/companion/sync/framed/companionRequestSyncReviewContinuation.integration.test.ts',
   'src/shared/platform/companion/sync/framed/companionRequestSyncRequestedRetry.integration.test.ts',
+  'src/shared/platform/companion/sync/framed/companionRequestSyncNodePlacement.integration.test.ts',
   'electron/sync/desktopRequestSyncAttachments.integration.test.ts',
   'src/shared/platform/companion/sync/framed/companionAttachmentImageRecovery.test.ts',
   'electron/sync/desktopSyncGroupDiscoveryRecovery.integration.test.ts',

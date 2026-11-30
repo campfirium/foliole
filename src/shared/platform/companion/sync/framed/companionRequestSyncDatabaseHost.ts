@@ -10,6 +10,7 @@ import { iosCompanionHostName } from '../../runtime/iosCompanionMutationState.js
 import { publishCompanionReadingResumeApplied } from '../companionSyncApplied.js';
 
 import { currentCompanionFramedSyncFiles } from './companionFramedSyncFiles.js';
+import { publishingCompanionSyncAccess } from './companionRequestSyncDatabaseAccess.js';
 
 /** The owner serializes writes while its independent readonly connection produces request files. */
 export async function currentCompanionRequestSyncDatabaseHost(
@@ -45,14 +46,7 @@ export async function currentCompanionRequestSyncDatabaseHost(
     },
     objectOptions: async db => ({ hostName: await iosCompanionHostName(db) }),
     files,
-    readSnapshot: (read, signal) => owner.readSnapshot(db => {
-      checkLibrary();
-      return read(db);
-    }, signal),
-    write: write => runCompanionSyncWriterTask(() => owner.runWriter(db => {
-      checkLibrary();
-      return write(db);
-    }, { kind: 'business' }))
+    ...publishingCompanionSyncAccess(owner, checkLibrary)
   };
   async function withDeferredNodePriorities<T>(run: () => Promise<T>) {
     deferNodePriorities = true;

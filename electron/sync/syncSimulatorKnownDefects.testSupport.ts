@@ -24,17 +24,8 @@ function inParentCycle(world: SimWorld, nodeId: string) {
   return false;
 }
 
-/** The phone never turns a node it moved to Inbox while applying into a version, so it refuses it ever after. */
-function strandedOnPhone(world: SimWorld, nodeId: string) {
-  return world.devices.some(device => !device.desktop
-    && device.peer.sqlite.prepare('SELECT 1 FROM nodes WHERE id = ? AND sync_dirty = 1').get(nodeId));
-}
-
-/** Nodes whose difference is one of the known defects. */
+/** Nodes whose difference is the known defect. */
 export function knownDefectNodes(world: SimWorld, failures: readonly ObjectFailure[]) {
-  const cycle = new Set(failures.filter(failure => failure.message === 'framed_sync_node_parent_cycle'
+  return new Set(failures.filter(failure => failure.message === 'framed_sync_node_parent_cycle'
     && inParentCycle(world, failure.nodeId)).map(failure => failure.nodeId));
-  const stranded = failures.filter(failure => failure.message === `sync_node_apply_blocked:${failure.nodeId}`
-    && strandedOnPhone(world, failure.nodeId)).map(failure => failure.nodeId);
-  return new Set([...cycle, ...stranded]);
 }

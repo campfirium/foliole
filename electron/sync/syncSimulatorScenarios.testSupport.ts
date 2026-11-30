@@ -1,6 +1,8 @@
 // Fixed sequences for combinations random seeds practically never produce. Each states what must hold.
 import { expect } from 'vitest';
 
+import { INBOX_NODE_ID } from '../../lib/core/database/specialNodeIds.js';
+
 import { actionsFor } from './syncSimulatorActions.testSupport.js';
 import { sameReading } from './syncSimulatorReadingOps.testSupport.js';
 import { pairs, settleAll, simRound } from './syncSimulatorRounds.testSupport.js';
@@ -57,9 +59,9 @@ export async function foldersMovedIntoEachOther(world: SimWorld) {
   await expect(settleAll(world, true)).rejects.toThrow('framed_sync_node_parent_cycle');
 }
 
-/** Known defect: the phone keeps refusing a note it moved into a folder a computer permanently deleted. */
+/** A note the phone moved into a folder a computer permanently deleted lands in Inbox and keeps syncing. */
 export async function movedIntoPermanentlyDeletedFolder(world: SimWorld) {
-  const [, target, phone] = world.devices as [SimDevice, SimDevice, SimDevice];
+  const [source, target, phone] = world.devices as [SimDevice, SimDevice, SimDevice];
   let at = world.at(target);
   const subtree = ['sim-f1', 'sim-t1', 'sim-t2'];
   await actionsFor(target).trash(subtree, at);
@@ -67,5 +69,12 @@ export async function movedIntoPermanentlyDeletedFolder(world: SimWorld) {
   await actionsFor(target).purge(subtree);
   at = world.at(phone);
   await actionsFor(phone).move(node(phone, 'sim-i2'), 'sim-f1', at);
-  await expect(settleAll(world, true)).rejects.toThrow('sync_node_apply_blocked:sim-i2');
+  await settleAll(world, true);
+  for (const device of world.devices) expect(node(device, 'sim-i2').parent_id, device.id).toBe(INBOX_NODE_ID);
+  at = world.at(source);
+  await actionsFor(source).edit(node(source, 'sim-i2'), 'Edited after the folder was deleted', at);
+  await settleAll(world, true);
+  for (const device of world.devices) {
+    expect(node(device, 'sim-i2').content, device.id).toBe('Edited after the folder was deleted');
+  }
 }
