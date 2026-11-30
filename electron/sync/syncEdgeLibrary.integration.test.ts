@@ -34,6 +34,7 @@ import { createVersionedNodeSnapshot, upsertVersionedNodeSnapshot } from '../dat
 import { restoreFixture, type RestorePeer } from '../database/requestSyncRestoreRecovery.testSupport.js';
 import { installSyncEdgeLibrary, settle, userContentDigest } from '../database/syncEdgeLibrary.testSupport.js';
 import { AWKWARD_TEXT } from '../database/syncEdgeLibrarySeed.testSupport.js';
+import { SYNC_EDGE_SOURCE_SHAPE } from '../database/syncEdgeLibrarySourceSeed.testSupport.js';
 
 import { desktopRuntime } from './syncDesktopRuntime.testSupport.js';
 import { asDesktop, mergeIntoGroup, switchDesktop } from './syncDesktopSwitch.testSupport.js';
@@ -81,6 +82,21 @@ function expectSameContent(peers: RestorePeer[]) {
   return first!;
 }
 
+/** The long PDF, the Readwise document and the SuperMemo import arrive as material, not only as plain nodes. */
+function expectSourceMaterials(content: ReturnType<typeof userContentDigest>) {
+  const nodes = Object.values(content.nodes);
+  expect(content.importSources.map(row => (row as { source_kind: string; remote_provider: string | null }))).toEqual(
+    expect.arrayContaining([expect.objectContaining({ source_kind: 'pdf' }),
+      expect.objectContaining({ remote_provider: 'readwise' })]));
+  expect(nodes.filter(node => String(node.resource_references).includes('.pdf'))).toHaveLength(1);
+  for (const page of SYNC_EDGE_SOURCE_SHAPE.pdfHighlightPages) {
+    expect(String(content.nodes[`edge-pdf-highlight-${page}`]!.anchor_link)).toContain(`"page":${page}`);
+  }
+  expect(content.readingResume).toHaveLength(1);
+  expect(nodes.map(node => node.title)).toEqual(expect.arrayContaining(
+    ['Edge Readwise article', 'Edge SuperMemo article', 'Edge SuperMemo card']));
+}
+
 it('delivers the whole edge library to an empty desktop and an empty phone', EDGE_TEST, async () => {
   const { source, desktop, phone } = await edgeGroup();
   const before = userContentDigest(source.sqlite);
@@ -99,6 +115,7 @@ it('delivers the whole edge library to an empty desktop and an empty phone', EDG
   expect(after.nodes['edge-restored']!.trashed).toBe(0);
   expect(after.nodes['edge-purged']).toBeUndefined();
   expect(after.reviewLog.length).toBeGreaterThan(0);
+  expectSourceMaterials(after);
 });
 
 it('keeps every side\'s edits when desktops and the phone all change the library before syncing again', EDGE_TEST, async () => {

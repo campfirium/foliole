@@ -14,3 +14,4 @@
 *.tsx text eol=lf
 *.yaml text eol=lf
 *.yml text eol=lf
+electron/database/fixtures/sync-edge-library/**/*.pdf binary

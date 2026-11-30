@@ -11,6 +11,7 @@ import { softDeleteNodesWithParents, restoreNodesWithParents } from './nodeTrash
 import { createVersionedNodeSnapshot, upsertVersionedNodeSnapshot } from './nodeVersionedMutations.js';
 import { partitionEditedBody } from './partitionEditedBody.js';
 import { applyReviewGrade } from './reviewMutations.js';
+import { seedSourceMaterials } from './syncEdgeLibrarySourceSeed.testSupport.js';
 
 /** Shape knobs; the manifest records them so a regenerated library can be compared. */
 export const SYNC_EDGE_SHAPE = {
@@ -199,6 +200,7 @@ export async function seedSyncEdgeLibrary() {
   await seedImages();
   seedReviewsAndReading();
   seedHistoryAndTrash();
+  await seedSourceMaterials();
 
   const sqlite = openDatabaseConnection().sqlite;
   sqlite.pragma('wal_checkpoint(TRUNCATE)');

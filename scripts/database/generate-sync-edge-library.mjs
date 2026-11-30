@@ -28,6 +28,10 @@ vi.mock('./ipc/paths.js', () => ({ resolveAppPaths: () => ({
 vi.mock('./sync/companionLanPayloads.js', async (importOriginal) => ({
   ...(await importOriginal()), resolveDesktopHostName: () => 'edge-seed-host'
 }));
+// PDF text indexing is device-local background work; the library only needs the attachment itself.
+vi.mock('./database/pdfIndexing.js', async (importOriginal) => ({
+  ...(await importOriginal()), enqueuePdfAttachmentIndexing: () => {}
+}));
 
 import { closeDatabaseConnection } from './database/connection.js';
 import { initializeDatabase } from './database/migrate.js';

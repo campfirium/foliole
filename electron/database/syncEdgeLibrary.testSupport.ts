@@ -31,20 +31,24 @@ export interface DigestNode {
 
 /**
  * What a user would see of the edge library, read the same way from desktop and phone libraries: bodies, answers,
- * anchors, trash state, image references, review facts and reading progress. Device-local columns are left out.
+ * anchors, trash state, attachment references, review facts, reading progress and position, and import source
+ * records. System and virtual nodes and device-local columns are left out.
  */
 export function userContentDigest(sqlite: Database.Database) {
   const rows = <T>(sql: string) => sqlite.prepare(sql).all() as T[];
   return {
     nodes: Object.fromEntries(rows<Record<string, unknown>>(`SELECT id, parent_id, kind, title, content, reveal,
         anchor_link, deleted_at IS NOT NULL AS trashed, resource_references FROM nodes
-        WHERE id LIKE 'edge-%' OR parent_id = 'edge-oversized' ORDER BY id`)
+        WHERE id NOT LIKE 'special-%' AND virtual_filter IS NULL AND parent_id IS NOT 'special-virtual-root'
+        ORDER BY id`)
       .map(({ id, content, ...rest }) => [String(id), { ...rest, content: hash(content),
         bytes: Buffer.byteLength(String(content)) } as DigestNode])),
-    review: rows(`SELECT node_id, due, state, reps, lapses FROM node_review WHERE node_id LIKE 'edge-%' ORDER BY node_id`),
-    reviewLog: rows(`SELECT op_id, node_id, grade, reviewed_at, kind FROM review_log WHERE node_id LIKE 'edge-%' ORDER BY op_id`),
-    reading: rows(`SELECT node_id, state, next_at, priority, repetition_count FROM node_reading
-      WHERE node_id LIKE 'edge-%' ORDER BY node_id`)
+    review: rows('SELECT node_id, due, state, reps, lapses FROM node_review ORDER BY node_id'),
+    reviewLog: rows('SELECT op_id, node_id, grade, reviewed_at, kind FROM review_log ORDER BY op_id'),
+    reading: rows('SELECT node_id, state, next_at, priority, repetition_count FROM node_reading ORDER BY node_id'),
+    readingResume: rows('SELECT node_id, payload_json FROM node_reading_resume ORDER BY node_id'),
+    importSources: rows(`SELECT source_fingerprint, provider, source_kind, source_name, latest_node_id, remote_provider,
+      remote_document_id, remote_annotations_json, remote_import_state_json FROM import_sources ORDER BY source_fingerprint`)
   };
 }
 
