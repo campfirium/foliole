@@ -2,10 +2,10 @@ import { requestAttachmentWorkYield } from '../../lib/core/sync/attachmentWorkBu
 import { createMemberSyncCadence } from '../../lib/core/sync/memberSyncCadence.js';
 
 import { desktopSyncChangeSessions } from './desktopSyncChangeSessions.js';
+import { subscribeDesktopSyncCompleted } from './desktopSyncCompletedEvents.js';
 import {
   loadActiveDesktopSyncRun,
-  runDesktopSyncCoordinator,
-  subscribeDesktopSyncCompleted
+  runDesktopSyncCoordinator
 } from './desktopSyncCoordinator.js';
 import { desktopWebDavSendWindow } from './desktopWebDavSendWindow.js';
 

@@ -35,6 +35,7 @@ async function launchOnce(executablePath: string, home: string) {
 
 test('opens the packaged Linux app for a new user and keeps its device identity', async () => {
   const executablePath = process.env.FOLIOLE_ELECTRON_INSTALLED_EXE_PATH;
+  // SKIP: Requires a packaged Linux app | 2026-11-30 | revive: Run on Linux with the packaged executable configured
   test.skip(process.platform !== 'linux' || !executablePath, 'requires a Linux package');
   const home = await mkdtemp(path.join(os.tmpdir(), 'foliole-linux-first-launch-'));
   try {

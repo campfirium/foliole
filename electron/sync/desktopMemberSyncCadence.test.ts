@@ -8,7 +8,9 @@ const runtime = vi.hoisted(() => ({
 
 vi.mock('./desktopSyncCoordinator.js', () => ({
   loadActiveDesktopSyncRun: () => runtime.active,
-  runDesktopSyncCoordinator: runtime.run,
+  runDesktopSyncCoordinator: runtime.run
+}));
+vi.mock('./desktopSyncCompletedEvents.js', () => ({
   subscribeDesktopSyncCompleted: (listener: () => void) => { runtime.completed = listener; }
 }));
 

@@ -14,17 +14,19 @@ import { isDesktopCompanionSyncParticipating } from './desktopCompanionSyncPrefe
 import { captureDesktopPeerRoundCompletion } from './desktopPeerSessionRegistry.js';
 import { recordDesktopSyncActivity, type DesktopSyncActivityContext } from './desktopSyncActivityStore.js';
 import { desktopSyncChangeSessions } from './desktopSyncChangeSessions.js';
+import { notifyDesktopSyncCompleted } from './desktopSyncCompletedEvents.js';
 import {
   continueDesktopSyncGroupSync,
   type DesktopSyncGroupPeer,
   loadDesktopSyncUpstreamPeers
 } from './desktopSyncGroupTransport.js';
 
+export { subscribeDesktopSyncCompleted } from './desktopSyncCompletedEvents.js';
+
 const RESULT_SETTING_KEY = 'sync_group_last_trigger_result';
 let activeRun: Promise<SyncTriggerResult> | null = null;
 let activePeerId: string | null = null;
 let activeWebDavSignal: AbortSignal | undefined;
-const completedListeners = new Set<() => void>();
 interface SyncRequest {
   continuation: boolean;
   releaseWaiter?: () => void;
@@ -42,11 +44,6 @@ const pendingRuns: SyncRequest[] = [];
 
 export function loadActiveDesktopSyncRun() {
   return activeRun;
-}
-
-export function subscribeDesktopSyncCompleted(listener: () => void) {
-  completedListeners.add(listener);
-  return () => completedListeners.delete(listener);
 }
 
 export function loadDesktopSyncTriggerResult() {
@@ -163,7 +160,7 @@ async function runOwnedSync(request: SyncRequest, continuations: DesktopSyncGrou
     for (const acknowledge of acknowledgements) await acknowledge();
     const result = await persistResult({ error: null, finished_at: new Date().toISOString(), reason,
       run_id: runId, started_at: startedAt, status: 'completed' });
-    for (const listener of completedListeners) listener();
+    notifyDesktopSyncCompleted();
     return result;
   } catch (error) {
     await persistResult({ error: syncTriggerError(error), finished_at: new Date().toISOString(), reason,
