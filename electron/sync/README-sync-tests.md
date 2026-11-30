@@ -60,12 +60,7 @@ never met passes silently and leaves its invariant inert.
 
 A fixed sequence states each unfixed product defect as it behaves today. The fix makes that sequence fail: rewrite it
 to require convergence and delete its allowance — an object exemption in `syncSimulatorKnownDefects.testSupport.ts`
-(none now), or a condition that keeps random steps from reaching the defect. Open ones:
-
-| Defect | Random steps avoid it with |
-|---|---|
-| A computer rejoining by overwrite is dropped if another device heard it leave | `departureKnownElsewhere` |
-| A phone with an old member list lists a departed computer again | `revivesADepartedComputer` |
+(none now), or a condition that keeps random steps from reaching the defect. None is open.
 
 ## New test files
 

@@ -74,8 +74,10 @@ it('completes an offline target removal after every Device in the initiator list
   expect(loadDesktopSyncGroupMemberState().devices.find((device) =>
     device.device_identity_key === identities[2]!.identity_key)?.state).toBe('left');
   applyDesktopSyncGroupMemberState(fromB, identities[1]!.identity_key, '2026-09-15T01:03:00.000Z');
+  // The departure is dated by the decision, not by whenever the last confirmation arrived.
   expect(loadDesktopSyncGroupMemberState().devices.find((device) =>
-    device.device_identity_key === identities[2]!.identity_key)?.state).toBe('left');
+    device.device_identity_key === identities[2]!.identity_key))
+    .toMatchObject({ state: 'left', left_at: '2026-09-15T01:00:00.000Z' });
 
   registerSyncGroupDevice({ device: identities[2]!, deviceName: 'C rejoined', platform: 'desktop' });
   const approvedRejoin = loadDesktopSyncGroupMemberState();

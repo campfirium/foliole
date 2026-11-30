@@ -1,4 +1,5 @@
 import type { SyncGroupDevicePayload } from '../../platform/syncGroupContract.js';
+import type { SyncGroupRemovalDecisionPayload } from '../../platform/syncGroupMemberStateContract.js';
 
 type DeviceState = SyncGroupDevicePayload['state'];
 type Membership = Pick<SyncGroupDevicePayload, 'joined_at' | 'state'>;
@@ -10,14 +11,36 @@ type Membership = Pick<SyncGroupDevicePayload, 'joined_at' | 'state'>;
  * Otherwise a departure sticks until a removal is superseded.
  */
 export function mergedSyncGroupDeviceMembership(input: {
-  existing: Membership | undefined;
+  existing: (Membership & { left_at?: string | null }) | undefined;
   incoming: Membership & Pick<SyncGroupDevicePayload, 'left_at'>;
   isLocal: boolean; isSelfReport: boolean;
-  blocked: boolean; removalSuperseded: boolean; staleRemoval: boolean;
+  blocked: boolean; removalSupersededAt: string | null; staleRemoval: boolean;
 }) {
   const { existing, incoming } = input;
   const dated = !existing || (input.isSelfReport && !input.blocked);
   return { joinedAt: dated ? incoming.joined_at : existing.joined_at, state: mergedState(input) };
+}
+
+/**
+ * A member that joined again says so itself, and is believed before it is ready for ordinary sync: a departure
+ * heard from its earlier membership would otherwise keep it out of the very restore that makes the two ready.
+ */
+export function selfReportsNewerMembership(existing: Pick<Membership, 'joined_at'> | undefined, own: Membership) {
+  return Boolean(existing && own.state === 'active' && own.joined_at > existing.joined_at);
+}
+
+/**
+ * A removal another member saw superseded is passed on before the two are ready: until then a member still holding
+ * it refuses the returning device's restore. The removed device's own word does not count.
+ */
+export function supersededRemovalStatements(groupId: string, senderId: string,
+  removals: readonly SyncGroupRemovalDecisionPayload[]) {
+  return removals.filter(removal => removal.superseded_at && removal.target_device_identity_key !== senderId)
+    .map(removal => ({
+      sql: `UPDATE sync_group_removal_decisions SET superseded_at = ?
+        WHERE group_id = ? AND decision_id = ? AND target_device_identity_key = ? AND superseded_at IS NULL`,
+      params: [removal.superseded_at!, groupId, removal.decision_id, removal.target_device_identity_key]
+    }));
 }
 
 function mergedState(input: Parameters<typeof mergedSyncGroupDeviceMembership>[0]): DeviceState {
@@ -31,7 +54,9 @@ function mergedState(input: Parameters<typeof mergedSyncGroupDeviceMembership>[0
       && (incoming.left_at ?? '') <= existing.joined_at;
     if (earlierDeparture) return existing.state;
   }
-  const canRevive = !blocked && incoming.state === 'active' && input.removalSuperseded;
+  // A superseded removal undoes only a departure made before it was superseded, never one that followed.
+  const canRevive = !blocked && incoming.state === 'active' && input.removalSupersededAt !== null
+    && input.removalSupersededAt >= (existing.left_at ?? '');
   return existing.state === 'left' && !canRevive ? 'left' : incoming.state;
 }
 

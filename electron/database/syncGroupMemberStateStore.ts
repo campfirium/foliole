@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
-import { mergedSyncGroupDeviceMembership, SYNC_GROUP_DEVICE_MEMBERSHIP_UPDATE_SQL } from '../../lib/core/sync/syncGroupDeviceMembership.js';
+import { mergedSyncGroupDeviceMembership, selfReportsNewerMembership, supersededRemovalStatements,
+  SYNC_GROUP_DEVICE_MEMBERSHIP_UPDATE_SQL } from '../../lib/core/sync/syncGroupDeviceMembership.js';
 import { dateAfterSyncGroupRestore } from '../../lib/core/sync/syncGroupRestoreSettlement.js';
 import type { SyncGroupDevicePayload } from '../../lib/platform/syncGroupContract.js';
 import type {
@@ -125,12 +126,12 @@ export function applyDesktopSyncGroupMemberState(
       : incoming.adopting_from === local.sender_device_identity_key ? !isDesktopLocalSyncGroupMemberExpired(driver, incoming.group_id)
         : !incoming.adopting_from && syncGroupRestorePeersReady(localRestore, incoming.restore) && bothMembersCurrent(driver, incoming, authenticatedDeviceId);
     if (!normalSyncReady) {
-      if (localRestore?.applied && localRestore.event.source_device_identity_key === local.sender_device_identity_key &&
-          incoming.restore?.event.restore_id === localRestore.event.restore_id) {
-        const receiver = incoming.devices.find((device) =>
-          device.device_identity_key === authenticatedDeviceId && device.state === 'active');
-        if (receiver) mergeDevice(incoming.group_id, receiver, incoming, local.sender_device_identity_key);
+      if (!local.adopting_from) {
+        for (const statement of supersededRemovalStatements(incoming.group_id, authenticatedDeviceId, incoming.removals)) {
+          driver.execute(statement.sql, statement.params);
+        }
       }
+      mergeNotReadySender(incoming, local, localRestore);
       return;
     }
     applyDesktopSyncGroupAdoptionPeerProof(incoming, local);
@@ -208,8 +209,8 @@ function mergeDevice(groupId: string, device: SyncGroupDevicePayload,
   }
   const driver = openDatabaseConnection().driver;
   const existing = driver.queryOne<Pick<SyncGroupDevicePayload,
-    'device_anchor' | 'canonical_library_path' | 'state' | 'device_name' | 'platform' | 'joined_at' | 'updated_at'>>(`SELECT
-    device_anchor, canonical_library_path, state, device_name, platform, joined_at, updated_at
+    'device_anchor' | 'canonical_library_path' | 'state' | 'device_name' | 'platform' | 'joined_at' | 'left_at' | 'updated_at'>>(`SELECT
+    device_anchor, canonical_library_path, state, device_name, platform, joined_at, left_at, updated_at
     FROM sync_group_devices WHERE group_id = ? AND device_identity_key = ?`, [groupId, device.device_identity_key]);
   if (existing && (existing.device_anchor !== device.device_anchor ||
       existing.canonical_library_path !== device.canonical_library_path)) {
@@ -221,7 +222,7 @@ function mergeDevice(groupId: string, device: SyncGroupDevicePayload,
   const { state, joinedAt } = mergedSyncGroupDeviceMembership({ existing, incoming: device, blocked, staleRemoval,
     isSelfReport: device.device_identity_key === sender.sender_device_identity_key,
     isLocal: device.device_identity_key === localDeviceId,
-    removalSuperseded: hasSupersededRemoval(groupId, device.device_identity_key) });
+    removalSupersededAt: latestSupersededRemovalAt(groupId, device.device_identity_key) });
   const keepMetadata = existing && (device.device_identity_key === localDeviceId ||
     device.updated_at <= existing.updated_at);
   driver.execute(`INSERT INTO sync_group_devices (group_id, device_identity_key, device_anchor,
@@ -237,11 +238,27 @@ function mergeDevice(groupId: string, device: SyncGroupDevicePayload,
     device.last_seen_at, keepMetadata ? existing.updated_at : device.updated_at]);
 }
 
-function hasSupersededRemoval(groupId: string, deviceId: string) {
-  return Boolean(openDatabaseConnection().driver.queryOne<Row>(`SELECT 1 AS value
-    FROM sync_group_removal_decisions
-    WHERE group_id = ? AND target_device_identity_key = ? AND superseded_at IS NOT NULL LIMIT 1`,
-  [groupId, deviceId]));
+/** Before the two are ready, only the sender's own listing is taken: as a restore receiver, or as a returning member. */
+function mergeNotReadySender(incoming: SyncGroupMemberStatePayload, local: SyncGroupMemberStatePayload,
+  localRestore: ReturnType<typeof loadDesktopSyncGroupRestoreState>) {
+  const senderId = incoming.sender_device_identity_key;
+  const own = incoming.devices.find((device) => device.device_identity_key === senderId && device.state === 'active');
+  if (!own) return;
+  const receivesLocalRestore = localRestore?.applied &&
+    localRestore.event.source_device_identity_key === local.sender_device_identity_key &&
+    incoming.restore?.event.restore_id === localRestore.event.restore_id;
+  const existing = openDatabaseConnection().driver.queryOne<{ joined_at: string }>(
+    'SELECT joined_at FROM sync_group_devices WHERE group_id = ? AND device_identity_key = ?',
+    [incoming.group_id, senderId]);
+  if (receivesLocalRestore || (!local.adopting_from && selfReportsNewerMembership(existing, own))) {
+    mergeDevice(incoming.group_id, own, incoming, local.sender_device_identity_key);
+  }
+}
+
+function latestSupersededRemovalAt(groupId: string, deviceId: string) {
+  return openDatabaseConnection().driver.queryOne<{ value: string | null }>(`SELECT MAX(superseded_at) AS value
+    FROM sync_group_removal_decisions WHERE group_id = ? AND target_device_identity_key = ?`,
+  [groupId, deviceId])?.value ?? null;
 }
 
 function confirm(groupId: string, decisionId: string, deviceId: string,

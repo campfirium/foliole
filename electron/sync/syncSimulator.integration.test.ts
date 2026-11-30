@@ -50,8 +50,9 @@ import {
 import {
   expiredPhoneComesBack, phoneOverwritesTheGroup, phoneRejoinsByOverwrite, phoneRejoinsByOverwriteOnASlowerClock,
   phoneWaitsForAComputerReceivingTheGroup,
-  rejoiningPhoneBringsBackADepartedComputer, rejoinByOverwriteUndoneByAnEarlierDeparture, removedComputerMergesBack,
-  secondComputerHearsOfThePhoneThroughTheFirst
+  rejoiningPhoneLeavesADepartedComputerOut, rejoinByOverwriteOutlivesAnEarlierDeparture,
+  rejoinByOverwriteAfterARemovalAPhoneStillHolds, removedComputerMergesBack,
+  secondComputerHearsOfThePhoneThroughTheFirst, phoneHoldingTheLastMembershipLeavesADepartedComputerOut
 } from './syncSimulatorMemberScenarios.testSupport.js';
 import { sourceRemovedBeforeMergingBack } from './syncSimulatorMergeScenario.testSupport.js';
 import {
@@ -101,9 +102,13 @@ it('lets a phone merge instead of waiting for a removed computer', SCENARIO,
   scenario(phoneWaitingForARemovedComputerMergesInstead));
 it('fills in a half received restore whose computer is removed', SCENARIO,
   scenario(halfReceivedRestoreOfARemovedComputerIsFilledIn));
-it('currently drops a computer rejoining by overwrite when another member heard it leave', SCENARIO,
-  scenario(rejoinByOverwriteUndoneByAnEarlierDeparture));
-it('currently lists a departed computer again when a phone with an old member list rejoins', SCENARIO,
-  scenario(rejoiningPhoneBringsBackADepartedComputer));
+it('keeps a computer that rejoins by overwrite after another member heard it leave', SCENARIO,
+  scenario(rejoinByOverwriteOutlivesAnEarlierDeparture));
+it('lets a removed computer rejoin by overwrite when a phone still holds the removal', SCENARIO,
+  scenario(rejoinByOverwriteAfterARemovalAPhoneStillHolds));
+it('keeps a departed computer out when a phone with an old member list rejoins', SCENARIO,
+  scenario(rejoiningPhoneLeavesADepartedComputerOut));
+it('keeps a departed computer out when a phone saw the membership it left', SCENARIO,
+  scenario(phoneHoldingTheLastMembershipLeavesADepartedComputerOut));
 it('has a phone wait for a computer that is receiving the group', SCENARIO,
   scenario(phoneWaitsForAComputerReceivingTheGroup));

@@ -1,7 +1,8 @@
 import type { DbPort, DbRow } from '../../../../../lib/core/sync/dbPort';
 import { loadSyncGroupCoverage, loadSyncGroupLocalExpiry, mergeIncomingSyncGroupCoverage,
   syncGroupMembersCurrent } from '../../../../../lib/core/sync/syncGroupCoverageStore';
-import { mergedSyncGroupDeviceMembership, SYNC_GROUP_DEVICE_MEMBERSHIP_UPDATE_SQL } from '../../../../../lib/core/sync/syncGroupDeviceMembership';
+import { mergedSyncGroupDeviceMembership, supersededRemovalStatements,
+  SYNC_GROUP_DEVICE_MEMBERSHIP_UPDATE_SQL } from '../../../../../lib/core/sync/syncGroupDeviceMembership';
 import { completedSyncGroupAdoptionSource, loadSyncGroupLocalAdoption, syncGroupPeerAdoptionKey, SYNC_GROUP_COMPLETED_ADOPTION_KEY } from '../../../../../lib/core/sync/syncGroupLocalAdoption';
 import {
   loadLatestSyncGroupRestoreEvent,
@@ -79,6 +80,10 @@ async function applyMemberState(tx: DbPort, incoming: SyncGroupMemberStatePayloa
   if (!normalSyncReady) {
     if (!adoption && await canMergeRestoreSourceMembers(tx, incoming, localRestore, context.localDeviceId)) {
       await mergeMemberMetadata(tx, incoming, context.localDeviceId);
+    } else if (!adoption) {
+      for (const statement of supersededRemovalStatements(context.groupId, authenticatedDeviceId, incoming.removals)) {
+        await tx.run(statement.sql, statement.params);
+      }
     }
     return loadMemberStateResult(tx, context, visibleBefore, false, false);
   }
@@ -194,8 +199,8 @@ async function mergeDevice(db: DbPort, groupId: string, device: SyncGroupDeviceP
   if (identity.identity_key !== device.device_identity_key) {
     throw new Error('sync_group_device_identity_mismatch');
   }
-  const existing = (await db.query<DbRow & Pick<SyncGroupDevicePayload, 'joined_at' | 'state'>>(`SELECT
-    device_anchor, canonical_library_path, state, joined_at
+  const existing = (await db.query<DbRow & Pick<SyncGroupDevicePayload, 'joined_at' | 'left_at' | 'state'>>(`SELECT
+    device_anchor, canonical_library_path, state, joined_at, left_at
     FROM sync_group_devices WHERE group_id = ? AND device_identity_key = ?`,
   [groupId, device.device_identity_key]))[0];
   if (existing && (existing.device_anchor !== device.device_anchor ||
@@ -203,12 +208,12 @@ async function mergeDevice(db: DbPort, groupId: string, device: SyncGroupDeviceP
     throw new Error('sync_group_device_identity_mismatch');
   }
   const deviceBlocked = await hasActiveRemoval(db, groupId, device.device_identity_key);
-  const removalSuperseded = await hasSupersededRemoval(db, groupId, device.device_identity_key);
+  const removalSupersededAt = await latestSupersededRemovalAt(db, groupId, device.device_identity_key);
   const staleRemoval = !deviceBlocked && incomingRemovals.some(removal => !removal.superseded_at &&
     removal.target_device_identity_key === device.device_identity_key);
   const { state, joinedAt } = mergedSyncGroupDeviceMembership({ existing, incoming: device, blocked: deviceBlocked,
     staleRemoval, isSelfReport: device.device_identity_key === senderId,
-    isLocal: device.device_identity_key === localId, removalSuperseded });
+    isLocal: device.device_identity_key === localId, removalSupersededAt });
   await db.run(`INSERT INTO sync_group_devices (group_id, device_identity_key, device_anchor,
     canonical_library_path, device_name, platform, state, joined_at, left_at, last_seen_at, updated_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -244,8 +249,8 @@ async function hasActiveRemoval(db: DbPort, groupId: string, deviceId: string) {
   [groupId, deviceId]))[0]);
 }
 
-async function hasSupersededRemoval(db: DbPort, groupId: string, deviceId: string) {
-  return Boolean((await db.query<DbRow>(`SELECT 1 AS value FROM sync_group_removal_decisions
-    WHERE group_id = ? AND target_device_identity_key = ? AND superseded_at IS NOT NULL LIMIT 1`,
-  [groupId, deviceId]))[0]);
+async function latestSupersededRemovalAt(db: DbPort, groupId: string, deviceId: string) {
+  return (await db.query<DbRow & { value: string | null }>(`SELECT MAX(superseded_at) AS value
+    FROM sync_group_removal_decisions WHERE group_id = ? AND target_device_identity_key = ?`,
+  [groupId, deviceId]))[0]?.value ?? null;
 }

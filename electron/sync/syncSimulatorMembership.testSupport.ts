@@ -43,30 +43,6 @@ export async function join(world: SimWorld, joiner: SimDevice, provider: SimDevi
   }
 }
 
-const listsAsLeft = (device: SimDevice, other: SimDevice) => Boolean(device.peer.sqlite.prepare(
-  `SELECT 1 FROM sync_group_devices WHERE device_identity_key = ? AND state = 'left'`).get(other.peer.deviceId));
-
-/**
- * Known defect: a device that heard this computer leave, in the group now or joining later, makes its provider drop
- * it again while it restores.
- */
-const departureKnownElsewhere = (world: SimWorld, computer: SimDevice, provider: SimDevice) => computer.desktop
-  && world.devices.some(other => other !== provider && other !== computer && listsAsLeft(other, computer));
-
-/**
- * Known defect: a joiner still listing as active a computer that returned after a removal and then left again
- * brings that computer back on the computers it meets.
- */
-function revivesADepartedComputer(world: SimWorld, joiner: SimDevice) {
-  const listed = joiner.peer.sqlite.prepare(`SELECT device_identity_key AS id, joined_at AS joinedAt
-    FROM sync_group_devices WHERE state = 'active'`).all() as { id: string; joinedAt: string }[];
-  return world.members.some(computer => computer.desktop && listed.some(row => computer.peer.sqlite.prepare(
-    `SELECT 1 FROM sync_group_devices device WHERE device.device_identity_key = ? AND device.state = 'left'
-       AND device.joined_at > ? AND EXISTS (SELECT 1 FROM sync_group_removal_decisions removal
-         WHERE removal.target_device_identity_key = device.device_identity_key AND removal.superseded_at IS NOT NULL)`)
-    .get(row.id, row.joinedAt)));
-}
-
 export async function leave(world: SimWorld, device: SimDevice) {
   world.at(device);
   world.log(device, 'leave the group');
@@ -102,7 +78,7 @@ export async function remove(world: SimWorld, by: SimDevice, target: SimDevice) 
 /** One membership change the group currently allows. The first computer always stays, so joining stays possible. */
 export async function randomMembershipChange(world: SimWorld) {
   const [anchor, ...others] = world.devices as [SimDevice, ...SimDevice[]];
-  const outside = others.filter(device => !isMember(device) && !revivesADepartedComputer(world, device));
+  const outside = others.filter(device => !isMember(device));
   const inside = others.filter(device => isMember(device));
   const change = world.random.pick(['join', 'join', 'leave', 'remove']);
   if (change === 'join' && outside.length) {
@@ -126,9 +102,7 @@ export async function randomMembershipChange(world: SimWorld) {
 async function randomJoin(world: SimWorld, joiner: SimDevice, provider: SimDevice) {
   world.leftSilently.delete(joiner.id);
   world.leftByNotice.delete(joiner.id);
-  const modes = departureKnownElsewhere(world, joiner, provider)
-    ? JOIN_MODES.filter(mode => mode !== 'overwrite') : JOIN_MODES;
-  await join(world, joiner, provider, world.random.pick(modes));
+  await join(world, joiner, provider, world.random.pick(JOIN_MODES));
 }
 
 /** After the last rounds every member has finished joining or restoring, and lists the others. */

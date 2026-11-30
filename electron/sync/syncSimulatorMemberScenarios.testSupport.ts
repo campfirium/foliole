@@ -132,28 +132,40 @@ export async function phoneWaitsForAComputerReceivingTheGroup(world: SimWorld) {
   await expectWhole(world, 'sim-t2', 'Edited while the computer was receiving');
 }
 
-// The ones below state what happens today. Each looks like a product defect; the random sequences avoid them
-// (syncSimulatorMembership.testSupport.ts). When one is fixed, turn it into the expectation of a healthy group.
-
 /**
- * The provider registers the returning computer under its old join date, so the departure a phone passes on looks
- * current. Waiting for that computer's restore, the provider never takes its own newer report, and refuses its data.
+ * The provider lists the returning computer under its old join date, so a departure a phone passes on looks current.
+ * The computer's own newer report undoes it, before the two are ready for ordinary sync.
  */
-export async function rejoinByOverwriteUndoneByAnEarlierDeparture(world: SimWorld) {
+export async function rejoinByOverwriteOutlivesAnEarlierDeparture(world: SimWorld) {
   const [source, target, phone] = world.devices as Devices;
   await leave(world, target);
   await simRound(world, phone, source);
   await join(world, target, source, 'overwrite');
   await simRound(world, phone, source);
-  expect(source.peer.sqlite.prepare('SELECT state FROM sync_group_devices WHERE device_identity_key = ?')
-    .pluck().get(target.peer.deviceId)).toBe('left');
-  await expect(settleAll(world, true)).rejects.toThrow('request_sync_peer_inactive');
+  await settleAll(world, true);
+  await edit(world, target, 'sim-t2', 'Edited after rejoining');
+  await expectWhole(world, 'sim-t2', 'Edited after rejoining');
 }
 
-/**
- * A removal the computer's return superseded lets any older "active" revive it, even one from before it left again.
- */
-export async function rejoiningPhoneBringsBackADepartedComputer(world: SimWorld) {
+/** A phone that heard of a removal also hears it was undone, though it is still waiting for the returned computer. */
+export async function rejoinByOverwriteAfterARemovalAPhoneStillHolds(world: SimWorld) {
+  const [source, target, phone] = world.devices as Devices;
+  await remove(world, source, target);
+  await simRound(world, source, phone);
+  await leave(world, target);
+  await join(world, target, source, 'overwrite');
+  // The other computer hears of the restore and waits for it, so it is not ready when the phone meets it.
+  await exchangeMemberState(target, source);
+  expect((await exchangeMemberState(phone, source)).ready).toBe(false);
+  expect(phone.peer.sqlite.prepare('SELECT superseded_at FROM sync_group_removal_decisions').pluck().get(),
+    'the phone has heard the removal was undone').not.toBeNull();
+  await settleAll(world, true);
+  await edit(world, target, 'sim-t2', 'Edited after rejoining');
+  await expectWhole(world, 'sim-t2', 'Edited after rejoining');
+}
+
+/** A phone still listing a computer from before its removal does not bring it back after it leaves again. */
+export async function rejoiningPhoneLeavesADepartedComputerOut(world: SimWorld) {
   const [source, target, phone] = world.devices as Devices;
   await leave(world, phone);
   await remove(world, source, target);
@@ -163,5 +175,17 @@ export async function rejoiningPhoneBringsBackADepartedComputer(world: SimWorld)
   await leave(world, target);
   await join(world, phone, source, 'merge');
   await settleAll(world, true);
-  expect(membershipProblems(world)).toContain('membership: source still lists target, which is out of the group');
+  expect([...brokenInvariants(world), ...membershipProblems(world)]).toEqual([]);
+}
+
+/** Nor does a phone that last saw the very membership the computer has since left. */
+export async function phoneHoldingTheLastMembershipLeavesADepartedComputerOut(world: SimWorld) {
+  const [source, target] = world.devices as Devices;
+  await remove(world, source, target);
+  await simRound(world, source, target);
+  await join(world, target, source, 'merge');
+  await settleAll(world, true);
+  await leave(world, target);
+  await settleAll(world, true);
+  expect([...brokenInvariants(world), ...membershipProblems(world)]).toEqual([]);
 }
