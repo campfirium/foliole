@@ -2,6 +2,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 
 import { forgetDepartedExternalFolders } from '../../lib/core/database/externalFolderRetirement.js';
 import { collectAllNodeVersionChainsWithDriver } from '../../lib/core/database/nodeVersionChainRetention.js';
+import { dateAfterSyncGroupRestore } from '../../lib/core/sync/syncGroupRestoreSettlement.js';
 import type { SyncGroupDevicePayload, SyncGroupPayload } from '../../lib/platform/syncGroupContract.js';
 import type { SyncGroupDeviceIdentity } from '../../lib/platform/syncGroupUnifiedContract.js';
 import { desktopWorkgroupTag } from '../sync/workgroupKeyStore.js';
@@ -123,10 +124,14 @@ export function registerSyncGroupDevice(args: {
 export function leaveDesktopSyncGroupDevice(deviceIdentityKey: string, leftAt = new Date().toISOString()) {
   const driver = openDatabaseConnection().driver;
   driver.transaction(() => {
+    // Others give up waiting for this device's restore only when its departure reads as following it.
+    const restored = driver.queryOne<{ restored_at: string | null }>(
+      'SELECT MAX(restored_at) AS restored_at FROM sync_group_restore_events WHERE source_device_identity_key = ?',
+      [deviceIdentityKey])?.restored_at;
     driver.execute(
       `UPDATE sync_group_devices SET state = 'left', left_at = ?, updated_at = ?
        WHERE device_identity_key = ? AND state = 'active'`,
-      [leftAt, leftAt, deviceIdentityKey]
+      [dateAfterSyncGroupRestore(leftAt, restored ?? undefined), leftAt, deviceIdentityKey]
     );
     const local = driver.queryOne<{ local_device_identity_key: string }>(
       'SELECT local_device_identity_key FROM sync_group_local_state WHERE singleton_id = 1'

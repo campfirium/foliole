@@ -1,7 +1,18 @@
 import type { DatabaseDriver } from '../../lib/core/database/driver.js';
+import { SYNC_GROUP_LOCAL_ADOPTION_KEY } from '../../lib/core/sync/syncGroupLocalAdoption.js';
 import { predatesSyncGroupMerge, SYNC_GROUP_MERGE_LEDGER_SQL } from '../../lib/core/sync/syncGroupMerge.js';
 import { SYNC_GROUP_OVERWRITE_PROGRESS_KEY } from '../../lib/core/sync/syncGroupOverwriteProgress.js';
+import {
+  SYNC_GROUP_ABANDONED_RESTORE_PROOF_SQL,
+  SYNC_GROUP_RESTORE_SOURCE_DEVICE_SQL,
+  SYNC_GROUP_RESTORE_SOURCE_REMOVALS_SQL,
+  syncGroupRestoreSourceDeparted
+} from '../../lib/core/sync/syncGroupRestoreSettlement.js';
 import type { SyncGroupDevicePayload } from '../../lib/platform/syncGroupContract.js';
+import type {
+  SyncGroupMemberStatePayload,
+  SyncGroupRemovalDecisionPayload
+} from '../../lib/platform/syncGroupMemberStateContract.js';
 import {
   compareSyncGroupRestoreEvents,
   parseSyncGroupRestoreEvent,
@@ -13,24 +24,38 @@ import { isMobileSyncPlatform } from '../../lib/platform/syncSchedulingPlatform.
 export { syncGroupRestorePeersReady };
 
 /**
- * Nothing can fetch a library from a phone, so a restore published by one never arrives and would block
- * this device forever. Settle it so ordinary sync merges instead. A half received overwrite stays
- * pending because the local library is incomplete then.
+ * Settles a restore that can no longer arrive, so ordinary sync merges instead of waiting forever: its source
+ * is a phone, which nothing can fetch a library from, or a computer that was removed or left. A half received
+ * overwrite from a departed computer is given up too; ordinary sync fills in the rest.
  */
 export function settleUnreceivableDesktopSyncGroupRestore(
-  driver: DatabaseDriver, local: SyncGroupRestoreState | null, peerDevices: SyncGroupDevicePayload[], now: string
+  driver: DatabaseDriver, local: SyncGroupRestoreState | null,
+  incoming: Pick<SyncGroupMemberStatePayload, 'devices' | 'removals'>, now: string
 ) {
-  if (!local || local.applied || driver.queryOne(
-    'SELECT 1 AS value FROM sync_group_metadata WHERE key = ?', [SYNC_GROUP_OVERWRITE_PROGRESS_KEY])) return local;
-  const source = driver.queryOne<{ platform: string }>(
-    'SELECT platform FROM sync_group_devices WHERE group_id = ? AND device_identity_key = ?',
-    [local.event.group_id, local.event.source_device_identity_key])
-    // A computer that only heard of the restore through another one has not merged the phone yet.
-    ?? peerDevices.find((device) => device.device_identity_key === local.event.source_device_identity_key);
-  if (!source || !isMobileSyncPlatform(source.platform)) return local;
+  if (!local || local.applied) return local;
+  const { event } = local;
+  const metadata = (name: string) => driver.queryOne('SELECT 1 AS value FROM sync_group_metadata WHERE key = ?', [name]);
+  const key = [event.group_id, event.source_device_identity_key];
+  const known = driver.queryAll<SyncGroupDevicePayload & Record<string, unknown>>(
+    SYNC_GROUP_RESTORE_SOURCE_DEVICE_SQL, key);
+  // A computer that only heard of the restore through another one has not merged the phone yet.
+  const source = known[0] ??
+    incoming.devices.find((device) => device.device_identity_key === event.source_device_identity_key);
+  if (source && isMobileSyncPlatform(source.platform)) {
+    if (metadata(SYNC_GROUP_OVERWRITE_PROGRESS_KEY)) return local;
+  } else {
+    // An adopting device receives from its provider, and the progress it keeps belongs to that.
+    if (metadata(SYNC_GROUP_LOCAL_ADOPTION_KEY)) return local;
+    const removals = driver.queryAll<SyncGroupRemovalDecisionPayload & Record<string, unknown>>(
+      SYNC_GROUP_RESTORE_SOURCE_REMOVALS_SQL, key);
+    if (!syncGroupRestoreSourceDeparted(event, [...known, ...incoming.devices],
+      [...removals, ...incoming.removals])) return local;
+    driver.execute('DELETE FROM sync_group_metadata WHERE key = ?', [SYNC_GROUP_OVERWRITE_PROGRESS_KEY]);
+    driver.execute(SYNC_GROUP_ABANDONED_RESTORE_PROOF_SQL, [event.group_id, event.restore_id]);
+  }
   driver.execute('UPDATE sync_group_restore_events SET applied_at = ? WHERE restore_id = ? AND applied_at IS NULL',
-    [now, local.event.restore_id]);
-  return { event: local.event, applied: true };
+    [now, event.restore_id]);
+  return { event, applied: true };
 }
 
 interface RestoreRow {

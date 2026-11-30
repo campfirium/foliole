@@ -43,14 +43,6 @@ export async function join(world: SimWorld, joiner: SimDevice, provider: SimDevi
   }
 }
 
-/** Known defect: others still wait for this computer's restore, and would wait forever once it is gone. */
-function restoreNotYetReceived(world: SimWorld, device: SimDevice) {
-  const ids = device.peer.sqlite.prepare('SELECT restore_id FROM sync_group_restore_events WHERE source_device_identity_key = ?')
-    .pluck().all(device.peer.deviceId);
-  return device.desktop && ids.some(id => world.members.some(other => !other.peer.sqlite
-    .prepare('SELECT 1 FROM sync_group_restore_events WHERE restore_id = ? AND applied_at IS NOT NULL').get(id)));
-}
-
 const listsAsLeft = (device: SimDevice, other: SimDevice) => Boolean(device.peer.sqlite.prepare(
   `SELECT 1 FROM sync_group_devices WHERE device_identity_key = ? AND state = 'left'`).get(other.peer.deviceId));
 
@@ -111,7 +103,7 @@ export async function remove(world: SimWorld, by: SimDevice, target: SimDevice) 
 export async function randomMembershipChange(world: SimWorld) {
   const [anchor, ...others] = world.devices as [SimDevice, ...SimDevice[]];
   const outside = others.filter(device => !isMember(device) && !revivesADepartedComputer(world, device));
-  const inside = others.filter(device => isMember(device) && !restoreNotYetReceived(world, device));
+  const inside = others.filter(device => isMember(device));
   const change = world.random.pick(['join', 'join', 'leave', 'remove']);
   if (change === 'join' && outside.length) {
     const providers = world.members.filter(device => device.desktop);

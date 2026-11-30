@@ -51,9 +51,13 @@ import {
   expiredPhoneComesBack, phoneOverwritesTheGroup, phoneRejoinsByOverwrite, phoneRejoinsByOverwriteOnASlowerClock,
   phoneWaitsForAComputerReceivingTheGroup,
   rejoiningPhoneBringsBackADepartedComputer, rejoinByOverwriteUndoneByAnEarlierDeparture, removedComputerMergesBack,
-  removingARestoringComputerLeavesTheGroupWaiting, secondComputerHearsOfThePhoneThroughTheFirst
+  secondComputerHearsOfThePhoneThroughTheFirst
 } from './syncSimulatorMemberScenarios.testSupport.js';
 import { sourceRemovedBeforeMergingBack } from './syncSimulatorMergeScenario.testSupport.js';
+import {
+  halfReceivedRestoreOfARemovedComputerIsFilledIn, phoneWaitingForARemovedComputerMergesInstead,
+  removingARestoringComputerMergesInstead, restoringComputerThatLeavesIsNotWaitedFor
+} from './syncSimulatorRestoreScenarios.testSupport.js';
 import { runSeed, selectedSeeds, withWorld } from './syncSimulatorRun.testSupport.js';
 import {
   movedIntoPermanentlyDeletedFolder, refusedRecordBesideGoodOnes, slowClockUndoAgainstDeletion
@@ -89,8 +93,14 @@ it('lets an expired phone back only by replacing its library', SCENARIO, scenari
 it('lets a phone that left rejoin by overwrite', SCENARIO, scenario(phoneRejoinsByOverwrite));
 it('lets a phone whose clock fell back rejoin by overwrite again', SCENARIO,
   scenario(phoneRejoinsByOverwriteOnASlowerClock));
-it('currently stays waiting after a restoring computer is removed', SCENARIO,
-  scenario(removingARestoringComputerLeavesTheGroupWaiting));
+it('merges instead of waiting when a restoring computer is removed first', SCENARIO,
+  scenario(removingARestoringComputerMergesInstead));
+it('merges instead of waiting when a restoring computer leaves first', SCENARIO,
+  scenario(restoringComputerThatLeavesIsNotWaitedFor));
+it('lets a phone merge instead of waiting for a removed computer', SCENARIO,
+  scenario(phoneWaitingForARemovedComputerMergesInstead));
+it('fills in a half received restore whose computer is removed', SCENARIO,
+  scenario(halfReceivedRestoreOfARemovedComputerIsFilledIn));
 it('currently drops a computer rejoining by overwrite when another member heard it leave', SCENARIO,
   scenario(rejoinByOverwriteUndoneByAnEarlierDeparture));
 it('currently lists a departed computer again when a phone with an old member list rejoins', SCENARIO,

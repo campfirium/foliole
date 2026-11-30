@@ -3,10 +3,8 @@ import { loadSyncGroupCoverage, loadSyncGroupLocalExpiry, mergeIncomingSyncGroup
   syncGroupMembersCurrent } from '../../../../../lib/core/sync/syncGroupCoverageStore';
 import { mergedSyncGroupDeviceMembership, SYNC_GROUP_DEVICE_MEMBERSHIP_UPDATE_SQL } from '../../../../../lib/core/sync/syncGroupDeviceMembership';
 import { completedSyncGroupAdoptionSource, loadSyncGroupLocalAdoption, syncGroupPeerAdoptionKey, SYNC_GROUP_COMPLETED_ADOPTION_KEY } from '../../../../../lib/core/sync/syncGroupLocalAdoption';
-import { loadSyncGroupOverwriteProgress } from '../../../../../lib/core/sync/syncGroupOverwriteProgress';
 import {
   loadLatestSyncGroupRestoreEvent,
-  markSyncGroupRestoreApplied,
   receiveSyncGroupRestoreEvent
 } from '../../../../../lib/core/sync/syncGroupRestoreEvents';
 import type { SyncGroupDevicePayload } from '../../../../../lib/platform/syncGroupContract';
@@ -20,7 +18,6 @@ import {
   devicePathFlavorFromCanonicalLibraryPath
 } from '../../../../../lib/platform/syncGroupUnifiedContract';
 import { CURRENT_SYNC_PROTOCOL_DESCRIPTOR } from '../../../../../lib/platform/syncProtocolContract';
-import { isMobileSyncPlatform } from '../../../../../lib/platform/syncSchedulingPlatform';
 import { runCompanionSyncWriterTask } from '../../companionSyncWriterQueue';
 import { getCompanionReadingScope } from '../reading/companionReadingScope';
 import { getIosCompanionDatabaseOwner } from '../runtime/iosCompanionDatabaseBootstrap';
@@ -29,6 +26,7 @@ import { loadVisibleCompanionExternalFolderIds, publishCompanionExternalVisibili
 import { assertCompanionPeerProofFresh, loadCompanionLocalNodeProof } from './nodeVersionCompanionPeerProof';
 import { assertIncomingProtocolCompatible, canMergeRestoreSourceMembers, companionMemberStateReady } from './syncGroupMemberStateGuards.js';
 import { loadDevices, loadRemovals, completeEligibleRemovals } from './syncGroupMemberStateReads';
+import { settleUnreceivableCompanionSyncGroupRestore } from './syncGroupRestoreSettlement';
 
 type Context = { groupId: string; localDeviceId: string };
 
@@ -72,12 +70,7 @@ async function applyMemberState(tx: DbPort, incoming: SyncGroupMemberStatePayloa
   if (incoming.restore) {
     localRestore = await receiveSyncGroupRestoreEvent(tx, incoming.restore.event);
   }
-  // Nothing can fetch a library from a phone, so another phone's restore would never arrive.
-  if (localRestore && !localRestore.applied && !await loadSyncGroupOverwriteProgress(tx) &&
-      await isMobileDevice(tx, context.groupId, localRestore.event.source_device_identity_key, incoming.devices)) {
-    await markSyncGroupRestoreApplied(tx, localRestore.event);
-    localRestore = { event: localRestore.event, applied: true };
-  }
+  localRestore = await settleUnreceivableCompanionSyncGroupRestore(tx, localRestore, incoming);
   const adoption = await loadSyncGroupLocalAdoption(tx);
   if (!adoption) await mergeIncomingSyncGroupCoverage(tx, context.groupId, incoming.coverage);
   const normalSyncReady = companionMemberStateReady(incoming, adoption, localRestore, context.localDeviceId) &&
@@ -249,13 +242,6 @@ async function hasActiveRemoval(db: DbPort, groupId: string, deviceId: string) {
   return Boolean((await db.query<DbRow>(`SELECT 1 AS value FROM sync_group_removal_decisions
     WHERE group_id = ? AND target_device_identity_key = ? AND superseded_at IS NULL LIMIT 1`,
   [groupId, deviceId]))[0]);
-}
-
-async function isMobileDevice(db: DbPort, groupId: string, deviceId: string, peerDevices: SyncGroupDevicePayload[]) {
-  const [known] = await db.query<{ platform: string }>(
-    'SELECT platform FROM sync_group_devices WHERE group_id = ? AND device_identity_key = ?', [groupId, deviceId]);
-  const device = known ?? peerDevices.find((peer) => peer.device_identity_key === deviceId);
-  return Boolean(device && isMobileSyncPlatform(device.platform));
 }
 
 async function hasSupersededRemoval(db: DbPort, groupId: string, deviceId: string) {

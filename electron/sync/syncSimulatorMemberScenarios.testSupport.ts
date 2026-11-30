@@ -135,17 +135,6 @@ export async function phoneWaitsForAComputerReceivingTheGroup(world: SimWorld) {
 // The ones below state what happens today. Each looks like a product defect; the random sequences avoid them
 // (syncSimulatorMembership.testSupport.ts). When one is fixed, turn it into the expectation of a healthy group.
 
-/** The others keep waiting for the restore of a computer that was removed before they received it. */
-export async function removingARestoringComputerLeavesTheGroupWaiting(world: SimWorld) {
-  const [source, target, phone] = world.devices as Devices;
-  await leave(world, target);
-  await join(world, target, source, 'overwrite');
-  await simRound(world, target, phone);
-  await simRound(world, phone, source);
-  await remove(world, source, target);
-  await expect(settleAll(world, true)).rejects.toThrow('not stuck');
-}
-
 /**
  * The provider registers the returning computer under its old join date, so the departure a phone passes on looks
  * current. Waiting for that computer's restore, the provider never takes its own newer report, and refuses its data.

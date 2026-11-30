@@ -64,7 +64,6 @@ to require convergence and delete its allowance — an object exemption in `sync
 
 | Defect | Random steps avoid it with |
 |---|---|
-| Removing a computer before others received its restore leaves them waiting | `restoreNotYetReceived` |
 | A computer rejoining by overwrite is dropped if another device heard it leave | `departureKnownElsewhere` |
 | A phone with an old member list lists a departed computer again | `revivesADepartedComputer` |
 

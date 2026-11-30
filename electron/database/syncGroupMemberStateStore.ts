@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { mergedSyncGroupDeviceMembership, SYNC_GROUP_DEVICE_MEMBERSHIP_UPDATE_SQL } from '../../lib/core/sync/syncGroupDeviceMembership.js';
+import { dateAfterSyncGroupRestore } from '../../lib/core/sync/syncGroupRestoreSettlement.js';
 import type { SyncGroupDevicePayload } from '../../lib/platform/syncGroupContract.js';
 import type {
   SyncGroupMemberStatePayload,
@@ -76,15 +77,19 @@ export function initiateDesktopSyncGroupDeviceRemoval(targetDeviceId: string, no
     throw new Error('sync_group_remove_target_invalid');
   }
   const driver = openDatabaseConnection().driver;
+  // The removal must read as following any restore the target published, which a slow clock would not.
+  const restore = loadDesktopSyncGroupRestoreState(driver, state.group_id)?.event;
+  const restoredAt = restore?.source_device_identity_key === targetDeviceId ? restore.restored_at : undefined;
+  const createdAt = dateAfterSyncGroupRestore(now, restoredAt);
   const existing = driver.queryOne<Row>(`SELECT decision_id FROM sync_group_removal_decisions
     WHERE group_id = ? AND target_device_identity_key = ? AND completed_at IS NULL AND superseded_at IS NULL
-    ORDER BY created_at LIMIT 1`, [state.group_id, targetDeviceId]);
+      AND created_at >= ? ORDER BY created_at LIMIT 1`, [state.group_id, targetDeviceId, restoredAt ?? '']);
   const decisionId = existing ? String(existing.decision_id) : `removal-${randomUUID()}`;
   driver.transaction(() => {
     if (!existing) driver.execute(`INSERT INTO sync_group_removal_decisions
       (group_id, decision_id, target_device_identity_key, initiated_by_device_identity_key,
        created_at, completed_at, superseded_at) VALUES (?, ?, ?, ?, ?, NULL, NULL)`,
-    [state.group_id, decisionId, targetDeviceId, state.sender_device_identity_key, now]);
+    [state.group_id, decisionId, targetDeviceId, state.sender_device_identity_key, createdAt]);
     confirm(state.group_id, decisionId, state.sender_device_identity_key, 'enforced', now);
 
 
@@ -108,7 +113,7 @@ export function applyDesktopSyncGroupMemberState(
   driver.transaction(() => {
     saveDesktopSyncGroupPeerAdoption(driver, local, incoming, now);
     const localRestore = settleUnreceivableDesktopSyncGroupRestore(driver,
-      receiveDesktopSyncGroupRestoreState(driver, incoming.group_id, incoming.restore), incoming.devices, now);
+      receiveDesktopSyncGroupRestoreState(driver, incoming.group_id, incoming.restore), incoming, now);
     // Coverage is plain fact; even a peer that may not sync yet tells this device how far the group moved.
     if (!local.adopting_from) {
       mergeDesktopSyncGroupCoverage(driver, incoming.group_id, incoming.coverage);
