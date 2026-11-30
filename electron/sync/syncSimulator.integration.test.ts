@@ -31,6 +31,7 @@ vi.mock('../../src/shared/platform/companion/runtime/iosCompanionDatabaseBootstr
 });
 vi.mock('@capacitor/core', () => ({ Capacitor: { getPlatform: () => 'android', isNativePlatform: () => true }, registerPlugin: vi.fn(() => ({})) }));
 
+import { sourceRemovedBeforeMergingBack } from './syncSimulatorMergeScenario.testSupport.js';
 import { runSeed, selectedSeeds, withWorld } from './syncSimulatorRun.testSupport.js';
 import {
   foldersMovedIntoEachOther, movedIntoPermanentlyDeletedFolder, refusedRecordBesideGoodOnes, slowClockUndoAgainstDeletion
@@ -50,6 +51,7 @@ const scenario = (body: Parameters<typeof withWorld>[2]) => () => withWorld(0, n
 
 it('keeps an undo made on a slow clock over a later deletion', SCENARIO, scenario(slowClockUndoAgainstDeletion));
 it('delivers the rest of a batch around a refused record', SCENARIO, scenario(refusedRecordBesideGoodOnes));
+it('keeps a source record a computer removed before merging back', SCENARIO, scenario(sourceRemovedBeforeMergingBack));
 // These two state known defects; once a fix lands they fail, and are then rewritten to require convergence.
 it('still cannot converge folders moved into each other', SCENARIO, scenario(foldersMovedIntoEachOther));
 it('still strands a phone note moved into a deleted folder', SCENARIO, scenario(movedIntoPermanentlyDeletedFolder));

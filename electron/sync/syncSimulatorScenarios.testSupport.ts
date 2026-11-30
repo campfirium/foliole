@@ -63,7 +63,7 @@ export async function movedIntoPermanentlyDeletedFolder(world: SimWorld) {
   let at = world.at(target);
   const subtree = ['sim-f1', 'sim-t1', 'sim-t2'];
   await actionsFor(target).trash(subtree, at);
-  at = world.at(target);
+  world.at(target);
   await actionsFor(target).purge(subtree);
   at = world.at(phone);
   await actionsFor(phone).move(node(phone, 'sim-i2'), 'sim-f1', at);
