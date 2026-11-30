@@ -46,6 +46,6 @@ it('keeps fractional elapsed time across midnight for early and overdue reviews'
 
 it('labels every new review as FSRS7 without rewriting historical settings', () => {
   const saved = { ...DEFAULT_REVIEW_SCHEDULER_SETTINGS, algorithm: 'ts-fsrs@5.4.2 using FSRS-6.0' };
-  expect(getReviewSchedulerVersion(saved)).toMatch(/^ts-fsrs@6\.0\.0 using FSRS-7\.0\|/);
+  expect(getReviewSchedulerVersion(saved)).toMatch(/^ts-fsrs@6\.0\.1 using FSRS-7\.0\|/);
   expect(saved.algorithm).toBe('ts-fsrs@5.4.2 using FSRS-6.0');
 });
