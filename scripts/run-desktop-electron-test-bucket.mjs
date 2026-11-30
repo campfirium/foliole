@@ -26,7 +26,8 @@ export const DESKTOP_ELECTRON_SHARDS = [
 const HEAVY_SYNC_TESTS = [
   'electron/sync/desktopRequestSyncLargeOverwrite.integration.test.ts',
   'electron/sync/desktopFramedSyncCompleteInventory.integration.test.ts',
-  'electron/sync/desktopRequestSyncScale.integration.test.ts'
+  'electron/sync/desktopRequestSyncScale.integration.test.ts',
+  'electron/sync/syncEdgeLibrary.integration.test.ts'
 ];
 const SINGLE_FILE_IMPORT_BUCKETS = new Set([
   'electron/import/importManagerSettings.test.ts',

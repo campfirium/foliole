@@ -14,7 +14,8 @@ export function readUpgradeScaleManifest() {
   return JSON.parse(readFileSync(path.join(FIXTURE_ROOT, 'manifest.json'), 'utf8')) as UpgradeScaleManifest;
 }
 
-function copyExpanded(source: string, destination: string) {
+/** Copy a frozen library tree, expanding `.db.gz` files. */
+export function copyExpanded(source: string, destination: string) {
   mkdirSync(destination, { recursive: true });
   for (const entry of readdirSync(source)) {
     const from = path.join(source, entry);
