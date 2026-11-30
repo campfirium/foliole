@@ -24,6 +24,7 @@ vi.mock('./CompanionReadableArticleSurface', () => ({
   }
 }));
 vi.mock('./companionWorkspaceSyncEndpoint', () => ({
+  resolveCompanionSyncDiscoveryHint: () => null,
   resolveCompanionWorkspaceSyncEndpoint: () => null
 }));
 

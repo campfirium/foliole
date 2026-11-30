@@ -13,7 +13,8 @@ const runtime = vi.hoisted(() => ({
   flow: vi.fn()
 }));
 vi.mock('../shared/platform/companionWorkspaceRuntimeRepository', () => ({
-  isAvailableNativeCompanionRuntime: () => true
+  isAvailableNativeCompanionRuntime: () => true,
+  isNativeCompanionNetworkRuntime: () => true
 }));
 vi.mock('../shared/platform/companion/runtime/iosCompanionDatabaseBootstrap', () => ({
   getIosCompanionDatabaseOwner: () => ({ read: async () => runtime.adoption })
