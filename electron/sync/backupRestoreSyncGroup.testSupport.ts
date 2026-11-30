@@ -84,12 +84,22 @@ function terminate(child: ChildProcess) {
   });
 }
 
+/**
+ * Completes a join the way the settings page does: a first round that ends pending, for example because its
+ * attachment work gave way to a queued round, is completed again. A join that stays pending still fails.
+ */
 export async function completeJoinWithDiagnostics(
   applicant: ReturnType<typeof startRestoreFixture>, provider: ReturnType<typeof startRestoreFixture>
 ) {
-  try { return await applicant.send('joinComplete'); }
-  catch (error) {
-    console.error('[provider-join-failure]', await provider.send('syncActivity').catch(String));
-    throw error;
+  const deadline = Date.now() + 20_000;
+  for (;;) {
+    try { return await applicant.send('joinComplete'); }
+    catch (error) {
+      if (!String(error).includes('sync_group_sync_incomplete') || Date.now() >= deadline) {
+        console.error('[provider-join-failure]', await provider.send('syncActivity').catch(String));
+        throw error;
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
   }
 }

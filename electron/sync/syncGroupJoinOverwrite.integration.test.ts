@@ -168,6 +168,22 @@ it.each([false, true])('uses group data to replace local data with an empty prov
   }
 });
 
+it('completes on the next attempt after a first round that left attachment work pending', { meta: { calibratedMs: 90000 } }, async () => {
+  const { peers } = await setup(false);
+  const [joining, provider] = workers;
+  // A seed without an id references an image, so the first round always has attachment work left.
+  await provider!.send('seed', { content: 'Received group body' });
+  await joining!.send('leave');
+  await provider!.send('joinProviderEnable');
+  const request = await joining!.send('joinRequest', { origin: peers[1]!.origin, mode: 'use-group' }) as unknown as {
+    join_request: { request_id: string }
+  };
+  await provider!.send('joinAccept', { requestId: request.join_request.request_id });
+  await expect(joining!.send('joinWhileDataWaits')).rejects.toThrow('sync_group_sync_incomplete');
+  await joining!.send('joinComplete');
+  expect((await joining!.send('snapshot')).library.nodesById['topic']?.content).toContain('Received group body');
+});
+
 async function assertOfflineCatchup(script: string, groupId: string, peer: Awaited<ReturnType<ReturnType<typeof startRestoreFixture>['send']>>, restoreId: string) {
   const returning = startRestoreFixture(script, path.join(root, 'Offline'), await port());
   workers.push(returning);
@@ -193,7 +209,7 @@ it('joins with running import monitors and resumes settings reads after receivin
     join_request: { request_id: string }
   };
   await provider!.send('joinAccept', { requestId: request.join_request.request_id });
-  await joining!.send('joinComplete');
+  await completeJoinWithDiagnostics(joining!, provider!);
   await joining!.send('refreshImportMonitor');
   const received = await joining!.send('snapshot');
   expect(received.library.nodesById['old-local']).toBeUndefined();

@@ -1,5 +1,6 @@
 import { channel } from 'node:diagnostics_channel';
 
+import { waitForAttachmentWorkYield } from '../../lib/core/sync/attachmentWorkBudget.js';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { openDatabaseConnection } from '../database/connection.js';
 
@@ -49,6 +50,13 @@ export async function completeJoinAcrossTransactionHandoff(complete: () => Promi
   release.resolve();
   try { return await completion; }
   finally { await Promise.all([first, next]); }
+}
+
+/** Data work stays queued, so the first round's attachment stage gives way before it can finish. */
+export async function completeJoinWhileDataWaits(complete: () => Promise<unknown>) {
+  const release = waitForAttachmentWorkYield();
+  try { return await complete(); }
+  finally { release(); }
 }
 
 function deferred() {

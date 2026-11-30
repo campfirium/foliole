@@ -24,7 +24,7 @@ import { handleSyncGroupCommand } from '../ipc/syncGroupCommands.js';
 
 import { windowEvents } from './backupRestoreSyncGroup.electron.fixture.js';
 import { appendRestoreFacts, deletePausedNode, restoreFactsSnapshot, safetySnapshotFacts } from './backupRestoreSyncGroup.facts.fixture.js';
-import { completeJoinAcrossTransactionHandoff, postJoinDuringTransaction } from './contendedJoin.fixture.js';
+import { completeJoinAcrossTransactionHandoff, completeJoinWhileDataWaits, postJoinDuringTransaction } from './contendedJoin.fixture.js';
 import { awaitSyncIdle, holdSyncRound, reopenAfterSyncStops, runWithHeldSyncRound, startContendedSync } from './contendedSync.fixture.js';
 import { resumeDesktopCompanionSync, enableDesktopCompanionSync } from './desktopCompanionSyncParticipation.js';
 import { loadDesktopCompanionSyncParticipation } from './desktopCompanionSyncPreference.js';
@@ -122,6 +122,7 @@ async function runJoinFixture(action: string, args: Record<string, unknown>) {
   if (action === 'joinComplete') return handleSyncGroupCommand(NATIVE_COMMANDS.completeSyncGroupJoin, {});
   if (action === 'joinCompleteAcrossTransactionHandoff') return completeJoinAcrossTransactionHandoff(completeDesktopSyncGroupJoin);
   if (action === 'postJoinDuringTransaction') return postJoinDuringTransaction(origin, args.input);
+  if (action === 'joinWhileDataWaits') return completeJoinWhileDataWaits(async () => handleSyncGroupCommand(NATIVE_COMMANDS.completeSyncGroupJoin, {}));
   if (action === 'joinBusy') return completeJoinWithBusyRound();
   if (action === 'joinAwaitSyncIdle') return awaitSyncIdle();
   if (action === 'joinProviderEnable') {
@@ -173,7 +174,7 @@ async function runRemovalFixture(action: string, args: Record<string, unknown>) 
 
 async function run(action: string, args: Record<string, unknown>) {
   if (['initLocal', 'pendingRestore', 'joinRequest', 'joinAccept', 'joinReject', 'joinComplete',
-    'joinProviderEnable', 'joinOverview', 'joinInterrupt', 'joinBusy',
+    'joinProviderEnable', 'joinOverview', 'joinInterrupt', 'joinBusy', 'joinWhileDataWaits',
     'startImportMonitor', 'refreshImportMonitor', 'postJoinDuringTransaction', 'joinCompleteAcrossTransactionHandoff', 'joinAwaitSyncIdle'].includes(action)) {
     return runJoinFixture(action, args);
   }
