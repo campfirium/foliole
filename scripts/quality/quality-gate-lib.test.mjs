@@ -140,6 +140,20 @@ describe('quality-gate-lib.sh', () => {
     expect(result.stdout.trim().split('\n')).toEqual(['3145728', '3145728', '123']);
   });
 
+  it('budgets the companion bundler during android sync only', async () => {
+    const result = await runBash([
+      `source "${QUALITY_GATE_LIB}"`,
+      'unset QUALITY_GATE_MAX_RSS_KB QUALITY_GATE_ANDROID_SYNC_MAX_RSS_KB',
+      'printf "%s\\n" "$(resolve_quality_gate_limit android:sync max_rss_kb)"',
+      'printf "%s\\n" "$(resolve_quality_gate_limit android:host:test max_rss_kb)"',
+      'QUALITY_GATE_ANDROID_SYNC_MAX_RSS_KB=123',
+      'printf "%s\\n" "$(resolve_quality_gate_limit android:sync max_rss_kb)"'
+    ].join('\n'), REPO_ROOT);
+
+    expect(result.code).toBe(0);
+    expect(result.stdout.trim().split('\n')).toEqual(['2621440', '2097152', '123']);
+  });
+
   it('does not apply default outer timeouts to large test buckets', async () => {
     const result = await runBash(
       [

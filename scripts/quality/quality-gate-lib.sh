@@ -71,6 +71,10 @@ resolve_quality_gate_limit() {
           # Leave room above the 2 GiB V8 heap for Node, native allocations and npm.
           default_rss_kb=3145728
           ;;
+        android:sync)
+          # The companion Vite build keeps most of this resident in native bundler memory.
+          default_rss_kb=2621440
+          ;;
       esac
       fallback="${QUALITY_GATE_MAX_RSS_KB:-${default_rss_kb}}"
       ;;
