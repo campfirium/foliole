@@ -39,11 +39,35 @@ function getSnapshot() {
   return current;
 }
 
-/** Android clears WebView's own selection menu while the app toolbar owns reading selections. */
+const TEXT_EDITOR_SELECTOR = 'input, textarea, [contenteditable="true"]';
+
+/**
+ * Native hosts clear the system selection menu while the app toolbar owns reading selections.
+ * Android detects text editors itself; iPhone cannot, so focus is reported from here.
+ */
 function syncNativeSelectionMenu(toolbarEnabled: boolean) {
-  if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') return;
-  void nativeSelectionMenu.setNativeSelectionMenu({ enabled: !toolbarEnabled }).catch((error: unknown) => logRuntimeError(
-    'Native selection menu update failed', { area: 'native', action: 'selection-menu-update', error }));
+  if (!Capacitor.isNativePlatform()) return () => {};
+  let sent: boolean | null = null;
+  const send = (enabled: boolean) => {
+    if (enabled === sent) return;
+    sent = enabled;
+    void nativeSelectionMenu.setNativeSelectionMenu({ enabled }).catch((error: unknown) => logRuntimeError(
+      'Native selection menu update failed', { area: 'native', action: 'selection-menu-update', error }));
+  };
+  if (Capacitor.getPlatform() !== 'ios') {
+    send(!toolbarEnabled);
+    return () => {};
+  }
+  const sync = () => send(!toolbarEnabled || Boolean(document.activeElement?.closest(TEXT_EDITOR_SELECTOR)));
+  // focusout fires before the next element takes focus, so read it a task later.
+  const syncAfterBlur = () => { window.setTimeout(sync); };
+  document.addEventListener('focusin', sync);
+  document.addEventListener('focusout', syncAfterBlur);
+  sync();
+  return () => {
+    document.removeEventListener('focusin', sync);
+    document.removeEventListener('focusout', syncAfterBlur);
+  };
 }
 
 function applyAppearance(value: CompanionToolbarAppearance) {
@@ -73,5 +97,5 @@ export function useCompanionToolbarAppearance() {
 export function useApplyCompanionToolbarAppearance() {
   const value = useCompanionToolbarAppearance();
   useLayoutEffect(() => { applyAppearance(value); }, [value]);
-  useLayoutEffect(() => { syncNativeSelectionMenu(value.selectionToolbarEnabled); }, [value.selectionToolbarEnabled]);
+  useLayoutEffect(() => syncNativeSelectionMenu(value.selectionToolbarEnabled), [value.selectionToolbarEnabled]);
 }

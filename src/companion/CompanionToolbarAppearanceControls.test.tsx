@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { APP_SETTINGS_STORAGE_KEYS } from '../shared/config/appSettings';
@@ -7,12 +7,14 @@ import { updateCompanionToolbarAppearance, useApplyCompanionToolbarAppearance } 
 import { CompanionImageFocusTransparencyControl, CompanionToolbarAppearanceControls } from './CompanionToolbarAppearanceControls';
 
 const nativeMenu = vi.hoisted(() => ({ setNativeSelectionMenu: vi.fn(() => Promise.resolve()) }));
+const host = vi.hoisted(() => ({ platform: 'android' }));
 vi.mock('@capacitor/core', () => ({
-  Capacitor: { getPlatform: () => 'android', isNativePlatform: () => true },
+  Capacitor: { getPlatform: () => host.platform, isNativePlatform: () => true },
   registerPlugin: () => nativeMenu
 }));
 
 beforeEach(() => {
+  host.platform = 'android';
   updateCompanionToolbarAppearance({ selectionToolbarEnabled: true, selectionToolbarOpacityPercent: 100, imageFocusTransparencyPercent: 50 });
   nativeMenu.setNativeSelectionMenu.mockClear();
 });
@@ -31,6 +33,16 @@ it('hides the app selection toolbar, hands Android selection back to the system 
   expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.selectionToolbarEnabled)).toBe('false');
   expect(nativeMenu.setNativeSelectionMenu).toHaveBeenLastCalledWith({ enabled: true });
   expect(screen.getByRole('slider', { name: 'Floating toolbar opacity' })).toBeDisabled();
+});
+
+it('keeps the iPhone system selection menu for text editors only while the app toolbar is on', async () => {
+  host.platform = 'ios';
+  render(<><Harness /><textarea aria-label="draft" /></>);
+  expect(nativeMenu.setNativeSelectionMenu).toHaveBeenLastCalledWith({ enabled: false });
+  screen.getByRole('textbox', { name: 'draft' }).focus();
+  expect(nativeMenu.setNativeSelectionMenu).toHaveBeenLastCalledWith({ enabled: true });
+  screen.getByRole('textbox', { name: 'draft' }).blur();
+  await waitFor(() => expect(nativeMenu.setNativeSelectionMenu).toHaveBeenLastCalledWith({ enabled: false }));
 });
 
 it('applies toolbar opacity and image focus transparency through the shared desktop keys', () => {

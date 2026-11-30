@@ -1,11 +1,29 @@
 import Capacitor
+import UIKit
+import WebKit
 #if FOLIOLE_IOS_BRIDGE_ACCEPTANCE && targetEnvironment(simulator)
 import Foundation
-import WebKit
 #endif
+
+final class FolioleCompanionWebView: WKWebView {
+    // The renderer turns this on for text editors, or when the app's reading selection toolbar is off.
+    var nativeSelectionMenuEnabled = false
+
+    override func buildMenu(with builder: UIMenuBuilder) {
+        super.buildMenu(with: builder)
+        // The main menu keeps hardware keyboard shortcuts; only the selection popup is cleared.
+        if !nativeSelectionMenuEnabled && builder.system != .main {
+            builder.replaceChildren(ofMenu: .root) { _ in [] }
+        }
+    }
+}
 
 final class FolioleBridgeViewController: CAPBridgeViewController {
     private var framedLifecycle: FolioleFramedSyncWebViewLifecycle?
+
+    override func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
+        FolioleCompanionWebView(frame: frame, configuration: configuration)
+    }
 
     override func capacitorDidLoad() {
         // Registered first so an interrupted library swap finishes before anything touches the library.

@@ -9,8 +9,24 @@ public class FolioleCompanionBootstrapPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "loadBootstrap", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "writeClipboardText", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "readClipboardText", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "readClipboardText", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setNativeSelectionMenu", returnType: CAPPluginReturnPromise)
     ]
+
+    @objc func setNativeSelectionMenu(_ call: CAPPluginCall) {
+        guard let enabled = call.getBool("enabled") else {
+            call.reject("Native selection menu state is required.")
+            return
+        }
+        DispatchQueue.main.async {
+            guard let webView = self.bridge?.webView as? FolioleCompanionWebView else {
+                call.reject("The reading view is unavailable.")
+                return
+            }
+            webView.nativeSelectionMenuEnabled = enabled
+            call.resolve()
+        }
+    }
 
     @objc func writeClipboardText(_ call: CAPPluginCall) {
         guard let text = call.getString("text") else {
