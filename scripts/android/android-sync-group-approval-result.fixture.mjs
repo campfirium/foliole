@@ -80,6 +80,7 @@ class FolioleCompanionJoinRequestProvider {
     if (!ApprovalFixture.registered) throw new AssertionError("accept before registration");
     accepted = true; var result = new JSObject(); result.put("encrypted_group_info", "sealed"); return result;
   }
+  JSObject accept(String id,long now,String readwiseRekey) { return accept(id, now); }
   void reject(String id,long now) {} JSONArray pending(long now) { return new JSONArray(); }
 }
 class FolioleCompanionJoinRequest {

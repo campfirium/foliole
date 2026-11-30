@@ -43,7 +43,7 @@ public final class FolioleCompanionFramedSyncSchedulingTest {
                 }
                 @Override public Integer getInt(String name) { return null; }
                 @Override public com.getcapacitor.JSObject getObject(String name) { return null; }
-                @Override public void reject(String message, Exception error) {
+                @Override public void reject(String message, String code, Exception error) {
                     rejectionThread.set(Thread.currentThread());
                     completed.countDown();
                 }
