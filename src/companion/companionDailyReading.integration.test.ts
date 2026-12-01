@@ -187,7 +187,8 @@ it('Dismiss releases the related sequential topic and restores both facts with p
   expect((await snapshot()).nodesById[second]!.reading!.state).toBe('active');
 });
 
-it.each(['locked', 'active', 'new'] as const)('puts the %s next chapter before the existing queue and resumes its order', async state => {
+it.each([['read', 'locked'], ['read', 'active'], ['read', 'new'], ['dismiss', 'locked']] as const)(
+  '%s puts the %s next chapter before the existing queue and resumes its order', async (action, state) => {
   const first = session.currentNodeId!;
   const originalNext = nextPersistedTopic();
   if (state === 'active') {
@@ -210,18 +211,24 @@ it.each(['locked', 'active', 'new'] as const)('puts the %s next chapter before t
   if (state === 'new') library.database.prepare('DELETE FROM daily_flow_entries WHERE node_id=?').run(second);
   session = (await openCompanionDailyFlow({ now, mode: 'recommended', preferredNodeId: first })).session;
   const { getCompanionReadIntents } = await import('../shared/platform/companion/runtime/companionReadIntents');
-  const engine = await getCompanionReadIntents();
-  const accepted = await engine.accept({ session, now, mode: 'recommended', historyKey: key,
-    snapshot: await snapshot(), nextTopicId: second });
-  expect(accepted.session.currentNodeId).toBe(second);
+  const accepted = action === 'read'
+    ? (await (await getCompanionReadIntents()).accept({ session, now, mode: 'recommended', historyKey: key,
+      snapshot: await snapshot(), nextTopicId: second })).session
+    : (await persistFlowMutation({ action, nodeId: first, now, nextTopicId: second,
+      snapshot: await snapshot(), history: { key, mode: 'recommended', session } })).session!;
+  expect(accepted.currentNodeId).toBe(second);
+  const handled = (await snapshot()).nodesById[first]!.reading!.state;
+  expect(handled).toBe(action === 'dismiss' ? 'dismissed' : 'active');
   expect((await snapshot()).nodesById[second]!.reading?.state).toBe('active');
   await reopen();
   session = (await openCompanionDailyFlow({ now, mode: 'recommended' })).session;
   expect(session.currentNodeId).toBe(second);
   session = (await replayCompanionFlowHistory(key, 'undo', session))!;
   expect(session.currentNodeId).toBe(first);
+  if (action === 'dismiss') expect((await snapshot()).nodesById[second]!.reading!.state).toBe('locked');
   session = (await replayCompanionFlowHistory(key, 'redo', session))!;
   expect(session.currentNodeId).toBe(second);
+  expect((await snapshot()).nodesById[first]!.reading!.state).toBe(handled);
   session = (await act('read')).session!;
   expect(session.currentNodeId).toBe(originalNext);
 });

@@ -8,6 +8,8 @@
   "companion.reading.outline": "Esboço",
   "companion.reading.more": "Mais ações de leitura",
   "companion.reading.nextTopic": "Próximo tópico",
+  "companion.reading.readNextTopic": "Read & Próximo tópico",
+  "companion.reading.dismissNextTopic": "Dismiss & Próximo tópico",
   "companion.reading.nextTopicError": "Conclua ou tente novamente a alteração atual antes de continuar.",
   "companion.reading.editTopic": "Editar tópico",
   "companion.reading.cancelEditing": "Cancelar",

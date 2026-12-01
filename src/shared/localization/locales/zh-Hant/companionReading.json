@@ -9,6 +9,8 @@
   "companion.reading.more": "更多讀書行動",
   "companion.reading.previousTopic": "上一個主題",
   "companion.reading.nextTopic": "下一個主題",
+  "companion.reading.readNextTopic": "Read & 下一個主題",
+  "companion.reading.dismissNextTopic": "Dismiss & 下一個主題",
   "companion.reading.nextTopicError": "請先完成或重試目前的變更，再繼續。",
   "companion.reading.editTopic": "編輯主題",
   "companion.reading.cancelEditing": "取消",

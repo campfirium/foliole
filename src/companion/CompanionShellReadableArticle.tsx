@@ -149,9 +149,8 @@ function ShellReader(props: ShellReadableArticleProps) {
       props.onSelectBreadcrumbNode ?? props.surface.handleSelectBrowseNode)} /> : null;
   const footer = props.flow ? <FlowFooter surface={props.surface} /> : <TopicNavigationFooter navigation={navigation} />;
   if (!props.surface.readableArticle) return <CompanionReviewLoading header={header} footer={footer} />;
-  const activity = props.surface.readingActivity;
-  const nodeId = props.surface.readableArticle.nodeId;
-  const node = props.workspaceSync.state.workspace_snapshot?.nodesById[nodeId];
+  const activity = props.surface.readingActivity, nodeId = props.surface.readableArticle.nodeId;
+  const node = snapshot?.nodesById[nodeId];
   const answer = props.flow
     ? props.surface.isAnswerRevealed ? props.surface.effectiveReviewSession.currentCard?.reveal ?? '' : null
     : node?.kind === 'item' ? props.surface.readableArticle.reveal ?? '' : null;
@@ -175,7 +174,8 @@ function ShellReader(props: ShellReadableArticleProps) {
       endOfArticleAction={!props.surface.diveFlow && nextTopicId && nodeId === flowTopicId && canContinueToNext(props.surface.readableArticle) ? (
         <CompanionFlowNextTopicFooter nodeId={nodeId}
           disabled={props.surface.isSubmittingReadingAction || props.surface.historyRefreshPending}
-          onContinue={() => void props.surface.handleReadReviewTopic(true, nextTopicId)} />
+          onRead={() => void props.surface.handleReadReviewTopic(true, nextTopicId)}
+          onDismiss={() => void props.surface.handleDismissToNextTopic(nextTopicId)} />
       ) : null}
       onAttachmentResourceSynced={() => continueCompanionAttachmentResourceSync(props.workspaceSync)}
       onExit={props.flow || props.surface.isFlowBrowsing ? () => props.surface.handleTabAction('recent') : props.onExit}

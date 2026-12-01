@@ -8,6 +8,8 @@
   "companion.reading.outline": "Gliederung",
   "companion.reading.more": "Weitere Leseaktionen",
   "companion.reading.nextTopic": "Nächstes Thema",
+  "companion.reading.readNextTopic": "Read & Nächstes Thema",
+  "companion.reading.dismissNextTopic": "Dismiss & Nächstes Thema",
   "companion.reading.nextTopicError": "Schließen Sie die aktuelle Änderung ab oder wiederholen Sie sie, bevor Sie fortfahren.",
   "companion.reading.editTopic": "Thema bearbeiten",
   "companion.reading.cancelEditing": "Abbrechen",

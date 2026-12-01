@@ -228,7 +228,7 @@ for (const viewport of [{ width: 375, height: 812 }, { width: 640, height: 360 }
   test(`reaches the next topic after the Flow body at ${viewport.width}×${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await openReader(page, true, false, true);
-    const next = page.getByRole('button', { name: 'Next topic' });
+    const next = page.getByRole('button', { name: 'Read & Next Topic' });
     await expect(next).not.toBeInViewport();
     const surface = page.locator('[data-companion-reading-surface]');
     await expect.poll(async () => {

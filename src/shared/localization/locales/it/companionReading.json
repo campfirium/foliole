@@ -8,6 +8,8 @@
   "companion.reading.outline": "Contorno",
   "companion.reading.more": "Altre azioni di lettura",
   "companion.reading.nextTopic": "Argomento successivo",
+  "companion.reading.readNextTopic": "Read & Argomento successivo",
+  "companion.reading.dismissNextTopic": "Dismiss & Argomento successivo",
   "companion.reading.nextTopicError": "Completa o riprova la modifica corrente prima di continuare.",
   "companion.reading.editTopic": "Modifica argomento",
   "companion.reading.cancelEditing": "Annulla",

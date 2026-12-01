@@ -41,7 +41,7 @@ export async function loadCompanionFlowHistory(key: string) {
 export { loadCompanionFlowHistoryAvailability } from './companionHistoryAvailability';
 
 export function commitCompanionFlowHistory(args: {
-  key: string; mode: ReviewSessionMode; entry: FlowHistoryEntry; reviewLog?: NativeSyncReviewLogDraft; completedReviewDay?: string;
+  key: string; mode: ReviewSessionMode; entry: FlowHistoryEntry; reviewLog?: NativeSyncReviewLogDraft; completedReviewDay?: string; nextReadingNodeId?: string;
 }, timing?: FlowTiming) {
   return runCompanionHistoryMutation(async db => {
     if (args.entry.beforeContext.reviewSession.daily) return commitCompanionDailyHistory(db, args, timing);

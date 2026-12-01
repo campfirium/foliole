@@ -1,5 +1,6 @@
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
 import { timeFlow, type FlowTiming } from '../../lib/core/flow/flowTiming';
+import { findNextSequentialReadingTopic } from '../../lib/core/review/sequentialReadingNextTopic';
 import { toNodeReviewProfile } from '../features/review/model/reviewTypes';
 import type { ReviewGrade } from '../features/review/model/reviewTypes';
 import { getCurrentReviewSchedulerSettings } from '../features/settings/model/reviewSchedulerSettings';
@@ -7,6 +8,7 @@ import { applyCompanionFlowReceipt } from '../shared/platform/companion/runtime/
 import { commitCompanionFlowHistory } from '../shared/platform/companion/runtime/companionFlowHistory';
 import { patchWorkspaceRecord } from '../shared/workspaceRecordPatch';
 import { isReviewProfileDue } from '../store/reviewQueuePlannerTime';
+import { buildContinuedReading } from '../store/workspaceContinuedReading';
 import { isWorkspacePartialPersistenceError } from '../store/workspacePersistenceFailure';
 import type { ReviewSessionState } from '../store/workspaceStoreTypes';
 
@@ -37,6 +39,7 @@ export async function persistFlowMutation(args: {
   nodeId: string; now: string; grade?: ReviewGrade;
   history?: CompanionFlowHistoryContext;
   releaseSequentialReading?: boolean;
+  nextTopicId?: string;
 }, timing?: FlowTiming): Promise<FlowMutation> {
   if (args.action === 'grade') {
     const result = await gradeCompanionReviewCard({ ...args, grade: args.grade! });
@@ -58,12 +61,15 @@ export async function persistFlowMutation(args: {
     : args.action === 'later' ? postponeCompanionReviewTopic : dismissCompanionReviewTopic;
   const snapshot = args.history?.session.daily && args.action !== 'dismiss' && !args.releaseSequentialReading
     ? scopeReadingCalculation(args.snapshot, args.nodeId) : args.snapshot;
-  const result = apply({ ...args, snapshot });
-  if (!result) throw new Error('The current topic is no longer available.');
+  const applied = apply({ ...args, snapshot });
+  if (!applied) throw new Error('The current topic is no longer available.');
+  const nextTopicId = args.action === 'dismiss' ? args.nextTopicId : undefined;
+  const result = nextTopicId ? continueToNextTopic(applied, args, nextTopicId) : applied;
   if (args.history) {
     const saved = await commitCompanionFlowHistory({ key: args.history.key, mode: args.history.mode,
       entry: createCompanionFlowHistoryEntry({ ...args, before: args.snapshot, after: result.snapshot,
         relatedNodeIds: result.syncNodeIds, history: args.history }),
+      ...(nextTopicId ? { nextReadingNodeId: nextTopicId } : {}),
       ...(args.action === 'read' ? { completedReviewDay: completedFlowReviewDay(result.snapshot, args.nodeId) } : {}) }, timing);
     if (typeof saved === 'object' && 'session' in saved) {
       await timeFlow(timing, 'receipt', () => applyCompanionFlowReceipt(saved, args.snapshot));
@@ -87,6 +93,21 @@ export async function persistFlowMutation(args: {
     if (!isWorkspacePartialPersistenceError(error)) throw error;
     return { ...args, snapshot: result.snapshot, partial: true, targetConfirmed: false };
   }
+}
+
+// Dismiss & Next Topic: the chosen target is due now, in the same write as the Dismiss.
+function continueToNextTopic(applied: { snapshot: WorkspaceSnapshot; syncNodeIds: string[] },
+  args: { snapshot: WorkspaceSnapshot; nodeId: string; now: string; history?: CompanionFlowHistoryContext }, nextTopicId: string) {
+  const node = applied.snapshot.nodesById[nextTopicId];
+  if (!args.history || !node || findNextSequentialReadingTopic({ ...args.snapshot, currentNodeId: args.nodeId }) !== nextTopicId) {
+    throw new Error('The next topic is no longer available.');
+  }
+  const reading = buildContinuedReading({ node, now: args.now,
+    defaultPriority: getCurrentReviewSchedulerSettings().pushQueue.defaultPriority });
+  return {
+    snapshot: { ...applied.snapshot, nodesById: { ...applied.snapshot.nodesById, [nextTopicId]: { ...node, reading } } },
+    syncNodeIds: [...new Set([...applied.syncNodeIds, nextTopicId])]
+  };
 }
 
 // Reading schedule inheritance needs only the current node and its ancestors.

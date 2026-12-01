@@ -9,6 +9,8 @@
   "companion.reading.more": "Больше действий при чтении",
   "companion.reading.previousTopic": "Предыдущая тема",
   "companion.reading.nextTopic": "Следующая тема",
+  "companion.reading.readNextTopic": "Read & Следующая тема",
+  "companion.reading.dismissNextTopic": "Dismiss & Следующая тема",
   "companion.reading.nextTopicError": "Прежде чем продолжить, завершите или повторите текущее изменение.",
   "companion.reading.editTopic": "Изменить тему",
   "companion.reading.cancelEditing": "Отмена",

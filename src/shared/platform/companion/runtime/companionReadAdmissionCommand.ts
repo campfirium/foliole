@@ -3,8 +3,9 @@ import type { DailyFlowLearningSnapshot } from '../../../../../lib/core/flow/dai
 import { scopedDailyLearningSnapshot } from '../../../../../lib/core/flow/dailyFlowGrade';
 import type { DailyFlowSession } from '../../../../../lib/core/flow/dailyFlowSession';
 import type { ReadIntent } from '../../../../../lib/core/flow/readIntentJournal';
-import { buildSequentialReadingReadPatch, createReadingWithState } from '../../../../../lib/core/review/sequentialReading';
+import { buildSequentialReadingReadPatch } from '../../../../../lib/core/review/sequentialReading';
 import { findNextSequentialReadingTopic } from '../../../../../lib/core/review/sequentialReadingNextTopic';
+import { buildContinuedReading } from '../../../../store/workspaceContinuedReading';
 import { companionWorkspaceSnapshots } from '../companionWorkspaceSnapshotStore';
 
 import type { CapacitorCompanionDatabaseOwner } from './capacitorCompanionDatabaseOwner';
@@ -25,8 +26,7 @@ export async function prepareAdmittedRead(owner: CapacitorCompanionDatabaseOwner
     throw new Error('The next topic is no longer available.');
   }
   const changes = next ? [{ nodeId: next.id, beforeReading: next.reading ?? null,
-    afterReading: { ...createReadingWithState({ node: next, defaultPriority: intent.settings.pushQueue.defaultPriority,
-      now: intent.now, state: 'active' }), nextAt: next.reading && next.reading.nextAt < intent.now ? next.reading.nextAt : intent.now } }]
+    afterReading: buildContinuedReading({ node: next, defaultPriority: intent.settings.pushQueue.defaultPriority, now: intent.now }) }]
     : related ? related.changes : [];
   const prepared = buildReadIntentCommand(intent, session, snapshot, changes);
   if (prepared && nextTopicId) prepared.command.nextReadingNodeId = nextTopicId;

@@ -69,7 +69,7 @@ export function useCompanionSurfaceActions(args: CompanionSurfaceActionArgs) {
       const admitted = action === 'read' && !pending.current
         ? await admitRead(token, releaseSequentialReading, nextTopicId, timing) : false;
       status = admitted || (action === 'read' && !pending.current && nextTopicId ? 'cancelled'
-        : await submitPreparedAction(args, { token, action, grade, releaseSequentialReading }, pending,
+        : await submitPreparedAction(args, { token, action, grade, releaseSequentialReading, nextTopicId }, pending,
           () => latest.current.active, setReadingError, timing));
     } catch (error) {
       status = presentFlowActionError(error, action, setReadingError, setReviewError);
@@ -89,6 +89,7 @@ export function useCompanionSurfaceActions(args: CompanionSurfaceActionArgs) {
     handleReadReviewTopic: (atContentEnd = false, nextTopicId?: string) => submit('read', undefined, atContentEnd, nextTopicId),
     handlePostponeReviewTopic: () => submit('later'),
     handleDismissReviewTopic: () => submit('dismiss'),
+    handleDismissToNextTopic: (nextTopicId: string) => submit('dismiss', undefined, true, nextTopicId),
     handleSoonReviewTopic: () => submit('soon'),
     isSubmittingGrade: busy, isSubmittingReadingAction: busy,
     readingError, reviewError, setReadingError, setReviewError
@@ -107,10 +108,10 @@ function presentFlowActionError(error: unknown, action: FlowAction, setReadingEr
 }
 
 async function submitPreparedAction(args: CompanionSurfaceActionArgs,
-  input: { token: Token; action: FlowAction; grade: ReviewGrade | undefined; releaseSequentialReading: boolean },
+  input: { token: Token; action: FlowAction; grade: ReviewGrade | undefined; releaseSequentialReading: boolean; nextTopicId: string | undefined },
   pending: { current: Pending | null }, active: () => boolean, setReadingError: (error: string) => void,
   timing?: FlowTiming): Promise<FlowTimingStatus> {
-  const { action, grade, releaseSequentialReading } = input;
+  const { action, grade, releaseSequentialReading, nextTopicId } = input;
   const readIntents = args.flow.readIntents;
   if (readIntents?.pending || readIntents?.error) await timeFlow(timing, 'read-drain', () => readIntents.drain());
   else await readIntents?.drain();
@@ -123,7 +124,7 @@ async function submitPreparedAction(args: CompanionSurfaceActionArgs,
   } else {
     const history = args.flow.historyContext(token);
     const mutation = await persistFlowMutation({ action, snapshot, nodeId: prepared.token.nodeId, now, releaseSequentialReading,
-      ...(grade ? { grade } : {}), ...(history ? { history } : {}) }, timing);
+      ...(grade ? { grade } : {}), ...(history ? { history } : {}), ...(nextTopicId ? { nextTopicId } : {}) }, timing);
     pending.current = { token, mutation, timing };
     await finishPending(args, pending, setReadingError);
   }

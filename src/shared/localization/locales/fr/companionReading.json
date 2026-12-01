@@ -8,6 +8,8 @@
   "companion.reading.outline": "Aperçu",
   "companion.reading.more": "Plus d'actions de lecture",
   "companion.reading.nextTopic": "Sujet suivant",
+  "companion.reading.readNextTopic": "Read & Sujet suivant",
+  "companion.reading.dismissNextTopic": "Dismiss & Sujet suivant",
   "companion.reading.nextTopicError": "Terminez ou relancez la modification en cours avant de continuer.",
   "companion.reading.editTopic": "Modifier le sujet",
   "companion.reading.cancelEditing": "Annuler",

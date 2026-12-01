@@ -31,7 +31,7 @@ function Reader() {
     onSaveArticleContent={Object.assign(async (_id: string, saved: string) => ({ content: saved,
       currentVersionId: 'saved', submittedVersionId: 'saved' }), { readSource: async () => ({ content, versionId: 'initial' }) })} onExit={() => setReading(false)}
     endOfArticleAction={flow && params.has('next-topic') && chapter === 1 ?
-      <CompanionFlowNextTopicFooter nodeId={article.nodeId} disabled={false} onContinue={() => setChapter(2)} /> : null}
+      <CompanionFlowNextTopicFooter nodeId={article.nodeId} disabled={false} onRead={() => setChapter(2)} onDismiss={() => setChapter(2)} /> : null}
     header={params.has('selection-boundary') ? params.has('android') ?
       <ReviewBreadcrumb items={[{ id: 'parent', label: 'Selection boundary label', targetNodeId: 'parent' }]}
         onSelectItem={() => setChapter(2)} /> : <span>Selection boundary label</span>

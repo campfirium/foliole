@@ -17,7 +17,7 @@ import { companionDailyFlowPersistence, companionDailyFlowSettings, ownedCompani
 import { appendCompanionFlowHistory } from './companionFlowHistoryStore';
 
 export async function commitCompanionDailyHistory(db: DbPort, args: { key: string; entry: FlowHistoryEntry;
-  reviewLog?: NativeSyncReviewLogDraft; completedReviewDay?: string }, timing?: FlowTiming) {
+  reviewLog?: NativeSyncReviewLogDraft; completedReviewDay?: string; nextReadingNodeId?: string }, timing?: FlowTiming) {
   const settings = companionDailyFlowSettings();
   const persistence = ownedCompanionDailyFlowPersistence(settings);
   const entry = args.entry;
@@ -32,7 +32,8 @@ export async function commitCompanionDailyHistory(db: DbPort, args: { key: strin
     : await commitDailyFlow(db, await retainDailyFlowRetryAsync({ ...common, ...(entry.title === 'Soon Topic' ? { readingAction: 'soon' as const } : {}),
       ...(entry.title === 'Read Topic' ? { readingAction: 'read' as const }
       : entry.title === 'Later Topic' ? { readingAction: 'later' as const }
-      : entry.title === 'Dismiss Topic' ? { readingAction: 'dismiss' as const } : {}), readings: [{ nodeId: entry.nodeId,
+      : entry.title === 'Dismiss Topic' ? { readingAction: 'dismiss' as const } : {}),
+      ...(args.nextReadingNodeId ? { nextReadingNodeId: args.nextReadingNodeId } : {}), readings: [{ nodeId: entry.nodeId,
       before: entry.beforeReading ?? null, after: entry.afterReading ?? null,
       ...(args.completedReviewDay === undefined ? {} : { completedReviewDay: args.completedReviewDay }) },
     ...(entry.relatedReadings ?? []).map(value => ({ nodeId: value.nodeId,

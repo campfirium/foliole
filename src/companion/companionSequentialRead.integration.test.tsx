@@ -109,3 +109,25 @@ it.each([
     await waitFor(async () => expect((await loadCompanionDailySession())?.currentNodeId).toBe(state === 'active' ? nextChapter : null));
   }
 });
+
+it.each([
+  ['Read & Next Topic', 'active'], ['Dismiss & Next Topic', 'dismissed']
+])('%s at the document end opens the next chapter ahead of queued work', async (name, handled) => {
+  const initial = (await refreshCompanionWorkspaceAfterMutation())!;
+  await saveCompanionFlowResume(initial.libraryScope!, first);
+  renderWithLocalization(<MouseGestureSettingsProvider><CompanionDraftProvider>
+    <CompanionNavigationProvider ready snapshot={initial} libraryScope={initial.libraryScope!}>
+      <Reader initial={initial} />
+    </CompanionNavigationProvider>
+  </CompanionDraftProvider></MouseGestureSettingsProvider>);
+  const engine = await getCompanionReadIntents();
+  await expectTopic(first);
+  supplyArticleGeometry(first, 600);
+  fireEvent.click(screen.getByRole('button', { name }));
+  await expectTopic(nextChapter);
+  await act(async () => { await engine.drain(); });
+  const state = (id: string) => library.database.prepare('SELECT state FROM node_reading WHERE node_id=?').get(id);
+  expect(state(first)).toEqual({ state: handled });
+  expect(state(nextChapter)).toEqual({ state: 'active' });
+  expect((await loadCompanionDailySession())?.currentNodeId).toBe(nextChapter);
+});
