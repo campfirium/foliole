@@ -54,7 +54,7 @@
   "companion.reading.mode.continuous": "連続スクロール",
   "companion.reading.mode.paged": "ページ単位のスクロール",
   "companion.reading.mode.pagedHint": "左端をタップすると前のページ、右端で次のページ、中央でツールバーを表示します。上下にスワイプしてもページをめくれます。",
-  "companion.reading.pageTap": "タップでページ送り",
+  "companion.reading.pageTap": "端をタップしてページ送り",
   "companion.reading.pageTap.sides": "左右に分割",
   "companion.reading.pageTap.topBottom": "上下に分割",
   "companion.workspace.manage": "管理",

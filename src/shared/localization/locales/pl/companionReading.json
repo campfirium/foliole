@@ -53,7 +53,7 @@
   "companion.reading.mode.continuous": "Przewijanie ciągłe",
   "companion.reading.mode.paged": "Przewijanie stronami",
   "companion.reading.mode.pagedHint": "Dotknij lewej krawędzi, aby przejść do poprzedniej strony, prawej, aby przejść do następnej, lub środka, aby wyświetlić paski narzędzi. Przesuń w górę lub w dół, aby zmienić stronę.",
-  "companion.reading.pageTap": "Dotknij, aby zmienić stronę",
+  "companion.reading.pageTap": "Dotknij boków, aby zmienić stronę",
   "companion.reading.pageTap.sides": "Lewo / Prawo",
   "companion.reading.pageTap.topBottom": "Góra / Dół",
   "companion.workspace.manage": "Zarządzaj",

@@ -54,7 +54,7 @@
   "companion.reading.mode.continuous": "Desplazamiento continuo",
   "companion.reading.mode.paged": "Desplazamiento por páginas",
   "companion.reading.mode.pagedHint": "Toca el borde izquierdo para ir a la página anterior, el derecho para ir a la siguiente y el centro para mostrar las barras de herramientas. Desliza hacia arriba o abajo para pasar de página.",
-  "companion.reading.pageTap": "Tocar para pasar página",
+  "companion.reading.pageTap": "Tocar los lados para pasar página",
   "companion.reading.pageTap.sides": "Izquierda / Derecha",
   "companion.reading.pageTap.topBottom": "Arriba / Abajo",
   "companion.workspace.manage": "Gestionar",

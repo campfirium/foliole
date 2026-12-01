@@ -5,7 +5,7 @@ export const ZH_HANS_COMPANION_READING_TRANSLATIONS: Partial<Record<TranslationK
   'companion.reading.mode.continuous': '连续滚动',
   'companion.reading.mode.paged': '分页滚动',
   'companion.reading.mode.pagedHint': '点左侧翻上一页，点右侧翻下一页，点中间显示或隐藏工具栏；上下滑动也可翻页。',
-  'companion.reading.pageTap': '点按翻页',
+  'companion.reading.pageTap': '侧边翻页',
   'companion.reading.pageTap.sides': '左右分区',
   'companion.reading.pageTap.topBottom': '上下分区',
   'companion.workspace.manage': '管理',

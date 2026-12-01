@@ -53,7 +53,7 @@
   "companion.reading.mode.continuous": "연속 스크롤",
   "companion.reading.mode.paged": "페이지 단위 스크롤",
   "companion.reading.mode.pagedHint": "왼쪽 가장자리를 누르면 이전 페이지, 오른쪽을 누르면 다음 페이지, 가운데를 누르면 도구 모음이 표시됩니다. 위아래로 밀어 페이지를 넘길 수도 있습니다.",
-  "companion.reading.pageTap": "탭하여 페이지 넘기기",
+  "companion.reading.pageTap": "측면을 탭해 페이지 넘기기",
   "companion.reading.pageTap.sides": "좌우 분할",
   "companion.reading.pageTap.topBottom": "상하 분할",
   "companion.workspace.manage": "관리",

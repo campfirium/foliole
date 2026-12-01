@@ -53,7 +53,7 @@
   "companion.reading.mode.continuous": "Défilement continu",
   "companion.reading.mode.paged": "Défilement par pages",
   "companion.reading.mode.pagedHint": "Touchez le bord gauche pour la page précédente, le bord droit pour la suivante et le centre pour les barres d’outils. Balayez vers le haut ou le bas pour changer de page.",
-  "companion.reading.pageTap": "Toucher pour tourner la page",
+  "companion.reading.pageTap": "Toucher les côtés pour tourner la page",
   "companion.reading.pageTap.sides": "Gauche / Droite",
   "companion.reading.pageTap.topBottom": "Haut / Bas",
   "companion.workspace.manage": "Gérer",

@@ -53,7 +53,7 @@
   "companion.reading.mode.continuous": "Scorrimento continuo",
   "companion.reading.mode.paged": "Scorrimento a pagine",
   "companion.reading.mode.pagedHint": "Tocca il bordo sinistro per la pagina precedente, quello destro per la successiva e il centro per le barre degli strumenti. Scorri verso l’alto o il basso per cambiare pagina.",
-  "companion.reading.pageTap": "Tocca per cambiare pagina",
+  "companion.reading.pageTap": "Tocca i lati per cambiare pagina",
   "companion.reading.pageTap.sides": "Sinistra / Destra",
   "companion.reading.pageTap.topBottom": "Sopra / Sotto",
   "companion.workspace.manage": "Gestisci",

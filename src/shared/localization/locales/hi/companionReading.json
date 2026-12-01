@@ -3,7 +3,7 @@
   "companion.reading.mode.continuous": "लगातार स्क्रोल करें",
   "companion.reading.mode.paged": "पेज के हिसाब से स्क्रोल करें",
   "companion.reading.mode.pagedHint": "पिछले पेज के लिए बाएँ किनारे पर, अगले पेज के लिए दाएँ किनारे पर और टूलबार दिखाने या छिपाने के लिए बीच में टैप करें। पेज पलटने के लिए ऊपर या नीचे स्वाइप भी कर सकते हैं।",
-  "companion.reading.pageTap": "टैप से पेज पलटें",
+  "companion.reading.pageTap": "पेज पलटने के लिए किनारों पर टैप करें",
   "companion.reading.pageTap.sides": "बाएँ / दाएँ",
   "companion.reading.pageTap.topBottom": "ऊपर / नीचे",
   "companion.workspace.manage": "प्रबंधित करें",
