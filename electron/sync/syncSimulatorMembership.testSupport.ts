@@ -11,6 +11,7 @@ import { initiateDesktopSyncGroupDeviceRemoval, loadDesktopSyncGroupMemberState 
 import { leaveDesktopSyncGroupDevice, registerSyncGroupDevice } from '../database/syncGroupStore.js';
 
 import { commitDesktopSyncGroupJoin } from './desktopSyncGroupJoinCommit.js';
+import { forgotDeletion } from './syncSimulatorHistory.testSupport.js';
 import { applyState, onDevice, simIdentity, simMember } from './syncSimulatorMembers.testSupport.js';
 import { isMember, type SimDevice, type SimWorld } from './syncSimulatorWorld.testSupport.js';
 
@@ -26,9 +27,23 @@ function dropDeletedApart(world: SimWorld, joiner: SimDevice) {
   }
 }
 
+/** A merging device adds back what it still holds once the group has forgotten that it was deleted. */
+function allowForgottenDeletions(world: SimWorld, joiner: SimDevice, provider: SimDevice) {
+  const held = joiner.peer.sqlite.prepare('SELECT 1 FROM nodes WHERE id = ?');
+  for (const write of world.writes) {
+    if (write.kind === 'purge' && forgotDeletion(world, provider, write.nodeId) && held.get(write.nodeId)) {
+      write.discarded = true;
+      write.imposed = true;
+    }
+  }
+}
+
 export async function join(world: SimWorld, joiner: SimDevice, provider: SimDevice, mode: SyncGroupJoinMode) {
   world.at(joiner);
-  if (mode === 'merge') dropDeletedApart(world, joiner);
+  if (mode === 'merge') {
+    dropDeletedApart(world, joiner);
+    allowForgottenDeletions(world, joiner, provider);
+  }
   world.log(joiner, `join through ${provider.id} (${mode})`);
   const platform = simMember(joiner.id).platform;
   await onDevice(provider, () => {

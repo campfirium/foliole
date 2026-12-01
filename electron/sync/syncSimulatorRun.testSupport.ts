@@ -9,6 +9,7 @@ import { restoreFixture } from '../database/requestSyncRestoreRecovery.testSuppo
 
 import { switchDesktop } from './syncDesktopSwitch.testSupport.js';
 import { actionsFor } from './syncSimulatorActions.testSupport.js';
+import { settleAndCollect } from './syncSimulatorHistory.testSupport.js';
 import { brokenInvariants } from './syncSimulatorInvariants.testSupport.js';
 import { SIM_MEMBERS, SIM_OUTSIDER, usePhone } from './syncSimulatorMembers.testSupport.js';
 import { membershipProblems, randomMembershipChange } from './syncSimulatorMembership.testSupport.js';
@@ -21,6 +22,10 @@ const LIBRARY = [
   ['sim-f3', 'sim-root', 'folder'], ['sim-t1', 'sim-f1', 'topic'], ['sim-t2', 'sim-f1', 'topic'],
   ['sim-t3', 'sim-f2', 'topic'], ['sim-i1', 'sim-f2', 'item'], ['sim-i2', 'sim-f3', 'item']
 ] as const;
+
+const DAY = 24 * 60 * 60_000;
+/** With the closing wait this stays under the 30 days a text alternative lives. */
+const MOST_WAITED_DAYS = 17;
 
 async function seedLibrary(world: SimWorld) {
   const [first] = world.devices;
@@ -75,14 +80,23 @@ export async function runSeed(seed: number, steps: number, ids: (next: (() => st
   let trace: string[] = [];
   const problems = await withWorld(seed, ids, async world => {
     trace = world.trace;
+    let waited = 0;
     for (let step = 0; step < steps; step++) {
       const roll = world.random.next();
       if (roll < 0.35) await randomRound(world);
       else if (roll < 0.43) await randomMembershipChange(world);
-      else await randomEdit(world, world.random.pick(world.devices));
+      else if (roll < 0.47 && waited < MOST_WAITED_DAYS) {
+        const days = Math.min(1 + world.random.int(4), MOST_WAITED_DAYS - waited);
+        waited += days;
+        world.wait(days * DAY);
+        world.trace.push(`${days} days pass`);
+      } else await randomEdit(world, world.random.pick(world.devices));
     }
     const differing = await settleAll(world);
-    return [...brokenInvariants(world, differing), ...membershipProblems(world)];
+    const problems = [...brokenInvariants(world, differing), ...membershipProblems(world)];
+    if (problems.length) return problems;
+    // Collecting must not take away what the checks above just found.
+    return [...await settleAndCollect(world), ...brokenInvariants(world, differing)];
   }).catch((error: unknown) => [error instanceof Error ? error.stack ?? error.message : String(error)]);
   if (process.env.FOLIOLE_SYNC_SIM_TRACE) process.stdout.write(`seed ${seed}\n${trace.join('\n')}\n`);
   if (!problems.length) return;

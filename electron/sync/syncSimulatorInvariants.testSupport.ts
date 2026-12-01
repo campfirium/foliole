@@ -1,6 +1,7 @@
 // What must hold once every device has synced: same content, nothing lost, nothing coming back.
 import { createHash } from 'node:crypto';
 
+import { historyOf } from './syncSimulatorHistory.testSupport.js';
 import { sameReading } from './syncSimulatorReadingOps.testSupport.js';
 import { STATE_PARTS, stateDigest, stateProblems } from './syncSimulatorStateInvariants.testSupport.js';
 import { isMember, type SimDevice, type SimWorld, type SimWrite, storedReading } from './syncSimulatorWorld.testSupport.js';
@@ -24,13 +25,18 @@ export function simDigest(device: SimDevice) {
 }
 
 /** An edit survives in the text, in the current version's ancestry, or as a candidate or copy a user can reach. */
-function holdsEdit(device: SimDevice, write: SimWrite) {
+function holdsEdit(world: SimWorld, device: SimDevice, write: SimWrite) {
   const marker = `%${write.marker}%`;
   const found = (sql: string, ...params: unknown[]) => rows(device, sql, ...params).length > 0;
   return found('SELECT 1 FROM nodes WHERE content LIKE ?', marker)
-    || found(`WITH RECURSIVE line(version_id) AS (SELECT current_version_id FROM nodes WHERE id = ?
-        UNION SELECT p.parent_version_id FROM node_sync_version_parents p JOIN line l ON l.version_id = p.version_id)
-      SELECT 1 FROM line WHERE version_id = ?`, write.nodeId, write.versionId)
+    // Parent links a collection deleted still count: the edit was history when the group line passed it.
+    || found(`WITH RECURSIVE links(version_id, parent_version_id) AS (
+        SELECT version_id, parent_version_id FROM node_sync_version_parents
+        UNION SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?)),
+      line(version_id) AS (SELECT current_version_id FROM nodes WHERE id = ?
+        UNION SELECT p.parent_version_id FROM links p JOIN line l ON l.version_id = p.version_id)
+      SELECT 1 FROM line WHERE version_id = ?`, JSON.stringify([...historyOf(world).edges.values()]), write.nodeId,
+    write.versionId)
     || found('SELECT 1 FROM node_text_alternatives WHERE body_text LIKE ?', marker)
     || found('SELECT 1 FROM node_sync_conflicts WHERE snapshot_json LIKE ?', marker);
 }
@@ -43,7 +49,7 @@ function lost(world: SimWorld, skip: ReadonlySet<string>) {
   const gone = world.gone;
   for (const device of world.devices.filter(isMember)) {
     for (const write of world.writes.filter(expected)) {
-      if (write.marker && !gone.has(write.nodeId) && !skip.has(write.nodeId) && !holdsEdit(device, write)) {
+      if (write.marker && !gone.has(write.nodeId) && !skip.has(write.nodeId) && !holdsEdit(world, device, write)) {
         problems.push(`not lost: ${device.id} no longer holds edit ${write.marker} of ${write.nodeId}`);
       }
     }
@@ -115,5 +121,6 @@ function different(world: SimWorld, skip: ReadonlySet<string>) {
 
 /** `skip` holds the nodes a known defect left differing. */
 export function brokenInvariants(world: SimWorld, skip: ReadonlySet<string> = new Set()) {
-  return [...different(world, skip), ...lost(world, skip), ...reverted(world, skip), ...stateProblems(world)];
+  return [...different(world, skip), ...lost(world, skip), ...reverted(world, skip), ...stateProblems(world),
+    ...historyOf(world).residue];
 }

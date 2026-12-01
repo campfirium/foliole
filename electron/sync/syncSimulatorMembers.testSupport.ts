@@ -96,6 +96,8 @@ export async function exchangeMemberState(initiator: SimDevice, responder: SimDe
   const restore = mine.state.restore;
   return {
     exited: mine.exited || answered.exited,
+    // An answering side that will serve an ordinary round reclaims history before it answers.
+    responderCollects: answered.ready && !answered.exited,
     blocked: mine.blocked || answered.blocked,
     // The answering side only serves an ordinary round once it counts the caller as ready itself.
     ready: mine.ready && answered.ready && !incoming.adopting_from,

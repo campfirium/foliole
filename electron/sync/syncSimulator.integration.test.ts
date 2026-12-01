@@ -48,6 +48,9 @@ import {
   cycleAfterThePreviousFolderWasTrashed, foldersMovedIntoEachOther, phoneAndComputerMoveIntoEachOther, threeFoldersMovedInACycle
 } from './syncSimulatorCycleScenarios.testSupport.js';
 import {
+  collectedDeletionsStayDeleted, deviceMergesBackAfterTheGroupCollected, mergeRecordsAreCollected
+} from './syncSimulatorHistoryScenarios.testSupport.js';
+import {
   expiredPhoneComesBack, phoneOverwritesTheGroup, phoneRejoinsByOverwrite, phoneRejoinsByOverwriteOnASlowerClock,
   phoneWaitsForAComputerReceivingTheGroup,
   rejoiningPhoneLeavesADepartedComputerOut, rejoinByOverwriteOutlivesAnEarlierDeparture,
@@ -91,6 +94,11 @@ it.each(SEEDS)('only adds content when a device merges back after random work ap
 const SCENARIO = { meta: { calibratedMs: 3_000 }, timeout: 120_000 };
 const scenario = (body: Parameters<typeof withWorld>[2]) => () => withWorld(0, next => { ids.next = next; }, body);
 
+it('reclaims deletions the group is past without bringing them back', SCENARIO,
+  scenario(collectedDeletionsStayDeleted));
+it('merges a device back after the group collected what it still holds', SCENARIO,
+  scenario(deviceMergesBackAfterTheGroupCollected));
+it('drops merge records once the group is past the merge', SCENARIO, scenario(mergeRecordsAreCollected));
 it('keeps an undo made on a slow clock over a later deletion', SCENARIO, scenario(slowClockUndoAgainstDeletion));
 it('delivers the rest of a batch around a refused record', SCENARIO, scenario(refusedRecordBesideGoodOnes));
 it('keeps a source record a computer removed before merging back', SCENARIO, scenario(sourceRemovedBeforeMergingBack));

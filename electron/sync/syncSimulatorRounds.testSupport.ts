@@ -12,6 +12,7 @@ import type { SyncGroupMemberStatePayload } from '../../lib/platform/syncGroupMe
 import { context } from '../database/requestSyncRestoreRecovery.testSupport.js';
 import { deliverBatch, remainingDifferences } from '../database/syncEdgeLibrary.testSupport.js';
 
+import { collectHistory, noteResidue } from './syncSimulatorHistory.testSupport.js';
 import { knownDefectNodes, type ObjectFailure } from './syncSimulatorKnownDefects.testSupport.js';
 import { adoptionOf, exchangeMemberState, inGroup, pendingRestoreOf } from './syncSimulatorMembers.testSupport.js';
 import { publishPending } from './syncSimulatorPublish.testSupport.js';
@@ -25,6 +26,7 @@ const message = (error: unknown) => error instanceof Error ? error.message : Str
 /** The two exchange member state; null when the round stops there. */
 async function meet(world: SimWorld, left: SimDevice, right: SimDevice) {
   const members = await exchangeMemberState(left, right);
+  if (members.responderCollects) await collectHistory(world, right);
   // A removed device finds out here and leaves.
   for (const device of [left, right]) if (!inGroup(device)) world.leaveBehind(device);
   const why = members.exited ? 'exited' : members.blocked ? 'blocked'
@@ -50,6 +52,8 @@ export async function simRound(world: SimWorld, a: SimDevice, b: SimDevice, mode
   if (!members) return failures;
   const overwriteId = adoptionOf(left)?.libraryEpoch ?? members.restoreFromPeer ?? pendingOverwrite(left)?.overwriteId;
   if (overwriteId) return overwriteFrom(world, right, left, overwriteId, members.responderState);
+  // The member state just exchanged may already move the group line.
+  await collectHistory(world, left);
   const states = new Map([[left, members.initiatorState], [right, members.responderState]]);
   const startedAt = new Date().toISOString();
   const deliver = async (differences: readonly FramedSyncInventoryDifference[]) => {
@@ -88,8 +92,14 @@ export async function simRound(world: SimWorld, a: SimDevice, b: SimDevice, mode
       await recordCompletedSyncGroupRound(device.peer.db, { groupId: 'group', localDeviceId: device.peer.deviceId,
         peerDeviceId: other.peer.deviceId, startedAt });
     }
-    // The closing member state tells the other side the round completed.
-    await exchangeMemberState(left, right);
+    // The closing member state tells the other side the round completed. A phone that dialed collects before it.
+    if (!left.desktop) await collectHistory(world, left);
+    const closing = await exchangeMemberState(left, right);
+    if (left.desktop) {
+      if (closing.responderCollects) await collectHistory(world, right);
+      await collectHistory(world, left);
+    }
+    noteResidue(world, [left, right]);
   }
   return failures;
 }
