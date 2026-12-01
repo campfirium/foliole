@@ -22,7 +22,7 @@ import { loadCompanionWebDavRelay } from '../companionWebDavRelayStore.js';
 import { loadCurrentCredential } from '../syncGroupProviderCredentialStore.js';
 
 import { createLargeRoundBackgroundWork } from './companionLargeRoundBackgroundWork.js';
-import { createOverwriteReceiveProgress } from './companionOverwriteReceiveProgress.js';
+import { createReceiveProgress } from './companionPullReceiveProgress.js';
 import { currentCompanionRequestSyncDatabaseHost } from './companionRequestSyncDatabaseHost.js';
 import { createCompanionRequestSyncExchange } from './companionRequestSyncExchange.js';
 import { afterCompanionRequestSyncRounds, withCompanionRequestSyncLifecycle } from './companionRequestSyncLifecycle.js';
@@ -78,7 +78,7 @@ async function runPreparedRound(host: RequestSyncDatabaseHost, input: RoundInput
   let receivingOverwrite = Boolean(overwriteId);
   const received = new Set<string>();
   const sent = new Set<string>();
-  const receiveProgress = createOverwriteReceiveProgress(overwriteId ? input.onProgress : undefined, () => receivingOverwrite);
+  const receiveProgress = createReceiveProgress(overwriteId, input.onProgress, () => receivingOverwrite);
   let workspaceChanged = Boolean(overwriteId);
   const port: RequestSyncDatabaseRoundPort = {
     exchangeInventory: async (includeAdoptionParents) => input.large!.inventory(receiveProgress.inventory(await exchangeRequestSyncInventory(host, exchange, receivingOverwrite

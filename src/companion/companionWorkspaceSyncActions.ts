@@ -15,6 +15,7 @@ import {
 } from '../shared/platform/companionWorkspaceSync';
 
 import {
+  failCompanionManualSyncAction,
   finishCompanionManualSyncAction,
   markCompanionManualSyncActionRunning,
   startCompanionManualSyncAction,
@@ -81,17 +82,19 @@ function createPullFromDesktop(args: WorkspaceSnapshotActionArgs) {
         args.setManualSyncAction?.(null);
         return;
       }
-      if (outcome === 'failed' || outcome === 'skipped' || outcome === 'pending') {
+      if (outcome === 'failed' || outcome === 'skipped') {
         throw new Error(syncFailure ?? 'Manual sync did not complete.');
       }
       await loadCompanionSyncNodeConflicts().then(conflicts => args.setSyncConflictCount(conflicts.length))
         .catch(() => args.setError('sync_display_unavailable'));
-      args.setManualSyncAction?.(finishCompanionManualSyncAction(action, outcome === 'relay-pending' ? 'pending' : 'completed'));
+      const waiting = outcome === 'pending' || outcome === 'relay-pending';
+      args.setManualSyncAction?.(finishCompanionManualSyncAction(action, waiting ? 'pending' : 'completed'));
     } catch (error) {
       args.setStatus('idle');
       args.setSyncProgress(null);
-      args.setError(formatCompanionSyncFailureMessage(error));
-      args.setManualSyncAction?.(finishCompanionManualSyncAction(action, 'failed'));
+      const failureMessage = formatCompanionSyncFailureMessage(error);
+      args.setError(failureMessage);
+      args.setManualSyncAction?.(failCompanionManualSyncAction(action, failureMessage));
       throw error;
     }
   };

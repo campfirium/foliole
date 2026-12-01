@@ -60,11 +60,15 @@ describe('companion workspace manual sync failures', () => {
   });
 });
 
-it('does not report a busy manual round as completed and can complete after contention ends', async () => {
+it('reports a busy manual round as pending rather than failed and completes after contention ends', async () => {
   resetSyncActionMocks();
-  const { actions } = createActions();
+  const { actions, callbacks } = createActions();
   syncObjectsMock.syncCompanionObjectsFromDesktop.mockRejectedValueOnce(new Error('sync_round_busy'))
     .mockResolvedValueOnce(createSyncResult());
-  await expect(actions.pullFromDesktop('http://10.0.2.2:38641')).rejects.toThrow('Manual sync did not complete');
   await expect(actions.pullFromDesktop('http://10.0.2.2:38641')).resolves.toBeUndefined();
+  expect(callbacks.setManualSyncAction).toHaveBeenLastCalledWith(expect.objectContaining({
+    status: 'terminal', terminalResult: 'pending'
+  }));
+  await expect(actions.pullFromDesktop('http://10.0.2.2:38641')).resolves.toBeUndefined();
+  expect(callbacks.setManualSyncAction).toHaveBeenLastCalledWith(expect.objectContaining({ terminalResult: 'completed' }));
 });

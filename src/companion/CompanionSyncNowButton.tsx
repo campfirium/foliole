@@ -1,11 +1,12 @@
 import { useTranslation } from '../shared/localization/LocalizationProvider';
 import { AppSpinner } from '../shared/ui';
 
-import type { CompanionManualSyncAction } from './companionManualSyncAction';
+import { isCompanionManualSyncFailureCurrent, type CompanionManualSyncAction } from './companionManualSyncAction';
 
 export function CompanionSyncNowButton(props: {
   failureDetail?: string;
   isSyncing: boolean;
+  lastSyncedAt?: string | null;
   manualSyncAction?: CompanionManualSyncAction | null;
   onSync(): void;
 }) {
@@ -34,7 +35,7 @@ export function CompanionSyncNowButton(props: {
         {busy ? <AppSpinner className="pointer-events-none shrink-0" decorative size="sm" /> : null}
         <span>{label}</span>
       </button>
-      {terminal?.terminalResult === 'failed' ? (
+      {!busy && isCompanionManualSyncFailureCurrent(props.manualSyncAction, props.lastSyncedAt ?? null) ? (
         <p aria-atomic="true" className="flex flex-col gap-1 text-sm text-error"
           data-testid="companion-sync-action-failed"
           role="alert">

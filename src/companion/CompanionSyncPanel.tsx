@@ -7,7 +7,7 @@ import { runPendingCompanionSyncGroupAdoption } from '../shared/platform/compani
 import type { CompanionDesktopSyncProgress } from '../shared/platform/companionDesktopSyncObjects';
 import { isNativeCompanionSyncParticipationRuntime } from '../shared/platform/companionWorkspaceRuntimeRepository';
 
-import type { CompanionManualSyncAction } from './companionManualSyncAction';
+import { isCompanionManualSyncFailureCurrent, type CompanionManualSyncAction } from './companionManualSyncAction';
 import { CompanionSyncDiscoveryDialog } from './CompanionSyncDiscoveryDialog';
 import type { CompanionSyncGroupDiscovery, PendingSyncGroupJoinRequest } from './companionSyncGroupJoinModel';
 import { CompanionSyncNowButton } from './CompanionSyncNowButton';
@@ -88,6 +88,7 @@ function ConnectedContent(props: CompanionSyncPanelProps & {
   const syncAction = props.page === 'sync' ? (
     <CompanionSyncNowButton failureDetail={props.manualSyncFailureDetail}
       isSyncing={props.status === 'syncing'}
+      lastSyncedAt={props.lastSyncedAt}
       manualSyncAction={props.manualSyncAction ?? null}
       onSync={() => void props.onPull(props.endpointUrl)} />
   ) : null;
@@ -116,8 +117,7 @@ export function CompanionSyncPanel(props: CompanionSyncPanelProps) {
   const busy = props.joinStatus === 'requesting';
   const searching = props.joinStatus === 'discovering' || props.discoveries.length > 0;
   const receiving = props.joinStatus === 'adopting' || adoptionRun.phase !== 'none';
-  const manualSyncFailed = props.manualSyncAction?.status === 'terminal'
-    && props.manualSyncAction.terminalResult === 'failed';
+  const manualSyncFailed = isCompanionManualSyncFailureCurrent(props.manualSyncAction, props.lastSyncedAt);
   return (
     <section className="mb-8">
       <div className="flex flex-col gap-5">
@@ -128,7 +128,7 @@ export function CompanionSyncPanel(props: CompanionSyncPanelProps) {
             onRetry={() => { void runPendingCompanionSyncGroupAdoption().catch(() => undefined); }} />
           : props.syncGroup ? <ConnectedContent {...props} endpointUrl={endpointUrl}
           onPull={(url) => { retryProtocolNotice(); return props.onPull(url); }}
-          manualSyncFailureDetail={formatManualSyncFailure(props.error, t)} />
+          manualSyncFailureDetail={formatManualSyncFailure(props.manualSyncAction?.failureMessage ?? props.error, t)} />
           : props.joinRequest
             ? <AwaitingApprovalState expiresAt={props.joinRequest.expiresAt} onCancel={props.onCancelJoin} />
             : searching ? null : <EmptyDiscoveryState disabled={busy} onCreate={() => void props.onCreateGroup()}
