@@ -112,11 +112,10 @@ export async function mergeAfterAnEarlierOverwriteKeepsOwnContent(world: SimWorl
 }
 
 /**
- * Recorded as it behaves today: the merging computer trashed a folder apart while the group still showed notes in
- * it that this computer never had, or had since permanently deleted. They end up inside the trashed folder on every
- * member. The check itself leaves them out of its snapshot, so this looks at the group directly.
+ * The merging computer trashed a folder apart while the group still showed notes in it that this computer never had,
+ * or had since permanently deleted. The folder comes back with them; what else went with it stays in Trash.
  */
-export async function noteInAFolderTrashedApartStaysHidden(world: SimWorld) {
+export async function noteInAFolderTrashedApartStaysVisible(world: SimWorld) {
   const [source, target] = devices(world);
   await leave(world, target);
   await create(world, source, 'sim-apart', 'sim-f3');
@@ -126,7 +125,7 @@ export async function noteInAFolderTrashedApartStaysHidden(world: SimWorld) {
   await settleAll(world);
   await expectOnlyAdds(world, target, source);
   for (const device of [source, target]) {
-    expect(node(device, 'sim-f3').deleted_at).not.toBeNull();
+    expect(node(device, 'sim-f3').deleted_at).toBeNull();
     for (const id of ['sim-apart', 'sim-i2']) {
       expect(node(device, id)).toMatchObject({ parent_id: 'sim-f3', deleted_at: null });
     }
@@ -134,10 +133,10 @@ export async function noteInAFolderTrashedApartStaysHidden(world: SimWorld) {
 }
 
 /**
- * Recorded as it behaves today: the group edited an item that the merging computer had trashed with its folder. The
- * conflict keeps the item out of Trash by itself, so nothing restores its folder and the item stays out of sight.
+ * The group edited an item that the merging computer had trashed with its folder. The conflict keeps the item out of
+ * Trash by itself, so its folder has to come back too.
  */
-export async function itemEditedInAFolderTrashedApartStaysHidden(world: SimWorld) {
+export async function itemEditedInAFolderTrashedApartStaysVisible(world: SimWorld) {
   const [source, target] = devices(world);
   await leave(world, target);
   await trash(world, target, 'sim-f2', 'sim-t3', 'sim-i1');
@@ -145,8 +144,9 @@ export async function itemEditedInAFolderTrashedApartStaysHidden(world: SimWorld
   await settleAll(world);
   await expectOnlyAdds(world, target, source);
   for (const device of [source, target]) {
-    expect(node(device, 'sim-f2').deleted_at).not.toBeNull();
+    expect(node(device, 'sim-f2').deleted_at).toBeNull();
     expect(node(device, 'sim-i1')).toMatchObject({ parent_id: 'sim-f2', deleted_at: null });
     expect(node(device, 'sim-i1').content).toContain(marker);
+    expect(node(device, 'sim-t3').deleted_at).not.toBeNull();
   }
 }

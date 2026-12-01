@@ -59,29 +59,8 @@ function trashedUnopposed(joiner: SimDevice, group: SimDevice) {
   }).map(row => row.id));
 }
 
-/**
- * Known defects (`noteInAFolderTrashedApartStaysHidden`, `itemEditedInAFolderTrashedApartStaysHidden`): a folder the
- * joining device trashed apart also hides what the group holds in it that the joining device never had or had since
- * permanently deleted, and items the group edited. Left out of the check until they are fixed.
- */
-function hiddenByFolderTrashedApart(joiner: SimDevice, group: SimDevice, dropped: ReadonlySet<string>) {
-  const mine = new Map(simRows(joiner).map(row => [row.id, row]));
-  const theirs = new Map(simRows(group).map(row => [row.id, row]));
-  const inside = (row: Row) => {
-    const seen = new Set<string>();
-    for (let parent = theirs.get(row.parent_id ?? ''); parent && !seen.has(parent.id);
-      parent = theirs.get(parent.parent_id ?? '')) {
-      if (dropped.has(parent.id)) return true;
-      seen.add(parent.id);
-    }
-    return false;
-  };
-  return [...theirs.values()].filter(row => (row.kind === 'item' || !mine.get(row.id)?.deleted_at) && inside(row)).map(row => row.id);
-}
-
 function snapshot(joiner: SimDevice, group: SimDevice) {
   const dropped = trashedUnopposed(joiner, group);
-  for (const id of hiddenByFolderTrashedApart(joiner, group, dropped)) dropped.add(id);
   return [joiner, group].flatMap(device => visible(device).filter(row => !dropped.has(row.id)).map((row): Held => {
     const texts = [row.content ?? '', ...alternatives(device, row.id)].join('\n');
     return { from: device.id, id: row.id, kind: row.kind, title: row.title, versionId: row.current_version_id,

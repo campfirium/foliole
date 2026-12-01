@@ -18,6 +18,8 @@ export const SYNC_GROUP_MERGE_TOMBSTONES_SQL = `SELECT node_id FROM node_sync_to
 export const SYNC_GROUP_MERGE_NODE_PREFIX = 'sync_group_merge_node:';
 /** One row per node this device had permanently deleted before merging, in case the group still has it. */
 export const SYNC_GROUP_MERGE_DISCARDED_PREFIX = 'sync_group_merge_discarded:';
+/** One row per node that was in this device's Trash when it merged; the value is when it went there. */
+export const SYNC_GROUP_MERGE_TRASHED_PREFIX = 'sync_group_merge_trashed:';
 
 /** Devices set their clocks automatically; this only absorbs their remaining difference. */
 export const SYNC_GROUP_MERGE_CLOCK_MARGIN_MS = 10 * 60 * 1000;
@@ -101,6 +103,11 @@ export function syncGroupMergeStatements(input: {
     { sql: `INSERT INTO sync_group_metadata (key, value, updated_at)
       SELECT '${SYNC_GROUP_MERGE_NODE_PREFIX}' || id, '', ? FROM nodes WHERE ${SYNC_GROUP_MERGE_FIXED_NODES_SQL}`,
       params: [committedAt] },
+    { sql: `DELETE FROM sync_group_metadata WHERE key >= '${SYNC_GROUP_MERGE_TRASHED_PREFIX}'
+      AND key < 'sync_group_merge_trashed;'`, params: [] },
+    { sql: `INSERT INTO sync_group_metadata (key, value, updated_at)
+      SELECT '${SYNC_GROUP_MERGE_TRASHED_PREFIX}' || id, deleted_at, ? FROM nodes
+      WHERE deleted_at IS NOT NULL AND ${SYNC_GROUP_MERGE_FIXED_NODES_SQL}`, params: [committedAt] },
     { sql: `DELETE FROM sync_group_metadata WHERE key >= '${SYNC_GROUP_MERGE_DISCARDED_PREFIX}'
       AND key < 'sync_group_merge_discarded;'`, params: [] },
     { sql: `INSERT INTO sync_group_metadata (key, value, updated_at)

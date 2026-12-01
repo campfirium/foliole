@@ -1,5 +1,6 @@
 import type { DbPort } from './dbPort.js';
-import { loadActiveSyncGroupMerge, SYNC_GROUP_MERGE_NODE_PREFIX } from './syncGroupMerge.js';
+import { loadActiveSyncGroupMerge, SYNC_GROUP_MERGE_NODE_PREFIX,
+  SYNC_GROUP_MERGE_TRASHED_PREFIX } from './syncGroupMerge.js';
 import { keepMergedTrashLosingText } from './syncGroupMergeTrashAlternatives.js';
 import { applySyncNodesWithDbPort } from './syncNodeApplyExecutor.js';
 import type { LocalSyncNodeState } from './syncNodeApplyRules.js';
@@ -17,6 +18,14 @@ export interface MergedTrashState { merge: Merge; before: Map<string, TrashRow> 
 const CANDIDATE_SQL = `SELECT node.id, node.parent_id, node.deleted_at, node.current_version_id FROM json_each(?) batch
   JOIN nodes node ON node.id = batch.value
   JOIN sync_group_metadata candidate ON candidate.key = '${SYNC_GROUP_MERGE_NODE_PREFIX}' || node.id`;
+
+/** Nodes above the live ones among these that are still in the Trash this device put them in before merging. */
+const HIDING_ANCESTORS_SQL = `WITH RECURSIVE above(id) AS (
+    SELECT node.parent_id FROM json_each(?) batch JOIN nodes node ON node.id = batch.value WHERE node.deleted_at IS NULL
+    UNION SELECT node.parent_id FROM above JOIN nodes node ON node.id = above.id)
+  SELECT node.id FROM above JOIN nodes node ON node.id = above.id
+  JOIN sync_group_metadata trashed ON trashed.key = '${SYNC_GROUP_MERGE_TRASHED_PREFIX}' || node.id
+    AND trashed.value = node.deleted_at`;
 
 /** What the nodes this device brought into the group looked like before a batch reaches them. */
 export async function captureMergedTrashState(
@@ -49,6 +58,10 @@ export async function keepMergedNodesOutOfTrash(
 ) {
   const restoredIds: string[] = [];
   if (!state) return restoredIds;
+  const restore = async (nodeId: string) => {
+    await restoreFromTrash(db, nodeId, state.before.get(nodeId)?.current_version_id, settleAlternatives);
+    restoredIds.push(nodeId);
+  };
   for (const [nodeId, before] of state.before) {
     const after = await loadTrashRow(db, nodeId);
     if (!after?.deleted_at || !state.merge.predates(after.deleted_at)) continue;
@@ -57,10 +70,13 @@ export async function keepMergedNodesOutOfTrash(
     // A restored node under a trashed folder would stay out of sight.
     for (let row: TrashRow | undefined = after; row?.deleted_at && state.merge.predates(row.deleted_at);
       row = row.parent_id ? await loadTrashRow(db, row.parent_id) : undefined) {
-      await restoreFromTrash(db, row.id, state.before.get(row.id)?.current_version_id, settleAlternatives);
-      restoredIds.push(row.id);
+      await restore(row.id);
     }
   }
+  // Content the group still shows may arrive live inside it, new to this device or already out of Trash.
+  // What the group itself put in the Trash stays there.
+  const batchIds = JSON.stringify([...new Set(records.map((record) => record.object_id))]);
+  for (const row of await db.query<{ id: string }>(HIDING_ANCESTORS_SQL, [batchIds])) await restore(row.id);
   return restoredIds;
 }
 

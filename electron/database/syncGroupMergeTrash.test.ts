@@ -64,6 +64,55 @@ describe.each(STARTERS)('content trashed before the merge, rounds started by the
   });
 });
 
+describe.each(STARTERS)('group content under a folder trashed before the merge, rounds started by the %s', (starter) => {
+  const folder = version('folder', 'folder-base', undefined, { folder: true, body: '' });
+  const trash = (record: typeof folder) =>
+    version(record.object_id, `${record.object_id}-trash`, record, { trashedAt: before(1) });
+
+  it('brings back every folder above a note the joining device never had', async () => {
+    const inner = version('inner', 'inner-base', undefined, { folder: true, body: '', parentId: 'folder' });
+    const sibling = version('sibling', 'sibling-base', undefined, { parentId: 'folder' });
+    await fixture.share(folder, inner, sibling);
+    await apply(fixture.joiner, trash(folder), trash(inner), trash(sibling));
+    await apply(fixture.group, version('group-only', 'only-base', undefined, { parentId: 'inner' }));
+    fixture.merge();
+
+    expect(await fixture.sync(starter))
+      .toEqual({ folder: '', 'group-only': 'Body group-only', inner: '', sibling: 'trashed' });
+  });
+
+  it('brings back the folder of an item the group edited', async () => {
+    const item = version('item', 'item-base', undefined, { parentId: 'folder' });
+    item.snapshot.kind = 'item';
+    await fixture.share(folder, item);
+    await apply(fixture.joiner, trash(folder), trash(item));
+    await apply(fixture.group, version('item', 'item-edit', item, { body: 'Group edit' }));
+    fixture.merge();
+
+    expect(await fixture.sync(starter)).toEqual({ folder: '', item: 'Group edit' });
+  });
+
+  it('leaves a folder the group trashed around a card it still holds', async () => {
+    const child = version('child', 'child-base', undefined, { parentId: 'folder' });
+    await apply(fixture.group, folder, child);
+    await apply(fixture.group, trash(folder));
+    fixture.merge();
+
+    expect(await fixture.sync(starter)).toEqual({ child: 'Body child', folder: 'trashed' });
+  });
+
+  it('leaves a folder trashed when the group moved its content elsewhere', async () => {
+    const child = version('child', 'child-base', undefined, { parentId: 'folder' });
+    const other = version('other', 'other-base', undefined, { folder: true, body: '' });
+    await fixture.share(folder, other, child);
+    await apply(fixture.joiner, trash(folder), trash(child));
+    await apply(fixture.group, version('child', 'child-move', child, { parentId: 'other' }));
+    fixture.merge();
+
+    expect((await fixture.sync(starter)).folder).toBe('trashed');
+  });
+});
+
 describe.each(STARTERS)('deletions that stay, rounds started by the %s', (starter) => {
   it('leaves an item trashed when both sides had trashed it', async () => {
     const base = version('topic', 'base');
