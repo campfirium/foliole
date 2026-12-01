@@ -1,7 +1,8 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { chooseMode, mountPagedArticle, openReadingMode, pointer, tap } from './companionPagedReading.test-support';
+import { CompanionPageTapSetting } from './CompanionPageTapSetting';
 import { loadCompanionPageTapLayout, loadCompanionReadingMode } from './companionReadingMode';
 
 vi.mock('@/features/editor/components/MarkdownEditor', () => ({ MarkdownEditor: () => <div>
@@ -59,14 +60,14 @@ it('turns once per side touch or mouse click and lets center taps toggle both to
   expect(exit).not.toHaveBeenCalled();
 });
 
-it('lets either side turn forward below the top third once one-handed taps are chosen', () => {
-  const view = mountPagedArticle();
-  expect(loadCompanionPageTapLayout()).toBe('sides');
+it('turns forward on either edge below the top third once top and bottom edges are chosen in settings', () => {
+  const settings = render(<CompanionPageTapSetting />);
+  expect(screen.getByRole('button', { name: 'Left and right edges' })).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'Top and bottom edges' }));
+  expect(loadCompanionPageTapLayout()).toBe('top-bottom');
+  settings.unmount();
+  const { surface, body } = mountPagedArticle();
   chooseMode('Paged scroll');
-  openReadingMode();
-  fireEvent.click(screen.getByRole('button', { name: 'One-handed' }));
-  fireEvent.keyDown(screen.getByRole('dialog', { name: 'Appearance' }), { key: 'Escape' });
-  const { surface, body } = view;
   tap(body, 20, 600);
   const page = surface.scrollTop;
   expect(page).toBeGreaterThan(0);
@@ -76,16 +77,6 @@ it('lets either side turn forward below the top third once one-handed taps are c
   expect(surface.scrollTop).toBe(page);
   tap(body, 20, 100);
   expect(surface.scrollTop).toBe(0);
-  view.unmount();
-  expect(loadCompanionPageTapLayout()).toBe('single-hand');
-});
-
-it('offers the tap layout only while paged scrolling is chosen', () => {
-  mountPagedArticle();
-  openReadingMode();
-  expect(screen.getByRole('button', { name: 'Left and right' })).toHaveAttribute('aria-pressed', 'true');
-  fireEvent.click(screen.getByRole('button', { name: 'Continuous scroll' }));
-  expect(screen.queryByRole('button', { name: 'One-handed' })).not.toBeInTheDocument();
 });
 
 it('uses the current viewport after resize and never skips short documents', () => {

@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react';
 
 export type CompanionReadingMode = 'continuous' | 'paged';
-/** `sides`: left edge goes back, right goes forward. `single-hand`: either edge, upper third back. */
-export type CompanionPageTapLayout = 'sides' | 'single-hand';
+/** `sides`: left edge goes back, right goes forward. `top-bottom`: on either edge, upper third back. */
+export type CompanionPageTapLayout = 'sides' | 'top-bottom';
 const STORAGE_KEY = 'foliole-companion-reading-mode';
 const PAGE_TAP_STORAGE_KEY = 'foliole-companion-page-tap-layout';
 const listeners = new Set<() => void>();
@@ -17,7 +17,7 @@ export function loadCompanionReadingMode(): CompanionReadingMode {
 
 export function loadCompanionPageTapLayout(): CompanionPageTapLayout {
   try {
-    return window.localStorage.getItem(PAGE_TAP_STORAGE_KEY) === 'single-hand' ? 'single-hand' : 'sides';
+    return window.localStorage.getItem(PAGE_TAP_STORAGE_KEY) === 'top-bottom' ? 'top-bottom' : 'sides';
   } catch {
     return 'sides';
   }

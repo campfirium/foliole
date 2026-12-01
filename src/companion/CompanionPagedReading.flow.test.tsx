@@ -56,11 +56,11 @@ it('keeps paging available when no Flow undo or redo action is available', () =>
   expect(surface.scrollTop).toBeGreaterThan(0);
 });
 
-it('turns forward from either Flow edge with one-handed taps', () => {
+it('turns forward from either Flow edge with top and bottom edge taps', () => {
   function Wrapper({ children }: { children: ReactNode }) {
     return <CompanionReadingPageNavigation>{children}<CompanionFlowEdgeGestures enabled canUndo canRedo onApply={vi.fn()} /></CompanionReadingPageNavigation>;
   }
-  window.localStorage.setItem('foliole-companion-page-tap-layout', 'single-hand');
+  window.localStorage.setItem('foliole-companion-page-tap-layout', 'top-bottom');
   const { surface } = mountPagedArticle({ wrapper: Wrapper });
   chooseMode('Paged scroll');
   const left = screen.getByTestId('flow-edge-undo');
