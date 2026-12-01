@@ -11,6 +11,7 @@ import { SYNC_GROUP_SCHEMA_STATEMENTS } from '../../../../../lib/core/database/s
 import type { DbParams, DbPort, DbRow } from '../../../../../lib/core/sync/dbPort';
 import { loadSyncGroupLocalAdoption } from '../../../../../lib/core/sync/syncGroupLocalAdoption';
 import { receiveSyncGroupRestoreEvent } from '../../../../../lib/core/sync/syncGroupRestoreEvents';
+import { SYNC_GROUP_UNKNOWN_JOINED_AT } from '../../../../../lib/platform/syncGroupContract';
 import type { SyncGroupJoinMode } from '../../../../../lib/platform/syncGroupJoinMode';
 import { createSyncGroupDeviceIdentity } from '../../../../../lib/platform/syncGroupUnifiedContract';
 
@@ -213,4 +214,18 @@ it('creates a group with this phone as its only active device, named after it', 
   });
   await expect(loadCompanionSyncGroupWorkgroupKey()).resolves.toBe('secret');
   await expect(create()).rejects.toThrow('sync_group_identity_mismatch');
+});
+
+it('leaves the provider membership for the provider to date', async () => {
+  const joinedAt = (key: string) => sqlite.prepare('SELECT joined_at FROM sync_group_devices WHERE device_identity_key = ?')
+    .pluck().get(key);
+  await join();
+  expect(joinedAt(provider.identity_key)).toBe(SYNC_GROUP_UNKNOWN_JOINED_AT);
+  expect(joinedAt(local.identity_key)).not.toBe(SYNC_GROUP_UNKNOWN_JOINED_AT);
+
+  sqlite.prepare('UPDATE sync_group_devices SET joined_at = ? WHERE device_identity_key = ?')
+    .run('2026-01-01T00:00:00.000Z', provider.identity_key);
+  await leaveCompanionSyncGroupDevice();
+  await join();
+  expect(joinedAt(provider.identity_key)).toBe('2026-01-01T00:00:00.000Z');
 });

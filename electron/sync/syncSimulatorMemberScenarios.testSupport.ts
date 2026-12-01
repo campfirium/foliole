@@ -204,3 +204,17 @@ export async function overwriteAfterAMergeReachesTheMergedPhone(world: SimWorld,
   await edit(world, target, 'sim-t2', 'Edited after the overwrite');
   await expectWhole(world, 'sim-t2', 'Edited after the overwrite');
 }
+
+/** A phone with a fast clock hears that the computer it joined through left. */
+export async function fastPhoneHearsItsProviderLeave(world: SimWorld) {
+  const [source, target, , pocket] = world.devices as Devices;
+  pocket.skewMs = 5 * 60_000;
+  await join(world, pocket, target, 'use-group');
+  await simRound(world, pocket, target);
+  await leave(world, target);
+  await settleAll(world, true);
+  for (const device of [source, pocket]) {
+    expect(device.peer.sqlite.prepare('SELECT state FROM sync_group_devices WHERE device_identity_key = ?')
+      .pluck().get(target.peer.deviceId), device.id).toBe('left');
+  }
+}

@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 
+import { SYNC_GROUP_UNKNOWN_JOINED_AT } from './syncGroupContract.js';
 import {
   coverCompletedSyncGroupRound,
   emptySyncGroupCoverage,
@@ -58,4 +59,6 @@ it('expires only a member the rest of the group left behind by more than 90 days
   // A member that never completed a round counts from when it joined.
   expect(isSyncGroupMemberExpired(coverage, 'tablet', day(80))).toBe(false);
   expect(isSyncGroupMemberExpired(coverage, 'tablet', day(0))).toBe(true);
+  // Without any date it is not known to be behind.
+  expect(isSyncGroupMemberExpired(coverage, 'tablet', SYNC_GROUP_UNKNOWN_JOINED_AT)).toBe(false);
 });

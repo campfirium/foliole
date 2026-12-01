@@ -1,3 +1,5 @@
+import { SYNC_GROUP_UNKNOWN_JOINED_AT } from './syncGroupContract.js';
+
 /**
  * Group-wide coverage: cells[holder][origin] is a time before which the holder already owned every
  * change the origin had made. `basis` is the group restore the cells were collected under.
@@ -92,5 +94,8 @@ export function isSyncGroupMemberExpired(coverage: SyncGroupCoveragePayload, mem
     if (holder !== member && origin !== member && (!others || at > others)) others = at;
   }
   if (!others) return false;
-  return Date.parse(syncGroupMemberLastSync(coverage, member, joinedAt)) < Date.parse(others) - SYNC_GROUP_MEMBER_EXPIRY_MS;
+  const lastSync = syncGroupMemberLastSync(coverage, member, joinedAt);
+  // Nothing dates this member yet, so there is no telling how long it has been behind.
+  if (lastSync === SYNC_GROUP_UNKNOWN_JOINED_AT) return false;
+  return Date.parse(lastSync) < Date.parse(others) - SYNC_GROUP_MEMBER_EXPIRY_MS;
 }

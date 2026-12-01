@@ -103,14 +103,6 @@ export class SimWorld {
   /** Lets time pass for the whole group, so a skewed clock can fall between two earlier acts. */
   wait(ms: number) { this.now += ms; }
 
-  /** Lets time pass until this device's clock is past `time`. */
-  waitPast(device: SimDevice, time: number) {
-    const short = time - (this.now + device.skewMs);
-    if (short < 0) return;
-    this.wait(short + 1000);
-    this.trace.push(`${device.id} waits until ${new Date(time).toISOString()} is past`);
-  }
-
   /** Moves the group's time on and sets this process to the given device's clock. */
   at(device: SimDevice) {
     this.now += 1000 + this.random.int(4000);

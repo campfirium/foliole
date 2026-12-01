@@ -235,3 +235,21 @@ it('finishes on a receiving companion while excluding another pending target and
     .toEqual([local.identity_key]);
   expect((await loadCompanionSyncGroup())?.removing_devices).toEqual([]);
 });
+
+it.each([false, true])('records the departure of a provider that joined long before this device (heard from it first: %s)', async heard => {
+  const state = await loadCompanionSyncGroupMemberState();
+  const member = state.devices.find(device => device.device_identity_key === provider.identity_key)!;
+  const joinedAt = '2026-01-01T00:00:00.000Z';
+  const apply = (change: Partial<typeof member>) => applyCompanionSyncGroupMemberState({
+    ...state, devices: [{ ...member, joined_at: joinedAt, ...change }], sender_device_identity_key: provider.identity_key
+  }, provider.identity_key);
+  const row = () => sqlite.prepare('SELECT state, joined_at, left_at FROM sync_group_devices WHERE device_identity_key = ?')
+    .get(provider.identity_key);
+  if (heard) {
+    await apply({});
+    expect(row()).toEqual({ state: 'active', joined_at: joinedAt, left_at: null });
+  }
+  const leftAt = '2026-01-02T00:00:00.000Z';
+  await apply({ state: 'left', left_at: leftAt });
+  expect(row()).toEqual({ state: 'left', joined_at: joinedAt, left_at: leftAt });
+});

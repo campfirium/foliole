@@ -50,13 +50,13 @@ import {
 import {
   cycleAfterThePreviousFolderWasTrashed, foldersMovedIntoEachOther, phoneAndComputerMoveIntoEachOther, threeFoldersMovedInACycle
 } from './syncSimulatorCycleScenarios.testSupport.js';
-import { fastPhoneKeepsItsDepartedProvider } from './syncSimulatorDefectScenarios.testSupport.js';
 import {
   collectedDeletionsStayDeleted, deviceMergesBackAfterTheGroupCollected, mergeRecordsAreCollected,
   phonePurgeOfOldTrashReachesEveryDevice
 } from './syncSimulatorHistoryScenarios.testSupport.js';
 import {
-  expiredPhoneComesBack, overwriteAfterAMergeReachesTheMergedPhone, phoneOverwritesTheGroup, phoneRejoinsByOverwrite, phoneRejoinsByOverwriteOnASlowerClock,
+  expiredPhoneComesBack, fastPhoneHearsItsProviderLeave, overwriteAfterAMergeReachesTheMergedPhone, phoneOverwritesTheGroup, phoneRejoinsByOverwrite,
+  phoneRejoinsByOverwriteOnASlowerClock,
   phoneWaitsForAComputerReceivingTheGroup,
   rejoiningPhoneLeavesADepartedComputerOut, rejoinByOverwriteOutlivesAnEarlierDeparture,
   rejoinByOverwriteAfterARemovalAPhoneStillHolds, removedComputerMergesBack,
@@ -176,5 +176,5 @@ it.each([[true, 0], [false, 0], [true, 5 * 60_000], [true, -5 * 60_000]])(
     world => overwriteAfterAMergeReachesTheMergedPhone(world, { syncedFirst, skewMs })));
 it('keeps a phone\'s permanent deletion of old trash until every device has it', SCENARIO,
   scenario(phonePurgeOfOldTrashReachesEveryDevice));
-it('records that a fast phone keeps its departed provider as a member', SCENARIO,
-  scenario(fastPhoneKeepsItsDepartedProvider));
+it('tells a phone with a fast clock that the computer it joined through left', SCENARIO,
+  scenario(fastPhoneHearsItsProviderLeave));

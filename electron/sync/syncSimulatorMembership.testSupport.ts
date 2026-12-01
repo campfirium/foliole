@@ -41,18 +41,6 @@ function allowForgottenDeletions(world: SimWorld, joiner: SimDevice, provider: S
   }
 }
 
-/**
- * Known defect: a phone dates the computer it joined through by its own clock and ignores a departure that looks
- * earlier than that. Random steps have a computer leave only after every such date.
- */
-function waitPastPhoneJoinDates(world: SimWorld, computer: SimDevice) {
-  for (const phone of world.members.filter(device => !device.desktop)) {
-    const joinedAt = phone.peer.sqlite.prepare('SELECT joined_at FROM sync_group_devices WHERE device_identity_key = ?')
-      .pluck().get(computer.peer.deviceId) as string | undefined;
-    if (joinedAt) world.waitPast(computer, Date.parse(joinedAt));
-  }
-}
-
 export async function join(world: SimWorld, joiner: SimDevice, provider: SimDevice, mode: SyncGroupJoinMode) {
   world.at(joiner);
   if (mode === 'merge') {
@@ -97,8 +85,7 @@ export async function join(world: SimWorld, joiner: SimDevice, provider: SimDevi
   }
 }
 
-export async function leave(world: SimWorld, device: SimDevice, { random = false } = {}) {
-  if (random && device.desktop) waitPastPhoneJoinDates(world, device);
+export async function leave(world: SimWorld, device: SimDevice) {
   world.at(device);
   world.log(device, 'leave the group');
   if (device.desktop) {
@@ -141,7 +128,7 @@ export async function randomMembershipChange(world: SimWorld) {
     const joiner = world.random.pick(outside);
     await randomJoin(world, joiner, world.random.pick(providers));
   } else if (change === 'leave' && inside.length) {
-    await leave(world, world.random.pick(inside), { random: true });
+    await leave(world, world.random.pick(inside));
   } else if (change === 'remove' && inside.length) {
     const target = world.random.pick(inside);
     // A computer can only remove a device it already lists.

@@ -1,5 +1,8 @@
 export type SyncGroupDeviceState = 'active' | 'left';
 
+/** The `joined_at` of a member whose own date has not arrived yet; any real date replaces it. */
+export const SYNC_GROUP_UNKNOWN_JOINED_AT = '1970-01-01T00:00:00.000Z';
+
 export interface SyncGroupDevicePayload {
   canonical_library_path: string;
   contract_version: 1;

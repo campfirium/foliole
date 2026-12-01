@@ -7,7 +7,7 @@ import { rekeyReadwiseBeforeMerge } from '../../../../../lib/core/sync/syncGroup
 import type { ReadwiseRekeyTable } from '../../../../../lib/core/sync/syncGroupMergeReadwiseTable';
 import { SYNC_GROUP_OVERWRITE_PROGRESS_KEY } from '../../../../../lib/core/sync/syncGroupOverwriteProgress';
 import { publishSyncGroupRestoreEvent } from '../../../../../lib/core/sync/syncGroupRestorePublication';
-import type { SyncGroupLibraryFacts, SyncGroupPayload } from '../../../../../lib/platform/syncGroupContract';
+import { SYNC_GROUP_UNKNOWN_JOINED_AT, type SyncGroupLibraryFacts, type SyncGroupPayload } from '../../../../../lib/platform/syncGroupContract';
 import { parseSyncGroupJoinMode, type SyncGroupJoinMode } from '../../../../../lib/platform/syncGroupJoinMode';
 import { syncGroupRemovingEntries, syncGroupDisplayDeviceNames } from '../../../../../lib/platform/syncGroupRemovalModel';
 import type { SyncGroupRestoreEvent } from '../../../../../lib/platform/syncGroupRestoreContract';
@@ -96,8 +96,9 @@ export function joinCompanionSyncGroup(args: {
         || args.provider.device.identity_key === args.device.identity_key) {
       throw new Error('sync_group_provider_identity_invalid');
     }
+    // The provider dates its own membership; this device's clock may be ahead of it.
     await saveDevice(
-      tx, args.provider.device, args.provider.deviceName, args.provider.platform, now
+      tx, args.provider.device, args.provider.deviceName, args.provider.platform, now, SYNC_GROUP_UNKNOWN_JOINED_AT
     );
     await saveLocalMembership(tx, args.device, now);
     if (mode === 'overwrite') await publishSyncGroupRestoreEvent(tx, {
@@ -187,7 +188,8 @@ async function saveDevice(
   device: SyncGroupDeviceIdentity,
   deviceName: string,
   platform: string,
-  now: string
+  now: string,
+  joinedAt: string
 ) {
   await db.run(`UPDATE sync_group_removal_decisions SET superseded_at = ?
     WHERE group_id = ? AND target_device_identity_key = ? AND superseded_at IS NULL`,
@@ -201,11 +203,11 @@ async function saveDevice(
       device_name = excluded.device_name, platform = excluded.platform, state = 'active',
       left_at = NULL, last_seen_at = excluded.last_seen_at, updated_at = excluded.updated_at`,
     [device.group_id, device.identity_key, device.device_anchor, device.canonical_library_path,
-      deviceName, platform, now, now, now]
+      deviceName, platform, joinedAt, now, now]
   );
 }
 
-/** This join starts a new membership for this device; the provider's own date is its to report. */
+/** This join starts a new membership for this device, also over a row an earlier one left. */
 async function saveJoiningDevice(
   db: DbPort,
   device: SyncGroupDeviceIdentity,
@@ -213,7 +215,7 @@ async function saveJoiningDevice(
   platform: string,
   now: string
 ) {
-  await saveDevice(db, device, deviceName, platform, now);
+  await saveDevice(db, device, deviceName, platform, now, now);
   await db.run('UPDATE sync_group_devices SET joined_at = ? WHERE group_id = ? AND device_identity_key = ?',
     [now, device.group_id, device.identity_key]);
 }

@@ -1,4 +1,4 @@
-import type { SyncGroupDevicePayload } from '../../platform/syncGroupContract.js';
+import { SYNC_GROUP_UNKNOWN_JOINED_AT, type SyncGroupDevicePayload } from '../../platform/syncGroupContract.js';
 import type { SyncGroupRemovalDecisionPayload } from '../../platform/syncGroupMemberStateContract.js';
 
 type DeviceState = SyncGroupDevicePayload['state'];
@@ -7,8 +7,8 @@ type Membership = Pick<SyncGroupDevicePayload, 'joined_at' | 'state'>;
 /**
  * Every join starts a new membership, which only the joining device dates: another device's `joined_at`
  * for it comes from that device's clock. A newer membership the member reports itself replaces what is
- * stored. A departure from an older one is late, unless it was made after the stored membership began.
- * Otherwise a departure sticks until a removal is superseded.
+ * stored, and any date replaces an unknown one. A departure from an older one is late, unless it was
+ * made after the stored membership began. Otherwise a departure sticks until a removal is superseded.
  */
 export function mergedSyncGroupDeviceMembership(input: {
   existing: (Membership & { left_at?: string | null }) | undefined;
@@ -17,7 +17,8 @@ export function mergedSyncGroupDeviceMembership(input: {
   blocked: boolean; removalSupersededAt: string | null; staleRemoval: boolean;
 }) {
   const { existing, incoming } = input;
-  const dated = !existing || (input.isSelfReport && !input.blocked);
+  const dated = !existing || existing.joined_at === SYNC_GROUP_UNKNOWN_JOINED_AT
+    || (input.isSelfReport && !input.blocked);
   return { joinedAt: dated ? incoming.joined_at : existing.joined_at, state: mergedState(input) };
 }
 
