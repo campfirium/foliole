@@ -1039,7 +1039,7 @@ b {
   display: none;
 }
 
-.cm-md-image-widget[data-md-image-focus-editable='true']
+.cm-md-image-widget[data-md-image-focus-editable='true']:not(.cm-content[contenteditable='false'] *, [data-md-image-read-only])
   .cm-md-image-cloze-actions:not([data-md-image-cloze-grouping='true']) .cm-md-image-focus-action {
   display: inline-flex;
 }

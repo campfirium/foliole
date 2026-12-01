@@ -12,6 +12,7 @@ import { showImageRegionEditor } from './liveMarkdownImageRegionEditor';
 
 export function findEditableImageFocus(overlay: HTMLElement, focus: ImageFocusRect | undefined, point: ReturnType<typeof toRelativeImagePoint>) {
   if (!focus || !isNearImageRegionBorder(focus, point)) return null;
+  if (overlay.closest('.cm-content[contenteditable="false"], [data-md-image-read-only]')) return null;
   return overlay.closest<HTMLElement>('[data-md-image-focus-editable="true"]');
 }
 

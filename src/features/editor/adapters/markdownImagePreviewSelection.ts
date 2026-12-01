@@ -29,6 +29,7 @@ function renderPreviewWidget(args: PreviewEditorOptions) {
   const widget = document.createElement('div');
   widget.className = 'cm-md-image-widget cm-md-image-preview-widget';
   updateMarkdownImageWidgetDomRange(widget, match);
+  if (view.state.readOnly) widget.dataset.mdImageReadOnly = 'true';
   const surface = createImageSurface({ ...match, display: 'block' }, src, args.editorNodeId, {
     annotationTarget: { host: args.annotationHost, signal: args.annotationSignal },
     existingImage: image

@@ -58,7 +58,7 @@ function commitImageCrop(widget: HTMLElement, view: EditorView, crop: ImageFocus
 }
 
 export function enableMarkdownImageCrop(widget: HTMLElement, view: EditorView, match: MarkdownImageMatch) {
-  if (!match.attachmentId || view.state.readOnly || match.focusEditable === false) return;
+  if (!match.attachmentId || match.focusEditable === false) return;
   if (view.state.sliceDoc(match.from, match.from + 3) === '![[') return;
   widget.dataset.mdImageCropEditable = 'true';
   widget.addEventListener(EDIT_CROP_EVENT, event => {
