@@ -2,6 +2,7 @@ import { IMAGE_CLOZE_CREATE_EVENT, IMAGE_CLOZE_DELETE_EVENT, type ImageClozeCrea
 import type { ImageClozeEditorPresentation } from '../../image-cloze/model/imageClozePresentation';
 
 import type { DraftRect } from './imageClozeWidgetDraft';
+import { createImageToolIcon, type ImageToolIcon } from './imageToolIcons';
 
 export function dispatchImageClozeCreate(detail: ImageClozeCreateEventDetail) {
   window.dispatchEvent(new CustomEvent<ImageClozeCreateEventDetail>(IMAGE_CLOZE_CREATE_EVENT, { detail }));
@@ -11,11 +12,11 @@ export function dispatchImageClozeDelete(detail: ImageClozeDeleteEventDetail) {
   window.dispatchEvent(new CustomEvent<ImageClozeDeleteEventDetail>(IMAGE_CLOZE_DELETE_EVENT, { detail }));
 }
 
-export function createImageClozeActionButton(args: { ariaLabel: string; iconPath: string; onClick: (event: MouseEvent) => void }) {
+export function createImageClozeActionButton(args: { ariaLabel: string; icon: ImageToolIcon; onClick: (event: MouseEvent) => void }) {
   const button = document.createElement('button');
   button.className = 'cm-md-image-cloze-action';
   button.setAttribute('aria-label', args.ariaLabel);
-  button.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true" class="cm-md-image-icon"><path d="${args.iconPath}"></path></svg>`;
+  button.append(createImageToolIcon(args.icon));
   button.type = 'button';
   button.addEventListener('pointerdown', (event) => {
     event.preventDefault();

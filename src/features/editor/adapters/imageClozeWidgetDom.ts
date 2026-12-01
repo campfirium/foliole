@@ -10,6 +10,7 @@ import { attachImageClozeOverlayInteractions } from './imageClozeWidgetInteracti
 import { createSavedRegionLayer, focusImageRegionInViewport } from './imageClozeWidgetOverlayHelpers';
 import { attachImageRegionClick } from './imageClozeWidgetRegionEdit';
 import { attachImageExcerptRegionInteractions } from './imageExcerptRegionInteractions';
+import { createImageToolIcon } from './imageToolIcons';
 import { createImageCropEditButton } from './liveMarkdownImageCrop';
 import { createImageCropPlane, setImageOverlayCrop } from './liveMarkdownImageCropFrame';
 import { createImageFocusMask, createImageFocusOutline } from './liveMarkdownImageFocus';
@@ -34,11 +35,10 @@ function createImagePreviewTrigger(args: { alt: string; image: HTMLImageElement;
   const label = translate(getStoredAppLocale(), 'desktop.editorPreview.openImage');
   const button = document.createElement('button');
   button.className =
-    'cm-md-image-preview-trigger absolute right-2 top-2 z-surface inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-[var(--app-control-border-color)] bg-[var(--app-surface-control-bg)] p-0 text-foreground shadow-control transition-opacity hover:border-[var(--app-control-border-hover-color)] hover:bg-[var(--app-surface-control-hover-bg)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring';
+    'cm-md-image-preview-trigger absolute right-2 top-2 z-surface inline-flex size-8 cursor-pointer items-center justify-center p-0 transition-opacity';
   button.type = 'button';
   button.setAttribute('aria-label', label);
-  button.innerHTML =
-    '<svg viewBox="0 0 16 16" aria-hidden="true" class="cm-md-image-icon"><path d="M3.75 6V3.75H6M10 3.75h2.25V6M12.25 10v2.25H10M6 12.25H3.75V10M3.75 3.75l3 3M12.25 3.75l-3 3M12.25 12.25l-3-3M3.75 12.25l3-3"></path></svg>';
+  button.append(createImageToolIcon('expand'));
   button.addEventListener('pointerdown', (event) => {
     event.stopPropagation();
   });

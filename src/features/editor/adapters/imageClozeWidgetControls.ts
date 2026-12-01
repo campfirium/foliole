@@ -38,7 +38,7 @@ export interface ImageClozeDraftController {
 export function createDeleteControl(onClick: (event: MouseEvent) => void): ImageClozeDeleteControl {
   const button = createImageClozeActionButton({
     ariaLabel: 'Delete image cloze',
-    iconPath: 'M5 5.5h6 M6.2 5.5v-.8h3.6v.8 M6.8 7.2v4 M9.2 7.2v4 M5.5 5.5l.5 6.1c.1.7.3.9 1 .9h1.9c.7 0 .9-.2 1-.9l.5-6.1',
+    icon: 'trash',
     onClick
   });
   const container = document.createElement('div');
@@ -140,7 +140,7 @@ function getDraftImageRange(args: ImageClozeDraftButtonArgs) {
 function createConfirmDraftButton(args: ImageClozeDraftButtonArgs) {
   return createImageClozeActionButton({
     ariaLabel: 'Confirm image cloze',
-    iconPath: 'M3 4h10a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 13 12H3a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 3 4ZM4.7 8h.01M8 8h.01M11.3 8h.01',
+    icon: 'rectangleEllipsis',
     onClick: (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -169,7 +169,7 @@ function createConfirmDraftButton(args: ImageClozeDraftButtonArgs) {
 function createCancelDraftButton(args: Pick<ImageClozeDraftButtonArgs, 'draft'>) {
   return createImageClozeActionButton({
     ariaLabel: 'Cancel image cloze',
-    iconPath: 'M4 4 12 12 M12 4 4 12',
+    icon: 'x',
     onClick: (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -181,7 +181,7 @@ function createCancelDraftButton(args: Pick<ImageClozeDraftButtonArgs, 'draft'>)
 function createAddDraftRegionButton(args: ImageClozeDraftButtonArgs) {
   return createImageClozeActionButton({
     ariaLabel: 'Add image cloze region',
-    iconPath: 'M8 3.5v9 M3.5 8h9',
+    icon: 'plus',
     onClick: (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -203,7 +203,7 @@ function createFocusDraftButton(args: ImageClozeDraftButtonArgs) {
   const label = translate(getStoredAppLocale(), 'desktop.editor.image.focus');
   const button = createImageClozeActionButton({
     ariaLabel: label,
-    iconPath: 'M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4m4-4h4v4H6z',
+    icon: 'focus',
     onClick: event => {
       event.preventDefault();
       event.stopPropagation();

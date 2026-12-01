@@ -1088,20 +1088,29 @@ b {
 
 .cm-md-image-cloze-action {
   align-items: center;
-  background: rgb(var(--role-legacy-elevated-rgb) / 0.96);
-  border: 1px solid rgb(var(--role-legacy-border-rgb) / 0.85);
-  border-radius: var(--radius-md);
-  color: rgb(var(--role-ink-rgb));
   cursor: pointer;
   display: inline-flex;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1;
+  height: 2rem;
   justify-content: center;
-  min-height: 34px;
-  min-width: 34px;
   padding: 0;
-  box-shadow: var(--shadow-popover);
+  width: 2rem;
+}
+
+:is(.cm-md-image-cloze-action, .cm-md-image-preview-trigger) {
+  background: var(--role-media-control-bg);
+  border: 1px solid var(--role-media-control-line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-control);
+  color: var(--role-media-control-ink);
+}
+
+:is(.cm-md-image-cloze-action, .cm-md-image-preview-trigger):hover:not(:disabled) {
+  background: var(--role-media-control-hover-bg);
+}
+
+:is(.cm-md-image-cloze-action, .cm-md-image-preview-trigger):focus-visible {
+  outline: 1px solid var(--role-accent);
+  outline-offset: 1px;
 }
 
 .cm-md-image-cloze-action:disabled {
@@ -1125,15 +1134,15 @@ b {
 }
 
 .cm-md-image-cloze-draft {
-  border: 2px dashed rgb(var(--role-ink-rgb) / 0.92);
+  border: 2px dashed var(--role-media-control-ink);
   border-radius: var(--radius-md);
-  box-shadow: 0 0 0 1px var(--role-content-bg);
+  box-shadow: 0 0 0 1px var(--role-media-control-bg);
   position: absolute;
 }
 
 .cm-md-image-cloze-actions {
   display: inline-flex;
-  gap: 8px;
+  gap: 0.25rem;
   position: absolute;
   transform: translate(10px, -50%);
   z-index: var(--z-local-control);
@@ -1197,7 +1206,7 @@ b {
   stroke: currentColor;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 1.7;
+  stroke-width: 2;
   width: 16px;
 }
 

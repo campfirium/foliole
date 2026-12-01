@@ -4,6 +4,7 @@ import type { ImageFocusRect } from '../model/markdownImageFocus';
 
 import { updateDraftRectElement } from './imageClozeWidgetDraft';
 import { createImageClozeActionButton } from './imageClozeWidgetInteractionHelpers';
+import type { ImageToolIcon } from './imageToolIcons';
 
 const CORNERS = ['nw', 'ne', 'sw', 'se'] as const;
 const EDGES = ['n', 'e', 's', 'w'] as const;
@@ -186,8 +187,8 @@ function createRegionActions(args: RegionEditorOptions, getRect: () => ImageFocu
       buttons.forEach(button => { button.disabled = false; });
     }
   };
-  const add = (label: string, iconPath: string, action: () => void) => {
-    const button = createImageClozeActionButton({ ariaLabel: label, iconPath, onClick(event) {
+  const add = (label: string, icon: ImageToolIcon, action: () => void) => {
+    const button = createImageClozeActionButton({ ariaLabel: label, icon, onClick(event) {
       event.preventDefault();
       event.stopPropagation();
       action();
@@ -197,14 +198,14 @@ function createRegionActions(args: RegionEditorOptions, getRect: () => ImageFocu
     return button;
   };
   add(translate(locale, args.kind === 'crop' ? 'desktop.editor.image.applyCrop' : 'desktop.editor.image.applyRegion'),
-    'M3 8l3.3 3.3L13 4.6', () => { void commit(getRect()); });
+    'check', () => { void commit(getRect()); });
   const cancelButton = add(translate(locale, args.kind === 'crop' ? 'desktop.editor.image.cancelCrop' : 'desktop.editor.image.cancelRegion'),
-    'M4 4l8 8m0-8-8 8', cancel);
+    'x', cancel);
   if (args.canRemove) {
     const removeButton = add(
       translate(locale, args.kind === 'cloze' ? 'desktop.editor.image.removeImageCloze' :
         args.kind === 'focus' ? 'desktop.editor.image.removeFocus' : 'desktop.editor.image.removeCrop'),
-      'M3 4h10M6 4V2.5h4V4M4.5 4l.6 9h5.8l.6-9M7 6.5v4M9 6.5v4',
+      'trash',
       () => { void commit(null); }
     );
     removeButton.classList.add('cm-md-image-region-remove');

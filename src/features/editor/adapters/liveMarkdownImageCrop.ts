@@ -9,16 +9,16 @@ import type { MarkdownImageMatch } from '../model/markdownImageTypes';
 
 import type { ImageClozeDraftController } from './imageClozeWidgetControls';
 import { createImageClozeActionButton } from './imageClozeWidgetInteractionHelpers';
+import type { ImageToolIcon } from './imageToolIcons';
 import { originalImageDraft } from './liveMarkdownImageCropFrame';
 import { showImageRegionEditor } from './liveMarkdownImageRegionEditor';
 
 export const EDIT_CROP_EVENT = 'foliole:editor-edit-image-crop';
-const CROP_ICON_PATH = 'M5 2v9h9M2 5h9v9';
 
-function createCropButton(label: string, className: string, selection: () => ImageFocusRect | null, iconPath = CROP_ICON_PATH) {
+function createCropButton(label: string, className: string, selection: () => ImageFocusRect | null, icon: ImageToolIcon = 'crop') {
   const button = createImageClozeActionButton({
     ariaLabel: label,
-    iconPath,
+    icon,
     onClick: event => {
       event.preventDefault();
       event.stopPropagation();
@@ -41,7 +41,7 @@ export function createImageCropDraftButton(args: { draft: ImageClozeDraftControl
 
 export function createImageCropEditButton(crop: ImageFocusRect) {
   return createCropButton(translate(getStoredAppLocale(), 'desktop.editor.image.returnToOriginal'),
-    'cm-md-image-crop-edit', () => crop, 'M2.5 3h11v10h-11zM3 11l3.1-3 2 2L10 8l3.4 3.3M10.8 5.5h.2');
+    'cm-md-image-crop-edit', () => crop, 'image');
 }
 
 function commitImageCrop(widget: HTMLElement, view: EditorView, crop: ImageFocusRect | null) {

@@ -150,7 +150,7 @@ export function createImageAnnotationDraftButton(args: {
 }) {
   const button = createImageClozeActionButton({
     ariaLabel: translate(getStoredAppLocale(), 'desktop.command.annotateSelection'),
-    iconPath: 'M3 3h10v8H7l-4 3Z',
+    icon: 'messageSquare',
     onClick: event => {
       const rect = args.draft.dragHandlers.getDraftRect();
       if (!rect || args.draft.hasPendingRegions()) return;

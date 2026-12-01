@@ -65,8 +65,8 @@
 }
 
 .cm-md-image-crop-frame {
-  border: 1px solid var(--role-text);
-  box-shadow: 0 0 0 1px var(--role-content-bg);
+  border: 1px solid var(--role-media-control-ink);
+  box-shadow: 0 0 0 1px var(--role-media-control-bg);
   position: absolute;
   pointer-events: none;
   z-index: var(--z-local-control);
@@ -88,7 +88,7 @@
   pointer-events: auto;
   touch-action: none;
   transform: translate(-50%, -50%);
-  color: var(--role-text);
+  color: var(--role-media-control-ink);
 }
 
 .cm-md-image-crop-handle::before {
@@ -97,7 +97,7 @@
   inset: 7px;
   border-radius: 50%;
   background: currentColor;
-  box-shadow: 0 0 0 1px var(--role-content-bg);
+  box-shadow: 0 0 0 1px var(--role-media-control-bg);
   pointer-events: none;
 }
 

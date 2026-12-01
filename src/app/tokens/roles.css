@@ -95,6 +95,11 @@
   /* System conventions that stay fixed on purpose. */
   --role-os-close-bg: #e81123;
   --role-os-close-ink: #fff;
+  /* Controls drawn over image content stay light in every theme: the pixels below do not follow it. */
+  --role-media-control-bg: #fff;
+  --role-media-control-hover-bg: #f0f0f0;
+  --role-media-control-line: rgb(0 0 0 / 0.24);
+  --role-media-control-ink: #1f2123;
   /* Derived roles. */
   --role-content-text: var(--role-text);
   --role-text: rgb(var(--role-ink-rgb));
