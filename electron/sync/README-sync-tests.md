@@ -23,13 +23,6 @@ id (`syncSimulatorMergeCheck.testSupport.ts`). What the joining device trashed w
 Trash; the outsider phone gets notes of its own first; clocks stay true. No overwrite happens in these runs, so what
 needs one is a fixed sequence (`syncSimulatorMergeKeepScenarios.testSupport.ts`).
 
-History is collected where the apps collect it, around a round and when answering one, and random runs let days pass so
-that it happens (`syncSimulatorHistory.testSupport.ts`). A round that leaves no difference must also leave no reading,
-review, text choice, order or version body of a permanently deleted node. Each seed ends by removing devices that left,
-letting three days pass, syncing and collecting: every deletion and merge record the group line passed must be gone.
-A merging device adds back a node it still holds once the group has forgotten that it was deleted. Body-part
-deletions, which collection keeps on purpose, are not in these libraries.
-
 Membership checks: no join, overwrite or restore stays unfinished, members list each other, and a device that is out
 is no longer listed except where it left without telling. Edits only an outside device holds are not required.
 
@@ -69,8 +62,7 @@ First write one sentence on why these tests missed it, then close that gap:
 - **Missing invariant** (devices end up wrong without any check noticing): add it to
   `syncSimulatorInvariants.testSupport.ts`.
 - **A sequence random seeds practically never produce**: add a fixed sequence to
-  `syncSimulatorScenarios.testSupport.ts` (membership: `syncSimulatorMemberScenarios.testSupport.ts`; collection:
-  `syncSimulatorHistoryScenarios.testSupport.ts`) and register it in `syncSimulator.integration.test.ts`.
+  `syncSimulatorScenarios.testSupport.ts` (membership: `syncSimulatorMemberScenarios.testSupport.ts`) and register it in `syncSimulator.integration.test.ts`.
 
 Then revert the fix and confirm the new check fails. A seed number is only good for replaying: changing any operation
 or weight changes what every seed does, so keep a regression as a fixed sequence, not as a seed.
