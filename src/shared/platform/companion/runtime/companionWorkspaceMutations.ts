@@ -12,7 +12,7 @@ import { loadIosCompanionWorkspaceSnapshot } from '../sync/workspace-state/iosCo
 import { runCompanionHistoryMutation } from './companionFlowHistory';
 import { commitCompanionNodeHistoryWithDb, createCompanionMetadataVersion, createCompanionMetadataVersions } from './companionNodeHistory';
 import { withStoredTrashReadings } from './companionTrashSequentialReading';
-import { deriveCompanionWriteNodeOrder } from './companionWriteNodeOrder';
+import { deriveCompanionTrashWriteOrder, deriveCompanionWriteNodeOrder } from './companionWriteNodeOrder';
 import { companionWriteNodeOrder, loadCompanionWriteNodes } from './companionWriteNodes';
 import { iosCompanionHostName } from './iosCompanionMutationState';
 
@@ -42,7 +42,8 @@ export function mutateCompanionWorkspace(command: WorkspaceMetadataCommand, flow
     // The narrow read holds every Sequential Reading source in reach and what maintaining it consumes.
     const readings = command.type === 'rename' ? [] : maintainWorkspaceSnapshotSequentialReading({ before: nodes, after,
       changedNodeIds: [command.nodeId], nodeOrder: snapshot ? await deriveCompanionWriteNodeOrder(db, snapshot, after)
-        : [...new Set([...companionWriteNodeOrder(nodes), command.nodeId])], now });
+        : command.type === 'delete' ? await deriveCompanionTrashWriteOrder(db, nodes, after, [command.nodeId])
+          : [...new Set([...companionWriteNodeOrder(nodes), command.nodeId])], now });
     for (const change of readings) if (after[change.nodeId]) after[change.nodeId] = { ...after[change.nodeId]!, reading: change.afterReading };
     const sessions = flow ? { beforeSession: flow.session, afterSession: flow.session } : undefined;
     const records = await createCompanionMetadataVersions(db, mutation.nodes, host);
@@ -71,7 +72,8 @@ function loadNarrowWriteNodes(db: DbPort, command: Exclude<WorkspaceMetadataComm
     case 'move': return loadCompanionWriteNodes(db, [], { host, attachments: false, sequentialReading: true, keptIds: [command.nodeId], pathIds: [command.parentNodeId] });
     case 'shelve': case 'unshelve': return loadCompanionWriteNodes(db, [], { host, attachments: false, sequentialReading: true, keptIds: [command.nodeId] });
     case 'delete': case 'restore':
-      return loadCompanionWriteNodes(db, [command.nodeId], { host, attachments: false, sequentialReading: true });
+      return loadCompanionWriteNodes(db, [command.nodeId], { host, attachments: false, sequentialReading: true,
+        topicSources: command.type === 'delete' });
     default: return null;
   }
 }

@@ -5,18 +5,22 @@ import type { DbPort } from '../../../../../lib/core/sync/dbPort';
 import { maintainWorkspaceSnapshotSequentialReading } from '../../../../store/workspaceSnapshotSequentialReading';
 import { loadIosCompanionWorkspaceSnapshot } from '../sync/workspace-state/iosCompanionWorkspaceSnapshotStore';
 
-import { deriveCompanionWriteNodeOrder } from './companionWriteNodeOrder';
+import { deriveCompanionTrashWriteOrder, deriveCompanionWriteNodeOrder } from './companionWriteNodeOrder';
 import { companionWriteNodeOrder, loadCompanionWriteNodes } from './companionWriteNodes';
 import { iosCompanionHostName } from './iosCompanionMutationState';
 
 type Nodes = Record<string, WorkspaceNodeSnapshot>;
 
-/** Reads the nodes a batch Trash write consumes, falling back to the complete read when the narrow read cannot serve it. */
-export async function loadCompanionBatchTrashNodes(db: DbPort, rootIds: readonly string[], host?: string) {
-  const narrow = await loadCompanionWriteNodes(db, rootIds, { host, attachments: false, sequentialReading: true });
+/**
+ * Reads the nodes a batch Trash write consumes, falling back to the complete read when the narrow read cannot serve it.
+ * `trashing` is a move to Trash, whose bounded read also serves topic sources; a restore leaves it unset.
+ */
+export async function loadCompanionBatchTrashNodes(db: DbPort, rootIds: readonly string[], host?: string,
+  trashing = false) {
+  const narrow = await loadCompanionWriteNodes(db, rootIds, { host, attachments: false, sequentialReading: true, topicSources: trashing });
   const snapshot = narrow ? null : await loadIosCompanionWorkspaceSnapshot(db);
   // The narrow read holds every Sequential Reading source in reach and what maintaining it consumes.
-  return { nodes: narrow ?? snapshot?.nodesById ?? {}, snapshot,
+  return { nodes: narrow ?? snapshot?.nodesById ?? {}, snapshot, trashing,
     nodeOrder: narrow ? companionWriteNodeOrder(narrow) : snapshot?.nodeOrder ?? null };
 }
 
@@ -39,13 +43,15 @@ export async function withStoredTrashReadings(db: DbPort, nodes: Nodes, nodeIds:
 
 /**
  * Moving topics to or from Trash frees or retakes their Sequential Reading slots. A complete read plans from the
- * visible order the write produces; a narrow read lists membership only, with restored nodes appended.
+ * visible order the write produces; a restore's narrow read lists membership only, with restored nodes appended.
  */
 export async function maintainCompanionBatchTrashReading(db: DbPort,
-  context: { nodes: Nodes; snapshot: WorkspaceSnapshot | null; nodeOrder: string[] | null }, after: Nodes,
+  context: { nodes: Nodes; snapshot: WorkspaceSnapshot | null; nodeOrder: string[] | null; trashing?: boolean },
+  after: Nodes,
   changedNodeIds: string[], now: string) {
   if (!context.nodeOrder || !changedNodeIds.length) return [];
-  return maintainWorkspaceSnapshotSequentialReading({ before: context.nodes, after, changedNodeIds,
-    nodeOrder: context.snapshot ? await deriveCompanionWriteNodeOrder(db, context.snapshot, after)
-      : [...new Set([...context.nodeOrder, ...changedNodeIds])], now });
+  const nodeOrder = context.snapshot ? await deriveCompanionWriteNodeOrder(db, context.snapshot, after)
+    : context.trashing ? await deriveCompanionTrashWriteOrder(db, context.nodes, after, changedNodeIds)
+      : [...new Set([...context.nodeOrder, ...changedNodeIds])];
+  return maintainWorkspaceSnapshotSequentialReading({ before: context.nodes, after, changedNodeIds, nodeOrder, now });
 }

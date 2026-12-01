@@ -178,14 +178,25 @@ it('moves a folder in a Sequential Reading folder to Trash without reading the w
   await expectCompleteReread(await refreshCompanionWorkspaceAfterMutation());
 });
 
-it('keeps the whole-library read when a Sequential Reading topic is in reach', async () => {
-  // A topic source orders its items by the whole library's order.
+it('moves an item under a Sequential Reading topic to Trash without reading the whole library', async () => {
   library.database.prepare('UPDATE nodes SET sequential_reading_enabled = 1 WHERE id = ?').run('s1');
+  await refreshCompanionWorkspaceAfterMutation(null);
+  reads.fullSnapshots = 0;
+  reads.orderDerivations = 0;
   const owner = getIosCompanionDatabaseOwner();
+  // Other writes cannot derive the order a topic source plans from, so they still read the whole library.
   expect(await owner.readSnapshot(db => loadCompanionWriteNodes(db, ['s1x'], { sequentialReading: true }))).toBeNull();
-  expect(await owner.readSnapshot(db => loadCompanionWriteNodes(db, ['s1x'], { sequentialReading: false }))).not.toBeNull();
   await mutateCompanionWorkspace({ type: 'delete', nodeId: 's1x' });
-  expect(reads.fullSnapshots).toBe(1);
+  await expectCompleteReread(await refreshCompanionWorkspaceAfterMutation());
+});
+
+it('moves a selection under a Sequential Reading topic to Trash without reading the whole library', async () => {
+  library.database.prepare('UPDATE nodes SET sequential_reading_enabled = 1 WHERE id = ?').run('s1');
+  const current = (await refreshCompanionWorkspaceAfterMutation(null))!;
+  reads.fullSnapshots = 0;
+  reads.orderDerivations = 0;
+  await moveCompanionBatchToTrash([{ id: 's1x', version: current.nodesById.s1x!.currentVersionId! }]);
+  await expectCompleteReread(await refreshCompanionWorkspaceAfterMutation());
 });
 
 it('previews exactly the visible result the committed move to Trash publishes', async () => {

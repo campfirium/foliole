@@ -44,7 +44,7 @@ export function moveCompanionBatchToTrash(targets: readonly CompanionBatchTarget
   let readingNodeIds: string[] = [];
   return runCompanionHistoryMutation(async db => {
     const host = await iosCompanionHostName(db);
-    const context = await loadCompanionBatchTrashNodes(db, targets.map(target => target.id), host);
+    const context = await loadCompanionBatchTrashNodes(db, targets.map(target => target.id), host, true);
     const nodes = context.nodes;
     if (targets.some(({ id, version }) => !canMoveCompanionBatchNodeToTrash(nodes[id]) ||
       nodes[id]?.currentVersionId !== version)) throw new Error('workspace_batch_selection_changed');
