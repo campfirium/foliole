@@ -6,6 +6,7 @@ import { expect, it } from 'vitest';
 
 import { SYNC_GROUP_JOIN_CONTRACT_VERSION } from '../../lib/platform/syncGroupJoinContract.ts';
 import { createSyncGroupDeviceIdentity } from '../../lib/platform/syncGroupUnifiedContract.ts';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.ts';
 import {
   decryptWorkgroupPayloadNode,
   encryptWorkgroupPayloadNode
@@ -87,9 +88,9 @@ function signedRequest(secret, groupId, options = {}) {
     .update([method, path, timestamp, nonce, bodyHash].join('\n')).digest('hex');
   return {
     headers: {
-      'x-device-id': createSyncGroupDeviceIdentity({
+      'x-device-id': syncWireDeviceId(createSyncGroupDeviceIdentity({
         device_anchor: ANCHOR, group_id: groupId, library_path: LIBRARY, path_flavor: 'posix'
-      }).identity_key,
+      }).identity_key),
       'x-nonce': nonce, 'x-signature': signature, 'x-sync-group-id': groupId,
       'x-timestamp': timestamp
     },

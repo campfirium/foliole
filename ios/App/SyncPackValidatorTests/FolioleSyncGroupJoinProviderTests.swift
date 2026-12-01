@@ -149,8 +149,10 @@ final class FolioleSyncGroupJoinProviderTests: XCTestCase {
         try FolioleCompanionSyncGroupJoinProvider(groupInfo: groupInfo())
     }
 
-    private func groupInfo() -> [String: String] {
+    private func groupInfo() -> [String: AnyHashable] {
         ["display_name": "My Sync Group", "group_id": "group-a",
+         "provider_device": ["device_identity_key": "provider-identity", "device_name": "iPhone",
+                             "platform": "ios"],
          "workgroup_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"]
     }
 
@@ -168,7 +170,7 @@ final class FolioleSyncGroupJoinProviderTests: XCTestCase {
         ], "ephemeral_public_key": Base64URL.encode(publicKey), "group_id": "group-a"]
     }
 
-    private func decrypt(_ acceptance: [String: Any], requester: P256.KeyAgreement.PrivateKey) throws -> [String: String] {
+    private func decrypt(_ acceptance: [String: Any], requester: P256.KeyAgreement.PrivateKey) throws -> [String: AnyHashable] {
         let envelope = try XCTUnwrap(acceptance["encrypted_group_info"] as? [String: Any])
         let server = try P256.KeyAgreement.PublicKey(x963Representation: try decode(envelope, "server_public_key"))
         let shared = try requester.sharedSecretFromKeyAgreement(with: server)
@@ -177,7 +179,7 @@ final class FolioleSyncGroupJoinProviderTests: XCTestCase {
         let combined = try decode(envelope, "ciphertext")
         let box = try AES.GCM.SealedBox(nonce: AES.GCM.Nonce(data: try decode(envelope, "iv")),
             ciphertext: combined.dropLast(16), tag: combined.suffix(16))
-        return try XCTUnwrap(JSONSerialization.jsonObject(with: AES.GCM.open(box, using: key)) as? [String: String])
+        return try XCTUnwrap(JSONSerialization.jsonObject(with: AES.GCM.open(box, using: key)) as? [String: AnyHashable])
     }
 
     private func decode(_ value: [String: Any], _ key: String) throws -> Data {

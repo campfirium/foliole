@@ -10,8 +10,17 @@ final class FolioleCompanionSyncGroupJoinProvider {
 
     init(groupInfo value: [String: Any]) throws {
         try FolioleCompanionSyncGroupJoinRequest.exactKeys(
-            value, ["display_name", "group_id", "workgroup_key"]
+            value, ["display_name", "group_id", "provider_device", "workgroup_key"]
         )
+        guard let providerDevice = value["provider_device"] as? [String: Any] else {
+            throw FolioleCompanionSyncGroupJoinRequest.invalid("sync_group_provider_identity_invalid")
+        }
+        try FolioleCompanionSyncGroupJoinRequest.exactKeys(
+            providerDevice, ["device_identity_key", "device_name", "platform"]
+        )
+        for field in ["device_identity_key", "device_name", "platform"] {
+            _ = try FolioleCompanionSyncGroupJoinRequest.required(providerDevice, field)
+        }
         _ = try FolioleCompanionSyncGroupJoinRequest.required(value, "display_name")
         _ = try FolioleCompanionSyncGroupJoinRequest.required(value, "group_id")
         let workgroupKey = try FolioleCompanionSyncGroupJoinRequest.required(value, "workgroup_key")

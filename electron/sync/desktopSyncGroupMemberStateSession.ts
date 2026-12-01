@@ -88,9 +88,8 @@ function announceMember(group: SyncGroupPayload,
   if (!wireDeviceId) return;
   const known = syncDeviceForWireId(loadDesktopSyncGroup()?.devices ?? group.devices, wireDeviceId);
   if (known) identities.set(wireDeviceId, known.device_identity_key);
-  const deviceId = identities.get(wireDeviceId) ?? wireDeviceId;
   if (isMobileSyncPlatform(known?.platform ?? String(service.txt.provider_platform ?? service.txt.platform ?? '')))
-    return observePhone(group, deviceId, known, kind, service);
+    return observePhone(group, wireDeviceId, identities.get(wireDeviceId), known, kind, service);
   if (kind === 'lost') return discovery.lost(wireDeviceId, service);
   const endpointUrl = resolveCompanionMdnsServiceEndpoints(service)[0];
   if (!endpointUrl) return;
@@ -98,16 +97,20 @@ function announceMember(group: SyncGroupPayload,
 }
 
 /** Phones are no route or upstream: their address serves "sync now" and an unfinished replacement from them. */
-function observePhone(group: SyncGroupPayload, deviceId: string,
+function observePhone(group: SyncGroupPayload, wireDeviceId: string, deviceId: string | undefined,
   known: SyncGroupPayload['devices'][number] | null, kind: string,
   service: Parameters<typeof resolveCompanionMdnsServiceEndpoints>[0]) {
   const endpointUrl = kind === 'lost' ? undefined : resolveCompanionMdnsServiceEndpoints(service)[0];
-  if (!endpointUrl) return forgetDesktopSyncGroupPhone(deviceId);
-  rememberDesktopSyncGroupPhone({ endpoint_url: endpointUrl, group_id: group.group_id,
+  if (!endpointUrl) {
+    if (deviceId) forgetDesktopSyncGroupPhone(deviceId);
+    return;
+  }
+  // Without its identity a phone cannot be dialed; a replacement from it is still found by wire ID.
+  if (deviceId) rememberDesktopSyncGroupPhone({ endpoint_url: endpointUrl, group_id: group.group_id,
     local_device_id: group.local_device_identity_key, peer_device_id: deviceId,
     peer_device_name: known?.device_name ?? deviceId, peer_platform: known?.platform ?? 'android' });
   void import('./desktopPhoneAdoptionResume.js').then(({ schedulePhoneAdoptionResume }) =>
-    schedulePhoneAdoptionResume(deviceId, endpointUrl));
+    schedulePhoneAdoptionResume(wireDeviceId, endpointUrl));
 }
 
 export function loadDesktopSyncGroupMemberEndpoints(groupId: string) {

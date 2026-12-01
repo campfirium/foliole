@@ -17,6 +17,7 @@ import { initializeDatabaseSchema } from '../../lib/core/database/migrations.js'
 import { desktopSyncGroupMemberStateReadiness, clearDesktopSyncGroupMemberStateReadiness, readDesktopVerifiedMemberState } from '../../electron/sync/desktopSyncGroupMemberStateReadiness.js';
 import { IOS_HOSTED_PROVIDER_DEVICE_ID, IOS_HOSTED_SYNC_GROUP_ID } from '../../lib/platform/iosHostedSyncGroupContract.js';
 import { createSyncGroupDeviceIdentity } from '../../lib/platform/syncGroupUnifiedContract.js';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 import { createCompanionSyncGroupJoinPublicKey, decryptCompanionSyncGroupJoinInfo, dropCompanionSyncGroupJoinPrivateKey } from '../../src/shared/platform/companionSyncGroupJoinEncryption.js';
 import { createIosHostedRequestLibrary } from './ios-hosted-request-library.ts';
 import { createIosSyncGroupProviderContract } from './ios-sync-group-provider-contract.ts';
@@ -70,7 +71,7 @@ function signedRequest(peerId, body) {
   const timestamp = new Date().toISOString(), nonce = 'hosted-member-1', route = '/sync-group/member-state';
   const signature = createHmac('sha256', secret).update(['POST', route, timestamp, nonce,
     createHash('sha256').update(body).digest('hex')].join('\n')).digest('hex');
-  return { method: 'POST', url: route, headers: { 'x-device-id': peerId, 'x-sync-group-id': IOS_HOSTED_SYNC_GROUP_ID,
+  return { method: 'POST', url: route, headers: { 'x-device-id': syncWireDeviceId(peerId), 'x-sync-group-id': IOS_HOSTED_SYNC_GROUP_ID,
     'x-timestamp': timestamp, 'x-nonce': nonce, 'x-signature': signature } };
 }
 

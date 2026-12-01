@@ -27,7 +27,7 @@ final class FolioleFramedSyncHTTPTransportTests: XCTestCase {
                 httpVersion: nil,
                 headerFields: [
                     "Content-Type": FolioleFramedSyncHTTPTransport.contentType,
-                    "X-Foliole-Device-Id": "desktop-b",
+                    "X-Foliole-Device-Id": FolioleSyncDeviceAlias.of("desktop-b"),
                     "X-Foliole-Library-Epoch": "epoch-b"
                 ]
             ))
@@ -86,7 +86,7 @@ final class FolioleFramedSyncHTTPTransportTests: XCTestCase {
             httpVersion: nil,
             headerFields: [
                 "Content-Type": "application/vnd.foliole.framed-sync; version=29",
-                "X-Foliole-Device-Id": "desktop-b",
+                "X-Foliole-Device-Id": FolioleSyncDeviceAlias.of("desktop-b"),
                 "X-Foliole-Library-Epoch": "epoch-b"
             ]
         ))
@@ -101,7 +101,7 @@ final class FolioleFramedSyncHTTPTransportTests: XCTestCase {
             httpVersion: nil,
             headerFields: [
                 "Content-Type": FolioleFramedSyncHTTPTransport.contentType,
-                "X-Foliole-Device-Id": "desktop-c",
+                "X-Foliole-Device-Id": FolioleSyncDeviceAlias.of("desktop-c"),
                 "X-Foliole-Library-Epoch": "epoch-b"
             ]
         ))

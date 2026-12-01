@@ -10,6 +10,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import type { DbPort } from '../../lib/core/sync/dbPort.js';
 import type { SyncGroupJoinDeviceFacts } from '../../lib/platform/syncGroupJoinContract.js';
 import { devicePathFlavorFromCanonicalLibraryPath } from '../../lib/platform/syncGroupUnifiedContract.js';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 
 import { buildRestoreFixture, startRestoreFixture } from './backupRestoreSyncGroup.testSupport.js';
@@ -108,8 +109,7 @@ it.each(['ios-capacitor', 'android-capacitor'])('%s rejects an unknown mode and 
   const pending = await requestCompanionSyncGroupJoin({ ...args, mode: 'overwrite' });
   await provider.send('joinAccept', { requestId: pending.request_id });
   const joined = await completeCompanionSyncGroupJoin({
-    ...args, providerDeviceId: peer.identity, providerDeviceName: 'Provider',
-    providerPlatform: process.platform, requestId: pending.request_id
+    ...args, providerDeviceId: syncWireDeviceId(peer.identity), requestId: pending.request_id
   });
   expect(joined.group_id).toBe(groupId);
   sqlite!.close(); sqlite = new Database(local.database);

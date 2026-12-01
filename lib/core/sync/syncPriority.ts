@@ -4,6 +4,7 @@
  */
 export const SYNC_PRIORITY_TIER = { mobile: 0, desktop: 1, foregroundDesktop: 2 } as const;
 
+/** `deviceId` breaks ties, so every host orders by the same value: the device's wire ID. */
 export type SyncPriority = Readonly<{ tier: number; deviceId: string }>;
 
 export function compareSyncPriority(left: SyncPriority, right: SyncPriority) {

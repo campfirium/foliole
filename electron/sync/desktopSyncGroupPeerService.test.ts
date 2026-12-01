@@ -1,12 +1,14 @@
 import { expect, it } from 'vitest';
 
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
+
 import { isCurrentGroupPeerService } from './desktopSyncGroupPeerService.js';
 
 const group = { group_id: 'group-1', local_device_identity_key: 'desktop-a' };
 
 it('distinguishes a peer from a stale local Device advertisement', () => {
   expect(isCurrentGroupPeerService({ txt: {
-    device_id: 'desktop-a', group_id: 'group-1', runtime_instance_id: 'previous-runtime'
+    device_id: syncWireDeviceId('desktop-a'), group_id: 'group-1', runtime_instance_id: 'previous-runtime'
   } }, group)).toBe(false);
   expect(isCurrentGroupPeerService({ txt: {
     device_id: 'android-b', group_id: 'group-1', runtime_instance_id: 'remote-runtime'
@@ -15,7 +17,7 @@ it('distinguishes a peer from a stale local Device advertisement', () => {
     provider_device_id: 'android-b', group_id: 'group-1', runtime_instance_id: 'mobile-runtime'
   } }, group)).toBe(true);
   expect(isCurrentGroupPeerService({ txt: {
-    provider_device_id: 'desktop-a', group_id: 'group-1', runtime_instance_id: 'mobile-runtime'
+    provider_device_id: syncWireDeviceId('desktop-a'), group_id: 'group-1', runtime_instance_id: 'mobile-runtime'
   } }, group)).toBe(false);
   expect(isCurrentGroupPeerService({ txt: {
     group_id: 'group-1', runtime_instance_id: 'unknown-runtime'

@@ -21,6 +21,8 @@ beforeEach(() => {
   Object.defineProperty(globalThis, 'crypto', { configurable: true, value: webcrypto });
 });
 
+const PROVIDER_DEVICE = { device_identity_key: 'provider-identity', device_name: 'Studio', platform: 'macOS' };
+
 describe('desktop Sync Group join provider, merging joins', () => {
   it('encrypts the Readwise names it is given for the accepted request key', async () => {
     const provider = createProvider();
@@ -91,7 +93,7 @@ describe('desktop Sync Group join provider', () => {
     expect(collected).toEqual(accepted);
     const plaintext = await decryptCompanionSyncGroupJoinInfo(keyId, accepted.encrypted_group_info);
     expect(JSON.parse(plaintext)).toEqual({
-      display_name: 'My Sync Group', group_id: 'group-a', workgroup_key: GROUP_KEY
+      display_name: 'My Sync Group', group_id: 'group-a', provider_device: PROVIDER_DEVICE, workgroup_key: GROUP_KEY
     });
     expect(provider.collect(request.request_id, NOW + 3)).toBeNull();
     dropCompanionSyncGroupJoinPrivateKey(keyId);
@@ -176,7 +178,7 @@ describe('desktop Sync Group join admission bounds', () => {
 
 function createProvider() {
   return new DesktopSyncGroupJoinProvider({
-    display_name: 'My Sync Group', group_id: 'group-a', workgroup_key: GROUP_KEY
+    display_name: 'My Sync Group', group_id: 'group-a', provider_device: PROVIDER_DEVICE, workgroup_key: GROUP_KEY
   });
 }
 

@@ -77,15 +77,16 @@ describe('Sync Group join contract', () => {
   });
 
   it('allows only group information in the accepted plaintext', () => {
+    const provider_device = { device_identity_key: 'provider-identity', device_name: 'Studio', platform: 'macOS' };
     expect(parseSyncGroupJoinGroupInfo({
-      display_name: 'My Sync Group', group_id: 'group-a',
+      display_name: 'My Sync Group', group_id: 'group-a', provider_device,
       workgroup_key: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
     })).toEqual({
-      display_name: 'My Sync Group', group_id: 'group-a',
+      display_name: 'My Sync Group', group_id: 'group-a', provider_device,
       workgroup_key: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
     });
     expect(() => parseSyncGroupJoinGroupInfo({
-      authorization_id: 'legacy', display_name: 'My Sync Group', group_id: 'group-a',
+      authorization_id: 'legacy', display_name: 'My Sync Group', group_id: 'group-a', provider_device,
       workgroup_key: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
     })).toThrow('sync_group_join_payload_shape_invalid');
   });

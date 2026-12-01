@@ -138,7 +138,9 @@ public final class FolioleCompanionJoinRequestProviderTest {
 
     private static JSONObject groupInfo() throws Exception {
         return new JSONObject().put("display_name", "My Sync Group")
-            .put("group_id", "group-a").put("workgroup_key", GROUP_KEY);
+            .put("group_id", "group-a").put("workgroup_key", GROUP_KEY)
+            .put("provider_device", new JSONObject().put("device_identity_key", "provider-identity")
+                .put("device_name", "Studio").put("platform", "android"));
     }
 
     private static JSRequest request(

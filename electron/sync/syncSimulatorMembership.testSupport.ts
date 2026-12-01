@@ -5,6 +5,7 @@ import { isReadwiseUnconfiguredNotice, loadReadwiseJoinNotice }
 import { loadSyncGroupRestoreBaselineNotice, parseSyncGroupRestoreBaselineNotice }
   from '../../lib/core/sync/syncGroupMergeRestoreBaseline.js';
 import type { SyncGroupJoinMode } from '../../lib/platform/syncGroupJoinMode.js';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 import { joinCompanionSyncGroup, leaveCompanionSyncGroupDevice }
   from '../../src/shared/platform/companion/sync/syncGroupStore.js';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
@@ -65,9 +66,11 @@ export async function join(world: SimWorld, joiner: SimDevice, provider: SimDevi
   const endpoint = `http://${provider.id}.local`;
   if (joiner.desktop) {
     await onDevice(joiner, () => commitDesktopSyncGroupJoin({ mode, locale: 'en', candidate: {
-      endpoint_url: endpoint, provider_device_id: source.deviceId, provider_device_name: provider.id,
+      endpoint_url: endpoint, provider_device_id: syncWireDeviceId(source.deviceId), provider_device_name: provider.id,
       provider_platform: source.platform } } as never,
-    { display_name: 'Group', group_id: 'group', workgroup_key: 'secret' }, { keepOwnReadwiseSetup, restoreBaseline }));
+    { display_name: 'Group', group_id: 'group', workgroup_key: 'secret', provider_device: {
+      device_identity_key: source.deviceId, device_name: provider.id, platform: source.platform } },
+    { keepOwnReadwiseSetup, restoreBaseline }));
   } else {
     await onDevice(joiner, () => joinCompanionSyncGroup({ mode, endpointUrl: endpoint, device: simIdentity(joiner.id),
       deviceName: joiner.id, displayName: 'Group', platform, workgroupKey: 'secret', restoreBaseline,

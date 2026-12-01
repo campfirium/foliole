@@ -6,7 +6,9 @@ import {
   type SyncGroupJoinAcceptance
 } from '../../../lib/platform/syncGroupJoinContract';
 import { parseSyncGroupJoinMode, type SyncGroupJoinMode } from '../../../lib/platform/syncGroupJoinMode';
+import { verifySyncGroupJoinProvider } from '../../../lib/platform/syncGroupJoinProviderDevice';
 import { createSyncGroupDeviceIdentity } from '../../../lib/platform/syncGroupUnifiedContract';
+import { syncWireDeviceId } from '../../../lib/platform/syncWireDeviceId';
 
 import { requestCompanionSyncGroupEndpoint } from './companion/network/companionSyncGroupHttpRequest';
 import { runPendingCompanionSyncGroupAdoption } from './companion/sync/companionSyncGroupAdoptionRun';
@@ -57,15 +59,14 @@ export async function requestCompanionSyncGroupJoin(args: {
 export async function completeCompanionSyncGroupJoin(args: {
   databasePath: string;
   endpointUrl: string;
+  /** The wire ID discovery named the provider by. */
   providerDeviceId: string;
-  providerDeviceName: string;
-  providerPlatform: string;
   requestId: string;
   onAccepted?(): void;
 }) {
   const existing = await loadCompanionSyncGroup();
   if (existing) {
-    if (!existing.devices.some((device) => device.device_identity_key === args.providerDeviceId)) {
+    if (!existing.devices.some((device) => syncWireDeviceId(device.device_identity_key) === args.providerDeviceId)) {
       throw new Error('sync_group_identity_mismatch');
     }
     args.onAccepted?.();
@@ -86,6 +87,7 @@ export async function completeCompanionSyncGroupJoin(args: {
   const plaintext = await decryptCompanionSyncGroupJoinInfo(keyId, acceptance.encrypted_group_info);
   const info = parseSyncGroupJoinGroupInfo(JSON.parse(plaintext));
   if (info.group_id !== pending!.groupId) throw new Error('sync_group_identity_mismatch');
+  const provider = verifySyncGroupJoinProvider(info, args.providerDeviceId);
   const readwiseRekey = pending!.mode === 'merge' && acceptance.encrypted_readwise_rekey
     ? parseReadwiseRekeyTable(await decryptCompanionSyncGroupJoinInfo(keyId, acceptance.encrypted_readwise_rekey))
     : null;
@@ -94,7 +96,6 @@ export async function completeCompanionSyncGroupJoin(args: {
       await decryptCompanionSyncGroupJoinInfo(keyId, acceptance.encrypted_restore_baseline))
     : undefined;
   const facts = await FolioleCompanionSync.loadSyncGroupDeviceIdentity({ database_path: args.databasePath });
-  const provider = providerFromDiscovery(args, info.group_id);
   const group = await joinCompanionSyncGroup({
     mode: pending!.mode,
     endpointUrl,
@@ -113,33 +114,6 @@ export async function completeCompanionSyncGroupJoin(args: {
   dropCompanionSyncGroupJoinPrivateKey(keyId);
   keyIds.delete(args.requestId);
   return group;
-}
-
-export function providerFromDiscovery(args: {
-  providerDeviceId: string;
-  providerDeviceName: string;
-  providerPlatform: string;
-}, groupId: string) {
-  let parts: unknown;
-  try { parts = JSON.parse(args.providerDeviceId); } catch { throw new Error('sync_group_provider_identity_invalid'); }
-  if (!Array.isArray(parts) || parts.length !== 4 || parts[0] !== 1 || parts[1] !== groupId
-      || typeof parts[2] !== 'string' || typeof parts[3] !== 'string') {
-    throw new Error('sync_group_provider_identity_invalid');
-  }
-  const device = createSyncGroupDeviceIdentity({
-    device_anchor: parts[2], group_id: groupId, library_path: parts[3],
-    path_flavor: isWindowsProvider(args.providerPlatform) ? 'windows' : 'posix'
-  });
-  if (device.identity_key !== args.providerDeviceId) throw new Error('sync_group_provider_identity_invalid');
-  const deviceName = args.providerDeviceName.trim();
-  const platform = args.providerPlatform.trim();
-  if (!deviceName || !platform) throw new Error('sync_group_provider_identity_invalid');
-  return { device, deviceName, platform };
-}
-
-function isWindowsProvider(platform: string) {
-  const normalized = platform.trim().toLowerCase();
-  return normalized === 'win32' || normalized.startsWith('windows');
 }
 
 export function cancelCompanionSyncGroupJoin(requestId: string) {

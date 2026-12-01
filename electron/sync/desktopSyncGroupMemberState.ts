@@ -1,6 +1,7 @@
 import { parseSyncGroupMemberState } from '../../lib/platform/syncGroupMemberStateContract.js';
 import type { SyncGroupMemberStatePayload } from '../../lib/platform/syncGroupMemberStateContract.js';
 import { evaluateSyncProtocolCompatibility } from '../../lib/platform/syncProtocolContract.js';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 import { syncMemberStateReplySender } from '../../lib/platform/syncWireDeviceResolution.js';
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import {
@@ -49,7 +50,7 @@ function updateMemberStateReadiness(incoming: SyncGroupMemberStatePayload,
 
 function scheduleAdoptionResume(deviceId: string) {
   void import('./desktopPhoneAdoptionResume.js').then(({ schedulePhoneAdoptionResume }) =>
-    schedulePhoneAdoptionResume(deviceId));
+    schedulePhoneAdoptionResume(syncWireDeviceId(deviceId)));
 }
 
 function scheduleRestoreSync() {

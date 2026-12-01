@@ -7,6 +7,7 @@ import {
   encodeFrameHeader,
   encodeFramedSyncPreamble
 } from '../../lib/core/sync/framedSyncFraming.js';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 
 import {
   FRAMED_SYNC_CONTENT_TYPE,
@@ -51,7 +52,7 @@ describe('desktop framed sync HTTP client', () => {
       const chunks: Buffer[] = [];
       for await (const chunk of request) chunks.push(Buffer.from(chunk));
       received = Buffer.concat(chunks);
-      expect(request.headers['x-device-id']).toBe('device-a');
+      expect(request.headers['x-device-id']).toBe(syncWireDeviceId('device-a'));
       expect(request.headers['x-sync-group-id']).toBe('group-a');
       expect(request.headers['content-length']).toBe(String(preamble.byteLength + header.byteLength + 3));
       expect(request.headers['transfer-encoding']).toBeUndefined();
@@ -60,7 +61,7 @@ describe('desktop framed sync HTTP client', () => {
       expect(request.headers['x-signature']).toBe(expectedSignature(request, received));
       response.writeHead(200, {
         'Content-Type': FRAMED_SYNC_CONTENT_TYPE,
-        [FRAMED_SYNC_DEVICE_ID_HEADER]: 'device-b',
+        [FRAMED_SYNC_DEVICE_ID_HEADER]: syncWireDeviceId('device-b'),
         [FRAMED_SYNC_LIBRARY_EPOCH_HEADER]: 'epoch-b'
       });
       response.write(preamble.subarray(0, 11));

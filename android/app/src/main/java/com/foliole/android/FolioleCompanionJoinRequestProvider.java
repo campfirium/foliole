@@ -19,10 +19,14 @@ final class FolioleCompanionJoinRequestProvider {
     private final Map<String, FolioleCompanionJoinRequest> requests = new LinkedHashMap<>();
 
     FolioleCompanionJoinRequestProvider(JSONObject value) throws Exception {
-        if (value.length() != 3 || !value.has("display_name") || !value.has("group_id") || !value.has("workgroup_key")) {
+        JSONObject providerDevice = value.optJSONObject("provider_device");
+        if (value.length() != 4 || !value.has("display_name") || !value.has("group_id") || !value.has("workgroup_key")
+            || providerDevice == null || providerDevice.length() != 3) {
             throw new IllegalArgumentException("sync_group_join_group_info_invalid");
         }
         required(value, "display_name"); required(value, "group_id");
+        required(providerDevice, "device_identity_key"); required(providerDevice, "device_name");
+        required(providerDevice, "platform");
         String encodedGroupKey = required(value, "workgroup_key");
         if (!BASE64_URL.matcher(encodedGroupKey).matches()) {
             throw new IllegalArgumentException("workgroup_key_invalid");

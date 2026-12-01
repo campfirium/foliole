@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId';
+
 const mocks = vi.hoisted(() => ({ sync: vi.fn(), resource: vi.fn(), providers: vi.fn(),
   member: vi.fn(), group: vi.fn(), bootstrap: vi.fn(), article: vi.fn(),
   join: vi.fn(), complete: vi.fn(), discovery: vi.fn(), native: vi.fn(), workspace: vi.fn(),
@@ -32,7 +34,7 @@ beforeEach(() => {
   mocks.bootstrap.mockResolvedValue({ database_path: '/phone.db' });
   mocks.native.mockResolvedValue({ candidates: [] });
   mocks.discovery.mockResolvedValue([{ endpointUrl: 'http://mac', compatibility: { status: 'compatible' },
-    discovery: { group_id: 'group', provider_device_id: 'mac', provider_device_name: 'Mac' } }]);
+    discovery: { group_id: 'group', provider_device_id: syncWireDeviceId('mac'), provider_device_name: 'Mac' } }]);
   mocks.group.mockResolvedValue(null); mocks.join.mockResolvedValue({ request_id: 'join' });
   mocks.providers.mockResolvedValue({ providers: ['mac', 'a5'].map(deviceId => ({ deviceId, endpointUrl: `http://${deviceId}`, groupId: 'group' })) });
   mocks.workspace.mockResolvedValue({ workspace_snapshot: {} });

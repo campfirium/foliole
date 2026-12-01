@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
+
 const runtime = vi.hoisted(() => ({ adoption: vi.fn(), notify: vi.fn(), participating: vi.fn(), run: vi.fn() }));
 vi.mock('../../lib/core/sync/syncGroupLocalAdoption.js', () => ({ loadSyncGroupLocalAdoption: runtime.adoption }));
 vi.mock('../database/betterSqliteDbPort.js', () => ({ createBetterSqliteDbPort: () => ({}) }));
@@ -17,6 +19,7 @@ vi.mock('./desktopSyncGroupOverviewNotifier.js', () => ({ notifyDesktopSyncGroup
 
 import { isDesktopReplacingFromPhone, resumeDesktopPhoneAdoption } from './desktopPhoneAdoptionResume.js';
 
+const PHONE = syncWireDeviceId('phone');
 const adoption = { groupId: 'group', libraryEpoch: 'adoption-1', endpointUrl: 'http://phone:1',
   providerDeviceId: 'phone', providerDeviceName: 'Phone', providerPlatform: 'ios' };
 
@@ -27,12 +30,12 @@ beforeEach(() => {
 });
 
 it('goes back to the source phone, at the address it last advertised', async () => {
-  await resumeDesktopPhoneAdoption('phone');
+  await resumeDesktopPhoneAdoption(PHONE);
   expect(runtime.run).toHaveBeenLastCalledWith('automatic', expect.objectContaining({
     endpoint_url: 'http://phone:1', local_device_id: 'mac', peer_device_id: 'phone', peer_platform: 'ios'
   }));
-  await resumeDesktopPhoneAdoption('phone', 'http://phone:2');
-  await resumeDesktopPhoneAdoption('phone');
+  await resumeDesktopPhoneAdoption(PHONE, 'http://phone:2');
+  await resumeDesktopPhoneAdoption(PHONE);
   expect(runtime.run).toHaveBeenLastCalledWith('automatic', expect.objectContaining({ endpoint_url: 'http://phone:2' }));
 });
 
@@ -43,7 +46,7 @@ it.each([
   ['sync is off', () => runtime.participating.mockReturnValue(false)]
 ])('leaves the phone alone when %s', async (_name, arrange) => {
   arrange();
-  await resumeDesktopPhoneAdoption('phone');
+  await resumeDesktopPhoneAdoption(PHONE);
   expect(runtime.run).not.toHaveBeenCalled();
 });
 

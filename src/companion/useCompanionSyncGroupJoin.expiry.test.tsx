@@ -2,6 +2,7 @@ import { act, render, renderHook, screen, waitFor } from '@testing-library/react
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import type { SyncGroupDiscoverySnapshot } from '../../lib/platform/syncGroupDiscoveryContract';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId';
 import {
   readCompanionSyncGroupAdoptionRun,
   runPendingCompanionSyncGroupAdoption
@@ -50,7 +51,7 @@ const candidate = {
   group_display_name: 'Foliole',
   group_id: 'group-1',
   group_tag: 'tag-1',
-  provider_device_id: 'device-provider',
+  provider_device_id: syncWireDeviceId('device-provider'),
   provider_device_name: 'Provider',
   provider_platform: 'ios-capacitor'
 };
@@ -181,7 +182,7 @@ it('does not show an approved request as expired while group data is still arriv
     '../shared/platform/companionSyncGroupJoinClient');
   const { result, unmount } = await startPendingJoin();
   const group = { group_id: candidate.group_id,
-    devices: [{ device_identity_key: candidate.provider_device_id }] };
+    devices: [{ device_identity_key: 'device-provider' }] };
   runtime.loadGroup.mockResolvedValue(group);
   runtime.complete.mockImplementation(client.completeCompanionSyncGroupJoin);
   let finishAdoption!: () => void;

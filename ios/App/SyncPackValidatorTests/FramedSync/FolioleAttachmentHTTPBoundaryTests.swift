@@ -60,7 +60,7 @@ private final class AttachmentBoundaryProtocol: URLProtocol {
     override func startLoading() {
         let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil,
             headerFields: ["Content-Type": FolioleFramedSyncHTTPTransport.contentType,
-                "X-Foliole-Device-Id": "peer", "X-Foliole-Library-Epoch": "epoch"])!
+                "X-Foliole-Device-Id": FolioleSyncDeviceAlias.of("peer"), "X-Foliole-Library-Epoch": "epoch"])!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         Self.started?()
         if let bytes = Self.bytes { client?.urlProtocol(self, didLoad: bytes); client?.urlProtocolDidFinishLoading(self) }

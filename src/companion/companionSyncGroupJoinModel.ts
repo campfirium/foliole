@@ -17,7 +17,5 @@ export interface PendingSyncGroupJoinRequest {
   expiresAt: string;
   groupId: string;
   providerDeviceId: string;
-  providerDeviceName: string;
-  providerPlatform: string;
   requestId: string;
 }

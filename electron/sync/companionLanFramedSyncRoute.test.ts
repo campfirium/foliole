@@ -4,6 +4,8 @@ import { Socket } from 'node:net';
 
 import { expect, it, vi } from 'vitest';
 
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
+
 const mocks = vi.hoisted(() => ({
   handle: vi.fn(async (args: { authenticate: () => unknown }) => { void args; })
 }));
@@ -52,8 +54,8 @@ import { handleProductionCompanionFramedSyncPost } from './companionLanFramedSyn
 it('verifies the production framed request against its declared binary body hash', async () => {
   const bodySha256 = 'b'.repeat(64);
   const nonce = 'android-nonce';
-  const pathWithQuery = '/companion/framed-sync?initiator_device_id=android-a' +
-    '&initiator_library_epoch=android-epoch&responder_device_id=desktop-a' +
+  const pathWithQuery = `/companion/framed-sync?initiator_device_id=${syncWireDeviceId('android-a')}` +
+    `&initiator_library_epoch=android-epoch&responder_device_id=${syncWireDeviceId('desktop-a')}` +
     '&responder_library_epoch=desktop-epoch&request=inventory&peer_round_id=12345678-1234-4234-8234-123456789abc&peer_round_mode=single';
   const timestamp = new Date().toISOString();
   const signature = createHmac('sha256', 'android-production-secret').update([
@@ -61,7 +63,7 @@ it('verifies the production framed request against its declared binary body hash
   ].join('\n')).digest('hex');
   const request = Object.assign(new http.IncomingMessage(new Socket()), {
     headers: {
-      'x-device-id': 'android-a',
+      'x-device-id': syncWireDeviceId('android-a'),
       'x-foliole-body-sha256': bodySha256,
       'x-nonce': nonce,
       'x-signature': signature,
@@ -77,7 +79,7 @@ it('verifies the production framed request against its declared binary body hash
   });
 
   const handlerArgs = mocks.handle.mock.calls[0]?.[0];
-  expect(handlerArgs?.authenticate()).toEqual({
+  expect(handlerArgs?.authenticate()).toMatchObject({
     device_id: 'android-a', device_name: 'A5', ok: true
   });
 });

@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest';
 
 import { FRAMED_SYNC_PROTOCOL_VERSION } from '../../lib/core/sync/framedSyncContract.js';
 import { CURRENT_SYNC_PROTOCOL_DESCRIPTOR } from '../../lib/platform/syncProtocolContract.js';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 
 import { assertDesktopSyncGroupPeerCompatible } from './desktopSyncGroupPeerCompatibility.js';
 import { rememberDesktopPeerTier } from './desktopSyncUpstream.js';
@@ -15,7 +16,7 @@ const peer = {
 
 function response(protocol: unknown = CURRENT_SYNC_PROTOCOL_DESCRIPTOR, topologyRole = 'anchor') {
   return {
-    json: vi.fn(async () => ({ group_id: 'group-1', protocol, provider_device_id: 'peer-1',
+    json: vi.fn(async () => ({ group_id: 'group-1', protocol, provider_device_id: syncWireDeviceId('peer-1'),
       provider_platform: 'darwin', topology_role: topologyRole })),
     ok: true,
     status: 200

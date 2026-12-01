@@ -6,6 +6,7 @@ import {
   type SyncGroupJoinAcceptance
 } from '../../lib/platform/syncGroupJoinContract.js';
 import { parseSyncGroupJoinMode } from '../../lib/platform/syncGroupJoinMode.js';
+import { verifySyncGroupJoinProvider } from '../../lib/platform/syncGroupJoinProviderDevice.js';
 import { isMobileSyncPlatform } from '../../lib/platform/syncSchedulingPlatform.js';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
@@ -119,6 +120,8 @@ async function completeDesktopSyncGroupJoinOnce(options: CompleteDesktopSyncGrou
   );
   const groupInfo = parseSyncGroupJoinGroupInfo(JSON.parse(plaintext));
   if (groupInfo.group_id !== pending.candidate.group_id) throw new Error('sync_group_identity_mismatch');
+  // Before anything touches the library: a provider other than the discovered one is refused.
+  verifySyncGroupJoinProvider(groupInfo, pending.candidate.provider_device_id);
   let keepOwnReadwiseSetup = false;
   const restoreBaseline = await decryptDesktopRestoreBaseline(pending.key.privateKey, acceptance);
   if (pending.mode === 'merge') {

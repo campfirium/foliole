@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { initializeDatabaseSchema } from '../../lib/core/database/migrations.js';
 import { createSyncGroupDeviceIdentity } from '../../lib/platform/syncGroupUnifiedContract.js';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 import { createBetterSqlite3Driver } from '../database/betterSqlite3Driver.js';
 import {
   applyDesktopSyncGroupMemberState,
@@ -50,7 +51,7 @@ function signedRequest(deviceId: string, nonce: string, body = '', key = KEY) {
   const canonical = [method, path, timestamp, nonce, createHash('sha256').update(body).digest('hex')].join('\n');
   return {
     headers: {
-      'x-device-id': deviceId, 'x-sync-group-id': 'group-1', 'x-timestamp': timestamp,
+      'x-device-id': syncWireDeviceId(deviceId), 'x-sync-group-id': 'group-1', 'x-timestamp': timestamp,
       'x-nonce': nonce, 'x-signature': createHmac('sha256', key).update(canonical).digest('hex')
     }, method, url: path
   } as unknown as http.IncomingMessage;
@@ -110,7 +111,7 @@ it('applies a shared-key holder member-state removal to the local device', () =>
 
 it('accepts a retained-key signature relabeled as an active identity without the unknown-device exception', () => {
   const request = signedRequest(identities[1]!.identity_key, 'relabel');
-  request.headers['x-device-id'] = identities[0]!.identity_key;
+  request.headers['x-device-id'] = syncWireDeviceId(identities[0]!.identity_key);
   markDesktopSyncGroupMemberStateReady(identities[0]!.identity_key);
   expect(authenticateCompanionRequest({ nowMs: NOW, requireMemberState: true, request }))
     .toMatchObject({ ok: true, device_id: identities[0]!.identity_key });

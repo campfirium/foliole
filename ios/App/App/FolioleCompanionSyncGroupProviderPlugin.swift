@@ -15,6 +15,11 @@ extension FolioleCompanionSyncPlugin {
             let info: [String: Any] = [
                 "display_name": group["display_name"] as Any,
                 "group_id": group["group_id"] as Any,
+                "provider_device": [
+                    "device_identity_key": try self.requiredString(call, ["deviceId": "device_id"], "deviceId"),
+                    "device_name": try self.requiredString(call, ["deviceName": "device_name"], "deviceName"),
+                    "platform": try self.requiredString(call, ["platform": "platform"], "platform")
+                ],
                 "workgroup_key": workgroupKey
             ]
             let contract = try self.contract()

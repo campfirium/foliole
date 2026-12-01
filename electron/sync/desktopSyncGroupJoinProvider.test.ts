@@ -6,6 +6,9 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../database/syncGroupStore.js', () => ({
+  loadDesktopSyncGroup: () => ({ local_device_identity_key: 'local', devices: [
+    { device_identity_key: 'local', device_name: 'Studio', platform: 'macOS' }
+  ] }),
   loadDesktopSyncGroupInfo: () => ({
     display_name: 'Group', group_id: 'group-a', workgroup_key: 'key-a'
   }),

@@ -70,7 +70,7 @@ export async function resolveReachableCompanionWorkspaceSyncEndpoints(
     && candidate.discovery.provider_device_id !== localWireId);
   // A phone syncs only with its upstream: the highest-priority reachable device above it, the rule every device follows.
   // Desktops outrank phones, so another phone is the upstream only while no desktop is reachable.
-  const upstream = selectSyncUpstream({ tier: SYNC_PRIORITY_TIER.mobile, deviceId: group.local_device_identity_key }, matches,
+  const upstream = selectSyncUpstream({ tier: SYNC_PRIORITY_TIER.mobile, deviceId: localWireId }, matches,
     match => ({ tier: isMobileSyncPlatform(match.discovery.provider_platform ?? '') ? SYNC_PRIORITY_TIER.mobile
       : match.discovery.foreground ? SYNC_PRIORITY_TIER.foregroundDesktop : SYNC_PRIORITY_TIER.desktop,
     deviceId: match.discovery.provider_device_id }));

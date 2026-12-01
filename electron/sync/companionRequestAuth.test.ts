@@ -3,6 +3,8 @@ import type http from 'node:http';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
+
 const group = vi.hoisted(() => ({
   devices: [
     { device_identity_key: 'device-a', device_name: 'A5', platform: 'darwin', state: 'active' },
@@ -61,7 +63,7 @@ function signature(deviceId: string, nonce: string, secret = 'group-secret', pat
 function request(deviceId: string, nonce: string, secret = 'group-secret', path = PATH) {
   return {
     headers: {
-      'x-device-id': deviceId,
+      'x-device-id': syncWireDeviceId(deviceId),
       'x-nonce': nonce,
       'x-signature': signature(deviceId, nonce, secret, path),
       'x-sync-group-id': 'group-1',
@@ -96,8 +98,8 @@ describe('Sync Group request authentication', () => {
   it('authenticates an unknown key holder only for member-state exchange', () => {
     expect(authenticateCompanionRequest({
       allowUnknownDevice: true, nowMs: NOW_MS, request: request('device-new', 'unknown')
-    })).toEqual({ device_id: 'device-new', device_name: 'device-new', ok: true,
-      unresolved: true, wire_device_id: 'device-new' });
+    })).toEqual({ device_id: syncWireDeviceId('device-new'), device_name: syncWireDeviceId('device-new'), ok: true,
+      unresolved: true, wire_device_id: syncWireDeviceId('device-new') });
   });
 
   it('blocks normal data requests after a removal decision', () => {

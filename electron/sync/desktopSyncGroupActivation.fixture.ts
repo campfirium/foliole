@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { notifyWorkspaceContentChanged } from '../ipc/workspaceContentChangedEvents.js';
 
@@ -51,7 +52,7 @@ export async function runActivationFixtureCommand(action: string, args: Readonly
     txt: { group_id: payload.group_id, device_id: payload.provider_device_id,
       runtime_instance_id: payload.runtime_instance_id }
   }), async () => (await runWithDatabaseConnectionOwner(() => loadDesktopSyncGroupPeers()))
-    .some(peer => peer.peer_device_id === payload.provider_device_id));
+    .some(peer => syncWireDeviceId(peer.peer_device_id) === payload.provider_device_id));
 }
 
 /** Waits for this desktop's upstream round, or returns once it is known to be the root. */

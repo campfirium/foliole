@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import type { DbPort } from '../../../../../lib/core/sync/dbPort';
+import { syncWireDeviceId } from '../../../../../lib/platform/syncWireDeviceId';
 
 const database = vi.hoisted(() => {
   const run = vi.fn(async () => ({ changes: 1, lastInsertRowId: null }));
@@ -35,7 +36,7 @@ beforeEach(() => {
   mocks.nativeCandidates.mockResolvedValue({ candidates: ['anchor','member','mobile','removed'].map((id) => ({ endpoint_url: `http://${id}` })) });
   mocks.discovery.mockResolvedValue(['anchor','member','mobile','removed','unknown'].map((id) => ({
     endpointUrl: `http://${id}`, compatibility: { status: 'compatible' },
-    discovery: { group_id: 'group', provider_device_id: id }
+    discovery: { group_id: 'group', provider_device_id: id === 'unknown' ? id : syncWireDeviceId(id) }
   })));
   mocks.exchange.mockResolvedValue({ localExited: false, peerRemoved: false });
   mocks.post.mockImplementation(async (endpoint: string) => ({ provider_device_id: endpoint.slice(7),

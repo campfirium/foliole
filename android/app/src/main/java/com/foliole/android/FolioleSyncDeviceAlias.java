@@ -12,10 +12,10 @@ public final class FolioleSyncDeviceAlias {
 
     /**
      * The only switch point for the device ID this host puts on the wire.
-     * Protocol 39 sends the identity key itself; callers keep full identities on both sides of it.
+     * The identity key embeds the library path, so only its alias travels; callers keep full identities.
      */
     public static String wireId(String identityKey) {
-        return identityKey;
+        return of(identityKey);
     }
 
     static String of(String identityKey) {

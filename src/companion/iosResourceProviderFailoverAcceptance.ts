@@ -1,3 +1,4 @@
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId';
 import { resolveRuntimeAttachmentResource } from '../shared/platform/attachmentResources';
 import { loadCompanionResourceProviders } from '../shared/platform/companion/network/companionResourceProviders';
 import { exchangeCompanionSyncGroupMemberState } from '../shared/platform/companion/network/companionSyncGroupMemberState';
@@ -26,7 +27,7 @@ async function discoverMac() {
   }));
   const matches = (await loadCompanionDiscoveryCandidates(candidates)).filter((candidate) =>
     candidate.compatibility.status === 'compatible' && candidate.discovery.group_id === GROUP_ID &&
-    candidate.discovery.provider_device_id === MAC_ID);
+    candidate.discovery.provider_device_id === syncWireDeviceId(MAC_ID));
   if (matches.length !== 1) throw new Error(`acceptance_mac_discovery_count_${matches.length}`);
   return matches[0]!;
 }
@@ -42,8 +43,6 @@ async function joinMac(discovered: Awaited<ReturnType<typeof discoverMac>>, data
       return await completeCompanionSyncGroupJoin({ databasePath,
         endpointUrl: discovered.endpointUrl,
         providerDeviceId: discovered.discovery.provider_device_id,
-        providerDeviceName: discovered.discovery.provider_device_name,
-        providerPlatform: discovered.discovery.provider_platform,
         requestId: pending.request_id });
     } catch (error) {
       if (!String(error).includes('sync_group_join_acceptance_http_')) throw error;

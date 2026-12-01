@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
 /* eslint-disable import/order -- Vitest mocks must register before the subject loads. */
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 import { getRuntime } from './desktopSyncGroupAutoSync.testSupport.js';
 import { recoverDesktopSyncGroupDiscovery, runDesktopManualSyncWithDiscovery,
   startDesktopSyncGroupAutoSync, stopDesktopSyncGroupAutoSync } from './desktopSyncGroupAutoSync.js';
@@ -79,7 +80,7 @@ it('collects desktop endpoints for manual sync without reverse mobile routes', a
 
 it('discovers and retains every matching peer when manual sync starts without a route', async () => {
   runtime.discovery.mockResolvedValue([desktop, phone].map(peer => ({ endpoint_url: peer.endpoint_url,
-    group_id: peer.group_id, provider_device_id: peer.peer_device_id,
+    group_id: peer.group_id, provider_device_id: syncWireDeviceId(peer.peer_device_id),
     provider_device_name: peer.peer_device_name, provider_platform: peer.peer_platform })));
   await runDesktopManualSyncWithDiscovery();
   expect(runtime.coordinator).toHaveBeenCalledWith('manual');

@@ -12,6 +12,7 @@ import type { DbPort } from '../../../../../lib/core/sync/dbPort';
 import { loadSyncGroupCoverage, mergeIncomingSyncGroupCoverage } from '../../../../../lib/core/sync/syncGroupCoverageStore';
 import { loadSyncGroupLocalAdoption } from '../../../../../lib/core/sync/syncGroupLocalAdoption';
 import { coverCompletedSyncGroupRound } from '../../../../../lib/platform/syncGroupCoverageContract';
+import { syncWireDeviceId } from '../../../../../lib/platform/syncWireDeviceId';
 
 const host = vi.hoisted(() => ({ db: null as unknown as DbPort, discover: vi.fn() }));
 vi.mock('../runtime/iosCompanionDatabaseBootstrap', () => ({
@@ -26,7 +27,7 @@ import { beginCompanionExpiredMemberOverwrite, loadCompanionSyncGroupMemberExpir
 
 let sqlite: Database.Database;
 let root: string;
-const found = (id: string) => ({ discovery: { provider_device_id: id }, endpointUrl: `http://${id}` });
+const found = (id: string) => ({ discovery: { provider_device_id: syncWireDeviceId(id) }, endpointUrl: `http://${id}` });
 
 beforeEach(async () => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), 'foliole-expired-member-'));

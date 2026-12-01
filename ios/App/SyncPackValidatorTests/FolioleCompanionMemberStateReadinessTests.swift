@@ -8,7 +8,9 @@ final class FolioleCompanionMemberStateReadinessTests: XCTestCase {
 
     func testRejectedAuthenticatedExchangeRevokesPriorReadyPeer() throws {
         let provider = try FolioleCompanionSyncGroupJoinProvider(groupInfo: [
-            "display_name": "Test", "group_id": "group-a", "workgroup_key": key
+            "display_name": "Test", "group_id": "group-a", "workgroup_key": key,
+            "provider_device": ["device_identity_key": "provider-identity", "device_name": "iPhone",
+                                "platform": "ios"]
         ])
         let server = try FolioleCompanionSyncGroupJoinServer(discovery: [
             "group_tag": FolioleCompanionSyncGroupSecurity.groupTag(key)

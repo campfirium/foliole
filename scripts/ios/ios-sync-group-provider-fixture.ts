@@ -10,6 +10,7 @@ import { closeDatabaseConnection } from '../../electron/database/connection.js';
 import { handleProductionCompanionFramedSyncPost } from '../../electron/sync/companionLanFramedSyncRoute.js';
 import { handleCompanionSyncSession } from '../../electron/sync/companionLanSyncSession.js';
 import { closeDesktopSyncChangeSessions } from '../../electron/sync/desktopSyncChangeSessions.js';
+import { IOS_HOSTED_PROVIDER_DEVICE_ID } from '../../lib/platform/iosHostedSyncGroupContract.js';
 
 import { createIosForegroundSyncLifecycleService } from './ios-foreground-sync-lifecycle-service.ts';
 import { createIosHostedRequestLibrary, initializeIosHostedRequestLibrary } from './ios-hosted-request-library.js';
@@ -52,7 +53,7 @@ const dnsSd = require(path.join(process.cwd(), 'scripts/desktop/desktop-dnssd-ha
 let registration: ReturnType<typeof registerHostedProvider> | null = null;
 let stopping = false;
 const usesRequestScenario = corpusScenario;
-const requestScenario = createIosHostedRequestScenario(provider.discovery.provider_device_id, observations.sync_pack, {
+const requestScenario = createIosHostedRequestScenario(IOS_HOSTED_PROVIDER_DEVICE_ID, observations.sync_pack, {
   seed: scenario === 'content-resource-read' ? 'contentResource' : scenario === 'sync-pack-runtime' ? 'legal' : 'stateInitial',
   stateObservations: observations.state_writeback
 });
@@ -115,7 +116,7 @@ async function handleSignedRequest(request: IncomingMessage, response: ServerRes
 async function handleRequestSync(request: IncomingMessage, response: ServerResponse) {
   const execute = async () => {
     if (usesRequestScenario) await requestScenario(request, response);
-    else await handleProductionCompanionFramedSyncPost({ deviceId: provider.discovery.provider_device_id, request, response });
+    else await handleProductionCompanionFramedSyncPost({ deviceId: IOS_HOSTED_PROVIDER_DEVICE_ID, request, response });
     return { body: '', contentType: 'application/json', status: response.statusCode };
   };
   const result = scenario === 'foreground-sync-lifecycle'

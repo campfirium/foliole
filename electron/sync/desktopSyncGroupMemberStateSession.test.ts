@@ -4,7 +4,8 @@ import type { DesktopDnsSdService } from '@foliole/desktop-dnssd';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { CURRENT_SYNC_PROTOCOL_DESCRIPTOR } from '../../lib/platform/syncProtocolContract.js';
-
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
+import { loadDesktopSyncGroup } from '../database/syncGroupStore.js';
 
 const state = vi.hoisted(() => ({
   callbacks: null as null | {
@@ -264,16 +265,19 @@ it.each(['error', 'restart'] as const)('retires a manually discovered route on d
 
 it('only offers a seen phone to a pending replacement', async () => {
   const phone = service('phone-runtime');
-  phone.txt = { ...phone.txt, device_id: 'phone', provider_platform: 'android' };
+  phone.txt = { ...phone.txt, device_id: syncWireDeviceId('phone'), provider_platform: 'android' };
   await emit('found', phone);
   await vi.dynamicImportSettled();
-  expect(state.resumePhone).toHaveBeenCalledWith('phone', 'http://192.0.2.10:38641');
+  expect(state.resumePhone).toHaveBeenCalledWith(syncWireDeviceId('phone'), 'http://192.0.2.10:38641');
   expect(activate).not.toHaveBeenCalled();
   expect(state.exchange).not.toHaveBeenCalled();
 });
 
 it('keeps a phone address apart from routes until the phone disappears', async () => {
-  const phone = { ...service('phone'), txt: { group_id: group.group_id, device_id: 'phone', platform: 'android' } };
+  vi.mocked(loadDesktopSyncGroup).mockReturnValue({ ...group,
+    devices: [{ device_identity_key: 'phone', device_name: 'Phone', platform: 'android' }] } as never);
+  const phone = { ...service('phone'),
+    txt: { group_id: group.group_id, device_id: syncWireDeviceId('phone'), platform: 'android' } };
   await emit('found', phone);
   expect(loadDesktopSyncGroupPhoneEndpoints(group.group_id)).toEqual([expect.objectContaining({
     peer_device_id: 'phone', peer_platform: 'android', endpoint_url: expect.stringContaining('38641')

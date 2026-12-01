@@ -2,6 +2,7 @@
 import { afterEach, expect, it, onTestFailed } from 'vitest';
 
 import { loadSyncGroupLocalAdoption } from '../../../../../../lib/core/sync/syncGroupLocalAdoption.js';
+import { syncWireDeviceId } from '../../../../../../lib/platform/syncWireDeviceId.js';
 import { createJoiningMobile, mobile } from '../../../../../test/companionJoinedMobile.testSupport.js';
 import { completeCompanionSyncGroupJoin, requestCompanionSyncGroupJoin } from '../../../companionSyncGroupJoinClient.js';
 import { companionDesktopSessionId } from '../../network/companionDesktopSession.js';
@@ -30,8 +31,8 @@ it.each([1, 3808])('adopts %i approved provider topics without a notification se
   const pending = await requestCompanionSyncGroupJoin(args);
   await host.provider.send('joinAccept', { requestId: pending.request_id });
   expect(companionDesktopSessionId(host.peer.identity)).toBeUndefined();
-  const complete = { ...args, providerDeviceId: host.peer.identity, providerDeviceName: 'Provider',
-    providerPlatform: process.platform, requestId: pending.request_id };
+  const complete = { ...args, providerDeviceId: syncWireDeviceId(host.peer.identity),
+    requestId: pending.request_id };
   stages.adopting = performance.now() - started;
   await completeCompanionSyncGroupJoin(complete).catch(error => {
     throw new Error(`${error.message}\n${host!.provider.diagnostics()}`);

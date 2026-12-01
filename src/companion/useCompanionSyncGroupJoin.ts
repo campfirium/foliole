@@ -47,9 +47,7 @@ function pendingFromCandidate(
   candidate: CompanionSyncGroupDiscovery
 ): PendingSyncGroupJoinRequest {
   return { endpointUrl: result.endpoint_url, expiresAt: result.expires_at,
-    groupId: result.group_id, providerDeviceId: candidate.providerDeviceId,
-    providerDeviceName: candidate.providerDeviceName,
-    providerPlatform: candidate.providerPlatform, requestId: result.request_id };
+    groupId: result.group_id, providerDeviceId: candidate.providerDeviceId, requestId: result.request_id };
 }
 
 function matchesPending(candidate: Parameters<typeof mapCandidates>[0]['candidates'][number], pending: PendingSyncGroupJoinRequest) {
@@ -77,8 +75,6 @@ function useJoinCompletion(args: {
       databasePath,
       endpointUrl: request.endpointUrl,
       providerDeviceId: request.providerDeviceId,
-      providerDeviceName: request.providerDeviceName,
-      providerPlatform: request.providerPlatform,
       onAccepted: () => {
         if (pendingRequestRef.current?.requestId === request.requestId) setStatus('adopting');
       },

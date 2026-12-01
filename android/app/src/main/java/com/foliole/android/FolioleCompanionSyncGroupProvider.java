@@ -118,7 +118,7 @@ final class FolioleCompanionSyncGroupProvider {
         if (!same) stopActiveProvider();
         activeContext = context.getApplicationContext(); activeConfig = next;
         activeOwner = owner; dataBridge = bridge; stateListener = listener;
-        if (joinProvider == null) joinProvider = createJoinProvider(group, credential.workgroupKey);
+        if (joinProvider == null) joinProvider = createJoinProvider(next, group, credential.workgroupKey);
         if (server == null) {
             FolioleCompanionSyncScreenAwake.attach(activity);
             startRuntime();
@@ -205,8 +205,14 @@ final class FolioleCompanionSyncGroupProvider {
         advertisement = null; server = null;
     }
 
-    private static FolioleCompanionJoinRequestProvider createJoinProvider(JSONObject group, String key) throws Exception {
+    private static FolioleCompanionJoinRequestProvider createJoinProvider(JSONObject config, JSONObject group,
+        String key) throws Exception {
+        // The only place this device's identity leaves it for a joiner: inside the encrypted group info.
         return new FolioleCompanionJoinRequestProvider(new JSONObject()
+            .put("provider_device", new JSONObject()
+                .put("device_identity_key", config.getString("device_id"))
+                .put("device_name", config.getString("device_name"))
+                .put("platform", config.getString("platform")))
             .put("display_name", group.getString("display_name"))
             .put("group_id", group.getString("group_id"))
             .put("workgroup_key", key));

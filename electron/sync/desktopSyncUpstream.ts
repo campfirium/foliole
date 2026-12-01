@@ -1,4 +1,5 @@
 import { compareSyncPriority, SYNC_PRIORITY_TIER, selectSyncUpstream, type SyncPriority } from '../../lib/core/sync/syncPriority.js';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 
 import { isDesktopForeground, yieldDesktopForeground } from './desktopForegroundPresence.js';
 import type { DesktopSyncGroupPeer } from './desktopSyncGroupRoutes.js';
@@ -16,12 +17,18 @@ function peerPriority(deviceId: string): SyncPriority {
   return { tier: knownTiers.get(deviceId) ?? SYNC_PRIORITY_TIER.desktop, deviceId };
 }
 
+/** Desktop priorities name devices by identity; ties are ordered by wire ID, as phones see them. */
+function ordered(priority: SyncPriority): SyncPriority {
+  return { tier: priority.tier, deviceId: syncWireDeviceId(priority.deviceId) };
+}
+
 export function selectDesktopSyncUpstream(peers: readonly DesktopSyncGroupPeer[]) {
   const local = peers[0]?.local_device_id;
   if (!local) return null;
   const now = Date.now();
-  return selectSyncUpstream({ tier: localDesktopSyncTier(), deviceId: local },
-    peers.filter(peer => (unreachable.get(peer.peer_device_id) ?? 0) <= now), peer => peerPriority(peer.peer_device_id));
+  return selectSyncUpstream(ordered({ tier: localDesktopSyncTier(), deviceId: local }),
+    peers.filter(peer => (unreachable.get(peer.peer_device_id) ?? 0) <= now),
+    peer => ordered(peerPriority(peer.peer_device_id)));
 }
 
 /** Highest-priority device this desktop knows of, itself included, for its session replies. */
@@ -29,7 +36,7 @@ export function bestKnownDesktopSyncPriority(localDeviceId: string): SyncPriorit
   let best: SyncPriority = { tier: localDesktopSyncTier(), deviceId: localDeviceId };
   for (const deviceId of knownTiers.keys()) {
     const candidate = peerPriority(deviceId);
-    if (compareSyncPriority(candidate, best) > 0) best = candidate;
+    if (compareSyncPriority(ordered(candidate), ordered(best)) > 0) best = candidate;
   }
   return best;
 }

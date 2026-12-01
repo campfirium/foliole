@@ -5,6 +5,7 @@ import { SYNC_GROUP_LOCAL_ADOPTION_KEY, type SyncGroupLocalAdoption } from '../.
 import { SYNC_GROUP_MERGE_TOMBSTONES_SQL } from '../../lib/core/sync/syncGroupMerge.js';
 import type { SyncGroupJoinGroupInfo } from '../../lib/platform/syncGroupJoinContract.js';
 import { parseSyncGroupJoinMode } from '../../lib/platform/syncGroupJoinMode.js';
+import { verifySyncGroupJoinProvider } from '../../lib/platform/syncGroupJoinProviderDevice.js';
 import type { SyncGroupRestoreEvent } from '../../lib/platform/syncGroupRestoreContract.js';
 import { openDatabaseConnection } from '../database/connection.js';
 import { publishBackupRestoreEvent } from '../database/syncGroupBackupRestore.js';
@@ -21,6 +22,9 @@ export async function commitDesktopSyncGroupJoin(pending: DesktopSyncGroupPendin
     keepOwnReadwiseSetup?: boolean; restoreBaseline?: SyncGroupRestoreEvent | null | undefined;
   } = {}) {
   const mode = parseSyncGroupJoinMode(pending.mode);
+  const provider = verifySyncGroupJoinProvider(info, pending.candidate.provider_device_id);
+  const source: JoinSource = { endpointUrl: pending.candidate.endpoint_url, providerDeviceId: provider.device.identity_key,
+    providerDeviceName: provider.deviceName, providerPlatform: provider.platform };
   const connection = openDatabaseConnection();
   const { identity } = await loadDesktopDeviceIdentity({ groupId: info.group_id, libraryPath: connection.dbPath });
   const group = connection.driver.transaction((tx) => {
@@ -36,7 +40,7 @@ export async function commitDesktopSyncGroupJoin(pending: DesktopSyncGroupPendin
       const committedAt = new Date().toISOString();
       for (const statement of desktopSyncGroupMergeStatements({ discardedNodeIds, committedAt, keepOwnReadwiseSetup, restoreBaseline,
         conflictTitles: syncGroupMergeConflictTitles(pending.locale),
-        adoption: adoptionFor(pending, info.group_id, `merge-${randomUUID()}`) })) {
+        adoption: adoptionFor(source, info.group_id, `merge-${randomUUID()}`) })) {
         tx.execute(statement.sql, statement.params);
       }
     }
@@ -46,7 +50,7 @@ export async function commitDesktopSyncGroupJoin(pending: DesktopSyncGroupPendin
       const libraryEpoch = `adoption-${randomUUID()}`;
       tx.execute(`INSERT INTO sync_group_metadata (key, value, updated_at) VALUES (?, ?, ?)
         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
-      [SYNC_GROUP_LOCAL_ADOPTION_KEY, JSON.stringify(adoptionFor(pending, info.group_id, libraryEpoch)),
+      [SYNC_GROUP_LOCAL_ADOPTION_KEY, JSON.stringify(adoptionFor(source, info.group_id, libraryEpoch)),
         new Date().toISOString()]);
       tx.execute('UPDATE node_version_local_proof_state SET library_epoch = ?, proof_revision = 0 WHERE singleton_id = 1',
         [libraryEpoch]);
@@ -56,13 +60,14 @@ export async function commitDesktopSyncGroupJoin(pending: DesktopSyncGroupPendin
   saveDesktopSyncGroupPendingJoin(null);
   return {
     endpoint_url: pending.candidate.endpoint_url, group_id: info.group_id,
-    local_device_id: group.local_device_identity_key, peer_device_id: pending.candidate.provider_device_id,
-    peer_device_name: pending.candidate.provider_device_name, peer_platform: pending.candidate.provider_platform
+    local_device_id: group.local_device_identity_key, peer_device_id: source.providerDeviceId,
+    peer_device_name: source.providerDeviceName, peer_platform: source.providerPlatform
   } satisfies DesktopSyncGroupPeer;
 }
 
-function adoptionFor(pending: DesktopSyncGroupPendingJoin, groupId: string, libraryEpoch: string): SyncGroupLocalAdoption {
-  return { libraryEpoch, groupId, endpointUrl: pending.candidate.endpoint_url,
-    providerDeviceId: pending.candidate.provider_device_id, providerDeviceName: pending.candidate.provider_device_name,
-    providerPlatform: pending.candidate.provider_platform };
+type JoinSource = Pick<SyncGroupLocalAdoption,
+  'endpointUrl' | 'providerDeviceId' | 'providerDeviceName' | 'providerPlatform'>;
+
+function adoptionFor(source: JoinSource, groupId: string, libraryEpoch: string): SyncGroupLocalAdoption {
+  return { libraryEpoch, groupId, ...source };
 }

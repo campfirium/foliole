@@ -3,6 +3,8 @@ package com.foliole.android.framed;
 import static org.junit.Assert.assertEquals;
 
 import android.util.Log;
+import com.foliole.android.FolioleSyncDeviceAlias;
+
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.EOFException;
@@ -118,7 +120,8 @@ public final class FramedSyncIdleConnectionTest {
                     }
                     drainChunks(input);
                     String headers = "HTTP/1.1 200 OK\r\nContent-Length: 5\r\nContent-Type: " +
-                        FramedSyncHttpTransport.CONTENT_TYPE + "\r\nX-Foliole-Device-Id: fixture-peer" +
+                        FramedSyncHttpTransport.CONTENT_TYPE + "\r\nX-Foliole-Device-Id: " +
+                        FolioleSyncDeviceAlias.wireId("fixture-peer") +
                         "\r\nX-Foliole-Library-Epoch: fixture-epoch\r\nConnection: " +
                         (close ? "close" : "keep-alive") + "\r\n\r\nreply";
                     owned.getOutputStream().write(headers.getBytes(StandardCharsets.US_ASCII));

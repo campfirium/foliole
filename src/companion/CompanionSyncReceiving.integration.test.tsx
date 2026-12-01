@@ -7,6 +7,7 @@ import { createBetterSqliteDbPort } from '../../electron/database/betterSqliteDb
 import { textBranch } from '../../electron/database/topicTextState.testSupport.js';
 import { loadSyncGroupLocalAdoption } from '../../lib/core/sync/syncGroupLocalAdoption.js';
 import { applyConvergentSyncNodesWithDbPort } from '../../lib/core/sync/syncNodeConvergence.js';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 import { createJoiningMobile, mobile } from '../test/companionJoinedMobile.testSupport.js';
 
 const { LocalizationProvider } = await import('../shared/localization/LocalizationProvider');
@@ -33,8 +34,8 @@ async function approveJoin(provider: Awaited<ReturnType<typeof createJoiningMobi
     groupId: provider.groupId, mode: 'use-group' as const };
   const pending = await requestCompanionSyncGroupJoin(args);
   await provider.provider.send('joinAccept', { requestId: pending.request_id });
-  return () => completeCompanionSyncGroupJoin({ ...args, providerDeviceId: provider.peer.identity,
-    providerDeviceName: 'Provider Mac', providerPlatform: 'darwin', requestId: pending.request_id });
+  return () => completeCompanionSyncGroupJoin({ ...args,
+    providerDeviceId: syncWireDeviceId(provider.peer.identity), requestId: pending.request_id });
 }
 
 it('keeps received objects and shows the Mac preparation failure until the same reception completes', {
@@ -59,7 +60,7 @@ it('keeps received objects and shows the Mac preparation failure until the same 
   expect(await loadSyncGroupLocalAdoption(db)).not.toBeNull();
   expect(readCompanionSyncGroupAdoptionRun()).toMatchObject({ phase: 'receiving' });
   expect(renderCard()).toMatch(/Received [1-9]\d* of \d+/u);
-  expect(renderCard()).toContain('Provider Mac · Preparing to send');
+  expect(renderCard()).toContain('Provider · Preparing to send');
   expect(renderCard()).toContain('request_sync_body_too_large</code>');
   expect(renderCard()).toContain('Continue after shortening the body');
   expect(renderCard()).not.toContain('Try again');

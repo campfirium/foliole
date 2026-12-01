@@ -8,6 +8,7 @@ import {
   CURRENT_SYNC_PROTOCOL_DESCRIPTOR,
   serializeSyncProtocolTxt
 } from '../../lib/platform/syncProtocolContract';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId';
 
 const runtime = vi.hoisted(() => ({ deriveTag: vi.fn(), discover: vi.fn(), group: vi.fn(), key: vi.fn(),
   load: vi.fn(), wait: vi.fn() }));
@@ -39,14 +40,14 @@ const discovery = {
   group_id: IOS_HOSTED_SYNC_GROUP_ID,
   group_tag: groupTag,
   protocol: CURRENT_SYNC_PROTOCOL_DESCRIPTOR,
-  provider_device_id: IOS_HOSTED_PROVIDER_DEVICE_ID,
+  provider_device_id: syncWireDeviceId(IOS_HOSTED_PROVIDER_DEVICE_ID),
   provider_device_name: 'Acceptance Provider',
   provider_platform: 'macOS',
   runtime_instance_id: runtimeId
 };
 const protocolTxt = {
   ...serializeSyncProtocolTxt(),
-  device_id: IOS_HOSTED_PROVIDER_DEVICE_ID,
+  device_id: syncWireDeviceId(IOS_HOSTED_PROVIDER_DEVICE_ID),
   group_id: IOS_HOSTED_SYNC_GROUP_ID,
   group_tag: groupTag,
   runtime_instance_id: runtimeId
@@ -113,7 +114,8 @@ it('rejects a restored group whose persisted key does not derive the advertised 
 });
 
 it('returns the sync source from the exact discovered provider identity', async () => {
-  runtime.group.mockResolvedValue({ group_id: IOS_HOSTED_SYNC_GROUP_ID });
+  runtime.group.mockResolvedValue({ group_id: IOS_HOSTED_SYNC_GROUP_ID,
+    devices: [{ device_identity_key: IOS_HOSTED_PROVIDER_DEVICE_ID }] });
   runtime.key.mockResolvedValue('acceptance-workgroup-key');
   await expect(ensureIosAcceptanceSyncGroup('/acceptance.db')).resolves.toMatchObject({
     peer: { sourceHostName: 'Acceptance Provider', sourcePeerId: IOS_HOSTED_PROVIDER_DEVICE_ID }

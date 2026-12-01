@@ -1,5 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { syncWireDeviceId } from '../../../../../lib/platform/syncWireDeviceId';
+
 const runtime = vi.hoisted(() => ({
   discover: vi.fn(),
   loadCandidates: vi.fn(),
@@ -200,7 +202,7 @@ it('prefers the desktop in the foreground over one discovered earlier', async ()
 
 it('uses a higher-ranked phone as upstream only while no desktop is reachable', async () => {
   const phone = (id: string) => ({ compatibility: { status: 'compatible' }, endpointUrl: `http://${id}:38641`,
-    discovery: { group_id: 'group-1', provider_device_id: id, provider_platform: 'android-capacitor' } });
+    discovery: { group_id: 'group-1', provider_device_id: syncWireDeviceId(id), provider_platform: 'android-capacitor' } });
   runtime.discover.mockResolvedValue([phone('device-aaa'), phone('device-mobile')]);
   const targets = await resolveReachableCompanionWorkspaceSyncEndpoints('http://old:38641', { mobilePeersOnly: true });
   expect(targets.map(target => target.deviceId)).toEqual(['device-mobile']);
@@ -210,11 +212,11 @@ it('uses a higher-ranked phone as upstream only while no desktop is reachable', 
 
 it('reaches a lower-ranked phone only on a manual round, since nobody is above this one', async () => {
   runtime.discover.mockResolvedValue([{ compatibility: { status: 'compatible' }, endpointUrl: 'http://aaa:38641',
-    discovery: { group_id: 'group-1', provider_device_id: 'device-aaa', provider_platform: 'ios-capacitor' } }]);
+    discovery: { group_id: 'group-1', provider_device_id: syncWireDeviceId('device-aaa'), provider_platform: 'ios-capacitor' } }]);
 
   await expect(resolveReachableCompanionWorkspaceSyncEndpoints('http://old:38641')).resolves.toEqual([]);
   const targets = await resolveReachableCompanionWorkspaceSyncEndpoints('http://old:38641', { manual: true });
-  expect(targets.map(target => target.deviceId)).toEqual(['device-aaa']);
+  expect(targets.map(target => target.deviceId)).toEqual([syncWireDeviceId('device-aaa')]);
 });
 
 it('reports no other members instead of a failed search in a group that holds only this device', async () => {

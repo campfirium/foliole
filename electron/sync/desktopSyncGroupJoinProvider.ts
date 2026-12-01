@@ -1,5 +1,5 @@
 import { createSyncGroupDeviceIdentity } from '../../lib/platform/syncGroupUnifiedContract.js';
-import { registerSyncGroupDevice, loadDesktopSyncGroupInfo } from '../database/syncGroupStore.js';
+import { registerSyncGroupDevice, loadDesktopSyncGroup, loadDesktopSyncGroupInfo } from '../database/syncGroupStore.js';
 
 import { DesktopSyncGroupJoinProvider } from './syncGroupJoinProvider.js';
 
@@ -14,7 +14,7 @@ export function loadDesktopSyncGroupJoinProvider() {
   }
   if (active?.groupId === groupInfo.group_id) return active.provider;
   active?.provider.clear();
-  const provider = new DesktopSyncGroupJoinProvider(groupInfo, async (device) => {
+  const provider = new DesktopSyncGroupJoinProvider({ ...groupInfo, provider_device: localProviderDevice() }, async (device) => {
     registerSyncGroupDevice({
       device: createSyncGroupDeviceIdentity({
         device_anchor: device.device_anchor,
@@ -28,6 +28,13 @@ export function loadDesktopSyncGroupJoinProvider() {
   });
   active = { groupId: groupInfo.group_id, provider };
   return provider;
+}
+
+function localProviderDevice() {
+  const group = loadDesktopSyncGroup();
+  const local = group?.devices.find((device) => device.device_identity_key === group.local_device_identity_key);
+  if (!local) throw new Error('sync_group_local_device_missing');
+  return { device_identity_key: local.device_identity_key, device_name: local.device_name, platform: local.platform };
 }
 
 export function clearDesktopSyncGroupJoinProvider() {

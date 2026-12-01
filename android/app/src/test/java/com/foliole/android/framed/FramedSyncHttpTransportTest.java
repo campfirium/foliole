@@ -3,6 +3,8 @@ package com.foliole.android.framed;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 
+import com.foliole.android.FolioleSyncDeviceAlias;
+
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -161,7 +163,7 @@ public final class FramedSyncHttpTransportTest {
             byte[] response = body.get();
             String responseHeaders = "HTTP/1.1 200 OK\r\nContent-Type: " +
                 FramedSyncHttpTransport.CONTENT_TYPE +
-                "\r\nX-Foliole-Device-Id: desktop-b" +
+                "\r\nX-Foliole-Device-Id: " + FolioleSyncDeviceAlias.wireId("desktop-b") +
                 "\r\nX-Foliole-Library-Epoch: epoch-b" +
                 "\r\nContent-Length: " + response.length + "\r\nConnection: close\r\n\r\n";
             OutputStream output = socket.getOutputStream();

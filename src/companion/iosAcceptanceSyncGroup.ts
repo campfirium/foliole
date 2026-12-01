@@ -8,6 +8,7 @@ import {
   parseSyncProtocolTxt,
   syncProtocolVersionHintMatchesDescriptor
 } from '../../lib/platform/syncProtocolContract';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId';
 import { waitForCompanionDesktopAdvertisements } from '../shared/platform/companion/companionDesktopDiscoveryWait';
 import {
   loadCompanionSyncGroup,
@@ -81,8 +82,6 @@ export async function joinIosAcceptanceSyncGroup(databasePath: string) {
   const group = await completeCompanionSyncGroupJoin({
     databasePath, endpointUrl: discovered.endpointUrl,
     providerDeviceId: discovered.discovery.provider_device_id,
-    providerDeviceName: discovered.discovery.provider_device_name,
-    providerPlatform: discovered.discovery.provider_platform,
     requestId: pending.request_id
   });
   const workgroupKey = await loadCompanionSyncGroupWorkgroupKey();
@@ -93,7 +92,7 @@ export async function joinIosAcceptanceSyncGroup(databasePath: string) {
   return {
     endpointUrl: discovered.endpointUrl,
     group: { ...group, group_tag: groupTag },
-    peer: syncPeerFromDiscovery(discovered.discovery)
+    peer: syncPeerFromDiscovery(group.devices, discovered.discovery)
   };
 }
 
@@ -110,7 +109,7 @@ export async function ensureIosAcceptanceSyncGroup(databasePath: string | null) 
       endpointUrl: discovered.endpointUrl,
       group: { ...existing, group_tag: groupTag },
       joined: false,
-      peer: syncPeerFromDiscovery(discovered.discovery)
+      peer: syncPeerFromDiscovery(existing.devices, discovered.discovery)
     };
   }
   if (!databasePath) throw new Error('iOS acceptance database is unavailable.');
@@ -118,11 +117,13 @@ export async function ensureIosAcceptanceSyncGroup(databasePath: string | null) 
   return { ...joined, joined: true };
 }
 
-function syncPeerFromDiscovery(discovery: {
+/** Discovery names the provider by wire ID; syncing needs the identity the group knows it by. */
+function syncPeerFromDiscovery(devices: readonly { device_identity_key: string }[], discovery: {
   provider_device_id: string;
   provider_device_name: string;
 }) {
-  const sourcePeerId = discovery.provider_device_id.trim();
+  const sourcePeerId = devices.find((device) =>
+    syncWireDeviceId(device.device_identity_key) === discovery.provider_device_id)?.device_identity_key;
   const sourceHostName = discovery.provider_device_name.trim();
   if (!sourcePeerId || !sourceHostName) throw new Error('ios_hosted_sync_group_peer_invalid');
   return {
@@ -139,7 +140,7 @@ function matchesHostedIdentity(protocolTxt: Record<string, string> | null, disco
   runtime_instance_id: string;
 }) {
   if (!protocolTxt || discovery.group_id !== IOS_HOSTED_SYNC_GROUP_ID ||
-      discovery.provider_device_id !== IOS_HOSTED_PROVIDER_DEVICE_ID) return false;
+      discovery.provider_device_id !== syncWireDeviceId(IOS_HOSTED_PROVIDER_DEVICE_ID)) return false;
   return protocolTxt[IOS_HOSTED_DISCOVERY_TXT_KEYS.deviceId] === discovery.provider_device_id &&
     protocolTxt[IOS_HOSTED_DISCOVERY_TXT_KEYS.groupId] === discovery.group_id &&
     protocolTxt[IOS_HOSTED_DISCOVERY_TXT_KEYS.groupTag] === discovery.group_tag &&

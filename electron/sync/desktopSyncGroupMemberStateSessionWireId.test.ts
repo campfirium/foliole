@@ -8,6 +8,7 @@ const IDENTITY = 'identity-/Users/张三/foliole.db';
 const state = vi.hoisted(() => ({
   onService: null as null | ((event: unknown) => void),
   exchange: vi.fn(async (): Promise<{ peerDeviceId: string }> => ({ peerDeviceId: '' })),
+  resumePhone: vi.fn(),
   rows: [] as Array<{ device_identity_key: string; platform: string; state: string }>
 }));
 
@@ -15,7 +16,7 @@ const state = vi.hoisted(() => ({
 vi.mock('../../lib/platform/syncWireDeviceId.js', async () => ({
   syncWireDeviceId: (await import('../../lib/platform/syncDeviceAlias.js')).syncDeviceAlias
 }));
-vi.mock('./desktopPhoneAdoptionResume.js', () => ({ schedulePhoneAdoptionResume: vi.fn() }));
+vi.mock('./desktopPhoneAdoptionResume.js', () => ({ schedulePhoneAdoptionResume: state.resumePhone }));
 vi.mock('../database/connection.js', () => ({ runWithDatabaseConnectionOwner: async (run: () => unknown) => run() }));
 vi.mock('../database/syncGroupMemberStateStore.js', () => ({ loadDesktopSyncGroupMemberState: vi.fn() }));
 vi.mock('../database/syncGroupStore.js', () => ({ loadDesktopSyncGroup: () => ({ devices: state.rows }) }));
@@ -35,6 +36,7 @@ import {
   loadDesktopSyncGroupMemberEndpoints,
   startDesktopSyncGroupMemberStateSession
 } from './desktopSyncGroupMemberStateSession.js';
+import { loadDesktopSyncGroupPhoneEndpoints } from './desktopSyncGroupPhoneEndpoints.js';
 import { lanPeerHttp } from './lanPeerHttp.js';
 
 const group = { group_id: 'group', local_device_identity_key: 'mac', created_at: '2026-12-01',
@@ -77,4 +79,14 @@ it('keeps no endpoint for an unnamed peer until its member state reply names it'
   reply({ peerDeviceId: IDENTITY });
   for (let index = 0; index < 20; index += 1) await Promise.resolve();
   expect(loadDesktopSyncGroupMemberEndpoints('group').map(peer => peer.peer_device_id)).toEqual([IDENTITY]);
+});
+
+it('does not keep a dialable phone under its wire ID while no row names it', async () => {
+  session = startDesktopSyncGroupMemberStateSession(group, vi.fn());
+  state.onService?.({ kind: 'found', service: { name: 'phone', fqdn: 'phone', interfaceIndex: 1,
+    addresses: ['192.0.2.11'], host: 'phone.local.', port: 38641,
+    txt: { group_id: 'group', device_id: syncDeviceAlias(IDENTITY), provider_platform: 'android' } } });
+  await vi.dynamicImportSettled();
+  expect(loadDesktopSyncGroupPhoneEndpoints('group')).toEqual([]);
+  expect(state.resumePhone).toHaveBeenCalledWith(syncDeviceAlias(IDENTITY), 'http://192.0.2.11:38641');
 });

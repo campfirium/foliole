@@ -1,4 +1,6 @@
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+import { syncDeviceAlias } from '../../lib/platform/syncDeviceAlias.js';
 
 const DEVICE = {
   canonical_library_path: '/library/Data/foliole.db',
@@ -7,11 +9,17 @@ const DEVICE = {
   identity_key: '[1,"group-1","a1111111-1111-4111-8111-111111111111","/library/Data/foliole.db"]',
   path_flavor: 'posix' as const
 };
+const PROVIDER_IDENTITY = '[1,"group-1","b2222222-2222-4222-8222-222222222222","/provider/Data/foliole.db"]';
 const CANDIDATE = {
   endpoint_url: 'http://provider', group_display_name: 'Studio', group_id: 'group-1',
-  group_tag: 'tag-1', provider_device_id: 'device-provider',
+  group_tag: 'tag-1', provider_device_id: syncDeviceAlias(PROVIDER_IDENTITY),
   provider_device_name: 'Mac', provider_platform: 'macOS'
 };
+function groupInfo(identity = PROVIDER_IDENTITY, platform = 'macOS') {
+  return JSON.stringify({ display_name: 'Studio', group_id: 'group-1',
+    provider_device: { device_identity_key: identity, device_name: 'Mac', platform },
+    workgroup_key: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' });
+}
 const JOINED_GROUP = {
   created_at: '2026-08-27T00:00:00.000Z', devices: [], display_name: 'Studio',
   group_id: 'group-1', local_device_identity_key: DEVICE.identity_key
@@ -22,10 +30,7 @@ const mocks = vi.hoisted(() => ({
     if (mocks.ownerDepth !== 0) throw new Error('network sync retained the database owner');
     return { reason: 'initial', status: 'completed' };
   }),
-  decrypt: vi.fn(async () => JSON.stringify({
-    display_name: 'Studio', group_id: 'group-1',
-    workgroup_key: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
-  })),
+  decrypt: vi.fn(async () => ''),
   existingGroup: null as typeof JOINED_GROUP | null,
   join: vi.fn(() => JOINED_GROUP),
   preserve: vi.fn(async () => undefined),
@@ -90,6 +95,7 @@ import {
   requestDesktopSyncGroupJoin
 } from './desktopSyncGroupJoin.js';
 
+beforeEach(() => { mocks.decrypt.mockResolvedValue(groupInfo()); });
 afterEach(() => {
   vi.clearAllMocks();
   mocks.existingGroup = null;
@@ -132,7 +138,7 @@ it('commits membership before queueing initial convergence', async () => {
   expect(onMembershipCommitted).toHaveBeenCalledOnce();
   expect(mocks.route).toHaveBeenCalledWith({
     endpoint_url: CANDIDATE.endpoint_url, group_id: 'group-1',
-    local_device_id: DEVICE.identity_key, peer_device_id: CANDIDATE.provider_device_id,
+    local_device_id: DEVICE.identity_key, peer_device_id: PROVIDER_IDENTITY,
     peer_device_name: CANDIDATE.provider_device_name, peer_platform: CANDIDATE.provider_platform
   });
   expect(mocks.coordinator).toHaveBeenCalledWith('initial', expect.any(Object));
@@ -163,12 +169,13 @@ it('merges through a phone without dialling it for the first round', async () =>
       group_id: 'group-1', request_id: 'request-1', status: 'pending' }
   };
   mocks.existingGroup = JOINED_GROUP;
+  mocks.decrypt.mockResolvedValue(groupInfo(PROVIDER_IDENTITY, 'android-capacitor'));
 
   await expect(completeDesktopSyncGroupJoin()).resolves.toBe(JOINED_GROUP);
 
   expect(mocks.preserve).toHaveBeenCalledOnce();
   expect(mocks.route).toHaveBeenCalledWith(expect.objectContaining({ peer_platform: 'android-capacitor',
-    peer_device_id: mobile.provider_device_id }));
+    peer_device_id: PROVIDER_IDENTITY }));
   expect(mocks.removeRoute).not.toHaveBeenCalled();
   expect(mocks.coordinator).not.toHaveBeenCalled();
 });
@@ -225,4 +232,19 @@ it('does not back up for a join that is not merging', async () => {
   await completeDesktopSyncGroupJoin();
 
   expect(mocks.preserve).not.toHaveBeenCalled();
+});
+
+it('refuses a provider other than the one discovery named before touching the library', async () => {
+  mocks.state.pending = {
+    candidate: CANDIDATE, locale: 'en' as const, mode: 'merge', key: { privateKey: 'private', publicKey: 'public' },
+    request: { endpoint_url: CANDIDATE.endpoint_url, expires_at: '2099-08-27T00:02:00.000Z',
+      group_id: 'group-1', request_id: 'request-1', status: 'pending' }
+  };
+  mocks.decrypt.mockResolvedValue(groupInfo(DEVICE.identity_key));
+
+  await expect(completeDesktopSyncGroupJoin()).rejects.toThrow('sync_group_provider_identity_invalid');
+
+  expect(mocks.preserve).not.toHaveBeenCalled();
+  expect(mocks.join).not.toHaveBeenCalled();
+  expect(mocks.route).not.toHaveBeenCalled();
 });

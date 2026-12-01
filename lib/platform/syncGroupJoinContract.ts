@@ -2,6 +2,7 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 
 import type { SyncGroupJoinEncryptedInfoPayload } from './nativeCompanionSyncContract.js';
+import { parseSyncGroupJoinProviderDevice, type SyncGroupJoinProviderDevice } from './syncGroupJoinProviderDevice.js';
 import {
   canonicalizeLibraryPath,
   parseDeviceAnchor,
@@ -36,6 +37,7 @@ export interface SyncGroupJoinRequest extends SyncGroupJoinRequestInput {
 export interface SyncGroupJoinGroupInfo {
   display_name: string;
   group_id: string;
+  provider_device: SyncGroupJoinProviderDevice;
   workgroup_key: string;
 }
 
@@ -69,12 +71,13 @@ export function parseSyncGroupJoinRequestInput(value: unknown): SyncGroupJoinReq
 
 export function parseSyncGroupJoinGroupInfo(value: unknown): SyncGroupJoinGroupInfo {
   const raw = record(value, 'sync_group_join_group_info_invalid');
-  exactKeys(raw, ['display_name', 'group_id', 'workgroup_key']);
+  exactKeys(raw, ['display_name', 'group_id', 'provider_device', 'workgroup_key']);
   const workgroupKey = requiredString(raw.workgroup_key, 'workgroup_key_invalid');
   if (decodeBase64Url(workgroupKey).byteLength !== 32) throw new Error('workgroup_key_invalid');
   return {
     display_name: requiredString(raw.display_name, 'group_display_name_invalid'),
     group_id: requiredString(raw.group_id, 'group_id_invalid'),
+    provider_device: parseSyncGroupJoinProviderDevice(raw.provider_device),
     workgroup_key: workgroupKey
   };
 }

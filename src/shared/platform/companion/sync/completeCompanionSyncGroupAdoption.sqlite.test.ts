@@ -11,6 +11,7 @@ import { bootstrapCompanionDatabase } from '../../../../../lib/core/database/com
 import type { DbPort } from '../../../../../lib/core/sync/dbPort';
 import { beginSyncGroupLocalAdoption } from '../../../../../lib/core/sync/syncGroupLocalAdoption';
 import type { CompanionSyncGroupDataRequest } from '../../../../../lib/platform/companionSyncGroupDataContract';
+import { syncWireDeviceId } from '../../../../../lib/platform/syncWireDeviceId';
 
 const native = vi.hoisted(() => ({
   listener: null as null | ((request: CompanionSyncGroupDataRequest) => void),
@@ -93,8 +94,8 @@ it('finds a providing phone again after it came back on another address', async 
     providerDeviceId: 'iphone', providerDeviceName: 'iPhone', providerPlatform: 'ios-capacitor'
   });
   native.discover.mockResolvedValue([
-    { endpointUrl: 'http://other:1', discovery: { provider_device_id: 'other' } },
-    { endpointUrl: 'http://iphone:50001', discovery: { provider_device_id: 'iphone' } }
+    { endpointUrl: 'http://other:1', discovery: { provider_device_id: syncWireDeviceId('other') } },
+    { endpointUrl: 'http://iphone:50001', discovery: { provider_device_id: syncWireDeviceId('iphone') } }
   ]);
   native.exchange.mockResolvedValue({
     localExited: false, peerRemoved: false, normalSyncReady: true, peerLibraryEpoch: 'iphone-epoch'
