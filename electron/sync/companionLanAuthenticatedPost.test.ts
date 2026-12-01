@@ -44,6 +44,7 @@ const workgroupHttpMock = vi.hoisted(() => ({
 }));
 
 vi.mock('./companionRequestAuth.js', () => ({
+  companionMemberStateSender: (auth: { device_id: string }) => auth.device_id,
   authenticateCompanionRequestContext: (args: unknown) => {
     const auth = authMock.authenticateCompanionRequest(args);
     return auth.ok ? { auth, allowUnknownDevice: false, groupId: 'group', requireMemberState: false,

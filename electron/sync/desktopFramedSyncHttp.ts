@@ -5,6 +5,7 @@ import { FRAMED_SYNC_PROTOCOL_VERSION } from '../../lib/core/sync/framedSyncCont
 import type { FramedSyncPayloadBudget } from '../../lib/core/sync/framedSyncPayloadBudget.js';
 import type { FramedSyncSessionContext } from '../../lib/core/sync/framedSyncSession.js';
 import { requestSyncPeerRoundPath } from '../../lib/core/sync/requestSyncPeerRound.js';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 
 import {
   FRAMED_SYNC_BODY_SHA256_HEADER,
@@ -123,7 +124,7 @@ async function assertSuccessfulResponse(response: IncomingMessage, args: {
     response.destroy();
     throw new Error('framed_sync_response_content_type_invalid');
   }
-  if (readHeader(response, FRAMED_SYNC_DEVICE_ID_HEADER) !== args.remoteDeviceId ||
+  if (readHeader(response, FRAMED_SYNC_DEVICE_ID_HEADER) !== syncWireDeviceId(args.remoteDeviceId) ||
       readHeader(response, FRAMED_SYNC_LIBRARY_EPOCH_HEADER) !== args.remoteLibraryEpoch) {
     response.destroy();
     throw new Error('framed_sync_response_identity_mismatch');

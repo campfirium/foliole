@@ -7,6 +7,7 @@ import { FRAMED_SYNC_PATH, FRAMED_SYNC_CONTENT_TYPE, FRAMED_SYNC_BODY_SHA256_HEA
 } from '../../lib/core/sync/framedSyncHttpContract.js';
 import type { FramedSyncPayloadBudget } from '../../lib/core/sync/framedSyncPayloadBudget.js';
 import type { FramedSyncSessionContext } from '../../lib/core/sync/framedSyncSession.js';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 import { appendMainProcessDiagnosticLog } from '../diagnostics/mainProcessDiagnostics.js';
 
 import { beginRequestHttpPhase, requestBodyTiming } from './companionLanRequestTiming.js';
@@ -113,7 +114,7 @@ async function respondToVerifiedBody(args: FramedPostArgs, context: Authenticate
   try {
     response.writeHead(200, {
       'Content-Type': FRAMED_SYNC_CONTENT_TYPE,
-      [FRAMED_SYNC_DEVICE_ID_HEADER]: args.localIdentity.deviceId,
+      [FRAMED_SYNC_DEVICE_ID_HEADER]: syncWireDeviceId(args.localIdentity.deviceId),
       [FRAMED_SYNC_LIBRARY_EPOCH_HEADER]: args.localIdentity.libraryEpoch
     });
     await writeDesktopFramedSyncHttpBody(response, progressBytes(encodeFramedSyncHttpBody(reply), args.onProgress));
@@ -157,7 +158,7 @@ function authenticateContext(args: {
     writeError(response, 401, 'invalid_signature');
     return null;
   }
-  if (identity.responderDeviceId !== args.localIdentity.deviceId ||
+  if (identity.responderDeviceId !== syncWireDeviceId(args.localIdentity.deviceId) ||
       identity.responderLibraryEpoch !== args.localIdentity.libraryEpoch) {
     writeError(response, 409, 'framed_sync_responder_identity_mismatch');
     return null;
@@ -171,7 +172,7 @@ function authenticateContext(args: {
     writeError(response, auth.status_code, auth.error);
     return null;
   }
-  if (identity.initiatorDeviceId !== auth.device_id) {
+  if (identity.initiatorDeviceId !== syncWireDeviceId(auth.device_id)) {
     writeError(response, 401, 'framed_sync_initiator_identity_mismatch');
     return null;
   }

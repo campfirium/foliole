@@ -10,6 +10,7 @@ import { requestSyncPeerRoundPath, touchRequestSyncStream, type RequestSyncPeerR
 import { requestSyncPerformance } from '../../../../../../lib/core/sync/requestSyncPerformance.js';
 import type { RequestSyncAuthenticatedContext } from '../../../../../../lib/core/sync/requestSyncWire.js';
 import type { NativeRequestSyncHttpRequest } from '../../../../../../lib/platform/nativeRequestSyncHttpContract.js';
+import { syncWireDeviceId } from '../../../../../../lib/platform/syncWireDeviceId.js';
 import { FolioleCompanionSync } from '../../../companionWorkspaceRuntimeRepository.js';
 import { expireCompanionDesktopRound } from '../../network/companionDesktopSession.js';
 import { companionFramedFileOwner } from '../../runtime/companionFramedPayloadBudget.js';
@@ -119,7 +120,7 @@ async function prepareHttpRequest(temporary: RequestSyncFiles, input: CompanionR
     directory: temporary.directory, request_chunk_count: prepared.count,
     url: new URL(pathWithQuery, input.endpointUrl).toString(), headers: {
       ...signature.headers, 'x-foliole-body-sha256': prepared.hash,
-      'x-foliole-device-id': input.context.initiatorDeviceId,
+      'x-foliole-device-id': syncWireDeviceId(input.context.initiatorDeviceId),
       'x-foliole-library-epoch': input.context.initiatorLibraryEpoch
     }, sync_group_id: input.context.groupId, receiver_device_id: input.context.responderDeviceId,
     receiver_library_epoch: input.context.responderLibraryEpoch };

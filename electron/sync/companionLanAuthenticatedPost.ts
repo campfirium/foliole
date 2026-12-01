@@ -7,6 +7,7 @@ import { readCompanionRequestBody } from './companionLanRequestBody.js';
 import { isRetiredSyncJsonEndpoint } from './companionLanSyncObjects.js';
 import {
   authenticateCompanionRequestContext,
+  companionMemberStateSender,
   revalidateCompanionRequestAuthorization
 } from './companionRequestAuth.js';
 import {
@@ -86,7 +87,7 @@ async function writeRouteResponse(args: {
     return;
   }
   try {
-    const applied = acceptDesktopSyncGroupMemberState(bodyText, auth.device_id);
+    const applied = acceptDesktopSyncGroupMemberState(bodyText, companionMemberStateSender(auth, bodyText));
     // A closing member state can move the group line; reclaim before answering so the peer sees the result.
     if (applied.normalSyncReady && !applied.localExited) await collectDesktopSyncHistory(applied.state.group_id);
     writeJson(request, response, 200, applied.state, 'POST, OPTIONS');

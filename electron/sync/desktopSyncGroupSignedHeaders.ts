@@ -1,5 +1,7 @@
 import { createHash, createHmac, randomUUID } from 'node:crypto';
 
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
+
 export function createDesktopSyncGroupSignedHeaders(args: {
   body?: string;
   bodySha256?: string;
@@ -20,7 +22,7 @@ export function createDesktopSyncGroupSignedHeaders(args: {
   const bodyHash = args.bodySha256 ?? createHash('sha256').update(args.body ?? '').digest('hex');
   const canonical = [args.method.toUpperCase(), args.pathWithQuery, timestamp, nonce, bodyHash].join('\n');
   return {
-    'X-Device-Id': args.localDeviceId,
+    'X-Device-Id': syncWireDeviceId(args.localDeviceId),
     'X-Nonce': nonce,
     'X-Signature': createHmac('sha256', args.secret).update(canonical).digest('hex'),
     'X-Sync-Group-Id': args.groupId,

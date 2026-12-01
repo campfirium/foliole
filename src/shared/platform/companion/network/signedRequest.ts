@@ -1,3 +1,4 @@
+import { syncWireDeviceId } from '../../../../../lib/platform/syncWireDeviceId';
 import { createCompanionUuid } from '../../companionUuid';
 import {
   FolioleCompanionSync,
@@ -58,7 +59,7 @@ export async function createSignedRequestHeaders(args: {
   const workgroupKey = await loadCompanionSyncGroupWorkgroupKey();
   if (!workgroupKey) throw new Error('sync_group_workgroup_key_missing');
   return {
-    'X-Device-Id': localDevice.device_identity_key,
+    'X-Device-Id': syncWireDeviceId(localDevice.device_identity_key),
     'X-Nonce': nonce,
     'X-Signature': await hmacSha256Hex(workgroupKey, canonical({
       bodyHash, method: args.method, nonce, pathWithQuery: args.pathWithQuery, timestamp

@@ -96,7 +96,8 @@ describe('Sync Group request authentication', () => {
   it('authenticates an unknown key holder only for member-state exchange', () => {
     expect(authenticateCompanionRequest({
       allowUnknownDevice: true, nowMs: NOW_MS, request: request('device-new', 'unknown')
-    })).toEqual({ device_id: 'device-new', device_name: 'device-new', ok: true });
+    })).toEqual({ device_id: 'device-new', device_name: 'device-new', ok: true,
+      unresolved: true, wire_device_id: 'device-new' });
   });
 
   it('blocks normal data requests after a removal decision', () => {
@@ -154,7 +155,7 @@ describe('Sync Group signed request replay protection', () => {
       nowMs: NOW_MS, request: request('device-a', 'nonce-a', 'wrong-key')
     })).toMatchObject({ error: 'invalid_signature', ok: false });
     expect(authenticateCompanionRequest({ nowMs: NOW_MS, request: request('device-a', 'nonce-a') }))
-      .toEqual({ device_id: 'device-a', device_name: 'A5', ok: true });
+      .toMatchObject({ device_id: 'device-a', device_name: 'A5', ok: true });
   });
 
   it('rejects replay per Device without conflating another Device', () => {
@@ -163,6 +164,6 @@ describe('Sync Group signed request replay protection', () => {
     expect(authenticateCompanionRequest({ nowMs: NOW_MS, request: first }))
       .toEqual({ error: 'replayed_nonce', ok: false, status_code: 409 });
     expect(authenticateCompanionRequest({ nowMs: NOW_MS, request: request('device-b', 'nonce-a') }))
-      .toEqual({ device_id: 'device-b', device_name: 'Phone', ok: true });
+      .toMatchObject({ device_id: 'device-b', device_name: 'Phone', ok: true });
   });
 });

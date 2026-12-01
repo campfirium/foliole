@@ -1,5 +1,7 @@
 import type http from 'node:http';
 
+import { resolveSyncDeviceAlias } from '../../lib/platform/syncDeviceAlias.js';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 import { loadBackupRestorePendingSync } from '../database/backupRestorePendingSync.js';
 import { isDesktopSyncGroupDeviceBlocked } from '../database/syncGroupMemberStateStore.js';
 import { loadDesktopSyncGroup } from '../database/syncGroupStore.js';
@@ -19,12 +21,16 @@ interface CompanionRequestAuthSuccess {
   device_id: string;
   device_name: string;
   ok: true;
+  /** No device row of the group matches the wire ID; `device_id` is then the wire ID itself. */
+  unresolved: boolean;
+  wire_device_id: string;
 }
 
 interface CompanionRequestAuthFailure {
   error: 'expired_timestamp' | 'invalid_signature' | 'missing_headers' |
     'replayed_nonce' | 'sync_group_device_not_active' | 'sync_group_member_state_required' |
-    'sync_group_workgroup_key_missing' | 'backup_restore_sync_confirmation_required';
+    'sync_group_workgroup_key_missing' | 'backup_restore_sync_confirmation_required' |
+    'sync_device_alias_ambiguous';
   ok: false;
   status_code: 401 | 409;
 }
@@ -84,14 +90,18 @@ export function authenticateCompanionRequestContext(args: {
       || !consumeDesktopWorkgroupNonce(headers.groupId, `${headers.timestamp}:${headers.nonce}`, nowMs)) {
     return failure('replayed_nonce', 409);
   }
-  const device = validateActiveDevice(headers.groupId, headers.deviceId);
+  const resolved = resolveDeviceId(headers.groupId, headers.deviceId);
+  if (resolved === 'ambiguous') return failure('sync_device_alias_ambiguous', 401);
+  const deviceId = resolved ?? headers.deviceId;
+  const device = resolved ? validateActiveDevice(headers.groupId, resolved) : null;
   if (!device && !args.allowUnknownDevice) return failure('sync_group_device_not_active', 401);
-  if (device && args.requireMemberState && !isDesktopSyncGroupMemberStateReady(headers.deviceId)) {
+  if (device && args.requireMemberState && !isDesktopSyncGroupMemberStateReady(deviceId)) {
     return failure('sync_group_member_state_required', 409);
   }
   return {
     allowUnknownDevice: Boolean(args.allowUnknownDevice),
-    auth: { device_id: headers.deviceId, device_name: device?.device_name ?? headers.deviceId, ok: true },
+    auth: { device_id: deviceId, device_name: device?.device_name ?? deviceId, ok: true,
+      unresolved: !resolved, wire_device_id: headers.deviceId },
     groupId: headers.groupId,
     requireMemberState: Boolean(args.requireMemberState),
     workgroup: workgroupKey
@@ -112,6 +122,30 @@ export function revalidateCompanionRequestAuthorization(
     return failure('sync_group_member_state_required', 409);
   }
   return { ...context.auth, device_name: device?.device_name ?? context.auth.device_id };
+}
+
+/** Scans every device row, whatever its state, so a left device is still named and then rejected. */
+function resolveDeviceId(groupId: string, wireDeviceId: string) {
+  const group = loadDesktopSyncGroup();
+  if (group?.group_id !== groupId) return null;
+  try {
+    return resolveSyncDeviceAlias(group.devices, wireDeviceId, syncWireDeviceId)?.device_identity_key ?? null;
+  } catch {
+    return 'ambiguous' as const;
+  }
+}
+
+/**
+ * Names the sender of a member state. A device the group has no row for is accepted only
+ * when the identity in the body produces the wire ID that signed the request.
+ */
+export function companionMemberStateSender(auth: CompanionRequestAuthSuccess, bodyText: string) {
+  if (!auth.unresolved) return auth.device_id;
+  const sender = (JSON.parse(bodyText) as { sender_device_identity_key?: unknown }).sender_device_identity_key;
+  if (typeof sender !== 'string' || !sender || syncWireDeviceId(sender) !== auth.wire_device_id) {
+    throw new Error('sync_group_member_state_identity_mismatch');
+  }
+  return sender;
 }
 
 function validateActiveDevice(groupId: string, deviceId: string) {
