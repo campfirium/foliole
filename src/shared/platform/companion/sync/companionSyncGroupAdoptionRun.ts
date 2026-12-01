@@ -5,10 +5,10 @@ import { holdCompanionSyncBackgroundWork } from '../runtime/companionSyncBackgro
 import { getIosCompanionDatabaseOwner } from '../runtime/iosCompanionDatabaseBootstrap';
 
 import { publishCompanionSyncMembershipChanged } from './companionSyncApplied';
+import { leaveCompanionSyncGroupAndNotify } from './companionSyncGroupDeparture';
 import { describeCompanionSyncReceiveIssue, isCompanionSyncPeerUnreachable, redactedCompanionSyncErrorDetail,
   type CompanionSyncReceiveIssue } from './companionSyncReceiveIssue';
 import { completeCompanionSyncGroupAdoption } from './completeCompanionSyncGroupAdoption';
-import { leaveCompanionSyncGroupDevice } from './syncGroupStore';
 
 type ActiveAdoptionRun = { phase: 'receiving' | 'paused' | 'failed'; completed: number; total: number | null;
   lastActivityAt: string | null; error: string | null; errorDetail?: string | undefined;
@@ -107,7 +107,7 @@ export function runPendingCompanionSyncGroupAdoption() {
 
 export async function leaveCompanionSyncGroupAfterAdoptionStops() {
   if (running) throw new Error('sync_group_local_adoption_running');
-  leaving ??= leaveCompanionSyncGroupDevice().then(() => publish({ phase: 'none' }))
+  leaving ??= leaveCompanionSyncGroupAndNotify().then(() => publish({ phase: 'none' }))
     .finally(() => { leaving = null; });
   return leaving;
 }

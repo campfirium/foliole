@@ -1,6 +1,7 @@
 import type { DbPort, DbRow } from '../../../../../lib/core/sync/dbPort';
 import { loadSyncGroupCoverage, loadSyncGroupLocalExpiry, mergeIncomingSyncGroupCoverage,
   syncGroupMembersCurrent } from '../../../../../lib/core/sync/syncGroupCoverageStore';
+import { selfReportsDeparture } from '../../../../../lib/core/sync/syncGroupDepartureNotice';
 import { mergedSyncGroupDeviceMembership, supersededRemovalStatements,
   SYNC_GROUP_DEVICE_MEMBERSHIP_UPDATE_SQL } from '../../../../../lib/core/sync/syncGroupDeviceMembership';
 import { completedSyncGroupAdoptionSource, loadSyncGroupLocalAdoption, syncGroupPeerAdoptionKey, SYNC_GROUP_COMPLETED_ADOPTION_KEY } from '../../../../../lib/core/sync/syncGroupLocalAdoption';
@@ -84,6 +85,7 @@ async function applyMemberState(tx: DbPort, incoming: SyncGroupMemberStatePayloa
       for (const statement of supersededRemovalStatements(context.groupId, authenticatedDeviceId, incoming.removals)) {
         await tx.run(statement.sql, statement.params);
       }
+      await mergeDepartingSender(tx, incoming, context.localDeviceId);
     }
     return loadMemberStateResult(tx, context, visibleBefore, false, false);
   }
@@ -129,6 +131,17 @@ export async function isCompanionSyncGroupDeviceBlocked(groupId: string, deviceI
 async function mergeMemberMetadata(db: DbPort, incoming: SyncGroupMemberStatePayload, localId: string) {
   for (const removal of incoming.removals) await mergeRemoval(db, incoming.group_id, removal);
   for (const device of incoming.devices) await mergeDevice(db, incoming.group_id, device, incoming.sender_device_identity_key, localId, incoming.removals);
+}
+
+async function mergeDepartingSender(db: DbPort, incoming: SyncGroupMemberStatePayload, localId: string) {
+  const senderId = incoming.sender_device_identity_key;
+  const own = incoming.devices.find(device => device.device_identity_key === senderId);
+  const [existing] = await db.query<DbRow & Pick<SyncGroupDevicePayload, 'joined_at'>>(
+    'SELECT joined_at FROM sync_group_devices WHERE group_id = ? AND device_identity_key = ?',
+    [incoming.group_id, senderId]);
+  if (own && selfReportsDeparture(existing, own)) {
+    await mergeDevice(db, incoming.group_id, own, senderId, localId, []);
+  }
 }
 
 async function loadContext(db: DbPort): Promise<Context | null> {

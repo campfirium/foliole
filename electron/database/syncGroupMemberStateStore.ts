@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { selfReportsDeparture } from '../../lib/core/sync/syncGroupDepartureNotice.js';
 import { mergedSyncGroupDeviceMembership, selfReportsNewerMembership, supersededRemovalStatements,
   SYNC_GROUP_DEVICE_MEMBERSHIP_UPDATE_SQL } from '../../lib/core/sync/syncGroupDeviceMembership.js';
 import { dateAfterSyncGroupRestore } from '../../lib/core/sync/syncGroupRestoreSettlement.js';
@@ -242,7 +243,7 @@ function mergeDevice(groupId: string, device: SyncGroupDevicePayload,
 function mergeNotReadySender(incoming: SyncGroupMemberStatePayload, local: SyncGroupMemberStatePayload,
   localRestore: ReturnType<typeof loadDesktopSyncGroupRestoreState>) {
   const senderId = incoming.sender_device_identity_key;
-  const own = incoming.devices.find((device) => device.device_identity_key === senderId && device.state === 'active');
+  const own = incoming.devices.find((device) => device.device_identity_key === senderId);
   if (!own) return;
   const receivesLocalRestore = localRestore?.applied &&
     localRestore.event.source_device_identity_key === local.sender_device_identity_key &&
@@ -250,7 +251,10 @@ function mergeNotReadySender(incoming: SyncGroupMemberStatePayload, local: SyncG
   const existing = openDatabaseConnection().driver.queryOne<{ joined_at: string }>(
     'SELECT joined_at FROM sync_group_devices WHERE group_id = ? AND device_identity_key = ?',
     [incoming.group_id, senderId]);
-  if (receivesLocalRestore || (!local.adopting_from && selfReportsNewerMembership(existing, own))) {
+  const departs = !local.adopting_from && selfReportsDeparture(existing, own);
+  const returns = own.state === 'active' &&
+    (receivesLocalRestore || (!local.adopting_from && selfReportsNewerMembership(existing, own)));
+  if (departs || returns) {
     mergeDevice(incoming.group_id, own, incoming, local.sender_device_identity_key);
   }
 }

@@ -104,6 +104,15 @@ function configureTransport(identity: string) {
   });
 }
 
+async function startGroupMember(members: Array<ReturnType<typeof startRestoreFixture>>,
+  input: { script: string; root: string; groupId: string; name: string }) {
+  const member = startRestoreFixture(input.script, path.join(input.root, input.name), 0);
+  members.push(member);
+  const info = await member.send('init', { groupId: input.groupId, name: input.name, port: await freePort() });
+  await member.send('joinProviderEnable');
+  return { member, info };
+}
+
 export async function createJoiningMobile() {
   await fs.mkdir('.tmp/artifacts/mobile-session', { recursive: true });
   const root = await fs.mkdtemp(path.resolve('.tmp/artifacts/mobile-session/join-'));
@@ -138,7 +147,9 @@ export async function createJoiningMobile() {
     await fs.writeFile(file, bytes);
   } };
   configureTransport(local.identity);
-  return { groupId, local, get peer() { return peer; }, get provider() { return provider; },
+  const members: Array<ReturnType<typeof startRestoreFixture>> = [];
+  const startMember = (name: string) => startGroupMember(members, { script, root, groupId, name });
+  return { groupId, local, startMember, get peer() { return peer; }, get provider() { return provider; },
     get db() { return mobile.db!; }, get sqlite() { return sqlite; },
     reopen() { sqlite.close(); sqlite = open(); },
     async restartProvider() {
@@ -151,6 +162,7 @@ export async function createJoiningMobile() {
     async close() {
       closeCompanionSyncPeerRounds(getIosCompanionDatabaseOwner());
       sqlite.close(); mobile.db = null;
+      await Promise.all(members.map(member => member.close()));
       await provider.close();
       await fs.rm(root, { recursive: true, force: true });
       vi.clearAllMocks();
