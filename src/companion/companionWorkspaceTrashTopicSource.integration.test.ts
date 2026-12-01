@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { readCompanionContentSource, saveCompanionContentEdit } from '../shared/platform/companion/editing/companionContentEditing';
 import { createSearchLibrary } from '../shared/platform/companion/runtime/companionSearchSnapshot.testSupport';
-import { loadCompanionBatchTrashNodes, maintainCompanionBatchTrashReading } from '../shared/platform/companion/runtime/companionTrashSequentialReading';
+import { loadCompanionBatchTrashNodes, maintainCompanionBatchTrashReading, withStoredTrashReadings } from '../shared/platform/companion/runtime/companionTrashSequentialReading';
 import { collectCompanionBatchSubtree } from '../shared/platform/companion/runtime/companionWorkspaceBatchTrash';
 import { mutateCompanionWorkspace } from '../shared/platform/companion/runtime/companionWorkspaceMutations';
 import { getIosCompanionDatabaseOwner } from '../shared/platform/companion/runtime/iosCompanionDatabaseBootstrap';
@@ -57,7 +57,7 @@ async function planned(roots: string[]) {
       return Object.fromEntries(readings.map(change => [change.nodeId, change.afterReading?.state]));
     };
     const snapshot = (await loadIosCompanionWorkspaceSnapshot(db))!;
-    const narrow = await loadCompanionBatchTrashNodes(db, roots, undefined, true);
+    const narrow = await loadCompanionBatchTrashNodes(db, roots);
     return { narrow: await plan(narrow), complete: await plan({ nodes: snapshot.nodesById, snapshot, nodeOrder: snapshot.nodeOrder }),
       readWholeLibrary: narrow.snapshot !== null, readIds: Object.keys(narrow.nodes) };
   });
@@ -85,6 +85,45 @@ it.each([
   expect(result.narrow).toEqual(result.complete);
   // The unrelated library entries are never read.
   expect(result.readIds.filter(id => /^\d+$/.test(id))).toEqual([]);
+});
+
+/** The reading changes a restore plans from its own read and from a complete read. */
+async function plannedRestore(roots: string[]) {
+  const owner = getIosCompanionDatabaseOwner();
+  return owner.readSnapshot(async db => {
+    const plan = async (context: Parameters<typeof maintainCompanionBatchTrashReading>[1]) => {
+      const trashed = collectCompanionBatchSubtree(context.nodes, roots).filter(node => node.deletedAt);
+      const nodes = await withStoredTrashReadings(db, context.nodes, trashed.map(node => node.id));
+      const after = { ...nodes, ...Object.fromEntries(trashed.map(node => [node.id, { ...nodes[node.id]!, deletedAt: null, updatedAt: AT }])) };
+      const readings = await maintainCompanionBatchTrashReading(db, { ...context, nodes }, after, roots, AT);
+      return Object.fromEntries(readings.map(change => [change.nodeId, change.afterReading?.state]));
+    };
+    const snapshot = (await loadIosCompanionWorkspaceSnapshot(db))!;
+    const narrow = await loadCompanionBatchTrashNodes(db, roots);
+    return { narrow: await plan(narrow), complete: await plan({ nodes: snapshot.nodesById, snapshot, nodeOrder: snapshot.nodeOrder }),
+      readWholeLibrary: narrow.snapshot !== null };
+  });
+}
+
+function moveToTrash(ids: string[]) {
+  for (const id of ids) library.database.prepare(`WITH RECURSIVE moved(id) AS (
+    SELECT ? UNION SELECT child.id FROM nodes child JOIN moved parent ON child.parent_id = parent.id
+  ) UPDATE nodes SET deleted_at = ? WHERE id IN (SELECT id FROM moved)`).run(id, AT);
+}
+
+it.each([
+  ['a page that takes the slot back', ['book'], { ...active, p3: 'active', p2: 'active' }, ['p3']],
+  ['a chapter with locked pages', ['book'], { ...active, ch1: 'active' }, ['ch1']],
+  ['the topic source itself', ['book'], active, ['book']],
+  ['a topic below a topic source inside a folder source', ['outer', 'book'], active, ['p3']],
+  ['stray locks with no source', [], { p1: 'locked', p2: 'locked' }, ['ch1']],
+  ['a selection across chapters', ['book'], { ...active, q1: 'active' }, ['q1', 'p3']]
+] as [string, string[], Record<string, string>, string[]][])('plans the same restore from a bounded read: %s', async (_name, sources, states, roots) => {
+  seed(sources, states);
+  moveToTrash(roots);
+  const result = await plannedRestore(roots);
+  expect(result.readWholeLibrary).toBe(false);
+  expect(result.narrow).toEqual(result.complete);
 });
 
 it('releases the next page in the stored order', async () => {

@@ -10,6 +10,7 @@ import { watchCompanionWorkspaceRefreshDegradations } from '../shared/platform/c
 import { refreshCompanionWorkspaceAfterMutation } from '../shared/platform/companion/companionWorkspaceRepository';
 import { settleCompanionNodeVersionCollections } from '../shared/platform/companion/runtime/companionNodeHistory';
 import { createSearchLibrary } from '../shared/platform/companion/runtime/companionSearchSnapshot.testSupport';
+import { restoreCompanionBatchFromTrash } from '../shared/platform/companion/runtime/companionWorkspaceBatchRestore';
 import { collectCompanionBatchSubtree, moveCompanionBatchToTrash } from '../shared/platform/companion/runtime/companionWorkspaceBatchTrash';
 import { mutateCompanionWorkspace } from '../shared/platform/companion/runtime/companionWorkspaceMutations';
 import { loadCompanionWriteNodes } from '../shared/platform/companion/runtime/companionWriteNodes';
@@ -129,6 +130,45 @@ it('moves a folder holding an earlier Trash entry without reading the whole libr
   // The folder restamps the earlier entry, so its Trash time must be later.
   await new Promise(resolve => setTimeout(resolve, 5));
   await mutateCompanionWorkspace({ type: 'delete', nodeId: 'sub' });
+  await expectCompleteReread(await refreshCompanionWorkspaceAfterMutation());
+});
+
+// Trash projections hide learning records, so a restore brings them back as it moves.
+async function trashAndRebaseline(ids: string[]) {
+  for (const id of ids) await mutateCompanionWorkspace({ type: 'delete', nodeId: id });
+  const baseline = (await refreshCompanionWorkspaceAfterMutation())!;
+  reads.fullSnapshots = 0;
+  reads.orderDerivations = 0;
+  degradations.reset();
+  return baseline;
+}
+
+it('restores a studied subtree without reading the whole library', async () => {
+  await studyAndRebaseline();
+  await trashAndRebaseline(['sub']);
+  await mutateCompanionWorkspace({ type: 'restore', nodeId: 'sub' });
+  const snapshot = await refreshCompanionWorkspaceAfterMutation();
+  expect(snapshot?.nodesById.s1!.reading).toMatchObject({ readingPosition: 7 });
+  expect(snapshot?.nodesById.s1x!.review).toBeTruthy();
+  await expectCompleteReread(snapshot);
+});
+
+it('restores a studied selection without reading the whole library', async () => {
+  await studyAndRebaseline();
+  const trashed = await trashAndRebaseline(['b', 'sub']);
+  await restoreCompanionBatchFromTrash(['b', 'sub'].map(id => ({ id, version: trashed.nodesById[id]!.currentVersionId! })));
+  await expectCompleteReread(await refreshCompanionWorkspaceAfterMutation());
+});
+
+it('restores a topic under a Sequential Reading topic without reading the whole library', async () => {
+  library.database.prepare('UPDATE nodes SET sequential_reading_enabled = 1 WHERE id = ?').run('s1');
+  await refreshCompanionWorkspaceAfterMutation(null);
+  await trashAndRebaseline(['s1x']);
+  await mutateCompanionWorkspace({ type: 'restore', nodeId: 's1x' });
+  await expectCompleteReread(await refreshCompanionWorkspaceAfterMutation());
+  await trashAndRebaseline(['s1x']);
+  const current = (await refreshCompanionWorkspaceAfterMutation())!;
+  await restoreCompanionBatchFromTrash([{ id: 's1x', version: current.nodesById.s1x!.currentVersionId! }]);
   await expectCompleteReread(await refreshCompanionWorkspaceAfterMutation());
 });
 

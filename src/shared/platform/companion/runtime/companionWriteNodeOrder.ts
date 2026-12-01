@@ -21,7 +21,7 @@ export async function deriveCompanionWriteNodeOrder(db: DbPort, snapshot: Worksp
 }
 
 /**
- * The order a bounded move to Trash plans from. A folder source reads only membership; a topic source also reads the
+ * The order a bounded move to Trash or restore plans from. A folder source reads only membership; a topic source also reads the
  * relative order of its visible subtree, so that subtree is listed first in the order the library gives it.
  */
 export async function deriveCompanionTrashWriteOrder(db: DbPort, before: WorkspaceSnapshot['nodesById'],
