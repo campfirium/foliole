@@ -93,7 +93,8 @@ async function runOwnedTarget(args: OwnedTargetArgs): Promise<ForegroundAutoSync
     establishingLan = true;
     const memberState = await validateTargetMembership(args.target);
     if (!memberState) return 'skipped';
-    await ensureTargetSession(args.target, memberState.peerLibraryEpoch);
+    const target = namedTarget(args.target, memberState.peerDeviceId);
+    await ensureTargetSession(target, memberState.peerLibraryEpoch);
     establishingLan = false;
     await saveCompanionWorkspaceSyncEndpoint(endpointUrl);
     if (args.isManualRequested()) triggerReason = 'manual';
@@ -102,16 +103,16 @@ async function runOwnedTarget(args: OwnedTargetArgs): Promise<ForegroundAutoSync
       runId, startedAt, status: 'started', triggerReason
     }, args.syncArgs.setError);
     const completeSession = captureCompanionDesktopRound(endpointUrl);
-    const outcome = await args.runStreamSync({
+    return await args.runStreamSync({
       ...args.syncArgs,
       isManualRequested: args.isManualRequested,
       deferAfterRelease: args.deferAfterRelease,
       endpointUrl,
       confirmDatabase: completeSession,
-      ...(args.target.deviceId && memberState.peerLibraryEpoch && args.target.protocolVersion ? { framedPeer: {
-        deviceId: args.target.deviceId,
+      ...(target.deviceId && memberState.peerLibraryEpoch && target.protocolVersion ? { framedPeer: {
+        deviceId: target.deviceId,
         libraryEpoch: memberState.peerLibraryEpoch,
-        protocolVersion: args.target.protocolVersion
+        protocolVersion: target.protocolVersion
       } } : {}),
       runId,
       ...(memberState.restoreFromPeer ? { restoreId: memberState.restoreFromPeer } : {}),
@@ -119,7 +120,6 @@ async function runOwnedTarget(args: OwnedTargetArgs): Promise<ForegroundAutoSync
       triggerReason,
       workspaceSnapshot: args.syncArgs.state.workspace_snapshot
     }) ?? 'skipped';
-    return outcome;
   } catch (syncError) {
     if (args.syncArgs.cancelled()) return 'skipped';
     if (establishingLan) {
@@ -135,6 +135,11 @@ async function runOwnedTarget(args: OwnedTargetArgs): Promise<ForegroundAutoSync
       endpointUrl, runId, startedAt, syncArgs: args.syncArgs, syncError, triggerReason
     });
   }
+}
+
+/** The member state reply may have named a peer that was only known by its wire ID. */
+function namedTarget(target: CompanionWorkspaceSyncTarget, peerDeviceId: string | undefined) {
+  return peerDeviceId ? { ...target, deviceId: peerDeviceId } : target;
 }
 
 async function validateTargetMembership(target: CompanionWorkspaceSyncTarget) {

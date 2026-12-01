@@ -2,6 +2,7 @@ import { loadSyncGroupCoverage, loadSyncGroupLocalExpiry, SYNC_GROUP_ACTIVE_MEMB
   isSyncGroupMemberCurrent, type SyncGroupMemberRow } from '../../../../../lib/core/sync/syncGroupCoverageStore';
 import { beginSyncGroupLocalAdoption, loadSyncGroupLocalAdoption } from '../../../../../lib/core/sync/syncGroupLocalAdoption';
 import { isMobileSyncPlatform } from '../../../../../lib/platform/syncSchedulingPlatform.js';
+import { syncWireDeviceId } from '../../../../../lib/platform/syncWireDeviceId.js';
 import { createCompanionUuid } from '../../companionUuid';
 import { discoverCompanionDesktops } from '../../companionWorkspaceDiscovery';
 import { getIosCompanionDatabaseOwner } from '../runtime/iosCompanionDatabaseBootstrap';
@@ -32,7 +33,7 @@ export async function beginCompanionExpiredMemberOverwrite(preferredEndpointUrl:
       .filter(device => device.device_identity_key !== group.local_device_identity_key
         && isSyncGroupMemberCurrent(coverage, undefined,
           members.find(row => row.device_identity_key === device.device_identity_key)))
-      .flatMap(device => reachable.filter(found => found.discovery.provider_device_id === device.device_identity_key)
+      .flatMap(device => reachable.filter(found => found.discovery.provider_device_id === syncWireDeviceId(device.device_identity_key))
         .map(found => ({ device, endpointUrl: found.endpointUrl })))
       .sort((a, b) => Number(isMobileSyncPlatform(a.device.platform)) - Number(isMobileSyncPlatform(b.device.platform)));
     const source = sources[0];

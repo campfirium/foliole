@@ -1,6 +1,7 @@
 import { loadSyncGroupLocalAdoption, type SyncGroupLocalAdoption } from '../../../../../lib/core/sync/syncGroupLocalAdoption';
 import { CURRENT_SYNC_PROTOCOL_DESCRIPTOR } from '../../../../../lib/platform/syncProtocolContract.js';
 import { isMobileSyncPlatform } from '../../../../../lib/platform/syncSchedulingPlatform.js';
+import { syncWireDeviceId } from '../../../../../lib/platform/syncWireDeviceId.js';
 import type { CompanionDesktopSyncOptions } from '../../companionDesktopSyncTypes';
 import { discoverCompanionDesktops } from '../../companionWorkspaceDiscovery';
 import { exchangeCompanionSyncGroupMemberState } from '../network/companionSyncGroupMemberState';
@@ -40,6 +41,6 @@ async function currentProviderEndpoint(adoption: SyncGroupLocalAdoption) {
   if (!isMobileSyncPlatform(adoption.providerPlatform)) return adoption.endpointUrl;
   const found = await discoverCompanionDesktops(adoption.endpointUrl, { requiredGroupId: adoption.groupId })
     .catch(() => []);
-  return found.find(candidate => candidate.discovery.provider_device_id === adoption.providerDeviceId)
+  return found.find(candidate => candidate.discovery.provider_device_id === syncWireDeviceId(adoption.providerDeviceId))
     ?.endpointUrl ?? adoption.endpointUrl;
 }

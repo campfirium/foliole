@@ -1,6 +1,8 @@
 import { SYNC_PRIORITY_TIER, selectSyncUpstream } from '../../../../../lib/core/sync/syncPriority.js';
 import type { CompanionWorkspaceVersionPayload } from '../../../../../lib/platform/nativeCompanionSyncContract';
 import { isMobileSyncPlatform } from '../../../../../lib/platform/syncSchedulingPlatform.js';
+import { syncWireDeviceId } from '../../../../../lib/platform/syncWireDeviceId.js';
+import { syncDeviceForWireId } from '../../../../../lib/platform/syncWireDeviceResolution.js';
 import { discoverCompanionDesktops, type CompanionDiscoveryOptions } from '../../companionWorkspaceDiscovery';
 import {
   FolioleCompanionSync,
@@ -45,10 +47,11 @@ export async function resolveReachableCompanionWorkspaceSyncEndpoints(
   const discovered = await discoverCompanionDesktops(normalized, {
     ...options, fastDesktop: !options.mobilePeersOnly, requiredGroupId: group.group_id
   });
+  const localWireId = syncWireDeviceId(group.local_device_identity_key);
   const matches = discovered.filter((candidate) => {
     return candidate.compatibility.status === 'compatible'
       && candidate.discovery.group_id === group.group_id
-      && candidate.discovery.provider_device_id !== group.local_device_identity_key;
+      && candidate.discovery.provider_device_id !== localWireId;
   });
   if (matches.length === 0 && options.mobilePeersOnly) return [];
   // A group that holds only this device has nobody to be found; that is not a failed search.
@@ -64,7 +67,7 @@ export async function resolveReachableCompanionWorkspaceSyncEndpoints(
   }
   const incompatiblePeers = discovered.filter(candidate => candidate.compatibility.status === 'incompatible'
     && candidate.discovery.group_id === group.group_id
-    && candidate.discovery.provider_device_id !== group.local_device_identity_key);
+    && candidate.discovery.provider_device_id !== localWireId);
   // A phone syncs only with its upstream: the highest-priority reachable device above it, the rule every device follows.
   // Desktops outrank phones, so another phone is the upstream only while no desktop is reachable.
   const upstream = selectSyncUpstream({ tier: SYNC_PRIORITY_TIER.mobile, deviceId: group.local_device_identity_key }, matches,
@@ -79,9 +82,9 @@ export async function resolveReachableCompanionWorkspaceSyncEndpoints(
   const incompatibleTargets = incompatiblePeers.filter(match => (!selected && !options.mobilePeersOnly)
     || isMobileSyncPlatform(match.discovery.provider_platform ?? ''));
   return [...targets, ...incompatibleTargets].map((match) => {
-    const known = group.devices.find((device) =>
-      device.device_identity_key === match.discovery.provider_device_id);
-    return { deviceId: match.discovery.provider_device_id, platform: match.discovery.provider_platform,
+    // Without a device row the wire ID stands in until the member state reply names the device.
+    const known = syncDeviceForWireId(group.devices ?? [], match.discovery.provider_device_id);
+    return { deviceId: known?.device_identity_key ?? match.discovery.provider_device_id, platform: match.discovery.provider_platform,
       deviceName: match.discovery.provider_device_name ?? known?.device_name
         ?? match.discovery.provider_device_id,
       endpointUrl: match.endpointUrl, groupId: group.group_id,

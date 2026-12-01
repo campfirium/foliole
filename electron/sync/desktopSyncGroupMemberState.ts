@@ -1,7 +1,7 @@
 import { parseSyncGroupMemberState } from '../../lib/platform/syncGroupMemberStateContract.js';
 import type { SyncGroupMemberStatePayload } from '../../lib/platform/syncGroupMemberStateContract.js';
 import { evaluateSyncProtocolCompatibility } from '../../lib/platform/syncProtocolContract.js';
-import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
+import { syncMemberStateReplySender } from '../../lib/platform/syncWireDeviceResolution.js';
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import {
   applyDesktopSyncGroupMemberState,
@@ -101,7 +101,7 @@ export async function exchangeDesktopSyncGroupMemberState(peer: DesktopSyncGroup
   });
   const result = await runWithDatabaseConnectionOwner(() => {
     assertCurrent?.();
-    const peerDeviceId = memberStateReplySender(peer.peer_device_id, payload);
+    const peerDeviceId = syncMemberStateReplySender(peer.peer_device_id, payload);
     const incoming = readCompatibleMemberState(payload, peerDeviceId);
     const applied = applyMemberStateWithDecisionChange(incoming, peerDeviceId);
     const localRestore = applied.state.restore;
@@ -126,13 +126,6 @@ export async function exchangeDesktopSyncGroupMemberState(peer: DesktopSyncGroup
   if (result.watchedDecisionReceived && !result.localExited) scheduleWatchedDecisionSync();
   await refreshKeepImportMonitorFromSettings();
   return result;
-}
-
-/** A peer without a device row is addressed by its wire ID until its reply names the identity behind it. */
-function memberStateReplySender(peerDeviceId: string, reply: unknown) {
-  const sender = (reply as { sender_device_identity_key?: unknown } | null)?.sender_device_identity_key;
-  return typeof sender === 'string' && sender && syncWireDeviceId(sender) === peerDeviceId
-    ? sender : peerDeviceId;
 }
 
 function readCompatibleMemberState(value: unknown, deviceId: string) {

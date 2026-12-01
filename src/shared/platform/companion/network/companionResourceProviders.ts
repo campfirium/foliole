@@ -2,6 +2,7 @@ import { recordFramedSyncResourceAvailability } from '../../../../../lib/core/da
 import { observeResourceProviders, transferResourceProviders,
   type ResourceProvider, type ResourceTransfer } from '../../../../../lib/core/sync/resourceProviderPass';
 import { RESOURCE_AVAILABILITY_PATH, type ResourceNeed } from '../../../../../lib/platform/resourceAvailabilityContract';
+import { syncDeviceForWireId } from '../../../../../lib/platform/syncWireDeviceResolution';
 import { postDesktopJson } from '../../companionDesktopSyncHttp';
 import { loadCompanionDiscoveryCandidates, type DiscoveryCandidate } from '../../companionWorkspaceDiscovery';
 import { FolioleCompanionSync, normalizeEndpointUrl } from '../../companionWorkspaceRuntimeRepository';
@@ -23,9 +24,12 @@ export async function loadCompanionResourceProviders(preferredEndpoint: string) 
   ])].filter(Boolean).map((endpointUrl) => ({ endpointUrl, protocolTxt: null, source: 'direct' }));
   const discovered = await loadCompanionDiscoveryCandidates(candidates);
   const providers = discovered.filter((candidate) => candidate.compatibility.status === 'compatible' &&
-    candidate.discovery.group_id === group.group_id && eligibleDeviceIds.includes(candidate.discovery.provider_device_id)
-  ).map((candidate) => ({ deviceId: candidate.discovery.provider_device_id,
-    endpointUrl: candidate.endpointUrl, groupId: group.group_id }));
+    candidate.discovery.group_id === group.group_id
+  ).flatMap((candidate) => {
+    const deviceId = syncDeviceForWireId(group.devices, candidate.discovery.provider_device_id)?.device_identity_key;
+    return deviceId && eligibleDeviceIds.includes(deviceId)
+      ? [{ deviceId, endpointUrl: candidate.endpointUrl, groupId: group.group_id }] : [];
+  });
   return { providers, eligibleDeviceIds, groupId: group.group_id };
 }
 
