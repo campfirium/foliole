@@ -172,7 +172,8 @@ cleanup still owed by its owner.
 
 | Proposal | Reviewed head | Target | Adoption | Local evidence | Required QA |
 | --- | --- | --- | --- | --- | --- |
-| [#310](https://github.com/campfirium/foliole/pull/310) | `299c402fd8c87519512bab6bb6414fa40e3f3dd6` | lucide-react 1.78.0 | Not adopted | None yet | Local adoption, then full and dependency hardening |
+| [#310](https://github.com/campfirium/foliole/pull/310) | `6930376e6ef687822fb4a1fe92038cf849a55ac6` | lucide-react 1.79.0 | `0140b9774` | Desktop, shared and Android type checks, web build, dependency scan, quality:fast, four icon component tests | Full and dependency hardening |
+| [#338](https://github.com/campfirium/foliole/pull/338) | `1789ae198a816454617c90475d3e59769885c769` | typescript-eslint 8.74.0 | `0140b9774` | Desktop, shared and Android type checks, web build, dependency scan, quality:fast, four icon component tests | Full and dependency hardening |
 
 November 25 pre-release batch: all three heads are verified `app/renovate`
 proposals against `dev`, adopted together in `d72e5ed7f`. Local checks passed:
