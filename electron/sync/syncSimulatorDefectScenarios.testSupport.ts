@@ -2,13 +2,11 @@
 // the matching allowance. See README-sync-tests.md.
 import { expect } from 'vitest';
 
-import { actionsFor } from './syncSimulatorActions.testSupport.js';
 import { join, leave } from './syncSimulatorMembership.testSupport.js';
 import { settleAll, simRound } from './syncSimulatorRounds.testSupport.js';
 import type { SimDevice, SimWorld } from './syncSimulatorWorld.testSupport.js';
 
 type Devices = [SimDevice, SimDevice, SimDevice, SimDevice];
-const DAY = 24 * 60 * 60_000;
 
 const value = (device: SimDevice, sql: string, key: string) =>
   device.peer.sqlite.prepare(sql).pluck().get(key) as string | null | undefined;
@@ -28,23 +26,6 @@ export async function overwriteAfterAMerge(world: SimWorld, wait: number) {
   const next = simRound(world, pocket, source);
   if (wait) await expect(next).resolves.toEqual([]);
   else await expect(next).rejects.toThrow('node_version_peer_restore_requires_rejoin');
-}
-
-/** A phone permanently deletes what was trashed days ago and reclaims the deletion before passing it on. */
-export async function phonePurgeOfOldTrashIsForgotten(world: SimWorld) {
-  const [source, , phone] = world.devices as Devices;
-  await actionsFor(source).trash(['sim-t2'], world.at(source));
-  await settleAll(world, true);
-  world.wait(2 * DAY);
-  await settleAll(world, true);
-  world.at(phone);
-  await actionsFor(phone).purge(['sim-t2']);
-  const deletedAt = (device: SimDevice) => value(device, 'SELECT deleted_at FROM nodes WHERE id = ?', 'sim-t2');
-  expect(deletedAt(phone)).toBeUndefined();
-  await simRound(world, phone, source);
-  expect(value(phone, 'SELECT node_id FROM node_sync_tombstones WHERE node_id = ?', 'sim-t2')).toBeUndefined();
-  expect(deletedAt(phone)).toBeTruthy();
-  expect(deletedAt(source)).toBeTruthy();
 }
 
 /** A phone with a fast clock keeps listing the computer it joined through after that one left. */

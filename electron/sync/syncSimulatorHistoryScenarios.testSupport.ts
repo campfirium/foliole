@@ -106,3 +106,19 @@ export async function mergeRecordsAreCollected(world: SimWorld) {
   await expectClean(world);
   expect(historyOf(world).totals.merge).toBeGreaterThan(0);
 }
+
+/** A phone permanently deletes what was trashed days ago and collects before it has passed the deletion on. */
+export async function phonePurgeOfOldTrashReachesEveryDevice(world: SimWorld) {
+  const [source, , phone] = devicesOf(world);
+  await actionsFor(source).trash(['sim-t2'], world.at(source));
+  world.record(source, { nodeId: 'sim-t2', kind: 'structure' });
+  await daysPass(world);
+  world.at(phone);
+  await actionsFor(phone).purge(['sim-t2']);
+  world.record(phone, { nodeId: 'sim-t2', kind: 'purge' });
+  await collectHistory(world, phone);
+  await simRound(world, phone, source);
+  expect(find(source, 'sim-t2')).toBeUndefined();
+  await expectClean(world);
+  for (const device of world.members) expect(find(device, 'sim-t2'), device.id).toBeUndefined();
+}

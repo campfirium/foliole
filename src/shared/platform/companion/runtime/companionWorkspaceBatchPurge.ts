@@ -1,12 +1,13 @@
 import { releaseDeletedNodeBodiesForBatch } from '../../../../../lib/core/database/deletedNodeBodyRelease';
 import { collectTextBodyBlobCandidatesWithPort } from '../../../../../lib/core/database/textBodyBlobCollection';
 import type { WorkspaceNodeSnapshot } from '../../../../../lib/core/database/workspaceSnapshotHelpers';
-import { loadCurrentSyncNodeRecord } from '../../../../../lib/core/sync/syncNodeGraph';
 import { applyRemoteNodeTombstone } from '../../../../../lib/core/sync/syncNodeTombstoneApply';
 import { loadIosCompanionWorkspaceSnapshot } from '../sync/workspace-state/iosCompanionWorkspaceSnapshotStore';
 
 import { runCompanionHistoryMutation } from './companionFlowHistory';
+import { createCompanionMetadataVersion } from './companionNodeHistory';
 import { collectCompanionBatchSubtree, type CompanionBatchTarget } from './companionWorkspaceBatchTrash';
+import { iosCompanionHostName } from './iosCompanionMutationState';
 
 export interface CompanionBatchPurgePlan {
   roots: readonly CompanionBatchTarget[];
@@ -34,11 +35,15 @@ export function purgeCompanionTrashBatch(plan: CompanionBatchPurgePlan) {
       current.entries.some(({ id, version }) => expected.get(id) !== version)) {
       throw new Error('workspace_batch_selection_changed');
     }
+    // A deletion is dated when it happens; one carrying the trash date can be reclaimed before it is sent.
+    const now = new Date().toISOString();
+    const host = await iosCompanionHostName(db);
     const moved: string[] = [];
     // Children must be deleted before their parents, even if both were selected individually.
     for (const { id, version } of [...current.entries].reverse()) {
-      const record = await loadCurrentSyncNodeRecord(db, id, false);
-      if (!record || record.version_id !== version || !await applyRemoteNodeTombstone(db, record, false, moved)) {
+      // One node at a time keeps an emptied Trash from holding every body in memory at once.
+      const record = await createCompanionMetadataVersion(db, { ...snapshot!.nodesById[id]!, deletedAt: now, updatedAt: now }, host);
+      if (record.parent_version_id !== version || !await applyRemoteNodeTombstone(db, record, false, moved)) {
         throw new Error('workspace_batch_deletion_not_applied');
       }
     }
