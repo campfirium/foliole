@@ -1,5 +1,5 @@
 import { INSERT_REVIEW_EVENT_SQL } from '../../../../../lib/core/database/reviewLogRecord';
-import { readNodeSchedulerVersionWithDb, recomputeNodeReviewWithDb }
+import { readNodeSchedulerWithDb, recomputeNodeReviewWithDb }
   from '../../../../../lib/core/database/reviewProjection';
 import { readStoredReviewCardWithDb } from '../../../../../lib/core/database/storedReviewCard';
 import { nextReadingOrderAtWithDb, type ReadingProfileColumns } from '../../../../../lib/core/review/readingHistoryOrder';
@@ -90,8 +90,9 @@ export async function saveIosReviewWithDb(tx: DbPort, args: { node_id: string; r
   }
   const draft = parseObject(args.review_log_json);
   const opId = typeof draft.opId === 'string' ? draft.opId : createCompanionUuid();
-  const inserted = await insertReviewLog(tx, args.node_id, opId, draft);
-  const card = inserted ? await recomputeNodeReviewWithDb(tx, args.node_id) : await readStoredReviewCardWithDb(tx, args.node_id);
+  const scheduler = await insertReviewLog(tx, args.node_id, opId, draft);
+  const card = scheduler ? await recomputeNodeReviewWithDb(tx, args.node_id, undefined, scheduler)
+    : await readStoredReviewCardWithDb(tx, args.node_id);
   return { object_id: args.node_id, op_id: opId, card };
 }
 
@@ -162,10 +163,12 @@ async function mark(db: DbPort, objectType: string, objectId: string, contentHas
     skipUnchanged: objectType === 'setting', updatedAt });
 }
 
+/** Returns the scheduler read behind the inserted review, or nothing when the review was already stored. */
 async function insertReviewLog(db: DbPort, nodeId: string, opId: string, draft: Record<string, unknown>) {
+  const scheduler = await readNodeSchedulerWithDb(db, nodeId);
   const row = identityReviewRowSchema.parse({
     id: createCompanionUuid(), op_id: opId, host_name: await iosCompanionHostName(db), node_id: nodeId,
-    grade: draft.grade, scheduler_version: await readNodeSchedulerVersionWithDb(db, nodeId), reviewed_at: draft.reviewedAt,
+    grade: draft.grade, scheduler_version: scheduler.version, reviewed_at: draft.reviewedAt,
     kind: 'review', voids_op_id: null
   });
   const [existing] = await db.query('SELECT node_id, grade, reviewed_at FROM review_log WHERE op_id = ?', [opId]);
@@ -173,11 +176,11 @@ async function insertReviewLog(db: DbPort, nodeId: string, opId: string, draft: 
     if (existing.node_id !== row.node_id || existing.grade !== row.grade || existing.reviewed_at !== row.reviewed_at) {
       throw new Error('review_op_mismatch');
     }
-    return false;
+    return null;
   }
   requireReviewInstant(row.reviewed_at, opId);
   await db.run(INSERT_REVIEW_EVENT_SQL, REVIEW_FACT_COLUMNS.map(column => row[column]));
-  return true;
+  return scheduler;
 }
 
 function parseObject(value: string) { const parsed = JSON.parse(value) as unknown; return requireObject(parsed); }

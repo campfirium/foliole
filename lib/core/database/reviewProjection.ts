@@ -57,10 +57,15 @@ export function recordedSchedulerVersion(parameters: ReturnType<typeof parameter
   return getReviewSchedulerVersion({ ...parameters, weights: undefined });
 }
 
-export async function readNodeSchedulerVersionWithDb(db: DbPort, nodeId: string) {
-  return recordedSchedulerVersion(
-    parametersForNode(nodeId, await db.query(REVIEW_SCHEDULER_SETTINGS_SQL), await db.query(ANCESTORS, [nodeId])));
+/** Settings and ancestors read for a new review, reusable by its projection in the same transaction. */
+export async function readNodeSchedulerWithDb(db: DbPort, nodeId: string) {
+  const [settings] = await db.query(REVIEW_SCHEDULER_SETTINGS_SQL);
+  const global = parseReviewSchedulerSettingsRow(settings);
+  const ancestors = await db.query(ANCESTORS, [nodeId]);
+  return { global, ancestors, version: recordedSchedulerVersion(resolveNodeReviewParameters(nodeId, global, ancestors)) };
 }
+
+type NodeSchedulerRead = Awaited<ReturnType<typeof readNodeSchedulerWithDb>>;
 
 function values(nodeId: string, card: SchedulerCard) {
   return [nodeId, card.due, card.last_review, card.state, card.stability, card.stability_fast ?? 0, card.difficulty,
@@ -78,12 +83,13 @@ export function recomputeNodeReview(driver: DatabaseDriver, nodeId: string,
 }
 
 /** Caller owns the application transaction, including the fact insert and this projection. */
-export async function recomputeNodeReviewWithDb(db: DbPort, nodeId: string, shared?: SharedReviewParameters) {
+export async function recomputeNodeReviewWithDb(db: DbPort, nodeId: string, shared?: SharedReviewParameters,
+  scheduler?: NodeSchedulerRead) {
   const measurement = requestSyncPerformance;
   measurement?.review(nodeId);
   const endProjection = measurement?.begin('review_projection');
   try {
-    const { events, parameters } = await readNodeReviewHistoryWithDb(db, nodeId, shared);
+    const { events, parameters } = await readNodeReviewHistoryWithDb(db, nodeId, shared, scheduler);
     const [initial] = await db.query<{ initial_review_due: string | null }>('SELECT initial_review_due FROM nodes WHERE id = ?', [nodeId]);
     const card = projectInitialReviewDue(recomputeReview(events, parameters, nodeId), initial?.initial_review_due, events);
     if (card) await db.run(UPSERT_NODE_REVIEW_SQL, values(nodeId, card));
@@ -92,10 +98,10 @@ export async function recomputeNodeReviewWithDb(db: DbPort, nodeId: string, shar
   } finally { endProjection?.(); }
 }
 
-async function readSharedReviewParameters(db: DbPort) {
+async function readSharedReviewParameters(db: DbPort, known?: NodeSchedulerRead['global']) {
   const models = parseReviewModels(await db.query<{ key: string; value_json: string }>(REVIEW_MODELS_SQL));
-  const [settings] = await db.query(REVIEW_SCHEDULER_SETTINGS_SQL);
-  return { models, global: parseReviewSchedulerSettingsRow(settings) };
+  const global = known ?? parseReviewSchedulerSettingsRow((await db.query(REVIEW_SCHEDULER_SETTINGS_SQL))[0]);
+  return { models, global };
 }
 
 type SharedReviewParameters = Awaited<ReturnType<typeof readSharedReviewParameters>>;
@@ -116,12 +122,13 @@ export function prepareReceivedReviewProjection(db: DbPort) {
 }
 
 /** Read through the caller's database owner so scheduling and durable projection share parameters. */
-export async function readNodeReviewHistoryWithDb(db: DbPort, nodeId: string, shared?: SharedReviewParameters) {
+export async function readNodeReviewHistoryWithDb(db: DbPort, nodeId: string, shared?: SharedReviewParameters,
+  scheduler?: NodeSchedulerRead) {
   const events = (await db.query(EVENTS, [nodeId])).map(row => identityReviewRowSchema.parse(row));
-  const { models, global } = shared ?? await readSharedReviewParameters(db);
+  const { models, global } = shared ?? await readSharedReviewParameters(db, scheduler?.global);
   const modelNodes = await db.query<ReviewTrainingNode & Record<string, unknown>>(REVIEW_TRAINING_ANCESTORS_SQL, [nodeId]);
   return { events, parameters: {
-    ...resolveNodeReviewParameters(nodeId, global, await db.query(ANCESTORS, [nodeId])),
+    ...resolveNodeReviewParameters(nodeId, global, scheduler?.ancestors ?? await db.query(ANCESTORS, [nodeId])),
     weights: resolveReviewWeights(nodeId, modelNodes, models)
   } };
 }
