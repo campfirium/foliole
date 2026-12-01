@@ -3,9 +3,14 @@ import { desktopActions } from './syncSimulatorDesktopOps.testSupport.js';
 import { phoneActions } from './syncSimulatorPhoneOps.testSupport.js';
 import type { ReadingProfile, SimDevice, SimNode, SimWorld } from './syncSimulatorWorld.testSupport.js';
 
+/** The part of its parent's text a highlight or cloze was made from. */
+export interface SimAnchorLink {
+  id: string; kind: 'highlight' | 'cloze'; locator: { from: number; to: number; originalText: string };
+}
+
 export interface SimActions {
   create(input: { nodeId: string; parentNodeId: string; kind: string; title: string; content: string;
-    reveal: string | null; at: string }): unknown;
+    reveal: string | null; at: string; anchorLink?: SimAnchorLink }): unknown;
   edit(node: SimNode, content: string, at: string): unknown;
   trash(nodeIds: string[], at: string): unknown;
   restore(nodeIds: string[], at: string): unknown;

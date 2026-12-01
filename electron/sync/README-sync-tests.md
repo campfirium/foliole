@@ -64,7 +64,8 @@ First write one sentence on why these tests missed it, then close that gap:
 - **Missing operation** (something a user or device does): add a step to `syncSimulatorOps.testSupport.ts`,
   `syncSimulatorReadingOps.testSupport.ts` or `syncSimulatorStateOps.testSupport.ts`. A step only picks what the device's own library allows, as the UI would,
   and calls the production write path (`syncSimulatorActions.testSupport.ts` and the desktop and phone files).
-  Membership steps are in `syncSimulatorMembership.testSupport.ts`; the member-state exchange repeats the inner steps of
+  Membership steps are in `syncSimulatorMembership.testSupport.ts`; a phone still receiving from a computer that left
+  gives up before the final rounds, as its user would. The member-state exchange repeats the inner steps of
   the HTTP handlers in `syncSimulatorMembers.testSupport.ts`, so a change to those handlers must be copied there.
 - **Missing invariant** (devices end up wrong without any check noticing): add it to
   `syncSimulatorInvariants.testSupport.ts`.
@@ -82,7 +83,13 @@ never met passes silently and leaves its invariant inert.
 
 A fixed sequence states each unfixed product defect as it behaves today. The fix makes that sequence fail: rewrite it
 to require convergence and delete its allowance — an object exemption in `syncSimulatorKnownDefects.testSupport.ts`
-(none now), or a condition that keeps random steps from reaching the defect. Open: none.
+or a condition that keeps random steps from reaching the defect. Open:
+
+- A phone refuses a merged or moved highlight or cloze for good (object exemption;
+  `syncSimulatorAnchorScenarios.testSupport.ts`). The next three are in `syncSimulatorDefectScenarios.testSupport.ts`.
+- A device that merged in ignores an overwrite published within 10 minutes of its merge (random overwrite joins wait).
+- A phone can reclaim its own permanent deletion of old trash before sending it (that one deletion is let go).
+- A fast phone keeps the computer it joined through as a member after it left (random departures wait).
 
 ## New test files
 

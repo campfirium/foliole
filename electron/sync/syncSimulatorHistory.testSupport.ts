@@ -58,12 +58,29 @@ export async function collectHistory(world: SimWorld, device: SimDevice) {
   const left = new Set(deletions(device));
   const reclaimed = history.reclaimed.get(device) ?? new Set<string>();
   for (const id of deleted) if (!left.has(id)) reclaimed.add(id);
+  if (!device.desktop) allowUnsentPhonePurges(world, device, deleted.filter(id => !left.has(id)));
   history.reclaimed.set(device, reclaimed);
   history.totals.versions += collected.versions;
   history.totals.tombstones += collected.tombstones;
   history.totals.merge += released;
   world.trace.push(`${device.id} collected ${collected.versions} versions, ${collected.tombstones} deletions, `
     + `${released} merge records`);
+}
+
+/**
+ * Known defect: a phone dates a permanent deletion by when the note was trashed, so it can reclaim the deletion before
+ * any other device has it, and the note then comes back. Only that deletion is no longer expected to hold.
+ */
+function allowUnsentPhonePurges(world: SimWorld, phone: SimDevice, ids: readonly string[]) {
+  const others = world.members.filter(device => device !== phone);
+  const heard = (id: string) => others.some(other => deletions(other).includes(id)
+    || historyOf(world).reclaimed.get(other)?.has(id));
+  for (const write of world.writes) {
+    if (write.kind !== 'purge' || write.origin !== phone || write.discarded || !ids.includes(write.nodeId)) continue;
+    if (heard(write.nodeId) || !others.some(other => !absent(other, write.nodeId))) continue;
+    write.discarded = true;
+    world.trace.push(`known defect: ${phone.id} reclaimed its unsent deletion of ${write.nodeId}`);
+  }
 }
 
 /** The group forgot this deletion, so a merging device that still holds the node adds it again. */

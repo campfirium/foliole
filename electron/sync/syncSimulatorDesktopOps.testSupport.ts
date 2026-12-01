@@ -1,14 +1,15 @@
 // Each user action as a desktop performs it, through the production write functions.
+import { parseStoredAnchorLink } from '../../lib/core/database/anchorLinkCodec.js';
 import { readMoveParentOrder } from '../../lib/core/database/nodeMoveStructure.js';
 import { openDatabaseConnection } from '../database/connection.js';
 import { deleteNodesPermanently, flushAllDirtyNodeSyncVersions, moveNodes } from '../database/nodeMutations.js';
 import { saveNodeReadingState } from '../database/nodeReadingState.js';
 import { restoreNodesWithParents, softDeleteNodesWithParents } from '../database/nodeTrashTransitions.js';
-import { createVersionedNodeSnapshot, upsertVersionedNodeSnapshot } from '../database/nodeVersionedMutations.js';
+import { createVersionedNodeSnapshot, upsertVersionedNodeContentWithAnchors } from '../database/nodeVersionedMutations.js';
 import { applyReviewGrade } from '../database/reviewMutations.js';
 
 import { asDesktop } from './syncDesktopSwitch.testSupport.js';
-import type { SimActions } from './syncSimulatorActions.testSupport.js';
+import type { SimActions, SimAnchorLink } from './syncSimulatorActions.testSupport.js';
 import type { SimDevice } from './syncSimulatorWorld.testSupport.js';
 
 const CARD = { due: '2026-10-02T00:00:00.000Z', last_review: null, state: 0 as const, stability: 1, difficulty: 5,
@@ -16,11 +17,11 @@ const CARD = { due: '2026-10-02T00:00:00.000Z', last_review: null, state: 0 as c
 
 interface Snapshot {
   nodeId: string; parentNodeId: string | null; kind: string; title: string; content: string; reveal: string | null;
-  createdAt: string; updatedAt: string;
+  createdAt: string; updatedAt: string; anchorLink?: SimAnchorLink | null;
 }
 
-const snapshot = (input: Snapshot) => ({ ...input, kind: input.kind as 'topic', isTitleManual: true, anchorLink: null,
-  position: null });
+const snapshot = (input: Snapshot) => ({ ...input, kind: input.kind as 'topic', isTitleManual: true,
+  anchorLink: input.anchorLink ?? null, position: null });
 
 /** A move carries the sibling order each affected folder showed and will show. */
 function moveParentOrders(nodeId: string, from: string | null, to: string) {
@@ -39,8 +40,9 @@ export function desktopActions(device: SimDevice): SimActions {
       createVersionedNodeSnapshot(snapshot({ ...input, createdAt: at, updatedAt: at }));
     }),
     edit: (node, content, at) => run(() => {
-      upsertVersionedNodeSnapshot(snapshot({ nodeId: node.id, parentNodeId: node.parent_id, kind: node.kind,
-        title: node.title, content, reveal: node.reveal, createdAt: node.created_at, updatedAt: at }));
+      upsertVersionedNodeContentWithAnchors(snapshot({ nodeId: node.id, parentNodeId: node.parent_id, kind: node.kind,
+        title: node.title, content, reveal: node.reveal, createdAt: node.created_at, updatedAt: at,
+        anchorLink: parseStoredAnchorLink(node.anchor_link) as SimAnchorLink | null }), []);
     }),
     trash: (nodeIds, at) => run(() => { softDeleteNodesWithParents({ nodeIds, deletedAt: at }); }),
     restore: (nodeIds) => run(() => { restoreNodesWithParents({ nodeIds }); }),

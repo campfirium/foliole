@@ -9,19 +9,24 @@ import { restoreFixture } from '../database/requestSyncRestoreRecovery.testSuppo
 
 import { switchDesktop } from './syncDesktopSwitch.testSupport.js';
 import { actionsFor } from './syncSimulatorActions.testSupport.js';
+import { closeTopic } from './syncSimulatorAnchorOps.testSupport.js';
 import { settleAndCollect } from './syncSimulatorHistory.testSupport.js';
 import { brokenInvariants } from './syncSimulatorInvariants.testSupport.js';
-import { SIM_MEMBERS, SIM_OUTSIDER, usePhone } from './syncSimulatorMembers.testSupport.js';
-import { membershipProblems, randomMembershipChange } from './syncSimulatorMembership.testSupport.js';
+import { adoptionOf, SIM_MEMBERS, SIM_OUTSIDER, usePhone } from './syncSimulatorMembers.testSupport.js';
+import { leave, membershipProblems, randomMembershipChange } from './syncSimulatorMembership.testSupport.js';
 import { randomEdit } from './syncSimulatorOps.testSupport.js';
 import { randomRound, settleAll } from './syncSimulatorRounds.testSupport.js';
-import { type SimDevice, simRandom, SimWorld } from './syncSimulatorWorld.testSupport.js';
+import { isMember, type SimDevice, simRandom, SimWorld } from './syncSimulatorWorld.testSupport.js';
 
 const LIBRARY = [
   ['sim-root', null, 'folder'], ['sim-f1', 'sim-root', 'folder'], ['sim-f2', 'sim-root', 'folder'],
   ['sim-f3', 'sim-root', 'folder'], ['sim-t1', 'sim-f1', 'topic'], ['sim-t2', 'sim-f1', 'topic'],
   ['sim-t3', 'sim-f2', 'topic'], ['sim-i1', 'sim-f2', 'item'], ['sim-i2', 'sim-f3', 'item']
 ] as const;
+
+/** Topics of their own, so fixed scenarios keep the leaf topics they work with. */
+const ANCHORED = [['sim-a1', 'sim-h1', 'highlight'], ['sim-a2', 'sim-c1', 'cloze']] as const;
+const bodyOf = (nodeId: string) => `Body of ${nodeId}`;
 
 const DAY = 24 * 60 * 60_000;
 /** With the closing wait this stays under the 30 days a text alternative lives. */
@@ -33,7 +38,16 @@ async function seedLibrary(world: SimWorld) {
   for (const [nodeId, parentNodeId, kind] of LIBRARY) {
     const at = world.at(first!);
     await actions.create({ nodeId, parentNodeId: parentNodeId as string, kind, title: nodeId,
-      content: kind === 'folder' ? '' : `Body of ${nodeId}`, reveal: kind === 'item' ? 'Answer' : null, at });
+      content: kind === 'folder' ? '' : bodyOf(nodeId), reveal: kind === 'item' ? 'Answer' : null, at });
+  }
+  // A highlight and a cloze made from the first word of their topic, which edits before it move.
+  for (const [parentNodeId, nodeId, kind] of ANCHORED) {
+    const cloze = kind === 'cloze';
+    await actions.create({ nodeId: parentNodeId, parentNodeId: 'sim-root', kind: 'topic', title: parentNodeId,
+      content: bodyOf(parentNodeId), reveal: null, at: world.at(first!) });
+    await actions.create({ nodeId, parentNodeId, kind: cloze ? 'item' : 'topic', title: nodeId,
+      content: cloze ? `[...] of ${parentNodeId}` : 'Body', reveal: cloze ? 'Body' : null, at: world.at(first!),
+      anchorLink: { id: `${nodeId}-anchor`, kind, locator: { from: 0, to: 4, originalText: 'Body' } } });
   }
   for (const [nodeId, , kind] of LIBRARY) {
     if (kind !== 'topic') continue;
@@ -75,6 +89,16 @@ export async function withWorld<T>(seed: number, ids: (next: (() => string) | nu
   }
 }
 
+/** A phone whose provider left cannot finish receiving; the app offers to leave, which its user then does. */
+async function abandonStrandedPhones(world: SimWorld) {
+  for (const phone of world.devices.filter(device => !device.desktop && isMember(device))) {
+    const provider = adoptionOf(phone)?.providerDeviceId;
+    if (!provider || world.members.some(member => member.peer.deviceId === provider)) continue;
+    world.trace.push(`${phone.id} gives up receiving from a computer that left`);
+    await leave(world, phone);
+  }
+}
+
 /** Runs one seed and fails with the seed, what broke, every step taken and how to replay it. */
 export async function runSeed(seed: number, steps: number, ids: (next: (() => string) | null) => void) {
   let trace: string[] = [];
@@ -92,6 +116,8 @@ export async function runSeed(seed: number, steps: number, ids: (next: (() => st
         world.trace.push(`${days} days pass`);
       } else await randomEdit(world, world.random.pick(world.devices));
     }
+    for (const device of world.devices) await closeTopic(world, device);
+    await abandonStrandedPhones(world);
     const differing = await settleAll(world);
     const problems = [...brokenInvariants(world, differing), ...membershipProblems(world)];
     if (problems.length) return problems;

@@ -12,8 +12,9 @@ import type { SyncGroupMemberStatePayload } from '../../lib/platform/syncGroupMe
 import { context } from '../database/requestSyncRestoreRecovery.testSupport.js';
 import { deliverBatch, remainingDifferences } from '../database/syncEdgeLibrary.testSupport.js';
 
+import { dropTopic } from './syncSimulatorAnchorOps.testSupport.js';
 import { collectHistory, noteResidue } from './syncSimulatorHistory.testSupport.js';
-import { knownDefectNodes, type ObjectFailure } from './syncSimulatorKnownDefects.testSupport.js';
+import { knownDefectNodes, type ObjectFailure, type StrandedNodes } from './syncSimulatorKnownDefects.testSupport.js';
 import { adoptionOf, exchangeMemberState, inGroup, pendingRestoreOf } from './syncSimulatorMembers.testSupport.js';
 import { publishPending } from './syncSimulatorPublish.testSupport.js';
 import type { SimDevice, SimWorld } from './syncSimulatorWorld.testSupport.js';
@@ -148,6 +149,7 @@ async function overwriteFrom(world: SimWorld, provider: SimDevice, receiver: Sim
   if (result.complete) {
     receiver.known = new Set(provider.known);
     receiver.undoable.clear();
+    await dropTopic(receiver);
   }
   return failures;
 }
@@ -183,7 +185,7 @@ async function openDifferences(world: SimWorld) {
  * Syncs every pair until a whole pass leaves no difference and no error; a healthy group needs few passes.
  * Returns the nodes a known defect leaves differing; with `strict`, there may be none.
  */
-export async function settleAll(world: SimWorld, strict = false, maxPasses = 6) {
+export async function settleAll(world: SimWorld, strict = false, maxPasses = 6): Promise<StrandedNodes> {
   let failures: ObjectFailure[] = [];
   let open: Array<{ nodeId: string; where: string }> = [];
   for (let pass = 1; pass <= maxPasses; pass++) {
@@ -196,11 +198,11 @@ export async function settleAll(world: SimWorld, strict = false, maxPasses = 6) 
     // A second pass carries back what members only confirmed while the first one ended.
     if (pass > 1 && !open.length && !failures.length
       && !world.members.some(device => adoptionOf(device) || pendingRestoreOf(device))) {
-      return new Set<string>();
+      return new Map();
     }
   }
-  const known = strict ? new Set<string>() : knownDefectNodes();
-  if ([...open, ...failures].every(entry => known.has(entry.nodeId))) return known;
+  const known = strict ? null : knownDefectNodes(world, [...open, ...failures]);
+  if (known) return known;
   const line = (entry: { nodeId: string; where: string }) => `${entry.where}/${entry.nodeId}`;
   throw new Error(`not stuck: after ${maxPasses} passes\n  differing: ${open.map(line).join('\n  ')}
   errors: ${failures.map(failure => `${line(failure)}: ${failure.message}`).join('\n  ')}`);

@@ -45,8 +45,13 @@ vi.mock('../deviceAnchorStore.js', async (importOriginal) => {
 vi.mock('@capacitor/core', () => ({ Capacitor: { getPlatform: () => 'android', isNativePlatform: () => true }, registerPlugin: vi.fn(() => ({})) }));
 
 import {
+  phoneThatMovedAHighlightRefusesItsMerge, stampedPhoneRefusesAMergedHighlight
+} from './syncSimulatorAnchorScenarios.testSupport.js';
+import {
   cycleAfterThePreviousFolderWasTrashed, foldersMovedIntoEachOther, phoneAndComputerMoveIntoEachOther, threeFoldersMovedInACycle
 } from './syncSimulatorCycleScenarios.testSupport.js';
+import { fastPhoneKeepsItsDepartedProvider, overwriteAfterAMerge, phonePurgeOfOldTrashIsForgotten }
+  from './syncSimulatorDefectScenarios.testSupport.js';
 import {
   collectedDeletionsStayDeleted, deviceMergesBackAfterTheGroupCollected, mergeRecordsAreCollected
 } from './syncSimulatorHistoryScenarios.testSupport.js';
@@ -160,3 +165,16 @@ it('keeps a new note visible when its folder was trashed apart before a merge', 
   scenario(noteInAFolderTrashedApartStaysVisible));
 it('keeps an edited item visible when its folder was trashed apart before a merge', SCENARIO,
   scenario(itemEditedInAFolderTrashedApartStaysVisible));
+it.each([true, false])('records that a stamped phone refuses a merged highlight, phone edits first %s', SCENARIO,
+  phoneFirst => withWorld(0, next => { ids.next = next; },
+    world => stampedPhoneRefusesAMergedHighlight(world, phoneFirst)));
+it('records that a phone that moved a highlight refuses its merge', SCENARIO,
+  scenario(phoneThatMovedAHighlightRefusesItsMerge));
+it.each([[0, 'records that an overwrite soon after a merge locks the phone out'],
+  [11 * 60_000, 'lets a phone follow an overwrite well after its merge']])(
+  'overwrite after a merge, waiting %i ms: %s', SCENARIO,
+  wait => withWorld(0, next => { ids.next = next; }, world => overwriteAfterAMerge(world, wait as number)));
+it('records that a phone forgets its permanent deletion of old trash', SCENARIO,
+  scenario(phonePurgeOfOldTrashIsForgotten));
+it('records that a fast phone keeps its departed provider as a member', SCENARIO,
+  scenario(fastPhoneKeepsItsDepartedProvider));

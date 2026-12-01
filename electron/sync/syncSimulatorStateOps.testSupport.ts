@@ -67,10 +67,13 @@ const importText: SimStep = async (world, device, nodes) => {
 
 /** Dives and manual indexes are made and filled on a computer. */
 const list: SimStep = async (world, device, nodes) => {
+  // A Dive takes neither a highlight nor a topic that sits under another topic.
   const topics = liveNodes(nodes).filter(node => node.kind === 'topic' && node.id.startsWith('sim-'));
-  if (!device.desktop || !topics.length) return false;
+  const dived = topics.filter(node => !node.anchor_link
+    && nodes.find(parent => parent.id === node.parent_id)?.kind === 'folder');
+  if (!device.desktop || !dived.length) return false;
   const kind = world.random.pick(['dive', 'index'] as const);
-  const source = world.random.pick(topics).id;
+  const source = world.random.pick(kind === 'dive' ? dived : topics).id;
   const title = `${kind} ${world.next()}`;
   world.at(device);
   world.log(device, `add ${source} to ${kind}`);

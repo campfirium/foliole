@@ -40,6 +40,8 @@ export interface SimDevice {
   known: Set<number>;
   /** The last reading act made here, which this device may still undo. */
   undoable: Map<string, { before: ReadingProfile | null; after: ReadingProfile }>;
+  /** The topic a phone has open for editing, and the version that edit started from. */
+  opened?: { nodeId: string; versionId: string; content: string };
 }
 
 export interface SimWrite {
@@ -101,6 +103,14 @@ export class SimWorld {
   /** Lets time pass for the whole group, so a skewed clock can fall between two earlier acts. */
   wait(ms: number) { this.now += ms; }
 
+  /** Lets time pass until this device's clock is past `time`. */
+  waitPast(device: SimDevice, time: number) {
+    const short = time - (this.now + device.skewMs);
+    if (short < 0) return;
+    this.wait(short + 1000);
+    this.trace.push(`${device.id} waits until ${new Date(time).toISOString()} is past`);
+  }
+
   /** Moves the group's time on and sets this process to the given device's clock. */
   at(device: SimDevice) {
     this.now += 1000 + this.random.int(4000);
@@ -139,13 +149,13 @@ export class SimWorld {
 
 export interface SimNode {
   id: string; parent_id: string | null; kind: string; title: string; content: string; reveal: string | null;
-  created_at: string; current_version_id: string | null; deleted_at: string | null;
+  created_at: string; current_version_id: string | null; deleted_at: string | null; anchor_link: string | null;
 }
 
 /** The simulator's own nodes as one device holds them, imported ones included; system and virtual nodes are not. */
 export function simNodes(device: SimDevice) {
   return device.peer.sqlite.prepare(`SELECT id, parent_id, kind, title, content, reveal, created_at, current_version_id,
-    deleted_at FROM nodes WHERE virtual_filter IS NULL AND (id LIKE 'sim-%' OR title LIKE 'sim-import-%') ORDER BY id`).all() as SimNode[];
+    deleted_at, anchor_link FROM nodes WHERE virtual_filter IS NULL AND (id LIKE 'sim-%' OR title LIKE 'sim-import-%') ORDER BY id`).all() as SimNode[];
 }
 
 export function subtreeIds(nodes: readonly SimNode[], rootId: string): string[] {

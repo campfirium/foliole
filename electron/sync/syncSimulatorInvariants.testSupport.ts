@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 
 import { historyOf } from './syncSimulatorHistory.testSupport.js';
+import type { StrandedNodes } from './syncSimulatorKnownDefects.testSupport.js';
 import { sameReading } from './syncSimulatorReadingOps.testSupport.js';
 import { STATE_PARTS, stateDigest, stateProblems } from './syncSimulatorStateInvariants.testSupport.js';
 import { isMember, type SimDevice, type SimWorld, type SimWrite, storedReading } from './syncSimulatorWorld.testSupport.js';
@@ -13,7 +14,7 @@ const USER_NODES = `id NOT LIKE 'special-%' AND virtual_filter IS NULL AND paren
 /** What a user would see, read the same way from desktop and phone libraries. */
 export function simDigest(device: SimDevice) {
   const nodes = rows(device, `SELECT id, parent_id, kind, title, content, reveal, anchor_link,
-    deleted_at IS NOT NULL AS trashed FROM nodes WHERE ${USER_NODES} ORDER BY id`) as Record<string, unknown>[];
+    anchor_resolution_status, anchor_source_version_id, sync_dirty, deleted_at IS NOT NULL AS trashed FROM nodes WHERE ${USER_NODES} ORDER BY id`) as Record<string, unknown>[];
   return {
     nodes: Object.fromEntries(nodes.map(({ id, content, ...rest }) =>
       [String(id), { ...rest, content: createHash('sha256').update(String(content ?? '')).digest('hex').slice(0, 12) }])),
@@ -44,17 +45,18 @@ function holdsEdit(world: SimWorld, device: SimDevice, write: SimWrite) {
 /** What the group should still hold: not what was replaced, nor what stays with a device outside it. */
 const expected = (write: SimWrite) => !write.discarded && (!write.away || isMember(write.away));
 
-function lost(world: SimWorld, skip: ReadonlySet<string>) {
+function lost(world: SimWorld, stranded: StrandedNodes) {
   const problems: string[] = [];
   const gone = world.gone;
   for (const device of world.devices.filter(isMember)) {
     for (const write of world.writes.filter(expected)) {
-      if (write.marker && !gone.has(write.nodeId) && !skip.has(write.nodeId) && !holdsEdit(world, device, write)) {
+      if (write.marker && !gone.has(write.nodeId) && !stranded.get(write.nodeId)?.has(device.id)
+        && !holdsEdit(world, device, write)) {
         problems.push(`not lost: ${device.id} no longer holds edit ${write.marker} of ${write.nodeId}`);
       }
     }
     for (const { opId, nodeId } of world.reviews.filter(review => expected(review.write))) {
-      if (!gone.has(nodeId) && !skip.has(nodeId) && !rows(device, 'SELECT 1 FROM review_log WHERE op_id = ?', opId).length) {
+      if (!gone.has(nodeId) && !stranded.get(nodeId)?.has(device.id) && !rows(device, 'SELECT 1 FROM review_log WHERE op_id = ?', opId).length) {
         problems.push(`not lost: ${device.id} no longer holds a review of ${nodeId}`);
       }
     }
@@ -65,10 +67,9 @@ function lost(world: SimWorld, skip: ReadonlySet<string>) {
 const TOUCHES_READING = new Set(['reading', 'undo', 'structure', 'purge']);
 
 /** An undo that no other change raced or followed must be what every device now shows. */
-function reverted(world: SimWorld, skip: ReadonlySet<string>) {
+function reverted(world: SimWorld) {
   const problems: string[] = [];
-  for (const undo of world.writes.filter(write => write.kind === 'undo' && !world.purged.has(write.nodeId)
-    && !skip.has(write.nodeId) && expected(write))) {
+  for (const undo of world.writes.filter(write => write.kind === 'undo' && !world.purged.has(write.nodeId) && expected(write))) {
     const rival = world.writes.some(write => write.id !== undo.id && write.nodeId === undo.nodeId
       && TOUCHES_READING.has(write.kind) && !undo.seen!.has(write.id));
     if (rival) continue;
@@ -89,28 +90,38 @@ function reverted(world: SimWorld, skip: ReadonlySet<string>) {
   return problems;
 }
 
-/** The digest without the nodes left out of the comparison. */
-function comparedDigest(device: SimDevice, skip: ReadonlySet<string>) {
-  const digest = simDigest(device);
-  const kept = (rows: unknown[]) => rows.filter(row => !skip.has((row as { node_id: string }).node_id));
-  return { ...digest, nodes: Object.fromEntries(Object.entries(digest.nodes).filter(([id]) => !skip.has(id))),
-    reading: kept(digest.reading), reviewLog: kept(digest.reviewLog),
-    review: kept(digest.review) };
+/**
+ * A phone stamps how it checked an anchor against text it received and never publishes that stamp, so the stamps are
+ * not compared while a phone's row still waits to be published.
+ */
+function comparable(entries: readonly (readonly [SimDevice, Record<string, unknown> | undefined])[]) {
+  const unpublished = entries.some(([device, row]) => !device.desktop && row?.sync_dirty);
+  return entries.map(([, row]) => {
+    if (!row) return row;
+    const local = unpublished ? ['sync_dirty', 'anchor_resolution_status', 'anchor_source_version_id'] : ['sync_dirty'];
+    return Object.fromEntries(Object.entries(row).filter(([column]) => !local.includes(column)));
+  });
 }
 
-function different(world: SimWorld, skip: ReadonlySet<string>) {
+function different(world: SimWorld, stranded: StrandedNodes) {
   const [first, ...rest] = world.devices.filter(isMember);
-  const expected = comparedDigest(first!, skip);
+  const expected = simDigest(first!);
   const problems: string[] = [];
   for (const device of rest) {
-    const actual = comparedDigest(device, skip);
+    const actual = simDigest(device);
+    // A stuck node's reading and reviews are stuck with it.
+    const settled = (entries: unknown) => (entries as { node_id?: string }[]).filter(({ node_id: id }) =>
+      !id || !(stranded.get(id)?.has(device.id) || stranded.get(id)?.has(first!.id)));
     for (const part of ['reading', 'review', 'reviewLog', ...STATE_PARTS] as const) {
-      if (JSON.stringify(actual[part]) !== JSON.stringify(expected[part])) {
+      const nodeRows = part === 'reading' || part === 'review' || part === 'reviewLog';
+      const [mine, theirs] = nodeRows ? [settled(expected[part]), settled(actual[part])] : [expected[part], actual[part]];
+      if (JSON.stringify(theirs) !== JSON.stringify(mine)) {
         problems.push(`same content: ${part} differs between ${first!.id} and ${device.id}`);
       }
     }
     for (const id of new Set([...Object.keys(expected.nodes), ...Object.keys(actual.nodes)])) {
-      const [left, right] = [expected.nodes[id], actual.nodes[id]];
+      if (stranded.get(id)?.has(device.id) || stranded.get(id)?.has(first!.id)) continue;
+      const [left, right] = comparable([[first!, expected.nodes[id]], [device, actual.nodes[id]]]);
       if (JSON.stringify(left) !== JSON.stringify(right)) {
         problems.push(`same content: ${id} is ${JSON.stringify(left)} on ${first!.id}, ${JSON.stringify(right)} on ${device.id}`);
       }
@@ -119,8 +130,8 @@ function different(world: SimWorld, skip: ReadonlySet<string>) {
   return problems;
 }
 
-/** `skip` holds the nodes a known defect left differing. */
-export function brokenInvariants(world: SimWorld, skip: ReadonlySet<string> = new Set()) {
-  return [...different(world, skip), ...lost(world, skip), ...reverted(world, skip), ...stateProblems(world),
+/** `stranded` holds what a known defect left differing; only the stuck phone is let off for those nodes. */
+export function brokenInvariants(world: SimWorld, stranded: StrandedNodes = new Map()) {
+  return [...different(world, stranded), ...lost(world, stranded), ...reverted(world), ...stateProblems(world),
     ...historyOf(world).residue];
 }

@@ -1,5 +1,6 @@
 // One seed of "work together, work apart, merge back": whatever either side did apart, merging only adds.
 import { actionsFor } from './syncSimulatorActions.testSupport.js';
+import { closeTopic } from './syncSimulatorAnchorOps.testSupport.js';
 import { brokenInvariants } from './syncSimulatorInvariants.testSupport.js';
 import { leave, membershipProblems, remove } from './syncSimulatorMembership.testSupport.js';
 import { mergeAndCheck } from './syncSimulatorMergeCheck.testSupport.js';
@@ -50,6 +51,7 @@ async function workApartAndMerge(world: SimWorld) {
   else await separate(world, source, joiner);
   // The joining device acts as often as all the others together.
   await act(world, [...world.members, joiner, joiner], 30);
+  for (const device of world.devices) await closeTopic(world, device);
   await settleAll(world);
   const provider = world.random.pick(world.members.filter(device => device.desktop));
   const { differing, problems } = await mergeAndCheck(world, joiner, provider);
