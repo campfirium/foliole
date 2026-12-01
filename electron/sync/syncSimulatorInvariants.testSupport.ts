@@ -1,7 +1,6 @@
 // What must hold once every device has synced: same content, nothing lost, nothing coming back.
 import { createHash } from 'node:crypto';
 
-import { knownDefectReviewColumns } from './syncSimulatorKnownDefects.testSupport.js';
 import { sameReading } from './syncSimulatorReadingOps.testSupport.js';
 import { STATE_PARTS, stateDigest, stateProblems } from './syncSimulatorStateInvariants.testSupport.js';
 import { isMember, type SimDevice, type SimWorld, type SimWrite, storedReading } from './syncSimulatorWorld.testSupport.js';
@@ -84,23 +83,21 @@ function reverted(world: SimWorld, skip: ReadonlySet<string>) {
   return problems;
 }
 
-/** The digest without the nodes and review columns left out of the comparison. */
-function comparedDigest(device: SimDevice, skip: ReadonlySet<string>, columns: ReadonlySet<string>) {
+/** The digest without the nodes left out of the comparison. */
+function comparedDigest(device: SimDevice, skip: ReadonlySet<string>) {
   const digest = simDigest(device);
   const kept = (rows: unknown[]) => rows.filter(row => !skip.has((row as { node_id: string }).node_id));
   return { ...digest, nodes: Object.fromEntries(Object.entries(digest.nodes).filter(([id]) => !skip.has(id))),
     reading: kept(digest.reading), reviewLog: kept(digest.reviewLog),
-    review: kept(digest.review).map(row => Object.fromEntries(Object.entries(row as object)
-      .filter(([column]) => !columns.has(column)))) };
+    review: kept(digest.review) };
 }
 
 function different(world: SimWorld, skip: ReadonlySet<string>) {
   const [first, ...rest] = world.devices.filter(isMember);
-  const columns = knownDefectReviewColumns(world);
-  const expected = comparedDigest(first!, skip, columns);
+  const expected = comparedDigest(first!, skip);
   const problems: string[] = [];
   for (const device of rest) {
-    const actual = comparedDigest(device, skip, columns);
+    const actual = comparedDigest(device, skip);
     for (const part of ['reading', 'review', 'reviewLog', ...STATE_PARTS] as const) {
       if (JSON.stringify(actual[part]) !== JSON.stringify(expected[part])) {
         problems.push(`same content: ${part} differs between ${first!.id} and ${device.id}`);

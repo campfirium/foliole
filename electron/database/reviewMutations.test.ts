@@ -141,10 +141,22 @@ it('writes node_review and review_log in one grading mutation', () => {
   expect(logRow).toMatchObject({
     node_id: NODE_ID,
     grade: 3,
-    kind: 'review', voids_op_id: null, scheduler_version: 'ts-fsrs@4:short',
+    kind: 'review', voids_op_id: null, scheduler_version: expect.stringContaining('|dr=0.90|'),
     reviewed_at: '2026-03-06T00:00:00.000Z',
 
   });
+});
+
+it('records the retention scheduling uses even when the caller still holds an older one', () => {
+  seedQaNode();
+  openDatabaseConnection().driver.execute(`INSERT INTO setting_records
+    (scope, platform, form_factor, host_name, key, value_json, content_hash, updated_at)
+    VALUES ('user_space', 'ios', 'phone', '*', 'review_scheduler_settings', '{"desiredRetention":0.8}', 'phone', ?)`,
+  ['2026-03-05T00:00:00.000Z']);
+  applyReviewGrade({ ...GRADE_INPUT, opId: 'stale-caller' });
+  applyReviewGrade({ ...GRADE_INPUT, opId: 'stale-caller', schedulerVersion: 'retried' });
+
+  expect(selectReviewLogRow()).toMatchObject({ scheduler_version: expect.stringContaining('|dr=0.80|') });
 });
 
 it('keeps grading local state out of the sync queue', () => {

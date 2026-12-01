@@ -1,3 +1,5 @@
+import { parseReviewSchedulerSettingsRow, REVIEW_SCHEDULER_SETTINGS_SQL }
+  from '../lib/core/database/reviewProjection.js';
 import {
   DEFAULT_REVIEW_SCHEDULER_SETTINGS,
   createReviewSchedulerParameters,
@@ -8,7 +10,8 @@ import {
   type ReviewSchedulerSettingsSavePatch
 } from '../lib/core/review/settings.js';
 
-import { loadJsonSetting, saveJsonSetting } from './database/settingsStore.js';
+import { openDatabaseConnection } from './database/connection.js';
+import { saveJsonSetting } from './database/settingsStore.js';
 
 const settingsListeners = new Set<(hour: number) => void>();
 
@@ -19,12 +22,13 @@ export function subscribeReviewDayBoundary(handler: (hour: number) => void) {
 
 const REVIEW_SCHEDULER_SETTINGS_KEY = 'review_scheduler_settings';
 
+/** The latest record from any platform, as scheduling reads it; a phone's change never reaches `settings`. */
 export function loadReviewSchedulerSettings(): ReviewSchedulerSettings {
-  return normalizeReviewSchedulerSettings(loadJsonSetting(REVIEW_SCHEDULER_SETTINGS_KEY));
+  return parseReviewSchedulerSettingsRow(openDatabaseConnection().driver.queryOne(REVIEW_SCHEDULER_SETTINGS_SQL));
 }
 
 export function saveReviewSchedulerSettings(
-  settings: ReviewSchedulerSettingsSavePatch & { updatedAt?: string }
+  settings: ReviewSchedulerSettingsSavePatch & { updatedAt?: string | undefined }
 ): ReviewSchedulerSettings {
   const now = settings.updatedAt ?? new Date().toISOString();
   const current = loadReviewSchedulerSettings();

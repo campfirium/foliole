@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { resolveNodeDesiredRetentionSetting, resolveNodeShortTermSetting } from '../review/nodeSettings.js';
 import { recomputeReview } from '../review/recomputeReview.js';
-import { normalizeReviewSchedulerSettings } from '../review/settings.js';
+import { getReviewSchedulerVersion, normalizeReviewSchedulerSettings } from '../review/settings.js';
 import { resolveReviewWeights, type ReviewTrainingNode } from '../review/trainingModel.js';
 import type { SchedulerCard } from '../review/types.js';
 import type { DbPort } from '../sync/dbPort.js';
@@ -49,16 +49,29 @@ export function readNodeReviewParameters(driver: DatabaseDriver, nodeId: string)
     weights: readNodeReviewWeights(driver, nodeId) };
 }
 
+/**
+ * What a new review records, from parameters read where it is written: a caller's cached settings can lag behind
+ * sync. Trained weights are not recorded.
+ */
+export function recordedSchedulerVersion(parameters: ReturnType<typeof parametersForNode> & { weights?: number[] | undefined }) {
+  return getReviewSchedulerVersion({ ...parameters, weights: undefined });
+}
+
+export async function readNodeSchedulerVersionWithDb(db: DbPort, nodeId: string) {
+  return recordedSchedulerVersion(
+    parametersForNode(nodeId, await db.query(REVIEW_SCHEDULER_SETTINGS_SQL), await db.query(ANCESTORS, [nodeId])));
+}
+
 function values(nodeId: string, card: SchedulerCard) {
   return [nodeId, card.due, card.last_review, card.state, card.stability, card.stability_fast ?? 0, card.difficulty,
     card.elapsed_days, card.scheduled_days, card.reps, card.lapses];
 }
 
-export function recomputeNodeReview(driver: DatabaseDriver, nodeId: string) {
+export function recomputeNodeReview(driver: DatabaseDriver, nodeId: string,
+  parameters = readNodeReviewParameters(driver, nodeId)) {
   const events = driver.queryAll(EVENTS, [nodeId]).map(row => identityReviewRowSchema.parse(row));
   const initial = driver.queryOne<{ initial_review_due: string | null }>('SELECT initial_review_due FROM nodes WHERE id = ?', [nodeId]);
-  const card = projectInitialReviewDue(recomputeReview(events, readNodeReviewParameters(driver, nodeId), nodeId),
-    initial?.initial_review_due, events);
+  const card = projectInitialReviewDue(recomputeReview(events, parameters, nodeId), initial?.initial_review_due, events);
   if (card) createUpsertNodeReviewStatement(driver).run(values(nodeId, card));
   else driver.prepare('DELETE FROM node_review WHERE node_id = ?').run([nodeId]);
   return card;

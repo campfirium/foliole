@@ -3,7 +3,7 @@ import { requireReviewInstant } from '../review/reviewTimestamp.js';
 import type { DatabaseDriver } from './driver.js';
 import { saveNodeReadingStateWithSync } from './nodeReadingSyncState.js';
 import { INSERT_REVIEW_EVENT_SQL } from './reviewLogRecord.js';
-import { recomputeNodeReview } from './reviewProjection.js';
+import { readNodeReviewParameters, recomputeNodeReview, recordedSchedulerVersion } from './reviewProjection.js';
 import { readStoredReviewCard } from './storedReviewCard.js';
 
 interface ReviewCardSnapshot {
@@ -34,14 +34,15 @@ export interface ReviewMutationContext {
   createId: () => string;
 }
 
-function toReviewLogParams(input: ApplyReviewGradeInput, context: ReviewMutationContext, opId: string, logId: string) {
+function toReviewLogParams(input: ApplyReviewGradeInput, context: ReviewMutationContext, opId: string, logId: string,
+  schedulerVersion: string) {
   return [
     logId,
     opId,
     context.hostName,
     input.nodeId,
     input.grade,
-    input.schedulerVersion,
+    schedulerVersion,
     input.reviewedAt,
     'review',
     null
@@ -56,17 +57,19 @@ export function applyReviewGrade(
   const insertReviewLogStatement = driver.prepare(INSERT_REVIEW_EVENT_SQL);
   const opId = input.opId ?? context.createId();
   return driver.transaction(() => {
-    const existing = driver.queryOne<{ node_id: string; grade: number; reviewed_at: string; scheduler_version: string }>(
-      'SELECT node_id, grade, reviewed_at, scheduler_version FROM review_log WHERE op_id = ?', [opId]);
+    const existing = driver.queryOne<{ node_id: string; grade: number; reviewed_at: string }>(
+      'SELECT node_id, grade, reviewed_at FROM review_log WHERE op_id = ?', [opId]);
     if (existing) {
-      if (existing.node_id !== input.nodeId || existing.grade !== input.grade || existing.reviewed_at !== input.reviewedAt
-        || existing.scheduler_version !== input.schedulerVersion) throw new Error('review_op_mismatch');
+      if (existing.node_id !== input.nodeId || existing.grade !== input.grade || existing.reviewed_at !== input.reviewedAt) {
+        throw new Error('review_op_mismatch');
+      }
       return readStoredReviewCard(driver, input.nodeId);
     }
     requireReviewInstant(input.reviewedAt, opId);
     const logId = context.createId();
-    insertReviewLogStatement.run(toReviewLogParams(input, context, opId, logId));
-    return recomputeNodeReview(driver, input.nodeId);
+    const parameters = readNodeReviewParameters(driver, input.nodeId);
+    insertReviewLogStatement.run(toReviewLogParams(input, context, opId, logId, recordedSchedulerVersion(parameters)));
+    return recomputeNodeReview(driver, input.nodeId, parameters);
   });
 }
 

@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import {
   DEFAULT_REVIEW_SCHEDULER_SETTINGS,
+  getCurrentReviewSchedulerSettings,
   loadReviewSchedulerSettings,
+  subscribeReviewSchedulerSettings,
   type ReviewSchedulerSettings
 } from '../model/reviewSchedulerSettings';
 import { createReviewActions } from '../model/reviewSettingsActions';
@@ -19,6 +21,10 @@ function useReviewSchedulerSettingsState() {
 
   useEffect(() => {
     let active = true;
+    // Settings reloaded after sync reach the panel the same way as the first load.
+    const unsubscribe = subscribeReviewSchedulerSettings(() => {
+      if (active) setReviewSchedulerSettingsState(getCurrentReviewSchedulerSettings());
+    });
     void loadReviewSchedulerSettings().then((settings) => {
       if (active) {
         setReviewSchedulerSettingsState(settings);
@@ -27,6 +33,7 @@ function useReviewSchedulerSettingsState() {
     });
     return () => {
       active = false;
+      unsubscribe();
     };
   }, []);
 

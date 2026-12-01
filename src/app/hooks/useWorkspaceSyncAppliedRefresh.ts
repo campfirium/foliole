@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 
 import { FOLDER_LIST_SORT_MEMORY_SETTING_KEY } from '../../../lib/platform/folderListSortMemoryContract';
 import { refreshReviewTrainingParameters } from '../../features/review/model/reviewTrainingSession';
+import { loadReviewSchedulerSettings } from '../../features/settings/model/reviewSchedulerSettings';
 import { hydrateFolderListSortMemory } from '../../shared/platform/desktop/folderListSortMemoryStore';
 import { hydrateRuntimeSystemEntryDisplayNames } from '../../shared/platform/desktop/systemEntryDisplayNamesRuntimeRepository';
 import {
@@ -40,6 +41,9 @@ export function useWorkspaceSyncAppliedRefresh() {
     void onWorkspaceSyncApplied((payload) => {
       if (!disposed) {
         if (payload.appliedObjectIds.some(id => id.includes(':review_training/'))) refreshReviewTrainingParameters();
+        if (payload.appliedObjectIds.some(id => id.endsWith(':review_scheduler_settings'))) {
+          void loadReviewSchedulerSettings();
+        }
         if (payload.workspaceScope && payload.libraryScope) {
           requestWorkspaceSyncRefresh(payload.workspaceScope, payload.libraryScope);
         } else if (syncAppliedChangesWorkspace(payload)) requestWorkspaceStateRefresh('sync-applied');

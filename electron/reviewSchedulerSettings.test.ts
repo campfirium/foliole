@@ -17,7 +17,7 @@ vi.mock('./ipc/paths.js', () => ({
   })
 }));
 
-import { closeDatabaseConnection } from './database/connection.js';
+import { closeDatabaseConnection, openDatabaseConnection } from './database/connection.js';
 import { initializeDatabase } from './database/migrate.js';
 import {
   DEFAULT_REVIEW_SCHEDULER_SETTINGS,
@@ -179,4 +179,15 @@ it('normalizes balancing days to whole numbers within one to ninety-nine', () =>
   for (const [input, expected] of [[0, 1], [100, 99], [3.6, 4], [NaN, 7]]) {
     expect(normalizeReviewSchedulerSettings({ newItemLoadBalancingDays: input }).newItemLoadBalancingDays).toBe(expected);
   }
+});
+
+it('shows a phone\'s newer change and keeps it through a later save', () => {
+  saveReviewSchedulerSettings({ desiredRetention: 0.95, updatedAt: '2026-03-14T00:00:00.000Z' });
+  openDatabaseConnection().driver.execute(`INSERT INTO setting_records
+    (scope, platform, form_factor, host_name, key, value_json, content_hash, updated_at)
+    VALUES ('user_space', 'ios', 'phone', '*', 'review_scheduler_settings', '{"desiredRetention":0.8}', 'phone', ?)`,
+  ['2026-03-14T01:00:00.000Z']);
+
+  expect(loadReviewSchedulerSettings().desiredRetention).toBe(0.8);
+  expect(saveReviewSchedulerSettings({ maximumIntervalDays: 90 })).toMatchObject({ desiredRetention: 0.8 });
 });

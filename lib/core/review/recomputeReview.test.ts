@@ -2,7 +2,8 @@ import { afterEach, expect, it } from 'vitest';
 
 import { createFsrsReviewScheduler } from './fsrsScheduler.js';
 import { previewReviewAt, recomputeReview, type ReviewEvent } from './recomputeReview.js';
-import { DEFAULT_REVIEW_SCHEDULER_SETTINGS, createReviewSchedulerParameters, getReviewSchedulerVersion } from './settings.js';
+import { DEFAULT_REVIEW_SCHEDULER_SETTINGS, createReviewSchedulerParameters, getReviewSchedulerVersion,
+  recordedScheduleParameters } from './settings.js';
 import { createInitialSchedulerCard } from './types.js';
 
 const tz = process.env.TZ;
@@ -109,4 +110,29 @@ it('previews a backdated score at its event time without changing the full-histo
   const next = { ...events[0]!, op_id: 'future-review', reviewed_at: '2099-01-02T00:00:00.000Z' };
   expect(previewReviewAt([...events, future, next], parameters, { grade: 3, now }))
     .toEqual(previewReviewAt(events, parameters, { grade: 3, now }));
+});
+
+it('keeps the choices each review recorded, whatever the settings are when it is rebuilt', () => {
+  const recorded = { ...DEFAULT_REVIEW_SCHEDULER_SETTINGS, desiredRetention: 0.8, maximumIntervalDays: 30, enableShortTerm: true };
+  const current = { ...DEFAULT_REVIEW_SCHEDULER_SETTINGS, desiredRetention: 0.97 };
+  const stamped = events.map(event => ({ ...event, scheduler_version: getReviewSchedulerVersion(recorded) }));
+  expect(recomputeReview(stamped, current)).toEqual(recomputeReview(events, recorded));
+  expect(recomputeReview(stamped, current)).not.toEqual(recomputeReview(events, current));
+});
+
+it('schedules with the last review\'s own choice while memory stays independent of it', () => {
+  const version = (desiredRetention: number) =>
+    getReviewSchedulerVersion({ ...DEFAULT_REVIEW_SCHEDULER_SETTINGS, desiredRetention });
+  const history = (last: number) => events.slice(0, 3).map((event, index) =>
+    ({ ...event, grade: 3, scheduler_version: version(index === 2 ? last : 0.9) }));
+  const low = recomputeReview(history(0.8), DEFAULT_REVIEW_SCHEDULER_SETTINGS)!;
+  const high = recomputeReview(history(0.97), DEFAULT_REVIEW_SCHEDULER_SETTINGS)!;
+  expect([low.stability, low.difficulty]).toEqual([high.stability, high.difficulty]);
+  expect(Date.parse(low.due)).toBeGreaterThan(Date.parse(high.due));
+});
+
+it.each(['', 'fsrs-6', 'SuperMemo', 'ts-fsrs@4|dr=|mi=0|st=x'])('uses the given parameters for a review recording %j', value => {
+  expect(recordedScheduleParameters(value)).toEqual({});
+  expect(recomputeReview([{ ...events[0]!, scheduler_version: value }], DEFAULT_REVIEW_SCHEDULER_SETTINGS))
+    .toEqual(recomputeReview([events[0]!], DEFAULT_REVIEW_SCHEDULER_SETTINGS));
 });

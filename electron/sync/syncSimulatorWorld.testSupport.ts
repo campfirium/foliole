@@ -74,8 +74,6 @@ export class SimWorld {
   readonly leftSilently = new Set<string>();
   /** Computers that left and told the other computers. */
   readonly leftByNotice = new Set<string>();
-  /** Whether any device changed the desired retention, which a known defect lets show in due dates. */
-  retentionChanged = false;
   readonly reviews: { opId: string; nodeId: string; write: SimWrite }[] = [];
   private now = Date.parse('2026-10-01T00:00:00.000Z');
   private sequence = 0;

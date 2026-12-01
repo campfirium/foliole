@@ -67,11 +67,7 @@ never met passes silently and leaves its invariant inert.
 
 A fixed sequence states each unfixed product defect as it behaves today. The fix makes that sequence fail: rewrite it
 to require convergence and delete its allowance — an object exemption in `syncSimulatorKnownDefects.testSupport.ts`
-(none now), or a condition that keeps random steps from reaching the defect. Open:
-
-- A device derives due dates from the review log with the retention it holds at that moment and does not recompute
-  when the setting arrives, so computers keep different dates (`retentionChangeLeavesDueDatesApart`). Once a run
-  changed retention, `due` and `state` of cards are not compared (`knownDefectReviewColumns`).
+(none now), or a condition that keeps random steps from reaching the defect. Open: none.
 
 ## New test files
 

@@ -92,19 +92,16 @@ export async function diveFollowsTheKeptCopy(world: SimWorld) {
   expect(lists.flatMap(list => JSON.parse(list) as string[])).toContain(kept);
 }
 
-/**
- * Known defect: due dates are derived from the review log with the retention a device holds when it recomputes, and
- * are not recomputed when that setting arrives. Invert the last expectation together with the fix.
- */
-export async function retentionChangeLeavesDueDatesApart(world: SimWorld) {
+/** A review keeps the retention it was made with, so a computer that changed it before receiving the review agrees. */
+export async function retentionChangeKeepsDueDatesTogether(world: SimWorld) {
   const [source, target] = computers(world);
   await saveRetention(target, 0.8, world.at(target));
   await actionsFor(source).review('sim-i2', 'retention-review', 4, world.at(source));
+  const card = (device: SimDevice) => device.peer.sqlite.prepare(`SELECT due, state, reps, lapses FROM node_review
+    WHERE node_id = 'sim-i2'`).get();
+  const scheduled = card(source);
   await settleAll(world, true);
-  const due = (device: SimDevice) => device.peer.sqlite.prepare(`SELECT due FROM node_review WHERE node_id = 'sim-i2'`)
-    .pluck().get();
-  const reps = (device: SimDevice) => device.peer.sqlite.prepare(`SELECT reps FROM node_review WHERE node_id = 'sim-i2'`)
-    .pluck().get();
-  expect(reps(target)).toBe(reps(source));
-  expect(due(target)).not.toBe(due(source));
+  expect(card(source)).toEqual(scheduled);
+  expect(card(target)).toEqual(scheduled);
+  expect(brokenInvariants(world)).toEqual([]);
 }

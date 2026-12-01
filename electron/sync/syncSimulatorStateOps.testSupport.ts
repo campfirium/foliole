@@ -25,7 +25,7 @@ const scheduler: SimStep = async (world, device) => {
   const retention = world.random.pick([0.8, 0.85, 0.9, 0.95]);
   const at = world.at(device);
   world.log(device, `set retention ${retention}`);
-  if (await saveRetention(device, retention, at)) world.retentionChanged = true;
+  await saveRetention(device, retention, at);
   return true;
 };
 

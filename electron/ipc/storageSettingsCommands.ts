@@ -246,6 +246,7 @@ export async function handleSettingsStorageCommand(
     return saveImportManagerSettingsAndPublish(args.settings);
   if (command === NATIVE_COMMANDS.loadReviewSchedulerSettings) return loadReviewSchedulerSettings();
   if (command === NATIVE_COMMANDS.saveReviewSchedulerSettings)
-    return saveReviewSchedulerSettings(readSettingsObject(args.settings));
+    // The window sends back the time it loaded; this save is happening now.
+    return saveReviewSchedulerSettings({ ...readSettingsObject(args.settings), updatedAt: undefined });
   return undefined;
 }

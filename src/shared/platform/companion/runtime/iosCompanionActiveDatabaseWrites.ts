@@ -1,5 +1,6 @@
 import { INSERT_REVIEW_EVENT_SQL } from '../../../../../lib/core/database/reviewLogRecord';
-import { recomputeNodeReviewWithDb } from '../../../../../lib/core/database/reviewProjection';
+import { readNodeSchedulerVersionWithDb, recomputeNodeReviewWithDb }
+  from '../../../../../lib/core/database/reviewProjection';
 import { readStoredReviewCardWithDb } from '../../../../../lib/core/database/storedReviewCard';
 import { nextReadingOrderAtWithDb, type ReadingProfileColumns } from '../../../../../lib/core/review/readingHistoryOrder';
 import { requireReviewInstant } from '../../../../../lib/core/review/reviewTimestamp';
@@ -164,13 +165,14 @@ async function mark(db: DbPort, objectType: string, objectId: string, contentHas
 async function insertReviewLog(db: DbPort, nodeId: string, opId: string, draft: Record<string, unknown>) {
   const row = identityReviewRowSchema.parse({
     id: createCompanionUuid(), op_id: opId, host_name: await iosCompanionHostName(db), node_id: nodeId,
-    grade: draft.grade, scheduler_version: draft.schedulerVersion, reviewed_at: draft.reviewedAt,
+    grade: draft.grade, scheduler_version: await readNodeSchedulerVersionWithDb(db, nodeId), reviewed_at: draft.reviewedAt,
     kind: 'review', voids_op_id: null
   });
-  const [existing] = await db.query('SELECT node_id, grade, reviewed_at, scheduler_version FROM review_log WHERE op_id = ?', [opId]);
+  const [existing] = await db.query('SELECT node_id, grade, reviewed_at FROM review_log WHERE op_id = ?', [opId]);
   if (existing) {
-    if (existing.node_id !== row.node_id || existing.grade !== row.grade || existing.reviewed_at !== row.reviewed_at
-      || existing.scheduler_version !== row.scheduler_version) throw new Error('review_op_mismatch');
+    if (existing.node_id !== row.node_id || existing.grade !== row.grade || existing.reviewed_at !== row.reviewed_at) {
+      throw new Error('review_op_mismatch');
+    }
     return false;
   }
   requireReviewInstant(row.reviewed_at, opId);

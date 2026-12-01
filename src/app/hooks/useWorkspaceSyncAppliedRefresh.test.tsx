@@ -3,6 +3,13 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 const onWorkspaceContentChanged = vi.hoisted(() => vi.fn());
 const onWorkspaceSyncApplied = vi.hoisted(() => vi.fn());
+const loadReviewSchedulerSettings = vi.hoisted(() => vi.fn());
+
+vi.mock('../../features/settings/model/reviewSchedulerSettings', async () => ({
+  ...await vi.importActual<typeof import('../../features/settings/model/reviewSchedulerSettings')>(
+    '../../features/settings/model/reviewSchedulerSettings'),
+  loadReviewSchedulerSettings
+}));
 
 vi.mock('../../shared/platform/runtimeShellEvents', async () => ({
   ...await vi.importActual<typeof import('../../shared/platform/runtimeShellEvents')>('../../shared/platform/runtimeShellEvents'),
@@ -98,6 +105,20 @@ it('does not reload the workspace for a settings-only sync event', async () => {
   }));
   await act(async () => vi.advanceTimersByTime(1200));
   expect(rehydrate).not.toHaveBeenCalled();
+  view.unmount();
+});
+
+it('reloads review settings changed on another device', async () => {
+  let handler: ((payload: WorkspaceSyncAppliedPayload) => void) | null = null;
+  onWorkspaceSyncApplied.mockImplementation(async (nextHandler: (payload: WorkspaceSyncAppliedPayload) => void) => {
+    handler = nextHandler;
+    return vi.fn();
+  });
+  const view = renderHook(() => useWorkspaceSyncAppliedRefresh());
+  await waitFor(() => expect(onWorkspaceSyncApplied).toHaveBeenCalledTimes(1));
+  act(() => handler?.({ appliedNodeIds: [], appliedReviewOpIds: [],
+    appliedObjectIds: ['setting:user_space:ios:phone:*:review_scheduler_settings'] }));
+  expect(loadReviewSchedulerSettings).toHaveBeenCalledTimes(1);
   view.unmount();
 });
 

@@ -1,7 +1,7 @@
 // Settings, imports and lists, written the way each host writes them.
 import { vi } from 'vitest';
 
-import { parseReviewSchedulerSettingsRow, REVIEW_SCHEDULER_SETTINGS_SQL } from '../../lib/core/database/reviewProjection.js';
+import { REVIEW_SCHEDULER_SETTINGS_SQL } from '../../lib/core/database/reviewProjection.js';
 import { mergeReviewSchedulerSettingsPatch, normalizeReviewSchedulerSettings } from '../../lib/core/review/settings.js';
 import { parseSearchAliasDocument } from '../../lib/core/search/searchAliasDocument.js';
 import { persistCompanionImportedTextWithDb } from '../../src/shared/platform/companion/runtime/companionImportedText.js';
@@ -49,13 +49,10 @@ export const setUpReadwise = (device: SimDevice, at: string) => onDesktop(device
   return true;
 });
 
-/** Saves the retention and says whether the value this device schedules with changed. */
 export async function saveRetention(device: SimDevice, desiredRetention: number, at: string) {
-  const row = device.peer.sqlite.prepare(REVIEW_SCHEDULER_SETTINGS_SQL).get() as { value_json: string } | undefined;
-  const changed = parseReviewSchedulerSettingsRow(row).desiredRetention !== desiredRetention;
   if (device.desktop) {
     await onDesktop(device, () => { saveReviewSchedulerSettings({ desiredRetention, updatedAt: at }); });
-    return changed;
+    return;
   }
   usePhone(device);
   await device.peer.db.transaction(async db => {
@@ -64,7 +61,6 @@ export async function saveRetention(device: SimDevice, desiredRetention: number,
     await saveIosSettingWithDb(db, { key: 'review_scheduler_settings', scope: 'user_space',
       value_json: JSON.stringify(mergeReviewSchedulerSettingsPatch(current, { desiredRetention, updatedAt: at })) });
   });
-  return changed;
 }
 
 /** Imports a text file titled `title` into a folder and returns what the import recorded. */

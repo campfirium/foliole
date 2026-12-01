@@ -65,7 +65,7 @@ import {
 } from './syncSimulatorScenarios.testSupport.js';
 import {
   diveFollowsTheKeptCopy, groupReadwiseSetupWinsAMerge, joiningReadwiseSetupFillsAnEmptyGroup, mergeKeepsBothSynonymLists,
-  retentionChangeLeavesDueDatesApart, takingTheGroupDataDropsOwnDailyCounts
+  retentionChangeKeepsDueDatesTogether, takingTheGroupDataDropsOwnDailyCounts
 } from './syncSimulatorStateScenarios.testSupport.js';
 
 const range = (count: number) => Array.from({ length: count }, (_, index) => index + 1);
@@ -121,7 +121,7 @@ it('keeps the group Readwise account over a newer one merging back', SCENARIO, s
 it('takes a merging computer Readwise account when the group has none', SCENARIO,
   scenario(joiningReadwiseSetupFillsAnEmptyGroup));
 it('points a Dive at the copy a merge keeps of a deleted note', SCENARIO, scenario(diveFollowsTheKeptCopy));
-it('records that a retention change leaves computers with different due dates', SCENARIO,
-  scenario(retentionChangeLeavesDueDatesApart));
+it('keeps due dates together when retention changes before a review arrives', SCENARIO,
+  scenario(retentionChangeKeepsDueDatesTogether));
 it('drops a computer\'s own Topic counts when it takes the group data', SCENARIO,
   scenario(takingTheGroupDataDropsOwnDailyCounts));

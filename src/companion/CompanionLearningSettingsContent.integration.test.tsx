@@ -106,7 +106,8 @@ it('uses the saved maximum in subsequent reviews with the unchanged shared sched
   }
   const history = await readIosCompanionDatabase(db => readNodeReviewHistoryWithDb(db, 'item'));
   expect(history.parameters.maximumIntervalDays).toBe(10);
-  const uncapped = recomputeReview(history.events, { ...history.parameters, maximumIntervalDays: 36500 })!;
+  const unrecorded = history.events.map(event => ({ ...event, scheduler_version: '' }));
+  const uncapped = recomputeReview(unrecorded, { ...history.parameters, maximumIntervalDays: 36500 })!;
   const actual = library.database.prepare("SELECT scheduled_days FROM node_review WHERE node_id='item'").get() as { scheduled_days: number };
   expect(actual.scheduled_days).toBeLessThan(uncapped.scheduled_days);
 });

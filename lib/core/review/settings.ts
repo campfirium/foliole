@@ -226,3 +226,19 @@ export function getReviewSchedulerVersion(
     `pqgr=${settings.pushQueue.readingIntervalGrowthFactorRange.min.toFixed(2)}-${settings.pushQueue.readingIntervalGrowthFactorRange.max.toFixed(2)}`
   ].join('|');
 }
+
+/** The scheduling choices a review event was made with. Absent or foreign tokens yield no value. */
+export function recordedScheduleParameters(schedulerVersion: string | undefined) {
+  const tokens = new Map((schedulerVersion ?? '').split('|').map(token => {
+    const [key = '', value = ''] = token.split('=');
+    return [key, value] as const;
+  }));
+  const retention = Number(tokens.get('dr') || Number.NaN);
+  const maximum = Number(tokens.get('mi') || Number.NaN);
+  const shortTerm = tokens.get('st');
+  return {
+    ...(Number.isFinite(retention) ? { desiredRetention: clampDesiredRetention(retention) } : {}),
+    ...(Number.isInteger(maximum) && maximum > 0 ? { maximumIntervalDays: maximum } : {}),
+    ...(shortTerm === '0' || shortTerm === '1' ? { enableShortTerm: shortTerm === '1' } : {})
+  };
+}
