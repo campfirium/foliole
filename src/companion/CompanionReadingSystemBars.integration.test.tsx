@@ -103,7 +103,8 @@ it('keeps both preferences independent across articles, reentry and leaving read
   expect(screen.getByRole('switch', { name: 'Hide system status bar' })).toBeChecked();
   expect(screen.getByRole('switch', { name: 'Floating reading toolbars' })).toBeChecked();
   view.rerender(<p>Library</p>); await applied(false);
-  expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ hideSystemStatusBar: true, overlayToolbars: true });
+  expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ alwaysShowReviewActions: false,
+    hideSystemStatusBar: true, overlayToolbars: true });
 });
 
 it('holds the bars through editing and reapplies the reading state on foreground and rotation', async () => {
