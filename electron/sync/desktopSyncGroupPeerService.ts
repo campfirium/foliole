@@ -1,3 +1,5 @@
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
+
 type SyncGroupIdentity = {
   group_id: string;
   local_device_identity_key: string;
@@ -20,5 +22,5 @@ export function isCurrentGroupPeerService(
   return Boolean(group
     && deviceId
     && service.txt?.group_id === group.group_id
-    && deviceId !== group.local_device_identity_key);
+    && deviceId !== syncWireDeviceId(group.local_device_identity_key));
 }

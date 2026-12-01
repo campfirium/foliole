@@ -1,6 +1,7 @@
 import { parseSyncGroupMemberState } from '../../lib/platform/syncGroupMemberStateContract.js';
 import type { SyncGroupMemberStatePayload } from '../../lib/platform/syncGroupMemberStateContract.js';
 import { evaluateSyncProtocolCompatibility } from '../../lib/platform/syncProtocolContract.js';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import {
   applyDesktopSyncGroupMemberState,
@@ -100,24 +101,24 @@ export async function exchangeDesktopSyncGroupMemberState(peer: DesktopSyncGroup
   });
   const result = await runWithDatabaseConnectionOwner(() => {
     assertCurrent?.();
-    const incoming = readCompatibleMemberState(payload, peer.peer_device_id);
-    const applied = applyMemberStateWithDecisionChange(
-      incoming, peer.peer_device_id
-    );
+    const peerDeviceId = memberStateReplySender(peer.peer_device_id, payload);
+    const incoming = readCompatibleMemberState(payload, peerDeviceId);
+    const applied = applyMemberStateWithDecisionChange(incoming, peerDeviceId);
     const localRestore = applied.state.restore;
     if (localRestore && !localRestore.applied) clearDesktopSyncGroupMemberStateReadiness();
-    else updateMemberStateReadiness(incoming, applied, peer.peer_device_id);
+    else updateMemberStateReadiness(incoming, applied, peerDeviceId);
     return {
       localLibraryEpoch: request.localLibraryEpoch,
+      peerDeviceId,
       peerState: incoming,
       localExited: applied.localExited,
       normalSyncReady: applied.normalSyncReady && !incoming.adopting_from,
-      peerBlocked: isDesktopSyncGroupDeviceBlocked(peer.group_id, peer.peer_device_id),
+      peerBlocked: isDesktopSyncGroupDeviceBlocked(peer.group_id, peerDeviceId),
       remoteLibraryEpoch: incoming.library_epoch,
       restoreFromPeer: localRestore && !localRestore.applied &&
         incoming.restore?.applied &&
         incoming.restore.event.restore_id === localRestore.event.restore_id &&
-        localRestore.event.source_device_identity_key === peer.peer_device_id
+        localRestore.event.source_device_identity_key === peerDeviceId
         ? localRestore.event.restore_id : null,
       watchedDecisionReceived: applied.watchedDecisionReceived
     };
@@ -125,6 +126,13 @@ export async function exchangeDesktopSyncGroupMemberState(peer: DesktopSyncGroup
   if (result.watchedDecisionReceived && !result.localExited) scheduleWatchedDecisionSync();
   await refreshKeepImportMonitorFromSettings();
   return result;
+}
+
+/** A peer without a device row is addressed by its wire ID until its reply names the identity behind it. */
+function memberStateReplySender(peerDeviceId: string, reply: unknown) {
+  const sender = (reply as { sender_device_identity_key?: unknown } | null)?.sender_device_identity_key;
+  return typeof sender === 'string' && sender && syncWireDeviceId(sender) === peerDeviceId
+    ? sender : peerDeviceId;
 }
 
 function readCompatibleMemberState(value: unknown, deviceId: string) {

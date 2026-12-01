@@ -1,4 +1,5 @@
 import { isMobileSyncPlatform } from '../../lib/platform/syncSchedulingPlatform.js';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { loadDesktopSyncGroup } from '../database/syncGroupStore.js';
 import { loadUnreconciledWatchedFolderConflictDecisions } from '../database/watchedFolderConflictDecisions.js';
@@ -199,8 +200,8 @@ async function syncComputersNow(group: NonNullable<ReturnType<typeof loadDesktop
   if (!loadDesktopSyncGroupRoutes(group.group_id).length) {
     const candidates = await discoverDesktopSyncGroups(lanPeerHttp.fetch, true, true);
     for (const candidate of candidates) {
-      if (candidate.provider_device_id === group.local_device_identity_key) continue;
-      const route = await runWithDatabaseConnectionOwner(() => routeFromCandidate(group, candidate));
+      if (candidate.provider_device_id === syncWireDeviceId(group.local_device_identity_key)) continue;
+      const route = await runWithDatabaseConnectionOwner(() => routeFromCandidate(loadDesktopSyncGroup() ?? group, candidate));
       if (current !== generation) return null;
       if (route && !isMobileSyncPlatform(route.peer_platform)) saveDesktopSyncGroupRoute(route);
     }

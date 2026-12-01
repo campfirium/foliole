@@ -1,6 +1,7 @@
 import { SYNC_PRIORITY_TIER } from '../../lib/core/sync/syncPriority.js';
 import { evaluateSyncProtocolCompatibility } from '../../lib/platform/syncProtocolContract.js';
 import { isMobileSyncPlatform } from '../../lib/platform/syncSchedulingPlatform.js';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 
 import type { DesktopSyncGroupPeer } from './desktopSyncGroupRoutes.js';
 import { rememberDesktopPeerTier } from './desktopSyncUpstream.js';
@@ -18,7 +19,7 @@ export async function assertDesktopSyncGroupPeerCompatible(
   });
   if (!response.ok) throw new Error(`sync_group_discovery_http_${response.status}`);
   const discovery = await response.json() as Record<string, unknown>;
-  if (discovery.group_id !== peer.group_id || discovery.provider_device_id !== peer.peer_device_id) {
+  if (discovery.group_id !== peer.group_id || discovery.provider_device_id !== syncWireDeviceId(peer.peer_device_id)) {
     throw new Error('sync_group_peer_identity_mismatch');
   }
   // A phone is never an upstream, so it takes no place among the known desktop priorities.

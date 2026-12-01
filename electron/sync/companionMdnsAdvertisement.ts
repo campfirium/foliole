@@ -7,6 +7,7 @@ import {
 } from '@foliole/desktop-dnssd';
 
 import { serializeSyncProtocolTxt } from '../../lib/platform/syncProtocolContract.js';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 
 import { logDesktopDnsSdDiagnostic } from './desktopDnsSdDiagnostics.js';
 import { loadSyncGroupRuntimeInstanceId } from './syncGroupRuntimeInstance.js';
@@ -74,7 +75,7 @@ function registrationError(event: Extract<DesktopDnsSdEvent, { kind: 'error' }>)
 function registrationDetails(input: CompanionMdnsAdvertisementInput, runtimeId: string,
   addresses: string[], name: string) {
   return { ...SERVICE, name, port: input.port,
-    txt: { app_version: input.appVersion, device_id: input.deviceId,
+    txt: { app_version: input.appVersion, device_id: syncWireDeviceId(input.deviceId),
       group_id: input.groupId, group_tag: input.groupTag,
       ipv4_addresses: addresses.join(','), provider_platform: process.platform,
       runtime_instance_id: runtimeId,
