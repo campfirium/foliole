@@ -53,3 +53,44 @@ test('shows a captioned local infographic as a large image after opening and reo
   await desktopWindow.screenshot({ path: screenshot });
   await testInfo.attach('reopened-local-infographic', { path: screenshot, contentType: 'image/png' });
 });
+
+test('previews a narrowed body image from its own size and zooms it with the wheel', async ({ desktopApp, desktopWindow }, testInfo) => {
+  const bytesBase64 = await desktopApp.evaluate(({ nativeImage }) => {
+    const source = nativeImage.createFromPath(`${process.cwd()}/assets/brand/foliole-leaf-tight.png`);
+    return source.resize({ width: 2752, height: 1536 }).toPNG().toString('base64');
+  });
+  const hash = createHash('sha256').update(Buffer.from(bytesBase64, 'base64')).digest('hex');
+  await desktopWindow.evaluate(async ({ nodeId, bytesBase64, content }) => {
+    const debug = window.__folioleWorkspaceDebug;
+    if (!debug?.seedNodes || !debug.importClipboardImageAttachment) throw new Error('Attachment helpers unavailable');
+    await debug.seedNodes([{ id: nodeId, kind: 'topic', title: 'Narrowed image', content }], { persist: true });
+    const imported = await debug.importClipboardImageAttachment({
+      bytesBase64, mimeType: 'image/png', nodeId, originalName: 'infographic.png'
+    });
+    if (!imported) throw new Error('Attachment import failed');
+    await debug.openNode?.(nodeId);
+  }, { nodeId: NODE_ID, bytesBase64, content: `![Infographic|300](asset://${hash}.png)\n\nFollowing paragraph` });
+
+  const body = desktopWindow.locator(`[data-md-image-editor-node-id="${NODE_ID}"] .cm-md-image-surface`);
+  await expect.poll(async () => Math.round((await body.boundingBox())?.width ?? 0)).toBe(300);
+  await body.hover();
+  await body.locator('.cm-md-image-preview-trigger').click();
+  const preview = desktopWindow.locator('.cm-md-image-preview-widget .cm-md-image-surface');
+  const width = async () => (await preview.boundingBox())?.width ?? 0;
+  await expect.poll(width).toBeGreaterThan(600);
+  const fitted = await width();
+  await fs.mkdir(ARTIFACT_DIR, { recursive: true });
+  await desktopWindow.screenshot({ path: path.join(ARTIFACT_DIR, 'preview-fitted.png') });
+
+  const box = (await preview.boundingBox())!;
+  await desktopWindow.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await desktopWindow.mouse.wheel(0, -400);
+  await expect.poll(width).toBeGreaterThan(fitted * 1.8);
+  const zoomed = (await preview.boundingBox())!;
+  expect(Math.abs(zoomed.x + zoomed.width / 2 - (box.x + box.width / 2))).toBeLessThan(2);
+  const screenshot = path.join(ARTIFACT_DIR, 'preview-zoomed.png');
+  await desktopWindow.screenshot({ path: screenshot });
+  await testInfo.attach('zoomed-preview', { path: screenshot, contentType: 'image/png' });
+  await desktopWindow.mouse.wheel(0, 800);
+  await expect.poll(width).toBeLessThan(fitted);
+});

@@ -122,7 +122,12 @@ export function showImageRegionEditor(args: RegionEditorOptions) {
     args.onPreview?.(rect);
     positionRegionActions(surface, plane, controls, rect, anchor);
   };
+  // The toolbar is placed in pixels, so it has to follow when the preview zoom resizes the image.
+  const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+    positionRegionActions(surface, plane, controls, rect, anchor);
+  });
   const close = () => {
+    resize?.disconnect();
     frame.remove();
     controls.remove();
     delete surface.dataset.mdImageRegionEdit;
@@ -137,6 +142,7 @@ export function showImageRegionEditor(args: RegionEditorOptions) {
   plane.append(frame);
   surface.append(controls);
   update(rect);
+  resize?.observe(plane);
   args.requestMeasure?.();
   return true;
 }

@@ -34,6 +34,8 @@ function renderPreviewWidget(args: PreviewEditorOptions) {
     annotationTarget: { host: args.annotationHost, signal: args.annotationSignal },
     existingImage: image
   });
+  // The saved width only lays out the body text; the preview sizes from the image itself.
+  surface.style.removeProperty('width');
   widget.append(surface);
   const sizeSurface = () => {
     if (!image.naturalWidth) return;

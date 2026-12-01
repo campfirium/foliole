@@ -85,3 +85,39 @@ describe('live markdown image resize', () => {
     adapter.destroy();
   });
 });
+
+describe('live markdown image resize gestures', () => {
+  beforeEach(() => {
+    window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.markdownSyntaxVisibility, 'hidden');
+  });
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('keeps markdown unchanged on a click and drops the width when dragged to the full column', async () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const content = `![Cover|268](${TEST_ATTACHMENT_ASSET_URL})`;
+    const adapter = new CodeMirrorEditorAdapter(host, { initialContent: content });
+    await waitFor(() => expect(host.querySelector('.cm-md-image-surface-block')).not.toBeNull());
+    const widget = host.querySelector('.cm-md-image-widget') as HTMLElement;
+    const surface = host.querySelector('.cm-md-image-surface-block') as HTMLElement;
+    const handle = host.querySelector('.cm-md-image-resize-handle') as HTMLButtonElement;
+    Object.assign(handle, { hasPointerCapture: () => true, releasePointerCapture: vi.fn(), setPointerCapture: vi.fn() });
+    Object.defineProperty(host.querySelector('.cm-md-image-element'), 'naturalWidth', { value: 1200 });
+    mockRect(widget, () => 600);
+    mockRect(surface, () => 250);
+
+    handle.dispatchEvent(pointer('pointerdown', 100));
+    handle.dispatchEvent(pointer('pointerup', 100));
+    expect(adapter.getContent()).toBe(content);
+
+    handle.dispatchEvent(pointer('pointerdown', 100));
+    handle.dispatchEvent(pointer('pointermove', 900));
+    handle.dispatchEvent(pointer('pointerup', 900));
+    expect(adapter.getContent()).toBe(`![Cover](${TEST_ATTACHMENT_ASSET_URL})`);
+
+    adapter.destroy();
+  });
+});

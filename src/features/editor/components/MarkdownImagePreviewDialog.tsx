@@ -7,6 +7,7 @@ import type { MarkdownImagePreviewRequest } from '../model/markdownImagePreview'
 
 import { MarkdownImagePreviewSelection } from './MarkdownImagePreviewSelection';
 import { MarkdownImagePreviewViewport } from './MarkdownImagePreviewViewport';
+import { MarkdownImagePreviewZoomStage } from './MarkdownImagePreviewZoomStage';
 
 function resolveRegionState(props: { hiddenRegionIds: Set<string>; outlinedRegionIds: Set<string>; regionId: string }) {
   if (props.hiddenRegionIds.has(props.regionId)) {
@@ -66,6 +67,40 @@ function keepPreviewOpenForEditing(event: KeyboardEvent) {
   }
 }
 
+function ZoomablePreview({ image, onDismiss }: { image: MarkdownImagePreviewRequest | null; onDismiss: () => void }) {
+  const t = useTranslation();
+  const hiddenRegionIds = new Set(image?.presentation?.hiddenRegionIds ?? []);
+  const outlinedRegionIds = new Set(image?.presentation?.outlinedRegionIds ?? []);
+  return (
+    <MarkdownImagePreviewZoomStage
+      className="relative flex h-full w-full cursor-zoom-out items-center justify-center p-0"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          onDismiss();
+        }
+      }}
+    >
+      {({ scale, style }) => <>
+        <div className="absolute right-4 top-4 z-local-raised">
+          <AppIconButton
+            className="bg-[var(--app-floating-surface-bg)] text-foreground hover:bg-[var(--app-floating-item-hover-bg)]"
+            icon={<X aria-hidden="true" size={16} strokeWidth={2} />}
+            label={t('desktop.editorPreview.closeImage')}
+            onClick={onDismiss}
+          />
+        </div>
+        {image?.mountEditor ? (
+          <MarkdownImagePreviewSelection mountEditor={image.mountEditor} style={style} />
+        ) : image ? (
+          <div data-image-preview-content style={{ ...style, scale: String(scale) }}>
+            {renderPreviewImage(image, hiddenRegionIds, outlinedRegionIds)}
+          </div>
+        ) : null}
+      </>}
+    </MarkdownImagePreviewZoomStage>
+  );
+}
+
 export function MarkdownImagePreviewDialog(props: MarkdownImagePreviewDialogProps) {
   const t = useTranslation();
   const hiddenRegionIds = new Set(props.image?.presentation?.hiddenRegionIds ?? []);
@@ -102,26 +137,7 @@ export function MarkdownImagePreviewDialog(props: MarkdownImagePreviewDialogProp
           className="left-4 top-4 right-4 bottom-4 z-preview-dialog max-w-none translate-x-0 translate-y-0 overflow-visible border-transparent bg-transparent p-0 shadow-none"
         >
           <AppDialogTitle className="sr-only">{t('desktop.editorPreview.imageTitle')}</AppDialogTitle>
-          <div
-            className="relative flex h-full w-full cursor-zoom-out items-center justify-center p-0"
-            onClick={(event) => {
-              if (event.target === event.currentTarget) {
-                handleDismiss();
-              }
-            }}
-          >
-            <div className="absolute right-4 top-4 z-local-raised">
-              <AppIconButton
-                className="bg-[var(--app-floating-surface-bg)] text-foreground hover:bg-[var(--app-floating-item-hover-bg)]"
-                icon={<X aria-hidden="true" size={16} strokeWidth={2} />}
-                label={t('desktop.editorPreview.closeImage')}
-                onClick={handleDismiss}
-              />
-            </div>
-            {props.image?.mountEditor ? (
-              <MarkdownImagePreviewSelection mountEditor={props.image.mountEditor} />
-            ) : props.image ? renderPreviewImage(props.image, hiddenRegionIds, outlinedRegionIds) : null}
-          </div>
+          <ZoomablePreview key={props.image?.src} image={props.image} onDismiss={handleDismiss} />
         </AppDialogContent>
       </AppDialogPortal>
     </AppDialog>

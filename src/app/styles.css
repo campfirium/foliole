@@ -1160,7 +1160,7 @@ b {
   --preview-ratio: var(--preview-crop-ratio, var(--preview-image-ratio, 1));
   aspect-ratio: var(--preview-ratio);
   max-width: none;
-  width: min(var(--preview-image-width, 0px), 88vw, calc(88vh * var(--preview-image-ratio, 1)), calc(88vh * var(--preview-ratio)));
+  width: calc(var(--preview-zoom, 1) * min(var(--preview-image-width, 0px), 88vw, calc(88vh * var(--preview-image-ratio, 1)), calc(88vh * var(--preview-ratio))));
 }
 
 .cm-md-image-preview-widget .cm-md-image-surface[data-md-image-region-edit='crop'] {

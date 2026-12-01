@@ -153,6 +153,12 @@ describe('MarkdownEditor image preview', () => {
     expect(screen.getByRole('img', { name: 'Cover' })).toHaveAttribute('src', 'https://example.com/cover.png');
 
     act(() => {
+      screen.getByRole('img', { name: 'Cover' }).dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: -200 }));
+    });
+    const content = screen.getByRole('dialog').querySelector<HTMLElement>('[data-image-preview-content]')!;
+    expect(Number(content.style.getPropertyValue('--preview-zoom'))).toBeGreaterThan(1);
+
+    act(() => {
       screen.getByRole('button', { name: 'Close image preview' }).click();
     });
 
