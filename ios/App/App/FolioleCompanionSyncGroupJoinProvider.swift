@@ -51,7 +51,8 @@ final class FolioleCompanionSyncGroupJoinProvider {
         }
     }
 
-    func accept(_ requestId: String, readwiseRekey: String? = nil, now: Date = Date()) throws -> [String: Any] {
+    func accept(_ requestId: String, readwiseRekey: String? = nil, restoreBaseline: String? = nil,
+                now: Date = Date()) throws -> [String: Any] {
         try lock.withLock {
             let request = try requirePending(requestId, now: now)
             let plaintext = try JSONSerialization.data(withJSONObject: groupInfo, options: [.sortedKeys])
@@ -65,6 +66,11 @@ final class FolioleCompanionSyncGroupJoinProvider {
             if let readwiseRekey {
                 acceptance["encrypted_readwise_rekey"] = try FolioleCompanionSyncGroupJoinCrypto.encrypt(
                     publicKey: request.publicKey, plaintext: Data(readwiseRekey.utf8)
+                )
+            }
+            if let restoreBaseline {
+                acceptance["encrypted_restore_baseline"] = try FolioleCompanionSyncGroupJoinCrypto.encrypt(
+                    publicKey: request.publicKey, plaintext: Data(restoreBaseline.utf8)
                 )
             }
             request.acceptance = acceptance

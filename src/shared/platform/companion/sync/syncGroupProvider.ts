@@ -1,4 +1,5 @@
 import { loadReadwiseJoinNotice } from '../../../../../lib/core/sync/syncGroupMergeReadwiseTable';
+import { loadSyncGroupRestoreBaselineNotice } from '../../../../../lib/core/sync/syncGroupMergeRestoreBaseline';
 import type { NativeCompanionBootstrapState } from '../../../../../lib/platform/nativeCompanionContract';
 import type { SyncGroupPayload } from '../../../../../lib/platform/syncGroupContract';
 import {
@@ -88,9 +89,11 @@ export async function setCompanionSyncPaused(paused: boolean) {
 }
 
 export async function acceptCompanionSyncGroupJoinRequest(requestId: string) {
-  const notice = await getIosCompanionDatabaseOwner().readSnapshot((db) => loadReadwiseJoinNotice(db));
+  const { notice, baseline } = await getIosCompanionDatabaseOwner().readSnapshot(async (db) => ({
+    notice: await loadReadwiseJoinNotice(db), baseline: await loadSyncGroupRestoreBaselineNotice(db)
+  }));
   return FolioleCompanionSync.acceptSyncGroupJoinRequest({
-    request_id: requestId, ...(notice ? { readwise_rekey: notice } : {})
+    request_id: requestId, restore_baseline: baseline, ...(notice ? { readwise_rekey: notice } : {})
   });
 }
 

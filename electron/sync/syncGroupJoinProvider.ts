@@ -71,7 +71,8 @@ export class DesktopSyncGroupJoinProvider {
       .map(({ request }) => publicRequest(request));
   }
 
-  async accept(requestId: string, nowMs = Date.now(), readwiseRekey: string | null = null) {
+  async accept(requestId: string, nowMs = Date.now(), readwiseRekey: string | null = null,
+    restoreBaseline: string | null = null) {
     const stored = this.#requirePending(requestId, nowMs);
     const encryptedGroupInfo = await encryptDesktopSyncGroupJoinInfo({
       clientPublicKey: stored.request.ephemeral_public_key,
@@ -80,10 +81,14 @@ export class DesktopSyncGroupJoinProvider {
     const encryptedRekey = readwiseRekey ? await encryptDesktopSyncGroupJoinInfo({
       clientPublicKey: stored.request.ephemeral_public_key, groupInfo: readwiseRekey
     }) : null;
+    const encryptedBaseline = restoreBaseline ? await encryptDesktopSyncGroupJoinInfo({
+      clientPublicKey: stored.request.ephemeral_public_key, groupInfo: restoreBaseline
+    }) : null;
     stored.request.status = 'accepted';
     stored.acceptance = {
       encrypted_group_info: encryptedGroupInfo,
       ...(encryptedRekey ? { encrypted_readwise_rekey: encryptedRekey } : {}),
+      ...(encryptedBaseline ? { encrypted_restore_baseline: encryptedBaseline } : {}),
       expires_at: stored.request.expires_at,
       request_id: stored.request.request_id
     };

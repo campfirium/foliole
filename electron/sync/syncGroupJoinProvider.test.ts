@@ -31,6 +31,18 @@ describe('desktop Sync Group join provider, merging joins', () => {
     expect(JSON.stringify(accepted)).not.toContain('group-ref');
     expect(await decryptCompanionSyncGroupJoinInfo(keyId, accepted.encrypted_readwise_rekey!))
       .toBe('{"connectionRef":"group-ref"}');
+    expect(accepted.encrypted_restore_baseline).toBeUndefined();
+    dropCompanionSyncGroupJoinPrivateKey(keyId);
+  });
+
+  it('encrypts the restore it holds for the accepted request key', async () => {
+    const provider = createProvider();
+    const keyId = 'requester-baseline';
+    const request = provider.receive(await input(keyId), NOW);
+    const notice = '{"version":1,"latest_restore":null}';
+    const accepted = await provider.accept(request.request_id, NOW + 1, null, notice);
+
+    expect(await decryptCompanionSyncGroupJoinInfo(keyId, accepted.encrypted_restore_baseline!)).toBe(notice);
     dropCompanionSyncGroupJoinPrivateKey(keyId);
   });
 });

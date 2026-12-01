@@ -1,9 +1,9 @@
 // Joining, leaving and removing, through the production writes behind each: the provider registers the joiner and the
 // joiner commits the join it chose; a computer announces that it leaves, a phone does not.
-import { SYNC_GROUP_MERGE_CLOCK_MARGIN_MS, SYNC_GROUP_MERGE_LEDGER_SQL }
-  from '../../lib/core/sync/syncGroupMerge.js';
 import { isReadwiseUnconfiguredNotice, loadReadwiseJoinNotice }
   from '../../lib/core/sync/syncGroupMergeReadwiseTable.js';
+import { loadSyncGroupRestoreBaselineNotice, parseSyncGroupRestoreBaselineNotice }
+  from '../../lib/core/sync/syncGroupMergeRestoreBaseline.js';
 import type { SyncGroupJoinMode } from '../../lib/platform/syncGroupJoinMode.js';
 import { joinCompanionSyncGroup, leaveCompanionSyncGroupDevice }
   from '../../src/shared/platform/companion/sync/syncGroupStore.js';
@@ -42,19 +42,6 @@ function allowForgottenDeletions(world: SimWorld, joiner: SimDevice, provider: S
 }
 
 /**
- * Known defect: a device that merged in takes an overwrite published within the clock margin of its merge for an older
- * one and never applies it. Random steps join by overwrite only after that margin.
- */
-function waitOutRecentMerges(world: SimWorld, joiner: SimDevice) {
-  for (const member of world.members) {
-    const ledger = member.peer.sqlite.prepare(SYNC_GROUP_MERGE_LEDGER_SQL).pluck().get() as string | undefined;
-    if (!ledger) continue;
-    const { committedAt } = JSON.parse(ledger) as { committedAt: string };
-    world.waitPast(joiner, Date.parse(committedAt) + SYNC_GROUP_MERGE_CLOCK_MARGIN_MS);
-  }
-}
-
-/**
  * Known defect: a phone dates the computer it joined through by its own clock and ignores a departure that looks
  * earlier than that. Random steps have a computer leave only after every such date.
  */
@@ -66,9 +53,7 @@ function waitPastPhoneJoinDates(world: SimWorld, computer: SimDevice) {
   }
 }
 
-export async function join(world: SimWorld, joiner: SimDevice, provider: SimDevice, mode: SyncGroupJoinMode,
-  { random = false } = {}) {
-  if (random && mode === 'overwrite') waitOutRecentMerges(world, joiner);
+export async function join(world: SimWorld, joiner: SimDevice, provider: SimDevice, mode: SyncGroupJoinMode) {
   world.at(joiner);
   if (mode === 'merge') {
     dropDeletedApart(world, joiner);
@@ -78,6 +63,9 @@ export async function join(world: SimWorld, joiner: SimDevice, provider: SimDevi
   // The app shows its join screens, so nothing stays open for editing.
   await dropTopic(joiner);
   const platform = simMember(joiner.id).platform;
+  // And which restore of the group it already holds.
+  const restoreBaseline = parseSyncGroupRestoreBaselineNotice(
+    await loadSyncGroupRestoreBaselineNotice(createBetterSqliteDbPort(provider.peer.sqlite)));
   await onDevice(provider, () => {
     registerSyncGroupDevice({ device: simIdentity(joiner.id), deviceName: joiner.id, platform });
   });
@@ -91,10 +79,10 @@ export async function join(world: SimWorld, joiner: SimDevice, provider: SimDevi
     await onDevice(joiner, () => commitDesktopSyncGroupJoin({ mode, locale: 'en', candidate: {
       endpoint_url: endpoint, provider_device_id: source.deviceId, provider_device_name: provider.id,
       provider_platform: source.platform } } as never,
-    { display_name: 'Group', group_id: 'group', workgroup_key: 'secret' }, { keepOwnReadwiseSetup }));
+    { display_name: 'Group', group_id: 'group', workgroup_key: 'secret' }, { keepOwnReadwiseSetup, restoreBaseline }));
   } else {
     await onDevice(joiner, () => joinCompanionSyncGroup({ mode, endpointUrl: endpoint, device: simIdentity(joiner.id),
-      deviceName: joiner.id, displayName: 'Group', platform, workgroupKey: 'secret',
+      deviceName: joiner.id, displayName: 'Group', platform, workgroupKey: 'secret', restoreBaseline,
       provider: { device: simIdentity(provider.id), deviceName: provider.id, platform: source.platform } }));
   }
   // A library that replaces the group's brings back whatever it still holds.
@@ -169,7 +157,7 @@ export async function randomMembershipChange(world: SimWorld) {
 async function randomJoin(world: SimWorld, joiner: SimDevice, provider: SimDevice) {
   world.leftSilently.delete(joiner.id);
   world.leftByNotice.delete(joiner.id);
-  await join(world, joiner, provider, world.random.pick(JOIN_MODES), { random: true });
+  await join(world, joiner, provider, world.random.pick(JOIN_MODES));
 }
 
 /** After the last rounds every member has finished joining or restoring, and lists the others. */

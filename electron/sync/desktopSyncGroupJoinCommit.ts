@@ -5,6 +5,7 @@ import { SYNC_GROUP_LOCAL_ADOPTION_KEY, type SyncGroupLocalAdoption } from '../.
 import { SYNC_GROUP_MERGE_TOMBSTONES_SQL } from '../../lib/core/sync/syncGroupMerge.js';
 import type { SyncGroupJoinGroupInfo } from '../../lib/platform/syncGroupJoinContract.js';
 import { parseSyncGroupJoinMode } from '../../lib/platform/syncGroupJoinMode.js';
+import type { SyncGroupRestoreEvent } from '../../lib/platform/syncGroupRestoreContract.js';
 import { openDatabaseConnection } from '../database/connection.js';
 import { publishBackupRestoreEvent } from '../database/syncGroupBackupRestore.js';
 import { desktopSyncGroupMergeStatements } from '../database/syncGroupMergeState.js';
@@ -16,7 +17,9 @@ import { saveDesktopSyncGroupPendingJoin, type DesktopSyncGroupPendingJoin } fro
 import type { DesktopSyncGroupPeer } from './desktopSyncGroupRoutes.js';
 
 export async function commitDesktopSyncGroupJoin(pending: DesktopSyncGroupPendingJoin, info: SyncGroupJoinGroupInfo,
-  { keepOwnReadwiseSetup = false } = {}) {
+  { keepOwnReadwiseSetup = false, restoreBaseline }: {
+    keepOwnReadwiseSetup?: boolean; restoreBaseline?: SyncGroupRestoreEvent | null | undefined;
+  } = {}) {
   const mode = parseSyncGroupJoinMode(pending.mode);
   const connection = openDatabaseConnection();
   const { identity } = await loadDesktopDeviceIdentity({ groupId: info.group_id, libraryPath: connection.dbPath });
@@ -31,7 +34,7 @@ export async function commitDesktopSyncGroupJoin(pending: DesktopSyncGroupPendin
       const discardedNodeIds = tx.queryAll<{ node_id: string }>(SYNC_GROUP_MERGE_TOMBSTONES_SQL)
         .map((row) => row.node_id);
       const committedAt = new Date().toISOString();
-      for (const statement of desktopSyncGroupMergeStatements({ discardedNodeIds, committedAt, keepOwnReadwiseSetup,
+      for (const statement of desktopSyncGroupMergeStatements({ discardedNodeIds, committedAt, keepOwnReadwiseSetup, restoreBaseline,
         conflictTitles: syncGroupMergeConflictTitles(pending.locale),
         adoption: adoptionFor(pending, info.group_id, `merge-${randomUUID()}`) })) {
         tx.execute(statement.sql, statement.params);

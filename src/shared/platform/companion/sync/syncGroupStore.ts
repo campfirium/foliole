@@ -10,6 +10,7 @@ import { publishSyncGroupRestoreEvent } from '../../../../../lib/core/sync/syncG
 import type { SyncGroupLibraryFacts, SyncGroupPayload } from '../../../../../lib/platform/syncGroupContract';
 import { parseSyncGroupJoinMode, type SyncGroupJoinMode } from '../../../../../lib/platform/syncGroupJoinMode';
 import { syncGroupRemovingEntries, syncGroupDisplayDeviceNames } from '../../../../../lib/platform/syncGroupRemovalModel';
+import type { SyncGroupRestoreEvent } from '../../../../../lib/platform/syncGroupRestoreContract';
 import type { SyncGroupDeviceIdentity } from '../../../../../lib/platform/syncGroupUnifiedContract';
 import { getStoredAppLocale } from '../../../localization/appLanguage';
 import { createCompanionUuid } from '../../companionUuid';
@@ -77,6 +78,7 @@ export function joinCompanionSyncGroup(args: {
   };
   workgroupKey: string;
   readwiseRekey?: ReadwiseRekeyTable | null;
+  restoreBaseline?: SyncGroupRestoreEvent | null | undefined;
 }) {
   return owner().runWriter((db) => db.transaction(async (tx) => {
     const mode = parseSyncGroupJoinMode(args.mode);
@@ -111,7 +113,7 @@ export function joinCompanionSyncGroup(args: {
       if (mode === 'use-group') await beginSyncGroupLocalAdoption(tx, adoption);
       else {
         if (args.readwiseRekey) await rekeyReadwiseBeforeMerge(tx, args.readwiseRekey, { index: false });
-        await beginSyncGroupMerge(tx, adoption, now);
+        await beginSyncGroupMerge(tx, adoption, now, args.restoreBaseline);
       }
     }
     return (await loadGroup(tx))!;
@@ -127,11 +129,14 @@ async function saveLocalMembership(tx: DbPort, device: SyncGroupDeviceIdentity, 
   );
 }
 
-async function beginSyncGroupMerge(tx: DbPort, adoption: SyncGroupLocalAdoption, committedAt: string) {
+async function beginSyncGroupMerge(tx: DbPort, adoption: SyncGroupLocalAdoption, committedAt: string,
+  restoreBaseline: SyncGroupRestoreEvent | null | undefined) {
   const discardedNodeIds = (await tx.query<{ node_id: string }>(SYNC_GROUP_MERGE_TOMBSTONES_SQL))
     .map((row) => row.node_id);
   const conflictTitles = syncGroupMergeConflictTitles(getStoredAppLocale());
-  for (const statement of syncGroupMergeStatements({ adoption, committedAt, discardedNodeIds, conflictTitles })) {
+  for (const statement of syncGroupMergeStatements({
+    adoption, committedAt, discardedNodeIds, conflictTitles, restoreBaseline
+  })) {
     await tx.run(statement.sql, statement.params);
   }
 }

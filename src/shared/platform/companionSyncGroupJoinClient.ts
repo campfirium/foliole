@@ -1,4 +1,5 @@
 import { parseReadwiseRekeyTable } from '../../../lib/core/sync/syncGroupMergeReadwiseTable';
+import { parseSyncGroupRestoreBaselineNotice } from '../../../lib/core/sync/syncGroupMergeRestoreBaseline';
 import {
   parseSyncGroupJoinGroupInfo,
   SYNC_GROUP_JOIN_CONTRACT_VERSION,
@@ -88,6 +89,10 @@ export async function completeCompanionSyncGroupJoin(args: {
   const readwiseRekey = pending!.mode === 'merge' && acceptance.encrypted_readwise_rekey
     ? parseReadwiseRekeyTable(await decryptCompanionSyncGroupJoinInfo(keyId, acceptance.encrypted_readwise_rekey))
     : null;
+  const restoreBaseline = pending!.mode === 'merge' && acceptance.encrypted_restore_baseline
+    ? parseSyncGroupRestoreBaselineNotice(
+      await decryptCompanionSyncGroupJoinInfo(keyId, acceptance.encrypted_restore_baseline))
+    : undefined;
   const facts = await FolioleCompanionSync.loadSyncGroupDeviceIdentity({ database_path: args.databasePath });
   const provider = providerFromDiscovery(args, info.group_id);
   const group = await joinCompanionSyncGroup({
@@ -100,7 +105,8 @@ export async function completeCompanionSyncGroupJoin(args: {
     platform: facts.platform,
     provider,
     workgroupKey: info.workgroup_key,
-    readwiseRekey
+    readwiseRekey,
+    restoreBaseline
   });
   args.onAccepted?.();
   if (pending!.mode === 'use-group') await runPendingCompanionSyncGroupAdoption();

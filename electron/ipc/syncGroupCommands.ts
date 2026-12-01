@@ -47,6 +47,7 @@ import { beginDesktopExpiredMemberOverwrite } from '../sync/desktopSyncGroupExpi
 import { completeDesktopSyncGroupJoin, requestDesktopSyncGroupJoin } from '../sync/desktopSyncGroupJoin.js';
 import { loadDesktopSyncGroupJoinProvider } from '../sync/desktopSyncGroupJoinProvider.js';
 import { readDesktopReadwiseRekeyTable } from '../sync/desktopSyncGroupJoinReadwise.js';
+import { readDesktopRestoreBaselineNotice } from '../sync/desktopSyncGroupJoinRestoreBaseline.js';
 import { loadDesktopSyncGroupJoinState, saveDesktopSyncGroupCandidates } from '../sync/desktopSyncGroupJoinState.js';
 import {
   exchangeAllDesktopSyncGroupMemberStates,
@@ -175,7 +176,8 @@ async function mutateJoinRequest(command: string, args: Record<string, unknown>)
   if (!provider) throw new Error('sync_group_not_available');
   const requestId = asString(args.request_id, 'request_id');
   if (command === NATIVE_COMMANDS.acceptSyncGroupJoinRequest) {
-    await provider.accept(requestId, undefined, await readDesktopReadwiseRekeyTable());
+    await provider.accept(requestId, undefined, await readDesktopReadwiseRekeyTable(),
+      await readDesktopRestoreBaselineNotice());
     setImmediate(() => { void exchangeAllDesktopSyncGroupMemberStates(); });
   }
   else provider.reject(requestId);

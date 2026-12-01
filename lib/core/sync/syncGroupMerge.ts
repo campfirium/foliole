@@ -1,3 +1,4 @@
+import type { SyncGroupRestoreEvent } from '../../platform/syncGroupRestoreContract.js';
 import type { SyncGroupMergeConflictTitles } from '../localization/syncGroupMergeConflictTitles.js';
 
 import type { DbParams, DbPort } from './dbPort.js';
@@ -79,6 +80,8 @@ export function syncGroupMergeStatements(input: {
   conflictTitles: SyncGroupMergeConflictTitles;
   /** The group never set up Readwise, so the joining library's setup stays. */
   keepOwnReadwiseSetup?: boolean;
+  /** The restore the approving device held, `null` when it held none; absent when it did not say. */
+  restoreBaseline?: SyncGroupRestoreEvent | null | undefined;
 }): { sql: string; params: DbParams }[] {
   const { adoption, committedAt } = input;
   const discarded = [...input.discardedNodeIds];
@@ -117,7 +120,8 @@ export function syncGroupMergeStatements(input: {
       AND key < 'sync_group_merge_index;'`, params: [] },
     { sql: SAVE_METADATA_SQL, params: [SYNC_GROUP_COMPLETED_ADOPTION_KEY, JSON.stringify(adoption), committedAt] },
     { sql: SAVE_METADATA_SQL, params: [SYNC_GROUP_MERGE_KEY, JSON.stringify({ groupId: adoption.groupId,
-      libraryEpoch: adoption.libraryEpoch, committedAt, conflictTitles: input.conflictTitles }),
+      libraryEpoch: adoption.libraryEpoch, committedAt, conflictTitles: input.conflictTitles,
+      restoreBaseline: input.restoreBaseline }),
       committedAt] }
   ];
 }

@@ -86,8 +86,7 @@ to require convergence and delete its allowance — an object exemption in `sync
 or a condition that keeps random steps from reaching the defect. Open:
 
 - A phone refuses a merged or moved highlight or cloze for good (object exemption;
-  `syncSimulatorAnchorScenarios.testSupport.ts`). The next two are in `syncSimulatorDefectScenarios.testSupport.ts`.
-- A device that merged in ignores an overwrite published within 10 minutes of its merge (random overwrite joins wait).
+  `syncSimulatorAnchorScenarios.testSupport.ts`). The next one is in `syncSimulatorDefectScenarios.testSupport.ts`.
 - A fast phone keeps the computer it joined through as a member after it left (random departures wait).
 
 ## New test files

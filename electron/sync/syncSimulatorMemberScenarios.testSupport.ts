@@ -189,3 +189,18 @@ export async function phoneHoldingTheLastMembershipLeavesADepartedComputerOut(wo
   await settleAll(world, true);
   expect([...brokenInvariants(world), ...membershipProblems(world)]).toEqual([]);
 }
+
+/** A computer replaces the group's data right after a phone merged in; the phone takes that overwrite too. */
+export async function overwriteAfterAMergeReachesTheMergedPhone(world: SimWorld,
+  { syncedFirst, skewMs }: { syncedFirst: boolean; skewMs: number }) {
+  const [source, target, , pocket] = world.devices as Devices;
+  pocket.skewMs = skewMs;
+  await leave(world, target);
+  await join(world, pocket, source, 'merge');
+  if (syncedFirst) await simRound(world, pocket, source);
+  await join(world, target, source, 'overwrite');
+  await simRound(world, source, target);
+  expect(await simRound(world, pocket, source)).toEqual([]);
+  await edit(world, target, 'sim-t2', 'Edited after the overwrite');
+  await expectWhole(world, 'sim-t2', 'Edited after the overwrite');
+}

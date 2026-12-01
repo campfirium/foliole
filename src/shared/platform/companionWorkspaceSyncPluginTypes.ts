@@ -77,7 +77,9 @@ export interface CompanionWorkspaceSyncPlugin
   beginSyncBackgroundWork(args: { title: string; text: string; channel_name: string }): Promise<void>;
   updateSyncBackgroundWork(args: { title: string; text: string; completed: number; total: number }): Promise<void>;
   endSyncBackgroundWork(): Promise<void>;
-  acceptSyncGroupJoinRequest(args: { request_id: string; readwise_rekey?: string }): Promise<CompanionSyncGroupProviderState>;
+  acceptSyncGroupJoinRequest(args: {
+    request_id: string; readwise_rekey?: string; restore_baseline?: string;
+  }): Promise<CompanionSyncGroupProviderState>;
   rejectSyncGroupJoinRequest(args: { request_id: string }): Promise<CompanionSyncGroupProviderState>;
   resolveSyncGroupDataRequest(args: {
     error?: string;

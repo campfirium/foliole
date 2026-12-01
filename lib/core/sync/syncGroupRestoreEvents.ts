@@ -5,7 +5,8 @@ import {
 } from '../../platform/syncGroupRestoreContract.js';
 
 import type { DbPort } from './dbPort.js';
-import { predatesSyncGroupMerge, SYNC_GROUP_MERGE_LEDGER_SQL } from './syncGroupMerge.js';
+import { SYNC_GROUP_MERGE_LEDGER_SQL } from './syncGroupMerge.js';
+import { settledBySyncGroupMerge } from './syncGroupMergeRestoreBaseline.js';
 
 interface RestoreRow extends SyncGroupRestoreEvent {
   [key: string]: unknown;
@@ -25,7 +26,7 @@ export async function receiveSyncGroupRestoreEvent(port: DbPort, incoming: SyncG
   if (current && compareSyncGroupRestoreEvents(current.event, event) >= 0) return current;
   // A merging device keeps its own library, so a restore the group made before it joined is already settled.
   const [ledger] = await port.query<{ [key: string]: unknown; value: string }>(SYNC_GROUP_MERGE_LEDGER_SQL);
-  const applied = predatesSyncGroupMerge(ledger?.value, event.group_id, event.restored_at);
+  const applied = settledBySyncGroupMerge(ledger?.value, event);
   const now = new Date().toISOString();
   await port.run(`INSERT INTO sync_group_restore_events
     (restore_id, group_id, restored_at, source_device_identity_key, applied_at, created_at)

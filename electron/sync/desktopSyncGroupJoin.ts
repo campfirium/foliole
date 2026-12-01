@@ -22,6 +22,7 @@ import {
   decryptDesktopSyncGroupJoinInfo
 } from './desktopSyncGroupJoinCrypto.js';
 import { applyDesktopReadwiseRekey } from './desktopSyncGroupJoinReadwise.js';
+import { decryptDesktopRestoreBaseline } from './desktopSyncGroupJoinRestoreBaseline.js';
 import {
   loadDesktopSyncGroupJoinState,
   saveDesktopSyncGroupPendingJoin
@@ -119,6 +120,7 @@ async function completeDesktopSyncGroupJoinOnce(options: CompleteDesktopSyncGrou
   const groupInfo = parseSyncGroupJoinGroupInfo(JSON.parse(plaintext));
   if (groupInfo.group_id !== pending.candidate.group_id) throw new Error('sync_group_identity_mismatch');
   let keepOwnReadwiseSetup = false;
+  const restoreBaseline = await decryptDesktopRestoreBaseline(pending.key.privateKey, acceptance);
   if (pending.mode === 'merge') {
     // Before anything touches the library: a failed backup leaves the join pending.
     if (!pending.libraryPreserved) await preserveDesktopLibraryBeforeMerge();
@@ -127,7 +129,7 @@ async function completeDesktopSyncGroupJoinOnce(options: CompleteDesktopSyncGrou
     keepOwnReadwiseSetup = readwise.groupUnconfigured;
   }
   const route = await runWithDatabaseConnectionOwner(() =>
-    commitDesktopSyncGroupJoin(pending, groupInfo, { keepOwnReadwiseSetup }));
+    commitDesktopSyncGroupJoin(pending, groupInfo, { keepOwnReadwiseSetup, restoreBaseline }));
   saveDesktopSyncGroupRoute(route);
   await options.onMembershipCommitted?.();
   await exchangeDesktopSyncGroupMemberState(route).catch((error) => {

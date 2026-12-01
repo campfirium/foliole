@@ -151,7 +151,8 @@ final class FolioleCompanionSyncGroupProvider {
         String identityKey = request.deviceIdentityKey();
         JSONObject device = request.registeredDevice(identityKey);
         dataBridge.request("register_device", new JSONObject().put("group_id", groupId).put("device", device));
-        joinProvider.accept(requestId, System.currentTimeMillis(), call.getString("readwise_rekey"));
+        joinProvider.accept(requestId, System.currentTimeMillis(), call.getString("readwise_rekey"),
+            call.getString("restore_baseline"));
         stateListener.run();
         return state();
     }

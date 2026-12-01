@@ -1,6 +1,7 @@
 import type { DatabaseDriver } from '../../lib/core/database/driver.js';
 import { SYNC_GROUP_LOCAL_ADOPTION_KEY } from '../../lib/core/sync/syncGroupLocalAdoption.js';
-import { predatesSyncGroupMerge, SYNC_GROUP_MERGE_LEDGER_SQL } from '../../lib/core/sync/syncGroupMerge.js';
+import { SYNC_GROUP_MERGE_LEDGER_SQL } from '../../lib/core/sync/syncGroupMerge.js';
+import { settledBySyncGroupMerge } from '../../lib/core/sync/syncGroupMergeRestoreBaseline.js';
 import { SYNC_GROUP_OVERWRITE_PROGRESS_KEY } from '../../lib/core/sync/syncGroupOverwriteProgress.js';
 import {
   SYNC_GROUP_ABANDONED_RESTORE_PROOF_SQL,
@@ -82,8 +83,8 @@ export function receiveDesktopSyncGroupRestoreState(
   const event = parseSyncGroupRestoreEvent(incoming.event);
   if (event.group_id !== groupId) throw new Error('sync_group_restore_group_mismatch');
   if (current && compareSyncGroupRestoreEvents(current.event, event) >= 0) return current;
-  const applied = predatesSyncGroupMerge(driver.queryOne<{ value: string }>(SYNC_GROUP_MERGE_LEDGER_SQL)?.value,
-    event.group_id, event.restored_at);
+  const applied = settledBySyncGroupMerge(
+    driver.queryOne<{ value: string }>(SYNC_GROUP_MERGE_LEDGER_SQL)?.value, event);
   const now = new Date().toISOString();
   driver.execute(`INSERT INTO sync_group_restore_events
     (restore_id, group_id, restored_at, source_device_identity_key, applied_at, created_at)
