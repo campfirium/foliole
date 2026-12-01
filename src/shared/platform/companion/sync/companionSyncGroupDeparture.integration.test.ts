@@ -91,7 +91,7 @@ it('tells reachable members a phone that never synced has left, and the group li
   expect(await historyHorizon(info.database, host.groupId)).not.toBeNull();
 });
 
-it.each(['unreachable', 'silent', 'undiscoverable'] as const)('leaves although the only member is %s', { meta: { calibratedMs: 60000 } }, async kind => {
+it.each(['unreachable', 'silent', 'undiscoverable'] as const)('leaves although the only member is %s', { meta: { calibratedMs: 60000 }, timeout: 15_000 }, async kind => {
   host = await createJoiningMobile();
   await approveJoiningMobile(host);
   const announced = await advertisement(host.peer.origin);
