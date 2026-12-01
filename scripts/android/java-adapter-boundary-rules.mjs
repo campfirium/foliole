@@ -71,6 +71,7 @@ export const CLASSIFICATIONS = {
       'FolioleCompanionJoinRequestProvider.java',
       'FolioleCompanionLatestServiceQueue.java',
       'FolioleCompanionNetworkPluginActions.java',
+      'FolioleCompanionNonceLedger.java',
       'FolioleCompanionNsdAddresses.java',
       'FolioleCompanionNsdAdvertisement.java',
       'FolioleCompanionNsdDiscovery.java',
