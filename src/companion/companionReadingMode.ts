@@ -17,9 +17,9 @@ export function loadCompanionReadingMode(): CompanionReadingMode {
 
 export function loadCompanionPageTapLayout(): CompanionPageTapLayout {
   try {
-    return window.localStorage.getItem(PAGE_TAP_STORAGE_KEY) === 'top-bottom' ? 'top-bottom' : 'sides';
+    return window.localStorage.getItem(PAGE_TAP_STORAGE_KEY) === 'sides' ? 'sides' : 'top-bottom';
   } catch {
-    return 'sides';
+    return 'top-bottom';
   }
 }
 

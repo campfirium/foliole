@@ -48,24 +48,20 @@ it('turns once per side touch or mouse click and lets center taps toggle both to
   expect(screen.getByRole('button', { name: 'More reading actions' })).toBeInTheDocument();
   expect(surface.scrollTop).toBe(page);
   fireEvent.pointerDown(body, { pointerType: 'mouse' });
-  fireEvent.click(body, { detail: 1, clientX: 355 });
+  fireEvent.click(body, { detail: 1, clientX: 355, clientY: 300 });
   expect(surface.scrollTop).toBe(page * 2);
-  tap(body, 20);
+  tap(body, 20, 100);
   expect(surface.scrollTop).toBe(page);
-  tap(body, 20);
-  tap(body, 20);
+  tap(body, 20, 100);
+  tap(body, 20, 100);
   expect(surface.scrollTop).toBe(0);
   for (let i = 0; i < 12; i++) tap(body, 355);
   expect(surface.scrollTop).toBe(4000 - 812);
   expect(exit).not.toHaveBeenCalled();
 });
 
-it('turns forward on either edge below the top third once upper and lower zones are chosen in settings', () => {
-  const settings = render(<CompanionPageTapSetting />);
-  expect(screen.getByRole('button', { name: 'Left / Right' })).toHaveAttribute('aria-pressed', 'true');
-  fireEvent.click(screen.getByRole('button', { name: 'Upper / Lower' }));
+it('defaults to upper and lower zones, where either edge turns forward below the top third', () => {
   expect(loadCompanionPageTapLayout()).toBe('top-bottom');
-  settings.unmount();
   const { surface, body } = mountPagedArticle();
   chooseMode('Paged scroll');
   tap(body, 20, 600);
@@ -76,6 +72,20 @@ it('turns forward on either edge below the top third once upper and lower zones 
   tap(body, 355, 270);
   expect(surface.scrollTop).toBe(page);
   tap(body, 20, 100);
+  expect(surface.scrollTop).toBe(0);
+});
+
+it('goes back on the left edge at any height once left and right zones are chosen in settings', () => {
+  const settings = render(<CompanionPageTapSetting />);
+  expect(screen.getByRole('button', { name: 'Upper / Lower' })).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'Left / Right' }));
+  expect(loadCompanionPageTapLayout()).toBe('sides');
+  settings.unmount();
+  const { surface, body } = mountPagedArticle();
+  chooseMode('Paged scroll');
+  tap(body, 355, 100);
+  expect(surface.scrollTop).toBeGreaterThan(0);
+  tap(body, 20, 600);
   expect(surface.scrollTop).toBe(0);
 });
 
