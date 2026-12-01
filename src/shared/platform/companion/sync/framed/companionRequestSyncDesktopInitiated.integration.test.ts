@@ -57,7 +57,7 @@ beforeEach(async () => {
   phone.sqlite.prepare("UPDATE sync_groups SET workgroup_key = ? WHERE group_id = 'group'").run(secret);
   runtime.db = phone.db;
   runtime.files = createDesktopFramedSyncFiles(path.join(libraries.root, 'phone-files'));
-  route = await startPhoneRoute(runtime.files, { library_key: '/test-library', generation_id: 'generation' });
+  route = await startPhoneRoute(runtime.files, { library_key: '/test-library', generation_id: 'generation' }, ['source', 'target']);
 });
 
 afterEach(async () => {

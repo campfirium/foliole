@@ -35,7 +35,9 @@ vi.mock('../../src/shared/platform/companion/runtime/iosCompanionDatabaseBootstr
     if (!owners.has(databasePath)) {
       const session = createCompanionEditHistorySession(db as never);
       const run = (task: (db: unknown) => unknown) => task(session);
-      owners.set(databasePath, { databasePath, read: run, runWriter: run });
+      // Reads stay outside the writer session, so they cannot join a transaction another task opened.
+      const read = (task: (db: unknown) => unknown) => task(db);
+      owners.set(databasePath, { databasePath, read, runWriter: run });
     }
     return owners.get(databasePath);
   } };

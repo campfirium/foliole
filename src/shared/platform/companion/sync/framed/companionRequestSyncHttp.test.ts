@@ -9,6 +9,7 @@ import type { FramedSyncFilePort } from '../../../../../../lib/core/sync/framedS
 import { decodeRequestSyncInventory, iterateRequestSyncInventory } from '../../../../../../lib/core/sync/requestSyncInventoryWire.js';
 import { prepareRequestSyncWire, readRequestSyncWire } from '../../../../../../lib/core/sync/requestSyncWire.js';
 import type { NativeRequestSyncHttpRequest } from '../../../../../../lib/platform/nativeRequestSyncHttpContract.js';
+import { syncWireDeviceId } from '../../../../../../lib/platform/syncWireDeviceId.js';
 
 const native = vi.hoisted(() => ({ post: vi.fn(), sign: vi.fn(), cancel: vi.fn() }));
 vi.mock('../../../companionWorkspaceRuntimeRepository.js', () => ({ FolioleCompanionSync: {
@@ -56,7 +57,7 @@ it('signs the exact bounded file stream and authenticated endpoint identity, the
     const url = new URL(request.url);
     expect(signature.path_with_query).toBe(`${url.pathname}${url.search}`);
     expect(url.searchParams.get('initiator_library_epoch')).toBe('local-epoch');
-    expect(url.searchParams.get('responder_device_id')).toBe('peer');
+    expect(url.searchParams.get('responder_device_id')).toBe(syncWireDeviceId('peer'));
     await files.write(`${request.directory}/http-in-0`, bytes);
     return { response_chunk_count: 1, response_byte_length: bytes.length };
   });

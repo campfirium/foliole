@@ -57,7 +57,9 @@ it('runs isolated sync fixtures in bounded native fork workers', () => {
   expect(heavy.targets).toEqual([
     'electron/sync/desktopRequestSyncLargeOverwrite.integration.test.ts',
     'electron/sync/desktopFramedSyncCompleteInventory.integration.test.ts',
-    'electron/sync/desktopRequestSyncScale.integration.test.ts'
+    'electron/sync/desktopRequestSyncScale.integration.test.ts',
+    'electron/sync/syncEdgeLibrary.integration.test.ts',
+    'electron/sync/syncSimulator.integration.test.ts'
   ]);
   expect(heavy.workers).toBe(2);
   expect(parallel.every(({ label }) => label.startsWith('sync'))).toBe(true);

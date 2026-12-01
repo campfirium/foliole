@@ -51,7 +51,8 @@ export async function restoreFixture(members?: readonly FixtureMember[]) {
       peer.sqlite.prepare("INSERT OR REPLACE INTO companion_meta (key, value, updated_at) VALUES ('host_name', ?, 'now')").run(id);
       return peer;
     },
-    async close() { for (const peer of peers) peer.sqlite.close(); await rm(root, { recursive: true, force: true }); } };
+    async close() { for (const peer of peers) peer.sqlite.close(); // Windows can release a just-closed library file late; a connection left open still fails here.
+      await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } };
 }
 
 export class RestorePeer {
