@@ -26,12 +26,15 @@ vi.mock('./companionLanPayloads.js', async (importOriginal) => {
 });
 vi.mock('../../src/shared/platform/companion/runtime/iosCompanionDatabaseBootstrap.js', async () => {
   const { phoneRuntime } = await import('./syncDesktopRuntime.testSupport.js');
+  const { createCompanionEditHistorySession } = await import(
+    '../../src/shared/platform/companion/editing/companionEditHistorySession.js');
   // One owner per phone library, as one app has: writes check it did not change under them.
   const owners = new Map<string, object>();
   return { getIosCompanionDatabaseOwner: () => {
     const { db, databasePath } = phoneRuntime;
     if (!owners.has(databasePath)) {
-      const run = (task: (db: unknown) => unknown) => task(db);
+      const session = createCompanionEditHistorySession(db as never);
+      const run = (task: (db: unknown) => unknown) => task(session);
       owners.set(databasePath, { databasePath, read: run, runWriter: run });
     }
     return owners.get(databasePath);
@@ -45,7 +48,7 @@ vi.mock('../deviceAnchorStore.js', async (importOriginal) => {
 vi.mock('@capacitor/core', () => ({ Capacitor: { getPlatform: () => 'android', isNativePlatform: () => true }, registerPlugin: vi.fn(() => ({})) }));
 
 import {
-  mergedHighlightReachesAStampedPhone, phoneThatMovedAHighlightTakesItsMerge
+  highlightMadeOnTheOldTextReachesTheComputers, mergedHighlightReachesAStampedPhone, phoneThatMovedAHighlightTakesItsMerge
 } from './syncSimulatorAnchorScenarios.testSupport.js';
 import {
   cycleAfterThePreviousFolderWasTrashed, foldersMovedIntoEachOther, phoneAndComputerMoveIntoEachOther, threeFoldersMovedInACycle
@@ -170,6 +173,8 @@ it.each([true, false])('brings a merged highlight to a stamped phone, phone edit
     world => mergedHighlightReachesAStampedPhone(world, phoneFirst)));
 it('brings a merged highlight to a phone that moved it', SCENARIO,
   scenario(phoneThatMovedAHighlightTakesItsMerge));
+it('places a highlight made on the old text of its topic on every device', SCENARIO,
+  scenario(highlightMadeOnTheOldTextReachesTheComputers));
 it.each([[true, 0], [false, 0], [true, 5 * 60_000], [true, -5 * 60_000]])(
   'brings a merged phone along with an overwrite soon after, synced first %s, clock off %i ms', SCENARIO,
   (syncedFirst, skewMs) => withWorld(0, next => { ids.next = next; },

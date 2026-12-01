@@ -6,7 +6,8 @@ import { hashTextBody } from '../database/textBodyHash.js';
 
 import type { DbPort } from './dbPort.js';
 import { canStageFreshDeletionHistory } from './requestSyncNewDeletedHistory.js';
-import type { SyncNodeAnchorRepairRecord, SyncNodeAnchorUnmappedRecord } from './syncNodeAnchorRepair.js';
+import { repairStaleAnchorsOfAppliedChildren, type SyncNodeAnchorRepairRecord,
+  type SyncNodeAnchorUnmappedRecord } from './syncNodeAnchorRepair.js';
 import { applyIncomingRecord, loadLocalNodeSyncState } from './syncNodeApplyProjection.js';
 import { decideIncomingNodeApply, latestBranchHeadRecords, orderNodesForApply, type SyncNodeApplyOperation } from './syncNodeApplyRules.js';
 import { toSyncNodeConflictRecord } from './syncNodeConflictRecord.js';
@@ -136,10 +137,21 @@ export async function applySyncNodeSourceWithDbPort<M extends SyncNodeRecordMeta
     await applyPreparedNodeGroups(tx, ordered, history, options, result, applyRecords);
     assertLocalRestoreApplied(options.operation, result.appliedIds.length, ordered.length);
     if (result.appliedIds.length > 0) {
+      await repairAppliedChildAnchors(tx, result);
       result.workspaceScopeExpanded = await pruneLearningRowsOrDefer(tx, options.visibilityPruning);
     }
   });
   return result;
+}
+
+/** After the whole batch, so a parent arriving beside its child is already in place. */
+async function repairAppliedChildAnchors<M extends SyncNodeRecordMetadata>(tx: DbPort, result: ApplySyncNodeSourceResult<M>) {
+  // A node in conflict is resolved next, and its resolution must not find it already changed here.
+  const conflicted = new Set(result.conflictNodes.map(metadata => metadata.object_id));
+  const { repaired, unmapped } = await repairStaleAnchorsOfAppliedChildren({
+    nodeIds: result.appliedIds.filter(id => !conflicted.has(id)), port: tx });
+  result.anchorRepairRecords.push(...repaired);
+  result.unmappedAnchorRecords.push(...unmapped);
 }
 
 function emptyNodeApplyResult<M extends SyncNodeRecordMetadata>(): ApplySyncNodeSourceResult<M> {

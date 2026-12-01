@@ -1,8 +1,11 @@
 // Fixed sequences about highlights and clozes. Each states what must hold.
 import { expect } from 'vitest';
 
+import { persistCompanionSelectionAnnotation } from '../../src/companion/companionSelectionAnnotationActions.js';
+
 import { actionsFor } from './syncSimulatorActions.testSupport.js';
 import { brokenInvariants } from './syncSimulatorInvariants.testSupport.js';
+import { onDevice } from './syncSimulatorMembers.testSupport.js';
 import { settleAll, simRound } from './syncSimulatorRounds.testSupport.js';
 import { node } from './syncSimulatorScenarios.testSupport.js';
 import type { SimDevice, SimWorld } from './syncSimulatorWorld.testSupport.js';
@@ -50,4 +53,33 @@ export async function phoneThatMovedAHighlightTakesItsMerge(world: SimWorld) {
   await edit(world, source, 'sim-a1', 'first\nBody of sim-a1');
   await settleOnOneHighlight(world);
   expect(from(source)).toBe('first\n'.length);
+}
+
+/**
+ * The phone highlights a word of a topic while a computer adds a line before it. The computers receive a highlight
+ * placed on the text they have just replaced, and the topic itself does not change for them again.
+ */
+export async function highlightMadeOnTheOldTextReachesTheComputers(world: SimWorld) {
+  const [source, , phone] = world.devices as [SimDevice, SimDevice, SimDevice];
+  world.at(phone);
+  const made = await onDevice(phone, () => persistCompanionSelectionAnnotation({
+    deviceId: phone.id, kind: 'highlight', snapshot: { nodeOrder: [], nodesById: {}, trashedNodeIds: [] } as never,
+    payload: { anchorId: 'sim-h9-anchor', clozeContent: '', parentNodeId: 'sim-a1', selectionText: 'Body',
+      entries: [{ locator: { from: 0, to: 4, originalText: 'Body' } }] }
+  }));
+  await edit(world, source, 'sim-a1', 'first\nBody of sim-a1');
+  await settleAll(world);
+  const places = world.members.map(device => JSON.parse((device.peer.sqlite.prepare('SELECT anchor_link FROM nodes WHERE id = ?')
+      .pluck().get(made!.nodeId)) as string).locator.from);
+  expect(places).toEqual(world.members.map(() => 'first\n'.length));
+  expect(brokenInvariants(world)).toEqual([]);
+  // The computers' repairs must not keep answering each other.
+  const versions = () => world.members.map(device => device.peer.sqlite
+    .prepare('SELECT version_id FROM node_sync_versions WHERE object_id = ? ORDER BY version_id').pluck().all(made!.nodeId));
+  const settled = versions();
+  await settleAll(world, true);
+  await settleAll(world, true);
+  expect(versions()).toEqual(settled);
+  expect(world.members.filter(device => device.desktop && device.peer.sqlite
+    .prepare('SELECT 1 FROM nodes WHERE sync_dirty = 1 AND id = ?').get(made!.nodeId))).toEqual([]);
 }
