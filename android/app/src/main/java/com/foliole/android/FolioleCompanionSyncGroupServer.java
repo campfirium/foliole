@@ -82,7 +82,7 @@ final class FolioleCompanionSyncGroupServer {
             .put("group_id", group.getString("group_id"))
             .put("group_tag", config.getString("group_tag"))
             .put("protocol", config.getJSONObject("protocol"))
-            .put("provider_device_id", config.getString("device_id"))
+            .put("provider_device_id", FolioleSyncDeviceAlias.wireId(config.getString("device_id")))
             .put("provider_device_name", config.getString("device_name"))
             .put("provider_platform", config.getString("platform"))
             .put("runtime_instance_id", config.getString("runtime_instance_id")));
@@ -109,11 +109,11 @@ final class FolioleCompanionSyncGroupServer {
     }
 
     private void memberState(FolioleCompanionHttpRequest request, java.io.OutputStream output) throws Exception {
-        String peer = auth.authenticate(request, true);
+        String peer = auth.authenticate(request, true).wireDeviceId;
         auth.update(peer, null);
         JSONObject incoming = new JSONObject(decryptRequest(request));
         JSONObject applied = dataBridge.request("apply_member_state", new JSONObject()
-            .put("authenticated_device_id", peer).put("state", incoming));
+            .put("device_alias", peer).put("state", incoming));
         auth.update(peer, applied);
         workgroupJson(request, output, 200, applied.getJSONObject("state"));
         stateChanged.run();

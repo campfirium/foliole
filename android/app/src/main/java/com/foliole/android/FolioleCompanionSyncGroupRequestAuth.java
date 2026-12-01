@@ -12,7 +12,18 @@ import java.util.concurrent.Callable;
 final class FolioleCompanionSyncGroupRequestAuth {
     private FolioleCompanionSyncGroupRequestAuth() {}
 
-    static String authenticate(
+    /** The signed wire ID and, once the group names a device for it, that device's identity. */
+    static final class Peer {
+        final String wireDeviceId;
+        final String deviceId;
+
+        Peer(String wireDeviceId, String deviceId) {
+            this.wireDeviceId = wireDeviceId;
+            this.deviceId = deviceId;
+        }
+    }
+
+    static Peer authenticate(
         Context context,
         FolioleCompanionHttpRequest request,
         String groupId,
@@ -24,7 +35,7 @@ final class FolioleCompanionSyncGroupRequestAuth {
             bridge, allowUnknownDevice);
     }
 
-    static String authenticate(
+    static Peer authenticate(
         Context context,
         FolioleCompanionHttpRequest request,
         String groupId,
@@ -48,15 +59,17 @@ final class FolioleCompanionSyncGroupRequestAuth {
         if (!MessageDigest.isEqual(expected.getBytes(StandardCharsets.US_ASCII), signature.getBytes(StandardCharsets.US_ASCII))) {
             throw new SecurityException("invalid_signature");
         }
+        String identity = null;
         if (!allowUnknownDevice) {
             JSONObject verified = bridge.request("verify_device", new org.json.JSONObject()
-                .put("group_id", groupId).put("device_id", deviceId));
+                .put("group_id", groupId).put("device_alias", deviceId));
             if (!verified.optBoolean("active")) throw new SecurityException("sync_group_device_not_active");
+            identity = verified.getString("device_identity_key");
         }
         // The signature does not cover X-Device-Id, so the ledger key must not contain it.
         FolioleCompanionNonceLedger.consume(
             context.getSharedPreferences("foliole_workgroup_request_nonces", Context.MODE_PRIVATE),
             groupId + ":" + timestamp + ":" + nonce, timestampMs, "expired_timestamp", "replayed_nonce");
-        return deviceId;
+        return new Peer(deviceId, identity);
     }
 }

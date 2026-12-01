@@ -20,7 +20,7 @@ final class FolioleSyncGroupProviderDataPlaneTests: XCTestCase {
         let bridge = ActiveDeviceBridge()
         XCTAssertEqual(try FolioleCompanionSyncGroupWorkgroup.authenticate(
             request, groupId: "group-a", workgroupKey: key, dataBridge: bridge
-        ), "device-b")
+        ).deviceId, "device-b")
         XCTAssertThrowsError(try FolioleCompanionSyncGroupWorkgroup.authenticate(
             request, groupId: "group-a", workgroupKey: key, dataBridge: bridge
         ))
@@ -36,13 +36,13 @@ final class FolioleSyncGroupProviderDataPlaneTests: XCTestCase {
         let signature = HMAC<SHA256>.authenticationCode(
             for: Data(canonical.utf8), using: SymmetricKey(data: Data(key.utf8))
         ).map { String(format: "%02x", $0) }.joined()
-        func authenticate(as deviceId: String) throws -> String {
+        func authenticate(as deviceId: String) throws -> String? {
             let request = FolioleCompanionHttpMessage(body: [:], bodyData: Data(), headers: [
                 "x-device-id": deviceId, "x-nonce": nonce, "x-signature": signature,
                 "x-sync-group-id": "group-a", "x-timestamp": timestamp
             ], method: "POST", path: path)
             return try FolioleCompanionSyncGroupWorkgroup.authenticate(
-                request, groupId: "group-a", workgroupKey: key, dataBridge: EveryDeviceActiveBridge())
+                request, groupId: "group-a", workgroupKey: key, dataBridge: EveryDeviceActiveBridge()).deviceId
         }
         XCTAssertEqual(try authenticate(as: "device-b"), "device-b")
         XCTAssertThrowsError(try authenticate(as: "device-c")) {
@@ -91,7 +91,7 @@ final class FolioleSyncGroupProviderDataPlaneTests: XCTestCase {
 
         XCTAssertEqual(try FolioleCompanionSyncGroupWorkgroup.authenticate(
             request, groupId: "group-a", workgroupKey: key, dataBridge: ActiveDeviceBridge()
-        ), "device-b")
+        ).deviceId, "device-b")
     }
 
     func testRetiredIdentityRoutesDoNotAllowLargeBodies() throws {
@@ -110,8 +110,8 @@ private struct ActiveDeviceBridge: FolioleCompanionSyncGroupDataRequesting {
     func request(_ operation: String, _ payload: [String: Any]) throws -> [String: Any] {
         XCTAssertEqual(operation, "verify_device")
         XCTAssertEqual(payload["group_id"] as? String, "group-a")
-        XCTAssertEqual(payload["device_id"] as? String, "device-b")
-        return ["active": true]
+        XCTAssertEqual(payload["device_alias"] as? String, "device-b")
+        return ["active": true, "device_identity_key": "device-b"]
     }
 }
 
@@ -135,19 +135,21 @@ private struct SignedRequest {
         ], method: "POST", path: path)
     }
 
-    func authenticate(dataBridge: FolioleCompanionSyncGroupDataRequesting) throws -> String {
+    func authenticate(dataBridge: FolioleCompanionSyncGroupDataRequesting) throws -> String? {
         try FolioleCompanionSyncGroupWorkgroup.authenticate(
-            message, groupId: "group-a", workgroupKey: key, dataBridge: dataBridge)
+            message, groupId: "group-a", workgroupKey: key, dataBridge: dataBridge).deviceId
     }
 }
 
 private struct SlowActiveBridge: FolioleCompanionSyncGroupDataRequesting {
     func request(_ operation: String, _ payload: [String: Any]) throws -> [String: Any] {
         Thread.sleep(forTimeInterval: 2)
-        return ["active": true]
+        return ["active": true, "device_identity_key": "device-b"]
     }
 }
 
 private struct EveryDeviceActiveBridge: FolioleCompanionSyncGroupDataRequesting {
-    func request(_ operation: String, _ payload: [String: Any]) throws -> [String: Any] { ["active": true] }
+    func request(_ operation: String, _ payload: [String: Any]) throws -> [String: Any] {
+        ["active": true, "device_identity_key": payload["device_alias"] as Any]
+    }
 }

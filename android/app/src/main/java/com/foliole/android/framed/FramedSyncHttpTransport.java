@@ -1,5 +1,7 @@
 package com.foliole.android.framed;
 
+import com.foliole.android.FolioleSyncDeviceAlias;
+
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -192,7 +194,7 @@ public final class FramedSyncHttpTransport {
             contentType.split(";", 2)[0].trim().toLowerCase(Locale.ROOT))) {
             throw new SecurityException("framed_sync_response_content_type_invalid");
         }
-        if (!expectedDeviceId.equals(connection.getHeaderField("X-Foliole-Device-Id")) ||
+        if (!FolioleSyncDeviceAlias.wireId(expectedDeviceId).equals(connection.getHeaderField("X-Foliole-Device-Id")) ||
             !expectedLibraryEpoch.equals(connection.getHeaderField("X-Foliole-Library-Epoch"))) {
             throw new SecurityException("framed_sync_response_identity_mismatch");
         }

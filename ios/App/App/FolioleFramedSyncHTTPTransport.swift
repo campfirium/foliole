@@ -77,7 +77,7 @@ enum FolioleFramedSyncHTTPTransport {
         guard mediaType == contentType else {
             throw FolioleFramedSyncValidationError("framed_sync_response_content_type_invalid")
         }
-        guard response.value(forHTTPHeaderField: "X-Foliole-Device-Id") == expectedDeviceID,
+        guard response.value(forHTTPHeaderField: "X-Foliole-Device-Id") == FolioleSyncDeviceAlias.wireId(expectedDeviceID),
               response.value(forHTTPHeaderField: "X-Foliole-Library-Epoch") == expectedLibraryEpoch else {
             throw FolioleFramedSyncValidationError("framed_sync_response_identity_mismatch")
         }

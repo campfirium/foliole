@@ -19,8 +19,11 @@ final class FolioleCompanionSyncGroupSessionAuth {
         this.bridge = bridge;
     }
 
-    String authenticate(FolioleCompanionHttpRequest request) throws Exception {
-        String peer = authenticate(request, false);
+    FolioleCompanionSyncGroupRequestAuth.Peer authenticate(FolioleCompanionHttpRequest request)
+        throws Exception {
+        FolioleCompanionSyncGroupRequestAuth.Peer authenticated = authenticate(request, false);
+        // Approvals are keyed by the wire ID, which member state also knows before the device is.
+        String peer = authenticated.wireDeviceId;
         String approvedRestore = ready.get(peer);
         if (approvedRestore == null) throw new SecurityException("sync_group_member_state_required");
         JSONObject current = bridge.request("load_member_state", new JSONObject());
@@ -33,10 +36,11 @@ final class FolioleCompanionSyncGroupSessionAuth {
             ready.remove(peer);
             throw new SecurityException("sync_group_member_state_required");
         }
-        return peer;
+        return authenticated;
     }
 
-    String authenticate(FolioleCompanionHttpRequest request, boolean allowUnknown)
+    FolioleCompanionSyncGroupRequestAuth.Peer authenticate(
+        FolioleCompanionHttpRequest request, boolean allowUnknown)
         throws Exception {
         return FolioleCompanionSyncGroupRequestAuth.authenticate(
             context, request, groupId, bridge, allowUnknown);

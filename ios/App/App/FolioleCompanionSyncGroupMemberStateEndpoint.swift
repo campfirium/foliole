@@ -19,7 +19,7 @@ enum FolioleCompanionSyncGroupMemberStateEndpoint {
             request, groupId: groupId, workgroupKey: workgroupKey,
             dataBridge: bridge, allowUnknownDevice: true
         )
-        return try apply(request, peer: peer, bridge: bridge, groupTag: groupTag, workgroupKey: workgroupKey)
+        return try apply(request, peer: peer.wireDeviceId, bridge: bridge, groupTag: groupTag, workgroupKey: workgroupKey)
     }
 
     static func apply(_ request: FolioleCompanionHttpMessage, peer: String,
@@ -31,7 +31,7 @@ enum FolioleCompanionSyncGroupMemberStateEndpoint {
             throw invalid("sync_group_member_state_invalid")
         }
         let applied = try bridge.request("apply_member_state", [
-            "authenticated_device_id": peer, "state": state
+            "device_alias": peer, "state": state
         ])
         guard let responseState = applied["state"] as? [String: Any] else {
             throw invalid("sync_group_member_state_invalid")

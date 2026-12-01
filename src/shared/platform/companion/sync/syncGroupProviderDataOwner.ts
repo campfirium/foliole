@@ -4,8 +4,10 @@ import type { DbPort, DbRow } from '../../../../../lib/core/sync/dbPort';
 import { assertSyncGroupJoinAdmission } from '../../../../../lib/core/sync/syncGroupJoinAdmission';
 import { COMPANION_SYNC_GROUP_DATA_CONTRACT as CONTRACT,
   type CompanionSyncGroupDataRequest } from '../../../../../lib/platform/companionSyncGroupDataContract';
+import { resolveSyncDeviceAlias } from '../../../../../lib/platform/syncDeviceAlias';
 import { parseSyncGroupMemberState } from '../../../../../lib/platform/syncGroupMemberStateContract';
 import { createSyncGroupDeviceIdentity } from '../../../../../lib/platform/syncGroupUnifiedContract';
+import { syncWireDeviceId } from '../../../../../lib/platform/syncWireDeviceId';
 import { runCompanionSyncWriterTask } from '../../companionSyncWriterQueue';
 import { FolioleCompanionSync } from '../../companionWorkspaceRuntimeRepository';
 import { getIosCompanionDatabaseOwner } from '../runtime/iosCompanionDatabaseBootstrap';
@@ -58,7 +60,11 @@ function dispatch(operation: string, payload: Record<string, unknown>) {
   });
   if (operation === CONTRACT.operations.applyMemberState) {
     const state = parseSyncGroupMemberState(payload.state);
-    return applyCompanionSyncGroupMemberState(state, requiredText(payload.authenticated_device_id)).then(async result => {
+    // The host verified the signature under a wire ID; the body names the identity that must produce it.
+    if (syncWireDeviceId(state.sender_device_identity_key) !== requiredText(payload.device_alias)) {
+      return Promise.reject(new Error('sync_group_member_state_identity_mismatch'));
+    }
+    return applyCompanionSyncGroupMemberState(state, state.sender_device_identity_key).then(async result => {
       rememberCompanionRequestSyncProviderState(state, result);
       if (result.normal_sync_ready && !result.local_exited) await collectCompanionSyncHistory(state.group_id);
       return result;
@@ -106,19 +112,22 @@ async function registerDevice(payload: Record<string, unknown>) {
 
 async function verifyDevice(payload: Record<string, unknown>) {
   const groupId = requiredText(payload.group_id);
-  const deviceId = requiredText(payload.device_id);
+  const wireDeviceId = requiredText(payload.device_alias);
   return getIosCompanionDatabaseOwner().read(async (db) => {
-    const row = (await db.query<DbRow>(
-      `SELECT d.device_name FROM sync_group_devices d
-       WHERE d.group_id = ? AND d.device_identity_key = ? AND d.state = 'active'
-         AND NOT EXISTS (
+    // Every row is scanned whatever its state, so two devices behind one wire ID are refused.
+    const rows = await db.query<DbRow & { device_identity_key: string; usable: number }>(
+      `SELECT d.device_identity_key, d.device_name, d.state = 'active' AND NOT EXISTS (
            SELECT 1 FROM sync_group_removal_decisions r
            WHERE r.group_id = d.group_id AND r.target_device_identity_key = d.device_identity_key
              AND r.superseded_at IS NULL
-         ) LIMIT 1`,
-      [groupId, deviceId]
-    ))[0];
-    return { active: Boolean(row), ...(row ? { device_name: requiredText(row.device_name) } : {}) };
+         ) AS usable
+       FROM sync_group_devices d WHERE d.group_id = ?`,
+      [groupId]
+    );
+    const row = resolveSyncDeviceAlias(rows, wireDeviceId, syncWireDeviceId);
+    return row?.usable
+      ? { active: true, device_identity_key: row.device_identity_key, device_name: requiredText(row.device_name) }
+      : { active: false };
   });
 }
 

@@ -5,10 +5,18 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
 /** Wire stand-in for a device identity key; mirrors lib/platform/syncDeviceAlias.ts. */
-final class FolioleSyncDeviceAlias {
+public final class FolioleSyncDeviceAlias {
     private static final String DOMAIN = "foliole-sync-device-alias-v1\n";
 
     private FolioleSyncDeviceAlias() {}
+
+    /**
+     * The only switch point for the device ID this host puts on the wire.
+     * Protocol 39 sends the identity key itself; callers keep full identities on both sides of it.
+     */
+    public static String wireId(String identityKey) {
+        return identityKey;
+    }
 
     static String of(String identityKey) {
         if (identityKey == null || identityKey.isEmpty()) {

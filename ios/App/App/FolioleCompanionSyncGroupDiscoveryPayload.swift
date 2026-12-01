@@ -3,6 +3,9 @@ import Foundation
 enum FolioleCompanionSyncGroupDiscoveryPayload {
     static func make(_ discovery: [String: Any]) -> [String: Any] {
         var result = discovery
+        if let identity = discovery["provider_device_id"] as? String {
+            result["provider_device_id"] = FolioleSyncDeviceAlias.wireId(identity)
+        }
         result["protocol"] = [
             "version": discovery["protocol_version"] as Any,
             "min_supported_version": discovery["protocol_min_version"] as Any,

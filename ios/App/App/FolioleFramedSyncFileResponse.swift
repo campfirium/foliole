@@ -15,7 +15,7 @@ enum FolioleFramedSyncFileResponse {
         let input = try FileHandle(forReadingFrom: url)
         let headers = "HTTP/1.1 200 OK\r\n" +
             "Content-Type: \(FolioleFramedSyncHTTPTransport.contentType)\r\n" +
-            "X-Foliole-Device-Id: \(deviceID)\r\nX-Foliole-Library-Epoch: \(epoch)\r\n" +
+            "X-Foliole-Device-Id: \(FolioleSyncDeviceAlias.wireId(deviceID))\r\nX-Foliole-Library-Epoch: \(epoch)\r\n" +
             "Content-Length: \(length)\r\nConnection: close\r\n\r\n"
         let cancellation = FolioleFramedSyncPayloadWorker.currentCancellation
         Task {

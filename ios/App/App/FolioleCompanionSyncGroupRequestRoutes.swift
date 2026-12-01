@@ -54,7 +54,7 @@ extension FolioleCompanionSyncGroupJoinServer {
         bridge: FolioleCompanionSyncGroupDataRequesting) throws -> FolioleCompanionSyncGroupMemberStateEndpoint.Accepted {
         let peer = try FolioleCompanionSyncGroupWorkgroup.authenticate(request,
             groupId: provider.groupId, workgroupKey: provider.workgroupKey,
-            dataBridge: bridge, allowUnknownDevice: true)
+            dataBridge: bridge, allowUnknownDevice: true).wireDeviceId
         do {
             let accepted = try FolioleCompanionSyncGroupMemberStateEndpoint.apply(request, peer: peer,
                 bridge: bridge, groupTag: Self.requiredDiscovery(discovery, "group_tag"),
@@ -68,7 +68,8 @@ extension FolioleCompanionSyncGroupJoinServer {
         }
     }
 
-    func authenticate(_ request: FolioleCompanionHttpMessage, bridge: FolioleCompanionSyncGroupDataRequesting? = nil) throws -> String {
+    func authenticate(_ request: FolioleCompanionHttpMessage, bridge: FolioleCompanionSyncGroupDataRequesting? = nil) throws
+        -> FolioleCompanionSyncGroupWorkgroup.Peer {
         guard let dataBridge = bridge ?? dataBridge else { throw Self.invalid("sync_group_data_owner_unavailable") }
         let peer = try FolioleCompanionSyncGroupWorkgroup.authenticate(
             request,
@@ -76,14 +77,14 @@ extension FolioleCompanionSyncGroupJoinServer {
             workgroupKey: provider.workgroupKey,
             dataBridge: dataBridge
         )
-        guard let approvedRestore = memberStateReady[peer] else {
+        guard let approvedRestore = memberStateReady[peer.wireDeviceId] else {
             throw Self.invalid("sync_group_member_state_required")
         }
         let current = try dataBridge.request("load_member_state", [:])
         let restore = current["restore"] as? [String: Any]
         guard restore == nil || restore?["applied"] as? Bool == true,
               approvedRestore == FolioleCompanionSyncGroupMemberStateEndpoint.restoreId(current) else {
-            memberStateReady.removeValue(forKey: peer)
+            memberStateReady.removeValue(forKey: peer.wireDeviceId)
             throw Self.invalid("sync_group_member_state_required")
         }
         return peer

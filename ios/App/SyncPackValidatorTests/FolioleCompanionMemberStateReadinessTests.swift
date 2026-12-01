@@ -15,7 +15,7 @@ final class FolioleCompanionMemberStateReadinessTests: XCTestCase {
         ], provider: provider, stateChanged: {})
         let bridge = ReadinessBridge()
         _ = try server.acceptMemberState(memberRequest(), bridge: bridge)
-        XCTAssertEqual(try server.authenticate(framedRequest(), bridge: bridge), "device-b")
+        XCTAssertEqual(try server.authenticate(framedRequest(), bridge: bridge).wireDeviceId, "device-b")
         bridge.reject = true
         XCTAssertThrowsError(try server.acceptMemberState(memberRequest(), bridge: bridge))
         XCTAssertNil(server.memberStateReady["device-b"])
@@ -58,7 +58,7 @@ private final class ReadinessBridge: FolioleCompanionSyncGroupDataRequesting {
     var reject = false
     func request(_ operation: String, _ payload: [String: Any]) throws -> [String: Any] {
         switch operation {
-        case "verify_device": return ["active": true]
+        case "verify_device": return ["active": true, "device_identity_key": "device-b"]
         case "load_member_state": return [:]
         case "apply_member_state":
             if reject { throw NSError(domain: "incompatible", code: 1) }

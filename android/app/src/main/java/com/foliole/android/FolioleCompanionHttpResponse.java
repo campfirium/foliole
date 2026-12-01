@@ -88,7 +88,7 @@ final class FolioleCompanionHttpResponse {
         throws Exception {
         String headers = "HTTP/1.1 200 OK\r\n" +
             "Content-Type: application/vnd.foliole.framed-sync\r\n" +
-            "X-Foliole-Device-Id: " + deviceId + "\r\n" +
+            "X-Foliole-Device-Id: " + FolioleSyncDeviceAlias.wireId(deviceId) + "\r\n" +
             "X-Foliole-Library-Epoch: " + epoch + "\r\n" +
             "Content-Length: " + length + "\r\nConnection: close\r\n\r\n";
         output.write(headers.getBytes(StandardCharsets.US_ASCII));

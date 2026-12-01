@@ -106,7 +106,7 @@ final class FolioleCompanionHttpRequestReaderTests: XCTestCase {
         XCTAssertEqual(try request?.rawBodyDigest(), digest)
         XCTAssertEqual(try request?.bodyPrefix(96), chunk.prefix(96))
         XCTAssertEqual(try FolioleCompanionSyncGroupWorkgroup.authenticate(
-            XCTUnwrap(request), groupId: "group", workgroupKey: key, dataBridge: DeviceBridge()), "device")
+            XCTUnwrap(request), groupId: "group", workgroupKey: key, dataBridge: DeviceBridge()).deviceId, "device")
         var bad = try XCTUnwrap(request)
         bad = FolioleCompanionHttpMessage(body: bad.body, bodyData: bad.bodyData,
             headers: bad.headers.merging(["x-signature": String(repeating: "0", count: 64)]) { _, new in new },
@@ -155,5 +155,7 @@ final class FolioleCompanionHttpRequestReaderTests: XCTestCase {
 }
 
 private struct DeviceBridge: FolioleCompanionSyncGroupDataRequesting {
-    func request(_ operation: String, _ payload: [String: Any]) throws -> [String: Any] { ["active": true] }
+    func request(_ operation: String, _ payload: [String: Any]) throws -> [String: Any] {
+        ["active": true, "device_identity_key": "device"]
+    }
 }

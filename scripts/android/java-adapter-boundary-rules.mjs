@@ -87,6 +87,7 @@ export const CLASSIFICATIONS = {
       'FolioleCompanionSyncGroupProvider.java',
       'FolioleCompanionSyncGroupRequestAuth.java',
       'FolioleCompanionSyncGroupSigning.java',
+      'FolioleSyncDeviceAlias.java',
       'FolioleCompanionSyncScreenAwake.java',
       'FolioleCompanionSyncBackgroundService.java',
       'FolioleCompanionSyncBackgroundWork.java',

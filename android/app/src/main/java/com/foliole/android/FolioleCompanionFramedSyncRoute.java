@@ -23,7 +23,7 @@ final class FolioleCompanionFramedSyncRoute {
         FolioleCompanionSyncGroupDataBridge bridge,
         FolioleCompanionHttpRequest request,
         OutputStream output,
-        String authenticatedPeer,
+        FolioleCompanionSyncGroupRequestAuth.Peer authenticatedPeer,
         File requestDirectory
     ) throws Exception {
         if (!contentType(request)) {
@@ -37,15 +37,18 @@ final class FolioleCompanionFramedSyncRoute {
         String localEpoch = required(
             bridge.request("load_member_state", new JSONObject(), budget).optString("library_epoch", null));
         Map<String, String> identity = identity(request.path);
-        if (!authenticatedPeer.equals(identity.get("initiator_device_id"))) {
+        if (!authenticatedPeer.wireDeviceId.equals(identity.get("initiator_device_id"))) {
             throw new SecurityException("framed_sync_initiator_identity_mismatch");
         }
-        if (!localDeviceId.equals(identity.get("responder_device_id")) ||
+        if (!FolioleSyncDeviceAlias.wireId(localDeviceId).equals(identity.get("responder_device_id")) ||
             !localEpoch.equals(identity.get("responder_library_epoch"))) {
             FolioleCompanionHttpResponse.json(
                 output, 409, new JSONObject().put("error", "framed_sync_responder_identity_mismatch"));
             return;
         }
+        // Everything behind this route works with full identities.
+        identity.put("initiator_device_id", authenticatedPeer.deviceId);
+        identity.put("responder_device_id", localDeviceId);
         if (!identity.containsKey("request")) {
             FolioleCompanionHttpResponse.json(output, 410, new JSONObject().put("error", "request_sync_required"));
             return;

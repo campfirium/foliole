@@ -30,7 +30,7 @@ extension FolioleCompanionSyncPlugin {
             bodyHash: try value("bodyHash"), endpointUrl: try value("endpointUrl"), groupId: groupId,
             method: try value("method").uppercased(), nonce: try value("nonce"),
             path: try value("pathWithQuery"), timestamp: try value("timestamp"),
-            deviceId: deviceId, workgroupKey: workgroupKey
+            deviceId: FolioleSyncDeviceAlias.wireId(deviceId), workgroupKey: workgroupKey
         )
     }
 }

@@ -142,20 +142,20 @@ final class FolioleCompanionSyncGroupJoinServer {
         let dataBridge = FolioleFramedSyncOwnedBridge(bridge: rawBridge, owner: owner)
         let peer = try authenticate(request, bridge: dataBridge)
         let initiator = try framedIdentity(request, "initiator_device_id")
-        guard initiator == peer else { throw Self.invalid("framed_sync_initiator_identity_mismatch") }
+        guard initiator == peer.wireDeviceId, let initiatorDevice = peer.deviceId else { throw Self.invalid("framed_sync_initiator_identity_mismatch") }
         let initiatorEpoch = try framedIdentity(request, "initiator_library_epoch")
         let responder = try framedIdentity(request, "responder_device_id")
         let responderEpoch = try framedIdentity(request, "responder_library_epoch")
         let localDevice = try Self.requiredDiscovery(discovery, "provider_device_id")
         let memberState = try dataBridge.request("load_member_state", [:])
         guard let localEpoch = memberState["library_epoch"] as? String, !localEpoch.isEmpty,
-              responder == localDevice, responderEpoch == localEpoch else {
+              responder == FolioleSyncDeviceAlias.wireId(localDevice), responderEpoch == localEpoch else {
             return try send(connection, 409, ["error": "framed_sync_responder_identity_mismatch"])
         }
         if let mode = Self.query(request.path, "request") {
             return try respondRequestSync(connection, request, mode: mode, context: [
-                "group_id": provider.groupId, "initiator_device_id": initiator,
-                "initiator_library_epoch": initiatorEpoch, "responder_device_id": responder,
+                "group_id": provider.groupId, "initiator_device_id": initiatorDevice,
+                "initiator_library_epoch": initiatorEpoch, "responder_device_id": localDevice,
                 "responder_library_epoch": responderEpoch
             ], bridge: dataBridge, owner: owner)
         }

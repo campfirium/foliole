@@ -38,7 +38,7 @@ it('authenticates provider reads with the group key and an active Device fact', 
 it('routes inventory and objects through the authenticated request boundary', async () => {
   const route = await readJava('FolioleCompanionFramedSyncRoute.java');
   const respond = await readJava('FolioleRequestSyncRoute.java');
-  expect(route).toContain('authenticatedPeer.equals(identity.get("initiator_device_id"))');
+  expect(route).toContain('authenticatedPeer.wireDeviceId.equals(identity.get("initiator_device_id"))');
   expect(route).toContain('framed_sync_responder_identity_mismatch');
   expect(route).toContain('request_sync_required');
   expect(route).toContain('request.signatureBodySha256()');

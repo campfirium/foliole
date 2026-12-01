@@ -24,7 +24,7 @@ final class FolioleCompanionSyncGroupSigning {
         String body = call.getString("body");
         if (body != null) {
             JSONObject headers = new JSONObject().put("X-Sync-Group-Id", groupId)
-                .put("X-Device-Id", credential.deviceId);
+                .put("X-Device-Id", FolioleSyncDeviceAlias.wireId(credential.deviceId));
             FolioleCompanionWorkgroupHttp.PreparedRequest prepared = FolioleCompanionWorkgroupHttp.prepareWithKey(
                 context, endpointUrl + path, method, headers, body, credential.workgroupKey);
             return new JSObject().put("body", prepared.body).put("headers", prepared.headers);
@@ -34,7 +34,7 @@ final class FolioleCompanionSyncGroupSigning {
         String bodyHash = required(call, "body_hash");
         String canonical = method.toUpperCase() + "\n" + path + "\n" + timestamp + "\n" + nonce + "\n" + bodyHash;
         return new JSObject().put("headers", new JSONObject()
-            .put("X-Device-Id", credential.deviceId)
+            .put("X-Device-Id", FolioleSyncDeviceAlias.wireId(credential.deviceId))
             .put("X-Nonce", nonce)
             .put("X-Signature", FolioleCompanionSyncGroupHmac.sign(credential.workgroupKey, canonical))
             .put("X-Timestamp", timestamp));
@@ -50,7 +50,7 @@ final class FolioleCompanionSyncGroupSigning {
         String nonce = UUID.randomUUID().toString();
         String canonical = "POST\n" + path + "\n" + timestamp + "\n" + nonce + "\n" + bodySha256;
         Map<String, String> headers = new LinkedHashMap<>();
-        headers.put("X-Device-Id", credential.deviceId);
+        headers.put("X-Device-Id", FolioleSyncDeviceAlias.wireId(credential.deviceId));
         headers.put("X-Nonce", nonce);
         headers.put("X-Signature", FolioleCompanionSyncGroupHmac.sign(credential.workgroupKey, canonical));
         headers.put("X-Timestamp", timestamp);

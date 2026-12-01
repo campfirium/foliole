@@ -100,7 +100,7 @@ public final class FolioleCompanionSyncGroupRequestAuthTest {
         FolioleCompanionHttpRequest request = FolioleCompanionHttpRequest.read(
             new ByteArrayInputStream(wire.getBytes(StandardCharsets.US_ASCII)));
         return FolioleCompanionSyncGroupRequestAuth.authenticate(
-            context, request, "group", workgroupKey, null, true);
+            context, request, "group", workgroupKey, null, true).wireDeviceId;
     }
 
     private static final class PreferencesContext extends ContextWrapper {

@@ -12,10 +12,16 @@ enum FolioleCompanionSyncGroupWorkgroup {
     private static let clockWindow: TimeInterval = 60
     private static let nonceLedgerLock = NSLock()
 
+    /// The signed wire ID and, once the group names a device for it, that device's identity.
+    struct Peer {
+        let wireDeviceId: String
+        let deviceId: String?
+    }
+
     static func authenticate(
         _ request: FolioleCompanionHttpMessage, groupId: String, workgroupKey: String,
         dataBridge: FolioleCompanionSyncGroupDataRequesting, allowUnknownDevice: Bool = false
-    ) throws -> String {
+    ) throws -> Peer {
         let deviceId = try header(request, "x-device-id")
         let nonce = try header(request, "x-nonce")
         let signature = try header(request, "x-signature")
@@ -29,14 +35,18 @@ enum FolioleCompanionSyncGroupWorkgroup {
             for: Data(canonical.utf8), using: SymmetricKey(data: Data(workgroupKey.utf8))
         ).map { String(format: "%02x", $0) }.joined()
         guard constantTimeEqual(expected, signature) else { throw invalid("invalid_signature") }
+        var identity: String?
         if !allowUnknownDevice {
-            let verified = try dataBridge.request("verify_device", ["group_id": groupId, "device_id": deviceId])
-            guard verified["active"] as? Bool == true else { throw invalid("sync_group_device_not_active") }
+            let verified = try dataBridge.request("verify_device", ["group_id": groupId, "device_alias": deviceId])
+            guard verified["active"] as? Bool == true, let named = verified["device_identity_key"] as? String else {
+                throw invalid("sync_group_device_not_active")
+            }
+            identity = named
         }
         // The signature does not cover X-Device-Id, so the ledger key must not contain it.
         try consumeNonce("\(groupId):\(timestamp):\(nonce)",
             timestamp: date.timeIntervalSince1970, expiredError: "expired_timestamp")
-        return deviceId
+        return Peer(wireDeviceId: deviceId, deviceId: identity)
     }
 
     static func decryptRequest(
