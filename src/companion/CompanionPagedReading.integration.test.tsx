@@ -1,8 +1,9 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { chooseMode, mountPagedArticle, openReadingMode, pointer, tap } from './companionPagedReading.test-support';
-import { loadCompanionReadingMode } from './companionReadingMode';
+import { CompanionPageTapSetting } from './CompanionPageTapSetting';
+import { loadCompanionPageTapLayout, loadCompanionReadingMode } from './companionReadingMode';
 
 vi.mock('@/features/editor/components/MarkdownEditor', () => ({ MarkdownEditor: () => <div>
   <p>Reading body</p><a href="#topic">Link</a><mark className="cm-md-highlight">Highlight</mark>
@@ -47,16 +48,45 @@ it('turns once per side touch or mouse click and lets center taps toggle both to
   expect(screen.getByRole('button', { name: 'More reading actions' })).toBeInTheDocument();
   expect(surface.scrollTop).toBe(page);
   fireEvent.pointerDown(body, { pointerType: 'mouse' });
-  fireEvent.click(body, { detail: 1, clientX: 355 });
+  fireEvent.click(body, { detail: 1, clientX: 355, clientY: 300 });
   expect(surface.scrollTop).toBe(page * 2);
-  tap(body, 20);
+  tap(body, 20, 100);
   expect(surface.scrollTop).toBe(page);
-  tap(body, 20);
-  tap(body, 20);
+  tap(body, 20, 100);
+  tap(body, 20, 100);
   expect(surface.scrollTop).toBe(0);
   for (let i = 0; i < 12; i++) tap(body, 355);
   expect(surface.scrollTop).toBe(4000 - 812);
   expect(exit).not.toHaveBeenCalled();
+});
+
+it('defaults to upper and lower zones, where either edge turns forward below the top third', () => {
+  expect(loadCompanionPageTapLayout()).toBe('top-bottom');
+  const { surface, body } = mountPagedArticle();
+  chooseMode('Paged scroll');
+  tap(body, 20, 600);
+  const page = surface.scrollTop;
+  expect(page).toBeGreaterThan(0);
+  tap(body, 355, 271);
+  expect(surface.scrollTop).toBe(page * 2);
+  tap(body, 355, 270);
+  expect(surface.scrollTop).toBe(page);
+  tap(body, 20, 100);
+  expect(surface.scrollTop).toBe(0);
+});
+
+it('goes back on the left edge at any height once left and right zones are chosen in settings', () => {
+  const settings = render(<CompanionPageTapSetting />);
+  expect(screen.getByRole('button', { name: 'Upper / Lower' })).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'Left / Right' }));
+  expect(loadCompanionPageTapLayout()).toBe('sides');
+  settings.unmount();
+  const { surface, body } = mountPagedArticle();
+  chooseMode('Paged scroll');
+  tap(body, 355, 100);
+  expect(surface.scrollTop).toBeGreaterThan(0);
+  tap(body, 20, 600);
+  expect(surface.scrollTop).toBe(0);
 });
 
 it('uses the current viewport after resize and never skips short documents', () => {

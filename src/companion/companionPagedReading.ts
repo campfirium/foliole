@@ -1,7 +1,7 @@
 import type { MouseEvent, PointerEvent } from 'react';
 
 import { companionPageViewport, findCompanionCutLine } from './companionPagedLines';
-import { loadCompanionReadingMode } from './companionReadingMode';
+import { loadCompanionPageTapLayout, loadCompanionReadingMode } from './companionReadingMode';
 import { isCompanionArticleInteractiveTarget } from './companionSelectionToolbarDom';
 
 export function isPagedReadingInteraction(target: EventTarget | null) {
@@ -22,12 +22,19 @@ export function turnCompanionReadingPage(surface: HTMLElement, direction: number
   surface.scrollTop = Math.min(limit, Math.max(0, surface.scrollTop + aligned - page.top));
 }
 
+/** Direction of a tap on a side region; `yRatio` is its height within the reading screen. */
+export function companionSideTapDirection(side: -1 | 1, yRatio: number) {
+  if (loadCompanionPageTapLayout() === 'sides') return side;
+  return yRatio < 1 / 3 ? -1 : 1;
+}
+
 export function handleCompanionPagedTap(event: MouseEvent<HTMLElement> | PointerEvent<HTMLElement>) {
   if (loadCompanionReadingMode() !== 'paged' || event.detail === 0 && event.type === 'click') return false;
   const bounds = event.currentTarget.getBoundingClientRect();
   if (!bounds.width) return false;
   const x = (event.clientX - bounds.left) / bounds.width;
   if (x >= 0.2 && x <= 0.8) return false;
-  turnCompanionReadingPage(event.currentTarget, x < 0.2 ? -1 : 1);
+  const y = (event.clientY - bounds.top) / bounds.height;
+  turnCompanionReadingPage(event.currentTarget, companionSideTapDirection(x < 0.2 ? -1 : 1, y));
   return true;
 }

@@ -36,8 +36,8 @@ export function pointer(target: HTMLElement, type: string, x: number, y = 300, i
   fireEvent(target, event);
 }
 
-export function tap(target: HTMLElement, x: number) {
-  pointer(target, 'pointerdown', x);
-  pointer(target, 'pointerup', x);
-  fireEvent.click(target, { detail: 1, clientX: x, clientY: 300 });
+export function tap(target: HTMLElement, x: number, y = 300) {
+  pointer(target, 'pointerdown', x, y);
+  pointer(target, 'pointerup', x, y);
+  fireEvent.click(target, { detail: 1, clientX: x, clientY: y });
 }

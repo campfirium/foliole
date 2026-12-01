@@ -23,7 +23,7 @@ it('lets Flow edge taps and vertical swipes page while horizontal swipes still u
   tap(next, 370);
   const page = surface.scrollTop;
   expect(page).toBeGreaterThan(0);
-  tap(previous, 5);
+  tap(previous, 5, 100);
   expect(surface.scrollTop).toBe(0);
   pointer(previous, 'pointerdown', 5, 500);
   pointer(previous, 'pointermove', 5, 350);
@@ -53,6 +53,19 @@ it('keeps paging available when no Flow undo or redo action is available', () =>
   expect(next).not.toBeDisabled();
   next.setPointerCapture = vi.fn();
   tap(next, 370);
+  expect(surface.scrollTop).toBeGreaterThan(0);
+});
+
+it('turns forward from either Flow edge with the default upper and lower zones', () => {
+  function Wrapper({ children }: { children: ReactNode }) {
+    return <CompanionReadingPageNavigation>{children}<CompanionFlowEdgeGestures enabled canUndo canRedo onApply={vi.fn()} /></CompanionReadingPageNavigation>;
+  }
+  const { surface } = mountPagedArticle({ wrapper: Wrapper });
+  chooseMode('Paged scroll');
+  const left = screen.getByTestId('flow-edge-undo');
+  left.setPointerCapture = vi.fn();
+  // The edge band sits mid-screen, below the top third.
+  tap(left, 5, window.innerHeight / 2);
   expect(surface.scrollTop).toBeGreaterThan(0);
 });
 

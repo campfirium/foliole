@@ -11,6 +11,7 @@ import { companionBackupSummary } from './companionBackupSummary';
 import { CompanionFeedbackSettingsRow } from './CompanionFeedbackSettingsRow';
 import { CompanionHighlightPrefixSetting } from './CompanionHighlightPrefixSetting';
 import { CompanionListRow, CompanionListSection } from './CompanionListSurface';
+import { CompanionPageTapSetting } from './CompanionPageTapSetting';
 import { CompanionStorageSettingsContent } from './CompanionStorageSettingsContent';
 import { useCompanionFolderBackupState } from './useCompanionFolderBackupState';
 import type { CompanionSettingsPage } from './useCompanionSyncSettingsPage';
@@ -88,6 +89,24 @@ function CompanionSupportSettingsLinks(props: { onOpenLogs?(): void; onOpenDiagn
   </SettingsListSection>;
 }
 
+function WorkspaceSettingsSection(props: Pick<Parameters<typeof CompanionSettingsList>[0],
+  'onOpenLearning' | 'onOpenClozeGuard' | 'onOpenWebLookup' | 'onOpenReviewStatistics'>) {
+  const t = useTranslation();
+  if (!props.onOpenLearning && !props.onOpenClozeGuard && !props.onOpenReviewStatistics) return null;
+  return <SettingsListSection title={t('settings.group.workspace')}>
+    {props.onOpenLearning ? <SettingsListItem Icon={BookOpen} detail="" onClick={props.onOpenLearning}
+      title={t('settings.category.review.label')} /> : null}
+    {props.onOpenClozeGuard ? <SettingsListItem Icon={RectangleEllipsis} detail="" onClick={props.onOpenClozeGuard}
+      title={t('settings.editor.clozeGuard.section')} /> : null}
+    {props.onOpenWebLookup ? <SettingsListItem Icon={Globe} detail="" onClick={props.onOpenWebLookup}
+      testId="companion-settings-web-lookup" title={t('companion.settings.webLookup.title')} /> : null}
+    <CompanionHighlightPrefixSetting />
+    <CompanionPageTapSetting />
+    {props.onOpenReviewStatistics ? <SettingsListItem Icon={CalendarDays} detail="" onClick={props.onOpenReviewStatistics}
+      title={t('desktop.reviewCalendar.title')} /> : null}
+  </SettingsListSection>;
+}
+
 export function CompanionSettingsList(props: {
   onOpenAppearance(): void;
   onOpenAbout?(): void;
@@ -124,17 +143,7 @@ export function CompanionSettingsList(props: {
             title={t('companion.settings.sync.title')}
           />
         </SettingsListSection>
-        {props.onOpenLearning || props.onOpenClozeGuard || props.onOpenReviewStatistics ? <SettingsListSection title={t('settings.group.workspace')}>
-          {props.onOpenLearning ? <SettingsListItem Icon={BookOpen} detail="" onClick={props.onOpenLearning}
-            title={t('settings.category.review.label')} /> : null}
-          {props.onOpenClozeGuard ? <SettingsListItem Icon={RectangleEllipsis} detail="" onClick={props.onOpenClozeGuard}
-            title={t('settings.editor.clozeGuard.section')} /> : null}
-          {props.onOpenWebLookup ? <SettingsListItem Icon={Globe} detail="" onClick={props.onOpenWebLookup}
-            testId="companion-settings-web-lookup" title={t('companion.settings.webLookup.title')} /> : null}
-          <CompanionHighlightPrefixSetting />
-          {props.onOpenReviewStatistics ? <SettingsListItem Icon={CalendarDays} detail="" onClick={props.onOpenReviewStatistics}
-            title={t('desktop.reviewCalendar.title')} /> : null}
-        </SettingsListSection> : null}
+        <WorkspaceSettingsSection {...props} />
         <DataSettingsSection
           onOpenBackup={props.onOpenBackup}
           onOpenAttachments={props.onOpenAttachments}

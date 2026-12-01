@@ -5,7 +5,8 @@ import { CompanionReadingSessionHost } from './CompanionReadingSession';
 import { useImmersiveReadableArticleState } from './useImmersiveReadableArticleState';
 
 function clickEvent(target: Element) {
-  return { target } as unknown as Parameters<ReturnType<typeof useImmersiveReadableArticleState>['handleSurfaceClick']>[0];
+  // jsdom lays nothing out, so the zero-width surface never counts as a page-turn region.
+  return { target, currentTarget: document.createElement('div') } as unknown as Parameters<ReturnType<typeof useImmersiveReadableArticleState>['handleSurfaceClick']>[0];
 }
 
 describe('useImmersiveReadableArticleState', () => {

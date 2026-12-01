@@ -5,6 +5,7 @@ import { setCompanionFlowGestureRegion } from '../shared/platform/companion/runt
 import type { HistoryMode } from '../store/workspaceReviewHistoryTarget';
 
 import { FLOW_GESTURE_REGION, FLOW_GESTURE_MIN_TRAVEL, FLOW_GESTURE_MAX_VERTICAL_TRAVEL } from './companionFlowGestureTokens';
+import { companionSideTapDirection } from './companionPagedReading';
 import { useCompanionReadingPageNavigation } from './CompanionReadingPageNavigation';
 import { useCompanionTouchClick } from './useCompanionTouchClick';
 
@@ -70,7 +71,10 @@ export function CompanionFlowEdgeGestures(props: {
       label={t(mode === 'undo' ? 'desktop.command.undo' : 'desktop.command.redo')}
       onActivate={event => {
         if (window.getSelection()?.isCollapsed === false) return;
-        if (turnPage) turnPage(mode === 'undo' ? -1 : 1);
+        const side = mode === 'undo' ? -1 : 1;
+        // Keyboard activation carries no position, so it keeps the side's own direction.
+        const keyboard = event.type === 'click' && event.detail === 0;
+        if (turnPage) turnPage(keyboard ? side : companionSideTapDirection(side, event.clientY / window.innerHeight));
         else if (event.type === 'click' && event.detail === 0) props.onApply(mode);
       }}
       onBegin={event => begin(event, mode)} onFinish={finish}
