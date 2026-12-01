@@ -32,7 +32,8 @@ enum FolioleCompanionSyncGroupWorkgroup {
             let verified = try dataBridge.request("verify_device", ["group_id": groupId, "device_id": deviceId])
             guard verified["active"] as? Bool == true else { throw invalid("sync_group_device_not_active") }
         }
-        try consumeNonce("\(groupId):\(deviceId):\(timestamp):\(nonce)")
+        // The signature does not cover X-Device-Id, so the ledger key must not contain it.
+        try consumeNonce("\(groupId):\(timestamp):\(nonce)")
         return deviceId
     }
 

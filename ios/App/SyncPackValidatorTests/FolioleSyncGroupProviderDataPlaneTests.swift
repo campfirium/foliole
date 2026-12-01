@@ -26,6 +26,30 @@ final class FolioleSyncGroupProviderDataPlaneTests: XCTestCase {
         ))
     }
 
+    func testSignedRequestIsRejectedWhenReplayedUnderAnotherDeviceId() throws {
+        let key = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        let timestamp = ISO8601DateFormatter().string(from: Date())
+        let nonce = UUID().uuidString.lowercased()
+        let path = "/sync-group/member-state"
+        let canonical = ["POST", path, timestamp, nonce,
+            SHA256.hash(data: Data()).map { String(format: "%02x", $0) }.joined()].joined(separator: "\n")
+        let signature = HMAC<SHA256>.authenticationCode(
+            for: Data(canonical.utf8), using: SymmetricKey(data: Data(key.utf8))
+        ).map { String(format: "%02x", $0) }.joined()
+        func authenticate(as deviceId: String) throws -> String {
+            let request = FolioleCompanionHttpMessage(body: [:], bodyData: Data(), headers: [
+                "x-device-id": deviceId, "x-nonce": nonce, "x-signature": signature,
+                "x-sync-group-id": "group-a", "x-timestamp": timestamp
+            ], method: "POST", path: path)
+            return try FolioleCompanionSyncGroupWorkgroup.authenticate(
+                request, groupId: "group-a", workgroupKey: key, dataBridge: EveryDeviceActiveBridge())
+        }
+        XCTAssertEqual(try authenticate(as: "device-b"), "device-b")
+        XCTAssertThrowsError(try authenticate(as: "device-c")) {
+            XCTAssertEqual($0.localizedDescription, "replayed_nonce")
+        }
+    }
+
     func testAuthenticatedProviderRequestAcceptsDesktopFractionalTimestamp() throws {
         let key = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
         let formatter = ISO8601DateFormatter()
@@ -68,4 +92,8 @@ private struct ActiveDeviceBridge: FolioleCompanionSyncGroupDataRequesting {
         XCTAssertEqual(payload["device_id"] as? String, "device-b")
         return ["active": true]
     }
+}
+
+private struct EveryDeviceActiveBridge: FolioleCompanionSyncGroupDataRequesting {
+    func request(_ operation: String, _ payload: [String: Any]) throws -> [String: Any] { ["active": true] }
 }

@@ -8,6 +8,7 @@ import org.json.JSONObject;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
+import java.util.concurrent.Callable;
 
 final class FolioleCompanionSyncGroupRequestAuth {
     private FolioleCompanionSyncGroupRequestAuth() {}
@@ -19,6 +20,19 @@ final class FolioleCompanionSyncGroupRequestAuth {
         FolioleCompanionSyncGroupDataBridge bridge,
         boolean allowUnknownDevice
     ) throws Exception {
+        return authenticate(context, request, groupId,
+            () -> FolioleCompanionCurrentGroupCredential.load(groupId).workgroupKey,
+            bridge, allowUnknownDevice);
+    }
+
+    static String authenticate(
+        Context context,
+        FolioleCompanionHttpRequest request,
+        String groupId,
+        Callable<String> workgroupKey,
+        FolioleCompanionSyncGroupDataBridge bridge,
+        boolean allowUnknownDevice
+    ) throws Exception {
         String deviceId = request.header("x-device-id");
         String nonce = request.header("x-nonce");
         String signature = request.header("x-signature");
@@ -27,9 +41,7 @@ final class FolioleCompanionSyncGroupRequestAuth {
             !groupId.equals(request.header("x-sync-group-id"))) throw new SecurityException("missing_headers");
         long drift = Math.abs(System.currentTimeMillis() - Instant.parse(timestamp).toEpochMilli());
         if (drift > 60_000) throw new SecurityException("expired_timestamp");
-        String encodedSecret = FolioleCompanionCurrentGroupCredential.load(
-            groupId
-        ).workgroupKey;
+        String encodedSecret = workgroupKey.call();
         String canonical = request.method + "\n" + request.path + "\n" + timestamp + "\n" + nonce + "\n" +
             request.signatureBodySha256();
         String expected = FolioleCompanionSyncGroupHmac.sign(encodedSecret, canonical);
@@ -42,7 +54,8 @@ final class FolioleCompanionSyncGroupRequestAuth {
                 .put("group_id", groupId).put("device_id", deviceId));
             if (!verified.optBoolean("active")) throw new SecurityException("sync_group_device_not_active");
         }
-        consumeNonce(context, groupId + ":" + deviceId + ":" + timestamp + ":" + nonce, now);
+        // The signature does not cover X-Device-Id, so the ledger key must not contain it.
+        consumeNonce(context, groupId + ":" + timestamp + ":" + nonce, now);
         return deviceId;
     }
 
