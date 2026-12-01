@@ -77,6 +77,7 @@
 		50F036111FED79650016851F /* FolioleCompanionSyncGroupWorkgroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F036011FED79650016851F /* FolioleCompanionSyncGroupWorkgroup.swift */; };
 		50F045111FED79650016851F /* FolioleCompanionWorkgroupClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F045011FED79650016851F /* FolioleCompanionWorkgroupClient.swift */; };
 		50F046111FED79650016851F /* FolioleCompanionSyncGroupAdvertisement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F046011FED79650016851F /* FolioleCompanionSyncGroupAdvertisement.swift */; };
+		50F912111FED79650016851F /* FolioleSyncDeviceAlias.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F912011FED79650016851F /* FolioleSyncDeviceAlias.swift */; };
 		50F060111FED79650016851F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 50F060011FED79650016851F /* PrivacyInfo.xcprivacy */; };
 		50F100011FED79650016851F /* FoliolePhysicalSyncGroupUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F100021FED79650016851F /* FoliolePhysicalSyncGroupUITests.swift */; };
 		50F311011FED79650016851F /* FoliolePhysicalJoinChoiceUITestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F311021FED79650016851F /* FoliolePhysicalJoinChoiceUITestSupport.swift */; };
@@ -233,6 +234,7 @@
 		50F036011FED79650016851F /* FolioleCompanionSyncGroupWorkgroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioleCompanionSyncGroupWorkgroup.swift; sourceTree = "<group>"; };
 		50F045011FED79650016851F /* FolioleCompanionWorkgroupClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioleCompanionWorkgroupClient.swift; sourceTree = "<group>"; };
 		50F046011FED79650016851F /* FolioleCompanionSyncGroupAdvertisement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioleCompanionSyncGroupAdvertisement.swift; sourceTree = "<group>"; };
+		50F912011FED79650016851F /* FolioleSyncDeviceAlias.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioleSyncDeviceAlias.swift; sourceTree = "<group>"; };
 		50F060011FED79650016851F /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		50F100021FED79650016851F /* FoliolePhysicalSyncGroupUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoliolePhysicalSyncGroupUITests.swift; sourceTree = "<group>"; };
 		50F311021FED79650016851F /* FoliolePhysicalJoinChoiceUITestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoliolePhysicalJoinChoiceUITestSupport.swift; sourceTree = "<group>"; };
@@ -428,6 +430,7 @@
 				50F036011FED79650016851F /* FolioleCompanionSyncGroupWorkgroup.swift */,
 				50F045011FED79650016851F /* FolioleCompanionWorkgroupClient.swift */,
 				50F046011FED79650016851F /* FolioleCompanionSyncGroupAdvertisement.swift */,
+				50F912011FED79650016851F /* FolioleSyncDeviceAlias.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -744,6 +747,7 @@
 				50F036111FED79650016851F /* FolioleCompanionSyncGroupWorkgroup.swift in Sources */,
 				50F045111FED79650016851F /* FolioleCompanionWorkgroupClient.swift in Sources */,
 				50F046111FED79650016851F /* FolioleCompanionSyncGroupAdvertisement.swift in Sources */,
+				50F912111FED79650016851F /* FolioleSyncDeviceAlias.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -69,6 +69,7 @@ let package = Package(
                 "FolioleHttpChunkDecoder.swift",
                 "FolioleCompanionSyncGroupJoinCrypto.swift",
                 "FolioleCompanionSyncGroupAdvertisement.swift",
+                "FolioleSyncDeviceAlias.swift",
                 "FolioleCompanionSyncGroupDiscoveryPayload.swift",
                 "FolioleCompanionSyncGroupJoinProvider.swift",
                 "FolioleCompanionSyncGroupJoinRequest.swift",
