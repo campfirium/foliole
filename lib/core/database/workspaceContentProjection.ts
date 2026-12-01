@@ -36,8 +36,9 @@ export function canMergeWorkspaceContentProjection(
 
 /**
  * Accepts a structural change only when nodes move into Trash: each changed node keeps every
- * structural fact except gaining `deletedAt`, and every baseline child of a newly trashed node
- * was read too. Anything else, including restores and moves, needs a complete snapshot.
+ * structural fact except its Trash time and the learning records that projections hide from Trash,
+ * and every baseline child of a newly trashed node was read too. Moving a subtree restamps entries
+ * already in Trash. Anything else, including restores and moves, needs a complete snapshot.
  */
 export function canMergeWorkspaceTrashProjection(
   current: WorkspaceSnapshot,
@@ -55,10 +56,15 @@ export function canMergeWorkspaceTrashProjection(
     if (!previous) return false;
     const before = structuralProjection(previous, reviewed.has(id), reading.has(id));
     const after = structuralProjection(node, reviewed.has(id), reading.has(id));
-    if (!previous.deletedAt && node.deletedAt) {
-      trashed.add(id);
+    if (node.deletedAt) {
+      if (!previous.deletedAt) trashed.add(id);
       delete before.deletedAt;
       delete after.deletedAt;
+      for (const field of ['reading', 'review'] as const) {
+        if (node[field] !== null) continue;
+        delete before[field];
+        delete after[field];
+      }
     }
     if (!workspaceSnapshotValueEqual(before, after)) return false;
   }

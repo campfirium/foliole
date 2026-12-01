@@ -94,6 +94,44 @@ it('moves a selection to Trash and shows it without reading the whole library', 
   await expectCompleteReread(snapshot);
 });
 
+// Trash hides learning records from projections, so a studied subtree loses them as it moves.
+async function studyAndRebaseline() {
+  const at = '2026-11-01T00:00:00.000Z';
+  const reading = library.database.prepare('INSERT OR REPLACE INTO node_reading (node_id,last_handled_at,next_at) VALUES (?,?,?)');
+  const position = library.database.prepare('INSERT OR REPLACE INTO node_reading_host_state (node_id,host_name,reading_position,updated_at) VALUES (?,?,7,?)');
+  const review = library.database.prepare('INSERT OR REPLACE INTO node_review (node_id,due) VALUES (?,?)');
+  for (const id of ['b', 's1']) { reading.run(id, at, at); position.run(id, 'Search', at); }
+  review.run('s1x', at);
+  const baseline = (await refreshCompanionWorkspaceAfterMutation(null))!;
+  expect(baseline.nodesById.s1!.reading).toMatchObject({ readingPosition: 7 });
+  expect(baseline.nodesById.s1x!.review).toMatchObject({ due: at });
+  reads.fullSnapshots = 0;
+  reads.orderDerivations = 0;
+  degradations.reset();
+  return baseline;
+}
+
+it('moves a studied subtree to Trash without reading the whole library', async () => {
+  await studyAndRebaseline();
+  await mutateCompanionWorkspace({ type: 'delete', nodeId: 'sub' });
+  await expectCompleteReread(await refreshCompanionWorkspaceAfterMutation());
+});
+
+it('moves a studied selection to Trash without reading the whole library', async () => {
+  const current = await studyAndRebaseline();
+  await moveCompanionBatchToTrash(['b', 'sub'].map(id => ({ id, version: current.nodesById[id]!.currentVersionId! })));
+  await expectCompleteReread(await refreshCompanionWorkspaceAfterMutation());
+});
+
+it('moves a folder holding an earlier Trash entry without reading the whole library', async () => {
+  await mutateCompanionWorkspace({ type: 'delete', nodeId: 's1x' });
+  await refreshCompanionWorkspaceAfterMutation();
+  // The folder restamps the earlier entry, so its Trash time must be later.
+  await new Promise(resolve => setTimeout(resolve, 5));
+  await mutateCompanionWorkspace({ type: 'delete', nodeId: 'sub' });
+  await expectCompleteReread(await refreshCompanionWorkspaceAfterMutation());
+});
+
 async function trashWriteRows(size: number) {
   await library.close();
   await openLibrary(size);
