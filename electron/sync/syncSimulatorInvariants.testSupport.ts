@@ -1,7 +1,9 @@
 // What must hold once every device has synced: same content, nothing lost, nothing coming back.
 import { createHash } from 'node:crypto';
 
+import { knownDefectReviewColumns } from './syncSimulatorKnownDefects.testSupport.js';
 import { sameReading } from './syncSimulatorReadingOps.testSupport.js';
+import { STATE_PARTS, stateDigest, stateProblems } from './syncSimulatorStateInvariants.testSupport.js';
 import { isMember, type SimDevice, type SimWorld, type SimWrite, storedReading } from './syncSimulatorWorld.testSupport.js';
 
 const rows = (device: SimDevice, sql: string, ...params: unknown[]) => device.peer.sqlite.prepare(sql).all(...params);
@@ -17,7 +19,8 @@ export function simDigest(device: SimDevice) {
       [String(id), { ...rest, content: createHash('sha256').update(String(content ?? '')).digest('hex').slice(0, 12) }])),
     reading: rows(device, 'SELECT node_id, state, next_at, priority, repetition_count FROM node_reading ORDER BY node_id'),
     review: rows(device, 'SELECT node_id, due, state, reps, lapses FROM node_review ORDER BY node_id'),
-    reviewLog: rows(device, 'SELECT op_id, node_id, grade, reviewed_at FROM review_log ORDER BY op_id')
+    reviewLog: rows(device, 'SELECT op_id, node_id, grade, reviewed_at FROM review_log ORDER BY op_id'),
+    ...stateDigest(device)
   };
 }
 
@@ -81,21 +84,24 @@ function reverted(world: SimWorld, skip: ReadonlySet<string>) {
   return problems;
 }
 
-/** The digest without the nodes left out of the comparison. */
-function comparedDigest(device: SimDevice, skip: ReadonlySet<string>) {
+/** The digest without the nodes and review columns left out of the comparison. */
+function comparedDigest(device: SimDevice, skip: ReadonlySet<string>, columns: ReadonlySet<string>) {
   const digest = simDigest(device);
   const kept = (rows: unknown[]) => rows.filter(row => !skip.has((row as { node_id: string }).node_id));
-  return { nodes: Object.fromEntries(Object.entries(digest.nodes).filter(([id]) => !skip.has(id))),
-    reading: kept(digest.reading), review: kept(digest.review), reviewLog: kept(digest.reviewLog) };
+  return { ...digest, nodes: Object.fromEntries(Object.entries(digest.nodes).filter(([id]) => !skip.has(id))),
+    reading: kept(digest.reading), reviewLog: kept(digest.reviewLog),
+    review: kept(digest.review).map(row => Object.fromEntries(Object.entries(row as object)
+      .filter(([column]) => !columns.has(column)))) };
 }
 
 function different(world: SimWorld, skip: ReadonlySet<string>) {
   const [first, ...rest] = world.devices.filter(isMember);
-  const expected = comparedDigest(first!, skip);
+  const columns = knownDefectReviewColumns(world);
+  const expected = comparedDigest(first!, skip, columns);
   const problems: string[] = [];
   for (const device of rest) {
-    const actual = comparedDigest(device, skip);
-    for (const part of ['reading', 'review', 'reviewLog'] as const) {
+    const actual = comparedDigest(device, skip, columns);
+    for (const part of ['reading', 'review', 'reviewLog', ...STATE_PARTS] as const) {
       if (JSON.stringify(actual[part]) !== JSON.stringify(expected[part])) {
         problems.push(`same content: ${part} differs between ${first!.id} and ${device.id}`);
       }
@@ -112,5 +118,5 @@ function different(world: SimWorld, skip: ReadonlySet<string>) {
 
 /** `skip` holds the nodes a known defect left differing. */
 export function brokenInvariants(world: SimWorld, skip: ReadonlySet<string> = new Set()) {
-  return [...different(world, skip), ...lost(world, skip), ...reverted(world, skip)];
+  return [...different(world, skip), ...lost(world, skip), ...reverted(world, skip), ...stateProblems(world)];
 }

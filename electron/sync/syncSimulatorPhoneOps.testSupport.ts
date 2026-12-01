@@ -54,10 +54,10 @@ export function phoneActions(device: SimDevice): SimActions {
     trash: (nodeIds, at) => run(db => commitNodes(db, nodeIds, { deletedAt: at, updatedAt: at }, 'Move to Trash')),
     restore: (nodeIds, at) => run(db => commitNodes(db, nodeIds, { deletedAt: null, updatedAt: at }, 'Restore from Trash')),
     move: (node, parentNodeId, at) => run(db => commitNodes(db, [node.id], { parentNodeId, updatedAt: at }, 'Move')),
-    saveReading: (nodeId, reading, _at, historyOrder) => run(async db => {
+    saveReading: (nodeId, reading, _at, historyOrder, completedReviewDay) => run(async db => {
       if (!reading) return clearCompanionHistoryLearning(db, 'node_reading', nodeId);
       await saveIosReadingWithDb(db, { node_id: nodeId, reading_json: JSON.stringify(toReadingPayload(reading as never)),
-        ...(historyOrder ? { historyOrder: true } : {}) });
+        ...(historyOrder ? { historyOrder: true } : {}), ...(completedReviewDay ? { completedReviewDay } : {}) });
     }),
     review: (nodeId, opId, grade, at) => run(async db => {
       await saveIosReviewWithDb(db, { node_id: nodeId, review_json: '{}',

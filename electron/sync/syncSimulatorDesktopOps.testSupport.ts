@@ -49,8 +49,9 @@ export function desktopActions(device: SimDevice): SimActions {
       moveNodes({ parentOrders: moveParentOrders(node.id, node.parent_id, parentNodeId), maintainSequentialReading: false, defaultPriority: 5,
         nodes: [{ nodeId: node.id, expectedParentNodeId: node.parent_id, parentNodeId, updatedAt: at }] });
     }),
-    saveReading: (nodeId, reading, at, historyOrder) => run(() => {
-      saveNodeReadingState({ nodeId, reading: reading as never, updatedAt: at, ...(historyOrder ? { historyOrder: true } : {}) });
+    saveReading: (nodeId, reading, at, historyOrder, completedReviewDay) => run(() => {
+      saveNodeReadingState({ nodeId, reading: reading as never, updatedAt: at, ...(historyOrder ? { historyOrder: true } : {}),
+        ...(completedReviewDay ? { completedReviewDay } : {}) });
     }),
     review: (nodeId, opId, grade, at) => run(() => {
       applyReviewGrade({ opId, nodeId, grade, reviewedAt: at, schedulerVersion: 'fsrs-6', cardBefore: CARD,

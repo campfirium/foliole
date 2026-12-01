@@ -45,7 +45,9 @@ export interface SimDevice {
 export interface SimWrite {
   id: number;
   nodeId: string;
-  kind: 'content' | 'reading' | 'review' | 'undo' | 'structure' | 'purge';
+  kind: 'content' | 'reading' | 'review' | 'undo' | 'structure' | 'purge' | 'state';
+  /** For a record that outlives its node: where every member must still find it. */
+  held?: { table: 'import_sources' | 'topic_daily_count_entries'; column: string; value: string };
   /** For an edit: the text and version it added. */
   marker?: string;
   versionId?: string;
@@ -72,6 +74,8 @@ export class SimWorld {
   readonly leftSilently = new Set<string>();
   /** Computers that left and told the other computers. */
   readonly leftByNotice = new Set<string>();
+  /** Whether any device changed the desired retention, which a known defect lets show in due dates. */
+  retentionChanged = false;
   readonly reviews: { opId: string; nodeId: string; write: SimWrite }[] = [];
   private now = Date.parse('2026-10-01T00:00:00.000Z');
   private sequence = 0;
@@ -140,10 +144,10 @@ export interface SimNode {
   created_at: string; current_version_id: string | null; deleted_at: string | null;
 }
 
-/** The simulator's own nodes as one device holds them; system and virtual nodes are left out. */
+/** The simulator's own nodes as one device holds them, imported ones included; system and virtual nodes are not. */
 export function simNodes(device: SimDevice) {
   return device.peer.sqlite.prepare(`SELECT id, parent_id, kind, title, content, reveal, created_at, current_version_id,
-    deleted_at FROM nodes WHERE id LIKE 'sim-%' ORDER BY id`).all() as SimNode[];
+    deleted_at FROM nodes WHERE virtual_filter IS NULL AND (id LIKE 'sim-%' OR title LIKE 'sim-import-%') ORDER BY id`).all() as SimNode[];
 }
 
 export function subtreeIds(nodes: readonly SimNode[], rootId: string): string[] {

@@ -1,6 +1,7 @@
 // What a device may do next. Each step picks only what its own library currently allows, like the UI would.
 import { actionsFor, liveNodes, openFolders, type SimStep } from './syncSimulatorActions.testSupport.js';
 import { readingSteps } from './syncSimulatorReadingOps.testSupport.js';
+import { stateSteps } from './syncSimulatorStateOps.testSupport.js';
 import { type SimDevice, simNodes, type SimWorld, subtreeIds } from './syncSimulatorWorld.testSupport.js';
 
 const versionOf = (device: SimDevice, nodeId: string) => String(device.peer.sqlite
@@ -98,7 +99,9 @@ const skewClock: SimStep = async (world, device) => {
 
 /** Weighted: reading, undo and edits dominate because that is where devices collide. */
 const STEPS: [SimStep, number][] = [[edit, 5], [create, 2], [trash, 2], [restore, 2], [purge, 2], [move, 4],
-  [readingSteps.act, 5], [readingSteps.undo, 4], [readingSteps.forget, 1], [readingSteps.review, 2], [skewClock, 1]];
+  [readingSteps.act, 5], [readingSteps.undo, 4], [readingSteps.forget, 1], [readingSteps.review, 2], [skewClock, 1],
+  [stateSteps.synonym, 1], [stateSteps.readwise, 1], [stateSteps.scheduler, 1], [stateSteps.dailyCount, 2],
+  [stateSteps.importText, 2], [stateSteps.list, 2]];
 
 export async function randomEdit(world: SimWorld, device: SimDevice) {
   const total = STEPS.reduce((sum, [, weight]) => sum + weight, 0);

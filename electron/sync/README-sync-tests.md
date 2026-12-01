@@ -10,10 +10,17 @@ Once a sync has settled, four things must hold: every device has the same invent
 edit is still the current content or a candidate or history entry; sync finishes within a few passes; and nothing
 permanently deleted or undone comes back.
 
+Content includes what is not a node: workspace settings (search synonyms, Readwise setup, review retention), Topic
+daily counts, import records, and the member order of Dives, manual indexes and hand-sorted folders. Computers and
+phones are read with the same queries (`syncSimulatorStateInvariants.testSupport.ts`). Computers edit synonyms,
+Readwise setup and lists; phones have no such write path. What a merge must keep or discard is in fixed sequences
+(`syncSimulatorStateScenarios.testSupport.ts`), since devices can agree on a wrong value.
+
 Membership checks: no join, overwrite or restore stays unfinished, members list each other, and a device that is out
 is no longer listed except where it left without telling. Edits only an outside device holds are not required.
 
-Not covered: attachment bytes, the HTTP and encryption layers, native bridges, and member expiry at random times (a fixed
+Not covered: external documents, watched folders, sources read in place, Daily Flow, view and open state, changing
+index sources on a phone, attachment bytes, the HTTP and encryption layers, native bridges, and member expiry at random times (a fixed
 sequence covers it).
 
 ## Run
@@ -40,8 +47,8 @@ First write one sentence on why these tests missed it, then close that gap:
 - **Missing material** (a kind of content breaks on sync): add it to
   `electron/database/syncEdgeLibrarySeed.testSupport.ts`, run `node scripts/database/generate-sync-edge-library.mjs`,
   and commit the regenerated fixture.
-- **Missing operation** (something a user or device does): add a step to `syncSimulatorOps.testSupport.ts` or
-  `syncSimulatorReadingOps.testSupport.ts`. A step only picks what the device's own library allows, as the UI would,
+- **Missing operation** (something a user or device does): add a step to `syncSimulatorOps.testSupport.ts`,
+  `syncSimulatorReadingOps.testSupport.ts` or `syncSimulatorStateOps.testSupport.ts`. A step only picks what the device's own library allows, as the UI would,
   and calls the production write path (`syncSimulatorActions.testSupport.ts` and the desktop and phone files).
   Membership steps are in `syncSimulatorMembership.testSupport.ts`; the member-state exchange repeats the inner steps of
   the HTTP handlers in `syncSimulatorMembers.testSupport.ts`, so a change to those handlers must be copied there.
@@ -60,7 +67,11 @@ never met passes silently and leaves its invariant inert.
 
 A fixed sequence states each unfixed product defect as it behaves today. The fix makes that sequence fail: rewrite it
 to require convergence and delete its allowance — an object exemption in `syncSimulatorKnownDefects.testSupport.ts`
-(none now), or a condition that keeps random steps from reaching the defect. None is open.
+(none now), or a condition that keeps random steps from reaching the defect. Open:
+
+- A device derives due dates from the review log with the retention it holds at that moment and does not recompute
+  when the setting arrives, so computers keep different dates (`retentionChangeLeavesDueDatesApart`). Once a run
+  changed retention, `due` and `state` of cards are not compared (`knownDefectReviewColumns`).
 
 ## New test files
 

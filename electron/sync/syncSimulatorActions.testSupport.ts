@@ -11,7 +11,8 @@ export interface SimActions {
   restore(nodeIds: string[], at: string): unknown;
   purge(nodeIds: string[]): unknown;
   move(node: SimNode, parentNodeId: string, at: string): unknown;
-  saveReading(nodeId: string, reading: ReadingProfile | null, at: string, historyOrder?: boolean): unknown;
+  saveReading(nodeId: string, reading: ReadingProfile | null, at: string, historyOrder?: boolean,
+    completedReviewDay?: string): unknown;
   review(nodeId: string, opId: string, grade: 1 | 2 | 3 | 4, at: string): unknown;
 }
 

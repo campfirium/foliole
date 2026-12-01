@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import type Database from 'better-sqlite3';
 
+import type { DbPort } from '../../lib/core/sync/dbPort.js';
 import { FRAMED_SYNC_PROTOCOL_VERSION } from '../../lib/core/sync/framedSyncContract.js';
 import { compareFramedSyncInventories, type FramedSyncInventoryDifference } from '../../lib/core/sync/framedSyncInventory.js';
 import { readFramedSyncInventory } from '../../lib/core/sync/framedSyncInventoryRead.js';
@@ -13,6 +14,7 @@ import { RequestSyncFiles } from '../../lib/core/sync/requestSyncFiles.js';
 import { writeRequestSyncSnapshot } from '../../lib/core/sync/requestSyncSnapshot.js';
 import type { SyncGroupMemberStatePayload } from '../../lib/platform/syncGroupMemberStateContract.js';
 
+import { materializeDesktopSettingRecord, readDesktopHostName } from './desktopSettingMaterializer.js';
 import type { RestorePeer } from './requestSyncRestoreRecovery.testSupport.js';
 import { copyExpanded } from './upgradeScaleFixture.testSupport.js';
 
@@ -78,7 +80,13 @@ export async function deliverBatch(sender: RestorePeer, receiver: RestorePeer,
         results.set(difference, { ...header, error: message(error) });
       }
     }
-    const applied = await applyReceivedRequestSyncBatch({ ...receiver.host, enqueueSearchInvalidations: receiver.desktop }, {
+    // As the desktop host does, so a synced setting also reaches the settings the computer reads.
+    const objectOptions = receiver.desktop ? async (db: DbPort) => {
+      const hostName = await readDesktopHostName(db);
+      return { ...(hostName ? { hostName } : {}), onPayloadAppliedInTransaction: materializeDesktopSettingRecord };
+    } : undefined;
+    const applied = await applyReceivedRequestSyncBatch({ ...receiver.host, ...(objectOptions ? { objectOptions } : {}),
+      enqueueSearchInvalidations: receiver.desktop }, {
       context: { groupId: 'group', protocolVersion: FRAMED_SYNC_PROTOCOL_VERSION,
         initiatorDeviceId: sender.deviceId, initiatorLibraryEpoch: sender.epoch,
         responderDeviceId: receiver.deviceId, responderLibraryEpoch: receiver.epoch },

@@ -63,6 +63,10 @@ import { runSeed, selectedSeeds, withWorld } from './syncSimulatorRun.testSuppor
 import {
   movedIntoPermanentlyDeletedFolder, refusedRecordBesideGoodOnes, slowClockUndoAgainstDeletion
 } from './syncSimulatorScenarios.testSupport.js';
+import {
+  diveFollowsTheKeptCopy, groupReadwiseSetupWinsAMerge, joiningReadwiseSetupFillsAnEmptyGroup, mergeKeepsBothSynonymLists,
+  retentionChangeLeavesDueDatesApart, takingTheGroupDataDropsOwnDailyCounts
+} from './syncSimulatorStateScenarios.testSupport.js';
 
 const range = (count: number) => Array.from({ length: count }, (_, index) => index + 1);
 /** A few seeds on a developer's Mac; remote quality runs them all. */
@@ -112,3 +116,12 @@ it('keeps a departed computer out when a phone saw the membership it left', SCEN
   scenario(phoneHoldingTheLastMembershipLeavesADepartedComputerOut));
 it('has a phone wait for a computer that is receiving the group', SCENARIO,
   scenario(phoneWaitsForAComputerReceivingTheGroup));
+it('keeps both synonym lists when a computer merges back', SCENARIO, scenario(mergeKeepsBothSynonymLists));
+it('keeps the group Readwise account over a newer one merging back', SCENARIO, scenario(groupReadwiseSetupWinsAMerge));
+it('takes a merging computer Readwise account when the group has none', SCENARIO,
+  scenario(joiningReadwiseSetupFillsAnEmptyGroup));
+it('points a Dive at the copy a merge keeps of a deleted note', SCENARIO, scenario(diveFollowsTheKeptCopy));
+it('records that a retention change leaves computers with different due dates', SCENARIO,
+  scenario(retentionChangeLeavesDueDatesApart));
+it('drops a computer\'s own Topic counts when it takes the group data', SCENARIO,
+  scenario(takingTheGroupDataDropsOwnDailyCounts));

@@ -1,8 +1,11 @@
 // Joining, leaving and removing, through the production writes behind each: the provider registers the joiner and the
 // joiner commits the join it chose; a computer announces that it leaves, a phone does not.
+import { isReadwiseUnconfiguredNotice, loadReadwiseJoinNotice }
+  from '../../lib/core/sync/syncGroupMergeReadwiseTable.js';
 import type { SyncGroupJoinMode } from '../../lib/platform/syncGroupJoinMode.js';
 import { joinCompanionSyncGroup, leaveCompanionSyncGroupDevice }
   from '../../src/shared/platform/companion/sync/syncGroupStore.js';
+import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { initiateDesktopSyncGroupDeviceRemoval, loadDesktopSyncGroupMemberState }
   from '../database/syncGroupMemberStateStore.js';
 import { leaveDesktopSyncGroupDevice, registerSyncGroupDevice } from '../database/syncGroupStore.js';
@@ -20,13 +23,17 @@ export async function join(world: SimWorld, joiner: SimDevice, provider: SimDevi
   await onDevice(provider, () => {
     registerSyncGroupDevice({ device: simIdentity(joiner.id), deviceName: joiner.id, platform });
   });
+  // The approving device says whether the group ever set up Readwise, as the join response does.
+  const notice = await loadReadwiseJoinNotice(createBetterSqliteDbPort(provider.peer.sqlite));
+  // Only a merge asks. Production also renames Readwise content first, which these libraries have none of.
+  const keepOwnReadwiseSetup = mode === 'merge' && notice !== null && isReadwiseUnconfiguredNotice(notice);
   const source = simMember(provider.id);
   const endpoint = `http://${provider.id}.local`;
   if (joiner.desktop) {
     await onDevice(joiner, () => commitDesktopSyncGroupJoin({ mode, locale: 'en', candidate: {
       endpoint_url: endpoint, provider_device_id: source.deviceId, provider_device_name: provider.id,
       provider_platform: source.platform } } as never,
-    { display_name: 'Group', group_id: 'group', workgroup_key: 'secret' }));
+    { display_name: 'Group', group_id: 'group', workgroup_key: 'secret' }, { keepOwnReadwiseSetup }));
   } else {
     await onDevice(joiner, () => joinCompanionSyncGroup({ mode, endpointUrl: endpoint, device: simIdentity(joiner.id),
       deviceName: joiner.id, displayName: 'Group', platform, workgroupKey: 'secret',
@@ -36,6 +43,7 @@ export async function join(world: SimWorld, joiner: SimDevice, provider: SimDevi
   if (mode === 'overwrite' && joiner.desktop) {
     const held = joiner.peer.sqlite.prepare('SELECT 1 FROM nodes WHERE id = ?');
     for (const write of world.writes) {
+      if (write.kind === 'state' && !joiner.known.has(write.id)) write.discarded = true;
       if (write.kind !== 'purge') continue;
       if (held.get(write.nodeId)) write.discarded = true;
       else if (write.origin === joiner) write.imposed = true;
