@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 export type CompanionReadingMode = 'continuous' | 'paged';
-/** `sides`: left edge goes back, right goes forward. `top-bottom`: on either edge, upper third back. */
+/** `sides`: left edge goes back, right goes forward. `top-bottom`: either side, upper third back. */
 export type CompanionPageTapLayout = 'sides' | 'top-bottom';
 const STORAGE_KEY = 'foliole-companion-reading-mode';
 const PAGE_TAP_STORAGE_KEY = 'foliole-companion-page-tap-layout';

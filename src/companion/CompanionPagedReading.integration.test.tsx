@@ -60,10 +60,10 @@ it('turns once per side touch or mouse click and lets center taps toggle both to
   expect(exit).not.toHaveBeenCalled();
 });
 
-it('turns forward on either edge below the top third once top and bottom edges are chosen in settings', () => {
+it('turns forward on either edge below the top third once upper and lower zones are chosen in settings', () => {
   const settings = render(<CompanionPageTapSetting />);
-  expect(screen.getByRole('button', { name: 'Left and right edges' })).toHaveAttribute('aria-pressed', 'true');
-  fireEvent.click(screen.getByRole('button', { name: 'Top and bottom edges' }));
+  expect(screen.getByRole('button', { name: 'Left / Right' })).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'Upper / Lower' }));
   expect(loadCompanionPageTapLayout()).toBe('top-bottom');
   settings.unmount();
   const { surface, body } = mountPagedArticle();
