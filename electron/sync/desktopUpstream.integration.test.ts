@@ -6,6 +6,8 @@ import path from 'node:path';
 import Database from 'better-sqlite3';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
+
 import { buildDesktopFramedSyncFixture, createDesktopFramedSyncTwoProcessFixture,
   type DesktopFramedSyncFixtureProcess } from './desktopFramedSyncTwoProcess.testSupport.js';
 
@@ -20,9 +22,11 @@ afterAll(async () => { if (buildRoot) await fs.rm(buildRoot, { recursive: true, 
 
 type Desktop = { process: DesktopFramedSyncFixtureProcess; databasePath: string; deviceId: string; origin: string };
 
-/** Starts linked desktops ranked from the highest device ID (the root) downward. */
+/** Starts linked desktops ranked from the highest wire device ID (the root) downward. */
 // Two-desktop runs only read the first two entries.
 type Ranked = [Desktop, Desktop, Desktop];
+
+const byWireId = (a: Desktop, b: Desktop) => (syncWireDeviceId(a.deviceId) < syncWireDeviceId(b.deviceId) ? -1 : 1);
 
 async function withDesktops(count: 2 | 3, run: (ranked: Ranked) => Promise<void>) {
   const fixture = await createDesktopFramedSyncTwoProcessFixture(script, true, true);
@@ -35,9 +39,12 @@ async function withDesktops(count: 2 | 3, run: (ranked: Ranked) => Promise<void>
       await desktop.process.invoke('activation_start');
     }
     for (const desktop of desktops) {
-      for (const peer of desktops) if (peer !== desktop) await desktop.process.invoke('activation_found', { origin: peer.origin });
+      // Found from the lowest wire ID up, so each discovery raises the upstream and starts a round.
+      for (const peer of [...desktops].sort(byWireId)) {
+        if (peer !== desktop) await desktop.process.invoke('activation_found', { origin: peer.origin });
+      }
     }
-    await run([...desktops].sort((a, b) => (a.deviceId < b.deviceId ? 1 : -1)) as Ranked);
+    await run([...desktops].sort(byWireId).reverse() as Ranked);
   } finally {
     await Promise.allSettled(desktops.map(desktop => desktop.process.close()));
     await fs.rm(fixture.root, { recursive: true, force: true });

@@ -5,6 +5,8 @@ import path from 'node:path';
 
 import { afterEach, expect, it } from 'vitest';
 
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
+
 import { buildRestoreFixture, startRestoreFixture } from './backupRestoreSyncGroup.testSupport.js';
 
 const workers: ReturnType<typeof startRestoreFixture>[] = [];
@@ -31,7 +33,7 @@ it('publishes a saved watched path through canonical sync without manual synchro
   });
   // A device syncs only with a higher-ranked upstream, so the owner must rank below the receiver for the push to run
   // without a downstream change session; root-to-downstream delivery is covered by desktopUpstream.integration.test.ts.
-  const own = peers[0]!.identity < peers[1]!.identity ? 0 : 1;
+  const own = syncWireDeviceId(peers[0]!.identity as string) < syncWireDeviceId(peers[1]!.identity as string) ? 0 : 1;
   const [owner, receiver] = own === 0 ? workers : [workers[1], workers[0]];
   const [op, rp] = own === 0 ? [peers[0]!, peers[1]!] : [peers[1]!, peers[0]!];
   const initial = path.join(root, 'initial'), changed = path.join(root, 'changed');

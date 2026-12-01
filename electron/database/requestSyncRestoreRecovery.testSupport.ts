@@ -51,7 +51,19 @@ export async function restoreFixture(members?: readonly FixtureMember[]) {
       peer.sqlite.prepare("INSERT OR REPLACE INTO companion_meta (key, value, updated_at) VALUES ('host_name', ?, 'now')").run(id);
       return peer;
     },
-    async close() { for (const peer of peers) peer.sqlite.close(); await rm(root, { recursive: true, force: true }); } };
+    async close() { for (const peer of peers) peer.sqlite.close(); await removeTree(root); } };
+}
+
+/** Windows can release a just-closed library file late. Retries the whole removal a few times; `rm`'s own
+ * retries repeat at every directory level, so one held file would stall for minutes instead of failing. */
+async function removeTree(root: string) {
+  for (let attempt = 1; ; attempt++) {
+    try { return await rm(root, { recursive: true, force: true }); }
+    catch (error) {
+      if (attempt >= 3) throw error;
+      await new Promise(resolve => setTimeout(resolve, 200));
+    }
+  }
 }
 
 export class RestorePeer {

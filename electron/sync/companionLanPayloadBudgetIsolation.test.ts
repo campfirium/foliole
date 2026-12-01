@@ -6,6 +6,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 import { encodeFrameHeader, encodeFramedSyncPreamble } from '../../lib/core/sync/framedSyncFraming.js';
 import { FRAMED_SYNC_PAYLOAD_SLOT_BYTES, FramedSyncPayloadBudget } from '../../lib/core/sync/framedSyncPayloadBudget.js';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 import { appendDiagnosticLog } from '../diagnostics/diagnosticLog.js';
 
 import {
@@ -54,7 +55,7 @@ async function startPeer(mode: 'byte_stall' | 'consumer_hold', onSent: () => voi
   return listen(http.createServer(async (request, response) => {
     for await (const chunk of request) void chunk;
     response.writeHead(200, { 'Content-Type': FRAMED_SYNC_CONTENT_TYPE,
-      [FRAMED_SYNC_DEVICE_ID_HEADER]: 'device-w', [FRAMED_SYNC_LIBRARY_EPOCH_HEADER]: 'epoch-w' });
+      [FRAMED_SYNC_DEVICE_ID_HEADER]: syncWireDeviceId('device-w'), [FRAMED_SYNC_LIBRARY_EPOCH_HEADER]: 'epoch-w' });
     response.write(Buffer.concat([Buffer.from(preamble), Buffer.from(frameHeader(frame.byteLength, 0n))]));
     if (mode === 'byte_stall') {
       response.write(frame.subarray(0, 1024));

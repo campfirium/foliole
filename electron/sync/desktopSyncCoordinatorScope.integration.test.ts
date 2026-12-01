@@ -5,20 +5,25 @@ import http from 'node:http';
 import Database from 'better-sqlite3';
 import { expect, it } from 'vitest';
 
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
+
 import { createDesktopFramedSyncTwoProcessFixture,
   type DesktopFramedSyncFixtureSnapshot } from './desktopFramedSyncTwoProcess.testSupport.js';
 
 it('persists all available libraries after manual sync overlaps a targeted automatic round', { meta: { calibratedMs: 60_000 } }, async () => {
   const fixture = await createDesktopFramedSyncTwoProcessFixture(undefined, true, true);
   const third = await fixture.startThird();
-  const gate = await createRequestGate(fixture.rightSnapshot.origin);
-  const right = { ...fixture.rightSnapshot, origin: gate.origin };
+  const gate = await createRequestGate(third.snapshot.origin);
+  const right = fixture.rightSnapshot;
+  const gatedThird = { ...third.snapshot, origin: gate.origin };
   try {
+    // Manual sync only reaches the upstream, here the right desktop; the targeted round holds the other one.
+    expect(syncWireDeviceId(right.deviceId) > syncWireDeviceId(third.snapshot.deviceId)).toBe(true);
     await fixture.left.seed({ nodeId: 'left-topic', title: 'Left', content: 'Saved on first device' });
     await third.process.seed({ nodeId: 'third-topic', title: 'Third', content: 'Saved on third device' });
     await fixture.left.invoke('round', { input: peerCommand('remember_peer', right) });
-    await fixture.left.invoke('round', { input: peerCommand('remember_peer', third.snapshot) });
-    const automatic = fixture.left.invoke('round', { input: peerCommand('trigger_peer_sync', right) });
+    await fixture.left.invoke('round', { input: peerCommand('remember_peer', gatedThird) });
+    const automatic = fixture.left.invoke('round', { input: peerCommand('trigger_peer_sync', gatedThird) });
     await gate.entered;
     const manual = fixture.left.invoke('round', { input: { kind: 'trigger_sync' } });
     await fixture.left.snapshot();
@@ -30,7 +35,7 @@ it('persists all available libraries after manual sync overlaps a targeted autom
     const restarted = await fixture.restartLeft();
     expect(readContent(restarted.snapshot.databasePath, 'third-topic')).toBe('Saved on third device');
     await fixture.left.invoke('round', { input: peerCommand('remember_peer', right) });
-    await fixture.left.invoke('round', { input: peerCommand('remember_peer', third.snapshot) });
+    await fixture.left.invoke('round', { input: peerCommand('remember_peer', gatedThird) });
     await expect(fixture.left.invoke('round', { input: { kind: 'trigger_sync' } }))
       .resolves.toMatchObject({ status: 'completed' });
   } finally {

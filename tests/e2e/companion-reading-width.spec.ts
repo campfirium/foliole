@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { startInContinuousReading } from './companionReadingModeSupport';
+
 async function appearance(page: Page) {
   const actions = page.getByRole('button', { name: 'More reading actions' });
   if (!await actions.isVisible()) await page.locator('.cm-line').first().click({ position: { x: 5, y: 5 } });
@@ -18,6 +20,7 @@ async function measure(page: Page) {
 for (const width of [375, 812, 1024]) {
   test(`retains precise text width and highlights at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 812 });
+    await startInContinuousReading(page);
     await page.route('**/__reading-width', route => route.fulfill({ contentType: 'text/html', body: `
       <html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
       <body><div id="root"></div><script type="module">

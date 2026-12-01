@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { serializeSyncProtocolTxt } from '../../lib/platform/syncProtocolContract.js';
+import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 
 const runtime = vi.hoisted(() => ({
   callbacks: [] as Array<(event: Record<string, unknown>) => void>,
@@ -58,7 +59,7 @@ describe('desktop OS DNS-SD advertisement', () => {
     expect(runtime.register).toHaveBeenCalledWith({
       domain: 'local.', name: 'V-runtimed',
       port: 38683, type: '_foliole-sync._tcp',
-      txt: { app_version: '0.1.0-test', device_id: 'desktop-local',
+      txt: { app_version: '0.1.0-test', device_id: syncWireDeviceId('desktop-local'),
         group_id: 'group-1', group_tag: 'tag-1', provider_platform: process.platform,
         ipv4_addresses: '192.168.0.11', runtime_instance_id: 'runtime-desktop-v',
         ...serializeSyncProtocolTxt() }

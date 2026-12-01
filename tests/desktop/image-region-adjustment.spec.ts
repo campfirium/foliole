@@ -118,7 +118,7 @@ test('adjusts saved cloze and focus borders and keeps both after reopening', asy
   expect((await readDocument(page, id!)).imageRegions![0]!.regions[0]).toEqual(adjusted);
 });
 
-test('uses appearance colors for focus boundaries and image controls in light and dark mode', async ({ desktopWindow: page }, info) => {
+test('keeps image controls light in every theme while the focus boundary follows the accent', async ({ desktopWindow: page }, info) => {
   await page.evaluate(() => window.localStorage.setItem('foliole-app-language', 'en'));
   await page.reload();
   await expectWorkspaceShell(page);
@@ -131,7 +131,6 @@ test('uses appearance colors for focus boundaries and image controls in light an
   const outline = page.locator('.cm-md-image-focus-outline');
   const controls = page.getByRole('group', { name: 'Adjust focus' });
   const handle = page.getByRole('button', { name: 'Left edge' });
-  const backgrounds = new Set<string>();
   for (const mode of ['light', 'dark'] as const) {
     const settings = await openSettingsCategory(page, 'Appearance');
     await settings.getByRole('radio', { name: mode === 'light' ? 'Light' : 'Dark', exact: true }).click();
@@ -143,12 +142,11 @@ test('uses appearance colors for focus boundaries and image controls in light an
     await expect(outline).toHaveCSS('border-top-color', rgb(DEFAULT_APPEARANCE_COLORS[mode].accent));
     const bounds = (await outline.boundingBox())!;
     await page.mouse.click(bounds.x, bounds.y + bounds.height / 2);
-    await expect(handle).toHaveCSS('color', rgb(DEFAULT_APPEARANCE_COLORS[mode].font));
+    await expect(handle).toHaveCSS('color', 'rgb(31, 33, 35)');
     const apply = controls.getByRole('button', { name: 'Apply' });
-    await expect(apply).toHaveCSS('color', rgb(DEFAULT_APPEARANCE_COLORS[mode].font));
-    backgrounds.add(await apply.evaluate(button => getComputedStyle(button).backgroundColor));
+    await expect(apply).toHaveCSS('color', 'rgb(31, 33, 35)');
+    await expect(apply).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     await page.screenshot({ path: info.outputPath(`image-focus-${mode}.png`) });
     await controls.getByRole('button', { name: 'Cancel adjustment' }).click();
   }
-  expect(backgrounds.size).toBe(2);
 });

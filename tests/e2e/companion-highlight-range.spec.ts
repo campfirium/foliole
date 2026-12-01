@@ -1,8 +1,11 @@
 import { expect, test, type CDPSession, type Page, type Route } from '@playwright/test';
 
+import { startInContinuousReading } from './companionReadingModeSupport';
+
 test.use({ hasTouch: true, isMobile: true });
 
 async function openReader(page: Page, holdRange = false) {
+  await startInContinuousReading(page);
   await page.setViewportSize({ width: 393, height: 823 });
   await page.route(/\/__highlight-range(?:\?.*)?$/, route => route.fulfill({ contentType: 'text/html', body: `
     <html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>

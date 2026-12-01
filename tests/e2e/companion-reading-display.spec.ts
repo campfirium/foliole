@@ -1,8 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { startInContinuousReading } from './companionReadingModeSupport';
+
 test.use({ hasTouch: true });
 
 async function openReader(page: Page, flow: boolean, answer = false, nextTopic = false, selectionBoundary = false, android = false) {
+  await startInContinuousReading(page);
   await page.setViewportSize(nextTopic || selectionBoundary ? page.viewportSize()! : { width: 375, height: 812 });
   await page.route('**/__reading-display?*', route => route.fulfill({ contentType: 'text/html', body: `
     <html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>

@@ -3,11 +3,9 @@ import path from 'node:path';
 
 import { vi } from 'vitest';
 
-import { closeDatabaseConnection } from '../database/connection.js';
-import { waitForManagedSafetySnapshotSettlements } from '../database/managedSafetySnapshots.js';
 import { restoreFixture } from '../database/requestSyncRestoreRecovery.testSupport.js';
 
-import { switchDesktop } from './syncDesktopSwitch.testSupport.js';
+import { closeDesktopLibrary, switchDesktop } from './syncDesktopSwitch.testSupport.js';
 import { actionsFor } from './syncSimulatorActions.testSupport.js';
 import { closeTopic } from './syncSimulatorAnchorOps.testSupport.js';
 import { settleAndCollect } from './syncSimulatorHistory.testSupport.js';
@@ -83,8 +81,7 @@ export async function withWorld<T>(seed: number, ids: (next: (() => string) | nu
   } finally {
     ids(null);
     vi.useRealTimers();
-    closeDatabaseConnection();
-    await waitForManagedSafetySnapshotSettlements();
+    await closeDesktopLibrary();
     await fixture.close();
   }
 }
