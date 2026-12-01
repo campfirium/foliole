@@ -178,6 +178,7 @@ export const controlledSyncSqliteTests = [
   'electron/database/nodeVersionLocalEditHoldStable.integration.test.ts',
   'electron/database/companionStableBodyReaders.integration.test.ts',
   'electron/database/topicTextOwnedBodies.integration.test.ts',
+  'electron/database/syncTopicMetadataMerge.test.ts',
   'electron/sync/desktopFramedSyncVerifiedTwoProcess.integration.test.ts',
   'electron/sync/desktopFramedSyncVerifiedRestoreTwoProcess.integration.test.ts',
   'electron/sync/syncGroupRestoreSources.integration.test.ts',

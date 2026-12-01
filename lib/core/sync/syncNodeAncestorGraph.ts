@@ -1,4 +1,5 @@
 import type { DbPort } from './dbPort.js';
+import { TOPIC_MERGED_FIELDS_SQL } from './topicMergedFields.js';
 
 /** A read view owned by one merge, discarded before its writes. */
 export interface SyncNodeAncestorGraph {
@@ -12,6 +13,7 @@ export interface AncestorMetadata {
   deleted_at: string | null;
   selection_id: string;
   alternatives: string | null;
+  merged_fields: string;
 }
 
 /**
@@ -73,7 +75,8 @@ export async function loadAncestorMetadata(db: DbPort, ids: readonly string[], g
       json_extract(snapshot_json, '$.parent_id') AS parent_id,
       json_extract(snapshot_json, '$.deleted_at') AS deleted_at,
       COALESCE(json_extract(snapshot_json, '$.text_selection.version_id'), version_id) AS selection_id,
-      json_extract(snapshot_json, '$.text_alternatives') AS alternatives
+      json_extract(snapshot_json, '$.text_alternatives') AS alternatives,
+      ${TOPIC_MERGED_FIELDS_SQL} AS merged_fields
       FROM node_sync_versions WHERE version_id IN (${chunk.map(() => '?').join(',')})`, chunk);
     for (const id of chunk) graph.metadata.set(id, null);
     for (const row of rows) graph.metadata.set(row.version_id, row);

@@ -10,6 +10,7 @@ import { selectNodeOperationValue } from './syncNodeOperationValue.js';
 import type { SyncNodeRecordMetadata, SyncNodeRecordSource } from './syncNodeRecordSource.js';
 import { buildResolutionRecord, chooseEvidenceProjection, chooseProjection } from './syncNodeResolution.js';
 import { recordTopicConflictAlternatives } from './topicAlternativeConflict.js';
+import { applyTopicMergedValues, mergeTopicValues, startTopicMergedValues } from './topicMetadataMerge.js';
 import { loadTopicTextConflictMetadata, selectChangedTopicMain } from './topicTextConflictMetadata.js';
 
 export async function resolveTopicSourceConflict<M extends SyncNodeRecordMetadata>(port: DbPort,
@@ -26,7 +27,7 @@ export async function resolveTopicSourceConflict<M extends SyncNodeRecordMetadat
     !local.ancestor_version_ids.includes(record.version_id!));
   if (!ordered.length) return local;
   const incoming = { ...source, records: ordered };
-  const { body, winner, parent, deletion } = await selectTopicState(port, local, incoming, graph);
+  const { body, winner, parent, deletion, merged } = await selectTopicState(port, local, incoming, graph);
   const currentSnapshot = { ...winner.snapshot };
   delete currentSnapshot.position;
   const records: SyncNodeRecordMetadata[] = [local, ...ordered];
@@ -37,7 +38,7 @@ export async function resolveTopicSourceConflict<M extends SyncNodeRecordMetadat
   const completeSource: SyncNodeRecordSource = { records, isIdentityOnly: () => false,
     load: (db, metadata) => loaders.get(metadata)!(db) };
   const snapshot = {
-    ...currentSnapshot, deleted_at: deletion.value, parent_id: parent.value,
+    ...applyTopicMergedValues(currentSnapshot, merged), deleted_at: deletion.value, parent_id: parent.value,
     text_selection: winner.snapshot.text_selection ?? {
       version_id: winner.version_id!, created_at: winner.version_created_at!
     }
@@ -61,8 +62,10 @@ async function selectTopicState<M extends SyncNodeRecordMetadata>(port: DbPort, 
   let winner = local;
   let parent = { value: local.snapshot.parent_id, source: local as SyncNodeRecordMetadata };
   let deletion = { value: local.snapshot.deleted_at, source: local as SyncNodeRecordMetadata };
+  let merged = startTopicMergedValues(local);
   for (const metadata of source.records) {
     const incoming = await source.load(port, metadata);
+    merged = await mergeTopicValues(port, merged, local, metadata, graph);
     const baseSnapshot = await loadTopicTextConflictMetadata(port, local, incoming, graph);
     parent = selectNodeOperationValue(baseSnapshot?.parent_id, parent, metadata.snapshot.parent_id, metadata);
     deletion = selectNodeOperationValue(baseSnapshot?.deleted_at, deletion, metadata.snapshot.deleted_at, metadata);
@@ -76,5 +79,5 @@ async function selectTopicState<M extends SyncNodeRecordMetadata>(port: DbPort, 
     body = projection.body;
     winner = projection.winner;
   }
-  return { body, winner, parent, deletion };
+  return { body, winner, parent, deletion, merged };
 }

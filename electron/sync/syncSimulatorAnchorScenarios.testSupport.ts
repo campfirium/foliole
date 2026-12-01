@@ -42,11 +42,12 @@ export async function mergedHighlightReachesAStampedPhone(world: SimWorld, phone
 
 /**
  * The phone edits a highlight while a computer adds a line before it in the topic. The phone moves the highlight by
- * itself, and the merged highlight it then receives still points at the old place.
+ * itself, and the merged highlight it then receives holds the place the computer moved it to.
  */
 export async function phoneThatMovedAHighlightTakesItsMerge(world: SimWorld) {
   const [source, , phone] = world.devices as [SimDevice, SimDevice, SimDevice];
   await edit(world, phone, 'sim-h1', 'Body\nfrom the phone');
   await edit(world, source, 'sim-a1', 'first\nBody of sim-a1');
   await settleOnOneHighlight(world);
+  expect(from(source)).toBe('first\n'.length);
 }
