@@ -1,6 +1,7 @@
 import { useEffect, useRef, type MutableRefObject } from 'react';
 
 import type { EditorAdapter, EditorSelection } from '../../features/editor/adapters/EditorAdapter';
+import { bindConnectedEditorAdapter } from '../../features/editor/adapters/editorAdapterConnection';
 import type { NodeViewState } from '../../store/workspaceStore';
 import type { ReadingPositionSyncState } from '../hooks/useAppRuntime';
 
@@ -57,30 +58,26 @@ export function useImmersiveScrollSync(
     props,
     setReadingSelection
   };
-  const editor = props.editorAdapterRef.current;
+  const { editorAdapterRef } = props;
 
   useEffect(() => {
     if (isImmersiveEditing) {
       shouldSkipNextScrollSyncRef.current = false;
       return;
     }
-    if (!editor) {
-      return;
-    }
-    const unsubscribe = editor.onScroll((event) =>
-      handleImmersiveScrollSyncEvent({
-        editor,
-        event,
-        getReadingSelection: latestArgsRef.current.getReadingSelection,
-        props: latestArgsRef.current.props,
-        setReadingSelection: latestArgsRef.current.setReadingSelection,
-        shouldSkipNextScrollSyncRef
-      })
+    return bindConnectedEditorAdapter(editorAdapterRef, (editor) =>
+      editor.onScroll((event) =>
+        handleImmersiveScrollSyncEvent({
+          editor,
+          event,
+          getReadingSelection: latestArgsRef.current.getReadingSelection,
+          props: latestArgsRef.current.props,
+          setReadingSelection: latestArgsRef.current.setReadingSelection,
+          shouldSkipNextScrollSyncRef
+        })
+      )
     );
-    return () => {
-      unsubscribe();
-    };
-  }, [editor, isImmersiveEditing, shouldSkipNextScrollSyncRef]);
+  }, [editorAdapterRef, isImmersiveEditing, shouldSkipNextScrollSyncRef]);
 }
 
 export function useImmersiveEntrySelectionSync(

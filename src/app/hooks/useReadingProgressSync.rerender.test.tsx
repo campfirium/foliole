@@ -2,6 +2,7 @@ import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { EditorAdapter, EditorScrollEvent } from '../../features/editor/adapters/EditorAdapter';
+import { setConnectedEditorAdapter } from '../../features/editor/adapters/editorAdapterConnection';
 import { pushDebugTrace } from '../../shared/diagnostics/debugTrace';
 import { getRuntimeInvoke } from '../../shared/platform/runtimeInvoke';
 import { syncReadingProgressToRuntime } from '../../store/workspaceRuntimeSync';
@@ -36,22 +37,27 @@ function createEditor() {
   } as unknown as EditorAdapter;
   const editorRef: { current: EditorAdapter | null } = { current: adapter };
   return {
-    // Like setConnectedEditorAdapter: the adapter lands in the ref without a re-render.
+    // The adapter lands in the ref without a re-render.
     attach() {
-      editorRef.current = adapter;
+      setConnectedEditorAdapter(editorRef, adapter);
     },
     detach() {
-      editorRef.current = null;
+      setConnectedEditorAdapter(editorRef, null);
     },
     editorRef,
-    scroll(next: number) {
+    scroll(next: number, userInitiated = true) {
       scrollTop = next;
-      for (const listener of listeners) listener({ userInitiated: true });
+      for (const listener of listeners) listener({ userInitiated });
     }
   };
 }
 
-function Host(props: { activeNodeId: string; editor: ReturnType<typeof createEditor>; renderCount: number }) {
+function Host(props: {
+  activeNodeId: string;
+  editor: ReturnType<typeof createEditor>;
+  onProgrammaticScroll?: (nodeId: string) => void;
+  renderCount: number;
+}) {
   useReadingProgressSync({
     activeNodeId: props.activeNodeId,
     editorRef: props.editor.editorRef,
@@ -61,22 +67,22 @@ function Host(props: { activeNodeId: string; editor: ReturnType<typeof createEdi
     isViewingTrashNode: false,
     isWorkspaceHydrated: true,
     nodeViewById: {},
-    onProgrammaticScroll: () => undefined,
+    onProgrammaticScroll: props.onProgrammaticScroll ?? (() => undefined),
     setNodeViewState: () => undefined
   });
   return null;
 }
 
-describe('useReadingProgressSync host re-renders', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    vi.clearAllMocks();
-    vi.mocked(getRuntimeInvoke).mockReturnValue(null);
-  });
-  afterEach(() => {
-    vi.useRealTimers();
-  });
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.clearAllMocks();
+  vi.mocked(getRuntimeInvoke).mockReturnValue(null);
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
+describe('useReadingProgressSync host re-renders', () => {
   it('flushes reading progress once per article, not once per host render', () => {
     const flushes = () =>
       vi.mocked(pushDebugTrace).mock.calls.filter(([event]) => event === 'reading-progress.flush-runtime').length;
@@ -91,24 +97,6 @@ describe('useReadingProgressSync host re-renders', () => {
 
     view.rerender(<Host activeNodeId="node-2" editor={editor} renderCount={6} />);
     expect(flushes()).toBe(2);
-  });
-
-  it('subscribes to scrolling once the editor attaches after the article opened', () => {
-    const editor = createEditor();
-    editor.detach();
-    const view = render(<Host activeNodeId="node-1" editor={editor} renderCount={0} />);
-    editor.attach();
-    view.rerender(<Host activeNodeId="node-1" editor={editor} renderCount={1} />);
-    vi.mocked(syncReadingProgressToRuntime).mockClear();
-
-    act(() => {
-      editor.scroll(1200);
-      vi.advanceTimersByTime(400);
-    });
-    expect(syncReadingProgressToRuntime).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(syncReadingProgressToRuntime).mock.calls[0]?.[0]).toMatchObject({
-      nodeViewStates: [expect.objectContaining({ nodeId: 'node-1', scrollTop: 1200 })]
-    });
   });
 
   it('keeps a pending scroll save when the host re-renders during the debounce', () => {
@@ -132,5 +120,35 @@ describe('useReadingProgressSync host re-renders', () => {
       nodeViewStates: [expect.objectContaining({ nodeId: 'node-1', scrollTop: 900 })],
       source: 'user-scroll'
     });
+  });
+});
+
+describe('useReadingProgressSync late editor attachment', () => {
+  it('subscribes to scrolling once the editor attaches after the article opened', () => {
+    const editor = createEditor();
+    editor.detach();
+    render(<Host activeNodeId="node-1" editor={editor} renderCount={0} />);
+    editor.attach();
+    vi.mocked(syncReadingProgressToRuntime).mockClear();
+
+    act(() => {
+      editor.scroll(1200);
+      vi.advanceTimersByTime(400);
+    });
+    expect(syncReadingProgressToRuntime).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(syncReadingProgressToRuntime).mock.calls[0]?.[0]).toMatchObject({
+      nodeViewStates: [expect.objectContaining({ nodeId: 'node-1', scrollTop: 1200 })]
+    });
+  });
+
+  it('reports programmatic scrolling from an editor that attached without a re-render', () => {
+    const editor = createEditor();
+    editor.detach();
+    const onProgrammaticScroll = vi.fn();
+    render(<Host activeNodeId="node-1" editor={editor} onProgrammaticScroll={onProgrammaticScroll} renderCount={0} />);
+    editor.attach();
+
+    editor.scroll(300, false);
+    expect(onProgrammaticScroll).toHaveBeenCalledWith('node-1');
   });
 });

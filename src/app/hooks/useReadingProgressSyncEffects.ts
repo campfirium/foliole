@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, type MutableRefObject } from 'react';
 
 import type { EditorAdapter, EditorScrollEvent } from '../../features/editor/adapters/EditorAdapter';
+import { bindConnectedEditorAdapter } from '../../features/editor/adapters/editorAdapterConnection';
 import { pushDebugTrace } from '../../shared/diagnostics/debugTrace';
 import { definedProps } from '../../shared/lib/definedProps';
 import type { NodeViewState } from '../../store/workspaceStore';
@@ -133,24 +134,21 @@ export function useReadingProgressLifecycle(args: {
 
 export function useImmediateReadingProgressCapture(args: ImmediateReadingProgressCaptureArgs) {
   const latest = useLatest(args);
-  const { activeNodeId, isViewingTrashNode, isWorkspaceHydrated } = args;
-  // The editor adapter is attached to the ref without a re-render, so read it on each render and
-  // subscribe again only when the instance changes; the first render after it attaches subscribes.
-  const editor = args.editorRef.current;
+  const { activeNodeId, editorRef, isViewingTrashNode, isWorkspaceHydrated } = args;
   useEffect(() => {
-    if (!isWorkspaceHydrated || !activeNodeId || isViewingTrashNode || !editor) {
+    if (!isWorkspaceHydrated || !activeNodeId || isViewingTrashNode) {
       return;
     }
 
     const nodeId = activeNodeId;
-    const unsubscribe = editor.onScroll((event) => {
-      const current = latest.current;
-      if (event.userInitiated) captureImmediateReadingProgress(current);
-      else if (!isReadingPositionRestoreActive(current.getReadingPositionSyncState)) current.onProgrammaticScroll?.(nodeId);
-    });
-
-    return unsubscribe;
-  }, [activeNodeId, editor, isViewingTrashNode, isWorkspaceHydrated, latest]);
+    return bindConnectedEditorAdapter(editorRef, (editor) =>
+      editor.onScroll((event) => {
+        const current = latest.current;
+        if (event.userInitiated) captureImmediateReadingProgress(current);
+        else if (!isReadingPositionRestoreActive(current.getReadingPositionSyncState)) current.onProgrammaticScroll?.(nodeId);
+      })
+    );
+  }, [activeNodeId, editorRef, isViewingTrashNode, isWorkspaceHydrated, latest]);
 }
 
 function isUserInitiatedEditorScroll(event: EditorScrollEvent) {
@@ -197,17 +195,14 @@ export function useDebouncedReadingProgressPersistence(args: {
   shouldSuppressReadingProgressCapture?: ShouldSuppressReadingProgressCapture;
 }) {
   const latest = useLatest(args);
-  const { activeNodeId, isViewingTrashNode, isWorkspaceHydrated } = args;
-  // The editor adapter is attached to the ref without a re-render, so read it on each render and
-  // subscribe again only when the instance changes; the first render after it attaches subscribes.
-  const editor = args.editorRef.current;
+  const { activeNodeId, editorRef, isViewingTrashNode, isWorkspaceHydrated } = args;
   useEffect(() => {
-    if (!isWorkspaceHydrated || !activeNodeId || isViewingTrashNode || !editor) {
+    if (!isWorkspaceHydrated || !activeNodeId || isViewingTrashNode) {
       return;
     }
 
     let timeoutId: number | null = null;
-    const unsubscribe = editor.onScroll((event) => {
+    const handleScroll = (event: EditorScrollEvent) => {
       if (
         !isUserInitiatedEditorScroll(event) ||
         isReadingPositionRestoreActive(latest.current.getReadingPositionSyncState) ||
@@ -233,13 +228,15 @@ export function useDebouncedReadingProgressPersistence(args: {
         });
         latest.current.flushReadingProgress();
       }, READING_PROGRESS_DEBOUNCE_MS);
-    });
+    };
+    // A pending save outlives an adapter swap; only leaving the article cancels it.
+    const unbind = bindConnectedEditorAdapter(editorRef, (editor) => editor.onScroll(handleScroll));
 
     return () => {
       if (timeoutId !== null) {
         window.clearTimeout(timeoutId);
       }
-      unsubscribe();
+      unbind();
     };
-  }, [activeNodeId, editor, isViewingTrashNode, isWorkspaceHydrated, latest]);
+  }, [activeNodeId, editorRef, isViewingTrashNode, isWorkspaceHydrated, latest]);
 }
