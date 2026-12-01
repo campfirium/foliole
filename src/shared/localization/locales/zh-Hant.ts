@@ -23,6 +23,7 @@ import d14 from './zh-Hant/desktopFolderList.json';
 import d15 from './zh-Hant/desktopFoliolePublish.json';
 import desktopFormatCleanup from './zh-Hant/desktopFormatCleanup.json';
 import d16 from './zh-Hant/desktopImport.json';
+import desktopEpubImport from './zh-Hant/desktopEpubImport.json';
 import d17 from './zh-Hant/desktopImportDialogs.json';
 import d18 from './zh-Hant/desktopNavigation.json';
 import d19 from './zh-Hant/desktopNodes.json';
@@ -81,6 +82,7 @@ export const TRANSLATIONS: TranslationCatalog = {
   ...d14,
   ...d15,
   ...d16,
+  ...desktopEpubImport,
   ...d17,
   ...d18,
   ...d19,

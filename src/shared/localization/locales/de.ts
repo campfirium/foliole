@@ -23,6 +23,7 @@ import d14 from './de/desktopFolderList.json';
 import d15 from './de/desktopFoliolePublish.json';
 import desktopFormatCleanup from './de/desktopFormatCleanup.json';
 import d16 from './de/desktopImport.json';
+import desktopEpubImport from './de/desktopEpubImport.json';
 import d17 from './de/desktopImportDialogs.json';
 import d18 from './de/desktopNavigation.json';
 import d19 from './de/desktopNodes.json';
@@ -81,6 +82,7 @@ export const TRANSLATIONS: TranslationCatalog = {
   ...d14,
   ...d15,
   ...d16,
+  ...desktopEpubImport,
   ...d17,
   ...d18,
   ...d19,
