@@ -1,7 +1,7 @@
 // Fixed sequences about highlights and clozes. Each states what must hold.
 import { expect } from 'vitest';
 
-import { persistCompanionSelectionAnnotation } from '../../src/companion/companionSelectionAnnotationActions.js';
+import type { SelectionAnnotationPayload } from '../../src/shared/selectionAnnotationActions.js';
 
 import { actionsFor } from './syncSimulatorActions.testSupport.js';
 import { brokenInvariants } from './syncSimulatorInvariants.testSupport.js';
@@ -55,14 +55,18 @@ export async function phoneThatMovedAHighlightTakesItsMerge(world: SimWorld) {
   expect(from(source)).toBe('first\n'.length);
 }
 
+/** The phone's own highlight action, passed in by the test: a computer module may not import the phone shell. */
+type PhoneHighlight = (args: { deviceId: string; kind: 'highlight'; payload: SelectionAnnotationPayload; snapshot: never })
+  => Promise<{ nodeId: string } | null | undefined>;
+
 /**
  * The phone highlights a word of a topic while a computer adds a line before it. The computers receive a highlight
  * placed on the text they have just replaced, and the topic itself does not change for them again.
  */
-export async function highlightMadeOnTheOldTextReachesTheComputers(world: SimWorld) {
+export async function highlightMadeOnTheOldTextReachesTheComputers(world: SimWorld, highlightOnPhone: PhoneHighlight) {
   const [source, , phone] = world.devices as [SimDevice, SimDevice, SimDevice];
   world.at(phone);
-  const made = await onDevice(phone, () => persistCompanionSelectionAnnotation({
+  const made = await onDevice(phone, () => highlightOnPhone({
     deviceId: phone.id, kind: 'highlight', snapshot: { nodeOrder: [], nodesById: {}, trashedNodeIds: [] } as never,
     payload: { anchorId: 'sim-h9-anchor', clozeContent: '', parentNodeId: 'sim-a1', selectionText: 'Body',
       entries: [{ locator: { from: 0, to: 4, originalText: 'Body' } }] }
