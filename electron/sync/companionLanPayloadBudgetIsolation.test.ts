@@ -73,7 +73,7 @@ async function startMacHandler(budget: FramedSyncPayloadBudget, verifiedAt: { at
   return listen(http.createServer((request, response) => {
     observeSlowRequest(request, response);
     void handleCompanionLanFramedSyncPost({
-      authenticate: () => ({ device_id: 'device-a5', device_name: 'A5', ok: true }),
+      authenticate: () => ({ device_id: 'device-a5', device_name: 'A5', ok: true, unresolved: false, wire_device_id: 'device-a5' }),
       payloadBudget: budget, localIdentity: { deviceId: 'device-mac', libraryEpoch: 'epoch-mac' },
       onStream: async ({ stream }) => {
         verifiedAt.at ??= performance.now();

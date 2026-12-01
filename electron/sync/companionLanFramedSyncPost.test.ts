@@ -101,7 +101,7 @@ const requestPath = framedSyncPathWithIdentity({
 describe('companion LAN framed sync POST', () => {
   it('passes authenticated HTTP identities and returns exact binary frames', async () => {
     const authenticate = vi.fn<typeof authenticateCompanionRequest>(() => ({
-      device_id: 'device-a', device_name: 'Device A', ok: true
+      device_id: 'device-a', device_name: 'Device A', ok: true, unresolved: false, wire_device_id: 'device-a'
     }));
     let context: unknown;
     const origin = await startHandler(authenticate, (value) => { context = value; });
@@ -125,7 +125,7 @@ describe('companion LAN framed sync POST', () => {
     ['oversized', oversizedStream(), 413, 'wire_frame_limit_exceeded']
   ])('rejects a %s framed body', async (_name, body, status, error) => {
     const authenticate: typeof authenticateCompanionRequest = () => ({
-      device_id: 'device-a', device_name: 'Device A', ok: true
+      device_id: 'device-a', device_name: 'Device A', ok: true, unresolved: false, wire_device_id: 'device-a'
     });
     const origin = await startHandler(authenticate, () => {});
     const response = await fetch(`${origin}${requestPath}`, {
@@ -137,7 +137,7 @@ describe('companion LAN framed sync POST', () => {
 
   it('rejects a signed declaration with different actual bytes before frame dispatch', async () => {
     const authenticate: typeof authenticateCompanionRequest = () => ({
-      device_id: 'device-a', device_name: 'Device A', ok: true
+      device_id: 'device-a', device_name: 'Device A', ok: true, unresolved: false, wire_device_id: 'device-a'
     });
     const dispatched = vi.fn();
     const origin = await startHandler(authenticate, dispatched);
@@ -155,7 +155,7 @@ describe('companion LAN framed sync POST', () => {
 it('records the original failure when a response closes before its first bytes', async () => {
   const budget = new FramedSyncPayloadBudget();
   const origin = await startHandler(() => ({
-    device_id: 'device-a', device_name: 'Device A', ok: true
+    device_id: 'device-a', device_name: 'Device A', ok: true, unresolved: false, wire_device_id: 'device-a'
   }), () => {}, budget);
   await expect(fetch(`${origin}${requestPath}`, {
     body: binaryBody, headers: requestHeaders(), method: 'POST'
@@ -176,7 +176,7 @@ function oversizedStream() {
 
 it('records HTTP stages while preserving exact authenticated binary response bytes', async () => {
   const origin = await startHandler(() => ({
-    device_id: 'device-a', device_name: 'Device A', ok: true
+    device_id: 'device-a', device_name: 'Device A', ok: true, unresolved: false, wire_device_id: 'device-a'
   }), () => {}, undefined, true);
   const response = await fetch(`${origin}${requestPath}`, {
     body: binaryBody, headers: requestHeaders(), method: 'POST'

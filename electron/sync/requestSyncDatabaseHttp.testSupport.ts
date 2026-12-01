@@ -31,7 +31,7 @@ export function syncServer(source: Peer, target: Peer) {
   return http.createServer((request, response) => {
       void handleCompanionLanFramedSyncPost({ request, response,
         localIdentity: { deviceId: target.id, libraryEpoch: target.epoch },
-        authenticate: () => ({ ok: true, device_id: source.id, device_name: source.id }),
+        authenticate: () => ({ ok: true, device_id: source.id, device_name: source.id, unresolved: false, wire_device_id: source.id }),
         onStream: async input => {
           const mode = new URL(request.url!, 'http://localhost').searchParams.get('request');
           if (mode !== 'inventory' && mode !== 'objects' && mode !== 'pulls') throw new Error('unexpected_mode');

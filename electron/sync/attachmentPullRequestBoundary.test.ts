@@ -47,7 +47,7 @@ it.each(['extra-message', 'extra-session', 'garbage-tail', 'wrong-signature', 'w
     const server = http.createServer((incoming, response) => {
       void handleCompanionLanFramedSyncPost({ request: incoming, response,
         localIdentity: { deviceId: 'b', libraryEpoch: 'b-epoch' },
-        authenticate: () => ({ ok: true, device_id: 'a', device_name: 'A' }),
+        authenticate: () => ({ ok: true, device_id: 'a', device_name: 'A', unresolved: false, wire_device_id: 'a' }),
         onStream: input => respondRequestSyncAttachments<FramedSyncStreamBody | void>(host, {
           ...input, groupKey: fault === 'wrong-key' ? new Uint8Array(32).fill(8) : groupKey,
           consumePull: async (reply, signal) => { sent = true; await input.consumePull(reply, signal); }

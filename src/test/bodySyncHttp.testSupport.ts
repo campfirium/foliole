@@ -36,7 +36,7 @@ export async function exchangeBodySyncOverHttp(source: Peer, target: Peer, targe
   const server = http.createServer((request, response) => {
     void handleCompanionLanFramedSyncPost({ request, response,
       localIdentity: { deviceId: target.id, libraryEpoch: state(target).library_epoch },
-      authenticate: () => ({ ok: true, device_id: source.id, device_name: source.name }),
+      authenticate: () => ({ ok: true, device_id: source.id, device_name: source.name, unresolved: false, wire_device_id: source.id }),
       onStream: input => respondRequestSyncDatabase(targetHost, { ...input, groupKey,
         mode: new URL(request.url!, 'http://localhost').searchParams.get('request') as 'inventory' | 'objects' | 'pulls',
         batch: { peerState: state(source) } }, prepareDesktopRequestSyncBody)
