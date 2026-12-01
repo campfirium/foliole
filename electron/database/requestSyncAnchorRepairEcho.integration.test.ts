@@ -185,6 +185,27 @@ it('accepts a repair based on a current head without a coupled alternative list'
     anchor_source_version_id: 'parent-v2' });
 });
 
+it('accepts a successor that holds this version beside another one as a later parent', async () => {
+  const { source, target } = await repairOnBoth();
+  const incoming = (await loadCurrentSyncNodeRecord(source.port, 'child'))!;
+  expect(await isIncomingLocalAnchorRepair(target.port, { ...incoming, parent_version_id: 'another-parent-version',
+    parent_version_ids: ['another-parent-version', 'child-v1'],
+    ancestor_version_ids: ['another-parent-version', 'child-v1'] })).toBe(true);
+});
+
+it('accepts a later change that still points where the anchor was before this device moved it', async () => {
+  const { source, target } = await repairOnBoth();
+  updateNodeAnchorLinks(source.driver, [{ nodeId: 'child', updatedAt: '2026-09-30T03:00:00.000Z',
+    anchorLink: { id: 'anchor-1', kind: 'highlight', locator: { from: 6, to: 10, originalText: 'Beta' } } }]);
+  source.db.prepare("UPDATE nodes SET title = 'Renamed', sync_dirty = 1 WHERE id = 'child'").run();
+  const renamed = flushNodeSyncVersionWithDriver(source.driver, 'child', 'source', '2026-09-30T03:00:00.000Z');
+
+  await withLibraryRequestSnapshot(source, target, replay => replay());
+
+  expect(child(target)).toMatchObject({ current_version_id: renamed, sync_dirty: 0 });
+  expect(persisted(target)).toEqual(persisted(source));
+});
+
 function writeBesideRepair(target: Peer, change: Partial<UpsertNodeSnapshotInput>) {
   const anchor = JSON.parse((child(target) as { anchor_link: string }).anchor_link);
   upsertNodeSnapshot(target.driver, {
@@ -223,9 +244,7 @@ it.each([false, true])('rejects a successor of another version (implicit selecti
   const incoming = (await loadCurrentSyncNodeRecord(source.port, 'child'))!;
   expect(await isIncomingLocalAnchorRepair(target.port, incoming)).toBe(true);
   const before = persisted(target);
-  for (const record of [
-    { ...incoming, parent_version_id: 'another-parent-version' },
-    { ...incoming, snapshot: { ...incoming.snapshot, anchor_link: null } }
-  ]) expect(await isIncomingLocalAnchorRepair(target.port, record)).toBe(false);
+  expect(await isIncomingLocalAnchorRepair(target.port, { ...incoming, parent_version_id: 'another-parent-version',
+    ancestor_version_ids: ['another-parent-version'] })).toBe(false);
   expect(persisted(target)).toEqual(before);
 });

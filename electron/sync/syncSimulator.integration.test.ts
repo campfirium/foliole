@@ -45,7 +45,7 @@ vi.mock('../deviceAnchorStore.js', async (importOriginal) => {
 vi.mock('@capacitor/core', () => ({ Capacitor: { getPlatform: () => 'android', isNativePlatform: () => true }, registerPlugin: vi.fn(() => ({})) }));
 
 import {
-  phoneThatMovedAHighlightRefusesItsMerge, stampedPhoneRefusesAMergedHighlight
+  mergedHighlightReachesAStampedPhone, phoneThatMovedAHighlightTakesItsMerge
 } from './syncSimulatorAnchorScenarios.testSupport.js';
 import {
   cycleAfterThePreviousFolderWasTrashed, foldersMovedIntoEachOther, phoneAndComputerMoveIntoEachOther, threeFoldersMovedInACycle
@@ -165,11 +165,11 @@ it('keeps a new note visible when its folder was trashed apart before a merge', 
   scenario(noteInAFolderTrashedApartStaysVisible));
 it('keeps an edited item visible when its folder was trashed apart before a merge', SCENARIO,
   scenario(itemEditedInAFolderTrashedApartStaysVisible));
-it.each([true, false])('records that a stamped phone refuses a merged highlight, phone edits first %s', SCENARIO,
+it.each([true, false])('brings a merged highlight to a stamped phone, phone edits first %s', SCENARIO,
   phoneFirst => withWorld(0, next => { ids.next = next; },
-    world => stampedPhoneRefusesAMergedHighlight(world, phoneFirst)));
-it('records that a phone that moved a highlight refuses its merge', SCENARIO,
-  scenario(phoneThatMovedAHighlightRefusesItsMerge));
+    world => mergedHighlightReachesAStampedPhone(world, phoneFirst)));
+it('brings a merged highlight to a phone that moved it', SCENARIO,
+  scenario(phoneThatMovedAHighlightTakesItsMerge));
 it.each([[true, 0], [false, 0], [true, 5 * 60_000], [true, -5 * 60_000]])(
   'brings a merged phone along with an overwrite soon after, synced first %s, clock off %i ms', SCENARIO,
   (syncedFirst, skewMs) => withWorld(0, next => { ids.next = next; },

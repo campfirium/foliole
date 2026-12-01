@@ -83,10 +83,7 @@ never met passes silently and leaves its invariant inert.
 
 A fixed sequence states each unfixed product defect as it behaves today. The fix makes that sequence fail: rewrite it
 to require convergence and delete its allowance — an object exemption in `syncSimulatorKnownDefects.testSupport.ts`
-or a condition that keeps random steps from reaching the defect. Open:
-
-- A phone refuses a merged or moved highlight or cloze for good (object exemption;
-  `syncSimulatorAnchorScenarios.testSupport.ts`).
+or a condition that keeps random steps from reaching the defect. Open: none.
 
 ## New test files
 

@@ -1,8 +1,10 @@
 import type { NativeSyncNodeRecord } from '../../platform/nativeSyncContract.js';
+import { parseStoredAnchorLink } from '../database/anchorLinkCodec.js';
 import { hashTextBody } from '../database/textBodyHash.js';
 
 import type { DbPort, DbRow } from './dbPort.js';
-import { isStoredAncestorVersion } from './syncNodeGraph.js';
+import { readTextLocators } from './syncNodeAnchorRemap.js';
+import { isRemoteFastForward } from './syncNodeApplyRules.js';
 import { isSyncNodeSnapshotIdentical } from './syncNodeSnapshotIdentity.js';
 
 /** What a device rewrites on its own when an anchored parent's text changes. */
@@ -25,7 +27,8 @@ interface LocalAnchorRow extends DbRow {
 /**
  * Anchor repair is derived from the parent's version alone and a device may never publish it. A dirty mark that
  * carries nothing else must not hold back a successor: every other fact still equals the current version, and the
- * anchor is either that version's or the one the successor already carries.
+ * anchor is that version's, the one the successor already carries, or that version's moved along the parent's text.
+ * Any successor counts, also a merge that holds this device's version beside another one.
  */
 export async function isIncomingLocalAnchorRepair(port: DbPort, record: NativeSyncNodeRecord) {
   if (!record.parent_version_id || record.snapshot.deleted_at) return false;
@@ -42,11 +45,32 @@ export async function isIncomingLocalAnchorRepair(port: DbPort, record: NativeSy
   if (!local) return false;
   const base = JSON.parse(local.snapshot_json) as Record<string, unknown>;
   if (!matchesCurrentVersion(local, base)) return false;
-  const incoming: Record<string, unknown> = record.snapshot;
-  if (ANCHOR_VALUE_FIELDS.some(name => (local[name] ?? null) !== (base[name] ?? null) &&
-      (local[name] ?? null) !== (incoming[name] ?? null))) return false;
-  return local.current_version_id === record.parent_version_id
-    || await isStoredAncestorVersion(port, local.current_version_id, record.parent_version_id);
+  return carriesNoAnchorChange(local, base, record.snapshot)
+    && isRemoteFastForward(record, local.current_version_id);
+}
+
+function carriesNoAnchorChange(local: LocalAnchorRow, base: Record<string, unknown>,
+  incoming: NativeSyncNodeRecord['snapshot']) {
+  const other: Record<string, unknown> = incoming;
+  const kept = (name: (typeof ANCHOR_VALUE_FIELDS)[number]) =>
+    (local[name] ?? null) === (base[name] ?? null) || (local[name] ?? null) === (other[name] ?? null);
+  if (kept('anchor_link') || !isSameAnchorElsewhere(local.anchor_link, base.anchor_link)) {
+    return ANCHOR_VALUE_FIELDS.every(kept);
+  }
+  // Regions of a text anchor are derived from where it sits; those of an image excerpt are what the user drew.
+  return parseStoredAnchorLink(local.anchor_link)?.kind !== 'image-excerpt' || kept('image_regions');
+}
+
+/** The same anchor on the same text, only at another place: what repair does when the parent's text changes. */
+function isSameAnchorElsewhere(moved: string | null, original: unknown) {
+  const identity = (value: unknown) => {
+    if (typeof value !== 'string' || !parseStoredAnchorLink(value)) return null;
+    const anchor = JSON.parse(value) as { locator?: unknown };
+    const texts = readTextLocators(anchor.locator).map(locator => locator.originalText);
+    return texts.length ? JSON.stringify({ ...anchor, locator: texts }) : null;
+  };
+  const current = identity(moved);
+  return current !== null && current === identity(original);
 }
 
 function matchesCurrentVersion(local: LocalAnchorRow, base: Record<string, unknown>) {
