@@ -87,7 +87,8 @@ export function authenticateCompanionRequestContext(args: {
   });
   if (!valid) return failure('invalid_signature', 401);
   if (!consumeNonce(headers.deviceId, headers.nonce, nowMs)
-      || !consumeDesktopWorkgroupNonce(headers.groupId, `${headers.timestamp}:${headers.nonce}`, nowMs)) {
+      || !consumeDesktopWorkgroupNonce(headers.groupId, `${headers.timestamp}:${headers.nonce}`,
+        Date.parse(headers.timestamp), nowMs)) {
     return failure('replayed_nonce', 409);
   }
   const resolved = resolveDeviceId(headers.groupId, headers.deviceId);

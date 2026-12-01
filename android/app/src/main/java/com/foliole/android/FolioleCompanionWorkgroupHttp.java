@@ -123,7 +123,11 @@ final class FolioleCompanionWorkgroupHttp {
             groupKey, FolioleCompanionSyncGroupCrypto.groupTag(groupKey), method, path,
             "response", contentType, envelope
         );
-        consumeResponseNonce(context, envelope);
+        long timestampMs = envelope.getLong("timestamp_ms");
+        FolioleCompanionNonceLedger.consume(
+            context.getSharedPreferences("foliole_workgroup_response_nonces", Context.MODE_PRIVATE),
+            timestampMs + ":" + envelope.optString("nonce"), timestampMs,
+            "workgroup_aead_expired", "workgroup_aead_replayed");
         return plaintext;
     }
 
@@ -184,19 +188,5 @@ final class FolioleCompanionWorkgroupHttp {
 
     private static String trim(String value) {
         return value == null || value.trim().isEmpty() ? null : value.trim();
-    }
-
-    private static void consumeResponseNonce(Context context, JSONObject envelope) {
-        long now = System.currentTimeMillis();
-        String identity = envelope.optLong("timestamp_ms") + ":" + envelope.optString("nonce");
-        SharedPreferences prefs = context.getSharedPreferences("foliole_workgroup_response_nonces", Context.MODE_PRIVATE);
-        if (prefs.contains(identity)) throw new SecurityException("workgroup_aead_replayed");
-        SharedPreferences.Editor editor = prefs.edit();
-        for (String key : prefs.getAll().keySet()) {
-            if (prefs.getLong(key, 0) < now) editor.remove(key);
-        }
-        if (!editor.putLong(identity, now + 60_000).commit()) {
-            throw new IllegalStateException("Failed to persist workgroup response nonce.");
-        }
     }
 }

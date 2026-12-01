@@ -10,6 +10,7 @@ enum FolioleCompanionSyncGroupWorkgroup {
     static let envelopeContentType = "application/vnd.foliole.workgroup-aead+json"
     private static let version = "foliole-workgroup-aead-v1"
     private static let clockWindow: TimeInterval = 60
+    private static let nonceLedgerLock = NSLock()
 
     static func authenticate(
         _ request: FolioleCompanionHttpMessage, groupId: String, workgroupKey: String,
@@ -33,7 +34,8 @@ enum FolioleCompanionSyncGroupWorkgroup {
             guard verified["active"] as? Bool == true else { throw invalid("sync_group_device_not_active") }
         }
         // The signature does not cover X-Device-Id, so the ledger key must not contain it.
-        try consumeNonce("\(groupId):\(timestamp):\(nonce)")
+        try consumeNonce("\(groupId):\(timestamp):\(nonce)",
+            timestamp: date.timeIntervalSince1970, expiredError: "expired_timestamp")
         return deviceId
     }
 
@@ -68,10 +70,11 @@ enum FolioleCompanionSyncGroupWorkgroup {
             envelope, key: workgroupKey, groupTag: groupTag, method: method,
             path: path, direction: "response", contentType: contentType
         )
-        guard let timestamp = envelope["timestamp_ms"], let nonce = envelope["nonce"] as? String else {
+        guard let timestamp = envelope["timestamp_ms"] as? Int64, let nonce = envelope["nonce"] as? String else {
             throw invalid("workgroup_aead_envelope_invalid")
         }
-        try consumeNonce("response:\(groupTag):\(timestamp):\(nonce)")
+        try consumeNonce("response:\(groupTag):\(timestamp):\(nonce)",
+            timestamp: Double(timestamp) / 1000, expiredError: "workgroup_aead_expired")
         return plaintext
     }
 
@@ -143,14 +146,20 @@ enum FolioleCompanionSyncGroupWorkgroup {
         return browserFormatter.date(from: timestamp) ?? ISO8601DateFormatter().date(from: timestamp)
     }
 
-    private static func consumeNonce(_ identity: String) throws {
+    // One lock covers the clock read, the lookup and the write: an entry is only removed once its
+    // timestamp has expired, and any later caller then fails the freshness check made here.
+    private static func consumeNonce(_ identity: String, timestamp: TimeInterval, expiredError: String) throws {
+        nonceLedgerLock.lock()
+        defer { nonceLedgerLock.unlock() }
         let store = UserDefaults.standard, prefix = "foliole.sync.request.nonce."
         let key = prefix + identity, now = Date().timeIntervalSince1970
+        let expiresAt = timestamp + clockWindow
+        guard now <= expiresAt else { throw invalid(expiredError) }
         guard store.object(forKey: key) == nil else { throw invalid("replayed_nonce") }
         for existing in store.dictionaryRepresentation().keys where existing.hasPrefix(prefix) {
             if store.double(forKey: existing) < now { store.removeObject(forKey: existing) }
         }
-        store.set(now + clockWindow, forKey: key)
+        store.set(expiresAt, forKey: key)
     }
 
     private static func constantTimeEqual(_ left: String, _ right: String) -> Bool {

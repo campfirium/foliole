@@ -50,6 +50,27 @@ final class FolioleSyncGroupProviderDataPlaneTests: XCTestCase {
         }
     }
 
+    func testLedgerEntryOutlivesTheSignedTimestampWindow() throws {
+        let ahead = Date().addingTimeInterval(50)
+        let signed = try SignedRequest(ahead)
+
+        _ = try signed.authenticate(dataBridge: EveryDeviceActiveBridge())
+
+        let expiry = UserDefaults.standard.double(
+            forKey: "foliole.sync.request.nonce.group-a:\(signed.timestamp):\(signed.nonce)")
+        let signedDate = try XCTUnwrap(ISO8601DateFormatter().date(from: signed.timestamp))
+        XCTAssertGreaterThanOrEqual(expiry, signedDate.timeIntervalSince1970 + 60)
+    }
+
+    func testRequestThatLeavesTheWindowBeforeTheLedgerIsRejected() throws {
+        // Whole-second timestamps leave between half a second and a second and a half of the window.
+        let signed = try SignedRequest(Date().addingTimeInterval(-58.5))
+
+        XCTAssertThrowsError(try signed.authenticate(dataBridge: SlowActiveBridge())) {
+            XCTAssertEqual($0.localizedDescription, "expired_timestamp")
+        }
+    }
+
     func testAuthenticatedProviderRequestAcceptsDesktopFractionalTimestamp() throws {
         let key = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
         let formatter = ISO8601DateFormatter()
@@ -90,6 +111,39 @@ private struct ActiveDeviceBridge: FolioleCompanionSyncGroupDataRequesting {
         XCTAssertEqual(operation, "verify_device")
         XCTAssertEqual(payload["group_id"] as? String, "group-a")
         XCTAssertEqual(payload["device_id"] as? String, "device-b")
+        return ["active": true]
+    }
+}
+
+private struct SignedRequest {
+    let nonce = UUID().uuidString.lowercased()
+    let timestamp: String
+    private let key = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    private let message: FolioleCompanionHttpMessage
+
+    init(_ date: Date) throws {
+        timestamp = ISO8601DateFormatter().string(from: date)
+        let path = "/sync-group/member-state"
+        let canonical = ["POST", path, timestamp, nonce,
+            SHA256.hash(data: Data()).map { String(format: "%02x", $0) }.joined()].joined(separator: "\n")
+        let signature = HMAC<SHA256>.authenticationCode(
+            for: Data(canonical.utf8), using: SymmetricKey(data: Data(key.utf8))
+        ).map { String(format: "%02x", $0) }.joined()
+        message = FolioleCompanionHttpMessage(body: [:], bodyData: Data(), headers: [
+            "x-device-id": "device-b", "x-nonce": nonce, "x-signature": signature,
+            "x-sync-group-id": "group-a", "x-timestamp": timestamp
+        ], method: "POST", path: path)
+    }
+
+    func authenticate(dataBridge: FolioleCompanionSyncGroupDataRequesting) throws -> String {
+        try FolioleCompanionSyncGroupWorkgroup.authenticate(
+            message, groupId: "group-a", workgroupKey: key, dataBridge: dataBridge)
+    }
+}
+
+private struct SlowActiveBridge: FolioleCompanionSyncGroupDataRequesting {
+    func request(_ operation: String, _ payload: [String: Any]) throws -> [String: Any] {
+        Thread.sleep(forTimeInterval: 2)
         return ["active": true]
     }
 }

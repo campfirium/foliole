@@ -81,13 +81,14 @@ export function decryptDesktopWorkgroupResponse(args: {
   if (!stored) throw new Error('sync_group_workgroup_key_missing');
   const envelope = JSON.parse(args.body.toString('utf8')) as WorkgroupAeadEnvelope;
   const nonceId = `${envelope.timestamp_ms}:${envelope.nonce}`;
+  const nowMs = Date.now();
   const plaintext = decryptWorkgroupPayloadNode({
     context: {
       contentType: args.contentType, direction: 'response', groupTag: stored.group_tag,
       method: args.method, pathWithQuery: args.pathWithQuery
-    }, envelope, groupKey: stored.group_key
+    }, envelope, groupKey: stored.group_key, nowMs
   });
-  if (!consumeDesktopWorkgroupNonce(args.groupId, `response:${nonceId}`)) {
+  if (!consumeDesktopWorkgroupNonce(args.groupId, `response:${nonceId}`, Number(envelope.timestamp_ms), nowMs)) {
     throw new Error('workgroup_aead_replayed');
   }
   return plaintext;

@@ -109,6 +109,7 @@ const controlledElectronSqliteTests = [
   'electron/database/reviewDailyCounts.pack.test.ts',
   'electron/database/reviewDailyCounts.test.ts',
   'electron/sync/desktopDnsSdResponsiveness.test.ts',
+  'electron/sync/syncReplayWindow.integration.test.ts',
   'electron/sync/syncCrisscrossHttpRetry.integration.test.ts',
   'electron/sync/syncNodeResolutionFrontierProof.test.ts',
   'electron/sync/syncPackConvergedReplay.test.ts',

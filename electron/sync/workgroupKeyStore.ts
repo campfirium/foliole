@@ -37,6 +37,12 @@ export function loadDesktopWorkgroupKey(groupId: string) {
   return { group_id: groupId, group_key: groupKey, group_tag: desktopWorkgroupTag(groupKey) };
 }
 
-export function consumeDesktopWorkgroupNonce(groupId: string, identity: string, nowMs = Date.now()) {
-  return consumeDesktopSyncGroupNonce(groupId, identity, nowMs, nowMs + 60_000);
+/**
+ * Keeps the entry for as long as `timestampMs` passes the 60 s freshness check; the ledger drops
+ * entries at their expiry, hence the extra millisecond. `nowMs` must be the instant of that check.
+ */
+export function consumeDesktopWorkgroupNonce(
+  groupId: string, identity: string, timestampMs: number, nowMs: number
+) {
+  return consumeDesktopSyncGroupNonce(groupId, identity, nowMs, timestampMs + 60_001);
 }

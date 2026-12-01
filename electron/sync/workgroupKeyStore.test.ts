@@ -37,7 +37,7 @@ describe('desktop workgroup key store', () => {
     expect(() => store.saveDesktopWorkgroupKey({ groupId: 'group-1', groupKey: other }))
       .toThrow('sync_group_workgroup_key_mismatch');
     expect(store.loadDesktopWorkgroupKey('group-1')?.group_key).toBe(first.group_key);
-    expect(store.consumeDesktopWorkgroupNonce('group-1', 'nonce-1')).toBe(true);
-    expect(store.consumeDesktopWorkgroupNonce('group-1', 'nonce-1')).toBe(false);
+    expect(store.consumeDesktopWorkgroupNonce('group-1', 'nonce-1', 100, 100)).toBe(true);
+    expect(store.consumeDesktopWorkgroupNonce('group-1', 'nonce-1', 100, 100)).toBe(false);
   });
 });
