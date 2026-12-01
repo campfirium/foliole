@@ -100,7 +100,7 @@ public class HttpTimingFixture {
                 received.set(exchange.getRequestBody().readAllBytes());
                 bodySeen.countDown();
                 exchange.getResponseHeaders().set("Content-Type", FramedSyncHttpTransport.CONTENT_TYPE);
-                exchange.getResponseHeaders().set("X-Foliole-Device-Id", "receiver");
+                exchange.getResponseHeaders().set("X-Foliole-Device-Id", FolioleSyncDeviceAlias.wireId("receiver"));
                 exchange.getResponseHeaders().set("X-Foliole-Library-Epoch", "epoch");
                 exchange.sendResponseHeaders(200, -1);
             } catch (Throwable failure) { error.set(failure); }

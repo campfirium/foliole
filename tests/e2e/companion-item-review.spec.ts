@@ -2,7 +2,10 @@ import { readFile, readdir } from 'node:fs/promises';
 
 import { expect, test, type Page } from '@playwright/test';
 
+import { startInContinuousReading } from './companionReadingModeSupport';
+
 async function openReview(page: Page, query = '') {
+  await startInContinuousReading(page);
   await page.route('**/__item-review?*', route => route.fulfill({ contentType: 'text/html', body: `
     <html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
     <body><div id="root"></div><script type="module">
