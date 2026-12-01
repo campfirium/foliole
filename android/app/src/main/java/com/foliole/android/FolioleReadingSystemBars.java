@@ -21,6 +21,7 @@ final class FolioleReadingSystemBars {
     private final WebView webView;
     private final int originalCutoutMode;
     private boolean readingOverlay;
+    private boolean statusHidden;
     private int chromeTop = -1;
 
     FolioleReadingSystemBars(MainActivity activity, WebView webView) {
@@ -45,6 +46,7 @@ final class FolioleReadingSystemBars {
 
     void set(boolean enabled, boolean hidden) {
         readingOverlay = enabled;
+        statusHidden = hidden;
         WindowManager.LayoutParams attributes = window.getAttributes();
         attributes.layoutInDisplayCutoutMode = enabled
             ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES : originalCutoutMode;
@@ -62,7 +64,8 @@ final class FolioleReadingSystemBars {
         content.setPadding(Math.max(bars.left, cutout.left), readingOverlay ? 0 : Math.max(bars.top, cutout.top),
             Math.max(bars.right, cutout.right), Math.max(Math.max(bars.bottom, cutout.bottom), keyboard.bottom));
         Insets statusSpace = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars());
-        int top = readingOverlay ? Math.max(statusSpace.top, cutout.top) : 0;
+        // A hidden status bar needs no room; only a camera cutout still has to be cleared.
+        int top = !readingOverlay ? 0 : statusHidden ? cutout.top : Math.max(statusSpace.top, cutout.top);
         if (top != chromeTop) {
             chromeTop = top;
             float density = content.getResources().getDisplayMetrics().density;

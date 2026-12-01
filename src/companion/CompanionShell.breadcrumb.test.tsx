@@ -192,6 +192,8 @@ it.each(['folder', 'finished'])('opens the Capture editor directly from the Flow
   });
   refresh();
 
+  // A container reached through breadcrumbs offers the same top-right menu as in Directory.
+  expect(Boolean(screen.queryByRole('button', { name: 'More' }))).toBe(state === 'folder');
   expect(screen.queryByRole('textbox', { name: 'Capture text' })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Capture' }));
   expect(screen.getByRole('textbox', { name: 'Capture text' })).toHaveFocus();

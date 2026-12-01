@@ -110,7 +110,7 @@ export function ReadingActionsSheet(props: ReadingActionsSheetProps) {
     <>
       <ReadingBottomSheet hideCloseButton showScrollIndicator onOpenChange={props.onOpenChange} open={props.open} title={props.title || t('companion.reading.actions')}
         onCloseAutoFocus={search.onCloseAutoFocus}>
-        <ReadingWorkspaceActions nodeId={props.nodeId} onClose={() => props.onOpenChange(false)} hasRestoreAction={Boolean(props.onRestoreFromTrash)}>
+        <ReadingWorkspaceActions nodeId={props.nodeId} onClose={() => props.onOpenChange(false)} hasRestoreAction={Boolean(props.onRestoreFromTrash)} beforeRemoval={<>
           <CompanionFlowOrEditHistoryActions open={props.open} {...(props.editHistory ? { editHistory: props.editHistory } : {})} />
           <CompanionFlowModeControl onSelect={() => props.onOpenChange(false)} />
           <ReadingExitFlowHereAction onClose={() => props.onOpenChange(false)} />
@@ -132,6 +132,8 @@ export function ReadingActionsSheet(props: ReadingActionsSheetProps) {
             onClick={() => { props.onOpenChange(false); props.onOpenOutline?.(); }}
           /> : null}
           <ReadingBacklinksAction onClose={() => props.onOpenChange(false)} onOpen={props.onOpenBacklinks} />
+        </>}
+        afterRemoval={<>
           {props.articleHandoff && <ReadingArticleHandoff {...props.articleHandoff} />}
           {props.articleCopy && <ReadingArticleHandoff {...props.articleCopy} copy />}
           {props.pdfSave && <ReadingPdfSaveAction {...props.pdfSave} />}
@@ -141,24 +143,25 @@ export function ReadingActionsSheet(props: ReadingActionsSheetProps) {
             onClick={props.onOpenClozeRemoval}
           /> : null}
           {props.onRestoreFromTrash && <ReadingTrashRestoreAction restore={restore} />}
-        </ReadingWorkspaceActions>
+        </>} />
       </ReadingBottomSheet>
       {review.sheet}
     </>
   );
 }
 
-function ReadingWorkspaceActions({ nodeId, onClose, hasRestoreAction, children }: {
+function ReadingWorkspaceActions({ nodeId, onClose, hasRestoreAction, beforeRemoval, afterRemoval }: {
   nodeId?: string | undefined;
   onClose(): void;
   hasRestoreAction: boolean;
-  children: ReactNode;
+  beforeRemoval: ReactNode;
+  afterRemoval: ReactNode;
 }) {
   const workspace = useCompanionWorkspaceActions();
-  if (!workspace || !nodeId || !isAvailableNativeCompanionRuntime()) return children;
+  if (!workspace || !nodeId || !isAvailableNativeCompanionRuntime()) return <>{beforeRemoval}{afterRemoval}</>;
   return <CompanionWorkspaceMenuActions nodeId={nodeId} hasRestoreAction={hasRestoreAction} withIcons
-    onSaved={onClose} onSelect={state => { onClose(); workspace.open(state); }}>
-    {children}
+    onSaved={onClose} onSelect={state => { onClose(); workspace.open(state); }} afterRemoval={afterRemoval}>
+    {beforeRemoval}
   </CompanionWorkspaceMenuActions>;
 }
 

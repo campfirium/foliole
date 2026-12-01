@@ -11,6 +11,7 @@ import { resolveNodeDisplayTitle, resolveSystemEntryDisplayName } from '../share
 import type { CompanionExternalDirectory } from '../shared/platform/companionExternalDocuments';
 import { resolveExternalFolderLabel } from '../shared/platform/externalLibraryBrowseModel';
 
+import { CompanionBrowseTopActions } from './CompanionBrowseTopActions';
 import type { CompanionDirectorySelection } from './CompanionDirectoryContent';
 import { resolveDirectoryParentSelection } from './CompanionDirectoryParentModel';
 import { CompanionFlowCaptureButton } from './CompanionFlowCaptureButton';
@@ -91,7 +92,15 @@ export function useCompanionTopBarProps(args: {
 
   if (args.surface.isFlowBrowsing) return {
     title: args.surface.browsedFolder?.title ?? 'Flow',
-    rightSlot: createElement(CompanionFlowCaptureButton),
+    rightSlot: args.surface.browsedFolder ? createElement(CompanionBrowseTopActions, {
+      page: { kind: 'folder', nodeId: args.surface.browsedFolder.nodeId },
+      menuTitle: args.surface.browsedFolder.title,
+      onChangeSortDirection: args.setBrowseSortDirection,
+      onChangeSortKey: args.setBrowseSortKey,
+      onOpenCapture: () => args.setIsCaptureSheetOpen(true),
+      sortDirection: args.browseSortDirection,
+      sortKey: args.browseSortKey
+    }) : createElement(CompanionFlowCaptureButton),
     leftAction: { icon: X, label: t('companion.review.exit'), onClick: () => args.surface.handleTabAction('recent') }
   };
 

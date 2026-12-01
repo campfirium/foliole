@@ -46,7 +46,7 @@ export function CompanionWorkspaceIconRow(props: { icon: LucideIcon; label: stri
   </button>;
 }
 
-export function CompanionWorkspaceMenuActions({ nodeId, onSelect, onSaved, hasRestoreAction, menuRows, withIcons, hideCreate, children }: {
+export function CompanionWorkspaceMenuActions({ nodeId, onSelect, onSaved, hasRestoreAction, menuRows, withIcons, hideCreate, children, afterRemoval }: {
   nodeId: string;
   onSelect(state: WorkspaceNodeSheetState): void;
   hasRestoreAction?: boolean;
@@ -55,12 +55,14 @@ export function CompanionWorkspaceMenuActions({ nodeId, onSelect, onSaved, hasRe
   hideCreate?: boolean;
   onSaved?: () => void;
   children?: ReactNode;
+  /** When set, Dismiss and Move to trash follow `children` directly, and these rows come after them. */
+  afterRemoval?: ReactNode;
 }) {
   const actions = useCompanionWorkspaceActions();
   const t = useTranslation();
   const nodes = actions?.snapshot?.nodesById;
   const node = nodes?.[nodeId];
-  if (!actions || !nodes || !node) return children;
+  if (!actions || !nodes || !node) return <>{children}{afterRemoval}</>;
   const disabled = actions.busy || actions.pending;
   const { mutable, childKinds, canAddToDive } = getCompanionWorkspaceMenuOptions(node, nodes);
   const canMove = mutable && canNodeBeMoved(node);
@@ -74,19 +76,24 @@ export function CompanionWorkspaceMenuActions({ nodeId, onSelect, onSaved, hasRe
       disabled={disabled} onClick={onClick}>{label}</button>
   );
 
+  const promoteRemoval = afterRemoval !== undefined;
+  const dismissRow = mutable && node.currentVersionId && canDismissCompanionTopicBranch(node, nodes) && row(t('desktop.nodeList.menu.dismissTopic'),
+      () => void actions.dismissTopicBranch({ id: nodeId, version: node.currentVersionId! }, onSaved), false, CircleOff);
+  const trashRow = mutable && row(t('companion.workspace.delete'), () => select('delete'), true, Trash2);
+
   return <>
     {children}
+    {promoteRemoval && <>{dismissRow}{trashRow}{afterRemoval}</>}
     {mutable && row(t('desktop.command.rename'), () => select('rename'), false, RenameMenuIcon)}
     {canMove && row(t('desktop.command.moveToNode'), () => select('move'), false, MoveRight)}
     {canAddToDive && row(t('desktop.nodeList.menu.addToDive'), () => select('add-to-dive'), false, AddToDiveMenuIcon)}
     {mutable && !actions.flowActive && canDelayTopic(node) && row(t('desktop.reviewDelay.dialog'), () => select('postpone'), false, CalendarClock)}
     {mutable && node.kind === 'topic' && !node.anchorLink && row(t(node.shelvedAt ? 'companion.workspace.unshelve' : 'companion.workspace.shelve'),
       () => void actions.execute({ type: node.shelvedAt ? 'unshelve' : 'shelve', nodeId }, onSaved), false, BookMarked)}
-    {mutable && node.currentVersionId && canDismissCompanionTopicBranch(node, nodes) && row(t('desktop.nodeList.menu.dismissTopic'),
-      () => void actions.dismissTopicBranch({ id: nodeId, version: node.currentVersionId! }, onSaved), false, CircleOff)}
+    {!promoteRemoval && dismissRow}
     {!hideCreate && childKinds.map(kind => row(t(kind === 'folder' ? 'desktop.command.createFolder' : kind === 'topic' ? 'desktop.command.createTopic' : 'desktop.command.createItem'),
       () => onSelect({ mode: 'create', nodeId: null, parentNodeId: nodeId, kind }), false, createIcons[kind]))}
     {node.deletedAt && !hasRestoreAction && row(t('companion.reading.restoreFromTrash'), () => void actions.execute({ type: 'restore', nodeId }, onSaved), false, ArchiveRestore)}
-    {mutable && row(t('companion.workspace.delete'), () => select('delete'), true, Trash2)}
+    {!promoteRemoval && trashRow}
   </>;
 }

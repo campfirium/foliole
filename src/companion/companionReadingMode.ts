@@ -6,9 +6,9 @@ const listeners = new Set<() => void>();
 
 export function loadCompanionReadingMode(): CompanionReadingMode {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === 'paged' ? 'paged' : 'continuous';
+    return window.localStorage.getItem(STORAGE_KEY) === 'continuous' ? 'continuous' : 'paged';
   } catch {
-    return 'continuous';
+    return 'paged';
   }
 }
 

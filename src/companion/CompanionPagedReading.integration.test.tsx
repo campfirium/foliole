@@ -11,29 +11,25 @@ vi.mock('@/features/editor/components/MarkdownEditor', () => ({ MarkdownEditor: 
 beforeEach(() => window.localStorage.clear());
 afterEach(() => { window.localStorage.clear(); vi.restoreAllMocks(); vi.useRealTimers(); });
 
-it('defaults to continuous scrolling and switches exclusively to durable paged scrolling through Appearance', () => {
+it('defaults to paged scrolling and keeps an explicit continuous choice made through Appearance', () => {
   const view = mountPagedArticle();
-  expect(loadCompanionReadingMode()).toBe('continuous');
-  expect(view.surface.style.overflowY).not.toBe('hidden');
-  tap(view.body, 355);
-  expect(screen.getByRole('button', { name: 'More reading actions' })).toBeInTheDocument();
-  tap(view.body, 185);
-  view.surface.scrollTop = 180;
-  chooseMode('Paged scroll');
-  expect(view.surface.style.overflowY).toBe('hidden');
-  expect(view.surface.scrollTop).toBe(180);
   expect(loadCompanionReadingMode()).toBe('paged');
+  expect(view.surface.style.overflowY).toBe('hidden');
+  view.surface.scrollTop = 180;
+  chooseMode('Continuous scroll');
+  expect(view.surface.style.overflowY).not.toBe('hidden');
+  expect(view.surface.scrollTop).toBe(180);
+  expect(loadCompanionReadingMode()).toBe('continuous');
   view.unmount();
   const remounted = mountPagedArticle();
-  expect(remounted.surface.style.overflowY).toBe('hidden');
-  openReadingMode();
-  expect(screen.getByRole('button', { name: 'Paged scroll' })).toHaveAttribute('aria-pressed', 'true');
-  expect(screen.getByRole('button', { name: 'Paged scroll' })).toHaveTextContent('Paged scroll');
-  expect(screen.getByRole('button', { name: 'Continuous scroll' })).toHaveTextContent('Continuous scroll');
-  expect(screen.queryByText(/Tap the left edge for the previous page/)).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Continuous scroll' }));
   expect(remounted.surface.style.overflowY).not.toBe('hidden');
-  expect(loadCompanionReadingMode()).toBe('continuous');
+  openReadingMode();
+  expect(screen.getByRole('button', { name: 'Continuous scroll' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'Paged scroll' })).toHaveTextContent('Paged scroll');
+  expect(screen.queryByText(/Tap the left edge for the previous page/)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Paged scroll' }));
+  expect(remounted.surface.style.overflowY).toBe('hidden');
+  expect(loadCompanionReadingMode()).toBe('paged');
 });
 
 it('turns once per side touch or mouse click and lets center taps toggle both toolbars without moving', () => {
@@ -139,12 +135,12 @@ it('retains the last confirmed mode on a real storage quota failure and allows r
   let used = 0;
   for (let i = 0; i < storage.length; i++) { const key = storage.key(i)!; used += key.length + storage.getItem(key)!.length; }
   storage.setItem('quota', 'x'.repeat(5_000_000 - used - 'quota'.length));
-  fireEvent.click(screen.getByRole('button', { name: 'Paged scroll' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Continuous scroll' }));
   expect(screen.getByRole('alert')).toHaveTextContent('Could not save reading settings');
-  expect(loadCompanionReadingMode()).toBe('continuous');
-  expect(surface.style.overflowY).not.toBe('hidden');
-  storage.removeItem('quota');
-  fireEvent.click(screen.getByRole('button', { name: 'Paged scroll' }));
-  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(loadCompanionReadingMode()).toBe('paged');
   expect(surface.style.overflowY).toBe('hidden');
+  storage.removeItem('quota');
+  fireEvent.click(screen.getByRole('button', { name: 'Continuous scroll' }));
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(surface.style.overflowY).not.toBe('hidden');
 });

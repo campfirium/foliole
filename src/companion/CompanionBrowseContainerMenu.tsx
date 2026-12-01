@@ -66,7 +66,7 @@ function FolderSection({ nodeId, onClose, onOpenReview }: { nodeId: string; onCl
     {workspace.snapshot && canEditCompanionNodeReviewOptions(nodeId, workspace.snapshot.nodesById)
       && <CompanionMenuRow disabled={workspace.busy || workspace.pending} label={t('desktop.nodeReview.title')}
         onSelect={onOpenReview} trailingIcon={ChevronRight} />}
-    <CompanionWorkspaceMenuActions nodeId={nodeId} menuRows hideCreate onSelect={open} />
+    <CompanionWorkspaceMenuActions nodeId={nodeId} menuRows hideCreate onSelect={open} onSaved={onClose} />
   </>;
 }
 
