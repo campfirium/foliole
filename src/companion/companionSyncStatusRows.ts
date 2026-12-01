@@ -14,6 +14,18 @@ export function formatClock(timestamp: string | null, t?: Translate) {
   return new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', hour12: false, minute: '2-digit' });
 }
 
+/** Time alone reads as today, so older records also carry their date. */
+export function formatRecentSyncTime(timestamp: string | null, t?: Translate, now = new Date()) {
+  const clock = formatClock(timestamp, t);
+  if (!timestamp) return clock;
+  const date = new Date(timestamp);
+  if (date.toDateString() === now.toDateString()) return clock;
+  const day = date.toLocaleDateString([], {
+    day: 'numeric', month: 'numeric', year: date.getFullYear() === now.getFullYear() ? undefined : 'numeric'
+  });
+  return `${day} ${clock}`;
+}
+
 export function resolveLastSyncRow(props: {
   lastSyncedAt: string | null;
   status: 'idle' | 'loading' | 'syncing';
@@ -28,12 +40,12 @@ export function resolveLastSyncRow(props: {
   if (latestEvent?.status === 'failed') return defaultRow(props.t('companion.sync.attention.activity'), props.t('companion.sync.failed'), props.t, 'error');
   if (latestEvent?.status === 'skipped') {
     const detail = formatWebDavSyncResult(latestEvent, props.t) ?? formatSyncResultMessage(latestEvent.message, props.t);
-    return defaultRow(formatStatusDetail(detail, props.t), formatClock(latestEvent.occurred_at, props.t), props.t);
+    return defaultRow(formatStatusDetail(detail, props.t), formatRecentSyncTime(latestEvent.occurred_at, props.t), props.t);
   }
   return {
     detail: latestCompletedEvent ? formatLastSyncDetail(latestCompletedEvent, props.t) : props.t('companion.sync.noSyncYet'),
     label: props.t('companion.sync.lastSync'),
-    value: formatClock(latestCompletedEvent?.occurred_at ?? null, props.t),
+    value: formatRecentSyncTime(latestCompletedEvent?.occurred_at ?? null, props.t),
     valueTone: latestCompletedEvent ? 'success' as const : 'default' as const
   };
 }

@@ -25,7 +25,6 @@
   "companion.sync.activity.detail": "Synchronisierungsverlauf",
   "companion.sync.group": "Synchronisierungsgruppe",
   "companion.sync.devices": "Geräte",
-  "companion.sync.member.active": "Aktiv",
   "companion.sync.member.settingUp": "Einrichtung läuft",
   "companion.sync.connection.row": "Verbindung",
   "companion.sync.desktopAddress": "Desktop-Adresse",

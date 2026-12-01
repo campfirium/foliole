@@ -18,7 +18,7 @@ import {
 import { CompanionSyncGroupOverview } from './CompanionSyncGroupOverview';
 import { CompanionSyncGroupRows } from './CompanionSyncGroupRows';
 import { AwaitingMembersState } from './CompanionSyncSetupStates';
-import { formatClock, resolveLastSyncRow } from './companionSyncStatusRows';
+import { formatRecentSyncTime, resolveLastSyncRow } from './companionSyncStatusRows';
 import type { CompanionSettingsPage } from './useCompanionSyncSettingsPage';
 import { useCompanionSyncUnsyncedItems } from './useCompanionSyncUnsyncedItems';
 
@@ -71,7 +71,7 @@ function SyncActivitySummary(props: { events: NativeCompanionSyncEvent[]; onOpen
   const status = event?.status === 'completed'
     ? t(isFullSyncCompletedEvent(event) ? 'companion.sync.synced' : 'companion.sync.checked')
     : event?.status === 'failed' ? t('companion.sync.failed') : t('companion.sync.noActivity');
-  const value = event ? `${status} ${formatClock(event.occurred_at, t)}` : status;
+  const value = event ? `${status} ${formatRecentSyncTime(event.occurred_at, t)}` : status;
   return <SettingsLinkRow label={t('companion.sync.activity.row')} onClick={props.onOpen} value={value} />;
 }
 

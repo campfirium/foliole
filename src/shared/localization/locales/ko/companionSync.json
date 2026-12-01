@@ -25,7 +25,6 @@
   "companion.sync.activity.detail": "동기화 기록",
   "companion.sync.group": "동기화 그룹",
   "companion.sync.devices": "기기",
-  "companion.sync.member.active": "활성",
   "companion.sync.member.settingUp": "설정 중",
   "companion.sync.connection.row": "연결",
   "companion.sync.desktopAddress": "데스크톱 주소",

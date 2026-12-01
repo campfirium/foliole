@@ -40,11 +40,7 @@ function SyncGroupDevices(props: {
                 onClick={props.onTogglePause} type="button">
                 {t(props.paused ? 'companion.sync.participation.resume' : 'companion.sync.participation.pause')}
               </button>
-            ) : (
-              <span className="shrink-0 text-sm text-companion-text-secondary">
-                {t('companion.sync.member.active')}
-              </span>
-            )}
+            ) : null}
           </div>
         );
       })}

@@ -28,7 +28,6 @@ export const EN_COMPANION_SYNC_TRANSLATIONS = {
   'companion.sync.activity.detail': 'Sync history',
   'companion.sync.group': 'Sync Group',
   'companion.sync.devices': 'Devices',
-  'companion.sync.member.active': 'Active',
   'companion.sync.member.settingUp': 'Setting up',
   'companion.sync.connection.row': 'Connection',
   'companion.sync.desktopAddress': 'Desktop address',

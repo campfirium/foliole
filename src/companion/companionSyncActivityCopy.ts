@@ -20,6 +20,9 @@ export function formatSyncResultMessage(message: string, t: Translate) {
   if (isSyncCheckOnlyMessage(displayMessage)) {
     return t('companion.sync.activity.noChanges');
   }
+  if (displayMessage === 'All stages completed.') {
+    return t('companion.sync.activity.allStagesCompleted');
+  }
   if (isDeviceChangesWaitingMessage(displayMessage)) {
     return t('companion.sync.activity.deviceChangesWaiting');
   }
