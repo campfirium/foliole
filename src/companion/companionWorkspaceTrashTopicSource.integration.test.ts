@@ -148,3 +148,21 @@ it('writes the next page when a single topic under a topic source moves to Trash
   expect(library.database.prepare("SELECT node_id, state FROM node_reading WHERE node_id IN ('b', 'c') ORDER BY node_id").all())
     .toEqual([{ node_id: 'b', state: 'active' }, { node_id: 'c', state: 'locked' }]);
 });
+
+it('keeps a later topic locked while a done topic above the moved one still has a page to read', async () => {
+  await mutateCompanionWorkspace({ type: 'create', nodeId: 'shelf', kind: 'folder', parentNodeId: null, title: 'Shelf' });
+  for (const [id, parentNodeId] of [['held', 'shelf'], ['later', 'shelf'], ['x', 'held'], ['y', 'held']] as const) {
+    await mutateCompanionWorkspace({ type: 'create', nodeId: id, kind: 'topic', parentNodeId, title: id });
+    // Only topics with text take part in Sequential Reading.
+    const source = await readCompanionContentSource(id);
+    await saveCompanionContentEdit({ nodeId: id, baseVersionId: source.versionId, versionId: `text-${id}`, content: 'text', updatedAt: AT });
+  }
+  seed(['shelf'], { held: 'done', x: 'done', y: 'active', later: 'locked' });
+  const later = () => library.database.prepare("SELECT state FROM node_reading WHERE node_id = 'later'").get();
+
+  await mutateCompanionWorkspace({ type: 'delete', nodeId: 'x' });
+  expect(later()).toEqual({ state: 'locked' });
+
+  await mutateCompanionWorkspace({ type: 'restore', nodeId: 'x' });
+  expect(later()).toEqual({ state: 'locked' });
+});

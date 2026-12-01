@@ -55,6 +55,16 @@ function enabledSourceFolders(nodes: WriteNodes, ids: readonly string[], topicSo
   return [...sources];
 }
 
+/** Whether `id` was read with its whole subtree: it is one of `roots` or below one. */
+function isReadWhole(nodes: WriteNodes, roots: readonly string[], id: string) {
+  const visited = new Set<string>();
+  for (let node = nodes[id]; node && !visited.has(node.id); node = node.parentNodeId ? nodes[node.parentNodeId] : undefined) {
+    if (roots.includes(node.id)) return true;
+    visited.add(node.id);
+  }
+  return false;
+}
+
 /** The enabled topics that are the Sequential Reading source of one of `ids`. */
 export function companionTopicSourceIds(nodes: WriteNodes, ids: readonly string[]) {
   return [...new Set(ids.flatMap(id => [...findSequentialReadingSourcesForNode(id, nodes)]))]
@@ -68,7 +78,7 @@ export function companionTopicSourceIds(nodes: WriteNodes, ids: readonly string[
  * or a shelve), so its subtree is read only when probing it finds an enabled source or a locked item.
  * With `sequentialReading`, it also reads what maintaining an enabled Sequential Reading folder on those chains needs:
  * the folder's children, whose order is the folder's own, and the subtree of each child topic that is done or dismissed,
- * which still holds the folder's slot while an item below it can be read. A shelved child never holds the slot.
+ * which still holds the folder's slot while an item below it can be read, including a child that is above a changed node. A shelved child never holds the slot.
  * With `topicSources`, an enabled topic source of a root is read with its whole subtree instead of returning null;
  * the caller must then plan from `deriveCompanionTrashWriteOrder`.
  * Returns null when the caller needs the whole library.
@@ -94,9 +104,10 @@ export async function loadCompanionWriteNodes(db: DbPort, rootIds: readonly stri
   if (!sources.length) return { ...sourced, ...nodes };
   // The content projection of the sources also projects their children.
   const children: WriteNodes = await loadCompanionContentProjection(db, sources, false, options.host, options.attachments ?? true);
-  // A kept topic joining a source holds its slot through its unread subtree as well.
+  // Only the subtrees of `roots` are read so far. A kept topic joining a source, or a topic above a changed node,
+  // holds its slot through the rest of its subtree as well.
   const holders = Object.values(children).filter(node => node.parentNodeId !== null && sources.includes(node.parentNodeId) &&
-    node.kind === 'topic' && !node.shelvedAt && isUnavailableSequentialTopic(node) && (!nodes[node.id] || kept.includes(node.id))).map(node => node.id);
+    node.kind === 'topic' && !node.shelvedAt && isUnavailableSequentialTopic(node) && !isReadWhole(nodes, roots, node.id)).map(node => node.id);
   const held = holders.length ? (await loadSubtreesAndAncestors(db, holders, [], options)).nodes : {};
   return { ...sourced, ...held, ...children, ...nodes };
 }
