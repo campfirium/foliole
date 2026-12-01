@@ -247,4 +247,12 @@ describe('CompanionShell review surfaces', () => {
     });
   });
 
+  it('keeps manual sync out of the top bar and inside the browse page menu', { meta: { calibratedMs: RELEASE_GATE_TEST_TIMEOUT_MS } }, async () => {
+    await renderShellWithSurface({ ...createReviewEmptySurface(), activeAction: 'recent', setBrowseSortDirection: vi.fn(), setBrowseSortKey: vi.fn() });
+
+    expect(screen.queryByRole('button', { name: 'Sync now' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    expect(screen.getByRole('button', { name: 'Sync' })).toBeInTheDocument();
+  });
+
 });

@@ -41,7 +41,7 @@ describe('CompanionSyncInlineStatus visibility', () => {
     expect(attention).toHaveClass('h-10', 'w-10');
     expect(attention.querySelector('[aria-hidden="true"]')).toHaveClass('h-4', 'w-4');
     fireEvent.click(attention);
-    expect(onOpenSyncSettings).toHaveBeenCalledTimes(1);
+    expect(onOpenSyncSettings).toHaveBeenCalledTimes(2);
   });
 
   it('shows top bar sync progress as an icon-only entry', async () => {
@@ -78,18 +78,24 @@ describe('CompanionSyncInlineStatus visibility', () => {
   });
 });
 
-it('offers one-tap sync while idle once a sync endpoint exists, and nothing without one', async () => {
+it('stays out of the top bar while idle, even with a sync endpoint', async () => {
   const { CompanionSyncInlineStatus } = await import('./CompanionSyncInlineStatus');
+  renderWithLocalization(<CompanionSyncInlineStatus onOpenSyncSettings={vi.fn()} workspaceSync={createWorkspaceSync() as never} />);
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
+});
+
+it('offers manual sync as a page menu row once a sync endpoint exists', async () => {
+  const { CompanionSyncMenuContext, CompanionSyncMenuRow } = await import('./CompanionSyncMenuRow');
   const workspaceSync = createWorkspaceSync();
-  const view = renderWithLocalization(
-    <CompanionSyncInlineStatus onOpenSyncSettings={vi.fn()} workspaceSync={workspaceSync as never} />
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'Sync now' }));
+  const view = renderWithLocalization(<CompanionSyncMenuContext.Provider value={workspaceSync as never}>
+    <CompanionSyncMenuRow />
+  </CompanionSyncMenuContext.Provider>);
+  fireEvent.click(screen.getByRole('button', { name: 'Sync' }));
   expect(workspaceSync.pullFromDesktop).toHaveBeenCalledExactlyOnceWith('http://10.0.2.2:38641');
   view.unmount();
 
-  renderWithLocalization(<CompanionSyncInlineStatus onOpenSyncSettings={vi.fn()} workspaceSync={createWorkspaceSync({
+  renderWithLocalization(<CompanionSyncMenuContext.Provider value={createWorkspaceSync({
     state: { endpoint_url: null, last_synced_at: null, remembered_targets: [], sync_events: [] }
-  }) as never} />);
+  }) as never}><CompanionSyncMenuRow /></CompanionSyncMenuContext.Provider>);
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
 });

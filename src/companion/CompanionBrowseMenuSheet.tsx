@@ -28,6 +28,7 @@ import {
 import { useCompanionDirectoryBatchMenuAction, useCompanionEmptyTrashMenuAction } from './CompanionDirectoryBatchMenu';
 import { CompanionMenuRow, CompanionMenuSheet } from './CompanionMenuSheet';
 import { CompanionNodeReviewOptionsContent } from './CompanionNodeReviewOptions';
+import { CompanionSyncMenuRow } from './CompanionSyncMenuRow';
 import { CompanionWorkspaceCreateChoices, CompanionWorkspaceHistoryActions } from './CompanionWorkspaceActions';
 
 type BrowseMenuView = 'menu' | 'new' | 'sort' | 'review';
@@ -81,6 +82,7 @@ function BrowseMainMenu(props: {
         select();
       }} />}
       <CompanionBrowseContainerActions page={props.page} onClose={props.onClose} onOpenCreate={props.onOpenNew} />
+      <CompanionSyncMenuRow />
       {props.diveActions && <BrowseDiveMenuActions actions={props.diveActions} onClose={props.onClose} />}
       {props.onOpenSort && <CompanionMenuRow label={t('companion.browse.sort')} onSelect={props.onOpenSort}
         status={props.activeSortLabel} trailingIcon={ChevronRight} />}

@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
 
 import { CompanionSyncInlineStatus } from './CompanionSyncInlineStatus';
+import { CompanionSyncMenuContext } from './CompanionSyncMenuRow';
 import { CompanionTopBar } from './CompanionTopBar';
 import type { useCompanionWorkspaceSync } from './useCompanionWorkspaceSync';
 
@@ -10,15 +11,17 @@ export function CompanionShellTopBar(props: {
   workspaceSync: ReturnType<typeof useCompanionWorkspaceSync>;
 }) {
   return (
-    <CompanionTopBar
-      {...props.topBarProps}
-      statusSlot={(
-        <CompanionSyncInlineStatus
-          onOpenSyncSettings={props.onOpenSyncSettings}
-          workspaceSync={props.workspaceSync}
-        />
-      )}
-      visible
-    />
+    <CompanionSyncMenuContext.Provider value={props.workspaceSync}>
+      <CompanionTopBar
+        {...props.topBarProps}
+        statusSlot={(
+          <CompanionSyncInlineStatus
+            onOpenSyncSettings={props.onOpenSyncSettings}
+            workspaceSync={props.workspaceSync}
+          />
+        )}
+        visible
+      />
+    </CompanionSyncMenuContext.Provider>
   );
 }
