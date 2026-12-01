@@ -37,12 +37,11 @@ import { AWKWARD_TEXT } from '../database/syncEdgeLibrarySeed.testSupport.js';
 import { SYNC_EDGE_SOURCE_SHAPE } from '../database/syncEdgeLibrarySourceSeed.testSupport.js';
 
 import { desktopRuntime } from './syncDesktopRuntime.testSupport.js';
-import { asDesktop, mergeIntoGroup, switchDesktop } from './syncDesktopSwitch.testSupport.js';
+import { asDesktop, closeDesktopLibrary, mergeIntoGroup, switchDesktop } from './syncDesktopSwitch.testSupport.js';
 
 let fixture: Awaited<ReturnType<typeof restoreFixture>> | null = null;
 afterEach(async () => {
-  closeDatabaseConnection();
-  await waitForManagedSafetySnapshotSettlements();
+  await closeDesktopLibrary();
   await fixture?.close();
   fixture = null;
 });

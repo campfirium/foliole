@@ -5,9 +5,10 @@ import path from 'node:path';
 import Database from 'better-sqlite3';
 
 import { SYNC_GROUP_MERGE_TOMBSTONES_SQL } from '../../lib/core/sync/syncGroupMerge.js';
-import { closeDatabaseConnection } from '../database/connection.js';
+import { closeDatabaseConnection, getOpenDatabaseConnection } from '../database/connection.js';
 import { waitForManagedSafetySnapshotSettlements } from '../database/managedSafetySnapshots.js';
 import { initializeDatabase } from '../database/migrate.js';
+import { drainDirtyNodeSyncVersions } from '../database/nodeSyncVersionDrain.js';
 import type { RestorePeer } from '../database/requestSyncRestoreRecovery.testSupport.js';
 import { desktopSyncGroupMergeStatements } from '../database/syncGroupMergeState.js';
 import { saveDefaultLibraryHome } from '../ipc/libraryPathBootstrap.js';
@@ -25,6 +26,15 @@ export function switchDesktop(appRoot: string, hostName: string) {
   saveDefaultLibraryHome();
 }
 
+/** Waits for queued version writes first; one still pending would reopen the library and hold its files. */
+export async function closeDesktopLibrary() {
+  await drainDirtyNodeSyncVersions();
+  closeDatabaseConnection();
+  await waitForManagedSafetySnapshotSettlements();
+  const reopened = getOpenDatabaseConnection();
+  if (reopened) throw new Error(`library reopened after close: ${reopened.dbPath}`);
+}
+
 /** Run desktop production writes against one peer's library, as that desktop would after starting up. */
 export async function asDesktop(peer: RestorePeer, edit: () => void | Promise<void>) {
   peer.sqlite.close();
@@ -35,8 +45,7 @@ export async function asDesktop(peer: RestorePeer, edit: () => void | Promise<vo
   try {
     await edit();
   } finally {
-    closeDatabaseConnection();
-    await waitForManagedSafetySnapshotSettlements();
+    await closeDesktopLibrary();
     copyFileSync(appDatabase(), peer.file);
     peer.sqlite = new Database(peer.file);
   }
