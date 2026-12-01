@@ -45,6 +45,7 @@ it('keeps paging available when no Flow undo or redo action is available', () =>
   function Wrapper({ children }: { children: ReactNode }) {
     return <CompanionReadingPageNavigation>{children}<CompanionFlowEdgeGestures enabled canUndo={false} canRedo={false} onApply={vi.fn()} /></CompanionReadingPageNavigation>;
   }
+  window.localStorage.setItem('foliole-companion-reading-mode', 'continuous');
   const { surface } = mountPagedArticle({ wrapper: Wrapper });
   expect(screen.getByTestId('flow-edge-redo')).toBeDisabled();
   chooseMode('Paged scroll');

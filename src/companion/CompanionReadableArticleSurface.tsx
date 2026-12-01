@@ -15,6 +15,7 @@ import type { CompanionEditHistoryActionsProps } from './CompanionEditHistoryAct
 import { findCompanionClozeTarget } from './companionExistingHighlightActions';
 import type { CompanionHighlightRangeHandler } from './companionHighlightRangePersistence';
 import { ImmersiveArticleContent } from './CompanionImmersiveArticleContent';
+import { CompanionPageEdgeMasks } from './CompanionPageEdgeMasks';
 import { CompanionPdfResumeNotice } from './CompanionPdfResumeNotice';
 import { ImmersiveChromeLayer } from './CompanionReadableArticleChromeLayer';
 import type { CompanionReadingActivity } from './companionReadingActivity';
@@ -26,6 +27,7 @@ import { type CompanionSelectionAnnotationKind } from './CompanionSelectionAnnot
 import { useCompanionToolbarAppearance } from './companionSelectionToolbarPreference';
 import { getDefaultSelectionClientPoint, resolveExistingHighlightToolbarState } from './companionSelectionToolbarState';
 import type { useCompanionArticleSurface } from './useCompanionArticleSurface';
+import { useCompanionCollapsedReviewActions } from './useCompanionCollapsedReviewActions';
 import { useCompanionContentEditingActions } from './useCompanionContentEditingActions';
 import { useCompanionAnchoredEditorReady, useCompanionArticleEditScroll, type CompanionEditToggleScrollAnchor } from './useCompanionEditToggleScrollAnchor';
 import { useCompanionItemEditViewport } from './useCompanionItemEditViewport';
@@ -53,6 +55,7 @@ export interface ImmersiveReadableArticleProps {
   answer?: string | null;
   isReviewItem?: boolean;
   footer?: ReactNode;
+  collapsibleFooter?: boolean;
   endOfArticleAction?: ReactNode;
   header?: ReactNode;
   breadcrumbAnchor?: StoredAnchorLink | null;
@@ -214,9 +217,13 @@ function ReadableArticleReader(props: ImmersiveReadableArticleProps) {
   const readingTypography = useCompanionReadingTypographySettings();
   const pendingReadableArticle = useCompanionPendingReadableArticle(props.readableArticle);
   const { itemEditing, pagedStyle, pdfScroll, scrollPosition } = useReadableArticleViewport(props, model, pendingReadableArticle, scroll);
+  const footerCollapsed = useCompanionCollapsedReviewActions(scrollPosition.surfaceRef, {
+    enabled: props.collapsibleFooter === true && !model.reading.isContentEditing,
+    chromeVisible: model.reading.isChromeVisible, nodeId: props.readableArticle.nodeId });
   return (
     <section
       {...model.surfaceLayout.bodyAttributes}
+      data-review-actions-collapsed={footerCollapsed || undefined}
       data-companion-reading-surface="true"
       data-reading-end-action={Boolean(props.endOfArticleAction) && !model.reading.isContentEditing || undefined}
       data-reading-chrome-visible={model.reading.isChromeVisible && !model.reading.isContentEditing}
@@ -255,6 +262,7 @@ function ReadableArticleReader(props: ImmersiveReadableArticleProps) {
       />
       {pdfScroll.offer && <CompanionPdfResumeNotice {...pdfScroll.offer} />}
       {model.reading.isContentEditing ? null : <>{props.endOfArticleAction}{props.footer}</>}
+      <CompanionPageEdgeMasks enabled={pagedStyle !== undefined} surfaceRef={scrollPosition.surfaceRef} />
       <CompanionArticleSelectionLayer articleProps={props} toolbar={model.toolbar} pending={pendingReadableArticle} surface={scrollPosition.surfaceRef.current} />
     </section>
   );

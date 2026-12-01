@@ -171,6 +171,7 @@ function ShellReader(props: ShellReadableArticleProps) {
       isReviewItem={node?.kind === 'item'}
       answer={answer}
       footer={footer}
+      collapsibleFooter={props.flow === true && current?.itemKind === 'reading' && !(props.surface.readingError ?? props.surface.reviewError ?? props.surface.flowError)}
       endOfArticleAction={!props.surface.diveFlow && nextTopicId && nodeId === flowTopicId && canContinueToNext(props.surface.readableArticle) ? (
         <CompanionFlowNextTopicFooter nodeId={nodeId}
           disabled={props.surface.isSubmittingReadingAction || props.surface.historyRefreshPending}

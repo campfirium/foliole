@@ -39,8 +39,8 @@ it('turns once per side touch or mouse click and lets center taps toggle both to
   expect(screen.queryByRole('button', { name: 'More reading actions' })).not.toBeInTheDocument();
   tap(body, 355);
   const page = surface.scrollTop;
-  expect(page).toBeGreaterThan(500);
-  expect(page).toBeLessThan(676);
+  // Without measurable lines a page is exactly the visible body: no repeated line.
+  expect(page).toBe(676);
   expect(screen.queryByRole('button', { name: 'More reading actions' })).not.toBeInTheDocument();
   tap(body, 185);
   expect(screen.getByRole('button', { name: 'Exit' })).toBeInTheDocument();
@@ -64,8 +64,7 @@ it('uses the current viewport after resize and never skips short documents', () 
   chooseMode('Paged scroll');
   Object.defineProperty(surface, 'clientHeight', { value: 600 });
   tap(body, 355);
-  expect(surface.scrollTop).toBeGreaterThan(0);
-  expect(surface.scrollTop).toBeLessThan(464);
+  expect(surface.scrollTop).toBe(464);
   Object.defineProperty(surface, 'scrollHeight', { value: 580 });
   tap(body, 355);
   expect(surface.scrollTop).toBe(0);

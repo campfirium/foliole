@@ -23,6 +23,7 @@
   "companion.reading.systemStatusBarError": "システムのステータスバーを変更できませんでした。読書設定は変更されていません。",
   "companion.reading.retrySystemStatusBar": "ステータスバーの変更を再試行",
   "companion.reading.overlayToolbars": "フローティング読書ツールバー",
+  "companion.reading.alwaysShowReviewActions": "復習ボタンを常に表示",
   "companion.reading.screenDisplay": "画面表示",
   "companion.reading.font.decrease": "{setting} を減らす",
   "companion.reading.font.increase": "{setting} を増やす",

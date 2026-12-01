@@ -23,6 +23,7 @@
   "companion.reading.systemStatusBarError": "Die Systemstatusleiste konnte nicht geändert werden. Ihre Leseeinstellung bleibt unverändert.",
   "companion.reading.retrySystemStatusBar": "Systemstatusleiste erneut versuchen",
   "companion.reading.overlayToolbars": "Schwebende Lesewerkzeugleisten",
+  "companion.reading.alwaysShowReviewActions": "Wiederholungstasten immer anzeigen",
   "companion.reading.screenDisplay": "Bildschirmanzeige",
   "companion.reading.font.decrease": "{setting} verringern",
   "companion.reading.font.increase": "{setting} erhöhen",

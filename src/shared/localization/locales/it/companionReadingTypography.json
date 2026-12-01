@@ -23,6 +23,7 @@
   "companion.reading.systemStatusBarError": "Impossibile modificare la barra di stato del sistema. La preferenza di lettura non è cambiata.",
   "companion.reading.retrySystemStatusBar": "Riprova barra di stato del sistema",
   "companion.reading.overlayToolbars": "Barre di lettura mobili",
+  "companion.reading.alwaysShowReviewActions": "Mostra sempre i pulsanti di ripasso",
   "companion.reading.screenDisplay": "Visualizzazione schermo",
   "companion.reading.font.decrease": "Riduci {setting}",
   "companion.reading.font.increase": "Aumenta {setting}",

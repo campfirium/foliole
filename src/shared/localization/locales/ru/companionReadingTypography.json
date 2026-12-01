@@ -23,6 +23,7 @@
   "companion.reading.systemStatusBarError": "Не удалось изменить системную строку состояния. Ваши настройки чтения не изменились.",
   "companion.reading.retrySystemStatusBar": "Повторить изменение строки состояния",
   "companion.reading.overlayToolbars": "Плавающие панели чтения",
+  "companion.reading.alwaysShowReviewActions": "Всегда показывать кнопки повторения",
   "companion.reading.screenDisplay": "Отображение на экране",
   "companion.reading.font.decrease": "Уменьшить {setting}",
   "companion.reading.font.increase": "Увеличить {setting}",

@@ -23,6 +23,7 @@
   "companion.reading.systemStatusBarError": "시스템 상태 표시줄을 변경하지 못했습니다. 읽기 환경설정은 변경되지 않았습니다.",
   "companion.reading.retrySystemStatusBar": "시스템 상태 표시줄 다시 시도",
   "companion.reading.overlayToolbars": "떠 있는 읽기 도구 모음",
+  "companion.reading.alwaysShowReviewActions": "복습 버튼 항상 표시",
   "companion.reading.screenDisplay": "화면 표시",
   "companion.reading.font.decrease": "{setting} 줄이기",
   "companion.reading.font.increase": "{setting} 늘리기",

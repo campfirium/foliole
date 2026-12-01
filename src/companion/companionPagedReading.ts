@@ -1,5 +1,6 @@
 import type { MouseEvent, PointerEvent } from 'react';
 
+import { companionPageViewport, findCompanionCutLine } from './companionPagedLines';
 import { loadCompanionReadingMode } from './companionReadingMode';
 import { isCompanionArticleInteractiveTarget } from './companionSelectionToolbarDom';
 
@@ -10,18 +11,15 @@ export function isPagedReadingInteraction(target: EventTarget | null) {
 }
 
 export function turnCompanionReadingPage(surface: HTMLElement, direction: number) {
-  const style = getComputedStyle(surface);
-  const body = surface.querySelector('[data-reading-font-size]') ?? surface;
-  const bodyStyle = getComputedStyle(body);
-  const scale = parseFloat(bodyStyle.getPropertyValue('--companion-text-scale')) || 1;
-  const readingLineHeight = parseFloat(bodyStyle.getPropertyValue('--companion-reading-base-font-size')) * scale *
-    parseFloat(bodyStyle.getPropertyValue('--content-panel-line-height'));
-  const lineHeight = readingLineHeight || parseFloat(bodyStyle.lineHeight) || parseFloat(bodyStyle.fontSize) * 1.62 || 28;
-  const viewport = surface.clientHeight - (parseFloat(style.paddingTop) || 0) - (parseFloat(style.paddingBottom) || 0);
-  // Keep one line of overlap so that a line crossing the viewport edge is never lost.
-  const step = Math.max(lineHeight, Math.floor(viewport / lineHeight - 1) * lineHeight);
+  const page = companionPageViewport(surface);
+  if (page.height <= 0) return;
+  // Forward starts at the first line not fully shown; backward at the first line that fits a page above.
+  const edge = direction > 0 ? page.bottom : page.top - page.height;
+  const line = findCompanionCutLine(surface, edge);
+  // A block taller than the page cannot be kept whole, so it pages by the viewport.
+  const aligned = line && line.bottom - line.top < page.height ? (direction > 0 ? line.top : line.bottom) : edge;
   const limit = Math.max(0, surface.scrollHeight - surface.clientHeight);
-  surface.scrollTop = Math.min(limit, Math.max(0, surface.scrollTop + direction * step));
+  surface.scrollTop = Math.min(limit, Math.max(0, surface.scrollTop + aligned - page.top));
 }
 
 export function handleCompanionPagedTap(event: MouseEvent<HTMLElement> | PointerEvent<HTMLElement>) {

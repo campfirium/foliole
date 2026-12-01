@@ -23,6 +23,7 @@
   "companion.reading.systemStatusBarError": "Nie udało się zmienić systemowego paska stanu. Preferencja czytania nie została zmieniona.",
   "companion.reading.retrySystemStatusBar": "Ponów zmianę systemowego paska stanu",
   "companion.reading.overlayToolbars": "Pływające paski narzędzi czytania",
+  "companion.reading.alwaysShowReviewActions": "Zawsze pokazuj przyciski powtórki",
   "companion.reading.screenDisplay": "Wyświetlanie na ekranie",
   "companion.reading.font.decrease": "Zmniejsz {setting}",
   "companion.reading.font.increase": "Zwiększ {setting}",

@@ -23,6 +23,7 @@
   "companion.reading.systemStatusBarError": "無法變更系統狀態列。閱讀偏好設定未變更。",
   "companion.reading.retrySystemStatusBar": "重試變更系統狀態列",
   "companion.reading.overlayToolbars": "浮動閱讀工具列",
+  "companion.reading.alwaysShowReviewActions": "永遠顯示複習按鈕",
   "companion.reading.screenDisplay": "螢幕顯示",
   "companion.reading.font.decrease": "減小 {setting}",
   "companion.reading.font.increase": "增大 {setting}",

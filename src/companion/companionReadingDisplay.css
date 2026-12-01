@@ -103,3 +103,22 @@ section > .companion-reading-top-chrome {
   background-color: rgb(242 121 85 / 0.49);
   box-shadow: none;
 }
+
+/* T915-1: a collapsed Flow action bar hands its band to the body. */
+section[data-review-actions-collapsed] .companion-review-footer {
+  display: none;
+}
+section[data-reading-body='docked'].companion-review-surface[data-review-actions-collapsed] {
+  --companion-reading-body-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* T915-2: justified body lines share the spare width, so both margins look the same. */
+section[data-reading-body] [data-companion-article-document] .cm-line:not([class*='cm-line-h']):not(.cm-line-code):not(.cm-line-code-fence) {
+  text-align: justify;
+}
+.companion-page-edge-mask {
+  position: fixed;
+  z-index: var(--z-local-raised);
+  pointer-events: none;
+  background: var(--companion-base);
+}

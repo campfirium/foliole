@@ -3,6 +3,7 @@
   "companion.reading.systemStatusBarError": "सिस्टम स्टेटस बार की सेटिंग नहीं बदली जा सकी। आपकी पढ़ने की सेटिंग पहले जैसी है।",
   "companion.reading.retrySystemStatusBar": "स्टेटस बार बदलने की फिर कोशिश करें",
   "companion.reading.overlayToolbars": "पढ़ने के फ़्लोटिंग टूलबार",
+  "companion.reading.alwaysShowReviewActions": "दोहराव बटन हमेशा दिखाएँ",
   "companion.reading.screenDisplay": "स्क्रीन डिस्प्ले",
   "companion.reading.font.saveError": "पढ़ने की सेटिंग सहेजी नहीं जा सकी। पिछली सेटिंग अब भी लागू है।",
   "companion.reading.font.decrease": "{setting} घटाएँ",
