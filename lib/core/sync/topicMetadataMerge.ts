@@ -6,8 +6,9 @@ import { loadMergeBaseCandidates } from './syncNodeGraph.js';
 import { selectNodeOperationValue } from './syncNodeOperationValue.js';
 import type { SyncNodeRecordMetadata } from './syncNodeRecordSource.js';
 import { TOPIC_COMPARED_FIELDS as COMPARED, TOPIC_FIELD_GROUPS as GROUPS } from './topicMergedFields.js';
+import { applyTypedTitle, collectTypedTitles, type TopicMergedValue } from './topicTitleMerge.js';
 
-export type TopicMergedValues = ReadonlyArray<{ value: string; source: SyncNodeRecordMetadata }>;
+export type TopicMergedValues = ReadonlyArray<TopicMergedValue>;
 
 function groupValues(read: (name: string) => unknown) {
   return GROUPS.map(group => JSON.stringify(group.compared.map(name => read(name) ?? null)));
@@ -39,14 +40,17 @@ export async function mergeTopicValues(db: DbPort, current: TopicMergedValues, l
   incoming: SyncNodeRecordMetadata, graph: SyncNodeAncestorGraph): Promise<TopicMergedValues> {
   const base = await loadBaseValues(db, local, incoming, graph);
   const values = recordValues(incoming);
-  return current.map((entry, index) => selectNodeOperationValue(base[index], entry, values[index]!, incoming));
+  return current.map((entry, index) => (GROUPS[index]!.typedTitle ? collectTypedTitles : selectNodeOperationValue)(
+    base[index], entry, values[index]!, incoming));
 }
 
 export function applyTopicMergedValues(snapshot: NativeSyncNodeRecord['snapshot'], merged: TopicMergedValues) {
   const target = { ...snapshot } as unknown as Record<string, unknown>;
-  merged.forEach(({ source }, index) => {
+  merged.forEach((entry, index) => {
+    const { source } = entry;
     const from = source.snapshot as unknown as Record<string, unknown>;
     const group = GROUPS[index]!;
+    if (group.typedTitle) return applyTypedTitle(target, entry);
     for (const name of [...group.compared, ...group.carried ?? []]) {
       if (from[name] === undefined) delete target[name];
       else target[name] = from[name];
