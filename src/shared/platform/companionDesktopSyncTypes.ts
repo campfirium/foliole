@@ -52,10 +52,12 @@ export interface CompanionDesktopSyncResult {
   appliedPackBlobCount: number;
   appliedPackObjectCount: number;
   appliedObjectIds: string[];
+  appliedObjectTypeCounts?: Record<string, number>;
   appliedReviewOpIds: string[];
   changedObjectIds: string[];
   pushedNodeIds: string[];
   pushedObjectIds: string[];
+  pushedObjectTypeCounts?: Record<string, number>;
   pushedReviewOpIds: string[];
   pushError: string | null;
   requestedObjectIds: string[];

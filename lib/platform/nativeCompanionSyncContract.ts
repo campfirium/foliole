@@ -145,6 +145,9 @@ export interface NativeCompanionSyncEventSummary {
   attachment_duration_ms?: number;
   attachment_count?: number;
   received_count?: number;
+  /** Diagnostics only: delivered objects per type, with permanent deletion records counted separately. */
+  received_by_type?: Record<string, number>;
+  sent_by_type?: Record<string, number>;
   change_count: number;
   desktop_review_count?: number;
   duration_ms?: number;

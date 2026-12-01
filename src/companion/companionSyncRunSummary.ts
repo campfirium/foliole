@@ -44,6 +44,8 @@ export function buildCompanionSyncRunSummary(args: {
       attachment_duration_ms: args.result.syncedAttachmentResourceElapsedMs,
       attachment_count: args.result.transferredAttachmentCount,
       received_count: args.result.appliedObjectIds.length,
+      received_by_type: args.result.appliedObjectTypeCounts,
+      sent_by_type: args.result.pushedObjectTypeCounts,
       desktop_review_count: desktopReviewCount || undefined,
       duration_ms: durationMs(args.startedAt, args.occurredAt),
       waiting_confirmation_count: waitingConfirmationCount || undefined,

@@ -26,6 +26,7 @@ import { createReceiveProgress } from './companionPullReceiveProgress.js';
 import { currentCompanionRequestSyncDatabaseHost } from './companionRequestSyncDatabaseHost.js';
 import { createCompanionRequestSyncExchange } from './companionRequestSyncExchange.js';
 import { afterCompanionRequestSyncRounds, withCompanionRequestSyncLifecycle } from './companionRequestSyncLifecycle.js';
+import { createSyncDeliveredObjects } from './companionSyncTypeCounts.js';
 
 type RoundInput = {
   endpointUrl: string;
@@ -76,8 +77,7 @@ async function runPreparedRound(host: RequestSyncDatabaseHost, input: RoundInput
     providerLibraryEpoch: context.responderLibraryEpoch, receiverDeviceId: context.initiatorDeviceId,
     receiverLibraryEpoch: context.initiatorLibraryEpoch };
   let receivingOverwrite = Boolean(overwriteId);
-  const received = new Set<string>();
-  const sent = new Set<string>();
+  const { received, sent, add: recordDelivered, typeCounts } = createSyncDeliveredObjects();
   const receiveProgress = createReceiveProgress(overwriteId, input.onProgress, () => receivingOverwrite);
   let workspaceChanged = Boolean(overwriteId);
   const port: RequestSyncDatabaseRoundPort = {
@@ -90,7 +90,7 @@ async function runPreparedRound(host: RequestSyncDatabaseHost, input: RoundInput
       const results = await transferRequestSyncBatch(host, exchange, differences, { peerState: input.peerState,
         ...(requestSyncPerformance && adoption ? { performanceStage: receivingOverwrite ? 'adoption' : 'followup' } : {}) });
       for (const [index, result] of results.entries()) if (!result.error) {
-        (differences[index]!.direction === 'local_to_remote' ? sent : received).add(result.globalId);
+        recordDelivered(differences[index]!, result.globalId);
         workspaceChanged ||= differences[index]!.direction === 'remote_to_local' && result.objectType !== 'foreground_source';
       }
       receiveProgress.received(received.size);
@@ -102,7 +102,7 @@ async function runPreparedRound(host: RequestSyncDatabaseHost, input: RoundInput
     watchLocalChanges: watchSyncPriorityRequests
   };
   if (!overwriteId) return completeDatabaseRound(host, port, input, context, withDeferredNodePriorities,
-    { received, sent, workspaceChanged: () => workspaceChanged });
+    { received, sent, typeCounts, workspaceChanged: () => workspaceChanged });
   let result = await withCompanionForegroundTimeMaintenance(async () => {
     await host.write(db => prepareSyncGroupOverwrite(db, progress));
     return runRequestSyncOverwriteRound(host, progress, port, input.signal);
@@ -114,13 +114,14 @@ async function runPreparedRound(host: RequestSyncDatabaseHost, input: RoundInput
     result = { ...continuation, transferred: result.transferred + continuation.transferred,
       madeProgress: result.madeProgress || continuation.madeProgress };
   }
-  return { ...result, received: [...received], sent: [...sent], workspaceChanged };
+  return { ...result, ...typeCounts(), received: [...received], sent: [...sent], workspaceChanged };
 }
 
 async function completeDatabaseRound(host: RequestSyncDatabaseHost, port: RequestSyncDatabaseRoundPort,
   input: RoundInput, context: Parameters<typeof captureWebDavRelayLanBaseline>[2],
   withDeferredNodePriorities: WithDeferredNodePriorities,
-  scope: { received: Set<string>; sent: Set<string>; workspaceChanged(): boolean }) {
+  scope: { received: Set<string>; sent: Set<string>; typeCounts(): { receivedByType: Record<string, number>; sentByType: Record<string, number> };
+    workspaceChanged(): boolean }) {
   const { signal, peerRound } = input;
   const confirmBaseline = await captureWebDavRelayLanBaseline(host, await loadCompanionWebDavRelay(), context, 'initiator', signal);
   if (peerRound) {
@@ -135,5 +136,5 @@ async function completeDatabaseRound(host: RequestSyncDatabaseHost, port: Reques
     if (peerRound) peerRound.databaseConfirmed = true;
     await host.databaseRoundCompleted?.();
   }
-  return { ...result, received: [...scope.received], sent: [...scope.sent], workspaceChanged: scope.workspaceChanged() };
+  return { ...result, ...scope.typeCounts(), received: [...scope.received], sent: [...scope.sent], workspaceChanged: scope.workspaceChanged() };
 }

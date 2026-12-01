@@ -50,6 +50,22 @@ describe('buildCompanionSyncRunSummary', () => {
     });
   });
 
+  it('keeps per-type counts in the diagnostic record without changing the changes count', () => {
+    const summary = buildCompanionSyncRunSummary({
+      occurredAt: '2026-05-09T06:42:08.000Z',
+      result: syncResult({
+        appliedObjectTypeCounts: { node: 1, permanent_deletion: 2 },
+        appliedPackObjectCount: 3,
+        pushedObjectIds: ['setting:1'],
+        pushedObjectTypeCounts: { setting: 1 },
+        transferredAttachmentCount: 4
+      }),
+      startedAt: '2026-05-09T06:42:00.000Z'
+    });
+    expect(summary).toMatchObject({ attachment_count: 4, change_count: 8,
+      received_by_type: { node: 1, permanent_deletion: 2 }, sent_by_type: { setting: 1 } });
+  });
+
   it('separates desktop review from confirmation and send waiting states', () => {
     expect(buildCompanionSyncRunSummary({
       occurredAt: '2026-05-09T06:42:08.000Z',

@@ -70,11 +70,19 @@ function normalizeSyncEventSummary(value: unknown): NativeCompanionSyncEvent['su
     change_count: changeCount,
     ...Object.fromEntries(['database_duration_ms', 'attachment_duration_ms', 'attachment_count', 'received_count']
       .flatMap(key => { const count = normalizeNonNegativeNumber(raw[key]); return count === undefined ? [] : [[key, count]]; })),
+    ...Object.fromEntries(['received_by_type', 'sent_by_type']
+      .flatMap(key => { const counts = normalizeTypeCounts(raw[key]); return counts ? [[key, counts]] : []; })),
     ...(desktopReviewCount !== undefined ? { desktop_review_count: desktopReviewCount } : {}),
     ...(durationMs !== undefined ? { duration_ms: durationMs } : {}),
     ...(waitingConfirmationCount !== undefined ? { waiting_confirmation_count: waitingConfirmationCount } : {}),
     ...(waitingSendCount !== undefined ? { waiting_send_count: waitingSendCount } : {})
   };
+}
+
+function normalizeTypeCounts(value: unknown) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  return Object.fromEntries(Object.entries(value)
+    .flatMap(([type, raw]) => { const count = normalizeNonNegativeNumber(raw); return count === undefined ? [] : [[type, count]]; }));
 }
 
 function normalizeNonNegativeNumber(value: unknown) {

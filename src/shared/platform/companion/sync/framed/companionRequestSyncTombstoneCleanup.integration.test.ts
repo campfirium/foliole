@@ -108,9 +108,15 @@ it('preserves shared text while releasing a batch of deletions after adoption', 
   await adoption.sync();
   expect(await loadSyncGroupLocalAdoption(adoption.db)).toBeNull();
   const expected = permanentlyDeleteSourceNodes(adoption, deletedIds);
-  await adoption.sync();
+  const deletionRound = await adoption.sync();
+  expect(deletionRound.appliedObjectTypeCounts).toMatchObject({ permanent_deletion: deletedIds.length });
+  expect(deletionRound.appliedObjectTypeCounts).not.toHaveProperty('node');
   await adoption.restart();
-  await adoption.sync();
+  expect((await adoption.sync()).appliedObjectTypeCounts).not.toHaveProperty('permanent_deletion');
+  await adoption.fixture.left.seed({ nodeId: 'phone-added', title: 'Phone', content: 'Phone body' });
+  const pushRound = await adoption.sync();
+  expect(pushRound.pushedObjectTypeCounts).toMatchObject({ node: 1 });
+  expect(pushRound.pushedObjectTypeCounts).not.toHaveProperty('permanent_deletion');
 
   expect(adoption.sqlite.prepare('SELECT node_id, version_id, content_hash FROM node_sync_tombstones ORDER BY node_id').all())
     .toEqual(expected);

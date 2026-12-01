@@ -137,9 +137,12 @@ async function persistConfirmedSyncTime(confirmedAt: string | undefined) {
 
 function databaseResult(round: Pick<Awaited<ReturnType<typeof runCompanionRequestSyncDatabaseRound>>, 'received' | 'sent' | 'madeProgress'> & {
   dynamicBacklog?: boolean; onlyRejectedObjectsPending?: boolean;
+  receivedByType?: Record<string, number>; sentByType?: Record<string, number>;
 }) {
   return {
     madeDatabaseProgress: round.madeProgress,
+    ...(round.receivedByType ? { appliedObjectTypeCounts: round.receivedByType } : {}),
+    ...(round.sentByType ? { pushedObjectTypeCounts: round.sentByType } : {}),
     ...(round.onlyRejectedObjectsPending ? { onlyRejectedObjectsPending: true } : {}),
     ...(round.dynamicBacklog ? { dynamicDatabaseBacklog: true } : {}),
     appliedNodeIds: round.received,

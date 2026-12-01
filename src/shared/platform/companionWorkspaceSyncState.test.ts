@@ -147,14 +147,18 @@ function testNormalizesSyncEventSummary() {
       status: 'completed',
       summary: {
         change_count: 5,
-        duration_ms: 8_000
+        duration_ms: 8_000,
+        received_by_type: { node: 2, permanent_deletion: 3, setting: -1 },
+        sent_by_type: {}
       }
     }]
   });
 
   expect(state.sync_events[0]?.summary).toEqual({
     change_count: 5,
-    duration_ms: 8_000
+    duration_ms: 8_000,
+    received_by_type: { node: 2, permanent_deletion: 3 },
+    sent_by_type: {}
   });
 }
 
