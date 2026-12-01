@@ -16,6 +16,13 @@ phones are read with the same queries (`syncSimulatorStateInvariants.testSupport
 Readwise setup and lists; phones have no such write path. What a merge must keep or discard is in fixed sequences
 (`syncSimulatorStateScenarios.testSupport.ts`), since devices can agree on a wrong value.
 
+Joining by merging only adds, which the four checks cannot tell (Trash and history count as kept there, and permanently
+deleted ids are skipped). A second seeded run has the devices work together, one work apart, then merge it back, and
+requires every title, edit and review that was visible on it or in the group to stay visible on every member, under any
+id (`syncSimulatorMergeCheck.testSupport.ts`). What the joining device trashed while the group left it alone may stay in
+Trash; the outsider phone gets notes of its own first; clocks stay true. No overwrite happens in these runs, so what
+needs one is a fixed sequence (`syncSimulatorMergeKeepScenarios.testSupport.ts`).
+
 Membership checks: no join, overwrite or restore stays unfinished, members list each other, and a device that is out
 is no longer listed except where it left without telling. Edits only an outside device holds are not required.
 
@@ -34,7 +41,7 @@ Locally the simulator runs 2 seeds; with `CI` set it runs seeds 1-30.
 | Variable | Effect |
 |---|---|
 | `FOLIOLE_SYNC_SIM_SEED=17` | replay one seed |
-| `FOLIOLE_SYNC_SIM_SEEDS=1-200` or `5,9` | run chosen seeds (200 take about 3 minutes) |
+| `FOLIOLE_SYNC_SIM_SEEDS=1-200` or `5,9` | run chosen seeds (60 take about 8 minutes) |
 | `FOLIOLE_SYNC_SIM_STEPS=60` | steps per seed (default 40) |
 | `FOLIOLE_SYNC_SIM_TRACE=1` | print every step, also for passing seeds |
 
@@ -67,7 +74,12 @@ never met passes silently and leaves its invariant inert.
 
 A fixed sequence states each unfixed product defect as it behaves today. The fix makes that sequence fail: rewrite it
 to require convergence and delete its allowance — an object exemption in `syncSimulatorKnownDefects.testSupport.ts`
-(none now), or a condition that keeps random steps from reaching the defect. Open: none.
+(none now), or a condition that keeps random steps from reaching the defect. Open:
+
+- A folder the joining device trashed apart also hides what the group still holds in it: notes that device never had or
+  had permanently deleted (`noteInAFolderTrashedApartStaysHidden`), and items the group edited
+  (`itemEditedInAFolderTrashedApartStaysHidden`). The merge check leaves both out
+  (`hiddenByFolderTrashedApart`).
 
 ## New test files
 

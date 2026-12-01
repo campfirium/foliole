@@ -54,6 +54,13 @@ import {
   rejoinByOverwriteAfterARemovalAPhoneStillHolds, removedComputerMergesBack,
   secondComputerHearsOfThePhoneThroughTheFirst, phoneHoldingTheLastMembershipLeavesADepartedComputerOut
 } from './syncSimulatorMemberScenarios.testSupport.js';
+import {
+  computerCopyKeepsItsPendingBody, computerKeepsTheLosingBodyOfATrashedResult, itemEditedInAFolderTrashedApartStaysHidden,
+  mergeAfterAnEarlierOverwriteKeepsOwnContent,
+  noteInAFolderTrashedApartStaysHidden, phoneCopyKeepsItsPendingBody, phoneKeepsTheLosingBodyOfATrashedResult,
+  trashOnOneSideKeepsLiveContent
+} from './syncSimulatorMergeKeepScenarios.testSupport.js';
+import { runMergeSeed } from './syncSimulatorMergeRun.testSupport.js';
 import { sourceRemovedBeforeMergingBack } from './syncSimulatorMergeScenario.testSupport.js';
 import {
   halfReceivedRestoreOfARemovedComputerIsFilledIn, phoneWaitingForARemovedComputerMergesInstead,
@@ -76,6 +83,10 @@ const STEPS = Number(process.env.FOLIOLE_SYNC_SIM_STEPS ?? 40);
 it.each(SEEDS)('keeps computers and phone whole through random sync, seed %i',
   { meta: { calibratedMs: 5_000 }, timeout: 300_000 },
   async seed => { await runSeed(seed, STEPS, next => { ids.next = next; }); });
+
+it.each(SEEDS)('only adds content when a device merges back after random work apart, seed %i',
+  { meta: { calibratedMs: 5_000 }, timeout: 300_000 },
+  async seed => { await runMergeSeed(seed, next => { ids.next = next; }); });
 
 const SCENARIO = { meta: { calibratedMs: 3_000 }, timeout: 120_000 };
 const scenario = (body: Parameters<typeof withWorld>[2]) => () => withWorld(0, next => { ids.next = next; }, body);
@@ -125,3 +136,19 @@ it('keeps due dates together when retention changes before a review arrives', SC
   scenario(retentionChangeKeepsDueDatesTogether));
 it('drops a computer\'s own Topic counts when it takes the group data', SCENARIO,
   scenario(takingTheGroupDataDropsOwnDailyCounts));
+it('keeps content one side trashed or permanently deleted before a merge', SCENARIO,
+  scenario(trashOnOneSideKeepsLiveContent));
+it('keeps the losing body of a result a merging computer finds trashed', SCENARIO,
+  scenario(computerKeepsTheLosingBodyOfATrashedResult));
+it('keeps the losing body of a result a merging phone finds trashed', SCENARIO,
+  scenario(phoneKeepsTheLosingBodyOfATrashedResult));
+it('moves a pending body to the copy of a topic the group deleted, on a computer', SCENARIO,
+  scenario(computerCopyKeepsItsPendingBody));
+it('moves a pending body to the copy of a topic the group deleted, on a phone', SCENARIO,
+  scenario(phoneCopyKeepsItsPendingBody));
+it('keeps a phone content when it merges after the group was overwritten', SCENARIO,
+  scenario(mergeAfterAnEarlierOverwriteKeepsOwnContent));
+it('records that a merge leaves a new note inside a folder trashed apart', SCENARIO,
+  scenario(noteInAFolderTrashedApartStaysHidden));
+it('records that a merge leaves an edited item inside a folder trashed apart', SCENARIO,
+  scenario(itemEditedInAFolderTrashedApartStaysHidden));

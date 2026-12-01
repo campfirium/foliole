@@ -103,11 +103,12 @@ const STEPS: [SimStep, number][] = [[edit, 5], [create, 2], [trash, 2], [restore
   [stateSteps.synonym, 1], [stateSteps.readwise, 1], [stateSteps.scheduler, 1], [stateSteps.dailyCount, 2],
   [stateSteps.importText, 2], [stateSteps.list, 2]];
 
-export async function randomEdit(world: SimWorld, device: SimDevice) {
-  const total = STEPS.reduce((sum, [, weight]) => sum + weight, 0);
+export async function randomEdit(world: SimWorld, device: SimDevice, { steadyClocks = false } = {}) {
+  const steps = steadyClocks ? STEPS.filter(([step]) => step !== skewClock) : STEPS;
+  const total = steps.reduce((sum, [, weight]) => sum + weight, 0);
   for (let attempt = 0; attempt < 8; attempt++) {
     let roll = world.random.int(total);
-    const [step] = STEPS.find(([, weight]) => (roll -= weight) < 0)!;
+    const [step] = steps.find(([, weight]) => (roll -= weight) < 0)!;
     if (await step(world, device, simNodes(device))) return;
   }
 }

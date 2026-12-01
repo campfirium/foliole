@@ -16,8 +16,19 @@ import { isMember, type SimDevice, type SimWorld } from './syncSimulatorWorld.te
 
 export const JOIN_MODES: SyncGroupJoinMode[] = ['merge', 'use-group', 'overwrite'];
 
+/** What a device wrote apart and then permanently deleted there never reaches the group, which only gets added to. */
+function dropDeletedApart(world: SimWorld, joiner: SimDevice) {
+  const held = joiner.peer.sqlite.prepare('SELECT 1 FROM nodes WHERE id = ?');
+  const deleted = new Set(world.writes.filter(write => write.kind === 'purge' && write.away === joiner
+    && !held.get(write.nodeId)).map(write => write.nodeId));
+  for (const write of world.writes) {
+    if (write.away === joiner && write.kind !== 'purge' && deleted.has(write.nodeId)) write.discarded = true;
+  }
+}
+
 export async function join(world: SimWorld, joiner: SimDevice, provider: SimDevice, mode: SyncGroupJoinMode) {
   world.at(joiner);
+  if (mode === 'merge') dropDeletedApart(world, joiner);
   world.log(joiner, `join through ${provider.id} (${mode})`);
   const platform = simMember(joiner.id).platform;
   await onDevice(provider, () => {

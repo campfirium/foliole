@@ -40,7 +40,7 @@ export function phoneActions(device: SimDevice): SimActions {
       usePhone(device);
       await mutateCompanionWorkspace({ type: 'create', kind: input.kind as 'topic', title: input.title,
         parentNodeId: input.parentNodeId, nodeId: input.nodeId });
-      await edit(input.nodeId, input.content, input.at);
+      if (input.content) await edit(input.nodeId, input.content, input.at);
     },
     purge: async nodeIds => {
       usePhone(device);
