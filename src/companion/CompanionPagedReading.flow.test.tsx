@@ -56,6 +56,20 @@ it('keeps paging available when no Flow undo or redo action is available', () =>
   expect(surface.scrollTop).toBeGreaterThan(0);
 });
 
+it('turns forward from either Flow edge with one-handed taps', () => {
+  function Wrapper({ children }: { children: ReactNode }) {
+    return <CompanionReadingPageNavigation>{children}<CompanionFlowEdgeGestures enabled canUndo canRedo onApply={vi.fn()} /></CompanionReadingPageNavigation>;
+  }
+  window.localStorage.setItem('foliole-companion-page-tap-layout', 'single-hand');
+  const { surface } = mountPagedArticle({ wrapper: Wrapper });
+  chooseMode('Paged scroll');
+  const left = screen.getByTestId('flow-edge-undo');
+  left.setPointerCapture = vi.fn();
+  // The edge band sits mid-screen, below the top third.
+  tap(left, 5, window.innerHeight / 2);
+  expect(surface.scrollTop).toBeGreaterThan(0);
+});
+
 it('spends a side tap on dismissing a selection before it turns the page', () => {
   function Wrapper({ children }: { children: ReactNode }) {
     return <CompanionReadingPageNavigation>{children}<CompanionFlowEdgeGestures enabled canUndo canRedo onApply={vi.fn()} /></CompanionReadingPageNavigation>;
