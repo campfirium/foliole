@@ -172,8 +172,6 @@ cleanup still owed by its owner.
 
 | Proposal | Reviewed head | Target | Adoption | Local evidence | Required QA |
 | --- | --- | --- | --- | --- | --- |
-| [#310](https://github.com/campfirium/foliole/pull/310) | `6930376e6ef687822fb4a1fe92038cf849a55ac6` | lucide-react 1.79.0 | `0140b9774` | Desktop, shared and Android type checks, web build, dependency scan, quality:fast, four icon component tests | Full and dependency hardening |
-| [#338](https://github.com/campfirium/foliole/pull/338) | `1789ae198a816454617c90475d3e59769885c769` | typescript-eslint 8.74.0 | `0140b9774` | Desktop, shared and Android type checks, web build, dependency scan, quality:fast, four icon component tests | Full and dependency hardening |
 
 November 25 pre-release batch: all three heads are verified `app/renovate`
 proposals against `dev`, adopted together in `d72e5ed7f`. Local checks passed:
@@ -194,6 +192,15 @@ pending because its head moved to a newer lucide-react after review.
 
 TypeScript 7 (#193) remains deferred: typescript-eslint 8.73.0 still requires
 TypeScript below 6.1 and its TS 7.1 backend is experimental.
+
+### Completed December 2 centralized batch
+
+lucide-react 1.79.0 and typescript-eslint 8.74.0 (`0140b9774`) passed
+[full run 46679756135](https://github.com/campfirium/foliole/actions/runs/46679756135)
+with dependency hardening at `4d7ecfab8`. Integration `644f55237` reached remote
+`dev`, `preview` advanced to `4d7ecfab8` and the QA workspace was released. #310
+was closed and its source branch deleted with an exact-SHA lease; #338 was already
+closed by the bot with its source ref absent.
 
 ### Completed November 30 centralized batch
 
