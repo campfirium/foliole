@@ -55,11 +55,11 @@ function enabledSourceFolders(nodes: WriteNodes, ids: readonly string[], topicSo
   return [...sources];
 }
 
-/** Whether `id` was read with its whole subtree: it is one of `roots` or below one. */
-function isReadWhole(nodes: WriteNodes, roots: readonly string[], id: string) {
+/** Whether `id` is one of `tops` or below one. */
+function isAtOrBelow(nodes: WriteNodes, tops: readonly string[], id: string) {
   const visited = new Set<string>();
   for (let node = nodes[id]; node && !visited.has(node.id); node = node.parentNodeId ? nodes[node.parentNodeId] : undefined) {
-    if (roots.includes(node.id)) return true;
+    if (tops.includes(node.id)) return true;
     visited.add(node.id);
   }
   return false;
@@ -104,11 +104,17 @@ export async function loadCompanionWriteNodes(db: DbPort, rootIds: readonly stri
   if (!sources.length) return { ...sourced, ...nodes };
   // The content projection of the sources also projects their children.
   const children: WriteNodes = await loadCompanionContentProjection(db, sources, false, options.host, options.attachments ?? true);
-  // Only the subtrees of `roots` are read so far. A kept topic joining a source, or a topic above a changed node,
-  // holds its slot through the rest of its subtree as well.
+  // Only the subtrees of `roots` are read so far. A done topic of a source holds its slot through the rest of its
+  // subtree, also when it sits above a changed node.
   const holders = Object.values(children).filter(node => node.parentNodeId !== null && sources.includes(node.parentNodeId) &&
-    node.kind === 'topic' && !node.shelvedAt && isUnavailableSequentialTopic(node) && !isReadWhole(nodes, roots, node.id)).map(node => node.id);
-  const held = holders.length ? (await loadSubtreesAndAncestors(db, holders, [], options)).nodes : {};
+    node.kind === 'topic' && !node.shelvedAt && isUnavailableSequentialTopic(node) && !isAtOrBelow(nodes, roots, node.id)).map(node => node.id);
+  // A kept subtree may change which topic holds a slot: a done topic by moving into a source or leaving the shelf,
+  // and any subtree by moving below a done topic.
+  const belowHolder = (options.pathIds ?? []).some(id => id !== null && isAtOrBelow(nodes, holders, id));
+  const joining = kept.filter(id => belowHolder ||
+    (nodes[id]?.kind === 'topic' && isUnavailableSequentialTopic({ ...nodes[id], shelvedAt: null })));
+  const unread = [...new Set([...holders, ...joining])];
+  const held = unread.length ? (await loadSubtreesAndAncestors(db, unread, [], options)).nodes : {};
   return { ...sourced, ...held, ...children, ...nodes };
 }
 
