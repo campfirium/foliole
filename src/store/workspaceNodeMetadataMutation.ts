@@ -17,6 +17,11 @@ export type WorkspaceMetadataCommand =
   | { type: 'move'; nodeId: string; parentNodeId: string | null }
   | { type: 'delete' | 'restore' | 'shelve' | 'unshelve'; nodeId: string };
 
+/** A published topic must be unpublished before it moves to Trash, or its public page would outlive it. */
+function assertNoPublishedTopic(nodeIds: readonly string[], nodes: Record<string, WorkspaceNodeSnapshot>) {
+  if (nodeIds.some(id => !nodes[id]!.deletedAt && nodes[id]!.webPublishedAt)) throw new Error('node_delete_published_topic');
+}
+
 export function buildWorkspaceMetadataMutation(command: WorkspaceMetadataCommand,
   nodes: Record<string, WorkspaceNodeSnapshot>, now: string) {
   if (command.type === 'create' || command.type === 'create-dive' || command.type === 'create-index') {
@@ -72,6 +77,7 @@ export function buildWorkspaceMetadataMutation(command: WorkspaceMetadataCommand
     next.shelvedAt = command.type === 'shelve' ? now : null;
   } else {
     const subtreeNodeIds = collectWorkspaceMetadataSubtree(node.id, nodes);
+    if (command.type === 'delete') assertNoPublishedTopic(subtreeNodeIds, nodes);
     return { nodes: subtreeNodeIds.map(id => ({ ...nodes[id]!, updatedAt: now,
       deletedAt: command.type === 'delete' ? now : null })), subtreeNodeIds, title: command.type === 'delete' ? 'Delete' : 'Restore' };
   }
