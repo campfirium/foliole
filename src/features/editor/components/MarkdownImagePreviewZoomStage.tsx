@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEventHandler, type PointerEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEventHandler, type PointerEvent, type ReactNode, type RefObject } from 'react';
 
 type View = { x: number; y: number; scale: number };
 const fitted: View = { x: 0, y: 0, scale: 1 };
@@ -44,30 +44,49 @@ function panBy(view: View, dx: number, dy: number, stage: HTMLElement): View {
   return { ...view, x: clamp(view.x + dx, -limitX, limitX), y: clamp(view.y + dy, -limitY, limitY) };
 }
 
-export function MarkdownImagePreviewZoomStage(props: {
-  children: (view: { scale: number; style: CSSProperties }) => ReactNode;
-  className: string;
-  onClick: MouseEventHandler<HTMLDivElement>;
-}) {
-  const stage = useRef<HTMLDivElement>(null);
+function useStageWheelAndSpace(stage: RefObject<HTMLDivElement | null>, onZoom: (event: WheelEvent) => void) {
+  const space = useRef(false);
+  useEffect(() => {
+    const element = stage.current!;
+    const onKey = (event: KeyboardEvent) => { if (event.code === 'Space') space.current = event.type === 'keydown'; };
+    element.addEventListener('wheel', onZoom, { passive: false });
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKey);
+    return () => {
+      element.removeEventListener('wheel', onZoom);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onKey);
+    };
+  }, [stage, onZoom]);
+  return space;
+}
+
+function usePanZoom(stage: RefObject<HTMLDivElement | null>) {
   const current = useRef(fitted);
   const drag = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
   const justDragged = useRef(false);
   const [view, setView] = useState(fitted);
-  useEffect(() => {
-    const element = stage.current!;
-    const onWheel = (event: WheelEvent) => {
-      event.preventDefault();
-      current.current = zoomAtPointer(current.current, event, element);
-      setView(current.current);
-    };
-    element.addEventListener('wheel', onWheel, { passive: false });
-    return () => element.removeEventListener('wheel', onWheel);
-  }, []);
+  const onZoom = useCallback((event: WheelEvent) => {
+    event.preventDefault();
+    current.current = zoomAtPointer(current.current, event, stage.current!);
+    setView(current.current);
+  }, [stage]);
+  const space = useStageWheelAndSpace(stage, onZoom);
+  const startDrag = (event: PointerEvent<HTMLDivElement>) => {
+    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+  };
+  // Box selection owns a plain left drag on the image; middle button or Space + drag always pans, ahead of it.
+  const onPointerDownCapture = (event: PointerEvent<HTMLDivElement>) => {
+    if (current.current.scale <= 1 || !(event.button === 1 || event.button === 0 && space.current)) return;
+    if (event.target instanceof Element && event.target.closest('button')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    startDrag(event);
+  };
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || event.defaultPrevented || current.current.scale <= 1) return;
     if (event.target instanceof Element && event.target.closest(PAN_BLOCKED)) return;
-    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+    startDrag(event);
   };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const active = drag.current;
@@ -96,10 +115,20 @@ export function MarkdownImagePreviewZoomStage(props: {
       setTimeout(() => { justDragged.current = false; }, 0);
     }
   };
+  return { justDragged, view,
+    handlers: { onPointerCancel: endDrag, onPointerDown, onPointerDownCapture, onPointerMove, onPointerUp: endDrag } };
+}
+
+export function MarkdownImagePreviewZoomStage(props: {
+  children: (view: { scale: number; style: CSSProperties }) => ReactNode;
+  className: string;
+  onClick: MouseEventHandler<HTMLDivElement>;
+}) {
+  const stage = useRef<HTMLDivElement>(null);
+  const { handlers, justDragged, view } = usePanZoom(stage);
   const style = { '--preview-zoom': view.scale, translate: `${view.x}px ${view.y}px` } as CSSProperties;
   return <div ref={stage} className={props.className} style={view.scale > 1 ? { cursor: 'grab' } : undefined}
-    onClick={event => { if (!justDragged.current) props.onClick(event); }}
-    onPointerCancel={endDrag} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag}>
+    onClick={event => { if (!justDragged.current) props.onClick(event); }} {...handlers}>
     {props.children({ scale: view.scale, style })}
   </div>;
 }
