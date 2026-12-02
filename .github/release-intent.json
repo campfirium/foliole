@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.8.5",
+  "version": "0.8.6",
   "publicationMode": "scoped",
   "selectedPlatforms": [
     "macos",
@@ -10,14 +10,18 @@
     "ios"
   ],
   "scopeBasis": {
-    "macos": "Sync-repair hotfix after v0.8.4: the shared sync layer used by macOS, Windows, Linux, Android and iPhone changed, while the sync protocol number and required capabilities are unchanged, so 0.8.4 and 0.8.5 clients can synchronize.",
-    "windows": "Sync-repair hotfix after v0.8.4: the shared sync layer used by macOS, Windows, Linux, Android and iPhone changed, while the sync protocol number and required capabilities are unchanged, so 0.8.4 and 0.8.5 clients can synchronize.",
-    "linux": "Sync-repair hotfix after v0.8.4: the shared sync layer used by macOS, Windows, Linux, Android and iPhone changed, while the sync protocol number and required capabilities are unchanged, so 0.8.4 and 0.8.5 clients can synchronize.",
-    "android": "Sync-repair hotfix after v0.8.4: the shared sync layer used by macOS, Windows, Linux, Android and iPhone changed, while the sync protocol number and required capabilities are unchanged, so 0.8.4 and 0.8.5 clients can synchronize.",
-    "ios": "Sync-repair hotfix after v0.8.4: the shared sync layer used by macOS, Windows, Linux, Android and iPhone changed, while the sync protocol number and required capabilities are unchanged, so 0.8.4 and 0.8.5 clients can synchronize."
+    "macos": "v0.8.6 changes the shared sync, import, review and database layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 39 to 40, so every active platform ships together and 0.8.5 and 0.8.6 clients cannot synchronize with each other.",
+    "windows": "v0.8.6 changes the shared sync, import, review and database layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 39 to 40, so every active platform ships together and 0.8.5 and 0.8.6 clients cannot synchronize with each other.",
+    "linux": "v0.8.6 changes the shared sync, import, review and database layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 39 to 40, so every active platform ships together and 0.8.5 and 0.8.6 clients cannot synchronize with each other.",
+    "android": "v0.8.6 changes the shared sync, import, review and database layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 39 to 40, so every active platform ships together and 0.8.5 and 0.8.6 clients cannot synchronize with each other.",
+    "ios": "v0.8.6 changes the shared sync, import, review and database layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 39 to 40, so every active platform ships together and 0.8.5 and 0.8.6 clients cannot synchronize with each other."
   },
   "syncCompatibility": {
-    "mode": "compatible",
-    "basis": "Sync-repair hotfix after v0.8.4: the shared sync layer used by macOS, Windows, Linux, Android and iPhone changed, while the sync protocol number and required capabilities are unchanged, so 0.8.4 and 0.8.5 clients can synchronize."
+    "mode": "coordinated",
+    "basis": "v0.8.6 changes the shared sync, import, review and database layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 39 to 40, so every active platform ships together and 0.8.5 and 0.8.6 clients cannot synchronize with each other."
+  },
+  "qualityBaseline": {
+    "runId": "46679756135",
+    "sha": "4d7ecfab895b95bf60673e2edb608024a5c2b9f0"
   }
 }
