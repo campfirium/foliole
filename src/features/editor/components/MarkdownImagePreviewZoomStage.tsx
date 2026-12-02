@@ -10,7 +10,7 @@ const TYPING_TARGET = 'input, textarea, select, [contenteditable="true"], .cm-ed
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-// Zooms around the pointer; an axis that still fits the stage stays centered.
+// Zooms around the pointer. The image may sit anywhere as long as its far edge can still reach the stage center.
 function zoomAtPointer(view: View, event: WheelEvent, stage: HTMLElement): View {
   const image = stage.querySelector<HTMLImageElement>('[data-image-preview-content] img');
   if (!image) return view;
@@ -23,8 +23,8 @@ function zoomAtPointer(view: View, event: WheelEvent, stage: HTMLElement): View 
   const ratio = scale / view.scale;
   const pointerX = event.clientX - viewport.left - viewport.width / 2;
   const pointerY = event.clientY - viewport.top - viewport.height / 2;
-  const limitX = Math.max(0, (bounds.width * ratio - viewport.width) / 2);
-  const limitY = Math.max(0, (bounds.height * ratio - viewport.height) / 2);
+  const limitX = (bounds.width * ratio) / 2;
+  const limitY = (bounds.height * ratio) / 2;
   return {
     scale,
     x: clamp(pointerX - (pointerX - view.x) * ratio, -limitX, limitX),
@@ -32,14 +32,13 @@ function zoomAtPointer(view: View, event: WheelEvent, stage: HTMLElement): View 
   };
 }
 
-// Drags the zoomed image; an axis that still fits the stage stays centered.
+// Drags the image freely, up to bringing any of its edges to the stage center.
 function panBy(view: View, dx: number, dy: number, stage: HTMLElement): View {
   const image = stage.querySelector<HTMLImageElement>('[data-image-preview-content] img');
   if (!image) return view;
   const bounds = image.getBoundingClientRect();
-  const viewport = stage.getBoundingClientRect();
-  const limitX = Math.max(0, (bounds.width - viewport.width) / 2);
-  const limitY = Math.max(0, (bounds.height - viewport.height) / 2);
+  const limitX = bounds.width / 2;
+  const limitY = bounds.height / 2;
   return { ...view, x: clamp(view.x + dx, -limitX, limitX), y: clamp(view.y + dy, -limitY, limitY) };
 }
 
@@ -141,12 +140,11 @@ export function MarkdownImagePreviewZoomStage(props: {
   const stage = useRef<HTMLDivElement>(null);
   const [panMode, setPanMode] = useState(false);
   const { current, update, view } = usePreviewView(stage);
-  const zoomed = view.scale > 1;
-  const spaceHeld = useSpaceHeld(zoomed && props.editable);
-  const handActive = zoomed && (!props.editable || panMode || spaceHeld);
+  const spaceHeld = useSpaceHeld(props.editable);
+  const handActive = panMode || spaceHeld || !props.editable && view.scale > 1;
   const { dragging, handlers, justDragged } = usePanDrag({ active: handActive, current, update });
   const style = { '--preview-zoom': view.scale, translate: `${view.x}px ${view.y}px` } as CSSProperties;
-  return <div ref={stage} className={props.className} style={handActive ? { cursor: dragging ? 'grabbing' : 'grab' } : undefined}
+  return <div ref={stage} className={props.className} data-image-preview-hand={handActive ? dragging ? 'grabbing' : 'grab' : undefined}
     onClick={event => { if (!justDragged.current) props.onClick(event); }} {...handlers}>
     {props.children({ panMode, scale: view.scale, setPanMode, style })}
   </div>;

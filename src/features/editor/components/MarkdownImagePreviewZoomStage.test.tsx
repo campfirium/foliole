@@ -30,7 +30,7 @@ function setup(editable: boolean) {
     fireEvent.pointerUp(stage, { clientX: 560, clientY: 430, pointerId: 1 });
     fireEvent.click(stage);
   };
-  return { boxSelect, content, drag, onClick, zoomIn };
+  return { boxSelect, content, drag, onClick, stage, zoomIn };
 }
 
 describe('MarkdownImagePreviewZoomStage panning', () => {
@@ -44,17 +44,15 @@ describe('MarkdownImagePreviewZoomStage panning', () => {
   });
 
   it('leaves a plain drag to box selection in an editable preview', () => {
-    const { boxSelect, content, drag, zoomIn } = setup(true);
-    zoomIn();
+    const { boxSelect, content, drag } = setup(true);
     const before = content.style.translate;
     drag();
     expect(content.style.translate).toBe(before);
     expect(boxSelect).toHaveBeenCalled();
   });
 
-  it('pans ahead of box selection once the hand button is on', () => {
-    const { boxSelect, content, drag, zoomIn } = setup(true);
-    zoomIn();
+  it('pans ahead of box selection once the hand button is on, even before zooming', () => {
+    const { boxSelect, content, drag } = setup(true);
     fireEvent.click(screen.getByRole('button', { name: 'hand' }));
     const before = content.style.translate;
     drag();
@@ -63,15 +61,28 @@ describe('MarkdownImagePreviewZoomStage panning', () => {
   });
 
   it('pans while Space is held and stops when it is released', () => {
-    const { boxSelect, content, drag, zoomIn } = setup(true);
-    zoomIn();
+    const { boxSelect, content, drag, stage } = setup(true);
     fireEvent.keyDown(window, { code: 'Space' });
+    expect(stage.dataset.imagePreviewHand).toBe('grab');
     const before = content.style.translate;
     drag();
     expect(content.style.translate).not.toBe(before);
     expect(boxSelect).not.toHaveBeenCalled();
     fireEvent.keyUp(window, { code: 'Space' });
+    expect(stage.dataset.imagePreviewHand).toBeUndefined();
     drag();
     expect(boxSelect).toHaveBeenCalled();
+  });
+
+  it('lets a drag bring an image edge past the old fit limit to the stage center', () => {
+    const { content, stage, zoomIn } = setup(true);
+    zoomIn();
+    fireEvent.click(screen.getByRole('button', { name: 'hand' }));
+    const image = screen.getByRole('img', { name: 'Cover' });
+    fireEvent.pointerDown(image, { button: 0, clientX: 100, clientY: 400, pointerId: 1 });
+    fireEvent.pointerMove(stage, { clientX: 800, clientY: 400, pointerId: 1 });
+    fireEvent.pointerUp(stage, { clientX: 800, clientY: 400, pointerId: 1 });
+    // The old fit-based limit was 500px; the edge may now travel up to half the image width (1000px).
+    expect(parseFloat(content.style.translate)).toBeGreaterThan(500);
   });
 });

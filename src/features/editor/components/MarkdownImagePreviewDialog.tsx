@@ -83,7 +83,7 @@ function ZoomablePreview({ image, onDismiss }: { image: MarkdownImagePreviewRequ
     >
       {({ panMode, scale, setPanMode, style }) => <>
         <div className="absolute right-4 top-4 z-local-raised flex gap-2">
-          {image?.mountEditor && scale > 1 ? <AppIconButton
+          {image?.mountEditor ? <AppIconButton
             aria-pressed={panMode}
             className={`bg-[var(--app-floating-surface-bg)] text-foreground hover:bg-[var(--app-floating-item-hover-bg)]${panMode ? ' ring-1 ring-current' : ''}`}
             icon={<Hand aria-hidden="true" size={16} strokeWidth={2} />}

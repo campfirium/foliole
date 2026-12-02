@@ -1156,6 +1156,17 @@ b {
   cursor: default;
 }
 
+/* The hand overrides the crosshair and other cursors of the image layers. */
+[data-image-preview-hand],
+[data-image-preview-hand] * {
+  cursor: grab !important;
+}
+
+[data-image-preview-hand='grabbing'],
+[data-image-preview-hand='grabbing'] * {
+  cursor: grabbing !important;
+}
+
 .cm-md-image-preview-widget .cm-md-image-surface {
   --preview-ratio: var(--preview-crop-ratio, var(--preview-image-ratio, 1));
   aspect-ratio: var(--preview-ratio);
