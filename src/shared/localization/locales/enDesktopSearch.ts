@@ -52,6 +52,7 @@ export const EN_DESKTOP_SEARCH_TRANSLATIONS = {
   'desktop.editorPreview.diagramTitle': 'Diagram preview',
   'desktop.editorPreview.imageTitle': 'Image preview',
   'desktop.editorPreview.closeImage': 'Close image preview',
+  'desktop.editorPreview.moveImage': 'Move image (hold Space)',
   'desktop.editor.formula.editSource': 'Edit formula source',
   'desktop.editor.imageMenu.excerpt': 'Excerpt image',
   'desktop.editor.imageMenu.copy': 'Copy image',

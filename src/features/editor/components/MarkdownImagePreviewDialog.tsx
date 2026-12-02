@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { Hand, X } from 'lucide-react';
 
 import { useTranslation } from '../../../shared/localization/LocalizationProvider';
 import { AppDialog, AppDialogContent, AppDialogOverlay, AppDialogPortal, AppDialogTitle, AppIconButton } from '../../../shared/ui';
@@ -74,14 +74,22 @@ function ZoomablePreview({ image, onDismiss }: { image: MarkdownImagePreviewRequ
   return (
     <MarkdownImagePreviewZoomStage
       className="relative flex h-full w-full cursor-zoom-out items-center justify-center p-0"
+      editable={Boolean(image?.mountEditor)}
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onDismiss();
         }
       }}
     >
-      {({ scale, style }) => <>
-        <div className="absolute right-4 top-4 z-local-raised">
+      {({ panMode, scale, setPanMode, style }) => <>
+        <div className="absolute right-4 top-4 z-local-raised flex gap-2">
+          {image?.mountEditor && scale > 1 ? <AppIconButton
+            aria-pressed={panMode}
+            className={`bg-[var(--app-floating-surface-bg)] text-foreground hover:bg-[var(--app-floating-item-hover-bg)]${panMode ? ' ring-1 ring-current' : ''}`}
+            icon={<Hand aria-hidden="true" size={16} strokeWidth={2} />}
+            label={t('desktop.editorPreview.moveImage')}
+            onClick={() => setPanMode(!panMode)}
+          /> : null}
           <AppIconButton
             className="bg-[var(--app-floating-surface-bg)] text-foreground hover:bg-[var(--app-floating-item-hover-bg)]"
             icon={<X aria-hidden="true" size={16} strokeWidth={2} />}
