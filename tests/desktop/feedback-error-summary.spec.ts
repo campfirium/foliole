@@ -30,7 +30,7 @@ test('feedback carries the redacted reason of a real native import failure', asy
     return route.fulfill({ json: { ok: true } });
   });
   await desktopWindow.getByRole('button', { name: 'Send Feedback', exact: true }).click();
-  const option = desktopWindow.getByLabel('Include recent error details (personal details removed)');
+  const option = desktopWindow.getByRole('switch', { name: 'Include recent error details (personal details removed)' });
   await expect(option).toBeChecked();
   await desktopWindow.getByRole('textbox', { name: 'Feedback', exact: true }).fill('EPUB import fails; intercepted, never sent.');
   await desktopWindow.getByRole('button', { name: 'Send', exact: true }).click();
