@@ -99,4 +99,16 @@ describe('Android Java adapter boundary', () => {
     expect(matches).toEqual([]);
   });
 
+  it('keeps the image paste availability check free of clipboard access notifications', () => {
+    const source = fs.readFileSync(path.join(JAVA_ROOT, 'FolioleCompanionBootstrapPlugin.java'), 'utf8');
+    const availability = source.match(/public void hasClipboardImage\(PluginCall call\) \{([\s\S]*?)\n {4}\}/u)?.[1];
+    const paste = source.match(/public void readClipboardImage\(PluginCall call\) \{([\s\S]*?)\n {4}\}/u)?.[1];
+
+    // Android 12+ can show a clipboard toast for getPrimaryClip(). The description only exposes metadata.
+    expect(availability).toContain('clipboard.getPrimaryClipDescription()');
+    expect(availability).toContain('hasMimeType("image/*")');
+    expect(availability).not.toContain('clipboard.getPrimaryClip()');
+    expect(paste).toContain('clipboard.getPrimaryClip()');
+  });
+
 });
