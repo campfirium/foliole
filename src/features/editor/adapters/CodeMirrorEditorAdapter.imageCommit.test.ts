@@ -29,3 +29,32 @@ it('carries the very first pasted image description through the real editor chan
   expect(changed).toHaveBeenLastCalledWith(editor.getContent(), { nodeId: 'topic', newImageReferences: [description] });
   expect(input).toHaveBeenLastCalledWith(expect.objectContaining({ newImageReferences: [description] }));
 });
+
+it('inserts a picked image at the caret captured before the picker and carries its reference', () => {
+  const host = document.createElement('div'); document.body.append(host);
+  const changed = vi.fn();
+  const editor = new CodeMirrorEditorAdapter(host, { initialContent: 'Before after', onChange: changed });
+  editors.push(editor); editor.setNodeId('topic');
+  editor.setSelection({ from: 7, to: 7 });
+  const insertion = editor.beginImageInsertion();
+  expect(insertion).not.toBeNull();
+  const storageKey = `${'b'.repeat(64)}.png`;
+  const reference = { storage_key: storageKey, original_name: 'Picked.png', role: 'image' as const };
+  expect(insertion?.apply(`![Picked](asset://${storageKey})`, [reference])).toBe(true);
+  editor.flushContentChanges();
+  expect(editor.getContent()).toBe(`Before ![Picked](asset://${storageKey})after`);
+  expect(changed).toHaveBeenLastCalledWith(editor.getContent(), { nodeId: 'topic', newImageReferences: [reference] });
+});
+
+it('refuses a picked image once the editor became read-only or the caret target was replaced', () => {
+  const host = document.createElement('div'); document.body.append(host);
+  const editor = new CodeMirrorEditorAdapter(host, { initialContent: 'Text', onChange: vi.fn() });
+  editors.push(editor); editor.setNodeId('topic');
+  editor.setSelection({ from: 2, to: 2 });
+  const insertion = editor.beginImageInsertion();
+  editor.setNodeId('other');
+  expect(insertion?.apply('![x](asset://x.png)', [])).toBe(false);
+  expect(editor.getContent()).toBe('Text');
+  editor.setReadOnly(true);
+  expect(editor.beginImageInsertion()).toBeNull();
+});

@@ -10,7 +10,7 @@ vi.mock('../sync/framed/companionFramedSyncFiles', () => ({
 }));
 vi.mock('../../companionRuntimeCapabilities', () => ({ requireAvailableCompanionRuntime: vi.fn() }));
 
-import { importCompanionImageResource } from './companionImageImporter';
+import { importCompanionImageResource, importCompanionLocalImage } from './companionImageImporter';
 
 const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aB9sAAAAASUVORK5CYII=';
 beforeEach(() => {
@@ -54,4 +54,26 @@ it('retains the native file reuse result', async () => {
   native.readRemoteImageResponse.mockResolvedValue({ status: 200, bytesBase64: png });
   native.writeImageAttachment.mockResolvedValue({ storedFile: 'reused' });
   expect((await importCompanionImageResource('https://images.example/image.png')).storedFile).toBe('reused');
+});
+
+const pngFile = (name = 'Photo.png') => new File([Uint8Array.from(atob(png), value => value.charCodeAt(0))], name, { type: 'image/png' });
+
+it('stores a picked local image under the same canonical identity as the downloaded bytes', async () => {
+  native.readRemoteImageResponse.mockResolvedValue({ status: 200, bytesBase64: png });
+  const remote = await importCompanionImageResource('https://images.example/image.png');
+  const local = await importCompanionLocalImage(pngFile());
+  expect(local.storageKey).toBe(remote.storageKey);
+  expect(local.originalName).toBe('Photo.png');
+  expect(native.writeImageAttachment).toHaveBeenLastCalledWith({ bytesBase64: png,
+    contentHash: local.contentHash, mimeType: 'image/png', storageKey: local.storageKey });
+});
+
+it('does not store a picked file that is not an image or exceeds the shared size limit', async () => {
+  await expect(importCompanionLocalImage(new File(['<html>not an image</html>'], 'page.png', { type: 'image/png' })))
+    .rejects.toThrow('type_rejected');
+  const large = new File([new Uint8Array(1)], 'large.png', { type: 'image/png' });
+  Object.defineProperty(large, 'size', { value: 32 * 1024 * 1024 + 1 });
+  await expect(importCompanionLocalImage(large)).rejects.toThrow('local_image_size_rejected');
+  await expect(importCompanionLocalImage(new File([], 'empty.png'))).rejects.toThrow('local_image_size_rejected');
+  expect(native.writeImageAttachment).not.toHaveBeenCalled();
 });

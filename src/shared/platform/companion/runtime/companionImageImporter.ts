@@ -34,9 +34,7 @@ async function downloadImage(sourceUrl: string) {
   throw new Error('remote_image_redirect_limit');
 }
 
-export async function importCompanionImageResource(sourceUrl: string) {
-  requireAvailableCompanionRuntime('remote-image-import');
-  const { bytes, bytesBase64 } = await downloadImage(sourceUrl);
+async function storeCompanionImageBytes(bytes: Uint8Array<ArrayBuffer>, bytesBase64: string) {
   const mimeType = classifyAttachmentBytes(bytes);
   if (!mimeType.startsWith('image/')) throw new Error('remote_image_type_rejected');
   const digest = await crypto.subtle.digest('SHA-256', bytes);
@@ -52,6 +50,31 @@ export async function importCompanionImageResource(sourceUrl: string) {
     await host.write(db => db.transaction(tx => completeFolderAttachmentCopy(tx, storageKey)));
     return result;
   });
-  const originalName = decodeURIComponent(new URL(sourceUrl).pathname.split('/').at(-1) ?? '') || storageKey;
-  return { contentHash, mimeType, originalName, sizeBytes: bytes.length, storageKey, storedFile: stored.storedFile };
+  return { contentHash, mimeType, sizeBytes: bytes.length, storageKey, storedFile: stored.storedFile };
+}
+
+export async function importCompanionImageResource(sourceUrl: string) {
+  requireAvailableCompanionRuntime('remote-image-import');
+  const { bytes, bytesBase64 } = await downloadImage(sourceUrl);
+  const stored = await storeCompanionImageBytes(bytes, bytesBase64);
+  const originalName = decodeURIComponent(new URL(sourceUrl).pathname.split('/').at(-1) ?? '') || stored.storageKey;
+  return { ...stored, originalName };
+}
+
+function encodeBase64(bytes: Uint8Array) {
+  let binary = '';
+  for (let index = 0; index < bytes.length; index += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
+  }
+  return btoa(binary);
+}
+
+/** A picked local image goes through the same identity, copy and sync-availability path as a downloaded one. */
+export async function importCompanionLocalImage(file: File) {
+  requireAvailableCompanionRuntime('remote-image-import');
+  if (file.size > REMOTE_IMAGE_MAX_BYTES) throw new Error('local_image_size_rejected');
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!bytes.length || bytes.length > REMOTE_IMAGE_MAX_BYTES) throw new Error('local_image_size_rejected');
+  const stored = await storeCompanionImageBytes(bytes, encodeBase64(bytes));
+  return { ...stored, originalName: file.name || stored.storageKey };
 }

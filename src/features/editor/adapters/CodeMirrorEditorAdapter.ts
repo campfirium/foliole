@@ -5,6 +5,7 @@ import type { ExternalLinkOpenRequest } from '../../../shared/platform/externalL
 import type { EditorTextEditOperationEntry } from '../model/editorOperationHistory';
 import type { EditorNodeLinkPreviewRequest } from '../model/nodeLinkPreview';
 
+import { trackClipboardImagePaste } from './clipboardImagePasteTarget';
 import { CodeMirrorDeferredFocus } from './codeMirrorDeferredFocus';
 import {
   applyCodeMirrorTextAnchorDecorationsWithPreview,
@@ -184,6 +185,7 @@ export class CodeMirrorEditorAdapter extends CodeMirrorEditorNavigation implemen
       view: this.view
     });
   }
+  beginImageInsertion() { return this.view.state.readOnly ? null : trackClipboardImagePaste(this.view); }
   replaceSelection(content: string) { const { from, to } = this.view.state.selection.main; this.replaceRange(from, to, content); }
   replaceRange(from: number, to: number, content: string, options?: import('./EditorAdapter').EditorReplaceRangeOptions) {
     replaceCodeMirrorRange({ content, from: this.clampPosition(from), ...(options ? { options } : {}), to: this.clampPosition(to), view: this.view });

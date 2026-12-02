@@ -1,4 +1,5 @@
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
+import type { EditorAdapter } from '../features/editor/adapters/EditorAdapter';
 import { definedProps } from '../shared/lib/definedProps';
 
 import { useCompanionBacklinksSheet } from './CompanionBacklinksSheet';
@@ -8,11 +9,13 @@ import { ReadingActionsSheet } from './CompanionReadingSheets';
 import { useCompanionArticleHandoff } from './useCompanionArticleHandoff';
 import type { useCompanionArticleSurface } from './useCompanionArticleSurface';
 import { useCompanionPdfSave } from './useCompanionAttachmentSave';
+import { useCompanionImageInsert } from './useCompanionImageInsert';
 
 type ReadableArticle = NonNullable<ReturnType<typeof useCompanionArticleSurface>['readableArticle']>;
 
 export function ReadingActionsLayer(props: {
   editHistory?: CompanionEditHistoryActionsProps;
+  editor?: EditorAdapter | null;
   actionsOpen: boolean;
   onOpenOutline?: () => void;
   onOpenBacklinkNode?: (nodeId: string) => void;
@@ -39,6 +42,7 @@ export function ReadingActionsLayer(props: {
   const articleHandoff = useCompanionArticleHandoff(shareNodeId, handoffContext.activity, closeActions);
   const articleCopy = useCompanionArticleHandoff(shareNodeId, handoffContext.activity, closeActions, 'copy');
   const pdfSave = useCompanionPdfSave(props.actionsOpen && !readableArticle.isTrashed ? readableArticle : null, closeActions);
+  const imageInsert = useCompanionImageInsert(props.editor, handoffContext.isContentEditing && !readableArticle.isTrashed);
   const backlinks = useCompanionBacklinksSheet({ activity: handoffContext.activity, nodeId: readableArticle.nodeId, snapshot: handoffContext.snapshot, onOpenNode: props.onOpenBacklinkNode, disabled: readableArticle.isTrashed });
   return (<>
     <ReadingActionsSheet
@@ -54,6 +58,7 @@ export function ReadingActionsLayer(props: {
         reviewNodeId: props.readableArticle.isTrashed ? undefined : props.readableArticle.nodeId,
         onOpenOutline: props.onOpenOutline,
         onOpenBacklinks: backlinks.openSheet,
+        onInsertImage: imageInsert.available ? imageInsert.open : undefined,
         onOpenClozeRemoval: props.onOpenClozeRemoval,
         articleHandoff,
         articleCopy,
@@ -64,5 +69,6 @@ export function ReadingActionsLayer(props: {
       })}
     />
     {backlinks.sheet}
+    {imageInsert.node}
   </>);
 }

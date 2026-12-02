@@ -181,6 +181,7 @@ export function ImmersiveChromeLayer(props: ImmersiveChromeLayerProps) {
       <ReadingActionsLayer
         {...definedProps({ onOpenOutline: props.isReviewItem ? () => props.onOpenOutline(true) : undefined })}
         {...definedProps({ editHistory: props.editHistory })}
+        editor={props.editor}
         actionsOpen={props.actionsOpen}
         handoffContext={props}
         onFindInDocument={props.onFindInDocument}

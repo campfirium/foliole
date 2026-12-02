@@ -1,4 +1,4 @@
-import { ArchiveRestore, ArrowDownLeft, Download, ListTree, Search, Share2, Copy, X, SlidersHorizontal } from 'lucide-react';
+import { ArchiveRestore, ArrowDownLeft, Download, ImagePlus, ListTree, Search, Share2, Copy, X, SlidersHorizontal } from 'lucide-react';
 import { useContext, useRef } from 'react';
 import type { ReactNode } from 'react';
 
@@ -92,6 +92,7 @@ interface ReadingActionsSheetProps {
   onOpenChange(open: boolean): void;
   onOpenReadingSheet(sheet: 'font'): void;
   onOpenClozeRemoval?: () => void;
+  onInsertImage?: () => void;
   showEditorDisplayModeToggle?: boolean;
   articleHandoff?: { run(): void; error: string | null };
   articleCopy?: { run(): void; error: string | null };
@@ -112,6 +113,11 @@ export function ReadingActionsSheet(props: ReadingActionsSheetProps) {
         onCloseAutoFocus={search.onCloseAutoFocus}>
         <ReadingWorkspaceActions nodeId={props.nodeId} onClose={() => props.onOpenChange(false)} hasRestoreAction={Boolean(props.onRestoreFromTrash)} beforeRemoval={<>
           <CompanionFlowOrEditHistoryActions open={props.open} {...(props.editHistory ? { editHistory: props.editHistory } : {})} />
+          {props.showEditorDisplayModeToggle && props.onInsertImage ? <ReadingActionRow
+            icon={<ImagePlus aria-hidden="true" className="h-5 w-5" />}
+            label={t('desktop.editor.insertImage')}
+            onClick={() => { props.onInsertImage?.(); props.onOpenChange(false); }}
+          /> : null}
           <CompanionFlowModeControl onSelect={() => props.onOpenChange(false)} />
           <ReadingExitFlowHereAction onClose={() => props.onOpenChange(false)} />
           {review.entries}

@@ -69,6 +69,22 @@ describe('ReadingActionsSheet', () => {
   });
 });
 
+describe('ReadingActionsSheet insert image', () => {
+  it('shows Insert image only while editing and hands the tap to the picker before closing', () => {
+    const onInsertImage = vi.fn();
+    const onOpenChange = vi.fn();
+    const { rerender } = render(<ReadingActionsSheet onFindInDocument={vi.fn()} onInsertImage={onInsertImage}
+      onOpenChange={onOpenChange} onOpenReadingSheet={vi.fn()} open />);
+    expect(screen.queryByRole('button', { name: 'Insert image' })).toBeNull();
+    rerender(<ReadingActionsSheet onFindInDocument={vi.fn()} onInsertImage={onInsertImage}
+      onOpenChange={onOpenChange} onOpenReadingSheet={vi.fn()} open showEditorDisplayModeToggle />);
+    fireEvent.click(screen.getByRole('button', { name: 'Insert image' }));
+    expect(onInsertImage).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onInsertImage.mock.invocationCallOrder[0]).toBeLessThan(onOpenChange.mock.invocationCallOrder[0] ?? 0);
+  });
+});
+
 describe('ReadingFontSheet', () => {
   it('updates local reading typography settings from the Appearance sheet', () => {
     const onChange = vi.fn();

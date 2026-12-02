@@ -63,7 +63,14 @@ export type EditorTextHistorySource = (nodeId: string | null) => {
   presentation?: object;
 } | null;
 
+export interface EditorImageInsertion {
+  /** Inserts at the position captured by `beginImageInsertion`; false when the target no longer applies. */
+  apply(markdown: string, references: readonly import('../../../../lib/core/sync/localContentEditResources').ContentImageReference[]): boolean;
+  release(): void;
+}
+
 export interface EditorAdapter {
+  beginImageInsertion?(): EditorImageInsertion | null;
   readonly outline?: import('../model/editorOutline').EditorOutlineSource;
   bindTextHistorySource?(source: EditorTextHistorySource): void;
   onBodyOverflow?(listener: (request: EditorBodyOverflow) => void): () => void;
