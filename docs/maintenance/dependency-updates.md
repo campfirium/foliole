@@ -172,6 +172,7 @@ cleanup still owed by its owner.
 
 | Proposal | Reviewed head | Target | Adoption | Local evidence | Required QA |
 | --- | --- | --- | --- | --- | --- |
+| [Dependabot alerts #99–112](https://github.com/campfirium/foliole/security/dependabot/99) | No PR | Fastlane `addressable` 2.10.0 | `51aac47ce` | Bundler 4.0.23 changed only `addressable`; package checksum matches RubyGems; frozen bundle, real Fastlane lane discovery, signing contract and six release test files passed | Next centralized QA with iOS distribution coverage: verify the hosted frozen bundle and Fastlane signing contract before credentials; confirm GitHub resolves the alerts after `dev` contains the update |
 
 November 25 pre-release batch: all three heads are verified `app/renovate`
 proposals against `dev`, adopted together in `d72e5ed7f`. Local checks passed:
@@ -540,11 +541,24 @@ application; the Windows release target is NSIS, not Squirrel.
   minimatch 11.0.9, so the lockfile carries a single glob 14.0.6. Local evidence:
   `installer-temporary-files` and `security-toolchain-compatibility` tests, 17 of 17.
 - Alert #88, cross-spawn 7.0.6: the fix is 7.1.0, published 2026-11-28, and the
-  7.x line is at 7.1.2. The seven-day installation release-age policy rejects it
-  until 2026-12-05 (an attempt to install 7.1.2 on 2026-12-02 failed for that
-  reason). Then add a `cross-spawn` override at the current 7.x release, rerun
-  the lock refresh and close the alert. The risk needs untrusted arguments passed through
-  `cmd.exe` on the Windows build host; no such path is confirmed.
+  current [Dependabot PR #341](https://github.com/campfirium/foliole/pull/341)
+  targets 7.1.2. The seven-day installation policy admits 7.1.2 on 2026-12-06
+  at 11:57 SGT based on the [npm registry publication timestamp](https://registry.npmjs.org/cross-spawn).
+  The next eligible dependency batch should re-read the proposal and review the
+  dependency tree and Windows build tooling before adoption. The risk needs
+  untrusted arguments passed through `cmd.exe` on the Windows build host; no
+  such path is confirmed.
+
+On 2026-12-02, the 17 open `tar` alerts (#89–98 and #114–120) matched the
+development lock at 7.5.22. The highest required fix is 8.0.2; the installed
+Capacitor CLI, both `node-gyp` versions and `app-builder-lib` all declare
+`tar` 7.x ranges. Their latest npm releases still declare 7.x. The next
+centralized dependency batch should recheck compatible upstream releases and
+the open advisories once a fixed target satisfies the seven-day window.
+Version 8.0.2 first qualifies on 2026-12-05 at 14:01 SGT based on the
+[npm registry publication timestamp](https://registry.npmjs.org/tar). Verify
+Capacitor tooling, native module rebuilds and desktop packaging before adopting
+an 8.x upgrade; maturity alone does not establish compatibility.
 
 On November 20 the dependency batch reviewed [#279](https://github.com/campfirium/foliole/pull/279)
 at `b62c8fbee68b484346f64ef0c157233809f22d0b` and deferred the WASM binding
