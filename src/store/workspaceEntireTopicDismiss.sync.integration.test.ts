@@ -60,6 +60,30 @@ function readSaved(peer: Peer, dismissed: boolean) {
   } finally { reopened.close(); }
 }
 
+function installReadingRuntime(local: Peer) {
+  const writes: string[] = [];
+  const bridgeErrors: unknown[] = [];
+  // Substitute only transport/host selection; retain production renderer persistence and core driver writes.
+  vi.stubGlobal('window', { electronAPI: {
+    logDiagnosticEvent: async (event: { level: string; payload?: unknown }) => {
+      if (event.level === 'error') bridgeErrors.push(event.payload);
+    },
+    invoke: async (command: string, input: {
+      nodeId: string; nodeIds: string[]; libraryScope: string; reading: NonNullable<Node['reading']> | null; updatedAt: string;
+    }) => {
+      if (command === 'load_node_learning') {
+        expect(input.libraryScope).toBe(local.file);
+        return readWorkspaceNodeLearning(local.driver, input.nodeIds);
+      }
+      if (command !== 'save_node_reading_state') throw new Error(`unexpected_command:${command}`);
+      writes.push(input.nodeId);
+      saveNodeReadingStateWithSync(local.driver, { ...input, hostName: local.name });
+      return null;
+    }
+  } });
+  return { bridgeErrors, writes };
+}
+
 it('persists one menu subtree operation, undo and redo through runtime reading writes and independent-peer sync', async () => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date(now));
@@ -81,20 +105,7 @@ it('persists one menu subtree operation, undo and redo through runtime reading w
   const snapshot = loadWorkspaceListSnapshot(local.driver)!;
   const app = createWorkspaceNodeActionsSetStateHarness({ ...createWorkspaceNodeActionsFixture(),
     ...snapshot, nodesById: snapshot.nodesById as Record<string, Node>, isHydrated: true, libraryScope: local.file });
-  const writes: string[] = [];
-  // Substitute only transport/host selection; retain production renderer persistence and core driver writes.
-  vi.stubGlobal('window', { electronAPI: { invoke: async (command: string, input: {
-    nodeId: string; nodeIds: string[]; libraryScope: string; reading: NonNullable<Node['reading']> | null; updatedAt: string;
-  }) => {
-    if (command === 'load_node_learning') {
-      expect(input.libraryScope).toBe(local.file);
-      return readWorkspaceNodeLearning(local.driver, input.nodeIds);
-    }
-    if (command !== 'save_node_reading_state') throw new Error(`unexpected_command:${command}`);
-    writes.push(input.nodeId);
-    saveNodeReadingStateWithSync(local.driver, { ...input, hostName: local.name });
-    return null;
-  } } });
+  const { bridgeErrors, writes } = installReadingRuntime(local);
   installWorkspaceHistoryPersistence({ persistNodeSnapshots: async () => { throw new Error('whole_node_write'); },
     persistReadingSnapshots: (nodes, updatedAt, historyOrder) =>
       runtimeWorkspaceReviewPersistence.persistReadingNodes(nodes, updatedAt, undefined, historyOrder),
@@ -103,8 +114,11 @@ it('persists one menu subtree operation, undo and redo through runtime reading w
   const dismiss = createDismissNodesAction(app.setState, app.getState);
   const history = createWorkspaceActionHistoryActions(app.setState, app.getState);
   createDismissEntireTopicAction('root', dismiss, () => undefined)();
-  await expect.poll(() => app.getState().appActionHistory.undoStack.length).toBe(1);
-  expect(writes).toEqual(['root', 'child', 'deep']);
+  await expect.poll(() => ({
+    undoEntries: app.getState().appActionHistory.undoStack.length,
+    writes,
+    bridgeErrors
+  })).toEqual({ undoEntries: 1, writes: ['root', 'child', 'deep'], bridgeErrors: [] });
   await sync();
   readSaved(local, true);
   readSaved(remote, true);
