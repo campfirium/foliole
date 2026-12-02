@@ -173,9 +173,6 @@ cleanup still owed by its owner.
 | Proposal | Reviewed head | Target | Adoption | Local evidence | Required QA |
 | --- | --- | --- | --- | --- | --- |
 | [Dependabot alerts #99–112](https://github.com/campfirium/foliole/security/dependabot/99) | No PR | Fastlane `addressable` 2.10.0 | `51aac47ce` | Bundler 4.0.23 changed only `addressable`; package checksum matches RubyGems; frozen bundle, real Fastlane lane discovery, signing contract and six release test files passed | Next centralized QA with iOS distribution coverage: verify the hosted frozen bundle and Fastlane signing contract before credentials; confirm GitHub resolves the alerts after `dev` contains the update |
-| [#342](https://github.com/campfirium/foliole/pull/342) | `app/renovate`, dev, `b254ceb6d8c2da238187d605d42311c517688ab0` | `@electron/asar` 4.3.4 | `1ffb84e9a` | Resolved version, ASAR packing and universal merge fixtures, shared and Android type checks | Full QA and dependency hardening |
-| [#343](https://github.com/campfirium/foliole/pull/343) | `app/renovate`, dev, `8a3fbb35a065db97e748fb0f9681f03d1f303457` | `@types/node` 26.6.7 | `1ffb84e9a` | Resolved version, shared and Android type checks | Full QA and dependency hardening |
-| [#344](https://github.com/campfirium/foliole/pull/344) | `app/renovate`, dev, `cd3fa1550b5d4f0626adc079c6dff122e88da6f6` | `@types/react` 19.3.1 | `1ffb84e9a` | Resolved version, shared and Android type checks | Full QA and dependency hardening |
 
 November 25 pre-release batch: all three heads are verified `app/renovate`
 proposals against `dev`, adopted together in `d72e5ed7f`. Local checks passed:
@@ -196,6 +193,17 @@ pending because its head moved to a newer lucide-react after review.
 
 TypeScript 7 (#193) remains deferred: typescript-eslint 8.73.0 still requires
 TypeScript below 6.1 and its TS 7.1 backend is experimental.
+
+### Completed December 2 post-release QA
+
+The local adoption in `1ffb84e9a` updated `@electron/asar` to 4.3.4,
+`@types/node` to 26.6.7, and `@types/react` to 19.3.1. Shared and Android
+type checks, archive packing and universal merge fixtures passed locally.
+[Full run 46824207131](https://github.com/campfirium/foliole/actions/runs/46824207131)
+passed including dependency hardening at `28df809b6`. Integration
+`0f1ffdb02` reached remote `dev`, `preview` advanced to `28df809b6`,
+and the QA workspace was released. #342, #343 and #344 were closed
+after confirming their reviewed heads. Their source branches are absent.
 
 ### Completed December 2 centralized batch
 
