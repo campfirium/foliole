@@ -62,7 +62,7 @@ repositories {
 
 dependencies {
     constraints {
-        implementation('net.zetetic:sqlcipher-android:4.20.0') {
+        implementation('net.zetetic:sqlcipher-android:4.21.0') {
             because('SQLCipher 4.19 fixes schema export quoting and invalid URI hexkey handling.')
         }
     }
