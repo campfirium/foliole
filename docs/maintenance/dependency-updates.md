@@ -456,6 +456,8 @@ The post-0.8.5 refresh passes desktop and Android type checks, web, Electron and
 companion builds, a Ladle build, the sanitizer and refresh tests, and the
 production audit (zero vulnerabilities).
 
+2026-12-02: the post-0.8.6 refresh updated 19 indirect packages (`nwsapi` still held). The refresh script now runs `npm ls --all --json` itself and accepts only the two peer mismatches above. Production audit reports zero vulnerabilities and the web build passes; the desktop type check was blocked by another session's unfinished command palette edit, not by dependencies.
+
 2026-11-07: npm 12.2.1 lock-only resolution rejected the unchanged bundled
 `@tailwindcss/oxide-wasm32-wasi` registry tarball ([npm/cli#9800](https://github.com/npm/cli/issues/9800)).
 The maintenance entry now uses ordinary `npm update --no-save --ignore-scripts`
