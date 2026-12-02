@@ -82,7 +82,13 @@ function ZoomablePreview({ image, onDismiss }: { image: MarkdownImagePreviewRequ
       }}
     >
       {({ panMode, scale, setPanMode, style }) => <>
-        <div className="absolute right-4 top-4 z-local-raised flex gap-2">
+        <div className="absolute right-4 top-4 z-local-raised flex flex-col gap-2">
+          <AppIconButton
+            className="bg-[var(--app-floating-surface-bg)] text-foreground hover:bg-[var(--app-floating-item-hover-bg)]"
+            icon={<X aria-hidden="true" size={16} strokeWidth={2} />}
+            label={t('desktop.editorPreview.closeImage')}
+            onClick={onDismiss}
+          />
           {image?.mountEditor ? <AppIconButton
             aria-pressed={panMode}
             className={`bg-[var(--app-floating-surface-bg)] text-foreground hover:bg-[var(--app-floating-item-hover-bg)]${panMode ? ' ring-1 ring-current' : ''}`}
@@ -90,12 +96,6 @@ function ZoomablePreview({ image, onDismiss }: { image: MarkdownImagePreviewRequ
             label={t('desktop.editorPreview.moveImage')}
             onClick={() => setPanMode(!panMode)}
           /> : null}
-          <AppIconButton
-            className="bg-[var(--app-floating-surface-bg)] text-foreground hover:bg-[var(--app-floating-item-hover-bg)]"
-            icon={<X aria-hidden="true" size={16} strokeWidth={2} />}
-            label={t('desktop.editorPreview.closeImage')}
-            onClick={onDismiss}
-          />
         </div>
         {image?.mountEditor ? (
           <MarkdownImagePreviewSelection mountEditor={image.mountEditor} style={style} />
