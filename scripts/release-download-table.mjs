@@ -3,6 +3,7 @@ import { createPlatformDownloadDirectory, currentPlatformRelease, platformDownlo
 import { IOS_INVITATION } from './ios/testflight-candidate.mjs';
 import { PLAY_PACKAGE } from './android/play-api.mjs';
 
+const IOS_PENDING = '(In Review)';
 const PLAY_PENDING = 'Play (In Review)';
 const PLAY_LINK = `[Play](https://play.google.com/apps/testing/${PLAY_PACKAGE})`;
 
@@ -40,7 +41,9 @@ export function createReleaseDownloadTable({ identity, manifest, candidate, publ
     if (platform.deliveryChannel === 'testflight') {
       return { header, channel, version: selected.has(platform.id) ? intent.version : undefined,
         links: [{ label: 'TestFlight', url: IOS_INVITATION }],
-        status: review.ios ? '(In Review)' : undefined };
+        // Like a new Play build, a newly selected iPhone build starts as pending; the TestFlight status sync swaps in the
+        // plain link once Apple approves it. Pass review.ios === false only when Apple has already approved the build.
+        status: selected.has(platform.id) && review.ios !== false ? IOS_PENDING : undefined };
     }
     if (platform.deliveryChannel !== 'github-release') throw new Error('Unsupported release download channel');
     const entry = selected.has(platform.id) ? { ...platformDownloadAddress(platform, intent.version), status: 'available' } : previous.platforms[platform.id];
@@ -78,6 +81,14 @@ export function assertReleaseDownloadTable(body, expected) {
   if (android >= 0 && expected.columns[android].status === PLAY_PENDING) {
     const cells = tail.at(-1).split('|');
     cells[android + 1] = cells[android + 1]?.replace(` · ${PLAY_LINK}`, ` · ${PLAY_PENDING}`);
+    tail[tail.length - 1] = cells.join('|');
+  }
+  const ios = expected.columns.findIndex(column => column.header === 'iPhone');
+  if (ios >= 0 && expected.columns[ios].status === IOS_PENDING) {
+    // Accept the pending marker or the plain link the status sync leaves once Apple approves the build.
+    const cells = tail.at(-1).split('|');
+    const link = `[TestFlight](${IOS_INVITATION})`;
+    if (cells[ios + 1] === link) cells[ios + 1] = `${link} ${IOS_PENDING}`;
     tail[tail.length - 1] = cells.join('|');
   }
   if (tail.some((line, index) => line !== allowed[index]) || tail.length !== allowed.length) {

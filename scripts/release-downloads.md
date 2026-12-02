@@ -32,6 +32,13 @@ latest public APK; before its first public APK it remains unavailable. Linux's
 AppImage must actually exist alongside its DEB. iPhone retains the existing
 TestFlight invitation without inventing a version-specific store URL.
 
+The iPhone cell mirrors Play. A newly selected iPhone build is written as
+`[TestFlight](...) (In Review)` while Apple's external review is pending, and the
+TestFlight status sync replaces it with the plain link once the build is
+approved. Publication accepts either form (and still requires Apple's approval
+through the iPhone availability check). A carried-over iPhone build is written
+with the plain link.
+
 The Android cell always carries Play beside the APK. A new Android build is
 written as `Play (In Review)`, and the mobile channel status sync replaces it with
 the Play link once that build is available; publication accepts either form and

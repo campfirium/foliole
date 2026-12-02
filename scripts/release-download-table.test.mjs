@@ -86,6 +86,19 @@ it('never leaves the Android cell without Play', () => {
   expect(() => assertReleaseDownloadTable(carried.table.replace(` · ${link}`, ''), carried)).toThrow();
 });
 
+it('writes (In Review) on a newly selected iPhone build and accepts it or the plain link', () => {
+  const link = '[TestFlight](https://testflight.apple.com/join/PszuhyJA)';
+  const selected = createReleaseDownloadTable(fixture(['ios']));
+  expect(selected.table).toContain(`${link} (In Review) |`);
+  expect(assertReleaseDownloadTable(selected.table, selected)).toBeTruthy();
+  expect(assertReleaseDownloadTable(selected.table.replace(' (In Review)', ''), selected)).toBeTruthy();
+  expect(() => assertReleaseDownloadTable(selected.table.replace(link, 'TestFlight'), selected)).toThrow();
+  expect(createReleaseDownloadTable({ ...fixture(['ios']), review: { ios: false } }).table).not.toContain('(In Review)');
+  const carried = createReleaseDownloadTable(fixture());
+  expect(carried.table).not.toContain('(In Review)');
+  expect(() => assertReleaseDownloadTable(carried.table.replace(link, `${link} (In Review)`), carried)).toThrow();
+});
+
 it('rejects missing platforms, forged URLs, false visible versions and extra links before publication', () => {
   const preview = createReleaseDownloadTable(fixture());
   for (const table of [preview.table.replace('| **Android** |', '| **Other** |'), preview.table.replace('/v0.7.17/Foliole-macOS', '/v0.7.18/Foliole-macOS'),
