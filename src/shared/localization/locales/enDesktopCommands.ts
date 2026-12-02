@@ -46,7 +46,7 @@ export const EN_DESKTOP_COMMAND_TRANSLATIONS = {
   'desktop.command.clozeSelection': 'Cloze Selection',
   'desktop.command.annotateSelection': 'Annotate Selection',
   'desktop.command.repairTable': 'Repair Table',
-  'desktop.command.repairTable.description': 'Fixes a table that shows as plain text with | characters. Place the cursor in the table, or select it, then run.',
+  'desktop.command.repairTable.description': 'Fixes Markdown tables that do not display correctly because of extra blank lines or a missing header separator row. Place the cursor inside the table, or select the content to fix.',
   'desktop.command.cleanFormatting': 'Clean formatting',
   'desktop.command.configureCleanFormatting': 'Clean formatting...',
   'desktop.command.restartApp': 'Restart App',
