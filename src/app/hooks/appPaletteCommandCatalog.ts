@@ -5,6 +5,7 @@ import {
 import { APP_COMMAND_IDS } from '../../shared/commands/ids';
 import type { Translate } from '../../shared/localization/LocalizationProvider';
 import { translate } from '../../shared/localization/translations';
+import { definedProps } from '../../shared/lib/definedProps';
 import { isDesktopRuntime } from '../../shared/platform/runtime';
 
 import { localizePaletteCommandDescription } from './appPaletteCommandDescriptions';
@@ -223,7 +224,7 @@ export function getAppPaletteCommands(options: BuildAppPaletteItemsOptions) {
     return true;
   }).map((command) => ({
     ...command,
-    description: localizePaletteCommandDescription(command.id, options.t),
+    ...definedProps({ description: localizePaletteCommandDescription(command.id, options.t) }),
     enabled: isPaletteCommandEnabled(command.id, options),
     keywords: [
       ...(command.keywords ?? []),

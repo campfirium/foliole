@@ -5,7 +5,7 @@ const menuModelMocks = vi.hoisted(() => ({
   buildCommandMenuSections: vi.fn((): Array<{
     id: string;
     title: string;
-    items: Array<{ enabled: boolean; id: string; title: string; shortcuts?: { primary?: { ctrlKey?: boolean; key: string }; secondary?: { key: string; metaKey?: boolean } } }>;
+    items: Array<{ description?: string; enabled: boolean; id: string; title: string; shortcuts?: { primary?: { ctrlKey?: boolean; key: string }; secondary?: { key: string; metaKey?: boolean } } }>;
   }> => [])
 }));
 const hotkeyMocks = vi.hoisted(() => ({ onConfigureShortcut: vi.fn() }));
