@@ -119,9 +119,9 @@ public class FolioleCompanionBootstrapPlugin extends Plugin {
                 android.content.ClipboardManager clipboard = (android.content.ClipboardManager)
                     getContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE);
                 com.getcapacitor.JSObject result = new com.getcapacitor.JSObject();
-                // Reading the description does not read the item, so it neither copies the image nor shows a paste notice.
-                result.put("available", clipboard != null && clipboard.hasPrimaryClip()
-                    && clipboardImageDescription(clipboard.getPrimaryClip()) != null);
+                // Query only metadata so opening the menu doesn't trigger a clipboard access notification.
+                android.content.ClipDescription description = clipboard == null ? null : clipboard.getPrimaryClipDescription();
+                result.put("available", description != null && description.hasMimeType("image/*"));
                 call.resolve(result);
             } catch (Exception exception) {
                 call.reject("Could not check the clipboard.", exception);

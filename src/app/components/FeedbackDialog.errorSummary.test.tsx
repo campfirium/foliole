@@ -57,7 +57,7 @@ async function submitFeedback(text: string) {
 it('attaches the recent error summary by default on desktop without the user reviewing it', async () => {
   renderWithLocalization(<FeedbackDialog endpoint="https://feedback.example.test" onClose={() => undefined} open />);
 
-  expect(screen.getByLabelText(LABEL)).toBeChecked();
+  expect(screen.getByRole('switch', { name: LABEL })).toBeChecked();
   const body = await submitFeedback('EPUB import does not work.');
 
   expect(body.message.startsWith('EPUB import does not work.\n\n---\n')).toBe(true);
@@ -67,7 +67,7 @@ it('attaches the recent error summary by default on desktop without the user rev
 it('sends only the user text after the user unticks the option', async () => {
   renderWithLocalization(<FeedbackDialog endpoint="https://feedback.example.test" onClose={() => undefined} open />);
 
-  fireEvent.click(screen.getByLabelText(LABEL));
+  fireEvent.click(screen.getByRole('switch', { name: LABEL }));
   const body = await submitFeedback('No details please.');
 
   expect(body.message).toBe('No details please.');
@@ -87,5 +87,5 @@ it('does not offer the option outside the desktop app', () => {
   isDesktopRuntime.mockReturnValue(false);
   renderWithLocalization(<FeedbackDialog endpoint="https://feedback.example.test" onClose={() => undefined} open />);
 
-  expect(screen.queryByLabelText(LABEL)).not.toBeInTheDocument();
+  expect(screen.queryByRole('switch', { name: LABEL })).not.toBeInTheDocument();
 });

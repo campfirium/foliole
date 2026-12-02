@@ -3,9 +3,9 @@ import {
   isContentRegionScaleCommandId
 } from '../../shared/commands/contentRegionScaleCommands';
 import { APP_COMMAND_IDS } from '../../shared/commands/ids';
+import { definedProps } from '../../shared/lib/definedProps';
 import type { Translate } from '../../shared/localization/LocalizationProvider';
 import { translate } from '../../shared/localization/translations';
-import { definedProps } from '../../shared/lib/definedProps';
 import { isDesktopRuntime } from '../../shared/platform/runtime';
 
 import { localizePaletteCommandDescription } from './appPaletteCommandDescriptions';

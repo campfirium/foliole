@@ -34,7 +34,7 @@ function InsertImageSurface(props: { input: RefObject<HTMLInputElement | null>; 
   return <>
     <input ref={props.input} type="file" accept="image/*" hidden tabIndex={-1} data-testid="companion-insert-image-input"
       onChange={props.onChange} />
-    {props.notice ? <div role="alert" className="fixed inset-x-4 bottom-24 z-50 rounded-lg bg-companion-subtle px-4 py-3 text-ui-sm text-destructive">
+    {props.notice ? <div role="alert" className="fixed inset-x-4 bottom-24 z-floating rounded-lg bg-companion-subtle px-4 py-3 text-ui-sm text-destructive">
       {t(NOTICE_KEY[props.notice])}</div> : null}
   </>;
 }
