@@ -1168,6 +1168,7 @@ b {
 }
 
 .cm-md-image-preview-widget .cm-md-image-surface {
+  box-shadow: var(--shadow-image-preview);
   --preview-ratio: var(--preview-crop-ratio, var(--preview-image-ratio, 1));
   aspect-ratio: var(--preview-ratio);
   max-width: none;

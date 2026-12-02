@@ -33,7 +33,7 @@ function renderPreviewImage(
 ) {
   return (
     <div
-      className="relative inline-flex max-h-full max-w-full items-center justify-center"
+      className="relative inline-flex max-h-full max-w-full items-center justify-center shadow-[var(--shadow-image-preview)]"
       onClick={(event) => event.stopPropagation()}
     >
       <img alt={image.alt || 'Image preview'} draggable={fullscreen ? false : undefined}
