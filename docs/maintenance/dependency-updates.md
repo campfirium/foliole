@@ -173,6 +173,9 @@ cleanup still owed by its owner.
 | Proposal | Reviewed head | Target | Adoption | Local evidence | Required QA |
 | --- | --- | --- | --- | --- | --- |
 | [Dependabot alerts #99–112](https://github.com/campfirium/foliole/security/dependabot/99) | No PR | Fastlane `addressable` 2.10.0 | `51aac47ce` | Bundler 4.0.23 changed only `addressable`; package checksum matches RubyGems; frozen bundle, real Fastlane lane discovery, signing contract and six release test files passed | Next centralized QA with iOS distribution coverage: verify the hosted frozen bundle and Fastlane signing contract before credentials; confirm GitHub resolves the alerts after `dev` contains the update |
+| [#342](https://github.com/campfirium/foliole/pull/342) | `app/renovate`, dev, `b254ceb6d8c2da238187d605d42311c517688ab0` | `@electron/asar` 4.3.4 | `1ffb84e9a` | Resolved version, ASAR packing and universal merge fixtures, shared and Android type checks | Full QA and dependency hardening |
+| [#343](https://github.com/campfirium/foliole/pull/343) | `app/renovate`, dev, `8a3fbb35a065db97e748fb0f9681f03d1f303457` | `@types/node` 26.6.7 | `1ffb84e9a` | Resolved version, shared and Android type checks | Full QA and dependency hardening |
+| [#344](https://github.com/campfirium/foliole/pull/344) | `app/renovate`, dev, `cd3fa1550b5d4f0626adc079c6dff122e88da6f6` | `@types/react` 19.3.1 | `1ffb84e9a` | Resolved version, shared and Android type checks | Full QA and dependency hardening |
 
 November 25 pre-release batch: all three heads are verified `app/renovate`
 proposals against `dev`, adopted together in `d72e5ed7f`. Local checks passed:
@@ -531,6 +534,13 @@ and lucide-react 1.63.0. The older implementation above does not cover that targ
 the current proposal's local validation blocker is recorded below.
 
 ## Reviewed proposals and deferred adoption
+
+On 2026-12-02, [#347](https://github.com/campfirium/foliole/pull/347) at
+`38d9a8d26ce8f01962af675f2eff2515586bd3b7` proposed SQLCipher 4.21.0
+in two Gradle files. Gradle resolves exclusively from Foliole's rebuilt
+DBPAGE-enabled Maven artifact, which is still pinned at 4.20.0 alongside the
+iOS framework build. Resume with the shared source and checksum update,
+both native builds, and opening existing encrypted databases on the new build.
 
 On 2026-12-02 two Dependabot alerts were checked against the 0.8.6 candidate
 (`0dbfa470b`). Both packages are development-only and absent from the shipped
