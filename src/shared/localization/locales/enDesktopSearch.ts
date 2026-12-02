@@ -43,6 +43,7 @@ export const EN_DESKTOP_SEARCH_TRANSLATIONS = {
   'desktop.editorPreview.openImage': 'Open image preview',
   'desktop.editor.imagePasteFailed': 'Could not paste the image. Please try again.',
   'desktop.editor.insertImage': 'Insert image',
+  'desktop.editor.pasteClipboardImage': 'Paste image from clipboard',
   'desktop.editor.imageInsertFailed': 'Could not insert the image. Please try again.',
   'desktop.editor.imageTooLarge': 'This image is larger than 32 MB.',
   'desktop.editor.imagePasteCanceled': 'Image paste canceled. Please paste again.',

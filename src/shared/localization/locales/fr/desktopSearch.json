@@ -23,6 +23,7 @@
   "desktop.editorPreview.openImage": "Ouvrir l'aperçu de l'image",
   "desktop.editor.imagePasteFailed": "Impossible de coller l’image. Veuillez réessayer.",
   "desktop.editor.insertImage": "Insérer une image",
+  "desktop.editor.pasteClipboardImage": "Coller l’image du presse-papiers",
   "desktop.editor.imageInsertFailed": "Impossible d’insérer l’image. Réessayez.",
   "desktop.editor.imageTooLarge": "Cette image dépasse 32 Mo.",
   "desktop.editor.imagePasteCanceled": "Collage de l’image annulé. Veuillez la coller à nouveau.",

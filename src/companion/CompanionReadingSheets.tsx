@@ -1,4 +1,4 @@
-import { ArchiveRestore, ArrowDownLeft, Download, ImagePlus, ListTree, Search, Share2, Copy, X, SlidersHorizontal } from 'lucide-react';
+import { ArchiveRestore, ArrowDownLeft, ClipboardPaste, Download, ImagePlus, ListTree, Search, Share2, Copy, X, SlidersHorizontal } from 'lucide-react';
 import { useContext, useRef } from 'react';
 import type { ReactNode } from 'react';
 
@@ -93,6 +93,7 @@ interface ReadingActionsSheetProps {
   onOpenReadingSheet(sheet: 'font'): void;
   onOpenClozeRemoval?: () => void;
   onInsertImage?: () => void;
+  onPasteImage?: () => void;
   showEditorDisplayModeToggle?: boolean;
   articleHandoff?: { run(): void; error: string | null };
   articleCopy?: { run(): void; error: string | null };
@@ -117,6 +118,11 @@ export function ReadingActionsSheet(props: ReadingActionsSheetProps) {
             icon={<ImagePlus aria-hidden="true" className="h-5 w-5" />}
             label={t('desktop.editor.insertImage')}
             onClick={() => { props.onInsertImage?.(); props.onOpenChange(false); }}
+          /> : null}
+          {props.showEditorDisplayModeToggle && props.onPasteImage ? <ReadingActionRow
+            icon={<ClipboardPaste aria-hidden="true" className="h-5 w-5" />}
+            label={t('desktop.editor.pasteClipboardImage')}
+            onClick={() => { props.onPasteImage?.(); props.onOpenChange(false); }}
           /> : null}
           <CompanionFlowModeControl onSelect={() => props.onOpenChange(false)} />
           <ReadingExitFlowHereAction onClose={() => props.onOpenChange(false)} />

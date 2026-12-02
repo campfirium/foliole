@@ -23,6 +23,7 @@
   "desktop.editorPreview.openImage": "Abrir visualização da imagem",
   "desktop.editor.imagePasteFailed": "Não foi possível colar a imagem. Tente novamente.",
   "desktop.editor.insertImage": "Inserir imagem",
+  "desktop.editor.pasteClipboardImage": "Colar imagem da área de transferência",
   "desktop.editor.imageInsertFailed": "Não foi possível inserir a imagem. Tente novamente.",
   "desktop.editor.imageTooLarge": "A imagem é maior que 32 MB.",
   "desktop.editor.imagePasteCanceled": "A colagem da imagem foi cancelada. Cole novamente.",

@@ -23,6 +23,7 @@
   "desktop.editorPreview.openImage": "Apri l'anteprima dell'immagine",
   "desktop.editor.imagePasteFailed": "Impossibile incollare l’immagine. Riprova.",
   "desktop.editor.insertImage": "Inserisci immagine",
+  "desktop.editor.pasteClipboardImage": "Incolla immagine dagli appunti",
   "desktop.editor.imageInsertFailed": "Impossibile inserire l’immagine. Riprova.",
   "desktop.editor.imageTooLarge": "L’immagine supera i 32 MB.",
   "desktop.editor.imagePasteCanceled": "Incolla immagine annullato. Incollala di nuovo.",

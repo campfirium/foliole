@@ -23,6 +23,7 @@
   "desktop.editorPreview.openImage": "打開圖像預覽",
   "desktop.editor.imagePasteFailed": "無法貼上圖片，請再試一次。",
   "desktop.editor.insertImage": "插入圖片",
+  "desktop.editor.pasteClipboardImage": "貼上剪貼簿圖片",
   "desktop.editor.imageInsertFailed": "無法插入圖片，請再試一次。",
   "desktop.editor.imageTooLarge": "圖片超過 32 MB，無法插入。",
   "desktop.editor.imagePasteCanceled": "已取消貼上圖片，請重新貼上。",

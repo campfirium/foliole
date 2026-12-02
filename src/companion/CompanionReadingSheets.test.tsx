@@ -85,6 +85,25 @@ describe('ReadingActionsSheet insert image', () => {
   });
 });
 
+describe('ReadingActionsSheet paste clipboard image', () => {
+  it('shows the paste row only while editing with an image on the clipboard and starts it before closing', () => {
+    const onPasteImage = vi.fn();
+    const onOpenChange = vi.fn();
+    const { rerender } = render(<ReadingActionsSheet onFindInDocument={vi.fn()} onPasteImage={onPasteImage}
+      onOpenChange={onOpenChange} onOpenReadingSheet={vi.fn()} open />);
+    expect(screen.queryByRole('button', { name: 'Paste image from clipboard' })).toBeNull();
+    rerender(<ReadingActionsSheet onFindInDocument={vi.fn()} onOpenChange={onOpenChange}
+      onOpenReadingSheet={vi.fn()} open showEditorDisplayModeToggle />);
+    expect(screen.queryByRole('button', { name: 'Paste image from clipboard' })).toBeNull();
+    rerender(<ReadingActionsSheet onFindInDocument={vi.fn()} onPasteImage={onPasteImage}
+      onOpenChange={onOpenChange} onOpenReadingSheet={vi.fn()} open showEditorDisplayModeToggle />);
+    fireEvent.click(screen.getByRole('button', { name: 'Paste image from clipboard' }));
+    expect(onPasteImage).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onPasteImage.mock.invocationCallOrder[0]).toBeLessThan(onOpenChange.mock.invocationCallOrder[0] ?? 0);
+  });
+});
+
 describe('ReadingFontSheet', () => {
   it('updates local reading typography settings from the Appearance sheet', () => {
     const onChange = vi.fn();

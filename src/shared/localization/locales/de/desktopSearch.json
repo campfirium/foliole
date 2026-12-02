@@ -23,6 +23,7 @@
   "desktop.editorPreview.openImage": "Bildvorschau öffnen",
   "desktop.editor.imagePasteFailed": "Das Bild konnte nicht eingefügt werden. Bitte versuchen Sie es erneut.",
   "desktop.editor.insertImage": "Bild einfügen",
+  "desktop.editor.pasteClipboardImage": "Bild aus der Zwischenablage einfügen",
   "desktop.editor.imageInsertFailed": "Das Bild konnte nicht eingefügt werden. Bitte versuchen Sie es erneut.",
   "desktop.editor.imageTooLarge": "Das Bild ist größer als 32 MB.",
   "desktop.editor.imagePasteCanceled": "Einfügen des Bildes abgebrochen. Bitte fügen Sie es erneut ein.",

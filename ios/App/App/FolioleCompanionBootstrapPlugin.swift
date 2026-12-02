@@ -10,6 +10,8 @@ public class FolioleCompanionBootstrapPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "loadBootstrap", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "writeClipboardText", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readClipboardText", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "hasClipboardImage", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "readClipboardImage", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setNativeSelectionMenu", returnType: CAPPluginReturnPromise)
     ]
 
@@ -51,6 +53,46 @@ public class FolioleCompanionBootstrapPlugin: CAPPlugin, CAPBridgedPlugin {
                 return
             }
             call.resolve(["text": text])
+        }
+    }
+
+    @objc func hasClipboardImage(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            // hasImages only reports the pasteboard kind; it does not read the image or show the paste permission prompt.
+            call.resolve(["available": UIPasteboard.general.hasImages])
+        }
+    }
+
+    @objc func readClipboardImage(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let pasteboard = UIPasteboard.general
+            guard pasteboard.hasImages else {
+                call.resolve([:])
+                return
+            }
+            let formats: [(String, String)] = [("public.png", "image/png"), ("public.jpeg", "image/jpeg"), ("com.compuserve.gif", "image/gif"), ("org.webmproject.webp", "image/webp")]
+            var bytes: Data?
+            var mimeType = "image/png"
+            for (typeIdentifier, mime) in formats {
+                if let data = pasteboard.data(forPasteboardType: typeIdentifier) {
+                    bytes = data
+                    mimeType = mime
+                    break
+                }
+            }
+            if bytes == nil, let image = pasteboard.image {
+                bytes = image.pngData()
+                mimeType = "image/png"
+            }
+            guard let data = bytes else {
+                call.reject("Could not read the clipboard image. Allow paste access and try again.")
+                return
+            }
+            if data.count > 32 * 1024 * 1024 {
+                call.reject("clipboard_image_too_large")
+                return
+            }
+            call.resolve(["bytesBase64": data.base64EncodedString(), "mimeType": mimeType])
         }
     }
 

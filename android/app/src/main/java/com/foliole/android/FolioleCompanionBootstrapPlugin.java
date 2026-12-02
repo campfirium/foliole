@@ -104,6 +104,75 @@ public class FolioleCompanionBootstrapPlugin extends Plugin {
         });
     }
 
+    private static final long CLIPBOARD_IMAGE_MAX_BYTES = 32L * 1024L * 1024L;
+
+    private static android.content.ClipDescription clipboardImageDescription(android.content.ClipData clip) {
+        if (clip == null || clip.getItemCount() == 0) return null;
+        android.content.ClipDescription description = clip.getDescription();
+        return description != null && description.hasMimeType("image/*") ? description : null;
+    }
+
+    @PluginMethod
+    public void hasClipboardImage(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            try {
+                android.content.ClipboardManager clipboard = (android.content.ClipboardManager)
+                    getContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+                com.getcapacitor.JSObject result = new com.getcapacitor.JSObject();
+                // Reading the description does not read the item, so it neither copies the image nor shows a paste notice.
+                result.put("available", clipboard != null && clipboard.hasPrimaryClip()
+                    && clipboardImageDescription(clipboard.getPrimaryClip()) != null);
+                call.resolve(result);
+            } catch (Exception exception) {
+                call.reject("Could not check the clipboard.", exception);
+            }
+        });
+    }
+
+    @PluginMethod
+    public void readClipboardImage(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            try {
+                android.content.ClipboardManager clipboard = (android.content.ClipboardManager)
+                    getContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+                android.content.ClipData clip = clipboard == null ? null : clipboard.getPrimaryClip();
+                android.content.ClipDescription description = clipboardImageDescription(clip);
+                android.net.Uri uri = description == null ? null : clip.getItemAt(0).getUri();
+                if (uri == null) {
+                    call.resolve(new com.getcapacitor.JSObject());
+                    return;
+                }
+                String mimeType = description.getMimeType(0);
+                for (int index = 0; index < description.getMimeTypeCount(); index += 1) {
+                    if (description.getMimeType(index).startsWith("image/")) { mimeType = description.getMimeType(index); break; }
+                }
+                final String resolvedMimeType = mimeType;
+                new Thread(() -> {
+                    try (java.io.InputStream input = getContext().getContentResolver().openInputStream(uri)) {
+                        if (input == null) { call.reject("Could not read the clipboard image."); return; }
+                        java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream();
+                        byte[] buffer = new byte[64 * 1024];
+                        long total = 0;
+                        int read;
+                        while ((read = input.read(buffer)) != -1) {
+                            total += read;
+                            if (total > CLIPBOARD_IMAGE_MAX_BYTES) { call.reject("clipboard_image_too_large"); return; }
+                            output.write(buffer, 0, read);
+                        }
+                        com.getcapacitor.JSObject result = new com.getcapacitor.JSObject();
+                        result.put("bytesBase64", android.util.Base64.encodeToString(output.toByteArray(), android.util.Base64.NO_WRAP));
+                        result.put("mimeType", resolvedMimeType);
+                        call.resolve(result);
+                    } catch (Exception exception) {
+                        call.reject("Could not read the clipboard image.", exception);
+                    }
+                }, "foliole-clipboard-image").start();
+            } catch (Exception exception) {
+                call.reject("Could not read the clipboard image.", exception);
+            }
+        });
+    }
+
     @PluginMethod
     public void setFlowGestureRegion(PluginCall call) {
         Boolean enabled = call.getBoolean("enabled");

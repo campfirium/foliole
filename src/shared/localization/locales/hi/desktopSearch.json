@@ -23,6 +23,7 @@
   "desktop.editorPreview.openImage": "चित्र की झलक खोलें",
   "desktop.editor.imagePasteFailed": "चित्र पेस्ट नहीं हो सका। फिर कोशिश करें।",
   "desktop.editor.insertImage": "चित्र जोड़ें",
+  "desktop.editor.pasteClipboardImage": "क्लिपबोर्ड से चित्र चिपकाएँ",
   "desktop.editor.imageInsertFailed": "चित्र नहीं जोड़ा जा सका। फिर कोशिश करें।",
   "desktop.editor.imageTooLarge": "चित्र 32 MB से बड़ा है।",
   "desktop.editor.imagePasteCanceled": "चित्र पेस्ट करना रद्द हुआ। फिर से पेस्ट करें।",

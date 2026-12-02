@@ -42,7 +42,7 @@ export function ReadingActionsLayer(props: {
   const articleHandoff = useCompanionArticleHandoff(shareNodeId, handoffContext.activity, closeActions);
   const articleCopy = useCompanionArticleHandoff(shareNodeId, handoffContext.activity, closeActions, 'copy');
   const pdfSave = useCompanionPdfSave(props.actionsOpen && !readableArticle.isTrashed ? readableArticle : null, closeActions);
-  const imageInsert = useCompanionImageInsert(props.editor, handoffContext.isContentEditing && !readableArticle.isTrashed);
+  const imageInsert = useCompanionImageInsert(props.editor, handoffContext.isContentEditing && !readableArticle.isTrashed, props.actionsOpen);
   const backlinks = useCompanionBacklinksSheet({ activity: handoffContext.activity, nodeId: readableArticle.nodeId, snapshot: handoffContext.snapshot, onOpenNode: props.onOpenBacklinkNode, disabled: readableArticle.isTrashed });
   return (<>
     <ReadingActionsSheet
@@ -59,6 +59,7 @@ export function ReadingActionsLayer(props: {
         onOpenOutline: props.onOpenOutline,
         onOpenBacklinks: backlinks.openSheet,
         onInsertImage: imageInsert.available ? imageInsert.open : undefined,
+        onPasteImage: imageInsert.pasteAvailable ? () => { void imageInsert.paste(); } : undefined,
         onOpenClozeRemoval: props.onOpenClozeRemoval,
         articleHandoff,
         articleCopy,

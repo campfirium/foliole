@@ -23,6 +23,7 @@
   "desktop.editorPreview.openImage": "Abrir vista previa de imagen",
   "desktop.editor.imagePasteFailed": "No se pudo pegar la imagen. Inténtalo de nuevo.",
   "desktop.editor.insertImage": "Insertar imagen",
+  "desktop.editor.pasteClipboardImage": "Pegar imagen del portapapeles",
   "desktop.editor.imageInsertFailed": "No se pudo insertar la imagen. Inténtalo de nuevo.",
   "desktop.editor.imageTooLarge": "La imagen supera los 32 MB.",
   "desktop.editor.imagePasteCanceled": "Se canceló el pegado de la imagen. Vuelve a pegarla.",

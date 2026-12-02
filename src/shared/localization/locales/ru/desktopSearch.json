@@ -23,6 +23,7 @@
   "desktop.editorPreview.openImage": "Открыть предварительный просмотр изображения",
   "desktop.editor.imagePasteFailed": "Не удалось вставить изображение. Повторите попытку.",
   "desktop.editor.insertImage": "Вставить изображение",
+  "desktop.editor.pasteClipboardImage": "Вставить изображение из буфера обмена",
   "desktop.editor.imageInsertFailed": "Не удалось вставить изображение. Повторите попытку.",
   "desktop.editor.imageTooLarge": "Изображение больше 32 МБ.",
   "desktop.editor.imagePasteCanceled": "Вставка изображения отменена. Вставьте его снова.",

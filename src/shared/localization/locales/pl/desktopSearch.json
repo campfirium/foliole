@@ -23,6 +23,7 @@
   "desktop.editorPreview.openImage": "Otwórz podgląd obrazu",
   "desktop.editor.imagePasteFailed": "Nie udało się wkleić obrazu. Spróbuj ponownie.",
   "desktop.editor.insertImage": "Wstaw obraz",
+  "desktop.editor.pasteClipboardImage": "Wklej obraz ze schowka",
   "desktop.editor.imageInsertFailed": "Nie udało się wstawić obrazu. Spróbuj ponownie.",
   "desktop.editor.imageTooLarge": "Obraz jest większy niż 32 MB.",
   "desktop.editor.imagePasteCanceled": "Wklejanie obrazu anulowano. Wklej go ponownie.",

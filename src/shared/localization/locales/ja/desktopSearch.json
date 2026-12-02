@@ -23,6 +23,7 @@
   "desktop.editorPreview.openImage": "画像プレビューを開く",
   "desktop.editor.imagePasteFailed": "画像を貼り付けられませんでした。もう一度お試しください。",
   "desktop.editor.insertImage": "画像を挿入",
+  "desktop.editor.pasteClipboardImage": "クリップボードの画像を貼り付け",
   "desktop.editor.imageInsertFailed": "画像を挿入できませんでした。もう一度お試しください。",
   "desktop.editor.imageTooLarge": "画像が 32 MB を超えているため挿入できません。",
   "desktop.editor.imagePasteCanceled": "画像の貼り付けがキャンセルされました。もう一度貼り付けてください。",
