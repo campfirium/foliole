@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { assertTransitiveOnly, selectTransitiveUpdates } from './refresh-transitive-dependencies.mjs';
+import { assertTransitiveOnly, selectTransitiveUpdates, unexpectedTreeProblems } from './refresh-transitive-dependencies.mjs';
 
 const manifest = JSON.stringify({ dependencies: { react: '^18.3.1' } });
 const lock = {
@@ -38,5 +38,21 @@ describe('post-release transitive refresh', () => {
     const heldChanged = copy();
     heldChanged.packages['node_modules/nwsapi'].version = '2.2.27';
     expect(() => assertTransitiveOnly(manifest, manifest, lock, heldChanged)).toThrow('held dependency');
+  });
+
+  it('accepts only the two registered peer mismatches from npm ls', () => {
+    expect(unexpectedTreeProblems([
+      'invalid: react@19.3.1 /repo/node_modules/react',
+      'invalid: typescript@6.0.3 /repo/node_modules/typescript'
+    ])).toEqual([]);
+    expect(unexpectedTreeProblems([
+      'invalid: react@19.3.1 /repo/node_modules/react',
+      'missing: left-pad@^1.0.0, required by foo@1.0.0',
+      'invalid: react@19.3.1 /repo/node_modules/foo/node_modules/react-dom'
+    ])).toEqual([
+      'missing: left-pad@^1.0.0, required by foo@1.0.0',
+      'invalid: react@19.3.1 /repo/node_modules/foo/node_modules/react-dom'
+    ]);
+    expect(unexpectedTreeProblems(undefined)).toEqual([]);
   });
 });

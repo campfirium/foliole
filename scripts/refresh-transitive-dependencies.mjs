@@ -66,6 +66,27 @@ export function assertTransitiveOnly(beforeManifest, afterManifest, beforeLock, 
   }
 }
 
+// Accepted peer mismatches while @ladle/react stays (docs/maintenance/dependency-updates.md, 2026-11-27):
+// react against react-inspector and typescript against the optional peer of tsconfck. Any other problem blocks.
+const ACCEPTED_PEER_PROBLEM = /^invalid: (react|typescript)@\S+ \S*\/node_modules\/\1$/;
+
+export function unexpectedTreeProblems(problems) {
+  return (problems ?? []).filter((problem) => !ACCEPTED_PEER_PROBLEM.test(problem));
+}
+
+function assertInstalledTreeHealthy() {
+  const result = run('npm', ['ls', '--all', '--json']);
+  let problems;
+  try {
+    problems = JSON.parse(result.stdout || '{}').problems;
+  } catch {
+    throw new Error(`npm ls --all produced unreadable output: ${result.stderr.trim()}`);
+  }
+  if (result.status !== 0 && !problems?.length) throw new Error(`npm ls --all failed: ${result.stderr.trim()}`);
+  const unexpected = unexpectedTreeProblems(problems);
+  if (unexpected.length) throw new Error(`npm ls --all reports unaccepted problems:\n${unexpected.join('\n')}`);
+}
+
 function readLock() {
   return JSON.parse(readFileSync('package-lock.json', 'utf8'));
 }
@@ -107,6 +128,7 @@ async function main() {
   await withResourceGate({ className: 'exclusive', commandLabel: 'transitive dependency refresh',
     repoRoot: process.cwd(), fn: () => refreshTransitivePackages(names) });
   assertTransitiveOnly(beforeManifest, readFileSync('package.json', 'utf8'), beforeLock, readLock());
+  assertInstalledTreeHealthy();
   console.log(`[transitive-refresh] lockfile refreshed; requested=${names.length}`);
 }
 
