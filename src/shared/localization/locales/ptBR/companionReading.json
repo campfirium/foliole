@@ -101,6 +101,7 @@
   "companion.workspace.failure.rename": "Não foi possível renomear a seleção.",
   "companion.workspace.failure.move": "Não foi possível mover a seleção.",
   "companion.workspace.failure.trash": "Não foi possível mover a seleção para a Lixeira.",
+  "companion.workspace.failure.trashPublished": "Há um tópico publicado no seu site. Primeiro, cancele a publicação no desktop.",
   "companion.workspace.failure.restore": "Não foi possível restaurar a seleção da Lixeira.",
   "companion.workspace.failure.shelve": "Não foi possível arquivar este tópico.",
   "companion.workspace.failure.unshelve": "Não foi possível desarquivar este tópico.",

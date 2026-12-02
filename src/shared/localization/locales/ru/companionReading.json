@@ -101,6 +101,7 @@
   "companion.workspace.failure.rename": "Не удалось переименовать выбранный материал.",
   "companion.workspace.failure.move": "Не удалось переместить выбранный материал.",
   "companion.workspace.failure.trash": "Не удалось переместить выбранный материал в корзину.",
+  "companion.workspace.failure.trashPublished": "Есть тема, опубликованная на вашем сайте. Сначала отмените публикацию на компьютере.",
   "companion.workspace.failure.restore": "Не удалось восстановить выбранный материал из корзины.",
   "companion.workspace.failure.shelve": "Не удалось отложить эту тему.",
   "companion.workspace.failure.unshelve": "Не удалось вернуть эту тему из отложенных.",

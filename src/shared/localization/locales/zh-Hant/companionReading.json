@@ -101,6 +101,7 @@
   "companion.workspace.failure.rename": "無法重新命名選取的材料。",
   "companion.workspace.failure.move": "無法移動選取的材料。",
   "companion.workspace.failure.trash": "無法將選取的材料移到垃圾桶。",
+  "companion.workspace.failure.trashPublished": "有主題已發布到網站，請先在桌面端取消發布。",
   "companion.workspace.failure.restore": "無法從垃圾桶還原選取的材料。",
   "companion.workspace.failure.shelve": "無法擱置此主題。",
   "companion.workspace.failure.unshelve": "無法取消擱置此主題。",

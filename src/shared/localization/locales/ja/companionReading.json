@@ -101,6 +101,7 @@
   "companion.workspace.failure.rename": "選択した資料の名前を変更できませんでした。",
   "companion.workspace.failure.move": "選択した資料を移動できませんでした。",
   "companion.workspace.failure.trash": "選択した資料をゴミ箱に移動できませんでした。",
+  "companion.workspace.failure.trashPublished": "サイトに公開中のトピックがあります。先にデスクトップで非公開にしてください。",
   "companion.workspace.failure.restore": "選択した資料をゴミ箱から復元できませんでした。",
   "companion.workspace.failure.shelve": "このトピックを保留にできませんでした。",
   "companion.workspace.failure.unshelve": "このトピックの保留を解除できませんでした。",

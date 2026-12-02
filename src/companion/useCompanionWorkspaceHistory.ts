@@ -29,6 +29,12 @@ export function useCompanionWorkspaceHistoryAvailability(key: string) {
   return availability;
 }
 
+/** Moving to Trash is refused while a Topic is live on the site; only desktop can unpublish it. */
+function isPublishedTopicTrashError(error: unknown) {
+  return error instanceof Error &&
+    (error.message === 'node_delete_published_topic' || error.message === 'workspace_batch_published_topic');
+}
+
 export function useCompanionWorkspaceTransaction(props: { flush(): Promise<unknown>; refresh(): Promise<unknown>; afterRefresh(): void }) {
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState(false);
@@ -65,7 +71,11 @@ export function useCompanionWorkspaceTransaction(props: { flush(): Promise<unkno
       committed.current = false;
       setPending(false);
       props.afterRefresh();
-    } catch { status = 'failed'; setFailure(failureKey); setPending(committed.current); }
+    } catch (error) {
+      status = 'failed';
+      setFailure(isPublishedTopicTrashError(error) ? 'companion.workspace.failure.trashPublished' : failureKey);
+      setPending(committed.current);
+    }
     finally {
       if (status) timing.finish(status);
       // A committed write keeps its preview until the refreshed snapshot replaces it.

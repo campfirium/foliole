@@ -101,6 +101,7 @@
   "companion.workspace.failure.rename": "No se pudo renombrar la selección.",
   "companion.workspace.failure.move": "No se pudo mover la selección.",
   "companion.workspace.failure.trash": "No se pudo mover la selección a la papelera.",
+  "companion.workspace.failure.trashPublished": "Hay un tema publicado en su sitio. Primero despublíquelo en el escritorio.",
   "companion.workspace.failure.restore": "No se pudo restaurar la selección de la papelera.",
   "companion.workspace.failure.shelve": "No se pudo aplazar este tema.",
   "companion.workspace.failure.unshelve": "No se pudo dejar de aplazar este tema.",

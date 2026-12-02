@@ -28,6 +28,7 @@ export const ZH_HANS_COMPANION_READING_TRANSLATIONS: Partial<Record<TranslationK
   'companion.workspace.failure.rename': '未能重命名。',
   'companion.workspace.failure.move': '未能移动。',
   'companion.workspace.failure.trash': '未能移到回收站。',
+  'companion.workspace.failure.trashPublished': '有主题已发布到网站，请先在桌面端撤回发布。',
   'companion.workspace.failure.restore': '未能从回收站恢复。',
   'companion.workspace.failure.shelve': '未能搁置主题。',
   'companion.workspace.failure.unshelve': '未能取消搁置主题。',

@@ -101,6 +101,7 @@
   "companion.workspace.failure.rename": "चयन का नाम नहीं बदला जा सका।",
   "companion.workspace.failure.move": "चयन को नहीं ले जाया जा सका।",
   "companion.workspace.failure.trash": "चयन को ट्रैश में नहीं डाला जा सका।",
+  "companion.workspace.failure.trashPublished": "एक विषय आपकी साइट पर प्रकाशित है। पहले उसे डेस्कटॉप पर साइट से हटाएँ।",
   "companion.workspace.failure.restore": "चयन को ट्रैश से वापस नहीं लाया जा सका।",
   "companion.workspace.failure.shelve": "इस विषय को बाद के लिए नहीं रखा जा सका।",
   "companion.workspace.failure.unshelve": "इस विषय को बाद के लिए रखने से वापस नहीं लाया जा सका।",

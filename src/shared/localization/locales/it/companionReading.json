@@ -101,6 +101,7 @@
   "companion.workspace.failure.rename": "Impossibile rinominare la selezione.",
   "companion.workspace.failure.move": "Impossibile spostare la selezione.",
   "companion.workspace.failure.trash": "Impossibile spostare la selezione nel Cestino.",
+  "companion.workspace.failure.trashPublished": "Un argomento è pubblicato sul tuo sito. Annulla prima la pubblicazione sul desktop.",
   "companion.workspace.failure.restore": "Impossibile ripristinare la selezione dal Cestino.",
   "companion.workspace.failure.shelve": "Impossibile accantonare questo argomento.",
   "companion.workspace.failure.unshelve": "Impossibile annullare l’accantonamento di questo argomento.",

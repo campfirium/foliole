@@ -101,6 +101,7 @@
   "companion.workspace.failure.rename": "Nie udało się zmienić nazwy zaznaczenia.",
   "companion.workspace.failure.move": "Nie udało się przenieść zaznaczenia.",
   "companion.workspace.failure.trash": "Nie udało się przenieść zaznaczenia do Kosza.",
+  "companion.workspace.failure.trashPublished": "Jeden z tematów jest opublikowany w Twojej witrynie. Najpierw cofnij publikację na komputerze.",
   "companion.workspace.failure.restore": "Nie udało się przywrócić zaznaczenia z Kosza.",
   "companion.workspace.failure.shelve": "Nie udało się odłożyć tego tematu.",
   "companion.workspace.failure.unshelve": "Nie udało się przywrócić tego tematu z odłożonych.",

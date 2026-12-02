@@ -101,6 +101,7 @@
   "companion.workspace.failure.rename": "Impossible de renommer la sélection.",
   "companion.workspace.failure.move": "Impossible de déplacer la sélection.",
   "companion.workspace.failure.trash": "Impossible de mettre la sélection à la corbeille.",
+  "companion.workspace.failure.trashPublished": "Un sujet est publié sur votre site. Annulez d’abord sa publication sur ordinateur.",
   "companion.workspace.failure.restore": "Impossible de restaurer la sélection depuis la corbeille.",
   "companion.workspace.failure.shelve": "Impossible de mettre ce sujet de côté.",
   "companion.workspace.failure.unshelve": "Impossible de ne plus mettre ce sujet de côté.",

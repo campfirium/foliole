@@ -101,6 +101,7 @@
   "companion.workspace.failure.rename": "선택한 자료의 이름을 바꿀 수 없습니다.",
   "companion.workspace.failure.move": "선택한 자료를 이동할 수 없습니다.",
   "companion.workspace.failure.trash": "선택한 자료를 휴지통으로 이동할 수 없습니다.",
+  "companion.workspace.failure.trashPublished": "사이트에 게시된 주제가 있습니다. 먼저 데스크톱에서 게시를 취소하세요.",
   "companion.workspace.failure.restore": "선택한 자료를 휴지통에서 복원할 수 없습니다.",
   "companion.workspace.failure.shelve": "이 주제를 보류할 수 없습니다.",
   "companion.workspace.failure.unshelve": "이 주제의 보류를 해제할 수 없습니다.",

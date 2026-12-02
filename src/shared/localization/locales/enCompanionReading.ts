@@ -26,6 +26,7 @@ export const EN_COMPANION_READING_TRANSLATIONS = {
   'companion.workspace.failure.rename': 'Could not rename the selection.',
   'companion.workspace.failure.move': 'Could not move the selection.',
   'companion.workspace.failure.trash': 'Could not move the selection to Trash.',
+  'companion.workspace.failure.trashPublished': 'A Topic is published to your site. Unpublish it on desktop first.',
   'companion.workspace.failure.restore': 'Could not restore the selection from Trash.',
   'companion.workspace.failure.shelve': 'Could not shelve this Topic.',
   'companion.workspace.failure.unshelve': 'Could not unshelve this Topic.',

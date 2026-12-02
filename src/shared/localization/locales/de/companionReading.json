@@ -101,6 +101,7 @@
   "companion.workspace.failure.rename": "Die Auswahl konnte nicht umbenannt werden.",
   "companion.workspace.failure.move": "Die Auswahl konnte nicht verschoben werden.",
   "companion.workspace.failure.trash": "Die Auswahl konnte nicht in den Papierkorb verschoben werden.",
+  "companion.workspace.failure.trashPublished": "Ein Thema ist auf Ihrer Website veröffentlicht. Heben Sie die Veröffentlichung zuerst auf dem Desktop auf.",
   "companion.workspace.failure.restore": "Die Auswahl konnte nicht aus dem Papierkorb wiederhergestellt werden.",
   "companion.workspace.failure.shelve": "Dieses Thema konnte nicht zurückgestellt werden.",
   "companion.workspace.failure.unshelve": "Die Zurückstellung dieses Themas konnte nicht aufgehoben werden.",
