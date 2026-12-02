@@ -16,6 +16,8 @@ export interface CommandShortcutSet {
 export interface CommandPaletteItem {
   id: string;
   title: string;
+  /** Optional one-line explanation shown under the title and matched by palette search. */
+  description?: string;
   section?: string;
   sectionId?: string;
   keywords?: string[];

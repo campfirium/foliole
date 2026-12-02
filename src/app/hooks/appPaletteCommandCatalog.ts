@@ -7,6 +7,7 @@ import type { Translate } from '../../shared/localization/LocalizationProvider';
 import { translate } from '../../shared/localization/translations';
 import { isDesktopRuntime } from '../../shared/platform/runtime';
 
+import { localizePaletteCommandDescription } from './appPaletteCommandDescriptions';
 import { APP_PALETTE_COMMANDS } from './appPaletteCommandList';
 import {
   localizePaletteCommandSection,
@@ -215,17 +216,20 @@ function isPaletteCommandEnabled(id: string, options: BuildAppPaletteItemsOption
 }
 
 export function getAppPaletteCommands(options: BuildAppPaletteItemsOptions) {
+  const translateEnglish: Translate = (key, params) => translate('en', key, params);
   return APP_PALETTE_COMMANDS.filter(({ id }) => {
     if (id === APP_COMMAND_IDS.toggleDevTools) return options.canToggleDevTools;
     if (id === APP_COMMAND_IDS.importSuperMemo) return isDesktopRuntime();
     return true;
   }).map((command) => ({
     ...command,
+    description: localizePaletteCommandDescription(command.id, options.t),
     enabled: isPaletteCommandEnabled(command.id, options),
     keywords: [
       ...(command.keywords ?? []),
       command.title,
-      localizePaletteCommandTitle(command.id, command.title, (key, params) => translate('en', key, params))
+      localizePaletteCommandTitle(command.id, command.title, translateEnglish),
+      localizePaletteCommandDescription(command.id, translateEnglish) ?? ''
     ],
     section: localizePaletteCommandSection(command.section, options.t),
     sectionId: command.section,

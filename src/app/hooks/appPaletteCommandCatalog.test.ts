@@ -91,6 +91,18 @@ describe('getAppPaletteCommands localization', () => {
       'desktop.command.openCommandPalette'
     );
   });
+
+  it('describes commands that need explaining and finds them by description words', () => {
+    const items = getAppPaletteCommands({ ...enabledOptions, t: (key) => translate('zh-Hans', key) });
+    const repair = items.find((item) => item.id === APP_COMMAND_IDS.repairTable);
+
+    expect(repair?.description).toContain('竖线');
+    expect(items.find((item) => item.id === APP_COMMAND_IDS.goBack)?.description).toBeUndefined();
+    const matchedIds = (query: string) =>
+      buildCommandMenuSections(items, [], query).flatMap((section) => section.items).map((item) => item.id);
+    expect(matchedIds('竖线')).toContain(APP_COMMAND_IDS.repairTable);
+    expect(matchedIds('plain text')).toContain(APP_COMMAND_IDS.repairTable);
+  });
 });
 
 describe('getAppPaletteCommands', () => {

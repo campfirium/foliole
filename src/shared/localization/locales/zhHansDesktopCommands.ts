@@ -48,6 +48,7 @@ export const ZH_HANS_DESKTOP_COMMAND_TRANSLATIONS: Partial<Record<TranslationKey
   'desktop.command.clozeSelection': '挖空所选内容',
   'desktop.command.annotateSelection': '批注所选内容',
   'desktop.command.repairTable': '修复表格',
+  'desktop.command.repairTable.description': '表格显示成一行行带竖线的文字时，用它恢复成表格。把光标放进表格，或选中表格后运行。',
   'desktop.command.cleanFormatting': '清理格式',
   'desktop.command.configureCleanFormatting': '清理格式...',
   'desktop.command.restartApp': '重启应用',

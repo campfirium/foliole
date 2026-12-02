@@ -61,6 +61,7 @@ function CommandPaletteRow(props: {
   if (item.tip) return <CommandPaletteTip active={props.active} tip={item.tip} />;
 
   const Icon = item.setting ? Settings2 : Command;
+  const description = item.setting?.description ?? item.description;
   return (
     <div
       className={appFloatingItemClassName('flex items-stretch p-0 text-sm')}
@@ -68,7 +69,7 @@ function CommandPaletteRow(props: {
       data-disabled={!props.item.enabled}
     >
       <button
-        aria-describedby={item.setting?.description ? descriptionId : undefined}
+        aria-describedby={description ? descriptionId : undefined}
         aria-keyshortcuts={formatAriaKeyShortcuts(props.item.shortcuts)}
         aria-label={item.title}
         className="flex min-w-0 flex-1 items-start gap-2.5 px-3 py-2 text-left"
@@ -79,8 +80,8 @@ function CommandPaletteRow(props: {
         <Icon aria-hidden="true" className={typeIconClassName} size={15} strokeWidth={1.5} />
         <span className="min-w-0">
           <span className="block truncate font-medium text-[color:var(--role-floating-text-primary)]">{item.title}</span>
-          {item.setting?.description ? (
-            <span className="mt-0.5 block text-xs text-[color:var(--role-floating-text-muted)]" id={descriptionId}>{item.setting.description}</span>
+          {description ? (
+            <span className="mt-0.5 block text-xs text-[color:var(--role-floating-text-muted)]" id={descriptionId}>{description}</span>
           ) : null}
         </span>
       </button>

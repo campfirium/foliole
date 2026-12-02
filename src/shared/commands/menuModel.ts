@@ -26,7 +26,9 @@ function matchesQuery(item: CommandPaletteItem, query: string) {
   if (!query) {
     return true;
   }
-  const haystack = [item.title, item.id, item.section, ...(item.keywords ?? [])].join(' ').toLowerCase();
+  const haystack = [item.title, item.description, item.id, item.section, ...(item.keywords ?? [])]
+    .join(' ')
+    .toLowerCase();
   return haystack.includes(query);
 }
 

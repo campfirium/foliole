@@ -157,3 +157,22 @@ it('closes from the shared Escape stack before editor Escape handlers', () => {
 
   expect(onClose).toHaveBeenCalledTimes(1);
 });
+
+it('shows a command description under its title', () => {
+  menuModelMocks.buildCommandMenuSections.mockReturnValue([
+    {
+      id: 'Editor',
+      title: 'Editor',
+      items: [
+        { description: 'Explains the command.', enabled: true, id: 'explained', title: 'Explained' },
+        { enabled: true, id: 'plain', title: 'Plain' }
+      ]
+    }
+  ]);
+  renderWithLocalization(
+    <CommandPalette isOpen items={[]} recentCommandIds={[]} onClose={() => undefined} onRunCommand={() => undefined} />
+  );
+
+  expect(screen.getByRole('button', { name: 'Explained' })).toHaveAccessibleDescription('Explains the command.');
+  expect(screen.getByRole('button', { name: 'Plain' })).not.toHaveAccessibleDescription();
+});

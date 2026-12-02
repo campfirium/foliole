@@ -46,6 +46,7 @@ export const EN_DESKTOP_COMMAND_TRANSLATIONS = {
   'desktop.command.clozeSelection': 'Cloze Selection',
   'desktop.command.annotateSelection': 'Annotate Selection',
   'desktop.command.repairTable': 'Repair Table',
+  'desktop.command.repairTable.description': 'Fixes a table that shows as plain text with | characters. Place the cursor in the table, or select it, then run.',
   'desktop.command.cleanFormatting': 'Clean formatting',
   'desktop.command.configureCleanFormatting': 'Clean formatting...',
   'desktop.command.restartApp': 'Restart App',
