@@ -529,6 +529,21 @@ the current proposal's local validation blocker is recorded below.
 
 ## Reviewed proposals and deferred adoption
 
+On 2026-12-02 two Dependabot alerts were checked against the 0.8.6 candidate
+(`0dbfa470b`). Both packages are development-only and absent from the shipped
+application; the Windows release target is NSIS, not Squirrel.
+
+- Alert #87, glob 14.0.3: the vendored `electron-winstaller` backport pinned it
+  exactly. The backport is rebuilt as `5.4.4-foliole.2` with glob 14.0.6 and
+  minimatch 11.0.9, so the lockfile carries a single glob 14.0.6. Local evidence:
+  `installer-temporary-files` and `security-toolchain-compatibility` tests, 17 of 17.
+- Alert #88, cross-spawn 7.0.6: the fix is 7.1.0, published 2026-11-28, and the
+  7.x line is at 7.1.2. The seven-day installation release-age policy rejects it
+  until 2026-12-05 (an attempt to install 7.1.2 on 2026-12-02 failed for that
+  reason). Then add a `cross-spawn` override at the current 7.x release, rerun
+  the lock refresh and close the alert. The risk needs untrusted arguments passed through
+  `cmd.exe` on the Windows build host; no such path is confirmed.
+
 On November 20 the dependency batch reviewed [#279](https://github.com/campfirium/foliole/pull/279)
 at `b62c8fbee68b484346f64ef0c157233809f22d0b` and deferred the WASM binding
 0.6.1 update. The persisted review-training schema uses the exact 0.6.0

@@ -30,7 +30,7 @@ regressions reproduced that failure before the fix.
 The local [installer backport](../../electron/vendor/winstaller-backport/README.md)
 uses the official 5.4.4 artifact and upstream's native temporary-directory approach,
 with the explicitly retained cleanup contracts. Tracked paths are removed literally;
-explicit wildcard cleanup uses glob14/minimatch11.0.3. The installer, resources,
+explicit wildcard cleanup uses glob14/minimatch11.0.9. The installer, resources,
 signing binaries and architecture selection script otherwise match the verified
 official artifact. The production Windows target remains NSIS. A root file dependency
 and an override select the same package for builder's Squirrel peer; npm's script

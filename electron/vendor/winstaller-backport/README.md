@@ -20,7 +20,7 @@ its declarations and dependency metadata, and add the cleanup-pattern adapter:
 - Explicit synchronous, Promise and callback cleanup, plus `{dir, prefix}` input,
   retain the behavior covered by Foliole's installer contracts.
 - The explicit glob/removal exports retain wildcard cleanup, dot/ignore handling,
-  escaped filenames and `nonull` brace results using glob 14.0.3/minimatch 11.0.3.
+  escaped filenames and `nonull` brace results using glob 14.0.6/minimatch 11.0.9.
   They do not retain the retired temp package's unrelated file/stream APIs.
 - The unmaintained temp/rimraf2/glob7 chain is removed. No installed module is patched.
 

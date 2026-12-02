@@ -293,7 +293,7 @@
     "autoprefixer": "10.7.0",
     "electron": "45.5.0",
     "electron-builder": "26.18.0",
-    "electron-winstaller": "file:electron/vendor/winstaller-backport/electron-winstaller-5.4.4-foliole.1.tgz",
+    "electron-winstaller": "file:electron/vendor/winstaller-backport/electron-winstaller-5.4.4-foliole.2.tgz",
     "eslint": "10.15.0",
     "eslint-plugin-import-x": "4.18.1",
     "globals": "17.14.0",
@@ -331,6 +331,6 @@
     }
   },
   "allowScripts": {
-    "file:electron/vendor/winstaller-backport/electron-winstaller-5.4.4-foliole.1.tgz": true
+    "file:electron/vendor/winstaller-backport/electron-winstaller-5.4.4-foliole.2.tgz": true
   }
 }
