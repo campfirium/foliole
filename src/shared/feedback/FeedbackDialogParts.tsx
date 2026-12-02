@@ -18,7 +18,6 @@ import {
 import { FeedbackActions } from './FeedbackDialogActions';
 import { FeedbackAttachmentPicker } from './FeedbackDialogAttachments';
 import { FeedbackContactFields } from './FeedbackDialogContactFields';
-import { FeedbackErrorSummaryToggle } from './FeedbackDialogErrorSummary';
 import { FeedbackSuccessContent } from './FeedbackDialogSuccess';
 
 export type SubmitState = 'idle' | 'sending' | 'sent' | 'failed';
@@ -104,7 +103,6 @@ function FeedbackFormContent(props: FeedbackDialogContentProps) {
         <FeedbackTextField message={props.message} onMessageChange={props.onMessageChange} />
         <FeedbackContactFields contact={props.contact} onContactChange={props.onContactChange} />
         <FeedbackAttachmentPicker attachments={props.attachments} onAppendFiles={props.onAppendFiles} onRemoveAttachment={props.onRemoveAttachment} />
-        {props.errorSummary ? <FeedbackErrorSummaryToggle {...props.errorSummary} /> : null}
         {props.turnstileSiteKey ? <div ref={props.turnstileContainerRef} /> : null}
         {props.mobile ? <p id="feedback-privacy" className="my-3 text-xs text-shellless-muted">{t('feedback.privacy')}</p> : null}
         <FeedbackStatus
@@ -116,6 +114,7 @@ function FeedbackFormContent(props: FeedbackDialogContentProps) {
         />
       </div>
       <FeedbackActions appVersion={props.appVersion} canSubmit={props.canSubmit}
+        errorSummary={props.errorSummary}
         onCancel={props.mobile ? props.onClose : undefined} onSubmit={props.onSubmit} state={props.state} />
     </>
   );

@@ -6,13 +6,18 @@ export function FeedbackErrorSummaryToggle(props: {
 }) {
   const t = useTranslation();
   return (
-    <label className="flex min-h-9 items-center gap-2 font-shellless-ui text-shellless-meta text-shellless-muted">
-      <input
-        checked={props.checked}
-        onChange={(event) => props.onCheckedChange(event.currentTarget.checked)}
-        type="checkbox"
+    <button
+      aria-checked={props.checked}
+      className="flex min-w-0 shrink cursor-pointer items-center gap-1.5 bg-transparent p-0 text-left font-shellless-ui text-[0.71875rem] leading-snug text-shellless-muted transition-colors hover:text-shellless-fg"
+      onClick={() => props.onCheckedChange(!props.checked)}
+      role="switch"
+      type="button"
+    >
+      <span
+        aria-hidden
+        className={`size-[7px] shrink-0 rounded-full border ${props.checked ? 'border-current bg-current' : 'border-current bg-transparent'}`}
       />
-      {t('feedback.errorSummary.label')}
-    </label>
+      <span className="min-w-0 truncate">{t('feedback.errorSummary.label')}</span>
+    </button>
   );
 }
