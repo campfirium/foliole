@@ -144,3 +144,29 @@ it('captures bounded session diagnostics before restoring the daily app without 
     expect(execute.mock.calls.every(([, args]) => !args.includes('force-stop') && !args.includes('clear'))).toBe(true);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+it('requires a page foreground check when the Hisense window diagnostics are disabled', async () => {
+  const root = fs.mkdtempSync(path.resolve('.tmp/artifacts/hisense-webview-'));
+  const checked = vi.fn();
+  const waitForEnd = async () => {
+    expect(JSON.parse(fs.readFileSync(path.join(root, 'a5-t234-webview-session',
+      'hisense', 'session.json'), 'utf8'))).toMatchObject({
+      status: 'ready', serial: '5c19037', pid: 42, needsPageForegroundCheck: true
+    });
+  };
+  try {
+    await runT234WebViewSession({
+      assertFixed: vi.fn(), buildIdentity: () => 'hisense', checked, waitForEnd,
+      captured: vi.fn((_adb, args) => args.includes('pidof') ? '42' : '000: @webview_devtools_remote_42'),
+      execute: vi.fn(async () => ({ code: 0, stdout: '' })),
+      paths: { adb: '/fixed/adb', artifactsRoot: root, buildRoot: '/fixed/source' },
+      serial: '5c19037', hisenseForeground: () => ({ serviceDumpsDisabled: true })
+    });
+    expect(checked.mock.calls.map(([, args]) => args.at(-1))).toEqual([
+      'com.campfirium.foliole.android.acceptance/com.foliole.android.MainActivity',
+      'com.campfirium.foliole.android.acceptance/com.foliole.android.MainActivity'
+    ]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

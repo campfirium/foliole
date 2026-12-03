@@ -38,7 +38,8 @@ function waitForSessionEnd() {
 
 export async function runT234WebViewSession({
   assertFixed, buildIdentity, captured, checked, paths, serial,
-  waitForEnd = waitForSessionEnd, execute = executeProcess, restoreAppId = MAIN_APP
+  hisenseForeground, waitForEnd = waitForSessionEnd, execute = executeProcess,
+  restoreAppId = hisenseForeground ? CAPACITY_APP : MAIN_APP
 }) {
   const appId = CAPACITY_APP;
   assertFixed();
@@ -52,10 +53,13 @@ export async function runT234WebViewSession({
   save();
   try {
     checked(paths.adb, ['-s', serial, 'shell', 'am', 'start', '-W', '-n', component]);
-    checked(process.execPath, [path.join(paths.buildRoot, 'scripts/android/verify-android-launch.mjs'),
-      '--adb', paths.adb, '--serial', serial, '--app-id', appId,
-      '--component', component, '--timeout-seconds', '30', '--stability-seconds', '3'],
-    { cwd: paths.buildRoot });
+    const needsPageForegroundCheck = hisenseForeground?.().serviceDumpsDisabled === true;
+    if (!needsPageForegroundCheck) {
+      checked(process.execPath, [path.join(paths.buildRoot, 'scripts/android/verify-android-launch.mjs'),
+        '--adb', paths.adb, '--serial', serial, '--app-id', appId,
+        '--component', component, '--timeout-seconds', '30', '--stability-seconds', '3'],
+      { cwd: paths.buildRoot });
+    }
     const pids = captured(paths.adb, ['-s', serial, 'shell', 'pidof', appId])
       .split(/\s+/u).filter(Boolean);
     if (pids.length !== 1 || !/^\d+$/u.test(pids[0])) {
@@ -65,7 +69,7 @@ export async function runT234WebViewSession({
       captured(paths.adb, ['-s', serial, 'shell',
         `awk '$NF == "@webview_devtools_remote_${pids[0]}" { print }' /proc/net/unix`]), pids[0]
     );
-    session = { appId, pid: Number(pids[0]), serial, socket, status: 'ready' };
+    session = { appId, pid: Number(pids[0]), serial, socket, status: 'ready', needsPageForegroundCheck };
     save();
     process.stdout.write(`[macos-a5-dev] t234-webview-session-ready=${evidencePath}\n`);
     await waitForEnd();
@@ -85,7 +89,7 @@ export async function runT234WebViewSession({
       checked(paths.adb, ['-s', serial, 'shell', 'am', 'start', '-W', '-n',
         `${restoreAppId}/com.foliole.android.MainActivity`]);
     } catch (error) { cleanupError = error; }
-    for (const driverApp of DRIVER_APPS) {
+    for (const driverApp of hisenseForeground ? [] : DRIVER_APPS) {
       try {
         const installed = captured(paths.adb, ['-s', serial, 'shell', 'pm', 'list', 'packages', driverApp]);
         if (!installed.split('\n').includes(`package:${driverApp}`)) continue;
