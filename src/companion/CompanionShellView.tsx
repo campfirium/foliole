@@ -105,6 +105,7 @@ function FlowHistorySurface(props: { children: React.ReactNode; model: Companion
       snapshot={model.workspaceSync.state.workspace_snapshot} refresh={model.workspaceSync.refreshAfterMutation}
       captureFlow={model.surface.captureFlowHistoryContext}
       flush={() => model.surface.readingActivity.flush()} restoreFlow={model.surface.restoreFlowHistorySession}
+      leaveDismissedFlowCard={model.surface.leaveDismissedFlowCard}
       flowActive={model.surface.activeAction === 'review' && !model.surface.isFlowBrowsing}
       applyFlow={model.surface.handleFlowHistory}>
       <CompanionFlowHistorySurface

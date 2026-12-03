@@ -87,7 +87,12 @@ export function createCompanionFlowControls(args: {
   function reveal() { current.session = { ...current.session, isAnswerRevealed: true }; render(); }
   const workspaceHistoryControls = {
     captureFlowHistoryContext: () => ({ session: capture().session, mode }),
-    restoreFlowHistorySession: (session: FlowOwner['session']) => restore(capture(), session)
+    restoreFlowHistorySession: (session: FlowOwner['session']) => restore(capture(), session),
+    /** Moves on when the displayed card was just dismissed from a menu; a snapshot refresh alone would keep it. */
+    leaveDismissedFlowCard: async (dismissedIds: readonly string[]) => {
+      const token = capture();
+      if (token.nodeId && dismissedIds.includes(token.nodeId)) await resume(token);
+    }
   };
   return { capture, prepareAction, releaseAction: () => current.acting?.release(), historyContext, restore, matches, advance, resume, reveal, workspaceHistoryControls };
 }

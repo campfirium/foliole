@@ -1,11 +1,11 @@
-import { ArchiveRestore, BookMarked, CalendarClock, CircleOff, FilePlus2, FolderPlus, ListPlus, MoveRight, Trash2, type LucideIcon } from 'lucide-react';
+import { ArchiveRestore, BookMarked, BookX, CalendarClock, CircleOff, FilePlus2, FolderPlus, ListPlus, MoveRight, Trash2, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { canUseDiveSource } from '../../lib/core/database/diveSourceEligibility';
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
 import { canCreateChildNodeKind } from '../../lib/core/nodes/folderTopicItemCommands';
 import { AddToDiveMenuIcon, RenameMenuIcon } from '../features/nodes/components/nodeListContextMenuPresentation';
-import { collectTopicDismissIds } from '../features/nodes/model/nodeDismissTargets';
+import { collectTopicDismissIds, findEntireTopicRootId } from '../features/nodes/model/nodeDismissTargets';
 import { canNodeBeMoved } from '../features/nodes/model/nodeMovementRules';
 import { useTranslation } from '../shared/localization/LocalizationProvider';
 import { canDelayTopic } from '../store/topicDelayReading';
@@ -31,6 +31,13 @@ export function getCompanionWorkspaceMenuOptions(node: MenuNodes[string], nodes:
 export function canDismissCompanionTopicBranch(node: MenuNodes[string], nodes: MenuNodes) {
   if (node.kind !== 'topic' || node.deletedAt || node.id.startsWith('special-')) return false;
   return collectTopicDismissIds(node.id, nodes).some(id => canDismissWorkspaceNode(nodes[id]));
+}
+
+/** The book or article above this node, when dismissing all of it would still take something out of learning. */
+function findDismissibleEntireTopic(nodeId: string, nodes: MenuNodes) {
+  const rootId = findEntireTopicRootId(nodeId, nodes);
+  const root = rootId && rootId !== nodeId ? nodes[rootId] : undefined;
+  return root?.currentVersionId && canDismissCompanionTopicBranch(root, nodes) ? root : null;
 }
 
 /** Same icons as the desktop node context menu for the same commands. */
@@ -79,18 +86,21 @@ export function CompanionWorkspaceMenuActions({ nodeId, onSelect, onSaved, hasRe
   const promoteRemoval = afterRemoval !== undefined;
   const dismissRow = mutable && node.currentVersionId && canDismissCompanionTopicBranch(node, nodes) && row(t('desktop.nodeList.menu.dismissTopic'),
       () => void actions.dismissTopicBranch({ id: nodeId, version: node.currentVersionId! }, onSaved), false, CircleOff);
+  const entireTopic = mutable ? findDismissibleEntireTopic(nodeId, nodes) : null;
+  const entireTopicRow = entireTopic && row(t('companion.workspace.dismissEntireTopic'),
+    () => onSelect({ mode: 'dismiss-entire-topic', nodeId: entireTopic.id, parentNodeId: null }), false, BookX);
   const trashRow = mutable && row(t('companion.workspace.delete'), () => select('delete'), true, Trash2);
 
   return <>
     {children}
-    {promoteRemoval && <>{dismissRow}{trashRow}{afterRemoval}</>}
+    {promoteRemoval && <>{dismissRow}{entireTopicRow}{trashRow}{afterRemoval}</>}
     {mutable && row(t('desktop.command.rename'), () => select('rename'), false, RenameMenuIcon)}
     {canMove && row(t('desktop.command.moveToNode'), () => select('move'), false, MoveRight)}
     {canAddToDive && row(t('desktop.nodeList.menu.addToDive'), () => select('add-to-dive'), false, AddToDiveMenuIcon)}
     {mutable && !actions.flowActive && canDelayTopic(node) && row(t('desktop.reviewDelay.dialog'), () => select('postpone'), false, CalendarClock)}
     {mutable && node.kind === 'topic' && !node.anchorLink && row(t(node.shelvedAt ? 'companion.workspace.unshelve' : 'companion.workspace.shelve'),
       () => void actions.execute({ type: node.shelvedAt ? 'unshelve' : 'shelve', nodeId }, onSaved), false, BookMarked)}
-    {!promoteRemoval && dismissRow}
+    {!promoteRemoval && <>{dismissRow}{entireTopicRow}</>}
     {!hideCreate && childKinds.map(kind => row(t(kind === 'folder' ? 'desktop.command.createFolder' : kind === 'topic' ? 'desktop.command.createTopic' : 'desktop.command.createItem'),
       () => onSelect({ mode: 'create', nodeId: null, parentNodeId: nodeId, kind }), false, createIcons[kind]))}
     {node.deletedAt && !hasRestoreAction && row(t('companion.reading.restoreFromTrash'), () => void actions.execute({ type: 'restore', nodeId }, onSaved), false, ArchiveRestore)}

@@ -7,6 +7,7 @@ import { useTranslation } from '../shared/localization/LocalizationProvider';
 import { CompanionAddToDive } from './CompanionAddToDive';
 import { CompanionBottomSheet } from './CompanionBottomSheet';
 import { CompanionDiveAddSourceForm } from './CompanionDiveAddSourceForm';
+import { CompanionEntireTopicDismissForm } from './CompanionEntireTopicDismissForm';
 import { CompanionIndexSourceForm, companionIndexSourcePromptKeys } from './CompanionIndexSourceForm';
 import { CompanionTopicPostponeForm } from './CompanionTopicPostponeForm';
 import { companionWorkspaceCreateLabels, useCompanionWorkspaceActions } from './CompanionWorkspaceActions';
@@ -15,7 +16,7 @@ import { CompanionWorkspaceNodeForm } from './CompanionWorkspaceNodeForm';
 
 export type WorkspaceNodeSheetState = {
   mode: 'menu' | 'rename' | 'move' | 'create' | 'create-dive' | 'create-index' | 'delete' | 'add-to-dive'
-    | 'convert-to-dive' | 'convert-to-index' | 'add-index-source' | 'remove-index-source' | 'add-dive-source' | 'postpone';
+    | 'convert-to-dive' | 'convert-to-index' | 'add-index-source' | 'remove-index-source' | 'add-dive-source' | 'postpone' | 'dismiss-entire-topic';
   nodeId: string | null; parentNodeId: string | null; kind?: NodeKind;
 };
 
@@ -42,6 +43,8 @@ export function CompanionWorkspaceNodeSheet(props: { state: WorkspaceNodeSheetSt
       snapshot={actions.snapshot} sourceId={node?.id} disabled={disabled} onSelect={actions.addToDive} /> :
       mode === 'postpone' ? (node ? <CompanionTopicPostponeForm node={node} disabled={disabled}
         onSubmit={(level, unit) => actions.postponeTopic(node.id, level, unit, props.onClose)} /> : null) :
+      mode === 'dismiss-entire-topic' ? (node?.currentVersionId ? <CompanionEntireTopicDismissForm disabled={disabled}
+        onSubmit={() => void actions.dismissTopicBranch({ id: node.id, version: node.currentVersionId! }, props.onClose)} /> : null) :
       mode === 'add-dive-source' ? (node && actions.snapshot ? <CompanionDiveAddSourceForm dive={node} snapshot={actions.snapshot}
         disabled={disabled} onSubmit={sourceId => actions.addToDive(node.id, sourceId)} /> : null) :
       (mode === 'add-index-source' || mode === 'remove-index-source') ? (
@@ -56,7 +59,7 @@ export function CompanionWorkspaceNodeSheet(props: { state: WorkspaceNodeSheetSt
           () => actions.convertDirectory(node.id, conversion, JSON.stringify(node.virtualFilter)))}
       </> : null) : mode === 'menu' ? (node ? <CompanionWorkspaceMenuActions nodeId={node.id}
         onSelect={state => {
-          if (state.mode === 'create') actions.open(state);
+          if (state.mode === 'create' || state.nodeId !== node.id) actions.open(state);
           else setMode(state.mode);
         }} /> : null)
       : <CompanionWorkspaceNodeForm mode={mode} node={node} parentNodeId={props.state.parentNodeId} initialKind={props.state.kind} />}

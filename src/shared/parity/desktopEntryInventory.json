@@ -125,7 +125,7 @@
   {"id": "menu:desktop.nodeList.menu.deletePermanently", "mobile": "entry", "mobileEntry": "回收站 ⋯ → 选择 → 永久删除", "capmapRef": "trash-one-purge"},
   {"id": "menu:desktop.nodeList.menu.disableSequentialReading", "mobile": "entry", "mobileEntry": "文件夹／主题长按菜单 → 开启／关闭顺序阅读", "capmapRef": "entry-toggle-sequential-reading"},
   {"id": "menu:desktop.nodeList.menu.dismiss", "mobile": "entry", "mobileEntry": "Flow 阅读底栏 → Dismiss", "capmapRef": "flow"},
-  {"id": "menu:desktop.nodeList.menu.dismissTopic", "mobile": "entry", "mobileEntry": "浏览长按或阅读页 ⋯ → Dismiss 主题", "capmapRef": "entry-dismiss-topic-branch"},
+  {"id": "menu:desktop.nodeList.menu.dismissTopic", "mobile": "entry", "mobileEntry": "浏览长按或阅读页 ⋯ → Dismiss 主题；从章节、摘录或检测项 → Dismiss 整个主题", "capmapRef": "entry-dismiss-topic-branch"},
   {"id": "menu:desktop.nodeList.menu.enableSequentialReading", "mobile": "entry", "mobileEntry": "文件夹／主题长按菜单 → 开启／关闭顺序阅读", "capmapRef": "entry-toggle-sequential-reading"},
   {"id": "menu:desktop.nodeList.menu.exportOriginalEpub", "mobile": "desktopOnly", "reason": "2026-11-25 用户决定手机端不做：导出原始 EPUB"},
   {"id": "menu:desktop.nodeList.menu.mergeHighlights", "mobile": "desktopOnly", "reason": "拍板不做合并高亮", "capmapRef": "merge-highlights"},

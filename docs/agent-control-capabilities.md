@@ -24,6 +24,8 @@ The [route registry](../scripts/agent-control/foliole-agent-routes.mjs) defines 
 
 On Android and iOS, start Dive Flow by touching and holding its directory row or from the top-right Dive menu. The Dive menu also opens the local reminder form. Convert or trash the Dive from its directory row menu. Browse sorting applies to lists that consume the Browse preference and stays out of the Dive menu. These actions stay in the app UI.
 
+On Android and iOS, the menu of a chapter, excerpt, or Item can dismiss the entire Topic it belongs to, after a confirmation. This is an entry to the existing Dismiss topic action with the same scope and undo step. Agent Control has no dismiss route.
+
 An empty ordinary Folder in the companion offers the existing child creation form for a Topic or Folder. In Trash, hold an ordinary Folder row to restore it with its eligible contents. List selection counts only entries with a checkbox. These mobile entry points use the existing creation and Trash data contracts. Agent Control continues to operate on explicit material IDs.
 
 The HTTP create request takes an explicit `parent_id`, which can be null. The CLI supplies null when the parent flag is omitted. Material reads default to previews and report truncation. Request `content_mode: "full"` or `--content-mode full` to read complete content and answers with the same response revision. Collection tags can travel in Topic content, while the manual virtual Folder routes expose manual membership.

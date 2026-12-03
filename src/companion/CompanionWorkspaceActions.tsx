@@ -81,6 +81,7 @@ const createFailureKeys = {
   item: 'companion.workspace.failure.createItem'
 } as const;
 
+type LeaveDismissedFlowCard = (dismissedIds: readonly string[]) => Promise<void>;
 type TransactionRun = ReturnType<typeof useCompanionWorkspaceTransaction>['run'];
 
 /** A creation (including a Dive or Virtual folder) or a move to Trash shows at once and closes the sheet; a failure withdraws it and reports below. */
@@ -91,7 +92,7 @@ function previewMetadataCommand(command: WorkspaceMetadataCommand, closeSheet: (
   return preview ? () => { const withdraw = preview(); closeSheet(); return withdraw; } : undefined;
 }
 
-function createBatchWriteActions(run: TransactionRun): Pick<Actions, 'moveBatchToTrash' | 'moveBatch' | 'addBatchToDive' | 'unshelveBatch' | 'relearnBatch' | 'dismissTopicBranch' | 'purgeBatch'> {
+function createBatchWriteActions(run: TransactionRun, leaveDismissedFlowCard?: LeaveDismissedFlowCard): Pick<Actions, 'moveBatchToTrash' | 'moveBatch' | 'addBatchToDive' | 'unshelveBatch' | 'relearnBatch' | 'dismissTopicBranch' | 'purgeBatch'> {
   return {
     moveBatchToTrash: (targets, onSaved) => run(async () => { await moveCompanionBatchToTrash(targets); }, onSaved, 'companion.batch.error',
       () => { const withdraw = previewCompanionTrash(targets.map(target => target.id)); onSaved(); return withdraw; }),
@@ -100,7 +101,11 @@ function createBatchWriteActions(run: TransactionRun): Pick<Actions, 'moveBatchT
       'desktop.nodeList.addToDive.saveFailed'),
     unshelveBatch: (targets, onSaved) => run(async () => { await unshelveCompanionBatch(targets); }, onSaved, 'companion.workspace.failure.unshelve'),
     relearnBatch: (targets, onSaved) => run(async () => { await relearnCompanionBatch(targets); }, onSaved, 'companion.workspace.failure.relearn'),
-    dismissTopicBranch: (target, onSaved) => run(async () => { await dismissCompanionTopicBranch(target); }, onSaved,
+    dismissTopicBranch: (target, onSaved) => run(async () => {
+      const dismissedIds = await dismissCompanionTopicBranch(target);
+      // The dismissal is saved; if Flow cannot move on now, its next action reopens it.
+      await leaveDismissedFlowCard?.(dismissedIds).catch(() => undefined);
+    }, onSaved,
       'companion.workspace.failure.dismissTopic'),
     purgeBatch: (plan, onSaved) => run(async () => { await purgeCompanionTrashBatch(plan); }, onSaved, 'companion.batch.error')
   };
@@ -125,6 +130,7 @@ function createTopicPostponeAction(run: TransactionRun): Pick<Actions, 'postpone
 export function CompanionWorkspaceActionsProvider(props: {
   children: ReactNode; snapshot: WorkspaceSnapshot | null; refresh(): Promise<unknown>;
   flush(): Promise<unknown>; restoreFlow(session: ReviewSessionState): void;
+  leaveDismissedFlowCard?: LeaveDismissedFlowCard;
   captureFlow?: () => { session: ReviewSessionState; mode: ReviewSessionMode };
   flowActive: boolean; applyFlow(mode: Mode): Promise<void>;
 }) {
@@ -157,7 +163,7 @@ export function CompanionWorkspaceActionsProvider(props: {
     addToDive: (diveId, sourceId) => void run(() => addCompanionDiveSource(diveId, sourceId), undefined, 'desktop.nodeList.addToDive.saveFailed'),
     removeFromDive: (diveId, sourceIds, onSaved) => void run(() => removeCompanionDiveSources(diveId, sourceIds), onSaved,
       'companion.workspace.failure.removeDiveSource'),
-    ...createBatchWriteActions(run), ...createNodeOptionActions(run), ...createTopicPostponeAction(run),
+    ...createBatchWriteActions(run, props.leaveDismissedFlowCard), ...createNodeOptionActions(run), ...createTopicPostponeAction(run),
     changeIndexSources: (indexId, sourceIds, change) => void run(() => changeCompanionIndexSources(indexId, sourceIds, change),
       undefined, change === 'add' ? 'companion.index.addSourceFailed' : 'companion.index.removeSourceFailed'),
     chooseRestorePlacement: trash.choosePlacement, restoreBatch: trash.restoreBatch,
