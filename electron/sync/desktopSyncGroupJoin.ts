@@ -1,5 +1,6 @@
 import { resolveRegisteredAppLocale } from '../../lib/core/localization/appLocaleRegistry.js';
 import { loadSyncGroupLocalAdoption } from '../../lib/core/sync/syncGroupLocalAdoption.js';
+import { loadPeerSyncUnsyncedItems } from '../../lib/core/sync/syncUnsyncedItems.js';
 import {
   parseSyncGroupJoinGroupInfo,
   SYNC_GROUP_JOIN_CONTRACT_VERSION,
@@ -185,7 +186,15 @@ function queueInitialSync(route: DesktopSyncGroupPeer) {
 
 async function requireInitialSyncComplete(route: DesktopSyncGroupPeer) {
   const result = await runDesktopSyncCoordinator('initial', route);
-  if (result.status === 'pending') throw new Error('sync_group_sync_incomplete');
+  if (result.status === 'pending' && !await joinedWithItemsLeftOut(route)) throw new Error('sync_group_sync_incomplete');
+}
+
+/** The library was received except for items that could not sync; those are listed and keep being retried. */
+function joinedWithItemsLeftOut(route: DesktopSyncGroupPeer) {
+  return runWithDatabaseConnectionOwner(async () => {
+    const db = createBetterSqliteDbPort(openDatabaseConnection().sqlite);
+    return !await loadSyncGroupLocalAdoption(db) && (await loadPeerSyncUnsyncedItems(db, route.peer_device_id)).length > 0;
+  });
 }
 
 function parseAcceptance(value: Record<string, unknown>, requestId: string): SyncGroupJoinAcceptance {

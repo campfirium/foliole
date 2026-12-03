@@ -4,11 +4,16 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { createBetterSqliteDbPort } from '../../electron/database/betterSqliteDbPort.js';
+import { materializeDesktopSettingRecord } from '../../electron/database/desktopSettingMaterializer.js';
 import { textBranch } from '../../electron/database/topicTextState.testSupport.js';
+import { computeSyncContentHash } from '../../lib/core/database/syncState.js';
+import { buildCanonicalSettingSyncPayload } from '../../lib/core/sync/canonicalPrivateStatePayload.js';
 import { loadSyncGroupLocalAdoption } from '../../lib/core/sync/syncGroupLocalAdoption.js';
 import { applyConvergentSyncNodesWithDbPort } from '../../lib/core/sync/syncNodeConvergence.js';
+import { applySyncObjectInTransaction } from '../../lib/core/sync/syncObjectApplyExecutor.js';
+import { loadSyncUnsyncedItems } from '../../lib/core/sync/syncUnsyncedItems.js';
 import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
-import { createJoiningMobile, mobile } from '../test/companionJoinedMobile.testSupport.js';
+import { createJoiningMobile, mobile, syncJoinedMobile } from '../test/companionJoinedMobile.testSupport.js';
 
 const { LocalizationProvider } = await import('../shared/localization/LocalizationProvider');
 const { readCompanionSyncGroupAdoptionRun, runPendingCompanionSyncGroupAdoption } =
@@ -38,13 +43,9 @@ async function approveJoin(provider: Awaited<ReturnType<typeof createJoiningMobi
     providerDeviceId: syncWireDeviceId(provider.peer.identity), requestId: pending.request_id });
 }
 
-it('keeps received objects and shows the Mac preparation failure until the same reception completes', {
-  meta: { calibratedMs: 20000 }
-}, async () => {
-  host = await createJoiningMobile();
-  const { provider, db } = host;
+async function seedOversizedTopic({ provider, peer }: Awaited<ReturnType<typeof createJoiningMobile>>) {
   await provider.send('batch', { nodes: [{ id: 'a', content: 'Alpha' }, { id: 'c', content: 'Charlie' }] });
-  const source = new Database(host.peer.database);
+  const source = new Database(peer.database);
   const oversized = textBranch('b-v1', 'x'.repeat(1_048_577));
   try {
     await applyConvergentSyncNodesWithDbPort(createBetterSqliteDbPort(source),
@@ -52,6 +53,52 @@ it('keeps received objects and shows the Mac preparation failure until the same 
   } finally {
     source.close();
   }
+}
+
+async function seedSharedSetting(file: string) {
+  const payload = buildCanonicalSettingSyncPayload({ form_factor: 'desktop', host_name: '*',
+    key: 'search_aliases_document', platform: 'windows', scope: 'user_space', value_json: '{"version":1,"text":"a | b\\n"}' });
+  const source = new Database(file);
+  try {
+    await createBetterSqliteDbPort(source).transaction(tx => applySyncObjectInTransaction(tx, {
+      object_type: 'setting', object_id: 'user_space:windows:desktop:*:search_aliases_document',
+      content_hash: computeSyncContentHash('setting', payload), deleted_at: null,
+      payload_json: JSON.stringify(payload), updated_at: '2026-10-07'
+    }, { hostName: 'Provider', onPayloadAppliedInTransaction: materializeDesktopSettingRecord }));
+  } finally { source.close(); }
+}
+
+it('finishes joining without a topic the Mac cannot send and receives it once it is repaired', {
+  meta: { calibratedMs: 20000 }
+}, async () => {
+  host = await createJoiningMobile();
+  const { provider, db } = host;
+  await seedOversizedTopic(host);
+  const join = await approveJoin(host);
+  await join();
+  expect(await loadSyncGroupLocalAdoption(db)).toBeNull();
+  expect(renderCard()).toBe('');
+  const unsynced = async () => (await loadSyncUnsyncedItems(db)).flatMap(record => record.items.map(item => item.globalId));
+  expect(await unsynced()).toEqual(['b']);
+
+  await provider.send('seed', { id: 'b', content: 'Repaired body' });
+  await syncJoinedMobile(host);
+  expect(await db.query("SELECT id, content FROM nodes WHERE id IN ('a','b','c') ORDER BY id")).toEqual([
+    { id: 'a', content: 'Alpha' }, { id: 'b', content: 'Repaired body' }, { id: 'c', content: 'Charlie' }]);
+  expect(await unsynced()).toEqual([]);
+});
+
+it('keeps received objects and shows the Mac preparation failure until the same reception completes', {
+  meta: { calibratedMs: 20000 }
+}, async () => {
+  host = await createJoiningMobile();
+  const { provider, db } = host;
+  await seedOversizedTopic(host);
+  // A setting this phone cannot store keeps reception open; the topic alone would be left out.
+  await seedSharedSetting(host.peer.database);
+  const blockSettings = `CREATE TRIGGER reject_setting BEFORE INSERT ON setting_records
+    WHEN NEW.key = 'search_aliases_document' BEGIN SELECT RAISE(ABORT, 'setting_rejected'); END`;
+  await db.run(blockSettings);
   const join = await approveJoin(host);
   expect(renderCard()).toBe('');
 
@@ -66,6 +113,7 @@ it('keeps received objects and shows the Mac preparation failure until the same 
   expect(renderCard()).not.toContain('Try again');
 
   await provider.send('seed', { id: 'b', content: 'Repaired body' });
+  await db.run('DROP TRIGGER reject_setting');
   await expect(runPendingCompanionSyncGroupAdoption()).resolves.toBe(true);
   expect(await loadSyncGroupLocalAdoption(db)).toBeNull();
   expect(await db.query("SELECT id FROM nodes WHERE id IN ('a','b','c') ORDER BY id"))

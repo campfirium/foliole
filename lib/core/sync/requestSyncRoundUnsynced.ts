@@ -3,6 +3,8 @@ import type { RequestSyncObjectFailureStage } from './requestSyncBatchContract.j
 import type { RequestSyncInventoryAnalysis } from './requestSyncInventoryAnalysis.js';
 import { syncUnsyncedCode, syncUnsyncedIdentity, type SyncUnsyncedFailure, type SyncUnsyncedUpdate } from './syncUnsyncedItems.js';
 
+export const SYNC_ITEM_UNREADY = 'sync_item_unready';
+
 /** Objects held back in this round, keyed by direction and identity. */
 export type RequestSyncRejections = Map<string, SyncUnsyncedFailure>;
 
@@ -25,7 +27,7 @@ export function requestSyncRoundUnsynced(analysis: RequestSyncInventoryAnalysis,
   const different = new Set(analysis.differences.map(syncUnsyncedIdentity));
   const failed = new Map<string, SyncUnsyncedFailure>();
   for (const [identity, entry] of analysis.unready) {
-    failed.set(identity, { objectType: entry.objectType, globalId: entry.globalId, code: 'sync_item_unready',
+    failed.set(identity, { objectType: entry.objectType, globalId: entry.globalId, code: SYNC_ITEM_UNREADY,
       side: entry.side === 'local' ? 'self' : 'peer', stage: 'inventory' });
   }
   for (const failure of rejected.values()) {

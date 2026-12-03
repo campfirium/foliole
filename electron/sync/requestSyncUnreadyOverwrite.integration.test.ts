@@ -7,7 +7,7 @@ import { expect, it } from 'vitest';
 
 import { createDesktopFramedSyncTwoProcessFixture } from './desktopFramedSyncTwoProcess.testSupport.js';
 
-it('keeps equal unready overwrite libraries pending without empty requests, then completes after repair', { meta: { calibratedMs: 60000 } }, async () => {
+it('finishes an overwrite whose only gap is equally unready on both sides, then completes after repair', { meta: { calibratedMs: 60000 } }, async () => {
   const fixture = await createDesktopFramedSyncTwoProcessFixture(undefined, true, true);
   const source = new Database(fixture.leftSnapshot.databasePath);
   const target = new Database(fixture.rightSnapshot.databasePath);
@@ -34,9 +34,13 @@ it('keeps equal unready overwrite libraries pending without empty requests, then
     for (const db of [source, target]) db.prepare(`UPDATE node_sync_versions SET body_text = NULL,
       snapshot_json = json_set(snapshot_json, '$.content', NULL) WHERE object_id = 'unready-overwrite'`).run();
     objectRequests = 0;
+    const metadata = (key: string) => target.prepare('SELECT value FROM sync_group_metadata WHERE key = ?').pluck().get(key);
     for (let pass = 0; pass < 3; pass++) {
+      // Receiving ends in the first pass; the round itself stays incomplete, so nothing claims the whole library.
       expect(await fixture.right.invoke('identity_restore_round', args)).toMatchObject({ complete: false });
-      expect(target.prepare("SELECT value FROM sync_group_metadata WHERE key = 'sync_group_overwrite_progress'").get()).toBeDefined();
+      expect(metadata('sync_group_overwrite_progress')).toBeUndefined();
+      expect(metadata('sync_group_coverage:t326-group') ?? '').not.toContain(fixture.leftSnapshot.deviceId);
+      expect(metadata(`sync_unsynced:${fixture.leftSnapshot.deviceId}`)).toContain('sync_item_unready');
     }
     expect(objectRequests).toBe(0);
     source.prepare(`UPDATE node_sync_versions SET body_text = 'Recoverable body',
@@ -44,7 +48,7 @@ it('keeps equal unready overwrite libraries pending without empty requests, then
     expect(await fixture.right.invoke('identity_restore_round', args)).toMatchObject({ complete: true });
     expect(objectRequests).toBeGreaterThan(0);
     expect(target.prepare("SELECT body_text FROM node_sync_versions WHERE object_id = 'unready-overwrite'").pluck().get()).toBe('Recoverable body');
-    expect(target.prepare("SELECT value FROM sync_group_metadata WHERE key = 'sync_group_overwrite_progress'").get()).toBeUndefined();
+    expect(metadata(`sync_unsynced:${fixture.leftSnapshot.deviceId}`)).toBeUndefined();
   } finally {
     await new Promise<void>(resolve => relay.close(() => resolve()));
     source.close(); target.close();

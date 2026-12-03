@@ -65,7 +65,7 @@ afterEach(async () => {
   vi.resetAllMocks();
 });
 
-it('resumes companion request restore after an object fails without erasing the accepted object', { meta: { calibratedMs: 30_000 } }, async () => {
+it('resumes companion request restore after a storage failure and finishes it without a refused object', { meta: { calibratedMs: 30_000 } }, async () => {
   fixture = await createDesktopFramedSyncTwoProcessFixture(undefined, true);
   const sqlite = new Database(fixture.leftSnapshot.databasePath);
   sqlite.exec('CREATE TABLE IF NOT EXISTS companion_meta (key TEXT PRIMARY KEY, value TEXT, updated_at TEXT)');
@@ -91,17 +91,23 @@ it('resumes companion request restore after an object fails without erasing the 
     proof_revision: 0, source_proof_revisions: {}, devices: [], removals: [], restore: { event, applied: true } }, true);
   const options = { restoreId: event.restore_id, framedPeer: { deviceId: fixture.rightSnapshot.deviceId,
     libraryEpoch: event.restore_id, protocolVersion: CURRENT_SYNC_PROTOCOL_DESCRIPTOR.version } };
-  bridge.sqlite.exec(`CREATE TRIGGER reject_second BEFORE INSERT ON nodes
-    WHEN NEW.id = 't326-b' BEGIN SELECT RAISE(ABORT, 'second_object_failed'); END`);
-  const partial = await syncCompanionIdentityObjects(fixture.rightSnapshot.origin, options);
-  expect(partial).toMatchObject({ madeDatabaseProgress: true, remainingStructureChangeCount: 1 });
+  const failSecond = (message: string) => bridge!.sqlite.exec(`DROP TRIGGER IF EXISTS reject_second;
+    CREATE TRIGGER reject_second BEFORE INSERT ON nodes
+    WHEN NEW.id = 't326-b' BEGIN SELECT RAISE(ABORT, '${message}'); END`);
+  failSecond('database or disk is full');
+  await expect(syncCompanionIdentityObjects(fixture.rightSnapshot.origin, options)).rejects.toThrow('database or disk is full');
   expect(await loadSyncGroupOverwriteProgress(bridge.db)).not.toBeNull();
+  failSecond('second_object_failed');
+  const partial = await syncCompanionIdentityObjects(fixture.rightSnapshot.origin, options);
+  expect(partial).toMatchObject({ remainingStructureChangeCount: 1 });
+  expect(await loadSyncGroupOverwriteProgress(bridge.db)).toBeNull();
   expect(await bridge.db.query("SELECT id, content FROM nodes WHERE id IN ('t326-a', 't326-b', 't326-old')"))
     .toEqual([{ id: 't326-a', content: 'First restored body' }]);
   bridge.sqlite.exec(`DROP TRIGGER reject_second;
     CREATE TRIGGER reject_reset BEFORE DELETE ON nodes WHEN OLD.id = 't326-a'
     BEGIN SELECT RAISE(ABORT, 'received_object_erased'); END`);
-  const result = await syncCompanionIdentityObjects(fixture.rightSnapshot.origin, options);
+  // The restore is applied, so the next run no longer carries its ID.
+  const result = await syncCompanionIdentityObjects(fixture.rightSnapshot.origin, { framedPeer: options.framedPeer });
   expect(result.remainingStructureChangeCount).toBe(0);
   expect(await loadSyncGroupOverwriteProgress(bridge.db)).toBeNull();
   expect((await loadLatestSyncGroupRestoreEvent(bridge.db, event.group_id))?.applied).toBe(true);

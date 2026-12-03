@@ -1,12 +1,15 @@
+import type { DbPort } from './dbPort.js';
 import { FRAMED_SYNC_PROTOCOL_VERSION } from './framedSyncContract.js';
-import { compareFramedSyncDatabaseInventories, unreadyFramedSyncDatabaseObjectCount } from './framedSyncDatabaseDifference.js';
+import { compareFramedSyncDatabaseInventories } from './framedSyncDatabaseDifference.js';
 import { readFramedSyncOverwriteInventory } from './framedSyncInventoryRead.js';
-import { pendingFramedSyncOverwriteDifferences } from './framedSyncOverwriteCompletion.js';
 import { orderAdoptionPulls } from './requestSyncAdoptionOrder.js';
 import { deliverRequestSyncDatabaseDifferences, type RequestSyncDatabaseRoundPort } from './requestSyncDatabaseRound.js';
+import { analyzeRequestSyncInventories } from './requestSyncInventoryAnalysis.js';
 import type { RequestSyncDatabaseHost } from './requestSyncObjectEndpoint.js';
+import { holdBackUnreadyNodes, overwriteGaps } from './requestSyncOverwriteGaps.js';
 import { requestSyncPerformance } from './requestSyncPerformance.js';
-import { coverAdoptedSyncGroupLibrary } from './syncGroupCoverageStore.js';
+import { requestSyncRoundUnsynced, type RequestSyncRejections } from './requestSyncRoundUnsynced.js';
+import { coverAdoptedSyncGroupLibrary, staysCurrentWithoutSyncGroupCoverage } from './syncGroupCoverageStore.js';
 import { finishSyncGroupLocalAdoption, loadSyncGroupLocalAdoption, SYNC_GROUP_LOCAL_ADOPTION_KEY } from './syncGroupLocalAdoption.js';
 import { assertSyncGroupOverwriteInbound, finishSyncGroupOverwriteProgress,
   type SyncGroupOverwriteProgress } from './syncGroupOverwriteProgress.js';
@@ -28,37 +31,48 @@ export async function runRequestSyncOverwriteRound(host: RequestSyncDatabaseHost
   const differences = compareFramedSyncDatabaseInventories(inventories)
     .filter(difference => difference.direction === 'remote_to_local');
   // Recovery dependencies are also restricted to the chosen source.
-  const delivery = isAdoption ? { ...port, pullTargetMs: FIRST_ADOPTION_PULL_TARGET_MS } : port;
-  const round = await deliverRequestSyncDatabaseDifferences(delivery,
-    { local: [], remote: inventories.remote }, isAdoption ? orderAdoptionPulls(differences) : differences, signal);
+  const delivery = { ...port, transferObjects: holdBackUnreadyNodes(port.transferObjects),
+    ...(isAdoption ? { pullTargetMs: FIRST_ADOPTION_PULL_TARGET_MS } : {}) };
+  const rejected: RequestSyncRejections = new Map();
+  const round = { rejected, ...await deliverRequestSyncDatabaseDifferences(delivery, { local: [], remote: inventories.remote },
+    isAdoption ? orderAdoptionPulls(differences) : differences, signal, undefined, rejected) };
   const confirmed = await port.exchangeInventory();
   const transferred = round.delivered.length;
-  const pending = (confirmed.inventoryDeferred ?? 0) + Math.max(round.deferred.length, unreadyFramedSyncDatabaseObjectCount(confirmed),
-    pendingFramedSyncOverwriteDifferences({ ...confirmed, deliveredDifferences: round.delivered }).length);
-  const madeProgress = pending < differences.length;
-  if (pending) return { complete: false, pending, transferred, madeProgress };
-  const complete = await host.write(db => db.transaction(async tx => {
+  const gaps = overwriteGaps(confirmed, round);
+  const madeProgress = gaps.pending < differences.length;
+  if (!gaps.releasable) return { complete: false, pending: gaps.pending, transferred, madeProgress };
+  const finished = await host.write(db => db.transaction(async tx => {
     signal?.throwIfAborted();
     const local = await readFramedSyncOverwriteInventory(tx, context);
-    if (unreadyFramedSyncDatabaseObjectCount({ local, remote: confirmed.remote }) ||
-      pendingFramedSyncOverwriteDifferences({ local, remote: confirmed.remote,
-      deliveredDifferences: round.delivered }).length) return false;
-    const adoption = await loadSyncGroupLocalAdoption(tx);
-    const [begun] = await tx.query<{ updated_at: string }>('SELECT updated_at FROM sync_group_metadata WHERE key = ?',
-      [SYNC_GROUP_LOCAL_ADOPTION_KEY]);
-    await finishSyncGroupOverwriteProgress(tx, progress);
-    if (adoption) {
-      await finishSyncGroupLocalAdoption(tx, adoption);
-      if (begun) await coverAdoptedSyncGroupLibrary(tx, { groupId: adoption.groupId,
-        providerDeviceId: adoption.providerDeviceId, startedAt: begun.updated_at });
-    } else {
-      const restore = await loadLatestSyncGroupRestoreEvent(tx, progress.groupId);
-      if (!restore || restore.event.restore_id !== progress.overwriteId) throw new Error('framed_sync_restore_state_invalid');
-      await markSyncGroupRestoreApplied(tx, restore.event);
-    }
+    const remaining = overwriteGaps({ local, remote: confirmed.remote }, round);
+    if (!remaining.releasable) return null;
+    if (remaining.pending && !await staysCurrentWithoutSyncGroupCoverage(tx, progress.groupId)) return null;
+    await finishOverwrite(tx, progress, remaining.pending === 0);
     signal?.throwIfAborted();
-    return true;
+    return { local, pending: remaining.pending };
   }));
-  if (complete && isAdoption) requestSyncPerformance?.markAdoption('adoption_committed');
-  return { complete, pending: complete ? 0 : 1, transferred, madeProgress };
+  if (!finished) return { complete: false, pending: Math.max(gaps.pending, 1), transferred, madeProgress };
+  if (isAdoption) requestSyncPerformance?.markAdoption('adoption_committed');
+  if (!finished.pending) return { complete: true, pending: 0, transferred, madeProgress };
+  await port.recordUnsynced?.(requestSyncRoundUnsynced(
+    analyzeRequestSyncInventories({ local: finished.local, remote: confirmed.remote }), rejected));
+  // Complete with `pending` left: receiving is over, and ordinary rounds keep trying for the rest.
+  return { complete: true, pending: finished.pending, transferred, madeProgress, onlyRejectedObjectsPending: true as const };
+}
+
+/** Coverage claims the whole source library, so it only moves when nothing was left out. */
+async function finishOverwrite(tx: DbPort, progress: SyncGroupOverwriteProgress, whole: boolean) {
+  const adoption = await loadSyncGroupLocalAdoption(tx);
+  const [begun] = await tx.query<{ updated_at: string }>('SELECT updated_at FROM sync_group_metadata WHERE key = ?',
+    [SYNC_GROUP_LOCAL_ADOPTION_KEY]);
+  await finishSyncGroupOverwriteProgress(tx, progress);
+  if (adoption) {
+    await finishSyncGroupLocalAdoption(tx, adoption);
+    if (begun && whole) await coverAdoptedSyncGroupLibrary(tx, { groupId: adoption.groupId,
+      providerDeviceId: adoption.providerDeviceId, startedAt: begun.updated_at });
+    return;
+  }
+  const restore = await loadLatestSyncGroupRestoreEvent(tx, progress.groupId);
+  if (!restore || restore.event.restore_id !== progress.overwriteId) throw new Error('framed_sync_restore_state_invalid');
+  await markSyncGroupRestoreApplied(tx, restore.event);
 }

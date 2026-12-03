@@ -130,6 +130,7 @@ export function overwriteProgressRow(databasePath: string) {
   } finally { sqlite.close(); }
 }
 
+/** A storage failure of this device. A topic refused for its own sake would be left out and end the overwrite. */
 export function installObjectCommitFailure(databasePath: string, rejectAfterObjects = 0) {
   if (!Number.isSafeInteger(rejectAfterObjects) || rejectAfterObjects < 0) throw new Error('fixture_object_threshold_invalid');
   const sqlite = new Database(databasePath);
@@ -137,7 +138,7 @@ export function installObjectCommitFailure(databasePath: string, rejectAfterObje
     sqlite.exec(`CREATE TRIGGER reject_identity_restore_object BEFORE INSERT ON nodes
       WHEN NEW.id <> 'special-inbox' AND NOT EXISTS (SELECT 1 FROM nodes WHERE id = NEW.id)
         AND (SELECT count(*) FROM nodes WHERE id <> 'special-inbox' AND current_version_id IS NOT NULL) >= ${rejectAfterObjects}
-      BEGIN SELECT RAISE(ABORT, 'identity_restore_object_rejected'); END`);
+      BEGIN SELECT RAISE(ABORT, 'database or disk is full'); END`);
   } finally { sqlite.close(); }
 }
 

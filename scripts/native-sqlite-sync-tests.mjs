@@ -115,6 +115,7 @@ export const controlledSyncSqliteTests = [
   'electron/database/requestSyncStateDependencies.integration.test.ts',
   'electron/database/requestSyncNodeApplyContracts.integration.test.ts',
   'electron/database/requestSyncAdoptionCompletion.integration.test.ts',
+  'electron/database/requestSyncOverwriteGaps.integration.test.ts',
   'electron/database/requestSyncReading.integration.test.ts',
   'scripts/ios/ios-hosted-request-resources.test.mjs',
   'electron/database/legacySyncRetirement.integration.test.ts',

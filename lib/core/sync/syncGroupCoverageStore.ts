@@ -3,6 +3,7 @@ import {
   emptySyncGroupCoverage,
   isSyncGroupCoveragePayload,
   isSyncGroupMemberExpired,
+  SYNC_GROUP_MEMBER_EXPIRY_MS,
   mergeSyncGroupCoverage,
   syncGroupCoverageLine,
   type SyncGroupCoveragePayload
@@ -97,6 +98,20 @@ export async function loadSyncGroupLocalExpiry(db: DbPort, groupId: string) {
   const members = await db.query<SyncGroupMemberRow>(SYNC_GROUP_ACTIVE_MEMBERS_SQL, [groupId]);
   const member = members.find(row => row.device_identity_key === local?.local_device_identity_key);
   return !isSyncGroupMemberCurrent(await loadSyncGroupCoverage(db, groupId), undefined, member);
+}
+
+/**
+ * Whether this device may finish an overwrite without coverage. Until a full round completes only its joining time
+ * dates it, so a long-standing member of a larger group would at once count as expired and could not sync at all.
+ */
+export async function staysCurrentWithoutSyncGroupCoverage(db: DbPort, groupId: string, now = Date.now()) {
+  // Expiry compares with rounds between two other members, including those of a member that has left since.
+  const members = await db.query<SyncGroupMemberRow>(
+    'SELECT device_identity_key, joined_at FROM sync_group_devices WHERE group_id = ?', [groupId]);
+  if (members.length < 3) return true;
+  const [local] = await db.query<{ local_device_identity_key: string }>(SYNC_GROUP_LOCAL_MEMBER_SQL, [groupId]);
+  const own = members.find(row => row.device_identity_key === local?.local_device_identity_key);
+  return Boolean(own) && now - Date.parse(own!.joined_at) < SYNC_GROUP_MEMBER_EXPIRY_MS;
 }
 
 /**

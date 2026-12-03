@@ -110,7 +110,7 @@ it('keeps the rest of a batch when one received object cannot be applied', { met
   const received = receivedIds(adoption);
   expect(received).not.toContain('t326-complete-00007');
   expect(received).toHaveLength(NODES - 1);
-  expect(await loadSyncGroupLocalAdoption(adoption.db)).not.toBeNull();
+  expect(await loadSyncGroupLocalAdoption(adoption.db)).toBeNull();
   adoption.sqlite.exec('DROP TRIGGER reject_received_note');
   await adoption.restart();
   await adoption.sync();

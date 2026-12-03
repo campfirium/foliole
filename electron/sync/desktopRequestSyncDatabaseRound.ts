@@ -100,6 +100,11 @@ async function runPreparedRound(host: import('../../lib/core/sync/requestSyncObj
     receiverLibraryEpoch: context.initiatorLibraryEpoch };
   return withDesktopForegroundTimeMaintenance(async () => {
     await prepareDesktopRequestSyncOverwrite(host, progress, input.restoreId);
-    return runRequestSyncOverwriteRound(host, progress, port, input.signal);
+    return wholeRound(await runRequestSyncOverwriteRound(host, progress, port, input.signal));
   }, async () => !await host.readSnapshot(loadSyncGroupOverwriteProgress));
+}
+
+/** Receiving may end with items left out; such a round must not count as holding everything the peer has. */
+function wholeRound<T extends { complete: boolean; pending: number }>(result: T) {
+  return { ...result, complete: result.complete && result.pending === 0 };
 }

@@ -7,7 +7,7 @@ import { expect, it } from 'vitest';
 import { createDesktopFramedSyncTwoProcessFixture } from './desktopFramedSyncTwoProcess.testSupport.js';
 import { overwriteProgressRow } from './desktopFramedSyncVerifiedRestoreTwoProcess.testSupport.js';
 
-it.each(['restore', 'adoption'] as const)('resumes production %s after an object fails and the receiver restarts', async mode => {
+it.each(['restore', 'adoption'] as const)('finishes production %s without a refused object and receives it after a restart', async mode => {
   const fixture = await createDesktopFramedSyncTwoProcessFixture(undefined, true, true);
   let passed = false;
   try {
@@ -26,11 +26,9 @@ it.each(['restore', 'adoption'] as const)('resumes production %s after an object
       BEFORE INSERT ON nodes WHEN NEW.id = 'b' BEGIN SELECT RAISE(ABORT, 'second_object_failed'); END`));
     await expect(fixture.right.invoke('round', request)).resolves.toMatchObject({ complete: false });
     expect(bodies(fixture.rightSnapshot.databasePath)).toEqual([{ id: 'a', parent_id: null, content: 'First complete body' }]);
-    const progress = overwriteProgressRow(fixture.rightSnapshot.databasePath);
-    expect(progress).toBeDefined();
+    expect(overwriteProgressRow(fixture.rightSnapshot.databasePath)).toBeUndefined();
     withDb(fixture.rightSnapshot.databasePath, db => db.exec('DROP TRIGGER reject_second_object'));
     await fixture.restartRight();
-    expect(overwriteProgressRow(fixture.rightSnapshot.databasePath)).toEqual(progress);
     expect(await fixture.right.invoke('round', request)).toMatchObject({ complete: true });
     expect(bodies(fixture.rightSnapshot.databasePath)).toEqual([
       { id: 'a', parent_id: null, content: 'First complete body' }, { id: 'b', parent_id: 'a', content: 'Second complete body' }
