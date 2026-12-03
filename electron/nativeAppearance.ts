@@ -31,9 +31,9 @@ function installAppearanceListener() {
       'AppleInterfaceThemeChangedNotification',
       broadcastSystemColorMode
     );
-  } else {
-    nativeTheme.on('updated', broadcastSystemColorMode);
   }
+  // On macOS the user default can still hold the previous style when the system notification arrives.
+  nativeTheme.on('updated', broadcastSystemColorMode);
   appearanceListenerInstalled = true;
 }
 

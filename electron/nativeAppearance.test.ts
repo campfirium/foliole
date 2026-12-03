@@ -4,6 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 let appleInterfaceStyle: string | undefined;
 let appearanceNotification: (() => void) | undefined;
+let nativeThemeUpdated: (() => void) | undefined;
 let nativeShouldUseDarkColors = false;
 const send = vi.fn();
 
@@ -13,7 +14,7 @@ vi.mock('electron', () => ({
   },
   nativeTheme: {
     on: vi.fn((_name: string, callback: () => void) => {
-      appearanceNotification = callback;
+      nativeThemeUpdated = callback;
     }),
     get shouldUseDarkColors() {
       return nativeShouldUseDarkColors;
@@ -47,4 +48,15 @@ it('reads host appearance and broadcasts later system changes', () => {
   appearanceNotification?.();
 
   expect(send).toHaveBeenCalledWith('foliole:system-color-mode-changed', 'light');
+});
+
+it('broadcasts again when the native theme settles after a stale system notification', () => {
+  appleInterfaceStyle = undefined;
+  loadSystemColorMode();
+  appearanceNotification?.();
+
+  appleInterfaceStyle = 'Dark';
+  nativeThemeUpdated?.();
+
+  expect(send).toHaveBeenLastCalledWith('foliole:system-color-mode-changed', 'dark');
 });

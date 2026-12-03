@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 
-import { subscribeRuntimeSystemColorMode } from '../../../shared/platform/runtime/systemColorMode';
+import { loadRuntimeSystemColorMode, subscribeRuntimeSystemColorMode } from '../../../shared/platform/runtime/systemColorMode';
 import { applySelectionToolbarOpacityPercent } from '../../editor/model/selectionToolbarSettings';
 import { getImageFocusTransparencyPercent } from '../model/appearanceReadingModeSettings';
 import {
@@ -145,7 +145,17 @@ function useResolvedBaseColorEffect(state: ReturnType<typeof useAppearanceStateV
       return undefined;
     }
     const unsubscribe = subscribeRuntimeSystemColorMode(updateResolvedMode);
-    if (unsubscribe) return unsubscribe;
+    if (unsubscribe) {
+      let active = true;
+      // The cached system mode goes stale while an explicit mode leaves it unsubscribed.
+      void loadRuntimeSystemColorMode().then(() => {
+        if (active) updateResolvedMode();
+      });
+      return () => {
+        active = false;
+        unsubscribe();
+      };
+    }
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     mediaQuery.addEventListener('change', updateResolvedMode);
