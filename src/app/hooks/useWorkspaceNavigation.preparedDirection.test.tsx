@@ -1,7 +1,9 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import { installTopicImagePreparer } from '../../shared/lib/documents/topicImagePreparation';
 import { getRuntimeInvoke } from '../../shared/platform/runtimeInvoke';
+import { loadWorkspaceNodeDocument } from '../../store/workspaceNodeDocumentLoader';
 import { resetWorkspaceNodeDocumentPrefetchForTest } from '../../store/workspaceNodeDocumentPrefetch';
 import { isNodeDocumentLoaded } from '../../store/workspaceRendererBoundary';
 import { useWorkspaceStore } from '../../store/workspaceStore';
@@ -51,7 +53,10 @@ beforeEach(() => {
   resetWorkspaceNavigationTestState();
 });
 
-afterEach(() => { vi.useRealTimers(); });
+afterEach(() => {
+  installTopicImagePreparer(null);
+  vi.useRealTimers();
+});
 
 it('keeps the current topic on screen until the body behind Back is ready', async () => {
   const { navigation, reads } = setup();
@@ -95,4 +100,37 @@ it('drops a waiting Back when the user opens another topic', async () => {
   reads.get('second')!();
   await settle(1000);
   expect(active()).toBe('first');
+});
+
+it.each(['Back', 'a list click'])('waits for the first images of the topic behind %s', async (entry) => {
+  let releaseImages = () => {};
+  installTopicImagePreparer(() => new Promise<void>((resolve) => { releaseImages = resolve; }));
+  const { navigation, reads } = setup();
+  if (entry === 'Back') navigation.handleGoBack();
+  else navigation.handleSelectNode('second');
+  await settle();
+  reads.get('second')!();
+  await settle(50);
+  expect(active()).toBe('current');
+
+  releaseImages();
+  await settle();
+  expect(active()).toBe('second');
+});
+
+it.each(['Back', 'a list click'])('keeps a body that was read ahead of time when opening it with %s', async (entry) => {
+  const prepareImages = vi.fn(async () => {});
+  installTopicImagePreparer(prepareImages);
+  const { navigation, reads } = setup();
+  const readAhead = loadWorkspaceNodeDocument('second', {});
+  await settle();
+  reads.get('second')!();
+  await readAhead;
+
+  if (entry === 'Back') navigation.handleGoBack();
+  else navigation.handleSelectNode('second');
+  await settle();
+  expect(prepareImages).toHaveBeenCalledWith('second body');
+  expect(active()).toBe('second');
+  expect(isNodeDocumentLoaded(useWorkspaceStore.getState().nodesById.second)).toBe(true);
 });

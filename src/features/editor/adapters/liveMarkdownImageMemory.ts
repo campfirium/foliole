@@ -17,7 +17,11 @@ export function readRememberedImage(key: string) {
 
 export function rememberImage(key: string, widget: HTMLElement, resourceUrl: string) {
   const image = widget.querySelector<HTMLImageElement>('.cm-md-image-element');
-  if (!image?.naturalWidth || !image.naturalHeight) return;
+  if (image) rememberImageSize(key, image, resourceUrl);
+}
+
+export function rememberImageSize(key: string, image: HTMLImageElement, resourceUrl: string) {
+  if (!image.naturalWidth || !image.naturalHeight) return;
   rememberedImages.set(key, {
     resourceUrl,
     size: { height: image.naturalHeight, width: image.naturalWidth }

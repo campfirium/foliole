@@ -1,4 +1,5 @@
 import { waitForPreparedBody } from '../shared/lib/documents/preparedBodyWait';
+import { prepareTopicImages } from '../shared/lib/documents/topicImagePreparation';
 import { patchWorkspaceRecord } from '../shared/workspaceRecordPatch';
 
 import { isNodeDocumentLoaded, mergeWorkspaceNodeDocument, type WorkspaceNodeDocument } from './workspaceRendererBoundary';
@@ -26,7 +27,10 @@ export async function loadFlowTargetDocument(nodesById: WorkspaceState['nodesByI
   const node = nodeId ? nodesById[nodeId] : undefined;
   if (!node || isNodeDocumentLoaded(node)) return null;
   let target: FlowTargetDocument | null = null;
-  await waitForPreparedBody(readFlowTargetDocument(node.id).then((loaded) => { target = loaded; }, () => undefined));
+  await waitForPreparedBody(readFlowTargetDocument(node.id).then((loaded) => {
+    target = loaded;
+    return prepareTopicImages(loaded?.document.content);
+  }, () => undefined));
   return target as FlowTargetDocument | null;
 }
 

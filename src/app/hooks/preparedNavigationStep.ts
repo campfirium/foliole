@@ -3,8 +3,7 @@ import { hasWorkspaceRuntimeRepository } from '../../shared/platform/workspaceRu
 import { isNodeDocumentLoaded } from '../../store/workspaceRendererBoundary';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
-import { loadDesktopNodeDocument } from './desktopNodeDocumentLoad';
-import { createPreparedLoadOptions } from './usePreparedNodeSelectionActions';
+import { loadPreparedTopic } from './usePreparedNodeSelectionActions';
 
 interface WaitingStep {
   finished: Promise<void>;
@@ -34,8 +33,7 @@ export async function runAfterPreparedBody(nodeId: string, isCurrent: () => bool
   const step: WaitingStep = { finished: new Promise<void>((resolve) => { finish = resolve; }), release };
   waitingStep = step;
   try {
-    const load = loadDesktopNodeDocument(nodeId, createPreparedLoadOptions(nodeId, isCurrent), isCurrent);
-    await waitForPreparedBody(Promise.race([load, released]));
+    await waitForPreparedBody(Promise.race([loadPreparedTopic(nodeId, isCurrent), released]));
     if (isCurrent()) await move();
   } finally {
     if (waitingStep === step) waitingStep = null;

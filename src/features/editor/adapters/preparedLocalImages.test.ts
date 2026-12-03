@@ -8,8 +8,9 @@ vi.mock('../../../shared/platform/runtimeInvoke', () => ({
     ({ status: 'ready', resource_url: `foliole-asset://attachment/${args.storage_key}`, mime_type: 'image/png' }))
 }));
 
+import { forgetImage } from './liveMarkdownImageMemory';
 import { createMarkdownImageWidgetDom } from './liveMarkdownImages';
-import { prepareLocalImages } from './preparedLocalImages';
+import { prepareLocalImages, prepareOpeningTopicImages } from './preparedLocalImages';
 
 const markdown = `![Cover](${TEST_ATTACHMENT_ASSET_URL})`;
 const change = { from: 0, to: 0, insert: markdown };
@@ -20,6 +21,8 @@ function createWidget() {
 
 afterEach(() => {
   delete (HTMLImageElement.prototype as Partial<HTMLImageElement>).decode;
+  vi.restoreAllMocks();
+  forgetImage(TEST_ATTACHMENT_ASSET_URL);
 });
 
 it('mounts the decoded local image as soon as the replacing widget is created', async () => {
@@ -46,4 +49,31 @@ it('drops a prepared image that no widget took and keeps the normal flow after a
   await prepareLocalImages([change]);
 
   expect(createWidget().querySelector('img')).toBeNull();
+});
+
+function mockImageSize() {
+  vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(800);
+  vi.spyOn(HTMLImageElement.prototype, 'naturalHeight', 'get').mockReturnValue(400);
+}
+
+it('gives an opening topic its decoded image at full size on the first mount', async () => {
+  mockImageSize();
+  const decoded: HTMLImageElement[] = [];
+  HTMLImageElement.prototype.decode = function decode(this: HTMLImageElement) {
+    decoded.push(this);
+    return Promise.resolve();
+  };
+  await prepareOpeningTopicImages(`Intro\n\n${markdown}\n\nText below`);
+
+  const widget = createWidget();
+  expect(widget.querySelector('img')).toBe(decoded[0]);
+  expect(widget.querySelector<HTMLElement>('.cm-md-image-surface')?.style.aspectRatio).toBe('800 / 400');
+});
+
+it('stops waiting for a slow image but still reserves its known size', async () => {
+  mockImageSize();
+  HTMLImageElement.prototype.decode = () => new Promise(() => {});
+  await prepareOpeningTopicImages(markdown);
+
+  expect(createWidget().querySelector<HTMLElement>('.cm-md-image-surface')?.style.aspectRatio).toBe('800 / 400');
 });

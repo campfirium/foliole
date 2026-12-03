@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { waitForPreparedBody } from '../../shared/lib/documents/preparedBodyWait';
+import { prepareTopicImages } from '../../shared/lib/documents/topicImagePreparation';
 import {
   markNodeDocumentLoadResolved,
   markNodeDocumentLoadStarted,
@@ -17,7 +18,7 @@ import { loadDesktopNodeDocument } from './desktopNodeDocumentLoad';
 import { isNavigationGenerationCurrent, nextNavigationGeneration } from './navigationRequestGeneration';
 
 // The target is not active yet, so without keepWarm the renderer boundary would drop its body again.
-export function createPreparedLoadOptions(nodeId: string, isCurrent: () => boolean) {
+function createPreparedLoadOptions(nodeId: string, isCurrent: () => boolean) {
   return {
     keepWarm: true,
     onDocumentMerged: (document: { content: string }) => {
@@ -30,6 +31,11 @@ export function createPreparedLoadOptions(nodeId: string, isCurrent: () => boole
       if (isCurrent()) markNodeDocumentLoadStarted(nodeId);
     }
   };
+}
+
+export async function loadPreparedTopic(nodeId: string, isCurrent: () => boolean) {
+  await loadDesktopNodeDocument(nodeId, createPreparedLoadOptions(nodeId, isCurrent), isCurrent);
+  if (isCurrent()) await prepareTopicImages(useWorkspaceStore.getState().nodesById[nodeId]?.content);
 }
 
 export function usePreparedOpenNodeAction(
@@ -74,7 +80,7 @@ export function usePreparedOpenNodeAction(
       void flushPendingEditorDraftImmediately();
       const isCurrent = () => isNavigationGenerationCurrent(requestToken)
         && useWorkspaceStore.getState().activeNodeId === sourceNodeId;
-      await waitForPreparedBody(loadDesktopNodeDocument(nodeId, createPreparedLoadOptions(nodeId, isCurrent), isCurrent));
+      await waitForPreparedBody(loadPreparedTopic(nodeId, isCurrent));
       if (!isCurrent()) return;
       // Typing may have continued in the old note while the body loaded.
       flushDraft();

@@ -15,7 +15,7 @@ import {
 } from './workspaceNodeDocumentLoader';
 import type { WorkspaceNodeDocument } from './workspaceRendererBoundary';
 import { isNodeDocumentLoaded, mergeWorkspaceNodeDocument } from './workspaceRendererBoundary';
-import { RECENT_RENDERER_BOUNDARY_NODE_LIMIT } from './workspaceRendererBoundaryKeepNodeIds';
+import { keepRendererBoundaryNodeWarm, RECENT_RENDERER_BOUNDARY_NODE_LIMIT } from './workspaceRendererBoundaryKeepNodeIds';
 import { reconcileReviewSession } from './workspaceReviewSessionSync';
 import type { WorkspaceState } from './workspaceStore';
 import { useWorkspaceStore } from './workspaceStore';
@@ -59,12 +59,7 @@ function mergePreparedNodeDocument(
         [nodeId]: mergeWorkspaceNodeDocument(nextNode, document)
       }),
       ...(options.keepWarm
-        ? {
-            rendererBoundaryKeepNodeIds: [
-              nodeId,
-              ...state.rendererBoundaryKeepNodeIds.filter((keepNodeId) => keepNodeId !== nodeId)
-            ].slice(0, RECENT_RENDERER_BOUNDARY_NODE_LIMIT)
-          }
+        ? { rendererBoundaryKeepNodeIds: keepRendererBoundaryNodeWarm(state.rendererBoundaryKeepNodeIds, nodeId) }
         : {})
     };
   });

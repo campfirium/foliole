@@ -37,6 +37,7 @@ import { closeDatabaseConnection, openDatabaseConnection } from '../../electron/
 import { initializeDatabase } from '../../electron/database/migrate';
 import { upsertNodeSnapshot } from '../../electron/database/nodeMutations';
 import { createLocalReviewSchedulerAdapter } from '../features/review/model/localReviewSchedulerAdapter';
+import { installTopicImagePreparer } from '../shared/lib/documents/topicImagePreparation';
 
 import { resetWorkspaceNodeDocumentPrefetchForTest } from './workspaceNodeDocumentPrefetch';
 import { isNodeDocumentLoaded } from './workspaceRendererBoundary';
@@ -54,6 +55,7 @@ beforeEach(async () => {
   bodyGate = Promise.resolve();
 });
 afterEach(async () => {
+  installTopicImagePreparer(null);
   releaseBody();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { recursive: true, force: true });
@@ -143,5 +145,31 @@ it('enters Flow only once its first body is ready', async () => {
   expect(await entering).toBeTruthy();
   switches.stop();
   expect(useWorkspaceStore.getState().activeNodeId).toBe(current);
+  expect(switches.loadedAtSwitch).toEqual([true]);
+});
+
+it('keeps the current topic until the first images of the next one are ready', async () => {
+  const { current, next } = await startFlow('topic');
+  await unloadAndHoldBody(next);
+  releaseBody();
+  let releaseImages = () => {};
+  const prepare = vi.fn(() => new Promise<void>(resolve => { releaseImages = resolve; }));
+  installTopicImagePreparer(prepare);
+  const advancing = advance.topic();
+  await vi.waitFor(() => expect(prepare).toHaveBeenCalledWith(`${next} body`));
+  expect(useWorkspaceStore.getState().activeNodeId).toBe(current);
+  releaseImages();
+  expect(await advancing).toBe(true);
+  expect(useWorkspaceStore.getState().activeNodeId).toBe(next);
+});
+
+it('shows the loaded body after the wait limit even when images never finish', async () => {
+  const { next } = await startFlow('topic');
+  await unloadAndHoldBody(next);
+  releaseBody();
+  installTopicImagePreparer(() => new Promise(() => {}));
+  const switches = recordSwitches();
+  expect(await advance.topic()).toBe(true);
+  switches.stop();
   expect(switches.loadedAtSwitch).toEqual([true]);
 });

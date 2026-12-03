@@ -4,6 +4,10 @@ import type { WorkspaceState } from './workspaceStore';
 
 export const RECENT_RENDERER_BOUNDARY_NODE_LIMIT = 2;
 
+export function keepRendererBoundaryNodeWarm(keepNodeIds: string[], nodeId: string) {
+  return [nodeId, ...keepNodeIds.filter((keepNodeId) => keepNodeId !== nodeId)].slice(0, RECENT_RENDERER_BOUNDARY_NODE_LIMIT);
+}
+
 export function resolveRendererBoundaryKeepNodeIds(
   state: WorkspaceState | Partial<WorkspaceState>,
   currentState: WorkspaceState

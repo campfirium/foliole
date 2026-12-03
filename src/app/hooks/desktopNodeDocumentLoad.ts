@@ -6,6 +6,7 @@ import { isWorkspaceNodeDocumentResultCurrent } from '../../store/workspaceNodeD
 import { ensureWorkspaceNodeDocumentReady } from '../../store/workspaceNodePreparation';
 import { hasPendingNodeSync } from '../../store/workspacePendingNodeSync';
 import { isNodeDocumentLoaded, mergeWorkspaceNodeDocument } from '../../store/workspaceRendererBoundary';
+import { keepRendererBoundaryNodeWarm } from '../../store/workspaceRendererBoundaryKeepNodeIds';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
 function canShowReadFailure(node: Node | undefined, baseline: Node | undefined, allowMetadataChange = false) {
@@ -33,9 +34,12 @@ async function loadDesktopNodeDocumentAttempt(
       if (!isCurrent() || !node || isNodeDocumentLoaded(node)
         || !isWorkspaceNodeDocumentResultCurrent(nodeId, cachedDocument)) return state;
       restored = true;
-      return { nodesById: patchWorkspaceRecord(state.nodesById, {
-        [nodeId]: mergeWorkspaceNodeDocument(node, cachedDocument)
-      }) };
+      return {
+        nodesById: patchWorkspaceRecord(state.nodesById, { [nodeId]: mergeWorkspaceNodeDocument(node, cachedDocument) }),
+        ...(options.keepWarm
+          ? { rendererBoundaryKeepNodeIds: keepRendererBoundaryNodeWarm(state.rendererBoundaryKeepNodeIds, nodeId) }
+          : {})
+      };
     });
     if (restored) {
       options.onDocumentMerged?.(cachedDocument);
