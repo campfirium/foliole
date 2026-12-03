@@ -45,6 +45,8 @@ export const EN_COMPANION_READING_TRANSLATIONS = {
   'companion.index.addSources': 'Add {count} sources',
   'companion.index.removeSources': 'Remove {count} sources',
   'companion.workspace.failure.relearn': 'Could not relearn the selected Topics.',
+  'companion.workspace.dismissEntireTopic': 'Dismiss entire topic',
+  'companion.workspace.dismissEntireTopicDescription': 'This dismisses the entire topic, including all its chapters and extracts. Everything stays in the library.',
   'companion.workspace.failure.dismissTopic': 'Could not dismiss this Topic.',
   'companion.workspace.savedRefreshError': 'Saved. Refresh to show the change.',
 
@@ -83,6 +85,8 @@ export const EN_COMPANION_READING_TRANSLATIONS = {
   'companion.reading.readNextTopic': 'Read & Next Topic',
   'companion.reading.dismissNextTopic': 'Dismiss & Next Topic',
   'companion.reading.nextTopicError': 'Finish or retry the current change before continuing.',
+  'companion.reading.pageEdge.start': 'Start of content',
+  'companion.reading.pageEdge.end': 'End of content',
   'companion.reading.editTopic': 'Edit topic',
   'companion.reading.cancelEditing': 'Cancel',
   'companion.reading.editContent': 'Edit content',

@@ -16,7 +16,7 @@ import type { CompanionEditHistoryActionsProps } from './CompanionEditHistoryAct
 import { findCompanionClozeTarget } from './companionExistingHighlightActions';
 import type { CompanionHighlightRangeHandler } from './companionHighlightRangePersistence';
 import { ImmersiveArticleContent } from './CompanionImmersiveArticleContent';
-import { CompanionPageEdgeMasks } from './CompanionPageEdgeMasks';
+import { CompanionPageEdges } from './CompanionPageEdgeNotice';
 import { CompanionPdfResumeNotice } from './CompanionPdfResumeNotice';
 import { ImmersiveChromeLayer } from './CompanionReadableArticleChromeLayer';
 import type { CompanionReadingActivity } from './companionReadingActivity';
@@ -262,8 +262,8 @@ function ReadableArticleReader(props: ImmersiveReadableArticleProps) {
         })}
       />
       {pdfScroll.offer && <CompanionPdfResumeNotice {...pdfScroll.offer} />}
+      <CompanionPageEdges paged={pagedStyle !== undefined} surfaceRef={scrollPosition.surfaceRef} bodyStatus={props.readableArticle.bodyStatus} />
       {model.reading.isContentEditing ? null : <>{props.endOfArticleAction}{props.footer}</>}
-      <CompanionPageEdgeMasks enabled={pagedStyle !== undefined} surfaceRef={scrollPosition.surfaceRef} />
       <CompanionArticleSelectionLayer articleProps={props} toolbar={model.toolbar} pending={pendingReadableArticle} surface={scrollPosition.surfaceRef.current} />
     </section>
   );

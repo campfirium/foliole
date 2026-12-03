@@ -1,0 +1,71 @@
+import { act, fireEvent, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+import { CompanionFlowEdgeGestures } from './CompanionFlowEdgeGestures';
+import { chooseMode, mountPagedArticle, pointer, tap } from './companionPagedReading.test-support';
+import { CompanionReadingPageNavigation } from './CompanionReadingPageNavigation';
+
+vi.mock('@/features/editor/components/MarkdownEditor', () => ({ MarkdownEditor: () => <p>Reading body</p> }));
+vi.mock('../shared/platform/companion/runtime/companionFlowGestureRegion', () => ({ setCompanionFlowGestureRegion: async () => undefined }));
+
+beforeEach(() => window.localStorage.clear());
+afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); window.localStorage.clear(); });
+
+const END = 'End of content';
+const START = 'Start of content';
+
+it('answers a tap on content that fits one screen and clears the answer by itself', () => {
+  vi.useFakeTimers();
+  const { surface, body } = mountPagedArticle();
+  Object.defineProperty(surface, 'scrollHeight', { value: 812 });
+  tap(body, 355);
+  expect(screen.getByText(END)).toBeInTheDocument();
+  act(() => { vi.advanceTimersByTime(1000); });
+  tap(body, 355);
+  act(() => { vi.advanceTimersByTime(1000); });
+  expect(screen.getAllByText(END)).toHaveLength(1);
+  act(() => { vi.advanceTimersByTime(500); });
+  expect(screen.queryByText(END)).not.toBeInTheDocument();
+});
+
+it('stays quiet while pages turn and speaks only for a turn past either end', () => {
+  const { surface, body } = mountPagedArticle();
+  tap(body, 355);
+  expect(surface.scrollTop).toBeGreaterThan(0);
+  surface.scrollTop = 4000 - 812 - 100;
+  tap(body, 355);
+  expect(surface.scrollTop).toBe(4000 - 812);
+  expect(screen.queryByText(END)).not.toBeInTheDocument();
+  pointer(body, 'pointerdown', 185, 500);
+  pointer(body, 'pointerup', 185, 300);
+  expect(screen.getByText(END)).toBeInTheDocument();
+  tap(body, 20, 100);
+  fireEvent.scroll(surface);
+  expect(screen.queryByText(END)).not.toBeInTheDocument();
+  surface.scrollTop = 0;
+  tap(body, 20, 100);
+  expect(screen.getByText(START)).toBeInTheDocument();
+});
+
+it('answers Flow edge taps at the end without applying any Flow action', () => {
+  const apply = vi.fn();
+  function Wrapper({ children }: { children: ReactNode }) {
+    return <CompanionReadingPageNavigation>{children}<CompanionFlowEdgeGestures enabled canUndo canRedo onApply={apply} /></CompanionReadingPageNavigation>;
+  }
+  const { surface } = mountPagedArticle({ wrapper: Wrapper });
+  surface.scrollTop = 4000 - 812;
+  const next = screen.getByTestId('flow-edge-redo');
+  next.setPointerCapture = vi.fn();
+  for (let i = 0; i < 3; i++) tap(next, 370);
+  expect(screen.getByText(END)).toBeInTheDocument();
+  expect(apply).not.toHaveBeenCalled();
+});
+
+it('gives no answer in continuous scrolling', () => {
+  const { surface, body } = mountPagedArticle();
+  chooseMode('Continuous scroll');
+  Object.defineProperty(surface, 'scrollHeight', { value: 812 });
+  tap(body, 355);
+  expect(screen.queryByText(END)).not.toBeInTheDocument();
+});

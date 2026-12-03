@@ -12,6 +12,8 @@
   "companion.reading.readNextTopic": "Read & Siguiente tema",
   "companion.reading.dismissNextTopic": "Dismiss & Siguiente tema",
   "companion.reading.nextTopicError": "Termina o reintenta el cambio actual antes de continuar.",
+  "companion.reading.pageEdge.start": "Inicio del contenido",
+  "companion.reading.pageEdge.end": "Fin del contenido",
   "companion.reading.editTopic": "Editar tema",
   "companion.reading.cancelEditing": "Cancelar",
   "companion.reading.editContent": "Editar contenido",
@@ -124,6 +126,8 @@
   "companion.index.addSources": "Añadir {count} fuentes",
   "companion.index.removeSources": "Quitar {count} fuentes",
   "companion.workspace.failure.relearn": "No se pudieron reaprender los temas seleccionados.",
+  "companion.workspace.dismissEntireTopic": "Cerrar todo el tema",
+  "companion.workspace.dismissEntireTopicDescription": "Cierra el tema completo con todos sus capítulos y extractos. Todo permanece en la biblioteca.",
   "companion.workspace.failure.dismissTopic": "No se pudo cerrar este tema.",
   "companion.reading.queue": "Cola"
 }

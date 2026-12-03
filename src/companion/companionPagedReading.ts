@@ -4,6 +4,9 @@ import { companionPageViewport, findCompanionCutLine } from './companionPagedLin
 import { loadCompanionPageTapLayout, loadCompanionReadingMode } from './companionReadingMode';
 import { isCompanionArticleInteractiveTarget } from './companionSelectionToolbarDom';
 
+export type CompanionPageEdge = 'start' | 'end';
+export const COMPANION_PAGE_EDGE_EVENT = 'companion-page-edge';
+
 export function isPagedReadingInteraction(target: EventTarget | null) {
   return isCompanionArticleInteractiveTarget(target) || (target instanceof Element && Boolean(target.closest(
     '[role="dialog"], .cm-md-highlight, .cm-md-highlight-overlap, .cm-md-cloze, .cm-md-anchor-overlap'
@@ -19,7 +22,11 @@ export function turnCompanionReadingPage(surface: HTMLElement, direction: number
   // A block taller than the page cannot be kept whole, so it pages by the viewport.
   const aligned = line && line.bottom - line.top < page.height ? (direction > 0 ? line.top : line.bottom) : edge;
   const limit = Math.max(0, surface.scrollHeight - surface.clientHeight);
-  surface.scrollTop = Math.min(limit, Math.max(0, surface.scrollTop + aligned - page.top));
+  const from = surface.scrollTop;
+  surface.scrollTop = Math.min(limit, Math.max(0, from + aligned - page.top));
+  // Scroll positions can be fractional, so less than a pixel counts as not having moved.
+  if (Math.abs(surface.scrollTop - from) >= 1) return;
+  surface.dispatchEvent(new CustomEvent<CompanionPageEdge>(COMPANION_PAGE_EDGE_EVENT, { detail: direction > 0 ? 'end' : 'start' }));
 }
 
 /** Direction of a tap on a side region; `yRatio` is its height within the reading screen. */
