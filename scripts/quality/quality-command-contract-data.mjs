@@ -3,7 +3,7 @@ export const LOCAL_QUICK_PACKAGES = [
   ['release:intent', 'prepare an explicit platform scope and cross-version sync assessment without external mutation'],
   ['appearance:colors:check', 'fixed generated-color drift check'],
   ['check:native-contracts', 'fixed native command contract check'],
-  ['scripts:domains:check', 'fixed script-domain inventory check'],
+  ['scripts:domains:check', 'fixed script-domain contract check'],
   ['windows:console:guard', 'fixed Windows console policy check'],
   ['check:layer-boundary', 'fixed layer boundary check'],
   ['check:affected', 'affected Android boundary and release identity pre-push checks'],

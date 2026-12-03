@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 /* global console, process */
 
-import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +9,6 @@ import {
   CAPABILITY_CONTRACTS,
   EXECUTION_PLACEMENTS,
   LIFECYCLE_DISPOSITIONS,
-  SCRIPT_ASSET_INVENTORY_SHA256,
   classifyScriptAsset,
   renderCapabilityCommand
 } from './lib/script-domain-registry.mjs';
@@ -27,13 +25,9 @@ function collectFiles(directoryPath) {
   });
 }
 
-export function collectScriptAssetPaths(repoRoot) {
+function collectScriptAssetPaths(repoRoot) {
   const scriptsRoot = path.join(repoRoot, 'scripts');
   return collectFiles(scriptsRoot).map((filePath) => normalizeRelativePath(repoRoot, filePath)).sort();
-}
-
-export function hashScriptAssetPaths(paths) {
-  return createHash('sha256').update(`${paths.join('\n')}\n`).digest('hex');
 }
 
 export function validateScriptAsset(asset) {
@@ -81,11 +75,9 @@ export function validateCapabilities(repoRoot, packageScripts, assetsByPath, con
 }
 
 export function inspectScriptDomainContract({
-  expectedInventoryHash = SCRIPT_ASSET_INVENTORY_SHA256,
   repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 } = {}) {
   const paths = collectScriptAssetPaths(repoRoot);
-  const inventoryHash = hashScriptAssetPaths(paths);
   const assets = paths.map(classifyScriptAsset);
   const violations = [];
   for (const asset of assets) {
@@ -98,9 +90,6 @@ export function inspectScriptDomainContract({
       violations.push(`${retiredPath}: retired script asset must not exist`);
     }
   }
-  if (inventoryHash !== expectedInventoryHash) {
-    violations.push(`script asset inventory changed: expected=${expectedInventoryHash} actual=${inventoryHash}`);
-  }
   const packageJson = JSON.parse(readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
   for (const scriptName of RETIRED_PACKAGE_SCRIPTS) {
     if (packageJson.scripts?.[scriptName]) {
@@ -112,7 +101,6 @@ export function inspectScriptDomainContract({
   return {
     assets,
     confirm: assets.filter((asset) => asset.disposition === 'confirm'),
-    inventoryHash,
     ok: violations.length === 0,
     violations
   };

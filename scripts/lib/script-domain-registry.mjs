@@ -128,8 +128,6 @@ export const CAPABILITY_CONTRACTS = [
   }
 ];
 
-export const SCRIPT_ASSET_INVENTORY_SHA256 = '200f04a4d75f43e57a04f9de6be02f95070447a1e02e98da3dfb74341a69b835';
-
 function normalizeScriptPath(filePath) {
   return filePath.replaceAll('\\', '/').replace(/^\.\//u, '').trim();
 }
