@@ -160,6 +160,15 @@ describe('workspace default command shortcuts', () => {
     expect(matchesShortcutSet(keyEvent({ key: '\\', ctrlKey: true }), DEFAULT_APP_COMMAND_SHORTCUTS[APP_COMMAND_IDS.toggleBothSidebars])).toBe(false);
   });
 
+  it('registers the single-key sidebar shortcuts on macOS too', () => {
+    const mac = getPlatformDefaultCommandShortcuts('MacIntel');
+
+    expect(matchesShortcutSet(keyEvent({ key: '[' }), mac[APP_COMMAND_IDS.toggleList])).toBe(true);
+    expect(matchesShortcutSet(keyEvent({ key: ']' }), mac[APP_COMMAND_IDS.toggleRightSidebar])).toBe(true);
+    expect(matchesShortcutSet(keyEvent({ key: '\\' }), mac[APP_COMMAND_IDS.toggleBothSidebars])).toBe(true);
+    expect(matchesShortcutSet(keyEvent({ key: '\\', metaKey: true }), mac[APP_COMMAND_IDS.toggleBothSidebars])).toBe(false);
+  });
+
   it('registers editor display mode on Ctrl or Cmd backslash', () => {
     const shortcuts = DEFAULT_APP_COMMAND_SHORTCUTS[APP_COMMAND_IDS.toggleEditorDisplayMode];
 
