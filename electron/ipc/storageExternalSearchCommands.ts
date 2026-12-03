@@ -28,6 +28,10 @@ import { notifyExternalSearchFoldersChanged } from '../externalSearchBackgroundR
 
 import { asNullableString, asString } from './commandParsers.js';
 
+function appendOpenedFilesFolder<T>(folders: T[]) {
+  return [...folders, ...[loadOpenedFilesFolder()].filter((folder) => folder !== null)];
+}
+
 function appendManagedExternalSearchFolders(savedFolders: ReturnType<typeof loadExternalSearchFolders>) {
   return [
     ...savedFolders,
@@ -114,7 +118,8 @@ export function handleExternalSearchStorageCommand(command: string, args: Record
     return Promise.resolve(result).then(appendManagedExternalSearchFolders);
   }
   if (command === NATIVE_COMMANDS.rebuildExternalSearchIndex) {
-    return rebuildExternalSearchIndexes(asNullableString(args.folder_id, 'folder_id') ?? undefined);
+    return rebuildExternalSearchIndexes(asNullableString(args.folder_id, 'folder_id') ?? undefined)
+      .then(appendOpenedFilesFolder);
   }
   if (command === NATIVE_COMMANDS.loadExternalSearchBrowseEntries) {
     return loadExternalSearchBrowseEntries(asString(args.folder_id, 'folder_id'));

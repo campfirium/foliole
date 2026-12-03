@@ -1,12 +1,12 @@
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
-import type { ElectronApplication } from '@playwright/test';
+import type { ElectronApplication, Page } from '@playwright/test';
 
 import { expect, test } from './harness/fixtures';
 import { expectWorkspaceShell } from './harness/settings';
 
-for (const mode of ['local', 'remote', 'member'] as const) {
+for (const mode of ['local', 'sidebar', 'remote', 'member'] as const) {
 test(`removes an indexed external folder through ${mode} ${mode === 'member' ? 'departure by hiding it without deletion records' : 'deletion and keeps durable child deletion facts'}`, async ({
   desktopApp, desktopWindow
 }, testInfo) => {
@@ -40,6 +40,7 @@ test(`removes an indexed external folder through ${mode} ${mode === 'member' ? '
   if (mode === 'local') await desktopWindow.evaluate(async () => {
     await window.electronAPI!.invoke('remove_external_search_folder', { folder_id: 'removal-sync-folder' });
   });
+  else if (mode === 'sidebar') await removeFromSidebar(desktopWindow);
   else if (mode === 'remote') await applyRemoteFolderDeletion(desktopApp);
   else {
     const deviceId = await seedRemoteProvider(desktopApp);
@@ -65,6 +66,19 @@ test(`removes an indexed external folder through ${mode} ${mode === 'member' ? '
   await desktopWindow.screenshot({ path: screenshot });
   await testInfo.attach('external-folder-removed', { path: screenshot, contentType: 'image/png' });
 });
+}
+
+async function removeFromSidebar(desktopWindow: Page) {
+  const folder = desktopWindow.getByRole('treeitem', { name: /removal-sync-folder/u });
+  await folder.click({ button: 'right' });
+  await desktopWindow.getByText(/^(Remove folder|移除文件夹)$/u).click();
+  const dialog = desktopWindow.getByRole('dialog', { name: /^(Remove external source|移除外部来源)$/u });
+  await expect(dialog).toBeVisible();
+  const screenshot = path.resolve('.tmp/artifacts/T933-1/e2e/sidebar-removal-confirm.png');
+  await mkdir(path.dirname(screenshot), { recursive: true });
+  await desktopWindow.screenshot({ path: screenshot });
+  await dialog.getByRole('button', { name: /^(Remove source|移除源)$/u }).click();
+  await expect(folder).toHaveCount(0);
 }
 
 async function applyRemoteFolderDeletion(desktopApp: ElectronApplication) {

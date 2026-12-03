@@ -1,7 +1,9 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook as baseRenderHook, waitFor } from '@testing-library/react';
+import { createElement, type ReactNode } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
+import { LocalizationProvider } from '../../shared/localization/LocalizationProvider';
 import type { ElectronAPI } from '../../shared/platform/electronApi';
 import {
   rebuildRuntimeExternalSearchIndex,
@@ -10,6 +12,12 @@ import {
 } from '../../shared/platform/externalSearchRuntimeRepository';
 
 import { useExternalLibraryView } from './useExternalLibraryView';
+
+function renderHook<T>(hook: () => T) {
+  return baseRenderHook(hook, {
+    wrapper: ({ children }: { children: ReactNode }) => createElement(LocalizationProvider, null, children)
+  });
+}
 
 function createNativeFolder() {
   return {

@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useState, type Dispatch, type SetStateAction } from 'react';
 
+import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import {
   loadExternalLibraryBrowseEntries,
   loadExternalLibraryFolders,
@@ -7,11 +8,13 @@ import {
   type ExternalLibraryBrowseEntry,
   type ExternalLibraryFolder
 } from '../../shared/platform/externalLibraryBrowseRepository';
+import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
 import type { ExternalLibrarySelection } from '../components/externalLibraryBrowseModel';
 
 import {
   changeAndOpenExternalFolder,
   connectAndOpenExternalFolder,
+  getExternalFolderConnectionErrorMessage,
   removeExternalFolder,
   rescanExternalFolder
 } from './externalFolderConnection';
@@ -23,6 +26,7 @@ import { useExternalLibraryViewHistory, type ExternalLibraryViewTarget } from '.
 import { useExternalDocumentFileOpenEvents } from './useExternalDocumentFileOpenEvents';
 
 export function useExternalLibraryView(onEnterExternalView: () => void = () => undefined) {
+  const t = useTranslation();
   const [isExternalViewOpen, setIsExternalViewOpen] = useState(false);
   const [selection, setSelection] = useState<ExternalLibrarySelection>({ kind: 'root' });
   const [entriesByFolderId, setEntriesByFolderId] = useExternalFolderEntries(selection);
@@ -38,7 +42,7 @@ export function useExternalLibraryView(onEnterExternalView: () => void = () => u
     setEntriesByFolderId,
     setFolders
   });
-  const actions = createExternalLibraryActions({ folders, history, selection, setFolders, setIsExternalViewOpen, setSelection });
+  const actions = createExternalLibraryActions({ folders, history, selection, setFolders, setIsExternalViewOpen, setSelection, t });
 
   return {
     canGoBack: history.canGoBack,
@@ -71,6 +75,7 @@ function createExternalLibraryActions(args: {
   setFolders: Dispatch<SetStateAction<ExternalLibraryFolder[]>>;
   setIsExternalViewOpen: (value: boolean) => void;
   setSelection: Dispatch<SetStateAction<ExternalLibrarySelection>>;
+  t: ReturnType<typeof useTranslation>;
 }) {
   return {
     changeExternalFolder: (folderId: string) => void changeAndOpenExternalFolder({
@@ -97,14 +102,14 @@ function createExternalLibraryActions(args: {
     openExternalSelection: (nextSelection: ExternalLibrarySelection) => {
       args.history.openExternalTarget(nextSelection);
     },
-    removeExternalFolder: (folderId: string) => void removeExternalFolder(args.folders, folderId).then((nextFolders) => {
+    removeExternalFolder: (folderId: string) => void removeExternalFolder(args.folders, folderId, args.t).then((nextFolders) => {
       if (!nextFolders) return;
       args.setFolders(nextFolders);
       if ('folderId' in args.selection && args.selection.folderId === folderId) {
         args.setSelection({ kind: 'root' });
         args.setIsExternalViewOpen(false);
       }
-    }),
+    }).catch((error) => showAppRuntimeNotice(getExternalFolderConnectionErrorMessage(error), 'error')),
     rescanExternalFolder: (folderId: string) => void rescanExternalFolder(folderId).then((nextFolders) => {
       if (nextFolders) args.setFolders(nextFolders);
     })

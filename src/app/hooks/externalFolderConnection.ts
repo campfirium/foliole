@@ -1,6 +1,9 @@
-import type { ExternalLibraryFolder } from '../../shared/platform/externalLibraryBrowseRepository';
+import { removeExternalSource } from '../../features/settings/components/externalSourceManagement';
+import type { useTranslation } from '../../shared/localization/LocalizationProvider';
+import { reloadExternalLibraryFolders, type ExternalLibraryFolder } from '../../shared/platform/externalLibraryBrowseRepository';
 import {
   createDraftExternalSourceFolder,
+  invalidateExternalSourceSettingsFoldersCache,
   rebuildExternalSourceSettingsIndex,
   saveExternalSourceSettingsFolders,
   selectExternalSourceSettingsFolderPath
@@ -18,6 +21,11 @@ function findConnectedFolder(folders: ExternalLibraryFolder[], draft: ExternalLi
     ?? draft;
 }
 
+// Save and rebuild results omit managed groups, so the sidebar takes its list from a fresh load.
+async function reloadAfterChange(fallback: ExternalLibraryFolder[]) {
+  return await reloadExternalLibraryFolders() ?? fallback;
+}
+
 export async function connectExternalFolder(currentFolders: ExternalLibraryFolder[]): Promise<ExternalFolderConnectionResult | null> {
   const selectedPath = await selectExternalSourceSettingsFolderPath();
   if (!selectedPath) {
@@ -32,7 +40,7 @@ export async function connectExternalFolder(currentFolders: ExternalLibraryFolde
   const draft = createDraftExternalSourceFolder(selectedPath);
   const saved = await saveExternalSourceSettingsFolders([...currentFolders, draft]);
   const rebuilt = await rebuildExternalSourceSettingsIndex(draft.id);
-  const nextFolders = rebuilt ?? saved ?? [...currentFolders, draft];
+  const nextFolders = await reloadAfterChange(rebuilt ?? saved ?? [...currentFolders, draft]);
   const connected = findConnectedFolder(nextFolders, draft);
   return { folderId: connected.id, folders: nextFolders };
 }
@@ -45,15 +53,29 @@ export async function changeExternalFolder(currentFolders: ExternalLibraryFolder
   );
   const saved = await saveExternalSourceSettingsFolders(nextDraftFolders);
   const rebuilt = await rebuildExternalSourceSettingsIndex(folderId);
-  return rebuilt ?? saved ?? nextDraftFolders;
+  return reloadAfterChange(rebuilt ?? saved ?? nextDraftFolders);
 }
 
 export async function rescanExternalFolder(folderId: string) {
-  return rebuildExternalSourceSettingsIndex(folderId);
+  const rebuilt = await rebuildExternalSourceSettingsIndex(folderId);
+  return rebuilt ? reloadAfterChange(rebuilt) : null;
 }
 
-export async function removeExternalFolder(currentFolders: ExternalLibraryFolder[], folderId: string) {
-  return saveExternalSourceSettingsFolders(currentFolders.filter((folder) => folder.id !== folderId));
+/** Resolves to null when the user keeps the folder. */
+export async function removeExternalFolder(
+  currentFolders: ExternalLibraryFolder[],
+  folderId: string,
+  t: ReturnType<typeof useTranslation>
+) {
+  const remaining = currentFolders.filter((folder) => folder.id !== folderId);
+  const sourceRef = currentFolders.find((folder) => folder.id === folderId)?.sourceRef;
+  // Only provider-backed folders (Live Demo) have no stored source to retire.
+  if (!sourceRef) {
+    const saved = await saveExternalSourceSettingsFolders(remaining);
+    return saved ? reloadAfterChange(saved) : null;
+  }
+  const removed = await removeExternalSource(sourceRef, invalidateExternalSourceSettingsFoldersCache, t);
+  return removed ? reloadAfterChange(remaining) : null;
 }
 
 export function getExternalFolderConnectionErrorMessage(error: unknown) {

@@ -16,10 +16,16 @@ function enabledLibraryFolders(folders: ExternalLibraryFolder[]) {
   return folders.filter((folder) => folder.accessMode !== 'remote_mirror' || folder.mirrorEnabled !== false);
 }
 
+/** The folders the library shows, including managed groups; null without a folder source. */
+export function reloadExternalLibraryFolders() {
+  return getExternalFolderRuntimeProvider().loadFolders().then(async (folders) => {
+    const loaded = folders ?? await loadRuntimeExternalSearchFolders();
+    return loaded ? enabledLibraryFolders(loaded) : null;
+  });
+}
+
 export function loadExternalLibraryFolders() {
-  return getExternalFolderRuntimeProvider().loadFolders().then(async (folders) =>
-    enabledLibraryFolders(folders ?? await loadRuntimeExternalSearchFolders() ?? [])
-  );
+  return reloadExternalLibraryFolders().then((folders) => folders ?? []);
 }
 
 export function loadExternalLibraryBrowseEntries(folderId: string) {

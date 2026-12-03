@@ -9,7 +9,7 @@ import { openDatabaseConnection } from './connection.js';
 import { isDesktopSourceConnected, type DesktopSourceRecord, upsertDesktopSource } from './desktopSources.js';
 import { loadDesktopDeviceId } from './deviceIdentity.js';
 import { loadExternalFolderEnabled } from './externalFolderHostPreferences.js';
-import { isLocalExternalFolder } from './externalSearchFolderIdentity.js';
+import { isLocalExternalFolder, isManagedExternalFolderId } from './externalSearchFolderIdentity.js';
 import {
   type ExternalSearchFolderRow,
   normalizeExcludedDirs,
@@ -27,7 +27,7 @@ function normalizedInput(folders: SaveFolderInput[]) {
     attachmentRootPath: folder.attachment_root_path?.trim() || null,
     excludedDirs: normalizeExcludedDirs(folder.excluded_dirs),
     folderPath: folder.folder_path.trim(), id: folder.id.trim()
-  })).filter((folder) => folder.id && folder.folderPath);
+  })).filter((folder) => folder.id && folder.folderPath && !isManagedExternalFolderId(folder.id));
   assertNoUnsafePathOverlap([...loadManagedPathCandidates(), ...result.map((folder, index) => ({
     label: `External source ${index + 1}`, path: folder.folderPath
   }))]);

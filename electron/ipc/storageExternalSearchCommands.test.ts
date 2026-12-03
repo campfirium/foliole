@@ -249,3 +249,13 @@ it('prefers opened local document previews when the path also belongs to an exte
     source_kind: 'local_file'
   }));
 });
+
+it('keeps the opened files folder in the rebuild result', async () => {
+  const localPath = path.join(tempRoot, 'loose', 'local.md');
+  await writeTextFile(localPath, '# Local\nEditable body');
+  await readLocalFile(localPath);
+
+  const result = await Promise.resolve(handleExternalSearchStorageCommand(REBUILD_EXTERNAL_SEARCH_INDEX, {}));
+
+  expect((result as Array<{ id: string }>).map((folder) => folder.id)).toContain('opened-external-documents');
+});

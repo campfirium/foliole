@@ -14,6 +14,7 @@ import {
   type RuntimeExternalDocumentReference,
   type RuntimeExternalSearchFolder
 } from './external/externalSearchRuntimeMapping';
+import { isManagedExternalLibraryFolder } from './externalLibraryBrowseModel';
 import { getRuntimeInvoke } from './runtimeInvoke';
 
 export type {
@@ -61,13 +62,17 @@ export async function refreshRuntimeExternalSearchFolders() {
   return folders;
 }
 
+function isStoredLocalFolder(folder: RuntimeExternalSearchFolder) {
+  return folder.accessMode !== 'remote_mirror' && !isManagedExternalLibraryFolder(folder);
+}
+
 export async function saveRuntimeExternalSearchFolders(folders: RuntimeExternalSearchFolder[]) {
   const runtimeInvoke = getRuntimeInvoke();
   if (!runtimeInvoke) {
     return null;
   }
   const result = await runtimeInvoke(NATIVE_COMMANDS.saveExternalSearchFolders, {
-    folders: folders.map((folder) => ({
+    folders: folders.filter(isStoredLocalFolder).map((folder) => ({
       attachment_mode: 'document_relative_first_then_fixed_root',
       attachment_root_path: folder.attachmentRootPath,
       excluded_dirs: folder.excludedDirs,

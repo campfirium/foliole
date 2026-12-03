@@ -178,7 +178,8 @@ function getMutableExternalFolderRowId(row: ExternalTreeRowRecord, folders: Exte
   if (!folderId || folderId === 'opened-external-documents' || folderId.startsWith('readwise-reader-import-')) {
     return null;
   }
-  return folders.some((folder) => folder.id === folderId) ? folderId : null;
+  // Folders mirrored from another device cannot be changed, rescanned or removed here.
+  return folders.some((folder) => folder.id === folderId && folder.accessMode !== 'remote_mirror') ? folderId : null;
 }
 
 function useExternalCollapsedIds(folders: ExternalLibraryFolder[]) {

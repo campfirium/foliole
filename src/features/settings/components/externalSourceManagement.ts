@@ -3,6 +3,7 @@ import {
   confirmSourceManagement,
   previewSourceManagement
 } from '../../../shared/platform/desktop/sourceManagementRepository';
+import { refreshRuntimeExternalSearchFolders } from '../../../shared/platform/externalSearchRuntimeRepository';
 import { requestAppConfirmation } from '../../../shared/ui';
 
 function summary(t: ReturnType<typeof useTranslation>, preview: Awaited<ReturnType<typeof previewSourceManagement>>) {
@@ -22,7 +23,9 @@ export async function removeExternalSource(sourceRef: string, refresh: () => voi
     description: summary(t, preview),
     title: t('settings.externalSources.management.removeTitle')
   });
-  if (!confirmed) return;
+  if (!confirmed) return false;
   await confirmSourceManagement(input);
+  await refreshRuntimeExternalSearchFolders();
   refresh();
+  return true;
 }
