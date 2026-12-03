@@ -53,3 +53,38 @@ it('leaves a member silent for over 90 days out of the group line and overwrites
   expect(await groupRound(fixture.left, third)).toMatchObject({ complete: true });
   expect(nodeTraces(fixture.leftSnapshot.databasePath, DELETED).node).toBe(0);
 }));
+
+const RESTORE = 'restore-after-long-membership';
+
+const coveredBy = (databasePath: string, holder: string) => withDb(databasePath, db => {
+  const value = db.prepare("SELECT value FROM sync_group_metadata WHERE key LIKE 'sync_group_coverage:%'")
+    .pluck().get() as string;
+  return Object.keys((JSON.parse(value) as { cells: Record<string, object> }).cells[holder] ?? {}).sort();
+});
+
+it('lets a long-standing member sync after fully receiving a restore that the others already moved past', { meta: { calibratedMs: 150_000 } }, async () => withFixture(async (fixture, trackThird) => {
+  const started = await fixture.startThird();
+  trackThird(started.process);
+  const third = started.snapshot;
+  await seedHistory(fixture);
+  expect(await groupRound(fixture.left, fixture.rightSnapshot)).toMatchObject({ complete: true });
+  expect(await groupRound(started.process, fixture.leftSnapshot)).toMatchObject({ complete: true });
+  for (const path of [fixture.leftSnapshot.databasePath, fixture.rightSnapshot.databasePath, third.databasePath]) passTime(path, 100);
+
+  const restore = (peer: { deviceId: string; origin: string }) =>
+    ({ mode: 'restore', restoreId: RESTORE, peerOrigin: peer.origin, peerDeviceId: peer.deviceId });
+  await fixture.left.invoke('publish_identity_restore', restore(fixture.rightSnapshot));
+
+  // The second device receives the restore and carries on ordinary rounds with the source.
+  await fixture.right.invoke('begin_identity_restore', restore(fixture.leftSnapshot));
+  expect(await fixture.right.invoke('identity_restore_round', restore(fixture.leftSnapshot))).toMatchObject({ complete: true });
+  expect(await groupRound(fixture.right, fixture.leftSnapshot)).toMatchObject({ complete: true });
+
+  // The third receives all of it too, which dates it against the source it received from and no one else.
+  await started.process.invoke('begin_identity_restore', restore(fixture.leftSnapshot));
+  expect(await started.process.invoke('identity_restore_round', restore(fixture.leftSnapshot))).toMatchObject({ complete: true });
+  expect(coveredBy(third.databasePath, third.deviceId)).toEqual([fixture.leftSnapshot.deviceId]);
+
+  expect(await groupRound(started.process, fixture.leftSnapshot)).toMatchObject({ complete: true });
+  expect(await groupRound(started.process, fixture.rightSnapshot)).toMatchObject({ complete: true });
+}));

@@ -128,6 +128,22 @@ export async function coverAdoptedSyncGroupLibrary(db: DbPort, input: {
     local.local_device_identity_key, input.providerDeviceId, input.startedAt));
 }
 
+/**
+ * A completely received restore covers only this device and the restore source. Coverage of third members
+ * may have arrived while receiving, from rounds newer than what was received here, so none of it is passed on.
+ */
+export async function coverRestoredSyncGroupLibrary(db: DbPort, input: {
+  groupId: string; providerDeviceId: string; startedAt: string;
+}) {
+  const [local] = await db.query<{ local_device_identity_key: string }>(SYNC_GROUP_LOCAL_MEMBER_SQL, [input.groupId]);
+  if (!local) return;
+  const coverage = await loadSyncGroupCoverage(db, input.groupId);
+  await saveSyncGroupCoverage(db, input.groupId, mergeSyncGroupCoverage(coverage, { basis: coverage.basis, cells: {
+    [local.local_device_identity_key]: { [input.providerDeviceId]: input.startedAt },
+    [input.providerDeviceId]: { [local.local_device_identity_key]: input.startedAt }
+  } }));
+}
+
 /** Ordinary rounds need both sides current; an expired side first overwrites itself from the group. */
 export async function syncGroupMembersCurrent(db: DbPort, groupId: string, senderId: string,
   incoming: SyncGroupCoveragePayload | undefined, reported: readonly SyncGroupMemberRow[]) {

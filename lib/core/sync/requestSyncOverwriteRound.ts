@@ -9,9 +9,10 @@ import type { RequestSyncDatabaseHost } from './requestSyncObjectEndpoint.js';
 import { holdBackUnreadyNodes, overwriteGaps } from './requestSyncOverwriteGaps.js';
 import { requestSyncPerformance } from './requestSyncPerformance.js';
 import { requestSyncRoundUnsynced, type RequestSyncRejections } from './requestSyncRoundUnsynced.js';
-import { coverAdoptedSyncGroupLibrary, staysCurrentWithoutSyncGroupCoverage } from './syncGroupCoverageStore.js';
+import { coverAdoptedSyncGroupLibrary, coverRestoredSyncGroupLibrary,
+  staysCurrentWithoutSyncGroupCoverage } from './syncGroupCoverageStore.js';
 import { finishSyncGroupLocalAdoption, loadSyncGroupLocalAdoption, SYNC_GROUP_LOCAL_ADOPTION_KEY } from './syncGroupLocalAdoption.js';
-import { assertSyncGroupOverwriteInbound, finishSyncGroupOverwriteProgress,
+import { assertSyncGroupOverwriteInbound, finishSyncGroupOverwriteProgress, SYNC_GROUP_OVERWRITE_PROGRESS_KEY,
   type SyncGroupOverwriteProgress } from './syncGroupOverwriteProgress.js';
 import { loadLatestSyncGroupRestoreEvent, markSyncGroupRestoreApplied } from './syncGroupRestoreEvents.js';
 
@@ -64,7 +65,7 @@ export async function runRequestSyncOverwriteRound(host: RequestSyncDatabaseHost
 async function finishOverwrite(tx: DbPort, progress: SyncGroupOverwriteProgress, whole: boolean) {
   const adoption = await loadSyncGroupLocalAdoption(tx);
   const [begun] = await tx.query<{ updated_at: string }>('SELECT updated_at FROM sync_group_metadata WHERE key = ?',
-    [SYNC_GROUP_LOCAL_ADOPTION_KEY]);
+    [adoption ? SYNC_GROUP_LOCAL_ADOPTION_KEY : SYNC_GROUP_OVERWRITE_PROGRESS_KEY]);
   await finishSyncGroupOverwriteProgress(tx, progress);
   if (adoption) {
     await finishSyncGroupLocalAdoption(tx, adoption);
@@ -75,4 +76,6 @@ async function finishOverwrite(tx: DbPort, progress: SyncGroupOverwriteProgress,
   const restore = await loadLatestSyncGroupRestoreEvent(tx, progress.groupId);
   if (!restore || restore.event.restore_id !== progress.overwriteId) throw new Error('framed_sync_restore_state_invalid');
   await markSyncGroupRestoreApplied(tx, restore.event);
+  if (begun && whole) await coverRestoredSyncGroupLibrary(tx, { groupId: progress.groupId,
+    providerDeviceId: progress.providerDeviceId, startedAt: begun.updated_at });
 }

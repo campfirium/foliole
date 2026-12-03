@@ -157,10 +157,10 @@ it.each(['adoption', 'restore'] as const)(
     expect((await overwrite(progress)).complete).toBe(true);
   });
 
-it('still covers the source when nothing is left out', async () => {
+it.each(['adoption', 'restore'] as const)('covers the source after %s when nothing is left out', async mode => {
   await addNode(source, 'good', 'Good topic');
-  expect(await overwrite(await begin('adoption'))).toMatchObject({ complete: true, pending: 0 });
-  expect(await covered()).not.toEqual({});
+  expect(await overwrite(await begin(mode))).toMatchObject({ complete: true, pending: 0 });
+  expect(await covered()).toEqual({ source: { target: expect.any(String) }, target: { source: expect.any(String) } });
   expect(await unsynced()).toEqual([]);
 });
 
