@@ -39,6 +39,8 @@ test('updates subtree membership after a move and preserves delete, restore and 
   const directory = path.resolve('.tmp/artifacts/T586');
   await mkdir(directory, { recursive: true });
   await desktopWindow.screenshot({ path: path.join(directory, 'restored-subtree.png') });
+  await desktopWindow.evaluate(() => window.__folioleWorkspaceDebug!.deleteNode('subtree-q'));
+  await expect.poll(async () => (await read()).map(node => node?.trashed)).toEqual([false, true, true, false, true]);
   await desktopWindow.evaluate(() => window.__folioleWorkspaceDebug!.deleteNodePermanently('subtree-q'));
   await expect.poll(async () => (await read()).map(node => node?.id ?? null))
     .toEqual(['subtree-p', null, null, 'subtree-b', null]);
