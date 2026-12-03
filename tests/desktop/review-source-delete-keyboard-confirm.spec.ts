@@ -43,7 +43,7 @@ test('review source topic delete dialog confirms with delete keys in hidden desk
 
   await enterFlow(desktopWindow);
   await dispatchWindowKey(desktopWindow, { altKey: true, code: 'KeyT', key: 't' });
-  const dialog = desktopWindow.getByRole('dialog', { name: /^(Delete source topic\?|删除来源主题？)$/ });
+  const dialog = desktopWindow.getByRole('dialog', { name: /^(Delete source topic\?|删除源主题？)$/ });
   await expect(dialog).toBeVisible();
 
   await dialog.dispatchEvent('keydown', { bubbles: true, cancelable: true, code: 'KeyF', key: 'f' });

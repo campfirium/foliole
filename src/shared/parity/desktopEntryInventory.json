@@ -16,7 +16,7 @@
   {"id": "command:customizeDocumentMenu", "mobile": "desktopOnly", "reason": "拍板不做自定义文档菜单", "capmapRef": "document-menu"},
   {"id": "command:decreaseContentRegionScale", "mobile": "desktopOnly", "reason": "按设计不提供分窗格缩放，手机用整体文字缩放", "capmapRef": "entry-panel-content-scale"},
   {"id": "command:deleteCurrentReviewItem", "mobile": "entry", "mobileEntry": "Flow 阅读页 ⋯ → 删除"},
-  {"id": "command:deleteReviewSourceTopic", "mobile": "entry", "mobileEntry": "Flow 面包屑点来源主题 → ⋯ → 删除"},
+  {"id": "command:deleteReviewSourceTopic", "mobile": "entry", "mobileEntry": "Flow 面包屑点源主题 → ⋯ → 删除"},
   {"id": "command:enterPriorityMode", "mobile": "entry", "mobileEntry": "主题／检测项 ⋯ → 复习选项 → 优先级", "capmapRef": "review-priority"},
   {"id": "command:exportCurrentArticle", "mobile": "entry", "mobileEntry": "阅读更多 → 复制全文（用户拍板替代导出 .md）", "capmapRef": "export-topic"},
   {"id": "command:findInTopic", "mobile": "entry", "mobileEntry": "阅读更多 → 篇内查找", "capmapRef": "document-search"},

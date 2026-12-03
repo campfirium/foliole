@@ -146,7 +146,7 @@ export const ZH_HANS_DESKTOP_COMMAND_TRANSLATIONS: Partial<Record<TranslationKey
   'desktop.command.review.navigateDown': '复习导航：向下',
   'desktop.command.review.navigatePreviousSibling': '复习导航：上一个同级',
   'desktop.command.review.navigateNextSibling': '复习导航：下一个同级',
-  'desktop.command.review.deleteSourceTopic': '删除复习来源主题',
+  'desktop.command.review.deleteSourceTopic': '删除复习源主题',
   'desktop.command.dev.resetImportData': 'DEV 重置导入数据',
   'desktop.command.dev.reimportSelectedTopic': 'DEV 重新导入所选主题',
   'desktop.command.dev.openPerformancePanel': 'DEV 打开性能面板',

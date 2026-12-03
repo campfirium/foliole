@@ -257,5 +257,5 @@ export const ZH_HANS_DESKTOP_IMPORT_DIALOG_TRANSLATIONS: Partial<Record<Translat
   'desktop.readwise.importDialog.cancelling': '正在取消',
   'desktop.readwise.importDialog.import': '导入',
   'desktop.readwise.importDialog.importing': '导入中',
-  'desktop.readwise.previewSample.highlightMissing': '这条高亮没有在来源主题正文中找到。'
+  'desktop.readwise.previewSample.highlightMissing': '这条高亮没有在源主题正文中找到。'
 };

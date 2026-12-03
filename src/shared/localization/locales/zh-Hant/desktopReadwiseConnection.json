@@ -12,7 +12,7 @@
   "desktop.readwise.api.preview.degraded": "內文無法使用：{count}",
   "desktop.readwise.api.preview.estimate": "預計匯入約 {count} 秒",
   "desktop.readwise.api.preview.remaining": "待處理：{count}",
-  "desktop.readwise.api.preview.total": "來源主題：{count}",
+  "desktop.readwise.api.preview.total": "源主題：{count}",
   "desktop.readwise.api.preview.unmatched": "未核驗的標註：{count}",
   "desktop.readwise.api.schedule.frequency": "頻率",
   "desktop.readwise.api.tasks.running": "同步中",

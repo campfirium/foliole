@@ -243,6 +243,18 @@
       ],
       "status": "decided",
       "reason": "Structural word; say derived topics or name the actual objects."
+    },
+    {
+      "id": "origin-topic",
+      "en": [],
+      "zhHans": [
+        "来源主题"
+      ],
+      "prefer": [
+        "source-topic"
+      ],
+      "status": "decided",
+      "reason": "Not a product term; the Chinese name of Source Topic is 源主题."
     }
   ],
   "allowPhrases": [

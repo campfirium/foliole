@@ -106,7 +106,7 @@
   "desktop.command.review.navigateDown": "評論導航：向下",
   "desktop.command.review.navigatePreviousSibling": "評論導航：以前的兄弟姐妹",
   "desktop.command.review.navigateNextSibling": "評論導航：下一個兄弟姐妹",
-  "desktop.command.review.deleteSourceTopic": "刪除評論來源主題",
+  "desktop.command.review.deleteSourceTopic": "刪除評論源主題",
   "desktop.command.dev.resetImportData": "DEV 重置導入數據",
   "desktop.command.dev.reimportSelectedTopic": "開發：重新匯入選定的主題",
   "desktop.command.dev.openPerformancePanel": "DEV 開放性能面板",

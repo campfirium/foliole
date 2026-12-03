@@ -150,7 +150,7 @@ export const ZH_HANS_SETTINGS_STORAGE_TRANSLATIONS: Partial<Record<TranslationKe
   'settings.backups.sourceHandling.sectionAria': '源主题处理设置区',
   'settings.backups.sourceHandling.title': '源主题处理',
   'settings.backups.sourceHandling.savedTitle': '已保存的源主题处理',
-  'settings.backups.sourceHandling.description': '保存监听文件夹和 Readwise Reader 来源主题的已搁置和已删除状态，重新连接或重新同步这些来源时，不会把已处理主题重新带回活动列表。',
+  'settings.backups.sourceHandling.description': '保存监听文件夹和 Readwise Reader 源主题的已搁置和已删除状态，重新连接或重新同步这些来源时，不会把已处理主题重新带回活动列表。',
   'settings.backups.sourceHandling.meta': '{count} 条记录 / {size}',
   'settings.backups.sourceHandling.import': '导入已保存的源主题处理',
   'settings.backups.sourceHandling.export': '导出已保存的源主题处理',
