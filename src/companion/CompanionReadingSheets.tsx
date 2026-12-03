@@ -2,6 +2,7 @@ import { ArchiveRestore, ArrowDownLeft, ClipboardPaste, Download, ImagePlus, Lis
 import { useContext, useRef } from 'react';
 import type { ReactNode } from 'react';
 
+import type { TrashRestorePlacement } from '../features/nodes/model/trashRestorePlan';
 import { useTranslation } from '../shared/localization/LocalizationProvider';
 import { isAvailableNativeCompanionRuntime } from '../shared/platform/companionWorkspaceRuntimeRepository';
 import { FlowExitHereContext } from '../shared/ui/FlowExitHereContext';
@@ -99,7 +100,7 @@ interface ReadingActionsSheetProps {
   articleCopy?: { run(): void; error: string | null };
   pdfSave?: { run(): void; failed: boolean; saving: boolean };
   title?: string;
-  onRestoreFromTrash?: () => Promise<void> | void;
+  onRestoreFromTrash?: (placement?: TrashRestorePlacement) => Promise<void> | void;
   open: boolean;
 }
 

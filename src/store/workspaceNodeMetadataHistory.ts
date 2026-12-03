@@ -116,5 +116,10 @@ export function resolveWorkspaceMetadataHistory(entry: WorkspaceNodeMetadataHist
   for (const node of targets) if (!node.deletedAt && node.parentNodeId && (!projected[node.parentNodeId] || projected[node.parentNodeId]?.deletedAt)) {
     throw new Error('workspace_history_parent_unavailable');
   }
+  // Moving a folder back to Trash must not hide live content added to it since.
+  const trashed = new Set(targets.filter(node => node.deletedAt && !nodes[node.id]!.deletedAt).map(node => node.id));
+  if (trashed.size && Object.values(projected).some(node => !node.deletedAt && node.parentNodeId && trashed.has(node.parentNodeId))) {
+    throw new Error('workspace_history_subtree_changed');
+  }
   return targets;
 }

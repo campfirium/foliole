@@ -2,6 +2,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
 import type { DiveDirectoryConversionTarget } from '../../lib/core/nodes/diveDirectoryConversion';
+import type { TrashRestorePlacement } from '../features/nodes/model/trashRestorePlan';
 import type { ReviewSessionMode } from '../features/review/model/reviewSessionMode';
 import { useTranslation } from '../shared/localization/LocalizationProvider';
 import type { TranslationKey } from '../shared/localization/translations';
@@ -17,7 +18,6 @@ import { postponeCompanionTopic } from '../shared/platform/companion/runtime/com
 import { relearnCompanionBatch, unshelveCompanionBatch } from '../shared/platform/companion/runtime/companionWorkspaceBatchLearning';
 import { moveCompanionBatch } from '../shared/platform/companion/runtime/companionWorkspaceBatchMove';
 import { purgeCompanionTrashBatch, type CompanionBatchPurgePlan } from '../shared/platform/companion/runtime/companionWorkspaceBatchPurge';
-import { restoreCompanionBatchFromTrash } from '../shared/platform/companion/runtime/companionWorkspaceBatchRestore';
 import { moveCompanionBatchToTrash, type CompanionBatchTarget } from '../shared/platform/companion/runtime/companionWorkspaceBatchTrash';
 import { mutateCompanionWorkspace } from '../shared/platform/companion/runtime/companionWorkspaceMutations';
 import { getIosCompanionDatabaseOwner } from '../shared/platform/companion/runtime/iosCompanionDatabaseBootstrap';
@@ -31,6 +31,7 @@ import { resolveCompanionHistoryLabel } from './companionHistoryActionLabel';
 import { CompanionMenuRow } from './CompanionMenuSheet';
 import { CompanionWorkspaceNodeSheet, type WorkspaceNodeSheetState } from './CompanionWorkspaceNodeSheet';
 import { previewCompanionCreate, previewCompanionTrash } from './companionWorkspacePreview';
+import { useCompanionTrashRestore } from './useCompanionTrashRestore';
 import { useCompanionWorkspaceHistoryAvailability, useCompanionWorkspaceTransaction } from './useCompanionWorkspaceHistory';
 
 type Mode = 'undo' | 'redo';
@@ -50,6 +51,8 @@ type Actions = {
   unshelveBatch(targets: readonly CompanionBatchTarget[], onSaved: () => void): Promise<void>;
   relearnBatch(targets: readonly CompanionBatchTarget[], onSaved: () => void): Promise<void>;
   dismissTopicBranch(target: CompanionBatchTarget, onSaved?: () => void): Promise<void>;
+  /** Resolves where a restore goes, asking only when something above it is in Trash; null when cancelled. */
+  chooseRestorePlacement(nodeIds: readonly string[]): Promise<TrashRestorePlacement | null>;
   restoreBatch(targets: readonly CompanionBatchTarget[], onSaved: (skipped: number) => void): Promise<void>;
   purgeBatch(plan: CompanionBatchPurgePlan, onSaved: () => void): Promise<void>;
   replay(mode: Mode): void;
@@ -130,6 +133,7 @@ export function CompanionWorkspaceActionsProvider(props: {
   const key = companionFlowHistoryKey(props.snapshot?.libraryScope ?? '');
   const availability = useCompanionWorkspaceHistoryAvailability(key);
   const { run, busy, pending, failure, clearFailure } = useCompanionWorkspaceTransaction({ ...props, afterRefresh: () => setSheet(null) });
+  const trash = useCompanionTrashRestore({ snapshot: props.snapshot, run, captureFlow: props.captureFlow });
   const open = (state: WorkspaceNodeSheetState | null) => {
     if (!pending) clearFailure();
     setSheet(state);
@@ -156,15 +160,9 @@ export function CompanionWorkspaceActionsProvider(props: {
     ...createBatchWriteActions(run), ...createNodeOptionActions(run), ...createTopicPostponeAction(run),
     changeIndexSources: (indexId, sourceIds, change) => void run(() => changeCompanionIndexSources(indexId, sourceIds, change),
       undefined, change === 'add' ? 'companion.index.addSourceFailed' : 'companion.index.removeSourceFailed'),
-    restoreBatch: (targets, onSaved) => {
-      let skipped = 0;
-      return run(async () => {
-        const result = await restoreCompanionBatchFromTrash(targets);
-        skipped = result.skippedConflicts.length;
-      }, () => onSaved(skipped), targets.length === 1 ? 'companion.workspace.failure.restore' : 'companion.batch.error');
-    },
+    chooseRestorePlacement: trash.choosePlacement, restoreBatch: trash.restoreBatch,
     retryRefresh: () => void run(async () => {}),
-    execute: (command, onSaved) => run(async () => {
+    execute: (command, onSaved) => command.type === 'restore' ? trash.restoreOne(command.nodeId, onSaved) : run(async () => {
       await mutateCompanionWorkspace(command, command.type === 'set-priority' ? undefined : props.captureFlow?.());
     }, onSaved, command.type === 'create' ? createFailureKeys[command.kind] : metadataFailureKeys[command.type],
     previewMetadataCommand(command, () => setSheet(null))),
@@ -176,6 +174,8 @@ export function CompanionWorkspaceActionsProvider(props: {
       {pending && <button type="button" disabled={busy} className="ml-3 min-h-11 underline" onClick={() => void run(async () => {})}>
         {t('companion.selection.refresh')}</button>}
     </div>}
+    {!failure && !sheet && trash.skippedNotice}
+    {trash.placementSheet}
     {sheet && <CompanionWorkspaceNodeSheet key={JSON.stringify(sheet)} state={sheet} onClose={() => open(null)} />}
   </Context.Provider>;
 }

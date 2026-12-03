@@ -15,25 +15,26 @@ export type WorkspaceMetadataCommand =
   | { type: 'set-priority'; nodeId: string; priority: number | null; enforcePriority?: boolean }
   | { type: 'rename'; nodeId: string; title: string }
   | { type: 'move'; nodeId: string; parentNodeId: string | null }
-  | { type: 'delete' | 'restore' | 'shelve' | 'unshelve'; nodeId: string };
+  | { type: 'delete' | 'shelve' | 'unshelve'; nodeId: string }
+  | { type: 'restore'; nodeId: string };
+
+/** Restoring has its own write (`restoreCompanionBatchFromTrash`). */
+export type WorkspaceMetadataEdit = Exclude<WorkspaceMetadataCommand, { type: 'restore' }>;
 
 /** A published topic must be unpublished before it moves to Trash, or its public page would outlive it. */
 function assertNoPublishedTopic(nodeIds: readonly string[], nodes: Record<string, WorkspaceNodeSnapshot>) {
   if (nodeIds.some(id => !nodes[id]!.deletedAt && nodes[id]!.webPublishedAt)) throw new Error('node_delete_published_topic');
 }
 
-function buildTrashMutation(type: 'delete' | 'restore', nodeId: string, nodes: Record<string, WorkspaceNodeSnapshot>, now: string) {
+function buildTrashMutation(nodeId: string, nodes: Record<string, WorkspaceNodeSnapshot>, now: string) {
   const subtreeNodeIds = collectWorkspaceMetadataSubtree(nodeId, nodes);
-  if (type === 'restore') {
-    return { nodes: subtreeNodeIds.map(id => ({ ...nodes[id]!, updatedAt: now, deletedAt: null })), subtreeNodeIds, title: 'Restore' };
-  }
   assertNoPublishedTopic(subtreeNodeIds, nodes);
   // Content deleted separately earlier keeps its own deletion time, so it stays apart from this deletion.
   return { nodes: subtreeNodeIds.filter(id => !nodes[id]!.deletedAt).map(id => ({ ...nodes[id]!, updatedAt: now, deletedAt: now })),
     subtreeNodeIds, title: 'Delete' };
 }
 
-export function buildWorkspaceMetadataMutation(command: WorkspaceMetadataCommand,
+export function buildWorkspaceMetadataMutation(command: WorkspaceMetadataEdit,
   nodes: Record<string, WorkspaceNodeSnapshot>, now: string) {
   if (command.type === 'create' || command.type === 'create-dive' || command.type === 'create-index') {
     if (nodes[command.nodeId] || !command.title.trim()) throw new Error('node_create_unavailable');
@@ -57,12 +58,12 @@ export function buildWorkspaceMetadataMutation(command: WorkspaceMetadataCommand
     return { nodes: [node], subtreeNodeIds: [node.id], title: isDive ? 'Create Dive' : isIndex ? 'Create in Virtual' : `Create ${node.kind}` };
   }
   const node = nodes[command.nodeId];
-  const trashAction = command.type === 'delete' || command.type === 'restore';
+  const trashAction = command.type === 'delete';
   const index = isVirtualIndexFolderNode(node);
   const dive = Boolean(readDiveNode(node));
   const virtualAction = ((trashAction || command.type === 'rename') && dive) || (index && (trashAction || command.type === 'rename'));
   if (!node || node.id.startsWith('special-') || (node.virtualFilter && !virtualAction) ||
-    (command.type === 'restore' ? !node.deletedAt : node.deletedAt)) throw new Error('node_mutation_unavailable');
+    node.deletedAt) throw new Error('node_mutation_unavailable');
   const next = { ...node, updatedAt: now };
   if (command.type === 'rename') {
     if (!command.title.trim()) throw new Error('node_title_required');
@@ -87,7 +88,7 @@ export function buildWorkspaceMetadataMutation(command: WorkspaceMetadataCommand
     if (node.kind !== 'topic' || node.anchorLink) throw new Error('node_shelve_unavailable');
     next.shelvedAt = command.type === 'shelve' ? now : null;
   } else {
-    return buildTrashMutation(command.type, node.id, nodes, now);
+    return buildTrashMutation(node.id, nodes, now);
   }
   return { nodes: [next], subtreeNodeIds: null, title: command.type };
 }

@@ -4,20 +4,21 @@ import { VIRTUAL_ROOT_NODE_ID } from '../../../../../lib/core/database/specialNo
 import type { DbPort } from '../../../../../lib/core/sync/dbPort';
 import { ensureSyncSpecialRootNodes } from '../../../../../lib/core/sync/syncSpecialRootNodes';
 import type { ReviewSessionMode } from '../../../../features/review/model/reviewSessionMode';
-import { buildWorkspaceMetadataMutation, type WorkspaceMetadataCommand } from '../../../../store/workspaceNodeMetadataMutation';
+import { buildWorkspaceMetadataMutation, type WorkspaceMetadataCommand, type WorkspaceMetadataEdit } from '../../../../store/workspaceNodeMetadataMutation';
 import { maintainWorkspaceSnapshotSequentialReading } from '../../../../store/workspaceSnapshotSequentialReading';
 import type { ReviewSessionState } from '../../../../store/workspaceStoreTypes';
 import { loadIosCompanionWorkspaceSnapshot } from '../sync/workspace-state/iosCompanionWorkspaceSnapshotStore';
 
 import { runCompanionHistoryMutation } from './companionFlowHistory';
 import { commitCompanionNodeHistoryWithDb, createCompanionMetadataVersion, createCompanionMetadataVersions } from './companionNodeHistory';
-import { withStoredTrashReadings } from './companionTrashSequentialReading';
+import { restoreCompanionBatchFromTrash } from './companionWorkspaceBatchRestore';
 import { deriveCompanionTrashWriteOrder, deriveCompanionWriteNodeOrder } from './companionWriteNodeOrder';
 import { companionWriteNodeOrder, loadCompanionWriteNodes } from './companionWriteNodes';
 import { iosCompanionHostName } from './iosCompanionMutationState';
 
 export function mutateCompanionWorkspace(command: WorkspaceMetadataCommand, flow?: { session: ReviewSessionState; mode: ReviewSessionMode }) {
   if (command.type === 'set-priority') return setCompanionPriority(command);
+  if (command.type === 'restore') return restoreCompanionBatchFromTrash([{ id: command.nodeId }], { flow }).then(() => command.nodeId);
   // The refresh names every node this write changed so a move to Trash can merge instead of rereading the library.
   let changed = { nodeIds: [command.nodeId], readingNodeIds: [] as string[] };
   return runCompanionHistoryMutation(async db => {
@@ -33,22 +34,19 @@ export function mutateCompanionWorkspace(command: WorkspaceMetadataCommand, flow
     const narrowNodes = await loadNarrowWriteNodes(db, command, host);
     const snapshot = narrowNodes ? null : await loadIosCompanionWorkspaceSnapshot(db);
     if (!narrowNodes && !snapshot) throw new Error('workspace_unavailable');
-    const loaded = narrowNodes ?? snapshot!.nodesById;
-    const mutation = buildWorkspaceMetadataMutation(command, loaded, now);
-    // A restored topic retakes its Sequential Reading slot from its stored reading profile.
-    const nodes = command.type === 'restore' ? await withStoredTrashReadings(db, loaded, mutation.nodes.map(node => node.id), host) : loaded;
-    const after = { ...nodes, ...Object.fromEntries(mutation.nodes.map(node =>
-      [node.id, nodes === loaded ? node : { ...node, reading: nodes[node.id]?.reading ?? node.reading }])) };
+    const nodes = narrowNodes ?? snapshot!.nodesById;
+    const mutation = buildWorkspaceMetadataMutation(command, nodes, now);
+    const after = { ...nodes, ...Object.fromEntries(mutation.nodes.map(node => [node.id, node])) };
     // The narrow read holds every Sequential Reading source in reach and what maintaining it consumes.
     const readings = command.type === 'rename' ? [] : maintainWorkspaceSnapshotSequentialReading({ before: nodes, after,
       changedNodeIds: [command.nodeId], nodeOrder: snapshot ? await deriveCompanionWriteNodeOrder(db, snapshot, after)
-        : command.type === 'delete' || command.type === 'restore' ? await deriveCompanionTrashWriteOrder(db, nodes, after, [command.nodeId])
+        : command.type === 'delete' ? await deriveCompanionTrashWriteOrder(db, nodes, after, [command.nodeId])
           : [...new Set([...companionWriteNodeOrder(nodes), command.nodeId])], now });
     for (const change of readings) if (after[change.nodeId]) after[change.nodeId] = { ...after[change.nodeId]!, reading: change.afterReading };
     const sessions = flow ? { beforeSession: flow.session, afterSession: flow.session } : undefined;
     const records = await createCompanionMetadataVersions(db, mutation.nodes, host);
     await commitCompanionNodeHistoryWithDb(db, records, mutation.title,
-      command.type === 'restore' ? 'local_restore' : 'local_mutation', mutation.subtreeNodeIds, readings, sessions, host);
+      'local_mutation', mutation.subtreeNodeIds, readings, sessions, host);
     changed = { nodeIds: [...new Set([command.nodeId, ...mutation.nodes.map(node => node.id), ...createdRoots])],
       readingNodeIds: readings.map(change => change.nodeId) };
     return command.nodeId;
@@ -59,7 +57,7 @@ export function mutateCompanionWorkspace(command: WorkspaceMetadataCommand, flow
     ...(changed.readingNodeIds.length ? { readingNodeIds: changed.readingNodeIds } : {}) }));
 }
 
-function loadNarrowWriteNodes(db: DbPort, command: Exclude<WorkspaceMetadataCommand, { type: 'set-priority' }>, host: string) {
+function loadNarrowWriteNodes(db: DbPort, command: Exclude<WorkspaceMetadataEdit, { type: 'set-priority' }>, host: string) {
   switch (command.type) {
     // A rename touches only the node and skips Sequential Reading maintenance.
     case 'rename': return loadCompanionWriteNodes(db, [], { host, attachments: false, sequentialReading: false, pathIds: [command.nodeId] });
@@ -71,7 +69,7 @@ function loadNarrowWriteNodes(db: DbPort, command: Exclude<WorkspaceMetadataComm
     // A move or a shelve changes only the node itself; its subtree is probed, never read.
     case 'move': return loadCompanionWriteNodes(db, [], { host, attachments: false, sequentialReading: true, keptIds: [command.nodeId], pathIds: [command.parentNodeId] });
     case 'shelve': case 'unshelve': return loadCompanionWriteNodes(db, [], { host, attachments: false, sequentialReading: true, keptIds: [command.nodeId] });
-    case 'delete': case 'restore':
+    case 'delete':
       return loadCompanionWriteNodes(db, [command.nodeId], { host, attachments: false, sequentialReading: true, topicSources: true });
     default: return null;
   }

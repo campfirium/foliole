@@ -12,8 +12,9 @@ import { iosCompanionHostName } from './iosCompanionMutationState';
 type Nodes = Record<string, WorkspaceNodeSnapshot>;
 
 /** Reads the nodes a batch Trash move or restore consumes, falling back to the complete read when the narrow read cannot serve it. */
-export async function loadCompanionBatchTrashNodes(db: DbPort, rootIds: readonly string[], host?: string) {
-  const narrow = await loadCompanionWriteNodes(db, rootIds, { host, attachments: false, sequentialReading: true, topicSources: true });
+export async function loadCompanionBatchTrashNodes(db: DbPort, rootIds: readonly string[], host?: string,
+  pathIds: readonly string[] = []) {
+  const narrow = await loadCompanionWriteNodes(db, rootIds, { host, attachments: false, sequentialReading: true, topicSources: true, pathIds });
   const snapshot = narrow ? null : await loadIosCompanionWorkspaceSnapshot(db);
   // The narrow read holds every Sequential Reading source in reach and what maintaining it consumes.
   return { nodes: narrow ?? snapshot?.nodesById ?? {}, snapshot,

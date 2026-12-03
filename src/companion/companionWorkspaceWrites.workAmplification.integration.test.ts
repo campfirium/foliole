@@ -18,7 +18,7 @@ import { writeIosCompanionDatabase } from '../shared/platform/companion/runtime/
 import { getIosCompanionDatabaseOwner } from '../shared/platform/companion/runtime/iosCompanionDatabaseBootstrap';
 import { loadIosCompanionWorkspaceSnapshot } from '../shared/platform/companion/sync/workspace-state/iosCompanionWorkspaceSnapshotStore';
 import { saveCompanionSyncNodeReadingRecord, saveCompanionSyncNodeViewState } from '../shared/platform/companionSyncStateWriters';
-import { buildWorkspaceMetadataMutation, type WorkspaceMetadataCommand } from '../store/workspaceNodeMetadataMutation';
+import { buildWorkspaceMetadataMutation, type WorkspaceMetadataEdit } from '../store/workspaceNodeMetadataMutation';
 
 // Work-amplification check WA-047: everyday single-node writes on the phone, counted, never timed.
 const reads = vi.hoisted(() => ({ fullSnapshots: 0, orderDerivations: 0 }));
@@ -199,9 +199,9 @@ it('orders a restored subtree and a hand-ordered folder exactly as a complete re
 });
 
 it('builds the same change from the narrow read as from the whole library', async () => {
-  const commands: WorkspaceMetadataCommand[] = [
+  const commands: WorkspaceMetadataEdit[] = [
     { type: 'rename', nodeId: 'a', title: 'Renamed' }, { type: 'move', nodeId: 'a', parentNodeId: 'other' },
-    { type: 'shelve', nodeId: 'b' }, { type: 'restore', nodeId: 'gone' },
+    { type: 'shelve', nodeId: 'b' },
     { type: 'create', nodeId: 'new', kind: 'topic', parentNodeId: 'folder', title: 'new' },
     { type: 'create-dive', nodeId: 'dive-new', title: 'new', sourceId: 'a' },
     { type: 'create-index', nodeId: 'index-new', title: 'new' }

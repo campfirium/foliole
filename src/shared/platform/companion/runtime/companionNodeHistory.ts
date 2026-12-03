@@ -215,7 +215,7 @@ export async function createCompanionMetadataVersion(db: DbPort, node: Workspace
 
 /** Builds the next version of every node on top of its current one, reading all current versions in one statement. */
 export async function createCompanionMetadataVersions(db: DbPort, nodes: readonly WorkspaceNodeSnapshot[], host: string,
-  versionIds?: readonly string[]): Promise<NativeSyncNodeRecord[]> {
+  versionIds?: readonly (string | undefined)[]): Promise<NativeSyncNodeRecord[]> {
   const currents = await loadCurrentSyncNodeRecordsInOneRead(db, nodes.map(node => node.id));
   const records: NativeSyncNodeRecord[] = [];
   for (const [index, node] of nodes.entries()) {

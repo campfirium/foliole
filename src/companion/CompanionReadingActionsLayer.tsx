@@ -1,5 +1,6 @@
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
 import type { EditorAdapter } from '../features/editor/adapters/EditorAdapter';
+import type { TrashRestorePlacement } from '../features/nodes/model/trashRestorePlan';
 import { definedProps } from '../shared/lib/definedProps';
 
 import { useCompanionBacklinksSheet } from './CompanionBacklinksSheet';
@@ -29,7 +30,7 @@ export function ReadingActionsLayer(props: {
     isContentEditing: boolean;
     isReviewItem?: boolean;
   };
-  onRestoreFromTrash?: (nodeId: string) => Promise<void> | void;
+  onRestoreFromTrash?: (nodeId: string, placement?: TrashRestorePlacement) => Promise<void> | void;
   readableArticle: ReadableArticle;
 }) {
   const restoreFromTrash = props.onRestoreFromTrash;
@@ -65,7 +66,7 @@ export function ReadingActionsLayer(props: {
         articleCopy,
         pdfSave,
         onRestoreFromTrash: props.readableArticle.isTrashed && restoreFromTrash
-          ? () => restoreFromTrash(props.readableArticle.nodeId)
+          ? (placement?: TrashRestorePlacement) => restoreFromTrash(props.readableArticle.nodeId, placement)
           : undefined
       })}
     />

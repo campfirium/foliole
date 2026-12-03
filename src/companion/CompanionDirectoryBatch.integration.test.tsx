@@ -229,7 +229,8 @@ it('rejects a confirmed subtree that has changed before the permanent write', as
     fireEvent.click(within(confirmation).getByRole('button', { name: 'Delete Permanently' }));
     await waitFor(() => expect(screen.getByText('Could not apply the batch. Refresh the list and try again.')).toBeVisible());
     expect(nodeIds(library.database)).toEqual(['Child A', 'Folder A', 'Folder B']);
-    expect(trashed(library.database)).toEqual(['Folder A', 'Folder B']);
+    // Restoring the child brought its folder back with it.
+    expect(trashed(library.database)).toEqual(['Folder B']);
     expect(library.database.prepare('SELECT count(*) FROM node_sync_tombstones').pluck().get()).toBe(0);
   } finally {
     cleanup();

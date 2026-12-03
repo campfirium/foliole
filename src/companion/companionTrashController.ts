@@ -1,3 +1,4 @@
+import type { TrashRestorePlacement } from '../features/nodes/model/trashRestorePlan';
 import { getCompanionReadingScope } from '../shared/platform/companion/reading/companionReadingScope';
 
 import { restoreCompanionTrashNode } from './companionTrashActions';
@@ -13,12 +14,14 @@ export class CompanionTrashRestoreRefreshError extends Error {
 }
 
 async function restoreAndRefresh(
-  workspaceSync: CompanionWorkspaceSyncApi, nodeId: string, attempt: RestoreAttempt, scope: object
+  workspaceSync: CompanionWorkspaceSyncApi, nodeId: string, attempt: RestoreAttempt, scope: object,
+  placement: TrashRestorePlacement | undefined
 ) {
   if (!attempt.refresh) {
     const result = await restoreCompanionTrashNode({
       deviceId: workspaceSync.bootstrapState.device_id,
       nodeId,
+      placement,
       snapshot: workspaceSync.state.workspace_snapshot
     });
     if (!result) throw new Error('This topic or folder cannot be restored on this device.');
@@ -34,12 +37,12 @@ export function createCompanionTrashRestoreHandler(workspaceSync: CompanionWorks
   const scope = getCompanionReadingScope();
   let attempts = attemptsByScope.get(scope);
   if (!attempts) { attempts = new Map(); attemptsByScope.set(scope, attempts); }
-  return (nodeId: string): Promise<void> => {
+  return (nodeId: string, placement?: TrashRestorePlacement): Promise<void> => {
     if (scope !== getCompanionReadingScope()) return Promise.reject(new Error('companion_restore_library_changed'));
     const attempt = attempts.get(nodeId) ?? {};
     if (attempt.pending) return attempt.pending;
     attempts.set(nodeId, attempt);
-    attempt.pending = restoreAndRefresh(workspaceSync, nodeId, attempt, scope).then(() => {
+    attempt.pending = restoreAndRefresh(workspaceSync, nodeId, attempt, scope, placement).then(() => {
       attempts.delete(nodeId);
     }).catch((error) => {
       if (!attempt.refresh) attempts.delete(nodeId);

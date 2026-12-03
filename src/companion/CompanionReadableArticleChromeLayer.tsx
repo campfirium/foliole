@@ -1,4 +1,5 @@
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
+import type { TrashRestorePlacement } from '../features/nodes/model/trashRestorePlan';
 
 import { CompanionDocumentSearchSheet } from './CompanionDocumentSearchSheet';
 import type { CompanionEditHistoryActionsProps } from './CompanionEditHistoryActions';
@@ -50,7 +51,7 @@ interface ImmersiveChromeLayerProps {
   onOpenSearchSheet(open: boolean): void;
   onReadingTypographySettingsChange(settings: CompanionReadingTypographySettings): void;
   onOpenClozeRemoval?: () => void;
-  onRestoreFromTrash?: (nodeId: string) => Promise<void> | void;
+  onRestoreFromTrash?: (nodeId: string, placement?: TrashRestorePlacement) => Promise<void> | void;
   onSelectOutlineItem(item: { from: number; to: number }): void;
   onCancelContentEditing(): void;
   onToggleContentEditing(): void;

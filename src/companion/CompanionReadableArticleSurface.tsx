@@ -4,6 +4,7 @@ import { getPdfAnchorLocators } from '../../lib/core/anchors/pdfAnchorLocator';
 import type { StoredAnchorLink } from '../../lib/core/database/anchorLinkCodec';
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
 import { resolveTextAnchorLocatorsInContent } from '../features/nodes/model/textAnchorResolution';
+import type { TrashRestorePlacement } from '../features/nodes/model/trashRestorePlan';
 import type { CompanionContentSaveHandler } from '../shared/platform/companion/editing/companionContentEditContract';
 import type { CompanionHighlightReadGuard } from '../shared/platform/companion/reading/companionHighlightRead';
 import { canCreateSelectionAnnotation } from '../shared/selectionAnnotationEligibility';
@@ -74,7 +75,7 @@ export interface ImmersiveReadableArticleProps {
   onOpenExistingHighlight?: ((nodeId: string) => void) | undefined;
   onBack?: () => void;
   onExit(): void;
-  onRestoreFromTrash?: (nodeId: string) => Promise<void> | void;
+  onRestoreFromTrash?: (nodeId: string, placement?: TrashRestorePlacement) => Promise<void> | void;
   onSaveArticleContent?: CompanionContentSaveHandler;
   onScrollTopChange?: (scrollTop: number, pdf?: import('../shared/platform/companion/reading/saveCompanionPdfTextPosition').CompanionPdfPageUpdate) => void;
   readableArticle: ReadableArticle;

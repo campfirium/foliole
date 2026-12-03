@@ -16,7 +16,7 @@ import { writeIosCompanionDatabase } from '../shared/platform/companion/runtime/
 import { getIosCompanionDatabaseOwner } from '../shared/platform/companion/runtime/iosCompanionDatabaseBootstrap';
 import { loadIosCompanionWorkspaceSnapshot } from '../shared/platform/companion/sync/workspace-state/iosCompanionWorkspaceSnapshotStore';
 import { saveCompanionSyncNodeReadingRecord } from '../shared/platform/companionSyncStateWriters';
-import { buildWorkspaceMetadataMutation, type WorkspaceMetadataCommand } from '../store/workspaceNodeMetadataMutation';
+import { buildWorkspaceMetadataMutation, type WorkspaceMetadataEdit } from '../store/workspaceNodeMetadataMutation';
 import { maintainWorkspaceSnapshotSequentialReading } from '../store/workspaceSnapshotSequentialReading';
 
 // Work-amplification check WA-056: phone writes in reach of a Sequential Reading folder, counted, never timed.
@@ -108,7 +108,7 @@ async function wholeLibraryReadings(write: string) {
   const owner = getIosCompanionDatabaseOwner();
   const complete = (await owner.readSnapshot(db => loadIosCompanionWorkspaceSnapshot(db)))!;
   const now = '2026-11-21T00:00:00.000Z';
-  const commands: WorkspaceMetadataCommand[] = write === 'batch move out of'
+  const commands: WorkspaceMetadataEdit[] = write === 'batch move out of'
     ? [{ type: 'move', nodeId: 'b2', parentNodeId: 'other' }, { type: 'move', nodeId: 'b3', parentNodeId: 'other' }]
     : [BOOKS_COMMANDS[write]!];
   let after = complete.nodesById;
@@ -120,7 +120,7 @@ async function wholeLibraryReadings(write: string) {
     .map(change => [change.nodeId, change.afterReading?.state ?? null]));
 }
 
-const BOOKS_COMMANDS: Record<string, WorkspaceMetadataCommand> = {
+const BOOKS_COMMANDS: Record<string, WorkspaceMetadataEdit> = {
   'move out of': { type: 'move', nodeId: 'b2', parentNodeId: 'other' },
   'move a locked subtree out of': { type: 'move', nodeId: 'b5', parentNodeId: 'other' },
   'move into': { type: 'move', nodeId: 'c', parentNodeId: 'books' },

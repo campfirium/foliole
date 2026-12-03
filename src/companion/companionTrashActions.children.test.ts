@@ -51,17 +51,17 @@ it('preserves numeric sibling order and traverses visible children to restore tr
 
 it('uses each input relation after a move and keeps the old input intact', async () => {
   const first = { root: node('root'), a: node('a', 'root'), deep: node('deep', 'a'), b: node('b', 'root') };
-  expect(await restore(first, 'a')).toEqual(['a', 'deep']);
+  expect(await restore(first, 'a')).toEqual(['root', 'a', 'deep']);
   const moved = patchWorkspaceRecord(first, { deep: node('deep', 'b') });
-  expect(await restore(moved, 'a')).toEqual(['a']);
-  expect(await restore(moved, 'b')).toEqual(['b', 'deep']);
-  expect(await restore(first, 'a')).toEqual(['a', 'deep']);
+  expect(await restore(moved, 'a')).toEqual(['root', 'a']);
+  expect(await restore(moved, 'b')).toEqual(['root', 'b', 'deep']);
+  expect(await restore(first, 'a')).toEqual(['root', 'a', 'deep']);
   const otherLibrary = { root: node('root'), independent: node('independent', 'root') };
   expect(await restore(otherLibrary)).toEqual(['root', 'independent']);
 });
 
 it('preserves DFS conflict preference when siblings contain nested imported duplicates', async () => {
-  const duplicate = (id: string, parent: string | null, live = false) => ({ ...node(id, parent, live ? null : 'trash'),
+  const duplicate = (id: string, parent: string | null, live = false) => ({ ...node(id, parent, live ? null : '2026-10-01'),
     importSourceFingerprint: `${id.includes('second') ? 'second' : 'first'}-source`,
     importContentFingerprint: 'same-body' });
   const result = await restoreCompanionTrashNode({ deviceId: 'mobile', nodeId: 'root', snapshot: snapshot({
