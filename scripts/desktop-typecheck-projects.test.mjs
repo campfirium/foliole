@@ -9,9 +9,9 @@ import { expect, it } from 'vitest';
 const root = process.cwd();
 const script = JSON.parse(fs.readFileSync('package.json', 'utf8')).scripts['typecheck:desktop:raw'];
 const steps = script.split('&&').map(command => {
-  const match = /^node --max-old-space-size=(\d+) node_modules\/typescript\/bin\/tsc -p (\S+) --noEmit$/u.exec(command.trim());
+  const match = /^node --max-old-space-size=(\d+) node_modules\/typescript\/bin\/tsc -p (\S+) --noEmit --incremental --tsBuildInfoFile (\.cache\/typescript\/\S+\.tsbuildinfo)$/u.exec(command.trim());
   if (!match) throw new Error(`Unexpected desktop typecheck command: ${command}`);
-  return { heapMb: Number(match[1]), project: match[2] };
+  return { heapMb: Number(match[1]), project: match[2], buildInfo: match[3] };
 });
 
 function parsedProject(project) {
@@ -22,6 +22,10 @@ function parsedProject(project) {
 
 it('gives every desktop TypeScript project a 2 GiB heap', () => {
   for (const step of steps) expect(step.heapMb).toBe(2048);
+});
+
+it('keeps a separate incremental cache for every desktop TypeScript project', () => {
+  expect(new Set(steps.map(step => step.buildInfo)).size).toBe(steps.length);
 });
 
 it('typechecks every renderer test once without dropping source or host projects', () => {
