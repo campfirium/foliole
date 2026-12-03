@@ -12,8 +12,6 @@
   "companion.reading.readNextTopic": "Read & 次のトピック",
   "companion.reading.dismissNextTopic": "Dismiss & 次のトピック",
   "companion.reading.nextTopicError": "続行する前に、現在の変更を完了するか再試行してください。",
-  "companion.reading.pageEdge.start": "先頭です",
-  "companion.reading.pageEdge.end": "末尾です",
   "companion.reading.editTopic": "トピックを編集",
   "companion.reading.cancelEditing": "キャンセル",
   "companion.reading.editContent": "コンテンツの編集",

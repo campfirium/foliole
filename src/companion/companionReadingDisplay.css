@@ -123,34 +123,18 @@ section[data-reading-body] [data-companion-article-document] .cm-line:not([class
   background: var(--companion-base);
 }
 
-/* T915-4: feedback for a page turn past either end. Static on purpose: motion ghosts on e-ink screens. */
-.companion-page-edge-notice {
-  position: fixed;
-  inset-inline: 0;
-  bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
-  z-index: var(--z-workspace-overlay);
-  display: flex;
-  justify-content: center;
+/* T915-4: a turn past the end emphasizes whatever the reader can tap next, in place. */
+.companion-page-edge {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  visibility: hidden;
   pointer-events: none;
 }
-.companion-page-edge-notice[data-page-edge='start'] {
-  top: calc(var(--companion-reading-body-top) + 0.75rem);
-  bottom: auto;
-}
-.companion-page-edge-notice > span {
-  max-width: calc(100% - 2.5rem);
-  padding: 6px 14px;
-  border-radius: 8px;
-  /* Inverted, so it does not read as one more outlined button. */
-  background: var(--role-content-text);
-  color: var(--companion-base);
-  font-size: 13px;
-  line-height: 18px;
-  text-align: center;
-}
-.companion-page-edge-notice[data-page-edge='end'] ~ .companion-review-footer {
-  --app-control-border-color: var(--role-content-text);
-}
-.companion-page-edge-notice[data-page-edge='end'] ~ .companion-review-footer .companion-review-button-face {
+.companion-page-edge[data-page-edge='end'] ~ .companion-review-footer .companion-review-button-face,
+.companion-page-edge[data-page-edge='end'] ~ .companion-page-end-actions button {
+  border-color: var(--role-content-text);
   box-shadow: inset 0 0 0 1px var(--role-content-text);
+  opacity: 1;
 }

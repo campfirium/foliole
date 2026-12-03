@@ -16,7 +16,7 @@ import type { CompanionEditHistoryActionsProps } from './CompanionEditHistoryAct
 import { findCompanionClozeTarget } from './companionExistingHighlightActions';
 import type { CompanionHighlightRangeHandler } from './companionHighlightRangePersistence';
 import { ImmersiveArticleContent } from './CompanionImmersiveArticleContent';
-import { CompanionPageEdges } from './CompanionPageEdgeNotice';
+import { CompanionPageEdges } from './CompanionPageEdgeFeedback';
 import { CompanionPdfResumeNotice } from './CompanionPdfResumeNotice';
 import { ImmersiveChromeLayer } from './CompanionReadableArticleChromeLayer';
 import type { CompanionReadingActivity } from './companionReadingActivity';

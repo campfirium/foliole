@@ -12,8 +12,6 @@
   "companion.reading.readNextTopic": "Read & 下一個主題",
   "companion.reading.dismissNextTopic": "Dismiss & 下一個主題",
   "companion.reading.nextTopicError": "請先完成或重試目前的變更，再繼續。",
-  "companion.reading.pageEdge.start": "已是開頭",
-  "companion.reading.pageEdge.end": "已到結尾",
   "companion.reading.editTopic": "編輯主題",
   "companion.reading.cancelEditing": "取消",
   "companion.reading.editContent": "編輯內容",

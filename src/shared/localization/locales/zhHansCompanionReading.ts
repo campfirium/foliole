@@ -86,8 +86,6 @@ export const ZH_HANS_COMPANION_READING_TRANSLATIONS: Partial<Record<TranslationK
   'companion.reading.readNextTopic': 'Read & 下一主题',
   'companion.reading.dismissNextTopic': 'Dismiss & 下一主题',
   'companion.reading.nextTopicError': '请先完成或重试当前更改，再继续阅读。',
-  'companion.reading.pageEdge.start': '已是开头',
-  'companion.reading.pageEdge.end': '已到末尾',
   'companion.reading.editTopic': '编辑主题',
   'companion.reading.cancelEditing': '取消',
   'companion.reading.editContent': '编辑内容',

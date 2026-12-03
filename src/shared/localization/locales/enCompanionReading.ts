@@ -85,8 +85,6 @@ export const EN_COMPANION_READING_TRANSLATIONS = {
   'companion.reading.readNextTopic': 'Read & Next Topic',
   'companion.reading.dismissNextTopic': 'Dismiss & Next Topic',
   'companion.reading.nextTopicError': 'Finish or retry the current change before continuing.',
-  'companion.reading.pageEdge.start': 'Start of content',
-  'companion.reading.pageEdge.end': 'End of content',
   'companion.reading.editTopic': 'Edit topic',
   'companion.reading.cancelEditing': 'Cancel',
   'companion.reading.editContent': 'Edit content',

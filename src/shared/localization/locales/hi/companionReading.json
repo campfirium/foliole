@@ -48,8 +48,6 @@
   "companion.reading.readNextTopic": "Read & अगला विषय",
   "companion.reading.dismissNextTopic": "Dismiss & अगला विषय",
   "companion.reading.nextTopicError": "पढ़ना जारी रखने से पहले मौजूदा बदलाव पूरा करें या फिर कोशिश करें।",
-  "companion.reading.pageEdge.start": "सामग्री की शुरुआत",
-  "companion.reading.pageEdge.end": "सामग्री का अंत",
   "companion.reading.editTopic": "विषय बदलें",
   "companion.reading.cancelEditing": "रद्द करें",
   "companion.reading.editContent": "सामग्री बदलें",

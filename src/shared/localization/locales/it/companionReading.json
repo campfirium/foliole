@@ -11,8 +11,6 @@
   "companion.reading.readNextTopic": "Read & Argomento successivo",
   "companion.reading.dismissNextTopic": "Dismiss & Argomento successivo",
   "companion.reading.nextTopicError": "Completa o riprova la modifica corrente prima di continuare.",
-  "companion.reading.pageEdge.start": "Inizio del contenuto",
-  "companion.reading.pageEdge.end": "Fine del contenuto",
   "companion.reading.editTopic": "Modifica argomento",
   "companion.reading.cancelEditing": "Annulla",
   "companion.reading.editContent": "Modifica contenuto",

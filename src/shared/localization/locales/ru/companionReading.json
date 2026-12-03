@@ -12,8 +12,6 @@
   "companion.reading.readNextTopic": "Read & Следующая тема",
   "companion.reading.dismissNextTopic": "Dismiss & Следующая тема",
   "companion.reading.nextTopicError": "Прежде чем продолжить, завершите или повторите текущее изменение.",
-  "companion.reading.pageEdge.start": "Начало текста",
-  "companion.reading.pageEdge.end": "Конец текста",
   "companion.reading.editTopic": "Изменить тему",
   "companion.reading.cancelEditing": "Отмена",
   "companion.reading.editContent": "Редактировать контент",
