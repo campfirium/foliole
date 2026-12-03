@@ -149,28 +149,11 @@ function upsertExternalDocument(
   recordExternalDocumentSync(driver, { contentHash: syncContentHash, hostName, documentId, updatedAt: indexedAt });
 }
 
-export function replaceExternalDocumentsForFolder(
-  folder: NativeExternalSearchFolder,
-  documents: ScannedDocument[],
-  indexedAt: string
-) {
-  const hostName = loadOrCreateDesktopHostName(indexedAt);
-  openDatabaseConnection().driver.transaction((driver) => {
-    const existing = driver.queryAll<{ document_id: string; relative_path: string }>(
-      'SELECT document_id, relative_path FROM external_documents WHERE folder_id = ? AND is_present = 1',
-      [folder.id]
-    );
-    const nextRelativePaths = new Set(documents.map((document) => document.relativePath));
-    for (const document of documents) {
-      upsertExternalDocument(driver, folder, document, indexedAt, hostName);
-    }
-    for (const row of existing) {
-      if (!nextRelativePaths.has(row.relative_path)) {
-        tombstoneExternalDocument(driver, row.document_id, hostName, indexedAt);
-      }
-    }
-  });
-  requestSearchIndexInvalidationProcessing();
+export function loadPresentExternalDocumentPaths(folderId: string) {
+  return openDatabaseConnection().driver.queryAll<{ relative_path: string }>(
+    'SELECT relative_path FROM external_documents WHERE folder_id = ? AND is_present = 1',
+    [folderId]
+  ).map((row) => row.relative_path);
 }
 
 export function markExternalDocumentsMissing(missing: MissingExternalDocument[], folderId: string, missingAt: string) {

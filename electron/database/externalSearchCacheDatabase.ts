@@ -64,6 +64,8 @@ export function openExternalSearchCacheDatabase() {
   ensureExternalSearchDocumentColumn('missing_at', 'ALTER TABLE external_search_documents ADD COLUMN missing_at TEXT');
   cachedCacheDb.exec(`CREATE INDEX IF NOT EXISTS idx_external_search_documents_folder_id
     ON external_search_documents (folder_id)`);
+  cachedCacheDb.exec(`CREATE INDEX IF NOT EXISTS idx_external_search_documents_location
+    ON external_search_documents (folder_id, relative_path)`);
   createExternalSearchMetadataTable(cachedCacheDb);
   ensureExternalSearchCacheStrategy(readExternalSearchIndexStrategy());
   return cachedCacheDb;

@@ -94,3 +94,21 @@ it('lets the event loop run between commits while marking a large folder missing
   expect(countDocuments(0)).toBe(DOCUMENT_COUNT);
   expect(countDocuments(1)).toBe(0);
 });
+
+it.each([false, true])('keeps documents present after the folder moves (rewrite all: %s)', async (rewriteAll) => {
+  await refreshExternalSearchIndexes(FOLDER_ID);
+  const movedRoot = path.join(tempRoot, 'moved-library');
+  await fs.rename(libraryRoot, movedRoot);
+  saveExternalSearchFolders([{
+    attachment_mode: 'document_relative_first_then_fixed_root',
+    attachment_root_path: null,
+    excluded_dirs: [],
+    folder_path: movedRoot,
+    id: FOLDER_ID
+  }]);
+
+  await refreshExternalSearchIndexes(FOLDER_ID, { rewriteAll });
+
+  expect(countDocuments(1)).toBe(DOCUMENT_COUNT);
+  expect(countDocuments(0)).toBe(0);
+});

@@ -63,21 +63,6 @@ function throwIfAborted(signal?: AbortSignal) {
   }
 }
 
-export async function scanFolder(
-  folder: NativeExternalSearchFolder,
-  rootPath: string,
-  currentPath: string,
-  defaultExcludedNames: Set<string>,
-  items: ScannedDocument[],
-  autoExcludedPaths: string[] = []
-): Promise<void> {
-  const entries: ScannedDocumentEntry[] = [];
-  await scanFolderEntries(folder, rootPath, currentPath, defaultExcludedNames, entries, createExternalSearchScanRuntime(autoExcludedPaths));
-  for (const entry of entries) {
-    items.push(await loadScannedDocument(entry));
-  }
-}
-
 export async function scanFolderEntries(
   folder: NativeExternalSearchFolder,
   rootPath: string,
@@ -133,31 +118,6 @@ export async function loadScannedDocument(entry: ScannedDocumentEntry, context?:
     ...entry,
     content
   };
-}
-
-export function replaceFolderDocuments(
-  db: import('better-sqlite3').Database,
-  folder: NativeExternalSearchFolder,
-  documents: ScannedDocument[]
-) {
-  const deleteDocs = db.prepare('DELETE FROM external_search_documents WHERE folder_id = ?');
-  const deleteFts = db.prepare('DELETE FROM external_search_fts WHERE folder_id = ?');
-  const insertDoc = db.prepare(`INSERT INTO external_search_documents (
-    absolute_path, folder_id, folder_path, relative_path, file_name, extension, size_bytes, modified_at, modified_ms, indexed_at, is_present, content
-  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
-  const insertFts = db.prepare(`INSERT INTO external_search_fts (
-    title, file_name, relative_path, content, absolute_path, folder_id, folder_path, modified_at
-  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`);
-  const indexedAt = new Date().toISOString();
-  db.transaction(() => {
-    deleteDocs.run(folder.id);
-    deleteFts.run(folder.id);
-    documents.forEach((document) => {
-      insertDoc.run(document.absolutePath, folder.id, folder.folder_path, document.relativePath, document.fileName, document.extension, document.sizeBytes, document.modifiedAt, document.modifiedMs, indexedAt, 1, document.content);
-      insertFts.run(path.basename(document.fileName, path.extname(document.fileName)).trim() || document.fileName, document.fileName, document.relativePath, document.content, document.absolutePath, folder.id, folder.folder_path, document.modifiedAt);
-    });
-  })();
-  return indexedAt;
 }
 
 export function toExternalResult(

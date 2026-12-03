@@ -58,6 +58,14 @@ export function loadDesktopSourceByConfig(sourceType: DesktopSourceType, configR
   ) ?? null;
 }
 
+export function loadDesktopSourcesByType(sourceType: DesktopSourceType) {
+  return openDatabaseConnection().driver.queryAll<DesktopSourceRecord>(
+    `SELECT source_ref, source_type, config_ref, host_name, host_platform, root_path,
+       path_flavor, type_settings_json, updated_at FROM desktop_sources WHERE source_type = ?`,
+    [sourceType]
+  );
+}
+
 export function upsertDesktopSource(input: {
   configRef: string; hostName?: string; hostPlatform?: string; rootPath: string;
   sourceRef?: string; sourceType: DesktopSourceType; typeSettings?: unknown; updatedAt: string;
@@ -131,10 +139,22 @@ export function resolveDesktopSourceAddress(
   location: string,
   options: { requireAvailableRoot?: boolean } = {}
 ) {
+  return createDesktopSourceAddressResolver(sourceRef, options)(location);
+}
+
+/** Reads the source once, for callers resolving many locations of the same source. */
+export function createDesktopSourceAddressResolver(
+  sourceRef: string,
+  options: { requireAvailableRoot?: boolean } = {}
+) {
   const source = loadDesktopSource(resolveWatchedHistoricalSourceRef(sourceRef));
-  if (!source || (options.requireAvailableRoot === false
-    ? !isDesktopSourceConnected(source)
-    : !isDesktopSourceExecutable(source))) return null;
+  const usable = source && (options.requireAvailableRoot === false
+    ? isDesktopSourceConnected(source)
+    : isDesktopSourceExecutable(source));
+  return (location: string) => usable ? resolveLocationInSource(source, location) : null;
+}
+
+function resolveLocationInSource(source: DesktopSourceRecord, location: string) {
   const pathApi = source.path_flavor === 'windows' ? path.win32 : path.posix;
   const normalized = location.replaceAll('\\', '/').replace(/^\.\//u, '');
   if (!normalized || normalized === '..' || normalized.startsWith('../') || pathApi.isAbsolute(normalized)) return null;

@@ -25,7 +25,7 @@ import type { NativeExternalSearchFolder } from '../../lib/platform/nativeStorag
 
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
 import { initializeDesktopDeviceProfileFixture } from './deviceIdentityTestSupport.js';
-import { markExternalDocumentsMissing, replaceExternalDocumentsForFolder, upsertExternalDocuments } from './externalDocuments.js';
+import { markExternalDocumentsMissing, upsertExternalDocuments } from './externalDocuments.js';
 import type { ScannedDocument } from './externalSearchCacheSupport.js';
 import { upsertKeepImportItemCache } from './keepImportItemCache.js';
 
@@ -162,21 +162,11 @@ function createDocument(): ScannedDocument {
 it('wakes existing background indexing after each committed external write', () => {
   upsertExternalDocuments(createFolder(), [createDocument()], createdAt);
   expect(wakes).toBe(1);
-  replaceExternalDocumentsForFolder(createFolder(), [createDocument()], missingAt);
+  upsertExternalDocuments(createFolder(), [createDocument()], missingAt);
   expect(wakes).toBe(2);
   markExternalDocumentsMissing([{ relativePath: 'doc.md' }], 'atomic-folder', missingAt);
   expect(wakes).toBe(3);
   expect(readDocumentAndState()).toMatchObject({ is_present: 0 });
-});
-
-it('does not wake after an external folder replacement rolls back', () => {
-  upsertExternalDocuments(createFolder(), [createDocument()], createdAt);
-  wakes = 0;
-  installSyncStateFailureTrigger();
-  expect(() => replaceExternalDocumentsForFolder(createFolder(), [], missingAt))
-    .toThrow('forced external document state failure');
-  expect(wakes).toBe(0);
-  expect(readDocumentAndState()).toMatchObject({ is_present: 1 });
 });
 
 function cacheInput() {

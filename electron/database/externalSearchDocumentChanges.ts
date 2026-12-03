@@ -3,7 +3,7 @@ import path from 'node:path';
 import type { NativeExternalSearchFolder } from '../../lib/platform/nativeStorageContract.js';
 
 import type { ExternalSearchWorkContext, ScannedDocument } from './externalSearchCacheSupport.js';
-import { EXTERNAL_SEARCH_DOCUMENT_CHUNK_SIZE } from './externalSearchCommitChunks.js';
+import { EXTERNAL_SEARCH_DOCUMENT_CHUNK_SIZE, yieldToEventLoop } from './externalSearchCommitChunks.js';
 
 interface FolderDocumentChangeArgs {
   db: import('better-sqlite3').Database;
@@ -33,7 +33,7 @@ async function applyDeletedExternalSearchChunks(args: FolderDocumentChangeArgs &
     })();
     completed += chunk.length;
     args.context?.progress?.({ completed, message: 'wrote external search delete chunk', total: args.total, unit: 'document' });
-    await args.context?.yieldIfNeeded?.();
+    await (args.context?.yieldIfNeeded ?? yieldToEventLoop)();
   }
   return completed;
 }
@@ -89,7 +89,7 @@ async function applyUpsertExternalSearchChunks(args: FolderDocumentChangeArgs & 
     })();
     completed += chunk.length;
     args.context?.progress?.({ completed, message: 'wrote external search upsert chunk', total: args.total, unit: 'document' });
-    await args.context?.yieldIfNeeded?.();
+    await (args.context?.yieldIfNeeded ?? yieldToEventLoop)();
   }
   return completed;
 }

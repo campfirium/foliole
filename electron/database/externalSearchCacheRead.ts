@@ -1,3 +1,5 @@
+import path from 'node:path';
+
 import { resolveImportedNodeTitle } from '../../lib/core/import/importedNodeTitle.js';
 import { resolveNodeOpeningText } from '../../lib/core/nodes/nodeOpeningPreview.js';
 import type {
@@ -5,7 +7,13 @@ import type {
   NativeExternalSearchPreview
 } from '../../lib/platform/nativeStorageContract.js';
 
-import { loadDesktopSourceByConfig, resolveDesktopSourceAddress } from './desktopSources.js';
+import {
+  createDesktopSourceAddressResolver,
+  type DesktopSourceRecord,
+  loadDesktopSourceByConfig,
+  loadDesktopSourcesByType,
+  resolveDesktopSourceAddress
+} from './desktopSources.js';
 import {
   loadActiveImportedSourceLocatorNodeIds,
   resolveImportedNodeIdForExternalDocument
@@ -37,6 +45,9 @@ export function loadExternalSearchBrowseEntries(folderId: string): NativeExterna
   if (folderId === OPENED_EXTERNAL_DOCUMENTS_FOLDER_ID) {
     return loadOpenedFilesBrowseEntries();
   }
+  const source = loadDesktopSourceByConfig('external', folderId);
+  if (!source) return [];
+  const resolveAddress = createDesktopSourceAddressResolver(source.source_ref, { requireAvailableRoot: false });
   const importedNodeIdsByLocator = loadActiveImportedSourceLocatorNodeIds();
   return (
     openExternalSearchCacheDatabase()
@@ -60,9 +71,7 @@ export function loadExternalSearchBrowseEntries(folderId: string): NativeExterna
       relative_path: string;
     }>
   ).flatMap((row) => {
-    const source = loadDesktopSourceByConfig('external', row.folder_id);
-    if (!source) return [];
-    const currentAddress = resolveCachedExternalAddress(row.folder_id, row.relative_path);
+    const currentAddress = resolveAddress(row.relative_path);
     if (!currentAddress) return [];
     const title = resolveImportedNodeTitle({
       content: row.content,
@@ -87,13 +96,23 @@ export function loadExternalSearchBrowseEntries(folderId: string): NativeExterna
   });
 }
 
+function toRelativeLocation(source: DesktopSourceRecord, absolutePath: string) {
+  const pathApi = source.path_flavor === 'windows' ? path.win32 : path.posix;
+  return pathApi.relative(pathApi.resolve(source.root_path), absolutePath).replaceAll('\\', '/');
+}
+
+// Looks the address up per folder; walking every indexed document would make each open scale with the library.
 export function resolveExternalSourceLocationByAddress(absolutePath: string) {
-  const rows = openExternalSearchCacheDatabase().prepare(
-    `SELECT absolute_path, folder_id, relative_path FROM external_search_documents WHERE is_present = 1`
-  ).all() as Array<{ absolute_path: string; folder_id: string; relative_path: string }>;
-  return rows.find((row) => {
-    return resolveCachedExternalAddress(row.folder_id, row.relative_path) === absolutePath;
-  }) ?? null;
+  const findRow = openExternalSearchCacheDatabase().prepare(
+    `SELECT absolute_path, folder_id, relative_path FROM external_search_documents
+     WHERE folder_id = ? AND relative_path = ? AND is_present = 1`
+  );
+  for (const source of loadDesktopSourcesByType('external')) {
+    const row = findRow.get(source.config_ref, toRelativeLocation(source, absolutePath)) as
+      { absolute_path: string; folder_id: string; relative_path: string } | undefined;
+    if (row && resolveCachedExternalAddress(row.folder_id, row.relative_path) === absolutePath) return row;
+  }
+  return null;
 }
 
 export function loadExternalSearchPreview(absolutePath: string): NativeExternalSearchPreview | null {

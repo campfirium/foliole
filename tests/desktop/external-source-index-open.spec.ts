@@ -22,7 +22,7 @@ async function seedIndexedExternalSource(desktopApp: ElectronApplication) {
     const connection = require(pathApi.join(cwd, 'dist/electron/database/connection.js'));
     const folders = require(pathApi.join(cwd, 'dist/electron/database/externalSearchFolders.js'));
     const cache = require(pathApi.join(cwd, 'dist/electron/database/externalSearchCache.js'));
-    await connection.runWithDatabaseConnectionOwner(async () => {
+    await connection.runWithDatabaseConnectionOwner(() => {
       folders.saveExternalSearchFolders([{
         attachment_mode: 'document_relative_first_then_fixed_root',
         attachment_root_path: null,
@@ -30,8 +30,9 @@ async function seedIndexedExternalSource(desktopApp: ElectronApplication) {
         folder_path: sourceRoot,
         id: 't135-17-external'
       }]);
-      await cache.rebuildExternalSearchIndexes('t135-17-external');
     });
+    // The rescan takes the connection once per chunk, so it runs outside the owner like the IPC command.
+    await cache.rebuildExternalSearchIndexes('t135-17-external');
     return { documentPath, sourceRoot, userData: app.getPath('userData') };
   }, process.cwd());
 }

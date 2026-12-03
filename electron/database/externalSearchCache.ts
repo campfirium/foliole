@@ -2,13 +2,11 @@ import { loadImportManagerSettings } from '../import/importManagerSettings.js';
 import { loadLibraryPathSettingsSync } from '../ipc/libraryPaths.js';
 
 import { runWithDatabaseConnectionOwner } from './connection.js';
-import { replaceExternalDocumentsForFolder } from './externalDocuments.js';
+import { loadPresentExternalDocumentPaths } from './externalDocuments.js';
 import { openExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
 import {
   type ExternalSearchWorkContext,
   loadScannedDocument,
-  replaceFolderDocuments,
-  scanFolder,
   scanFolderEntries,
   type ScannedDocument,
   type ScannedDocumentEntry
@@ -26,7 +24,7 @@ export { searchExternalDocuments } from './externalSearchDocumentSearch.js';
 
 type SqliteDatabase = import('better-sqlite3').Database;
 interface CachedFolderDocumentRow { absolute_path: string; is_present: number; modified_ms: number; relative_path: string; size_bytes: number }
-type ExternalSearchRefreshOptions = { documentChunkSize?: number; taskContext?: ExternalSearchWorkContext };
+type ExternalSearchRefreshOptions = { documentChunkSize?: number; rewriteAll?: boolean; taskContext?: ExternalSearchWorkContext };
 
 function resolveAutoExcludedPaths() {
   const readwiseRootPath = loadImportManagerSettings().readwiseRootPath.trim();
@@ -41,6 +39,31 @@ function readCachedFolderDocuments(db: SqliteDatabase, folderId: string) {
        WHERE folder_id = ?`
     )
     .all(folderId) as CachedFolderDocumentRow[];
+}
+
+async function planFolderChanges(
+  db: SqliteDatabase,
+  folderId: string,
+  scannedEntries: ScannedDocumentEntry[],
+  rewriteAll = false
+) {
+  const existingRows = readCachedFolderDocuments(db, folderId);
+  const existingByAbsolutePath = new Map(existingRows.map((row) => [row.absolute_path, row]));
+  const entriesToUpsert = rewriteAll ? scannedEntries : scannedEntries.filter((entry) => {
+    const existing = existingByAbsolutePath.get(entry.absolutePath);
+    return !existing || existing.is_present !== 1 || existing.modified_ms !== entry.modifiedMs || existing.size_bytes !== entry.sizeBytes;
+  });
+  const seenAbsolutePaths = new Set(scannedEntries.map((entry) => entry.absolutePath));
+  const deletedRows = existingRows.filter((row) => !seenAbsolutePaths.has(row.absolute_path));
+  // A manual rescan also retires library documents the scan cache no longer knows about.
+  const libraryPaths = rewriteAll
+    ? await runWithDatabaseConnectionOwner(() => loadPresentExternalDocumentPaths(folderId))
+    : [];
+  const scannedRelativePaths = new Set(scannedEntries.map((entry) => entry.relativePath));
+  // A relocated folder keeps its relative paths, so only paths the scan no longer sees are missing.
+  const deletedRelativePaths = [...new Set([...deletedRows.map((row) => row.relative_path), ...libraryPaths])]
+    .filter((relativePath) => !scannedRelativePaths.has(relativePath));
+  return { deletedAbsolutePaths: deletedRows.map((row) => row.absolute_path), deletedRelativePaths, entriesToUpsert };
 }
 
 async function syncExternalSearchFolder(
@@ -62,16 +85,8 @@ async function syncExternalSearchFolder(
     options.taskContext
   );
 
-  const existingRows = readCachedFolderDocuments(db, folder.id);
-  const existingByAbsolutePath = new Map(existingRows.map((row) => [row.absolute_path, row]));
-  const seenAbsolutePaths = new Set<string>();
-  const entriesToUpsert = scannedEntries.filter((entry) => {
-    seenAbsolutePaths.add(entry.absolutePath);
-    const existing = existingByAbsolutePath.get(entry.absolutePath);
-    return !existing || existing.is_present !== 1 || existing.modified_ms !== entry.modifiedMs || existing.size_bytes !== entry.sizeBytes;
-  });
-  const deletedRows = existingRows.filter((row) => !seenAbsolutePaths.has(row.absolute_path));
-  const deletedAbsolutePaths = deletedRows.map((row) => row.absolute_path);
+  const { deletedAbsolutePaths, deletedRelativePaths, entriesToUpsert } =
+    await planFolderChanges(db, folder.id, scannedEntries, options.rewriteAll);
   const documentsToUpsert: ScannedDocument[] = [];
   for (const entry of entriesToUpsert) {
     documentsToUpsert.push(await loadScannedDocument(entry, options.taskContext));
@@ -92,7 +107,7 @@ async function syncExternalSearchFolder(
   await commitExternalDocumentChunks({
     assertFolderConfigured: () => assertExternalSearchFolderConfigured(folder),
     ...chunkOptions,
-    deletedRelativePaths: deletedRows.map((row) => row.relative_path),
+    deletedRelativePaths,
     documents: documentsToUpsert,
     folder,
     indexedAt
@@ -104,44 +119,9 @@ async function syncExternalSearchFolder(
   };
 }
 
-export async function rebuildExternalSearchIndexes(folderId?: string) {
-  const defaultExcludedNames = new Set(['.git', '.obsidian', '.trash', 'node_modules']);
-  const autoExcludedPaths = resolveAutoExcludedPaths();
-  const folders = loadRefreshableExternalSearchFolders().filter((folder) =>
-    !folderId || folder.id === folderId
-  );
-  for (const folder of folders) {
-    updateExternalSearchFolderIndexState({
-      documentCount: folder.document_count,
-      folderId: folder.id,
-      indexedAt: folder.indexed_at,
-      lastError: null,
-      status: 'indexing'
-    });
-    try {
-      const documents: ScannedDocument[] = [];
-      await scanFolder(folder, folder.folder_path, folder.folder_path, defaultExcludedNames, documents, autoExcludedPaths);
-      assertExternalSearchFolderConfigured(folder);
-      const indexedAt = replaceFolderDocuments(openExternalSearchCacheDatabase(), folder, documents);
-      replaceExternalDocumentsForFolder(folder, documents, indexedAt);
-      updateExternalSearchFolderIndexState({
-        documentCount: documents.length,
-        folderId: folder.id,
-        indexedAt,
-        lastError: null,
-        status: 'ready'
-      });
-    } catch (error) {
-      updateExternalSearchFolderIndexState({
-        documentCount: 0,
-        folderId: folder.id,
-        indexedAt: null,
-        lastError: error instanceof Error ? error.message : 'Unknown indexing error',
-        status: 'error'
-      });
-    }
-  }
-  return [...loadExternalSearchFolders(), ...loadReadwiseExternalSearchFolders()];
+/** Manual rescan: rewrites every document, through the same short commits as the background refresh. */
+export function rebuildExternalSearchIndexes(folderId?: string) {
+  return refreshExternalSearchIndexes(folderId, { rewriteAll: true });
 }
 
 function assertExternalSearchFolderConfigured(folder: ReturnType<typeof loadExternalSearchFolders>[number]) {
@@ -151,7 +131,16 @@ function assertExternalSearchFolderConfigured(folder: ReturnType<typeof loadExte
   }
 }
 
-export async function refreshExternalSearchIndexes(folderId?: string, options: ExternalSearchRefreshOptions = {}) {
+let refreshQueue: Promise<unknown> = Promise.resolve();
+
+// Refreshes compare a scan against the cache they later write, so two of them must not interleave.
+export function refreshExternalSearchIndexes(folderId?: string, options: ExternalSearchRefreshOptions = {}) {
+  const run = refreshQueue.then(() => runExternalSearchRefresh(folderId, options));
+  refreshQueue = run.catch(() => undefined);
+  return run;
+}
+
+async function runExternalSearchRefresh(folderId: string | undefined, options: ExternalSearchRefreshOptions) {
   const folders = (await runWithDatabaseConnectionOwner(loadRefreshableExternalSearchFolders)).filter((folder) =>
     !folderId || folder.id === folderId
   );

@@ -148,6 +148,8 @@ function shouldCoordinateStorageDispatch(command: string, args: Record<string, u
 const STORAGE_COMMANDS_WITH_INTERNAL_COORDINATION = new Set<string>([
   NATIVE_COMMANDS.exportCurrentArticleMirror,
   NATIVE_COMMANDS.rebuildMirrorOutput,
+  // Scans outside the connection and takes it once per chunk.
+  NATIVE_COMMANDS.rebuildExternalSearchIndex,
   // Queues each chunk as its own foreground write.
   NATIVE_COMMANDS.deleteNodesPermanently,
   NATIVE_COMMANDS.flushDirtyNodeSyncVersions,

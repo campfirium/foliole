@@ -25,11 +25,12 @@ test(`removes an indexed external folder through ${mode} ${mode === 'member' ? '
     const connection = require(pathApi.join(process.cwd(), 'dist/electron/database/connection.js'));
     const folders = require(pathApi.join(process.cwd(), 'dist/electron/database/externalSearchFolders.js'));
     const cache = require(pathApi.join(process.cwd(), 'dist/electron/database/externalSearchCache.js'));
-    await connection.runWithDatabaseConnectionOwner(async () => {
+    await connection.runWithDatabaseConnectionOwner(() => {
       folders.saveExternalSearchFolders([{ id: 'removal-sync-folder', folder_path: folderPath,
         attachment_mode: 'document_relative_first_then_fixed_root', attachment_root_path: null, excluded_dirs: [] }]);
-      await cache.rebuildExternalSearchIndexes('removal-sync-folder');
     });
+    // The rescan takes the connection once per chunk, so it runs outside the owner like the IPC command.
+    await cache.rebuildExternalSearchIndexes('removal-sync-folder');
   });
   await desktopWindow.reload();
   await expectWorkspaceShell(desktopWindow);

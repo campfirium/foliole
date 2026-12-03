@@ -30,7 +30,7 @@ import { createDesktopFramedSyncFiles } from '../sync/desktopFramedSyncFiles.js'
 import { createBetterSqliteDbPort } from './betterSqliteDbPort.js';
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
 import { initializeDesktopDeviceProfileFixture } from './deviceIdentityTestSupport.js';
-import { replaceExternalDocumentsForFolder } from './externalDocuments.js';
+import { markExternalDocumentsMissing, upsertExternalDocuments } from './externalDocuments.js';
 
 let tempRoot = '';
 const originalBody = '\ufeff---\r\n中文😀\0\r\n---\r\n' + '中😀'.repeat(149_000);
@@ -53,14 +53,14 @@ it('applies an external document deletion after its complete body through reques
   const folder = createExternalFolder();
   const files = createDesktopFramedSyncFiles(path.join(tempRoot, 'requests'));
   await withRequestSyncFiles(files, async created => {
-    replaceExternalDocumentsForFolder(folder, [createScannedDocument()], '2026-05-04T09:00:00.000Z');
+    upsertExternalDocuments(folder, [createScannedDocument()], '2026-05-04T09:00:00.000Z');
     const originalIdentity = openDatabaseConnection().sqlite.prepare(identitySql).get();
     const originalDocument = openDatabaseConnection().sqlite.prepare(
       "SELECT document_id, content, body_blob_hash, content_hash FROM external_documents WHERE document_id = 'folder-delete:doc.md'"
     ).get();
     await writeSnapshot(created);
     await withRequestSyncFiles(files, async deleted => {
-      replaceExternalDocumentsForFolder(folder, [], '2026-05-04T09:05:00.000Z');
+      markExternalDocumentsMissing([{ relativePath: 'doc.md' }], folder.id, '2026-05-04T09:05:00.000Z');
       await writeSnapshot(deleted);
       closeDatabaseConnection();
       mockedAppDataDir = path.join(tempRoot, 'target-app-data');

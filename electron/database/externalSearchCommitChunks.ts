@@ -6,7 +6,7 @@ import type { ExternalSearchWorkContext, ScannedDocument } from './externalSearc
 
 export const EXTERNAL_SEARCH_DOCUMENT_CHUNK_SIZE = 25;
 
-const yieldToEventLoop = () => new Promise<void>((resolve) => setImmediate(resolve));
+export const yieldToEventLoop = () => new Promise<void>((resolve) => setImmediate(resolve));
 
 function toChunks<T>(items: T[], size: number) {
   const chunks: T[][] = [];
