@@ -102,7 +102,9 @@ test('keeps the native floating outline usable while editing without leaving its
   await select(page, 0, current.length);
   await page.keyboard.press('Backspace');
   await page.keyboard.type('Plain body without headings.');
-  await expect(page.getByLabel('Document outline hover zone')).toHaveCount(0);
+  await page.mouse.move(10, 10);
+  await openOutline(page);
+  await expect(navigation.getByRole('button')).toHaveCount(1);
   await select(page, 0, (await content(page)).length);
   await page.keyboard.press('Backspace');
   await page.keyboard.type('# Restored title\n\n## Restored section\n\nBody.');

@@ -171,6 +171,7 @@ function getDocumentPanelBodyProps(
     reviewCaretLineHighlight: props.reviewCaretLineHighlight,
     reviewEscapeBlurEnabled: props.reviewEscapeBlurEnabled,
     editorNodeId: props.editorNodeId,
+    editorNodeTitle: props.editorNodeId ? props.nodesById[props.editorNodeId]?.title : undefined,
     ...getEditorReadingProps(props),
     editorNodeViewState: props.editorNodeViewState,
     onBeginApplyingReadingPosition: props.onBeginApplyingReadingPosition,

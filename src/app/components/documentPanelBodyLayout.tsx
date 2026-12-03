@@ -33,6 +33,7 @@ export interface DocumentPanelBodyLayoutProps {
   editorDiffDecorations?: EditorDiffDecorations | null;
   editorHideScrollbar?: boolean;
   editorHideTitleHeading?: boolean;
+  editorNodeTitle?: string | undefined;
   immersiveEditing?: boolean;
   reviewCaretLineHighlight?: boolean;
   reviewEscapeBlurEnabled?: boolean;
@@ -175,6 +176,7 @@ function renderDocumentOutline(props: DocumentPanelBodyLayoutProps) {
       content={props.editorContent}
       editorAdapterRef={props.editorAdapterRef}
       contextNodeId={props.editorNodeId}
+      topicTitle={props.editorNodeTitle}
       documentMaxWidth={props.documentMaxWidth}
       onRevealPosition={props.onRevealDocumentPosition}
       onResolveDocumentPositionAtViewportY={props.onResolveDocumentPositionAtViewportY}

@@ -10,7 +10,8 @@ import {
   mayHaveOutline,
   type OutlineHorizontalMetrics,
   resolveActiveIndex,
-  resolveOutlineHorizontalMetrics
+  resolveOutlineHorizontalMetrics,
+  withTopicTitle
 } from './DocumentOutlineLayerModel';
 import { useOutlinePanelPositioning } from './documentOutlineLayerPositioning';
 import { useEditorOutlineItems } from './useEditorOutlineItems';
@@ -20,6 +21,7 @@ interface DocumentOutlineLayerProps {
   content: string;
   editorAdapterRef?: EditorAdapterConnection | undefined;
   contextNodeId?: string | null | undefined;
+  topicTitle?: string | undefined;
   documentMaxWidth: number;
   onRevealPosition: (position: number) => void;
   onResolveDocumentPositionAtViewportY: (clientY: number) => number | null;
@@ -99,7 +101,8 @@ export function DocumentOutlineLayer({
   editorAdapterRef,
   contextNodeId,
   onRevealPosition,
-  onResolveDocumentPositionAtViewportY
+  onResolveDocumentPositionAtViewportY,
+  topicTitle
 }: DocumentOutlineLayerProps) {
   const t = useTranslation();
   const deferredContent = useDeferredValue(content);
@@ -107,18 +110,19 @@ export function DocumentOutlineLayer({
   const { anchorPosition, closeOutline, horizontalMetrics, isOpen: openRequested, layerRef, openOutline } =
     useOutlineHoverState(documentMaxWidth, onResolveDocumentPositionAtViewportY);
   const resolvedOutlineItems = useEditorOutlineItems(content, editorAdapterRef, contextNodeId, openRequested);
-  const isOpen = openRequested && resolvedOutlineItems.length > 0;
-  const activeIndex = useMemo(
-    () => resolveActiveIndex(resolvedOutlineItems, anchorPosition),
-    [anchorPosition, resolvedOutlineItems]
+  const items = useMemo(
+    () => withTopicTitle(resolvedOutlineItems, topicTitle),
+    [resolvedOutlineItems, topicTitle]
   );
+  const isOpen = openRequested && items.length > 0;
+  const activeIndex = useMemo(() => resolveActiveIndex(items, anchorPosition), [anchorPosition, items]);
   const { setActiveItemRef, setPanelRef } = useOutlinePanelPositioning({
     activeIndex,
     isOpen,
-    items: resolvedOutlineItems
+    items
   });
 
-  if (!hasOutlineCandidate) {
+  if (!topicTitle && !hasOutlineCandidate) {
     return null;
   }
 
@@ -137,7 +141,7 @@ export function DocumentOutlineLayer({
         activeIndex={activeIndex}
         horizontalMetrics={horizontalMetrics}
         isOpen={isOpen}
-        items={resolvedOutlineItems}
+        items={items}
         onRevealPosition={onRevealPosition}
         panelRef={setPanelRef}
         setActiveItemRef={setActiveItemRef}

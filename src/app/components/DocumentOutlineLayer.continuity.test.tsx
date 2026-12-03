@@ -83,3 +83,19 @@ it('keeps closed edits lazy and opens the latest content without stale entries',
   fireEvent.click(screen.getByRole('button', { name: 'Latest' }));
   expect(reveal).toHaveBeenLastCalledWith(21);
 });
+
+it('lists the topic title above the headings, even for a topic without headings', () => {
+  vi.useFakeTimers();
+  const reveal = vi.fn();
+  const layer = (content: string) => (
+    <DocumentOutlineLayer content={content} topicTitle="Topic name" documentMaxWidth={860}
+      onRevealPosition={reveal} onResolveDocumentPositionAtViewportY={() => 0} />
+  );
+  const view = renderWithLocalization(layer('Plain body'));
+  openOutline();
+  fireEvent.click(screen.getByRole('button', { name: 'Topic name' }));
+  expect(reveal).toHaveBeenLastCalledWith(0);
+
+  view.rerender(layer('# Topic name\n## Section'));
+  expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(['Topic name', 'Section']);
+});

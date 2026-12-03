@@ -62,6 +62,13 @@ export function mayHaveOutline(content: string) {
   return /^\s{0,3}(?:#{1,6}[ \t]+|\*\*#{1,6}[ \t]+\S.*\*\*\s*$)/m.test(content);
 }
 
+export function withTopicTitle(items: OutlineDisplayItem[], topicTitle: string | undefined): OutlineDisplayItem[] {
+  if (!topicTitle) {
+    return items;
+  }
+  return [{ id: 'topic-title', from: 0, level: 1, text: topicTitle, to: 0 }, ...items];
+}
+
 export function resolveActiveIndex(items: OutlineDisplayItem[], anchorPosition: number) {
   for (let index = items.length - 1; index >= 0; index -= 1) {
     const item = items[index];
