@@ -87,7 +87,7 @@ it.each([
     render(<LocalizationProvider><MouseGestureSettingsProvider>
       <ReadableArticleDocument readableArticle={article!} scrollContainer="outer" readingTypographySettings={{
         contrast: 'default', fontFamily: 'sans', fontSize: 'default', lineHeight: 'default',
-        paragraphSpacing: 0.35, fontWeight: 400, textWidth: 100
+        paragraphSpacing: 0.35, fontWeight: 400, topMargin: 8, bottomMargin: 8
       }} />
     </MouseGestureSettingsProvider></LocalizationProvider>);
     await waitFor(() => expect(reveal).toHaveBeenCalledWith(article!.pdfResumeTextOffset));

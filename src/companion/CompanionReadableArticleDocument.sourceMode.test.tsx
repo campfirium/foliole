@@ -31,7 +31,7 @@ vi.mock('@/features/editor/components/MarkdownEditor', async () => {
 
 const typography = {
   contrast: 'default', fontFamily: 'sans', fontSize: 'default', lineHeight: 'default',
-  paragraphSpacing: 0.35, fontWeight: 400, textWidth: 100
+  paragraphSpacing: 0.35, fontWeight: 400, topMargin: 8, bottomMargin: 8
 } as const;
 
 function renderDocument(allowContentEditing: boolean) {

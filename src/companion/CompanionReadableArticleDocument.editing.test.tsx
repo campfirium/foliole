@@ -19,7 +19,7 @@ const defaultReadingTypographySettings = {
   contrast: 'default',
   fontFamily: 'sans',
   fontSize: 'default',
-  lineHeight: 'default', paragraphSpacing: 0.35, fontWeight: 400, textWidth: 100
+  lineHeight: 'default', paragraphSpacing: 0.35, fontWeight: 400, topMargin: 8, bottomMargin: 8
 } as const;
 
 vi.mock('@/features/editor/components/MarkdownEditor', () => ({

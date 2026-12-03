@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   DEFAULT_READING_TYPOGRAPHY_SETTINGS,
@@ -33,7 +33,7 @@ describe('companion reading typography settings', () => {
       fontSize: 19,
       fontWeight: 400,
       lineHeight: 1.78,
-      paragraphSpacing: 0.35, textWidth: 100
+      paragraphSpacing: 0.35, topMargin: 8, bottomMargin: 8
     });
   });
 
@@ -102,13 +102,22 @@ it('uses shared paragraph spacing bounds and steps when saving and hydrating', (
 });
 
 
-it('normalizes and persists fine text widths without changing other reading preferences', () => {
+it('normalizes and persists pixel margins independently', () => {
   for (const value of [undefined, null, '80', NaN, Infinity, {}, []]) {
-    expect(normalizeReadingTypographySettings({ textWidth: value }).textWidth).toBe(100);
+    expect(normalizeReadingTypographySettings({ topMargin: value, bottomMargin: value, sideMargin: value }))
+      .toEqual(DEFAULT_READING_TYPOGRAPHY_SETTINGS);
   }
-  for (const [input, expected] of [[49, 50], [101, 100], [83.4, 83]]) {
-    expect(saveReadingTypographySettings({ ...DEFAULT_READING_TYPOGRAPHY_SETTINGS, textWidth: input! })).toBe(true);
-    expect(loadReadingTypographySettings()).toEqual({ ...DEFAULT_READING_TYPOGRAPHY_SETTINGS, textWidth: expected });
-  }
+  const chosen = { ...DEFAULT_READING_TYPOGRAPHY_SETTINGS, topMargin: 33, bottomMargin: 0, sideMargin: 121 };
+  expect(saveReadingTypographySettings(chosen)).toBe(true);
+  expect(loadReadingTypographySettings()).toEqual({ ...chosen, sideMargin: 120 });
   window.localStorage.clear();
+});
+
+it('turns a stored text width percentage into the side margin it produced', () => {
+  vi.stubGlobal('screen', { width: 812, height: 375 });
+  // 375px wide: a 335px column at 80% leaves 33.5px more on each side of the 20px rail.
+  expect(normalizeReadingTypographySettings({ textWidth: 80 }).sideMargin).toBe(54);
+  expect(normalizeReadingTypographySettings({ textWidth: 100 })).toEqual(DEFAULT_READING_TYPOGRAPHY_SETTINGS);
+  expect(normalizeReadingTypographySettings({ textWidth: 80, sideMargin: 12 }).sideMargin).toBe(12);
+  vi.unstubAllGlobals();
 });

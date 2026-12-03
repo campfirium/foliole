@@ -21,7 +21,7 @@ vi.mock('@/features/editor/components/MarkdownEditor', () => ({ MarkdownEditor: 
   onChange={event => props.onChange?.(event.currentTarget.value)} /> }));
 
 const typography = { contrast: 'default', fontFamily: 'sans', fontSize: 'default', lineHeight: 'default',
-  paragraphSpacing: 0.35, fontWeight: 400, textWidth: 100 } as const;
+  paragraphSpacing: 0.35, fontWeight: 400, topMargin: 8, bottomMargin: 8 } as const;
 
 function article(bodyStatus: 'empty' | 'missing', content = '') {
   return { bodyStatus, content, nodeId: 'item', title: 'Item', hideTitleHeading: false,

@@ -10,6 +10,9 @@ export const BODY = { article: '72/72', flow: '116/80', floating: '24/16' };
 function declarations(surface: Element, rules: readonly { selector: string; body: string }[]) {
   // Declared on :root in companionMinimal.css.
   const result: Record<string, string> = { '--companion-page-content-gap': '8px' };
+  if (surface instanceof HTMLElement) {
+    for (const name of Array.from(surface.style)) if (name.startsWith('--')) result[name] = surface.style.getPropertyValue(name);
+  }
   for (const rule of rules.filter(candidate => surface.matches(candidate.selector))) {
     for (const declaration of rule.body.split(';')) {
       const colon = declaration.indexOf(':');
@@ -28,9 +31,9 @@ function pixels(value: string, properties: Record<string, string>): number {
     expression = expression.replace(match[0], `(${resolved.replace(/env\(([\w-]+),\s*[^()]*\)/g,
       (_, name: string) => SAFE_AREA[name] ?? '0px')})`);
   }
-  expression = expression.replace(/([\d.]+)rem/g, (_, n: string) => `${Number(n) * 16}`).replace(/([\d.]+)px/g, '$1')
-    .replace(/calc/g, '').replace(/max/g, 'Math.max');
-  if (!/^[\d\s.+\-*/(),Mathmax]+$/.test(expression)) throw new Error(`Unresolvable boundary: ${value}`);
+  expression = expression.replace(/([\d.]+)rem/g, (_, n: string) => `${Number(n) * 16}`).replace(/([\d.]+)vh/g, (_, n: string) => `${Number(n) * 8}`).replace(/([\d.]+)px/g, '$1')
+    .replace(/calc/g, '').replace(/\b(max|min)\b/g, 'Math.$1');
+  if (!/^[\d\s.+\-*/(),Mathmaxin]+$/.test(expression)) throw new Error(`Unresolvable boundary: ${value}`);
   return Number(new Function(`return ${expression};`)());
 }
 

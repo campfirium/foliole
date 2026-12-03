@@ -55,7 +55,7 @@ it('persists real editor input after only the shared 1200 ms buffer wait', async
       readableArticle={{ content, currentVersionId, hideTitleHeading: false,
         nodeId: 'topic', persistedNodeViewState: null, pdfAttachmentId: null,
         textAnchorDecorations: [], title: 'Topic' }}
-      readingTypographySettings={{ contrast: 'default', fontFamily: 'sans', fontSize: 'default', lineHeight: 'default', paragraphSpacing: 0.35, fontWeight: 400, textWidth: 100 }} />
+      readingTypographySettings={{ contrast: 'default', fontFamily: 'sans', fontSize: 'default', lineHeight: 'default', paragraphSpacing: 0.35, fontWeight: 400, topMargin: 8, bottomMargin: 8 }} />
   </CompanionDraftProvider></MouseGestureSettingsProvider></LocalizationProvider>;
   const view = render(document(node.content, 'base'));
   await waitFor(() => expect(screen.getByRole('textbox', { name: 'Topic body' })).toHaveAttribute('contenteditable', 'true'));

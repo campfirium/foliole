@@ -229,7 +229,7 @@ function ReadableArticleReader(props: ImmersiveReadableArticleProps) {
       data-reading-end-action={Boolean(props.endOfArticleAction) && !model.reading.isContentEditing || undefined}
       data-reading-chrome-visible={model.reading.isChromeVisible && !model.reading.isContentEditing}
       className={`${model.surfaceLayout.className}${itemEditing ? ' companion-item-editing' : ''}`}
-      style={pagedStyle}
+      style={{ ...readingTypography.marginStyle, ...pagedStyle }}
       onClick={model.handleSurfaceClick}
       onPointerDown={event => {
         if (event.pointerType === 'touch') pdfScroll.markInput();

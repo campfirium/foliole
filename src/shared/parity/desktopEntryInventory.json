@@ -247,7 +247,7 @@
   {"id": "setting:settings.appearance.fontWeight.title", "mobile": "entry", "mobileEntry": "阅读页 ⋯ → 字体 → 字重", "capmapRef": "typography"},
   {"id": "setting:settings.appearance.lineHeight.title", "mobile": "entry", "mobileEntry": "阅读页 ⋯ → 字体 → 行高", "capmapRef": "typography"},
   {"id": "setting:settings.appearance.paragraphSpacing.title", "mobile": "entry", "mobileEntry": "阅读页 ⋯ → 字体 → 段落间距", "capmapRef": "typography"},
-  {"id": "setting:settings.appearance.readingWidth.title", "mobile": "entry", "mobileEntry": "阅读页 ⋯ → 字体 → 版心宽度", "capmapRef": "typography"},
+  {"id": "setting:settings.appearance.readingWidth.title", "mobile": "entry", "mobileEntry": "阅读页 ⋯ → 字体 → 左右边距", "capmapRef": "typography"},
   {"id": "setting:settings.appearance.sidebarLayout.windowWidth", "mobile": "desktopOnly", "reason": "桌面侧栏／窗口布局"},
   {"id": "setting:settings.appearance.topicList.rowSpacing.title", "mobile": "desktopOnly", "reason": "2026-11-25 用户决定手机端不做：列表行距设置"},
   {"id": "setting:settings.attachments.automatic", "mobile": "entry", "mobileEntry": "设置 → 附件存储", "capmapRef": "storage-maintenance"},
@@ -338,6 +338,6 @@
   {"id": "setting:typography-reading-font-size", "mobile": "entry", "mobileEntry": "阅读页 ⋯ → 字体 → 字号", "capmapRef": "typography"},
   {"id": "setting:typography-reading-font-weight", "mobile": "entry", "mobileEntry": "阅读页 ⋯ → 字体 → 字重", "capmapRef": "typography"},
   {"id": "setting:typography-reading-line-height", "mobile": "entry", "mobileEntry": "阅读页 ⋯ → 字体 → 行高", "capmapRef": "typography"},
-  {"id": "setting:typography-reading-width", "mobile": "entry", "mobileEntry": "阅读页 ⋯ → 字体 → 版心宽度", "capmapRef": "typography"},
+  {"id": "setting:typography-reading-width", "mobile": "entry", "mobileEntry": "阅读页 ⋯ → 字体 → 左右边距", "capmapRef": "typography"},
   {"id": "setting:typography-text-font", "mobile": "entry", "mobileEntry": "阅读页 ⋯ → 字体 → 字体系列", "capmapRef": "typography"}
 ]

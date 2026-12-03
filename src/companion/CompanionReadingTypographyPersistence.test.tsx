@@ -32,7 +32,7 @@ it('finely adjusts the rendered text and restores exact values after remounting'
   expect(screen.getByText('1.6')).toBeInTheDocument();
   for (const name of ['Increase Size', 'Increase Line height', 'Serif', 'High']) choose(name);
   expect(loadReadingTypographySettings()).toEqual({
-    fontWeight: 400, fontSize: 17, fontFamily: 'serif', lineHeight: 1.7, contrast: 'high', paragraphSpacing: 0.35, textWidth: 100
+    fontWeight: 400, fontSize: 17, fontFamily: 'serif', lineHeight: 1.7, contrast: 'high', paragraphSpacing: 0.35, topMargin: 8, bottomMargin: 8
   });
   const document = view.container.querySelector('[data-reading-font-size]') as HTMLElement;
   expect(document.style.getPropertyValue('--companion-reading-base-font-size')).toBe('17px');
@@ -143,34 +143,28 @@ it('keeps paragraph spacing and its persisted value on failure, then retries', a
 });
 
 
-it('changes text width in the same reader, retains it after reentry, and recovers from save failure', async () => {
+it('steps and types each margin in the same reader, and retains them after reentry', async () => {
   const view = mountArticle();
-  const body = view.container.querySelector('[data-reading-font-size]');
-  expect(body).toHaveStyle({ '--document-max-width': '100%' });
+  const surface = () => document.querySelector<HTMLElement>('[data-companion-reading-surface]')!.style;
+  expect(surface().getPropertyValue('--companion-reading-side-margin')).toBe('');
   openAppearance();
-  expect(screen.getByRole('button', { name: 'Increase Text width' })).toBeDisabled();
-  choose('Decrease Text width');
-  expect(body).toHaveStyle({ '--document-max-width': '99%' });
-  expect(loadReadingTypographySettings().textWidth).toBe(99);
-  const storage = window.localStorage;
-  let used = 0;
-  for (let i = 0; i < storage.length; i += 1) {
-    const key = storage.key(i)!;
-    used += key.length + storage.getItem(key)!.length;
-  }
-  storage.setItem('quota', 'x'.repeat(5_000_000 - used - 'quota'.length));
-  choose('Increase Text width');
-  expect(screen.getByRole('alert')).toBeInTheDocument();
-  expect(body).toHaveStyle({ '--document-max-width': '99%' });
-  expect(loadReadingTypographySettings().textWidth).toBe(99);
-  storage.removeItem('quota');
-  choose('Decrease Text width');
-  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-  expect(body).toHaveStyle({ '--document-max-width': '98%' });
+  choose('Increase Top margin');
+  expect(surface().getPropertyValue('--companion-reading-top-inset')).toBe('1px');
+  expect(surface().getPropertyValue('--companion-reading-bottom-inset')).toBe('0px');
+  const type = (name: string, value: string) => {
+    const input = screen.getByRole('textbox', { name });
+    fireEvent.change(input, { target: { value } });
+    fireEvent.blur(input);
+  };
+  type('Bottom margin', '40');
+  type('Side margins', '999');
+  type('Top margin', 'abc');
+  expect(loadReadingTypographySettings()).toMatchObject({ topMargin: 9, bottomMargin: 40, sideMargin: 120 });
   view.unmount();
-  const returned = mountArticle();
+  mountArticle();
+  expect(surface().getPropertyValue('--companion-reading-bottom-inset')).toBe('32px');
+  expect(surface().getPropertyValue('--companion-reading-side-margin')).toBe('120px');
   openAppearance();
-  expect(screen.getByLabelText('Text width')).toHaveTextContent('98%');
-  expect(returned.container.querySelector('[data-reading-font-size]')).toHaveStyle({ '--document-max-width': '98%' });
+  expect(screen.getByRole('textbox', { name: 'Bottom margin' })).toHaveValue('40');
   await act(async () => undefined);
 });

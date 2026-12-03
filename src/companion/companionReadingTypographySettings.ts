@@ -1,3 +1,4 @@
+import { DEFAULT_READING_VERTICAL_MARGIN, normalizeReadingMargins, type CompanionReadingMargins } from './companionReadingMargins';
 import { normalizeMonospaceFont, type CompanionMonospaceFont } from './companionReadingMonospace';
 
 import {
@@ -18,7 +19,7 @@ export type CompanionReadingLineHeight = number | 'compact' | 'default' | 'relax
 export type CompanionReadingFontFamily = 'sans' | 'serif' | `system:${string}` | `custom:${string}`;
 export type CompanionReadingContrast = 'default' | 'high';
 
-export interface CompanionReadingTypographySettings {
+export interface CompanionReadingTypographySettings extends CompanionReadingMargins {
   contrast: CompanionReadingContrast;
   fontFamily: CompanionReadingFontFamily;
   fontSize: CompanionReadingFontSize;
@@ -26,7 +27,6 @@ export interface CompanionReadingTypographySettings {
   lineHeight: CompanionReadingLineHeight;
   monospaceFont?: CompanionMonospaceFont;
   paragraphSpacing: number;
-  textWidth: number;
 }
 
 export const DEFAULT_READING_TYPOGRAPHY_SETTINGS: CompanionReadingTypographySettings = {
@@ -36,21 +36,14 @@ export const DEFAULT_READING_TYPOGRAPHY_SETTINGS: CompanionReadingTypographySett
   fontWeight: 400,
   lineHeight: 1.6,
   paragraphSpacing: 0.35,
-  textWidth: 100
+  topMargin: DEFAULT_READING_VERTICAL_MARGIN,
+  bottomMargin: DEFAULT_READING_VERTICAL_MARGIN
 };
 
 const STORAGE_KEY = 'foliole-companion-reading-typography-settings';
 
 export const READING_FONT_SIZE_MIN = 14;
 export const READING_FONT_SIZE_MAX = 80;
-export const READING_TEXT_WIDTH_MIN = 50;
-export const READING_TEXT_WIDTH_MAX = 100;
-
-export function readingTextWidth(value: unknown): number {
-  return typeof value === 'number' && Number.isFinite(value)
-    ? Math.round(Math.min(READING_TEXT_WIDTH_MAX, Math.max(READING_TEXT_WIDTH_MIN, value)))
-    : DEFAULT_READING_TYPOGRAPHY_SETTINGS.textWidth;
-}
 
 const LEGACY_FONT_SIZES: Record<string, number> = { small: 15, default: 17, large: 19, xlarge: 21 };
 const LEGACY_LINE_HEIGHTS: Record<string, number> = { compact: 1.45, default: 1.62, relaxed: 1.78 };
@@ -95,7 +88,7 @@ export function normalizeReadingTypographySettings(value: unknown): CompanionRea
     fontWeight: normalizeReadingFontWeight(record.fontWeight),
     lineHeight: readingLineHeight(record.lineHeight),
     paragraphSpacing: readingParagraphSpacing(record.paragraphSpacing),
-    textWidth: readingTextWidth(record.textWidth),
+    ...normalizeReadingMargins(record),
     ...(monospaceFont ? { monospaceFont } : {})
   };
 }

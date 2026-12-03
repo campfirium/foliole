@@ -28,7 +28,7 @@ function useReviewSpace(root: RefObject<HTMLDivElement | null>, active: boolean,
       const contentTop = element.getBoundingClientRect().top - surfaceTop + surface.scrollTop;
       const footerTop = overlayToolbars ? surface.clientHeight : footer ? footer.getBoundingClientRect().top - surfaceTop
         : surface.clientHeight - (Number.parseFloat(getComputedStyle(surface).paddingBottom) || 0);
-      const available = Math.max(0, footerTop - contentTop);
+      const available = Math.max(0, Math.min(surface.clientHeight, footerTop) - contentTop);
       const questionHeight = naturalHeight(question);
       const answerHeight = naturalHeight(answer);
       element.style.minHeight = `${available}px`;

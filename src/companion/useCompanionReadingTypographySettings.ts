@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { activateReadingFont } from './companionReadingFonts';
+import { readingMarginStyle } from './companionReadingMargins';
 import {
   type CompanionReadingTypographySettings,
   loadReadingTypographySettings,
@@ -36,5 +37,6 @@ export function useCompanionReadingTypographySettings() {
     return () => { active = false; };
   }, [settings, updateSettings]);
 
-  return { settings, updateSettings, saveError, fontLoadError };
+  const marginStyle = useMemo(() => readingMarginStyle(settings), [settings]);
+  return { settings, marginStyle, updateSettings, saveError, fontLoadError };
 }

@@ -25,7 +25,7 @@ describe('useCompanionReadingTypographySettings', () => {
         fontSize: 22,
         fontWeight: 400,
         lineHeight: 1.73,
-        paragraphSpacing: 0.35, textWidth: 100
+        paragraphSpacing: 0.35, topMargin: 8, bottomMargin: 8
       });
     });
 
@@ -35,7 +35,7 @@ describe('useCompanionReadingTypographySettings', () => {
       fontSize: 22,
       fontWeight: 400,
       lineHeight: 1.73,
-      paragraphSpacing: 0.35, textWidth: 100
+      paragraphSpacing: 0.35, topMargin: 8, bottomMargin: 8
     });
     expect(syncObjectsMock.saveCompanionSyncSettingRecord).not.toHaveBeenCalled();
   });

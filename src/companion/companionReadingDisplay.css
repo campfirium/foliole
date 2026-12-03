@@ -5,13 +5,16 @@ section[data-reading-body] {
   --companion-reading-safe-top: max(env(safe-area-inset-top, 0px), var(--companion-system-chrome-top, 0px));
   --companion-reading-body-top: var(--companion-reading-safe-top);
   --companion-reading-body-bottom: env(safe-area-inset-bottom, 0px);
-  top: var(--companion-reading-body-top);
-  bottom: var(--companion-reading-body-bottom);
-  padding-top: var(--companion-page-content-gap);
-  padding-bottom: var(--companion-page-content-gap);
+  /* Reader margins start from whatever is fixed at that edge; short screens keep room for the text. */
+  --companion-reading-edge-top: calc(var(--companion-reading-body-top) + min(var(--companion-reading-top-inset, 0px), 20vh));
+  --companion-reading-edge-bottom: calc(var(--companion-reading-body-bottom) + min(var(--companion-reading-bottom-inset, 0px), 20vh));
+  top: var(--companion-reading-edge-top);
+  bottom: var(--companion-reading-edge-bottom);
+  padding-top: var(--companion-reading-top-gap, 8px);
+  padding-bottom: var(--companion-reading-bottom-gap, 8px);
   /* Paint the strips outside the body so the page underneath never shows through. */
-  box-shadow: 0 calc(0px - var(--companion-reading-body-top)) 0 0 var(--companion-base),
-    0 var(--companion-reading-body-bottom) 0 0 var(--companion-base);
+  box-shadow: 0 calc(0px - var(--companion-reading-edge-top)) 0 0 var(--companion-base),
+    0 var(--companion-reading-edge-bottom) 0 0 var(--companion-base);
 }
 section[data-reading-body='docked'] {
   --companion-reading-toolbar-bottom: calc(var(--companion-reading-safe-top) + 3rem);
@@ -23,7 +26,7 @@ section[data-reading-body='docked'].companion-review-surface {
   --companion-reading-body-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
 }
 section[data-reading-body='docked'][data-reading-breadcrumb] {
-  --companion-reading-breadcrumb-height: calc(36px + var(--companion-page-content-gap));
+  --companion-reading-breadcrumb-height: calc(36px + var(--companion-reading-top-gap, 8px));
   --companion-reading-body-top: calc(var(--companion-reading-toolbar-bottom) + var(--companion-reading-breadcrumb-height));
   /* The pinned breadcrumb already carries the gap above the first line. */
   padding-top: 0;
@@ -34,12 +37,13 @@ section[data-reading-body='docked'] > .companion-review-header {
   top: var(--companion-reading-toolbar-bottom);
   height: var(--companion-reading-breadcrumb-height);
   z-index: var(--z-local-raised);
-  padding-inline: 1.25rem;
+  padding-inline: var(--companion-reading-side-padding, 1.25rem);
+  padding-bottom: var(--companion-reading-top-gap, 8px);
   background: var(--companion-base);
 }
 @media (min-width: 640px) {
   section[data-reading-body='docked'] > .companion-review-header {
-    padding-inline: 1.75rem;
+    padding-inline: var(--companion-reading-side-padding, 1.75rem);
   }
 }
 /* Floating Flow actions stay available. End padding is a scroll runway, not a smaller viewport. */
@@ -137,4 +141,24 @@ section[data-reading-body] [data-companion-article-document] .cm-line:not([class
   border-color: var(--role-content-text);
   box-shadow: inset 0 0 0 1px var(--role-content-text);
   opacity: 1;
+}
+
+/* A chosen side margin counts from the screen edge, or from the centred column on wide screens. */
+section[style*='--companion-reading-side-margin'] {
+  --companion-reading-side-padding: calc(var(--companion-reading-side-margin) + max(0px, (100vw - 816px) / 2));
+  padding-left: var(--companion-reading-side-padding);
+  padding-right: var(--companion-reading-side-padding);
+}
+/* Original PDF pages keep the standard margins. */
+section[data-companion-reading-surface='true']:has(.pdf-document-surface) {
+  --companion-reading-top-gap: 8px !important;
+  --companion-reading-top-inset: 0px !important;
+  --companion-reading-bottom-gap: 8px !important;
+  --companion-reading-bottom-inset: 0px !important;
+  --companion-reading-side-margin: 20px !important;
+}
+@media (min-width: 640px) {
+  section[data-companion-reading-surface='true']:has(.pdf-document-surface) {
+    --companion-reading-side-margin: 28px !important;
+  }
 }
