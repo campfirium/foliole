@@ -7,14 +7,14 @@ import { CompanionPageEdgeMasks } from './CompanionPageEdgeMasks';
 const SHOW_MS = 800;
 const GAP_PX = 4;
 
-/** As wide as the text. At the end of Flow it lies on the divider above the review actions. */
+/** As wide as the text. A visible review bar already has a divider, which CSS lights instead of a second line. */
 function place(line: HTMLElement, surface: HTMLElement, edge: CompanionPageEdge) {
   const page = companionPageViewport(surface);
   const text = surface.querySelector('[data-companion-article-document]')?.getBoundingClientRect() ?? page.rect;
   const bar = surface.querySelector('.companion-review-footer')?.getBoundingClientRect();
-  const end = bar?.height ? bar.top : page.bottom + GAP_PX;
+  line.hidden = edge === 'end' && Boolean(bar?.height);
   Object.assign(line.style, {
-    left: `${text.left}px`, width: `${text.width}px`, top: `${edge === 'end' ? end : page.top - GAP_PX}px`
+    left: `${text.left}px`, width: `${text.width}px`, top: `${edge === 'end' ? page.bottom + GAP_PX : page.top - GAP_PX}px`
   });
 }
 
@@ -40,7 +40,6 @@ function CompanionPageEdgeFeedback(props: { surfaceRef: RefObject<HTMLElement | 
       clearTimeout(timer);
       place(line, surface, edge);
       line.dataset.pageEdge = edge;
-      line.hidden = false;
       timer = setTimeout(clear, SHOW_MS);
     };
     surface.addEventListener(COMPANION_PAGE_EDGE_EVENT, show);
@@ -59,6 +58,7 @@ export function CompanionPageEdges(props: {
 }) {
   // A body that is still missing or loading has no end to report.
   const hasBody = props.bodyStatus === undefined || props.bodyStatus === 'ready' || props.bodyStatus === 'empty';
+  // The line lies on the masks and precedes the review bar, which CSS reaches as a later sibling.
   return <>
     <CompanionPageEdgeMasks enabled={props.paged} surfaceRef={props.surfaceRef} />
     <CompanionPageEdgeFeedback enabled={props.paged && hasBody} surfaceRef={props.surfaceRef} />

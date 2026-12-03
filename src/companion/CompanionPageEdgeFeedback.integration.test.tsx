@@ -81,3 +81,16 @@ it('draws the line without moving the content, at the top for a blocked turn bac
   expect(parseFloat(line.style.top)).toBeGreaterThan(startTop);
   expect(surface.scrollTop).toBe(4000 - 812);
 });
+
+it('leaves the end to the divider of a visible review bar instead of drawing a second line', () => {
+  const { surface, body } = mountPagedArticle();
+  const line = screen.getByTestId('companion-page-edge');
+  const bar = document.createElement('footer');
+  bar.className = 'companion-review-footer';
+  bar.getBoundingClientRect = () => new DOMRect(0, 748, 375, 64);
+  surface.append(bar);
+  surface.scrollTop = 4000 - 812;
+  tap(body, 355);
+  expect(edge()).toBe('end');
+  expect(line.hidden).toBe(true);
+});

@@ -130,11 +130,13 @@ section[data-reading-body] [data-companion-article-document] .cm-line:not([class
 /* T915-4: marks the edge a page turn could not pass, in the weight of an ordinary divider. */
 .companion-page-edge {
   position: fixed;
-  /* Above the review bar, whose divider it covers. */
-  z-index: calc(var(--z-workspace-overlay) + 1);
+  z-index: var(--z-local-raised);
   height: 1px;
   pointer-events: none;
   background: rgb(var(--role-ink-rgb) / 0.45);
+}
+.companion-page-edge[data-page-edge='end'] ~ .companion-review-footer {
+  border-color: rgb(var(--role-ink-rgb) / 0.45);
 }
 
 /* A chosen side margin counts from the screen edge, or from the centred column on wide screens. */
