@@ -68,7 +68,7 @@ function harness(peer: Peer) {
     restore: createRestoreNodeAction(set, handlers), permanent: createDeleteNodesPermanentlyAction(set, handlers) };
 }
 
-function assertSaved(peer: Peer, trashed: boolean, removed = false) {
+function assertSaved(peer: Peer, trashedIds: string[], removed = false) {
   const reopened = new Database(peer.file, { readonly: true });
   try {
     const rows = reopened.prepare('SELECT id, content, parent_id, deleted_at FROM nodes ORDER BY id').all() as
@@ -78,7 +78,7 @@ function assertSaved(peer: Peer, trashed: boolean, removed = false) {
       if (removed) expect(row).toBeUndefined();
       else {
         expect(row?.content).toBe(`Saved ${id}`);
-        expect(Boolean(row?.deleted_at), `${peer.name}:${id}`).toBe(trashed);
+        expect(Boolean(row?.deleted_at), `${peer.name}:${id}`).toBe(trashedIds.includes(id));
         expect(row?.parent_id).toBe(id === 'p' ? null : id === 'leaf' ? 'a' : 'p');
       }
     }
@@ -86,7 +86,7 @@ function assertSaved(peer: Peer, trashed: boolean, removed = false) {
   } finally { reopened.close(); }
 }
 
-it('keeps complete subtree membership through delete, child restore, peer sync, reopen and permanent delete', async () => {
+it('keeps complete subtree membership through delete, child restore along its path, peer sync, reopen and permanent delete', async () => {
   await startLibraries();
   const local = createPeer('subtree-local');
   const peer = createPeer('subtree-peer');
@@ -105,18 +105,19 @@ it('keeps complete subtree membership through delete, child restore, peer sync, 
   expect(actions.get().appActionHistory.undoStack.at(-1)).toMatchObject({ nodeIds: ids });
   expect(prepare(actions.get().nodesById)).toBe(index);
   await syncRequestLibrary(local, peer);
-  for (const source of [local, peer]) assertSaved(source, true);
+  for (const source of [local, peer]) assertSaved(source, ids);
   const hidden = loadWorkspaceSnapshot(peer.driver)!;
   expect(collectNodeSubtreeIds('p', hidden.nodesById as WorkspaceState['nodesById'])).toEqual(ids);
-  expect(await actions.restore('leaf')).toBe('p');
-  expect(actions.get().trashedNodeIds).toEqual([]);
+  // Restoring one topic brings back it and the trashed path above it; the rest of that deletion stays in Trash.
+  expect(await actions.restore('leaf')).toBe('leaf');
+  expect(actions.get().trashedNodeIds).toEqual(['b']);
   await syncRequestLibrary(local, peer);
-  for (const source of [local, peer]) assertSaved(source, false);
+  for (const source of [local, peer]) assertSaved(source, ['b']);
   await actions.remove(['p']);
   await actions.permanent(['p']);
   expect(collectNodeSubtreeIds('p', actions.get().nodesById)).toEqual([]);
   expect(collectNodeSubtreeIds('unrelated', actions.get().nodesById)).toEqual(['unrelated']);
   expect(collectNodeSubtreeIds('p', original)).toEqual(ids);
   await syncRequestLibrary(local, peer);
-  for (const source of [local, peer]) assertSaved(source, false, true);
+  for (const source of [local, peer]) assertSaved(source, [], true);
 });
