@@ -20,11 +20,11 @@ it('answers a tap on content that fits one screen and clears the answer by itsel
   Object.defineProperty(surface, 'scrollHeight', { value: 812 });
   tap(body, 355);
   expect(edge()).toBe('end');
-  act(() => { vi.advanceTimersByTime(1000); });
+  act(() => { vi.advanceTimersByTime(600); });
   tap(body, 355);
-  act(() => { vi.advanceTimersByTime(1000); });
+  act(() => { vi.advanceTimersByTime(600); });
   expect(edge()).toBe('end');
-  act(() => { vi.advanceTimersByTime(500); });
+  act(() => { vi.advanceTimersByTime(200); });
   expect(edge()).toBeUndefined();
 });
 
@@ -69,24 +69,15 @@ it('gives no answer in continuous scrolling', () => {
   expect(edge()).toBeUndefined();
 });
 
-it('bounces the content towards the blocked side and leaves fixed controls still', () => {
+it('draws the line without moving the content, at the top for a blocked turn back', () => {
   const { surface, body } = mountPagedArticle();
-  const animate = vi.fn();
-  const fixed = vi.fn();
-  Array.from(surface.children).forEach(child => { (child as HTMLElement).animate = animate; });
-  const bar = document.createElement('footer');
-  bar.style.position = 'fixed';
-  bar.animate = fixed;
-  surface.append(bar);
-  const lastOffset = () => animate.mock.lastCall![0][1].transform;
+  const line = screen.getByTestId('companion-page-edge');
+  expect(line.hidden).toBe(true);
   tap(body, 20, 100);
-  expect(lastOffset()).toBe('translateY(16px)');
+  expect(line.hidden).toBe(false);
+  const startTop = parseFloat(line.style.top);
   surface.scrollTop = 4000 - 812;
   tap(body, 355);
-  expect(lastOffset()).toBe('translateY(-16px)');
-  expect(fixed).not.toHaveBeenCalled();
-  const calls = animate.mock.calls.length;
-  surface.scrollTop = 1000;
-  tap(body, 355);
-  expect(animate).toHaveBeenCalledTimes(calls);
+  expect(parseFloat(line.style.top)).toBeGreaterThan(startTop);
+  expect(surface.scrollTop).toBe(4000 - 812);
 });

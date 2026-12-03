@@ -127,20 +127,14 @@ section[data-reading-body] [data-companion-article-document] .cm-line:not([class
   background: var(--companion-base);
 }
 
-/* T915-4: a turn past the end emphasizes whatever the reader can tap next, in place. */
+/* T915-4: marks the edge a page turn could not pass, in the weight of an ordinary divider. */
 .companion-page-edge {
-  position: absolute;
-  left: 0;
-  width: 1px;
+  position: fixed;
+  /* Above the review bar, whose divider it covers. */
+  z-index: calc(var(--z-workspace-overlay) + 1);
   height: 1px;
-  visibility: hidden;
   pointer-events: none;
-}
-.companion-page-edge[data-page-edge='end'] ~ .companion-review-footer .companion-review-button-face,
-.companion-page-edge[data-page-edge='end'] ~ .companion-page-end-actions button {
-  border-color: var(--role-content-text);
-  box-shadow: inset 0 0 0 1px var(--role-content-text);
-  opacity: 1;
+  background: rgb(var(--role-ink-rgb) / 0.45);
 }
 
 /* A chosen side margin counts from the screen edge, or from the centred column on wide screens. */
