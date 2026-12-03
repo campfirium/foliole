@@ -61,7 +61,7 @@ export function createApplicationHistoryActions(set: Set, get: () => WorkspaceSt
       wake();
     }
   }
-  return { wakeApplicationHistory: wake, restoreApplicationNode: (nodeId: string) => restoreApplicationNode(set, get, nodeId),
+  return { wakeApplicationHistory: wake, restoreApplicationNode: (nodeId: string, deletedIds?: string[]) => restoreApplicationNode(set, get, nodeId, deletedIds),
     undoApplicationOperation: (context?: EditorOperationApplyContext) => reserve('undo', context),
     redoApplicationOperation: (context?: EditorOperationApplyContext) => reserve('redo', context) };
 }

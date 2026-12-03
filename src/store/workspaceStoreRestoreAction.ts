@@ -1,12 +1,11 @@
 import type { NativeRestoreNodesArgs } from '../../lib/platform/nativeTrashCommandMap';
 import type { WorkspaceRestoreNodesResult } from '../shared/platform/workspaceRuntimeTypes';
 
-import { collectNodeSubtreeIds } from './workspaceHelpers';
 import { reconcileReviewSession } from './workspaceReviewSessionSync';
 import type { WorkspaceState } from './workspaceStore';
 import { restoreStructureParentOrders } from './workspaceStructureParentOrders';
 import { applyWorkspaceTrashLifecycle } from './workspaceTrashLifecycle';
-import { collectTrashRootActionTargets } from './workspaceTrashMutationTargets';
+import { collectWorkspaceRestoreIds } from './workspaceTrashRestoreTargets';
 
 type WorkspaceSet = (
   partial:
@@ -104,22 +103,19 @@ export function createRestoreNodeAction(
 ): WorkspaceState['restoreNode'] {
   return async (nodeId) => {
     let idsToRestoreForSync: string[] = [];
-    let rootNodeId: string | null = null;
     let applicationRestore: WorkspaceState['restoreApplicationNode'];
 
     set((state) => {
       if (state.appActionHistory.application) applicationRestore = state.restoreApplicationNode;
-      rootNodeId = collectTrashRootActionTargets(state, [nodeId])[0] ?? null;
-      idsToRestoreForSync = rootNodeId ? collectNodeSubtreeIds(rootNodeId, state.nodesById) : [];
+      idsToRestoreForSync = collectWorkspaceRestoreIds(state, nodeId);
       return state;
     });
 
     if (applicationRestore) return applicationRestore(nodeId);
-    if (!rootNodeId || idsToRestoreForSync.length === 0) {
+    if (idsToRestoreForSync.length === 0) {
       return null;
     }
 
-    const restoreRootNodeId = rootNodeId;
     const restoreResult = await runtimeHandlers.syncRestoreNodes({ nodeIds: idsToRestoreForSync });
     if (!restoreResult) {
       void createRestoreFailureEvent(idsToRestoreForSync);
@@ -127,7 +123,7 @@ export function createRestoreNodeAction(
     }
     let targetNodeId: string | null = null;
     set((state) => {
-      const commit = createRestoreCommit(state, restoreResult, restoreRootNodeId, idsToRestoreForSync);
+      const commit = createRestoreCommit(state, restoreResult, nodeId, idsToRestoreForSync);
       targetNodeId = commit.targetNodeId;
       return commit.patch;
     });

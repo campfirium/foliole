@@ -90,10 +90,13 @@ it('pages distinct trash roots and passes a root revision to restore over HTTP',
   expect(rootResult).toMatchObject({ kind: 'folder', parent_id: parent, title: 'Folder' });
   expect(await request('restore', { id: rootResult.id, expected_updated_at: 'stale' })).toMatchObject({ status: 409 });
   expect(await request('restore', { id: rootResult.id, expected_updated_at: rootResult.updated_at }))
-    .toMatchObject({ status: 200, payload: { restored_ids: expect.arrayContaining([folder, nested, first]) } });
-  expect(await request('list-trash', { query: 'leaf' })).toMatchObject({
-    status: 200, payload: { results: [expect.objectContaining({ id: standalone })], next_offset: null }
-  });
+    .toMatchObject({ status: 200, payload: { restored_ids: [folder] } });
+  // The nested folder and its leaf were deleted separately, so they stay until one of them is restored.
+  const remaining = await request('list-trash', { query: 'leaf' });
+  expect(remaining.payload.results.map(({ id }: { id: string }) => id).sort()).toEqual([nested, standalone].sort());
+  const leafRow = openDatabaseConnection().driver.queryOne<{ updated_at: string }>('SELECT updated_at FROM nodes WHERE id = ?', [first])!;
+  expect(await request('restore', { id: first, expected_updated_at: leafRow.updated_at }))
+    .toMatchObject({ status: 200, payload: { restored_ids: [nested, first] } });
 
   closeExternalSearchCacheDatabase();
   closeDatabaseConnection();

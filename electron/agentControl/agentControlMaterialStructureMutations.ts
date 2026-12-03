@@ -121,14 +121,26 @@ export function restoreAgentControlMaterial(id: string, expectedUpdatedAt: strin
   if (!node) throw new AgentMaterialMutationError('not_found', 404);
   if (node.updated_at !== expectedUpdatedAt) throw new AgentMaterialMutationError('conflict', 409);
   if (!node.deleted_at) return { already_restored: true, material: readMaterialOrThrow(id), restored_ids: [] };
-  const subtreeIds = [...descendantsOf(nodes, id)].filter((nodeId) => nodes.find((item) => item.id === nodeId)?.deleted_at);
-  const result = restoreNodes({ nodeIds: subtreeIds });
+  const result = restoreNodes({ nodeIds: collectRestoreIds(nodes, node) });
   return {
     already_restored: false,
     material: readMaterialOrThrow(id),
     restored_ids: result.restoredNodeIds,
     skipped_conflicts: result.skippedConflicts
   };
+}
+
+/** Deleted ancestors, the material, and what was deleted together with it; separate deletions stay in Trash. */
+function collectRestoreIds(nodes: NodeRow[], node: NodeRow) {
+  const together = nodes.filter((item) => !item.deleted_at || item.deleted_at === node.deleted_at);
+  const byId = new Map(nodes.map((item) => [item.id, item]));
+  const ids = [...descendantsOf(together, node.id)].filter((id) => byId.get(id)?.deleted_at);
+  const seen = new Set([node.id]);
+  for (let parent = byId.get(node.parent_id ?? ''); parent && !seen.has(parent.id); parent = byId.get(parent.parent_id ?? '')) {
+    seen.add(parent.id);
+    if (parent.deleted_at) ids.unshift(parent.id);
+  }
+  return ids;
 }
 
 function readNodes() {

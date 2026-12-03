@@ -37,7 +37,7 @@ function showTrashUndoNotice(entry: WorkspaceDeleteHistoryEntry, get: () => Work
     {
       label: 'Undo',
       onSelect: () => {
-        if (get().appActionHistory.application) void get().restoreNode(entry.rootNodeId);
+        if (get().appActionHistory.application) void get().restoreApplicationNode?.(entry.rootNodeId, entry.nodeIds);
         else get().undoWorkspaceAction(entry.id);
       }
     },

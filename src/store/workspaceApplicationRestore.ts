@@ -5,25 +5,25 @@ import { showAppRuntimeNotice } from '../shared/ui/AppRuntimeNotice';
 import { createWorkspaceActionHistoryEntryId } from './workspaceActionHistoryEntry';
 import { admitApplicationAction, settleApplicationAction } from './workspaceApplicationActionAdmission';
 import { applyWorkspaceDeleteHistory } from './workspaceDeleteHistoryApply';
-import { createWorkspaceDeleteHistoryEntry } from './workspaceDeleteHistoryEntry';
+import { createWorkspaceDeleteHistoryEntry, type WorkspaceDeleteHistoryEntry } from './workspaceDeleteHistoryEntry';
 import { confirmPendingEditorAnnotationEntry } from './workspaceEditorAnnotationCreationSettlement';
 import { commitAnnotationRestore } from './workspaceEditorAnnotationTrash';
-import { collectNodeSubtreeIds } from './workspaceHelpers';
 import type { WorkspaceRestoreHistoryEntry } from './workspaceRestoreHistory';
 import type { WorkspaceState } from './workspaceStoreTypes';
 import { applyWorkspaceTrashLifecycle } from './workspaceTrashLifecycle';
 import { computeDeleteNodesMutation } from './workspaceTrashMutations';
-import { collectTrashRootActionTargets } from './workspaceTrashMutationTargets';
+import { collectWorkspaceRestoreIds } from './workspaceTrashRestoreTargets';
 
 type Set = (patch: Partial<WorkspaceState> | ((state: WorkspaceState) => Partial<WorkspaceState> | WorkspaceState)) => void;
 
-export async function restoreApplicationNode(set: Set, get: () => WorkspaceState, requestedId: string) {
+/** Restores one node, or with `deletedIds` everything a single deletion moved to Trash. */
+export async function restoreApplicationNode(set: Set, get: () => WorkspaceState, rootNodeId: string, deletedIds?: string[]) {
   const before = get();
-  const rootNodeId = collectTrashRootActionTargets(before, [requestedId])[0];
   const owner = before.appActionHistory.application;
-  if (!rootNodeId || !owner) return null;
-  const nodeIds = collectNodeSubtreeIds(rootNodeId, before.nodesById).filter(id => before.trashedNodeIds.includes(id));
-  const source = [...owner.undo, ...owner.redo].findLast(operation => operation.domain === 'editor' && operation.entry.type !== 'text.edit'
+  const nodeIds = deletedIds ?? collectWorkspaceRestoreIds(before, rootNodeId);
+  if (!nodeIds.length || !owner) return null;
+  // An annotation below a trashed topic returns with its path instead of through its own deletion record.
+  const source = nodeIds[0] !== rootNodeId ? undefined : [...owner.undo, ...owner.redo].findLast(operation => operation.domain === 'editor' && operation.entry.type !== 'text.edit'
     && operation.entry.historyDeletedAt && operation.entry.annotations.some(value => value.nodeId === rootNodeId));
   const current = () => get().appActionHistory.application?.sessionId === owner.sessionId;
   if (source?.domain === 'editor' && source.entry.type !== 'text.edit') {
@@ -62,15 +62,33 @@ export async function restoreApplicationNode(set: Set, get: () => WorkspaceState
   return restoreWorkspaceNode(set, get, before, rootNodeId, nodeIds, current);
 }
 
+/** The recorded deletion limited to what is restored, which keeps saved positions and image regions. */
+function narrowDeletion(entry: WorkspaceDeleteHistoryEntry, nodeIds: string[]): WorkspaceDeleteHistoryEntry | null {
+  const wanted = new Set(nodeIds);
+  const recorded = new Set(entry.nodeIds);
+  if (!nodeIds.every(id => recorded.has(id))) return null;
+  if (wanted.size === recorded.size) return entry;
+  const parentIds = new Set(nodeIds.map(id => entry.parentNodeIdById[id]));
+  const ownParents = <T>(parents: Record<string, T>) =>
+    Object.fromEntries(Object.entries(parents).filter(([id]) => parentIds.has(id)));
+  const afterParentNodesById = ownParents(entry.afterParentNodesById);
+  // A parent's image regions were recorded for the whole deletion and cannot be split between its children.
+  if (entry.nodeIds.some(id => !wanted.has(id) && entry.parentNodeIdById[id]! in afterParentNodesById)) return entry;
+  return { ...entry, nodeIds, afterParentNodesById, beforeParentNodesById: ownParents(entry.beforeParentNodesById),
+    parentOrders: entry.parentOrders.filter(order => parentIds.has(order.parentNodeId)) };
+}
+
 async function restoreWorkspaceNode(set: Set, get: () => WorkspaceState, before: WorkspaceState, rootNodeId: string, nodeIds: string[], current: () => boolean) {
   const owner = before.appActionHistory.application!;
-  const existing = owner.undo.findLast(operation => operation.domain === 'workspace' && operation.entry.type === 'workspace.delete'
+  const recorded = owner.undo.findLast(operation => operation.domain === 'workspace' && operation.entry.type === 'workspace.delete'
     && operation.entry.nodeIds.includes(rootNodeId));
+  const existing = recorded?.domain === 'workspace' && recorded.entry.type === 'workspace.delete'
+    ? narrowDeletion(recorded.entry, nodeIds) : null;
   const live = { ...before, ...applyWorkspaceTrashLifecycle(before, nodeIds, null) };
-  const mutation = computeDeleteNodesMutation(live, nodeIds, before.trashedNodeDeletedAtById[rootNodeId]);
+  const mutation = computeDeleteNodesMutation(live, nodeIds, before.trashedNodeDeletedAtById[rootNodeId], 'receipt');
   if (!mutation) return null;
-  const deletion = existing?.domain === 'workspace' && existing.entry.type === 'workspace.delete' ? existing.entry
-    : createWorkspaceDeleteHistoryEntry({ beforeState: live, afterState: before, kind: before.nodesById[rootNodeId]!.kind, mutation, rootNodeId });
+  const deletion = existing
+    ?? createWorkspaceDeleteHistoryEntry({ beforeState: live, afterState: before, kind: before.nodesById[rootNodeId]!.kind, mutation, rootNodeId });
   if (!existing) deletion.parentOrders = deletion.parentOrders.map(order => ({ ...order,
     childIds: order.childIds.filter(id => !nodeIds.includes(id)) }));
   const entry: WorkspaceRestoreHistoryEntry = { id: createWorkspaceActionHistoryEntryId(), title: 'Restore Item', type: 'workspace.restore', deletion };
