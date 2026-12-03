@@ -125,7 +125,7 @@
   "companion.index.removeSources": "소스 {count}개 제거",
   "companion.workspace.failure.relearn": "선택한 주제를 다시 배우지 못했습니다.",
   "companion.workspace.dismissEntireTopic": "전체 주제 닫기",
-  "companion.workspace.dismissEntireTopicDescription": "모든 장과 발췌를 포함해 전체 주제를 닫습니다. 모든 내용은 라이브러리에 그대로 남습니다.",
+  "companion.workspace.dismissEntireTopicDescription": "원본 주제와 모든 파생 주제를 닫습니다.",
   "companion.workspace.failure.dismissTopic": "이 주제를 닫을 수 없습니다.",
   "companion.reading.queue": "대기열"
 }

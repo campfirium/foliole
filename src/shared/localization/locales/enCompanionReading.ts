@@ -46,7 +46,7 @@ export const EN_COMPANION_READING_TRANSLATIONS = {
   'companion.index.removeSources': 'Remove {count} sources',
   'companion.workspace.failure.relearn': 'Could not relearn the selected Topics.',
   'companion.workspace.dismissEntireTopic': 'Dismiss entire topic',
-  'companion.workspace.dismissEntireTopicDescription': 'This dismisses the entire topic, including all its chapters and extracts. Everything stays in the library.',
+  'companion.workspace.dismissEntireTopicDescription': 'Dismiss the source topic and all its derived topics.',
   'companion.workspace.failure.dismissTopic': 'Could not dismiss this Topic.',
   'companion.workspace.savedRefreshError': 'Saved. Refresh to show the change.',
 

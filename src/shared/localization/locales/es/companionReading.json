@@ -125,7 +125,7 @@
   "companion.index.removeSources": "Quitar {count} fuentes",
   "companion.workspace.failure.relearn": "No se pudieron reaprender los temas seleccionados.",
   "companion.workspace.dismissEntireTopic": "Cerrar todo el tema",
-  "companion.workspace.dismissEntireTopicDescription": "Cierra el tema completo con todos sus capítulos y extractos. Todo permanece en la biblioteca.",
+  "companion.workspace.dismissEntireTopicDescription": "Cierra el tema fuente y todos sus temas derivados.",
   "companion.workspace.failure.dismissTopic": "No se pudo cerrar este tema.",
   "companion.reading.queue": "Cola"
 }

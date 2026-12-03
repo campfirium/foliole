@@ -125,7 +125,7 @@
   "companion.index.removeSources": "{count} स्रोत हटाएँ",
   "companion.workspace.failure.relearn": "चुने हुए विषय फिर से नहीं सीखे जा सके।",
   "companion.workspace.dismissEntireTopic": "पूरे विषय को Dismiss करें",
-  "companion.workspace.dismissEntireTopicDescription": "पूरा विषय, उसके सभी अध्याय और अंश Dismiss हो जाएँगे। सब कुछ लाइब्रेरी में बना रहेगा।",
+  "companion.workspace.dismissEntireTopicDescription": "स्रोत विषय और उससे बने सभी विषयों को Dismiss करें।",
   "companion.workspace.failure.dismissTopic": "इस विषय को Dismiss नहीं किया जा सका।",
   "companion.reading.queue": "कतार"
 }

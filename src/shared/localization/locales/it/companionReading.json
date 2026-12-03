@@ -125,7 +125,7 @@
   "companion.index.removeSources": "Rimuovi {count} origini",
   "companion.workspace.failure.relearn": "Impossibile imparare di nuovo gli argomenti selezionati.",
   "companion.workspace.dismissEntireTopic": "Ignora l’intero argomento",
-  "companion.workspace.dismissEntireTopicDescription": "Ignora l’intero argomento con tutti i capitoli e gli estratti. Tutto resta nella libreria.",
+  "companion.workspace.dismissEntireTopicDescription": "Ignora l’argomento di origine e tutti i suoi argomenti derivati.",
   "companion.workspace.failure.dismissTopic": "Impossibile ignorare questo argomento.",
   "companion.reading.queue": "Coda"
 }

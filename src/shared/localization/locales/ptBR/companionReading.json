@@ -125,7 +125,7 @@
   "companion.index.removeSources": "Remover {count} fontes",
   "companion.workspace.failure.relearn": "Não foi possível reaprender os tópicos selecionados.",
   "companion.workspace.dismissEntireTopic": "Dispensar o tópico inteiro",
-  "companion.workspace.dismissEntireTopicDescription": "Dispensa o tópico inteiro com todos os capítulos e trechos. Tudo permanece na biblioteca.",
+  "companion.workspace.dismissEntireTopicDescription": "Dispensa o tópico de origem e todos os seus tópicos derivados.",
   "companion.workspace.failure.dismissTopic": "Não foi possível dispensar este tópico.",
   "companion.reading.queue": "Fila"
 }

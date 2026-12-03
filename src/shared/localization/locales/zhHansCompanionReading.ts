@@ -48,7 +48,7 @@ export const ZH_HANS_COMPANION_READING_TRANSLATIONS: Partial<Record<TranslationK
   'companion.index.removeSources': '移除 {count} 个来源',
   'companion.workspace.failure.relearn': '未能重新学习所选主题。',
   'companion.workspace.dismissEntireTopic': 'Dismiss 整个主题',
-  'companion.workspace.dismissEntireTopicDescription': 'Dismiss 整个主题，包括其中所有章节和摘录。内容仍保留在资料库中。',
+  'companion.workspace.dismissEntireTopicDescription': 'Dismiss 源主题及其所有派生主题。',
   'companion.workspace.failure.dismissTopic': '未能 Dismiss 此主题。',
   'companion.workspace.savedRefreshError': '已保存，请刷新以显示变更。',
   'companion.reading.undoFlow': '撤销复习操作',
