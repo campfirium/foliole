@@ -44,7 +44,7 @@ export function CompanionTopicListMenu({ rowMenu, nodeId, title, directDiveId }:
       {!rowMenu && <button aria-label={`${t('companion.browse.more')}: ${title}`} className="companion-topic-more" onClick={() => setOpen(true)} type="button">
         <MoreHorizontal aria-hidden="true" className="h-4 w-4" />
       </button>}
-      <CompanionMenuSheet onOpenChange={setOpen} open={open} title={title}>
+      <CompanionMenuSheet objectTitle onOpenChange={setOpen} open={open} title={title}>
         <CompanionWorkspaceMenuActions menuRows nodeId={nodeId} onSaved={close}
           onSelect={state => { close(); workspace.open(state); }}>
           <CompanionNodeReviewMenuRows nodeId={nodeId} onSaved={close} onOpenOptions={() => { close(); setOptionsOpen(true); }} />

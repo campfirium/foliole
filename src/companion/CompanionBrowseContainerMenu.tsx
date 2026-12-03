@@ -22,7 +22,7 @@ export type CompanionBrowsePage =
   | { kind: 'recent' }
   | { kind: 'other' };
 
-const sectionClass = 'px-1 pt-4 pb-1 text-xs font-medium text-companion-text-tertiary [overflow-wrap:anywhere]';
+const sectionClass = 'px-1 pt-4 pb-1 text-xs font-medium text-companion-text-tertiary truncate';
 
 function useContainerNode(nodeId: string) {
   const workspace = useCompanionWorkspaceActions();

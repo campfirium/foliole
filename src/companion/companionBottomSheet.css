@@ -11,3 +11,16 @@
   --app-scrollbar-thumb-color: var(--companion-divider-strong);
   --app-scrollbar-thumb-hover-color: var(--companion-divider-strong);
 }
+
+.companion-sheet .companion-sheet-object-title {
+  display: flex;
+  flex: 1 1 0%;
+  align-items: center;
+  min-width: 0;
+  min-height: 2.5rem;
+}
+
+.companion-sheet .companion-sheet-object-title > [data-app-dialog-title] {
+  min-width: 0;
+  line-height: 1.25rem;
+}

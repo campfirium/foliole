@@ -89,7 +89,7 @@ export function CompanionDirectoryConversionMenu({ menu, open, setOpen, title }:
     return () => interaction(false);
   }, [open, interaction]);
   return (
-    <CompanionMenuSheet onOpenChange={setOpen} open={open} title={title}>
+    <CompanionMenuSheet objectTitle onOpenChange={setOpen} open={open} title={title}>
       <CompanionDirectoryConversionRows menu={menu} onClose={() => setOpen(false)} />
     </CompanionMenuSheet>
   );

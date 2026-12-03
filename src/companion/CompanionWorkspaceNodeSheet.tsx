@@ -36,7 +36,7 @@ export function CompanionWorkspaceNodeSheet(props: { state: WorkspaceNodeSheetSt
       : indexSourceChange ? t(companionIndexSourcePromptKeys[indexSourceChange])
       : node?.title ?? t('companion.browse.more');
   const failureKey = actions.pending ? 'companion.workspace.savedRefreshError' : actions.failure;
-  return <CompanionBottomSheet open onOpenChange={open => { if (!open && !actions.busy) props.onClose(); }} title={title}>
+  return <CompanionBottomSheet objectTitle open onOpenChange={open => { if (!open && !actions.busy) props.onClose(); }} title={title}>
     {failureKey && <p role="status" className="py-3 text-sm text-error">{t(failureKey)}</p>}
     {actions.pending ? <button type="button" disabled={actions.busy} className={rowClass}
       onClick={actions.retryRefresh}>{t('companion.selection.refresh')}</button> : adding ? <CompanionAddToDive

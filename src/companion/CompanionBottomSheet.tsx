@@ -18,6 +18,8 @@ import './companionBottomSheet.css';
 export function CompanionBottomSheet(props: {
   children: ReactNode;
   hideCloseButton?: boolean;
+  /** The title names user content: keep a fixed two-line header so its length never moves the rows. */
+  objectTitle?: boolean;
   scrollElementRef?: MutableRefObject<HTMLDivElement | null> | undefined;
   leadingAction?: ReactNode;
   retainReadingToolbar?: boolean;
@@ -50,7 +52,9 @@ export function CompanionBottomSheet(props: {
           <div className={`mx-auto flex min-h-0 w-full max-w-[760px] flex-col ${props.retainReadingToolbar ? 'flex-1' : ''}`}>
             <div className={`mb-3 flex shrink-0 items-center ${props.hideCloseButton ? 'justify-start gap-3' : 'justify-between'}`}>
               {props.leadingAction}
-              <AppDialogTitle className="min-w-0 [overflow-wrap:anywhere]">{props.title}</AppDialogTitle>
+              {props.objectTitle
+                ? <div className="companion-sheet-object-title"><AppDialogTitle className="line-clamp-2 [overflow-wrap:anywhere]">{props.title}</AppDialogTitle></div>
+                : <AppDialogTitle className="min-w-0 [overflow-wrap:anywhere]">{props.title}</AppDialogTitle>}
               {!props.hideCloseButton && <AppDialogClose aria-label={t('shared.close')} className="flex h-11 w-11 items-center justify-center rounded-md text-companion-text-secondary transition hover:bg-companion-subtle">
                 <X aria-hidden="true" className="h-5 w-5" />
               </AppDialogClose>}

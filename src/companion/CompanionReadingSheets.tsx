@@ -111,7 +111,7 @@ export function ReadingActionsSheet(props: ReadingActionsSheetProps) {
   const review = useReadingReviewNavigation(props.reviewNodeId, () => props.onOpenChange(false));
   return (
     <>
-      <ReadingBottomSheet hideCloseButton showScrollIndicator onOpenChange={props.onOpenChange} open={props.open} title={props.title || t('companion.reading.actions')}
+      <ReadingBottomSheet hideCloseButton objectTitle showScrollIndicator onOpenChange={props.onOpenChange} open={props.open} title={props.title || t('companion.reading.actions')}
         onCloseAutoFocus={search.onCloseAutoFocus}>
         <ReadingWorkspaceActions nodeId={props.nodeId} onClose={() => props.onOpenChange(false)} hasRestoreAction={Boolean(props.onRestoreFromTrash)} beforeRemoval={<>
           <CompanionFlowOrEditHistoryActions open={props.open} {...(props.editHistory ? { editHistory: props.editHistory } : {})} />

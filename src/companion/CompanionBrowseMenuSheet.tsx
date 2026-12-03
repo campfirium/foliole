@@ -165,6 +165,7 @@ export function CompanionBrowseMenuSheet(props: CompanionBrowseMenuSheetProps) {
 
   return (
     <CompanionMenuSheet
+      objectTitle
       leadingAction={<BrowseMenuHeader onBack={() => setView('menu')} view={view} />}
       onOpenChange={handleOpenChange}
       open={props.open}

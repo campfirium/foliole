@@ -116,7 +116,7 @@ export function CompanionSchedulingSheet({ nodeId, onClose }: { nodeId: string; 
   const canOpen = owner && canEditCompanionNodeReviewOptions(owner.id, nodes);
   const source = sourceNodeId ? nodes[sourceNodeId] : undefined;
   const title = source ? `${t('desktop.nodeReview.title')} · ${source.title}` : t('desktop.diagnostics.scheduling.title');
-  return <CompanionBottomSheet title={title} open onOpenChange={open => { if (!open) onClose(); }}
+  return <CompanionBottomSheet objectTitle title={title} open onOpenChange={open => { if (!open) onClose(); }}
     leadingAction={source && <button className="min-h-11 shrink-0 px-2 text-sm" type="button" onClick={() => setSourceNodeId(null)}>
       {t('companion.back')}
     </button>}>
