@@ -22,6 +22,17 @@ function assertNoPublishedTopic(nodeIds: readonly string[], nodes: Record<string
   if (nodeIds.some(id => !nodes[id]!.deletedAt && nodes[id]!.webPublishedAt)) throw new Error('node_delete_published_topic');
 }
 
+function buildTrashMutation(type: 'delete' | 'restore', nodeId: string, nodes: Record<string, WorkspaceNodeSnapshot>, now: string) {
+  const subtreeNodeIds = collectWorkspaceMetadataSubtree(nodeId, nodes);
+  if (type === 'restore') {
+    return { nodes: subtreeNodeIds.map(id => ({ ...nodes[id]!, updatedAt: now, deletedAt: null })), subtreeNodeIds, title: 'Restore' };
+  }
+  assertNoPublishedTopic(subtreeNodeIds, nodes);
+  // Content deleted separately earlier keeps its own deletion time, so it stays apart from this deletion.
+  return { nodes: subtreeNodeIds.filter(id => !nodes[id]!.deletedAt).map(id => ({ ...nodes[id]!, updatedAt: now, deletedAt: now })),
+    subtreeNodeIds, title: 'Delete' };
+}
+
 export function buildWorkspaceMetadataMutation(command: WorkspaceMetadataCommand,
   nodes: Record<string, WorkspaceNodeSnapshot>, now: string) {
   if (command.type === 'create' || command.type === 'create-dive' || command.type === 'create-index') {
@@ -76,10 +87,7 @@ export function buildWorkspaceMetadataMutation(command: WorkspaceMetadataCommand
     if (node.kind !== 'topic' || node.anchorLink) throw new Error('node_shelve_unavailable');
     next.shelvedAt = command.type === 'shelve' ? now : null;
   } else {
-    const subtreeNodeIds = collectWorkspaceMetadataSubtree(node.id, nodes);
-    if (command.type === 'delete') assertNoPublishedTopic(subtreeNodeIds, nodes);
-    return { nodes: subtreeNodeIds.map(id => ({ ...nodes[id]!, updatedAt: now,
-      deletedAt: command.type === 'delete' ? now : null })), subtreeNodeIds, title: command.type === 'delete' ? 'Delete' : 'Restore' };
+    return buildTrashMutation(command.type, node.id, nodes, now);
   }
   return { nodes: [next], subtreeNodeIds: null, title: command.type };
 }
