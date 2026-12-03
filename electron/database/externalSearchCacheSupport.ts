@@ -1,19 +1,11 @@
-import { promises as fs } from 'node:fs';
-import path from 'node:path';
-
 import type { FtsSearchQueryPlan } from '../../lib/core/database/ftsSearchQuery.js';
 import { locateSearchAliasSpans } from '../../lib/core/database/searchAliasMatchContext.js';
 import { buildExcerpt } from '../../lib/core/database/workspaceSearchResultBuilders.js';
 import type { WorkspaceExternalSearchSourceKind } from '../../lib/core/database/workspaceSearchResults.js';
-import type { NativeExternalSearchFolder } from '../../lib/platform/nativeStorageContract.js';
 
 import { OPENED_EXTERNAL_DOCUMENTS_FOLDER_ID } from './externalOpenedDocumentConstants.js';
-import {
-  createExternalSearchScanRuntime,
-  shouldSkipExternalSearchDirectory,
-  yieldExternalSearchScanWork,
-  type ExternalSearchScanRuntime
-} from './externalSearchPathExclusions.js';
+
+export type { ExternalSearchWorkContext, ScannedDocument, ScannedDocumentEntry } from './externalFolderScan.js';
 
 export interface ExternalSearchRow {
   absolute_path: string;
@@ -28,96 +20,6 @@ export interface ExternalSearchRow {
 
 export function resolveExternalSearchSourceKind(folderId: string): WorkspaceExternalSearchSourceKind {
   return folderId === OPENED_EXTERNAL_DOCUMENTS_FOLDER_ID ? 'opened' : 'external';
-}
-
-export interface ScannedDocument {
-  absolutePath: string;
-  content: string;
-  extension: 'md' | 'txt';
-  fileName: string;
-  modifiedAt: string;
-  modifiedMs: number;
-  relativePath: string;
-  sizeBytes: number;
-}
-
-export interface ScannedDocumentEntry {
-  absolutePath: string;
-  extension: 'md' | 'txt';
-  fileName: string;
-  modifiedAt: string;
-  modifiedMs: number;
-  relativePath: string;
-  sizeBytes: number;
-}
-
-export interface ExternalSearchWorkContext {
-  progress?: (progress: { completed?: number; message?: string; total?: number; unit?: string }) => void;
-  signal?: AbortSignal;
-  yieldIfNeeded?: () => Promise<void>;
-}
-
-function throwIfAborted(signal?: AbortSignal) {
-  if (signal?.aborted) {
-    throw new DOMException('AbortError', 'AbortError');
-  }
-}
-
-export async function scanFolderEntries(
-  folder: NativeExternalSearchFolder,
-  rootPath: string,
-  currentPath: string,
-  defaultExcludedNames: Set<string>,
-  items: ScannedDocumentEntry[],
-  runtime: ExternalSearchScanRuntime | undefined = undefined,
-  autoExcludedPaths: string[] = [],
-  context?: ExternalSearchWorkContext
-): Promise<void> {
-  throwIfAborted(context?.signal);
-  const scanRuntime = runtime ?? createExternalSearchScanRuntime(autoExcludedPaths);
-  const relativeDirectoryPath = path.relative(rootPath, currentPath);
-  if (shouldSkipExternalSearchDirectory({
-    autoExcludedPaths: scanRuntime.autoExcludedPaths,
-    currentPath,
-    defaultExcludedNames,
-    folder,
-    relativeDirectoryPath
-  })) return;
-  const entries = await fs.readdir(currentPath, { withFileTypes: true });
-  for (const entry of entries) {
-    throwIfAborted(context?.signal);
-    const absolutePath = path.join(currentPath, entry.name);
-    if (entry.isDirectory()) {
-      await scanFolderEntries(folder, rootPath, absolutePath, defaultExcludedNames, items, scanRuntime, [], context);
-      await (context?.yieldIfNeeded?.() ?? yieldExternalSearchScanWork(scanRuntime));
-      continue;
-    }
-    if (!entry.isFile()) continue;
-    const extension = path.extname(entry.name).toLowerCase();
-    if (extension !== '.md' && extension !== '.txt') continue;
-    const stat = await fs.stat(absolutePath);
-    items.push({
-      absolutePath,
-      extension: extension === '.md' ? 'md' : 'txt',
-      fileName: entry.name,
-      modifiedAt: new Date(stat.mtimeMs).toISOString(),
-      modifiedMs: Math.round(stat.mtimeMs),
-      relativePath: path.relative(rootPath, absolutePath).replace(/\\/g, '/'),
-      sizeBytes: stat.size
-    });
-    context?.progress?.({ completed: items.length, message: 'scanned external documents', unit: 'document' });
-    await (context?.yieldIfNeeded?.() ?? yieldExternalSearchScanWork(scanRuntime));
-  }
-}
-
-export async function loadScannedDocument(entry: ScannedDocumentEntry, context?: ExternalSearchWorkContext): Promise<ScannedDocument> {
-  throwIfAborted(context?.signal);
-  const content = await fs.readFile(entry.absolutePath, 'utf8');
-  throwIfAborted(context?.signal);
-  return {
-    ...entry,
-    content
-  };
 }
 
 export function toExternalResult(

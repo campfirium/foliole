@@ -8,7 +8,7 @@ import { loadManagedPathCandidates } from '../managedPathSafety.js';
 
 import { openDatabaseConnection } from './connection.js';
 import { upsertDesktopSource } from './desktopSources.js';
-import { scanFolderEntries, type ScannedDocumentEntry } from './externalSearchCacheSupport.js';
+import { scanFolderEntries } from './externalFolderScan.js';
 import { isLocalExternalFolder } from './externalSearchFolderIdentity.js';
 import { readExternalSearchFolderRows } from './externalSearchFolderRows.js';
 import { loadExternalSearchFolders } from './externalSearchFolders.js';
@@ -54,13 +54,8 @@ export async function previewExternalSearchFolderReconnect(
   if (!isLocalExternalFolder(row)) throw new Error('external_folder_not_local');
   const normalizedPath = folderPath.trim();
   assertNoUnsafePathOverlap([...loadManagedPathCandidates(), { label: 'External source', path: normalizedPath }]);
-  const entries: ScannedDocumentEntry[] = [];
-  await scanFolderEntries(
-    { ...loadExternalSearchFolders().find((item) => item.id === folderId)!, folder_path: normalizedPath },
-    normalizedPath,
-    normalizedPath,
-    new Set(['.git', '.obsidian', '.trash', 'node_modules']),
-    entries
+  const { entries } = await scanFolderEntries(
+    { ...loadExternalSearchFolders().find((item) => item.id === folderId)!, folder_path: normalizedPath }
   );
   const candidates = new Set(entries.map((item) => item.relativePath));
   const existing = new Set(openDatabaseConnection().driver.queryAll<{ relative_path: string }>(

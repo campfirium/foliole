@@ -1,17 +1,14 @@
-import { createHash } from 'node:crypto';
-
 import { hashTextBody } from '../../lib/core/database/contentBodyBlobs.js';
 import type { DatabaseDriver } from '../../lib/core/database/driver.js';
 import { upsertExternalResourceSyncState } from '../../lib/core/database/externalResourceSyncState.js';
 import { requestSearchIndexInvalidationProcessing } from '../../lib/core/database/searchIndexInvalidationRuntime.js';
 import { computeSyncContentHash } from '../../lib/core/database/syncState.js';
-import { resolveImportedNodeTitle } from '../../lib/core/import/importedNodeTitle.js';
-import { resolveNodeOpeningText } from '../../lib/core/nodes/nodeOpeningPreview.js';
 import { buildCanonicalExternalDocumentPayload } from '../../lib/core/sync/canonicalExternalResourcePayload.js';
 import { buildCanonicalSyncTombstone } from '../../lib/core/sync/canonicalSyncTombstone.js';
 import type { NativeExternalSearchFolder } from '../../lib/platform/nativeStorageContract.js';
 
 import { openDatabaseConnection } from './connection.js';
+import { deriveExternalDocumentFields } from './externalFolderScan.js';
 import type { ScannedDocument } from './externalSearchCacheSupport.js';
 import { loadOrCreateDesktopHostName } from './hostProfile.js';
 
@@ -19,35 +16,27 @@ export interface MissingExternalDocument {
   relativePath: string;
 }
 
-function sha256(value: string) {
-  return createHash('sha256').update(value).digest('hex');
-}
-
 function toDocumentId(folderId: string, relativePath: string) {
   return `${folderId}:${relativePath}`;
 }
 
 function toExternalDocumentPayload(folder: NativeExternalSearchFolder, document: ScannedDocument, indexedAt: string) {
-  const title = resolveImportedNodeTitle({
-    content: document.content,
-    sourceName: document.relativePath,
-    titleStrategy: 'heading'
-  });
+  const derived = document.derived ?? deriveExternalDocumentFields(document.relativePath, document.content);
   return {
     content: document.content,
-    content_hash: sha256(document.content),
+    content_hash: derived.contentHash,
     extension: document.extension,
     file_name: document.fileName,
     folder_id: folder.id,
     indexed_at: indexedAt,
-    opening_text: resolveNodeOpeningText(document.content, title),
+    opening_text: derived.openingText,
     reference_json: null,
     reference_kind: 'local_path',
     relative_path: document.relativePath,
     source_modified_at: document.modifiedAt,
     source_modified_ms: document.modifiedMs,
     source_size_bytes: document.sizeBytes,
-    title
+    title: derived.title
   };
 }
 
@@ -67,14 +56,44 @@ function recordExternalDocumentSync(driver: DatabaseDriver, args: {
   });
 }
 
+type ExternalDocumentPayload = ReturnType<typeof toExternalDocumentPayload>;
+
+/** Records new file times for a stored document whose content did not change; false when it did. */
+function keepUnchangedDocument(
+  driver: DatabaseDriver,
+  documentId: string,
+  payload: ExternalDocumentPayload,
+  bodyBlobHash: string
+) {
+  const stored = driver.queryOne<Record<string, unknown>>(
+    `SELECT is_present, file_name, extension, content_hash, body_blob_hash, title, opening_text, reference_kind,
+       reference_json, source_size_bytes, source_modified_ms FROM external_documents WHERE document_id = ?`,
+    [documentId]
+  );
+  if (!stored || stored.is_present !== 1 || stored.body_blob_hash !== bodyBlobHash) return false;
+  const same = (['file_name', 'extension', 'content_hash', 'title', 'opening_text', 'reference_kind', 'reference_json'] as const)
+    .every((column) => stored[column] === payload[column]);
+  if (!same) return false;
+  if (stored.source_modified_ms === payload.source_modified_ms && stored.source_size_bytes === payload.source_size_bytes) return true;
+  driver.execute(
+    `UPDATE external_documents SET source_size_bytes = ?, source_modified_at = ?, source_modified_ms = ?, indexed_at = ?
+     WHERE document_id = ?`,
+    [payload.source_size_bytes, payload.source_modified_at, payload.source_modified_ms, payload.indexed_at, documentId]
+  );
+  return true;
+}
+
 function tombstoneExternalDocument(
   driver: DatabaseDriver,
   documentId: string,
   hostName: string,
   deletedAt: string
 ) {
+  const stored = driver.queryOne<{ is_present: number }>(
+    'SELECT is_present FROM external_documents WHERE document_id = ?', [documentId]
+  );
   const contentHash = computeSyncContentHash('external_document', buildCanonicalSyncTombstone(documentId));
-  driver.execute(
+  if (stored?.is_present !== 0) driver.execute(
     `UPDATE external_documents
      SET is_present = 0, missing_at = ?, updated_at = ?
      WHERE document_id = ?`,
@@ -117,7 +136,7 @@ function upsertExternalDocument(
     reference_json: payload.reference_json, reference_kind: payload.reference_kind,
     relative_path: payload.relative_path, title: payload.title
   }));
-  driver.execute(
+  if (!keepUnchangedDocument(driver, documentId, payload, bodyBlobHash)) driver.execute(
     `INSERT INTO external_documents (
          document_id, folder_id, relative_path, file_name, extension, source_size_bytes,
          source_modified_at, source_modified_ms, content_hash, title, opening_text,

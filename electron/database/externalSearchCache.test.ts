@@ -197,30 +197,6 @@ it('reports high fanout refresh progress and writes changed documents in chunks'
   expect(yieldIfNeeded).toHaveBeenCalled();
 });
 
-it('keeps manual rebuild as a full rewrite path', async () => {
-  const libraryRoot = path.join(tempRoot, 'library');
-  const steadyPath = path.join(libraryRoot, 'steady.md');
-
-  await writeTextFile(steadyPath, 'steady note', '2026-04-21T03:00:00.000Z');
-  saveExternalSearchFolders([
-    {
-      attachment_mode: 'document_relative_first_then_fixed_root',
-      attachment_root_path: null,
-      excluded_dirs: [],
-      folder_path: libraryRoot,
-      id: 'folder-1'
-    }
-  ]);
-
-  await refreshExternalSearchIndexes();
-  const indexedBefore = readDocumentRow(steadyPath)?.indexed_at;
-
-  await new Promise((resolve) => setTimeout(resolve, 20));
-  await rebuildExternalSearchIndexes();
-
-  expect(readDocumentRow(steadyPath)?.indexed_at).not.toBe(indexedBefore);
-});
-
 it('returns browse entries ordered by relative path for a configured folder', async () => {
   const libraryRoot = path.join(tempRoot, 'library');
   const topLevelPath = path.join(libraryRoot, 'alpha.md');

@@ -73,7 +73,8 @@ it('hides the search hit and opens the imported Topic for Unicode case variants'
     initializeDatabaseSchema(migrationTarget(sqlite));
     sqlite.function('source_search_lower', { deterministic: true, directOnly: true },
       (value) => typeof value === 'string' ? value.toLowerCase() : null);
-    sqlite.exec(`CREATE VIRTUAL TABLE external_search_fts USING fts5(
+    sqlite.exec(`CREATE TABLE external_search_documents (absolute_path TEXT PRIMARY KEY, modified_at TEXT);
+      CREATE VIRTUAL TABLE external_search_fts USING fts5(
       title, file_name, relative_path, content, absolute_path UNINDEXED, folder_id UNINDEXED,
       folder_path UNINDEXED, modified_at UNINDEXED, tokenize='trigram');
       INSERT INTO external_search_fts VALUES ('Øresund', 'Øresund.md', 'Øresund.md', 'visible body',

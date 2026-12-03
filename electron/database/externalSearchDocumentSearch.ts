@@ -14,6 +14,7 @@ import { openExternalSearchCacheDatabase } from './externalSearchCacheDatabase.j
 import { type ExternalSearchRow, toExternalResult } from './externalSearchCacheSupport.js';
 import { searchExternalMirrorDocuments } from './externalSearchMirrorSearch.js';
 import {
+  EXTERNAL_SEARCH_MODIFIED_AT_COLUMN,
   mergeExternalSearchRows,
   readAdvancedExternalSearchRows,
   readExternalSearchFtsRows
@@ -30,7 +31,7 @@ function readShortExternalSearchRows(db: import('better-sqlite3').Database, norm
         folder_path,
         relative_path,
         content AS text,
-        modified_at,
+        ${EXTERNAL_SEARCH_MODIFIED_AT_COLUMN},
         1000 AS rank
        FROM external_search_fts
        WHERE (instr(lower(file_name), ?) > 0
@@ -82,7 +83,7 @@ function readShortTermExternalSearchRows(db: import('better-sqlite3').Database, 
         folder_path,
         relative_path,
         content AS text,
-        modified_at,
+        ${EXTERNAL_SEARCH_MODIFIED_AT_COLUMN},
         950 AS rank
        FROM external_search_fts
        WHERE ${clauses.join(' AND ')}
@@ -111,7 +112,7 @@ function readCombinedTermFallbackExternalSearchRows(db: import('better-sqlite3')
         folder_path,
         relative_path,
         content AS text,
-        modified_at,
+        ${EXTERNAL_SEARCH_MODIFIED_AT_COLUMN},
         925 AS rank
        FROM external_search_fts
        WHERE ${clauses.join(' AND ')}
