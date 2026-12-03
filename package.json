@@ -224,7 +224,7 @@
   "dependencies": {
     "@capacitor-community/sqlite": "8.1.1",
     "@capacitor/app": "8.1.2",
-    "@capacitor/core": "8.6.2",
+    "@capacitor/core": "8.6.3",
     "@capacitor/local-notifications": "8.3.1",
     "@codemirror/commands": "6.11.1",
     "@codemirror/lang-markdown": "6.5.2",
@@ -270,7 +270,7 @@
   },
   "devDependencies": {
     "@capacitor/android": "8.6.3",
-    "@capacitor/cli": "8.6.2",
+    "@capacitor/cli": "8.6.3",
     "@capacitor/ios": "8.6.3",
     "@electron/asar": "4.3.4",
     "@electron/get": "5.1.0",
