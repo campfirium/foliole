@@ -77,15 +77,17 @@ it('keeps one session across a slow next card and hands the bar back as soon as 
   expect(host.apply.mock.calls).toEqual([[target(false)]]);
 });
 
-it('keeps the status bar outside Outline and restores the reading layout after closing', async () => {
+it('keeps the status bar hidden while Outline opens and closes', async () => {
   localStorage.setItem(key, JSON.stringify({ hideSystemStatusBar: true }));
   render(article());
   await applied(true, true);
   fireEvent.click(screen.getByText('Reading body'));
+  host.apply.mockClear();
   fireEvent.click(screen.getByRole('button', { name: 'Outline' }));
-  await applied(false);
+  await act(async () => undefined);
   fireEvent.click(within(screen.getByRole('dialog', { name: 'Outline' })).getByRole('button', { name: 'Close' }));
-  await applied(true, true);
+  await act(async () => undefined);
+  expect(host.apply).not.toHaveBeenCalled();
   expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ hideSystemStatusBar: true });
 });
 

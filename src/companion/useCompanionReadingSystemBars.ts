@@ -12,7 +12,7 @@ function release(held: MutableRefObject<boolean>) {
 }
 
 /** Called only by the reading session: holds the bars while reading and hands them back as soon as it ends. */
-export function useCompanionReadingSystemBars(reading: boolean, normalLayout: boolean) {
+export function useCompanionReadingSystemBars(reading: boolean) {
   const held = useRef(false);
   useEffect(() => () => release(held), []);
   const { hideSystemStatusBar } = useCompanionReadingDisplay();
@@ -21,8 +21,7 @@ export function useCompanionReadingSystemBars(reading: boolean, normalLayout: bo
     if (!reading) { release(held); return; }
     held.current = true;
     // Reading toolbars never reveal the status bar; the native window shows it transiently on a top-edge swipe.
-    const enabled = hideSystemStatusBar && !normalLayout;
-    const target = { enabled, hidden: enabled };
+    const target = { enabled: hideSystemStatusBar, hidden: hideSystemStatusBar };
     void companionReadingSystemBars.request(target);
     const reapply = () => { void companionReadingSystemBars.request(target, true); };
     let active = true;
@@ -37,5 +36,5 @@ export function useCompanionReadingSystemBars(reading: boolean, normalLayout: bo
       unsubscribe?.();
       window.removeEventListener('orientationchange', reapply);
     };
-  }, [hideSystemStatusBar, normalLayout, reading]);
+  }, [hideSystemStatusBar, reading]);
 }

@@ -33,7 +33,7 @@ export const windowRows: ReadingStateRow[] = [
       await editAndFinish(probe);
     } },
   { scene: 'P10 reading', event: 'open the outline, then close it',
-    expected: seen({ bars: ['shown', 'hidden'], tools: 'visible' }),
+    expected: seen({ tools: 'visible' }),
     async run(probe) {
       mount(article());
       await probe.flush();
