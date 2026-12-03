@@ -1,9 +1,10 @@
+import { waitForPreparedBody } from '../../shared/lib/documents/preparedBodyWait';
 import { hasWorkspaceRuntimeRepository } from '../../shared/platform/workspaceRuntimeRepository';
 import { isNodeDocumentLoaded } from '../../store/workspaceRendererBoundary';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
 import { loadDesktopNodeDocument } from './desktopNodeDocumentLoad';
-import { createPreparedLoadOptions, waitForPreparedBody } from './usePreparedNodeSelectionActions';
+import { createPreparedLoadOptions } from './usePreparedNodeSelectionActions';
 
 interface WaitingStep {
   finished: Promise<void>;

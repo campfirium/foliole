@@ -1,12 +1,12 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PREPARED_OPEN_MAX_WAIT_MS } from '../../shared/lib/documents/preparedBodyWait';
 import { getRuntimeInvoke } from '../../shared/platform/runtimeInvoke';
 import { removeCachedWorkspaceNodeDocument } from '../../store/workspaceNodeDocumentCache';
 import { resetWorkspaceNodeDocumentLoaderForTest } from '../../store/workspaceNodeDocumentLoader';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
-import { PREPARED_OPEN_MAX_WAIT_MS } from './usePreparedNodeSelectionActions';
 import { useWorkspaceNavigation } from './useWorkspaceNavigation';
 import {
   createPrefetchInvokeMock,

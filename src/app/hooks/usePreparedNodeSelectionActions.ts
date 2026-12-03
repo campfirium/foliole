@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 
 import type { Node } from '../../features/nodes/model/nodeTypes';
+import { waitForPreparedBody } from '../../shared/lib/documents/preparedBodyWait';
 import {
   markNodeDocumentLoadResolved,
   markNodeDocumentLoadStarted,
@@ -14,20 +15,6 @@ import { useWorkspaceStore } from '../../store/workspaceStore';
 
 import { loadDesktopNodeDocument } from './desktopNodeDocumentLoad';
 import { isNavigationGenerationCurrent, nextNavigationGeneration } from './navigationRequestGeneration';
-
-// A slow or stuck read must not leave the click without any response: past this wait the target opens as before and
-// shows its loading state while the read continues.
-export const PREPARED_OPEN_MAX_WAIT_MS = 400;
-
-export async function waitForPreparedBody(load: Promise<unknown>) {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<void>((resolve) => { timer = setTimeout(resolve, PREPARED_OPEN_MAX_WAIT_MS); });
-  try {
-    await Promise.race([load, timeout]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
 
 // The target is not active yet, so without keepWarm the renderer boundary would drop its body again.
 export function createPreparedLoadOptions(nodeId: string, isCurrent: () => boolean) {

@@ -16,6 +16,7 @@ import { projectApplicationWorkspaceHistory } from './workspaceApplicationWorksp
 import { hasPersistentDailyFlow, saveDailyReading } from './workspaceDailyFlowMutations';
 import { mergeDailyFlowReceiptNodes } from './workspaceDailyFlowReceipt';
 import { recoverWorkspaceDailyFlow } from './workspaceDailyFlowSessionActions';
+import { loadFlowTargetDocument, withFlowTargetDocument, type FlowTargetDocument } from './workspaceFlowTargetDocument';
 import { acceptWorkspaceHistoryCommand } from './workspaceHistoryCommandAcceptance';
 import { isSameWorkspaceReviewSession } from './workspaceHistoryContext';
 import { isSameNodeReading } from './workspaceNodeLearningComparison';
@@ -53,7 +54,7 @@ export function persistReadingReviewNodes(
 }
 
 function applyCommittedReadingPatch(state: WorkspaceState, result: ReadingReviewPatchResult,
-  beforeReviewSession: WorkspaceState['reviewSession']) {
+  beforeReviewSession: WorkspaceState['reviewSession'], target: FlowTargetDocument | null) {
   const entry = result.historyEntry;
   const node = state.nodesById[entry.nodeId];
   const apply = resolveTopicReadingHistoryApply(entry, 'redo');
@@ -67,17 +68,17 @@ function applyCommittedReadingPatch(state: WorkspaceState, result: ReadingReview
   applyRelatedReadingSnapshots({ nextNodesById: nodesById, readings: apply.relatedReadings });
   const settled = settleWorkspaceAction(state.appActionHistory, entry.id);
   return {
-    patch: { ...result.patch, nodesById, appActionHistory: settled.history },
+    patch: { ...result.patch, nodesById: withFlowTargetDocument(nodesById, target), appActionHistory: settled.history },
     undoRequested: settled.undoRequested
   };
 }
 
 function settleCommittedReadingPatch(set: WorkspaceSet, result: ReadingReviewPatchResult,
-  beforeReviewSession: WorkspaceState['reviewSession']) {
+  beforeReviewSession: WorkspaceState['reviewSession'], target: FlowTargetDocument | null) {
   let applied = false;
   let undoRequested = false;
   set((state) => {
-    const committed = applyCommittedReadingPatch(state, result, beforeReviewSession);
+    const committed = applyCommittedReadingPatch(state, result, beforeReviewSession, target);
     if (!committed) {
       if (state.appActionHistory.application && result.historyEntry) { applied = true; return settleApplicationAction(state, result.historyEntry.id, result.historyEntry); }
       return { appActionHistory: createEmptyWorkspaceActionHistory() };
@@ -160,7 +161,8 @@ export async function persistAndApplyReadingReviewPatch(args: {
       if (blockedSoon) throw blockedSoon;
       return false;
     }
-    const { applied, undoRequested } = settleCommittedReadingPatch(args.set, result, beforeReviewSession);
+    const target = await loadFlowTargetDocument(args.get().nodesById, result.patch.activeNodeId);
+    const { applied, undoRequested } = settleCommittedReadingPatch(args.set, result, beforeReviewSession, target);
     if (!applied) return false;
     if (undoRequested) args.get().undoWorkspaceAction(result.historyEntry.id);
     const nextActiveNodeId = result.patch.reviewSession?.currentNodeId ?? result.patch.reviewSession?.continueNodeId;

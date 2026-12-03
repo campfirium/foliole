@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 import type { NativeInvoke } from '../../../lib/platform/nativeContract';
+import { PREPARED_OPEN_MAX_WAIT_MS } from '../../shared/lib/documents/preparedBodyWait';
 import { removeCachedWorkspaceNodeDocument } from '../../store/workspaceNodeDocumentCache';
 import { resetWorkspaceNodeDocumentLoaderForTest } from '../../store/workspaceNodeDocumentLoader';
 import { isNodeDocumentLoaded } from '../../store/workspaceRendererBoundary';
@@ -10,7 +11,6 @@ import { useWorkspaceStore } from '../../store/workspaceStore';
 
 import { useActiveNodeReadingPositionRestore, useNavigationReadingPosition } from './appControllerNavigationReadingPosition';
 import { useAppRuntime } from './useAppRuntime';
-import { PREPARED_OPEN_MAX_WAIT_MS } from './usePreparedNodeSelectionActions';
 import { useWorkspaceActiveNodeDocument } from './useWorkspaceActiveNodeDocument';
 import { useWorkspaceNavigation } from './useWorkspaceNavigation';
 import { resetWorkspaceNavigationTestState, seedPrefetchTestState } from './useWorkspaceNavigation.testSupport';

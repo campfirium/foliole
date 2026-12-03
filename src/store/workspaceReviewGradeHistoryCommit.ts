@@ -16,6 +16,7 @@ import { settleApplicationAction } from './workspaceApplicationActionAdmission';
 import { hasPersistentDailyFlow, saveDailyGrade } from './workspaceDailyFlowMutations';
 import { mergeDailyFlowReceiptNodes } from './workspaceDailyFlowReceipt';
 import { recoverWorkspaceDailyFlow } from './workspaceDailyFlowSessionActions';
+import { loadFlowTargetDocument, withFlowTargetDocument, type FlowTargetDocument } from './workspaceFlowTargetDocument';
 import { acceptWorkspaceHistoryCommand } from './workspaceHistoryCommandAcceptance';
 import { captureWorkspaceHistoryContext, isSameWorkspaceReviewSession } from './workspaceHistoryContext';
 import { isSameNodeReview } from './workspaceNodeLearningComparison';
@@ -52,7 +53,7 @@ function isReviewGradeApplicable(state: WorkspaceState, entry: WorkspaceReviewGr
 }
 
 function settleReviewGradeHistory(set: WorkspaceSet, gradedState: NonNullable<ReturnType<typeof buildGradedReviewState>>,
-  beforeNodes: WorkspaceState['nodesById'], receiptNodes?: Record<string, WorkspaceNodeSnapshot>, receiptLearning?: Record<string, DailyFlowLearningReceipt>) {
+  beforeNodes: WorkspaceState['nodesById'], target: FlowTargetDocument | null, receiptNodes?: Record<string, WorkspaceNodeSnapshot>, receiptLearning?: Record<string, DailyFlowLearningReceipt>) {
   let applied = false;
   let undoRequested = false;
   const entry = gradedState.historyEntry;
@@ -69,9 +70,9 @@ function settleReviewGradeHistory(set: WorkspaceSet, gradedState: NonNullable<Re
     applied = true;
     undoRequested = settled.undoRequested;
     return { ...gradedState.patch,
-      nodesById: { ...mergeDailyFlowReceiptNodes(state.nodesById, beforeNodes, receiptNodes, receiptLearning), ...Object.fromEntries(Object.entries(gradedState.patch.nodesById).filter(([id]) => !state.nodesById[id])), [entry.nodeId]: {
+      nodesById: withFlowTargetDocument({ ...mergeDailyFlowReceiptNodes(state.nodesById, beforeNodes, receiptNodes, receiptLearning), ...Object.fromEntries(Object.entries(gradedState.patch.nodesById).filter(([id]) => !state.nodesById[id])), [entry.nodeId]: {
         ...state.nodesById[entry.nodeId]!, review: entry.afterReview
-      } },
+      } }, target),
       appActionHistory: settled.history };
   });
   return { applied, undoRequested };
@@ -130,7 +131,8 @@ export async function commitWorkspaceReviewGrade(args: GradeCommitArgs) {
   const gradedState = { ...computed, historyEntry: { ...computed.historyEntry, id: entry.id,
     mutationTimestamp,
     ...(persistedSource ? { beforeContext: { ...computed.historyEntry.beforeContext, reviewSession: persistedSource } } : {}) } };
-  const { applied, undoRequested } = settleReviewGradeHistory(args.set, gradedState, (args.rendererBefore ?? args.snapshot).nodesById, receiptNodes, receiptLearning);
+  const target = await loadFlowTargetDocument(args.get().nodesById, gradedState.patch.activeNodeId);
+  const { applied, undoRequested } = settleReviewGradeHistory(args.set, gradedState, (args.rendererBefore ?? args.snapshot).nodesById, target, receiptNodes, receiptLearning);
   if (!applied) {
     args.observer?.stage('projection-rejected');
     return false;

@@ -7,6 +7,7 @@ import { logRuntimeError, logRuntimeWarning } from '../shared/platform/runtimeLo
 
 import { hasWorkspaceBrowserCommit } from './workspaceBrowserCommit';
 import { mergeDailyFlowReceiptNodes } from './workspaceDailyFlowReceipt';
+import { loadFlowTargetDocument, withFlowTargetDocument } from './workspaceFlowTargetDocument';
 import { isSameWorkspaceReviewSession } from './workspaceHistoryContext';
 import { buildReviewActiveNodeContext } from './workspaceReviewBrowseRoot';
 import { createReviewSessionModePreference } from './workspaceReviewSessionModePreference';
@@ -23,12 +24,15 @@ export function openWorkspaceDailyFlow(set: Set, get: () => WorkspaceState,
   openRequests.set(get, request);
   const before = get();
   const source = before.reviewSession;
-  return openDailyFlowRuntime(args, before.nodesById).then(({ session, nodes, learning, mode }) => {
-    if (openRequests.get(get) !== request || get().libraryScope !== before.libraryScope || get().reviewSession !== source) return false;
+  return openDailyFlowRuntime(args, before.nodesById).then(async ({ session, nodes, learning, mode }) => {
+    const superseded = () => openRequests.get(get) !== request || get().libraryScope !== before.libraryScope || get().reviewSession !== source;
+    if (superseded()) return false;
     if (onlyIfNewer && !nodes && session.daily?.revision === source.daily?.revision && session.daily?.dayKey === source.daily?.dayKey && session.daily?.scope === source.daily?.scope) return source.currentNodeId ?? false;
-    set(state => ({ nodesById: mergeDailyFlowReceiptNodes(state.nodesById, before.nodesById, nodes, learning),
-      ...(session.currentNodeId && (!onlyIfNewer || session.currentNodeId !== source.currentNodeId)
-        ? buildReviewActiveNodeContext(state, session.currentNodeId) : {}),
+    const switches = Boolean(session.currentNodeId && (!onlyIfNewer || session.currentNodeId !== source.currentNodeId));
+    const target = switches ? await loadFlowTargetDocument(get().nodesById, session.currentNodeId) : null;
+    if (superseded()) return false;
+    set(state => ({ nodesById: withFlowTargetDocument(mergeDailyFlowReceiptNodes(state.nodesById, before.nodesById, nodes, learning), target),
+      ...(switches ? buildReviewActiveNodeContext(state, session.currentNodeId) : {}),
       ...(onlyIfNewer ? { appActionHistory: reconcileShelveHistory(state.appActionHistory, source, session) } : {}),
       reviewSession: { ...session, isAnswerRevealed: onlyIfNewer && session.currentNodeId === source.currentNodeId && source.isAnswerRevealed }, ...preference, ...(preference && session.daily && args.startup ? createReviewSessionModePreference(mode ?? args.mode, args.now) : {}) }));
     if (!onlyIfNewer && session.currentNodeId) void persistNodeOpened(set, session.currentNodeId, args.now);
