@@ -136,7 +136,7 @@ async function triggerPreparedNavigation(
     } else {
       navigation.handleGoParent();
     }
-    await Promise.resolve();
+    await new Promise((resolve) => setTimeout(resolve, 0));
   });
 }
 
@@ -151,11 +151,13 @@ function expectPreparedNavigationEffects(args: {
     'fresh-transaction',
     'flush-draft-immediately',
     'selection-requested',
-    'save-view',
-    args.actionName,
     'load-started',
     'load-resolved',
-    'load-merged'
+    'load-merged',
+    'fresh-transaction',
+    'flush-draft-immediately',
+    'save-view',
+    args.actionName
   ]);
   expect(args.action).toHaveBeenCalledTimes(1);
   expect(args.invoke.mock.calls).toEqual([['load_node_document', { nodeId: args.expectedTargetNodeId }]]);
@@ -190,7 +192,7 @@ beforeEach(() => {
 });
 
 describe('useWorkspaceNavigation navigation hydration', () => {
-  it('navigates back immediately and then hydrates the previous node', async () => {
+  it('navigates back once the previous body is ready', async () => {
     await expectPreparedNavigationResult({
       actionName: 'go-back',
       actionResult: { focusAnchor: null, nodeId: 'node-1' },
@@ -199,7 +201,7 @@ describe('useWorkspaceNavigation navigation hydration', () => {
     });
   });
 
-  it('navigates forward immediately and then hydrates the forward target', async () => {
+  it('navigates forward once the forward body is ready', async () => {
     await expectPreparedNavigationResult({
       actionName: 'go-forward',
       actionResult: { focusAnchor: null, nodeId: 'node-1' },
@@ -208,7 +210,7 @@ describe('useWorkspaceNavigation navigation hydration', () => {
     });
   });
 
-  it('navigates upward immediately and then hydrates the parent node', async () => {
+  it('navigates upward once the parent body is ready', async () => {
     await expectPreparedNavigationResult({
       actionName: 'go-parent',
       actionResult: { focusAnchor: null, nodeId: 'node-1' },

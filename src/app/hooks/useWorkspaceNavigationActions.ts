@@ -8,7 +8,8 @@ import type { NodeNavigationResult } from '../../store/workspaceNavigation';
 import { isNodeDocumentLoaded } from '../../store/workspaceRendererBoundary';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
-import { nextNavigationGeneration } from './navigationRequestGeneration';
+import { isNavigationGenerationCurrent, nextNavigationGeneration } from './navigationRequestGeneration';
+import { finishWaitingNavigationStep, needsPreparedBody, runAfterPreparedBody } from './preparedNavigationStep';
 
 export function useNavigationAction(
   action: () => NodeNavigationResult | null,
@@ -22,19 +23,20 @@ export function useNavigationAction(
   ensureNodeReady: (nodeId: string) => Promise<void>
 ) {
   return useCallback(async () => {
-    nextNavigationGeneration();
+    await finishWaitingNavigationStep();
+    const requestToken = nextNavigationGeneration();
     const sourceNodeId = useWorkspaceStore.getState().activeNodeId;
     if (!resolveTargetNodeId()) {
       action();
       return;
     }
-    if (!flushActiveEditorTransaction(sourceNodeId)) {
-      flushPendingEditorDraft();
-    }
-    if (!await commitActiveNodeRename()) {
-      return;
-    }
-    if (!await flushPendingEditorDraftImmediately()) {
+    const settleEdits = async () => {
+      if (!flushActiveEditorTransaction(sourceNodeId)) {
+        flushPendingEditorDraft();
+      }
+      return await commitActiveNodeRename() && await flushPendingEditorDraftImmediately();
+    };
+    if (!await settleEdits()) {
       return;
     }
     const targetNodeId = resolveTargetNodeId();
@@ -43,10 +45,21 @@ export function useNavigationAction(
       return;
     }
     markRequested(targetNodeId);
-    prepareForNavigation(sourceNodeId);
-    const result = action();
-    finalize(result);
-    void ensureNodeReady(targetNodeId);
+    const move = () => {
+      prepareForNavigation(sourceNodeId);
+      finalize(action());
+      void ensureNodeReady(targetNodeId);
+    };
+    if (!needsPreparedBody(targetNodeId)) {
+      move();
+      return;
+    }
+    const isCurrent = () => isNavigationGenerationCurrent(requestToken)
+      && useWorkspaceStore.getState().activeNodeId === sourceNodeId;
+    await runAfterPreparedBody(targetNodeId, isCurrent, async () => {
+      // Typing may have continued in the old topic while the body loaded.
+      if (await settleEdits() && isCurrent()) move();
+    });
   }, [
     action,
     ensureNodeReady,

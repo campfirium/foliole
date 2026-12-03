@@ -19,7 +19,7 @@ import { isNavigationGenerationCurrent, nextNavigationGeneration } from './navig
 // shows its loading state while the read continues.
 export const PREPARED_OPEN_MAX_WAIT_MS = 400;
 
-async function waitForPreparedBody(load: Promise<unknown>) {
+export async function waitForPreparedBody(load: Promise<unknown>) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<void>((resolve) => { timer = setTimeout(resolve, PREPARED_OPEN_MAX_WAIT_MS); });
   try {
@@ -30,7 +30,7 @@ async function waitForPreparedBody(load: Promise<unknown>) {
 }
 
 // The target is not active yet, so without keepWarm the renderer boundary would drop its body again.
-function createPreparedLoadOptions(nodeId: string, isCurrent: () => boolean) {
+export function createPreparedLoadOptions(nodeId: string, isCurrent: () => boolean) {
   return {
     keepWarm: true,
     onDocumentMerged: (document: { content: string }) => {
