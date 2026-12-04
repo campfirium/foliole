@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
+import { requestSearchIndexInvalidationProcessing } from '../../lib/core/database/searchIndexInvalidationRuntime.js';
 import type {
   NativeLocalFileEntry,
   NativeLocalFileReadResult,
@@ -92,6 +93,7 @@ function deleteMissingLocalFileRows(rows: LocalFileRow[]) {
     connection.driver.execute('DELETE FROM local_files WHERE absolute_path = ?', [row.absolute_path]);
     markLocalDocumentSearchIndexMissing(row.absolute_path, missingAt);
   }
+  requestSearchIndexInvalidationProcessing();
   const missingPaths = new Set(missingRows.map((row) => row.absolute_path));
   return rows.filter((row) => !missingPaths.has(row.absolute_path));
 }
@@ -128,6 +130,7 @@ function upsertLocalFileMetadata(args: {
       now
     ]
   );
+  requestSearchIndexInvalidationProcessing();
   return readLocalFileRow(args.absolutePath);
 }
 

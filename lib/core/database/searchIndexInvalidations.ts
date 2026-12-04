@@ -1,13 +1,18 @@
 import type { DatabaseDriver } from './driver.js';
+import {
+  claimSearchIndexInvalidations,
+  completeInvalidations,
+  failInvalidations,
+  hasFreshSearchIndexInvalidations,
+  readSearchIndexInvalidationBacklog
+} from './searchIndexInvalidationQueue.js';
 import { requestSearchIndexInvalidationProcessing } from './searchIndexInvalidationRuntime.js';
-import { DELETE_NODE_SEARCH_PENDING_SQL, INSERT_NODE_SEARCH_PENDING_SQL, normalizeSearchPendingStates } from './searchPendingState.js';
-import { syncStoredSourceSearchIndexForTargets } from './storedSourceSearchBodyIndex.js';
-import type { StoredSourceInvalidationType } from './storedSourceSearchInvalidations.js';
+import { DELETE_NODE_SEARCH_PENDING_SQL, INSERT_NODE_SEARCH_PENDING_SQL } from './searchPendingState.js';
+import { STORED_SOURCE_INVALIDATION_TYPES, type StoredSourceInvalidationType } from './storedSourceSearchInvalidations.js';
 import { syncPdfSearchIndexForAttachmentIds, syncWorkspaceSearchIndexForNodeIds } from './workspaceSearchIndex.js';
 import {
   advanceAndQueueWorkspaceSearchSourceRevision,
   advanceWorkspaceSearchSourceRevision,
-  markWorkspaceSearchSourceIndexedIfSettled,
   markWorkspaceSearchSourceRevisionQueued
 } from './workspaceSearchSourceState.js';
 import { deleteWorkspaceSearchIndexForSubtreeRootIds } from './workspaceSearchSubtreeIndex.js';
@@ -132,8 +137,14 @@ export function enqueuePdfSearchInvalidationForAttachmentIds(driver: DatabaseDri
   enqueueSearchIndexInvalidations(driver, attachmentIds.map((targetId) => ({ targetId, type: 'attachment_pdf' })));
 }
 
+export {
+  claimSearchIndexInvalidations, completeInvalidations, failInvalidations,
+  hasFreshSearchIndexInvalidations, readSearchIndexInvalidationBacklog
+};
+
+/** In-process pass over workspace work only: the external index is written by the search worker alone. */
 export function processSearchIndexInvalidations(driver: DatabaseDriver, limit = 500) {
-  const rows = claimSearchIndexInvalidations(driver, limit);
+  const rows = claimSearchIndexInvalidations(driver, limit, 0);
   if (rows.length === 0) return { failed: 0, processed: 0 };
 
   try {
@@ -141,82 +152,24 @@ export function processSearchIndexInvalidations(driver: DatabaseDriver, limit = 
     completeInvalidations(driver, rows.map((row) => row.id));
     return { failed: 0, processed: rows.length };
   } catch (error) {
-    failInvalidations(driver, rows.map((row) => row.id), error, nowIso());
+    failInvalidations(driver, rows.map((row) => row.id), error);
     return { failed: rows.length, processed: 0 };
   }
 }
 
-export function claimSearchIndexInvalidations(driver: DatabaseDriver, limit = 500) {
-  const claimedAt = nowIso();
-  normalizeSearchPendingStates(driver);
-  return driver.transaction(() => {
-    const candidates = driver.queryAll<SearchIndexInvalidationRow>(
-      `SELECT id, invalidation_type, target_id
-       FROM search_index_invalidations
-       WHERE status = 'pending'
-       ORDER BY updated_at ASC, id ASC
-       LIMIT ?`,
-      [limit]
-    );
-    if (candidates.length === 0) return [];
-    const claim = driver.prepare(
-      `UPDATE search_index_invalidations
-       SET attempts = attempts + 1, claimed_at = ?, updated_at = ?, last_error = NULL
-       WHERE id = ?`
-    );
-    candidates.forEach((row) => claim.run([claimedAt, claimedAt, row.id]));
-    return candidates;
-  });
-}
-
-export function readSearchIndexInvalidationBacklog(driver: DatabaseDriver) {
-  return driver.queryOne<{ failed_count: number; pending_count: number; running_count: number; total_count: number }>(
-    `SELECT
-       SUM(CASE WHEN last_error IS NOT NULL THEN 1 ELSE 0 END) AS failed_count,
-       SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending_count,
-       SUM(CASE WHEN status = 'running' THEN 1 ELSE 0 END) AS running_count,
-       COUNT(*) AS total_count
-     FROM search_index_invalidations
-     WHERE status IN ('pending', 'running', 'failed')`
-  ) ?? { failed_count: 0, pending_count: 0, running_count: 0, total_count: 0 };
+export function isWorkspaceInvalidationRow(row: SearchIndexInvalidationRow) {
+  return !(STORED_SOURCE_INVALIDATION_TYPES as readonly string[]).includes(row.invalidation_type);
 }
 
 export function processClaimedInvalidationRows(driver: DatabaseDriver, rows: SearchIndexInvalidationRow[]) {
-  const sources = rows.flatMap((row) => row.invalidation_type === 'stored_source_external' ||
-    row.invalidation_type === 'stored_source_removed'
-    ? [{ type: row.invalidation_type, targetId: row.target_id }] : []);
-  syncStoredSourceSearchIndexForTargets(driver, sources);
-  const attachmentIds = rows.filter((row) => row.invalidation_type === 'attachment_pdf').map((row) => row.target_id);
+  const workspaceRows = rows.filter(isWorkspaceInvalidationRow);
+  const attachmentIds = workspaceRows.filter((row) => row.invalidation_type === 'attachment_pdf').map((row) => row.target_id);
   for (const attachmentId of attachmentIds) {
     driver.execute('DELETE FROM search.pdf_page_map WHERE attachment_id = ?', [attachmentId]);
     driver.execute('DELETE FROM search.pdf_search WHERE attachment_id = ?', [attachmentId]);
   }
   syncPdfSearchIndexForAttachmentIds(driver, attachmentIds);
-  const nodeIds = rows.filter((row) => row.invalidation_type !== 'attachment_pdf' &&
-    row.invalidation_type !== 'stored_source_external' && row.invalidation_type !== 'stored_source_removed')
-    .map((row) => row.target_id);
+  const nodeIds = workspaceRows.filter((row) => row.invalidation_type !== 'attachment_pdf').map((row) => row.target_id);
   deleteWorkspaceSearchIndexForSubtreeRootIds(driver, nodeIds);
   syncWorkspaceSearchIndexForNodeIds(driver, nodeIds);
-}
-
-export function completeInvalidations(driver: DatabaseDriver, ids: number[]) {
-  const complete = driver.prepare(
-    "DELETE FROM search_index_invalidations WHERE id = ?"
-  );
-  driver.transaction(() => {
-    ids.forEach((id) => complete.run([id]));
-    markWorkspaceSearchSourceIndexedIfSettled(driver);
-  });
-}
-
-export function failInvalidations(driver: DatabaseDriver, ids: number[], error: unknown, failedAt = nowIso()) {
-  const message = error instanceof Error ? error.message : String(error);
-  const fail = driver.prepare(
-    `UPDATE search_index_invalidations
-     SET status = 'pending', updated_at = ?, last_error = ?
-     WHERE id = ?`
-  );
-  driver.transaction(() => {
-    ids.forEach((id) => fail.run([failedAt, message, id]));
-  });
 }

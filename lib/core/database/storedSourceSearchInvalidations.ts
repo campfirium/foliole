@@ -1,6 +1,8 @@
 import type { DbPort } from '../sync/dbPort.js';
 
-export const STORED_SOURCE_INVALIDATION_TYPES = ['stored_source_external', 'stored_source_removed'] as const;
+export const STORED_SOURCE_INVALIDATION_TYPES = [
+  'stored_source_external', 'stored_source_removed', 'stored_source_opened'
+] as const;
 export type StoredSourceInvalidationType = typeof STORED_SOURCE_INVALIDATION_TYPES[number];
 
 export const DELETE_STORED_SOURCE_PENDING_SQL = `DELETE FROM search_index_invalidations

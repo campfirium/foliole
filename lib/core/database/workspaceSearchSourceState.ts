@@ -1,5 +1,5 @@
 import type { DatabaseDriver } from './driver.js';
-import { normalizeSearchPendingStates } from './searchPendingState.js';
+import { normalizeSearchPendingStates, WORKSPACE_INVALIDATION_TYPES_SQL } from './searchPendingState.js';
 
 export const WORKSPACE_SEARCH_SOURCE_IDENTITY_KEY = 'workspace_search_source_identity';
 export const WORKSPACE_SEARCH_QUEUED_REVISION_KEY = 'workspace_search_queued_revision';
@@ -134,7 +134,8 @@ export function clearIndexedWorkspaceSearchSourceState(driver: DatabaseDriver) {
 
 export function hasActiveWorkspaceSearchInvalidations(driver: DatabaseDriver) {
   return Boolean(driver.queryOne(
-    `SELECT 1 FROM search_index_invalidations WHERE status IN (${ACTIVE_INVALIDATION_STATUSES}) LIMIT 1`
+    `SELECT 1 FROM search_index_invalidations WHERE status IN (${ACTIVE_INVALIDATION_STATUSES})
+      AND invalidation_type IN (${WORKSPACE_INVALIDATION_TYPES_SQL}) LIMIT 1`
   ));
 }
 

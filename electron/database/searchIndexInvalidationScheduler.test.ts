@@ -44,7 +44,7 @@ it('runs full batches in a worker and yields the scheduler to foreground work be
       concurrencyKey: 'foreground-test', id: 'foreground-test', label: 'Foreground',
       priority: 'foreground', source: 'test', run: () => { order.push('foreground'); }
     });
-    return { failed: 0, processed: 500 };
+    return { failed: 0, processed: 500, more: true };
   }).mockImplementationOnce(async () => {
     order.push('index');
     return { failed: 0, processed: 23 };
@@ -100,4 +100,19 @@ it('waits for a database owner before reading status after worker completion', a
   expect(mocks.notify).not.toHaveBeenCalled();
   release();
   await vi.waitFor(() => expect(mocks.notify).toHaveBeenCalled());
+});
+
+it('keeps draining while fresh work remains, then backs off single failing sources', async () => {
+  mocks.process.mockResolvedValueOnce({ failed: 0, processed: 3, more: true, retryLater: false })
+    .mockResolvedValue({ failed: 0, processed: 0, more: false, retryLater: true });
+  startSearchIndexInvalidationScheduler();
+  await vi.advanceTimersByTimeAsync(10);
+  expect(mocks.process).toHaveBeenCalledTimes(2);
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(mocks.process).toHaveBeenCalledTimes(3);
+  await vi.advanceTimersByTimeAsync(1500);
+  expect(mocks.process).toHaveBeenCalledTimes(3);
+  await vi.advanceTimersByTimeAsync(600);
+  expect(mocks.process).toHaveBeenCalledTimes(4);
+  expect(mocks.appendLog).not.toHaveBeenCalled();
 });

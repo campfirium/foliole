@@ -105,7 +105,7 @@ it('saves during real worker indexing and retains a newer dirty generation acros
     );
     expect(newer?.id).toBeGreaterThan(old?.id ?? 0);
     searchWriter.exec('COMMIT');
-    expect(await indexing, JSON.stringify(workerMessage)).toEqual({ failed: 0, processed: 1 });
+    expect(await indexing, JSON.stringify(workerMessage)).toMatchObject({ failed: 0, processed: 1 });
     expect(connection.driver.queryOne('SELECT id FROM search_index_invalidations WHERE id = ?', [newer?.id ?? 0]))
       .toEqual(newer);
     closeDatabaseConnection();
@@ -114,7 +114,7 @@ it('saves during real worker indexing and retains a newer dirty generation acros
       'SELECT content AS body FROM nodes WHERE id = ?',
       ['t288-edit']
     )).toEqual({ body: 'After' });
-    expect(await runWorkspaceSearchMaintenanceInWorker(500)).toEqual({ failed: 0, processed: 1 });
+    expect(await runWorkspaceSearchMaintenanceInWorker(500)).toMatchObject({ failed: 0, processed: 1 });
     expect(reopened.driver.queryOne('SELECT id FROM search_index_invalidations WHERE target_id = ?', ['t288-edit']))
       .toBeUndefined();
     expect(reopened.driver.queryOne("SELECT content FROM search.node_search WHERE node_id = ?", ['t288-edit']))
@@ -162,7 +162,7 @@ afterEach(async () => {
 it('rebuilds missing indexes in a real worker and settles the matching persisted source', async () => {
   await handleInvokeRequest({ command: 'create_topic', args: nodeArgs('t288-rebuild', 'Rebuilt body') });
   openDatabaseConnection().sqlite.exec('DROP TABLE search.node_search');
-  expect(await runWorkspaceSearchMaintenanceInWorker(500)).toEqual({ failed: 0, processed: 0 });
+  expect(await runWorkspaceSearchMaintenanceInWorker(500)).toMatchObject({ failed: 0, processed: 0 });
   const connection = openDatabaseConnection();
   expect(connection.driver.queryOne('SELECT content FROM search.node_search WHERE node_id = ?', ['t288-rebuild']))
     .toEqual({ content: 'Rebuilt body' });
@@ -179,7 +179,7 @@ it('retains interrupted work and resumes it after reopening the database', async
     .toEqual([{ target_id: 't288-resume' }]);
   workerStarted = null;
   closeDatabaseConnection();
-  expect(await runWorkspaceSearchMaintenanceInWorker(500)).toEqual({ failed: 0, processed: 1 });
+  expect(await runWorkspaceSearchMaintenanceInWorker(500)).toMatchObject({ failed: 0, processed: 1 });
   expect(openDatabaseConnection().driver.queryOne('SELECT COUNT(*) AS count FROM search_index_invalidations'))
     .toEqual({ count: 0 });
   expect(openDatabaseConnection().driver.queryOne('SELECT content FROM search.node_search WHERE node_id = ?', ['t288-resume']))

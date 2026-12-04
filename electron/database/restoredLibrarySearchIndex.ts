@@ -1,4 +1,5 @@
 import type { DatabaseDriver } from '../../lib/core/database/driver.js';
+import { forgetExternalSearchIndex } from '../../lib/core/database/externalSearchIndex.js';
 import type { DatabaseMigrationTarget } from '../../lib/core/database/migrationTypes.js';
 import { retireSearchPendingThrough } from '../../lib/core/database/searchPendingState.js';
 import { prepareWorkspaceSearchSidecar } from '../../lib/core/database/workspaceSearchSidecar.js';
@@ -15,6 +16,7 @@ interface RestoredLibraryConnection {
  * before the restore reports completion, so the main thread stays responsive for large libraries.
  */
 export async function rebuildRestoredLibrarySearchIndex(connection: RestoredLibraryConnection) {
+  forgetExternalSearchIndex(connection.sqlite);
   const strategy = prepareWorkspaceSearchSidecar(connection, { requireCurrentSource: true });
   if (!strategy) return;
   const source = markWorkspaceSearchSourceRevisionQueued(connection.driver);

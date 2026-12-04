@@ -14,6 +14,7 @@ import { DESKTOP_RESOURCE_SCHEMA_STATEMENTS } from './desktopResourceSchemaState
 import { WATCHED_FOLDER_BINDING_SCHEMA_STATEMENTS } from './desktopSourceConnectionSchemaStatements.js';
 import { DESKTOP_SOURCE_SCHEMA_STATEMENTS } from './desktopSourceSchemaStatements.js';
 import { EXTERNAL_DOCUMENT_SCHEMA_STATEMENTS } from './externalDocumentSchemaStatements.js';
+import { EXTERNAL_SEARCH_QUEUE_SCHEMA } from './externalSearchQueueSchema.js';
 import { FOREGROUND_TIME_SCHEMA } from './foregroundTimeSchema.js';
 import { FRAMED_SYNC_DIGEST_SCHEMA } from './framedSyncDigestSchema.js';
 import { FRAMED_SYNC_INVENTORY_SCHEMA } from './framedSyncInventorySchema.js';
@@ -76,6 +77,7 @@ export const DESKTOP_FRESH_SCHEMA_STATEMENTS = [
   ...SEARCH_INDEX_INVALIDATION_SCHEMA_STATEMENTS,
   ...READWISE_HOST_SETTINGS_VERSION_GUARDS,
   ...STORED_SOURCE_SEARCH_SCHEMA,
+  ...EXTERNAL_SEARCH_QUEUE_SCHEMA,
   ...LEGACY_BODY_MIGRATION_SCHEMA,
   ...DATA_MIGRATION_STATE_SCHEMA_STATEMENTS,
 

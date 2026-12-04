@@ -50,7 +50,7 @@ export function processSearchIndexForKeepImportSource(input: {
   sourceName: string;
 }) {
   const driver = openDatabaseConnection().driver;
-  const initial = readSearchIndexInvalidationBacklog(driver);
+  const initial = readSearchIndexInvalidationBacklog(driver, 'workspace');
   if (initial.total_count === 0) return input.record;
   const startedAt = Date.now();
   let processedCount = 0;
@@ -68,7 +68,7 @@ export function processSearchIndexForKeepImportSource(input: {
     const result = processSearchIndexInvalidations(driver, INDEX_BATCH_LIMIT);
     processedCount += result.processed;
     failedCount += result.failed;
-    const backlog = readSearchIndexInvalidationBacklog(driver);
+    const backlog = readSearchIndexInvalidationBacklog(driver, 'workspace');
     publishIndexingProgress({
       elapsedMs: Date.now() - startedAt,
       failedCount,

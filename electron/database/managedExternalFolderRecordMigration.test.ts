@@ -17,7 +17,6 @@ vi.mock('../ipc/paths.js', () => ({
   })
 }));
 
-import { DATABASE_SCHEMA_VERSION } from '../../lib/core/database/databaseSchemaVersion.js';
 import { upsertExternalResourceSyncState } from '../../lib/core/database/externalResourceSyncState.js';
 import { initializeDatabaseSchema } from '../../lib/core/database/migrations.js';
 import { computeSyncContentHash } from '../../lib/core/database/syncState.js';
@@ -99,7 +98,7 @@ function seedReadwiseDocument() {
 
 function upgradeFromPreviousSchema() {
   const { sqlite } = openDatabaseConnection();
-  sqlite.pragma(`user_version = ${DATABASE_SCHEMA_VERSION - 1}`);
+  sqlite.pragma('user_version = 206');
   initializeDatabaseSchema(sqlite);
 }
 

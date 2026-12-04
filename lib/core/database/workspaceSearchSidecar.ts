@@ -12,6 +12,7 @@ import { rebuildWorkspaceSearchIndexes } from './workspaceSearchIndex.js';
 import {
   createWorkspaceSearchMetadataTable,
   readWorkspaceSearchMetadata,
+  resolveWorkspaceSearchStrategy,
   toWorkspaceSearchSidecarRebuildStatus,
   tryWriteWorkspaceSearchMetadata,
   writeWorkspaceSearchMetadata,
@@ -32,11 +33,6 @@ import type { WorkspaceSearchSourceState } from './workspaceSearchSourceState.js
 export type { WorkspaceSearchSidecarRebuildStatus } from './workspaceSearchSidecarMetadata.js';
 
 const SEARCH_SIDECAR_SCHEMA_VERSION = 2;
-const APP_SETTINGS_KEY = 'app_settings';
-
-interface AppSettingsRow {
-  value?: unknown;
-}
 
 interface WorkspaceSearchSidecarConnection extends DatabaseConnectionLike {
   driver: DatabaseDriver;
@@ -53,21 +49,6 @@ interface WorkspaceSearchSidecarRebuildOptions {
   source?: WorkspaceSearchSourceState;
   retirePending?: boolean;
   onCoveredId?: (id: number) => void;
-}
-
-function readJsonObject(value: unknown): Record<string, unknown> | null {
-  if (typeof value !== 'string') return null;
-  try {
-    const parsed = JSON.parse(value) as unknown;
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as Record<string, unknown> : null;
-  } catch {
-    return null;
-  }
-}
-
-function readAppSettings(sqlite: DatabaseMigrationTarget) {
-  const row = sqlite.prepare('SELECT value FROM main.settings WHERE key = ?').all(APP_SETTINGS_KEY)[0] as AppSettingsRow | undefined;
-  return readJsonObject(row?.value);
 }
 
 function dropSearchIndexTables(sqlite: DatabaseMigrationTarget) {
@@ -207,7 +188,7 @@ export function prepareWorkspaceSearchSidecar<T extends WorkspaceSearchSidecarCo
   connection: T,
   options: InitializeWorkspaceSearchSidecarOptions = {}
 ): FullTextSearchIndexStrategy | null {
-  const resolution = resolveFullTextSearchIndexStrategy(readAppSettings(connection.sqlite));
+  const resolution = resolveWorkspaceSearchStrategy(connection.sqlite);
   createWorkspaceSearchMetadataTable(connection.sqlite);
   recoverInterruptedWorkspaceSearchInvalidations(connection.driver);
   ensureWorkspaceSearchSourceState(connection.driver);

@@ -8,9 +8,12 @@ import { runWorkspaceSearchMaintenanceInWorker } from '../ipc/searchIndexRebuild
 import { runWithDatabaseConnectionOwner } from './connection.js';
 
 const BATCH_LIMIT = 500;
+const ITEM_RETRY_LIMIT_MS = 300_000;
 
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
 let retryDelayMs = 1000;
+/** Grows only while single external sources keep failing; it never slows the rest of the queue. */
+let itemRetryDelayMs = 1000;
 
 let active: DesktopTaskHandle | null = null;
 let requested = false;
@@ -36,6 +39,14 @@ export function stopSearchIndexInvalidationScheduler() {
   if (retryTimer) clearTimeout(retryTimer);
   retryTimer = null;
   retryDelayMs = 1000;
+  itemRetryDelayMs = 1000;
+}
+
+function retryAfter(delayMs: number) {
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    scheduleSearchIndexInvalidationProcessing();
+  }, delayMs);
 }
 
 function scheduleSearchIndexInvalidationProcessing() {
@@ -52,17 +63,18 @@ function scheduleSearchIndexInvalidationProcessing() {
   active = handle;
   notifyStatusWhenConnectionAvailable();
   void handle.promise.then((value) => {
-    const result = value as { failed: number; processed: number } | undefined;
+    const result = value as Awaited<ReturnType<typeof runWorkspaceSearchMaintenanceInWorker>> | undefined;
     if (result?.failed) throw new Error(`Search indexing failed for ${result.failed} queued items.`);
     retryDelayMs = 1000;
-    if (result && result.processed >= BATCH_LIMIT) requested = true;
+    if (result?.more) requested = true;
+    else if (result?.retryLater && !requested && !stopped) {
+      retryAfter(itemRetryDelayMs);
+      itemRetryDelayMs = Math.min(itemRetryDelayMs * 2, ITEM_RETRY_LIMIT_MS);
+    } else if (!result?.retryLater) itemRetryDelayMs = 1000;
   }).catch((error) => {
     if (stopped) return;
     appendMainProcessDiagnosticLog('search_index_invalidation_processing_failed', { error });
-    retryTimer = setTimeout(() => {
-      retryTimer = null;
-      scheduleSearchIndexInvalidationProcessing();
-    }, retryDelayMs);
+    retryAfter(retryDelayMs);
     retryDelayMs = Math.min(retryDelayMs * 2, 30_000);
   }).finally(() => {
     notifyStatusWhenConnectionAvailable();

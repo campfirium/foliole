@@ -2,6 +2,7 @@ import { Worker } from 'node:worker_threads';
 
 import type { WorkspaceSearchSidecarRebuildStatus } from '../../lib/core/database/workspaceSearchSidecar.js';
 import { resolveDatabasePath, resolveSearchDatabasePath } from '../database/connection.js';
+import type { SearchIndexItemFailure } from '../database/externalSearchIndexStage.js';
 
 import type { SearchIndexWork } from './searchIndexWorkerContract.js';
 
@@ -11,6 +12,9 @@ export interface WorkerResultSuccess {
   processed?: number;
   failed?: number;
   coveredId?: number;
+  /** External sources that failed on their own; the rest of the round stands. */
+  itemFailures?: SearchIndexItemFailure[];
+  workspaceError?: string;
 }
 
 interface WorkerResultFailure {

@@ -55,7 +55,7 @@ it.each(['incremental', 'rebuild'] as const)('indexes owned bodies after request
     const pending = reopened.prepare('SELECT id, target_id FROM search_index_invalidations').all();
     expect(pending.length).toBeGreaterThan(0);
     const rows = claimSearchIndexInvalidations(driver);
-    const work = kind === 'incremental' ? { rows } : {
+    const work = kind === 'incremental' ? { rows, externalTokenizer: 'unicode61' as const } : {
       strategy: 'word-based' as const, source: markWorkspaceSearchSourceRevisionQueued(driver)
     };
     await runSourceSearchWorker({ ...work, dbPath, searchDbPath });

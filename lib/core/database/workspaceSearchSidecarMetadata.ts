@@ -30,6 +30,13 @@ function readJsonObject(value: unknown): Record<string, unknown> | null {
   }
 }
 
+/** The strategy the library's search settings ask every sidecar index to use. */
+export function resolveWorkspaceSearchStrategy(sqlite: DatabaseMigrationTarget) {
+  const row = sqlite.prepare("SELECT value FROM main.settings WHERE key = 'app_settings'")
+    .all()[0] as { value?: unknown } | undefined;
+  return resolveFullTextSearchIndexStrategy(readJsonObject(row?.value));
+}
+
 export function readWorkspaceSearchMetadata(sqlite: DatabaseMigrationTarget, key: string) {
   const row = sqlite.prepare(
     'SELECT value_json FROM search.search_metadata WHERE key = ?'

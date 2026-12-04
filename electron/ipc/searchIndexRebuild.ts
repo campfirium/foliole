@@ -4,6 +4,7 @@ import {
   FULL_TEXT_SEARCH_INDEX_STRATEGY_VALUES,
   type FullTextSearchIndexStrategy
 } from '../../lib/core/database/fullTextSearchIndexStrategy.js';
+import { requestSearchIndexInvalidationProcessing } from '../../lib/core/database/searchIndexInvalidationRuntime.js';
 import {
   readSearchIndexInvalidationBacklog
 } from '../../lib/core/database/searchIndexInvalidations.js';
@@ -102,6 +103,8 @@ function drainRebuildQueue() {
     .finally(() => {
       activeStrategy = null;
       if (pendingStrategy) scheduleRebuildDrain();
+      // The queued-source index follows the same tokenizer through incremental maintenance.
+      else requestSearchIndexInvalidationProcessing();
     });
 }
 
