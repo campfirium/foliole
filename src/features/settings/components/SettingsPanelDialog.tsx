@@ -8,6 +8,7 @@ import { useHotkeySettings } from '../context/HotkeySettingsProvider';
 import type { SettingsCategoryId } from '../model/settingsPanelOptions';
 import type { SettingsSearchResult } from '../model/settingsSearch';
 
+import { SettingsExternalFoldersWindowsNote } from './SettingsExternalFoldersWindowsNote';
 import {
   SettingsCategoryContent,
   type SettingsCategoryContentProps
@@ -104,6 +105,7 @@ function SettingsPanelDialogBody(props: SettingsPanelDialogProps & {
               ) : null}
             </div>
             <p className="mt-1 max-w-[760px] text-sm leading-6 text-muted-foreground">{props.description}</p>
+            {props.activeCategory === 'external-search' ? <SettingsExternalFoldersWindowsNote /> : null}
           </div>
           <SettingsCategoryContent {...props.categoryProps} {...props.hotkeys} />
         </div>

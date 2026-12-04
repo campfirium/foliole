@@ -7,6 +7,7 @@
   "settings.category.import.description": "Les documents qu'il contient sont automatiquement importés en tant que sujets.",
   "settings.category.externalSearch.label": "External folders",
   "settings.category.externalSearch.description": "Choisissez les dossiers à parcourir, rechercher et importer depuis l'extérieur de Foliole.",
+  "settings.category.externalSearch.windowsParentLockNote": "Lorsque cette fonction est activée, il peut être impossible de renommer ou de déplacer les dossiers parents des dossiers externes. Quittez complètement Foliole avant d’effectuer ces changements.",
   "settings.category.readwiseReader.label": "Readwise Lecteur",
   "settings.category.readwiseReader.description": "Importez le contenu de Readwise Reader sous forme de sujets ou ajoutez-le à la bibliothèque de documents externe.",
   "settings.import.title.sectionAria": "Importer les paramètres du titre",

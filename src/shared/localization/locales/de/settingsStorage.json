@@ -7,6 +7,7 @@
   "settings.category.import.description": "Dokumente darin werden automatisch als Themen importiert.",
   "settings.category.externalSearch.label": "External folders",
   "settings.category.externalSearch.description": "Wählen Sie Ordner zum Durchsuchen, Suchen und Importieren von außerhalb von Foliole aus.",
+  "settings.category.externalSearch.windowsParentLockNote": "Wenn diese Funktion aktiviert ist, lassen sich die übergeordneten Ordner externer Ordner möglicherweise nicht umbenennen oder verschieben. Beenden Sie Foliole vollständig, bevor Sie solche Änderungen vornehmen.",
   "settings.category.readwiseReader.label": "Readwise Leser",
   "settings.category.readwiseReader.description": "Readwise Reader-Inhalte als Themen importieren oder zur externen Dokumentbibliothek hinzufügen.",
   "settings.import.title.sectionAria": "Titeleinstellungen importieren",

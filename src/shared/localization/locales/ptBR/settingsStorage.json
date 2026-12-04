@@ -7,6 +7,7 @@
   "settings.category.import.description": "Os documentos contidos nele são importados automaticamente como tópicos.",
   "settings.category.externalSearch.label": "External folders",
   "settings.category.externalSearch.description": "Escolha pastas para navegar, pesquisar e importar de fora de Foliole.",
+  "settings.category.externalSearch.windowsParentLockNote": "Com este recurso ativado, talvez não seja possível renomear ou mover as pastas superiores das pastas externas. Feche completamente o Foliole antes de fazer essas alterações.",
   "settings.category.readwiseReader.label": "Leitor Readwise",
   "settings.category.readwiseReader.description": "Importe o conteúdo do Readwise Reader como tópicos ou adicione-o à biblioteca de documentos externa.",
   "settings.import.title.sectionAria": "Importar configurações de título",

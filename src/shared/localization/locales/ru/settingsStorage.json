@@ -7,6 +7,7 @@
   "settings.category.import.description": "Документы внутри автоматически импортируются как темы.",
   "settings.category.externalSearch.label": "External folders",
   "settings.category.externalSearch.description": "Выберите папки для просмотра, поиска и импорта из-за пределов Foliole.",
+  "settings.category.externalSearch.windowsParentLockNote": "Пока эта функция включена, переименование или перемещение родительских папок внешних папок может быть невозможно. Перед такими изменениями полностью закройте Foliole.",
   "settings.category.readwiseReader.label": "Readwise Читатель",
   "settings.category.readwiseReader.description": "Импортируйте содержимое Readwise Reader как темы или добавьте его во внешнюю библиотеку документов.",
   "settings.import.title.sectionAria": "Импортировать настройки заголовка",

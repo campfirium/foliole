@@ -7,6 +7,7 @@
   "settings.category.import.description": "裡面的文檔會自動導入為主題。",
   "settings.category.externalSearch.label": "External folders",
   "settings.category.externalSearch.description": "選擇要從 Foliole 外部瀏覽、搜尋和匯入的資料夾。",
+  "settings.category.externalSearch.windowsParentLockNote": "啟用此功能後，外部資料夾的上層資料夾可能無法重新命名或移動。如需進行這些操作，請先完全結束 Foliole。",
   "settings.category.readwiseReader.label": "Readwise 讀卡機",
   "settings.category.readwiseReader.description": "將 Readwise Reader 內容匯入為主題，或加入外部文件庫。",
   "settings.import.title.sectionAria": "匯入標題設定",

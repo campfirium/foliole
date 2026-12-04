@@ -7,6 +7,7 @@
   "settings.category.import.description": "इनमें रखे दस्तावेज़ अपने आप विषयों के रूप में इंपोर्ट होते हैं।",
   "settings.category.externalSearch.label": "External folders",
   "settings.category.externalSearch.description": "Foliole के बाहर के वे फ़ोल्डर चुनें जिनकी सामग्री आप देखना, खोजना और इंपोर्ट करना चाहते हैं।",
+  "settings.category.externalSearch.windowsParentLockNote": "यह सुविधा चालू होने पर, बाहरी फ़ोल्डरों के ऊपरी (पैरेंट) फ़ोल्डरों का नाम बदलना या उन्हें दूसरी जगह ले जाना संभव नहीं हो सकता। ऐसे बदलाव करने से पहले Foliole को पूरी तरह बंद करें।",
   "settings.category.readwiseReader.label": "Readwise Reader",
   "settings.category.readwiseReader.description": "Readwise Reader की सामग्री को विषय के तौर पर इंपोर्ट करें या बाहरी दस्तावेज़ लाइब्रेरी में जोड़ें।",
   "settings.import.title.sectionAria": "इंपोर्ट किए गए शीर्षक की सेटिंग",

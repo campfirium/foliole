@@ -7,6 +7,7 @@
   "settings.category.import.description": "内部のドキュメントはトピックとして自動的にインポートされます。",
   "settings.category.externalSearch.label": "External folders",
   "settings.category.externalSearch.description": "Foliole の外部から参照、検索、インポートするフォルダーを選択します。",
+  "settings.category.externalSearch.windowsParentLockNote": "この機能が有効な間は、外部フォルダーの上位フォルダーの名前変更や移動ができない場合があります。これらの操作を行う前に、Foliole を完全に終了してください。",
   "settings.category.readwiseReader.label": "Readwise リーダー",
   "settings.category.readwiseReader.description": "Readwise Reader のコンテンツをトピックとしてインポートするか、外部ドキュメントライブラリに追加します。",
   "settings.import.title.sectionAria": "タイトル設定のインポート",

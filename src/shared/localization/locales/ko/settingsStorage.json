@@ -7,6 +7,7 @@
   "settings.category.import.description": "내부 문서는 자동으로 주제로 가져옵니다.",
   "settings.category.externalSearch.label": "External folders",
   "settings.category.externalSearch.description": "Foliole 외부에서 찾아보고, 검색하고, 가져올 폴더를 선택하세요.",
+  "settings.category.externalSearch.windowsParentLockNote": "이 기능을 켜면 외부 폴더의 상위 폴더 이름을 바꾸거나 이동하지 못할 수 있습니다. 이런 작업을 하기 전에 Foliole을 완전히 종료하세요.",
   "settings.category.readwiseReader.label": "Readwise 리더",
   "settings.category.readwiseReader.description": "Readwise Reader 콘텐츠를 주제로 가져오거나 외부 문서 라이브러리에 추가합니다.",
   "settings.import.title.sectionAria": "제목 설정 가져오기",
