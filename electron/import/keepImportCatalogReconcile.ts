@@ -1,13 +1,16 @@
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import {
+  isKeepImportItemSeenOnlyChange,
   markMissingKeepImportItems,
   readKeepImportItem,
   readKeepImportNodeState,
-  upsertKeepImportItem
+  touchKeepImportItemsSeen,
+  upsertKeepImportItem,
+  type UpsertKeepImportItemInput
 } from '../database/keepImportItems.js';
 import type { DirectoryImportSourceDescriptor } from '../ipc/importSourcePipeline.js';
 
-import { refreshKeepImportItemCache } from './keepImportItemCacheRefresh.js';
+import { hasCurrentKeepImportItemCache, refreshKeepImportItemCache } from './keepImportItemCacheRefresh.js';
 import { resolveKeepImportSourceSignature } from './keepImportPreparedRecord.js';
 import { resolveReadwiseKeepImportDestination } from './keepImportReadwiseDestination.js';
 import type { KeepImportRuleConfig } from './keepImportService.js';
@@ -50,42 +53,69 @@ function resolveCatalogSignature(input: {
   };
 }
 
+// The destination only decides whether a snapshot is built, and picking it reads the
+// Readwise highlight file, so a current snapshot settles the question first.
+async function refreshCatalogCache(config: KeepImportRuleConfig, source: DirectoryImportSourceDescriptor, seenAt: string) {
+  if (await hasCurrentKeepImportItemCache(config, source)) {
+    return;
+  }
+  if (config.sourceType === 'readwise' && await resolveReadwiseKeepImportDestination(config, source) === 'off') {
+    return;
+  }
+  await refreshKeepImportItemCache(config, source, seenAt);
+}
+
+async function resolveCatalogItem(
+  config: KeepImportRuleConfig,
+  source: DirectoryImportSourceDescriptor,
+  seenAt: string
+) {
+  const existingItem = await runWithDatabaseConnectionOwner(() =>
+    readKeepImportItem(config.ruleId, source.sourceName));
+  const sourceSignature = await resolveKeepImportSourceSignature(config, source);
+  await refreshCatalogCache(config, source, seenAt);
+  const localNodeState = await runWithDatabaseConnectionOwner(() => resolveLocalNodeState(existingItem));
+  const primaryChanged = hasPrimarySourceChanged(existingItem, sourceSignature);
+  const highlightChanged = config.sourceType === 'readwise' && hasHighlightSourceChanged(existingItem, sourceSignature);
+  const changed = primaryChanged || highlightChanged;
+  const catalogSignature = resolveCatalogSignature({ changed, existingItem, sourceSignature });
+  const input: UpsertKeepImportItemInput = {
+    ...(existingItem?.first_seen_at ? { firstSeenAt: existingItem.first_seen_at } : {}),
+    hasSourceUpdate: Boolean(existingItem?.has_source_update) || (Boolean(existingItem) && primaryChanged),
+    highlightSourceMtimeMs: catalogSignature.highlight?.mtimeMs ?? null,
+    highlightSourceSizeBytes: catalogSignature.highlight?.sizeBytes ?? null,
+    lastImportedAt: existingItem?.last_imported_at ?? null,
+    lastNodeId: existingItem?.last_node_id ?? null,
+    lastSeenAt: seenAt,
+    lastStatus: localNodeState === 'locally_deleted'
+      ? 'blocked_deleted'
+      : existingItem?.last_status ?? 'discovered',
+    localNodeState,
+    ruleId: config.ruleId,
+    sourceMtimeMs: catalogSignature.primary.mtimeMs,
+    sourcePath: source.sourceName,
+    sourceSizeBytes: catalogSignature.primary.sizeBytes,
+    sourceState: 'present'
+  };
+  return { existingItem, input };
+}
+
 export async function reconcileKeepImportCatalog(config: KeepImportRuleConfig, sources: DirectoryImportSourceDescriptor[]) {
   const seenAt = new Date().toISOString();
   const sourcePaths = sources.map((source) => source.sourceName);
-  for (const source of sources) {
-    const existingItem = await runWithDatabaseConnectionOwner(() =>
-      readKeepImportItem(config.ruleId, source.sourceName));
-    const sourceSignature = await resolveKeepImportSourceSignature(config, source);
-    const destination = config.sourceType === 'readwise'
-      ? await resolveReadwiseKeepImportDestination(config, source)
-      : 'inbox';
-    if (destination !== 'off') {
-      await refreshKeepImportItemCache(config, source, seenAt);
+  const seenOnlyPaths: string[] = [];
+  try {
+    for (const source of sources) {
+      const { existingItem, input } = await resolveCatalogItem(config, source, seenAt);
+      if (existingItem && isKeepImportItemSeenOnlyChange(existingItem, input)) {
+        seenOnlyPaths.push(source.sourceName);
+      } else {
+        await runWithDatabaseConnectionOwner(() => upsertKeepImportItem(input));
+      }
     }
-    const localNodeState = await runWithDatabaseConnectionOwner(() => resolveLocalNodeState(existingItem));
-    const primaryChanged = hasPrimarySourceChanged(existingItem, sourceSignature);
-    const highlightChanged = config.sourceType === 'readwise' && hasHighlightSourceChanged(existingItem, sourceSignature);
-    const changed = primaryChanged || highlightChanged;
-    const catalogSignature = resolveCatalogSignature({ changed, existingItem, sourceSignature });
-    await runWithDatabaseConnectionOwner(() => upsertKeepImportItem({
-      ...(existingItem?.first_seen_at ? { firstSeenAt: existingItem.first_seen_at } : {}),
-      hasSourceUpdate: Boolean(existingItem?.has_source_update) || (Boolean(existingItem) && primaryChanged),
-      highlightSourceMtimeMs: catalogSignature.highlight?.mtimeMs ?? null,
-      highlightSourceSizeBytes: catalogSignature.highlight?.sizeBytes ?? null,
-      lastImportedAt: existingItem?.last_imported_at ?? null,
-      lastNodeId: existingItem?.last_node_id ?? null,
-      lastSeenAt: seenAt,
-      lastStatus: localNodeState === 'locally_deleted'
-        ? 'blocked_deleted'
-        : existingItem?.last_status ?? 'discovered',
-      localNodeState,
-      ruleId: config.ruleId,
-      sourceMtimeMs: catalogSignature.primary.mtimeMs,
-      sourcePath: source.sourceName,
-      sourceSizeBytes: catalogSignature.primary.sizeBytes,
-      sourceState: 'present'
-    }));
+  } finally {
+    // Rows reached before a failing source still count as seen.
+    await runWithDatabaseConnectionOwner(() => touchKeepImportItemsSeen(config.ruleId, seenOnlyPaths, seenAt));
   }
   await runWithDatabaseConnectionOwner(() => markMissingKeepImportItems(config.ruleId, sourcePaths));
 }

@@ -4,6 +4,7 @@ import {
   markMissingKeepImportItems as markMissingKeepImportItemsViaDriver,
   readKeepImportItem as readKeepImportItemViaDriver,
   readKeepImportNodeState as readKeepImportNodeStateViaDriver,
+  touchKeepImportItemsSeen as touchKeepImportItemsSeenViaDriver,
   upsertKeepImportItem as upsertKeepImportItemViaDriver,
   type KeepImportItemRow,
   type UpsertKeepImportItemInput
@@ -13,6 +14,7 @@ import { requestSearchIndexInvalidationProcessing } from '../../lib/core/databas
 
 import { openDatabaseConnection } from './connection.js';
 
+export { isKeepImportItemSeenOnlyChange } from '../../lib/core/database/keepImportItems.js';
 export type { KeepImportItemRow, UpsertKeepImportItemInput };
 
 export function readKeepImportItem(ruleId: string, sourcePath: string) {
@@ -84,6 +86,11 @@ function markKeepImportItemsLocallyDeletedByImportedSource(
       [deletedAtByNodeId.get(row.node_id) ?? new Date().toISOString(), row.source_name]
     );
   }
+}
+
+export function touchKeepImportItemsSeen(ruleId: string, sourcePaths: string[], seenAt: string) {
+  // `last_seen_at` is not a search source column, so no index processing is requested.
+  touchKeepImportItemsSeenViaDriver(openDatabaseConnection().driver, ruleId, sourcePaths, seenAt);
 }
 
 export function markMissingKeepImportItems(ruleId: string, presentSourcePaths: string[]) {

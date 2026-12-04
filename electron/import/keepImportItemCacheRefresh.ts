@@ -40,6 +40,12 @@ function canReuseExistingCache(existing: NonNullable<ReturnType<typeof readKeepI
   return existing.source_mtime_ms === source.mtimeMs && existing.source_size_bytes === source.sizeBytes;
 }
 
+export async function hasCurrentKeepImportItemCache(config: KeepImportRuleConfig, source: DirectoryImportSourceDescriptor) {
+  const existing = await runWithDatabaseConnectionOwner(() =>
+    readKeepImportItemCache(config.ruleId, source.sourceName));
+  return Boolean(existing && canReuseExistingCache(existing, source));
+}
+
 export async function refreshKeepImportItemCache(
   config: KeepImportRuleConfig,
   source: DirectoryImportSourceDescriptor,

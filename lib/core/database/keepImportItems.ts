@@ -118,22 +118,48 @@ export function markKeepImportItemsLocallyDeletedByNodeDeletedAt(
   }
 }
 
-export function markMissingKeepImportItems(driver: DatabaseDriver, ruleId: string, presentSourcePaths: string[]) {
-  if (presentSourcePaths.length === 0) {
-    driver.execute(
-      `UPDATE keep_import_items
-       SET source_state = 'missing'
-       WHERE rule_id = ?`,
-      [ruleId]
-    );
+export function touchKeepImportItemsSeen(
+  driver: DatabaseDriver,
+  ruleId: string,
+  sourcePaths: string[],
+  seenAt: string
+) {
+  if (sourcePaths.length === 0) {
     return;
   }
-  const placeholders = presentSourcePaths.map(() => '?').join(', ');
+  driver.execute(
+    `UPDATE keep_import_items
+     SET last_seen_at = ?
+     WHERE rule_id = ? AND source_path IN (SELECT value FROM json_each(?))`,
+    [seenAt, ruleId, JSON.stringify(sourcePaths)]
+  );
+}
+
+/** True when upserting `input` over `existing` would change nothing but `last_seen_at`. */
+export function isKeepImportItemSeenOnlyChange(existing: KeepImportItemRow, input: UpsertKeepImportItemInput) {
+  // The upsert keeps or backfills `deleted_at` for deleted rows and clears it for all others.
+  const locallyDeleted = input.localNodeState === 'locally_deleted';
+  return existing.source_mtime_ms === input.sourceMtimeMs &&
+    existing.source_size_bytes === input.sourceSizeBytes &&
+    existing.highlight_source_mtime_ms === (input.highlightSourceMtimeMs ?? null) &&
+    existing.highlight_source_size_bytes === (input.highlightSourceSizeBytes ?? null) &&
+    existing.source_state === (input.sourceState ?? 'present') &&
+    existing.local_node_state === input.localNodeState &&
+    existing.has_source_update === (input.hasSourceUpdate ? 1 : 0) &&
+    existing.last_node_id === input.lastNodeId &&
+    existing.last_status === input.lastStatus &&
+    existing.last_imported_at === input.lastImportedAt &&
+    locallyDeleted === (existing.deleted_at !== null);
+}
+
+export function markMissingKeepImportItems(driver: DatabaseDriver, ruleId: string, presentSourcePaths: string[]) {
+  // One JSON parameter: a placeholder per file exceeds SQLite's bound-variable limit.
   driver.execute(
     `UPDATE keep_import_items
      SET source_state = 'missing'
-     WHERE rule_id = ? AND source_path NOT IN (${placeholders})`,
-    [ruleId, ...presentSourcePaths]
+     WHERE rule_id = ? AND source_state <> 'missing'
+       AND source_path NOT IN (SELECT value FROM json_each(?))`,
+    [ruleId, JSON.stringify(presentSourcePaths)]
   );
 }
 
