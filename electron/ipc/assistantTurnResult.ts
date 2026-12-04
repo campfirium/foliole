@@ -38,6 +38,7 @@ export async function finishAssistantTurn(input: {
   try {
     const threadIndex = await runWithAssistantHistoryConnectionOwner(() => recordAssistantThreadSuccess({
       agentToolVersion: continuation.agentToolVersion,
+      skillToolVersion: continuation.skillToolVersion,
       ...(input.attachedContext ? { attachedContext: input.attachedContext } : {}),
       clientTurnId,
       ...continuationPersistenceInput(continuation),

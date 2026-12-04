@@ -34,7 +34,7 @@ afterEach(async () => {
 it('bootstraps a versioned device-local history database and reopens it', () => {
   const connection = openAssistantHistoryConnection();
   expect(connection.dbPath).toBe(path.join(mockedAppDataDir, 'Aide', 'history.db'));
-  expect(connection.sqlite.pragma('user_version', { simple: true })).toBe(4);
+  expect(connection.sqlite.pragma('user_version', { simple: true })).toBe(5);
   upsertAssistantThreadIndex({
     location: { type: 'workspace' },
     message: 'Device-local prompt',
@@ -61,13 +61,14 @@ it('upgrades v1 text history without changing its messages', () => {
   connection.sqlite.exec('DROP TABLE assistant_thread_message_images');
   connection.sqlite.exec('DROP TABLE assistant_image_attachments');
   connection.sqlite.exec('ALTER TABLE assistant_thread_index DROP COLUMN linked_material_ids');
+  connection.sqlite.exec('ALTER TABLE assistant_thread_index DROP COLUMN skill_tool_version');
   connection.sqlite.exec('ALTER TABLE assistant_thread_messages DROP COLUMN attached_material_id');
   connection.sqlite.exec('ALTER TABLE assistant_thread_messages DROP COLUMN attached_context');
   connection.sqlite.pragma('user_version = 1');
   closeAssistantHistoryConnection();
 
   const upgraded = openAssistantHistoryConnection();
-  expect(upgraded.sqlite.pragma('user_version', { simple: true })).toBe(4);
+  expect(upgraded.sqlite.pragma('user_version', { simple: true })).toBe(5);
   expect(upgraded.sqlite.prepare('SELECT attached_material_id, attached_context FROM assistant_thread_messages').all()).toEqual([]);
   expect(listAssistantThreadIndex()).toEqual([
     expect.objectContaining({ providerThreadId: 'thread-v1', title: 'Keep this text history' })
@@ -75,6 +76,23 @@ it('upgrades v1 text history without changing its messages', () => {
   expect(upgraded.sqlite.prepare(
     "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'assistant_thread_message_images'"
   ).get()).toEqual({ name: 'assistant_thread_message_images' });
+});
+
+it('upgrades v4 history by marking its threads as created without skill actions', () => {
+  const connection = openAssistantHistoryConnection();
+  upsertAssistantThreadIndex({
+    location: { type: 'workspace' },
+    message: 'Thread before skills',
+    provider: 'codex-app-server',
+    providerThreadId: 'thread-v4'
+  });
+  connection.sqlite.exec('ALTER TABLE assistant_thread_index DROP COLUMN skill_tool_version');
+  connection.sqlite.pragma('user_version = 4');
+  closeAssistantHistoryConnection();
+
+  expect(listAssistantThreadIndex()).toEqual([
+    expect.objectContaining({ providerThreadId: 'thread-v4', skillToolVersion: 0 })
+  ]);
 });
 
 it('rejects an unsupported history schema instead of silently rebuilding it', () => {

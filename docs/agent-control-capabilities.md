@@ -44,6 +44,8 @@ Desktop Aide settings provide individual controls for permissions and attached c
 
 New conversation opens an empty Aide composer on desktop. The conversation is created when the first message is sent. This composer action stays in the desktop UI.
 
+Desktop Aide reads skills from `SKILL.md` folders under the library's Aide Skills folder. Both model providers list the skill names and descriptions for each reply and read one through an Aide-only action that works without Agent Control. Folder names use lowercase letters, digits and hyphens. Aide cannot run scripts or read other files in a skill folder. Agent Control has no skill routes.
+
 Clicking an unresolved title-based wiki link in the desktop editor creates and opens a Topic in Inbox. This is an editor interaction. Agent Control clients can create the same Topic with its title and the Inbox parent ID.
 
 Mobile find-in-document runs on keyboard submission and uses a non-modal toolbar for stepping through matches while reading. Ending the search clears the current query and highlights. Query focus, match highlights, and step controls are reader UI state. Agent Control continues to expose material search and location details.

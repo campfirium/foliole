@@ -4,6 +4,7 @@ import { expect, it, vi } from 'vitest';
 
 import type { NativeAssistantWorkspaceContext } from '../../lib/platform/nativeAssistantContract.js';
 
+import { createAideToolSession } from './aideToolSession.js';
 import { CodexAppServerAdapter } from './codexAppServerAdapter.js';
 import { FakeCodexProcess, testMkdirSync, writeMessage } from './codexAppServerAdapter.testSupport.js';
 import type { JsonRpcMessage } from './codexAppServerProtocol.js';
@@ -11,7 +12,6 @@ import type { JsonRpcMessage } from './codexAppServerProtocol.js';
 it('starts a plain app-server and sends product-level Foliole guidance', async () => {
   const process = new FakeCodexProcess();
   const capturedThreadRequests: JsonRpcMessage[] = [];
-  const capturedSkillRootRequests: JsonRpcMessage[] = [];
   const capturedTurnInputs: string[] = [];
   const capturedTurnRequests: JsonRpcMessage[] = [];
   const spawnCommand = vi.fn(() => process);
@@ -24,7 +24,6 @@ it('starts a plain app-server and sends product-level Foliole guidance', async (
     mkdirSync: testMkdirSync,
     probeCommand: async () => true,
     spawnCommand,
-    skillRoots: ['D:\\Library\\Widgets\\Foliole Aide\\Skills'],
     timeoutMs: 1_000
   });
   process.stdin.on('data', (chunk) => {
@@ -33,7 +32,6 @@ it('starts a plain app-server and sends product-level Foliole guidance', async (
         process,
         JSON.parse(line),
         capturedThreadRequests,
-        capturedSkillRootRequests,
         capturedTurnInputs,
         capturedTurnRequests
       );
@@ -43,12 +41,14 @@ it('starts a plain app-server and sends product-level Foliole guidance', async (
   const result = await adapter.sendMessage({
     clientTurnId: 'client-1',
     message: 'Hi',
+    toolSession: { ...createAideToolSession(), skills: { root: 'D:\\Library\\Skills', skills: [] } },
     workspaceContext
   });
 
   expectConfiguredLaunch(spawnCommand);
   expect(result).toMatchObject({ message: { text: 'Ready', threadId: 'thread-1' }, state: 'ready' });
-  expectManagedSkillRoot(capturedSkillRootRequests[0]);
+  expect(JSON.stringify(capturedThreadRequests[0]?.params)).toContain('read_skill');
+  expect(capturedTurnInputs[0]).not.toContain('Library\\Skills');
   expect(capturedTurnInputs).toHaveLength(1);
   expect(capturedTurnInputs[0]).toContain('read a Topic, Folder, or Item');
   expect(capturedTurnInputs[0]).not.toContain('update a Topic');
@@ -71,16 +71,12 @@ it('starts a plain app-server and sends product-level Foliole guidance', async (
 function expectConfiguredLaunch(spawnCommand: ReturnType<typeof vi.fn>) {
   expect(spawnCommand).toHaveBeenCalledWith(
     'codex',
-    ['app-server', '--disable', 'code_mode', '--disable', 'shell_tool', '--disable', 'unified_exec'],
+    [
+      'app-server', '--disable', 'code_mode', '--disable', 'shell_tool', '--disable', 'unified_exec',
+      '-c', 'skills.include_instructions=false', '-c', 'skills.bundled.enabled=false'
+    ],
     expect.objectContaining({ cwd: 'C:\\Users\\Tester\\AppData\\Roaming\\Foliole\\Aide\\Workspace' })
   );
-}
-
-function expectManagedSkillRoot(request: JsonRpcMessage | undefined) {
-  expect(request).toMatchObject({
-    method: 'skills/extraRoots/set',
-    params: { extraRoots: ['D:\\Library\\Widgets\\Foliole Aide\\Skills'] }
-  });
 }
 
 function createAgentControlWorkspaceContext(): NativeAssistantWorkspaceContext {
@@ -104,17 +100,11 @@ function handleAppServerRequest(
   process: FakeCodexProcess,
   message: JsonRpcMessage,
   capturedThreadRequests: JsonRpcMessage[],
-  capturedSkillRootRequests: JsonRpcMessage[],
   capturedTurnInputs: string[],
   capturedTurnRequests: JsonRpcMessage[]
 ) {
   if (message.id === 0) {
     writeMessage(process, { id: 0, result: {} });
-    return;
-  }
-  if (message.method === 'skills/extraRoots/set') {
-    capturedSkillRootRequests.push(message);
-    writeMessage(process, { id: message.id, result: {} });
     return;
   }
   if (message.method === 'thread/start') {

@@ -20,6 +20,6 @@ test('creates the visible Foliole Aide definition and Skills directory', async (
   );
   const agentsContent = await readFile(path.join(aideRoot, 'AGENTS.md'), 'utf8');
   expect(agentsContent).toContain('You are Foliole Aide');
-  expect(agentsContent).toContain('Use Aide-specific custom skills only from the sibling Skills directory.');
+  expect(agentsContent).toContain('Use only the Foliole Aide skills listed for the current reply');
   expect((await stat(path.join(aideRoot, 'Skills'))).isDirectory()).toBe(true);
 });

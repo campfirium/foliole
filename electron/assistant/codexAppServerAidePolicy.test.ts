@@ -3,7 +3,6 @@
 import { expect, it } from 'vitest';
 
 import {
-  createAideSkillsRootsRequest,
   createAideThreadRequest,
   createAideThreadStartParams,
   createAideTurnStartParams
@@ -29,11 +28,10 @@ it('uses the app-server sandbox policy wire values', () => {
   })).toMatchObject({ effort: 'high', model: 'gpt-test', serviceTier: 'fast' });
 });
 
-it('registers only Foliole Aide managed skill roots', () => {
-  expect(createAideSkillsRootsRequest(1, ['/library/Widgets/Foliole Aide/Skills'])).toEqual({
-    id: 1,
-    method: 'skills/extraRoots/set',
-    params: { extraRoots: ['/library/Widgets/Foliole Aide/Skills'] }
+it('starts a thread with the skill action even when no material actions are available', () => {
+  expect(createAideThreadRequest(1, '/runtime', 'Aide rules', undefined, [], new Set(), true)).toMatchObject({
+    method: 'thread/start',
+    params: { dynamicTools: [{ name: 'foliole', tools: [expect.objectContaining({ name: 'read_skill' })] }] }
   });
 });
 

@@ -9,7 +9,7 @@ export const FOLIOLE_AIDE_AGENTS_CONTENT = `# Foliole Aide
 - ${AIDE_PRODUCT_RULES.materialTerms}
 - ${AIDE_PRODUCT_RULES.itemTerms}
 - This managed definition lives at Widgets/Foliole Aide/AGENTS.md in the Foliole library.
-- Use Aide-specific custom skills only from the sibling Skills directory.
+- Use only the Foliole Aide skills listed for the current reply, and read one with read_skill before following it.
 - Do not claim access to user-global custom skills or treat them as Foliole Aide skills.
 - Distinguish the active Foliole Folder from the Foliole library and this managed Aide directory.
 - ${AIDE_PRODUCT_RULES.useTools}
@@ -68,7 +68,7 @@ export function ensureFolioleAideAgentsFile(paths: FolioleAideRuntimePaths) {
 
 export function readFolioleAideDeveloperInstructions(paths: FolioleAideRuntimePaths) {
   const instructions = fs.readFileSync(paths.agentsPath, 'utf8');
-  return `${instructions}\nRuntime-managed locations:\n- Aide definition: ${paths.agentsPath}\n- Aide skills: ${paths.skillsRoot}\n`;
+  return `${instructions}\nRuntime-managed locations:\n- Aide definition: ${paths.agentsPath}\n`;
 }
 
 function readExistingAgents(filePath: string) {

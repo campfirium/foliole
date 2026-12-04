@@ -34,6 +34,7 @@ interface AssistantThreadIndexRow extends DatabaseRow {
   provider_thread_id: string;
   read_error: string | null;
   read_state: NativeAssistantThreadReadState;
+  skill_tool_version: number;
   status: NativeAssistantThreadIndexStatus;
   title: string;
   updated_at: string;
@@ -46,6 +47,7 @@ export interface AssistantThreadIndexUpsertInput {
   message: string;
   provider: NativeAssistantProviderId;
   providerThreadId: string;
+  skillToolVersion?: number;
   now?: string;
 }
 
@@ -72,12 +74,13 @@ export function upsertAssistantThreadIndex(
        provider, provider_thread_id, agent_tool_version, continued_from_thread_id,
        location_type, location_node_id, title, preview,
        status, read_state, read_error, created_at, updated_at, last_opened_at,
-       archived_at, deleted_at
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', 'not_requested', NULL, ?, ?, ?, NULL, NULL)
+       archived_at, deleted_at, skill_tool_version
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', 'not_requested', NULL, ?, ?, ?, NULL, NULL, ?)
      ON CONFLICT(provider, provider_thread_id) DO UPDATE SET
        location_type = excluded.location_type,
        location_node_id = excluded.location_node_id,
        agent_tool_version = excluded.agent_tool_version,
+       skill_tool_version = excluded.skill_tool_version,
        preview = excluded.preview,
        status = 'active',
        updated_at = excluded.updated_at,
@@ -87,7 +90,7 @@ export function upsertAssistantThreadIndex(
     [
       provider, providerThreadId, input.agentToolVersion ?? CURRENT_ASSISTANT_AGENT_TOOL_VERSION,
       input.continuedFromThreadId ?? null,
-      row.type, row.nodeId, title, preview, now, now, now
+      row.type, row.nodeId, title, preview, now, now, now, input.skillToolVersion ?? 0
     ]
   );
 
@@ -231,6 +234,7 @@ function rowToRecord(row: AssistantThreadIndexRow): NativeAssistantThreadIndexRe
     providerThreadId: row.provider_thread_id,
     readError: row.read_error,
     readState: row.read_state,
+    skillToolVersion: row.skill_tool_version,
     status: row.status,
     title: row.title,
     updatedAt: row.updated_at

@@ -36,7 +36,6 @@ export interface CodexAppServerAdapterOptions {
     appVersion: string;
     spawn: () => SpawnedCodexProcess;
   }) => Promise<CodexAccountState>;
-  skillRoots?: string[];
   spawnCommand?: (
     command: string,
     args: string[],

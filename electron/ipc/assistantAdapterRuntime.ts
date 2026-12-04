@@ -3,6 +3,7 @@ import path from 'node:path';
 import { app, shell } from 'electron';
 
 import { resolveFolioleAppVersion } from '../appVersion.js';
+import { loadAideSkillCatalog } from '../assistant/aideSkillLibrary.js';
 import { CodexAppServerAdapter } from '../assistant/codexAppServerAdapter.js';
 import {
   ensureFolioleAideAgentsFile,
@@ -30,10 +31,19 @@ export function getAssistantAdapter() {
     env: resolveAssistantEnvironment(scriptRoot, runtimePaths),
     openExternal: (url) => shell.openExternal(url),
     launcherCwd: runtimePaths.workspaceRoot,
-    skillRoots: [runtimePaths.skillsRoot],
     trustConfiguredCommand: packagedCommand !== undefined
   });
   return adapter;
+}
+
+export async function loadAssistantSkillCatalog() {
+  const runtimePaths = resolveAssistantRuntimePaths(app.getPath('userData'), process.env);
+  try {
+    ensureFolioleAideAgentsFile(runtimePaths);
+  } catch {
+    // The reply can still run; a folder that cannot be prepared simply yields no skills.
+  }
+  return loadAideSkillCatalog(runtimePaths.skillsRoot);
 }
 
 export function getAssistantByokAdapter() {

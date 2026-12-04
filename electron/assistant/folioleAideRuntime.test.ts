@@ -57,5 +57,5 @@ it('atomically manages only AGENTS.md and preserves unknown Widget files', async
   await expect(fs.readFile(path.join(paths.widgetRoot, 'personal.txt'), 'utf8')).resolves.toBe('keep me');
   expect((await fs.readdir(paths.widgetRoot)).sort()).toEqual(['AGENTS.md', 'Skills', 'personal.txt']);
   expect(readFolioleAideDeveloperInstructions(paths)).toContain(`Aide definition: ${paths.agentsPath}`);
-  expect(readFolioleAideDeveloperInstructions(paths)).toContain(`Aide skills: ${paths.skillsRoot}`);
+  expect(readFolioleAideDeveloperInstructions(paths)).not.toContain(paths.skillsRoot);
 });

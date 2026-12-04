@@ -69,7 +69,6 @@ it('keeps the adapter cwd in device-local runtime when a library override is ava
   expect(adapterOptions[0]).toMatchObject({
     developerInstructions: expect.stringContaining('You are Foliole Aide'),
     launcherCwd: path.join(mockedUserDataPath, 'Aide', 'Workspace'),
-    skillRoots: [path.join(libraryHome, 'Widgets', 'Foliole Aide', 'Skills')],
     trustConfiguredCommand: false
   });
   await expect(fs.readFile(

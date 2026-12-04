@@ -8,7 +8,10 @@ export const CODEX_APP_SERVER_ARGS = [
   'app-server',
   '--disable', 'code_mode',
   '--disable', 'shell_tool',
-  '--disable', 'unified_exec'
+  '--disable', 'unified_exec',
+  // Foliole Aide serves its own skills; Codex's native and bundled skill lists stay out of the model's view.
+  '-c', 'skills.include_instructions=false',
+  '-c', 'skills.bundled.enabled=false'
 ];
 
 const HASH_DIRECTORY_PATTERN = /^[a-f0-9]{16}$/i;

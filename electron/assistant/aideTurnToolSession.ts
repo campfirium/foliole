@@ -5,6 +5,7 @@ import type { NativeAssistantProviderId, NativeAssistantTurnEvent } from '../../
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import type { readLibraryConnectionLifetime } from '../database/libraryConnectionLifetime.js';
 
+import type { AideSkillCatalog } from './aideSkillLibrary.js';
 import { createAideToolSession } from './aideToolSession.js';
 import { cancelAideWriteApprovals, requestAideWriteApproval } from './aideWriteApprovals.js';
 import { describeAideWriteRequests } from './aideWriteChangeDescriptions.js';
@@ -18,12 +19,13 @@ export async function createTurnToolSession(input: {
   linkedMaterialIds: readonly string[];
   provider: NativeAssistantProviderId;
   sender: WebContents | undefined;
+  skills: AideSkillCatalog;
 }) {
-  const { clientTurnId, library, linkedMaterialIds, provider, sender } = input;
+  const { clientTurnId, library, linkedMaterialIds, provider, sender, skills } = input;
   const settings = await runWithDatabaseConnectionOwner(loadFolioleAideToolPermissionSettings)
     .catch(createDefaultAideToolPermissionSettings);
   if (!sender) {
-    return { ...createAideToolSession(settings, undefined, linkedMaterialIds), writeLibraryGeneration: library.generation };
+    return { ...createAideToolSession(settings, undefined, linkedMaterialIds), skills, writeLibraryGeneration: library.generation };
   }
   const send = createAssistantTurnEventSender(sender, clientTurnId);
   const session = createAideToolSession(settings, async (requests, turnSignal) => {
@@ -50,6 +52,7 @@ export async function createTurnToolSession(input: {
       sender.removeListener('destroyed', cancel);
     }
   }, linkedMaterialIds);
+  session.skills = skills;
   session.writeLibraryGeneration = library.generation;
   return session;
 }

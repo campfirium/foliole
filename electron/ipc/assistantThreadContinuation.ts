@@ -1,5 +1,6 @@
 import {
   CURRENT_ASSISTANT_AGENT_TOOL_VERSION,
+  CURRENT_ASSISTANT_SKILL_TOOL_VERSION,
   type NativeAssistantAgentControlContext,
   type NativeAssistantProviderId
 } from '../../lib/platform/nativeAssistantContract.js';
@@ -16,34 +17,45 @@ export type PreparedAssistantThreadContinuation = {
   persistedContinuationMessages?: ReturnType<typeof listAssistantThreadMessages>;
   provider: NativeAssistantProviderId;
   providerThreadId?: string;
+  skillToolVersion: number;
 };
 
 export async function prepareAssistantThreadContinuation(
   provider: NativeAssistantProviderId,
   providerThreadId: string | undefined,
-  agentControl: NativeAssistantAgentControlContext
+  agentControl: NativeAssistantAgentControlContext,
+  hasSkills = false
 ): Promise<PreparedAssistantThreadContinuation> {
-  if (!providerThreadId) return {
+  const attachable = {
     agentToolVersion: resolveAttachedToolVersion(agentControl),
-    provider
+    skillToolVersion: CURRENT_ASSISTANT_SKILL_TOOL_VERSION
   };
+  if (!providerThreadId) return { ...attachable, provider };
   const record = getAssistantThreadIndex(provider, providerThreadId);
   if (provider === 'openai-compatible') return {
-    agentToolVersion: resolveAttachedToolVersion(agentControl),
+    ...attachable,
     persistedContinuationMessages: listAssistantThreadMessages(provider, providerThreadId),
     provider,
     providerThreadId
   };
-  if (!requiresToolUpgrade(record.agentToolVersion, agentControl)) return {
+  const resumed = {
     agentToolVersion: record.agentToolVersion,
     provider,
-    providerThreadId
+    providerThreadId,
+    skillToolVersion: record.skillToolVersion ?? 0
   };
+  const needsMaterialTools = requiresToolUpgrade(record.agentToolVersion, agentControl);
+  // A thread keeps the actions it was created with, so gaining some means continuing in a new thread.
+  const needsSkillTools = hasSkills && resumed.skillToolVersion < CURRENT_ASSISTANT_SKILL_TOOL_VERSION;
+  if (!needsMaterialTools && !needsSkillTools) return resumed;
   const persistedContinuationMessages = listAssistantThreadMessages(provider, providerThreadId);
-  if (!persistedContinuationMessages.length) throw new Error('assistant_thread_history_unavailable');
+  if (!persistedContinuationMessages.length) {
+    if (!needsMaterialTools) return resumed;
+    throw new Error('assistant_thread_history_unavailable');
+  }
   const continuationMessages = await hydrateContinuationImages(persistedContinuationMessages);
   return {
-    agentToolVersion: CURRENT_ASSISTANT_AGENT_TOOL_VERSION,
+    ...attachable,
     continuationMessages,
     continuedFromThreadId: providerThreadId,
     persistedContinuationMessages,

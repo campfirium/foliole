@@ -6,6 +6,7 @@ import {
 } from '../../lib/core/assistant/aideToolPermissionSettings.js';
 
 import type { AideReadScope } from './aideReadScope.js';
+import type { AideSkillCatalog } from './aideSkillLibrary.js';
 
 export interface AideWriteRequest {
   arguments: Record<string, unknown>;
@@ -28,6 +29,8 @@ export interface AideToolSession {
   /** Present when the reply knows its current materials; without it reads are not limited by place. */
   readScope?: AideReadScope;
   readUsed: number;
+  /** Present when the reply offers Foliole Aide skills. */
+  skills?: AideSkillCatalog;
   /** Connection generation that owns this reply's writes. */
   writeLibraryGeneration?: string;
 }

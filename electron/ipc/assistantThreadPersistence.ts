@@ -27,6 +27,7 @@ export function recordAssistantThreadSuccess(input: {
   provider: NativeAssistantProviderId;
   images?: NativeAssistantImageAttachment[];
   result: NativeAssistantMessageResult;
+  skillToolVersion?: number;
 }) {
   return openAssistantHistoryConnection().driver.transaction(() => {
     const turnId = input.result.turnId ?? input.clientTurnId;
@@ -37,7 +38,8 @@ export function recordAssistantThreadSuccess(input: {
       location: input.location,
       message: input.message,
       provider: input.provider,
-      providerThreadId: input.result.threadId ?? ''
+      providerThreadId: input.result.threadId ?? '',
+      skillToolVersion: input.skillToolVersion ?? 0
     });
     appendAssistantThreadMessages([
       ...(input.continuationMessages ?? []).map((message) => copyContinuationMessage(message, input.result.threadId ?? '')),

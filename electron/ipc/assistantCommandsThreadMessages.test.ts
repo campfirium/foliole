@@ -60,6 +60,7 @@ function withCodexProvider(command: string, args: Record<string, unknown>) {
 
 beforeEach(async () => {
   tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-assistant-thread-messages-'));
+  vi.stubEnv('FOLIOLE_LIBRARY_HOME', path.join(tempRoot, 'library'));
   mockedAppDataDir = path.join(tempRoot, 'app-data');
   adapterSendMessage.mockReset();
   agentControlContext.value = { capabilities: ['materials.read'], state: 'running' };
@@ -69,6 +70,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   closeDatabaseConnection();
+  vi.unstubAllEnvs();
   await fs.rm(tempRoot, { force: true, recursive: true });
 });
 

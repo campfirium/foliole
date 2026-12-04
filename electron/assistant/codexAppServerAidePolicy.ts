@@ -4,13 +4,14 @@ export function createAideThreadStartParams(
   cwd: string,
   developerInstructions: string,
   capabilities: readonly string[] = [],
-  disabledTools: ReadonlySet<string> = new Set()
+  disabledTools: ReadonlySet<string> = new Set(),
+  offerSkills = false
 ) {
   return {
     approvalPolicy: 'never',
     cwd,
     developerInstructions,
-    dynamicTools: createFolioleDynamicTools(capabilities, disabledTools),
+    dynamicTools: createFolioleDynamicTools(capabilities, disabledTools, offerSkills),
     sandbox: 'read-only'
   };
 }
@@ -21,7 +22,8 @@ export function createAideThreadRequest(
   developerInstructions: string,
   providerThreadId?: string,
   capabilities: readonly string[] = [],
-  disabledTools: ReadonlySet<string> = new Set()
+  disabledTools: ReadonlySet<string> = new Set(),
+  offerSkills = false
 ) {
   return providerThreadId
     ? {
@@ -32,16 +34,8 @@ export function createAideThreadRequest(
     : {
         id,
         method: 'thread/start',
-        params: createAideThreadStartParams(cwd, developerInstructions, capabilities, disabledTools)
+        params: createAideThreadStartParams(cwd, developerInstructions, capabilities, disabledTools, offerSkills)
       };
-}
-
-export function createAideSkillsRootsRequest(id: number, skillRoots: readonly string[]) {
-  return {
-    id,
-    method: 'skills/extraRoots/set',
-    params: { extraRoots: [...skillRoots] }
-  };
 }
 
 export function createAideTurnStartParams(

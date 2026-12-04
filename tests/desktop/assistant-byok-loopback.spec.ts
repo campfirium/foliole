@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import type { Page, TestInfo } from '@playwright/test';
 
+import { assertSkillRequests, SKILL_PROMPT } from './assistant-byok-loopback-skill.support';
 import {
   closeSettings,
   configureByok,
@@ -106,6 +107,9 @@ async function runInitialJourney(harness: Harness, testInfo: TestInfo) {
     await attachImage(session.page);
     await sendAndExpect(session.page, 'Loopback image', 'Loopback reply 2');
     assertImageAndHistoryRequest(requestsForPrompt(harness.requests, 'Loopback image')[0]);
+    await harness.addSkill('weekly-report', '写周报时使用', 'LOOPBACK-SKILL-INSTRUCTIONS');
+    await sendAndExpect(session.page, SKILL_PROMPT, 'Loopback skill reply');
+    assertSkillRequests(requestsForPrompt(harness.requests, SKILL_PROMPT), harness.libraryRoot);
     await captureAide(session.page, testInfo);
   } finally {
     await session.electronApp.close();

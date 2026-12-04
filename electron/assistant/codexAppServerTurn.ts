@@ -19,7 +19,6 @@ import {
   type JsonRpcMessage
 } from './codexAppServerProtocol.js';
 import type { SpawnedCodexProcess, TurnState } from './codexAppServerSessionTypes.js';
-import { CodexAppServerSkillsInitialization } from './codexAppServerSkills.js';
 import {
   handleThreadContinuationSequence,
   startContinuedTurn
@@ -33,6 +32,8 @@ import {
 import { completeTurn, refreshTurnIdleTimeout } from './codexAppServerTurnLifecycle.js';
 import { createTurnState, type SendMessageArgs } from './codexAppServerTurnState.js';
 
+const INITIALIZE_REQUEST_ID = 0;
+
 export class CodexAppServerSession {
   private activeTurn: TurnState | null = null;
   private child: SpawnedCodexProcess | null = null;
@@ -42,19 +43,15 @@ export class CodexAppServerSession {
   private nextId = 1;
   private rl: readline.Interface | null = null;
   private readonly diagnostics = new CodexAppServerTurnDiagnostics();
-  private readonly skillsInitialization: CodexAppServerSkillsInitialization;
   constructor(
     private readonly args: {
       appVersion: string;
       developerInstructions: string;
       executeDynamicTool: (request: FolioleDynamicToolRequest, session?: AideToolSession) => Promise<DynamicToolCallResult>;
       launcherCwd: string;
-      skillRoots: readonly string[];
       spawn: () => SpawnedCodexProcess;
     }
-  ) {
-    this.skillsInitialization = new CodexAppServerSkillsInitialization(args.skillRoots);
-  }
+  ) {}
   async sendMessage(args: SendMessageArgs): Promise<NativeAssistantSendMessageResult> {
     if (this.activeTurn) return sendFailure('busy', 'busy');
     const initializeTimeout = setTimeout(() => this.failActiveTurn('timeout', true), args.timeoutMs);
@@ -77,7 +74,8 @@ export class CodexAppServerSession {
         appendAideCustomInstructions(this.args.developerInstructions, args.customInstructions),
         args.providerThreadId,
         this.activeTurn.dynamicToolCapabilities,
-        this.activeTurn.toolSession?.disabledTools
+        this.activeTurn.toolSession?.disabledTools,
+        Boolean(this.activeTurn.toolSession?.skills)
       ));
     });
   }
@@ -110,7 +108,7 @@ export class CodexAppServerSession {
     this.initialized = new Promise((resolve, reject) => {
       this.initializedResolve = resolve;
       this.initializedReject = reject;
-      this.write(createInitializeMessage(this.args.appVersion, this.skillsInitialization.initializeId));
+      this.write(createInitializeMessage(this.args.appVersion, INITIALIZE_REQUEST_ID));
     });
     return this.initialized;
   }
@@ -125,12 +123,11 @@ export class CodexAppServerSession {
       this.failActiveTurn(mapJsonRpcError(message.error), true);
       return;
     }
-    if (this.initializedResolve && this.skillsInitialization.handle({
-      allocateRequestId: () => this.nextId++,
-      message,
-      resolve: () => this.resolveInitialization(),
-      write: (response) => this.write(response)
-    })) return;
+    if (this.initializedResolve && message.id === INITIALIZE_REQUEST_ID && !message.method) {
+      this.write({ method: 'initialized', params: {} });
+      this.resolveInitialization();
+      return;
+    }
     const turn = this.activeTurn;
     if (!turn) return;
     refreshTurnIdleTimeout(turn, () => this.failActiveTurn('timeout', true));

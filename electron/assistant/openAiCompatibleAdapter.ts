@@ -56,7 +56,11 @@ export class OpenAiCompatibleAdapter {
           ...event(input.clientTurnId, 'delta', threadId),
           text: delta
         }),
-        tools: createChatCompletionsAideTools(allowedCapabilities, input.toolSession?.disabledTools)
+        tools: createChatCompletionsAideTools(
+          allowedCapabilities,
+          input.toolSession?.disabledTools,
+          Boolean(input.toolSession?.skills?.skills.length)
+        )
       });
       input.onEvent?.({ ...event(input.clientTurnId, 'completed', threadId), text });
       return {
@@ -104,7 +108,7 @@ async function createMessages(input: {
   ];
   return [
     {
-      content: appendAideCustomInstructions(formatOpenAiCompatibleAideSystemPrompt(context, input.toolSession?.permissions), input.customInstructions),
+      content: appendAideCustomInstructions(formatOpenAiCompatibleAideSystemPrompt(context, input.toolSession?.permissions, input.toolSession?.skills), input.customInstructions),
       role: 'system'
     },
     ...selectRecentOpenAiCompatibleHistory(input.history.map((message) => (message.role === 'user'

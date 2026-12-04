@@ -8,6 +8,7 @@ import { PassThrough } from 'node:stream';
 import { expect, it, vi } from 'vitest';
 
 import { CodexAppServerAdapter } from './codexAppServerAdapter.js';
+import { CODEX_APP_SERVER_ARGS } from './codexAppServerCommandDiscovery.js';
 
 const TEST_LAUNCHER_CWD = 'C:\\Foliole\\Widgets\\Foliole Aide';
 type LauncherOptions = { cwd?: string; env?: NodeJS.ProcessEnv };
@@ -157,7 +158,7 @@ it('uses a signed bundled command without running candidate discovery probes', a
   );
   expect(spawnCommand).toHaveBeenCalledWith(
     '/Applications/Foliole.app/Contents/MacOS/codex',
-    ['app-server', '--disable', 'code_mode', '--disable', 'shell_tool', '--disable', 'unified_exec'],
+    CODEX_APP_SERVER_ARGS,
     expect.objectContaining({ cwd: TEST_LAUNCHER_CWD })
   );
 });

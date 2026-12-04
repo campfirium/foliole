@@ -9,6 +9,7 @@ import { AIDE_LOCAL_EXTERNAL_TOOLS } from './aideLocalExternalTools.js';
 import { AIDE_LOCAL_READ_TOOLS, type AideLocalToolHandler } from './aideLocalReadTools.js';
 import { checkAideReadTarget, filterAideReadResult, type AideReadScope } from './aideReadScope.js';
 import { searchAideMaterials } from './aideScopedMaterialSearch.js';
+import { AIDE_SKILL_TOOL, executeAideSkillTool } from './aideSkillTool.js';
 import { describeAideArgumentProblem, validateAideToolArguments } from './aideToolArguments.js';
 import { AIDE_TOOL_REGISTRY, type AideToolDefinition } from './aideToolRegistry.js';
 import {
@@ -42,6 +43,7 @@ export async function executeAideTool(
     writeApproval?: boolean;
   } = {}
 ): Promise<AideToolCallResult> {
+  if (request.tool === AIDE_SKILL_TOOL.name) return executeSkill(request.arguments, options.session);
   const definition = AIDE_TOOL_REGISTRY[request.tool];
   const descriptor = options.descriptor === undefined
     ? getAgentControlApiSessionDescriptor()
@@ -72,6 +74,11 @@ export async function executeAideTool(
   const outcome = readScope && !scopedSearch ? await filterReadResult(readScope, request.tool, raw) : raw;
   const charge = chargeAideReadResult(options.session, outcome.contentItems[0]?.text ?? '');
   return charge.ok ? outcome : readLimitReached(charge.remaining);
+}
+
+async function executeSkill(args: unknown, session: AideToolSession | undefined) {
+  const outcome = await executeAideSkillTool(args, session?.skills);
+  return result(outcome.payload, outcome.ok);
 }
 
 function executeRead(

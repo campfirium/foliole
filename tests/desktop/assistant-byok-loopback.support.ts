@@ -13,6 +13,8 @@ import {
 } from '../../scripts/desktop/macos-hidden-electron-credential-session.mjs';
 import { prepareMacosHiddenElectronRuntime } from '../../scripts/desktop/macos-hidden-electron-runtime.mjs';
 
+import { addLibrarySkill, SKILL_PROMPT, skillTurnChunks } from './assistant-byok-loopback-skill.support';
+
 export type LoopbackRequest = {
   authorization: string;
   body: {
@@ -37,6 +39,9 @@ export async function createByokLoopbackHarness() {
   await chmod(codexFixture, 0o700);
   const loopback = await startLoopbackServer();
   return {
+    addSkill: (name: string, description: string, instructions: string) =>
+      addLibrarySkill(path.join(stateRoot, 'library'), name, description, instructions),
+    libraryRoot: path.join(stateRoot, 'library'),
     codexTurnCount: async () => (await readFile(codexLog, 'utf8').catch(() => ''))
       .split('\n').filter((line) => line === 'turn/start').length,
     close: async () => {
@@ -150,6 +155,10 @@ function respondToTurn(response: import('node:http').ServerResponse, body: Loopb
     respondToLongToolChain(response, body);
     return;
   }
+  if (prompt.includes(SKILL_PROMPT)) {
+    sendSse(response, skillTurnChunks(Boolean(hasToolResults)));
+    return;
+  }
   if (prompt.includes('Loopback first') && !hasToolResults) {
     sendSse(response, [{ choices: [{ delta: { tool_calls: [
       {
@@ -229,5 +238,5 @@ export async function prepareAide(page: Page) {
 }
 
 function createCodexFixtureSource(logPath: string) {
-  return `#!${process.execPath}\nimport fs from 'node:fs';\nconst log=${JSON.stringify(logPath)};\nif(process.argv.includes('--version')){console.log('codex-cli 0.0.0-t141');process.exit(0)}\nprocess.stdin.setEncoding('utf8');let input='';\nconst send=(value)=>console.log(JSON.stringify(value));\nprocess.stdin.on('data',(chunk)=>{input+=chunk;const lines=input.split(/\\r?\\n/u);input=lines.pop()??'';for(const line of lines){if(!line)continue;const message=JSON.parse(line);if(message.method)fs.appendFileSync(log,message.method+'\\n');if(message.method==='initialize')send({id:message.id,result:{}});if(message.method==='account/read')send({id:message.id,result:{account:{type:'chatgpt'},requiresOpenaiAuth:true}});if(message.method==='model/list')send({id:message.id,result:{data:[{defaultReasoningEffort:'high',description:'Fixture model',displayName:'Codex Fixture',hidden:false,isDefault:true,model:'codex-fixture',serviceTiers:[],supportedReasoningEfforts:[{description:'High',reasoningEffort:'high'}]}],nextCursor:null}});if(message.method==='skills/extraRoots/set')send({id:message.id,result:{}});if(message.method==='thread/start')send({id:message.id,result:{thread:{id:'codex-thread'}}});if(message.method==='turn/start'){send({method:'turn/started',params:{turn:{id:'codex-turn'}}});send({method:'item/agentMessage/delta',params:{delta:'Codex regression reply'}});send({method:'turn/completed',params:{turn:{id:'codex-turn',status:'completed'}}})}}});\n`;
+  return `#!${process.execPath}\nimport fs from 'node:fs';\nconst log=${JSON.stringify(logPath)};\nif(process.argv.includes('--version')){console.log('codex-cli 0.0.0-t141');process.exit(0)}\nprocess.stdin.setEncoding('utf8');let input='';\nconst send=(value)=>console.log(JSON.stringify(value));\nprocess.stdin.on('data',(chunk)=>{input+=chunk;const lines=input.split(/\\r?\\n/u);input=lines.pop()??'';for(const line of lines){if(!line)continue;const message=JSON.parse(line);if(message.method)fs.appendFileSync(log,message.method+'\\n');if(message.method==='initialize')send({id:message.id,result:{}});if(message.method==='account/read')send({id:message.id,result:{account:{type:'chatgpt'},requiresOpenaiAuth:true}});if(message.method==='model/list')send({id:message.id,result:{data:[{defaultReasoningEffort:'high',description:'Fixture model',displayName:'Codex Fixture',hidden:false,isDefault:true,model:'codex-fixture',serviceTiers:[],supportedReasoningEfforts:[{description:'High',reasoningEffort:'high'}]}],nextCursor:null}});if(message.method==='thread/start')send({id:message.id,result:{thread:{id:'codex-thread'}}});if(message.method==='turn/start'){send({method:'turn/started',params:{turn:{id:'codex-turn'}}});send({method:'item/agentMessage/delta',params:{delta:'Codex regression reply'}});send({method:'turn/completed',params:{turn:{id:'codex-turn',status:'completed'}}})}}});\n`;
 }

@@ -34,6 +34,7 @@ import {
   disposeAssistantCommandAdapter,
   getAssistantAdapter,
   getAssistantByokAdapter,
+  loadAssistantSkillCatalog,
   resetAssistantCommandAdapterForTests
 } from './assistantAdapterRuntime.js';
 import { loadAssistantAgentControlContext, mergeAssistantStatusWithAgentControl } from './assistantAgentControlStatus.js';
@@ -125,11 +126,11 @@ async function sendMessage(args: Record<string, unknown>, sender?: WebContents) 
   } = input;
   const library = readLibraryConnectionLifetime();
   if (!await isThreadLocationAllowed(provider, providerThreadId, openingLocation)) return assistantProtocolFailure(provider);
-  const agentControl = await loadAssistantAgentControlContext(resolveFolioleAppVersion(app));
+  const [agentControl, skills] = await Promise.all([loadAssistantAgentControlContext(resolveFolioleAppVersion(app)), loadAssistantSkillCatalog()]);
   let continuation: Awaited<ReturnType<typeof prepareAssistantThreadContinuation>>;
   try {
     continuation = await runWithAssistantHistoryConnectionOwner(
-      () => prepareAssistantThreadContinuation(provider, providerThreadId, agentControl)
+      () => prepareAssistantThreadContinuation(provider, providerThreadId, agentControl, skills.skills.length > 0)
     );
   } catch {
     return assistantProtocolFailure(provider);
@@ -155,7 +156,7 @@ async function sendMessage(args: Record<string, unknown>, sender?: WebContents) 
     provider,
     ...(sender ? { sender } : {}),
     toolSession: await createTurnToolSession({
-      clientTurnId, provider, sender, library, linkedMaterialIds: readAideCurrentMaterialIds(workspaceContext)
+      clientTurnId, provider, sender, library, skills, linkedMaterialIds: readAideCurrentMaterialIds(workspaceContext)
     }),
     ...(modelSelection ? { modelSelection } : {}),
     ...(sender ? { onEvent: createAssistantTurnEventSender(sender, clientTurnId) } : {}),

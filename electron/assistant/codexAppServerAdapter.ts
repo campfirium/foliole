@@ -63,7 +63,6 @@ export class CodexAppServerAdapter {
     args: string[],
     options: CodexLauncherOptions
   ) => SpawnedCodexProcess;
-  private readonly skillRoots: readonly string[];
   private readonly timeoutMs: number;
   private readonly trustConfiguredCommand: boolean;
 
@@ -85,7 +84,6 @@ export class CodexAppServerAdapter {
     });
     this.readAccountState = options.readAccountState ?? readCodexAccountState;
     this.spawnCommand = options.spawnCommand ?? spawnCodexCommand;
-    this.skillRoots = options.skillRoots ?? [];
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.trustConfiguredCommand = options.trustConfiguredCommand === true;
   }
@@ -168,7 +166,6 @@ export class CodexAppServerAdapter {
         developerInstructions: this.developerInstructions,
         executeDynamicTool: this.executeDynamicTool,
         launcherCwd: this.launcherCwd,
-        skillRoots: this.skillRoots,
         spawn: () => this.spawnCommand(command, CODEX_APP_SERVER_ARGS, this.createLauncherOptions())
       });
       return await this.session.sendMessage({

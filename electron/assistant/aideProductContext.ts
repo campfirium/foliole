@@ -2,6 +2,7 @@ import type { AideToolPermissionSettings } from '../../lib/core/assistant/aideTo
 import type { NativeAssistantWorkspaceContext } from '../../lib/platform/nativeAssistantContract.js';
 
 import { formatAidePermissionContext } from './aidePermissionPrompt.js';
+import { formatAideSkillCatalog, type AideSkillCatalog } from './aideSkillLibrary.js';
 import { formatAideMaterialProjection } from './assistantMaterialProjection.js';
 import { formatAgentControlContext } from './codexAppServerAgentControlPrompt.js';
 
@@ -17,7 +18,8 @@ export const AIDE_PRODUCT_RULES = {
 export function formatAideProductContext(
   context: NativeAssistantWorkspaceContext,
   provider: 'codex-app-server' | 'openai-compatible',
-  permissions?: AideToolPermissionSettings
+  permissions?: AideToolPermissionSettings,
+  skills?: AideSkillCatalog
 ) {
   return [
     'Foliole Assistant context:',
@@ -36,14 +38,19 @@ export function formatAideProductContext(
       '- Removing a thread from Foliole Aide history only removes the local Foliole history entry; do not claim it deletes the Codex conversation unless a separate Codex-side deletion is explicitly available and requested.'
     ] : []),
     '- Answer from the Foliole facts included above and from explicit Foliole action results you obtain during this turn.',
-    '- When needed content, Folders, or search results were not included, use the available Foliole actions; otherwise say they were not provided.'
+    '- When needed content, Folders, or search results were not included, use the available Foliole actions; otherwise say they were not provided.',
+    ...(skills ? formatAideSkillCatalog(skills) : [])
   ];
 }
 
-export function formatOpenAiCompatibleAideSystemPrompt(context: NativeAssistantWorkspaceContext, permissions?: AideToolPermissionSettings) {
+export function formatOpenAiCompatibleAideSystemPrompt(
+  context: NativeAssistantWorkspaceContext,
+  permissions?: AideToolPermissionSettings,
+  skills?: AideSkillCatalog
+) {
   return [
     ...Object.values(AIDE_PRODUCT_RULES).map((rule) => `- ${rule}`),
     '',
-    ...formatAideProductContext(context, 'openai-compatible', permissions)
+    ...formatAideProductContext(context, 'openai-compatible', permissions, skills)
   ].join('\n');
 }

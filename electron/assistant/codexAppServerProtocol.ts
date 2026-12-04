@@ -108,11 +108,12 @@ export function composeAssistantTurnInput(
   message: string,
   context?: NativeAssistantWorkspaceContext,
   attachedContext?: string,
-  permissions?: import('../../lib/core/assistant/aideToolPermissionSettings.js').AideToolPermissionSettings
+  permissions?: import('../../lib/core/assistant/aideToolPermissionSettings.js').AideToolPermissionSettings,
+  skills?: import('./aideSkillLibrary.js').AideSkillCatalog
 ) {
   if (!context) return message;
   const lines = [
-    ...formatAideProductContext(context, 'codex-app-server', permissions),
+    ...formatAideProductContext(context, 'codex-app-server', permissions, skills),
     '',
     ...(attachedContext ? [attachedContext, ''] : []),
     'User message:',
