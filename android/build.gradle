@@ -2,7 +2,7 @@
 
 buildscript {
     apply from: 'buildscript-security.gradle'
-    ext.kotlin_version = '2.4.21'
+    ext.kotlin_version = '2.5.0'
     project.applyBuildscriptSecurity(buildscript)
 
     repositories {
