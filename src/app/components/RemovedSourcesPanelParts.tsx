@@ -1,7 +1,8 @@
 import { ChevronsDownUp, ChevronsUpDown, RefreshCw } from 'lucide-react';
-import { useMemo, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react';
+import { useMemo, useState, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type RefObject } from 'react';
 
-import { getNodeListRowSpacing } from '../../features/nodes/components/nodeListRowSpacingSettings';
+import { getNavigationTitleFontSize } from '../../features/nodes/components/navigationTypographySettings';
+import { getNodeListRowSpacing, resolveNodeTreeRowVirtualSize } from '../../features/nodes/components/nodeListRowSpacingSettings';
 import { createNodeListRowKeydownHandler } from '../../features/nodes/components/NodeListTreeKeyboard';
 import { NodeTreeRow } from '../../features/nodes/components/NodeTreeRow';
 import { resolveNodeTreeRowIconKind } from '../../features/nodes/components/NodeTreeRowIconModel';
@@ -16,7 +17,9 @@ import {
   AppEmptyState,
   AppIconButton,
   AppToolbar,
-  ToolbarActionGroup
+  ToolbarActionGroup,
+  VirtualListSurface,
+  type VirtualListRenderMeta
 } from '../../shared/ui';
 
 import type { WorkspaceContentSortDirection, WorkspaceContentSortKey } from './workspaceContentSort';
@@ -67,22 +70,30 @@ export function RemovedSourcesToolbar(props: {
   );
 }
 
+const REMOVED_ROW_GAP_PX = 8;
+const getRemovedRowKey = (row: RemovedTreeRow) => row.node.id;
+
 export function RemovedSourceRows(props: {
   collapsedNodeIds: ReadonlySet<string>;
   entryByNodeId: Record<string, RuntimeRemovedSourceEntry | undefined>;
   onOpenContextMenu: (entry: RuntimeRemovedSourceEntry, event: ReactMouseEvent<HTMLElement>) => void;
   rows: RemovedTreeRow[];
+  scrollContainerRef: RefObject<HTMLDivElement | null>;
   selectedId: string | null;
   onSelect: (entry: RuntimeRemovedSourceEntry) => void;
   onToggleCollapse: (nodeId: string) => void;
 }) {
   const t = useTranslation();
   const rowSpacing = getNodeListRowSpacing();
+  // The row that has, or is about to get, keyboard focus stays mounted wherever the list is scrolled.
+  const [focusRowId, setFocusRowId] = useState<string | null>(null);
+  const rowSize = resolveNodeTreeRowVirtualSize(rowSpacing, 0, getNavigationTitleFontSize());
   const onRowKeyDown = useMemo(
     () =>
       createNodeListRowKeydownHandler({
         collapsedNodeIds: props.collapsedNodeIds,
         onSelect: (nodeId) => {
+          setFocusRowId(nodeId);
           const entry = props.entryByNodeId[nodeId];
           if (entry) props.onSelect(entry);
         },
@@ -102,10 +113,23 @@ export function RemovedSourceRows(props: {
     );
   }
   return (
-    <div aria-label={t('desktop.removed.tree')} className="flex flex-col gap-2" role="tree">
-      {props.rows.map((row) => renderRemovedSourceRow(row, { ...props, onRowKeyDown, rowSpacing, updatedLabel: t('desktop.removed.updated') }))}
+    <div aria-label={t('desktop.removed.tree')} className="flex flex-col gap-2" onFocus={(event) => setFocusRowId(readRowId(event))} role="tree">
+      <VirtualListSurface
+        accountForOffset
+        autoScroll={false}
+        estimateSize={(index) => rowSize + (index === props.rows.length - 1 ? 0 : REMOVED_ROW_GAP_PX)}
+        getItemKey={getRemovedRowKey}
+        items={props.rows}
+        pinnedItemKey={focusRowId}
+        renderItem={(row, meta) => renderRemovedSourceRow(row, { ...props, onRowKeyDown, rowSpacing, updatedLabel: t('desktop.removed.updated') }, meta)}
+        scrollElementRef={props.scrollContainerRef}
+      />
     </div>
   );
+}
+
+function readRowId(event: ReactFocusEvent<HTMLElement>) {
+  return event.target.closest<HTMLElement>('[data-node-id]')?.dataset.nodeId ?? null;
 }
 
 function renderRemovedSourceRow(
@@ -120,13 +144,16 @@ function renderRemovedSourceRow(
     rowSpacing: number;
     selectedId: string | null;
     updatedLabel: string;
-  }
+  },
+  meta: VirtualListRenderMeta
 ) {
   const entry = args.entryByNodeId[row.node.id];
   const isSelected = Boolean(entry && args.selectedId === entry.id);
   const isCollapsed = args.collapsedNodeIds.has(row.node.id);
   return (
     <NodeTreeRow
+      ariaPosInSet={meta.ariaPosInSet}
+      ariaSetSize={meta.ariaSetSize}
       depth={row.depth}
       descendantCount={row.descendantCount}
       hasChildren={row.hasChildren}

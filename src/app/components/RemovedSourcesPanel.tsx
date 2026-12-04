@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore, type Dispatch, type MouseEvent as ReactMouseEvent, type SetStateAction } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type Dispatch, type MouseEvent as ReactMouseEvent, type RefObject, type SetStateAction } from 'react';
 
 import { definedProps } from '../../shared/lib/definedProps';
 import { useTranslation, type Translate } from '../../shared/localization/LocalizationProvider';
@@ -133,6 +133,7 @@ function renderRemovedSourcesBody(args: {
   onOpenContextMenu: (entry: RuntimeRemovedSourceEntry, event: ReactMouseEvent<HTMLElement>) => void;
   onSelect: (entry: RuntimeRemovedSourceEntry) => void;
   onToggleCollapse: (nodeId: string) => void;
+  scrollContainerRef: RefObject<HTMLDivElement | null>;
   selectedId: string | null;
   t: Translate;
   tree: ReturnType<typeof buildRemovedSourcesTree>;
@@ -149,7 +150,7 @@ function renderRemovedSourcesBody(args: {
     return <div className="app-scrollbar workspace-region-main-topic min-h-0 flex-1 overflow-y-auto px-4 py-2" />;
   }
   return (
-    <div className="app-scrollbar workspace-region-main-topic min-h-0 flex-1 overflow-y-auto px-4 py-2">
+    <div className="app-scrollbar workspace-region-main-topic min-h-0 flex-1 overflow-y-auto px-4 py-2" ref={args.scrollContainerRef}>
       <RemovedSourceRows
         collapsedNodeIds={args.collapsedNodeIds}
         entryByNodeId={args.tree.entryByNodeId}
@@ -157,6 +158,7 @@ function renderRemovedSourcesBody(args: {
         onSelect={args.onSelect}
         onToggleCollapse={args.onToggleCollapse}
         rows={args.visibleRows}
+        scrollContainerRef={args.scrollContainerRef}
         selectedId={args.selectedId}
       />
     </div>
@@ -167,6 +169,7 @@ export function RemovedSourcesPanel(props: { onSelectNode?: (nodeId: string) => 
   const t = useTranslation();
   const { entries, errorMessage, hasLoaded, loadEntries } = useRemovedSources(t);
   const removedSort = useRemovedSort();
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [collapsedNodeIds, setCollapsedNodeIds] = useState<Set<string>>(() => new Set());
   const contextMenu = useRemovedSourceContextMenu({ loadEntries, t, ...definedProps({ onSelectNode: props.onSelectNode }) });
   const selection = useSelectedRemovedEntry(entries);
@@ -196,6 +199,7 @@ export function RemovedSourcesPanel(props: { onSelectNode?: (nodeId: string) => 
         },
         onSelect: (entry) => selection.setSelectedId(entry.id),
         onToggleCollapse: (nodeId) => toggleCollapsedNode(nodeId, setCollapsedNodeIds),
+        scrollContainerRef,
         selectedId: selection.selectedEntry?.id ?? null,
         t,
         tree,
