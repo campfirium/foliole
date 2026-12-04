@@ -21,6 +21,7 @@ vi.mock('node:worker_threads', async (original) => {
 });
 import { upsertTextBodyBlob } from '../../lib/core/database/contentBodyBlobs.js';
 import { readDataMigrationState } from '../../lib/core/database/dataMigrationState.js';
+import { upsertNodeSnapshot } from '../../lib/core/database/nodeMutations.js';
 
 import { restoreApplicationDatabaseBackup } from './backupRestore.js';
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
@@ -28,6 +29,7 @@ import { closeExternalSearchCacheDatabase } from './externalSearchCacheDatabase.
 import { runLegacyBodyCollectionWorker } from './legacyBodyCollectionWorkerClient.js';
 import { BODY_COLLECTION_ID, BODY_RECLAIM_ID, initialBodyMigrationProgress, saveBodyMigrationProgress } from './legacyBodyMigrationState.js';
 import { initializeDatabase } from './migrate.js';
+import { loadWorkspaceSnapshot } from './workspaceSnapshot.js';
 
 beforeEach(async () => {
   root = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-body-restore-'));
@@ -39,6 +41,13 @@ afterEach(async () => { closeExternalSearchCacheDatabase(); closeDatabaseConnect
 it.each([false, true])('restores and explicitly collects retired cache with prior legacy completion=%s', async (completed) => {
   const connection = openDatabaseConnection();
   const garbage = upsertTextBodyBlob(connection.driver, '12', '2026-01-01');
+  const cached = upsertTextBodyBlob(connection.driver, 'Retained cached source body', '2026-01-01');
+  connection.sqlite.prepare(`INSERT INTO keep_import_item_cache
+    (rule_id,source_path,title,content,source_mtime_ms,source_size_bytes,refreshed_at)
+    VALUES ('restore','source','Cache','Retained cached source body',0,0,'then')`).run();
+  upsertNodeSnapshot(connection.driver, { nodeId: 'retained', parentNodeId: null, kind: 'topic', title: 'Retained article',
+    isTitleManual: true, content: 'Retained article body', reveal: null, anchorLink: null, position: null,
+    createdAt: '2026-01-01', updatedAt: '2026-01-01', hostName: 'host' });
   connection.sqlite.prepare('DELETE FROM data_migration_state WHERE migration_id=?').run(BODY_RECLAIM_ID);
   connection.sqlite.prepare('DELETE FROM legacy_body_migration_progress WHERE migration_id=?').run(BODY_RECLAIM_ID);
   if (!completed) {
@@ -58,5 +67,7 @@ it.each([false, true])('restores and explicitly collects retired cache with prio
   while (!result.completed) result = await runLegacyBodyCollectionWorker(openDatabaseConnection().dbPath, 32, new AbortController().signal);
   expect(readDataMigrationState(openDatabaseConnection().sqlite, BODY_RECLAIM_ID)?.status).toBe('completed');
   expect(openDatabaseConnection().sqlite.prepare('SELECT hash FROM content_blobs WHERE hash=?').get(garbage)).toBeUndefined();
+  expect(openDatabaseConnection().sqlite.prepare('SELECT hash FROM content_blobs WHERE hash=?').get(cached)).toBeDefined();
+  expect(loadWorkspaceSnapshot({ includeBody: true })?.nodesById.retained?.content).toBe('Retained article body');
   expect(readDataMigrationState(openDatabaseConnection().sqlite, BODY_COLLECTION_ID)?.status).toBe('completed');
 });
