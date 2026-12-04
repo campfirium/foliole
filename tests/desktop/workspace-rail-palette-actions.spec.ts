@@ -38,12 +38,15 @@ async function expectPaletteInputNoFocusRing(input: Locator) {
     });
 }
 
-async function expectRailButtonsSuppressAccentFocusRing(ribbon: Locator) {
+async function expectRailButtonsUseNeutralFocusLine(ribbon: Locator) {
   const buttons = ribbon.getByRole('button');
   expect(await buttons.count()).toBeGreaterThan(0);
   for (const button of await buttons.all()) {
     await button.focus();
-    await expect(button).toHaveCSS('outline-style', 'none');
+    await expect(button).toHaveCSS('outline-style', 'solid');
+    await expect(button).toHaveCSS('outline-width', '1px');
+    const dark = await button.evaluate(() => document.documentElement.dataset.resolvedBaseColor === 'dark');
+    await expect(button).toHaveCSS('outline-color', dark ? 'rgb(163, 163, 163)' : 'rgb(112, 112, 112)');
     const shadows = await button.evaluate((element) => getComputedStyle(element).boxShadow);
     expect(shadows === 'none' || shadows.split(/,(?![^()]*\))/).every(
       (shadow) => shadow.trim().startsWith('rgba(0, 0, 0, 0)')
@@ -54,7 +57,7 @@ async function expectRailButtonsSuppressAccentFocusRing(ribbon: Locator) {
 test('workspace rail opens search and command palette panels', async ({ desktopWindow }, testInfo) => {
   await expectWorkspaceShell(desktopWindow);
   const ribbon = desktopWindow.getByRole('region', { name: /Left toolbar|左侧工具栏/ });
-  await expectRailButtonsSuppressAccentFocusRing(ribbon);
+  await expectRailButtonsUseNeutralFocusLine(ribbon);
 
   await testInfo.attach('workspace-rail-palette-actions', {
     body: await ribbon.screenshot(),
