@@ -87,3 +87,9 @@ it('forwards distinct question and answer details and keeps an explicit empty bo
   emit({ approval: { changes, id: 'approval-2' }, clientTurnId: 'turn-1', kind: 'approval_requested' });
   expect(handler).toHaveBeenCalledWith(expect.objectContaining({ approval: { changes, id: 'approval-2' } }));
 });
+
+it('forwards the process messages of a turn through the sandbox bridge', () => {
+  const { emit, handler } = subscribeTurnEvents();
+  emit({ clientTurnId: 'turn-1', kind: 'delta', progress: ['Looking.', 7], text: '' });
+  expect(handler.mock.calls[0]?.[0]).toMatchObject({ progress: ['Looking.'], text: '' });
+});

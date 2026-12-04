@@ -191,6 +191,7 @@ export const ZH_HANS_DESKTOP_NAVIGATION_TRANSLATIONS: Partial<Record<Translation
   'desktop.rightPanel.assistant.copyMessage': '复制消息',
   'desktop.rightPanel.assistant.copied': '已复制',
   'desktop.rightPanel.assistant.editMessage': '编辑后重新发送',
+  'desktop.rightPanel.assistant.processMessages': '过程（{count}）',
   'desktop.rightPanel.assistant.scrollToLatest': '回到最新消息',
   'desktop.rightPanel.assistant.followCurrentMaterial': '附带当前主题或文件夹',
   'desktop.rightPanel.assistant.followingCurrentMaterial': '将附带：{title}',

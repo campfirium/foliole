@@ -2,6 +2,7 @@ import { WorkspaceRightSidebarAssistantImageStrip } from './WorkspaceRightSideba
 import { WorkspaceRightSidebarAssistantMarkdown } from './WorkspaceRightSidebarAssistantMarkdown';
 import { WorkspaceRightSidebarAssistantMessageActions } from './WorkspaceRightSidebarAssistantMessageActions';
 import type { AssistantMessage } from './workspaceRightSidebarAssistantPanelModel';
+import { WorkspaceRightSidebarAssistantProcess } from './WorkspaceRightSidebarAssistantProcess';
 
 export function WorkspaceRightSidebarAssistantMessageRow(props: {
   message: AssistantMessage;
@@ -10,6 +11,16 @@ export function WorkspaceRightSidebarAssistantMessageRow(props: {
 }) {
   const onEditMessage = props.onEditMessage;
   if (props.message.activity === 'thinking') return <AssistantThinking label={props.pendingLabel} />;
+  const running = props.message.state === 'pending';
+  const process = <WorkspaceRightSidebarAssistantProcess messages={props.message.progress ?? []} running={running} />;
+  if (running && !props.message.text && props.message.progress?.length) return (
+    <div className="min-w-0 w-full px-1" data-message-role="assistant">
+      {process}
+      <div aria-live="polite" className="py-1 text-foreground/58" role="status">
+        <AssistantThinkingDots label={props.pendingLabel} />
+      </div>
+    </div>
+  );
   if (props.message.role === 'user') {
     return (
       <div className="flex min-w-0 w-full flex-col items-end gap-1" data-message-role="user">
@@ -34,6 +45,7 @@ export function WorkspaceRightSidebarAssistantMessageRow(props: {
         : 'min-w-0 w-full px-1'}
       data-message-role="assistant"
     >
+      {process}
       <WorkspaceRightSidebarAssistantMarkdown source={props.message.text} />
       {props.message.failureText ? (
         <p className="mb-0 mt-2 text-ui-sm text-danger">{props.message.failureText}</p>
@@ -56,12 +68,20 @@ function AssistantThinking(props: { label: string }) {
       data-message-role="assistant"
       role="status"
     >
+      <AssistantThinkingDots label={props.label} />
+    </div>
+  );
+}
+
+function AssistantThinkingDots(props: { label: string }) {
+  return (
+    <>
       <span className="sr-only">{props.label}</span>
       <span aria-hidden className="flex items-center gap-1">
         <span className="size-1.5 rounded-full bg-current motion-safe:animate-pulse" />
         <span className="size-1.5 rounded-full bg-current motion-safe:animate-pulse [animation-delay:150ms]" />
         <span className="size-1.5 rounded-full bg-current motion-safe:animate-pulse [animation-delay:300ms]" />
       </span>
-    </div>
+    </>
   );
 }

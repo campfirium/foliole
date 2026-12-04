@@ -116,3 +116,38 @@ it('shows streamed text and an interruption note together after a partial failur
   expect(screen.getByText('A useful partial reply')).toBeInTheDocument();
   expect(screen.getByText('Foliole Aide could not reply.')).toHaveClass('text-danger');
 });
+
+it('folds process messages away from a finished reply and copies only the reply', async () => {
+  const { container } = renderWithLocalization(
+    <WorkspaceRightSidebarAssistantMessageRow
+      message={{
+        id: 'assistant-process', progress: ['I will draft an outline.', 'Reading notes.'],
+        role: 'assistant', state: 'ready', text: '### Done this week'
+      }}
+      pendingLabel="Thinking"
+    />
+  );
+
+  const process = screen.getByTestId('assistant-process');
+  expect(process).not.toHaveAttribute('open');
+  expect(screen.getByText('Progress (2)')).toBeInTheDocument();
+  expect(process).toHaveTextContent('I will draft an outline.');
+  expect(screen.getByRole('heading', { name: 'Done this week' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Copy message' }));
+  await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledWith('### Done this week'));
+  expect(container.querySelectorAll('[data-message-role="assistant"]')).toHaveLength(1);
+});
+
+it('shows every process message with the thinking state while no reply has arrived', () => {
+  renderWithLocalization(
+    <WorkspaceRightSidebarAssistantMessageRow
+      message={{ id: 'assistant-working', progress: ['Looking.', 'Reading.'], role: 'assistant', state: 'pending', text: '' }}
+      pendingLabel="Thinking"
+    />
+  );
+
+  expect(screen.getByText('Looking.')).toBeVisible();
+  expect(screen.getByText('Reading.')).toBeVisible();
+  expect(screen.getByRole('status')).toHaveTextContent('Thinking');
+  expect(screen.queryByRole('button', { name: 'Copy message' })).not.toBeInTheDocument();
+});

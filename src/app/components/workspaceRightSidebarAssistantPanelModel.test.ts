@@ -2,6 +2,9 @@ import { expect, it } from 'vitest';
 
 import { createAssistantPanelNode as createNode } from './WorkspaceRightSidebarAssistantPanel.testUtils';
 import {
+  createFailedMessageAction,
+  createReadyMessageAction,
+  createStreamingMessageAction,
   messageCacheReducer,
   resolveAssistantLocation
 } from './workspaceRightSidebarAssistantPanelModel';
@@ -38,4 +41,15 @@ it('removes cached local messages for a deleted history thread', () => {
   });
 
   expect(messageCacheReducer(state, { key: 'thread-1', type: 'delete' })).toEqual({});
+});
+
+it('keeps process messages beside the reply while streaming, on completion and on failure', () => {
+  const progress = ['Looking.'];
+  expect(createStreamingMessageAction('t', 'a', 'Part', progress).message).toMatchObject({ progress, text: 'Part' });
+  expect(createReadyMessageAction('t', 'a', {
+    message: { progress, text: 'Answer' }, provider: 'codex-app-server', state: 'ready'
+  }).message).toMatchObject({ progress, text: 'Answer' });
+  expect(createFailedMessageAction('t', 'a', 'Check first.', '', progress).message)
+    .toMatchObject({ progress, state: 'failed', text: 'Check first.' });
+  expect(createStreamingMessageAction('t', 'a', 'Part').message).not.toHaveProperty('progress');
 });

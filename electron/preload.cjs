@@ -167,6 +167,7 @@ function subscribe(channel, handler) {
         clientTurnId: typeof payload?.clientTurnId === 'string' ? payload.clientTurnId : '', kind,
         failure: payload?.failure?.category ? { category: payload.failure.category } : undefined,
         provider: 'codex-app-server', text: typeof payload?.text === 'string' ? payload.text : undefined,
+        progress: Array.isArray(payload?.progress) ? payload.progress.filter((item) => typeof item === 'string') : undefined,
         providerThreadId: typeof payload?.providerThreadId === 'string' ? payload.providerThreadId : undefined,
         turnId: typeof payload?.turnId === 'string' ? payload.turnId : undefined
       });

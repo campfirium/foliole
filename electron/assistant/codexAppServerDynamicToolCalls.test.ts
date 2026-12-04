@@ -10,7 +10,7 @@ function createTurn(): TurnState {
     clientTurnId: 'client-1',
     dynamicToolCapabilities: ['materials.read'],
     finish: vi.fn(),
-    text: '',
+    segments: [],
     threadId: 'thread-1',
     threadRequestId: 1,
     timeout: setTimeout(() => undefined, 10_000),

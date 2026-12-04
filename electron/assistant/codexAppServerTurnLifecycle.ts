@@ -11,6 +11,7 @@ import {
 } from './codexAppServerProtocol.js';
 import type { TurnState } from './codexAppServerSessionTypes.js';
 import { emitCodexAppServerTurnEvent } from './codexAppServerTurnEvents.js';
+import { readCompletedTurnReply, toReplyFields } from './codexAppServerTurnMessages.js';
 
 export function refreshTurnIdleTimeout(turn: TurnState, onTimeout: () => void) {
   clearTimeout(turn.timeout);
@@ -37,10 +38,11 @@ export function resolveTurnCompletion(
 ): NativeAssistantSendMessageResult {
   const failure = readTurnCompletionFailure(params);
   if (failure) return sendFailure('failed', failure);
-  if (!turn.text.trim()) return sendFailure('failed', 'protocol_error');
+  const reply = readCompletedTurnReply(turn.segments);
+  if (!reply.text.trim()) return sendFailure('failed', 'protocol_error');
   return {
     message: {
-      text: turn.text,
+      ...toReplyFields(reply),
       ...(turn.threadId ? { threadId: turn.threadId } : {}),
       ...(turn.turnId ? { turnId: turn.turnId } : {})
     },
@@ -61,7 +63,7 @@ export function completeTurn(
     fail(category, category !== 'interrupted');
     return;
   }
-  emitCodexAppServerTurnEvent(turn, { kind: 'completed', text: turn.text });
+  emitCodexAppServerTurnEvent(turn, { kind: 'completed', ...toReplyFields(readCompletedTurnReply(turn.segments)) });
   finish(result);
 }
 

@@ -7,6 +7,7 @@ export interface AssistantMessage {
   failureText?: string;
   id: string;
   images?: NativeAssistantImageDraft[];
+  progress?: string[];
   role: 'assistant' | 'user';
   state?: 'failed' | 'pending' | 'ready';
   text: string;

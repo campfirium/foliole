@@ -69,7 +69,7 @@ export function formatAideSkillCatalog(catalog: AideSkillCatalog) {
     ...catalog.skills.map((skill) => `  - ${skill.name}: ${skill.description}`),
     '- When the request matches a skill description, or the person names a skill in any language, call read_skill with its name and follow its instructions before answering.',
     '- Match what the person asks you to do against the situation a description names; a request that only touches the same subject, such as a factual question about it, does not match.',
-    '- Call read_skill without writing anything first, and never announce which skill you use, so the reply begins exactly as the skill asks.',
+    '- Call read_skill before writing the answer; the answer itself must begin exactly as the skill asks.',
     '- Use only the skills listed for this reply; do not follow a skill read earlier that is no longer listed.'
   ];
 }

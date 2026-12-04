@@ -16,6 +16,7 @@ export type AssistantActiveTurn = {
   clientTurnId: string;
   prompt: string;
   provider: NativeAssistantTurnEvent['provider'];
+  responseProgress?: string[];
   responseText: string;
   threadKey: string;
 };
@@ -86,10 +87,14 @@ export function applyAssistantTurnEvent(args: {
   }
   if (args.event.kind === 'delta') {
     activeTurn.responseText = args.event.text ?? '';
-    args.dispatchCache(createStreamingMessageAction(activeTurn.threadKey, activeTurn.clientTurnId, args.event.text ?? ''));
+    activeTurn.responseProgress = args.event.progress ?? [];
+    args.dispatchCache(createStreamingMessageAction(
+      activeTurn.threadKey, activeTurn.clientTurnId, activeTurn.responseText, activeTurn.responseProgress
+    ));
   }
   if (args.event.kind === 'failed') {
     const partialText = args.event.text ?? activeTurn.responseText;
+    const progress = args.event.progress ?? activeTurn.responseProgress ?? [];
     const uncertain = args.event.failure?.category === 'tool_result_uncertain';
     if (args.event.failure?.category) {
       args.onCapabilityFailure(args.event.provider, args.event.failure.category);
@@ -98,10 +103,11 @@ export function applyAssistantTurnEvent(args: {
       activeTurn.threadKey,
       activeTurn.clientTurnId,
       uncertain ? args.outcomeUncertainText : args.failedText,
-      partialText
+      partialText,
+      progress
     ));
     args.activeTurnRef.current = null;
-    if (!partialText.trim() && !uncertain) args.setMessageText(activeTurn.prompt);
+    if (!partialText.trim() && !progress.length && !uncertain) args.setMessageText(activeTurn.prompt);
     args.setSending(false);
   }
 }

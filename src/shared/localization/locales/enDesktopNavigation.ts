@@ -208,6 +208,7 @@ export const EN_DESKTOP_NAVIGATION_TRANSLATIONS = {
   'desktop.rightPanel.assistant.copyMessage': 'Copy message',
   'desktop.rightPanel.assistant.copied': 'Copied',
   'desktop.rightPanel.assistant.editMessage': 'Edit and resend',
+  'desktop.rightPanel.assistant.processMessages': 'Progress ({count})',
   'desktop.rightPanel.assistant.scrollToLatest': 'Scroll to latest message',
   'desktop.rightPanel.assistant.followCurrentMaterial': 'Attach the current topic or folder',
   'desktop.rightPanel.assistant.followingCurrentMaterial': 'Will attach: {title}',

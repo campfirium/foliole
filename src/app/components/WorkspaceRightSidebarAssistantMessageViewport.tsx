@@ -96,5 +96,7 @@ function AssistantTransitionEvent(props: {
 }
 
 function createScrollContentKey(messages: AssistantMessage[]) {
-  return messages.map((message) => `${message.id}:${message.state ?? 'ready'}:${message.text.length}`).join('|');
+  return messages
+    .map((message) => `${message.id}:${message.state ?? 'ready'}:${message.text.length}:${message.progress?.join('').length ?? 0}`)
+    .join('|');
 }

@@ -24,7 +24,7 @@ export interface TurnState {
   modelSelection?: import('../../lib/platform/nativeAssistantModelContract.js').NativeAssistantModelSelection;
   onEvent?: (event: NativeAssistantTurnEvent) => void;
   providerThreadId?: string;
-  text: string;
+  segments: import('./codexAppServerTurnMessages.js').TurnMessageSegment[];
   threadId: string | null;
   threadRequestId: number;
   timeout: NodeJS.Timeout;

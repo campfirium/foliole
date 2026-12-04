@@ -192,6 +192,8 @@ export interface NativeAssistantThreadMessageListArgs {
 }
 
 export interface NativeAssistantMessageResult {
+  /** Messages narrating the work of this turn, oldest first. They are not part of `text`. */
+  progress?: string[];
   text: string;
   threadId?: string;
   turnId?: string;
@@ -239,6 +241,8 @@ export interface NativeAssistantTurnEvent {
   kind: NativeAssistantTurnEventKind;
   provider: NativeAssistantProviderId;
   providerThreadId?: string;
+  /** Both `progress` and `text` are full snapshots of the turn so far. */
+  progress?: string[];
   text?: string;
   turnId?: string;
 }

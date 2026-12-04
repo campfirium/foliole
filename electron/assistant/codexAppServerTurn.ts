@@ -27,9 +27,11 @@ import { CodexAppServerTurnDiagnostics } from './codexAppServerTurnDiagnostics.j
 import {
   emitCodexAppServerTurnEvent,
   handleTurnDelta,
+  handleTurnItem,
   handleTurnStarted
 } from './codexAppServerTurnEvents.js';
 import { completeTurn, refreshTurnIdleTimeout } from './codexAppServerTurnLifecycle.js';
+import { readTurnReply } from './codexAppServerTurnMessages.js';
 import { createTurnState, type SendMessageArgs } from './codexAppServerTurnState.js';
 
 const INITIALIZE_REQUEST_ID = 0;
@@ -166,6 +168,7 @@ export class CodexAppServerSession {
       const category = mapAppServerEventError(message.params);
       if (category) this.failActiveTurn(category, true);
     } else if (message.method === 'item/agentMessage/delta') handleTurnDelta(message, turn);
+    else if (message.method === 'item/started' || message.method === 'item/completed') handleTurnItem(message, turn);
     else if (message.method === 'turn/completed') completeTurn(
       message.params,
       turn,
@@ -183,11 +186,15 @@ export class CodexAppServerSession {
       return;
     }
     const result = sendFailure('failed', category);
-    if (this.activeTurn) emitCodexAppServerTurnEvent(this.activeTurn, {
-      failure: result.failure,
-      kind: 'failed',
-      ...(this.activeTurn.text ? { text: this.activeTurn.text } : {})
-    });
+    if (this.activeTurn) {
+      const reply = readTurnReply(this.activeTurn.segments);
+      emitCodexAppServerTurnEvent(this.activeTurn, {
+        failure: result.failure,
+        kind: 'failed',
+        progress: reply.progress,
+        ...(reply.text ? { text: reply.text } : {})
+      });
+    }
     this.finishActiveTurn(result);
     if (dispose) this.dispose();
   }

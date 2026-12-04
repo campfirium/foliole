@@ -40,7 +40,7 @@ export function createTurnState(
     ...(args.modelSelection ? { modelSelection: args.modelSelection } : {}),
     ...(args.onEvent ? { onEvent: args.onEvent } : {}),
     ...(args.providerThreadId ? { providerThreadId: args.providerThreadId } : {}),
-    text: '',
+    segments: [],
     threadId: null,
     threadRequestId,
     timeout: setTimeout(onTimeout, args.timeoutMs),

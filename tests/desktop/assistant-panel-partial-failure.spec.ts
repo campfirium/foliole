@@ -35,6 +35,10 @@ test('Aide preserves streamed text without restoring the prompt after a later fa
   await expect(desktopWindow.getByText('A useful partial reply')).toBeVisible();
   await expect(desktopWindow.getByText(/could not reply|未能回复/)).toBeVisible();
   await expect(composer).toHaveValue('');
+  const processMessage = desktopWindow.getByText('Checking the notes first');
+  await expect(processMessage).toBeHidden();
+  await desktopWindow.getByText(/^(Progress \(1\)|过程（1）)$/).click();
+  await expect(processMessage).toBeVisible();
   await composer.fill('Continue after the interruption');
   await expect(desktopWindow.getByRole('button', { name: /^(Send|发送)$/ })).toBeEnabled();
 
@@ -53,6 +57,9 @@ async function installPartialFailureIpcMock(electronApp: ElectronApplication) {
   await electronApp.evaluate(({ ipcMain }, status) => {
     const runtime = globalThis as typeof globalThis & { __assistantPartialFailureRequests?: unknown[] };
     runtime.__assistantPartialFailureRequests = [];
+    // Commands the fixture does not fake go to the real handler, so the rest of the app keeps loading.
+    const require = process.getBuiltinModule('module')!.createRequire(`${process.cwd()}/package.json`);
+    const { handleInvokeRequest } = require(`${process.cwd()}/dist/electron/ipc/commands.js`);
     ipcMain.removeHandler('foliole:invoke');
     ipcMain.handle('foliole:invoke', async (event, request: {
       args?: { clientTurnId?: string };
@@ -61,7 +68,7 @@ async function installPartialFailureIpcMock(electronApp: ElectronApplication) {
       if (request.command === 'assistant_get_status') return status;
       if (request.command === 'assistant_list_thread_index') return [];
       if (request.command === 'assistant_list_thread_messages') return [];
-      if (request.command !== 'assistant_send_message') return null;
+      if (request.command !== 'assistant_send_message') return handleInvokeRequest(request, { sender: event.sender });
       runtime.__assistantPartialFailureRequests?.push(request.args ?? {});
       const clientTurnId = request.args?.clientTurnId ?? '';
       event.sender.send('foliole:assistant-turn-event', {
@@ -73,6 +80,7 @@ async function installPartialFailureIpcMock(electronApp: ElectronApplication) {
       event.sender.send('foliole:assistant-turn-event', {
         clientTurnId,
         kind: 'delta',
+        progress: ['Checking the notes first'],
         provider: 'codex-app-server',
         text: 'A useful partial reply'
       });
@@ -81,6 +89,7 @@ async function installPartialFailureIpcMock(electronApp: ElectronApplication) {
         clientTurnId,
         failure: { category: 'timeout' },
         kind: 'failed',
+        progress: ['Checking the notes first'],
         provider: 'codex-app-server',
         text: 'A useful partial reply'
       });

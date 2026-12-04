@@ -93,3 +93,27 @@ it('shows the outcome warning and does not invite a blind retry after a write in
   }));
   expect(setMessageText).not.toHaveBeenCalled();
 });
+
+it('keeps process messages and does not restore the prompt when a turn fails before any reply', () => {
+  const activeTurnRef: { current: AssistantActiveTurn | null } = {
+    current: {
+      clientTurnId: 'client-3', prompt: 'Write a report', provider: 'codex-app-server',
+      responseText: '', threadKey: 'thread-3'
+    }
+  };
+  const dispatchCache = vi.fn();
+  const setMessageText = vi.fn();
+  const emit = (event: NativeAssistantTurnEvent) => applyAssistantTurnEvent({
+    activeTurnRef, dispatchCache, event,
+    failedText: 'Generic failure', outcomeUncertainText: 'Check first.',
+    onCapabilityFailure: vi.fn(), onProviderThreadStarted: vi.fn(), setMessageText, setSending: vi.fn()
+  });
+
+  emit({ clientTurnId: 'client-3', kind: 'delta', progress: ['Looking.'], provider: 'codex-app-server', text: '' });
+  emit({ clientTurnId: 'client-3', failure: { category: 'interrupted' }, kind: 'failed', provider: 'codex-app-server' });
+
+  expect(dispatchCache).toHaveBeenLastCalledWith(expect.objectContaining({
+    message: expect.objectContaining({ progress: ['Looking.'], state: 'failed', text: 'Generic failure' })
+  }));
+  expect(setMessageText).not.toHaveBeenCalled();
+});

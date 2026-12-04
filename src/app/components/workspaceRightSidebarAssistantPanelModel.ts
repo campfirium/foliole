@@ -143,6 +143,7 @@ export function createReadyMessageAction(
     key,
     message: {
       id: pendingId,
+      ...progressField(result.message?.progress),
       role: 'assistant' as const,
       state: 'ready' as const,
       text: result.message?.text ?? ''
@@ -152,13 +153,20 @@ export function createReadyMessageAction(
   };
 }
 
-export function createFailedMessageAction(key: string, pendingId: string, text: string, partialText = '') {
+export function createFailedMessageAction(
+  key: string,
+  pendingId: string,
+  text: string,
+  partialText = '',
+  progress: string[] = []
+) {
   const partial = partialText.trim();
   return {
     key,
     message: {
       ...(partial ? { failureText: text } : {}),
       id: pendingId,
+      ...progressField(progress),
       role: 'assistant' as const,
       state: 'failed' as const,
       text: partial || text
@@ -168,11 +176,15 @@ export function createFailedMessageAction(key: string, pendingId: string, text: 
   };
 }
 
-export function createStreamingMessageAction(key: string, pendingId: string, text: string) {
+export function createStreamingMessageAction(key: string, pendingId: string, text: string, progress: string[] = []) {
   return {
     key,
-    message: { id: pendingId, role: 'assistant' as const, state: 'pending' as const, text },
+    message: { id: pendingId, ...progressField(progress), role: 'assistant' as const, state: 'pending' as const, text },
     messageId: pendingId,
     type: 'replace' as const
   };
+}
+
+function progressField(progress: string[] | undefined) {
+  return progress?.length ? { progress } : {};
 }
