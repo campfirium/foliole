@@ -1,3 +1,5 @@
+import { useState, type RefObject } from 'react';
+
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { isFsrsReviewItemNode } from '../../features/review/model/reviewItemKind';
 import { useTranslation, type Translate } from '../../shared/localization/LocalizationProvider';
@@ -6,8 +8,14 @@ import {
   inspectorListInsetClassName,
   inspectorListInsetPaddingClassName,
   inspectorListMetaClassName,
-  inspectorListTitleClassName
+  inspectorListTitleClassName,
+  shouldVirtualizeList,
+  VirtualListSurface
 } from '../../shared/ui';
+
+// QueueRow's min-h-10.
+const QUEUE_ROW_HEIGHT_PX = 40;
+const getQueueRowKey = (nodeId: string) => nodeId;
 
 export function buildDisplayQueueNodeIds(queueNodeIds: string[], currentNodeId: string | null) {
   const currentIndex = currentNodeId ? queueNodeIds.indexOf(currentNodeId) : -1;
@@ -45,6 +53,8 @@ function QueueKindIcon({ kind }: { kind: 'item' | 'topic' }) {
 
 function QueueRow(props: {
   index: number;
+  listPosition?: { position: number; size: number } | undefined;
+  onFocusRow?: ((nodeId: string) => void) | undefined;
   node: Node;
   nodeId: string;
   onSelectNode: (nodeId: string) => void;
@@ -52,7 +62,10 @@ function QueueRow(props: {
   const t = useTranslation();
   const kind = isFsrsReviewItemNode(props.node) ? 'item' : 'topic';
   return (
-    <li className={`grid min-h-10 grid-cols-[1rem_1rem_minmax(0,1fr)] items-center gap-x-1 py-1.5 hover:bg-[var(--app-inspector-list-row-hover-bg)] ${inspectorListInsetPaddingClassName}`}>
+    <li
+      {...(props.listPosition ? { 'aria-posinset': props.listPosition.position, 'aria-setsize': props.listPosition.size, role: 'listitem' } : {})}
+      onFocus={() => props.onFocusRow?.(props.nodeId)}
+      className={`grid min-h-10 grid-cols-[1rem_1rem_minmax(0,1fr)] items-center gap-x-1 py-1.5 hover:bg-[var(--app-inspector-list-row-hover-bg)] ${inspectorListInsetPaddingClassName}`}>
       <span className={`${inspectorListMetaClassName} text-left tabular-nums text-foreground/28`}>{props.index + 1}</span>
       <QueueKindIcon kind={kind} />
       <button
@@ -91,23 +104,42 @@ export function FlowSection(props: {
   nodeIds: string[];
   nodesById: Record<string, Node>;
   onSelectNode: (nodeId: string) => void;
+  scrollElementRef?: RefObject<HTMLElement | null> | undefined;
   showDivider: boolean;
 }) {
+  // The focused row stays mounted wherever a long list is scrolled.
+  const [focusedNodeId, setFocusedNodeId] = useState<string | null>(null);
   if (props.nodeIds.length === 0) {
     return null;
   }
+  // Wrappers around windowed rows hide the native list position, so the rows state it themselves.
+  const isWindowed = Boolean(props.scrollElementRef) && shouldVirtualizeList(props.nodeIds.length);
+  const renderRow = (nodeId: string, index: number) => (
+    <QueueRow
+      index={props.indexOffset + index}
+      key={nodeId}
+      listPosition={isWindowed ? { position: index + 1, size: props.nodeIds.length } : undefined}
+      node={props.nodesById[nodeId]!}
+      nodeId={nodeId}
+      onFocusRow={setFocusedNodeId}
+      onSelectNode={props.onSelectNode}
+    />
+  );
   return (
     <>
       <FlowSectionHeading heading={props.heading} showDivider={props.showDivider} />
-      {props.nodeIds.map((nodeId, index) => (
-        <QueueRow
-          index={props.indexOffset + index}
-          key={nodeId}
-          node={props.nodesById[nodeId]!}
-          nodeId={nodeId}
-          onSelectNode={props.onSelectNode}
+      {props.scrollElementRef ? (
+        <VirtualListSurface
+          accountForOffset
+          autoScroll={false}
+          estimateSize={() => QUEUE_ROW_HEIGHT_PX}
+          getItemKey={getQueueRowKey}
+          items={props.nodeIds}
+          pinnedItemKey={focusedNodeId}
+          renderItem={(nodeId, meta) => renderRow(nodeId, meta.index)}
+          scrollElementRef={props.scrollElementRef}
         />
-      ))}
+      ) : props.nodeIds.map(renderRow)}
     </>
   );
 }

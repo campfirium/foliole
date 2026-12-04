@@ -56,7 +56,7 @@ export {
 export { NodeBrowseList, type NodeBrowseListItem } from './NodeBrowseList';
 export { appSurfaceControlClassName } from './SurfaceControl';
 export { ObjectConfigPathButton, ObjectConfigPathControl } from './ObjectConfigTable';
-export { VirtualListSurface, type VirtualListRenderMeta } from './VirtualListSurface';
+export { shouldVirtualizeList, VirtualListSurface, type VirtualListRenderMeta } from './VirtualListSurface';
 export { PanelScaleSurface } from './PanelScaleSurface';
 
 // Review patterns: action hierarchy consumers for desktop review and companion review shell.

@@ -1,3 +1,5 @@
+import { useRef, type RefObject } from 'react';
+
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { useTranslation, type Translate } from '../../shared/localization/LocalizationProvider';
 import { useDemoRuntimeState } from '../../shared/platform/runtime/demoRuntime';
@@ -58,11 +60,12 @@ function FlowPanelContent(props: WorkspaceRightSidebarReviewQueuePanelProps & {
 }) {
   const displayQueueNodeIds = buildDisplayQueueNodeIds(props.flowWindow.queueNodeIds, props.currentNodeId);
   const readyIndexOffset = displayQueueNodeIds.length;
+  const listRef = useRef<HTMLOListElement>(null);
   return (
-    <ol aria-label={props.t('desktop.rightPanel.flow.items')} className="min-h-0 flex-1 overflow-y-auto py-1">
+    <ol aria-label={props.t('desktop.rightPanel.flow.items')} className="min-h-0 flex-1 overflow-y-auto py-1" ref={listRef}>
       {props.isDemo
         ? renderDemoSections(props)
-        : renderStandardSections({ ...props, displayQueueNodeIds, readyIndexOffset })}
+        : renderStandardSections({ ...props, displayQueueNodeIds, listRef, readyIndexOffset })}
     </ol>
   );
 }
@@ -83,6 +86,7 @@ function renderDemoSections(args: WorkspaceRightSidebarReviewQueuePanelProps & {
 
 function renderStandardSections(args: WorkspaceRightSidebarReviewQueuePanelProps & {
   displayQueueNodeIds: string[];
+  listRef: RefObject<HTMLOListElement | null>;
   readyIndexOffset: number;
   t: Translate;
 }) {
@@ -93,6 +97,7 @@ function renderStandardSections(args: WorkspaceRightSidebarReviewQueuePanelProps
         nodeIds={args.displayQueueNodeIds}
         nodesById={args.nodesById}
         onSelectNode={args.onSelectNode}
+        scrollElementRef={args.listRef}
         showDivider={false}
       />
       <FlowSection
