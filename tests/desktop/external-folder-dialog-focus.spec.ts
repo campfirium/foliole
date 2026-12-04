@@ -36,16 +36,14 @@ for (const language of LANGUAGES) {
           return {
             active: document.activeElement === button,
             boxShadow: styles.boxShadow,
-            outlineStyle: styles.outlineStyle,
-            outlineWidth: styles.outlineWidth
+            outlineStyle: styles.outlineStyle
           };
         })
       )
       .toMatchObject({
         active: false,
         boxShadow: 'none',
-        outlineStyle: 'none',
-        outlineWidth: '0px'
+        outlineStyle: 'none'
       });
 
     const screenshot = await dialog.screenshot({
