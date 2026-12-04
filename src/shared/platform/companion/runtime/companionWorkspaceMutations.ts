@@ -7,13 +7,12 @@ import type { ReviewSessionMode } from '../../../../features/review/model/review
 import { buildWorkspaceMetadataMutation, type WorkspaceMetadataCommand, type WorkspaceMetadataEdit } from '../../../../store/workspaceNodeMetadataMutation';
 import { maintainWorkspaceSnapshotSequentialReading } from '../../../../store/workspaceSnapshotSequentialReading';
 import type { ReviewSessionState } from '../../../../store/workspaceStoreTypes';
-import { loadIosCompanionWorkspaceSnapshot } from '../sync/workspace-state/iosCompanionWorkspaceSnapshotStore';
 
 import { runCompanionHistoryMutation } from './companionFlowHistory';
 import { commitCompanionNodeHistoryWithDb, createCompanionMetadataVersion, createCompanionMetadataVersions } from './companionNodeHistory';
 import { restoreCompanionBatchFromTrash } from './companionWorkspaceBatchRestore';
-import { deriveCompanionTrashWriteOrder, deriveCompanionWriteNodeOrder } from './companionWriteNodeOrder';
-import { companionWriteNodeOrder, loadCompanionWriteNodes } from './companionWriteNodes';
+import { deriveCompanionBoundedWriteOrder } from './companionWriteNodeOrder';
+import { loadCompanionWriteNodes } from './companionWriteNodes';
 import { iosCompanionHostName } from './iosCompanionMutationState';
 
 export function mutateCompanionWorkspace(command: WorkspaceMetadataCommand, flow?: { session: ReviewSessionState; mode: ReviewSessionMode }) {
@@ -31,17 +30,13 @@ export function mutateCompanionWorkspace(command: WorkspaceMetadataCommand, flow
       ? await ensureSyncSpecialRootNodes(db, [{ nodeId: VIRTUAL_ROOT_NODE_ID, referencedAt: now }]) : [];
     const host = await iosCompanionHostName(db);
     // A single-node write reads only the nodes it consumes; a metadata edit never reads their attachments.
-    const narrowNodes = await loadNarrowWriteNodes(db, command, host);
-    const snapshot = narrowNodes ? null : await loadIosCompanionWorkspaceSnapshot(db);
-    if (!narrowNodes && !snapshot) throw new Error('workspace_unavailable');
-    const nodes = narrowNodes ?? snapshot!.nodesById;
+    const nodes = await loadNarrowWriteNodes(db, command, host);
+    if (!nodes) throw new Error('workspace_node_unavailable');
     const mutation = buildWorkspaceMetadataMutation(command, nodes, now);
     const after = { ...nodes, ...Object.fromEntries(mutation.nodes.map(node => [node.id, node])) };
     // The narrow read holds every Sequential Reading source in reach and what maintaining it consumes.
     const readings = command.type === 'rename' ? [] : maintainWorkspaceSnapshotSequentialReading({ before: nodes, after,
-      changedNodeIds: [command.nodeId], nodeOrder: snapshot ? await deriveCompanionWriteNodeOrder(db, snapshot, after)
-        : command.type === 'delete' ? await deriveCompanionTrashWriteOrder(db, nodes, after, [command.nodeId])
-          : [...new Set([...companionWriteNodeOrder(nodes), command.nodeId])], now });
+      changedNodeIds: [command.nodeId], nodeOrder: await deriveCompanionBoundedWriteOrder(db, nodes, after, [command.nodeId]), now });
     for (const change of readings) if (after[change.nodeId]) after[change.nodeId] = { ...after[change.nodeId]!, reading: change.afterReading };
     const sessions = flow ? { beforeSession: flow.session, afterSession: flow.session } : undefined;
     const records = await createCompanionMetadataVersions(db, mutation.nodes, host);
@@ -51,8 +46,8 @@ export function mutateCompanionWorkspace(command: WorkspaceMetadataCommand, flow
       readingNodeIds: readings.map(change => change.nodeId) };
     return command.nodeId;
   }, () => ({ kind: 'nodes', nodeIds: changed.nodeIds, structure: true,
-    // The write names every node and Sequential Reading change it made, even after a whole-library read,
-    // so the refresh merges them as well and only falls back when the merge cannot be proven.
+    // The write names every node and Sequential Reading change it made,
+    // so the refresh merges them and only falls back when the merge cannot be proven.
     ...(command.type === 'delete' ? { trash: true } : { metadata: true }),
     ...(changed.readingNodeIds.length ? { readingNodeIds: changed.readingNodeIds } : {}) }));
 }
@@ -66,12 +61,11 @@ function loadNarrowWriteNodes(db: DbPort, command: Exclude<WorkspaceMetadataEdit
     // so the creation only needs to know that the id is free.
     case 'create-dive': case 'create-index':
       return loadCompanionWriteNodes(db, [], { host, attachments: false, sequentialReading: true, pathIds: [command.nodeId] });
-    // A move or a shelve changes only the node itself; its subtree is probed, never read.
+    // A move or a shelve changes only the node itself; its subtree is probed and read only when Sequential Reading consumes it.
     case 'move': return loadCompanionWriteNodes(db, [], { host, attachments: false, sequentialReading: true, keptIds: [command.nodeId], pathIds: [command.parentNodeId] });
     case 'shelve': case 'unshelve': return loadCompanionWriteNodes(db, [], { host, attachments: false, sequentialReading: true, keptIds: [command.nodeId] });
     case 'delete':
-      return loadCompanionWriteNodes(db, [command.nodeId], { host, attachments: false, sequentialReading: true, topicSources: true });
-    default: return null;
+      return loadCompanionWriteNodes(db, [command.nodeId], { host, attachments: false, sequentialReading: true });
   }
 }
 

@@ -5,7 +5,7 @@ import type { DbPort } from '../../../../../lib/core/sync/dbPort';
 import { maintainWorkspaceSnapshotSequentialReading } from '../../../../store/workspaceSnapshotSequentialReading';
 import { loadIosCompanionWorkspaceSnapshot } from '../sync/workspace-state/iosCompanionWorkspaceSnapshotStore';
 
-import { deriveCompanionTrashWriteOrder, deriveCompanionWriteNodeOrder } from './companionWriteNodeOrder';
+import { deriveCompanionBoundedWriteOrder, deriveCompanionWriteNodeOrder } from './companionWriteNodeOrder';
 import { companionWriteNodeOrder, loadCompanionWriteNodes } from './companionWriteNodes';
 import { iosCompanionHostName } from './iosCompanionMutationState';
 
@@ -14,7 +14,7 @@ type Nodes = Record<string, WorkspaceNodeSnapshot>;
 /** Reads the nodes a batch Trash move or restore consumes, falling back to the complete read when the narrow read cannot serve it. */
 export async function loadCompanionBatchTrashNodes(db: DbPort, rootIds: readonly string[], host?: string,
   pathIds: readonly string[] = []) {
-  const narrow = await loadCompanionWriteNodes(db, rootIds, { host, attachments: false, sequentialReading: true, topicSources: true, pathIds });
+  const narrow = await loadCompanionWriteNodes(db, rootIds, { host, attachments: false, sequentialReading: true, pathIds });
   const snapshot = narrow ? null : await loadIosCompanionWorkspaceSnapshot(db);
   // The narrow read holds every Sequential Reading source in reach and what maintaining it consumes.
   return { nodes: narrow ?? snapshot?.nodesById ?? {}, snapshot,
@@ -48,6 +48,6 @@ export async function maintainCompanionBatchTrashReading(db: DbPort,
   changedNodeIds: string[], now: string) {
   if (!context.nodeOrder || !changedNodeIds.length) return [];
   const nodeOrder = context.snapshot ? await deriveCompanionWriteNodeOrder(db, context.snapshot, after)
-    : await deriveCompanionTrashWriteOrder(db, context.nodes, after, changedNodeIds);
+    : await deriveCompanionBoundedWriteOrder(db, context.nodes, after, changedNodeIds);
   return maintainWorkspaceSnapshotSequentialReading({ before: context.nodes, after, changedNodeIds, nodeOrder, now });
 }

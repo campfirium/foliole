@@ -2,13 +2,12 @@ import { loadCompanionWorkspaceNodeFromDb } from '../../../../../lib/core/databa
 import type { WorkspaceRelatedReading } from '../../../../store/workspaceNodeMetadataHistory';
 import { buildWorkspaceMetadataMutation } from '../../../../store/workspaceNodeMetadataMutation';
 import { maintainWorkspaceSnapshotSequentialReading } from '../../../../store/workspaceSnapshotSequentialReading';
-import { loadIosCompanionWorkspaceSnapshot } from '../sync/workspace-state/iosCompanionWorkspaceSnapshotStore';
 
 import { runCompanionHistoryMutation } from './companionFlowHistory';
 import { commitCompanionNodeHistoryWithDb, createCompanionMetadataVersions } from './companionNodeHistory';
 import type { CompanionBatchTarget } from './companionWorkspaceBatchTrash';
-import { deriveCompanionWriteNodeOrder } from './companionWriteNodeOrder';
-import { companionWriteNodeOrder, loadCompanionWriteNodes } from './companionWriteNodes';
+import { deriveCompanionBoundedWriteOrder } from './companionWriteNodeOrder';
+import { loadCompanionWriteNodes } from './companionWriteNodes';
 import { iosCompanionHostName } from './iosCompanionMutationState';
 
 export const companionRelearnHistoryTitle = 'Relearn';
@@ -19,10 +18,9 @@ export function unshelveCompanionBatch(targets: readonly CompanionBatchTarget[])
   return runCompanionHistoryMutation(async db => {
     const host = await iosCompanionHostName(db);
     const ids = targets.map(target => target.id);
-    const narrow = await loadCompanionWriteNodes(db, [], { host, attachments: false, sequentialReading: true, keptIds: ids });
-    const snapshot = narrow ? null : await loadIosCompanionWorkspaceSnapshot(db);
-    if (!narrow && !snapshot) throw new Error('workspace_unavailable');
-    const before = narrow ?? snapshot!.nodesById;
+    const before = await loadCompanionWriteNodes(db, [], { host, attachments: false, sequentialReading: true, keptIds: ids });
+    // The read is null only when a selected node is gone.
+    if (!before) throw new Error('workspace_batch_selection_changed');
     if (targets.some(({ id, version }) => before[id]?.currentVersionId !== version)) throw new Error('workspace_batch_selection_changed');
     const now = new Date().toISOString();
     let after = before;
@@ -35,7 +33,7 @@ export function unshelveCompanionBatch(targets: readonly CompanionBatchTarget[])
     }
     if (!changed.length) return [];
     const readings = maintainWorkspaceSnapshotSequentialReading({ before, after, changedNodeIds: changed,
-      nodeOrder: snapshot ? await deriveCompanionWriteNodeOrder(db, snapshot, after) : companionWriteNodeOrder(before), now });
+      nodeOrder: await deriveCompanionBoundedWriteOrder(db, before, after, changed), now });
     const records = await createCompanionMetadataVersions(db, changed.map(id => after[id]!), host);
     await commitCompanionNodeHistoryWithDb(db, records, 'unshelve', 'local_mutation', null, readings, undefined, host);
     readingNodeIds = readings.map(change => change.nodeId);

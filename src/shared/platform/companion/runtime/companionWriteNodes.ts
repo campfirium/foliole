@@ -37,19 +37,14 @@ async function loadSubtreesAndAncestors(db: DbPort, rootIds: readonly string[], 
   return { nodes, probed: rows.some(row => Number(row.probed) === 1) };
 }
 
-/**
- * The enabled Sequential Reading folders on the ancestor chains of `ids` (each id included), or null when an enabled
- * topic is on a chain and the caller cannot derive the order a topic source plans from (`topicSources`).
- */
-function enabledSourceFolders(nodes: WriteNodes, ids: readonly string[], topicSources: boolean) {
+/** The enabled Sequential Reading folders on the ancestor chains of `ids` (each id included). */
+function enabledSourceFolders(nodes: WriteNodes, ids: readonly string[]) {
   const sources = new Set<string>();
   for (const id of ids) {
     const visited = new Set<string>();
     for (let node = nodes[id]; node && !visited.has(node.id); node = node.parentNodeId ? nodes[node.parentNodeId] : undefined) {
       visited.add(node.id);
-      if (node.sequentialReadingEnabled !== true) continue;
-      if (node.kind === 'topic' && !topicSources) return null;
-      if (isSequentialReadingSourceFolder(node)) sources.add(node.id);
+      if (node.sequentialReadingEnabled === true && isSequentialReadingSourceFolder(node)) sources.add(node.id);
     }
   }
   return [...sources];
@@ -79,12 +74,12 @@ export function companionTopicSourceIds(nodes: WriteNodes, ids: readonly string[
  * With `sequentialReading`, it also reads what maintaining an enabled Sequential Reading folder on those chains needs:
  * the folder's children, whose order is the folder's own, and the subtree of each child topic that is done or dismissed,
  * which still holds the folder's slot while an item below it can be read, including a child that is above a changed node. A shelved child never holds the slot.
- * With `topicSources`, an enabled topic source of a root is read with its whole subtree instead of returning null;
- * the caller must then plan from `deriveCompanionTrashWriteOrder`.
- * Returns null when the caller needs the whole library.
+ * It also reads the whole subtree of each enabled topic source in reach, together with the kept subtrees, because
+ * such a source orders every topic below it; the caller must plan from `deriveCompanionBoundedWriteOrder`.
+ * Returns null when a root is missing.
  */
 export async function loadCompanionWriteNodes(db: DbPort, rootIds: readonly string[],
-  options: { sequentialReading: boolean; topicSources?: boolean; pathIds?: readonly (string | null)[];
+  options: { sequentialReading: boolean; pathIds?: readonly (string | null)[];
     keptIds?: readonly string[] } & ProjectionOptions): Promise<WriteNodes | null> {
   // A kept subtree is read only when Sequential Reading maintenance may consume it: an enabled source or a
   // locked item inside it. The probe and the read are one statement; a probed subtree is read with the roots.
@@ -93,14 +88,17 @@ export async function loadCompanionWriteNodes(db: DbPort, rootIds: readonly stri
   const read = await loadSubtreesAndAncestors(db, rootIds, [...rootIds, ...paths], options,
     options.sequentialReading ? keptIds : []);
   const { nodes, probed } = read;
-  const roots = probed ? [...rootIds, ...keptIds] : rootIds;
-  const kept = probed ? [] : keptIds;
-  if ([...roots, ...kept].some(id => !nodes[id])) return null;
+  if ([...rootIds, ...keptIds].some(id => !nodes[id])) return null;
   if (!options.sequentialReading) return nodes;
-  const sources = enabledSourceFolders(nodes, [...rootIds, ...paths], options.topicSources === true);
-  if (!sources) return null;
-  const topics = options.topicSources ? companionTopicSourceIds(nodes, rootIds).filter(id => !rootIds.includes(id)) : [];
-  const sourced = topics.length ? (await loadSubtreesAndAncestors(db, topics, [], options)).nodes : {};
+  const reached = [...rootIds, ...paths];
+  const topics = companionTopicSourceIds(nodes, reached).filter(id => !rootIds.includes(id));
+  // A topic source in reach may gain, lose or reorder anything a kept subtree holds.
+  const carried = probed || topics.length > 0;
+  const unreadSources = topics.length ? [...topics, ...(probed ? [] : keptIds)] : [];
+  const sourced = unreadSources.length ? (await loadSubtreesAndAncestors(db, unreadSources, [], options)).nodes : {};
+  const roots = carried ? [...rootIds, ...keptIds] : rootIds;
+  const kept = carried ? [] : keptIds;
+  const sources = enabledSourceFolders(nodes, reached);
   if (!sources.length) return { ...sourced, ...nodes };
   // The content projection of the sources also projects their children.
   const children: WriteNodes = await loadCompanionContentProjection(db, sources, false, options.host, options.attachments ?? true);

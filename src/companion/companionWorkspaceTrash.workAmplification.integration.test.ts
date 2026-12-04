@@ -223,9 +223,6 @@ it('moves an item under a Sequential Reading topic to Trash without reading the 
   await refreshCompanionWorkspaceAfterMutation(null);
   reads.fullSnapshots = 0;
   reads.orderDerivations = 0;
-  const owner = getIosCompanionDatabaseOwner();
-  // Other writes cannot derive the order a topic source plans from, so they still read the whole library.
-  expect(await owner.readSnapshot(db => loadCompanionWriteNodes(db, ['s1x'], { sequentialReading: true }))).toBeNull();
   await mutateCompanionWorkspace({ type: 'delete', nodeId: 's1x' });
   await expectCompleteReread(await refreshCompanionWorkspaceAfterMutation());
 });
