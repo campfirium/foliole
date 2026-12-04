@@ -86,8 +86,6 @@
   "companion.topicBody.loading.detail": "Mantenga este dispositivo conectado al escritorio.",
   "companion.topicBody.error.title": "No se pudo cargar el cuerpo del tema.",
   "companion.topicBody.error.detail": "Vuelva a conectar este dispositivo al escritorio para volver a intentarlo.",
-  "companion.topicBody.empty.title": "Este tema está vacío.",
-  "companion.topicBody.empty.detail": "No hay texto del cuerpo para mostrar.",
   "companion.tabs.browse": "Explorar",
   "companion.tabs.learn": "Flow",
   "companion.tabs.search": "Buscar",

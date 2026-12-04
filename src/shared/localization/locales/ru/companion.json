@@ -86,8 +86,6 @@
   "companion.topicBody.loading.detail": "Держите это устройство подключенным к рабочему столу.",
   "companion.topicBody.error.title": "Не удалось загрузить тело темы.",
   "companion.topicBody.error.detail": "Повторно подключите это устройство к рабочему столу, чтобы повторить попытку.",
-  "companion.topicBody.empty.title": "Эта тема пуста.",
-  "companion.topicBody.empty.detail": "Нет основного текста для отображения.",
   "companion.tabs.browse": "Обзор",
   "companion.tabs.learn": "Flow",
   "companion.tabs.search": "Поиск",

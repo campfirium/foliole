@@ -147,8 +147,6 @@ export const EN_COMPANION_TRANSLATIONS = {
   'companion.topicBody.loading.detail': 'Keep this device connected to desktop.',
   'companion.topicBody.error.title': 'Topic body could not be loaded.',
   'companion.topicBody.error.detail': 'Reconnect this device to desktop to retry.',
-  'companion.topicBody.empty.title': 'This topic is empty.',
-  'companion.topicBody.empty.detail': 'There is no body text to show.',
   'companion.tabs.browse': 'Browse',
   'companion.tabs.learn': 'Flow',
   'companion.tabs.search': 'Search',

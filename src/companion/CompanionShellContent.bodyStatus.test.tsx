@@ -78,10 +78,10 @@ describe('CompanionShellContent body status', () => {
     expect(screen.queryByRole('button', { name: /Next topic/ })).not.toBeInTheDocument();
   });
 
-  it('shows an empty state when the selected topic has no body', () => {
+  it('shows only the title of a topic with no body', () => {
     renderSurface('empty', 'Empty topic');
-    expect(screen.getByText('This topic is empty.')).toBeInTheDocument();
-    expect(screen.queryByText('Waiting for topic body.')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Empty topic' })).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('shows a retryable failed state when body blob sync fails validation', () => {

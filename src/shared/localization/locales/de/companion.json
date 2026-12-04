@@ -86,8 +86,6 @@
   "companion.topicBody.loading.detail": "Lassen Sie dieses Gerät mit dem Desktop verbunden.",
   "companion.topicBody.error.title": "Thementext konnte nicht geladen werden.",
   "companion.topicBody.error.detail": "Verbinden Sie dieses Gerät erneut mit dem Desktop, um es erneut zu versuchen.",
-  "companion.topicBody.empty.title": "Dieses Thema ist leer.",
-  "companion.topicBody.empty.detail": "Es ist kein anzuzeigender Textkörper vorhanden.",
   "companion.tabs.browse": "Durchsuchen",
   "companion.tabs.learn": "Flow",
   "companion.tabs.search": "Suchen",
