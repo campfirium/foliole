@@ -19,6 +19,7 @@ import { EXTERNAL_SEARCH_QUEUE_SCHEMA } from './externalSearchQueueSchema.js';
 import { FOREGROUND_TIME_SCHEMA } from './foregroundTimeSchema.js';
 import { FRAMED_SYNC_DIGEST_SCHEMA } from './framedSyncDigestSchema.js';
 import { FRAMED_SYNC_INVENTORY_SCHEMA } from './framedSyncInventorySchema.js';
+import { IMPORT_LOOKUP_INDEX_SCHEMA } from './importLookupIndexes.js';
 import { KEEP_IMPORT_SCHEMA_STATEMENTS } from './keepImportSchemaStatements.js';
 import { LEGACY_BODY_MIGRATION_SCHEMA } from './legacyBodyMigrationSchema.js';
 import { isLegacyOrderingSchema } from './legacyStorageRetirementMigration.js';
@@ -85,5 +86,6 @@ export const DESKTOP_FRESH_SCHEMA_STATEMENTS = [
 
   ...FRAMED_SYNC_INVENTORY_SCHEMA,
   ...FRAMED_SYNC_DIGEST_SCHEMA,
-  ...DESKTOP_LOCAL_DERIVED_INDEX_SCHEMA
+  ...DESKTOP_LOCAL_DERIVED_INDEX_SCHEMA,
+  ...IMPORT_LOOKUP_INDEX_SCHEMA
 ].filter((statement) => !isRetiredAttachmentSchema(statement) && !isLegacyOrderingSchema(statement) && !isRetiredSyncSchema(statement));

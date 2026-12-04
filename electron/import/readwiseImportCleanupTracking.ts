@@ -20,19 +20,14 @@ export function clearReadwiseTracking(input: { deletedNodeIds: string[]; detache
   );
   const deleteKeepImport = connection.sqlite.prepare('DELETE FROM keep_import_items WHERE last_node_id = ?');
   const deleteTrackingOnlyCache = connection.sqlite.prepare(
-    `DELETE FROM keep_import_item_cache WHERE EXISTS (
-       SELECT 1 FROM keep_import_items AS item
-       WHERE item.rule_id = keep_import_item_cache.rule_id
-         AND item.source_path = keep_import_item_cache.source_path
-         AND item.rule_id = ? AND item.last_node_id IS NULL
+    `DELETE FROM keep_import_item_cache WHERE (rule_id, source_path) IN (
+       SELECT rule_id, source_path FROM keep_import_items
+       WHERE rule_id = ? AND last_node_id IS NULL
      )`
   );
   const deleteDetachedCache = connection.sqlite.prepare(
-    `DELETE FROM keep_import_item_cache WHERE EXISTS (
-       SELECT 1 FROM keep_import_items AS item
-       WHERE item.rule_id = keep_import_item_cache.rule_id
-         AND item.source_path = keep_import_item_cache.source_path
-         AND item.last_node_id = ?
+    `DELETE FROM keep_import_item_cache WHERE (rule_id, source_path) IN (
+       SELECT rule_id, source_path FROM keep_import_items WHERE last_node_id = ?
      )`
   );
   const deleteImportRuns = connection.sqlite.prepare('DELETE FROM import_runs WHERE node_id = ?');

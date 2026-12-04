@@ -18,6 +18,7 @@ import { INVALIDATE_ALL_SYNC_DIGESTS, INVALIDATE_UNREADY_SYNC_DIGESTS, migrateFr
 import { migrateFramedSyncInventoryLookups } from './framedSyncInventoryLookupMigration.js';
 import { reinstallNodeHistoryInventoryUpdates } from './framedSyncInventorySchema.js';
 import { migrateFsrs7 } from './fsrs7Migration.js';
+import { migrateImportLookupIndexes } from './importLookupIndexes.js';
 import { migrateIndependentImportHistoryInventory } from './independentImportHistoryInventoryMigration.js';
 import { migrateIndependentTopicAlternatives } from './independentTopicAlternativesMigration.js';
 import { migrateInitialReviewSchedule } from './initialReviewScheduleMigration.js';
@@ -120,5 +121,6 @@ export const SYNC_MODEL_SCHEMA_MIGRATIONS: NumberedSchemaMigration[] = [
   { version: 207, migrate: migrateManagedExternalFolderRecords },
   { version: 208, migrate: migrateExternalSearchQueue },
   { version: 209, migrate: migrateExternalDocumentReadIndexes },
-  { version: 210, migrate: migrateStoredSourceSearchRetirement }
+  { version: 210, migrate: migrateStoredSourceSearchRetirement },
+  { version: 211, migrate: migrateImportLookupIndexes }
 ];
