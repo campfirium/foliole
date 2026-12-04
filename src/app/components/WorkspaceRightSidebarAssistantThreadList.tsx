@@ -47,14 +47,14 @@ function AssistantHistoryRow({ record, list }: { record: NativeAssistantThreadIn
   return (
     <li
       className={cn(
-        'group/history-row relative isolate flex min-w-0 items-start gap-2 px-inspector-list-inset py-2',
+        'group/history-row relative isolate min-w-0 px-inspector-list-inset py-2.5',
         rowHighlightClassName,
         active
           ? 'before:bg-[color-mix(in_srgb,var(--app-surface)_92%,rgb(var(--role-accent-rgb))_8%)]'
           : 'hover:before:bg-[color-mix(in_srgb,var(--app-surface)_97%,rgb(var(--role-ink-rgb))_3%)]'
       )}
     >
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0">
         <button
           aria-current={active || undefined}
           className="block w-full min-w-0 rounded-sm text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -85,11 +85,20 @@ function AssistantHistoryRow({ record, list }: { record: NativeAssistantThreadIn
         </div>
       </div>
       <AppIconButton
-        className="pointer-events-none opacity-0 transition-opacity group-hover/history-row:pointer-events-auto group-hover/history-row:opacity-60 focus-visible:pointer-events-auto focus-visible:opacity-100"
+        className={cn(
+          'pointer-events-none absolute bottom-1.5 right-2.5 size-7 text-foreground/50 opacity-0 transition-opacity group-hover/history-row:pointer-events-auto group-hover/history-row:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100',
+          active
+            ? 'bg-[color-mix(in_srgb,var(--app-surface)_92%,rgb(var(--role-accent-rgb))_8%)]'
+            : 'bg-[color-mix(in_srgb,var(--app-surface)_97%,rgb(var(--role-ink-rgb))_3%)]'
+        )}
         disabled={list.removingThreadId === record.providerThreadId}
         icon={<Trash2 aria-hidden className="size-3.5" strokeWidth={1.8} />}
         label={t('desktop.rightPanel.assistant.removeThread')}
         onClick={() => list.onRemoveRecord(record)}
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-inspector-list-inset bottom-0 h-px bg-divider group-last/history-row:hidden"
       />
     </li>
   );

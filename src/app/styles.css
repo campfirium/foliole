@@ -629,6 +629,7 @@ b {
   background: var(--role-sidebar-bg);
   --app-surface: var(--role-sidebar-bg);
   --app-divider-mix-target: var(--role-sidebar-line-mix, var(--role-line-mix));
+  --app-divider-subtle: color-mix(in oklab, var(--app-surface) var(--role-line-subtle-weight), var(--app-divider-mix-target));
   --app-inspector-section-bg: var(--role-sidebar-panel-bg);
   --app-inspector-section-elevated-bg: var(--role-sidebar-panel-raised-bg);
   --app-scrollbar-thumb-color: var(--role-sidebar-scrollbar);

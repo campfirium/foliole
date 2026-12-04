@@ -55,6 +55,7 @@ export function AssistantPanelToolbar(props: {
           />
         </div>
       </div>
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-inspector-list-inset bottom-0 h-px bg-divider" />
     </header>
   );
 }
