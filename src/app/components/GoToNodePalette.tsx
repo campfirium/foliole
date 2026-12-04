@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import type { WorkspaceListNode } from '../../features/nodes/model/workspaceListNode';
-import { useTranslation } from '../../shared/localization/LocalizationProvider';
+import { useLocalization, useTranslation } from '../../shared/localization/LocalizationProvider';
 import {
   appFloatingEmptyStateClassName,
   appFloatingItemClassName,
@@ -13,7 +13,7 @@ import {
 import { FloatingPaletteInput } from './FloatingPaletteInput';
 import { useFloatingDialogFocusTrap } from './useFloatingDialogFocusTrap';
 import { useFloatingPaletteEscape } from './useFloatingPaletteEscape';
-import { buildNodeSearchResults } from './workspaceNodeSearch';
+import { buildNodeSearchIndex, rankNodeSearchIndex, type WorkspaceNodeSearchResult } from './workspaceNodeSearch';
 
 interface GoToNodePaletteProps {
   dialogLabel?: string;
@@ -97,7 +97,7 @@ function renderGoToNodeDialog(args: {
   openActiveNode: () => void;
   placeholder: string;
   query: string;
-  results: ReturnType<typeof buildNodeSearchResults>;
+  results: WorkspaceNodeSearchResult[];
   focusTrap: ReturnType<typeof useFloatingDialogFocusTrap>;
   setActiveIndex: (update: (current: number) => number) => void;
   setQuery: (value: string) => void;
@@ -147,16 +147,14 @@ function useGoToNodePaletteState(
 ) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  const { locale } = useLocalization();
+  const searchIndex = useMemo(
+    () => buildNodeSearchIndex(args.nodeOrder, args.nodesById, args.trashedNodeIds, { locale }),
+    [args.nodeOrder, args.nodesById, args.trashedNodeIds, locale]
+  );
   const results = useMemo(
-    () =>
-      buildNodeSearchResults(
-        args.nodeOrder,
-        args.nodesById,
-        args.recentNodeIds,
-        args.trashedNodeIds,
-        query
-      ),
-    [args.nodeOrder, args.nodesById, args.recentNodeIds, args.trashedNodeIds, query]
+    () => rankNodeSearchIndex(searchIndex, args.recentNodeIds, query),
+    [searchIndex, args.recentNodeIds, query]
   );
 
   useEffect(() => {
@@ -193,7 +191,7 @@ function GoToNodeResults({
   noResultsLabel: string;
   onSelectNode: (nodeId: string) => void;
   query: string;
-  results: ReturnType<typeof buildNodeSearchResults>;
+  results: WorkspaceNodeSearchResult[];
 }) {
   const t = useTranslation();
 
