@@ -168,11 +168,15 @@ function upsertExternalDocument(
   recordExternalDocumentSync(driver, { contentHash: syncContentHash, hostName, documentId, updatedAt: indexedAt });
 }
 
-export function loadPresentExternalDocumentPaths(folderId: string) {
-  return openDatabaseConnection().driver.queryAll<{ relative_path: string }>(
-    'SELECT relative_path FROM external_documents WHERE folder_id = ? AND is_present = 1',
+/** What a scan compares files against; documents already recorded as deleted are left out. */
+export function loadPresentExternalDocumentStates(folderId: string) {
+  return openDatabaseConnection().driver.queryAll<{
+    relative_path: string; source_modified_ms: number; source_size_bytes: number;
+  }>(
+    `SELECT relative_path, source_modified_ms, source_size_bytes FROM external_documents
+     WHERE folder_id = ? AND is_present = 1`,
     [folderId]
-  ).map((row) => row.relative_path);
+  ).map((row) => ({ modifiedMs: row.source_modified_ms, relativePath: row.relative_path, sizeBytes: row.source_size_bytes }));
 }
 
 export function markExternalDocumentsMissing(missing: MissingExternalDocument[], folderId: string, missingAt: string) {

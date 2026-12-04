@@ -9,7 +9,6 @@ const mocks = vi.hoisted(() => ({
     status: 'error';
   } => ({ status: 'not_required' })),
   readLocalFile: vi.fn(async (filePath: string) => ({ absolutePath: filePath, status: 'ready' })),
-  recordOpenedExternalDocument: vi.fn(),
   showOpenDialog: vi.fn()
 }));
 
@@ -18,10 +17,6 @@ vi.mock('electron', () => ({
     on: vi.fn()
   },
   dialog: { showOpenDialog: mocks.showOpenDialog }
-}));
-
-vi.mock('./database/externalOpenedDocuments.js', () => ({
-  recordOpenedExternalDocument: mocks.recordOpenedExternalDocument
 }));
 
 vi.mock('./database/localFiles.js', () => ({
@@ -80,7 +75,6 @@ it('sends OS-opened files outside external search folders through the opened fil
       sourceKind: 'local_file'
     });
   });
-  expect(mocks.recordOpenedExternalDocument).not.toHaveBeenCalled();
 });
 
 it('authorizes a path immediately before a ready window can flush it', () => {
@@ -130,7 +124,6 @@ it('selects a local file and sends it through the installed open lifecycle', asy
 });
 
 it('sends OS-opened files inside external search folders through the editable local file path', async () => {
-  mocks.recordOpenedExternalDocument.mockResolvedValue({ absolute_path: '/library/read.md', folder_id: 'folder-1' });
   const lifecycle = installExternalDocumentFileOpenLifecycle();
   const window = {
     isDestroyed: () => false,
@@ -147,5 +140,4 @@ it('sends OS-opened files inside external search folders through the editable lo
     });
   });
   expect(mocks.readLocalFile).toHaveBeenCalledWith(path.resolve('/library/read.md'));
-  expect(mocks.recordOpenedExternalDocument).not.toHaveBeenCalled();
 });

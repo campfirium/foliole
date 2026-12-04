@@ -22,7 +22,6 @@ import { processSearchIndexInvalidations } from '../../lib/core/database/searchI
 import { rebuildWorkspaceSearchIndexes } from '../../lib/core/database/workspaceSearchIndex.js';
 
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
-import { closeExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
 import { initializeDatabase } from './migrate.js';
 import { restoreNodes, softDeleteNodes, upsertNodeSnapshot } from './nodeMutations.js';
 import { searchWorkspace } from './workspaceSearch.js';
@@ -36,7 +35,6 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { recursive: true, force: true });
 });

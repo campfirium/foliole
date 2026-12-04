@@ -3,11 +3,6 @@ import type { NativeExternalSearchPreview } from '../../lib/platform/nativeStora
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { OPENED_EXTERNAL_DOCUMENTS_FOLDER_ID, OPENED_EXTERNAL_DOCUMENTS_FOLDER_PATH } from '../database/externalOpenedDocumentConstants.js';
 import {
-  recordOpenedExternalDocument,
-  refreshOpenedExternalDocumentRows
-} from '../database/externalOpenedDocuments.js';
-import { pruneExternalSearchCache } from '../database/externalSearchCacheMaintenance.js';
-import {
   loadExternalSearchBrowseEntries,
   loadExternalSearchPreview
 } from '../database/externalSearchCacheRead.js';
@@ -113,13 +108,11 @@ export function handleExternalSearchStorageCommand(command: string, args: Record
     return Boolean(loadDesktopSyncGroup());
   }
   if (command === NATIVE_COMMANDS.loadExternalSearchFolders) {
-    return refreshOpenedExternalDocumentRows().then(() => appendManagedExternalSearchFolders(loadExternalSearchFolders()));
+    return appendManagedExternalSearchFolders(loadExternalSearchFolders());
   }
   if (command === NATIVE_COMMANDS.saveExternalSearchFolders) {
     const folders = Array.isArray(args.folders) ? args.folders : [];
     const savedFolders = saveExternalSearchFolders(folders as Parameters<typeof saveExternalSearchFolders>[0]);
-    // The cache also indexes opened local files, which are not a saved folder.
-    pruneExternalSearchCache([...savedFolders.map((folder) => folder.id), OPENED_EXTERNAL_DOCUMENTS_FOLDER_ID]);
     notifyExternalSearchFoldersChanged();
     return appendManagedExternalSearchFolders(savedFolders);
   }
@@ -158,9 +151,6 @@ export function handleExternalSearchStorageCommand(command: string, args: Record
       asString(args.absolute_path, 'absolute_path'),
       sourceKind === 'external_document' || sourceKind === 'local_file' ? sourceKind : undefined
     );
-  }
-  if (command === NATIVE_COMMANDS.openExternalDocumentFile) {
-    return recordOpenedExternalDocument(asString(args.path, 'path'));
   }
   return undefined;
 }

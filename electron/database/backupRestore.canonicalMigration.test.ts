@@ -1,5 +1,6 @@
 // @vitest-environment node
 
+
 import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
@@ -20,6 +21,7 @@ vi.mock('../ipc/paths.js', () => ({
 }));
 
 import { DESKTOP_RESOURCE_SCHEMA_STATEMENTS } from '../../lib/core/database/desktopResourceSchemaStatements.js';
+import { readStoredExternalSearchEntry } from '../../lib/core/database/externalSearchIndex.js';
 import { PARENT_CHILD_ORDER_SCHEMA_SQL } from '../../lib/core/database/numberedMigrationParentChildOrder.js';
 import { loadDerivedNodeOrder } from '../../lib/core/database/parentChildOrder.js';
 
@@ -62,10 +64,9 @@ it('restores v127 legacy storage and duplicate previews through the normal backu
   expect(cache).toMatchObject({ content: full, refreshed_at: 'then', refresh_error: 'unavailable' });
   expect(cache.content_preview.length).toBeLessThanOrEqual(201);
   expect(cache.content_preview).toContain('Complete cached source body.');
-  const search = restored.prepare("SELECT content,metadata FROM stored_source_search WHERE source_key='rule:unavailable.md'")
-    .get() as { content: string; metadata: string };
+  const search = readStoredExternalSearchEntry(openDatabaseConnection().driver, 'removed', 'rule:unavailable.md')!;
   expect(search.content).toBe(full);
-  expect(JSON.parse(search.metadata).contentPreview).toBe(cache.content_preview);
+  expect(JSON.parse(search.metadata!).contentPreview).toBe(cache.content_preview);
 });
 
 beforeEach(async () => {

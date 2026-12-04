@@ -1,4 +1,4 @@
-export type NativeDatabaseMaintenanceKey = 'main-data' | 'search-data' | 'external-sources-data';
+export type NativeDatabaseMaintenanceKey = 'main-data' | 'search-data';
 
 export type NativeDatabaseMaintenanceState = 'present' | 'absent' | 'unreadable';
 

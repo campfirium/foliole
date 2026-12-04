@@ -15,7 +15,6 @@ vi.mock('../ipc/paths.js', () => ({
 }));
 
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
-import { closeExternalSearchCacheDatabase } from '../database/externalSearchCacheDatabase.js';
 import { initializeDatabase } from '../database/migrate.js';
 
 import { listAgentControlMaterialChildren } from './agentControlMaterials.js';
@@ -31,7 +30,6 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { force: true, recursive: true });
 });

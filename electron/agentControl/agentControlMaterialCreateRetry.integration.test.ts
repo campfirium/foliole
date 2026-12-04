@@ -7,7 +7,6 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AGENT_CONTROL_LEARNING_IMPORT_KEY } from '../../lib/platform/agentControlLearningImport.js';
 import { runAgentCli } from '../../scripts/agent-control/foliole-agent.mjs';
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
-import { closeExternalSearchCacheDatabase } from '../database/externalSearchCacheDatabase.js';
 import { initializeDatabase } from '../database/migrate.js';
 import { closeLibraries, root, startLibraries } from '../database/syncLibrary.testSupport.js';
 import { saveAppSettingsState } from '../ipc/storage.js';
@@ -37,7 +36,6 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await closeAgentControlTestServer(server.server);
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await closeLibraries();
 });
@@ -68,7 +66,6 @@ it('coalesces concurrent HTTP creates and recovers the original ID via CLI after
   expect(notify).toHaveBeenCalledTimes(1);
 
   await closeAgentControlTestServer(server.server);
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   server = await startAgentControlTestServer([], notify);
   const descriptor = path.join(root, 'agent-control-session.json');

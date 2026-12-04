@@ -15,7 +15,6 @@ import { runAgentCli } from '../../scripts/agent-control/foliole-agent.mjs';
 import { saveAgentControlLearningImportPermission } from '../database/agentControlLearningImportPermission.js';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
-import { closeExternalSearchCacheDatabase } from '../database/externalSearchCacheDatabase.js';
 import { initializeDatabase } from '../database/migrate.js';
 import { flushNodeSyncVersion } from '../database/nodeSyncVersions.js';
 import { closeLibraries, createPeer, joinPeers, root, startLibraries } from '../database/syncLibrary.testSupport.js';
@@ -45,7 +44,6 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await closeAgentControlTestServer(server.server);
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await closeLibraries();
 });

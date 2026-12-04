@@ -17,7 +17,6 @@ vi.mock('../mirror/mirrorSyncScheduler.js', () => ({ scheduleMirrorSync: vi.fn()
 import { readTopicCollections } from '../../lib/core/nodes/topicCollectionsFrontmatter.js';
 import { createCollectionVirtualNodeFilter } from '../../lib/core/nodes/virtualNodeFilter.js';
 import { closeDatabaseConnection } from '../database/connection.js';
-import { closeExternalSearchCacheDatabase } from '../database/externalSearchCacheDatabase.js';
 import { initializeDatabase } from '../database/migrate.js';
 import { upsertNodeSnapshot } from '../database/nodeMutations.js';
 
@@ -41,7 +40,6 @@ beforeEach(async () => {
   initializeDatabase();
 });
 afterEach(async () => {
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { force: true, recursive: true });
 });

@@ -21,6 +21,7 @@ import { processSearchIndexInvalidations } from '../../lib/core/database/searchI
 import { syncWorkspaceSearchIndexForNodeIds } from '../../lib/core/database/workspaceSearchIndex.js';
 
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
+import { indexExternalSearchForTests } from './externalSearchIndex.testSupport.js';
 import { initializeDatabase } from './migrate.js';
 import { deleteNodesPermanently, restoreNodes, softDeleteNodes, upsertNodeSnapshot } from './nodeMutations.js';
 import { searchWorkspace } from './workspaceSearch.js';
@@ -113,12 +114,14 @@ it('maintains removed source searches without refreshing the original source', (
   driver.execute(`INSERT INTO keep_import_item_cache (rule_id, source_path, title, content, content_preview,
     source_mtime_ms, source_size_bytes, refreshed_at)
     VALUES ('rule', '/Missing/retained.md', 'Retained source', 'XY source marker', 'XY source marker', 1, 1, 'now')`);
+  indexExternalSearchForTests();
   expect(searchWorkspace('XY')[0]).toMatchObject({ kind: 'removed', title: 'Retained source',
     removedMatch: { entry: { ruleId: 'rule', sourcePath: '/Missing/retained.md' } } });
   closeDatabaseConnection();
   initializeDatabase();
   expect(searchWorkspace('XY')[0]).toMatchObject({ kind: 'removed', title: 'Retained source' });
   openDatabaseConnection().driver.execute("UPDATE keep_import_items SET local_node_state = 'active' WHERE rule_id = 'rule'");
+  indexExternalSearchForTests();
   expect(searchWorkspace('XY')).toEqual([]);
 });
 

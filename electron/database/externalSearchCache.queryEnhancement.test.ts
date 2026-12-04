@@ -19,7 +19,6 @@ vi.mock('../ipc/paths.js', () => ({
 
 import { closeDatabaseConnection } from './connection.js';
 import { refreshExternalSearchIndexes } from './externalSearchCache.js';
-import { closeExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
 import { saveExternalSearchFolders } from './externalSearchFolders.js';
 import { searchExternalDocuments } from './externalSearchIndex.testSupport.js';
 import { readLocalFile } from './localFiles.js';
@@ -34,7 +33,6 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { recursive: true, force: true });
 });

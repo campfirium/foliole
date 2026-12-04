@@ -67,7 +67,6 @@ const HIGH_IMPACT_COMMANDS = [
   NATIVE_COMMANDS.runDirectoryImport,
   NATIVE_COMMANDS.runTextFileImport,
   NATIVE_COMMANDS.importExternalSearchDocument,
-  NATIVE_COMMANDS.openExternalDocumentFile,
   NATIVE_COMMANDS.openLocalPath,
   NATIVE_COMMANDS.openExternalUrl,
   NATIVE_COMMANDS.importClipboardImageAttachment,

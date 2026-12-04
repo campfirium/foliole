@@ -60,12 +60,6 @@ export type NativeExternalSearchCommandMap = {
     args: { absolute_path: string; document_id?: never } | { absolute_path?: never; document_id: string };
     result: NativeExternalSearchPreview | null;
   };
-  [NATIVE_COMMANDS.openExternalDocumentFile]: {
-    args: {
-      path: string;
-    };
-    result: NativeExternalSearchBrowseEntry | null;
-  };
   [NATIVE_COMMANDS.importExternalSearchDocument]: {
     args: ({
       absolute_path: string;

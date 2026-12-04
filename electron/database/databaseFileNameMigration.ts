@@ -20,10 +20,6 @@ const DATABASE_FILE_NAME_MIGRATIONS: DatabaseFileNameMigration[] = [
   {
     legacyFileName: 'foliole-search.db',
     nextFileName: 'foliole-index.db'
-  },
-  {
-    legacyFileName: 'external-search-cache.db',
-    nextFileName: 'foliole-external.db'
   }
 ];
 

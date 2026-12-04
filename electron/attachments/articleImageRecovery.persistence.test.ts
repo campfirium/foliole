@@ -8,7 +8,6 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { applyLocalContentEdit } from '../../lib/core/sync/localContentEdit.js';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
-import { closeExternalSearchCacheDatabase } from '../database/externalSearchCacheDatabase.js';
 import { initializeDatabase } from '../database/migrate.js';
 import { readNodeImageSources } from '../database/nodeImageSources.js';
 import { upsertNodeSnapshot } from '../database/nodeMutations.js';
@@ -43,7 +42,6 @@ beforeEach(async () => {
 
 afterEach(async () => {
   resetRemoteImagePipelineForTests();
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { recursive: true, force: true });
 });
@@ -71,7 +69,6 @@ async function localized() {
 
 it('persists original source across a stale renderer write and database reopen', async () => {
   const { imported, content } = await localized();
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   initializeDatabase();
   expect(loadWorkspaceNodeDocument('article')).toMatchObject({ content, imageSources: { [imported.storage_key]: sourceUrl } });
@@ -143,7 +140,6 @@ it('restores article sources from a consistent SQLite backup', async () => {
   await backupSqliteDatabase({ sourcePath: connection.dbPath, destinationPath: backup, sourceDatabase: connection.sqlite });
   connection.driver.execute("UPDATE nodes SET image_sources = NULL WHERE id = 'article'");
   const targetPath = connection.dbPath;
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await restoreSqliteDatabase({ sourcePath: backup, targetPath });
   initializeDatabase();

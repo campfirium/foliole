@@ -2,6 +2,7 @@
 import Database from 'better-sqlite3';
 import { afterEach, expect, it } from 'vitest';
 
+import { readStoredExternalSearchEntry } from '../../lib/core/database/externalSearchIndex.js';
 import { DATABASE_SCHEMA_VERSION, initializeDatabaseSchema } from '../../lib/core/database/migrations.js';
 import { PARENT_CHILD_ORDER_SCHEMA_SQL } from '../../lib/core/database/numberedMigrationParentChildOrder.js';
 import { readParentChildOrder } from '../../lib/core/database/parentChildOrder.js';
@@ -72,10 +73,9 @@ it('shortens historical duplicate previews while preserving full recovery bodies
   const repaired = db.prepare("SELECT * FROM keep_import_item_cache WHERE source_path='long'").get();
   expect(repaired).toEqual({ ...(before.find((row) => (row as { source_path: string }).source_path === 'long') as object),
     content_preview: ('Recovery content unavailable from the original source. '.repeat(30)).slice(0, 200).trimEnd() + '…' });
-  const search = db.prepare("SELECT content,metadata FROM stored_source_search WHERE source_key='rule:long'")
-    .get() as { content: string; metadata: string };
+  const search = readStoredExternalSearchEntry(createBetterSqlite3Driver(db), 'removed', 'rule:long')!;
   expect(search.content).toBe(full);
-  expect(JSON.parse(search.metadata).contentPreview).toBe((repaired as { content_preview: string }).content_preview);
+  expect(JSON.parse(search.metadata!).contentPreview).toBe((repaired as { content_preview: string }).content_preview);
   initializeDatabaseSchema(db);
   expect(db.prepare('SELECT * FROM keep_import_item_cache ORDER BY source_path').all()).toEqual(after);
 });

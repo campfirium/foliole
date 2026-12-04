@@ -2,7 +2,6 @@ import path from 'node:path';
 
 import type { LibraryPathOverrides, ResolvedLibraryPaths } from '../../lib/platform/libraryPaths.js';
 import { closeDatabaseConnection, runWithDatabaseConnectionMaintenance } from '../database/connection.js';
-import { closeExternalSearchCacheDatabase } from '../database/externalSearchCacheDatabase.js';
 import { desktopTaskScheduler } from '../desktopTaskScheduler.js';
 
 import {
@@ -16,7 +15,6 @@ import { markLibraryHomeDatabaseMoved } from './libraryPathMigrationRuntime.js';
 let libraryHomeTaskPause: { active: number; resume: Promise<() => void> } | null = null;
 
 function releaseLibraryMigrationDatabaseHandles() {
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
 }
 

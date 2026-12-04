@@ -3,7 +3,7 @@ import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 import { getRuntimeInvoke } from './runtimeInvoke';
 import { logRuntimeWarning } from './runtimeLogging';
 
-type RuntimeDatabaseMaintenanceKey = 'main-data' | 'search-data' | 'external-sources-data';
+type RuntimeDatabaseMaintenanceKey = 'main-data' | 'search-data';
 type RuntimeDatabaseMaintenanceState = 'present' | 'absent' | 'unreadable';
 type RuntimeDatabaseMaintenanceBackupRole = 'included' | 'excluded';
 type RuntimeDatabaseMaintenanceRebuildRole =
@@ -25,8 +25,7 @@ export interface RuntimeDatabaseMaintenanceStatus {
 
 const DATABASE_MAINTENANCE_KEYS = new Set<RuntimeDatabaseMaintenanceKey>([
   'main-data',
-  'search-data',
-  'external-sources-data'
+  'search-data'
 ]);
 const DATABASE_MAINTENANCE_STATES = new Set<RuntimeDatabaseMaintenanceState>([
   'present',

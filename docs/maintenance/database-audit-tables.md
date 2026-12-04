@@ -98,6 +98,8 @@ T284 首轮，2026-10-01。实际离线库 schema 89：54 表；当前源码 fre
 | external：`external_search_fts` 及 FTS5 shadow | 外部镜像全文索引；派生 | `externalSearchSidecar.ts` 重建；external search 查询 | 从镜像重建；不删原件 |
 | external：`external_search_metadata` | 外部索引策略与重建状态；派生 | `externalSearchSidecar.ts` 读写 | 随正式重建更新 |
 
+2026-12-04 起（schema 210）外部缓存库 `foliole-external.db` 与主库 `stored_source_search` 已删除：上面三行 external 表及下文 `stored_source_search*` 行只作历史记录；外部来源索引改在 index 库的 `external_search`（FTS5）与 `external_search_map`，由主库 `search_index_invalidations` 队列从主库资料重建。
+
 首轮唯一可解析正式离线库目录只有主库，未取得真实 index/external 库，所以这两类实际空间、增长和孤立记录未测，不能记成 0。资源主体包括正文 blob、PDF 文本、节点 JSON resource_references 和资料库资源文件；本任务仅核对 SQLite 元数据，不遍历/清理资源原件。节点版本 snapshot_json/hold 的间接正文 owner 需专项语义核对。Companion 的宿主本地表与数据未取得，本轮结论只覆盖 Mac 桌面；通用统计入口可用于将来授权导出的移动库副本。
 
 ## 2026-10-30 发布前增量复核

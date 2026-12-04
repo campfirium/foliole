@@ -5,6 +5,7 @@ import { afterEach, expect, it } from 'vitest';
 import { hashTextBody, upsertTextBodyBlob } from '../../lib/core/database/contentBodyBlobs.js';
 import { migrateCompanionExternalDocumentBodyOwnership, migrateExternalDocumentBodyOwnership } from '../../lib/core/database/externalDocumentBodyOwnershipMigration.js';
 import { initializeDatabaseSchema } from '../../lib/core/database/migrations.js';
+import { STORED_EXTERNAL_SOURCE_SEARCH_TRIGGERS } from '../../lib/core/database/storedSourceSearchSchema.js';
 
 import { createBetterSqlite3Driver } from './betterSqlite3Driver.js';
 import { createBetterSqliteDbPort } from './betterSqliteDbPort.js';
@@ -82,6 +83,9 @@ it.each(['desktop', 'companion'] as const)('rejects an oversized %s source atomi
 
 it.each(['desktop', 'companion'] as const)('updates only the known legacy %s search triggers to read owned text', async (adapter) => {
   const value = host();
+  value.sqlite.exec(`CREATE VIRTUAL TABLE stored_source_search USING fts5(
+    title, path, content, kind UNINDEXED, source_key UNINDEXED, metadata UNINDEXED, updated_at UNINDEXED)`);
+  for (const trigger of STORED_EXTERNAL_SOURCE_SEARCH_TRIGGERS) value.sqlite.exec(trigger.sql);
   value.insert('document', '', 'Original body');
   const triggers = value.sqlite.prepare("SELECT name, sql FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'stored_search_external_documents_%'").all() as { name: string; sql: string }[];
   for (const trigger of triggers) {

@@ -15,7 +15,6 @@ import { createSyncGroupDeviceIdentity, devicePathFlavorFromCanonicalLibraryPath
 import { runAgentCli } from '../../scripts/agent-control/foliole-agent.mjs';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
-import { closeExternalSearchCacheDatabase } from '../database/externalSearchCacheDatabase.js';
 import { initializeDatabase } from '../database/migrate.js';
 import { flushNodeSyncVersion } from '../database/nodeSyncVersions.js';
 import { score } from '../database/reviewProjection.testSupport.js';
@@ -48,7 +47,6 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await closeAgentControlTestServer(server.server);
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await closeLibraries();
 });

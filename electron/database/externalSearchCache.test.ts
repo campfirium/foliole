@@ -1,7 +1,6 @@
 // @vitest-environment node
 
 import { promises as fs } from 'node:fs';
-import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -18,17 +17,14 @@ vi.mock('../ipc/paths.js', () => ({
   })
 }));
 
-import { closeDatabaseConnection, openDatabaseConnection, resolveDatabasePath, runWithDatabaseConnectionOwner } from './connection.js';
+import { closeDatabaseConnection, openDatabaseConnection, runWithDatabaseConnectionOwner } from './connection.js';
 import { upsertDesktopSource } from './desktopSources.js';
 import { rebuildExternalSearchIndexes, refreshExternalSearchIndexes } from './externalSearchCache.js';
-import { closeExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
 import { loadExternalSearchBrowseEntries } from './externalSearchCacheRead.js';
 import { loadExternalSearchFolders, saveExternalSearchFolders } from './externalSearchFolders.js';
 import { searchExternalDocuments } from './externalSearchIndex.testSupport.js';
 import { initializeDatabase } from './migrate.js';
 
-const require = createRequire(import.meta.url);
-const BetterSqlite3 = require('better-sqlite3') as typeof import('better-sqlite3');
 
 let tempRoot = '';
 
@@ -39,14 +35,9 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { recursive: true, force: true });
 });
-
-function openCacheDb() {
-  return new BetterSqlite3(path.join(path.dirname(resolveDatabasePath()), 'foliole-external.db'));
-}
 
 async function writeTextFile(filePath: string, content: string, modifiedAt: string) {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
@@ -56,19 +47,11 @@ async function writeTextFile(filePath: string, content: string, modifiedAt: stri
 }
 
 function readDocumentRow(absolutePath: string) {
-  const db = openCacheDb();
-  try {
-    return db
-      .prepare(
-        `SELECT absolute_path, indexed_at, content
-        , is_present
-         FROM external_search_documents
-         WHERE absolute_path = ?`
-      )
-      .get(absolutePath) as { absolute_path: string; content: string; indexed_at: string; is_present: number } | undefined;
-  } finally {
-    db.close();
-  }
+  return openDatabaseConnection().driver.queryAll<{
+    content: string; folder_path: string; indexed_at: string; is_present: number; relative_path: string;
+  }>(`SELECT d.content, d.indexed_at, d.is_present, d.relative_path, f.folder_path
+    FROM external_documents d JOIN external_search_folders f ON f.id = d.folder_id`)
+    .find((row) => path.join(row.folder_path, row.relative_path) === absolutePath);
 }
 
 function seedExternalSearchFolder(folderPath: string, id: string) {

@@ -1,7 +1,6 @@
 // @vitest-environment node
 
 import { promises as fs } from 'node:fs';
-import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -18,17 +17,14 @@ vi.mock('../ipc/paths.js', () => ({
   })
 }));
 
-import { closeDatabaseConnection, openDatabaseConnection, resolveDatabasePath } from './connection.js';
+import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
 import { rebuildExternalSearchIndexes, refreshExternalSearchIndexes } from './externalSearchCache.js';
-import { closeExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
 import { loadExternalSearchPreview } from './externalSearchCacheRead.js';
 import { reconnectExternalSearchFolder } from './externalSearchFolderConnection.js';
 import { saveExternalSearchFolders } from './externalSearchFolders.js';
 import { searchExternalDocuments } from './externalSearchIndex.testSupport.js';
 import { initializeDatabase } from './migrate.js';
 
-const require = createRequire(import.meta.url);
-const BetterSqlite3 = require('better-sqlite3') as typeof import('better-sqlite3');
 
 let tempRoot = '';
 
@@ -39,25 +35,9 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { recursive: true, force: true });
 });
-
-function openSidecarDb() {
-  return new BetterSqlite3(path.join(path.dirname(resolveDatabasePath()), 'foliole-external.db'));
-}
-
-function readSidecarPresence(absolutePath: string) {
-  const db = openSidecarDb();
-  try {
-    return db
-      .prepare('SELECT is_present FROM external_search_documents WHERE absolute_path = ?')
-      .get(absolutePath) as { is_present: number } | undefined;
-  } finally {
-    db.close();
-  }
-}
 
 function readMainPresence(documentId: string) {
   return openDatabaseConnection().sqlite
@@ -99,7 +79,7 @@ it('keeps mirrored documents present when a source folder is temporarily unreach
   await refreshExternalSearchIndexes();
   await rebuildExternalSearchIndexes();
 
-  expect(readSidecarPresence(documentPath)).toEqual({ is_present: 1 });
+  expect(readMainPresence('folder-unreachable:alpha.md')).toMatchObject({ is_present: 1 });
   expect(searchExternalDocuments('alpha')).toEqual([
     expect.objectContaining({ id: documentPath })
   ]);
@@ -123,7 +103,6 @@ it('marks mirrored documents missing after a successful empty scan', async () =>
   await fs.rm(documentPath);
   await refreshExternalSearchIndexes();
 
-  expect(readSidecarPresence(documentPath)).toEqual({ is_present: 0 });
   expect(readMainPresence('folder-empty:gone.md')).toEqual({
     is_present: 0,
     missing_at: expect.any(String)

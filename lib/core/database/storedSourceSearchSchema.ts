@@ -1,8 +1,6 @@
 import type { DatabaseMigrationTarget } from './migrationTypes.js';
 import { tableExists } from './numberedMigrationHelpers.js';
-import {
-  LEGACY_STORED_IMPORT_LOCATOR_SCHEMA, LEGACY_STORED_IMPORT_ROWS_SQL, STORED_IMPORT_LOCATOR_SCHEMA
-} from './storedImportLocatorSchema.js';
+import { LEGACY_STORED_IMPORT_LOCATOR_SCHEMA, LEGACY_STORED_IMPORT_ROWS_SQL } from './storedImportLocatorSchema.js';
 
 const EXTERNAL_ROWS_SQL = `SELECT d.title, d.file_name || ' ' || d.relative_path,
   d.content, 'external', d.document_id,
@@ -51,8 +49,6 @@ const SOURCE_SEARCH_SCHEMA = [
     sourceTrigger('keep_import_item_cache', event, 'removed', "source_key = ROW.rule_id || ':' || ROW.source_path")
   ])
 ];
-
-export const STORED_SOURCE_SEARCH_SCHEMA = [...SOURCE_SEARCH_SCHEMA, ...STORED_IMPORT_LOCATOR_SCHEMA];
 
 export function initializeStoredSourceSearch(sqlite: DatabaseMigrationTarget) {
   if (!tableExists(sqlite, 'external_documents') || !tableExists(sqlite, 'keep_import_items')) return;

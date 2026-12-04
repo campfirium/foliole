@@ -16,7 +16,6 @@ import { clearWorkgroupSyncDataForRestore } from '../../lib/core/sync/syncGroupR
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 import { rebuildExternalSearchIndexes, refreshExternalSearchIndexes } from '../database/externalSearchCache.js';
-import { closeExternalSearchCacheDatabase } from '../database/externalSearchCacheDatabase.js';
 import { saveExternalSearchFolders } from '../database/externalSearchFolders.js';
 import { initializeDatabase } from '../database/migrate.js';
 import { saveCurrentHostReadwiseSources } from '../database/readwiseSources.js';
@@ -36,7 +35,6 @@ beforeEach(async () => {
   await initializeDatabase();
 });
 afterEach(async () => {
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await fs.rm(root, { recursive: true, force: true });
 });

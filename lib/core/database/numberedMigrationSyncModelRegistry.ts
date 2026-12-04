@@ -41,6 +41,7 @@ import { LEGACY_REVIEW_CALENDAR_INDEX } from './reviewCalendarLegacyIndex.js';
 import { migrateReviewLog } from './reviewLogMigration.js';
 import { retireReviewStateSync } from './reviewStateSyncRetirement.js';
 import { migrateStoredImportLocatorKeys } from './storedImportLocatorSchema.js';
+import { migrateStoredSourceSearchRetirement } from './storedSourceSearchRetirement.js';
 import { migrateTextBodyOwnership } from './textBodyOwnershipMigration.js';
 import { migrateTopicHistoryRetirement } from './topicHistoryRetirementMigration.js';
 import { migrateWatchedHistoryPathIndex } from './watchedHistoryPathIndex.js';
@@ -118,5 +119,6 @@ export const SYNC_MODEL_SCHEMA_MIGRATIONS: NumberedSchemaMigration[] = [
   { version: 206, migrate: () => {} },
   { version: 207, migrate: migrateManagedExternalFolderRecords },
   { version: 208, migrate: migrateExternalSearchQueue },
-  { version: 209, migrate: migrateExternalDocumentReadIndexes }
+  { version: 209, migrate: migrateExternalDocumentReadIndexes },
+  { version: 210, migrate: migrateStoredSourceSearchRetirement }
 ];

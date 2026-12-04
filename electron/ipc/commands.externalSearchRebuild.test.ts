@@ -28,7 +28,6 @@ vi.mock('../externalSearchBackgroundRefreshRuntime.js', () => ({ notifyExternalS
 
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
-import { closeExternalSearchCacheDatabase } from '../database/externalSearchCacheDatabase.js';
 import { saveExternalSearchFolders } from '../database/externalSearchFolders.js';
 import { initializeDatabase } from '../database/migrate.js';
 
@@ -58,7 +57,6 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { recursive: true, force: true });
 });

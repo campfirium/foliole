@@ -10,8 +10,9 @@ vi.mock('./connection.js', () => ({ openDatabaseConnection: () => ({ driver: pee
 beforeEach(async () => { await startLibraries(); peer = createPeer('owner'); });
 afterEach(closeLibraries);
 
-const indexed = () => peer.db.prepare(
-  "SELECT source_key FROM stored_source_search WHERE kind = 'external' ORDER BY source_key").pluck().all();
+const queued = () => peer.db.prepare(`SELECT target_id FROM search_index_invalidations
+  WHERE invalidation_type = 'stored_source_external' ORDER BY target_id`).pluck().all();
+const clearQueue = () => peer.db.exec('DELETE FROM search_index_invalidations');
 
 function addDocument(folderId: string, name: string) {
   peer.db.prepare(`INSERT INTO external_documents (document_id, folder_id, relative_path, file_name, extension,
@@ -24,27 +25,31 @@ function addDocument(folderId: string, name: string) {
 const remove = (folderId: string) => peer.driver.transaction((driver) =>
   retireExternalFolder(driver, folderId, '2026-07-24T00:00:00.000Z', 'owner'));
 
-it('drops only the removed folder from search and keeps maintaining the index', () => {
+it('queues only the removed folder for search removal and keeps maintaining the index', () => {
   addDocument('gone', 'a.md');
   addDocument('gone', 'b.md');
   addDocument('kept', 'c.md');
+  clearQueue();
 
   remove('gone');
 
-  expect(indexed()).toEqual(['kept:c.md']);
+  expect(queued()).toEqual(['gone:a.md', 'gone:b.md']);
+  clearQueue();
   peer.db.prepare("DELETE FROM external_documents WHERE document_id = 'kept:c.md'").run();
-  expect(indexed()).toEqual([]);
+  expect(queued()).toEqual(['kept:c.md']);
 });
 
-it('leaves documents, search entries and index maintenance intact when removal fails', () => {
+it('leaves documents, the search queue and index maintenance intact when removal fails', () => {
   addDocument('gone', 'a.md');
+  clearQueue();
   peer.db.exec(`CREATE TRIGGER reject_removal BEFORE DELETE ON external_documents
     BEGIN SELECT RAISE(ABORT, 'removal_rejected'); END`);
 
   expect(() => remove('gone')).toThrow('removal_rejected');
 
-  expect(indexed()).toEqual(['gone:a.md']);
+  expect(queued()).toEqual([]);
+  expect(peer.db.prepare('SELECT document_id FROM external_documents').pluck().all()).toEqual(['gone:a.md']);
   peer.db.exec('DROP TRIGGER reject_removal');
   peer.db.prepare('DELETE FROM external_documents').run();
-  expect(indexed()).toEqual([]);
+  expect(queued()).toEqual(['gone:a.md']);
 });

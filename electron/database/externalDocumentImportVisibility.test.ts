@@ -27,7 +27,6 @@ import { runImportForFilePath } from '../ipc/importTextFile.js';
 
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
 import { refreshExternalSearchIndexes } from './externalSearchCache.js';
-import { closeExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
 import { loadExternalSearchBrowseEntries } from './externalSearchCacheRead.js';
 import { saveExternalSearchFolders } from './externalSearchFolders.js';
 import { searchExternalDocuments } from './externalSearchIndex.testSupport.js';
@@ -43,7 +42,6 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { recursive: true, force: true });
 });

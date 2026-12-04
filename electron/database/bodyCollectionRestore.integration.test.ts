@@ -25,7 +25,6 @@ import { upsertNodeSnapshot } from '../../lib/core/database/nodeMutations.js';
 
 import { restoreApplicationDatabaseBackup } from './backupRestore.js';
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
-import { closeExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
 import { runLegacyBodyCollectionWorker } from './legacyBodyCollectionWorkerClient.js';
 import { BODY_COLLECTION_ID, BODY_RECLAIM_ID, initialBodyMigrationProgress, saveBodyMigrationProgress } from './legacyBodyMigrationState.js';
 import { initializeDatabase } from './migrate.js';
@@ -36,7 +35,7 @@ beforeEach(async () => {
   appData = path.join(root, 'app');
   initializeDatabase();
 });
-afterEach(async () => { closeExternalSearchCacheDatabase(); closeDatabaseConnection(); await fs.rm(root, { recursive: true, force: true }); });
+afterEach(async () => { closeDatabaseConnection(); await fs.rm(root, { recursive: true, force: true }); });
 
 it.each([false, true])('restores and explicitly collects retired cache with prior legacy completion=%s', async (completed) => {
   const connection = openDatabaseConnection();

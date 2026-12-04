@@ -6,7 +6,6 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { runAgentCli } from '../../scripts/agent-control/foliole-agent.mjs';
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
-import { closeExternalSearchCacheDatabase } from '../database/externalSearchCacheDatabase.js';
 import { initializeDatabase } from '../database/migrate.js';
 import { closeLibraries, root, startLibraries } from '../database/syncLibrary.testSupport.js';
 
@@ -37,7 +36,6 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await closeAgentControlTestServer(server.server);
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await closeLibraries();
 });
@@ -74,7 +72,6 @@ it('creates a versioned child at the selected occurrence and reads its source af
   } } });
   expect(notify).toHaveBeenCalledTimes(1);
   const id = created.payload.material.id as string;
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
 
   expect(await request('read', { id, include_relations: true, content_mode: 'full' })).toMatchObject({

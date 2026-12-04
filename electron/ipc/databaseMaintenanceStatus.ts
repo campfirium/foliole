@@ -8,7 +8,6 @@ import type {
   NativeDatabaseMaintenanceStatus
 } from '../../lib/platform/nativeDatabaseMaintenanceContract.js';
 import {
-  resolveExternalSearchDatabasePath,
   resolveSearchDatabasePath
 } from '../database/databaseFilePaths.js';
 
@@ -35,12 +34,6 @@ function createDatabaseFileGroups(databasePath: string): DatabaseFileGroup[] {
       backupRole: 'excluded',
       key: 'search-data',
       path: resolveSearchDatabasePath(databasePath),
-      rebuildRole: 'rebuildable-from-main-data'
-    },
-    {
-      backupRole: 'excluded',
-      key: 'external-sources-data',
-      path: resolveExternalSearchDatabasePath(databasePath),
       rebuildRole: 'rebuildable-from-main-data'
     }
   ];

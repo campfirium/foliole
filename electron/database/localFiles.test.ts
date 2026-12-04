@@ -20,7 +20,6 @@ vi.mock('../ipc/paths.js', () => ({
 import { createBetterSqliteDbPort } from './betterSqliteDbPort.js';
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
 import { refreshExternalSearchIndexes } from './externalSearchCache.js';
-import { closeExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
 import { saveExternalSearchFolders } from './externalSearchFolders.js';
 import { indexExternalSearchForTests, searchExternalDocuments } from './externalSearchIndex.testSupport.js';
 import { listLocalFiles, readLocalFile, saveLocalFile } from './localFiles.js';
@@ -35,7 +34,6 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { force: true, recursive: true });
 });
@@ -132,7 +130,6 @@ it('keeps opened local documents searchable after a restart', async () => {
   await fs.writeFile(filePath, '# Local\nRestartsurvivormarker', 'utf8');
   await readLocalFile(filePath);
 
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   initializeDatabase();
 

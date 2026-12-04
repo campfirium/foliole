@@ -56,7 +56,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
   needsImportSource: names(`
     previewSourceManagement confirmSourceManagement previewExternalSearchFolderReconnect removeExternalSearchFolder
     disconnectExternalSearchFolder reconnectExternalSearchFolder loadExternalSearchFolders saveExternalSearchFolders
-    loadExternalSearchBrowseEntries loadExternalSearchPreview openExternalDocumentFile importExternalSearchDocument
+    loadExternalSearchBrowseEntries loadExternalSearchPreview importExternalSearchDocument
     cancelExternalSearchScan
     loadWatchedFolderBindings previewWatchedFolderReconnect confirmWatchedFolderReconnect disconnectWatchedFolder
     removeWatchedFolder loadImportManagerSettings saveImportManagerSettings activateReadwiseOnThisHost

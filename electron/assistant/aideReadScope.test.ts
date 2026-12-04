@@ -33,7 +33,6 @@ import { AGENT_CONTROL_CAPABILITIES, AGENT_CONTROL_PROTOCOL_VERSION } from '../a
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 import { upsertExternalDocuments } from '../database/externalDocuments.js';
 import { readExternalDocumentText } from '../database/externalDocumentText.js';
-import { closeExternalSearchCacheDatabase } from '../database/externalSearchCacheDatabase.js';
 import { loadExternalSearchFolders, saveExternalSearchFolders } from '../database/externalSearchFolders.js';
 import { readLocalFile } from '../database/localFiles.js';
 import { initializeDatabase } from '../database/migrate.js';
@@ -51,7 +50,6 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { force: true, recursive: true });
 });

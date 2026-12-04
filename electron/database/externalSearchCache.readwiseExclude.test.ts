@@ -20,7 +20,6 @@ vi.mock('../ipc/paths.js', () => ({
 import { saveImportManagerSettings } from '../import/importManagerSettings.js';
 
 import { closeDatabaseConnection } from './connection.js';
-import { closeExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
 import { saveExternalSearchFolders } from './externalSearchFolders.js';
 import { initializeDatabase } from './migrate.js';
 
@@ -33,7 +32,6 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { recursive: true, force: true });
 });

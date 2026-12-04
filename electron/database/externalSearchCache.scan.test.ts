@@ -19,7 +19,6 @@ vi.mock('../ipc/paths.js', () => ({
 
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
 import { refreshExternalSearchIndexes } from './externalSearchCache.js';
-import { closeExternalSearchCacheDatabase, openExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
 import { loadExternalSearchFolders, saveExternalSearchFolders } from './externalSearchFolders.js';
 import { searchExternalDocuments } from './externalSearchIndex.testSupport.js';
 import { initializeDatabase } from './migrate.js';
@@ -48,7 +47,6 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await fs.chmod(path.join(libraryRoot, 'nested'), 0o755).catch(() => undefined);
   await fs.rm(tempRoot, { recursive: true, force: true });
@@ -74,10 +72,8 @@ function presentPaths() {
 
 function snapshotDocuments() {
   const driver = openDatabaseConnection().driver;
-  const cache = openExternalSearchCacheDatabase();
   return {
-    cache: cache.prepare('SELECT * FROM external_search_documents ORDER BY absolute_path').all(),
-    index: cache.prepare('SELECT rowid, absolute_path FROM external_search_fts ORDER BY absolute_path').all(),
+    queued: driver.queryAll('SELECT id, invalidation_type, target_id FROM search_index_invalidations ORDER BY id'),
     library: driver.queryAll('SELECT * FROM external_documents ORDER BY document_id'),
     sync: driver.queryAll(`SELECT * FROM sync_object_state WHERE object_type = 'external_document' ORDER BY object_id`)
   };
@@ -193,7 +189,7 @@ it('records a new modification time without reindexing or resyncing an unchanged
   await refreshExternalSearchIndexes(FOLDER_ID);
 
   const after = snapshotDocuments();
-  expect(after.index).toEqual(before.index);
+  expect(after.queued).toEqual(before.queued);
   expect(after.sync).toEqual(before.sync);
   expect(searchExternalDocuments('beta')[0]?.updatedAt).toBe('2026-04-22T00:00:00.000Z');
   expect(openDatabaseConnection().driver.queryOne(

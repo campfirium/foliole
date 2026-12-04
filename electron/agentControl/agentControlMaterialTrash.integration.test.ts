@@ -6,7 +6,6 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { runAgentCli } from '../../scripts/agent-control/foliole-agent.mjs';
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
-import { closeExternalSearchCacheDatabase } from '../database/externalSearchCacheDatabase.js';
 import { initializeDatabase } from '../database/migrate.js';
 import { closeLibraries, root, startLibraries } from '../database/syncLibrary.testSupport.js';
 
@@ -36,7 +35,6 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await closeAgentControlTestServer(server.server);
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await closeLibraries();
 });
@@ -98,7 +96,6 @@ it('pages distinct trash roots and passes a root revision to restore over HTTP',
   expect(await request('restore', { id: first, expected_updated_at: leafRow.updated_at }))
     .toMatchObject({ status: 200, payload: { restored_ids: [nested, first] } });
 
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   const rows = openDatabaseConnection().driver.queryAll<{ id: string; deleted_at: string | null }>(
     'SELECT id, deleted_at FROM nodes WHERE id IN (?, ?, ?, ?)', [folder, nested, first, second]

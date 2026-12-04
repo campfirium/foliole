@@ -16,7 +16,6 @@ vi.mock('../ipc/paths.js', () => ({ resolveAppPaths: () => ({
 
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
 import { upsertExternalDocuments } from './externalDocuments.js';
-import { closeExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
 import { loadExternalSearchFolders, saveExternalSearchFolders } from './externalSearchFolders.js';
 import { indexExternalSearchForTests, searchExternalDocuments } from './externalSearchIndex.testSupport.js';
 import { initializeDatabase } from './migrate.js';
@@ -59,7 +58,6 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { recursive: true, force: true });
 });
@@ -88,7 +86,6 @@ it('uses the current stored text after replacement and after reopening the conne
   expect(beginWorkspaceSearch('рим').results).toHaveLength(3);
   seedText('ΠΑΡΑΔΕΙΓΜΑ');
   expect(beginWorkspaceSearch('рим').results).toEqual([]);
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   expect(beginWorkspaceSearch('ραδ').results).toHaveLength(3);
 });

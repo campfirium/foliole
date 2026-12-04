@@ -18,7 +18,6 @@ vi.mock('../ipc/paths.js', () => ({
 
 import type { WorkspaceRefreshScope } from '../../lib/core/database/workspaceSnapshotRefresh.js';
 import { closeDatabaseConnection } from '../database/connection.js';
-import { closeExternalSearchCacheDatabase } from '../database/externalSearchCacheDatabase.js';
 import { initializeDatabase } from '../database/migrate.js';
 import { upsertNodeSnapshot } from '../database/nodeMutations.js';
 
@@ -33,7 +32,6 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { force: true, recursive: true });
 });
@@ -87,7 +85,6 @@ it('names only the written Nodes, whatever the library size', async () => {
     expect(named.slice(0, 4)).toEqual([[result.folder], [result.folder, result.topic].sort(), [result.updated], [result.topic]]);
     expect(named.slice(4)).toEqual([[result.list], [result.kept], [result.list, result.kept].sort()]);
     expect(named.flat().some(id => id.startsWith('unrelated-'))).toBe(false);
-    closeExternalSearchCacheDatabase();
     closeDatabaseConnection();
     await fs.rm(mockedAppDataDir, { force: true, recursive: true });
     initializeDatabase();

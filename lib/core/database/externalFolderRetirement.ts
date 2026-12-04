@@ -9,7 +9,7 @@ import { computeSyncContentHash } from './syncState.js';
 
 export function retireExternalFolder(driver: DatabaseDriver, folderId: string, now: string, hostName: string) {
   retireExternalFolderDocuments(driver, { folderId, deletedAt: now, hostName });
-  deleteExternalFolderDocuments(driver, folderId);
+  driver.execute('DELETE FROM external_documents WHERE folder_id = ?', [folderId]);
   driver.execute('DELETE FROM external_folder_host_preferences WHERE folder_id = ?', [folderId]);
   driver.execute('DELETE FROM external_search_folders WHERE id = ?', [folderId]);
   driver.execute("DELETE FROM desktop_sources WHERE source_type = 'external' AND config_ref = ?", [folderId]);
@@ -18,23 +18,6 @@ export function retireExternalFolder(driver: DatabaseDriver, folderId: string, n
     deletedAt: now, lastModifiedByHostName: hostName, objectId: folderId,
     objectType: 'external_folder', syncDirty: true, updatedAt: now
   });
-}
-
-const SEARCH_DELETE_TRIGGER = 'stored_search_external_documents_delete';
-
-// The delete trigger scans the whole search index once per document, which froze the app for most of a
-// minute on a few thousand files. Drop the folder's entries in one pass and put the trigger back.
-// Call within a transaction, so a failure restores both.
-function deleteExternalFolderDocuments(driver: DatabaseDriver, folderId: string) {
-  const trigger = driver.queryOne<{ sql: string }>(
-    "SELECT sql FROM sqlite_master WHERE type = 'trigger' AND name = ?", [SEARCH_DELETE_TRIGGER]);
-  if (trigger) {
-    driver.execute(`DELETE FROM stored_source_search WHERE kind = 'external'
-      AND source_key IN (SELECT document_id FROM external_documents WHERE folder_id = ?)`, [folderId]);
-    driver.execute(`DROP TRIGGER ${SEARCH_DELETE_TRIGGER}`);
-  }
-  driver.execute('DELETE FROM external_documents WHERE folder_id = ?', [folderId]);
-  if (trigger) driver.execute(trigger.sql);
 }
 
 export async function removeExternalFolderProjectionWithDbPort(port: DbPort, folderId: string, now: string) {

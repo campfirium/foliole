@@ -25,7 +25,6 @@ import { applySyncObjectsWithDbPort } from '../../lib/core/sync/syncObjectApplyE
 
 import { createBetterSqliteDbPort } from './betterSqliteDbPort.js';
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
-import { closeExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
 import { saveExternalSearchFolders } from './externalSearchFolders.js';
 import { listLocalFiles, readLocalFile } from './localFiles.js';
 import { initializeDatabase } from './migrate.js';
@@ -48,7 +47,6 @@ afterEach(async () => {
 });
 
 function closeDevice() {
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
 }
 

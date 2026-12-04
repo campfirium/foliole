@@ -43,8 +43,6 @@ vi.mock('../externalSearchBackgroundRefreshRuntime.js', () => ({
 }));
 
 import { closeDatabaseConnection } from '../database/connection.js';
-import { recordOpenedExternalDocument } from '../database/externalOpenedDocuments.js';
-import { closeExternalSearchCacheDatabase } from '../database/externalSearchCacheDatabase.js';
 import { searchExternalDocuments } from '../database/externalSearchIndex.testSupport.js';
 import { readLocalFile } from '../database/localFiles.js';
 import { initializeDatabase } from '../database/migrate.js';
@@ -69,7 +67,6 @@ it('reads the active Sync Group Device without loading retired secrets', () => {
 });
 
 afterEach(async () => {
-  closeExternalSearchCacheDatabase();
   closeDatabaseConnection();
   vi.clearAllMocks();
   await fs.rm(tempRoot, { recursive: true, force: true });
@@ -125,17 +122,14 @@ async function saveExternalFolder(folderPath: string) {
   expect(Array.isArray(result)).toBe(true);
 }
 
-it('clears legacy opened external documents at the next startup', async () => {
+it('keeps opened local files searchable after a restart', async () => {
   const openedPath = path.join(tempRoot, 'opened', 'recent.md');
-  await writeTextFile(openedPath, '# Recent\nOpened body');
-  await recordOpenedExternalDocument(openedPath);
-  closeExternalSearchCacheDatabase();
+  await writeTextFile(openedPath, '# Recent\nzebracrossing body');
+  await readLocalFile(openedPath);
   closeDatabaseConnection();
   initializeDatabase();
 
-  const result = await saveExternalFolders();
-
-  expect(result.map((folder) => folder.id)).toEqual(['saved-folder', 'readwise-folder']);
+  expect(await searchExternalDocuments('zebracrossing')).toHaveLength(1);
 });
 
 it('keeps opened local files searchable after external folders are saved', async () => {

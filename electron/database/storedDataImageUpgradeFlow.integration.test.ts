@@ -22,6 +22,7 @@ vi.mock('node:worker_threads', async (original) => {
   } };
 });
 
+import { DATABASE_SCHEMA_VERSION } from '../../lib/core/database/migrations.js';
 import { upsertNodeSnapshot } from '../../lib/core/database/nodeMutations.js';
 
 import { restoreApplicationDatabaseBackup } from './backupRestore.js';
@@ -71,7 +72,7 @@ it('converts on the upgrade worker and counts materials for the startup window',
   const report = vi.spyOn(upgradeStatus, 'reportDatabaseUpgradeProgress');
   await upgradeLibraryBeforeStartup(() => undefined);
 
-  expect(readStored()).toMatchObject({ version: storedDataImageMigrationTarget(), updated_at: WRITTEN });
+  expect(readStored()).toMatchObject({ version: DATABASE_SCHEMA_VERSION, updated_at: WRITTEN });
   expect(readStored().content).toContain('](asset://');
   expect(report).toHaveBeenLastCalledWith({ from: 0, to: 1, version: 1 });
 }, 60_000);

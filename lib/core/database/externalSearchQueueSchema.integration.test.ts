@@ -43,7 +43,6 @@ it('upgrades the queue in place, keeping its rows and never reissuing a retired 
     expect(queueObjects(host)).toEqual(fresh);
     addExternal(host);
     expect(queuedSources(host).find((row) => row.target === 'document')?.id).toBe(101);
-    expect(host.sqlite.prepare("SELECT count(*) FROM stored_source_search WHERE source_key = 'document'").pluck().get()).toBe(1);
   } finally { host.sqlite.close(); }
 });
 

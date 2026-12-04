@@ -187,15 +187,6 @@ function documentIdFromReference(reference: string | RuntimeExternalDocumentRefe
   return prefix ? reference.slice(prefix.length) : null;
 }
 
-export async function openRuntimeExternalDocumentFile(path: string) {
-  const runtimeInvoke = getRuntimeInvoke();
-  if (!runtimeInvoke) {
-    return null;
-  }
-  const result = await runtimeInvoke(NATIVE_COMMANDS.openExternalDocumentFile, { path });
-  return result ? toBrowseEntry(result as NativeExternalSearchBrowseEntry) : null;
-}
-
 export function subscribeRuntimeExternalDocumentFileOpened(
   handler: (payload: { absolutePath: string; folderId: string; sourceKind?: 'external_document' | 'local_file' }) => void
 ) {

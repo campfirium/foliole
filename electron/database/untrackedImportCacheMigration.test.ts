@@ -33,7 +33,7 @@ function track(db: SqliteDatabase, rule: string, source: string, state: string, 
     .run(rule, source, state, node);
 }
 
-it('removes only unmatched exact pairs and preserves every tracked cache column and search row', () => {
+it('removes only unmatched exact pairs and preserves every tracked cache column', () => {
   const db = fixture();
   track(db, 'retired-rule', '/unreadable', 'present', null);
   track(db, 'missing', '/gone', 'missing', 'nonexistent-node');
@@ -42,13 +42,11 @@ it('removes only unmatched exact pairs and preserves every tracked cache column 
     seedCache(db, rule!, source!);
   }
   const kept = db.prepare('SELECT * FROM keep_import_item_cache ORDER BY rule_id, source_path').all();
-  const search = db.prepare('SELECT * FROM stored_source_search ORDER BY source_key').all();
   seedCache(db, 'retired-rule', '/UnReadable');
   seedCache(db, 'other-rule', '/unreadable');
   seedCache(db, 'retired-rule', '/unreadable ');
   initializeDatabaseSchema(db);
   expect(db.prepare('SELECT * FROM keep_import_item_cache ORDER BY rule_id, source_path').all()).toEqual(kept);
-  expect(db.prepare('SELECT * FROM stored_source_search ORDER BY source_key').all()).toEqual(search);
   expect(db.pragma('user_version', { simple: true })).toBe(DATABASE_SCHEMA_VERSION);
 });
 

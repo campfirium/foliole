@@ -33,13 +33,6 @@ it('loads database maintenance status through the native bridge', async () => {
         rebuild_role: 'rebuildable-from-main-data',
         size_bytes: 0,
         state: 'absent'
-      },
-      {
-        backup_role: 'excluded',
-        key: 'external-sources-data',
-        rebuild_role: 'rebuildable-from-main-data',
-        size_bytes: null,
-        state: 'unreadable'
       }
     ],
     updated_at: '2026-05-28T00:00:00.000Z'
@@ -61,13 +54,6 @@ it('loads database maintenance status through the native bridge', async () => {
         rebuildRole: 'rebuildable-from-main-data',
         sizeBytes: 0,
         state: 'absent'
-      },
-      {
-        backupRole: 'excluded',
-        key: 'external-sources-data',
-        rebuildRole: 'rebuildable-from-main-data',
-        sizeBytes: null,
-        state: 'unreadable'
       }
     ],
     updatedAt: '2026-05-28T00:00:00.000Z'

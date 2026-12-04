@@ -22,7 +22,6 @@ vi.mock('./storage.js', () => ({ loadAppSettingsState: vi.fn().mockResolvedValue
 
 import { openDatabaseConnection } from '../database/connection.js';
 import { resetSeededWorkspace } from '../database/databaseTestWorkspace.js';
-import { openExternalSearchCacheDatabase } from '../database/externalSearchCacheDatabase.js';
 import { initializeDatabase } from '../database/migrate.js';
 
 import { loadLibraryPathSettings, updateLibraryPathSetting } from './libraryPaths.js';
@@ -54,13 +53,10 @@ it('blocks database reopen while Library Home data is moving', async () => {
   resetSeededWorkspace();
   const originalRename = fs.rename.bind(fs);
   let blockedMainOpen = false;
-  let blockedExternalOpen = false;
   const renameSpy = vi.spyOn(fs, 'rename').mockImplementation(async (sourcePath, targetPath) => {
     if (sourcePath === initialPaths.data_dir) {
       expect(() => openDatabaseConnection()).toThrow('library_home_migration_in_progress');
-      expect(() => openExternalSearchCacheDatabase()).toThrow('library_home_migration_in_progress');
       blockedMainOpen = true;
-      blockedExternalOpen = true;
     }
     await originalRename(sourcePath, targetPath);
   });
@@ -73,7 +69,6 @@ it('blocks database reopen while Library Home data is moving', async () => {
     });
 
     expect(blockedMainOpen).toBe(true);
-    expect(blockedExternalOpen).toBe(true);
     expect(openDatabaseConnection().sqlite.prepare('SELECT COUNT(*) FROM nodes').pluck().get()).toBe(0);
   } finally {
     renameSpy.mockRestore();

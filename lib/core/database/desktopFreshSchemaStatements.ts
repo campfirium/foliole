@@ -36,7 +36,7 @@ import { LEGACY_REVIEW_CALENDAR_INDEX } from './reviewCalendarLegacyIndex.js';
 import { REVIEW_DAILY_COUNT_SCHEMA } from './reviewDailyCountSchema.js';
 import { SEARCH_INDEX_INVALIDATION_SCHEMA_STATEMENTS } from './searchIndexInvalidationSchemaStatements.js';
 import { SOURCE_DISPOSITION_SCHEMA_STATEMENTS } from './sourceDispositionSchemaStatements.js';
-import { STORED_SOURCE_SEARCH_SCHEMA } from './storedSourceSearchSchema.js';
+import { STORED_IMPORT_LOCATOR_SCHEMA } from './storedImportLocatorSchema.js';
 import { SYNC_GROUP_RESTORE_SCHEMA_STATEMENTS } from './syncGroupRestoreSchemaStatements.js';
 import { SYNC_GROUP_SCHEMA_STATEMENTS } from './syncGroupSchemaStatements.js';
 import { SYNC_SCHEMA_STATEMENTS } from './syncSchemaStatements.js';
@@ -78,7 +78,7 @@ export const DESKTOP_FRESH_SCHEMA_STATEMENTS = [
   ...SOURCE_DISPOSITION_SCHEMA_STATEMENTS,
   ...SEARCH_INDEX_INVALIDATION_SCHEMA_STATEMENTS,
   ...READWISE_HOST_SETTINGS_VERSION_GUARDS,
-  ...STORED_SOURCE_SEARCH_SCHEMA,
+  ...STORED_IMPORT_LOCATOR_SCHEMA,
   ...EXTERNAL_SEARCH_QUEUE_SCHEMA,
   ...LEGACY_BODY_MIGRATION_SCHEMA,
   ...DATA_MIGRATION_STATE_SCHEMA_STATEMENTS,

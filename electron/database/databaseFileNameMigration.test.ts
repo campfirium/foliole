@@ -20,15 +20,12 @@ afterEach(async () => {
 
 it('renames legacy database file groups before sqlite opens them', async () => {
   await writeFileGroup('foliole-search.db', 'search');
-  await writeFileGroup('external-search-cache.db', 'external');
 
   const results = migrateDatabaseFileNames(tempRoot);
 
-  expect(results.map((result) => result.status)).toEqual(['migrated', 'migrated']);
+  expect(results.map((result) => result.status)).toEqual(['migrated']);
   await expectFileGroup('foliole-index.db', 'search');
-  await expectFileGroup('foliole-external.db', 'external');
   await expectMissingFileGroup('foliole-search.db');
-  await expectMissingFileGroup('external-search-cache.db');
 });
 
 it('treats missing sqlite sidecars as a normal legacy group', async () => {
@@ -41,25 +38,25 @@ it('treats missing sqlite sidecars as a normal legacy group', async () => {
 });
 
 it('keeps the final file name and archives the older group when both names exist', async () => {
-  await fs.writeFile(path.join(tempRoot, 'external-search-cache.db'), 'legacy');
-  await fs.writeFile(path.join(tempRoot, 'foliole-external.db'), 'next');
+  await fs.writeFile(path.join(tempRoot, 'foliole-search.db'), 'legacy');
+  await fs.writeFile(path.join(tempRoot, 'foliole-index.db'), 'next');
   await fs.utimes(
-    path.join(tempRoot, 'external-search-cache.db'),
+    path.join(tempRoot, 'foliole-search.db'),
     new Date('2026-05-27T00:00:00.000Z'),
     new Date('2026-05-27T00:00:00.000Z')
   );
   await fs.utimes(
-    path.join(tempRoot, 'foliole-external.db'),
+    path.join(tempRoot, 'foliole-index.db'),
     new Date('2026-05-26T00:00:00.000Z'),
     new Date('2026-05-26T00:00:00.000Z')
   );
 
   const results = migrateDatabaseFileNames(tempRoot);
 
-  expect(results[1]?.status).toBe('conflict_resolved');
-  await expect(fs.readFile(path.join(tempRoot, 'foliole-external.db'), 'utf8')).resolves.toBe('legacy');
-  await expect(fs.access(path.join(tempRoot, 'external-search-cache.db'))).rejects.toMatchObject({ code: 'ENOENT' });
-  expect(await readArchiveContent('foliole-external')).toBe('next');
+  expect(results[0]?.status).toBe('conflict_resolved');
+  await expect(fs.readFile(path.join(tempRoot, 'foliole-index.db'), 'utf8')).resolves.toBe('legacy');
+  await expect(fs.access(path.join(tempRoot, 'foliole-search.db'))).rejects.toMatchObject({ code: 'ENOENT' });
+  expect(await readArchiveContent('foliole-index')).toBe('next');
 });
 
 it('removes empty legacy groups when the new database already exists', async () => {
