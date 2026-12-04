@@ -3,9 +3,12 @@ import { VIRTUAL_ROOT_NODE_ID } from '../../lib/core/database/specialNodeIds';
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
 import { normalizeWorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshotContract';
 import type { WorkspaceNodeSnapshot } from '../../lib/core/database/workspaceSnapshotHelpers';
+import { collectTopicDismissIds } from '../features/nodes/model/nodeDismissTargets';
 import { companionWorkspaceSnapshots } from '../shared/platform/companion/companionWorkspaceSnapshotStore';
+import { collectWorkspaceDismissChanges } from '../store/workspaceDismissChanges';
 import { collectWorkspaceMetadataSubtree } from '../store/workspaceNodeMetadataHistory';
 import { buildWorkspaceMetadataMutation, type WorkspaceMetadataCommand } from '../store/workspaceNodeMetadataMutation';
+import type { WorkspaceState } from '../store/workspaceStore';
 
 type WorkspacePreview = {
   base: WorkspaceSnapshot; snapshot: WorkspaceSnapshot; build: (snapshot: WorkspaceSnapshot) => WorkspaceSnapshot;
@@ -85,6 +88,18 @@ export function whenCompanionWorkspaceNodePublished(nodeId: string) {
 /** Shows the moved nodes in Trash at once while the write runs. */
 export function previewCompanionTrash(rootIds: readonly string[], now = new Date().toISOString()) {
   return previewCompanionWorkspace(base => buildCompanionTrashPreview(base, rootIds, now));
+}
+
+/** Shows a topic and everything below it as dismissed at once while the write runs. */
+export function previewCompanionTopicDismiss(rootId: string, now = new Date().toISOString()) {
+  return previewCompanionWorkspace(base => buildCompanionTopicDismissPreview(base, rootId, now));
+}
+
+export function buildCompanionTopicDismissPreview(snapshot: WorkspaceSnapshot, rootId: string, now: string): WorkspaceSnapshot {
+  const nodes = snapshot.nodesById as unknown as WorkspaceState['nodesById'];
+  const { changes, nodesById } = collectWorkspaceDismissChanges({ nodeIds: collectTopicDismissIds(rootId, nodes), now,
+    state: { nodesById: nodes, nodeOrder: snapshot.nodeOrder, trashedNodeIds: snapshot.trashedNodeIds } });
+  return changes.length ? { ...snapshot, nodesById: nodesById as unknown as WorkspaceSnapshot['nodesById'] } : snapshot;
 }
 
 /** Shows a new folder, topic, item, Dive or Virtual folder in its parent at once while the write runs. */

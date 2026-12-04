@@ -30,7 +30,7 @@ import type { ReviewSessionState } from '../store/workspaceStoreTypes';
 import { resolveCompanionHistoryLabel } from './companionHistoryActionLabel';
 import { CompanionMenuRow } from './CompanionMenuSheet';
 import { CompanionWorkspaceNodeSheet, type WorkspaceNodeSheetState } from './CompanionWorkspaceNodeSheet';
-import { previewCompanionCreate, previewCompanionTrash } from './companionWorkspacePreview';
+import { previewCompanionCreate, previewCompanionTopicDismiss, previewCompanionTrash } from './companionWorkspacePreview';
 import { useCompanionTrashRestore } from './useCompanionTrashRestore';
 import { useCompanionWorkspaceHistoryAvailability, useCompanionWorkspaceTransaction } from './useCompanionWorkspaceHistory';
 
@@ -105,8 +105,8 @@ function createBatchWriteActions(run: TransactionRun, leaveDismissedFlowCard?: L
       const dismissedIds = await dismissCompanionTopicBranch(target);
       // The dismissal is saved; if Flow cannot move on now, its next action reopens it.
       await leaveDismissedFlowCard?.(dismissedIds).catch(() => undefined);
-    }, onSaved,
-      'companion.workspace.failure.dismissTopic'),
+    }, undefined, 'companion.workspace.failure.dismissTopic',
+    () => { const withdraw = previewCompanionTopicDismiss(target.id); onSaved?.(); return withdraw; }),
     purgeBatch: (plan, onSaved) => run(async () => { await purgeCompanionTrashBatch(plan); }, onSaved, 'companion.batch.error')
   };
 }

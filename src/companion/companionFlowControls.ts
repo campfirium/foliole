@@ -90,8 +90,14 @@ export function createCompanionFlowControls(args: {
     restoreFlowHistorySession: (session: FlowOwner['session']) => restore(capture(), session),
     /** Moves on when the displayed card was just dismissed from a menu; a snapshot refresh alone would keep it. */
     leaveDismissedFlowCard: async (dismissedIds: readonly string[]) => {
+      // The dismissal shown early may already be reopening Flow; a move started beside it would be discarded.
+      await current.refresh;
       const token = capture();
-      if (token.nodeId && dismissedIds.includes(token.nodeId)) await resume(token);
+      if (!token.nodeId || !dismissedIds.includes(token.nodeId)) return;
+      const moved = resume(token);
+      // An action on the card being left waits for the move; a failed move leaves that action to reopen Flow.
+      trackCompanionFlowRefresh(current, moved.catch(() => undefined));
+      await moved;
     }
   };
   return { capture, prepareAction, releaseAction: () => current.acting?.release(), historyContext, restore, matches, advance, resume, reveal, workspaceHistoryControls };

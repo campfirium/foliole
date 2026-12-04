@@ -31,15 +31,17 @@ beforeEach(async () => {
   add('Other chapter', 'Book', 'topic', '05');
   add('Other book', 'Shelf', 'topic', '06');
 });
-afterEach(async () => { cleanup(); await library.close(); });
+afterEach(async () => { flush = async () => {}; cleanup(); await library.close(); });
 
 const dismissed = () => library.database.prepare("SELECT node_id FROM node_reading WHERE state = 'dismissed' ORDER BY node_id").pluck().all();
+
+let flush: () => Promise<void> = async () => {};
 
 function Reader({ initial, menuFor }: { initial: WorkspaceSnapshot; menuFor?: string }) {
   const { surface, snapshot, workspace } = useDailyFlowSurface(initial);
   const current = surface.effectiveReviewSession.currentCard?.nodeId;
   const nodeId = menuFor ?? current;
-  return <CompanionWorkspaceActionsProvider snapshot={snapshot} refresh={workspace.refreshAfterMutation} flush={async () => {}}
+  return <CompanionWorkspaceActionsProvider snapshot={snapshot} refresh={workspace.refreshAfterMutation} flush={() => flush()}
     restoreFlow={surface.restoreFlowHistorySession} leaveDismissedFlowCard={surface.leaveDismissedFlowCard}
     captureFlow={surface.captureFlowHistoryContext} flowActive={false} applyFlow={async () => {}}>
     <output data-testid="current">{current ?? 'none'}</output>
@@ -85,5 +87,48 @@ it('moves Flow from an extract of the dismissed book to the next book', async ()
   fireEvent.click(button('Dismiss entire topic'));
   fireEvent.click(within(await screen.findByRole('dialog', { name: 'Book' })).getByRole('button', { name: 'Dismiss entire topic' }));
   await waitFor(() => expect(dismissed()).toEqual(['Book', 'Chapter', 'Extract', 'Other chapter']));
+  await waitFor(() => expect(screen.getByTestId('current')).toHaveTextContent(/^Other book$/));
+});
+
+async function confirmEntireTopic() {
+  fireEvent.click(button('Dismiss entire topic'));
+  fireEvent.click(within(await screen.findByRole('dialog', { name: 'Book' })).getByRole('button', { name: 'Dismiss entire topic' }));
+}
+const entireTopicRow = () => screen.queryByRole('button', { name: 'Dismiss entire topic', hidden: true });
+
+it('closes at once and shows the book dismissed while the write is still waiting', async () => {
+  let release = () => {};
+  flush = () => new Promise<void>(done => { release = done; });
+  await openReader('Extract');
+  await confirmEntireTopic();
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Book' })).toBeNull());
+  // Nothing is left to dismiss in the library shown, although nothing is stored yet.
+  await waitFor(() => expect(entireTopicRow()).toBeNull());
+  expect(dismissed()).toEqual([]);
+  release();
+  await waitFor(() => expect(dismissed()).toEqual(['Book', 'Chapter', 'Extract', 'Other chapter']));
+  await waitFor(() => expect(button('Undo Dismiss')).toBeEnabled());
+  expect(entireTopicRow()).toBeNull();
+});
+
+it('withdraws the shown dismissal and reports when it cannot be saved', async () => {
+  let fail = () => {};
+  flush = () => new Promise<void>((_done, reject) => { fail = () => reject(new Error('flush_failed')); });
+  await openReader('Extract');
+  await confirmEntireTopic();
+  await waitFor(() => expect(entireTopicRow()).toBeNull());
+  fail();
+  await waitFor(() => expect(entireTopicRow()).not.toBeNull());
+  expect(screen.getByText(/could not/i)).toBeInTheDocument();
+  expect(dismissed()).toEqual([]);
+});
+
+it('moves Flow to the next book when the write waits behind the early dismissal', async () => {
+  let release = () => {};
+  flush = () => new Promise<void>(done => { release = done; });
+  await openReader('Extract');
+  await confirmEntireTopic();
+  await waitFor(() => expect(entireTopicRow()).toBeNull());
+  release();
   await waitFor(() => expect(screen.getByTestId('current')).toHaveTextContent(/^Other book$/));
 });
