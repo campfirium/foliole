@@ -13,6 +13,7 @@ import {
 import { OpenAiCompatibleAdapter } from '../assistant/openAiCompatibleAdapter.js';
 
 import { resolveAssistantLauncherEnv } from './assistantLauncherEnvironment.js';
+import { clearUnsavedAssistantThreads } from './assistantUnsavedThreads.js';
 import { resolveBootstrapLibraryPaths } from './libraryPathBootstrap.js';
 
 let adapter: CodexAppServerAdapter | null = null;
@@ -56,6 +57,7 @@ export function disposeAssistantCommandAdapter() {
   adapter = null;
   byokAdapter?.dispose();
   byokAdapter = null;
+  clearUnsavedAssistantThreads();
 }
 
 export function resetAssistantCommandAdapterForTests() {

@@ -46,6 +46,7 @@ import { sendAssistantTurn } from './assistantSendTurn.js';
 import { handleAssistantStorageCommand } from './assistantStorageCommands.js';
 import { prepareAssistantThreadContinuation } from './assistantThreadContinuation.js';
 import { finishAssistantTurn } from './assistantTurnResult.js';
+import { findUnsavedAssistantThread, trackAssistantTurnThread } from './assistantUnsavedThreads.js';
 export { disposeAssistantCommandAdapter, resetAssistantCommandAdapterForTests };
 
 export async function handleAssistantCommand(
@@ -127,14 +128,10 @@ async function sendMessage(args: Record<string, unknown>, sender?: WebContents) 
   const library = readLibraryConnectionLifetime();
   if (!await isThreadLocationAllowed(provider, providerThreadId, openingLocation)) return assistantProtocolFailure(provider);
   const [agentControl, skills] = await Promise.all([loadAssistantAgentControlContext(resolveFolioleAppVersion(app)), loadAssistantSkillCatalog()]);
-  let continuation: Awaited<ReturnType<typeof prepareAssistantThreadContinuation>>;
-  try {
-    continuation = await runWithAssistantHistoryConnectionOwner(
-      () => prepareAssistantThreadContinuation(provider, providerThreadId, agentControl, skills.skills.length > 0)
-    );
-  } catch {
-    return assistantProtocolFailure(provider);
-  }
+  const continuation = await runWithAssistantHistoryConnectionOwner(
+    () => prepareAssistantThreadContinuation(provider, providerThreadId, agentControl, skills.skills.length > 0)
+  ).catch(() => null);
+  if (!continuation) return assistantProtocolFailure(provider);
   if (provider === 'openai-compatible' && modelSelection) return assistantProtocolFailure(provider);
   const assistantAdapter = provider === 'codex-app-server' ? readAssistantAdapter() : null;
   if (provider === 'codex-app-server' && !assistantAdapter) return createAssistantFailure('failed', 'launch_failed');
@@ -143,6 +140,9 @@ async function sendMessage(args: Record<string, unknown>, sender?: WebContents) 
   const customInstructions = await runWithDatabaseConnectionOwner(loadFolioleAideCustomInstructions)
     .then(({ text }) => text, () => '');
   const attachedContext = await prepareAideAttachedContextForTurn({ provider, providerThreadId, workspaceContext });
+  const turnThread = trackAssistantTurnThread({
+    continuation, openingLocation, forward: sender ? createAssistantTurnEventSender(sender, clientTurnId) : undefined
+  });
   const result = await sendAssistantTurn({
     agentControl,
     ...(attachedContext ? { attachedContext: attachedContext.text } : {}),
@@ -159,10 +159,10 @@ async function sendMessage(args: Record<string, unknown>, sender?: WebContents) 
       clientTurnId, provider, sender, library, skills, linkedMaterialIds: readAideCurrentMaterialIds(workspaceContext)
     }),
     ...(modelSelection ? { modelSelection } : {}),
-    ...(sender ? { onEvent: createAssistantTurnEventSender(sender, clientTurnId) } : {}),
+    onEvent: turnThread.onEvent,
     ...(workspaceContext ? { workspaceContext: omitSelection(workspaceContext) } : {})
   });
-  return finishAssistantTurn({
+  return turnThread.settle(await finishAssistantTurn({
     ...(attachedContext ? { attachedContext } : {}),
     clientTurnId,
     continuation,
@@ -171,7 +171,7 @@ async function sendMessage(args: Record<string, unknown>, sender?: WebContents) 
     ...(openingLocation ? { openingLocation } : {}),
     linkedMaterialIds: input.linkedMaterialIds,
     result
-  });
+  }));
 }
 
 function readAssistantAdapter() {
@@ -200,9 +200,8 @@ async function isThreadLocationAllowed(
   if (!providerThreadId) return true;
   if (!openingLocation) return false;
   try {
-    const existing = await runWithAssistantHistoryConnectionOwner(
-      () => getAssistantThreadIndex(provider, providerThreadId)
-    );
+    const existing = findUnsavedAssistantThread(provider, providerThreadId)
+      ?? await runWithAssistantHistoryConnectionOwner(() => getAssistantThreadIndex(provider, providerThreadId));
     return existing.provider === provider && areOpeningLocationsEqual(existing.location, openingLocation);
   } catch {
     return false;

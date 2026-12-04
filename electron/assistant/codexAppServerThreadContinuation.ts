@@ -2,7 +2,6 @@ import { createAideTurnStartParams } from './codexAppServerAidePolicy.js';
 import { readNestedString, type JsonRpcMessage } from './codexAppServerProtocol.js';
 import type { TurnState } from './codexAppServerSessionTypes.js';
 import { createThreadHistoryItems } from './codexAppServerThreadHistory.js';
-import { emitCodexAppServerTurnEvent } from './codexAppServerTurnEvents.js';
 
 interface ThreadContinuationSequenceArgs {
   allocateId: () => number;
@@ -20,7 +19,6 @@ export function handleThreadContinuationSequence(args: ThreadContinuationSequenc
     return;
   }
   args.turn.threadId = threadId;
-  emitCodexAppServerTurnEvent(args.turn, { kind: 'started', providerThreadId: threadId });
   if (!args.turn.continuationMessages?.length) {
     startContinuedTurn(args);
     return;

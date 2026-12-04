@@ -178,8 +178,10 @@ function useCapabilityFailure(input: {
       if (category === 'not_configured') void refreshByokSettings();
       return;
     }
+    // A reply that merely failed leaves ChatGPT usable; blocking here would silently swallow the next message.
+    if (!isCapabilityFailureCategory(category)) return;
     setCodexReady(false);
-    if (byokConfigured || !isCapabilityFailureCategory(category)) return;
+    if (byokConfigured) return;
     setUnavailableReason(category);
     setDiagnostic((current) => createFailureDiagnostic(category, current));
     setState('unavailable');

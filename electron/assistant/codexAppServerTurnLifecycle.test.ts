@@ -57,6 +57,28 @@ it('propagates a failed final status together with already streamed assistant te
   }));
 });
 
+it('names a new thread only once its turn has started and so can be resumed', async () => {
+  const process = new FakeCodexProcess();
+  const adapter = createAdapter(process, 1_000);
+  const events: Array<{ kind: string; providerThreadId?: string }> = [];
+  const result = adapter.sendMessage({
+    clientTurnId: 'client-1',
+    message: 'Discuss this',
+    onEvent: (event) => events.push(event)
+  });
+
+  writeMessage(process, { id: 0, result: {} });
+  await Promise.resolve();
+  writeMessage(process, { id: 1, result: { thread: { id: 'thr_1' } } });
+  await new Promise((resolve) => setImmediate(resolve));
+  expect(events).toEqual([]);
+  writeMessage(process, { method: 'turn/started', params: { turn: { id: 'turn_1' } } });
+  writeMessage(process, { method: 'turn/completed', params: { turn: { id: 'turn_1', status: 'interrupted' } } });
+
+  await expect(result).resolves.toMatchObject({ state: 'failed' });
+  expect(events[0]).toMatchObject({ kind: 'started', providerThreadId: 'thr_1' });
+});
+
 function createAdapter(process: FakeCodexProcess, timeoutMs: number) {
   return new CodexAppServerAdapter({
     appVersion: '0.6.5-test',

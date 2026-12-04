@@ -11,6 +11,8 @@ import type { AssistantContinuationMessage } from '../assistant/codexAppServerTh
 import { getAssistantThreadIndex } from '../database/assistantThreadIndex.js';
 import { listAssistantThreadMessages } from '../database/assistantThreadMessages.js';
 
+import { findUnsavedAssistantThread } from './assistantUnsavedThreads.js';
+
 export type PreparedAssistantThreadContinuation = {
   agentToolVersion: number;
   continuationMessages?: AssistantContinuationMessage[];
@@ -32,6 +34,11 @@ export async function prepareAssistantThreadContinuation(
     skillToolVersion: CURRENT_ASSISTANT_SKILL_TOOL_VERSION
   };
   if (!providerThreadId) return { ...attachable, provider };
+  const unsaved = findUnsavedAssistantThread(provider, providerThreadId);
+  if (unsaved) {
+    // Nothing is saved to carry into a replacement thread, so the same one is resumed as it was created.
+    return { agentToolVersion: unsaved.agentToolVersion, provider, providerThreadId, skillToolVersion: unsaved.skillToolVersion };
+  }
   const record = getAssistantThreadIndex(provider, providerThreadId);
   if (provider === 'openai-compatible') return {
     ...attachable,
