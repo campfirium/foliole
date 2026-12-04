@@ -9,7 +9,8 @@ import { runCompanionHistoryMutation } from './companionFlowHistory';
 import { appendCompanionFlowHistory, companionFlowHistoryKey } from './companionFlowHistoryStore';
 import { writeCompanionHistoryReadings } from './companionHistoryLearning';
 import type { CompanionBatchTarget } from './companionWorkspaceBatchTrash';
-import { companionWriteNodeOrder, loadCompanionWriteNodes } from './companionWriteNodes';
+import { deriveCompanionTrashWriteOrder } from './companionWriteNodeOrder';
+import { loadCompanionWriteNodes } from './companionWriteNodes';
 import { iosCompanionHostName } from './iosCompanionMutationState';
 
 export const companionDismissTopicHistoryTitle = 'Dismiss Topic';
@@ -22,20 +23,21 @@ export function dismissCompanionTopicBranch(target: CompanionBatchTarget) {
   let readingNodeIds: string[] = [];
   return runCompanionHistoryMutation(async db => {
     const host = await iosCompanionHostName(db);
-    const narrow = await loadCompanionWriteNodes(db, [target.id], { host, attachments: false, sequentialReading: true });
+    const narrow = await loadCompanionWriteNodes(db, [target.id], { host, attachments: false, sequentialReading: true, topicSources: true });
     const snapshot = narrow ? null : await loadIosCompanionWorkspaceSnapshot(db);
     if (!narrow && !snapshot) throw new Error('workspace_unavailable');
     const nodesById = (narrow ?? snapshot!.nodesById) as unknown as WorkspaceState['nodesById'];
     const root = nodesById[target.id];
     if (root?.currentVersionId !== target.version) throw new Error('workspace_batch_selection_changed');
     if (root.kind !== 'topic' || root.deletedAt) return [];
+    const nodeIds = collectTopicDismissIds(target.id, nodesById);
     const state = {
       nodesById,
-      nodeOrder: snapshot ? snapshot.nodeOrder : companionWriteNodeOrder(narrow!),
+      // A dismissal moves nothing, so a Sequential Reading topic plans from the stored order of its own subtree.
+      nodeOrder: snapshot ? snapshot.nodeOrder : await deriveCompanionTrashWriteOrder(db, narrow!, narrow!, nodeIds),
       trashedNodeIds: snapshot ? snapshot.trashedNodeIds : Object.values(nodesById).filter(node => node.deletedAt).map(node => node.id)
     };
-    const { changes } = collectWorkspaceDismissChanges({ nodeIds: collectTopicDismissIds(target.id, nodesById),
-      now: new Date().toISOString(), state });
+    const { changes } = collectWorkspaceDismissChanges({ nodeIds, now: new Date().toISOString(), state });
     const relatedReadings = changes as WorkspaceRelatedReading[];
     if (!relatedReadings.length) return [];
     await writeCompanionHistoryReadings(db, relatedReadings, 'redo');
