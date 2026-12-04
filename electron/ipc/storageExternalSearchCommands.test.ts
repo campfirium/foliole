@@ -32,7 +32,8 @@ vi.mock('../database/readwiseManagedExternalDocuments.js', () => ({
   isReadwiseExternalFolderId: () => false,
   loadReadwiseExternalSearchBrowseEntries: () => [],
   loadReadwiseExternalSearchFolders,
-  loadReadwiseExternalSearchPreview: () => null
+  loadReadwiseExternalSearchPreview: () => null,
+  searchReadwiseExternalDocuments: () => []
 }));
 
 vi.mock('../database/syncGroupStore.js', () => ({ loadDesktopSyncGroup }));
@@ -44,6 +45,7 @@ vi.mock('../externalSearchBackgroundRefreshRuntime.js', () => ({
 import { closeDatabaseConnection } from '../database/connection.js';
 import { recordOpenedExternalDocument } from '../database/externalOpenedDocuments.js';
 import { closeExternalSearchCacheDatabase } from '../database/externalSearchCacheDatabase.js';
+import { searchExternalDocuments } from '../database/externalSearchDocumentSearch.js';
 import { readLocalFile } from '../database/localFiles.js';
 import { initializeDatabase } from '../database/migrate.js';
 
@@ -123,14 +125,28 @@ async function saveExternalFolder(folderPath: string) {
   expect(Array.isArray(result)).toBe(true);
 }
 
-it('clears legacy opened external documents after settings save', async () => {
+it('clears legacy opened external documents at the next startup', async () => {
   const openedPath = path.join(tempRoot, 'opened', 'recent.md');
   await writeTextFile(openedPath, '# Recent\nOpened body');
   await recordOpenedExternalDocument(openedPath);
+  closeExternalSearchCacheDatabase();
+  closeDatabaseConnection();
+  initializeDatabase();
 
   const result = await saveExternalFolders();
 
   expect(result.map((folder) => folder.id)).toEqual(['saved-folder', 'readwise-folder']);
+});
+
+it('keeps opened local files searchable after external folders are saved', async () => {
+  const openedPath = path.join(tempRoot, 'opened', 'kept.md');
+  await writeTextFile(openedPath, '# Kept\nzebracrossing body');
+  await readLocalFile(openedPath);
+  expect(await searchExternalDocuments('zebracrossing')).toHaveLength(1);
+
+  await saveExternalFolders();
+
+  expect(await searchExternalDocuments('zebracrossing')).toHaveLength(1);
 });
 
 it('does not add an empty opened external documents folder after settings save', async () => {

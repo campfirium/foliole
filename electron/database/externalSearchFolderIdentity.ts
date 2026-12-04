@@ -8,13 +8,8 @@ import { SYNC_OBJECT_PAYLOAD_SQL_BY_TYPE } from '../../lib/core/sync/syncObjectP
 import { normalizeDesktopSyncGroupPlatform } from '../../lib/platform/syncGroupPlatform.js';
 
 import { loadDesktopDeviceId } from './deviceIdentity.js';
-import { OPENED_EXTERNAL_DOCUMENTS_FOLDER_ID } from './externalOpenedDocumentConstants.js';
-import { isReadwiseExternalFolderId } from './readwiseExternalDocumentRows.js';
 
-/** Opened and Readwise groups are views over other data, never stored external folders. */
-export function isManagedExternalFolderId(folderId: string) {
-  return folderId === OPENED_EXTERNAL_DOCUMENTS_FOLDER_ID || isReadwiseExternalFolderId(folderId);
-}
+export { isManagedExternalFolderId } from '../../lib/core/database/managedExternalFolderIds.js';
 
 export function isLocalExternalFolder(source: { type_settings_json: string }) {
   const localId = loadDesktopDeviceId();

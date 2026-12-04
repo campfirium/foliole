@@ -93,7 +93,8 @@ export function handleExternalSearchStorageCommand(command: string, args: Record
   if (command === NATIVE_COMMANDS.saveExternalSearchFolders) {
     const folders = Array.isArray(args.folders) ? args.folders : [];
     const savedFolders = saveExternalSearchFolders(folders as Parameters<typeof saveExternalSearchFolders>[0]);
-    pruneExternalSearchCache(savedFolders.map((folder) => folder.id));
+    // The cache also indexes opened local files, which are not a saved folder.
+    pruneExternalSearchCache([...savedFolders.map((folder) => folder.id), OPENED_EXTERNAL_DOCUMENTS_FOLDER_ID]);
     notifyExternalSearchFoldersChanged();
     return appendManagedExternalSearchFolders(savedFolders);
   }

@@ -1,8 +1,7 @@
 import { LOCAL_FILE_SCHEMA_STATEMENTS } from './localFileSchemaStatements.js';
+import { OPENED_EXTERNAL_DOCUMENTS_FOLDER_ID } from './managedExternalFolderIds.js';
 import type { DatabaseMigrationTarget } from './migrationTypes.js';
 import { columnExists, tableExists } from './numberedMigrationHelpers.js';
-
-const OPENED_EXTERNAL_DOCUMENTS_FOLDER_ID = 'opened-external-documents';
 
 export function migrateLocalFilesRegistry(sqlite: DatabaseMigrationTarget) {
   for (const statement of LOCAL_FILE_SCHEMA_STATEMENTS) {

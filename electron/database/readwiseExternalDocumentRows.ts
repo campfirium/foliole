@@ -1,16 +1,13 @@
+import { isReadwiseExternalFolderId, READWISE_EXTERNAL_FOLDER_PREFIX } from '../../lib/core/database/managedExternalFolderIds.js';
 import type { ReadwiseSourceKind } from '../../lib/core/import/importManagerSettings.js';
 import { parseReadwiseExternalReference } from '../../lib/core/readwise/readwiseExternalReference.js';
 
 import { openDatabaseConnection } from './connection.js';
 
-export const READWISE_EXTERNAL_FOLDER_PREFIX = 'readwise-reader-import';
+export { isReadwiseExternalFolderId, READWISE_EXTERNAL_FOLDER_PREFIX };
 
 export function buildReadwiseExternalFolderId(kind: ReadwiseSourceKind) {
   return `${READWISE_EXTERNAL_FOLDER_PREFIX}-${kind}`;
-}
-
-export function isReadwiseExternalFolderId(folderId: string) {
-  return folderId.startsWith(`${READWISE_EXTERNAL_FOLDER_PREFIX}-`);
 }
 
 export interface ReadwiseExternalDocumentRow {

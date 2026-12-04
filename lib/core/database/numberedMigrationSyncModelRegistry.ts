@@ -21,6 +21,7 @@ import { migrateIndependentTopicAlternatives } from './independentTopicAlternati
 import { migrateInitialReviewSchedule } from './initialReviewScheduleMigration.js';
 import { retireLegacySyncState } from './legacySyncRetirement.js';
 import { migrateLocalDerivedIndexes } from './localDerivedIndexMigration.js';
+import { migrateManagedExternalFolderRecords } from './managedExternalFolderRecordMigration.js';
 import { migrateMissingCurrentVersionInventory } from './missingCurrentVersionInventoryMigration.js';
 import { migrateNodeChildInventory } from './nodeChildInventoryMigration.js';
 import { migrateNodeHistoryState } from './nodeHistoryStateMigration.js';
@@ -112,5 +113,6 @@ export const SYNC_MODEL_SCHEMA_MIGRATIONS: NumberedSchemaMigration[] = [
   { version: 204, migrate: db => db.exec(NODE_DELETED_AT_INDEX_RETIREMENT) },
   { version: 205, migrate: migrateLocalDerivedIndexes },
   // Marks libraries whose stored inline images were moved into attachments by the desktop data upgrade.
-  { version: 206, migrate: () => {} }
+  { version: 206, migrate: () => {} },
+  { version: 207, migrate: migrateManagedExternalFolderRecords }
 ];

@@ -1,4 +1,5 @@
 import { forgetExternalFolderWithDbPort, removeExternalFolderProjectionWithDbPort } from '../database/externalFolderRetirement.js';
+import { isManagedExternalFolderId, isReadwiseExternalFolderId } from '../database/managedExternalFolderIds.js';
 
 import { hasCanonicalExternalResourceContentHash } from './canonicalExternalResourceContentHash.js';
 import type { DbPort } from './dbPort.js';
@@ -11,10 +12,13 @@ export async function applyExternalFolderObject(port: DbPort, record: SyncObject
   if (!hasCanonicalExternalResourceContentHash(record)) {
     throw new Error('sync_content_hash_mismatch:external_folder');
   }
+  // Readwise documents live under these ids, so neither a folder row nor a folder deletion may land.
+  if (isReadwiseExternalFolderId(record.object_id)) return false;
   if (record.deleted_at) {
     await removeExternalFolderProjectionWithDbPort(port, record.object_id, record.deleted_at);
     return;
   }
+  if (isManagedExternalFolderId(record.object_id)) return false;
   const [retired] = await port.query<{ deleted_at: string | null }>(
     "SELECT deleted_at FROM sync_object_state WHERE object_type = 'external_folder' AND object_id = ?", [record.object_id]);
   if (retired?.deleted_at) return false;
