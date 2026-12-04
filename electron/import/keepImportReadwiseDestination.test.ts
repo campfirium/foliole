@@ -22,12 +22,12 @@ vi.mock('./managedInboxEvents.js', () => ({
 }));
 
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
-import { searchExternalDocuments } from '../database/externalSearchCache.js';
 import { closeExternalSearchCacheDatabase } from '../database/externalSearchCacheDatabase.js';
 import {
   loadExternalSearchBrowseEntries,
   loadExternalSearchPreview
 } from '../database/externalSearchCacheRead.js';
+import { searchExternalDocuments } from '../database/externalSearchIndex.testSupport.js';
 import { initializeDatabase } from '../database/migrate.js';
 
 import { saveImportManagerSettings } from './importManagerSettings.js';

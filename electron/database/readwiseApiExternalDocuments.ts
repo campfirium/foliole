@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 
 import { hashTextBody } from '../../lib/core/database/contentBodyBlobs.js';
 import { upsertExternalResourceSyncState } from '../../lib/core/database/externalResourceSyncState.js';
+import { requestSearchIndexInvalidationProcessing } from '../../lib/core/database/searchIndexInvalidationRuntime.js';
 import { computeSyncContentHash } from '../../lib/core/database/syncState.js';
 import type { ReadwiseSourceKind } from '../../lib/core/import/importManagerSettings.js';
 import { resolveNodeOpeningText } from '../../lib/core/nodes/nodeOpeningPreview.js';
@@ -76,6 +77,7 @@ export function upsertReadwiseApiExternalDocument(input: {
     payload.updated_at
   ]);
   recordSync(documentId, payload, input.indexedAt);
+  requestSearchIndexInvalidationProcessing();
   return { documentId };
 }
 
@@ -95,6 +97,7 @@ export function hideReadwiseApiExternalDocument(connectionRef: string, remoteDoc
     contentHash: hash, deletedAt: updatedAt, lastModifiedByHostName: loadOrCreateDesktopHostName(updatedAt),
     objectId: documentId, objectType: 'external_document', syncDirty: true, updatedAt
   });
+  requestSearchIndexInvalidationProcessing();
 }
 
 export function loadReadwiseApiExternalReference(documentId: string) {

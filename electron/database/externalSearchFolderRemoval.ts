@@ -1,4 +1,5 @@
 import { retireExternalFolder } from '../../lib/core/database/externalFolderRetirement.js';
+import { requestSearchIndexInvalidationProcessing } from '../../lib/core/database/searchIndexInvalidationRuntime.js';
 
 import { openDatabaseConnection } from './connection.js';
 import { isLocalExternalFolder } from './externalSearchFolderIdentity.js';
@@ -17,4 +18,5 @@ export function removeExternalSearchFolder(folderId: string) {
   const hostName = loadOrCreateDesktopHostName(removedAt);
   if (!isLocalExternalFolder(existing)) throw new Error('external_folder_not_local');
   driver.transaction((tx) => retireExternalFolder(tx, id, removedAt, hostName));
+  requestSearchIndexInvalidationProcessing();
 }

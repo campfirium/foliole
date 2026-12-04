@@ -6,6 +6,7 @@ import { expect, it, vi } from 'vitest';
 
 import { DESKTOP_FRESH_SCHEMA_STATEMENTS } from '../../lib/core/database/desktopFreshSchemaStatements.js';
 import type { DatabaseDriver } from '../../lib/core/database/driver.js';
+import { resetExternalSearchIndex, writeExternalSearchEntry } from '../../lib/core/database/externalSearchIndex.js';
 import { initializeDatabaseSchema } from '../../lib/core/database/migrations.js';
 import type { DatabaseMigrationTarget } from '../../lib/core/database/migrationTypes.js';
 import { LEGACY_STORED_IMPORT_LOCATOR_SCHEMA } from '../../lib/core/database/storedImportLocatorSchema.js';
@@ -16,15 +17,9 @@ import {
 import { searchExternalDocuments } from './externalSearchDocumentSearch.js';
 import { nodeSqliteTestDriver } from './nodeSqlite.testSupport.js';
 
-const state = vi.hoisted(() => ({
-  driver: undefined as DatabaseDriver | undefined,
-  external: undefined as DatabaseSync | undefined
-}));
+const state = vi.hoisted(() => ({ driver: undefined as DatabaseDriver | undefined }));
 vi.mock('./connection.js', () => ({
   openDatabaseConnection: () => ({ driver: state.driver })
-}));
-vi.mock('./externalSearchCacheDatabase.js', () => ({
-  openExternalSearchCacheDatabase: () => state.external
 }));
 vi.mock('./readwiseManagedExternalDocuments.js', () => ({
   searchReadwiseExternalDocuments: () => []
@@ -68,17 +63,16 @@ function expectImportedVisibility() {
 it('hides the search hit and opens the imported Topic for Unicode case variants', () => {
   const sqlite = new DatabaseSync(':memory:');
   state.driver = nodeSqliteTestDriver(sqlite);
-  state.external = sqlite;
   try {
     initializeDatabaseSchema(migrationTarget(sqlite));
     sqlite.function('source_search_lower', { deterministic: true, directOnly: true },
       (value) => typeof value === 'string' ? value.toLowerCase() : null);
-    sqlite.exec(`CREATE TABLE external_search_documents (absolute_path TEXT PRIMARY KEY, modified_at TEXT);
-      CREATE VIRTUAL TABLE external_search_fts USING fts5(
-      title, file_name, relative_path, content, absolute_path UNINDEXED, folder_id UNINDEXED,
-      folder_path UNINDEXED, modified_at UNINDEXED, tokenize='trigram');
-      INSERT INTO external_search_fts VALUES ('Øresund', 'Øresund.md', 'Øresund.md', 'visible body',
-        'C:/Sources/Øresund.md', 'opened-external-documents', 'C:/Sources', '2026-11-24');`);
+    sqlite.exec(`ATTACH ':memory:' AS search; CREATE TABLE search.search_metadata
+      (key TEXT PRIMARY KEY, value_json TEXT NOT NULL, updated_at TEXT NOT NULL)`);
+    resetExternalSearchIndex({ driver: state.driver, sqlite: migrationTarget(sqlite) }, 'trigram');
+    writeExternalSearchEntry(state.driver, 'opened', 'C:/Sources/Øresund.md', { content: 'visible body', heading: '',
+      metadata: JSON.stringify({ absolutePath: 'C:/Sources/Øresund.md', fileName: 'Øresund.md', modifiedAt: '2026-11-24',
+        lastOpenedAt: '2026-11-24' }), path: 'Øresund.md C:/Sources/Øresund.md', title: 'Øresund' });
     expect(searchExternalDocuments('visible body').map((result) => result.id)).toEqual(['C:/Sources/Øresund.md']);
     expect(isExternalDocumentVisible('C:/Sources/Øresund.md')).toBe(true);
     insertSource(sqlite);
@@ -86,7 +80,6 @@ it('hides the search hit and opens the imported Topic for Unicode case variants'
     expect(searchExternalDocuments('visible body')).toEqual([]);
   } finally {
     state.driver = undefined;
-    state.external = undefined;
     sqlite.close();
   }
 });

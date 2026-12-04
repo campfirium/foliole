@@ -56,7 +56,7 @@ it.each(['', null, '﻿中😀\0文'.repeat(60000)])('indexes whole source bodie
   addOpened(host, file);
   expect(runRound()).toEqual([]);
   expect(indexedSources(host)).toMatchObject([
-    { kind: 'external', key: 'document', title: 'Original title', content: body ?? '', metadata: null },
+    { kind: 'external', key: 'document', title: 'Document', heading: 'Original title', content: body ?? '', metadata: null },
     { kind: 'opened', key: file, title: 'Opened note', content: body ?? 'Opened body' },
     { kind: 'removed', key: 'rule:source.md', title: 'Removed title', content: body ?? 'Preview text' }
   ]);
@@ -142,7 +142,7 @@ it('keeps a newer dirty generation when an older round completes', () => {
   completeInvalidations(driver, claimed.map((row) => row.id));
   expect(queuedSources(host).map((row) => row.target)).toEqual(['document']);
   runRound();
-  expect(indexedSources(host)).toMatchObject([{ title: 'Newer title' }]);
+  expect(indexedSources(host)).toMatchObject([{ heading: 'Newer title' }]);
 });
 
 it('finds a removed source by its queued key through an index', () => {

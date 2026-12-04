@@ -39,9 +39,9 @@ export function queuedSources(host: ExternalSearchHost) {
 }
 
 export function indexedSources(host: ExternalSearchHost) {
-  return host.sqlite.prepare(`SELECT m.kind, m.source_key AS key, s.title, s.content, m.metadata
+  return host.sqlite.prepare(`SELECT m.kind, m.source_key AS key, s.title, s.content, s.heading, m.metadata
     FROM search.external_search_map m JOIN search.external_search s ON s.rowid = m.row_id
     ORDER BY m.kind, m.source_key`).all() as Array<{
-      content: string; key: string; kind: string; metadata: string | null; title: string;
+      content: string; heading: string; key: string; kind: string; metadata: string | null; title: string;
     }>;
 }

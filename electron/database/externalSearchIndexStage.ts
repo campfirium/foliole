@@ -7,6 +7,7 @@ import {
   isExternalSearchIndexCurrent,
   readStoredExternalSearchEntry,
   resetExternalSearchIndex,
+  toExternalFileStem,
   writeExternalSearchEntry,
   type ExternalSearchEntry
 } from '../../lib/core/database/externalSearchIndex.js';
@@ -53,10 +54,11 @@ function readOpenedEntry(driver: DatabaseDriver, absolutePath: string): External
   const extension = path.extname(fileName).toLowerCase() === '.txt' ? 'txt' : 'md';
   return {
     content,
+    heading: '',
     metadata: JSON.stringify({ absolutePath, fileName, extension, sizeBytes: row.file_size,
       modifiedAt: row.modified_at, lastOpenedAt: row.last_opened_at }),
     path: `${fileName} ${absolutePath}`,
-    title: path.basename(fileName, path.extname(fileName)).trim() || fileName
+    title: toExternalFileStem(fileName)
   };
 }
 

@@ -45,9 +45,9 @@ async function seedSources(desktopApp: ElectronApplication) {
 test('searches uppercase mirror, Readwise and removed sources through native Unicode input', async ({ desktopApp, desktopWindow: page }, testInfo) => {
   await expectWorkspaceShell(page);
   await seedSources(desktopApp);
+  // The enhancement prompt appears asynchronously and would hide the search dialog behind it.
+  await page.evaluate(() => window.localStorage.setItem('foliole-search-enhancement-prompt-dismissed', 'true'));
   await page.getByRole('button', { name: /^(Search|搜索)$/ }).click();
-  const prompt = page.getByRole('button', { name: /^(Not now|暂不)$/ });
-  if (await prompt.isVisible()) await prompt.click();
   const dialog = page.locator('[role="dialog"]').filter({ has: page.getByPlaceholder(/搜索标题和正文|Search titles and content/) });
   const input = dialog.getByPlaceholder(/搜索标题和正文|Search titles and content/);
   const matches = dialog.getByRole('listitem');

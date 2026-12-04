@@ -63,3 +63,16 @@ export function isExternalDocumentVisible(absolutePath: string, activeImportedLo
     'SELECT node_id FROM stored_import_locators WHERE locator = ? LIMIT 1', [locator]
   );
 }
+
+/** Imported topics for just these file addresses, looked up in one query. */
+export function loadImportedNodeIdsForAddresses(absolutePaths: readonly string[]) {
+  const nodeIds = new Map<string, string>();
+  if (absolutePaths.length === 0) return nodeIds;
+  const locators = JSON.stringify(absolutePaths.map(normalizeStoredImportLocator));
+  for (const row of openDatabaseConnection().driver.queryAll<{ locator: string; node_id: string }>(
+    `SELECT locator, node_id FROM stored_import_locators WHERE locator IN (SELECT value FROM json_each(?))
+     ORDER BY deleted_at IS NOT NULL ASC`, [locators])) {
+    if (!nodeIds.has(row.locator)) nodeIds.set(row.locator, row.node_id);
+  }
+  return nodeIds;
+}

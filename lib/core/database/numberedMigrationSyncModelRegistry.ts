@@ -10,6 +10,7 @@ import { migrateDailyFlow } from './dailyFlowSchema.js';
 import { migrateDailyFlowSyncMerge } from './dailyFlowSyncMergeMigration.js';
 import { migrateDailyFlowSync } from './dailyFlowSyncSchema.js';
 import { migrateDailyFlowTables } from './dailyFlowTableMigration.js';
+import { migrateExternalDocumentReadIndexes } from './externalDocumentReadIndexes.js';
 import { migrateExternalFolderDisplayPaths } from './externalFolderDisplayPathMigration.js';
 import { migrateExternalSearchQueue } from './externalSearchQueueSchema.js';
 import { migrateForegroundSources, retireForegroundIdentityTriggers } from './foregroundSourceMigration.js';
@@ -116,5 +117,6 @@ export const SYNC_MODEL_SCHEMA_MIGRATIONS: NumberedSchemaMigration[] = [
   // Marks libraries whose stored inline images were moved into attachments by the desktop data upgrade.
   { version: 206, migrate: () => {} },
   { version: 207, migrate: migrateManagedExternalFolderRecords },
-  { version: 208, migrate: migrateExternalSearchQueue }
+  { version: 208, migrate: migrateExternalSearchQueue },
+  { version: 209, migrate: migrateExternalDocumentReadIndexes }
 ];

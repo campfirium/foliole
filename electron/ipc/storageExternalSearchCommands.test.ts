@@ -45,7 +45,7 @@ vi.mock('../externalSearchBackgroundRefreshRuntime.js', () => ({
 import { closeDatabaseConnection } from '../database/connection.js';
 import { recordOpenedExternalDocument } from '../database/externalOpenedDocuments.js';
 import { closeExternalSearchCacheDatabase } from '../database/externalSearchCacheDatabase.js';
-import { searchExternalDocuments } from '../database/externalSearchDocumentSearch.js';
+import { searchExternalDocuments } from '../database/externalSearchIndex.testSupport.js';
 import { readLocalFile } from '../database/localFiles.js';
 import { initializeDatabase } from '../database/migrate.js';
 

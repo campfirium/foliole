@@ -13,6 +13,7 @@ import { DESKTOP_CORE_SCHEMA_STATEMENTS } from './desktopCoreSchemaStatements.js
 import { DESKTOP_RESOURCE_SCHEMA_STATEMENTS } from './desktopResourceSchemaStatements.js';
 import { WATCHED_FOLDER_BINDING_SCHEMA_STATEMENTS } from './desktopSourceConnectionSchemaStatements.js';
 import { DESKTOP_SOURCE_SCHEMA_STATEMENTS } from './desktopSourceSchemaStatements.js';
+import { EXTERNAL_DOCUMENT_READ_INDEX_STATEMENTS } from './externalDocumentReadIndexes.js';
 import { EXTERNAL_DOCUMENT_SCHEMA_STATEMENTS } from './externalDocumentSchemaStatements.js';
 import { EXTERNAL_SEARCH_QUEUE_SCHEMA } from './externalSearchQueueSchema.js';
 import { FOREGROUND_TIME_SCHEMA } from './foregroundTimeSchema.js';
@@ -72,6 +73,7 @@ export const DESKTOP_FRESH_SCHEMA_STATEMENTS = [
   ...ATTACHMENT_DEMAND_SCHEMA,
 
   ...EXTERNAL_DOCUMENT_SCHEMA_STATEMENTS,
+  ...EXTERNAL_DOCUMENT_READ_INDEX_STATEMENTS,
   ...LOCAL_FILE_SCHEMA_STATEMENTS,
   ...SOURCE_DISPOSITION_SCHEMA_STATEMENTS,
   ...SEARCH_INDEX_INVALIDATION_SCHEMA_STATEMENTS,

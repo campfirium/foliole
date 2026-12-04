@@ -18,10 +18,9 @@ vi.mock('../ipc/paths.js', () => ({ resolveAppPaths: () => ({
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
 import { markExternalDocumentsMissing, upsertExternalDocuments } from './externalDocuments.js';
 import { setExternalFolderEnabled } from './externalFolderHostPreferences.js';
-import { searchExternalDocuments } from './externalSearchCache.js';
 import { loadExternalSearchFolders, saveExternalSearchFolders } from './externalSearchFolders.js';
+import { searchExternalDocuments, searchReadwiseExternalDocuments } from './externalSearchIndex.testSupport.js';
 import { initializeDatabase } from './migrate.js';
-import { searchReadwiseExternalDocuments } from './readwiseManagedExternalDocuments.js';
 
 const timestamp = '2026-10-03T00:00:00.000Z';
 const readwiseFolderId = 'readwise-reader-import-articles';
@@ -61,7 +60,7 @@ it('returns mirror and Readwise matches without repeating identical source reads
   const spy = vi.spyOn(openDatabaseConnection().driver, 'queryAll');
   const results = searchExternalDocuments('sharedtoken');
   expect(results.map((row) => row.id)).toEqual(['mirror-document:mirror:mirror.md', `readwise-document:${readwiseId}`]);
-  const sourceReads = spy.mock.calls.filter(([sql]) => sql.includes('FROM stored_source_search'));
+  const sourceReads = spy.mock.calls.filter(([sql]) => sql.includes('search.external_search ') && sql.includes('instr('));
   const signatures = sourceReads.map(([sql, params]) => JSON.stringify([sql, params]));
   expect(signatures.length).toBeGreaterThan(0);
   expect(new Set(signatures).size).toBe(signatures.length);

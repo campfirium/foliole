@@ -1,7 +1,6 @@
 // @vitest-environment node
 
 import { promises as fs } from 'node:fs';
-import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -20,18 +19,13 @@ vi.mock('../ipc/paths.js', () => ({
   })
 }));
 
-import { closeDatabaseConnection, resolveDatabasePath } from './connection.js';
-import {
-  refreshExternalSearchIndexes,
-  searchExternalDocuments
-} from './externalSearchCache.js';
+import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
+import { refreshExternalSearchIndexes } from './externalSearchCache.js';
 import { closeExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
 import { saveExternalSearchFolders } from './externalSearchFolders.js';
+import { searchExternalDocuments } from './externalSearchIndex.testSupport.js';
 import { initializeDatabase } from './migrate.js';
 import { saveJsonSetting } from './settingsStore.js';
-
-const require = createRequire(import.meta.url);
-const BetterSqlite3 = require('better-sqlite3') as typeof import('better-sqlite3');
 
 let tempRoot = '';
 
@@ -47,49 +41,14 @@ afterEach(async () => {
   await fs.rm(tempRoot, { recursive: true, force: true });
 });
 
-function openSidecarDb() {
-  return new BetterSqlite3(path.join(path.dirname(resolveDatabasePath()), 'foliole-external.db'));
+function readExternalSearchIndexSql() {
+  return openDatabaseConnection().driver
+    .queryOne<{ sql: string }>("SELECT sql FROM search.sqlite_master WHERE type = 'table' AND name = 'external_search'")?.sql;
 }
 
-function readExternalSearchFtsSql() {
-  const db = openSidecarDb();
-  try {
-    return db
-      .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'external_search_fts'")
-      .get() as { sql: string } | undefined;
-  } finally {
-    db.close();
-  }
-}
-
-function readExternalSearchFtsCount() {
-  const db = openSidecarDb();
-  try {
-    return db.prepare('SELECT COUNT(*) AS count FROM external_search_fts').get() as { count: number };
-  } finally {
-    db.close();
-  }
-}
-
-function recreateLegacyTrigramExternalFts() {
-  const db = openSidecarDb();
-  try {
-    db.exec('DROP TABLE IF EXISTS external_search_metadata');
-    db.exec('DROP TABLE IF EXISTS external_search_fts');
-    db.exec(`CREATE VIRTUAL TABLE external_search_fts USING fts5(
-      title,
-      file_name,
-      relative_path,
-      content,
-      absolute_path UNINDEXED,
-      folder_id UNINDEXED,
-      folder_path UNINDEXED,
-      modified_at UNINDEXED,
-      tokenize = 'trigram'
-    )`);
-  } finally {
-    db.close();
-  }
+function readExternalSearchEntryCount() {
+  return openDatabaseConnection().driver
+    .queryOne<{ count: number }>("SELECT COUNT(*) AS count FROM search.external_search_map WHERE kind = 'external'")?.count;
 }
 
 async function writeTextFile(filePath: string, content: string, modifiedAt: string) {
@@ -99,7 +58,7 @@ async function writeTextFile(filePath: string, content: string, modifiedAt: stri
   await fs.utimes(filePath, modifiedDate, modifiedDate);
 }
 
-it('rebuilds legacy external FTS with the selected tokenizer from mirror rows', async () => {
+it('refills the external index with the selected tokenizer from stored documents', async () => {
   const libraryRoot = path.join(tempRoot, 'library-strategy');
   const presentPath = path.join(libraryRoot, 'present.md');
   const missingPath = path.join(libraryRoot, 'missing.md');
@@ -118,21 +77,18 @@ it('rebuilds legacy external FTS with the selected tokenizer from mirror rows', 
   await refreshExternalSearchIndexes();
   await fs.unlink(missingPath);
   await refreshExternalSearchIndexes();
-  closeExternalSearchCacheDatabase();
-  recreateLegacyTrigramExternalFts();
   await fs.rm(libraryRoot, { recursive: true, force: true });
 
   saveJsonSetting('app_settings', { [FULL_TEXT_SEARCH_INDEX_STRATEGY_SETTING_KEY]: 'word-based' });
   expect(searchExternalDocuments('alpha').map((item) => item.id)).toContain(presentPath);
 
-  expect(readExternalSearchFtsSql()?.sql).toContain("tokenize = 'unicode61'");
-  expect(readExternalSearchFtsCount()).toEqual({ count: 1 });
+  expect(readExternalSearchIndexSql()).toContain("tokenize = 'unicode61'");
+  expect(readExternalSearchEntryCount()).toBe(1);
   expect(searchExternalDocuments('missing')).toHaveLength(0);
 
-  closeExternalSearchCacheDatabase();
   saveJsonSetting('app_settings', { [FULL_TEXT_SEARCH_INDEX_STRATEGY_SETTING_KEY]: 'cjk-trigram' });
   expect(searchExternalDocuments('alpha').map((item) => item.id)).toContain(presentPath);
 
-  expect(readExternalSearchFtsSql()?.sql).toContain("tokenize = 'trigram'");
-  expect(readExternalSearchFtsCount()).toEqual({ count: 1 });
+  expect(readExternalSearchIndexSql()).toContain("tokenize = 'trigram'");
+  expect(readExternalSearchEntryCount()).toBe(1);
 });

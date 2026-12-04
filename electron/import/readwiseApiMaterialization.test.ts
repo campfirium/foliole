@@ -25,11 +25,11 @@ import {
 } from '../../lib/core/readwise/readwiseApiImport.js';
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 import { initializeDesktopDeviceProfileFixture } from '../database/deviceIdentityTestSupport.js';
+import { searchReadwiseExternalDocuments } from '../database/externalSearchIndex.testSupport.js';
 import {
   loadReadwiseExternalSearchBrowseEntries,
   loadReadwiseExternalSearchFolders,
-  loadReadwiseExternalSearchPreview,
-  searchReadwiseExternalDocuments
+  loadReadwiseExternalSearchPreview
 } from '../database/readwiseManagedExternalDocuments.js';
 import { ensureReadwiseSourceModeInitialized } from '../database/readwiseSourceMode.js';
 

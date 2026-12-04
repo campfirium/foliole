@@ -29,10 +29,14 @@ vi.mock('../ipc/paths.js', () => ({
 }));
 
 import { normalizeAideToolPermissionSettings } from '../../lib/core/assistant/aideToolPermissionSettings.js';
-import { initializeDatabaseConnection } from '../../lib/core/database/index.js';
 import { AGENT_CONTROL_CAPABILITIES, AGENT_CONTROL_PROTOCOL_VERSION } from '../agentControl/agentControlTypes.js';
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
-import { closeExternalSearchCacheDatabase, openExternalSearchCacheDatabase } from '../database/externalSearchCacheDatabase.js';
+import { upsertExternalDocuments } from '../database/externalDocuments.js';
+import { readExternalDocumentText } from '../database/externalDocumentText.js';
+import { closeExternalSearchCacheDatabase } from '../database/externalSearchCacheDatabase.js';
+import { loadExternalSearchFolders, saveExternalSearchFolders } from '../database/externalSearchFolders.js';
+import { readLocalFile } from '../database/localFiles.js';
+import { initializeDatabase } from '../database/migrate.js';
 
 import { checkAideReadTarget, filterAideReadResult } from './aideReadScope.js';
 import { executeAideTool } from './aideToolExecutor.js';
@@ -43,7 +47,7 @@ let tempRoot = '';
 beforeEach(async () => {
   tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-aide-read-scope-'));
   mockedAppDataDir = path.join(tempRoot, 'app-data');
-  initializeDatabaseConnection(openDatabaseConnection());
+  initializeDatabase();
 });
 
 afterEach(async () => {
@@ -76,6 +80,19 @@ function seedLibrary() {
   insert.run('gone', 'folder', 'topic', 'A deleted book', null, 'now');
   insert.run('shelf', null, 'folder', 'Shelf', null, null);
   insert.run('far', 'shelf', 'topic', 'A book on another shelf', null, null);
+}
+
+function seedExternalPlan(content: string) {
+  const folderPath = path.join(tempRoot, 'notes');
+  saveExternalSearchFolders([{ attachment_mode: 'document_relative_first_then_fixed_root', attachment_root_path: null,
+    excluded_dirs: [], folder_path: folderPath, id: 'f1' }]);
+  const folder = loadExternalSearchFolders()[0]!;
+  for (const id of ['f1', 'readwise-reader-import-articles']) {
+    upsertExternalDocuments({ ...folder, id }, [{ absolutePath: path.join(folderPath, 'plan.md'), content, extension: 'md',
+      fileName: 'plan.md', modifiedAt: '2026-12-01T00:00:00.000Z', modifiedMs: 1, relativePath: 'plan.md',
+      sizeBytes: content.length }], '2026-12-01T00:00:00.000Z');
+  }
+  return path.join(folderPath, 'plan.md');
 }
 
 const NO_PLACES = { baseTopic: false, current: false, dives: false, external: false, folder: false, home: false, trash: false, virtual: false };
@@ -112,14 +129,27 @@ it('keeps listings and search results to the switched-on places', async () => {
 });
 
 it('reads an External document by its path in segments, only while External is on', async () => {
-  openExternalSearchCacheDatabase().prepare(`INSERT INTO external_search_documents (
-    absolute_path, folder_id, folder_path, relative_path, file_name, extension, size_bytes, modified_at, modified_ms, indexed_at, is_present, content
-  ) VALUES ('/notes/plan.md', 'f1', '/notes', 'plan.md', 'plan.md', 'md', 12, 'now', 0, 'now', 1, 'Plan of work')`).run();
+  const planPath = seedExternalPlan('Plan of work');
   const read = async (external: boolean) => {
     const session = createAideToolSession(normalizeAideToolPermissionSettings({ read: { ...NO_PLACES, external } }), undefined, []);
-    const result = await executeAideTool({ arguments: { length: 4, path: '/notes/plan.md' }, tool: 'read_external_document' }, { descriptor, session });
+    const result = await executeAideTool({ arguments: { length: 4, path: planPath }, tool: 'read_external_document' }, { descriptor, session });
     return JSON.parse(result.contentItems[0]?.text ?? '{}') as Record<string, unknown>;
   };
-  expect(await read(true)).toMatchObject({ document: { content: 'Plan', content_end: 4, path: '/notes/plan.md', relative_path: 'plan.md' } });
+  expect(await read(true)).toMatchObject({ document: { content: 'Plan', content_end: 4, path: planPath, relative_path: 'plan.md' } });
   expect((await read(false)).error).toBe('outside_read_scope');
+});
+
+it('reads stored sources and opened files by the paths External search names', async () => {
+  seedExternalPlan('Plan of work');
+  const openedPath = path.join(tempRoot, 'opened.md');
+  await fs.writeFile(openedPath, 'Opened outside every folder', 'utf8');
+  await readLocalFile(openedPath);
+  const text = async (key: string) => (await readExternalDocumentText(key))?.content ?? null;
+
+  expect(await text('readwise-document:readwise-reader-import-articles:plan.md')).toBe('Plan of work');
+  expect(await text(openedPath)).toBe('Opened outside every folder');
+  expect(await text(path.join(tempRoot, 'never-opened.md'))).toBeNull();
+  openDatabaseConnection().driver.execute(`UPDATE desktop_sources SET host_name = 'other-host',
+    type_settings_json = json_set(type_settings_json, '$.ownerDeviceIdentityKey', 'remote-provider') WHERE config_ref = 'f1'`);
+  expect(await text('mirror-document:f1:plan.md')).toBe('Plan of work');
 });

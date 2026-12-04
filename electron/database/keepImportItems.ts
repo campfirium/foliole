@@ -9,6 +9,7 @@ import {
   type UpsertKeepImportItemInput
 } from '../../lib/core/database/keepImportItems.js';
 import { loadNodeBodyResolution, NodeBodyUnavailableError } from '../../lib/core/database/nodeBodyResolution.js';
+import { requestSearchIndexInvalidationProcessing } from '../../lib/core/database/searchIndexInvalidationRuntime.js';
 
 import { openDatabaseConnection } from './connection.js';
 
@@ -54,6 +55,7 @@ export function markKeepImportItemsLocallyDeletedByNodeDeletedAt(nodeDeletedAt: 
   const driver = openDatabaseConnection().driver;
   markKeepImportItemsLocallyDeletedByNodeDeletedAtViaDriver(driver, nodeDeletedAt);
   markKeepImportItemsLocallyDeletedByImportedSource(driver, nodeDeletedAt);
+  requestSearchIndexInvalidationProcessing();
 }
 
 function markKeepImportItemsLocallyDeletedByImportedSource(
@@ -85,9 +87,13 @@ function markKeepImportItemsLocallyDeletedByImportedSource(
 }
 
 export function markMissingKeepImportItems(ruleId: string, presentSourcePaths: string[]) {
-  return markMissingKeepImportItemsViaDriver(openDatabaseConnection().driver, ruleId, presentSourcePaths);
+  const result = markMissingKeepImportItemsViaDriver(openDatabaseConnection().driver, ruleId, presentSourcePaths);
+  requestSearchIndexInvalidationProcessing();
+  return result;
 }
 
 export function upsertKeepImportItem(input: UpsertKeepImportItemInput) {
-  return upsertKeepImportItemViaDriver(openDatabaseConnection().driver, input);
+  const result = upsertKeepImportItemViaDriver(openDatabaseConnection().driver, input);
+  requestSearchIndexInvalidationProcessing();
+  return result;
 }

@@ -16,9 +16,9 @@ vi.mock('../ipc/paths.js', () => ({ resolveAppPaths: () => ({
 
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
 import { upsertExternalDocuments } from './externalDocuments.js';
-import { searchExternalDocuments } from './externalSearchCache.js';
 import { closeExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
 import { loadExternalSearchFolders, saveExternalSearchFolders } from './externalSearchFolders.js';
+import { indexExternalSearchForTests, searchExternalDocuments } from './externalSearchIndex.testSupport.js';
 import { initializeDatabase } from './migrate.js';
 import { beginWorkspaceSearch } from './workspaceSearchSnapshot.js';
 
@@ -38,6 +38,7 @@ function seedText(text: string) {
     remote_document_id: 'remote-doc', reader_url: null, source_url: null }), readwiseFolder]);
   driver.execute(`UPDATE keep_import_item_cache SET title = ?, content = ?, content_preview = ?
     WHERE rule_id = 'rule'`, [text, `${text} marker`, text]);
+  indexExternalSearchForTests();
 }
 
 beforeEach(async () => {

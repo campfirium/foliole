@@ -1,17 +1,12 @@
 import path from 'node:path';
 
-import type { NativeExternalSearchBrowseEntry } from '../../lib/platform/nativeStorageContract.js';
+import type { NativeExternalSearchBrowseEntry, NativeExternalSearchFolder } from '../../lib/platform/nativeStorageContract.js';
 
 import {
   OPENED_EXTERNAL_DOCUMENTS_FOLDER_ID,
   OPENED_EXTERNAL_DOCUMENTS_FOLDER_PATH
 } from './externalOpenedDocumentConstants.js';
-import { loadOpenedExternalSearchBrowseEntries, loadOpenedExternalSearchFolder } from './externalOpenedDocuments.js';
 import { listLocalFiles } from './localFiles.js';
-
-function compareOpenedAt(left: NativeExternalSearchBrowseEntry, right: NativeExternalSearchBrowseEntry) {
-  return (right.last_opened_at ?? '').localeCompare(left.last_opened_at ?? '');
-}
 
 function toLocalOpenedFileEntry(entry: ReturnType<typeof listLocalFiles>[number]): NativeExternalSearchBrowseEntry {
   return {
@@ -35,35 +30,26 @@ function toLocalOpenedFileEntry(entry: ReturnType<typeof listLocalFiles>[number]
 }
 
 export function loadOpenedFilesBrowseEntries() {
-  const localEntries = listLocalFiles().map(toLocalOpenedFileEntry);
-  const localPaths = new Set(localEntries.map((entry) => entry.absolute_path));
-  const externalEntries = loadOpenedExternalSearchBrowseEntries().map((entry) => ({
-    ...entry,
-    editable: false,
-    source_kind: 'external_document' as const
-  })).filter((entry) => !localPaths.has(entry.absolute_path));
-  return [...localEntries, ...externalEntries].sort(compareOpenedAt);
+  return listLocalFiles().map(toLocalOpenedFileEntry);
 }
 
-export function loadOpenedFilesFolder() {
+export function loadOpenedFilesFolder(): NativeExternalSearchFolder | null {
   const entries = loadOpenedFilesBrowseEntries();
   if (entries.length === 0) {
     return null;
   }
+  const latest = entries[0]!.last_opened_at ?? new Date(0).toISOString();
   return {
-    ...(loadOpenedExternalSearchFolder() ?? {
-      attachment_mode: 'document_relative_first_then_fixed_root' as const,
-      attachment_root_path: null,
-      created_at: new Date().toISOString(),
-      excluded_dirs: [],
-      folder_path: OPENED_EXTERNAL_DOCUMENTS_FOLDER_PATH,
-      id: OPENED_EXTERNAL_DOCUMENTS_FOLDER_ID,
-      indexed_at: new Date().toISOString(),
-      last_error: null,
-      status: 'ready' as const,
-      updated_at: new Date().toISOString()
-    }),
+    attachment_mode: 'document_relative_first_then_fixed_root',
+    attachment_root_path: null,
+    created_at: latest,
     document_count: entries.length,
-    folder_path: OPENED_EXTERNAL_DOCUMENTS_FOLDER_PATH
+    excluded_dirs: [],
+    folder_path: OPENED_EXTERNAL_DOCUMENTS_FOLDER_PATH,
+    id: OPENED_EXTERNAL_DOCUMENTS_FOLDER_ID,
+    indexed_at: latest,
+    last_error: null,
+    status: 'ready',
+    updated_at: latest
   };
 }

@@ -2,10 +2,10 @@ import path from 'node:path';
 
 import { retireExternalDocument } from '../../lib/core/database/externalDocumentRetirement.js';
 import { matchesFtsSearchFields, type FtsSearchQueryPlan } from '../../lib/core/database/ftsSearchQuery.js';
-import { searchStoredSources, type StoredSourceSearchRow } from '../../lib/core/database/storedSourceSearch.js';
+import { requestSearchIndexInvalidationProcessing } from '../../lib/core/database/searchIndexInvalidationRuntime.js';
+import { normalizeStoredImportLocator } from '../../lib/core/database/storedImportLocatorSchema.js';
 import { resolveImportedNodeTitle } from '../../lib/core/import/importedNodeTitle.js';
 import type { ReadwiseSourceKind } from '../../lib/core/import/importManagerSettings.js';
-import { resolveNodeOpeningText } from '../../lib/core/nodes/nodeOpeningPreview.js';
 import type {
   NativeExternalSearchBrowseEntry,
   NativeExternalSearchFolder,
@@ -15,21 +15,27 @@ import { loadImportManagerSettings } from '../import/importManagerSettings.js';
 
 import { openDatabaseConnection } from './connection.js';
 import {
-  isExternalDocumentVisible,
   loadActiveImportedSourceLocatorNodeIds,
+  loadImportedNodeIdsForAddresses,
   resolveImportedNodeIdForExternalDocument
 } from './externalDocumentImportVisibility.js';
+import { loadStoredOriginHits } from './externalSearchMirrorSearch.js';
+import type { PlacedExternalHit } from './externalSearchResolvedHits.js';
 import { loadOrCreateDesktopHostName } from './hostProfile.js';
 import {
   buildReadwiseExternalFolderId,
   hasRemoteImportBinding,
   isReadwiseExternalFolderId,
-  readReadwiseExternalDocumentRows,
+  readReadwiseExternalDocumentRow,
+  readReadwiseExternalListingRows,
   readRemoteReference,
   type ReadwiseExternalDocumentRow,
-  type ReadwiseExternalFolderRow
+  type ReadwiseExternalFolderRow,
+  type ReadwiseExternalListingRow
 } from './readwiseExternalDocumentRows.js';
 import { toReadwiseSearchResult } from './readwiseSearchResult.js';
+
+const READWISE_DOCUMENT_KEY_PREFIX = 'readwise-document:';
 
 export function buildReadwiseExternalDocumentId(kind: ReadwiseSourceKind, sourceName: string) {
   return `${buildReadwiseExternalFolderId(kind)}:${sourceName.replace(/\\/g, '/')}`;
@@ -55,35 +61,30 @@ export function hideReadwiseExternalDocument(
   retireExternalDocument(connection.driver, {
     documentId, deletedAt: updatedAt, hostName: loadOrCreateDesktopHostName(updatedAt)
   });
+  requestSearchIndexInvalidationProcessing();
+}
+
+function createReadwiseFolderPathReader() {
+  const { readwiseSources } = loadImportManagerSettings();
+  return (folderId: string) => readwiseSources.find(
+    (entry) => entry.kind && buildReadwiseExternalFolderId(entry.kind) === folderId
+  )?.primaryPath.trim() ?? '';
 }
 
 function resolveReadwiseFolderPath(folderId: string) {
-  const settings = loadImportManagerSettings();
-  const source = settings.readwiseSources.find(
-    (entry) => entry.kind && buildReadwiseExternalFolderId(entry.kind) === folderId
-  );
-  return source?.primaryPath.trim() ?? '';
+  return createReadwiseFolderPathReader()(folderId);
 }
 
-function resolveDocumentAbsolutePath(row: ReadwiseExternalDocumentRow) {
-  const folderPath = resolveReadwiseFolderPath(row.folder_id);
-  return folderPath ? path.join(folderPath, row.relative_path) : row.relative_path;
+function toAbsolutePath(folderPath: string, relativePath: string) {
+  return folderPath ? path.join(folderPath, relativePath) : relativePath;
 }
 
-function resolveDocumentKey(row: ReadwiseExternalDocumentRow) {
-  return row.reference_kind === 'readwise_remote'
-    ? `readwise-document:${row.document_id}`
-    : resolveDocumentAbsolutePath(row);
+function resolveDocumentAbsolutePath(row: ReadwiseExternalListingRow) {
+  return toAbsolutePath(resolveReadwiseFolderPath(row.folder_id), row.relative_path);
 }
 
-function toBrowseEntry(row: ReadwiseExternalDocumentRow, importedNodeId: string | null = null): NativeExternalSearchBrowseEntry {
-  const title =
-    row.title ||
-    resolveImportedNodeTitle({
-      content: row.content,
-      sourceName: row.relative_path,
-      titleStrategy: 'heading'
-    });
+function toBrowseEntry(row: ReadwiseExternalListingRow, importedNodeId: string | null = null): NativeExternalSearchBrowseEntry {
+  const title = row.title || resolveImportedNodeTitle({ content: '', sourceName: row.relative_path, titleStrategy: 'heading' });
   const remote = readRemoteReference(row);
   if (remote) {
     return {
@@ -94,7 +95,7 @@ function toBrowseEntry(row: ReadwiseExternalDocumentRow, importedNodeId: string 
       folder_path: 'Readwise',
       imported_node_id: importedNodeId,
       modified_at: row.source_modified_at,
-      opening_text: row.opening_text ?? resolveNodeOpeningText(row.content, title),
+      opening_text: row.opening_text,
       reference: {
         document_id: row.document_id,
         kind: 'readwise_remote',
@@ -115,7 +116,7 @@ function toBrowseEntry(row: ReadwiseExternalDocumentRow, importedNodeId: string 
     folder_path: resolveReadwiseFolderPath(row.folder_id),
     imported_node_id: importedNodeId,
     modified_at: row.source_modified_at,
-    opening_text: row.opening_text ?? resolveNodeOpeningText(row.content, title),
+    opening_text: row.opening_text,
     reference: { absolute_path: absolutePath, kind: 'local_path' },
     relative_path: row.relative_path,
     title
@@ -124,7 +125,7 @@ function toBrowseEntry(row: ReadwiseExternalDocumentRow, importedNodeId: string 
 
 export function loadReadwiseExternalSearchFolders(): NativeExternalSearchFolder[] {
   const grouped = new Map<string, ReadwiseExternalFolderRow>();
-  readReadwiseExternalDocumentRows().filter((row) => !hasRemoteImportBinding(row)).forEach((row) => {
+  readReadwiseExternalListingRows().filter((row) => !hasRemoteImportBinding(row)).forEach((row) => {
     const current = grouped.get(row.folder_id);
     grouped.set(row.folder_id, {
       document_count: (current?.document_count ?? 0) + 1,
@@ -156,7 +157,7 @@ export function loadReadwiseExternalSearchFolders(): NativeExternalSearchFolder[
 
 export function loadReadwiseExternalSearchBrowseEntries(folderId: string) {
   const importedNodeIdsByLocator = loadActiveImportedSourceLocatorNodeIds();
-  return readReadwiseExternalDocumentRows(folderId)
+  return readReadwiseExternalListingRows(folderId)
     .filter((row) => !hasRemoteImportBinding(row))
     .map((row) => {
       if (readRemoteReference(row)) return toBrowseEntry(row);
@@ -165,12 +166,29 @@ export function loadReadwiseExternalSearchBrowseEntries(folderId: string) {
     });
 }
 
+// A key is a document id, a `readwise-document:` reference, or the address of the file inside a Readwise folder.
+function findReadwiseDocument(documentKey: string) {
+  const documentId = documentKey.startsWith(READWISE_DOCUMENT_KEY_PREFIX)
+    ? documentKey.slice(READWISE_DOCUMENT_KEY_PREFIX.length) : documentKey;
+  const byId = readReadwiseExternalDocumentRow({ documentId });
+  if (byId) return byId;
+  for (const source of loadImportManagerSettings().readwiseSources) {
+    if (!source.kind) continue;
+    const root = source.primaryPath.trim();
+    const relativePath = root ? path.relative(root, documentKey) : documentKey;
+    if (!relativePath || relativePath.startsWith('..') || path.isAbsolute(relativePath)) continue;
+    const row = readReadwiseExternalDocumentRow({
+      folderId: buildReadwiseExternalFolderId(source.kind), relativePath: relativePath.replaceAll('\\', '/')
+    });
+    if (row && !readRemoteReference(row) && resolveDocumentAbsolutePath(row) === documentKey) return row;
+  }
+  return null;
+}
+
 export function loadReadwiseExternalSearchPreview(
   documentKey: string
 ): NativeExternalSearchPreview | null {
-  const row = readReadwiseExternalDocumentRows().find(
-    (entry) => resolveDocumentKey(entry) === documentKey || entry.document_id === documentKey
-  );
+  const row = findReadwiseDocument(documentKey);
   if (!row || hasRemoteImportBinding(row)) {
     return null;
   }
@@ -184,6 +202,7 @@ export function loadReadwiseExternalSearchPreview(
       folder_id: row.folder_id,
       folder_path: 'Readwise',
       imported_node_id: null,
+      modified_at: row.source_modified_at,
       reference: {
         document_id: row.document_id,
         kind: 'readwise_remote',
@@ -203,29 +222,39 @@ export function loadReadwiseExternalSearchPreview(
     folder_id: row.folder_id,
     folder_path: resolveReadwiseFolderPath(row.folder_id),
     imported_node_id: resolveImportedNodeIdForExternalDocument(absolutePath),
+    modified_at: row.source_modified_at,
     reference: { absolute_path: absolutePath, kind: 'local_path' },
     relative_path: row.relative_path
   };
 }
 
-export function searchReadwiseExternalDocuments(queryPlan: FtsSearchQueryPlan, candidates?: readonly StoredSourceSearchRow[]) {
-  const normalizedQuery = queryPlan.normalizedQuery;
-  if (!normalizedQuery) {
+export function searchReadwiseExternalDocuments(
+  queryPlan: FtsSearchQueryPlan, candidates: readonly PlacedExternalHit[] = loadStoredOriginHits(queryPlan)
+) {
+  if (!queryPlan.normalizedQuery) {
     return [];
   }
-  return (candidates ?? searchStoredSources(openDatabaseConnection().driver, 'external', queryPlan))
-    .map((indexed) => ({ ...JSON.parse(indexed.metadata), content: indexed.content }) as ReadwiseExternalDocumentRow)
-    .filter((row) => isReadwiseExternalFolderId(row.folder_id) || readRemoteReference(row))
-    .filter((row) => readRemoteReference(row)
-      ? !hasRemoteImportBinding(row)
-      : isExternalDocumentVisible(resolveDocumentAbsolutePath(row)))
-    .filter((row) => matchesFtsSearchFields([row.file_name, row.relative_path, row.content], queryPlan))
-    .map((row) => toReadwiseSearchResult({
-      absolutePath: resolveDocumentKey(row),
-      folderPath: resolveReadwiseFolderPath(row.folder_id),
-      importedNodeId: readRemoteReference(row) ? null
-        : resolveImportedNodeIdForExternalDocument(resolveDocumentAbsolutePath(row)),
+  const rows = candidates.flatMap(({ facts, hit, origin }) => origin.type === 'readwise'
+    ? [{ ...facts, content: hit.content } as ReadwiseExternalDocumentRow] : []);
+  if (rows.length === 0) return [];
+  const folderPathFor = createReadwiseFolderPathReader();
+  const located = rows.map((row) => {
+    const remote = readRemoteReference(row);
+    const folderPath = folderPathFor(row.folder_id);
+    return { absolutePath: remote ? null : toAbsolutePath(folderPath, row.relative_path), folderPath, remote, row };
+  });
+  const imported = loadImportedNodeIdsForAddresses(located.flatMap((item) => item.absolutePath ?? []));
+  return located
+    // A file that already became a topic, or a remote document bound to one, is found as that topic.
+    .filter((item) => item.absolutePath === null
+      ? !hasRemoteImportBinding(item.row)
+      : !imported.has(normalizeStoredImportLocator(item.absolutePath)))
+    .filter(({ row }) => matchesFtsSearchFields([row.file_name, row.relative_path, row.content], queryPlan))
+    .map((item) => toReadwiseSearchResult({
+      absolutePath: item.absolutePath ?? `${READWISE_DOCUMENT_KEY_PREFIX}${item.row.document_id}`,
+      folderPath: item.folderPath,
+      importedNodeId: null,
       plan: queryPlan,
-      row
+      row: item.row
     }));
 }

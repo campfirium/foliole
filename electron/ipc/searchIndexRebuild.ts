@@ -1,5 +1,6 @@
 import { BrowserWindow } from 'electron';
 
+import { isExternalSearchIndexCurrent } from '../../lib/core/database/externalSearchIndex.js';
 import {
   FULL_TEXT_SEARCH_INDEX_STRATEGY_VALUES,
   type FullTextSearchIndexStrategy
@@ -13,8 +14,8 @@ import {
   readWorkspaceSearchSidecarRebuildStatus,
   type WorkspaceSearchSidecarRebuildStatus
 } from '../../lib/core/database/workspaceSearchSidecar.js';
+import { resolveWorkspaceSearchStrategy } from '../../lib/core/database/workspaceSearchSidecarMetadata.js';
 import { openDatabaseConnection } from '../database/connection.js';
-import { rebuildExternalSearchCacheStrategy } from '../database/externalSearchCacheDatabase.js';
 import { submitDesktopOperation } from '../desktopOperations.js';
 
 import {
@@ -58,21 +59,6 @@ function notifySearchIndexRebuildStatus(status: WorkspaceSearchSidecarRebuildSta
   }
 }
 
-function combineRebuildStatus(
-  workspaceStatus: WorkspaceSearchSidecarRebuildStatus,
-  externalStatus: WorkspaceSearchSidecarRebuildStatus
-): WorkspaceSearchSidecarRebuildStatus {
-  if (workspaceStatus.status === 'failed' || externalStatus.status === 'failed') {
-    return {
-      error: [workspaceStatus.error, externalStatus.error].filter(Boolean).join('; ') || 'Search index rebuild failed',
-      status: 'failed',
-      strategy: externalStatus.strategy,
-      tokenizer: externalStatus.tokenizer
-    };
-  }
-  return externalStatus.status === 'rebuilding' ? externalStatus : workspaceStatus;
-}
-
 function scheduleRebuildDrain() {
   if (scheduled) return;
   scheduled = true;
@@ -91,9 +77,7 @@ function drainRebuildQueue() {
     priority: 'foreground',
     run: async (context) => {
       context.progress({ message: 'rebuilding search index', unit: 'index' });
-      const workspaceStatus = await runWorkspaceSearchRebuildInWorker(strategy);
-      await context.yieldIfNeeded();
-      return combineRebuildStatus(workspaceStatus, rebuildExternalSearchCacheStrategy(strategy));
+      return await runWorkspaceSearchRebuildInWorker(strategy);
     }
   });
   void handle.promise
@@ -114,6 +98,8 @@ export function loadSearchIndexRebuildStatus(): SearchIndexRebuildStatusEvent | 
     readWorkspaceSearchSidecarRebuildStatus(connection.sqlite)
   );
   if (!persisted || persisted.status === 'failed') return persisted;
+  // The external index refills through the queue; before its first round nothing is queued for it yet.
+  const externalOutdated = !isExternalSearchIndexCurrent(connection, resolveWorkspaceSearchStrategy(connection.sqlite).tokenizer);
   const backlog = readSearchIndexInvalidationBacklog(connection.driver);
   if (backlog.failed_count > 0) {
     return {
@@ -122,7 +108,7 @@ export function loadSearchIndexRebuildStatus(): SearchIndexRebuildStatusEvent | 
       strategy: persisted.strategy
     };
   }
-  if (backlog.pending_count > 0 || backlog.running_count > 0) {
+  if (externalOutdated || backlog.pending_count > 0 || backlog.running_count > 0) {
     return { status: 'rebuilding', strategy: persisted.strategy };
   }
   return persisted;

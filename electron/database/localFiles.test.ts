@@ -17,12 +17,12 @@ vi.mock('../ipc/paths.js', () => ({
   })
 }));
 
-import { initializeDatabaseConnection } from '../../lib/core/database/index.js';
-
 import { createBetterSqliteDbPort } from './betterSqliteDbPort.js';
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
-import { searchExternalDocuments } from './externalSearchCache.js';
+import { refreshExternalSearchIndexes } from './externalSearchCache.js';
 import { closeExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
+import { saveExternalSearchFolders } from './externalSearchFolders.js';
+import { indexExternalSearchForTests, searchExternalDocuments } from './externalSearchIndex.testSupport.js';
 import { listLocalFiles, readLocalFile, saveLocalFile } from './localFiles.js';
 import { initializeDatabase } from './migrate.js';
 
@@ -31,7 +31,7 @@ let tempRoot = '';
 beforeEach(async () => {
   tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-local-files-'));
   mockedAppDataDir = path.join(tempRoot, 'app-data');
-  initializeDatabaseConnection(openDatabaseConnection());
+  initializeDatabase();
 });
 
 afterEach(async () => {
@@ -76,6 +76,11 @@ it('waits for coordinated database work before storing opened file metadata', as
 
   await expect(readPromise).resolves.toMatchObject({ absolutePath: filePath, status: 'ready' });
 });
+
+function indexedContents() {
+  return openDatabaseConnection().driver.queryAll<{ content: string }>('SELECT content FROM search.external_search')
+    .map((row) => row.content);
+}
 
 it('removes opened local file records once the source file disappears', async () => {
   const filePath = path.join(tempRoot, 'temporary.md');
@@ -160,6 +165,7 @@ it('can save local file edits without refreshing the search index on the autosav
   await fs.writeFile(filePath, '# Local\nOld autosave marker', 'utf8');
   const opened = await readLocalFile(filePath);
   expect(opened.status).toBe('ready');
+  indexExternalSearchForTests();
 
   await saveLocalFile({
     content: '# Local\nNew autosave marker',
@@ -170,11 +176,34 @@ it('can save local file edits without refreshing the search index on the autosav
   });
 
   expect(await fs.readFile(filePath, 'utf8')).toBe('# Local\nNew autosave marker');
-  expect(searchExternalDocuments('new autosave')).toEqual([]);
-  expect(searchExternalDocuments('old autosave')).toEqual([
-    expect.objectContaining({ externalMatch: expect.objectContaining({ absolutePath: filePath }) })
-  ]);
+  // Saving itself writes no index; the queued background round picks the file up later.
+  expect(indexedContents()).toEqual(['# Local\nOld autosave marker']);
+  expect(searchExternalDocuments('new autosave')).toHaveLength(1);
 });
+
+it.each([[true, 'new folder marker'], [false, 'old folder marker']])(
+  'keeps the stored text of a configured folder file in step with saves (refresh %s)',
+  async (updateSearchIndex, stored) => {
+    const folderPath = path.join(tempRoot, 'folder');
+    const filePath = path.join(folderPath, 'kept.md');
+    await fs.mkdir(folderPath, { recursive: true });
+    await fs.writeFile(filePath, 'old folder marker', 'utf8');
+    saveExternalSearchFolders([{ attachment_mode: 'document_relative_first_then_fixed_root', attachment_root_path: null,
+      excluded_dirs: [], folder_path: folderPath, id: 'kept-folder' }]);
+    await refreshExternalSearchIndexes('kept-folder');
+    const opened = await readLocalFile(filePath);
+    await saveLocalFile({ content: 'new folder marker', path: filePath, updateSearchIndex,
+      expectedFileSize: opened.status === 'ready' ? opened.fileSize : null,
+      expectedModifiedAt: opened.status === 'ready' ? opened.modifiedAt : null });
+
+    expect(searchExternalDocuments(stored)).toEqual([
+      expect.objectContaining({ externalMatch: expect.objectContaining({ absolutePath: filePath, sourceKind: 'external' }) })
+    ]);
+
+    await fs.rm(filePath);
+    listLocalFiles();
+    expect(searchExternalDocuments(stored)).toEqual([]);
+  });
 
 it('finds local documents by combining split Chinese search terms', async () => {
   const filePath = path.join(tempRoot, 'combined-cjk.md');

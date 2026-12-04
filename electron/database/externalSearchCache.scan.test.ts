@@ -18,9 +18,10 @@ vi.mock('../ipc/paths.js', () => ({
 }));
 
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
-import { refreshExternalSearchIndexes, searchExternalDocuments } from './externalSearchCache.js';
+import { refreshExternalSearchIndexes } from './externalSearchCache.js';
 import { closeExternalSearchCacheDatabase, openExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
 import { loadExternalSearchFolders, saveExternalSearchFolders } from './externalSearchFolders.js';
+import { searchExternalDocuments } from './externalSearchIndex.testSupport.js';
 import { initializeDatabase } from './migrate.js';
 
 const FOLDER_ID = 'folder-scan';

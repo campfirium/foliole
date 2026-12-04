@@ -21,7 +21,6 @@ import { runImportForMirrorDocument } from '../ipc/importTextFile.js';
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
 import { setExternalFolderEnabled } from './externalFolderHostPreferences.js';
 import { openExternalSearchCacheDatabase, closeExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
-import { searchExternalDocuments } from './externalSearchDocumentSearch.js';
 import {
   disconnectExternalSearchFolder,
   previewExternalSearchFolderReconnect,
@@ -29,6 +28,7 @@ import {
 } from './externalSearchFolderConnection.js';
 import { removeExternalSearchFolder } from './externalSearchFolderRemoval.js';
 import { loadExternalSearchFolders, saveExternalSearchFolders } from './externalSearchFolders.js';
+import { searchExternalDocuments } from './externalSearchIndex.testSupport.js';
 import { loadExternalSearchMirrorBrowseEntries, loadExternalSearchMirrorPreview } from './externalSearchMirrorRead.js';
 import { loadOrCreateDesktopHostName } from './hostProfile.js';
 import { initializeDatabase } from './migrate.js';

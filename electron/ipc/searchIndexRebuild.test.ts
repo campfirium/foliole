@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   openDatabaseConnection: vi.fn(),
   readSearchIndexInvalidationBacklog: vi.fn(),
   readWorkspaceSearchSidecarRebuildStatus: vi.fn(),
-  rebuildExternalSearchCacheStrategy: vi.fn(),
+  isExternalSearchIndexCurrent: vi.fn(),
   runWorkspaceSearchRebuildInWorker: vi.fn(),
   send: vi.fn(),
   submitDesktopTask: vi.fn()
@@ -26,8 +26,12 @@ vi.mock('../database/connection.js', () => ({
   openDatabaseConnection: mocks.openDatabaseConnection
 }));
 
-vi.mock('../database/externalSearchCacheDatabase.js', () => ({
-  rebuildExternalSearchCacheStrategy: mocks.rebuildExternalSearchCacheStrategy
+vi.mock('../../lib/core/database/externalSearchIndex.js', () => ({
+  isExternalSearchIndexCurrent: mocks.isExternalSearchIndexCurrent
+}));
+
+vi.mock('../../lib/core/database/workspaceSearchSidecarMetadata.js', () => ({
+  resolveWorkspaceSearchStrategy: () => ({ strategy: 'word-based', tokenizer: 'unicode61' })
 }));
 
 vi.mock('../desktopTaskScheduler.js', () => ({
@@ -78,11 +82,7 @@ beforeEach(() => {
     strategy,
     tokenizer: strategy === 'cjk-trigram' ? 'trigram' : 'unicode61'
   }));
-  mocks.rebuildExternalSearchCacheStrategy.mockImplementation((strategy: string) => ({
-    status: 'ready',
-    strategy,
-    tokenizer: strategy === 'cjk-trigram' ? 'trigram' : 'unicode61'
-  }));
+  mocks.isExternalSearchIndexCurrent.mockReturnValue(true);
   mocks.submitDesktopTask.mockImplementation((definition) => {
     const promise = Promise.resolve(definition.run({
       hasHigherPriorityPending: () => false,
@@ -174,28 +174,20 @@ it('coalesces quick rebuild requests so only the last strategy is rebuilt', asyn
   }));
   expect(mocks.runWorkspaceSearchRebuildInWorker).toHaveBeenCalledTimes(1);
   expect(mocks.runWorkspaceSearchRebuildInWorker).toHaveBeenCalledWith('word-based');
-  expect(mocks.rebuildExternalSearchCacheStrategy).toHaveBeenCalledWith('word-based');
   expect(mocks.send).toHaveBeenLastCalledWith('foliole:search-index-rebuild-status', {
     status: 'ready',
     strategy: 'word-based'
   });
 });
 
-it('reports a failed rebuild when the external sidecar cannot rebuild', async () => {
-  mocks.rebuildExternalSearchCacheStrategy.mockReturnValue({
-    error: 'external boom',
-    status: 'failed',
-    strategy: 'cjk-trigram',
-    tokenizer: 'trigram'
+it('reports rebuilding while the external index is still built for another version or tokenizer', () => {
+  mocks.readWorkspaceSearchSidecarRebuildStatus.mockReturnValue({
+    status: 'ready', strategy: 'word-based', tokenizer: 'unicode61'
   });
+  mocks.isExternalSearchIndexCurrent.mockReturnValue(false);
 
-  requestSearchIndexRebuild('cjk-trigram');
-  await new Promise((resolve) => setImmediate(resolve));
-  await Promise.resolve();
+  expect(loadSearchIndexRebuildStatus()).toEqual({ status: 'rebuilding', strategy: 'word-based' });
 
-  expect(mocks.send).toHaveBeenLastCalledWith('foliole:search-index-rebuild-status', {
-    error: 'external boom',
-    status: 'failed',
-    strategy: 'cjk-trigram'
-  });
+  mocks.isExternalSearchIndexCurrent.mockReturnValue(true);
+  expect(loadSearchIndexRebuildStatus()).toEqual({ status: 'ready', strategy: 'word-based' });
 });

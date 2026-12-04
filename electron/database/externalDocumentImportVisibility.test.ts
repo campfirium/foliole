@@ -26,13 +26,11 @@ import { runKeepImportRule } from '../import/keepImportService.js';
 import { runImportForFilePath } from '../ipc/importTextFile.js';
 
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
-import {
-  refreshExternalSearchIndexes,
-  searchExternalDocuments
-} from './externalSearchCache.js';
+import { refreshExternalSearchIndexes } from './externalSearchCache.js';
 import { closeExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
 import { loadExternalSearchBrowseEntries } from './externalSearchCacheRead.js';
 import { saveExternalSearchFolders } from './externalSearchFolders.js';
+import { searchExternalDocuments } from './externalSearchIndex.testSupport.js';
 import { initializeDatabase } from './migrate.js';
 import { deleteNodesPermanently, softDeleteNodes } from './nodeMutations.js';
 

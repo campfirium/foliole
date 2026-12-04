@@ -87,10 +87,6 @@ function ensureExternalSearchCacheStrategy(strategy: FullTextSearchIndexStrategy
   }
 }
 
-export function rebuildExternalSearchCacheStrategy(strategy: FullTextSearchIndexStrategy) {
-  return rebuildExternalSearchSidecar(openExternalSearchCacheDatabase(), { strategy });
-}
-
 function ensureExternalSearchDocumentColumn(name: string, statement: string) {
   const result = cachedCacheDb
     ?.prepare(`SELECT COUNT(*) AS count FROM pragma_table_info('external_search_documents') WHERE name = ?`)

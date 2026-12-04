@@ -1,5 +1,6 @@
 import { retireExternalFolder } from '../../lib/core/database/externalFolderRetirement.js';
 import { upsertExternalResourceSyncState } from '../../lib/core/database/externalResourceSyncState.js';
+import { requestSearchIndexInvalidationProcessing } from '../../lib/core/database/searchIndexInvalidationRuntime.js';
 import { computeSyncContentHash, type SyncObjectStateInput,
   upsertSyncObjectState } from '../../lib/core/database/syncState.js';
 import { buildCanonicalSyncTombstone } from '../../lib/core/sync/canonicalSyncTombstone.js';
@@ -137,6 +138,7 @@ export function confirmSourceManagement(input: {
       removeSource(source, now);
     }
   });
+  requestSearchIndexInvalidationProcessing();
   return {
     action: input.action, changed_source_count: sources.length,
     completed_at: now, topic_count: preview.topic_count

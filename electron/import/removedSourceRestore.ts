@@ -1,3 +1,4 @@
+import { requestSearchIndexInvalidationProcessing } from '../../lib/core/database/searchIndexInvalidationRuntime.js';
 import type { NativeRestoreRemovedSourceResult } from '../../lib/platform/nativeRemovedSourcesContract.js';
 import { openDatabaseConnection } from '../database/connection.js';
 
@@ -13,6 +14,7 @@ function unblockRemovedSource(ruleId: string, sourcePath: string, restoredAt: st
          last_seen_at = ?
      WHERE rule_id = ? AND source_path = ?`
   ).run(restoredAt, ruleId, sourcePath);
+  requestSearchIndexInvalidationProcessing();
 }
 
 function reblockRemovedSource(ruleId: string, sourcePath: string, restoredAt: string) {
@@ -23,6 +25,7 @@ function reblockRemovedSource(ruleId: string, sourcePath: string, restoredAt: st
          last_seen_at = ?
      WHERE rule_id = ? AND source_path = ?`
   ).run(restoredAt, ruleId, sourcePath);
+  requestSearchIndexInvalidationProcessing();
 }
 
 function shouldForceRemovedSourceTopicImport(config: NonNullable<ReturnType<typeof resolveKeepImportRuleConfig>>) {

@@ -1,4 +1,5 @@
 import { recordImportSourceDeletionSync } from '../../lib/core/database/importPipelineRecords.js';
+import { requestSearchIndexInvalidationProcessing } from '../../lib/core/database/searchIndexInvalidationRuntime.js';
 import type { NativeResetImportDataResult } from '../../lib/platform/nativeStorageContract.js';
 
 import { openDatabaseConnection } from './connection.js';
@@ -124,6 +125,8 @@ export function resetImportData(): NativeResetImportDataResult {
       nodeIds: deletedNodeIds
     });
   }
+
+  requestSearchIndexInvalidationProcessing();
 
   return result;
 }

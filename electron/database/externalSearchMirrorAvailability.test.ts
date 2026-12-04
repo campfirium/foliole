@@ -19,15 +19,12 @@ vi.mock('../ipc/paths.js', () => ({
 }));
 
 import { closeDatabaseConnection, openDatabaseConnection, resolveDatabasePath } from './connection.js';
-import {
-  rebuildExternalSearchIndexes,
-  refreshExternalSearchIndexes,
-  searchExternalDocuments
-} from './externalSearchCache.js';
+import { rebuildExternalSearchIndexes, refreshExternalSearchIndexes } from './externalSearchCache.js';
 import { closeExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
 import { loadExternalSearchPreview } from './externalSearchCacheRead.js';
 import { reconnectExternalSearchFolder } from './externalSearchFolderConnection.js';
 import { saveExternalSearchFolders } from './externalSearchFolders.js';
+import { searchExternalDocuments } from './externalSearchIndex.testSupport.js';
 import { initializeDatabase } from './migrate.js';
 
 const require = createRequire(import.meta.url);

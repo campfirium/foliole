@@ -11,10 +11,7 @@ import type {
 } from '../../lib/platform/nativeLocalFileCommandMap.js';
 
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from './connection.js';
-import {
-  markLocalDocumentSearchIndexMissing,
-  upsertLocalDocumentSearchIndex
-} from './localDocumentSearchIndex.js';
+import { refreshConfiguredFolderDocument, retireConfiguredFolderDocument } from './externalFolderFileRefresh.js';
 
 interface LocalFileRow extends Record<string, unknown> {
   absolute_path: string;
@@ -62,14 +59,7 @@ function toEntry(row: LocalFileRow): NativeLocalFileEntry {
 }
 
 function indexReadyLocalDocument(row: LocalFileRow, content: string, stat: FileStatSnapshot) {
-  upsertLocalDocumentSearchIndex({
-    absolutePath: row.absolute_path,
-    content,
-    fileSize: stat.fileSize,
-    lastOpenedAt: row.last_opened_at,
-    modifiedAt: stat.modifiedAt,
-    modifiedMs: stat.modifiedMs
-  });
+  refreshConfiguredFolderDocument({ absolutePath: row.absolute_path, content, ...stat });
 }
 
 function readLocalFileRow(absolutePath: string) {
@@ -91,7 +81,7 @@ function deleteMissingLocalFileRows(rows: LocalFileRow[]) {
   const missingAt = new Date().toISOString();
   for (const row of missingRows) {
     connection.driver.execute('DELETE FROM local_files WHERE absolute_path = ?', [row.absolute_path]);
-    markLocalDocumentSearchIndexMissing(row.absolute_path, missingAt);
+    retireConfiguredFolderDocument(row.absolute_path, missingAt);
   }
   requestSearchIndexInvalidationProcessing();
   const missingPaths = new Set(missingRows.map((row) => row.absolute_path));
@@ -156,6 +146,18 @@ export function listLocalFiles() {
   return deleteMissingLocalFileRows(rows).map(toEntry);
 }
 
+/** When each of these addresses was last opened as a local file, looked up in one query. */
+export function loadLocalFileOpenTimes(absolutePaths: readonly string[]) {
+  const openedAt = new Map<string, string>();
+  if (absolutePaths.length === 0) return openedAt;
+  for (const row of openDatabaseConnection().driver.queryAll<{ absolute_path: string; last_opened_at: string }>(
+    `SELECT absolute_path, last_opened_at FROM local_files
+     WHERE absolute_path IN (SELECT value FROM json_each(?))`, [JSON.stringify(absolutePaths)])) {
+    openedAt.set(row.absolute_path, row.last_opened_at);
+  }
+  return openedAt;
+}
+
 export function getLocalFileMetadata(filePath: string) {
   const row = readLocalFileRow(path.resolve(filePath));
   return row ? toEntry(row) : null;
@@ -187,7 +189,7 @@ export async function readLocalFile(filePath: string): Promise<NativeLocalFileRe
     const missingAt = new Date().toISOString();
     await runWithLocalFileDatabaseAccess(() => {
       upsertLocalFileMetadata({ absolutePath, fileSize: null, missingAt, modifiedAt: null });
-      markLocalDocumentSearchIndexMissing(absolutePath, missingAt);
+      retireConfiguredFolderDocument(absolutePath, missingAt);
     });
     return { absolutePath, missingAt, status: 'missing', title: toTitle(absolutePath) };
   }
@@ -208,7 +210,7 @@ export async function saveLocalFile(args: {
   try {
     const current = await statLocalFile(absolutePath);
     if (!current) {
-      markLocalDocumentSearchIndexMissing(absolutePath, new Date().toISOString());
+      retireConfiguredFolderDocument(absolutePath, new Date().toISOString());
       return { errorCode: 'missing', message: 'Local file is missing.', status: 'error' };
     }
     if (

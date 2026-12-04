@@ -1,3 +1,4 @@
+import { requestSearchIndexInvalidationProcessing } from '../../lib/core/database/searchIndexInvalidationRuntime.js';
 import { openDatabaseConnection } from '../database/connection.js';
 
 import { loadImportManagerSettings } from './importManagerSettings.js';
@@ -50,4 +51,5 @@ export function clearReadwiseTracking(input: { deletedNodeIds: string[]; detache
       deleteImportSources.run(nodeId);
     });
   })();
+  requestSearchIndexInvalidationProcessing();
 }

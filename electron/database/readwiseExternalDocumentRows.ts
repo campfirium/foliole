@@ -31,11 +31,11 @@ export interface ReadwiseExternalFolderRow {
   indexed_at: string | null;
 }
 
-export function readRemoteReference(row: ReadwiseExternalDocumentRow) {
+export function readRemoteReference(row: Pick<ReadwiseExternalDocumentRow, 'reference_json' | 'reference_kind'>) {
   return row.reference_kind === 'readwise_remote' ? parseReadwiseExternalReference(row.reference_json) : null;
 }
 
-export function hasRemoteImportBinding(row: ReadwiseExternalDocumentRow) {
+export function hasRemoteImportBinding(row: Pick<ReadwiseExternalDocumentRow, 'reference_json' | 'reference_kind'>) {
   const reference = readRemoteReference(row);
   if (!reference) return false;
   return Boolean(openDatabaseConnection().driver.queryOne(
@@ -45,18 +45,27 @@ export function hasRemoteImportBinding(row: ReadwiseExternalDocumentRow) {
   ));
 }
 
-export function readReadwiseExternalDocumentRows(folderId?: string) {
-  const filter = folderId ? 'AND folder_id = ?' : '';
-  return openDatabaseConnection().sqlite
-    .prepare(
-      `SELECT document_id, folder_id, relative_path, file_name, extension, source_modified_at,
-              d.content,
-              title, opening_text, reference_kind, reference_json, updated_at
-       FROM external_documents d
-       WHERE is_present = 1
-         AND folder_id LIKE '${READWISE_EXTERNAL_FOLDER_PREFIX}-%'
-         ${filter}
-       ORDER BY relative_path COLLATE NOCASE ASC`
-    )
-    .all(...(folderId ? [folderId] : [])) as ReadwiseExternalDocumentRow[];
+const LISTING_COLUMNS = `document_id, folder_id, relative_path, file_name, extension, source_modified_at,
+  title, opening_text, reference_kind, reference_json, updated_at`;
+// A range over the prefix lets the folder index serve these reads; LIKE cannot use it.
+const READWISE_FOLDER_RANGE = `folder_id >= '${READWISE_EXTERNAL_FOLDER_PREFIX}-' AND folder_id < '${READWISE_EXTERNAL_FOLDER_PREFIX}.'`;
+
+export type ReadwiseExternalListingRow = Omit<ReadwiseExternalDocumentRow, 'content'>;
+
+export function readReadwiseExternalListingRows(folderId?: string) {
+  return openDatabaseConnection().driver.queryAll<ReadwiseExternalListingRow & Record<string, unknown>>(
+    `SELECT ${LISTING_COLUMNS} FROM external_documents
+     WHERE is_present = 1 AND ${folderId ? 'folder_id = ?' : READWISE_FOLDER_RANGE}
+     ORDER BY relative_path COLLATE NOCASE ASC`,
+    folderId ? [folderId] : []
+  );
+}
+
+export function readReadwiseExternalDocumentRow(filter: { documentId: string } | { folderId: string; relativePath: string }) {
+  const byId = 'documentId' in filter;
+  return openDatabaseConnection().driver.queryOne<ReadwiseExternalDocumentRow & Record<string, unknown>>(
+    `SELECT ${LISTING_COLUMNS}, content FROM external_documents
+     WHERE is_present = 1 AND ${byId ? `document_id = ? AND ${READWISE_FOLDER_RANGE}` : 'folder_id = ? AND relative_path = ?'}`,
+    byId ? [filter.documentId] : [filter.folderId, filter.relativePath]
+  ) ?? null;
 }

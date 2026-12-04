@@ -18,13 +18,11 @@ vi.mock('../ipc/paths.js', () => ({
 }));
 
 import { closeDatabaseConnection } from './connection.js';
-import { recordOpenedExternalDocument } from './externalOpenedDocuments.js';
-import {
-  refreshExternalSearchIndexes,
-  searchExternalDocuments
-} from './externalSearchCache.js';
+import { refreshExternalSearchIndexes } from './externalSearchCache.js';
 import { closeExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
 import { saveExternalSearchFolders } from './externalSearchFolders.js';
+import { searchExternalDocuments } from './externalSearchIndex.testSupport.js';
+import { readLocalFile } from './localFiles.js';
 import { initializeDatabase } from './migrate.js';
 
 let tempRoot = '';
@@ -113,8 +111,8 @@ it('marks opened-file search results separately from indexed external documents'
   ]);
 
   await refreshExternalSearchIndexes();
-  await recordOpenedExternalDocument(externalPath);
-  await recordOpenedExternalDocument(openedPath);
+  await readLocalFile(externalPath);
+  await readLocalFile(openedPath);
 
   const results = searchExternalDocuments('source marker');
   expect(results.find((result) => result.id === externalPath)?.externalMatch?.sourceKind).toBe('external');
