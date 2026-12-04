@@ -88,7 +88,6 @@ it('keeps light work moving while pressure pauses new heavy maintenance', async 
   reportDesktopTaskResponsiveness(0);
   reportDesktopTaskResponsiveness(0);
   reportDesktopTaskResponsiveness(0);
-  scheduler.notifyPressureChanged();
   await waitForScheduler();
   expect(order).toEqual(['light', 'heavy']);
 });

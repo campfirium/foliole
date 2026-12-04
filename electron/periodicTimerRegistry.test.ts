@@ -11,7 +11,6 @@ import { expect, it } from 'vitest';
  * are outside what this scan can see.
  */
 const REGISTERED: Record<string, { count: number; reason: string; pendingRemoval?: true }> = {
-  'electron/desktopTaskWatchdog.ts': { count: 2, reason: 'main-thread stall sampling, replacement under review (T933-2)', pendingRemoval: true },
   'electron/externalSearchBackgroundRefresh.ts': { count: 2, reason: 'external folder rescan, replaced by watching in T933-0-6', pendingRemoval: true },
   'electron/foregroundTimeRuntime.ts': { count: 1, reason: 'elapsed time has no event; runs only while focused' },
   'src/shared/platform/companion/runtime/companionForegroundTime.ts': { count: 1, reason: 'elapsed time has no event; runs only while active' },

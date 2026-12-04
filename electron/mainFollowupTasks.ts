@@ -3,7 +3,7 @@ import { startAutomaticBackupScheduler } from './automaticBackupScheduler.js';
 import { resumePendingPdfAttachmentIndexing } from './database/pdfIndexing.js';
 import { startSearchIndexInvalidationScheduler } from './database/searchIndexInvalidationScheduler.js';
 import { submitDesktopOperation } from './desktopOperations.js';
-import { startDesktopTaskWatchdog } from './desktopTaskWatchdog.js';
+import { sampleDesktopStartupResponsiveness } from './desktopTaskPressure.js';
 import { startExternalSearchBackgroundRefresh } from './externalSearchBackgroundRefreshRuntime.js';
 import { startKeepImportMonitor } from './import/keepImportMonitor.js';
 import { startManagedInboxMonitor } from './import/managedInboxMonitor.js';
@@ -13,14 +13,12 @@ import { appendBootEvent } from './ipc/boot.js';
 import { migrateLegacyWebviewStorage } from './ipc/legacyWebviewStorage.js';
 import { resumePendingMirrorOutput } from './mirror/rebuildMirrorOutput.js';
 
-let watchdogStarted = false;
+let startupSampled = false;
 
-function ensureDesktopTaskWatchdog() {
-  if (watchdogStarted) {
-    return;
-  }
-  watchdogStarted = true;
-  startDesktopTaskWatchdog();
+function sampleStartupResponsivenessOnce() {
+  if (startupSampled) return;
+  startupSampled = true;
+  sampleDesktopStartupResponsiveness();
 }
 
 function startLightService(label: string, task: () => Promise<unknown> | unknown) {
@@ -28,7 +26,7 @@ function startLightService(label: string, task: () => Promise<unknown> | unknown
 }
 
 export function startFollowupTasks() {
-  ensureDesktopTaskWatchdog();
+  sampleStartupResponsivenessOnce();
   startAutomaticBackupScheduler();
   const imageMigrationHandle = submitDesktopOperation('image-address-migration', {
     failureLabel: '[attachments] image address migration failed',

@@ -1,5 +1,5 @@
 import { logDesktopTaskDatabaseWait } from './desktopTaskDatabaseWaitLog.js';
-import { waitForDesktopTaskPressureRelief } from './desktopTaskPressure.js';
+import { isDesktopTaskUnderPressure, waitForDesktopTaskPressureRelief, yieldDesktopTask } from './desktopTaskPressure.js';
 import { shouldWriteDesktopTaskProgressEvent } from './desktopTaskProgressEvents.js';
 import {
   createQueuedDesktopTask,
@@ -28,8 +28,6 @@ const PRIORITY_ORDER: Record<DesktopTaskPriority, number> = {
   background: 2
 };
 
-const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
 export class DesktopTaskScheduler {
   private readonly appendEvent: typeof appendBootEvent;
   private readonly now: () => number;
@@ -38,6 +36,7 @@ export class DesktopTaskScheduler {
   private running = new Set<QueuedDesktopTask>();
   private sequence = 0;
   private tickScheduled = false;
+  private awaitingRelief = false;
 
   constructor(args: DesktopTaskSchedulerArgs = {}) {
     this.appendEvent = args.appendEvent ?? appendBootEvent;
@@ -61,10 +60,6 @@ export class DesktopTaskScheduler {
 
   hasHigherPriorityPending(priority: DesktopTaskPriority) {
     return this.pending.some((task) => PRIORITY_ORDER[task.definition.priority] < PRIORITY_ORDER[priority]);
-  }
-
-  notifyPressureChanged() {
-    this.scheduleTick();
   }
 
   async pauseResource(resource: DesktopTaskResource) {
@@ -120,10 +115,20 @@ export class DesktopTaskScheduler {
   private async runNext() {
     while (this.pending.length > 0) {
       const task = this.takeNextRunnableTask();
-      if (!task) return;
+      if (!task) return this.resumeAfterPressure();
       this.running.add(task);
       void this.runTask(task);
     }
+  }
+
+  // Work held back by pressure has no finishing task to start it again.
+  private resumeAfterPressure() {
+    if (this.awaitingRelief || !isDesktopTaskUnderPressure()) return;
+    this.awaitingRelief = true;
+    void waitForDesktopTaskPressureRelief(new AbortController().signal).then(() => {
+      this.awaitingRelief = false;
+      this.scheduleTick();
+    });
   }
 
   private async runTask(task: QueuedDesktopTask) {
@@ -187,8 +192,7 @@ export class DesktopTaskScheduler {
         }
         const isHeavyMaintenance = task.definition.priority !== 'foreground' &&
           task.definition.resources?.some((claim) => claim.resource === 'cpu-heavy');
-        if (isHeavyMaintenance) await waitForDesktopTaskPressureRelief(task.controller.signal);
-        await delay(0);
+        await yieldDesktopTask(this.now, isHeavyMaintenance ? task.controller.signal : null);
       }
     };
   }

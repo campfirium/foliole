@@ -9,7 +9,7 @@ const startupMocks = vi.hoisted(() => ({
   startReadwiseApiScheduler: vi.fn(),
   startSearchIndexInvalidationScheduler: vi.fn(),
   submitDesktopOperation: vi.fn(() => ({ promise: Promise.resolve() })),
-  startDesktopTaskWatchdog: vi.fn()
+  sampleDesktopStartupResponsiveness: vi.fn()
 }));
 
 vi.mock('./automaticBackupScheduler.js', () => ({
@@ -25,7 +25,7 @@ vi.mock('./ipc/legacyWebviewStorage.js', () => ({ migrateLegacyWebviewStorage: v
 vi.mock('./mirror/rebuildMirrorOutput.js', () => ({ resumePendingMirrorOutput: vi.fn() }));
 vi.mock('./database/searchIndexInvalidationScheduler.js', () => ({ startSearchIndexInvalidationScheduler: startupMocks.startSearchIndexInvalidationScheduler }));
 vi.mock('./import/readwiseApiScheduler.js', () => ({ startReadwiseApiScheduler: startupMocks.startReadwiseApiScheduler }));
-vi.mock('./desktopTaskWatchdog.js', () => ({ startDesktopTaskWatchdog: startupMocks.startDesktopTaskWatchdog }));
+vi.mock('./desktopTaskPressure.js', () => ({ sampleDesktopStartupResponsiveness: startupMocks.sampleDesktopStartupResponsiveness }));
 vi.mock('./desktopOperations.js', () => ({ submitDesktopOperation: startupMocks.submitDesktopOperation }));
 
 it('starts desktop followup tasks without a Readwise Books inventory write path', async () => {
@@ -34,7 +34,7 @@ it('starts desktop followup tasks without a Readwise Books inventory write path'
   startFollowupTasks();
   await Promise.resolve();
 
-  expect(startupMocks.startDesktopTaskWatchdog).toHaveBeenCalledTimes(1);
+  expect(startupMocks.sampleDesktopStartupResponsiveness).toHaveBeenCalledTimes(1);
   expect(startupMocks.startAutomaticBackupScheduler).toHaveBeenCalledTimes(1);
   expect(startupMocks.submitDesktopOperation).toHaveBeenCalledWith(
     'image-address-migration', expect.objectContaining({ run: expect.any(Function) })
