@@ -57,7 +57,7 @@ it('keeps trash restore reachable when the host provides the handler', () => {
   const onRestoreFromTrash = vi.fn();
   renderChrome(onRestoreFromTrash);
 
-  const props = readingActionsSheetMock.mock.calls[0]?.[0] as { onRestoreFromTrash(): void };
-  props.onRestoreFromTrash();
-  expect(onRestoreFromTrash).toHaveBeenCalledWith('topic-1');
+  const props = readingActionsSheetMock.mock.calls[0]?.[0] as { onRestoreFromTrash(placement: string): void };
+  props.onRestoreFromTrash('inbox');
+  expect(onRestoreFromTrash).toHaveBeenCalledWith('topic-1', 'inbox');
 });
