@@ -20,7 +20,10 @@ import { loadReadwiseExternalSearchFolders } from '../database/readwiseManagedEx
 import { loadReadwiseExternalSearchPreview } from '../database/readwiseManagedExternalDocuments.js';
 import { loadDesktopSyncGroup } from '../database/syncGroupStore.js';
 import { externalFolderScans } from '../externalFolderScanRuntime.js';
-import { notifyExternalSearchFoldersChanged } from '../externalSearchBackgroundRefreshRuntime.js';
+import {
+  followExternalSearchFolders,
+  notifyExternalSearchFoldersChanged
+} from '../externalSearchBackgroundRefreshRuntime.js';
 
 import { asNullableString, asString } from './commandParsers.js';
 
@@ -49,6 +52,7 @@ function removeFolder(folderId: string) {
 function disconnectFolder(folderId: string) {
   const folders = disconnectExternalSearchFolder(folderId);
   externalFolderScans.cancel(folderId);
+  followExternalSearchFolders();
   return appendManagedExternalSearchFolders(folders);
 }
 
@@ -131,8 +135,10 @@ export function handleExternalSearchStorageCommand(command: string, args: Record
     const result = reconnectExternalSearchFolder(
       asString(args.folder_id, 'folder_id'), asString(args.folder_path, 'folder_path')
     );
-    notifyExternalSearchFoldersChanged();
-    return Promise.resolve(result).then(appendManagedExternalSearchFolders);
+    return Promise.resolve(result).then((folders) => {
+      notifyExternalSearchFoldersChanged();
+      return appendManagedExternalSearchFolders(folders);
+    });
   }
   if (command === NATIVE_COMMANDS.rebuildExternalSearchIndex) {
     return rescanExternalFolders(asNullableString(args.folder_id, 'folder_id') ?? undefined);

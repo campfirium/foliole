@@ -21,6 +21,7 @@ function releaseLibraryMigrationDatabaseHandles() {
 async function pauseExternalSearchRefresh() {
   const runtime = await import('../externalSearchBackgroundRefreshRuntime.js');
   await runtime.pauseExternalSearchBackgroundRefresh();
+  return runtime.resumeExternalSearchBackgroundRefresh;
 }
 
 export async function runLibraryHomeMigration<T>(execute: () => Promise<T>) {
@@ -30,15 +31,17 @@ export async function runLibraryHomeMigration<T>(execute: () => Promise<T>) {
   };
   libraryHomeTaskPause = pause;
   pause.active += 1;
+  let resumeExternalSearch: (() => void) | null = null;
   try {
     await pause.resume;
-    await pauseExternalSearchRefresh();
+    resumeExternalSearch = await pauseExternalSearchRefresh();
     return await runWithDatabaseConnectionMaintenance(execute);
   } finally {
     pause.active -= 1;
     if (pause.active === 0) {
       libraryHomeTaskPause = null;
       (await pause.resume)();
+      resumeExternalSearch?.();
     }
   }
 }

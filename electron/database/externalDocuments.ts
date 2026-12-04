@@ -179,6 +179,33 @@ export function loadPresentExternalDocumentStates(folderId: string) {
   ).map((row) => ({ modifiedMs: row.source_modified_ms, relativePath: row.relative_path, sizeBytes: row.source_size_bytes }));
 }
 
+/** The stored documents at or under the given paths, found through the folder path index. */
+export function loadPresentExternalDocumentStatesUnder(folderId: string, relativePaths: string[]) {
+  const found = new Map<string, ReturnType<typeof loadPresentExternalDocumentStates>[number]>();
+  for (const relativePath of relativePaths) {
+    // '0' is the character after '/', so the range holds exactly the paths below this one.
+    openDatabaseConnection().driver.queryAll<{
+      relative_path: string; source_modified_ms: number; source_size_bytes: number;
+    }>(
+      `SELECT relative_path, source_modified_ms, source_size_bytes FROM external_documents
+       WHERE folder_id = ? AND relative_path = ? AND is_present = 1
+       UNION ALL
+       SELECT relative_path, source_modified_ms, source_size_bytes FROM external_documents
+       WHERE folder_id = ? AND relative_path >= ? AND relative_path < ? AND is_present = 1`,
+      [folderId, relativePath, folderId, `${relativePath}/`, `${relativePath}0`]
+    ).forEach((row) => found.set(row.relative_path, {
+      modifiedMs: row.source_modified_ms, relativePath: row.relative_path, sizeBytes: row.source_size_bytes
+    }));
+  }
+  return [...found.values()];
+}
+
+export function countPresentExternalDocuments(folderId: string) {
+  return openDatabaseConnection().driver.queryOne<{ total: number }>(
+    'SELECT COUNT(*) AS total FROM external_documents WHERE folder_id = ? AND is_present = 1', [folderId]
+  )?.total ?? 0;
+}
+
 export function markExternalDocumentsMissing(missing: MissingExternalDocument[], folderId: string, missingAt: string) {
   const hostName = loadOrCreateDesktopHostName(missingAt);
   openDatabaseConnection().driver.transaction((driver) => {

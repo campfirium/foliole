@@ -68,8 +68,6 @@ function firstInvocationOrder(mock: { mock: { invocationCallOrder: number[] } })
 }
 
 vi.mock('./externalSearchBackgroundRefreshRuntime.js', () => ({
-  notifyExternalSearchSecondInstance: vi.fn(),
-  notifyExternalSearchUserActivity: vi.fn(),
   startExternalSearchBackgroundRefresh: vi.fn(),
   stopExternalSearchBackgroundRefresh: vi.fn()
 }));

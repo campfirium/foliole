@@ -39,6 +39,7 @@ vi.mock('../database/readwiseManagedExternalDocuments.js', () => ({
 vi.mock('../database/syncGroupStore.js', () => ({ loadDesktopSyncGroup }));
 
 vi.mock('../externalSearchBackgroundRefreshRuntime.js', () => ({
+  followExternalSearchFolders: vi.fn(),
   notifyExternalSearchFoldersChanged: vi.fn()
 }));
 

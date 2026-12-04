@@ -4,7 +4,7 @@ import type {
   NativeSourceManagementType
 } from '../../lib/platform/nativeSourceManagementContract.js';
 import { confirmSourceManagement, previewSourceManagement } from '../database/sourceManagement.js';
-import { externalFolderScans } from '../externalFolderScanRuntime.js';
+import { notifyExternalSearchFoldersChanged } from '../externalSearchBackgroundRefreshRuntime.js';
 
 import { asString } from './commandParsers.js';
 
@@ -26,9 +26,8 @@ function input(args: Record<string, unknown>) {
 
 function removeManagedSource(args: Record<string, unknown>) {
   const result = confirmSourceManagement(input(args));
-  // A removed external folder must not keep being scanned.
-  void externalFolderScans.dropOutdated()
-    .catch((error) => console.error('[external-search] folder scan failed', error));
+  // A removed external folder must be let go of, and one taken over by this device has to be followed.
+  notifyExternalSearchFoldersChanged();
   return result;
 }
 

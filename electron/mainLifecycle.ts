@@ -18,7 +18,7 @@ import { installDevRestartIntentWatcher } from './devRestartIntent.js';
 import { stopDevScreenshotServer } from './devScreenshotServer.js';
 import { appendMainProcessDiagnosticLog } from './diagnostics/mainProcessDiagnostics.js';
 import { installExternalDocumentFileOpenLifecycle } from './externalDocumentFileOpen.js';
-import { notifyExternalSearchSecondInstance, notifyExternalSearchUserActivity, stopExternalSearchBackgroundRefresh } from './externalSearchBackgroundRefreshRuntime.js';
+import { stopExternalSearchBackgroundRefresh } from './externalSearchBackgroundRefreshRuntime.js';
 import { stopDesktopForegroundTime } from './foregroundTimeRuntime.js';
 import {
   createGlobalCapturePanelLaunchIntent,
@@ -125,7 +125,6 @@ function installAppProcessDiagnostics() {
 
 function installActivateLifecycle(openMainWindow: () => Promise<BrowserWindow | null>) {
   app.on('activate', async () => {
-    notifyExternalSearchUserActivity();
     await openMainWindow();
   });
 }
@@ -144,7 +143,6 @@ function installSecondInstanceLifecycle(
   app.on('second-instance', (_event, argv, _workingDirectory, additionalData) => {
     if (!requestCapturePanel(argv, additionalData)) void openMainWindow();
     enqueueExternalDocuments(argv);
-    notifyExternalSearchSecondInstance();
   });
 }
 

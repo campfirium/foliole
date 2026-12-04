@@ -8,7 +8,7 @@ import { createBetterSqlite3Driver } from './database/betterSqlite3Driver.js';
 import { textDevice } from './database/topicTextState.testSupport.js';
 
 const fixture = vi.hoisted(() => ({ open: vi.fn(), submit: vi.fn() }));
-vi.mock('electron', () => ({ app: { on: vi.fn(), removeListener: vi.fn() } }));
+vi.mock('electron', () => ({ powerMonitor: { on: vi.fn(), removeListener: vi.fn() } }));
 vi.mock('./database/connection.js', () => ({ openDatabaseConnection: fixture.open,
   runWithDatabaseConnectionOwner: (run: () => unknown) => run() }));
 vi.mock('./database/desktopDatabaseWriteQueue.js', () => ({

@@ -58,7 +58,9 @@ vi.mock('../../lib/core/database/syncDeviceIdentity.js', () => ({
   loadDatabaseDeviceId: () => 'test-device'
 }));
 vi.mock('../externalSearchBackgroundRefreshRuntime.js', () => ({
-  pauseExternalSearchBackgroundRefresh: async () => undefined
+  followExternalSearchFolders: vi.fn(),
+  pauseExternalSearchBackgroundRefresh: async () => undefined,
+  resumeExternalSearchBackgroundRefresh: () => undefined
 }));
 vi.mock('../database/diveRepository.js', async (importOriginal) => ({
   ...await importOriginal<object>(),

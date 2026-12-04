@@ -57,8 +57,6 @@ vi.mock('./diagnostics/mainProcessDiagnostics.js', () => ({
   appendMainProcessDiagnosticLog: vi.fn()
 }));
 vi.mock('./externalSearchBackgroundRefreshRuntime.js', () => ({
-  notifyExternalSearchSecondInstance: vi.fn(),
-  notifyExternalSearchUserActivity: vi.fn(),
   startExternalSearchBackgroundRefresh: vi.fn(),
   stopExternalSearchBackgroundRefresh: vi.fn()
 }));

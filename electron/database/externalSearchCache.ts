@@ -1,18 +1,17 @@
 import path from 'node:path';
 
-import { loadImportManagerSettings } from '../import/importManagerSettings.js';
-import { loadLibraryPathSettingsSync } from '../ipc/libraryPaths.js';
-
 import { runWithDatabaseConnectionOwner } from './connection.js';
 import { loadPresentExternalDocumentStates } from './externalDocuments.js';
-import type {
-  ExternalFolderScanObserver,
-  ExternalFolderScanResult,
-  ExternalSearchWorkContext,
-  ScannedDocument
-} from './externalFolderScan.js';
+import { refreshExternalFolderChanges } from './externalFolderChangeRefresh.js';
+import {
+  createFolderCommitter,
+  describeScanFailures,
+  reportExternalScanProgress,
+  resolveAutoExcludedPaths,
+  type ExternalSearchRefreshOptions
+} from './externalFolderRefreshSupport.js';
+import type { ExternalFolderScanResult } from './externalFolderScan.js';
 import { scanExternalFolderOffMainThread } from './externalFolderScanWorkerClient.js';
-import { commitExternalDocumentChunks } from './externalSearchCommitChunks.js';
 import {
   loadExternalSearchFolders,
   loadRefreshableExternalSearchFolders,
@@ -22,20 +21,9 @@ import { loadReadwiseExternalSearchFolders } from './readwiseManagedExternalDocu
 
 export { searchExternalDocuments } from './externalSearchDocumentSearch.js';
 
-type KnownDocument = ReturnType<typeof loadPresentExternalDocumentStates>[number];
-type ExternalSearchRefreshOptions = {
-  documentChunkSize?: number;
-  forceRead?: boolean;
-  observer?: ExternalFolderScanObserver;
-  scanBatchDocumentLimit?: number;
-  taskContext?: ExternalSearchWorkContext;
-};
+export type { ExternalSearchRefreshOptions };
 type ExternalSearchFolder = ReturnType<typeof loadExternalSearchFolders>[number];
-
-function resolveAutoExcludedPaths() {
-  const readwiseRootPath = loadImportManagerSettings().readwiseRootPath.trim();
-  return [readwiseRootPath, loadLibraryPathSettingsSync().mirror].filter((value) => value.trim().length > 0);
-}
+type KnownDocument = ReturnType<typeof loadPresentExternalDocumentStates>[number];
 
 // Only a scan that listed the whole folder may decide that something is gone. A relocated folder keeps
 // its relative paths, so only paths the scan no longer sees are missing.
@@ -44,37 +32,10 @@ function planFolderRemovals(known: KnownDocument[], scanned: ExternalFolderScanR
   return known.map((item) => item.relativePath).filter((relativePath) => !seen.has(relativePath));
 }
 
-function createFolderCommitter(folder: ExternalSearchFolder, options: ExternalSearchRefreshOptions) {
-  const chunkOptions = {
-    ...(options.documentChunkSize === undefined ? {} : { documentChunkSize: options.documentChunkSize }),
-    ...(options.taskContext === undefined ? {} : { context: options.taskContext })
-  };
-  return async function commit(changes: {
-    deletedRelativePaths?: string[];
-    documents?: ScannedDocument[];
-    indexedAt: string;
-  }) {
-    await runWithDatabaseConnectionOwner(() => assertExternalSearchFolderConfigured(folder));
-    await commitExternalDocumentChunks({
-      assertFolderConfigured: () => assertExternalSearchFolderConfigured(folder),
-      ...chunkOptions,
-      deletedRelativePaths: changes.deletedRelativePaths ?? [],
-      documents: changes.documents ?? [],
-      folder,
-      indexedAt: changes.indexedAt
-    });
-  };
-}
-
 function countIndexedDocuments(known: KnownDocument[], scanned: ExternalFolderScanResult) {
   const stored = new Set(known.map((item) => item.relativePath));
   const neverIndexed = scanned.failures.filter((failure) => !stored.has(failure.relativePath));
   return scanned.entries.length - new Set(neverIndexed.map((failure) => failure.relativePath)).size;
-}
-
-function describeScanFailures({ failures }: ExternalFolderScanResult) {
-  const first = failures[0];
-  return first ? `${failures.length} file(s) could not be read. ${first.relativePath}: ${first.message}` : null;
 }
 
 async function syncExternalSearchFolder(
@@ -99,15 +60,7 @@ async function syncExternalSearchFolder(
       if (documents.length > 0) options.observer?.changed();
       return commit({ documents, indexedAt });
     },
-    progress: (report) => {
-      options.observer?.progress(report);
-      const { stage, ...progress } = report;
-      options.taskContext?.progress?.({
-        ...progress,
-        message: stage === 'traverse' ? 'scanned external documents' : 'read changed external documents',
-        unit: 'document'
-      });
-    }
+    progress: reportExternalScanProgress(options)
   }, options.taskContext?.signal);
   const deletedRelativePaths = planFolderRemovals(known, scanned);
   const documentCount = countIndexedDocuments(known, scanned);
@@ -122,13 +75,6 @@ async function syncExternalSearchFolder(
 /** Manual rescan: rereads every file and writes whatever differs from the stored copy. */
 export function rebuildExternalSearchIndexes(folderId?: string) {
   return refreshExternalSearchIndexes(folderId, { forceRead: true });
-}
-
-function assertExternalSearchFolderConfigured(folder: ReturnType<typeof loadExternalSearchFolders>[number]) {
-  if (!loadRefreshableExternalSearchFolders().some((current) =>
-    current.id === folder.id && current.folder_path === folder.folder_path)) {
-    throw new Error('source_configuration_changed');
-  }
 }
 
 let refreshQueue: Promise<unknown> = Promise.resolve();
@@ -148,6 +94,7 @@ async function runExternalSearchRefresh(folderId: string | undefined, options: E
     if (options.taskContext?.signal?.aborted) {
       throw new DOMException('AbortError', 'AbortError');
     }
+    if (options.changes && await refreshExternalFolderChanges(folder, options.changes, options)) continue;
     await runWithDatabaseConnectionOwner(() => updateExternalSearchFolderIndexState({
       documentCount: folder.document_count,
       folderId: folder.id,

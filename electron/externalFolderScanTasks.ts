@@ -1,7 +1,12 @@
 import type { NativeExternalFolderScan, NativeExternalFolderScansChange } from '../lib/platform/nativeExternalFolderScanContract.js';
 
-import type { ExternalFolderScanObserver, ExternalSearchWorkContext } from './database/externalFolderScan.js';
+import type {
+  ExternalFolderChange,
+  ExternalFolderScanObserver,
+  ExternalSearchWorkContext
+} from './database/externalFolderScan.js';
 import type { DesktopTaskHandle, DesktopTaskPriority, DesktopTaskContext } from './desktopTaskTypes.js';
+import { mergeExternalFolderChanges } from './externalFolderChangeSet.js';
 
 export interface ExternalFolderScanTarget {
   /** Changes whenever the folder has to be scanned differently, such as after a new path. */
@@ -15,6 +20,7 @@ export interface ExternalFolderScanTasksArgs {
   publish: (change: NativeExternalFolderScansChange) => void;
   publishIntervalMs?: number;
   scan: (folderId: string, options: {
+    changes?: ExternalFolderChange[];
     forceRead: boolean;
     observer: ExternalFolderScanObserver;
     taskContext: ExternalSearchWorkContext;
@@ -25,6 +31,8 @@ export interface ExternalFolderScanTasksArgs {
 interface ScanJob {
   cancelled: boolean;
   changed: boolean;
+  /** Reported paths still to look at; null when the whole folder is to be scanned. */
+  changes: ExternalFolderChange[] | null;
   completed: number;
   configKey: string;
   done: Promise<void>;
@@ -40,10 +48,12 @@ interface ScanJob {
   visible: boolean;
 }
 
-type ScanRequest = { forceRead: boolean; manual: boolean };
+type ScanRequest = { changes?: ExternalFolderChange[] | undefined; forceRead: boolean; manual: boolean };
 type ScanPublisher = ReturnType<typeof createScanPublisher>;
 
 const PUBLISH_INTERVAL_MS = 400;
+/** A few saved files are stored at once; showing them would only flash the folder row. */
+const QUIET_CHANGE_LIMIT = 50;
 
 function createJob(target: ExternalFolderScanTarget, request: ScanRequest): ScanJob {
   let resolve!: () => void;
@@ -54,7 +64,7 @@ function createJob(target: ExternalFolderScanTarget, request: ScanRequest): Scan
   });
   void done.catch(() => undefined);
   return {
-    cancelled: false, changed: false, completed: 0, configKey: target.configKey, done, folderId: target.folderId,
+    cancelled: false, changed: false, changes: mergeExternalFolderChanges([], request.changes), completed: 0, configKey: target.configKey, done, folderId: target.folderId,
     forceRead: request.forceRead, handle: null, manual: request.manual, reject, resolve, stage: 'queued',
     started: false, total: null, visible: request.manual || target.neverIndexed
   };
@@ -94,7 +104,8 @@ function createJobObserver(job: ScanJob, publisher: ScanPublisher): ExternalFold
       job.stage = progress.stage;
       job.completed = progress.completed;
       job.total = progress.total ?? null;
-      const appeared = !job.visible && progress.stage === 'read' && (progress.total ?? 0) > 0;
+      const appeared = !job.visible && progress.stage === 'read'
+        && (progress.total ?? 0) > (job.changes ? QUIET_CHANGE_LIMIT : 0);
       job.visible ||= appeared;
       if (!job.visible) return;
       if (appeared || stageChanged) publisher.now();
@@ -115,6 +126,7 @@ function createScanQueue() {
         this.queue.push(job);
         return job;
       }
+      waiting.changes = waiting.changes && mergeExternalFolderChanges(waiting.changes, request.changes);
       waiting.forceRead ||= request.forceRead;
       waiting.manual ||= request.manual;
       waiting.visible ||= request.manual || target.neverIndexed;
@@ -166,6 +178,7 @@ function createScanRunner(
     job.stage = 'traverse';
     if (job.visible) publisher.now();
     await args.scan(job.folderId, {
+      ...(job.changes ? { changes: job.changes } : {}),
       forceRead: job.forceRead,
       observer: createJobObserver(job, publisher),
       taskContext: { progress: context.progress, signal: context.signal, yieldIfNeeded: context.yieldIfNeeded }
@@ -241,10 +254,7 @@ export function createExternalFolderScanTasks(args: ExternalFolderScanTasksArgs)
       cancelOutdated(targets);
       await schedule(targets, { forceRead: false, manual: false });
     },
-    async dropOutdated() {
-      if (!jobs.isEmpty()) cancelOutdated(await args.loadTargets());
-    },
-    /** Resolves when the requested scans have finished or been cancelled. */
+    /** Resolves when the requested scans have finished or been cancelled. Reported paths need their folder. */
     async request(request: ScanRequest & { folderId?: string | undefined }) {
       const targets = (await args.loadTargets())
         .filter((target) => !request.folderId || target.folderId === request.folderId);

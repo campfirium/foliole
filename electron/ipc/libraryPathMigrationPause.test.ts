@@ -20,7 +20,8 @@ vi.mock('./paths.js', () => ({
 }));
 vi.mock('./storage.js', () => ({ loadAppSettingsState: vi.fn().mockResolvedValue({}) }));
 vi.mock('../externalSearchBackgroundRefreshRuntime.js', () => ({
-  pauseExternalSearchBackgroundRefresh: vi.fn().mockResolvedValue(undefined)
+  pauseExternalSearchBackgroundRefresh: vi.fn().mockResolvedValue(undefined),
+  resumeExternalSearchBackgroundRefresh: vi.fn()
 }));
 
 import { closeDatabaseConnection } from '../database/connection.js';

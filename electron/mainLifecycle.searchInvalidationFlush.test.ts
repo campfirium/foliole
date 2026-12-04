@@ -33,8 +33,6 @@ vi.mock('./externalDocumentFileOpen.js', () => ({
   installExternalDocumentFileOpenLifecycle: vi.fn(() => ({ enqueueFromArgv: vi.fn(), setReadyWindow: vi.fn() }))
 }));
 vi.mock('./externalSearchBackgroundRefreshRuntime.js', () => ({
-  notifyExternalSearchSecondInstance: vi.fn(),
-  notifyExternalSearchUserActivity: vi.fn(),
   stopExternalSearchBackgroundRefresh: vi.fn()
 }));
 vi.mock('./backgroundPresence.js', () => ({

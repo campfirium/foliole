@@ -1,46 +1,60 @@
-import { app, BrowserWindow } from 'electron';
+import { powerMonitor } from 'electron';
 
 import { runDesktopDatabaseWrite } from './database/desktopDatabaseWriteQueue.js';
-import { loadExternalSearchFolders } from './database/externalSearchFolders.js';
+import { loadRefreshableExternalSearchFolders } from './database/externalSearchFolders.js';
 import { forgetExpiredDesktopExternalFolders } from './database/syncGroupMemberStateReads.js';
 import { externalFolderScans } from './externalFolderScanRuntime.js';
-import { createExternalSearchBackgroundRefreshController } from './externalSearchBackgroundRefresh.js';
+import { createExternalFolderWatch } from './externalFolderWatch.js';
+import {
+  isRemoteExternalFolderRoot,
+  readExternalFolderRoot,
+  watchExternalFolderRoot
+} from './externalFolderWatchRoot.js';
+import { createExternalSearchBackgroundSchedule } from './externalSearchBackgroundSchedule.js';
 
-const externalSearchBackgroundRefresh = createExternalSearchBackgroundRefreshController({
-  readFolders: () => runDesktopDatabaseWrite('background', () => {
-    forgetExpiredDesktopExternalFolders();
-    return loadExternalSearchFolders();
-  }),
-  rebuild: () => externalFolderScans.request({ forceRead: false, manual: false })
+const externalFolderWatch = createExternalFolderWatch({
+  isRemoteRoot: isRemoteExternalFolderRoot,
+  loadTargets: async () => runDesktopDatabaseWrite('background', loadRefreshableExternalSearchFolders),
+  readRoot: readExternalFolderRoot,
+  scan: (request) => externalFolderScans.request({ ...request, forceRead: false, manual: false }),
+  watch: watchExternalFolderRoot
+});
+
+const externalSearchBackgroundSchedule = createExternalSearchBackgroundSchedule({
+  forgetExpiredFolders: async () => {
+    await runDesktopDatabaseWrite('background', () => { forgetExpiredDesktopExternalFolders(); });
+  },
+  watch: externalFolderWatch
 });
 
 export function startExternalSearchBackgroundRefresh() {
-  externalSearchBackgroundRefresh.start();
-  app.on('browser-window-focus', notifyExternalSearchUserActivity);
+  externalSearchBackgroundSchedule.start();
+  powerMonitor.on('resume', externalSearchBackgroundSchedule.systemResumed);
 }
 
-export function notifyExternalSearchUserActivity() {
-  externalSearchBackgroundRefresh.notifyUserActivity();
-}
-
-/** Stops scans that no longer match their folder and checks the folders again. */
+/** Stops scans that no longer match their folder, follows the folders anew and checks them again. */
 export function notifyExternalSearchFoldersChanged() {
-  void externalFolderScans.configurationChanged()
+  void externalSearchBackgroundSchedule.foldersChanged()
+    .then(() => externalFolderScans.configurationChanged())
     .catch((error) => console.error('[external-search] folder scan failed', error));
 }
 
-export function stopExternalSearchBackgroundRefresh() {
-  app.removeListener('browser-window-focus', notifyExternalSearchUserActivity);
-  externalSearchBackgroundRefresh.stop();
+/** Lets go of folders that are no longer connected here, without scanning the rest. */
+export function followExternalSearchFolders() {
+  void externalSearchBackgroundSchedule.foldersChanged()
+    .catch((error) => console.error('[external-search] folder watch failed', error));
 }
 
-export function notifyExternalSearchSecondInstance() {
-  if (BrowserWindow.getAllWindows().length > 0) {
-    notifyExternalSearchUserActivity();
-  }
+export function stopExternalSearchBackgroundRefresh() {
+  powerMonitor.removeListener('resume', externalSearchBackgroundSchedule.systemResumed);
+  externalSearchBackgroundSchedule.stop();
 }
 
 export async function pauseExternalSearchBackgroundRefresh() {
-  await externalSearchBackgroundRefresh.pause();
+  await externalSearchBackgroundSchedule.pause();
   await externalFolderScans.whenIdle();
+}
+
+export function resumeExternalSearchBackgroundRefresh() {
+  externalSearchBackgroundSchedule.resume();
 }

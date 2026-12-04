@@ -1,17 +1,19 @@
 import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
-import path from 'node:path';
 
 import { resolveImportedNodeTitle } from '../../lib/core/import/importedNodeTitle.js';
 import { resolveNodeOpeningText } from '../../lib/core/nodes/nodeOpeningPreview.js';
 import type { NativeExternalSearchFolder } from '../../lib/platform/nativeStorageContract.js';
 
 import {
-  createExternalSearchScanRuntime,
-  shouldSkipExternalSearchDirectory,
-  yieldExternalSearchScanWork,
-  type ExternalSearchScanRuntime
-} from './externalSearchPathExclusions.js';
+  isMissingFileError,
+  scanChangedEntries,
+  scanFolderEntries,
+  throwIfAborted,
+  toErrorMessage
+} from './externalFolderTraversal.js';
+
+export { scanFolderEntries } from './externalFolderTraversal.js';
 
 export interface ScannedDocumentEntry {
   absolutePath: string;
@@ -49,10 +51,24 @@ export interface ExternalSearchWorkContext {
 export const EXTERNAL_SCAN_BATCH_DOCUMENT_LIMIT = 50;
 export const EXTERNAL_SCAN_BATCH_BYTE_LIMIT = 4 * 1024 * 1024;
 
+/** A path the file system reported as changed, relative to the folder root. */
+export interface ExternalFolderChange {
+  relativePath: string;
+  /** Created, removed or renamed, not only written to. */
+  renamed: boolean;
+}
+
+/** The stored documents at or under this path are fully accounted for by the scan. */
+export interface ExternalFolderScanScope {
+  relativePath: string;
+}
+
 export interface ExternalFolderScanRequest {
   autoExcludedPaths: string[];
   batchByteLimit?: number;
   batchDocumentLimit?: number;
+  /** Looks only at these paths instead of listing the whole folder. */
+  changes?: ExternalFolderChange[];
   folder: NativeExternalSearchFolder;
   /** Reads every file again, whatever its size and modification time say. */
   forceRead: boolean;
@@ -63,6 +79,8 @@ export interface ExternalFolderScanResult {
   /** Every document file found, including the ones that could not be read. */
   entries: { absolutePath: string; relativePath: string }[];
   failures: ExternalScanFailure[];
+  /** Set when only reported paths were looked at; nothing outside them may be taken as deleted. */
+  scopes?: ExternalFolderScanScope[];
 }
 
 export interface ExternalFolderScanProgress {
@@ -81,90 +99,6 @@ export interface ExternalFolderScanHandlers {
   /** The next batch is read only after this one has been handled. */
   batch: (documents: ScannedDocument[]) => Promise<void>;
   progress: (progress: ExternalFolderScanProgress) => void;
-}
-
-const DEFAULT_EXCLUDED_NAMES = new Set(['.git', '.obsidian', '.trash', 'node_modules']);
-
-function throwIfAborted(signal?: AbortSignal) {
-  if (signal?.aborted) {
-    throw new DOMException('AbortError', 'AbortError');
-  }
-}
-
-const isMissingFileError = (error: unknown) => (error as NodeJS.ErrnoException)?.code === 'ENOENT';
-const toErrorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
-
-interface TraversalState {
-  context: ExternalSearchWorkContext | undefined;
-  failures: ExternalScanFailure[];
-  folder: NativeExternalSearchFolder;
-  items: ScannedDocumentEntry[];
-  rootPath: string;
-  runtime: ExternalSearchScanRuntime;
-}
-
-async function readEntry(state: TraversalState, absolutePath: string, fileName: string) {
-  const extension = path.extname(fileName).toLowerCase();
-  if (extension !== '.md' && extension !== '.txt') return;
-  const relativePath = path.relative(state.rootPath, absolutePath).replace(/\\/g, '/');
-  try {
-    const stat = await fs.stat(absolutePath);
-    state.items.push({
-      absolutePath,
-      extension: extension === '.md' ? 'md' : 'txt',
-      fileName,
-      modifiedAt: new Date(stat.mtimeMs).toISOString(),
-      modifiedMs: Math.round(stat.mtimeMs),
-      relativePath,
-      sizeBytes: stat.size
-    });
-  } catch (error) {
-    // A file removed while the folder is being listed is simply not there any more.
-    if (!isMissingFileError(error)) state.failures.push({ absolutePath, message: toErrorMessage(error), relativePath });
-    return;
-  }
-  state.context?.progress?.({ completed: state.items.length, message: 'scanned external documents', unit: 'document' });
-  await (state.context?.yieldIfNeeded?.() ?? yieldExternalSearchScanWork(state.runtime));
-}
-
-// A directory that cannot be listed fails the whole scan, so nothing under it is mistaken for deleted.
-async function traverseDirectory(state: TraversalState, currentPath: string) {
-  throwIfAborted(state.context?.signal);
-  if (shouldSkipExternalSearchDirectory({
-    autoExcludedPaths: state.runtime.autoExcludedPaths,
-    currentPath,
-    defaultExcludedNames: DEFAULT_EXCLUDED_NAMES,
-    folder: state.folder,
-    relativeDirectoryPath: path.relative(state.rootPath, currentPath)
-  })) return;
-  const entries = await fs.readdir(currentPath, { withFileTypes: true });
-  for (const entry of entries) {
-    throwIfAborted(state.context?.signal);
-    const absolutePath = path.join(currentPath, entry.name);
-    if (entry.isDirectory()) {
-      await traverseDirectory(state, absolutePath);
-      await (state.context?.yieldIfNeeded?.() ?? yieldExternalSearchScanWork(state.runtime));
-    } else if (entry.isFile()) {
-      await readEntry(state, absolutePath, entry.name);
-    }
-  }
-}
-
-export async function scanFolderEntries(
-  folder: NativeExternalSearchFolder,
-  autoExcludedPaths: string[] = [],
-  context?: ExternalSearchWorkContext
-) {
-  const state: TraversalState = {
-    context,
-    failures: [],
-    folder,
-    items: [],
-    rootPath: folder.folder_path,
-    runtime: createExternalSearchScanRuntime(autoExcludedPaths)
-  };
-  await traverseDirectory(state, folder.folder_path);
-  return { entries: state.items, failures: state.failures };
 }
 
 export function deriveExternalDocumentFields(relativePath: string, content: string): ExternalDocumentDerivedFields {
@@ -195,10 +129,13 @@ export async function runExternalFolderScan(
   handlers: ExternalFolderScanHandlers,
   signal?: AbortSignal
 ): Promise<ExternalFolderScanResult> {
-  const traversal = await scanFolderEntries(request.folder, request.autoExcludedPaths, {
+  const context: ExternalSearchWorkContext = {
     progress: (event) => handlers.progress({ completed: event.completed ?? 0, stage: 'traverse' }),
     ...(signal ? { signal } : {})
-  });
+  };
+  const traversal = request.changes
+    ? await scanChangedEntries(request.folder, request.autoExcludedPaths, request.changes, context)
+    : await scanFolderEntries(request.folder, request.autoExcludedPaths, context);
   const { failures } = traversal;
   const pending = selectEntriesToRead(request, traversal.entries);
   const documentLimit = request.batchDocumentLimit ?? EXTERNAL_SCAN_BATCH_DOCUMENT_LIMIT;
@@ -232,6 +169,7 @@ export async function runExternalFolderScan(
     entries: [...new Map(listed.map((item) => [item.absolutePath, {
       absolutePath: item.absolutePath, relativePath: item.relativePath
     }])).values()],
-    failures
+    failures,
+    ...('scopes' in traversal ? { scopes: traversal.scopes as ExternalFolderScanScope[] } : {})
   };
 }

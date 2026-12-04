@@ -49,7 +49,7 @@ vi.mock('./devRestartIntent.js', () => ({ installDevRestartIntentWatcher: vi.fn(
 vi.mock('./devScreenshotServer.js', () => ({ stopDevScreenshotServer: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('./diagnostics/mainProcessDiagnostics.js', () => ({ appendMainProcessDiagnosticLog: mocks.appendMainProcessDiagnosticLog }));
 vi.mock('./externalDocumentFileOpen.js', () => ({ installExternalDocumentFileOpenLifecycle: vi.fn(() => ({ enqueueFromArgv: vi.fn(), setReadyWindow: vi.fn() })) }));
-vi.mock('./externalSearchBackgroundRefreshRuntime.js', () => ({ notifyExternalSearchSecondInstance: vi.fn(), notifyExternalSearchUserActivity: vi.fn(), stopExternalSearchBackgroundRefresh: vi.fn() }));
+vi.mock('./externalSearchBackgroundRefreshRuntime.js', () => ({ stopExternalSearchBackgroundRefresh: vi.fn() }));
 vi.mock('./globalClipToastNavigation.js', () => ({ installGlobalCaptureToastOpenHandler: vi.fn() }));
 vi.mock('./guidedSampleStartupSeed.js', () => ({ seedStartupGuidedSample: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('./globalClipShortcut.js', () => ({
