@@ -96,6 +96,7 @@
   "companion.topicBody.loading.detail": "इस डिवाइस को डेस्कटॉप से कनेक्ट रखें।",
   "companion.topicBody.error.title": "विषय का मुख्य टेक्स्ट लोड नहीं हो सका।",
   "companion.topicBody.error.detail": "फिर कोशिश करने के लिए इस डिवाइस को डेस्कटॉप से दोबारा कनेक्ट करें।",
+  "companion.topicBody.empty.placeholder": "कोई सामग्री नहीं",
   "companion.tabs.browse": "ब्राउज़ करें",
   "companion.tabs.learn": "Flow",
   "companion.tabs.search": "खोज",

@@ -86,6 +86,7 @@
   "companion.topicBody.loading.detail": "保持此裝置連接到桌面。",
   "companion.topicBody.error.title": "無法載入主題正文。",
   "companion.topicBody.error.detail": "將此裝置重新連接到桌面以重試。",
+  "companion.topicBody.empty.placeholder": "無正文",
   "companion.tabs.browse": "瀏覽",
   "companion.tabs.learn": "Flow",
   "companion.tabs.search": "搜尋",

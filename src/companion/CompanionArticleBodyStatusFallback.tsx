@@ -13,8 +13,10 @@ export function CompanionArticleBodyStatusFallback(props: {
   const t = useTranslation();
   const heading = definedProps({ heading: props.title });
   if (props.bodyStatus === 'ready') return null;
-  // An empty body is ordinary content; only a body that is not here yet needs explaining.
-  if (props.bodyStatus === 'empty') return <ArticleBodyShell {...heading} />;
+  // An empty body is ordinary content: a quiet placeholder where the text would start, not a state notice.
+  if (props.bodyStatus === 'empty') {
+    return <ArticleBodyShell {...heading}><p className="m-0">{t('companion.topicBody.empty.placeholder')}</p></ArticleBodyShell>;
+  }
   if (props.bodyStatus === 'missing') {
     return <ArticleBodyMessage detail={t('companion.topicBody.waiting.detail')} state="empty" title={t('companion.topicBody.waiting.title')} {...heading} />;
   }

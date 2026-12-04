@@ -86,6 +86,7 @@
   "companion.topicBody.loading.detail": "Trzymaj to urządzenie podłączone do komputera.",
   "companion.topicBody.error.title": "Nie można wczytać treści tematu.",
   "companion.topicBody.error.detail": "Podłącz ponownie to urządzenie do komputera, aby spróbować jeszcze raz.",
+  "companion.topicBody.empty.placeholder": "Brak treści",
   "companion.tabs.browse": "Przeglądaj",
   "companion.tabs.learn": "Flow",
   "companion.tabs.search": "Szukaj",

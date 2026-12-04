@@ -86,6 +86,7 @@
   "companion.topicBody.loading.detail": "Gardez cet appareil connecté au bureau.",
   "companion.topicBody.error.title": "Le corps du sujet n'a pas pu être chargé.",
   "companion.topicBody.error.detail": "Reconnectez cet appareil au bureau pour réessayer.",
+  "companion.topicBody.empty.placeholder": "Aucun contenu",
   "companion.tabs.browse": "Parcourir",
   "companion.tabs.learn": "Flow",
   "companion.tabs.search": "Rechercher",

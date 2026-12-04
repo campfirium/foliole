@@ -86,6 +86,7 @@
   "companion.topicBody.loading.detail": "Mantieni questo dispositivo connesso al desktop.",
   "companion.topicBody.error.title": "Impossibile caricare il corpo dell'argomento.",
   "companion.topicBody.error.detail": "Riconnetti il ​​dispositivo al desktop per riprovare.",
+  "companion.topicBody.empty.placeholder": "Nessun contenuto",
   "companion.tabs.browse": "Sfoglia",
   "companion.tabs.learn": "Flow",
   "companion.tabs.search": "Cerca",

@@ -86,6 +86,7 @@
   "companion.topicBody.loading.detail": "このデバイスをデスクトップに接続したままにしてください。",
   "companion.topicBody.error.title": "トピック本文を読み込めませんでした。",
   "companion.topicBody.error.detail": "このデバイスをデスクトップに再接続して再試行してください。",
+  "companion.topicBody.empty.placeholder": "本文なし",
   "companion.tabs.browse": "閲覧",
   "companion.tabs.learn": "Flow",
   "companion.tabs.search": "検索",

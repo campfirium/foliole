@@ -86,6 +86,7 @@
   "companion.topicBody.loading.detail": "Mantenha este dispositivo conectado ao desktop.",
   "companion.topicBody.error.title": "Não foi possível carregar o corpo do tópico.",
   "companion.topicBody.error.detail": "Reconecte este dispositivo ao desktop para tentar novamente.",
+  "companion.topicBody.empty.placeholder": "Sem conteúdo",
   "companion.tabs.browse": "Navegar",
   "companion.tabs.learn": "Flow",
   "companion.tabs.search": "Pesquisar",

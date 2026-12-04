@@ -147,6 +147,7 @@ export const ZH_HANS_COMPANION_TRANSLATIONS: Partial<Record<TranslationKey, stri
   'companion.topicBody.loading.detail': '请保持这台设备连接到桌面端。',
   'companion.topicBody.error.title': '无法加载主题正文。',
   'companion.topicBody.error.detail': '重新连接桌面端后重试。',
+  'companion.topicBody.empty.placeholder': '无正文',
   'companion.tabs.browse': '浏览',
   'companion.tabs.learn': 'Flow',
   'companion.tabs.search': '搜索',

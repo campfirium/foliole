@@ -86,6 +86,7 @@
   "companion.topicBody.loading.detail": "이 장치를 데스크톱에 연결해 두세요.",
   "companion.topicBody.error.title": "주제 본문을 로드할 수 없습니다.",
   "companion.topicBody.error.detail": "다시 시도하려면 이 장치를 데스크톱에 다시 연결하세요.",
+  "companion.topicBody.empty.placeholder": "내용 없음",
   "companion.tabs.browse": "탐색",
   "companion.tabs.learn": "Flow",
   "companion.tabs.search": "검색",

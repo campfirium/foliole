@@ -78,9 +78,10 @@ describe('CompanionShellContent body status', () => {
     expect(screen.queryByRole('button', { name: /Next topic/ })).not.toBeInTheDocument();
   });
 
-  it('shows only the title of a topic with no body', () => {
+  it('marks a topic with no body with a quiet placeholder under its title', () => {
     renderSurface('empty', 'Empty topic');
     expect(screen.getByRole('heading', { name: 'Empty topic' })).toBeInTheDocument();
+    expect(screen.getByText('No content')).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
