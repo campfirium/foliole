@@ -29,7 +29,7 @@
   "desktop.externalLibrary.menu.changeFolder": "更改資料夾",
   "desktop.externalLibrary.menu.rescan": "重新掃描",
   "desktop.externalLibrary.menu.stopScan": "停止掃描",
-  "desktop.externalLibrary.scanProgress": "掃描中，已處理 {count}",
+  "desktop.externalLibrary.scanProgress": "正在掃描，已處理 {count} 篇",
   "desktop.externalLibrary.menu.removeFolder": "刪除資料夾",
   "desktop.externalLibrary.contentActions": "外部資料夾內容操作",
   "desktop.externalLibrary.refresh": "刷新外部文檔",

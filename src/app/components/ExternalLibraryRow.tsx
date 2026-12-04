@@ -4,6 +4,7 @@ import { getNodeListRowSpacing } from '../../features/nodes/components/nodeListR
 import { NodeTreeRow } from '../../features/nodes/components/NodeTreeRow';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { useRuntimeExternalFolderScans } from '../../shared/platform/externalFolderScanRepository';
+import { AppTooltip, AppTooltipContent, AppTooltipTrigger } from '../../shared/ui/Tooltip';
 
 import {
   openExternalFolderContextMenu,
@@ -42,7 +43,7 @@ export function ExternalLibraryRow(props: {
       isDragDisabled={props.row.secondaryIconKind !== 'external-folder'}
       isDropTarget={props.drag.state?.targetId === props.row.id}
       isSelected={props.row.isSelected}
-      descendantCount={scan ? scan.completed : props.row.documentCount ?? 0}
+      descendantCount={scan ? 0 : props.row.documentCount ?? 0}
       label={props.row.label}
       nodeId={props.row.id}
       dragDisabledLabel={null}
@@ -71,9 +72,14 @@ export function ExternalLibraryRow(props: {
 
 function renderScanMarker(label: string) {
   return (
-    <span aria-label={label} className="inline-flex size-3.5 items-center justify-center align-middle text-foreground/55" data-external-library-marker="scanning" role="status">
-      <LoaderCircle aria-hidden="true" className="animate-spin" size={14} strokeWidth={1.7} />
-    </span>
+    <AppTooltip>
+      <AppTooltipTrigger asChild>
+        <span aria-label={label} className="inline-flex size-3.5 items-center justify-center align-middle text-foreground/55" data-external-library-marker="scanning" role="status">
+          <LoaderCircle aria-hidden="true" className="animate-spin" size={14} strokeWidth={1.7} />
+        </span>
+      </AppTooltipTrigger>
+      <AppTooltipContent>{label}</AppTooltipContent>
+    </AppTooltip>
   );
 }
 
