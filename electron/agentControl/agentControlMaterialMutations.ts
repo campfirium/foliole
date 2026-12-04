@@ -13,7 +13,8 @@ import { parseVirtualNodeFilter } from '../../lib/core/nodes/virtualNodeFilter.j
 import { isAgentControlLearningImportEnabled } from '../database/agentControlLearningImportPermission.js';
 import { openDatabaseConnection } from '../database/connection.js';
 import { loadOrCreateDesktopHostName } from '../database/hostProfile.js';
-import { softDeleteNodes, upsertNodeSnapshot } from '../database/nodeMutations.js';
+import { softDeleteNodes } from '../database/nodeMutations.js';
+import { upsertVersionedNodeSnapshot } from '../database/nodeVersionedMutations.js';
 
 import { readAgentControlMaterial, type AgentMaterialReadPayload } from './agentControlMaterials.js';
 
@@ -162,7 +163,8 @@ export function rewriteAgentControlNodeSnapshot(input: {
   });
   if (input.manualChildOrder !== undefined) snapshot.manualChildOrder = input.manualChildOrder;
   if (input.virtualFilter !== undefined) snapshot.virtualFilter = input.virtualFilter;
-  upsertNodeSnapshot(snapshot);
+  // The editor saves against the current version, so a rewrite must advance it together with the content.
+  upsertVersionedNodeSnapshot(snapshot);
   return updatedAt;
 }
 

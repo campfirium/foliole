@@ -140,7 +140,7 @@ it('updates material title and content while preserving existing node fields', a
       priority: 3,
       reveal: 'answer',
       shelved_at: '2026-07-05T00:01:00.000Z',
-      sync_dirty: 1,
+      sync_dirty: 0,
       title: 'New title',
       virtual_filter: expect.stringContaining('atlas')
     });
