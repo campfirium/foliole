@@ -91,10 +91,6 @@ function AssistantHistoryRow({ record, list }: { record: NativeAssistantThreadIn
         label={t('desktop.rightPanel.assistant.removeThread')}
         onClick={() => list.onRemoveRecord(record)}
       />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-inspector-list-inset bottom-0 h-px bg-divider group-last/history-row:hidden"
-      />
     </li>
   );
 }
