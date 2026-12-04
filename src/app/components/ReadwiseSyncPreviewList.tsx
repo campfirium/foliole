@@ -1,3 +1,5 @@
+import { memo, useMemo } from 'react';
+
 import type { NativeReadwiseSyncPreviewEntry, NativeReadwiseSyncPreviewResult } from '../../../lib/platform/nativeImportContract';
 import type { NativeReadwiseSyncPreviewDestination } from '../../../lib/platform/nativeReadwiseApiImportContract';
 import { useTranslation, type Translate } from '../../shared/localization/LocalizationProvider';
@@ -108,12 +110,14 @@ function sortPreviewEntries(entries: NativeReadwiseSyncPreviewEntry[]) {
   });
 }
 
-export function ReadwisePreviewList({ entries }: { entries: NativeReadwiseSyncPreviewEntry[] }) {
+// Memoized: the dialog renders again on every import progress event.
+export const ReadwisePreviewList = memo(function ReadwisePreviewList({ entries }: { entries: NativeReadwiseSyncPreviewEntry[] }) {
   const t = useTranslation();
+  const sortedEntries = useMemo(() => sortPreviewEntries(entries), [entries]);
   if (entries.length === 0) return null;
   return (
     <div className="max-h-[320px] overflow-auto rounded-md border border-border/65">
-      {sortPreviewEntries(entries).map((entry) => (
+      {sortedEntries.map((entry) => (
         <div
           className="grid grid-cols-[minmax(0,1fr)_120px_88px] gap-3 border-t border-border/50 px-3 py-2 text-sm first:border-t-0"
           key={`${entry.source_kind}:${entry.source_path}`}
@@ -127,4 +131,4 @@ export function ReadwisePreviewList({ entries }: { entries: NativeReadwiseSyncPr
       ))}
     </div>
   );
-}
+});
