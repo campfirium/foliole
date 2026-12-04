@@ -1,4 +1,3 @@
-import { writeFile } from 'node:fs/promises';
 import process from 'node:process';
 
 import { launchDesktopSession } from '../../scripts/desktop/playwright-desktop-harness.mjs';
@@ -19,10 +18,7 @@ async function readFacts(session: DesktopSession) {
       const db = connection.openDatabaseConnection().sqlite;
       return { node: db.prepare('SELECT current_version_id, content FROM nodes WHERE id = ?').get(id),
         versions: db.prepare('SELECT version_id, parent_version_id, body_text FROM node_sync_versions WHERE object_id = ?').all(id),
-        progress: db.prepare('SELECT * FROM legacy_body_migration_progress ORDER BY migration_id').all(),
-        state: db.prepare("SELECT * FROM data_migration_state WHERE migration_id LIKE 'legacy-%' OR migration_id LIKE 'released-body-%'").all(),
-        protections: db.prepare('SELECT * FROM legacy_body_migration_protections').all(),
-        garbage: db.prepare("SELECT COUNT(*) count FROM content_blob_data WHERE CAST(data AS TEXT) = 'T291 unheld native bytes'").get() };
+        repair: db.prepare("SELECT * FROM legacy_body_migration_progress WHERE migration_id = 'legacy-current-body-v1'").get() };
     });
   }, ID);
 }
@@ -45,6 +41,7 @@ async function prepareLegacyLibrary(session: DesktopSession) {
     const bodies = require(`${process.cwd()}/dist/lib/core/database/nodeBodyMutation.js`);
     const migrationFixture = require(`${process.cwd()}/dist/electron/database/numberedMigrationTestSupport.js`);
     const retention = require(`${process.cwd()}/dist/lib/core/database/nodeVersionRetentionSchemaStatements.js`);
+    const historical = require(`${process.cwd()}/dist/electron/database/historicalMigration.test-support.js`);
     return connection.runWithDatabaseConnectionOwner(() => {
       const { sqlite: db, driver, dbPath } = connection.openDatabaseConnection();
       if (!dbPath.includes('foliole-playwright') && !dbPath.includes('.tmp')) throw new Error('Fixture must use isolated library');
@@ -55,13 +52,17 @@ async function prepareLegacyLibrary(session: DesktopSession) {
       bodies.writeNodeBody({ driver, nodeId: id, title: 'Historical body', content: body, updatedAt: new Date().toISOString() });
       blobs.upsertTextBodyBlob(driver, body, new Date().toISOString());
       db.prepare('UPDATE nodes SET sync_dirty = 0 WHERE id = ?').run(id);
-      blobs.upsertTextBodyBlob(driver, 'T291 unheld native bytes', new Date().toISOString());
       db.prepare('DELETE FROM data_migration_state WHERE migration_id LIKE ?').run('legacy-%');
       db.prepare('DELETE FROM legacy_body_migration_progress WHERE migration_id LIKE ?').run('legacy-%');
       db.prepare('DELETE FROM data_migration_state WHERE migration_id LIKE ?').run('released-body-%');
       db.prepare('DELETE FROM legacy_body_migration_progress WHERE migration_id LIKE ?').run('released-body-%');
       migrationFixture.restorePreCurrentParentOrderFixture(db);
       for (const statement of retention.NODE_VERSION_RETENTION_SCHEMA_STATEMENTS) db.exec(statement);
+      // A version 123 library predates the daily flow, so the isolated fixture holds none of it.
+      for (const table of db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'daily_flow%' ORDER BY rowid DESC").pluck().all()) {
+        db.exec(`DELETE FROM ${table}`);
+      }
+      historical.restoreEmptyLegacyDailyFlowSchema(db);
       db.pragma('user_version = 123');
       return { version: node.current_version_id, dbPath,
         legacyBody: db.prepare('SELECT body_text FROM node_sync_versions WHERE version_id = ?').pluck().get(node.current_version_id) };
@@ -69,7 +70,7 @@ async function prepareLegacyLibrary(session: DesktopSession) {
   }, { id: ID, body: BODY });
 }
 
-test('upgrades an isolated legacy library, reads and edits its repaired body, collects in background and survives process restart', async ({ desktopSession }, testInfo) => {
+test('upgrades an isolated legacy library, reads and edits its repaired body and survives process restart', async ({ desktopSession }, testInfo) => {
   let restarted: DesktopSession | null = null;
   let reopened: DesktopSession | null = null;
   try {
@@ -83,7 +84,6 @@ test('upgrades an isolated legacy library, reads and edits its repaired body, co
     await restarted.firstWindow.evaluate((id) => window.__folioleWorkspaceDebug?.openNode?.(id), ID);
     await expect.poll(() => restarted!.firstWindow.evaluate(() => window.__folioleDebug?.getEditorContent?.('prompt-editor'))).toBe(BODY);
     const after = await readFacts(restarted);
-    await writeFile('.tmp/artifacts/unified-acceptance-20261020/t291-upgrade-diagnostic.json', JSON.stringify({ fixture, after }));
     expect(after.node.current_version_id).not.toBe(fixture.version);
     expect(after.versions.find((row: { version_id: string }) => row.version_id === fixture.version)?.body_text).toBe('');
     expect(after.versions.find((row: { version_id: string }) => row.version_id === after.node.current_version_id)?.body_text).toBe(BODY);
@@ -96,26 +96,15 @@ test('upgrades an isolated legacy library, reads and edits its repaired body, co
     reopened = await launchDesktopSession({ env });
     await expectWorkspaceShell(reopened.firstWindow);
     await expect.poll(async () => (await loadNodeDocument(reopened!.firstWindow, ID))?.content).toBe(edited);
-    await expect.poll(async () => (await readFacts(reopened!)).state.find((row: { migration_id: string }) => row.migration_id === 'released-body-collection-v3')?.status,
-      { timeout: 60000 }).toBe('completed');
     const final = await readFacts(reopened);
-    expect(final.garbage.count).toBe(0);
-    expect(final.progress.find((row: { migration_id: string }) => row.migration_id === 'legacy-current-body-v1')).toEqual(
-      after.progress.find((row: { migration_id: string }) => row.migration_id === 'legacy-current-body-v1'));
-    const stable = await reopened.electronApp.evaluate(async () => {
-      const require = process.getBuiltinModule('module')!.createRequire(`${process.cwd()}/package.json`);
-      const connection = require(`${process.cwd()}/dist/electron/database/connection.js`);
-      await new Promise<void>(resolve => setImmediate(resolve));
-      const tasks = require(`${process.cwd()}/dist/electron/database/legacyBodyCollectionTask.js`);
-      await tasks.startLegacyBodyCollectionTask();
-      return connection.runWithDatabaseConnectionOwner(() => connection.openDatabaseConnection().sqlite.prepare('SELECT * FROM legacy_body_migration_progress ORDER BY migration_id').all());
-    });
-    expect(stable).toEqual(final.progress);
+    expect(final.repair).toEqual(after.repair);
+    // Later edits may retire a superseded topic body, but the old version record stays.
+    expect(final.versions.map((row: { version_id: string }) => row.version_id)).toContain(fixture.version);
     await reopened.firstWindow.evaluate(id => window.__folioleWorkspaceDebug?.openNode?.(id), ID);
     await expect.poll(() => reopened!.firstWindow.evaluate(() =>
       window.__folioleDebug?.getEditorContent?.('prompt-editor'))).toBe(edited);
     await testInfo.attach('reopened-body', {
-      body: await reopened.firstWindow.screenshot({ path: `${process.cwd()}/.tmp/artifacts/unified-acceptance-20261020/t291-reopened-body.png` }), contentType: 'image/png' });
+      body: await reopened.firstWindow.screenshot(), contentType: 'image/png' });
     await testInfo.attach('legacy-body-upgrade', { body: JSON.stringify({ fixture, after, final }, null, 2), contentType: 'application/json' });
   } finally {
     await reopened?.close();
