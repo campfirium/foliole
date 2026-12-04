@@ -49,6 +49,24 @@ it('shows a single copy of the opening prompt in history', async () => {
   expect(within(history).getAllByText('One short prompt')).toHaveLength(1);
 });
 
+it('omits a preview that only extends the clipped title', async () => {
+  assistantRuntime.listAssistantThreadIndex.mockResolvedValueOnce([
+    createThread({ title: 'A long opening...', preview: 'A long opening prompt with more words' })
+  ]);
+
+  renderWithLocalization(
+    <WorkspaceRightSidebarAssistantPanel
+      activeNodeId="node-1"
+      nodesById={{ 'node-1': createNode({ id: 'node-1' }) }}
+      onSelectNode={vi.fn()}
+    />
+  );
+
+  const history = await screen.findByRole('list', { name: /local foliole aide history/i });
+  expect(await within(history).findByText('A long opening...')).toBeVisible();
+  expect(within(history).queryByText('A long opening prompt with more words')).not.toBeInTheDocument();
+});
+
 it('keeps a continued thread title stable while updating the history preview', async () => {
   assistantRuntime.listAssistantThreadIndex.mockResolvedValueOnce([
     createThread({

@@ -7,7 +7,6 @@ import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import {
   AppIconButton,
   InspectorList,
-  inspectorListDividerLineClassName,
   inspectorListTitleClassName
 } from '../../shared/ui';
 
@@ -44,7 +43,7 @@ function AssistantHistoryRow({ record, list }: { record: NativeAssistantThreadIn
   const t = useTranslation();
   const active = record.providerThreadId === list.selectedThreadId;
   const preview = record.preview || t('desktop.rightPanel.assistant.noPreview');
-  const showPreview = record.title.trim() !== preview.trim();
+  const showPreview = !previewRepeatsTitle(record.title, preview);
   return (
     <li
       className={cn(
@@ -62,18 +61,19 @@ function AssistantHistoryRow({ record, list }: { record: NativeAssistantThreadIn
           onClick={() => list.onSelectRecord(record)}
           type="button"
         >
-          <span className={`${inspectorListTitleClassName} block truncate`} title={record.title}>
+          <span
+            className={cn(inspectorListTitleClassName, showPreview ? 'block truncate' : 'line-clamp-2 break-words')}
+            title={record.title}
+          >
             {record.title}
           </span>
-          <span className="block h-10">
-            {showPreview && (
-              <span className="line-clamp-2 break-words text-ui-base leading-5 text-foreground/68" title={preview}>
-                {preview}
-              </span>
-            )}
-          </span>
+          {showPreview && (
+            <span className="line-clamp-2 break-words text-ui-base leading-5 text-foreground/68" title={preview}>
+              {preview}
+            </span>
+          )}
         </button>
-        <div className="mt-0.5 h-5">
+        <div className="mt-0.5 empty:hidden">
           <WorkspaceRightSidebarAssistantMaterialTags
             appearance="history"
             location={record.location}
@@ -93,8 +93,16 @@ function AssistantHistoryRow({ record, list }: { record: NativeAssistantThreadIn
       />
       <span
         aria-hidden="true"
-        className={`${inspectorListDividerLineClassName} pointer-events-none absolute inset-x-inspector-list-inset bottom-0 h-px group-last/history-row:hidden`}
+        className="pointer-events-none absolute inset-x-inspector-list-inset bottom-0 h-px bg-divider group-last/history-row:hidden"
       />
     </li>
   );
+}
+
+// Both fields are clipped from a prompt, so a longer clip of the same prompt starts with the title.
+function previewRepeatsTitle(title: string, preview: string) {
+  const shown = title.trim();
+  return shown.endsWith('...')
+    ? preview.trim().startsWith(shown.slice(0, -3).trimEnd())
+    : preview.trim() === shown;
 }
