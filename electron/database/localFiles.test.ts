@@ -24,6 +24,7 @@ import { closeDatabaseConnection, openDatabaseConnection } from './connection.js
 import { searchExternalDocuments } from './externalSearchCache.js';
 import { closeExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
 import { listLocalFiles, readLocalFile, saveLocalFile } from './localFiles.js';
+import { initializeDatabase } from './migrate.js';
 
 let tempRoot = '';
 
@@ -118,6 +119,20 @@ it('indexes opened local documents without storing content in local_files', asyn
       externalMatch: expect.objectContaining({ absolutePath: filePath }),
       title: 'searchable.md'
     })
+  ]);
+});
+
+it('keeps opened local documents searchable after a restart', async () => {
+  const filePath = path.join(tempRoot, 'restart.md');
+  await fs.writeFile(filePath, '# Local\nRestartsurvivormarker', 'utf8');
+  await readLocalFile(filePath);
+
+  closeExternalSearchCacheDatabase();
+  closeDatabaseConnection();
+  initializeDatabase();
+
+  expect(searchExternalDocuments('restartsurvivormarker')).toEqual([
+    expect.objectContaining({ externalMatch: expect.objectContaining({ absolutePath: filePath }) })
   ]);
 });
 

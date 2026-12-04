@@ -23,7 +23,7 @@ import {
 import type { DatabaseFileNameMigrationResult } from './databaseFileNameMigration.js';
 import { runDesktopLibraryDataUpgrade } from './desktopLibraryUpgradeHooks.js';
 import { clearRetiredEditorOperationHistory } from './editorOperationHistory.js';
-import { clearOpenedExternalSearchCache } from './externalSearchCacheMaintenance.js';
+import { clearUnrecordedOpenedSearchCache } from './externalSearchCacheMaintenance.js';
 import { migrateDesktopHostProfile } from './hostProfile.js';
 import {
   isDatabaseCorruptionError,
@@ -103,7 +103,7 @@ function initializeOpenedDatabase(connection: ReturnType<typeof openDatabaseConn
     settleManagedMigrationSnapshot(pendingSnapshot.snapshot, pendingSnapshot.protection);
   }
   clearRetiredEditorOperationHistory();
-  clearOpenedExternalSearchCache();
+  clearUnrecordedOpenedSearchCache();
   reportStage?.('database_schema_init_complete');
   return initializedConnection;
 }
@@ -195,7 +195,7 @@ function initializeDatabaseInternal(reportStage?: DatabaseInitStageReporter, opt
     reportStage?.('database_recovery_schema_init_start');
     const initializedConnection = initializeSchemaWorkspaceAndSearch(connection, resolveDesktopHostName(), options.deferSearchIndex);
     clearRetiredEditorOperationHistory();
-    clearOpenedExternalSearchCache();
+    clearUnrecordedOpenedSearchCache();
     reportStage?.('database_recovery_schema_init_complete');
     return initializedConnection;
   }
@@ -236,7 +236,7 @@ function rebuildLegacyDevelopmentDatabase(databasePath: string, reportStage?: Da
   reportStage?.('database_legacy_rebuild_open_connection_complete', { dbPath: connection.dbPath });
   const initializedConnection = initializeSchemaWorkspaceAndSearch(connection, resolveDesktopHostName(), deferSearchIndex);
   clearRetiredEditorOperationHistory();
-  clearOpenedExternalSearchCache();
+  clearUnrecordedOpenedSearchCache();
   reportStage?.('database_legacy_rebuild_schema_init_complete');
   return initializedConnection;
 }
