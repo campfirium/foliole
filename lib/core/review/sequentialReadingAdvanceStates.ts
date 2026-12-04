@@ -7,6 +7,8 @@ import { sequentialReadingState, type SequentialReadingStateNodes } from './sequ
 export function planSequentialReadingAdvanceStates(args: {
   handledNodeId: string; nodeOrder: string[]; nodesById: SequentialReadingStateNodes;
   trashedNodeIds?: readonly string[] | undefined;
+  /** A batch whose writes keep every source's topics may supply each list once instead of ordering it per handled node. */
+  derivedTopicIds?: ((sourceNodeId: string) => readonly string[]) | undefined;
 }) {
   const sourceNodeId = findEnabledSequentialReadingSourceId(args.handledNodeId, args.nodesById);
   if (!sourceNodeId) return null;
@@ -16,7 +18,7 @@ export function planSequentialReadingAdvanceStates(args: {
   let passedHandledNode = false;
   // A trashed topic keeps its parent for restore, but it neither holds a slot nor receives a new state.
   const trashed = new Set(args.trashedNodeIds ?? []);
-  for (const nodeId of collectSequentialDerivedTopicIds({ ...args, sourceNodeId })) {
+  for (const nodeId of args.derivedTopicIds?.(sourceNodeId) ?? collectSequentialDerivedTopicIds({ ...args, sourceNodeId })) {
     const node = args.nodesById[nodeId];
     if (isTrashedSequentialNode(node, trashed)) continue;
     if (nodeId === args.handledNodeId) {

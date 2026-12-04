@@ -86,12 +86,23 @@ function buildSequentialReadingAdvancePatch<T extends Node>(args: SequentialRead
   const plan = planSequentialReadingAdvanceStates(args);
   if (!plan?.changes.length) return null;
   const nextNodesById = { ...args.nodesById };
+  const changes = applySequentialReadingStates({ ...args, nextNodesById, states: plan.changes });
+  return { changes, nodesById: nextNodesById, sourceNodeId: plan.sourceNodeId };
+}
+
+/** Writes planned states into `nextNodesById` itself and returns the reading change of each node it altered. */
+export function applySequentialReadingStates(args: {
+  defaultPriority: SequentialReadingArgs['defaultPriority'];
+  nextNodesById: SequentialReadingNodes;
+  now: string;
+  states: readonly { nodeId: string; after: NodeReadingProfile['state'] }[];
+}) {
   const changes: SequentialReadingChange[] = [];
-  for (const change of plan.changes) applyReadingState({
-    changes, defaultPriority: args.defaultPriority, nextNodesById,
+  for (const change of args.states) applyReadingState({
+    changes, defaultPriority: args.defaultPriority, nextNodesById: args.nextNodesById,
     nodeId: change.nodeId, now: args.now, state: change.after
   });
-  return { changes, nodesById: nextNodesById, sourceNodeId: plan.sourceNodeId };
+  return changes;
 }
 
 export function buildSequentialReadingDismissPatch<T extends Node>(args: SequentialReadingArgs<T> & {

@@ -25,14 +25,17 @@ export async function writeNodeReadingObject(
   record: SyncObjectRecord,
   options: SyncObjectPayloadApplyOptions = {}
 ) {
+  for (const statement of nodeReadingWriteStatements(record, options)) await port.run(statement.sql, statement.params);
+}
+
+/** The statements of `writeNodeReadingObject`, for writers that send many records in one batch. */
+export function nodeReadingWriteStatements(record: SyncObjectRecord, options: SyncObjectPayloadApplyOptions = {}): DbStatement[] {
   if (record.deleted_at) {
-    await port.run('DELETE FROM node_reading WHERE node_id = ?', [record.object_id]);
-    await port.run('DELETE FROM node_reading_host_state WHERE node_id = ?', [record.object_id]);
-    return;
+    return ['node_reading', 'node_reading_host_state']
+      .map(table => ({ sql: `DELETE FROM ${table} WHERE node_id = ?`, params: [record.object_id] }));
   }
-  const statement = nodeReadingStatement(record);
-  await port.run(statement.sql, statement.params);
-  await applyReadingPosition(port, record, asObject(record), options.hostName);
+  const position = readingPositionStatement(record, asObject(record), options.hostName);
+  return [nodeReadingStatement(record), ...(position ? [position] : [])];
 }
 
 export function nodeReadingStatement(record: SyncObjectRecord): DbStatement {
@@ -78,18 +81,17 @@ export async function writeNodeReviewObject(port: DbPort, record: SyncObjectReco
   );
 }
 
-async function applyReadingPosition(
-  port: DbPort,
+function readingPositionStatement(
   record: SyncObjectRecord,
   payload: Record<string, unknown>,
   localHostName?: string
-) {
-  if (!('reading_position' in payload)) return;
+): DbStatement | null {
+  if (!('reading_position' in payload)) return null;
   const payloadHostName = text(payload.host_name);
-  if (!payloadHostName || payloadHostName !== localHostName) return;
-  await port.run(
+  if (!payloadHostName || payloadHostName !== localHostName) return null;
+  return { sql:
     `INSERT INTO node_reading_host_state (node_id, host_name, reading_position, updated_at) VALUES (?, ?, ?, ?) ` +
     `ON CONFLICT(node_id, host_name) DO UPDATE SET reading_position = excluded.reading_position, updated_at = excluded.updated_at`,
-    [record.object_id, localHostName, integer(payload.reading_position), record.updated_at]
-  );
+    params: [record.object_id, localHostName, integer(payload.reading_position), record.updated_at]
+  };
 }

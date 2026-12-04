@@ -1,10 +1,12 @@
+import { applySequentialReadingStates } from '../../lib/core/review/sequentialReading';
+import { planSequentialReadingAdvanceStates } from '../../lib/core/review/sequentialReadingAdvanceStates';
+import { collectSequentialDerivedTopicIds } from '../../lib/core/review/sequentialReadingSourceOrder';
 import { hasNodeContent, type Node } from '../features/nodes/model/nodeTypes';
 import { isProtectedRootNode } from '../features/nodes/model/specialNodes';
 import { isReadingReviewItemNode } from '../features/review/model/reviewItemKind';
 import { getCurrentReviewSchedulerSettings } from '../features/settings/model/reviewSchedulerSettings';
 
 import { buildDismissedReadingProfile } from './workspaceReviewReading';
-import { buildSequentialReadingDismissPatch } from './workspaceSequentialReading';
 import type { WorkspaceState } from './workspaceStore';
 
 export interface WorkspaceDismissReadingChange {
@@ -23,50 +25,43 @@ export function canDismissWorkspaceNode(node: DismissNode | null | undefined) {
     isReadingReviewItemNode(node) && node.reading?.state !== 'dismissed');
 }
 
-function buildSingleDismissMutation(nodeId: string, now: string, state: DismissState) {
-  const node = state.nodesById[nodeId];
-  if (!node || !canDismissWorkspaceNode(node)) return null;
-  const defaultPriority = getCurrentReviewSchedulerSettings().pushQueue.defaultPriority;
-  const afterReading = buildDismissedReadingProfile({
-    currentNodeId: nodeId,
-    currentReading: node.reading,
-    defaultPriority,
-    nodesById: state.nodesById,
-    now
-  });
-  const nextNodesById = { ...state.nodesById, [nodeId]: { ...node, reading: afterReading } };
-  const sequentialPatch = buildSequentialReadingDismissPatch({
-    defaultPriority,
-    dismissedNodeId: nodeId,
-    nodeOrder: state.nodeOrder,
-    nodesById: nextNodesById,
-    now,
-    trashedNodeIds: state.trashedNodeIds
-  });
-  return {
-    changes: [{ afterReading, beforeReading: node.reading, nodeId }, ...(sequentialPatch?.changes ?? [])],
-    nodesById: sequentialPatch?.nodesById ?? nextNodesById
-  };
-}
-
 /**
  * Dismisses each eligible node in turn, keeping Sequential Reading in step after every one, and returns one
  * reading change per node touched (its reading before the first change and after the last) with the final nodes.
  */
 export function collectWorkspaceDismissChanges(args: { nodeIds: readonly string[]; now: string; state: DismissState }) {
+  const { nodeOrder, trashedNodeIds } = args.state;
+  const defaultPriority = getCurrentReviewSchedulerSettings().pushQueue.defaultPriority;
   const changesByNodeId = new Map<string, WorkspaceDismissReadingChange>();
+  // One working copy and one topic list per source serve the whole batch, so its cost does not grow with
+  // the number of dismissed nodes times the library: a dismissal changes reading only, never a source's topics.
   let nodesById = args.state.nodesById;
+  const topicsBySource = new Map<string, readonly string[]>();
+  const derivedTopicIds = (sourceNodeId: string) => {
+    let topics = topicsBySource.get(sourceNodeId);
+    if (!topics) {
+      topics = collectSequentialDerivedTopicIds({ nodeOrder, nodesById, sourceNodeId });
+      topicsBySource.set(sourceNodeId, topics);
+    }
+    return topics;
+  };
+  const record = ({ nodeId, beforeReading, afterReading }: WorkspaceDismissReadingChange) => {
+    const existing = changesByNodeId.get(nodeId);
+    changesByNodeId.set(nodeId, { afterReading, beforeReading: existing ? existing.beforeReading : beforeReading, nodeId });
+  };
   for (const nodeId of new Set(args.nodeIds)) {
-    const mutation = buildSingleDismissMutation(nodeId, args.now, { ...args.state, nodesById });
-    if (!mutation) continue;
-    nodesById = mutation.nodesById;
-    for (const change of mutation.changes) {
-      const existing = changesByNodeId.get(change.nodeId);
-      changesByNodeId.set(change.nodeId, {
-        afterReading: change.afterReading,
-        beforeReading: existing ? existing.beforeReading : change.beforeReading,
-        nodeId: change.nodeId
-      });
+    const node = nodesById[nodeId];
+    if (!node || !canDismissWorkspaceNode(node)) continue;
+    const afterReading = buildDismissedReadingProfile({
+      currentNodeId: nodeId, currentReading: node.reading, defaultPriority, nodesById, now: args.now
+    });
+    if (nodesById === args.state.nodesById) nodesById = { ...nodesById };
+    nodesById[nodeId] = { ...node, reading: afterReading };
+    record({ afterReading, beforeReading: node.reading, nodeId });
+    const plan = planSequentialReadingAdvanceStates({ handledNodeId: nodeId, nodeOrder, nodesById, trashedNodeIds, derivedTopicIds });
+    if (!plan) continue;
+    for (const change of applySequentialReadingStates({ defaultPriority, nextNodesById: nodesById, now: args.now, states: plan.changes })) {
+      record(change as WorkspaceDismissReadingChange);
     }
   }
   return { changes: [...changesByNodeId.values()], nodesById };

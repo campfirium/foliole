@@ -1,9 +1,10 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import { sqlRecording } from '../../lib/core/diagnostics/sqlRecording';
 import { collectTopicDismissIds } from '../features/nodes/model/nodeDismissTargets';
 import { refreshCompanionWorkspaceAfterMutation } from '../shared/platform/companion/companionWorkspaceRepository';
-import { createSearchLibrary } from '../shared/platform/companion/runtime/companionSearchSnapshot.testSupport';
+import { createSearchLibrary, recordAfterPendingBodyReleases } from '../shared/platform/companion/runtime/companionSearchSnapshot.testSupport';
 import { dismissCompanionTopicBranch } from '../shared/platform/companion/runtime/companionTopicBranchDismiss';
 import { unshelveCompanionBatch } from '../shared/platform/companion/runtime/companionWorkspaceBatchLearning';
 import { moveCompanionBatch } from '../shared/platform/companion/runtime/companionWorkspaceBatchMove';
@@ -31,6 +32,13 @@ vi.mock('../shared/platform/companion/sync/workspace-state/iosCompanionWorkspace
     return original.loadIosCompanionWorkspaceSnapshot(...args);
   } };
 });
+
+let statements: number | null = null;
+const originalBegin = sqlRecording.begin.bind(sqlRecording);
+sqlRecording.begin = (sql: string, method: string, host: string) => {
+  if (statements !== null) statements += 1;
+  return originalBegin(sql, method, host);
+};
 
 // A Sequential Reading book on a shelf: chapters with pages, one of them already read, the rest waiting.
 const TREE = [['attic', null, 'folder'], ['crate', 'attic', 'topic'], ['x1', 'crate', 'topic'], ['x2', 'crate', 'topic'], ['shelf', null, 'folder'], ['book', 'shelf', 'topic'], ['after', 'shelf', 'topic'],
@@ -141,4 +149,30 @@ it.each([
   expect([...dismissed].sort()).toEqual(expected.map(change => change.nodeId).sort());
   for (const change of expected) expect(refreshed!.nodesById[change.nodeId]!.reading?.state).toBe(change.afterReading?.state);
   expect(refreshed!.nodesById).toEqual((await completeSnapshot()).nodesById);
+});
+
+async function addTopic(id: string, parentNodeId: string) {
+  await mutateCompanionWorkspace({ type: 'create', nodeId: id, kind: 'topic', parentNodeId, title: id });
+  const source = await readCompanionContentSource(id);
+  await saveCompanionContentEdit({ nodeId: id, baseVersionId: source.versionId, versionId: `text-${id}`, content: 'text', updatedAt: AT });
+}
+
+async function dismissStatements(rootId: string) {
+  const targets = versions([rootId]);
+  await recordAfterPendingBodyReleases('dismiss-topic');
+  statements = 0;
+  try { await dismissCompanionTopicBranch(targets[0]!); } finally { sqlRecording.stop(); }
+  const counted = statements;
+  statements = null;
+  return counted;
+}
+
+it('sends as many statements for a long chapter as for a short one', async () => {
+  await addTopic('short', 'attic');
+  await addTopic('long', 'attic');
+  for (const id of ['s1', 's2']) await addTopic(id, 'short');
+  for (let index = 0; index < 24; index += 1) await addTopic(`l${index}`, 'long');
+  await enable(['short', 'long']);
+  expect(await dismissStatements('long')).toBe(await dismissStatements('short'));
+  expect(library.database.prepare("SELECT count(*) FROM node_reading WHERE state = 'dismissed' AND node_id LIKE 'l%'").pluck().get()).toBe(25);
 });

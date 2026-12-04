@@ -69,15 +69,21 @@ export function nextReadingOrderAt(args: {
   return latest(after, next.lastHandledAt);
 }
 
-/** Reads the stored record and reading row of one node; bind the node id once. */
-export const CURRENT_READING_ORDER_SQL = `SELECT s.updated_at AS state_updated_at, s.deleted_at AS state_deleted_at,
+const readingOrderSql = (keys: string) => `SELECT k.node_id, s.updated_at AS state_updated_at, s.deleted_at AS state_deleted_at,
     s.content_hash AS state_content_hash, r.last_handled_at, r.history_order_at, r.interval_duration_ms,
     r.interval_growth_factor, r.next_at, r.priority, r.repetition_count, r.state
-  FROM (SELECT ? AS node_id) k
+  FROM ${keys} k
   LEFT JOIN sync_object_state s ON s.object_type = 'node_reading' AND s.object_id = k.node_id
   LEFT JOIN node_reading r ON r.node_id = k.node_id`;
 
+/** Reads the stored record and reading row of one node; bind the node id once. */
+export const CURRENT_READING_ORDER_SQL = readingOrderSql('(SELECT ? AS node_id)');
+
+/** The same rows for several nodes; bind a JSON array of node ids once. */
+export const CURRENT_READING_ORDERS_SQL = readingOrderSql('(SELECT value AS node_id FROM json_each(?))');
+
 export type CurrentReadingOrderRow = {
+  node_id?: string;
   history_order_at: string | null;
   interval_duration_ms: number | null;
   interval_growth_factor: number | null;
