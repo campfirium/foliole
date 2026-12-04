@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import type { Page, TestInfo } from '@playwright/test';
 
+import { expectFoldedOutline, runOutlineJourney } from './assistant-byok-loopback-process.support';
 import { assertSkillRequests, SKILL_PROMPT } from './assistant-byok-loopback-skill.support';
 import {
   closeSettings,
@@ -110,6 +111,7 @@ async function runInitialJourney(harness: Harness, testInfo: TestInfo) {
     await harness.addSkill('weekly-report', '写周报时使用', 'LOOPBACK-SKILL-INSTRUCTIONS');
     await sendAndExpect(session.page, SKILL_PROMPT, 'Loopback skill reply');
     assertSkillRequests(requestsForPrompt(harness.requests, SKILL_PROMPT), harness.libraryRoot);
+    await runOutlineJourney(session.page, harness.requests);
     await captureAide(session.page, testInfo);
   } finally {
     await session.electronApp.close();
@@ -124,6 +126,7 @@ async function runRelaunchJourney(harness: Harness, testInfo: TestInfo) {
     await openAssistantPanel(session.page);
     await session.page.getByRole('button', { name: /Loopback first/ }).click();
     await expect(session.page.getByText('Loopback reply 2')).toBeVisible();
+    await expectFoldedOutline(session.page);
     await sendAndExpect(session.page, 'After restart', 'Loopback reply 3');
     assertRestartHistoryRequest(requestsForPrompt(harness.requests, 'After restart')[0]);
 

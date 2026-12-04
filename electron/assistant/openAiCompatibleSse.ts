@@ -30,7 +30,8 @@ export async function readOpenAiCompatibleSse(
   body: ReadableStream<Uint8Array>,
   controller: AbortController,
   onText: (text: string) => void,
-  onActivity: () => void = () => undefined
+  onActivity: () => void = () => undefined,
+  onToolCall: () => void = () => undefined
 ): Promise<OpenAiCompatibleSseResult> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
@@ -39,6 +40,7 @@ export async function readOpenAiCompatibleSse(
   let finishReason: string | null = null;
   let text = '';
   let doneMarker = false;
+  let toolCallSeen = false;
   while (true) {
     const chunk = await readWithAbort(reader, controller);
     if (chunk.done) break;
@@ -60,6 +62,10 @@ export async function readOpenAiCompatibleSse(
         onText(text);
       }
       toolCalls.append(delta.toolCallFragments);
+      if (!toolCallSeen && Array.isArray(delta.toolCallFragments) && delta.toolCallFragments.length) {
+        toolCallSeen = true;
+        onToolCall();
+      }
       if (delta.finishReason !== null) finishReason = delta.finishReason;
     }
   }

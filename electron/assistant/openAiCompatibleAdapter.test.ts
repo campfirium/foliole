@@ -47,7 +47,7 @@ it('sends bearer-authenticated Chat Completions SSE with text history, material,
 
   const result = await adapter.sendMessage({
     clientTurnId: 'turn-2',
-    history: [history('turn-1:user', 'user', 'Earlier question', true), history('turn-1:assistant', 'assistant', 'Earlier answer')],
+    history: [history('turn-1:user', 'user', 'Earlier question', true), { ...history('turn-1:assistant', 'assistant', 'Earlier answer'), progress: ['Earlier outline'] }],
     images: [{
       createdFile: false,
       filePath: imagePath,
@@ -95,7 +95,7 @@ function assertOpenAiCompatibleRequest(fetchMock: ReturnType<typeof vi.fn<typeof
   expect(body.messages).toEqual([
     expect.objectContaining({ content: expect.stringContaining('Topic body'), role: 'system' }),
     { content: 'Earlier question', role: 'user' },
-    { content: 'Earlier answer', role: 'assistant' },
+    { content: 'Earlier outline\n\nEarlier answer', role: 'assistant' },
     {
       content: [
         { text: 'Current question', type: 'text' },
@@ -145,6 +145,16 @@ it('rejects malformed SSE and never accepts a non-streaming JSON fallback', asyn
     provider: 'openai-compatible',
     state: 'failed'
   });
+});
+
+it('does not announce a conversation identity before the first reply is saved', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 503 })));
+  const events: unknown[] = [];
+
+  await new OpenAiCompatibleAdapter().sendMessage({ ...baseInput(), onEvent: (event) => events.push(event) });
+
+  expect(events[0]).toMatchObject({ kind: 'started' });
+  expect(events[0]).not.toHaveProperty('providerThreadId');
 });
 
 it('bounds history at complete turns and never carries historical image bodies', () => {

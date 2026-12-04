@@ -21,7 +21,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it('executes ordered multi-call rounds and emits cumulative text with one final answer', async () => {
+it('keeps what a tool round says apart from the reply of the final round', async () => {
   const fetchMock = vi.fn<typeof fetch>()
     .mockResolvedValueOnce(sse([toolDelta([
       {
@@ -32,11 +32,15 @@ it('executes ordered multi-call rounds and emits cumulative text with one final 
     ], 'Checking ')]))
     .mockResolvedValueOnce(sse([{ choices: [{ delta: { content: 'Done' }, finish_reason: 'stop' }] }]));
   vi.stubGlobal('fetch', fetchMock);
-  const deltas: string[] = [];
+  const replies: unknown[] = [];
 
-  await expect(run(fetchMock, (text) => deltas.push(text))).resolves.toBe('Checking Done');
+  await expect(run(fetchMock, (reply) => replies.push(reply))).resolves.toEqual({ progress: ['Checking '], text: 'Done' });
   expect(executeTool.mock.calls.map(([request]) => request.tool)).toEqual(['read_material', 'update_material']);
-  expect(deltas).toEqual(['Checking ', 'Checking Done']);
+  expect(replies).toEqual([
+    { progress: [], text: 'Checking ' },
+    { progress: ['Checking '], text: '' },
+    { progress: ['Checking '], text: 'Done' }
+  ]);
   const secondBody = body(fetchMock, 1);
   expect(secondBody.messages).toEqual(expect.arrayContaining([
     expect.objectContaining({
@@ -68,7 +72,7 @@ it('allows more than eight tool rounds and twenty-four total calls', async () =>
   const fetchMock = queuedFetch(responses);
   vi.stubGlobal('fetch', fetchMock);
 
-  await expect(run(fetchMock)).resolves.toBe('Long task done');
+  await expect(run(fetchMock)).resolves.toEqual({ progress: [], text: 'Long task done' });
   expect(executeTool).toHaveBeenCalledTimes(27);
 });
 
@@ -96,7 +100,7 @@ it('uses one 180 second idle deadline instead of an absolute turn timeout', asyn
   });
   vi.stubGlobal('fetch', fetchMock);
 
-  await expect(run(fetchMock)).resolves.toBe('Still active');
+  await expect(run(fetchMock)).resolves.toEqual({ progress: [], text: 'Still active' });
   expect(vi.getMockedSystemTime()?.getTime()).toBe(210_000);
 });
 
@@ -128,7 +132,7 @@ it('refreshes the deadline when Agent Control returns a tool result', async () =
     });
   vi.stubGlobal('fetch', fetchMock);
 
-  await expect(run(fetchMock)).resolves.toBe('Done after tool');
+  await expect(run(fetchMock)).resolves.toEqual({ progress: [], text: 'Done after tool' });
 });
 
 it('preserves explicit interruption classification', async () => {
@@ -151,16 +155,25 @@ it('reports outcome uncertainty when the provider fails after a dispatched write
   expect(executeTool).toHaveBeenCalledTimes(1);
 });
 
+it('answers with the last narration when the final round says nothing, and fails when nothing was said', async () => {
+  const silentEnd = () => sse([{ choices: [{ delta: {}, finish_reason: 'stop' }] }]);
+  vi.stubGlobal('fetch', queuedFetch([sse([toolDelta([toolCall(0, 'read-1', 'read_material', '{}')], 'All filed.')]), silentEnd()]));
+  await expect(run(vi.fn<typeof fetch>())).resolves.toEqual({ progress: [], text: 'All filed.' });
+
+  vi.stubGlobal('fetch', queuedFetch([sse([toolDelta([toolCall(0, 'read-2', 'read_material', '{}')])]), silentEnd()]));
+  await expect(run(vi.fn<typeof fetch>())).rejects.toMatchObject({ category: 'protocol_error' });
+});
+
 function run(
   fetchMock: ReturnType<typeof vi.fn<typeof fetch>>,
-  onText: (text: string) => void = () => undefined,
+  onReply: (reply: unknown) => void = () => undefined,
   controller = new AbortController()
 ) {
   void fetchMock;
   return runOpenAiCompatibleToolLoop({
     allowedCapabilities: ['materials.read', 'materials.update'],
     apiKey: 'secret', controller, endpoint: 'https://models.example/chat',
-    messages: [{ content: 'Prompt', role: 'user' }], model: 'model-a', onText,
+    messages: [{ content: 'Prompt', role: 'user' }], model: 'model-a', onReply,
     tools: [{ function: { name: 'read_material' }, type: 'function' }]
   });
 }
@@ -214,7 +227,7 @@ it('asks once for all changes in a round, passes the answer to each change and w
   const result = runOpenAiCompatibleToolLoop({
     allowedCapabilities: ['materials.read', 'materials.update'],
     apiKey: 'secret', controller: new AbortController(), endpoint: 'https://models.example/chat',
-    messages: [{ content: 'Prompt', role: 'user' }], model: 'model-a', onText: () => undefined, toolSession, tools: []
+    messages: [{ content: 'Prompt', role: 'user' }], model: 'model-a', onReply: () => undefined, toolSession, tools: []
   });
   await vi.advanceTimersByTimeAsync(600_000);
   expect(confirmWrites).toHaveBeenCalledTimes(1);
@@ -224,7 +237,7 @@ it('asks once for all changes in a round, passes the answer to each change and w
   ]);
   expect(executeTool).not.toHaveBeenCalled();
   allow(false);
-  await expect(result).resolves.toBe('Done');
+  await expect(result).resolves.toEqual({ progress: [], text: 'Done' });
   expect(executeTool.mock.calls.map(([request, options]) => [request.tool, options.writeApproval])).toEqual([
     ['read_material', false], ['update_material', false], ['update_material', false]
   ]);

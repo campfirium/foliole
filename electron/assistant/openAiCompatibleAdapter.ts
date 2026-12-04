@@ -13,9 +13,10 @@ import { composeAideAttachedUserText } from './aideAttachedContextTurn.js';
 import { appendAideCustomInstructions } from './aideCustomInstructions.js';
 import { formatOpenAiCompatibleAideSystemPrompt } from './aideProductContext.js';
 import type { StoredAssistantImage } from './assistantImageStorage.js';
+import { composeAssistantModelText } from './assistantMessageModelText.js';
 import { loadFolioleAideByokRuntimeConfig } from './folioleAideByokSettings.js';
 import { selectRecentOpenAiCompatibleHistory } from './openAiCompatibleHistory.js';
-import { runOpenAiCompatibleToolLoop } from './openAiCompatibleToolLoop.js';
+import { runOpenAiCompatibleToolLoop, type OpenAiCompatibleReply } from './openAiCompatibleToolLoop.js';
 import { createChatCompletionsAideTools } from './openAiCompatibleTools.js';
 
 interface OpenAiCompatibleSendInput {
@@ -43,18 +44,19 @@ export class OpenAiCompatibleAdapter {
     this.activeController = controller;
     try {
       const config = loadFolioleAideByokRuntimeConfig();
-      input.onEvent?.(event(input.clientTurnId, 'started', threadId));
+      // A new conversation gets its identity only with a saved reply, so a failed turn can simply be retried.
+      input.onEvent?.(event(input.clientTurnId, 'started', input.providerThreadId));
       const context = input.workspaceContext ?? { schemaVersion: 1, scope: 'workspace' as const };
       const allowedCapabilities = context.agentControl?.capabilities ?? [];
-      const text = await runOpenAiCompatibleToolLoop({
+      const reply = await runOpenAiCompatibleToolLoop({
         ...config,
         allowedCapabilities,
         controller,
         ...(input.toolSession ? { toolSession: input.toolSession } : {}),
         messages: await createMessages(input, context),
-        onText: (delta) => input.onEvent?.({
+        onReply: (partial) => input.onEvent?.({
           ...event(input.clientTurnId, 'delta', threadId),
-          text: delta
+          ...toReplyFields(partial)
         }),
         tools: createChatCompletionsAideTools(
           allowedCapabilities,
@@ -62,9 +64,9 @@ export class OpenAiCompatibleAdapter {
           Boolean(input.toolSession?.skills?.skills.length)
         )
       });
-      input.onEvent?.({ ...event(input.clientTurnId, 'completed', threadId), text });
+      input.onEvent?.({ ...event(input.clientTurnId, 'completed', threadId), ...toReplyFields(reply) });
       return {
-        message: { text, threadId, turnId: input.clientTurnId },
+        message: { ...toReplyFields(reply), threadId, turnId: input.clientTurnId },
         provider: 'openai-compatible',
         state: 'ready'
       };
@@ -111,9 +113,12 @@ async function createMessages(input: {
       content: appendAideCustomInstructions(formatOpenAiCompatibleAideSystemPrompt(context, input.toolSession?.permissions, input.toolSession?.skills), input.customInstructions),
       role: 'system'
     },
-    ...selectRecentOpenAiCompatibleHistory(input.history.map((message) => (message.role === 'user'
-      ? { ...message, text: composeAideAttachedUserText(message.text, message.attachedContext?.text) }
-      : message)))
+    ...selectRecentOpenAiCompatibleHistory(input.history.map((message) => ({
+      ...message,
+      text: message.role === 'user'
+        ? composeAideAttachedUserText(message.text, message.attachedContext?.text)
+        : composeAssistantModelText(message)
+    })))
       .map(({ role, text }) => ({ content: text, role })),
     { content: currentContent, role: 'user' }
   ];
@@ -136,10 +141,14 @@ function failure(category: NativeAssistantFailureCategory): NativeAssistantSendM
   return { failure: { category }, provider: 'openai-compatible', state: 'failed' };
 }
 
+function toReplyFields(reply: OpenAiCompatibleReply) {
+  return { ...(reply.progress.length ? { progress: reply.progress } : {}), text: reply.text };
+}
+
 function event(
   clientTurnId: string,
   kind: NativeAssistantTurnEvent['kind'],
-  providerThreadId: string
+  providerThreadId: string | undefined
 ): NativeAssistantTurnEvent {
-  return { clientTurnId, kind, provider: 'openai-compatible', providerThreadId };
+  return { clientTurnId, kind, provider: 'openai-compatible', ...(providerThreadId ? { providerThreadId } : {}) };
 }

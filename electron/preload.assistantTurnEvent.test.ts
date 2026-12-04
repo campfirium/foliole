@@ -93,3 +93,9 @@ it('forwards the process messages of a turn through the sandbox bridge', () => {
   emit({ clientTurnId: 'turn-1', kind: 'delta', progress: ['Looking.', 7], text: '' });
   expect(handler.mock.calls[0]?.[0]).toMatchObject({ progress: ['Looking.'], text: '' });
 });
+
+it('keeps the channel of a turn so live replies reach the conversation that sent them', () => {
+  const { emit, handler } = subscribeTurnEvents();
+  emit({ clientTurnId: 'turn-1', kind: 'delta', provider: 'openai-compatible', text: 'Hello' });
+  expect(handler.mock.calls[0]?.[0]).toMatchObject({ provider: 'openai-compatible' });
+});

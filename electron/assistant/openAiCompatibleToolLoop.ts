@@ -12,6 +12,12 @@ import {
 
 const MAX_SEQUENTIAL_TOOL_ROUNDS = 256;
 const ACTIVITY_IDLE_TIMEOUT_MS = 180_000;
+
+export interface OpenAiCompatibleReply {
+  progress: string[];
+  text: string;
+}
+
 export async function runOpenAiCompatibleToolLoop(input: {
   allowedCapabilities: readonly string[];
   apiKey: string;
@@ -19,14 +25,14 @@ export async function runOpenAiCompatibleToolLoop(input: {
   endpoint: string;
   messages: unknown[];
   model: string;
-  onText: (text: string) => void;
+  onReply: (reply: OpenAiCompatibleReply) => void;
   toolSession?: AideToolSession;
   tools: unknown[];
-}) {
+}): Promise<OpenAiCompatibleReply> {
   const messages = [...input.messages];
   const acceptedIds = new Set<string>();
   let toolRounds = 0;
-  let responseText = '';
+  const progress: string[] = [];
   let writeDispatched = false;
   let timedOut = false;
   const deadline = createActivityDeadline(() => {
@@ -35,12 +41,9 @@ export async function runOpenAiCompatibleToolLoop(input: {
   });
   try {
     while (true) {
-      const completion = await requestCompletion(input, messages, responseText, deadline.refresh);
-      responseText += completion.text;
-      if (!completion.toolCalls.length) {
-        if (!responseText.trim()) throw categorized('protocol_error');
-        return responseText;
-      }
+      const completion = await requestCompletion(input, messages, progress, deadline.refresh);
+      if (!completion.toolCalls.length) return finalReply(progress, completion.text);
+      if (completion.text.trim()) progress.push(completion.text);
       assertFreshToolCalls(completion.toolCalls, acceptedIds);
       toolRounds += 1;
       if (toolRounds > MAX_SEQUENTIAL_TOOL_ROUNDS) throw categorized('tool_limit_reached');
@@ -71,7 +74,7 @@ export async function runOpenAiCompatibleToolLoop(input: {
 async function requestCompletion(
   input: Parameters<typeof runOpenAiCompatibleToolLoop>[0],
   messages: unknown[],
-  priorText: string,
+  progress: readonly string[],
   onActivity: () => void
 ) {
   const response = await fetch(input.endpoint, {
@@ -92,12 +95,28 @@ async function requestCompletion(
     signal: input.controller.signal
   });
   assertSseResponse(response);
+  // A round is shown as the reply until it asks for a tool; from then on its text is narration.
+  let roundText = '';
+  let callsTool = false;
+  const emit = () => {
+    if (!callsTool) input.onReply({ progress: [...progress], text: roundText });
+    else input.onReply({ progress: [...progress, ...(roundText.trim() ? [roundText] : [])], text: '' });
+  };
   return readOpenAiCompatibleSse(
     response.body,
     input.controller,
-    (text) => input.onText(priorText + text),
-    onActivity
+    (text) => { roundText = text; emit(); },
+    onActivity,
+    () => { callsTool = true; if (roundText.trim()) emit(); }
   );
+}
+
+// A turn that ends without a reply of its own answers with the last thing the model said.
+function finalReply(progress: string[], text: string): OpenAiCompatibleReply {
+  if (text.trim()) return { progress, text };
+  const promoted = progress.at(-1);
+  if (promoted === undefined) throw categorized('protocol_error');
+  return { progress: progress.slice(0, -1), text: promoted };
 }
 
 function createActivityDeadline(onTimeout: () => void) {

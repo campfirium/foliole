@@ -13,6 +13,7 @@ import {
 } from '../../scripts/desktop/macos-hidden-electron-credential-session.mjs';
 import { prepareMacosHiddenElectronRuntime } from '../../scripts/desktop/macos-hidden-electron-runtime.mjs';
 
+import { OUTLINE_PROMPT, outlineTurnChunks } from './assistant-byok-loopback-process.support';
 import { addLibrarySkill, SKILL_PROMPT, skillTurnChunks } from './assistant-byok-loopback-skill.support';
 
 export type LoopbackRequest = {
@@ -153,6 +154,10 @@ function respondToTurn(response: import('node:http').ServerResponse, body: Loopb
   const hasToolResults = body.messages?.some((message) => message.role === 'tool');
   if (prompt.includes('Long loopback chain')) {
     respondToLongToolChain(response, body);
+    return;
+  }
+  if (prompt.includes(OUTLINE_PROMPT)) {
+    sendSse(response, outlineTurnChunks(Boolean(hasToolResults)));
     return;
   }
   if (prompt.includes(SKILL_PROMPT)) {

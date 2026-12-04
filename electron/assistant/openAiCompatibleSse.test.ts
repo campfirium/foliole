@@ -127,3 +127,18 @@ function stream(value: string) {
     }
   });
 }
+
+it('reports once that a round is calling tools, after the text that came before', async () => {
+  const seen: string[] = [];
+  const frames = [
+    chunk({ content: 'Looking.' }),
+    chunk({ tool_calls: [{ function: { arguments: '{', name: 'read_material' }, id: 'call-1', index: 0, type: 'function' }] }),
+    chunk({ tool_calls: [{ function: { arguments: '}' }, index: 0 }] }, 'tool_calls'),
+    'data: [DONE]'
+  ];
+  await readOpenAiCompatibleSse(
+    stream(frames.join('\n\n') + '\n\n'), new AbortController(),
+    (text) => seen.push(text), undefined, () => seen.push('tool')
+  );
+  expect(seen).toEqual(['Looking.', 'tool']);
+});
