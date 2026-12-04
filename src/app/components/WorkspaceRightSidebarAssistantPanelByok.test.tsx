@@ -5,7 +5,10 @@ import { APP_SETTINGS_STORAGE_KEYS } from '../../shared/config/appSettings';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
 
 import { WorkspaceRightSidebarAssistantPanel } from './WorkspaceRightSidebarAssistantPanel';
-import { createAssistantPanelNode } from './WorkspaceRightSidebarAssistantPanel.testUtils';
+import {
+  createAssistantPanelNode,
+  createReadyAssistantStatus
+} from './WorkspaceRightSidebarAssistantPanel.testUtils';
 
 const assistantRuntime = vi.hoisted(() => ({
   listAssistantThreadIndex: vi.fn(),
@@ -124,3 +127,42 @@ it('uses configured BYOK without Codex login, tools, or model controls', async (
   ));
   expect(await screen.findByText('Local answer')).toBeVisible();
 });
+
+it.each(['auth_failed', 'not_configured', 'agent_control_unavailable'] as const)(
+  'offers settings and keeps the prompt when selected ChatGPT reports %s beside a configured compatible API',
+  async (category) => {
+    const byok = {
+      endpoint: 'http://127.0.0.1:43121/v1/chat/completions', has_api_key: true,
+      model: 'local-model', selected_provider: 'codex-app-server', state: 'configured'
+    };
+    assistantRuntime.loadAssistantStatus.mockResolvedValue(createReadyAssistantStatus());
+    assistantRuntime.loadAssistantByokSettings.mockResolvedValue(byok);
+    assistantRuntime.sendAssistantMessage.mockResolvedValueOnce({
+      failure: { category }, provider: 'codex-app-server', state: 'failed'
+    });
+    const onOpenModelSettings = vi.fn();
+    renderWithLocalization(
+      <WorkspaceRightSidebarAssistantPanel
+        activeNodeId="node-1"
+        nodesById={{ 'node-1': createAssistantPanelNode({ id: 'node-1' }) }}
+        onOpenModelSettings={onOpenModelSettings}
+        onSelectNode={vi.fn()}
+      />
+    );
+    fireEvent.change(await screen.findByLabelText('Foliole Aide message'), { target: { value: 'Retry me' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Settings' }));
+    expect(onOpenModelSettings).toHaveBeenCalledTimes(1);
+    expect(screen.queryByLabelText('Foliole Aide message')).not.toBeInTheDocument();
+
+    const listener = assistantRuntime.subscribeAssistantByokSettings.mock.calls.at(-1)?.[0];
+    await act(async () => listener?.({ ...byok, selected_provider: 'openai-compatible' }));
+    expect(screen.getByLabelText('Foliole Aide message')).toHaveValue('Retry me');
+    assistantRuntime.sendAssistantMessage.mockReturnValueOnce(new Promise(() => undefined));
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(assistantRuntime.sendAssistantMessage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ message: 'Retry me', provider: 'openai-compatible' })
+    ));
+  }
+);

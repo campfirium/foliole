@@ -52,3 +52,19 @@ it('rechecks an open Aide capability after ChatGPT connects', async () => {
   await waitFor(() => expect(result.current.ready).toBe(true));
   expect(runtime.loadAssistantStatus).toHaveBeenCalledTimes(2);
 });
+
+it('keeps Aide ready when ChatGPT fails while the compatible API is selected', async () => {
+  runtime.loadAssistantByokSettings.mockResolvedValue({
+    endpoint: 'http://127.0.0.1:43121/v1/chat/completions', has_api_key: true,
+    model: 'local-model', selected_provider: 'openai-compatible', state: 'configured'
+  });
+  runtime.loadAssistantStatus.mockResolvedValue({
+    capabilities: [], provider: 'codex-app-server', state: 'unavailable'
+  });
+
+  const { result } = renderHook(() => useFolioleAideCapability());
+  await waitFor(() => expect(result.current.ready).toBe(true));
+  act(() => result.current.markUnavailableFromFailure('codex-app-server', 'auth_failed'));
+
+  expect(result.current.ready).toBe(true);
+});

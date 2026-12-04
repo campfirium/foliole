@@ -65,7 +65,7 @@ export function useFolioleAideCapability() {
   const refreshByokSettings = useByokSettingsRefresh(setByokSettings);
 
   const markUnavailableFromFailure = useCapabilityFailure({
-    byokConfigured: byokSettings?.state === 'configured',
+    byokSelected: byokSettings?.selected_provider === 'openai-compatible',
     refreshByokSettings,
     setCodexReady,
     setDiagnostic,
@@ -158,7 +158,7 @@ function useProviderSelection(
 }
 
 function useCapabilityFailure(input: {
-  byokConfigured: boolean;
+  byokSelected: boolean;
   refreshByokSettings: () => Promise<void>;
   setCodexReady: (ready: boolean) => void;
   setDiagnostic: Dispatch<SetStateAction<FolioleAideCapabilityDiagnostic | null>>;
@@ -166,7 +166,7 @@ function useCapabilityFailure(input: {
   setUnavailableReason: (reason: FolioleAideCapabilityUnavailableReason | null) => void;
 }) {
   const {
-    byokConfigured,
+    byokSelected,
     refreshByokSettings,
     setCodexReady,
     setDiagnostic,
@@ -181,11 +181,12 @@ function useCapabilityFailure(input: {
     // A reply that merely failed leaves ChatGPT usable; blocking here would silently swallow the next message.
     if (!isCapabilityFailureCategory(category)) return;
     setCodexReady(false);
-    if (byokConfigured) return;
+    // New conversations follow the selected provider, so a merely configured alternative cannot keep Send working.
+    if (byokSelected) return;
     setUnavailableReason(category);
     setDiagnostic((current) => createFailureDiagnostic(category, current));
     setState('unavailable');
-  }, [byokConfigured, refreshByokSettings, setCodexReady, setDiagnostic, setState, setUnavailableReason]);
+  }, [byokSelected, refreshByokSettings, setCodexReady, setDiagnostic, setState, setUnavailableReason]);
 }
 
 function useAutoCheckAide(
