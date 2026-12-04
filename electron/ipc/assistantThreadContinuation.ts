@@ -6,6 +6,7 @@ import {
 } from '../../lib/platform/nativeAssistantContract.js';
 import { composeAideAttachedUserText } from '../assistant/aideAttachedContextTurn.js';
 import { readAssistantImageContent } from '../assistant/assistantImageStorage.js';
+import { composeAssistantModelText } from '../assistant/assistantMessageModelText.js';
 import type { AssistantContinuationMessage } from '../assistant/codexAppServerThreadHistory.js';
 import { getAssistantThreadIndex } from '../database/assistantThreadIndex.js';
 import { listAssistantThreadMessages } from '../database/assistantThreadMessages.js';
@@ -67,7 +68,10 @@ async function hydrateContinuationImages(
   messages: ReturnType<typeof listAssistantThreadMessages>
 ): Promise<AssistantContinuationMessage[]> {
   return Promise.all(messages.map(async (raw) => {
-    const message = { ...raw, text: composeAideAttachedUserText(raw.text, raw.attachedContext?.text) };
+    const message = {
+      ...raw,
+      text: composeAideAttachedUserText(composeAssistantModelText(raw), raw.attachedContext?.text)
+    };
     if (!message.images?.length) return { role: message.role, text: message.text };
     const images = await Promise.all(message.images.map(async (image) => {
       const content = await readAssistantImageContent(image.id);

@@ -17,7 +17,7 @@ import { getSqliteConnectionCoordinator } from './sqliteConnectionCoordinator.js
 
 const require = createRequire(import.meta.url);
 const BetterSqlite3 = require('better-sqlite3') as typeof import('better-sqlite3');
-const ASSISTANT_HISTORY_SCHEMA_VERSION = 5;
+const ASSISTANT_HISTORY_SCHEMA_VERSION = 6;
 
 export interface AssistantHistoryConnection {
   dbPath: string;
@@ -77,7 +77,10 @@ function initializeAssistantHistorySchema(sqlite: import('better-sqlite3').Datab
       sqlite.exec('ALTER TABLE assistant_thread_messages ADD COLUMN attached_material_id TEXT');
       sqlite.exec('ALTER TABLE assistant_thread_messages ADD COLUMN attached_context TEXT');
     }
-    sqlite.exec('ALTER TABLE assistant_thread_index ADD COLUMN skill_tool_version INTEGER NOT NULL DEFAULT 0');
+    if (version < 5) {
+      sqlite.exec('ALTER TABLE assistant_thread_index ADD COLUMN skill_tool_version INTEGER NOT NULL DEFAULT 0');
+    }
+    sqlite.exec('ALTER TABLE assistant_thread_messages ADD COLUMN progress TEXT');
     sqlite.pragma(`user_version = ${ASSISTANT_HISTORY_SCHEMA_VERSION}`);
   })();
 }

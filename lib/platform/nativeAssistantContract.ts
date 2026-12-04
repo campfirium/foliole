@@ -85,6 +85,8 @@ export interface NativeAssistantThreadMessageRecord {
   providerThreadId: string;
   role: 'assistant' | 'user';
   text: string;
+  // Narration the model wrote on the way to the reply; never part of `text`.
+  progress?: string[];
   images?: NativeAssistantImageAttachment[];
   // Main-process only: Foliole context attached to this user message; stripped before reaching the renderer.
   attachedContext?: { materialId: string; text: string };

@@ -18,6 +18,7 @@ interface AssistantThreadMessageRow extends DatabaseRow {
   attached_material_id: string | null;
   created_at: string;
   message_id: string;
+  progress: string | null;
   provider: NativeAssistantProviderId;
   provider_thread_id: string;
   role: NativeAssistantThreadMessageRecord['role'];
@@ -29,6 +30,7 @@ export interface AssistantThreadMessageInput {
   createdAt?: string;
   id: string;
   images?: NativeAssistantImageAttachment[];
+  progress?: string[] | undefined;
   provider: NativeAssistantProviderId;
   providerThreadId: string;
   role: NativeAssistantThreadMessageRecord['role'];
@@ -47,6 +49,7 @@ export function appendAssistantThreadMessages(
     createdAt: message.createdAt ?? new Date(now + index).toISOString(),
     id: normalizeRequiredString(message.id, 'messageId'),
     images: message.images ?? [],
+    progress: message.progress,
     provider: message.provider,
     providerThreadId: normalizeRequiredString(message.providerThreadId, 'providerThreadId'),
     role: normalizeAssistantMessageRole(message.role),
@@ -58,11 +61,13 @@ export function appendAssistantThreadMessages(
     for (const message of normalized) {
       driver.execute(
         `INSERT OR REPLACE INTO assistant_thread_messages (
-          provider, provider_thread_id, message_id, role, text, created_at, attached_material_id, attached_context
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          provider, provider_thread_id, message_id, role, text, created_at, attached_material_id, attached_context,
+          progress
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           message.provider, message.providerThreadId, message.id, message.role, message.text, message.createdAt,
-          message.attachedContext?.materialId ?? null, message.attachedContext?.text ?? null
+          message.attachedContext?.materialId ?? null, message.attachedContext?.text ?? null,
+          message.progress?.length ? JSON.stringify(message.progress) : null
         ]
       );
       replaceAssistantMessageImages({
@@ -126,6 +131,7 @@ function messageRowToRecord(row: AssistantThreadMessageRow): NativeAssistantThre
     providerThreadId: row.provider_thread_id,
     role: row.role,
     text: row.text,
+    ...(row.progress ? { progress: JSON.parse(row.progress) as string[] } : {}),
     ...(row.attached_material_id && row.attached_context
       ? { attachedContext: { materialId: row.attached_material_id, text: row.attached_context } }
       : {})

@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 
+import { threadMessagesToAssistantMessages } from './workspaceRightSidebarAssistantMessageModel';
 import { createAssistantPanelNode as createNode } from './WorkspaceRightSidebarAssistantPanel.testUtils';
 import {
   createFailedMessageAction,
@@ -52,4 +53,13 @@ it('keeps process messages beside the reply while streaming, on completion and o
   expect(createFailedMessageAction('t', 'a', 'Check first.', '', progress).message)
     .toMatchObject({ progress, state: 'failed', text: 'Check first.' });
   expect(createStreamingMessageAction('t', 'a', 'Part').message).not.toHaveProperty('progress');
+});
+
+it('restores saved process messages when a conversation is reopened', () => {
+  const [message] = threadMessagesToAssistantMessages([{
+    createdAt: '2026-12-04T00:00:00Z', id: 'turn:assistant', progress: ['Looking.'],
+    provider: 'codex-app-server', providerThreadId: 'thread', role: 'assistant', text: 'Answer'
+  }]);
+
+  expect(message).toMatchObject({ progress: ['Looking.'], text: 'Answer' });
 });

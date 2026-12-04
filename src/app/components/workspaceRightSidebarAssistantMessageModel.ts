@@ -19,6 +19,7 @@ export function threadMessagesToAssistantMessages(
   return records.map((record) => ({
     createdAt: record.createdAt,
     id: record.id,
+    ...(record.progress?.length ? { progress: record.progress } : {}),
     role: record.role,
     state: 'ready',
     text: record.text

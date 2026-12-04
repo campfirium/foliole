@@ -57,7 +57,8 @@ export function recordAssistantThreadSuccess(input: {
         provider: input.provider,
         providerThreadId: input.result.threadId ?? '',
         role: 'assistant',
-        text: input.result.text ?? ''
+        text: input.result.text ?? '',
+        progress: input.result.progress
       }
     ]);
     const inherited = input.continuedFromThreadId
@@ -78,6 +79,7 @@ function copyContinuationMessage(message: NativeAssistantThreadMessageRecord, pr
     providerThreadId,
     role: message.role,
     text: message.text,
+    progress: message.progress,
     ...(message.attachedContext ? { attachedContext: message.attachedContext } : {}),
     ...(message.images?.length ? { images: message.images } : {})
   };

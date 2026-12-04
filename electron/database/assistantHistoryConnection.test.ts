@@ -18,6 +18,7 @@ import {
   resolveAssistantHistoryDatabasePath
 } from './assistantHistoryConnection.js';
 import { listAssistantThreadIndex, upsertAssistantThreadIndex } from './assistantThreadIndex.js';
+import { appendAssistantThreadMessages, listAssistantThreadMessages } from './assistantThreadMessages.js';
 
 let tempRoot = '';
 
@@ -34,7 +35,7 @@ afterEach(async () => {
 it('bootstraps a versioned device-local history database and reopens it', () => {
   const connection = openAssistantHistoryConnection();
   expect(connection.dbPath).toBe(path.join(mockedAppDataDir, 'Aide', 'history.db'));
-  expect(connection.sqlite.pragma('user_version', { simple: true })).toBe(5);
+  expect(connection.sqlite.pragma('user_version', { simple: true })).toBe(6);
   upsertAssistantThreadIndex({
     location: { type: 'workspace' },
     message: 'Device-local prompt',
@@ -64,11 +65,12 @@ it('upgrades v1 text history without changing its messages', () => {
   connection.sqlite.exec('ALTER TABLE assistant_thread_index DROP COLUMN skill_tool_version');
   connection.sqlite.exec('ALTER TABLE assistant_thread_messages DROP COLUMN attached_material_id');
   connection.sqlite.exec('ALTER TABLE assistant_thread_messages DROP COLUMN attached_context');
+  connection.sqlite.exec('ALTER TABLE assistant_thread_messages DROP COLUMN progress');
   connection.sqlite.pragma('user_version = 1');
   closeAssistantHistoryConnection();
 
   const upgraded = openAssistantHistoryConnection();
-  expect(upgraded.sqlite.pragma('user_version', { simple: true })).toBe(5);
+  expect(upgraded.sqlite.pragma('user_version', { simple: true })).toBe(6);
   expect(upgraded.sqlite.prepare('SELECT attached_material_id, attached_context FROM assistant_thread_messages').all()).toEqual([]);
   expect(listAssistantThreadIndex()).toEqual([
     expect.objectContaining({ providerThreadId: 'thread-v1', title: 'Keep this text history' })
@@ -87,12 +89,36 @@ it('upgrades v4 history by marking its threads as created without skill actions'
     providerThreadId: 'thread-v4'
   });
   connection.sqlite.exec('ALTER TABLE assistant_thread_index DROP COLUMN skill_tool_version');
+  connection.sqlite.exec('ALTER TABLE assistant_thread_messages DROP COLUMN progress');
   connection.sqlite.pragma('user_version = 4');
   closeAssistantHistoryConnection();
 
   expect(listAssistantThreadIndex()).toEqual([
     expect.objectContaining({ providerThreadId: 'thread-v4', skillToolVersion: 0 })
   ]);
+});
+
+it('upgrades v5 history by keeping its messages and adding room for process messages', () => {
+  upsertAssistantThreadIndex({
+    location: { type: 'workspace' },
+    message: 'Thread before process messages',
+    provider: 'codex-app-server',
+    providerThreadId: 'thread-v5'
+  });
+  appendAssistantThreadMessages([{
+    id: 'turn:assistant', provider: 'codex-app-server', providerThreadId: 'thread-v5',
+    role: 'assistant', text: 'Older reply'
+  }]);
+  const connection = openAssistantHistoryConnection();
+  connection.sqlite.exec('ALTER TABLE assistant_thread_messages DROP COLUMN progress');
+  connection.sqlite.pragma('user_version = 5');
+  closeAssistantHistoryConnection();
+
+  const upgraded = listAssistantThreadMessages('codex-app-server', 'thread-v5');
+
+  expect(upgraded).toEqual([expect.objectContaining({ text: 'Older reply' })]);
+  expect(upgraded[0]).not.toHaveProperty('progress');
+  expect(openAssistantHistoryConnection().sqlite.pragma('user_version', { simple: true })).toBe(6);
 });
 
 it('rejects an unsupported history schema instead of silently rebuilding it', () => {

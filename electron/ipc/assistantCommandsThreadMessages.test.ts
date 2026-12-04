@@ -42,7 +42,7 @@ vi.mock('./assistantAgentControlStatus.js', () => ({
 
 import { initializeDatabaseConnection } from '../../lib/core/database/index.js';
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
-import { openAssistantHistoryConnection } from '../database/assistantHistoryConnection.js';
+import { closeAssistantHistoryConnection, openAssistantHistoryConnection } from '../database/assistantHistoryConnection.js';
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 
 import { handleAssistantCommand as handleAssistantCommandRaw, resetAssistantCommandAdapterForTests } from './assistantCommands.js';
@@ -151,7 +151,7 @@ it('appends local messages when continuing an existing assistant thread', async 
 it('continues a version-one tool thread with the current tools and saved history', async () => {
   adapterSendMessage
     .mockResolvedValueOnce({
-      message: { text: 'Old answer', threadId: 'thread-old', turnId: 'turn-old' },
+      message: { progress: ['Old note'], text: 'Old answer', threadId: 'thread-old', turnId: 'turn-old' },
       provider: 'codex-app-server',
       state: 'ready'
     })
@@ -183,7 +183,7 @@ it('continues a version-one tool thread with the current tools and saved history
   expect(sendInput).toEqual(expect.objectContaining({
     continuationMessages: [
       expect.objectContaining({ role: 'user', text: 'Old question' }),
-      expect.objectContaining({ role: 'assistant', text: 'Old answer' })
+      expect.objectContaining({ role: 'assistant', text: 'Old note\n\nOld answer' })
     ],
     workspaceContext: expect.objectContaining({
       agentControl: expect.objectContaining({
@@ -204,6 +204,11 @@ it('continues a version-one tool thread with the current tools and saved history
     'Old question', 'Old answer', 'Continue now', 'New answer'
   ]);
   await expectThreadTranscript('thread-old', ['Old question', 'Old answer', 'Continue now']);
+  // The copy keeps narration beside the reply, even after Aide history is closed and reopened.
+  closeAssistantHistoryConnection();
+  await expect(handleAssistantCommand(NATIVE_COMMANDS.assistantListThreadMessages, {
+    providerThreadId: 'thread-new'
+  })).resolves.toContainEqual(expect.objectContaining({ progress: ['Old note'], text: 'Old answer' }));
 });
 
 async function expectThreadTranscript(providerThreadId: string, expected: string[]) {

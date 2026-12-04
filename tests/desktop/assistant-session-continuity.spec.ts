@@ -114,3 +114,38 @@ test('keeps unsent content, conversation and in-flight results through native si
   await page.screenshot({ path: path.join(output, 'returned-answer.png') });
   fs.writeFileSync(path.join(output, 'result.json'), JSON.stringify({ requests, answerVisible: true }, null, 2));
 });
+
+test('reopens a saved conversation with its process messages folded beside the reply', async ({ desktopApp, desktopWindow: page }) => {
+  await expectWorkspaceShell(page);
+  await page.evaluate(() => {
+    localStorage.setItem('foliole-app-language', 'en');
+    localStorage.setItem('foliole-aide-enabled', 'true');
+    localStorage.setItem('foliole-workspace-right-sidebar-active-panel', 'assistant');
+  });
+  await desktopApp.evaluate(async ({ ipcMain }, status) => {
+    const require = process.getBuiltinModule('module')!.createRequire(`${process.cwd()}/package.json`);
+    const { handleInvokeRequest } = require(`${process.cwd()}/dist/electron/ipc/commands.js`);
+    const history = require(`${process.cwd()}/dist/electron/database/assistantHistoryConnection.js`);
+    const persistence = require(`${process.cwd()}/dist/electron/ipc/assistantThreadPersistence.js`);
+    await history.runWithAssistantHistoryConnectionOwner(() => persistence.recordAssistantThreadSuccess({
+      agentToolVersion: 1, clientTurnId: 'saved-turn', location: { type: 'workspace' },
+      message: 'Saved question', provider: 'codex-app-server',
+      result: { progress: ['Checked the notes first'], text: 'Saved reply', threadId: 'saved-thread', turnId: 'saved-turn' }
+    }));
+    history.closeAssistantHistoryConnection();
+    ipcMain.removeHandler('foliole:invoke');
+    ipcMain.handle('foliole:invoke', async (event, request) => request.command === 'assistant_get_status'
+      ? status : handleInvokeRequest(request, { sender: event.sender }));
+  }, assistantReadyStatus);
+  await page.reload();
+  await expectWorkspaceShell(page);
+  await openAssistantPanel(page);
+  await page.getByText('Saved question').first().click();
+  await expect(page.getByText('Saved reply', { exact: true })).toBeVisible();
+  const processMessage = page.getByText('Checked the notes first', { exact: true });
+  await expect(processMessage).toBeHidden();
+  await page.getByText('Progress (1)', { exact: true }).click();
+  await expect(processMessage).toBeVisible();
+  fs.mkdirSync(output, { recursive: true });
+  await page.screenshot({ path: path.join(output, 'reopened-process.png') });
+});
