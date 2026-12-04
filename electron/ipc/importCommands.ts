@@ -190,6 +190,25 @@ async function handleReadwiseImportCommand(
   return undefined;
 }
 
+async function runImportForExternalAddress(args: Record<string, unknown>) {
+  const requestedPath = asString(args.absolute_path, 'absolute_path');
+  const filePath = await assertExternalSearchImportPath(requestedPath);
+  // Indexed addresses keep the folder as registered, which may differ from the real path.
+  const sourceLocation = resolveExternalSourceLocationByAddress(requestedPath)
+    ?? resolveExternalSourceLocationByAddress(filePath);
+  const result = await runImportForFilePath(filePath, args);
+  if (sourceLocation) {
+    await runWithDatabaseConnectionOwner(() => recordDesktopImportLocation({
+      configRef: sourceLocation.folder_id,
+      location: sourceLocation.relative_path,
+      sourceFingerprint: result.source_fingerprint,
+      sourceType: 'external',
+      updatedAt: result.imported_at
+    }));
+  }
+  return result;
+}
+
 async function handleTextImportCommand(
   request: InvokeRequest,
   args: Record<string, unknown>,
@@ -232,18 +251,7 @@ async function handleTextImportCommand(
       notifyIfTextImportChanged(result, resolveTargetWindow(context));
       return result;
     }
-    const filePath = await assertExternalSearchImportPath(asString(args.absolute_path, 'absolute_path'));
-    const sourceLocation = resolveExternalSourceLocationByAddress(filePath);
-    const result = await runImportForFilePath(filePath, args);
-    if (sourceLocation) {
-      await runWithDatabaseConnectionOwner(() => recordDesktopImportLocation({
-        configRef: sourceLocation.folder_id,
-        location: sourceLocation.relative_path,
-        sourceFingerprint: result.source_fingerprint,
-        sourceType: 'external',
-        updatedAt: result.imported_at
-      }));
-    }
+    const result = await runImportForExternalAddress(args);
     notifyIfTextImportChanged(result, resolveTargetWindow(context));
     return result;
   }
