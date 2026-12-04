@@ -1,7 +1,8 @@
 import type { DatabaseDriver } from './driver.js';
 import { NodeBodyUnavailableError } from './nodeBodyResolution.js';
 import { NODE_PDF_RESOURCES_SQL } from './nodePdfResourcesSql.js';
-import { refreshWorkspacePdfPageMap, refreshWorkspacePdfPageMapForNodes } from './workspacePdfPageMap.js';
+import { appendWorkspaceNodeSearchRows, deleteWorkspaceNodeSearchRows, refreshWorkspaceNodeSearchMap } from './workspaceNodeSearchMap.js';
+import { appendWorkspacePdfSearchRows, deleteWorkspacePdfSearchRows, refreshWorkspacePdfPageMap } from './workspacePdfPageMap.js';
 import { AFFECTED_NODE_PATHS_CTE_SQL, NODE_PATHS_CTE_SQL, NODE_SEARCH_INSERT_AFFECTED_SQL, NODE_SEARCH_REBUILD_SQL, PDF_SEARCH_INSERT_AFFECTED_SQL, PDF_SEARCH_REBUILD_SQL } from './workspaceSearchIndexSql.js';
 
 const TEMP_SEED_IDS_SQL = `CREATE TEMP TABLE IF NOT EXISTS temp_workspace_search_seed_ids (
@@ -11,6 +12,8 @@ const TEMP_SEED_IDS_SQL = `CREATE TEMP TABLE IF NOT EXISTS temp_workspace_search
 const TEMP_AFFECTED_IDS_SQL = `CREATE TEMP TABLE IF NOT EXISTS temp_workspace_search_affected_ids (
   id TEXT PRIMARY KEY
 ) WITHOUT ROWID`;
+
+const AFFECTED_IDS_SELECT_SQL = 'SELECT id FROM temp_workspace_search_affected_ids';
 
 const INSERT_AFFECTED_DESCENDANT_IDS_SQL = `WITH RECURSIVE node_descendants(id, can_recurse) AS (
     SELECT n.id, 1
@@ -97,6 +100,7 @@ export function rebuildWorkspaceSearchIndexes(driver: DatabaseDriver) {
   driver.execute('DELETE FROM search.pdf_search');
   driver.execute(NODE_SEARCH_REBUILD_SQL);
   driver.execute(PDF_SEARCH_REBUILD_SQL);
+  refreshWorkspaceNodeSearchMap(driver);
   refreshWorkspacePdfPageMap(driver);
 }
 
@@ -107,8 +111,10 @@ export function syncNodeSearchIndexForNodeIds(driver: DatabaseDriver, nodeIds: s
     return;
   }
   requireAvailableNodeBodies(driver, true);
-  driver.execute('DELETE FROM search.node_search WHERE node_id IN (SELECT id FROM temp_workspace_search_affected_ids)');
-  driver.execute(NODE_SEARCH_INSERT_AFFECTED_SQL);
+  driver.transaction(() => {
+    deleteWorkspaceNodeSearchRows(driver, AFFECTED_IDS_SELECT_SQL);
+    appendWorkspaceNodeSearchRows(driver, NODE_SEARCH_INSERT_AFFECTED_SQL);
+  });
   traceSearchIndexSync(affected.seedCount, affected.expandedCount, Date.now() - startedAt);
 }
 
@@ -118,9 +124,10 @@ export function syncPdfSearchIndexForNodeIds(driver: DatabaseDriver, nodeIds: st
   if (affected.expandedCount === 0) {
     return;
   }
-  driver.execute('DELETE FROM search.pdf_search WHERE node_id IN (SELECT id FROM temp_workspace_search_affected_ids)');
-  driver.execute(PDF_SEARCH_INSERT_AFFECTED_SQL);
-  refreshWorkspacePdfPageMapForNodes(driver, 'SELECT id FROM temp_workspace_search_affected_ids');
+  driver.transaction(() => {
+    deleteWorkspacePdfSearchRows(driver, AFFECTED_IDS_SELECT_SQL);
+    appendWorkspacePdfSearchRows(driver, PDF_SEARCH_INSERT_AFFECTED_SQL);
+  });
   traceSearchIndexSync(affected.seedCount, affected.expandedCount, Date.now() - startedAt);
 }
 
@@ -131,11 +138,12 @@ export function syncWorkspaceSearchIndexForNodeIds(driver: DatabaseDriver, nodeI
     return;
   }
   requireAvailableNodeBodies(driver, true);
-  driver.execute('DELETE FROM search.node_search WHERE node_id IN (SELECT id FROM temp_workspace_search_affected_ids)');
-  driver.execute('DELETE FROM search.pdf_search WHERE node_id IN (SELECT id FROM temp_workspace_search_affected_ids)');
-  driver.execute(NODE_SEARCH_INSERT_AFFECTED_SQL);
-  driver.execute(PDF_SEARCH_INSERT_AFFECTED_SQL);
-  refreshWorkspacePdfPageMapForNodes(driver, 'SELECT id FROM temp_workspace_search_affected_ids');
+  driver.transaction(() => {
+    deleteWorkspaceNodeSearchRows(driver, AFFECTED_IDS_SELECT_SQL);
+    deleteWorkspacePdfSearchRows(driver, AFFECTED_IDS_SELECT_SQL);
+    appendWorkspaceNodeSearchRows(driver, NODE_SEARCH_INSERT_AFFECTED_SQL);
+    appendWorkspacePdfSearchRows(driver, PDF_SEARCH_INSERT_AFFECTED_SQL);
+  });
   traceSearchIndexSync(affected.seedCount, affected.expandedCount, Date.now() - startedAt);
 }
 

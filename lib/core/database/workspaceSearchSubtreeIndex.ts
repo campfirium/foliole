@@ -1,5 +1,6 @@
 import type { DatabaseDriver } from './driver.js';
-import { deleteWorkspacePdfPageMapForNodes } from './workspacePdfPageMap.js';
+import { deleteWorkspaceNodeSearchRows } from './workspaceNodeSearchMap.js';
+import { deleteWorkspacePdfSearchRows } from './workspacePdfPageMap.js';
 import { SUBTREE_NODE_PATHS_CTE_SQL } from './workspaceSearchIndexSql.js';
 
 const TEMP_SUBTREE_SEED_IDS_SQL = `CREATE TEMP TABLE IF NOT EXISTS temp_workspace_search_subtree_seed_ids (
@@ -49,10 +50,10 @@ function createPlaceholders(ids: string[]) {
 
 function deleteWorkspaceSearchIndexForNodeIds(driver: DatabaseDriver, nodeIds: string[]) {
   if (nodeIds.length === 0) return;
-  const placeholders = createPlaceholders(nodeIds);
-  driver.execute(`DELETE FROM search.node_search WHERE node_id IN (${placeholders})`, nodeIds);
-  driver.execute(`DELETE FROM search.pdf_search WHERE node_id IN (${placeholders})`, nodeIds);
-  deleteWorkspacePdfPageMapForNodes(driver, `SELECT value FROM json_each(?)`, [JSON.stringify(nodeIds)]);
+  const selectionSql = 'SELECT value FROM json_each(?)';
+  const params = [JSON.stringify(nodeIds)];
+  deleteWorkspaceNodeSearchRows(driver, selectionSql, params);
+  deleteWorkspacePdfSearchRows(driver, selectionSql, params);
 }
 
 function selectExistingNodeIds(driver: DatabaseDriver, nodeIds: string[]) {
@@ -79,9 +80,10 @@ export function deleteWorkspaceSearchIndexForExistingSubtreeRootIds(driver: Data
   const seedIds = toUniqueIds(rootIds);
   // Search storage is derived and may not have been initialized when the node is deleted.
   const tables = new Set(driver.queryAll<{ name: string }>(
-    "SELECT name FROM search.sqlite_master WHERE type = 'table' AND name IN ('node_search', 'pdf_search', 'pdf_page_map', 'search_metadata')"
+    `SELECT name FROM search.sqlite_master WHERE type = 'table'
+      AND name IN ('node_search', 'node_search_map', 'pdf_search', 'pdf_page_map', 'search_metadata')`
   ).map(({ name }) => name));
-  if (seedIds.length === 0) return tables.size === 4;
+  if (seedIds.length === 0) return tables.size === 5;
   const placeholders = createPlaceholders(seedIds);
   const affectedIdsSql = `WITH RECURSIVE node_descendants(id) AS (
       SELECT id
@@ -94,14 +96,12 @@ export function deleteWorkspaceSearchIndexForExistingSubtreeRootIds(driver: Data
         ON child.parent_id = node_descendants.id
     )
     SELECT id FROM node_descendants`;
-  if (tables.has('node_search')) {
-    driver.execute(`DELETE FROM search.node_search WHERE node_id IN (${affectedIdsSql})`, seedIds);
+  // Tables left by an older layout have no row map; the pending rebuild replaces them as a whole.
+  if (tables.has('node_search') && tables.has('node_search_map')) {
+    deleteWorkspaceNodeSearchRows(driver, affectedIdsSql, seedIds);
   }
-  if (tables.has('pdf_search')) {
-    driver.execute(`DELETE FROM search.pdf_search WHERE node_id IN (${affectedIdsSql})`, seedIds);
-  }
-  if (tables.has('pdf_page_map')) deleteWorkspacePdfPageMapForNodes(driver, affectedIdsSql, seedIds);
-  return tables.size === 4;
+  if (tables.has('pdf_search') && tables.has('pdf_page_map')) deleteWorkspacePdfSearchRows(driver, affectedIdsSql, seedIds);
+  return tables.size === 5;
 }
 
 export function deleteWorkspaceSearchIndexForSubtreeRootIds(driver: DatabaseDriver, rootIds: string[]) {
@@ -109,10 +109,10 @@ export function deleteWorkspaceSearchIndexForSubtreeRootIds(driver: DatabaseDriv
   if (seedIds.length === 0) return;
   const existingIds = selectExistingNodeIds(driver, seedIds);
   const missingIds = seedIds.filter((id) => !existingIds.has(id));
-  driver.execute('DELETE FROM search.node_search WHERE node_id IN (SELECT id FROM temp_workspace_search_subtree_affected_ids)');
-  driver.execute('DELETE FROM search.pdf_search WHERE node_id IN (SELECT id FROM temp_workspace_search_subtree_affected_ids)');
+  const affectedSql = 'SELECT id FROM temp_workspace_search_subtree_affected_ids';
+  deleteWorkspaceNodeSearchRows(driver, affectedSql);
+  deleteWorkspacePdfSearchRows(driver, affectedSql);
   deleteWorkspaceSearchIndexForNodeIds(driver, missingIds);
-  deleteWorkspacePdfPageMapForNodes(driver, 'SELECT id FROM temp_workspace_search_subtree_affected_ids');
 }
 
 export function syncWorkspaceSearchPathForSubtreeRootIds(driver: DatabaseDriver, rootIds: string[]) {

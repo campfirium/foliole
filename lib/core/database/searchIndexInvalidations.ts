@@ -9,6 +9,7 @@ import {
 import { requestSearchIndexInvalidationProcessing } from './searchIndexInvalidationRuntime.js';
 import { DELETE_NODE_SEARCH_PENDING_SQL, INSERT_NODE_SEARCH_PENDING_SQL } from './searchPendingState.js';
 import { STORED_SOURCE_INVALIDATION_TYPES, type StoredSourceInvalidationType } from './storedSourceSearchInvalidations.js';
+import { deleteWorkspacePdfSearchRowsForAttachment } from './workspacePdfPageMap.js';
 import { syncPdfSearchIndexForAttachmentIds, syncWorkspaceSearchIndexForNodeIds } from './workspaceSearchIndex.js';
 import {
   advanceAndQueueWorkspaceSearchSourceRevision,
@@ -165,8 +166,7 @@ export function processClaimedInvalidationRows(driver: DatabaseDriver, rows: Sea
   const workspaceRows = rows.filter(isWorkspaceInvalidationRow);
   const attachmentIds = workspaceRows.filter((row) => row.invalidation_type === 'attachment_pdf').map((row) => row.target_id);
   for (const attachmentId of attachmentIds) {
-    driver.execute('DELETE FROM search.pdf_page_map WHERE attachment_id = ?', [attachmentId]);
-    driver.execute('DELETE FROM search.pdf_search WHERE attachment_id = ?', [attachmentId]);
+    deleteWorkspacePdfSearchRowsForAttachment(driver, attachmentId);
   }
   syncPdfSearchIndexForAttachmentIds(driver, attachmentIds);
   const nodeIds = workspaceRows.filter((row) => row.invalidation_type !== 'attachment_pdf').map((row) => row.target_id);

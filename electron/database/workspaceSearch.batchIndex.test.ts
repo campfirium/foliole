@@ -70,7 +70,7 @@ function insertNode(input: {
 }
 
 function countIndexInsertExecutions(executeSpy: { mock: { calls: Array<[string, ...unknown[]]> } }) {
-  return executeSpy.mock.calls.filter(([sql]) => /INSERT INTO search\.(node_search|pdf_search)/.test(String(sql))).length;
+  return executeSpy.mock.calls.filter(([sql]) => /INSERT INTO search\.(node_search|pdf_search)\b/.test(String(sql))).length;
 }
 
 it('indexes high-fanout child nodes with constant index insertion batches', () => {
@@ -110,9 +110,12 @@ it('keeps batch indexing equivalent for owned bodies and deleted nodes', () => {
     content: 'deleted batch atlas marker',
     deletedAt: '2026-05-16T01:00:00.000Z'
   });
-  connection.sqlite
+  const stale = connection.sqlite
     .prepare('INSERT INTO search.node_search (title, path, content, node_id, updated_at) VALUES (?, ?, ?, ?, ?)')
     .run('Deleted Batch', '', 'stale atlas marker', 'node-deleted', '2026-05-16T00:00:00.000Z');
+  connection.sqlite
+    .prepare('INSERT INTO search.node_search_map (row_id, node_id) VALUES (?, ?)')
+    .run(stale.lastInsertRowid, 'node-deleted');
 
   syncNodeSearchIndexForNodeIds(connection.driver, ['node-blob', 'node-inline', 'node-deleted']);
 

@@ -19,6 +19,7 @@ function host() {
     CREATE VIRTUAL TABLE search.node_search USING fts5(title,path,content,node_id UNINDEXED,updated_at UNINDEXED,is_trashed UNINDEXED);
     CREATE VIRTUAL TABLE search.pdf_search USING fts5(title,path,text,node_id UNINDEXED,attachment_id UNINDEXED,page UNINDEXED,
       updated_at UNINDEXED,page_text_length UNINDEXED,is_trashed UNINDEXED);
+    CREATE TABLE search.node_search_map(row_id INTEGER PRIMARY KEY, node_id TEXT NOT NULL UNIQUE);
     CREATE TABLE search.pdf_page_map(row_id INTEGER PRIMARY KEY,node_id TEXT,attachment_id TEXT,page INTEGER,
       UNIQUE(node_id,attachment_id,page));`);
   const driver = createBetterSqlite3Driver(db);

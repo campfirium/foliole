@@ -18,6 +18,7 @@ vi.mock('../ipc/paths.js', () => ({
 }));
 
 
+import { refreshWorkspacePdfPageMap } from '../../lib/core/database/workspacePdfPageMap.js';
 import { buildCanonicalAttachmentStorageKey } from '../../lib/platform/attachmentResource.js';
 import { resolveAttachmentStoragePath } from '../attachments/resourceResolver.js';
 
@@ -163,6 +164,7 @@ it('keeps shared pdf attachments until the last mounted node is permanently dele
       'book.pdf', '', 'Page 1', 'node-pdf-a', PDF_ID, '1', '2026-04-18T08:00:00.000Z', '6',
       'book.pdf', '', 'Page 1', 'node-pdf-b', PDF_ID, '1', '2026-04-18T08:00:00.000Z', '6'
     );
+  refreshWorkspacePdfPageMap(openDatabaseConnection().driver);
 
   deleteNodesPermanently({
     nodeIds: ['node-pdf-a']

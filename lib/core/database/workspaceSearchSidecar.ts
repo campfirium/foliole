@@ -32,7 +32,7 @@ import type { WorkspaceSearchSourceState } from './workspaceSearchSourceState.js
 
 export type { WorkspaceSearchSidecarRebuildStatus } from './workspaceSearchSidecarMetadata.js';
 
-const SEARCH_SIDECAR_SCHEMA_VERSION = 2;
+const SEARCH_SIDECAR_SCHEMA_VERSION = 3;
 
 interface WorkspaceSearchSidecarConnection extends DatabaseConnectionLike {
   driver: DatabaseDriver;
@@ -53,11 +53,13 @@ interface WorkspaceSearchSidecarRebuildOptions {
 
 function dropSearchIndexTables(sqlite: DatabaseMigrationTarget) {
   sqlite.exec('DROP TABLE IF EXISTS search.node_search');
+  sqlite.exec('DROP TABLE IF EXISTS search.node_search_map');
   sqlite.exec('DROP TABLE IF EXISTS search.pdf_search');
   sqlite.exec('DROP TABLE IF EXISTS search.pdf_page_map');
 }
 
 function createSearchIndexTables(sqlite: DatabaseMigrationTarget, tokenizer: FullTextSearchTokenizer) {
+  sqlite.exec('CREATE TABLE search.node_search_map (row_id INTEGER PRIMARY KEY, node_id TEXT NOT NULL UNIQUE)');
   sqlite.exec(`CREATE TABLE search.pdf_page_map (row_id INTEGER PRIMARY KEY, node_id TEXT NOT NULL,
     attachment_id TEXT NOT NULL, page INTEGER NOT NULL, UNIQUE(node_id, attachment_id, page))`);
   sqlite.exec(`CREATE VIRTUAL TABLE search.node_search USING fts5(
@@ -93,10 +95,10 @@ function hasSearchIndexTables(sqlite: DatabaseMigrationTarget) {
     `SELECT name
      FROM search.sqlite_master
      WHERE type = 'table'
-       AND name IN ('node_search', 'pdf_search', 'pdf_page_map')`
+       AND name IN ('node_search', 'node_search_map', 'pdf_search', 'pdf_page_map')`
   ).all() as Array<{ name: string }>;
   const names = new Set(rows.map((row) => row.name));
-  return names.has('node_search') && names.has('pdf_search') && names.has('pdf_page_map');
+  return names.size === 4;
 }
 
 function shouldRetryPreviousRebuild(sqlite: DatabaseMigrationTarget) {

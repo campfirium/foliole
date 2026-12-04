@@ -15,16 +15,22 @@ export function insertPdfAttachment(input: { nodeId: string; id: string; origina
 
 export function insertStaleSearchRows(nodeId: string, attachmentId = `${nodeId}-pdf`) {
   const connection = openDatabaseConnection();
-  connection.sqlite
+  const node = connection.sqlite
     .prepare('INSERT INTO search.node_search (title, path, content, node_id, updated_at) VALUES (?, ?, ?, ?, ?)')
     .run(nodeId, '', `${nodeId} marker`, nodeId, '2026-05-26T00:00:00.000Z');
   connection.sqlite
+    .prepare('INSERT INTO search.node_search_map (row_id, node_id) VALUES (?, ?)')
+    .run(node.lastInsertRowid, nodeId);
+  const pdf = connection.sqlite
     .prepare(
       `INSERT INTO search.pdf_search (
          title, path, text, node_id, attachment_id, page, updated_at, page_text_length
        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .run(nodeId, '', `${nodeId} pdf marker`, nodeId, attachmentId, 1, '2026-05-26T00:00:00.000Z', 20);
+  connection.sqlite
+    .prepare('INSERT INTO search.pdf_page_map (row_id, node_id, attachment_id, page) VALUES (?, ?, ?, 1)')
+    .run(pdf.lastInsertRowid, nodeId, attachmentId);
 }
 
 export function enqueueSubtreeDeletedInvalidation(nodeId: string) {
