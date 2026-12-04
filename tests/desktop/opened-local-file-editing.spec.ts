@@ -24,13 +24,17 @@ test('opens a Markdown file from launch args as an editable local file and saves
     const editor = page.locator('.markdown-editor-host .cm-content').first();
     await expect(editor).toBeVisible();
     await expect(editor).toContainText('Original body');
-    await page.evaluate(() => globalThis.folioleEditorInputDiagnostics?.start?.());
     await page.keyboard.type('Preface ');
     await expect(page.getByText(/^(Unsaved|未保存)$/)).not.toBeVisible();
     await expect(editor).toContainText('Preface ');
     await page.getByText('Original body', { exact: true }).click();
+    // Typing on a heading line or inserting a newline reparses by design; plain body text must only map decorations.
+    await page.evaluate(() => globalThis.folioleEditorInputDiagnostics?.start?.());
     await page.keyboard.type(' edited');
     await expect(editor).toContainText('Original body edited');
+    const bodyInputCounts = summarizeDiagnostics(await page.evaluate(() => globalThis.folioleEditorInputDiagnostics?.export?.() ?? null));
+    expect(bodyInputCounts['live-markdown-map-decorations'] ?? 0).toBeGreaterThanOrEqual(' edited'.length);
+    expect(bodyInputCounts['live-markdown-parse'] ?? 0).toBe(0);
     await page.keyboard.press('Control+End');
     await page.keyboard.type('\nPlaywright saved body');
     await page.keyboard.press('Control+S');
@@ -38,10 +42,6 @@ test('opens a Markdown file from launch args as an editable local file and saves
     await expect.poll(() => fs.readFile(filePath, 'utf8')).toContain('Preface ');
     await expect.poll(() => fs.readFile(filePath, 'utf8')).toContain('Original body edited');
     await expect.poll(() => fs.readFile(filePath, 'utf8')).toContain('Playwright saved body');
-    const diagnostics = await page.evaluate(() => globalThis.folioleEditorInputDiagnostics?.export?.() ?? null);
-    console.log('[opened-local-file-editing-diagnostics]', JSON.stringify(summarizeDiagnostics(diagnostics), null, 2));
-    console.log('[opened-local-file-editing-diagnostics-full]', JSON.stringify(diagnostics, null, 2));
-    expect(summarizeDiagnostics(diagnostics)['live-markdown-parse'] ?? 0).toBe(0);
     await expect(page.getByText(/^(Saved|已保存)$/)).not.toBeVisible();
   } finally {
     await session.close();
