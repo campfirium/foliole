@@ -1,6 +1,9 @@
 // @vitest-environment node
 import { afterEach, expect, it, vi } from 'vitest';
 
+const notify = vi.hoisted(() => vi.fn());
+vi.mock('../ipc/runtimeStateChangedEvents.js', () => ({ notifyRuntimeStateChanged: notify }));
+
 import {
   beginDatabaseStartup,
   markDatabaseReady,
@@ -35,6 +38,19 @@ it('rejects pending and future waiters after database startup failure', async ()
 
   await expect(waiting).rejects.toThrow('migration exploded');
   await expect(waitForDatabaseReady()).rejects.toThrow('migration exploded');
+});
+
+it('announces every startup transition the upgrade cover waits on', () => {
+  notify.mockClear();
+  beginDatabaseStartup();
+  expect(notify).toHaveBeenLastCalledWith('database-upgrade');
+  notify.mockClear();
+  markDatabaseReady();
+  expect(notify).toHaveBeenCalledWith('database-upgrade');
+  beginDatabaseStartup();
+  notify.mockClear();
+  markDatabaseStartupFailed(new Error('migration exploded'));
+  expect(notify).toHaveBeenCalledWith('database-upgrade');
 });
 
 it('resets to ready for isolated tests', async () => {

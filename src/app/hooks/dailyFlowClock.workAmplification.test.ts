@@ -2,10 +2,11 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import type { DailyFlowView, DailyFlowViewArgs } from '../../../lib/core/flow/dailyFlowViewContract';
+import { resolveNextDayStart } from '../../../lib/core/review/reviewDayBoundary';
+import { getCurrentReviewSchedulerSettings } from '../../features/settings/model/reviewSchedulerSettings';
 import { loadDailyFlowViewRuntime } from '../../shared/platform/runtime/dailyFlowRuntimeRepository';
 
 import { useNowIso } from './appControllerState';
-import { DAILY_FLOW_CLOCK_MAX_WAIT_MS } from './dailyFlowClock';
 import { useDailyFlowView } from './useDailyFlowView';
 
 vi.mock('../../shared/platform/runtime/dailyFlowRuntimeRepository', () => ({
@@ -71,14 +72,28 @@ it('reads Flow once while nothing can change it and again exactly when a review 
   app.unmount();
 });
 
-it('still re-reads within the longest wait when a view names no nearer change', async () => {
-  serveFlow(at(0), at(16 * 60 * MINUTE));
+it('stays idle until the learning day turns when a view names no nearer change', async () => {
+  serveFlow(at(0), at(72 * 60 * MINUTE));
   const app = renderHook(useWorkspaceFlow, { initialProps: input });
   await wait(0);
   expect(reads()).toBe(1);
-  await wait(DAILY_FLOW_CLOCK_MAX_WAIT_MS - 1_000);
+  const turn = resolveNextDayStart(new Date(start), getCurrentReviewSchedulerSettings().newDayStartsAtHour).getTime();
+  await wait(turn - Date.parse(start) - 1_000);
   expect(reads()).toBe(1);
-  await wait(1_000);
+  await wait(1_100);
+  expect(reads()).toBe(2);
+  app.unmount();
+});
+
+it('reads the time once on each return to the window', async () => {
+  serveFlow(at(0), at(72 * 60 * MINUTE));
+  const app = renderHook(useWorkspaceFlow, { initialProps: input });
+  await wait(2_000);
+  await act(async () => {
+    window.dispatchEvent(new Event('focus'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    await vi.advanceTimersByTimeAsync(0);
+  });
   expect(reads()).toBe(2);
   app.unmount();
 });

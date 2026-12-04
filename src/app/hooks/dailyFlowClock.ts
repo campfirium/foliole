@@ -1,10 +1,8 @@
+import { resolveNextDayStart } from '../../../lib/core/review/reviewDayBoundary';
+import { getCurrentReviewSchedulerSettings, subscribeReviewDayBoundary } from '../../features/settings/model/reviewSchedulerSettings';
 import { getDemoRuntimeNowIso, subscribeDemoRuntimeState } from '../../shared/platform/runtime/demoRuntime';
+import { subscribeRuntimeStateChanged } from '../../shared/platform/runtimeStateEvents';
 
-/**
- * The longest the clock waits when no view named a change: readiness a view could not predict, and a wall
- * clock moved by hand, still appear within this time.
- */
-export const DAILY_FLOW_CLOCK_MAX_WAIT_MS = 10 * 60_000;
 const MIN_WAIT_MS = 1_000;
 // A row is doable at its due instant; waking just after it keeps the next read from seeing it as still early.
 const DUE_MARGIN_MS = 50;
@@ -15,7 +13,6 @@ const listeners = new Set<Listener>();
 let nowIso: string | null = null;
 let advancedAtMs = 0;
 let wakeAtMs: number | null = null;
-let dueAtMs = 0;
 let timer: ReturnType<typeof setTimeout> | null = null;
 let releaseRuntime: (() => void) | null = null;
 
@@ -32,11 +29,11 @@ function schedule() {
   timer = null;
   if (!listeners.size) return;
   const clockMs = Date.parse(clockNow());
-  const target = wakeAtMs !== null && wakeAtMs > clockMs ? wakeAtMs + DUE_MARGIN_MS : clockMs + DAILY_FLOW_CLOCK_MAX_WAIT_MS;
+  // Flow days turn at the learning-day hour, not at midnight; a view may also name an earlier instant.
+  const dayEndMs = resolveNextDayStart(new Date(clockMs), getCurrentReviewSchedulerSettings().newDayStartsAtHour).getTime();
+  const target = wakeAtMs !== null && wakeAtMs > clockMs ? Math.min(wakeAtMs, dayEndMs) : dayEndMs;
   const elapsed = Date.now() - advancedAtMs;
-  const delay = Math.min(DAILY_FLOW_CLOCK_MAX_WAIT_MS, Math.max(MIN_WAIT_MS, target - clockMs - elapsed));
-  dueAtMs = Date.now() + delay;
-  timer = setTimeout(advance, delay);
+  timer = setTimeout(advance, Math.max(MIN_WAIT_MS, target + DUE_MARGIN_MS - clockMs - elapsed));
 }
 
 function advance() {
@@ -47,9 +44,12 @@ function advance() {
   listeners.forEach(listener => listener());
 }
 
-// Timers can stop while the machine sleeps; returning to the window catches up a wake that is already due.
+// Timers can stop while the machine sleeps and the wall clock can be moved, so coming back always reads the time
+// again. One return raises both focus and visibility; the second is dropped.
 function catchUp() {
-  if (timer !== null && Date.now() >= dueAtMs) advance();
+  const since = Date.now() - advancedAtMs;
+  if (since >= 0 && since < MIN_WAIT_MS) return;
+  advance();
 }
 
 function onVisibility() {
@@ -65,10 +65,14 @@ export function subscribeDailyFlowClock(listener: Listener) {
   if (listeners.size === 1) {
     clockNow();
     const releaseDemo = subscribeDemoRuntimeState(advance);
+    const releaseDayHour = subscribeReviewDayBoundary(advance);
+    const releaseResume = subscribeRuntimeStateChanged('system-resumed', catchUp);
     window.addEventListener('focus', catchUp);
     document.addEventListener('visibilitychange', onVisibility);
     releaseRuntime = () => {
       releaseDemo();
+      releaseDayHour();
+      releaseResume();
       window.removeEventListener('focus', catchUp);
       document.removeEventListener('visibilitychange', onVisibility);
     };

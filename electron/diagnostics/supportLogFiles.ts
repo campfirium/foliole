@@ -45,7 +45,8 @@ export class SupportLogFiles {
   constructor(
     private readonly root: () => string,
     private readonly budget = capacityBytes,
-    private readonly now = Date.now
+    private readonly now = Date.now,
+    private readonly onEnded: () => void = () => undefined
   ) {}
 
   private enqueue<T>(run: () => Promise<T>): Promise<T> {
@@ -94,6 +95,15 @@ export class SupportLogFiles {
       }).catch(() => undefined);
     }, Math.max(0, startedAt + durationMs - this.now()));
     this.deadlineTimer.unref?.();
+  }
+
+  /** A timer does not advance while the machine sleeps, so aim the deadline again from the wall clock. */
+  rearm() {
+    return this.enqueue(async () => {
+      if (!this.active) return;
+      clearTimeout(this.deadlineTimer);
+      this.scheduleDeadline(this.active.startedAt);
+    });
   }
 
   private async restore() {
@@ -163,8 +173,12 @@ export class SupportLogFiles {
     const text = JSON.stringify({ event: 'recording.ended', at: new Date(this.now()).toISOString(), reason }) + '\n';
     this.active = null;
     clearTimeout(this.deadlineTimer);
-    await removeSupportLogSession(this.root());
-    await appendExisting(active.filePath, text);
+    try {
+      await removeSupportLogSession(this.root());
+      await appendExisting(active.filePath, text);
+    } finally {
+      this.onEnded();
+    }
   }
 
   stop() {
@@ -193,6 +207,7 @@ export class SupportLogFiles {
         this.active = null;
         clearTimeout(this.deadlineTimer);
         await removeSupportLogSession(this.root()).catch(() => undefined);
+        this.onEnded();
         throw error;
       }
     });

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { writeDevRestartDeliveryMarker } from './devRestartDelivery.js';
 import {
   createNodeFileSystem,
+  createRecheckingCheck,
   isMissingFileError,
   type RestartIntentFileSystem
 } from './devRestartIntentSupport.js';
@@ -177,22 +178,17 @@ export function installDevRestartIntentWatcher(options: {
 
   const rootDir = (env.FOLIOLE_RESTART_INTENT_ROOT ?? options.cwd ?? process.cwd()).trim();
   const intentPath = resolveDevRestartIntentPath(rootDir);
-  const fileSystem = options.fileSystem ?? createNodeFileSystem();
   const logger = options.logger ?? console;
+  const fileSystem = options.fileSystem ?? createNodeFileSystem(logger);
   let consumedNonce = 0;
-  let restartInFlight = false;
   let relaunchRequested = false;
 
-  const checkNow = () => {
-    if (restartInFlight) {
-      return;
-    }
+  const { checkNow, close } = createRecheckingCheck(() => {
     const content = readDevRestartIntent(fileSystem, intentPath, logger);
     if (content === null) {
-      return;
+      return null;
     }
-    restartInFlight = true;
-    void consumeDevRestartIntent({
+    return consumeDevRestartIntent({
       app: options.app,
       content,
       consumedNonce,
@@ -205,21 +201,17 @@ export function installDevRestartIntentWatcher(options: {
     }).then((next) => {
       consumedNonce = next.consumedNonce;
       relaunchRequested = next.relaunchRequested;
-      restartInFlight = false;
-    }).catch(() => {
-      restartInFlight = false;
     });
-  };
+  });
 
   fileSystem.watchIntentFile(intentPath, checkNow);
-  const pollInterval = setInterval(checkNow, 1000);
   logger.info('[electron-main] watching dev restart intent', { intentPath, rootDir });
   checkNow();
 
   return {
     checkNow,
     close() {
-      clearInterval(pollInterval);
+      close();
       fileSystem.unwatchIntentFile(intentPath, checkNow);
     },
     intentPath

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 
 import type { ForegroundTimeHistory } from '../../../../lib/platform/nativeForegroundTimeContract';
+import { createCoalescedRefresh } from '../../../shared/lib/coalescedRefresh';
 import { readNativeAppActiveState, subscribeNativeAppBackground, subscribeNativeAppForeground } from '../../../shared/platform/appLifecycle';
 import { isNativeCompanionRuntime } from '../../../shared/platform/companionBootstrap';
+import { subscribeForegroundTimeChanges } from '../../../shared/platform/desktop/foregroundTimeChanges';
 import { loadForegroundTimeHistoryFromRuntime } from '../../../shared/platform/desktop/foregroundTimeRuntimeRepository';
 
 export function useForegroundTimeHistory(fromDay: string, toDay: string, today: string) {
@@ -12,18 +14,23 @@ export function useForegroundTimeHistory(fromDay: string, toDay: string, today: 
   useEffect(() => {
     let disposed = false;
     setHistory(null);
-    const load = () => {
-      void loadForegroundTimeHistoryFromRuntime({ fromDay, toDay }).then((value) => {
-        if (!disposed) { setHistory(value); setFailed(false); }
-      }, () => { if (!disposed) setFailed(true); });
-    };
-    load();
-    let timer: number | null = null;
-    const unsubscribes: (() => void)[] = [];
-    const setActive = (active: boolean) => {
+    const load = createCoalescedRefresh(async () => {
       if (disposed) return;
-      if (timer !== null) window.clearInterval(timer);
-      timer = active ? window.setInterval(load, 60_000) : null;
+      try {
+        const value = await loadForegroundTimeHistoryFromRuntime({ fromDay, toDay });
+        if (!disposed) { setHistory(value); setFailed(false); }
+      } catch {
+        if (!disposed) setFailed(true);
+      }
+    });
+    let active = false;
+    // An inactive window reads again when it comes back, so changes are ignored until then.
+    const unsubscribeChanges = subscribeForegroundTimeChanges(() => { if (active) load(); });
+    load();
+    const unsubscribes: (() => void)[] = [unsubscribeChanges];
+    const setActive = (next: boolean) => {
+      if (disposed) return;
+      active = next;
       if (active) load();
     };
     const focus = () => setActive(true);
@@ -41,7 +48,6 @@ export function useForegroundTimeHistory(fromDay: string, toDay: string, today: 
     }
     return () => {
       disposed = true;
-      if (timer !== null) window.clearInterval(timer);
       unsubscribes.forEach((unsubscribe) => unsubscribe());
       window.removeEventListener('focus', focus);
       window.removeEventListener('blur', blur);

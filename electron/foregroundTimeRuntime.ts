@@ -8,6 +8,7 @@ import { runDesktopDatabaseWrite } from './database/desktopDatabaseWriteQueue.js
 import { registerDesktopForegroundTimeMaintenance } from './database/foregroundTimeMaintenance.js';
 import { readDesktopForegroundSource, saveDesktopForegroundSnapshot } from './database/foregroundTimePersistence.js';
 import { appendMainProcessDiagnosticLog } from './diagnostics/mainProcessDiagnostics.js';
+import { notifyRuntimeStateChanged } from './ipc/runtimeStateChangedEvents.js';
 import { loadReviewSchedulerSettings, subscribeReviewDayBoundary } from './reviewSchedulerSettings.js';
 
 let connection: DatabaseConnection | null = null;
@@ -32,9 +33,14 @@ function save() {
   recording.setActive(active, dayBoundaryHour);
   saveDesktopForegroundSnapshot(connection, { sourceId: recording.sourceId, buckets: recording.checkpoint() });
   failure = null;
+  notifyRuntimeStateChanged('foreground-time');
 }
 
-function report(error: unknown) { failure = error; appendMainProcessDiagnosticLog('foreground_time_save_failed', { error }); }
+function report(error: unknown) {
+  failure = error;
+  appendMainProcessDiagnosticLog('foreground_time_save_failed', { error });
+  notifyRuntimeStateChanged('foreground-time');
+}
 
 function queueSave() {
   const expected = connection;
@@ -76,8 +82,9 @@ export function startDesktopForegroundTime() {
     app.on('browser-window-blur', () => { queueMicrotask(update); });
     powerMonitor.on('lock-screen', () => { locked = true; update(); });
     powerMonitor.on('suspend', () => { suspended = true; update(); });
-    powerMonitor.on('unlock-screen', () => { locked = false; update(); });
-    powerMonitor.on('resume', () => { suspended = false; update(); });
+    // Renderer timers stall while the machine sleeps, and a visible window gets no focus event on wake.
+    powerMonitor.on('unlock-screen', () => { locked = false; update(); notifyRuntimeStateChanged('system-resumed'); });
+    powerMonitor.on('resume', () => { suspended = false; update(); notifyRuntimeStateChanged('system-resumed'); });
     registerDatabaseConnectionCleanup(() => {
       if (recording?.maintaining) { connection = null; return; }
       active = false;
@@ -100,6 +107,7 @@ function beginMaintenance() {
   const snapshot = recording.beginMaintenance();
   try { saveDesktopForegroundSnapshot(connection, snapshot); }
   catch (error) { recording.cancelMaintenance(); report(error); throw error; }
+  notifyRuntimeStateChanged('foreground-time');
 }
 
 function finishMaintenance() {

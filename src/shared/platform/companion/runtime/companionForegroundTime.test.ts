@@ -17,6 +17,7 @@ vi.mock('../../appLifecycle', () => ({
 import type { CompanionWriterOptions } from './capacitorCompanionDatabaseOwner';
 import { CompanionDatabaseCommits } from './companionDatabaseCommits';
 import { companionForegroundTimeSnapshot, flushCompanionForegroundTime, startCompanionForegroundTime, stopCompanionForegroundTime } from './companionForegroundTime';
+import { subscribeCompanionForegroundTimeChanged } from './companionForegroundTimeChanges';
 
 let db: Database.Database;
 function owner() {
@@ -48,6 +49,17 @@ it('records passive mobile foreground reading, ignores duplicate resume and stop
   expect(db.prepare('SELECT state_seq FROM sync_object_state').get()).toEqual(seq);
   lifecycle.foreground(); await vi.advanceTimersByTimeAsync(5_000);
   await stopCompanionForegroundTime(); expect(total()).toEqual({ total: 70_000 });
+});
+
+it('announces saved time so open statistics need no refresh timer', async () => {
+  const changed = vi.fn();
+  const unsubscribe = subscribeCompanionForegroundTimeChanged(changed);
+  await startCompanionForegroundTime(owner());
+  await vi.advanceTimersByTimeAsync(0); changed.mockClear();
+  await vi.advanceTimersByTimeAsync(59_000); expect(changed).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(1_000); await flushCompanionForegroundTime();
+  expect(changed).toHaveBeenCalled();
+  unsubscribe();
 });
 
 it('starts inactive without counting the time before the App resumes', async () => {

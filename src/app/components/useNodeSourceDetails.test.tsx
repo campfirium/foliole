@@ -14,6 +14,11 @@ vi.mock('../../shared/platform/nodeSourceRuntimeRepository', () => ({
   loadRuntimeNodeSourceDetails
 }));
 
+const runtime = vi.hoisted(() => ({ emit: () => {} }));
+vi.mock('../../shared/platform/runtimeStateEvents', () => ({
+  subscribeRuntimeStateChanged: (_topic: string, listener: () => void) => { runtime.emit = listener; return () => {}; }
+}));
+
 function createDeferred<T>() {
   let resolve: (value: T) => void = () => undefined;
   const promise = new Promise<T>((nextResolve) => {
@@ -124,4 +129,28 @@ it('refreshes node source details after a readwise original file is loaded', asy
 
   await waitFor(() => expect(result.current.value).toEqual(refreshedDetails));
   expect(loadRuntimeNodeSourceDetails).toHaveBeenCalledTimes(2);
+});
+
+it('re-reads an unsettled PDF index only on change events, one read at a time', async () => {
+  const details = createPdfDetails('node-index');
+  const pending = { ...details, importSource: { ...details.importSource!, pdfIndexStatus: 'pending' as const } };
+  const ready = { ...details, importSource: { ...details.importSource!, pdfIndexStatus: 'ready' as const } };
+  vi.useFakeTimers();
+  loadRuntimeNodeSourceDetails.mockResolvedValue(pending);
+  const { result, unmount } = renderHook(() => useNodeSourceDetails('node-index'));
+  await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+  expect(loadRuntimeNodeSourceDetails).toHaveBeenCalledTimes(1);
+
+  const slow = createDeferred<RuntimeNodeSourceDetails>();
+  loadRuntimeNodeSourceDetails.mockImplementationOnce(() => slow.promise).mockResolvedValue(ready);
+  act(() => { runtime.emit(); runtime.emit(); runtime.emit(); });
+  expect(loadRuntimeNodeSourceDetails).toHaveBeenCalledTimes(2);
+  await act(async () => { slow.resolve(pending); });
+  expect(loadRuntimeNodeSourceDetails).toHaveBeenCalledTimes(3);
+  expect(result.current.value).toEqual(ready);
+
+  await act(async () => { runtime.emit(); });
+  expect(loadRuntimeNodeSourceDetails).toHaveBeenCalledTimes(3);
+  unmount();
+  vi.useRealTimers();
 });

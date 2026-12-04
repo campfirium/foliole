@@ -6,6 +6,7 @@ import { getCurrentReviewSchedulerSettings, subscribeReviewDayBoundary } from '.
 import { readNativeAppActiveState, subscribeNativeAppBackground, subscribeNativeAppForeground } from '../../appLifecycle';
 
 import type { CapacitorCompanionDatabaseOwner } from './capacitorCompanionDatabaseOwner';
+import { publishCompanionForegroundTimeChanged } from './companionForegroundTimeChanges';
 import { iosCompanionContentHash, iosCompanionHostName, markIosCompanionMutation } from './iosCompanionMutationState';
 
 type ForegroundTimeOwner = Pick<CapacitorCompanionDatabaseOwner, 'runWriter' | 'foregroundTimeOwnerId'>;
@@ -44,7 +45,8 @@ function persistSnapshot(state: Recording, snapshot: ReturnType<ForegroundTimeRe
       hostName: await iosCompanionHostName(tx), objectType: 'foreground_source',
       objectId: record.id, contentHash: record.hash, updatedAt: record.updatedAt })
   }), { kind: 'usage' }));
-  state.tail = request.then(() => { lastFailure = null; }, (error: unknown) => { lastFailure = error; });
+  state.tail = request.then(() => { lastFailure = null; }, (error: unknown) => { lastFailure = error; })
+    .then(publishCompanionForegroundTimeChanged);
   return request;
 }
 

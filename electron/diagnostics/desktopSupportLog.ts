@@ -1,15 +1,25 @@
 import path from 'node:path';
 
-import { app, shell } from 'electron';
+import { app, powerMonitor, shell } from 'electron';
 
 import { readSupportRecordingEntry } from '../../lib/platform/supportRecordingEntry.js';
+import { notifyRuntimeStateChanged } from '../ipc/runtimeStateChangedEvents.js';
 
 import { copyDiagnosticReport, formatRecord } from './diagnosticBundle.js';
 import { SupportLogFiles } from './supportLogFiles.js';
 
-const files = new SupportLogFiles(() => path.join(app.getPath('userData'), 'logs', 'support-recordings'));
+const files = new SupportLogFiles(() => path.join(app.getPath('userData'), 'logs', 'support-recordings'),
+  undefined, undefined, () => notifyRuntimeStateChanged('support-log'));
+let watchingResume = false;
+
+function watchSystemResume() {
+  if (watchingResume) return;
+  watchingResume = true;
+  powerMonitor.on('resume', () => { if (files.recording) void files.rearm().catch(() => undefined); });
+}
 
 export async function runDesktopSupportLogAction(action: unknown, startedAt?: unknown, input?: unknown) {
+  watchSystemResume();
   switch (action) {
     case 'record': {
       const entry = readSupportRecordingEntry(input);

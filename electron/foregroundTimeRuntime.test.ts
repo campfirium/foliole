@@ -22,6 +22,9 @@ vi.mock('./database/foregroundTimeOwner.js', () => ({ loadDesktopForegroundOwner
 vi.mock('./reviewSchedulerSettings.js', () => ({ loadReviewSchedulerSettings: () => ({ newDayStartsAtHour: native.hour }), subscribeReviewDayBoundary: () => () => {} }));
 vi.mock('./diagnostics/mainProcessDiagnostics.js', () => ({ appendMainProcessDiagnosticLog: vi.fn() }));
 
+const notify = vi.hoisted(() => vi.fn());
+vi.mock('./ipc/runtimeStateChangedEvents.js', () => ({ notifyRuntimeStateChanged: notify }));
+
 let sqlite: Database.Database;
 beforeEach(() => {
   vi.resetModules(); native.app.clear(); native.power.clear(); native.cleanup = []; native.ready = []; native.focused = true;
@@ -38,8 +41,12 @@ function total() { return sqlite.prepare('SELECT COALESCE(SUM(duration_ms), 0) t
 
 it('saves once per foreground minute and stops periodic writes when focus leaves', async () => {
   const runtime = await import('./foregroundTimeRuntime.js'); runtime.startDesktopForegroundTime();
+  notify.mockClear();
   await vi.advanceTimersByTimeAsync(59_000); expect(total()).toEqual({ total: 0 });
+  expect(notify).not.toHaveBeenCalled();
   await vi.advanceTimersByTimeAsync(1_000); expect(total()).toEqual({ total: 60_000 });
+  expect(notify.mock.calls).toEqual([['foreground-time']]);
+  emit(native.power, 'resume'); expect(notify).toHaveBeenCalledWith('system-resumed');
   await vi.advanceTimersByTimeAsync(5_000); native.focused = false; emit(native.app, 'browser-window-blur');
   await vi.advanceTimersByTimeAsync(0); expect(total()).toEqual({ total: 65_000 });
   const sequence = sqlite.prepare('SELECT state_seq FROM sync_object_state').get();

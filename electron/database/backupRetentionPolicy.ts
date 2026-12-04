@@ -50,6 +50,19 @@ export function frequencyBucketKey(date: Date, tier: NativeBackupRetentionTier) 
   return `${tier}:${bucketStart(date, tier)}`;
 }
 
+/** First instant of the bucket following the one frequencyBucketKey assigns to `date`. */
+export function nextFrequencyBucketStart(date: Date, tier: NativeBackupRetentionTier) {
+  const next = new Date(bucketStart(date, tier));
+  if (tier === 'hourly') {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours() + 1).getTime();
+  }
+  if (tier === 'daily') next.setDate(next.getDate() + 1);
+  else if (tier === 'weekly') next.setDate(next.getDate() + 7);
+  else next.setMonth(next.getMonth() + 1);
+  next.setHours(0, 0, 0, 0);
+  return next.getTime();
+}
+
 export function selectOrdinaryRestorePoints(
   entries: ApplicationDatabaseBackupEntry[],
   settings: NativeBackupSettings

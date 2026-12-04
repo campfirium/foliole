@@ -1,3 +1,5 @@
+import { notifyRuntimeStateChanged } from '../ipc/runtimeStateChangedEvents.js';
+
 type DatabaseReadinessState = 'failed' | 'pending' | 'ready';
 
 let readinessState: DatabaseReadinessState = 'ready';
@@ -21,9 +23,12 @@ export function beginDatabaseStartup() {
     rejectPendingReady = reject;
   });
   pendingReady.catch(() => undefined);
+  notifyRuntimeStateChanged('database-upgrade');
 }
 
 export function markDatabaseReady() {
+  // Sent after this call returns, so a reader sees the new readiness on every path below.
+  notifyRuntimeStateChanged('database-upgrade');
   if (readinessState !== 'pending') {
     readinessState = 'ready';
     failedError = null;
@@ -37,6 +42,7 @@ export function markDatabaseReady() {
 }
 
 export function markDatabaseStartupFailed(error: unknown) {
+  notifyRuntimeStateChanged('database-upgrade');
   const startupError = toStartupError(error);
   failedError = startupError;
   if (readinessState !== 'pending') {

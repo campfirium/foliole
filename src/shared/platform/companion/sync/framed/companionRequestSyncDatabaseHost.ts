@@ -4,6 +4,7 @@ import { runCompanionSyncWriterTask } from '../../../companionSyncWriterQueue.js
 import { registerCompanionSyncAppliedRefresh, updateCommittedCompanionWorkspace } from '../../companionWorkspaceSnapshotStore.js';
 import { getCompanionReadingScope } from '../../reading/companionReadingScope.js';
 import { refreshCompanionDailyFlowAfterSync } from '../../runtime/companionDailyFlow.js';
+import { publishCompanionForegroundTimeChanged } from '../../runtime/companionForegroundTimeChanges.js';
 import { companionFramedFileOwner } from '../../runtime/companionFramedPayloadBudget.js';
 import { getIosCompanionDatabaseOwner } from '../../runtime/iosCompanionDatabaseBootstrap.js';
 import { iosCompanionHostName } from '../../runtime/iosCompanionMutationState.js';
@@ -42,6 +43,7 @@ export async function currentCompanionRequestSyncDatabaseHost(
       if (session !== getCompanionReadingScope()) return;
       registerCompanionSyncAppliedRefresh(object.workspaceScope);
       if (object.objectType === 'node_reading_resume') publishCompanionReadingResumeApplied(object.globalId);
+      if (object.objectType === 'foreground_source') publishCompanionForegroundTimeChanged();
       await objectApplied?.(object);
     },
     objectOptions: async db => ({ hostName: await iosCompanionHostName(db) }),

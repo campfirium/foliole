@@ -1,16 +1,20 @@
 // @vitest-environment node
 import './pdfIndexingTestSupport.js';
 
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 import { openDatabaseConnection } from './connection.js';
 import { enqueuePdfAttachmentIndexing } from './pdfIndexing.js';
 import { deferred, drainAttempts, extraction, holdOwner, pageText, pauseExtraction, pdfBytes, pdfId, readOriginalPdf, seedPriorText, status, tasks } from './pdfIndexingTestSupport.js';
 
+const notify = vi.hoisted(() => vi.fn());
+vi.mock('../ipc/runtimeStateChangedEvents.js', () => ({ notifyRuntimeStateChanged: notify }));
+
 it('indexes a real mounted PDF through the production scheduler', async () => {
   expect(openDatabaseConnection().driver.queryOne("SELECT name FROM sqlite_master WHERE name = 'attachments'")).toBeUndefined();
   enqueuePdfAttachmentIndexing(pdfId);
   await tasks[0];
+  expect(notify).toHaveBeenCalledWith('pdf-index');
   expect(status()).toEqual({ status: 'ready', attempt: 1, error: null });
   expect(pageText().length).toBeGreaterThan(0);
   expect(readOriginalPdf()).toEqual(pdfBytes);

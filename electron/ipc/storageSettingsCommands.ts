@@ -2,6 +2,7 @@ import { shell, type BrowserWindow } from 'electron';
 
 import { LIBRARY_PATH_LOCATIONS } from '../../lib/platform/libraryPaths.js';
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
+import { requestAutomaticBackupReconcile } from '../automaticBackupScheduler.js';
 import { loadBackupSettings, saveBackupSettings } from '../database/backupSettings.js';
 import { loadFolderListSortMemory, saveFolderListSortMemory } from '../database/folderListSortMemory.js';
 import { loadReadwiseHostAssignment } from '../database/readwiseHostAssignment.js';
@@ -101,6 +102,8 @@ async function handleLibraryPathUpdateCommand(args: Record<string, unknown>) {
     path: asNullableString(args.path, 'path')
   });
   if (location === 'library_home') {
+    // Moving or adopting a library does not pass through database initialization.
+    requestAutomaticBackupReconcile();
     void refreshAfterLibraryHomeChange();
     return result;
   }
@@ -189,6 +192,12 @@ async function handleSearchAliasCommand(command: string) {
   return searchAliasMirrorStatus();
 }
 
+function saveBackupSettingsAndReschedule(args: Record<string, unknown>) {
+  const saved = saveBackupSettings(readSettingsObject(args.settings));
+  requestAutomaticBackupReconcile();
+  return saved;
+}
+
 export async function handleSettingsStorageCommand(
   command: string,
   args: Record<string, unknown>,
@@ -240,8 +249,7 @@ export async function handleSettingsStorageCommand(
   if (command === NATIVE_COMMANDS.updateLibraryPathSetting) {
     return handleLibraryPathUpdateCommand(args);
   }
-  if (command === NATIVE_COMMANDS.saveBackupSettings)
-    return saveBackupSettings(readSettingsObject(args.settings));
+  if (command === NATIVE_COMMANDS.saveBackupSettings) return saveBackupSettingsAndReschedule(args);
   if (command === NATIVE_COMMANDS.saveImportManagerSettings)
     return saveImportManagerSettingsAndPublish(args.settings);
   if (command === NATIVE_COMMANDS.loadReviewSchedulerSettings) return loadReviewSchedulerSettings();

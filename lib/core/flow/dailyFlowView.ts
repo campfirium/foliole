@@ -4,6 +4,7 @@ import type { DbPort } from '../sync/dbPort.js';
 
 import { cycleScanFilter, deriveCycleReadiness } from './cycleFlowReadiness.js';
 import { cycleReadyNodeIds } from './cycleFlowSelection.js';
+import type { CycleStoredRow } from './cycleFlowTypes.js';
 import type { DailyFlowLearningSnapshot, DailyFlowSettings } from './dailyFlowContract.js';
 import { dailyFlowSettingsForInstant, isFlowWindowUnexpired } from './dailyFlowDayWindow.js';
 import { flowDay } from './dailyFlowPlanning.js';
@@ -24,6 +25,13 @@ function nextFlowChangeAt(now: string, settings: DailyFlowSettings, snapshot?: D
   if (snapshot) for (const readiness of deriveCycleReadiness(snapshot, ids, now, settings).values()) {
     if (readiness.ready_at_ms !== null && readiness.ready_at_ms < next) next = readiness.ready_at_ms;
   }
+  return new Date(next).toISOString();
+}
+
+function earlierMemberDue(nextChangeAt: string, now: string, rows: readonly CycleStoredRow[]) {
+  const nowMs = Date.parse(now);
+  const next = rows.reduce((earliest, row) => typeof row.ready_at_ms === 'number' && row.ready_at_ms > nowMs
+    ? Math.min(earliest, row.ready_at_ms) : earliest, Date.parse(nextChangeAt));
   return new Date(next).toISOString();
 }
 
@@ -79,9 +87,9 @@ async function readDiveView(store: DailyFlowStore, stored: CycleStored, args: Da
       canContinueReading: false };
   }
   const revisit = new Set(dive.revisitIds);
-  const rows = members.length ? (await store.readRows(members)).filter(row => row.active &&
-    row.order_key <= dive.limit && (row.order_key > dive.position || revisit.has(row.node_id)))
-    .sort((a, b) => a.order_key - b.order_key) : [];
+  const memberRows = members.length ? (await store.readRows(members)).filter(row => row.active) : [];
+  const rows = memberRows.filter(row => row.order_key <= dive.limit && (row.order_key > dive.position || revisit.has(row.node_id)))
+    .sort((a, b) => a.order_key - b.order_key);
   // Due members come first and are not held to the segment's range.
   const due = members.length && store.timedRows
     ? (await store.timedRows(cycleScanFilter('recommended', args.now), members.length, members)).map(row => row.node_id) : [];
@@ -97,6 +105,8 @@ async function readDiveView(store: DailyFlowStore, stored: CycleStored, args: Da
   return { status: 'ready', scope: settings.scope ?? '', dayKey: stored.day_key, revision: stored.revision,
     now: args.now, mode, currentNodeId: current, nodeIds, complete: args.includeEntries,
     modeAvailability: { recommended: available('recommended'), 'review-first': available('review-first'),
-      'reading-only': available('reading-only') }, nextChangeAt: nextFlowChangeAt(args.now, settings, snapshot, scopedIds),
+      'reading-only': available('reading-only') },
+    // A member behind the segment is served once due, so its stored instant must wake the view too.
+    nextChangeAt: earlierMemberDue(nextFlowChangeAt(args.now, settings, snapshot, scopedIds), args.now, memberRows),
     canContinueReading: false };
 }

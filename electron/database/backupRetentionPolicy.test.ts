@@ -5,7 +5,7 @@ import { expect, it } from 'vitest';
 import type { NativeBackupSettings } from '../../lib/platform/nativeUtilityContract.js';
 
 import type { ApplicationDatabaseBackupEntry } from './backupCatalog.js';
-import { frequencyBucketKey, selectOrdinaryRestorePoints } from './backupRetentionPolicy.js';
+import { frequencyBucketKey, nextFrequencyBucketStart, selectOrdinaryRestorePoints } from './backupRetentionPolicy.js';
 
 const settings = {
   backup_dir: '',
@@ -89,4 +89,17 @@ it('separates local day and month boundaries', () => {
   expect(frequencyBucketKey(new Date(2026, 5, 30, 23, 59), 'monthly')).not.toBe(
     frequencyBucketKey(new Date(2026, 6, 1, 0, 1), 'monthly')
   );
+});
+
+it.each(['hourly', 'daily', 'weekly', 'monthly'] as const)('names the first instant of the next %s bucket', (tier) => {
+  // Includes year, month and spring/autumn clock-change neighbourhoods.
+  for (const [month, day] of [[0, 15], [1, 28], [2, 8], [2, 28], [9, 24], [10, 1], [11, 31]]) {
+    const date = new Date(2026, month!, day!, 23, 30);
+    const next = nextFrequencyBucketStart(date, tier);
+    const key = frequencyBucketKey(date, tier);
+
+    expect(next).toBeGreaterThan(date.getTime());
+    expect(frequencyBucketKey(new Date(next - 1), tier)).toBe(key);
+    expect(frequencyBucketKey(new Date(next), tier)).not.toBe(key);
+  }
 });

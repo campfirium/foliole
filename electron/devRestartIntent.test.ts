@@ -171,6 +171,26 @@ describe('installDevRestartIntentWatcher', () => {
   });
 });
 
+describe('restart intents arriving during a restart', () => {
+  it('checks again once the in-flight restart settles', async () => {
+    process.env.FOLIOLE_DEV_SHELL_RESTART_REQUEST_FILE = path.join(createTempDir(), 'shell-restart.json');
+    const harness = createWatcherHarness({
+      env: {
+        FOLIOLE_DEV_SHELL_RESTART_REQUEST_FILE: process.env.FOLIOLE_DEV_SHELL_RESTART_REQUEST_FILE,
+        FOLIOLE_DISABLE_IN_APP_RELAUNCH: '1'
+      }
+    });
+
+    harness.setIntentContent(createIntentContent());
+    harness.triggerChange();
+    harness.setIntentContent(createIntentContent({ nonce: 8 }));
+    harness.triggerChange();
+
+    await vi.waitFor(() => expect(harness.writeDeliveryFile).toHaveBeenCalledTimes(2));
+    harness.watcher?.close();
+  });
+});
+
 describe('shell-managed dev restarts', () => {
   it('consumes restart intents without in-app relaunch when the dev shell owns restarts', async () => {
     const requestFile = path.join(createTempDir(), 'shell-restart.json');

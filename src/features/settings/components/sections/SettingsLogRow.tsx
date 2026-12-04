@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 
+import { createCoalescedRefresh } from '../../../../shared/lib/coalescedRefresh';
 import { useTranslation } from '../../../../shared/localization/LocalizationProvider';
-import { runDesktopSupportLogAction, type NativeSupportLogAction, type NativeSupportLogState } from '../../../../shared/platform/supportLog/desktopSupportLog';
+import { runDesktopSupportLogAction, subscribeDesktopSupportLogChanged, type NativeSupportLogAction, type NativeSupportLogState } from '../../../../shared/platform/supportLog/desktopSupportLog';
 import {
   AppTooltip, AppTooltipContent, AppTooltipTrigger, SettingsButton, SettingsControlSlot, SettingsRow
 } from '../../../../shared/ui';
@@ -22,6 +23,15 @@ function useSupportLogControls() {
 
   useEffect(() => {
     let mounted = true;
+    const refresh = createCoalescedRefresh(async () => {
+      try {
+        const next = await runDesktopSupportLogAction('status');
+        if (mounted) setState(next);
+      } catch {
+        if (mounted) setFailed(true);
+      }
+    });
+    const unsubscribe = subscribeDesktopSupportLogChanged(refresh);
     void runDesktopSupportLogAction('status').then(next => {
       if (mounted) setState(next);
     }).catch(() => {
@@ -29,28 +39,18 @@ function useSupportLogControls() {
     }).finally(() => {
       if (mounted) setBusy(false);
     });
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+      unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
-    if (!recording || busy) return;
-    let mounted = true;
-    let checking = false;
-    const timer = setInterval(() => {
-      setNow(Date.now());
-      if (checking) return;
-      checking = true;
-      void runDesktopSupportLogAction('status').then(next => {
-        if (mounted && next.phase !== 'recording') setState(next);
-      }).catch(() => {
-        if (mounted) setFailed(true);
-      }).finally(() => { checking = false; });
-    }, 1000);
-    return () => {
-      mounted = false;
-      clearInterval(timer);
-    };
-  }, [recording, busy]);
+    if (!recording) return;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [recording]);
 
   async function handleAction(request: NativeSupportLogAction) {
     setFailed(false);

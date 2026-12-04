@@ -113,3 +113,23 @@ it('prunes only managed files by age and capacity and keeps the active file', as
   expect(content).toContain('"reason":"capacity"');
   expect(Buffer.byteLength(content)).toBeLessThanOrEqual(1024);
 });
+
+it('reports the end of a recording once and aims the deadline again from the wall clock', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    let time = now;
+    const ended = vi.fn();
+    const files = new SupportLogFiles(() => directory, undefined, () => time, ended);
+    await files.start(async () => 'context');
+    // The machine slept past the deadline: the wall clock moved, the timer did not.
+    time += 6 * 60_000;
+    expect(ended).not.toHaveBeenCalled();
+    await files.rearm();
+    expect(ended).toHaveBeenCalledTimes(1);
+    await files.start(async () => 'context');
+    await files.stop();
+    expect(ended).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.useRealTimers();
+  }
+});

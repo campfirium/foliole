@@ -9,7 +9,7 @@ import {
   reportRuntimeBridgeReady,
   resolveRuntimeAppPaths
 } from './shared/platform/bridge';
-import { loadDatabaseUpgradeStatus } from './shared/platform/desktop/databaseUpgradeRuntime';
+import { loadDatabaseUpgradeStatus, subscribeDatabaseUpgradeStatusChanged } from './shared/platform/desktop/databaseUpgradeRuntime';
 import { installDesktopDebugProbe } from './shared/platform/desktopDebugProbe';
 import { installRendererLongTaskLog } from './shared/platform/diagnostics/rendererLongTaskLog';
 import { installRendererErrorDiagnostics } from './shared/platform/rendererErrorDiagnostics';
@@ -225,7 +225,7 @@ installRendererErrorDiagnostics();
 installRendererLongTaskLog();
 if (!renderStartupViewIfRequested()) {
   if (isRuntimeInvokeAvailable()) {
-    stopStartupLoading = watchStartupDatabaseUpgrade(loadDatabaseUpgradeStatus);
+    stopStartupLoading = watchStartupDatabaseUpgrade(loadDatabaseUpgradeStatus, subscribeDatabaseUpgradeStatusChanged);
     void runDesktopSupportLogAction('status').catch(() => undefined);
   }
   bootstrapApp({

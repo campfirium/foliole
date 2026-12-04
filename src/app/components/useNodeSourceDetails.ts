@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { createCoalescedRefresh } from '../../shared/lib/coalescedRefresh';
 import { loadRuntimeNodeSourceDetails, type RuntimeNodeSourceDetails } from '../../shared/platform/nodeSourceRuntimeRepository';
 import { updateSourceDetailsCacheStats } from '../../shared/platform/performanceDiagnosticsProbe';
+import { subscribeRuntimeStateChanged } from '../../shared/platform/runtimeStateEvents';
 
 import {
   READWISE_ORIGINAL_FILE_LOADED_EVENT,
@@ -19,9 +21,8 @@ const DEFAULT_STATE: NodeSourceDetailsState = {
   isLoading: false,
   value: null
 };
-const REFRESH_INTERVAL_MS = 2000;
 
-function shouldPollPdfIndexStatus(value: RuntimeNodeSourceDetails | null) {
+function isPdfIndexUnsettled(value: RuntimeNodeSourceDetails | null) {
   const status = value?.importSource?.pdfIndexStatus;
   return status === 'pending' || status === 'indexing';
 }
@@ -60,7 +61,7 @@ export function useNodeSourceDetails(nodeId: string | null) {
     }
 
     let isDisposed = false;
-    let refreshTimer: number | null = null;
+    let latest: RuntimeNodeSourceDetails | null | undefined;
     const hasCachedValue = Object.prototype.hasOwnProperty.call(cacheRef.current, nodeId);
     const cachedValue = hasCachedValue ? cacheRef.current[nodeId] ?? null : null;
     updateSourceDetailsCacheStats({
@@ -69,36 +70,32 @@ export function useNodeSourceDetails(nodeId: string | null) {
     });
     setState({ errorMessage: '', isLoading: !hasCachedValue, value: cachedValue });
 
-    const refresh = () =>
-      loadRuntimeNodeSourceDetails(nodeId)
-        .then((value) => {
-          if (isDisposed) {
-            return;
-          }
-          cacheRef.current[nodeId] = value;
-          updateSourceDetailsCacheStats({
-            entries: Object.keys(cacheRef.current).length,
-            hit: true
-          });
-          setState({ errorMessage: '', isLoading: false, value });
-          if (shouldPollPdfIndexStatus(value)) {
-            refreshTimer = window.setTimeout(refresh, REFRESH_INTERVAL_MS);
-          }
-        })
-        .catch(() => {
-          if (isDisposed) {
-            return;
-          }
-          setState({ errorMessage: 'Source details could not be loaded.', isLoading: false, value: cachedValue });
+    const refresh = createCoalescedRefresh(async () => {
+      if (isDisposed) return;
+      try {
+        const value = await loadRuntimeNodeSourceDetails(nodeId);
+        if (isDisposed) return;
+        latest = value;
+        cacheRef.current[nodeId] = value;
+        updateSourceDetailsCacheStats({
+          entries: Object.keys(cacheRef.current).length,
+          hit: true
         });
-
-    void refresh();
+        setState({ errorMessage: '', isLoading: false, value });
+      } catch {
+        if (isDisposed) return;
+        setState({ errorMessage: 'Source details could not be loaded.', isLoading: false, value: cachedValue });
+      }
+    });
+    // Until the first answer arrives, an index change may already be missing from it.
+    const unsubscribe = subscribeRuntimeStateChanged('pdf-index', () => {
+      if (latest === undefined || isPdfIndexUnsettled(latest)) refresh();
+    });
+    refresh();
 
     return () => {
       isDisposed = true;
-      if (refreshTimer !== null) {
-        window.clearTimeout(refreshTimer);
-      }
+      unsubscribe();
     };
   }, [nodeId, refreshKey]);
 

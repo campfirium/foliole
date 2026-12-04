@@ -32,6 +32,7 @@ function createWatcherState() {
     hasWindow: true,
     intentContent: null as string | null,
     onChange: null as (() => void) | null,
+    onWindowLoaded: null as (() => void) | null,
     writeDeliveryFile: vi.fn(),
     unwatchPath: '',
     watchedPath: ''
@@ -87,7 +88,13 @@ function createWatcherHarness() {
             }
           ]
         : [],
-    logger: { error, info }
+    logger: { error, info },
+    onWindowLoaded: (listener) => {
+      state.onWindowLoaded = listener;
+      return () => {
+        state.onWindowLoaded = null;
+      };
+    }
   });
 
   return {
@@ -104,6 +111,9 @@ function createWatcherHarness() {
     },
     triggerChange() {
       state.onChange?.();
+    },
+    finishWindowLoad() {
+      state.onWindowLoaded?.();
     },
     unwatchPath: () => state.unwatchPath,
     watchedPath: () => state.watchedPath,
@@ -192,7 +202,7 @@ describe('installDevRendererReloadIntentWatcher', () => {
     expect(harness.reloadIgnoringCache).not.toHaveBeenCalled();
 
     harness.setHasWindow(true);
-    harness.triggerChange();
+    harness.finishWindowLoad();
 
     expect(harness.reloadIgnoringCache).toHaveBeenCalledTimes(1);
     expect(harness.writeDeliveryFile).toHaveBeenCalledTimes(1);

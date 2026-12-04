@@ -2,11 +2,17 @@ import { NATIVE_COMMANDS } from '../../../../lib/platform/nativeCommands';
 import type { NativeSupportLogAction, NativeSupportLogState } from '../../../../lib/platform/nativeUtilityContract';
 import type { SupportRecordingEntry } from '../../../../lib/platform/supportRecordingEntry';
 import { getRuntimeInvoke } from '../runtimeInvoke';
+import { subscribeRuntimeStateChanged } from '../runtimeStateEvents';
 
 export type { NativeSupportLogAction, NativeSupportLogState };
 
 let recordingStartedAt: number | undefined;
 const recordingListeners = new Set<() => void>();
+
+/** The host reports a recording that ended on its own: deadline, capacity or a write failure. */
+export function subscribeDesktopSupportLogChanged(listener: () => void) {
+  return subscribeRuntimeStateChanged('support-log', listener);
+}
 
 export function subscribeDesktopSupportRecording(listener: () => void) {
   recordingListeners.add(listener);

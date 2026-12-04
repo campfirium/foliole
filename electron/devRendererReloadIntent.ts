@@ -1,5 +1,12 @@
-import fs from 'node:fs';
 import path from 'node:path';
+
+import { app, type BrowserWindow } from 'electron';
+
+import {
+  createNodeFileSystem,
+  isMissingFileError,
+  type RestartIntentFileSystem as RendererReloadFileSystem
+} from './devRestartIntentSupport.js';
 
 export const DEV_RENDERER_RELOAD_INTENT_FILE = '.tmp/desktop-runtime/.windows-dev-renderer-reload-intent.json';
 export const DEV_RENDERER_RELOAD_INTENT_KIND = 'foliole.electron.dev.renderer-reload-intent.v1';
@@ -23,14 +30,6 @@ interface RendererReloadWindow {
   };
 }
 
-interface RendererReloadFileSystem {
-  deleteIntentFile(filePath: string): void;
-  readIntentFile(filePath: string): string;
-  unwatchIntentFile(filePath: string, listener: () => void): void;
-  watchIntentFile(filePath: string, listener: () => void): void;
-  writeDeliveryFile(filePath: string, content: string): void;
-}
-
 interface RendererReloadLogger {
   error(message: string, meta?: unknown): void;
   info(message: string, meta?: unknown): void;
@@ -42,28 +41,16 @@ export interface DevRendererReloadIntentWatcher {
   intentPath: string;
 }
 
-function createNodeFileSystem(): RendererReloadFileSystem {
-  return {
-    deleteIntentFile(filePath) {
-      fs.unlinkSync(filePath);
-    },
-    readIntentFile(filePath) {
-      return fs.readFileSync(filePath, 'utf8');
-    },
-    unwatchIntentFile(filePath, listener) {
-      fs.unwatchFile(filePath, listener);
-    },
-    watchIntentFile(filePath, listener) {
-      fs.watchFile(filePath, { interval: 250 }, listener);
-    },
-    writeDeliveryFile(filePath, content) {
-      fs.writeFileSync(filePath, content, 'utf8');
-    }
+/** An intent stays pending while no window exists, so every finished load checks again. */
+function subscribeWindowLoaded(listener: () => void) {
+  const onCreated = (_event: unknown, window: BrowserWindow) => {
+    window.webContents.on('did-finish-load', listener);
   };
-}
-
-function isMissingFileError(error: unknown) {
-  return Boolean(error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT');
+  // `app` is absent when this module runs outside the Electron main process.
+  app?.on('browser-window-created', onCreated);
+  return () => {
+    app?.removeListener('browser-window-created', onCreated);
+  };
 }
 
 function isDevRendererReloadIntentEnabled(env: NodeJS.ProcessEnv = process.env) {
@@ -220,6 +207,7 @@ export function installDevRendererReloadIntentWatcher(options: {
   fileSystem?: RendererReloadFileSystem;
   getWindows: () => RendererReloadWindow[];
   logger?: RendererReloadLogger;
+  onWindowLoaded?: (listener: () => void) => () => void;
 }): DevRendererReloadIntentWatcher | null {
   const env = options.env ?? process.env;
   if (!isDevRendererReloadIntentEnabled(env)) {
@@ -228,8 +216,8 @@ export function installDevRendererReloadIntentWatcher(options: {
 
   const rootDir = (env.FOLIOLE_RENDERER_RELOAD_INTENT_ROOT ?? env.FOLIOLE_RESTART_INTENT_ROOT ?? options.cwd ?? process.cwd()).trim();
   const intentPath = resolveDevRendererReloadIntentPath(rootDir);
-  const fileSystem = options.fileSystem ?? createNodeFileSystem();
   const logger = options.logger ?? console;
+  const fileSystem = options.fileSystem ?? createNodeFileSystem(logger);
   let consumedNonce = 0;
 
   const checkNow = () => {
@@ -248,14 +236,14 @@ export function installDevRendererReloadIntentWatcher(options: {
   };
 
   fileSystem.watchIntentFile(intentPath, checkNow);
-  const pollInterval = setInterval(checkNow, 1000);
+  const unsubscribeWindowLoaded = (options.onWindowLoaded ?? subscribeWindowLoaded)(checkNow);
   logger.info('[electron-main] watching dev renderer reload intent', { intentPath, rootDir });
   checkNow();
 
   return {
     checkNow,
     close() {
-      clearInterval(pollInterval);
+      unsubscribeWindowLoaded();
       fileSystem.unwatchIntentFile(intentPath, checkNow);
     },
     intentPath

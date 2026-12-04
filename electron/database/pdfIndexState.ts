@@ -1,4 +1,5 @@
 import { parseCanonicalAttachmentStorageKey } from '../../lib/platform/attachmentResource.js';
+import { notifyRuntimeStateChanged } from '../ipc/runtimeStateChangedEvents.js';
 
 import { openDatabaseConnection } from './connection.js';
 
@@ -31,6 +32,7 @@ export function updatePdfIndexStatus(input: {
        status = excluded.status, indexed_at = excluded.indexed_at, error = excluded.error, version = 1`,
     [input.attachmentId, input.status, input.indexedAt, input.error]
   );
+  notifyRuntimeStateChanged('pdf-index');
 }
 
 export function beginPdfIndexAttempt(attachmentId: string) {
@@ -38,6 +40,7 @@ export function beginPdfIndexAttempt(attachmentId: string) {
     `UPDATE pdf_index_state SET status = 'indexing', attempt = COALESCE(attempt, 0) + 1,
       error = NULL, version = 1 WHERE attachment_id = ?`, [attachmentId]
   );
+  notifyRuntimeStateChanged('pdf-index');
 }
 
 export function resetPdfIndexState(attachmentId: string) {

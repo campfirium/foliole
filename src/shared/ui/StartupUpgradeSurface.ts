@@ -2,27 +2,29 @@ import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 
 import type { NativeDatabaseUpgradeStatus } from '../../../lib/platform/nativeDatabaseUpgradeContract';
+import { createCoalescedRefresh } from '../lib/coalescedRefresh';
 import { getStoredAppLocale } from '../localization/appLanguage';
 import { translate, type TranslationKey } from '../localization/translations';
 
 import { StartupLoadingSurface } from './StartupLoadingSurface';
-
-const POLL_INTERVAL_MS = 500;
 
 function t(key: TranslationKey) {
   return translate(getStoredAppLocale(), key);
 }
 
 /** Shares quiet, spinner and detailed waiting phases with companion startup. */
-export function watchStartupDatabaseUpgrade(loadStatus: () => Promise<NativeDatabaseUpgradeStatus>) {
+export function watchStartupDatabaseUpgrade(
+  loadStatus: () => Promise<NativeDatabaseUpgradeStatus>,
+  subscribeChanges: (listener: () => void) => () => void
+) {
   const startedAt = Date.now();
   let overlay: HTMLElement | null = null;
   let root: Root | null = null;
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let unsubscribe: (() => void) | undefined;
   let disposed = false;
   const dispose = () => {
     disposed = true;
-    globalThis.clearTimeout(timer);
+    unsubscribe?.();
     root?.unmount();
     overlay?.remove();
   };
@@ -46,7 +48,8 @@ export function watchStartupDatabaseUpgrade(loadStatus: () => Promise<NativeData
       } : {})
     }));
   };
-  const poll = async () => {
+  const check = createCoalescedRefresh(async () => {
+    if (disposed) return;
     const status = await loadStatus().catch(() => ({ state: 'ready' as const }));
     if (disposed) return;
     if (status.state === 'ready') {
@@ -54,8 +57,9 @@ export function watchStartupDatabaseUpgrade(loadStatus: () => Promise<NativeData
       return;
     }
     show(status);
-    timer = globalThis.setTimeout(() => void poll(), POLL_INTERVAL_MS);
-  };
-  void poll();
+  });
+  // Subscribe first, so a change between the first answer and the subscription cannot be missed.
+  unsubscribe = subscribeChanges(check);
+  check();
   return dispose;
 }
