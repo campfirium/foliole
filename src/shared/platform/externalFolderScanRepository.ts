@@ -44,6 +44,11 @@ function readScans() {
   return scans;
 }
 
+/** Reports scan changes without rerendering the caller. */
+export function subscribeRuntimeExternalFolderScans(listener: (current: RuntimeExternalFolderScans) => void) {
+  return subscribe(() => listener(scans));
+}
+
 /** Folder scans worth showing, keyed by folder id. */
 export function useRuntimeExternalFolderScans() {
   return useSyncExternalStore(subscribe, readScans, readScans);

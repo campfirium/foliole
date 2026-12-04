@@ -129,6 +129,30 @@ it('reloads cached external entries when a folder index update arrives', async (
   });
 });
 
+it('keeps the listed entries on screen while a changed folder is read again', async () => {
+  let release: (entries: unknown[]) => void = () => undefined;
+  let browseLoadCount = 0;
+  const invoke = vi.fn(async (command: string) => {
+    if (command === NATIVE_COMMANDS.loadExternalSearchFolders) return [createNativeFolder()];
+    if (command === NATIVE_COMMANDS.rebuildExternalSearchIndex) {
+      return [{ ...createNativeFolder(), indexed_at: '2026-04-21T00:01:00.000Z' }];
+    }
+    if (command !== NATIVE_COMMANDS.loadExternalSearchBrowseEntries) return null;
+    browseLoadCount += 1;
+    return browseLoadCount === 1 ? [createNativeEntry()] : new Promise((resolve) => { release = resolve; });
+  });
+  window.electronAPI = { invoke } as unknown as ElectronAPI;
+  const { result } = renderHook(() => useExternalLibraryView());
+  await waitFor(() => expect(result.current.entriesByFolderId['folder-ext']).toHaveLength(1));
+
+  await act(async () => { await rebuildRuntimeExternalSearchIndex('folder-ext'); });
+  await waitFor(() => expect(browseLoadCount).toBe(2));
+  expect(result.current.entriesByFolderId['folder-ext']).toHaveLength(1);
+
+  await act(async () => { release([createNativeEntry(), { ...createNativeEntry(), relative_path: 'b.md' }]); });
+  await waitFor(() => expect(result.current.entriesByFolderId['folder-ext']).toHaveLength(2));
+});
+
 it('shows Readwise-managed external folders after a runtime refresh', async () => {
   let folders = [createNativeFolder()];
   const invoke = vi.fn(async (command: string) => {

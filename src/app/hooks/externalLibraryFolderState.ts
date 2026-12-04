@@ -20,7 +20,8 @@ export function retainEntriesForCurrentFolders(
       return;
     }
     const previousFolder = previousById.get(folder.id);
-    if (previousFolder && isExternalFolderEntryCacheCurrent(previousFolder, folder)) {
+    // A changed folder keeps its list until the reload arrives, so the open selection stays put.
+    if (previousFolder && previousFolder.folderPath === folder.folderPath) {
       next[folder.id] = cachedEntries;
     } else {
       changed = true;
@@ -32,6 +33,16 @@ export function retainEntriesForCurrentFolders(
   }
 
   return changed ? next : current;
+}
+
+export function listChangedExternalFolderIds(previousFolders: ExternalLibraryFolder[], nextFolders: ExternalLibraryFolder[]) {
+  const previousById = new Map(previousFolders.map((folder) => [folder.id, folder]));
+  return nextFolders
+    .filter((folder) => {
+      const previousFolder = previousById.get(folder.id);
+      return previousFolder?.folderPath === folder.folderPath && !isExternalFolderEntryCacheCurrent(previousFolder, folder);
+    })
+    .map((folder) => folder.id);
 }
 
 export function resolveExternalSelectionAfterFoldersChanged(
@@ -53,7 +64,6 @@ function isExternalFolderEntryCacheCurrent(
 ) {
   return (
     previousFolder.documentCount === nextFolder.documentCount &&
-    previousFolder.folderPath === nextFolder.folderPath &&
     previousFolder.indexedAt === nextFolder.indexedAt &&
     previousFolder.status === nextFolder.status
   );
