@@ -7,6 +7,8 @@ import type {
 interface DirectoryPathRecord {
   childPaths: string[];
   directDocumentCount: number;
+  /** Documents in this directory and everything below it. */
+  documentCount: number;
 }
 
 interface DirectoryNodeBuilders {
@@ -25,12 +27,16 @@ export function buildExternalLibraryDirectoryNodes(
   const visiblePaths = collectCompactDirectoryPaths(records, builders);
   const visiblePathSet = new Set(visiblePaths);
   const nodes = visiblePaths.map((directoryPath) =>
-    buildDirectoryNode(folder, directoryPath, entries, resolveVisibleParentDirectoryPath(directoryPath, visiblePathSet), builders)
+    buildDirectoryNode(
+      folder,
+      directoryPath,
+      records.get(directoryPath)?.documentCount ?? 0,
+      resolveVisibleParentDirectoryPath(directoryPath, visiblePathSet),
+      builders
+    )
   );
-  return nodes.map((node) => ({
-    ...node,
-    hasChildren: nodes.some((candidate) => candidate.parentDirectoryPath === node.directoryPath)
-  }));
+  const parentPaths = new Set(nodes.map((node) => node.parentDirectoryPath));
+  return nodes.map((node) => ({ ...node, hasChildren: parentPaths.has(node.directoryPath) }));
 }
 
 function collectDirectoryRecords(entries: ExternalLibraryBrowseEntry[], builders: DirectoryNodeBuilders) {
@@ -38,7 +44,7 @@ function collectDirectoryRecords(entries: ExternalLibraryBrowseEntry[], builders
   const ensureRecord = (path: string) => {
     const current = records.get(path);
     if (current) return current;
-    const next = { childPaths: [], directDocumentCount: 0 };
+    const next = { childPaths: [], directDocumentCount: 0, documentCount: 0 };
     records.set(path, next);
     return next;
   };
@@ -48,7 +54,7 @@ function collectDirectoryRecords(entries: ExternalLibraryBrowseEntry[], builders
     segments.forEach((segment) => {
       const parentPath = currentPath;
       currentPath = currentPath ? `${currentPath}/${segment}` : segment;
-      ensureRecord(currentPath);
+      ensureRecord(currentPath).documentCount += 1;
       if (!parentPath) return;
       const parentRecord = ensureRecord(parentPath);
       if (!parentRecord.childPaths.includes(currentPath)) parentRecord.childPaths.push(currentPath);
@@ -95,15 +101,11 @@ function compareDirectoryPath(left: string, right: string, builders: DirectoryNo
 function buildDirectoryNode(
   folder: ExternalLibraryFolder,
   directoryPath: string,
-  entries: ExternalLibraryBrowseEntry[],
+  documentCount: number,
   visibleParentDirectoryPath: string | null,
   builders: DirectoryNodeBuilders
 ) {
   const normalizedDirectoryPath = builders.normalizeDirectoryPath(directoryPath);
-  const documentCount = entries.filter((entry) => {
-    const entryDirectoryPath = builders.resolveEntryDirectoryPath(entry.relativePath);
-    return entryDirectoryPath === normalizedDirectoryPath || entryDirectoryPath.startsWith(`${normalizedDirectoryPath}/`);
-  }).length;
   return {
     directoryPath: normalizedDirectoryPath,
     documentCount,

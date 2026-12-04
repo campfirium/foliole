@@ -40,17 +40,22 @@ export function buildFolderRowId(folderId: string) {
   return folderId;
 }
 
+function indexDirectoryParents(nodes: ExternalLibraryDirectoryNode[]) {
+  return new Map(nodes.map((node) => [node.directoryPath, node.parentDirectoryPath]));
+}
+
 function buildVisibleDirectoryNodes(
   folderId: string,
   nodes: ExternalLibraryDirectoryNode[],
   collapsedIds: Set<string>
 ) {
+  const parentByPath = indexDirectoryParents(nodes);
   return nodes.filter((node) => {
     if (collapsedIds.has(buildFolderRowId(folderId))) return false;
     let currentParent = node.parentDirectoryPath;
     while (currentParent) {
       if (collapsedIds.has(buildDirectoryRowId(folderId, currentParent))) return false;
-      currentParent = nodes.find((candidate) => candidate.directoryPath === currentParent)?.parentDirectoryPath ?? null;
+      currentParent = parentByPath.get(currentParent) ?? null;
     }
     return true;
   });
@@ -58,12 +63,12 @@ function buildVisibleDirectoryNodes(
 
 function buildDirectoryTreeRow(
   node: ExternalLibraryDirectoryNode,
-  nodes: ExternalLibraryDirectoryNode[],
+  parentByPath: ReadonlyMap<string, string | null>,
   depthOffset: number,
   selection: ExternalLibrarySelection
 ): ExternalTreeRowRecord {
   return {
-    depth: resolveVisibleDirectoryDepth(node, nodes) + depthOffset,
+    depth: resolveVisibleDirectoryDepth(node, parentByPath) + depthOffset,
     hasChildren: node.hasChildren,
     id: buildDirectoryRowId(node.folderId, node.directoryPath),
     isSelected: selection.kind === 'directory' && selection.folderId === node.folderId && selection.directoryPath === node.directoryPath,
@@ -86,12 +91,12 @@ function resolveDirectoryRowLabel(node: ExternalLibraryDirectoryNode) {
   return `› ${lastSegment}`;
 }
 
-function resolveVisibleDirectoryDepth(node: ExternalLibraryDirectoryNode, nodes: ExternalLibraryDirectoryNode[]) {
+function resolveVisibleDirectoryDepth(node: ExternalLibraryDirectoryNode, parentByPath: ReadonlyMap<string, string | null>) {
   let depth = 1;
   let parentDirectoryPath = node.parentDirectoryPath;
   while (parentDirectoryPath) {
     depth += 1;
-    parentDirectoryPath = nodes.find((candidate) => candidate.directoryPath === parentDirectoryPath)?.parentDirectoryPath ?? null;
+    parentDirectoryPath = parentByPath.get(parentDirectoryPath) ?? null;
   }
   return depth;
 }
@@ -121,8 +126,9 @@ function buildFolderTreeRows(
     selection: { folderId: folder.id, kind: 'folder' }
   }];
   const visibleDirectoryNodes = buildVisibleDirectoryNodes(folder.id, browseState.directoryNodes, collapsedIds);
+  const parentByPath = indexDirectoryParents(visibleDirectoryNodes);
   visibleDirectoryNodes.forEach((node) => {
-    rows.push(buildDirectoryTreeRow(node, visibleDirectoryNodes, options.depth, selection));
+    rows.push(buildDirectoryTreeRow(node, parentByPath, options.depth, selection));
   });
   return rows;
 }
