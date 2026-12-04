@@ -111,8 +111,12 @@ function flowHistoryRefreshScope(entry: CompanionWorkspaceHistoryEntry): Workspa
 /**
  * A node history replay changes only the named nodes, their saved related readings and the orders of the parents
  * they leave or enter, so the refresh merges them. An order saved for any other parent needs a complete read.
+ * An entry that names no node (a topic dismissal) changes readings only and refreshes as the action did.
  */
 function nodeHistoryRefreshScope(entry: Extract<CompanionWorkspaceHistoryEntry, { type: 'nodes.change' }>): WorkspaceRefreshScope {
+  if (!entry.changes.length && !entry.orders.length) {
+    return { kind: 'nodes', nodeIds: [], readingNodeIds: entry.relatedReadings.map(reading => reading.nodeId) };
+  }
   const reordered = new Set(entry.changes.flatMap(({ before, after }) => before && before.parentNodeId !== after.parentNodeId
     ? [parentOrderId(before.parentNodeId), parentOrderId(after.parentNodeId)] : []));
   const readingNodeIds = entry.relatedReadings.map(reading => reading.nodeId);

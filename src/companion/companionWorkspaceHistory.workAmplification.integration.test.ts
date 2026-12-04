@@ -13,6 +13,7 @@ import { replayCompanionFlowHistory } from '../shared/platform/companion/runtime
 import { companionFlowHistoryKey, readCompanionFlowHistory } from '../shared/platform/companion/runtime/companionFlowHistoryStore';
 import { loadCompanionHistoryReplayNodes, settleCompanionNodeVersionCollections } from '../shared/platform/companion/runtime/companionNodeHistory';
 import { createSearchLibrary } from '../shared/platform/companion/runtime/companionSearchSnapshot.testSupport';
+import { dismissCompanionTopicBranch } from '../shared/platform/companion/runtime/companionTopicBranchDismiss';
 import { moveCompanionBatch } from '../shared/platform/companion/runtime/companionWorkspaceBatchMove';
 import { mutateCompanionWorkspace } from '../shared/platform/companion/runtime/companionWorkspaceMutations';
 import { writeIosCompanionDatabase } from '../shared/platform/companion/runtime/iosCompanionActiveDatabase';
@@ -93,6 +94,27 @@ async function moveOutOfSequentialReading() {
   await mutateCompanionWorkspace({ type: 'move', nodeId: 'moved', parentNodeId: 'other' });
 }
 
+async function giveTopicReading() {
+  await saveCompanionSyncNodeReadingRecord({ nodeId: 'a', reading: { state: 'active', intervalDurationMs: 1000,
+    intervalGrowthFactor: 2, lastHandledAt: now, nextAt: now, priority: 5, readingPosition: 3, repetitionCount: 1 } });
+  await refreshCompanionWorkspaceAfterMutation(null);
+}
+
+// Trash hides learning records, so a move into it also changes what the projection shows of this topic.
+async function trashTopicWithReading() {
+  await giveTopicReading();
+  await mutateCompanionWorkspace({ type: 'delete', nodeId: 'a' });
+}
+
+async function dismissTopic() {
+  // Only a topic with content can be dismissed.
+  library!.database.prepare("UPDATE nodes SET content = 'Reading content' WHERE id = 'a'").run();
+  await giveTopicReading();
+  await dismissCompanionTopicBranch((await versions(['a']))[0]!);
+  const history = await getIosCompanionDatabaseOwner().read(db => readCompanionFlowHistory(db, key));
+  expect(getWorkspaceHistoryTopEntry(history, 'undo')?.title).toBe('Dismiss Topic');
+}
+
 const CHANGES: Record<string, () => Promise<unknown>> = {
   create: () => mutateCompanionWorkspace({ type: 'create', nodeId: 'new', kind: 'topic', parentNodeId: 'folder', title: 'new' }),
   restore: () => mutateCompanionWorkspace({ type: 'restore', nodeId: 'gone' }),
@@ -100,7 +122,9 @@ const CHANGES: Record<string, () => Promise<unknown>> = {
   'move to Trash': () => mutateCompanionWorkspace({ type: 'delete', nodeId: 'a' }),
   rename: () => mutateCompanionWorkspace({ type: 'rename', nodeId: 'c', title: 'zzz' }),
   'batch move': async () => moveCompanionBatch(await versions(['a', 'b']), 'other'),
-  'move out of Sequential Reading': moveOutOfSequentialReading
+  'move out of Sequential Reading': moveOutOfSequentialReading,
+  'move to Trash of a topic with reading progress': trashTopicWithReading,
+  'topic dismissal': dismissTopic
 };
 
 // Prepares the library so the next replay in `mode` reverses or repeats the change, with the counters cleared.
