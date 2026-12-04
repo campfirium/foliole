@@ -1,6 +1,7 @@
 import { removeExternalSource } from '../../features/settings/components/externalSourceManagement';
 import type { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { reloadExternalLibraryFolders, type ExternalLibraryFolder } from '../../shared/platform/externalLibraryBrowseRepository';
+import { refreshRuntimeExternalSearchFolders } from '../../shared/platform/externalSearchRuntimeRepository';
 import {
   createDraftExternalSourceFolder,
   invalidateExternalSourceSettingsFoldersCache,
@@ -26,6 +27,13 @@ async function reloadAfterChange(fallback: ExternalLibraryFolder[]) {
   return await reloadExternalLibraryFolders() ?? fallback;
 }
 
+// Reading a folder can take long, so it opens right away and fills in as the scan finishes.
+function startExternalFolderScan(folderId: string) {
+  void rebuildExternalSourceSettingsIndex(folderId)
+    .then(() => refreshRuntimeExternalSearchFolders())
+    .catch((error) => showAppRuntimeNotice(getExternalFolderConnectionErrorMessage(error), 'error'));
+}
+
 export async function connectExternalFolder(currentFolders: ExternalLibraryFolder[]): Promise<ExternalFolderConnectionResult | null> {
   const selectedPath = await selectExternalSourceSettingsFolderPath();
   if (!selectedPath) {
@@ -39,8 +47,8 @@ export async function connectExternalFolder(currentFolders: ExternalLibraryFolde
 
   const draft = createDraftExternalSourceFolder(selectedPath);
   const saved = await saveExternalSourceSettingsFolders([...currentFolders, draft]);
-  const rebuilt = await rebuildExternalSourceSettingsIndex(draft.id);
-  const nextFolders = await reloadAfterChange(rebuilt ?? saved ?? [...currentFolders, draft]);
+  const nextFolders = await reloadAfterChange(saved ?? [...currentFolders, draft]);
+  startExternalFolderScan(draft.id);
   const connected = findConnectedFolder(nextFolders, draft);
   return { folderId: connected.id, folders: nextFolders };
 }
@@ -52,8 +60,9 @@ export async function changeExternalFolder(currentFolders: ExternalLibraryFolder
     folder.id === folderId ? { ...folder, folderPath: selectedPath, updatedAt: new Date().toISOString() } : folder
   );
   const saved = await saveExternalSourceSettingsFolders(nextDraftFolders);
-  const rebuilt = await rebuildExternalSourceSettingsIndex(folderId);
-  return reloadAfterChange(rebuilt ?? saved ?? nextDraftFolders);
+  const nextFolders = await reloadAfterChange(saved ?? nextDraftFolders);
+  startExternalFolderScan(folderId);
+  return nextFolders;
 }
 
 export async function rescanExternalFolder(folderId: string) {

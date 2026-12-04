@@ -97,6 +97,8 @@
   "settings.externalSources.updateMirror": "Carpeta de actualización",
   "settings.externalSources.updateMirrorTitle": "Actualizar esta carpeta",
   "settings.externalSources.update": "Actualización",
+  "settings.externalSources.stopUpdate": "Detener",
+  "settings.externalSources.stopUpdateTitle": "Detener la actualización de esta carpeta",
   "settings.externalSources.removeFolder": "Quitar carpeta",
   "settings.externalSources.remote.title": "Otros hosts",
   "settings.externalSources.remote.unknownHost": "Otro host",

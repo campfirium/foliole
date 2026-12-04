@@ -28,6 +28,8 @@
   "desktop.externalLibrary.menu.connectFolder": "Połącz folder",
   "desktop.externalLibrary.menu.changeFolder": "Zmień folder",
   "desktop.externalLibrary.menu.rescan": "Skanuj ponownie",
+  "desktop.externalLibrary.menu.stopScan": "Zatrzymaj skanowanie",
+  "desktop.externalLibrary.scanProgress": "Skanowanie, przetworzono: {count}",
   "desktop.externalLibrary.menu.removeFolder": "Usuń folder",
   "desktop.externalLibrary.contentActions": "Działania dotyczące zawartości folderu zewnętrznego",
   "desktop.externalLibrary.refresh": "Odśwież dokumenty zewnętrzne",

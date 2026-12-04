@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import {
@@ -40,5 +40,27 @@ it('shows the current indexing result when opening settings after a background r
   await waitFor(() => expect(result.current.isLoadingExternalSearchFolders).toBe(false));
   expect(result.current.externalSearchFolders).toMatchObject([
     { status: 'ready', lastError: null, documentCount: 1 }
+  ]);
+});
+
+it('keeps settings usable during a rescan and keeps edits made while it runs', async () => {
+  const folder = createDraftExternalSourceFolder('/library');
+  let finishRescan!: (folders: ExternalSourceSettingsFolder[]) => void;
+  installExternalFolderRuntimeProvider({
+    ...getExternalFolderRuntimeProvider(),
+    loadFolders: async () => [folder],
+    rebuildIndex: () => new Promise((resolve) => { finishRescan = resolve; }),
+    saveFolders: async (folders) => folders
+  });
+  const { result } = renderHook(() => useExternalSearchFolders());
+  await waitFor(() => expect(result.current.isLoadingExternalSearchFolders).toBe(false));
+
+  act(() => result.current.onRebuildExternalSearchIndex(folder.id));
+  expect(result.current.isSavingExternalSearchFolders).toBe(false);
+  act(() => result.current.onUpdateExternalSearchFolder(folder.id, { excludedDirs: ['drafts'] }));
+  await act(async () => finishRescan([{ ...folder, documentCount: 4, status: 'ready' }]));
+
+  expect(result.current.externalSearchFolders).toMatchObject([
+    { documentCount: 4, excludedDirs: ['drafts'], status: 'ready' }
   ]);
 });

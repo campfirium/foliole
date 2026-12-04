@@ -11,3 +11,22 @@ export function serializeEditableExternalFolders(folders: ExternalSourceSettings
     }))
   );
 }
+
+/** Takes over what a scan stores, leaving rows and the fields being edited as they are. */
+export function mergeExternalFolderScanState(
+  current: ExternalSourceSettingsFolder[],
+  latest: ExternalSourceSettingsFolder[]
+) {
+  const byId = new Map(latest.map((folder) => [folder.id, folder]));
+  return current.map((folder) => {
+    const next = byId.get(folder.id);
+    return next ? {
+      ...folder,
+      documentCount: next.documentCount,
+      indexedAt: next.indexedAt,
+      lastError: next.lastError,
+      status: next.status,
+      updatedAt: next.updatedAt
+    } : folder;
+  });
+}

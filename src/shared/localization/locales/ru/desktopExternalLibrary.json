@@ -28,6 +28,8 @@
   "desktop.externalLibrary.menu.connectFolder": "Подключить папку",
   "desktop.externalLibrary.menu.changeFolder": "Изменить папку",
   "desktop.externalLibrary.menu.rescan": "Повторное сканирование",
+  "desktop.externalLibrary.menu.stopScan": "Остановить сканирование",
+  "desktop.externalLibrary.scanProgress": "Сканирование, обработано: {count}",
   "desktop.externalLibrary.menu.removeFolder": "Удалить папку",
   "desktop.externalLibrary.contentActions": "Действия с содержимым внешней папки",
   "desktop.externalLibrary.refresh": "Обновить внешние документы",

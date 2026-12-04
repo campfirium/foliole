@@ -28,6 +28,8 @@
   "desktop.externalLibrary.menu.connectFolder": "Dossier Connecter",
   "desktop.externalLibrary.menu.changeFolder": "Changer de dossier",
   "desktop.externalLibrary.menu.rescan": "Nouvelle analyse",
+  "desktop.externalLibrary.menu.stopScan": "Arrêter l’analyse",
+  "desktop.externalLibrary.scanProgress": "Analyse en cours, {count} traités",
   "desktop.externalLibrary.menu.removeFolder": "Supprimer le dossier",
   "desktop.externalLibrary.contentActions": "Actions sur le contenu du dossier externe",
   "desktop.externalLibrary.refresh": "Actualiser les documents externes",

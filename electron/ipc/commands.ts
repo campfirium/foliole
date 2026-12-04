@@ -150,6 +150,8 @@ const STORAGE_COMMANDS_WITH_INTERNAL_COORDINATION = new Set<string>([
   NATIVE_COMMANDS.rebuildMirrorOutput,
   // Scans outside the connection and takes it once per chunk.
   NATIVE_COMMANDS.rebuildExternalSearchIndex,
+  // Only signals the scan; it must not wait behind it.
+  NATIVE_COMMANDS.cancelExternalSearchScan,
   // Queues each chunk as its own foreground write.
   NATIVE_COMMANDS.deleteNodesPermanently,
   NATIVE_COMMANDS.flushDirtyNodeSyncVersions,

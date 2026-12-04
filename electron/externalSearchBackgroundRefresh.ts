@@ -7,7 +7,6 @@ const PERIODIC_REFRESH_MS = 15 * 60_000;
 interface ExternalSearchBackgroundRefreshController {
   notifyUserActivity(): void;
   pause(): Promise<void>;
-  refreshNow(): void;
   start(): void;
   stop(): void;
 }
@@ -93,12 +92,6 @@ export function createExternalSearchBackgroundRefreshController(args?: ExternalS
         timers.startupTimer = null;
       }
       await runtime.refreshInFlight;
-    },
-    refreshNow() {
-      if (runtime.disposed) {
-        return;
-      }
-      void runRefresh();
     },
     start() {
       if (runtime.disposed || timers.startupTimer || timers.intervalTimer) {

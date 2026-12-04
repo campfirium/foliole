@@ -28,6 +28,8 @@ export const EN_DESKTOP_EXTERNAL_LIBRARY_TRANSLATIONS = {
   'desktop.externalLibrary.menu.connectFolder': 'Connect folder',
   'desktop.externalLibrary.menu.changeFolder': 'Change folder',
   'desktop.externalLibrary.menu.rescan': 'Rescan',
+  'desktop.externalLibrary.menu.stopScan': 'Stop scanning',
+  'desktop.externalLibrary.scanProgress': 'Scanning, {count} processed',
   'desktop.externalLibrary.menu.removeFolder': 'Remove folder',
   'desktop.externalLibrary.contentActions': 'External folder content actions',
   'desktop.externalLibrary.refresh': 'Refresh external documents',

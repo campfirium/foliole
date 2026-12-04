@@ -1,8 +1,9 @@
-import { FileClock, HardDrive } from 'lucide-react';
+import { FileClock, HardDrive, LoaderCircle } from 'lucide-react';
 
 import { getNodeListRowSpacing } from '../../features/nodes/components/nodeListRowSpacingSettings';
 import { NodeTreeRow } from '../../features/nodes/components/NodeTreeRow';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
+import { useRuntimeExternalFolderScans } from '../../shared/platform/externalFolderScanRepository';
 
 import {
   openExternalFolderContextMenu,
@@ -30,6 +31,8 @@ export function ExternalLibraryRow(props: {
   setContextMenu: (menu: ExternalFolderContextMenuState) => void;
 }) {
   const t = useTranslation();
+  const scans = useRuntimeExternalFolderScans();
+  const scan = props.row.selection.kind === 'folder' ? scans.get(props.row.selection.folderId) : undefined;
   return (
     <NodeTreeRow
       depth={props.row.depth}
@@ -39,7 +42,7 @@ export function ExternalLibraryRow(props: {
       isDragDisabled={props.row.secondaryIconKind !== 'external-folder'}
       isDropTarget={props.drag.state?.targetId === props.row.id}
       isSelected={props.row.isSelected}
-      descendantCount={props.row.documentCount ?? 0}
+      descendantCount={scan ? scan.completed : props.row.documentCount ?? 0}
       label={props.row.label}
       nodeId={props.row.id}
       dragDisabledLabel={null}
@@ -48,7 +51,9 @@ export function ExternalLibraryRow(props: {
       secondaryLabel={props.row.secondaryLabel}
       showIcon={false}
       showLeafChevronPlaceholder={false}
-      trailingLabelContent={renderExternalTrailingLabelContent(props.row, t('desktop.externalLibrary.folderIcon'))}
+      trailingLabelContent={scan
+        ? renderScanMarker(t('desktop.externalLibrary.scanProgress', { count: scan.completed }))
+        : renderExternalTrailingLabelContent(props.row, t('desktop.externalLibrary.folderIcon'))}
       {...(props.row.labelTooltipText !== undefined ? { labelTooltipText: props.row.labelTooltipText } : {})}
       {...(props.folderId ? {
         onContextMenu: (_nodeId, event) => openExternalFolderContextMenu(event, props.folderId ?? '', props.setContextMenu)
@@ -61,6 +66,14 @@ export function ExternalLibraryRow(props: {
       onSelect={(nodeId) => openRowSelection(nodeId, props.rows, props.onOpenExternalSelection)}
       onToggleCollapse={props.onToggleCollapse}
     />
+  );
+}
+
+function renderScanMarker(label: string) {
+  return (
+    <span aria-label={label} className="inline-flex size-3.5 items-center justify-center align-middle text-foreground/55" data-external-library-marker="scanning" role="status">
+      <LoaderCircle aria-hidden="true" className="animate-spin" size={14} strokeWidth={1.7} />
+    </span>
   );
 }
 

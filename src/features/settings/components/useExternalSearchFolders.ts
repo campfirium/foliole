@@ -9,13 +9,18 @@ import {
   rebuildExternalSourceSettingsIndex,
   saveExternalSourceSettingsFolders,
   selectExternalSourceSettingsFolderPath,
+  subscribeExternalSourceSettingsFolders,
   type ExternalSourceSettingsFolder,
   type ExternalSourceSettingsFolderPatch
 } from '../../../shared/platform/externalSourceSettingsRepository';
 
 import { reconnectExternalSearchFolder } from './externalSearchFolderReconnect';
-import { serializeEditableExternalFolders } from './externalSearchFolderSerialization';
+import { mergeExternalFolderScanState, serializeEditableExternalFolders } from './externalSearchFolderSerialization';
 import { removeExternalSource } from './externalSourceManagement';
+
+type SetFolders = (
+  value: ExternalSourceSettingsFolder[] | ((current: ExternalSourceSettingsFolder[]) => ExternalSourceSettingsFolder[])
+) => void;
 
 export function useExternalSearchFolders() {
   const t = useTranslation();
@@ -30,6 +35,9 @@ export function useExternalSearchFolders() {
 
   useLoadExternalSearchFolders(loadKey, setError, setFolders, setIsDesktopRuntime, setIsLoading, lastSavedSnapshotRef, t);
   usePersistExternalSearchFolders(folders, isDesktopRuntime, lastSavedSnapshotRef, setError, setFeedback, setFolders, setIsSaving, t);
+  useEffect(() => subscribeExternalSourceSettingsFolders(
+    (latest) => setFolders((current) => mergeExternalFolderScanState(current, latest))
+  ), []);
 
   function updateFolder(folderId: string, update: (current: ExternalSourceSettingsFolder) => ExternalSourceSettingsFolder) {
     setFolders((current) => current.map((folder) => (folder.id === folderId ? update(folder) : folder)));
@@ -49,7 +57,7 @@ export function useExternalSearchFolders() {
       .then((next) => { if (next) setFolders(next); }),
     onReconnectExternalSearchFolder: (folderId: string) => void reconnectExternalSearchFolder(folderId, setFolders, t),
     onRebuildExternalSearchIndex: (folderId?: string) =>
-      void rebuildExternalSearchFolders(folderId, setError, setFeedback, setFolders, setIsSaving, t),
+      void rebuildExternalSearchFolders(folderId, setError, setFeedback, setFolders, t),
     onRemoveExternalSearchFolder: (folderId: string) => {
       const folder = folders.find((item) => item.id === folderId);
       if (folder?.sourceRef) {
@@ -111,7 +119,7 @@ function usePersistExternalSearchFolders(
   lastSavedSnapshotRef: { current: string },
   setError: (value: string | null) => void,
   setFeedback: (value: string | null) => void,
-  setFolders: (value: ExternalSourceSettingsFolder[]) => void,
+  setFolders: SetFolders,
   setIsSaving: (value: boolean) => void,
   t: ReturnType<typeof useTranslation>
 ) {
@@ -175,7 +183,7 @@ async function persistExternalSearchFolders(
   lastSavedSnapshotRef: { current: string },
   setError: (value: string | null) => void,
   setFeedback: (value: string | null) => void,
-  setFolders: (value: ExternalSourceSettingsFolder[]) => void,
+  setFolders: SetFolders,
   setIsSaving: (value: boolean) => void,
   t: ReturnType<typeof useTranslation>
 ) {
@@ -184,14 +192,33 @@ async function persistExternalSearchFolders(
   try {
     const saved = await saveExternalSourceSettingsFolders(folders.filter((folder) => folder.accessMode !== 'remote_mirror'));
     if (saved === null) return;
-    const rebuilt = await rebuildExternalSourceSettingsIndex();
     lastSavedSnapshotRef.current = nextSnapshot;
-    setFolders(rebuilt ?? saved);
+    setFolders(saved);
     setFeedback(t('settings.externalSources.feedback.saved'));
   } catch (nextError) {
     setError(nextError instanceof Error ? nextError.message : t('settings.externalSources.error.save'));
+    return;
   } finally {
     setIsSaving(false);
+  }
+  // Scanning can take long, so the settings stay usable while it runs.
+  await rescanExternalSearchFolders(undefined, setError, setFolders, t('settings.externalSources.error.save'));
+}
+
+async function rescanExternalSearchFolders(
+  folderId: string | undefined,
+  setError: (value: string | null) => void,
+  setFolders: SetFolders,
+  failureMessage: string
+) {
+  try {
+    const rebuilt = await rebuildExternalSourceSettingsIndex(folderId);
+    if (!rebuilt) return false;
+    setFolders((current) => mergeExternalFolderScanState(current, rebuilt));
+    return true;
+  } catch (nextError) {
+    setError(nextError instanceof Error ? nextError.message : failureMessage);
+    return false;
   }
 }
 
@@ -199,21 +226,11 @@ async function rebuildExternalSearchFolders(
   folderId: string | undefined,
   setError: (value: string | null) => void,
   setFeedback: (value: string | null) => void,
-  setFolders: (value: ExternalSourceSettingsFolder[]) => void,
-  setIsSaving: (value: boolean) => void,
+  setFolders: SetFolders,
   t: ReturnType<typeof useTranslation>
 ) {
-  setIsSaving(true);
   setFeedback(null);
   setError(null);
-  try {
-    const rebuilt = await rebuildExternalSourceSettingsIndex(folderId);
-    if (!rebuilt) return;
-    setFolders(rebuilt);
-    setFeedback(folderId ? t('settings.externalSources.feedback.folderMirrorUpdated') : t('settings.externalSources.feedback.allMirrorsUpdated'));
-  } catch (nextError) {
-    setError(nextError instanceof Error ? nextError.message : t('settings.externalSources.error.updateMirror'));
-  } finally {
-    setIsSaving(false);
-  }
+  if (!await rescanExternalSearchFolders(folderId, setError, setFolders, t('settings.externalSources.error.updateMirror'))) return;
+  setFeedback(folderId ? t('settings.externalSources.feedback.folderMirrorUpdated') : t('settings.externalSources.feedback.allMirrorsUpdated'));
 }

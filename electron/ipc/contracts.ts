@@ -4,6 +4,7 @@ import type { NativeInvokeRequest } from '../../lib/platform/nativeContract.js';
 
 export const IPC_ATTACHMENT_RESOURCE_AVAILABLE_EVENT_CHANNEL = 'foliole:attachment-resource-available';
 export const IPC_DATABASE_BACKUPS_CHANGED_EVENT_CHANNEL = 'foliole:database-backups-changed';
+export const IPC_EXTERNAL_FOLDER_SCANS_CHANGED_EVENT_CHANNEL = 'foliole:external-folder-scans-changed';
 export const IPC_RUNTIME_STATE_CHANGED_EVENT_CHANNEL = 'foliole:runtime-state-changed';
 export const IPC_INVOKE_CHANNEL = 'foliole:invoke';
 export const IPC_DIAGNOSTIC_LOG_CHANNEL = 'foliole:diagnostics:log-event';

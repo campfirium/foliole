@@ -23,7 +23,7 @@ vi.mock('./paths.js', () => ({
 }));
 vi.mock('../database/databaseReadiness.js', () => ({ waitForDatabaseReady: vi.fn() }));
 vi.mock('./menu.js', () => ({ syncAppMenuState: vi.fn() }));
-vi.mock('./boot.js', () => ({ appendBootEvent: vi.fn(), bootReport: vi.fn() }));
+vi.mock('./boot.js', () => ({ appendBootEvent: vi.fn(async () => undefined), bootReport: vi.fn() }));
 vi.mock('../externalSearchBackgroundRefreshRuntime.js', () => ({ notifyExternalSearchFoldersChanged: vi.fn() }));
 
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
@@ -69,6 +69,12 @@ function countDocuments() {
   ).get(FOLDER_ID) as { count: number }).count;
 }
 
+function folderStatus() {
+  return (openDatabaseConnection().sqlite.prepare(
+    'SELECT status FROM external_search_folders WHERE id = ?'
+  ).get(FOLDER_ID) as { status: string }).status;
+}
+
 it('serves a folder removal while a manual rescan is still running', async () => {
   let rescanFinished = false;
   const rescan = handleInvokeRequest({
@@ -87,4 +93,15 @@ it('indexes every document of a manual rescan', async () => {
   await handleInvokeRequest({ command: NATIVE_COMMANDS.rebuildExternalSearchIndex, args: { folder_id: FOLDER_ID } });
 
   expect(countDocuments()).toBe(DOCUMENT_COUNT);
+});
+
+it('stops a manual rescan on request and keeps the folder', async () => {
+  const rescan = handleInvokeRequest({
+    command: NATIVE_COMMANDS.rebuildExternalSearchIndex, args: { folder_id: FOLDER_ID }
+  });
+
+  await vi.waitFor(() => expect(folderStatus()).toBe('indexing'), { interval: 1 });
+  await handleInvokeRequest({ command: NATIVE_COMMANDS.cancelExternalSearchScan, args: { folder_id: FOLDER_ID } });
+
+  await expect(rescan).resolves.toMatchObject([{ id: FOLDER_ID, indexed_at: null, status: 'idle' }]);
 });

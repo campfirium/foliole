@@ -3,7 +3,7 @@ import { app, BrowserWindow } from 'electron';
 import { runDesktopDatabaseWrite } from './database/desktopDatabaseWriteQueue.js';
 import { loadExternalSearchFolders } from './database/externalSearchFolders.js';
 import { forgetExpiredDesktopExternalFolders } from './database/syncGroupMemberStateReads.js';
-import { submitDesktopOperation } from './desktopOperations.js';
+import { externalFolderScans } from './externalFolderScanRuntime.js';
 import { createExternalSearchBackgroundRefreshController } from './externalSearchBackgroundRefresh.js';
 
 const externalSearchBackgroundRefresh = createExternalSearchBackgroundRefreshController({
@@ -11,14 +11,7 @@ const externalSearchBackgroundRefresh = createExternalSearchBackgroundRefreshCon
     forgetExpiredDesktopExternalFolders();
     return loadExternalSearchFolders();
   }),
-  rebuild: () =>
-    submitDesktopOperation('external-search-refresh', {
-      failureLabel: '[external-search] background refresh failed',
-      run: (context) =>
-        import('./database/externalSearchCache.js').then((module) =>
-          module.refreshExternalSearchIndexes(undefined, { taskContext: context })
-        )
-    }).promise
+  rebuild: () => externalFolderScans.request({ forceRead: false, manual: false })
 });
 
 export function startExternalSearchBackgroundRefresh() {
@@ -30,8 +23,10 @@ export function notifyExternalSearchUserActivity() {
   externalSearchBackgroundRefresh.notifyUserActivity();
 }
 
+/** Stops scans that no longer match their folder and checks the folders again. */
 export function notifyExternalSearchFoldersChanged() {
-  externalSearchBackgroundRefresh.refreshNow();
+  void externalFolderScans.configurationChanged()
+    .catch((error) => console.error('[external-search] folder scan failed', error));
 }
 
 export function stopExternalSearchBackgroundRefresh() {
@@ -47,4 +42,5 @@ export function notifyExternalSearchSecondInstance() {
 
 export async function pauseExternalSearchBackgroundRefresh() {
   await externalSearchBackgroundRefresh.pause();
+  await externalFolderScans.whenIdle();
 }

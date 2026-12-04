@@ -3,7 +3,12 @@ import { loadLibraryPathSettingsSync } from '../ipc/libraryPaths.js';
 
 import { runWithDatabaseConnectionOwner } from './connection.js';
 import { loadPresentExternalDocumentPaths } from './externalDocuments.js';
-import type { ExternalFolderScanResult, ExternalSearchWorkContext, ScannedDocument } from './externalFolderScan.js';
+import type {
+  ExternalFolderScanObserver,
+  ExternalFolderScanResult,
+  ExternalSearchWorkContext,
+  ScannedDocument
+} from './externalFolderScan.js';
 import { scanExternalFolderOffMainThread } from './externalFolderScanWorkerClient.js';
 import { openExternalSearchCacheDatabase } from './externalSearchCacheDatabase.js';
 import { commitExternalDocumentChunks } from './externalSearchCommitChunks.js';
@@ -22,6 +27,7 @@ interface CachedFolderDocumentRow { absolute_path: string; modified_ms: number; 
 type ExternalSearchRefreshOptions = {
   documentChunkSize?: number;
   forceRead?: boolean;
+  observer?: ExternalFolderScanObserver;
   scanBatchDocumentLimit?: number;
   taskContext?: ExternalSearchWorkContext;
 };
@@ -124,21 +130,30 @@ async function syncExternalSearchFolder(
     })),
     ...(options.scanBatchDocumentLimit === undefined ? {} : { batchDocumentLimit: options.scanBatchDocumentLimit })
   }, {
-    batch: (documents) => commit({ documents, indexedAt }),
-    progress: ({ stage, ...progress }) => options.taskContext?.progress?.({
-      ...progress,
-      message: stage === 'traverse' ? 'scanned external documents' : 'read changed external documents',
-      unit: 'document'
-    })
+    batch: (documents) => {
+      if (documents.length > 0) options.observer?.changed();
+      return commit({ documents, indexedAt });
+    },
+    progress: (report) => {
+      options.observer?.progress(report);
+      const { stage, ...progress } = report;
+      options.taskContext?.progress?.({
+        ...progress,
+        message: stage === 'traverse' ? 'scanned external documents' : 'read changed external documents',
+        unit: 'document'
+      });
+    }
   }, options.taskContext?.signal);
   // Only a scan that listed the whole folder may decide that something is gone.
   const removals = await planFolderRemovals(folder.id, cachedRows, scanned, forceRead);
+  const documentCount = countIndexedDocuments(cachedRows, scanned);
+  const lastError = describeScanFailures(scanned);
+  if (removals.deletedAbsolutePaths.length + removals.deletedRelativePaths.length > 0
+    || documentCount !== folder.document_count || lastError !== folder.last_error) {
+    options.observer?.changed();
+  }
   await commit({ ...removals, indexedAt });
-  return {
-    documentCount: countIndexedDocuments(cachedRows, scanned),
-    indexedAt,
-    lastError: describeScanFailures(scanned)
-  };
+  return { documentCount, indexedAt, lastError };
 }
 
 /** Manual rescan: rereads every file and writes whatever differs from the stored copy. */
@@ -200,6 +215,7 @@ async function runExternalSearchRefresh(folderId: string | undefined, options: E
         status: cancelled ? (folder.status === 'indexing' ? 'idle' : folder.status) : 'error'
       }));
       if (cancelled) throw error;
+      if (folder.status !== 'error') options.observer?.changed();
     }
   }
   return runWithDatabaseConnectionOwner(() => [...loadExternalSearchFolders(), ...loadReadwiseExternalSearchFolders()]);

@@ -28,6 +28,8 @@
   "desktop.externalLibrary.menu.connectFolder": "Conectar pasta",
   "desktop.externalLibrary.menu.changeFolder": "Alterar pasta",
   "desktop.externalLibrary.menu.rescan": "Digitalizar novamente",
+  "desktop.externalLibrary.menu.stopScan": "Parar verificação",
+  "desktop.externalLibrary.scanProgress": "Verificando, {count} processados",
   "desktop.externalLibrary.menu.removeFolder": "Remover pasta",
   "desktop.externalLibrary.contentActions": "Ações de conteúdo de pasta externa",
   "desktop.externalLibrary.refresh": "Atualizar documentos externos",

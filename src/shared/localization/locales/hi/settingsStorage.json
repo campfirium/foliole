@@ -97,6 +97,8 @@
   "settings.externalSources.updateMirror": "फ़ोल्डर अपडेट करें",
   "settings.externalSources.updateMirrorTitle": "यह फ़ोल्डर अपडेट करें",
   "settings.externalSources.update": "अपडेट करें",
+  "settings.externalSources.stopUpdate": "रोकें",
+  "settings.externalSources.stopUpdateTitle": "इस फ़ोल्डर का अपडेट रोकें",
   "settings.externalSources.removeFolder": "फ़ोल्डर हटाएँ",
   "settings.externalSources.disconnect": "कनेक्शन हटाएँ",
   "settings.externalSources.status.disconnected": "कनेक्शन हट गया",

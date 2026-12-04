@@ -97,6 +97,8 @@
   "settings.externalSources.updateMirror": "Atualizar pasta",
   "settings.externalSources.updateMirrorTitle": "Atualizar esta pasta",
   "settings.externalSources.update": "Atualizar",
+  "settings.externalSources.stopUpdate": "Parar",
+  "settings.externalSources.stopUpdateTitle": "Parar a atualização desta pasta",
   "settings.externalSources.removeFolder": "Remover pasta",
   "settings.externalSources.remote.title": "Outros hosts",
   "settings.externalSources.remote.unknownHost": "Outro host",

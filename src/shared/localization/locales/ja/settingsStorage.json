@@ -97,6 +97,8 @@
   "settings.externalSources.updateMirror": "フォルダーを更新します",
   "settings.externalSources.updateMirrorTitle": "このフォルダーを更新します",
   "settings.externalSources.update": "アップデート",
+  "settings.externalSources.stopUpdate": "停止",
+  "settings.externalSources.stopUpdateTitle": "このフォルダの更新を停止",
   "settings.externalSources.removeFolder": "フォルダーを削除します",
   "settings.externalSources.remote.title": "他のホスト",
   "settings.externalSources.remote.unknownHost": "他のホスト",

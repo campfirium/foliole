@@ -4,6 +4,7 @@ import type {
   NativeSourceManagementType
 } from '../../lib/platform/nativeSourceManagementContract.js';
 import { confirmSourceManagement, previewSourceManagement } from '../database/sourceManagement.js';
+import { externalFolderScans } from '../externalFolderScanRuntime.js';
 
 import { asString } from './commandParsers.js';
 
@@ -23,8 +24,16 @@ function input(args: Record<string, unknown>) {
   };
 }
 
+function removeManagedSource(args: Record<string, unknown>) {
+  const result = confirmSourceManagement(input(args));
+  // A removed external folder must not keep being scanned.
+  void externalFolderScans.dropOutdated()
+    .catch((error) => console.error('[external-search] folder scan failed', error));
+  return result;
+}
+
 export function handleSourceManagementCommand(command: string, args: Record<string, unknown>) {
   if (command === NATIVE_COMMANDS.previewSourceManagement) return previewSourceManagement(input(args));
-  if (command === NATIVE_COMMANDS.confirmSourceManagement) return confirmSourceManagement(input(args));
+  if (command === NATIVE_COMMANDS.confirmSourceManagement) return removeManagedSource(args);
   return undefined;
 }

@@ -61,12 +61,12 @@ it('contains a failed folder read and permits a later refresh', async () => {
     .mockRejectedValueOnce(new Error('folder read failed'))
     .mockResolvedValueOnce([{ id: 'folder-1' }]);
   const rebuild = vi.fn().mockResolvedValue(undefined);
-  const controller = createController({ readFolders, rebuild });
+  const controller = createController({ readFolders, rebuild, refreshIntervalMs: 5000 });
   try {
     controller.start();
     await advanceStartupDelay();
     expect(log).toHaveBeenCalledWith('[external-search] background refresh failed', expect.any(Error));
-    controller.refreshNow();
+    await vi.advanceTimersByTimeAsync(5000);
     await vi.waitFor(() => expect(rebuild).toHaveBeenCalledOnce());
   } finally {
     controller.stop();
@@ -106,23 +106,6 @@ it('runs a delayed refresh and avoids overlapping executions', async () => {
   controller.stop();
 });
 
-it('runs an immediate refresh when folders change', async () => {
-  vi.useFakeTimers();
-  const rebuild = vi.fn().mockResolvedValue(undefined);
-  const controller = createController({
-    readFolders: () => [{ id: 'folder-1' }],
-    rebuild,
-    userTriggerMinIntervalMs: 10_000
-  });
-
-  controller.start();
-  controller.refreshNow();
-  await Promise.resolve();
-
-  expect(rebuild).toHaveBeenCalledTimes(1);
-  controller.stop();
-});
-
 it('pauses pending startup refresh and waits for in-flight work', async () => {
   vi.useFakeTimers();
   const rebuildResolvers: Array<() => void> = [];
@@ -134,7 +117,8 @@ it('pauses pending startup refresh and waits for in-flight work', async () => {
   );
   const controller = createController({
     readFolders: () => [{ id: 'folder-1' }],
-    rebuild
+    rebuild,
+    refreshIntervalMs: 5000
   });
 
   controller.start();
@@ -142,8 +126,7 @@ it('pauses pending startup refresh and waits for in-flight work', async () => {
   await advanceStartupDelay();
   expect(rebuild).not.toHaveBeenCalled();
 
-  controller.refreshNow();
-  await Promise.resolve();
+  await vi.advanceTimersByTimeAsync(4000);
   expect(rebuild).toHaveBeenCalledTimes(1);
   const pausePromise = controller.pause();
   let paused = false;

@@ -47,7 +47,7 @@ it('routes known heavy entry points through the registered operation API', async
   const routedFiles = [
     'database/pdfIndexingTaskQueue.ts',
     'database/searchIndexInvalidationScheduler.ts',
-    'externalSearchBackgroundRefreshRuntime.ts',
+    'externalFolderScanRuntime.ts',
     'import/importMonitorTaskScheduler.ts',
     'ipc/searchIndexRebuild.ts',
     'mirror/mirrorSyncScheduler.ts'

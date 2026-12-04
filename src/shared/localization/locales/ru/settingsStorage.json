@@ -97,6 +97,8 @@
   "settings.externalSources.updateMirror": "Обновить папку",
   "settings.externalSources.updateMirrorTitle": "Обновить эту папку",
   "settings.externalSources.update": "Обновить",
+  "settings.externalSources.stopUpdate": "Остановить",
+  "settings.externalSources.stopUpdateTitle": "Остановить обновление этой папки",
   "settings.externalSources.removeFolder": "Удалить папку",
   "settings.externalSources.remote.title": "Другие хосты",
   "settings.externalSources.remote.unknownHost": "Другой хост",

@@ -71,6 +71,12 @@ export interface ExternalFolderScanProgress {
   total?: number;
 }
 
+export interface ExternalFolderScanObserver {
+  /** The scan found something that differs from what is stored. */
+  changed: () => void;
+  progress: (progress: ExternalFolderScanProgress) => void;
+}
+
 export interface ExternalFolderScanHandlers {
   /** The next batch is read only after this one has been handled. */
   batch: (documents: ScannedDocument[]) => Promise<void>;

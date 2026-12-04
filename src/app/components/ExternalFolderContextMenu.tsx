@@ -2,6 +2,10 @@ import type { MouseEvent as ReactMouseEvent } from 'react';
 
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import {
+  cancelRuntimeExternalFolderScan,
+  useRuntimeExternalFolderScans
+} from '../../shared/platform/externalFolderScanRepository';
+import {
   AppSelectionDropdownMenu,
   AppSelectionDropdownMenuItem
 } from '../../shared/ui';
@@ -36,6 +40,7 @@ export function ExternalFolderContextMenu(props: {
   onRescanFolder?: (folderId: string) => void;
 }) {
   const t = useTranslation();
+  const scans = useRuntimeExternalFolderScans();
   if (!props.menu) return null;
   const folderId = props.menu.kind === 'folder' ? props.menu.folderId : null;
   return (
@@ -50,9 +55,15 @@ export function ExternalFolderContextMenu(props: {
           <AppSelectionDropdownMenuItem onClick={() => runMenuAction(() => props.onChangeFolder?.(folderId), props.onClose)}>
             {t('desktop.externalLibrary.menu.changeFolder')}
           </AppSelectionDropdownMenuItem>
-          <AppSelectionDropdownMenuItem onClick={() => runMenuAction(() => props.onRescanFolder?.(folderId), props.onClose)}>
-            {t('desktop.externalLibrary.menu.rescan')}
-          </AppSelectionDropdownMenuItem>
+          {scans.has(folderId) ? (
+            <AppSelectionDropdownMenuItem onClick={() => runMenuAction(() => stopExternalFolderScan(folderId), props.onClose)}>
+              {t('desktop.externalLibrary.menu.stopScan')}
+            </AppSelectionDropdownMenuItem>
+          ) : (
+            <AppSelectionDropdownMenuItem onClick={() => runMenuAction(() => props.onRescanFolder?.(folderId), props.onClose)}>
+              {t('desktop.externalLibrary.menu.rescan')}
+            </AppSelectionDropdownMenuItem>
+          )}
           <AppSelectionDropdownMenuItem onClick={() => runMenuAction(() => props.onRemoveFolder?.(folderId), props.onClose)}>
             {t('desktop.externalLibrary.menu.removeFolder')}
           </AppSelectionDropdownMenuItem>
@@ -69,4 +80,9 @@ export function ExternalFolderContextMenu(props: {
 function runMenuAction(action: (() => void) | undefined, onClose: () => void) {
   onClose();
   action?.();
+}
+
+function stopExternalFolderScan(folderId: string) {
+  void cancelRuntimeExternalFolderScan(folderId)
+    .catch((error) => console.error('Failed to stop the external folder scan', error));
 }

@@ -1,5 +1,6 @@
 export const NATIVE_SOURCE_CONNECTION_COMMANDS = {
   activateReadwiseOnThisHost: 'activate_readwise_on_this_host',
+  cancelExternalSearchScan: 'cancel_external_search_scan',
   connectReadwiseApiFromClipboard: 'connect_readwise_api_from_clipboard',
   confirmSourceManagement: 'confirm_source_management',
   confirmWatchedFolderReconnect: 'confirm_watched_folder_reconnect',

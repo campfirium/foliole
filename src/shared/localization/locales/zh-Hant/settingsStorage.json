@@ -97,6 +97,8 @@
   "settings.externalSources.updateMirror": "更新資料夾",
   "settings.externalSources.updateMirrorTitle": "更新此資料夾",
   "settings.externalSources.update": "更新",
+  "settings.externalSources.stopUpdate": "停止",
+  "settings.externalSources.stopUpdateTitle": "停止更新此資料夾",
   "settings.externalSources.removeFolder": "刪除資料夾",
   "settings.externalSources.remote.title": "其他主機",
   "settings.externalSources.remote.unknownHost": "其他主機",

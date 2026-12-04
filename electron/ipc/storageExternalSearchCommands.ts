@@ -1,11 +1,11 @@
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
 import type { NativeExternalSearchPreview } from '../../lib/platform/nativeStorageContract.js';
+import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { OPENED_EXTERNAL_DOCUMENTS_FOLDER_ID, OPENED_EXTERNAL_DOCUMENTS_FOLDER_PATH } from '../database/externalOpenedDocumentConstants.js';
 import {
   recordOpenedExternalDocument,
   refreshOpenedExternalDocumentRows
 } from '../database/externalOpenedDocuments.js';
-import { rebuildExternalSearchIndexes } from '../database/externalSearchCache.js';
 import { pruneExternalSearchCache } from '../database/externalSearchCacheMaintenance.js';
 import {
   loadExternalSearchBrowseEntries,
@@ -24,12 +24,37 @@ import { loadOpenedFilesFolder } from '../database/openedFiles.js';
 import { loadReadwiseExternalSearchFolders } from '../database/readwiseManagedExternalDocuments.js';
 import { loadReadwiseExternalSearchPreview } from '../database/readwiseManagedExternalDocuments.js';
 import { loadDesktopSyncGroup } from '../database/syncGroupStore.js';
+import { externalFolderScans } from '../externalFolderScanRuntime.js';
 import { notifyExternalSearchFoldersChanged } from '../externalSearchBackgroundRefreshRuntime.js';
 
 import { asNullableString, asString } from './commandParsers.js';
 
-function appendOpenedFilesFolder<T>(folders: T[]) {
-  return [...folders, ...[loadOpenedFilesFolder()].filter((folder) => folder !== null)];
+/** Manual rescan: rereads every file and writes whatever differs from the stored copy. */
+async function rescanExternalFolders(folderId: string | undefined) {
+  await externalFolderScans.request({ folderId, forceRead: true, manual: true });
+  return runWithDatabaseConnectionOwner(() => [
+    ...loadExternalSearchFolders(),
+    ...loadReadwiseExternalSearchFolders(),
+    ...[loadOpenedFilesFolder()].filter((folder) => folder !== null)
+  ]);
+}
+
+function cancelExternalFolderScan(folderId: string) {
+  externalFolderScans.cancel(folderId);
+  return null;
+}
+
+function removeFolder(folderId: string) {
+  removeExternalSearchFolder(folderId);
+  externalFolderScans.cancel(folderId);
+  notifyExternalSearchFoldersChanged();
+  return appendManagedExternalSearchFolders(loadExternalSearchFolders());
+}
+
+function disconnectFolder(folderId: string) {
+  const folders = disconnectExternalSearchFolder(folderId);
+  externalFolderScans.cancel(folderId);
+  return appendManagedExternalSearchFolders(folders);
 }
 
 function appendManagedExternalSearchFolders(savedFolders: ReturnType<typeof loadExternalSearchFolders>) {
@@ -99,12 +124,10 @@ export function handleExternalSearchStorageCommand(command: string, args: Record
     return appendManagedExternalSearchFolders(savedFolders);
   }
   if (command === NATIVE_COMMANDS.removeExternalSearchFolder) {
-    removeExternalSearchFolder(asString(args.folder_id, 'folder_id'));
-    notifyExternalSearchFoldersChanged();
-    return appendManagedExternalSearchFolders(loadExternalSearchFolders());
+    return removeFolder(asString(args.folder_id, 'folder_id'));
   }
   if (command === NATIVE_COMMANDS.disconnectExternalSearchFolder) {
-    return appendManagedExternalSearchFolders(disconnectExternalSearchFolder(asString(args.folder_id, 'folder_id')));
+    return disconnectFolder(asString(args.folder_id, 'folder_id'));
   }
   if (command === NATIVE_COMMANDS.previewExternalSearchFolderReconnect) {
     return previewExternalSearchFolderReconnect(
@@ -119,8 +142,10 @@ export function handleExternalSearchStorageCommand(command: string, args: Record
     return Promise.resolve(result).then(appendManagedExternalSearchFolders);
   }
   if (command === NATIVE_COMMANDS.rebuildExternalSearchIndex) {
-    return rebuildExternalSearchIndexes(asNullableString(args.folder_id, 'folder_id') ?? undefined)
-      .then(appendOpenedFilesFolder);
+    return rescanExternalFolders(asNullableString(args.folder_id, 'folder_id') ?? undefined);
+  }
+  if (command === NATIVE_COMMANDS.cancelExternalSearchScan) {
+    return cancelExternalFolderScan(asString(args.folder_id, 'folder_id'));
   }
   if (command === NATIVE_COMMANDS.loadExternalSearchBrowseEntries) {
     return loadExternalSearchBrowseEntries(asString(args.folder_id, 'folder_id'));

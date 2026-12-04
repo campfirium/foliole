@@ -2,6 +2,7 @@ import type { NodeBacklinkSourceChange } from '../../../lib/core/database/nodeBa
 import type { WorkspaceRefreshScope } from '../../../lib/core/database/workspaceSnapshotRefresh.js';
 import type { NativeAssistantTurnEvent } from '../../../lib/platform/nativeAssistantContract';
 import type { NativeInvoke } from '../../../lib/platform/nativeContract';
+import type { NativeExternalFolderScansChange } from '../../../lib/platform/nativeExternalFolderScanContract';
 import type { NativeDesktopUpdateState } from '../../../lib/platform/nativeUpdateContract';
 import type { RuntimeStateChange } from '../../../lib/platform/runtimeStateContract';
 import type { SyncGroupDiscoverySnapshot } from '../../../lib/platform/syncGroupDiscoveryContract';
@@ -92,6 +93,7 @@ export interface ElectronAPI {
   invoke: NativeInvoke;
   logDiagnosticEvent?: (input: DiagnosticLogPayload) => Promise<void>;
   onAttachmentResourceAvailable?: (handler: (storageKey: string) => void) => () => void;
+  onExternalFolderScansChanged?: (handler: (payload: NativeExternalFolderScansChange) => void) => () => void;
   onGlobalCaptureNavigate?: (handler: (payload: GlobalCaptureNavigatePayload) => void) => () => void;
   onManagedInboxUpdated: (handler: (payload: ManagedInboxUpdatedPayload | string) => void) => () => void;
   onNativeMenuCommand: (handler: (commandId: string) => void) => () => void;

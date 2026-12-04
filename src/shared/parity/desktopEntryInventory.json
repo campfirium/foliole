@@ -114,6 +114,7 @@
   {"id": "menu:desktop.externalLibrary.menu.connectFolder", "mobile": "desktopOnly", "reason": "2026-11-25 用户决定手机端不做：连接与管理外部参考目录"},
   {"id": "menu:desktop.externalLibrary.menu.removeFolder", "mobile": "desktopOnly", "reason": "2026-11-25 用户决定手机端不做：连接与管理外部参考目录"},
   {"id": "menu:desktop.externalLibrary.menu.rescan", "mobile": "desktopOnly", "reason": "2026-11-25 用户决定手机端不做：连接与管理外部参考目录"},
+  {"id": "menu:desktop.externalLibrary.menu.stopScan", "mobile": "desktopOnly", "reason": "2026-11-25 用户决定手机端不做：连接与管理外部参考目录"},
   {"id": "menu:desktop.nodeList.addToDive.saveFailed", "mobile": "entry", "mobileEntry": "⋯ → 添加到专题（失败时提示）"},
   {"id": "menu:desktop.nodeList.createVirtualFolder", "mobile": "entry", "mobileEntry": "目录 ⋯ → 在这里新建 → 索引", "capmapRef": "idx-create"},
   {"id": "menu:desktop.nodeList.dive.convertFailed", "mobile": "entry", "mobileEntry": "索引或专题 ⋯ → 转换（失败时提示）"},

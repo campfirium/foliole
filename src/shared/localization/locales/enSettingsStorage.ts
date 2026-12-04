@@ -102,6 +102,8 @@ export const EN_SETTINGS_STORAGE_TRANSLATIONS = {
   'settings.externalSources.updateMirror': 'Update folder',
   'settings.externalSources.updateMirrorTitle': 'Update this folder',
   'settings.externalSources.update': 'Update',
+  'settings.externalSources.stopUpdate': 'Stop',
+  'settings.externalSources.stopUpdateTitle': 'Stop updating this folder',
   'settings.externalSources.removeFolder': 'Remove folder',
   'settings.externalSources.disconnect': 'Disconnect',
   'settings.externalSources.status.disconnected': 'Disconnected',

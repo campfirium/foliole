@@ -40,6 +40,10 @@ export type NativeExternalSearchCommandMap = {
     args: { folder_id: string; folder_path: string };
     result: NativeExternalSearchFolder[];
   };
+  [NATIVE_COMMANDS.cancelExternalSearchScan]: {
+    args: { folder_id: string };
+    result: null;
+  };
   [NATIVE_COMMANDS.rebuildExternalSearchIndex]: {
     args: {
       folder_id?: string;

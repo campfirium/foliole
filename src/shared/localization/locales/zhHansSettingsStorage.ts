@@ -105,6 +105,8 @@ export const ZH_HANS_SETTINGS_STORAGE_TRANSLATIONS: Partial<Record<TranslationKe
   'settings.externalSources.updateMirror': '更新文件夹',
   'settings.externalSources.updateMirrorTitle': '更新这个文件夹',
   'settings.externalSources.update': '更新',
+  'settings.externalSources.stopUpdate': '停止',
+  'settings.externalSources.stopUpdateTitle': '停止更新此文件夹',
   'settings.externalSources.removeFolder': '移除文件夹',
   'settings.externalSources.disconnect': '断开',
   'settings.externalSources.status.disconnected': '已断开',

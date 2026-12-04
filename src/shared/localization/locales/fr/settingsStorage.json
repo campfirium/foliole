@@ -97,6 +97,8 @@
   "settings.externalSources.updateMirror": "Dossier de mise à jour",
   "settings.externalSources.updateMirrorTitle": "Mettre à jour ce dossier",
   "settings.externalSources.update": "Mise à jour",
+  "settings.externalSources.stopUpdate": "Arrêter",
+  "settings.externalSources.stopUpdateTitle": "Arrêter la mise à jour de ce dossier",
   "settings.externalSources.removeFolder": "Supprimer le dossier",
   "settings.externalSources.remote.title": "Autres hôtes",
   "settings.externalSources.remote.unknownHost": "Autre hôte",

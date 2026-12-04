@@ -97,6 +97,8 @@
   "settings.externalSources.updateMirror": "Ordner aktualisieren",
   "settings.externalSources.updateMirrorTitle": "Diesen Ordner aktualisieren",
   "settings.externalSources.update": "Update",
+  "settings.externalSources.stopUpdate": "Stoppen",
+  "settings.externalSources.stopUpdateTitle": "Aktualisierung dieses Ordners stoppen",
   "settings.externalSources.removeFolder": "Ordner entfernen",
   "settings.externalSources.remote.title": "Andere Hosts",
   "settings.externalSources.remote.unknownHost": "Anderer Host",

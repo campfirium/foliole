@@ -57,6 +57,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     previewSourceManagement confirmSourceManagement previewExternalSearchFolderReconnect removeExternalSearchFolder
     disconnectExternalSearchFolder reconnectExternalSearchFolder loadExternalSearchFolders saveExternalSearchFolders
     loadExternalSearchBrowseEntries loadExternalSearchPreview openExternalDocumentFile importExternalSearchDocument
+    cancelExternalSearchScan
     loadWatchedFolderBindings previewWatchedFolderReconnect confirmWatchedFolderReconnect disconnectWatchedFolder
     removeWatchedFolder loadImportManagerSettings saveImportManagerSettings activateReadwiseOnThisHost
     connectReadwiseApiFromClipboard disconnectReadwiseApi loadReadwiseHostAssignment loadReadwiseApiConnection

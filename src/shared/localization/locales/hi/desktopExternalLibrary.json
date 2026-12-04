@@ -28,6 +28,8 @@
   "desktop.externalLibrary.menu.connectFolder": "फ़ोल्डर कनेक्ट करें",
   "desktop.externalLibrary.menu.changeFolder": "फ़ोल्डर बदलें",
   "desktop.externalLibrary.menu.rescan": "फिर से स्कैन करें",
+  "desktop.externalLibrary.menu.stopScan": "स्कैन रोकें",
+  "desktop.externalLibrary.scanProgress": "स्कैन जारी है, {count} संसाधित",
   "desktop.externalLibrary.menu.removeFolder": "फ़ोल्डर हटाएँ",
   "desktop.externalLibrary.contentActions": "बाहरी फ़ोल्डर की सामग्री के विकल्प",
   "desktop.externalLibrary.refresh": "बाहरी दस्तावेज़ फिर से लोड करें",

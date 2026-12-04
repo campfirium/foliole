@@ -30,6 +30,8 @@ export const ZH_HANS_DESKTOP_EXTERNAL_LIBRARY_TRANSLATIONS: Partial<Record<Trans
   'desktop.externalLibrary.menu.connectFolder': '连接文件夹',
   'desktop.externalLibrary.menu.changeFolder': '更改文件夹',
   'desktop.externalLibrary.menu.rescan': '重新扫描',
+  'desktop.externalLibrary.menu.stopScan': '停止扫描',
+  'desktop.externalLibrary.scanProgress': '扫描中，已处理 {count}',
   'desktop.externalLibrary.menu.removeFolder': '移除文件夹',
   'desktop.externalLibrary.contentActions': '外部文件夹内容操作',
   'desktop.externalLibrary.refresh': '刷新外部文档',

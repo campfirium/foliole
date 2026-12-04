@@ -2,6 +2,10 @@ import { Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { useTranslation } from '../../../../shared/localization/LocalizationProvider';
+import {
+  cancelRuntimeExternalFolderScan,
+  useRuntimeExternalFolderScans
+} from '../../../../shared/platform/externalFolderScanRepository';
 import type {
   ExternalSourceSettingsFolder,
   ExternalSourceSettingsFolderPatch
@@ -154,6 +158,11 @@ export function ExternalLibraryTable(props: {
   );
 }
 
+function stopExternalFolderScan(folderId: string) {
+  void cancelRuntimeExternalFolderScan(folderId)
+    .catch((error) => console.error('Failed to stop the external folder scan', error));
+}
+
 export function ExternalLibraryRow(props: {
   folder: ExternalSourceSettingsFolder;
   isSaving: boolean;
@@ -166,6 +175,7 @@ export function ExternalLibraryRow(props: {
 }) {
   const t = useTranslation();
   const disabled = props.isSaving;
+  const isScanning = useRuntimeExternalFolderScans().has(props.folder.id);
 
   return (
     <div className={settingsActionTableRowClassName(EXTERNAL_LIBRARY_COLUMNS)}>
@@ -184,15 +194,17 @@ export function ExternalLibraryRow(props: {
         path={props.folder.attachmentRootPath ?? ''}
       />
       <ExternalLibraryExcludedInput disabled={disabled} folder={props.folder} onUpdateFolder={props.onUpdateFolder} />
-      <ExternalLibraryStatus folder={props.folder} />
+      <ExternalLibraryStatus folder={isScanning ? { ...props.folder, lastError: null, status: 'indexing' } : props.folder} />
       <ExternalLibraryRowActions
         disabled={disabled}
         disconnected={props.folder.sourceExecutable === false}
         folderId={props.folder.id}
+        isScanning={isScanning}
         onDisconnectFolder={props.onDisconnectFolder}
         onReconnectFolder={props.onChooseFolder}
         onRebuildIndex={props.onRebuildIndex}
         onRemoveFolder={props.onRemoveFolder}
+        onStopScan={stopExternalFolderScan}
       />
     </div>
   );

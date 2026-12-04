@@ -97,6 +97,8 @@
   "settings.externalSources.updateMirror": "폴더 업데이트",
   "settings.externalSources.updateMirrorTitle": "이 폴더 업데이트",
   "settings.externalSources.update": "업데이트",
+  "settings.externalSources.stopUpdate": "중지",
+  "settings.externalSources.stopUpdateTitle": "이 폴더 업데이트 중지",
   "settings.externalSources.removeFolder": "폴더 제거",
   "settings.externalSources.remote.title": "다른 호스트",
   "settings.externalSources.remote.unknownHost": "다른 호스트",

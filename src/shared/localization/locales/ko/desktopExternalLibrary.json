@@ -28,6 +28,8 @@
   "desktop.externalLibrary.menu.connectFolder": "폴더 연결",
   "desktop.externalLibrary.menu.changeFolder": "폴더 변경",
   "desktop.externalLibrary.menu.rescan": "다시 스캔",
+  "desktop.externalLibrary.menu.stopScan": "스캔 중지",
+  "desktop.externalLibrary.scanProgress": "스캔 중, {count}개 처리됨",
   "desktop.externalLibrary.menu.removeFolder": "폴더 제거",
   "desktop.externalLibrary.contentActions": "외부 폴더 콘텐츠 작업",
   "desktop.externalLibrary.refresh": "외부 문서 새로 고침",

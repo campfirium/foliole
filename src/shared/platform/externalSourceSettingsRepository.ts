@@ -8,6 +8,7 @@ import {
   removeRuntimeExternalSearchFolder,
   rebuildRuntimeExternalSearchIndex,
   saveRuntimeExternalSearchFolders,
+  subscribeRuntimeExternalSearchFolders,
   type RuntimeExternalSearchFolder
 } from './externalSearchRuntimeRepository';
 import { selectRuntimeFolder } from './folderSelectionRuntimeRepository';
@@ -114,6 +115,14 @@ export function rebuildExternalSourceSettingsIndex(folderId?: string) {
     const configuredFolders = configuredExternalFolders(folders);
     externalSourceSettingsFoldersCache = configuredFolders;
     return configuredFolders;
+  });
+}
+
+export function subscribeExternalSourceSettingsFolders(listener: (folders: ExternalSourceSettingsFolder[]) => void) {
+  return subscribeRuntimeExternalSearchFolders((folders) => {
+    const configuredFolders = configuredExternalFolders(folders) ?? [];
+    externalSourceSettingsFoldersCache = configuredFolders;
+    listener(configuredFolders);
   });
 }
 

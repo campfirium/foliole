@@ -33,9 +33,9 @@ beforeEach(() => {
   resetExternalSourceSettingsFoldersCacheForTest();
 });
 
-it('saves a selected external folder and returns the folder to open', async () => {
-  const saveFolders = vi.fn(async (folders: ExternalSourceSettingsFolder[]) => folders);
-  const rebuildIndex = vi.fn(async () => [externalFolder({ folderPath: 'Docs', id: 'saved-folder' })]);
+it('saves a selected external folder and opens it without waiting for the scan', async () => {
+  const saveFolders = vi.fn(async () => [externalFolder({ folderPath: 'Docs', id: 'saved-folder' })]);
+  const rebuildIndex = vi.fn(() => new Promise<ExternalSourceSettingsFolder[]>(() => undefined));
   installExternalFolderRuntimeProvider(createProvider({
     rebuildIndex,
     saveFolders,

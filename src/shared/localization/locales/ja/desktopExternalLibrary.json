@@ -28,6 +28,8 @@
   "desktop.externalLibrary.menu.connectFolder": "フォルダーを接続します",
   "desktop.externalLibrary.menu.changeFolder": "フォルダーを変更します",
   "desktop.externalLibrary.menu.rescan": "再スキャン",
+  "desktop.externalLibrary.menu.stopScan": "スキャンを停止",
+  "desktop.externalLibrary.scanProgress": "スキャン中、{count} 件処理済み",
   "desktop.externalLibrary.menu.removeFolder": "フォルダーを削除します",
   "desktop.externalLibrary.contentActions": "外部フォルダー コンテンツのアクション",
   "desktop.externalLibrary.refresh": "外部ドキュメントを更新します",
