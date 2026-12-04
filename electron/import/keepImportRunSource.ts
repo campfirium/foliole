@@ -15,7 +15,7 @@ import { shouldDeferReadwiseToSourceUpdate } from './keepImportReadwiseSourceUpd
 import type { KeepImportRuleConfig } from './keepImportService.js';
 import { persistBlockedKeepImportState } from './keepImportServiceState.js';
 import { guardKeepImportSourceBody } from './keepImportSourceBodyGuard.js';
-import { classifySource, isBlockedByDeletedNode } from './keepImportSourceClassifier.js';
+import { classifySourceForRun, isBlockedByDeletedNode } from './keepImportSourceClassifier.js';
 import { applySuccessfulSourceHandling } from './keepImportSourceHandling.js';
 import { runKeepImportSourceImportAttempt } from './keepImportSourceImportAttempt.js';
 import { hasPrimarySourceChanged } from './keepImportSourceSignature.js';
@@ -140,7 +140,7 @@ async function runSingleKeepImportSourceResolved(
   options: { forceTopicImport?: boolean; notifyUpdate?: boolean; onProgress?: KeepImportProgressSink | undefined } = {}
 ): Promise<KeepImportRunEntry> {
   const notifyUpdate = options.notifyUpdate ?? true;
-  const preview = await classifySource(config, source);
+  const preview = await classifySourceForRun(config, source, options);
   if (
     !options.forceTopicImport && preview.status === 'unchanged' &&
     !(await shouldRunUnchangedReadwiseDestination(config, source))
