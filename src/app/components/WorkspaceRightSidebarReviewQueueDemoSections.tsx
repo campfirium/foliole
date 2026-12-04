@@ -67,7 +67,6 @@ export function renderDemoDaySections(args: {
     return (
       <FlowSection
         heading={getDemoDisplayDayHeading(bucket.day, args.t)}
-        indexOffset={0}
         key={bucket.day}
         nodeIds={bucket.nodeIds}
         nodesById={args.nodesById}

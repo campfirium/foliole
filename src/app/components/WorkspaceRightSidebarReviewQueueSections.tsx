@@ -52,7 +52,6 @@ function QueueKindIcon({ kind }: { kind: 'item' | 'topic' }) {
 }
 
 function QueueRow(props: {
-  index: number;
   listPosition?: { position: number; size: number } | undefined;
   onFocusRow?: ((nodeId: string) => void) | undefined;
   node: Node;
@@ -65,8 +64,7 @@ function QueueRow(props: {
     <li
       {...(props.listPosition ? { 'aria-posinset': props.listPosition.position, 'aria-setsize': props.listPosition.size, role: 'listitem' } : {})}
       onFocus={() => props.onFocusRow?.(props.nodeId)}
-      className={`grid min-h-10 grid-cols-[1rem_1rem_minmax(0,1fr)] items-center gap-x-1 py-1.5 hover:bg-[var(--app-inspector-list-row-hover-bg)] ${inspectorListInsetPaddingClassName}`}>
-      <span className={`${inspectorListMetaClassName} text-left tabular-nums text-foreground/28`}>{props.index + 1}</span>
+      className={`grid min-h-10 grid-cols-[1rem_minmax(0,1fr)] items-center gap-x-1 py-1.5 hover:bg-[var(--app-inspector-list-row-hover-bg)] ${inspectorListInsetPaddingClassName}`}>
       <QueueKindIcon kind={kind} />
       <button
         className={`${inspectorListTitleClassName} truncate text-left font-normal text-foreground/82 underline-offset-2 hover:text-foreground hover:underline focus:outline-none `}
@@ -100,7 +98,6 @@ function FlowSectionHeading({
 
 export function FlowSection(props: {
   heading?: string | undefined;
-  indexOffset: number;
   nodeIds: string[];
   nodesById: Record<string, Node>;
   onSelectNode: (nodeId: string) => void;
@@ -116,7 +113,6 @@ export function FlowSection(props: {
   const isWindowed = Boolean(props.scrollElementRef) && shouldVirtualizeList(props.nodeIds.length);
   const renderRow = (nodeId: string, index: number) => (
     <QueueRow
-      index={props.indexOffset + index}
       key={nodeId}
       listPosition={isWindowed ? { position: index + 1, size: props.nodeIds.length } : undefined}
       node={props.nodesById[nodeId]!}

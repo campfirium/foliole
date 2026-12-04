@@ -74,8 +74,8 @@ it('shows the current actionable item first even when the whole queue starts wit
 
   expect(screen.queryByText('Queue')).not.toBeInTheDocument();
   expect(screen.queryByText(/items ·/)).not.toBeInTheDocument();
-  expect(items[0]!).toHaveTextContent('1Reading Now');
-  expect(items[1]!).toHaveTextContent('2Scheduled FSRS');
+  expect(items[0]!).toHaveTextContent('Reading Now');
+  expect(items[1]!).toHaveTextContent('Scheduled FSRS');
   expect(screen.queryByText('Current')).not.toBeInTheDocument();
   expect(screen.queryByText('Queued')).not.toBeInTheDocument();
   expect(screen.queryByText(/Scheduled ·/)).not.toBeInTheDocument();
@@ -125,8 +125,8 @@ it('keeps the mixed queue cadence after the current reading item', () => {
 
   const items = within(screen.getByRole('list', { name: 'Flow items' })).getAllByRole('listitem');
 
-  expect(items[0]!).toHaveTextContent('1Reading 1');
-  expect(items[6]!).toHaveTextContent('7Reading 2');
+  expect(items[0]!).toHaveTextContent('Reading 1');
+  expect(items[6]!).toHaveTextContent('Reading 2');
 });
 
 it('renders blank when the review queue references an unavailable topic', () => {
@@ -223,8 +223,8 @@ it('separates queue and ready flow entries with dividers only', () => {
   expect(screen.getAllByRole('presentation')).toHaveLength(1);
   expect(screen.getAllByRole('presentation')[0]).toHaveClass(inspectorListInsetClassName);
   expect(items[0]!).toHaveClass(inspectorListInsetPaddingClassName);
-  expect(items[0]!).toHaveTextContent('1Reading 1');
-  expect(items[1]!).toHaveTextContent('2Reading 2');
+  expect(items[0]!).toHaveTextContent('Reading 1');
+  expect(items[1]!).toHaveTextContent('Reading 2');
 });
 
 it('does not show future-only scheduled content in the desktop Flow panel', () => {

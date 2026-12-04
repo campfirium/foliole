@@ -59,13 +59,12 @@ function FlowPanelContent(props: WorkspaceRightSidebarReviewQueuePanelProps & {
   t: Translate;
 }) {
   const displayQueueNodeIds = buildDisplayQueueNodeIds(props.flowWindow.queueNodeIds, props.currentNodeId);
-  const readyIndexOffset = displayQueueNodeIds.length;
   const listRef = useRef<HTMLOListElement>(null);
   return (
     <ol aria-label={props.t('desktop.rightPanel.flow.items')} className="min-h-0 flex-1 overflow-y-auto py-1" ref={listRef}>
       {props.isDemo
         ? renderDemoSections(props)
-        : renderStandardSections({ ...props, displayQueueNodeIds, listRef, readyIndexOffset })}
+        : renderStandardSections({ ...props, displayQueueNodeIds, listRef })}
     </ol>
   );
 }
@@ -87,13 +86,11 @@ function renderDemoSections(args: WorkspaceRightSidebarReviewQueuePanelProps & {
 function renderStandardSections(args: WorkspaceRightSidebarReviewQueuePanelProps & {
   displayQueueNodeIds: string[];
   listRef: RefObject<HTMLOListElement | null>;
-  readyIndexOffset: number;
   t: Translate;
 }) {
   return (
     <>
       <FlowSection
-        indexOffset={0}
         nodeIds={args.displayQueueNodeIds}
         nodesById={args.nodesById}
         onSelectNode={args.onSelectNode}
@@ -101,7 +98,6 @@ function renderStandardSections(args: WorkspaceRightSidebarReviewQueuePanelProps
         showDivider={false}
       />
       <FlowSection
-        indexOffset={args.readyIndexOffset}
         nodeIds={args.flowWindow.readyNodeIds}
         nodesById={args.nodesById}
         onSelectNode={args.onSelectNode}
