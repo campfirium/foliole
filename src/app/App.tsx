@@ -30,9 +30,7 @@ function AppContent() {
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isHelpSearchOpen, setIsHelpSearchOpen] = useState(false);
   const [searchPreviewResult, setSearchPreviewResult] = useState<WorkspaceSearchResult | null>(null);
-  const handleOpenSearchPreview = useCallback((result: WorkspaceSearchResult) => {
-    setSearchPreviewResult(result);
-  }, []);
+  const handleOpenSearchPreview = useCallback((result: WorkspaceSearchResult) => setSearchPreviewResult(result), []);
   const [pdfWidth, setPdfWidth] = useState(0);
   const controller = useAppController({
     pdfWidth,
@@ -78,6 +76,7 @@ function AppContent() {
           controller={controller}
           isFeedbackOpen={isFeedbackOpen}
           isHelpSearchOpen={isHelpSearchOpen}
+          isStartupComplete={hasReportedAppReady}
           onCloseFeedback={() => setIsFeedbackOpen(false)}
           onCloseHelpSearch={() => setIsHelpSearchOpen(false)}
           onCloseSearchPreview={() => setSearchPreviewResult(null)}

@@ -23,6 +23,7 @@ import {
   saveWatchedFolderConflictDecision
 } from '../database/watchedFolderConflictDecisions.js';
 import { loadDesktopDeviceIdentity } from '../deviceAnchorStore.js';
+import { createSlowStepRecorder } from '../diagnostics/slowStepRecorder.js';
 import { refreshKeepImportMonitorFromSettings } from '../import/keepImportMonitor.js';
 import { getMainWindow } from '../mainWindowRegistry.js';
 import { buildDesktopSyncDiagnostics } from '../sync/buildDesktopSyncDiagnostics.js';
@@ -55,11 +56,8 @@ import {
   publishDesktopSyncGroupDeparture
 } from '../sync/desktopSyncGroupMemberStateSession.js';
 import { notifyDesktopSyncGroupOverviewChanged } from '../sync/desktopSyncGroupOverviewNotifier.js';
+import { loadDesktopSyncGroupRelayOverview } from '../sync/desktopSyncGroupRelayOverview.js';
 import { removeDesktopSyncGroupRoute } from '../sync/desktopSyncGroupRoutes.js';
-import { canQueueDesktopWebDavRotation, desktopWebDavCredentialDeliveryStatus } from '../sync/desktopWebDavCredentialDelivery.js';
-import { desktopWebDavRelayOverview } from '../sync/desktopWebDavRelaySettings.js';
-import { loadDesktopWebDavRelayStatus } from '../sync/desktopWebDavRelayStatus.js';
-import { loadDesktopWebDavUsage } from '../sync/desktopWebDavUsage.js';
 import { getLanWorkspaceSyncServerStatus, stopLanWorkspaceSyncServer } from '../sync/lanWorkspaceSyncServer.js';
 import { ensureWindowsSyncNetworkPermission } from '../sync/windowsSyncNetworkPermission.js';
 
@@ -95,12 +93,13 @@ function runtimeIdentity() {
 }
 
 async function overview() {
+  const timer = createSlowStepRecorder('sync_group_overview_slow');
   const group = loadDesktopSyncGroup();
   const presentation = group ? loadDesktopSyncGroupRemovalPresentation(group.group_id)
     : { device_display_names: {}, removing_devices: [] };
   const local = group ? resolveLocalSyncGroupDevice(group) : null;
   const join = loadDesktopSyncGroupJoinState();
-  return {
+  const result = {
     discovery_error: loadDesktopSyncGroupDiscoveryError(),
     host_platform: resolveDesktopPlatformLabel(),
     current_device: local ? { device_name: local.device_name, platform: local.platform } : null,
@@ -111,16 +110,16 @@ async function overview() {
     server_status: getLanWorkspaceSyncServerStatus(),
     sync_group: group ? { ...group, device_display_names: presentation.device_display_names } : null,
     pending_backup_restore: loadBackupRestorePendingSync()?.restoreId ?? null,
-    ...(group && process.platform === 'darwin' ? { webdav_relay: { ...desktopWebDavRelayOverview(group.group_id),
-      credential_delivery: desktopWebDavCredentialDeliveryStatus(group.group_id),
-      credential_offline_rotation_available: canQueueDesktopWebDavRotation(group.group_id),
-      ...await loadDesktopWebDavRelayStatus(), usage: await loadDesktopWebDavUsage() } } : {}),
     expired_member: group ? loadDesktopLocalSyncGroupMemberExpired(group.group_id) : false,
     replacing_from_phone: group ? await isDesktopReplacingFromPhone(group.group_id) : false,
     unsynced_items: group ? await loadSyncUnsyncedView(createBetterSqliteDbPort(openDatabaseConnection().sqlite)) : [],
     removing_devices: presentation.removing_devices,
     ...loadDesktopCompanionSyncParticipation()
   };
+  timer.step('groupStateMs');
+  const relay = group && process.platform === 'darwin' ? { webdav_relay: await loadDesktopSyncGroupRelayOverview(group.group_id, timer) } : {};
+  timer.finish();
+  return { ...result, ...relay };
 }
 
 /** An expired member first switches to overwriting itself from a current peer, then syncs as usual. */

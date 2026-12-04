@@ -96,6 +96,7 @@ export function AppOverlayStack({
   controller,
   isFeedbackOpen,
   isHelpSearchOpen,
+  isStartupComplete,
   onCloseFeedback,
   onCloseHelpSearch,
   onCloseSearchPreview,
@@ -104,6 +105,7 @@ export function AppOverlayStack({
   controller: AppController;
   isFeedbackOpen: boolean;
   isHelpSearchOpen: boolean;
+  isStartupComplete: boolean;
   onCloseFeedback: () => void;
   onCloseHelpSearch: () => void;
   onCloseSearchPreview: () => void;
@@ -111,9 +113,7 @@ export function AppOverlayStack({
 }) {
   return (
     <>
-      <SyncGroupJoinRequestsDialog />
-      <WatchedFolderConflictDialog />
-      <ReadwiseImportDeviceDialog />
+      {isStartupComplete ? <StartupSyncDialogs /> : null}
       <EpubImportReleaseModeDialog />
       <FormalImportAccessDialog />
       <FormalImportSkippedImagesDialog />
@@ -138,6 +138,20 @@ export function AppOverlayStack({
           result={searchPreviewResult}
         />
       </Suspense>
+    </>
+  );
+}
+
+/**
+ * Each of these asks for the sync group state on mount, which holds the library while it is read. Mounted
+ * only once the library is on screen, so that read never delays it.
+ */
+function StartupSyncDialogs() {
+  return (
+    <>
+      <SyncGroupJoinRequestsDialog />
+      <WatchedFolderConflictDialog />
+      <ReadwiseImportDeviceDialog />
     </>
   );
 }
