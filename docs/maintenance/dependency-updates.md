@@ -174,6 +174,9 @@ cleanup still owed by its owner.
 | --- | --- | --- | --- | --- | --- |
 | [#341](https://github.com/campfirium/foliole/pull/341), [alert #88](https://github.com/campfirium/foliole/security/dependabot/88) | `b76f97f9af6288ff733295cbb996b9af11f8f083` (`app/dependabot`, base `dev`) | Locked development dependency `cross-spawn` 7.1.2 | `8bb19d41a` | Lockfile change matches the proposal; installed package and a macOS argument round trip checked; ESLint, rebuild, builder and Capacitor CLI load; toolchain and installer tests 17 of 17 | Next centralized QA with desktop coverage: dependency hardening and Windows build tooling, including batch-file launches; then close #341, clean its branch and confirm the alert resolves |
 | [Dependabot alerts #99–112](https://github.com/campfirium/foliole/security/dependabot/99) | No PR | Fastlane `addressable` 2.10.0 | `51aac47ce` | Bundler 4.0.23 changed only `addressable`; package checksum matches RubyGems; frozen bundle, real Fastlane lane discovery, signing contract and six release test files passed | Next centralized QA with iOS distribution coverage: verify the hosted frozen bundle and Fastlane signing contract before credentials; confirm GitHub resolves the alerts after `dev` contains the update |
+| [#348](https://github.com/campfirium/foliole/pull/348) `4b5650559defad47220b77de44a91f734671c4f2`, [#349](https://github.com/campfirium/foliole/pull/349) `756d49fc3b94c67a84c906a2cbb3ae5199ca5225`, [#350](https://github.com/campfirium/foliole/pull/350) `c8227c45fd50ac1f285a4afd853ea5c36d43f9c6`, [#351](https://github.com/campfirium/foliole/pull/351) `976aad4f943af7f667864a6ac322e8904fce657c`, [#352](https://github.com/campfirium/foliole/pull/352) `c38d0f93b2957b4d8978f812f8b59d175ed150d0`, [#353](https://github.com/campfirium/foliole/pull/353) `0543491ac1d633171b45eda5554fed883e798f9e`, [#354](https://github.com/campfirium/foliole/pull/354) `7cc4b09c3a67bcf33ae56f28b7771da322f19626`, [#355](https://github.com/campfirium/foliole/pull/355) `0a15d42c133a076e5456f5b0ed92d8f62db85991`, [#356](https://github.com/campfirium/foliole/pull/356) `5aba094bd197e61b2267abeb94b179739f7d013c` (`app/renovate`, base `dev`) | lucide-react 1.80.0, Capacitor core/CLI 8.6.3, emnapi 2.0.0-beta.4, FSRS binding 0.6.3, `@types/node` 26.6.11, `@types/react` 19.3.3, Vitest 5.1.2, editor group | `63c7b6166` | Shared, desktop and Android type checks; 12 editor, training and toolchain test files (52 tests) and the Electron SQLite training integration (5 tests) passed | Next centralized QA, full scope: dependency hardening, desktop and mobile hosts; then close and clean source branches |
+| [#267](https://github.com/campfirium/foliole/pull/267) `2ee8984d22d43560ee2a500c733a2237b50df27a` (`app/renovate`, base `dev`) | Electron 45.6.1, the latest stable release; supersedes the proposed 45.6.0 | `63c7b6166` | Runtime downloaded at 45.6.1 and desktop type checks passed; official 45.6.1 notes list upstream engine backports | Next centralized QA with desktop coverage; then close #267 |
+| [#357](https://github.com/campfirium/foliole/pull/357) `2e60dc09e868752368b016db0bc2ba1c2ac1a700` (`app/renovate`, base `dev`) | SwiftProtobuf 1.42.1 in both hand-owned manifests | `06c36dba3` | Revision matches the upstream tag; package resolution succeeded; the sandboxed local build could not finish | Next centralized QA with iOS coverage: runtime package build and sync pack scenarios; then close #357 |
 
 November 25 pre-release batch: all three heads are verified `app/renovate`
 proposals against `dev`, adopted together in `d72e5ed7f`. Local checks passed:
@@ -565,6 +568,17 @@ application; the Windows release target is NSIS, not Squirrel.
   passed through `cmd.exe` on the Windows build host; no such path is confirmed.
   Adopted on 2026-12-05 in `8bb19d41a` as a named security exception, ahead of
   the seven-day date for 7.1.2; the pending row above owns validation and closure.
+
+On 2026-12-05 the centralized batch did not adopt
+[#358](https://github.com/campfirium/foliole/pull/358) (Kotlin Gradle plugin
+2.5.0, head `99e5ee6752ab7dc988a6be59124759e6837d7c9a`, published 2026-12-02).
+The Android build pins language and API level 2.0 and no Android host build has
+verified the new compiler. Resume in the next dependency batch with that build;
+the PR stays open under that owner. #347 is unchanged. The `tar` alerts remain:
+`@capacitor/cli` 9.1.0, `node-gyp` 13.1.0 and `app-builder-lib` 26.18.0 still
+declare `tar` 7.x. New low-severity development alert #123 (`minimatch`, fix
+11.0.10, published 2026-11-30) needs the vendored installer backport rebuilt;
+the next dependency batch owns it.
 
 On 2026-12-02, the 17 open `tar` alerts (#89–98 and #114–120) matched the
 development lock at 7.5.22. The highest required fix is 8.0.2; the installed
