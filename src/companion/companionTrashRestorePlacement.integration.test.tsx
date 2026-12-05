@@ -64,6 +64,12 @@ it.each([
   expect(await live()).toEqual(['shelf', 'box', 'topic', 'question']);
 });
 
+it('stamps a reading page restore with the time its caller gives', async () => {
+  const now = '2026-07-21T00:03:30.000Z';
+  await restoreCompanionTrashNode({ deviceId: 'Search', nodeId: 'topic', now, snapshot: await stored() });
+  expect((await stored()).nodesById.topic?.updatedAt).toBe(now);
+});
+
 it.each([
   ['batch', async () => { await restoreCompanionBatchFromTrash([{ id: 'topic' }], { placement: 'inbox' }); }],
   ['reading page', async () => {

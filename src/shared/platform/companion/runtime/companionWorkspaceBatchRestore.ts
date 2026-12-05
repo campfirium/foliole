@@ -23,6 +23,8 @@ export interface CompanionTrashRestoreOptions {
   flow?: { session: ReviewSessionState } | undefined;
   /** The stored versions the caller restores from; a newer one rejects the whole restore. */
   expected?: WorkspaceSnapshot['nodesById'];
+  /** The restore time; the current time by default. */
+  now?: string | undefined;
   /** The version id of the first target. */
   versionId?: string | undefined;
 }
@@ -35,7 +37,7 @@ export function restoreCompanionBatchFromTrash(targets: readonly RestoreTarget[]
   let changed = { nodeIds: [] as string[], readingNodeIds: [] as string[] };
   return runCompanionHistoryMutation(async db => {
     const host = await iosCompanionHostName(db);
-    const now = new Date().toISOString();
+    const now = options.now ?? new Date().toISOString();
     const targetIds = targets.map(target => target.id);
     const createdRoots = placement === 'inbox' ? await ensureSyncSpecialRootNodes(db, [{ nodeId: INBOX_NODE_ID, referencedAt: now }]) : [];
     // Restoring reads the restored subtrees, the path above them and, for imports, the live nodes sharing their fingerprints.

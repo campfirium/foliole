@@ -72,7 +72,7 @@ export async function restoreCompanionTrashNode(args: RestoreCompanionTrashNodeA
   const native = isAvailableNativeCompanionRuntime();
   const { restored, skippedConflicts } = native
     ? await restoreCompanionBatchFromTrash([{ id: args.nodeId }], { placement: args.placement ?? 'path',
-      expected: snapshot.nodesById, versionId: args.versionId })
+      expected: snapshot.nodesById, now: args.now, versionId: args.versionId })
     : await restoreFromSnapshot(args, source, snapshot);
   const restoredIds = new Set(restored.map(entry => entry.id));
   const nextNodesById = { ...snapshot.nodesById, ...Object.fromEntries(restored.map(entry => [entry.id, entry])) };
