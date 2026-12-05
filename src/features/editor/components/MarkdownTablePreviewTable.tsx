@@ -47,7 +47,10 @@ export const MarkdownTablePreviewTable = forwardRef<HTMLDivElement, {
   const latest = useRef(decorations);
   latest.current = decorations;
   useLayoutEffect(() => {
-    root.current!.firstElementChild!.replaceChildren(buildTable(table, latest.current));
+    const widget = root.current!.firstElementChild as HTMLElement;
+    widget.dataset.mdTableFrom = String(table.from);
+    widget.dataset.mdTableTo = String(table.to);
+    widget.replaceChildren(buildTable(table, latest.current));
   }, [signature, table]);
 
   // The widget class is what rendered-table selection mapping looks for.

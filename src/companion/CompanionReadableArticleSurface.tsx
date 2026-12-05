@@ -27,7 +27,7 @@ import { resolveCompanionSearchSelection, type CompanionSearchMatch } from './co
 import { type CompanionSelectionAnnotationKind } from './CompanionSelectionAnnotationToolbar';
 import { useCompanionToolbarAppearance } from './companionSelectionToolbarPreference';
 import { getDefaultSelectionClientPoint, resolveExistingHighlightToolbarState } from './companionSelectionToolbarState';
-import { CompanionTablePreviewHighlightHost } from './CompanionTablePreviewHighlightHost';
+import { CompanionTablePreviewSelectionHost } from './CompanionTablePreviewSelectionHost';
 import type { useCompanionArticleSurface } from './useCompanionArticleSurface';
 import { useCompanionCollapsedReviewActions } from './useCompanionCollapsedReviewActions';
 import { useCompanionContentEditingActions } from './useCompanionContentEditingActions';
@@ -247,7 +247,7 @@ function ReadableArticleReader(props: ImmersiveReadableArticleProps) {
     >
       <ImmersiveArticleChrome articleProps={{ ...props, onExit }} model={model} readingTypography={readingTypography} />
       {props.header || props.flow ? <CompanionReviewHeader>{props.header}</CompanionReviewHeader> : null}
-      <CompanionTablePreviewHighlightHost articleProps={props} pending={pendingReadableArticle}>
+      <CompanionTablePreviewSelectionHost articleProps={props} editing={model.reading.isContentEditing} pending={pendingReadableArticle}>
         <ImmersiveArticleContent
           layout={props.flow ? 'review' : 'article'}
           isContentEditing={model.reading.isContentEditing}
@@ -260,7 +260,7 @@ function ReadableArticleReader(props: ImmersiveReadableArticleProps) {
             onSaveArticleContent: props.onSaveArticleContent, syncEndpointUrl: props.syncEndpointUrl
           })}
         />
-      </CompanionTablePreviewHighlightHost>
+      </CompanionTablePreviewSelectionHost>
       {pdfScroll.offer && <CompanionPdfResumeNotice {...pdfScroll.offer} />}
       <CompanionPageEdges paged={pagedStyle !== undefined} surfaceRef={scrollPosition.surfaceRef} bodyStatus={props.readableArticle.bodyStatus} />
       {model.reading.isContentEditing ? null : <>{props.endOfArticleAction}{props.footer}</>}

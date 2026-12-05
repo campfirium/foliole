@@ -69,9 +69,9 @@ function trackRangeDrag(args: Args & {
   const cleanup = () => {
     edgeScroll?.stop();
     delete target.dataset.highlightRangeDragging;
-    document.removeEventListener('pointermove', move);
-    document.removeEventListener('pointerup', commit);
-    document.removeEventListener('pointercancel', cancel);
+    document.removeEventListener('pointermove', move, true);
+    document.removeEventListener('pointerup', commit, true);
+    document.removeEventListener('pointercancel', cancel, true);
     if (target.hasPointerCapture?.(event.pointerId)) target.releasePointerCapture(event.pointerId);
   };
   const cancel = (pointer?: PointerEvent) => {
@@ -104,9 +104,10 @@ function trackRangeDrag(args: Args & {
     settleRange(() => args.onCommit(highlight.nodeId, range), retain, value => args.setPending(value, active));
   };
   args.setCancel(cancel);
-  document.addEventListener('pointermove', move, { passive: false });
-  document.addEventListener('pointerup', commit);
-  document.addEventListener('pointercancel', cancel);
+  // Capture phase: a dialog around the text may stop these events before they bubble to the document.
+  document.addEventListener('pointermove', move, { capture: true, passive: false });
+  document.addEventListener('pointerup', commit, true);
+  document.addEventListener('pointercancel', cancel, true);
 }
 
 export function useHighlightRangeDrag(args: Args) {

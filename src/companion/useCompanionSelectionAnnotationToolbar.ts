@@ -176,6 +176,7 @@ export function useCompanionSelectionAnnotationToolbar(props: {
   /** While editing, taps and selections belong to the editor. Otherwise dismissing them is basic reading. */
   editing?: boolean;
   nodeId: string;
+  readingSurface?: Element | undefined;
   snapshot: WorkspaceSnapshot | null;
 }) {
   const [selectionToolbar, setSelectionToolbar] = useOwnedSelectionToolbar(props.nodeId);
@@ -186,7 +187,7 @@ export function useCompanionSelectionAnnotationToolbar(props: {
   const managed = useCompanionAdjustableReadingRange({
     ...props, editorRef, clearScheduledOpen: scheduler.clearScheduledOpen, setToolbar: setSelectionToolbar
   });
-  useCompanionAndroidReadingSelection({ enabled: props.canCreateAnnotation, nodeId: props.nodeId, editorRef, accept: managed.accept });
+  useCompanionAndroidReadingSelection({ enabled: props.canCreateAnnotation, nodeId: props.nodeId, editorRef, accept: managed.accept, surface: props.readingSurface });
   const closeSelectionToolbar = useCallback(() => {
     if (managed.hasSelection()) return;
     scheduler.clearScheduledOpen();
@@ -207,13 +208,11 @@ export function useCompanionSelectionAnnotationToolbar(props: {
   });
 
   const hasOpenSelectionToolbar = useHasOpenToolbar(selectionToolbar !== null);
-
   useCompanionSelectionAnnotationDocumentEvents({
-    enabled: !props.editing,
+    enabled: !props.editing, readingSurface: props.readingSurface,
     hasAdjustableSelection: managed.hasSelection,
     hasOpenSelectionToolbar,
-    clearSelectionAndCloseToolbar,
-    closeSelectionToolbar,
+    clearSelectionAndCloseToolbar, closeSelectionToolbar,
     editorRef,
     lastFallbackRef: scheduler.lastFallbackRef,
     lastSelectionInteractionAtRef: scheduler.lastSelectionInteractionAtRef,

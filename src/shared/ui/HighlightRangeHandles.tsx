@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
 import { useTranslation } from '../localization/LocalizationProvider';
 
+import { HighlightRangeHandleContainerContext } from './highlightRangeHandleContainer';
 import { useHighlightRangeDrag } from './useHighlightRangeDrag';
 
 export interface HighlightRangeHandlesProps {
@@ -139,6 +140,7 @@ function HighlightRangeHandle(props: {
 
 export function HighlightRangeHandles(props: HighlightRangeHandlesProps) {
   const [draftRange, setDraftRange] = useState<HighlightRange | null>(null);
+  const container = useContext(HighlightRangeHandleContainerContext);
 
   const activeRange = draftRange ?? props.highlight?.locator ?? null;
   const positions = useMeasuredPositions(props.editor, activeRange);
@@ -173,6 +175,6 @@ export function HighlightRangeHandles(props: HighlightRangeHandlesProps) {
       {positions.from ? <HighlightRangeHandle touch={props.touch} disabled={props.disabled || startDrag.saving} kind={props.highlight.kind} onPointerDown={(event) => startDrag.start('from', event)} position={positions.from} side="from" /> : null}
       {positions.to ? <HighlightRangeHandle touch={props.touch} disabled={props.disabled || startDrag.saving} kind={props.highlight.kind} onPointerDown={(event) => startDrag.start('to', event)} position={positions.to} side="to" /> : null}
     </>,
-    document.body
+    container ?? document.body
   );
 }

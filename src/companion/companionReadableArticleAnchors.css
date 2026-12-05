@@ -24,6 +24,7 @@
   background-color: var(--app-text-selection-bg-color);
 }
 
-[data-companion-article-document='true'] ::highlight(foliole-reading-selection) {
+[data-companion-article-document='true'] ::highlight(foliole-reading-selection),
+[data-markdown-table-preview] ::highlight(foliole-reading-selection) {
   background-color: var(--app-text-selection-bg-color);
 }

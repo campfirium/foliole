@@ -50,8 +50,9 @@ function readTapStart(event: PointerEvent): TapStart {
 const isReadingEdge = (target: EventTarget | null) => target instanceof Element && target.closest(READING_EDGE) !== null;
 
 /** Whether the reading screen itself would act on a tap here: toolbars, page turn or a Flow side region. */
-function isReadingTapArea(target: EventTarget | null): target is Element {
-  return isReadingEdge(target) || (target instanceof Element && target.closest(READING_SURFACE) !== null &&
+function isReadingTapArea(target: EventTarget | null, surface?: Element): target is Element {
+  return isReadingEdge(target) || (target instanceof Element &&
+    (surface ? surface.contains(target) : target.closest(READING_SURFACE) !== null) &&
     !toolbarDom.isCompanionArticleInteractiveTarget(target));
 }
 
@@ -112,9 +113,10 @@ function clearFinishedTap(
     Math.hypot(event.clientX - started.x, event.clientY - started.y) > 8) return false;
   const editor = args.editorRef.current;
   if (started.kind === 'menu') {
-    if (!isReadingTapArea(event.target) || isExistingHighlightTarget(event.target)) return false;
-    // The press already closed the menu.
+    if (!isReadingTapArea(event.target, args.readingSurface) || isExistingHighlightTarget(event.target)) return false;
+    // The press already closed the menu, unless the text can be panned and only a finished tap may close it.
     claimTap(event);
+    if (args.readingSurface) args.clearSelectionAndCloseToolbar();
     return true;
   }
   if (started.kind === 'managed') {
@@ -122,13 +124,15 @@ function clearFinishedTap(
       toolbarDom.isCompanionSelectionToolbarTarget(event.target)) return false;
   } else if ((!isReadingEdge(event.target) && toolbarDom.isCompanionArticleInteractiveTarget(event.target)) ||
     isExistingHighlightTarget(event.target) || !selectionStayedAtTap(started, editor)) return false;
-  if (started.kind === 'managed' ? isReadingTapArea(event.target) : started.claims) claimTap(event);
+  if (started.kind === 'managed' ? isReadingTapArea(event.target, args.readingSurface) : started.claims) claimTap(event);
   args.clearSelectionAndCloseToolbar();
   return true;
 }
 
 interface SelectionAnnotationDocumentEventsArgs {
   enabled: boolean;
+  /** Set when the text is zoomed and panned in place: only a tap on it dismisses, not the start of a gesture. */
+  readingSurface?: Element | undefined;
   hasAdjustableSelection?: () => boolean;
   clearSelectionAndCloseToolbar: () => void;
   closeSelectionToolbar: () => void;
@@ -179,7 +183,7 @@ export function useCompanionSelectionAnnotationDocumentEvents(args: SelectionAnn
       if (toolbarDom.isCompanionSelectionToolbarTarget(event.target)) return;
       args.lastFallbackRef.current = readSelectionClientPoint(event) ?? args.lastFallbackRef.current ?? getDefaultSelectionClientPoint();
       args.lastSelectionInteractionAtRef.current = Date.now();
-      if (!args.hasAdjustableSelection?.()) args.closeSelectionToolbar();
+      if (!args.hasAdjustableSelection?.() && !args.readingSurface) args.closeSelectionToolbar();
     };
     const handleSelectionEnd = (event: MouseEvent | PointerEvent | TouchEvent) => {
       if (toolbarDom.isCompanionHighlightRangeDragging()) {

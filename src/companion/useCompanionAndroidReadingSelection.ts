@@ -12,6 +12,8 @@ interface Args {
   enabled: boolean;
   nodeId: string;
   editorRef: RefObject<EditorAdapter | null>;
+  /** Selectable text that is not the article's editor, e.g. the full-screen table preview. */
+  surface?: Element | undefined;
   accept: (payload: SelectionCommandPayload, nativeText: string) => void;
 }
 
@@ -23,15 +25,22 @@ type ReadingTouch = {
   longPressed: boolean;
 };
 
-function readingContent(target: EventTarget | null) {
-  return target instanceof Element && !isCompanionArticleInteractiveTarget(target)
-    ? target.closest('.cm-content') : null;
+function readingContent(target: EventTarget | null, surface: Element | undefined) {
+  if (!(target instanceof Element) || isCompanionArticleInteractiveTarget(target)) return null;
+  if (surface) return surface.contains(target) ? surface : null;
+  return target.closest('.cm-content');
+}
+
+function isOwnReadingContent(content: Element | null, nodeId: string, surface: Element | undefined): content is Element {
+  if (!content) return false;
+  return content === surface ||
+    content.closest('[data-companion-article-document]')?.getAttribute('data-node-id') === nodeId;
 }
 
 export function useCompanionAndroidReadingSelection(args: Args) {
   const latest = useRef(args);
   latest.current = args;
-  const { enabled, nodeId, editorRef } = args;
+  const { enabled, nodeId, editorRef, surface } = args;
   useEffect(() => {
     if (!enabled) return;
     let start: ReadingTouch | null = null;
@@ -53,19 +62,18 @@ export function useCompanionAndroidReadingSelection(args: Args) {
     const touchStart = (event: TouchEvent) => {
       start = null;
       const editor = editorRef.current;
-      const content = readingContent(event.target);
-      if (!editor || event.touches.length !== 1 ||
-        content?.closest('[data-companion-article-document]')?.getAttribute('data-node-id') !== nodeId) return;
+      const content = readingContent(event.target, surface);
+      if (!editor || event.touches.length !== 1 || !isOwnReadingContent(content, nodeId, surface)) return;
       const previous = resolveCompanionSelectionCommandPayload(nodeId, editor)?.entries[0]?.range;
       start = { editor, content, from: previous?.from, to: previous?.to, longPressed: false };
     };
     const contextMenu = (event: MouseEvent) => {
-      if (start && readingContent(event.target) === start.content) start.longPressed = true;
+      if (start && readingContent(event.target, surface) === start.content) start.longPressed = true;
     };
     const touchCancel = (event: TouchEvent) => {
       // WebView takes control of the touch after the word has been selected. Its
       // native handles can become visible on finger-up, before the bridge event.
-      if (start?.longPressed && readingContent(event.target) === start.content) handoff();
+      if (start?.longPressed && readingContent(event.target, surface) === start.content) handoff();
     };
     document.addEventListener('touchstart', touchStart, { capture: true, passive: true });
     document.addEventListener('contextmenu', contextMenu, true);
@@ -76,5 +84,5 @@ export function useCompanionAndroidReadingSelection(args: Args) {
       document.removeEventListener('contextmenu', contextMenu, true);
       document.removeEventListener('touchcancel', touchCancel, true);
     };
-  }, [editorRef, enabled, nodeId]);
+  }, [editorRef, enabled, nodeId, surface]);
 }

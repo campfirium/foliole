@@ -10,6 +10,7 @@ import { MarkdownTablePreviewHighlightAction } from './MarkdownTablePreviewHighl
 import { MarkdownTablePreviewTable } from './MarkdownTablePreviewTable';
 import { MarkdownTablePreviewZoomViewport } from './MarkdownTablePreviewZoomViewport';
 import { useMarkdownTablePreviewHighlight, type MarkdownTablePreviewSource } from './useMarkdownTablePreviewHighlight';
+import { MarkdownTablePreviewSelectionLayer, useMarkdownTablePreviewSelection } from './useMarkdownTablePreviewSelection';
 
 interface MarkdownTablePreviewDialogProps {
   fullscreen?: boolean;
@@ -20,13 +21,14 @@ interface MarkdownTablePreviewDialogProps {
 
 type PreviewLayoutProps = MarkdownTablePreviewDialogProps & {
   highlight: ReturnType<typeof useMarkdownTablePreviewHighlight>;
+  selection: ReturnType<typeof useMarkdownTablePreviewSelection>;
 };
 
-function renderPreviewTable({ highlight, table }: PreviewLayoutProps) {
+function renderPreviewTable({ highlight, selection, table }: PreviewLayoutProps) {
   if (!table) return null;
   return (
     <div onClick={highlight.onTableClick}>
-      <MarkdownTablePreviewTable decorations={highlight.decorations} ref={highlight.root} table={table.table} />
+      <MarkdownTablePreviewTable decorations={selection.decorate(highlight.decorations)} ref={highlight.root} table={table.table} />
     </div>
   );
 }
@@ -46,10 +48,13 @@ const previewEventBoundary = {
 
 function FullscreenTablePreview(props: PreviewLayoutProps) {
   const t = useTranslation();
+  const { host, dismissRef } = props.selection;
   return (
     <AppDialogContent
       aria-describedby={undefined}
-      className="z-preview-dialog flex flex-col overflow-hidden rounded-none border-0 bg-canvas p-0 pb-[env(safe-area-inset-bottom)] shadow-none"
+      // A selection layer opens menus and dialogs of its own, which have to land above the preview.
+      className={`${host ? 'z-modal' : 'z-preview-dialog'} flex flex-col overflow-hidden rounded-none border-0 bg-canvas p-0 pb-[env(safe-area-inset-bottom)] shadow-none`}
+      onEscapeKeyDown={(event) => { if (dismissRef.current?.()) event.preventDefault(); }}
       placement="fullscreen"
       {...previewEventBoundary}
     >
@@ -65,7 +70,10 @@ function FullscreenTablePreview(props: PreviewLayoutProps) {
           </MarkdownTablePreviewZoomViewport>
         </div>
       ) : null}
-      <MarkdownTablePreviewHighlightAction className="shrink-0 px-4 py-2" highlight={props.highlight} />
+      {host && props.table ? (
+        <MarkdownTablePreviewSelectionLayer host={host} onClosePreview={() => props.onOpenChange(false)}
+          root={props.highlight.root} selection={props.selection} />
+      ) : <MarkdownTablePreviewHighlightAction className="shrink-0 px-4 py-2" highlight={props.highlight} />}
     </AppDialogContent>
   );
 }
@@ -96,7 +104,8 @@ const NO_SOURCE: MarkdownTablePreviewSource = { content: '', decorations: undefi
 
 export function MarkdownTablePreviewDialog(props: MarkdownTablePreviewDialogProps) {
   const highlight = useMarkdownTablePreviewHighlight(props.table?.table, props.source ?? NO_SOURCE);
-  const layoutProps = { ...props, highlight };
+  const selection = useMarkdownTablePreviewSelection(props.table?.table, props.source ?? NO_SOURCE);
+  const layoutProps = { ...props, highlight, selection };
   return (
     <AppDialog onOpenChange={props.onOpenChange} open={Boolean(props.table)}>
       <AppDialogPortal>
