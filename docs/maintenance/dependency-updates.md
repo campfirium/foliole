@@ -172,6 +172,7 @@ cleanup still owed by its owner.
 
 | Proposal | Reviewed head | Target | Adoption | Local evidence | Required QA |
 | --- | --- | --- | --- | --- | --- |
+| [#341](https://github.com/campfirium/foliole/pull/341), [alert #88](https://github.com/campfirium/foliole/security/dependabot/88) | `b76f97f9af6288ff733295cbb996b9af11f8f083` (`app/dependabot`, base `dev`) | Locked development dependency `cross-spawn` 7.1.2 | `8bb19d41a` | Lockfile change matches the proposal; installed package and a macOS argument round trip checked; ESLint, rebuild, builder and Capacitor CLI load; toolchain and installer tests 17 of 17 | Next centralized QA with desktop coverage: dependency hardening and Windows build tooling, including batch-file launches; then close #341, clean its branch and confirm the alert resolves |
 | [Dependabot alerts #99–112](https://github.com/campfirium/foliole/security/dependabot/99) | No PR | Fastlane `addressable` 2.10.0 | `51aac47ce` | Bundler 4.0.23 changed only `addressable`; package checksum matches RubyGems; frozen bundle, real Fastlane lane discovery, signing contract and six release test files passed | Next centralized QA with iOS distribution coverage: verify the hosted frozen bundle and Fastlane signing contract before credentials; confirm GitHub resolves the alerts after `dev` contains the update |
 
 November 25 pre-release batch: all three heads are verified `app/renovate`
@@ -558,14 +559,12 @@ application; the Windows release target is NSIS, not Squirrel.
   exactly. The backport is rebuilt as `5.4.4-foliole.2` with glob 14.0.6 and
   minimatch 11.0.9, so the lockfile carries a single glob 14.0.6. Local evidence:
   `installer-temporary-files` and `security-toolchain-compatibility` tests, 17 of 17.
-- Alert #88, cross-spawn 7.0.6: the fix is 7.1.0, published 2026-11-28, and the
-  current [Dependabot PR #341](https://github.com/campfirium/foliole/pull/341)
-  targets 7.1.2. The seven-day installation policy admits 7.1.2 on 2026-12-06
-  at 11:57 SGT based on the [npm registry publication timestamp](https://registry.npmjs.org/cross-spawn).
-  The next eligible dependency batch should re-read the proposal and review the
-  dependency tree and Windows build tooling before adoption. The risk needs
-  untrusted arguments passed through `cmd.exe` on the Windows build host; no
-  such path is confirmed.
+- Alert #88, cross-spawn 7.0.6: the fix is 7.1.0, published 2026-11-28, and
+  [Dependabot PR #341](https://github.com/campfirium/foliole/pull/341) targets
+  7.1.2, which also fixes GHSA-w3gc-668g-rf8f. The risk needs untrusted arguments
+  passed through `cmd.exe` on the Windows build host; no such path is confirmed.
+  Adopted on 2026-12-05 in `8bb19d41a` as a named security exception, ahead of
+  the seven-day date for 7.1.2; the pending row above owns validation and closure.
 
 On 2026-12-02, the 17 open `tar` alerts (#89–98 and #114–120) matched the
 development lock at 7.5.22. The highest required fix is 8.0.2; the installed
