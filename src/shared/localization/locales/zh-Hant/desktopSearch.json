@@ -74,6 +74,7 @@
   "desktop.diveCheckpoint.deepComplete": "今日專精已完成",
   "desktop.diveCheckpoint.deepActive": "專精中",
   "desktop.diveCheckpoint.targetExpired": "已過目標日期，專精已結束；如需繼續請重新設定。",
+  "desktop.diveCheckpoint.changeDate": "修改日期",
   "desktop.reviewComplete.justNow": "剛才",
   "desktop.reviewComplete.minutes": "{count} 分鐘",
   "desktop.reviewComplete.hours": "{count}小時",

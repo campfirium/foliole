@@ -39,7 +39,7 @@ export function CompanionDiveTargetExpiredNotice({ diveId }: { diveId: string })
     <div className="flex flex-wrap justify-center gap-2">
       <AppButton className="min-h-11" disabled={!workspace}
         onClick={() => workspace?.open({ mode: 'dive-settings', nodeId: diveId, parentNodeId: null })}>
-        {t('desktop.nodeList.dive.settings')}</AppButton>
+        {t('desktop.diveCheckpoint.changeDate')}</AppButton>
       <AppButton className="min-h-11" disabled={clearing} onClick={clear} variant="ghost">
         {t('desktop.nodeList.dive.clearTargetDate')}</AppButton>
     </div>

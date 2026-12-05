@@ -8,30 +8,45 @@ import { DiveSettingsDialog } from './DiveSettingsDialog';
 const repository = vi.hoisted(() => ({ loadTarget: vi.fn(), saveTarget: vi.fn() }));
 vi.mock('../../shared/platform/desktop/diveRepository', () => ({ getDiveRepository: () => repository }));
 
-it('saves a target date with the default lead days', async () => {
+it('turns Deep Dive on and saves a target date with the default duration', async () => {
   repository.loadTarget.mockResolvedValue(null);
-  repository.saveTarget.mockResolvedValue(null);
+  repository.saveTarget.mockReset().mockResolvedValue(null);
   const onClose = vi.fn();
-  renderWithLocalization(<DiveSettingsDialog diveId="dive" diveTitle="Exam" onClose={onClose} />);
+  renderWithLocalization(<DiveSettingsDialog diveId="dive" onClose={onClose} />);
+  expect(screen.getByRole('dialog', { name: 'Deep Dive' })).toBeVisible();
+  const toggle = screen.getByRole('switch', { name: 'Deep Dive' });
+  await waitFor(() => expect(toggle).toBeEnabled());
+  expect(toggle).not.toBeChecked();
+  expect(screen.getByLabelText('Target date')).toBeDisabled();
+  expect(screen.getByLabelText('Duration (days)')).toBeDisabled();
+  expect(screen.getByText('21 days is recommended to balance review effectiveness and workload.')).toBeVisible();
+
+  fireEvent.click(toggle);
+  expect(screen.getByLabelText('Duration (days)')).toBeEnabled();
+  expect(screen.getByLabelText('Duration (days)')).toHaveValue(21);
+  expect(screen.getByText('Choose a date')).toBeVisible();
   const save = screen.getByRole('button', { name: 'Save' });
-  await waitFor(() => expect(save).toBeEnabled());
-  expect(screen.getByLabelText('Days before the target date')).toBeDisabled();
-  expect(screen.queryByRole('button', { name: 'Clear date' })).toBeNull();
+  expect(save).toBeDisabled();
 
   fireEvent.change(screen.getByLabelText('Target date'), { target: { value: '2027-01-15' } });
-  expect(screen.getByLabelText('Days before the target date')).toHaveValue(21);
+  expect(screen.getByText('Jan 15, 2027')).toBeVisible();
   fireEvent.click(save);
   expect(repository.saveTarget).toHaveBeenCalledWith('dive', { targetDate: '2027-01-15', leadDays: 21 });
   await waitFor(() => expect(onClose).toHaveBeenCalled());
 });
 
-it('shows the stored target, blocks invalid lead days and clears it', async () => {
+it('shows the stored target, blocks an empty duration and turns Deep Dive off', async () => {
   repository.loadTarget.mockResolvedValue({ targetDate: '2027-01-15', leadDays: 7 });
   repository.saveTarget.mockReset().mockResolvedValue(null);
-  renderWithLocalization(<DiveSettingsDialog diveId="dive" diveTitle="Exam" onClose={vi.fn()} />);
+  renderWithLocalization(<DiveSettingsDialog diveId="dive" onClose={vi.fn()} />);
   await waitFor(() => expect(screen.getByLabelText('Target date')).toHaveValue('2027-01-15'));
-  fireEvent.change(screen.getByLabelText('Days before the target date'), { target: { value: '' } });
+  expect(screen.getByRole('switch', { name: 'Deep Dive' })).toBeChecked();
+  fireEvent.change(screen.getByLabelText('Duration (days)'), { target: { value: '' } });
   expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
-  fireEvent.click(screen.getByRole('button', { name: 'Clear date' }));
+
+  fireEvent.click(screen.getByRole('switch', { name: 'Deep Dive' }));
+  expect(screen.getByLabelText('Target date')).toBeDisabled();
+  expect(screen.getByLabelText('Target date')).toHaveValue('2027-01-15');
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
   expect(repository.saveTarget).toHaveBeenCalledWith('dive', null);
 });

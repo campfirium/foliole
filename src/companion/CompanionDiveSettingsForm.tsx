@@ -1,15 +1,31 @@
-import { useId, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
+import { useId, useState, type ReactNode } from 'react';
 
-import { splitDiveLeadDaysLabel, useDiveTargetForm } from '../features/nodes/model/useDiveTargetForm';
-import { useTranslation } from '../shared/localization/LocalizationProvider';
+import { DEFAULT_DIVE_LEAD_DAYS } from '../../lib/core/nodes/diveTarget';
+import { formatDiveTargetDate, showDiveTargetDatePicker, useDiveTargetForm } from '../features/nodes/model/useDiveTargetForm';
+import { useLocalization, useTranslation } from '../shared/localization/LocalizationProvider';
 import { loadCompanionDiveTarget, saveCompanionDiveTarget } from '../shared/platform/companion/runtime/companionDiveTarget';
 import { logRuntimeError } from '../shared/platform/runtimeLogging';
+import { AppSwitch } from '../shared/ui';
+
+import { CompanionBottomSheet } from './CompanionBottomSheet';
 
 const buttonClass = 'min-h-11 w-full rounded px-3 text-sm disabled:opacity-40';
-const inputClass = 'min-h-11 rounded border border-companion-divider bg-companion-base px-2 disabled:opacity-40';
 
-export function CompanionDiveSettingsForm({ diveId, disabled, onClose }: { diveId: string; disabled: boolean; onClose(): void }) {
+function SettingRow(props: { label: string; help: string; children: ReactNode }) {
+  return <div className="flex min-h-14 items-center justify-between gap-4 px-4 py-2">
+    <div className="min-w-0">
+      <div className="text-[15px] text-foreground">{props.label}</div>
+      <div className="mt-0.5 text-xs text-companion-text-secondary">{props.help}</div>
+    </div>
+    {props.children}
+  </div>;
+}
+
+/** The phone sheet for one Dive's Deep Dive: the switch sits at the top right, the native date picker sets the target. */
+export function CompanionDiveSettingsSheet({ diveId, disabled, onClose }: { diveId: string; disabled: boolean; onClose(): void }) {
   const t = useTranslation();
+  const { locale } = useLocalization();
   const [failure, setFailure] = useState<'load' | 'save' | null>(null);
   const form = useDiveTargetForm({
     diveId, load: loadCompanionDiveTarget, save: saveCompanionDiveTarget, onSaved: onClose,
@@ -18,30 +34,40 @@ export function CompanionDiveSettingsForm({ diveId, disabled, onClose }: { diveI
       setFailure(action);
     }
   });
-  const leadId = useId();
-  const { before, after } = splitDiveLeadDaysLabel(days => t('desktop.nodeList.dive.leadDays', { days }));
-  return <form className="space-y-4 py-2 text-sm" noValidate onSubmit={form.submit}>
-    {failure && <p role="alert" className="text-error">
-      {t(failure === 'load' ? 'desktop.nodeList.dive.settingsLoadFailed' : 'desktop.nodeList.dive.settingsSaveFailed')}</p>}
-    <label className="flex flex-wrap items-center justify-between gap-3">
-      <span>{t('desktop.nodeList.dive.targetDate')}</span>
-      <input className={`${inputClass} w-44`} type="date" value={form.targetDate}
-        onChange={event => form.setTargetDate(event.target.value)} />
-    </label>
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <span id={leadId}>{t('desktop.nodeList.dive.deepDive')}</span>
-      <label className="flex items-center gap-2" aria-describedby={leadId}>
-        <span>{before}</span>
-        <input aria-label={t('desktop.nodeList.dive.leadDaysInput')} className={`${inputClass} w-20`} inputMode="numeric"
-          disabled={!form.targetDate} min={0} step={1} type="number" value={form.leadDays}
-          onChange={event => form.setLeadDays(event.target.value)} />
-        <span>{after}</span>
-      </label>
-    </div>
-    <p className="text-companion-text-secondary">{t('desktop.nodeList.dive.leadDaysHelp')}</p>
-    <button className={`${buttonClass} bg-companion-subtle`} type="submit" disabled={disabled || !form.canSave}>
-      {t('desktop.nodeList.dive.saveSettings')}</button>
-    {form.canClear && <button className={`${buttonClass} text-companion-text-secondary`} type="button" disabled={disabled}
-      onClick={form.clear}>{t('desktop.nodeList.dive.clearTargetDate')}</button>}
-  </form>;
+  const summaryId = useId();
+  return <CompanionBottomSheet open onOpenChange={open => { if (!open) onClose(); }} title={t('desktop.nodeList.dive.deepDive')}
+    titleNote={t('desktop.nodeList.dive.experimental')}
+    trailingAction={<AppSwitch aria-label={t('desktop.nodeList.dive.deepDive')} aria-describedby={summaryId}
+      checked={form.enabled} disabled={disabled || !form.loaded} onCheckedChange={form.setEnabled} />}>
+    <form className="space-y-4 pb-2 text-sm" noValidate onSubmit={form.submit}>
+      <p className="text-companion-text-secondary" id={summaryId}>{t('desktop.nodeList.dive.deepDiveSummary')}</p>
+      {failure && <p role="alert" className="text-error">
+        {t(failure === 'load' ? 'desktop.nodeList.dive.settingsLoadFailed' : 'desktop.nodeList.dive.settingsSaveFailed')}</p>}
+      <fieldset disabled={!form.enabled}
+        className={`m-0 min-w-0 divide-y divide-companion-divider rounded-lg border border-companion-divider bg-companion-base p-0 transition-opacity ${form.enabled ? '' : 'opacity-50'}`}>
+        <SettingRow help={t('desktop.nodeList.dive.targetDateHelp')} label={t('desktop.nodeList.dive.targetDate')}>
+          <span className="relative flex min-h-11 shrink-0 items-center gap-1 text-companion-text-secondary">
+            <span className={form.targetDate ? 'text-foreground' : ''}>
+              {form.targetDate ? formatDiveTargetDate(form.targetDate, locale) : t('desktop.nodeList.dive.chooseDate')}</span>
+            <ChevronRight aria-hidden="true" className="h-4 w-4" />
+            <input aria-label={t('desktop.nodeList.dive.targetDate')} className="absolute inset-0 opacity-0" type="date"
+              value={form.targetDate} onChange={event => form.setTargetDate(event.target.value)}
+              onClick={event => showDiveTargetDatePicker(event.currentTarget)} />
+          </span>
+        </SettingRow>
+        <SettingRow help={t('desktop.nodeList.dive.durationHelp')} label={t('desktop.nodeList.dive.duration')}>
+          <input aria-label={t('desktop.nodeList.dive.duration')} inputMode="numeric" min={0} step={1} type="number"
+            className="min-h-11 w-[76px] shrink-0 rounded border border-companion-divider bg-companion-base px-2 text-right [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            value={form.leadDays} onChange={event => form.setLeadDays(event.target.value)} />
+        </SettingRow>
+      </fieldset>
+      <div className="space-y-2 text-xs leading-5 text-companion-text-secondary">
+        <p>{t('desktop.nodeList.dive.deepDiveHowItWorks')}</p>
+        <p>{t('desktop.nodeList.dive.deepDiveStopAnytime')}</p>
+        <p>{t('desktop.nodeList.dive.deepDiveRecommendedDuration', { days: DEFAULT_DIVE_LEAD_DAYS })}</p>
+      </div>
+      <button className={`${buttonClass} bg-companion-subtle`} type="submit" disabled={disabled || !form.canSave}>
+        {t('desktop.nodeList.dive.saveSettings')}</button>
+    </form>
+  </CompanionBottomSheet>;
 }

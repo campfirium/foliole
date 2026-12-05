@@ -84,7 +84,7 @@ test('serves a cloze made during an enabled Dive in the same day\'s regular roun
   await expect.poll(current).toBe(made);
 });
 
-test('reports a passed target date on the checkpoint and leads to the Dive settings', async ({ desktopApp, desktopWindow: page }) => {
+test('reports a passed target date on the checkpoint and leads to the Deep Dive settings', async ({ desktopApp, desktopWindow: page }) => {
   await expectWorkspaceShell(page);
   await seedDeepCards(page);
   await resetDailyFlowGeneration(desktopApp);
@@ -113,8 +113,8 @@ test('reports a passed target date on the checkpoint and leads to the Dive setti
   fs.mkdirSync(output, { recursive: true });
   await page.screenshot({ path: path.join(output, 'expired-checkpoint.png') });
 
-  const openSettings = () => page.getByRole('button', { name: 'Dive settings', exact: true }).click();
-  const settings = page.getByRole('dialog', { name: 'Exam study settings' });
+  const openSettings = () => page.getByRole('button', { name: 'Change date', exact: true }).click();
+  const settings = page.getByRole('dialog', { name: 'Deep Dive' });
   await openSettings();
   await settings.getByLabel('Target date', { exact: true }).fill(dateInDays(10));
   await settings.getByRole('button', { name: 'Save', exact: true }).click();
@@ -123,7 +123,7 @@ test('reports a passed target date on the checkpoint and leads to the Dive setti
 
   // The date passes again through the settings window, which the checkpoint no longer links to.
   await dive.click({ button: 'right' });
-  await page.getByRole('menuitem', { name: 'Dive settings' }).click();
+  await page.getByRole('menuitem', { name: 'Deep Dive' }).click();
   await settings.getByLabel('Target date', { exact: true }).fill(dateInDays(-3));
   await settings.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(notice).toBeVisible();

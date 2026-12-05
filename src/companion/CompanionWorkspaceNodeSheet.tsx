@@ -7,7 +7,7 @@ import { useTranslation } from '../shared/localization/LocalizationProvider';
 import { CompanionAddToDive } from './CompanionAddToDive';
 import { CompanionBottomSheet } from './CompanionBottomSheet';
 import { CompanionDiveAddSourceForm } from './CompanionDiveAddSourceForm';
-import { CompanionDiveSettingsForm } from './CompanionDiveSettingsForm';
+import { CompanionDiveSettingsSheet } from './CompanionDiveSettingsForm';
 import { CompanionEntireTopicDismissForm } from './CompanionEntireTopicDismissForm';
 import { CompanionIndexSourceForm, companionIndexSourcePromptKeys } from './CompanionIndexSourceForm';
 import { CompanionTopicPostponeForm } from './CompanionTopicPostponeForm';
@@ -29,12 +29,14 @@ export function CompanionWorkspaceNodeSheet(props: { state: WorkspaceNodeSheetSt
   const node = actions?.snapshot?.nodesById[props.state.nodeId ?? ''];
   if (!actions) return null;
   const disabled = actions.busy || actions.pending;
+  if (mode === 'dive-settings') {
+    return node && !node.deletedAt ? <CompanionDiveSettingsSheet diveId={node.id} disabled={disabled} onClose={props.onClose} /> : null;
+  }
   const menuRow = (label: string, onClick: () => void) => <button key={label} type="button" disabled={disabled} className={rowClass} onClick={onClick}>{label}</button>;
   const adding = mode === 'add-to-dive';
   const indexSourceChange = mode === 'add-index-source' ? 'add' : mode === 'remove-index-source' ? 'remove' : null;
   const conversion = mode === 'convert-to-dive' ? 'dive' : mode === 'convert-to-index' ? 'index' : null;
   const title = mode === 'create-dive' || mode === 'create-index' ? t(companionWorkspaceCreateLabels[mode])
-    : mode === 'dive-settings' ? t('desktop.nodeList.dive.settingsTitle', { title: node?.title ?? '' })
     : adding ? t('desktop.nodeList.addToDive.title') : mode === 'add-dive-source' ? t('companion.dive.addSource')
       : indexSourceChange ? t(companionIndexSourcePromptKeys[indexSourceChange])
       : node?.title ?? t('companion.browse.more');
@@ -44,8 +46,6 @@ export function CompanionWorkspaceNodeSheet(props: { state: WorkspaceNodeSheetSt
     {actions.pending ? <button type="button" disabled={actions.busy} className={rowClass}
       onClick={actions.retryRefresh}>{t('companion.selection.refresh')}</button> : adding ? <CompanionAddToDive
       snapshot={actions.snapshot} sourceId={node?.id} disabled={disabled} onSelect={actions.addToDive} /> :
-      mode === 'dive-settings' ? (node && !node.deletedAt ? <CompanionDiveSettingsForm diveId={node.id}
-        disabled={disabled} onClose={props.onClose} /> : null) :
       mode === 'postpone' ? (node ? <CompanionTopicPostponeForm node={node} disabled={disabled}
         onSubmit={(level, unit) => actions.postponeTopic(node.id, level, unit, props.onClose)} /> : null) :
       mode === 'dismiss-entire-topic' ? (node?.currentVersionId ? <CompanionEntireTopicDismissForm disabled={disabled}

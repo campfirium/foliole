@@ -31,7 +31,7 @@ export function useDiveCheckpointTargetRefresh(checkpoint: Checkpoint | null) {
 
 export function DiveTargetExpiredNotice({ checkpoint }: { checkpoint: Checkpoint }) {
   const t = useTranslation();
-  const { dive, snapshot } = checkpoint;
+  const { dive } = checkpoint;
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [clearing, setClearing] = useState(false);
   const clear = () => {
@@ -47,12 +47,11 @@ export function DiveTargetExpiredNotice({ checkpoint }: { checkpoint: Checkpoint
     <div className="flex flex-col items-start gap-3">
       <p className="text-sm text-muted-foreground">{t('desktop.diveCheckpoint.targetExpired')}</p>
       <div className="flex gap-2">
-        <AppButton onClick={() => setSettingsOpen(true)}>{t('desktop.nodeList.dive.settings')}</AppButton>
+        <AppButton onClick={() => setSettingsOpen(true)}>{t('desktop.diveCheckpoint.changeDate')}</AppButton>
         <AppButton disabled={clearing} onClick={clear} variant="ghost">{t('desktop.nodeList.dive.clearTargetDate')}</AppButton>
       </div>
       {settingsOpen ? (
-        <DiveSettingsDialog diveId={dive.id} diveTitle={snapshot.nodesById[dive.id]?.title ?? ''}
-          onClose={() => setSettingsOpen(false)} />
+        <DiveSettingsDialog diveId={dive.id} onClose={() => setSettingsOpen(false)} />
       ) : null}
     </div>
   );

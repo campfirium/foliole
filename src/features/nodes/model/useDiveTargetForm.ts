@@ -10,11 +10,12 @@ type Options = {
   onError(action: 'load' | 'save', error: unknown): void;
 };
 
-/** The Dive settings fields shared by the desktop dialog and the phone sheet. */
+/** The Deep Dive fields shared by the desktop dialog and the phone sheet. Turning Deep Dive off saves no target. */
 export function useDiveTargetForm(options: Options) {
   const latest = useRef(options);
   latest.current = options;
   const [stored, setStored] = useState<DiveTarget | null | undefined>(undefined);
+  const [enabled, setEnabled] = useState(false);
   const [targetDate, setTargetDate] = useState('');
   const [leadDays, setLeadDays] = useState(String(DEFAULT_DIVE_LEAD_DAYS));
   const [saving, setSaving] = useState(false);
@@ -23,40 +24,40 @@ export function useDiveTargetForm(options: Options) {
     void latest.current.load(options.diveId).then(target => {
       if (!active) return;
       setStored(target);
+      setEnabled(Boolean(target));
       setTargetDate(target?.targetDate ?? '');
       setLeadDays(String(target?.leadDays ?? DEFAULT_DIVE_LEAD_DAYS));
     }).catch((error: unknown) => { if (active) latest.current.onError('load', error); });
     return () => { active = false; };
   }, [options.diveId]);
 
-  const parsed = targetDate
+  const parsed = enabled
     ? diveTargetSchema.safeParse({ targetDate, leadDays: leadDays.trim() ? Number(leadDays) : Number.NaN })
     : null;
-  const save = (target: DiveTarget | null) => {
-    if (saving) return;
-    setSaving(true);
-    void latest.current.save(options.diveId, target).then(() => latest.current.onSaved()).catch((error: unknown) => {
-      latest.current.onError('save', error);
-      setSaving(false);
-    });
-  };
   return {
-    targetDate, setTargetDate, leadDays, setLeadDays,
+    enabled, setEnabled, targetDate, setTargetDate, leadDays, setLeadDays,
+    loaded: stored !== undefined,
     canSave: stored !== undefined && !saving && parsed?.success !== false,
-    canClear: Boolean(stored) && !saving,
     submit: (event: FormEvent) => {
       event.preventDefault();
-      if (stored === undefined || parsed?.success === false) return;
-      save(parsed?.data ?? null);
-    },
-    clear: () => save(null)
+      if (stored === undefined || saving || parsed?.success === false) return;
+      setSaving(true);
+      void latest.current.save(options.diveId, parsed?.data ?? null).then(() => latest.current.onSaved()).catch((error: unknown) => {
+        latest.current.onError('save', error);
+        setSaving(false);
+      });
+    }
   };
 }
 
-const DAYS_SLOT = '\u0000';
+/** Opens the platform date picker; a click alone does not open it in desktop Chromium. */
+export function showDiveTargetDatePicker(input: HTMLInputElement) {
+  try { input.showPicker?.(); } catch { /* The picker needs a user gesture; the field still accepts typing. */ }
+}
 
-/** Splits the "{days} days before" sentence around the place of its input. */
-export function splitDiveLeadDaysLabel(format: (days: string) => string) {
-  const [before, after] = format(DAYS_SLOT).split(DAYS_SLOT);
-  return { before, after };
+/** A stored calendar date shown in the interface language, read as a local day so no time zone moves it. */
+export function formatDiveTargetDate(value: string, locale: string) {
+  const [year, month, day] = value.split('-').map(Number);
+  if (!year || !month || !day) return value;
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(year, month - 1, day));
 }

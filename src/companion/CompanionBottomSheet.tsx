@@ -22,6 +22,10 @@ export function CompanionBottomSheet(props: {
   objectTitle?: boolean;
   scrollElementRef?: MutableRefObject<HTMLDivElement | null> | undefined;
   leadingAction?: ReactNode;
+  /** A quiet note after the title, such as "Experimental". */
+  titleNote?: string;
+  /** A control for the whole sheet, placed at the top right before the close button. */
+  trailingAction?: ReactNode;
   retainReadingToolbar?: boolean;
   showScrollIndicator?: boolean;
   onCloseAutoFocus?: (event: Event) => void;
@@ -54,7 +58,11 @@ export function CompanionBottomSheet(props: {
               {props.leadingAction}
               {props.objectTitle
                 ? <div className="companion-sheet-object-title"><AppDialogTitle className="line-clamp-2 [overflow-wrap:anywhere]">{props.title}</AppDialogTitle></div>
-                : <AppDialogTitle className="min-w-0 [overflow-wrap:anywhere]">{props.title}</AppDialogTitle>}
+                : <div className="flex min-w-0 items-baseline gap-2">
+                  <AppDialogTitle className="min-w-0 [overflow-wrap:anywhere]">{props.title}</AppDialogTitle>
+                  {props.titleNote && <span className="shrink-0 text-sm text-companion-text-secondary">{props.titleNote}</span>}
+                </div>}
+              {props.trailingAction && <div className="ml-auto flex shrink-0 items-center">{props.trailingAction}</div>}
               {!props.hideCloseButton && <AppDialogClose aria-label={t('shared.close')} className="flex h-11 w-11 items-center justify-center rounded-md text-companion-text-secondary transition hover:bg-companion-subtle">
                 <X aria-hidden="true" className="h-5 w-5" />
               </AppDialogClose>}

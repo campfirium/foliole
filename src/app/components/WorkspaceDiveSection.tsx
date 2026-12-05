@@ -1,4 +1,4 @@
-import { Bell, FolderPlus, ListMinus, Play, Settings2, Trash2 } from 'lucide-react';
+import { Bell, FolderPlus, ListMinus, Play, Target, Trash2 } from 'lucide-react';
 import { useCallback, useContext, useEffect, useState, type MouseEvent } from 'react';
 
 import { DIVE_SECTION_ROW_ID, type Dive } from '../../../lib/core/nodes/dive';
@@ -83,7 +83,7 @@ function DiveContextMenu(props: {
               </NodeContextMenuItem>
             ) : null}
             {dive ? <DiveFlowMenuItem dive={dive} onClose={onClose} /> : null}
-            {dive ? <NodeContextMenuItem icon={Settings2} onSelect={() => { onClose(); props.onSettings(dive.id); }}>
+            {dive ? <NodeContextMenuItem icon={Target} onSelect={() => { onClose(); props.onSettings(dive.id); }}>
               {t('desktop.nodeList.dive.settings')}
             </NodeContextMenuItem> : null}
             {dive && reminderDraft && <NodeContextMenuItem icon={Bell} onSelect={() => {
@@ -245,8 +245,7 @@ export function WorkspaceDiveSection(props: {
             onClose={section.closeMenu} onCreate={section.create} onSettings={section.openSettings} />
         ) : null}
         {section.settingsDive ? (
-          <DiveSettingsDialog diveId={section.settingsDive.id} diveTitle={section.settingsDive.title}
-            onClose={section.closeSettings} />
+          <DiveSettingsDialog diveId={section.settingsDive.id} onClose={section.closeSettings} />
         ) : null}
       </section>
     </div>

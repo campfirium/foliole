@@ -132,8 +132,9 @@ async function clearRegularRound(ui: Awaited<ReturnType<typeof openPhone>>) {
 
 async function saveTargetFromMenu(date: string) {
   fireEvent.click(screen.getByRole('button', { name: 'More' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Dive settings' }));
-  await settle(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled());
+  fireEvent.click(screen.getByRole('button', { name: 'Deep Dive' }));
+  await settle(() => expect(screen.getByRole('switch', { name: 'Deep Dive' })).toBeEnabled());
+  fireEvent.click(screen.getByRole('switch', { name: 'Deep Dive' }));
   fireEvent.change(screen.getByLabelText('Target date'), { target: { value: date } });
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 }
@@ -182,8 +183,9 @@ it('replaces Deep Dive with the passed-date notice and clears the date from it',
   await settle(() => expect(screen.getByText(/target date has passed/)).toBeVisible());
   expect(screen.queryByRole('button', { name: 'Deep Dive' })).not.toBeInTheDocument();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Dive settings' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Change date' }));
   await settle(() => expect(screen.getByLabelText('Target date')).toHaveValue('2026-10-25'));
+  expect(screen.getByRole('switch', { name: 'Deep Dive' })).toBeChecked();
   fireEvent.click(screen.getByRole('button', { name: 'Close' }));
   fireEvent.click(screen.getByRole('button', { name: 'Clear date' }));
   await settle(() => expect(screen.queryByText(/target date has passed/)).not.toBeInTheDocument());
