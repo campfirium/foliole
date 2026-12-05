@@ -217,7 +217,7 @@ describe('MarkdownTablePreviewDialog links and anchors', () => {
     renderWithLocalization(<MarkdownTablePreviewDialog onOpenChange={vi.fn()} table={ANCHORED_TABLE_PREVIEW} />);
 
     const dialog = await screen.findByRole('dialog');
-    expect(dialog.querySelector('td.cm-md-highlight')?.textContent).toBe('Alpha');
-    expect(dialog.querySelector('td.cm-md-cloze')?.textContent).toBe('Beta');
+    expect(dialog.querySelector('td .cm-md-highlight')?.textContent).toBe('Alpha');
+    expect(dialog.querySelector('td .cm-md-cloze')?.textContent).toBe('Beta');
   });
 });

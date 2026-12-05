@@ -177,7 +177,7 @@ function MarkdownEditorContent(props: MarkdownEditorProps) {
       />
       <MarkdownImagePreviewDialog fullscreen={props.fullscreenImagePreview === true} image={previewImage} onOpenChange={(open) => !open && closePreview()} />
       <MarkdownMermaidPreviewDialog diagram={previewMermaid} onOpenChange={(open) => !open && closeMermaidPreview()} />
-      <MarkdownTablePreviewDialog fullscreen={props.fullscreenImagePreview === true} table={previewTable} onOpenChange={(open) => !open && closeTablePreview()} />
+      <MarkdownTablePreviewDialog fullscreen={props.fullscreenImagePreview === true} source={{ content: props.value, decorations: props.textAnchorDecorations, nodeId: props.nodeId }} table={previewTable} onOpenChange={(open) => !open && closeTablePreview()} />
     </>
   );
 }

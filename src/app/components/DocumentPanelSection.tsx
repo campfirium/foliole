@@ -24,6 +24,7 @@ import {
   useDocumentPanelInteractions
 } from './documentPanelSectionSupport';
 import type { DocumentPanelSectionProps } from './documentPanelSectionTypes';
+import { DocumentPanelTableHighlightHost } from './DocumentPanelTableHighlightHost';
 import { resolveImmersiveDoubleClickEditHandler } from './immersiveReadingDoubleClick';
 import { NodeLinkHoverPreviewPanel } from './NodeLinkHoverPreviewPanel';
 import { useDocumentPanelDocumentRetry } from './useDocumentPanelDocumentRetry';
@@ -142,39 +143,39 @@ export function DocumentPanelSection(props: DocumentPanelSectionProps) {
   });
   return (
     <section aria-label={model.documentAreaLabel} className="flex min-h-0 flex-1 flex-col" style={model.documentLayoutStyle}>
-      <DocumentPanelSectionShell
-        bodyProps={definedProps({
-          ...model.bodyProps,
-          onOpenExternalLink: handleOpenExternalLink,
-          textAnchorDecorations: model.textAnchorState,
-          onOpenNodeLink: interactions.handleOpenNodeLink,
-          onPreviewNodeLink: handlePreviewNodeLink,
-          emptyContent: model.emptyContent,
-          ...definedProps({
+      <DocumentPanelTableHighlightHost editorAdapter={interactions.editorAdapter} props={draftProps}>
+        <DocumentPanelSectionShell
+          bodyProps={definedProps({
+            ...model.bodyProps,
+            onOpenExternalLink: handleOpenExternalLink,
+            textAnchorDecorations: model.textAnchorState,
+            onOpenNodeLink: interactions.handleOpenNodeLink,
+            onPreviewNodeLink: handlePreviewNodeLink,
+            emptyContent: model.emptyContent,
+            ...definedProps({ onEditorReady: interactions.handleEditorReady })
+          })}
+          backlinks={topicBacklinks}
+          canOpenComparisonView={model.canOpenComparisonView}
+          isFolderListView={model.isFolderListView}
+          panelKind={model.panelKind}
+          isSourceUpdatePanelOpen={model.isSourceUpdatePanelOpen}
+          linkPanels={linkPanels}
+          onCloseExternalLink={handleCloseExternalLink}
+          onLinkPanelStateChange={handleLinkPanelStateChange}
+          onOpenExternalLink={handleOpenExternalLink}
+          onToggleSourceUpdatePanel={() =>
+            model.handleSourceUpdatePanelOpenChange(!model.isSourceUpdatePanelOpen)
+          }
+          onPreviewTopicSearchDecorations={interactions.handlePreviewTopicSearchDecorations}
+          props={{
+            ...resolvedProps,
             onEditorReady: interactions.handleEditorReady
-          })
-        })}
-        backlinks={topicBacklinks}
-        canOpenComparisonView={model.canOpenComparisonView}
-        isFolderListView={model.isFolderListView}
-        panelKind={model.panelKind}
-        isSourceUpdatePanelOpen={model.isSourceUpdatePanelOpen}
-        linkPanels={linkPanels}
-        onCloseExternalLink={handleCloseExternalLink}
-        onLinkPanelStateChange={handleLinkPanelStateChange}
-        onOpenExternalLink={handleOpenExternalLink}
-        onToggleSourceUpdatePanel={() =>
-          model.handleSourceUpdatePanelOpenChange(!model.isSourceUpdatePanelOpen)
-        }
-        onPreviewTopicSearchDecorations={interactions.handlePreviewTopicSearchDecorations}
-        props={{
-          ...resolvedProps,
-          onEditorReady: interactions.handleEditorReady
-        }}
-        onPreviewDocumentSelection={interactions.handlePreviewDocumentSelection}
-        textAlternativeCount={model.sourceUpdatePreview?.alternatives?.length ?? 0}
-        showSourceUpdateAction={model.canOpenComparisonView && Boolean(model.sourceUpdatePreview)}
-      />
+          }}
+          onPreviewDocumentSelection={interactions.handlePreviewDocumentSelection}
+          textAlternativeCount={model.sourceUpdatePreview?.alternatives?.length ?? 0}
+          showSourceUpdateAction={model.canOpenComparisonView && Boolean(model.sourceUpdatePreview)}
+        />
+      </DocumentPanelTableHighlightHost>
       <NodeLinkHoverPreviewPanel onDismiss={() => handlePreviewNodeLink(null)} preview={preview} />
       <DocumentPanelSectionOverlayHost
         editorAdapter={interactions.editorAdapter}

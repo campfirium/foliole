@@ -27,6 +27,7 @@ import { resolveCompanionSearchSelection, type CompanionSearchMatch } from './co
 import { type CompanionSelectionAnnotationKind } from './CompanionSelectionAnnotationToolbar';
 import { useCompanionToolbarAppearance } from './companionSelectionToolbarPreference';
 import { getDefaultSelectionClientPoint, resolveExistingHighlightToolbarState } from './companionSelectionToolbarState';
+import { CompanionTablePreviewHighlightHost } from './CompanionTablePreviewHighlightHost';
 import type { useCompanionArticleSurface } from './useCompanionArticleSurface';
 import { useCompanionCollapsedReviewActions } from './useCompanionCollapsedReviewActions';
 import { useCompanionContentEditingActions } from './useCompanionContentEditingActions';
@@ -246,21 +247,20 @@ function ReadableArticleReader(props: ImmersiveReadableArticleProps) {
     >
       <ImmersiveArticleChrome articleProps={{ ...props, onExit }} model={model} readingTypography={readingTypography} />
       {props.header || props.flow ? <CompanionReviewHeader>{props.header}</CompanionReviewHeader> : null}
-      <ImmersiveArticleContent
-        layout={props.flow ? 'review' : 'article'}
-        isContentEditing={model.reading.isContentEditing}
-        onEditorReady={pdfScroll.onEditorReady} onCompleteApplyingReadingPosition={pdfScroll.onJumpSettled}
-        readableArticle={pendingReadableArticle.readableArticle}
-        readingTypographySettings={readingTypography.settings}
-        readingRestoreCommandId={model.reading.readingRestoreCommandId}
-        readingSelection={model.reading.readingSelection}
-        {...definedProps({
-          activity: props.activity, answer: props.answer, isReviewItem: props.isReviewItem,
-          onAttachmentResourceSynced: props.onAttachmentResourceSynced,
-          onSaveArticleContent: props.onSaveArticleContent,
-          syncEndpointUrl: props.syncEndpointUrl
-        })}
-      />
+      <CompanionTablePreviewHighlightHost articleProps={props} pending={pendingReadableArticle}>
+        <ImmersiveArticleContent
+          layout={props.flow ? 'review' : 'article'}
+          isContentEditing={model.reading.isContentEditing}
+          onEditorReady={pdfScroll.onEditorReady} onCompleteApplyingReadingPosition={pdfScroll.onJumpSettled}
+          readableArticle={pendingReadableArticle.readableArticle} readingTypographySettings={readingTypography.settings}
+          readingRestoreCommandId={model.reading.readingRestoreCommandId} readingSelection={model.reading.readingSelection}
+          {...definedProps({
+            activity: props.activity, answer: props.answer, isReviewItem: props.isReviewItem,
+            onAttachmentResourceSynced: props.onAttachmentResourceSynced,
+            onSaveArticleContent: props.onSaveArticleContent, syncEndpointUrl: props.syncEndpointUrl
+          })}
+        />
+      </CompanionTablePreviewHighlightHost>
       {pdfScroll.offer && <CompanionPdfResumeNotice {...pdfScroll.offer} />}
       <CompanionPageEdges paged={pagedStyle !== undefined} surfaceRef={scrollPosition.surfaceRef} bodyStatus={props.readableArticle.bodyStatus} />
       {model.reading.isContentEditing ? null : <>{props.endOfArticleAction}{props.footer}</>}

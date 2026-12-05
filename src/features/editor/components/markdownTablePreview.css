@@ -1,0 +1,59 @@
+/* The preview sits in a portal, outside the editor theme that styles rendered table text. */
+[data-markdown-table-preview] .cm-md-emphasis {
+  font-style: italic;
+  font-synthesis-style: none;
+}
+
+[data-markdown-table-preview] .cm-md-strong {
+  font-weight: var(--content-panel-strong-font-weight, 600);
+}
+
+[data-markdown-table-preview] .cm-md-strikethrough {
+  text-decoration: line-through;
+}
+
+[data-markdown-table-preview] .cm-md-inline-code {
+  background-color: rgb(var(--role-ink-rgb) / 0.08);
+  border-radius: var(--editor-radius-md);
+  font-family: var(--content-panel-mono-font-family, var(--font-family-mono));
+  font-size: var(--content-panel-code-font-size, 0.86rem);
+  padding: 0 var(--editor-space-xxs);
+}
+
+[data-markdown-table-preview] .cm-md-link-text {
+  color: var(--role-accent);
+  text-decoration: underline;
+}
+
+[data-markdown-table-preview] .cm-md-link-text-unsafe {
+  color: var(--role-text);
+  text-decoration: none;
+}
+
+[data-markdown-table-preview] .cm-md-footnote-widget {
+  display: inline-block;
+  line-height: 1;
+  vertical-align: super;
+}
+
+[data-markdown-table-preview] .cm-md-footnote-marker {
+  color: var(--role-accent);
+  font-size: 0.75em;
+  font-weight: 600;
+}
+
+[data-markdown-table-preview] .cm-md-source-highlight {
+  background-color: var(--editor-source-highlight-surface-color);
+  border-radius: var(--editor-radius-sm);
+}
+
+[data-markdown-table-preview] :is(.cm-md-highlight, .cm-md-highlight-overlap, .cm-md-anchor-overlap) {
+  background-color: var(--role-highlight-surface);
+  border-radius: var(--editor-radius-md);
+  cursor: pointer;
+}
+
+[data-markdown-table-preview] .cm-md-cloze {
+  background-color: var(--role-cloze-surface);
+  border-radius: var(--editor-radius-md);
+}
