@@ -88,6 +88,7 @@
   "desktop.diveCheckpoint.enterDeepHelp": "Ripassa in anticipo le prossime scadenze di questa Immersione.",
   "desktop.diveCheckpoint.deepComplete": "Approfondimento di oggi completato",
   "desktop.diveCheckpoint.deepActive": "Approfondimento in corso",
+  "desktop.diveCheckpoint.targetExpired": "La data obiettivo è passata e l’approfondimento è terminato. Imposta una nuova data per continuare.",
   "desktop.palette.move.sourcePlaceholder": "Sposta “{title}” in…",
   "desktop.palette.move.selectionPlaceholder": "Sposta i materiali selezionati in…",
   "desktop.palette.move.execute": "Sposta",

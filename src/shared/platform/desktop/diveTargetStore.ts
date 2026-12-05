@@ -5,6 +5,17 @@ import { getRuntimeInvoke } from '../runtimeInvoke';
 let targets: ReadonlyMap<string, DiveTarget> = new Map();
 let scope: string | undefined;
 let revision = 0;
+const listeners = new Set<() => void>();
+
+function publish(next: ReadonlyMap<string, DiveTarget>) {
+  targets = next;
+  listeners.forEach(listener => listener());
+}
+
+export function subscribeDiveTargets(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
 
 /** Dive target dates of the open library, kept for new items created without waiting on the host. */
 export function getDiveTargets() {
@@ -15,13 +26,13 @@ export function getDiveTargets() {
 export async function hydrateDiveTargets(libraryScope: string | undefined) {
   if (scope !== libraryScope) {
     scope = libraryScope;
-    targets = new Map();
+    publish(new Map());
   }
   const readRevision = ++revision;
   const invoke = getRuntimeInvoke();
   if (!invoke || !libraryScope) return;
   const result = await invoke(NATIVE_COMMANDS.listDiveTargets);
-  if (readRevision === revision) targets = new Map(Object.entries(result ?? {}));
+  if (readRevision === revision) publish(new Map(Object.entries(result ?? {})));
 }
 
 export function rememberDiveTarget(diveId: string, target: DiveTarget | null) {
@@ -29,5 +40,5 @@ export function rememberDiveTarget(diveId: string, target: DiveTarget | null) {
   const next = new Map(targets);
   if (target) next.set(diveId, target);
   else next.delete(diveId);
-  targets = next;
+  publish(next);
 }

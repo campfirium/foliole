@@ -16,6 +16,8 @@ export type DiveFlowCursor = DiveFlowScope & {
   relearnIds?: string[];
   /** Set on a checkpoint from which deep dive can be entered. */
   deepAvailable?: boolean;
+  /** Set on a checkpoint of a Dive whose target date has passed. */
+  targetExpired?: boolean;
   position: number;
   limit: number;
   hasWork: boolean;

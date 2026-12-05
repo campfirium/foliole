@@ -88,6 +88,7 @@
   "desktop.diveCheckpoint.enterDeepHelp": "이 다이브에서 다음에 기한이 되는 콘텐츠를 미리 복습합니다.",
   "desktop.diveCheckpoint.deepComplete": "오늘의 심화 학습 완료",
   "desktop.diveCheckpoint.deepActive": "심화 학습 중",
+  "desktop.diveCheckpoint.targetExpired": "목표 날짜가 지나 심화 학습이 끝났습니다. 계속하려면 날짜를 다시 설정하세요.",
   "desktop.palette.move.sourcePlaceholder": "“{title}”을(를) 다음으로 이동…",
   "desktop.palette.move.selectionPlaceholder": "선택한 자료를 다음으로 이동…",
   "desktop.palette.move.execute": "이동",

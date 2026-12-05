@@ -12,6 +12,7 @@ import type {
   ExternalLibraryFolder
 } from '../../shared/platform/externalLibraryBrowseRepository';
 
+import { DiveTargetExpiredNotice, useDiveCheckpointTargetRefresh } from './DiveCheckpointTarget';
 import { DiveFlowCheckpointContext } from './diveFlowActionContext';
 import type { ExternalLibrarySelection } from './externalLibraryBrowseModel';
 import { useDiveCheckpointTitle } from './WorkspaceDiveFlowChoice';
@@ -166,11 +167,13 @@ export const WorkspaceDocumentArea = memo(function WorkspaceDocumentArea({
   const t = useTranslation();
   const diveTitle = useDiveCheckpointTitle();
   const checkpoint = useContext(DiveFlowCheckpointContext);
+  useDiveCheckpointTargetRefresh(checkpoint);
   return (
     <section data-workspace-document-focus-target tabIndex={-1} aria-label={t('desktop.workspace.documentAndReviewArea')} className="row-start-1 flex min-h-0 min-w-0 flex-1 flex-col gap-0" data-undo-history-owner="content">
       {diveTitle !== undefined && checkpoint ? (
         <StudySessionCompleteSummary title={diveTitle} completedAt={null} sessionStartedAt={null}
-          createdItemCount={0} createdTopicCount={0} reviewSessionMode={checkpoint.dive.mode} {...checkpoint.totals} />
+          createdItemCount={0} createdTopicCount={0} reviewSessionMode={checkpoint.dive.mode} {...checkpoint.totals}
+          {...(checkpoint.dive.targetExpired ? { action: <DiveTargetExpiredNotice checkpoint={checkpoint} /> } : {})} />
       ) : studySessionCompleteSummaryProps ? (
         <StudySessionCompleteSummary {...studySessionCompleteSummaryProps} />
       ) : (

@@ -64,11 +64,33 @@ export function isDeepDiveItemReady(snapshot: DailyFlowLearningSnapshot, id: str
   return again !== null && again <= Date.parse(now);
 }
 
+async function readDeepDiveState(db: Pick<DailyFlowStore, 'readDiveTarget'>, diveId: string, now: string,
+  settings: DailyFlowSettings) {
+  if (!db.readDiveTarget) return 'none';
+  const today = resolveLearningDate(new Date(now), settings.newDayStartsAtHour);
+  return deepDiveState(await db.readDiveTarget(diveId), today);
+}
+
 export async function isDeepDiveEnabled(db: Pick<DailyFlowStore, 'readDiveTarget'>, diveId: string, now: string,
   settings: DailyFlowSettings) {
-  if (!db.readDiveTarget) return false;
-  const today = resolveLearningDate(new Date(now), settings.newDayStartsAtHour);
-  return deepDiveState(await db.readDiveTarget(diveId), today) === 'enabled';
+  return await readDeepDiveState(db, diveId, now, settings) === 'enabled';
+}
+
+/**
+ * What the target date adds to a checkpoint, once the regular rounds are clear. Deep dive is offered outside
+ * reading-only, and again while a same-day retry is still to come; a passed date is reported in every mode.
+ */
+export async function withDiveTargetCheckpoint(db: Pick<DailyFlowStore, 'readDiveTarget'>, dive: DiveFlowCursor,
+  now: string, settings: DailyFlowSettings) {
+  const next = { ...dive };
+  delete next.deepAvailable;
+  delete next.targetExpired;
+  if (!next.stop || next.phase === 'initial') return next;
+  const state = await readDeepDiveState(db, next.id, now, settings);
+  if (state === 'expired') next.targetExpired = true;
+  const offered = next.phase !== 'deep' || next.stop === 'waiting';
+  if (state === 'enabled' && offered && next.mode !== 'reading-only') next.deepAvailable = true;
+  return next;
 }
 
 /** The items of the earliest coming learning day that still has any, in review order. */

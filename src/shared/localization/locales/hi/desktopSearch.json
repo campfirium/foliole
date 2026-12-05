@@ -74,6 +74,7 @@
   "desktop.diveCheckpoint.enterDeepHelp": "इस अध्ययन विषय में आगे देय होने वाली सामग्री पहले ही दोहराएँ।",
   "desktop.diveCheckpoint.deepComplete": "आज का गहन अध्ययन पूरा",
   "desktop.diveCheckpoint.deepActive": "गहन अध्ययन जारी",
+  "desktop.diveCheckpoint.targetExpired": "लक्ष्य तारीख निकल चुकी है और गहन अध्ययन समाप्त हो गया है। जारी रखने के लिए नई तारीख तय करें।",
   "desktop.reviewComplete.justNow": "अभी-अभी",
   "desktop.reviewComplete.minutes": "{count} मि.",
   "desktop.reviewComplete.hours": "{count} घं.",

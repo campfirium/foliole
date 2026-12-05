@@ -121,6 +121,7 @@ export const EN_DESKTOP_SEARCH_TRANSLATIONS = {
   'desktop.diveCheckpoint.enterDeepHelp': 'Review what is coming due next in this Dive.',
   'desktop.diveCheckpoint.deepComplete': 'Deep Dive Complete for Today',
   'desktop.diveCheckpoint.deepActive': 'Deep Diving',
+  'desktop.diveCheckpoint.targetExpired': 'The target date has passed and Deep Dive has ended. Set a new date to continue.',
   'desktop.reviewComplete.justNow': 'Just now',
   'desktop.reviewComplete.minutes': '{count} min',
   'desktop.reviewComplete.hours': '{count} hr',

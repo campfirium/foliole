@@ -88,6 +88,7 @@
   "desktop.diveCheckpoint.enterDeepHelp": "Повторите заранее то, что в этом погружении предстоит следующим.",
   "desktop.diveCheckpoint.deepComplete": "Углубление на сегодня завершено",
   "desktop.diveCheckpoint.deepActive": "Идет углубление",
+  "desktop.diveCheckpoint.targetExpired": "Целевая дата прошла, и углубление завершено. Чтобы продолжить, задайте новую дату.",
   "desktop.palette.move.sourcePlaceholder": "Переместить «{title}» в…",
   "desktop.palette.move.selectionPlaceholder": "Переместить выбранные материалы в…",
   "desktop.palette.move.execute": "Переместить",

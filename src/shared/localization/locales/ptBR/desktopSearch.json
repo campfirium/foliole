@@ -88,6 +88,7 @@
   "desktop.diveCheckpoint.enterDeepHelp": "Revise com antecedência o que vence em seguida neste mergulho.",
   "desktop.diveCheckpoint.deepComplete": "Aprofundamento de hoje concluído",
   "desktop.diveCheckpoint.deepActive": "Aprofundando",
+  "desktop.diveCheckpoint.targetExpired": "A data-alvo passou e o aprofundamento terminou. Defina uma nova data para continuar.",
   "desktop.palette.move.sourcePlaceholder": "Mover “{title}” para…",
   "desktop.palette.move.selectionPlaceholder": "Mover os materiais selecionados para…",
   "desktop.palette.move.execute": "Mover",

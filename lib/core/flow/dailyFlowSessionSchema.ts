@@ -14,6 +14,7 @@ const diveCursor = diveFlowScopeSchema.extend({
   mode: z.enum(['recommended', 'review-first', 'reading-only']),
   phase: z.enum(['initial', 'today', 'topics', 'deep']),
   deepAvailable: z.boolean().optional(),
+  targetExpired: z.boolean().optional(),
   relearnIds: z.array(z.string().min(1)).optional(),
   position: queuePosition,
   limit: queuePosition,

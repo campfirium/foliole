@@ -88,6 +88,7 @@
   "desktop.diveCheckpoint.enterDeepHelp": "Wiederholen Sie vorab, was in diesem Tauchgang als Nächstes fällig wird.",
   "desktop.diveCheckpoint.deepComplete": "Vertiefung für heute abgeschlossen",
   "desktop.diveCheckpoint.deepActive": "Vertiefung läuft",
+  "desktop.diveCheckpoint.targetExpired": "Das Zieldatum ist vorbei, die Vertiefung ist beendet. Lege ein neues Datum fest, um weiterzumachen.",
   "desktop.palette.move.sourcePlaceholder": "„{title}“ verschieben nach…",
   "desktop.palette.move.selectionPlaceholder": "Ausgewählte Materialien verschieben nach…",
   "desktop.palette.move.execute": "Verschieben",
