@@ -1,4 +1,5 @@
 import { isWorkspaceSettingObject, OVERWRITE_SOURCE_SETTING_KEYS, WORKSPACE_SETTING_KEYS } from '../database/settingDataPolicy.js';
+import { DIVE_TARGET_KEY_PREFIX } from '../nodes/diveTarget.js';
 
 import type { DbPort } from './dbPort.js';
 
@@ -8,11 +9,11 @@ export async function clearRestoreWorkspaceSettings(db: DbPort, tables: Readonly
   const placeholders = keys.map(() => '?').join(', ');
   const sourcePlaceholders = OVERWRITE_SOURCE_SETTING_KEYS.map(() => '?').join(', ');
   if (tables.has('settings')) {
-    await db.run(`DELETE FROM main.settings WHERE key IN (${placeholders})`, keys);
+    await db.run(`DELETE FROM main.settings WHERE key IN (${placeholders}) OR key LIKE '${DIVE_TARGET_KEY_PREFIX}%'`, keys);
   }
   if (tables.has('setting_records')) {
     await db.run(`DELETE FROM main.setting_records WHERE (scope = 'user_space'
-      AND key IN (${WORKSPACE_SETTING_KEYS.map(() => '?').join(', ')}))
+      AND (key IN (${WORKSPACE_SETTING_KEYS.map(() => '?').join(', ')}) OR key LIKE '${DIVE_TARGET_KEY_PREFIX}%'))
       OR key IN (${sourcePlaceholders})`, keys);
   }
   for (const table of ['sync_objects', 'sync_object_state']) {

@@ -120,6 +120,7 @@
   {"id": "menu:desktop.nodeList.dive.convertFailed", "mobile": "entry", "mobileEntry": "索引或专题 ⋯ → 转换（失败时提示）"},
   {"id": "menu:desktop.nodeList.dive.create", "mobile": "entry", "mobileEntry": "目录 ⋯ → 在这里新建 → 专题", "capmapRef": "dive-create"},
   {"id": "menu:desktop.nodeList.emptyTrash", "mobile": "entry", "mobileEntry": "回收站根页 ⋯ → 清空回收站", "capmapRef": "trash-empty"},
+  {"id": "menu:desktop.nodeList.dive.settings", "mobile": "later", "task": "T935-1-7"},
   {"id": "menu:desktop.nodeList.menu.addToDive", "mobile": "entry", "mobileEntry": "资料行菜单／⋯ → 选择 → 加入专题", "capmapRef": "dive-add"},
   {"id": "menu:desktop.nodeList.menu.addToVirtualFolder", "mobile": "entry", "mobileEntry": "目录长按手动索引行 → 添加来源", "capmapRef": "idx-add"},
   {"id": "menu:desktop.nodeList.menu.delete", "mobile": "entry", "mobileEntry": "主题行菜单／阅读更多 → 移到回收站", "capmapRef": "topic-trash"},

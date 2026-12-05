@@ -126,6 +126,20 @@
       "meaning": "Curated set of sources around one subject."
     },
     {
+      "id": "target-date",
+      "en": "Target date",
+      "zhHans": "目标日期",
+      "status": "decided",
+      "meaning": "Optional calendar date a Dive is preparing for."
+    },
+    {
+      "id": "deep-dive",
+      "en": "Deep Dive",
+      "zhHans": "专精",
+      "status": "decided",
+      "meaning": "Opt-in study of a Dive's upcoming items in the days before its target date."
+    },
+    {
       "id": "virtual",
       "en": "Virtual",
       "zhHans": "索引",

@@ -1,3 +1,4 @@
+import type { DiveTarget } from '../../../../lib/core/nodes/diveTarget';
 import { NATIVE_COMMANDS } from '../../../../lib/platform/nativeCommands';
 import { getRuntimeInvoke } from '../runtimeInvoke';
 
@@ -6,6 +7,8 @@ export function getDiveRepository() {
   if (!invoke) return null;
   return {
     list: () => invoke(NATIVE_COMMANDS.listDives),
+    loadTarget: (diveId: string) => invoke(NATIVE_COMMANDS.loadDiveTarget, { diveId }),
+    saveTarget: (diveId: string, target: DiveTarget | null) => invoke(NATIVE_COMMANDS.saveDiveTarget, { diveId, target }),
     create: (title: string) => invoke(NATIVE_COMMANDS.createDive, { title, sourceIds: [] }),
     rename: (diveId: string, title: string) => invoke(NATIVE_COMMANDS.renameDive, { diveId, title }),
     convert: (nodeId: string, target: 'dive' | 'index', matchedTopics?: { filter: string; ids: readonly string[] }) =>

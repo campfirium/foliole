@@ -2,6 +2,7 @@ import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
 import { openDatabaseConnection } from '../database/connection.js';
 import { convertDiveDirectory } from '../database/diveConversion.js';
 import { addDiveSources, createDive, listDives, removeDiveSource, renameDive } from '../database/diveRepository.js';
+import { loadDiveTarget, saveDiveTarget } from '../database/diveTargetSettings.js';
 
 import { asString, asStringArray } from './commandParsers.js';
 import { notifyWorkspaceContentChanged } from './workspaceContentChangedEvents.js';
@@ -29,6 +30,8 @@ export function handleDiveCommand(command: string, args: Record<string, unknown>
     notifyWorkspaceContentChanged(null, { workspaceScope: { kind: 'nodes', nodeIds: [dive.id] } });
     return dive;
   }
+  if (command === NATIVE_COMMANDS.loadDiveTarget) return loadDiveTarget(asString(args.diveId, 'diveId'));
+  if (command === NATIVE_COMMANDS.saveDiveTarget) return saveDiveTarget(asString(args.diveId, 'diveId'), args.target);
   if (command === NATIVE_COMMANDS.listDives) return listDives(openDatabaseConnection().sqlite);
   if (command === NATIVE_COMMANDS.createDive || command === NATIVE_COMMANDS.addDiveSources) {
     const ids = asStringArray(args.sourceIds, 'sourceIds');

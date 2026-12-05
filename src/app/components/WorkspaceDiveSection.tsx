@@ -1,5 +1,5 @@
-import { Bell, FolderPlus, ListMinus, Play, Trash2 } from 'lucide-react';
-import { useContext, useEffect, useState, type MouseEvent } from 'react';
+import { Bell, FolderPlus, ListMinus, Play, Settings2, Trash2 } from 'lucide-react';
+import { useCallback, useContext, useEffect, useState, type MouseEvent } from 'react';
 
 import { DIVE_SECTION_ROW_ID, type Dive } from '../../../lib/core/nodes/dive';
 import { FolderSectionRows, useFolderSectionControl } from '../../features/nodes/components/FolderSectionStack';
@@ -21,6 +21,7 @@ import { useWorkspaceStore } from '../../store/workspaceStore';
 
 import { ConvertDiveDirectoryMenuItem } from './ConvertDiveDirectoryMenuItem';
 import { DiveFlowActionContext } from './diveFlowActionContext';
+import { DiveSettingsDialog } from './DiveSettingsDialog';
 import type { DiveSourceSelection } from './useWorkspaceDiveRows';
 import { removeWorkspaceDiveSource, saveWorkspaceDive } from './workspaceDiveMutation';
 import { toggleCollapsed } from './WorkspaceVirtualSectionRows';
@@ -60,7 +61,9 @@ function RemoveDiveSourceMenuItem({ source, onClose }: { source: DiveSourceSelec
   );
 }
 
-function DiveContextMenu(props: { context: Context; dive: Dive | undefined; onClose: () => void; onCreate: () => void }) {
+function DiveContextMenu(props: {
+  context: Context; dive: Dive | undefined; onClose: () => void; onCreate: () => void; onSettings: (id: string) => void;
+}) {
   const t = useTranslation();
   const { context, dive, onClose } = props;
   const reminderDraft = useReminderDraftRequest();
@@ -80,6 +83,9 @@ function DiveContextMenu(props: { context: Context; dive: Dive | undefined; onCl
               </NodeContextMenuItem>
             ) : null}
             {dive ? <DiveFlowMenuItem dive={dive} onClose={onClose} /> : null}
+            {dive ? <NodeContextMenuItem icon={Settings2} onSelect={() => { onClose(); props.onSettings(dive.id); }}>
+              {t('desktop.nodeList.dive.settings')}
+            </NodeContextMenuItem> : null}
             {dive && reminderDraft && <NodeContextMenuItem icon={Bell} onSelect={() => {
               onClose();
               reminderDraft.createForDive(dive);
@@ -109,6 +115,8 @@ function useDiveSection(dives: readonly Dive[], selectDive: (id: string) => void
   const [collapsed, setCollapsed] = useState(new Set<string>());
   const [context, setContext] = useState<Context | null>(null);
   const [pendingRename, setPendingRename] = useState<string | null>(null);
+  const [settingsId, setSettingsId] = useState<string | null>(null);
+  const closeSettings = useCallback(() => setSettingsId(null), []);
   useEffect(() => {
     if (!pendingRename || !dives.some((dive) => dive.id === pendingRename)) return;
     requestNodeRename(rowId(pendingRename));
@@ -117,7 +125,9 @@ function useDiveSection(dives: readonly Dive[], selectDive: (id: string) => void
   const untitled = t('desktop.nodeList.dive.untitled');
   const failed = () => showAppRuntimeNotice(t('desktop.nodeList.addToDive.saveFailed'));
   return {
-    collapsed, context, dives, setCollapsed,
+    collapsed, context, dives, setCollapsed, closeSettings,
+    openSettings: setSettingsId,
+    settingsDive: dives.find(dive => dive.id === settingsId),
     closeMenu: () => setContext(null),
     openMenu: (id: string, event: MouseEvent<HTMLButtonElement>, source?: DiveSourceSelection) => {
       event.preventDefault();
@@ -232,7 +242,11 @@ export function WorkspaceDiveSection(props: {
         {section.context ? (
           <DiveContextMenu context={section.context}
             dive={section.dives.find(dive => rowId(dive.id) === section.context?.id)}
-            onClose={section.closeMenu} onCreate={section.create} />
+            onClose={section.closeMenu} onCreate={section.create} onSettings={section.openSettings} />
+        ) : null}
+        {section.settingsDive ? (
+          <DiveSettingsDialog diveId={section.settingsDive.id} diveTitle={section.settingsDive.title}
+            onClose={section.closeSettings} />
         ) : null}
       </section>
     </div>

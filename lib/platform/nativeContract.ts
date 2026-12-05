@@ -1,5 +1,6 @@
 import type { WorkspaceListProjection } from '../core/database/workspaceListProjection.js';
 import type { Dive } from '../core/nodes/dive.js';
+import type { DiveTarget } from '../core/nodes/diveTarget.js';
 import type { SchedulerCard } from '../core/review/types.js';
 
 import type { NativeAideStorageCommandMap } from './nativeAideStorageContract.js';
@@ -150,6 +151,8 @@ export type NativeCommandMap = NativeReminderCommandMap & NativeDailyFlowCommand
     result: NativeWorkspaceSnapshot;
   };
   [NATIVE_COMMANDS.listDives]: { args: undefined; result: Dive[] };
+  [NATIVE_COMMANDS.loadDiveTarget]: { args: { diveId: string }; result: DiveTarget | null };
+  [NATIVE_COMMANDS.saveDiveTarget]: { args: { diveId: string; target: DiveTarget | null }; result: DiveTarget | null };
   [NATIVE_COMMANDS.createDive]: { args: { title: string; sourceIds: readonly string[] }; result: Dive };
   [NATIVE_COMMANDS.renameDive]: { args: { diveId: string; title: string }; result: Dive };
   [NATIVE_COMMANDS.addDiveSources]: { args: { diveId: string; sourceIds: readonly string[] }; result: Dive };
