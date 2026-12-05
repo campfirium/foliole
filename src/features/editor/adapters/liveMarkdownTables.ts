@@ -13,6 +13,9 @@ function createTableElement(tablePlan: MarkdownTablePlan) {
   wrapper.className = 'cm-md-table-widget';
   wrapper.dataset.mdTableFrom = String(tablePlan.from);
   wrapper.dataset.mdTableTo = String(tablePlan.to);
+  // A selection in the table exists only in the DOM, and a focused CodeMirror replaces it on any
+  // transaction. Letting the table take focus keeps that selection visible.
+  wrapper.tabIndex = -1;
 
   wrapper.append(createTablePreviewButton(tablePlan));
 

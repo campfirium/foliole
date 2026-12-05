@@ -100,4 +100,16 @@ describe('selecting text inside a rendered table', () => {
     expect(adapter.isPositionInRenderedTable(CONTENT.indexOf('Outro'))).toBe(false);
     delete (document as { elementFromPoint?: unknown }).elementFromPoint;
   });
+
+  it('keeps the table selection when the editor updates while its toolbar is open', () => {
+    host.querySelector<HTMLElement>('.cm-content')!.focus();
+    // What a mouse press in the table does natively: focus moves to the nearest focusable ancestor.
+    host.querySelector<HTMLElement>('.cm-md-table-widget')!.focus();
+    select([5, 'pending']);
+
+    adapter.setSearchDecorations(null);
+    adapter.setParagraphMarker(null);
+
+    expect(window.getSelection()!.toString()).toBe('pending');
+  });
 });
