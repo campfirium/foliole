@@ -137,6 +137,8 @@ interface SelectionAnnotationDocumentEventsArgs {
   clearSelectionAndCloseToolbar: () => void;
   closeSelectionToolbar: () => void;
   hasOpenSelectionToolbar?: () => boolean;
+  /** Android: a finger is still on the text and may be dragging the system selection. */
+  isReadingTouchHeld?: () => boolean;
   editorRef: MutableRefObject<EditorAdapter | null>;
   lastFallbackRef: MutableRefObject<CompanionSelectionClientPoint | null>;
   lastSelectionInteractionAtRef: MutableRefObject<number>;
@@ -200,7 +202,7 @@ export function useCompanionSelectionAnnotationDocumentEvents(args: SelectionAnn
     };
     const handleSelectionChange = () => {
       recordSelectionSnapshot(args.editorRef.current);
-      if (args.hasAdjustableSelection?.()) return;
+      if (args.hasAdjustableSelection?.() || args.isReadingTouchHeld?.()) return;
       if (toolbarDom.isCompanionHighlightRangeDragging()) return;
       if (toolbarDom.isCompanionSelectionToolbarActiveElement()) return;
       if (toolbarDom.hasRecentSelectionInteraction(args.lastSelectionInteractionAtRef.current)) {

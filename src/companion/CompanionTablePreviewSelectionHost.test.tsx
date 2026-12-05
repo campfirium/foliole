@@ -195,7 +195,8 @@ it('turns an Android long press in the preview into a range with adjustable hand
   const text = textOf(cell(0));
 
   act(() => {
-    fireEvent.touchStart(cell(0), { touches: [{ clientX: 100, clientY: 50 }] });
+    const touches = [{ clientX: 100, clientY: 50 }];
+    fireEvent.touchStart(cell(0), { touches, changedTouches: touches });
     window.getSelection()!.setBaseAndExtent(text, 0, text, 4);
     document.dispatchEvent(new Event('foliole-android-reading-touch-release'));
   });

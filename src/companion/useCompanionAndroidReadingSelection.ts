@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, type RefObject } from 'react';
 
 import type { EditorAdapter } from '../features/editor/adapters/EditorAdapter';
 import { subscribeAndroidReadingTouchRelease } from '../shared/platform/companion/reading/androidReadingTouchRelease';
@@ -19,10 +19,8 @@ interface Args {
 
 type ReadingTouch = {
   editor: EditorAdapter;
-  content: Element;
   from?: number | undefined;
   to?: number | undefined;
-  longPressed: boolean;
 };
 
 function readingContent(target: EventTarget | null, surface: Element | undefined) {
@@ -41,48 +39,41 @@ export function useCompanionAndroidReadingSelection(args: Args) {
   const latest = useRef(args);
   latest.current = args;
   const { enabled, nodeId, editorRef, surface } = args;
+  const held = useRef(false);
+  const isTouchHeld = useCallback(() => held.current, []);
   useEffect(() => {
     if (!enabled) return;
     let start: ReadingTouch | null = null;
-    const handoff = () => {
+    // Take over only on the native release: a long press keeps extending the system selection while
+    // the finger is down, even after WebView has canceled the page's touch.
+    const release = subscribeAndroidReadingTouchRelease(() => {
       const gesture = start;
+      start = null;
+      held.current = false;
       if (!gesture || gesture.editor !== editorRef.current) return;
       const payload = resolveCompanionSelectionCommandPayload(nodeId, gesture.editor);
       const range = payload?.entries.length === 1 ? payload.entries[0]?.range : undefined;
       if (!payload || !range || (gesture.from === range.from && gesture.to === range.to)) return;
-      start = null;
       latest.current.accept(payload, window.getSelection()?.toString() ?? '');
       window.getSelection()?.removeAllRanges();
-    };
-    const release = subscribeAndroidReadingTouchRelease(() => {
-      handoff();
-      start = null;
     });
     if (!release) return;
     const touchStart = (event: TouchEvent) => {
       start = null;
+      held.current = false;
       const editor = editorRef.current;
       const content = readingContent(event.target, surface);
       if (!editor || event.touches.length !== 1 || !isOwnReadingContent(content, nodeId, surface)) return;
       const previous = resolveCompanionSelectionCommandPayload(nodeId, editor)?.entries[0]?.range;
-      start = { editor, content, from: previous?.from, to: previous?.to, longPressed: false };
-    };
-    const contextMenu = (event: MouseEvent) => {
-      if (start && readingContent(event.target, surface) === start.content) start.longPressed = true;
-    };
-    const touchCancel = (event: TouchEvent) => {
-      // WebView takes control of the touch after the word has been selected. Its
-      // native handles can become visible on finger-up, before the bridge event.
-      if (start?.longPressed && readingContent(event.target, surface) === start.content) handoff();
+      start = { editor, from: previous?.from, to: previous?.to };
+      held.current = true;
     };
     document.addEventListener('touchstart', touchStart, { capture: true, passive: true });
-    document.addEventListener('contextmenu', contextMenu, true);
-    document.addEventListener('touchcancel', touchCancel, true);
     return () => {
+      held.current = false;
       release();
       document.removeEventListener('touchstart', touchStart, true);
-      document.removeEventListener('contextmenu', contextMenu, true);
-      document.removeEventListener('touchcancel', touchCancel, true);
     };
   }, [editorRef, enabled, nodeId, surface]);
+  return isTouchHeld;
 }

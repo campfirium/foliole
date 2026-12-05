@@ -162,7 +162,25 @@ function touchPointer(target: Element | Document, type: string, x: number, y = 1
   fireEvent(target, event);
 }
 
-it.each(['long press cancellation', 'native release'])('hands off Android selection on %s and saves after scrolling', async (handoff) => {
+async function longPressAndDrag(selected: Element, native: Selection) {
+  const word = selected.firstChild!;
+  fireEvent.touchStart(selected, { touches: [{ clientX: 50, clientY: 100 }] });
+  touchPointer(selected, 'pointerdown', 50, 100);
+  native.setBaseAndExtent(word, 0, word, 6);
+  fireEvent.contextMenu(selected);
+  fireEvent(document, new Event('selectionchange'));
+  // WebView keeps the finger for its own selection drag, so the page only sees cancellations.
+  touchPointer(selected, 'pointercancel', 50, 100);
+  fireEvent.touchCancel(selected, { touches: [] });
+  native.setBaseAndExtent(word, 0, word, 11);
+  fireEvent(document, new Event('selectionchange'));
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 300)); });
+  expect(native.toString()).toBe('Repeat this');
+  expect(screen.queryByRole('button', { name: 'Highlight' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Adjust anchor end' })).toBeNull();
+}
+
+it('lets an Android long press drag the native range, hands it off on release and saves after scrolling', async () => {
   vi.spyOn(CodeMirrorEditorAdapter.prototype, 'getPositionClientRect')
     .mockImplementation(position => new DOMRect(20 + position * 3, 100, 3, 20));
   const { container } = renderWithLocalization(<Reader immersive initial={await loadCompanionWorkspaceSyncState()} />);
@@ -176,19 +194,13 @@ it.each(['long press cancellation', 'native release'])('hands off Android select
   vi.spyOn(native, 'getRangeAt').mockImplementation(index => Object.assign(getRange(index), {
     getBoundingClientRect: () => new DOMRect(20, 100, 100, 20)
   }));
-  const word = selected.firstChild!;
   const release = () => fireEvent(document, new Event('foliole-android-reading-touch-release'));
-  fireEvent.touchStart(selected, { touches: [{ clientX: 50, clientY: 100 }] });
-  native.setBaseAndExtent(word, 0, word, 6);
-  const beforeRelease = handoff === 'long press cancellation';
-  if (beforeRelease) fireEvent.contextMenu(selected);
-  fireEvent.touchCancel(selected, { touches: [] });
-  expect(native.toString()).toBe(beforeRelease ? '' : 'Repeat');
-  expect(Boolean(screen.queryByRole('button', { name: 'Adjust anchor end' }))).toBe(beforeRelease);
+  await longPressAndDrag(selected, native);
 
   release();
   expect(native.toString()).toBe('');
-  expect(container.querySelector('.cm-md-reading-selection')?.textContent).toBe('Repeat');
+  expect(container.querySelector('.cm-md-reading-selection')?.textContent).toBe('Repeat this');
+  expect(screen.getByRole('button', { name: 'Highlight' })).toBeVisible();
   const end = prefix.length + 18;
   touchPointer(screen.getByRole('button', { name: 'Adjust anchor end' }), 'pointerdown', end);
   touchPointer(document, 'pointermove', end);

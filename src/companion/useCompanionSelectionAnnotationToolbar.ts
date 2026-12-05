@@ -187,7 +187,7 @@ export function useCompanionSelectionAnnotationToolbar(props: {
   const managed = useCompanionAdjustableReadingRange({
     ...props, editorRef, clearScheduledOpen: scheduler.clearScheduledOpen, setToolbar: setSelectionToolbar
   });
-  useCompanionAndroidReadingSelection({ enabled: props.canCreateAnnotation, nodeId: props.nodeId, editorRef, accept: managed.accept, surface: props.readingSurface });
+  const isReadingTouchHeld = useCompanionAndroidReadingSelection({ enabled: props.canCreateAnnotation, nodeId: props.nodeId, editorRef, accept: managed.accept, surface: props.readingSurface });
   const closeSelectionToolbar = useCallback(() => {
     if (managed.hasSelection()) return;
     scheduler.clearScheduledOpen();
@@ -206,12 +206,11 @@ export function useCompanionSelectionAnnotationToolbar(props: {
   const openSelectionToolbar = useCompanionSelectionAnnotationOpenHandler({
     ...toolbarArgs, ...scheduler, hasAdjustableSelection: managed.hasSelection
   });
-
   const hasOpenSelectionToolbar = useHasOpenToolbar(selectionToolbar !== null);
   useCompanionSelectionAnnotationDocumentEvents({
     enabled: !props.editing, readingSurface: props.readingSurface,
     hasAdjustableSelection: managed.hasSelection,
-    hasOpenSelectionToolbar,
+    hasOpenSelectionToolbar, isReadingTouchHeld,
     clearSelectionAndCloseToolbar, closeSelectionToolbar,
     editorRef,
     lastFallbackRef: scheduler.lastFallbackRef,
