@@ -4,9 +4,23 @@ import { getRuntimeInvoke } from '../runtimeInvoke';
 
 import { rememberDiveTarget } from './diveTargetStore';
 
-export function getDiveRepository() {
+type Invoke = NonNullable<ReturnType<typeof getRuntimeInvoke>>;
+
+/** Hosts may support only some operations; the interface offers an entry only when its operation exists. */
+export type DiveRepository = Partial<ReturnType<typeof createRuntimeDiveRepository>>;
+
+let browserRepository: DiveRepository | null = null;
+
+export function installBrowserDiveRepository(repository: DiveRepository | null) {
+  browserRepository = repository;
+}
+
+export function getDiveRepository(): DiveRepository | null {
   const invoke = getRuntimeInvoke();
-  if (!invoke) return null;
+  return invoke ? createRuntimeDiveRepository(invoke) : browserRepository;
+}
+
+function createRuntimeDiveRepository(invoke: Invoke) {
   return {
     list: () => invoke(NATIVE_COMMANDS.listDives),
     loadTarget: (diveId: string) => invoke(NATIVE_COMMANDS.loadDiveTarget, { diveId }),

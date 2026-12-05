@@ -7,8 +7,6 @@ import { admitNewDeepDiveItems } from './dailyFlowAdmission.js';
 import type { DailyFlowCommitArgs, DailyFlowOpenArgs, DailyFlowResult, DailyFlowSettings, DailyFlowSnapshot, DailyFlowLearningSnapshot } from './dailyFlowContract.js';
 import { dailyFlowSettingsForInstant, differsFromStoredFlowWindow } from './dailyFlowDayWindow.js';
 import { applyLocalDailyFlowOperations } from './dailyFlowLocalApplication.js';
-import { flowDay } from './dailyFlowPlanning.js';
-import { readCurrentFlowLearning } from './dailyFlowReceipt.js';
 import type { DailyFlowSession } from './dailyFlowSession.js';
 import { createSqliteDailyFlowStore } from './dailyFlowSqliteStore.js';
 import { readDailyFlow, saveCycleFlow } from './dailyFlowStorage.js';
@@ -16,8 +14,8 @@ import type { CycleStored, PreparedFlowNavigation } from './dailyFlowStore.js';
 import { recordDailyFlowSync } from './dailyFlowSyncRecord.js';
 import { commitTargetedFlowHistory } from './dailyFlowTargetHistory.js';
 import { transactionDailyFlowPersistence } from './dailyFlowTransactionFacts.js';
-import { openDiveCurrent } from './diveCycleFlow.js';
-import { timeFlow, type FlowTiming } from './flowTiming.js';
+import { openDiveFlow } from './diveFlowOpen.js';
+import type { FlowTiming } from './flowTiming.js';
 
 export interface DailyFlowPersistence {
   readingPreservesPosition?: boolean;
@@ -38,13 +36,9 @@ export function openDailyFlow(db: DbPort, args: DailyFlowOpenArgs, settings: Dai
     const config = await dailyFlowSettingsForInstant(tx, settings, args.now);
     await admitNewDeepDiveItems(tx, args.now, config, persistence);
     if (args.dive) {
-      const stored = await readDailyFlow(tx);
-      const global = stored?.day_key === flowDay(args.now, config) && !differsFromStoredFlowWindow(stored, config) ? stored.session
-        : (await openGlobalDailyFlow(tx, { now: args.now, mode: 'recommended', prepareOnly: true },
-          config, persistence, previous, timing)).session;
-      const store = createSqliteDailyFlowStore(tx, persistence);
-      const session = await timeFlow(timing, 'dive-choose-next', () => openDiveCurrent(store, global, args, config));
-      return { mode: args.mode, session, learning: await readCurrentFlowLearning(store, session.currentNodeId) };
+      return openDiveFlow(args, config, { stored: await readDailyFlow(tx), timing,
+        prepareGlobal: global => openGlobalDailyFlow(tx, global, config, persistence, previous, timing),
+        createStore: () => createSqliteDailyFlowStore(tx, persistence) });
     }
     return openGlobalDailyFlow(tx, args, config, persistence, previous, timing);
   });

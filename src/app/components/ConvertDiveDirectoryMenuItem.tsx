@@ -25,7 +25,7 @@ export function ConvertDiveDirectoryMenuItem(props: { nodeId: string; target: 'd
       !state.nodeOrder.some(id => state.nodesById[id]?.parentNodeId === props.nodeId) &&
       !state.trashedNodeIds.some(id => state.nodesById[id]?.parentNodeId === props.nodeId);
   });
-  if (!getDiveRepository() || !eligible) return null;
+  if (!getDiveRepository()?.convert || !eligible) return null;
   return <NodeContextMenuItem icon={ArrowRightLeft} onSelect={() => {
     props.onClose();
     void convertWorkspaceDiveDirectory(props.nodeId, props.target, t('desktop.nodeList.dive.convertFailed'), matched);

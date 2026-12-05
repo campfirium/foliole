@@ -35,10 +35,10 @@ export function DiveTargetExpiredNotice({ checkpoint }: { checkpoint: Checkpoint
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [clearing, setClearing] = useState(false);
   const clear = () => {
-    const repository = getDiveRepository();
-    if (!repository || clearing) return;
+    const saveTarget = getDiveRepository()?.saveTarget;
+    if (!saveTarget || clearing) return;
     setClearing(true);
-    void repository.saveTarget(dive.id, null).catch((error: unknown) => {
+    void saveTarget(dive.id, null).catch((error: unknown) => {
       logRuntimeError('Dive target clear failed', { area: 'persistence', action: 'save_dive_target', error });
       showAppRuntimeNotice(t('desktop.nodeList.dive.settingsSaveFailed'));
     }).finally(() => setClearing(false));

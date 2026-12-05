@@ -1,5 +1,6 @@
 import { hashTextBody } from '../../lib/core/database/textBodyHash';
 import { getCurrentReviewSchedulerSettings } from '../features/settings/model/reviewSchedulerSettings';
+import { installBrowserDiveRepository } from '../shared/platform/desktop/diveRepository';
 import { createBrowserDailyFlowRuntime } from '../shared/platform/runtime/browserDailyFlowRuntime';
 import { emptyBrowserDailyFlow } from '../shared/platform/runtime/browserDailyFlowState';
 import { captureBrowserReviewBases } from '../shared/platform/runtime/browserReviewProjection';
@@ -41,6 +42,7 @@ export function replaceBrowserWorkspace(store: Store, storage: Storage, incoming
   installBrowserDailyFlowRuntime(null);
   installWorkspaceBrowserCommit({ save });
   store.setState({ ...normalized, browserDailyFlow: captureBrowserReviewBases(normalized.browserDailyFlow ?? emptyBrowserDailyFlow(), normalized.nodesById), libraryScope: 'browser-workspace', isHydrated: true, workspaceHydrationError: null });
+  installBrowserDiveRepository({});
   installBrowserDailyFlowRuntime(createBrowserDailyFlowRuntime({
     transaction: (nodes, action) => browserWorkspaceTransaction(store, nodes, action),
     settings: () => {

@@ -5,6 +5,7 @@ import { readDailyFlowFuture } from '../../../../lib/core/flow/dailyFlowFuture';
 import { retainDailyFlowRetry, settleDailyFlowRetry } from '../../../../lib/core/flow/dailyFlowRetry';
 import { isDailyFlowNoOtherTopics } from '../../../../lib/core/flow/dailyFlowSoonOutcome';
 import { readStoredDailyFlowView } from '../../../../lib/core/flow/dailyFlowView';
+import { openDiveFlow } from '../../../../lib/core/flow/diveFlowOpen';
 import type { BrowserWorkspaceCandidate } from '../../../store/workspaceBrowserCandidate';
 
 
@@ -19,8 +20,13 @@ export function createBrowserDailyFlowRuntime(args: {
   return {
     future: (input, nodes) => args.transaction(nodes, candidate =>
       readDailyFlowFuture(createBrowserDailyFlowStore(candidate.storageGet, candidate.storageSet), input, args.settings())),
-    open: (input, nodes) => args.transaction(nodes, candidate =>
-      openStoredDailyFlow(createBrowserDailyFlowStore(candidate.storageGet, candidate.storageSet), input, args.settings())),
+    open: (input, nodes) => args.transaction(nodes, async candidate => {
+      const createStore = () => createBrowserDailyFlowStore(candidate.storageGet, candidate.storageSet);
+      const settings = args.settings();
+      if (!input.dive) return openStoredDailyFlow(createStore(), input, settings);
+      return openDiveFlow(input, settings, { stored: await createStore().readState(), createStore,
+        prepareGlobal: global => openStoredDailyFlow(createStore(), global, settings) });
+    }),
     commit: (input, nodes) => args.transaction(nodes, candidate => {
       const retained = retainDailyFlowRetry(input);
       candidate.afterPublish(() => settleDailyFlowRetry(retained.opId));

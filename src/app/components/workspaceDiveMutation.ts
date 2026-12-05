@@ -19,10 +19,10 @@ export async function saveWorkspaceDive(save: () => Promise<Dive>): Promise<Dive
 }
 
 export async function removeWorkspaceDiveSource(diveId: string, sourceId: string, failureMessage: string) {
-  const repository = getDiveRepository();
-  if (!repository) return;
+  const remove = getDiveRepository()?.remove;
+  if (!remove) return;
   try {
-    await saveWorkspaceDive(() => repository.remove(diveId, sourceId));
+    await saveWorkspaceDive(() => remove(diveId, sourceId));
   } catch {
     showAppRuntimeNotice(failureMessage);
   }
@@ -30,11 +30,11 @@ export async function removeWorkspaceDiveSource(diveId: string, sourceId: string
 
 export async function convertWorkspaceDiveDirectory(nodeId: string, target: 'dive' | 'index', failureMessage: string,
   matchedTopics?: { filter: string; ids: readonly string[] }) {
-  const repository = getDiveRepository();
+  const convert = getDiveRepository()?.convert;
   const { libraryScope } = useWorkspaceStore.getState();
-  if (!repository) return;
+  if (!convert) return;
   try {
-    await repository.convert(nodeId, target, matchedTopics);
+    await convert(nodeId, target, matchedTopics);
   } catch {
     showAppRuntimeNotice(failureMessage);
     return;

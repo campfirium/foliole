@@ -8,11 +8,16 @@ import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
 import { AddToDiveDialog } from './AddToDiveDialog';
 import { saveWorkspaceDive } from './workspaceDiveMutation';
 
+function getAddRepository() {
+  const repository = getDiveRepository();
+  return repository?.list && repository.add ? { list: repository.list, add: repository.add } : null;
+}
+
 export function useWorkspaceAddToDive() {
   const [sourceIds, setSourceIds] = useState<string[] | null>(null);
   const close = useCallback(() => setSourceIds(null), []);
   return {
-    open: getDiveRepository() ? setSourceIds : undefined,
+    open: getAddRepository() ? setSourceIds : undefined,
     dialog: sourceIds ? <WorkspaceAddToDive sourceIds={sourceIds} onClose={close} /> : null
   };
 }
@@ -24,7 +29,7 @@ function WorkspaceAddToDive(props: { sourceIds: readonly string[]; onClose: () =
   const { onClose } = props;
   useEffect(() => {
     let active = true;
-    const repository = getDiveRepository();
+    const repository = getAddRepository();
     if (!repository) return;
     void repository.list().then((result) => {
       if (active) setDives(result);
@@ -36,8 +41,8 @@ function WorkspaceAddToDive(props: { sourceIds: readonly string[]; onClose: () =
     return () => { active = false; };
   }, [onClose, t]);
 
-  async function save(action: (repository: NonNullable<ReturnType<typeof getDiveRepository>>) => Promise<Dive>) {
-    const repository = getDiveRepository();
+  async function save(action: (repository: NonNullable<ReturnType<typeof getAddRepository>>) => Promise<Dive>) {
+    const repository = getAddRepository();
     if (!repository || busy.current) return;
     busy.current = true;
     try {

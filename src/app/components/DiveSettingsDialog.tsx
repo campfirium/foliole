@@ -32,8 +32,9 @@ function useDesktopDiveTargetForm(diveId: string, onClose: () => void) {
 
 function requireDiveRepository() {
   const repository = getDiveRepository();
-  if (!repository) throw new Error('Dive repository is unavailable');
-  return repository;
+  const { loadTarget, saveTarget } = repository ?? {};
+  if (!loadTarget || !saveTarget) throw new Error('Dive repository is unavailable');
+  return { loadTarget, saveTarget };
 }
 
 function SettingRow(props: { label: string; help: string; children: ReactNode }) {

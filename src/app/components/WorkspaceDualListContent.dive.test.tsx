@@ -12,7 +12,7 @@ import { WorkspaceDualListContent } from './WorkspaceDualListContent';
 import { createWorkspaceContentNode } from './WorkspaceDualListContent.testUtils';
 
 vi.mock('../../shared/platform/desktop/diveRepository', () => ({
-  getDiveRepository: () => ({})
+  getDiveRepository: () => ({ create: vi.fn() })
 }));
 
 beforeEach(() => window.localStorage.clear());

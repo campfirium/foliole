@@ -8,6 +8,7 @@ import {
 } from '../store/workspaceStore';
 
 import { DEFAULT_DEMO_TOPIC, DEMO_TOPICS, getDemoTopicsForLocale, getDemoTopicNodeId, type DemoTopic } from './demoContent';
+import { createDemoDiveNode } from './demoDive';
 import {
   createDemoGuidesNode,
   DEMO_GUIDES_NODE_ID,
@@ -38,7 +39,8 @@ export function createDemoWorkspaceSnapshot(pathname: string, now = new Date()):
   const demoTopicNodes = createDemoTopicNodes(now, topics);
   const officialNodes = demoTopicNodes;
   const guideChildNodeIds = topics.filter((topic) => topic.parentId === null).map((topic) => getDemoTopicNodeId(topic));
-  const allNodes = [createDemoGuidesNode(guideChildNodeIds, timestamp), ...officialNodes];
+  const dive = createDemoDiveNode(topics, timestamp);
+  const allNodes = [createDemoGuidesNode(guideChildNodeIds, timestamp), ...officialNodes, ...(dive ? [dive] : [])];
   const activeNodeId = getDemoTopicNodeId(activeTopic);
   const snapshot = moveDemoGuidesBeforeInbox(ensureInboxNodeInSnapshot({
     activeNodeId,
