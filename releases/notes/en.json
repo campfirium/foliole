@@ -631,5 +631,87 @@
         "On iPhone, the system text selection menu no longer overlaps Foliole's floating toolbar."
       ]
     }
+  },
+  "0.8.7": {
+    "notes": [
+      "New",
+      "Deep Dive (Experimental): A dedicated review mode for exams and other time-sensitive learning goals, extending Dive with additional reviews ahead of schedule and prioritizing items that need further review.",
+      "Support for highlighting text and creating clozes within Markdown table cells.",
+      "Fixed",
+      "Updated DOMPurify to incorporate upstream security fixes (https://github.com/cure53/DOMPurify/releases/tag/3.5.0) related to Mermaid diagram rendering.",
+      "Devices that have fully received a restored library can resume syncing even if other devices have already resumed regular sync.",
+      "Restoring folders or topics from Trash no longer inadvertently restores other deleted material.",
+      "Items now correctly transition to reviews scheduled in days after completing their short-term learning steps."
+    ],
+    "platformNotes": {
+      "macos": [
+        "New",
+        "Aide now supports reusable skills for predefined instructions and workflows.",
+        "Improved",
+        "Reworked external folder support, improving file scanning, change detection, and document navigation performance.",
+        "Improved the responsiveness of the Go to and Move to palettes and the Flow list in large libraries.",
+        "Optimized startup to open the library faster.",
+        "Aide now displays progress messages separately from final responses and preserves both in conversation history.",
+        "In reading mode, the floating outline shows the current topic title.",
+        "Image previews now support panning by dragging. In editable previews, this can be done using the hand tool or by holding Space while dragging.",
+        "Fixed",
+        "Previously opened local files remain searchable after a restart.",
+        "The editor saves normally after Agent Control rewrites a topic and preserves concurrent edits for recovery.",
+        "Improved display stability when switching topics or advancing through Flow. Preloading local images also reduces text shifts."
+      ],
+      "windows": [
+        "New",
+        "Aide now supports reusable skills for predefined instructions and workflows.",
+        "Improved",
+        "Reworked external folder support, improving file scanning, change detection, and document navigation performance.",
+        "Improved the responsiveness of the Go to and Move to palettes and the Flow list in large libraries.",
+        "Optimized startup to open the library faster.",
+        "Aide now displays progress messages separately from final responses and preserves both in conversation history.",
+        "In reading mode, the floating outline shows the current topic title.",
+        "Image previews now support panning by dragging. In editable previews, this can be done using the hand tool or by holding Space while dragging.",
+        "Fixed",
+        "Previously opened local files remain searchable after a restart.",
+        "The editor saves normally after Agent Control rewrites a topic and preserves concurrent edits for recovery.",
+        "Improved display stability when switching topics or advancing through Flow. Preloading local images also reduces text shifts."
+      ],
+      "linux": [
+        "New",
+        "Aide now supports reusable skills for predefined instructions and workflows.",
+        "Improved",
+        "Reworked external folder support, improving file scanning, change detection, and document navigation performance.",
+        "Improved the responsiveness of the Go to and Move to palettes and the Flow list in large libraries.",
+        "Optimized startup to open the library faster.",
+        "Aide now displays progress messages separately from final responses and preserves both in conversation history.",
+        "In reading mode, the floating outline shows the current topic title.",
+        "Image previews now support panning by dragging. In editable previews, this can be done using the hand tool or by holding Space while dragging.",
+        "Fixed",
+        "Previously opened local files remain searchable after a restart.",
+        "The editor saves normally after Agent Control rewrites a topic and preserves concurrent edits for recovery.",
+        "Improved display stability when switching topics or advancing through Flow. Preloading local images also reduces text shifts."
+      ],
+      "android": [
+        "New",
+        "Support for inserting and pasting images while editing.",
+        "Improved",
+        "Full-screen previews and zoom for Markdown tables.",
+        "From the More menu of a derived material, you can now dismiss the entire source topic and its derived topics.",
+        "When restoring material whose enclosing folder is also in Trash, you can restore the original path or, where applicable, move the material to Inbox.",
+        "Reading margins are now customizable.",
+        "Fixed",
+        "The mobile app blocks moving published topics to Trash and prompts you to unpublish them on desktop first.",
+        "On Android, text can now be selected while reading by long-pressing and dragging in a single gesture."
+      ],
+      "ios": [
+        "New",
+        "Support for inserting and pasting images while editing.",
+        "Improved",
+        "Full-screen previews and zoom for Markdown tables.",
+        "From the More menu of a derived material, you can now dismiss the entire source topic and its derived topics.",
+        "When restoring material whose enclosing folder is also in Trash, you can restore the original path or, where applicable, move the material to Inbox.",
+        "Reading margins are now customizable.",
+        "Fixed",
+        "The mobile app blocks moving published topics to Trash and prompts you to unpublish them on desktop first."
+      ]
+    }
   }
 }
