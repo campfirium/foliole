@@ -61,13 +61,17 @@ export function companionDailyFlowSettings() {
   return { scope: hashTextBody(getIosCompanionDatabaseOwner().databasePath), newDayStartsAtHour: value.newDayStartsAtHour, pushQueue: value.pushQueue };
 }
 
+// One instance serves one database operation; grading and reading never change the host name or training models.
 export function ownedCompanionDailyFlowPersistence(settings: DailyFlowSettings): DailyFlowPersistence {
+  let knownHostName: string | undefined;
+  let knownModels: Awaited<ReturnType<typeof loadDailyFlowLearningSnapshot>>['reviewModels'];
   return { ...companionDailyFlowPersistence,
     learningSnapshot: async (tx, ids) => {
       const metadata = ids ? undefined : (await getIosCompanionDatabaseOwner().readNodeMetadata(tx)) ?? undefined;
-      const hostName = await iosCompanionHostName(tx);
+      const hostName = knownHostName ??= await iosCompanionHostName(tx);
       const snapshot = metadata ? await loadDailyFlowLearningFromNodeIndex(tx, hostName, metadata)
-        : await loadDailyFlowLearningSnapshot(tx, hostName, ids);
+        : await loadDailyFlowLearningSnapshot(tx, hostName, ids, undefined, knownModels);
+      knownModels = snapshot.reviewModels ?? [];
       if (ids) return snapshot;
       const index = await getIosCompanionDatabaseOwner()
         .readNodeIndex(tx, settings.pushQueue.defaultPriority, metadata ? undefined : Object.values(snapshot.nodesById)
