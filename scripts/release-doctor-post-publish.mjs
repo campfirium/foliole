@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { createCheck } from './release-doctor-core.mjs';
 import { assertPublishedReleaseAssets } from './release-public-assets.mjs';
 import { DOWNLOADS_URL } from './release-doctor-site.mjs';
+import { IOS_INVITATION } from './ios/testflight-candidate.mjs';
 
 export { checkSiteSync } from './release-doctor-site.mjs';
 
@@ -131,22 +132,43 @@ export async function checkOnlineManifest(version, identity, fetcher = fetchJson
   }
 }
 
+// GitHub installers are listed under `platforms`; TestFlight is listed under `storeChannels`.
+function downloadDirectoryKeys(registry) {
+  const ids = (matches) => registry.platforms.filter(matches).map(({ id }) => id).sort();
+  return {
+    installers: ids((platform) => platform.deliveryChannel === 'github-release'),
+    stores: ids((platform) => platform.deliveryChannel === 'testflight' && platform.status === 'active')
+  };
+}
+
+function isCurrentDownload(directory, platform, version) {
+  if (platform?.deliveryChannel === 'testflight') {
+    const channel = directory?.storeChannels?.[platform.id];
+    return channel?.status === 'available' && channel.version === version && Boolean(channel.build) &&
+      channel.url === IOS_INVITATION;
+  }
+  const entry = directory?.platforms?.[platform?.id];
+  return entry?.status === 'available' && entry.version === version && entry.tag === `v${version}` &&
+    entry.url === `https://github.com/campfirium/foliole/releases/download/v${version}/${entry.asset}`;
+}
+
 export async function checkOnlineDownloadDirectory(version, identity, fetcher = fetchJson) {
   try {
     const directory = await fetcher(DOWNLOADS_URL);
     const platformIds = Object.keys(directory?.platforms ?? {}).sort();
-    const expectedIds = identity.registry.platforms.map(({ id }) => id).sort();
-    const exactPlatforms = JSON.stringify(platformIds) === JSON.stringify(expectedIds);
-    const selectedCurrent = identity.intent.selectedPlatforms.every((id) => {
-      const entry = directory?.platforms?.[id];
-      return entry?.status === 'available' && entry.version === version && entry.tag === `v${version}` &&
-        entry.url === `https://github.com/campfirium/foliole/releases/download/v${version}/${entry.asset}`;
-    });
+    const storeIds = Object.keys(directory?.storeChannels ?? {}).sort();
+    const expected = downloadDirectoryKeys(identity.registry);
+    const exactPlatforms = JSON.stringify(platformIds) === JSON.stringify(expected.installers) &&
+      expected.stores.every((id) => storeIds.includes(id));
+    const stale = identity.intent.selectedPlatforms.filter((id) => !isCurrentDownload(
+      directory, identity.registry.platforms.find((platform) => platform.id === id), version
+    ));
     return [
-      createCheck(exactPlatforms ? 'PASS' : 'FAIL', 'Pages download platforms', `online platform keys are ${platformIds.join(',') || '<missing>'}.`),
-      createCheck(selectedCurrent ? 'PASS' : 'FAIL', 'Pages selected downloads', selectedCurrent
-        ? `selected platforms point to exact v${version} assets.`
-        : `selected platforms do not all point to exact v${version} assets.`)
+      createCheck(exactPlatforms ? 'PASS' : 'FAIL', 'Pages download platforms',
+        `online platform keys are ${platformIds.join(',') || '<missing>'}; store channels are ${storeIds.join(',') || '<missing>'}.`),
+      createCheck(stale.length === 0 ? 'PASS' : 'FAIL', 'Pages selected downloads', stale.length === 0
+        ? `selected platforms point to exact v${version} downloads.`
+        : `selected platforms do not point to exact v${version} downloads: ${stale.join(',')}.`)
     ];
   } catch (error) {
     return [createCheck('UNKNOWN', 'Pages download directory', `online downloads unavailable: ${error.message}`)];

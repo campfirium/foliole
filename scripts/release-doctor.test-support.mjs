@@ -1,7 +1,9 @@
 import { Buffer } from 'node:buffer';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+
+import { RELEASE_CONTEXT_PATH, RELEASE_WORKFLOW_PATH } from './release-doctor-workflow.mjs';
 
 export async function writeJson(rootDir, relativePath, value) {
   await writeFile(join(rootDir, relativePath), `${JSON.stringify(value, null, 2)}\n`);
@@ -50,22 +52,15 @@ export async function createFixture(overrides = {}) {
   await writeJson(rootDir, 'releases/notes/en.json', overrides.enNotes ?? { [version]: { notes: ['Fixed', 'A fix.'] } });
   await writeJson(rootDir, 'releases/notes/zh-Hans.json', overrides.zhNotes ?? { [version]: { notes: ['修复', '一个修复。'] } });
   await writeFile(join(rootDir, `releases/github/v${version}.md`), '### Fixed\n- A fix.\n');
-  await writeFile(
-    join(rootDir, '.github/workflows/t7-release.yml'),
-    overrides.releaseWorkflow ?? [
-      'branches:',
-      '  - release',
-      'workflow_dispatch:',
-      'FOLIOLE_RELEASE_REF_NAME: ${{ github.ref_name }}',
-      'test "$GITHUB_REF" = "refs/heads/release"',
-      'test "$REQUESTED_SHA" = "$GITHUB_SHA"',
-      'test "$remote_sha" = "$REQUESTED_SHA"',
-      'test "$REQUESTED_VERSION" = "$(node -p',
-      'release_intent_digest: ${{ needs.release_context.outputs.release_intent_digest }}',
-      'FOLIOLE_RELEASE_REQUIRE_PUBLICATION_MODE: true',
-      'node scripts/release-target-contract.mjs'
-    ].join('\n')
-  );
+  // Fixtures default to the repository's own workflows so the identity check cannot drift from them.
+  const workflows = [
+    [RELEASE_WORKFLOW_PATH, overrides.releaseWorkflow],
+    [RELEASE_CONTEXT_PATH, overrides.releaseContextWorkflow]
+  ];
+  for (const [path, override] of workflows) {
+    if (override === null) continue;
+    await writeFile(join(rootDir, path), override ?? await readFile(path, 'utf8'));
+  }
   return { rootDir, version };
 }
 

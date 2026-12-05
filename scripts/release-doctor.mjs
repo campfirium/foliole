@@ -28,6 +28,11 @@ import {
   assertT7Publication
 } from './release-publication-contract.mjs';
 import { checkReleaseMetadata } from './release-doctor-metadata.mjs';
+import {
+  RELEASE_CONTEXT_PATH,
+  RELEASE_WORKFLOW_PATH,
+  checkReleaseWorkflow
+} from './release-doctor-workflow.mjs';
 import { assertSyncBreakingMarked, readSyncProtocolAtTag } from './release-sync-protocol-contract.mjs';
 
 export { formatReleaseDoctorReport, hasFailures } from './release-doctor-core.mjs';
@@ -41,6 +46,10 @@ async function readJsonFile(rootDir, relativePath) {
 
 async function readTextFile(rootDir, relativePath) {
   return readFile(join(rootDir, relativePath), 'utf8');
+}
+
+async function readWorkflowFile(rootDir, relativePath) {
+  return existsSync(join(rootDir, relativePath)) ? readTextFile(rootDir, relativePath) : '';
 }
 
 function expectedReleaseUrl(version) {
@@ -89,28 +98,6 @@ function checkManifest(manifest, version, identity) {
     checks.push(createCheck('FAIL', 'manifest release platforms', error.message));
   }
   return checks;
-}
-
-function checkReleaseWorkflow(workflowSource, version) {
-  const exactBranch = workflowSource.includes('- release') &&
-    workflowSource.includes('FOLIOLE_RELEASE_REF_NAME: ${{ github.ref_name }}');
-  const branchVersion = workflowSource.includes('node scripts/release-target-contract.mjs');
-  const internalIdentity = workflowSource.includes('test "$REQUESTED_SHA" = "$GITHUB_SHA"') &&
-    workflowSource.includes('test "$remote_sha" = "$REQUESTED_SHA"');
-  const frozenIntent = workflowSource.includes('release_intent_digest: ${{ needs.release_context.outputs.release_intent_digest }}');
-  const publicationPolicy = workflowSource.includes('FOLIOLE_RELEASE_REQUIRE_PUBLICATION_MODE');
-  const guardedRecheck = workflowSource.includes('workflow_dispatch:') &&
-    workflowSource.includes('test "$GITHUB_REF" = "refs/heads/release"') &&
-    workflowSource.includes('test "$REQUESTED_VERSION" = "$(node -p');
-  const status = exactBranch && branchVersion && internalIdentity && frozenIntent && publicationPolicy && guardedRecheck
-    ? 'PASS' : 'FAIL';
-  return createCheck(
-    status,
-    'T7 release identity',
-    status === 'PASS'
-      ? `exact release freezes version ${version}, platform intent, and repaired-HEAD stage identity.`
-      : 'T7 must bind every full or narrow run to the exact current release HEAD, version, and intent.'
-  );
 }
 
 function resolvePlatformIdentity(packageJson, registry, intent) {
@@ -217,7 +204,10 @@ export async function collectReleaseDoctorChecks({
   ]);
   const version = packageJson.version;
   const platform = resolvePlatformIdentity(packageJson, platformRegistry, releaseIntent);
-  const workflow = await readTextFile(rootDir, '.github/workflows/t7-release.yml');
+  const [workflow, contextWorkflow] = await Promise.all([
+    readWorkflowFile(rootDir, RELEASE_WORKFLOW_PATH),
+    readWorkflowFile(rootDir, RELEASE_CONTEXT_PATH)
+  ]);
   const metadataChecks = phase === 'post' && platform.identity
     ? await collectPostPublicMetadataChecks(rootDir, version, platform.identity)
     : [];
@@ -235,7 +225,7 @@ export async function collectReleaseDoctorChecks({
       ? [checkReleasePublication(platform.identity, manifest)]
       : []),
     ...metadataChecks,
-    checkReleaseWorkflow(workflow, version),
+    checkReleaseWorkflow(workflow, contextWorkflow, version),
     checkWorkingTree(rootDir, commandRunner),
     ...(platform.identity ? checkGithubReleaseSignals({
       commandRunner, identity: platform.identity, localBody, phase, rootDir, version

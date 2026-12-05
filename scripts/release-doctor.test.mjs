@@ -178,8 +178,8 @@ describe('release doctor', () => {
     for (const title of [
       'GitHub release body remote', 'GitHub release scoped assets',
       'site release sync run', 'site production deployment', 'site download manifest',
-      'site production downloads', 'Pages manifest latest',
-      'Pages manifest release platforms', 'marketing posting file'
+      'site production downloads', 'Pages manifest latest', 'Pages download platforms',
+      'Pages selected downloads', 'Pages manifest release platforms', 'marketing posting file'
     ]) expect(findCheck(result, title).status, title).toBe('PASS');
     expect(hasFailures(result.checks)).toBe(false);
   });
