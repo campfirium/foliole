@@ -1,6 +1,6 @@
-import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useId } from 'react';
 
-import { DEFAULT_DIVE_LEAD_DAYS, diveTargetSchema, type DiveTarget } from '../../../lib/core/nodes/diveTarget';
+import { splitDiveLeadDaysLabel, useDiveTargetForm } from '../../features/nodes/model/useDiveTargetForm';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { getDiveRepository } from '../../shared/platform/desktop/diveRepository';
 import { logRuntimeError } from '../../shared/platform/runtimeLogging';
@@ -10,64 +10,32 @@ import {
 } from '../../shared/ui';
 import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
 
-const DAYS_SLOT = '\u0000';
-
-function useDiveTargetForm(diveId: string, onClose: () => void) {
+function useDesktopDiveTargetForm(diveId: string, onClose: () => void) {
   const t = useTranslation();
-  const [stored, setStored] = useState<DiveTarget | null | undefined>(undefined);
-  const [targetDate, setTargetDate] = useState('');
-  const [leadDays, setLeadDays] = useState(String(DEFAULT_DIVE_LEAD_DAYS));
-  const [saving, setSaving] = useState(false);
-  useEffect(() => {
-    let active = true;
-    const fail = (error: unknown) => {
-      if (!active) return;
-      logRuntimeError('Dive target load failed', { area: 'persistence', action: 'load_dive_target', error });
-      showAppRuntimeNotice(t('desktop.nodeList.dive.settingsLoadFailed'));
-      onClose();
-    };
-    const repository = getDiveRepository();
-    if (!repository) return;
-    void repository.loadTarget(diveId).then(target => {
-      if (!active) return;
-      setStored(target);
-      setTargetDate(target?.targetDate ?? '');
-      setLeadDays(String(target?.leadDays ?? DEFAULT_DIVE_LEAD_DAYS));
-    }).catch(fail);
-    return () => { active = false; };
-  }, [diveId, onClose, t]);
+  return useDiveTargetForm({
+    diveId,
+    load: id => requireDiveRepository().loadTarget(id),
+    save: (id, target) => requireDiveRepository().saveTarget(id, target),
+    onSaved: onClose,
+    onError: (action, error) => {
+      logRuntimeError(`Dive target ${action} failed`, { area: 'persistence', action: `${action}_dive_target`, error });
+      showAppRuntimeNotice(t(action === 'load' ? 'desktop.nodeList.dive.settingsLoadFailed' : 'desktop.nodeList.dive.settingsSaveFailed'));
+      if (action === 'load') onClose();
+    }
+  });
+}
 
-  const parsed = targetDate
-    ? diveTargetSchema.safeParse({ targetDate, leadDays: leadDays.trim() ? Number(leadDays) : Number.NaN })
-    : null;
-  const save = (target: DiveTarget | null) => {
-    const repository = getDiveRepository();
-    if (!repository || saving) return;
-    setSaving(true);
-    void repository.saveTarget(diveId, target).then(onClose).catch((error: unknown) => {
-      logRuntimeError('Dive target save failed', { area: 'persistence', action: 'save_dive_target', error });
-      showAppRuntimeNotice(t('desktop.nodeList.dive.settingsSaveFailed'));
-      setSaving(false);
-    });
-  };
-  return {
-    targetDate, setTargetDate, leadDays, setLeadDays,
-    canSave: stored !== undefined && !saving && parsed?.success !== false,
-    canClear: Boolean(stored) && !saving,
-    submit: (event: FormEvent) => {
-      event.preventDefault();
-      if (stored === undefined || parsed?.success === false) return;
-      save(parsed?.data ?? null);
-    },
-    clear: () => save(null)
-  };
+function requireDiveRepository() {
+  const repository = getDiveRepository();
+  if (!repository) throw new Error('Dive repository is unavailable');
+  return repository;
 }
 
 export function DiveSettingsDialog(props: { diveId: string; diveTitle: string; onClose: () => void }) {
   const t = useTranslation();
-  const form = useDiveTargetForm(props.diveId, props.onClose);
+  const form = useDesktopDiveTargetForm(props.diveId, props.onClose);
   const formId = useId();
-  const [before, after] = t('desktop.nodeList.dive.leadDays', { days: DAYS_SLOT }).split(DAYS_SLOT);
+  const { before, after } = splitDiveLeadDaysLabel(days => t('desktop.nodeList.dive.leadDays', { days }));
   return (
     <AppDialog open onOpenChange={(open) => { if (!open) props.onClose(); }}>
       <AppDialogPortal>

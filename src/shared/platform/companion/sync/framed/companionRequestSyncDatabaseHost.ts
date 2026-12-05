@@ -1,9 +1,11 @@
 import { readDailyFlow } from '../../../../../../lib/core/flow/dailyFlowStorage.js';
+import { DIVE_TARGET_KEY_PREFIX } from '../../../../../../lib/core/nodes/diveTarget.js';
 import type { RequestSyncDatabaseHost } from '../../../../../../lib/core/sync/requestSyncObjectEndpoint.js';
 import { runCompanionSyncWriterTask } from '../../../companionSyncWriterQueue.js';
 import { registerCompanionSyncAppliedRefresh, updateCommittedCompanionWorkspace } from '../../companionWorkspaceSnapshotStore.js';
 import { getCompanionReadingScope } from '../../reading/companionReadingScope.js';
 import { refreshCompanionDailyFlowAfterSync } from '../../runtime/companionDailyFlow.js';
+import { publishCompanionDiveTargetsChanged } from '../../runtime/companionDiveTargetChanges.js';
 import { publishCompanionForegroundTimeChanged } from '../../runtime/companionForegroundTimeChanges.js';
 import { companionFramedFileOwner } from '../../runtime/companionFramedPayloadBudget.js';
 import { getIosCompanionDatabaseOwner } from '../../runtime/iosCompanionDatabaseBootstrap.js';
@@ -44,6 +46,7 @@ export async function currentCompanionRequestSyncDatabaseHost(
       registerCompanionSyncAppliedRefresh(object.workspaceScope);
       if (object.objectType === 'node_reading_resume') publishCompanionReadingResumeApplied(object.globalId);
       if (object.objectType === 'foreground_source') publishCompanionForegroundTimeChanged();
+      if (object.objectType === 'setting' && object.globalId.includes(DIVE_TARGET_KEY_PREFIX)) publishCompanionDiveTargetsChanged();
       await objectApplied?.(object);
     },
     objectOptions: async db => ({ hostName: await iosCompanionHostName(db) }),

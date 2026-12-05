@@ -148,7 +148,9 @@ async function prepareSurfaceAction(args: CompanionSurfaceActionArgs, token: Tok
     token = prepared;
   }
   if (!token.nodeId || (action === 'grade' && !token.session.isAnswerRevealed)) return null;
-  if (action === 'grade' && !isCompanionGradeDue(snapshot, token.nodeId, now, token.session.dayWindow)) {
+  // Deep Dive grades its batch before the cards fall due; the commit still checks the current card.
+  if (action === 'grade' && token.session.dive?.phase !== 'deep' &&
+    !isCompanionGradeDue(snapshot, token.nodeId, now, token.session.dayWindow)) {
     await args.flow.resume(token);
     return null;
   }

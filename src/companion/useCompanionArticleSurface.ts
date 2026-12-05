@@ -151,7 +151,7 @@ export function useCompanionArticleSurface(
     reviewSession: effectiveReviewSession,
     readingActivity,
     diveFlow: flow.dive,
-    openDiveFlow: createCompanionDiveEntry(flow.openDive, readingActivity, interactionState),
+    openDiveFlow: createCompanionDiveEntry(flow.openDive, readingActivity, interactionState), refreshDiveCheckpoint: flow.refreshDiveCheckpoint,
     flowSessionMode: flow.mode,
     setFlowSessionMode: flow.setMode,
     flowSummary: flow.summary,

@@ -83,6 +83,7 @@ function DiveSection({ nodeId, onClose }: { nodeId: string; onClose(): void }) {
   return <>
     <div className={sectionClass}>{title}</div>
     <CompanionMenuRow disabled={disabled} label={t('desktop.command.rename')} onSelect={() => open('rename')} />
+    <CompanionMenuRow disabled={disabled} label={t('desktop.nodeList.dive.settings')} onSelect={() => open('dive-settings')} />
     {menu?.target === 'index' && <CompanionMenuRow disabled={disabled} label={t('desktop.nodeList.dive.convertToIndex')}
       onSelect={() => open('convert-to-index')} />}
     <CompanionMenuRow destructive disabled={disabled} label={t('companion.workspace.delete')} onSelect={() => open('delete')} />

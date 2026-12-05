@@ -89,6 +89,8 @@ function resolveNodeMutationProps(workspaceSync: WorkspaceSync, activity: Surfac
 }
 
 function FlowFooter({ surface }: { surface: Surface }) {
+  const t = useTranslation();
+  const deepStatus = surface.diveFlow?.phase === 'deep' ? t('desktop.diveCheckpoint.deepActive') : null;
   return (
     <CompanionBottomReviewBar
       disabled={surface.isSubmittingGrade || surface.isSubmittingReadingAction || surface.historyRefreshPending || surface.readingActivity.editing ||
@@ -104,7 +106,7 @@ function FlowFooter({ surface }: { surface: Surface }) {
       onGrade={surface.handleGradeReview}
       onRevealAnswer={surface.handleRevealAnswer}
       reviewCardKey={surface.effectiveReviewSession.currentCard?.nodeId ?? null}
-      statusLabel={surface.readingError ?? surface.reviewError ?? surface.flowError}
+      statusLabel={surface.readingError ?? surface.reviewError ?? surface.flowError ?? deepStatus}
       visible={!surface.readingActivity.editing}
     />
   );

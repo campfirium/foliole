@@ -35,6 +35,15 @@ export function trackCompanionFlowRefresh(current: FlowOwner, refresh: Promise<v
   void refresh.finally(() => { if (current.refresh === refresh) delete current.refresh; });
 }
 
+/** Reads the Dive checkpoint again in place; opening the Dive anew would restart its rounds. */
+function rereadDiveCheckpoint(current: FlowOwner, resume: () => Promise<void>, render: () => void) {
+  const read = () => !current.session.dive || current.session.currentNodeId || current.diveOpening ? undefined : resume();
+  const refresh = (current.refresh ?? Promise.resolve()).then(read)
+    .catch(error => { current.error = String(error); render(); });
+  trackCompanionFlowRefresh(current, refresh);
+  return refresh;
+}
+
 function hasCurrentFlowTarget(current: FlowOwner, owner: { current: FlowOwner },
   token: { scope: object; owner: FlowOwner; epoch: number; nodeId: string | null }) {
   return getCompanionReadingScope() === token.scope && owner.current === token.owner &&
@@ -82,6 +91,7 @@ export function createCompanionFlowControls(args: {
     current.generation += 1;
     render();
   }
+  const refreshDiveCheckpoint = () => rereadDiveCheckpoint(current, () => resume(capture()), render);
   const prepareAction = (token: ReturnType<typeof capture>, now: string, nodes: object, active: () => boolean, timing?: FlowTiming) =>
     prepareFlowAction({ current, owner, mode, capture, render, matches }, token, now, nodes, active, timing);
   function reveal() { current.session = { ...current.session, isAnswerRevealed: true }; render(); }
@@ -100,7 +110,7 @@ export function createCompanionFlowControls(args: {
       await moved;
     }
   };
-  return { capture, prepareAction, releaseAction: () => current.acting?.release(), historyContext, restore, matches, advance, resume, reveal, workspaceHistoryControls };
+  return { capture, prepareAction, releaseAction: () => current.acting?.release(), historyContext, restore, matches, advance, resume, refreshDiveCheckpoint, reveal, workspaceHistoryControls };
 }
 
 type FlowTarget = {

@@ -28,7 +28,7 @@ const snapshot: WorkspaceSnapshot = {
 function renderCheckpoint() {
   const openDiveFlow = vi.fn();
   const handleTabAction = vi.fn();
-  render(<CompanionDiveFlowChoice snapshot={snapshot} surface={{ openDiveFlow, handleTabAction, flowError: null }}
+  render(<CompanionDiveFlowChoice snapshot={snapshot} surface={{ openDiveFlow, handleTabAction, flowError: null, refreshDiveCheckpoint: async () => {} }}
     dive={{ id: 'first', topicIds: [], phase: 'today', mode: 'recommended', stop: 'waiting',
       hasWork: false, limit: 0, position: 0 }} />);
   return { openDiveFlow, handleTabAction };

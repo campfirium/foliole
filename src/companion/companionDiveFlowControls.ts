@@ -18,6 +18,8 @@ export function createCompanionDiveFlowControls(current: FlowOwner, owner: { cur
   return async (scope: DiveFlowScope | null, step?: DailyFlowOpenArgs['diveStep'], selectedMode?: ReviewSessionMode) => {
     if (!isAvailableNativeCompanionRuntime() || current.diveOpening) return false;
     current.diveOpening = true;
+    // A checkpoint read still in flight would otherwise replace the session this step starts from.
+    if (current.refresh) await current.refresh;
     const source = current.session;
     const generation = current.generation;
     try {
