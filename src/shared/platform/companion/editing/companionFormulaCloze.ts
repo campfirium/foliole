@@ -15,7 +15,7 @@ import { allocateNewItemReviewDueDates } from '../../../../store/newItemReviewSl
 import { canCreateSelectionAnnotation } from '../../../selectionAnnotationEligibility';
 import { assertNodeTextForSave } from '../../../ui/nodeTextSaveBudget';
 import { getCompanionReadingScope } from '../reading/companionReadingScope';
-import { loadNewItemReviewLoadWithDb } from '../runtime/companionNewItemReviewLoad';
+import { loadNewItemSlotInputWithDb } from '../runtime/companionNewItemReviewLoad';
 import { loadCompanionWorkspaceNodeFromDb } from '../runtime/companionWorkspaceNodeStore';
 import { saveIosReviewWithDb } from '../runtime/iosCompanionActiveDatabaseWrites';
 import { getIosCompanionDatabaseOwner } from '../runtime/iosCompanionDatabaseBootstrap';
@@ -96,7 +96,8 @@ export async function createCompanionFormulaCloze(request: CompanionFormulaCloze
     }
     const pending = request.regions.filter((_, index) => !existing[index]);
     const dueDates = pending.length
-      ? allocateNewItemReviewDueDates({ batchSize: pending.length, nodes: await loadNewItemReviewLoadWithDb(tx, now), now }) : [];
+      ? allocateNewItemReviewDueDates({ batchSize: pending.length,
+        ...await loadNewItemSlotInputWithDb(tx, request.parentNodeId, now), now }) : [];
     const host = await iosCompanionHostName(tx);
     let pendingIndex = 0;
     for (const [index, region] of request.regions.entries()) {

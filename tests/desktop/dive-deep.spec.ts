@@ -15,18 +15,7 @@ test('enters Deep Dive after the regular rounds and grades an item due on a comi
   await expectWorkspaceShell(page);
   await page.waitForFunction(() => window.__folioleWorkspaceDebug?.isHydrated());
 
-  const dives = page.getByRole('tree', { name: 'Dive', exact: true });
-  await dives.getByRole('treeitem', { name: 'Dive', exact: true }).click({ button: 'right' });
-  await page.getByRole('menuitem', { name: 'Create Dive' }).click();
-  const input = page.getByRole('textbox', { name: 'Rename Untitled Dive' });
-  await input.fill('Exam study');
-  await input.press('Enter');
-  const dive = dives.getByRole('treeitem', { name: 'Exam study', exact: true });
-  await expect(dive).toBeVisible();
-  await page.getByRole('treeitem', { name: 'Deep source', exact: true }).click({ button: 'right' });
-  await page.getByRole('menuitem', { name: 'Add to Dive…' }).click();
-  await page.getByRole('dialog', { name: 'Add to Dive' }).getByRole('button', { name: 'Exam study', exact: true }).click();
-  await saveTargetInTenDays(page);
+  const dive = await createExamDive(page);
 
   const current = () => page.evaluate(() => window.__folioleWorkspaceDebug!.getReviewSession().currentNodeId);
   await dive.click({ button: 'right' });
@@ -64,6 +53,37 @@ test('enters Deep Dive after the regular rounds and grades an item due on a comi
   expect(reviewed).toEqual([true, true]);
 });
 
+test('serves a cloze made during an enabled Dive in the same day\'s regular rounds', async ({ desktopApp, desktopWindow: page }) => {
+  await expectWorkspaceShell(page);
+  await seedDeepCards(page);
+  await resetDailyFlowGeneration(desktopApp);
+  await page.reload();
+  await expectWorkspaceShell(page);
+  await page.waitForFunction(() => window.__folioleWorkspaceDebug?.isHydrated());
+
+  const dive = await createExamDive(page);
+  const current = () => page.evaluate(() => window.__folioleWorkspaceDebug!.getReviewSession().currentNodeId);
+  await dive.click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Start Dive', exact: true }).click();
+  await expect.poll(current).toBe('due-item');
+  // Made through the store, so the renderer has to know the Dive date to give it today as its first study day.
+  const made = await page.evaluate(() => window.__folioleWorkspaceDebug!.createTextClozeChild(
+    { parentNodeId: 'deep-topic', prompt: 'Made today question', answer: 'Made today answer', anchorId: 'made-today' }));
+  expect(made).not.toBeNull();
+  await expect.poll(() => page.evaluate(async id => {
+    const due = (await window.electronAPI.invoke('load_workspace_snapshot', {})).nodesById[id]?.review?.due;
+    return due ? Date.parse(due) <= Date.now() : false;
+  }, made!)).toBe(true);
+
+  const toolbar = page.getByRole('group', { name: 'Flow toolbar' });
+  await gradeGood(page);
+  await expect.poll(current).toBeNull();
+  await toolbar.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect.poll(current).not.toBeNull();
+  if (await current() === 'deep-topic') await toolbar.getByRole('button', { name: 'Read', exact: true }).click();
+  await expect.poll(current).toBe(made);
+});
+
 async function finishDeepDiveWithOneUndo(page: import('@playwright/test').Page, current: () => Promise<string | null>,
   output: string) {
   const toolbar = page.getByRole('group', { name: 'Flow toolbar' });
@@ -81,6 +101,22 @@ async function finishDeepDiveWithOneUndo(page: import('@playwright/test').Page, 
   await expect(toolbar.getByRole('button', { name: 'Deep Dive', exact: true })).toHaveCount(0);
   await expect(toolbar.getByText('Deep Diving', { exact: true })).toHaveCount(0);
   await page.screenshot({ path: path.join(output, 'deep-complete.png') });
+}
+
+async function createExamDive(page: import('@playwright/test').Page) {
+  const dives = page.getByRole('tree', { name: 'Dive', exact: true });
+  await dives.getByRole('treeitem', { name: 'Dive', exact: true }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Create Dive' }).click();
+  const input = page.getByRole('textbox', { name: 'Rename Untitled Dive' });
+  await input.fill('Exam study');
+  await input.press('Enter');
+  const dive = dives.getByRole('treeitem', { name: 'Exam study', exact: true });
+  await expect(dive).toBeVisible();
+  await page.getByRole('treeitem', { name: 'Deep source', exact: true }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Add to Dive…' }).click();
+  await page.getByRole('dialog', { name: 'Add to Dive' }).getByRole('button', { name: 'Exam study', exact: true }).click();
+  await saveTargetInTenDays(page);
+  return dive;
 }
 
 async function gradeGood(page: import('@playwright/test').Page) {

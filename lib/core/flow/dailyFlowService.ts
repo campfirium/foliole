@@ -3,6 +3,7 @@ import type { DbPort } from '../sync/dbPort.js';
 
 import { commitCycleFlow } from './cycleFlowCommit.js';
 import { openCycleFlow } from './cycleFlowOpen.js';
+import { admitNewDeepDiveItems } from './dailyFlowAdmission.js';
 import type { DailyFlowCommitArgs, DailyFlowOpenArgs, DailyFlowResult, DailyFlowSettings, DailyFlowSnapshot, DailyFlowLearningSnapshot } from './dailyFlowContract.js';
 import { dailyFlowSettingsForInstant, differsFromStoredFlowWindow } from './dailyFlowDayWindow.js';
 import { applyLocalDailyFlowOperations } from './dailyFlowLocalApplication.js';
@@ -35,6 +36,7 @@ export function openDailyFlow(db: DbPort, args: DailyFlowOpenArgs, settings: Dai
     const previous = await readDailyFlow(tx);
     await applyLocalDailyFlowOperations(tx, args.now);
     const config = await dailyFlowSettingsForInstant(tx, settings, args.now);
+    await admitNewDeepDiveItems(tx, args.now, config, persistence);
     if (args.dive) {
       const stored = await readDailyFlow(tx);
       const global = stored?.day_key === flowDay(args.now, config) && !differsFromStoredFlowWindow(stored, config) ? stored.session
@@ -72,7 +74,9 @@ export function commitDailyFlow(db: DbPort, args: DailyFlowCommitArgs, settings:
   return db.transaction(async tx => {
     const stored = current ?? await readDailyFlow(tx);
     const config = await dailyFlowSettingsForInstant(tx, settings, args.now, Boolean(args.historyMode), stored);
-    const changed = await applyLocalDailyFlowOperations(tx, args.now, stored);
+    const applied = await applyLocalDailyFlowOperations(tx, args.now, stored);
+    // Either one leaves the state read above behind the stored one.
+    const changed = await admitNewDeepDiveItems(tx, args.now, config, persistence) || applied;
     const targeted = await commitTargetedFlowHistory(tx, args, config, persistence);
     if (targeted) return targeted;
     const store = createSqliteDailyFlowStore(tx, transactionDailyFlowPersistence(persistence));

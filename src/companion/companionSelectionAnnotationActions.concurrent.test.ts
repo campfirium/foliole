@@ -51,7 +51,7 @@ vi.mock('../../lib/core/database/companionWorkspaceNodeRead', () => ({
   loadCompanionWorkspaceNodeFromDb: vi.fn(async (_db: unknown, nodeId: string) => device.snapshot?.nodesById[nodeId] ?? null)
 }));
 vi.mock('../shared/platform/companion/runtime/companionNewItemReviewLoad', () => ({
-  loadNewItemReviewLoadWithDb: vi.fn(async () => Object.values(device.snapshot?.nodesById ?? {}))
+  loadNewItemSlotInputWithDb: vi.fn(async () => ({ latestFirstStudyDate: null, nodes: Object.values(device.snapshot?.nodesById ?? {}) }))
 }));
 
 vi.mock('../shared/platform/companionSyncObjects', () => ({

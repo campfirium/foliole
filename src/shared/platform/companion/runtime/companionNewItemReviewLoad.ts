@@ -1,3 +1,4 @@
+import { readNewItemLatestStudyDateFromPort } from '../../../../../lib/core/database/newItemDiveCap';
 import { normalizeNewItemLoadBalancingDays } from '../../../../../lib/core/review/newItemReviewSlots';
 import type { DbPort } from '../../../../../lib/core/sync/dbPort';
 import { getCurrentReviewSchedulerSettings } from '../../../../features/settings/model/reviewSchedulerSettings';
@@ -32,4 +33,13 @@ export async function loadNewItemReviewLoadWithDb(db: DbPort, now: string) {
   const rows = await db.query<{ due: string }>(REVIEW_LOAD_SQL,
     [new Date(at - 2 * DAY_MS).toISOString(), new Date(at + (days + 3) * DAY_MS).toISOString()]);
   return rows.map(row => ({ kind: 'item', review: { due: row.due } }));
+}
+
+/** What one new item under the parent is spread over: the review load, and the Dive deadline it must be studied by. */
+export async function loadNewItemSlotInputWithDb(db: DbPort, parentNodeId: string, now: string) {
+  const { newDayStartsAtHour } = getCurrentReviewSchedulerSettings();
+  return {
+    latestFirstStudyDate: await readNewItemLatestStudyDateFromPort(db, { parentNodeId, now, newDayStartsAtHour }),
+    nodes: await loadNewItemReviewLoadWithDb(db, now)
+  };
 }

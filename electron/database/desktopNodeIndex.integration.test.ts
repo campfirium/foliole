@@ -97,7 +97,7 @@ it('reuses directory facts for a complete first generation without reading or pr
   const rows = sqlite.prepare('SELECT * FROM daily_flow_entries ORDER BY order_key').all() as { node_id: string }[];
   expect(rows.map(row => row.node_id).sort()).toEqual(['a', 'b', 'c']);
   expect(result.session.totalNodeCount).toBe(3);
-  expect(queries.mock.calls.filter(([sql]) => !sql.includes('WHERE n.id IN')
+  expect(queries.mock.calls.filter(([sql]) => !/WHERE n\.id IN|daily_flow_dirty_nodes/u.test(sql)
     && /SELECT n.id, n.parent_id|SELECT parent_id, child_ids_json/u.test(sql))).toEqual([]);
   const first = await generate();
   releaseDesktopNodeIndex(sqlite);

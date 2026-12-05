@@ -3,6 +3,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
 import { sqlRecording } from '../../lib/core/diagnostics/sqlRecording';
+import { DIVE_NODE_FILTER } from '../../lib/core/nodes/dive';
+import { diveTargetKey } from '../../lib/core/nodes/diveTarget';
 import { refreshCompanionWorkspaceAfterMutation } from '../shared/platform/companion/companionWorkspaceRepository';
 import { loadNewItemReviewLoadWithDb } from '../shared/platform/companion/runtime/companionNewItemReviewLoad';
 import { settleCompanionNodeVersionCollections } from '../shared/platform/companion/runtime/companionNodeHistory';
@@ -138,10 +140,21 @@ it('spreads a new cloze over the same review load the whole library shows', asyn
   const narrow = await owner.readSnapshot(db => loadNewItemReviewLoadWithDb(db, now));
   expect(narrow.map(node => node.review.due).sort()).toEqual(
     [complete.nodesById['due-a']!.review!.due, complete.nodesById['due-b']!.review!.due].sort());
-  const expected = createNewItemReviewProfiles({ batchSize: 1, nodesById: complete.nodesById, now })[0]!;
+  const expected = createNewItemReviewProfiles({ batchSize: 1, parentNodeId: 'source', state: complete, now })[0]!;
   const created = await create('cloze');
   const snapshot = await refreshCompanionWorkspaceAfterMutation();
   expect(snapshot!.nodesById[created.nodeId]!.review!.due).toBe(expected.due);
+});
+
+it('schedules a new cloze in a Dive past its enable date for today', async () => {
+  const targetDate = new Date(Date.now() + 5 * DAY_MS).toISOString().slice(0, 10);
+    library!.database.prepare(`INSERT INTO nodes (id,kind,title,content,virtual_filter,manual_child_order,created_at,updated_at)
+    VALUES ('exam','folder','Exam','',?,?,'1','1')`).run(JSON.stringify(DIVE_NODE_FILTER), JSON.stringify(['source']));
+  library!.database.prepare(`INSERT INTO setting_records (key,scope,platform,form_factor,host_name,value_json,content_hash,updated_at)
+    VALUES (?,'user_space','*','*','*',?,'h','1')`).run(diveTargetKey('exam'), JSON.stringify({ targetDate, leadDays: 30 }));
+  const created = await create('cloze');
+  const snapshot = await refreshCompanionWorkspaceAfterMutation();
+  expect(Date.parse(snapshot!.nodesById[created.nodeId]!.review!.due)).toBeLessThanOrEqual(Date.now());
 });
 
 it('refuses an annotation whose parent moved to Trash after the caller read it', async () => {

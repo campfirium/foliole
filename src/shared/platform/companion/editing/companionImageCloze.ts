@@ -14,7 +14,7 @@ import { allocateNewItemReviewDueDates } from '../../../../store/newItemReviewSl
 import { assertNodeTextForSave } from '../../../ui/nodeTextSaveBudget';
 import { FolioleCompanionSync } from '../../companionWorkspaceRuntimeRepository';
 import { getCompanionReadingScope } from '../reading/companionReadingScope';
-import { loadNewItemReviewLoadWithDb } from '../runtime/companionNewItemReviewLoad';
+import { loadNewItemSlotInputWithDb } from '../runtime/companionNewItemReviewLoad';
 import { loadCompanionWorkspaceNodeFromDb } from '../runtime/companionWorkspaceNodeStore';
 import { saveIosReviewWithDb } from '../runtime/iosCompanionActiveDatabaseWrites';
 import { getIosCompanionDatabaseOwner } from '../runtime/iosCompanionDatabaseBootstrap';
@@ -73,7 +73,7 @@ export async function saveCompanionImageCloze(request: CompanionImageClozeReques
     assertScope();
     if (!fields) return null;
     const review = createInitialNewItemReviewProfile(allocateNewItemReviewDueDates({ batchSize: 1,
-      nodes: await loadNewItemReviewLoadWithDb(tx, now), now })[0]!);
+      ...await loadNewItemSlotInputWithDb(tx, request.parentNodeId, now), now })[0]!);
     const existing = await loadCompanionWorkspaceNodeFromDb(tx, request.nodeId);
     if (existing) {
       if (existing.deletedAt || existing.parentNodeId !== request.parentNodeId || existing.content !== fields.content ||

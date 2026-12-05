@@ -33,7 +33,8 @@ export function createQANodeFromSelectionRecord(args: {
   );
   const reviewProfiles = createNewItemReviewProfiles({
     batchSize: 1,
-    nodesById: args.state.nodesById,
+    parentNodeId: args.parentNodeId,
+    state: args.state,
     now: args.timestamp
   });
   return {

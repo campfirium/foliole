@@ -1,4 +1,4 @@
-import { resolveScheduledDayStart } from './reviewDayBoundary.js';
+import { resolveCurrentDayStart, resolveScheduledDayStart } from './reviewDayBoundary.js';
 
 export interface NewItemReviewProfile {
   difficulty: number;
@@ -26,12 +26,14 @@ export function normalizeNewItemLoadBalancingDays(value: unknown) {
 
 export function allocateNewItemReviewDueDates(args: {
   batchSize: number;
+  /** Calendar date the items must be first studied by; see `resolveLatestFirstStudyDate`. */
+  latestFirstStudyDate?: string | null | undefined;
   newDayStartsAtHour: number;
   newItemLoadBalancingDays?: number;
   nodes: Iterable<ReviewSlotItem | undefined>;
   now: string;
 }) {
-  const dayStarts = createFutureLocalDayStarts(new Date(args.now), args.newDayStartsAtHour, args.newItemLoadBalancingDays);
+  const dayStarts = createCandidateDayStarts(args);
   const loadByDay = new Map(dayStarts.map((dayStart) => [toLocalDateKey(dayStart), 0]));
   countExistingReviewLoad(loadByDay, args.nodes);
 
@@ -57,6 +59,20 @@ export function createInitialNewItemReviewProfile(due: string): NewItemReviewPro
     stability: 0,
     state: 0
   };
+}
+
+/** The balancing days up to the latest study date; once that date has no future day left, today. */
+function createCandidateDayStarts(args: {
+  latestFirstStudyDate?: string | null | undefined;
+  newDayStartsAtHour: number;
+  newItemLoadBalancingDays?: number;
+  now: string;
+}) {
+  const latest = args.latestFirstStudyDate;
+  const future = createFutureLocalDayStarts(new Date(args.now), args.newDayStartsAtHour, args.newItemLoadBalancingDays);
+  if (!latest) return future;
+  const allowed = future.filter((dayStart) => toLocalDateKey(dayStart) <= latest);
+  return allowed.length ? allowed : [resolveCurrentDayStart(new Date(args.now), args.newDayStartsAtHour)];
 }
 
 function createFutureLocalDayStarts(now: Date, newDayStartsAtHour: number, days: unknown) {

@@ -10,7 +10,7 @@ import {
 } from '../features/nodes/model/deriveNodeTitle';
 import { getHighlightAnnotationPrefix } from '../shared/config/highlightAnnotationPrefixSetting';
 import { recordCompanionAnnotationHistory } from '../shared/platform/companion/editing/companionEditHistoryRecording';
-import { loadNewItemReviewLoadWithDb } from '../shared/platform/companion/runtime/companionNewItemReviewLoad';
+import { loadNewItemSlotInputWithDb } from '../shared/platform/companion/runtime/companionNewItemReviewLoad';
 import { writeIosCompanionDatabase } from '../shared/platform/companion/runtime/iosCompanionActiveDatabase';
 import { saveIosReviewWithDb } from '../shared/platform/companion/runtime/iosCompanionActiveDatabaseWrites';
 import { runCompanionOptionalHighValueMutationTask } from '../shared/platform/companion/sync/mutation/companionSyncMutationRevision';
@@ -49,9 +49,10 @@ interface AnnotationDraft {
   review: NativeWorkspaceReviewProfile | null;
 }
 
-/** What a new annotation consumes: its parent and, for a cloze, the review load it spreads over. */
+/** What a new annotation consumes: its parent and, for a cloze, what its first study date is chosen from. */
 interface AnnotationSource {
   parentNode: WorkspaceNodeSnapshot | null | undefined;
+  latestFirstStudyDate?: string | null;
   reviewNodes: Iterable<{ kind: string; review?: { due: string } | null } | undefined>;
 }
 function createNode(args: {
@@ -104,7 +105,8 @@ async function buildAnnotationDraft(args: PersistSelectionAnnotationArgs, source
     parentNodeId: parentNode.id,
     payload: args.payload,
     review: args.kind === 'cloze'
-      ? createInitialNewItemReviewProfile(allocateNewItemReviewDueDates({ batchSize: 1, nodes: source.reviewNodes, now: timestamp })[0]!)
+      ? createInitialNewItemReviewProfile(allocateNewItemReviewDueDates({ batchSize: 1,
+        latestFirstStudyDate: source.latestFirstStudyDate ?? null, nodes: source.reviewNodes, now: timestamp })[0]!)
       : null,
     reveal: args.kind === 'cloze' ? cloze.answer : null,
     timestamp,
@@ -159,8 +161,10 @@ async function persistNativeSelectionAnnotation(args: PersistSelectionAnnotation
   return runCompanionOptionalHighValueMutationTask(async () => {
     const draft = await writeIosCompanionDatabase(db => db.transaction(async tx => {
       const parentNode = await loadCompanionWorkspaceNodeFromDb(tx, args.payload.parentNodeId);
-      const reviewNodes = args.kind === 'cloze' ? await loadNewItemReviewLoadWithDb(tx, new Date().toISOString()) : [];
-      const built = await buildAnnotationDraft(args, { parentNode, reviewNodes });
+      const slots = args.kind === 'cloze'
+        ? await loadNewItemSlotInputWithDb(tx, args.payload.parentNodeId, new Date().toISOString()) : null;
+      const built = await buildAnnotationDraft(args,
+        { parentNode, latestFirstStudyDate: slots?.latestFirstStudyDate ?? null, reviewNodes: slots?.nodes ?? [] });
       if (!built) return null;
       const ids = await applyCompanionSyncNodeVersionsWithDbPort(tx, [built.nodeVersion], 'local_mutation');
       if (!ids.includes(built.node.id)) throw new Error('companion_annotation_not_applied');

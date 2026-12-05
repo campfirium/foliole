@@ -58,7 +58,7 @@ function createImageClozeNode(
     title: untitledState.title,
     hasContent: sourcePayload.promptContent.trim().length > 0,
     hasReveal: true,
-    review: createImageClozeReviewProfile(state, timestamp),
+    review: createImageClozeReviewProfile(state, parentNodeId, timestamp),
     createdAt: timestamp,
     updatedAt: timestamp
   };

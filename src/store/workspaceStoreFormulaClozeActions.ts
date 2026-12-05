@@ -107,7 +107,7 @@ function createFormulaClozeNode(args: {
     },
     hasReveal: true,
     reveal: args.sourcePayload.revealContent,
-    review: createImageClozeReviewProfile(args.state, args.timestamp),
+    review: createImageClozeReviewProfile(args.state, args.parentNodeId, args.timestamp),
     createdAt: args.timestamp,
     updatedAt: args.timestamp
   };

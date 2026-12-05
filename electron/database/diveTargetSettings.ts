@@ -1,4 +1,4 @@
-import { readDiveTarget } from '../../lib/core/database/diveTargets.js';
+import { readDiveTarget, readDiveTargets } from '../../lib/core/database/diveTargets.js';
 import { diveTargetKey, diveTargetSchema, type DiveTarget } from '../../lib/core/nodes/diveTarget.js';
 
 import { openDatabaseConnection } from './connection.js';
@@ -7,6 +7,10 @@ import { writeJsonSetting } from './settingsStore.js';
 
 export function loadDiveTarget(diveId: string): DiveTarget | null {
   return readDiveTarget(openDatabaseConnection().driver, diveId);
+}
+
+export function listDiveTargets(): Record<string, DiveTarget> {
+  return Object.fromEntries(readDiveTargets(openDatabaseConnection().driver));
 }
 
 export function saveDiveTarget(diveId: string, target: unknown, updatedAt = new Date().toISOString()): DiveTarget | null {

@@ -61,7 +61,7 @@ export function buildCreatedChildState(
 ) {
   const untitledState = resolveCreatedNodeTitleState(deriveNodeTitleFromContent(content), parentNodeId, state);
   const reviewProfiles = kind === 'item'
-    ? createNewItemReviewProfiles({ batchSize: 1, nodesById: state.nodesById, now: timestamp })
+    ? createNewItemReviewProfiles({ batchSize: 1, parentNodeId, state, now: timestamp })
     : [];
   const nextNode = createCreatedChildNode({
     content,

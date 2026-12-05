@@ -1,8 +1,10 @@
 import { expect, it } from 'vitest';
 
+import { DIVE_NODE_FILTER } from '../../lib/core/nodes/dive';
 import type { Node } from '../features/nodes/model/nodeTypes';
+import { rememberDiveTarget } from '../shared/platform/desktop/diveTargetStore';
 
-import { allocateNewItemReviewDueDates } from './newItemReviewSlots';
+import { allocateNewItemReviewDueDates, createNewItemReviewProfiles } from './newItemReviewSlots';
 
 function localDayStartIso(year: number, monthIndex: number, day: number, hour = 4) {
   return new Date(year, monthIndex, day, hour).toISOString();
@@ -106,4 +108,19 @@ it('uses the next configured day start when the current day has not rolled over 
     nodes: [],
     newDayStartsAtHour: 4
   })).toEqual([localDayStartIso(2026, 4, 21)]);
+});
+
+it('creates an item in a Dive past its enable date as due today', () => {
+  rememberDiveTarget('exam', { targetDate: '2026-05-26', leadDays: 30 });
+  const nodesById = {
+    exam: { id: 'exam', kind: 'folder', parentNodeId: null, title: 'Exam', virtualFilter: DIVE_NODE_FILTER, manualChildOrder: ['topic'] },
+    topic: { id: 'topic', kind: 'topic', parentNodeId: null, title: 'Topic' }
+  };
+  const create = (trashedNodeIds: string[]) => createNewItemReviewProfiles({
+    batchSize: 1, parentNodeId: 'topic', state: { nodesById, trashedNodeIds }, now: '2026-05-21T08:00:00.000Z'
+  })[0]!.due;
+  expect(create([])).toBe(localDayStartIso(2026, 4, 21));
+  expect(create(['exam'])).toBe(localDayStartIso(2026, 4, 22));
+  rememberDiveTarget('exam', null);
+  expect(create([])).toBe(localDayStartIso(2026, 4, 22));
 });

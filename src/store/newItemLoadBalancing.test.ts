@@ -10,7 +10,7 @@ afterEach(() => hydrateCurrentReviewSchedulerSettings(DEFAULT_REVIEW_SCHEDULER_S
 it('puts all new items on the next review day when balancing is set to one', () => {
   hydrateCurrentReviewSchedulerSettings({ newItemLoadBalancingDays: 1 });
   const profiles = createNewItemReviewProfiles({
-    batchSize: 3, nodesById: {}, now: new Date(2026, 9, 2, 12).toISOString()
+    batchSize: 3, parentNodeId: null, state: { nodesById: {} }, now: new Date(2026, 9, 2, 12).toISOString()
   });
   expect(profiles.map((profile) => profile.due)).toEqual(
     Array(3).fill(new Date(2026, 9, 3, 4).toISOString())
@@ -22,7 +22,7 @@ it('balances by existing load within the selected window without moving existing
   const due = new Date(2026, 9, 3, 4).toISOString();
   const nodesById = { existing: { kind: 'item' as const, review: createInitialNewItemReviewProfile(due) } };
   const profiles = createNewItemReviewProfiles({
-    batchSize: 3, nodesById, now: new Date(2026, 9, 2, 12).toISOString()
+    batchSize: 3, parentNodeId: null, state: { nodesById }, now: new Date(2026, 9, 2, 12).toISOString()
   });
   expect(profiles.map((profile) => profile.due)).toEqual([
     new Date(2026, 9, 4, 4).toISOString(), due, new Date(2026, 9, 4, 4).toISOString()
@@ -33,7 +33,7 @@ it('balances by existing load within the selected window without moving existing
 it('supports a ninety-nine-day window starting after the current review day', () => {
   hydrateCurrentReviewSchedulerSettings({ newItemLoadBalancingDays: 99 });
   const profiles = createNewItemReviewProfiles({
-    batchSize: 100, nodesById: {}, now: new Date(2026, 9, 2, 12).toISOString()
+    batchSize: 100, parentNodeId: null, state: { nodesById: {} }, now: new Date(2026, 9, 2, 12).toISOString()
   });
   expect(new Set(profiles.map((profile) => profile.due)).size).toBe(99);
   expect(profiles[98]?.due).toBe(new Date(2027, 0, 9, 4).toISOString());

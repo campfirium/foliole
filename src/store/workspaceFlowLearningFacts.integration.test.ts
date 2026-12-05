@@ -117,7 +117,8 @@ it('executes full and scoped learning reads using only learning, identity and or
   } };
   await persistence.learningSnapshot(audited);
   await scopedDailyLearningSnapshot(audited, persistence, ['article']);
-  expect([...tables].sort()).toEqual(['companion_meta', 'node_reading', 'node_reading_host_state', 'node_review', 'nodes']);
+  // setting_records holds the trained weights the queue is ordered with.
+  expect([...tables].sort()).toEqual(['companion_meta', 'node_reading', 'node_reading_host_state', 'node_review', 'nodes', 'setting_records']);
 });
 
 it('rejects a stale host reading position committed by a separate connection before Soon', async () => {

@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { FOLDER_LIST_SORT_MEMORY_SETTING_KEY } from '../../../lib/platform/folderListSortMemoryContract';
 import { refreshReviewTrainingParameters } from '../../features/review/model/reviewTrainingSession';
 import { loadReviewSchedulerSettings } from '../../features/settings/model/reviewSchedulerSettings';
+import { hydrateDiveTargets } from '../../shared/platform/desktop/diveTargetStore';
 import { hydrateFolderListSortMemory } from '../../shared/platform/desktop/folderListSortMemoryStore';
 import { hydrateRuntimeSystemEntryDisplayNames } from '../../shared/platform/desktop/systemEntryDisplayNamesRuntimeRepository';
 import {
@@ -34,6 +35,10 @@ export function syncAppliedChangesWorkspace(payload: WorkspaceSyncAppliedPayload
   });
 }
 
+function refreshDiveTargets() {
+  void hydrateDiveTargets(useWorkspaceStore.getState().libraryScope ?? undefined).catch(() => undefined);
+}
+
 export function useWorkspaceSyncAppliedRefresh() {
   useEffect(() => {
     let disposed = false;
@@ -44,6 +49,7 @@ export function useWorkspaceSyncAppliedRefresh() {
         if (payload.appliedObjectIds.some(id => id.endsWith(':review_scheduler_settings'))) {
           void loadReviewSchedulerSettings();
         }
+        if (payload.appliedObjectIds.some(id => id.includes(':dive_target/'))) refreshDiveTargets();
         if (payload.workspaceScope && payload.libraryScope) {
           requestWorkspaceSyncRefresh(payload.workspaceScope, payload.libraryScope);
         } else if (syncAppliedChangesWorkspace(payload)) requestWorkspaceStateRefresh('sync-applied');
@@ -77,6 +83,7 @@ export function useWorkspaceContentChangedRefresh() {
       if (!disposed && payload.refreshWorkspace !== false) {
         if (payload.libraryScope && useWorkspaceStore.getState().libraryScope
             && payload.libraryScope !== useWorkspaceStore.getState().libraryScope) return;
+        refreshDiveTargets();
         if (payload.workspaceScope && payload.libraryScope) {
           requestWorkspaceSyncRefresh(payload.workspaceScope, payload.libraryScope, 'content-changed');
         } else requestWorkspaceStateRefresh('content-changed');

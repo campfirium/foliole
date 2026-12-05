@@ -26,8 +26,10 @@ function progress(session: DailyFlowSession) {
 // Compare the saved cursor and counters directly; list rows are not summarized or scanned.
 export function sameCycleProgress(left: DailyFlowSession, right: DailyFlowSession) {
   if (!left.cycle || !right.cycle) return false;
-  const expected = progress(right);
-  return progress(left).every((value, index) => value === expected[index]);
+  // A Dive shows its own card over the shared list, so that card and its timer never match the stored ones.
+  const own = left.dive ? { currentNodeId: null, completedAt: null, continueNodeId: null, currentItemStartedAt: null } : {};
+  const expected = progress({ ...right, ...own });
+  return progress({ ...left, ...own }).every((value, index) => value === expected[index]);
 }
 
 export function allocateCycleKey(meta: CycleMeta) {

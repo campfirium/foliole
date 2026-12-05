@@ -1,6 +1,4 @@
 import type { WorkspaceListProjection } from '../core/database/workspaceListProjection.js';
-import type { Dive } from '../core/nodes/dive.js';
-import type { DiveTarget } from '../core/nodes/diveTarget.js';
 import type { SchedulerCard } from '../core/review/types.js';
 
 import type { NativeAideStorageCommandMap } from './nativeAideStorageContract.js';
@@ -12,6 +10,7 @@ import type { NativeDailyFlowCommandMap } from './nativeDailyFlowContract.js';
 import type { NativeDatabaseUpgradeCommandMap } from './nativeDatabaseUpgradeContract.js';
 import type { NativeDiscoursePublishCommandMap } from './nativeDiscoursePublishContract.js';
 import type { NativeDisplayScaleCommandMap } from './nativeDisplayScaleContract.js';
+import type { NativeDiveCommandMap } from './nativeDiveContract.js';
 import type { NativeEditorOperationHistoryCommandMap } from './nativeEditorOperationHistoryContract.js';
 import type { NativeExternalSearchCommandMap } from './nativeExternalSearchCommandMap.js';
 import type { NativeFoliolePublishCommandMap } from './nativeFoliolePublishContract.js';
@@ -68,7 +67,7 @@ export type * from './nativeAssistantImageContract.js';
 export type * from './nativeAssistantModelSettingsContract.js';
 export type * from './nativeBackupSearchContract.js';
 
-export type NativeCommandMap = NativeReminderCommandMap & NativeDailyFlowCommandMap & NativeReviewTrainingCommandMap & NativeAssistantCommandMap & NativeAideStorageCommandMap & NativeBackupSearchCommandMap & NativeDesktopUpdateCommandMap & NativeDisplayScaleCommandMap & NativeEditorOperationHistoryCommandMap & NativeUtilityCommandMap & NativeReadwiseCommandMap & NativeExternalSearchCommandMap & NativeFoliolePublishCommandMap & NativeDiscoursePublishCommandMap & NativeWordPressPublishCommandMap & NativeLocalFileCommandMap & NativeCssSnippetCommandMap & NativeSearchIndexCommandMap & NativeSyncCommandMap & NativeImportCommandMap & NativeGuidedSampleCommandMap & NativeInitialLibrarySetupCommandMap & NativeDatabaseUpgradeCommandMap & NativeRemoteImageCommandMap & NativeMoveCommandMap & NativeTrashCommandMap & NativeSplitTopicPreferencesCommandMap & NativePdfDocumentSearchCommandMap & {
+export type NativeCommandMap = NativeReminderCommandMap & NativeDiveCommandMap & NativeDailyFlowCommandMap & NativeReviewTrainingCommandMap & NativeAssistantCommandMap & NativeAideStorageCommandMap & NativeBackupSearchCommandMap & NativeDesktopUpdateCommandMap & NativeDisplayScaleCommandMap & NativeEditorOperationHistoryCommandMap & NativeUtilityCommandMap & NativeReadwiseCommandMap & NativeExternalSearchCommandMap & NativeFoliolePublishCommandMap & NativeDiscoursePublishCommandMap & NativeWordPressPublishCommandMap & NativeLocalFileCommandMap & NativeCssSnippetCommandMap & NativeSearchIndexCommandMap & NativeSyncCommandMap & NativeImportCommandMap & NativeGuidedSampleCommandMap & NativeInitialLibrarySetupCommandMap & NativeDatabaseUpgradeCommandMap & NativeRemoteImageCommandMap & NativeMoveCommandMap & NativeTrashCommandMap & NativeSplitTopicPreferencesCommandMap & NativePdfDocumentSearchCommandMap & {
   [NATIVE_COMMANDS.bootReport]: {
     args: {
       stage: string;
@@ -149,17 +148,6 @@ export type NativeCommandMap = NativeReminderCommandMap & NativeDailyFlowCommand
   [NATIVE_COMMANDS.loadWorkspaceSnapshot]: {
     args: undefined;
     result: NativeWorkspaceSnapshot;
-  };
-  [NATIVE_COMMANDS.listDives]: { args: undefined; result: Dive[] };
-  [NATIVE_COMMANDS.loadDiveTarget]: { args: { diveId: string }; result: DiveTarget | null };
-  [NATIVE_COMMANDS.saveDiveTarget]: { args: { diveId: string; target: DiveTarget | null }; result: DiveTarget | null };
-  [NATIVE_COMMANDS.createDive]: { args: { title: string; sourceIds: readonly string[] }; result: Dive };
-  [NATIVE_COMMANDS.renameDive]: { args: { diveId: string; title: string }; result: Dive };
-  [NATIVE_COMMANDS.addDiveSources]: { args: { diveId: string; sourceIds: readonly string[] }; result: Dive };
-  [NATIVE_COMMANDS.removeDiveSource]: { args: { diveId: string; sourceId: string }; result: Dive };
-  [NATIVE_COMMANDS.convertDiveDirectory]: {
-    args: { nodeId: string; target: 'dive' | 'index'; matchedTopics?: { filter: string; ids: readonly string[] } };
-    result: string;
   };
   [NATIVE_COMMANDS.loadAppSettingsState]: {
     args: undefined;

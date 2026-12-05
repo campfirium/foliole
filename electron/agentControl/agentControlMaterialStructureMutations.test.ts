@@ -15,6 +15,8 @@ vi.mock('../ipc/paths.js', () => ({
 }));
 
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
+import { createDive } from '../database/diveRepository.js';
+import { saveDiveTarget } from '../database/diveTargetSettings.js';
 import { initializeDatabase } from '../database/migrate.js';
 
 import { listAgentControlMaterialChildren } from './agentControlMaterials.js';
@@ -93,6 +95,23 @@ it('rejects a non-folder parent and stale move timestamp', async () => {
       expected_updated_at: 'stale', id: topicId, parent_id: null
     });
     expect(conflict.status).toBe(409);
+  } finally {
+    await closeAgentControlTestServer(server);
+  }
+});
+
+it('schedules a new item in a Dive past its enable date for today', async () => {
+  const { endpoint, server } = await startAgentControlTestServer();
+  try {
+    const topicId = materialId(await create(endpoint, { kind: 'topic', parent_id: null, title: 'Exam topic' }));
+    const outsideId = materialId(await create(endpoint, { kind: 'topic', parent_id: null, title: 'Other' }));
+    const { sqlite } = openDatabaseConnection();
+    const dive = createDive(sqlite, 'Exam', [topicId]);
+    saveDiveTarget(dive.id, { targetDate: new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10), leadDays: 30 });
+    const item = (parentId: string) => create(endpoint, { content: 'Q', kind: 'item', parent_id: parentId, reveal: 'A' });
+    const due = (id: string) => (sqlite.prepare('SELECT due FROM node_review WHERE node_id = ?').get(id) as { due: string }).due;
+    expect(Date.parse(due(materialId(await item(topicId))))).toBeLessThanOrEqual(Date.now());
+    expect(Date.parse(due(materialId(await item(outsideId))))).toBeGreaterThan(Date.now());
   } finally {
     await closeAgentControlTestServer(server);
   }

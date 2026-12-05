@@ -60,7 +60,7 @@ function createRootNodeRecord(args: {
     ? { title: args.title, untitledSequenceByParent: args.state.untitledSequenceByParent }
     : resolveCreatedNodeTitleState(deriveNodeTitleFromContent(args.content), args.parentNodeId, args.state);
   const reviewProfiles = args.kind === 'item'
-    ? createNewItemReviewProfiles({ batchSize: 1, nodesById: args.state.nodesById, now: args.timestamp })
+    ? createNewItemReviewProfiles({ batchSize: 1, parentNodeId: args.parentNodeId, state: args.state, now: args.timestamp })
     : [];
   const node: WorkspaceNode = {
     id: args.nodeId,

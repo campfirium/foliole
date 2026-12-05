@@ -11,14 +11,11 @@ import {
 } from '../../lib/core/database/specialNodeIds.js';
 import { deriveNodeTitleFromContent } from '../../lib/core/nodes/deriveNodeTitle.js';
 import { moveOrderChildren } from '../../lib/core/nodes/structureMoveOrder.js';
-import {
-  allocateNewItemReviewDueDates,
-  createInitialNewItemReviewProfile
-} from '../../lib/core/review/newItemReviewSlots.js';
 import { openDatabaseConnection } from '../database/connection.js';
 import { moveNodes, replaceNodeOrder, restoreNodes, upsertNodeSnapshot } from '../database/nodeMutations.js';
 import { loadReviewSchedulerSettings } from '../reviewSchedulerSettings.js';
 
+import { createAgentControlItemReview } from './agentControlItemReview.js';
 import { persistAgentControlReviewHistory, type AgentControlItemReviewSchedule } from './agentControlLearningImport.js';
 import { createMaterialWithReceipt } from './agentControlMaterialCreateReceipts.js';
 import { AgentMaterialMutationError } from './agentControlMaterialMutations.js';
@@ -58,7 +55,7 @@ function insertAgentControlMaterial(input: CreateMaterialInput) {
   const now = new Date().toISOString();
   const id = randomUUID();
   const itemSchedule = input.kind === 'item' ? input.reviewSchedule : undefined;
-  const review = input.kind === 'item' ? createItemReview(nodes, now, itemSchedule?.due) : null;
+  const review = input.kind === 'item' ? createAgentControlItemReview(nodes, parentId, now, itemSchedule?.due) : null;
   upsertNodeSnapshot({
     anchorLink: null, content: input.content ?? '', createdAt: now, isTitleManual: input.kind !== 'item',
     kind: input.kind, nodeId: id, parentNodeId: parentId, position: null,
@@ -185,30 +182,6 @@ function isAllowedItemParent(parent: NodeRow) {
 
 function resolveParentId(kind: string, parentId: string | null) {
   return kind === 'item' && parentId === null ? INBOX_NODE_ID : parentId;
-}
-
-function createItemReview(nodes: NodeRow[], now: string, importedDue?: string) {
-  const due = importedDue ?? allocateNewItemReviewDueDates({
-    batchSize: 1,
-    newDayStartsAtHour: loadReviewSchedulerSettings().newDayStartsAtHour,
-    newItemLoadBalancingDays: loadReviewSchedulerSettings().newItemLoadBalancingDays,
-    nodes: readItemReviewLoad(nodes),
-    now
-  })[0];
-  if (!due) {
-    throw new AgentMaterialMutationError('invalid_request', 400);
-  }
-  return createInitialNewItemReviewProfile(due);
-}
-
-function readItemReviewLoad(nodes: NodeRow[]) {
-  const dueById = new Map(openDatabaseConnection().driver.queryAll<{ due: string; node_id: string }>(
-    'SELECT node_id, due FROM node_review'
-  ).map((row) => [row.node_id, row.due]));
-  return nodes.map((node) => ({
-    kind: node.kind,
-    review: dueById.has(node.id) ? { due: dueById.get(node.id)! } : null
-  }));
 }
 
 function descendantsOf(nodes: NodeRow[], rootId: string) {
