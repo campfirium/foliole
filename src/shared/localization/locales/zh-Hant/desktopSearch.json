@@ -33,6 +33,7 @@
   "desktop.editorPreview.diagramTitle": "圖表預覽",
   "desktop.editorPreview.imageTitle": "圖片預覽",
   "desktop.editorPreview.closeImage": "關閉影像預覽",
+  "desktop.editorPreview.moveImage": "移動圖片（按住空白鍵）",
   "desktop.editor.formula.editSource": "編輯公式來源",
   "desktop.editor.imageMenu.excerpt": "摘錄圖片",
   "desktop.editor.imageMenu.copy": "複製影像",

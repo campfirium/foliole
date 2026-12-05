@@ -180,6 +180,7 @@
   "desktop.rightPanel.assistant.copyMessage": "Copiar mensaje",
   "desktop.rightPanel.assistant.copied": "Copiado",
   "desktop.rightPanel.assistant.editMessage": "Editar y reenviar",
+  "desktop.rightPanel.assistant.processMessages": "Progreso ({count})",
   "desktop.rightPanel.assistant.scrollToLatest": "Desplácese hasta el último mensaje",
   "desktop.rightPanel.assistant.followCurrentMaterial": "Adjuntar el tema o la carpeta actual",
   "desktop.rightPanel.assistant.followingCurrentMaterial": "Se adjuntará: {title}",

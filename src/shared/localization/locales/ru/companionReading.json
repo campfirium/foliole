@@ -124,8 +124,8 @@
   "companion.index.addSources": "Добавить источники: {count}",
   "companion.index.removeSources": "Удалить источники: {count}",
   "companion.workspace.failure.relearn": "Не удалось переучить выбранные темы.",
-  "companion.workspace.dismissEntireTopic": "Закрыть всю тему",
-  "companion.workspace.dismissEntireTopicDescription": "Закрывает исходную тему и все производные от неё темы.",
+  "companion.workspace.dismissEntireTopic": "Применить Dismiss ко всей теме",
+  "companion.workspace.dismissEntireTopicDescription": "Применяет Dismiss к исходной теме и всем её производным темам.",
   "companion.workspace.failure.dismissTopic": "Не удалось закрыть эту тему.",
   "companion.reading.queue": "Очередь"
 }

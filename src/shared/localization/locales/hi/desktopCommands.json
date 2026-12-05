@@ -45,6 +45,7 @@
   "desktop.command.clozeSelection": "चुने हुए टेक्स्ट से खाली जगह वाला प्रश्न बनाएँ",
   "desktop.command.annotateSelection": "चुने हुए टेक्स्ट पर टिप्पणी करें",
   "desktop.command.repairTable": "टेबल ठीक करें",
+  "desktop.command.repairTable.description": "ऐसी Markdown टेबल ठीक करता है जो अतिरिक्त खाली पंक्तियों या हेडर को अलग करने वाली पंक्ति के न होने से सही नहीं दिखतीं। कर्सर टेबल के अंदर रखें या वह सामग्री चुनें जिसे ठीक करना है।",
   "desktop.command.cleanFormatting": "फ़ॉर्मैटिंग साफ़ करें",
   "desktop.command.configureCleanFormatting": "फ़ॉर्मैटिंग साफ़ करें...",
   "desktop.command.restartApp": "ऐप फिर से शुरू करें",

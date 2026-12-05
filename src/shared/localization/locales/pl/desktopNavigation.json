@@ -180,6 +180,7 @@
   "desktop.rightPanel.assistant.copyMessage": "Skopiuj wiadomość",
   "desktop.rightPanel.assistant.copied": "Skopiowano",
   "desktop.rightPanel.assistant.editMessage": "Edytuj i wyślij ponownie",
+  "desktop.rightPanel.assistant.processMessages": "Postęp ({count})",
   "desktop.rightPanel.assistant.scrollToLatest": "Przewiń do ostatniej wiadomości",
   "desktop.rightPanel.assistant.followCurrentMaterial": "Dołącz bieżący temat lub folder",
   "desktop.rightPanel.assistant.followingCurrentMaterial": "Zostanie dołączone: {title}",

@@ -124,8 +124,8 @@
   "companion.index.addSources": "{count} 件のソースを追加",
   "companion.index.removeSources": "{count} 件のソースを削除",
   "companion.workspace.failure.relearn": "選択したトピックを再学習できませんでした。",
-  "companion.workspace.dismissEntireTopic": "トピック全体を閉じる",
-  "companion.workspace.dismissEntireTopicDescription": "ソーストピックとそのすべての派生トピックを閉じます。",
+  "companion.workspace.dismissEntireTopic": "トピック全体を Dismiss",
+  "companion.workspace.dismissEntireTopicDescription": "ソーストピックとそこから派生したすべてのトピックに Dismiss を適用します。",
   "companion.workspace.failure.dismissTopic": "このトピックを閉じられませんでした。",
   "companion.reading.queue": "キュー"
 }
