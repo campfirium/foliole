@@ -1,4 +1,5 @@
 import { diveTargetKey, parseDiveTarget, type DiveTarget } from '../nodes/diveTarget.js';
+import type { DbPort } from '../sync/dbPort.js';
 
 import type { DatabaseDriver } from './driver.js';
 
@@ -9,5 +10,10 @@ export const DIVE_TARGET_SQL = `SELECT value_json FROM setting_records
 
 export function readDiveTarget(driver: DatabaseDriver, diveId: string): DiveTarget | null {
   const row = driver.queryOne<{ value_json: string }>(DIVE_TARGET_SQL, [diveTargetKey(diveId)]);
+  return row ? parseDiveTarget(row.value_json) : null;
+}
+
+export async function readDiveTargetFromPort(db: DbPort, diveId: string): Promise<DiveTarget | null> {
+  const [row] = await db.query<{ value_json: string }>(DIVE_TARGET_SQL, [diveTargetKey(diveId)]);
   return row ? parseDiveTarget(row.value_json) : null;
 }

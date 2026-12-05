@@ -75,6 +75,11 @@ function isActionableSessionNode(node: WorkspaceState['nodesById'][string] | und
   return false;
 }
 
+// A deep dive card is not due yet; the commit admits it from the current batch.
+function isGradeableSessionNode(node: WorkspaceState['nodesById'][string], session: WorkspaceState['reviewSession'], now: string) {
+  return session.dive?.phase === 'deep' || isActionableSessionNode(node, now, session.dayWindow);
+}
+
 function isCurrentGradeContext(current: WorkspaceState, before: WorkspaceState, nodeId: string) {
   return current.libraryScope === before.libraryScope && current.activeNodeId === nodeId &&
     isSameWorkspaceReviewSession(current.reviewSession, before.reviewSession) &&
@@ -101,7 +106,7 @@ function createGradeReviewCardAction(
     observer?.stage('not-review-item');
     const currentNode = snapshot.nodesById[currentNodeId];
     if (!currentNode || !isFsrsReviewItemNode(currentNode)) return false;
-    if (!isActionableSessionNode(currentNode, now, snapshot.reviewSession.dayWindow)) {
+    if (!isGradeableSessionNode(currentNode, snapshot.reviewSession, now)) {
       observer?.stage('not-due');
       const dive = snapshot.reviewSession.dive;
       await openWorkspaceDailyFlow(set, get, dive

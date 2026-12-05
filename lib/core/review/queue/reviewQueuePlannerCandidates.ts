@@ -54,7 +54,7 @@ function isDueFsrsNode(
   return time.reviewDueAt(node, now) <= time.timestamp(now);
 }
 
-function isSchedulableFsrsNode(
+export function isSchedulableFsrsNode(
   node: ReviewQueueNode | undefined,
   nodesById: Record<string, ReviewQueueNode | undefined>
 ): node is ReviewQueueNode {

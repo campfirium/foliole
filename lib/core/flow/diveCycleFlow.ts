@@ -6,6 +6,7 @@ import type { CycleStoredRow } from './cycleFlowTypes.js';
 import type { DailyFlowLearningSnapshot, DailyFlowOpenArgs, DailyFlowSettings } from './dailyFlowContract.js';
 import type { DailyFlowSession, DiveFlowCursor } from './dailyFlowSession.js';
 import type { DailyFlowStore } from './dailyFlowStore.js';
+import { isDeepDiveEnabled, isDeepDiveItemReady, selectDeepDiveCursor } from './deepDiveFlow.js';
 import { findNextDiveUnread, isUnreadDiveTopic } from './diveUnreadTopics.js';
 
 function belongsToDive(id: string, topics: ReadonlySet<string>, nodes: Record<string, ReviewQueueNode>) {
@@ -29,8 +30,9 @@ export async function isDiveCurrentReady(db: DailyFlowStore, source: DailyFlowSe
   const dive = source.dive!;
   const id = source.currentNodeId;
   if (!id || dive.stop) return false;
-  if (dive.phase === 'topics') {
-    return dive.memberIds?.[dive.position - 1] === id && isUnreadDiveTopic(id, snapshot);
+  if (dive.phase === 'topics' || dive.phase === 'deep') {
+    return dive.memberIds?.[dive.position - 1] === id && (dive.phase === 'topics'
+      ? isUnreadDiveTopic(id, snapshot) : isDeepDiveItemReady(snapshot, id, now, settings));
   }
   const [row] = await db.readRows([id]);
   // The displayed scope admits the current card. The committed scope is read for its successor.
@@ -53,10 +55,14 @@ export async function openDiveCurrent(db: DailyFlowStore, global: DailyFlowSessi
   const seed = args.seed;
   const previous = seed?.daily?.dayKey === global.daily?.dayKey && seed?.daily?.scope === global.daily?.scope &&
     seed?.dive?.id === scope.id && seed.dive.mode === args.mode ? seed.dive : undefined;
-  const phase = previous?.stop && args.diveStep === 'continue'
+  const deep = Boolean(args.diveStep === 'deep' && previous?.stop && args.mode !== 'reading-only' &&
+    await isDeepDiveEnabled(db, scope.id, args.now, settings));
+  if (previous?.stop && (!args.diveStep || (args.diveStep === 'deep' && !deep))) {
+    return displayDiveSession(global, await withDeepEntry(db, previous, args.now, settings), null, null);
+  }
+  const phase = deep ? 'deep' : previous?.stop && args.diveStep === 'continue'
     ? previous.phase === 'initial' ? 'today' : 'topics'
     : previous?.phase ?? 'initial';
-  if (previous && !args.diveStep && previous.stop) return displayDiveSession(global, previous, null, null);
   if (previous && !args.diveStep && seed?.currentNodeId &&
     await isDiveCurrentReady(db, seed, await db.scopedLearningSnapshot([seed.currentNodeId]), args.now, settings)) {
     return { ...displayDiveSession(global, previous, seed.currentNodeId, seed.currentItemStartedAt ?? null),
@@ -81,9 +87,13 @@ export function rewindDiveCurrent(dive: DiveFlowCursor, nodeId?: string | null):
 
 export async function selectDiveCurrent(db: DailyFlowStore, global: DailyFlowSession, dive: DiveFlowCursor,
   now: string, settings: DailyFlowSettings, excluded?: string) {
-  if (dive.stop) return displayDiveSession(global, dive, null, null);
+  if (dive.stop) return displayDiveSession(global, await withDeepEntry(db, dive, now, settings), null, null);
   if (!db.readDiveMembers) throw new Error('daily_flow_dive_unavailable');
   const memberIds = await db.readDiveMembers(dive.id);
+  if (dive.phase === 'deep') {
+    const { dive: moved, current } = await selectDeepDiveCursor(db, dive, memberIds, now, settings);
+    return displayDiveSession(global, await withDeepEntry(db, moved, now, settings), current, current ? now : null);
+  }
   if (dive.phase === 'topics') {
     const { order, current } = await findNextDiveUnread(db, memberIds, dive.memberIds ?? [], dive.position);
     return displayDiveSession(global, {
@@ -127,7 +137,16 @@ export async function selectDiveCurrent(db: DailyFlowStore, global: DailyFlowSes
     next.resumeAfter = cursor;
     next.revisitIds = remaining;
   }
-  return displayDiveSession(global, next, row?.node_id ?? null, row ? now : null);
+  return displayDiveSession(global, await withDeepEntry(db, next, now, settings), row?.node_id ?? null, row ? now : null);
+}
+
+// Deep dive is offered once the regular rounds are clear, and again after each batch.
+async function withDeepEntry(db: DailyFlowStore, dive: DiveFlowCursor, now: string, settings: DailyFlowSettings) {
+  const next = { ...dive };
+  delete next.deepAvailable;
+  if (next.stop && (next.phase === 'today' || next.phase === 'deep') && next.mode !== 'reading-only' &&
+    await isDeepDiveEnabled(db, next.id, now, settings)) next.deepAvailable = true;
+  return next;
 }
 
 // The first segment orders only initial tasks, so other members never need their learning facts.

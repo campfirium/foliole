@@ -22,6 +22,7 @@ interface ReviewModeToolbarProps {
   className?: string;
   showSessionModeControl?: boolean;
   showSummary?: boolean;
+  statusLabel?: string;
   isStudyMode: boolean;
   isAnswerRevealed: boolean;
   isCurrentItemGradable: boolean;

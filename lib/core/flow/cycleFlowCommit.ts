@@ -53,8 +53,9 @@ export async function commitCycleFlow(db: DailyFlowStore, args: DailyFlowCommitA
   if (args.readingAction && (sourceSession.currentNodeId !== args.readings?.[0]?.nodeId ||
     !isReadingReviewItemNode(snapshot.nodesById[sourceSession.currentNodeId ?? '']) ||
     (!dive && !await isCycleCurrentReady(db, sourceSession, mode, args.now, settings)))) throw new Error('daily_flow_learning_changed');
-  if (args.grade && (sourceSession.currentNodeId !== args.grade.nodeId ||
-    !flowPlan(snapshot, 'review-first', args.now, settings).fsrsQueueNodeIds.includes(args.grade.nodeId))) {
+  // A deep dive card is not due yet; the Dive check above has already admitted it from the current batch.
+  if (args.grade && (sourceSession.currentNodeId !== args.grade.nodeId || (dive?.phase !== 'deep' &&
+    !flowPlan(snapshot, 'review-first', args.now, settings).fsrsQueueNodeIds.includes(args.grade.nodeId)))) {
     throw new Error('daily_flow_learning_changed');
   }
   const historySession = args.historyMode ? args.historySourceSession?.flowFormat === 'legacy-queue-v1'

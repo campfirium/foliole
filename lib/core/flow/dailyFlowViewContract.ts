@@ -7,7 +7,7 @@ const flowMode = z.enum(['recommended', 'review-first', 'reading-only']);
 const diveViewScope = z.object({
   id: z.string().min(1),
   mode: flowMode,
-  phase: z.enum(['initial', 'today', 'topics']),
+  phase: z.enum(['initial', 'today', 'topics', 'deep']),
   position: queuePosition,
   limit: queuePosition,
   currentNodeId: z.string().nullable(),

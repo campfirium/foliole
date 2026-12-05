@@ -10,7 +10,10 @@ export interface DiveFlowScope {
 export type DiveFlowCursor = DiveFlowScope & {
   memberIds?: string[];
   mode: ReviewSessionMode;
-  phase: 'initial' | 'today' | 'topics';
+  /** In `deep`, `memberIds` is the batch fixed on entry and `position` counts through it. */
+  phase: 'initial' | 'today' | 'topics' | 'deep';
+  /** Set on a checkpoint from which deep dive can be entered. */
+  deepAvailable?: boolean;
   position: number;
   limit: number;
   hasWork: boolean;

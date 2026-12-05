@@ -5,7 +5,9 @@ import type { ReviewSessionMode, ReviewSessionModeAvailability } from '../../fea
 import type { ReviewToolbarProgressCounts } from '../../features/review/model/reviewToolbarProgressLabel';
 import type { ReviewGrade } from '../../features/review/model/reviewTypes';
 import { definedProps } from '../../shared/lib/definedProps';
+import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { findEnabledSequentialReadingSourceId } from '../../store/workspaceSequentialReading';
+import { useWorkspaceStore } from '../../store/workspaceStore';
 
 import { DiveFlowCheckpointContext } from './diveFlowActionContext';
 import { useReadActionAdvanceState } from './readActionAdvanceState';
@@ -70,6 +72,8 @@ type WorkspaceBottomReviewToolbarRenderProps = WorkspaceBottomReviewToolbarProps
 
 function BottomReviewModeToolbar(props: WorkspaceBottomReviewToolbarRenderProps) {
   const checkpoint = useContext(DiveFlowCheckpointContext);
+  const t = useTranslation();
+  const isDeepDiving = useWorkspaceStore(state => state.reviewSession.dive?.phase === 'deep');
   const className = `${props.isImmersiveMode ? 'col-start-1 pointer-events-auto max-[540px]:px-2' : 'col-start-3 bg-transparent'} workspace-footer-document row-start-1 h-full max-[1080px]:col-start-1`;
   if (checkpoint) return <WorkspaceDiveFlowChoice checkpoint={checkpoint} className={className}
     immersive={props.isImmersiveMode} onExit={props.onExitReviewMode} />;
@@ -79,6 +83,7 @@ function BottomReviewModeToolbar(props: WorkspaceBottomReviewToolbarRenderProps)
       showProgress={false}
       showSessionModeControl
       showSummary={false}
+      {...definedProps({ statusLabel: isDeepDiving ? t('desktop.diveCheckpoint.deepActive') : undefined })}
       isAnswerRevealed={props.isAnswerRevealed}
       isCurrentItemGradable={props.isCurrentReviewItemGradable}
       isCurrentReviewItemVisible={props.isCurrentReviewItemVisible}

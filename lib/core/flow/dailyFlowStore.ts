@@ -1,9 +1,11 @@
+import type { DiveTarget } from '../nodes/diveTarget.js';
 import type { SchedulerCard } from '../review/types.js';
 
 import type { DirtyReconcilePlan } from './cycleFlowDirtyScope.js';
 import type { CycleKind, CycleRow, CycleStoredRow } from './cycleFlowTypes.js';
 import type { DailyFlowCommitArgs, DailyFlowLearningSnapshot, DailyFlowSettings, DailyFlowSnapshot } from './dailyFlowContract.js';
 import type { DailyFlowSession } from './dailyFlowSession.js';
+import type { DeepDiveDueRange, DeepDiveDueRow } from './deepDiveFlow.js';
 import type { FlowTiming } from './flowTiming.js';
 
 export type CycleScanFilter = { kinds: readonly CycleKind[]; nowMs: number };
@@ -32,6 +34,8 @@ export interface DailyFlowStore {
   preparedNavigation?: PreparedFlowNavigation | undefined;
   readState(): Promise<CycleStored | null>;
   readDiveMembers?(id: string): Promise<string[]>;
+  readDiveTarget?(id: string): Promise<DiveTarget | null>;
+  readDeepDiveDue?(memberIds: readonly string[], range: DeepDiveDueRange): Promise<DeepDiveDueRow[]>;
   readRows(ids?: readonly string[]): Promise<CycleRow[]>;
   /** Rows in order; with a filter, rows known to be hidden by the mode or still waiting are left in the table. */
   /** `nodeIds` limits the scan to those entries before any row reaches the caller. */

@@ -55,7 +55,8 @@ export async function advanceCycleFlow(db: DailyFlowStore, source: DailyFlowSess
   }
   const written = changes.rows();
   await db.writeRows(withCycleReadiness(written, deriveCycleReadiness(snapshot, written.map(row => row.node_id), args.now, settings)));
-  const initial = rows.get(current)?.handled === 0;
+  // A deep dive card has usually no entry in today's list, and its grade is a first handling.
+  const initial = currentRow ? currentRow.handled === 0 : source.dive?.phase === 'deep';
   const readTopic = source.dive?.phase === 'topics' ? args.readingAction === 'read' : initial && Boolean(args.readingAction);
   const elapsed = calculateReviewStepElapsedMs(source, args.now);
   const session = { ...(globalNavigation ?? source), cycle,

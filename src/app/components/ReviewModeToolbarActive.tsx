@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 import type { SoonReviewActionResult } from '../../../lib/core/flow/dailyFlowSoonOutcome';
 import type { ReviewSessionMode, ReviewSessionModeAvailability } from '../../features/review/model/reviewSessionMode';
@@ -41,6 +41,7 @@ export interface ActiveReviewActionBarProps {
   showProgress?: boolean;
   showSessionModeControl?: boolean;
   showSummary?: boolean;
+  statusLabel?: string;
   surface?: 'panel' | 'overlay';
   style?: CSSProperties;
   submitGrade: (grade: ReviewGrade) => Promise<void>;
@@ -165,7 +166,14 @@ function createActiveReviewPrimary(props: ActiveReviewActionBarProps, showAction
   );
 }
 
+function withOverlayStatus(props: ActiveReviewActionBarProps, primary: ReactNode) {
+  // The immersive overlay has no secondary slot, so the status sits beside the actions.
+  if (!props.statusLabel || props.surface !== 'overlay') return primary;
+  return <div className="flex items-center gap-2.5"><span className="whitespace-nowrap text-ui-base font-medium text-muted-foreground">{props.statusLabel}</span>{primary}</div>;
+}
+
 function createActiveReviewSecondary(props: ActiveReviewActionBarProps) {
+  if (props.statusLabel) return props.statusLabel;
   if (props.showSessionModeControl || !props.showSummary) return null;
   return `${Math.max(props.reviewQueueCount, 0)} left · ${Math.max(props.reviewCompletedCount, 0)} done`;
 }
@@ -177,7 +185,7 @@ export function ActiveReviewActionBar(props: ActiveReviewActionBarProps) {
       ariaLabel="Flow toolbar"
       {...definedProps({ className: props.className, style: props.style })}
       mode="study"
-      primary={createActiveReviewPrimary(props, showActionHelp)}
+      primary={withOverlayStatus(props, createActiveReviewPrimary(props, showActionHelp))}
       progress={
         <ActiveReviewProgress
           reviewCompletedCount={props.reviewCompletedCount}

@@ -12,7 +12,8 @@ const queuePosition = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER
 const diveCursor = diveFlowScopeSchema.extend({
   memberIds: z.array(z.string().min(1)).optional(),
   mode: z.enum(['recommended', 'review-first', 'reading-only']),
-  phase: z.enum(['initial', 'today', 'topics']),
+  phase: z.enum(['initial', 'today', 'topics', 'deep']),
+  deepAvailable: z.boolean().optional(),
   position: queuePosition,
   limit: queuePosition,
   hasWork: z.boolean(),

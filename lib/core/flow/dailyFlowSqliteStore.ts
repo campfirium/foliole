@@ -1,3 +1,4 @@
+import { readDiveTargetFromPort } from '../database/diveTargets.js';
 import type { DbPort } from '../sync/dbPort.js';
 
 import { completeReconcileScope, planDirtyReconcile } from './cycleFlowDirtyScope.js';
@@ -6,6 +7,7 @@ import { createScopedDailyLearningReader } from './dailyFlowGrade.js';
 import type { DailyFlowPersistence } from './dailyFlowService.js';
 import { insertCycleRows, readCycleRows, readDailyFlow, saveCycleFlow, writeCycleRows } from './dailyFlowStorage.js';
 import type { CycleScanFilter, DailyFlowOperation, DailyFlowStore } from './dailyFlowStore.js';
+import { readDeepDiveDueRows } from './deepDiveFlow.js';
 import { readDiveFlowMembers } from './diveFlowMembership.js';
 
 const STORED_ROWS = `SELECT e.*, r.kind, r.ready_at_ms FROM daily_flow_entries e
@@ -23,6 +25,8 @@ export function createSqliteDailyFlowStore(db: DbPort, persistence: DailyFlowPer
       return state;
     },
     readDiveMembers: id => readDiveFlowMembers(db, id),
+    readDiveTarget: id => readDiveTargetFromPort(db, id),
+    readDeepDiveDue: (ids, range) => readDeepDiveDueRows(db, ids, range),
     readRows: cycleRowsReader(db, rowsById),
     scanRows: (after, through, count, filter, nodeIds) => scanCycleRows(db, after, through, count, filter, nodeIds),
     timedRows: (filter, count, nodeIds) => readTimedCycleRows(db, filter, count, nodeIds),

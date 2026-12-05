@@ -12,6 +12,7 @@ import type { DailyFlowPersistence } from './dailyFlowService.js';
 import { createSqliteDailyFlowStore } from './dailyFlowSqliteStore.js';
 import type { CycleStored, DailyFlowStore } from './dailyFlowStore.js';
 import type { DailyFlowView, DailyFlowViewArgs, DailyFlowViewResult } from './dailyFlowViewContract.js';
+import { isDeepDiveItemReady } from './deepDiveFlow.js';
 import { matchesDivePhase } from './diveCycleFlow.js';
 import { readDiveUnreadRound } from './diveUnreadTopics.js';
 
@@ -71,6 +72,21 @@ export async function readStoredDailyFlowView(store: DailyFlowStore, args: Daily
         (stored.session.reviewedItemCount ?? 0) > 0 && args.mode !== 'review-first' && ids.includes(target) && ready['reading-only'].has(target)) };
 }
 
+async function readDeepDiveView(store: DailyFlowStore, stored: CycleStored, args: DailyFlowViewArgs,
+  dive: NonNullable<DailyFlowViewArgs['dive']>, members: string[], settings: DailyFlowSettings): Promise<DailyFlowView> {
+  const current = dive.stopped ? null : dive.currentNodeId;
+  const member = new Set(members);
+  const coming = (dive.memberIds ?? []).slice(dive.position).filter(id => member.has(id));
+  const snapshot = await store.scopedLearningSnapshot(coming);
+  const entries = [...(current ? [current] : []),
+    ...coming.filter(id => isDeepDiveItemReady(snapshot, id, args.now, settings))];
+  return { status: 'ready', scope: settings.scope ?? '', dayKey: stored.day_key, revision: stored.revision,
+    now: args.now, mode: dive.mode, currentNodeId: current,
+    nodeIds: args.includeEntries ? entries : null, complete: args.includeEntries,
+    modeAvailability: { recommended: entries.length > 0, 'review-first': entries.length > 0, 'reading-only': false },
+    nextChangeAt: nextFlowChangeAt(args.now, settings), canContinueReading: false };
+}
+
 async function readDiveView(store: DailyFlowStore, stored: CycleStored, args: DailyFlowViewArgs,
   dive: NonNullable<DailyFlowViewArgs['dive']>, settings: DailyFlowSettings): Promise<DailyFlowView> {
   if (!store.readDiveMembers) throw new Error('daily_flow_dive_unavailable');
@@ -86,6 +102,7 @@ async function readDiveView(store: DailyFlowStore, stored: CycleStored, args: Da
       nextChangeAt: nextFlowChangeAt(args.now, settings),
       canContinueReading: false };
   }
+  if (dive.phase === 'deep') return readDeepDiveView(store, stored, args, dive, members, settings);
   const revisit = new Set(dive.revisitIds);
   const memberRows = members.length ? (await store.readRows(members)).filter(row => row.active) : [];
   const rows = memberRows.filter(row => row.order_key <= dive.limit && (row.order_key > dive.position || revisit.has(row.node_id)))

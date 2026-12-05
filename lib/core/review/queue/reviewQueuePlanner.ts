@@ -150,6 +150,14 @@ function assemblePlan(args: ReviewQueuePlanInput,
   };
 }
 
+/** Orders the listed review items as a due queue would be ordered, whether or not they are due yet. */
+export function orderFsrsReviewNodes(input: ReviewQueuePlanInput): string[] {
+  const { priorities, paths, time } = createPlanningContext(input);
+  return resolveFsrsQueueNodeIds({ candidates: input.nodeOrder.map(id => input.nodesById[id]!), paths, priorities, time,
+    disperseMaterial: true, nodeOrder: input.nodeOrder, now: input.now, pushQueueRules: input.pushQueueRules,
+    nodesById: input.nodesById, reviewModels: input.reviewModels });
+}
+
 function sameCandidates(left: Candidates, right: Candidates) {
   return left.fsrsCandidates.length === right.fsrsCandidates.length
     && left.readingCandidates.length === right.readingCandidates.length
