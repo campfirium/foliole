@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
 let appleInterfaceStyle: string | undefined;
 let appearanceNotification: (() => void) | undefined;
@@ -31,6 +31,17 @@ vi.mock('electron', () => ({
 }));
 
 import { loadSystemColorMode } from './nativeAppearance.js';
+
+const hostPlatform = process.platform;
+
+// These cases model the macOS appearance notification, whatever host runs them.
+beforeAll(() => {
+  Object.defineProperty(process, 'platform', { value: 'darwin' });
+});
+
+afterAll(() => {
+  Object.defineProperty(process, 'platform', { value: hostPlatform });
+});
 
 beforeEach(() => {
   appleInterfaceStyle = undefined;
