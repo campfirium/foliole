@@ -180,6 +180,7 @@
   "desktop.rightPanel.assistant.copyMessage": "Копировать сообщение",
   "desktop.rightPanel.assistant.copied": "Скопировано",
   "desktop.rightPanel.assistant.editMessage": "Отредактировать и отправить повторно",
+  "desktop.rightPanel.assistant.processMessages": "Ход работы ({count})",
   "desktop.rightPanel.assistant.scrollToLatest": "Прокрутить до последнего сообщения",
   "desktop.rightPanel.assistant.followCurrentMaterial": "Прикрепить текущую тему или папку",
   "desktop.rightPanel.assistant.followingCurrentMaterial": "Будет прикреплено: {title}",

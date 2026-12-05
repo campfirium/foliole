@@ -180,6 +180,7 @@
   "desktop.rightPanel.assistant.copyMessage": "메시지 복사",
   "desktop.rightPanel.assistant.copied": "복사됨",
   "desktop.rightPanel.assistant.editMessage": "수정하고 다시 보내기",
+  "desktop.rightPanel.assistant.processMessages": "진행 상황 ({count})",
   "desktop.rightPanel.assistant.scrollToLatest": "최신 메시지로 스크롤",
   "desktop.rightPanel.assistant.followCurrentMaterial": "현재 주제 또는 폴더 첨부",
   "desktop.rightPanel.assistant.followingCurrentMaterial": "첨부 예정: {title}",

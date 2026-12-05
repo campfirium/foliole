@@ -124,8 +124,8 @@
   "companion.index.addSources": "Aggiungi {count} origini",
   "companion.index.removeSources": "Rimuovi {count} origini",
   "companion.workspace.failure.relearn": "Impossibile imparare di nuovo gli argomenti selezionati.",
-  "companion.workspace.dismissEntireTopic": "Ignora l’intero argomento",
-  "companion.workspace.dismissEntireTopicDescription": "Ignora l’argomento di origine e tutti i suoi argomenti derivati.",
+  "companion.workspace.dismissEntireTopic": "Applica Dismiss all’intero argomento",
+  "companion.workspace.dismissEntireTopicDescription": "Applica Dismiss all’argomento di origine e a tutti i suoi argomenti derivati.",
   "companion.workspace.failure.dismissTopic": "Impossibile ignorare questo argomento.",
   "companion.reading.queue": "Coda"
 }

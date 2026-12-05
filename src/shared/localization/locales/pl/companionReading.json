@@ -124,8 +124,8 @@
   "companion.index.addSources": "Dodaj źródła: {count}",
   "companion.index.removeSources": "Usuń źródła: {count}",
   "companion.workspace.failure.relearn": "Nie udało się nauczyć wybranych tematów na nowo.",
-  "companion.workspace.dismissEntireTopic": "Odrzuć cały temat",
-  "companion.workspace.dismissEntireTopicDescription": "Odrzuca temat źródłowy i wszystkie jego tematy pochodne.",
+  "companion.workspace.dismissEntireTopic": "Zastosuj Dismiss do całego tematu",
+  "companion.workspace.dismissEntireTopicDescription": "Stosuje Dismiss do tematu źródłowego i wszystkich jego tematów pochodnych.",
   "companion.workspace.failure.dismissTopic": "Nie udało się odrzucić tego tematu.",
   "companion.reading.queue": "Kolejka"
 }

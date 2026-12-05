@@ -180,6 +180,7 @@
   "desktop.rightPanel.assistant.copyMessage": "Copia messaggio",
   "desktop.rightPanel.assistant.copied": "Copiato",
   "desktop.rightPanel.assistant.editMessage": "Modifica e invia nuovamente",
+  "desktop.rightPanel.assistant.processMessages": "Avanzamento ({count})",
   "desktop.rightPanel.assistant.scrollToLatest": "Scorrere fino all'ultimo messaggio",
   "desktop.rightPanel.assistant.followCurrentMaterial": "Allega l’argomento o la cartella corrente",
   "desktop.rightPanel.assistant.followingCurrentMaterial": "Verrà allegato: {title}",

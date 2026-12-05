@@ -181,6 +181,7 @@
   "desktop.rightPanel.assistant.copyMessage": "複製訊息",
   "desktop.rightPanel.assistant.copied": "已複製",
   "desktop.rightPanel.assistant.editMessage": "編輯並重新發送",
+  "desktop.rightPanel.assistant.processMessages": "進度（{count}）",
   "desktop.rightPanel.assistant.scrollToLatest": "捲動到最新消息",
   "desktop.rightPanel.assistant.followCurrentMaterial": "附加目前的主題或資料夾",
   "desktop.rightPanel.assistant.followingCurrentMaterial": "將附加：{title}",

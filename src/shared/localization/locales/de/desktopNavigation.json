@@ -180,6 +180,7 @@
   "desktop.rightPanel.assistant.copyMessage": "Nachricht kopieren",
   "desktop.rightPanel.assistant.copied": "Kopiert",
   "desktop.rightPanel.assistant.editMessage": "Bearbeiten und erneut senden",
+  "desktop.rightPanel.assistant.processMessages": "Fortschritt ({count})",
   "desktop.rightPanel.assistant.scrollToLatest": "Scrollen Sie zur neuesten Nachricht",
   "desktop.rightPanel.assistant.followCurrentMaterial": "Aktuelles Thema oder aktuellen Ordner anhängen",
   "desktop.rightPanel.assistant.followingCurrentMaterial": "Wird angehängt: {title}",

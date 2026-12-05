@@ -124,8 +124,8 @@
   "companion.index.addSources": "Ajouter {count} sources",
   "companion.index.removeSources": "Retirer {count} sources",
   "companion.workspace.failure.relearn": "Impossible de réapprendre les sujets sélectionnés.",
-  "companion.workspace.dismissEntireTopic": "Fermer tout le sujet",
-  "companion.workspace.dismissEntireTopicDescription": "Ferme le sujet source et tous ses sujets dérivés.",
+  "companion.workspace.dismissEntireTopic": "Appliquer Dismiss à tout le sujet",
+  "companion.workspace.dismissEntireTopicDescription": "Applique Dismiss au sujet source et à tous ses sujets dérivés.",
   "companion.workspace.failure.dismissTopic": "Impossible de fermer ce sujet.",
   "companion.reading.queue": "File d’attente"
 }

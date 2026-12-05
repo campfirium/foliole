@@ -180,6 +180,7 @@
   "desktop.rightPanel.assistant.copyMessage": "メッセージをコピー",
   "desktop.rightPanel.assistant.copied": "コピーされました",
   "desktop.rightPanel.assistant.editMessage": "編集して再送信します",
+  "desktop.rightPanel.assistant.processMessages": "進捗（{count}）",
   "desktop.rightPanel.assistant.scrollToLatest": "最新のメッセージまでスクロールします",
   "desktop.rightPanel.assistant.followCurrentMaterial": "現在のトピックまたはフォルダを添付",
   "desktop.rightPanel.assistant.followingCurrentMaterial": "添付予定：{title}",
