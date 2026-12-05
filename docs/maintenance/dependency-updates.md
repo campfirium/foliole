@@ -172,7 +172,6 @@ cleanup still owed by its owner.
 
 | Proposal | Reviewed head | Target | Adoption | Local evidence | Required QA |
 | --- | --- | --- | --- | --- | --- |
-| [Dependabot alerts #99–112](https://github.com/campfirium/foliole/security/dependabot/99) | No PR | Fastlane `addressable` 2.10.0 | `51aac47ce` | Bundler 4.0.23 changed only `addressable`; package checksum matches RubyGems; frozen bundle, real Fastlane lane discovery, signing contract and six release test files passed | Hosted frozen bundle and Fastlane signing contract at the next iOS distribution run, before credentials; full run 47522881700 does not install the Ruby bundle. Alerts #99–112 are no longer open after `dev` received the update |
 
 November 25 pre-release batch: all three heads are verified `app/renovate`
 proposals against `dev`, adopted together in `d72e5ed7f`. Local checks passed:
@@ -193,6 +192,14 @@ pending because its head moved to a newer lucide-react after review.
 
 TypeScript 7 (#193) remains deferred: typescript-eslint 8.73.0 still requires
 TypeScript below 6.1 and its TS 7.1 backend is experimental.
+
+### Completed v0.8.7 iOS release verification
+
+Fastlane `addressable` 2.10.0 (`51aac47ce`) was installed from the locked
+Ruby bundle, and the pinned signing contract passed before the temporary signing
+credentials were installed in the [iPhone signing and upload job](https://github.com/campfirium/foliole/actions/runs/47527071374/job/145708922599).
+T7 completed successfully and the same iPhone build reached external TestFlight.
+Dependabot alerts #99–112 were already closed after adoption on `dev`.
 
 ### Completed December 5 centralized batch
 
