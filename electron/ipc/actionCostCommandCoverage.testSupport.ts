@@ -29,7 +29,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     dismissNodeTextAlternative promoteNodeTextAlternative acceptIncomingUpdate dismissIncomingUpdate
     importIncomingUpdateAsNew mergeReadwiseTopicHighlights restoreRemovedSource saveWatchedFolderConflict
     importClipboardImageAttachment importLocalImageAttachment importRemoteImageAttachment forgetRemoteImageLearnedSource
-    saveRemoteImageSourceOrigin saveFolderListSortMemory
+    saveRemoteImageSourceOrigin saveFolderListSortMemory saveDiveTarget
   `),
   /** Applies or reads sync data; needs a second library as the peer. */
   needsSyncPeer: names(`
@@ -113,6 +113,6 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     loadSearchAliasFileStatus openSearchAliasFile loadReviewSchedulerSettings saveReviewSchedulerSettings
     saveLoginItemSettings saveSplitTopicPreferences desktopReminderNotificationStatus
     requestDesktopReminderNotificationPermission openDesktopReminderNotificationSettings loadDesktopReminders
-    saveDesktopReminder
+    saveDesktopReminder loadDiveTarget listDiveTargets
   `)
 };
