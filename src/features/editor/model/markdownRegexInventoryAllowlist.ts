@@ -37,17 +37,17 @@ export const allowedRegexInventory = [
     owner: 'typing assist'
   },
   {
-    path: 'src/features/editor/components/MarkdownTablePreviewDialog.tsx',
+    path: 'src/features/editor/model/markdownTablePreviewLayout.ts',
     line: 'const COLUMN_SPLIT_PATTERN = /[\\s,，、/|;；:：()[\\]{}]+/;',
     owner: 'column width measurement'
   },
   {
-    path: 'src/features/editor/components/MarkdownTablePreviewDialog.tsx',
+    path: 'src/features/editor/model/markdownTablePreviewLayout.ts',
     line: 'if (/\\s/.test(character)) return sum + 0.35;',
     owner: 'column width measurement'
   },
   {
-    path: 'src/features/editor/components/MarkdownTablePreviewDialog.tsx',
+    path: 'src/features/editor/model/markdownTablePreviewLayout.ts',
     line: 'if (/[A-Za-z0-9]/.test(character)) return sum + 1;',
     owner: 'column width measurement'
   },
