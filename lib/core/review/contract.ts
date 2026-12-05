@@ -59,6 +59,7 @@ export function assertSchedulerCard(value: unknown, field = 'card'): asserts val
   assertNonNegativeNumber(value.scheduled_days, `${field}.scheduled_days`);
   assertNonNegativeInteger(value.reps, `${field}.reps`);
   assertNonNegativeInteger(value.lapses, `${field}.lapses`);
+  if (value.learning_step !== undefined) assertNonNegativeInteger(value.learning_step, `${field}.learning_step`);
 }
 
 function assertOptionalRetention(value: unknown) {

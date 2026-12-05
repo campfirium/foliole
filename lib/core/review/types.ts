@@ -12,6 +12,8 @@ export interface SchedulerCard {
   scheduled_days: number;
   reps: number;
   lapses: number;
+  /** Position in the short-term steps. Not stored: replaying the review history rebuilds it. Absent means the first step. */
+  learning_step?: number | undefined;
 }
 
 export interface SchedulerGradeInput {

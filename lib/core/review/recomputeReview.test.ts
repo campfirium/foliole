@@ -136,3 +136,20 @@ it.each(['', 'fsrs-6', 'SuperMemo', 'ts-fsrs@4|dr=|mi=0|st=x'])('uses the given 
   expect(recomputeReview([{ ...events[0]!, scheduler_version: value }], DEFAULT_REVIEW_SCHEDULER_SETTINGS))
     .toEqual(recomputeReview([events[0]!], DEFAULT_REVIEW_SCHEDULER_SETTINGS));
 });
+
+it('graduates a short-term card after the last learning step instead of repeating it', () => {
+  const parameters = { ...DEFAULT_REVIEW_SCHEDULER_SETTINGS, enableShortTerm: true };
+  const good = (op_id: string, reviewed_at: string): ReviewEvent =>
+    ({ op_id, reviewed_at, kind: 'review', grade: 3, voids_op_id: null });
+  const first = good('a', '2026-03-01T09:00:00.000Z');
+  const second = good('b', '2026-03-01T09:10:00.000Z');
+
+  expect(recomputeReview([first], parameters)).toMatchObject({ state: 1, due: '2026-03-01T09:10:00.000Z' });
+  const graduated = recomputeReview([first, second], parameters);
+  expect(graduated?.state).toBe(2);
+  expect(graduated?.scheduled_days).toBeGreaterThanOrEqual(1);
+  expect(previewReviewAt([first], parameters, { grade: 3, now: second.reviewed_at })).toEqual(graduated);
+  // Hard repeats the current step; it must not send a card on the last step back to the first one.
+  const hard: ReviewEvent = { ...second, grade: 2 };
+  expect(recomputeReview([first, hard, good('c', '2026-03-01T09:20:00.000Z')], parameters)?.state).toBe(2);
+});

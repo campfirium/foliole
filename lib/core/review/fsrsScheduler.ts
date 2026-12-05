@@ -59,7 +59,7 @@ function toFsrsCard(input: SchedulerCard, nodeId = 'detached-review'): FsrsCard 
     stabilityFast: card.stability_fast ?? 0,
     difficulty: card.difficulty,
     scheduledDays: card.scheduled_days,
-    learningStep: 0,
+    learningStep: card.learning_step ?? 0,
     reps: card.reps,
     lapses: card.lapses
   });
@@ -78,7 +78,8 @@ function toSchedulerResult(item: FsrsResult): SchedulerGradeResult {
       elapsed_days: revlog.lastReviewAt ? reviewElapsedDays(revlog.lastReviewAt, revlog.reviewTime) : 0,
       scheduled_days: card.scheduledDays,
       reps: card.reps,
-      lapses: card.lapses
+      lapses: card.lapses,
+      ...(card.learningStep > 0 ? { learning_step: card.learningStep } : {})
     },
     reviewed_at: revlog.reviewTime.toISOString()
   };
