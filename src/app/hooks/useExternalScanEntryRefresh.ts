@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent, useRef, type Dispatch, type SetStateAction }
 import {
   subscribeRuntimeExternalFolderScans,
   type RuntimeExternalFolderScans
-} from '../../shared/platform/externalFolderScanRepository';
+} from '../../shared/platform/external/externalFolderScanRepository';
 import {
   loadExternalLibraryBrowseEntries,
   type ExternalLibraryBrowseEntry

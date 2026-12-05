@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { expect, it } from 'vitest';
 
-import { addExternal, addOpened, addRemoved, AT, externalSearchHost, queuedSources } from './externalSearchQueue.testSupport.js';
-import type { ExternalSearchHost } from './externalSearchQueue.testSupport.js';
+import { addExternal, addOpened, addRemoved, AT, externalSearchHost, queuedSources } from '../../../electron/database/externalSearchQueue.testSupport.js';
+import type { ExternalSearchHost } from '../../../electron/database/externalSearchQueue.testSupport.js';
+
 import { migrateExternalSearchQueue } from './externalSearchQueueSchema.js';
 
 const OLD_QUEUE = `CREATE TABLE search_index_invalidations (

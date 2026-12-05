@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { sqlRecording } from '../../lib/core/diagnostics/sqlRecording';
 import { collectTopicDismissIds } from '../features/nodes/model/nodeDismissTargets';
 import { refreshCompanionWorkspaceAfterMutation } from '../shared/platform/companion/companionWorkspaceRepository';
+import { readCompanionContentSource, saveCompanionContentEdit } from '../shared/platform/companion/editing/companionContentEditing';
 import { createSearchLibrary, recordAfterPendingBodyReleases } from '../shared/platform/companion/runtime/companionSearchSnapshot.testSupport';
 import { dismissCompanionTopicBranch } from '../shared/platform/companion/runtime/companionTopicBranchDismiss';
 import { unshelveCompanionBatch } from '../shared/platform/companion/runtime/companionWorkspaceBatchLearning';
@@ -11,7 +12,6 @@ import { moveCompanionBatch } from '../shared/platform/companion/runtime/compani
 import { mutateCompanionWorkspace } from '../shared/platform/companion/runtime/companionWorkspaceMutations';
 import { deriveCompanionWriteNodeOrder } from '../shared/platform/companion/runtime/companionWriteNodeOrder';
 import { getIosCompanionDatabaseOwner } from '../shared/platform/companion/runtime/iosCompanionDatabaseBootstrap';
-import { readCompanionContentSource, saveCompanionContentEdit } from '../shared/platform/companion/editing/companionContentEditing';
 import { loadIosCompanionWorkspaceSnapshot } from '../shared/platform/companion/sync/workspace-state/iosCompanionWorkspaceSnapshotStore';
 import { saveCompanionSyncNodeReadingRecord } from '../shared/platform/companionSyncStateWriters';
 import { collectWorkspaceDismissChanges } from '../store/workspaceDismissChanges';

@@ -7,10 +7,6 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 
 import { enqueueExternalSearchBackfill, isExternalSearchIndexCurrent } from '../../lib/core/database/externalSearchIndex.js';
 import {
-  addExternal, addOpened, addRemoved, AT, externalSearchHost, indexedSources, queuedSources,
-  type ExternalSearchHost
-} from '../../lib/core/database/externalSearchQueue.testSupport.js';
-import {
   claimSearchIndexInvalidations, completeInvalidations, processSearchIndexInvalidations, readSearchIndexInvalidationBacklog
 } from '../../lib/core/database/searchIndexInvalidations.js';
 import { retireSearchPendingThrough } from '../../lib/core/database/searchPendingState.js';
@@ -18,6 +14,10 @@ import { hasActiveWorkspaceSearchInvalidations } from '../../lib/core/database/w
 
 import { createBetterSqlite3Driver } from './betterSqlite3Driver.js';
 import { indexQueuedExternalSources } from './externalSearchIndexStage.js';
+import {
+  addExternal, addOpened, addRemoved, AT, externalSearchHost, indexedSources, queuedSources,
+  type ExternalSearchHost
+} from './externalSearchQueue.testSupport.js';
 
 let directory: string;
 let host: ExternalSearchHost;

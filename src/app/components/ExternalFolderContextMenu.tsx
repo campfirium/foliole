@@ -4,7 +4,7 @@ import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import {
   cancelRuntimeExternalFolderScan,
   useRuntimeExternalFolderScans
-} from '../../shared/platform/externalFolderScanRepository';
+} from '../../shared/platform/external/externalFolderScanRepository';
 import {
   AppSelectionDropdownMenu,
   AppSelectionDropdownMenuItem

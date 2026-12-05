@@ -1,11 +1,10 @@
 import { useSyncExternalStore } from 'react';
 
-import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
-import type { NativeExternalFolderScansChange } from '../../../lib/platform/nativeExternalFolderScanContract';
-
-import { getElectronAPI } from './electronApi';
-import { refreshRuntimeExternalSearchFolders } from './externalSearchRuntimeRepository';
-import { getRuntimeInvoke } from './runtimeInvoke';
+import { NATIVE_COMMANDS } from '../../../../lib/platform/nativeCommands';
+import type { NativeExternalFolderScansChange } from '../../../../lib/platform/nativeExternalFolderScanContract';
+import { getElectronAPI } from '../electronApi';
+import { refreshRuntimeExternalSearchFolders } from '../externalSearchRuntimeRepository';
+import { getRuntimeInvoke } from '../runtimeInvoke';
 
 export interface RuntimeExternalFolderScan {
   completed: number;

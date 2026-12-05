@@ -5,7 +5,7 @@ import { useTranslation } from '../../../../shared/localization/LocalizationProv
 import {
   cancelRuntimeExternalFolderScan,
   useRuntimeExternalFolderScans
-} from '../../../../shared/platform/externalFolderScanRepository';
+} from '../../../../shared/platform/external/externalFolderScanRepository';
 import type {
   ExternalSourceSettingsFolder,
   ExternalSourceSettingsFolderPatch

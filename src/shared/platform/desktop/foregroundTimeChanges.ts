@@ -1,6 +1,6 @@
 import { subscribeCompanionForegroundTimeChanged } from '../companion/runtime/companionForegroundTimeChanges';
+import { subscribeRuntimeStateChanged } from '../runtime/runtimeStateEvents';
 import { onWorkspaceSyncApplied } from '../runtimeShellEvents';
-import { subscribeRuntimeStateChanged } from '../runtimeStateEvents';
 
 /** Every way recorded foreground time can change under an open view: local saves and received sync data. */
 export function subscribeForegroundTimeChanges(listener: () => void) {

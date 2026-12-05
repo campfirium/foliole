@@ -42,8 +42,6 @@ export function WorkspaceRightSidebarAssistantThreadList(props: ThreadListProps)
 function AssistantHistoryRow({ record, list }: { record: NativeAssistantThreadIndexRecord; list: ThreadListProps }) {
   const t = useTranslation();
   const active = record.providerThreadId === list.selectedThreadId;
-  const preview = record.preview || t('desktop.rightPanel.assistant.noPreview');
-  const showPreview = !previewRepeatsTitle(record.title, preview);
   return (
     <li
       className={cn(
@@ -55,24 +53,7 @@ function AssistantHistoryRow({ record, list }: { record: NativeAssistantThreadIn
       )}
     >
       <div className="min-w-0">
-        <button
-          aria-current={active || undefined}
-          className="block w-full min-w-0 rounded-sm text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-          onClick={() => list.onSelectRecord(record)}
-          type="button"
-        >
-          <span
-            className={cn(inspectorListTitleClassName, showPreview ? 'block truncate' : 'line-clamp-2 break-words')}
-            title={record.title}
-          >
-            {record.title}
-          </span>
-          {showPreview && (
-            <span className="line-clamp-2 break-words text-ui-base leading-5 text-foreground/68" title={preview}>
-              {preview}
-            </span>
-          )}
-        </button>
+        <AssistantHistorySelect active={active} record={record} onSelect={() => list.onSelectRecord(record)} />
         <div className="mt-0.5 empty:hidden">
           <WorkspaceRightSidebarAssistantMaterialTags
             appearance="history"
@@ -96,11 +77,43 @@ function AssistantHistoryRow({ record, list }: { record: NativeAssistantThreadIn
         label={t('desktop.rightPanel.assistant.removeThread')}
         onClick={() => list.onRemoveRecord(record)}
       />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-inspector-list-inset bottom-0 h-px bg-divider group-last/history-row:hidden"
-      />
+      <AssistantHistoryDivider />
     </li>
+  );
+}
+
+function AssistantHistorySelect({ active, record, onSelect }: { active: boolean; record: NativeAssistantThreadIndexRecord; onSelect: () => void }) {
+  const t = useTranslation();
+  const preview = record.preview || t('desktop.rightPanel.assistant.noPreview');
+  const showPreview = !previewRepeatsTitle(record.title, preview);
+  return (
+    <button
+      aria-current={active || undefined}
+      className="block w-full min-w-0 rounded-sm text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+      onClick={onSelect}
+      type="button"
+    >
+      <span
+        className={cn(inspectorListTitleClassName, showPreview ? 'block truncate' : 'line-clamp-2 break-words')}
+        title={record.title}
+      >
+        {record.title}
+      </span>
+      {showPreview && (
+        <span className="line-clamp-2 break-words text-ui-base leading-5 text-foreground/68" title={preview}>
+          {preview}
+        </span>
+      )}
+    </button>
+  );
+}
+
+function AssistantHistoryDivider() {
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-inspector-list-inset bottom-0 h-px bg-divider group-last/history-row:hidden"
+    />
   );
 }
 

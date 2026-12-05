@@ -1,4 +1,4 @@
-import { textDevice } from '../../../electron/database/topicTextState.testSupport.js';
+import { textDevice } from './topicTextState.testSupport.js';
 
 export const AT = '2026-10-07T00:00:00.000Z';
 
