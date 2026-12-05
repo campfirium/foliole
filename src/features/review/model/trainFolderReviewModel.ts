@@ -26,9 +26,18 @@ export async function trainFolderReviewModel(input: ReviewTrainingInput): Promis
     enableSchedPenalties: input.reviewIntervalPenalties === true
   };
   const weights = canTrain ? await binding.computeParameters(items, options) : [...FSRS7_DEFAULT_WEIGHTS];
-  const candidate = canTrain ? evaluateReviewTraining(weights, histories, cutoff) : null;
-  const enabled = Boolean(candidate && baseline && candidate.logLoss < baseline.logLoss - 1e-6
-    && candidate.rmse < baseline.rmse - 1e-6);
+  const own = canTrain ? evaluateReviewTraining(weights, histories, cutoff) : null;
+  const qualifies = (metrics: typeof own) => Boolean(metrics && baseline
+    && metrics.logLoss < baseline.logLoss - 1e-6 && metrics.rmse < baseline.rmse - 1e-6);
+  let candidate = own;
+  // Interval penalties deliberately give up prediction accuracy, so a history that qualifies without
+  // them enables the penalized weights. The stored candidate metrics are the qualifying ones.
+  if (canTrain && options.enableSchedPenalties && !qualifies(own)) {
+    const plain = evaluateReviewTraining(
+      await binding.computeParameters(items, { ...options, enableSchedPenalties: false }), histories, cutoff);
+    if (qualifies(plain)) candidate = plain;
+  }
+  const enabled = qualifies(candidate);
   return { folderId: input.folderId, reviewCount: input.reviewCount, engine: REVIEW_TRAINING_ENGINE,
     weights, enabled, candidate, baseline, trainedAt: new Date().toISOString() };
 }
