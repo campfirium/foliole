@@ -124,9 +124,9 @@ it('carries trained review models through full, scoped and transaction-cached sn
   peer.db.prepare(`INSERT INTO setting_records (key, scope, value_json, content_hash, updated_at)
     VALUES (?, 'user_space', ?, 'hash', ?)`).run(reviewModelKey('folder'), JSON.stringify(model), now);
   const reader = transactionDailyFlowPersistence({
-    learningSnapshot: (db, ids) => loadDailyFlowLearningSnapshot(db, 'desktop', ids),
+    learningSnapshot: (db: DbPort, ids?: readonly string[]) => loadDailyFlowLearningSnapshot(db, 'desktop', ids),
     snapshot: async () => { throw new Error('unused'); }
-  } as DailyFlowPersistence);
+  } as unknown as DailyFlowPersistence);
   expect((await loadDailyFlowLearningSnapshot(peer.port, 'desktop')).reviewModels).toEqual([model]);
   expect((await reader.learningSnapshot(peer.port, ['topic-0'])).reviewModels).toEqual([model]);
   expect((await reader.learningSnapshot(peer.port, ['topic-0'])).reviewModels).toEqual([model]);
