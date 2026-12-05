@@ -1,5 +1,17 @@
+/* A tall sheet leaves a comfortably tappable strip below the system bar for closing it. */
+.companion-sheet {
+  --companion-sheet-top-gap: calc(max(env(safe-area-inset-top, 0px), var(--companion-system-chrome-top, 0px)) + 4rem);
+  max-height: calc(100vh - var(--companion-sheet-top-gap));
+}
+
+@supports (max-height: 100dvh) {
+  .companion-sheet {
+    max-height: calc(100dvh - var(--companion-sheet-top-gap));
+  }
+}
+
 .companion-sheet.companion-reading-sheet {
-  top: calc(max(env(safe-area-inset-top, 0px), var(--companion-system-chrome-top, 0px)) + 4rem);
+  top: var(--companion-sheet-top-gap);
   bottom: 0;
   height: auto;
   max-height: none;

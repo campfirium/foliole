@@ -12,6 +12,7 @@ import {
 } from '../shared/ui';
 
 import { companionMobileRailClassName } from './companionCssCompatibility';
+import { useCompanionSheetDragDismiss } from './useCompanionSheetDragDismiss';
 
 import './companionBottomSheet.css';
 
@@ -35,6 +36,7 @@ export function CompanionBottomSheet(props: {
 }) {
   const t = useTranslation();
   const opener = useRef<HTMLElement | null>(null);
+  const sheetRef = useCompanionSheetDragDismiss(() => props.onOpenChange(false));
 
   return (
     <AppDialog onOpenChange={props.onOpenChange} open={props.open}>
@@ -43,7 +45,7 @@ export function CompanionBottomSheet(props: {
           onPointerDown={event => event.stopPropagation()}
           onPointerUp={event => event.stopPropagation()}
           onClick={event => { event.stopPropagation(); props.onOpenChange(false); }} />
-        <AppDialogContent placement="bottom"
+        <AppDialogContent placement="bottom" ref={sheetRef}
           onOpenAutoFocus={() => { opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; }}
           onCloseAutoFocus={event => {
             props.onCloseAutoFocus?.(event);
@@ -51,7 +53,7 @@ export function CompanionBottomSheet(props: {
             event.preventDefault();
             opener.current.focus({ preventScroll: true });
           }}
-          className={`companion-sheet ${props.retainReadingToolbar ? 'companion-reading-sheet' : ''} bottom-0 left-0 top-auto flex max-h-[calc(100vh-2rem)] w-full translate-x-0 translate-y-0 flex-col overflow-hidden [transform:translate(0,0)] rounded-b-none rounded-t-xl border-x-0 border-b-0 ${companionMobileRailClassName} pt-3 pb-6 supports-[max-height:calc(100dvh-2rem)]:max-h-[calc(100dvh-2rem)] supports-[padding-bottom:max(0px)]:pb-[max(env(safe-area-inset-bottom),24px)]`}>
+          className={`companion-sheet ${props.retainReadingToolbar ? 'companion-reading-sheet' : ''} bottom-0 left-0 top-auto flex w-full translate-x-0 translate-y-0 flex-col overflow-hidden [transform:translate(0,0)] rounded-b-none rounded-t-xl border-x-0 border-b-0 ${companionMobileRailClassName} pt-3 pb-6 supports-[padding-bottom:max(0px)]:pb-[max(env(safe-area-inset-bottom),24px)]`}>
           <div aria-hidden="true" className="mx-auto mb-3 h-1 w-9 shrink-0 rounded-full bg-companion-divider-strong" />
           <div className={`mx-auto flex min-h-0 w-full max-w-[760px] flex-col ${props.retainReadingToolbar ? 'flex-1' : ''}`}>
             <div className={`mb-3 flex shrink-0 items-center ${props.hideCloseButton ? 'justify-start gap-3' : 'justify-between'}`}>
@@ -67,7 +69,7 @@ export function CompanionBottomSheet(props: {
                 <X aria-hidden="true" className="h-5 w-5" />
               </AppDialogClose>}
             </div>
-            <div className={`app-scrollbar min-h-0 overflow-y-auto ${props.retainReadingToolbar ? 'flex-1' : ''} ${props.showScrollIndicator ? 'companion-sheet-scroll-indicator' : ''}`} ref={props.scrollElementRef}>{props.children}</div>
+            <div className={`app-scrollbar min-h-0 overflow-y-auto overscroll-contain ${props.retainReadingToolbar ? 'flex-1' : ''} ${props.showScrollIndicator ? 'companion-sheet-scroll-indicator' : ''}`} ref={props.scrollElementRef}>{props.children}</div>
             {props.hideCloseButton && <AppDialogClose className="sr-only" tabIndex={-1}>{t('shared.close')}</AppDialogClose>}
           </div>
         </AppDialogContent>
