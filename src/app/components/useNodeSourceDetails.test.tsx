@@ -15,7 +15,7 @@ vi.mock('../../shared/platform/nodeSourceRuntimeRepository', () => ({
 }));
 
 const runtime = vi.hoisted(() => ({ emit: () => {} }));
-vi.mock('../../shared/platform/runtimeStateEvents', () => ({
+vi.mock('../../shared/platform/runtime/runtimeStateEvents', () => ({
   subscribeRuntimeStateChanged: (_topic: string, listener: () => void) => { runtime.emit = listener; return () => {}; }
 }));
 

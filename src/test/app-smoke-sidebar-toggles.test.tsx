@@ -68,7 +68,7 @@ it('keeps the workspace stable when switching right panels after collapsing the 
   expect(screen.getByRole('main', { name: 'Foliole workspace' })).toBeInTheDocument();
 });
 
-it.each(['Win32', 'Linux x86_64'])('toggles sidebars from non-editing bracket shortcuts on %s', (platform) => {
+it.each(['Win32', 'Linux x86_64', 'MacIntel'])('toggles sidebars from non-editing bracket shortcuts on %s', (platform) => {
   mockBrowserPlatform(platform);
   render(<App />);
 
@@ -87,15 +87,9 @@ it.each(['Win32', 'Linux x86_64'])('toggles sidebars from non-editing bracket sh
   expect(useWorkspaceStore.getState().layout.isRightSidebarCollapsed).toBe(true);
 });
 
-it('uses the macOS left sidebar shortcut without assigning bare bracket defaults', () => {
+it('keeps the macOS left sidebar modifier shortcut', () => {
   mockBrowserPlatform('MacIntel');
   render(<App />);
-
-  for (const key of ['[', ']', '\\']) {
-    fireEvent.keyDown(window, { key });
-    expect(useWorkspaceStore.getState().layout.isListCollapsed).toBe(false);
-    expect(useWorkspaceStore.getState().layout.isRightSidebarCollapsed).toBe(false);
-  }
 
   fireEvent.keyDown(window, { key: 'l', metaKey: true, shiftKey: true });
   expect(useWorkspaceStore.getState().layout.isListCollapsed).toBe(true);
@@ -105,7 +99,7 @@ it('uses the macOS left sidebar shortcut without assigning bare bracket defaults
   expect(useWorkspaceStore.getState().layout.isListCollapsed).toBe(false);
 });
 
-it.each(['Win32', 'Linux x86_64'])('keeps bracket input from toggling sidebars while editing on %s', (platform) => {
+it.each(['Win32', 'Linux x86_64', 'MacIntel'])('keeps bracket input from toggling sidebars while editing on %s', (platform) => {
   mockBrowserPlatform(platform);
   render(<App />);
   const editor = screen.getByTestId('editor-value');

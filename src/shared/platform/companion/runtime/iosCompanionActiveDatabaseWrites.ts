@@ -72,7 +72,7 @@ export async function saveIosReadingWithDb(tx: DbPort, args: {
     writeNodeReadingObject(tx, record, { hostName })
   ), hashPayload, orderAt, hostName);
   if (args.completedReviewDay !== undefined) {
-    await recordCompanionTopicDailyCount(tx, args.completedReviewDay, args.node_id);
+    await recordCompanionTopicDailyCount(tx, args.completedReviewDay, args.node_id, hostName);
   }
   return result;
 }

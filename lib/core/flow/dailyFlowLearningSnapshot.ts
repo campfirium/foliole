@@ -43,14 +43,19 @@ const PROFILE_JOINS = `    FROM nodes n
 
 type ProfileRow = DbRow & WorkspaceLearningProfileRow & { id: string };
 
+type ReviewModels = NonNullable<DailyFlowLearningSnapshot['reviewModels']>;
+
 // This projection owns learning eligibility and concurrency facts, never workspace display data.
 // Prepared metadata belongs to the same serialized database operation as this read.
 export async function loadDailyFlowLearningSnapshot(db: DbPort, hostName: string,
-  nodeIds?: readonly string[], metadata?: NodeMetadata): Promise<DailyFlowLearningSnapshot> {
+  nodeIds?: readonly string[], metadata?: NodeMetadata,
+  knownModels?: ReviewModels): Promise<DailyFlowLearningSnapshot> {
   if (nodeIds) {
     const rows = await db.query<LearningRow & ProfileRow>(`SELECT ${NODE_COLUMNS}, ${PROFILE_COLUMNS}
       ${PROFILE_JOINS} WHERE n.id IN (SELECT value FROM json_each(?))`, [hostName, JSON.stringify(nodeIds)]);
-    return withReviewModels(db, buildSnapshot(rows, new Map(rows.map(row => [row.id, row])), [...nodeIds]));
+    const snapshot = buildSnapshot(rows, new Map(rows.map(row => [row.id, row])), [...nodeIds]);
+    // Models an owner already read in the same operation are not read again.
+    return knownModels ? attachReviewModels(snapshot, knownModels) : withReviewModels(db, snapshot);
   }
   return db.transaction(async tx => {
     const rows = await tx.query<LearningRow>(`SELECT ${metadata ? PREPARED_NODE_COLUMNS : NODE_COLUMNS} FROM nodes n`);
@@ -72,7 +77,11 @@ export function loadDailyFlowLearningFromNodeIndex(db: DbPort, hostName: string,
 }
 
 async function withReviewModels(db: DbPort, snapshot: DailyFlowLearningSnapshot): Promise<DailyFlowLearningSnapshot> {
-  const reviewModels = parseReviewModels(await db.query<{ key: string; value_json: string }>(REVIEW_MODELS_SQL));
+  return attachReviewModels(snapshot,
+    parseReviewModels(await db.query<{ key: string; value_json: string }>(REVIEW_MODELS_SQL)));
+}
+
+function attachReviewModels(snapshot: DailyFlowLearningSnapshot, reviewModels: ReviewModels): DailyFlowLearningSnapshot {
   return reviewModels.length ? { ...snapshot, reviewModels } : snapshot;
 }
 

@@ -1,7 +1,7 @@
 import { resolveNextDayStart } from '../../../lib/core/review/reviewDayBoundary';
 import { getCurrentReviewSchedulerSettings, subscribeReviewDayBoundary } from '../../features/settings/model/reviewSchedulerSettings';
 import { getDemoRuntimeNowIso, subscribeDemoRuntimeState } from '../../shared/platform/runtime/demoRuntime';
-import { subscribeRuntimeStateChanged } from '../../shared/platform/runtimeStateEvents';
+import { subscribeRuntimeStateChanged } from '../../shared/platform/runtime/runtimeStateEvents';
 
 const MIN_WAIT_MS = 1_000;
 // A row is doable at its due instant; waking just after it keeps the next read from seeing it as still early.

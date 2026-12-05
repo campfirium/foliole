@@ -3,7 +3,7 @@ import { FileClock, HardDrive, LoaderCircle } from 'lucide-react';
 import { getNodeListRowSpacing } from '../../features/nodes/components/nodeListRowSpacingSettings';
 import { NodeTreeRow } from '../../features/nodes/components/NodeTreeRow';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
-import { useRuntimeExternalFolderScans } from '../../shared/platform/externalFolderScanRepository';
+import { useRuntimeExternalFolderScans } from '../../shared/platform/external/externalFolderScanRepository';
 import { AppTooltip, AppTooltipContent, AppTooltipTrigger } from '../../shared/ui/Tooltip';
 
 import {

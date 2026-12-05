@@ -7,7 +7,7 @@ import { preloadTranslationCatalog } from '../../shared/localization/translation
 
 import { ExternalLibrarySection } from './ExternalLibrarySection';
 
-vi.mock('../../shared/platform/externalFolderScanRepository', () => ({
+vi.mock('../../shared/platform/external/externalFolderScanRepository', () => ({
   cancelRuntimeExternalFolderScan: vi.fn(),
   useRuntimeExternalFolderScans: () => new Map([['docs', { completed: 6325, folder_id: 'docs', stage: 'read', total: 30000 }]])
 }));

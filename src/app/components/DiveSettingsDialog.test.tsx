@@ -18,12 +18,12 @@ it('turns Deep Dive on and saves a target date with the default duration', async
   await waitFor(() => expect(toggle).toBeEnabled());
   expect(toggle).not.toBeChecked();
   expect(screen.getByLabelText('Target date')).toBeDisabled();
-  expect(screen.getByLabelText('Duration (days)')).toBeDisabled();
-  expect(screen.getByText('21 days is recommended to balance review effectiveness and workload.')).toBeVisible();
+  expect(screen.getByLabelText('Preparation days')).toBeDisabled();
+  expect(screen.getByText('We recommend 21 days to balance effective review with your study workload.')).toBeVisible();
 
   fireEvent.click(toggle);
-  expect(screen.getByLabelText('Duration (days)')).toBeEnabled();
-  expect(screen.getByLabelText('Duration (days)')).toHaveValue(21);
+  expect(screen.getByLabelText('Preparation days')).toBeEnabled();
+  expect(screen.getByLabelText('Preparation days')).toHaveValue(21);
   expect(screen.getByText('Choose a date')).toBeVisible();
   const save = screen.getByRole('button', { name: 'Save' });
   expect(save).toBeDisabled();
@@ -41,7 +41,7 @@ it('shows the stored target, blocks an empty duration and turns Deep Dive off', 
   renderWithLocalization(<DiveSettingsDialog diveId="dive" onClose={vi.fn()} />);
   await waitFor(() => expect(screen.getByLabelText('Target date')).toHaveValue('2027-01-15'));
   expect(screen.getByRole('switch', { name: 'Deep Dive' })).toBeChecked();
-  fireEvent.change(screen.getByLabelText('Duration (days)'), { target: { value: '' } });
+  fireEvent.change(screen.getByLabelText('Preparation days'), { target: { value: '' } });
   expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
 
   fireEvent.click(screen.getByRole('switch', { name: 'Deep Dive' }));

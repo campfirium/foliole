@@ -4,7 +4,7 @@ import { applyTopicDailyCount } from '../../../../../lib/core/sync/syncTopicDail
 
 import { iosCompanionContentHash, iosCompanionHostName, markIosCompanionMutation } from './iosCompanionMutationState';
 
-export async function recordCompanionTopicDailyCount(db: DbPort, day: string, nodeId: string) {
+export async function recordCompanionTopicDailyCount(db: DbPort, day: string, nodeId: string, hostName?: string) {
   validateReviewDayKey(day);
   const [node] = await db.query('SELECT kind FROM nodes WHERE id = ?', [nodeId]);
   if (node?.kind !== 'topic') throw new Error('Daily count requires a completed Topic review');
@@ -17,7 +17,7 @@ export async function recordCompanionTopicDailyCount(db: DbPort, day: string, no
     deleted_at: null, payload_json: JSON.stringify(payload), updated_at: updatedAt
   });
   await markIosCompanionMutation({
-    db, hostName: await iosCompanionHostName(db), objectType: 'topic_daily_count',
+    db, hostName: hostName ?? await iosCompanionHostName(db), objectType: 'topic_daily_count',
     objectId, contentHash, updatedAt, skipUnchanged: true
   });
 }

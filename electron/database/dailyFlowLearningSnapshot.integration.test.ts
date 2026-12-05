@@ -68,6 +68,18 @@ it('preserves complete host learning facts and scoped results while omitting emp
   expect(transportedBytes).toBeLessThan(Buffer.byteLength(JSON.stringify(snapshot)));
 });
 
+it('attaches training models its caller already read without reading them again', async () => {
+  const peer = await library();
+  const known = [{ folderId: 'folder', parameters: [1] }] as unknown as
+    NonNullable<Awaited<ReturnType<typeof loadDailyFlowLearningSnapshot>>['reviewModels']>;
+  const statements: string[] = [];
+  const port = observe(peer.port, sql => { statements.push(sql); });
+  const snapshot = await loadDailyFlowLearningSnapshot(port, 'desktop', ['topic-0'], undefined, known);
+  expect(snapshot.reviewModels).toBe(known);
+  expect(statements).toHaveLength(1);
+  expect((await loadDailyFlowLearningSnapshot(port, 'desktop', ['topic-0'], undefined, [])).reviewModels).toBeUndefined();
+});
+
 it('reads node eligibility and learning facts from one SQLite snapshot during a concurrent committed update', async () => {
   const peer: Peer = await library();
   peer.db.pragma('journal_mode = WAL');

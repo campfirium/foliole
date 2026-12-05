@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import type { RuntimeExternalFolderScans } from '../../shared/platform/externalFolderScanRepository';
+import type { RuntimeExternalFolderScans } from '../../shared/platform/external/externalFolderScanRepository';
 import type { ExternalLibraryBrowseEntry } from '../../shared/platform/externalLibraryBrowseRepository';
 
 import { useExternalScanEntryRefresh } from './useExternalScanEntryRefresh';
@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   load: vi.fn()
 }));
 
-vi.mock('../../shared/platform/externalFolderScanRepository', () => ({
+vi.mock('../../shared/platform/external/externalFolderScanRepository', () => ({
   subscribeRuntimeExternalFolderScans: (listener: (scans: unknown) => void) => {
     mocks.listener = listener;
     return () => { mocks.listener = null; };

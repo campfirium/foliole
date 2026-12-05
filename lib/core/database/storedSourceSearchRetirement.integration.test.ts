@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { expect, it } from 'vitest';
 
-import { addExternal, addRemoved, externalSearchHost, queuedSources } from './externalSearchQueue.testSupport.js';
-import type { ExternalSearchHost } from './externalSearchQueue.testSupport.js';
+import { addExternal, addRemoved, externalSearchHost, queuedSources } from '../../../electron/database/externalSearchQueue.testSupport.js';
+import type { ExternalSearchHost } from '../../../electron/database/externalSearchQueue.testSupport.js';
+
 import { DATABASE_SCHEMA_VERSION, initializeDatabaseSchema } from './migrations.js';
 import { initializeStoredSourceSearch } from './storedSourceSearchSchema.js';
 

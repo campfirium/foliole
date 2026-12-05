@@ -1,8 +1,8 @@
 import { NATIVE_COMMANDS } from '../../../../lib/platform/nativeCommands';
 import type { NativeSupportLogAction, NativeSupportLogState } from '../../../../lib/platform/nativeUtilityContract';
 import type { SupportRecordingEntry } from '../../../../lib/platform/supportRecordingEntry';
+import { subscribeRuntimeStateChanged } from '../runtime/runtimeStateEvents';
 import { getRuntimeInvoke } from '../runtimeInvoke';
-import { subscribeRuntimeStateChanged } from '../runtimeStateEvents';
 
 export type { NativeSupportLogAction, NativeSupportLogState };
 
