@@ -44,19 +44,30 @@ export function isReviewModelKey(key: string) {
   return key === reviewModelKey(null) || /^review_training\/folder\/[^:/]+$/.test(key);
 }
 
+type ReviewWeightsLookup = (nodeId: string) => Pick<ReviewTrainingNode, 'parentId' | 'kind'> | undefined;
+
+/** The nearest enabled folder model up the ancestor chain supplies a node's weights. */
+export function createReviewWeightsResolver(lookup: ReviewWeightsLookup, models: readonly ReviewTrainingModel[]) {
+  const enabled = new Map(models.filter(model => model.enabled).map(model => [model.folderId, model.weights]));
+  return (nodeId: string | null): number[] | undefined => {
+    if (!enabled.size) return undefined;
+    const seen = new Set<string>();
+    let id = nodeId;
+    while (id && !seen.has(id)) {
+      seen.add(id);
+      const node = lookup(id);
+      if (!node) break;
+      const weights = enabled.get(id);
+      if (node.kind === 'folder' && weights) return weights;
+      id = node.parentId;
+    }
+    return undefined;
+  };
+}
+
 export function resolveReviewWeights(nodeId: string | null, nodes: readonly ReviewTrainingNode[],
   models: readonly ReviewTrainingModel[], includeSelf = true): number[] | undefined {
   const byId = new Map(nodes.map(node => [node.id, node]));
-  const modelById = new Map(models.map(model => [model.folderId, model]));
-  const seen = new Set<string>();
-  let id = includeSelf ? nodeId : (nodeId ? byId.get(nodeId)?.parentId ?? null : null);
-  while (id && !seen.has(id)) {
-    seen.add(id);
-    const node = byId.get(id);
-    if (!node) break;
-    const model = modelById.get(id);
-    if (node.kind === 'folder' && model?.enabled) return model.weights;
-    id = node.parentId;
-  }
-  return undefined;
+  const start = includeSelf ? nodeId : (nodeId ? byId.get(nodeId)?.parentId ?? null : null);
+  return createReviewWeightsResolver(id => byId.get(id), models)(start);
 }

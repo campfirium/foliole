@@ -1,4 +1,5 @@
 import { parseStoredAnchorLink } from '../database/anchorLinkCodec.js';
+import { parseReviewModels, REVIEW_MODELS_SQL } from '../database/reviewTrainingModels.js';
 import { toReadingProfile, toReviewProfile, type WorkspaceLearningProfileRow } from '../database/workspaceLearningProfiles.js';
 import { isNodeKind } from '../nodes/nodeKind.js';
 import type { PriorityIndexNode } from '../nodes/workspaceNodePriorityState.js';
@@ -49,11 +50,12 @@ export async function loadDailyFlowLearningSnapshot(db: DbPort, hostName: string
   if (nodeIds) {
     const rows = await db.query<LearningRow & ProfileRow>(`SELECT ${NODE_COLUMNS}, ${PROFILE_COLUMNS}
       ${PROFILE_JOINS} WHERE n.id IN (SELECT value FROM json_each(?))`, [hostName, JSON.stringify(nodeIds)]);
-    return buildSnapshot(rows, new Map(rows.map(row => [row.id, row])), [...nodeIds]);
+    return withReviewModels(db, buildSnapshot(rows, new Map(rows.map(row => [row.id, row])), [...nodeIds]));
   }
   return db.transaction(async tx => {
     const rows = await tx.query<LearningRow>(`SELECT ${metadata ? PREPARED_NODE_COLUMNS : NODE_COLUMNS} FROM nodes n`);
-    return buildSnapshot(rows, await readLearningProfiles(tx, hostName), rows.map(row => row.id), metadata);
+    return withReviewModels(tx,
+      buildSnapshot(rows, await readLearningProfiles(tx, hostName), rows.map(row => row.id), metadata));
   });
 }
 
@@ -65,8 +67,13 @@ export function loadDailyFlowLearningFromNodeIndex(db: DbPort, hostName: string,
     const profiles = await readLearningProfiles(tx, hostName);
     for (const id of profiles.keys()) if (!metadata.has(id)) throw new Error('daily_flow_node_metadata_missing');
     const rows = Array.from(metadata.keys(), id => ({ id }));
-    return buildSnapshot(rows, profiles, rows.map(row => row.id), metadata);
+    return withReviewModels(tx, buildSnapshot(rows, profiles, rows.map(row => row.id), metadata));
   });
+}
+
+async function withReviewModels(db: DbPort, snapshot: DailyFlowLearningSnapshot): Promise<DailyFlowLearningSnapshot> {
+  const reviewModels = parseReviewModels(await db.query<{ key: string; value_json: string }>(REVIEW_MODELS_SQL));
+  return reviewModels.length ? { ...snapshot, reviewModels } : snapshot;
 }
 
 async function readLearningProfiles(db: DbPort, hostName: string) {

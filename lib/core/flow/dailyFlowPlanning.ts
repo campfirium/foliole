@@ -10,7 +10,7 @@ import { buildReviewSessionAfterGrade } from './flowGradeSession.js';
 import { calculateReviewStepElapsedMs } from './flowSessionProgress.js';
 import { advanceReviewSession } from './flowSessionState.js';
 
-type FlowPlanningSnapshot = Pick<ReviewQueuePlanInput, 'nodeOrder' | 'nodesById' | 'trashedNodeIds' | 'nodePriorities' | 'nodePaths'>;
+type FlowPlanningSnapshot = Pick<ReviewQueuePlanInput, 'nodeOrder' | 'nodesById' | 'trashedNodeIds' | 'nodePriorities' | 'nodePaths' | 'reviewModels'>;
 
 /** Every Flow planning step and the grading guard read today's shared day through this one rule. */
 function activeFlowWindow(settings: DailyFlowSettings, now: string) {

@@ -1,5 +1,6 @@
 import type { ReviewQueueNode } from '../review/queue/reviewQueuePlanner.js';
 
+import type { DailyFlowLearningSnapshot } from './dailyFlowContract.js';
 import type { DailyFlowPersistence } from './dailyFlowService.js';
 
 const MAX_FACTS = 128;
@@ -8,7 +9,8 @@ const MAX_FACTS = 128;
 export function transactionDailyFlowPersistence(persistence: DailyFlowPersistence): DailyFlowPersistence {
   const facts = new Map<string, ReviewQueueNode | undefined>();
   const trashed = new Set<string>();
-  const clear = () => { facts.clear(); trashed.clear(); };
+  let reviewModels: DailyFlowLearningSnapshot['reviewModels'];
+  const clear = () => { facts.clear(); trashed.clear(); reviewModels = undefined; };
   return {
     ...(persistence.readingPreservesPosition ? { readingPreservesPosition: true } : {}),
     snapshot: persistence.snapshot.bind(persistence),
@@ -22,11 +24,12 @@ export function transactionDailyFlowPersistence(persistence: DailyFlowPersistenc
         const loaded = await persistence.learningSnapshot(db, missing);
         for (const id of missing) facts.set(id, loaded.nodesById[id]);
         for (const id of loaded.trashedNodeIds) trashed.add(id);
+        reviewModels = loaded.reviewModels;
       }
       const snapshot = { nodeOrder: [...ids], nodesById: Object.fromEntries(ids.flatMap(id => {
         const node = facts.get(id);
         return node ? [[id, node]] : [];
-      })), trashedNodeIds: ids.filter(id => trashed.has(id)) };
+      })), trashedNodeIds: ids.filter(id => trashed.has(id)), ...(reviewModels ? { reviewModels } : {}) };
       while (facts.size > MAX_FACTS) {
         const id = facts.keys().next().value!;
         facts.delete(id);

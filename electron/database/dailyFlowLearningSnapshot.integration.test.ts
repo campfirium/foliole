@@ -3,6 +3,9 @@ import Database from 'better-sqlite3';
 import { afterEach, expect, it } from 'vitest';
 
 import { loadDailyFlowLearningFromNodeIndex, loadDailyFlowLearningSnapshot } from '../../lib/core/flow/dailyFlowLearningSnapshot.js';
+import type { DailyFlowPersistence } from '../../lib/core/flow/dailyFlowService.js';
+import { transactionDailyFlowPersistence } from '../../lib/core/flow/dailyFlowTransactionFacts.js';
+import { REVIEW_TRAINING_ENGINE, reviewModelKey } from '../../lib/core/review/trainingModel.js';
 import type { DbPort, DbRow } from '../../lib/core/sync/dbPort.js';
 
 import { createBetterSqliteDbPort } from './betterSqliteDbPort.js';
@@ -111,4 +114,20 @@ it('combines owned node metadata with fresh learning facts and rejects an incomp
   await expect(loadDailyFlowLearningSnapshot(peer.port, 'desktop', undefined, metadata))
     .rejects.toThrow('daily_flow_node_metadata_missing');
   expect((await loadDailyFlowLearningSnapshot(peer.port, 'desktop')).nodesById).toEqual(full.nodesById);
+});
+
+it('carries trained review models through full, scoped and transaction-cached snapshots', async () => {
+  const peer = await library();
+  expect(await loadDailyFlowLearningSnapshot(peer.port, 'desktop')).not.toHaveProperty('reviewModels');
+  const model = { folderId: 'folder', enabled: false, weights: Array(34).fill(1), reviewCount: 1024,
+    trainedAt: now, engine: REVIEW_TRAINING_ENGINE, candidate: null, baseline: null };
+  peer.db.prepare(`INSERT INTO setting_records (key, scope, value_json, content_hash, updated_at)
+    VALUES (?, 'user_space', ?, 'hash', ?)`).run(reviewModelKey('folder'), JSON.stringify(model), now);
+  const reader = transactionDailyFlowPersistence({
+    learningSnapshot: (db, ids) => loadDailyFlowLearningSnapshot(db, 'desktop', ids),
+    snapshot: async () => { throw new Error('unused'); }
+  } as DailyFlowPersistence);
+  expect((await loadDailyFlowLearningSnapshot(peer.port, 'desktop')).reviewModels).toEqual([model]);
+  expect((await reader.learningSnapshot(peer.port, ['topic-0'])).reviewModels).toEqual([model]);
+  expect((await reader.learningSnapshot(peer.port, ['topic-0'])).reviewModels).toEqual([model]);
 });

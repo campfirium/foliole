@@ -2,6 +2,7 @@ import type { WorkspaceNodeSnapshot } from '../../database/workspaceSnapshotHelp
 import { createWorkspaceNodePaths, type WorkspaceNodePaths } from '../../nodes/workspaceNodePaths.js';
 import { createWorkspaceNodePriorityIndex } from '../../nodes/workspaceNodePriorityIndex.js';
 import type { ReviewItemNodeLike } from '../reviewItemKind.js';
+import type { ReviewTrainingModel } from '../trainingModel.js';
 import { assembleReadingPushQueue } from '../unifiedPushQueueAssembler.js';
 import { type PushQueuePriority, type UnifiedPushQueueRules } from '../unifiedPushQueueRules.js';
 
@@ -80,6 +81,8 @@ export interface ReviewQueuePlanInput {
   nodePaths?: WorkspaceNodePaths;
   now: string;
   pushQueueRules: UnifiedPushQueueRules;
+  /** Trained review models; enabled ones supply the weights of the items under their folder. */
+  reviewModels?: readonly ReviewTrainingModel[];
   trashedNodeIds: string[];
 }
 
@@ -110,7 +113,9 @@ function buildOrderedQueues(args: ReviewQueuePlanInput, { fsrsCandidates, readin
     now: args.now,
     time,
     pushQueueRules,
-    priorities
+    priorities,
+    nodesById: args.nodesById,
+    reviewModels: args.reviewModels
   });
   const readingQueueNodeIds = resolveReadingQueueNodeIds({
     candidates: readingCandidates,
