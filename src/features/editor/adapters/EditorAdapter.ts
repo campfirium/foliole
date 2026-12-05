@@ -80,6 +80,9 @@ export interface EditorAdapter {
   getContentRevision?(): object | null;
   flushContentChanges?(): void;
   getDocumentPositionAtViewportY(clientY: number): number | null;
+  /** Text selected inside a rendered table, which the editor's own selection never sees. */
+  getRenderedTableSelection?(): EditorSelection | 'unmappable' | null;
+  isPositionInRenderedTable?(position: number): boolean;
   getDocumentPositionAtDomPoint?(node: Node, offset: number): number | null;
   getDocumentPositionAtClientPoint?(clientX: number, clientY: number): number | null;
   getPrimaryVisiblePosition?(): number | null;

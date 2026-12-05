@@ -109,8 +109,8 @@ describe('live markdown table rendering', () => {
       { from: betaFrom, kind: 'cloze', to: betaFrom + 'Beta'.length }
     ]);
 
-    expect(host.querySelector('.cm-md-table-cell.cm-md-highlight')?.textContent).toBe('Alpha');
-    expect(host.querySelector('.cm-md-table-cell.cm-md-cloze')?.textContent).toBe('Beta');
+    expect(host.querySelector('.cm-md-table-cell .cm-md-highlight')?.textContent).toBe('Alpha');
+    expect(host.querySelector('.cm-md-table-cell .cm-md-cloze')?.textContent).toBe('Beta');
 
     adapter.destroy();
   });

@@ -37,8 +37,12 @@ export function getSelectionCommandPayload(
     return null;
   }
 
+  const tableSelection = adapter.getRenderedTableSelection?.();
+  if (tableSelection === 'unmappable') return null;
   const content = adapter.getContent();
-  return buildSelectionCommandPayload(parentNodeId, content, getNormalizedSelectionRanges(adapter, content.length));
+  return buildSelectionCommandPayload(parentNodeId, content, tableSelection
+    ? normalizeSelectionRanges([tableSelection], content.length)
+    : getNormalizedSelectionRanges(adapter, content.length));
 }
 
 export function getSelectionCommandPayloadForRanges(

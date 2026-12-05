@@ -87,21 +87,39 @@ export function buildEditorTextAnchorDecorations(
 
   const builder = new RangeSetBuilder<Decoration>();
   segments.forEach((segment) => {
-    if (segment.activeHighlightCount > 0) {
-      addDecoration(
-        builder,
-        segment.from,
-        segment.to,
-        segment.activeHighlightCount > 1 ? 'cm-md-highlight-overlap' : 'cm-md-highlight'
-      );
-    }
-    if (segment.activeClozeCount > 0) {
-      addDecoration(builder, segment.from, segment.to, 'cm-md-cloze');
-    }
-    if (segment.activeHighlightCount + segment.activeClozeCount > 1 && segment.activeHighlightCount <= 1) {
-      addDecoration(builder, segment.from, segment.to, 'cm-md-anchor-overlap');
-    }
+    getSegmentClasses(segment).forEach((className) => addDecoration(builder, segment.from, segment.to, className));
   });
 
   return builder.finish();
+}
+
+function getSegmentClasses(segment: TextAnchorCoverageSegment) {
+  const classNames: Array<keyof typeof DECORATION_BY_CLASS> = [];
+  if (segment.activeHighlightCount > 0) {
+    classNames.push(segment.activeHighlightCount > 1 ? 'cm-md-highlight-overlap' : 'cm-md-highlight');
+  }
+  if (segment.activeClozeCount > 0) classNames.push('cm-md-cloze');
+  if (segment.activeHighlightCount + segment.activeClozeCount > 1 && segment.activeHighlightCount <= 1) {
+    classNames.push('cm-md-anchor-overlap');
+  }
+  return classNames;
+}
+
+/** Splits [from, to) at anchor boundaries, for text drawn outside the editor's own mark layer. */
+export function sliceTextByAnchorClasses(
+  decorations: readonly EditorTextAnchorDecoration[],
+  from: number,
+  to: number
+) {
+  const covered = collectTextAnchorSegments(decorations, to).filter((segment) => segment.to > from);
+  const pieces: Array<{ classNames: string[]; from: number; to: number }> = [];
+  let cursor = from;
+  for (const segment of covered) {
+    const segmentFrom = Math.max(segment.from, from);
+    if (segmentFrom > cursor) pieces.push({ classNames: [], from: cursor, to: segmentFrom });
+    pieces.push({ classNames: getSegmentClasses(segment), from: segmentFrom, to: segment.to });
+    cursor = segment.to;
+  }
+  if (cursor < to) pieces.push({ classNames: [], from: cursor, to });
+  return pieces;
 }

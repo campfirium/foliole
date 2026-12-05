@@ -141,6 +141,10 @@ export function resolveCompanionSelectionCommandPayload(
   mode = getDevanagariSelectionMode()
 ): SelectionCommandPayload | null {
   if (!adapter) return fallbackPayload;
+  // Table text never goes through DOM-point or text-search matching: either its exact source range or nothing.
+  const tableSelection = adapter.getRenderedTableSelection?.();
+  if (tableSelection === 'unmappable') return null;
+  if (tableSelection) return getSelectionCommandPayloadForContentRanges(parentNodeId, adapter.getContent(), [tableSelection]);
   if (mode && adapter.getDocumentPositionAtDomPoint) return resolveAndroidSelectionPayload(parentNodeId, adapter, mode);
   const domSelection = getReadableDomSelection();
   if (domSelection) return getDomSelectionCommandPayload(parentNodeId, adapter, domSelection);

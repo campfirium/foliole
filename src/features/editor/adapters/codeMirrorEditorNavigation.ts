@@ -11,12 +11,18 @@ import { restoreEditorSelection, revealEditorSelection, revealEditorSelectionCen
 import { toEditorPrimarySelection, toEditorSelectionRanges } from './codeMirrorSelectionRanges';
 import { READING_VIEWPORT_RATIO, resolvePrimaryVisiblePosition } from './codeMirrorVisiblePosition';
 import type { EditorRevealOptions, EditorScrollMetrics, EditorSelection } from './EditorAdapter';
+import { isPositionInRenderedTable, resolveRenderedTablePositionAtPoint, resolveRenderedTableSelection } from './liveMarkdownTableSelection';
 
 export abstract class CodeMirrorEditorNavigation {
   protected abstract view: EditorView;
 
   getDocumentPositionAtViewportY(clientY: number) { return resolveDocumentPositionAtViewportY(this.view, clientY); }
-  getDocumentPositionAtClientPoint(clientX: number, clientY: number) { return this.view.posAtCoords({ x: clientX, y: clientY }, false); }
+  getDocumentPositionAtClientPoint(clientX: number, clientY: number) {
+    return resolveRenderedTablePositionAtPoint(this.view.contentDOM, clientX, clientY) ??
+      this.view.posAtCoords({ x: clientX, y: clientY }, false);
+  }
+  getRenderedTableSelection() { return resolveRenderedTableSelection(this.view.contentDOM); }
+  isPositionInRenderedTable(position: number) { return isPositionInRenderedTable(this.view.contentDOM, position); }
   getDocumentPositionAtDomPoint(node: Node, offset: number) {
     return this.view.contentDOM.contains(node) ? this.view.posAtDOM(node, offset) : null;
   }
