@@ -142,7 +142,9 @@ async function historyDisplay(store: ReturnType<typeof createSqliteDailyFlowStor
   const prior = args.historyMode === 'undo' ? args.nextSession : args.historySourceSession;
   const before = prior?.dive;
   if (!current) return global;
-  if (!before || current.id !== before.id || current.phase !== before.phase || current.limit !== before.limit) {
+  // A deep dive limit is only the length of its batch, which changes as batches follow one another.
+  if (!before || current.id !== before.id || current.phase !== before.phase ||
+    (before.phase !== 'deep' && current.limit !== before.limit)) {
     return selectDiveCurrent(store, global, rewindDiveCurrent(current, args.sourceSession?.currentNodeId), now, settings);
   }
   const undone = args.historyMode === 'undo' ? prior?.currentNodeId : null;
@@ -156,10 +158,14 @@ async function historyDisplay(store: ReturnType<typeof createSqliteDailyFlowStor
 async function restoreUndoneDiveCard(store: ReturnType<typeof createSqliteDailyFlowStore>,
   global: DailyFlowSession, before: DiveFlowCursor, nodeId: string, now: string,
   settings: DailyFlowSettings) {
-  const [row] = await store.readRows([nodeId]);
-  if (!row?.active) return null;
-  const dive = row.order_key === before.position ? before : { ...before, position: row.order_key,
-    timedResume: { key: row.order_key, after: before.timedResume?.after ?? Math.max(0, before.position - 1) } };
+  // A deep dive cursor already points at the card within its batch and does not follow the daily list.
+  let dive = before;
+  if (before.phase !== 'deep') {
+    const [row] = await store.readRows([nodeId]);
+    if (!row?.active) return null;
+    if (row.order_key !== before.position) dive = { ...before, position: row.order_key,
+      timedResume: { key: row.order_key, after: before.timedResume?.after ?? Math.max(0, before.position - 1) } };
+  }
   const session = displayDiveSession(global, { ...dive, stop: null }, nodeId, now);
   const snapshot = await store.scopedLearningSnapshot([nodeId]);
   return await isDiveCurrentReady(store, session, snapshot, now, settings) ? session : null;

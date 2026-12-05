@@ -36,20 +36,32 @@ function deepDiveReadiness(snapshot: DailyFlowLearningSnapshot, now: string, set
   const day = learningDay(now, settings);
   const time = createReviewQueueTimeInput(settings.newDayStartsAtHour, settings.newDayStartsAtHour, day.window);
   const trashed = new Set(snapshot.trashedNodeIds);
-  /** The instant a not-yet-due item becomes due, or null when deep dive does not take it today. */
-  return (id: string) => {
+  const facts = (id: string) => {
     const node = snapshot.nodesById[id];
     if (!node?.review || trashed.has(id) || !isSchedulableFsrsNode(node, snapshot.nodesById)) return null;
     const reviewed = node.review.lastReviewAt;
-    if (reviewed && time.timestamp(reviewed) >= day.start) return null;
-    const readyAt = time.reviewDueAt(node, now);
-    return readyAt >= day.end ? readyAt : null;
+    return { reviewedToday: Boolean(reviewed) && time.timestamp(reviewed!) >= day.start, readyAt: time.reviewDueAt(node, now) };
+  };
+  return {
+    /** The instant a not-yet-due item becomes due, or null when a batch does not take it today. */
+    coming(id: string) {
+      const item = facts(id);
+      return item && !item.reviewedToday && item.readyAt >= day.end ? item.readyAt : null;
+    },
+    /** The instant an item reviewed today returns for another try the same day, or null when it does not. */
+    relearn(id: string) {
+      const item = facts(id);
+      return item?.reviewedToday && item.readyAt < day.end ? item.readyAt : null;
+    }
   };
 }
 
 export function isDeepDiveItemReady(snapshot: DailyFlowLearningSnapshot, id: string, now: string,
   settings: DailyFlowSettings) {
-  return deepDiveReadiness(snapshot, now, settings)(id) !== null;
+  const readiness = deepDiveReadiness(snapshot, now, settings);
+  if (readiness.coming(id) !== null) return true;
+  const again = readiness.relearn(id);
+  return again !== null && again <= Date.parse(now);
 }
 
 export async function isDeepDiveEnabled(db: Pick<DailyFlowStore, 'readDiveTarget'>, diveId: string, now: string,
@@ -77,7 +89,7 @@ export async function readDeepDiveBatch(db: DailyFlowStore, memberIds: readonly 
     const snapshot = await db.scopedLearningSnapshot(rows.map(row => row.node_id));
     const readiness = deepDiveReadiness(snapshot, now, settings);
     const found = rows.flatMap(row => {
-      const readyAt = readiness(row.node_id);
+      const readyAt = readiness.coming(row.node_id);
       return readyAt === null ? [] : [{ id: row.node_id, due: Date.parse(row.due),
         day: resolveLearningDate(new Date(readyAt), settings.newDayStartsAtHour) }];
     });
@@ -94,21 +106,60 @@ export async function readDeepDiveBatch(db: DailyFlowStore, memberIds: readonly 
   }
 }
 
-/** Moves along the batch fixed on entry; the batch is computed only when the cursor has none yet. */
-export async function selectDeepDiveCursor(db: DailyFlowStore, dive: DiveFlowCursor, memberIds: readonly string[],
+async function readRelearnItems(db: DailyFlowStore, ids: readonly string[], now: string, settings: DailyFlowSettings) {
+  if (!ids.length) return [];
+  const readiness = deepDiveReadiness(await db.scopedLearningSnapshot([...ids]), now, settings);
+  return ids.flatMap(id => {
+    const dueAt = readiness.relearn(id);
+    return dueAt === null ? [] : [{ id, dueAt }];
+  }).sort((a, b) => a.dueAt - b.dueAt);
+}
+
+async function findReadyIndex(db: DailyFlowStore, batch: readonly string[], from: number, members: ReadonlySet<string>,
   now: string, settings: DailyFlowSettings) {
-  const batch = dive.memberIds ?? await readDeepDiveBatch(db, memberIds, now, settings);
-  const members = new Set(memberIds);
-  let current: string | null = null;
-  for (let start = dive.position; !current && start < batch.length; start += CHUNK_SIZE) {
+  for (let start = from; start < batch.length; start += CHUNK_SIZE) {
     const ids = batch.slice(start, start + CHUNK_SIZE).filter(id => members.has(id));
     if (!ids.length) continue;
     const snapshot = await db.scopedLearningSnapshot(ids);
-    current = ids.find(id => isDeepDiveItemReady(snapshot, id, now, settings)) ?? null;
+    const found = ids.find(id => isDeepDiveItemReady(snapshot, id, now, settings));
+    if (found) return batch.indexOf(found, start);
   }
+  return -1;
+}
+
+/** The next card of the batch, moving on to the following day's batch once this one is used up. */
+async function nextBatchCard(db: DailyFlowStore, dive: DiveFlowCursor, batch: string[], memberIds: readonly string[],
+  now: string, settings: DailyFlowSettings) {
+  const members = new Set(memberIds);
+  const index = await findReadyIndex(db, batch, dive.position, members, now, settings);
+  if (index >= 0) return { batch, index };
+  // A batch computed just now was empty because no coming day has anything left.
+  const following = dive.memberIds ? await readDeepDiveBatch(db, memberIds, now, settings) : [];
+  if (!following.length) return { batch, index };
+  return { batch: following, index: await findReadyIndex(db, following, 0, members, now, settings) };
+}
+
+/**
+ * Moves along the batch fixed on entry; the batch is computed only when the cursor has none or has used it up.
+ * A card graded in deep dive that is due again today is put back in front once its time arrives.
+ */
+export async function selectDeepDiveCursor(db: DailyFlowStore, dive: DiveFlowCursor, memberIds: readonly string[],
+  now: string, settings: DailyFlowSettings) {
+  const batch = dive.memberIds ?? await readDeepDiveBatch(db, memberIds, now, settings);
+  const left = dive.position ? batch[dive.position - 1] : undefined;
+  const watched = new Set([...dive.relearnIds ?? [], ...(left ? [left] : [])]);
+  const again = await readRelearnItems(db, memberIds.filter(id => watched.has(id)), now, settings);
+  const due = again.find(item => item.dueAt <= Date.parse(now));
+  let moved: { batch: string[]; index: number };
+  if (due) moved = { batch: [...batch.slice(0, dive.position), due.id, ...batch.slice(dive.position)], index: dive.position };
+  else moved = await nextBatchCard(db, dive, batch, memberIds, now, settings);
+  const current = moved.index < 0 ? null : moved.batch[moved.index]!;
+  const relearnIds = again.map(item => item.id).filter(id => id !== current);
   const hasWork = dive.hasWork || Boolean(current);
-  const next: DiveFlowCursor = { ...dive, memberIds: batch, limit: batch.length, hasWork,
-    position: current ? batch.indexOf(current) + 1 : batch.length,
-    stop: current ? null : hasWork ? 'finished' : 'empty' };
+  const next: DiveFlowCursor = { ...dive, memberIds: moved.batch, limit: moved.batch.length, hasWork,
+    position: current ? moved.index + 1 : moved.batch.length,
+    stop: current ? null : relearnIds.length ? 'waiting' : hasWork ? 'finished' : 'empty' };
+  delete next.relearnIds;
+  if (relearnIds.length) next.relearnIds = relearnIds;
   return { dive: next, current };
 }

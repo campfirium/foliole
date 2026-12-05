@@ -86,6 +86,7 @@
   "desktop.diveCheckpoint.nextReadingHelp": "Busque más contenido no leído en esta inmersión.",
   "desktop.diveCheckpoint.enterDeep": "Profundizar",
   "desktop.diveCheckpoint.enterDeepHelp": "Repase por adelantado lo próximo que vence en esta inmersión.",
+  "desktop.diveCheckpoint.deepComplete": "Profundización de hoy completada",
   "desktop.diveCheckpoint.deepActive": "Profundizando",
   "desktop.palette.move.sourcePlaceholder": "Mover “{title}” a…",
   "desktop.palette.move.selectionPlaceholder": "Mover los materiales seleccionados a…",

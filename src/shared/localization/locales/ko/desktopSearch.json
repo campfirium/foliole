@@ -86,6 +86,7 @@
   "desktop.diveCheckpoint.nextReadingHelp": "이 다이브에서 읽지 않은 더 많은 콘텐츠를 확인하세요.",
   "desktop.diveCheckpoint.enterDeep": "심화 학습",
   "desktop.diveCheckpoint.enterDeepHelp": "이 다이브에서 다음에 기한이 되는 콘텐츠를 미리 복습합니다.",
+  "desktop.diveCheckpoint.deepComplete": "오늘의 심화 학습 완료",
   "desktop.diveCheckpoint.deepActive": "심화 학습 중",
   "desktop.palette.move.sourcePlaceholder": "“{title}”을(를) 다음으로 이동…",
   "desktop.palette.move.selectionPlaceholder": "선택한 자료를 다음으로 이동…",

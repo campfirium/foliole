@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { undoShortcut } from './harness/contextualContentHistory';
 import { resetDailyFlowGeneration } from './harness/dailyFlowGeneration';
 import { expect, test } from './harness/fixtures';
 import { expectWorkspaceShell } from './harness/settings';
@@ -44,7 +45,7 @@ test('enters Deep Dive after the regular rounds and grades an item due on a comi
   await expect.poll(current).toBeNull();
   await expect(page.getByRole('heading', { name: 'Dive Clear for Now' })).toBeVisible();
 
-  const output = path.resolve('.tmp/artifacts/T935-1-3');
+  const output = path.resolve('.tmp/artifacts/T935-1-4');
   fs.mkdirSync(output, { recursive: true });
   await page.screenshot({ path: path.join(output, 'deep-checkpoint.png') });
   await enter.click();
@@ -54,16 +55,33 @@ test('enters Deep Dive after the regular rounds and grades an item due on a comi
   await expect(queue.getByRole('button', { name: 'Tomorrow item' })).toBeVisible();
   await expect(queue.getByRole('button', { name: 'Later item' })).toHaveCount(0);
   await page.screenshot({ path: path.join(output, 'deep-diving.png') });
-  await gradeGood(page);
-  await expect.poll(current).toBeNull();
-  await expect(toolbar.getByText('Deep Diving', { exact: true })).toHaveCount(0);
+  await finishDeepDiveWithOneUndo(page, current, output);
 
   const reviewed = await page.evaluate(async started => {
     const nodes = (await window.electronAPI.invoke('load_workspace_snapshot', {})).nodesById;
     return ['tomorrow-item', 'later-item'].map(id => Date.parse(nodes[id]!.review!.lastReviewAt!) >= started);
   }, startedAt);
-  expect(reviewed).toEqual([true, false]);
+  expect(reviewed).toEqual([true, true]);
 });
+
+async function finishDeepDiveWithOneUndo(page: import('@playwright/test').Page, current: () => Promise<string | null>,
+  output: string) {
+  const toolbar = page.getByRole('group', { name: 'Flow toolbar' });
+  await gradeGood(page);
+  // The next coming day is taken as soon as the batch is done; undo steps back across that boundary.
+  await expect.poll(current).toBe('later-item');
+  await page.keyboard.press(undoShortcut());
+  await expect.poll(current).toBe('tomorrow-item');
+  await expect(toolbar.getByText('Deep Diving', { exact: true })).toBeVisible();
+  await gradeGood(page);
+  await expect.poll(current).toBe('later-item');
+  await gradeGood(page);
+  await expect.poll(current).toBeNull();
+  await expect(page.getByRole('heading', { name: 'Deep Dive Complete for Today' })).toBeVisible();
+  await expect(toolbar.getByRole('button', { name: 'Deep Dive', exact: true })).toHaveCount(0);
+  await expect(toolbar.getByText('Deep Diving', { exact: true })).toHaveCount(0);
+  await page.screenshot({ path: path.join(output, 'deep-complete.png') });
+}
 
 async function gradeGood(page: import('@playwright/test').Page) {
   await page.getByRole('button', { name: /^(Show Answer|Reveal Answer)$/ }).click();
@@ -95,8 +113,12 @@ async function seedDeepCards(page: import('@playwright/test').Page) {
     const review = (offsetDays: number) => ({ due: new Date(Date.now() + offsetDays * day).toISOString(),
       lastReviewAt: new Date(Date.now() - 20 * day).toISOString(), state: 2 as const,
       stability: 20, difficulty: 5, elapsedDays: 10, scheduledDays: 20, reps: 3, lapses: 0 });
+    // Undo rebuilds a card from its review history, so the coming cards carry only a first scheduled time.
+    const unreviewed = (offsetDays: number) => ({ ...review(offsetDays), lastReviewAt: null, state: 0 as const,
+      stability: 0, difficulty: 0, elapsedDays: 0, scheduledDays: 0, reps: 0 });
     const item = (id: string, title: string, offsetDays: number) => ({ id, kind: 'item' as const, title,
-      parentNodeId: 'deep-topic', content: `${title} question`, reveal: `${title} answer`, review: review(offsetDays) });
+      parentNodeId: 'deep-topic', content: `${title} question`, reveal: `${title} answer`,
+      review: offsetDays < 0 ? review(offsetDays) : unreviewed(offsetDays) });
     await workspace.seedNodes([
       { id: 'deep-source', kind: 'folder', title: 'Deep source', content: '' },
       { id: 'deep-topic', kind: 'topic', title: 'Deep topic', parentNodeId: 'deep-source', content: '' },

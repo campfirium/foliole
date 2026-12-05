@@ -72,6 +72,7 @@
   "desktop.diveCheckpoint.nextReadingHelp": "देखें कि इस अध्ययन विषय में और अपठित सामग्री है या नहीं।",
   "desktop.diveCheckpoint.enterDeep": "गहन अध्ययन",
   "desktop.diveCheckpoint.enterDeepHelp": "इस अध्ययन विषय में आगे देय होने वाली सामग्री पहले ही दोहराएँ।",
+  "desktop.diveCheckpoint.deepComplete": "आज का गहन अध्ययन पूरा",
   "desktop.diveCheckpoint.deepActive": "गहन अध्ययन जारी",
   "desktop.reviewComplete.justNow": "अभी-अभी",
   "desktop.reviewComplete.minutes": "{count} मि.",

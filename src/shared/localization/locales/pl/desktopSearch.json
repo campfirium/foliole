@@ -86,6 +86,7 @@
   "desktop.diveCheckpoint.nextReadingHelp": "Sprawdź, czy w tym nurkowaniu nie ma więcej nieprzeczytanych treści.",
   "desktop.diveCheckpoint.enterDeep": "Zgłęb temat",
   "desktop.diveCheckpoint.enterDeepHelp": "Powtórz z wyprzedzeniem to, co w tym nurkowaniu ma najbliższy termin.",
+  "desktop.diveCheckpoint.deepComplete": "Zgłębianie na dziś ukończone",
   "desktop.diveCheckpoint.deepActive": "Trwa zgłębianie",
   "desktop.palette.move.sourcePlaceholder": "Przenieś „{title}” do…",
   "desktop.palette.move.selectionPlaceholder": "Przenieś zaznaczone materiały do…",

@@ -71,6 +71,7 @@
   "desktop.diveCheckpoint.nextReadingHelp": "查看專題裡還有沒有未讀內容。",
   "desktop.diveCheckpoint.enterDeep": "進入專精",
   "desktop.diveCheckpoint.enterDeepHelp": "提前複習這個專題接下來要到期的內容。",
+  "desktop.diveCheckpoint.deepComplete": "今日專精已完成",
   "desktop.diveCheckpoint.deepActive": "專精中",
   "desktop.reviewComplete.justNow": "剛才",
   "desktop.reviewComplete.minutes": "{count} 分鐘",

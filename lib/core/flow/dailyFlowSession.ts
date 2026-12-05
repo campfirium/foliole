@@ -12,6 +12,8 @@ export type DiveFlowCursor = DiveFlowScope & {
   mode: ReviewSessionMode;
   /** In `deep`, `memberIds` is the batch fixed on entry and `position` counts through it. */
   phase: 'initial' | 'today' | 'topics' | 'deep';
+  /** Cards graded in deep dive that are due again later the same learning day. */
+  relearnIds?: string[];
   /** Set on a checkpoint from which deep dive can be entered. */
   deepAvailable?: boolean;
   position: number;

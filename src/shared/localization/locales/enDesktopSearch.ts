@@ -119,6 +119,7 @@ export const EN_DESKTOP_SEARCH_TRANSLATIONS = {
   'desktop.diveCheckpoint.nextReadingHelp': 'Check for more unread content in this Dive.',
   'desktop.diveCheckpoint.enterDeep': 'Deep Dive',
   'desktop.diveCheckpoint.enterDeepHelp': 'Review what is coming due next in this Dive.',
+  'desktop.diveCheckpoint.deepComplete': 'Deep Dive Complete for Today',
   'desktop.diveCheckpoint.deepActive': 'Deep Diving',
   'desktop.reviewComplete.justNow': 'Just now',
   'desktop.reviewComplete.minutes': '{count} min',

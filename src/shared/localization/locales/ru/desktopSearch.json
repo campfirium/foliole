@@ -86,6 +86,7 @@
   "desktop.diveCheckpoint.nextReadingHelp": "Проверьте наличие еще непрочитанного контента в этом погружении.",
   "desktop.diveCheckpoint.enterDeep": "Углубиться",
   "desktop.diveCheckpoint.enterDeepHelp": "Повторите заранее то, что в этом погружении предстоит следующим.",
+  "desktop.diveCheckpoint.deepComplete": "Углубление на сегодня завершено",
   "desktop.diveCheckpoint.deepActive": "Идет углубление",
   "desktop.palette.move.sourcePlaceholder": "Переместить «{title}» в…",
   "desktop.palette.move.selectionPlaceholder": "Переместить выбранные материалы в…",

@@ -73,8 +73,14 @@ export async function openDiveCurrent(db: DailyFlowStore, global: DailyFlowSessi
     ? { ...scope, mode: args.mode, phase, position: 0, stop: null,
       hasWork: previous?.phase === 'topics' && previous.stop === 'finished',
       limit: phase === 'initial' ? global.cycle!.clearKey
-        : args.diveStep === 'retry' && previous ? previous.limit : global.cycle!.tailKey }
+        : args.diveStep === 'retry' && previous ? previous.limit : global.cycle!.tailKey,
+      ...(previous?.relearnIds ? { relearnIds: previous.relearnIds } : {}) }
     : rewindDiveCurrent(previous, seed?.currentNodeId);
+  if (deep) {
+    // Regular work that has appeared since the checkpoint is cleared before deep dive starts.
+    const regular = await selectDiveCurrent(db, global, { ...dive, phase: 'today' }, args.now, settings);
+    if (regular.currentNodeId) return regular;
+  }
   return selectDiveCurrent(db, global, dive, args.now, settings);
 }
 
@@ -96,11 +102,10 @@ export async function selectDiveCurrent(db: DailyFlowStore, global: DailyFlowSes
   }
   if (dive.phase === 'topics') {
     const { order, current } = await findNextDiveUnread(db, memberIds, dive.memberIds ?? [], dive.position);
-    return displayDiveSession(global, {
-      ...dive, memberIds: order, position: current ? order.indexOf(current) + 1 : order.length,
+    const moved: DiveFlowCursor = { ...dive, memberIds: order, position: current ? order.indexOf(current) + 1 : order.length,
       limit: order.length, hasWork: dive.hasWork || Boolean(current),
-      stop: current ? null : dive.hasWork ? 'finished' : 'empty'
-    }, current, current ? now : null);
+      stop: current ? null : dive.hasWork ? 'finished' : 'empty' };
+    return displayDiveSession(global, await withDeepEntry(db, moved, now, settings), current, current ? now : null);
   }
   const members = new Set(memberIds);
   // A due or newly admitted entry is taken out of order and leaves this position unchanged.
@@ -140,11 +145,12 @@ export async function selectDiveCurrent(db: DailyFlowStore, global: DailyFlowSes
   return displayDiveSession(global, await withDeepEntry(db, next, now, settings), row?.node_id ?? null, row ? now : null);
 }
 
-// Deep dive is offered once the regular rounds are clear, and again after each batch.
+// Deep dive is offered once the regular or reading rounds are clear, and while a same-day retry is still to come.
 async function withDeepEntry(db: DailyFlowStore, dive: DiveFlowCursor, now: string, settings: DailyFlowSettings) {
   const next = { ...dive };
   delete next.deepAvailable;
-  if (next.stop && (next.phase === 'today' || next.phase === 'deep') && next.mode !== 'reading-only' &&
+  const offered = next.phase === 'today' || next.phase === 'topics' || (next.phase === 'deep' && next.stop === 'waiting');
+  if (next.stop && offered && next.mode !== 'reading-only' &&
     await isDeepDiveEnabled(db, next.id, now, settings)) next.deepAvailable = true;
   return next;
 }

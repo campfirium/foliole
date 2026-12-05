@@ -18,6 +18,7 @@ export function useDiveFlowCheckpointTitle(dive?: DiveFlowCursor) {
   if (dive.phase === 'initial') return t('desktop.diveCheckpoint.queueClear');
   if (dive.phase === 'topics') return t(dive.stop === 'finished'
     ? 'desktop.diveCheckpoint.readingComplete' : 'desktop.diveCheckpoint.noUnread');
+  if (dive.phase === 'deep' && dive.stop !== 'waiting') return t('desktop.diveCheckpoint.deepComplete');
   return t('desktop.diveCheckpoint.clearForNow');
 }
 

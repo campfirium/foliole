@@ -86,6 +86,7 @@
   "desktop.diveCheckpoint.nextReadingHelp": "Controlla se sono presenti altri contenuti non letti in questa Immersione.",
   "desktop.diveCheckpoint.enterDeep": "Approfondisci",
   "desktop.diveCheckpoint.enterDeepHelp": "Ripassa in anticipo le prossime scadenze di questa Immersione.",
+  "desktop.diveCheckpoint.deepComplete": "Approfondimento di oggi completato",
   "desktop.diveCheckpoint.deepActive": "Approfondimento in corso",
   "desktop.palette.move.sourcePlaceholder": "Sposta “{title}” in…",
   "desktop.palette.move.selectionPlaceholder": "Sposta i materiali selezionati in…",

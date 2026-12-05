@@ -86,6 +86,7 @@
   "desktop.diveCheckpoint.nextReadingHelp": "この Dive でさらに未読のコンテンツがないか確認してください。",
   "desktop.diveCheckpoint.enterDeep": "深掘りする",
   "desktop.diveCheckpoint.enterDeepHelp": "この Dive で次に期限を迎える内容を先に復習します。",
+  "desktop.diveCheckpoint.deepComplete": "今日の深掘りは完了",
   "desktop.diveCheckpoint.deepActive": "深掘り中",
   "desktop.palette.move.sourcePlaceholder": "「{title}」の移動先…",
   "desktop.palette.move.selectionPlaceholder": "選択した資料の移動先…",
