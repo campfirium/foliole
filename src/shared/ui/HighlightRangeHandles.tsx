@@ -29,8 +29,6 @@ interface HandlePosition {
 type HighlightRange = { from: number; to: number };
 
 function resolveHandlePosition(editor: EditorAdapter, position: number, side: 'from' | 'to'): HandlePosition | null {
-  // A rendered table has no editor caret geometry, so a handle there would point and drag to the wrong place.
-  if (editor.isPositionInRenderedTable?.(position)) return null;
   const rect = editor.getPositionClientRect?.(position);
   if (!rect) {
     return null;

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resolveCompanionSelectionCommandPayload } from '../../../companion/companionSelectionCommandPayload';
 import { APP_SETTINGS_STORAGE_KEYS } from '../../../shared/config/appSettings';
@@ -50,6 +50,20 @@ function select(start: [number, string], end: [number, string] = start) {
   window.getSelection()!.setBaseAndExtent(from.node, from.offset, to.node, to.offset + end[1].length);
 }
 
+// One line per cell, ten pixels per character.
+function mockCharacterRects() {
+  Range.prototype.getClientRects = function getClientRects(this: Range) {
+    const row = this.startContainer.parentElement!.closest('.cm-md-table-cell')!;
+    const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+    let before = 0;
+    for (let node = walker.nextNode(); node && node !== this.startContainer; node = walker.nextNode()) {
+      before += (node as Text).length;
+    }
+    const left = (before + this.startOffset) * 10;
+    return [new DOMRect(left, 0, (this.endOffset - this.startOffset) * 10, 20)] as unknown as DOMRectList;
+  };
+}
+
 const entryRange = (payload: ReturnType<typeof getSelectionCommandPayload>) => payload?.entries[0]?.range;
 
 describe('selecting text inside a rendered table', () => {
@@ -89,16 +103,44 @@ describe('selecting text inside a rendered table', () => {
     expect([...host.querySelectorAll('.cm-md-table-cell .cm-md-highlight')].map((node) => node.textContent)).toEqual(['Alpha']);
   });
 
-  it('resolves a tap on a table highlight to a position inside it', () => {
-    const from = CONTENT.indexOf('engine');
-    adapter.setTextAnchorDecorations([{ from, kind: 'highlight', to: from + 6 }]);
-    const highlight = host.querySelector('.cm-md-table-cell .cm-md-highlight')!;
-    document.elementFromPoint = () => highlight;
+});
 
-    expect(adapter.getDocumentPositionAtClientPoint(1, 1)).toBe(from);
-    expect(adapter.isPositionInRenderedTable(from)).toBe(true);
-    expect(adapter.isPositionInRenderedTable(CONTENT.indexOf('Outro'))).toBe(false);
-    delete (document as { elementFromPoint?: unknown }).elementFromPoint;
+describe('adjusting a range inside a rendered table', () => {
+  it('places a touch at the character under it and draws handles there', () => {
+    const from = CONTENT.indexOf('engine');
+    mockCharacterRects();
+    const cell = host.querySelectorAll('.cm-md-table-cell')[2]!;
+    cell.getBoundingClientRect = () => new DOMRect(0, 0, 200, 20);
+
+    // "Alpha engine" in 10px characters: the left half of the eighth character, then its right half.
+    expect(adapter.getDocumentPositionAtClientPoint(72, 10)).toBe(from + 1);
+    expect(adapter.getDocumentPositionAtClientPoint(78, 10)).toBe(from + 2);
+    // Past the text but still inside the cell stays at the end of the cell.
+    expect(adapter.getDocumentPositionAtClientPoint(190, 10)).toBe(from + 6);
+    expect(adapter.getPositionClientRect(from)?.left).toBe(60);
+  });
+
+  it('lets a handle move within one cell or ordinary text only', () => {
+    const from = CONTENT.indexOf('engine');
+
+    expect(adapter.canSelectSourceRange({ from: from - 6, to: from + 6 })).toBe(true);
+    expect(adapter.canSelectSourceRange({ from, to: CONTENT.indexOf('pending') + 3 })).toBe(false);
+    expect(adapter.canSelectSourceRange({ from: 0, to: from + 6 })).toBe(false);
+    expect(adapter.canSelectSourceRange({ from: 0, to: CONTENT.length })).toBe(true);
+  });
+
+  it('paints the phone reading selection inside the table and clears it', () => {
+    const registry = new Map<string, Range[]>();
+    vi.stubGlobal('CSS', { highlights: registry });
+    vi.stubGlobal('Highlight', class extends Array<Range> {});
+    const from = CONTENT.indexOf('engine');
+
+    adapter.setReadingSelection({ from, to: from + 6 });
+    expect(registry.get('foliole-reading-selection')?.map(String)).toEqual(['engine']);
+
+    adapter.setReadingSelection(null);
+    expect(registry.size).toBe(0);
+    vi.unstubAllGlobals();
   });
 
   it('keeps the table selection when the editor updates while its toolbar is open', () => {

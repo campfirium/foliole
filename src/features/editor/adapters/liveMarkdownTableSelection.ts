@@ -53,14 +53,3 @@ export function resolveRenderedTableSelection(root: Element): RenderedTableSelec
   const to = resolveSourcePosition(root, last.node, last.to);
   return from === null || to === null || from >= to ? 'unmappable' : { from, to };
 }
-
-export function resolveRenderedTablePositionAtPoint(root: Element, clientX: number, clientY: number) {
-  const target = root.ownerDocument.elementFromPoint?.(clientX, clientY);
-  const mapped = target ? closestWithin(root, target, `[${MARKDOWN_TABLE_SOURCE_FROM_ATTRIBUTE}]`) : null;
-  return mapped ? Number(mapped.getAttribute(MARKDOWN_TABLE_SOURCE_FROM_ATTRIBUTE)) : null;
-}
-
-export function isPositionInRenderedTable(root: Element, position: number) {
-  return [...root.querySelectorAll<HTMLElement>('.cm-md-table-widget')].some((table) =>
-    position >= Number(table.dataset.mdTableFrom) && position <= Number(table.dataset.mdTableTo));
-}

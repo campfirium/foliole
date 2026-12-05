@@ -33,6 +33,11 @@ function moveBoundary(base: Range, side: 'from' | 'to', position: number): Range
     : { from: base.from, to: Math.max(position, base.from + 1) };
 }
 
+function moveAllowedBoundary(editor: NonNullable<Args['editor']>, base: Range, side: 'from' | 'to', position: number) {
+  const range = moveBoundary(base, side, position);
+  return editor.canSelectSourceRange?.(range) === false ? null : range;
+}
+
 function trackPointerMove(pointerId: number, updateRange: (x: number, y: number) => void,
   edgeScroll: ReturnType<typeof createHighlightRangeEdgeScroll> | null) {
   return (pointer: PointerEvent) => {
@@ -75,8 +80,8 @@ function trackRangeDrag(args: Args & {
   };
   const updateRange = (x: number, y: number) => {
     const position = editor.getDocumentPositionAtClientPoint?.(x, y);
-    if (position == null) return;
-    draft = moveBoundary(base, side, position);
+    draft = (position == null ? null : moveAllowedBoundary(editor, base, side, position)) ?? draft;
+    if (!draft) return;
     window.getSelection()?.removeAllRanges();
     args.setDraftRange(draft);
     preview(draft);

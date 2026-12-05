@@ -11,7 +11,9 @@ import { restoreEditorSelection, revealEditorSelection, revealEditorSelectionCen
 import { toEditorPrimarySelection, toEditorSelectionRanges } from './codeMirrorSelectionRanges';
 import { READING_VIEWPORT_RATIO, resolvePrimaryVisiblePosition } from './codeMirrorVisiblePosition';
 import type { EditorRevealOptions, EditorScrollMetrics, EditorSelection } from './EditorAdapter';
-import { isPositionInRenderedTable, resolveRenderedTablePositionAtPoint, resolveRenderedTableSelection } from './liveMarkdownTableSelection';
+import { canSelectSourceRange, isPositionInRenderedTable, resolveRenderedTableCaretRect,
+  resolveRenderedTablePositionAtPoint } from './liveMarkdownTableGeometry';
+import { resolveRenderedTableSelection } from './liveMarkdownTableSelection';
 
 export abstract class CodeMirrorEditorNavigation {
   protected abstract view: EditorView;
@@ -22,12 +24,16 @@ export abstract class CodeMirrorEditorNavigation {
       this.view.posAtCoords({ x: clientX, y: clientY }, false);
   }
   getRenderedTableSelection() { return resolveRenderedTableSelection(this.view.contentDOM); }
-  isPositionInRenderedTable(position: number) { return isPositionInRenderedTable(this.view.contentDOM, position); }
+  canSelectSourceRange(range: EditorSelection) { return canSelectSourceRange(this.view.contentDOM, range); }
   getDocumentPositionAtDomPoint(node: Node, offset: number) {
     return this.view.contentDOM.contains(node) ? this.view.posAtDOM(node, offset) : null;
   }
   getPrimaryVisiblePosition() { return resolvePrimaryVisiblePosition(this.view); }
-  getPositionClientRect(position: number) { return resolvePositionClientRect(this.view, this.clampPosition(position)); }
+  getPositionClientRect(position: number) {
+    return isPositionInRenderedTable(this.view.contentDOM, position)
+      ? resolveRenderedTableCaretRect(this.view.contentDOM, position)
+      : resolvePositionClientRect(this.view, this.clampPosition(position));
+  }
   getPositionViewportTop(position: number) {
     return resolvePositionViewportTop(this.view, this.clampPosition(position))?.viewportTop ?? null;
   }
