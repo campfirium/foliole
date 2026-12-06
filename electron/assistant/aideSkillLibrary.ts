@@ -33,8 +33,8 @@ export function isAideSkillName(name: string) {
   return name.length <= MAX_NAME_LENGTH && NAME_PATTERN.test(name) && !WINDOWS_RESERVED_NAME.test(name);
 }
 
-export async function loadAideSkillCatalog(root: string): Promise<AideSkillCatalog> {
-  const names = (await fs.readdir(root).catch(() => [])).filter(isAideSkillName).sort();
+export async function loadAideSkillCatalog(root: string, disabled: ReadonlySet<string> = new Set()): Promise<AideSkillCatalog> {
+  const names = (await fs.readdir(root).catch(() => [])).filter((name) => isAideSkillName(name) && !disabled.has(name)).sort();
   const skills: AideSkillSummary[] = [];
   for (const name of names) {
     if (skills.length >= MAX_CATALOG_SKILLS) break;

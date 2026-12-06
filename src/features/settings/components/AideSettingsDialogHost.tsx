@@ -1,4 +1,4 @@
-import { ListPlus, MessagesSquare, ShieldCheck } from 'lucide-react';
+import { BookText, ListPlus, MessagesSquare, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { useTranslation } from '../../../shared/localization/LocalizationProvider';
@@ -20,6 +20,7 @@ import { subscribeAideSettingsDialogOpen } from '../model/aideSettingsDialogRequ
 import { AideSettingsContextPane } from './AideSettingsContextPane';
 import { AideSettingsPaneFrame } from './AideSettingsPaneFrame';
 import { AideSettingsPermissionsPane } from './AideSettingsPermissionsPane';
+import { AideSettingsSkillsPane } from './AideSettingsSkillsPane';
 import { SettingsAideCustomInstructionsSection } from './sections/SettingsAideCustomInstructionsSection';
 import { SettingsAideStorageSection } from './sections/SettingsAideStorageSection';
 import { SettingsModelsSection } from './sections/SettingsModelsSection';
@@ -55,11 +56,15 @@ export function AideSettingsDialogHost() {
               <SettingsNavigationItem current={pane === 'permissions' ? 'page' : undefined} icon={ShieldCheck} onClick={() => setPane('permissions')}>
                 {t('settings.aideDialog.permissions.nav')}
               </SettingsNavigationItem>
+              <SettingsNavigationItem current={pane === 'skills' ? 'page' : undefined} icon={BookText} onClick={() => setPane('skills')}>
+                {t('settings.aideDialog.skills.nav')}
+              </SettingsNavigationItem>
             </SettingsNavigationGroup>
           </SettingsNavigation>
           <div className={settingsDialogPane}>
             {pane === 'context' ? <AideSettingsContextPane /> : null}
             {pane === 'permissions' ? <AideSettingsPermissionsPane /> : null}
+            {pane === 'skills' ? <AideSettingsSkillsPane /> : null}
             {pane === 'models' ? <AideSettingsModelsPane /> : null}
           </div>
         </AppDialogContent>
@@ -68,7 +73,7 @@ export function AideSettingsDialogHost() {
   );
 }
 
-type AideSettingsPane = 'context' | 'models' | 'permissions';
+type AideSettingsPane = 'context' | 'models' | 'permissions' | 'skills';
 
 function AideSettingsModelsPane() {
   const t = useTranslation();

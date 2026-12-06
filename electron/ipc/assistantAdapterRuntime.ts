@@ -4,6 +4,7 @@ import { app, shell } from 'electron';
 
 import { resolveFolioleAppVersion } from '../appVersion.js';
 import { loadAideSkillCatalog } from '../assistant/aideSkillLibrary.js';
+import { loadDisabledAideSkills } from '../assistant/aideSkillManagement.js';
 import { CodexAppServerAdapter } from '../assistant/codexAppServerAdapter.js';
 import {
   ensureFolioleAideAgentsFile,
@@ -11,6 +12,7 @@ import {
   resolveFolioleAideRuntimePaths
 } from '../assistant/folioleAideRuntime.js';
 import { OpenAiCompatibleAdapter } from '../assistant/openAiCompatibleAdapter.js';
+import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 
 import { resolveAssistantLauncherEnv } from './assistantLauncherEnvironment.js';
 import { clearUnsavedAssistantThreads } from './assistantUnsavedThreads.js';
@@ -44,7 +46,12 @@ export async function loadAssistantSkillCatalog() {
   } catch {
     // The reply can still run; a folder that cannot be prepared simply yields no skills.
   }
-  return loadAideSkillCatalog(runtimePaths.skillsRoot);
+  const disabled = await runWithDatabaseConnectionOwner(loadDisabledAideSkills).catch(() => new Set<string>());
+  return loadAideSkillCatalog(runtimePaths.skillsRoot, disabled);
+}
+
+export function resolveAssistantSkillsRoot() {
+  return resolveAssistantRuntimePaths(app.getPath('userData'), process.env).skillsRoot;
 }
 
 export function getAssistantByokAdapter() {

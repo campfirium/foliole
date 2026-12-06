@@ -43,6 +43,7 @@ import { handleAssistantLocalHistoryCommand } from './assistantLocalHistoryComma
 import { handleAssistantModelCommand } from './assistantModelCommands.js';
 import { readAssistantSendCommandInput } from './assistantSendCommandInput.js';
 import { sendAssistantTurn } from './assistantSendTurn.js';
+import { handleAssistantSkillCommand } from './assistantSkillCommands.js';
 import { handleAssistantStorageCommand } from './assistantStorageCommands.js';
 import { prepareAssistantThreadContinuation } from './assistantThreadContinuation.js';
 import { finishAssistantTurn } from './assistantTurnResult.js';
@@ -57,6 +58,8 @@ export async function handleAssistantCommand(
   if (command === NATIVE_COMMANDS.assistantGetStatus) return getAssistantStatus();
   const modelCommand = handleAssistantModelCommand(command, args);
   if (modelCommand) return modelCommand;
+  const skillCommand = handleAssistantSkillCommand(command, args);
+  if (skillCommand) return skillCommand;
   if (command === NATIVE_COMMANDS.assistantLoadByokSettings) {
     return runWithDatabaseConnectionOwner(loadFolioleAideByokSettings);
   }

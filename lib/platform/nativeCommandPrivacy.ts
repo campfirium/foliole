@@ -14,6 +14,7 @@ const SENSITIVE_NATIVE_COMMAND_ARGS = new Set<string>([
   NATIVE_COMMANDS.assistantSaveModelDraft,
   NATIVE_COMMANDS.assistantTestModel,
   NATIVE_COMMANDS.assistantSaveCustomInstructions,
+  NATIVE_COMMANDS.assistantManageSkill,
   NATIVE_COMMANDS.connectFoliolePublishSettings,
   NATIVE_COMMANDS.saveEditorOperationHistory,
   NATIVE_COMMANDS.saveSystemEntryDisplayNames,
