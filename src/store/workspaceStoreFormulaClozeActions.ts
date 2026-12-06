@@ -5,6 +5,7 @@ import {
   type FormulaClozeSourcePayload
 } from '../features/formula-cloze/model/formulaCloze';
 import { deriveNodeTitleForCloze } from '../features/nodes/model/deriveNodeTitle';
+import { getDemoRuntimeNowIso } from '../shared/platform/runtime/demoRuntime';
 import type { WorkspaceNodeMutationPatchResult } from '../shared/platform/workspaceRuntimeTypes';
 import { canCreateSelectionAnnotation } from '../shared/selectionAnnotationEligibility';
 import { canSaveNodeText } from '../shared/ui/nodeTextSaveBudget';
@@ -162,7 +163,7 @@ export function createFormulaClozeNodeAction(
     const normalized = normalizeFormulaCreateInput(payload, sourcePayload);
     if (!normalized) return null;
     const { normalizedPayload, normalizedSourcePayload } = normalized;
-    const timestamp = new Date().toISOString();
+    const timestamp = getDemoRuntimeNowIso();
     let createdNode: WorkspaceNode | null = null;
     let nextNodeOrder: string[] | null = null;
 

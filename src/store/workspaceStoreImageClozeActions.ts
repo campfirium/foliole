@@ -2,6 +2,7 @@ import { pushEditorOperationEntry } from '../features/editor/model/editorOperati
 import type { ImageClozeDraftRegion, ImageClozeSourcePayload } from '../features/image-cloze/model/imageCloze';
 import { imageClozeNodeFields } from '../features/image-cloze/model/imageClozeDraft';
 import { deriveNodeTitleForCloze } from '../features/nodes/model/deriveNodeTitle';
+import { getDemoRuntimeNowIso } from '../shared/platform/runtime/demoRuntime';
 import type { WorkspaceNodeMutationPatchResult } from '../shared/platform/workspaceRuntimeTypes';
 import { canCreateSelectionAnnotation } from '../shared/selectionAnnotationEligibility';
 import { canSaveNodeText } from '../shared/ui/nodeTextSaveBudget';
@@ -179,7 +180,7 @@ export function createImageClozeNodesAction(
 
     if (normalizedRegions.length === 0 || normalizedSourcePayload.revealContent.length === 0) return [];
 
-    const timestamp = new Date().toISOString();
+    const timestamp = getDemoRuntimeNowIso();
     const createdNodes: WorkspaceNode[] = [];
     let updatedParentNode: WorkspaceNode | null = null;
     let nextNodeOrder: string[] | null = null;

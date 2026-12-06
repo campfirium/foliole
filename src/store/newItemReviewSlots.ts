@@ -35,22 +35,26 @@ export function createNewItemReviewProfiles(args: {
 }) {
   return allocateNewItemReviewDueDates({
     batchSize: args.batchSize,
-    latestFirstStudyDate: resolveStateLatestStudyDate(args.parentNodeId, args.state, args.now),
+    latestFirstStudyDate: resolveStateLatestStudyDate({ parentNodeId: args.parentNodeId, state: args.state,
+      now: args.now, targets: getDiveTargets(),
+      newDayStartsAtHour: getCurrentReviewSchedulerSettings().newDayStartsAtHour }),
     nodes: Object.values(args.state.nodesById),
     now: args.now
   }).map((due) => createInitialNewItemReviewProfile(due));
 }
 
-function resolveStateLatestStudyDate(parentNodeId: string | null, state: NewItemSlotState, now: string) {
+export function resolveStateLatestStudyDate({ parentNodeId, state, now, targets, newDayStartsAtHour }: {
+  parentNodeId: string | null;
+  state: NewItemSlotState;
+  now: string;
+  targets: ReturnType<typeof getDiveTargets>;
+  newDayStartsAtHour: number;
+}) {
   const nodesById = state.nodesById as Record<string, DiveMembershipNode | undefined>;
-  const dives = [...getDiveTargets()].flatMap(([diveId, target]) => {
+  const dives = [...targets].flatMap(([diveId, target]) => {
     const dive = state.trashedNodeIds?.includes(diveId) ? null : readDiveNode(nodesById[diveId]);
     return dive ? [{ directSourceIds: dive.directSourceIds, target }] : [];
   });
   if (!dives.length) return null;
-  return resolveLatestFirstStudyDate({
-    parentNodeId, dives, now,
-    newDayStartsAtHour: getCurrentReviewSchedulerSettings().newDayStartsAtHour,
-    readNode: (id) => nodesById[id]
-  });
+  return resolveLatestFirstStudyDate({ parentNodeId, dives, now, newDayStartsAtHour, readNode: (id) => nodesById[id] });
 }

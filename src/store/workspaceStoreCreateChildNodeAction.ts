@@ -1,4 +1,5 @@
 import type { NodeKind } from '../../lib/core/nodes/nodeKind';
+import { getDemoRuntimeNowIso } from '../shared/platform/runtime/demoRuntime';
 import type { WorkspaceNodeMutationPatchResult } from '../shared/platform/workspaceRuntimeTypes';
 import { canSaveNodeText } from '../shared/ui/nodeTextSaveBudget';
 
@@ -71,7 +72,7 @@ export function createChildNodeAction(
   return async (parentNodeId, content = '', kind: NodeKind = 'topic', options) => {
     await drainPendingNodeContentRuntimePersists();
     const nodeId = `node-${crypto.randomUUID()}`;
-    const timestamp = new Date().toISOString();
+    const timestamp = getDemoRuntimeNowIso();
     let createdNode: NodeSnapshot | null = null;
     let nextNodeOrder: string[] | null = null;
     let localPatch: Partial<WorkspaceState> | null = null;

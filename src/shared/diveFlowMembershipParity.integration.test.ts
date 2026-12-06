@@ -1,12 +1,18 @@
 // @vitest-environment node
 import { afterEach, expect, it } from 'vitest';
 
-import { addNode, setup } from '../../electron/database/diveDailyFlow.testSupport';
+import { addNode, now, setup } from '../../electron/database/diveDailyFlow.testSupport';
+import { deepLibrary, deepSettings } from '../../electron/database/diveDeepFlow.testSupport';
 import { closeLibraries } from '../../electron/database/syncLibrary.testSupport';
+import { loadDailyFlowLearningSnapshot } from '../../lib/core/flow/dailyFlowLearningSnapshot';
+import { createSqliteDailyFlowStore } from '../../lib/core/flow/dailyFlowSqliteStore';
+import { readDeepDiveBatch } from '../../lib/core/flow/deepDiveFlow';
 import { readDiveFlowMembers } from '../../lib/core/flow/diveFlowMembership';
 import { DIVE_NODE_FILTER } from '../../lib/core/nodes/dive';
+import type { DbPort } from '../../lib/core/sync/dbPort';
 
 import { resolveDiveFlowMemberIds } from './diveMembership';
+import { createBrowserDailyFlowStore, type BrowserFlowWorkspace } from './platform/runtime/browserDailyFlowStore';
 
 afterEach(closeLibraries);
 
@@ -38,4 +44,23 @@ it('counts the same Dive members from a browser workspace as from the stored lib
   const stored = await readDiveFlowMembers(peer.port, id);
   expect(stored).toEqual(['a', 'card', 'deep', 'nested']);
   expect(resolveDiveFlowMemberIds(snapshot, { id, title: 'Test Dive', directSourceIds: sources })).toEqual(stored);
+});
+
+it('takes the same deep dive batch from a browser workspace as from the stored library', async () => {
+  const library = await deepLibrary();
+  const stored = createSqliteDailyFlowStore(library.peer.port, {
+    learningSnapshot: (db: DbPort, ids?: readonly string[]) => loadDailyFlowLearningSnapshot(db, 'desktop', ids)
+  } as unknown as Parameters<typeof createSqliteDailyFlowStore>[1]);
+  const all = await library.facts();
+  const workspace = { ...all, diveTargets: {} } as unknown as BrowserFlowWorkspace;
+  const browser = createBrowserDailyFlowStore(() => workspace, () => undefined);
+  const members = await readDiveFlowMembers(library.peer.port, library.dive.id);
+  const settings = deepSettings(library.peer.file);
+  const range = { from: '2026-10-29T00:00:00.000Z', reviewedBefore: now };
+
+  expect(await browser.readDeepDiveDue!(members, range)).toEqual(
+    (await stored.readDeepDiveDue!(members, range)).map(row => ({ ...row })));
+  const batch = await readDeepDiveBatch(stored, members, now, settings);
+  expect(batch.length).toBeGreaterThan(0);
+  expect(await readDeepDiveBatch(browser, members, now, settings)).toEqual(batch);
 });

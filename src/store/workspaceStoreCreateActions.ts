@@ -2,6 +2,7 @@ import { pushEditorOperationEntry } from '../features/editor/model/editorOperati
 import {
   deriveNodeTitleFromContent
 } from '../features/nodes/model/deriveNodeTitle';
+import { getDemoRuntimeNowIso } from '../shared/platform/runtime/demoRuntime';
 import type { WorkspaceNodeMutationPatchResult } from '../shared/platform/workspaceRuntimeTypes';
 import { canCreateSelectionAnnotation } from '../shared/selectionAnnotationEligibility';
 import { canSaveNodeText } from '../shared/ui/nodeTextSaveBudget';
@@ -187,7 +188,7 @@ export function createQAFromSelectionAction(
       return null;
     }
 
-    const childNodeId = `node-${crypto.randomUUID()}`, timestamp = new Date().toISOString();
+    const childNodeId = `node-${crypto.randomUUID()}`, timestamp = getDemoRuntimeNowIso();
     let createdNode: WorkspaceState['nodesById'][string] | null = null;
     let nextNodeOrder: string[] | null = null;
 

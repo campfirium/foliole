@@ -17,6 +17,8 @@ import { createInitialWorkspaceState, useWorkspaceStore as store } from './works
 const now = '2026-10-28T08:00:00.000Z';
 const scope = { id: 'dive', topicIds: ['source', 'child'] };
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(now));
   installWorkspaceBrowserCommit(null);
   installBrowserDailyFlowRuntime(null);
   localStorage.clear();
@@ -36,6 +38,7 @@ const clock = (getNowIso: DemoRuntimeController['getNowIso']): DemoRuntimeContro
   importMarkdown: async () => ({ ignoredCount: 0, importedTopicCount: 0 }), subscribe: () => () => undefined
 });
 afterEach(() => {
+  vi.useRealTimers();
   installDemoRuntimeController(clock(realNow => realNow.toISOString()));
   installWorkspaceBrowserCommit(null);
   installBrowserDailyFlowRuntime(null);
@@ -126,4 +129,61 @@ it('serves views that prepare the same day at once', async () => {
   const read = () => loadDailyFlowViewRuntime({ now, mode: 'recommended', includeEntries: true }, session, store.getState().nodesById);
   const views = await Promise.all([read(), read()]);
   expect(views.map(entry => entry.view.status)).toEqual(['ready', 'ready']);
+});
+
+// Visitors make their own cards by cloze, so these go through the same creation action the editor uses.
+async function cloze(id: string, at = now) {
+  vi.setSystemTime(new Date(at));
+  return (await store.getState().createQANodeFromSelection('child', `Prompt ${id}`, `Answer ${id}`, id))!;
+}
+const deepStep = (at = now) => store.getState().startReviewSession(at, { dive: scope, diveStep: 'deep' });
+// The first checkpoint closes the opening round; deep dive is offered once the day's rounds are clear.
+async function clearRegularRounds() {
+  await readToCheckpoint(now);
+  await store.getState().startReviewSession(now, { dive: scope, diveStep: 'continue' });
+}
+
+it('reviews cards made before the date is set early, and keeps the grade across a reload', async () => {
+  const card = await cloze('early');
+  const due = store.getState().nodesById[card]!.review!.due;
+  expect(Date.parse(due)).toBeGreaterThan(Date.parse(now));
+  await getDiveRepository()!.saveTarget!('dive', exam);
+  await clearRegularRounds();
+  expect(store.getState().reviewSession.dive).toMatchObject({ deepAvailable: true });
+  expect(await deepStep()).toBe(true);
+  expect(store.getState().reviewSession).toMatchObject({ currentNodeId: card, dive: { phase: 'deep' } });
+  store.getState().revealReviewAnswer();
+  expect(await store.getState().gradeReviewCard(3, now)).toBe(true);
+  expect(store.getState().reviewSession.dive).toMatchObject({ phase: 'deep', stop: 'finished' });
+  installBrowserWorkspace(store, localStorage);
+  expect(store.getState().nodesById[card]!.review).toMatchObject({ reps: 1, lastReviewAt: now });
+});
+
+it('serves a card made after the date is set in the regular rounds the same day', async () => {
+  await getDiveRepository()!.saveTarget!('dive', exam);
+  await store.getState().startReviewSession(now);
+  await store.getState().startReviewSession(now, { dive: scope });
+  const card = await cloze('capped');
+  expect(Date.parse(store.getState().nodesById[card]!.review!.due)).toBeLessThanOrEqual(Date.parse(now));
+  const served: string[] = [];
+  for (let step = 0; step < 8; step += 1) {
+    const session = store.getState().reviewSession;
+    if (session.dive?.stop === 'finished' && !served.includes(card)) {
+      await store.getState().startReviewSession(now, { dive: scope, diveStep: 'continue' });
+    }
+    const id = store.getState().reviewSession.currentNodeId;
+    if (!id) continue;
+    served.push(id);
+    if (id !== card) await store.getState().readReviewTopic(now);
+    else { store.getState().revealReviewAnswer(); await store.getState().gradeReviewCard(3, now); }
+  }
+  expect(served).toContain(card);
+  expect(store.getState().nodesById[card]!.review!.reps).toBe(1);
+});
+
+it('ends deep dive at once when the Dive has no cards', async () => {
+  await getDiveRepository()!.saveTarget!('dive', exam);
+  await clearRegularRounds();
+  expect(await deepStep()).toBe(true);
+  expect(store.getState().reviewSession).toMatchObject({ currentNodeId: null, dive: { phase: 'deep', stop: 'empty' } });
 });

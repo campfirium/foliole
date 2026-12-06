@@ -1,5 +1,6 @@
 import { toCycleRow, type CycleStoredRow } from '../../../../lib/core/flow/cycleFlowTypes';
 import { cycleStateToSave, type DailyFlowStore } from '../../../../lib/core/flow/dailyFlowStore';
+import type { DeepDiveDueRange } from '../../../../lib/core/flow/deepDiveFlow';
 import { readDiveNode } from '../../../../lib/core/nodes/dive';
 import type { WorkspaceState } from '../../../store/workspaceStoreTypes';
 import { resolveDiveFlowMemberIds } from '../../diveMembership';
@@ -14,6 +15,22 @@ export type BrowserFlowWorkspace = Pick<WorkspaceState, 'nodesById' | 'nodeOrder
 function readBrowserDiveMembers(state: BrowserFlowWorkspace, id: string) {
   const dive = state.trashedNodeIds.includes(id) ? null : readDiveNode(state.nodesById[id]);
   return dive ? resolveDiveFlowMemberIds(state, dive) : [];
+}
+
+/** The browser reading of `readDeepDiveDueRows`: members' stored due times, in due order. */
+function readBrowserDeepDiveDue(state: BrowserFlowWorkspace, memberIds: readonly string[], range: DeepDiveDueRange) {
+  const from = Date.parse(range.from);
+  const before = range.before ? Date.parse(range.before) : Infinity;
+  const reviewedBefore = Date.parse(range.reviewedBefore);
+  const rows = memberIds.flatMap(id => {
+    const review = state.nodesById[id]?.review;
+    if (!review) return [];
+    const due = Date.parse(review.due);
+    const eligible = due >= from && due < before &&
+      (!review.lastReviewAt || Date.parse(review.lastReviewAt) < reviewedBefore);
+    return eligible ? [{ node_id: id, due: review.due }] : [];
+  }).sort((a, b) => Date.parse(a.due) - Date.parse(b.due) || (a.node_id < b.node_id ? -1 : 1));
+  return rows.slice(0, range.limit);
 }
 
 export function createBrowserDailyFlowStore(get: () => BrowserFlowWorkspace,
@@ -34,6 +51,7 @@ export function createBrowserDailyFlowStore(get: () => BrowserFlowWorkspace,
     readState: async () => structuredClone(flow().state),
     readDiveMembers: async id => readBrowserDiveMembers(get(), id),
     readDiveTarget: async id => get().diveTargets?.[id] ?? null,
+    readDeepDiveDue: async (ids, range) => readBrowserDeepDiveDue(get(), ids, range),
     readRows: async ids => flow().rows.filter(row => !ids || ids.includes(row.node_id)).sort((a, b) => a.order_key - b.order_key).map(toCycleRow),
     scanRows: async (after, through, count, filter, nodeIds) => stored().filter(row => row.active && row.order_key > after && row.order_key <= through &&
       (!nodeIds || nodeIds.includes(row.node_id)) &&

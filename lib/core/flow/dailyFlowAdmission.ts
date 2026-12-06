@@ -3,15 +3,11 @@ import { readNewItemLatestStudyDateFromPort } from '../database/newItemDiveCap.j
 import { resolveLearningDate } from '../nodes/diveTarget.js';
 import type { DbPort } from '../sync/dbPort.js';
 
-import { deriveCycleReadiness, withCycleReadiness } from './cycleFlowReadiness.js';
-import { allocateCycleKey } from './cycleFlowState.js';
-import type { CycleRow } from './cycleFlowTypes.js';
 import type { DailyFlowSettings } from './dailyFlowContract.js';
-import { differsFromStoredFlowWindow } from './dailyFlowDayWindow.js';
 import { createScopedDailyLearningReader } from './dailyFlowGrade.js';
-import { flowDay, fullDayCandidates } from './dailyFlowPlanning.js';
 import type { DailyFlowPersistence } from './dailyFlowService.js';
 import { insertCycleRows, readDailyFlow } from './dailyFlowStorage.js';
+import { planDiveItemAdmission, takesLateEntries } from './diveItemAdmission.js';
 
 // Starts at the changed nodes this device recorded, never at the library.
 const UNLISTED_NEW_ITEMS_SQL = `SELECT n.id, n.parent_id FROM daily_flow_dirty_nodes d
@@ -30,20 +26,15 @@ export async function admitNewDeepDiveItems(db: DbPort, now: string, settings: D
   const unlisted = await db.query<NewItemRow>(UNLISTED_NEW_ITEMS_SQL);
   if (!unlisted.length || !(await readDiveTargetsFromPort(db)).size) return false;
   const stored = await readDailyFlow(db);
-  if (!stored || stored.day_key !== flowDay(now, settings) || differsFromStoredFlowWindow(stored, settings)) return false;
+  if (!stored || !takesLateEntries(stored, now, settings)) return false;
   const ids = await filterEnabledDiveItems(db, unlisted, now, settings.newDayStartsAtHour);
   if (!ids.length) return false;
   const snapshot = await createScopedDailyLearningReader(db, persistence)(ids);
-  const due = new Set(fullDayCandidates(snapshot, now, settings));
-  const admitted = ids.filter(id => due.has(id));
-  if (!admitted.length) return false;
-  const cycle = { ...stored.session.cycle! };
-  const rows: CycleRow[] = admitted.map(id => ({ node_id: id, order_key: allocateCycleKey(cycle),
-    active: 1, cohort: 'none', initial_task: 0, handled: 0 }));
-  await insertCycleRows(db, withCycleReadiness(rows, deriveCycleReadiness(snapshot, admitted, now, settings)));
-  // Only the tail moves: round boundaries and counts stay, so work in progress and undo are unaffected.
+  const plan = planDiveItemAdmission(stored, snapshot, ids, now, settings);
+  if (!plan) return false;
+  await insertCycleRows(db, plan.rows);
   await db.run('UPDATE daily_flow_state SET session_json = ? WHERE id = 1',
-    [JSON.stringify({ ...stored.session, daily: undefined, cycle })]);
+    [JSON.stringify({ ...plan.session, daily: undefined })]);
   return true;
 }
 
@@ -60,5 +51,5 @@ async function filterEnabledDiveItems(db: DbPort, items: NewItemRow[], now: stri
     }
     if (enabled) ids.push(item.id);
   }
-  return ids.sort();
+  return ids;
 }

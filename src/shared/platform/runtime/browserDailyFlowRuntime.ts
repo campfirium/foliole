@@ -10,6 +10,7 @@ import type { BrowserWorkspaceCandidate } from '../../../store/workspaceBrowserC
 
 
 import { createBrowserDailyFlowStore } from './browserDailyFlowStore';
+import { admitBrowserDeepDiveItems } from './browserDeepDiveAdmission';
 import { saveBrowserFlowSourceSettings } from './browserFlowSourceSettings';
 import type { BrowserDailyFlowRuntime } from './dailyFlowBrowserRuntime';
 
@@ -23,14 +24,17 @@ export function createBrowserDailyFlowRuntime(args: {
     open: (input, nodes) => args.transaction(nodes, async candidate => {
       const createStore = () => createBrowserDailyFlowStore(candidate.storageGet, candidate.storageSet);
       const settings = args.settings();
+      await admit(candidate, input.now, settings);
       if (!input.dive) return openStoredDailyFlow(createStore(), input, settings);
       return openDiveFlow(input, settings, { stored: await createStore().readState(), createStore,
         prepareGlobal: global => openStoredDailyFlow(createStore(), global, settings) });
     }),
-    commit: (input, nodes) => args.transaction(nodes, candidate => {
+    commit: (input, nodes) => args.transaction(nodes, async candidate => {
       const retained = retainDailyFlowRetry(input);
       candidate.afterPublish(() => settleDailyFlowRetry(retained.opId));
-      return commitCycleFlow(createBrowserDailyFlowStore(candidate.storageGet, candidate.storageSet), retained, args.settings())
+      const settings = args.settings();
+      await admit(candidate, retained.now, settings);
+      return commitCycleFlow(createBrowserDailyFlowStore(candidate.storageGet, candidate.storageSet), retained, settings)
         .catch(error => {
           if (isDailyFlowNoOtherTopics(error)) settleDailyFlowRetry(retained.opId);
           throw error;
@@ -52,6 +56,10 @@ export function createBrowserDailyFlowRuntime(args: {
       saveBrowserFlowSourceSettings(candidate, input, args.settings().scope ?? ''))
   };
 }
+
+const admit = (candidate: BrowserWorkspaceCandidate, now: string, settings: DailyFlowSettings) =>
+  admitBrowserDeepDiveItems({ get: candidate.storageGet, set: candidate.storageSet },
+    createBrowserDailyFlowStore(candidate.storageGet, candidate.storageSet), now, settings);
 
 // A read may have to prepare the day, and nothing asks again once it loses that race, so it starts over itself.
 async function retryChangedWorkspace<T>(read: () => Promise<T>, attempts = 3): Promise<T> {
