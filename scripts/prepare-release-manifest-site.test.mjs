@@ -162,4 +162,15 @@ describe('release manifest Pages preparation', () => {
     await expect(prepareReleaseManifestSite({ ref: 'refs/heads/release' }))
       .rejects.toThrow('only be prepared from dev');
   });
+
+  it('takes the checked-out source ref over the tag ref of a Release event', async () => {
+    vi.stubEnv('GITHUB_REF', 'refs/tags/v0.8.0');
+    vi.stubEnv('RELEASE_MANIFEST_SOURCE_REF', 'refs/heads/dev');
+    try {
+      await expect(prepareReleaseManifestSite({ repository: 'invalid' }))
+        .rejects.toThrow('must use owner/name');
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

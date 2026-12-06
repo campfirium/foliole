@@ -166,7 +166,7 @@ jobs:
       - name: Prepare published release metadata
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          GITHUB_REF: refs/heads/dev
+          RELEASE_MANIFEST_SOURCE_REF: refs/heads/dev
           FOLIOLE_SITE_STORE_STATUS: .tmp/site-store-status.json
         run: node scripts/prepare-release-manifest-site.mjs
 

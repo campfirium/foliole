@@ -64,6 +64,14 @@ describe('deploy release manifest workflow contract', () => {
     expect(source).not.toMatch(/\bgh\s+release\s+download\b/u);
   });
 
+  it('names the dev source ref in a variable GitHub lets a step set', () => {
+    const steps = Object.values(workflow.jobs).flatMap((job) => job.steps);
+    expect(steps.flatMap((step) => Object.keys(step.env ?? {})).filter((name) => /^(?:GITHUB|RUNNER)_(?!TOKEN$)/u.test(name)))
+      .toEqual([]);
+    expect(steps.find((step) => step.run === 'node scripts/prepare-release-manifest-site.mjs').env)
+      .toMatchObject({ RELEASE_MANIFEST_SOURCE_REF: 'refs/heads/dev' });
+  });
+
   it('publishes only merged dev metadata for an already-public Release', () => {
     expect(workflow.on.push.branches).toEqual(['dev']);
     expect(workflow.on.workflow_dispatch.inputs.monitor).toMatchObject({ type: 'boolean', default: false });

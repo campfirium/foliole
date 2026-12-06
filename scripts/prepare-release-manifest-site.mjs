@@ -84,7 +84,8 @@ export async function fetchPublishedRelease({ fetchImpl = globalThis.fetch, repo
 export async function prepareReleaseManifestSite({
   fetchImpl,
   outputRoot = '_site/releases',
-  ref = process.env.GITHUB_REF,
+  // A Release event runs on the tag ref while the job checks out dev; GitHub ignores step overrides of GITHUB_REF.
+  ref = process.env.RELEASE_MANIFEST_SOURCE_REF || process.env.GITHUB_REF,
   repository = process.env.GITHUB_REPOSITORY,
   sourceRoot = 'releases',
   token = process.env.GITHUB_TOKEN
