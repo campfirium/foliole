@@ -50,6 +50,15 @@ function runGate({ className, command, env = {}, runtimeDir }) {
   });
 }
 
+async function waitForLogLine(logFile, line) {
+  for (let attempt = 0; attempt < 400; attempt += 1) {
+    const text = await readFile(logFile, 'utf8').catch(() => '');
+    if (text.split('\n').includes(line)) return;
+    await delay(25);
+  }
+  throw new Error(`log line ${line} never appeared`);
+}
+
 async function withFixture(fn) {
   const tempDir = await mkdtemp(path.join(os.tmpdir(), 'resource-gate-'));
   try {
@@ -122,8 +131,8 @@ describe('resource gate', () => {
   it('lets the resident desktop preview run beside node-heavy work', { meta: { calibratedMs: 10000 } }, async () => {
     await withFixture(async ({ logFile, runtimeDir, stub }) => {
       const env = { RESOURCE_GATE_LOG: logFile };
-      const resident = runGate({ className: 'resident-preview', command: [process.execPath, stub, 'resident', '400'], env, runtimeDir });
-      await delay(100);
+      const resident = runGate({ className: 'resident-preview', command: [process.execPath, stub, 'resident', '4000'], env, runtimeDir });
+      await waitForLogLine(logFile, 'resident:start');
       const nodeHeavy = runGate({ className: 'node-heavy', command: [process.execPath, stub, 'test', '10'], env, runtimeDir });
       await Promise.all([resident, nodeHeavy]);
       const log = (await readFile(logFile, 'utf8')).trim().split('\n');
@@ -136,8 +145,8 @@ describe('resource gate', () => {
   it('lets hidden desktop runs beside the resident preview but not beside node-heavy work', { meta: { calibratedMs: 10000 } }, async () => {
     await withFixture(async ({ logFile, runtimeDir, stub }) => {
       const env = { RESOURCE_GATE_LOG: logFile };
-      const resident = runGate({ className: 'resident-preview', command: [process.execPath, stub, 'resident', '400'], env, runtimeDir });
-      await delay(100);
+      const resident = runGate({ className: 'resident-preview', command: [process.execPath, stub, 'resident', '4000'], env, runtimeDir });
+      await waitForLogLine(logFile, 'resident:start');
       const hidden = runGate({ className: 'hidden-desktop', command: [process.execPath, stub, 'hidden', '10'], env, runtimeDir });
       await Promise.all([resident, hidden]);
       const log = (await readFile(logFile, 'utf8')).trim().split('\n');
