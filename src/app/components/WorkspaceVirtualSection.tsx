@@ -22,6 +22,7 @@ import { useLocalization, type Translate } from '../../shared/localization/Local
 import { resolveNodeDisplayTitle, resolveSystemEntryId } from '../../shared/localization/systemEntryNames';
 import { renameRuntimeSystemEntry } from '../../shared/platform/desktop/systemEntryDisplayNamesRuntimeRepository';
 import { useDemoRuntimeState } from '../../shared/platform/runtime/demoRuntime';
+import { hasWorkspaceRuntimeRepository } from '../../shared/platform/workspaceRuntimeRepository';
 import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
@@ -37,7 +38,6 @@ import {
 
 interface WorkspaceVirtualSectionProps {
   activeVirtualNodeId?: string | null;
-  hideInDemo?: boolean;
   isVirtualViewOpen: boolean;
   nodeOrder: string[];
   nodesById: WorkspaceListNodesById;
@@ -91,7 +91,7 @@ function renderSavedSearchContextMenu(args: {
       onClose={() => args.setContextMenu(null)}
       onCreateChild={args.onCreateChild}
       onDelete={args.deleteNode}
-      {...(!args.isWritingTopicYaml && canWriteVirtualFolderInfoToTopicYaml(args.contextMenu.nodeId)
+      {...(!args.isWritingTopicYaml && hasWorkspaceRuntimeRepository() && canWriteVirtualFolderInfoToTopicYaml(args.contextMenu.nodeId)
         ? { onWriteTopicYaml: args.onWriteTopicYaml }
         : {})}
       top={args.contextMenu.top}
@@ -141,7 +141,7 @@ function useVirtualSectionTreeModel(
   const allRows = useMemo(() => buildWorkspaceVirtualRows(props.nodeOrder, props.nodesById), [props.nodeOrder, props.nodesById]);
   const rows = useMemo(() => buildVisibleNodeTreeRows(allRows, collapsedIds), [allRows, collapsedIds]);
   const branchIds = useMemo(() => allRows.filter((row) => row.depth === 1 && row.hasChildren).map((row) => row.node.id), [allRows]);
-  useFolderSectionControl(!props.hideInDemo && rows[0]?.node.id === VIRTUAL_ROOT_NODE_ID,
+  useFolderSectionControl(rows[0]?.node.id === VIRTUAL_ROOT_NODE_ID,
     collapsedIds.has(VIRTUAL_ROOT_NODE_ID), branchIds, collapsedIds,
     (overview) => setCollapsedIds(new Set(overview ? branchIds : [])));
   const keyboardRows = useMemo(() => getVirtualKeyboardRows(rows, collapsedIds), [collapsedIds, rows]);
@@ -173,7 +173,7 @@ export function WorkspaceVirtualSection(props: WorkspaceVirtualSectionProps) {
   const drop = useWorkspaceVirtualFolderDrop();
   const tree = useVirtualSectionTreeModel(props, collapsedIds, setCollapsedIds);
 
-  if (props.hideInDemo || tree.rows.length === 0) return null;
+  if (tree.rows.length === 0) return null;
 
   return (
     <div className="mt-1 flex min-w-0 flex-col">

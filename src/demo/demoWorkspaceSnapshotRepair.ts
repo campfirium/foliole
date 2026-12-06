@@ -3,9 +3,8 @@ import { HOME_NODE_ID, INBOX_NODE_ID } from '../features/nodes/model/specialNode
 import type { WorkspacePersistedState } from '../store/workspaceStore';
 
 import { getDemoTopicsForLocale, getDemoTopicNodeId } from './demoContent';
-import { seedDemoDive } from './demoDive';
 import { DEMO_GUIDES_NODE_ID } from './demoGuides';
-import { DEMO_CAPTURED_VERSION } from './demoLocalStorage';
+import { seedDemoPresets } from './demoPresets';
 import { resolveDemoLocalePathSegment, resolveGuideSlugFromPath } from './demoRoutes';
 
 export function repairDemoWorkspacePayload(raw: string, pathname = '/en/demo/'): string | null {
@@ -28,7 +27,7 @@ export function repairDemoWorkspaceState(state: WorkspacePersistedState, pathnam
   const repaired = nodesById === state.nodesById ? state : { ...state, nodesById,
     ...(state.browserDailyFlow?.state ? { browserDailyFlow: { ...state.browserDailyFlow,
       state: { ...state.browserDailyFlow.state, invalidated: 1 } } } : {}) };
-  const seeded = seedDemoDive(repaired, getDemoTopicsForLocale(resolveDemoLocalePathSegment(pathname)), DEMO_CAPTURED_VERSION);
+  const seeded = seedDemoPresets(repaired, resolveDemoLocalePathSegment(pathname));
   return repairDemoGuidesOrder(routeStateToDemoPath(seeded, pathname));
 }
 

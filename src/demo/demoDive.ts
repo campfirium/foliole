@@ -1,6 +1,5 @@
 import { DIVE_NODE_FILTER } from '../../lib/core/nodes/dive';
 import type { Node } from '../features/nodes/model/nodeTypes';
-import type { WorkspacePersistedState } from '../store/workspaceStore';
 
 import { DEMO_TOPICS_BY_LOCALE, getDemoTopicNodeId, type DemoTopic } from './demoContent';
 
@@ -37,20 +36,4 @@ export function localizeDemoDiveTitle(node: Node, topics: readonly DemoTopic[]):
   const untouched = Object.values(DEMO_TOPICS_BY_LOCALE)
     .some(items => items.some(item => item.id === SOURCE_TOPIC_ID && item.title === node.title));
   return title && untouched && title !== node.title ? { ...node, title } : node;
-}
-
-/** Adds the Dive once to a library saved before the Demo had one; a later deletion stays deleted. */
-export function seedDemoDive(state: WorkspacePersistedState, topics: readonly DemoTopic[], capturedVersion: string,
-  now = new Date()): WorkspacePersistedState {
-  if (state.capturedWorkspaceVersion === capturedVersion) return state;
-  const dive = state.nodesById[DEMO_DIVE_NODE_ID] ? null : createDemoDiveNode(topics, now.toISOString());
-  const source = dive?.manualChildOrder?.[0];
-  return {
-    ...state,
-    capturedWorkspaceVersion: capturedVersion,
-    ...(dive && source && state.nodesById[source] ? {
-      nodesById: { ...state.nodesById, [dive.id]: dive },
-      nodeOrder: [...state.nodeOrder, dive.id]
-    } : {})
-  };
 }

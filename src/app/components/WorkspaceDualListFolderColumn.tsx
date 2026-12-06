@@ -1,6 +1,5 @@
 import type { VirtualNodeResultIndex } from '../../features/nodes/model/virtualNodeDetail';
 import { definedProps } from '../../shared/lib/definedProps';
-import { useDemoRuntimeState } from '../../shared/platform/runtime/demoRuntime';
 
 import { VirtualNodeConversionResults } from './useVirtualNodeResultIndex';
 import type { WorkspaceDualListContentProps } from './WorkspaceDualListContent';
@@ -19,7 +18,6 @@ interface WorkspaceDualListFolderColumnProps {
 export function WorkspaceDualListFolderColumn({
   diveNavigation, dualListState, onSelectFolderColumnNode, props, virtualResultIndex
 }: WorkspaceDualListFolderColumnProps) {
-  const { isDemo } = useDemoRuntimeState();
   const { countById: virtualResultCountById, resultIdsByVirtualId } = virtualResultIndex;
   useWorkspaceRenderDiagnostic('workspace-dual-list-folder-column-render', {
     activeFolderId: dualListState.activeFolderId,
@@ -41,7 +39,6 @@ export function WorkspaceDualListFolderColumn({
         folderTopicCountById={dualListState.folderTopicCountById}
         forceExpandedFolderId={dualListState.revealFolderId}
         highlightedFolderId={dualListState.revealFolderId}
-        hideVirtualSectionInDemo={isDemo}
         isExternalViewOpen={props.isExternalViewOpen}
         isTrashViewOpen={props.isTrashViewOpen}
         isVirtualViewOpen={props.isVirtualViewOpen}

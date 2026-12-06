@@ -14,6 +14,7 @@ import {
   DEMO_GUIDES_NODE_ID,
   moveDemoGuidesBeforeInbox
 } from './demoGuides';
+import { createDemoIndexNode } from './demoIndex';
 import { DEMO_CAPTURED_VERSION, DEMO_SNAPSHOT_VERSION } from './demoLocalStorage';
 import type { DemoPackReviewItem, DemoPackReviewScheduleSeed } from './demoPack';
 import { isLocaleDemoPath, resolveDemoLocalePathSegment, resolveGuideSlugFromPath } from './demoRoutes';
@@ -40,7 +41,8 @@ export function createDemoWorkspaceSnapshot(pathname: string, now = new Date()):
   const officialNodes = demoTopicNodes;
   const guideChildNodeIds = topics.filter((topic) => topic.parentId === null).map((topic) => getDemoTopicNodeId(topic));
   const dive = createDemoDiveNode(topics, timestamp);
-  const allNodes = [createDemoGuidesNode(guideChildNodeIds, timestamp), ...officialNodes, ...(dive ? [dive] : [])];
+  const index = createDemoIndexNode(resolveDemoLocalePathSegment(pathname), timestamp);
+  const allNodes = [createDemoGuidesNode(guideChildNodeIds, timestamp), ...officialNodes, ...(dive ? [dive] : []), index];
   const activeNodeId = getDemoTopicNodeId(activeTopic);
   const snapshot = moveDemoGuidesBeforeInbox(ensureInboxNodeInSnapshot({
     activeNodeId,

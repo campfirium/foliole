@@ -4,6 +4,7 @@ import { createInitialWorkspaceState, useWorkspaceStore } from '../store/workspa
 
 import { DEMO_TOPICS_BY_LOCALE, getDemoTopicsForLocale, getDemoTopicNodeId } from './demoContent';
 import { DEMO_DIVE_NODE_ID, localizeDemoDiveTitle } from './demoDive';
+import { DEMO_INDEX_NODE_ID, localizeDemoIndex } from './demoIndex';
 import { DEMO_CAPTURED_VERSION, DEMO_SNAPSHOT_VERSION } from './demoLocalStorage';
 import { resolveDemoLocalePathSegment } from './demoRoutes';
 import { createDemoWorkspaceSnapshot, renderDemoTopicMarkdown } from './demoWorkspaceSnapshot';
@@ -29,6 +30,12 @@ export function syncDemoWorkspaceSnapshotLocale(pathname = window.location.pathn
   const localized = dive && localizeDemoDiveTitle(dive, topics);
   if (localized && localized !== dive) {
     nodesById[DEMO_DIVE_NODE_ID] = localized;
+    changed = true;
+  }
+  const index = nodesById[DEMO_INDEX_NODE_ID];
+  const localizedIndex = index && localizeDemoIndex(index, resolveDemoLocalePathSegment(pathname));
+  if (localizedIndex && localizedIndex !== index) {
+    nodesById[DEMO_INDEX_NODE_ID] = localizedIndex;
     changed = true;
   }
   if (changed) useWorkspaceStore.setState({ nodesById });

@@ -29,7 +29,6 @@ interface WorkspaceFolderColumnProps {
   onSelectDive: (id: string) => void;
   activeFolderId: string | null;
   activeVirtualNodeId?: string | null;
-  hideVirtualSectionInDemo?: boolean;
   externalEntriesByFolderId: Record<string, ExternalLibraryBrowseEntry[] | undefined>;
   externalFolders: ExternalLibraryFolder[];
   externalSelection: ExternalLibrarySelection;
@@ -100,7 +99,6 @@ function renderFolderSections(props: WorkspaceFolderColumnProps) {
         virtualResultCountById={props.virtualResultCountById}
         {...definedProps({
           activeVirtualNodeId: props.activeVirtualNodeId,
-          hideInDemo: props.hideVirtualSectionInDemo,
           onOpenVirtualView: props.onOpenVirtualView
         })}
       />
@@ -160,7 +158,7 @@ export function WorkspaceFolderColumn(props: WorkspaceFolderColumnProps) {
   const tree = renderRegularSection(props, addToDive.open, setVirtualSourceIds);
   return (
     <div className="workspace-folder-column workspace-region-main-folder flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-      <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">{props.hideVirtualSectionInDemo ? tree : <FolderSectionStack>{tree}</FolderSectionStack>}</div>
+      <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden"><FolderSectionStack>{tree}</FolderSectionStack></div>
       {addToDive.dialog}
       {virtualSourceIds ? <AddToVirtualFolderDialog sourceIds={virtualSourceIds} onClose={() => setVirtualSourceIds(null)} /> : null}
     </div>

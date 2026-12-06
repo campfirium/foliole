@@ -161,7 +161,8 @@ it('does not show a result count on the virtual root', () => {
   expect(screen.getByRole('treeitem', { name: 'Custom virtual' })).toHaveTextContent('2');
 });
 
-it('shows Collection YAML action on a real virtual folder menu', () => {
+it.each([true, false])('offers the Collection YAML action only when the host can write it (%s)', hasRuntime => {
+  if (hasRuntime) window.electronAPI = { invoke: vi.fn(async () => null) } as unknown as NonNullable<typeof window.electronAPI>;
   const root = createVirtualNode({ id: VIRTUAL_ROOT_NODE_ID, parentNodeId: null, specialKind: 'virtual-root', title: 'Virtual' });
   const custom = createVirtualNode({ id: 'virtual-custom', parentNodeId: VIRTUAL_ROOT_NODE_ID, specialKind: 'virtual', title: 'Reading queue' });
   useWorkspaceStore.setState((state) => ({
@@ -187,7 +188,8 @@ it('shows Collection YAML action on a real virtual folder menu', () => {
   );
 
   fireEvent.contextMenu(screen.getByRole('treeitem', { name: 'Reading queue' }));
-  expect(screen.getByText('Write Virtual folder details to topic YAML')).toBeInTheDocument();
+  expect(screen.queryByText('Write Virtual folder details to topic YAML') !== null).toBe(hasRuntime);
+  delete window.electronAPI;
 });
 
 it('shows a visible message when virtual folder rename fails', async () => {
@@ -211,27 +213,4 @@ it('shows a visible message when virtual folder rename fails', async () => {
   fireEvent.keyDown(input, { key: 'Enter' });
 
   expect(await screen.findByText(/Could not rename this Virtual folder/)).toBeInTheDocument();
-});
-
-it('can be hidden by the Demo shell without changing non-demo virtual rows', () => {
-  const root = createVirtualNode({
-    id: VIRTUAL_ROOT_NODE_ID,
-    parentNodeId: null,
-    specialKind: 'virtual-root',
-    title: 'Virtual'
-  });
-
-  renderWithLocalization(
-    <WorkspaceVirtualSection
-      hideInDemo
-      activeVirtualNodeId={VIRTUAL_ROOT_NODE_ID}
-      isVirtualViewOpen
-      nodeOrder={[VIRTUAL_ROOT_NODE_ID]}
-      nodesById={{ [VIRTUAL_ROOT_NODE_ID]: root }}
-      onOpenVirtualView={vi.fn()}
-      onSelectNodeInVirtualView={vi.fn()}
-    />
-  );
-
-  expect(screen.queryByRole('treeitem', { name: 'Virtual' })).toBeNull();
 });
