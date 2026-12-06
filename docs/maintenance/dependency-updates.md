@@ -102,8 +102,8 @@ all open PRs with `gh pr list --repo campfirium/foliole --state open --limit 100
 as the batch boundary. Review non-draft proposals targeting `dev` from exactly
 `app/dependabot` or `app/renovate` using the dependency review workflow. List
 other PRs separately for independent review. Recheck existing deferrals, reuse
-recorded implementations where the current proposal is covered, and defer
-blocked groups with a reason and next action. Report inventory failures as
+recorded implementations where the current proposal is covered, and defer only
+groups that meet the deferral bar below. Report inventory failures as
 unknown and continue the authorized QA scope. Later arrivals go to the next
 check. An explicitly requested standalone dependency batch uses the same
 inventory and local workflow.
@@ -114,6 +114,11 @@ the direct local `dev` checkout. An explicit review-only or single-PR instructio
 takes precedence. A proposal for another base stays read-only. Inspect the full
 diff, current head, release evidence and compatibility before executing code;
 bot identity does not make its changes safe to run.
+
+A proposal only signals that an update exists; its version can lag the registry.
+For each package, query the official registry at implementation time and target
+the highest compatible version that satisfies the maturity policy, even when the
+proposal names an older one.
 
 Choose upgrade targets, then group related dependencies and combine compatible
 routine updates. A group can contain multiple packages and PRs. Shared manifests,
@@ -172,6 +177,7 @@ cleanup still owed by its owner.
 
 | Proposal | Reviewed head | Target | Adoption | Local evidence | Required QA |
 | --- | --- | --- | --- | --- | --- |
+| #348, #350, #351, #356, #364, #365, #366, #367, #368, #369 | `e56ccc1c79`, `c06c8e46cc`, `357a112c1f`, `453f9f6bc9`, `4ab6a15eae`, `dca0aa4b13`, `bdfc84513c`, `60b66e4b9c`, `4742b8e4cc`, `d428a961f8` (all `app/renovate`, base `dev`) | lucide-react 1.83.0; emnapi core/runtime overrides 2.0.0-beta.5; `@codemirror/view` 6.44.2 and `lang-markdown` 6.5.3; autoprefixer 10.7.1; postcss 8.5.34; eslint 10.16.0; knip 6.49.0; mermaid 12.4.0; vite 8.4.0 | `1b3239bd4` | Desktop and Android type checks, dependency scan, desktop and companion web builds, lint of editor, shared UI and Vite configs, 49 editor/diagram/config test files (225 tests), 5 scheduler training files (19 tests, real engine), production audit with zero vulnerabilities. Newest eligible versions on 2026-12-06 | Full quality and dependency hardening; then close the listed proposals |
 
 November 25 pre-release batch: all three heads are verified `app/renovate`
 proposals against `dev`, adopted together in `d72e5ed7f`. Local checks passed:
@@ -190,8 +196,7 @@ reached remote `dev` and `preview`. #309 is closed and its source ref deleted;
 #308 was already closed by the bot and its source ref is absent. #310 stays
 pending because its head moved to a newer lucide-react after review.
 
-TypeScript 7 (#193) remains deferred: typescript-eslint 8.73.0 still requires
-TypeScript below 6.1 and its TS 7.1 backend is experimental.
+TypeScript 7 (#193) remains deferred; see the deferral table below.
 
 ### Completed v0.8.7 iOS release verification
 
@@ -565,6 +570,17 @@ the current proposal's local validation blocker is recorded below.
 
 ## Reviewed proposals and deferred adoption
 
+On 2026-12-06 earlier deferrals were rechecked against the external-blocker bar.
+OkHttp 5.5.1 (#226) is unfinished work, not blocked: its AAR requires compile
+SDK 37, which is local adoption work now owned by ledger task T952. The
+`minimatch` alert #123 fix 11.0.10 matures on 2026-12-07 and is owned by T953.
+The #192 matcher row is retired: the lockfile now carries only glob 14.0.6 and
+minimatch 11.0.9. The earlier WASM binding (#279), jsdom (#242) and React-PDF
+holds are resolved by the adopted binding 0.6.3, jsdom 31.0.1 and react-pdf
+11.1.0. SQLCipher (#347) is being adopted under T951. Kotlin (#358) is eligible
+now because Gradle updates have no npm waiting period; it follows T951 because
+both edit `android/build.gradle`.
+
 On 2026-12-02, [#347](https://github.com/campfirium/foliole/pull/347) at
 `38d9a8d26ce8f01962af675f2eff2515586bd3b7` proposed SQLCipher 4.21.0
 in two Gradle files. Gradle resolves exclusively from Foliole's rebuilt
@@ -652,11 +668,22 @@ adoption, validation or vulnerability repair.
 Do not bulk-close unreviewed, human-authored or out-of-scope proposals to reach zero.
 An access failure or interrupted review remains visibly incomplete with an owner.
 
-For a deferral, record the package and exact proposed version, evidence, upstream
-condition to resume, review date and reviewing owner here. The dependency-batch
+Only an external blocker justifies a deferral: upstream does not yet support or
+is incompatible with the target, an upstream regression is reproduced and cannot
+be fixed in this batch, or no upstream fix exists. Verify the stated evidence
+against current code and upstream sources; do not copy it from an earlier record.
+Migration, native rebuilds, builds and validation are part of adoption, not
+blockers. Work the batch cannot finish is unfinished: register an owned task in
+the open task ledger. When the cost looks abnormal, bring the concrete impact and
+cost to the user instead of deciding alone.
+
+For a deferral, record the package and exact proposed version, verified evidence,
+an observable external condition to resume, review date and reviewing owner in
+the table below. "The next batch" is not a condition. The batch report lists each
+new or changed deferral and unfinished item with its evidence. The dependency-batch
 handler rechecks these conditions before selecting upgrades, including when a
-related package changes while the deferred target stays the same. Renovate owns
-version discovery. Centralized check preparation and explicitly requested batches trigger review;
+related package changes while the deferred target stays the same. Renovate raises
+proposals but does not decide the final target. Centralized check preparation and explicitly requested batches trigger review;
 no separate model timer is required. Renovate does not evaluate arbitrary application
 compatibility conditions. If no batch or explicit review occurs, no condition
 review is claimed. Unchanged blockers stay quiet. When a condition clears, adopt
@@ -675,9 +702,8 @@ batch review also covers support changes without a new target version.
 
 | Proposal | Deferred target and evidence | Resume condition | Reviewed | Owner |
 | --- | --- | --- | --- | --- |
-| [#226](https://github.com/campfirium/foliole/pull/226) | OkHttp 5.5.1; the published Android AAR requires compile SDK 37, while Foliole and the Mac build environment use 36. | At the next dependency review, check SDK 37 availability and a working Android build lane, then validate OkHttp and the WebDAV client. | 2026-11-12 | Dependency batch handler |
-| [#192](https://github.com/campfirium/foliole/pull/192) | minimatch 10.2.6; actual glob7 escaped-name regression, plus GHSA-g3hv-75wg-m249 still affects this target. | Upstream installer/temp/rimraf/glob chain supports a patched matcher, or a reviewed alternative passes the existing installer behavior tests; advisory repair remains separate. | 2026-11-03 | Dependency batch handler |
-| [#193](https://github.com/campfirium/foliole/pull/193) | TypeScript 7.0.2; typescript-eslint 8.72.1 requires TypeScript <6.1 and the new compiler API is not stable. | Official lint tooling supports TS7 and the production compiler-API consumers have a supported migration path. | 2026-11-03 | Dependency batch handler |
+| [#193](https://github.com/campfirium/foliole/pull/193) | TypeScript 7; typescript-eslint latest 8.74.0 declares `typescript >=4.8.4 <6.1.0`. | A published typescript-eslint release accepts TypeScript 7. | 2026-12-06 | Dependency batch handler |
+| `tar` alerts #89–98, #114–120 (development only) | `tar` 8.0.2; latest `@capacitor/cli` 9.1.0, `node-gyp` 13.1.0 and `app-builder-lib` 26.18.0 declare `tar` 7.x. | One of those packages publishes a release accepting `tar` 8, or a patched 7.x appears. | 2026-12-06 | Dependency batch handler |
 
 The 2026-11-04 batch also rechecked the earlier deferrals: React-PDF latest
 11.0.0 still pins PDF.js 6.3.289; typescript-eslint latest 8.72.1 still requires
