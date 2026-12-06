@@ -200,8 +200,7 @@ Alert #123 is closed; only the `tar` alerts remain. #347, #350, #351, #358, #364
 with their source branches deleted under exact-SHA leases. Not proven locally and
 left to the hosted run: the Kotlin release bundle and the Gradle buildscript
 security test. The SQLCipher overwrite upgrade on phones remains a separate device
-trial. OkHttp 5.5.1 (#226) stays with ledger task T952.
-
+trial. 
 November 25 pre-release batch: all three heads are verified `app/renovate`
 proposals against `dev`, adopted together in `d72e5ed7f`. Local checks passed:
 `npm ls --all`, production audit (zero vulnerabilities), desktop and Android
@@ -594,8 +593,9 @@ the current proposal's local validation blocker is recorded below.
 ## Reviewed proposals and deferred adoption
 
 On 2026-12-06 earlier deferrals were rechecked against the external-blocker bar.
-OkHttp 5.5.1 (#226) is unfinished work, not blocked: its AAR requires compile
-SDK 37, which is local adoption work now owned by ledger task T952. The
+OkHttp 5.5.1 (#226) was unfinished work, not blocked: its AAR requires compile
+SDK 37. Ledger task T952 adopted it with compile SDK 37 (target SDK stays 36); the
+debug build passed and the change awaits the next centralized check. The
 `minimatch` alert #123 fix 11.0.10 (published 2026-11-30) was adopted the same day as a named
 exception, 5 days short of the window (T953), and is closed.
 The #192 matcher row is retired: the lockfile now carries only glob 14.0.6 and
