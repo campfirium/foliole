@@ -8,6 +8,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { createDefaultAideToolPermissionSettings } from '../../lib/core/assistant/aideToolPermissionSettings.js';
 
+import { loadFollowUpSkills } from './aideSkillFollowUp.js';
 import { loadAideSkillCatalog } from './aideSkillLibrary.js';
 import { executeAideTool } from './aideToolExecutor.js';
 import { createAideToolSession, type AideWriteRequest } from './aideToolSession.js';
@@ -165,4 +166,20 @@ it('describes the whole skill on the confirmation card instead of a snippet', as
     target: 'weekly-report',
     tool: 'save_skill'
   });
+});
+
+it('gives the next reply the replaced text, and leaves a reply that only concerned itself unsaved', async () => {
+  await fs.mkdir(path.join(root, 'weekly-report'));
+  await fs.writeFile(path.join(root, 'weekly-report', 'SKILL.md'), '---\nname: weekly-report\ndescription: old\n---\nOld body\n');
+  const history = [{
+    createdAt: '2026-12-06T00:00:00Z', id: 'a', provider: 'openai-compatible' as const, providerThreadId: 't',
+    role: 'assistant' as const, skillsUsed: ['weekly-report'], text: 'x'
+  }];
+
+  expect((await save(await sessionWith(async () => true))).success).toBe(true);
+  const next = await loadAideSkillCatalog(root);
+  expect((await loadFollowUpSkills(history, next)).map((skill) => skill.instructions)).toEqual([draft.body]);
+
+  // A request for this reply only never reaches save_skill, so the file stays as the person last approved it.
+  expect(await fs.readFile(path.join(root, 'weekly-report', 'SKILL.md'), 'utf8')).toContain(draft.body);
 });
