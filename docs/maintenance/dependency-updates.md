@@ -570,7 +570,9 @@ On 2026-12-02, [#347](https://github.com/campfirium/foliole/pull/347) at
 in two Gradle files. Gradle resolves exclusively from Foliole's rebuilt
 DBPAGE-enabled Maven artifact, which is still pinned at 4.20.0 alongside the
 iOS framework build. Resume with the shared source and checksum update,
-both native builds, and opening existing encrypted databases on the new build.
+both native builds, and opening existing phone libraries on the new build.
+Foliole libraries are not encrypted (`no-encryption`); SQLCipher serves here
+as the bundled mobile SQLite engine.
 
 On 2026-12-02 two Dependabot alerts were checked against the 0.8.6 candidate
 (`0dbfa470b`). Both packages are development-only and absent from the shipped
