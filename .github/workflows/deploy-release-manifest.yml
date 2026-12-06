@@ -3,6 +3,8 @@ name: Deploy Release Manifest
 on:
   schedule:
     - cron: '23,53 * * * *'
+    # Daily full check: catches changes no pending review announces, such as an expired build.
+    - cron: '8 3 * * *'
   release:
     types: [published, edited]
   workflow_dispatch:
@@ -38,12 +40,35 @@ concurrency:
   queue: max
 
 jobs:
+  gate:
+    name: Decide whether the stores need checking
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      check: ${{ steps.pending.outputs.check }}
+    steps:
+      - name: Skip frequent scheduled checks while no store review is pending
+        id: pending
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          set -euo pipefail
+          if [[ "$SCHEDULE" == "23,53 * * * *" ]] &&
+              curl -fsS --max-time 30 https://campfirium.github.io/foliole/releases/downloads.json > "$RUNNER_TEMP/published.json" &&
+              jq -e '.storeChannels | type == "object" and length > 0 and
+                all(.[]; .status | IN("available", "rejected", "unavailable"))' "$RUNNER_TEMP/published.json" > /dev/null; then
+            echo 'check=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'check=true' >> "$GITHUB_OUTPUT"
+          fi
+
   stores:
+    needs: gate
     outputs:
       source_sha: ${{ steps.source.outputs.sha }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    if: github.ref == 'refs/heads/dev' || github.event_name == 'release'
+    if: needs.gate.outputs.check == 'true' && (github.ref == 'refs/heads/dev' || github.event_name == 'release')
     steps:
       - uses: actions/checkout@v4
         with: { ref: dev, persist-credentials: false }

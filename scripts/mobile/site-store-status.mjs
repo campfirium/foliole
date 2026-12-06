@@ -8,6 +8,8 @@ import { createMobileGithubApi } from './mobile-candidate-store.mjs';
 import { readPlayPublicDownloads } from './play-public-downloads.mjs';
 import { listTestflightReviews } from './testflight-review-registry.mjs';
 
+const PUBLISHED_DIRECTORY = 'https://campfirium.github.io/foliole/releases/downloads.json';
+
 export function channelProjection(candidate, state, url) {
   return {
     version: candidate.version,
@@ -61,8 +63,8 @@ async function observeChannel(id, candidate, query) {
   try {
     return await query(candidate);
   } catch (error) {
-    console.error(`${id}: ${error.message}`);
-    return channelProjection(candidate, 'unavailable');
+    console.log(`::warning::${id}: store query failed: ${error.message}`);
+    return { ...channelProjection(candidate, 'unavailable'), queryFailed: true };
   }
 }
 
@@ -70,8 +72,27 @@ export function storeChannelForWebsite(reviews) {
   const latest = reviews[0];
   const available = reviews.find(review => review.status === 'available');
   const { version, build, status, url } = available ?? latest;
-  const updateInReview = available && latest.status === 'in-review';
+  const updateInReview = available && ['in-review', 'verifying'].includes(latest.status);
   return { version, build, status: updateInReview ? 'update-in-review' : status, ...(url ? { url } : {}) };
+}
+
+export async function readPublishedChannel(id, fetchImpl = fetch) {
+  try {
+    const response = await fetchImpl(PUBLISHED_DIRECTORY, { redirect: 'error', signal: AbortSignal.timeout(30000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return (await response.json()).storeChannels?.[id];
+  } catch (error) {
+    console.log(`::warning::${id}: published download directory is unreadable: ${error.message}`);
+  }
+}
+
+// A failed query says nothing about the store. When it could change the result (the failed build is
+// newer than every build observed as available), keep what the site already shows.
+export async function observedChannelForWebsite(id, reviews, readPublished = readPublishedChannel) {
+  const available = reviews.findIndex(review => review.status === 'available');
+  const decisive = available < 0 ? reviews : reviews.slice(0, available);
+  const published = decisive.some(review => review.queryFailed) ? await readPublished(id) : undefined;
+  return published ?? storeChannelForWebsite(reviews);
 }
 
 export async function checkTestflightReviews(api, historicalCandidate, query = queryApple) {
@@ -91,7 +112,7 @@ async function main() {
     checkTestflightReviews(github, candidates.ios),
     readPlayPublicDownloads(github)
   ]);
-  const channels = { ios: storeChannelForWebsite(reviews) };
+  const channels = { ios: await observedChannelForWebsite('ios', reviews) };
   if (playReviews.length) channels['android-play'] = storeChannelForWebsite(playReviews);
   await writeFile('.tmp/site-store-status.json', JSON.stringify(channels));
   await writeFile('.tmp/testflight-review-status.json', JSON.stringify(reviews));

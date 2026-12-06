@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { expect, it } from 'vitest';
 import { URLSearchParams } from 'node:url';
-import { channelProjection, checkTestflightReviews, storeChannelForWebsite, testflightStatus } from './site-store-status.mjs';
+import { channelProjection, checkTestflightReviews, observedChannelForWebsite, readPublishedChannel,
+  storeChannelForWebsite, testflightStatus } from './site-store-status.mjs';
 import { checkPendingPlayCandidates } from '../android/play-review-check.mjs';
 import { readPlayPublicDownloads } from './play-public-downloads.mjs';
 import { availabilityFixture } from '../android/play-availability-test-fixture.mjs';
@@ -102,6 +103,38 @@ it('keeps a verified TestFlight build linked as the next build moves through rev
   expect(await channel()).toEqual({
     version: newer.version, build: newer.buildId, status: 'available', url: IOS_INVITATION
   });
+});
+
+it('keeps the published channel while a failed TestFlight query could change it', async () => {
+  const older = reviewReceipt('a', '0.8.1', '5.1');
+  const newer = reviewReceipt('b', '0.8.2', '6.1');
+  const api = deploymentApi([]);
+  await registerTestflightReview(api, newer);
+  const published = { version: newer.version, build: newer.buildId, status: 'available', url: IOS_INVITATION };
+  const channel = async (failing, readPublished = async () => published) => observedChannelForWebsite('ios',
+    await checkTestflightReviews(api, older, candidate => {
+      if (failing.includes(candidate.buildId)) throw new Error('App Store Connect returned HTTP 503.');
+      return 'available';
+    }), readPublished);
+
+  expect(await channel([newer.buildId])).toEqual(published);
+  expect(await channel([newer.buildId, older.buildId])).toEqual(published);
+  expect(await channel([older.buildId], () => { throw new Error('not needed'); })).toEqual(published);
+  expect(await channel([newer.buildId], async () => undefined))
+    .toEqual({ version: older.version, build: older.buildId, status: 'available', url: IOS_INVITATION });
+});
+
+it('reads the published channel and treats an unreadable directory as unknown', async () => {
+  const entry = { version: '0.8.2', build: '5', status: 'in-review' };
+  expect(await readPublishedChannel('ios', async () => ({ ok: true, json: async () => ({ storeChannels: { ios: entry } }) })))
+    .toEqual(entry);
+  expect(await readPublishedChannel('ios', async () => ({ ok: false, status: 503 }))).toBeUndefined();
+});
+
+it('reports a pending update while a newer build is approved but not yet public', () => {
+  const older = { version: '0.8.1', build: 'older', status: 'available', url: IOS_INVITATION };
+  expect(storeChannelForWebsite([{ version: '0.8.2', build: 'newer', status: 'verifying' }, older]))
+    .toEqual({ ...older, status: 'update-in-review' });
 });
 
 it('shares persisted Play availability through review, query failure, rollout and halt', async () => {

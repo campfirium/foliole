@@ -67,9 +67,16 @@ describe('automatic site download sync', () => {
     expect(runSync(directory)).toEqual({ failed: false, notified: false });
   });
 
-  it('does not deploy the site when only the published store state changes', () => {
+  it('dispatches when only the published store state changes', () => {
     const tracked = { ...directory, storeChannels: { ios: { status: 'in-review' } } };
-    expect(runSync(tracked)).toEqual({ failed: false, notified: false });
+    const published = { ...directory, storeChannels: { ios: { status: 'available' } } };
+    expect(runSync(tracked, { published })).toEqual({ failed: false, notified: true });
+  });
+
+  it('stays quiet when the same store state is only ordered differently', () => {
+    const tracked = { ...directory, storeChannels: { ios: { status: 'available', build: '1' } } };
+    const published = { ...directory, storeChannels: { ios: { build: '1', status: 'available' } } };
+    expect(runSync(tracked, { published })).toEqual({ failed: false, notified: false });
   });
 
   it('dispatches when other published download data changes', () => {
