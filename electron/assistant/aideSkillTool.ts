@@ -2,7 +2,7 @@ import { matchesAgentControlLibraryGeneration } from '../agentControl/agentContr
 
 import { readAideSkill, type AideSkillCatalog } from './aideSkillLibrary.js';
 import { inspectAideSkillTarget, readAideSkillDraft, writeAideSkill } from './aideSkillWrite.js';
-import { confirmAideSkillSave, type AideToolSession } from './aideToolSession.js';
+import { confirmAideWrites, type AideToolSession } from './aideToolSession.js';
 
 // Skill actions belong to Aide itself: they need neither Agent Control nor the material read budget.
 export const AIDE_SKILL_TOOL = {
@@ -69,7 +69,7 @@ export async function executeAideSaveSkillTool(
   if (!matchesAgentControlLibraryGeneration(generation)) return fail('library_changed');
   const target = await inspectAideSkillTarget(root, draft.name);
   if (!target) return fail('skill_not_writable', 'This skill name cannot be written. Choose another name.');
-  const approved = await confirmAideSkillSave(session, [{
+  const approved = await confirmAideWrites(session, [{
     arguments: { ...draft, ...(target.previous ? { previous: target.previous } : {}) },
     tool: AIDE_SAVE_SKILL_TOOL.name
   }], signal);

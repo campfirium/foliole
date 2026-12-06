@@ -6,6 +6,8 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import { createDefaultAideToolPermissionSettings } from '../../lib/core/assistant/aideToolPermissionSettings.js';
+
 import { loadAideSkillCatalog } from './aideSkillLibrary.js';
 import { executeAideTool } from './aideToolExecutor.js';
 import { createAideToolSession, type AideWriteRequest } from './aideToolSession.js';
@@ -23,9 +25,8 @@ afterEach(async () => {
 
 const draft = { body: 'Three sections.\n\n---\n\nEnd with risks.', description: '写周报时使用', name: 'weekly-report' };
 
-async function sessionWith(approve: (requests: AideWriteRequest[]) => Promise<boolean>, askBeforeWrite = false) {
+async function sessionWith(approve: (requests: AideWriteRequest[]) => Promise<boolean>) {
   const session = createAideToolSession(undefined, approve);
-  if (!askBeforeWrite) delete session.confirmWrites;
   session.skills = await loadAideSkillCatalog(root);
   return session;
 }
@@ -34,10 +35,10 @@ function save(session: ReturnType<typeof createAideToolSession>, args: unknown =
   return executeAideTool({ arguments: args, tool: 'save_skill' }, { descriptor: null, session });
 }
 
-it('asks even when "ask before changing" is off, then writes a skill the next reply can read', async () => {
+it('asks when "ask before changing" is on, then writes a skill the next reply can read', async () => {
   const approve = vi.fn<(requests: AideWriteRequest[]) => Promise<boolean>>(async () => true);
   const session = await sessionWith(approve);
-  expect(session.confirmWrites).toBeUndefined();
+  expect(session.confirmWrites).toBeDefined();
 
   const result = await save(session);
 
@@ -54,6 +55,16 @@ it('asks even when "ask before changing" is off, then writes a skill the next re
   });
   expect(JSON.parse(read.contentItems[0]!.text).instructions).toBe(draft.body);
   expect(await fs.readdir(path.join(root, 'weekly-report'))).toEqual(['SKILL.md']);
+});
+
+it('saves without asking when "ask before changing" is off', async () => {
+  const approve = vi.fn<(requests: AideWriteRequest[]) => Promise<boolean>>(async () => false);
+  const session = createAideToolSession({ ...createDefaultAideToolPermissionSettings(), askBeforeWrite: false }, approve);
+  session.skills = await loadAideSkillCatalog(root);
+
+  expect((await save(session)).success).toBe(true);
+  expect(approve).not.toHaveBeenCalled();
+  expect(await fs.readFile(path.join(root, 'weekly-report', 'SKILL.md'), 'utf8')).toContain('Three sections.');
 });
 
 it('writes nothing when the person declines or nobody can answer', async () => {

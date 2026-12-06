@@ -22,8 +22,6 @@ export interface AideToolSession {
   awaitingApproval: boolean;
   /** Present only when "ask before changing" is on. */
   confirmWrites?: AideWriteApprover;
-  /** Saving a skill is always put to the person, whatever "ask before changing" says; with nobody to ask it is declined. */
-  confirmSkillSave: AideWriteApprover;
   disabledTools: ReadonlySet<string>;
   /** The AI permission settings in force, shown to the model so it can say what it may read or change. */
   permissions?: AideToolPermissionSettings;
@@ -44,7 +42,6 @@ export function createAideToolSession(
 ): AideToolSession {
   return {
     awaitingApproval: false,
-    confirmSkillSave: approver ?? (async () => false),
     // With nobody to ask, an "ask first" reply cannot make changes at all.
     ...(settings.askBeforeWrite ? { confirmWrites: approver ?? (async () => false) } : {}),
     disabledTools: new Set(listAideDisabledToolNames(settings)),
@@ -68,21 +65,6 @@ export async function confirmAideWrites(
   session.awaitingApproval = true;
   try {
     return await session.confirmWrites(requests, signal);
-  } catch {
-    return false;
-  } finally {
-    session.awaitingApproval = false;
-  }
-}
-
-export async function confirmAideSkillSave(
-  session: AideToolSession,
-  requests: AideWriteRequest[],
-  signal?: AbortSignal
-) {
-  session.awaitingApproval = true;
-  try {
-    return await session.confirmSkillSave(requests, signal);
   } catch {
     return false;
   } finally {
