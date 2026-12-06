@@ -27,6 +27,18 @@ it('opens Flow once when a hydrated session has a current review item', () => {
   expect(props.startStudyMode).toHaveBeenCalledTimes(1);
 });
 
+it('does not auto-open a restored session over a different page opened by URL', () => {
+  const props = renderAutoOpenHook({ startupRouteNodeId: 'guide-2' });
+
+  expect(props.startStudyMode).not.toHaveBeenCalled();
+});
+
+it('opens Flow when the page opened by URL is the current review item', () => {
+  const props = renderAutoOpenHook({ startupRouteNodeId: 'review-1' });
+
+  expect(props.startStudyMode).toHaveBeenCalledTimes(1);
+});
+
 it('does not auto-open a completed restored Flow session', () => {
   const props = renderAutoOpenHook({
     isReviewSessionCompleted: true,

@@ -14,6 +14,7 @@ import {
 } from './demoLocalStorage';
 import { applyDemoMarkdownImport } from './demoMarkdownImport';
 import { resetDemoWorkspaceSnapshot } from './demoWorkspaceReset';
+import { startDemoWelcomeFlow } from './demoWorkspaceSnapshot';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -92,6 +93,7 @@ async function clearBrowserDemoLocalData(updateState: (partial: Partial<DemoRunt
     updateState({
       ...createDemoRuntimeState()
     });
+    await startDemoWelcomeFlow();
     return true;
   } catch (error) {
     updateState({ clearError: error instanceof Error ? error.message : 'Demo local data could not be cleared.' });

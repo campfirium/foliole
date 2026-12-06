@@ -10,6 +10,7 @@ import { installDemoResumeShell } from './demoResumeShell';
 type DemoAppProps = {
   initialLanguagePreference?: AppLanguagePreference | undefined;
   providerBridge?: ReactNode;
+  startupRouteNodeId?: string | null;
 };
 
 const rootElement = document.getElementById('root');
@@ -48,7 +49,7 @@ const [
   import('../app/App')
 ]);
 
-await installDemoWorkspaceSnapshot();
+const { startupRouteNodeId } = await installDemoWorkspaceSnapshot();
 installDemoRuntimeController(createBrowserDemoRuntimeController());
 installExternalFolderRuntimeProvider(createDemoExternalFolderProvider());
 installWorkspaceMutationRepository(createBrowserLocalWorkspaceMutationRepository());
@@ -68,7 +69,8 @@ DemoReactDOM.createRoot(rootElement).render(
     null,
     DemoReact.createElement(DemoApp, {
       initialLanguagePreference,
-      providerBridge: DemoReact.createElement(DemoUrlSyncBridge)
+      providerBridge: DemoReact.createElement(DemoUrlSyncBridge),
+      startupRouteNodeId
     })
   )
 );

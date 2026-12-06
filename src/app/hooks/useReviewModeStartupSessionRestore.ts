@@ -8,6 +8,7 @@ export function useReviewModeRestoredSessionAutoOpen(args: {
   reviewCurrentNodeId: string | null;
   isReviewSessionStarted?: boolean;
   startStudyMode: (options?: { force?: boolean }) => void;
+  startupRouteNodeId?: string | null | undefined;
 }) {
   const openedRestoredSessionRef = useRef(false);
 
@@ -22,6 +23,9 @@ export function useReviewModeRestoredSessionAutoOpen(args: {
       return;
     }
     openedRestoredSessionRef.current = true;
+    if (args.startupRouteNodeId && args.startupRouteNodeId !== args.reviewCurrentNodeId) {
+      return;
+    }
     args.startStudyMode({ force: true });
   }, [
     args.isReviewSessionCompleted,
@@ -30,7 +34,8 @@ export function useReviewModeRestoredSessionAutoOpen(args: {
     args.isWorkspaceHydrated,
     args.reviewCurrentNodeId,
     args.isReviewSessionStarted,
-    args.startStudyMode
+    args.startStudyMode,
+    args.startupRouteNodeId
   ]);
 }
 

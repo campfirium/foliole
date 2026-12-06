@@ -4,6 +4,7 @@ import { createEmptyReviewSession } from '../store/workspaceReviewReading';
 import {
   createInitialWorkspaceState,
   useWorkspaceStore,
+  WORKSPACE_STORAGE_KEY,
   type WorkspacePersistedState
 } from '../store/workspaceStore';
 
@@ -18,7 +19,7 @@ import { createDemoIndexNode } from './demoIndex';
 import { DEMO_CAPTURED_VERSION, DEMO_SNAPSHOT_VERSION } from './demoLocalStorage';
 import type { DemoPackReviewItem, DemoPackReviewScheduleSeed } from './demoPack';
 import { isLocaleDemoPath, resolveDemoLocalePathSegment, resolveGuideSlugFromPath } from './demoRoutes';
-import { repairDemoWorkspaceState } from './demoWorkspaceSnapshotRepair';
+import { repairDemoWorkspaceState, resolveDemoNodeIdFromPath } from './demoWorkspaceSnapshotRepair';
 
 export function resolveDemoTopicFromPath(pathname: string, topics: DemoTopic[] = DEMO_TOPICS) {
   const slug = resolveDemoSlugFromPath(pathname);
@@ -155,8 +156,19 @@ function resolveDemoRelativeTime(now: Date, dayOffset: number) {
 }
 
 export async function installDemoWorkspaceSnapshot(pathname = window.location.pathname) {
+  const isFirstVisit = window.localStorage.getItem(WORKSPACE_STORAGE_KEY) === null;
   installBrowserWorkspace(useWorkspaceStore, window.localStorage, createDemoWorkspaceSnapshot(pathname), state => repairDemoWorkspaceState(state, pathname));
   window.localStorage.setItem(DEMO_SNAPSHOT_VERSION, DEMO_CAPTURED_VERSION);
+  if (isFirstVisit) await startDemoWelcomeFlow(pathname);
+  return { startupRouteNodeId: resolveDemoNodeIdFromPath(pathname) };
+}
+
+// The welcome page tells the reader to click Read, so a fresh or reset Demo that lands on it opens in Flow.
+export async function startDemoWelcomeFlow(pathname = window.location.pathname) {
+  const topics = getDemoTopicsForLocale(resolveDemoLocalePathSegment(pathname));
+  const topic = resolveDemoTopicFromPath(pathname, topics);
+  if (topic !== topics[0]) return;
+  await useWorkspaceStore.getState().resumeReviewSession(new Date().toISOString(), { preferredNodeId: getDemoTopicNodeId(topic) });
 }
 
 function requireDemoTopic(topic: DemoTopic | undefined) {

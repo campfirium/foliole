@@ -25,7 +25,7 @@ import { useLibrarySettingsHydration } from './hooks/useLibrarySettingsHydration
 import { useWorkspaceContentChangedRefresh, useWorkspaceSyncAppliedRefresh } from './hooks/useWorkspaceSyncAppliedRefresh';
 import { ensureWorkspaceRuntimeHydrated } from './workspaceRuntimeHydration';
 
-function AppContent() {
+function AppContent({ startupRouteNodeId }: Pick<AppProps, 'startupRouteNodeId'>) {
   useLibrarySettingsHydration();
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isHelpSearchOpen, setIsHelpSearchOpen] = useState(false);
@@ -37,7 +37,8 @@ function AppContent() {
     onOpenHelpSearch: () => setIsHelpSearchOpen(true),
     onReviewQueueEmpty: () => undefined,
     onOpenSearchPreview: handleOpenSearchPreview,
-    onSendFeedback: () => setIsFeedbackOpen(true)
+    onSendFeedback: () => setIsFeedbackOpen(true),
+    startupRouteNodeId
   });
   useWorkspaceSyncAppliedRefresh();
   useWorkspaceContentChangedRefresh();
@@ -200,9 +201,11 @@ function usePrewarmInteractiveSurfacesAfterReady(hasReportedAppReady?: boolean, 
 interface AppProps {
   initialLanguagePreference?: AppLanguagePreference | undefined;
   providerBridge?: ReactNode;
+  /** A page the host opened by URL; a restored Flow session on another page must not replace it. */
+  startupRouteNodeId?: string | null | undefined;
 }
 
-export function App({ initialLanguagePreference, providerBridge }: AppProps = {}) {
+export function App({ initialLanguagePreference, providerBridge, startupRouteNodeId }: AppProps = {}) {
   useEffect(() => {
     let cancelled = false;
     let didRequestHydration = false;
@@ -232,7 +235,7 @@ export function App({ initialLanguagePreference, providerBridge }: AppProps = {}
   return (
     <AppProviders initialLanguagePreference={initialLanguagePreference}>
       {providerBridge}
-      <AppContent />
+      <AppContent startupRouteNodeId={startupRouteNodeId} />
     </AppProviders>
   );
 }

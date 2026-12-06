@@ -17,10 +17,15 @@ async function openFreshDemo(page: Page) {
 // SKIP: requires explicit Demo e2e environment | 2026-10-28 | revive: run with FOLIOLE_DEMO_E2E=1 and a Demo site base URL
 test.skip(process.env.FOLIOLE_DEMO_E2E !== '1', 'Requires the Demo preview.');
 
-test('prepares without starting and restores the saved daily successor after a browser reload', async ({ page }) => {
+test('leaves a linked guide unstarted on a first visit', async ({ page }) => {
+  await page.goto('/en/guides/what-the-foliole-demo-is-for/', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('button', { name: /^Enter Flow$/ })).toBeVisible();
+  expect((await saved(page)).reviewSession.currentNodeId).toBeNull();
+});
+
+test('opens the welcome page in Flow and restores the saved daily successor after a browser reload', async ({ page }) => {
   await openFreshDemo(page);
-  expect((await saved(page)).browserDailyFlow.state.session.sessionStartedAt).toBeNull();
-  await page.getByRole('button', { name: /^Enter Flow$/ }).click();
+  await expect(page.getByRole('button', { name: /^Exit Flow$/ })).toBeVisible();
   const target = (await saved(page)).reviewSession.currentNodeId!;
   const priorCount = (await saved(page)).nodesById[target]!.reading?.repetitionCount ?? 0;
   await page.getByRole('button', { name: /^Read$/ }).click();
@@ -39,7 +44,7 @@ test('prepares without starting and restores the saved daily successor after a b
 
 test('keeps the displayed task when a browser save fails and retries the Read once', async ({ page }) => {
   await openFreshDemo(page);
-  await page.getByRole('button', { name: /^Enter Flow$/ }).click();
+  await expect(page.getByRole('button', { name: /^Exit Flow$/ })).toBeVisible();
   const before = await saved(page);
   const target = before.reviewSession.currentNodeId!;
   const raw = await page.evaluate(storageKey => localStorage.getItem(storageKey), key);

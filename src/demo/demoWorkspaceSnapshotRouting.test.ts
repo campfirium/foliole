@@ -75,8 +75,45 @@ it('keeps a compatible browser-local payload on the Demo app entry', async () =>
   vi.unstubAllGlobals();
 });
 
+it.each(['/en/demo/', canonicalGuidePath(requireTopic(0).slug, 'zh-hans')])('opens a first visit to %s in Flow on the welcome page', async (pathname) => {
+  stubDemoWindow(new Map<string, string>(), pathname);
+
+  await installDemoWorkspaceSnapshot();
+
+  const state = useWorkspaceStore.getState();
+  const welcomeNodeId = getDemoTopicNodeId(requireTopic(0));
+  expect(state.reviewSession.currentNodeId).toBe(welcomeNodeId);
+  expect(state.reviewSession.sessionStartedAt).toBeTruthy();
+  expect(state.activeNodeId).toBe(welcomeNodeId);
+});
+
+it('shows a linked guide without starting Flow and reports it as the opened route', async () => {
+  const topic = requireTopic(1);
+  stubDemoWindow(new Map<string, string>(), canonicalGuidePath(topic.slug));
+
+  const installed = await installDemoWorkspaceSnapshot();
+
+  expect(installed.startupRouteNodeId).toBe(getDemoTopicNodeId(topic));
+  expect(useWorkspaceStore.getState().activeNodeId).toBe(getDemoTopicNodeId(topic));
+  expect(useWorkspaceStore.getState().reviewSession.currentNodeId).toBeNull();
+});
+
+it('keeps a linked guide on screen over a Flow session saved elsewhere', async () => {
+  const storage = new Map<string, string>();
+  stubDemoWindow(storage, '/en/demo/');
+  await installDemoWorkspaceSnapshot();
+  const topic = requireTopic(1);
+
+  const installed = await installDemoWorkspaceSnapshot(canonicalGuidePath(topic.slug));
+
+  const state = useWorkspaceStore.getState();
+  expect(installed.startupRouteNodeId).toBe(getDemoTopicNodeId(topic));
+  expect(state.activeNodeId).toBe(getDemoTopicNodeId(topic));
+  expect(state.reviewSession.currentNodeId).toBe(getDemoTopicNodeId(requireTopic(0)));
+});
+
 it('saves sequential reading using the Guides topic order without starting learning', async () => {
-  const topic = requireTopic(0);
+  const topic = requireTopic(1);
   const now = new Date('2026-06-17T00:00:00.000Z');
   const storage = new Map<string, string>();
   stubDemoWindow(storage, canonicalGuidePath(topic.slug));

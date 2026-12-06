@@ -186,6 +186,7 @@ interface AppControllerOptions {
   onReviewQueueEmpty: () => void;
   onOpenSearchPreview: (result: WorkspaceSearchResult) => void;
   onSendFeedback: () => void;
+  startupRouteNodeId?: string | null | undefined;
 }
 
 export function useAppController(args: AppControllerOptions): AppControllerResult {
@@ -197,7 +198,7 @@ export function useAppController(args: AppControllerOptions): AppControllerResul
   useReadingResumeOffer(canOfferReadingResume ? ws.activeNodeId : null, controller.runtime);
   const { priorityQuickSet, reviewTopicDelayPanel } = useControllerQuickEntryState({ controller, hotkeys, isStudyMode, ws });
   const reviewPreview = useReviewSessionRuntime({ isStudyMode, reviewSettings, ws });
-  useControllerStartupEffects({ controller, isReviewSchedulerSettingsReady: reviewSettings.isReviewSchedulerSettingsReady, isStudyMode, isWorkspaceHydrated, startStudyMode, ws });
+  useControllerStartupEffects({ controller, startupRouteNodeId: args.startupRouteNodeId, isReviewSchedulerSettingsReady: reviewSettings.isReviewSchedulerSettingsReady, isStudyMode, isWorkspaceHydrated, startStudyMode, ws });
   useControllerReviewCompletionNotice({ exitStudyMode, isStudyMode, reviewSession: ws.reviewSession });
   const reviewEditing = useControllerReviewEditingState({
     controller,

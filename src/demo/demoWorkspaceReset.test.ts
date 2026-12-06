@@ -186,6 +186,7 @@ it('clears browser-local Demo state and immediately reinstalls the official snap
   expect(cleared).toBe(true);
   expect(readDemoPreviewDay()).toBe(0);
   expect(useWorkspaceStore.getState().activeNodeId).toBe(getDemoTopicNodeId(topic));
+  expect(useWorkspaceStore.getState().reviewSession.currentNodeId).toBe(getDemoTopicNodeId(topic));
   expect(storage.get(DEMO_SNAPSHOT_VERSION)).toBe(DEMO_CAPTURED_VERSION);
   vi.unstubAllGlobals();
 });

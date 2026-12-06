@@ -9,7 +9,7 @@ export const ZH_HANS_GUIDED_SAMPLE_PACK: GuidedSampleContentPack = {
       "attachmentIds": [
         "58536364fbf6f93cf0ada37f58121eacff907adc9b1a57193c9ebc0cb77d270b"
       ],
-      "content": "# 欢迎使用 Foliole\n\n![image](asset://58536364fbf6f93cf0ada37f58121eacff907adc9b1a57193c9ebc0cb77d270b.png)\n\n请先点击底部动作条里的 Read，或按 3 或 F。",
+      "content": "# 欢迎使用 Foliole\n\n![image](asset://58536364fbf6f93cf0ada37f58121eacff907adc9b1a57193c9ebc0cb77d270b.png)\n\n请先点击底部动作条里的 Read，或按 3 或 F。\n\n在线体验版备注：打开本页时底部动作条已经出现；如果没有看到，请先点左下角的“进入 Flow”。",
       "id": "welcome-to-foliole",
       "parentId": null,
       "title": "欢迎使用 Foliole"

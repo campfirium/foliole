@@ -22,6 +22,7 @@ export function useControllerStartupEffects(args: {
   isStudyMode: boolean;
   isReviewSchedulerSettingsReady: boolean;
   isWorkspaceHydrated: boolean;
+  startupRouteNodeId?: string | null | undefined;
   startStudyMode: ReturnType<typeof useWorkspaceControllerState>['study']['startStudyMode'];
   ws: ReturnType<typeof useWorkspaceSelectors>;
 }) {
@@ -35,7 +36,8 @@ export function useControllerStartupEffects(args: {
     isWorkspaceHydrated: args.isWorkspaceHydrated,
     reviewCurrentNodeId: args.ws.reviewSession.currentNodeId,
     isReviewSessionStarted: Boolean(args.ws.reviewSession.sessionStartedAt),
-    startStudyMode: args.startStudyMode
+    startStudyMode: args.startStudyMode,
+    startupRouteNodeId: args.startupRouteNodeId
   });
   useReviewModeStartupSessionRestore({
     activeNodeId: args.ws.activeNodeId,

@@ -465,6 +465,11 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
             "kind": "paragraph",
             "text": "Start by clicking Read in the bottom action bar, or press 3 or F.",
             "id": "welcome-to-foliole-block-1"
+          },
+          {
+            "kind": "paragraph",
+            "text": "Web demo note: the bottom action bar is already there when this page opens. If you don’t see it, click Enter Flow at the bottom left first.",
+            "id": "welcome-to-foliole-block-2"
           }
         ],
         "highlights": [],
@@ -4505,6 +4510,11 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
             "kind": "paragraph",
             "text": "请先点击底部动作条里的 Read，或按 3 或 F。",
             "id": "welcome-to-foliole-block-1"
+          },
+          {
+            "kind": "paragraph",
+            "text": "在线体验版备注：打开本页时底部动作条已经出现；如果没有看到，请先点左下角的“进入 Flow”。",
+            "id": "welcome-to-foliole-block-2"
           }
         ],
         "highlights": [],

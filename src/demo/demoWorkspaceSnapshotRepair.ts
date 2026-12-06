@@ -95,7 +95,7 @@ function routeStateToDemoPath(state: WorkspacePersistedState, pathname: string) 
   return state.activeNodeId === routedNodeId ? state : { ...state, activeNodeId: routedNodeId };
 }
 
-function resolveDemoNodeIdFromPath(pathname: string) {
+export function resolveDemoNodeIdFromPath(pathname: string) {
   const slug = resolveGuideSlugFromPath(pathname);
   const topic = getDemoTopicsForLocale(resolveDemoLocalePathSegment(pathname)).find((candidate) => candidate.slug === slug);
   return topic ? getDemoTopicNodeId(topic) : null;
