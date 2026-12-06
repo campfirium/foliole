@@ -9,6 +9,8 @@ import { liveMarkdownSpacing } from './liveMarkdownSpacing';
 import { liveMarkdownTableTheme } from './liveMarkdownTableTheme';
 
 const TEXT_SELECTION_BACKGROUND_COLOR = 'var(--role-text-selection-bg)';
+// Grow inline marks toward the line box so they match the native selection height, leaving a small gap between lines.
+const MARK_PADDING_BLOCK = 'clamp(0em, calc((var(--content-panel-line-height, 1.75) - 1.3) / 2 * 1em), 0.3em)';
 const SHARED_HIGHLIGHT_SURFACE_COLOR = 'var(--role-highlight-surface)';
 const SHARED_CLOZE_SURFACE_COLOR = 'var(--role-cloze-surface)';
 const DIFF_ADDED_SURFACE_COLOR = 'var(--app-diff-added-surface-color)';
@@ -122,16 +124,16 @@ export const liveMarkdownTheme = EditorView.theme({
     backgroundColor: 'var(--editor-source-highlight-surface-color)',
     borderRadius: 'var(--editor-radius-sm)'
   },
-  '.cm-md-highlight': { backgroundColor: SHARED_HIGHLIGHT_SURFACE_COLOR, borderRadius: 'var(--editor-radius-md)', cursor: 'pointer' },
+  '.cm-md-highlight': { backgroundColor: SHARED_HIGHLIGHT_SURFACE_COLOR, borderRadius: 'var(--editor-radius-md)', cursor: 'pointer', paddingBlock: MARK_PADDING_BLOCK },
   '.cm-md-highlight:hover, .cm-md-highlight-active': {
     backgroundColor: 'color-mix(in srgb, var(--role-highlight-surface) 78%, rgb(var(--role-ink-rgb)) 22%)'
   },
-  '.cm-md-cloze': { backgroundColor: SHARED_CLOZE_SURFACE_COLOR, borderRadius: 'var(--editor-radius-md)' },
-  '.cm-md-anchor-overlap': { backgroundColor: SHARED_HIGHLIGHT_SURFACE_COLOR, borderRadius: 'var(--editor-radius-md)', cursor: 'pointer' },
+  '.cm-md-cloze': { backgroundColor: SHARED_CLOZE_SURFACE_COLOR, borderRadius: 'var(--editor-radius-md)', paddingBlock: MARK_PADDING_BLOCK },
+  '.cm-md-anchor-overlap': { backgroundColor: SHARED_HIGHLIGHT_SURFACE_COLOR, borderRadius: 'var(--editor-radius-md)', cursor: 'pointer', paddingBlock: MARK_PADDING_BLOCK },
   '.cm-md-anchor-overlap:hover, .cm-md-anchor-overlap.cm-md-highlight-active': {
     backgroundColor: 'color-mix(in srgb, var(--role-highlight-surface) 78%, rgb(var(--role-ink-rgb)) 22%)'
   },
-  '.cm-md-highlight-overlap': { backgroundColor: SHARED_HIGHLIGHT_SURFACE_COLOR, borderRadius: 'var(--editor-radius-md)', cursor: 'pointer' },
+  '.cm-md-highlight-overlap': { backgroundColor: SHARED_HIGHLIGHT_SURFACE_COLOR, borderRadius: 'var(--editor-radius-md)', cursor: 'pointer', paddingBlock: MARK_PADDING_BLOCK },
   '.cm-md-highlight-overlap:hover, .cm-md-highlight-overlap.cm-md-highlight-active': {
     backgroundColor: 'color-mix(in srgb, var(--role-highlight-surface) 78%, rgb(var(--role-ink-rgb)) 22%)'
   },

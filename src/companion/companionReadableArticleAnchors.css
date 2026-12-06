@@ -6,6 +6,7 @@
 }
 
 [data-companion-article-document='true'] :is(.cm-md-highlight, .cm-md-highlight-overlap, .cm-md-anchor-overlap) {
+  padding-block: clamp(0em, calc((var(--content-panel-line-height, 1.75) - 1.3) / 2 * 1em), 0.3em);
   background-color: var(--app-highlight-surface-color);
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -16,6 +17,7 @@
 }
 
 [data-companion-article-document='true'] .cm-md-cloze {
+  padding-block: clamp(0em, calc((var(--content-panel-line-height, 1.75) - 1.3) / 2 * 1em), 0.3em);
   background-color: var(--app-cloze-surface-color);
   border-radius: var(--radius-sm);
 }
