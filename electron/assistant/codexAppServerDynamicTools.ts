@@ -1,7 +1,7 @@
 import type { NativeAssistantWorkspaceContext } from '../../lib/platform/nativeAssistantContract.js';
 import type { AgentControlSessionDescriptor } from '../agentControl/agentControlTypes.js';
 
-import { AIDE_SKILL_TOOL } from './aideSkillTool.js';
+import { AIDE_SKILL_TOOLS } from './aideSkillTool.js';
 import {
   aideToolFailure,
   executeAideTool,
@@ -50,10 +50,10 @@ export function createFolioleDynamicTools(
       name,
       type: 'function' as const
     }));
-  const skillTools = offerSkills ? [{ ...AIDE_SKILL_TOOL, type: 'function' as const }] : [];
+  const skillTools = offerSkills ? AIDE_SKILL_TOOLS.map((tool) => ({ ...tool, type: 'function' as const })) : [];
   const tools = [...materialTools, ...skillTools];
   return tools.length === 0 ? [] : [{
-    description: 'Foliole actions: read and update Topics and Folders in the current workspace, and read Foliole Aide skills.',
+    description: 'Foliole actions: read and update Topics and Folders in the current workspace, and read or save Foliole Aide skills.',
     name: 'foliole',
     tools,
     type: 'namespace' as const

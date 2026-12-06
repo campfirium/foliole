@@ -55,7 +55,7 @@ export type NativeAssistantThreadOpeningLocation =
 export type NativeAssistantThreadIndexStatus = 'active' | 'archived' | 'deleted';
 export type NativeAssistantThreadReadState = 'available' | 'failed' | 'not_requested';
 /** Version of the skill actions a provider thread was created with; 0 means it has none. */
-export const CURRENT_ASSISTANT_SKILL_TOOL_VERSION = 1;
+export const CURRENT_ASSISTANT_SKILL_TOOL_VERSION = 2;
 export const CURRENT_ASSISTANT_AGENT_TOOL_VERSION = 4;
 
 export interface NativeAssistantThreadIndexRecord {
@@ -218,7 +218,7 @@ export type NativeAssistantTurnEventKind = 'approval_cancelled' | 'approval_requ
 
 /** One change Aide wants to make, described for the person who must allow it. */
 export interface NativeAssistantWriteChangeDetail {
-  field: 'answer' | 'content' | 'materials' | 'parent' | 'question' | 'title';
+  field: 'answer' | 'content' | 'description' | 'materials' | 'parent' | 'previous' | 'question' | 'title';
   /** An empty parent is the library root. Empty content describes clearing the text. */
   value: string;
 }

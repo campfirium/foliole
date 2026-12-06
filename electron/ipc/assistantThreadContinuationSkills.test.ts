@@ -40,20 +40,29 @@ function saveThread(providerThreadId: string, skillToolVersion: number, withMess
   ]);
 }
 
+it('continues a thread that only reads skills once skills exist, so it gains the save action', async () => {
+  saveThread('thread-reads-only', 1);
+
+  const prepared = await prepareAssistantThreadContinuation('codex-app-server', 'thread-reads-only', STOPPED, true);
+
+  expect(prepared).toMatchObject({ continuedFromThreadId: 'thread-reads-only', skillToolVersion: 2 });
+  expect(prepared).not.toHaveProperty('providerThreadId');
+});
+
 it('continues a thread without skill actions once skills exist, even without Agent tools', async () => {
   saveThread('thread-old', 0);
 
   const prepared = await prepareAssistantThreadContinuation('codex-app-server', 'thread-old', STOPPED, true);
 
   expect(prepared).toMatchObject({
-    agentToolVersion: 0, continuedFromThreadId: 'thread-old', skillToolVersion: 1,
+    agentToolVersion: 0, continuedFromThreadId: 'thread-old', skillToolVersion: 2,
     continuationMessages: [{ role: 'user', text: 'Old question' }]
   });
   expect(prepared).not.toHaveProperty('providerThreadId');
 });
 
 it('resumes the same thread when it has the skill actions, no skills exist, or no history was saved', async () => {
-  saveThread('thread-current', 1);
+  saveThread('thread-current', 2);
   saveThread('thread-old', 0);
   saveThread('thread-bare', 0, false);
 

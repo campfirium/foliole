@@ -223,7 +223,7 @@ it('asks once for all changes in a round, passes the answer to each change and w
   vi.stubGlobal('fetch', fetchMock);
   let allow: (approved: boolean) => void = () => undefined;
   const confirmWrites = vi.fn<(requests: unknown[]) => Promise<boolean>>(() => new Promise((resolve) => { allow = resolve; }));
-  const toolSession = { awaitingApproval: false, confirmWrites, disabledTools: new Set<string>(), readBudget: 20_000, readUsed: 0 };
+  const toolSession = { awaitingApproval: false, confirmSkillSave: async () => false, confirmWrites, disabledTools: new Set<string>(), readBudget: 20_000, readUsed: 0 };
   const result = runOpenAiCompatibleToolLoop({
     allowedCapabilities: ['materials.read', 'materials.update'],
     apiKey: 'secret', controller: new AbortController(), endpoint: 'https://models.example/chat',

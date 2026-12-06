@@ -47,7 +47,7 @@ function WriteChangeRow({ change, t }: { change: NativeAssistantWriteChange; t: 
         {change.target ? <span className="text-foreground/80">{` · ${change.target}`}</span> : null}
       </p>
       {groupDetails(change.details).map(([field, values]) => (
-        <p className="m-0 break-words text-ui-xs text-foreground/65" key={field}>
+        <p className="m-0 max-h-48 overflow-y-auto whitespace-pre-wrap break-words text-ui-xs text-foreground/65" key={field}>
           {`${t(`${PREFIX}.field.${field}` as TranslationKey)}: `}
           {values.map((value) => formatDetailValue(field, value, t)).join(', ')}
         </p>

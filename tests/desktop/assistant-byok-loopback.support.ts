@@ -14,7 +14,7 @@ import {
 import { prepareMacosHiddenElectronRuntime } from '../../scripts/desktop/macos-hidden-electron-runtime.mjs';
 
 import { OUTLINE_PROMPT, outlineTurnChunks } from './assistant-byok-loopback-process.support';
-import { addLibrarySkill, SKILL_PROMPT, skillTurnChunks } from './assistant-byok-loopback-skill.support';
+import { addLibrarySkill, SAVE_SKILL_PROMPT, SKILL_PROMPT, saveSkillTurnChunks, skillTurnChunks } from './assistant-byok-loopback-skill.support';
 
 export type LoopbackRequest = {
   authorization: string;
@@ -162,6 +162,10 @@ function respondToTurn(response: import('node:http').ServerResponse, body: Loopb
   }
   if (prompt.includes(SKILL_PROMPT)) {
     sendSse(response, skillTurnChunks(Boolean(hasToolResults)));
+    return;
+  }
+  if (prompt.includes(SAVE_SKILL_PROMPT)) {
+    sendSse(response, saveSkillTurnChunks(Boolean(hasToolResults)));
     return;
   }
   if (prompt.includes('Loopback first') && !hasToolResults) {

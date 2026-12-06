@@ -24,8 +24,21 @@ export async function describeAideWriteRequests(requests: AideWriteRequest[]): P
   }
 }
 
+/** A skill is shown in full, never cut to a snippet, so the person sees exactly what will be saved. */
+function describeSkill(args: Record<string, unknown>): NativeAssistantWriteChange {
+  const details: NativeAssistantWriteChangeDetail[] = [];
+  const previous = args.previous as { body?: unknown; description?: unknown } | undefined;
+  if (typeof previous?.body === 'string') {
+    details.push({ field: 'previous', value: typeof previous.description === 'string' ? `${previous.description}\n\n${previous.body}` : previous.body });
+  }
+  if (typeof args.description === 'string') details.push({ field: 'description', value: args.description });
+  if (typeof args.body === 'string') details.push({ field: 'content', value: args.body });
+  return { details, ...(typeof args.name === 'string' ? { target: args.name } : {}), tool: 'save_skill' };
+}
+
 function describe(request: AideWriteRequest, materialOf: MaterialLookup): NativeAssistantWriteChange {
   const args = request.arguments;
+  if (request.tool === 'save_skill') return describeSkill(args);
   const targetId = TARGET_KEYS.map((key) => args[key]).find((value) => typeof value === 'string');
   const material = targetId === undefined ? undefined : materialOf(targetId);
   const titleOf = (id: string) => text(materialOf(id)?.title) ?? id;

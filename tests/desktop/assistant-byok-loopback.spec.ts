@@ -4,7 +4,9 @@ import path from 'node:path';
 import type { Page, TestInfo } from '@playwright/test';
 
 import { expectFoldedOutline, runOutlineJourney } from './assistant-byok-loopback-process.support';
-import { assertSkillRequests, SKILL_PROMPT } from './assistant-byok-loopback-skill.support';
+import {
+  assertSaveSkillRequests, assertSkillRequests, readSavedSkill, SAVE_SKILL_PROMPT, SAVED_SKILL_BODY, SAVED_SKILL_NAME, SKILL_PROMPT
+} from './assistant-byok-loopback-skill.support';
 import {
   closeSettings,
   configureByok,
@@ -111,11 +113,27 @@ async function runInitialJourney(harness: Harness, testInfo: TestInfo) {
     await harness.addSkill('weekly-report', '写周报时使用', 'LOOPBACK-SKILL-INSTRUCTIONS');
     await sendAndExpect(session.page, SKILL_PROMPT, 'Loopback skill reply');
     assertSkillRequests(requestsForPrompt(harness.requests, SKILL_PROMPT), harness.libraryRoot);
+    await runSaveSkillJourney(session.page, harness);
     await runOutlineJourney(session.page, harness.requests);
     await captureAide(session.page, testInfo);
   } finally {
     await session.electronApp.close();
   }
+}
+
+// Saving a skill always asks, shows the whole skill, and writes the file only after Allow.
+async function runSaveSkillJourney(page: Page, harness: Harness) {
+  await page.getByLabel('Foliole Aide message').fill(SAVE_SKILL_PROMPT);
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  const approval = page.getByRole('region', { name: /^(Aide wants to make these changes|Aide 想做以下修改)$/ });
+  await expect(approval).toContainText(SAVED_SKILL_NAME);
+  await expect(approval).toContainText(SAVED_SKILL_BODY);
+  expect(await readSavedSkill(harness.libraryRoot)).toBeNull();
+  await approval.getByRole('button', { name: /^(Allow|允许)$/ }).click();
+  await expect(approval).toBeHidden();
+  await expect(page.locator('[data-message-role="assistant"]').last()).toContainText('Loopback save reply');
+  expect(await readSavedSkill(harness.libraryRoot)).toContain(SAVED_SKILL_BODY);
+  assertSaveSkillRequests(requestsForPrompt(harness.requests, SAVE_SKILL_PROMPT), harness.libraryRoot);
 }
 
 async function runRelaunchJourney(harness: Harness, testInfo: TestInfo) {

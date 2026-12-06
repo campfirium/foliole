@@ -1,4 +1,4 @@
-import { AIDE_SKILL_TOOL } from './aideSkillTool.js';
+import { AIDE_SKILL_TOOLS } from './aideSkillTool.js';
 import { AIDE_TOOL_REGISTRY, modelFacingToolSchema } from './aideToolRegistry.js';
 
 export function createChatCompletionsAideTools(
@@ -11,7 +11,7 @@ export function createChatCompletionsAideTools(
     .filter(([name, definition]) => enabled.has(definition.capability) && !disabledTools.has(name))
     .map(([name, definition]) => chatTool(name, definition.description, modelFacingToolSchema(definition.inputSchema)));
   return offerSkills
-    ? [...materialTools, chatTool(AIDE_SKILL_TOOL.name, AIDE_SKILL_TOOL.description, AIDE_SKILL_TOOL.inputSchema)]
+    ? [...materialTools, ...AIDE_SKILL_TOOLS.map((tool) => chatTool(tool.name, tool.description, tool.inputSchema))]
     : materialTools;
 }
 

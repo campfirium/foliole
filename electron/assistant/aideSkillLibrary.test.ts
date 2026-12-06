@@ -99,11 +99,11 @@ it('refuses skills this reply did not list and reports damaged ones as missing',
   }
 });
 
-it('offers the same read_skill action to both channels without material tools', () => {
+it('offers the same skill actions to both channels without material tools', () => {
   const [namespace] = createFolioleDynamicTools([], new Set(), true);
-  const [chatTool] = createChatCompletionsAideTools([], new Set(), true);
+  const chatTools = createChatCompletionsAideTools([], new Set(), true);
 
-  expect(namespace?.tools.map((tool) => tool.name)).toEqual(['read_skill']);
-  expect(chatTool?.function.name).toBe('read_skill');
+  expect(namespace?.tools.map((tool) => tool.name)).toEqual(['read_skill', 'save_skill']);
+  expect(chatTools.map((tool) => tool.function.name)).toEqual(['read_skill', 'save_skill']);
   expect(createChatCompletionsAideTools([])).toEqual([]);
 });

@@ -3,11 +3,13 @@ import path from 'node:path';
 
 import { parse } from 'yaml';
 
-const SKILL_FILENAME = 'SKILL.md';
+export const AIDE_SKILL_FILENAME = 'SKILL.md';
+const SKILL_FILENAME = AIDE_SKILL_FILENAME;
 const MAX_NAME_LENGTH = 64;
-const MAX_FILE_BYTES = 64 * 1024;
+export const MAX_AIDE_SKILL_FILE_BYTES = 64 * 1024;
 const MAX_CATALOG_SKILLS = 50;
-const MAX_CATALOG_DESCRIPTION = 500;
+export const MAX_AIDE_SKILL_DESCRIPTION = 500;
+const MAX_CATALOG_DESCRIPTION = MAX_AIDE_SKILL_DESCRIPTION;
 const NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const WINDOWS_RESERVED_NAME = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/u;
 
@@ -50,8 +52,8 @@ export async function readAideSkill(root: string, name: string): Promise<AideSki
     const filePath = await fs.realpath(path.join(directory, SKILL_FILENAME));
     if (!isInside(await fs.realpath(root), filePath)) return null;
     const stats = await fs.stat(filePath);
-    if (!stats.isFile() || stats.size > MAX_FILE_BYTES) return null;
-    const parsed = parseSkill(await fs.readFile(filePath, 'utf8'));
+    if (!stats.isFile() || stats.size > MAX_AIDE_SKILL_FILE_BYTES) return null;
+    const parsed = parseAideSkillFile(await fs.readFile(filePath, 'utf8'));
     if (!parsed || parsed.name !== name) return null;
     const entries = await fs.readdir(directory);
     return { ...parsed, hasOtherFiles: entries.some((entry) => entry !== SKILL_FILENAME && !entry.startsWith('.')) };
@@ -62,7 +64,10 @@ export async function readAideSkill(root: string, name: string): Promise<AideSki
 
 export function formatAideSkillCatalog(catalog: AideSkillCatalog) {
   if (!catalog.skills.length) {
-    return ['- No Foliole Aide skills are available for this reply; do not follow a skill read earlier in this conversation.'];
+    return [
+      '- No Foliole Aide skills are available for this reply; do not follow a skill read earlier in this conversation.',
+      ...SAVE_SKILL_GUIDANCE
+    ];
   }
   return [
     '- Foliole Aide skills available for this reply:',
@@ -70,11 +75,19 @@ export function formatAideSkillCatalog(catalog: AideSkillCatalog) {
     '- When the request matches a skill description, or the person names a skill in any language, call read_skill with its name and follow its instructions before answering.',
     '- Match what the person asks you to do against the situation a description names; a request that only touches the same subject, such as a factual question about it, does not match.',
     '- Call read_skill before writing the answer; the answer itself must begin exactly as the skill asks.',
-    '- Use only the skills listed for this reply; do not follow a skill read earlier that is no longer listed.'
+    '- Use only the skills listed for this reply; do not follow a skill read earlier that is no longer listed.',
+    ...SAVE_SKILL_GUIDANCE
   ];
 }
 
-function parseSkill(content: string) {
+const SAVE_SKILL_GUIDANCE = [
+  '- When the person asks you to handle something a certain way from now on, for example "always write weekly reports in this format", save it as a skill with save_skill: a lowercase English name made of letters, digits and single hyphens, a one-sentence description of when to use it, and the complete instructions.',
+  '- Call save_skill only for a lasting request. A request that only concerns this reply is answered directly and nothing is saved.',
+  '- To change a listed skill, read it with read_skill first, then call save_skill with the same name and the complete updated instructions.',
+  '- The person always confirms before anything is saved. If they decline, do not ask again unless they bring it up; a saved skill is available from the next reply.'
+];
+
+export function parseAideSkillFile(content: string) {
   const match = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)([\s\S]*)$/u.exec(content.replace(/^\uFEFF/u, ''));
   if (!match) return null;
   const metadata = parse(match[1] ?? '') as { description?: unknown; name?: unknown } | null;
