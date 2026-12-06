@@ -166,7 +166,7 @@
   {"id": "menu:src/app/components/WindowTitleBarRightPanelActions.tsx#AppDropdownMenuItem", "mobile": "desktopOnly", "reason": "桌面侧栏／窗口布局"},
   {"id": "menu:src/app/components/WorkspaceContentSortControls.tsx#AppDropdownMenuCheckItem", "mobile": "entry", "mobileEntry": "列表 ⋯ → 排序", "capmapRef": "sorting"},
   {"id": "menu:src/app/components/WorkspaceDemoLanguageMenu.tsx#AppDropdownMenuCheckItem", "mobile": "desktopOnly", "reason": "仅网页体验版的语言菜单"},
-  {"id": "menu:src/app/components/WorkspaceDiveSection.tsx#NodeContextMenuItem", "mobile": "entry", "mobileEntry": "专题页 ⋯／开始学习（开始、移出来源、新建、提醒、删除）", "capmapRef": "dive-flow"},
+  {"id": "menu:src/app/components/WorkspaceDiveContextMenu.tsx#NodeContextMenuItem", "mobile": "entry", "mobileEntry": "专题页 ⋯／开始学习（开始、移出来源、新建、提醒、删除）", "capmapRef": "dive-flow"},
   {"id": "menu:src/app/components/WorkspaceRailActions.tsx#AppSelectionDropdownMenuItem", "mobile": "desktopOnly", "reason": "桌面工具栏编排按设计不提供", "capmapRef": "desktop-rail"},
   {"id": "menu:src/app/components/WorkspaceRightSidebarAssistantMaterialTags.tsx#AppDropdownMenuItem", "mobile": "desktopOnly", "reason": "拍板不做 Aide 助手", "capmapRef": "aide"},
   {"id": "menu:src/app/components/WorkspaceRightSidebarAssistantModelControl.tsx#AppDropdownMenuCheckItem", "mobile": "desktopOnly", "reason": "拍板不做 Aide 助手", "capmapRef": "aide"},
