@@ -15,6 +15,6 @@ export function useLibrarySettingsHydration() {
   const libraryScope = useWorkspaceStore(state => state.libraryScope);
   useLayoutEffect(() => {
     void hydrateFolderListSortMemory({ demo: isDemo, libraryScope }).catch(() => undefined);
-    void hydrateDiveTargets(isDemo ? undefined : libraryScope).catch(() => undefined);
+    void hydrateDiveTargets(libraryScope).catch(() => undefined);
   }, [isDemo, libraryScope, startedAt]);
 }

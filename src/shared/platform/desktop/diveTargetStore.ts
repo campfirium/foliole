@@ -5,6 +5,7 @@ import { getRuntimeInvoke } from '../runtimeInvoke';
 let targets: ReadonlyMap<string, DiveTarget> = new Map();
 let scope: string | undefined;
 let revision = 0;
+let browserTargets: (() => Record<string, DiveTarget>) | null = null;
 const listeners = new Set<() => void>();
 
 function publish(next: ReadonlyMap<string, DiveTarget>) {
@@ -22,6 +23,11 @@ export function getDiveTargets() {
   return targets;
 }
 
+/** A browser workspace holds its dates in memory, so they are read without a host. */
+export function installBrowserDiveTargets(read: (() => Record<string, DiveTarget>) | null) {
+  browserTargets = read;
+}
+
 /** Loads the dates after startup, a library switch or a change made elsewhere. */
 export async function hydrateDiveTargets(libraryScope: string | undefined) {
   if (scope !== libraryScope) {
@@ -30,8 +36,8 @@ export async function hydrateDiveTargets(libraryScope: string | undefined) {
   }
   const readRevision = ++revision;
   const invoke = getRuntimeInvoke();
-  if (!invoke || !libraryScope) return;
-  const result = await invoke(NATIVE_COMMANDS.listDiveTargets);
+  if ((!invoke && !browserTargets) || !libraryScope) return;
+  const result = invoke ? await invoke(NATIVE_COMMANDS.listDiveTargets) : browserTargets!();
   if (readRevision === revision) publish(new Map(Object.entries(result ?? {})));
 }
 

@@ -3,12 +3,15 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { readDiveNode } from '../../lib/core/nodes/dive';
 import { resolveDiveFlowMemberIds } from '../shared/diveMembership';
+import { getDiveRepository } from '../shared/platform/desktop/diveRepository';
+import { getDiveTargets } from '../shared/platform/desktop/diveTargetStore';
 import { installBrowserDailyFlowRuntime } from '../shared/platform/runtime/dailyFlowBrowserRuntime';
 import { installWorkspaceBrowserCommit } from '../store/workspaceBrowserCommit';
 import { createBrowserLocalWorkspaceMutationRepository, installWorkspaceMutationRepository, resetWorkspaceMutationRepository } from '../store/workspaceMutationRepository';
 import { createInitialWorkspaceState, useWorkspaceStore as store, WORKSPACE_STORAGE_KEY } from '../store/workspaceStore';
 
 import { DEMO_DIVE_NODE_ID } from './demoDive';
+import { resetDemoWorkspaceSnapshot } from './demoWorkspaceReset';
 import { createDemoWorkspaceSnapshot, installDemoWorkspaceSnapshot } from './demoWorkspaceSnapshot';
 
 const now = '2026-06-17T00:10:00.000Z';
@@ -54,4 +57,12 @@ it('adds the Dive once to an older saved library and keeps a later deletion', as
   await installDemoWorkspaceSnapshot('/en/demo/');
   expect(store.getState().trashedNodeIds).toContain(DEMO_DIVE_NODE_ID);
   expect(store.getState().nodeOrder.filter(id => id === DEMO_DIVE_NODE_ID).length).toBeLessThanOrEqual(1);
+});
+
+it('clears the Dive target date when the sample library is reset', async () => {
+  await installDemoWorkspaceSnapshot('/en/demo/');
+  await getDiveRepository()!.saveTarget!(DEMO_DIVE_NODE_ID, { targetDate: '2026-07-01', leadDays: 14 });
+  resetDemoWorkspaceSnapshot('/en/demo/');
+  expect(await getDiveRepository()!.loadTarget!(DEMO_DIVE_NODE_ID)).toBeNull();
+  expect(getDiveTargets().size).toBe(0);
 });

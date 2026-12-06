@@ -3,6 +3,7 @@ import { normalizeWorkspaceSnapshot } from '../../lib/core/database/workspaceSna
 import type { Node } from '../features/nodes/model/nodeTypes';
 
 import { resolveWorkspaceBrowseRootNodeId } from './workspaceBrowseRoot';
+import { parsePersistedDiveTargets } from './workspacePersistedDiveTargets';
 import { parsePersistedReviewState } from './workspacePersistedReviewStateParser';
 import type {
   NodeViewState,
@@ -165,6 +166,7 @@ export function parsePersistedWorkspaceState(value: unknown): Partial<WorkspaceP
     typeof value.capturedWorkspaceVersion === 'string' || value.capturedWorkspaceVersion === null
       ? value.capturedWorkspaceVersion
       : undefined;
+  const diveTargets = parsePersistedDiveTargets(value.diveTargets);
   const trashedNodeDeletedAtById = parseStringValueRecord(value.trashedNodeDeletedAtById);
   const untitledSequenceByParent = parseNumberValueRecord(value.untitledSequenceByParent);
   const parsedState = {
@@ -174,6 +176,7 @@ export function parsePersistedWorkspaceState(value: unknown): Partial<WorkspaceP
     ...(activeNodeId !== undefined ? { activeNodeId } : {}),
     ...(typeof value.browseRootNodeId === 'string' ? { browseRootNodeId: value.browseRootNodeId } : {}),
     ...(layout ? { layout } : {}),
+    ...(diveTargets ? { diveTargets } : {}),
     ...(nodeOpenStateById ? { nodeOpenStateById } : {}),
     ...(nodeViewById ? { nodeViewById } : {}),
     ...(isStringArray(value.nodeOrder) ? { nodeOrder: value.nodeOrder } : {}),

@@ -7,7 +7,7 @@ import { resolveDiveFlowMemberIds } from '../../diveMembership';
 import { browserDailyFlowFacts } from './browserDailyFlowFacts';
 import { emptyBrowserDailyFlow } from './browserDailyFlowState';
 
-export type BrowserFlowWorkspace = Pick<WorkspaceState, 'nodesById' | 'nodeOrder' | 'trashedNodeIds'> & {
+export type BrowserFlowWorkspace = Pick<WorkspaceState, 'nodesById' | 'nodeOrder' | 'trashedNodeIds' | 'diveTargets'> & {
   browserDailyFlow?: import('./browserDailyFlowState').BrowserDailyFlowState;
 };
 
@@ -33,6 +33,7 @@ export function createBrowserDailyFlowStore(get: () => BrowserFlowWorkspace,
   return {
     readState: async () => structuredClone(flow().state),
     readDiveMembers: async id => readBrowserDiveMembers(get(), id),
+    readDiveTarget: async id => get().diveTargets?.[id] ?? null,
     readRows: async ids => flow().rows.filter(row => !ids || ids.includes(row.node_id)).sort((a, b) => a.order_key - b.order_key).map(toCycleRow),
     scanRows: async (after, through, count, filter, nodeIds) => stored().filter(row => row.active && row.order_key > after && row.order_key <= through &&
       (!nodeIds || nodeIds.includes(row.node_id)) &&

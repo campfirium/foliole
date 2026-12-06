@@ -50,6 +50,7 @@ export function partializeWorkspaceState(state: WorkspaceState): WorkspacePersis
     activeNodeId: state.activeNodeId,
     browseRootNodeId: state.browseRootNodeId,
     capturedWorkspaceVersion: state.capturedWorkspaceVersion,
+    ...(state.diveTargets ? { diveTargets: state.diveTargets } : {}),
     layout: state.layout,
     nodeOpenStateById: state.nodeOpenStateById,
     nodeViewById: state.nodeViewById,

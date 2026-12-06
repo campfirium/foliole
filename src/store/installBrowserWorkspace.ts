@@ -1,6 +1,7 @@
 import { hashTextBody } from '../../lib/core/database/textBodyHash';
 import { getCurrentReviewSchedulerSettings } from '../features/settings/model/reviewSchedulerSettings';
 import { installBrowserDiveRepository } from '../shared/platform/desktop/diveRepository';
+import { hydrateDiveTargets, installBrowserDiveTargets } from '../shared/platform/desktop/diveTargetStore';
 import { createBrowserDailyFlowRuntime } from '../shared/platform/runtime/browserDailyFlowRuntime';
 import { emptyBrowserDailyFlow } from '../shared/platform/runtime/browserDailyFlowState';
 import { captureBrowserReviewBases } from '../shared/platform/runtime/browserReviewProjection';
@@ -8,6 +9,7 @@ import { installBrowserDailyFlowRuntime } from '../shared/platform/runtime/daily
 
 import { browserWorkspaceTransaction, createBrowserWorkspaceActions } from './workspaceBrowserActions';
 import { installWorkspaceBrowserCommit } from './workspaceBrowserCommit';
+import { createBrowserDiveRepository } from './workspaceBrowserDiveRepository';
 import { BROWSER_WORKSPACE_VERSION, readBrowserWorkspaceEnvelope } from './workspaceBrowserEnvelope';
 import { upgradeBrowserFsrs7 } from './workspaceBrowserFsrs7';
 import { partializeWorkspaceState } from './workspaceStorePersistConfig';
@@ -41,8 +43,11 @@ export function replaceBrowserWorkspace(store: Store, storage: Storage, incoming
   };
   installBrowserDailyFlowRuntime(null);
   installWorkspaceBrowserCommit({ save });
-  store.setState({ ...normalized, browserDailyFlow: captureBrowserReviewBases(normalized.browserDailyFlow ?? emptyBrowserDailyFlow(), normalized.nodesById), libraryScope: 'browser-workspace', isHydrated: true, workspaceHydrationError: null });
-  installBrowserDiveRepository({});
+  store.setState({ ...normalized, browserDailyFlow: captureBrowserReviewBases(normalized.browserDailyFlow ?? emptyBrowserDailyFlow(), normalized.nodesById),
+    diveTargets: normalized.diveTargets ?? {}, libraryScope: 'browser-workspace', isHydrated: true, workspaceHydrationError: null });
+  installBrowserDiveRepository(createBrowserDiveRepository(store));
+  installBrowserDiveTargets(() => store.getState().diveTargets ?? {});
+  void hydrateDiveTargets('browser-workspace');
   installBrowserDailyFlowRuntime(createBrowserDailyFlowRuntime({
     transaction: (nodes, action) => browserWorkspaceTransaction(store, nodes, action),
     settings: () => {

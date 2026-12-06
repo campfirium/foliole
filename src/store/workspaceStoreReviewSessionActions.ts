@@ -1,4 +1,5 @@
 import type { ReviewSessionMode } from '../features/review/model/reviewSessionMode';
+import { getDemoRuntimeNowIso } from '../shared/platform/runtime/demoRuntime';
 
 import { openWorkspaceDailyFlow, continueWorkspaceDailyFlow } from './workspaceDailyFlowSessionActions';
 import { createReviewSessionModePreference, resolveReviewSessionModePreference } from './workspaceReviewSessionModePreference';
@@ -17,12 +18,12 @@ function open(set: WorkspaceSet, get: () => WorkspaceState, now: string, options
 
 export function createStartReviewSessionAction(set: WorkspaceSet, defaultOptions: ReviewSessionStartOptions = {},
   get?: () => WorkspaceState): WorkspaceState['startReviewSession'] {
-  return (now = new Date().toISOString(), options = {}) => get
+  return (now = getDemoRuntimeNowIso(), options = {}) => get
     ? open(set, get, now, { ...defaultOptions, ...options }).then(Boolean) : false;
 }
 
 export function createResumeReviewSessionAction(set: WorkspaceSet, get?: () => WorkspaceState): WorkspaceState['resumeReviewSession'] {
-  return (now = new Date().toISOString(), options = {}) => {
+  return (now = getDemoRuntimeNowIso(), options = {}) => {
     if (!get) return false;
     const session = get().reviewSession;
     const dive = session.dive;
@@ -32,11 +33,11 @@ export function createResumeReviewSessionAction(set: WorkspaceSet, get?: () => W
 }
 
 export function createContinueReviewSessionReadingAction(set: WorkspaceSet, get?: () => WorkspaceState): WorkspaceState['continueReviewSessionReading'] {
-  return (now = new Date().toISOString()) => get ? continueWorkspaceDailyFlow(set, get, now) : false;
+  return (now = getDemoRuntimeNowIso()) => get ? continueWorkspaceDailyFlow(set, get, now) : false;
 }
 
 export function createSetReviewSessionModeAction(set: WorkspaceSet, get?: () => WorkspaceState): WorkspaceState['setReviewSessionMode'] {
-  return (mode: ReviewSessionMode, now = new Date().toISOString()) => {
+  return (mode: ReviewSessionMode, now = getDemoRuntimeNowIso()) => {
     if (!get) return;
     const state = get();
     const preference = createReviewSessionModePreference(mode, now);

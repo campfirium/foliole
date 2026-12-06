@@ -36,7 +36,7 @@ export function createBrowserDailyFlowRuntime(args: {
           throw error;
         });
     }),
-    view: (input, seed, nodes) => args.transaction(nodes, async candidate => {
+    view: (input, seed, nodes) => retryChangedWorkspace(() => args.transaction(nodes, async candidate => {
       const store = createBrowserDailyFlowStore(candidate.storageGet, candidate.storageSet);
       const settings = args.settings();
       let view = await readStoredDailyFlowView(store, input, settings);
@@ -47,8 +47,16 @@ export function createBrowserDailyFlowRuntime(args: {
       }
       if (view.status !== 'ready') throw new Error('daily_flow_view_unavailable');
       return { view };
-    }),
+    })),
     saveSourceSettings: (input, nodes) => args.transaction(nodes, candidate =>
       saveBrowserFlowSourceSettings(candidate, input, args.settings().scope ?? ''))
   };
+}
+
+// A read may have to prepare the day, and nothing asks again once it loses that race, so it starts over itself.
+async function retryChangedWorkspace<T>(read: () => Promise<T>, attempts = 3): Promise<T> {
+  return read().catch(error => {
+    if (attempts <= 1 || !(error instanceof Error) || error.message !== 'browser_workspace_changed') throw error;
+    return retryChangedWorkspace(read, attempts - 1);
+  });
 }

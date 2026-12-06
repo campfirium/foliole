@@ -18,6 +18,8 @@ import type { WorkspaceReviewGradeObserver } from './workspaceReviewGradeObserve
 
 export interface WorkspaceState {
   browserDailyFlow?: import('../shared/platform/runtime/browserDailyFlowState').BrowserDailyFlowState;
+  /** Dive target dates of a browser workspace; a native host keeps its own in the library database. */
+  diveTargets?: Record<string, import('../../lib/core/nodes/diveTarget').DiveTarget>;
   libraryScope?: string;
   activeNodeId: string | null;
   browseRootNodeId: string;
@@ -145,6 +147,7 @@ export interface WorkspaceNodeCreationOptions {
 
 export interface WorkspacePersistedState {
   browserDailyFlow?: import('../shared/platform/runtime/browserDailyFlowState').BrowserDailyFlowState;
+  diveTargets?: Record<string, import('../../lib/core/nodes/diveTarget').DiveTarget>;
   appActionHistory?: import('./workspaceActionHistoryState').WorkspaceActionHistoryState;
   libraryScope?: string;
   activeNodeId: string | null;
