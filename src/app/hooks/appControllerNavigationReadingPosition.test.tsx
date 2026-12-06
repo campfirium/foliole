@@ -161,3 +161,77 @@ it('resumes a newly opened article at the shared position even without a local v
   expect(runtimeRepository.loadReadingResumeFromRuntime).toHaveBeenCalledTimes(1);
   expect(runtime.bumpReadingPositionRequest).toHaveBeenCalledTimes(1);
 });
+
+it('restores the locally saved position in the same step as a plain document switch', () => {
+  runtimeRepository.hasWorkspaceRuntimeRepository.mockReturnValue(true);
+  const runtime = createRuntime();
+  const nodeViewById: Record<string, NodeViewState | undefined> = {
+    'node-2': { readingOffset: 9_000, scrollTop: 0, selection: null }
+  };
+  const view = renderHook(() => useNavigationReadingPosition(runtime as never, nodeViewById, vi.fn()));
+
+  expect(view.result.current.applyNavigationReadingPosition({ focusAnchor: null, nodeId: 'node-2' })).toBe(true);
+  expect(runtime.readingPositionRestoreCommandRef.current.command).toMatchObject({
+    nodeId: 'node-2',
+    reason: 'node-navigation',
+    selection: { from: 9_000, to: 9_000 },
+    targetViewportMode: 'reading-position'
+  });
+});
+
+it('leaves a never-read document alone on a plain switch', () => {
+  runtimeRepository.hasWorkspaceRuntimeRepository.mockReturnValue(true);
+  const runtime = createRuntime();
+  const view = renderHook(() => useNavigationReadingPosition(runtime as never, {}, vi.fn()));
+
+  expect(view.result.current.applyNavigationReadingPosition({ focusAnchor: null, nodeId: 'node-2' })).toBe(true);
+  expect(runtime.readingPositionRestoreCommandRef.current.command).toBeNull();
+});
+
+function seedLocalSwitchCommand(runtime: ReturnType<typeof createRuntime>) {
+  runtime.readingPositionRestoreCommandSeqRef.current = 1;
+  runtime.readingPositionRestoreCommandRef.current = {
+    nodeId: 'node-1',
+    command: {
+      commandId: 'reading-position-1',
+      nodeId: 'node-1',
+      reason: 'node-navigation',
+      selection: { from: 100, to: 100 },
+      startedAt: 0,
+      targetViewportMode: 'reading-position'
+    }
+  } as never;
+}
+
+it('corrects a local switch restore when the shared position differs', async () => {
+  runtimeRepository.hasWorkspaceRuntimeRepository.mockReturnValue(true);
+  runtimeRepository.loadReadingResumeFromRuntime.mockResolvedValue({
+    nodeId: 'node-1', contentHash: 'a'.repeat(64), libraryEpoch: 'library', clock: { A: 1 }, offset: 5_000
+  });
+  const runtime = createRuntime();
+  seedLocalSwitchCommand(runtime);
+  const views = { 'node-1': { readingOffset: 100, scrollTop: 0, selection: null } };
+
+  renderHook(() => useActiveNodeReadingPositionRestore(runtime as never, 'node-1', views, true));
+
+  await waitFor(() => expect(runtime.readingPositionRestoreCommandRef.current.command).toMatchObject({
+    reason: 'active-node-restore', selection: { from: 5_000, to: 5_000 }, targetViewportMode: 'reading-position'
+  }));
+});
+
+it('keeps a local switch restore when the shared position matches it', async () => {
+  runtimeRepository.hasWorkspaceRuntimeRepository.mockReturnValue(true);
+  runtimeRepository.loadReadingResumeFromRuntime.mockResolvedValue({
+    nodeId: 'node-1', contentHash: 'a'.repeat(64), libraryEpoch: 'library', clock: { A: 1 }, offset: 100
+  });
+  const runtime = createRuntime();
+  seedLocalSwitchCommand(runtime);
+  const views = { 'node-1': { readingOffset: 100, scrollTop: 0, selection: null } };
+
+  renderHook(() => useActiveNodeReadingPositionRestore(runtime as never, 'node-1', views, true));
+
+  await waitFor(() => expect(runtimeRepository.loadReadingResumeFromRuntime).toHaveBeenCalledTimes(1));
+  await Promise.resolve();
+  expect(runtime.readingPositionRestoreCommandRef.current.command).toMatchObject({ commandId: 'reading-position-1' });
+  expect(runtime.bumpReadingPositionRequest).not.toHaveBeenCalled();
+});

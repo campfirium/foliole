@@ -91,7 +91,17 @@ export function useNavigationReadingPosition(
       const focusAnchor = result.focusAnchor && targetNode
         ? resolveTextAnchorLinkInContent(result.focusAnchor, targetNode.content)
         : result.focusAnchor;
-      if (!focusAnchor && hasWorkspaceRuntimeRepository()) return true;
+      if (!focusAnchor && hasWorkspaceRuntimeRepository()) {
+        // Restore the locally saved position in the same step as the switch so the first frame is already there;
+        // the shared position is still looked up afterwards and only corrects it when it differs.
+        const localViewState = nodeViewById[result.nodeId];
+        if (hasRestorableNodeViewState(localViewState)) {
+          requestReadingPositionApply({
+            nodeId: result.nodeId, reason: 'node-navigation', runtime, ...resolveViewRestore(localViewState!)
+          });
+        }
+        return true;
+      }
       const nextViewState = focusAnchor
         ? buildAnchorViewState(focusAnchor, nodeViewById[result.nodeId], 0, true)
         : nodeViewById[result.nodeId] ?? {
@@ -117,6 +127,20 @@ export function useNavigationReadingPosition(
   return {
     applyNavigationReadingPosition
   };
+}
+
+// The local position was already applied on switch; only a different shared position moves it again.
+function correctLocalSwitchRestore(
+  runtime: ReturnType<typeof useAppRuntime>,
+  nodeId: string,
+  sharedOffset: number | null | undefined,
+  localOffset: number | undefined
+) {
+  if (sharedOffset == null || sharedOffset === localOffset) return;
+  requestReadingPositionApply({
+    nodeId, reason: 'active-node-restore', runtime,
+    ...resolveViewRestore({ scrollTop: 0, selection: null, readingOffset: sharedOffset })
+  });
 }
 
 export function useActiveNodeReadingPositionRestore(
@@ -155,8 +179,9 @@ export function useActiveNodeReadingPositionRestore(
     let current = true;
     const explicitRestore = refs.readingPositionRestoreCommandRef.current;
     const hasExplicitRestore = explicitRestore.nodeId === activeNodeId && Boolean(explicitRestore.command);
+    const localSwitchRestore = hasExplicitRestore && explicitRestore.command?.reason === 'node-navigation';
     const requestSequence = refs.readingPositionRestoreCommandSeqRef.current;
-    const canRestore = () => current && !hasExplicitRestore &&
+    const canRestore = () => current && (!hasExplicitRestore || localSwitchRestore) &&
       requestSequence === refs.readingPositionRestoreCommandSeqRef.current;
     void loadReadingResumeFromRuntime(activeNodeId).then(result => {
       if (!current) return;
@@ -164,13 +189,17 @@ export function useActiveNodeReadingPositionRestore(
       if (!refs.readingPositionSyncRef.current.state) flushVisibleReadingJump(refs, activeNodeId);
       if (!canRestore()) return;
       const local = latestViews.current[activeNodeId];
+      if (localSwitchRestore) {
+        correctLocalSwitchRestore(refs, activeNodeId, result?.offset, local?.readingOffset);
+        return;
+      }
       restore(result?.offset != null ? { scrollTop: 0, selection: null, readingOffset: result.offset } : local, activeNodeId);
     }).catch(error => {
       if (!current) return;
       logRuntimeWarning('reading position lookup failed', {
         area: 'persistence', action: 'load_reading_resume', error
       });
-      if (canRestore()) restore(latestViews.current[activeNodeId], activeNodeId);
+      if (canRestore() && !localSwitchRestore) restore(latestViews.current[activeNodeId], activeNodeId);
     });
     return () => { current = false; };
   }, [activeNodeId, isWorkspaceHydrated]);
