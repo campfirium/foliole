@@ -61,6 +61,11 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
             "kind": "paragraph",
             "text": "Klicke zuerst in der unteren Aktionsleiste auf Read, oder drücke 3 beziehungsweise F.",
             "id": "welcome-to-foliole-block-1"
+          },
+          {
+            "kind": "paragraph",
+            "text": "Wenn du diese Seite in der Web-Demo öffnest, ist die untere Aktionsleiste bereits sichtbar. Falls du sie nicht siehst, klicke zuerst unten links auf „Flow eingeben“.",
+            "id": "welcome-to-foliole-block-2"
           }
         ],
         "highlights": [],
@@ -874,6 +879,11 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
             "kind": "paragraph",
             "text": "Empieza haciendo clic en Read en la barra de acciones inferior, o pulsa 3 o F.",
             "id": "welcome-to-foliole-block-1"
+          },
+          {
+            "kind": "paragraph",
+            "text": "Al abrir esta página en la demo web, la barra de acciones inferior ya está visible. Si no la ves, haz clic primero en «Ingresar flujo», en la esquina inferior izquierda.",
+            "id": "welcome-to-foliole-block-2"
           }
         ],
         "highlights": [],
@@ -1278,6 +1288,11 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
             "kind": "paragraph",
             "text": "Commencez par cliquer sur Read dans la barre d’actions inférieure, ou appuyez sur 3 ou F.",
             "id": "welcome-to-foliole-block-1"
+          },
+          {
+            "kind": "paragraph",
+            "text": "Dans la démo en ligne, la barre d’actions inférieure est déjà visible à l’ouverture de cette page. Si vous ne la voyez pas, cliquez d’abord sur « Entrer le flux » en bas à gauche.",
+            "id": "welcome-to-foliole-block-2"
           }
         ],
         "highlights": [],
@@ -1682,6 +1697,11 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
             "kind": "paragraph",
             "text": "शुरू करने के लिए नीचे की क्रिया पट्टी में Read चुनें, या 3 या F दबाएँ।",
             "id": "welcome-to-foliole-block-1"
+          },
+          {
+            "kind": "paragraph",
+            "text": "वेब डेमो में यह पेज खोलते ही नीचे की क्रिया पट्टी दिखाई देती है। अगर वह न दिखे, तो पहले नीचे बाईं ओर “Flow शुरू करें” पर क्लिक करें।",
+            "id": "welcome-to-foliole-block-2"
           }
         ],
         "highlights": [],
@@ -2086,6 +2106,11 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
             "kind": "paragraph",
             "text": "Per iniziare, fai clic su Read nella barra delle azioni in basso, oppure premi 3 o F.",
             "id": "welcome-to-foliole-block-1"
+          },
+          {
+            "kind": "paragraph",
+            "text": "Quando apri questa pagina nella demo web, la barra delle azioni in basso è già visibile. Se non la vedi, fai prima clic su «Inserisci flusso» in basso a sinistra.",
+            "id": "welcome-to-foliole-block-2"
           }
         ],
         "highlights": [],
@@ -2490,6 +2515,11 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
             "kind": "paragraph",
             "text": "まず、下部のアクションバーにあるReadをクリックするか、3またはFを押してください。",
             "id": "welcome-to-foliole-block-1"
+          },
+          {
+            "kind": "paragraph",
+            "text": "Webデモでは、このページを開いた時点で下部のアクションバーが表示されています。表示されていない場合は、先に左下の「フローに入る」をクリックしてください。",
+            "id": "welcome-to-foliole-block-2"
           }
         ],
         "highlights": [],
@@ -2894,6 +2924,11 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
             "kind": "paragraph",
             "text": "먼저 하단 작업 표시줄에서 Read를 클릭하거나 3 또는 F를 누르세요.",
             "id": "welcome-to-foliole-block-1"
+          },
+          {
+            "kind": "paragraph",
+            "text": "웹 데모에서는 이 페이지를 열면 하단 작업 표시줄이 바로 보입니다. 보이지 않으면 왼쪽 아래의 ‘흐름 입력’을 먼저 클릭하세요.",
+            "id": "welcome-to-foliole-block-2"
           }
         ],
         "highlights": [],
@@ -3298,6 +3333,11 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
             "kind": "paragraph",
             "text": "Zacznij od kliknięcia Read na dolnym pasku działań albo naciśnij 3 lub F.",
             "id": "welcome-to-foliole-block-1"
+          },
+          {
+            "kind": "paragraph",
+            "text": "Po otwarciu tej strony w wersji demonstracyjnej w przeglądarce dolny pasek działań jest już widoczny. Jeśli go nie widzisz, najpierw kliknij „Wejdź do Przepływu” w lewym dolnym rogu.",
+            "id": "welcome-to-foliole-block-2"
           }
         ],
         "highlights": [],
@@ -3702,6 +3742,11 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
             "kind": "paragraph",
             "text": "Comece clicando em Read na barra de ações inferior ou pressione 3 ou F.",
             "id": "welcome-to-foliole-block-1"
+          },
+          {
+            "kind": "paragraph",
+            "text": "Ao abrir esta página na demonstração online, a barra de ações inferior já está visível. Se não a vir, clique primeiro em “Entrar no fluxo”, no canto inferior esquerdo.",
+            "id": "welcome-to-foliole-block-2"
           }
         ],
         "highlights": [],
@@ -4106,6 +4151,11 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
             "kind": "paragraph",
             "text": "Сначала нажмите Read на нижней панели действий или клавишу 3 либо F.",
             "id": "welcome-to-foliole-block-1"
+          },
+          {
+            "kind": "paragraph",
+            "text": "В веб-демо нижняя панель действий уже видна при открытии этой страницы. Если вы её не видите, сначала нажмите «Введите поток» в левом нижнем углу.",
+            "id": "welcome-to-foliole-block-2"
           }
         ],
         "highlights": [],
@@ -4914,6 +4964,11 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
             "kind": "paragraph",
             "text": "請先點選底部動作列中的 Read，或按 3 或 F。",
             "id": "welcome-to-foliole-block-1"
+          },
+          {
+            "kind": "paragraph",
+            "text": "在網頁示範版中，開啟本頁時底部動作列已顯示。如果沒看到，請先點選左下角的「輸入流程」。",
+            "id": "welcome-to-foliole-block-2"
           }
         ],
         "highlights": [],

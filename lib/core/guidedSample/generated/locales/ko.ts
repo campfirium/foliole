@@ -9,7 +9,7 @@ export const KO_GUIDED_SAMPLE_PACK: GuidedSampleContentPack = {
       "attachmentIds": [
         "58536364fbf6f93cf0ada37f58121eacff907adc9b1a57193c9ebc0cb77d270b"
       ],
-      "content": "# Foliole에 오신 것을 환영합니다\n\n![image](asset://58536364fbf6f93cf0ada37f58121eacff907adc9b1a57193c9ebc0cb77d270b.png)\n\n먼저 하단 작업 표시줄에서 Read를 클릭하거나 3 또는 F를 누르세요.",
+      "content": "# Foliole에 오신 것을 환영합니다\n\n![image](asset://58536364fbf6f93cf0ada37f58121eacff907adc9b1a57193c9ebc0cb77d270b.png)\n\n먼저 하단 작업 표시줄에서 Read를 클릭하거나 3 또는 F를 누르세요.\n\n웹 데모에서는 이 페이지를 열면 하단 작업 표시줄이 바로 보입니다. 보이지 않으면 왼쪽 아래의 ‘흐름 입력’을 먼저 클릭하세요.",
       "id": "welcome-to-foliole",
       "parentId": null,
       "title": "Foliole에 오신 것을 환영합니다"

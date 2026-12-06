@@ -9,7 +9,7 @@ export const ZH_HANT_GUIDED_SAMPLE_PACK: GuidedSampleContentPack = {
       "attachmentIds": [
         "58536364fbf6f93cf0ada37f58121eacff907adc9b1a57193c9ebc0cb77d270b"
       ],
-      "content": "# 歡迎使用 Foliole\n\n![image](asset://58536364fbf6f93cf0ada37f58121eacff907adc9b1a57193c9ebc0cb77d270b.png)\n\n請先點選底部動作列中的 Read，或按 3 或 F。",
+      "content": "# 歡迎使用 Foliole\n\n![image](asset://58536364fbf6f93cf0ada37f58121eacff907adc9b1a57193c9ebc0cb77d270b.png)\n\n請先點選底部動作列中的 Read，或按 3 或 F。\n\n在網頁示範版中，開啟本頁時底部動作列已顯示。如果沒看到，請先點選左下角的「輸入流程」。",
       "id": "welcome-to-foliole",
       "parentId": null,
       "title": "歡迎使用 Foliole"

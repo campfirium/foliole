@@ -9,7 +9,7 @@ export const HI_GUIDED_SAMPLE_PACK: GuidedSampleContentPack = {
       "attachmentIds": [
         "58536364fbf6f93cf0ada37f58121eacff907adc9b1a57193c9ebc0cb77d270b"
       ],
-      "content": "# Foliole में आपका स्वागत है\n\n![image](asset://58536364fbf6f93cf0ada37f58121eacff907adc9b1a57193c9ebc0cb77d270b.png)\n\nशुरू करने के लिए नीचे की क्रिया पट्टी में Read चुनें, या 3 या F दबाएँ।",
+      "content": "# Foliole में आपका स्वागत है\n\n![image](asset://58536364fbf6f93cf0ada37f58121eacff907adc9b1a57193c9ebc0cb77d270b.png)\n\nशुरू करने के लिए नीचे की क्रिया पट्टी में Read चुनें, या 3 या F दबाएँ।\n\nवेब डेमो में यह पेज खोलते ही नीचे की क्रिया पट्टी दिखाई देती है। अगर वह न दिखे, तो पहले नीचे बाईं ओर “Flow शुरू करें” पर क्लिक करें।",
       "id": "welcome-to-foliole",
       "parentId": null,
       "title": "Foliole में आपका स्वागत है"

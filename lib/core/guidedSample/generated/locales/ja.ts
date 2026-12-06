@@ -9,7 +9,7 @@ export const JA_GUIDED_SAMPLE_PACK: GuidedSampleContentPack = {
       "attachmentIds": [
         "58536364fbf6f93cf0ada37f58121eacff907adc9b1a57193c9ebc0cb77d270b"
       ],
-      "content": "# Folioleへようこそ\n\n![image](asset://58536364fbf6f93cf0ada37f58121eacff907adc9b1a57193c9ebc0cb77d270b.png)\n\nまず、下部のアクションバーにあるReadをクリックするか、3またはFを押してください。",
+      "content": "# Folioleへようこそ\n\n![image](asset://58536364fbf6f93cf0ada37f58121eacff907adc9b1a57193c9ebc0cb77d270b.png)\n\nまず、下部のアクションバーにあるReadをクリックするか、3またはFを押してください。\n\nWebデモでは、このページを開いた時点で下部のアクションバーが表示されています。表示されていない場合は、先に左下の「フローに入る」をクリックしてください。",
       "id": "welcome-to-foliole",
       "parentId": null,
       "title": "Folioleへようこそ"

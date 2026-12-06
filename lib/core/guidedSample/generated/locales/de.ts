@@ -9,7 +9,7 @@ export const DE_GUIDED_SAMPLE_PACK: GuidedSampleContentPack = {
       "attachmentIds": [
         "58536364fbf6f93cf0ada37f58121eacff907adc9b1a57193c9ebc0cb77d270b"
       ],
-      "content": "# Willkommen bei Foliole\n\n![image](asset://58536364fbf6f93cf0ada37f58121eacff907adc9b1a57193c9ebc0cb77d270b.png)\n\nKlicke zuerst in der unteren Aktionsleiste auf Read, oder drücke 3 beziehungsweise F.",
+      "content": "# Willkommen bei Foliole\n\n![image](asset://58536364fbf6f93cf0ada37f58121eacff907adc9b1a57193c9ebc0cb77d270b.png)\n\nKlicke zuerst in der unteren Aktionsleiste auf Read, oder drücke 3 beziehungsweise F.\n\nWenn du diese Seite in der Web-Demo öffnest, ist die untere Aktionsleiste bereits sichtbar. Falls du sie nicht siehst, klicke zuerst unten links auf „Flow eingeben“.",
       "id": "welcome-to-foliole",
       "parentId": null,
       "title": "Willkommen bei Foliole"
