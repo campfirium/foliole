@@ -52,7 +52,7 @@
   "desktop.reviewSession.mode.unavailable.recommended": "Nessun contenuto disponibile in Flow.",
   "desktop.reviewSession.mode.unavailable.reviewFirst": "Nessun contenuto da rivedere disponibile in Flow.",
   "desktop.reviewSession.mode.unavailable.readingOnly": "Nessun contenuto da leggere disponibile in Flow.",
-  "desktop.reviewSession.queueClear.description": "Coda cancellata. Continua il flusso.",
+  "desktop.reviewSession.queueClear.description": "Coda cancellata. Continua in Flow.",
   "desktop.reviewQueue.visibility": "Controlla la visibilità della coda",
   "desktop.reviewQueue.live": "{label} dal vivo",
   "desktop.reviewQueue.reviewItems": "Rivedere gli elementi {count}",

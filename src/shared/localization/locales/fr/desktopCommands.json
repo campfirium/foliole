@@ -87,7 +87,7 @@
   "desktop.command.reportIssue": "Signaler un problème",
   "desktop.command.openDiscussions": "Ouvrir Discussions",
   "desktop.command.openYouTube": "Ouvrir YouTube",
-  "desktop.command.flow.toggle": "Basculer le mode de flux",
+  "desktop.command.flow.toggle": "Activer ou désactiver le mode Flow",
   "desktop.command.review.revealAnswer": "Révéler la réponse à l'examen",
   "desktop.command.review.gradeAgain": "Révision des notes : encore une fois",
   "desktop.command.review.gradeHard": "Révision de note : Difficile",

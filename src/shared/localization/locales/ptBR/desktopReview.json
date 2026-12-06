@@ -52,7 +52,7 @@
   "desktop.reviewSession.mode.unavailable.recommended": "Nada está disponível no Flow.",
   "desktop.reviewSession.mode.unavailable.reviewFirst": "Não há nada disponível para revisar no Flow.",
   "desktop.reviewSession.mode.unavailable.readingOnly": "Não há nada disponível para ler no Flow.",
-  "desktop.reviewSession.queueClear.description": "Fila limpa. Continuar Fluxo.",
+  "desktop.reviewSession.queueClear.description": "Fila limpa. Continuar no Flow.",
   "desktop.reviewQueue.visibility": "Revise a visibilidade da fila",
   "desktop.reviewQueue.live": "{label} ao vivo",
   "desktop.reviewQueue.reviewItems": "Revise os itens {count}",

@@ -87,7 +87,7 @@
   "desktop.command.reportIssue": "문제 신고",
   "desktop.command.openDiscussions": "Discussions 열기",
   "desktop.command.openYouTube": "YouTube 열기",
-  "desktop.command.flow.toggle": "흐름 모드 전환",
+  "desktop.command.flow.toggle": "Flow 모드 전환",
   "desktop.command.review.revealAnswer": "리뷰 답변 공개",
   "desktop.command.review.gradeAgain": "성적 검토: 다시",
   "desktop.command.review.gradeHard": "성적 검토: 어려움",

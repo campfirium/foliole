@@ -52,7 +52,7 @@
   "desktop.reviewSession.mode.unavailable.recommended": "Flow에서 사용할 수 있는 콘텐츠가 없습니다.",
   "desktop.reviewSession.mode.unavailable.reviewFirst": "Flow에서 검토할 수 있는 콘텐츠가 없습니다.",
   "desktop.reviewSession.mode.unavailable.readingOnly": "Flow에서 읽을 수 있는 콘텐츠가 없습니다.",
-  "desktop.reviewSession.queueClear.description": "대기열이 삭제되었습니다. 계속해서 흐름을 유지하세요.",
+  "desktop.reviewSession.queueClear.description": "대기열이 삭제되었습니다. Flow를 계속하세요.",
   "desktop.reviewQueue.visibility": "대기열 가시성 검토",
   "desktop.reviewQueue.live": "{label} 실시간",
   "desktop.reviewQueue.reviewItems": "항목 검토 {count}",

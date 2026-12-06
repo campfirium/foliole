@@ -52,7 +52,7 @@
   "desktop.reviewSession.mode.unavailable.recommended": "Flow で利用できるコンテンツはありません。",
   "desktop.reviewSession.mode.unavailable.reviewFirst": "Flow で復習できるコンテンツはありません。",
   "desktop.reviewSession.mode.unavailable.readingOnly": "Flow で読めるコンテンツはありません。",
-  "desktop.reviewSession.queueClear.description": "キューをクリアします。フローを継続します。",
+  "desktop.reviewSession.queueClear.description": "キューをクリアします。Flow を続けます。",
   "desktop.reviewQueue.visibility": "キューの可視性を確認する",
   "desktop.reviewQueue.live": "{label} ライブ",
   "desktop.reviewQueue.reviewItems": "アイテムをレビューします {count}",

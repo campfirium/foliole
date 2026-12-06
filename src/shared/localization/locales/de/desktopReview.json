@@ -52,7 +52,7 @@
   "desktop.reviewSession.mode.unavailable.recommended": "In Flow sind keine Inhalte verfügbar.",
   "desktop.reviewSession.mode.unavailable.reviewFirst": "In Flow sind keine Inhalte zum Wiederholen verfügbar.",
   "desktop.reviewSession.mode.unavailable.readingOnly": "In Flow sind keine Inhalte zum Lesen verfügbar.",
-  "desktop.reviewSession.queueClear.description": "Warteschlange leer. Weiter fließen.",
+  "desktop.reviewSession.queueClear.description": "Warteschlange leer. Flow fortsetzen.",
   "desktop.reviewQueue.visibility": "Überprüfen Sie die Sichtbarkeit der Warteschlange",
   "desktop.reviewQueue.live": "{label} live",
   "desktop.reviewQueue.reviewItems": "Elemente überprüfen {count}",
