@@ -51,6 +51,7 @@ export function ExternalLibraryListPanel(props: ExternalLibraryListPanelProps) {
       <ExternalLibraryListToolbar
         contentSort={contentSort}
         normalizedSort={normalizedSort}
+        canRefresh={!isSampleSelection(props.folders, browseSelection)}
         onChangeSearchQuery={setSearchQuery}
         searchQuery={searchQuery}
         selection={browseSelection}
@@ -66,6 +67,11 @@ export function ExternalLibraryListPanel(props: ExternalLibraryListPanelProps) {
       </div>
     </aside>
   );
+}
+
+function isSampleSelection(folders: ExternalLibraryFolder[], selection: ExternalLibrarySelection) {
+  const shown = 'folderId' in selection ? folders.filter((folder) => folder.id === selection.folderId) : folders;
+  return shown.length > 0 && shown.every((folder) => folder.isSample);
 }
 
 function resolveExternalListSortId(selection: ExternalLibrarySelection) {

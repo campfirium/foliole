@@ -10,6 +10,8 @@ export function useExternalSearchPreviewDocument(
   options: {
     folderId?: string | undefined;
     sourceKind?: 'external_document' | 'local_file' | undefined;
+    /** Changes when a built-in sample rewrites its files, so the open preview is read again. */
+    revision?: string | undefined;
   } = {}
 ) {
   const [error, setError] = useState<string | null>(null);
@@ -53,7 +55,7 @@ export function useExternalSearchPreviewDocument(
     return () => {
       alive = false;
     };
-  }, [absolutePath, options.folderId, options.sourceKind, reloadKey]);
+  }, [absolutePath, options.folderId, options.revision, options.sourceKind, reloadKey]);
 
   const retry = useCallback(() => {
     if (absolutePath) {

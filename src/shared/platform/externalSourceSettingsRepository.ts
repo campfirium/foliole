@@ -23,7 +23,7 @@ let externalSourceSettingsFoldersCache: ExternalSourceSettingsFolder[] | null | 
 let externalSourceSettingsFoldersLoadPromise: Promise<ExternalSourceSettingsFolder[] | null> | null = null;
 
 function configuredExternalFolders(folders: ExternalSourceSettingsFolder[] | null) {
-  return folders?.filter((folder) => !isManagedExternalLibraryFolder(folder)) ?? null;
+  return folders?.filter((folder) => !folder.isSample && !isManagedExternalLibraryFolder(folder)) ?? null;
 }
 
 export function invalidateExternalSourceSettingsFoldersCache() {
@@ -124,6 +124,10 @@ export function subscribeExternalSourceSettingsFolders(listener: (folders: Exter
     externalSourceSettingsFoldersCache = configuredFolders;
     listener(configuredFolders);
   });
+}
+
+export function canSelectExternalSourceFolderPath() {
+  return getExternalFolderRuntimeProvider().canSelectFolderPath?.() ?? true;
 }
 
 export function selectExternalSourceSettingsFolderPath() {

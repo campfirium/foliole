@@ -155,8 +155,12 @@ function useExternalPreviewController(props: WorkspaceGridContentSource) {
     props.externalLibrary.isExternalViewOpen && props.externalLibrary.externalSelection.kind === 'document'
       ? props.externalLibrary.externalSelection.folderId
       : undefined;
+  const previewSampleName = previewFolderId
+    ? props.externalLibrary.externalFolders.find((folder) => folder.id === previewFolderId && folder.isSample)?.folderPath
+    : undefined;
   const previewState = useExternalSearchPreviewDocument(previewPath, {
     folderId: previewFolderId,
+    revision: previewSampleName,
     sourceKind: previewSourceKind
   });
   const onEditorReady = useCallback((adapter: EditorAdapter | null) => {

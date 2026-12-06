@@ -8,6 +8,7 @@ import { AppTooltip, AppTooltipContent, AppTooltipTrigger } from '../../shared/u
 
 import {
   openExternalFolderContextMenu,
+  openExternalSetupContextMenu,
   type ExternalFolderContextMenuState
 } from './ExternalFolderContextMenu';
 import type { ExternalLibrarySelection } from './externalLibraryBrowseModel';
@@ -23,6 +24,7 @@ export function ExternalLibraryRow(props: {
   collapsedIds: Set<string>;
   drag: ReturnType<typeof useExternalFolderDrag>;
   folderId: string | null;
+  isSample: boolean;
   onOpenExternalSelection: (selection: ExternalLibrarySelection) => void;
   onRowKeyDown: ReturnType<typeof createExternalRowKeyDown>;
   onToggleCollapse: (nodeId: string) => void;
@@ -58,6 +60,8 @@ export function ExternalLibraryRow(props: {
       {...(props.row.labelTooltipText !== undefined ? { labelTooltipText: props.row.labelTooltipText } : {})}
       {...(props.folderId ? {
         onContextMenu: (_nodeId, event) => openExternalFolderContextMenu(event, props.folderId ?? '', props.setContextMenu)
+      } : props.isSample ? {
+        onContextMenu: (_nodeId, event) => openExternalSetupContextMenu(event, props.setContextMenu)
       } : {})}
       onDragEnd={props.drag.onDragEnd}
       onDragOver={props.drag.onDragOver}

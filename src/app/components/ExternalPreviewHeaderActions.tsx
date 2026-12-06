@@ -6,6 +6,7 @@ import { AppButton, AppTooltip, AppTooltipContent, AppTooltipTrigger } from '../
 import type { OpenedLocalFileSaveStatus } from './useOpenedLocalFileEditing';
 
 export function ExternalPreviewHeaderActions(args: {
+  canImport?: boolean | undefined;
   importedNodeId: string | null;
   isImporting: boolean;
   localFileEditing: {
@@ -22,12 +23,14 @@ export function ExternalPreviewHeaderActions(args: {
     <div className="flex items-center gap-2">
       <LocalFileSaveActions editing={args.localFileEditing} />
       <ReadwiseOriginalActions reference={args.reference} />
-      <ExternalImportAction
-        importedNodeId={args.importedNodeId}
-        isImporting={args.isImporting}
-        onHandleImport={args.onHandleImport}
-        onOpenImportedNodeId={args.onOpenImportedNodeId}
-      />
+      {args.canImport === false ? null : (
+        <ExternalImportAction
+          importedNodeId={args.importedNodeId}
+          isImporting={args.isImporting}
+          onHandleImport={args.onHandleImport}
+          onOpenImportedNodeId={args.onOpenImportedNodeId}
+        />
+      )}
     </div>
   );
 }

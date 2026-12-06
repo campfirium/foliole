@@ -15,6 +15,8 @@ export interface RuntimeExternalSearchFolder {
   folderPath: string;
   id: string;
   indexedAt: string | null;
+  /** A built-in read-only example: it cannot be changed, rescanned, removed or imported from. */
+  isSample?: boolean;
   lastError: string | null;
   mirrorEnabled?: boolean;
   sourceExecutable?: boolean;

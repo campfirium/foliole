@@ -21,6 +21,7 @@ import type { OpenedLocalFileSaveStatus } from './useOpenedLocalFileEditing';
 export function ExternalLibraryPreviewSurface(args: {
   canGoBack: boolean;
   canGoForward: boolean;
+  canImport?: boolean | undefined;
   documentMaxWidth: number;
   editorAppearanceKey: string;
   isImporting: boolean;
@@ -47,18 +48,7 @@ export function ExternalLibraryPreviewSurface(args: {
   return (
     <PanelScaleSurface label="Document panel" panelId="document-panel">
       <section aria-label={t('desktop.externalLibrary.documentArea')} className="workspace-region-main-document flex min-h-0 flex-1 flex-col" style={toDocumentWidthStyle(args.documentMaxWidth)}>
-      <ExternalPreviewHeader
-        canGoBack={args.canGoBack}
-        canGoForward={args.canGoForward}
-        onGoBack={args.onGoBack}
-        onGoForward={args.onGoForward}
-        onHandleImport={args.onHandleImport}
-        onOpenImportedNodeId={args.onOpenImportedNodeId}
-        onOpenSelection={args.onOpenSelection}
-        preview={args.preview}
-        localFileEditing={args.localFileEditing}
-        isImporting={args.isImporting}
-      />
+      <ExternalPreviewHeader {...args} />
       <div
         className="relative flex min-h-0 flex-1 flex-col pl-4 pr-0 pt-2 pb-0 max-[1080px]:pl-2 max-[1080px]:pr-0 max-[1080px]:pt-2 max-[1080px]:pb-0"
         ref={contentAreaRef}
@@ -87,6 +77,7 @@ function toDocumentWidthStyle(documentMaxWidth: number) {
 function ExternalPreviewHeader(args: {
   canGoBack: boolean;
   canGoForward: boolean;
+  canImport?: boolean | undefined;
   isImporting: boolean;
   onGoBack: () => void;
   onGoForward: () => void;
@@ -128,6 +119,7 @@ function ExternalPreviewHeader(args: {
         priorityQuickSetShortcutLabel=""
         rightSlot={(
           <ExternalPreviewHeaderActions
+            canImport={args.canImport}
             importedNodeId={args.preview.importedNodeId ?? null}
             isImporting={args.isImporting}
             localFileEditing={args.localFileEditing}

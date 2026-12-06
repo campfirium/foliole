@@ -89,6 +89,7 @@ function ExternalDocumentErrorSurface(args: { error: string; onRetry: () => void
 }
 
 function renderExternalPreviewSurface(args: {
+  canImport: boolean;
   isImporting: boolean;
   onHandleImport: () => void;
   onOpenImportedNodeId: (nodeId: string) => void;
@@ -108,6 +109,7 @@ function renderExternalPreviewSurface(args: {
     <ExternalLibraryPreviewSurface
       canGoBack={args.props.canGoBack}
       canGoForward={args.props.canGoForward}
+      canImport={args.canImport}
       documentMaxWidth={args.props.documentMaxWidth}
       editorAppearanceKey={args.props.editorAppearanceKey}
       isImporting={args.isImporting}
@@ -179,6 +181,7 @@ export function ExternalLibraryDocumentSurface(props: ExternalLibraryDocumentSur
   }
 
   return renderExternalPreviewSurface({
+    canImport: !selectedFolder?.isSample,
     isImporting: localFileEditing.isEditable ? localFileEditing.isImporting : isImporting,
     onHandleImport: () => void (localFileEditing.isEditable ? localFileEditing.importAsTopic() : handleImport()),
     onOpenImportedNodeId: props.onOpenImportedNodeId ?? (() => undefined),

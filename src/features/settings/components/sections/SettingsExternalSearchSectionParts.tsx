@@ -6,9 +6,10 @@ import {
   cancelRuntimeExternalFolderScan,
   useRuntimeExternalFolderScans
 } from '../../../../shared/platform/external/externalFolderScanRepository';
-import type {
-  ExternalSourceSettingsFolder,
-  ExternalSourceSettingsFolderPatch
+import {
+  canSelectExternalSourceFolderPath,
+  type ExternalSourceSettingsFolder,
+  type ExternalSourceSettingsFolderPatch
 } from '../../../../shared/platform/externalSourceSettingsRepository';
 import {
   ObjectConfigPathButton,
@@ -137,7 +138,7 @@ export function ExternalLibraryTable(props: {
   onAddFolder: () => void;
 }) {
   const t = useTranslation();
-  const disabled = props.isSaving;
+  const disabled = props.isSaving || !canSelectExternalSourceFolderPath();
 
   return (
     <div className={settingsActionTableClassName()} role="table" aria-label={t('settings.externalSources.tableAria')}>

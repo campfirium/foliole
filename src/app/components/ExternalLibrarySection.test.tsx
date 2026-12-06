@@ -4,6 +4,11 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { FolderSectionStack } from '../../features/nodes/components/FolderSectionStack';
 import { APP_SETTINGS_STORAGE_KEYS } from '../../shared/config/appSettings';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
+import {
+  getExternalFolderRuntimeProvider,
+  installExternalFolderRuntimeProvider,
+  resetExternalFolderRuntimeProviderForTest
+} from '../../shared/platform/externalFolderRuntime';
 
 import { ExternalLibrarySection } from './ExternalLibrarySection';
 
@@ -30,6 +35,7 @@ const folders = [
 
 beforeEach(() => {
   window.localStorage.clear();
+  resetExternalFolderRuntimeProviderForTest();
 });
 
 it('shows external folders in the persisted manual order', () => {
@@ -250,4 +256,43 @@ it.each([
 
   fireEvent.keyDown(heading, { key: 'ArrowRight' });
   expect(screen.getByRole('treeitem', { name: child })).toBeVisible();
+});
+
+it('offers only connecting a folder on a built-in sample', () => {
+  const onOpenExternalLibrarySettings = vi.fn();
+  renderWithLocalization(
+    <ExternalLibrarySection
+      entriesByFolderId={{}}
+      folders={[{ ...externalFolder('sample', 'Sample folder'), isSample: true }]}
+      isExternalViewOpen={false}
+      onOpenExternalLibrarySettings={onOpenExternalLibrarySettings}
+      onOpenExternalSelection={vi.fn()}
+      selection={{ kind: 'root' }}
+    />
+  );
+
+  expect(screen.getByRole('treeitem', { name: /Connect folder/i })).toBeInTheDocument();
+  fireEvent.contextMenu(screen.getByRole('treeitem', { name: /Sample folder/i }));
+
+  expect(screen.getAllByRole('menuitem')).toHaveLength(1);
+  fireEvent.click(screen.getByRole('menuitem'));
+  expect(onOpenExternalLibrarySettings).toHaveBeenCalled();
+});
+
+it('offers no way to connect a folder where folders cannot be chosen', () => {
+  installExternalFolderRuntimeProvider({ ...getExternalFolderRuntimeProvider(), canSelectFolderPath: () => false });
+  renderWithLocalization(
+    <ExternalLibrarySection
+      entriesByFolderId={{}}
+      folders={[{ ...externalFolder('sample', 'Sample folder'), isSample: true }]}
+      isExternalViewOpen={false}
+      onOpenExternalLibrarySettings={vi.fn()}
+      onOpenExternalSelection={vi.fn()}
+      selection={{ kind: 'root' }}
+    />
+  );
+
+  expect(screen.queryByRole('treeitem', { name: /Connect folder/i })).toBeNull();
+  fireEvent.contextMenu(screen.getByRole('treeitem', { name: /Sample folder/i }));
+  expect(screen.queryByRole('menuitem')).toBeNull();
 });

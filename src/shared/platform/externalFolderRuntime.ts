@@ -7,6 +7,8 @@ import type {
 } from './externalSearchRuntimeRepository';
 
 export interface ExternalFolderRuntimeProvider {
+  /** Omitted when choosing a folder is always possible. */
+  canSelectFolderPath?: () => boolean;
   importDocument: (absolutePath: string) => Promise<NativeTextImportResult | null>;
   loadBrowseEntries: (folderId: string) => Promise<RuntimeExternalSearchBrowseEntry[] | null>;
   loadFolders: () => Promise<RuntimeExternalSearchFolder[] | null>;

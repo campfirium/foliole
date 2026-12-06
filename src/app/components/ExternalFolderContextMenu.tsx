@@ -43,6 +43,7 @@ export function ExternalFolderContextMenu(props: {
   const scans = useRuntimeExternalFolderScans();
   if (!props.menu) return null;
   const folderId = props.menu.kind === 'folder' ? props.menu.folderId : null;
+  if (!folderId && !props.onConnectFolder) return null;
   return (
     <AppSelectionDropdownMenu left={props.menu.left} onClose={props.onClose} top={props.menu.top}>
       {folderId ? (

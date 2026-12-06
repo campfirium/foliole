@@ -14,6 +14,7 @@ import {
   sortExternalLibraryFolders,
   type ExternalLibraryFolderOrderItem
 } from '../../shared/platform/externalLibraryFolderOrder';
+import { canSelectExternalSourceFolderPath } from '../../shared/platform/externalSourceSettingsRepository';
 
 import {
   ExternalFolderContextMenu,
@@ -103,6 +104,31 @@ export function ExternalLibrarySection(props: ExternalLibrarySectionProps) {
     : null;
 }
 
+// Samples alone still leave the user without a folder of their own.
+function renderExternalSetupRows(
+  hasHeading: boolean,
+  props: ExternalLibrarySectionProps,
+  t: ReturnType<typeof useTranslation>,
+  setContextMenu: (menu: ExternalFolderContextMenuState) => void,
+  openSetupDialog: () => void
+) {
+  if (!canSelectExternalSourceFolderPath() || !props.folders.every((folder) => folder.isSample)) return [];
+  const isEmpty = props.folders.length === 0;
+  return [
+    <ExternalLibrarySetupRow
+      key="setup"
+      depth={hasHeading ? 1 : 0}
+      label={hasHeading || !isEmpty ? t('desktop.externalLibrary.menu.connectFolder') : t('desktop.externalLibrary.setupLabel')}
+      isSelected={!hasHeading && isEmpty && props.isExternalViewOpen && props.selection.kind === 'root'}
+      onContextMenu={(event) => openExternalSetupContextMenu(event, setContextMenu)}
+      onOpenRoot={() => {
+        props.onOpenExternalSelection({ kind: 'root' });
+        openSetupDialog();
+      }}
+    />
+  ];
+}
+
 function VisibleExternalLibrarySection(props: ExternalLibrarySectionProps) {
   const t = useTranslation();
   const rowSpacing = getNodeListRowSpacing();
@@ -121,33 +147,25 @@ function VisibleExternalLibrarySection(props: ExternalLibrarySectionProps) {
       <section aria-label={t('desktop.externalLibrary.folderTree')} className="flex flex-col pb-2 pt-1" role="tree">
         <FolderSectionRows rows={[
           ...(stack ? renderExternalHeading(t('desktop.externalLibrary.setupLabel'), rowSpacing, sectionCollapsed, setSectionCollapsed, props) : []),
-          ...(sectionCollapsed ? [] : props.folders.length === 0 ? [
-            <ExternalLibrarySetupRow
-              key="setup"
-              depth={stack ? 1 : 0}
-              label={stack ? t('desktop.externalLibrary.menu.connectFolder') : t('desktop.externalLibrary.setupLabel')}
-              isSelected={!stack && props.isExternalViewOpen && props.selection.kind === 'root'}
-              onContextMenu={(event) => openExternalSetupContextMenu(event, setContextMenu)}
-              onOpenRoot={() => {
-                props.onOpenExternalSelection({ kind: 'root' });
-                setIsSetupDialogOpen(true);
-              }}
-            />
-          ] : rows.map((row) => (
-            <ExternalLibraryRow
-              collapsedIds={collapsedIds}
-              drag={drag}
-              folderId={getMutableExternalFolderRowId(row, orderedFolders)}
-              key={row.id}
-              onOpenExternalSelection={props.onOpenExternalSelection}
-              onRowKeyDown={onRowKeyDown}
-              onToggleCollapse={(nodeId) => toggleCollapsed(nodeId, setCollapsedIds)}
-              row={row}
-              rows={rows}
-              rowSpacing={rowSpacing}
-              setContextMenu={setContextMenu}
-            />
-          )))
+          ...(sectionCollapsed ? [] : [
+            ...rows.map((row) => (
+              <ExternalLibraryRow
+                collapsedIds={collapsedIds}
+                drag={drag}
+                folderId={getMutableExternalFolderRowId(row, orderedFolders)}
+                isSample={isSampleExternalFolderRow(row, orderedFolders)}
+                key={row.id}
+                onOpenExternalSelection={props.onOpenExternalSelection}
+                onRowKeyDown={onRowKeyDown}
+                onToggleCollapse={(nodeId) => toggleCollapsed(nodeId, setCollapsedIds)}
+                row={row}
+                rows={rows}
+                rowSpacing={rowSpacing}
+                setContextMenu={setContextMenu}
+              />
+            )),
+            ...renderExternalSetupRows(Boolean(stack), props, t, setContextMenu, () => setIsSetupDialogOpen(true))
+          ])
         ]} />
       </section>
       <ExternalFolderContextMenu
@@ -167,7 +185,8 @@ function VisibleExternalLibrarySection(props: ExternalLibrarySectionProps) {
 function definedExternalFolderMenuActions(props: ExternalLibrarySectionProps) {
   return {
     ...(props.onChangeExternalFolder ? { onChangeFolder: props.onChangeExternalFolder } : {}),
-    ...(props.onOpenExternalLibrarySettings ? { onConnectFolder: props.onOpenExternalLibrarySettings } : {}),
+    ...(props.onOpenExternalLibrarySettings && canSelectExternalSourceFolderPath()
+      ? { onConnectFolder: props.onOpenExternalLibrarySettings } : {}),
     ...(props.onRemoveExternalFolder ? { onRemoveFolder: props.onRemoveExternalFolder } : {}),
     ...(props.onRescanExternalFolder ? { onRescanFolder: props.onRescanExternalFolder } : {})
   };
@@ -178,8 +197,13 @@ function getMutableExternalFolderRowId(row: ExternalTreeRowRecord, folders: Exte
   if (!folderId || folderId === 'opened-external-documents' || folderId.startsWith('readwise-reader-import-')) {
     return null;
   }
-  // Folders mirrored from another device cannot be changed, rescanned or removed here.
-  return folders.some((folder) => folder.id === folderId && folder.accessMode !== 'remote_mirror') ? folderId : null;
+  // Folders mirrored from another device and built-in samples cannot be changed, rescanned or removed here.
+  return folders.some((folder) => folder.id === folderId && folder.accessMode !== 'remote_mirror' && !folder.isSample) ? folderId : null;
+}
+
+function isSampleExternalFolderRow(row: ExternalTreeRowRecord, folders: ExternalLibraryFolder[]) {
+  const selection = row.selection;
+  return folders.some((folder) => folder.isSample && 'folderId' in selection && selection.folderId === folder.id);
 }
 
 function useExternalCollapsedIds(folders: ExternalLibraryFolder[]) {
