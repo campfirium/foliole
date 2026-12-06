@@ -64,7 +64,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "Wenn du diese Seite in der Web-Demo öffnest, ist die untere Aktionsleiste bereits sichtbar. Falls du sie nicht siehst, klicke zuerst unten links auf „Flow eingeben“.",
+            "text": "Wenn du diese Seite in der Web-Demo öffnest, ist die untere Aktionsleiste bereits sichtbar. Falls du sie nicht siehst, klicke zuerst unten links auf „Zu Flow wechseln“.",
             "id": "welcome-to-foliole-block-2"
           }
         ],
@@ -882,7 +882,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "Al abrir esta página en la demo web, la barra de acciones inferior ya está visible. Si no la ves, haz clic primero en «Ingresar flujo», en la esquina inferior izquierda.",
+            "text": "Al abrir esta página en la demo web, la barra de acciones inferior ya está visible. Si no la ves, haz clic primero en «Entrar en Flow», en la esquina inferior izquierda.",
             "id": "welcome-to-foliole-block-2"
           }
         ],
@@ -1291,7 +1291,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "Dans la démo en ligne, la barre d’actions inférieure est déjà visible à l’ouverture de cette page. Si vous ne la voyez pas, cliquez d’abord sur « Entrer le flux » en bas à gauche.",
+            "text": "Dans la démo en ligne, la barre d’actions inférieure est déjà visible à l’ouverture de cette page. Si vous ne la voyez pas, cliquez d’abord sur « Entrer dans Flow » en bas à gauche.",
             "id": "welcome-to-foliole-block-2"
           }
         ],
@@ -2109,7 +2109,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "Quando apri questa pagina nella demo web, la barra delle azioni in basso è già visibile. Se non la vedi, fai prima clic su «Inserisci flusso» in basso a sinistra.",
+            "text": "Quando apri questa pagina nella demo web, la barra delle azioni in basso è già visibile. Se non la vedi, fai prima clic su «Entra in Flow» in basso a sinistra.",
             "id": "welcome-to-foliole-block-2"
           }
         ],
@@ -2518,7 +2518,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "Webデモでは、このページを開いた時点で下部のアクションバーが表示されています。表示されていない場合は、先に左下の「フローに入る」をクリックしてください。",
+            "text": "Webデモでは、このページを開いた時点で下部のアクションバーが表示されています。表示されていない場合は、先に左下の「Flow に入る」をクリックしてください。",
             "id": "welcome-to-foliole-block-2"
           }
         ],
@@ -2927,7 +2927,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "웹 데모에서는 이 페이지를 열면 하단 작업 표시줄이 바로 보입니다. 보이지 않으면 왼쪽 아래의 ‘흐름 입력’을 먼저 클릭하세요.",
+            "text": "웹 데모에서는 이 페이지를 열면 하단 작업 표시줄이 바로 보입니다. 보이지 않으면 왼쪽 아래의 ‘Flow로 전환’을 먼저 클릭하세요.",
             "id": "welcome-to-foliole-block-2"
           }
         ],
@@ -3336,7 +3336,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "Po otwarciu tej strony w wersji demonstracyjnej w przeglądarce dolny pasek działań jest już widoczny. Jeśli go nie widzisz, najpierw kliknij „Wejdź do Przepływu” w lewym dolnym rogu.",
+            "text": "Po otwarciu tej strony w wersji demonstracyjnej w przeglądarce dolny pasek działań jest już widoczny. Jeśli go nie widzisz, najpierw kliknij „Wejdź do Flow” w lewym dolnym rogu.",
             "id": "welcome-to-foliole-block-2"
           }
         ],
@@ -3745,7 +3745,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "Ao abrir esta página na demonstração online, a barra de ações inferior já está visível. Se não a vir, clique primeiro em “Entrar no fluxo”, no canto inferior esquerdo.",
+            "text": "Ao abrir esta página na demonstração online, a barra de ações inferior já está visível. Se não a vir, clique primeiro em “Entrar no Flow”, no canto inferior esquerdo.",
             "id": "welcome-to-foliole-block-2"
           }
         ],
@@ -4154,7 +4154,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "В веб-демо нижняя панель действий уже видна при открытии этой страницы. Если вы её не видите, сначала нажмите «Введите поток» в левом нижнем углу.",
+            "text": "В веб-демо нижняя панель действий уже видна при открытии этой страницы. Если вы её не видите, сначала нажмите «Войти в Flow» в левом нижнем углу.",
             "id": "welcome-to-foliole-block-2"
           }
         ],
@@ -4967,7 +4967,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "在網頁示範版中，開啟本頁時底部動作列已顯示。如果沒看到，請先點選左下角的「輸入流程」。",
+            "text": "在網頁示範版中，開啟本頁時底部動作列已顯示。如果沒看到，請先點選左下角的「進入 Flow」。",
             "id": "welcome-to-foliole-block-2"
           }
         ],
