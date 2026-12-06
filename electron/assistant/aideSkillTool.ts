@@ -80,7 +80,7 @@ export async function executeAideSaveSkillTool(
   try {
     const outcome = await writeAideSkill(root, draft, target.hash);
     if (outcome === 'changed') {
-      return fail('skill_changed', 'The skill was changed while the person was deciding, so nothing was saved. Read it again with read_skill before saving.');
+      return fail('skill_changed', 'The skill was changed while the person was deciding, so nothing was saved. Tell the person it was changed elsewhere, and read it again with read_skill before saving.');
     }
     if (outcome === 'unsafe') return fail('skill_not_writable', 'This skill name cannot be written. Choose another name.');
   } catch {

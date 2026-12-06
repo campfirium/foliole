@@ -84,6 +84,7 @@ const SAVE_SKILL_GUIDANCE = [
   '- When the person asks you to handle something a certain way from now on, for example "always write weekly reports in this format", save it as a skill with save_skill: a lowercase English name made of letters, digits and single hyphens, a one-sentence description of when to use it, and the complete instructions.',
   '- Call save_skill only for a lasting request. A request that only concerns this reply is answered directly and nothing is saved.',
   '- To change a listed skill, read it with read_skill first, then call save_skill with the same name and the complete updated instructions.',
+  '- Do not ask for confirmation in your reply before calling save_skill; the app asks the person itself. Never say a skill was saved unless save_skill succeeded.',
   '- The person may be asked to confirm before a skill is saved. If they decline, do not ask again unless they bring it up; a saved skill is available from the next reply.'
 ];
 

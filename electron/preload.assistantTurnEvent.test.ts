@@ -60,6 +60,29 @@ it('forwards write approval requests with only the fields the card shows', () =>
   expect(JSON.stringify(handler.mock.calls[0]?.[0])).not.toContain('dropped');
 });
 
+it('keeps the current version and the when-to-use line of a skill on the confirmation card', () => {
+  const { emit, handler } = subscribeTurnEvents();
+  emit({
+    approval: {
+      changes: [{
+        details: [
+          { field: 'previous', value: 'old description\n\nOld body' },
+          { field: 'description', value: 'new description' },
+          { field: 'content', value: 'New body' }
+        ],
+        target: 'weekly-report',
+        tool: 'save_skill'
+      }],
+      id: 'approval-2'
+    },
+    clientTurnId: 'turn-1',
+    kind: 'approval_requested',
+    provider: 'codex-app-server'
+  });
+  expect(handler.mock.calls[0]?.[0].approval.changes[0].details.map((detail: { field: string }) => detail.field))
+    .toEqual(['previous', 'description', 'content']);
+});
+
 it('drops approval requests without a usable approval and unknown kinds', () => {
   const { emit, handler } = subscribeTurnEvents();
   emit({ clientTurnId: 'turn-1', kind: 'approval_requested' });
