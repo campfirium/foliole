@@ -6,6 +6,7 @@ import { MouseGestureSettingsProvider } from '../../settings/context/MouseGestur
 
 const mockSetContent = vi.fn();
 const mockSetNodeId = vi.fn();
+const mockSetScrollTop = vi.fn();
 const mockSetTextAnchorDecorations = vi.fn();
 let currentContent = '';
 
@@ -33,7 +34,7 @@ vi.mock('../adapters/CodeMirrorEditorAdapter', () => ({
     setHideTitleHeading() {}
     setNodeId(nodeId: string | null) { mockSetNodeId(nodeId); }
     setParagraphMarker() {}
-    setScrollTop() {}
+    setScrollTop(scrollTop: number) { mockSetScrollTop(scrollTop); }
     setSelection() {}
     setTextAnchorDecorations(textAnchorDecorations: unknown) { mockSetTextAnchorDecorations(textAnchorDecorations); }
   }
@@ -120,4 +121,40 @@ it('flushes the previous node id before applying switched node content', () => {
   expect(mockSetNodeId.mock.invocationCallOrder[0]).toBeLessThan(
     mockSetContent.mock.invocationCallOrder[0] ?? Number.POSITIVE_INFINITY
   );
+});
+
+it('drops the previous document scroll position when the node switches, after the new content is in place', () => {
+  const onChange = vi.fn();
+  const view = renderWithProvider(
+    <MarkdownEditor nodeId="node-1" onChange={onChange} textAnchorDecorations={[]} value="Alpha draft" />
+  );
+
+  mockSetContent.mockClear();
+  mockSetScrollTop.mockClear();
+
+  act(() => {
+    view.rerender(
+      <MarkdownEditor nodeId="node-2" onChange={onChange} textAnchorDecorations={[]} value="Beta body" />
+    );
+  });
+
+  expect(mockSetScrollTop).toHaveBeenCalledWith(0);
+  expect(mockSetContent.mock.invocationCallOrder[0]).toBeLessThan(mockSetScrollTop.mock.invocationCallOrder[0]!);
+});
+
+it('keeps the scroll position when the same node only changes its content', () => {
+  const onChange = vi.fn();
+  const view = renderWithProvider(
+    <MarkdownEditor nodeId="node-1" onChange={onChange} textAnchorDecorations={[]} value="Alpha draft" />
+  );
+
+  mockSetScrollTop.mockClear();
+
+  act(() => {
+    view.rerender(
+      <MarkdownEditor nodeId="node-1" onChange={onChange} textAnchorDecorations={[]} value="Alpha draft edited" />
+    );
+  });
+
+  expect(mockSetScrollTop).not.toHaveBeenCalled();
 });

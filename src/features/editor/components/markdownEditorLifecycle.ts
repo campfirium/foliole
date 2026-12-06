@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, type MutableRefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type MutableRefObject } from 'react';
 
 import {
   markEditorContentSyncCompleted,
@@ -28,6 +28,7 @@ function useEditorContentSync(
   value: string,
   lineDiffDecorations: EditorDiffDecorations | null | undefined
 ) {
+  const previousNodeIdRef = useRef<string | null>(nodeId);
   useLayoutEffect(() => {
     const diagnosticsEnabled = isEditorInputDiagnosticEnabled();
     const startedAt = diagnosticsEnabled ? readEditorInputDiagnosticTime() : 0;
@@ -37,6 +38,12 @@ function useEditorContentSync(
       markEditorContentSyncStarted(nodeId, `content:${value.length}`);
     }
     adapter?.setContent(value);
+    // The scroller is shared across documents; without this the new document's first frame sits at the
+    // previous document's scroll offset until the reading position restore lands.
+    if (previousNodeIdRef.current !== nodeId) {
+      previousNodeIdRef.current = nodeId;
+      adapter?.setScrollTop(0);
+    }
     if (previousContent !== value) {
       adapter?.refreshImageClozePresentation?.();
     }

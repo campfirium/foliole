@@ -141,7 +141,7 @@ it('waits for on-demand content to load before restoring a saved scroll-only pos
   view.rerender(<MarkdownEditor nodeId="node-1" nodeViewState={nodeViewState} onChange={vi.fn()} value="" {...createRestoreProps('long-scroll-1', nodeViewState)} />);
 
   expect(mockRestoreSelection).not.toHaveBeenCalled();
-  expect(mockSetScrollTop).not.toHaveBeenCalled();
+  expect(mockSetScrollTop.mock.calls.filter(([scrollTop]) => scrollTop !== 0)).toEqual([]);
 
   view.rerender(<MarkdownEditor nodeId="node-1" nodeViewState={nodeViewState} onChange={vi.fn()} value={longDocument} {...createRestoreProps('long-scroll-1', nodeViewState)} />);
 

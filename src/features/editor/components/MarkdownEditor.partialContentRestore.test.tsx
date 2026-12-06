@@ -106,7 +106,7 @@ it('waits for a short placeholder body to expand before restoring a saved mid-do
   );
 
   expect(mockRestoreSelection).not.toHaveBeenCalled();
-  expect(mockSetScrollTop).not.toHaveBeenCalled();
+  expect(mockSetScrollTop.mock.calls.filter(([scrollTop]) => scrollTop !== 0)).toEqual([]);
 
   view.rerender(
     <MarkdownEditor
