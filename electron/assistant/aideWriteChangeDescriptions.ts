@@ -36,9 +36,18 @@ function describeSkill(args: Record<string, unknown>): NativeAssistantWriteChang
   return { details, ...(typeof args.name === 'string' ? { target: args.name } : {}), tool: 'save_skill' };
 }
 
+const MANAGE_SKILL_CHANGES = new Set(['delete_skill', 'disable_skill', 'enable_skill']);
+
 function describe(request: AideWriteRequest, materialOf: MaterialLookup): NativeAssistantWriteChange {
   const args = request.arguments;
   if (request.tool === 'save_skill') return describeSkill(args);
+  if (MANAGE_SKILL_CHANGES.has(request.tool)) {
+    return {
+      details: typeof args.description === 'string' ? [{ field: 'description', value: args.description }] : [],
+      ...(typeof args.name === 'string' ? { target: args.name } : {}),
+      tool: request.tool
+    };
+  }
   const targetId = TARGET_KEYS.map((key) => args[key]).find((value) => typeof value === 'string');
   const material = targetId === undefined ? undefined : materialOf(targetId);
   const titleOf = (id: string) => text(materialOf(id)?.title) ?? id;

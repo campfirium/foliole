@@ -50,10 +50,6 @@ export async function loadAssistantSkillCatalog() {
   return loadAideSkillCatalog(runtimePaths.skillsRoot, disabled);
 }
 
-export function resolveAssistantSkillsRoot() {
-  return resolveAssistantRuntimePaths(app.getPath('userData'), process.env).skillsRoot;
-}
-
 export function getAssistantByokAdapter() {
   byokAdapter ??= new OpenAiCompatibleAdapter();
   return byokAdapter;

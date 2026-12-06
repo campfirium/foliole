@@ -62,7 +62,7 @@ export class OpenAiCompatibleAdapter {
         tools: createChatCompletionsAideTools(
           allowedCapabilities,
           input.toolSession?.disabledTools,
-          Boolean(input.toolSession?.skills?.skills.length)
+          Boolean(input.toolSession?.skills)
         )
       });
       input.onEvent?.({ ...event(input.clientTurnId, 'completed', threadId), ...toReplyFields(reply) });

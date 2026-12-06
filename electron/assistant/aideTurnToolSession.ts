@@ -1,4 +1,4 @@
-import type { WebContents } from 'electron';
+import { shell, type WebContents } from 'electron';
 
 import { createDefaultAideToolPermissionSettings } from '../../lib/core/assistant/aideToolPermissionSettings.js';
 import type { NativeAssistantProviderId, NativeAssistantTurnEvent } from '../../lib/platform/nativeAssistantContract.js';
@@ -25,7 +25,7 @@ export async function createTurnToolSession(input: {
   const settings = await runWithDatabaseConnectionOwner(loadFolioleAideToolPermissionSettings)
     .catch(createDefaultAideToolPermissionSettings);
   if (!sender) {
-    return { ...createAideToolSession(settings, undefined, linkedMaterialIds), skills, writeLibraryGeneration: library.generation };
+    return { ...createAideToolSession(settings, undefined, linkedMaterialIds), skills, trashSkill: trashSkillFolder, writeLibraryGeneration: library.generation };
   }
   const send = createAssistantTurnEventSender(sender, clientTurnId);
   const session = createAideToolSession(settings, async (requests, turnSignal) => {
@@ -53,8 +53,13 @@ export async function createTurnToolSession(input: {
     }
   }, linkedMaterialIds);
   session.skills = skills;
+  session.trashSkill = trashSkillFolder;
   session.writeLibraryGeneration = library.generation;
   return session;
+}
+
+function trashSkillFolder(target: string) {
+  return shell.trashItem(target);
 }
 
 export function createAssistantTurnEventSender(sender: WebContents, clientTurnId: string) {

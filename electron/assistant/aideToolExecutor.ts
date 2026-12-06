@@ -9,7 +9,10 @@ import { AIDE_LOCAL_EXTERNAL_TOOLS } from './aideLocalExternalTools.js';
 import { AIDE_LOCAL_READ_TOOLS, type AideLocalToolHandler } from './aideLocalReadTools.js';
 import { checkAideReadTarget, filterAideReadResult, type AideReadScope } from './aideReadScope.js';
 import { searchAideMaterials } from './aideScopedMaterialSearch.js';
-import { AIDE_SAVE_SKILL_TOOL, AIDE_SKILL_TOOL, executeAideSaveSkillTool, executeAideSkillTool } from './aideSkillTool.js';
+import {
+  AIDE_MANAGE_SKILL_TOOL, AIDE_SAVE_SKILL_TOOL, AIDE_SKILL_TOOL,
+  executeAideManageSkillTool, executeAideSaveSkillTool, executeAideSkillTool
+} from './aideSkillTool.js';
 import { describeAideArgumentProblem, validateAideToolArguments } from './aideToolArguments.js';
 import { AIDE_TOOL_REGISTRY, type AideToolDefinition } from './aideToolRegistry.js';
 import {
@@ -46,6 +49,10 @@ export async function executeAideTool(
   if (request.tool === AIDE_SKILL_TOOL.name) return executeSkill(request.arguments, options.session);
   if (request.tool === AIDE_SAVE_SKILL_TOOL.name) {
     const outcome = await executeAideSaveSkillTool(request.arguments, options.session, options.signal);
+    return result(outcome.payload, outcome.ok);
+  }
+  if (request.tool === AIDE_MANAGE_SKILL_TOOL.name) {
+    const outcome = await executeAideManageSkillTool(request.arguments, options.session, options.signal);
     return result(outcome.payload, outcome.ok);
   }
   const definition = AIDE_TOOL_REGISTRY[request.tool];

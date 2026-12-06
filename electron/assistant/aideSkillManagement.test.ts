@@ -13,7 +13,7 @@ vi.mock('../database/settingsStore.js', () => ({
 }));
 
 const { loadAideSkillCatalog } = await import('./aideSkillLibrary.js');
-const { listManagedAideSkills, loadDisabledAideSkills, manageAideSkill, readManagedAideSkill } = await import('./aideSkillManagement.js');
+const { listManagedAideSkills, loadDisabledAideSkills, manageAideSkill } = await import('./aideSkillManagement.js');
 
 let root = '';
 
@@ -39,7 +39,7 @@ it('lists every skill with its state, flags extra files, and keeps switched-off 
   await fs.mkdir(path.join(root, 'beta', 'scripts'));
   await fs.writeFile(path.join(root, 'beta', 'scripts', 'run.sh'), 'echo hi');
 
-  expect(await manageAideSkill(root, { action: 'setEnabled', enabled: false, name: 'alpha' }, trash)).toEqual({ state: 'enabledChanged' });
+  expect(await manageAideSkill(root, 'disable', 'alpha', trash)).toBe('done');
 
   expect(await listManagedAideSkills(root, loadDisabledAideSkills())).toEqual([
     { description: 'about alpha', enabled: false, hasOtherFiles: false, name: 'alpha' },
@@ -47,31 +47,14 @@ it('lists every skill with its state, flags extra files, and keeps switched-off 
   ]);
   expect((await loadAideSkillCatalog(root, loadDisabledAideSkills())).skills.map((skill) => skill.name)).toEqual(['beta']);
 
-  await manageAideSkill(root, { action: 'setEnabled', enabled: true, name: 'alpha' }, trash);
+  await manageAideSkill(root, 'enable', 'alpha', trash);
   expect(loadDisabledAideSkills().size).toBe(0);
-});
-
-it('edits a skill only while the file still matches what the page read', async () => {
-  await writeSkill('alpha', 'Old');
-  const read = await readManagedAideSkill(root, 'alpha');
-  expect(read).toMatchObject({ body: 'Old', description: 'about alpha', name: 'alpha' });
-
-  const saved = await manageAideSkill(root, { action: 'save', body: 'New', description: 'new description', expectedHash: read!.hash, name: 'alpha' }, trash);
-  expect(saved).toMatchObject({ state: 'saved' });
-  expect((await readManagedAideSkill(root, 'alpha'))?.body).toBe('New');
-
-  const stale = await manageAideSkill(root, { action: 'save', body: 'Late', description: 'd', expectedHash: read!.hash, name: 'alpha' }, trash);
-  expect(stale).toEqual({ state: 'changed' });
-  expect((await readManagedAideSkill(root, 'alpha'))?.body).toBe('New');
-
-  const empty = await manageAideSkill(root, { action: 'save', body: ' ', description: 'd', expectedHash: 'x', name: 'alpha' }, trash);
-  expect(empty).toMatchObject({ state: 'invalid' });
 });
 
 it('moves a deleted skill to the trash and forgets its switch, but never follows a link', async () => {
   await writeSkill('alpha');
-  await manageAideSkill(root, { action: 'setEnabled', enabled: false, name: 'alpha' }, trash);
-  expect(await manageAideSkill(root, { action: 'delete', name: 'alpha' }, trash)).toEqual({ state: 'deleted' });
+  await manageAideSkill(root, 'disable', 'alpha', trash);
+  expect(await manageAideSkill(root, 'delete', 'alpha', trash)).toBe('done');
   expect(trash).toHaveBeenCalledTimes(1);
   expect(await fs.readdir(root)).toEqual([]);
   expect(loadDisabledAideSkills().size).toBe(0);
@@ -79,17 +62,14 @@ it('moves a deleted skill to the trash and forgets its switch, but never follows
   const outside = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-aide-manage-out-'));
   try {
     await fs.symlink(outside, path.join(root, 'linked'), 'junction');
-    expect(await manageAideSkill(root, { action: 'delete', name: 'linked' }, trash)).toEqual({ state: 'unsafe' });
+    expect(await manageAideSkill(root, 'delete', 'linked', trash)).toBe('unsafe');
     expect(trash).toHaveBeenCalledTimes(1);
   } finally {
     await fs.rm(outside, { force: true, recursive: true });
   }
 });
 
-it('refuses unusable names and actions', async () => {
-  for (const args of [{ action: 'delete', name: '../x' }, { action: 'setEnabled', name: 'alpha' }, { action: 'nope', name: 'alpha' }, null]) {
-    expect(await manageAideSkill(root, args, trash)).toMatchObject({ state: 'invalid' });
-  }
-  expect(await readManagedAideSkill(root, '../x')).toBeNull();
-  expect(await readManagedAideSkill(root, 'missing')).toBeNull();
+it('refuses unusable names', async () => {
+  expect(await manageAideSkill(root, 'delete', '../x', trash)).toBe('unsafe');
+  expect(await manageAideSkill(root, 'disable', 'A B', trash)).toBe('unsafe');
 });

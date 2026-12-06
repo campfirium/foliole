@@ -56,47 +56,7 @@ export interface NativeAssistantCustomInstructions {
   text: string;
 }
 
-/** One Aide skill folder as the management page shows it. */
-export interface NativeAssistantSkillSummary {
-  description: string;
-  enabled: boolean;
-  /** The folder holds files besides SKILL.md (such as scripts); Aide cannot read or run them. */
-  hasOtherFiles: boolean;
-  name: string;
-}
-
-export interface NativeAssistantSkillDetail {
-  body: string;
-  description: string;
-  /** Fingerprint of the file as read; a save is refused when the file no longer matches it. */
-  hash: string;
-  name: string;
-}
-
-export type NativeAssistantManageSkillArgs =
-  | { action: 'delete'; name: string }
-  | { action: 'save'; body: string; description: string; expectedHash: string; name: string }
-  | { action: 'setEnabled'; enabled: boolean; name: string };
-
-export type NativeAssistantManageSkillResult =
-  | { state: 'changed' | 'unsafe' }
-  | { message: string; state: 'invalid' }
-  | { hash: string; state: 'saved' }
-  | { state: 'deleted' | 'enabledChanged' };
-
 export type NativeAssistantModelSettingsCommandMap = {
-  [NATIVE_COMMANDS.assistantListSkills]: {
-    args: undefined;
-    result: { skills: NativeAssistantSkillSummary[] };
-  };
-  [NATIVE_COMMANDS.assistantReadSkill]: {
-    args: { name: string };
-    result: NativeAssistantSkillDetail | null;
-  };
-  [NATIVE_COMMANDS.assistantManageSkill]: {
-    args: NativeAssistantManageSkillArgs;
-    result: NativeAssistantManageSkillResult;
-  };
   [NATIVE_COMMANDS.assistantLoadModelSettings]: {
     args: undefined;
     result: NativeAssistantModelSettings;

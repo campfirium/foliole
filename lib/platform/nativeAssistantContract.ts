@@ -55,7 +55,7 @@ export type NativeAssistantThreadOpeningLocation =
 export type NativeAssistantThreadIndexStatus = 'active' | 'archived' | 'deleted';
 export type NativeAssistantThreadReadState = 'available' | 'failed' | 'not_requested';
 /** Version of the skill actions a provider thread was created with; 0 means it has none. */
-export const CURRENT_ASSISTANT_SKILL_TOOL_VERSION = 2;
+export const CURRENT_ASSISTANT_SKILL_TOOL_VERSION = 3;
 export const CURRENT_ASSISTANT_AGENT_TOOL_VERSION = 4;
 
 export interface NativeAssistantThreadIndexRecord {

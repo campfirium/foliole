@@ -94,7 +94,6 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     assistantArchiveThreadIndex assistantRemoveThreadFromHistory assistantReadImageAttachment assistantGetStorageInfo
     assistantLoadModelSettings assistantLoadCustomInstructions assistantLoadAttachedContextSettings
     assistantLoadToolPermissions assistantLoadByokSettings assistantOpenStorageLocation assistantSaveModelDraft
-    assistantListSkills assistantReadSkill assistantManageSkill
     assistantTestModel assistantDeleteModel assistantSelectModel assistantSaveCustomInstructions
     assistantSaveAttachedContextSettings assistantSaveToolPermissions assistantSaveByokSettings assistantSetProvider
     assistantDisconnectByokSettings

@@ -31,7 +31,7 @@ it('uses the app-server sandbox policy wire values', () => {
 it('starts a thread with the skill actions even when no material actions are available', () => {
   expect(createAideThreadRequest(1, '/runtime', 'Aide rules', undefined, [], new Set(), true)).toMatchObject({
     method: 'thread/start',
-    params: { dynamicTools: [{ name: 'foliole', tools: [expect.objectContaining({ name: 'read_skill' }), expect.objectContaining({ name: 'save_skill' })] }] }
+    params: { dynamicTools: [{ name: 'foliole', tools: [expect.objectContaining({ name: 'read_skill' }), expect.objectContaining({ name: 'save_skill' }), expect.objectContaining({ name: 'manage_skill' })] }] }
   });
 });
 

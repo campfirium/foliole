@@ -43,7 +43,6 @@ import { handleAssistantLocalHistoryCommand } from './assistantLocalHistoryComma
 import { handleAssistantModelCommand } from './assistantModelCommands.js';
 import { readAssistantSendCommandInput } from './assistantSendCommandInput.js';
 import { sendAssistantTurn } from './assistantSendTurn.js';
-import { handleAssistantSkillCommand } from './assistantSkillCommands.js';
 import { handleAssistantStorageCommand } from './assistantStorageCommands.js';
 import { prepareAssistantThreadContinuation } from './assistantThreadContinuation.js';
 import { finishAssistantTurn } from './assistantTurnResult.js';
@@ -58,8 +57,6 @@ export async function handleAssistantCommand(
   if (command === NATIVE_COMMANDS.assistantGetStatus) return getAssistantStatus();
   const modelCommand = handleAssistantModelCommand(command, args);
   if (modelCommand) return modelCommand;
-  const skillCommand = handleAssistantSkillCommand(command, args);
-  if (skillCommand) return skillCommand;
   if (command === NATIVE_COMMANDS.assistantLoadByokSettings) {
     return runWithDatabaseConnectionOwner(loadFolioleAideByokSettings);
   }
@@ -132,7 +129,7 @@ async function sendMessage(args: Record<string, unknown>, sender?: WebContents) 
   if (!await isThreadLocationAllowed(provider, providerThreadId, openingLocation)) return assistantProtocolFailure(provider);
   const [agentControl, skills] = await Promise.all([loadAssistantAgentControlContext(resolveFolioleAppVersion(app)), loadAssistantSkillCatalog()]);
   const continuation = await runWithAssistantHistoryConnectionOwner(
-    () => prepareAssistantThreadContinuation(provider, providerThreadId, agentControl, skills.skills.length > 0)
+    () => prepareAssistantThreadContinuation(provider, providerThreadId, agentControl, true)
   ).catch(() => null);
   if (!continuation) return assistantProtocolFailure(provider);
   if (provider === 'openai-compatible' && modelSelection) return assistantProtocolFailure(provider);
