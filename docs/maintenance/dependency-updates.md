@@ -35,6 +35,10 @@ Native inventories, Trivy and vendor checks keep their existing responsibilities
   guarantee that a hosted run finishes every proposal, or combine all updates
   into one PR. Local validation is not evidence of hosted proposal creation.
 - npm proposals follow the existing seven-day installation release-age policy.
+  The age is the routine default, not a reason to split a batch: a security fix
+  for an open alert that is only days short of the window is adopted in the batch
+  being handled as a named exception, recording its actual age and any package it
+  adds, rather than left for the next batch.
   Electron retains its latest-stable exception without this delay. Gradle and
   Swift do not inherit an npm-specific waiting period.
 - No update is automatically merged. Major and database/runtime changes require
@@ -178,6 +182,7 @@ cleanup still owed by its owner.
 | Proposal | Reviewed head | Target | Adoption | Local evidence | Required QA |
 | --- | --- | --- | --- | --- | --- |
 | #347 | `38d9a8d26ce8f01962af675f2eff2515586bd3b7` (`app/renovate`, base `dev`) | SQLCipher 4.21.0: Android AAR rebuild, iOS framework rebuild and their pinned sources; SQLite stays 3.54.1 | `c6f468b20` | Android debug build with the rebuilt AAR (all four ABIs report 4.21.0 with DBPAGE and folder backup symbols); unsigned iOS app build; macOS slices: an unencrypted WAL library written by the 4.20.0 rebuild passed integrity check and writes on 4.21.0 and back, and 4.21.0 folder backup of it committed a verified copy; 24 build, hook, cache and backup tests; `scripts/ios/sqlcipher-security.test.mjs` (5 tests) passed on the Mac outside the sandbox. Android JNI runtime behavior is not proven locally | Full quality and dependency hardening with Android and iOS native hosts; then close #347. Overwrite upgrade on phones is a separate device trial |
+| Alert #123 (no PR) | none; `minimatch` 11.0.9 is vulnerable (GHSA-3924-r96c-gp9w, 11.0.6 to 11.0.9) | `minimatch` 11.0.10 across the lock and the rebuilt installer package `electron-winstaller` 5.4.4-foliole.3; adopted at 5 days of age as a named security exception. It adds `@isaacs/nonrecursive-glob-match` 1.1.0 (same maintainer, published 2026-11-05, no scripts) | `71b24ec49` | Package tree shows a single minimatch 11.0.10; production and full audit leave only the `tar` alerts; desktop type check; 21 matcher, installer and toolchain tests. `minimatch-security.test.mjs` now accepts the library's explicit refusal of `**/..` expansion, as the earlier 11.0.8 and 11.0.9 behavior already was | Full quality and dependency hardening; then confirm alert #123 closes |
 | #358 | `99e5ee6752ab7dc988a6be59124759e6837d7c9a` (`app/renovate`, base `dev`) | Kotlin Gradle plugin 2.5.0; language and API level stay 2.0, buildscript security floor stays 2.4.21 | `bda754421` | Android debug and instrumentation-test APK assembly succeeded on 2026-12-06. The release bundle was not built (the local entry requires a release version code); `scripts/android/android-buildscript-security.test.mjs` did not complete in the local sandbox (its fixture baseline reported a Gradle error) | Full quality and dependency hardening with Android host unit tests, lint, release build and the buildscript security test; then close #358 |
 | #348, #350, #351, #356, #364, #365, #366, #367, #368, #369 | `e56ccc1c79`, `c06c8e46cc`, `357a112c1f`, `453f9f6bc9`, `4ab6a15eae`, `dca0aa4b13`, `bdfc84513c`, `60b66e4b9c`, `4742b8e4cc`, `d428a961f8` (all `app/renovate`, base `dev`) | lucide-react 1.83.0; emnapi core/runtime overrides 2.0.0-beta.5; `@codemirror/view` 6.44.2 and `lang-markdown` 6.5.3; autoprefixer 10.7.1; postcss 8.5.34; eslint 10.16.0; knip 6.49.0; mermaid 12.4.0; vite 8.4.0 | `1b3239bd4` | Desktop and Android type checks, dependency scan, desktop and companion web builds, lint of editor, shared UI and Vite configs, 49 editor/diagram/config test files (225 tests), 5 scheduler training files (19 tests, real engine), production audit with zero vulnerabilities. Newest eligible versions on 2026-12-06 | Full quality and dependency hardening; then close the listed proposals |
 
@@ -575,7 +580,8 @@ the current proposal's local validation blocker is recorded below.
 On 2026-12-06 earlier deferrals were rechecked against the external-blocker bar.
 OkHttp 5.5.1 (#226) is unfinished work, not blocked: its AAR requires compile
 SDK 37, which is local adoption work now owned by ledger task T952. The
-`minimatch` alert #123 fix 11.0.10 matures on 2026-12-07 and is owned by T953.
+`minimatch` alert #123 fix 11.0.10 (published 2026-11-30) was adopted the same day as a named
+exception, 5 days short of the window (T953).
 The #192 matcher row is retired: the lockfile now carries only glob 14.0.6 and
 minimatch 11.0.9. The earlier WASM binding (#279), jsdom (#242) and React-PDF
 holds are resolved by the adopted binding 0.6.3, jsdom 31.0.1 and react-pdf
