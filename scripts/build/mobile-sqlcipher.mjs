@@ -22,7 +22,7 @@ function patchIosPlugin(root, packageDirectory) {
   const replacement = `.package(name: "SQLCipher.swift", path: "${relative}")`;
   const text = readFileSync(manifest, 'utf8');
   if (text.includes(replacement)) return;
-  const previous = /\.package\(name: "SQLCipher\.swift", path: "(?:\.\.\/){3}\.cache\/mobile-sqlcipher\/4\.20\.0\/[a-f0-9]{20}\/apple\/SQLCipher\.swift"\)/;
+  const previous = /\.package\(name: "SQLCipher\.swift", path: "(?:\.\.\/){3}\.cache\/mobile-sqlcipher\/\d+\.\d+\.\d+\/[a-f0-9]{20}\/apple\/SQLCipher\.swift"\)/;
   const current = text.includes(original) ? original : text.match(previous)?.[0];
   if (!current || text.split(current).length !== 2) throw new Error('Unexpected SQLite plugin Swift package dependency');
   writeFileSync(manifest, text.replace(current, replacement));

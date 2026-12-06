@@ -74,8 +74,9 @@ export async function buildAppleSqlcipher({ cache, core, pins }) {
   const complete = path.join(packageDirectory, 'Package.swift');
   if (existsSync(complete)) return { artifact, packageDirectory, version: pins.version, provider: 'CommonCrypto' };
   mkdirSync(packageDirectory, { recursive: true });
+  const [major, minor] = pins.version.split('.');
   writeFileSync(path.join(output, 'version.c'),
-    'double SQLCipherVersionNumber = 4.20;\nconst unsigned char SQLCipherVersionString[] = "4.20.0";\n');
+    `double SQLCipherVersionNumber = ${major}.${minor};\nconst unsigned char SQLCipherVersionString[] = "${pins.version}";\n`);
   const built = slices.map(slice => buildSlice(output, core, pins, slice));
   const mac = combine(output, core, pins, 'macosx', 'macos-arm64_x86_64', built.slice(0, 2));
   const simulator = combine(output, core, pins, 'iphonesimulator', 'ios-arm64_x86_64-simulator', built.slice(3));

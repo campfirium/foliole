@@ -24,7 +24,7 @@ apply from: "variables.gradle"
 
 allprojects {
     configurations.configureEach {
-        resolutionStrategy.force 'net.zetetic:sqlcipher-android:4.20.0'
+        resolutionStrategy.force 'net.zetetic:sqlcipher-android:4.21.0'
     }
     repositories {
         exclusiveContent {

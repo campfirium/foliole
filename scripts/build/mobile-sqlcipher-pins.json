@@ -1,21 +1,21 @@
 {
-  "version": "4.20.0",
+  "version": "4.21.0",
   "ndk": "25.2.9519653",
   "core": {
-    "url": "https://github.com/sqlcipher/sqlcipher/archive/refs/tags/v4.20.0.tar.gz",
-    "sha256": "38705f51b61ac0636a5fd064f9a77fafabc7227b2aa2513f1b14c8bb1102affc"
+    "url": "https://github.com/sqlcipher/sqlcipher/archive/refs/tags/v4.21.0.tar.gz",
+    "sha256": "d5dbdde14020dcfaf30467b76481d3ea69abfd587197ada3faa56da85749895e"
   },
   "android": {
-    "url": "https://codeload.github.com/sqlcipher/sqlcipher-android/tar.gz/94bdf2589942b11a53b7d9a005d5c1e66920d4e8",
-    "sha256": "4361bfc097b53526d519c81f754dfbfc4a415ae9cf48e158e3dd0b4573d0c7a2"
+    "url": "https://codeload.github.com/sqlcipher/sqlcipher-android/tar.gz/befeb540af50d9fc717be7832b0b4f35567fbd8c",
+    "sha256": "92def404bf310a88f572e08781da489ee1a35ec03f808438b8c382734a1520f3"
   },
   "libtomcrypt": {
     "url": "https://codeload.github.com/sqlcipher/libtomcrypt/tar.gz/476a9579ae94f32b9ea9e2747bfb04b302370259",
     "sha256": "d4c18f3ad1acb4c13ebde0f0956e792465f0c9cbd5d4862a327e5f0926f523fb"
   },
   "aar": {
-    "url": "https://repo.maven.apache.org/maven2/net/zetetic/sqlcipher-android/4.20.0/sqlcipher-android-4.20.0.aar",
-    "sha256": "1e57857adfd29e2f5ddb4686e1e5ec6659920220d4bf182fdb5ef085b5577100"
+    "url": "https://repo.maven.apache.org/maven2/net/zetetic/sqlcipher-android/4.21.0/sqlcipher-android-4.21.0.aar",
+    "sha256": "ad958083ba8b8151a5323cea38ebe965537264fe86de744320760910dda4cc9a"
   },
   "appleCompileOptions": [
     "ATOMIC_INTRINSICS=1",
@@ -49,6 +49,7 @@
     "ENABLE_STAT4",
     "ENABLE_UNLOCK_NOTIFY",
     "EXTRA_INIT=sqlcipher_extra_init",
+    "EXTRA_INIT_MUTEXED=sqlcipher_extra_init",
     "EXTRA_SHUTDOWN=sqlcipher_extra_shutdown",
     "HAS_CODEC",
     "MALLOC_SOFT_LIMIT=1024",
@@ -76,7 +77,7 @@
     "USE_URI"
   ],
   "pom": {
-    "url": "https://repo.maven.apache.org/maven2/net/zetetic/sqlcipher-android/4.20.0/sqlcipher-android-4.20.0.pom",
-    "sha256": "9d882f462c6fb4063b1c3bfb3df913c5929bf8cf73d7f6787f341672f23c1549"
+    "url": "https://repo.maven.apache.org/maven2/net/zetetic/sqlcipher-android/4.21.0/sqlcipher-android-4.21.0.pom",
+    "sha256": "fa4a3a2ef69b5efbef95b6f74bba4493c7607c91f0418e236cdc20ebb938135a"
   }
 }
