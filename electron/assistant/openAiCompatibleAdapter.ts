@@ -12,6 +12,7 @@ import type {
 import { composeAideAttachedUserText } from './aideAttachedContextTurn.js';
 import { appendAideCustomInstructions } from './aideCustomInstructions.js';
 import { formatOpenAiCompatibleAideSystemPrompt } from './aideProductContext.js';
+import { formatFollowUpSkills, loadFollowUpSkills } from './aideSkillFollowUp.js';
 import type { StoredAssistantImage } from './assistantImageStorage.js';
 import { composeAssistantModelText } from './assistantMessageModelText.js';
 import { loadFolioleAideByokRuntimeConfig } from './folioleAideByokSettings.js';
@@ -108,9 +109,17 @@ async function createMessages(input: {
       type: 'image_url'
     })))
   ];
+  const followUpSkills = await loadFollowUpSkills(input.history, input.toolSession?.skills);
+  // A skill replayed into this reply counts as used by it, so its label stays under the reply.
+  if (input.toolSession && followUpSkills.length) {
+    input.toolSession.skillsUsed = followUpSkills.map((skill) => skill.name);
+  }
   return [
     {
-      content: appendAideCustomInstructions(formatOpenAiCompatibleAideSystemPrompt(context, input.toolSession?.permissions, input.toolSession?.skills), input.customInstructions),
+      content: appendAideCustomInstructions(
+        `${formatOpenAiCompatibleAideSystemPrompt(context, input.toolSession?.permissions, input.toolSession?.skills)}${formatFollowUpSkills(followUpSkills)}`,
+        input.customInstructions
+      ),
       role: 'system'
     },
     ...selectRecentOpenAiCompatibleHistory(input.history.map((message) => ({

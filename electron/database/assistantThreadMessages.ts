@@ -22,6 +22,7 @@ interface AssistantThreadMessageRow extends DatabaseRow {
   provider: NativeAssistantProviderId;
   provider_thread_id: string;
   role: NativeAssistantThreadMessageRecord['role'];
+  skills_used: string | null;
   text: string;
 }
 
@@ -34,6 +35,7 @@ export interface AssistantThreadMessageInput {
   provider: NativeAssistantProviderId;
   providerThreadId: string;
   role: NativeAssistantThreadMessageRecord['role'];
+  skillsUsed?: string[] | undefined;
   text: string;
 }
 
@@ -53,6 +55,7 @@ export function appendAssistantThreadMessages(
     provider: message.provider,
     providerThreadId: normalizeRequiredString(message.providerThreadId, 'providerThreadId'),
     role: normalizeAssistantMessageRole(message.role),
+    skillsUsed: message.skillsUsed,
     text: message.text,
     attachedContext: message.attachedContext
   }));
@@ -62,12 +65,13 @@ export function appendAssistantThreadMessages(
       driver.execute(
         `INSERT OR REPLACE INTO assistant_thread_messages (
           provider, provider_thread_id, message_id, role, text, created_at, attached_material_id, attached_context,
-          progress
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          progress, skills_used
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           message.provider, message.providerThreadId, message.id, message.role, message.text, message.createdAt,
           message.attachedContext?.materialId ?? null, message.attachedContext?.text ?? null,
-          message.progress?.length ? JSON.stringify(message.progress) : null
+          message.progress?.length ? JSON.stringify(message.progress) : null,
+          message.skillsUsed?.length ? JSON.stringify(message.skillsUsed) : null
         ]
       );
       replaceAssistantMessageImages({
@@ -132,6 +136,7 @@ function messageRowToRecord(row: AssistantThreadMessageRow): NativeAssistantThre
     role: row.role,
     text: row.text,
     ...(row.progress ? { progress: JSON.parse(row.progress) as string[] } : {}),
+    ...(row.skills_used ? { skillsUsed: JSON.parse(row.skills_used) as string[] } : {}),
     ...(row.attached_material_id && row.attached_context
       ? { attachedContext: { materialId: row.attached_material_id, text: row.attached_context } }
       : {})

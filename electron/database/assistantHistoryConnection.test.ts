@@ -35,7 +35,7 @@ afterEach(async () => {
 it('bootstraps a versioned device-local history database and reopens it', () => {
   const connection = openAssistantHistoryConnection();
   expect(connection.dbPath).toBe(path.join(mockedAppDataDir, 'Aide', 'history.db'));
-  expect(connection.sqlite.pragma('user_version', { simple: true })).toBe(6);
+  expect(connection.sqlite.pragma('user_version', { simple: true })).toBe(7);
   upsertAssistantThreadIndex({
     location: { type: 'workspace' },
     message: 'Device-local prompt',
@@ -70,7 +70,7 @@ it('upgrades v1 text history without changing its messages', () => {
   closeAssistantHistoryConnection();
 
   const upgraded = openAssistantHistoryConnection();
-  expect(upgraded.sqlite.pragma('user_version', { simple: true })).toBe(6);
+  expect(upgraded.sqlite.pragma('user_version', { simple: true })).toBe(7);
   expect(upgraded.sqlite.prepare('SELECT attached_material_id, attached_context FROM assistant_thread_messages').all()).toEqual([]);
   expect(listAssistantThreadIndex()).toEqual([
     expect.objectContaining({ providerThreadId: 'thread-v1', title: 'Keep this text history' })
@@ -118,7 +118,36 @@ it('upgrades v5 history by keeping its messages and adding room for process mess
 
   expect(upgraded).toEqual([expect.objectContaining({ text: 'Older reply' })]);
   expect(upgraded[0]).not.toHaveProperty('progress');
-  expect(openAssistantHistoryConnection().sqlite.pragma('user_version', { simple: true })).toBe(6);
+  expect(openAssistantHistoryConnection().sqlite.pragma('user_version', { simple: true })).toBe(7);
+});
+
+it('upgrades v6 history by adding room for the skills a reply used, and keeps them across reopening', () => {
+  upsertAssistantThreadIndex({
+    location: { type: 'workspace' },
+    message: 'Thread before skill labels',
+    provider: 'codex-app-server',
+    providerThreadId: 'thread-v6'
+  });
+  appendAssistantThreadMessages([{
+    id: 'turn:assistant', provider: 'codex-app-server', providerThreadId: 'thread-v6',
+    role: 'assistant', text: 'Reply before skill labels'
+  }]);
+  const connection = openAssistantHistoryConnection();
+  connection.sqlite.exec('ALTER TABLE assistant_thread_messages DROP COLUMN skills_used');
+  connection.sqlite.pragma('user_version = 6');
+  closeAssistantHistoryConnection();
+
+  expect(listAssistantThreadMessages('codex-app-server', 'thread-v6')[0]).not.toHaveProperty('skillsUsed');
+  appendAssistantThreadMessages([{
+    id: 'turn2:assistant', provider: 'codex-app-server', providerThreadId: 'thread-v6',
+    role: 'assistant', skillsUsed: ['weekly-report', 'meeting-notes'], text: 'Reply with skills'
+  }]);
+  closeAssistantHistoryConnection();
+
+  expect(openAssistantHistoryConnection().sqlite.pragma('user_version', { simple: true })).toBe(7);
+  expect(listAssistantThreadMessages('codex-app-server', 'thread-v6')[1]).toEqual(
+    expect.objectContaining({ skillsUsed: ['weekly-report', 'meeting-notes'], text: 'Reply with skills' })
+  );
 });
 
 it('rejects an unsupported history schema instead of silently rebuilding it', () => {

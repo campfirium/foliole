@@ -206,6 +206,7 @@ export const EN_DESKTOP_NAVIGATION_TRANSLATIONS = {
   'desktop.rightPanel.assistant.imageError.type': 'Use PNG, JPEG, or WebP images.',
   'desktop.rightPanel.assistant.imageError.read': 'Foliole Aide could not read that image.',
   'desktop.rightPanel.assistant.copyMessage': 'Copy message',
+  'desktop.rightPanel.assistant.skillsUsed': 'Skills used: {names}',
   'desktop.rightPanel.assistant.copied': 'Copied',
   'desktop.rightPanel.assistant.editMessage': 'Edit and resend',
   'desktop.rightPanel.assistant.processMessages': 'Progress ({count})',

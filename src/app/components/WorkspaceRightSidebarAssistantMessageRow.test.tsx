@@ -151,3 +151,21 @@ it('shows every process message with the thinking state while no reply has arriv
   expect(screen.getByRole('status')).toHaveTextContent('Thinking');
   expect(screen.queryByRole('button', { name: 'Copy message' })).not.toBeInTheDocument();
 });
+
+it('names the skills a reply followed below it, and nothing when it followed none', () => {
+  const { rerender } = renderWithLocalization(
+    <WorkspaceRightSidebarAssistantMessageRow
+      message={{ id: 'assistant-skills', role: 'assistant', skillsUsed: ['weekly-report', 'meeting-notes'], state: 'ready', text: 'Done.' }}
+      pendingLabel="Thinking"
+    />
+  );
+  expect(screen.getByText('Skills used: weekly-report、meeting-notes')).toBeVisible();
+
+  rerender(
+    <WorkspaceRightSidebarAssistantMessageRow
+      message={{ id: 'assistant-plain', role: 'assistant', state: 'ready', text: 'Done.' }}
+      pendingLabel="Thinking"
+    />
+  );
+  expect(screen.queryByText(/Skills used/u)).not.toBeInTheDocument();
+});

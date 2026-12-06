@@ -189,6 +189,7 @@ export const ZH_HANS_DESKTOP_NAVIGATION_TRANSLATIONS: Partial<Record<Translation
   'desktop.rightPanel.assistant.imageError.type': '请选择 PNG、JPEG 或 WebP 图片。',
   'desktop.rightPanel.assistant.imageError.read': 'Foliole Aide 无法读取这张图片。',
   'desktop.rightPanel.assistant.copyMessage': '复制消息',
+  'desktop.rightPanel.assistant.skillsUsed': '使用技能：{names}',
   'desktop.rightPanel.assistant.copied': '已复制',
   'desktop.rightPanel.assistant.editMessage': '编辑后重新发送',
   'desktop.rightPanel.assistant.processMessages': '过程（{count}）',

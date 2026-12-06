@@ -1,3 +1,5 @@
+import { useTranslation } from '../../shared/localization/LocalizationProvider';
+
 import { WorkspaceRightSidebarAssistantImageStrip } from './WorkspaceRightSidebarAssistantImageStrip';
 import { WorkspaceRightSidebarAssistantMarkdown } from './WorkspaceRightSidebarAssistantMarkdown';
 import { WorkspaceRightSidebarAssistantMessageActions } from './WorkspaceRightSidebarAssistantMessageActions';
@@ -47,6 +49,7 @@ export function WorkspaceRightSidebarAssistantMessageRow(props: {
     >
       {process}
       <WorkspaceRightSidebarAssistantMarkdown source={props.message.text} />
+      <AssistantSkillsUsed names={props.message.skillsUsed} />
       {props.message.failureText ? (
         <p className="mb-0 mt-2 text-ui-sm text-danger">{props.message.failureText}</p>
       ) : null}
@@ -57,6 +60,16 @@ export function WorkspaceRightSidebarAssistantMessageRow(props: {
         <span aria-hidden className="mt-1 inline-block h-4 w-0.5 animate-pulse bg-foreground/55" />
       ) : null}
     </div>
+  );
+}
+
+function AssistantSkillsUsed(props: { names: string[] | undefined }) {
+  const t = useTranslation();
+  if (!props.names?.length) return null;
+  return (
+    <p className="mb-0 mt-2 text-ui-sm text-foreground/50 [overflow-wrap:anywhere]" data-assistant-skills-used>
+      {t('desktop.rightPanel.assistant.skillsUsed', { names: props.names.join('、') })}
+    </p>
   );
 }
 

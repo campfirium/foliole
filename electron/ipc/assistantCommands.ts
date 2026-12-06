@@ -143,7 +143,10 @@ async function sendMessage(args: Record<string, unknown>, sender?: WebContents) 
   const turnThread = trackAssistantTurnThread({
     continuation, openingLocation, forward: sender ? createAssistantTurnEventSender(sender, clientTurnId) : undefined
   });
-  const result = await sendAssistantTurn({
+  const toolSession = await createTurnToolSession({
+    clientTurnId, provider, sender, library, skills, linkedMaterialIds: readAideCurrentMaterialIds(workspaceContext)
+  });
+  const sent = await sendAssistantTurn({
     agentControl,
     ...(attachedContext ? { attachedContext: attachedContext.text } : {}),
     customInstructions,
@@ -155,9 +158,7 @@ async function sendMessage(args: Record<string, unknown>, sender?: WebContents) 
     message,
     provider,
     ...(sender ? { sender } : {}),
-    toolSession: await createTurnToolSession({
-      clientTurnId, provider, sender, library, skills, linkedMaterialIds: readAideCurrentMaterialIds(workspaceContext)
-    }),
+    toolSession,
     ...(modelSelection ? { modelSelection } : {}),
     onEvent: turnThread.onEvent,
     ...(workspaceContext ? { workspaceContext: omitSelection(workspaceContext) } : {})
@@ -170,8 +171,12 @@ async function sendMessage(args: Record<string, unknown>, sender?: WebContents) 
     message,
     ...(openingLocation ? { openingLocation } : {}),
     linkedMaterialIds: input.linkedMaterialIds,
-    result
+    result: withSkillsUsed(sent, toolSession?.skillsUsed)
   }));
+}
+
+function withSkillsUsed<T extends { message?: object } | null>(result: T, skillsUsed: string[] | undefined): T {
+  return result?.message && skillsUsed?.length ? { ...result, message: { ...result.message, skillsUsed } } : result;
 }
 
 function readAssistantAdapter() {

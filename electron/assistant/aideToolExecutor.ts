@@ -82,6 +82,10 @@ export async function executeAideTool(
 
 async function executeSkill(args: unknown, session: AideToolSession | undefined) {
   const outcome = await executeAideSkillTool(args, session?.skills);
+  if (outcome.ok && session) {
+    const name = (outcome.payload as { name: string }).name;
+    if (!session.skillsUsed?.includes(name)) session.skillsUsed = [...(session.skillsUsed ?? []), name];
+  }
   return result(outcome.payload, outcome.ok);
 }
 

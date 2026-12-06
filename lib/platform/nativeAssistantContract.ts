@@ -87,6 +87,8 @@ export interface NativeAssistantThreadMessageRecord {
   text: string;
   // Narration the model wrote on the way to the reply; never part of `text`.
   progress?: string[];
+  /** Names of the Aide skills this reply followed, in the order it used them. */
+  skillsUsed?: string[];
   images?: NativeAssistantImageAttachment[];
   // Main-process only: Foliole context attached to this user message; stripped before reaching the renderer.
   attachedContext?: { materialId: string; text: string };
@@ -196,6 +198,8 @@ export interface NativeAssistantThreadMessageListArgs {
 export interface NativeAssistantMessageResult {
   /** Messages narrating the work of this turn, oldest first. They are not part of `text`. */
   progress?: string[];
+  /** Names of the Aide skills this reply followed. */
+  skillsUsed?: string[];
   text: string;
   threadId?: string;
   turnId?: string;

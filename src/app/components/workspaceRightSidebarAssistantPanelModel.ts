@@ -145,6 +145,7 @@ export function createReadyMessageAction(
       id: pendingId,
       ...progressField(result.message?.progress),
       role: 'assistant' as const,
+      ...(result.message?.skillsUsed?.length ? { skillsUsed: result.message.skillsUsed } : {}),
       state: 'ready' as const,
       text: result.message?.text ?? ''
     },

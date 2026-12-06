@@ -17,7 +17,7 @@ import { getSqliteConnectionCoordinator } from './sqliteConnectionCoordinator.js
 
 const require = createRequire(import.meta.url);
 const BetterSqlite3 = require('better-sqlite3') as typeof import('better-sqlite3');
-const ASSISTANT_HISTORY_SCHEMA_VERSION = 6;
+const ASSISTANT_HISTORY_SCHEMA_VERSION = 7;
 
 export interface AssistantHistoryConnection {
   dbPath: string;
@@ -80,9 +80,15 @@ function initializeAssistantHistorySchema(sqlite: import('better-sqlite3').Datab
     if (version < 5) {
       sqlite.exec('ALTER TABLE assistant_thread_index ADD COLUMN skill_tool_version INTEGER NOT NULL DEFAULT 0');
     }
-    sqlite.exec('ALTER TABLE assistant_thread_messages ADD COLUMN progress TEXT');
+    if (version < 6) sqlite.exec('ALTER TABLE assistant_thread_messages ADD COLUMN progress TEXT');
+    addColumnIfMissing(sqlite, 'assistant_thread_messages', 'skills_used', 'TEXT');
     sqlite.pragma(`user_version = ${ASSISTANT_HISTORY_SCHEMA_VERSION}`);
   })();
+}
+
+function addColumnIfMissing(sqlite: import('better-sqlite3').Database, table: string, column: string, type: string) {
+  const columns = sqlite.pragma(`table_info(${table})`) as Array<{ name: string }>;
+  if (!columns.some((entry) => entry.name === column)) sqlite.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
 }
 
 registerDatabaseConnectionCleanup(closeAssistantHistoryConnection);

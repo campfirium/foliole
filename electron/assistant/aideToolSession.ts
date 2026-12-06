@@ -31,6 +31,8 @@ export interface AideToolSession {
   readUsed: number;
   /** Present when the reply offers Foliole Aide skills. */
   skills?: AideSkillCatalog;
+  /** Skills this reply read successfully, in first-use order; shown under the reply and remembered for follow-ups. */
+  skillsUsed?: string[];
   /** Connection generation that owns this reply's writes. */
   writeLibraryGeneration?: string;
 }
