@@ -22,9 +22,9 @@ try {
   await tar.x({ file: upstream, cwd: staging, strip: 1 });
   const manifestPath = path.join(staging, 'package.json');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  manifest.version = '5.4.4-foliole.2';
+  manifest.version = '5.4.4-foliole.3';
   manifest.dependencies.glob = '14.0.6';
-  manifest.dependencies.minimatch = '11.0.9';
+  manifest.dependencies.minimatch = '11.0.10';
   delete manifest.dependencies.temp;
   delete manifest.devDependencies['@types/temp'];
   // The registry artifact has no TypeScript sources; build happens before packing.
