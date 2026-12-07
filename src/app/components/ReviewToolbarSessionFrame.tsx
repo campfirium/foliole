@@ -1,4 +1,3 @@
-import { Sprout } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 
 import type { ReviewSessionMode, ReviewSessionModeAvailability } from '../../features/review/model/reviewSessionMode';
@@ -66,13 +65,11 @@ export function ReviewToolbarProgressLine({
         <AppTooltipTrigger asChild>
           <span
             aria-label={progressLabel}
-            className="pointer-events-auto absolute left-[var(--review-sprout-position)] top-[-13px] z-workspace-overlay inline-flex size-5 -translate-x-1/2 items-start justify-center text-[rgb(var(--role-legacy-border-rgb))]"
+            className="pointer-events-auto absolute bottom-full left-[var(--review-sprout-position)] z-workspace-overlay inline-flex size-5 -translate-x-1/2 items-end justify-center text-[var(--review-bar-line-color,rgb(var(--role-legacy-border-rgb)))]"
             role="img"
             tabIndex={0}
           >
-            <span className="mt-1.5 inline-flex size-2 items-center justify-center bg-[var(--role-content-bottom-bg)]">
-              <Sprout aria-hidden="true" className="size-2" strokeWidth={2} />
-            </span>
+            <ReviewSproutMark />
           </span>
         </AppTooltipTrigger>
         <AppTooltipContent align="center" arrow side="top" sideOffset={8}>
@@ -80,6 +77,26 @@ export function ReviewToolbarProgressLine({
         </AppTooltipContent>
       </AppTooltip>
     </div>
+  );
+}
+
+// Lucide "sprout" without its ground stroke: the toolbar divider is the ground, and the
+// viewBox ends at the stem's foot so the stem meets the divider with no gap or mask.
+function ReviewSproutMark() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="block h-[10px] w-[9px]"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      viewBox="3 2 18 19"
+    >
+      <path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" />
+      <path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" />
+    </svg>
   );
 }
 

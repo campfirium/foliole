@@ -35,7 +35,11 @@ export function ReviewActionBar({
     surface === 'panel'
       ? ({
           ...style,
-          borderTopColor: 'rgb(var(--role-legacy-border-rgb) / var(--role-column-line-opacity))'
+          // Match the footer row dividers: same surface-mixed line color, same opacity setting.
+          '--review-bar-line-color':
+            'color-mix(in oklab, var(--role-content-bottom-bg) var(--role-line-subtle-weight), var(--role-content-bottom-line-mix, var(--role-line-mix)))',
+          borderTopColor:
+            'color-mix(in oklab, var(--review-bar-line-color) calc(var(--role-column-line-opacity) * 100%), transparent)'
         } as CSSProperties)
       : style;
 
