@@ -1,4 +1,4 @@
-import { FileText, Globe, Mail, ShieldCheck } from 'lucide-react';
+import { FileText, Globe, Mail, Scale, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import appIcon from '../../assets/brand/foliole-app-icon.png';
@@ -29,7 +29,8 @@ export function CompanionAboutSettingsContent() {
   const rows = [
     [
       { title: t('companion.settings.about.changelog'), Icon: FileText, url: `${website}changelog/` },
-      { title: t('companion.settings.about.privacy'), Icon: ShieldCheck, url: `${website}privacy/` }
+      { title: t('companion.settings.about.privacy'), Icon: ShieldCheck, url: `${website}privacy/` },
+      { title: t('companion.settings.about.license'), Icon: Scale, url: FOLIOLE_RELEASE_LINKS.license }
     ],
     [
       { title: 'Homepage', Icon: Globe, url: website },

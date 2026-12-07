@@ -42,7 +42,7 @@ Foliole अभी बीटा में है और macOS, Windows, Linux (�
 
 ### ओपन सोर्स
 
-कोड ओपन सोर्स है। कोई भी देख सकता है कि ऐप कैसे बनाया गया है, सोर्स कोड से ऐप बना सकता है या उसे बेहतर बनाने में योगदान दे सकता है।
+सोर्स कोड GNU AGPL-3.0-only के अंतर्गत ओपन सोर्स है। कोई भी इम्प्लीमेंटेशन की जांच कर सकता है और सोर्स कोड से Foliole बना सकता है।
 
 <p align="center">
   <img src="../../../assets/screenshots/Open%20Source.png" alt="Foliole के डेस्कटॉप इंटरफ़ेस की झलक।" width="900">
@@ -142,3 +142,13 @@ Piotr Woźniak और Jarrett Ye का विशेष धन्यवाद।
 - [SQLite](https://www.sqlite.org)
 - [TypeScript](https://www.typescriptlang.org)
 - [Vite](https://vite.dev)
+
+## लाइसेंस
+
+Foliole **GNU Affero General Public License v3.0 only (`AGPL-3.0-only`)** के अंतर्गत ओपन-सोर्स सॉफ़्टवेयर है। पूर्ण शर्तों के लिए [`LICENSE`](../../../LICENSE) देखें।
+
+- **सार्वजनिक सोर्स कोड और GitHub Releases**: `AGPL-3.0-only` के अंतर्गत लाइसेंस प्राप्त हैं। स्वयं बनाए गए बिल्ड `AGPL-3.0-only` के तहत स्वतंत्र रूप से उपयोग किए जा सकते हैं।
+- **आधिकारिक ऐप स्टोर वितरण**: Campfirium Ltd. द्वारा Apple App Store, Mac App Store और Google Play पर प्रकाशित आधिकारिक बिल्ड AGPL-3.0 के बजाय प्रत्येक स्टोर की शर्तों के अनुरूप अलग लाइसेंस के तहत जारी किए जाते हैं और इनमें ओपन-सोर्स कोडबेस जैसी ही सुविधाएँ होती हैं। [`STORE-LICENSE.md`](../../../STORE-LICENSE.md) देखें।
+- **पिछला कोड और संस्करण**: लाइसेंस परिवर्तन कमिट से पहले प्रकाशित सभी कोड और संस्करण Apache License 2.0 के अंतर्गत ही लाइसेंस प्राप्त रहेंगे।
+- **ट्रेडमार्क**: Foliole नाम, लोगो और आधिकारिक ऐप आइकन Campfirium Ltd. के ट्रेडमार्क हैं और AGPL-3.0 के तहत लाइसेंस प्राप्त नहीं हैं।
+- **योगदान**: Foliole बाहरी Pull Requests (कोड, दस्तावेज़ और अनुवाद सहित) स्वीकार नहीं करता। बग रिपोर्ट, सुझाव और प्रश्नों के लिए GitHub Issues और Discussions का स्वागत है; [`CONTRIBUTING.md`](../../../CONTRIBUTING.md) देखें।

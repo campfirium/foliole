@@ -136,6 +136,7 @@
   "companion.settings.devanagariSelection.off": "끄기",
   "companion.settings.about.changelog": "변경 내역",
   "companion.settings.about.privacy": "개인정보 처리방침",
+  "companion.settings.about.license": "라이선스",
   "companion.settings.about.versionUnavailable": "설치된 버전을 확인할 수 없음",
   "companion.settings.storage.restore": "백업에서 복원",
   "companion.settings.storage.restoreHint": "이 휴대폰의 라이브러리를 다른 휴대폰에서 만든 백업으로 바꿉니다.",

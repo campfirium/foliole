@@ -76,6 +76,8 @@ describe('GitHub macOS packaging', () => {
     expect(config.extraFiles).toContainEqual({
       from: '.tmp/Foliole Global Capture', to: 'MacOS/Foliole Global Capture'
     });
+    expect(config.extraResources).toContainEqual({ from: 'LICENSE', to: 'LICENSE' });
+    expect(config.extraResources).toContainEqual({ from: 'build/macos/codex-LICENSE.txt', to: 'codex/LICENSE' });
   });
 
   it('isolates an older acceptance baseline without changing the formal artifact directory', () => {

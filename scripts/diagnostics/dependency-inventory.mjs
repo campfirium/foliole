@@ -5,7 +5,11 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+
+const AUDITED_MISSING_LICENSE_PROD_PACKAGES = Object.freeze({
+  'khroma@2.1.0': 'MIT (verified in node_modules/khroma/license)'
+});
 
 function packageNameFromPath(packagePath) {
   const parts = packagePath.split('/');
@@ -24,8 +28,8 @@ function classifyLicense(license) {
   const upper = normalized.toUpperCase();
   const hasGpl = /\b(?:A?GPL|LGPL)-?\d/u.test(upper);
   if (!hasGpl) return 'declared';
-  const hasPermissiveOption = /\b(?:MIT|APACHE|BSD|ISC|MPL|UNLICENSE)\b/u.test(upper);
-  return hasPermissiveOption && /\bOR\b/u.test(upper) ? 'dual-license-with-gpl' : 'gpl-family';
+  const hasStoreCompatibleOption = /\b(?:MIT|APACHE|BSD|ISC|MPL|EPL|UNLICENSE)\b/u.test(upper);
+  return hasStoreCompatibleOption && /\bOR\b/u.test(upper) ? 'dual-license-with-gpl' : 'gpl-family';
 }
 
 function directDependencyNames(rootPackage) {
@@ -37,29 +41,45 @@ function directDependencyNames(rootPackage) {
   ]);
 }
 
+function resolvePackageEntry(packages, packageEntry) {
+  if (packageEntry?.link && typeof packageEntry.resolved === 'string') {
+    return packages[packageEntry.resolved] ?? packageEntry;
+  }
+  return packageEntry ?? {};
+}
+
+function isFirstPartyPackage(packagePath, packageEntry) {
+  return Boolean(packageEntry?.link) || packagePath.startsWith('electron/native/');
+}
+
 function inspectDependencyInventory(lockfile) {
-  const rootPackage = lockfile.packages?.[''] ?? {};
+  const packages = lockfile.packages ?? {};
+  const rootPackage = packages[''] ?? {};
   const directNames = directDependencyNames(rootPackage);
   const entries = [];
 
-  for (const [packagePath, packageEntry] of Object.entries(lockfile.packages ?? {})) {
+  for (const [packagePath, rawEntry] of Object.entries(packages)) {
     if (!packagePath) continue;
     const name = packageNameFromPath(packagePath);
     if (!name) continue;
+    const entry = resolvePackageEntry(packages, rawEntry);
     const direct = directNames.has(name) && packagePath === `node_modules/${name}`;
     entries.push({
-      deprecated: typeof packageEntry.deprecated === 'string' ? packageEntry.deprecated : null,
+      deprecated: typeof entry.deprecated === 'string' ? entry.deprecated : null,
+      dev: Boolean(rawEntry?.dev ?? entry.dev),
       direct,
-      license: packageEntry.license ?? null,
-      licenseClass: classifyLicense(packageEntry.license),
+      firstParty: isFirstPartyPackage(packagePath, rawEntry),
+      license: entry.license ?? null,
+      licenseClass: classifyLicense(entry.license),
       name,
       packagePath,
-      version: packageEntry.version ?? null
+      version: entry.version ?? null
     });
   }
 
   return {
     deprecated: entries.filter((entry) => entry.deprecated),
+    entries,
     license: {
       dualLicenseWithGpl: entries.filter((entry) => entry.licenseClass === 'dual-license-with-gpl'),
       gplFamily: entries.filter((entry) => entry.licenseClass === 'gpl-family'),
@@ -69,6 +89,29 @@ function inspectDependencyInventory(lockfile) {
     },
     total: entries.length
   };
+}
+
+function evaluateProdLicensePolicy(inventory, auditedMissing = AUDITED_MISSING_LICENSE_PROD_PACKAGES) {
+  const prodThirdParty = (inventory.entries ?? []).filter((entry) => !entry.dev && !entry.firstParty);
+  const violations = [];
+  let auditedMissingCount = 0;
+
+  for (const entry of prodThirdParty) {
+    const id = `${entry.name}@${entry.version ?? 'unknown'}`;
+    if (entry.licenseClass === 'gpl-family') {
+      violations.push({ entry, reason: `disallowed-gpl-family (${entry.license ?? 'unknown'})` });
+    } else if (entry.licenseClass === 'unlicensed') {
+      violations.push({ entry, reason: 'unlicensed-package' });
+    } else if (entry.licenseClass === 'missing-license') {
+      if (Object.hasOwn(auditedMissing, id)) {
+        auditedMissingCount += 1;
+      } else {
+        violations.push({ entry, reason: 'unaudited-missing-license' });
+      }
+    }
+  }
+
+  return { auditedMissingCount, checkedProdCount: prodThirdParty.length, violations };
 }
 
 function summarizeEntries(entries) {
@@ -88,9 +131,28 @@ function printInventory(inventory) {
 }
 
 function main() {
-  const lockPath = process.argv[2] ?? path.join(REPO_ROOT, 'package-lock.json');
+  const args = process.argv.slice(2);
+  const check = args.includes('--check');
+  const json = args.includes('--json');
+  const explicitLockPath = args.find((arg) => !arg.startsWith('--'));
+  const lockPath = explicitLockPath ?? path.join(REPO_ROOT, 'package-lock.json');
   const inventory = inspectDependencyInventory(JSON.parse(readFileSync(lockPath, 'utf8')));
-  if (process.argv.includes('--json')) {
+  if (check) {
+    const policy = evaluateProdLicensePolicy(inventory);
+    if (policy.violations.length > 0) {
+      console.error('[dependency-inventory] disallowed third-party production licenses detected:');
+      for (const { entry, reason } of policy.violations) {
+        console.error(`  ${entry.name}@${entry.version ?? 'unknown'} (${entry.packagePath}): ${reason}`);
+      }
+      process.exitCode = 1;
+      return;
+    }
+    console.log(
+      `[dependency-inventory] ok: prod third-party licenses clean (checked=${policy.checkedProdCount}, auditedMissing=${policy.auditedMissingCount})`
+    );
+    return;
+  }
+  if (json) {
     console.log(JSON.stringify(inventory, null, 2));
     return;
   }
@@ -101,4 +163,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   main();
 }
 
-export { classifyLicense, inspectDependencyInventory };
+export {
+  AUDITED_MISSING_LICENSE_PROD_PACKAGES,
+  classifyLicense,
+  evaluateProdLicensePolicy,
+  inspectDependencyInventory
+};

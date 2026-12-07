@@ -1,3 +1,5 @@
+import { Scale } from 'lucide-react';
+
 import folioleLeafUrl from '../../../../../assets/brand/foliole-leaf-outline.svg?url';
 import { APP_COMMAND_IDS } from '../../../../shared/commands/ids';
 import { useTranslation } from '../../../../shared/localization/LocalizationProvider';
@@ -66,6 +68,12 @@ function QuickLinksBlock({ onRunSupportCommand }: SettingsSupportSectionProps) {
           tooltip={t('settings.about.youtube.tooltip')}
         >
           YouTube
+        </SettingsSupportButton>
+        <SettingsSupportButton
+          icon={Scale}
+          onRunAction={() => void openFolioleReleaseLink('license')}
+        >
+          {t('settings.about.license')}
         </SettingsSupportButton>
       </SettingsControlSlot>
     </SettingsRow>

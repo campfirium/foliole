@@ -61,8 +61,9 @@ export function createMasBuilderConfig(base, options) {
     ],
     extraResources: [
       ...base.extraResources,
+      { from: 'STORE-LICENSE.md', to: 'STORE-LICENSE.md' },
       { from: 'build/macos/codex-NOTICE.txt', to: 'codex/NOTICE.txt' },
-      { from: 'LICENSE', to: 'codex/LICENSE' }
+      { from: 'build/macos/codex-LICENSE.txt', to: 'codex/LICENSE' }
     ],
     mac: {
       ...base.mac,

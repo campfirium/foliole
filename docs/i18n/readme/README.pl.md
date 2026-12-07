@@ -42,7 +42,7 @@ Interaktywne lokalne demo w przeglądarce do wypróbowania Foliole bez instalacj
 
 ### Open source
 
-Kod jest open source. Każdy może przejrzeć implementację, zbudować Foliole ze źródeł albo wnieść własne usprawnienia.
+Kod źródłowy jest udostępniany na licencji GNU AGPL-3.0-only. Każdy może przejrzeć implementację i zbudować Foliole ze źródeł.
 
 <p align="center">
   <img src="../../../assets/screenshots/Open%20Source.png" alt="Foliole desktop interface preview." width="900">
@@ -137,3 +137,13 @@ Dziękujemy również następującym projektom i komponentom open source:
 - SQLite
 - TypeScript
 - Vite
+
+## Licencja
+
+Foliole to oprogramowanie open source udostępniane na licencji **GNU Affero General Public License v3.0 only (`AGPL-3.0-only`)**. Pełny tekst licencji znajduje się w [`LICENSE`](../../../LICENSE).
+
+- **Publiczny kod źródłowy i GitHub Releases**: Udostępniane na licencji `AGPL-3.0-only`. Własne kompilacje można swobodnie budować i używać zgodnie z `AGPL-3.0-only`.
+- **Oficjalne dystrybucje w sklepach z aplikacjami**: Oficjalne wersje publikowane przez Campfirium Ltd. w Apple App Store, Mac App Store i Google Play są licencjonowane oddzielnie na warunkach zgodnych z regulaminem danego sklepu (zamiast AGPL-3.0) i oferują tę samą funkcjonalność co otwarty kod źródłowy. Zobacz [`STORE-LICENSE.md`](../../../STORE-LICENSE.md).
+- **Wcześniejszy kod i wydania**: Cały kod oraz wydania opublikowane przed commitem zmiany licencji pozostają na licencji Apache License 2.0.
+- **Znaki towarowe**: Nazwa Foliole, logo oraz oficjalne ikony aplikacji należą do Campfirium Ltd. i nie są objęte licencją AGPL-3.0.
+- **Wkład zewnętrzny**: Foliole nie przyjmuje zewnętrznych pull requestów (w tym kodu, dokumentacji i tłumaczeń). Zgłoszenia błędów, pomysły i pytania można kierować w GitHub Issues i Discussions; zobacz [`CONTRIBUTING.md`](../../../CONTRIBUTING.md).

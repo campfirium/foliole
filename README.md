@@ -42,7 +42,7 @@ An interactive local browser demo for trying Foliole without installation.
 
 ### Open Source
 
-The code is open source. Anyone can review the implementation, build it from source, or contribute improvements.
+The source code is open source under GNU AGPL-3.0-only. Anyone can inspect the implementation and build Foliole from source.
 
 <p align="center">
   <img src="assets/screenshots/Open%20Source.png" alt="Foliole desktop interface preview." width="900">
@@ -142,3 +142,13 @@ Many thanks to the following open-source projects, components, and communities:
 - [SQLite](https://www.sqlite.org)
 - [TypeScript](https://www.typescriptlang.org)
 - [Vite](https://vite.dev)
+
+## License
+
+Foliole is open-source software licensed under the **GNU Affero General Public License v3.0 only (`AGPL-3.0-only`)**. See [`LICENSE`](LICENSE) for the full terms.
+
+- **Public source code and GitHub Releases**: Licensed under `AGPL-3.0-only`. Self-built versions are free to build and use under `AGPL-3.0-only`.
+- **Official app store distributions**: Official builds published by Campfirium Ltd. on the Apple App Store, Mac App Store, and Google Play are separately licensed by the copyright holder under terms compatible with each store rather than AGPL-3.0, with the same functionality as the open-source codebase. See [`STORE-LICENSE.md`](STORE-LICENSE.md).
+- **Historical code and releases**: All code and releases published prior to the license change commit remain licensed under the Apache License 2.0.
+- **Trademarks**: The Foliole name, logo, and official app icons are trademarks of Campfirium Ltd. and are not licensed under AGPL-3.0.
+- **Contributions**: Foliole does not accept external pull requests (including code, documentation, and translations). Bug reports, feature ideas, and questions are welcome in GitHub Issues and Discussions; see [`CONTRIBUTING.md`](CONTRIBUTING.md).

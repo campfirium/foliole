@@ -136,6 +136,7 @@
   "companion.settings.devanagariSelection.off": "オフ",
   "companion.settings.about.changelog": "変更履歴",
   "companion.settings.about.privacy": "プライバシーポリシー",
+  "companion.settings.about.license": "ライセンス",
   "companion.settings.about.versionUnavailable": "インストール済みのバージョンを確認できません",
   "companion.settings.storage.restore": "バックアップから復元",
   "companion.settings.storage.restoreHint": "このスマートフォンのライブラリを、別のスマートフォンで作成したバックアップに置き換えます。",

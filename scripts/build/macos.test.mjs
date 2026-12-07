@@ -24,4 +24,9 @@ it('packages all macOS helpers under an isolated source identity', () => {
     { from: '/tmp/capture', to: 'MacOS/Foliole Global Capture' },
     { from: '/tmp/cli.app', to: 'Helpers/Foliole CLI.app' }
   ]);
+  expect(config.extraResources).toEqual([
+    { from: 'LICENSE', to: 'LICENSE' },
+    { from: 'build/macos/codex-NOTICE.txt', to: 'codex/NOTICE.txt' },
+    { from: 'build/macos/codex-LICENSE.txt', to: 'codex/LICENSE' }
+  ]);
 });

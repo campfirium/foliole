@@ -101,6 +101,13 @@ it('opens the Foliole homepage from the About community section', async () => {
     NATIVE_COMMANDS.openExternalUrl,
     { url: 'https://foliole.app/' }
   ));
+
+  fireEvent.click(community.getByRole('button', { name: '许可证' }));
+
+  await waitFor(() => expect(window.electronAPI?.invoke).toHaveBeenCalledWith(
+    NATIVE_COMMANDS.openExternalUrl,
+    { url: 'https://github.com/campfirium/foliole#license' }
+  ));
 });
 
 it('opens update details when a manual update check finds an available release', async () => {

@@ -71,8 +71,9 @@ export function createGithubBuilderConfig(base, options) {
     ],
     extraResources: [
       ...base.extraResources,
+      { from: 'LICENSE', to: 'LICENSE' },
       { from: 'build/macos/codex-NOTICE.txt', to: 'codex/NOTICE.txt' },
-      { from: 'LICENSE', to: 'codex/LICENSE' }
+      { from: 'build/macos/codex-LICENSE.txt', to: 'codex/LICENSE' }
     ],
     mac: {
       ...base.mac,

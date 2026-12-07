@@ -136,6 +136,7 @@
   "companion.settings.devanagariSelection.off": "बंद",
   "companion.settings.about.changelog": "बदलावों की सूची",
   "companion.settings.about.privacy": "गोपनीयता नीति",
+  "companion.settings.about.license": "लाइसेंस",
   "companion.settings.about.versionUnavailable": "इंस्टॉल किया संस्करण उपलब्ध नहीं है",
   "companion.settings.storage.restore": "बैकअप से वापस लाएँ",
   "companion.settings.storage.restoreHint": "इस फ़ोन की लाइब्रेरी को दूसरे फ़ोन पर बने बैकअप से बदलें।",

@@ -136,6 +136,7 @@
   "companion.settings.devanagariSelection.off": "Выкл.",
   "companion.settings.about.changelog": "Список изменений",
   "companion.settings.about.privacy": "Политика конфиденциальности",
+  "companion.settings.about.license": "Лицензия",
   "companion.settings.about.versionUnavailable": "Установленная версия недоступна",
   "companion.settings.storage.restore": "Восстановить из резервной копии",
   "companion.settings.storage.restoreHint": "Замените библиотеку на этом телефоне резервной копией, сделанной на другом телефоне.",

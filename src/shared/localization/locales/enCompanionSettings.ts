@@ -5,6 +5,7 @@ export const EN_COMPANION_SETTINGS_TRANSLATIONS = {
   'companion.settings.devanagariSelection.off': 'Off',
   'companion.settings.about.changelog': 'Changelog',
   'companion.settings.about.privacy': 'Privacy policy',
+  'companion.settings.about.license': 'License',
   'companion.settings.about.versionUnavailable': 'Installed version unavailable',
   'companion.settings.highlightPrefix.loadError': 'Annotation prefix could not be loaded. Try again.',
   'companion.settings.clozeGuard.loadError': 'Cloze guard settings could not be loaded. Try again.',

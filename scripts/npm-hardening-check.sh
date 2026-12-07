@@ -67,6 +67,11 @@ echo "[npm-hardening] running dependency scan"
 npm run deps:scan
 echo "[npm-hardening] ok: dependency scan clean"
 
+echo "[npm-hardening] running third-party license guardrails"
+node scripts/diagnostics/dependency-inventory.mjs --check
+node scripts/diagnostics/native-license-guard.mjs
+echo "[npm-hardening] ok: third-party license guardrails clean"
+
 if ! grep -Eq '^min-release-age=7$' .npmrc; then
   echo "[npm-hardening] .npmrc must contain min-release-age=7"
   exit 1

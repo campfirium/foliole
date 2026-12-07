@@ -1,6 +1,7 @@
 {
   "name": "@foliole/desktop-dnssd",
   "version": "0.1.0",
+  "license": "AGPL-3.0-only",
   "private": true,
   "description": "Foliole desktop operating-system DNS-SD adapter.",
   "main": "index.cjs",

@@ -53,8 +53,9 @@ export function createSourceBuilderConfig(base, helpers) {
     ],
     extraResources: [
       ...(base.extraResources ?? []),
+      { from: 'LICENSE', to: 'LICENSE' },
       { from: 'build/macos/codex-NOTICE.txt', to: 'codex/NOTICE.txt' },
-      { from: 'LICENSE', to: 'codex/LICENSE' }
+      { from: 'build/macos/codex-LICENSE.txt', to: 'codex/LICENSE' }
     ],
     publish: null,
     mac: {

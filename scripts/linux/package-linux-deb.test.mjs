@@ -33,12 +33,15 @@ it('separates DEB and AppImage builds and guards the AppImage launcher', () => {
 });
 
 it('declares installable Electron and mDNS dependencies instead of a default sentinel', () => {
-  const { deb } = JSON.parse(readFileSync('electron/builder.json', 'utf8'));
+  const base = JSON.parse(readFileSync('electron/builder.json', 'utf8'));
+  const { deb } = base;
   expect(deb.depends).not.toContain('default');
   expect(deb.depends).toEqual(expect.arrayContaining([
     'libgtk-3-0', 'libnss3', 'libsecret-1-0',
     'libavahi-client3', 'libavahi-common3', 'avahi-daemon'
   ]));
+  expect(createLinuxBuilderConfig(base, 'deb').linux.extraResources).toContainEqual({ from: 'LICENSE', to: 'LICENSE' });
+  expect(createLinuxBuilderConfig(base, 'AppImage').linux.extraResources).toContainEqual({ from: 'LICENSE', to: 'LICENSE' });
 });
 
 it('roots an installed Linux package at its POSIX directory', () => {

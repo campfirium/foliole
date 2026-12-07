@@ -154,6 +154,10 @@ it('creates an arm64 MAS config with the official bundle id and signed bundled C
     to: 'MacOS/Foliole Global Capture'
   });
   expect(config.extraResources).not.toContainEqual(expect.objectContaining({ to: 'codex/codex' }));
+  expect(config.extraResources).toContainEqual({ from: 'STORE-LICENSE.md', to: 'STORE-LICENSE.md' });
+  expect(config.extraResources).toContainEqual({ from: 'build/macos/codex-LICENSE.txt', to: 'codex/LICENSE' });
+  expect(config.extraResources).not.toContainEqual({ from: 'LICENSE', to: 'LICENSE' });
+  expect(config.extraResources).not.toContainEqual({ from: 'LICENSE', to: 'codex/LICENSE' });
 });
 
 it('preserves both macOS status Template images in the dynamic MAS config', () => {

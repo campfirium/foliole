@@ -7,6 +7,7 @@ export const ZH_HANS_COMPANION_SETTINGS_TRANSLATIONS: Partial<Record<Translation
   'companion.settings.devanagariSelection.off': '关闭',
   'companion.settings.about.changelog': '更新日志',
   'companion.settings.about.privacy': '隐私政策',
+  'companion.settings.about.license': '许可证',
   'companion.settings.about.versionUnavailable': '无法读取已安装版本',
   'companion.settings.highlightPrefix.loadError': '无法读取批注前缀，请重试。',
   'companion.settings.clozeGuard.loadError': '无法读取挖空保护设置，请重试。',

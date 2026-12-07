@@ -1,6 +1,7 @@
 {
   "name": "@foliole/macos-security-bookmarks",
   "version": "0.1.0",
+  "license": "AGPL-3.0-only",
   "private": true,
   "description": "Foliole macOS security-scoped bookmark adapter.",
   "main": "index.cjs",

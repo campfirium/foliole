@@ -131,14 +131,18 @@ describe('electron-builder release packaging config', () => {
     ]);
 
     expect(packageJson.description).toBeTruthy();
-    expect(packageJson.author).toBeTruthy();
-    expect(packageJson.license).toBe('Apache-2.0');
+    expect(packageJson.author).toBe('Campfirium Ltd.');
+    expect(packageJson.license).toBe('AGPL-3.0-only');
     expect(config.copyright).toContain('2026');
+    expect(config.copyright).toContain('Campfirium Ltd.');
     expect(config.win.requestedExecutionLevel).toBe('asInvoker');
+    expect(config.win.extraResources).toContainEqual({ from: 'LICENSE', to: 'LICENSE' });
     expect(config.mac.category).toBe('public.app-category.education');
     expect(config.mac.extendInfo.NSBonjourServices).toContain('_foliole-sync._tcp');
     expect(config.mac.extendInfo.NSLocalNetworkUsageDescription).toMatch(/local network/u);
     expect(config.linux.category).toBe('Education');
+    expect(config.linux.extraResources).toContainEqual({ from: 'LICENSE', to: 'LICENSE' });
+    expect(config.extraResources).not.toContainEqual({ from: 'LICENSE', to: 'LICENSE' });
     expect(config.linux.target).toEqual(['deb']);
     expect(config.linux.artifactName).toBe('${productName}-Linux-Experimental-amd64-${version}.${ext}');
     expect(config.deb).toMatchObject({
