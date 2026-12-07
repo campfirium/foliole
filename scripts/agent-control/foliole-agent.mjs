@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* global Buffer, console, fetch, process */
 
+import { realpathSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -149,7 +150,18 @@ function failure(error, status) {
   return { output: { error }, status };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Node loads this module by its real path, so a launcher reached through a symlink or a
+// Windows junction (for example a package manager's `current` link) must be resolved too.
+function isDirectRun(entryArg) {
+  if (!entryArg) return false;
+  try {
+    return realpathSync(path.resolve(entryArg)) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isDirectRun(process.argv[1])) {
   const result = await runAgentCli(process.argv.slice(2));
   console.log(typeof result.output === 'string' ? result.output : JSON.stringify(result.output));
   process.exitCode = result.status;
