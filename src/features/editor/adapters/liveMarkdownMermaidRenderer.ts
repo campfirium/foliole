@@ -58,6 +58,10 @@ function resolveMermaidThemeConfig() {
   };
 }
 
+export function resolveMermaidThemeSignature() {
+  return resolveMermaidThemeConfig().signature;
+}
+
 function ensureMermaidInitialized(mermaid: Mermaid) {
   const { config, signature } = resolveMermaidThemeConfig();
   if (activeThemeSignature === signature) return;

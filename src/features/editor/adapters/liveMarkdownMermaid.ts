@@ -6,7 +6,7 @@ import { translate } from '../../../shared/localization/translations';
 import type { MarkdownCodeFenceBlock } from '../model/markdownCodeFenceProjection';
 import { dispatchMarkdownMermaidPreviewRequest } from '../model/markdownMermaidPreview';
 
-import { renderMermaidSvg } from './liveMarkdownMermaidRenderer';
+import { renderMermaidSvg, resolveMermaidThemeSignature } from './liveMarkdownMermaidRenderer';
 
 function hashMermaidSource(source: string) {
   let hash = 0;
@@ -126,18 +126,60 @@ function createMermaidSurface(source: string): MermaidSurface {
   return { body, root };
 }
 
-async function renderMermaidDiagram(wrapper: HTMLElement, source: string) {
+type MermaidRenderOutcome = { kind: 'error' } | { bindFunctions?: (element: Element) => void; kind: 'svg'; svg: string };
+
+const MERMAID_RENDER_CACHE_LIMIT = 64;
+
+/**
+ * CodeMirror destroys widget DOM that scrolls out of its viewport and rebuilds it on the way back.
+ * Rendering again asynchronously would leave the diagram empty for a moment, collapsing the line and
+ * making the whole document jump, so finished renders are reused synchronously.
+ */
+const mermaidRenderCache = new Map<string, MermaidRenderOutcome>();
+
+function rememberMermaidRender(key: string, outcome: MermaidRenderOutcome) {
+  mermaidRenderCache.delete(key);
+  mermaidRenderCache.set(key, outcome);
+  if (mermaidRenderCache.size > MERMAID_RENDER_CACHE_LIMIT) {
+    const oldestKey = mermaidRenderCache.keys().next().value;
+    if (oldestKey !== undefined) mermaidRenderCache.delete(oldestKey);
+  }
+}
+
+function applyMermaidRenderOutcome(wrapper: HTMLElement, source: string, outcome: MermaidRenderOutcome) {
+  if (outcome.kind === 'error') {
+    wrapper.classList.add('cm-md-mermaid-widget-error');
+    wrapper.textContent = source;
+    return;
+  }
+  // Trust only Mermaid strict/htmlLabels=false output here, not the raw user source.
+  wrapper.innerHTML = outcome.svg;
+  outcome.bindFunctions?.(wrapper);
+}
+
+function renderMermaidDiagram(wrapper: HTMLElement, source: string) {
+  const cacheKey = `${resolveMermaidThemeSignature()}\n${source}`;
+  const cached = mermaidRenderCache.get(cacheKey);
+  if (cached) {
+    rememberMermaidRender(cacheKey, cached);
+    applyMermaidRenderOutcome(wrapper, source, cached);
+    return;
+  }
+  void renderMermaidDiagramAsync(wrapper, source, cacheKey);
+}
+
+async function renderMermaidDiagramAsync(wrapper: HTMLElement, source: string, cacheKey: string) {
+  let outcome: MermaidRenderOutcome;
   try {
     const id = `foliole-mermaid-${hashMermaidSource(source)}-${Date.now().toString(36)}`;
     const rendered = await renderMermaidSvg(id, source);
-    if (!wrapper.isConnected) return;
-    // Trust only Mermaid strict/htmlLabels=false output here, not the raw user source.
-    wrapper.innerHTML = rendered.svg;
-    rendered.bindFunctions?.(wrapper);
+    outcome = { kind: 'svg', svg: rendered.svg, ...(rendered.bindFunctions ? { bindFunctions: rendered.bindFunctions } : {}) };
   } catch {
-    wrapper.classList.add('cm-md-mermaid-widget-error');
-    wrapper.textContent = source;
+    outcome = { kind: 'error' };
   }
+  rememberMermaidRender(cacheKey, outcome);
+  if (outcome.kind === 'svg' && !wrapper.isConnected) return;
+  applyMermaidRenderOutcome(wrapper, source, outcome);
 }
 
 function isMermaidBlock(block: MarkdownCodeFenceBlock): block is MarkdownCodeFenceBlock & { diagramKind: 'mermaid' } {
