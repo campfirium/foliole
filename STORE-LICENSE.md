@@ -18,7 +18,7 @@ Foliole is developed from a single open-source codebase and distributed under tw
 
 ## Historical Releases and Commits
 
-All code and releases published prior to the license change commit remain licensed under the Apache License, Version 2.0. Those prior grants remain irrevocable. All commits and releases starting from the license change commit onward are licensed under `AGPL-3.0-only` (public source and GitHub Releases) and this separate official store license arrangement.
+All code and releases published prior to the license change commit (`d393c5ea9d71`) remain licensed under the Apache License, Version 2.0. Those prior grants remain irrevocable. All commits and releases starting from the license change commit (`d393c5ea9d71`) onward are licensed under `AGPL-3.0-only` (public source and GitHub Releases) and this separate official store license arrangement.
 
 ## Trademarks and Branding
 

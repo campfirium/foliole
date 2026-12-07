@@ -145,6 +145,6 @@ Foliole 是一款开源软件，公开源代码依据 **GNU Affero General Publi
 
 - **公开源代码与 GitHub Releases**：依据 `AGPL-3.0-only` 授权，自编译版本可按 `AGPL-3.0-only` 自由构建与使用。
 - **官方商店发行版**：由 Campfirium Ltd. 在 Apple App Store、Mac App Store 与 Google Play 发布的官方版本由版权持有者按兼容各商店条款的独立协议另行授权，不适用 AGPL-3.0，功能与开源代码库一致，详见 [`STORE-LICENSE.md`](../../../STORE-LICENSE.md)。
-- **历史代码与版本**：本次许可证变更提交之前公开的全部代码与版本仍按 Apache License 2.0 授权。
+- **历史代码与版本**：本次许可证变更提交（`d393c5ea9d71`）之前公开的全部代码与版本仍按 Apache License 2.0 授权。
 - **商标与品牌**：Foliole 名称、Logo 与官方应用图标归 Campfirium Ltd. 所有，不在 AGPL-3.0 授权范围内。
 - **外部贡献**：Foliole 不接受外部 Pull Request（包括代码、文档与翻译）。欢迎通过 GitHub Issues 和 Discussions 提交问题反馈与功能建议，详见 [`CONTRIBUTING.md`](../../../CONTRIBUTING.md)。

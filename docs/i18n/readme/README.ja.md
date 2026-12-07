@@ -144,6 +144,6 @@ Foliole は **GNU Affero General Public License v3.0 only（`AGPL-3.0-only`）**
 
 - **公開ソースコードおよび GitHub Releases**：`AGPL-3.0-only` のもとでライセンスされます。ソースからの自己ビルド版も `AGPL-3.0-only` に従い自由にビルド・利用できます。
 - **公式アプリストア配信版**：Campfirium Ltd. が Apple App Store、Mac App Store、Google Play で配信する公式ビルドは、AGPL-3.0 ではなく著作権者による各ストア規約に適合した別ライセンスで提供されます（機能はオープンソース版と同一です）。詳細は [`STORE-LICENSE.md`](../../../STORE-LICENSE.md) を参照してください。
-- **過去のコードとリリース**：本ライセンス変更コミット以前に公開されたすべてのコードおよびバージョンは、引き続き Apache License 2.0 のもとでライセンスされます。
+- **過去のコードとリリース**：本ライセンス変更コミット（`d393c5ea9d71`）以前に公開されたすべてのコードおよびバージョンは、引き続き Apache License 2.0 のもとでライセンスされます。
 - **商標およびブランド**：Foliole の名称、ロゴ、公式アプリアイコンは Campfirium Ltd. の商標であり、AGPL-3.0 では許諾されません。
 - **外部からの貢献**：Foliole は外部からの Pull Request（コード、ドキュメント、翻訳を含む）を受け付けていません。バグ報告、機能提案、質問は GitHub Issues および Discussions をご利用ください。詳細は [`CONTRIBUTING.md`](../../../CONTRIBUTING.md) を参照してください。

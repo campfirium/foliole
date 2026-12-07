@@ -144,6 +144,6 @@ Foliole es software de código abierto bajo la **GNU Affero General Public Licen
 
 - **Código fuente público y GitHub Releases**: Licenciados bajo `AGPL-3.0-only`. Las compilaciones propias pueden crearse y usarse libremente bajo `AGPL-3.0-only`.
 - **Distribuciones oficiales en tiendas de aplicaciones**: Las versiones oficiales publicadas por Campfirium Ltd. en Apple App Store, Mac App Store y Google Play se licencian por separado bajo condiciones compatibles con cada tienda en lugar de AGPL-3.0, con las mismas funciones que el código fuente abierto. Consulta [`STORE-LICENSE.md`](../../../STORE-LICENSE.md).
-- **Código y versiones anteriores**: Todo el código y las versiones publicados antes del commit de cambio de licencia siguen licenciados bajo Apache License 2.0.
+- **Código y versiones anteriores**: Todo el código y las versiones publicados antes del commit de cambio de licencia (`d393c5ea9d71`) siguen licenciados bajo Apache License 2.0.
 - **Marcas registradas**: El nombre Foliole, el logotipo y los iconos oficiales pertenecen a Campfirium Ltd. y no están licenciados bajo AGPL-3.0.
 - **Contribuciones**: Foliole no acepta pull requests externos (incluidos código, documentación y traducciones). Los reportes de errores, sugerencias y preguntas son bienvenidos en GitHub Issues y Discussions; consulta [`CONTRIBUTING.md`](../../../CONTRIBUTING.md).

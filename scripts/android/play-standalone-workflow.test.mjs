@@ -52,3 +52,12 @@ it('binds a resumed AAB to its signing receipt before talking to Play', () => {
   expect(digestCheck).toBeGreaterThan(0);
   expect(digestCheck).toBeLessThan(source.indexOf('playAccessToken('));
 });
+
+it('ships the target revision license beside the delivered APK', () => {
+  const copy = index('Ship the target revision\'s license beside the APK');
+  expect(copy).toBe(index('Let Play sign the universal APK from an internal-track draft') + 1);
+  expect(steps[copy].run).toBe('cp LICENSE .tmp/artifacts/android-standalone-apk/LICENSE');
+  const upload = steps[copy + 1];
+  expect(upload.uses).toBe('actions/upload-artifact@v4');
+  expect(upload.with.path).toContain('.tmp/artifacts/android-standalone-apk/LICENSE');
+});

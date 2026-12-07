@@ -109,11 +109,14 @@ jobs:
         env:
           ANDROID_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.ANDROID_PLAY_SERVICE_ACCOUNT_JSON }}
         run: node .tmp/standalone-tools/scripts/android/play-standalone-apk.mjs deliver
+      - name: Ship the target revision's license beside the APK
+        run: cp LICENSE .tmp/artifacts/android-standalone-apk/LICENSE
       - uses: actions/upload-artifact@v4
         with:
           name: foliole-android-standalone-${{ inputs.version_code }}-${{ inputs.target_sha }}
           path: |
             .tmp/artifacts/android-standalone-apk/*.apk
             .tmp/artifacts/android-standalone-apk/*.apk.sha256
+            .tmp/artifacts/android-standalone-apk/LICENSE
           if-no-files-found: error
           retention-days: 30

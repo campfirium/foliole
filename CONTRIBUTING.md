@@ -10,7 +10,7 @@ Thanks for helping make Foliole better.
 
 ## External Pull Requests Policy
 
-Foliole does **not** accept external pull requests (including code, documentation, assets, and translations).
+Foliole does **not** accept external pull requests (including code, documentation, and translations).
 
 Foliole is dual-licensed by Campfirium Ltd.: the public source code and GitHub Releases are licensed under `AGPL-3.0-only` ([`LICENSE`](LICENSE)), while official app store distributions are separately licensed under store-compatible terms ([`STORE-LICENSE.md`](STORE-LICENSE.md)). Keeping all repository content authored exclusively by Campfirium Ltd. keeps copyright ownership unambiguous without requiring contributors to sign a Contributor License Agreement (CLA).
 
