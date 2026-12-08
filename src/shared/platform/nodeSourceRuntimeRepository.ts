@@ -1,6 +1,7 @@
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 
 import { lookupDemoNodeSourceDetails } from './demoNodeSourceDetails';
+import { loadDemoStoredPdfSourceDetails } from './demoStoredPdfSourceDetails';
 import {
   toRuntimeNodeSourceDetails,
   type RuntimeNodeSourceDetails
@@ -23,14 +24,23 @@ export interface RuntimeIncomingUpdateActionResult {
   status: 'accepted' | 'dismissed' | 'imported_as_new' | 'unavailable';
 }
 
+/** The registry covers the bundled sample PDF; an imported PDF is rebuilt from its node and the Demo attachment store. */
+async function lookupDemoDirectSourceDetails(nodeId: string): Promise<RuntimeNodeSourceDetails | null> {
+  const registered = lookupDemoNodeSourceDetails(nodeId);
+  if (registered) return registered;
+  const { useWorkspaceStore } = await import('../../store/workspaceStore');
+  const node = useWorkspaceStore.getState().nodesById[nodeId];
+  return node ? loadDemoStoredPdfSourceDetails(node) : null;
+}
+
 /** Like desktop, an anchored node (an excerpt) reports its direct parent's source as inherited. */
 async function lookupDemoNodeSourceDetailsWithParent(nodeId: string): Promise<RuntimeNodeSourceDetails | null> {
-  const direct = lookupDemoNodeSourceDetails(nodeId);
+  const direct = await lookupDemoDirectSourceDetails(nodeId);
   if (direct) return direct;
   const { useWorkspaceStore } = await import('../../store/workspaceStore');
   const node = useWorkspaceStore.getState().nodesById[nodeId];
   if (!node?.anchorLink || !node.parentNodeId) return null;
-  const parent = lookupDemoNodeSourceDetails(node.parentNodeId);
+  const parent = await lookupDemoDirectSourceDetails(node.parentNodeId);
   return parent ? { ...parent, inheritedFromParent: true, sourceNodeId: node.parentNodeId } : null;
 }
 

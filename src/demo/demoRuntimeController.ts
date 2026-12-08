@@ -14,6 +14,7 @@ import {
   writeDemoManualAdvanceDays
 } from './demoLocalStorage';
 import { applyDemoMarkdownImport } from './demoMarkdownImport';
+import { importDemoSelectedFiles } from './demoSelectedFileImport';
 import { resetDemoWorkspaceSnapshot } from './demoWorkspaceReset';
 import { startDemoWelcomeFlow } from './demoWorkspaceSnapshot';
 
@@ -79,6 +80,16 @@ export function createBrowserDemoRuntimeController(): DemoRuntimeController {
     },
     async importMarkdown(entries) {
       return importMarkdownIntoBrowserDemo(entries, getNowIso(new Date()), updateState);
+    },
+    async importSelectedFiles(files, chooseEpubSplit) {
+      const result = await importDemoSelectedFiles(files, {
+        ...(chooseEpubSplit ? { chooseEpubSplit } : {}),
+        getState: () => useWorkspaceStore.getState(),
+        nowIso: () => getNowIso(new Date()),
+        setState: next => useWorkspaceStore.setState(next)
+      });
+      updateState({ importError: result.error, importedTopicCount: result.importedCount });
+      return result;
     },
     subscribe(listener) {
       listeners.add(listener);

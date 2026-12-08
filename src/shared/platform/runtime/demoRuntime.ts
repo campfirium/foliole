@@ -1,5 +1,8 @@
 import { useSyncExternalStore } from 'react';
 
+import type { ChooseEpubSplit } from '../import/selectedEpubImport';
+import type { SelectedImportFile } from '../import/selectedImportFile';
+
 export interface DemoRuntimeState {
   clearError: string | null;
   manualAdvanceDays: number;
@@ -21,12 +24,20 @@ export interface DemoMarkdownRuntimeImportResult {
   importedTopicCount: number;
 }
 
+export interface DemoSelectedFilesRuntimeImportResult {
+  cancelledCount: number;
+  failedCount: number;
+  importedCount: number;
+}
+
 export interface DemoRuntimeController {
   clearLocalData: () => Promise<boolean>;
   continueToNextPreviewDay: () => void;
   getNowIso: (realNow: Date) => string;
   getState: () => DemoRuntimeState;
   importMarkdown: (entries: DemoMarkdownRuntimeEntry[]) => Promise<DemoMarkdownRuntimeImportResult>;
+  /** EPUB, HTML, ZIP and PDF files, prepared by the shared import module and landed under Inbox. */
+  importSelectedFiles?: (files: readonly SelectedImportFile[], chooseEpubSplit?: ChooseEpubSplit) => Promise<DemoSelectedFilesRuntimeImportResult>;
   subscribe: (listener: () => void) => () => void;
 }
 
@@ -81,6 +92,10 @@ export function getDemoRuntimeNowIso(realNow = new Date()) {
 
 export function importDemoMarkdown(entries: DemoMarkdownRuntimeEntry[]) {
   return activeController.importMarkdown(entries);
+}
+
+export async function importDemoSelectedFiles(files: readonly SelectedImportFile[], chooseEpubSplit?: ChooseEpubSplit) {
+  return activeController.importSelectedFiles?.(files, chooseEpubSplit) ?? { cancelledCount: 0, failedCount: files.length, importedCount: 0 };
 }
 
 export function useDemoRuntimeState() {

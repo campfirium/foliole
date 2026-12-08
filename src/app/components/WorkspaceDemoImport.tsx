@@ -1,17 +1,32 @@
 import { useEffect, useRef } from 'react';
 
-import { importDemoMarkdown, useDemoRuntimeState, type DemoMarkdownRuntimeEntry } from '../../shared/platform/runtime/demoRuntime';
+import { CompanionEpubSplitDialog } from '../../companion/CompanionEpubSplitDialog';
+import { useCompanionEpubSplit } from '../../companion/useCompanionEpubSplit';
+import {
+  importDemoMarkdown,
+  importDemoSelectedFiles,
+  useDemoRuntimeState,
+  type DemoMarkdownRuntimeEntry
+} from '../../shared/platform/runtime/demoRuntime';
 
 import { CLIPBOARD_IMPORT_REQUEST_EVENT, FILE_IMPORT_REQUEST_EVENT } from './importActivityRequests';
+
+const DEMO_IMPORT_ACCEPT = '.md,.txt,.html,.htm,.epub,.pdf,.zip,text/markdown,text/plain,text/html,application/epub+zip,application/pdf,application/zip';
 
 export function WorkspaceDemoImport() {
   const { isDemo } = useDemoRuntimeState();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const epubSplit = useCompanionEpubSplit();
 
-  async function importMarkdownFiles(files: FileList | null) {
+  async function importFiles(files: FileList | null) {
     if (!files) return;
-    const entries = await readDemoMarkdownFiles(Array.from(files));
-    await importDemoMarkdown(entries);
+    const picked = Array.from(files);
+    // A folder keeps its Markdown tree; single files may also be EPUB, HTML, ZIP or PDF.
+    const isFolder = picked.some(file => file.webkitRelativePath);
+    const documents = isFolder ? [] : picked.filter(isDemoDocumentFile);
+    const entries = await readDemoMarkdownFiles(picked);
+    if (entries.length > 0 || documents.length === 0) await importDemoMarkdown(entries);
+    if (documents.length > 0) await importDemoSelectedFiles(documents, (fileName, outlines) => epubSplit.ask(fileName, outlines));
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -32,8 +47,11 @@ export function WorkspaceDemoImport() {
   }, [isDemo]);
 
   return isDemo ? (
-    <input accept=".md,text/markdown,text/plain" hidden multiple type="file"
-      onChange={event => void importMarkdownFiles(event.target.files)} ref={fileInputRef} />
+    <>
+      <input accept={DEMO_IMPORT_ACCEPT} hidden multiple type="file"
+        onChange={event => void importFiles(event.target.files)} ref={fileInputRef} />
+      {epubSplit.question ? <CompanionEpubSplitDialog key={epubSplit.question.fileName} question={epubSplit.question} /> : null}
+    </>
   ) : null;
 }
 
@@ -67,4 +85,8 @@ async function readDemoMarkdownFiles(files: File[]): Promise<DemoMarkdownRuntime
 function isDemoMarkdownFile(file: File) {
   const path = (file.webkitRelativePath || file.name).replace(/\\/g, '/');
   return /\.(md|txt)$/i.test(file.name) && !path.split('/').some((segment) => segment.startsWith('.'));
+}
+
+function isDemoDocumentFile(file: File) {
+  return /\.(html?|epub|pdf|zip)$/i.test(file.name);
 }

@@ -1,0 +1,80 @@
+import { isZipImportName } from '../../lib/core/import/zipImportEntries';
+import { parseCanonicalAttachmentStorageKey } from '../../lib/platform/attachmentResource';
+import { invalidateAttachmentResourceResolution } from '../shared/platform/attachmentResources';
+import { getDemoAttachmentStore } from '../shared/platform/demoAttachmentStore';
+import { SelectedImportCancelled, type ChooseEpubSplit } from '../shared/platform/import/selectedEpubImport';
+import { prepareSelectedTextImport, type PreparedSelectedFileImport, type SelectedImportFile } from '../shared/platform/import/selectedImportFile';
+import { prepareSelectedZipImport, type SelectedZipImport } from '../shared/platform/import/selectedZipImport';
+import type { WorkspacePersistedState } from '../store/workspaceStore';
+
+import { applyDemoImportItems, type DemoImportItem } from './demoSelectedFileImportNodes';
+
+export interface DemoImportFile { storageKey: string; read(): Promise<Uint8Array> }
+/** Everything one selected file brings: the topics to create and the binaries they point at. */
+export interface DemoImportPlan { items: DemoImportItem[]; files: DemoImportFile[] }
+export interface DemoSelectedImportResult { cancelledCount: number; error: string | null; failedCount: number; importedCount: number }
+
+const toFile = (file: { storageKey: string; bytes: Uint8Array }): DemoImportFile => ({ storageKey: file.storageKey, read: async () => file.bytes });
+
+function planFromPrepared(prepared: PreparedSelectedFileImport, fileName: string): DemoImportPlan {
+  const files = prepared.pdfSource ? [prepared.pdfSource] : prepared.epubBook?.files ?? prepared.inlineImageFiles ?? [];
+  const resources = prepared.pdfSource
+    ? [{ storage_key: prepared.pdfSource.storageKey, original_name: fileName, role: 'reference' as const }]
+    : prepared.epubBook?.resources ?? prepared.localizedImageResources ?? [];
+  return {
+    files: files.map(toFile),
+    items: [{ prepared, resources, ...(prepared.epubBook ? { chapters: prepared.epubBook.chapters } : {}),
+      ...(prepared.epubReleaseMode ? { epubReleaseMode: prepared.epubReleaseMode } : {}) }]
+  };
+}
+
+function planFromZip(zip: SelectedZipImport): DemoImportPlan {
+  return { files: zip.files, items: zip.notes.map(note => ({ prepared: note.prepared, resources: note.resources })) };
+}
+
+export async function prepareDemoImportPlan(file: SelectedImportFile, signal?: AbortSignal, chooseEpubSplit?: ChooseEpubSplit) {
+  if (isZipImportName(file.name)) return planFromZip(await prepareSelectedZipImport(file, signal));
+  return planFromPrepared(await prepareSelectedTextImport(file, signal, chooseEpubSplit), file.name);
+}
+
+async function writeDemoImportFiles(files: DemoImportFile[]) {
+  for (const file of files) {
+    const mimeType = parseCanonicalAttachmentStorageKey(file.storageKey)?.mimeType;
+    if (!mimeType || !(await getDemoAttachmentStore().put(file.storageKey, await file.read(), mimeType))) {
+      throw new Error('The Demo could not store an imported attachment.');
+    }
+    invalidateAttachmentResourceResolution(file.storageKey);
+  }
+}
+
+export interface DemoImportHost {
+  chooseEpubSplit?: ChooseEpubSplit;
+  getState(): WorkspacePersistedState;
+  nowIso(): string;
+  setState(state: WorkspacePersistedState): void;
+  signal?: AbortSignal;
+}
+
+async function importOneFile(file: SelectedImportFile, host: DemoImportHost) {
+  const plan = await prepareDemoImportPlan(file, host.signal, host.chooseEpubSplit);
+  // T959-3-3: the size check goes here. The plan is fully prepared; the attachment store and workspace are still
+  // untouched, so throwing rejects the whole file with nothing to undo.
+  await writeDemoImportFiles(plan.files);
+  host.setState(applyDemoImportItems(host.getState(), plan.items, host.nowIso()));
+}
+
+/** Files are imported one after another; a cancelled or failed file writes nothing and does not stop the next. */
+export async function importDemoSelectedFiles(files: readonly SelectedImportFile[], host: DemoImportHost): Promise<DemoSelectedImportResult> {
+  const result: DemoSelectedImportResult = { cancelledCount: 0, error: null, failedCount: 0, importedCount: 0 };
+  for (const file of files) {
+    try {
+      await importOneFile(file, host);
+      result.importedCount += 1;
+    } catch (error) {
+      if (error instanceof SelectedImportCancelled) { result.cancelledCount += 1; continue; }
+      result.failedCount += 1;
+      result.error ??= error instanceof Error ? error.message : 'The file could not be imported.';
+    }
+  }
+  return result;
+}
