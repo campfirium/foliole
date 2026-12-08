@@ -54,7 +54,8 @@ function resolveSourceRange(content: string, range: LocatorRange): SplitTopicSou
   return { from: first, to: first + originalText.length };
 }
 
-function relocateAnchor(anchorLink: string, sourceContent: string, targets: readonly SplitTopicAnchorTarget[]) {
+/** Exported for the web Demo, which moves anchored children in memory instead of through the database. */
+export function relocateSplitTopicAnchor(anchorLink: string, sourceContent: string, targets: readonly SplitTopicAnchorTarget[]) {
   const anchor = parseStoredAnchorLink(anchorLink);
   if (!anchor || anchor.kind === 'image-excerpt') return null;
   const parsed: unknown = JSON.parse(anchorLink);
@@ -96,9 +97,9 @@ export function migrateSplitTopicAnchors(driver: DatabaseDriver, input: {
   targets: readonly SplitTopicAnchorTarget[];
 }) {
   const moves = input.children.flatMap((child) => {
-    let relocated: ReturnType<typeof relocateAnchor>;
+    let relocated: ReturnType<typeof relocateSplitTopicAnchor>;
     try {
-      relocated = relocateAnchor(child.anchor_link, input.sourceContent, input.targets);
+      relocated = relocateSplitTopicAnchor(child.anchor_link, input.sourceContent, input.targets);
     } catch {
       relocated = null;
     }

@@ -4,11 +4,13 @@ import { buildSplitTopicPreview } from '../../../lib/core/nodes/splitTopicModel'
 import type { NativeSplitTopicPreview } from '../../../lib/platform/nativeNodeMutationContract';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { loadSplitTopicPreferences } from '../../shared/platform/desktop/splitTopicPreferences';
+import { getDemoRuntimeState } from '../../shared/platform/runtime/demoRuntime';
 import { loadSplitTopicWorkspacePreview } from '../../shared/platform/workspaceRuntimeRepository';
 import { AppButton, AppDialog, AppDialogActions, AppDialogBody, AppDialogContent, AppDialogOverlay, AppDialogPortal, AppDialogTitle } from '../../shared/ui';
 import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
 import { recordSplitTopicTrace } from '../splitTopicTrace';
 
+import { loadDemoSplitTopicPreview } from './SplitTopicDemoMutation';
 import { confirmSplitTopic } from './SplitTopicDialogMutation';
 import { DEFAULT_SPLIT_TOPIC_FORM, SplitTopicControls, SplitTopicPreviewList, type SplitTopicFormState } from './SplitTopicDialogParts';
 import { readSplitTopicDialogRequest, SPLIT_TOPIC_DIALOG_REQUEST_EVENT, type SplitTopicDialogRequest } from './SplitTopicDialogRequest';
@@ -101,7 +103,8 @@ function useSplitTopicForm(request: SplitTopicDialogRequest | null) {
     setForm(DEFAULT_SPLIT_TOPIC_FORM);
     setError(null);
     setBusy('loading');
-    void Promise.allSettled([loadSplitTopicPreferences(), loadSplitTopicWorkspacePreview(request.sourceNodeId)])
+    void Promise.allSettled([loadSplitTopicPreferences(), getDemoRuntimeState().isDemo
+      ? Promise.resolve(loadDemoSplitTopicPreview(request.sourceNodeId)) : loadSplitTopicWorkspacePreview(request.sourceNodeId)])
       .then(([preferences, source]) => {
         if (!active) return;
         if (preferences.status === 'fulfilled') {

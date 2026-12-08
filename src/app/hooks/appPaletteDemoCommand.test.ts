@@ -12,13 +12,13 @@ vi.mock('../../shared/ui/DemoOperationNotice', () => ({ showDemoOperationNotice:
 
 afterEach(() => vi.clearAllMocks());
 
-it('shows the Demo notice for desktop-library commands instead of opening a dialog that fails', () => {
+it('shows the Demo notice only for commands the Demo cannot run', () => {
   const t = vi.fn();
-  for (const id of [APP_COMMAND_IDS.splitTopic, APP_COMMAND_IDS.openReviewCalendar, APP_COMMAND_IDS.mergeHighlightsIntoTopic]) {
-    expect(runDemoCommandPreview(id, t)).toBe(true);
+  expect(runDemoCommandPreview(APP_COMMAND_IDS.mergeHighlightsIntoTopic, t)).toBe(true);
+  expect(showDemoOperationNotice).toHaveBeenCalledTimes(1);
+  for (const id of [APP_COMMAND_IDS.splitTopic, APP_COMMAND_IDS.openReviewCalendar, APP_COMMAND_IDS.openMaterialHistory]) {
+    expect(runDemoCommandPreview(id, t)).toBe(false);
   }
-  expect(showDemoOperationNotice).toHaveBeenCalledTimes(3);
-  expect(runDemoCommandPreview(APP_COMMAND_IDS.openMaterialHistory, t)).toBe(false);
 });
 
 it('records Demo open times for History and treats Readwise merges as nothing to merge', async () => {

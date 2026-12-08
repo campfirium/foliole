@@ -158,7 +158,7 @@ export async function saveWorkspaceNodeContentMutationWithAnchors(args: {
   }
 }
 
-type SaveSplitTopicWorkspaceMutationArgs = {
+export type SaveSplitTopicWorkspaceMutationArgs = {
   activeNodeId: string;
   expectedSourceRevision: string;
   generatedNodes: WorkspaceRuntimeNode[];

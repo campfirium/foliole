@@ -6,6 +6,8 @@ import { readNativeAppActiveState, subscribeNativeAppBackground, subscribeNative
 import { isNativeCompanionRuntime } from '../../../shared/platform/companionBootstrap';
 import { subscribeForegroundTimeChanges } from '../../../shared/platform/desktop/foregroundTimeChanges';
 import { loadForegroundTimeHistoryFromRuntime } from '../../../shared/platform/desktop/foregroundTimeRuntimeRepository';
+import { getDemoRuntimeState } from '../../../shared/platform/runtime/demoRuntime';
+import { readDemoForegroundTime } from '../model/demoReviewCalendar';
 
 export function useForegroundTimeHistory(fromDay: string, toDay: string, today: string) {
   const [history, setHistory] = useState<ForegroundTimeHistory | null>(null);
@@ -17,7 +19,8 @@ export function useForegroundTimeHistory(fromDay: string, toDay: string, today: 
     const load = createCoalescedRefresh(async () => {
       if (disposed) return;
       try {
-        const value = await loadForegroundTimeHistoryFromRuntime({ fromDay, toDay });
+        const value = getDemoRuntimeState().isDemo ? readDemoForegroundTime({ fromDay, toDay })
+          : await loadForegroundTimeHistoryFromRuntime({ fromDay, toDay });
         if (!disposed) { setHistory(value); setFailed(false); }
       } catch {
         if (!disposed) setFailed(true);

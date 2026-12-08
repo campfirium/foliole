@@ -3,12 +3,17 @@ import { useEffect, useMemo, useState } from 'react';
 import { reviewCalendarDayKey, reviewCalendarMonths } from '../../../../lib/core/review/reviewCalendarDates';
 import { resolveCurrentDayStart, resolveNextDayStart } from '../../../../lib/core/review/reviewDayBoundary';
 import type { NativeReviewCalendar } from '../../../../lib/platform/nativeReviewCalendarContract';
+import { getDemoRuntimeState } from '../../../shared/platform/runtime/demoRuntime';
 import { loadReviewCalendarHistoryFromRuntime } from '../../../shared/platform/runtime/reviewCalendarRuntimeRepository';
 import { useWorkspaceStore } from '../../../store/workspaceStore';
 import { getCurrentReviewSchedulerSettings } from '../../settings/model/reviewSchedulerSettings';
+import { projectDemoReviewCalendar } from '../model/demoReviewCalendar';
+
+const loadDemoReviewCalendar: typeof loadReviewCalendarHistoryFromRuntime = (args) =>
+  Promise.resolve(projectDemoReviewCalendar(useWorkspaceStore.getState().nodesById, args));
 
 export function useReviewCalendar(options: { monthOffset?: number; libraryScope?: string; load?: typeof loadReviewCalendarHistoryFromRuntime } = {}) {
-  const load = options.load ?? loadReviewCalendarHistoryFromRuntime;
+  const load = options.load ?? (getDemoRuntimeState().isDemo ? loadDemoReviewCalendar : loadReviewCalendarHistoryFromRuntime);
   const storedScope = useWorkspaceStore((s) => s.libraryScope);
   const libraryScope = options.libraryScope ?? storedScope ?? '';
   const [now, setNow] = useState(() => new Date());

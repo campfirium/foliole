@@ -4,6 +4,8 @@ import type {
   NativeExportAttachmentImageResult
 } from '../../../lib/platform/nativeUtilityContract';
 
+import { readDemoAttachmentBlob } from './demoAttachmentBlob';
+import { getDemoRuntimeState } from './runtime/demoRuntime';
 import { getRuntimeInvoke } from './runtimeInvoke';
 
 function isCopyResult(value: unknown): value is NativeCopyAttachmentImageResult {
@@ -33,7 +35,8 @@ function isExportResult(value: unknown): value is NativeExportAttachmentImageRes
   );
 }
 
-export async function copyAttachmentImageToClipboard(storageKey: string) {
+export async function copyAttachmentImageToClipboard(storageKey: string): Promise<NativeCopyAttachmentImageResult | null> {
+  if (getDemoRuntimeState().isDemo) return copyDemoAttachmentImage(storageKey);
   const runtimeInvoke = getRuntimeInvoke();
   if (!runtimeInvoke) {
     return null;
@@ -44,7 +47,8 @@ export async function copyAttachmentImageToClipboard(storageKey: string) {
   return isCopyResult(result) ? result : null;
 }
 
-export async function exportAttachmentImage(storageKey: string, nodeId?: string) {
+export async function exportAttachmentImage(storageKey: string, nodeId?: string): Promise<NativeExportAttachmentImageResult | null> {
+  if (getDemoRuntimeState().isDemo) return downloadDemoAttachmentImage(storageKey);
   const runtimeInvoke = getRuntimeInvoke();
   if (!runtimeInvoke) {
     return null;
@@ -54,4 +58,42 @@ export async function exportAttachmentImage(storageKey: string, nodeId?: string)
     ...(nodeId ? { node_id: nodeId } : {})
   });
   return isExportResult(result) ? result : null;
+}
+
+// The web Demo has no native clipboard or save dialog: it copies through the browser clipboard and saves as a download.
+async function copyDemoAttachmentImage(storageKey: string): Promise<NativeCopyAttachmentImageResult> {
+  const blob = await readDemoAttachmentBlob(storageKey);
+  if (!blob) return { status: 'not_found' };
+  try {
+    // Browsers accept only PNG images on the clipboard.
+    const png = blob.type === 'image/png' ? blob : await convertImageToPng(blob);
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+    return { status: 'copied' };
+  } catch {
+    return { status: 'invalid_image' };
+  }
+}
+
+async function convertImageToPng(blob: Blob) {
+  const bitmap = await createImageBitmap(blob);
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  canvas.getContext('2d')?.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((png) => { if (png) resolve(png); else reject(new Error('PNG conversion failed')); }, 'image/png');
+  });
+}
+
+async function downloadDemoAttachmentImage(storageKey: string): Promise<NativeExportAttachmentImageResult> {
+  const blob = await readDemoAttachmentBlob(storageKey);
+  if (!blob) return { status: 'not_found', path: null };
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = storageKey;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  return { status: 'saved', path: storageKey };
 }

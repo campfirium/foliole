@@ -131,7 +131,7 @@ function revokeDemoBlobUrl(storageKey: string) {
   }
 }
 
-function toDemoStaticAssetUrl(storageKey: string) {
+export function toDemoStaticAssetUrl(storageKey: string) {
   const baseUrl = import.meta.env.BASE_URL || './';
   return `${baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`}demo-assets/${storageKey}`;
 }

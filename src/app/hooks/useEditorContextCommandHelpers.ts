@@ -2,13 +2,9 @@ import type { MouseEvent as ReactMouseEvent, MutableRefObject } from 'react';
 
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
 import type { Node } from '../../features/nodes/model/nodeTypes';
-import { getStoredAppLocale } from '../../shared/localization/appLanguage';
-import { translate } from '../../shared/localization/translations';
 import { copyAttachmentImageToClipboard, exportAttachmentImage } from '../../shared/platform/attachmentImageActions';
-import { getDemoRuntimeState } from '../../shared/platform/runtime/demoRuntime';
 import { resolveWebLookupTitle } from '../../shared/platform/webLookupEntries';
 import { canCreateSelectionAnnotation } from '../../shared/selectionAnnotationEligibility';
-import { showDemoOperationNotice } from '../../shared/ui/DemoOperationNotice';
 import type { WorkspaceEditorContextMenu } from '../components/WorkspaceLayout';
 import {
   getSelectionCommandPayload,
@@ -189,16 +185,10 @@ export function createImageCommandHandlers(args: {
     args.syncActiveNodeContentFromEditor
   );
 
-  const demoNotice = () => {
-    showDemoOperationNotice((key, params) => translate(getStoredAppLocale(), key, params));
-    args.closeContextMenu();
-  };
-  // Copying and exporting an image go through the desktop clipboard and save dialog, which the Demo does not have.
-  const desktopOnly = (handler: () => Promise<void>) => () => getDemoRuntimeState().isDemo ? Promise.resolve(demoNotice()) : handler();
   return {
-    handleCopyImage: desktopOnly(createHandleCopyImage(args.contextMenu, args.closeContextMenu)),
-    handleCutImage: desktopOnly(createHandleCutImage(args.contextMenu, args.closeContextMenu, removeImageSource)),
+    handleCopyImage: createHandleCopyImage(args.contextMenu, args.closeContextMenu),
+    handleCutImage: createHandleCutImage(args.contextMenu, args.closeContextMenu, removeImageSource),
     handleDeleteImage: () => (removeImageSource(), args.closeContextMenu()),
-    handleExportImage: desktopOnly(createHandleExportImage(args.contextMenu, args.closeContextMenu, args.nodeId))
+    handleExportImage: createHandleExportImage(args.contextMenu, args.closeContextMenu, args.nodeId)
   };
 }

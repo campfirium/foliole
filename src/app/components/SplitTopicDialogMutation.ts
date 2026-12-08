@@ -2,6 +2,7 @@ import type { SplitTopicPreviewPart } from '../../../lib/core/nodes/splitTopicMo
 import { buildSplitTopicNodeOrder } from '../../../lib/core/nodes/splitTopicModel';
 import type { NativeSplitTopicPreview } from '../../../lib/platform/nativeNodeMutationContract';
 import { saveSplitTopicPreferences } from '../../shared/platform/desktop/splitTopicPreferences';
+import { getDemoRuntimeState } from '../../shared/platform/runtime/demoRuntime';
 import { saveSplitTopicWorkspaceMutation } from '../../shared/platform/workspaceRuntimeRepository';
 import type { WorkspaceNodeMutationPatchResult } from '../../shared/platform/workspaceRuntimeTypes';
 import { canPlaceChildOrders } from '../../store/workspaceChildOrderPlacement';
@@ -12,6 +13,7 @@ import { reconcileReviewSession } from '../../store/workspaceReviewSessionSync';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 import type { WorkspaceState } from '../../store/workspaceStoreTypes';
 
+import { saveDemoSplitTopicMutation } from './SplitTopicDemoMutation';
 import type { SplitTopicFormState } from './SplitTopicDialogParts';
 
 function buildGeneratedTopic(part: SplitTopicPreviewPart, source: { id: string; parentNodeId: string | null }, form: SplitTopicFormState, timestamp: string) {
@@ -85,8 +87,10 @@ export async function confirmSplitTopic(args: {
     sourceNodeId: source.id,
     sourceParentNodeId: source.parentNodeId
   };
+  const save = getDemoRuntimeState().isDemo ? (input: Parameters<typeof saveSplitTopicWorkspaceMutation>[0]) =>
+    Promise.resolve(saveDemoSplitTopicMutation(input)) : saveSplitTopicWorkspaceMutation;
   const result = args.form.disposition === 'replace'
-    ? await saveSplitTopicWorkspaceMutation({
+    ? await save({
       ...mutationBase,
       deletedAt: timestamp,
       disposition: 'replace',
@@ -97,7 +101,7 @@ export async function confirmSplitTopic(args: {
         keepDelimiter: args.form.keepDelimiter
       }
     })
-    : await saveSplitTopicWorkspaceMutation({ ...mutationBase, disposition: 'keep-as-parent' });
+    : await save({ ...mutationBase, disposition: 'keep-as-parent' });
   if (!result) throw new Error('Split Topic failed.');
   if ('status' in result) return result;
   // Reload first when the patch cannot be placed; the dialog's selection and Trash state still apply after.
