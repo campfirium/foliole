@@ -22,14 +22,14 @@ export interface FeedArticleReaderProps {
   leading?: ReactNode;
 }
 
-const SAVE_LABEL_KEYS = {
+export const SAVE_LABEL_KEYS = {
   in_library: 'desktop.feed.inLibrary',
   restore: 'desktop.feed.restore',
   save: 'desktop.feed.save',
   saved: 'desktop.feed.saved'
 } as const satisfies Record<FeedSaveButtonState, string>;
 
-const SAVE_ICONS: Record<FeedSaveButtonState, ReactNode> = {
+export const SAVE_ICONS: Record<FeedSaveButtonState, ReactNode> = {
   in_library: <Library aria-hidden="true" size={15} strokeWidth={1.8} />,
   restore: <Undo2 aria-hidden="true" size={15} strokeWidth={1.8} />,
   save: <BookmarkPlus aria-hidden="true" size={15} strokeWidth={1.8} />,
@@ -117,7 +117,7 @@ function FeedFullTextButton({ item }: { item: FeedItemWithLibraryMatch }) {
   );
 }
 
-function feedArticleMeta(item: FeedItemWithLibraryMatch, locale: string, t: Translate) {
+export function feedArticleMeta(item: FeedItemWithLibraryMatch, locale: string, t: Translate) {
   return [
     item.siteName,
     item.author,

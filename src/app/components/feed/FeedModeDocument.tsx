@@ -1,0 +1,146 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import type { FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFeedContract';
+import type { EditorAdapter } from '../../../features/editor/adapters/EditorAdapter';
+import { MarkdownEditor } from '../../../features/editor/components/MarkdownEditor';
+import { useAppearanceSettings } from '../../../features/settings/context/AppearanceSettingsProvider';
+import { useLocalization } from '../../../shared/localization/LocalizationProvider';
+import {
+  AppDropdownMenu,
+  AppDropdownMenuContent,
+  AppDropdownMenuItem,
+  AppDropdownMenuSeparator,
+  AppDropdownMenuTrigger,
+  AppIconButton,
+  AppToolbar,
+  ToolbarActionGroup
+} from '../../../shared/ui';
+import { MoreOptionsIcon } from '../DocumentPanelHeaderIcons';
+import { DocumentPanelHeaderNavigation } from '../DocumentPanelHeaderNavigation';
+
+import { resolveFeedSaveButtonState, shouldFetchFullTextOnOpen, useFeedFullTextFetch } from './feedArticleActions';
+import { feedArticleMeta, SAVE_ICONS, SAVE_LABEL_KEYS } from './FeedArticleReader';
+import { useFeedReadingProgress } from './useFeedReadingProgress';
+
+export interface FeedModeDocumentProps {
+  item: FeedItemWithLibraryMatch;
+  onEditorReady: (adapter: EditorAdapter | null) => void;
+  onOpenOriginal: () => void;
+  onSave: () => void;
+  onSelect: (itemId: string) => void;
+  onToggleIgnored: () => void;
+  onToggleRead: () => void;
+}
+
+const ICON_BUTTON_CLASS_NAME = 'text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground';
+
+/** Back and forward through the posts opened in this Feed visit, like the library's document history. */
+function useFeedReadingHistory(currentId: string, onSelect: (itemId: string) => void) {
+  const [state, setState] = useState<{ index: number; ids: string[] }>({ ids: [currentId], index: 0 });
+  const travelling = useRef<string | null>(null);
+  useEffect(() => {
+    if (travelling.current === currentId) {
+      travelling.current = null;
+      return;
+    }
+    setState((previous) => previous.ids[previous.index] === currentId ? previous
+      : { ids: [...previous.ids.slice(0, previous.index + 1), currentId], index: previous.index + 1 });
+  }, [currentId]);
+  const go = useCallback((step: -1 | 1) => {
+    const target = state.ids[state.index + step];
+    if (!target) return;
+    travelling.current = target;
+    setState({ ...state, index: state.index + step });
+    onSelect(target);
+  }, [onSelect, state]);
+  return { canGoBack: state.index > 0, canGoForward: state.index < state.ids.length - 1, go };
+}
+
+/** The frame's document header: navigation on the left; save and a ⋯ menu on the right. */
+function FeedDocumentHeader(props: FeedModeDocumentProps) {
+  const { t } = useLocalization();
+  const { item } = props;
+  const history = useFeedReadingHistory(item.id, props.onSelect);
+  const { busyIds, fetchFullText } = useFeedFullTextFetch(t);
+  // Once per opened post: later updates of the same post do not ask its site again.
+  useEffect(() => {
+    if (shouldFetchFullTextOnOpen(item)) void fetchFullText(item, true);
+  }, [fetchFullText, item]);
+  const saveState = resolveFeedSaveButtonState(item);
+  return (
+    <AppToolbar as="header" className="min-h-8">
+      <h2 className="sr-only">{t('desktop.document.content')}</h2>
+      <div className="[container-type:inline-size] min-w-0 flex-1">
+        <div className="mx-auto grid w-full max-w-[var(--document-max-width)] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-[var(--document-content-inline-padding)]">
+          <DocumentPanelHeaderNavigation
+            canGoBack={history.canGoBack}
+            canGoForward={history.canGoForward}
+            canGoParent={false}
+            onGoBack={() => history.go(-1)}
+            onGoForward={() => history.go(1)}
+            onGoParent={() => undefined}
+          />
+          <span aria-hidden="true" />
+          <ToolbarActionGroup ariaLabel={t('desktop.document.editorActions')} className="justify-end">
+            <AppIconButton
+              aria-pressed={saveState !== 'save'}
+              className={ICON_BUTTON_CLASS_NAME}
+              data-feed-save-state={saveState}
+              icon={SAVE_ICONS[saveState]}
+              label={t(SAVE_LABEL_KEYS[saveState])}
+              onClick={props.onSave}
+            />
+            <AppDropdownMenu>
+              <AppDropdownMenuTrigger asChild>
+                <AppIconButton className={ICON_BUTTON_CLASS_NAME} icon={<MoreOptionsIcon />} label={t('desktop.feed.moreActions', { title: item.title })} />
+              </AppDropdownMenuTrigger>
+              <AppDropdownMenuContent align="end" sideOffset={6}>
+                <AppDropdownMenuItem onSelect={props.onToggleRead}>{item.isRead ? t('desktop.feed.markUnread') : t('desktop.feed.markRead')}</AppDropdownMenuItem>
+                <AppDropdownMenuItem onSelect={props.onToggleIgnored}>{item.isIgnored ? t('desktop.feed.unignore') : t('desktop.feed.ignore')}</AppDropdownMenuItem>
+                {item.fetchedHere && item.url ? (
+                  <AppDropdownMenuItem data-testid="feed-fetch-full-text" disabled={busyIds.has(item.id)} onSelect={() => void fetchFullText(item)}>
+                    {busyIds.has(item.id) ? t('desktop.feed.fullText.fetching') : t('desktop.feed.fullText.fetch')}
+                  </AppDropdownMenuItem>
+                ) : null}
+                {item.url ? (
+                  <>
+                    <AppDropdownMenuSeparator />
+                    <AppDropdownMenuItem onSelect={props.onOpenOriginal}>{t('desktop.feed.openOriginal')}</AppDropdownMenuItem>
+                  </>
+                ) : null}
+              </AppDropdownMenuContent>
+            </AppDropdownMenu>
+          </ToolbarActionGroup>
+        </div>
+      </div>
+    </AppToolbar>
+  );
+}
+
+/** Title, then a quiet line with source, author, date and reading time, then the post. */
+export function formatFeedModeMarkdown(item: FeedItemWithLibraryMatch, meta: string) {
+  return meta ? `# ${item.title}\n\n*${meta}*\n\n${item.content}` : `# ${item.title}\n\n${item.content}`;
+}
+
+/** One post in the document column, under the frame's own document header. */
+export function FeedModeDocument(props: FeedModeDocumentProps) {
+  const { locale, t } = useLocalization();
+  const { editorAppearanceKey } = useAppearanceSettings();
+  const handleEditorReady = useFeedReadingProgress(props.item, props.onEditorReady);
+  return (
+    <article className="flex h-full min-h-0 flex-col" data-feed-article={props.item.id} data-testid="feed-article-reader">
+      <FeedDocumentHeader {...props} />
+      <div className="min-h-0 flex-1">
+        <MarkdownEditor
+          className="h-full"
+          key={`feed-article-${editorAppearanceKey}-${props.item.id}`}
+          nodeId={null}
+          onChange={() => undefined}
+          onReady={handleEditorReady}
+          readOnly
+          value={formatFeedModeMarkdown(props.item, feedArticleMeta(props.item, locale, t))}
+        />
+      </div>
+    </article>
+  );
+}

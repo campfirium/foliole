@@ -2,45 +2,44 @@ import { Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
 import type { FeedItemSummary } from '../../../../lib/core/feed/feedStore';
-import { getNodeListRowSpacing } from '../../../features/nodes/components/nodeListRowSpacingSettings';
-import { NodeTreeRow } from '../../../features/nodes/components/NodeTreeRow';
+import { projectMarkdownDisplayText } from '../../../features/nodes/model/nodeListLabelProjection';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { AppIconButton, AppInput } from '../../../shared/ui';
+import { FolderListTextItem } from '../FolderListItemRow';
 
-import { formatFeedDate } from './FeedArticleReader';
+/** Same date label as the library's content list. */
+export function feedListDateLabel(item: Pick<FeedItemSummary, 'fetchedAt' | 'publishedAt'>) {
+  const date = new Date(item.publishedAt ?? item.fetchedAt);
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10);
+}
 
-/** The posts in the list column, drawn with the library's own tree rows: read posts fade like dismissed Topics. */
+/** The posts in the list column, drawn with the library's content list rows: title, date, opening, source. */
 export function FeedItemList({ activeId, items, onSelect }: {
   activeId: string | null;
   items: FeedItemSummary[];
   onSelect: (itemId: string) => void;
 }) {
-  const { locale, t } = useLocalization();
-  const rowSpacing = getNodeListRowSpacing();
+  const { t } = useLocalization();
   return (
-    <div className="app-scrollbar workspace-region-main-topic min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2 pb-2 pt-2" data-testid="feed-item-list">
-      <section aria-label={t('desktop.feed.title')} role="tree">
-        {items.map((item) => (
-          <NodeTreeRow
-            depth={0}
-            hasChildren={false}
-            isActive={item.id === activeId}
-            isCollapsed={false}
-            isMuted={item.isRead}
-            isSelected={item.id === activeId}
-            key={item.id}
-            label={item.title}
-            labelTooltipText={[item.siteName, formatFeedDate(item.publishedAt ?? item.fetchedAt, locale)].filter(Boolean).join(' · ')}
-            nodeId={item.id}
-            onSelect={() => onSelect(item.id)}
-            onToggleCollapse={() => undefined}
-            rowSpacing={rowSpacing}
-            showIcon={false}
-            showLeafChevronPlaceholder={false}
-          />
-        ))}
+    <div className="app-scrollbar workspace-region-main-topic flex min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-4 pt-1" data-testid="feed-item-list">
+      <section aria-label={t('desktop.feed.title')} className="flex w-full flex-1 flex-col">
+        <ul className="m-0 p-0">
+          {items.map((item) => (
+            <FolderListTextItem
+              active={item.id === activeId}
+              ariaLabel={item.title}
+              author={item.siteName}
+              dateLabel={feedListDateLabel(item)}
+              key={item.id}
+              nodeId={item.id}
+              onClick={() => onSelect(item.id)}
+              summary={item.summary ? projectMarkdownDisplayText(item.summary) : ''}
+              title={item.title}
+            />
+          ))}
+        </ul>
+        {items.length === 0 ? <p className="pt-4 text-ui-sm text-foreground/50" role="status">{t('desktop.feed.empty')}</p> : null}
       </section>
-      {items.length === 0 ? <p className="px-2 pt-4 text-ui-sm text-foreground/50" role="status">{t('desktop.feed.empty')}</p> : null}
     </div>
   );
 }

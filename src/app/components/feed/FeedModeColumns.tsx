@@ -3,10 +3,10 @@ import { type ReactNode, useState } from 'react';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { WorkspaceCollectionSurface } from '../WorkspaceCollectionSurface';
 
-import { FeedArticleReader } from './FeedArticleReader';
 import { FeedItemList } from './FeedListParts';
 import { FeedManagementPanel } from './FeedManagementPanel';
 import { type FeedModeValue, useFeedMode } from './FeedModeContext';
+import { FeedModeDocument } from './FeedModeDocument';
 import { FeedListHeader, FeedTreeHeader } from './FeedModeHeaders';
 import { FeedSubscriptionColumn } from './FeedSubscriptionColumn';
 
@@ -68,11 +68,12 @@ export function FeedDocumentColumn({ feed }: { feed: FeedModeValue }) {
       {feed.managing ? (
         <FeedManagementPanel remoteSources={model.remoteSources} subscriptions={model.subscriptions} />
       ) : current ? (
-        <FeedArticleReader
+        <FeedModeDocument
           item={current}
           onEditorReady={(adapter) => { feed.readerRef.current = adapter; }}
           onOpenOriginal={() => commands.openOriginal(current)}
           onSave={() => void commands.save(current)}
+          onSelect={model.select}
           onToggleIgnored={() => current.isIgnored ? void commands.setFlag('ignored', current.id, false) : void model.ignoreCurrent()}
           onToggleRead={() => void commands.setFlag('read', current.id, !current.isRead)}
         />
