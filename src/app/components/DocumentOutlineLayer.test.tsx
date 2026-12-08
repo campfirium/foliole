@@ -104,6 +104,9 @@ describe('DocumentOutlineLayer content', () => {
     advanceOutlineOpenDelay();
     expect(screen.getByLabelText('Topic outline').parentElement).toHaveAttribute('aria-hidden', 'false');
     fireEvent.mouseLeave(host);
+    act(() => {
+      vi.advanceTimersByTime(220);
+    });
     expect(screen.getByLabelText('Topic outline').parentElement).toHaveAttribute('aria-hidden', 'true');
     control.remove();
   });

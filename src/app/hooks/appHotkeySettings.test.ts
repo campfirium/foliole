@@ -98,3 +98,18 @@ it('shows the macOS annotation default in shortcut settings', () => {
   });
   vi.restoreAllMocks();
 });
+
+it('lists the immersive reading keys as editable items in their own section', () => {
+  const shortcutMap = getPlatformDefaultCommandShortcuts({ includeBrowserReservedShortcuts: true, platform: 'MacIntel' });
+  const settings = buildHotkeySettings([], {
+    overrides: {},
+    resetAllShortcuts: vi.fn(),
+    resetShortcut: vi.fn(),
+    shortcutMap,
+    updateShortcut: vi.fn()
+  }, english);
+
+  const outline = settings.hotkeyItems.find((item) => item.commandId === APP_COMMAND_IDS.immersiveToggleOutline);
+  expect(outline).toMatchObject({ primaryShortcutLabel: 'C', section: 'Immersive Reading', title: 'Show or hide the outline' });
+  expect(settings.hotkeyItems.filter((item) => item.section === 'Immersive Reading')).toHaveLength(5);
+});

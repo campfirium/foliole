@@ -13,9 +13,10 @@ import {
 } from '../../shared/commands/keymap';
 import { formatShortcutSetDisplayEntries, formatShortcutSetSearchLabel } from '../../shared/commands/shortcutDisplay';
 import { parseShortcutLabel } from '../../shared/commands/shortcuts';
-import type { CommandPaletteItem } from '../../shared/commands/types';
+import type { CommandPaletteItem, CommandShortcut, CommandShortcutSet } from '../../shared/commands/types';
 import { APP_SETTINGS_STORAGE_KEYS } from '../../shared/config/appSettings';
 import { definedProps } from '../../shared/lib/definedProps';
+import { IMMERSIVE_READING_SHORTCUT_COMMAND_IDS } from '../components/immersiveReadingShortcuts';
 
 export const REVIEW_SHORTCUT_COMMAND_IDS = [
   APP_COMMAND_IDS.revealReviewAnswer,
@@ -38,6 +39,46 @@ export const REVIEW_SHORTCUT_COMMAND_IDS = [
   APP_COMMAND_IDS.reviewNavigateNextSibling,
   APP_COMMAND_IDS.deleteReviewSourceTopic
 ] as const;
+
+const IMMERSIVE_RESERVED_SHORTCUT_KEYS = new Set(['Enter', 'Escape', '?', '/']);
+
+// Enter, ? and Esc are handled before the customizable immersive commands, so
+// binding them would leave the command unreachable.
+function isImmersiveReservedShortcut(commandId: string, shortcut: CommandShortcut) {
+  if (!(IMMERSIVE_READING_SHORTCUT_COMMAND_IDS as readonly string[]).includes(commandId)) {
+    return false;
+  }
+  if (shortcut.altKey || shortcut.ctrlKey || shortcut.metaKey) {
+    return false;
+  }
+  return shortcut.key === '/' ? Boolean(shortcut.shiftKey) : IMMERSIVE_RESERVED_SHORTCUT_KEYS.has(shortcut.key);
+}
+
+function validateShortcutUpdate(args: {
+  commandId: string;
+  normalized: string;
+  parsed: CommandShortcut | null;
+  shortcutMap: Record<string, CommandShortcutSet | undefined>;
+}): HotkeyUpdateResult | null {
+  if (args.normalized && !args.parsed) {
+    return { status: 'invalid', message: 'Shortcut is invalid.' };
+  }
+  if (!args.parsed) {
+    return null;
+  }
+  if (isImmersiveReservedShortcut(args.commandId, args.parsed)) {
+    return { status: 'blocked', message: 'Enter, ? and Esc are reserved in immersive reading. Choose another shortcut.' };
+  }
+  if (findSystemGlobalShortcutConflict({
+    candidate: args.parsed,
+    commandId: args.commandId,
+    shortcutMap: args.shortcutMap,
+    systemGlobalCommandId: APP_COMMAND_IDS.globalCaptureToInbox
+  })) {
+    return { status: 'blocked', message: 'This shortcut conflicts with the global Capture shortcut. Choose another shortcut.' };
+  }
+  return null;
+}
 
 export const DOCUMENT_SHORTCUT_COMMAND_IDS = [APP_COMMAND_IDS.enterPriorityMode] as const;
 
@@ -81,19 +122,9 @@ export function useCommandShortcutState(commandIds: readonly string[]) {
   const updateShortcut = useCallback((commandId: string, slot: 'primary' | 'secondary', nextLabel: string): HotkeyUpdateResult => {
     const normalized = nextLabel.trim();
     const parsed = normalized ? parseShortcutLabel(normalized) : null;
-    if (normalized && !parsed) {
-      return { status: 'invalid', message: 'Shortcut is invalid.' };
-    }
-    if (parsed && findSystemGlobalShortcutConflict({
-      candidate: parsed,
-      commandId,
-      shortcutMap,
-      systemGlobalCommandId: APP_COMMAND_IDS.globalCaptureToInbox
-    })) {
-      return {
-        status: 'blocked',
-        message: 'This shortcut conflicts with the global Capture shortcut. Choose another shortcut.'
-      };
+    const rejection = validateShortcutUpdate({ commandId, normalized, parsed, shortcutMap });
+    if (rejection) {
+      return rejection;
     }
     setOverrides((current) => {
       const next = { ...current };

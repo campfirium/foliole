@@ -6,6 +6,7 @@ import { matchesShortcutSet } from '../../shared/commands/shortcuts';
 import type { CommandPaletteItem, CommandShortcutSet } from '../../shared/commands/types';
 import { onWindowKeydownCapture } from '../../shared/platform/keyboard';
 import { usesMacShortcutProjection } from '../../shared/platform/runtime/operatingSystem';
+import { IMMERSIVE_READING_SHORTCUT_COMMAND_IDS } from '../components/immersiveReadingShortcuts';
 
 import { isEditableElement, ownsTextHistory } from './commandTextHistory';
 import { DOCUMENT_SHORTCUT_COMMAND_IDS, REVIEW_SHORTCUT_COMMAND_IDS } from './reviewHotkeysState';
@@ -13,6 +14,7 @@ import { DOCUMENT_SHORTCUT_COMMAND_IDS, REVIEW_SHORTCUT_COMMAND_IDS } from './re
 const DEDICATED_SHORTCUT_COMMAND_IDS = new Set<string>([
   ...DOCUMENT_SHORTCUT_COMMAND_IDS,
   ...REVIEW_SHORTCUT_COMMAND_IDS,
+  ...IMMERSIVE_READING_SHORTCUT_COMMAND_IDS,
   APP_COMMAND_IDS.closeSettings,
   APP_COMMAND_IDS.openCommandPalette,
   APP_COMMAND_IDS.openWorkspaceSearch,

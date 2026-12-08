@@ -51,3 +51,21 @@ it('accepts the non-conflicting macOS annotation shortcut', () => {
   expect(getCommandShortcutOverrides()[APP_COMMAND_IDS.addSelectionNote]?.primary).toBe('Cmd+Shift+A');
   vi.restoreAllMocks();
 });
+
+it.each(['Enter', 'Escape', 'Shift+?'])('keeps %s reserved for immersive reading commands', (label) => {
+  const { result } = renderHook(() => useCommandShortcutState([APP_COMMAND_IDS.immersiveToggleOutline]));
+
+  act(() => {
+    expect(result.current.updateShortcut(APP_COMMAND_IDS.immersiveToggleOutline, 'primary', label).status).toBe('blocked');
+  });
+  expect(getCommandShortcutOverrides()).toEqual({});
+});
+
+it('lets an immersive reading command take a bare letter', () => {
+  const { result } = renderHook(() => useCommandShortcutState([APP_COMMAND_IDS.immersiveToggleOutline]));
+
+  act(() => {
+    expect(result.current.updateShortcut(APP_COMMAND_IDS.immersiveToggleOutline, 'primary', 'O').status).toBe('applied');
+  });
+  expect(result.current.shortcutMap[APP_COMMAND_IDS.immersiveToggleOutline]?.primary).toMatchObject({ key: 'o' });
+});

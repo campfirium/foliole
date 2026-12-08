@@ -43,6 +43,11 @@ export const DEFAULT_APP_COMMAND_SHORTCUTS: DefaultCommandShortcuts = {
   [APP_COMMAND_IDS.enterPriorityMode]: { primary: { key: 'm', ctrlKey: true }, secondary: { key: 'm', metaKey: true } },
   [APP_COMMAND_IDS.toggleEditorDisplayMode]: { primary: { key: '\\', ctrlKey: true }, secondary: { key: '\\', metaKey: true } },
   [APP_COMMAND_IDS.toggleImmersiveMode]: { primary: { key: 'F11' } },
+  [APP_COMMAND_IDS.immersiveNextParagraph]: { primary: { key: ' ' }, secondary: { key: 'ArrowDown' } },
+  [APP_COMMAND_IDS.immersivePreviousParagraph]: { primary: { key: ' ', shiftKey: true }, secondary: { key: 'ArrowUp' } },
+  [APP_COMMAND_IDS.immersiveHighlightParagraph]: { primary: { key: 'h' } },
+  [APP_COMMAND_IDS.immersiveCreateNote]: { primary: { key: 'n' } },
+  [APP_COMMAND_IDS.immersiveToggleOutline]: { primary: { key: 'c' } },
   [APP_COMMAND_IDS.toggleDevTools]: { primary: { key: 'i', ctrlKey: true, shiftKey: true }, secondary: { key: 'i', metaKey: true, altKey: true } },
   [APP_COMMAND_IDS.toggleList]: {
     primary: { key: '[' },

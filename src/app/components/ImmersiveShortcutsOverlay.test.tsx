@@ -21,10 +21,10 @@ it('renders the registered immersive reading shortcuts', () => {
   expect(screen.getByLabelText('Immersive reading shortcuts')).toHaveAttribute('aria-live', 'polite');
   expect(screen.getByText('F11')).toBeInTheDocument();
   expect(screen.getByText('Toggle immersive reading').closest('li')).toHaveAttribute('aria-keyshortcuts', 'F11');
-  expect(screen.getByText('ArrowDown')).toBeInTheDocument();
-  expect(screen.getByText('ArrowDown').closest('li')).toHaveTextContent('Select the next paragraph');
-  expect(screen.getByText('ArrowDown').closest('li')).toHaveAttribute('aria-keyshortcuts', 'ArrowDown');
-  expect(screen.getByText('ArrowUp')).toBeInTheDocument();
+  expect(screen.getByText('↓')).toBeInTheDocument();
+  expect(screen.getByText('↓').closest('li')).toHaveTextContent('Select the next paragraph');
+  expect(screen.getByText('↓').closest('li')).toHaveAttribute('aria-keyshortcuts', 'ArrowDown');
+  expect(screen.getByText('↑')).toBeInTheDocument();
 });
 
 it('does not advertise F11 for immersive reading in the browser host', () => {
@@ -32,7 +32,7 @@ it('does not advertise F11 for immersive reading in the browser host', () => {
 
   expect(screen.queryByText('F11')).not.toBeInTheDocument();
   expect(screen.queryByText('Toggle immersive reading')).not.toBeInTheDocument();
-  expect(screen.getByText('ArrowDown')).toBeInTheDocument();
+  expect(screen.getByText('↓')).toBeInTheDocument();
 });
 
 it('shows the configured immersive reading shortcut instead of F11', () => {
@@ -40,4 +40,20 @@ it('shows the configured immersive reading shortcut instead of F11', () => {
 
   expect(screen.getByText('F10')).toBeInTheDocument();
   expect(screen.queryByText('F11')).not.toBeInTheDocument();
+});
+
+it('lists rebound reading keys and drops cleared ones', () => {
+  renderWithLocalization(
+    <CommandShortcutMapContext.Provider value={{
+      'immersive.nextParagraph': { primary: { key: 'j' } },
+      'immersive.toggleOutline': undefined
+    }}>
+      <ImmersiveShortcutsOverlay visible />
+    </CommandShortcutMapContext.Provider>
+  );
+
+  expect(screen.getByText('Select the next paragraph').closest('li')).toHaveTextContent('J');
+  expect(screen.queryByText('↓')).not.toBeInTheDocument();
+  expect(screen.queryByText('Show or hide the outline')).not.toBeInTheDocument();
+  expect(screen.getByText('Highlight the current paragraph').closest('li')).toHaveTextContent('H');
 });

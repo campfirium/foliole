@@ -60,6 +60,7 @@ function useImmersiveKeyboardHandler(args: {
   setIsShortcutsOverlayOpen: (value: boolean | ((current: boolean) => boolean)) => void;
   setReadingSelection: (selection: { from: number; to: number }, source?: string) => void;
   toggleImmersiveReading: () => void;
+  readingShortcuts: ReturnType<typeof useCommandShortcutMap>;
   toggleShortcuts: ReturnType<typeof useCommandShortcutMap>[string];
 }) {
   useEffect(
@@ -76,6 +77,7 @@ function useImmersiveKeyboardHandler(args: {
           setIsShortcutsOverlayOpen: args.setIsShortcutsOverlayOpen,
           setReadingSelection: args.setReadingSelection,
           toggleImmersiveReading: args.toggleImmersiveReading,
+          readingShortcuts: args.readingShortcuts,
           toggleShortcuts: args.toggleShortcuts
         })
       ),
@@ -89,6 +91,7 @@ function useImmersiveKeyboardHandler(args: {
       args.setIsShortcutsOverlayOpen,
       args.setReadingSelection,
       args.toggleImmersiveReading,
+      args.readingShortcuts,
       args.toggleShortcuts
     ]
   );
@@ -194,6 +197,7 @@ export function useImmersiveReadingMode(props: ImmersiveReadingModeSource) {
     setIsImmersiveEditing,
     setIsShortcutsOverlayOpen,
     toggleImmersiveReading: toggle,
+    readingShortcuts: shortcutMap,
     toggleShortcuts: shortcutMap[APP_COMMAND_IDS.toggleImmersiveMode]
   });
 

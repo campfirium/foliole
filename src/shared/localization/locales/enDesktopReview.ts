@@ -27,6 +27,7 @@ export const EN_DESKTOP_REVIEW_TRANSLATIONS = {
   'desktop.immersiveShortcuts.highlightParagraph': 'Highlight the current paragraph',
   'desktop.immersiveShortcuts.createNote': 'Annotate the current paragraph',
   'desktop.immersiveShortcuts.editTemporarily': 'Temporarily switch into editing',
+  'desktop.immersiveShortcuts.toggleOutline': 'Show or hide the outline',
   'desktop.immersiveShortcuts.toggleList': 'Show or hide this shortcut list',
   'desktop.immersiveShortcuts.exit': 'Leave editing or exit immersive reading',
   'desktop.reviewSession.summary.none': 'No queue actions yet.',

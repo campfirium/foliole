@@ -16,6 +16,7 @@ import {
 import { useOutlinePanelPositioning } from './documentOutlineLayerPositioning';
 import { useEditorOutlineItems } from './useEditorOutlineItems';
 import { useOutlineHoverRegion } from './useOutlineHoverRegion';
+import { useOutlinePinnedOpen } from './useOutlinePinnedOpen';
 
 interface DocumentOutlineLayerProps {
   content: string;
@@ -36,6 +37,11 @@ function getOutlineLayerStyle(horizontalMetrics: OutlineHorizontalMetrics, isOpe
     right: `${OUTLINE_EDGE_CLEARANCE_PX}px`,
     width: isOpen ? `${getOutlineLayerWidth(horizontalMetrics, true)}px` : getOutlineClosedLayerWidth()
   };
+}
+
+function resolveKeyboardAnchorY(layer: HTMLElement | null) {
+  const rect = layer?.getBoundingClientRect();
+  return rect ? rect.top + rect.height / 3 : 0;
 }
 
 function useOutlineHoverState(
@@ -59,22 +65,31 @@ function useOutlineHoverState(
     openDelayTimerRef.current = null;
   };
 
+  const openNow = (clientY: number) => {
+    if (!layerRef.current) {
+      return;
+    }
+    const rect = layerRef.current.getBoundingClientRect();
+    const containerWidth = layerRef.current.parentElement?.getBoundingClientRect().width ?? rect.width;
+    const nextAnchorPosition = onResolveDocumentPositionAtViewportY(clientY);
+    setHorizontalMetrics(resolveOutlineHorizontalMetrics(containerWidth, documentMaxWidth));
+    if (nextAnchorPosition !== null) {
+      setAnchorPosition(nextAnchorPosition);
+    }
+    setIsOpen(true);
+  };
+
   const openOutline = (clientY: number) => {
     clearOpenDelay();
     openDelayTimerRef.current = window.setTimeout(() => {
       openDelayTimerRef.current = null;
-      if (!layerRef.current) {
-        return;
-      }
-      const rect = layerRef.current.getBoundingClientRect();
-      const containerWidth = layerRef.current.parentElement?.getBoundingClientRect().width ?? rect.width;
-      const nextAnchorPosition = onResolveDocumentPositionAtViewportY(clientY);
-      setHorizontalMetrics(resolveOutlineHorizontalMetrics(containerWidth, documentMaxWidth));
-      if (nextAnchorPosition !== null) {
-        setAnchorPosition(nextAnchorPosition);
-      }
-      setIsOpen(true);
+      openNow(clientY);
     }, OUTLINE_OPEN_DELAY_MS);
+  };
+
+  const openOutlineFromKeyboard = () => {
+    clearOpenDelay();
+    openNow(resolveKeyboardAnchorY(layerRef.current));
   };
 
   const closeOutline = () => {
@@ -83,7 +98,8 @@ function useOutlineHoverState(
   };
 
   useEffect(() => clearOpenDelay, []);
-  useOutlineHoverRegion({ isOpen, layerRef, onEnter: openOutline, onLeave: closeOutline });
+  const pinned = useOutlinePinnedOpen({ closeOutline, isOpen, layerRef, openOutline: openOutlineFromKeyboard });
+  useOutlineHoverRegion({ isOpen, isPinned: pinned.isPinned, layerRef, onEnter: openOutline, onLeave: closeOutline });
 
   return {
     anchorPosition,
@@ -91,6 +107,7 @@ function useOutlineHoverState(
     horizontalMetrics,
     isOpen,
     layerRef,
+    onItemSelected: pinned.onItemSelected,
     openOutline
   };
 }
@@ -107,7 +124,7 @@ export function DocumentOutlineLayer({
   const t = useTranslation();
   const deferredContent = useDeferredValue(content);
   const hasOutlineCandidate = useMemo(() => mayHaveOutline(deferredContent), [deferredContent]);
-  const { anchorPosition, closeOutline, horizontalMetrics, isOpen: openRequested, layerRef, openOutline } =
+  const { anchorPosition, closeOutline, horizontalMetrics, isOpen: openRequested, layerRef, onItemSelected, openOutline } =
     useOutlineHoverState(documentMaxWidth, onResolveDocumentPositionAtViewportY);
   const resolvedOutlineItems = useEditorOutlineItems(content, editorAdapterRef, contextNodeId, openRequested);
   const items = useMemo(
@@ -142,7 +159,10 @@ export function DocumentOutlineLayer({
         horizontalMetrics={horizontalMetrics}
         isOpen={isOpen}
         items={items}
-        onRevealPosition={onRevealPosition}
+        onRevealPosition={(position) => {
+          onRevealPosition(position);
+          onItemSelected();
+        }}
         panelRef={setPanelRef}
         setActiveItemRef={setActiveItemRef}
       />

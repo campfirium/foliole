@@ -1,5 +1,4 @@
 import { useCommandShortcutMap } from '../../features/settings/context/hotkeySettingsContext';
-import { APP_COMMAND_IDS } from '../../shared/commands/ids';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { appFloatingSurfaceClassName } from '../../shared/ui';
 
@@ -8,7 +7,7 @@ import { getImmersiveReadingShortcuts } from './immersiveReadingShortcuts';
 export function ImmersiveShortcutsOverlay({ visible }: { visible: boolean }) {
   const t = useTranslation();
   const shortcutMap = useCommandShortcutMap();
-  const shortcuts = getImmersiveReadingShortcuts(shortcutMap[APP_COMMAND_IDS.toggleImmersiveMode]);
+  const shortcuts = getImmersiveReadingShortcuts(shortcutMap);
   if (!visible) {
     return null;
   }
@@ -24,7 +23,7 @@ export function ImmersiveShortcutsOverlay({ visible }: { visible: boolean }) {
       <p className="mt-1 text-xs leading-5 text-foreground/65">{t('desktop.immersiveShortcuts.description')}</p>
       <ul className="mt-3 space-y-2 text-sm text-foreground/88">
         {shortcuts.map((shortcut) => (
-          <li aria-keyshortcuts={shortcut.ariaKeyShortcuts} className="flex items-start justify-between gap-3" key={shortcut.key}>
+          <li aria-keyshortcuts={shortcut.ariaKeyShortcuts} className="flex items-start justify-between gap-3" key={`${shortcut.summaryKey}:${shortcut.key}`}>
             <span>{t(shortcut.summaryKey)}</span>
             <kbd className="rounded-md border border-[var(--app-floating-border-color)] bg-[var(--app-floating-muted-bg)] px-2 py-1 text-[11px] font-medium text-foreground/70">
               {shortcut.key}

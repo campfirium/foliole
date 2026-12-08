@@ -1,11 +1,14 @@
 import { resolveCurrentParagraphSelection, resolveParagraphSelection } from '../../features/editor/model/readingParagraphs';
+import { APP_COMMAND_IDS } from '../../shared/commands/ids';
 import { matchesShortcutSet } from '../../shared/commands/shortcuts';
 import type { CommandShortcutSet } from '../../shared/commands/types';
 
+import { isDocumentOutlinePinnedOpen, requestDocumentOutline } from './documentOutlineRequests';
 import { isImmersiveEditableElement, isImmersiveEscapeKey } from './immersiveReadingKeyboard';
 import type { ImmersiveKeydownSource } from './immersiveReadingKeydownTypes';
 import { blurImmersiveActiveElement, clearParagraphMarker } from './immersiveReadingMarker';
 import { runImmersiveSelectionAction } from './immersiveReadingSelectionActions';
+import { getDefaultImmersiveShortcutMap, resolveImmersiveShortcutSet, type ImmersiveShortcutMap } from './immersiveReadingShortcuts';
 import { revealSelectionForImmersiveBand, shouldRevealSelectionInImmersiveBand } from './immersiveReadingViewportBand';
 
 function handleImmersiveExit(args: {
@@ -22,6 +25,7 @@ function handleImmersiveExit(args: {
     return;
   }
   clearParagraphMarker(props.editorAdapterRef);
+  requestDocumentOutline('dismiss');
   args.toggleImmersiveReading();
 }
 
@@ -82,6 +86,10 @@ function handleImmersivePrimaryKey(args: {
 }) {
   if (args.event.key === 'Escape') {
     args.event.preventDefault();
+    if (isDocumentOutlinePinnedOpen()) {
+      requestDocumentOutline('dismiss');
+      return true;
+    }
     args.setIsShortcutsOverlayOpen(false);
     handleImmersiveExit(args);
     return true;
@@ -104,37 +112,48 @@ function handleImmersivePrimaryKey(args: {
   return false;
 }
 
+type ImmersiveReadingCommand = 'next' | 'previous' | 'highlight' | 'note' | 'outline';
+
+const IMMERSIVE_READING_COMMAND_BY_ID: ReadonlyArray<readonly [string, ImmersiveReadingCommand]> = [
+  [APP_COMMAND_IDS.immersivePreviousParagraph, 'previous'],
+  [APP_COMMAND_IDS.immersiveNextParagraph, 'next'],
+  [APP_COMMAND_IDS.immersiveHighlightParagraph, 'highlight'],
+  [APP_COMMAND_IDS.immersiveCreateNote, 'note'],
+  [APP_COMMAND_IDS.immersiveToggleOutline, 'outline']
+];
+
+function resolveImmersiveReadingCommand(event: KeyboardEvent, shortcutMap: ImmersiveShortcutMap) {
+  return IMMERSIVE_READING_COMMAND_BY_ID.find(([commandId]) =>
+    matchesShortcutSet(event, resolveImmersiveShortcutSet(shortcutMap, commandId))
+  )?.[1] ?? null;
+}
+
 function handleImmersiveReadingKey(args: {
+  command: ImmersiveReadingCommand;
   event: KeyboardEvent;
   getReadingSelection: () => { from: number; to: number } | null;
   markNextProgrammaticScroll: () => void;
   props: ImmersiveKeydownSource;
   setReadingSelection: (selection: { from: number; to: number }, source?: string) => void;
 }) {
-  const directionKey = args.event.key === 'ArrowUp' || (args.event.key === ' ' && args.event.shiftKey)
-    ? 'backward'
-    : args.event.key === 'ArrowDown' || args.event.key === ' ' ? 'forward' : null;
-  if (directionKey) {
+  if (args.command === 'next' || args.command === 'previous') {
     args.event.preventDefault();
+    requestDocumentOutline('dismiss');
     selectParagraph({
       getReadingSelection: args.getReadingSelection,
-      direction: directionKey,
+      direction: args.command === 'previous' ? 'backward' : 'forward',
       markNextProgrammaticScroll: args.markNextProgrammaticScroll,
       setReadingSelection: args.setReadingSelection,
       props: args.props
     });
     return;
   }
-  if (args.event.key.toLowerCase() === 'h') {
-    if (runImmersiveSelectionAction({ getReadingSelection: args.getReadingSelection, props: args.props, type: 'highlight' })) {
-      args.event.preventDefault();
-    }
+  if (args.command === 'outline') {
+    args.event.preventDefault();
+    requestDocumentOutline('toggle');
     return;
   }
-  if (
-    args.event.key.toLowerCase() === 'n' &&
-    runImmersiveSelectionAction({ getReadingSelection: args.getReadingSelection, props: args.props, type: 'note' })
-  ) {
+  if (runImmersiveSelectionAction({ getReadingSelection: args.getReadingSelection, props: args.props, type: args.command })) {
     args.event.preventDefault();
   }
 }
@@ -151,6 +170,7 @@ export function handleImmersiveKeydown(args: {
   setIsShortcutsOverlayOpen: (value: boolean | ((current: boolean) => boolean)) => void;
   toggleImmersiveReading: () => void;
   toggleShortcuts: CommandShortcutSet | undefined;
+  readingShortcuts?: ImmersiveShortcutMap;
 }) {
   if (args.event.defaultPrevented || args.event.repeat || args.event.isComposing) {
     return;
@@ -158,27 +178,34 @@ export function handleImmersiveKeydown(args: {
   if (matchesShortcutSet(args.event, args.toggleShortcuts)) {
     if (args.canToggleImmersiveMode || args.props.isImmersiveMode) {
       args.event.preventDefault();
+      if (args.props.isImmersiveMode) requestDocumentOutline('dismiss');
       args.toggleImmersiveReading();
     }
     return;
   }
-  if (!args.props.isImmersiveMode || args.event.altKey || args.event.ctrlKey || args.event.metaKey) {
+  if (!args.props.isImmersiveMode) {
     return;
   }
-  if (isImmersiveEscapeKey(args.event)) {
+  const hasCommandModifier = args.event.altKey || args.event.ctrlKey || args.event.metaKey;
+  if (!hasCommandModifier && isImmersiveEscapeKey(args.event)) {
     handleImmersivePrimaryKey(args);
     return;
   }
   if (isImmersiveEditableElement(args.event.target)) {
     return;
   }
-  if (handleImmersivePrimaryKey(args)) {
+  if (!hasCommandModifier && handleImmersivePrimaryKey(args)) {
     return;
   }
   if (args.isImmersiveEditing) {
     return;
   }
+  const command = resolveImmersiveReadingCommand(args.event, args.readingShortcuts ?? getDefaultImmersiveShortcutMap());
+  if (!command) {
+    return;
+  }
   handleImmersiveReadingKey({
+    command,
     event: args.event,
     getReadingSelection: args.getReadingSelection,
     markNextProgrammaticScroll: args.markNextProgrammaticScroll,
