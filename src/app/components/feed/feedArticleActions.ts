@@ -104,18 +104,29 @@ function showFullTextResult(result: FeedFullTextResult, t: Translate) {
  * Fetches the full article for a post on the computer that fetches its feed.
  * Requests wait their turn per site, so the button stays busy until the answer.
  */
+/** Posts already fetched automatically on opening during this run, so reopening one does not ask its site again. */
+const openedForFullText = new Set<string>();
+
+/** Opening a summary-only post of a subscription with automatic full text fetches its article. */
+export function shouldFetchFullTextOnOpen(item: Pick<FeedItemWithLibraryMatch, 'autoFullText' | 'contentKind' | 'id' | 'url'>) {
+  if (!item.autoFullText || item.contentKind !== 'summary' || !item.url || openedForFullText.has(item.id)) return false;
+  openedForFullText.add(item.id);
+  return true;
+}
+
 export function useFeedFullTextFetch(t: Translate) {
   const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(() => new Set());
-  const fetchFullText = useCallback(async (item: Pick<FeedItemWithLibraryMatch, 'id'>) => {
+  /** `quiet` is the automatic fetch on opening a post: only a longer body shows, nothing else is announced. */
+  const fetchFullText = useCallback(async (item: Pick<FeedItemWithLibraryMatch, 'id'>, quiet = false) => {
     const repository = getFeedRepository();
     if (!repository) return;
     setBusyIds((current) => new Set(current).add(item.id));
     try {
       const result = await repository.fetchFullText(item.id);
       if (result.status === 'updated') notifyFeedDataChanged();
-      showFullTextResult(result, t);
+      if (!quiet) showFullTextResult(result, t);
     } catch (error) {
-      showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) }));
+      if (!quiet) showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) }));
     } finally {
       setBusyIds((current) => {
         const next = new Set(current);

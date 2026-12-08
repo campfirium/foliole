@@ -203,11 +203,23 @@ function FeedSubscriptionRow({ defaultInterval, subscription }: { defaultInterva
           ) : (
             <span className="block">{status.lastSuccessAt ? t('desktop.feed.lastFetched', { date: formatFeedDate(status.lastSuccessAt, locale) }) : t('desktop.feed.neverFetched')}</span>
           )}
+          {subscription.autoFullTextPaused ? (
+            <span className="block text-destructive" data-feed-status="full-text-paused">{t('desktop.feed.fullText.paused')}</span>
+          ) : null}
         </>
       )}
       title={subscription.title}
     >
       <div className="flex shrink-0 items-center gap-1">
+        <label className="mr-1 flex items-center gap-1.5 text-ui-sm text-foreground/60">
+          <span>{t('desktop.feed.fullText.auto')}</span>
+          <AppSwitch
+            aria-label={t('desktop.feed.fullText.autoFor', { title: subscription.title })}
+            checked={subscription.autoFullText}
+            data-testid="feed-auto-full-text"
+            onCheckedChange={(autoFullText) => void patchSubscription(subscription.id, { autoFullText }).catch(fail)}
+          />
+        </label>
         <select
           aria-label={t('desktop.feed.sourceInterval', { title: subscription.title })}
           className={settingsFieldClassName(SETTINGS_SELECT_WIDTH_CLASS_NAME)}

@@ -5,7 +5,8 @@ import { app, session } from 'electron';
 import { processFeedHandoffs } from '../../lib/core/feed/feedHandoff.js';
 import { FEED_FETCH_SETTINGS_KEY, type FeedFetchSettings, normalizeFeedFetchSettings } from '../../lib/core/feed/feedSchedule.js';
 import { ensureFeedSidecar, FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/feedSidecarSchema.js';
-import { listFeedSubscriptions } from '../../lib/core/feed/feedSubscriptions.js';
+import { listFeedAutoFullTextCandidates } from '../../lib/core/feed/feedStore.js';
+import { getFeedSubscription, listFeedSubscriptions } from '../../lib/core/feed/feedSubscriptions.js';
 import { openDatabaseConnection, resolveDatabasePath, runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { loadJsonSetting, saveJsonSetting } from '../database/settingsStore.js';
 import { appendMainProcessDiagnosticLog } from '../diagnostics/mainProcessDiagnostics.js';
@@ -51,6 +52,7 @@ export function createFeedFetcherDeps(): FeedFetcherDeps {
   return {
     fetch: (url, init) => resolveFeedSession().fetch(url, init),
     process: processFeedResponseOffMainThread,
+    onInserted: (sourceId, itemIds) => void queueAutoFullText(sourceId, itemIds),
     sidecarPath: resolveFeedSidecarPath,
     withDatabase: (run) => runWithDatabaseConnectionOwner(() => run(openDatabaseConnection().sqlite))
   };
@@ -70,7 +72,8 @@ function resolveFullTextQueue() {
     clock: { clearTimeout: (handle) => clearTimeout(handle as NodeJS.Timeout), now: Date.now, setTimeout: (run, delayMs) => setTimeout(run, delayMs) },
     run: async (job) => {
       const outcome = await runFeedFullTextJob(deps, job);
-      if (outcome.result.status === 'updated') notifyRuntimeStateChanged('feed');
+      // A refusal may have paused the subscription's automatic full text, which its row shows.
+      if (outcome.result.status === 'updated' || outcome.result.status === 'blocked') notifyRuntimeStateChanged('feed');
       return outcome;
     }
   });
@@ -85,6 +88,28 @@ export async function requestFeedItemFullText(itemId: string, manual: boolean): 
   const target = await resolveFeedFullTextTarget(createFeedFullTextDeps(), itemId);
   if ('status' in target) return target;
   return resolveFullTextQueue().enqueue({ host: target.host, itemId, manual });
+}
+
+/**
+ * Queues automatic full text for a subscription that has it on and not paused:
+ * the newest ten summary-only posts among `itemIds`, or among all its posts
+ * when it was just turned on. Older posts wait until they are opened.
+ */
+export async function queueAutoFullText(sourceId: string, itemIds?: string[]) {
+  try {
+    const picked = await runWithDatabaseConnectionOwner(() => {
+      const sqlite = openFeedDatabase();
+      const subscription = getFeedSubscription(sqlite, sourceId);
+      if (!subscription?.autoFullText || subscription.autoFullTextPaused) return [];
+      return listFeedAutoFullTextCandidates(sqlite, sourceId, itemIds);
+    });
+    for (const itemId of picked) {
+      void requestFeedItemFullText(itemId, false)
+        .catch((error: unknown) => appendMainProcessDiagnosticLog('feed_auto_full_text_failed', { error }));
+    }
+  } catch (error) {
+    appendMainProcessDiagnosticLog('feed_auto_full_text_failed', { error });
+  }
 }
 
 let fetchChain: Promise<unknown> = Promise.resolve();

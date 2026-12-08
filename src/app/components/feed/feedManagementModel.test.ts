@@ -7,7 +7,7 @@ import { groupFeedSubscriptions } from './FeedSubscriptionColumn';
 
 function subscription(id: string, groupName: string | null): FeedSubscription {
   return {
-    allowPrivateNetwork: false, createdAt: '2026-12-01T00:00:00.000Z', etag: null, failureCount: 0, feedUrl: `https://${id}.example/feed`,
+    allowPrivateNetwork: false, autoFullText: false, autoFullTextPaused: false, createdAt: '2026-12-01T00:00:00.000Z', etag: null, failureCount: 0, feedUrl: `https://${id}.example/feed`,
     groupName, id, lastAttemptAt: null, lastError: null, lastModified: null, lastSuccessAt: null,
     nextFetchAt: null, refreshIntervalMinutes: null, siteUrl: null, title: id
   };

@@ -3,6 +3,9 @@ import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 import { recordFeedSyncChange, recordFeedSyncChanges } from './feedSyncLocalState.js';
 import { feedUrlFingerprint } from './feedSyncPayloads.js';
 
+/** Refused or verification-page answers in a row after which automatic full text pauses. */
+export const FEED_FULL_TEXT_PAUSE_AFTER_BLOCKS = 2;
+
 /** Fetcher-local subscription configuration (main library, never synced). */
 export interface FeedSubscription {
   id: string;
@@ -14,6 +17,10 @@ export interface FeedSubscription {
   /** null follows the Feed default; 0 never refreshes automatically; otherwise minutes. */
   refreshIntervalMinutes: number | null;
   allowPrivateNetwork: boolean;
+  /** Fetch the full article of new summary-only posts automatically. */
+  autoFullText: boolean;
+  /** Automatic full text stopped after the site kept refusing or showing a verification page. */
+  autoFullTextPaused: boolean;
   etag: string | null;
   lastModified: string | null;
   lastAttemptAt: string | null;
@@ -32,6 +39,8 @@ interface SubscriptionRow {
   group_name: string | null;
   refresh_interval_minutes: number | null;
   allow_private_network: number;
+  auto_full_text: number;
+  full_text_blocked_count: number;
   etag: string | null;
   last_modified: string | null;
   last_attempt_at: string | null;
@@ -51,6 +60,8 @@ function toSubscription(row: SubscriptionRow): FeedSubscription {
     groupName: row.group_name,
     refreshIntervalMinutes: row.refresh_interval_minutes,
     allowPrivateNetwork: row.allow_private_network === 1,
+    autoFullText: row.auto_full_text === 1,
+    autoFullTextPaused: row.auto_full_text === 1 && row.full_text_blocked_count >= FEED_FULL_TEXT_PAUSE_AFTER_BLOCKS,
     etag: row.etag,
     lastModified: row.last_modified,
     lastAttemptAt: row.last_attempt_at,
@@ -117,6 +128,8 @@ export function insertFeedSubscription(sqlite: DatabaseMigrationTarget, input: {
 
 export interface FeedSubscriptionPatch {
   allowPrivateNetwork?: boolean;
+  /** Turning it on, or on again, also lifts a pause. */
+  autoFullText?: boolean;
   groupName?: string | null;
   refreshIntervalMinutes?: number | null;
   title?: string;
@@ -131,9 +144,11 @@ export function updateFeedSubscription(sqlite: DatabaseMigrationTarget, id: stri
   const interval = patch.refreshIntervalMinutes === undefined ? current.refreshIntervalMinutes : patch.refreshIntervalMinutes;
   if (interval !== null && (!Number.isInteger(interval) || interval < 0)) throw new Error('Refresh interval must be whole minutes.');
   const allow = patch.allowPrivateNetwork ?? current.allowPrivateNetwork;
+  const autoFullText = patch.autoFullText ?? current.autoFullText;
   sqlite.prepare(`UPDATE main.feed_subscriptions SET title = ?, group_name = ?, refresh_interval_minutes = ?,
-    allow_private_network = ?, updated_at = ? WHERE id = ?`)
-    .run(title, groupName, interval, allow ? 1 : 0, now, id);
+    allow_private_network = ?, auto_full_text = ?,
+    full_text_blocked_count = CASE WHEN ? THEN 0 ELSE full_text_blocked_count END, updated_at = ? WHERE id = ?`)
+    .run(title, groupName, interval, allow ? 1 : 0, autoFullText ? 1 : 0, patch.autoFullText === true ? 1 : 0, now, id);
   projectFeedSource(sqlite, id, now);
   return getFeedSubscription(sqlite, id)!;
 }
@@ -241,4 +256,19 @@ export function projectAllFeedSources(sqlite: DatabaseMigrationTarget, now = new
   sqlite.transaction(() => {
     for (const subscription of listFeedSubscriptions(sqlite)) projectFeedSource(sqlite, subscription.id, now, fetcher);
   })();
+}
+
+/**
+ * Counts a full-text answer from a subscription's site: refusals and verification
+ * pages in a row pause automatic full text; an article before that resets the count.
+ * Returns whether this answer paused it.
+ */
+export function recordFeedFullTextAnswer(sqlite: DatabaseMigrationTarget, id: string, blocked: boolean) {
+  const before = getFeedSubscription(sqlite, id);
+  if (!before) return false;
+  // A pause holds until automatic full text is turned on again, even after a post fetched by hand succeeds.
+  sqlite.prepare(`UPDATE main.feed_subscriptions SET full_text_blocked_count = CASE WHEN ? THEN full_text_blocked_count + 1
+    WHEN full_text_blocked_count >= ? THEN full_text_blocked_count ELSE 0 END WHERE id = ?`)
+    .run(blocked ? 1 : 0, FEED_FULL_TEXT_PAUSE_AFTER_BLOCKS, id);
+  return !before.autoFullTextPaused && getFeedSubscription(sqlite, id)!.autoFullTextPaused;
 }

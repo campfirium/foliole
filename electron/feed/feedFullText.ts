@@ -1,6 +1,6 @@
 import type { DatabaseMigrationTarget } from '../../lib/core/database/migrationTypes.js';
 import { ensureFeedSidecar } from '../../lib/core/feed/feedSidecarSchema.js';
-import { getFeedItem, getFeedSubscription, replaceFeedItemWithFullText } from '../../lib/core/feed/feedStore.js';
+import { getFeedItem, getFeedSubscription, recordFeedFullTextAnswer, replaceFeedItemWithFullText } from '../../lib/core/feed/feedStore.js';
 import type { FeedFullTextResult, FeedFullTextStatus } from '../../lib/platform/nativeFeedContract.js';
 
 import type { FeedArticleInput, FeedArticleResult } from './feedArticleExtract.js';
@@ -21,8 +21,11 @@ export interface FeedFullTextDeps {
 
 export interface FeedFullTextTarget {
   allowPrivateNetwork: boolean;
+  /** Automatic full text is on for the subscription and not paused. */
+  autoFullText: boolean;
   host: string;
   itemId: string;
+  sourceId: string;
   url: string;
   wordCount: number;
 }
@@ -47,7 +50,11 @@ export async function resolveFeedFullTextTarget(deps: FeedFullTextDeps, itemId: 
     } catch {
       return { message: 'This post has no valid web page address.', status: 'failed' };
     }
-    return { allowPrivateNetwork: subscription.allowPrivateNetwork, host, itemId, url: item.url, wordCount: item.wordCount };
+    return {
+      allowPrivateNetwork: subscription.allowPrivateNetwork,
+      autoFullText: subscription.autoFullText && !subscription.autoFullTextPaused,
+      host, itemId, sourceId: item.sourceId, url: item.url, wordCount: item.wordCount
+    };
   });
 }
 
@@ -83,9 +90,19 @@ export async function fetchFeedItemFullText(deps: FeedFullTextDeps, target: Feed
   return replaced ? done('updated') : done('failed', 'Post not found.');
 }
 
-/** Runs a queued job: the post is read again so a post removed meanwhile is skipped. */
+/**
+ * Runs a queued job. The post is read again so a post removed meanwhile is
+ * skipped, and so is an automatic one whose subscription turned automatic full
+ * text off or paused it meanwhile. The site's answer counts toward that pause.
+ */
 export async function runFeedFullTextJob(deps: FeedFullTextDeps, job: FeedFullTextJob) {
   const target = await resolveFeedFullTextTarget(deps, job.itemId);
   if ('status' in target) return { kind: 'done' as const, result: target };
-  return fetchFeedItemFullText(deps, target);
+  if (!job.manual && !target.autoFullText) return done('failed', 'Automatic full text is off or paused for this subscription.');
+  const outcome = await fetchFeedItemFullText(deps, target);
+  const status = outcome.result.status;
+  if (status === 'blocked' || status === 'updated' || status === 'not_longer') {
+    await deps.withDatabase((sqlite) => recordFeedFullTextAnswer(sqlite, target.sourceId, status === 'blocked'));
+  }
+  return outcome;
 }

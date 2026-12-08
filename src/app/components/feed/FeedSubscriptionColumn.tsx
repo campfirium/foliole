@@ -55,6 +55,7 @@ export function FeedSubscriptionColumn({ managing, model, onManagingChange }: {
       count={counts[source.id] ?? 0}
       error={source.lastError}
       key={source.id}
+      warning={source.autoFullTextPaused ? t('desktop.feed.fullText.pausedShort') : null}
       label={source.title}
       onClick={() => selectSource(source.id)}
     />

@@ -118,6 +118,30 @@ export function replaceFeedItemWithFullText(sqlite: DatabaseMigrationTarget, inp
   })();
 }
 
+/** New subscriptions and backlogs fetch the full article of this many newest posts on their own. */
+export const FEED_AUTO_FULL_TEXT_LIMIT = 10;
+
+/**
+ * The newest summary-only posts with a web page among `itemIds` (or, without
+ * them, among all the subscription's posts), at most ten: the ones automatic
+ * full text fetches. Older ones wait until they are opened.
+ */
+export function listFeedAutoFullTextCandidates(sqlite: DatabaseMigrationTarget, sourceId: string, itemIds?: string[]) {
+  const summaryOnly = `SELECT id FROM feed.feed_items WHERE source_id = ? AND content_kind = 'summary' AND url IS NOT NULL`;
+  if (!itemIds) {
+    return (sqlite.prepare(`${summaryOnly} ORDER BY sort_at DESC, id LIMIT ?`).all(sourceId, FEED_AUTO_FULL_TEXT_LIMIT) as
+      { id: string }[]).map((row) => row.id);
+  }
+  // Keeps the order given: posts just fetched arrive newest first, which undated feeds only show by their order.
+  const check = sqlite.prepare(`${summaryOnly} AND id = ?`);
+  const picked: string[] = [];
+  for (const id of itemIds) {
+    if (picked.length >= FEED_AUTO_FULL_TEXT_LIMIT) break;
+    if (check.all(sourceId, id).length > 0) picked.push(id);
+  }
+  return picked;
+}
+
 function firstMarkdownImage(markdown: string) {
   return /!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/.exec(markdown)?.[1] ?? null;
 }
@@ -128,9 +152,11 @@ export {
   type FeedSubscription,
   type FeedSubscriptionPatch,
   getFeedSubscription,
+  FEED_FULL_TEXT_PAUSE_AFTER_BLOCKS,
   insertFeedSubscription,
   listFeedSubscriptions,
   recordFeedFetchOutcome,
+  recordFeedFullTextAnswer,
   removeFeedSubscription,
   updateFeedSubscription
 } from './feedSubscriptions.js';

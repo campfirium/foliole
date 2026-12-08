@@ -20,9 +20,11 @@ export async function readFeedItemWithLibraryMatch(itemId: string) {
   const readwiseNodeId = item.libraryState === 'none'
     ? await findReadwiseTopicForUrl(createBetterSqliteDbPort(sqlite), item.url)
     : null;
+  const subscription = getFeedSubscription(sqlite, item.sourceId);
   return {
     ...item,
-    fetchedHere: getFeedSubscription(sqlite, item.sourceId) !== null,
+    autoFullText: subscription !== null && subscription.autoFullText && !subscription.autoFullTextPaused,
+    fetchedHere: subscription !== null,
     readwiseNodeId,
     scrollRatio: readFeedItemScrollRatio(sqlite, itemId)
   };

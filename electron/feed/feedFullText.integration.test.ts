@@ -10,7 +10,16 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 
 import type { DatabaseMigrationTarget } from '../../lib/core/database/migrationTypes.js';
 import { ensureFeedSidecar, FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/feedSidecarSchema.js';
-import { getFeedItem, ingestFeedItems, insertFeedSubscription } from '../../lib/core/feed/feedStore.js';
+import {
+  getFeedItem,
+  getFeedSubscription,
+  ingestFeedItems,
+  insertFeedSubscription,
+  listFeedAutoFullTextCandidates,
+  replaceFeedItemWithFullText,
+  updateFeedSubscription
+} from '../../lib/core/feed/feedStore.js';
+import { migrateFeedSubscriptionFullText } from '../../lib/core/feed/feedSubscriptionSchema.js';
 import { processFeedResponse } from '../../lib/core/feed/processFeedResponse.js';
 
 import { extractFeedArticle } from './feedArticleExtract.js';
@@ -52,8 +61,10 @@ function subscribe(paths: string[]) {
   if (feed.kind !== 'feed') throw new Error('expected a feed');
   const ids = ingestFeedItems(sqlite, { firstFetch: true, items: feed.items, siteName: 'Local', sourceId: source.id });
   // Newest first; these posts are undated, so feed order holds.
-  return ids;
+  return Object.assign(ids, { sourceId: source.id });
 }
+
+const ARTICLE = `<html><body><article><p>${'A summary feed only carries the opening line, so the reader asks for the page. '.repeat(10)}</p></article></body></html>`;
 
 function syncState(itemId: string) {
   return sqlite.prepare("SELECT sync_dirty, updated_at FROM sync_object_state WHERE object_type = 'feed_item' AND object_id = ?").get(itemId) as
@@ -132,7 +143,7 @@ it('tells a refused or verification page apart from other failures', async () =>
 it('passes HTTP 429 and its Retry-After to the queue', async () => {
   const [id] = subscribe(['/busy']);
   pages['/busy'] = { body: 'slow down', headers: { 'retry-after': '90' }, status: 429 };
-  await expect(runFeedFullTextJob(deps(), { host: '127.0.0.1', itemId: id!, manual: false }))
+  await expect(runFeedFullTextJob(deps(), { host: '127.0.0.1', itemId: id!, manual: true }))
     .resolves.toMatchObject({ kind: 'rate-limited', result: { status: 'rate_limited' }, retryAfterMs: 90_000 });
 });
 
@@ -141,4 +152,69 @@ it('leaves posts of a subscription another computer fetches alone', async () => 
   sqlite.prepare('DELETE FROM main.feed_subscriptions').run();
   await expect(resolveFeedFullTextTarget(deps(), id!)).resolves.toEqual({ message: null, status: 'not_fetcher' });
   expect(requests).toEqual([]);
+});
+
+it('adds the automatic full-text columns to libraries created before them', () => {
+  const old = new BetterSqlite3(':memory:');
+  try {
+    old.exec(`CREATE TABLE feed_subscriptions (id TEXT PRIMARY KEY, feed_url TEXT NOT NULL, title TEXT NOT NULL,
+      created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`);
+    old.exec("INSERT INTO feed_subscriptions VALUES ('s', 'https://x.example/feed', 'X', 'now', 'now')");
+    migrateFeedSubscriptionFullText(old);
+    migrateFeedSubscriptionFullText(old);
+    expect(old.prepare('SELECT auto_full_text, full_text_blocked_count FROM feed_subscriptions').get())
+      .toEqual({ auto_full_text: 0, full_text_blocked_count: 0 });
+  } finally {
+    old.close();
+  }
+});
+
+it('fetches automatically only for subscriptions that turned it on', async () => {
+  const ids = subscribe(['/posts/1']);
+  pages['/posts/1'] = { body: ARTICLE };
+  await expect(runFeedFullTextJob(deps(), { host: '127.0.0.1', itemId: ids[0]!, manual: false }))
+    .resolves.toMatchObject({ result: { status: 'failed' } });
+  expect(requests).toEqual([]);
+  updateFeedSubscription(sqlite, ids.sourceId, { autoFullText: true });
+  await expect(runFeedFullTextJob(deps(), { host: '127.0.0.1', itemId: ids[0]!, manual: false }))
+    .resolves.toMatchObject({ result: { status: 'updated' } });
+});
+
+it('picks the newest ten summary-only posts for automatic full text', () => {
+  const ids = subscribe(Array.from({ length: 14 }, (_, index) => `/posts/${index}`));
+  replaceFeedItemWithFullText(sqlite, { content: 'full', itemId: ids[1]!, wordCount: 900 });
+  // Just fetched, newest first: the full post is skipped and the four oldest wait until opened.
+  expect(listFeedAutoFullTextCandidates(sqlite, ids.sourceId, ids)).toEqual([ids[0], ...ids.slice(2, 11)]);
+  expect(listFeedAutoFullTextCandidates(sqlite, ids.sourceId, [])).toEqual([]);
+  expect(listFeedAutoFullTextCandidates(sqlite, ids.sourceId)).toHaveLength(10);
+});
+
+it('pauses automatic full text after the site refuses twice in a row, while fetching by hand still works', async () => {
+  const ids = subscribe(['/a', '/b', '/c', '/d', '/e']);
+  updateFeedSubscription(sqlite, ids.sourceId, { autoFullText: true });
+  pages['/a'] = { body: 'no', status: 403 };
+  pages['/b'] = { body: ARTICLE };
+  pages['/c'] = { body: '<html><head><title>Just a moment...</title></head><body>Checking your browser</body></html>' };
+  pages['/d'] = { body: 'no', status: 403 };
+  pages['/e'] = { body: ARTICLE };
+  const auto = (id: string) => runFeedFullTextJob(deps(), { host: '127.0.0.1', itemId: id, manual: false });
+
+  // An article between two refusals starts the count again.
+  await auto(ids[0]!);
+  await auto(ids[1]!);
+  await auto(ids[2]!);
+  expect(getFeedSubscription(sqlite, ids.sourceId)).toMatchObject({ autoFullText: true, autoFullTextPaused: false });
+  await expect(auto(ids[3]!)).resolves.toMatchObject({ result: { status: 'blocked' } });
+  expect(getFeedSubscription(sqlite, ids.sourceId)).toMatchObject({ autoFullText: true, autoFullTextPaused: true });
+
+  const asked = requests.length;
+  await expect(auto(ids[4]!)).resolves.toMatchObject({ result: { status: 'failed' } });
+  expect(requests).toHaveLength(asked);
+  expect(listFeedAutoFullTextCandidates(sqlite, ids.sourceId)).toContain(ids[4]);
+  // By hand it still fetches, and the pause holds until turned on again.
+  await expect(runFeedFullTextJob(deps(), { host: '127.0.0.1', itemId: ids[4]!, manual: true }))
+    .resolves.toMatchObject({ result: { status: 'updated' } });
+  expect(getFeedSubscription(sqlite, ids.sourceId)).toMatchObject({ autoFullTextPaused: true });
+  updateFeedSubscription(sqlite, ids.sourceId, { autoFullText: true });
+  expect(getFeedSubscription(sqlite, ids.sourceId)).toMatchObject({ autoFullTextPaused: false });
 });

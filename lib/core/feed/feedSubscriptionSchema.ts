@@ -22,6 +22,8 @@ export const FEED_SUBSCRIPTION_SCHEMA = [
     last_error TEXT,
     failure_count INTEGER NOT NULL DEFAULT 0,
     next_fetch_at TEXT,
+    auto_full_text INTEGER NOT NULL DEFAULT 0,
+    full_text_blocked_count INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   )`,
@@ -36,4 +38,10 @@ export function migrateFeedSubscriptions(sqlite: DatabaseMigrationTarget) {
 export function migrateFeedSubscriptionManagement(sqlite: DatabaseMigrationTarget) {
   addColumnIfMissing(sqlite, 'feed_subscriptions', 'group_name', 'TEXT');
   addColumnIfMissing(sqlite, 'feed_subscriptions', 'refresh_interval_minutes', 'INTEGER');
+}
+
+/** Adds the per-source automatic full-text switch and its block counter. */
+export function migrateFeedSubscriptionFullText(sqlite: DatabaseMigrationTarget) {
+  addColumnIfMissing(sqlite, 'feed_subscriptions', 'auto_full_text', 'INTEGER NOT NULL DEFAULT 0');
+  addColumnIfMissing(sqlite, 'feed_subscriptions', 'full_text_blocked_count', 'INTEGER NOT NULL DEFAULT 0');
 }

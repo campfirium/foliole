@@ -1,5 +1,5 @@
 import { BookmarkCheck, BookmarkPlus, Circle, CircleCheck, EyeOff, ExternalLink, Library, LoaderCircle, ScrollText, Undo2 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 
 import type { FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFeedContract';
 import type { EditorAdapter } from '../../../features/editor/adapters/EditorAdapter';
@@ -8,7 +8,7 @@ import { useAppearanceSettings } from '../../../features/settings/context/Appear
 import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { AppButton, AppIconButton } from '../../../shared/ui';
 
-import { resolveFeedSaveButtonState, type FeedSaveButtonState, useFeedFullTextFetch } from './feedArticleActions';
+import { resolveFeedSaveButtonState, shouldFetchFullTextOnOpen, type FeedSaveButtonState, useFeedFullTextFetch } from './feedArticleActions';
 import { useFeedReadingProgress } from './useFeedReadingProgress';
 
 export interface FeedArticleReaderProps {
@@ -43,8 +43,6 @@ export function FeedArticleReader({ item, leading, onEditorReady, onOpenOriginal
   const saveState = resolveFeedSaveButtonState(item);
   const handleEditorReady = useFeedReadingProgress(item, onEditorReady);
   const meta = feedArticleMeta(item, locale, t);
-  const { busyIds, fetchFullText } = useFeedFullTextFetch(t);
-  const fetchingFullText = busyIds.has(item.id);
   return (
     <article className="flex h-full min-h-0 flex-col" data-feed-article={item.id} data-testid="feed-article-reader">
       <header className="flex min-h-[var(--workspace-top-toolbar-height)] items-center gap-1 border-b border-foreground/[0.06] px-3">
@@ -62,17 +60,7 @@ export function FeedArticleReader({ item, leading, onEditorReady, onOpenOriginal
           label={item.isIgnored ? t('desktop.feed.unignore') : t('desktop.feed.ignore')}
           onClick={onToggleIgnored}
         />
-        {item.fetchedHere && item.url ? (
-          <AppIconButton
-            data-testid="feed-fetch-full-text"
-            disabled={fetchingFullText}
-            icon={fetchingFullText
-              ? <LoaderCircle aria-hidden="true" className="animate-spin" size={15} strokeWidth={1.8} />
-              : <ScrollText aria-hidden="true" size={15} strokeWidth={1.8} />}
-            label={fetchingFullText ? t('desktop.feed.fullText.fetching') : t('desktop.feed.fullText.fetch')}
-            onClick={() => void fetchFullText(item)}
-          />
-        ) : null}
+        <FeedFullTextButton item={item} />
         {item.url ? (
           <AppIconButton
             icon={<ExternalLink aria-hidden="true" size={15} strokeWidth={1.8} />}
@@ -103,6 +91,29 @@ export function FeedArticleReader({ item, leading, onEditorReady, onOpenOriginal
         />
       </div>
     </article>
+  );
+}
+
+/** Fetches the full article on the computer that fetches the post's subscription; automatic ones fetch on opening. */
+function FeedFullTextButton({ item }: { item: FeedItemWithLibraryMatch }) {
+  const { t } = useLocalization();
+  const { busyIds, fetchFullText } = useFeedFullTextFetch(t);
+  const fetching = busyIds.has(item.id);
+  // Once per opened post: later updates of the same post do not ask its site again.
+  useEffect(() => {
+    if (shouldFetchFullTextOnOpen(item)) void fetchFullText(item, true);
+  }, [fetchFullText, item]);
+  if (!item.fetchedHere || !item.url) return null;
+  return (
+    <AppIconButton
+      data-testid="feed-fetch-full-text"
+      disabled={fetching}
+      icon={fetching
+        ? <LoaderCircle aria-hidden="true" className="animate-spin" size={15} strokeWidth={1.8} />
+        : <ScrollText aria-hidden="true" size={15} strokeWidth={1.8} />}
+      label={fetching ? t('desktop.feed.fullText.fetching') : t('desktop.feed.fullText.fetch')}
+      onClick={() => void fetchFullText(item)}
+    />
   );
 }
 

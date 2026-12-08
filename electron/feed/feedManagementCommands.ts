@@ -16,6 +16,7 @@ import {
   createFeedFetcherDeps,
   loadFeedFetchSettings,
   openFeedDatabase,
+  queueAutoFullText,
   rescheduleFeedFetching,
   runFeedFetchExclusive,
   saveFeedFetchSettings
@@ -61,6 +62,7 @@ function parsePatch(value: unknown): FeedSubscriptionPatch {
   if (raw.title !== undefined) patch.title = asString(raw.title, 'patch.title');
   if (raw.groupName !== undefined) patch.groupName = optionalString(raw.groupName, 'patch.groupName');
   if (raw.allowPrivateNetwork !== undefined) patch.allowPrivateNetwork = raw.allowPrivateNetwork === true;
+  if (raw.autoFullText !== undefined) patch.autoFullText = raw.autoFullText === true;
   if (raw.refreshIntervalMinutes !== undefined) {
     const minutes = raw.refreshIntervalMinutes;
     if (minutes !== null && typeof minutes !== 'number') throw new Error('patch.refreshIntervalMinutes must be a number or null.');
@@ -95,8 +97,11 @@ export function handleFeedManagementCommand(command: string, args: Record<string
     case NATIVE_COMMANDS.exportFeedSubscriptions:
       return exportSubscriptions();
     case NATIVE_COMMANDS.updateFeedSubscription: {
-      const updated = updateFeedSubscription(openFeedDatabase(), asString(args.id, 'id'), parsePatch(args.patch));
+      const patch = parsePatch(args.patch);
+      const updated = updateFeedSubscription(openFeedDatabase(), asString(args.id, 'id'), patch);
       rescheduleFeedFetching();
+      // Turned on: the newest summary-only posts it already has get their full text too.
+      if (patch.autoFullText === true) void queueAutoFullText(updated.id);
       return updated;
     }
     case NATIVE_COMMANDS.removeFeedSubscription:

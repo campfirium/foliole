@@ -34,6 +34,8 @@ export interface FeedItemWithLibraryMatch extends FeedItem {
   scrollRatio: number | null;
   /** This computer fetches the post's subscription, so it can fetch the full article. */
   fetchedHere: boolean;
+  /** Automatic full text is on for the subscription here and not paused: opening a summary-only post fetches its article. */
+  autoFullText: boolean;
 }
 
 export interface FeedImportSummary {

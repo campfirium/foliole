@@ -24,6 +24,8 @@ export interface FeedFetcherDeps {
   /** Runs a short database step while holding the library connection. */
   withDatabase: <T>(run: (sqlite: DatabaseMigrationTarget) => T) => Promise<T>;
   sidecarPath: () => string;
+  /** New posts were stored for a subscription, newest first. */
+  onInserted?: (sourceId: string, itemIds: string[]) => void;
 }
 
 export interface FeedRefreshResult {
@@ -133,6 +135,7 @@ export async function addFeedSubscription(deps: FeedFetcherDeps, input: AddFeedS
       at: iso(now), error: null, etag: okResponse.etag, lastModified: okResponse.lastModified,
       nextFetchAt: iso(now + FEED_REFRESH_INTERVAL_MS)
     });
+    if (inserted.length > 0) deps.onInserted?.(subscription.id, inserted);
     return { created: true, inserted: inserted.length, subscription: getFeedSubscription(sqlite, subscription.id)! };
   });
 }
@@ -184,6 +187,7 @@ export async function refreshFeedSubscription(deps: FeedFetcherDeps, sourceId: s
       at: iso(now), error: null, etag: outcome.response.etag, lastModified: outcome.response.lastModified,
       nextFetchAt, siteUrl: outcome.feed.siteUrl
     });
+    if (inserted.length > 0) deps.onInserted?.(sourceId, inserted);
     return { error: null, inserted: inserted.length, sourceId };
   });
 }

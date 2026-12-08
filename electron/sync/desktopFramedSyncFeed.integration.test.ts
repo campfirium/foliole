@@ -16,7 +16,8 @@ import {
   ingestFeedItems,
   insertFeedSubscription,
   replaceFeedItemWithFullText,
-  setFeedItemState
+  setFeedItemState,
+  updateFeedSubscription
 } from '../../lib/core/feed/feedStore.js';
 import type { NormalizedFeedItem } from '../../lib/core/feed/normalizeFeedItem.js';
 import { compareFramedSyncDatabaseInventories } from '../../lib/core/sync/framedSyncDatabaseDifference.js';
@@ -134,6 +135,7 @@ async function workOffline({ a, b, sync }: Computers, first: string, second: str
 
 /** B takes over fetching: the subscription keeps its id, so posts, state and progress stay attached. */
 async function handOver({ a, b, sync }: Computers, sourceId: string, first: string) {
+  withLibrary(a, (sqlite) => updateFeedSubscription(sqlite, sourceId, { autoFullText: true }, '2026-12-01T23:00:00.000Z'));
   withLibrary(b, (sqlite) => requestFeedHandoff(sqlite, sourceId, '2026-12-02T00:00:00.000Z'));
   await sync();
   withLibrary(a, (sqlite) => processFeedHandoffs(sqlite, '2026-12-02T00:00:01.000Z'));
@@ -141,7 +143,8 @@ async function handOver({ a, b, sync }: Computers, sourceId: string, first: stri
   withLibrary(b, (sqlite) => processFeedHandoffs(sqlite, '2026-12-02T00:00:02.000Z'));
   await sync();
   withLibrary(b, (sqlite) => {
-    expect(getFeedSubscription(sqlite, sourceId)).toMatchObject({ feedUrl: FEED_URL, groupName: 'News', id: sourceId, title: 'Example' });
+    expect(getFeedSubscription(sqlite, sourceId))
+      .toMatchObject({ autoFullText: true, feedUrl: FEED_URL, groupName: 'News', id: sourceId, title: 'Example' });
     expect(listFeedRemoteSources(sqlite)).toEqual([]);
     // New posts from the new fetcher arrive under the same subscription; one already seen is not fetched again.
     expect(ingestFeedItems(sqlite, { firstFetch: false, items: [post(3), post(4)], siteName: 'Example', sourceId })).toHaveLength(1);
