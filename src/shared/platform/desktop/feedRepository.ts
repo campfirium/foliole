@@ -29,6 +29,7 @@ function createRuntimeFeedRepository(invoke: Invoke) {
     markAllRead: (query: Omit<FeedItemListArgs, 'keepIds'>) => invoke(NATIVE_COMMANDS.markFeedItemsRead, query),
     getItem: (itemId: string) => invoke(NATIVE_COMMANDS.getFeedItem, { itemId }),
     saveToLibrary: (itemId: string) => invoke(NATIVE_COMMANDS.saveFeedItemToLibrary, { itemId }),
+    fetchFullText: (itemId: string) => invoke(NATIVE_COMMANDS.fetchFeedItemFullText, { itemId }),
     addSubscription: (url: string, allowPrivateNetwork: boolean) =>
       invoke(NATIVE_COMMANDS.addFeedSubscription, { allowPrivateNetwork, url }),
     refreshAll: () => invoke(NATIVE_COMMANDS.refreshFeedSubscriptions, undefined),

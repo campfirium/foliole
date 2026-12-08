@@ -9,6 +9,7 @@ export const NATIVE_FEED_COMMANDS = {
   saveFeedItemProgress: 'save_feed_item_progress',
   markFeedItemsRead: 'mark_feed_items_read',
   saveFeedItemToLibrary: 'save_feed_item_to_library',
+  fetchFeedItemFullText: 'fetch_feed_item_full_text',
   addFeedSubscription: 'add_feed_subscription',
   refreshFeedSubscriptions: 'refresh_feed_subscriptions',
   importFeedSubscriptions: 'import_feed_subscriptions',

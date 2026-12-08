@@ -14,11 +14,19 @@ import { asBoolean, asString, asStringArray } from '../ipc/commandParsers.js';
 import { addFeedSubscription } from './feedFetcher.js';
 import { readFeedItemWithLibraryMatch, saveFeedItemCommand } from './feedLibrarySaveCommand.js';
 import { handleFeedManagementCommand, isFeedManagementCommand } from './feedManagementCommands.js';
-import { assertFeedPreviewEnabled, createFeedFetcherDeps, openFeedDatabase, rescheduleFeedFetching, runFeedFetchExclusive } from './feedRuntime.js';
+import {
+  assertFeedPreviewEnabled,
+  createFeedFetcherDeps,
+  openFeedDatabase,
+  requestFeedItemFullText,
+  rescheduleFeedFetching,
+  runFeedFetchExclusive
+} from './feedRuntime.js';
 
 const FEED_COMMANDS = new Set<string>([
   NATIVE_COMMANDS.addFeedSubscription,
   NATIVE_COMMANDS.countUnreadFeedItems,
+  NATIVE_COMMANDS.fetchFeedItemFullText,
   NATIVE_COMMANDS.getFeedItem,
   NATIVE_COMMANDS.listFeedItems,
   NATIVE_COMMANDS.listFeedSubscriptions,
@@ -60,6 +68,8 @@ export function handleFeedCommand(command: string, args: Record<string, unknown>
       return countUnreadFeedItems(openFeedDatabase());
     case NATIVE_COMMANDS.getFeedItem:
       return readFeedItemWithLibraryMatch(asString(args.itemId, 'itemId'));
+    case NATIVE_COMMANDS.fetchFeedItemFullText:
+      return requestFeedItemFullText(asString(args.itemId, 'itemId'), true);
     case NATIVE_COMMANDS.saveFeedItemToLibrary:
       return saveFeedItemCommand(asString(args.itemId, 'itemId'));
     case NATIVE_COMMANDS.setFeedItemState: {

@@ -8,6 +8,8 @@ const FEED_ACCEPT = 'application/rss+xml, application/atom+xml, application/feed
 export type FeedFetch = (url: string, init: RequestInit) => Promise<Response>;
 
 export interface FeedHttpRequest {
+  /** Defaults to feed formats; article pages ask for HTML. */
+  accept?: string;
   allowPrivateNetwork: boolean;
   etag?: string | null;
   lastModified?: string | null;
@@ -118,7 +120,7 @@ export async function requestFeed(fetchImpl: FeedFetch, request: FeedHttpRequest
   try {
     let current = assertFetchableFeedUrl(request.url, request.allowPrivateNetwork).toString();
     for (let hop = 0; hop <= FEED_MAX_REDIRECTS; hop += 1) {
-      const headers: Record<string, string> = { Accept: FEED_ACCEPT };
+      const headers: Record<string, string> = { Accept: request.accept ?? FEED_ACCEPT };
       // Validators belong to the stored address only.
       if (hop === 0 && request.etag) headers['If-None-Match'] = request.etag;
       if (hop === 0 && request.lastModified) headers['If-Modified-Since'] = request.lastModified;

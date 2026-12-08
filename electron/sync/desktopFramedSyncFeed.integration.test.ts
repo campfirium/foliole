@@ -10,7 +10,14 @@ import { readFeedItemScrollRatio, saveFeedItemProgress } from '../../lib/core/fe
 import { saveFeedItemToLibrary } from '../../lib/core/feed/feedLibrarySave.js';
 import { listFeedRemoteSources } from '../../lib/core/feed/feedRemoteSources.js';
 import { ensureFeedSidecar, FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/feedSidecarSchema.js';
-import { getFeedItem, getFeedSubscription, ingestFeedItems, insertFeedSubscription, setFeedItemState } from '../../lib/core/feed/feedStore.js';
+import {
+  getFeedItem,
+  getFeedSubscription,
+  ingestFeedItems,
+  insertFeedSubscription,
+  replaceFeedItemWithFullText,
+  setFeedItemState
+} from '../../lib/core/feed/feedStore.js';
 import type { NormalizedFeedItem } from '../../lib/core/feed/normalizeFeedItem.js';
 import { compareFramedSyncDatabaseInventories } from '../../lib/core/sync/framedSyncDatabaseDifference.js';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
@@ -79,7 +86,21 @@ async function subscribeAndFetch({ a, b, sync }: Computers) {
     // Seen posts travel too, so a computer taking over never fetches them again.
     expect(sqlite.prepare('SELECT COUNT(*) FROM feed.feed_item_dedup WHERE source_id = ?').pluck().get(sourceId)).toBe(3);
   });
-  return { first: itemIds[0]!, second: itemIds[1]!, sourceId };
+  return { first: itemIds[0]!, second: itemIds[1]!, sourceId, third: itemIds[2]! };
+}
+
+/** A fetches a post's full article: every computer gets the longer body under the same post. */
+async function fetchFullText({ a, b, sync }: Computers, itemId: string) {
+  const article = 'The whole article, paragraph after paragraph. '.repeat(40).trim();
+  withLibrary(a, (sqlite) => {
+    expect(replaceFeedItemWithFullText(sqlite, { content: article, itemId, now: '2026-11-30T00:00:00.000Z', wordCount: 240 })).toBe(true);
+  });
+  await sync();
+  for (const snapshot of [a, b]) {
+    withLibrary(snapshot, (sqlite) => {
+      expect(getFeedItem(sqlite, itemId)).toMatchObject({ content: article, contentKind: 'full', wordCount: 240 });
+    });
+  }
 }
 
 /** Both computers work offline: read on one, ignored on the other, progress on one, and both save the same post. */
@@ -138,14 +159,15 @@ async function handOver({ a, b, sync }: Computers, sourceId: string, first: stri
   expect(settled.states).toEqual([{ is_ignored: 1, is_read: 1, item_id: first }]);
 }
 
-it('syncs Feed between computers: posts, merged state and progress, one Topic per post, and handing over fetching', async () => {
+it('syncs Feed between computers: posts, full text, merged state and progress, one Topic per post, and handing over fetching', async () => {
   const fixture = await createDesktopFramedSyncTwoProcessFixture(undefined, true, true);
   const computers: Computers = { a: fixture.leftSnapshot, b: fixture.rightSnapshot, sync: async () => {
     expect(await reconnectFixturePeer(fixture.left, fixture.rightSnapshot)).toMatchObject({ complete: true });
     expect(await reconnectFixturePeer(fixture.right, fixture.leftSnapshot)).toMatchObject({ complete: true });
   } };
   try {
-    const { first, second, sourceId } = await subscribeAndFetch(computers);
+    const { first, second, sourceId, third } = await subscribeAndFetch(computers);
+    await fetchFullText(computers, third);
     await workOffline(computers, first, second);
     await handOver(computers, sourceId, first);
     expect(compareFramedSyncDatabaseInventories({ local: await readFixtureInventory(fixture.left),

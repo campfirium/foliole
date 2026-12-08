@@ -12,11 +12,28 @@ export interface FeedRefreshSummary {
   sourceId: string;
 }
 
+/**
+ * - `updated`: the post now carries the longer article.
+ * - `not_longer`: the page held no more text than the post already had; nothing changed.
+ * - `blocked`: the site refused (401/403) or answered with a bot check.
+ * - `rate_limited`: the site kept asking to wait (429).
+ * - `failed`: anything else, with a message.
+ * - `not_fetcher`: the post belongs to a subscription another computer fetches.
+ */
+export type FeedFullTextStatus = 'blocked' | 'failed' | 'not_fetcher' | 'not_longer' | 'rate_limited' | 'updated';
+
+export interface FeedFullTextResult {
+  message: string | null;
+  status: FeedFullTextStatus;
+}
+
 /** `readwiseNodeId`: a Readwise import of the same article, so saving opens it instead. */
 export interface FeedItemWithLibraryMatch extends FeedItem {
   readwiseNodeId: string | null;
   /** Where reading stopped on any device, as a share of the article height (0–1); null when never scrolled. */
   scrollRatio: number | null;
+  /** This computer fetches the post's subscription, so it can fetch the full article. */
+  fetchedHere: boolean;
 }
 
 export interface FeedImportSummary {
@@ -51,6 +68,8 @@ export interface NativeFeedCommandMap {
   [NATIVE_COMMANDS.markFeedItemsRead]: { args: Omit<FeedItemListArgs, 'keepIds'>; result: string[] };
   [NATIVE_COMMANDS.getFeedItem]: { args: { itemId: string }; result: FeedItemWithLibraryMatch | null };
   [NATIVE_COMMANDS.saveFeedItemToLibrary]: { args: { itemId: string }; result: FeedLibrarySaveResult };
+  /** Fetches the post's web page and replaces a shorter body with the article; fetcher only. */
+  [NATIVE_COMMANDS.fetchFeedItemFullText]: { args: { itemId: string }; result: FeedFullTextResult };
   [NATIVE_COMMANDS.addFeedSubscription]: {
     args: { allowPrivateNetwork?: boolean; groupName?: string | null; url: string };
     result: { created: boolean; inserted: number; subscription: FeedSubscription };

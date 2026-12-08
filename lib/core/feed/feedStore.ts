@@ -96,6 +96,32 @@ export function ingestFeedItems(sqlite: DatabaseMigrationTarget, input: {
   })();
 }
 
+/**
+ * Replaces a post's body with the full article fetched from its page. Only the
+ * fetching computer writes posts; other devices receive the longer body by sync.
+ * Requires the feed sidecar to be attached. Returns false when the post is gone.
+ */
+export function replaceFeedItemWithFullText(sqlite: DatabaseMigrationTarget, input: {
+  content: string;
+  itemId: string;
+  now?: string;
+  wordCount: number;
+}) {
+  const now = input.now ?? new Date().toISOString();
+  return sqlite.transaction(() => {
+    const changed = sqlite.prepare(`UPDATE feed.feed_items SET content = ?, content_kind = 'full', word_count = ?,
+      body_hash = ?, updated_at = ?, image_url = COALESCE(image_url, ?) WHERE id = ?`)
+      .run(input.content, input.wordCount, feedBodyHash(input.content), now, firstMarkdownImage(input.content), input.itemId) as { changes?: number };
+    if (!changed.changes) return false;
+    recordFeedSyncChange(sqlite, 'feed_item', input.itemId, now);
+    return true;
+  })();
+}
+
+function firstMarkdownImage(markdown: string) {
+  return /!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/.exec(markdown)?.[1] ?? null;
+}
+
 export {
   findFeedSubscriptionByUrl,
   type FeedFetchOutcome,

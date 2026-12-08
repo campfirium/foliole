@@ -12,7 +12,10 @@ import { appendMainProcessDiagnosticLog } from '../diagnostics/mainProcessDiagno
 import { notifyRuntimeStateChanged } from '../ipc/runtimeStateChangedEvents.js';
 import { FOLIOLE_INTERNAL_PRODUCT_NAME } from '../runtimeIdentity.js';
 
+import { extractFeedArticleOffMainThread } from './feedArticleWorkerClient.js';
 import { type FeedFetcherDeps, refreshFeedSubscriptions } from './feedFetcher.js';
+import { type FeedFullTextDeps, type FeedFullTextResult, resolveFeedFullTextTarget, runFeedFullTextJob } from './feedFullText.js';
+import { createFeedFullTextQueue } from './feedFullTextQueue.js';
 import { processFeedResponseOffMainThread } from './feedParseWorkerClient.js';
 import { createFeedScheduler } from './feedScheduler.js';
 
@@ -51,6 +54,37 @@ export function createFeedFetcherDeps(): FeedFetcherDeps {
     sidecarPath: resolveFeedSidecarPath,
     withDatabase: (run) => runWithDatabaseConnectionOwner(() => run(openDatabaseConnection().sqlite))
   };
+}
+
+function createFeedFullTextDeps(): FeedFullTextDeps {
+  const { fetch, sidecarPath, withDatabase } = createFeedFetcherDeps();
+  return { extract: extractFeedArticleOffMainThread, fetch, sidecarPath, withDatabase };
+}
+
+let fullTextQueue: ReturnType<typeof createFeedFullTextQueue<FeedFullTextResult>> | null = null;
+
+function resolveFullTextQueue() {
+  if (fullTextQueue) return fullTextQueue;
+  const deps = createFeedFullTextDeps();
+  fullTextQueue = createFeedFullTextQueue<FeedFullTextResult>({
+    clock: { clearTimeout: (handle) => clearTimeout(handle as NodeJS.Timeout), now: Date.now, setTimeout: (run, delayMs) => setTimeout(run, delayMs) },
+    run: async (job) => {
+      const outcome = await runFeedFullTextJob(deps, job);
+      if (outcome.result.status === 'updated') notifyRuntimeStateChanged('feed');
+      return outcome;
+    }
+  });
+  return fullTextQueue;
+}
+
+/**
+ * Fetches a post's full article on this computer when it fetches the post's
+ * subscription. Requests wait their turn per site; `manual` goes ahead of automatic ones.
+ */
+export async function requestFeedItemFullText(itemId: string, manual: boolean): Promise<FeedFullTextResult> {
+  const target = await resolveFeedFullTextTarget(createFeedFullTextDeps(), itemId);
+  if ('status' in target) return target;
+  return resolveFullTextQueue().enqueue({ host: target.host, itemId, manual });
 }
 
 let fetchChain: Promise<unknown> = Promise.resolve();

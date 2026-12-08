@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import type { FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFeedContract';
+import type { FeedFullTextResult, FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFeedContract';
 import type { Translate } from '../../../shared/localization/LocalizationProvider';
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
 import { openExternalUrl } from '../../../shared/platform/runtimeExternalNavigation';
@@ -81,4 +81,48 @@ export function useFeedArticleCommands(t: Translate, onOpenNode: (nodeId: string
     if (item.url) void openExternalUrl(item.url);
   }, []);
   return { openOriginal, save, setFlag };
+}
+
+function showFullTextResult(result: FeedFullTextResult, t: Translate) {
+  switch (result.status) {
+    case 'updated':
+      return showAppRuntimeNotice(t('desktop.feed.fullText.updated'), 'success');
+    case 'not_longer':
+      return showAppRuntimeNotice(t('desktop.feed.fullText.notLonger'), 'info');
+    case 'blocked':
+      return showAppRuntimeNotice(t('desktop.feed.fullText.blocked'));
+    case 'rate_limited':
+      return showAppRuntimeNotice(t('desktop.feed.fullText.rateLimited'));
+    case 'not_fetcher':
+      return showAppRuntimeNotice(t('desktop.feed.fullText.notFetcher'), 'info');
+    default:
+      return showAppRuntimeNotice(t('desktop.feed.failed', { message: result.message ?? '' }));
+  }
+}
+
+/**
+ * Fetches the full article for a post on the computer that fetches its feed.
+ * Requests wait their turn per site, so the button stays busy until the answer.
+ */
+export function useFeedFullTextFetch(t: Translate) {
+  const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(() => new Set());
+  const fetchFullText = useCallback(async (item: Pick<FeedItemWithLibraryMatch, 'id'>) => {
+    const repository = getFeedRepository();
+    if (!repository) return;
+    setBusyIds((current) => new Set(current).add(item.id));
+    try {
+      const result = await repository.fetchFullText(item.id);
+      if (result.status === 'updated') notifyFeedDataChanged();
+      showFullTextResult(result, t);
+    } catch (error) {
+      showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) }));
+    } finally {
+      setBusyIds((current) => {
+        const next = new Set(current);
+        next.delete(item.id);
+        return next;
+      });
+    }
+  }, [t]);
+  return { busyIds, fetchFullText };
 }
