@@ -11,6 +11,7 @@ import {
   DEMO_GUIDES_TITLE
 } from './demoGuides';
 import { DEMO_CAPTURED_VERSION, DEMO_SNAPSHOT_VERSION } from './demoLocalStorage';
+import { getDemoPdfAnchorNodeId, insertDemoPdfChild } from './demoPdf';
 import { createDemoWorkspaceSnapshot, installDemoWorkspaceSnapshot } from './demoWorkspaceSnapshot';
 
 beforeEach(() => {
@@ -37,7 +38,7 @@ it('places the generated Guides content under Guides while keeping Inbox empty f
     kind: 'folder',
     parentNodeId: null,
     title: DEMO_GUIDES_TITLE,
-    manualChildOrder: topLevelNodeIds
+    manualChildOrder: insertDemoPdfChild(topLevelNodeIds, getDemoPdfAnchorNodeId(DEMO_TOPICS))
   });
   expect(welcome).toMatchObject({
     kind: 'topic',
@@ -60,7 +61,7 @@ it('uses generated zh-hans Guides content for zh-hans routes', () => {
   const welcomeNodeId = getDemoTopicNodeId(DEFAULT_DEMO_TOPIC);
   const topLevelNodeIds = DEMO_TOPICS.filter((topic) => topic.parentId === null).map(getDemoTopicNodeId);
 
-  expect(snapshot.nodesById[DEMO_GUIDES_NODE_ID]?.manualChildOrder).toEqual(topLevelNodeIds);
+  expect(snapshot.nodesById[DEMO_GUIDES_NODE_ID]?.manualChildOrder).toEqual(insertDemoPdfChild(topLevelNodeIds, getDemoPdfAnchorNodeId(DEMO_TOPICS)));
   expect(snapshot.nodesById[welcomeNodeId]?.content).toContain('请先点击底部动作条里的 Read');
   expect(snapshot.nodesById[welcomeNodeId]?.content).toContain('# 欢迎使用 Foliole');
   expect(snapshot.nodesById[welcomeNodeId]?.content.match(/请先点击底部动作条里的 Read/g)).toHaveLength(1);

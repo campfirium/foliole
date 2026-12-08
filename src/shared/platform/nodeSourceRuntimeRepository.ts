@@ -1,5 +1,6 @@
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 
+import { lookupDemoNodeSourceDetails } from './demoNodeSourceDetails';
 import {
   toRuntimeNodeSourceDetails,
   type RuntimeNodeSourceDetails
@@ -9,6 +10,7 @@ import {
   toRuntimeNodeSourceUpdatePreview,
   type RuntimeNodeSourceUpdatePreview
 } from './nodeSourceUpdateRuntimePayloads';
+import { getDemoRuntimeState } from './runtime/demoRuntime';
 import { getRuntimeInvoke } from './runtimeInvoke';
 import { logRuntimeWarning } from './runtimeLogging';
 
@@ -22,6 +24,7 @@ export interface RuntimeIncomingUpdateActionResult {
 }
 
 export async function loadRuntimeNodeSourceDetails(nodeId: string): Promise<RuntimeNodeSourceDetails | null> {
+  if (getDemoRuntimeState().isDemo) return lookupDemoNodeSourceDetails(nodeId);
   const runtimeInvoke = getRuntimeInvoke();
   if (!runtimeInvoke) {
     return null;

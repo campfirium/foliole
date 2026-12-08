@@ -57,11 +57,16 @@ function resolveRequestedResource(projectRoot: string, requestUrl: string) {
 export function pdfJsResourcesPlugin(projectRoot: string): Plugin {
   let outputDirectory = '';
   let building = false;
+  let base = '/';
+  const stripBase = (url: string | undefined) => (
+    url && base !== '/' && url.startsWith(base) ? `/${url.slice(base.length)}` : url
+  );
   return {
     name: 'pdfjs-resources',
     configResolved(config) {
       outputDirectory = config.build.outDir;
       building = config.command === 'build';
+      base = config.base.startsWith('/') ? config.base.replace(/\/?$/, '/') : '/';
     },
     buildStart() {
       if (!building) return;
@@ -74,12 +79,13 @@ export function pdfJsResourcesPlugin(projectRoot: string): Plugin {
           next();
           return;
         }
-        if (request.url?.split('?')[0] === `/${PDFJS_RESOURCE_PUBLIC_PATH}/pdf-text-worker.mjs`) {
-          request.url = `/@fs/${path.join(projectRoot, 'src/shared/platform/runtime/pdfTextWorker.ts')}`;
+        const requestUrl = stripBase(request.url);
+        if (requestUrl?.split('?')[0] === `/${PDFJS_RESOURCE_PUBLIC_PATH}/pdf-text-worker.mjs`) {
+          request.url = `${base}@fs/${path.join(projectRoot, 'src/shared/platform/runtime/pdfTextWorker.ts')}`;
           next();
           return;
         }
-        const resourcePath = resolveRequestedResource(projectRoot, request.url ?? '/');
+        const resourcePath = resolveRequestedResource(projectRoot, requestUrl ?? '/');
         if (!resourcePath || !fs.existsSync(resourcePath) || !fs.statSync(resourcePath).isFile()) {
           next();
           return;

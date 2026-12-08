@@ -3,20 +3,20 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { pdfTopBarsRecordsSchema } from '../../../../lib/platform/pdfDocumentPreference';
 import { APP_SETTINGS_STORAGE_KEYS } from '../../../shared/config/appSettings';
 import {
-  loadRuntimeAppSettingsState,
+  loadRuntimePdfDocumentSettings,
   saveRuntimePdfDocumentPreference
 } from '../../../shared/platform/appSettingsState';
 
 import { loadPdfTopBarsPreference, savePdfTopBarsPreference } from './pdfTopBarsPreferences';
 
 vi.mock('../../../shared/platform/appSettingsState', () => ({
-  loadRuntimeAppSettingsState: vi.fn(),
+  loadRuntimePdfDocumentSettings: vi.fn(),
   saveRuntimePdfDocumentPreference: vi.fn()
 }));
 let settings: Record<string, string>;
 beforeEach(() => {
   settings = { 'foliole-pdf-document-views': 'existing ranges' };
-  vi.mocked(loadRuntimeAppSettingsState).mockImplementation(async () => settings);
+  vi.mocked(loadRuntimePdfDocumentSettings).mockImplementation(async () => settings);
   vi.mocked(saveRuntimePdfDocumentPreference).mockImplementation(async (next) => {
     if (next.kind !== 'topBars') throw new Error('Unexpected preference');
     const key = APP_SETTINGS_STORAGE_KEYS.pdfTopBarsPreferences;

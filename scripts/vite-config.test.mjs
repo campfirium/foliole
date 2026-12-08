@@ -66,10 +66,10 @@ describe('vite config', () => {
     expect(viteConfig.build?.emptyOutDir).toBe(true);
   });
 
-  it('packages PDF.js resources for both PDF-capable renderers', () => {
+  it('packages PDF.js resources for every PDF-capable renderer, the web Demo included', () => {
     expect(viteConfig.plugins?.some((plugin) => plugin && 'name' in plugin && plugin.name === 'pdfjs-resources')).toBe(true);
     expect(companionViteConfig.plugins?.some((plugin) => plugin && 'name' in plugin && plugin.name === 'pdfjs-resources')).toBe(true);
-    expect(demoViteConfig.plugins?.some((plugin) => plugin && 'name' in plugin && plugin.name === 'pdfjs-resources')).toBe(false);
+    expect(demoViteConfig.plugins?.some((plugin) => plugin && 'name' in plugin && plugin.name === 'pdfjs-resources')).toBe(true);
   });
 
   it('does not reload the dev renderer when Electron rewrites its runtime startup html', () => {

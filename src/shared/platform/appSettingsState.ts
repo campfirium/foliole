@@ -1,8 +1,13 @@
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 import type { NativeCommandArgs } from '../../../lib/platform/nativeContract';
 import type { PdfDocumentPreference } from '../../../lib/platform/pdfDocumentPreference';
+import { APP_SETTINGS_STORAGE_KEYS } from '../config/appSettings';
 
+import { getDemoRuntimeState } from './runtime/demoRuntime';
 import { getRuntimeInvoke } from './runtimeInvoke';
+
+// Starts with the Demo storage prefix, so resetting the Demo clears it with the rest of its local data.
+const DEMO_PDF_PREFERENCES_STORAGE_KEY = 'foliole-demo-pdf-preferences-v1';
 
 function toStringRecord(value: unknown): Record<string, string> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -35,8 +40,47 @@ export function saveRuntimeAppSettingsState(settings: Record<string, string>) {
   return saveRuntimeSettings({ settings });
 }
 
+/** The PDF reader's per-document preferences; the web Demo has no native settings store, so it keeps them in the browser. */
+export async function loadRuntimePdfDocumentSettings(): Promise<Record<string, string> | null> {
+  if (getDemoRuntimeState().isDemo) return readDemoPdfPreferences();
+  return loadRuntimeAppSettingsState();
+}
+
 export function saveRuntimePdfDocumentPreference(pdfPreference: PdfDocumentPreference) {
+  if (getDemoRuntimeState().isDemo) return Promise.resolve(writeDemoPdfPreference(pdfPreference));
   return saveRuntimeSettings({ pdfPreference });
+}
+
+function readDemoPdfPreferences(): Record<string, string> {
+  try {
+    return toStringRecord(JSON.parse(globalThis.localStorage?.getItem(DEMO_PDF_PREFERENCES_STORAGE_KEY) ?? '{}'));
+  } catch {
+    return {};
+  }
+}
+
+function writeDemoPdfPreference(pdfPreference: PdfDocumentPreference) {
+  const settings = readDemoPdfPreferences();
+  const key = pdfPreference.kind === 'topBars'
+    ? APP_SETTINGS_STORAGE_KEYS.pdfTopBarsPreferences
+    : APP_SETTINGS_STORAGE_KEYS.pdfDocumentViews;
+  let records: Record<string, unknown> = {};
+  try {
+    const parsed: unknown = JSON.parse(settings[key] ?? '{}');
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) records = parsed as Record<string, unknown>;
+  } catch {
+    records = {};
+  }
+  records[pdfPreference.fingerprint] = pdfPreference.kind === 'topBars' ? pdfPreference.enabled : pdfPreference.view;
+  try {
+    globalThis.localStorage?.setItem(
+      DEMO_PDF_PREFERENCES_STORAGE_KEY,
+      JSON.stringify({ ...settings, [key]: JSON.stringify(records) })
+    );
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 async function saveRuntimeSettings(args: NativeCommandArgs<typeof NATIVE_COMMANDS.saveAppSettingsState>) {

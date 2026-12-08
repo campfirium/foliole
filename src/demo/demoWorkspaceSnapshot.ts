@@ -18,6 +18,7 @@ import {
 import { createDemoIndexNode } from './demoIndex';
 import { DEMO_CAPTURED_VERSION, DEMO_SNAPSHOT_VERSION } from './demoLocalStorage';
 import type { DemoPackReviewItem, DemoPackReviewScheduleSeed } from './demoPack';
+import { createDemoPdfNode, getDemoPdfAnchorNodeId, insertDemoPdfChild } from './demoPdf';
 import { isLocaleDemoPath, resolveDemoLocalePathSegment, resolveGuideSlugFromPath } from './demoRoutes';
 import { repairDemoWorkspaceState, resolveDemoNodeIdFromPath } from './demoWorkspaceSnapshotRepair';
 
@@ -40,10 +41,14 @@ export function createDemoWorkspaceSnapshot(pathname: string, now = new Date()):
   const activeTopic = resolveDemoTopicFromPath(pathname, topics);
   const demoTopicNodes = createDemoTopicNodes(now, topics);
   const officialNodes = demoTopicNodes;
-  const guideChildNodeIds = topics.filter((topic) => topic.parentId === null).map((topic) => getDemoTopicNodeId(topic));
+  const pdf = createDemoPdfNode(timestamp);
+  const guideChildNodeIds = insertDemoPdfChild(
+    topics.filter((topic) => topic.parentId === null).map((topic) => getDemoTopicNodeId(topic)),
+    getDemoPdfAnchorNodeId(topics)
+  );
   const dive = createDemoDiveNode(topics, timestamp);
   const index = createDemoIndexNode(resolveDemoLocalePathSegment(pathname), timestamp);
-  const allNodes = [createDemoGuidesNode(guideChildNodeIds, timestamp), ...officialNodes, ...(dive ? [dive] : []), index];
+  const allNodes = [createDemoGuidesNode(guideChildNodeIds, timestamp), ...officialNodes, pdf, ...(dive ? [dive] : []), index];
   const activeNodeId = getDemoTopicNodeId(activeTopic);
   const snapshot = moveDemoGuidesBeforeInbox(ensureInboxNodeInSnapshot({
     activeNodeId,

@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { pdfReadingViewsSchema } from '../../../../lib/platform/pdfDocumentPreference';
 import { APP_SETTINGS_STORAGE_KEYS } from '../../../shared/config/appSettings';
 import {
-  loadRuntimeAppSettingsState,
+  loadRuntimePdfDocumentSettings,
   saveRuntimePdfDocumentPreference
 } from '../../../shared/platform/appSettingsState';
 
@@ -11,13 +11,13 @@ import { DEFAULT_PDF_READING_VIEW } from './pdfReadingView';
 import { loadPdfReadingView, savePdfReadingView } from './pdfReadingViewRepository';
 
 vi.mock('../../../shared/platform/appSettingsState', () => ({
-  loadRuntimeAppSettingsState: vi.fn(),
+  loadRuntimePdfDocumentSettings: vi.fn(),
   saveRuntimePdfDocumentPreference: vi.fn()
 }));
 let settings: Record<string, string>;
 beforeEach(() => {
   settings = { other: 'preserved' };
-  vi.mocked(loadRuntimeAppSettingsState).mockImplementation(async () => settings);
+  vi.mocked(loadRuntimePdfDocumentSettings).mockImplementation(async () => settings);
   vi.mocked(saveRuntimePdfDocumentPreference).mockImplementation(async (next) => {
     if (next.kind !== 'readingView') throw new Error('Unexpected preference');
     const key = APP_SETTINGS_STORAGE_KEYS.pdfDocumentViews;

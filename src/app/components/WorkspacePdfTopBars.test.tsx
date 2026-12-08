@@ -31,7 +31,7 @@ vi.mock('react-pdf', () => ({
   useDocumentContext: () => ({ pdf: { fingerprints: [backend.fingerprint] } })
 }));
 vi.mock('../../shared/platform/appSettingsState', () => ({
-  loadRuntimeAppSettingsState: async () => backend.settings,
+  loadRuntimePdfDocumentSettings: async () => backend.settings,
   saveRuntimePdfDocumentPreference: async (next: PdfDocumentPreference) => {
     if (backend.failSave) return false;
     if (next.kind !== 'topBars') throw new Error('Unexpected preference');

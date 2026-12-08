@@ -83,9 +83,14 @@ export function demoCanonicalRouteDevPlugin(): Plugin {
 }
 
 export default mergeConfig(
-  createSharedViteConfig(PROJECT_ROOT),
+  createSharedViteConfig(PROJECT_ROOT, { pdfJsResources: true }),
   defineConfig({
     base: '/assets/demo/',
+    optimizeDeps: {
+      // Same as the desktop renderer: React-PDF must load the PDF.js core before its viewer module evaluates.
+      exclude: ['react-pdf'],
+      include: ['react-pdf > warning']
+    },
     root: path.resolve(PROJECT_ROOT, 'src/demo'),
     plugins: [demoManifestPlugin(), demoCanonicalRouteDevPlugin()],
     build: {

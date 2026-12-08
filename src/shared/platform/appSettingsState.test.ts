@@ -56,3 +56,24 @@ it('round-trips the full-text search index strategy through the platform bridge'
     settings: { [FULL_TEXT_SEARCH_INDEX_STRATEGY_SETTING_KEY]: 'cjk-trigram' }
   });
 });
+
+it('keeps web Demo PDF document preferences in browser storage under the Demo prefix', async () => {
+  vi.resetModules();
+  vi.doMock('./runtime/demoRuntime', () => ({ getDemoRuntimeState: () => ({ isDemo: true }) }));
+  try {
+    window.localStorage.clear();
+    const demo = await import('./appSettingsState');
+    await expect(demo.loadRuntimePdfDocumentSettings()).resolves.toEqual({});
+    await expect(demo.saveRuntimePdfDocumentPreference({ kind: 'topBars', fingerprint: 'fp', enabled: false })).resolves.toBe(true);
+    const view = { mode: 'auto' as const, automatic: null, manual: null };
+    await expect(demo.saveRuntimePdfDocumentPreference({ kind: 'readingView', fingerprint: 'fp', view })).resolves.toBe(true);
+    const settings = await demo.loadRuntimePdfDocumentSettings();
+    expect(JSON.parse(settings?.['foliole-pdf-top-bars-preferences'] ?? 'null')).toEqual({ fp: false });
+    expect(JSON.parse(settings?.['foliole-pdf-document-views'] ?? 'null')).toEqual({ fp: view });
+    expect(Object.keys(window.localStorage).every((key) => key.startsWith('foliole-demo-'))).toBe(true);
+  } finally {
+    window.localStorage.clear();
+    vi.doUnmock('./runtime/demoRuntime');
+    vi.resetModules();
+  }
+});

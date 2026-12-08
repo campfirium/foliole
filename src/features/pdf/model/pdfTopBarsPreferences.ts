@@ -1,11 +1,11 @@
 import { pdfTopBarsRecordsSchema } from '../../../../lib/platform/pdfDocumentPreference';
 import { APP_SETTINGS_STORAGE_KEYS } from '../../../shared/config/appSettings';
-import { loadRuntimeAppSettingsState, saveRuntimePdfDocumentPreference } from '../../../shared/platform/appSettingsState';
+import { loadRuntimePdfDocumentSettings, saveRuntimePdfDocumentPreference } from '../../../shared/platform/appSettingsState';
 
 const key = APP_SETTINGS_STORAGE_KEYS.pdfTopBarsPreferences;
 
 export async function loadPdfTopBarsPreference(fingerprint: string) {
-  const settings = await loadRuntimeAppSettingsState();
+  const settings = await loadRuntimePdfDocumentSettings();
   if (!settings) throw new Error('PDF top bar settings are unavailable.');
   const records = pdfTopBarsRecordsSchema.parse(JSON.parse(settings[key] ?? '{}'));
   return records[fingerprint] ?? true;
