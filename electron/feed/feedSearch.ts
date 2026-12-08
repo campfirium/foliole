@@ -5,7 +5,7 @@ import { buildExcerpt } from '../../lib/core/database/workspaceSearchResultBuild
 import type { WorkspaceSearchResult } from '../../lib/core/database/workspaceSearchResults.js';
 import { searchFeedItemCandidates } from '../../lib/core/feed/feedStore.js';
 
-import { isFeedPreviewEnabled, openFeedDatabase, resolveFeedSidecarPath } from './feedRuntime.js';
+import { openFeedDatabase, resolveFeedSidecarPath } from './feedRuntime.js';
 
 const FEED_SEARCH_RESULT_LIMIT = 30;
 
@@ -15,7 +15,7 @@ const FEED_SEARCH_RESULT_LIMIT = 30;
  * against posts yet, since the candidate narrowing needs one plain term.
  */
 export function searchFeedItems(query: string, groups: string[][]): WorkspaceSearchResult[] {
-  if (!isFeedPreviewEnabled() || !existsSync(resolveFeedSidecarPath())) return [];
+  if (!existsSync(resolveFeedSidecarPath())) return [];
   const plan = buildFtsSearchQueryPlan(query, groups);
   if (!plan.normalizedQuery || plan.advancedQuery || plan.expandedExpression) return [];
   const term = [...plan.queryTokens].sort((left, right) => right.length - left.length)[0] ?? plan.normalizedQuery;

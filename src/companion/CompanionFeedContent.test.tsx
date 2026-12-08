@@ -98,10 +98,10 @@ it('tells a phone without subscriptions that they come from a computer', async (
   expect(await screen.findByText('desktop.feed.noSyncedSubscriptions')).toBeInTheDocument();
 });
 
-it('shows no Feed row outside preview builds', () => {
+it('shows the Feed row in release builds', () => {
   preview.visible = false;
   render(<Directory onSelectNode={vi.fn()} />);
-  expect(screen.queryByTestId('companion-feed-entry')).not.toBeInTheDocument();
+  expect(screen.getByTestId('companion-feed-entry')).toBeInTheDocument();
 });
 
 it('saves a summary-only post as it is and points to the fetching computer for the full text', async () => {

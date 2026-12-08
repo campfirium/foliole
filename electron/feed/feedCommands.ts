@@ -15,7 +15,6 @@ import { addFeedSubscription } from './feedFetcher.js';
 import { readFeedItemWithLibraryMatch, saveFeedItemCommand } from './feedLibrarySaveCommand.js';
 import { handleFeedManagementCommand, isFeedManagementCommand } from './feedManagementCommands.js';
 import {
-  assertFeedPreviewEnabled,
   createFeedFetcherDeps,
   openFeedDatabase,
   requestFeedItemFullText,
@@ -54,11 +53,9 @@ function parseListQuery(args: Record<string, unknown>): FeedItemListQuery {
 
 export function handleFeedCommand(command: string, args: Record<string, unknown>) {
   if (isFeedManagementCommand(command)) {
-    assertFeedPreviewEnabled();
     return handleFeedManagementCommand(command, args ?? {});
   }
   if (!FEED_COMMANDS.has(command)) return undefined;
-  assertFeedPreviewEnabled();
   switch (command) {
     case NATIVE_COMMANDS.listFeedSubscriptions:
       return listFeedSubscriptions(openFeedDatabase());

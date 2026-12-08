@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { app, session } from 'electron';
+import { session } from 'electron';
 
 import { processFeedHandoffs } from '../../lib/core/feed/feedHandoff.js';
 import { FEED_FETCH_SETTINGS_KEY, type FeedFetchSettings, normalizeFeedFetchSettings } from '../../lib/core/feed/feedSchedule.js';
@@ -11,7 +11,6 @@ import { openDatabaseConnection, resolveDatabasePath, runWithDatabaseConnectionO
 import { loadJsonSetting, saveJsonSetting } from '../database/settingsStore.js';
 import { appendMainProcessDiagnosticLog } from '../diagnostics/mainProcessDiagnostics.js';
 import { notifyRuntimeStateChanged } from '../ipc/runtimeStateChangedEvents.js';
-import { FOLIOLE_INTERNAL_PRODUCT_NAME } from '../runtimeIdentity.js';
 
 import { extractFeedArticleOffMainThread } from './feedArticleWorkerClient.js';
 import { createFeedBufferDeps } from './feedBufferRuntime.js';
@@ -21,15 +20,6 @@ import { type FeedFullTextDeps, type FeedFullTextResult, resolveFeedFullTextTarg
 import { createFeedFullTextQueue } from './feedFullTextQueue.js';
 import { processFeedResponseOffMainThread } from './feedParseWorkerClient.js';
 import { createFeedScheduler } from './feedScheduler.js';
-
-/** RSS stays hidden until it opens to release builds: DEV runs and Internal builds only. */
-export function isFeedPreviewEnabled() {
-  return !app.isPackaged || app.getName() === FOLIOLE_INTERNAL_PRODUCT_NAME;
-}
-
-export function assertFeedPreviewEnabled() {
-  if (!isFeedPreviewEnabled()) throw new Error('Feed subscriptions are not available in this build.');
-}
 
 export function resolveFeedSidecarPath() {
   return path.join(path.dirname(resolveDatabasePath()), FEED_SIDECAR_FILE_NAME);
@@ -154,7 +144,7 @@ let feedScheduler: ReturnType<typeof createFeedScheduler> | null = null;
 
 /** Starts automatic fetching on this computer when it has subscriptions to fetch. */
 export function startFeedScheduler() {
-  if (!isFeedPreviewEnabled() || feedScheduler) return;
+  if (feedScheduler) return;
   const deps = createFeedFetcherDeps();
   feedScheduler = createFeedScheduler({
     clock: { clearTimeout: (handle) => clearTimeout(handle as NodeJS.Timeout), now: Date.now, setTimeout: (run, delayMs) => setTimeout(run, delayMs) },

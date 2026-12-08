@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 
 import { FeedLibrarySaveError } from '../../lib/core/feed/feedLibrarySave';
 import type { FeedItem, FeedItemFilter, FeedItemSummary } from '../../lib/core/feed/feedStore';
-import { isInternalFeaturePreviewBuild } from '../shared/config/featurePreviews';
 import { useLocalization, useTranslation } from '../shared/localization/LocalizationProvider';
 import type { TranslationKey } from '../shared/localization/translations';
 import {
@@ -17,11 +16,6 @@ import { AppButton, AppEmptyState } from '../shared/ui';
 import { COMPANION_ANDROID_BACK_EVENT } from './companionAndroidBackEvent';
 import { ImmersiveReadableArticle } from './CompanionReadableArticleSurface';
 import { useCompanionFeedItem, useCompanionFeedItems, useCompanionFeedSources } from './useCompanionFeed';
-
-/** Feed stays hidden outside development and internal builds until it ships. */
-function isCompanionFeedVisible() {
-  return isInternalFeaturePreviewBuild();
-}
 
 type FeedScope = { sourceId?: string; title: string };
 /** The list's filter and search outlive a visit to one of its posts; the post just read stays listed. */
@@ -39,10 +33,9 @@ const FILTERS: { key: TranslationKey; value: FeedItemFilter }[] = [
 const rowClassName = 'flex min-h-16 w-full min-w-0 items-center gap-2.5 border-b border-companion-divider bg-transparent py-3 text-left '
   + 'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-companion-accent';
 
-/** The directory root's Feed row and the Feed page it opens over the directory; nothing outside preview builds. */
+/** The directory root's Feed row and the Feed page it opens over the directory. */
 export function useCompanionDirectoryFeed(onSelectNode: (nodeId: string) => void) {
   const [open, setOpen] = useState(false);
-  if (!isCompanionFeedVisible()) return { entry: undefined, page: null };
   return {
     entry: <CompanionFeedEntry onOpen={() => setOpen(true)} />,
     page: open ? <CompanionFeedContent onClose={() => setOpen(false)}

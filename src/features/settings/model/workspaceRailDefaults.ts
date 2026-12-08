@@ -12,8 +12,7 @@ const FEED_RAIL_ITEM_ID = 'system.feed';
 export function isWorkspaceRailItemAvailable(item: WorkspaceRailItemConfig) {
   if (item.commandId === APP_COMMAND_IDS.openLocalFile) return isDesktopRuntime();
   if (item.commandId === DESKTOP_GLOBAL_CAPTURE_ACTION.id) return isWorkspaceGlobalCaptureAvailable();
-  // T962: Feed stays hidden to release builds until it opens to everyone.
-  if (item.id === FEED_RAIL_ITEM_ID) return isInternalFeaturePreviewBuild() && isDesktopRuntime();
+  if (item.id === FEED_RAIL_ITEM_ID) return isDesktopRuntime();
   return item.id !== SUPER_MEMO_RAIL_ITEM_ID || (isInternalFeaturePreviewBuild() && isDesktopRuntime());
 }
 

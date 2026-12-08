@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { FolderSectionRows } from '../../../features/nodes/components/FolderSectionStack';
 import { getNodeListRowSpacing } from '../../../features/nodes/components/nodeListRowSpacingSettings';
 import { NodeTreeRow } from '../../../features/nodes/components/NodeTreeRow';
-import { isInternalFeaturePreviewBuild } from '../../../shared/config/featurePreviews';
 import { useTranslation } from '../../../shared/localization/LocalizationProvider';
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
 import { isDesktopRuntime } from '../../../shared/platform/runtime';
@@ -24,7 +23,7 @@ interface FeedLibrarySectionProps {
 
 /** Feed beside the external library: subscriptions whose posts read in place in the main workspace. */
 export function FeedLibrarySection(props: FeedLibrarySectionProps) {
-  return isInternalFeaturePreviewBuild() && isDesktopRuntime() ? <VisibleFeedLibrarySection {...props} /> : null;
+  return isDesktopRuntime() ? <VisibleFeedLibrarySection {...props} /> : null;
 }
 
 function VisibleFeedLibrarySection({ isExternalViewOpen, onOpenExternalSelection, selection }: FeedLibrarySectionProps) {
