@@ -29,7 +29,7 @@ function encodeBytesToBase64(bytes: Uint8Array) {
   return btoa(binary);
 }
 
-async function importDemoImageBytes(bytes: Uint8Array, originalName: string | undefined) {
+export async function importDemoImageBytes(bytes: Uint8Array, originalName: string | undefined) {
   if (bytes.length > DEMO_MAX_IMAGE_BYTES) {
     return null;
   }

@@ -23,8 +23,19 @@ export interface RuntimeIncomingUpdateActionResult {
   status: 'accepted' | 'dismissed' | 'imported_as_new' | 'unavailable';
 }
 
+/** Like desktop, an anchored node (an excerpt) reports its direct parent's source as inherited. */
+async function lookupDemoNodeSourceDetailsWithParent(nodeId: string): Promise<RuntimeNodeSourceDetails | null> {
+  const direct = lookupDemoNodeSourceDetails(nodeId);
+  if (direct) return direct;
+  const { useWorkspaceStore } = await import('../../store/workspaceStore');
+  const node = useWorkspaceStore.getState().nodesById[nodeId];
+  if (!node?.anchorLink || !node.parentNodeId) return null;
+  const parent = lookupDemoNodeSourceDetails(node.parentNodeId);
+  return parent ? { ...parent, inheritedFromParent: true, sourceNodeId: node.parentNodeId } : null;
+}
+
 export async function loadRuntimeNodeSourceDetails(nodeId: string): Promise<RuntimeNodeSourceDetails | null> {
-  if (getDemoRuntimeState().isDemo) return lookupDemoNodeSourceDetails(nodeId);
+  if (getDemoRuntimeState().isDemo) return lookupDemoNodeSourceDetailsWithParent(nodeId);
   const runtimeInvoke = getRuntimeInvoke();
   if (!runtimeInvoke) {
     return null;

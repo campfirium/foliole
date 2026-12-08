@@ -59,7 +59,9 @@ export function createBrowserLocalWorkspaceMutationRepository(): WorkspaceMutati
     },
     syncNodeContent: () => undefined,
     syncNodeCreation: async () => null,
-    syncPdfImageExcerptCreation: async () => null,
+    syncPdfImageExcerptCreation: async (args) => (
+      await import('./workspaceDemoPdfImageExcerpt')
+    ).syncDemoPdfImageExcerptCreation(args),
     syncNodeOrder: () => undefined,
     syncRestoreNodes: ({ nodeIds }) => ({ restoredNodeIds: nodeIds, skippedConflicts: [] }),
     syncSoftDeleteNodes: ({ nodeIds }) => ({ deletedNodeIds: nodeIds })
