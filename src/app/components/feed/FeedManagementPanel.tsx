@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from 'react';
 import type { FeedRemoteSource } from '../../../../lib/core/feed/feedRemoteSources';
 import { FEED_REFRESH_INTERVAL_CHOICES, type FeedFetchSettings } from '../../../../lib/core/feed/feedSchedule';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
-import type { FeedSubscriptionPatch } from '../../../../lib/core/feed/feedSubscriptions';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
 import {
@@ -16,7 +15,6 @@ import {
   AppIconButton,
   AppSwitch,
   requestAppConfirmation,
-  requestAppTextInput,
   SETTINGS_SELECT_WIDTH_CLASS_NAME,
   settingsFieldClassName,
   SettingsRow,
@@ -30,6 +28,7 @@ import { FeedBufferSection, useFeedBuffer } from './FeedBufferSection';
 import { FeedGapAdvice, FeedGapNote } from './FeedGapNote';
 import { feedSubscriptionStatus, formatFeedInterval } from './feedManagementModel';
 import { FeedOpmlSection } from './FeedOpmlSection';
+import { patchSubscription, useFeedSubscriptionActions } from './feedSubscriptionActions';
 import { feedFetcherLabel } from './FeedSubscriptionColumn';
 import { notifyFeedDataChanged } from './feedViewStore';
 
@@ -148,49 +147,6 @@ function FeedFetchSettingsSection({ onChange, value }: { onChange: (next: FeedFe
       </SettingsRow>
     </SettingsSection>
   );
-}
-
-async function patchSubscription(id: string, patch: FeedSubscriptionPatch) {
-  await getFeedRepository()!.updateSubscription(id, patch);
-  notifyFeedDataChanged();
-}
-
-function useFeedSubscriptionActions(subscription: FeedSubscription) {
-  const { t } = useLocalization();
-  const fail = (error: unknown) => showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) }));
-  const rename = async () => {
-    const title = await requestAppTextInput({ defaultValue: subscription.title, inputLabel: t('desktop.feed.renameLabel'), title: t('desktop.feed.rename') });
-    if (title?.trim()) await patchSubscription(subscription.id, { title }).catch(fail);
-  };
-  const moveToGroup = async () => {
-    const groupName = await requestAppTextInput({
-      defaultValue: subscription.groupName ?? '',
-      description: t('desktop.feed.groupDescription'),
-      inputLabel: t('desktop.feed.groupLabel'),
-      title: t('desktop.feed.moveToGroup')
-    });
-    if (groupName !== null) await patchSubscription(subscription.id, { groupName }).catch(fail);
-  };
-  const retry = async () => {
-    try {
-      const [result] = await getFeedRepository()!.refreshSources([subscription.id]);
-      notifyFeedDataChanged();
-      if (result?.error) fail(new Error(result.error));
-      else showAppRuntimeNotice(t('desktop.feed.refreshed', { count: result?.inserted ?? 0 }), 'success');
-    } catch (error) {
-      fail(error);
-    }
-  };
-  const unsubscribe = async () => {
-    const confirmed = await requestAppConfirmation({
-      confirmLabel: t('desktop.feed.unsubscribe'),
-      description: t('desktop.feed.unsubscribeDescription'),
-      title: t('desktop.feed.unsubscribeTitle', { title: subscription.title })
-    });
-    if (!confirmed) return;
-    await getFeedRepository()!.removeSubscription(subscription.id).then(notifyFeedDataChanged).catch(fail);
-  };
-  return { fail, moveToGroup, rename, retry, unsubscribe };
 }
 
 /** Address, fetch status and the notes that only some subscriptions carry. */

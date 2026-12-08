@@ -1,5 +1,5 @@
 import { AlertCircle } from 'lucide-react';
-import { useMemo } from 'react';
+import { type MouseEvent as ReactMouseEvent, useMemo, useState } from 'react';
 
 import type { FeedRemoteSource } from '../../../../lib/core/feed/feedRemoteSources';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
@@ -10,6 +10,8 @@ import { type Translate, useLocalization } from '../../../shared/localization/Lo
 
 import { FeedAddSubscriptionForm } from './FeedListParts';
 import { feedGapShortText } from './feedManagementModel';
+import { FeedSubscriptionEditDialog } from './FeedSubscriptionEditDialog';
+import { FeedTreeContextMenu, type FeedTreeMenuState, openFeedTreeMenu } from './FeedTreeContextMenu';
 import { sumFeedUnreadCounts, useFeedUnreadCounts } from './feedViewStore';
 import type { useFeedViewModel } from './useFeedViewModel';
 
@@ -58,6 +60,7 @@ interface FeedTreeRowArgs {
   id: string;
   label: string;
   note?: string;
+  onContextMenu?: (event: ReactMouseEvent<HTMLButtonElement>) => void;
   onSelect: () => void;
   onToggle?: () => void;
   problem?: string | null;
@@ -77,6 +80,7 @@ function renderFeedTreeRow(args: FeedTreeRowArgs, rowSpacing: number) {
       label={args.label}
       {...(tooltip ? { labelTooltipText: tooltip } : {})}
       nodeId={args.id}
+      {...(args.onContextMenu ? { onContextMenu: (_id: string, event: ReactMouseEvent<HTMLButtonElement>) => args.onContextMenu!(event) } : {})}
       onSelect={args.onSelect}
       onToggleCollapse={args.onToggle ?? (() => undefined)}
       rowSpacing={rowSpacing}
@@ -91,6 +95,8 @@ function sumGroupUnread(subscriptions: readonly FeedSubscription[], counts: Read
   return subscriptions.reduce((total, source) => total + (counts[source.id] ?? 0), 0);
 }
 
+type OpenFeedTreeMenu = (event: ReactMouseEvent<HTMLButtonElement>, target: Parameters<typeof openFeedTreeMenu>[1]) => void;
+
 function buildSubscriptionSectionRows(args: {
   collapsedGroups: ReadonlySet<string>;
   counts: Readonly<Record<string, number>>;
@@ -98,13 +104,14 @@ function buildSubscriptionSectionRows(args: {
   managing: boolean;
   model: FeedViewModel;
   onToggleGroup: (key: string) => void;
+  openMenu: OpenFeedTreeMenu;
   row: (rowArgs: FeedTreeRowArgs) => ReturnType<typeof renderFeedTreeRow>;
   selectGroup: (name: string) => void;
   sourceRow: (source: FeedSubscription, depth: number) => ReturnType<typeof renderFeedTreeRow>;
   t: Translate;
   ungrouped: readonly FeedSubscription[];
 }) {
-  const { collapsedGroups, counts, groups, managing, model, onToggleGroup, row, selectGroup, sourceRow, t, ungrouped } = args;
+  const { collapsedGroups, counts, groups, managing, model, onToggleGroup, openMenu, row, selectGroup, sourceRow, t, ungrouped } = args;
   const namedRows = groups.flatMap((group) => {
     const collapsed = collapsedGroups.has(group.name);
     return [
@@ -115,6 +122,7 @@ function buildSubscriptionSectionRows(args: {
         depth: 0,
         id: `feed-group-${group.name}`,
         label: group.name,
+        onContextMenu: (event) => openMenu(event, { kind: 'group', name: group.name, subscriptions: group.subscriptions }),
         onSelect: () => selectGroup(group.name),
         onToggle: () => onToggleGroup(group.name)
       }),
@@ -144,10 +152,11 @@ function useFeedTreeRows(args: {
   managing: boolean;
   model: FeedViewModel;
   onToggleGroup: (key: string) => void;
+  openMenu: OpenFeedTreeMenu;
   selectGroup: (name: string) => void;
   selectSource: (id: string | null) => void;
 }) {
-  const { collapsedGroups, managing, model, onToggleGroup, selectGroup, selectSource } = args;
+  const { collapsedGroups, managing, model, onToggleGroup, openMenu, selectGroup, selectSource } = args;
   const { t } = useLocalization();
   const counts = useFeedUnreadCounts();
   const rowSpacing = getNodeListRowSpacing();
@@ -159,11 +168,12 @@ function useFeedTreeRows(args: {
     depth,
     id: `feed-source-${source.id}`,
     label: source.title,
+    onContextMenu: (event) => openMenu(event, { kind: 'source', subscription: source }),
     onSelect: () => selectSource(source.id),
     problem: source.lastError ? t('desktop.feed.sourceFailing', { message: source.lastError })
       : source.autoFullTextPaused ? t('desktop.feed.fullText.pausedShort') : source.gap ? feedGapShortText(t, source.gap) : null
   });
-  const sectionRows = buildSubscriptionSectionRows({ collapsedGroups, counts, groups, managing, model, onToggleGroup, row, selectGroup, sourceRow, t, ungrouped });
+  const sectionRows = buildSubscriptionSectionRows({ collapsedGroups, counts, groups, managing, model, onToggleGroup, openMenu, row, selectGroup, sourceRow, t, ungrouped });
   const remoteRows = model.remoteSources.map((source: FeedRemoteSource) => row({
     active: !managing && model.sourceId === source.id,
     count: counts[source.id] ?? 0,
@@ -204,11 +214,15 @@ export function FeedSubscriptionColumn({
   onToggleGroup: (key: string) => void;
 }) {
   const { t } = useLocalization();
+  const [menu, setMenu] = useState<FeedTreeMenuState | null>(null);
+  const [editing, setEditing] = useState<FeedSubscription | null>(null);
+  const groupNames = useMemo(() => groupFeedSubscriptions(model.subscriptions).groups.map((group) => group.name), [model.subscriptions]);
   const rows = useFeedTreeRows({
     collapsedGroups,
     managing,
     model,
     onToggleGroup,
+    openMenu: (event, target) => openFeedTreeMenu(event, target, setMenu),
     selectGroup: (name) => { model.setGroupName(name); onManagingChange(false); },
     selectSource: (id) => { model.setSourceId(id); onManagingChange(false); }
   });
@@ -222,6 +236,8 @@ export function FeedSubscriptionColumn({
             ? <p className="px-2 pt-3 text-ui-sm text-foreground/50">{t('desktop.feed.noSubscriptions')}</p> : null}
         </div>
       </div>
+      <FeedTreeContextMenu menu={menu} onClose={() => setMenu(null)} onEdit={setEditing} />
+      <FeedSubscriptionEditDialog groupNames={groupNames} onClose={() => setEditing(null)} subscription={editing} />
     </nav>
   );
 }

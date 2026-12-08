@@ -210,3 +210,25 @@ it('omits reading time, deduplicates identical author/site, and shows pure icon 
   expect(screen.queryByRole('button', { name: 'Ignore' })).toBeNull();
   expect(screen.getByTestId('mock-markdown-editor').textContent).toContain('# Local-first storage');
 });
+
+it('opens the subscription and group context menus and the edit dialog from the Feed tree', () => {
+  const feed = makeFeedModeValue();
+  act(() => openFeedView());
+  renderWithLocalization(<FeedListColumns feed={feed} />);
+  const tree = within(screen.getByTestId('feed-subscription-column'));
+
+  fireEvent.contextMenu(tree.getByText('Tech'));
+  expect(screen.getByText('Rename group')).toBeInTheDocument();
+  expect(screen.queryByText('Unsubscribe')).toBeNull();
+  fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+
+  fireEvent.contextMenu(tree.getByText('Simon Willison'));
+  for (const label of ['Mark all as read', 'Refresh now', 'Edit…', 'Copy feed address', 'Unsubscribe']) {
+    expect(screen.getByText(label)).toBeInTheDocument();
+  }
+  expect(screen.queryByText('Open website')).toBeNull();
+  fireEvent.click(screen.getByText('Edit…'));
+  const dialog = within(screen.getByTestId('feed-subscription-edit'));
+  expect(dialog.getByDisplayValue('Simon Willison')).toBeInTheDocument();
+  expect(dialog.getByDisplayValue('Tech')).toBeInTheDocument();
+});
