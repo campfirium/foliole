@@ -48,7 +48,9 @@ function resolveToolbarPanelClassName(isVisible: boolean) {
   const visibilityClassName = isVisible
     ? 'translate-y-0 opacity-100'
     : '-translate-y-3 opacity-0 pointer-events-none';
-  return appFloatingToolbarClassName(visibilityClassName, 'reading');
+  // A narrow document pane wraps the controls onto a second row instead of letting them spill past the bar,
+  // which would widen the scroll container and shift the page sideways.
+  return appFloatingToolbarClassName(`w-max flex-wrap justify-center ${visibilityClassName}`, 'reading');
 }
 
 function ToolbarDivider() {
