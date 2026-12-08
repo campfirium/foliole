@@ -81,10 +81,7 @@ export function WorkspaceStudyDockTrigger(props: {
   onToggleReviewSession: () => void;
 }) {
   return (
-    <div
-      className="flex h-[var(--workspace-bottom-toolbar-height)] w-[var(--workspace-rail-width)] shrink-0 items-center justify-center"
-      style={{ backgroundColor: 'var(--role-frame-bottom-bg)' }}
-    >
+    <div className="flex h-[var(--workspace-bottom-toolbar-height)] w-[var(--workspace-rail-width)] shrink-0 items-center justify-center">
       <FlowAction
         canStartStudyMode={props.canStartStudyMode}
         isStudyMode={props.isStudyMode}
