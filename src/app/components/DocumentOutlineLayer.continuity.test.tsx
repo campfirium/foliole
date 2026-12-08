@@ -72,7 +72,11 @@ it('keeps closed edits lazy and opens the latest content without stale entries',
   expect(parse).not.toHaveBeenCalled();
   openOutline();
   expect(screen.getByRole('button', { name: 'Second' })).toBeVisible();
-  fireEvent.mouseLeave(screen.getByLabelText('Document outline hover zone'));
+  // Move away from the hover region; the outline closes after its close grace.
+  fireEvent.mouseMove(document.body, { clientX: 500, clientY: 200 });
+  act(() => {
+    vi.advanceTimersByTime(220);
+  });
   parse.mockClear();
 
   view.rerender(outline('# Title\n## Third'));

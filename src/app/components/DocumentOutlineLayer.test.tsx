@@ -79,7 +79,13 @@ describe('DocumentOutlineLayer', () => {
     const listShell = screen.getByLabelText('Topic outline').parentElement;
     expect(listShell).toHaveAttribute('aria-hidden', 'false');
     expect(listShell).toHaveStyle({ pointerEvents: 'auto' });
+    // Leaving the list alone does not close it; moving away from the hover region does, after the close grace.
     fireEvent.mouseLeave(hoverZone);
+    expect(listShell).toHaveAttribute('aria-hidden', 'false');
+    fireEvent.mouseMove(document.body, { clientX: 500, clientY: 200 });
+    act(() => {
+      vi.advanceTimersByTime(220);
+    });
 
     expect(listShell).toHaveAttribute('aria-hidden', 'true');
     expect(listShell).toHaveStyle({ pointerEvents: 'none' });

@@ -111,7 +111,11 @@ it('keeps a closed floating outline lazy and reopens current content after empty
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
   app.edit(app.editor.getContent().length, app.editor.getContent().length, '\n## Restored');
   app.navigate('Restored');
-  fireEvent.mouseLeave(screen.getByLabelText('Document outline hover zone'));
+  // Move away from the hover region; the outline closes after its close grace.
+  fireEvent.mouseMove(document.body, { clientX: 500, clientY: 200 });
+  act(() => {
+    vi.advanceTimersByTime(220);
+  });
   const snapshot = vi.spyOn(app.editor.outline, 'getSnapshot');
   snapshot.mockClear();
   app.edit(app.editor.getContent().indexOf('Restored'), app.editor.getContent().length, 'Latest');

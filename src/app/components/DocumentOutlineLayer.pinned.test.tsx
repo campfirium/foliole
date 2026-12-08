@@ -144,6 +144,24 @@ describe('DocumentOutlineLayer pointer tolerance', () => {
   });
 });
 
+describe('DocumentOutlineLayer list edge', () => {
+  it('does not flash closed when the pointer crosses the edge of the outline list', () => {
+    vi.useFakeTimers();
+    const { host } = renderOutline();
+    fireEvent.mouseMove(host, { clientX: 190, clientY: 200 });
+    advance(120);
+    expect(isOutlineOpen()).toBe(true);
+
+    // The list stops short of the pane edge, so crossing it to the right leaves the list but not the hover region.
+    const zone = screen.getByLabelText('Document outline hover zone');
+    fireEvent.mouseLeave(zone);
+    fireEvent.mouseMove(host, { clientX: 205, clientY: 200 });
+    expect(isOutlineOpen()).toBe(true);
+    advance(500);
+    expect(isOutlineOpen()).toBe(true);
+  });
+});
+
 describe('DocumentOutlineLayer keyboard open', () => {
   it('opens with C in immersive reading and ignores pointer leave', () => {
     vi.useFakeTimers();

@@ -103,10 +103,10 @@ function useOutlineHoverState(
 
   return {
     anchorPosition,
-    closeOutline,
     horizontalMetrics,
     isOpen,
     layerRef,
+    cancelPendingOpen: clearOpenDelay,
     onItemSelected: pinned.onItemSelected,
     openOutline
   };
@@ -124,7 +124,7 @@ export function DocumentOutlineLayer({
   const t = useTranslation();
   const deferredContent = useDeferredValue(content);
   const hasOutlineCandidate = useMemo(() => mayHaveOutline(deferredContent), [deferredContent]);
-  const { anchorPosition, closeOutline, horizontalMetrics, isOpen: openRequested, layerRef, onItemSelected, openOutline } =
+  const { anchorPosition, cancelPendingOpen, horizontalMetrics, isOpen: openRequested, layerRef, onItemSelected, openOutline } =
     useOutlineHoverState(documentMaxWidth, onResolveDocumentPositionAtViewportY);
   const resolvedOutlineItems = useEditorOutlineItems(content, editorAdapterRef, contextNodeId, openRequested);
   const items = useMemo(
@@ -150,7 +150,9 @@ export function DocumentOutlineLayer({
       onMouseEnter={(event) => {
         openOutline(event.clientY);
       }}
-      onMouseLeave={closeOutline}
+      // Leaving only cancels a pending open. Closing an open outline goes through useOutlineHoverRegion, so crossing
+      // the list's edge does not bypass its edge tolerance and close grace.
+      onMouseLeave={cancelPendingOpen}
       ref={layerRef}
       style={getOutlineLayerStyle(horizontalMetrics, isOpen)}
     >
