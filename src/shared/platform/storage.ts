@@ -31,6 +31,8 @@ function readWhitelistedLocalStorageSnapshot() {
 }
 
 async function persistSnapshotToRuntimeStorage() {
+  // The Demo's whitelisted settings live only in localStorage; mirroring them would let a stale copy come back on load.
+  if (getDemoRuntimeState().isDemo) return false;
   const settings = readWhitelistedLocalStorageSnapshot();
   const saved = await saveRuntimeAppSettingsState(settings);
   if (saved && canUseLocalStorage()) {
@@ -44,8 +46,7 @@ export async function saveWhitelistedLocalStorageItem(key: string, value: string
   if (!canUseLocalStorage()) return false;
   try {
     window.localStorage.setItem(key, value);
-    if (getDemoRuntimeState().isDemo) return true;
-    return await persistSnapshotToRuntimeStorage();
+    return getDemoRuntimeState().isDemo || await persistSnapshotToRuntimeStorage();
   } catch {
     return false;
   }

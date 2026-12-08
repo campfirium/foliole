@@ -3,10 +3,14 @@ import type { NativeNodeOpenStateResult } from '../../../../lib/platform/nativeN
 import { getRuntimeInvoke } from '../runtimeInvoke';
 import { logRuntimeError } from '../runtimeLogging';
 
+import { getDemoRuntimeState } from './demoRuntime';
+
 export async function saveNodeOpenStateToRuntime(
   nodeId: string,
   lastOpenedAt: string
 ): Promise<NativeNodeOpenStateResult | null> {
+  // The Demo keeps open times in its browser workspace snapshot, which History reads.
+  if (getDemoRuntimeState().isDemo) return { nodeId, lastOpenedAt };
   const runtimeInvoke = getRuntimeInvoke();
   if (!runtimeInvoke) return null;
   try {

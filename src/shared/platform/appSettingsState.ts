@@ -6,8 +6,9 @@ import { APP_SETTINGS_STORAGE_KEYS } from '../config/appSettings';
 import { getDemoRuntimeState } from './runtime/demoRuntime';
 import { getRuntimeInvoke } from './runtimeInvoke';
 
-// Starts with the Demo storage prefix, so resetting the Demo clears it with the rest of its local data.
+// Both start with the Demo storage prefix, so resetting the Demo clears them with the rest of its local data.
 const DEMO_PDF_PREFERENCES_STORAGE_KEY = 'foliole-demo-pdf-preferences-v1';
+const DEMO_APP_SETTINGS_STORAGE_KEY = 'foliole-demo-app-settings-v1';
 
 function toStringRecord(value: unknown): Record<string, string> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -23,7 +24,9 @@ function toStringRecord(value: unknown): Record<string, string> {
   return normalized;
 }
 
+/** The web Demo has no native settings store, so settings saved here (such as History pins) stay in the browser. */
 export async function loadRuntimeAppSettingsState(): Promise<Record<string, string> | null> {
+  if (getDemoRuntimeState().isDemo) return readDemoSettings(DEMO_APP_SETTINGS_STORAGE_KEY);
   const runtimeInvoke = getRuntimeInvoke();
   if (!runtimeInvoke) {
     return null;
@@ -37,6 +40,9 @@ export async function loadRuntimeAppSettingsState(): Promise<Record<string, stri
 }
 
 export function saveRuntimeAppSettingsState(settings: Record<string, string>) {
+  if (getDemoRuntimeState().isDemo) {
+    return Promise.resolve(writeDemoSettings(DEMO_APP_SETTINGS_STORAGE_KEY, { ...readDemoSettings(DEMO_APP_SETTINGS_STORAGE_KEY), ...settings }));
+  }
   return saveRuntimeSettings({ settings });
 }
 
@@ -57,9 +63,17 @@ export function saveRuntimePdfReaderSettings(settings: Record<string, string>) {
   return saveRuntimeAppSettingsState(settings);
 }
 
-function readDemoPdfPreferences(): Record<string, string> {
+function readDemoPdfPreferences() {
+  return readDemoSettings(DEMO_PDF_PREFERENCES_STORAGE_KEY);
+}
+
+function writeDemoPdfPreferences(settings: Record<string, string>) {
+  return writeDemoSettings(DEMO_PDF_PREFERENCES_STORAGE_KEY, settings);
+}
+
+function readDemoSettings(storageKey: string): Record<string, string> {
   try {
-    return toStringRecord(JSON.parse(globalThis.localStorage?.getItem(DEMO_PDF_PREFERENCES_STORAGE_KEY) ?? '{}'));
+    return toStringRecord(JSON.parse(globalThis.localStorage?.getItem(storageKey) ?? '{}'));
   } catch {
     return {};
   }
@@ -81,9 +95,9 @@ function writeDemoPdfPreference(pdfPreference: PdfDocumentPreference) {
   return writeDemoPdfPreferences({ ...settings, [key]: JSON.stringify(records) });
 }
 
-function writeDemoPdfPreferences(settings: Record<string, string>) {
+function writeDemoSettings(storageKey: string, settings: Record<string, string>) {
   try {
-    globalThis.localStorage?.setItem(DEMO_PDF_PREFERENCES_STORAGE_KEY, JSON.stringify(settings));
+    globalThis.localStorage?.setItem(storageKey, JSON.stringify(settings));
     return true;
   } catch {
     return false;

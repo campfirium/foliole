@@ -81,3 +81,25 @@ it('keeps web Demo PDF document preferences and reader settings in browser stora
     vi.resetModules();
   }
 });
+
+it('keeps web Demo app settings such as History pins in browser storage under the Demo prefix', async () => {
+  vi.resetModules();
+  vi.doMock('./runtime/demoRuntime', () => ({ getDemoRuntimeState: () => ({ isDemo: true }) }));
+  try {
+    window.localStorage.clear();
+    const demo = await import('./appSettingsState');
+    await expect(demo.loadRuntimeAppSettingsState()).resolves.toEqual({});
+    await expect(demo.saveRuntimeAppSettingsState({ 'material-history-pins': '["a"]' })).resolves.toBe(true);
+    await expect(demo.saveRuntimeAppSettingsState({ 'material-history-last-edit': 'b' })).resolves.toBe(true);
+    await expect(demo.loadRuntimeAppSettingsState()).resolves.toEqual({
+      'material-history-last-edit': 'b',
+      'material-history-pins': '["a"]'
+    });
+    await expect(demo.loadRuntimePdfDocumentSettings()).resolves.toEqual({});
+    expect(Object.keys(window.localStorage).every((key) => key.startsWith('foliole-demo-'))).toBe(true);
+  } finally {
+    window.localStorage.clear();
+    vi.doUnmock('./runtime/demoRuntime');
+    vi.resetModules();
+  }
+});

@@ -48,7 +48,10 @@ export function WorkspaceDemoImport() {
 
   useEffect(() => {
     if (!isDemo) return undefined;
-    const handleClipboardRequest = () => void importClipboardMarkdown();
+    const handleClipboardRequest = () => void importClipboardMarkdown().then((outcome) => {
+      if (outcome === 'empty') showAppRuntimeNotice(t('desktop.workspaceActivity.import.clipboard.empty'), 'info');
+      else if (outcome === 'unreadable') showAppRuntimeNotice(t('companion.capture.error.clipboardFailed'), 'error');
+    });
     const handleFileRequest = (event: Event) => {
       openPicker(fileInputRef.current, event instanceof CustomEvent && event.detail === 'folder');
     };
@@ -58,7 +61,7 @@ export function WorkspaceDemoImport() {
       window.removeEventListener(CLIPBOARD_IMPORT_REQUEST_EVENT, handleClipboardRequest);
       window.removeEventListener(FILE_IMPORT_REQUEST_EVENT, handleFileRequest);
     };
-  }, [isDemo]);
+  }, [isDemo, t]);
 
   return isDemo ? (
     <>
@@ -69,10 +72,17 @@ export function WorkspaceDemoImport() {
   ) : null;
 }
 
-async function importClipboardMarkdown() {
-  const markdown = (await navigator.clipboard?.readText?.())?.trim();
-  if (!markdown) return;
+/** Browsers may refuse to read the clipboard; say so instead of failing silently. */
+async function importClipboardMarkdown(): Promise<'imported' | 'empty' | 'unreadable'> {
+  let markdown: string | undefined;
+  try {
+    markdown = (await navigator.clipboard?.readText?.())?.trim();
+  } catch {
+    return 'unreadable';
+  }
+  if (!markdown) return 'empty';
   await importDemoMarkdown([{ markdown, sourceName: 'Clipboard Markdown' }]);
+  return 'imported';
 }
 
 function openPicker(input: HTMLInputElement | null, folder: boolean) {

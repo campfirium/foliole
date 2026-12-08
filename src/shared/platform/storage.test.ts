@@ -101,3 +101,20 @@ it('notifies the current renderer after runtime settings finish saving', async (
   await vi.waitFor(() => expect(invoke).toHaveBeenCalledOnce());
   await vi.waitFor(() => expect(listener).toHaveBeenCalledOnce());
 });
+
+it('keeps web Demo whitelisted settings only in localStorage, so a removed value does not come back from a mirror', async () => {
+  vi.resetModules();
+  vi.doMock('./runtime/demoRuntime', () => ({ getDemoRuntimeState: () => ({ isDemo: true }) }));
+  try {
+    const demo = await import('./storage');
+    demo.setWhitelistedLocalStorageItem(APP_SETTINGS_STORAGE_KEYS.appDisplayScalePercent, '120');
+    demo.removeWhitelistedLocalStorageItem(APP_SETTINGS_STORAGE_KEYS.appDisplayScalePercent);
+    await expect(demo.saveWhitelistedLocalStorageItem(APP_SETTINGS_STORAGE_KEYS.nodeTrashManualCollapsed, '[]')).resolves.toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(invoke).not.toHaveBeenCalled();
+    expect(Object.keys(window.localStorage)).toEqual([APP_SETTINGS_STORAGE_KEYS.nodeTrashManualCollapsed]);
+  } finally {
+    vi.doUnmock('./runtime/demoRuntime');
+    vi.resetModules();
+  }
+});

@@ -1,6 +1,7 @@
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 import type { NativeMergeReadwiseTopicHighlightsResult } from '../../../lib/platform/nativeContract';
 
+import { getDemoRuntimeState } from './runtime/demoRuntime';
 import { getRuntimeInvoke } from './runtimeInvoke';
 
 function isMergeResult(value: unknown): value is NativeMergeReadwiseTopicHighlightsResult {
@@ -18,6 +19,8 @@ function isMergeResult(value: unknown): value is NativeMergeReadwiseTopicHighlig
 export async function mergeRuntimeReadwiseTopicHighlights(
   nodeId: string
 ): Promise<NativeMergeReadwiseTopicHighlightsResult | null> {
+  // Demo topics never come from Readwise, so there is nothing to merge, as on desktop for a non-Readwise topic.
+  if (getDemoRuntimeState().isDemo) return { node_id: nodeId, merged_highlight_count: 0, status: 'noop' };
   const runtimeInvoke = getRuntimeInvoke();
   if (!runtimeInvoke) {
     return null;

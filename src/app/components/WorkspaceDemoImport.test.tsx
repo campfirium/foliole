@@ -11,7 +11,7 @@ import { installDemoRuntimeController } from '../../shared/platform/runtime/demo
 import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
 import { runDemoCommandPreview } from '../hooks/appPaletteDemoCommand';
 
-import { requestFileImport } from './importActivityRequests';
+import { requestClipboardImport, requestFileImport } from './importActivityRequests';
 import { WorkspaceDemoImport } from './WorkspaceDemoImport';
 
 vi.mock('../../shared/ui/AppRuntimeNotice', () => ({ showAppRuntimeNotice: vi.fn() }));
@@ -83,4 +83,17 @@ it('skips a file over 20 MB, shows a notice, and still imports the other picked 
   await waitFor(() => expect(controller.getState().importedTopicCount).toBe(1));
   expect(bigText).not.toHaveBeenCalled();
   expect(showAppRuntimeNotice).toHaveBeenCalledWith(expect.stringMatching(/too large for the online demo/u), 'error');
+});
+
+it('tells the visitor when the browser refuses to read the clipboard or it holds no text', async () => {
+  resetDemoWorkspaceSnapshot('/en/demo/');
+  installDemoRuntimeController(createBrowserDemoRuntimeController());
+  renderWithLocalization(<WorkspaceDemoImport />);
+  const readText = vi.fn().mockRejectedValueOnce(new Error('Read permission denied.')).mockResolvedValueOnce('  ');
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { readText } });
+
+  requestClipboardImport();
+  await waitFor(() => expect(showAppRuntimeNotice).toHaveBeenCalledWith(expect.stringMatching(/Could not read the clipboard/u), 'error'));
+  requestClipboardImport();
+  await waitFor(() => expect(showAppRuntimeNotice).toHaveBeenCalledWith('No supported clipboard content found', 'info'));
 });
