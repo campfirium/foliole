@@ -4,23 +4,23 @@ import type { FeedItem, FeedItemFilter, FeedItemSummary, FeedLibraryState } from
 import { recordFeedSyncChange } from './feedSyncLocalState.js';
 import { feedTopicNodeIdFor } from './feedTopicId.js';
 
-const SUMMARY_COLUMNS = `i.id, i.source_id, i.url, i.title, i.author, i.site_name, i.published_at, i.summary,
+export const FEED_ITEM_SUMMARY_COLUMNS = `i.id, i.source_id, i.url, i.title, i.author, i.site_name, i.published_at, i.summary,
   i.image_url, i.content_kind, i.word_count, i.fetched_at, i.topic_node_id,
   COALESCE(s.is_read, 0) AS is_read, COALESCE(s.is_ignored, 0) AS is_ignored,
   CASE WHEN n.id IS NULL THEN 'none' WHEN n.deleted_at IS NULL THEN 'saved' ELSE 'trash' END AS library_state`;
 
-const ITEM_JOINS = `FROM feed.feed_items i
+export const FEED_ITEM_JOINS = `FROM feed.feed_items i
   LEFT JOIN feed.feed_item_state s ON s.item_id = i.id
   LEFT JOIN main.nodes n ON n.id = i.topic_node_id`;
 
-const FILTER_SQL: Record<FeedItemFilter, string> = {
+export const FEED_ITEM_FILTER_SQL: Record<FeedItemFilter, string> = {
   all: 'COALESCE(s.is_ignored, 0) = 0',
   ignored: 'COALESCE(s.is_ignored, 0) = 1',
   saved: 'n.id IS NOT NULL',
   unread: 'COALESCE(s.is_read, 0) = 0 AND COALESCE(s.is_ignored, 0) = 0'
 };
 
-interface ItemRow {
+export interface FeedItemRow {
   id: string;
   source_id: string;
   url: string | null;
@@ -41,7 +41,7 @@ interface ItemRow {
   updated_at?: string;
 }
 
-function toSummary(row: ItemRow): FeedItemSummary {
+export function toFeedItemSummary(row: FeedItemRow): FeedItemSummary {
   return {
     id: row.id,
     sourceId: row.source_id,
@@ -73,19 +73,24 @@ export interface FeedItemListQuery {
   groupName?: string;
 }
 
-/** Newest first. Requires the feed sidecar attached to the library connection. */
-export function listFeedItems(sqlite: DatabaseMigrationTarget, options: FeedItemListQuery = {}) {
+/**
+ * The list query, shared by desktop and phones. Phones have no fetch-side subscription table,
+ * so group membership there comes from the synced projections alone.
+ */
+export function feedItemListSql(options: FeedItemListQuery = {}, host: { localSubscriptions: boolean } = { localSubscriptions: true }) {
   const limit = Math.max(1, Math.min(options.limit ?? 500, 2000));
   const where: string[] = [];
-  const params: unknown[] = [];
+  const params: (string | number)[] = [];
   if (options.sourceId) {
     where.push('i.source_id = ?');
     params.push(options.sourceId);
   }
   if (options.groupName) {
-    where.push(`i.source_id IN (SELECT id FROM main.feed_subscriptions WHERE group_name = ?
-      UNION SELECT id FROM feed.feed_sources WHERE group_name = ?)`);
-    params.push(options.groupName, options.groupName);
+    where.push(host.localSubscriptions
+      ? `i.source_id IN (SELECT id FROM main.feed_subscriptions WHERE group_name = ?
+      UNION SELECT id FROM feed.feed_sources WHERE group_name = ?)`
+      : 'i.source_id IN (SELECT id FROM feed.feed_sources WHERE group_name = ?)');
+    params.push(...(host.localSubscriptions ? [options.groupName, options.groupName] : [options.groupName]));
   }
   const query = options.query?.trim().toLowerCase();
   if (query) {
@@ -93,16 +98,24 @@ export function listFeedItems(sqlite: DatabaseMigrationTarget, options: FeedItem
     params.push(query, query);
   }
   const keepIds = [...new Set(options.keepIds ?? [])];
-  const filter = FILTER_SQL[options.filter ?? 'all'];
+  const filter = FEED_ITEM_FILTER_SQL[options.filter ?? 'all'];
   if (keepIds.length > 0) {
     where.push(`(${filter} OR i.id IN (${keepIds.map(() => '?').join(', ')}))`);
     params.push(...keepIds);
   } else {
     where.push(filter);
   }
-  const rows = sqlite.prepare(`SELECT ${SUMMARY_COLUMNS} ${ITEM_JOINS}
-    WHERE ${where.join(' AND ')} ORDER BY i.sort_at DESC, i.id LIMIT ?`).all(...params, limit) as ItemRow[];
-  return rows.map(toSummary);
+  return {
+    params: [...params, limit],
+    sql: `SELECT ${FEED_ITEM_SUMMARY_COLUMNS} ${FEED_ITEM_JOINS}
+    WHERE ${where.join(' AND ')} ORDER BY i.sort_at DESC, i.id LIMIT ?`
+  };
+}
+
+/** Newest first. Requires the feed sidecar attached to the library connection. */
+export function listFeedItems(sqlite: DatabaseMigrationTarget, options: FeedItemListQuery = {}) {
+  const { params, sql } = feedItemListSql(options);
+  return (sqlite.prepare(sql).all(...params) as FeedItemRow[]).map(toFeedItemSummary);
 }
 
 export interface FeedSearchCandidate {
@@ -123,8 +136,8 @@ export function searchFeedItemCandidates(sqlite: DatabaseMigrationTarget, term: 
   const needle = term.trim().toLowerCase();
   if (!needle) return [];
   const rows = sqlite.prepare(`SELECT i.id, i.source_id, i.title, i.site_name, i.published_at, i.fetched_at,
-      COALESCE(i.content, '') AS content ${ITEM_JOINS}
-    WHERE ${FILTER_SQL.all} AND (n.id IS NULL OR n.deleted_at IS NOT NULL)
+      COALESCE(i.content, '') AS content ${FEED_ITEM_JOINS}
+    WHERE ${FEED_ITEM_FILTER_SQL.all} AND (n.id IS NULL OR n.deleted_at IS NOT NULL)
       AND (instr(lower(i.title), ?) > 0 OR instr(lower(i.content), ?) > 0)
     ORDER BY i.sort_at DESC, i.id LIMIT ?`).all(needle, needle, Math.max(1, Math.min(limit, 1000))) as Array<{
     content: string; fetched_at: string; id: string; published_at: string | null; site_name: string | null; source_id: string; title: string;
@@ -135,10 +148,15 @@ export function searchFeedItemCandidates(sqlite: DatabaseMigrationTarget, term: 
   }));
 }
 
+export const FEED_ITEM_BY_ID_SQL = `SELECT ${FEED_ITEM_SUMMARY_COLUMNS}, i.content, i.updated_at ${FEED_ITEM_JOINS} WHERE i.id = ?`;
+
+export function toFeedItem(row: FeedItemRow): FeedItem {
+  return { ...toFeedItemSummary(row), content: row.content ?? '', updatedAt: row.updated_at ?? row.fetched_at };
+}
+
 export function getFeedItem(sqlite: DatabaseMigrationTarget, id: string): FeedItem | null {
-  const row = sqlite.prepare(`SELECT ${SUMMARY_COLUMNS}, i.content, i.updated_at ${ITEM_JOINS} WHERE i.id = ?`)
-    .all(id)[0] as ItemRow | undefined;
-  return row ? { ...toSummary(row), content: row.content ?? '', updatedAt: row.updated_at ?? row.fetched_at } : null;
+  const row = sqlite.prepare(FEED_ITEM_BY_ID_SQL).all(id)[0] as FeedItemRow | undefined;
+  return row ? toFeedItem(row) : null;
 }
 
 export function countFeedItems(sqlite: DatabaseMigrationTarget, sourceId: string) {
@@ -147,11 +165,24 @@ export function countFeedItems(sqlite: DatabaseMigrationTarget, sourceId: string
 }
 
 /** Unread (not ignored) posts per subscription. */
-export function countUnreadFeedItems(sqlite: DatabaseMigrationTarget) {
-  const rows = sqlite.prepare(`SELECT i.source_id AS source_id, COUNT(*) AS count FROM feed.feed_items i
+export const FEED_UNREAD_COUNTS_SQL = `SELECT i.source_id AS source_id, COUNT(*) AS count FROM feed.feed_items i
     LEFT JOIN feed.feed_item_state s ON s.item_id = i.id
-    WHERE ${FILTER_SQL.unread} GROUP BY i.source_id`).all() as { count: number; source_id: string }[];
+    WHERE ${FEED_ITEM_FILTER_SQL.unread} GROUP BY i.source_id`;
+
+export function countUnreadFeedItems(sqlite: DatabaseMigrationTarget) {
+  const rows = sqlite.prepare(FEED_UNREAD_COUNTS_SQL).all() as { count: number; source_id: string }[];
   return Object.fromEntries(rows.map((row) => [row.source_id, row.count])) as Record<string, number>;
+}
+
+/** Statements behind a read or ignored change; each field keeps its own change time. */
+export function feedItemStateWriteSql(field: 'read' | 'ignored') {
+  const [column, changedAt] = field === 'read' ? ['is_read', 'read_changed_at'] : ['is_ignored', 'ignored_changed_at'];
+  return {
+    current: `SELECT ${column} AS value FROM feed.feed_item_state WHERE item_id = ?`,
+    exists: 'SELECT 1 FROM feed.feed_items WHERE id = ?',
+    upsert: `INSERT INTO feed.feed_item_state (item_id, ${column}, ${changedAt}) VALUES (?, ?, ?)
+    ON CONFLICT(item_id) DO UPDATE SET ${column} = excluded.${column}, ${changedAt} = excluded.${changedAt}`
+  };
 }
 
 /**
@@ -166,11 +197,10 @@ export function setFeedItemState(sqlite: DatabaseMigrationTarget, input: {
 }) {
   const now = input.now ?? new Date().toISOString();
   const value = input.value ? 1 : 0;
-  const [column, changedAt] = input.field === 'read' ? ['is_read', 'read_changed_at'] : ['is_ignored', 'ignored_changed_at'];
-  const current = sqlite.prepare(`SELECT ${column} AS value FROM feed.feed_item_state WHERE item_id = ?`);
-  const exists = sqlite.prepare('SELECT 1 FROM feed.feed_items WHERE id = ?');
-  const upsert = sqlite.prepare(`INSERT INTO feed.feed_item_state (item_id, ${column}, ${changedAt}) VALUES (?, ?, ?)
-    ON CONFLICT(item_id) DO UPDATE SET ${column} = excluded.${column}, ${changedAt} = excluded.${changedAt}`);
+  const statements = feedItemStateWriteSql(input.field);
+  const current = sqlite.prepare(statements.current);
+  const exists = sqlite.prepare(statements.exists);
+  const upsert = sqlite.prepare(statements.upsert);
   return sqlite.transaction(() => {
     const changed: string[] = [];
     for (const itemId of new Set(input.itemIds)) {

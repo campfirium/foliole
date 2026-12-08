@@ -1,5 +1,6 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 import { NEXT_SYNC_STATE_SEQ_SQL } from '../database/syncStateSequenceSchemaStatements.js';
+import type { DbPort } from '../sync/dbPort.js';
 
 import {
   FEED_SYNC_PAYLOAD_SQL,
@@ -20,9 +21,10 @@ const UPSERT_STATE_SQL = `INSERT INTO main.sync_object_state
 
 interface CurrentState { content_hash: string; deleted_at: string | null; updated_at: string }
 
+const READ_STATE_SQL = 'SELECT content_hash, deleted_at, updated_at FROM main.sync_object_state WHERE object_type = ? AND object_id = ?';
+
 function readState(sqlite: DatabaseMigrationTarget, type: FeedSyncObjectType, id: string) {
-  return sqlite.prepare('SELECT content_hash, deleted_at, updated_at FROM main.sync_object_state WHERE object_type = ? AND object_id = ?')
-    .all(type, id)[0] as CurrentState | undefined;
+  return sqlite.prepare(READ_STATE_SQL).all(type, id)[0] as CurrentState | undefined;
 }
 
 /** A change time strictly after the last one, so last-writer-wins never ties with our own previous write. */
@@ -37,17 +39,30 @@ function nextTimestamp(now: string, previous: string | undefined) {
  */
 export function recordFeedSyncChange(sqlite: DatabaseMigrationTarget, type: FeedSyncObjectType, id: string, now = new Date().toISOString()) {
   const row = sqlite.prepare(FEED_SYNC_PAYLOAD_SQL[type]).all(id)[0] as { payload_json: string } | undefined;
-  const current = readState(sqlite, type, id);
+  const write = planFeedSyncChange(type, id, row, readState(sqlite, type, id), now);
+  if (write) sqlite.prepare(UPSERT_STATE_SQL).run(...write);
+  return Boolean(write);
+}
+
+/** The same record for hosts that reach SQLite through a DbPort (the phones); run it inside the row's transaction. */
+export async function recordFeedSyncChangePort(db: DbPort, type: FeedSyncObjectType, id: string, now = new Date().toISOString()) {
+  const [row] = await db.query<{ payload_json: string }>(FEED_SYNC_PAYLOAD_SQL[type], [id]);
+  const [current] = await db.query<CurrentState & { [column: string]: unknown }>(READ_STATE_SQL, [type, id]);
+  const write = planFeedSyncChange(type, id, row, current, now);
+  if (write) await db.run(UPSERT_STATE_SQL, write);
+  return Boolean(write);
+}
+
+function planFeedSyncChange(type: FeedSyncObjectType, id: string, row: { payload_json: string } | undefined,
+  current: CurrentState | undefined, now: string): [string, string, string, string, string, string | null] | null {
   if (!row) {
-    if (!current || current.deleted_at) return false;
+    if (!current || current.deleted_at) return null;
     const at = nextTimestamp(now, current.updated_at);
-    sqlite.prepare(UPSERT_STATE_SQL).run(type, id, feedSyncTombstoneHash(type, id), FEED_LOCAL_WRITER, at, at);
-    return true;
+    return [type, id, feedSyncTombstoneHash(type, id), FEED_LOCAL_WRITER, at, at];
   }
   const hash = feedSyncContentHash(type, JSON.parse(row.payload_json) as Record<string, unknown>);
-  if (current?.content_hash === hash && !current.deleted_at) return false;
-  sqlite.prepare(UPSERT_STATE_SQL).run(type, id, hash, FEED_LOCAL_WRITER, nextTimestamp(now, current?.updated_at), null);
-  return true;
+  if (current?.content_hash === hash && !current.deleted_at) return null;
+  return [type, id, hash, FEED_LOCAL_WRITER, nextTimestamp(now, current?.updated_at), null];
 }
 
 export function recordFeedSyncChanges(sqlite: DatabaseMigrationTarget, type: FeedSyncObjectType, ids: Iterable<string>, now?: string) {

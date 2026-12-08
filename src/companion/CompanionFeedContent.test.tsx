@@ -1,0 +1,105 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { beforeEach, expect, it, vi } from 'vitest';
+
+import { useCompanionDirectoryFeed } from './CompanionFeedContent';
+
+vi.mock('../shared/localization/LocalizationProvider', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../shared/localization/LocalizationProvider')>(),
+  useTranslation: () => (key: string) => key
+}));
+
+const preview = vi.hoisted(() => ({ visible: true }));
+vi.mock('../shared/config/featurePreviews', () => ({ isInternalFeaturePreviewBuild: () => preview.visible }));
+
+const post = {
+  author: null, contentKind: 'full', fetchedAt: '2026-12-02T00:00:00.000Z', id: 'post-1', imageUrl: null, isIgnored: false,
+  isRead: false, libraryState: 'none', publishedAt: '2026-12-02T00:00:00.000Z', siteName: 'Example', sourceId: 'source-1',
+  summary: 'About rivers', title: 'Rivers', topicNodeId: 'feed-topic-post-1', url: 'https://example.com/1', wordCount: 3
+};
+const feed = vi.hoisted(() => ({
+  item: vi.fn(), items: vi.fn(), markAll: vi.fn(), save: vi.fn(), setState: vi.fn(), sources: vi.fn()
+}));
+vi.mock('../shared/platform/companionFeed', () => ({
+  loadCompanionFeedItem: feed.item,
+  loadCompanionFeedItems: feed.items,
+  loadCompanionFeedSources: feed.sources,
+  markAllCompanionFeedItemsRead: feed.markAll,
+  saveCompanionFeedItem: feed.save,
+  setCompanionFeedItemState: feed.setState
+}));
+vi.mock('./CompanionReadableArticleSurface', () => ({
+  ImmersiveReadableArticle: (props: { footer: ReactNode; onExit(): void; readableArticle: { content: string; title: string } }) =>
+    <article><button type="button" onClick={props.onExit}>companion.back</button>
+      <h1>{props.readableArticle.title}</h1><p>{props.readableArticle.content}</p>{props.footer}</article>
+}));
+
+function Directory(props: { onSelectNode(nodeId: string): void }) {
+  const directoryFeed = useCompanionDirectoryFeed(props.onSelectNode);
+  return <>{directoryFeed.entry}{directoryFeed.page}</>;
+}
+
+beforeEach(() => {
+  preview.visible = true;
+  for (const mock of Object.values(feed)) mock.mockReset();
+  feed.sources.mockResolvedValue([{ fetcherDeviceName: 'Mac', fetcherGone: false, groupName: 'Tech', id: 'source-1',
+    siteUrl: null, title: 'Example', unreadCount: 1 }]);
+  feed.items.mockResolvedValue([post]);
+  feed.item.mockResolvedValue({ ...post, content: 'Body about rivers', updatedAt: post.fetchedAt });
+  feed.setState.mockResolvedValue(['post-1']);
+  feed.save.mockResolvedValue({ nodeId: 'feed-topic-post-1', status: 'created' });
+});
+
+it('opens a subscription, reads a post, marks it read and saves it to the Inbox', async () => {
+  render(<Directory onSelectNode={vi.fn()} />);
+  fireEvent.click(screen.getByTestId('companion-feed-entry'));
+  fireEvent.click(await screen.findByRole('button', { name: /Example/ }));
+  expect(feed.items).toHaveBeenLastCalledWith({ filter: 'unread', query: '', sourceId: 'source-1' });
+
+  fireEvent.click(await screen.findByTestId('companion-feed-item-post-1'));
+  expect(await screen.findByText('Body about rivers')).toBeInTheDocument();
+  expect(feed.setState).toHaveBeenCalledWith('read', ['post-1'], true);
+
+  fireEvent.click(screen.getByRole('button', { name: 'desktop.feed.save' }));
+  await waitFor(() => expect(feed.save).toHaveBeenCalledWith('post-1'));
+  expect(await screen.findByText('desktop.feed.savedNotice')).toBeInTheDocument();
+});
+
+it('keeps the list filter and search after returning from a post, and keeps that post listed', async () => {
+  render(<Directory onSelectNode={vi.fn()} />);
+  fireEvent.click(screen.getByTestId('companion-feed-entry'));
+  fireEvent.click(await screen.findByRole('button', { name: /desktop.feed.allPosts/ }));
+  fireEvent.click(await screen.findByRole('radio', { name: 'desktop.feed.filter.all' }));
+  fireEvent.change(screen.getByRole('searchbox', { name: 'desktop.feed.search' }), { target: { value: 'riv' } });
+  fireEvent.click(await screen.findByTestId('companion-feed-item-post-1'));
+  await screen.findByText('Body about rivers');
+
+  fireEvent.click(screen.getByRole('button', { name: 'companion.back' }));
+  await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'all', keepIds: ['post-1'], query: 'riv' }));
+  expect(screen.getByRole('radio', { name: 'desktop.feed.filter.all' })).toHaveAttribute('aria-checked', 'true');
+});
+
+it('opens the saved Topic in the library from a saved post', async () => {
+  feed.item.mockResolvedValue({ ...post, content: 'Body', libraryState: 'saved', updatedAt: post.fetchedAt });
+  const onSelectNode = vi.fn();
+  render(<Directory onSelectNode={onSelectNode} />);
+  fireEvent.click(screen.getByTestId('companion-feed-entry'));
+  fireEvent.click(await screen.findByRole('button', { name: /Example/ }));
+  fireEvent.click(await screen.findByTestId('companion-feed-item-post-1'));
+  fireEvent.click(await screen.findByRole('button', { name: 'desktop.feed.openInLibrary' }));
+  expect(onSelectNode).toHaveBeenCalledWith('feed-topic-post-1');
+  expect(screen.queryByTestId('companion-feed')).not.toBeInTheDocument();
+});
+
+it('tells a phone without subscriptions that they come from a computer', async () => {
+  feed.sources.mockResolvedValue([]);
+  render(<Directory onSelectNode={vi.fn()} />);
+  fireEvent.click(screen.getByTestId('companion-feed-entry'));
+  expect(await screen.findByText('desktop.feed.noSyncedSubscriptions')).toBeInTheDocument();
+});
+
+it('shows no Feed row outside preview builds', () => {
+  preview.visible = false;
+  render(<Directory onSelectNode={vi.fn()} />);
+  expect(screen.queryByTestId('companion-feed-entry')).not.toBeInTheDocument();
+});

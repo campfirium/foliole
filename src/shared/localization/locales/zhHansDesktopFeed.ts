@@ -39,6 +39,8 @@ export const ZH_HANS_DESKTOP_FEED_TRANSLATIONS: Partial<Record<TranslationKey, s
   'desktop.feed.readingTime': '{count} 分钟',
   'desktop.feed.empty': '这里没有文章。',
   'desktop.feed.noSubscriptions': '还没有订阅。点 ＋ 添加一个。',
+  'desktop.feed.noSyncedSubscriptions': '在电脑上添加的订阅，同步后会出现在这里。',
+  'desktop.feed.openInLibrary': '在资料库中打开',
   'desktop.feed.selectPost': '选一篇文章开始阅读。',
   'desktop.feed.working': '处理中…',
   'desktop.feed.added': '已订阅 {title}：新增 {count} 篇文章。',

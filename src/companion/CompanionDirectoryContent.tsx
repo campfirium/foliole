@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
 
 import { VIRTUAL_PUBLISHED_NODE_ID, VIRTUAL_REMOVED_NODE_ID, VIRTUAL_SHELVED_NODE_ID } from '../../lib/core/database/specialNodeIds';
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
@@ -18,10 +18,12 @@ import type { CompanionListBatchMode } from './CompanionDirectoryBatchSelection'
 import { toReadableExternalArticle } from './CompanionDirectoryExternalArticle';
 import { CompanionDirectoryList } from './CompanionDirectoryListSurface';
 import {
+  INBOX_NODE_ID,
   type CompanionDirectorySelection,
   type DirectoryListItem
 } from './CompanionDirectoryModel';
 import { resolveDirectoryParentSelection } from './CompanionDirectoryParentModel';
+import { useCompanionDirectoryFeed } from './CompanionFeedContent';
 import { ImmersiveReadableArticle } from './CompanionReadableArticleSurface';
 import { CompanionReadingSession } from './CompanionReadingSession';
 import { useCompanionWorkspaceActions } from './CompanionWorkspaceActions';
@@ -106,6 +108,7 @@ function CompanionDirectoryListContent(props: {
   onStartDive?: ((id: string) => void) | undefined;
   directory: ReturnType<typeof useCompanionExternalDirectory>;
   handleSelectItem(item: DirectoryListItem): void;
+  rootHeader?: ReactNode;
   viewKey: string;
   selection: CompanionDirectorySelection;
   sections: ReturnType<typeof useCompanionDirectorySections>['sections'];
@@ -134,7 +137,8 @@ function CompanionDirectoryListContent(props: {
           {t('companion.directory.addToFolder')}
         </AppButton> : undefined}
         header={dive && props.onStartDive ? <AppButton className="mb-3 min-h-11 w-full" variant="emphasis"
-            onClick={() => props.onStartDive?.(dive.id)}>{t('desktop.nodeList.dive.startFlow')}</AppButton> : undefined}
+            onClick={() => props.onStartDive?.(dive.id)}>{t('desktop.nodeList.dive.startFlow')}</AppButton>
+          : props.selection.kind === 'root' ? props.rootHeader : undefined}
         onSelectItem={props.handleSelectItem}
         onStartDive={props.onStartDive}
         sections={props.sections}
@@ -155,19 +159,24 @@ function ExternalArticleFallback({ document, onExit }: {
   </section>;
 }
 
+/** A Topic reads inside its folder; a just-saved post lands in the Inbox. */
+function useDirectoryFeed(props: CompanionDirectoryContentProps) {
+  return useCompanionDirectoryFeed((nodeId) => {
+    props.onChangeSelection({ kind: 'internal', nodeId: props.snapshot?.nodesById[nodeId]?.parentNodeId ?? INBOX_NODE_ID });
+    props.onSelectNode(nodeId);
+  });
+}
+
 export function CompanionDirectoryContent(props: CompanionDirectoryContentProps) {
   const selectedNode = (props.selection.kind === 'virtual' || props.selection.kind === 'internal')
     ? props.snapshot?.nodesById[props.selection.nodeId] : undefined;
   const folderId = selectedNode?.virtualFilter && !readDiveNode(selectedNode) ? selectedNode.id : null;
   useEffect(() => folderId ? retainCompanionOpenVirtualFolder(folderId) : undefined, [folderId]);
   const directory = useCompanionExternalDirectory();
+  const feed = useDirectoryFeed(props);
   const externalDocument = useCompanionExternalDocument(props.selection.kind === 'externalDocument' ? props.selection.documentId : null);
   const { sections } = useCompanionDirectorySections({
-    directory,
-    selection: props.selection,
-    snapshot: props.snapshot,
-    sortDirection: props.sortDirection,
-    sortKey: props.sortKey
+    directory, selection: props.selection, snapshot: props.snapshot, sortDirection: props.sortDirection, sortKey: props.sortKey
   });
   const parentSelection = useMemo(
     () =>
@@ -207,12 +216,14 @@ export function CompanionDirectoryContent(props: CompanionDirectoryContentProps)
     );
   }
 
-  return <CompanionDirectoryListContent
+  return <><CompanionDirectoryListContent
     directory={directory} onStartDive={props.onStartDive}
+    rootHeader={feed.entry}
     viewKey={`directory:${JSON.stringify(props.selection)}`}
     handleSelectItem={handleSelectItem}
     sections={sections}
     selection={props.selection}
     snapshot={props.snapshot}
-  />;
+  />
+  {feed.page}</>;
 }

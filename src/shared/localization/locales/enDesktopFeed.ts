@@ -37,6 +37,8 @@ export const EN_DESKTOP_FEED_TRANSLATIONS = {
   'desktop.feed.readingTime': '{count} min',
   'desktop.feed.empty': 'No posts here.',
   'desktop.feed.noSubscriptions': 'No subscriptions yet. Add one with +.',
+  'desktop.feed.noSyncedSubscriptions': 'Subscriptions added on a computer show up here after syncing.',
+  'desktop.feed.openInLibrary': 'Open in library',
   'desktop.feed.selectPost': 'Pick a post to read.',
   'desktop.feed.working': 'Working…',
   'desktop.feed.added': 'Subscribed to {title}: {count} posts added.',
