@@ -95,6 +95,36 @@ describe('DocumentOutlineLayer pointer tolerance', () => {
     expect(isOutlineOpen()).toBe(false);
   });
 
+  it('opens when the pointer slams into the pane edge strip or just past it', () => {
+    vi.useFakeTimers();
+    const { host } = renderOutline();
+    fireEvent.mouseMove(host, { clientX: 210, clientY: 200 });
+    advance(120);
+    expect(isOutlineOpen()).toBe(true);
+
+    fireEvent.mouseMove(host, { clientX: 40, clientY: 200 });
+    advance(220);
+    expect(isOutlineOpen()).toBe(false);
+
+    // Further right is the neighbouring sidebar, which must not summon the outline.
+    fireEvent.mouseMove(document.body, { clientX: 240, clientY: 200 });
+    advance(500);
+    expect(isOutlineOpen()).toBe(false);
+
+    // The pane splitter just past the edge still does.
+    fireEvent.mouseMove(document.body, { clientX: 218, clientY: 200 });
+    advance(120);
+    expect(isOutlineOpen()).toBe(true);
+  });
+
+  it('does not open from the edge strip while a mouse button is held', () => {
+    vi.useFakeTimers();
+    const { host } = renderOutline();
+    fireEvent.mouseMove(host, { buttons: 1, clientX: 210, clientY: 200 });
+    advance(500);
+    expect(isOutlineOpen()).toBe(false);
+  });
+
   it('keeps the outline open when the pointer returns within the close grace period', () => {
     vi.useFakeTimers();
     const { host } = renderOutline();

@@ -1,8 +1,10 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
 export const OUTLINE_CLOSE_GRACE_MS = 220;
-// How far past the pane edge an open outline still counts as hovered (the pane splitter or window edge).
-const OUTLINE_OPEN_OVERSHOOT_PX = 24;
+// How far past the pane edge still counts as hovered: closed, just the pane splitter, so the neighbouring
+// sidebar never summons the outline; open, a little more, so overshooting does not collapse it.
+const OUTLINE_CLOSED_EDGE_OVERSHOOT_PX = 8;
+const OUTLINE_OPEN_EDGE_OVERSHOOT_PX = 24;
 
 function isPointInside(clientX: number, clientY: number, bounds: { bottom: number; left: number; right: number; top: number }) {
   return clientX >= bounds.left && clientX <= bounds.right && clientY >= bounds.top && clientY <= bounds.bottom;
@@ -10,15 +12,14 @@ function isPointInside(clientX: number, clientY: number, bounds: { bottom: numbe
 
 function isPointerInsideOutline(event: MouseEvent, layer: HTMLElement, host: HTMLElement, isOpen: boolean) {
   const layerBounds = layer.getBoundingClientRect();
-  // Once open, the scrollbar column and a little past the pane edge still count as inside, so overshooting
-  // toward the window edge or onto the pane splitter does not collapse the outline.
+  // The scrollbar column and a little past the pane edge count as inside, so slamming the pointer against
+  // the window edge or onto the pane splitter opens the outline, and overshooting does not collapse it.
   // DOMRect fields are prototype getters, so copy them explicitly rather than spreading the rect.
   const bounds = {
     bottom: layerBounds.bottom,
     left: layerBounds.left,
-    right: isOpen
-      ? Math.max(layerBounds.right, host.getBoundingClientRect().right + OUTLINE_OPEN_OVERSHOOT_PX)
-      : layerBounds.right,
+    right: Math.max(layerBounds.right, host.getBoundingClientRect().right +
+      (isOpen ? OUTLINE_OPEN_EDGE_OVERSHOOT_PX : OUTLINE_CLOSED_EDGE_OVERSHOOT_PX)),
     top: layerBounds.top
   };
   return isPointInside(event.clientX, event.clientY, bounds);
@@ -61,14 +62,14 @@ export function useOutlineHoverRegion(props: {
     };
     const move = (event: MouseEvent) => {
       const target = event.target instanceof Element ? event.target : null;
-      // Closed: only the pane itself can open the outline. Open: the window-level listener also sees the
-      // pointer once it overshoots onto the splitter beside the pane.
-      if (!isOpen && !host.contains(target)) return;
+      // The window-level listener also sees the pointer once it lands on the splitter beside the pane.
       if (host.contains(target) && !layer.contains(target) && target?.closest('button, a, input, textarea, select, [role="button"]')) {
         leave();
         return;
       }
       const nextInside = isPointerInsideOutline(event, layer, host, isOpen);
+      // A held button means a scrollbar drag or text selection, which must not summon the outline.
+      if (nextInside && !isOpen && event.buttons !== 0) return;
       if (nextInside) {
         cancelLeave();
         if (!inside && !isOpen) onEnter(event.clientY);
