@@ -5,14 +5,15 @@ import { getDemoAttachmentStore } from '../shared/platform/demoAttachmentStore';
 import { SelectedImportCancelled, type ChooseEpubSplit } from '../shared/platform/import/selectedEpubImport';
 import { prepareSelectedTextImport, type PreparedSelectedFileImport, type SelectedImportFile } from '../shared/platform/import/selectedImportFile';
 import { prepareSelectedZipImport, type SelectedZipImport } from '../shared/platform/import/selectedZipImport';
-import type { WorkspacePersistedState } from '../store/workspaceStore';
+import type { WorkspacePersistedState, WorkspaceState } from '../store/workspaceStore';
+import { partializeWorkspaceState } from '../store/workspaceStorePersistConfig';
 
 import { applyDemoImportItems, type DemoImportItem } from './demoSelectedFileImportNodes';
 
 export interface DemoImportFile { storageKey: string; read(): Promise<Uint8Array> }
 /** Everything one selected file brings: the topics to create and the binaries they point at. */
 export interface DemoImportPlan { items: DemoImportItem[]; files: DemoImportFile[] }
-export interface DemoSelectedImportResult { cancelledCount: number; error: string | null; failedCount: number; importedCount: number }
+export interface DemoSelectedImportResult { cancelledCount: number; error: string | null; failedCount: number; importedCount: number; tooLargeCount: number }
 
 const toFile = (file: { storageKey: string; bytes: Uint8Array }): DemoImportFile => ({ storageKey: file.storageKey, read: async () => file.bytes });
 
@@ -47,6 +48,22 @@ async function writeDemoImportFiles(files: DemoImportFile[]) {
   }
 }
 
+/**
+ * Budget for the persisted workspace snapshot, counted in UTF-16 code units of its JSON (what `String.length` reports).
+ * Browsers cap localStorage by code units, so this is the unit that matters; attachments live in the attachment store
+ * and do not count. About 4M units stays clear of the usual 5M-unit quota.
+ */
+export const DEMO_SNAPSHOT_BUDGET = 4_000_000;
+
+/** Thrown before anything is written when an import would push the persisted snapshot over the budget. */
+export class DemoImportTooLarge extends Error {
+  constructor() { super('The import would make the Demo workspace too large.'); this.name = 'DemoImportTooLarge'; }
+}
+
+function measureSnapshot(state: WorkspacePersistedState) {
+  return JSON.stringify(partializeWorkspaceState(state as WorkspaceState)).length;
+}
+
 export interface DemoImportHost {
   chooseEpubSplit?: ChooseEpubSplit;
   getState(): WorkspacePersistedState;
@@ -57,21 +74,24 @@ export interface DemoImportHost {
 
 async function importOneFile(file: SelectedImportFile, host: DemoImportHost) {
   const plan = await prepareDemoImportPlan(file, host.signal, host.chooseEpubSplit);
-  // T959-3-3: the size check goes here. The plan is fully prepared; the attachment store and workspace are still
-  // untouched, so throwing rejects the whole file with nothing to undo.
+  // The plan is fully prepared; the attachment store and workspace are still untouched, so throwing rejects the
+  // whole file with nothing to undo.
+  const next = applyDemoImportItems(host.getState(), plan.items, host.nowIso());
+  if (measureSnapshot(next) > DEMO_SNAPSHOT_BUDGET) throw new DemoImportTooLarge();
   await writeDemoImportFiles(plan.files);
-  host.setState(applyDemoImportItems(host.getState(), plan.items, host.nowIso()));
+  host.setState(next);
 }
 
 /** Files are imported one after another; a cancelled or failed file writes nothing and does not stop the next. */
 export async function importDemoSelectedFiles(files: readonly SelectedImportFile[], host: DemoImportHost): Promise<DemoSelectedImportResult> {
-  const result: DemoSelectedImportResult = { cancelledCount: 0, error: null, failedCount: 0, importedCount: 0 };
+  const result: DemoSelectedImportResult = { cancelledCount: 0, error: null, failedCount: 0, importedCount: 0, tooLargeCount: 0 };
   for (const file of files) {
     try {
       await importOneFile(file, host);
       result.importedCount += 1;
     } catch (error) {
       if (error instanceof SelectedImportCancelled) { result.cancelledCount += 1; continue; }
+      if (error instanceof DemoImportTooLarge) { result.tooLargeCount += 1; continue; }
       result.failedCount += 1;
       result.error ??= error instanceof Error ? error.message : 'The file could not be imported.';
     }

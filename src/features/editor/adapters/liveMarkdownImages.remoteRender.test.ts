@@ -71,7 +71,7 @@ async function runDemoRemoteImageLimitCase() {
 
   await waitFor(() => {
     const status = host.querySelector('.cm-md-image-status[data-md-image-status="unavailable"]');
-    expect(status?.textContent).toContain('Image features are not included in Demo');
+    expect(status?.textContent).toContain('Online images are not shown in the Demo');
     expect(status?.textContent).toContain('example.com');
   });
 

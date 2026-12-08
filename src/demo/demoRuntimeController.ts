@@ -131,6 +131,6 @@ async function importMarkdownIntoBrowserDemo(
       importError: error instanceof Error ? error.message : 'Markdown could not be imported.',
       importedTopicCount: 0
     });
-    return { ignoredCount: entries.length, importedTopicCount: 0 };
+    return { failed: true, ignoredCount: entries.length, importedTopicCount: 0 };
   }
 }

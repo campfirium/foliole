@@ -139,3 +139,26 @@ it('keeps an imported PDF readable after a reload from the persisted topic and s
   expect(details?.importSource?.sourceLocator).toMatch(/^blob:/u);
   expect(resolvePdfDocumentSurface(node.id, false, details)?.state).toBe('ready');
 });
+
+it('refuses a file that would push the snapshot over budget, writes nothing, and still imports the next small file', async () => {
+  const before = state;
+  const huge = createTestZip([
+    { name: 'note.md', content: `# Huge\n\n![pic](img/a.png)\n\n${'word '.repeat(900_000)}` },
+    { name: 'img/a.png', content: PNG }
+  ]);
+  const result = await importDemoSelectedFiles([file('huge.zip', huge), file('Small.html', '<html><body><p>Small body.</p></body></html>')], host());
+  expect(result).toMatchObject({ failedCount: 0, importedCount: 1, tooLargeCount: 1 });
+  expect(blobs.size).toBe(0);
+  expect(state).not.toBe(before);
+  expect(inboxChildren()).toHaveLength((before.nodesById[INBOX_NODE_ID]!.manualChildOrder ?? []).length + 1);
+  expect(JSON.stringify(state)).not.toContain('word word word');
+});
+
+it('leaves state unchanged when the only file is over budget', async () => {
+  const before = state;
+  const huge = createTestZip([{ name: 'note.md', content: `# Huge\n\n${'word '.repeat(900_000)}` }]);
+  const result = await importDemoSelectedFiles([file('huge.zip', huge)], host());
+  expect(result).toMatchObject({ failedCount: 0, importedCount: 0, tooLargeCount: 1 });
+  expect(result.error).toBeNull();
+  expect(state).toBe(before);
+});

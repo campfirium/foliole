@@ -20,6 +20,8 @@ export interface DemoMarkdownRuntimeEntry {
 }
 
 export interface DemoMarkdownRuntimeImportResult {
+  /** True when the import threw and nothing was added. */
+  failed?: boolean;
   ignoredCount: number;
   importedTopicCount: number;
 }
@@ -28,6 +30,7 @@ export interface DemoSelectedFilesRuntimeImportResult {
   cancelledCount: number;
   failedCount: number;
   importedCount: number;
+  tooLargeCount: number;
 }
 
 export interface DemoRuntimeController {
@@ -95,7 +98,7 @@ export function importDemoMarkdown(entries: DemoMarkdownRuntimeEntry[]) {
 }
 
 export async function importDemoSelectedFiles(files: readonly SelectedImportFile[], chooseEpubSplit?: ChooseEpubSplit) {
-  return activeController.importSelectedFiles?.(files, chooseEpubSplit) ?? { cancelledCount: 0, failedCount: files.length, importedCount: 0 };
+  return activeController.importSelectedFiles?.(files, chooseEpubSplit) ?? { cancelledCount: 0, failedCount: files.length, importedCount: 0, tooLargeCount: 0 };
 }
 
 export function useDemoRuntimeState() {

@@ -1008,7 +1008,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "No installation is required. Open the page and start trying it in your browser. You can read the Foliole Guides here, which will continue to be updated over time, or import your own Markdown documents and work through the core incremental reading flow.",
+            "text": "No installation is required. Open the page and start trying it in your browser. You can read the Foliole Guides here, which will continue to be updated over time, or import your own Markdown, HTML, EPUB, and PDF files, or a ZIP of notes with images, and work through the core incremental reading flow. The demo is meant for trying small files; for full books, use the desktop app.",
             "id": "what-the-foliole-demo-is-for-block-5"
           },
           {
@@ -1018,7 +1018,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "The online demo stores data locally in your browser, so please do not treat it as your only backup. It also does not include many core desktop features, including PDF / EPUB / image viewing, external document libraries, enhanced search, Obsidian integration, Readwise Reader integration, Markdown mirrors, LAN sync, and more.",
+            "text": "The online demo stores data locally in your browser, so please do not treat it as your only backup. It also does not include many core desktop features, including downloading online images, external document libraries, enhanced search, Obsidian integration, Readwise Reader integration, Markdown mirrors, LAN sync, and more.",
             "id": "what-the-foliole-demo-is-for-block-7"
           },
           {
@@ -6163,7 +6163,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "无需安装，打开网页即可直接体验。你可以在这里阅读 Foliole Guides（后续会持续更新），也可以导入自己的 Markdown 文档，进行渐进阅读的核心流程操作。",
+            "text": "无需安装，打开网页即可直接体验。你可以在这里阅读 Foliole Guides（后续会持续更新），也可以导入自己的 Markdown、HTML、EPUB、PDF 文件或带图片的 ZIP 笔记包，进行渐进阅读的核心流程操作。体验版只适合试用小文件，完整的书请用桌面版。",
             "id": "what-the-foliole-demo-is-for-block-5"
           },
           {
@@ -6173,7 +6173,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "在线体验版将数据保存在浏览器本地，请勿作为唯一备份。它也不具备桌面版的多项核心功能，包括 PDF / EPUB / 图片阅览、外部文档库、搜索增强、Obsidian 集成、Readwise Reader 集成、Markdown 镜像、局域网同步等。",
+            "text": "在线体验版将数据保存在浏览器本地，请勿作为唯一备份。它也不具备桌面版的多项核心功能，包括网络图片下载、外部文档库、搜索增强、Obsidian 集成、Readwise Reader 集成、Markdown 镜像、局域网同步等。",
             "id": "what-the-foliole-demo-is-for-block-7"
           },
           {

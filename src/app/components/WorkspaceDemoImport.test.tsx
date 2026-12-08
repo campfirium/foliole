@@ -8,10 +8,13 @@ import { APP_COMMAND_IDS } from '../../shared/commands/ids';
 import type { Translate } from '../../shared/localization/LocalizationProvider';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
 import { installDemoRuntimeController } from '../../shared/platform/runtime/demoRuntime';
+import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
 import { runDemoCommandPreview } from '../hooks/appPaletteDemoCommand';
 
 import { requestFileImport } from './importActivityRequests';
 import { WorkspaceDemoImport } from './WorkspaceDemoImport';
+
+vi.mock('../../shared/ui/AppRuntimeNotice', () => ({ showAppRuntimeNotice: vi.fn() }));
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -61,4 +64,23 @@ it('opens a directory from Import Folder and preserves paths when importing into
   requestFileImport();
   expect(click).toHaveBeenCalledTimes(2);
   expect(input).not.toHaveAttribute('webkitdirectory');
+});
+
+it('skips a file over 20 MB, shows a notice, and still imports the other picked files', async () => {
+  resetDemoWorkspaceSnapshot('/en/demo/');
+  const controller = createBrowserDemoRuntimeController();
+  installDemoRuntimeController(controller);
+  const { container } = renderWithLocalization(<WorkspaceDemoImport />);
+  const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+  const big = new File(['# Big'], 'big.md');
+  Object.defineProperty(big, 'size', { value: 21 * 1024 * 1024 });
+  const bigText = vi.fn(async () => '# Big');
+  Object.defineProperty(big, 'text', { value: bigText });
+  const small = new File(['Small text'], 'small.md');
+  Object.defineProperty(small, 'text', { value: async () => 'Small text' });
+  fireEvent.change(input, { target: { files: [big, small] } });
+
+  await waitFor(() => expect(controller.getState().importedTopicCount).toBe(1));
+  expect(bigText).not.toHaveBeenCalled();
+  expect(showAppRuntimeNotice).toHaveBeenCalledWith(expect.stringMatching(/too large for the online demo/u), 'error');
 });
