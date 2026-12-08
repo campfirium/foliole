@@ -247,8 +247,10 @@ function FeedArticleActions(props: { item: FeedItem; onChanged(): void; onOpenTo
   const save = () => run(async () => {
     try {
       const result = await saveCompanionFeedItem(props.item.id);
+      // Phones never fetch: a summary-only post is saved as it is, and the full text is the fetching computer's to fetch.
       setMessage(t(result.status === 'restored' ? 'desktop.feed.restoredNotice'
-        : result.status === 'created' ? 'desktop.feed.savedNotice' : 'desktop.feed.inLibraryNotice'));
+        : result.status !== 'created' ? 'desktop.feed.inLibraryNotice'
+          : props.item.contentKind === 'summary' ? 'desktop.feed.fullText.savedSummary' : 'desktop.feed.savedNotice'));
     } catch (error) {
       setMessage(error instanceof FeedLibrarySaveError ? t('desktop.feed.inboxUnavailable')
         : t('desktop.feed.failed', { message: error instanceof Error ? error.message : String(error) }));

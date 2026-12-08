@@ -4,6 +4,7 @@ import type { FeedFullTextResult, FeedItemWithLibraryMatch } from '../../../../l
 import type { Translate } from '../../../shared/localization/LocalizationProvider';
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
 import { openExternalUrl } from '../../../shared/platform/runtimeExternalNavigation';
+import { requestAppConfirmation } from '../../../shared/ui/appConfirmation';
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
 import { notifyFeedDataChanged, useFeedDataRevision } from './feedViewStore';
@@ -52,6 +53,28 @@ export function useFeedArticle(itemId: string | null) {
   return item;
 }
 
+/**
+ * Saving a summary-only post: the computer that fetches its subscription offers
+ * to fetch the full text first. Returns whether the post still has only its summary.
+ */
+async function offerFullTextBeforeSave(item: FeedItemWithLibraryMatch, t: Translate) {
+  if (item.contentKind !== 'summary') return false;
+  if (!item.fetchedHere || !item.url) return true;
+  const fetchFirst = await requestAppConfirmation({
+    cancelLabel: t('desktop.feed.fullText.saveSummary'),
+    confirmLabel: t('desktop.feed.fullText.fetchAndSave'),
+    description: t('desktop.feed.fullText.askDescription'),
+    title: t('desktop.feed.fullText.askTitle')
+  });
+  if (!fetchFirst) return true;
+  showAppRuntimeNotice(t('desktop.feed.fullText.fetching'), 'info');
+  const result = await getFeedRepository()!.fetchFullText(item.id);
+  if (result.status === 'updated') return false;
+  // Still saved: the summary is what is there.
+  if (result.status !== 'not_longer') showFullTextResult(result, t);
+  return true;
+}
+
 export function useFeedArticleCommands(t: Translate, onOpenNode: (nodeId: string) => void) {
   const setFlag = useCallback(async (field: 'read' | 'ignored', itemId: string, value: boolean) => {
     const changed = await getFeedRepository()?.setState(field, [itemId], value);
@@ -62,10 +85,13 @@ export function useFeedArticleCommands(t: Translate, onOpenNode: (nodeId: string
     if (state === 'saved') return onOpenNode(item.topicNodeId);
     if (state === 'in_library' && item.readwiseNodeId) return onOpenNode(item.readwiseNodeId);
     try {
+      const summaryOnly = state === 'save' ? await offerFullTextBeforeSave(item, t) : false;
       const result = await getFeedRepository()?.saveToLibrary(item.id);
       if (!result) return;
       notifyFeedDataChanged();
-      if (result.status === 'created') showAppRuntimeNotice(t('desktop.feed.savedNotice'), 'success');
+      if (result.status === 'created') {
+        showAppRuntimeNotice(t(summaryOnly && !item.fetchedHere ? 'desktop.feed.fullText.savedSummary' : 'desktop.feed.savedNotice'), 'success');
+      }
       else if (result.status === 'restored') showAppRuntimeNotice(t('desktop.feed.restoredNotice'), 'success');
       else {
         if (result.status === 'already_in_library') showAppRuntimeNotice(t('desktop.feed.inLibraryNotice'), 'info');

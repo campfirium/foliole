@@ -103,3 +103,15 @@ it('shows no Feed row outside preview builds', () => {
   render(<Directory onSelectNode={vi.fn()} />);
   expect(screen.queryByTestId('companion-feed-entry')).not.toBeInTheDocument();
 });
+
+it('saves a summary-only post as it is and points to the fetching computer for the full text', async () => {
+  feed.items.mockResolvedValue([{ ...post, contentKind: 'summary' }]);
+  feed.item.mockResolvedValue({ ...post, content: 'About rivers', contentKind: 'summary', updatedAt: post.fetchedAt });
+  render(<Directory onSelectNode={vi.fn()} />);
+  fireEvent.click(screen.getByTestId('companion-feed-entry'));
+  fireEvent.click(await screen.findByRole('button', { name: /Example/ }));
+  fireEvent.click(await screen.findByTestId('companion-feed-item-post-1'));
+  fireEvent.click(await screen.findByRole('button', { name: 'desktop.feed.save' }));
+  await waitFor(() => expect(feed.save).toHaveBeenCalledWith('post-1'));
+  expect(await screen.findByText('desktop.feed.fullText.savedSummary')).toBeInTheDocument();
+});
