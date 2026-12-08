@@ -176,6 +176,8 @@ const STORAGE_COMMANDS_WITH_INTERNAL_COORDINATION = new Set<string>([
   NATIVE_COMMANDS.addFeedSubscription,
   NATIVE_COMMANDS.refreshFeedSubscriptions,
   NATIVE_COMMANDS.importFeedSubscriptions,
+  // Waits its turn in the per-site queue, then fetches; takes the connection only to read and store.
+  NATIVE_COMMANDS.fetchFeedItemFullText,
   // Waits on a save dialog; reads the subscriptions on its own.
   NATIVE_COMMANDS.exportFeedSubscriptions,
   NATIVE_COMMANDS.syncCompanionNow

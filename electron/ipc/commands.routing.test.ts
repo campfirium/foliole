@@ -38,9 +38,8 @@ vi.mock('electron', () => ({
   }
 }));
 
-vi.mock('../database/connection.js', () => ({
-  runWithDatabaseConnectionOwner: (execute: () => unknown) => execute()
-}));
+const connectionOwner = vi.hoisted(() => vi.fn((execute: () => unknown) => execute()));
+vi.mock('../database/connection.js', () => ({ runWithDatabaseConnectionOwner: connectionOwner }));
 vi.mock('./assistantCommands.js', () => ({ handleAssistantCommand }));
 vi.mock('./importCommands.js', () => ({ handleImportCommand }));
 vi.mock('./reviewCommands.js', () => ({ handleReviewCommand }));
@@ -203,6 +202,20 @@ describe('database readiness routing', () => {
     markDatabaseReady();
     await expect(result).resolves.toBe('ready-result');
     expect(handleStorageCommand).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets Feed commands that wait on the network take the library connection only to read and store', async () => {
+    markDatabaseReady();
+    handleStorageCommand.mockResolvedValue('done');
+    // The full-text job takes the connection itself while it waits its turn per site; holding it here would block that.
+    for (const command of [NATIVE_COMMANDS.fetchFeedItemFullText, NATIVE_COMMANDS.refreshFeedSubscriptions]) {
+      connectionOwner.mockClear();
+      await expect(handleInvokeRequest({ command, args: { itemId: 'post-1' } })).resolves.toBe('done');
+      expect(connectionOwner).not.toHaveBeenCalled();
+    }
+    connectionOwner.mockClear();
+    await handleInvokeRequest({ command: NATIVE_COMMANDS.getFeedItem, args: { itemId: 'post-1' } });
+    expect(connectionOwner).toHaveBeenCalledTimes(1);
   });
 
   it('lets window, database-independent assistant, and boot commands bypass database readiness', async () => {
