@@ -49,3 +49,10 @@ export function feedSubscriptionStatus(subscription: FeedSubscription): FeedSubs
   if (subscription.lastError) return { kind: 'failing', message: subscription.lastError, since: subscription.lastAttemptAt };
   return { kind: 'ok', lastSuccessAt: subscription.lastSuccessAt };
 }
+
+/** Subscriptions with an open gap for the advice on the management page, the most frequent first. */
+export function feedGapAdviceSources(subscriptions: FeedSubscription[]) {
+  return subscriptions
+    .filter((subscription) => subscription.gap)
+    .sort((left, right) => (right.gap!.recentCount - left.gap!.recentCount) || left.title.localeCompare(right.title));
+}

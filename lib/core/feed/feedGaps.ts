@@ -35,6 +35,8 @@ export interface FeedGapNotice {
   /** Oldest post of the fetch that found the gap, when dated. */
   gapTo: string | null;
   recoveredCount: number;
+  /** Gaps left open for this subscription in the last 30 days, this one included. */
+  recentCount: number;
 }
 
 export interface FeedGapCandidate {
@@ -132,15 +134,23 @@ interface GapRow {
   recovered_count: number;
 }
 
-/** The newest gap of each subscription not yet dismissed. */
-export function listOpenFeedGaps(sqlite: DatabaseMigrationTarget) {
+/**
+ * The newest gap of each subscription not yet dismissed, with how many gaps
+ * that subscription had in the last 30 days (dismissed ones count too).
+ */
+export function listOpenFeedGaps(sqlite: DatabaseMigrationTarget, now = new Date().toISOString()) {
+  const cutoff = new Date(Date.parse(now) - FEED_GAP_RETENTION_DAYS * 86_400_000).toISOString();
+  const counts = new Map((sqlite.prepare(`SELECT source_id, COUNT(*) AS n FROM main.feed_gap_events
+    WHERE detected_at >= ? GROUP BY source_id`).all(cutoff) as { n: number; source_id: string }[])
+    .map((row) => [row.source_id, row.n]));
   const rows = sqlite.prepare(`SELECT id, source_id, detected_at, gap_from, gap_to, recovered_count
-    FROM main.feed_gap_events WHERE dismissed = 0 ORDER BY detected_at DESC, id`).all() as GapRow[];
+    FROM main.feed_gap_events WHERE dismissed = 0 AND detected_at >= ? ORDER BY detected_at DESC, id`).all(cutoff) as GapRow[];
   const bySource = new Map<string, FeedGapNotice>();
   for (const row of rows) {
     if (bySource.has(row.source_id)) continue;
     bySource.set(row.source_id, {
-      detectedAt: row.detected_at, gapFrom: row.gap_from, gapTo: row.gap_to, id: row.id, recoveredCount: row.recovered_count
+      detectedAt: row.detected_at, gapFrom: row.gap_from, gapTo: row.gap_to, id: row.id,
+      recentCount: counts.get(row.source_id) ?? 1, recoveredCount: row.recovered_count
     });
   }
   return bySource;

@@ -41,7 +41,7 @@ function rss(title: string, items: number[], head = '') {
 function deps(): FeedFetcherDeps {
   return {
     fetch: (url, init) => fetch(url.replace(/^https:\/\/[^/]+\.feeds\.example/, base), init),
-    now: () => Date.parse('2026-12-08T00:00:00.000Z'),
+    now: () => Date.now(),
     process: async (input) => processFeedResponse(input),
     sleep: async (ms) => {
       pauses.push(ms);
@@ -236,4 +236,17 @@ it('keeps every new post, without a note, when more arrive than one fetch keeps 
   await refreshFeedSubscription(deps(), sourceId);
   expect(gapOf(sourceId)).toBeNull();
   expect(titles(sourceId)).toHaveLength(62);
+});
+
+it('counts the gaps of the last 30 days, dismissed ones included, on the open one', async () => {
+  const sourceId = await subscribe(range(1, 5));
+  serve(range(20, 24));
+  await refreshFeedSubscription(deps(), sourceId);
+  expect(gapOf(sourceId)).toMatchObject({ recentCount: 1 });
+  dismissFeedGaps(sqlite, sourceId);
+  serve(range(40, 44));
+  await refreshFeedSubscription(deps(), sourceId);
+  expect(gapOf(sourceId)).toMatchObject({ recentCount: 2 });
+  sqlite.prepare("UPDATE feed_gap_events SET detected_at = '2020-01-01T00:00:00.000Z'").run();
+  expect(gapOf(sourceId)).toBeNull();
 });

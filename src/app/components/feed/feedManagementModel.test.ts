@@ -39,7 +39,7 @@ describe('feed subscription management model', () => {
   });
 
   it('spans a gap in whole days only when both of its ends are dated', () => {
-    const gap = { detectedAt: '2026-12-08T00:00:00.000Z', id: 'g', recoveredCount: 0 };
+    const gap = { detectedAt: '2026-12-08T00:00:00.000Z', id: 'g', recentCount: 1, recoveredCount: 0 };
     expect(feedGapDays({ ...gap, gapFrom: '2026-12-01T00:00:00.000Z', gapTo: '2026-12-04T10:00:00.000Z' })).toBe(3);
     expect(feedGapDays({ ...gap, gapFrom: '2026-12-01T00:00:00.000Z', gapTo: '2026-12-01T02:00:00.000Z' })).toBe(1);
     expect(feedGapDays({ ...gap, gapFrom: null, gapTo: '2026-12-04T00:00:00.000Z' })).toBeNull();

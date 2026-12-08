@@ -61,6 +61,9 @@ export function useFeedBuffer() {
   return { busy, save, setToken, setUrl, syncNow, token, url, view };
 }
 
+/** The buffer's on/off switch, which the gap advice brings into view. */
+export const FEED_BUFFER_SWITCH_ID = 'feed-buffer-enabled';
+
 /** The self-hosted cloud buffer (docs/feed-buffer): address, token, switch and the last collection. */
 export function FeedBufferSection({ buffer }: { buffer: ReturnType<typeof useFeedBuffer> }) {
   const { locale, t } = useLocalization();
@@ -74,6 +77,7 @@ export function FeedBufferSection({ buffer }: { buffer: ReturnType<typeof useFee
           aria-label={t('desktop.feed.buffer.enabled')}
           checked={view.enabled}
           data-testid="feed-buffer-enabled"
+          id={FEED_BUFFER_SWITCH_ID}
           disabled={busy}
           onCheckedChange={(enabled) => void save(enabled)}
         />

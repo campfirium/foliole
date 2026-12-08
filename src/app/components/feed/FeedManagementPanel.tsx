@@ -27,7 +27,7 @@ import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 import { errorMessage } from './feedArticleActions';
 import { formatFeedDate } from './FeedArticleReader';
 import { FeedBufferSection, useFeedBuffer } from './FeedBufferSection';
-import { FeedGapNote } from './FeedGapNote';
+import { FeedGapAdvice, FeedGapNote } from './FeedGapNote';
 import { feedSubscriptionStatus, formatFeedInterval } from './feedManagementModel';
 import { FeedOpmlSection } from './FeedOpmlSection';
 import { feedFetcherLabel } from './FeedSubscriptionColumn';
@@ -43,6 +43,7 @@ export function FeedManagementPanel({ remoteSources, subscriptions }: { remoteSo
     <div className="min-h-0 overflow-y-auto" data-testid="feed-management">
       <div className="mx-auto max-w-[880px] py-6">
         <h2 className="px-settings-panel-x pb-6 text-ui-xl font-medium">{t('desktop.feed.manage')}</h2>
+        <FeedGapAdvice bufferEnabled={bufferEnabled} subscriptions={subscriptions} />
         {settings.value ? <FeedFetchSettingsSection onChange={settings.save} value={settings.value} /> : null}
         <FeedBufferSection buffer={buffer} />
         <FeedOpmlSection subscriptions={subscriptions} />
