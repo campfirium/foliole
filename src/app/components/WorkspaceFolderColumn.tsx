@@ -14,6 +14,7 @@ import type {
 import { AddToVirtualFolderDialog } from './AddToVirtualFolderDialog';
 import type { ExternalLibrarySelection } from './externalLibraryBrowseModel';
 import { ExternalLibrarySection } from './ExternalLibrarySection';
+import { FeedLibrarySection } from './feed/FeedLibrarySection';
 import type { DiveSourceSelection } from './useWorkspaceDiveRows';
 import { useWorkspaceAddToDive } from './WorkspaceAddToDive';
 import { WorkspaceDiveSection } from './WorkspaceDiveSection';
@@ -114,6 +115,11 @@ function renderFolderSections(props: WorkspaceFolderColumnProps) {
           onRemoveExternalFolder: props.onRemoveExternalFolder,
           onRescanExternalFolder: props.onRescanExternalFolder
         })}
+      />
+      <FeedLibrarySection
+        isExternalViewOpen={props.isExternalViewOpen}
+        onOpenExternalSelection={props.onOpenExternalSelection}
+        selection={props.externalSelection}
       />
     </>
   );

@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 
 import { recordComponentRender } from '../../shared/platform/performanceDiagnosticsProbe';
 
+import { FeedView } from './feed/FeedView';
+import { useFeedViewOpen } from './feed/feedViewStore';
 import {
   selectWorkspaceBottomReviewToolbarProps,
   WorkspaceBottomReviewToolbar
@@ -35,6 +37,7 @@ export function WorkspaceLayoutGrid({
   props: WorkspaceLayoutGridSource;
 }) {
   recordComponentRender('workspaceGrid');
+  const isFeedViewOpen = useFeedViewOpen();
   const gridTemplateColumns = props.layoutChrome.isImmersiveMode
     ? 'minmax(0, 1fr)'
     : 'var(--workspace-rail-width) minmax(0, 1fr)';
@@ -59,6 +62,13 @@ export function WorkspaceLayoutGrid({
         onSelectNode={onSelectNode}
         props={props}
       />
+      {isFeedViewOpen && !props.layoutChrome.isImmersiveMode ? (
+        // Covers the workspace without unmounting it, so the open Topic and its editor survive.
+        // Absolute, so it spans the workspace's grid area without taking a cell from auto-placement.
+        <div className="absolute inset-0 z-10 col-start-2 row-start-1 min-h-0 min-w-0 overflow-hidden">
+          <FeedView onOpenNode={(nodeId) => onSelectNode(nodeId)} />
+        </div>
+      ) : null}
       <WorkspaceBottomReviewToolbar {...selectWorkspaceBottomReviewToolbarProps(props)} />
     </WorkspaceLayoutGridShell>
   );

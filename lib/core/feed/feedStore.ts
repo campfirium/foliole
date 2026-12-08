@@ -1,5 +1,6 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 
+import { feedTopicNodeIdFor } from './feedTopicId.js';
 import type { NormalizedFeedItem } from './normalizeFeedItem.js';
 
 /** A brand-new subscription keeps only the newest posts. */
@@ -36,7 +37,15 @@ export interface FeedItemSummary {
   contentKind: 'summary' | 'full';
   wordCount: number;
   fetchedAt: string;
+  topicNodeId: string;
+  isRead: boolean;
+  isIgnored: boolean;
+  /** Derived from the library: whether the Topic this post becomes exists, and whether it is in the trash. */
+  libraryState: FeedLibraryState;
 }
+
+export type FeedLibraryState = 'none' | 'saved' | 'trash';
+export type FeedItemFilter = 'unread' | 'all' | 'saved' | 'ignored';
 
 export interface FeedItem extends FeedItemSummary {
   content: string;
@@ -173,8 +182,8 @@ export function ingestFeedItems(sqlite: DatabaseMigrationTarget, input: {
   const remember = sqlite.prepare('INSERT INTO feed.feed_item_dedup (source_id, dedup_key, item_id) VALUES (?, ?, ?)');
   const insert = sqlite.prepare(`INSERT INTO feed.feed_items
     (id, source_id, url, title, author, site_name, published_at, summary, image_url, content,
-     content_kind, word_count, fetched_at, updated_at, sort_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+     content_kind, word_count, fetched_at, updated_at, sort_at, topic_node_id)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
   return sqlite.transaction(() => {
     const inserted: string[] = [];
     const batchKeys = new Set<string>();
@@ -192,7 +201,7 @@ export function ingestFeedItems(sqlite: DatabaseMigrationTarget, input: {
       insert.run(
         id, input.sourceId, item.url, item.title, item.author, input.siteName, item.publishedAt, item.summary,
         item.imageUrl, item.content, item.contentKind, item.wordCount, now, item.updatedAt ?? now,
-        item.publishedAt ?? now
+        item.publishedAt ?? now, feedTopicNodeIdFor(id)
       );
       inserted.push(id);
     }
@@ -200,59 +209,14 @@ export function ingestFeedItems(sqlite: DatabaseMigrationTarget, input: {
   })();
 }
 
-const SUMMARY_COLUMNS = `id, source_id, url, title, author, site_name, published_at, summary, image_url,
-  content_kind, word_count, fetched_at`;
-
-interface ItemRow {
-  id: string;
-  source_id: string;
-  url: string | null;
-  title: string;
-  author: string | null;
-  site_name: string | null;
-  published_at: string | null;
-  summary: string | null;
-  image_url: string | null;
-  content_kind: 'summary' | 'full';
-  word_count: number;
-  fetched_at: string;
-  content?: string;
-  updated_at?: string;
-}
-
-function toSummary(row: ItemRow): FeedItemSummary {
-  return {
-    id: row.id,
-    sourceId: row.source_id,
-    url: row.url,
-    title: row.title,
-    author: row.author,
-    siteName: row.site_name,
-    publishedAt: row.published_at,
-    summary: row.summary,
-    imageUrl: row.image_url,
-    contentKind: row.content_kind,
-    wordCount: row.word_count,
-    fetchedAt: row.fetched_at
-  };
-}
-
-export function listFeedItems(sqlite: DatabaseMigrationTarget, options: { limit?: number; sourceId?: string } = {}) {
-  const limit = Math.max(1, Math.min(options.limit ?? 200, 500));
-  const rows = options.sourceId
-    ? sqlite.prepare(`SELECT ${SUMMARY_COLUMNS} FROM feed.feed_items WHERE source_id = ?
-        ORDER BY sort_at DESC, id LIMIT ?`).all(options.sourceId, limit)
-    : sqlite.prepare(`SELECT ${SUMMARY_COLUMNS} FROM feed.feed_items ORDER BY sort_at DESC, id LIMIT ?`).all(limit);
-  return (rows as ItemRow[]).map(toSummary);
-}
-
-export function getFeedItem(sqlite: DatabaseMigrationTarget, id: string): FeedItem | null {
-  const row = sqlite.prepare(`SELECT ${SUMMARY_COLUMNS}, content, updated_at FROM feed.feed_items WHERE id = ?`)
-    .all(id)[0] as ItemRow | undefined;
-  return row ? { ...toSummary(row), content: row.content ?? '', updatedAt: row.updated_at ?? row.fetched_at } : null;
-}
-
-export function countFeedItems(sqlite: DatabaseMigrationTarget, sourceId: string) {
-  const row = sqlite.prepare('SELECT COUNT(*) AS count FROM feed.feed_items WHERE source_id = ?').all(sourceId)[0] as { count: number };
-  return row.count;
-}
+export {
+  countFeedItems,
+  countUnreadFeedItems,
+  type FeedItemListQuery,
+  type FeedSearchCandidate,
+  getFeedItem,
+  listFeedItems,
+  markFeedItemsRead,
+  searchFeedItemCandidates,
+  setFeedItemState
+} from './feedItemQueries.js';

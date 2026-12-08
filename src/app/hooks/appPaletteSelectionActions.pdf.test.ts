@@ -15,7 +15,8 @@ function createActions() {
     onOpenSelectionNote: vi.fn()
   };
   const actions = createSelectionAnnotationPaletteActions({
-    layoutProps: { editorCommands } as never
+    layoutProps: { editorCommands } as never,
+    runtime: { editorRef: { current: null } }
   });
   return { actions, editorCommands };
 }

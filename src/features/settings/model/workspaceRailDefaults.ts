@@ -7,10 +7,13 @@ import { isDesktopRuntime } from '../../../shared/platform/runtime';
 import type { WorkspaceRailItemConfig } from './workspaceRailSettings';
 
 const SUPER_MEMO_RAIL_ITEM_ID = 'system.import-supermemo';
+const FEED_RAIL_ITEM_ID = 'system.feed';
 
 export function isWorkspaceRailItemAvailable(item: WorkspaceRailItemConfig) {
   if (item.commandId === APP_COMMAND_IDS.openLocalFile) return isDesktopRuntime();
   if (item.commandId === DESKTOP_GLOBAL_CAPTURE_ACTION.id) return isWorkspaceGlobalCaptureAvailable();
+  // T962: Feed stays hidden to release builds until it opens to everyone.
+  if (item.id === FEED_RAIL_ITEM_ID) return isInternalFeaturePreviewBuild() && isDesktopRuntime();
   return item.id !== SUPER_MEMO_RAIL_ITEM_ID || (isInternalFeaturePreviewBuild() && isDesktopRuntime());
 }
 
@@ -109,6 +112,16 @@ export const DEFAULT_WORKSPACE_RAIL_ITEMS: WorkspaceRailItemConfig[] = [
     labelOverride: 'desktop.command.importSuperMemo'
   },
   {
+    id: FEED_RAIL_ITEM_ID,
+    commandId: APP_COMMAND_IDS.toggleFeedView,
+    section: 'top',
+    order: 10,
+    visible: true,
+    source: 'system',
+    iconId: 'Rss',
+    labelOverride: 'desktop.command.toggleFeedView'
+  },
+  {
     id: 'system.feedback',
     commandId: APP_COMMAND_IDS.sendFeedback,
     section: 'bottom',
@@ -159,5 +172,6 @@ export const WORKSPACE_RAIL_COMMAND_LABELS: Record<string, string> = {
   [APP_COMMAND_IDS.toggleBaseColorMode]: 'Appearance Mode',
   [APP_COMMAND_IDS.startStudyMode]: 'Study',
   [APP_COMMAND_IDS.openReviewCalendar]: 'Open review statistics',
+  [APP_COMMAND_IDS.toggleFeedView]: 'Open Feed',
   [APP_COMMAND_IDS.openSettings]: 'Settings'
 };

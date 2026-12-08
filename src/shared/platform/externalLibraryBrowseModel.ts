@@ -42,6 +42,9 @@ export type ExternalLibrarySelection =
   | ExternalLibraryAggregateScope
   | { folderId: string; kind: 'folder' }
   | { directoryPath: string; folderId: string; kind: 'directory' }
+  /** Feed posts read in place in the main workspace; `sourceId` null lists every subscription. */
+  | { kind: 'feed'; sourceId: string | null }
+  | { itemId: string; kind: 'feed_item'; sourceId: string | null }
   | {
     absolutePath: string;
     aggregateScope?: ExternalLibraryAggregateScope;
@@ -51,6 +54,7 @@ export type ExternalLibrarySelection =
   };
 
 export function resolveExternalBrowseSelection(selection: ExternalLibrarySelection): ExternalLibrarySelection {
+  if (selection.kind === 'feed_item') return { kind: 'feed', sourceId: selection.sourceId };
   return selection.kind === 'document' ? selection.aggregateScope ?? selection : selection;
 }
 

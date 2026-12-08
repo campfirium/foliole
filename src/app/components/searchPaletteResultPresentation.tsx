@@ -89,6 +89,7 @@ export function resolveSearchResultPathLabel(
   if (result.kind === 'external' && result.externalMatch) {
     return result.externalMatch.relativePath;
   }
+  if (result.kind === 'feed') return result.feedMatch?.siteName ?? null;
   const titles = buildAncestorTitles(result.id, nodesById, t);
   return titles.length > 0 ? titles.join(' / ') : null;
 }
@@ -108,6 +109,7 @@ export function resolveSearchResultNodeBadge(
   if (result.kind === 'external') {
     return t('desktop.search.badge.external');
   }
+  if (result.kind === 'feed') return t('desktop.search.badge.feed');
   if (result.isTrashed) return t('desktop.search.badge.trash');
   if (result.kind === 'removed') {
     return t('desktop.search.badge.removed');

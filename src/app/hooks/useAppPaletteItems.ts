@@ -14,6 +14,7 @@ import { useArticleTargets } from '../../shared/platform/runtime/articleTargets'
 import { getHistoryCommandState } from '../../store/historyCommands';
 import { isNodeInSubtree } from '../../store/workspaceNodeTreeOrder';
 import { resolveUndoCommandTarget } from '../../store/workspaceUndoRouter';
+import { useFeedReaderMounted } from '../components/feed/feedSelectionAnnotation';
 
 import { buildAppPaletteItems } from './appCommands';
 import type { useWorkspaceControllerState, useWorkspaceSelectors } from './appControllerState';
@@ -160,6 +161,7 @@ export function useAppPaletteItems(args: {
   const undoRouterOwner = useUndoRouterOwner();
   const undoRouterContentDocumentId = useUndoRouterContentDocumentId();
   const t = useTranslation();
+  const hasFeedReader = useFeedReaderMounted();
   const hasNavigableNodes = useMemo(
     () => args.ws.nodeOrder.some((nodeId) => !args.ws.trashedNodeIds.includes(nodeId) && Boolean(args.ws.nodesById[nodeId])),
     [args.ws.nodeOrder, args.ws.nodesById, args.ws.trashedNodeIds]
@@ -178,12 +180,20 @@ export function useAppPaletteItems(args: {
 
   return useMemo(
     () =>
-      buildAppPaletteItems(buildPaletteOptions(args, canMoveToNode, hasNavigableNodes, undoRouterOwner, undoRouterContentDocumentId, t)).map(({ shortcuts, ...item }) => ({
+      buildAppPaletteItems(withFeedReaderAnnotation(
+        buildPaletteOptions(args, canMoveToNode, hasNavigableNodes, undoRouterOwner, undoRouterContentDocumentId, t),
+        hasFeedReader
+      )).map(({ shortcuts, ...item }) => ({
         ...item,
         ...definedProps({ shortcuts: Object.hasOwn(args.hotkeys.shortcutMap, item.id)
           ? args.hotkeys.shortcutMap[item.id]
           : shortcuts })
       })),
-    [args, articleTargets, canMoveToNode, contentScaleRevision, hasNavigableNodes, t, undoRouterContentDocumentId, undoRouterOwner]
+    [args, articleTargets, canMoveToNode, contentScaleRevision, hasFeedReader, hasNavigableNodes, t, undoRouterContentDocumentId, undoRouterOwner]
   );
+}
+
+/** A Feed reader accepts highlight, cloze and note: they save the post and continue on its Topic. */
+function withFeedReaderAnnotation<T extends { canAnnotateSelection: boolean }>(options: T, hasFeedReader: boolean): T {
+  return hasFeedReader ? { ...options, canAnnotateSelection: true } : options;
 }

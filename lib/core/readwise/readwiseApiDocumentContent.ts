@@ -35,7 +35,7 @@ function compactMetadata(metadata: Record<string, unknown>) {
   )));
 }
 
-function demoteBodyTitleHeadings(body: string) {
+export function demoteBodyTitleHeadings(body: string) {
   let activeFence: '```' | '~~~' | null = null;
   return body.split('\n').map((line) => {
     const marker = line.match(/^\s{0,3}(```|~~~)/)?.[1] as '```' | '~~~' | undefined;

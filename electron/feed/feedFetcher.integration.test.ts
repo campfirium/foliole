@@ -56,6 +56,8 @@ beforeEach(async () => {
   root = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-feed-fetch-'));
   sqlite = new BetterSqlite3(path.join(root, 'foliole.db'));
   migrateFeedSubscriptions(sqlite);
+  // Library state is read from main.nodes; tests only need its id and trash column.
+  sqlite.exec('CREATE TABLE IF NOT EXISTS nodes (id TEXT PRIMARY KEY, deleted_at TEXT)');
   routes = {};
   requests = [];
   clock = Date.parse('2026-12-08T00:00:00.000Z');

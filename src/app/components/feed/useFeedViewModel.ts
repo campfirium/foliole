@@ -1,0 +1,144 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+
+import type { FeedItemFilter, FeedItemSummary, FeedSubscription } from '../../../../lib/core/feed/feedStore';
+import type { Translate } from '../../../shared/localization/LocalizationProvider';
+import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
+import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
+
+import { errorMessage } from './feedArticleActions';
+import { notifyFeedDataChanged, useFeedDataRevision } from './feedViewStore';
+
+/** Subscriptions, reloaded whenever Feed data changes. */
+export function useFeedSubscriptions() {
+  const revision = useFeedDataRevision();
+  const [subscriptions, setSubscriptions] = useState<FeedSubscription[]>([]);
+  useEffect(() => {
+    let active = true;
+    void getFeedRepository()?.listSubscriptions().then((next) => {
+      if (active) setSubscriptions(next);
+    }).catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [revision]);
+  return subscriptions;
+}
+
+function useFeedItemList() {
+  const revision = useFeedDataRevision();
+  const [sourceId, setSourceIdState] = useState<string | null>(null);
+  const [filter, setFilterState] = useState<FeedItemFilter>('unread');
+  const [query, setQuery] = useState('');
+  const [items, setItems] = useState<FeedItemSummary[]>([]);
+  // Posts opened under the current scope and filter stay listed until either changes.
+  const [keepIds, setKeepIds] = useState<string[]>([]);
+  const [currentId, setCurrentId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const repository = getFeedRepository();
+    if (!repository) return;
+    void repository.listItems({ filter, keepIds, ...(query.trim() ? { query } : {}), ...(sourceId ? { sourceId } : {}) })
+      .then((next) => {
+        if (active) setItems(next);
+      }).catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [filter, keepIds, query, revision, sourceId]);
+
+  const setSourceId = useCallback((next: string | null) => {
+    setSourceIdState(next);
+    setKeepIds([]);
+  }, []);
+  const setFilter = useCallback((next: FeedItemFilter) => {
+    setFilterState(next);
+    setKeepIds([]);
+  }, []);
+  const select = useCallback((itemId: string | null) => {
+    setCurrentId(itemId);
+    if (itemId) setKeepIds((previous) => previous.includes(itemId) ? previous : [...previous, itemId]);
+  }, []);
+  const currentIndex = useMemo(() => items.findIndex((item) => item.id === currentId), [currentId, items]);
+  const step = useCallback((delta: 1 | -1) => {
+    if (items.length === 0) return;
+    const nextIndex = currentIndex === -1 ? (delta === 1 ? 0 : items.length - 1)
+      : Math.min(items.length - 1, Math.max(0, currentIndex + delta));
+    select(items[nextIndex]!.id);
+  }, [currentIndex, items, select]);
+
+  return { currentId, currentIndex, filter, items, query, select, setFilter, setKeepIds, setQuery, setSourceId, sourceId, step };
+}
+
+type FeedItemListState = ReturnType<typeof useFeedItemList>;
+
+function useFeedListActions(list: FeedItemListState, t: Translate) {
+  const { currentId, currentIndex, filter, items, query, select, setKeepIds, sourceId } = list;
+  /** Ignoring drops the post from the list and moves on to the next one. */
+  const ignoreCurrent = useCallback(async () => {
+    if (!currentId) return;
+    const next = items[currentIndex + 1] ?? items[currentIndex - 1] ?? null;
+    setKeepIds((previous) => previous.filter((id) => id !== currentId));
+    await getFeedRepository()?.setState('ignored', [currentId], true);
+    notifyFeedDataChanged();
+    select(next?.id ?? null);
+  }, [currentId, currentIndex, items, select, setKeepIds]);
+
+  const markAllRead = useCallback(async () => {
+    const repository = getFeedRepository();
+    if (!repository) return;
+    const changed = await repository.markAllRead({ filter, ...(query.trim() ? { query } : {}), ...(sourceId ? { sourceId } : {}) });
+    if (changed.length === 0) return;
+    setKeepIds((previous) => [...new Set([...previous, ...changed])]);
+    notifyFeedDataChanged();
+    showAppRuntimeNotice(t('desktop.feed.markedAllRead', { count: changed.length }), 'info', {
+      label: t('desktop.feed.undo'),
+      onSelect: () => {
+        void repository.setState('read', changed, false).then(() => notifyFeedDataChanged());
+      }
+    });
+  }, [filter, query, setKeepIds, sourceId, t]);
+  return { ignoreCurrent, markAllRead };
+}
+
+function useFeedTasks(t: Translate, setSourceId: (sourceId: string | null) => void) {
+  const [busy, setBusy] = useState(false);
+  const runTask = useCallback(async (task: () => Promise<string>) => {
+    setBusy(true);
+    try {
+      showAppRuntimeNotice(await task(), 'success');
+      notifyFeedDataChanged();
+      return true;
+    } catch (error) {
+      showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) }));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }, [t]);
+  const refresh = useCallback(() => runTask(async () => {
+    const results = await getFeedRepository()!.refreshAll();
+    const failures = results.filter((result) => result.error).map((result) => result.error);
+    if (failures.length > 0) throw new Error(failures.join('; '));
+    return t('desktop.feed.refreshed', { count: results.reduce((total, result) => total + result.inserted, 0) });
+  }), [runTask, t]);
+  const addSubscription = useCallback((url: string, allowPrivateNetwork: boolean) => runTask(async () => {
+    const result = await getFeedRepository()!.addSubscription(url.trim(), allowPrivateNetwork);
+    setSourceId(result.subscription.id);
+    return t('desktop.feed.added', { count: result.inserted, title: result.subscription.title });
+  }), [runTask, setSourceId, t]);
+  return { addSubscription, busy, refresh };
+}
+
+/** Posts, filters and list navigation of the Feed view. */
+export function useFeedViewModel(t: Translate) {
+  const subscriptions = useFeedSubscriptions();
+  const list = useFeedItemList();
+  const actions = useFeedListActions(list, t);
+  const tasks = useFeedTasks(t, list.setSourceId);
+  return {
+    currentId: list.currentId, filter: list.filter, items: list.items, query: list.query, select: list.select,
+    setFilter: list.setFilter, setQuery: list.setQuery, setSourceId: list.setSourceId, sourceId: list.sourceId, step: list.step,
+    ...actions, ...tasks, subscriptions
+  };
+}

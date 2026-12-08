@@ -222,7 +222,7 @@ export function getAppPaletteCommands(options: BuildAppPaletteItemsOptions) {
   return APP_PALETTE_COMMANDS.filter(({ id }) => {
     if (id === APP_COMMAND_IDS.toggleDevTools) return options.canToggleDevTools;
     if (id === APP_COMMAND_IDS.importSuperMemo) return isDesktopRuntime();
-    if (id === APP_COMMAND_IDS.openFeedPreview) return isDesktopRuntime() && isInternalFeaturePreviewBuild();
+    if (id === APP_COMMAND_IDS.toggleFeedView) return isDesktopRuntime() && isInternalFeaturePreviewBuild();
     return true;
   }).map((command) => ({
     ...command,

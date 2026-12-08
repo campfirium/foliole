@@ -15,7 +15,9 @@ export interface WorkspaceSearchResult {
   }>;
   excerpt: string;
   id: string;
-  kind: 'external' | 'node' | 'pdf' | 'removed';
+  kind: 'external' | 'feed' | 'node' | 'pdf' | 'removed';
+  /** A Feed post that is not a Topic in the library. */
+  feedMatch?: { itemId: string; query: string; siteName: string | null; sourceId: string } | null;
   isTrashed?: boolean | undefined;
   matchedOriginal?: boolean;
   externalMatch: {

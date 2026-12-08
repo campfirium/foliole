@@ -13,6 +13,7 @@ import { DiveDocumentSurface } from './DiveDocumentSurface';
 import { DocumentPanelSection } from './DocumentPanelSection';
 import { ExternalLibraryDocumentSurface } from './ExternalLibraryDocumentSurface';
 import type { ExternalDocumentPreviewLoadState } from './externalSearchPreviewState';
+import { FeedWorkspaceDocumentSurface, isFeedSelection } from './feed/FeedWorkspaceSurfaces';
 import { VirtualBuiltInDocumentSurface } from './VirtualDocumentSurface';
 import { buildDocumentSectionProps } from './workspaceDocumentSectionProps';
 import type { WorkspaceDocumentSurfaceProps } from './workspaceDocumentSurfaceProps';
@@ -56,6 +57,18 @@ function renderExternalDocumentSurface(
   editorAppearanceKey: string,
   readingContentWidth: number
 ) {
+  if (isFeedSelection(props.externalSelection)) {
+    return (
+      <FeedWorkspaceDocumentSurface
+        canGoBack={props.canGoBack}
+        canGoForward={props.canGoForward}
+        onGoBack={props.onGoBack}
+        onGoForward={props.onGoForward}
+        onOpenNode={props.onSelectNode}
+        selection={props.externalSelection}
+      />
+    );
+  }
   return (
     <ExternalLibraryDocumentSurface
       canGoBack={props.canGoBack}

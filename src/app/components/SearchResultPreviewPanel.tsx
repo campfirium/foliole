@@ -67,6 +67,7 @@ function resolvePreviewContent(args: {
   result: WorkspaceSearchResult;
 }) {
   if (args.result.kind === 'external') return args.externalPreview?.content ?? '';
+  if (args.result.kind === 'feed') return args.result.excerpt;
   if (args.result.kind === 'removed') return args.result.removedMatch?.entry.content ?? args.result.excerpt;
   return args.nodeContent || args.result.excerpt;
 }

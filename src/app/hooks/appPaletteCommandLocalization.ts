@@ -101,7 +101,7 @@ const COMMAND_TITLE_KEYS: Partial<Record<AppCommandId, TranslationKey>> = {
   [APP_COMMAND_IDS.resetImportData]: 'desktop.command.dev.resetImportData',
   [APP_COMMAND_IDS.reimportSelectedTopic]: 'desktop.command.dev.reimportSelectedTopic',
   [APP_COMMAND_IDS.openPerformancePanel]: 'desktop.command.dev.openPerformancePanel',
-  [APP_COMMAND_IDS.openFeedPreview]: 'desktop.command.dev.openFeedPreview'
+  [APP_COMMAND_IDS.toggleFeedView]: 'desktop.command.toggleFeedView'
 };
 
 const SECTION_KEYS: Record<string, TranslationKey> = {

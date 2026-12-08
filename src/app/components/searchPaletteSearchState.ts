@@ -89,16 +89,18 @@ export function useOrderedSearchResults(
     const externalResults: WorkspaceSearchResult[] = [];
     const openedResults: WorkspaceSearchResult[] = [];
     const removedResults: WorkspaceSearchResult[] = [];
+    const feedResults: WorkspaceSearchResult[] = [];
     const regularResults: WorkspaceSearchResult[] = [];
     const anchoredResults: WorkspaceSearchResult[] = [];
     results.forEach((result) => {
       if (result.kind === 'external' && result.externalMatch?.sourceKind === 'opened') openedResults.push(result);
       else if (result.kind === 'external') externalResults.push(result);
       else if (result.kind === 'removed') removedResults.push(result);
+      else if (result.kind === 'feed') feedResults.push(result);
       else if (nodesById[result.id]?.anchorLink?.kind) anchoredResults.push(result);
       else regularResults.push(result);
     });
-    const ordered = [...regularResults, ...anchoredResults, ...removedResults, ...openedResults, ...externalResults];
+    const ordered = [...regularResults, ...anchoredResults, ...removedResults, ...feedResults, ...openedResults, ...externalResults];
     const ranked = prioritizeOriginal
       ? ordered.sort((left, right) => Number(Boolean(right.matchedOriginal)) - Number(Boolean(left.matchedOriginal)))
       : ordered;

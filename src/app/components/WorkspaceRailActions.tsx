@@ -16,6 +16,7 @@ import {
   ToolbarActionGroup
 } from '../../shared/ui';
 
+import { FeedRailAction } from './feed/FeedRailAction';
 import { WorkspaceAppearanceModeIcon } from './WorkspaceAppearanceModeIcon';
 import { WorkspaceRailTooltipButton } from './WorkspaceRailTooltipButton';
 import { WorkspaceThemeModeAction } from './WorkspaceThemeModeAction';
@@ -50,6 +51,18 @@ function RailCommandButton({
   const shortcutMap = useCommandShortcutMap();
   if (item.commandId === APP_COMMAND_IDS.toggleBaseColorMode) {
     return <WorkspaceThemeModeAction onRunRailAction={onRun} />;
+  }
+  if (item.commandId === APP_COMMAND_IDS.toggleFeedView) {
+    return (
+      <div className="flex h-[var(--workspace-top-toolbar-height)] items-center justify-center">
+        <FeedRailAction
+          className={RAIL_BUTTON_CLASS_NAME}
+          icon={<RailItemIcon commandId={item.commandId} {...(item.iconId ? { iconId: item.iconId } : {})} />}
+          label={getWorkspaceRailItemLabel(item, t)}
+          onClick={() => onRun(item.commandId)}
+        />
+      </div>
+    );
   }
   return (
     <div className="flex h-[var(--workspace-top-toolbar-height)] items-center justify-center">

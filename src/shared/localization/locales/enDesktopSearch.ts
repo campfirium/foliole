@@ -32,6 +32,7 @@ export const EN_DESKTOP_SEARCH_TRANSLATIONS = {
   'desktop.search.shortcuts.collapse': 'Collapse search shortcuts',
   'desktop.search.badge.external': 'External',
   'desktop.search.badge.removed': 'Removed',
+  'desktop.search.badge.feed': 'Feed',
   'desktop.search.badge.highlight': 'Highlight',
   'desktop.search.badge.cloze': 'Cloze',
   'desktop.search.context.topLevel': 'Top level',

@@ -15,7 +15,6 @@ import { LocalizationProvider } from '../shared/localization/LocalizationProvide
 import { AppConfirmationProvider } from '../shared/ui';
 
 import { BackupSearchDialogHost } from './components/BackupSearchDialogHost';
-import { FeedPreviewDialogHost } from './components/FeedPreviewDialogHost';
 
 interface AppProvidersProps {
   children: ReactNode;
@@ -37,7 +36,6 @@ export function AppProviders({ children, initialLanguagePreference }: AppProvide
                     <CustomCopyDialogHost />
                     <AideSettingsDialogHost />
                     <BackupSearchDialogHost />
-                    <FeedPreviewDialogHost />
                   </AppConfirmationProvider>
                 </DocumentHeaderMenuSettingsProvider>
               </WorkspaceRailSettingsProvider>

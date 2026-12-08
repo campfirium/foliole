@@ -38,6 +38,7 @@ export const APP_PALETTE_COMMANDS: AppPaletteCommandMeta[] = [
   ...DEVELOPER_PALETTE_COMMANDS,
   { id: APP_COMMAND_IDS.openReviewCalendar, title: 'Open Review Statistics', section: 'Workspace', keywords: ['calendar', 'review', 'items', 'topics', 'statistics'] },
   { id: APP_COMMAND_IDS.openTrash, title: 'Open Trash', section: 'Workspace' },
+  { id: APP_COMMAND_IDS.toggleFeedView, title: 'Open Feed', section: 'Workspace', keywords: ['rss', 'atom', 'feed', 'subscribe', 'subscription'] },
   { id: APP_COMMAND_IDS.openGuidedSample, title: 'Open Guided Sample', section: 'Workspace', keywords: ['guide', 'sample', 'tutorial', 'start'] },
   { id: APP_COMMAND_IDS.openWorkspaceSearch, title: 'Search', section: 'Workspace', keywords: ['search', 'find', 'topics', 'workspace'] },
   { id: APP_COMMAND_IDS.openCommandPalette, title: 'Command Palette', section: 'Workspace', keywords: ['command', 'palette', 'actions'] },

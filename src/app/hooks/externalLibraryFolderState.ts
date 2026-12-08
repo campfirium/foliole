@@ -49,7 +49,8 @@ export function resolveExternalSelectionAfterFoldersChanged(
   current: ExternalLibrarySelection,
   folders: ExternalLibraryFolder[]
 ): ExternalLibrarySelection {
-  if (current.kind === 'root') {
+  // Feed selections do not depend on the external folders.
+  if (current.kind === 'root' || current.kind === 'feed' || current.kind === 'feed_item') {
     return current;
   }
   const matchesSelection = current.kind === 'group'

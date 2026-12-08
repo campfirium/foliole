@@ -39,7 +39,9 @@ interface SearchReadingPositionRuntime {
 
 interface SearchStateArgs {
   externalLibrary?: {
-    openExternalSelection: (selection: { absolutePath: string; folderId: string; kind: 'document' }) => void;
+    openExternalSelection: (
+      selection: { absolutePath: string; folderId: string; kind: 'document' } | { itemId: string; kind: 'feed_item'; sourceId: string }
+    ) => void;
   };
   searchPreview?: {
     openSearchPreview: (result: WorkspaceSearchResult) => void;
@@ -173,6 +175,11 @@ export function buildControllerSearchState(args: SearchStateArgs): AppSearchStat
       if (result.kind === 'external' && result.externalMatch?.importedNodeId) {
         args.virtualView?.restoreBrowseView();
         args.nav.handleSelectNode(result.externalMatch.importedNodeId, null, 'target-context');
+        args.runtime.setIsSearchPaletteOpen(false);
+        return;
+      }
+      if (result.kind === 'feed' && result.feedMatch && !options?.preview) {
+        args.externalLibrary?.openExternalSelection({ itemId: result.feedMatch.itemId, kind: 'feed_item', sourceId: result.feedMatch.sourceId });
         args.runtime.setIsSearchPaletteOpen(false);
         return;
       }
