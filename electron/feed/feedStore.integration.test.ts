@@ -19,9 +19,10 @@ import {
   searchFeedItemCandidates,
   setFeedItemState
 } from '../../lib/core/feed/feedStore.js';
-import { migrateFeedSubscriptions } from '../../lib/core/feed/feedSubscriptionSchema.js';
 import { feedTopicNodeIdFor } from '../../lib/core/feed/feedTopicId.js';
 import type { NormalizedFeedItem } from '../../lib/core/feed/normalizeFeedItem.js';
+
+import { createFeedTestMainDatabase } from './feedTestDatabase.testSupport.js';
 
 const require = createRequire(import.meta.url);
 const BetterSqlite3 = require('better-sqlite3') as typeof import('better-sqlite3');
@@ -50,9 +51,7 @@ function item(index: number): NormalizedFeedItem {
 beforeEach(async () => {
   root = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-feed-store-'));
   sqlite = new BetterSqlite3(path.join(root, 'foliole.db'));
-  migrateFeedSubscriptions(sqlite);
-  // Library state is read from main.nodes; tests only need its id and trash column.
-  sqlite.exec('CREATE TABLE IF NOT EXISTS nodes (id TEXT PRIMARY KEY, deleted_at TEXT)');
+  createFeedTestMainDatabase(sqlite);
   ensureFeedSidecar(sqlite, path.join(root, FEED_SIDECAR_FILE_NAME));
 });
 
@@ -172,9 +171,14 @@ it('upgrades a version 1 sidecar by assigning each post its Topic id', () => {
   const [id] = ingestFeedItems(sqlite, { firstFetch: false, items: [item(1)], siteName: null, sourceId: source.id });
   // Reduce the sidecar back to its version 1 shape.
   sqlite.exec(`DROP INDEX feed.idx_feed_items_topic; ALTER TABLE feed.feed_items DROP COLUMN topic_node_id;
-    DROP TABLE feed.feed_item_state; PRAGMA feed.user_version = 1`);
+    DROP TABLE feed.feed_item_state; ALTER TABLE feed.feed_items DROP COLUMN body_hash; ALTER TABLE feed.feed_items DROP COLUMN dedup_key;
+    DROP TABLE feed.feed_sources; DROP TABLE feed.feed_item_progress; DROP TABLE feed.feed_handoffs; PRAGMA feed.user_version = 1`);
   ensureFeedSidecar(sqlite, path.join(root, FEED_SIDECAR_FILE_NAME));
   expect(getFeedItem(sqlite, id!)?.topicNodeId).toBe(feedTopicNodeIdFor(id!));
   const row = sqlite.prepare('SELECT topic_node_id FROM feed.feed_items WHERE id = ?').get(id) as { topic_node_id: string };
   expect(row.topic_node_id).toBe(feedTopicNodeIdFor(id!));
+  // Version 3 backfills what a computer taking over fetching needs: body hash and dedup key.
+  const synced = sqlite.prepare('SELECT body_hash, dedup_key FROM feed.feed_items WHERE id = ?').get(id) as { body_hash: string; dedup_key: string };
+  expect(synced.body_hash).toBeTruthy();
+  expect(synced.dedup_key).toBeTruthy();
 });

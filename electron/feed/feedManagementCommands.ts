@@ -2,6 +2,8 @@ import { writeFile } from 'node:fs/promises';
 
 import { BrowserWindow, dialog } from 'electron';
 
+import { requestFeedHandoff } from '../../lib/core/feed/feedHandoff.js';
+import { listFeedRemoteSources } from '../../lib/core/feed/feedRemoteSources.js';
 import { listFeedSubscriptions, removeFeedSubscription, type FeedSubscriptionPatch, updateFeedSubscription } from '../../lib/core/feed/feedSubscriptions.js';
 import { buildOpml, type OpmlFeedEntry } from '../../lib/core/feed/opml.js';
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
@@ -21,6 +23,8 @@ import {
 
 const MANAGEMENT_COMMANDS = new Set<string>([
   NATIVE_COMMANDS.exportFeedSubscriptions,
+  NATIVE_COMMANDS.listFeedRemoteSources,
+  NATIVE_COMMANDS.requestFeedHandoff,
   NATIVE_COMMANDS.importFeedSubscriptions,
   NATIVE_COMMANDS.loadFeedFetchSettings,
   NATIVE_COMMANDS.refreshFeedSubscriptions,
@@ -101,6 +105,11 @@ export function handleFeedManagementCommand(command: string, args: Record<string
       return null;
     case NATIVE_COMMANDS.loadFeedFetchSettings:
       return loadFeedFetchSettings();
+    case NATIVE_COMMANDS.listFeedRemoteSources:
+      return listFeedRemoteSources(openFeedDatabase());
+    case NATIVE_COMMANDS.requestFeedHandoff:
+      requestFeedHandoff(openFeedDatabase(), asString(args.sourceId, 'sourceId'));
+      return null;
     default:
       return saveFeedFetchSettings(args);
   }

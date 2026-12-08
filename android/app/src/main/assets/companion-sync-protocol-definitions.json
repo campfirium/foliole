@@ -11,6 +11,7 @@
       "dynamic-node-version-chains-v1",
       "external-device-library-lifecycle-v1",
       "external-library-reported-path-v1",
+      "feed-objects-v1",
       "folder-enforced-priority-v1",
       "framed-sync-v29",
       "fsrs7-review-projection-v1",
@@ -38,9 +39,9 @@
       "workgroup-aead-v1",
       "workgroup-restore-v1"
     ],
-    "max_supported_version": 40,
-    "min_supported_version": 40,
-    "version": 40
+    "max_supported_version": 41,
+    "min_supported_version": 41,
+    "version": 41
   },
   "pushAck": {
     "clientOpIdKeys": [
@@ -372,6 +373,76 @@
         "category": "structure",
         "conflict": "lww",
         "scope": "workspace",
+        "key": "feed_source",
+        "objectType": "feed_source",
+        "pushIssue": "review_required",
+        "storage": [
+          "feed.feed_sources"
+        ],
+        "userVisible": true,
+        "ownership": "workspace",
+        "recovery": "saved"
+      },
+      {
+        "category": "content",
+        "conflict": "lww",
+        "scope": "workspace",
+        "key": "feed_item",
+        "objectType": "feed_item",
+        "pushIssue": "review_required",
+        "storage": [
+          "feed.feed_items"
+        ],
+        "userVisible": true,
+        "ownership": "workspace",
+        "recovery": "saved"
+      },
+      {
+        "category": "reading",
+        "conflict": "causal_position",
+        "scope": "workspace",
+        "key": "feed_item_state",
+        "objectType": "feed_item_state",
+        "pushIssue": "review_required",
+        "storage": [
+          "feed.feed_item_state"
+        ],
+        "userVisible": true,
+        "ownership": "workspace",
+        "recovery": "saved"
+      },
+      {
+        "category": "structure",
+        "conflict": "lww",
+        "scope": "workspace",
+        "key": "feed_handoff",
+        "objectType": "feed_handoff",
+        "pushIssue": "review_required",
+        "storage": [
+          "feed.feed_handoffs"
+        ],
+        "userVisible": true,
+        "ownership": "workspace",
+        "recovery": "saved"
+      },
+      {
+        "category": "reading",
+        "conflict": "causal_position",
+        "scope": "workspace",
+        "key": "feed_item_progress",
+        "objectType": "feed_item_progress",
+        "pushIssue": "diagnostic",
+        "storage": [
+          "feed.feed_item_progress"
+        ],
+        "userVisible": true,
+        "ownership": "workspace",
+        "recovery": "saved"
+      },
+      {
+        "category": "structure",
+        "conflict": "lww",
+        "scope": "workspace",
         "key": "import_source",
         "objectType": "import_source",
         "pushIssue": "review_required",
@@ -614,6 +685,10 @@
       "daily_flow",
       "external_document",
       "external_folder",
+      "feed_handoff",
+      "feed_item",
+      "feed_item_state",
+      "feed_source",
       "foreground_source",
       "import_source",
       "node",

@@ -2,6 +2,7 @@ import path from 'node:path';
 
 import { app, session } from 'electron';
 
+import { processFeedHandoffs } from '../../lib/core/feed/feedHandoff.js';
 import { FEED_FETCH_SETTINGS_KEY, type FeedFetchSettings, normalizeFeedFetchSettings } from '../../lib/core/feed/feedSchedule.js';
 import { ensureFeedSidecar, FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/feedSidecarSchema.js';
 import { listFeedSubscriptions } from '../../lib/core/feed/feedSubscriptions.js';
@@ -94,6 +95,22 @@ export function startFeedScheduler() {
 export function stopFeedScheduler() {
   feedScheduler?.stop();
   feedScheduler = null;
+}
+
+let handoffTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** A handoff arrived by sync: answer it or finish taking over, then let the Feed view and scheduler catch up. */
+export function scheduleFeedHandoffProcessing() {
+  if (handoffTimer) return;
+  handoffTimer = setTimeout(() => {
+    handoffTimer = null;
+    void runWithDatabaseConnectionOwner(() => processFeedHandoffs(openFeedDatabase()))
+      .then((changed) => {
+        if (changed) rescheduleFeedFetching();
+        notifyRuntimeStateChanged('feed');
+      })
+      .catch((error: unknown) => appendMainProcessDiagnosticLog('feed_handoff_failed', { error }));
+  }, 0);
 }
 
 /** Subscriptions changed: the scheduler recomputes when to wake. */

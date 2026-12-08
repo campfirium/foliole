@@ -1,7 +1,9 @@
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 import Database from 'better-sqlite3';
 
+import { FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/feedSidecarSchema.js';
 import type { DbPort } from '../../lib/core/sync/dbPort.js';
 
 import { createBetterSqliteDbPort } from './betterSqliteDbPort.js';
@@ -17,7 +19,12 @@ function openReader(databasePath: string) {
   try { sqlite = new Database(databasePath, { readonly: true, fileMustExist: true }); }
   catch (error) { diagnostics.failed(error); throw error; }
   diagnostics.opened(performance.now() - openedAt);
-  try { sqlite.pragma('query_only = ON'); }
+  try {
+    // Feed objects are read from their own database file, attached read-only like the library.
+    const feedPath = path.join(path.dirname(databasePath), FEED_SIDECAR_FILE_NAME);
+    if (existsSync(feedPath)) sqlite.prepare('ATTACH DATABASE ? AS feed').run(feedPath);
+    sqlite.pragma('query_only = ON');
+  }
   catch (error) { diagnostics.failed(error); sqlite.close(); throw error; }
   return { sqlite, diagnostics, reader: createBetterSqliteDbPort(sqlite),
     coordinator: getSqliteConnectionCoordinator(sqlite) };

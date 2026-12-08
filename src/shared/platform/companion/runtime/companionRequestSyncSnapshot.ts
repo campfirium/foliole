@@ -28,7 +28,7 @@ export class CompanionRequestSyncSnapshots {
   private readonly entries: SnapshotEntry[] = [];
 
   constructor(private readonly manager: CapacitorCompanionDatabaseManager,
-    private readonly platform: 'android' | 'ios') {}
+    private readonly platform: 'android' | 'ios', private readonly feedPath?: string) {}
 
   read<T>(execute: (db: DbPort) => Promise<T>, signal?: AbortSignal, borrowable = true): Promise<T> {
     return this.enqueue(execute, signal, borrowable);
@@ -96,6 +96,11 @@ export class CompanionRequestSyncSnapshots {
   private async readTransaction<T>(connection: SQLiteDBConnection,
     execute: (db: DbPort) => Promise<T>, entry: SnapshotEntry, signal?: AbortSignal) {
     const reader = createCapacitorSqliteDbPort(connection, this.platform);
+    // Feed objects are read from their own file; without it only Feed sends fail, not the snapshot.
+    if (this.feedPath) {
+      await connection.query('ATTACH DATABASE ? AS feed', [this.feedPath])
+        .catch((error: unknown) => console.error('[feed] snapshot could not attach the Feed database', error));
+    }
     // Plugin transaction methods address the writer; query preserves the readonly flag.
     await connection.query('BEGIN DEFERRED', []);
     const lease = new CompanionReadonlySnapshotLease(reader, this.lifetime.signal);

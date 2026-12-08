@@ -1,10 +1,11 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 
+import { feedBodyHash } from './feedSyncPayloads.js';
 import { feedTopicNodeIdFor } from './feedTopicId.js';
 
 export const FEED_SIDECAR_FILE_NAME = 'foliole-feed.db';
 export const FEED_SIDECAR_SCHEMA_NAME = 'feed';
-export const FEED_SIDECAR_SCHEMA_VERSION = 2;
+export const FEED_SIDECAR_SCHEMA_VERSION = 3;
 
 /**
  * Feed articles live in their own attached database: kept indefinitely, never
@@ -55,6 +56,42 @@ const FEED_SIDECAR_SCHEMA_V2 = [
   ) WITHOUT ROWID`
 ];
 
+/**
+ * v3: what other devices need. Subscriptions arrive as display-only projections
+ * (no address), a post carries its body hash and dedup key so a computer taking
+ * over fetching knows what it has seen, and reading progress gets its own table.
+ */
+export const FEED_SIDECAR_SCHEMA_V3 = [
+  'ALTER TABLE feed.feed_items ADD COLUMN body_hash TEXT',
+  'ALTER TABLE feed.feed_items ADD COLUMN dedup_key TEXT',
+  `CREATE TABLE IF NOT EXISTS feed.feed_sources (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    site_url TEXT,
+    group_name TEXT,
+    url_fingerprint TEXT NOT NULL,
+    fetcher_device_key TEXT,
+    fetcher_device_name TEXT
+  )`,
+  `CREATE TABLE IF NOT EXISTS feed.feed_item_progress (
+    item_id TEXT PRIMARY KEY,
+    payload_json TEXT NOT NULL
+  ) WITHOUT ROWID`,
+  `CREATE TABLE IF NOT EXISTS feed.feed_handoffs (
+    source_id TEXT PRIMARY KEY,
+    payload_json TEXT NOT NULL
+  ) WITHOUT ROWID`
+];
+
+/** Statements that bring an attached Feed database from `version` to the current schema, without the data backfills. */
+export function feedSidecarUpgradeStatements(version: number) {
+  return [
+    ...(version < 1 ? FEED_SIDECAR_SCHEMA_V1 : []),
+    ...(version < 2 ? FEED_SIDECAR_SCHEMA_V2 : []),
+    ...(version < 3 ? FEED_SIDECAR_SCHEMA_V3 : [])
+  ];
+}
+
 function isAttached(sqlite: DatabaseMigrationTarget) {
   const rows = sqlite.prepare('PRAGMA database_list').all() as { name?: unknown }[];
   return rows.some((row) => row.name === FEED_SIDECAR_SCHEMA_NAME);
@@ -77,6 +114,10 @@ export function ensureFeedSidecar(sqlite: DatabaseMigrationTarget, sidecarPath: 
       for (const statement of FEED_SIDECAR_SCHEMA_V2) sqlite.exec(statement);
       backfillTopicNodeIds(sqlite);
     }
+    if (version < 3) {
+      for (const statement of FEED_SIDECAR_SCHEMA_V3) sqlite.exec(statement);
+      backfillBodyHashesAndDedupKeys(sqlite);
+    }
     sqlite.pragma(`${FEED_SIDECAR_SCHEMA_NAME}.user_version = ${FEED_SIDECAR_SCHEMA_VERSION}`);
   })();
 }
@@ -85,4 +126,12 @@ function backfillTopicNodeIds(sqlite: DatabaseMigrationTarget) {
   const rows = sqlite.prepare('SELECT id FROM feed.feed_items WHERE topic_node_id IS NULL').all() as { id: string }[];
   const update = sqlite.prepare('UPDATE feed.feed_items SET topic_node_id = ? WHERE id = ?');
   for (const row of rows) update.run(feedTopicNodeIdFor(row.id), row.id);
+}
+
+function backfillBodyHashesAndDedupKeys(sqlite: DatabaseMigrationTarget) {
+  const rows = sqlite.prepare('SELECT id, content FROM feed.feed_items WHERE body_hash IS NULL').all() as { content: string; id: string }[];
+  const update = sqlite.prepare('UPDATE feed.feed_items SET body_hash = ? WHERE id = ?');
+  for (const row of rows) update.run(feedBodyHash(row.content), row.id);
+  sqlite.prepare(`UPDATE feed.feed_items SET dedup_key = (SELECT dedup_key FROM feed.feed_item_dedup d
+    WHERE d.source_id = feed_items.source_id AND d.item_id = feed_items.id) WHERE dedup_key IS NULL`).run();
 }

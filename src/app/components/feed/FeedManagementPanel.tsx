@@ -1,12 +1,14 @@
 import { MoreHorizontal } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
+import type { FeedRemoteSource } from '../../../../lib/core/feed/feedRemoteSources';
 import { FEED_REFRESH_INTERVAL_CHOICES, type FeedFetchSettings } from '../../../../lib/core/feed/feedSchedule';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import type { FeedSubscriptionPatch } from '../../../../lib/core/feed/feedSubscriptions';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
 import {
+  AppButton,
   AppDropdownMenu,
   AppDropdownMenuContent,
   AppDropdownMenuItem,
@@ -26,10 +28,11 @@ import { errorMessage } from './feedArticleActions';
 import { formatFeedDate } from './FeedArticleReader';
 import { feedSubscriptionStatus, formatFeedInterval } from './feedManagementModel';
 import { FeedOpmlSection } from './FeedOpmlSection';
+import { feedFetcherLabel } from './FeedSubscriptionColumn';
 import { notifyFeedDataChanged } from './feedViewStore';
 
 /** Subscription management: automatic fetching, OPML and each subscription's settings. */
-export function FeedManagementPanel({ subscriptions }: { subscriptions: FeedSubscription[] }) {
+export function FeedManagementPanel({ remoteSources, subscriptions }: { remoteSources: FeedRemoteSource[]; subscriptions: FeedSubscription[] }) {
   const { t } = useLocalization();
   const settings = useFeedFetchSettings();
   return (
@@ -45,8 +48,53 @@ export function FeedManagementPanel({ subscriptions }: { subscriptions: FeedSubs
             <FeedSubscriptionRow defaultInterval={settings.value?.intervalMinutes ?? null} key={subscription.id} subscription={subscription} />
           ))}
         </SettingsSection>
+        {remoteSources.length > 0 ? (
+          <SettingsSection description={t('desktop.feed.remoteSourcesDescription')} title={t('desktop.feed.remoteSources')}>
+            {remoteSources.map((source) => <FeedRemoteSourceRow key={source.id} source={source} />)}
+          </SettingsSection>
+        ) : null}
       </div>
     </div>
+  );
+}
+
+/** A subscription another computer fetches: who fetches it, and taking it over while that computer is still in the group. */
+function FeedRemoteSourceRow({ source }: { source: FeedRemoteSource }) {
+  const { t } = useLocalization();
+  const device = source.fetcherDeviceName ?? t('desktop.feed.fetchedByUnknown');
+  const takeOver = async () => {
+    const confirmed = await requestAppConfirmation({
+      confirmLabel: t('desktop.feed.takeOver'),
+      description: t('desktop.feed.takeOverDescription', { device }),
+      title: t('desktop.feed.takeOverTitle', { title: source.title })
+    });
+    if (!confirmed) return;
+    try {
+      await getFeedRepository()!.requestHandoff(source.id);
+      notifyFeedDataChanged();
+      showAppRuntimeNotice(t('desktop.feed.takeOverRequested', { device }), 'success');
+    } catch (error) {
+      showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) }));
+    }
+  };
+  return (
+    <SettingsRow
+      controlLayout="inline"
+      data-feed-remote-source={source.id}
+      description={(
+        <>
+          <span className="block truncate">{[source.groupName, feedFetcherLabel(t, source.fetcherDeviceName)].filter(Boolean).join(' · ')}</span>
+          {source.fetcherGone ? <span className="block text-destructive" data-feed-status="fetcher-gone">{t('desktop.feed.fetcherGone', { device })}</span> : null}
+        </>
+      )}
+      title={source.title}
+    >
+      {source.fetcherGone ? null : (
+        <AppButton disabled={source.handoffRequested} onClick={() => void takeOver()} variant="subtle">
+          {source.handoffRequested ? t('desktop.feed.takeOverPending') : t('desktop.feed.takeOver')}
+        </AppButton>
+      )}
+    </SettingsRow>
   );
 }
 

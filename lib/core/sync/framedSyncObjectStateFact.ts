@@ -5,7 +5,7 @@ import { isWorkspaceSettingObject } from '../database/settingDataPolicy.js';
 
 import type { DbPort, DbRow } from './dbPort.js';
 import type { CanonicalFact, CanonicalValue } from './framedSyncCanonicalManifest.js';
-import { assertFramedExternalDocumentBody, selectFramedExternalDocumentBody } from './framedSyncExternalDocumentBody.js';
+import { assertFramedExternalDocumentBody, hasInlineTextBody, selectFramedExternalDocumentBody } from './framedSyncExternalDocumentBody.js';
 import { framedSyncObjectStateFactId, FRAMED_SYNC_STATE_OBJECT_TYPES, isFramedSyncSharedStateObject } from './framedSyncObjectStateInventory.js';
 import { readFramedSyncObjectPayload } from './framedSyncObjectStatePayload.js';
 import { assertTopicAlternativeBody, projectTopicAlternativeBody } from './framedTopicAlternativeBody.js';
@@ -32,8 +32,8 @@ export async function selectFramedSyncObjectStateFact(
   if (!state.deleted_at && !payload) throw new Error('framed_sync_source_changed');
   const alternative = key.objectType === 'node_text_alternative' ? projectTopicAlternativeBody(payload) : null;
   if (alternative) payload = alternative.payload;
-  const blobs = alternative?.blobs ?? (key.objectType === 'external_document'
-    ? await selectFramedExternalDocumentBody(db, payload) : []);
+  const blobs = alternative?.blobs ?? (hasInlineTextBody(key.objectType)
+    ? await selectFramedExternalDocumentBody(db, payload, key.objectType) : []);
   return { blobs, body: [
     { name: 'content_hash', value: nullable(state.content_hash) },
     { name: 'current_version_id', value: nullable(state.current_version_id) },

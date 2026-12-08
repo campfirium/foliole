@@ -5,10 +5,11 @@ import type { FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFe
 import type { EditorAdapter } from '../../../features/editor/adapters/EditorAdapter';
 import { MarkdownEditor } from '../../../features/editor/components/MarkdownEditor';
 import { useAppearanceSettings } from '../../../features/settings/context/AppearanceSettingsProvider';
-import { useLocalization } from '../../../shared/localization/LocalizationProvider';
+import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { AppButton, AppIconButton } from '../../../shared/ui';
 
 import { resolveFeedSaveButtonState, type FeedSaveButtonState } from './feedArticleActions';
+import { useFeedReadingProgress } from './useFeedReadingProgress';
 
 export interface FeedArticleReaderProps {
   item: FeedItemWithLibraryMatch;
@@ -40,13 +41,8 @@ export function FeedArticleReader({ item, leading, onEditorReady, onOpenOriginal
   const { locale, t } = useLocalization();
   const { editorAppearanceKey } = useAppearanceSettings();
   const saveState = resolveFeedSaveButtonState(item);
-  const meta = [
-    item.siteName,
-    item.author,
-    formatFeedDate(item.publishedAt ?? item.fetchedAt, locale),
-    item.wordCount > 0 ? t('desktop.feed.readingTime', { count: Math.max(1, Math.round(item.wordCount / 250)) }) : null,
-    item.contentKind === 'summary' ? t('desktop.feed.summaryOnly') : null
-  ].filter(Boolean).join(' · ');
+  const handleEditorReady = useFeedReadingProgress(item, onEditorReady);
+  const meta = feedArticleMeta(item, locale, t);
   return (
     <article className="flex h-full min-h-0 flex-col" data-feed-article={item.id} data-testid="feed-article-reader">
       <header className="flex min-h-[var(--workspace-top-toolbar-height)] items-center gap-1 border-b border-foreground/[0.06] px-3">
@@ -88,13 +84,23 @@ export function FeedArticleReader({ item, leading, onEditorReady, onOpenOriginal
           key={`feed-article-${editorAppearanceKey}-${item.id}`}
           nodeId={null}
           onChange={() => undefined}
-          {...(onEditorReady ? { onReady: onEditorReady } : {})}
+          onReady={handleEditorReady}
           readOnly
           value={formatFeedReaderMarkdown(item)}
         />
       </div>
     </article>
   );
+}
+
+function feedArticleMeta(item: FeedItemWithLibraryMatch, locale: string, t: Translate) {
+  return [
+    item.siteName,
+    item.author,
+    formatFeedDate(item.publishedAt ?? item.fetchedAt, locale),
+    item.wordCount > 0 ? t('desktop.feed.readingTime', { count: Math.max(1, Math.round(item.wordCount / 250)) }) : null,
+    item.contentKind === 'summary' ? t('desktop.feed.summaryOnly') : null
+  ].filter(Boolean).join(' · ');
 }
 
 export function formatFeedReaderMarkdown(item: Pick<FeedItemWithLibraryMatch, 'content' | 'title'>) {

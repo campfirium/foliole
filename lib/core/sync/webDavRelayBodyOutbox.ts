@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { FEED_SYNC_OBJECT_TYPES } from '../feed/feedSyncPayloads.js';
+
 import { attachmentBlockResourceSchema } from './attachmentBlockReceiver.js';
 import type { DbPort } from './dbPort.js';
 import { encodeFramedSyncStream, type FramedSyncStreamBody } from './framedSyncBinaryStream.js';
@@ -54,7 +56,7 @@ export async function hasWebDavRelayBodyToSend(db: DbPort, scope: WebDavRelayBod
   const state = await readWebDavRelayBodyOutbox(db, scope);
   if (state.hasStagedPacket) return true;
   const [row] = await db.query<{ pending: number }>(`SELECT (
-    EXISTS (SELECT 1 FROM sync_object_state WHERE object_type = 'node' AND state_seq > ?)
+    EXISTS (SELECT 1 FROM sync_object_state WHERE object_type IN (${RELAYED_STATE_TYPES_SQL}) AND state_seq > ?)
     OR EXISTS (SELECT 1 FROM webdav_relay_review_sequence WHERE state_seq > ?)
   ) AS pending`, [state.sequence, state.sequence]);
   return row?.pending === 1;
@@ -77,17 +79,17 @@ type FreezeInput = {
 
 export function freezeWebDavRelayBodyPacket(input: FreezeInput) {
   return input.host.readSnapshot(async db => {
-    const rows = await db.query<{ node_id: string; state_seq: number; op_id: string | null }>(`
-      SELECT object_id AS node_id, state_seq, NULL AS op_id
-      FROM sync_object_state WHERE object_type = 'node' AND state_seq > ? AND state_seq <= ?
+    const rows = await db.query<Row>(`
+      SELECT object_type, object_id AS node_id, state_seq, NULL AS op_id
+      FROM sync_object_state WHERE object_type IN (${RELAYED_STATE_TYPES_SQL}) AND state_seq > ? AND state_seq <= ?
       UNION ALL
-      SELECT review.node_id, position.state_seq, review.op_id
+      SELECT 'node' AS object_type, review.node_id, position.state_seq, review.op_id
       FROM webdav_relay_review_sequence position JOIN review_log review ON review.op_id = position.op_id
       WHERE position.state_seq > ? AND position.state_seq <= ?
       ORDER BY state_seq LIMIT ?`, [input.sequence, input.upper, input.sequence, input.upper, REQUEST_SYNC_BATCH_OBJECTS]);
     if (!rows.length) return null;
     const candidates = collectCandidates(rows);
-    const selections = candidates.map(candidate => ({ objectType: 'node', globalId: candidate.nodeId,
+    const selections = candidates.map(candidate => ({ objectType: candidate.objectType, globalId: candidate.nodeId,
       requestId: crypto.getRandomValues(new Uint8Array(16)),
       resolve: () => selectChanges(db, candidate) }));
     return withRequestSyncBatchSnapshot({ ...input.host, readSnapshot: read => read(db) }, selections,
@@ -96,7 +98,8 @@ export function freezeWebDavRelayBodyPacket(input: FreezeInput) {
         // A group can contain later rows. Stop before the first group that did not fit.
         const next = candidates[objects.length];
         const through = next ? next.firstSequence - 1 : rows[rows.length - 1]!.state_seq;
-        const ids = candidates.slice(0, objects.length).filter(candidate => candidate.body).map(candidate => candidate.nodeId);
+        const ids = candidates.slice(0, objects.length).filter(candidate => candidate.objectType === 'node' && candidate.body)
+          .map(candidate => candidate.nodeId);
         const attachments = input.includeAttachments && ids.length
           ? (await loadNodeOwnedArticleResourceNeeds(db, ids)).needs.map(need => need.storageKey) : [];
         const packet = await writePacket(input, objects);
@@ -105,26 +108,32 @@ export function freezeWebDavRelayBodyPacket(input: FreezeInput) {
   }, input.signal);
 }
 
-type Candidate = { nodeId: string; firstSequence: number; body: boolean; reviewIds: string[] };
+/** Besides Topics and reviews, Feed objects ride the relay; a post's body travels inline with it. */
+const RELAYED_STATE_TYPES_SQL = ['node', ...FEED_SYNC_OBJECT_TYPES].map(type => `'${type}'`).join(', ');
 
-function collectCandidates(rows: readonly { node_id: string; state_seq: number; op_id: string | null }[]) {
+type Row = { object_type: string; node_id: string; state_seq: number; op_id: string | null };
+type Candidate = { objectType: string; nodeId: string; firstSequence: number; body: boolean; reviewIds: string[] };
+
+function collectCandidates(rows: readonly Row[]) {
   const candidates = new Map<string, Candidate>();
   for (const row of rows) {
-    const candidate = candidates.get(row.node_id) ?? {
-      nodeId: row.node_id, firstSequence: row.state_seq, body: false, reviewIds: []
+    const key = JSON.stringify([row.object_type, row.node_id]);
+    const candidate = candidates.get(key) ?? {
+      objectType: row.object_type, nodeId: row.node_id, firstSequence: row.state_seq, body: false, reviewIds: []
     };
     if (row.op_id === null) candidate.body = true;
     else candidate.reviewIds.push(row.op_id);
-    candidates.set(row.node_id, candidate);
+    candidates.set(key, candidate);
   }
   return [...candidates.values()];
 }
 
 async function selectChanges(db: DbPort, candidate: Candidate) {
-  const entry = await readFramedSyncInventoryEntry(db, { objectType: 'node', globalId: candidate.nodeId });
+  const entry = await readFramedSyncInventoryEntry(db, { objectType: candidate.objectType, globalId: candidate.nodeId });
   if (!entry || entry.unready) throw new Error('webdav_relay_body_unavailable');
   const [difference] = compareFramedSyncInventories({ local: [entry], remote: [] });
   if (!difference) throw new Error('webdav_relay_body_unavailable');
+  if (candidate.objectType !== 'node') return difference;
   const need = difference.need;
   return { ...difference, need: { ...need, reviewFactIds: candidate.reviewIds, resourceHashes: [],
     sharedState: candidate.body && need.sharedState,

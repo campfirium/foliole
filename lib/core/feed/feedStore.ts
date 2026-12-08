@@ -1,5 +1,7 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 
+import { recordFeedSyncChange } from './feedSyncLocalState.js';
+import { feedBodyHash } from './feedSyncPayloads.js';
 import { feedTopicNodeIdFor } from './feedTopicId.js';
 import type { NormalizedFeedItem } from './normalizeFeedItem.js';
 
@@ -66,8 +68,8 @@ export function ingestFeedItems(sqlite: DatabaseMigrationTarget, input: {
   const remember = sqlite.prepare('INSERT INTO feed.feed_item_dedup (source_id, dedup_key, item_id) VALUES (?, ?, ?)');
   const insert = sqlite.prepare(`INSERT INTO feed.feed_items
     (id, source_id, url, title, author, site_name, published_at, summary, image_url, content,
-     content_kind, word_count, fetched_at, updated_at, sort_at, topic_node_id)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+     content_kind, word_count, fetched_at, updated_at, sort_at, topic_node_id, body_hash, dedup_key)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
   return sqlite.transaction(() => {
     const inserted: string[] = [];
     const batchKeys = new Set<string>();
@@ -85,8 +87,9 @@ export function ingestFeedItems(sqlite: DatabaseMigrationTarget, input: {
       insert.run(
         id, input.sourceId, item.url, item.title, item.author, input.siteName, item.publishedAt, item.summary,
         item.imageUrl, item.content, item.contentKind, item.wordCount, now, item.updatedAt ?? now,
-        item.publishedAt ?? now, feedTopicNodeIdFor(id)
+        item.publishedAt ?? now, feedTopicNodeIdFor(id), feedBodyHash(item.content), item.dedupKey
       );
+      recordFeedSyncChange(sqlite, 'feed_item', id, now);
       inserted.push(id);
     }
     return inserted;

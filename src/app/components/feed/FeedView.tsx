@@ -45,7 +45,7 @@ export function FeedView({ onOpenNode }: { onOpenNode: (nodeId: string) => void 
     return (
       <section aria-label={t('desktop.feed.title')} className="grid h-full min-h-0 grid-cols-[220px_minmax(0,1fr)] bg-[var(--role-content-bg)]" data-testid="feed-view">
         <FeedSubscriptionColumn managing model={model} onManagingChange={setManaging} />
-        <FeedManagementPanel subscriptions={model.subscriptions} />
+        <FeedManagementPanel remoteSources={model.remoteSources} subscriptions={model.subscriptions} />
       </section>
     );
   }

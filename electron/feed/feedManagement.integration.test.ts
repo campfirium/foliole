@@ -11,11 +11,11 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import type { DatabaseMigrationTarget } from '../../lib/core/database/migrationTypes.js';
 import { FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/feedSidecarSchema.js';
 import { listFeedItems, listFeedSubscriptions, removeFeedSubscription, updateFeedSubscription } from '../../lib/core/feed/feedStore.js';
-import { migrateFeedSubscriptions } from '../../lib/core/feed/feedSubscriptionSchema.js';
 import { processFeedResponse } from '../../lib/core/feed/processFeedResponse.js';
 
 import { addFeedSubscription, type FeedFetcherDeps } from './feedFetcher.js';
 import { importFeedSubscriptions } from './feedImport.js';
+import { createFeedTestMainDatabase } from './feedTestDatabase.testSupport.js';
 
 const require = createRequire(import.meta.url);
 const BetterSqlite3 = require('better-sqlite3') as typeof import('better-sqlite3');
@@ -49,8 +49,7 @@ function deps(): FeedFetcherDeps {
 beforeEach(async () => {
   root = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-feed-manage-'));
   sqlite = new BetterSqlite3(path.join(root, 'foliole.db'));
-  migrateFeedSubscriptions(sqlite);
-  sqlite.exec('CREATE TABLE IF NOT EXISTS nodes (id TEXT PRIMARY KEY, deleted_at TEXT)');
+  createFeedTestMainDatabase(sqlite);
   routes = {};
   server = http.createServer((request, response) => {
     const handler = routes[request.url ?? ''];

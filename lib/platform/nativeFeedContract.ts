@@ -1,4 +1,5 @@
 import type { FeedLibrarySaveResult } from '../core/feed/feedLibrarySave.js';
+import type { FeedRemoteSource } from '../core/feed/feedRemoteSources.js';
 import type { FeedFetchSettings } from '../core/feed/feedSchedule.js';
 import type { FeedItem, FeedItemFilter, FeedItemSummary, FeedSubscription, FeedSubscriptionPatch } from '../core/feed/feedStore.js';
 import type { OpmlFeedEntry } from '../core/feed/opml.js';
@@ -14,6 +15,8 @@ export interface FeedRefreshSummary {
 /** `readwiseNodeId`: a Readwise import of the same article, so saving opens it instead. */
 export interface FeedItemWithLibraryMatch extends FeedItem {
   readwiseNodeId: string | null;
+  /** Where reading stopped on any device, as a share of the article height (0–1); null when never scrolled. */
+  scrollRatio: number | null;
 }
 
 export interface FeedImportSummary {
@@ -33,12 +36,18 @@ export interface FeedItemListArgs {
 
 export interface NativeFeedCommandMap {
   [NATIVE_COMMANDS.listFeedSubscriptions]: { args: undefined; result: FeedSubscription[] };
+  /** Subscriptions other computers fetch, shown here without their addresses. */
+  [NATIVE_COMMANDS.listFeedRemoteSources]: { args: undefined; result: FeedRemoteSource[] };
+  /** Asks the fetching computer to hand a subscription over to this one. */
+  [NATIVE_COMMANDS.requestFeedHandoff]: { args: { sourceId: string }; result: null };
   [NATIVE_COMMANDS.listFeedItems]: { args: FeedItemListArgs; result: FeedItemSummary[] };
   [NATIVE_COMMANDS.countUnreadFeedItems]: { args: undefined; result: Record<string, number> };
   [NATIVE_COMMANDS.setFeedItemState]: {
     args: { field: 'read' | 'ignored'; itemIds: string[]; value: boolean };
     result: string[];
   };
+  /** `opened` records the open time; `scrollRatio` the reading position. Returns whether anything changed. */
+  [NATIVE_COMMANDS.saveFeedItemProgress]: { args: { itemId: string; opened?: boolean; scrollRatio?: number }; result: boolean };
   [NATIVE_COMMANDS.markFeedItemsRead]: { args: Omit<FeedItemListArgs, 'keepIds'>; result: string[] };
   [NATIVE_COMMANDS.getFeedItem]: { args: { itemId: string }; result: FeedItemWithLibraryMatch | null };
   [NATIVE_COMMANDS.saveFeedItemToLibrary]: { args: { itemId: string }; result: FeedLibrarySaveResult };

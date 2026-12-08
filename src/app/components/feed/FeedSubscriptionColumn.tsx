@@ -1,8 +1,9 @@
 import { ChevronDown, ChevronRight, Plus, RefreshCw, Rss, Settings2, X } from 'lucide-react';
 import { type ReactNode, useMemo, useState } from 'react';
 
+import type { FeedRemoteSource } from '../../../../lib/core/feed/feedRemoteSources';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
-import { useLocalization } from '../../../shared/localization/LocalizationProvider';
+import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { AppIconButton } from '../../../shared/ui';
 
 import { FeedAddSubscriptionForm, FeedSourceButton } from './FeedListParts';
@@ -33,6 +34,10 @@ export function groupFeedSubscriptions(subscriptions: FeedSubscription[]) {
   return { groups: named, ungrouped };
 }
 
+export function feedFetcherLabel(t: Translate, device: string | null) {
+  return device ? t('desktop.feed.fetchedBy', { device }) : t('desktop.feed.fetchedByUnknown');
+}
+
 /** The Feed view's left column: all posts, groups and subscriptions with unread counts. */
 export function FeedSubscriptionColumn({ managing, model, onManagingChange }: {
   managing: boolean;
@@ -43,6 +48,7 @@ export function FeedSubscriptionColumn({ managing, model, onManagingChange }: {
   const counts = useFeedUnreadCounts();
   const [adding, setAdding] = useState(false);
   const { groups, ungrouped } = useMemo(() => groupFeedSubscriptions(model.subscriptions), [model.subscriptions]);
+  const selectSource = (id: string | null) => { model.setSourceId(id); onManagingChange(false); };
   const sourceButton = (source: FeedSubscription) => (
     <FeedSourceButton
       active={!managing && model.sourceId === source.id}
@@ -50,25 +56,22 @@ export function FeedSubscriptionColumn({ managing, model, onManagingChange }: {
       error={source.lastError}
       key={source.id}
       label={source.title}
-      onClick={() => { model.setSourceId(source.id); onManagingChange(false); }}
+      onClick={() => selectSource(source.id)}
     />
   );
   return (
     <nav aria-label={t('desktop.feed.subscriptions')} className="flex min-h-0 flex-col border-r border-foreground/[0.06]">
       <FeedColumnHeader busy={model.busy} managing={managing} onAdd={() => setAdding((value) => !value)} onManagingChange={onManagingChange} onRefresh={() => void model.refresh()} />
-      {adding ? <FeedAddSubscriptionForm busy={model.busy} onSubmit={async (url, allow) => {
-        if (await model.addSubscription(url, allow)) setAdding(false);
-      }} /> : null}
+      {adding ? <FeedAddSubscriptionForm busy={model.busy} onSubmit={async (url, allow) => { if (await model.addSubscription(url, allow)) setAdding(false); }} /> : null}
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3" data-testid="feed-subscription-column">
         <FeedSourceButton
           active={!managing && model.sourceId === null && model.groupName === null}
           count={sumFeedUnreadCounts(counts)}
           label={t('desktop.feed.allPosts')}
-          onClick={() => { model.setSourceId(null); onManagingChange(false); }}
+          onClick={() => selectSource(null)}
         />
-        {model.subscriptions.length === 0 ? (
-          <p className="px-2 pt-3 text-ui-sm text-foreground/50">{t('desktop.feed.noSubscriptions')}</p>
-        ) : null}
+        {model.subscriptions.length === 0 && model.remoteSources.length === 0
+          ? <p className="px-2 pt-3 text-ui-sm text-foreground/50">{t('desktop.feed.noSubscriptions')}</p> : null}
         {groups.map((group) => (
           <FeedGroupSection
             active={!managing && model.groupName === group.name}
@@ -81,14 +84,45 @@ export function FeedSubscriptionColumn({ managing, model, onManagingChange }: {
         ))}
         {ungrouped.length > 0 ? (
           <>
-            <p className="px-2 pb-1 pt-3 text-ui-xs text-foreground/45">
-              {t(groups.length > 0 ? 'desktop.feed.ungrouped' : 'desktop.feed.subscriptions')}
-            </p>
+            <p className="px-2 pb-1 pt-3 text-ui-xs text-foreground/45">{t(groups.length > 0 ? 'desktop.feed.ungrouped' : 'desktop.feed.subscriptions')}</p>
             {ungrouped.map(sourceButton)}
           </>
         ) : null}
+        <FeedRemoteSourceList
+          activeId={managing ? null : model.sourceId}
+          counts={counts}
+          onSelect={selectSource}
+          sources={model.remoteSources}
+        />
       </div>
     </nav>
+  );
+}
+
+/** Subscriptions another computer fetches: their posts arrive by sync. */
+function FeedRemoteSourceList({ activeId, counts, onSelect, sources }: {
+  activeId: string | null;
+  counts: Record<string, number>;
+  onSelect: (id: string) => void;
+  sources: FeedRemoteSource[];
+}) {
+  const { t } = useLocalization();
+  if (sources.length === 0) return null;
+  return (
+    <div data-testid="feed-remote-sources">
+      <p className="px-2 pb-1 pt-3 text-ui-xs text-foreground/45">{t('desktop.feed.remoteSources')}</p>
+      {sources.map((source) => (
+        <FeedSourceButton
+          active={activeId === source.id}
+          count={counts[source.id] ?? 0}
+          key={source.id}
+          label={source.title}
+          note={feedFetcherLabel(t, source.fetcherDeviceName)}
+          onClick={() => onSelect(source.id)}
+          warning={source.fetcherGone ? t('desktop.feed.fetcherGoneShort') : null}
+        />
+      ))}
+    </div>
   );
 }
 

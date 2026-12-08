@@ -23,6 +23,8 @@ const CLEAR_TABLES = [
   'pdf_index_state'
 ] as const;
 
+const FEED_RESTORE_CLEAR_TABLES = ['feed_handoffs', 'feed_item_state', 'feed_item_progress', 'feed_item_dedup', 'feed_items', 'feed_sources'] as const;
+
 export async function clearWorkgroupSyncDataForRestore(port: DbPort, restoreId: string) {
   if (!restoreId.trim()) throw new Error('sync_group_restore_id_invalid');
   const tableNames = new Set((await port.query<{ name: string }>(
@@ -39,6 +41,11 @@ export async function clearWorkgroupSyncDataForRestore(port: DbPort, restoreId: 
       continue;
     }
     await port.run(`DELETE FROM main.${table}`);
+  }
+  // Feed posts, their state and the subscription projections are library data too; the
+  // subscriptions this device fetches stay, and their dedup rows come back with the posts.
+  if ((await port.query("SELECT 1 FROM pragma_database_list WHERE name = 'feed'")).length) {
+    for (const table of FEED_RESTORE_CLEAR_TABLES) await port.run(`DELETE FROM feed.${table}`);
   }
   if (tableNames.has('topic_daily_count_coverage')) {
     // Earlier explicit facts can sync back, but the replaced library no longer proves zero-count days.

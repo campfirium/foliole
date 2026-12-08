@@ -6,7 +6,7 @@ import { TEXT_BODY_MAX_BYTES } from '../nodes/textBodyBudget.js';
 
 import type { DbPort } from './dbPort.js';
 import type { CanonicalFact } from './framedSyncCanonicalManifest.js';
-import { withFramedExternalDocumentBody } from './framedSyncExternalDocumentBody.js';
+import { hasInlineTextBody, withFramedExternalDocumentBody } from './framedSyncExternalDocumentBody.js';
 import { applyFramedSyncNodeChildFact, parseFramedSyncNodeChildIdentity } from './framedSyncNodeChildFact.js';
 import { framedSyncNodeRecordSource, type FramedBodyLoader } from './framedSyncNodeRecordSource.js';
 import { applyFramedSyncObjectStateRecord, restoreFramedSyncObjectStateFact } from './framedSyncObjectStateFact.js';
@@ -151,7 +151,7 @@ async function applyFramedStateFact(db: DbPort, fact: CanonicalFact, loadBody: F
   }
   let record = restoreFramedSyncObjectStateFact(fact);
   if (record.object_type === 'node_text_alternative') record = await completeTopicAlternativeBody(db, fact, record, loadBody);
-  if (record.object_type === 'external_document' && !record.deleted_at) {
+  if (hasInlineTextBody(record.object_type) && !record.deleted_at) {
     const bodies = [];
     for (const descriptor of fact.blobs) {
       if (descriptor.role !== 5 || descriptor.byteLength > BigInt(TEXT_BODY_MAX_BYTES)) throw new Error('framed_sync_external_document_body_invalid');

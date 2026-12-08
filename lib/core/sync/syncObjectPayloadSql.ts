@@ -1,11 +1,14 @@
 import { PARENT_ORDER_PAYLOAD_SQL } from '../database/currentParentOrderSchema.js';
 import { TOPIC_ALTERNATIVE_PAYLOAD_SQL } from '../database/topicAlternativePayloadSql.js';
+import { FEED_SYNC_PAYLOAD_SQL } from '../feed/feedSyncPayloads.js';
 import { DAILY_FLOW_SYNC_PAYLOAD_SQL } from '../flow/dailyFlowSyncFact.js';
+
 
 import { FOREGROUND_SOURCE_PAYLOAD_SQL } from './foregroundSource.js';
 import { READ_READING_RESUME_SQL } from './readingResumeApply.js';
 
 export const SYNC_OBJECT_PAYLOAD_SQL_BY_TYPE = {
+  ...FEED_SYNC_PAYLOAD_SQL,
   daily_flow: DAILY_FLOW_SYNC_PAYLOAD_SQL,
   foreground_source: FOREGROUND_SOURCE_PAYLOAD_SQL,
   topic_daily_count: `SELECT json_object('day_key', day_key, 'node_id', node_id)

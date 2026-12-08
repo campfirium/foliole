@@ -11,7 +11,7 @@ import { AppSelectionDropdownMenu, AppSelectionDropdownMenuItem } from '../../..
 import type { ExternalLibrarySelection } from '../externalLibraryBrowseModel';
 
 import { notifyFeedDataChanged, openFeedView, sumFeedUnreadCounts, useFeedUnreadCounts } from './feedViewStore';
-import { useFeedSubscriptions } from './useFeedViewModel';
+import { useFeedRemoteSources, useFeedSubscriptions } from './useFeedViewModel';
 
 const FEED_HEADING_ID = 'feed-library-heading';
 const FEED_ALL_ROW_ID = 'feed-library-all';
@@ -69,6 +69,7 @@ function useFeedLibraryRows(args: {
   const rowSpacing = getNodeListRowSpacing();
   const counts = useFeedUnreadCounts();
   const subscriptions = useFeedSubscriptions();
+  const remoteSources = useFeedRemoteSources();
   const total = sumFeedUnreadCounts(counts);
   const leaf = (rowId: string, label: string, count: number, sourceId: string | null) => (
     <NodeTreeRow key={rowId} depth={1} hasChildren={false} isActive={args.selectedRowId === (sourceId ?? FEED_ALL_ROW_ID)}
@@ -91,7 +92,7 @@ function useFeedLibraryRows(args: {
       onSelect={args.onToggle} onToggleCollapse={args.onToggle} />,
     ...(args.collapsed ? [] : [
       leaf(FEED_ALL_ROW_ID, t('desktop.feed.allPosts'), total, null),
-      ...subscriptions.map((source) => leaf(`feed-source-${source.id}`, source.title, counts[source.id] ?? 0, source.id))
+      ...[...subscriptions, ...remoteSources].map((source) => leaf(`feed-source-${source.id}`, source.title, counts[source.id] ?? 0, source.id))
     ])
   ];
 }

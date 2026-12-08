@@ -8,6 +8,7 @@ import {
 } from '../../../../../lib/core/database/companionDatabaseLifecycle';
 import { SYNC_GROUP_SCHEMA_STATEMENTS } from '../../../../../lib/core/database/syncGroupSchemaStatements';
 import type { WorkspaceRefreshScope } from '../../../../../lib/core/database/workspaceSnapshotRefresh';
+import { attachFeedSidecarPort, feedSidecarPathBeside } from '../../../../../lib/core/feed/feedSidecarPort';
 import { timeFlow, timeFlowQueue, type FlowTiming, type FlowTimingStage } from '../../../../../lib/core/flow/flowTiming';
 import type { PriorityIndexNode } from '../../../../../lib/core/nodes/workspaceNodePriorityState';
 import type { RegularPushQueuePriority } from '../../../../../lib/core/review/unifiedPushQueueRules';
@@ -109,12 +110,15 @@ export class CapacitorCompanionDatabaseOwner {
       const url = (await connection.getUrl()).url;
       if (!url) throw new Error('Companion database did not return a path.');
       const databasePath = normalizeDatabasePath(url);
+      // Feed posts arrive by sync into their own file; a failure leaves the library usable.
+      await attachFeedSidecarPort(db, databasePath)
+        .catch((error: unknown) => console.error('[feed] could not attach the Feed database', error));
       this.connection = connection;
       this.db = db;
       this.journalMode = result.journalMode;
       this.path = databasePath;
       this.nativeBackupSource = new CompanionFolderBackupSource();
-      this.snapshots = new CompanionRequestSyncSnapshots(this.manager, this.platform);
+      this.snapshots = new CompanionRequestSyncSnapshots(this.manager, this.platform, feedSidecarPathBeside(databasePath));
       return { ...result, databasePath } satisfies CapacitorCompanionOpenResult;
     } catch (error) {
       await this.manager.closeConnection(COMPANION_DATABASE_NAME, false).catch(() => undefined);

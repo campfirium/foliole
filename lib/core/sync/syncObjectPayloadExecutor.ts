@@ -1,4 +1,5 @@
 import { externalFolderVisibleSql } from '../database/externalFolderMembershipVisibility.js';
+import { applyFeedReplacedObject } from '../feed/feedSyncApply.js';
 import { applyDailyFlowSyncFact } from '../flow/dailyFlowSyncApply.js';
 
 import { hasCanonicalExternalResourceContentHash } from './canonicalExternalResourceContentHash.js';
@@ -36,6 +37,10 @@ export async function applySyncObjectPayloadWithDbPort(
       return applyExternalDocumentObject(port, record);
     case 'external_folder':
       return applyExternalFolderObject(port, record);
+    case 'feed_source':
+    case 'feed_item':
+    case 'feed_handoff':
+      return applyFeedReplacedObject(port, record);
     case 'import_source':
       return applyImportSourceObject(port, record);
     case 'node_open_state':

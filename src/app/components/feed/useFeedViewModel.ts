@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import type { FeedRemoteSource } from '../../../../lib/core/feed/feedRemoteSources';
 import type { FeedItemFilter, FeedItemSummary, FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import type { Translate } from '../../../shared/localization/LocalizationProvider';
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
@@ -22,6 +23,22 @@ export function useFeedSubscriptions() {
     };
   }, [revision]);
   return subscriptions;
+}
+
+/** Subscriptions other computers fetch, reloaded whenever Feed data changes. */
+export function useFeedRemoteSources() {
+  const revision = useFeedDataRevision();
+  const [sources, setSources] = useState<FeedRemoteSource[]>([]);
+  useEffect(() => {
+    let active = true;
+    void getFeedRepository()?.listRemoteSources().then((next) => {
+      if (active) setSources(next);
+    }).catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [revision]);
+  return sources;
 }
 
 function scopeArgs({ groupName, query, sourceId }: { groupName: string | null; query: string; sourceId: string | null }) {
@@ -146,6 +163,7 @@ function useFeedTasks(t: Translate, setSourceId: (sourceId: string | null) => vo
 /** Posts, filters and list navigation of the Feed view. */
 export function useFeedViewModel(t: Translate) {
   const subscriptions = useFeedSubscriptions();
+  const remoteSources = useFeedRemoteSources();
   const list = useFeedItemList();
   const actions = useFeedListActions(list, t);
   const tasks = useFeedTasks(t, list.setSourceId);
@@ -153,6 +171,6 @@ export function useFeedViewModel(t: Translate) {
     currentId: list.currentId, filter: list.filter, groupName: list.groupName, items: list.items, query: list.query, select: list.select,
     setFilter: list.setFilter, setGroupName: list.setGroupName, setQuery: list.setQuery, setSourceId: list.setSourceId,
     sourceId: list.sourceId, step: list.step,
-    ...actions, ...tasks, subscriptions
+    ...actions, ...tasks, remoteSources, subscriptions
   };
 }

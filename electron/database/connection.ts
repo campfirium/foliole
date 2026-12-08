@@ -2,6 +2,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 
 import type { DatabaseDriver } from '../../lib/core/database/driver.js';
+import { ensureFeedSidecar, FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/feedSidecarSchema.js';
 import { FramedSyncPayloadBudget } from '../../lib/core/sync/framedSyncPayloadBudget.js';
 import { clearAttachmentLibraryPathSnapshot } from '../attachments/attachmentLibraryPathSnapshot.js';
 import { resolveBootstrapLibraryPaths } from '../ipc/libraryPathBootstrap.js';
@@ -97,6 +98,8 @@ export function openDatabaseConnection(options: OpenDatabaseConnectionOptions = 
   }
   rawSqlite.pragma('foreign_keys = ON');
   attachSearchDatabase(rawSqlite, searchDbPath);
+  // Feed rows sync with the library, so every build attaches their database (kept out of backups).
+  ensureFeedSidecar(rawSqlite, path.join(path.dirname(dbPath), FEED_SIDECAR_FILE_NAME));
   const sqlite = guardBetterSqliteDatabase(rawSqlite, mainDatabaseCoordinator);
 
   const framedSyncPayloadBudget = new FramedSyncPayloadBudget();

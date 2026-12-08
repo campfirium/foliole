@@ -22,26 +22,31 @@ export function FeedFilterControl({ onChange, value }: { onChange: (value: FeedI
 }
 
 /** `error`: the subscription's last fetch failed; it is marked and the reason shows on hover. */
-export function FeedSourceButton({ active, count, error = null, label, onClick }: {
+export function FeedSourceButton({ active, count, error = null, label, note, onClick, warning }: {
   active: boolean;
   count: number;
   error?: string | null;
   label: string;
+  /** Hover text when nothing is wrong, e.g. which computer fetches the subscription. */
+  note?: string;
   onClick: () => void;
+  /** A problem that is not a failed fetch, e.g. the fetching computer has left. */
+  warning?: string | null;
 }) {
   const { t } = useLocalization();
+  const problem = error ? t('desktop.feed.sourceFailing', { message: error }) : warning ?? null;
   return (
     <button
       aria-current={active ? 'true' : undefined}
-      data-feed-failing={error ? 'true' : undefined}
-      title={error ? t('desktop.feed.sourceFailing', { message: error }) : undefined}
+      data-feed-failing={problem ? 'true' : undefined}
+      title={problem ?? note}
       className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-ui-md hover:bg-foreground/[0.04] data-[active=true]:bg-foreground/[0.07]"
       data-active={active}
       onClick={onClick}
       type="button"
     >
-      <span className={`min-w-0 flex-1 truncate ${error ? 'text-destructive' : ''}`}>{label}</span>
-      {error ? <AlertCircle aria-label={t('desktop.feed.sourceFailingShort')} className="shrink-0 text-destructive" size={13} strokeWidth={1.8} /> : null}
+      <span className={`min-w-0 flex-1 truncate ${problem ? 'text-destructive' : ''}`}>{label}</span>
+      {problem ? <AlertCircle aria-label={error ? t('desktop.feed.sourceFailingShort') : problem} className="shrink-0 text-destructive" size={13} strokeWidth={1.8} /> : null}
       {count > 0 ? <span className="text-ui-xs tabular-nums text-foreground/50">{count}</span> : null}
     </button>
   );

@@ -1,5 +1,8 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 
+import { recordFeedSyncChange, recordFeedSyncChanges } from './feedSyncLocalState.js';
+import { feedUrlFingerprint } from './feedSyncPayloads.js';
+
 /** Fetcher-local subscription configuration (main library, never synced). */
 export interface FeedSubscription {
   id: string;
@@ -79,6 +82,20 @@ function cleanGroupName(value: string | null | undefined) {
   return trimmed ? trimmed : null;
 }
 
+/**
+ * A subscription another computer fetched (seen here as its projection) is taken
+ * over under the same id when this computer subscribes to the same address, e.g.
+ * by importing the OPML the other computer exported. Posts and state stay with it.
+ */
+function findClaimableFeedSource(sqlite: DatabaseMigrationTarget, feedUrl: string) {
+  const attached = (sqlite.prepare('PRAGMA database_list').all() as { name?: unknown }[]).some((row) => row.name === 'feed');
+  if (!attached) return null;
+  const row = sqlite.prepare(`SELECT s.id FROM feed.feed_sources s WHERE s.url_fingerprint = ?
+    AND NOT EXISTS (SELECT 1 FROM main.feed_subscriptions l WHERE l.id = s.id) ORDER BY s.id LIMIT 1`)
+    .all(feedUrlFingerprint(feedUrl))[0] as { id: string } | undefined;
+  return row?.id ?? null;
+}
+
 export function insertFeedSubscription(sqlite: DatabaseMigrationTarget, input: {
   allowPrivateNetwork?: boolean;
   feedUrl: string;
@@ -89,11 +106,12 @@ export function insertFeedSubscription(sqlite: DatabaseMigrationTarget, input: {
   title: string;
 }) {
   const now = input.now ?? new Date().toISOString();
-  const id = input.id ?? crypto.randomUUID();
+  const id = input.id ?? findClaimableFeedSource(sqlite, input.feedUrl) ?? crypto.randomUUID();
   sqlite.prepare(`INSERT INTO main.feed_subscriptions
     (id, feed_url, site_url, title, group_name, allow_private_network, created_at, updated_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
     .run(id, input.feedUrl, input.siteUrl, input.title, cleanGroupName(input.groupName), input.allowPrivateNetwork ? 1 : 0, now, now);
+  projectFeedSource(sqlite, id, now);
   return getFeedSubscription(sqlite, id)!;
 }
 
@@ -116,6 +134,7 @@ export function updateFeedSubscription(sqlite: DatabaseMigrationTarget, id: stri
   sqlite.prepare(`UPDATE main.feed_subscriptions SET title = ?, group_name = ?, refresh_interval_minutes = ?,
     allow_private_network = ?, updated_at = ? WHERE id = ?`)
     .run(title, groupName, interval, allow ? 1 : 0, now, id);
+  projectFeedSource(sqlite, id, now);
   return getFeedSubscription(sqlite, id)!;
 }
 
@@ -124,12 +143,19 @@ export function updateFeedSubscription(sqlite: DatabaseMigrationTarget, id: stri
  * already saved from those posts stay in the library. Requires the feed
  * sidecar to be attached.
  */
-export function removeFeedSubscription(sqlite: DatabaseMigrationTarget, id: string) {
+export function removeFeedSubscription(sqlite: DatabaseMigrationTarget, id: string, now = new Date().toISOString()) {
   sqlite.transaction(() => {
-    sqlite.prepare('DELETE FROM feed.feed_item_state WHERE item_id IN (SELECT id FROM feed.feed_items WHERE source_id = ?)').run(id);
+    const itemIds = (sqlite.prepare('SELECT id FROM feed.feed_items WHERE source_id = ?').all(id) as { id: string }[]).map((row) => row.id);
+    const items = 'SELECT id FROM feed.feed_items WHERE source_id = ?';
+    sqlite.prepare(`DELETE FROM feed.feed_item_state WHERE item_id IN (${items})`).run(id);
+    sqlite.prepare(`DELETE FROM feed.feed_item_progress WHERE item_id IN (${items})`).run(id);
     sqlite.prepare('DELETE FROM feed.feed_items WHERE source_id = ?').run(id);
     sqlite.prepare('DELETE FROM feed.feed_item_dedup WHERE source_id = ?').run(id);
+    sqlite.prepare('DELETE FROM feed.feed_sources WHERE id = ?').run(id);
     sqlite.prepare('DELETE FROM main.feed_subscriptions WHERE id = ?').run(id);
+    // Every device drops the subscription and its posts with it.
+    for (const type of ['feed_item_state', 'feed_item_progress', 'feed_item'] as const) recordFeedSyncChanges(sqlite, type, itemIds, now);
+    recordFeedSyncChange(sqlite, 'feed_source', id, now);
   })();
 }
 
@@ -165,4 +191,54 @@ export function recordFeedFetchOutcome(sqlite: DatabaseMigrationTarget, id: stri
       outcome.title ?? null, outcome.title ?? null,
       outcome.at, id
     );
+  projectFeedSource(sqlite, id, outcome.at);
+}
+
+export interface FeedFetcherIdentity {
+  deviceKey: string | null;
+  deviceName: string | null;
+}
+
+/** This computer as other devices know it: its sync group identity, or its standalone id before joining one. */
+export function readFeedFetcherIdentity(sqlite: DatabaseMigrationTarget): FeedFetcherIdentity {
+  const table = (name: string) => sqlite.prepare("SELECT 1 FROM main.sqlite_master WHERE type = 'table' AND name = ?").all(name).length > 0;
+  if (table('sync_group_local_state')) {
+    const row = sqlite.prepare(`SELECT l.local_device_identity_key AS device_key, d.device_name AS device_name
+      FROM main.sync_group_local_state l LEFT JOIN main.sync_group_devices d
+        ON d.group_id = l.group_id AND d.device_identity_key = l.local_device_identity_key
+      WHERE l.singleton_id = 1 AND l.state = 'active'`).all()[0] as { device_key: string; device_name: string | null } | undefined;
+    if (row) return { deviceKey: row.device_key, deviceName: row.device_name };
+  }
+  if (table('settings')) {
+    const row = sqlite.prepare("SELECT value FROM main.settings WHERE key = 'standalone_device_uuid'").all()[0] as { value: string } | undefined;
+    if (row) {
+      try { return { deviceKey: JSON.parse(row.value) as string, deviceName: null }; } catch { /* fall through */ }
+    }
+  }
+  return { deviceKey: null, deviceName: null };
+}
+
+/**
+ * Writes the display projection other devices see for one subscription: name,
+ * site, group, an address fingerprint and which computer fetches it. Never the address.
+ */
+export function projectFeedSource(sqlite: DatabaseMigrationTarget, id: string, now = new Date().toISOString(),
+  fetcher: FeedFetcherIdentity = readFeedFetcherIdentity(sqlite)) {
+  const subscription = getFeedSubscription(sqlite, id);
+  if (!subscription) return;
+  sqlite.prepare(`INSERT INTO feed.feed_sources (id, title, site_url, group_name, url_fingerprint, fetcher_device_key, fetcher_device_name)
+    VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET title = excluded.title, site_url = excluded.site_url,
+      group_name = excluded.group_name, url_fingerprint = excluded.url_fingerprint,
+      fetcher_device_key = excluded.fetcher_device_key, fetcher_device_name = excluded.fetcher_device_name`)
+    .run(id, subscription.title, subscription.siteUrl, subscription.groupName, feedUrlFingerprint(subscription.feedUrl),
+      fetcher.deviceKey, fetcher.deviceName);
+  recordFeedSyncChange(sqlite, 'feed_source', id, now);
+}
+
+/** Refreshes every projection, e.g. after this computer joined a sync group and got a new identity. */
+export function projectAllFeedSources(sqlite: DatabaseMigrationTarget, now = new Date().toISOString()) {
+  const fetcher = readFeedFetcherIdentity(sqlite);
+  sqlite.transaction(() => {
+    for (const subscription of listFeedSubscriptions(sqlite)) projectFeedSource(sqlite, subscription.id, now, fetcher);
+  })();
 }

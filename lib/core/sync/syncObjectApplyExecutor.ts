@@ -3,6 +3,7 @@ import { TOMBSTONE_DIRECT_STATE_TYPES } from '../database/nodeChildStateSql.js';
 import { computeSyncContentHash } from '../database/syncState.js';
 import { NEXT_SYNC_STATE_SEQ_SQL } from '../database/syncStateSequenceSchemaStatements.js';
 import { hashTextBody } from '../database/textBodyHash.js';
+import { applyFeedMergedObject, isFeedMergedSyncObjectType } from '../feed/feedSyncApply.js';
 import { dailyFlowFactApplyStatus } from '../flow/dailyFlowSyncApply.js';
 import {
   CURRENT_READING_ORDER_SQL, readingRecordOrderKey, storedReadingOrderKey, type CurrentReadingOrderRow
@@ -29,6 +30,11 @@ const STATE_OBJECT_TYPES = new Set<NativeSyncObjectRecord['object_type']>([
   'attachment',
   'external_document',
   'external_folder',
+  'feed_handoff',
+  'feed_item',
+  'feed_item_progress',
+  'feed_item_state',
+  'feed_source',
   'import_source',
   'node_open_state',
   'node_reading_resume',
@@ -149,6 +155,11 @@ async function applySingleSyncObjectInTransaction(
     const merged = await applyReadingResumeRecord(port, record);
     if (merged) await upsertAppliedSyncObjectState(port, merged);
     return merged || options.includeAlreadyApplied ? `node_reading_resume:${record.object_id}` : null;
+  }
+  if (isFeedMergedSyncObjectType(record.object_type)) {
+    const merged = await applyFeedMergedObject(port, record);
+    if (merged) await upsertAppliedSyncObjectState(port, merged);
+    return merged || options.includeAlreadyApplied ? `${record.object_type}:${record.object_id}` : null;
   }
   const combined = await combineMergedSearchAliases(port, record, options);
   if (combined) return combined;

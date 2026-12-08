@@ -1,6 +1,7 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 
 import type { FeedItem, FeedItemFilter, FeedItemSummary, FeedLibraryState } from './feedStore.js';
+import { recordFeedSyncChange } from './feedSyncLocalState.js';
 import { feedTopicNodeIdFor } from './feedTopicId.js';
 
 const SUMMARY_COLUMNS = `i.id, i.source_id, i.url, i.title, i.author, i.site_name, i.published_at, i.summary,
@@ -82,8 +83,9 @@ export function listFeedItems(sqlite: DatabaseMigrationTarget, options: FeedItem
     params.push(options.sourceId);
   }
   if (options.groupName) {
-    where.push('i.source_id IN (SELECT id FROM main.feed_subscriptions WHERE group_name = ?)');
-    params.push(options.groupName);
+    where.push(`i.source_id IN (SELECT id FROM main.feed_subscriptions WHERE group_name = ?
+      UNION SELECT id FROM feed.feed_sources WHERE group_name = ?)`);
+    params.push(options.groupName, options.groupName);
   }
   const query = options.query?.trim().toLowerCase();
   if (query) {
@@ -176,6 +178,7 @@ export function setFeedItemState(sqlite: DatabaseMigrationTarget, input: {
       const row = current.all(itemId)[0] as { value: number } | undefined;
       if ((row?.value ?? 0) === value) continue;
       upsert.run(itemId, value, now);
+      recordFeedSyncChange(sqlite, 'feed_item_state', itemId, now);
       changed.push(itemId);
     }
     return changed;

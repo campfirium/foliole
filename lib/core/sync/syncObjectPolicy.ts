@@ -33,6 +33,13 @@ export const SYNC_OBJECT_POLICIES: readonly SyncObjectPolicy[] = [
   policy('external_document', 'external_document', 'structure', 'workspace', 'lww', ['external_documents'], true),
   { ...policy('external_folder', 'external_folder', 'structure', 'workspace', 'lww', ['external_search_folders'], true),
     ownership: 'device' },
+  // RSS: posts are written only by the fetching computer; read/ignored and progress merge from any device.
+  policy('feed_source', 'feed_source', 'structure', 'workspace', 'lww', ['feed.feed_sources'], true),
+  policy('feed_item', 'feed_item', 'content', 'workspace', 'lww', ['feed.feed_items'], true),
+  policy('feed_item_state', 'feed_item_state', 'reading', 'workspace', 'causal_position', ['feed.feed_item_state'], true),
+  // Moving fetching to another computer: request, reply with the configuration, claim.
+  policy('feed_handoff', 'feed_handoff', 'structure', 'workspace', 'lww', ['feed.feed_handoffs'], true),
+  policy('feed_item_progress', 'feed_item_progress', 'reading', 'workspace', 'causal_position', ['feed.feed_item_progress'], true, 'diagnostic'),
   { ...policy('import_source', 'import_source', 'structure', 'workspace', 'lww', ['import_sources'], true),
     ownership: 'source', ownerVia: 'watched_folder' },
   { ...policy('watched_folder', 'watched_folder', 'structure', 'workspace', 'lww', ['watched_folder_bindings'], true),

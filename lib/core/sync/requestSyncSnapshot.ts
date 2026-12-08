@@ -1,6 +1,6 @@
 import { writeDailyFlowTableSnapshot } from './dailyFlowTableSnapshot.js';
 import type { DbPort } from './dbPort.js';
-import { loadFramedExternalDocumentBody } from './framedSyncExternalDocumentBody.js';
+import { hasInlineTextBody, loadFramedExternalDocumentBody } from './framedSyncExternalDocumentBody.js';
 import { revalidateFramedSyncInventorySource, requiredFramedSyncNodeVersionIds,
   type FramedSyncInventoryDifference } from './framedSyncInventory.js';
 import { readFramedSyncInventoryEntry } from './framedSyncInventoryRead.js';
@@ -71,8 +71,8 @@ export async function writeRequestSyncSnapshot(db: DbPort, difference: FramedSyn
       if (fact.objectType === 'node_text_alternative') {
         await files.writeBody(blob, await loadTopicAlternativeBody(db, fact.globalId, blob));
       } else {
-        if (blob.role !== 5) throw new Error('request_sync_body_role_invalid');
-        await files.writeBody(blob, await loadFramedExternalDocumentBody(db, fact.globalId, blob));
+        if (blob.role !== 5 || !hasInlineTextBody(fact.objectType)) throw new Error('request_sync_body_role_invalid');
+        await files.writeBody(blob, await loadFramedExternalDocumentBody(db, fact.globalId, blob, fact.objectType));
       }
     }
     await files.writeFact(fact);

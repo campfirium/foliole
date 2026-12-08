@@ -29,7 +29,8 @@ export async function appliedStateWorkspaceScope(db: DbPort, fact: CanonicalFact
     return owner?.node_id && owner.node_id !== ROOT_CHILD_ORDER_ID
       ? { kind: 'nodes', nodeIds: [owner.node_id] } : { kind: 'full' };
   }
-  if (['setting', 'external_folder', 'watched_folder', 'foreground_source'].includes(record.object_type)) {
+  if (['setting', 'external_folder', 'watched_folder', 'foreground_source',
+    'feed_source', 'feed_item', 'feed_item_state', 'feed_item_progress', 'feed_handoff'].includes(record.object_type)) {
     return { kind: 'nodes', nodeIds: [] };
   }
   // External documents and session resume can affect nodes outside this object's identity.

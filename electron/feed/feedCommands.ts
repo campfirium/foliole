@@ -1,3 +1,4 @@
+import { saveFeedItemProgress } from '../../lib/core/feed/feedItemProgress.js';
 import {
   countUnreadFeedItems,
   type FeedItemFilter,
@@ -22,6 +23,7 @@ const FEED_COMMANDS = new Set<string>([
   NATIVE_COMMANDS.listFeedItems,
   NATIVE_COMMANDS.listFeedSubscriptions,
   NATIVE_COMMANDS.markFeedItemsRead,
+  NATIVE_COMMANDS.saveFeedItemProgress,
   NATIVE_COMMANDS.saveFeedItemToLibrary,
   NATIVE_COMMANDS.setFeedItemState
 ]);
@@ -68,6 +70,15 @@ export function handleFeedCommand(command: string, args: Record<string, unknown>
         itemIds: asStringArray(args.itemIds, 'itemIds'),
         value: asBoolean(args.value, 'value')
       });
+    }
+    case NATIVE_COMMANDS.saveFeedItemProgress: {
+      const input: { itemId: string; opened?: boolean; scrollRatio?: number } = { itemId: asString(args.itemId, 'itemId') };
+      if (args.opened !== undefined) input.opened = asBoolean(args.opened, 'opened');
+      if (args.scrollRatio !== undefined) {
+        if (typeof args.scrollRatio !== 'number' || !Number.isFinite(args.scrollRatio)) throw new Error('scrollRatio must be a number');
+        input.scrollRatio = args.scrollRatio;
+      }
+      return saveFeedItemProgress(openFeedDatabase(), input);
     }
     case NATIVE_COMMANDS.markFeedItemsRead: {
       const query = parseListQuery(args);

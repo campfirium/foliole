@@ -9,6 +9,7 @@ import {
 import { NUMBERED_MIGRATION_BASE_VERSION } from '../../lib/core/database/numberedMigrations.js';
 import { bindParentOrderWriter } from '../../lib/core/database/parentOrderWriter.js';
 import { initializeWorkspaceSearchSidecar } from '../../lib/core/database/workspaceSearchSidecar.js';
+import { reconcileFeedSyncState } from '../../lib/core/feed/feedSyncReconcile.js';
 import { publishAttachmentLibraryPathSnapshot } from '../attachments/attachmentLibraryPathSnapshot.js';
 import { loadDesktopLibraryWriterBinding } from '../deviceAnchorStore.js';
 import { resolveDesktopHostName } from '../sync/companionLanPayloads.js';
@@ -204,6 +205,8 @@ function initializeDatabaseInternal(reportStage?: DatabaseInitStageReporter, opt
 export function initializeDatabase(reportStage?: DatabaseInitStageReporter, options: { deferSearchIndex?: boolean; recovery?: 'startup' | 'fail'; rebindMemberIdentity?: boolean } = {}) {
   const connection = initializeDatabaseInternal(reportStage, options);
   cleanAbandonedRequestSyncFiles(connection);
+  try { reconcileFeedSyncState(connection.sqlite); }
+  catch (error) { console.error('[feed] could not reconcile Feed sync records', error); }
   notifyDatabaseConnectionReady();
   return connection;
 }

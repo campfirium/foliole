@@ -1,3 +1,4 @@
+import { isFeedSyncObjectType } from '../../lib/core/feed/feedSyncPayloads.js';
 import { readDailyFlow } from '../../lib/core/flow/dailyFlowStorage.js';
 import type { DbPort } from '../../lib/core/sync/dbPort.js';
 import type { RequestSyncDatabaseHost } from '../../lib/core/sync/requestSyncObjectEndpoint.js';
@@ -9,12 +10,25 @@ import { refreshDesktopDailyFlowMembership } from '../database/dailyFlow.js';
 import { materializeDesktopSettingRecord, readDesktopHostName } from '../database/desktopSettingMaterializer.js';
 import { flushDirtyNodeSyncVersions, hasPendingNodeSyncVersions } from '../database/nodeSyncVersions.js';
 import { withRequestSyncReadonlySnapshot } from '../database/requestSyncReadonlySnapshot.js';
+import { scheduleFeedHandoffProcessing } from '../feed/feedRuntime.js';
+import { notifyRuntimeStateChanged } from '../ipc/runtimeStateChangedEvents.js';
 
 import type { RequestDatabaseTiming } from './companionLanRequestTiming.js';
 import { createDesktopRequestSyncFiles } from './desktopRequestSyncFiles.js';
 import { reportDesktopSyncGroupObjectCommitted } from './desktopSyncGroupCursorCommit.js';
 import { notifyDesktopSyncGroupOverviewChanged } from './desktopSyncGroupOverviewNotifier.js';
 import { notifyWorkspaceSyncApplied } from './workspaceSyncAppliedEvents.js';
+
+let feedNotifyTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** A sync round can bring thousands of posts; the Feed view refreshes once after a short quiet spell. */
+function notifyFeedSyncApplied() {
+  if (feedNotifyTimer) return;
+  feedNotifyTimer = setTimeout(() => {
+    feedNotifyTimer = null;
+    notifyRuntimeStateChanged('feed');
+  }, 300);
+}
 
 export function createDesktopRequestSyncDatabaseHost(databasePath: string, sourceSession?: string,
   onInboundCommitted?: () => void, timing?: RequestDatabaseTiming): RequestSyncDatabaseHost {
@@ -40,6 +54,13 @@ export function createDesktopRequestSyncDatabaseHost(databasePath: string, sourc
       return { ...(hostName ? { hostName } : {}), onPayloadAppliedInTransaction: materializeDesktopSettingRecord };
     },
     objectApplied: async object => {
+      if (isFeedSyncObjectType(object.objectType)) {
+        if (object.objectType === 'feed_handoff') scheduleFeedHandoffProcessing();
+        notifyFeedSyncApplied();
+        await reportDesktopSyncGroupObjectCommitted(object);
+        onInboundCommitted?.();
+        return;
+      }
       const resumeChanged = object.objectType === 'node_reading_resume' &&
         (object.workspaceScope.kind === 'full' || object.workspaceScope.nodeIds.includes(object.globalId));
       notifyWorkspaceSyncApplied({

@@ -7,7 +7,7 @@ import type {
   NativeSyncStateObjectRecord
 } from '../../lib/platform/nativeSyncContract.js';
 
-type JsonSyncObjectType = Exclude<NativeSyncObjectType, 'external_document' | 'import_run' | 'node'>;
+type JsonSyncObjectType = Exclude<NativeSyncObjectType, 'external_document' | 'feed_item' | 'import_run' | 'node'>;
 
 interface SyncObjectStateRow extends DatabaseRow {
   content_hash: string;
@@ -19,7 +19,7 @@ interface SyncObjectStateRow extends DatabaseRow {
   updated_at: string;
 }
 
-const JSON_SYNC_EXCLUDED_TYPES = new Set(['external_document', 'node']);
+const JSON_SYNC_EXCLUDED_TYPES = new Set(['external_document', 'feed_item', 'node']);
 
 function readViewStatePayloadJson(driver: DatabaseDriver, objectId: string) {
   const parts = objectId.split(':');
