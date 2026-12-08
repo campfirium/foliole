@@ -182,6 +182,7 @@ export function buildLayoutProps(args: BuildLayoutPropsArgs): WorkspaceLayoutPro
     onSelectTrashNode: args.onSelectTrashNode, onRightSidebarSplitterKeyDown: args.onRightSidebarSplitterKeyDown, onRightSidebarSplitterPointerDown: args.onRightSidebarSplitterPointerDown, onSplitterKeyDown: args.onSplitterKeyDown, onSplitterPointerDown: args.onSplitterPointerDown, onCreateChildNode: args.onCreateChildNode, onOpenNotesView: args.onOpenNotesView, onOpenMoveToNode: args.onOpenMoveToNode, onOpenTrashView: args.onOpenTrashView, onOpenVirtualView: args.onOpenVirtualView, onOpenExternalSelection: args.onOpenExternalSelection, onOpenExternalLibrarySettings: args.onOpenExternalLibrarySettings, onOpenExternalView: args.onOpenExternalView, onChangeExternalFolder: args.onChangeExternalFolder, onRemoveExternalFolder: args.onRemoveExternalFolder, onRescanExternalFolder: args.onRescanExternalFolder, onEnterImmersiveEdit: args.onEnterImmersiveEdit, onEnterImmersiveMode: args.onEnterImmersiveMode, onExitImmersiveMode: args.onExitImmersiveMode, onToggleListVisibility: args.onToggleListVisibility, onToggleBothSidebarVisibility: args.onToggleBothSidebarVisibility,
     onToggleImmersiveMode: args.onToggleImmersiveMode,
     onToggleRightSidebarVisibility: args.onToggleRightSidebarVisibility,
+    onSetListWidth: args.onSetListWidth,
     onOpenImportManagement: args.onOpenImportManagement,
     onCloseImportManagement: args.onCloseImportManagement,
     onRunImportFile: args.onRunImportFile,

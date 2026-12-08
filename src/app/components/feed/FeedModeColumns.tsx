@@ -1,6 +1,7 @@
 import { type ReactNode, useMemo, useState } from 'react';
 
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
+import { loadFeedDualListWidthPreference, saveFeedDualListWidthPreference } from '../../../store/workspaceLayoutPrefs';
 import { WorkspaceCollectionSurface } from '../WorkspaceCollectionSurface';
 
 import { FeedAddSubscriptionPalette } from './FeedAddSubscriptionPalette';
@@ -9,6 +10,8 @@ import { type FeedModeValue, useFeedMode } from './FeedModeContext';
 import { FeedModeDocument } from './FeedModeDocument';
 import { FeedListHeader, FeedTreeHeader } from './FeedModeHeaders';
 import { collectFeedCollapsibleGroupKeys, FeedSubscriptionColumn } from './FeedSubscriptionColumn';
+
+const FEED_DUAL_LIST_WIDTH = { load: loadFeedDualListWidthPreference, save: saveFeedDualListWidthPreference };
 
 /**
  * Shows Feed in one workspace column while Feed is open. The library content stays mounted
@@ -46,6 +49,7 @@ export function FeedListColumns({ feed }: { feed: FeedModeValue }) {
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden text-foreground" data-testid="feed-view">
       <WorkspaceCollectionSurface
+        widthPreference={FEED_DUAL_LIST_WIDTH}
         folderColumn={(
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <FeedTreeHeader

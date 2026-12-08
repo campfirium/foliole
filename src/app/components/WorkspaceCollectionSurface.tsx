@@ -1,19 +1,22 @@
 import type { CSSProperties, ReactNode } from 'react';
 
 import { PanelScaleSurface } from '../../shared/ui';
-import { DUAL_LIST_WIDTH_DEFAULT, useDualListResizer } from '../hooks/useDualListResizer';
+import { DUAL_LIST_WIDTH_DEFAULT, type DualListWidthPreference, useDualListResizer } from '../hooks/useDualListResizer';
 
 import { WorkspaceDualListSplitter } from './WorkspaceDualListSplitter';
 import { useWorkspaceFolderWidthCssVar } from './workspaceFolderWidthCssVar';
 
 export function WorkspaceCollectionSurface({
   contentColumn,
-  folderColumn
+  folderColumn,
+  widthPreference
 }: {
   contentColumn: ReactNode;
   folderColumn: ReactNode;
+  /** Where the folder column's width is kept; the library's own by default. */
+  widthPreference?: DualListWidthPreference;
 }) {
-  const folderListResize = useDualListResizer(DUAL_LIST_WIDTH_DEFAULT);
+  const folderListResize = useDualListResizer(DUAL_LIST_WIDTH_DEFAULT, widthPreference);
   useWorkspaceFolderWidthCssVar(folderListResize.width);
 
   return (

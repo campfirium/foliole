@@ -8,6 +8,7 @@ import { definedProps } from '../../shared/lib/definedProps';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 
 import { FeedModeProvider } from './feed/FeedModeContext';
+import { FeedWorkspaceLayoutSync } from './feed/FeedWorkspaceLayout';
 import { selectImmersiveReadingModeSource } from './immersiveReadingModeSource';
 import { ImmersiveShortcutsOverlay } from './ImmersiveShortcutsOverlay';
 import { ImportSourceWorkspace } from './ImportSourceWorkspace';
@@ -119,7 +120,7 @@ function useWorkspaceRightPanel(layoutChrome: WorkspaceLayoutProps['layoutChrome
 
   useEffect(() => subscribeWorkspaceRightPanelRequests(handleSelectRightPanel), [handleSelectRightPanel]);
 
-  return { activeRightPanelId, handleSelectRightPanel };
+  return { activeRightPanelId, handleSelectRightPanel, setActiveRightPanelId };
 }
 
 function WorkspaceMainContent(props: WorkspaceLayoutProps) {
@@ -127,7 +128,7 @@ function WorkspaceMainContent(props: WorkspaceLayoutProps) {
   const { imports, layoutChrome, navigation, settings, trash } = props;
   const pdfTopBars = usePdfTopBars();
   useWorkspaceShellBridges();
-  const { activeRightPanelId, handleSelectRightPanel } = useWorkspaceRightPanel(layoutChrome);
+  const { activeRightPanelId, handleSelectRightPanel, setActiveRightPanelId } = useWorkspaceRightPanel(layoutChrome);
   const immersiveSource = useMemo(() => selectImmersiveReadingModeSource(props), [props]);
   const immersive = useImmersiveReadingMode(immersiveSource);
   const clipboardImportNotice = useWorkspaceImportNoticeController(imports, navigation);
@@ -152,6 +153,7 @@ function WorkspaceMainContent(props: WorkspaceLayoutProps) {
     <main data-sidebar-tiers={layoutChrome.compactSidebars?.tiered || undefined} data-pdf-top-bars-floating={pdfTopBars.floating} data-pdf-top-bars-visible={pdfTopBars.visible} data-pdf-sidebar-hover={layoutChrome.compactSidebars?.hoverEnabled} aria-label={t('desktop.workspace.main')} data-floating-sidebar={layoutChrome.compactSidebars?.openSide ?? undefined} className="workspace-responsive-shell relative flex h-dvh flex-col overflow-hidden p-0" style={buildWorkspaceGridStyle(layoutChrome)}>
       <PdfWindowChrome isImmersiveMode={layoutChrome.isImmersiveMode} sidebarHoverEnabled={Boolean(layoutChrome.compactSidebars?.hoverEnabled)} leftSidebarVisible={!layoutChrome.isListCollapsed} />
       <FeedModeProvider onOpenNode={handleSelectNode} onOpenSettings={openFeedSettings}>
+        <FeedWorkspaceLayoutSync {...layoutChrome} activeRightPanelId={activeRightPanelId} setActiveRightPanelId={setActiveRightPanelId} />
         <WorkspaceMainChrome
           activeRightPanelId={activeRightPanelId}
           onOpenTrashView={handleOpenTrashView}

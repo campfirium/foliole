@@ -19,14 +19,25 @@ function clampWidth(width: number) {
   return Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, Math.round(width)));
 }
 
-export function useDualListResizer(initialWidth = DUAL_LIST_WIDTH_DEFAULT) {
+export interface DualListWidthPreference {
+  load: (fallback: number) => number;
+  save: (width: number) => void;
+}
+
+const LIBRARY_DUAL_LIST_WIDTH: DualListWidthPreference = {
+  load: loadDualListWidthPreference,
+  save: saveDualListWidthPreference
+};
+
+export function useDualListResizer(initialWidth = DUAL_LIST_WIDTH_DEFAULT, preference = LIBRARY_DUAL_LIST_WIDTH) {
   const [isResizing, setIsResizing] = useState(false);
-  const [width, setWidth] = useState(() => clampWidth(loadDualListWidthPreference(initialWidth)));
+  const [width, setWidth] = useState(() => clampWidth(preference.load(initialWidth)));
   const resizeStartRef = useRef<ResizeStartState | null>(null);
+  const { save } = preference;
 
   useEffect(() => {
-    saveDualListWidthPreference(width);
-  }, [width]);
+    save(width);
+  }, [save, width]);
 
   useEffect(() => {
     if (!isResizing) {

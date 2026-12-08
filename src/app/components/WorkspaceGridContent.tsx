@@ -8,6 +8,7 @@ import {
 import { isEditorInputDiagnosticEnabled } from '../../store/workspaceEditorInputDiagnostics';
 
 import { useExternalSearchPreviewDocument } from './externalSearchPreviewState';
+import { useFeedOutlineDocument } from './feed/FeedWorkspaceLayout';
 import {
   selectWorkspaceTopicEditorFocusRoundTripInput,
   useWorkspaceTopicEditorFocusRoundTrip
@@ -46,6 +47,7 @@ export function WorkspaceGridContent({
   const finishDiagnostic = useWorkspaceGridContentDiagnostic({ documentNodeId, props });
   const listNodesById = useProjectedListNodesById(props.nodeList.nodesById);
   const externalPreviewController = useExternalPreviewController(props);
+  const feedOutlineDocument = useFeedOutlineDocument();
   const focusRoundTrip = useWorkspaceTopicEditorFocusRoundTrip(selectWorkspaceTopicEditorFocusRoundTripInput(props, listNodesById));
   const documentSurfaceProps = useWorkspaceGridDocumentSurfaceProps({
     activeRightPanelId,
@@ -79,7 +81,7 @@ export function WorkspaceGridContent({
           documentNodeId,
           documentSurfaceProps,
           listNodesById,
-          externalOutlineDocument: externalPreviewController.outlineDocument,
+          externalOutlineDocument: feedOutlineDocument ?? externalPreviewController.outlineDocument,
           outlineActivePosition,
           onSelectNode,
           onFocusTopicEditor: focusRoundTrip.focusEditor,

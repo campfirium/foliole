@@ -82,6 +82,27 @@ export function saveDualListWidthPreference(value: number) {
   writeNumberPreference(APP_SETTINGS_STORAGE_KEYS.dualListWidth, value);
 }
 
+/** Feed keeps its own column widths and right sidebar state, apart from the library's. */
+export function loadFeedLayoutPreference(fallback: { listWidth: number }) {
+  return {
+    listWidth: readNumberPreference(APP_SETTINGS_STORAGE_KEYS.feedListWidth, fallback.listWidth),
+    rightSidebarCollapsed: readBooleanPreference(APP_SETTINGS_STORAGE_KEYS.feedRightSidebarCollapsed, true)
+  };
+}
+
+export function saveFeedLayoutPreference(value: { listWidth: number; rightSidebarCollapsed: boolean }) {
+  writeNumberPreference(APP_SETTINGS_STORAGE_KEYS.feedListWidth, value.listWidth);
+  writeBooleanPreference(APP_SETTINGS_STORAGE_KEYS.feedRightSidebarCollapsed, value.rightSidebarCollapsed);
+}
+
+export function loadFeedDualListWidthPreference(fallback: number) {
+  return readNumberPreference(APP_SETTINGS_STORAGE_KEYS.feedDualListWidth, fallback);
+}
+
+export function saveFeedDualListWidthPreference(value: number) {
+  writeNumberPreference(APP_SETTINGS_STORAGE_KEYS.feedDualListWidth, value);
+}
+
 export function loadVirtualSectionHeightPreference(fallback: number) {
   return readNumberPreference(APP_SETTINGS_STORAGE_KEYS.virtualSectionHeight, fallback);
 }

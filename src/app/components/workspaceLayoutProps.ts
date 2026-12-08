@@ -183,6 +183,7 @@ export interface WorkspaceLayoutFieldTypes {
   onToggleListVisibility: () => void;
   onToggleBothSidebarVisibility: () => void;
   onToggleRightSidebarVisibility: () => void;
+  onSetListWidth: (width: number) => void;
   onRunImportFile: (options?: { onImportStarted?: () => void }) => Promise<boolean>;
   onRunImportFolder: () => Promise<boolean>;
   onStartClipboardImport: (detail?: { targetParentNodeId?: string }) => boolean | Promise<boolean>;
