@@ -1,3 +1,5 @@
+import './FeedModeDocument.css';
+
 import { Check } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -147,9 +149,9 @@ function FeedDocumentHeader(props: FeedModeDocumentProps) {
   );
 }
 
-/** Title, then a quiet line with source, author, date and reading time, then the post. */
+/** Title, then a quiet line (styled by FeedModeDocument.css) with source, author, date and reading time, then the post. */
 export function formatFeedModeMarkdown(item: FeedItemWithLibraryMatch, meta: string) {
-  return meta ? `# ${item.title}\n\n*${meta}*\n\n${item.content}` : `# ${item.title}\n\n${item.content}`;
+  return meta ? `# ${item.title}\n\n${meta}\n\n${item.content}` : `# ${item.title}\n\n${item.content}`;
 }
 
 /** One post in the document column, under the frame's own document header. */

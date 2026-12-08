@@ -1,0 +1,11 @@
+/*
+ * The line under a Feed post's title (source, author, date) is the third line of the reader text.
+ * Only while the title line is rendered as the first line does this match; scrolled away, CodeMirror
+ * puts a gap element first and nothing else in the post is restyled.
+ */
+[data-feed-article] .cm-content > .cm-line:first-child + .cm-line + .cm-line {
+  color: rgb(var(--role-ink-rgb) / 0.55);
+  font-size: calc(var(--navigation-title-font-size) - 1px);
+  font-style: normal;
+  line-height: var(--navigation-title-line-height);
+}

@@ -68,6 +68,7 @@ function renderFeedTreeRow(args: FeedTreeRowArgs, rowSpacing: number) {
   return (
     <NodeTreeRow
       depth={args.depth}
+      descendantCount={args.count}
       hasChildren={Boolean(args.onToggle)}
       isActive={args.active}
       isCollapsed={Boolean(args.collapsed)}
@@ -81,12 +82,7 @@ function renderFeedTreeRow(args: FeedTreeRowArgs, rowSpacing: number) {
       rowSpacing={rowSpacing}
       showIcon={false}
       showLeafChevronPlaceholder={false}
-      trailingLabelContent={(
-        <span className="inline-flex items-center gap-1.5">
-          {args.problem ? <AlertCircle aria-label={args.problem} className="shrink-0 text-destructive" size={13} strokeWidth={1.8} /> : null}
-          {args.count > 0 ? <span className="text-ui-xs tabular-nums text-foreground/45">{args.count}</span> : null}
-        </span>
-      )}
+      {...(args.problem ? { trailingLabelContent: <AlertCircle aria-label={args.problem} className="shrink-0 text-destructive" size={13} strokeWidth={1.8} /> } : {})}
     />
   );
 }

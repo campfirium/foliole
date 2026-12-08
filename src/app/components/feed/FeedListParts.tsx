@@ -23,7 +23,7 @@ function FeedPostThumbnail({ imageUrl }: { imageUrl: string | null }) {
     <img
       alt=""
       aria-hidden="true"
-      className="mt-4 size-11 shrink-0 rounded-md border border-foreground/[0.06] object-cover"
+      className="mt-0.5 size-11 shrink-0 rounded-md border border-foreground/[0.06] object-cover"
       decoding="async"
       loading="lazy"
       onError={() => setFailed(true)}
@@ -32,46 +32,46 @@ function FeedPostThumbnail({ imageUrl }: { imageUrl: string | null }) {
   );
 }
 
-function FeedPostRow({ active, item, onSelect }: {
+const POST_TITLE_CLASS_NAME = '[font-size:var(--navigation-title-font-size)] [line-height:var(--navigation-title-line-height)]';
+const POST_META_CLASS_NAME = '[font-size:var(--navigation-meta-font-size)] [line-height:var(--navigation-meta-line-height)]';
+
+function FeedPostRow({ active, item, onSelect, showSource }: {
   active: boolean;
   item: FeedItemSummary;
   onSelect: (itemId: string) => void;
+  showSource: boolean;
 }) {
   const summary = item.summary ? projectMarkdownDisplayText(item.summary).trim() : '';
   const dateLabel = feedListDateLabel(item);
   const unread = !item.isRead;
   return (
     <li
-      className="relative list-none [&+li]:before:pointer-events-none [&+li]:before:absolute [&+li]:before:inset-x-2.5 [&+li]:before:top-0 [&+li]:before:h-px [&+li]:before:bg-foreground/[0.06] [&[data-active=true]]:before:opacity-0 [&[data-active=true]+li]:before:opacity-0 hover:before:opacity-0 hover:[&+li]:before:opacity-0"
+      className="relative list-none [&+li]:before:pointer-events-none [&+li]:before:absolute [&+li]:before:inset-x-3 [&+li]:before:top-0 [&+li]:before:h-px [&+li]:before:bg-[var(--app-divider-subtle)] [&[data-active=true]]:before:opacity-0 [&[data-active=true]+li]:before:opacity-0 hover:before:opacity-0 hover:[&+li]:before:opacity-0"
       data-active={active ? 'true' : undefined}
       data-feed-read={item.isRead ? 'true' : 'false'}
     >
       <button
         aria-current={active ? 'true' : undefined}
-        className={`flex w-full items-start gap-2.5 rounded-[7px] px-2.5 py-2.5 text-left transition-colors ${
-          active ? 'bg-foreground/[0.08]' : 'hover:bg-foreground/[0.04]'
+        className={`flex w-full items-start gap-2.5 rounded-[7px] px-3 py-3 text-left transition-colors ${
+          active ? 'bg-[rgb(var(--role-ink-rgb)/0.08)]' : 'hover:bg-[var(--app-control-bg-hover-color)]'
         }`}
         data-testid={`feed-post-row-${item.id}`}
         onClick={() => onSelect(item.id)}
         type="button"
       >
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <div className="flex items-center gap-1.5 text-ui-xs leading-4 text-foreground/45">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <span className={`line-clamp-2 font-medium ${POST_TITLE_CLASS_NAME} ${unread || active ? 'text-foreground' : 'text-foreground/75'}`}>
+            {item.title}
+          </span>
+          {summary ? <span className={`line-clamp-2 text-foreground/60 ${POST_META_CLASS_NAME}`}>{summary}</span> : null}
+          <div className={`flex items-center gap-1.5 text-foreground/48 ${POST_META_CLASS_NAME}`}>
             {unread ? <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[var(--role-accent)]" data-testid="feed-unread-dot" /> : null}
-            {item.siteName ? (
-              <span className={`min-w-0 truncate ${unread ? 'text-foreground/60' : 'text-foreground/45'}`}>{item.siteName}</span>
-            ) : null}
+            {showSource && item.siteName ? <span className="min-w-0 truncate">{item.siteName}</span> : null}
             {item.libraryState === 'saved' ? (
               <Bookmark aria-hidden="true" className="shrink-0 fill-current text-[var(--role-accent)]" size={11} strokeWidth={1.8} />
             ) : null}
             {dateLabel ? <span className="ml-auto shrink-0 tabular-nums">{dateLabel}</span> : null}
           </div>
-          <span className={`line-clamp-2 text-[13.5px] leading-[1.42] ${unread ? 'font-medium text-foreground' : 'font-normal text-foreground/60'}`}>
-            {item.title}
-          </span>
-          {summary ? (
-            <span className="line-clamp-2 text-ui-xs leading-[1.48] text-foreground/45">{summary}</span>
-          ) : null}
         </div>
         <FeedPostThumbnail imageUrl={item.imageUrl} />
       </button>
@@ -79,11 +79,12 @@ function FeedPostRow({ active, item, onSelect }: {
   );
 }
 
-/** Adaptive compact Feed post list: natural row height, unread/read contrast, saved indicator and quiet scrollbars. */
-export function FeedItemList({ activeId, items, onSelect }: {
+/** Feed post list: title first, then the opening, then source and date; a single subscription leaves out its own name. */
+export function FeedItemList({ activeId, items, onSelect, showSource = true }: {
   activeId: string | null;
   items: FeedItemSummary[];
   onSelect: (itemId: string) => void;
+  showSource?: boolean;
 }) {
   const { t } = useLocalization();
   return (
@@ -91,7 +92,7 @@ export function FeedItemList({ activeId, items, onSelect }: {
       <section aria-label={t('desktop.feed.title')} className="flex w-full flex-1 flex-col">
         <ul className="m-0 p-0">
           {items.map((item) => (
-            <FeedPostRow active={item.id === activeId} item={item} key={item.id} onSelect={onSelect} />
+            <FeedPostRow active={item.id === activeId} item={item} key={item.id} onSelect={onSelect} showSource={showSource} />
           ))}
         </ul>
         {items.length === 0 ? <p className="px-3 pt-4 text-ui-sm text-foreground/50" role="status">{t('desktop.feed.empty')}</p> : null}
