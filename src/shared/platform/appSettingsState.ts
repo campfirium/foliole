@@ -40,7 +40,7 @@ export function saveRuntimeAppSettingsState(settings: Record<string, string>) {
   return saveRuntimeSettings({ settings });
 }
 
-/** The PDF reader's per-document preferences; the web Demo has no native settings store, so it keeps them in the browser. */
+/** The PDF reader's settings; the web Demo has no native settings store, so it keeps them in the browser. */
 export async function loadRuntimePdfDocumentSettings(): Promise<Record<string, string> | null> {
   if (getDemoRuntimeState().isDemo) return readDemoPdfPreferences();
   return loadRuntimeAppSettingsState();
@@ -49,6 +49,12 @@ export async function loadRuntimePdfDocumentSettings(): Promise<Record<string, s
 export function saveRuntimePdfDocumentPreference(pdfPreference: PdfDocumentPreference) {
   if (getDemoRuntimeState().isDemo) return Promise.resolve(writeDemoPdfPreference(pdfPreference));
   return saveRuntimeSettings({ pdfPreference });
+}
+
+/** Reader-wide PDF settings such as automatic width expansion, kept beside the per-document preferences in the Demo. */
+export function saveRuntimePdfReaderSettings(settings: Record<string, string>) {
+  if (getDemoRuntimeState().isDemo) return Promise.resolve(writeDemoPdfPreferences({ ...readDemoPdfPreferences(), ...settings }));
+  return saveRuntimeAppSettingsState(settings);
 }
 
 function readDemoPdfPreferences(): Record<string, string> {
@@ -72,11 +78,12 @@ function writeDemoPdfPreference(pdfPreference: PdfDocumentPreference) {
     records = {};
   }
   records[pdfPreference.fingerprint] = pdfPreference.kind === 'topBars' ? pdfPreference.enabled : pdfPreference.view;
+  return writeDemoPdfPreferences({ ...settings, [key]: JSON.stringify(records) });
+}
+
+function writeDemoPdfPreferences(settings: Record<string, string>) {
   try {
-    globalThis.localStorage?.setItem(
-      DEMO_PDF_PREFERENCES_STORAGE_KEY,
-      JSON.stringify({ ...settings, [key]: JSON.stringify(records) })
-    );
+    globalThis.localStorage?.setItem(DEMO_PDF_PREFERENCES_STORAGE_KEY, JSON.stringify(settings));
     return true;
   } catch {
     return false;

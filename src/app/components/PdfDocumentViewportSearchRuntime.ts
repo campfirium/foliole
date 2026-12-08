@@ -2,6 +2,7 @@ import { useEffect, useState, type MutableRefObject } from 'react';
 
 import { definedProps } from '../../shared/lib/definedProps';
 import { searchRuntimePdfDocument, type RuntimePdfDocumentSearchMatch } from '../../shared/platform/desktop/pdfDocumentSearchRuntimeRepository';
+import { getDemoRuntimeState } from '../../shared/platform/runtime/demoRuntime';
 
 import { usePdfSearchEffect, type PdfSearchDebugInfo, type PdfSearchRequest, type PdfSearchStatus, type PdfSearchTarget, type PdfSearchVisualHighlight } from './PdfDocumentSearch';
 import type { PdfPageElementsRef } from './PdfDocumentViewportParts';
@@ -62,9 +63,11 @@ function usePdfDocumentSearchMatches(
     matches: RuntimePdfDocumentSearchMatch[];
   } | null>(null);
 
+  // The Demo searches the PDF in the browser instead of a native text index, so it never waits for indexing.
+  const searchable = pdfIndexStatus === 'ready' || getDemoRuntimeState().isDemo;
   useEffect(() => {
     setResult(null);
-    if (!nodeId || !query.trim() || pdfIndexStatus !== 'ready') return;
+    if (!nodeId || !query.trim() || !searchable) return;
     let disposed = false;
     void searchRuntimePdfDocument(nodeId, query).then((response) => {
       if (!disposed && response?.status === 'ready') {
@@ -74,9 +77,9 @@ function usePdfDocumentSearchMatches(
     return () => {
       disposed = true;
     };
-  }, [nodeId, pdfIndexStatus, query]);
+  }, [nodeId, searchable, query]);
 
-  return pdfIndexStatus === 'ready' && result?.nodeId === nodeId && result.query === query
+  return searchable && result?.nodeId === nodeId && result.query === query
     ? result.matches
     : NO_MATCHES;
 }

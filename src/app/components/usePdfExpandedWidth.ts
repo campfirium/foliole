@@ -2,7 +2,7 @@ import { useContext, useEffect, useLayoutEffect, useState } from 'react';
 
 import { PDF_ZOOM_STEP } from '../../features/pdf/model/pdfSystemStateUtils';
 import { APP_SETTINGS_STORAGE_KEYS } from '../../shared/config/appSettings';
-import { loadRuntimeAppSettingsState, saveRuntimeAppSettingsState } from '../../shared/platform/appSettingsState';
+import { loadRuntimePdfDocumentSettings, saveRuntimePdfReaderSettings } from '../../shared/platform/appSettingsState';
 
 import { PDF_VIEWPORT_INLINE_PADDING } from './PdfDocumentViewportSizing';
 import { PdfExpandedWidthContext } from './pdfExpandedWidthContext';
@@ -67,14 +67,14 @@ function usePdfExpandedWidthPreference(available: boolean) {
   useEffect(() => {
     if (!available) return;
     let active = true;
-    void loadRuntimeAppSettingsState().then(settings => {
+    void loadRuntimePdfDocumentSettings().then(settings => {
       if (active) setExpanded(settings?.[key] === 'true');
     });
     return () => { active = false; };
   }, [available, key]);
   const save = async (enabled: boolean, onSaved: () => void) => {
     setBusy(true);
-    const saved = await saveRuntimeAppSettingsState({ [key]: String(enabled) });
+    const saved = await saveRuntimePdfReaderSettings({ [key]: String(enabled) });
     setBusy(false);
     setSaveFailed(!saved);
     if (!saved) return;

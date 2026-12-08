@@ -1,5 +1,6 @@
 import { NATIVE_COMMANDS } from '../../../../lib/platform/nativeCommands';
 import type { NativePdfDocumentSearchResult } from '../../../../lib/platform/nativePdfDocumentSearchContract';
+import { getDemoRuntimeState } from '../runtime/demoRuntime';
 import { getRuntimeInvoke } from '../runtimeInvoke';
 
 export interface RuntimePdfDocumentSearchMatch {
@@ -41,6 +42,7 @@ export function toRuntimePdfDocumentSearchResult(value: unknown): RuntimePdfDocu
 }
 
 export async function searchRuntimePdfDocument(nodeId: string, query: string) {
+  if (getDemoRuntimeState().isDemo) return (await import('../demoPdfDocumentSearch')).searchDemoPdfDocument(nodeId, query);
   const invoke = getRuntimeInvoke();
   if (!invoke) return null;
   return toRuntimePdfDocumentSearchResult(await invoke(NATIVE_COMMANDS.searchPdfDocument, { node_id: nodeId, query }));

@@ -57,7 +57,7 @@ it('round-trips the full-text search index strategy through the platform bridge'
   });
 });
 
-it('keeps web Demo PDF document preferences in browser storage under the Demo prefix', async () => {
+it('keeps web Demo PDF document preferences and reader settings in browser storage under the Demo prefix', async () => {
   vi.resetModules();
   vi.doMock('./runtime/demoRuntime', () => ({ getDemoRuntimeState: () => ({ isDemo: true }) }));
   try {
@@ -70,6 +70,10 @@ it('keeps web Demo PDF document preferences in browser storage under the Demo pr
     const settings = await demo.loadRuntimePdfDocumentSettings();
     expect(JSON.parse(settings?.['foliole-pdf-top-bars-preferences'] ?? 'null')).toEqual({ fp: false });
     expect(JSON.parse(settings?.['foliole-pdf-document-views'] ?? 'null')).toEqual({ fp: view });
+    await expect(demo.saveRuntimePdfReaderSettings({ 'foliole-pdf-auto-expand-width': 'true' })).resolves.toBe(true);
+    const withReaderSetting = await demo.loadRuntimePdfDocumentSettings();
+    expect(withReaderSetting?.['foliole-pdf-auto-expand-width']).toBe('true');
+    expect(JSON.parse(withReaderSetting?.['foliole-pdf-top-bars-preferences'] ?? 'null')).toEqual({ fp: false });
     expect(Object.keys(window.localStorage).every((key) => key.startsWith('foliole-demo-'))).toBe(true);
   } finally {
     window.localStorage.clear();
