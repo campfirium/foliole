@@ -12,8 +12,12 @@ describe('Demo Pack contract', () => {
     expect(Object.keys(GENERATED_DEMO_PACKS).sort()).toEqual([
       'de', 'en', 'es', 'fr', 'hi', 'it', 'ja', 'ko', 'pl', 'pt', 'ru', 'zh-hans', 'zh-hant'
     ]);
-    expect(Object.values(GENERATED_DEMO_PACKS).every((pack) => (
-      pack.topics.length === 9 && pack.source.warnings.length === 0
+    // reading-rich-content is translated for en and zh-hans only until T959-1-2; the rest fall back to en.
+    const pendingTranslation = new Set(['reading-rich-content']);
+    expect(Object.entries(GENERATED_DEMO_PACKS).every(([locale, pack]) => (
+      pack.topics.length === 10 && pack.source.warnings.every((warning) => (
+        locale !== 'en' && locale !== 'zh-hans' && pendingTranslation.has(warning.replace('fallback-en: ', ''))
+      ))
     ))).toBe(true);
   });
 
