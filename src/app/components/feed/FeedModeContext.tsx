@@ -1,4 +1,4 @@
-import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode, type RefObject } from 'react';
+import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 
 import type { FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFeedContract';
 import type { EditorAdapter } from '../../../features/editor/adapters/EditorAdapter';
@@ -21,8 +21,9 @@ export interface FeedModeValue {
   managing: boolean;
   model: FeedViewModel;
   readerRef: MutableRefObject<EditorAdapter | null>;
-  searchRef: RefObject<HTMLInputElement | null>;
+  searchOpen: boolean;
   setManaging: (managing: boolean) => void;
+  setSearchOpen: (open: boolean) => void;
 }
 
 const FeedModeContext = createContext<FeedModeValue | null>(null);
@@ -61,7 +62,7 @@ const FeedModeState = memo(function FeedModeState({ onOpenNode, onValue }: {
   const model = useFeedViewModel(t);
   const commands = useFeedArticleCommands(t, onOpenNode);
   const current = useFeedArticle(model.currentId);
-  const searchRef = useRef<HTMLInputElement>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
   const readerRef = useRef<EditorAdapter | null>(null);
   const [managing, setManaging] = useState(false);
   useFeedSelectionAnnotation({
@@ -70,11 +71,11 @@ const FeedModeState = memo(function FeedModeState({ onOpenNode, onValue }: {
     onFailed: (error) => showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) })),
     onOpenNode
   });
-  useFeedModeShortcuts(model, commands, current, searchRef, !managing);
+  useFeedModeShortcuts(model, commands, current, setSearchOpen, !managing);
   const value = useMemo<FeedModeValue>(
-    () => ({ commands, current, managing, model, readerRef, searchRef, setManaging }),
+    () => ({ commands, current, managing, model, readerRef, searchOpen, setManaging, setSearchOpen }),
     // `model` is a fresh object each render; depend on its fields so the value changes only with them.
-    [commands, current, managing, ...Object.values(model)]
+    [commands, current, managing, searchOpen, ...Object.values(model)]
   );
   useLayoutEffect(() => {
     onValue(value);
@@ -87,13 +88,13 @@ function useFeedModeShortcuts(
   model: FeedViewModel,
   commands: FeedArticleCommands,
   current: FeedItemWithLibraryMatch | null,
-  searchRef: RefObject<HTMLInputElement | null>,
+  setSearchOpen: (open: boolean) => void,
   enabled: boolean
 ) {
   useEffect(() => {
     if (!enabled) return;
     const onKeyDown = (event: KeyboardEvent) => handleFeedViewShortcut(event, {
-      focusSearch: () => searchRef.current?.focus(),
+      focusSearch: () => setSearchOpen(true),
       ignore: () => void model.ignoreCurrent(),
       markAllRead: () => void model.markAllRead(),
       next: () => model.step(1),
@@ -104,5 +105,5 @@ function useFeedModeShortcuts(
     });
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [commands, current, enabled, model, searchRef]);
+  }, [commands, current, enabled, model, setSearchOpen]);
 }

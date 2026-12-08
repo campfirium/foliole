@@ -1,14 +1,13 @@
-import { CheckCheck } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
-import { AppIconButton, AppInput } from '../../../shared/ui';
 import { WorkspaceCollectionSurface } from '../WorkspaceCollectionSurface';
 
 import { FeedArticleReader } from './FeedArticleReader';
-import { FeedFilterControl, FeedItemList } from './FeedListParts';
+import { FeedItemList } from './FeedListParts';
 import { FeedManagementPanel } from './FeedManagementPanel';
 import { type FeedModeValue, useFeedMode } from './FeedModeContext';
+import { FeedListHeader, FeedTreeHeader } from './FeedModeHeaders';
 import { FeedSubscriptionColumn } from './FeedSubscriptionColumn';
 
 /**
@@ -31,42 +30,31 @@ export function FeedModeSwap({ children, layer }: { children: ReactNode; layer: 
   );
 }
 
-/** Folder column: the Feed tree. List column: the posts. */
+/** Folder column: the Feed tree. List column: the posts. Each under the frame's own header row. */
 export function FeedListColumns({ feed }: { feed: FeedModeValue }) {
+  const [adding, setAdding] = useState(false);
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden text-foreground" data-testid="feed-view">
       <WorkspaceCollectionSurface
-        folderColumn={<FeedSubscriptionColumn managing={feed.managing} model={feed.model} onManagingChange={feed.setManaging} />}
-        contentColumn={<FeedPostColumn feed={feed} />}
+        folderColumn={(
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <FeedTreeHeader feed={feed} onAdd={() => setAdding(true)} />
+            <FeedSubscriptionColumn
+              adding={adding}
+              managing={feed.managing}
+              model={feed.model}
+              onAddingChange={setAdding}
+              onManagingChange={feed.setManaging}
+            />
+          </div>
+        )}
+        contentColumn={(
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <FeedListHeader feed={feed} />
+            <FeedItemList activeId={feed.model.currentId} items={feed.model.items} onSelect={feed.model.select} />
+          </div>
+        )}
       />
-    </div>
-  );
-}
-
-function FeedPostColumn({ feed }: { feed: FeedModeValue }) {
-  const { t } = useLocalization();
-  const { model } = feed;
-  return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <div className="flex flex-col gap-2 px-3 pb-2 pt-2">
-        <div className="flex items-center gap-1">
-          <AppInput
-            aria-label={t('desktop.feed.search')}
-            className="flex-1"
-            onChange={(event) => model.setQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') event.currentTarget.blur();
-            }}
-            placeholder={t('desktop.feed.search')}
-            ref={feed.searchRef}
-            type="search"
-            value={model.query}
-          />
-          <AppIconButton icon={<CheckCheck aria-hidden="true" size={15} strokeWidth={1.8} />} label={t('desktop.feed.markAllRead')} onClick={() => void model.markAllRead()} />
-        </div>
-        <FeedFilterControl onChange={model.setFilter} value={model.filter} />
-      </div>
-      <FeedItemList activeId={model.currentId} items={model.items} onSelect={model.select} />
     </div>
   );
 }

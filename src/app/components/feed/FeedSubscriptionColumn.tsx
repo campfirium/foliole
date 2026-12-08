@@ -1,10 +1,9 @@
-import { ChevronDown, ChevronRight, Plus, RefreshCw, Rss, Settings2 } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { type ReactNode, useMemo, useState } from 'react';
 
 import type { FeedRemoteSource } from '../../../../lib/core/feed/feedRemoteSources';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
-import { AppIconButton } from '../../../shared/ui';
 
 import { FeedAddSubscriptionForm, FeedSourceButton } from './FeedListParts';
 import { feedGapShortText } from './feedManagementModel';
@@ -40,14 +39,15 @@ export function feedFetcherLabel(t: Translate, device: string | null) {
 }
 
 /** The Feed view's left column: all posts, groups and subscriptions with unread counts. */
-export function FeedSubscriptionColumn({ managing, model, onManagingChange }: {
+export function FeedSubscriptionColumn({ adding, managing, model, onAddingChange, onManagingChange }: {
+  adding: boolean;
   managing: boolean;
+  onAddingChange: (adding: boolean) => void;
   model: FeedViewModel;
   onManagingChange: (managing: boolean) => void;
 }) {
   const { t } = useLocalization();
   const counts = useFeedUnreadCounts();
-  const [adding, setAdding] = useState(false);
   const { groups, ungrouped } = useMemo(() => groupFeedSubscriptions(model.subscriptions), [model.subscriptions]);
   const selectSource = (id: string | null) => { model.setSourceId(id); onManagingChange(false); };
   const sourceButton = (source: FeedSubscription) => (
@@ -63,8 +63,7 @@ export function FeedSubscriptionColumn({ managing, model, onManagingChange }: {
   );
   return (
     <nav aria-label={t('desktop.feed.subscriptions')} className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <FeedColumnHeader busy={model.busy} managing={managing} onAdd={() => setAdding((value) => !value)} onManagingChange={onManagingChange} onRefresh={() => void model.refresh()} />
-      {adding ? <FeedAddSubscriptionForm busy={model.busy} onSubmit={async (url, allow) => { if (await model.addSubscription(url, allow)) setAdding(false); }} /> : null}
+      {adding ? <FeedAddSubscriptionForm busy={model.busy} onSubmit={async (url, allow) => { if (await model.addSubscription(url, allow)) onAddingChange(false); }} /> : null}
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3" data-testid="feed-subscription-column">
         <FeedSourceButton
           active={!managing && model.sourceId === null && model.groupName === null}
@@ -125,25 +124,6 @@ function FeedRemoteSourceList({ activeId, counts, onSelect, sources }: {
         />
       ))}
     </div>
-  );
-}
-
-function FeedColumnHeader({ busy, managing, onAdd, onManagingChange, onRefresh }: {
-  busy: boolean;
-  managing: boolean;
-  onAdd: () => void;
-  onManagingChange: (managing: boolean) => void;
-  onRefresh: () => void;
-}) {
-  const { t } = useLocalization();
-  return (
-    <header className="flex min-h-[var(--workspace-top-toolbar-height)] items-center gap-1 px-3">
-      <Rss aria-hidden="true" className="text-foreground/60" size={15} strokeWidth={1.8} />
-      <h2 className="flex-1 text-ui-md font-medium">{t('desktop.feed.title')}</h2>
-      <AppIconButton icon={<Plus aria-hidden="true" size={15} strokeWidth={1.8} />} label={t('desktop.feed.add')} onClick={onAdd} />
-      <AppIconButton disabled={busy} icon={<RefreshCw aria-hidden="true" size={15} strokeWidth={1.8} />} label={t('desktop.feed.refresh')} onClick={onRefresh} />
-      <AppIconButton aria-pressed={managing} icon={<Settings2 aria-hidden="true" size={15} strokeWidth={1.8} />} label={t('desktop.feed.manage')} onClick={() => onManagingChange(!managing)} />
-    </header>
   );
 }
 

@@ -51,7 +51,10 @@ function useFeedItemList() {
   const [groupName, setGroupNameState] = useState<string | null>(null);
   const [filter, setFilterState] = useState<FeedItemFilter>('unread');
   const [query, setQuery] = useState('');
-  const [items, setItems] = useState<FeedItemSummary[]>([]);
+  const [fetchedItems, setItems] = useState<FeedItemSummary[]>([]);
+  // Posts arrive newest first; oldest first is the same list reversed, and J/K walk it as shown.
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+  const items = useMemo(() => sortDirection === 'asc' ? [...fetchedItems].reverse() : fetchedItems, [fetchedItems, sortDirection]);
   // Posts opened under the current scope and filter stay listed until either changes.
   const [keepIds, setKeepIds] = useState<string[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -96,7 +99,8 @@ function useFeedItemList() {
   }, [currentIndex, items, select]);
 
   return {
-    currentId, currentIndex, filter, groupName, items, query, select, setFilter, setGroupName, setKeepIds, setQuery, setSourceId, sourceId, step
+    currentId, currentIndex, filter, groupName, items, query, select, setFilter, setGroupName, setKeepIds, setQuery, setSortDirection, setSourceId,
+    sortDirection, sourceId, step
   };
 }
 
@@ -170,7 +174,7 @@ export function useFeedViewModel(t: Translate) {
   return {
     currentId: list.currentId, filter: list.filter, groupName: list.groupName, items: list.items, query: list.query, select: list.select,
     setFilter: list.setFilter, setGroupName: list.setGroupName, setQuery: list.setQuery, setSourceId: list.setSourceId,
-    sourceId: list.sourceId, step: list.step,
+    setSortDirection: list.setSortDirection, sortDirection: list.sortDirection, sourceId: list.sourceId, step: list.step,
     ...actions, ...tasks, remoteSources, subscriptions
   };
 }

@@ -1,25 +1,11 @@
 import { AlertCircle, Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
-import type { FeedItemFilter, FeedItemSummary } from '../../../../lib/core/feed/feedStore';
+import type { FeedItemSummary } from '../../../../lib/core/feed/feedStore';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
-import { AppIconButton, AppInput, SettingsSegmentedControl } from '../../../shared/ui';
+import { AppIconButton, AppInput } from '../../../shared/ui';
 
 import { formatFeedDate } from './FeedArticleReader';
-
-const FILTERS: FeedItemFilter[] = ['unread', 'all', 'saved', 'ignored'];
-
-export function FeedFilterControl({ onChange, value }: { onChange: (value: FeedItemFilter) => void; value: FeedItemFilter }) {
-  const { t } = useLocalization();
-  return (
-    <SettingsSegmentedControl
-      ariaLabel={t('desktop.feed.filter.label')}
-      onChange={(next) => onChange(next as FeedItemFilter)}
-      options={FILTERS.map((filter) => ({ label: t(`desktop.feed.filter.${filter}`), value: filter }))}
-      value={value}
-    />
-  );
-}
 
 /** `error`: the subscription's last fetch failed; it is marked and the reason shows on hover. */
 export function FeedSourceButton({ active, count, error = null, label, note, onClick, warning }: {
