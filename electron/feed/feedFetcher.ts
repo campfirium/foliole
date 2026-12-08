@@ -1,5 +1,5 @@
 import type { DatabaseMigrationTarget } from '../../lib/core/database/migrationTypes.js';
-import { detectFeedGap, recordFeedGap } from '../../lib/core/feed/feedGaps.js';
+import { detectFeedGap, earliestFeedItemDate, hasKnownFeedItem, recordFeedGap } from '../../lib/core/feed/feedGaps.js';
 import { isFeedSubscriptionBackingOff } from '../../lib/core/feed/feedSchedule.js';
 import { ensureFeedSidecar } from '../../lib/core/feed/feedSidecarSchema.js';
 import {
@@ -14,6 +14,7 @@ import {
 } from '../../lib/core/feed/feedStore.js';
 import type { FeedResponseInput, FeedResponseResult } from '../../lib/core/feed/processFeedResponse.js';
 
+import { createFeedBackfillBudget, pageBackForGap, type FeedBackfillBudget } from './feedGapBackfill.js';
 import { FeedHttpError, requestFeed, type FeedFetch, type FeedHttpResult } from './feedHttp.js';
 
 export const FEED_REFRESH_INTERVAL_MS = 30 * 60 * 1000;
@@ -26,6 +27,8 @@ export interface FeedFetcherDeps {
   /** Runs a short database step while holding the library connection. */
   withDatabase: <T>(run: (sqlite: DatabaseMigrationTarget) => T) => Promise<T>;
   sidecarPath: () => string;
+  /** Waits between older pages read to close a gap; tests pass a quicker one. */
+  sleep?: (ms: number) => Promise<void>;
   /** New posts were stored for a subscription, newest first. */
   onInserted?: (sourceId: string, itemIds: string[]) => void;
 }
@@ -156,8 +159,42 @@ async function fetchSubscription(deps: FeedFetcherDeps, subscription: FeedSubscr
   return { kind: 'fetched' as const, feed: parsed, response };
 }
 
+type FetchedFeed = Extract<Awaited<ReturnType<typeof fetchSubscription>>, { kind: 'fetched' }>;
+
+/**
+ * A fetch that skipped past posts reads older pages until it meets a known
+ * post again. Judged against the posts known before this fetch, so before
+ * anything of it is stored.
+ */
+async function closeFeedGap(deps: FeedFetcherDeps, subscription: FeedSubscription, outcome: FetchedFeed, budget: FeedBackfillBudget) {
+  const sourceId = subscription.id;
+  const direct = outcome.feed.items;
+  const found = await deps.withDatabase((sqlite) => {
+    ensureFeedSidecar(sqlite, deps.sidecarPath());
+    return detectFeedGap(sqlite, sourceId, direct, FEED_FETCH_ITEM_LIMIT);
+  });
+  if (!found) return null;
+  // Only too many new posts: keeping all of them closes it.
+  if (found.reachesKnown) return { gap: found, items: direct, joined: true, recovered: 0 };
+  const older = await pageBackForGap(deps, {
+    allowPrivateNetwork: subscription.allowPrivateNetwork,
+    budget,
+    feedUrl: subscription.feedUrl,
+    finalUrl: outcome.response.finalUrl,
+    isKnown: (items) => deps.withDatabase((sqlite) => hasKnownFeedItem(sqlite, sourceId, items)),
+    pagination: outcome.feed.pagination
+  });
+  const directKeys = new Set(direct.map((item) => item.dedupKey));
+  const recovered = new Set(older.items.filter((item) => !directKeys.has(item.dedupKey)).map((item) => item.dedupKey)).size;
+  return { gap: found, items: [...direct, ...older.items], joined: older.joined, recovered };
+}
+
 /** Fetches one subscription and stores any new posts. Failures are recorded, not thrown. */
-export async function refreshFeedSubscription(deps: FeedFetcherDeps, sourceId: string): Promise<FeedRefreshResult> {
+export async function refreshFeedSubscription(
+  deps: FeedFetcherDeps,
+  sourceId: string,
+  budget: FeedBackfillBudget = createFeedBackfillBudget()
+): Promise<FeedRefreshResult> {
   const subscription = await deps.withDatabase((sqlite) => getFeedSubscription(sqlite, sourceId));
   if (!subscription) throw new FeedSubscriptionError('Subscription not found.');
   const now = (deps.now ?? Date.now)();
@@ -168,6 +205,7 @@ export async function refreshFeedSubscription(deps: FeedFetcherDeps, sourceId: s
     const message = error instanceof FeedHttpError || error instanceof Error ? error.message : String(error);
     outcome = { kind: 'failed', message, retryAfterMs: null };
   }
+  const gap = outcome.kind === 'fetched' ? await closeFeedGap(deps, subscription, outcome, budget) : null;
   return deps.withDatabase((sqlite) => {
     if (outcome.kind === 'failed') {
       recordFeedFetchOutcome(sqlite, sourceId, {
@@ -182,12 +220,16 @@ export async function refreshFeedSubscription(deps: FeedFetcherDeps, sourceId: s
       return { error: null, inserted: 0, sourceId };
     }
     ensureFeedSidecar(sqlite, deps.sidecarPath());
-    // Judged against the posts known before this fetch, so before storing it.
-    const gap = detectFeedGap(sqlite, sourceId, outcome.feed.items, FEED_FETCH_ITEM_LIMIT);
+    // Across a gap every post read is kept, so none is set aside as seen and lost.
+    const items = gap?.items ?? outcome.feed.items;
     const inserted = ingestFeedItems(sqlite, {
-      firstFetch: false, items: outcome.feed.items, now: iso(now), siteName: subscription.title, sourceId
+      firstFetch: false, items, ...(gap ? { limit: items.length } : {}), now: iso(now), siteName: subscription.title, sourceId
     });
-    if (gap) recordFeedGap(sqlite, { ...gap, now: iso(now), sourceId });
+    if (gap && !gap.joined) {
+      recordFeedGap(sqlite, {
+        gapFrom: gap.gap.gapFrom, gapTo: earliestFeedItemDate(items), now: iso(now), recoveredCount: gap.recovered, sourceId
+      });
+    }
     recordFeedFetchOutcome(sqlite, sourceId, {
       at: iso(now), error: null, etag: outcome.response.etag, lastModified: outcome.response.lastModified,
       nextFetchAt, siteUrl: outcome.feed.siteUrl
@@ -209,9 +251,10 @@ export async function refreshAllFeedSubscriptions(deps: FeedFetcherDeps) {
 /** Refreshes the given subscriptions in turn; ones removed meanwhile are skipped. */
 export async function refreshFeedSubscriptions(deps: FeedFetcherDeps, sourceIds: string[]) {
   const results: FeedRefreshResult[] = [];
+  const budget = createFeedBackfillBudget();
   for (const sourceId of sourceIds) {
     try {
-      results.push(await refreshFeedSubscription(deps, sourceId));
+      results.push(await refreshFeedSubscription(deps, sourceId, budget));
     } catch (error) {
       if (!(error instanceof FeedSubscriptionError)) throw error;
     }

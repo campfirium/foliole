@@ -42,6 +42,11 @@ export interface FeedGapCandidate {
   gapTo: string | null;
 }
 
+export interface DetectedFeedGap extends FeedGapCandidate {
+  /** Only more new posts than one fetch keeps: the far end is still a known post. */
+  reachesKnown: boolean;
+}
+
 /**
  * The post a fetch reaches furthest back with: the last one in feed order,
  * read newest first. Feeds listed oldest first (most dated neighbours rise)
@@ -68,7 +73,7 @@ function oldestFeedItem(items: NormalizedFeedItem[]) {
  * than one fetch keeps (`limit`) also counts: the overflow is dropped. A
  * single-post feed cannot tell. Requires the feed sidecar.
  */
-export function detectFeedGap(sqlite: DatabaseMigrationTarget, sourceId: string, items: NormalizedFeedItem[], limit?: number): FeedGapCandidate | null {
+export function detectFeedGap(sqlite: DatabaseMigrationTarget, sourceId: string, items: NormalizedFeedItem[], limit?: number): DetectedFeedGap | null {
   const unique = [...new Map(items.map((item) => [item.dedupKey, item])).values()];
   if (unique.length < 2) return null;
   const known = sqlite.prepare('SELECT 1 FROM feed.feed_item_dedup WHERE source_id = ? LIMIT 1').all(sourceId).length > 0;
@@ -76,14 +81,25 @@ export function detectFeedGap(sqlite: DatabaseMigrationTarget, sourceId: string,
   const seen = sqlite.prepare('SELECT 1 FROM feed.feed_item_dedup WHERE source_id = ? AND dedup_key = ?');
   const isKnown = (item: NormalizedFeedItem) => seen.all(sourceId, item.dedupKey).length > 0;
   const overflow = limit !== undefined && unique.filter((item) => !isKnown(item)).length > limit;
-  if (!overflow && isKnown(oldestFeedItem(unique))) return null;
+  const reachesKnown = isKnown(oldestFeedItem(unique));
+  if (!overflow && reachesKnown) return null;
   const newestKnown = sqlite.prepare('SELECT MAX(published_at) AS at FROM feed.feed_items WHERE source_id = ?')
     .all(sourceId)[0] as { at: string | null } | undefined;
-  const dated = unique.map((item) => item.publishedAt).filter((at): at is string => !!at).sort();
-  return { gapFrom: newestKnown?.at ?? null, gapTo: dated[0] ?? null };
+  return { gapFrom: newestKnown?.at ?? null, gapTo: earliestFeedItemDate(unique), reachesKnown };
 }
 
-/** Records a gap that paging back did not close. */
+/** The earliest publication date among posts, when any is dated. */
+export function earliestFeedItemDate(items: NormalizedFeedItem[]) {
+  return items.map((item) => item.publishedAt).filter((at): at is string => !!at).sort()[0] ?? null;
+}
+
+/** Whether any of these posts was stored or seen for the subscription before. Requires the feed sidecar. */
+export function hasKnownFeedItem(sqlite: DatabaseMigrationTarget, sourceId: string, items: NormalizedFeedItem[]) {
+  const seen = sqlite.prepare('SELECT 1 FROM feed.feed_item_dedup WHERE source_id = ? AND dedup_key = ?');
+  return items.some((item) => seen.all(sourceId, item.dedupKey).length > 0);
+}
+
+/** Records a gap that paging back did not close; `recoveredCount` posts were still brought back. */
 export function recordFeedGap(sqlite: DatabaseMigrationTarget, input: FeedGapCandidate & {
   now: string;
   recoveredCount?: number;

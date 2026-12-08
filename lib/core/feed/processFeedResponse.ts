@@ -7,13 +7,31 @@ export interface FeedResponseInput {
   url: string;
 }
 
+/**
+ * How to reach a feed's older posts: a link to follow page by page, or the
+ * WordPress `paged` parameter on the subscription address.
+ */
+export type FeedPagination = { kind: 'link'; url: string } | { kind: 'wordpress' };
+
 export type FeedResponseResult =
-  | { items: NormalizedFeedItem[]; kind: 'feed'; siteUrl: string | null; title: string }
+  | { items: NormalizedFeedItem[]; kind: 'feed'; pagination?: FeedPagination | null; siteUrl: string | null; title: string }
   | { candidates: string[]; kind: 'page' };
 
 function looksLikeHtml(text: string, contentType: string | null) {
   if (/text\/html|application\/xhtml/i.test(contentType ?? '')) return !/^\s*<\?xml|<(rss|feed|rdf:rdf)\b/i.test(text.slice(0, 2000));
   return /^\s*(<!doctype html|<html\b)/i.test(text);
+}
+
+function feedPagination(nextPageUrl: string | null, generator: string | null, url: string): FeedPagination | null {
+  if (nextPageUrl) {
+    try {
+      const resolved = new URL(nextPageUrl, url);
+      if (/^https?:$/.test(resolved.protocol)) return { kind: 'link', url: resolved.toString() };
+    } catch {
+      // An unreadable link reads as none.
+    }
+  }
+  return /wordpress\.org/i.test(generator ?? '') ? { kind: 'wordpress' } : null;
 }
 
 /** Decodes, parses and sanitizes one feed response; runs off the main thread. */
@@ -26,6 +44,7 @@ export function processFeedResponse(input: FeedResponseInput): FeedResponseResul
   return {
     items: feed.items.flatMap((item) => normalizeFeedItem(item, input.url) ?? []),
     kind: 'feed',
+    pagination: feedPagination(feed.nextPageUrl ?? null, feed.generator ?? null, input.url),
     siteUrl: feed.siteUrl,
     title: feed.title
   };

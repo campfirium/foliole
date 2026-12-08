@@ -30,6 +30,10 @@ export interface ParsedFeed {
   title: string;
   siteUrl: string | null;
   items: ParsedFeedItem[];
+  /** Older posts: Atom / RSS `<link rel="next">` or RFC 5005 `prev-archive`, as written. */
+  nextPageUrl?: string | null;
+  /** The software that wrote the feed, as it names itself. */
+  generator?: string | null;
 }
 
 export class FeedParseError extends Error {}
@@ -132,6 +136,22 @@ function parseAtomEntry(source: string, entry: FeedXmlElement): ParsedFeedItem {
   };
 }
 
+/** The older-posts link of a feed (`atom:link` inside an RSS channel). */
+function olderPageLink(element: FeedXmlElement) {
+  const links = [...feedXmlChildren(element, 'link'), ...feedXmlChildren(element, 'atom:link')];
+  for (const rel of ['next', 'prev-archive']) {
+    const href = links.find((link) => link.attributes.rel === rel && link.attributes.href)?.attributes.href;
+    if (href) return href;
+  }
+  return null;
+}
+
+function generatorName(element: FeedXmlElement) {
+  const generator = feedXmlChild(element, 'generator');
+  if (!generator) return null;
+  return nonEmpty(`${feedXmlText(generator)} ${generator.attributes.uri ?? ''}`);
+}
+
 function parseXmlFeed(source: string): ParsedFeed {
   const document = parseFeedXml(source);
   const root = document.children[0];
@@ -141,7 +161,9 @@ function parseXmlFeed(source: string): ParsedFeed {
       format: 'atom',
       title: plainTitle(feedXmlText(feedXmlChild(root, 'title'))),
       siteUrl: atomLink(root),
-      items: feedXmlChildren(root, 'entry').map((entry) => parseAtomEntry(source, entry))
+      items: feedXmlChildren(root, 'entry').map((entry) => parseAtomEntry(source, entry)),
+      nextPageUrl: olderPageLink(root),
+      generator: generatorName(root)
     };
   }
   if (root.name === 'rss') {
@@ -151,7 +173,9 @@ function parseXmlFeed(source: string): ParsedFeed {
       format: 'rss',
       title: plainTitle(feedXmlText(feedXmlChild(channel, 'title'))),
       siteUrl: nonEmpty(feedXmlText(feedXmlChild(channel, 'link'))),
-      items: feedXmlChildren(channel, 'item').map(parseRssItem)
+      items: feedXmlChildren(channel, 'item').map(parseRssItem),
+      nextPageUrl: olderPageLink(channel),
+      generator: generatorName(channel)
     };
   }
   if (root.name === 'rdf:rdf') {

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { decodeFeedBytes, feedItemDedupKey, normalizeFeedItem, normalizeFeedLink } from './normalizeFeedItem.js';
 import { discoverFeedLinks, FeedParseError, parseFeed } from './parseFeed.js';
+import { processFeedResponse } from './processFeedResponse.js';
 import { feedHtmlToMarkdown, sanitizeFeedUrl } from './sanitizeFeedHtml.js';
 
 const RSS = `<?xml version="1.0" encoding="UTF-8"?>
@@ -208,5 +209,26 @@ describe('feed decoding and discovery', () => {
       'https://example.com/feed.atom',
       'https://example.com/rss?a=1&b=2'
     ]);
+  });
+});
+
+describe('older pages', () => {
+  const read = (xml: string, url = 'https://example.com/feed/') =>
+    processFeedResponse({ bytes: new TextEncoder().encode(xml), contentType: 'application/xml', url });
+
+  it('follows an Atom next or prev-archive link, resolved against the feed address', () => {
+    const atom = (link: string) => `<feed xmlns="http://www.w3.org/2005/Atom"><title>A</title>${link}</feed>`;
+    expect(read(atom('<link rel="next" href="?page=2"/>'))).toMatchObject({ pagination: { kind: 'link', url: 'https://example.com/feed/?page=2' } });
+    expect(read(atom('<link rel="prev-archive" href="https://example.com/archive/1"/>')))
+      .toMatchObject({ pagination: { kind: 'link', url: 'https://example.com/archive/1' } });
+    expect(read(atom('<link rel="alternate" href="https://example.com/"/>'))).toMatchObject({ pagination: null });
+  });
+
+  it('reads atom:link inside an RSS channel, and pages WordPress feeds without one', () => {
+    const rss = (inner: string) => `<rss version="2.0"><channel><title>R</title>${inner}</channel></rss>`;
+    expect(read(rss('<atom:link rel="next" href="https://example.com/feed/?page=2"/>')))
+      .toMatchObject({ pagination: { kind: 'link', url: 'https://example.com/feed/?page=2' } });
+    expect(read(rss('<generator>https://wordpress.org/?v=6.7.1</generator>'))).toMatchObject({ pagination: { kind: 'wordpress' } });
+    expect(read(rss('<generator>Hugo</generator>'))).toMatchObject({ pagination: null });
   });
 });

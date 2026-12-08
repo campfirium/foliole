@@ -76,8 +76,8 @@ it('keeps only the newest 20 posts of a new subscription and never revives older
 });
 
 it('dedups within a subscription only, and within one batch', () => {
-  const a = insertFeedSubscription(sqlite, { feedUrl: 'https://a.example/feed', siteUrl: null, title: 'A' });
-  const b = insertFeedSubscription(sqlite, { feedUrl: 'https://b.example/feed', siteUrl: null, title: 'B' });
+  const a = insertFeedSubscription(sqlite, { feedUrl: 'https://a.example/feed', now: '2026-01-01T00:00:00.000Z', siteUrl: null, title: 'A' });
+  const b = insertFeedSubscription(sqlite, { feedUrl: 'https://b.example/feed', now: '2026-01-01T00:00:01.000Z', siteUrl: null, title: 'B' });
   expect(ingestFeedItems(sqlite, { firstFetch: false, items: [item(1), item(1)], siteName: null, sourceId: a.id })).toHaveLength(1);
   expect(ingestFeedItems(sqlite, { firstFetch: false, items: [item(1)], siteName: null, sourceId: b.id })).toHaveLength(1);
   expect(listFeedSubscriptions(sqlite).map((source) => source.title)).toEqual(['A', 'B']);
