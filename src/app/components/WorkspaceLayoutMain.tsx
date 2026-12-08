@@ -7,6 +7,7 @@ import { ReviewCalendarDialog } from '../../features/review/components/ReviewCal
 import { definedProps } from '../../shared/lib/definedProps';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 
+import { FeedModeProvider } from './feed/FeedModeContext';
 import { selectImmersiveReadingModeSource } from './immersiveReadingModeSource';
 import { ImmersiveShortcutsOverlay } from './ImmersiveShortcutsOverlay';
 import { ImportSourceWorkspace } from './ImportSourceWorkspace';
@@ -147,16 +148,18 @@ function WorkspaceMainContent(props: WorkspaceLayoutProps) {
   return (
     <main data-sidebar-tiers={layoutChrome.compactSidebars?.tiered || undefined} data-pdf-top-bars-floating={pdfTopBars.floating} data-pdf-top-bars-visible={pdfTopBars.visible} data-pdf-sidebar-hover={layoutChrome.compactSidebars?.hoverEnabled} aria-label={t('desktop.workspace.main')} data-floating-sidebar={layoutChrome.compactSidebars?.openSide ?? undefined} className="workspace-responsive-shell relative flex h-dvh flex-col overflow-hidden p-0" style={buildWorkspaceGridStyle(layoutChrome)}>
       <PdfWindowChrome isImmersiveMode={layoutChrome.isImmersiveMode} sidebarHoverEnabled={Boolean(layoutChrome.compactSidebars?.hoverEnabled)} leftSidebarVisible={!layoutChrome.isListCollapsed} />
-      <WorkspaceMainChrome
-        activeRightPanelId={activeRightPanelId}
-        onOpenTrashView={handleOpenTrashView}
-        onSelectRightPanel={handleSelectRightPanel}
-        documentNodeId={trash.isViewingTrashNode ? trash.selectedTrashNodeId : navigation.activeNodeId}
-        onSelectNode={handleSelectNode}
-        immersive={immersive}
-        gridProps={gridProps}
-        titleBarProps={props}
-      />
+      <FeedModeProvider onOpenNode={handleSelectNode}>
+        <WorkspaceMainChrome
+          activeRightPanelId={activeRightPanelId}
+          onOpenTrashView={handleOpenTrashView}
+          onSelectRightPanel={handleSelectRightPanel}
+          documentNodeId={trash.isViewingTrashNode ? trash.selectedTrashNodeId : navigation.activeNodeId}
+          onSelectNode={handleSelectNode}
+          immersive={immersive}
+          gridProps={gridProps}
+          titleBarProps={props}
+        />
+      </FeedModeProvider>
       {props.overlay}
       {renderWorkspaceActivityNotice(clipboardImportNotice)}
       <WorkspaceDemoImport />

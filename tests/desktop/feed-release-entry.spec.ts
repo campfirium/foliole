@@ -60,7 +60,8 @@ test('release builds show the Feed entry, subscribe and read a post', async ({ d
 
     await expect(feedView.getByText('Release Feed Site').first()).toBeVisible({ timeout: 15_000 });
     await feedView.getByText('Rivers carry the reading').first().click();
-    await expect(feedView.getByTestId('feed-article-reader').getByText('Release builds now read subscriptions about rivers and deltas.')).toBeVisible();
+    // The reader sits in the document column, beside the Feed list columns.
+    await expect(desktopWindow.getByTestId('feed-article-reader').getByText('Release builds now read subscriptions about rivers and deltas.')).toBeVisible();
 
     await testInfo.attach('feed-release-entry', {
       body: await desktopWindow.screenshot({ path: '.tmp/artifacts/T962-0-8/feed-release-entry.png' }),

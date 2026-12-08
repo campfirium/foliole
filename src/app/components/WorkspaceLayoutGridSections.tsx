@@ -15,6 +15,8 @@ import type {
 import { DiveTargetExpiredNotice, useDiveCheckpointTargetRefresh } from './DiveCheckpointTarget';
 import { DiveFlowCheckpointContext } from './diveFlowActionContext';
 import type { ExternalLibrarySelection } from './externalLibraryBrowseModel';
+import { FeedDocumentColumn, FeedListColumns, FeedModeSwap } from './feed/FeedModeColumns';
+import type { FeedModeValue } from './feed/FeedModeContext';
 import { useDiveCheckpointTitle } from './WorkspaceDiveFlowChoice';
 import { WorkspaceDocumentSurface } from './WorkspaceDocumentSurface';
 import type { WorkspaceDocumentSurfaceProps } from './workspaceDocumentSurfaceProps';
@@ -95,12 +97,14 @@ export const WorkspaceListArea = memo(function WorkspaceListArea(props: Workspac
   });
 
   return (
-    <div className="workspace-region-main-folder flex min-h-0 flex-1 flex-col overflow-hidden text-foreground" data-undo-history-owner="workspace">
-      {renderWorkspaceListBody({
-        ...props,
-        shouldShowEmptyState,
-        ...definedProps({ isWorkspaceHydrated: props.isWorkspaceHydrated })
-      })}
+    <div className="workspace-region-main-folder relative flex min-h-0 flex-1 flex-col overflow-hidden text-foreground" data-undo-history-owner="workspace">
+      <FeedModeSwap layer={renderFeedListColumns}>
+        {renderWorkspaceListBody({
+          ...props,
+          shouldShowEmptyState,
+          ...definedProps({ isWorkspaceHydrated: props.isWorkspaceHydrated })
+        })}
+      </FeedModeSwap>
     </div>
   );
 }, areWorkspaceListAreaPropsEqual);
@@ -157,6 +161,9 @@ function renderWorkspaceListBody(
   );
 }
 
+const renderFeedListColumns = (feed: FeedModeValue) => <FeedListColumns feed={feed} />;
+const renderFeedDocumentColumn = (feed: FeedModeValue) => <FeedDocumentColumn feed={feed} />;
+
 export const WorkspaceDocumentArea = memo(function WorkspaceDocumentArea({
   documentSurfaceProps,
   studySessionCompleteSummaryProps
@@ -169,7 +176,8 @@ export const WorkspaceDocumentArea = memo(function WorkspaceDocumentArea({
   const checkpoint = useContext(DiveFlowCheckpointContext);
   useDiveCheckpointTargetRefresh(checkpoint);
   return (
-    <section data-workspace-document-focus-target tabIndex={-1} aria-label={t('desktop.workspace.documentAndReviewArea')} className="row-start-1 flex min-h-0 min-w-0 flex-1 flex-col gap-0" data-undo-history-owner="content">
+    <section data-workspace-document-focus-target tabIndex={-1} aria-label={t('desktop.workspace.documentAndReviewArea')} className="relative row-start-1 flex min-h-0 min-w-0 flex-1 flex-col gap-0" data-undo-history-owner="content">
+      <FeedModeSwap layer={renderFeedDocumentColumn}>
       {diveTitle !== undefined && checkpoint ? (
         <StudySessionCompleteSummary title={diveTitle} completedAt={null} sessionStartedAt={null}
           createdItemCount={0} createdTopicCount={0} reviewSessionMode={checkpoint.dive.mode} {...checkpoint.totals}
@@ -179,6 +187,7 @@ export const WorkspaceDocumentArea = memo(function WorkspaceDocumentArea({
       ) : (
         <WorkspaceDocumentSurface {...documentSurfaceProps} />
       )}
+      </FeedModeSwap>
     </section>
   );
 });

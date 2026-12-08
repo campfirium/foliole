@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, Plus, RefreshCw, Rss, Settings2, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, Plus, RefreshCw, Rss, Settings2 } from 'lucide-react';
 import { type ReactNode, useMemo, useState } from 'react';
 
 import type { FeedRemoteSource } from '../../../../lib/core/feed/feedRemoteSources';
@@ -8,7 +8,7 @@ import { AppIconButton } from '../../../shared/ui';
 
 import { FeedAddSubscriptionForm, FeedSourceButton } from './FeedListParts';
 import { feedGapShortText } from './feedManagementModel';
-import { closeFeedView, sumFeedUnreadCounts, useFeedUnreadCounts } from './feedViewStore';
+import { sumFeedUnreadCounts, useFeedUnreadCounts } from './feedViewStore';
 import type { useFeedViewModel } from './useFeedViewModel';
 
 type FeedViewModel = ReturnType<typeof useFeedViewModel>;
@@ -62,7 +62,7 @@ export function FeedSubscriptionColumn({ managing, model, onManagingChange }: {
     />
   );
   return (
-    <nav aria-label={t('desktop.feed.subscriptions')} className="flex min-h-0 flex-col border-r border-foreground/[0.06]">
+    <nav aria-label={t('desktop.feed.subscriptions')} className="flex min-h-0 min-w-0 flex-1 flex-col">
       <FeedColumnHeader busy={model.busy} managing={managing} onAdd={() => setAdding((value) => !value)} onManagingChange={onManagingChange} onRefresh={() => void model.refresh()} />
       {adding ? <FeedAddSubscriptionForm busy={model.busy} onSubmit={async (url, allow) => { if (await model.addSubscription(url, allow)) setAdding(false); }} /> : null}
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3" data-testid="feed-subscription-column">
@@ -143,7 +143,6 @@ function FeedColumnHeader({ busy, managing, onAdd, onManagingChange, onRefresh }
       <AppIconButton icon={<Plus aria-hidden="true" size={15} strokeWidth={1.8} />} label={t('desktop.feed.add')} onClick={onAdd} />
       <AppIconButton disabled={busy} icon={<RefreshCw aria-hidden="true" size={15} strokeWidth={1.8} />} label={t('desktop.feed.refresh')} onClick={onRefresh} />
       <AppIconButton aria-pressed={managing} icon={<Settings2 aria-hidden="true" size={15} strokeWidth={1.8} />} label={t('desktop.feed.manage')} onClick={() => onManagingChange(!managing)} />
-      <AppIconButton icon={<X aria-hidden="true" size={15} strokeWidth={1.8} />} label={t('desktop.feed.close')} onClick={closeFeedView} />
     </header>
   );
 }

@@ -15,6 +15,7 @@ import { useDemoRuntimeState } from '../../shared/platform/runtime/demoRuntime';
 import { setWhitelistedLocalStorageItem } from '../../shared/platform/storage';
 import { AppToolbar, ToolbarActionGroup } from '../../shared/ui';
 
+import { closeFeedView } from './feed/feedViewStore';
 import { requestClipboardImport, requestFileImport } from './importActivityRequests';
 import { WorkspaceDemoRailBottomActions } from './WorkspaceDemoRailBottomActions';
 import { WorkspaceDemoReadwiseRailAction } from './WorkspaceDemoReadwiseRailAction';
@@ -74,6 +75,8 @@ function useWorkspaceRailToolbarState({
   const bottomItems = getWorkspaceRailSectionItems(rail.items, 'bottom').filter(isVisibleDemoRailItem);
 
   function runRailCommand(commandId: string) {
+    // Any other rail item leaves Feed; the library underneath was never unmounted.
+    if (commandId !== APP_COMMAND_IDS.toggleFeedView && commandId !== APP_COMMAND_IDS.toggleBaseColorMode) closeFeedView();
     if (commandId === APP_COMMAND_IDS.importSingleFile) {
       if (isDemo) {
         requestFileImport();
