@@ -149,6 +149,7 @@ const RUNTIME_MIRRORED_APP_SETTING_NAMES = [
   'feedListWidth',
   'feedDualListWidth',
   'feedRightSidebarCollapsed',
+  'feedViewState',
   'workspaceDiveSectionTitle',
   'virtualSectionHeight',
   'externalSectionHeight',

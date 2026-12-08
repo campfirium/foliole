@@ -1,0 +1,56 @@
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { beforeEach, expect, it, vi } from 'vitest';
+
+import { APP_SETTINGS_STORAGE_KEYS } from '../../../shared/config/appSettings';
+
+import { useFeedViewModel } from './useFeedViewModel';
+
+const listItems = vi.fn<(args: Record<string, unknown>) => Promise<never[]>>(async () => []);
+
+vi.mock('../../../shared/platform/desktop/feedRepository', () => ({
+  getFeedRepository: () => ({
+    listItems,
+    listRemoteSources: async () => [],
+    listSubscriptions: async () => []
+  })
+}));
+
+const t = ((key: string) => key) as Parameters<typeof useFeedViewModel>[0];
+
+beforeEach(() => {
+  window.localStorage.removeItem(APP_SETTINGS_STORAGE_KEYS.feedViewState);
+  listItems.mockClear();
+});
+
+it('reopens Feed on the scope, filter, order and post it was left on', async () => {
+  const first = renderHook(() => useFeedViewModel(t, { remember: true }));
+  expect(first.result.current.filter).toBe('unread');
+  act(() => first.result.current.setFilter('all'));
+  act(() => first.result.current.setSourceId('source-1'));
+  act(() => first.result.current.setSortDirection('asc'));
+  act(() => first.result.current.select('item-9'));
+  first.unmount();
+
+  listItems.mockClear();
+  const second = renderHook(() => useFeedViewModel(t, { remember: true }));
+  expect(second.result.current.filter).toBe('all');
+  expect(second.result.current.sourceId).toBe('source-1');
+  expect(second.result.current.sortDirection).toBe('asc');
+  expect(second.result.current.currentId).toBe('item-9');
+  // The reopened post stays listed even if it was read since.
+  await waitFor(() => expect(listItems).toHaveBeenCalledWith(expect.objectContaining({ keepIds: ['item-9'], sourceId: 'source-1' })));
+});
+
+it('leaves the remembered view alone when a surface does not remember', () => {
+  const remembered = renderHook(() => useFeedViewModel(t, { remember: true }));
+  act(() => remembered.result.current.setFilter('saved'));
+  remembered.unmount();
+
+  const other = renderHook(() => useFeedViewModel(t));
+  expect(other.result.current.filter).toBe('unread');
+  act(() => other.result.current.setFilter('all'));
+  other.unmount();
+
+  const again = renderHook(() => useFeedViewModel(t, { remember: true }));
+  expect(again.result.current.filter).toBe('saved');
+});

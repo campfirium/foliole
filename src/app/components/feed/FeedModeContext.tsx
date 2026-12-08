@@ -67,7 +67,7 @@ const FeedModeState = memo(function FeedModeState({ onOpenNode, onValue, openSet
   openSettings: () => void;
 }) {
   const { t } = useLocalization();
-  const model = useFeedViewModel(t);
+  const model = useFeedViewModel(t, { remember: true });
   const commands = useFeedArticleCommands(t, onOpenNode);
   const current = useFeedArticle(model.currentId);
   const [searchOpen, setSearchOpen] = useState(false);

@@ -7,6 +7,7 @@ import { getFeedRepository } from '../../../shared/platform/desktop/feedReposito
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
 import { errorMessage } from './feedArticleActions';
+import { DEFAULT_FEED_VIEW_MEMORY, loadFeedViewMemory, saveFeedViewMemory } from './feedViewMemory';
 import { notifyFeedDataChanged, useFeedDataRevision } from './feedViewStore';
 
 /** Subscriptions, reloaded whenever Feed data changes. */
@@ -45,19 +46,24 @@ function scopeArgs({ groupName, query, sourceId }: { groupName: string | null; q
   return { ...(query.trim() ? { query } : {}), ...(sourceId ? { sourceId } : {}), ...(groupName ? { groupName } : {}) };
 }
 
-function useFeedItemList() {
+function useFeedItemList(remember: boolean) {
   const revision = useFeedDataRevision();
-  const [sourceId, setSourceIdState] = useState<string | null>(null);
-  const [groupName, setGroupNameState] = useState<string | null>(null);
-  const [filter, setFilterState] = useState<FeedItemFilter>('unread');
+  const [initial] = useState(() => remember ? loadFeedViewMemory() : DEFAULT_FEED_VIEW_MEMORY);
+  const [sourceId, setSourceIdState] = useState<string | null>(initial.sourceId);
+  const [groupName, setGroupNameState] = useState<string | null>(initial.groupName);
+  const [filter, setFilterState] = useState<FeedItemFilter>(initial.filter);
   const [query, setQuery] = useState('');
   const [fetchedItems, setItems] = useState<FeedItemSummary[]>([]);
   // Posts arrive newest first; oldest first is the same list reversed, and J/K walk it as shown.
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>(initial.sortDirection);
   const items = useMemo(() => sortDirection === 'asc' ? [...fetchedItems].reverse() : fetchedItems, [fetchedItems, sortDirection]);
   // Posts opened under the current scope and filter stay listed until either changes.
-  const [keepIds, setKeepIds] = useState<string[]>([]);
-  const [currentId, setCurrentId] = useState<string | null>(null);
+  const [keepIds, setKeepIds] = useState<string[]>(initial.currentId ? [initial.currentId] : []);
+  const [currentId, setCurrentId] = useState<string | null>(initial.currentId);
+
+  useEffect(() => {
+    if (remember) saveFeedViewMemory({ currentId, filter, groupName, sortDirection, sourceId });
+  }, [currentId, filter, groupName, remember, sortDirection, sourceId]);
 
   useEffect(() => {
     let active = true;
@@ -164,11 +170,14 @@ function useFeedTasks(t: Translate, setSourceId: (sourceId: string | null) => vo
   return { addSubscription, busy, refresh };
 }
 
-/** Posts, filters and list navigation of the Feed view. */
-export function useFeedViewModel(t: Translate) {
+/**
+ * Posts, filters and list navigation of the Feed view.
+ * With `remember`, the scope, filter, order and open post survive closing Feed and restarting the app.
+ */
+export function useFeedViewModel(t: Translate, { remember = false }: { remember?: boolean } = {}) {
   const subscriptions = useFeedSubscriptions();
   const remoteSources = useFeedRemoteSources();
-  const list = useFeedItemList();
+  const list = useFeedItemList(remember);
   const actions = useFeedListActions(list, t);
   const tasks = useFeedTasks(t, list.setSourceId);
   return {
