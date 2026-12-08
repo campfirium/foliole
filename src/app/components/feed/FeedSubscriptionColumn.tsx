@@ -1,11 +1,14 @@
-import { ChevronDown, ChevronRight } from 'lucide-react';
-import { type ReactNode, useMemo, useState } from 'react';
+import { AlertCircle } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 import type { FeedRemoteSource } from '../../../../lib/core/feed/feedRemoteSources';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
+import { getNodeListRowSpacing } from '../../../features/nodes/components/nodeListRowSpacingSettings';
+import { getNodeListScrollContainerClassName } from '../../../features/nodes/components/nodeListTreeContentLayout';
+import { NodeTreeRow } from '../../../features/nodes/components/NodeTreeRow';
 import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
 
-import { FeedAddSubscriptionForm, FeedSourceButton } from './FeedListParts';
+import { FeedAddSubscriptionForm } from './FeedListParts';
 import { feedGapShortText } from './feedManagementModel';
 import { sumFeedUnreadCounts, useFeedUnreadCounts } from './feedViewStore';
 import type { useFeedViewModel } from './useFeedViewModel';
@@ -38,123 +41,131 @@ export function feedFetcherLabel(t: Translate, device: string | null) {
   return device ? t('desktop.feed.fetchedBy', { device }) : t('desktop.feed.fetchedByUnknown');
 }
 
-/** The Feed view's left column: all posts, groups and subscriptions with unread counts. */
+interface FeedTreeRowArgs {
+  active: boolean;
+  collapsed?: boolean;
+  count: number;
+  depth: number;
+  id: string;
+  label: string;
+  note?: string;
+  onSelect: () => void;
+  onToggle?: () => void;
+  problem?: string | null;
+}
+
+function renderFeedTreeRow(args: FeedTreeRowArgs, rowSpacing: number) {
+  const tooltip = args.problem ?? args.note;
+  return (
+    <NodeTreeRow
+      depth={args.depth}
+      hasChildren={Boolean(args.onToggle)}
+      isActive={args.active}
+      isCollapsed={Boolean(args.collapsed)}
+      isSelected={args.active}
+      key={args.id}
+      label={args.label}
+      {...(tooltip ? { labelTooltipText: tooltip } : {})}
+      nodeId={args.id}
+      onSelect={args.onSelect}
+      onToggleCollapse={args.onToggle ?? (() => undefined)}
+      rowSpacing={rowSpacing}
+      showIcon={false}
+      showLeafChevronPlaceholder={false}
+      trailingLabelContent={(
+        <span className="inline-flex items-center gap-1.5">
+          {args.problem ? <AlertCircle aria-label={args.problem} className="shrink-0 text-destructive" size={13} strokeWidth={1.8} /> : null}
+          {args.count > 0 ? <span className="text-ui-xs tabular-nums text-foreground/45">{args.count}</span> : null}
+        </span>
+      )}
+    />
+  );
+}
+
+function useFeedTreeRows(model: FeedViewModel, managing: boolean, selectSource: (id: string | null) => void, selectGroup: (name: string) => void) {
+  const { t } = useLocalization();
+  const counts = useFeedUnreadCounts();
+  const rowSpacing = getNodeListRowSpacing();
+  const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<string>>(new Set());
+  const { groups, ungrouped } = useMemo(() => groupFeedSubscriptions(model.subscriptions), [model.subscriptions]);
+  const toggleGroup = (name: string) => setCollapsedGroups((previous) => {
+    const next = new Set(previous);
+    if (next.has(name)) next.delete(name); else next.add(name);
+    return next;
+  });
+  const row = (args: FeedTreeRowArgs) => renderFeedTreeRow(args, rowSpacing);
+  const sourceRow = (source: FeedSubscription, depth: number) => row({
+    active: !managing && model.sourceId === source.id,
+    count: counts[source.id] ?? 0,
+    depth,
+    id: `feed-source-${source.id}`,
+    label: source.title,
+    onSelect: () => selectSource(source.id),
+    problem: source.lastError ? t('desktop.feed.sourceFailing', { message: source.lastError })
+      : source.autoFullTextPaused ? t('desktop.feed.fullText.pausedShort') : source.gap ? feedGapShortText(t, source.gap) : null
+  });
+  const groupRows = groups.flatMap((group) => {
+    const collapsed = collapsedGroups.has(group.name);
+    return [
+      row({
+        active: !managing && model.groupName === group.name,
+        collapsed,
+        count: group.subscriptions.reduce((total, source) => total + (counts[source.id] ?? 0), 0),
+        depth: 0,
+        id: `feed-group-${group.name}`,
+        label: group.name,
+        onSelect: () => selectGroup(group.name),
+        onToggle: () => toggleGroup(group.name)
+      }),
+      ...(collapsed ? [] : group.subscriptions.map((source) => sourceRow(source, 1)))
+    ];
+  });
+  const remoteRows = model.remoteSources.map((source: FeedRemoteSource) => row({
+    active: !managing && model.sourceId === source.id,
+    count: counts[source.id] ?? 0,
+    depth: 0,
+    id: `feed-remote-${source.id}`,
+    label: source.title,
+    note: feedFetcherLabel(t, source.fetcherDeviceName),
+    onSelect: () => selectSource(source.id),
+    problem: source.fetcherGone ? t('desktop.feed.fetcherGoneShort') : null
+  }));
+  const allRow = row({
+    active: !managing && model.sourceId === null && model.groupName === null,
+    count: sumFeedUnreadCounts(counts),
+    depth: 0,
+    id: 'feed-all-posts',
+    label: t('desktop.feed.allPosts'),
+    onSelect: () => selectSource(null)
+  });
+  return [allRow, ...groupRows, ...ungrouped.map((source) => sourceRow(source, 0)), ...remoteRows];
+}
+
+/** The Feed tree in the folder column: all posts, OPML folders and subscriptions, drawn with the library's own tree rows. */
 export function FeedSubscriptionColumn({ adding, managing, model, onAddingChange, onManagingChange }: {
   adding: boolean;
   managing: boolean;
-  onAddingChange: (adding: boolean) => void;
   model: FeedViewModel;
+  onAddingChange: (adding: boolean) => void;
   onManagingChange: (managing: boolean) => void;
 }) {
   const { t } = useLocalization();
-  const counts = useFeedUnreadCounts();
-  const { groups, ungrouped } = useMemo(() => groupFeedSubscriptions(model.subscriptions), [model.subscriptions]);
-  const selectSource = (id: string | null) => { model.setSourceId(id); onManagingChange(false); };
-  const sourceButton = (source: FeedSubscription) => (
-    <FeedSourceButton
-      active={!managing && model.sourceId === source.id}
-      count={counts[source.id] ?? 0}
-      error={source.lastError}
-      key={source.id}
-      warning={source.autoFullTextPaused ? t('desktop.feed.fullText.pausedShort') : source.gap ? feedGapShortText(t, source.gap) : null}
-      label={source.title}
-      onClick={() => selectSource(source.id)}
-    />
+  const rows = useFeedTreeRows(
+    model,
+    managing,
+    (id) => { model.setSourceId(id); onManagingChange(false); },
+    (name) => { model.setGroupName(name); onManagingChange(false); }
   );
   return (
-    <nav aria-label={t('desktop.feed.subscriptions')} className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <nav aria-label={t('desktop.feed.subscriptions')} className="relative flex min-h-0 min-w-0 flex-1 flex-col">
       {adding ? <FeedAddSubscriptionForm busy={model.busy} onSubmit={async (url, allow) => { if (await model.addSubscription(url, allow)) onAddingChange(false); }} /> : null}
-      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3" data-testid="feed-subscription-column">
-        <FeedSourceButton
-          active={!managing && model.sourceId === null && model.groupName === null}
-          count={sumFeedUnreadCounts(counts)}
-          label={t('desktop.feed.allPosts')}
-          onClick={() => selectSource(null)}
-        />
-        {model.subscriptions.length === 0 && model.remoteSources.length === 0
-          ? <p className="px-2 pt-3 text-ui-sm text-foreground/50">{t('desktop.feed.noSubscriptions')}</p> : null}
-        {groups.map((group) => (
-          <FeedGroupSection
-            active={!managing && model.groupName === group.name}
-            counts={counts}
-            group={group}
-            key={group.name}
-            onSelect={() => { model.setGroupName(group.name); onManagingChange(false); }}
-            renderSource={sourceButton}
-          />
-        ))}
-        {ungrouped.length > 0 ? (
-          <>
-            <p className="px-2 pb-1 pt-3 text-ui-xs text-foreground/45">{t(groups.length > 0 ? 'desktop.feed.ungrouped' : 'desktop.feed.subscriptions')}</p>
-            {ungrouped.map(sourceButton)}
-          </>
-        ) : null}
-        <FeedRemoteSourceList
-          activeId={managing ? null : model.sourceId}
-          counts={counts}
-          onSelect={selectSource}
-          sources={model.remoteSources}
-        />
-      </div>
-    </nav>
-  );
-}
-
-/** Subscriptions another computer fetches: their posts arrive by sync. */
-function FeedRemoteSourceList({ activeId, counts, onSelect, sources }: {
-  activeId: string | null;
-  counts: Record<string, number>;
-  onSelect: (id: string) => void;
-  sources: FeedRemoteSource[];
-}) {
-  const { t } = useLocalization();
-  if (sources.length === 0) return null;
-  return (
-    <div data-testid="feed-remote-sources">
-      <p className="px-2 pb-1 pt-3 text-ui-xs text-foreground/45">{t('desktop.feed.remoteSources')}</p>
-      {sources.map((source) => (
-        <FeedSourceButton
-          active={activeId === source.id}
-          count={counts[source.id] ?? 0}
-          key={source.id}
-          label={source.title}
-          note={feedFetcherLabel(t, source.fetcherDeviceName)}
-          onClick={() => onSelect(source.id)}
-          warning={source.fetcherGone ? t('desktop.feed.fetcherGoneShort') : null}
-        />
-      ))}
-    </div>
-  );
-}
-
-function FeedGroupSection({ active, counts, group, onSelect, renderSource }: {
-  active: boolean;
-  counts: Record<string, number>;
-  group: FeedSubscriptionGroup;
-  onSelect: () => void;
-  renderSource: (source: FeedSubscription) => ReactNode;
-}) {
-  const { t } = useLocalization();
-  const [expanded, setExpanded] = useState(true);
-  const unread = group.subscriptions.reduce((total, source) => total + (counts[source.id] ?? 0), 0);
-  const Chevron = expanded ? ChevronDown : ChevronRight;
-  return (
-    <div className="pt-2" data-feed-group={group.name}>
-      <div className="flex items-center">
-        <button
-          aria-expanded={expanded}
-          aria-label={t(expanded ? 'desktop.feed.collapseGroup' : 'desktop.feed.expandGroup', { name: group.name })}
-          className="flex h-7 w-5 shrink-0 items-center justify-center text-foreground/45 hover:text-foreground/70"
-          onClick={() => setExpanded((value) => !value)}
-          type="button"
-        >
-          <Chevron aria-hidden="true" size={13} strokeWidth={1.8} />
-        </button>
-        <div className="min-w-0 flex-1">
-          <FeedSourceButton active={active} count={unread} label={group.name} onClick={onSelect} />
+      <div className="relative min-h-0 flex-1">
+        <div className={getNodeListScrollContainerClassName(false)} data-testid="feed-subscription-column">
+          <section aria-label={t('desktop.feed.subscriptions')} role="tree">{rows}</section>
+          {model.subscriptions.length === 0 && model.remoteSources.length === 0
+            ? <p className="px-2 pt-3 text-ui-sm text-foreground/50">{t('desktop.feed.noSubscriptions')}</p> : null}
         </div>
       </div>
-      {expanded ? <div className="pl-4">{group.subscriptions.map(renderSource)}</div> : null}
-    </div>
+    </nav>
   );
 }
