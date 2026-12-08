@@ -43,6 +43,7 @@
   {"id": "command:moveToNode", "mobile": "entry", "mobileEntry": "主题行菜单／阅读更多 → 移动到", "capmapRef": "topic-move"},
   {"id": "command:openCommandPalette", "mobile": "desktopOnly", "reason": "快捷键触发的命令面板，手机不做", "capmapRef": "command-palette"},
   {"id": "command:openCustomCopy", "mobile": "desktopOnly", "reason": "2026-11-25 用户决定手机端不做：自定义界面文案"},
+  {"id": "command:openFeedPreview", "mobile": "desktopOnly", "reason": "T962 RSS 抓取端隐藏预览入口，仅 DEV/Internal；手机只同步文章"},
   {"id": "command:openGitHubDiscussions", "mobile": "entry", "mobileEntry": "设置 → 关于 → Discuss", "capmapRef": "about"},
   {"id": "command:openGitHubIssues", "mobile": "entry", "mobileEntry": "设置 → 关于 → Issues", "capmapRef": "about"},
   {"id": "command:openGitHubRepository", "mobile": "entry", "mobileEntry": "设置 → 关于 → GitHub", "capmapRef": "about"},

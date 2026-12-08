@@ -9,6 +9,7 @@ import { getPlatformDefaultCommandShortcuts } from '../../shared/commands/defaul
 import { APP_COMMAND_IDS } from '../../shared/commands/ids';
 import type { CommandPaletteItem } from '../../shared/commands/types';
 import { definedProps } from '../../shared/lib/definedProps';
+import { requestFeedPreviewDialogOpen } from '../components/feedPreviewDialogRequests';
 
 import {
   getAppPaletteCommands,
@@ -185,6 +186,7 @@ function createOptionalWorkspaceCommandHandlers(actions: RunAppCommandActions) {
   return {
     [APP_COMMAND_IDS.importSuperMemo]: requestSuperMemoImportOpen,
     [APP_COMMAND_IDS.openReviewCalendar]: requestReviewCalendarOpen,
+    [APP_COMMAND_IDS.openFeedPreview]: requestFeedPreviewDialogOpen,
     [APP_COMMAND_IDS.sendToEdge]: actions.sendToEdge ?? (() => false),
     [APP_COMMAND_IDS.publishToFoliole]: actions.publishToFoliole ?? (() => false),
     [APP_COMMAND_IDS.publishToDiscourse]: actions.publishToDiscourse ?? (() => false),

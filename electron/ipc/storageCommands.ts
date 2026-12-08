@@ -11,6 +11,7 @@ import {
 import { searchCurrentPdfDocument } from '../database/pdfDocumentSearch.js';
 import { loadSplitTopicPreview } from '../database/splitTopicPreview.js';
 import { beginWorkspaceSearch, loadWorkspaceSearchBatch, releaseWorkspaceSearch } from '../database/workspaceSearchSnapshot.js';
+import { handleFeedCommand } from '../feed/feedCommands.js';
 import { reimportCurrentTopicSource } from '../import/currentSourceReimport.js';
 import {
   acceptPendingIncomingUpdate,
@@ -53,7 +54,7 @@ export async function handleStorageCommand(
   window: Parameters<typeof handleStorageAttachmentCommand>[2] = null,
   owner?: WebContents
 ): Promise<unknown> {
-  const diveResult = handleDiveCommand(command, args);
+  const diveResult = handleDiveCommand(command, args) ?? handleFeedCommand(command, args);
   if (diveResult !== undefined) return diveResult;
   if (command === NATIVE_COMMANDS.setNodeContentEditingSession) return handleContentEditingSession(args);
   if (command === NATIVE_COMMANDS.retainNodeEditorBase ||

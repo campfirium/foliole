@@ -54,6 +54,7 @@
   "excludedLineages": [
     "foliole-index.db",
     "foliole-external.db",
+    "foliole-feed.db",
     "companion databases",
     "caches",
     "corruption recovery"

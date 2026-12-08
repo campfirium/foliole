@@ -13,6 +13,7 @@ import type { NativeDisplayScaleCommandMap } from './nativeDisplayScaleContract.
 import type { NativeDiveCommandMap } from './nativeDiveContract.js';
 import type { NativeEditorOperationHistoryCommandMap } from './nativeEditorOperationHistoryContract.js';
 import type { NativeExternalSearchCommandMap } from './nativeExternalSearchCommandMap.js';
+import type { NativeFeedCommandMap } from './nativeFeedContract.js';
 import type { NativeFoliolePublishCommandMap } from './nativeFoliolePublishContract.js';
 import type { ForegroundTimeHistoryArgs, ForegroundTimeHistory } from './nativeForegroundTimeContract.js';
 import type { NativeGuidedSampleCommandMap } from './nativeGuidedSampleContract.js';
@@ -66,8 +67,9 @@ export type * from './nativeAideStorageContract.js';
 export type * from './nativeAssistantImageContract.js';
 export type * from './nativeAssistantModelSettingsContract.js';
 export type * from './nativeBackupSearchContract.js';
+export type * from './nativeFeedContract.js';
 
-export type NativeCommandMap = NativeReminderCommandMap & NativeDiveCommandMap & NativeDailyFlowCommandMap & NativeReviewTrainingCommandMap & NativeAssistantCommandMap & NativeAideStorageCommandMap & NativeBackupSearchCommandMap & NativeDesktopUpdateCommandMap & NativeDisplayScaleCommandMap & NativeEditorOperationHistoryCommandMap & NativeUtilityCommandMap & NativeReadwiseCommandMap & NativeExternalSearchCommandMap & NativeFoliolePublishCommandMap & NativeDiscoursePublishCommandMap & NativeWordPressPublishCommandMap & NativeLocalFileCommandMap & NativeCssSnippetCommandMap & NativeSearchIndexCommandMap & NativeSyncCommandMap & NativeImportCommandMap & NativeGuidedSampleCommandMap & NativeInitialLibrarySetupCommandMap & NativeDatabaseUpgradeCommandMap & NativeRemoteImageCommandMap & NativeMoveCommandMap & NativeTrashCommandMap & NativeSplitTopicPreferencesCommandMap & NativePdfDocumentSearchCommandMap & {
+export type NativeCommandMap = NativeReminderCommandMap & NativeDiveCommandMap & NativeFeedCommandMap & NativeDailyFlowCommandMap & NativeReviewTrainingCommandMap & NativeAssistantCommandMap & NativeAideStorageCommandMap & NativeBackupSearchCommandMap & NativeDesktopUpdateCommandMap & NativeDisplayScaleCommandMap & NativeEditorOperationHistoryCommandMap & NativeUtilityCommandMap & NativeReadwiseCommandMap & NativeExternalSearchCommandMap & NativeFoliolePublishCommandMap & NativeDiscoursePublishCommandMap & NativeWordPressPublishCommandMap & NativeLocalFileCommandMap & NativeCssSnippetCommandMap & NativeSearchIndexCommandMap & NativeSyncCommandMap & NativeImportCommandMap & NativeGuidedSampleCommandMap & NativeInitialLibrarySetupCommandMap & NativeDatabaseUpgradeCommandMap & NativeRemoteImageCommandMap & NativeMoveCommandMap & NativeTrashCommandMap & NativeSplitTopicPreferencesCommandMap & NativePdfDocumentSearchCommandMap & {
   [NATIVE_COMMANDS.bootReport]: {
     args: {
       stage: string;

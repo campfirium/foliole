@@ -23,6 +23,12 @@ export const DEVELOPER_PALETTE_COMMANDS = [
     keywords: ['dev', 'debug', 'performance', 'timing', 'memory', 'cache']
   },
   {
+    id: APP_COMMAND_IDS.openFeedPreview,
+    title: 'DEV Open Feed Preview',
+    section: 'Developer',
+    keywords: ['dev', 'rss', 'atom', 'feed', 'subscribe', 'subscription']
+  },
+  {
     id: APP_COMMAND_IDS.toggleDevReviewStatusBarPersistence,
     title: 'DEV Enable Review Status Bar Memory',
     section: 'Developer',
@@ -55,7 +61,7 @@ export function isDeveloperCommandEnabled(
   if (id === APP_COMMAND_IDS.reimportSelectedTopic) {
     return options.canReimportSelectedTopic;
   }
-  if (id === APP_COMMAND_IDS.openPerformancePanel) {
+  if (id === APP_COMMAND_IDS.openPerformancePanel || id === APP_COMMAND_IDS.openFeedPreview) {
     return true;
   }
   if (id === APP_COMMAND_IDS.toggleDevReviewStatusBarPersistence) {

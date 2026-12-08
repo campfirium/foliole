@@ -75,6 +75,7 @@ export const APP_COMMAND_IDS = {
   resetImportData: 'dev.resetImportData',
   reimportSelectedTopic: 'dev.reimportSelectedTopic',
   openPerformancePanel: 'dev.openPerformancePanel',
+  openFeedPreview: 'dev.openFeedPreview',
   toggleDevReviewStatusBarPersistence: 'dev.toggleReviewStatusBarPersistence',
   openNotes: 'workspace.openNotes',
   openGuidedSample: 'workspace.openGuidedSample',

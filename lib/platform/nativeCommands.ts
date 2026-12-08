@@ -5,6 +5,7 @@ import { NATIVE_BACKUP_TOOL_COMMANDS } from './nativeBackupToolCommands.js';
 import { NATIVE_DAILY_FLOW_COMMANDS } from './nativeDailyFlowCommands.js';
 import { NATIVE_DATABASE_UPGRADE_COMMANDS } from './nativeDatabaseUpgradeContract.js';
 import { NATIVE_DIVE_COMMANDS } from './nativeDiveCommands.js';
+import { NATIVE_FEED_COMMANDS } from './nativeFeedCommands.js';
 import { NATIVE_IMPORT_FILE_COMMANDS } from './nativeImportFileCommands.js';
 import { NATIVE_LOCAL_FILE_COMMANDS } from './nativeLocalFileCommands.js';
 import { NATIVE_REMINDER_COMMANDS } from './nativeReminderContract.js';
@@ -198,7 +199,7 @@ export const NATIVE_COMMANDS = {
   loadSyncNodeConflicts: 'load_sync_node_conflicts',
   applySyncNodes: 'apply_sync_nodes',
   recordSyncNodeConflicts: 'record_sync_node_conflicts',
-  ...NATIVE_DIVE_COMMANDS,
+  ...NATIVE_DIVE_COMMANDS, ...NATIVE_FEED_COMMANDS,
   loadAppSettingsState: 'load_app_settings_state',
   loadSystemColorMode: 'load_system_color_mode',
   saveAppSettingsState: 'save_app_settings_state',

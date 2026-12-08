@@ -172,5 +172,8 @@ const STORAGE_COMMANDS_WITH_INTERNAL_COORDINATION = new Set<string>([
   NATIVE_COMMANDS.resolveReadwiseJoinDecision,
   NATIVE_COMMANDS.restoreSqliteDatabase,
   NATIVE_COMMANDS.runReadwiseSourceCutover,
+  // Network fetches take the connection only to read and store.
+  NATIVE_COMMANDS.addFeedSubscription,
+  NATIVE_COMMANDS.refreshFeedSubscriptions,
   NATIVE_COMMANDS.syncCompanionNow
 ]);

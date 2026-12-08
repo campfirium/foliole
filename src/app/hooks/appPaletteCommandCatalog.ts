@@ -3,6 +3,7 @@ import {
   isContentRegionScaleCommandId
 } from '../../shared/commands/contentRegionScaleCommands';
 import { APP_COMMAND_IDS } from '../../shared/commands/ids';
+import { isInternalFeaturePreviewBuild } from '../../shared/config/featurePreviews';
 import { definedProps } from '../../shared/lib/definedProps';
 import type { Translate } from '../../shared/localization/LocalizationProvider';
 import { translate } from '../../shared/localization/translations';
@@ -221,6 +222,7 @@ export function getAppPaletteCommands(options: BuildAppPaletteItemsOptions) {
   return APP_PALETTE_COMMANDS.filter(({ id }) => {
     if (id === APP_COMMAND_IDS.toggleDevTools) return options.canToggleDevTools;
     if (id === APP_COMMAND_IDS.importSuperMemo) return isDesktopRuntime();
+    if (id === APP_COMMAND_IDS.openFeedPreview) return isDesktopRuntime() && isInternalFeaturePreviewBuild();
     return true;
   }).map((command) => ({
     ...command,

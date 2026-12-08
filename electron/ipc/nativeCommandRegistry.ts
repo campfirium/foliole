@@ -6,6 +6,7 @@ import { NATIVE_ARTICLE_TARGET_COMMAND_REGISTRY } from './nativeArticleTargetCom
 import { NATIVE_ASSISTANT_COMMAND_REGISTRY } from './nativeAssistantCommandRegistry.js';
 import { NATIVE_BACKUP_COMMAND_REGISTRY } from './nativeBackupCommandRegistry.js';
 import { NATIVE_DIVE_COMMAND_REGISTRY } from './nativeDiveCommandRegistry.js';
+import { NATIVE_FEED_COMMAND_REGISTRY } from './nativeFeedCommandRegistry.js';
 import { NATIVE_FOLDER_LIST_SORT_COMMAND_REGISTRY } from './nativeFolderListSortCommandRegistry.js';
 import { NATIVE_IMPORT_FILE_COMMAND_REGISTRY } from './nativeImportFileCommandRegistry.js';
 import { NATIVE_SCHEDULED_COMMAND_REGISTRY } from './nativeScheduledCommandRegistry.js';
@@ -27,6 +28,7 @@ export const NATIVE_COMMAND_REGISTRY = [
   ...NATIVE_ASSISTANT_COMMAND_REGISTRY,
   ...NATIVE_BACKUP_COMMAND_REGISTRY,
   ...NATIVE_SPLIT_TOPIC_COMMAND_REGISTRY,
+  ...NATIVE_FEED_COMMAND_REGISTRY,
   { command: NATIVE_COMMANDS.loadReviewTrainingPlan, route: 'review', capability: 'read' },
   { command: NATIVE_COMMANDS.loadReviewTrainingInput, route: 'review', capability: 'read' },
   { command: NATIVE_COMMANDS.saveReviewTrainingModel, route: 'review', capability: 'settingsMutation' },

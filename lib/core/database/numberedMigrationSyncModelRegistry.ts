@@ -1,3 +1,5 @@
+import { migrateFeedSubscriptions } from '../feed/feedSubscriptionSchema.js';
+
 import { migrateAttachmentDemands } from './attachmentDemandSchema.js';
 import { retireAttachmentInventory } from './attachmentInventoryRetirementMigration.js';
 import { migrateAttachmentReferenceCache } from './attachmentReferenceCacheSchema.js';
@@ -122,5 +124,6 @@ export const SYNC_MODEL_SCHEMA_MIGRATIONS: NumberedSchemaMigration[] = [
   { version: 208, migrate: migrateExternalSearchQueue },
   { version: 209, migrate: migrateExternalDocumentReadIndexes },
   { version: 210, migrate: migrateStoredSourceSearchRetirement },
-  { version: 211, migrate: migrateImportLookupIndexes }
+  { version: 211, migrate: migrateImportLookupIndexes },
+  { version: 212, migrate: migrateFeedSubscriptions }
 ];

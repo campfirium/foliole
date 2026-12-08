@@ -1,3 +1,4 @@
+import { FEED_SUBSCRIPTION_SCHEMA } from '../feed/feedSubscriptionSchema.js';
 import { PDF_TEXT_ARTIFACT_SCHEMA } from '../sync/pdfTextArtifact.js';
 
 import { ATTACHMENT_DEMAND_SCHEMA } from './attachmentDemandSchema.js';
@@ -87,5 +88,6 @@ export const DESKTOP_FRESH_SCHEMA_STATEMENTS = [
   ...FRAMED_SYNC_INVENTORY_SCHEMA,
   ...FRAMED_SYNC_DIGEST_SCHEMA,
   ...DESKTOP_LOCAL_DERIVED_INDEX_SCHEMA,
-  ...IMPORT_LOOKUP_INDEX_SCHEMA
+  ...IMPORT_LOOKUP_INDEX_SCHEMA,
+  ...FEED_SUBSCRIPTION_SCHEMA
 ].filter((statement) => !isRetiredAttachmentSchema(statement) && !isLegacyOrderingSchema(statement) && !isRetiredSyncSchema(statement));

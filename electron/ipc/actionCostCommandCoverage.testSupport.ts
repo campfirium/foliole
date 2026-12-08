@@ -72,6 +72,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     activateSavedSuperMemoSource clearSuperMemoSourceSelection adjustSuperMemoImport runSuperMemoImport
     selectImportDirectory selectImportTextFile openGlobalCapturePanel runClipboardImport runDirectoryImport
     runTextFileImport devReimportCurrentTopicSource consumeGuidedSampleStartup
+    listFeedSubscriptions listFeedItems getFeedItem addFeedSubscription refreshFeedSubscriptions
   `),
   /** Publishing or exporting chosen material to a file or outside service. */
   publishAndExport: names(`
