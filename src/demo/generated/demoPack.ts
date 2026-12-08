@@ -492,7 +492,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "Eine Installation ist nicht erforderlich. Öffne die Seite und probiere Foliole direkt im Browser aus. Hier kannst du die Foliole Guides lesen, die laufend erweitert werden, oder eigene Markdown-Dokumente importieren und den grundlegenden Ablauf des inkrementellen Lesens durchgehen.",
+            "text": "Eine Installation ist nicht erforderlich. Öffne die Seite und probiere Foliole direkt im Browser aus. Hier kannst du die Foliole Guides lesen, die laufend erweitert werden, oder eigene Dateien in den Formaten Markdown, HTML, EPUB und PDF oder ein ZIP-Archiv mit bebilderten Notizen importieren und den grundlegenden Ablauf des inkrementellen Lesens durchgehen. Die Online-Demo ist zum Ausprobieren mit kleinen Dateien gedacht. Für ganze Bücher verwende die Desktop-App.",
             "id": "what-the-foliole-demo-is-for-block-5"
           },
           {
@@ -502,7 +502,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "Die Online-Demo speichert Daten lokal in deinem Browser. Verwende sie daher nicht als einzige Sicherung. Außerdem fehlen viele zentrale Desktop-Funktionen, darunter die Anzeige von PDF-, EPUB- und Bilddateien, externe Dokumentbibliotheken, die erweiterte Suche, die Integration mit Obsidian und Readwise Reader, Markdown-Spiegelungen, die Synchronisierung im lokalen Netzwerk und weitere Funktionen.",
+            "text": "Die Online-Demo speichert Daten lokal in deinem Browser. Verwende sie daher nicht als einzige Sicherung. Außerdem fehlen viele zentrale Desktop-Funktionen, darunter das Herunterladen von Bildern aus dem Internet, externe Dokumentbibliotheken, die erweiterte Suche, die Integration mit Obsidian und Readwise Reader, Markdown-Spiegelungen, die Synchronisierung im lokalen Netzwerk und weitere Funktionen.",
             "id": "what-the-foliole-demo-is-for-block-7"
           },
           {
@@ -1524,7 +1524,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "No necesitas instalar nada. Abre la página y empieza a probarla en el navegador. Aquí puedes leer las Foliole Guides, que seguirán ampliándose con el tiempo, o importar tus propios documentos Markdown y recorrer el flujo fundamental de la lectura incremental.",
+            "text": "No necesitas instalar nada. Abre la página y empieza a probarla en el navegador. Aquí puedes leer las Foliole Guides, que seguirán ampliándose con el tiempo, o importar tus propios archivos Markdown, HTML, EPUB y PDF o un ZIP con notas que incluyan imágenes y recorrer el flujo fundamental de la lectura incremental. La demo en línea está pensada para probar archivos pequeños. Para libros completos, usa la aplicación de escritorio.",
             "id": "what-the-foliole-demo-is-for-block-5"
           },
           {
@@ -1534,7 +1534,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "La demo en línea guarda los datos de forma local en el navegador, así que no la uses como única copia de seguridad. Tampoco incluye muchas funciones esenciales de la aplicación de escritorio, como la visualización de PDF, EPUB e imágenes, las bibliotecas de documentos externos, la búsqueda mejorada, las integraciones con Obsidian y Readwise Reader, los reflejos Markdown, la sincronización por red local y otras funciones.",
+            "text": "La demo en línea guarda los datos de forma local en el navegador, así que no la uses como única copia de seguridad. Tampoco incluye muchas funciones esenciales de la aplicación de escritorio, como la descarga de imágenes de Internet, las bibliotecas de documentos externos, la búsqueda mejorada, las integraciones con Obsidian y Readwise Reader, los reflejos Markdown, la sincronización por red local y otras funciones.",
             "id": "what-the-foliole-demo-is-for-block-7"
           },
           {
@@ -2040,7 +2040,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "Aucune installation n’est nécessaire. Ouvrez la page et commencez à l’essayer dans votre navigateur. Vous pouvez y lire les Foliole Guides, qui continueront d’évoluer, ou importer vos propres documents Markdown et parcourir le flux essentiel de la lecture incrémentale.",
+            "text": "Aucune installation n’est nécessaire. Ouvrez la page et commencez à l’essayer dans votre navigateur. Vous pouvez y lire les Foliole Guides, qui continueront d’évoluer, ou importer vos propres fichiers Markdown, HTML, EPUB et PDF ou une archive ZIP contenant des notes avec des images et parcourir le flux essentiel de la lecture incrémentale. La démo en ligne permet de découvrir Foliole avec de petits fichiers. Pour les livres complets, utilisez l’application de bureau.",
             "id": "what-the-foliole-demo-is-for-block-5"
           },
           {
@@ -2050,7 +2050,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "La démo en ligne enregistre les données localement dans votre navigateur : ne la considérez donc pas comme votre unique sauvegarde. Elle n’inclut pas non plus de nombreuses fonctions essentielles de la version de bureau, notamment l’affichage des PDF, EPUB et images, les bibliothèques de documents externes, la recherche avancée, les intégrations Obsidian et Readwise Reader, les miroirs Markdown, la synchronisation sur le réseau local, entre autres.",
+            "text": "La démo en ligne enregistre les données localement dans votre navigateur : ne la considérez donc pas comme votre unique sauvegarde. Elle n’inclut pas non plus de nombreuses fonctions essentielles de la version de bureau, notamment le téléchargement d’images depuis Internet, les bibliothèques de documents externes, la recherche avancée, les intégrations Obsidian et Readwise Reader, les miroirs Markdown, la synchronisation sur le réseau local, entre autres.",
             "id": "what-the-foliole-demo-is-for-block-7"
           },
           {
@@ -2556,7 +2556,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "कुछ भी इंस्टॉल करने की ज़रूरत नहीं है। पेज खोलें और अपने ब्राउज़र में आज़माना शुरू करें। यहाँ आप Foliole की मार्गदर्शिकाएँ पढ़ सकते हैं, जिन्हें समय के साथ अपडेट किया जाता रहेगा। आप अपने Markdown दस्तावेज़ आयात करके चरणों में पढ़ने की मुख्य प्रक्रिया भी आज़मा सकते हैं।",
+            "text": "कुछ भी इंस्टॉल करने की ज़रूरत नहीं है। पेज खोलें और अपने ब्राउज़र में आज़माना शुरू करें। यहाँ आप Foliole की मार्गदर्शिकाएँ पढ़ सकते हैं, जिन्हें समय के साथ अपडेट किया जाता रहेगा। आप अपनी Markdown, HTML, EPUB या PDF फ़ाइलें या चित्रों वाले नोट्स की ZIP फ़ाइल आयात करके चरणों में पढ़ने की मुख्य प्रक्रिया भी आज़मा सकते हैं। ऑनलाइन डेमो छोटी फ़ाइलें आज़माने के लिए है। पूरी किताबों के लिए डेस्कटॉप ऐप इस्तेमाल करें।",
             "id": "what-the-foliole-demo-is-for-block-5"
           },
           {
@@ -2566,7 +2566,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "ऑनलाइन डेमो डेटा को आपके ब्राउज़र में ही सहेजता है, इसलिए इसे अपना इकलौता बैकअप न मानें। इसमें डेस्कटॉप ऐप की कई मुख्य सुविधाएँ भी नहीं हैं, जैसे PDF, EPUB और इमेज देखना, बाहरी दस्तावेज़ लाइब्रेरी, उन्नत खोज, Obsidian और Readwise Reader के साथ इंटीग्रेशन, Markdown मिरर और स्थानीय नेटवर्क (LAN) पर सिंक।",
+            "text": "ऑनलाइन डेमो डेटा को आपके ब्राउज़र में ही सहेजता है, इसलिए इसे अपना इकलौता बैकअप न मानें। इसमें डेस्कटॉप ऐप की कई मुख्य सुविधाएँ भी नहीं हैं, जैसे इंटरनेट से चित्र डाउनलोड करना, बाहरी दस्तावेज़ लाइब्रेरी, उन्नत खोज, Obsidian और Readwise Reader के साथ इंटीग्रेशन, Markdown मिरर और स्थानीय नेटवर्क (LAN) पर सिंक।",
             "id": "what-the-foliole-demo-is-for-block-7"
           },
           {
@@ -3072,7 +3072,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "Non serve installare nulla. Apri la pagina e inizia a provarla nel browser. Qui puoi leggere le Foliole Guides, che continueranno ad arricchirsi nel tempo, oppure importare i tuoi documenti Markdown e sperimentare il flusso fondamentale della lettura incrementale.",
+            "text": "Non serve installare nulla. Apri la pagina e inizia a provarla nel browser. Qui puoi leggere le Foliole Guides, che continueranno ad arricchirsi nel tempo, oppure importare i tuoi file Markdown, HTML, EPUB e PDF o un archivio ZIP con appunti corredati di immagini e sperimentare il flusso fondamentale della lettura incrementale. La demo online serve a provare file di piccole dimensioni. Per i libri interi, usa l’app desktop.",
             "id": "what-the-foliole-demo-is-for-block-5"
           },
           {
@@ -3082,7 +3082,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "La demo online salva i dati localmente nel browser, quindi non usarla come unica copia di sicurezza. Inoltre non include molte funzioni fondamentali della versione desktop, tra cui la visualizzazione di PDF, EPUB e immagini, le librerie di documenti esterni, la ricerca avanzata, le integrazioni con Obsidian e Readwise Reader, i mirror Markdown, la sincronizzazione sulla rete locale e altro ancora.",
+            "text": "La demo online salva i dati localmente nel browser, quindi non usarla come unica copia di sicurezza. Inoltre non include molte funzioni fondamentali della versione desktop, tra cui il download di immagini da Internet, le librerie di documenti esterni, la ricerca avanzata, le integrazioni con Obsidian e Readwise Reader, i mirror Markdown, la sincronizzazione sulla rete locale e altro ancora.",
             "id": "what-the-foliole-demo-is-for-block-7"
           },
           {
@@ -3588,7 +3588,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "インストールは不要です。ページを開けば、ブラウザですぐに試せます。ここでは、今後も更新されるFoliole Guidesを読んだり、自分のMarkdown文書をインポートしてインクリメンタルリーディングの基本的な流れを体験したりできます。",
+            "text": "インストールは不要です。ページを開けば、ブラウザですぐに試せます。ここでは、今後も更新されるFoliole Guidesを読んだり、手持ちのMarkdown、HTML、EPUB、PDFファイルや、画像付きノートをまとめたZIPファイルをインポートしてインクリメンタルリーディングの基本的な流れを体験したりできます。オンラインデモは小さなファイルを試すためのものです。本を丸ごと取り込む場合は、デスクトップ版をお使いください。",
             "id": "what-the-foliole-demo-is-for-block-5"
           },
           {
@@ -3598,7 +3598,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "オンラインデモのデータはブラウザ内に保存されます。唯一のバックアップとしては使用しないでください。また、PDF・EPUB・画像の表示、外部文書ライブラリ、検索機能の拡張、Obsidian連携、Readwise Reader連携、Markdownミラー、ローカルネットワーク同期など、デスクトップ版の主要機能の多くは含まれていません。",
+            "text": "オンラインデモのデータはブラウザ内に保存されます。唯一のバックアップとしては使用しないでください。また、オンライン画像のダウンロード、外部文書ライブラリ、検索機能の拡張、Obsidian連携、Readwise Reader連携、Markdownミラー、ローカルネットワーク同期など、デスクトップ版の主要機能の多くは含まれていません。",
             "id": "what-the-foliole-demo-is-for-block-7"
           },
           {
@@ -4104,7 +4104,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "설치할 필요가 없습니다. 페이지를 열면 브라우저에서 바로 사용해 볼 수 있습니다. 여기서 계속 업데이트되는 Foliole Guides를 읽거나, 자신의 Markdown 문서를 가져와 점진적 읽기의 핵심 흐름을 체험할 수 있습니다.",
+            "text": "설치할 필요가 없습니다. 페이지를 열면 브라우저에서 바로 사용해 볼 수 있습니다. 여기서 계속 업데이트되는 Foliole Guides를 읽거나, 자신의 Markdown, HTML, EPUB, PDF 파일이나 이미지가 포함된 노트를 담은 ZIP 파일을 가져와 점진적 읽기의 핵심 흐름을 체험할 수 있습니다. 온라인 데모는 작은 파일을 시험해 보는 용도입니다. 책 한 권 전체를 가져오려면 데스크톱 앱을 사용하세요.",
             "id": "what-the-foliole-demo-is-for-block-5"
           },
           {
@@ -4114,7 +4114,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "온라인 데모는 데이터를 브라우저에 로컬로 저장하므로 유일한 백업으로 사용하지 마세요. 또한 PDF·EPUB·이미지 보기, 외부 문서 라이브러리, 향상된 검색, Obsidian 연동, Readwise Reader 연동, Markdown 미러, 로컬 네트워크 동기화 등 데스크톱의 여러 핵심 기능을 포함하지 않습니다.",
+            "text": "온라인 데모는 데이터를 브라우저에 로컬로 저장하므로 유일한 백업으로 사용하지 마세요. 또한 온라인 이미지 다운로드, 외부 문서 라이브러리, 향상된 검색, Obsidian 연동, Readwise Reader 연동, Markdown 미러, 로컬 네트워크 동기화 등 데스크톱의 여러 핵심 기능을 포함하지 않습니다.",
             "id": "what-the-foliole-demo-is-for-block-7"
           },
           {
@@ -4620,7 +4620,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "Nie musisz niczego instalować. Otwórz stronę i zacznij korzystać z niej w przeglądarce. Możesz tu czytać stale rozwijane Foliole Guides albo zaimportować własne dokumenty Markdown i przejść przez podstawowy proces czytania przyrostowego.",
+            "text": "Nie musisz niczego instalować. Otwórz stronę i zacznij korzystać z niej w przeglądarce. Możesz tu czytać stale rozwijane Foliole Guides albo zaimportować własne pliki Markdown, HTML, EPUB i PDF lub archiwum ZIP z notatkami zawierającymi obrazy i przejść przez podstawowy proces czytania przyrostowego. Demo online służy do wypróbowania aplikacji na małych plikach. Do importowania całych książek użyj aplikacji komputerowej.",
             "id": "what-the-foliole-demo-is-for-block-5"
           },
           {
@@ -4630,7 +4630,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "Demo online zapisuje dane lokalnie w przeglądarce, dlatego nie traktuj go jako jedynej kopii zapasowej. Nie zawiera też wielu kluczowych funkcji wersji komputerowej, takich jak wyświetlanie plików PDF, EPUB i obrazów, biblioteki dokumentów zewnętrznych, rozszerzone wyszukiwanie, integracje z Obsidian i Readwise Reader, kopie lustrzane Markdown, synchronizacja w sieci lokalnej i inne.",
+            "text": "Demo online zapisuje dane lokalnie w przeglądarce, dlatego nie traktuj go jako jedynej kopii zapasowej. Nie zawiera też wielu kluczowych funkcji wersji komputerowej, takich jak pobieranie obrazów z internetu, biblioteki dokumentów zewnętrznych, rozszerzone wyszukiwanie, integracje z Obsidian i Readwise Reader, kopie lustrzane Markdown, synchronizacja w sieci lokalnej i inne.",
             "id": "what-the-foliole-demo-is-for-block-7"
           },
           {
@@ -5136,7 +5136,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "Não é preciso instalar nada. Abra a página e comece a experimentar no navegador. Aqui você pode ler os Foliole Guides, que continuarão sendo atualizados, ou importar seus próprios documentos Markdown e percorrer o fluxo principal da leitura incremental.",
+            "text": "Não é preciso instalar nada. Abra a página e comece a experimentar no navegador. Aqui você pode ler os Foliole Guides, que continuarão sendo atualizados, ou importar seus próprios arquivos Markdown, HTML, EPUB e PDF ou um ZIP com anotações que incluem imagens e percorrer o fluxo principal da leitura incremental. A demonstração online serve para experimentar o Foliole com arquivos pequenos. Para livros completos, use o aplicativo para desktop.",
             "id": "what-the-foliole-demo-is-for-block-5"
           },
           {
@@ -5146,7 +5146,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "A demonstração online armazena os dados localmente no navegador, portanto não a trate como seu único backup. Ela também não inclui muitos recursos essenciais do aplicativo para desktop, como visualização de PDF, EPUB e imagens, bibliotecas de documentos externos, pesquisa aprimorada, integrações com Obsidian e Readwise Reader, espelhos Markdown, sincronização pela rede local e outros.",
+            "text": "A demonstração online armazena os dados localmente no navegador, portanto não a trate como seu único backup. Ela também não inclui muitos recursos essenciais do aplicativo para desktop, como download de imagens da internet, bibliotecas de documentos externos, pesquisa aprimorada, integrações com Obsidian e Readwise Reader, espelhos Markdown, sincronização pela rede local e outros.",
             "id": "what-the-foliole-demo-is-for-block-7"
           },
           {
@@ -5652,7 +5652,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "Устанавливать ничего не нужно. Откройте страницу и начните работать прямо в браузере. Здесь можно читать Foliole Guides, которые будут регулярно обновляться, или импортировать собственные документы Markdown и пройти основной цикл инкрементального чтения.",
+            "text": "Устанавливать ничего не нужно. Откройте страницу и начните работать прямо в браузере. Здесь можно читать Foliole Guides, которые будут регулярно обновляться, или импортировать свои файлы Markdown, HTML, EPUB и PDF или ZIP-архив с заметками, содержащими изображения, и пройти основной цикл инкрементального чтения. Онлайн-демоверсия подходит для работы с небольшими файлами. Для импорта целых книг используйте настольное приложение.",
             "id": "what-the-foliole-demo-is-for-block-5"
           },
           {
@@ -5662,7 +5662,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "Онлайн-демоверсия хранит данные локально в браузере, поэтому не используйте её как единственную резервную копию. В ней также отсутствуют многие важные функции настольной версии, включая просмотр PDF, EPUB и изображений, библиотеки внешних документов, расширенный поиск, интеграции с Obsidian и Readwise Reader, зеркала Markdown, синхронизацию по локальной сети и другие возможности.",
+            "text": "Онлайн-демоверсия хранит данные локально в браузере, поэтому не используйте её как единственную резервную копию. В ней также отсутствуют многие важные функции настольной версии, включая загрузку изображений из интернета, библиотеки внешних документов, расширенный поиск, интеграции с Obsidian и Readwise Reader, зеркала Markdown, синхронизацию по локальной сети и другие возможности.",
             "id": "what-the-foliole-demo-is-for-block-7"
           },
           {
@@ -6679,7 +6679,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "無須安裝，開啟網頁即可直接體驗。你可以在這裡閱讀會持續更新的 Foliole Guides，也可以匯入自己的 Markdown 文件，走過漸進閱讀的核心流程。",
+            "text": "無須安裝，開啟網頁即可直接體驗。你可以在這裡閱讀會持續更新的 Foliole Guides，也可以匯入自己的 Markdown、HTML、EPUB、PDF 檔案或含圖片的 ZIP 筆記包，走過漸進閱讀的核心流程。線上體驗版只適合試用小檔案，完整的書籍請用桌面版。",
             "id": "what-the-foliole-demo-is-for-block-5"
           },
           {
@@ -6689,7 +6689,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "線上體驗版會將資料儲存在瀏覽器本機，請勿將它當作唯一備份。它也不包含桌面版的多項核心功能，包括 PDF、EPUB 與圖片檢視、外部文件庫、進階搜尋、Obsidian 整合、Readwise Reader 整合、Markdown 鏡像、區域網路同步等。",
+            "text": "線上體驗版會將資料儲存在瀏覽器本機，請勿將它當作唯一備份。它也不包含桌面版的多項核心功能，包括下載網路圖片、外部文件庫、進階搜尋、Obsidian 整合、Readwise Reader 整合、Markdown 鏡像、區域網路同步等。",
             "id": "what-the-foliole-demo-is-for-block-7"
           },
           {
