@@ -33,7 +33,7 @@ export function FeedTreeHeader({
     <AppToolbar as="header" className={HEADER_CLASS_NAME}>
       <button
         aria-label={t('desktop.linkPanels.back')}
-        className="inline-flex h-8 min-w-0 items-center gap-1 rounded-md px-1.5 text-ui-sm font-medium text-foreground/90 transition-colors hover:bg-foreground/[0.04] hover:text-foreground"
+        className="inline-flex h-8 min-w-0 items-center gap-1 rounded-md px-1.5 font-medium text-foreground/90 [font-size:var(--navigation-title-font-size)] [line-height:var(--navigation-title-line-height)] transition-colors hover:bg-foreground/[0.04] hover:text-foreground"
         data-testid="feed-back-button"
         onClick={() => closeFeedView()}
         type="button"

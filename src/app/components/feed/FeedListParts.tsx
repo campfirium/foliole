@@ -31,7 +31,8 @@ function FeedPostThumbnail({ imageUrl }: { imageUrl: string | null }) {
   );
 }
 
-const POST_TITLE_CLASS_NAME = '[font-size:var(--navigation-title-font-size)] [line-height:var(--navigation-title-line-height)]';
+const POST_TITLE_CLASS_NAME = '[font-size:calc(var(--navigation-title-font-size)+1px)] leading-[1.42]';
+const POST_SUMMARY_CLASS_NAME = '[font-size:calc(var(--navigation-title-font-size)-1px)] leading-[1.52]';
 const POST_META_CLASS_NAME = '[font-size:var(--navigation-meta-font-size)] [line-height:var(--navigation-meta-line-height)]';
 
 function FeedPostRow({ active, item, onSelect, showSource }: {
@@ -62,12 +63,12 @@ function FeedPostRow({ active, item, onSelect, showSource }: {
           <span className={`line-clamp-2 font-medium ${POST_TITLE_CLASS_NAME} ${unread || active ? 'text-foreground' : 'text-foreground/75'}`}>
             {item.title}
           </span>
-          {summary ? <span className={`line-clamp-2 text-foreground/60 ${POST_META_CLASS_NAME}`}>{summary}</span> : null}
+          {summary ? <span className={`line-clamp-2 text-foreground/60 ${POST_SUMMARY_CLASS_NAME}`}>{summary}</span> : null}
           <div className={`flex items-center gap-1.5 text-foreground/48 ${POST_META_CLASS_NAME}`}>
             {unread ? <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[var(--role-accent)]" data-testid="feed-unread-dot" /> : null}
             {showSource && item.siteName ? <span className="min-w-0 truncate">{item.siteName}</span> : null}
             {item.libraryState === 'saved' ? (
-              <Bookmark aria-hidden="true" className="shrink-0 fill-current text-[var(--role-accent)]" size={11} strokeWidth={1.8} />
+              <Bookmark aria-hidden="true" className="shrink-0 fill-current text-[var(--role-accent)]" size={12} strokeWidth={1.8} />
             ) : null}
             {dateLabel ? <span className="ml-auto shrink-0 tabular-nums">{dateLabel}</span> : null}
           </div>
@@ -94,7 +95,7 @@ export function FeedItemList({ activeId, items, onSelect, showSource = true }: {
             <FeedPostRow active={item.id === activeId} item={item} key={item.id} onSelect={onSelect} showSource={showSource} />
           ))}
         </ul>
-        {items.length === 0 ? <p className="px-3 pt-4 text-ui-sm text-foreground/50" role="status">{t('desktop.feed.empty')}</p> : null}
+        {items.length === 0 ? <p className="px-3 pt-4 text-ui-md text-foreground/50" role="status">{t('desktop.feed.empty')}</p> : null}
       </section>
     </div>
   );

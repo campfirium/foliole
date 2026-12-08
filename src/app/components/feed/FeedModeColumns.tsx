@@ -101,7 +101,7 @@ export function FeedDocumentColumn({ feed }: { feed: FeedModeValue }) {
           onToggleRead={() => void commands.setFlag('read', current.id, !current.isRead)}
         />
       ) : (
-        <p className="flex h-full items-center justify-center text-ui-sm text-foreground/45">{t('desktop.feed.selectPost')}</p>
+        <p className="flex h-full items-center justify-center text-ui-md text-foreground/45">{t('desktop.feed.selectPost')}</p>
       )}
     </section>
   );
