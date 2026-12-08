@@ -13,7 +13,7 @@ describe('Demo Pack contract', () => {
       'de', 'en', 'es', 'fr', 'hi', 'it', 'ja', 'ko', 'pl', 'pt', 'ru', 'zh-hans', 'zh-hant'
     ]);
     expect(Object.values(GENERATED_DEMO_PACKS).every((pack) => (
-      pack.topics.length === 10 && pack.source.warnings.length === 0
+      pack.topics.length === 9 && pack.source.warnings.length === 0
     ))).toBe(true);
   });
 

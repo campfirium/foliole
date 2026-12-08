@@ -11,7 +11,7 @@ import {
   DEMO_GUIDES_TITLE
 } from './demoGuides';
 import { DEMO_CAPTURED_VERSION, DEMO_SNAPSHOT_VERSION } from './demoLocalStorage';
-import { getDemoPdfAnchorNodeId, insertDemoPdfChild } from './demoPdf';
+import { DEMO_SAMPLES_NODE_ID } from './demoPdf';
 import { createDemoWorkspaceSnapshot, installDemoWorkspaceSnapshot } from './demoWorkspaceSnapshot';
 
 beforeEach(() => {
@@ -33,12 +33,12 @@ it('places the generated Guides content under Guides while keeping Inbox empty f
   const childNodeIds = DEMO_TOPICS.filter((topic) => topic.parentId === DEFAULT_DEMO_TOPIC.id).map(getDemoTopicNodeId);
   const welcome = snapshot.nodesById[welcomeNodeId];
 
-  expect(snapshot.nodeOrder.slice(0, 3)).toEqual([HOME_NODE_ID, DEMO_GUIDES_NODE_ID, INBOX_NODE_ID]);
+  expect(snapshot.nodeOrder.slice(0, 4)).toEqual([HOME_NODE_ID, DEMO_GUIDES_NODE_ID, DEMO_SAMPLES_NODE_ID, INBOX_NODE_ID]);
   expect(guides).toMatchObject({
     kind: 'folder',
     parentNodeId: null,
     title: DEMO_GUIDES_TITLE,
-    manualChildOrder: insertDemoPdfChild(topLevelNodeIds, getDemoPdfAnchorNodeId(DEMO_TOPICS))
+    manualChildOrder: topLevelNodeIds
   });
   expect(welcome).toMatchObject({
     kind: 'topic',
@@ -61,7 +61,9 @@ it('uses generated zh-hans Guides content for zh-hans routes', () => {
   const welcomeNodeId = getDemoTopicNodeId(DEFAULT_DEMO_TOPIC);
   const topLevelNodeIds = DEMO_TOPICS.filter((topic) => topic.parentId === null).map(getDemoTopicNodeId);
 
-  expect(snapshot.nodesById[DEMO_GUIDES_NODE_ID]?.manualChildOrder).toEqual(insertDemoPdfChild(topLevelNodeIds, getDemoPdfAnchorNodeId(DEMO_TOPICS)));
+  expect(snapshot.nodesById[DEMO_GUIDES_NODE_ID]?.title).toBe('指南');
+  expect(snapshot.nodesById[DEMO_GUIDES_NODE_ID]?.manualChildOrder).toEqual(topLevelNodeIds);
+  expect(snapshot.nodesById[DEMO_SAMPLES_NODE_ID]?.title).toBe('示例');
   expect(snapshot.nodesById[welcomeNodeId]?.content).toContain('请先点击底部动作条里的 Read');
   expect(snapshot.nodesById[welcomeNodeId]?.content).toContain('# 欢迎使用 Foliole');
   expect(snapshot.nodesById[welcomeNodeId]?.content.match(/请先点击底部动作条里的 Read/g)).toHaveLength(1);

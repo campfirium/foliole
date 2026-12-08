@@ -6,6 +6,8 @@ import { preloadTranslationCatalog } from '../shared/localization/translations';
 import { useWorkspaceStore } from '../store/workspaceStore';
 
 import { DEFAULT_DEMO_TOPIC, getDemoTopicNodeId } from './demoContent';
+import { DEMO_GUIDES_NODE_ID } from './demoGuides';
+import { DEMO_SAMPLES_NODE_ID } from './demoPdf';
 import { DemoUrlSyncBridge } from './DemoUrlSyncBridge';
 import { createDemoWorkspaceSnapshot } from './demoWorkspaceSnapshot';
 
@@ -54,6 +56,8 @@ it('switches the published URL and seeded Demo content without a refresh', async
       '/zh-hans/demo/'
     );
     expect(useWorkspaceStore.getState().nodesById[getDemoTopicNodeId(DEMO_TOPIC)]?.title).toBe('欢迎使用 Foliole');
+    expect(useWorkspaceStore.getState().nodesById[DEMO_GUIDES_NODE_ID]?.title).toBe('指南');
+    expect(useWorkspaceStore.getState().nodesById[DEMO_SAMPLES_NODE_ID]?.title).toBe('示例');
   });
   replaceState.mockRestore();
 });

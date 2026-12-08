@@ -2,46 +2,117 @@ import { buildPdfReaderPlaceholder } from '../../lib/core/import/pdfReaderPlaceh
 import type { Node } from '../features/nodes/model/nodeTypes';
 import { registerDemoNodeSourceDetails, toDemoStaticAssetAbsoluteUrl } from '../shared/platform/demoNodeSourceDetails';
 
-import { getDemoTopicNodeId, type DemoTopic } from './demoContent';
-import { DEMO_GUIDES_NODE_ID } from './demoGuides';
+import { createDemoSampleArticleNodes, DEMO_SAMPLE_ARTICLES } from './demoSampleArticles';
 
-export const DEMO_PDF_NODE_ID = 'demo-pdf-primer';
-export const DEMO_PDF_STORAGE_KEY = '50ef504eef9395eaf4538972601e07feddb588af50232b44151ab96e1f16d67b.pdf';
-export const DEMO_PDF_TITLE = 'A short primer on incremental reading (PDF)';
+export const DEMO_SAMPLES_NODE_ID = 'demo-samples';
+export const DEMO_SAMPLES_TITLE = 'Samples';
 
-/** Idempotent: the reader asks for this node's source details on every open, so it runs wherever the node can exist. */
-export function registerDemoPdfSourceDetails(timestamp = new Date().toISOString()) {
-  registerDemoNodeSourceDetails(DEMO_PDF_NODE_ID, () => ({
-    importRuns: [],
-    importSource: {
-      firstImportedAt: timestamp,
-      lastContentFingerprint: DEMO_PDF_STORAGE_KEY,
-      lastImportedAt: timestamp,
-      latestNodeId: DEMO_PDF_NODE_ID,
-      pdfIndexStatus: null,
-      provider: 'desktop_text_file',
-      sourceFingerprint: DEMO_PDF_STORAGE_KEY,
-      sourceKind: 'pdf',
-      sourceLocator: toDemoStaticAssetAbsoluteUrl(DEMO_PDF_STORAGE_KEY),
-      sourceName: DEMO_PDF_TITLE
-    },
-    inheritedFromParent: false,
-    keepImportItem: null,
-    pdfPageDimensions: [],
-    sourceNodeId: DEMO_PDF_NODE_ID
-  }));
+const SAMPLES_TITLE_BY_LOCALE: Record<string, string> = {
+  de: 'Beispiele',
+  en: 'Samples',
+  es: 'Ejemplos',
+  fr: 'Exemples',
+  hi: 'नमूने',
+  it: 'Esempi',
+  ja: 'サンプル',
+  ko: '예시',
+  pl: 'Przykłady',
+  pt: 'Exemplos',
+  ru: 'Примеры',
+  'zh-hans': '示例',
+  'zh-hant': '範例'
+};
+
+export function getDemoSamplesTitle(locale = 'en') {
+  return SAMPLES_TITLE_BY_LOCALE[locale] ?? DEMO_SAMPLES_TITLE;
 }
 
-export function createDemoPdfNode(timestamp: string): Node {
-  registerDemoPdfSourceDetails(timestamp);
-  const content = buildPdfReaderPlaceholder(`${DEMO_PDF_TITLE}.pdf`);
+export function localizeDemoSamplesTitle(node: Node, locale: string): Node {
+  const title = getDemoSamplesTitle(locale);
+  const untouched = Object.values(SAMPLES_TITLE_BY_LOCALE).includes(node.title);
+  return untouched && title !== node.title ? { ...node, title } : node;
+}
+
+export interface DemoSamplePdfDefinition {
+  readonly id: string;
+  readonly storageKey: string;
+  readonly title: string;
+}
+
+export const DEMO_SAMPLE_PDFS: readonly DemoSamplePdfDefinition[] = [
+  {
+    id: 'demo-sample-pdf-wozniak-1994',
+    storageKey: 'daf811b8a54df886c204db71cea49696874e86b209ac1d92c4cda0a2c993cd0c.pdf',
+    title: 'Optimization of repetition spacing in the practice of learning'
+  },
+  {
+    id: 'demo-sample-pdf-tabibian-2019',
+    storageKey: '09d384c552eabf8107357fd4f14e0a2aea996a976f779ac940b309c35847d7cc.pdf',
+    title: 'Enhancing human learning via spaced repetition optimization'
+  }
+];
+
+/** Idempotent: the reader asks for each PDF node's source details on open, so it runs wherever the nodes exist. */
+export function registerDemoPdfSourceDetails(timestamp = new Date().toISOString()) {
+  for (const sample of DEMO_SAMPLE_PDFS) {
+    registerDemoNodeSourceDetails(sample.id, () => ({
+      importRuns: [],
+      importSource: {
+        firstImportedAt: timestamp,
+        lastContentFingerprint: sample.storageKey,
+        lastImportedAt: timestamp,
+        latestNodeId: sample.id,
+        pdfIndexStatus: null,
+        provider: 'desktop_text_file',
+        sourceFingerprint: sample.storageKey,
+        sourceKind: 'pdf',
+        sourceLocator: toDemoStaticAssetAbsoluteUrl(sample.storageKey),
+        sourceName: sample.title
+      },
+      inheritedFromParent: false,
+      keepImportItem: null,
+      pdfPageDimensions: [],
+      sourceNodeId: sample.id
+    }));
+  }
+}
+
+export function getDemoSampleChildOrder(): string[] {
+  return [
+    ...DEMO_SAMPLE_PDFS.map(sample => sample.id),
+    ...DEMO_SAMPLE_ARTICLES.map(article => article.id)
+  ];
+}
+
+export function createDemoSamplesFolderNode(timestamp: string, locale = 'en'): Node {
   return {
-    id: DEMO_PDF_NODE_ID,
-    parentNodeId: DEMO_GUIDES_NODE_ID,
-    kind: 'topic',
-    title: DEMO_PDF_TITLE,
+    id: DEMO_SAMPLES_NODE_ID,
+    parentNodeId: null,
+    kind: 'folder',
+    title: getDemoSamplesTitle(locale),
     isTitleManual: true,
-    content,
+    manualChildOrder: getDemoSampleChildOrder(),
+    content: '',
+    openingText: null,
+    reveal: null,
+    review: null,
+    reading: null,
+    bodyStatus: 'empty',
+    hasContent: false,
+    createdAt: timestamp,
+    updatedAt: timestamp
+  };
+}
+
+export function createDemoPdfNodes(timestamp: string): Node[] {
+  registerDemoPdfSourceDetails(timestamp);
+  return DEMO_SAMPLE_PDFS.map((sample) => ({
+    id: sample.id,
+    parentNodeId: DEMO_SAMPLES_NODE_ID,
+    kind: 'topic',
+    title: sample.title,
+    isTitleManual: true,
+    content: buildPdfReaderPlaceholder(`${sample.title}.pdf`),
     openingText: null,
     reveal: null,
     review: null,
@@ -50,17 +121,13 @@ export function createDemoPdfNode(timestamp: string): Node {
     hasContent: true,
     createdAt: timestamp,
     updatedAt: timestamp
-  };
+  }));
 }
 
-/** Places the PDF topic right after the rich-content guide when the Guides list has one, else last. */
-export function insertDemoPdfChild(childIds: readonly string[], afterId: string | null): string[] {
-  const rest = childIds.filter(id => id !== DEMO_PDF_NODE_ID);
-  const at = afterId ? rest.indexOf(afterId) : -1;
-  return at < 0 ? [...rest, DEMO_PDF_NODE_ID] : [...rest.slice(0, at + 1), DEMO_PDF_NODE_ID, ...rest.slice(at + 1)];
-}
-
-export function getDemoPdfAnchorNodeId(topics: readonly DemoTopic[]) {
-  const guide = topics.find(topic => topic.parentId === null && topic.slug === 'reading-rich-content');
-  return guide ? getDemoTopicNodeId(guide) : null;
+export function createDemoSampleNodes(timestamp: string, locale = 'en'): Node[] {
+  return [
+    createDemoSamplesFolderNode(timestamp, locale),
+    ...createDemoPdfNodes(timestamp),
+    ...createDemoSampleArticleNodes(DEMO_SAMPLES_NODE_ID, timestamp)
+  ];
 }

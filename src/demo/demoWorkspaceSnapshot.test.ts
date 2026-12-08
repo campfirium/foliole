@@ -11,7 +11,6 @@ import {
   DEMO_GUIDES_TITLE
 } from './demoGuides';
 import { clearDemoLocalStorage, readDemoPreviewDay, writeDemoPreviewDay } from './demoLocalStorage';
-import { getDemoPdfAnchorNodeId, insertDemoPdfChild } from './demoPdf';
 import {
   createDemoWorkspaceSnapshot,
   installDemoWorkspaceSnapshot,
@@ -47,7 +46,7 @@ it('projects the guided sample tree into the Foliole Demo workspace under Guides
     expect(snapshot.nodesById[INBOX_NODE_ID]).toMatchObject({ specialKind: 'inbox', title: 'Inbox' });
     expect(snapshot.nodesById[DEMO_GUIDES_NODE_ID]).toMatchObject({
       kind: 'folder',
-      manualChildOrder: insertDemoPdfChild(topLevelNodeIds, getDemoPdfAnchorNodeId(DEMO_TOPICS)),
+      manualChildOrder: topLevelNodeIds,
       title: DEMO_GUIDES_TITLE
     });
     expect(snapshot.activeNodeId).toBe(topicNodeId);

@@ -15,10 +15,9 @@ import {
   DEMO_GUIDES_NODE_ID,
   moveDemoGuidesBeforeInbox
 } from './demoGuides';
-import { createDemoIndexNode } from './demoIndex';
 import { DEMO_CAPTURED_VERSION, DEMO_SNAPSHOT_VERSION } from './demoLocalStorage';
 import type { DemoPackReviewItem, DemoPackReviewScheduleSeed } from './demoPack';
-import { createDemoPdfNode, getDemoPdfAnchorNodeId, insertDemoPdfChild } from './demoPdf';
+import { createDemoSampleNodes } from './demoPdf';
 import { isLocaleDemoPath, resolveDemoLocalePathSegment, resolveGuideSlugFromPath } from './demoRoutes';
 import { repairDemoWorkspaceState, resolveDemoNodeIdFromPath } from './demoWorkspaceSnapshotRepair';
 
@@ -37,18 +36,15 @@ function resolveDemoSlugFromPath(pathname: string) {
 export function createDemoWorkspaceSnapshot(pathname: string, now = new Date()): WorkspacePersistedState {
   const initial = createInitialWorkspaceState(now);
   const timestamp = now.toISOString();
-  const topics = getDemoTopicsForLocale(resolveDemoLocalePathSegment(pathname));
+  const locale = resolveDemoLocalePathSegment(pathname);
+  const topics = getDemoTopicsForLocale(locale);
   const activeTopic = resolveDemoTopicFromPath(pathname, topics);
   const demoTopicNodes = createDemoTopicNodes(now, topics);
   const officialNodes = demoTopicNodes;
-  const pdf = createDemoPdfNode(timestamp);
-  const guideChildNodeIds = insertDemoPdfChild(
-    topics.filter((topic) => topic.parentId === null).map((topic) => getDemoTopicNodeId(topic)),
-    getDemoPdfAnchorNodeId(topics)
-  );
+  const sampleNodes = createDemoSampleNodes(timestamp, locale);
+  const guideChildNodeIds = topics.filter((topic) => topic.parentId === null).map((topic) => getDemoTopicNodeId(topic));
   const dive = createDemoDiveNode(topics, timestamp);
-  const index = createDemoIndexNode(resolveDemoLocalePathSegment(pathname), timestamp);
-  const allNodes = [createDemoGuidesNode(guideChildNodeIds, timestamp), ...officialNodes, pdf, ...(dive ? [dive] : []), index];
+  const allNodes = [createDemoGuidesNode(guideChildNodeIds, timestamp, locale), ...officialNodes, ...sampleNodes, ...(dive ? [dive] : [])];
   const activeNodeId = getDemoTopicNodeId(activeTopic);
   const snapshot = moveDemoGuidesBeforeInbox(ensureInboxNodeInSnapshot({
     activeNodeId,

@@ -4,6 +4,7 @@ import type { WorkspacePersistedState } from '../store/workspaceStore';
 
 import { getDemoTopicsForLocale, getDemoTopicNodeId } from './demoContent';
 import { DEMO_GUIDES_NODE_ID } from './demoGuides';
+import { DEMO_SAMPLES_NODE_ID } from './demoPdf';
 import { seedDemoPresets } from './demoPresets';
 import { resolveDemoLocalePathSegment, resolveGuideSlugFromPath } from './demoRoutes';
 
@@ -33,19 +34,22 @@ export function repairDemoWorkspaceState(state: WorkspacePersistedState, pathnam
 
 function repairDemoGuidesOrder(state: WorkspacePersistedState): WorkspacePersistedState {
   const guidesIndex = state.nodeOrder.indexOf(DEMO_GUIDES_NODE_ID);
+  const samplesIndex = state.nodeOrder.indexOf(DEMO_SAMPLES_NODE_ID);
   const inboxIndex = state.nodeOrder.indexOf(INBOX_NODE_ID);
-  if (guidesIndex < 0 || inboxIndex < 0 || guidesIndex < inboxIndex) return state;
+  const guidesOutOfOrder = guidesIndex >= 0 && inboxIndex >= 0 && guidesIndex > inboxIndex;
+  const samplesOutOfOrder = samplesIndex >= 0 && inboxIndex >= 0 && samplesIndex > inboxIndex;
+  if (!guidesOutOfOrder && !samplesOutOfOrder) return state;
+  const leading = [
+    ...(state.nodeOrder.includes(HOME_NODE_ID) ? [HOME_NODE_ID] : []),
+    ...(guidesIndex >= 0 ? [DEMO_GUIDES_NODE_ID] : []),
+    ...(samplesIndex >= 0 ? [DEMO_SAMPLES_NODE_ID] : []),
+    INBOX_NODE_ID
+  ];
   return {
     ...state,
     nodeOrder: [
-      ...(state.nodeOrder.includes(HOME_NODE_ID) ? [HOME_NODE_ID] : []),
-      DEMO_GUIDES_NODE_ID,
-      INBOX_NODE_ID,
-      ...state.nodeOrder.filter((nodeId) => (
-        nodeId !== HOME_NODE_ID &&
-        nodeId !== DEMO_GUIDES_NODE_ID &&
-        nodeId !== INBOX_NODE_ID
-      ))
+      ...leading,
+      ...state.nodeOrder.filter((nodeId) => !leading.includes(nodeId))
     ]
   };
 }

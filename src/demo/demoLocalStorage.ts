@@ -6,7 +6,10 @@ export const DEMO_STARTED_AT_KEY = `${DEMO_STORAGE_KEY_PREFIX}started-at-v1`;
 export const DEMO_SNAPSHOT_VERSION = 'demo-workspace-v1';
 export const DEMO_DIVE_CAPTURED_VERSION = 'demo:2026-12-06-dive';
 export const DEMO_INDEX_CAPTURED_VERSION = 'demo:2026-12-06-index';
-export const DEMO_CAPTURED_VERSION = 'demo:2026-12-08-pdf';
+export const DEMO_PDF_CAPTURED_VERSION = 'demo:2026-12-08-pdf';
+export const DEMO_SAMPLES_V1_CAPTURED_VERSION = 'demo:2026-12-08-samples';
+export const DEMO_SAMPLES_V2_CAPTURED_VERSION = 'demo:2026-12-08-samples-v2';
+export const DEMO_CAPTURED_VERSION = 'demo:2026-12-08-samples-v3';
 
 export function readDemoManualAdvanceDays() {
   const raw = window.localStorage.getItem(DEMO_PREVIEW_DAY_KEY);

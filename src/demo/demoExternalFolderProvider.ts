@@ -11,13 +11,6 @@ import {
   indexTopLevelFolder,
   loadDemoExternalPreview
 } from './demoExternalFolderIndex';
-import {
-  createDemoSampleFolder,
-  DEMO_SAMPLE_FOLDER_ID,
-  listDemoSampleEntries,
-  loadDemoSamplePreview
-} from './demoExternalSampleFolder';
-import { resolveDemoLocalePathSegment } from './demoRoutes';
 
 type BrowserWindowWithDirectoryPicker = Window & {
   showDirectoryPicker?: () => Promise<BrowserDirectoryHandle>;
@@ -29,19 +22,15 @@ interface DemoExternalFolderProviderState {
   folderHandles: Map<string, BrowserDirectoryHandle>;
   folders: RuntimeExternalSearchFolder[];
   listeners: Set<(folders: RuntimeExternalSearchFolder[]) => void>;
-  sampleLocale: string;
 }
 
 export function createDemoExternalFolderProvider(): ExternalFolderRuntimeProvider {
   const state = createProviderState();
   return {
     importDocument: (absolutePath) => importDemoExternalDocument(state.fileRecords.get(absolutePath) ?? null),
-    loadBrowseEntries: (folderId) => Promise.resolve(folderId === DEMO_SAMPLE_FOLDER_ID
-      ? listDemoSampleEntries(currentLocale())
-      : state.entriesByFolderId.get(folderId) ?? []),
-    loadFolders: () => Promise.resolve(listFolders(state)),
-    loadPreview: async (absolutePath) => loadDemoSamplePreview(currentLocale(), absolutePath)
-      ?? await loadDemoExternalPreview(state.fileRecords.get(absolutePath) ?? null),
+    loadBrowseEntries: (folderId) => Promise.resolve(state.entriesByFolderId.get(folderId) ?? []),
+    loadFolders: () => Promise.resolve([...state.folders]),
+    loadPreview: (absolutePath) => loadDemoExternalPreview(state.fileRecords.get(absolutePath) ?? null),
     rebuildIndex: (folderId) => rebuildIndex(state, folderId),
     saveFolders: (folders) => saveFolders(state, folders),
     canSelectFolderPath: () => Boolean((window as BrowserWindowWithDirectoryPicker).showDirectoryPicker),
@@ -56,18 +45,8 @@ function createProviderState(): DemoExternalFolderProviderState {
     fileRecords: new Map(),
     folderHandles: new Map(),
     folders: [],
-    listeners: new Set(),
-    sampleLocale: currentLocale()
+    listeners: new Set()
   };
-}
-
-function currentLocale() {
-  return resolveDemoLocalePathSegment(window.location.pathname);
-}
-
-/** The built-in sample comes first, ahead of the folders the visitor connects. */
-function listFolders(state: DemoExternalFolderProviderState) {
-  return [createDemoSampleFolder(currentLocale()), ...state.folders];
 }
 
 async function indexFolder(state: DemoExternalFolderProviderState, directoryHandle: BrowserDirectoryHandle) {
@@ -81,17 +60,12 @@ async function indexFolder(state: DemoExternalFolderProviderState, directoryHand
 }
 
 async function rebuildIndex(state: DemoExternalFolderProviderState, folderId?: string) {
-  // The sample only changes with the page language.
-  if (folderId === DEMO_SAMPLE_FOLDER_ID && state.sampleLocale !== currentLocale()) {
-    state.sampleLocale = currentLocale();
-    notifyFolders(state);
-  }
   const targetIds = folderId ? [folderId] : [...state.folderHandles.keys()];
   for (const targetId of targetIds) {
     const handle = state.folderHandles.get(targetId);
     if (handle) await indexFolder(state, handle);
   }
-  return listFolders(state);
+  return [...state.folders];
 }
 
 function saveFolders(state: DemoExternalFolderProviderState, nextFolders: RuntimeExternalSearchFolder[]) {
@@ -102,7 +76,7 @@ function saveFolders(state: DemoExternalFolderProviderState, nextFolders: Runtim
       nextIds.has(folder.id) || nextFolders.some((candidate) => candidate.folderPath === folder.folderPath)
     );
   notifyFolders(state);
-  return Promise.resolve(listFolders(state));
+  return Promise.resolve([...state.folders]);
 }
 
 async function selectFolderPath(state: DemoExternalFolderProviderState) {
@@ -125,5 +99,5 @@ function subscribeFolders(
 }
 
 function notifyFolders(state: DemoExternalFolderProviderState) {
-  state.listeners.forEach((listener) => listener(listFolders(state)));
+  state.listeners.forEach((listener) => listener([...state.folders]));
 }
