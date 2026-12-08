@@ -36,7 +36,7 @@ function buildImmersiveHotkeyItems(
   hotkeys: Pick<Parameters<typeof buildHotkeySettings>[1], 'overrides' | 'shortcutMap'>,
   t: LocalizationContextValue['t']
 ) {
-  const section = t('desktop.immersiveShortcuts.title');
+  const section = t('desktop.immersiveShortcuts.section');
   return IMMERSIVE_READING_SHORTCUT_COMMANDS.map((command): HotkeySettingItem => {
     const shortcuts = hotkeys.shortcutMap[command.id];
     return {

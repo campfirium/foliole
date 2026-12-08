@@ -110,6 +110,6 @@ it('lists the immersive reading keys as editable items in their own section', ()
   }, english);
 
   const outline = settings.hotkeyItems.find((item) => item.commandId === APP_COMMAND_IDS.immersiveToggleOutline);
-  expect(outline).toMatchObject({ primaryShortcutLabel: 'C', section: 'Immersive Reading', title: 'Show or hide the outline' });
-  expect(settings.hotkeyItems.filter((item) => item.section === 'Immersive Reading')).toHaveLength(5);
+  expect(outline).toMatchObject({ primaryShortcutLabel: 'C', section: 'Reading Mode', title: 'Toggle outline' });
+  expect(settings.hotkeyItems.filter((item) => item.section === 'Reading Mode')).toHaveLength(5);
 });
