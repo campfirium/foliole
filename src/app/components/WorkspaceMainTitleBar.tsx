@@ -4,6 +4,7 @@ import { useTranslation, type Translate } from '../../shared/localization/Locali
 import type { ExternalLibraryBrowseEntry } from '../../shared/platform/externalLibraryBrowseRepository';
 
 import type { ExternalLibrarySelection } from './externalLibraryBrowseModel';
+import { useFeedMode } from './feed/FeedModeContext';
 import { WindowTitleBar } from './WindowTitleBar';
 import type { WorkspaceLayoutProps } from './workspaceLayoutGroupedProps';
 import type { WorkspaceRightPanelId } from './WorkspaceTopToolbar';
@@ -69,15 +70,19 @@ export function WorkspaceMainTitleBar({
   props: WorkspaceTitleBarSource;
 }) {
   const t = useTranslation();
+  const feed = useFeedMode();
   const { externalLibrary, layoutChrome, navigation, nodeList, review, trash } = props;
   if (layoutChrome.isImmersiveMode) {
     return null;
   }
   const externalTitle = resolveExternalTitleBarTitle(externalLibrary);
+  const feedTitle = feed
+    ? (feed.managing ? t('desktop.feed.manage') : (feed.current?.title.trim() || t('desktop.feed.title')))
+    : null;
   return (
       <WindowTitleBar
         activeRightPanelId={activeRightPanelId}
-        centerTitle={externalTitle ?? resolveReviewTitleBarTitle(review, t) ?? resolveWindowTitleBarTitle(
+        centerTitle={feedTitle ?? externalTitle ?? resolveReviewTitleBarTitle(review, t) ?? resolveWindowTitleBarTitle(
           trash.isViewingTrashNode ? trash.selectedTrashNodeId : navigation.activeNodeId,
           nodeList.nodesById,
           t
@@ -96,7 +101,7 @@ export function WorkspaceMainTitleBar({
         onToggleRightSidebarVisibility={layoutChrome.onToggleRightSidebarVisibility}
         rightSidebarWidth={layoutChrome.rightSidebarWidth}
         keepFloatingSidebarControls={layoutChrome.compactSidebars?.hoverEnabled}
-        {...definedProps({ centerTitleIcon: externalTitle ? ('external' as const) : undefined })}
+        {...definedProps({ centerTitleIcon: !feedTitle && externalTitle ? ('external' as const) : undefined })}
       />
   );
 }

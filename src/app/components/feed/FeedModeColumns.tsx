@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { WorkspaceCollectionSurface } from '../WorkspaceCollectionSurface';
@@ -8,7 +8,7 @@ import { FeedManagementPanel } from './FeedManagementPanel';
 import { type FeedModeValue, useFeedMode } from './FeedModeContext';
 import { FeedModeDocument } from './FeedModeDocument';
 import { FeedListHeader, FeedTreeHeader } from './FeedModeHeaders';
-import { FeedSubscriptionColumn } from './FeedSubscriptionColumn';
+import { collectFeedCollapsibleGroupKeys, FeedSubscriptionColumn } from './FeedSubscriptionColumn';
 
 /**
  * Shows Feed in one workspace column while Feed is open. The library content stays mounted
@@ -33,18 +33,35 @@ export function FeedModeSwap({ children, layer }: { children: ReactNode; layer: 
 /** Folder column: the Feed tree. List column: the posts. Each under the frame's own header row. */
 export function FeedListColumns({ feed }: { feed: FeedModeValue }) {
   const [adding, setAdding] = useState(false);
+  const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<string>>(new Set());
+  const groupKeys = useMemo(() => collectFeedCollapsibleGroupKeys(feed.model.subscriptions), [feed.model.subscriptions]);
+  const hasCollapsedGroups = groupKeys.some((key) => collapsedGroups.has(key));
+  const toggleGroup = (key: string) => setCollapsedGroups((previous) => {
+    const next = new Set(previous);
+    if (next.has(key)) next.delete(key); else next.add(key);
+    return next;
+  });
+  const toggleAllGroups = () => setCollapsedGroups(hasCollapsedGroups ? new Set() : new Set(groupKeys));
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden text-foreground" data-testid="feed-view">
       <WorkspaceCollectionSurface
         folderColumn={(
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <FeedTreeHeader feed={feed} onAdd={() => setAdding(true)} />
+            <FeedTreeHeader
+              feed={feed}
+              hasCollapsedGroups={hasCollapsedGroups}
+              hasCollapsibleGroups={groupKeys.length > 0}
+              onAdd={() => setAdding(true)}
+              onToggleAllGroups={toggleAllGroups}
+            />
             <FeedSubscriptionColumn
               adding={adding}
+              collapsedGroups={collapsedGroups}
               managing={feed.managing}
               model={feed.model}
               onAddingChange={setAdding}
               onManagingChange={feed.setManaging}
+              onToggleGroup={toggleGroup}
             />
           </div>
         )}
@@ -74,7 +91,6 @@ export function FeedDocumentColumn({ feed }: { feed: FeedModeValue }) {
           onOpenOriginal={() => commands.openOriginal(current)}
           onSave={() => void commands.save(current)}
           onSelect={model.select}
-          onToggleIgnored={() => current.isIgnored ? void commands.setFlag('ignored', current.id, false) : void model.ignoreCurrent()}
           onToggleRead={() => void commands.setFlag('read', current.id, !current.isRead)}
         />
       ) : (

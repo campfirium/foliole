@@ -1,19 +1,85 @@
-import { Plus } from 'lucide-react';
+import { Bookmark, Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
 import type { FeedItemSummary } from '../../../../lib/core/feed/feedStore';
+import { buildRemoteImageRenderUrl } from '../../../../lib/platform/remoteImageProtocolUrl';
 import { projectMarkdownDisplayText } from '../../../features/nodes/model/nodeListLabelProjection';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { AppIconButton, AppInput } from '../../../shared/ui';
-import { FolderListTextItem } from '../FolderListItemRow';
 
-/** Same date label as the library's content list. */
+/** Compact date label for the Feed post list: M-D in the current year, YYYY-MM-DD otherwise. */
 export function feedListDateLabel(item: Pick<FeedItemSummary, 'fetchedAt' | 'publishedAt'>) {
   const date = new Date(item.publishedAt ?? item.fetchedAt);
-  return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10);
+  if (Number.isNaN(date.getTime())) return '';
+  const iso = date.toISOString().slice(0, 10);
+  return date.getUTCFullYear() === new Date().getUTCFullYear() ? iso.slice(5) : iso;
 }
 
-/** The posts in the list column, drawn with the library's content list rows: title, date, opening, source. */
+function FeedPostThumbnail({ imageUrl }: { imageUrl: string | null }) {
+  const [failed, setFailed] = useState(false);
+  if (!imageUrl || failed) return null;
+  const src = buildRemoteImageRenderUrl({ nodeId: null, persist: false, sourceUrl: imageUrl });
+  return (
+    <img
+      alt=""
+      aria-hidden="true"
+      className="mt-4 size-11 shrink-0 rounded-md border border-foreground/[0.06] object-cover"
+      decoding="async"
+      loading="lazy"
+      onError={() => setFailed(true)}
+      src={src}
+    />
+  );
+}
+
+function FeedPostRow({ active, item, onSelect }: {
+  active: boolean;
+  item: FeedItemSummary;
+  onSelect: (itemId: string) => void;
+}) {
+  const summary = item.summary ? projectMarkdownDisplayText(item.summary).trim() : '';
+  const dateLabel = feedListDateLabel(item);
+  const unread = !item.isRead;
+  return (
+    <li
+      className="relative list-none [&+li]:before:pointer-events-none [&+li]:before:absolute [&+li]:before:inset-x-2.5 [&+li]:before:top-0 [&+li]:before:h-px [&+li]:before:bg-foreground/[0.06] [&[data-active=true]]:before:opacity-0 [&[data-active=true]+li]:before:opacity-0 hover:before:opacity-0 hover:[&+li]:before:opacity-0"
+      data-active={active ? 'true' : undefined}
+      data-feed-read={item.isRead ? 'true' : 'false'}
+    >
+      <button
+        aria-current={active ? 'true' : undefined}
+        className={`flex w-full items-start gap-2.5 rounded-[7px] px-2.5 py-2.5 text-left transition-colors ${
+          active ? 'bg-foreground/[0.08]' : 'hover:bg-foreground/[0.04]'
+        }`}
+        data-testid={`feed-post-row-${item.id}`}
+        onClick={() => onSelect(item.id)}
+        type="button"
+      >
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <div className="flex items-center gap-1.5 text-ui-xs leading-4 text-foreground/45">
+            {unread ? <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[var(--role-accent)]" data-testid="feed-unread-dot" /> : null}
+            {item.siteName ? (
+              <span className={`min-w-0 truncate ${unread ? 'text-foreground/60' : 'text-foreground/45'}`}>{item.siteName}</span>
+            ) : null}
+            {item.libraryState === 'saved' ? (
+              <Bookmark aria-hidden="true" className="shrink-0 fill-current text-[var(--role-accent)]" size={11} strokeWidth={1.8} />
+            ) : null}
+            {dateLabel ? <span className="ml-auto shrink-0 tabular-nums">{dateLabel}</span> : null}
+          </div>
+          <span className={`line-clamp-2 text-[13.5px] leading-[1.42] ${unread ? 'font-medium text-foreground' : 'font-normal text-foreground/60'}`}>
+            {item.title}
+          </span>
+          {summary ? (
+            <span className="line-clamp-2 text-ui-xs leading-[1.48] text-foreground/45">{summary}</span>
+          ) : null}
+        </div>
+        <FeedPostThumbnail imageUrl={item.imageUrl} />
+      </button>
+    </li>
+  );
+}
+
+/** Adaptive compact Feed post list: natural row height, unread/read contrast, saved indicator and quiet scrollbars. */
 export function FeedItemList({ activeId, items, onSelect }: {
   activeId: string | null;
   items: FeedItemSummary[];
@@ -21,24 +87,14 @@ export function FeedItemList({ activeId, items, onSelect }: {
 }) {
   const { t } = useLocalization();
   return (
-    <div className="app-scrollbar workspace-region-main-topic flex min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-4 pt-1" data-testid="feed-item-list">
+    <div className="app-scrollbar workspace-region-main-topic flex min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-1.5 pb-4 pt-0.5" data-testid="feed-item-list">
       <section aria-label={t('desktop.feed.title')} className="flex w-full flex-1 flex-col">
         <ul className="m-0 p-0">
           {items.map((item) => (
-            <FolderListTextItem
-              active={item.id === activeId}
-              ariaLabel={item.title}
-              author={item.siteName}
-              dateLabel={feedListDateLabel(item)}
-              key={item.id}
-              nodeId={item.id}
-              onClick={() => onSelect(item.id)}
-              summary={item.summary ? projectMarkdownDisplayText(item.summary) : ''}
-              title={item.title}
-            />
+            <FeedPostRow active={item.id === activeId} item={item} key={item.id} onSelect={onSelect} />
           ))}
         </ul>
-        {items.length === 0 ? <p className="pt-4 text-ui-sm text-foreground/50" role="status">{t('desktop.feed.empty')}</p> : null}
+        {items.length === 0 ? <p className="px-3 pt-4 text-ui-sm text-foreground/50" role="status">{t('desktop.feed.empty')}</p> : null}
       </section>
     </div>
   );

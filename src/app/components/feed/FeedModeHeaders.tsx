@@ -1,4 +1,4 @@
-import { CheckCheck, ListFilter, Plus, RefreshCw } from 'lucide-react';
+import { CheckCheck, ChevronLeft, ChevronsDownUp, ChevronsUpDown, Circle, CircleDot, Plus, RefreshCw } from 'lucide-react';
 
 import { NodeListSearchOverlay, renderSearchLauncher } from '../../../features/nodes/components/NodeListSearchOverlay';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
@@ -14,26 +14,49 @@ import {
 import { WorkspaceContentSortControls } from '../WorkspaceContentSortControls';
 
 import type { FeedModeValue } from './FeedModeContext';
+import { closeFeedView } from './feedViewStore';
 
 // The same header row and icon buttons as the library's folder and topic columns; only the actions differ.
-const HEADER_CLASS_NAME = 'relative min-h-[var(--workspace-top-toolbar-height)] justify-between gap-3 overflow-hidden px-4';
+const HEADER_CLASS_NAME = 'relative min-h-[var(--workspace-top-toolbar-height)] justify-between gap-2 overflow-hidden px-3';
 const ICON_BUTTON_CLASS_NAME = 'size-8 text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground';
 
-/** Folder column header: refresh every subscription; add one, or manage them (OPML import lives there). */
-export function FeedTreeHeader({ feed, onAdd }: { feed: FeedModeValue; onAdd: () => void }) {
+/** Folder column header: return from Feed on the left; collapse/expand groups and add/manage subscriptions on the right. */
+export function FeedTreeHeader({
+  feed,
+  hasCollapsibleGroups,
+  hasCollapsedGroups,
+  onAdd,
+  onToggleAllGroups
+}: {
+  feed: FeedModeValue;
+  hasCollapsibleGroups: boolean;
+  hasCollapsedGroups: boolean;
+  onAdd: () => void;
+  onToggleAllGroups: () => void;
+}) {
   const { t } = useLocalization();
   return (
     <AppToolbar as="header" className={HEADER_CLASS_NAME}>
-      <h2 className="sr-only">{t('desktop.feed.subscriptions')}</h2>
-      <span aria-hidden="true" className="size-8" />
+      <button
+        aria-label={t('desktop.linkPanels.back')}
+        className="inline-flex h-8 min-w-0 items-center gap-1 rounded-md px-1.5 text-ui-sm font-medium text-foreground/90 transition-colors hover:bg-foreground/[0.04] hover:text-foreground"
+        data-testid="feed-back-button"
+        onClick={() => closeFeedView()}
+        type="button"
+      >
+        <ChevronLeft aria-hidden="true" className="shrink-0 text-foreground/60" size={15} strokeWidth={1.9} />
+        <span className="truncate">{t('desktop.feed.title')}</span>
+      </button>
       <span aria-hidden="true" className="min-w-0 flex-1" />
       <ToolbarActionGroup ariaLabel={t('desktop.feed.treeActions')}>
         <AppIconButton
           className={ICON_BUTTON_CLASS_NAME}
-          disabled={feed.model.busy}
-          icon={<RefreshCw size={16} strokeWidth={1.9} />}
-          label={t('desktop.feed.refresh')}
-          onClick={() => void feed.model.refresh()}
+          disabled={!hasCollapsibleGroups}
+          icon={hasCollapsedGroups
+            ? <ChevronsUpDown size={16} strokeWidth={1.9} />
+            : <ChevronsDownUp size={16} strokeWidth={1.9} />}
+          label={hasCollapsedGroups ? t('desktop.nodeList.expandAll') : t('desktop.nodeList.collapseAll')}
+          onClick={onToggleAllGroups}
         />
         <AppDropdownMenu>
           <AppDropdownMenuTrigger asChild>
@@ -55,18 +78,24 @@ export function FeedTreeHeader({ feed, onAdd }: { feed: FeedModeValue; onAdd: ()
   );
 }
 
-/** List column header: search, newest/oldest first, unread only or all, mark everything shown as read. */
+/** List column header: search; refresh, newest/oldest sort, unread/all toggle, mark all read. */
 export function FeedListHeader({ feed }: { feed: FeedModeValue }) {
   const { t } = useLocalization();
-  const { model } = feed;
-  const { searchOpen, setSearchOpen } = feed;
-  const showingAll = model.filter === 'all';
+  const { model, searchOpen, setSearchOpen } = feed;
+  const unreadOnly = model.filter === 'unread';
   return (
     <AppToolbar as="header" className={HEADER_CLASS_NAME}>
       <h2 className="sr-only">{t('desktop.feed.title')}</h2>
       {renderSearchLauncher(() => setSearchOpen(true))}
       <span aria-hidden="true" className="min-w-0 flex-1" />
       <ToolbarActionGroup ariaLabel={t('desktop.feed.listActions')}>
+        <AppIconButton
+          className={ICON_BUTTON_CLASS_NAME}
+          disabled={model.busy}
+          icon={<RefreshCw size={16} strokeWidth={1.9} />}
+          label={t('desktop.feed.refresh')}
+          onClick={() => void model.refresh()}
+        />
         <WorkspaceContentSortControls
           onChangeSortDirection={model.setSortDirection}
           onChangeSortKey={() => undefined}
@@ -75,11 +104,12 @@ export function FeedListHeader({ feed }: { feed: FeedModeValue }) {
           sortKey="importedAt"
         />
         <AppIconButton
-          aria-pressed={showingAll}
-          className={`${ICON_BUTTON_CLASS_NAME} aria-pressed:text-foreground`}
-          icon={<ListFilter size={16} strokeWidth={1.9} />}
-          label={showingAll ? t('desktop.feed.showUnreadOnly') : t('desktop.feed.showAll')}
-          onClick={() => model.setFilter(showingAll ? 'unread' : 'all')}
+          aria-pressed={unreadOnly}
+          className={`${ICON_BUTTON_CLASS_NAME} aria-pressed:bg-foreground/[0.06] aria-pressed:text-foreground`}
+          data-testid="feed-unread-toggle"
+          icon={unreadOnly ? <CircleDot size={15} strokeWidth={1.9} /> : <Circle size={15} strokeWidth={1.9} />}
+          label={unreadOnly ? t('desktop.feed.showAll') : t('desktop.feed.showUnreadOnly')}
+          onClick={() => model.setFilter(unreadOnly ? 'all' : 'unread')}
         />
         <AppIconButton
           className={ICON_BUTTON_CLASS_NAME}

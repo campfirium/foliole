@@ -1,4 +1,4 @@
-import { BookmarkCheck, BookmarkPlus, Circle, CircleCheck, EyeOff, ExternalLink, Library, LoaderCircle, ScrollText, Undo2 } from 'lucide-react';
+import { Bookmark, BookmarkCheck, Circle, CircleCheck, EyeOff, ExternalLink, Library, LoaderCircle, ScrollText, Undo2 } from 'lucide-react';
 import { type ReactNode, useEffect } from 'react';
 
 import type { FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFeedContract';
@@ -32,7 +32,7 @@ export const SAVE_LABEL_KEYS = {
 export const SAVE_ICONS: Record<FeedSaveButtonState, ReactNode> = {
   in_library: <Library aria-hidden="true" size={15} strokeWidth={1.8} />,
   restore: <Undo2 aria-hidden="true" size={15} strokeWidth={1.8} />,
-  save: <BookmarkPlus aria-hidden="true" size={15} strokeWidth={1.8} />,
+  save: <Bookmark aria-hidden="true" size={15} strokeWidth={1.8} />,
   saved: <BookmarkCheck aria-hidden="true" size={15} strokeWidth={1.8} />
 };
 
@@ -118,11 +118,12 @@ function FeedFullTextButton({ item }: { item: FeedItemWithLibraryMatch }) {
 }
 
 export function feedArticleMeta(item: FeedItemWithLibraryMatch, locale: string, t: Translate) {
+  const site = item.siteName?.trim() || null;
+  const author = item.author?.trim() || null;
   return [
-    item.siteName,
-    item.author,
+    site,
+    author && author !== site ? author : null,
     formatFeedDate(item.publishedAt ?? item.fetchedAt, locale),
-    item.wordCount > 0 ? t('desktop.feed.readingTime', { count: Math.max(1, Math.round(item.wordCount / 250)) }) : null,
     item.contentKind === 'summary' ? t('desktop.feed.summaryOnly') : null
   ].filter(Boolean).join(' · ');
 }

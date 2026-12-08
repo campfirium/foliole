@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFeedContract';
@@ -28,7 +29,6 @@ export interface FeedModeDocumentProps {
   onOpenOriginal: () => void;
   onSave: () => void;
   onSelect: (itemId: string) => void;
-  onToggleIgnored: () => void;
   onToggleRead: () => void;
 }
 
@@ -56,7 +56,42 @@ function useFeedReadingHistory(currentId: string, onSelect: (itemId: string) => 
   return { canGoBack: state.index > 0, canGoForward: state.index < state.ids.length - 1, go };
 }
 
-/** The frame's document header: navigation on the left; save and a ⋯ menu on the right. */
+function FeedDocumentMoreMenu({
+  fetching,
+  item,
+  onFetchFullText,
+  onOpenOriginal,
+  onToggleRead
+}: {
+  fetching: boolean;
+  item: FeedItemWithLibraryMatch;
+  onFetchFullText: () => void;
+  onOpenOriginal: () => void;
+  onToggleRead: () => void;
+}) {
+  const { t } = useLocalization();
+  return (
+    <AppDropdownMenu>
+      <AppDropdownMenuTrigger asChild>
+        <AppIconButton className={ICON_BUTTON_CLASS_NAME} icon={<MoreOptionsIcon />} label={t('desktop.feed.moreActions', { title: item.title })} />
+      </AppDropdownMenuTrigger>
+      <AppDropdownMenuContent align="end" sideOffset={6}>
+        {item.fetchedHere && item.url ? (
+          <AppDropdownMenuItem data-testid="feed-fetch-full-text" disabled={fetching} onSelect={onFetchFullText}>
+            {fetching ? t('desktop.feed.fullText.fetching') : t('desktop.feed.fullText.fetch')}
+          </AppDropdownMenuItem>
+        ) : null}
+        {item.url ? (
+          <AppDropdownMenuItem onSelect={onOpenOriginal}>{t('desktop.feed.openOriginal')}</AppDropdownMenuItem>
+        ) : null}
+        {item.url ? <AppDropdownMenuSeparator /> : null}
+        <AppDropdownMenuItem onSelect={onToggleRead}>{item.isRead ? t('desktop.feed.markUnread') : t('desktop.feed.markRead')}</AppDropdownMenuItem>
+      </AppDropdownMenuContent>
+    </AppDropdownMenu>
+  );
+}
+
+/** The frame's document header: navigation on the left; checkmark read toggle, bookmark save and a ⋯ menu on the right. */
 function FeedDocumentHeader(props: FeedModeDocumentProps) {
   const { t } = useLocalization();
   const { item } = props;
@@ -83,33 +118,28 @@ function FeedDocumentHeader(props: FeedModeDocumentProps) {
           <span aria-hidden="true" />
           <ToolbarActionGroup ariaLabel={t('desktop.document.editorActions')} className="justify-end">
             <AppIconButton
+              aria-pressed={item.isRead}
+              className={`${ICON_BUTTON_CLASS_NAME} aria-pressed:text-[var(--role-accent)]`}
+              data-testid="feed-read-toggle"
+              icon={<Check aria-hidden="true" size={15} strokeWidth={1.9} />}
+              label={item.isRead ? t('desktop.feed.markUnread') : t('desktop.feed.markRead')}
+              onClick={props.onToggleRead}
+            />
+            <AppIconButton
               aria-pressed={saveState !== 'save'}
-              className={ICON_BUTTON_CLASS_NAME}
+              className={`${ICON_BUTTON_CLASS_NAME} aria-pressed:text-[var(--role-accent)]`}
               data-feed-save-state={saveState}
               icon={SAVE_ICONS[saveState]}
               label={t(SAVE_LABEL_KEYS[saveState])}
               onClick={props.onSave}
             />
-            <AppDropdownMenu>
-              <AppDropdownMenuTrigger asChild>
-                <AppIconButton className={ICON_BUTTON_CLASS_NAME} icon={<MoreOptionsIcon />} label={t('desktop.feed.moreActions', { title: item.title })} />
-              </AppDropdownMenuTrigger>
-              <AppDropdownMenuContent align="end" sideOffset={6}>
-                <AppDropdownMenuItem onSelect={props.onToggleRead}>{item.isRead ? t('desktop.feed.markUnread') : t('desktop.feed.markRead')}</AppDropdownMenuItem>
-                <AppDropdownMenuItem onSelect={props.onToggleIgnored}>{item.isIgnored ? t('desktop.feed.unignore') : t('desktop.feed.ignore')}</AppDropdownMenuItem>
-                {item.fetchedHere && item.url ? (
-                  <AppDropdownMenuItem data-testid="feed-fetch-full-text" disabled={busyIds.has(item.id)} onSelect={() => void fetchFullText(item)}>
-                    {busyIds.has(item.id) ? t('desktop.feed.fullText.fetching') : t('desktop.feed.fullText.fetch')}
-                  </AppDropdownMenuItem>
-                ) : null}
-                {item.url ? (
-                  <>
-                    <AppDropdownMenuSeparator />
-                    <AppDropdownMenuItem onSelect={props.onOpenOriginal}>{t('desktop.feed.openOriginal')}</AppDropdownMenuItem>
-                  </>
-                ) : null}
-              </AppDropdownMenuContent>
-            </AppDropdownMenu>
+            <FeedDocumentMoreMenu
+              fetching={busyIds.has(item.id)}
+              item={item}
+              onFetchFullText={() => void fetchFullText(item)}
+              onOpenOriginal={props.onOpenOriginal}
+              onToggleRead={props.onToggleRead}
+            />
           </ToolbarActionGroup>
         </div>
       </div>
