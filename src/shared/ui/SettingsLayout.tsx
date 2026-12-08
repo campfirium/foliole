@@ -52,7 +52,7 @@ export function settingsHotkeyChipClearClassName(className?: string) {
 }
 
 export function settingsHotkeyRowClassName(className?: string) {
-  return cn('grid min-h-14 items-center gap-4 border-t border-settings-divider/55 px-5 py-2.5 first:border-t-0', SETTINGS_HOTKEY_LIST_COLUMNS_CLASS_NAME, className);
+  return cn('grid min-h-11 items-center gap-4 border-t border-settings-divider/55 px-5 py-1.5 first:border-t-0', SETTINGS_HOTKEY_LIST_COLUMNS_CLASS_NAME, className);
 }
 
 export function settingsFieldClassName(className?: string) {

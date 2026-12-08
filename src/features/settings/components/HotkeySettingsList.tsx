@@ -1,5 +1,5 @@
 import { CirclePlus, X } from 'lucide-react';
-import { Fragment, useEffect, useRef } from 'react';
+import { Fragment, useEffect, useId, useRef } from 'react';
 
 import { formatSerializedShortcutDisplayLabel } from '../../../shared/commands/shortcutDisplay';
 import { cn } from '../../../shared/lib/utils';
@@ -111,7 +111,7 @@ function HotkeyRow(props: HotkeyRowProps) {
     <div className={settingsHotkeyRowClassName()} role="listitem">
       <div className="min-w-0">
         <div className="truncate text-[0.95rem] text-foreground">{props.item.title}</div>
-        <div className={cn('mt-0.5 truncate text-sm', conflictClassName(props.item))}>{props.item.conflictMessage ?? props.item.section ?? t('settings.hotkeys.otherSection')}</div>
+        {props.item.conflictMessage ? <div className={cn('mt-0.5 truncate text-sm', conflictClassName(props.item))}>{props.item.conflictMessage}</div> : null}
       </div>
       <div className="flex min-w-0 items-center justify-end gap-1.5">
         {displayEntries.map((entry, index) => (
@@ -142,10 +142,39 @@ function HotkeyRow(props: HotkeyRowProps) {
   );
 }
 
+function groupBySection(items: HotkeySettingItem[], fallbackSection: string) {
+  const groups = new Map<string, HotkeySettingItem[]>();
+  for (const item of items) {
+    const section = item.section ?? fallbackSection;
+    const group = groups.get(section);
+    if (group) group.push(item);
+    else groups.set(section, [item]);
+  }
+  return [...groups.entries()].map(([section, sectionItems]) => ({ section, items: sectionItems }));
+}
+
 export function HotkeyList(props: { items: HotkeySettingItem[]; model: ReturnType<typeof useHotkeySectionModel> }) {
   const t = useTranslation();
+  const headingIdPrefix = useId();
   return (
-    <div aria-label={t('settings.hotkeys.commandList')} role="list">
+    <div aria-label={t('settings.hotkeys.commandList')} role="group">
+      {groupBySection(props.items, t('settings.hotkeys.otherSection')).map((group, groupIndex) => {
+        const headingId = `${headingIdPrefix}-${groupIndex}`;
+        return (
+          <section aria-labelledby={headingId} key={group.section}>
+            <h3 className="sticky top-0 z-10 bg-settings-group px-5 pb-1.5 pt-5 text-ui-sm font-medium text-foreground/55" id={headingId}>{group.section}</h3>
+            <HotkeyGroupRows items={group.items} model={props.model} />
+          </section>
+        );
+      })}
+      {!props.items.length ? <p className="border-t border-settings-divider/55 px-5 py-4 text-foreground/65">{t('settings.hotkeys.empty')}</p> : null}
+    </div>
+  );
+}
+
+function HotkeyGroupRows(props: { items: HotkeySettingItem[]; model: ReturnType<typeof useHotkeySectionModel> }) {
+  return (
+    <div role="list">
       {props.items.map((item) => {
         const draft = props.model.draftById[item.commandId];
         const hasDraftChange = Boolean(draft && (draft.primary !== item.primaryShortcutLabel || draft.secondary !== item.secondaryShortcutLabel));
@@ -171,7 +200,6 @@ export function HotkeyList(props: { items: HotkeySettingItem[]; model: ReturnTyp
           />
         );
       })}
-      {!props.items.length ? <p className="border-t border-settings-divider/55 px-5 py-4 text-foreground/65">{t('settings.hotkeys.empty')}</p> : null}
     </div>
   );
 }
