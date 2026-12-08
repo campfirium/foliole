@@ -3,10 +3,6 @@ import { CheckCheck, ChevronLeft, ChevronsDownUp, ChevronsUpDown, Circle, Circle
 import { NodeListSearchOverlay, renderSearchLauncher } from '../../../features/nodes/components/NodeListSearchOverlay';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import {
-  AppDropdownMenu,
-  AppDropdownMenuContent,
-  AppDropdownMenuItem,
-  AppDropdownMenuTrigger,
   AppIconButton,
   AppToolbar,
   ToolbarActionGroup
@@ -20,15 +16,13 @@ import { closeFeedView } from './feedViewStore';
 const HEADER_CLASS_NAME = 'relative min-h-[var(--workspace-top-toolbar-height)] justify-between gap-2 overflow-hidden px-3';
 const ICON_BUTTON_CLASS_NAME = 'size-8 text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground';
 
-/** Folder column header: return from Feed on the left; collapse/expand groups and add/manage subscriptions on the right. */
+/** Folder column header: return from Feed on the left; collapse/expand groups and add (the centered add palette) on the right. */
 export function FeedTreeHeader({
-  feed,
   hasCollapsibleGroups,
   hasCollapsedGroups,
   onAdd,
   onToggleAllGroups
 }: {
-  feed: FeedModeValue;
   hasCollapsibleGroups: boolean;
   hasCollapsedGroups: boolean;
   onAdd: () => void;
@@ -58,21 +52,7 @@ export function FeedTreeHeader({
           label={hasCollapsedGroups ? t('desktop.nodeList.expandAll') : t('desktop.nodeList.collapseAll')}
           onClick={onToggleAllGroups}
         />
-        <AppDropdownMenu>
-          <AppDropdownMenuTrigger asChild>
-            <button
-              aria-label={t('desktop.feed.add')}
-              className="inline-flex size-8 items-center justify-center rounded-md bg-transparent text-foreground/70 transition-colors hover:bg-foreground/[0.04] hover:text-foreground"
-              type="button"
-            >
-              <Plus aria-hidden="true" size={16} strokeWidth={1.9} />
-            </button>
-          </AppDropdownMenuTrigger>
-          <AppDropdownMenuContent align="end" className="min-w-[200px]" sideOffset={8}>
-            <AppDropdownMenuItem onSelect={onAdd}>{t('desktop.feed.add')}</AppDropdownMenuItem>
-            <AppDropdownMenuItem onSelect={() => feed.setManaging(true)}>{t('desktop.feed.manage')}</AppDropdownMenuItem>
-          </AppDropdownMenuContent>
-        </AppDropdownMenu>
+        <AppIconButton className={ICON_BUTTON_CLASS_NAME} icon={<Plus size={16} strokeWidth={1.9} />} label={t('desktop.feed.add')} onClick={onAdd} />
       </ToolbarActionGroup>
     </AppToolbar>
   );

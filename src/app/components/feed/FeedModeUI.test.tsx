@@ -232,3 +232,27 @@ it('opens the subscription and group context menus and the edit dialog from the 
   expect(dialog.getByDisplayValue('Simon Willison')).toBeInTheDocument();
   expect(dialog.getByDisplayValue('Tech')).toBeInTheDocument();
 });
+
+it('adds a subscription from the centered palette opened by the tree header +', async () => {
+  const feed = makeFeedModeValue();
+  act(() => openFeedView());
+  renderWithLocalization(<FeedListColumns feed={feed} />);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Add subscription' }));
+  const palette = within(screen.getByTestId('feed-add-palette'));
+  expect(palette.getByText('Import OPML…')).toBeInTheDocument();
+  expect(palette.getByText('Feed settings…')).toBeInTheDocument();
+  expect(palette.queryByText('Subscribe')).toBeNull();
+
+  fireEvent.change(palette.getByRole('textbox', { name: 'Feed or website address' }), { target: { value: ' https://example.com/feed ' } });
+  fireEvent.click(palette.getByRole('switch', { name: 'Allow local network addresses' }));
+  fireEvent.keyDown(palette.getByRole('textbox', { name: 'Feed or website address' }), { key: 'Enter' });
+  expect(feed.model.addSubscription).toHaveBeenCalledWith('https://example.com/feed', true);
+  await act(async () => undefined);
+  expect(screen.queryByTestId('feed-add-palette')).toBeNull();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Add subscription' }));
+  fireEvent.click(within(screen.getByTestId('feed-add-palette')).getByText('Feed settings…'));
+  expect(feed.setManaging).toHaveBeenCalledWith(true);
+  expect(screen.queryByTestId('feed-add-palette')).toBeNull();
+});

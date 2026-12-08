@@ -1,11 +1,10 @@
-import { Bookmark, Plus } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { Bookmark } from 'lucide-react';
+import { useState } from 'react';
 
 import type { FeedItemSummary } from '../../../../lib/core/feed/feedStore';
 import { buildRemoteImageRenderUrl } from '../../../../lib/platform/remoteImageProtocolUrl';
 import { projectMarkdownDisplayText } from '../../../features/nodes/model/nodeListLabelProjection';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
-import { AppIconButton, AppInput } from '../../../shared/ui';
 
 /** Compact date label for the Feed post list: M-D in the current year, YYYY-MM-DD otherwise. */
 export function feedListDateLabel(item: Pick<FeedItemSummary, 'fetchedAt' | 'publishedAt'>) {
@@ -101,24 +100,3 @@ export function FeedItemList({ activeId, items, onSelect, showSource = true }: {
   );
 }
 
-export function FeedAddSubscriptionForm({ busy, onSubmit }: { busy: boolean; onSubmit: (url: string, allowPrivateNetwork: boolean) => void }) {
-  const { t } = useLocalization();
-  const [url, setUrl] = useState('');
-  const [allowPrivateNetwork, setAllowPrivateNetwork] = useState(false);
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (!busy && url.trim()) onSubmit(url, allowPrivateNetwork);
-  };
-  return (
-    <form className="flex flex-col gap-1.5 px-3 pb-2" onSubmit={submit}>
-      <div className="flex items-center gap-1">
-        <AppInput aria-label={t('desktop.feed.urlLabel')} autoFocus className="flex-1" disabled={busy} onChange={(event) => setUrl(event.target.value)} placeholder="https://example.com/feed" value={url} />
-        <AppIconButton disabled={busy || !url.trim()} icon={<Plus aria-hidden="true" size={15} strokeWidth={1.8} />} label={t('desktop.feed.addSubmit')} type="submit" />
-      </div>
-      <label className="flex items-center gap-2 px-1 text-ui-xs text-foreground/60">
-        <input checked={allowPrivateNetwork} onChange={(event) => setAllowPrivateNetwork(event.target.checked)} type="checkbox" />
-        {t('desktop.feed.allowLocal')}
-      </label>
-    </form>
-  );
-}

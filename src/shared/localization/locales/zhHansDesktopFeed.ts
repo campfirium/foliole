@@ -10,6 +10,8 @@ export const ZH_HANS_DESKTOP_FEED_TRANSLATIONS: Partial<Record<TranslationKey, s
   'desktop.feed.add': '添加订阅',
   'desktop.feed.addSubmit': '订阅',
   'desktop.feed.urlLabel': '订阅源或网站地址',
+  'desktop.feed.addPlaceholder': '粘贴订阅源或网站地址',
+  'desktop.feed.settingsEntry': 'Feed 设置…',
   'desktop.feed.allowLocal': '允许局域网地址',
   'desktop.feed.refresh': '刷新全部订阅',
   'desktop.feed.filter.label': '显示',

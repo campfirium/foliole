@@ -54,9 +54,10 @@ test('release builds show the Feed entry, subscribe and read a post', async ({ d
     await expect(feedView).toBeVisible();
 
     await feedView.getByRole('button', { name: 'Add subscription' }).click();
-    await feedView.getByRole('textbox', { name: 'Feed or website address' }).fill(`http://127.0.0.1:${port}/feed.xml`);
-    await feedView.getByRole('checkbox', { name: 'Allow local network addresses' }).check();
-    await feedView.getByRole('button', { name: 'Subscribe' }).click();
+    const addPalette = desktopWindow.getByTestId('feed-add-palette');
+    await addPalette.getByRole('textbox', { name: 'Feed or website address' }).fill(`http://127.0.0.1:${port}/feed.xml`);
+    await addPalette.getByRole('switch', { name: 'Allow local network addresses' }).click();
+    await addPalette.getByRole('button', { name: /^Subscribe/ }).click();
 
     await expect(feedView.getByText('Release Feed Site').first()).toBeVisible({ timeout: 15_000 });
     await feedView.getByText('Rivers carry the reading').first().click();

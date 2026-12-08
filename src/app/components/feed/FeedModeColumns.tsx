@@ -3,6 +3,7 @@ import { type ReactNode, useMemo, useState } from 'react';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { WorkspaceCollectionSurface } from '../WorkspaceCollectionSurface';
 
+import { FeedAddSubscriptionPalette } from './FeedAddSubscriptionPalette';
 import { FeedItemList } from './FeedListParts';
 import { FeedManagementPanel } from './FeedManagementPanel';
 import { type FeedModeValue, useFeedMode } from './FeedModeContext';
@@ -41,6 +42,7 @@ export function FeedListColumns({ feed }: { feed: FeedModeValue }) {
     if (next.has(key)) next.delete(key); else next.add(key);
     return next;
   });
+  const openManagement = () => { setAdding(false); feed.setManaging(true); };
   const toggleAllGroups = () => setCollapsedGroups(hasCollapsedGroups ? new Set() : new Set(groupKeys));
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden text-foreground" data-testid="feed-view">
@@ -48,18 +50,15 @@ export function FeedListColumns({ feed }: { feed: FeedModeValue }) {
         folderColumn={(
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <FeedTreeHeader
-              feed={feed}
               hasCollapsedGroups={hasCollapsedGroups}
               hasCollapsibleGroups={groupKeys.length > 0}
               onAdd={() => setAdding(true)}
               onToggleAllGroups={toggleAllGroups}
             />
             <FeedSubscriptionColumn
-              adding={adding}
               collapsedGroups={collapsedGroups}
               managing={feed.managing}
               model={feed.model}
-              onAddingChange={setAdding}
               onManagingChange={feed.setManaging}
               onToggleGroup={toggleGroup}
             />
@@ -72,6 +71,15 @@ export function FeedListColumns({ feed }: { feed: FeedModeValue }) {
           </div>
         )}
       />
+      {adding ? (
+        <FeedAddSubscriptionPalette
+          busy={feed.model.busy}
+          onAdd={(url, allow) => void feed.model.addSubscription(url, allow).then((added) => { if (added) setAdding(false); })}
+          onClose={() => setAdding(false)}
+          onImportOpml={openManagement}
+          onOpenSettings={openManagement}
+        />
+      ) : null}
     </div>
   );
 }

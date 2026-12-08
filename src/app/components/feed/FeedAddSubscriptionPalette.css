@@ -1,0 +1,4 @@
+/* The command palette shell is sized for long result lists; the add palette has three rows, so it fits its content. */
+[data-feed-add-palette] .workspace-palette-placement > * {
+  height: auto;
+}

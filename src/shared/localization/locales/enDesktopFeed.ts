@@ -8,6 +8,8 @@ export const EN_DESKTOP_FEED_TRANSLATIONS = {
   'desktop.feed.add': 'Add subscription',
   'desktop.feed.addSubmit': 'Subscribe',
   'desktop.feed.urlLabel': 'Feed or website address',
+  'desktop.feed.addPlaceholder': 'Paste a feed or website address',
+  'desktop.feed.settingsEntry': 'Feed settings…',
   'desktop.feed.allowLocal': 'Allow local network addresses',
   'desktop.feed.refresh': 'Refresh all feeds',
   'desktop.feed.filter.label': 'Show',

@@ -8,7 +8,6 @@ import { getNodeListScrollContainerClassName } from '../../../features/nodes/com
 import { NodeTreeRow } from '../../../features/nodes/components/NodeTreeRow';
 import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
 
-import { FeedAddSubscriptionForm } from './FeedListParts';
 import { feedGapShortText } from './feedManagementModel';
 import { FeedSubscriptionEditDialog } from './FeedSubscriptionEditDialog';
 import { FeedTreeContextMenu, type FeedTreeMenuState, openFeedTreeMenu } from './FeedTreeContextMenu';
@@ -197,19 +196,15 @@ function useFeedTreeRows(args: {
 
 /** The Feed tree in the folder column: all posts, collapsible OPML & ungrouped sections, drawn with the library's own tree rows. */
 export function FeedSubscriptionColumn({
-  adding,
   collapsedGroups,
   managing,
   model,
-  onAddingChange,
   onManagingChange,
   onToggleGroup
 }: {
-  adding: boolean;
   collapsedGroups: ReadonlySet<string>;
   managing: boolean;
   model: FeedViewModel;
-  onAddingChange: (adding: boolean) => void;
   onManagingChange: (managing: boolean) => void;
   onToggleGroup: (key: string) => void;
 }) {
@@ -228,7 +223,6 @@ export function FeedSubscriptionColumn({
   });
   return (
     <nav aria-label={t('desktop.feed.subscriptions')} className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-      {adding ? <FeedAddSubscriptionForm busy={model.busy} onSubmit={async (url, allow) => { if (await model.addSubscription(url, allow)) onAddingChange(false); }} /> : null}
       <div className="relative min-h-0 flex-1">
         <div className={getNodeListScrollContainerClassName(false)} data-testid="feed-subscription-column">
           <section aria-label={t('desktop.feed.subscriptions')} role="tree">{rows}</section>
