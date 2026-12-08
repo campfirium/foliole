@@ -33,11 +33,11 @@ export interface FeedBufferConnection {
 export interface FeedBufferDeps {
   connection: () => Promise<FeedBufferConnection | null>;
   fetch: FeedFetch;
-  loadState: (url: string) => FeedBufferState;
+  loadState: (url: string) => FeedBufferState | Promise<FeedBufferState>;
   now?: () => number;
   onInserted?: (sourceId: string, itemIds: string[]) => void;
   process: (input: FeedResponseInput) => Promise<FeedResponseResult>;
-  saveState: (state: FeedBufferState) => void;
+  saveState: (state: FeedBufferState) => void | Promise<void>;
   sidecarPath: () => string;
   withDatabase: <T>(run: (sqlite: DatabaseMigrationTarget) => T) => Promise<T>;
 }
@@ -104,7 +104,7 @@ async function pushSubscriptions(deps: FeedBufferDeps, connection: FeedBufferCon
   }
   if (answer.status !== 200) throw new FeedBufferError(describeStatus(answer.status));
   const next = { ...state, pushedFingerprint: fingerprint, pushedVersion: version };
-  deps.saveState(next);
+  await deps.saveState(next);
   return { ids: new Set(subscriptions.map((entry) => entry.id)), state: next };
 }
 
@@ -160,7 +160,7 @@ export async function syncFeedBuffer(deps: FeedBufferDeps): Promise<FeedBufferSy
   const connection = await deps.connection();
   if (!connection) return { error: null, inserted: 0, received: 0, status: 'disabled' };
   const now = (deps.now ?? Date.now)();
-  let state = deps.loadState(connection.url);
+  let state = await deps.loadState(connection.url);
   let received = 0;
   let inserted = 0;
   try {
@@ -174,14 +174,14 @@ export async function syncFeedBuffer(deps: FeedBufferDeps): Promise<FeedBufferSy
       received += page.entries.length;
       inserted += await storePage(deps, page, pushed.ids, now);
       state = { ...state, cursor: Math.max(state.cursor, page.cursor) };
-      deps.saveState(state);
+      await deps.saveState(state);
       if (!page.hasMore) break;
     }
-    deps.saveState({ ...state, lastError: null, lastReceived: received, lastSyncAt: new Date(now).toISOString() });
+    await deps.saveState({ ...state, lastError: null, lastReceived: received, lastSyncAt: new Date(now).toISOString() });
     return { error: null, inserted, received, status: 'synced' };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    deps.saveState({ ...state, lastError: message, lastReceived: received, lastSyncAt: new Date(now).toISOString() });
+    await deps.saveState({ ...state, lastError: message, lastReceived: received, lastSyncAt: new Date(now).toISOString() });
     return { error: message, inserted, received, status: 'failed' };
   }
 }

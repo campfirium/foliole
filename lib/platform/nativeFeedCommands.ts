@@ -17,5 +17,8 @@ export const NATIVE_FEED_COMMANDS = {
   updateFeedSubscription: 'update_feed_subscription',
   removeFeedSubscription: 'remove_feed_subscription',
   loadFeedFetchSettings: 'load_feed_fetch_settings',
-  saveFeedFetchSettings: 'save_feed_fetch_settings'
+  saveFeedFetchSettings: 'save_feed_fetch_settings',
+  loadFeedBufferSettings: 'load_feed_buffer_settings',
+  saveFeedBufferSettings: 'save_feed_buffer_settings',
+  syncFeedBuffer: 'sync_feed_buffer'
 } as const;

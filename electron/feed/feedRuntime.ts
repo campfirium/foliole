@@ -14,6 +14,8 @@ import { notifyRuntimeStateChanged } from '../ipc/runtimeStateChangedEvents.js';
 import { FOLIOLE_INTERNAL_PRODUCT_NAME } from '../runtimeIdentity.js';
 
 import { extractFeedArticleOffMainThread } from './feedArticleWorkerClient.js';
+import { createFeedBufferDeps } from './feedBufferRuntime.js';
+import { syncFeedBuffer } from './feedBufferSync.js';
 import { type FeedFetcherDeps, refreshFeedSubscriptions } from './feedFetcher.js';
 import { type FeedFullTextDeps, type FeedFullTextResult, resolveFeedFullTextTarget, runFeedFullTextJob } from './feedFullText.js';
 import { createFeedFullTextQueue } from './feedFullTextQueue.js';
@@ -132,6 +134,22 @@ export function saveFeedFetchSettings(raw: unknown) {
   return settings;
 }
 
+/**
+ * Collects what the cloud buffer stored, before fetching feeds directly. Runs
+ * inside the fetch queue; a buffer that is off or fails never stops the fetch.
+ */
+export async function collectFeedBufferQuietly(deps: FeedFetcherDeps) {
+  const result = await syncFeedBuffer(createFeedBufferDeps(deps));
+  if (result.status === 'failed') appendMainProcessDiagnosticLog('feed_buffer_sync_failed', { error: result.error });
+  return result;
+}
+
+/** "Sync now" on the management page: waits its turn in the fetch queue. */
+export function syncFeedBufferNow() {
+  const deps = createFeedFetcherDeps();
+  return runFeedFetchExclusive(() => syncFeedBuffer(createFeedBufferDeps(deps)));
+}
+
 let feedScheduler: ReturnType<typeof createFeedScheduler> | null = null;
 
 /** Starts automatic fetching on this computer when it has subscriptions to fetch. */
@@ -144,7 +162,10 @@ export function startFeedScheduler() {
     loadSettings: loadFeedFetchSettings,
     onError: (error) => appendMainProcessDiagnosticLog('feed_scheduled_fetch_failed', { error }),
     refresh: async (sourceIds) => {
-      await runFeedFetchExclusive(() => refreshFeedSubscriptions(deps, sourceIds));
+      await runFeedFetchExclusive(async () => {
+        await collectFeedBufferQuietly(deps);
+        return refreshFeedSubscriptions(deps, sourceIds);
+      });
       notifyRuntimeStateChanged('feed');
     }
   });

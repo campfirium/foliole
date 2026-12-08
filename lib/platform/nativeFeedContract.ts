@@ -45,6 +45,30 @@ export interface FeedImportSummary {
   inserted: number;
 }
 
+/** The cloud buffer as the management page sees it; the token stays in the main process. */
+export interface FeedBufferSettingsView {
+  enabled: boolean;
+  hasToken: boolean;
+  lastError: string | null;
+  lastReceived: number;
+  lastSyncAt: string | null;
+  url: string;
+}
+
+/** `token` replaces the stored one when given and not empty. */
+export interface FeedBufferSettingsInput {
+  enabled: boolean;
+  token?: string;
+  url: string;
+}
+
+export interface FeedBufferSyncSummary {
+  error: string | null;
+  inserted: number;
+  received: number;
+  status: 'disabled' | 'failed' | 'synced';
+}
+
 export interface FeedItemListArgs {
   filter?: FeedItemFilter;
   keepIds?: string[];
@@ -85,4 +109,8 @@ export interface NativeFeedCommandMap {
   [NATIVE_COMMANDS.removeFeedSubscription]: { args: { id: string }; result: null };
   [NATIVE_COMMANDS.loadFeedFetchSettings]: { args: undefined; result: FeedFetchSettings };
   [NATIVE_COMMANDS.saveFeedFetchSettings]: { args: FeedFetchSettings; result: FeedFetchSettings };
+  [NATIVE_COMMANDS.loadFeedBufferSettings]: { args: undefined; result: FeedBufferSettingsView };
+  [NATIVE_COMMANDS.saveFeedBufferSettings]: { args: FeedBufferSettingsInput; result: FeedBufferSettingsView };
+  /** Sends the subscription list and collects what the cloud buffer stored. */
+  [NATIVE_COMMANDS.syncFeedBuffer]: { args: undefined; result: FeedBufferSyncSummary };
 }

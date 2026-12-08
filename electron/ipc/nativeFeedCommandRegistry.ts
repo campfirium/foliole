@@ -19,5 +19,8 @@ export const NATIVE_FEED_COMMAND_REGISTRY = [
   { command: NATIVE_COMMANDS.updateFeedSubscription, route: 'storage', capability: 'dataMutation' },
   { command: NATIVE_COMMANDS.removeFeedSubscription, route: 'storage', capability: 'destructiveMutation' },
   { command: NATIVE_COMMANDS.loadFeedFetchSettings, route: 'storage', capability: 'read' },
-  { command: NATIVE_COMMANDS.saveFeedFetchSettings, route: 'storage', capability: 'settingsMutation' }
+  { command: NATIVE_COMMANDS.saveFeedFetchSettings, route: 'storage', capability: 'settingsMutation' },
+  { command: NATIVE_COMMANDS.loadFeedBufferSettings, route: 'storage', capability: 'read' },
+  { command: NATIVE_COMMANDS.saveFeedBufferSettings, route: 'storage', capability: 'settingsMutation' },
+  { command: NATIVE_COMMANDS.syncFeedBuffer, route: 'storage', capability: 'dataMutation' }
 ] as const;

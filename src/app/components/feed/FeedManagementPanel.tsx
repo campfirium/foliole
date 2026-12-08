@@ -26,6 +26,7 @@ import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
 import { errorMessage } from './feedArticleActions';
 import { formatFeedDate } from './FeedArticleReader';
+import { FeedBufferSection, useFeedBuffer } from './FeedBufferSection';
 import { feedSubscriptionStatus, formatFeedInterval } from './feedManagementModel';
 import { FeedOpmlSection } from './FeedOpmlSection';
 import { feedFetcherLabel } from './FeedSubscriptionColumn';
@@ -35,17 +36,20 @@ import { notifyFeedDataChanged } from './feedViewStore';
 export function FeedManagementPanel({ remoteSources, subscriptions }: { remoteSources: FeedRemoteSource[]; subscriptions: FeedSubscription[] }) {
   const { t } = useLocalization();
   const settings = useFeedFetchSettings();
+  const buffer = useFeedBuffer();
+  const bufferEnabled = buffer.view?.enabled === true;
   return (
     <div className="min-h-0 overflow-y-auto" data-testid="feed-management">
       <div className="mx-auto max-w-[880px] py-6">
         <h2 className="px-settings-panel-x pb-6 text-ui-xl font-medium">{t('desktop.feed.manage')}</h2>
         {settings.value ? <FeedFetchSettingsSection onChange={settings.save} value={settings.value} /> : null}
+        <FeedBufferSection buffer={buffer} />
         <FeedOpmlSection subscriptions={subscriptions} />
         <SettingsSection title={t('desktop.feed.manageSubscriptions')}>
           {subscriptions.length === 0 ? (
             <p className="px-settings-panel-x text-ui-md text-foreground/64">{t('desktop.feed.noSubscriptions')}</p>
           ) : subscriptions.map((subscription) => (
-            <FeedSubscriptionRow defaultInterval={settings.value?.intervalMinutes ?? null} key={subscription.id} subscription={subscription} />
+            <FeedSubscriptionRow bufferEnabled={bufferEnabled} defaultInterval={settings.value?.intervalMinutes ?? null} key={subscription.id} subscription={subscription} />
           ))}
         </SettingsSection>
         {remoteSources.length > 0 ? (
@@ -187,27 +191,36 @@ function useFeedSubscriptionActions(subscription: FeedSubscription) {
   return { fail, moveToGroup, rename, retry, unsubscribe };
 }
 
-function FeedSubscriptionRow({ defaultInterval, subscription }: { defaultInterval: number | null; subscription: FeedSubscription }) {
+/** Address, fetch status and the notes that only some subscriptions carry. */
+function FeedSubscriptionDescription({ bufferEnabled, subscription }: { bufferEnabled: boolean; subscription: FeedSubscription }) {
   const { locale, t } = useLocalization();
   const status = feedSubscriptionStatus(subscription);
+  return (
+    <>
+      <span className="block truncate">{[subscription.groupName, subscription.feedUrl].filter(Boolean).join(' · ')}</span>
+      {status.kind === 'failing' ? (
+        <span className="block text-destructive" data-feed-status="failing">{t('desktop.feed.sourceFailing', { message: status.message })}</span>
+      ) : (
+        <span className="block">{status.lastSuccessAt ? t('desktop.feed.lastFetched', { date: formatFeedDate(status.lastSuccessAt, locale) }) : t('desktop.feed.neverFetched')}</span>
+      )}
+      {bufferEnabled && subscription.localOnly ? (
+        <span className="block" data-feed-status="local-only">{t('desktop.feed.buffer.localOnlyStatus')}</span>
+      ) : null}
+      {subscription.autoFullTextPaused ? (
+        <span className="block text-destructive" data-feed-status="full-text-paused">{t('desktop.feed.fullText.paused')}</span>
+      ) : null}
+    </>
+  );
+}
+
+function FeedSubscriptionRow({ bufferEnabled, defaultInterval, subscription }: { bufferEnabled: boolean; defaultInterval: number | null; subscription: FeedSubscription }) {
+  const { t } = useLocalization();
   const { fail, moveToGroup, rename, retry, unsubscribe } = useFeedSubscriptionActions(subscription);
   return (
     <SettingsRow
       controlLayout="inline"
       data-feed-subscription={subscription.id}
-      description={(
-        <>
-          <span className="block truncate">{[subscription.groupName, subscription.feedUrl].filter(Boolean).join(' · ')}</span>
-          {status.kind === 'failing' ? (
-            <span className="block text-destructive" data-feed-status="failing">{t('desktop.feed.sourceFailing', { message: status.message })}</span>
-          ) : (
-            <span className="block">{status.lastSuccessAt ? t('desktop.feed.lastFetched', { date: formatFeedDate(status.lastSuccessAt, locale) }) : t('desktop.feed.neverFetched')}</span>
-          )}
-          {subscription.autoFullTextPaused ? (
-            <span className="block text-destructive" data-feed-status="full-text-paused">{t('desktop.feed.fullText.paused')}</span>
-          ) : null}
-        </>
-      )}
+      description={<FeedSubscriptionDescription bufferEnabled={bufferEnabled} subscription={subscription} />}
       title={subscription.title}
     >
       <div className="flex shrink-0 items-center gap-1">
@@ -240,6 +253,9 @@ function FeedSubscriptionRow({ defaultInterval, subscription }: { defaultInterva
             <AppDropdownMenuItem onSelect={() => void retry()}>{t('desktop.feed.refreshNow')}</AppDropdownMenuItem>
             <AppDropdownMenuItem onSelect={() => void rename()}>{t('desktop.feed.rename')}</AppDropdownMenuItem>
             <AppDropdownMenuItem onSelect={() => void moveToGroup()}>{t('desktop.feed.moveToGroup')}</AppDropdownMenuItem>
+            <AppDropdownMenuItem onSelect={() => void patchSubscription(subscription.id, { localOnly: !subscription.localOnly }).catch(fail)}>
+              {subscription.localOnly ? t('desktop.feed.buffer.allowBuffer') : t('desktop.feed.buffer.localOnly')}
+            </AppDropdownMenuItem>
             <AppDropdownMenuItem onSelect={() => void unsubscribe()}>{t('desktop.feed.unsubscribe')}</AppDropdownMenuItem>
           </AppDropdownMenuContent>
         </AppDropdownMenu>

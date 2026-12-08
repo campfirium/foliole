@@ -2,7 +2,7 @@ import type { FeedFetchSettings } from '../../../../lib/core/feed/feedSchedule';
 import type { FeedSubscriptionPatch } from '../../../../lib/core/feed/feedSubscriptions';
 import type { OpmlFeedEntry } from '../../../../lib/core/feed/opml';
 import { NATIVE_COMMANDS } from '../../../../lib/platform/nativeCommands';
-import type { FeedItemListArgs } from '../../../../lib/platform/nativeFeedContract';
+import type { FeedBufferSettingsInput, FeedItemListArgs } from '../../../../lib/platform/nativeFeedContract';
 import { getRuntimeInvoke } from '../runtimeInvoke';
 
 type Invoke = NonNullable<ReturnType<typeof getRuntimeInvoke>>;
@@ -39,6 +39,9 @@ function createRuntimeFeedRepository(invoke: Invoke) {
     updateSubscription: (id: string, patch: FeedSubscriptionPatch) => invoke(NATIVE_COMMANDS.updateFeedSubscription, { id, patch }),
     removeSubscription: (id: string) => invoke(NATIVE_COMMANDS.removeFeedSubscription, { id }),
     loadFetchSettings: () => invoke(NATIVE_COMMANDS.loadFeedFetchSettings),
-    saveFetchSettings: (settings: FeedFetchSettings) => invoke(NATIVE_COMMANDS.saveFeedFetchSettings, settings)
+    saveFetchSettings: (settings: FeedFetchSettings) => invoke(NATIVE_COMMANDS.saveFeedFetchSettings, settings),
+    loadBufferSettings: () => invoke(NATIVE_COMMANDS.loadFeedBufferSettings),
+    saveBufferSettings: (settings: FeedBufferSettingsInput) => invoke(NATIVE_COMMANDS.saveFeedBufferSettings, settings),
+    syncBuffer: () => invoke(NATIVE_COMMANDS.syncFeedBuffer)
   };
 }

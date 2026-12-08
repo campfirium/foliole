@@ -10,16 +10,19 @@ import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { asString, asStringArray } from '../ipc/commandParsers.js';
 
+import { loadFeedBufferSettingsView, saveFeedBufferSettings } from './feedBufferRuntime.js';
 import { refreshAllFeedSubscriptions, refreshFeedSubscriptions } from './feedFetcher.js';
 import { importFeedSubscriptions } from './feedImport.js';
 import {
+  collectFeedBufferQuietly,
   createFeedFetcherDeps,
   loadFeedFetchSettings,
   openFeedDatabase,
   queueAutoFullText,
   rescheduleFeedFetching,
   runFeedFetchExclusive,
-  saveFeedFetchSettings
+  saveFeedFetchSettings,
+  syncFeedBufferNow
 } from './feedRuntime.js';
 
 const MANAGEMENT_COMMANDS = new Set<string>([
@@ -31,7 +34,10 @@ const MANAGEMENT_COMMANDS = new Set<string>([
   NATIVE_COMMANDS.refreshFeedSubscriptions,
   NATIVE_COMMANDS.removeFeedSubscription,
   NATIVE_COMMANDS.saveFeedFetchSettings,
-  NATIVE_COMMANDS.updateFeedSubscription
+  NATIVE_COMMANDS.updateFeedSubscription,
+  NATIVE_COMMANDS.loadFeedBufferSettings,
+  NATIVE_COMMANDS.saveFeedBufferSettings,
+  NATIVE_COMMANDS.syncFeedBuffer
 ]);
 
 export function isFeedManagementCommand(command: string) {
@@ -63,12 +69,18 @@ function parsePatch(value: unknown): FeedSubscriptionPatch {
   if (raw.groupName !== undefined) patch.groupName = optionalString(raw.groupName, 'patch.groupName');
   if (raw.allowPrivateNetwork !== undefined) patch.allowPrivateNetwork = raw.allowPrivateNetwork === true;
   if (raw.autoFullText !== undefined) patch.autoFullText = raw.autoFullText === true;
+  if (raw.localOnly !== undefined) patch.localOnly = raw.localOnly === true;
   if (raw.refreshIntervalMinutes !== undefined) {
     const minutes = raw.refreshIntervalMinutes;
     if (minutes !== null && typeof minutes !== 'number') throw new Error('patch.refreshIntervalMinutes must be a number or null.');
     patch.refreshIntervalMinutes = minutes;
   }
   return patch;
+}
+
+function parseBufferSettings(args: Record<string, unknown>) {
+  const token = optionalString(args.token, 'token');
+  return { enabled: args.enabled === true, url: optionalString(args.url, 'url') ?? '', ...(token === null ? {} : { token }) };
 }
 
 async function exportSubscriptions() {
@@ -87,7 +99,10 @@ export function handleFeedManagementCommand(command: string, args: Record<string
     case NATIVE_COMMANDS.refreshFeedSubscriptions: {
       const deps = createFeedFetcherDeps();
       const sourceIds = args.sourceIds === undefined ? null : asStringArray(args.sourceIds, 'sourceIds');
-      return runFeedFetchExclusive(() => sourceIds ? refreshFeedSubscriptions(deps, sourceIds) : refreshAllFeedSubscriptions(deps));
+      return runFeedFetchExclusive(async () => {
+        if (!sourceIds) await collectFeedBufferQuietly(deps);
+        return sourceIds ? refreshFeedSubscriptions(deps, sourceIds) : refreshAllFeedSubscriptions(deps);
+      });
     }
     case NATIVE_COMMANDS.importFeedSubscriptions: {
       const entries = parseEntries(args.entries);
@@ -112,6 +127,12 @@ export function handleFeedManagementCommand(command: string, args: Record<string
       return loadFeedFetchSettings();
     case NATIVE_COMMANDS.listFeedRemoteSources:
       return listFeedRemoteSources(openFeedDatabase());
+    case NATIVE_COMMANDS.loadFeedBufferSettings:
+      return loadFeedBufferSettingsView();
+    case NATIVE_COMMANDS.saveFeedBufferSettings:
+      return saveFeedBufferSettings(parseBufferSettings(args));
+    case NATIVE_COMMANDS.syncFeedBuffer:
+      return syncFeedBufferNow();
     case NATIVE_COMMANDS.requestFeedHandoff:
       requestFeedHandoff(openFeedDatabase(), asString(args.sourceId, 'sourceId'));
       return null;
