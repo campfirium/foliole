@@ -247,3 +247,47 @@ it.each(['android', 'ios'])('refreshes only the exact downloaded key without des
     storage_key: pdf.description.storageKey
   }));
 });
+
+it('serves demo attachments from the demo store and falls back to static assets', async () => {
+  vi.resetModules();
+  const hash = 'a'.repeat(64);
+  const stored = new Blob(['x'], { type: 'image/png' });
+  const get = vi.fn(async (key: string) => (key === `${hash}.png` ? stored : null));
+  const createObjectURL = vi.fn(() => 'blob:demo-1');
+  const revokeObjectURL = vi.fn();
+  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL }));
+  const fetchMock = vi.fn(async (url: string) => ({ ok: url.endsWith(`${'b'.repeat(64)}.png`) }));
+  vi.stubGlobal('fetch', fetchMock);
+  vi.doMock('./runtime/demoRuntime', () => ({ getDemoRuntimeState: () => ({ isDemo: true }) }));
+  vi.doMock('./demoAttachmentStore', () => ({
+    getDemoAttachmentStore: () => ({ clear: vi.fn(async () => true), get })
+  }));
+  const invoke = vi.fn();
+  vi.doMock('./runtimeInvoke', () => ({ getRuntimeInvoke: () => invoke }));
+  const mod = await import('./attachmentResources');
+
+  expect(await mod.resolveRuntimeAttachmentResource(`asset://${hash}.png`)).toEqual({
+    mime_type: 'image/png', resource_url: 'blob:demo-1', status: 'ready'
+  });
+  expect(await mod.resolveRuntimeAttachmentResource(`asset://${hash}.png`, { refresh: true, imageDisplay: true })).toMatchObject({
+    resource_url: 'blob:demo-1'
+  });
+  expect(createObjectURL).toHaveBeenCalledTimes(1);
+  expect(revokeObjectURL).not.toHaveBeenCalled();
+  const staticHit = await mod.resolveRuntimeAttachmentResource(`asset://${'b'.repeat(64)}.png`);
+  expect(staticHit).toMatchObject({ status: 'ready' });
+  expect((staticHit as { resource_url: string }).resource_url).toContain(`demo-assets/${'b'.repeat(64)}.png`);
+  expect(await mod.resolveRuntimeAttachmentResource(`asset://${'c'.repeat(64)}.png`)).toEqual({
+    resource_url: null, status: 'not_found'
+  });
+  expect(invoke).not.toHaveBeenCalled();
+
+  await mod.clearDemoAttachmentData();
+  expect(revokeObjectURL).toHaveBeenCalledWith('blob:demo-1');
+  expect(mod.readAttachmentResourceCacheStats().entries).toBe(0);
+
+  vi.unstubAllGlobals();
+  vi.doUnmock('./runtime/demoRuntime');
+  vi.doUnmock('./demoAttachmentStore');
+  vi.doUnmock('./runtimeInvoke');
+});

@@ -1,3 +1,4 @@
+import { clearDemoAttachmentData } from '../shared/platform/attachmentResources';
 import type {
   DemoMarkdownRuntimeEntry,
   DemoMarkdownRuntimeImportResult,
@@ -90,6 +91,7 @@ async function clearBrowserDemoLocalData(updateState: (partial: Partial<DemoRunt
   try {
     resetDemoWorkspaceSnapshot();
     clearDemoLocalStorage({ keepWorkspace: true });
+    await clearDemoAttachmentData();
     updateState({
       ...createDemoRuntimeState()
     });

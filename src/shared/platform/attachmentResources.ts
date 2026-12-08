@@ -12,7 +12,9 @@ import {
   FolioleCompanionSync,
   isNativeCompanionAttachmentResourceRuntime
 } from './companionWorkspaceRuntimeRepository';
+import { getDemoAttachmentStore } from './demoAttachmentStore';
 import { updateImageCacheStats } from './performanceDiagnosticsProbe';
+import { getDemoRuntimeState } from './runtime/demoRuntime';
 import { getRuntimeInvoke } from './runtimeInvoke';
 import { logRuntimeWarning } from './runtimeLogging';
 
@@ -63,6 +65,10 @@ export async function resolveRuntimeAttachmentResource(
   if (inFlight) return inFlight;
   if (options?.refresh) attachmentResourceResolutionCache.delete(cacheKey);
 
+  if (getDemoRuntimeState().isDemo) {
+    return trackAttachmentResourceResolution(cacheKey, resolveDemoAttachmentResource(parsed, cacheKey));
+  }
+
   // The browser preview reads attachments copied with its library; it never downloads them.
   if (isNativeCompanionAttachmentResourceRuntime() || runtime.kind === 'browser-preview') {
     return trackAttachmentResourceResolution(cacheKey, resolveNativeAttachmentResource(parsed, cacheKey, imageDisplay));
@@ -110,6 +116,81 @@ export async function resolveRuntimeAttachmentResource(
   attachmentResourceResolutionCache.set(storageKey, resolutionPromise);
   updateImageCacheStats({ entries: attachmentResourceResolutionCache.size, hit: false });
   return trackAttachmentResourceResolution(storageKey, resolutionPromise);
+}
+
+const demoBlobUrls = new Map<string, string>();
+
+function revokeDemoBlobUrl(storageKey: string) {
+  const url = demoBlobUrls.get(storageKey);
+  if (!url) return;
+  demoBlobUrls.delete(storageKey);
+  try {
+    URL.revokeObjectURL(url);
+  } catch {
+    // Revoking is best effort.
+  }
+}
+
+function toDemoStaticAssetUrl(storageKey: string) {
+  const baseUrl = import.meta.env.BASE_URL || './';
+  return `${baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`}demo-assets/${storageKey}`;
+}
+
+async function resolveDemoAttachmentResourceUncached(
+  description: Pick<AttachmentResourceDescription, 'mimeType' | 'storageKey'>
+): Promise<NativeAttachmentResourceResolution> {
+  const blob = await getDemoAttachmentStore().get(description.storageKey);
+  if (blob) {
+    // Storage keys are content hashes, so a URL already handed out stays valid; revoking it on a
+    // refresh would break other places still showing the same image.
+    const existing = demoBlobUrls.get(description.storageKey);
+    if (existing) return { status: 'ready', mime_type: blob.type || description.mimeType, resource_url: existing };
+    const url = URL.createObjectURL(blob);
+    demoBlobUrls.set(description.storageKey, url);
+    return { status: 'ready', mime_type: blob.type || description.mimeType, resource_url: url };
+  }
+  const staticUrl = toDemoStaticAssetUrl(description.storageKey);
+  try {
+    const response = await fetch(staticUrl, { method: 'HEAD' });
+    if (response.ok) {
+      return { status: 'ready', mime_type: description.mimeType, resource_url: staticUrl };
+    }
+  } catch {
+    // Fall through to not_found.
+  }
+  return { status: 'not_found', resource_url: null };
+}
+
+function resolveDemoAttachmentResource(
+  description: Pick<AttachmentResourceDescription, 'mimeType' | 'storageKey'>,
+  cacheKey: string
+) {
+  const cached = attachmentResourceResolutionCache.get(cacheKey);
+  if (cached) {
+    updateImageCacheStats({ entries: attachmentResourceResolutionCache.size, hit: true });
+    return cached;
+  }
+  const resolutionPromise = resolveDemoAttachmentResourceUncached(description).catch((error) => {
+    logRuntimeWarning('demo attachment resource resolve failed', {
+      area: 'persistence',
+      action: 'resolve_attachment_resource',
+      storage_key: description.storageKey,
+      fallback: 'return_null',
+      error
+    });
+    attachmentResourceResolutionCache.delete(cacheKey);
+    return null;
+  });
+  attachmentResourceResolutionCache.set(cacheKey, resolutionPromise);
+  updateImageCacheStats({ entries: attachmentResourceResolutionCache.size, hit: false });
+  return resolutionPromise;
+}
+
+export async function clearDemoAttachmentData() {
+  await getDemoAttachmentStore().clear();
+  Array.from(demoBlobUrls.keys()).forEach(revokeDemoBlobUrl);
+  attachmentResourceResolutionCache.clear();
+  attachmentResourceResolutionsInFlight.clear();
 }
 
 async function resolveNativeAttachmentResource(
@@ -192,11 +273,13 @@ export function invalidateAttachmentResourceResolution(resourceIdentity: string)
   const directStorageKey = parseAssetMarkdownUrl(resourceIdentity) ??
     parseCanonicalAttachmentStorageKey(resourceIdentity)?.storageKey;
   if (!directStorageKey) return;
+  revokeDemoBlobUrl(directStorageKey);
   attachmentResourceResolutionCache.delete(directStorageKey);
   attachmentResourceResolutionCache.delete(`image-display:${directStorageKey}`);
 }
 
 export function resetAttachmentResourceResolutionCacheForTest() {
+  Array.from(demoBlobUrls.keys()).forEach(revokeDemoBlobUrl);
   attachmentResourceResolutionCache.clear();
   attachmentResourceResolutionsInFlight.clear();
 }
