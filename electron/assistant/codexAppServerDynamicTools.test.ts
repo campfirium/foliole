@@ -39,6 +39,7 @@ it('registers every enabled read and write tool', () => {
     'search_in_material',
     'trace_source',
     'read_external_document',
+    'read_feed_post',
     'read_pdf_page',
     'search_materials',
     'update_material'

@@ -71,7 +71,7 @@ export async function checkAideReadTarget(scope: AideReadScope, tool: string, bo
     const parentId = typeof body.parent_id === 'string' ? body.parent_id : null;
     return (parentId === null ? scope.scopes.home : await reachesMaterial(scope, parentId)) ? null : 'outside_read_scope';
   }
-  if (tool === 'read_external_document') return scope.scopes.external ? null : 'outside_read_scope';
+  if (tool === 'read_external_document' || tool === 'read_feed_post') return scope.scopes.external ? null : 'outside_read_scope';
   if (tool === 'list_trash') return scope.scopes.trash || scope.manage.trash ? null : 'outside_read_scope';
   if (tool === 'list_virtual_folders') return scope.scopes.virtual || scope.manage.indexes ? null : 'outside_read_scope';
   if (tool === 'read_virtual_folder') {
@@ -130,7 +130,7 @@ export function createAideSearchFilter(scope: AideReadScope) {
   const visibleById = new Map<string, boolean>();
 
   return (item: SearchHit) => {
-    if (item.kind === 'external') return scopes.external;
+    if (item.kind === 'external' || item.kind === 'feed') return scopes.external;
     if (item.kind === 'removed') return scopes.trash;
     const id = item.id;
     if (typeof id !== 'string' || (!canReadBeyondCurrent && !(scopes.current && reach.linkedIds.has(id)))) return false;

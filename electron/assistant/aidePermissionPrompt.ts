@@ -11,7 +11,7 @@ const READ_PLACES: Record<AideReadScopeKey, string> = {
   baseTopic: 'Its base topic and derived materials (the whole Base Topic of each current material)',
   current: 'Current material (materials linked to this conversation and the one open in the window)',
   dives: 'Dives (the Dives that hold a current material, and their sources)',
-  external: 'External (documents outside the library that Foliole searches; read them with read_external_document)',
+  external: 'External (documents outside the library that Foliole searches, read with read_external_document, and Feed posts, read with read_feed_post)',
   folder: 'Folders (the top-level Folder each current material sits in)',
   home: 'Home (the whole library outside Virtual, Dives and Trash)',
   trash: 'Trash',
