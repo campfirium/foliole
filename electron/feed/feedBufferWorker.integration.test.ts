@@ -68,7 +68,7 @@ function gbkFeed() {
 
 async function call(method: string, pathname: string, body?: unknown, token: string | null = TOKEN) {
   const response = await fetch(`${workerBase}${pathname}`, {
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined ? null : JSON.stringify(body),
     headers: { ...(token ? { authorization: `Bearer ${token}` } : {}), 'content-type': 'application/json' },
     method
   });

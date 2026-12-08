@@ -8,7 +8,7 @@ import { createFeedScheduler, FEED_LAUNCH_DELAY_MS } from './feedScheduler.js';
 
 function subscription(id: string, patch: Partial<FeedSubscription> = {}): FeedSubscription {
   return {
-    allowPrivateNetwork: false, autoFullText: false, autoFullTextPaused: false, createdAt: '2026-12-01T00:00:00.000Z', etag: null, failureCount: 0, feedUrl: `https://${id}.example/feed`,
+    allowPrivateNetwork: false, autoFullText: false, autoFullTextPaused: false, localOnly: false, createdAt: '2026-12-01T00:00:00.000Z', etag: null, failureCount: 0, feedUrl: `https://${id}.example/feed`,
     groupName: null, id, lastAttemptAt: null, lastError: null, lastModified: null, lastSuccessAt: null,
     nextFetchAt: null, refreshIntervalMinutes: null, siteUrl: null, title: id, ...patch
   };

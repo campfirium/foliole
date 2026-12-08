@@ -1,6 +1,8 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 import { addColumnIfMissing } from '../database/numberedMigrationHelpers.js';
 
+import { isFeedUrlLocalOnlyByDefault } from './feedBufferRules.js';
+
 /**
  * Fetcher-local subscription configuration. Lives in the main library so local
  * backups keep the subscription list; it is never synced because it holds
@@ -24,6 +26,7 @@ export const FEED_SUBSCRIPTION_SCHEMA = [
     next_fetch_at TEXT,
     auto_full_text INTEGER NOT NULL DEFAULT 0,
     full_text_blocked_count INTEGER NOT NULL DEFAULT 0,
+    local_only INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   )`,
@@ -44,4 +47,19 @@ export function migrateFeedSubscriptionManagement(sqlite: DatabaseMigrationTarge
 export function migrateFeedSubscriptionFullText(sqlite: DatabaseMigrationTarget) {
   addColumnIfMissing(sqlite, 'feed_subscriptions', 'auto_full_text', 'INTEGER NOT NULL DEFAULT 0');
   addColumnIfMissing(sqlite, 'feed_subscriptions', 'full_text_blocked_count', 'INTEGER NOT NULL DEFAULT 0');
+}
+
+/**
+ * Adds the per-source "fetch on this computer only" switch that keeps a
+ * subscription away from the cloud buffer. Existing subscriptions whose address
+ * looks like it carries a credential, or that reach the local network, start on.
+ */
+export function migrateFeedSubscriptionLocalOnly(sqlite: DatabaseMigrationTarget) {
+  addColumnIfMissing(sqlite, 'feed_subscriptions', 'local_only', 'INTEGER NOT NULL DEFAULT 0');
+  const rows = sqlite.prepare('SELECT id, feed_url, allow_private_network FROM feed_subscriptions').all() as
+    { allow_private_network: number; feed_url: string; id: string }[];
+  const mark = sqlite.prepare('UPDATE feed_subscriptions SET local_only = 1 WHERE id = ?');
+  for (const row of rows) {
+    if (isFeedUrlLocalOnlyByDefault(row.feed_url, row.allow_private_network === 1)) mark.run(row.id);
+  }
 }

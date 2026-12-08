@@ -58,12 +58,14 @@ function newestFirst(items: NormalizedFeedItem[]) {
 export function ingestFeedItems(sqlite: DatabaseMigrationTarget, input: {
   firstFetch: boolean;
   items: NormalizedFeedItem[];
+  /** Overrides how many new posts one call keeps; the cloud buffer's backlog keeps them all. */
+  limit?: number;
   now?: string;
   siteName: string | null;
   sourceId: string;
 }) {
   const now = input.now ?? new Date().toISOString();
-  const limit = input.firstFetch ? FEED_FIRST_FETCH_LIMIT : FEED_FETCH_ITEM_LIMIT;
+  const limit = input.limit ?? (input.firstFetch ? FEED_FIRST_FETCH_LIMIT : FEED_FETCH_ITEM_LIMIT);
   const seen = sqlite.prepare('SELECT 1 FROM feed.feed_item_dedup WHERE source_id = ? AND dedup_key = ?');
   const remember = sqlite.prepare('INSERT INTO feed.feed_item_dedup (source_id, dedup_key, item_id) VALUES (?, ?, ?)');
   const insert = sqlite.prepare(`INSERT INTO feed.feed_items

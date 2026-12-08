@@ -14,7 +14,7 @@ const minutesAgo = (minutes: number) => new Date(NOW - minutes * 60_000).toISOSt
 
 function subscription(patch: Partial<FeedSubscription>): FeedSubscription {
   return {
-    allowPrivateNetwork: false, autoFullText: false, autoFullTextPaused: false, createdAt: minutesAgo(1000), etag: null, failureCount: 0, feedUrl: 'https://x.example/feed',
+    allowPrivateNetwork: false, autoFullText: false, autoFullTextPaused: false, localOnly: false, createdAt: minutesAgo(1000), etag: null, failureCount: 0, feedUrl: 'https://x.example/feed',
     groupName: null, id: 'src', lastAttemptAt: null, lastError: null, lastModified: null, lastSuccessAt: null,
     nextFetchAt: null, refreshIntervalMinutes: null, siteUrl: null, title: 'X', ...patch
   };

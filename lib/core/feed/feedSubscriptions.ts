@@ -1,5 +1,6 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 
+import { isFeedUrlLocalOnlyByDefault } from './feedBufferRules.js';
 import { recordFeedSyncChange, recordFeedSyncChanges } from './feedSyncLocalState.js';
 import { feedUrlFingerprint } from './feedSyncPayloads.js';
 
@@ -21,6 +22,8 @@ export interface FeedSubscription {
   autoFullText: boolean;
   /** Automatic full text stopped after the site kept refusing or showing a verification page. */
   autoFullTextPaused: boolean;
+  /** Fetched on this computer only: never sent to the cloud buffer. */
+  localOnly: boolean;
   etag: string | null;
   lastModified: string | null;
   lastAttemptAt: string | null;
@@ -41,6 +44,7 @@ interface SubscriptionRow {
   allow_private_network: number;
   auto_full_text: number;
   full_text_blocked_count: number;
+  local_only: number;
   etag: string | null;
   last_modified: string | null;
   last_attempt_at: string | null;
@@ -62,6 +66,7 @@ function toSubscription(row: SubscriptionRow): FeedSubscription {
     allowPrivateNetwork: row.allow_private_network === 1,
     autoFullText: row.auto_full_text === 1,
     autoFullTextPaused: row.auto_full_text === 1 && row.full_text_blocked_count >= FEED_FULL_TEXT_PAUSE_AFTER_BLOCKS,
+    localOnly: row.local_only === 1,
     etag: row.etag,
     lastModified: row.last_modified,
     lastAttemptAt: row.last_attempt_at,
@@ -112,16 +117,19 @@ export function insertFeedSubscription(sqlite: DatabaseMigrationTarget, input: {
   feedUrl: string;
   groupName?: string | null;
   id?: string;
+  localOnly?: boolean;
   now?: string;
   siteUrl: string | null;
   title: string;
 }) {
   const now = input.now ?? new Date().toISOString();
   const id = input.id ?? findClaimableFeedSource(sqlite, input.feedUrl) ?? crypto.randomUUID();
+  const localOnly = input.localOnly ?? isFeedUrlLocalOnlyByDefault(input.feedUrl, input.allowPrivateNetwork === true);
   sqlite.prepare(`INSERT INTO main.feed_subscriptions
-    (id, feed_url, site_url, title, group_name, allow_private_network, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-    .run(id, input.feedUrl, input.siteUrl, input.title, cleanGroupName(input.groupName), input.allowPrivateNetwork ? 1 : 0, now, now);
+    (id, feed_url, site_url, title, group_name, allow_private_network, local_only, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .run(id, input.feedUrl, input.siteUrl, input.title, cleanGroupName(input.groupName), input.allowPrivateNetwork ? 1 : 0,
+      localOnly ? 1 : 0, now, now);
   projectFeedSource(sqlite, id, now);
   return getFeedSubscription(sqlite, id)!;
 }
@@ -131,6 +139,7 @@ export interface FeedSubscriptionPatch {
   /** Turning it on, or on again, also lifts a pause. */
   autoFullText?: boolean;
   groupName?: string | null;
+  localOnly?: boolean;
   refreshIntervalMinutes?: number | null;
   title?: string;
 }
@@ -145,10 +154,13 @@ export function updateFeedSubscription(sqlite: DatabaseMigrationTarget, id: stri
   if (interval !== null && (!Number.isInteger(interval) || interval < 0)) throw new Error('Refresh interval must be whole minutes.');
   const allow = patch.allowPrivateNetwork ?? current.allowPrivateNetwork;
   const autoFullText = patch.autoFullText ?? current.autoFullText;
+  // Reaching the local network is something only this computer can do.
+  const localOnly = (patch.localOnly ?? current.localOnly) || (allow && !current.allowPrivateNetwork);
   sqlite.prepare(`UPDATE main.feed_subscriptions SET title = ?, group_name = ?, refresh_interval_minutes = ?,
-    allow_private_network = ?, auto_full_text = ?,
+    allow_private_network = ?, auto_full_text = ?, local_only = ?,
     full_text_blocked_count = CASE WHEN ? THEN 0 ELSE full_text_blocked_count END, updated_at = ? WHERE id = ?`)
-    .run(title, groupName, interval, allow ? 1 : 0, autoFullText ? 1 : 0, patch.autoFullText === true ? 1 : 0, now, id);
+    .run(title, groupName, interval, allow ? 1 : 0, autoFullText ? 1 : 0, localOnly ? 1 : 0,
+      patch.autoFullText === true ? 1 : 0, now, id);
   projectFeedSource(sqlite, id, now);
   return getFeedSubscription(sqlite, id)!;
 }
