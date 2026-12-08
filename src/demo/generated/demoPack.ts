@@ -19,9 +19,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
     "source": {
       "rootNodeId": null,
       "rootTitle": "docs/i18n/guides",
-      "warnings": [
-        "fallback-en: reading-rich-content"
-      ]
+      "warnings": []
     },
     "topics": [
       {
@@ -343,9 +341,9 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "slug": "reading-rich-content",
         "parentId": null,
         "childTopicIds": [],
-        "title": "Reading rich content",
-        "description": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
-        "summary": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+        "title": "Formatierte Inhalte lesen",
+        "description": "Foliole zeigt mehr als reinen Text an. In den Inhalten unten kannst du Text auswählen, hervorheben und Lückentexte erstellen.",
+        "summary": "Foliole zeigt mehr als reinen Text an. In den Inhalten unten kannst du Text auswählen, hervorheben und Lückentexte erstellen.",
         "runtime": {
           "state": "topic",
           "topicId": "reading-rich-content"
@@ -367,27 +365,27 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "blocks": [
           {
             "kind": "paragraph",
-            "text": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+            "text": "Foliole zeigt mehr als reinen Text an. In den Inhalten unten kannst du Text auswählen, hervorheben und Lückentexte erstellen.",
             "id": "reading-rich-content-block-1"
           },
           {
             "kind": "heading",
-            "text": "Image",
+            "text": "Bild",
             "id": "reading-rich-content-block-2"
           },
           {
             "kind": "paragraph",
-            "text": "![The Foliole leaf logo](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
+            "text": "![Das Blattlogo von Foliole](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
             "id": "reading-rich-content-block-3"
           },
           {
             "kind": "heading",
-            "text": "Formula",
+            "text": "Formel",
             "id": "reading-rich-content-block-4"
           },
           {
             "kind": "paragraph",
-            "text": "Inline: $E = mc^2$. Block:",
+            "text": "Die Formel $E = mc^2$ steht im Fließtext. Darunter steht eine Formel als eigener Block.",
             "id": "reading-rich-content-block-5"
           },
           {
@@ -407,37 +405,37 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "heading",
-            "text": "Diagram",
+            "text": "Diagramm",
             "id": "reading-rich-content-block-9"
           },
           {
             "kind": "paragraph",
-            "text": "```mermaid\nflowchart LR\n  Read --> Highlight --> Cloze --> Review\n```",
+            "text": "```mermaid\nflowchart LR\n  Read[\"Lesen\"] --> Highlight[\"Hervorheben\"] --> Cloze[\"Lückentext\"] --> Review[\"Wiederholen\"]\n```",
             "id": "reading-rich-content-block-10"
           },
           {
             "kind": "heading",
-            "text": "Table",
+            "text": "Tabelle",
             "id": "reading-rich-content-block-11"
           },
           {
             "kind": "paragraph",
-            "text": "| Term | Meaning |\n| --- | --- |\n| Highlight | Mark what matters in a Topic |\n| Cloze | Hide a part to test yourself |",
+            "text": "| Begriff | Bedeutung |\n| --- | --- |\n| Hervorheben | Das Wichtige in einem Thema markieren |\n| Lückentext | Einen Teil ausblenden, um dich selbst zu testen |",
             "id": "reading-rich-content-block-12"
           },
           {
             "kind": "paragraph",
-            "text": "Select text inside a table cell, then highlight it or cloze it like any other text.",
+            "text": "Wähle Text in einer Tabellenzelle aus. Du kannst ihn wie jeden anderen Text hervorheben oder daraus einen Lückentext erstellen.",
             "id": "reading-rich-content-block-13"
           },
           {
             "kind": "heading",
-            "text": "Long topics",
+            "text": "Lange Themen",
             "id": "reading-rich-content-block-14"
           },
           {
             "kind": "paragraph",
-            "text": "Got a long Topic? Run Split Topic to cut it into smaller Topics you can read one at a time.",
+            "text": "Ist ein Thema zu lang? Wähle „Thema teilen“, um es in kleinere Themen zu teilen, die du einzeln lesen kannst.",
             "id": "reading-rich-content-block-15"
           }
         ],
@@ -1053,9 +1051,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
     "source": {
       "rootNodeId": null,
       "rootTitle": "docs/i18n/guides",
-      "warnings": [
-        "fallback-en: reading-rich-content"
-      ]
+      "warnings": []
     },
     "topics": [
       {
@@ -1377,9 +1373,9 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "slug": "reading-rich-content",
         "parentId": null,
         "childTopicIds": [],
-        "title": "Reading rich content",
-        "description": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
-        "summary": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+        "title": "Leer contenido enriquecido",
+        "description": "Foliole admite más que texto sin formato. Todo lo que ves a continuación es contenido real en el que puedes seleccionar texto, resaltarlo y usar Cloze.",
+        "summary": "Foliole admite más que texto sin formato. Todo lo que ves a continuación es contenido real en el que puedes seleccionar texto, resaltarlo y usar Cloze.",
         "runtime": {
           "state": "topic",
           "topicId": "reading-rich-content"
@@ -1401,27 +1397,27 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "blocks": [
           {
             "kind": "paragraph",
-            "text": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+            "text": "Foliole admite más que texto sin formato. Todo lo que ves a continuación es contenido real en el que puedes seleccionar texto, resaltarlo y usar Cloze.",
             "id": "reading-rich-content-block-1"
           },
           {
             "kind": "heading",
-            "text": "Image",
+            "text": "Imagen",
             "id": "reading-rich-content-block-2"
           },
           {
             "kind": "paragraph",
-            "text": "![The Foliole leaf logo](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
+            "text": "![El logotipo de Foliole en forma de hoja](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
             "id": "reading-rich-content-block-3"
           },
           {
             "kind": "heading",
-            "text": "Formula",
+            "text": "Fórmula",
             "id": "reading-rich-content-block-4"
           },
           {
             "kind": "paragraph",
-            "text": "Inline: $E = mc^2$. Block:",
+            "text": "La fórmula $E = mc^2$ aparece en la línea de texto. Debajo hay una fórmula en bloque.",
             "id": "reading-rich-content-block-5"
           },
           {
@@ -1431,7 +1427,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "heading",
-            "text": "Code",
+            "text": "Código",
             "id": "reading-rich-content-block-7"
           },
           {
@@ -1441,37 +1437,37 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "heading",
-            "text": "Diagram",
+            "text": "Diagrama",
             "id": "reading-rich-content-block-9"
           },
           {
             "kind": "paragraph",
-            "text": "```mermaid\nflowchart LR\n  Read --> Highlight --> Cloze --> Review\n```",
+            "text": "```mermaid\nflowchart LR\n  Read[\"Leer\"] --> Highlight[\"Destacado\"] --> Cloze[\"Cloze\"] --> Review[\"Repasar\"]\n```",
             "id": "reading-rich-content-block-10"
           },
           {
             "kind": "heading",
-            "text": "Table",
+            "text": "Tabla",
             "id": "reading-rich-content-block-11"
           },
           {
             "kind": "paragraph",
-            "text": "| Term | Meaning |\n| --- | --- |\n| Highlight | Mark what matters in a Topic |\n| Cloze | Hide a part to test yourself |",
+            "text": "| Término | Significado |\n| --- | --- |\n| Destacado | Resaltar lo importante de un Tema |\n| Cloze | Ocultar una parte para ponerte a prueba |",
             "id": "reading-rich-content-block-12"
           },
           {
             "kind": "paragraph",
-            "text": "Select text inside a table cell, then highlight it or cloze it like any other text.",
+            "text": "Selecciona texto dentro de una celda de la tabla. Puedes resaltarlo o usar Cloze igual que con cualquier otro texto.",
             "id": "reading-rich-content-block-13"
           },
           {
             "kind": "heading",
-            "text": "Long topics",
+            "text": "Temas largos",
             "id": "reading-rich-content-block-14"
           },
           {
             "kind": "paragraph",
-            "text": "Got a long Topic? Run Split Topic to cut it into smaller Topics you can read one at a time.",
+            "text": "¿Tienes un Tema largo? Usa «Dividir tema» para separarlo en Temas más pequeños que puedas leer uno a uno.",
             "id": "reading-rich-content-block-15"
           }
         ],
@@ -1571,9 +1567,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
     "source": {
       "rootNodeId": null,
       "rootTitle": "docs/i18n/guides",
-      "warnings": [
-        "fallback-en: reading-rich-content"
-      ]
+      "warnings": []
     },
     "topics": [
       {
@@ -1895,9 +1889,9 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "slug": "reading-rich-content",
         "parentId": null,
         "childTopicIds": [],
-        "title": "Reading rich content",
-        "description": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
-        "summary": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+        "title": "Lire du contenu enrichi",
+        "description": "Foliole prend en charge d’autres contenus que le texte brut. Tout ce qui suit est interactif. Vous pouvez sélectionner du texte, le surligner ou utiliser Cloze.",
+        "summary": "Foliole prend en charge d’autres contenus que le texte brut. Tout ce qui suit est interactif. Vous pouvez sélectionner du texte, le surligner ou utiliser Cloze.",
         "runtime": {
           "state": "topic",
           "topicId": "reading-rich-content"
@@ -1919,7 +1913,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "blocks": [
           {
             "kind": "paragraph",
-            "text": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+            "text": "Foliole prend en charge d’autres contenus que le texte brut. Tout ce qui suit est interactif. Vous pouvez sélectionner du texte, le surligner ou utiliser Cloze.",
             "id": "reading-rich-content-block-1"
           },
           {
@@ -1929,17 +1923,17 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "![The Foliole leaf logo](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
+            "text": "![Le logo en forme de feuille de Foliole](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
             "id": "reading-rich-content-block-3"
           },
           {
             "kind": "heading",
-            "text": "Formula",
+            "text": "Formule",
             "id": "reading-rich-content-block-4"
           },
           {
             "kind": "paragraph",
-            "text": "Inline: $E = mc^2$. Block:",
+            "text": "La formule $E = mc^2$ est intégrée au texte. Une autre formule apparaît dans un bloc ci-dessous.",
             "id": "reading-rich-content-block-5"
           },
           {
@@ -1959,37 +1953,37 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "heading",
-            "text": "Diagram",
+            "text": "Diagramme",
             "id": "reading-rich-content-block-9"
           },
           {
             "kind": "paragraph",
-            "text": "```mermaid\nflowchart LR\n  Read --> Highlight --> Cloze --> Review\n```",
+            "text": "```mermaid\nflowchart LR\n  Read[\"Lire\"] --> Highlight[\"Point culminant\"] --> Cloze[\"Cloze\"] --> Review[\"Réviser\"]\n```",
             "id": "reading-rich-content-block-10"
           },
           {
             "kind": "heading",
-            "text": "Table",
+            "text": "Tableau",
             "id": "reading-rich-content-block-11"
           },
           {
             "kind": "paragraph",
-            "text": "| Term | Meaning |\n| --- | --- |\n| Highlight | Mark what matters in a Topic |\n| Cloze | Hide a part to test yourself |",
+            "text": "| Terme | Signification |\n| --- | --- |\n| Point culminant | Surligner l’essentiel dans un Sujet |\n| Cloze | Masquer une partie pour vérifier ce dont vous vous souvenez |",
             "id": "reading-rich-content-block-12"
           },
           {
             "kind": "paragraph",
-            "text": "Select text inside a table cell, then highlight it or cloze it like any other text.",
+            "text": "Sélectionnez du texte dans une cellule du tableau. Vous pouvez le surligner ou utiliser Cloze comme pour n’importe quel autre texte.",
             "id": "reading-rich-content-block-13"
           },
           {
             "kind": "heading",
-            "text": "Long topics",
+            "text": "Sujets longs",
             "id": "reading-rich-content-block-14"
           },
           {
             "kind": "paragraph",
-            "text": "Got a long Topic? Run Split Topic to cut it into smaller Topics you can read one at a time.",
+            "text": "Vous avez un Sujet long ? Utilisez « Diviser le sujet » pour le découper en Sujets plus courts que vous pourrez lire un par un.",
             "id": "reading-rich-content-block-15"
           }
         ],
@@ -2089,9 +2083,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
     "source": {
       "rootNodeId": null,
       "rootTitle": "docs/i18n/guides",
-      "warnings": [
-        "fallback-en: reading-rich-content"
-      ]
+      "warnings": []
     },
     "topics": [
       {
@@ -2413,9 +2405,9 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "slug": "reading-rich-content",
         "parentId": null,
         "childTopicIds": [],
-        "title": "Reading rich content",
-        "description": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
-        "summary": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+        "title": "फ़ॉर्मैट की गई सामग्री पढ़ना",
+        "description": "Foliole सादे टेक्स्ट के अलावा दूसरी तरह की सामग्री भी दिखाता है। नीचे दी गई सामग्री में आप टेक्स्ट चुन सकते हैं, उसे हाइलाइट कर सकते हैं और उससे रिक्त स्थान वाले सवाल बना सकते हैं।",
+        "summary": "Foliole सादे टेक्स्ट के अलावा दूसरी तरह की सामग्री भी दिखाता है। नीचे दी गई सामग्री में आप टेक्स्ट चुन सकते हैं, उसे हाइलाइट कर सकते हैं और उससे रिक्त स्थान वाले सवाल बना सकते हैं।",
         "runtime": {
           "state": "topic",
           "topicId": "reading-rich-content"
@@ -2437,27 +2429,27 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "blocks": [
           {
             "kind": "paragraph",
-            "text": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+            "text": "Foliole सादे टेक्स्ट के अलावा दूसरी तरह की सामग्री भी दिखाता है। नीचे दी गई सामग्री में आप टेक्स्ट चुन सकते हैं, उसे हाइलाइट कर सकते हैं और उससे रिक्त स्थान वाले सवाल बना सकते हैं।",
             "id": "reading-rich-content-block-1"
           },
           {
             "kind": "heading",
-            "text": "Image",
+            "text": "इमेज",
             "id": "reading-rich-content-block-2"
           },
           {
             "kind": "paragraph",
-            "text": "![The Foliole leaf logo](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
+            "text": "![Foliole का पत्ती वाला लोगो](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
             "id": "reading-rich-content-block-3"
           },
           {
             "kind": "heading",
-            "text": "Formula",
+            "text": "सूत्र",
             "id": "reading-rich-content-block-4"
           },
           {
             "kind": "paragraph",
-            "text": "Inline: $E = mc^2$. Block:",
+            "text": "$E = mc^2$ टेक्स्ट के बीच में दिया गया सूत्र है। नीचे एक सूत्र अलग ब्लॉक में दिया गया है।",
             "id": "reading-rich-content-block-5"
           },
           {
@@ -2467,7 +2459,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "heading",
-            "text": "Code",
+            "text": "कोड",
             "id": "reading-rich-content-block-7"
           },
           {
@@ -2477,37 +2469,37 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "heading",
-            "text": "Diagram",
+            "text": "आरेख",
             "id": "reading-rich-content-block-9"
           },
           {
             "kind": "paragraph",
-            "text": "```mermaid\nflowchart LR\n  Read --> Highlight --> Cloze --> Review\n```",
+            "text": "```mermaid\nflowchart LR\n  Read[\"पढ़ना\"] --> Highlight[\"हाइलाइट\"] --> Cloze[\"रिक्त स्थान\"] --> Review[\"दोहराना\"]\n```",
             "id": "reading-rich-content-block-10"
           },
           {
             "kind": "heading",
-            "text": "Table",
+            "text": "टेबल",
             "id": "reading-rich-content-block-11"
           },
           {
             "kind": "paragraph",
-            "text": "| Term | Meaning |\n| --- | --- |\n| Highlight | Mark what matters in a Topic |\n| Cloze | Hide a part to test yourself |",
+            "text": "| शब्द | अर्थ |\n| --- | --- |\n| हाइलाइट | किसी विषय के ज़रूरी हिस्से को चिह्नित करना |\n| रिक्त स्थान | अपनी याददाश्त की जाँच के लिए कोई अंश छिपाना |",
             "id": "reading-rich-content-block-12"
           },
           {
             "kind": "paragraph",
-            "text": "Select text inside a table cell, then highlight it or cloze it like any other text.",
+            "text": "टेबल के किसी सेल में टेक्स्ट चुनें। दूसरे टेक्स्ट की तरह आप इसे हाइलाइट कर सकते हैं या इससे रिक्त स्थान वाला सवाल बना सकते हैं।",
             "id": "reading-rich-content-block-13"
           },
           {
             "kind": "heading",
-            "text": "Long topics",
+            "text": "लंबे विषय",
             "id": "reading-rich-content-block-14"
           },
           {
             "kind": "paragraph",
-            "text": "Got a long Topic? Run Split Topic to cut it into smaller Topics you can read one at a time.",
+            "text": "क्या कोई विषय बहुत लंबा है? उसे छोटे विषयों में बाँटने के लिए “विषय बाँटें” का इस्तेमाल करें। फिर आप उन्हें एक-एक करके पढ़ सकते हैं।",
             "id": "reading-rich-content-block-15"
           }
         ],
@@ -2607,9 +2599,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
     "source": {
       "rootNodeId": null,
       "rootTitle": "docs/i18n/guides",
-      "warnings": [
-        "fallback-en: reading-rich-content"
-      ]
+      "warnings": []
     },
     "topics": [
       {
@@ -2931,9 +2921,9 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "slug": "reading-rich-content",
         "parentId": null,
         "childTopicIds": [],
-        "title": "Reading rich content",
-        "description": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
-        "summary": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+        "title": "Leggere contenuti ricchi",
+        "description": "Foliole può mostrare anche contenuti diversi dal testo semplice. In tutti gli esempi qui sotto puoi selezionare il testo, evidenziarlo e usare Cloze.",
+        "summary": "Foliole può mostrare anche contenuti diversi dal testo semplice. In tutti gli esempi qui sotto puoi selezionare il testo, evidenziarlo e usare Cloze.",
         "runtime": {
           "state": "topic",
           "topicId": "reading-rich-content"
@@ -2955,17 +2945,17 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "blocks": [
           {
             "kind": "paragraph",
-            "text": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+            "text": "Foliole può mostrare anche contenuti diversi dal testo semplice. In tutti gli esempi qui sotto puoi selezionare il testo, evidenziarlo e usare Cloze.",
             "id": "reading-rich-content-block-1"
           },
           {
             "kind": "heading",
-            "text": "Image",
+            "text": "Immagine",
             "id": "reading-rich-content-block-2"
           },
           {
             "kind": "paragraph",
-            "text": "![The Foliole leaf logo](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
+            "text": "![Il logo di Foliole a forma di foglia](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
             "id": "reading-rich-content-block-3"
           },
           {
@@ -2975,7 +2965,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "Inline: $E = mc^2$. Block:",
+            "text": "La formula $E = mc^2$ è in linea con il testo. Sotto c’è una formula in un blocco a parte.",
             "id": "reading-rich-content-block-5"
           },
           {
@@ -2985,7 +2975,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "heading",
-            "text": "Code",
+            "text": "Codice",
             "id": "reading-rich-content-block-7"
           },
           {
@@ -2995,37 +2985,37 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "heading",
-            "text": "Diagram",
+            "text": "Diagramma",
             "id": "reading-rich-content-block-9"
           },
           {
             "kind": "paragraph",
-            "text": "```mermaid\nflowchart LR\n  Read --> Highlight --> Cloze --> Review\n```",
+            "text": "```mermaid\nflowchart LR\n  Read[\"Leggi\"] --> Highlight[\"Evidenzia\"] --> Cloze[\"Cloze\"] --> Review[\"Ripassa\"]\n```",
             "id": "reading-rich-content-block-10"
           },
           {
             "kind": "heading",
-            "text": "Table",
+            "text": "Tabella",
             "id": "reading-rich-content-block-11"
           },
           {
             "kind": "paragraph",
-            "text": "| Term | Meaning |\n| --- | --- |\n| Highlight | Mark what matters in a Topic |\n| Cloze | Hide a part to test yourself |",
+            "text": "| Termine | Significato |\n| --- | --- |\n| Evidenzia | Segna ciò che conta in un Argomento |\n| Cloze | Nascondi una parte per metterti alla prova |",
             "id": "reading-rich-content-block-12"
           },
           {
             "kind": "paragraph",
-            "text": "Select text inside a table cell, then highlight it or cloze it like any other text.",
+            "text": "Seleziona il testo in una cella della tabella. Puoi evidenziarlo o usare Cloze come con qualsiasi altro testo.",
             "id": "reading-rich-content-block-13"
           },
           {
             "kind": "heading",
-            "text": "Long topics",
+            "text": "Argomenti lunghi",
             "id": "reading-rich-content-block-14"
           },
           {
             "kind": "paragraph",
-            "text": "Got a long Topic? Run Split Topic to cut it into smaller Topics you can read one at a time.",
+            "text": "Hai un Argomento lungo? Usa «Dividi argomento» per dividerlo in Argomenti più brevi da leggere uno alla volta.",
             "id": "reading-rich-content-block-15"
           }
         ],
@@ -3125,9 +3115,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
     "source": {
       "rootNodeId": null,
       "rootTitle": "docs/i18n/guides",
-      "warnings": [
-        "fallback-en: reading-rich-content"
-      ]
+      "warnings": []
     },
     "topics": [
       {
@@ -3449,9 +3437,9 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "slug": "reading-rich-content",
         "parentId": null,
         "childTopicIds": [],
-        "title": "Reading rich content",
-        "description": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
-        "summary": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+        "title": "リッチコンテンツを読む",
+        "description": "Folioleでは、プレーンテキスト以外のコンテンツも読めます。以下はどれも実際に操作できる例です。テキストを選択して、ハイライトやクローズを試せます。",
+        "summary": "Folioleでは、プレーンテキスト以外のコンテンツも読めます。以下はどれも実際に操作できる例です。テキストを選択して、ハイライトやクローズを試せます。",
         "runtime": {
           "state": "topic",
           "topicId": "reading-rich-content"
@@ -3473,27 +3461,27 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "blocks": [
           {
             "kind": "paragraph",
-            "text": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+            "text": "Folioleでは、プレーンテキスト以外のコンテンツも読めます。以下はどれも実際に操作できる例です。テキストを選択して、ハイライトやクローズを試せます。",
             "id": "reading-rich-content-block-1"
           },
           {
             "kind": "heading",
-            "text": "Image",
+            "text": "画像",
             "id": "reading-rich-content-block-2"
           },
           {
             "kind": "paragraph",
-            "text": "![The Foliole leaf logo](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
+            "text": "![Folioleの葉のロゴ](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
             "id": "reading-rich-content-block-3"
           },
           {
             "kind": "heading",
-            "text": "Formula",
+            "text": "数式",
             "id": "reading-rich-content-block-4"
           },
           {
             "kind": "paragraph",
-            "text": "Inline: $E = mc^2$. Block:",
+            "text": "$E = mc^2$ は文中の数式です。その下には数式が独立したブロックとして表示されます。",
             "id": "reading-rich-content-block-5"
           },
           {
@@ -3503,7 +3491,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "heading",
-            "text": "Code",
+            "text": "コード",
             "id": "reading-rich-content-block-7"
           },
           {
@@ -3513,37 +3501,37 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "heading",
-            "text": "Diagram",
+            "text": "図",
             "id": "reading-rich-content-block-9"
           },
           {
             "kind": "paragraph",
-            "text": "```mermaid\nflowchart LR\n  Read --> Highlight --> Cloze --> Review\n```",
+            "text": "```mermaid\nflowchart LR\n  Read[\"読む\"] --> Highlight[\"ハイライト\"] --> Cloze[\"クローズ\"] --> Review[\"復習\"]\n```",
             "id": "reading-rich-content-block-10"
           },
           {
             "kind": "heading",
-            "text": "Table",
+            "text": "表",
             "id": "reading-rich-content-block-11"
           },
           {
             "kind": "paragraph",
-            "text": "| Term | Meaning |\n| --- | --- |\n| Highlight | Mark what matters in a Topic |\n| Cloze | Hide a part to test yourself |",
+            "text": "| 用語 | 意味 |\n| --- | --- |\n| ハイライト | トピックの重要な箇所に印を付ける |\n| クローズ | 一部を隠して覚えているか確かめる |",
             "id": "reading-rich-content-block-12"
           },
           {
             "kind": "paragraph",
-            "text": "Select text inside a table cell, then highlight it or cloze it like any other text.",
+            "text": "表のセル内でテキストを選択すると、ほかのテキストと同じようにハイライトやクローズができます。",
             "id": "reading-rich-content-block-13"
           },
           {
             "kind": "heading",
-            "text": "Long topics",
+            "text": "長いトピック",
             "id": "reading-rich-content-block-14"
           },
           {
             "kind": "paragraph",
-            "text": "Got a long Topic? Run Split Topic to cut it into smaller Topics you can read one at a time.",
+            "text": "トピックが長いときは、「トピックを分割」を使って短いトピックに分けると、ひとつずつ読めます。",
             "id": "reading-rich-content-block-15"
           }
         ],
@@ -3643,9 +3631,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
     "source": {
       "rootNodeId": null,
       "rootTitle": "docs/i18n/guides",
-      "warnings": [
-        "fallback-en: reading-rich-content"
-      ]
+      "warnings": []
     },
     "topics": [
       {
@@ -3967,9 +3953,9 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "slug": "reading-rich-content",
         "parentId": null,
         "childTopicIds": [],
-        "title": "Reading rich content",
-        "description": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
-        "summary": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+        "title": "서식이 있는 콘텐츠 읽기",
+        "description": "Foliole에서는 일반 텍스트 외에 다양한 콘텐츠를 읽을 수 있습니다. 아래 예시에서도 텍스트를 선택해 하이라이트하거나 클로즈를 적용할 수 있습니다.",
+        "summary": "Foliole에서는 일반 텍스트 외에 다양한 콘텐츠를 읽을 수 있습니다. 아래 예시에서도 텍스트를 선택해 하이라이트하거나 클로즈를 적용할 수 있습니다.",
         "runtime": {
           "state": "topic",
           "topicId": "reading-rich-content"
@@ -3991,27 +3977,27 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "blocks": [
           {
             "kind": "paragraph",
-            "text": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+            "text": "Foliole에서는 일반 텍스트 외에 다양한 콘텐츠를 읽을 수 있습니다. 아래 예시에서도 텍스트를 선택해 하이라이트하거나 클로즈를 적용할 수 있습니다.",
             "id": "reading-rich-content-block-1"
           },
           {
             "kind": "heading",
-            "text": "Image",
+            "text": "이미지",
             "id": "reading-rich-content-block-2"
           },
           {
             "kind": "paragraph",
-            "text": "![The Foliole leaf logo](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
+            "text": "![Foliole의 잎 모양 로고](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
             "id": "reading-rich-content-block-3"
           },
           {
             "kind": "heading",
-            "text": "Formula",
+            "text": "수식",
             "id": "reading-rich-content-block-4"
           },
           {
             "kind": "paragraph",
-            "text": "Inline: $E = mc^2$. Block:",
+            "text": "$E = mc^2$는 문장 안에 들어간 수식입니다. 아래 수식은 별도 블록으로 표시됩니다.",
             "id": "reading-rich-content-block-5"
           },
           {
@@ -4021,7 +4007,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "heading",
-            "text": "Code",
+            "text": "코드",
             "id": "reading-rich-content-block-7"
           },
           {
@@ -4031,37 +4017,37 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "heading",
-            "text": "Diagram",
+            "text": "다이어그램",
             "id": "reading-rich-content-block-9"
           },
           {
             "kind": "paragraph",
-            "text": "```mermaid\nflowchart LR\n  Read --> Highlight --> Cloze --> Review\n```",
+            "text": "```mermaid\nflowchart LR\n  Read[\"읽기\"] --> Highlight[\"하이라이트\"] --> Cloze[\"클로즈\"] --> Review[\"복습\"]\n```",
             "id": "reading-rich-content-block-10"
           },
           {
             "kind": "heading",
-            "text": "Table",
+            "text": "표",
             "id": "reading-rich-content-block-11"
           },
           {
             "kind": "paragraph",
-            "text": "| Term | Meaning |\n| --- | --- |\n| Highlight | Mark what matters in a Topic |\n| Cloze | Hide a part to test yourself |",
+            "text": "| 용어 | 뜻 |\n| --- | --- |\n| 하이라이트 | 주제에서 중요한 부분을 표시하기 |\n| 클로즈 | 일부를 가리고 기억하는지 확인하기 |",
             "id": "reading-rich-content-block-12"
           },
           {
             "kind": "paragraph",
-            "text": "Select text inside a table cell, then highlight it or cloze it like any other text.",
+            "text": "표의 셀 안에서 텍스트를 선택하세요. 다른 텍스트와 마찬가지로 하이라이트하거나 클로즈를 적용할 수 있습니다.",
             "id": "reading-rich-content-block-13"
           },
           {
             "kind": "heading",
-            "text": "Long topics",
+            "text": "긴 주제",
             "id": "reading-rich-content-block-14"
           },
           {
             "kind": "paragraph",
-            "text": "Got a long Topic? Run Split Topic to cut it into smaller Topics you can read one at a time.",
+            "text": "주제가 너무 길다면 ‘주제 나누기’를 사용하세요. 더 짧은 주제로 나눠 하나씩 읽을 수 있습니다.",
             "id": "reading-rich-content-block-15"
           }
         ],
@@ -4161,9 +4147,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
     "source": {
       "rootNodeId": null,
       "rootTitle": "docs/i18n/guides",
-      "warnings": [
-        "fallback-en: reading-rich-content"
-      ]
+      "warnings": []
     },
     "topics": [
       {
@@ -4485,9 +4469,9 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "slug": "reading-rich-content",
         "parentId": null,
         "childTopicIds": [],
-        "title": "Reading rich content",
-        "description": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
-        "summary": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+        "title": "Czytanie treści z formatowaniem",
+        "description": "W Foliole możesz czytać także treści inne niż zwykły tekst. W poniższych przykładach możesz zaznaczać tekst, wyróżniać go i korzystać z funkcji „Zamknij”.",
+        "summary": "W Foliole możesz czytać także treści inne niż zwykły tekst. W poniższych przykładach możesz zaznaczać tekst, wyróżniać go i korzystać z funkcji „Zamknij”.",
         "runtime": {
           "state": "topic",
           "topicId": "reading-rich-content"
@@ -4509,27 +4493,27 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "blocks": [
           {
             "kind": "paragraph",
-            "text": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+            "text": "W Foliole możesz czytać także treści inne niż zwykły tekst. W poniższych przykładach możesz zaznaczać tekst, wyróżniać go i korzystać z funkcji „Zamknij”.",
             "id": "reading-rich-content-block-1"
           },
           {
             "kind": "heading",
-            "text": "Image",
+            "text": "Obraz",
             "id": "reading-rich-content-block-2"
           },
           {
             "kind": "paragraph",
-            "text": "![The Foliole leaf logo](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
+            "text": "![Logo Foliole w kształcie liścia](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
             "id": "reading-rich-content-block-3"
           },
           {
             "kind": "heading",
-            "text": "Formula",
+            "text": "Wzór",
             "id": "reading-rich-content-block-4"
           },
           {
             "kind": "paragraph",
-            "text": "Inline: $E = mc^2$. Block:",
+            "text": "Wzór $E = mc^2$ znajduje się w tekście. Poniżej inny wzór jest wyświetlony w osobnym bloku.",
             "id": "reading-rich-content-block-5"
           },
           {
@@ -4539,7 +4523,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "heading",
-            "text": "Code",
+            "text": "Kod",
             "id": "reading-rich-content-block-7"
           },
           {
@@ -4554,32 +4538,32 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "paragraph",
-            "text": "```mermaid\nflowchart LR\n  Read --> Highlight --> Cloze --> Review\n```",
+            "text": "```mermaid\nflowchart LR\n  Read[\"Czytanie\"] --> Highlight[\"Zaznacz\"] --> Cloze[\"Zamknij\"] --> Review[\"Powtórka\"]\n```",
             "id": "reading-rich-content-block-10"
           },
           {
             "kind": "heading",
-            "text": "Table",
+            "text": "Tabela",
             "id": "reading-rich-content-block-11"
           },
           {
             "kind": "paragraph",
-            "text": "| Term | Meaning |\n| --- | --- |\n| Highlight | Mark what matters in a Topic |\n| Cloze | Hide a part to test yourself |",
+            "text": "| Termin | Znaczenie |\n| --- | --- |\n| Zaznacz | Wyróżnij to, co ważne w Temacie |\n| Zamknij | Ukryj fragment, by się sprawdzić |",
             "id": "reading-rich-content-block-12"
           },
           {
             "kind": "paragraph",
-            "text": "Select text inside a table cell, then highlight it or cloze it like any other text.",
+            "text": "Zaznacz tekst w komórce tabeli. Możesz go wyróżnić lub użyć funkcji „Zamknij”, tak jak w przypadku każdego innego tekstu.",
             "id": "reading-rich-content-block-13"
           },
           {
             "kind": "heading",
-            "text": "Long topics",
+            "text": "Długie Tematy",
             "id": "reading-rich-content-block-14"
           },
           {
             "kind": "paragraph",
-            "text": "Got a long Topic? Run Split Topic to cut it into smaller Topics you can read one at a time.",
+            "text": "Masz długi Temat? Użyj polecenia „Podziel temat”, aby podzielić go na mniejsze Tematy, które możesz czytać pojedynczo.",
             "id": "reading-rich-content-block-15"
           }
         ],
@@ -4679,9 +4663,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
     "source": {
       "rootNodeId": null,
       "rootTitle": "docs/i18n/guides",
-      "warnings": [
-        "fallback-en: reading-rich-content"
-      ]
+      "warnings": []
     },
     "topics": [
       {
@@ -5003,9 +4985,9 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "slug": "reading-rich-content",
         "parentId": null,
         "childTopicIds": [],
-        "title": "Reading rich content",
-        "description": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
-        "summary": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+        "title": "Leitura de conteúdo rico",
+        "description": "O Foliole aceita mais do que texto simples. Todo o conteúdo abaixo é interativo. Você pode selecionar texto, destacá-lo e usar Cloze.",
+        "summary": "O Foliole aceita mais do que texto simples. Todo o conteúdo abaixo é interativo. Você pode selecionar texto, destacá-lo e usar Cloze.",
         "runtime": {
           "state": "topic",
           "topicId": "reading-rich-content"
@@ -5027,27 +5009,27 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "blocks": [
           {
             "kind": "paragraph",
-            "text": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+            "text": "O Foliole aceita mais do que texto simples. Todo o conteúdo abaixo é interativo. Você pode selecionar texto, destacá-lo e usar Cloze.",
             "id": "reading-rich-content-block-1"
           },
           {
             "kind": "heading",
-            "text": "Image",
+            "text": "Imagem",
             "id": "reading-rich-content-block-2"
           },
           {
             "kind": "paragraph",
-            "text": "![The Foliole leaf logo](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
+            "text": "![O logotipo do Foliole em forma de folha](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
             "id": "reading-rich-content-block-3"
           },
           {
             "kind": "heading",
-            "text": "Formula",
+            "text": "Fórmula",
             "id": "reading-rich-content-block-4"
           },
           {
             "kind": "paragraph",
-            "text": "Inline: $E = mc^2$. Block:",
+            "text": "A fórmula $E = mc^2$ aparece na linha do texto. Abaixo há uma fórmula em um bloco separado.",
             "id": "reading-rich-content-block-5"
           },
           {
@@ -5057,7 +5039,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "heading",
-            "text": "Code",
+            "text": "Código",
             "id": "reading-rich-content-block-7"
           },
           {
@@ -5067,37 +5049,37 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "heading",
-            "text": "Diagram",
+            "text": "Diagrama",
             "id": "reading-rich-content-block-9"
           },
           {
             "kind": "paragraph",
-            "text": "```mermaid\nflowchart LR\n  Read --> Highlight --> Cloze --> Review\n```",
+            "text": "```mermaid\nflowchart LR\n  Read[\"Ler\"] --> Highlight[\"Destaque\"] --> Cloze[\"Cloze\"] --> Review[\"Revisar\"]\n```",
             "id": "reading-rich-content-block-10"
           },
           {
             "kind": "heading",
-            "text": "Table",
+            "text": "Tabela",
             "id": "reading-rich-content-block-11"
           },
           {
             "kind": "paragraph",
-            "text": "| Term | Meaning |\n| --- | --- |\n| Highlight | Mark what matters in a Topic |\n| Cloze | Hide a part to test yourself |",
+            "text": "| Termo | Significado |\n| --- | --- |\n| Destaque | Marcar o que importa em um Tópico |\n| Cloze | Ocultar uma parte para testar sua memória |",
             "id": "reading-rich-content-block-12"
           },
           {
             "kind": "paragraph",
-            "text": "Select text inside a table cell, then highlight it or cloze it like any other text.",
+            "text": "Selecione texto em uma célula da tabela. Você pode destacá-lo ou usar Cloze como faria com qualquer outro texto.",
             "id": "reading-rich-content-block-13"
           },
           {
             "kind": "heading",
-            "text": "Long topics",
+            "text": "Tópicos longos",
             "id": "reading-rich-content-block-14"
           },
           {
             "kind": "paragraph",
-            "text": "Got a long Topic? Run Split Topic to cut it into smaller Topics you can read one at a time.",
+            "text": "Tem um Tópico longo? Use “Dividir tópico” para separá-lo em Tópicos menores que você pode ler um de cada vez.",
             "id": "reading-rich-content-block-15"
           }
         ],
@@ -5197,9 +5179,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
     "source": {
       "rootNodeId": null,
       "rootTitle": "docs/i18n/guides",
-      "warnings": [
-        "fallback-en: reading-rich-content"
-      ]
+      "warnings": []
     },
     "topics": [
       {
@@ -5521,9 +5501,9 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "slug": "reading-rich-content",
         "parentId": null,
         "childTopicIds": [],
-        "title": "Reading rich content",
-        "description": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
-        "summary": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+        "title": "Чтение материалов с разметкой",
+        "description": "В Foliole можно читать не только обычный текст. Во всех примерах ниже можно выбрать текст, выделить его или применить «Клоуз».",
+        "summary": "В Foliole можно читать не только обычный текст. Во всех примерах ниже можно выбрать текст, выделить его или применить «Клоуз».",
         "runtime": {
           "state": "topic",
           "topicId": "reading-rich-content"
@@ -5545,27 +5525,27 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "blocks": [
           {
             "kind": "paragraph",
-            "text": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+            "text": "В Foliole можно читать не только обычный текст. Во всех примерах ниже можно выбрать текст, выделить его или применить «Клоуз».",
             "id": "reading-rich-content-block-1"
           },
           {
             "kind": "heading",
-            "text": "Image",
+            "text": "Изображение",
             "id": "reading-rich-content-block-2"
           },
           {
             "kind": "paragraph",
-            "text": "![The Foliole leaf logo](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
+            "text": "![Логотип Foliole в виде листа](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
             "id": "reading-rich-content-block-3"
           },
           {
             "kind": "heading",
-            "text": "Formula",
+            "text": "Формула",
             "id": "reading-rich-content-block-4"
           },
           {
             "kind": "paragraph",
-            "text": "Inline: $E = mc^2$. Block:",
+            "text": "Формула $E = mc^2$ встроена в строку. Ниже формула вынесена в отдельный блок.",
             "id": "reading-rich-content-block-5"
           },
           {
@@ -5575,7 +5555,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "heading",
-            "text": "Code",
+            "text": "Код",
             "id": "reading-rich-content-block-7"
           },
           {
@@ -5585,37 +5565,37 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "heading",
-            "text": "Diagram",
+            "text": "Диаграмма",
             "id": "reading-rich-content-block-9"
           },
           {
             "kind": "paragraph",
-            "text": "```mermaid\nflowchart LR\n  Read --> Highlight --> Cloze --> Review\n```",
+            "text": "```mermaid\nflowchart LR\n  Read[\"Читать\"] --> Highlight[\"Выделить\"] --> Cloze[\"Клоуз\"] --> Review[\"Повторить\"]\n```",
             "id": "reading-rich-content-block-10"
           },
           {
             "kind": "heading",
-            "text": "Table",
+            "text": "Таблица",
             "id": "reading-rich-content-block-11"
           },
           {
             "kind": "paragraph",
-            "text": "| Term | Meaning |\n| --- | --- |\n| Highlight | Mark what matters in a Topic |\n| Cloze | Hide a part to test yourself |",
+            "text": "| Термин | Значение |\n| --- | --- |\n| Выделить | Отметить главное в Теме |\n| Клоуз | Скрыть часть текста, чтобы проверить себя |",
             "id": "reading-rich-content-block-12"
           },
           {
             "kind": "paragraph",
-            "text": "Select text inside a table cell, then highlight it or cloze it like any other text.",
+            "text": "Выберите текст в ячейке таблицы. Его можно выделить или применить к нему «Клоуз», как и к любому другому тексту.",
             "id": "reading-rich-content-block-13"
           },
           {
             "kind": "heading",
-            "text": "Long topics",
+            "text": "Длинные Темы",
             "id": "reading-rich-content-block-14"
           },
           {
             "kind": "paragraph",
-            "text": "Got a long Topic? Run Split Topic to cut it into smaller Topics you can read one at a time.",
+            "text": "Если Тема слишком длинная, воспользуйтесь командой «Разделить тему». Она разобьёт её на небольшие Темы, которые можно читать по одной.",
             "id": "reading-rich-content-block-15"
           }
         ],
@@ -6226,9 +6206,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
     "source": {
       "rootNodeId": null,
       "rootTitle": "docs/i18n/guides",
-      "warnings": [
-        "fallback-en: reading-rich-content"
-      ]
+      "warnings": []
     },
     "topics": [
       {
@@ -6550,9 +6528,9 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "slug": "reading-rich-content",
         "parentId": null,
         "childTopicIds": [],
-        "title": "Reading rich content",
-        "description": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
-        "summary": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+        "title": "閱讀純文字以外的內容",
+        "description": "Foliole 也能閱讀圖片、公式等內容。在下方範例中，你可以選取文字、用「亮點」標示重點，或建立「完型填空」。",
+        "summary": "Foliole 也能閱讀圖片、公式等內容。在下方範例中，你可以選取文字、用「亮點」標示重點，或建立「完型填空」。",
         "runtime": {
           "state": "topic",
           "topicId": "reading-rich-content"
@@ -6574,27 +6552,27 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
         "blocks": [
           {
             "kind": "paragraph",
-            "text": "Foliole reads more than plain text. Everything below is real content you can select, highlight, and cloze.",
+            "text": "Foliole 也能閱讀圖片、公式等內容。在下方範例中，你可以選取文字、用「亮點」標示重點，或建立「完型填空」。",
             "id": "reading-rich-content-block-1"
           },
           {
             "kind": "heading",
-            "text": "Image",
+            "text": "圖片",
             "id": "reading-rich-content-block-2"
           },
           {
             "kind": "paragraph",
-            "text": "![The Foliole leaf logo](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
+            "text": "![Foliole 的葉片標誌](asset://622848b47af2c8d2f27874b3c923edf61833d221442a23a7fe4a3377fa0fd640.png)",
             "id": "reading-rich-content-block-3"
           },
           {
             "kind": "heading",
-            "text": "Formula",
+            "text": "公式",
             "id": "reading-rich-content-block-4"
           },
           {
             "kind": "paragraph",
-            "text": "Inline: $E = mc^2$. Block:",
+            "text": "$E = mc^2$ 是行內公式。下方的公式會單獨顯示成一個區塊。",
             "id": "reading-rich-content-block-5"
           },
           {
@@ -6604,7 +6582,7 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "heading",
-            "text": "Code",
+            "text": "程式碼",
             "id": "reading-rich-content-block-7"
           },
           {
@@ -6614,37 +6592,37 @@ export const GENERATED_DEMO_PACKS: Record<string, DemoPack> = {
           },
           {
             "kind": "heading",
-            "text": "Diagram",
+            "text": "流程圖",
             "id": "reading-rich-content-block-9"
           },
           {
             "kind": "paragraph",
-            "text": "```mermaid\nflowchart LR\n  Read --> Highlight --> Cloze --> Review\n```",
+            "text": "```mermaid\nflowchart LR\n  Read[\"閱讀\"] --> Highlight[\"亮點\"] --> Cloze[\"完型填空\"] --> Review[\"複習\"]\n```",
             "id": "reading-rich-content-block-10"
           },
           {
             "kind": "heading",
-            "text": "Table",
+            "text": "表格",
             "id": "reading-rich-content-block-11"
           },
           {
             "kind": "paragraph",
-            "text": "| Term | Meaning |\n| --- | --- |\n| Highlight | Mark what matters in a Topic |\n| Cloze | Hide a part to test yourself |",
+            "text": "| 術語 | 含義 |\n| --- | --- |\n| 亮點 | 標示主題中的重點 |\n| 完型填空 | 隱藏一部分內容，檢測自己是否記得 |",
             "id": "reading-rich-content-block-12"
           },
           {
             "kind": "paragraph",
-            "text": "Select text inside a table cell, then highlight it or cloze it like any other text.",
+            "text": "選取表格儲存格中的文字，就能像處理一般文字一樣用「亮點」標示重點，或建立「完型填空」。",
             "id": "reading-rich-content-block-13"
           },
           {
             "kind": "heading",
-            "text": "Long topics",
+            "text": "長篇主題",
             "id": "reading-rich-content-block-14"
           },
           {
             "kind": "paragraph",
-            "text": "Got a long Topic? Run Split Topic to cut it into smaller Topics you can read one at a time.",
+            "text": "主題太長嗎？使用「拆分主題」，就能把它分成較短的主題，一次讀一個。",
             "id": "reading-rich-content-block-15"
           }
         ],
