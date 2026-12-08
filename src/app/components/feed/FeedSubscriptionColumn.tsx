@@ -100,7 +100,6 @@ function buildSubscriptionSectionRows(args: {
   collapsedGroups: ReadonlySet<string>;
   counts: Readonly<Record<string, number>>;
   groups: readonly FeedSubscriptionGroup[];
-  managing: boolean;
   model: FeedViewModel;
   onToggleGroup: (key: string) => void;
   openMenu: OpenFeedTreeMenu;
@@ -110,12 +109,12 @@ function buildSubscriptionSectionRows(args: {
   t: Translate;
   ungrouped: readonly FeedSubscription[];
 }) {
-  const { collapsedGroups, counts, groups, managing, model, onToggleGroup, openMenu, row, selectGroup, sourceRow, t, ungrouped } = args;
+  const { collapsedGroups, counts, groups, model, onToggleGroup, openMenu, row, selectGroup, sourceRow, t, ungrouped } = args;
   const namedRows = groups.flatMap((group) => {
     const collapsed = collapsedGroups.has(group.name);
     return [
       row({
-        active: !managing && model.groupName === group.name,
+        active: model.groupName === group.name,
         collapsed,
         count: sumGroupUnread(group.subscriptions, counts),
         depth: 0,
@@ -148,21 +147,20 @@ function buildSubscriptionSectionRows(args: {
 
 function useFeedTreeRows(args: {
   collapsedGroups: ReadonlySet<string>;
-  managing: boolean;
   model: FeedViewModel;
   onToggleGroup: (key: string) => void;
   openMenu: OpenFeedTreeMenu;
   selectGroup: (name: string) => void;
   selectSource: (id: string | null) => void;
 }) {
-  const { collapsedGroups, managing, model, onToggleGroup, openMenu, selectGroup, selectSource } = args;
+  const { collapsedGroups, model, onToggleGroup, openMenu, selectGroup, selectSource } = args;
   const { t } = useLocalization();
   const counts = useFeedUnreadCounts();
   const rowSpacing = getNodeListRowSpacing();
   const { groups, ungrouped } = useMemo(() => groupFeedSubscriptions(model.subscriptions), [model.subscriptions]);
   const row = (rowArgs: FeedTreeRowArgs) => renderFeedTreeRow(rowArgs, rowSpacing);
   const sourceRow = (source: FeedSubscription, depth: number) => row({
-    active: !managing && model.sourceId === source.id,
+    active: model.sourceId === source.id,
     count: counts[source.id] ?? 0,
     depth,
     id: `feed-source-${source.id}`,
@@ -172,9 +170,9 @@ function useFeedTreeRows(args: {
     problem: source.lastError ? t('desktop.feed.sourceFailing', { message: source.lastError })
       : source.autoFullTextPaused ? t('desktop.feed.fullText.pausedShort') : source.gap ? feedGapShortText(t, source.gap) : null
   });
-  const sectionRows = buildSubscriptionSectionRows({ collapsedGroups, counts, groups, managing, model, onToggleGroup, openMenu, row, selectGroup, sourceRow, t, ungrouped });
+  const sectionRows = buildSubscriptionSectionRows({ collapsedGroups, counts, groups, model, onToggleGroup, openMenu, row, selectGroup, sourceRow, t, ungrouped });
   const remoteRows = model.remoteSources.map((source: FeedRemoteSource) => row({
-    active: !managing && model.sourceId === source.id,
+    active: model.sourceId === source.id,
     count: counts[source.id] ?? 0,
     depth: 0,
     id: `feed-remote-${source.id}`,
@@ -184,7 +182,7 @@ function useFeedTreeRows(args: {
     problem: source.fetcherGone ? t('desktop.feed.fetcherGoneShort') : null
   }));
   const allRow = row({
-    active: !managing && model.sourceId === null && model.groupName === null,
+    active: model.sourceId === null && model.groupName === null,
     count: sumFeedUnreadCounts(counts),
     depth: 0,
     id: 'feed-all-posts',
@@ -197,15 +195,11 @@ function useFeedTreeRows(args: {
 /** The Feed tree in the folder column: all posts, collapsible OPML & ungrouped sections, drawn with the library's own tree rows. */
 export function FeedSubscriptionColumn({
   collapsedGroups,
-  managing,
   model,
-  onManagingChange,
   onToggleGroup
 }: {
   collapsedGroups: ReadonlySet<string>;
-  managing: boolean;
   model: FeedViewModel;
-  onManagingChange: (managing: boolean) => void;
   onToggleGroup: (key: string) => void;
 }) {
   const { t } = useLocalization();
@@ -214,12 +208,11 @@ export function FeedSubscriptionColumn({
   const groupNames = useMemo(() => groupFeedSubscriptions(model.subscriptions).groups.map((group) => group.name), [model.subscriptions]);
   const rows = useFeedTreeRows({
     collapsedGroups,
-    managing,
-    model,
+      model,
     onToggleGroup,
     openMenu: (event, target) => openFeedTreeMenu(event, target, setMenu),
-    selectGroup: (name) => { model.setGroupName(name); onManagingChange(false); },
-    selectSource: (id) => { model.setSourceId(id); onManagingChange(false); }
+    selectGroup: model.setGroupName,
+    selectSource: model.setSourceId
   });
   return (
     <nav aria-label={t('desktop.feed.subscriptions')} className="relative flex min-h-0 min-w-0 flex-1 flex-col">

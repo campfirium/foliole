@@ -77,7 +77,7 @@ export function WorkspaceMainTitleBar({
   }
   const externalTitle = resolveExternalTitleBarTitle(externalLibrary);
   const feedTitle = feed
-    ? (feed.managing ? t('desktop.feed.manage') : (feed.current?.title.trim() || t('desktop.feed.title')))
+    ? (feed.current?.title.trim() || t('desktop.feed.title'))
     : null;
   return (
       <WindowTitleBar

@@ -14,6 +14,7 @@ export type SettingsCategoryId =
   | 'webdav-sync'
   | 'editor'
   | 'external-search'
+  | 'feed'
   | 'general'
   | 'mouse-gestures'
   | 'publishing'
@@ -55,6 +56,7 @@ const SETTINGS_CATEGORY_DEFINITIONS: Array<{
   { id: 'backups', labelKey: 'settings.category.backups.label', descriptionKey: 'settings.category.backups.description' },
   { id: 'import', labelKey: 'settings.category.import.label', descriptionKey: 'settings.category.import.description' },
   { id: 'external-search', labelKey: 'settings.category.externalSearch.label', descriptionKey: 'settings.category.externalSearch.description' },
+  { id: 'feed', labelKey: 'settings.category.feed.label', descriptionKey: 'settings.category.feed.description' },
   { id: 'readwise-reader', labelKey: 'settings.category.readwiseReader.label', descriptionKey: 'settings.category.readwiseReader.description' }
 ];
 
@@ -84,7 +86,7 @@ const SETTINGS_CATEGORY_GROUP_DEFINITIONS: Array<{ categoryIds: SettingsCategory
   },
   {
     labelKey: 'settings.group.sources',
-    categoryIds: ['import', 'external-search', 'readwise-reader']
+    categoryIds: ['import', 'external-search', 'feed', 'readwise-reader']
   }
 ];
 
@@ -116,6 +118,7 @@ export function isDesktopWebDavSettingsVisible() {
 }
 
 function isVisibleCategory(id: SettingsCategoryId) {
+  if (id === 'feed') return isDesktopRuntime();
   return id !== 'webdav-sync' || isDesktopWebDavSettingsVisible();
 }
 

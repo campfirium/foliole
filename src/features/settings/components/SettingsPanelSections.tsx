@@ -222,6 +222,8 @@ export function SettingsCategoryContent(props: SettingsCategoryContentProps) {
       return renderLibraryCategory(props);
     case 'external-search':
       return renderExternalSearchCategory(props);
+    case 'feed':
+      return props.desktopAdapters?.renderFeedSettings?.() ?? null;
     default:
       return renderFallbackCategory(localizedProps);
   }

@@ -5,7 +5,6 @@ import { WorkspaceCollectionSurface } from '../WorkspaceCollectionSurface';
 
 import { FeedAddSubscriptionPalette } from './FeedAddSubscriptionPalette';
 import { FeedItemList } from './FeedListParts';
-import { FeedManagementPanel } from './FeedManagementPanel';
 import { type FeedModeValue, useFeedMode } from './FeedModeContext';
 import { FeedModeDocument } from './FeedModeDocument';
 import { FeedListHeader, FeedTreeHeader } from './FeedModeHeaders';
@@ -42,7 +41,7 @@ export function FeedListColumns({ feed }: { feed: FeedModeValue }) {
     if (next.has(key)) next.delete(key); else next.add(key);
     return next;
   });
-  const openManagement = () => { setAdding(false); feed.setManaging(true); };
+  const openSettings = () => { setAdding(false); feed.openSettings(); };
   const toggleAllGroups = () => setCollapsedGroups(hasCollapsedGroups ? new Set() : new Set(groupKeys));
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden text-foreground" data-testid="feed-view">
@@ -57,9 +56,7 @@ export function FeedListColumns({ feed }: { feed: FeedModeValue }) {
             />
             <FeedSubscriptionColumn
               collapsedGroups={collapsedGroups}
-              managing={feed.managing}
               model={feed.model}
-              onManagingChange={feed.setManaging}
               onToggleGroup={toggleGroup}
             />
           </div>
@@ -76,23 +73,21 @@ export function FeedListColumns({ feed }: { feed: FeedModeValue }) {
           busy={feed.model.busy}
           onAdd={(url, allow) => void feed.model.addSubscription(url, allow).then((added) => { if (added) setAdding(false); })}
           onClose={() => setAdding(false)}
-          onImportOpml={openManagement}
-          onOpenSettings={openManagement}
+          onImportOpml={openSettings}
+          onOpenSettings={openSettings}
         />
       ) : null}
     </div>
   );
 }
 
-/** Document column: the open post, or subscription management. */
+/** Document column: the open post. */
 export function FeedDocumentColumn({ feed }: { feed: FeedModeValue }) {
   const { t } = useLocalization();
   const { commands, current, model } = feed;
   return (
     <section aria-label={t('desktop.feed.title')} className="workspace-region-main-document flex min-h-0 min-w-0 flex-1 flex-col" data-feed-document="">
-      {feed.managing ? (
-        <FeedManagementPanel remoteSources={model.remoteSources} subscriptions={model.subscriptions} />
-      ) : current ? (
+      {current ? (
         <FeedModeDocument
           item={current}
           onEditorReady={(adapter) => { feed.readerRef.current = adapter; }}

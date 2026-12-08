@@ -2,9 +2,13 @@ import type { SettingsDesktopAdapters } from '../../features/settings/model/sett
 import { APP_PALETTE_COMMANDS } from '../hooks/appPaletteCommandList';
 import { localizePaletteCommandTitle } from '../hooks/appPaletteCommandLocalization';
 
+import { FeedSettingsSection } from './feed/FeedSettingsSection';
 import { RailItemIcon } from './WorkspaceRailActions';
 
 export const settingsDesktopAdapters: SettingsDesktopAdapters = {
+  renderFeedSettings() {
+    return <FeedSettingsSection />;
+  },
   renderRailItemIcon(commandId, iconId) {
     return <RailItemIcon commandId={commandId} {...(iconId ? { iconId } : {})} />;
   },

@@ -31,17 +31,19 @@ import { FeedOpmlSection } from './FeedOpmlSection';
 import { patchSubscription, useFeedSubscriptionActions } from './feedSubscriptionActions';
 import { feedFetcherLabel } from './FeedSubscriptionColumn';
 import { notifyFeedDataChanged } from './feedViewStore';
+import { useFeedRemoteSources, useFeedSubscriptions } from './useFeedViewModel';
 
-/** Subscription management: automatic fetching, OPML and each subscription's settings. */
-export function FeedManagementPanel({ remoteSources, subscriptions }: { remoteSources: FeedRemoteSource[]; subscriptions: FeedSubscription[] }) {
+/** Settings → Feed: automatic fetching, the cloud buffer, OPML, each subscription and the ones other computers fetch. */
+export function FeedSettingsSection() {
   const { t } = useLocalization();
+  const subscriptions = useFeedSubscriptions();
+  const remoteSources = useFeedRemoteSources();
   const settings = useFeedFetchSettings();
   const buffer = useFeedBuffer();
   const bufferEnabled = buffer.view?.enabled === true;
   return (
-    <div className="min-h-0 overflow-y-auto" data-testid="feed-management">
-      <div className="mx-auto max-w-[880px] py-6">
-        <h2 className="px-settings-panel-x pb-6 text-ui-xl font-medium">{t('desktop.feed.manage')}</h2>
+    <div data-testid="feed-settings">
+      <div>
         <FeedGapAdvice bufferEnabled={bufferEnabled} subscriptions={subscriptions} />
         {settings.value ? <FeedFetchSettingsSection onChange={settings.save} value={settings.value} /> : null}
         <FeedBufferSection buffer={buffer} />

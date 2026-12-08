@@ -19,6 +19,7 @@ import {
   RefreshCw,
   Send,
   SlidersHorizontal,
+  Rss,
   type LucideIcon
 } from 'lucide-react';
 
@@ -54,6 +55,7 @@ const CATEGORY_ICONS: Record<SettingsCategoryId, LucideIcon> = {
   backups: Archive,
   import: FolderOpen,
   'external-search': FolderSearch,
+  feed: Rss,
   'readwise-reader': BookOpenText
 };
 

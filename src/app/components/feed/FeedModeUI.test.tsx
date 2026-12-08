@@ -106,11 +106,10 @@ function makeFeedModeValue(overrides: Partial<FeedModeValue['model']> = {}): Fee
       setFlag: vi.fn(async () => undefined)
     },
     current: null,
-    managing: false,
     model,
+    openSettings: vi.fn(),
     readerRef: { current: null },
     searchOpen: false,
-    setManaging: vi.fn(),
     setSearchOpen: vi.fn()
   };
 }
@@ -253,6 +252,6 @@ it('adds a subscription from the centered palette opened by the tree header +', 
 
   fireEvent.click(screen.getByRole('button', { name: 'Add subscription' }));
   fireEvent.click(within(screen.getByTestId('feed-add-palette')).getByText('Feed settings…'));
-  expect(feed.setManaging).toHaveBeenCalledWith(true);
+  expect(feed.openSettings).toHaveBeenCalled();
   expect(screen.queryByTestId('feed-add-palette')).toBeNull();
 });

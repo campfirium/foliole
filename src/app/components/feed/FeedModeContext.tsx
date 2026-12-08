@@ -18,11 +18,11 @@ export type FeedArticleCommands = ReturnType<typeof useFeedArticleCommands>;
 export interface FeedModeValue {
   commands: FeedArticleCommands;
   current: FeedItemWithLibraryMatch | null;
-  managing: boolean;
   model: FeedViewModel;
+  /** Opens Settings → Feed over the workspace. */
+  openSettings: () => void;
   readerRef: MutableRefObject<EditorAdapter | null>;
   searchOpen: boolean;
-  setManaging: (managing: boolean) => void;
   setSearchOpen: (open: boolean) => void;
 }
 
@@ -37,26 +37,34 @@ export function useFeedMode() {
  * Holds Feed's state for the whole workspace frame while Feed is open.
  * The children never remount when Feed opens or closes; only the context value changes.
  */
-export function FeedModeProvider({ children, onOpenNode }: { children: ReactNode; onOpenNode: (nodeId: string) => void }) {
+export function FeedModeProvider({ children, onOpenNode, onOpenSettings }: {
+  children: ReactNode;
+  onOpenNode: (nodeId: string) => void;
+  onOpenSettings: () => void;
+}) {
   const open = useFeedViewOpen();
   const [value, setValue] = useState<FeedModeValue | null>(null);
   const onOpenNodeRef = useRef(onOpenNode);
   onOpenNodeRef.current = onOpenNode;
+  const onOpenSettingsRef = useRef(onOpenSettings);
+  onOpenSettingsRef.current = onOpenSettings;
+  const openSettings = useCallback(() => onOpenSettingsRef.current(), []);
   const openNode = useCallback((nodeId: string) => {
     closeFeedView();
     onOpenNodeRef.current(nodeId);
   }, []);
   return (
     <FeedModeContext.Provider value={open ? value : null}>
-      {open ? <FeedModeState onOpenNode={openNode} onValue={setValue} /> : null}
+      {open ? <FeedModeState onOpenNode={openNode} onValue={setValue} openSettings={openSettings} /> : null}
       {children}
     </FeedModeContext.Provider>
   );
 }
 
-const FeedModeState = memo(function FeedModeState({ onOpenNode, onValue }: {
+const FeedModeState = memo(function FeedModeState({ onOpenNode, onValue, openSettings }: {
   onOpenNode: (nodeId: string) => void;
   onValue: (value: FeedModeValue | null) => void;
+  openSettings: () => void;
 }) {
   const { t } = useLocalization();
   const model = useFeedViewModel(t);
@@ -64,18 +72,17 @@ const FeedModeState = memo(function FeedModeState({ onOpenNode, onValue }: {
   const current = useFeedArticle(model.currentId);
   const [searchOpen, setSearchOpen] = useState(false);
   const readerRef = useRef<EditorAdapter | null>(null);
-  const [managing, setManaging] = useState(false);
   useFeedSelectionAnnotation({
     adapterRef: readerRef,
     item: current,
     onFailed: (error) => showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) })),
     onOpenNode
   });
-  useFeedModeShortcuts(model, commands, current, setSearchOpen, !managing);
+  useFeedModeShortcuts(model, commands, current, setSearchOpen);
   const value = useMemo<FeedModeValue>(
-    () => ({ commands, current, managing, model, readerRef, searchOpen, setManaging, setSearchOpen }),
+    () => ({ commands, current, model, openSettings, readerRef, searchOpen, setSearchOpen }),
     // `model` is a fresh object each render; depend on its fields so the value changes only with them.
-    [commands, current, managing, searchOpen, ...Object.values(model)]
+    [commands, current, openSettings, searchOpen, ...Object.values(model)]
   );
   useLayoutEffect(() => {
     onValue(value);
@@ -88,11 +95,9 @@ function useFeedModeShortcuts(
   model: FeedViewModel,
   commands: FeedArticleCommands,
   current: FeedItemWithLibraryMatch | null,
-  setSearchOpen: (open: boolean) => void,
-  enabled: boolean
+  setSearchOpen: (open: boolean) => void
 ) {
   useEffect(() => {
-    if (!enabled) return;
     const onKeyDown = (event: KeyboardEvent) => handleFeedViewShortcut(event, {
       focusSearch: () => setSearchOpen(true),
       ignore: () => void model.ignoreCurrent(),
@@ -105,5 +110,5 @@ function useFeedModeShortcuts(
     });
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [commands, current, enabled, model, setSearchOpen]);
+  }, [commands, current, model, setSearchOpen]);
 }
