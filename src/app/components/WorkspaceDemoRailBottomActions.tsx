@@ -1,4 +1,4 @@
-import { House, MessageSquareWarning, MonitorDown, RotateCcw } from 'lucide-react';
+import { House, MessageSquareExclamationPoint, MonitorDown, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 
 import { APP_COMMAND_IDS } from '../../shared/commands/ids';
@@ -66,7 +66,7 @@ export function WorkspaceDemoRailBottomActions({
       />
       <DemoRailActionButton
         className={RAIL_BUTTON_CLASS_NAME}
-        icon={<MessageSquareWarning aria-hidden="true" size={16} strokeWidth={1.75} />}
+        icon={<MessageSquareExclamationPoint aria-hidden="true" size={16} strokeWidth={1.75} />}
         label={t('settings.rail.item.feedback')}
         onClick={() => onRunRailAction?.(APP_COMMAND_IDS.sendFeedback)}
         preserveFocusOnClick

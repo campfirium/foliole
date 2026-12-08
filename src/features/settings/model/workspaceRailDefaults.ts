@@ -127,7 +127,7 @@ export const DEFAULT_WORKSPACE_RAIL_ITEMS: WorkspaceRailItemConfig[] = [
     order: 0,
     visible: true,
     source: 'system',
-    iconId: 'MessageSquareWarning'
+    iconId: 'MessageSquareExclamationPoint'
   },
   {
     id: 'system.appearance-mode',

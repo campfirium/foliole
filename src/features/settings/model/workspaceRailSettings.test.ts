@@ -231,7 +231,7 @@ it('adds feedback to the default bottom rail with a warning bubble icon', () => 
 
   expect(feedback).toMatchObject({
     commandId: APP_COMMAND_IDS.sendFeedback,
-    iconId: 'MessageSquareWarning',
+    iconId: 'MessageSquareExclamationPoint',
     id: 'system.feedback',
     source: 'system',
     visible: true
@@ -251,7 +251,7 @@ it('updates persisted system icons when the default icon changes', () => {
     }
   ]);
 
-  expect(normalized.find((item) => item.id === 'system.feedback')?.iconId).toBe('MessageSquareWarning');
+  expect(normalized.find((item) => item.id === 'system.feedback')?.iconId).toBe('MessageSquareExclamationPoint');
 });
 
 it('resets the rail model back to the default layout', () => {
