@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
+import { subscribeRuntimeStateChanged } from '../../../shared/platform/runtime/runtimeStateEvents';
 
 interface FeedViewState {
   /** Bumped whenever posts or their state change, so every Feed surface rereads. */
@@ -45,9 +46,25 @@ export function useFeedDataRevision() {
   return useSyncExternalStore(subscribe, () => state.dataRevision, () => 0);
 }
 
+let runtimeRetainers = 0;
+let releaseRuntimeChanges: (() => void) | null = null;
+
+/** Posts fetched in the background (scheduled fetches) refresh every Feed surface. */
+function retainRuntimeFeedChanges() {
+  runtimeRetainers += 1;
+  releaseRuntimeChanges ??= subscribeRuntimeStateChanged('feed', notifyFeedDataChanged);
+  return () => {
+    runtimeRetainers -= 1;
+    if (runtimeRetainers > 0) return;
+    releaseRuntimeChanges?.();
+    releaseRuntimeChanges = null;
+  };
+}
+
 /** Unread posts per subscription; rereads whenever Feed data changes. */
 export function useFeedUnreadCounts() {
   const revision = useFeedDataRevision();
+  useEffect(retainRuntimeFeedChanges, []);
   const [counts, setCounts] = useState<Record<string, number>>({});
   useEffect(() => {
     const repository = getFeedRepository();

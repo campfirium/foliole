@@ -1,5 +1,7 @@
 import type { FeedLibrarySaveResult } from '../core/feed/feedLibrarySave.js';
-import type { FeedItem, FeedItemFilter, FeedItemSummary, FeedSubscription } from '../core/feed/feedStore.js';
+import type { FeedFetchSettings } from '../core/feed/feedSchedule.js';
+import type { FeedItem, FeedItemFilter, FeedItemSummary, FeedSubscription, FeedSubscriptionPatch } from '../core/feed/feedStore.js';
+import type { OpmlFeedEntry } from '../core/feed/opml.js';
 
 import { NATIVE_COMMANDS } from './nativeCommands.js';
 
@@ -14,11 +16,19 @@ export interface FeedItemWithLibraryMatch extends FeedItem {
   readwiseNodeId: string | null;
 }
 
+export interface FeedImportSummary {
+  added: number;
+  existing: number;
+  failed: { error: string; feedUrl: string; title: string }[];
+  inserted: number;
+}
+
 export interface FeedItemListArgs {
   filter?: FeedItemFilter;
   keepIds?: string[];
   query?: string;
   sourceId?: string;
+  groupName?: string;
 }
 
 export interface NativeFeedCommandMap {
@@ -33,8 +43,16 @@ export interface NativeFeedCommandMap {
   [NATIVE_COMMANDS.getFeedItem]: { args: { itemId: string }; result: FeedItemWithLibraryMatch | null };
   [NATIVE_COMMANDS.saveFeedItemToLibrary]: { args: { itemId: string }; result: FeedLibrarySaveResult };
   [NATIVE_COMMANDS.addFeedSubscription]: {
-    args: { allowPrivateNetwork?: boolean; url: string };
-    result: { inserted: number; subscription: FeedSubscription };
+    args: { allowPrivateNetwork?: boolean; groupName?: string | null; url: string };
+    result: { created: boolean; inserted: number; subscription: FeedSubscription };
   };
-  [NATIVE_COMMANDS.refreshFeedSubscriptions]: { args: undefined; result: FeedRefreshSummary[] };
+  /** Without `sourceIds`, every subscription not backing off from failures. */
+  [NATIVE_COMMANDS.refreshFeedSubscriptions]: { args: { sourceIds?: string[] } | undefined; result: FeedRefreshSummary[] };
+  [NATIVE_COMMANDS.importFeedSubscriptions]: { args: { entries: OpmlFeedEntry[] }; result: FeedImportSummary };
+  /** Null when the save dialog is cancelled. */
+  [NATIVE_COMMANDS.exportFeedSubscriptions]: { args: undefined; result: { count: number; filePath: string } | null };
+  [NATIVE_COMMANDS.updateFeedSubscription]: { args: { id: string; patch: FeedSubscriptionPatch }; result: FeedSubscription };
+  [NATIVE_COMMANDS.removeFeedSubscription]: { args: { id: string }; result: null };
+  [NATIVE_COMMANDS.loadFeedFetchSettings]: { args: undefined; result: FeedFetchSettings };
+  [NATIVE_COMMANDS.saveFeedFetchSettings]: { args: FeedFetchSettings; result: FeedFetchSettings };
 }

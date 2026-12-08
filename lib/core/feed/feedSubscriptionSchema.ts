@@ -1,4 +1,5 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
+import { addColumnIfMissing } from '../database/numberedMigrationHelpers.js';
 
 /**
  * Fetcher-local subscription configuration. Lives in the main library so local
@@ -12,6 +13,8 @@ export const FEED_SUBSCRIPTION_SCHEMA = [
     site_url TEXT,
     title TEXT NOT NULL,
     allow_private_network INTEGER NOT NULL DEFAULT 0,
+    group_name TEXT,
+    refresh_interval_minutes INTEGER,
     etag TEXT,
     last_modified TEXT,
     last_attempt_at TEXT,
@@ -27,4 +30,10 @@ export const FEED_SUBSCRIPTION_SCHEMA = [
 
 export function migrateFeedSubscriptions(sqlite: DatabaseMigrationTarget) {
   for (const statement of FEED_SUBSCRIPTION_SCHEMA) sqlite.exec(statement);
+}
+
+/** Adds the OPML folder and per-source refresh interval to libraries created before them. */
+export function migrateFeedSubscriptionManagement(sqlite: DatabaseMigrationTarget) {
+  addColumnIfMissing(sqlite, 'feed_subscriptions', 'group_name', 'TEXT');
+  addColumnIfMissing(sqlite, 'feed_subscriptions', 'refresh_interval_minutes', 'INTEGER');
 }

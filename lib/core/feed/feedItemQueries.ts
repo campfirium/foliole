@@ -68,6 +68,8 @@ export interface FeedItemListQuery {
   limit?: number;
   query?: string;
   sourceId?: string;
+  /** Posts of every subscription filed under this group. */
+  groupName?: string;
 }
 
 /** Newest first. Requires the feed sidecar attached to the library connection. */
@@ -78,6 +80,10 @@ export function listFeedItems(sqlite: DatabaseMigrationTarget, options: FeedItem
   if (options.sourceId) {
     where.push('i.source_id = ?');
     params.push(options.sourceId);
+  }
+  if (options.groupName) {
+    where.push('i.source_id IN (SELECT id FROM main.feed_subscriptions WHERE group_name = ?)');
+    params.push(options.groupName);
   }
   const query = options.query?.trim().toLowerCase();
   if (query) {

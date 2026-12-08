@@ -24,9 +24,14 @@ export function useFeedSubscriptions() {
   return subscriptions;
 }
 
+function scopeArgs({ groupName, query, sourceId }: { groupName: string | null; query: string; sourceId: string | null }) {
+  return { ...(query.trim() ? { query } : {}), ...(sourceId ? { sourceId } : {}), ...(groupName ? { groupName } : {}) };
+}
+
 function useFeedItemList() {
   const revision = useFeedDataRevision();
   const [sourceId, setSourceIdState] = useState<string | null>(null);
+  const [groupName, setGroupNameState] = useState<string | null>(null);
   const [filter, setFilterState] = useState<FeedItemFilter>('unread');
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<FeedItemSummary[]>([]);
@@ -38,17 +43,23 @@ function useFeedItemList() {
     let active = true;
     const repository = getFeedRepository();
     if (!repository) return;
-    void repository.listItems({ filter, keepIds, ...(query.trim() ? { query } : {}), ...(sourceId ? { sourceId } : {}) })
+    void repository.listItems({ filter, keepIds, ...scopeArgs({ groupName, query, sourceId }) })
       .then((next) => {
         if (active) setItems(next);
       }).catch(() => undefined);
     return () => {
       active = false;
     };
-  }, [filter, keepIds, query, revision, sourceId]);
+  }, [filter, groupName, keepIds, query, revision, sourceId]);
 
   const setSourceId = useCallback((next: string | null) => {
     setSourceIdState(next);
+    setGroupNameState(null);
+    setKeepIds([]);
+  }, []);
+  const setGroupName = useCallback((next: string | null) => {
+    setGroupNameState(next);
+    setSourceIdState(null);
     setKeepIds([]);
   }, []);
   const setFilter = useCallback((next: FeedItemFilter) => {
@@ -67,13 +78,15 @@ function useFeedItemList() {
     select(items[nextIndex]!.id);
   }, [currentIndex, items, select]);
 
-  return { currentId, currentIndex, filter, items, query, select, setFilter, setKeepIds, setQuery, setSourceId, sourceId, step };
+  return {
+    currentId, currentIndex, filter, groupName, items, query, select, setFilter, setGroupName, setKeepIds, setQuery, setSourceId, sourceId, step
+  };
 }
 
 type FeedItemListState = ReturnType<typeof useFeedItemList>;
 
 function useFeedListActions(list: FeedItemListState, t: Translate) {
-  const { currentId, currentIndex, filter, items, query, select, setKeepIds, sourceId } = list;
+  const { currentId, currentIndex, filter, groupName, items, query, select, setKeepIds, sourceId } = list;
   /** Ignoring drops the post from the list and moves on to the next one. */
   const ignoreCurrent = useCallback(async () => {
     if (!currentId) return;
@@ -87,7 +100,7 @@ function useFeedListActions(list: FeedItemListState, t: Translate) {
   const markAllRead = useCallback(async () => {
     const repository = getFeedRepository();
     if (!repository) return;
-    const changed = await repository.markAllRead({ filter, ...(query.trim() ? { query } : {}), ...(sourceId ? { sourceId } : {}) });
+    const changed = await repository.markAllRead({ filter, ...scopeArgs({ groupName, query, sourceId }) });
     if (changed.length === 0) return;
     setKeepIds((previous) => [...new Set([...previous, ...changed])]);
     notifyFeedDataChanged();
@@ -97,7 +110,7 @@ function useFeedListActions(list: FeedItemListState, t: Translate) {
         void repository.setState('read', changed, false).then(() => notifyFeedDataChanged());
       }
     });
-  }, [filter, query, setKeepIds, sourceId, t]);
+  }, [filter, groupName, query, setKeepIds, sourceId, t]);
   return { ignoreCurrent, markAllRead };
 }
 
@@ -118,9 +131,9 @@ function useFeedTasks(t: Translate, setSourceId: (sourceId: string | null) => vo
   }, [t]);
   const refresh = useCallback(() => runTask(async () => {
     const results = await getFeedRepository()!.refreshAll();
-    const failures = results.filter((result) => result.error).map((result) => result.error);
-    if (failures.length > 0) throw new Error(failures.join('; '));
-    return t('desktop.feed.refreshed', { count: results.reduce((total, result) => total + result.inserted, 0) });
+    const count = results.reduce((total, result) => total + result.inserted, 0);
+    const failed = results.filter((result) => result.error).length;
+    return failed > 0 ? t('desktop.feed.refreshedWithFailures', { count, failed }) : t('desktop.feed.refreshed', { count });
   }), [runTask, t]);
   const addSubscription = useCallback((url: string, allowPrivateNetwork: boolean) => runTask(async () => {
     const result = await getFeedRepository()!.addSubscription(url.trim(), allowPrivateNetwork);
@@ -137,8 +150,9 @@ export function useFeedViewModel(t: Translate) {
   const actions = useFeedListActions(list, t);
   const tasks = useFeedTasks(t, list.setSourceId);
   return {
-    currentId: list.currentId, filter: list.filter, items: list.items, query: list.query, select: list.select,
-    setFilter: list.setFilter, setQuery: list.setQuery, setSourceId: list.setSourceId, sourceId: list.sourceId, step: list.step,
+    currentId: list.currentId, filter: list.filter, groupName: list.groupName, items: list.items, query: list.query, select: list.select,
+    setFilter: list.setFilter, setGroupName: list.setGroupName, setQuery: list.setQuery, setSourceId: list.setSourceId,
+    sourceId: list.sourceId, step: list.step,
     ...actions, ...tasks, subscriptions
   };
 }

@@ -1,4 +1,5 @@
 import type { DatabaseMigrationTarget } from '../../lib/core/database/migrationTypes.js';
+import { isFeedSubscriptionBackingOff } from '../../lib/core/feed/feedSchedule.js';
 import { ensureFeedSidecar } from '../../lib/core/feed/feedSidecarSchema.js';
 import {
   findFeedSubscriptionByUrl,
@@ -62,36 +63,68 @@ async function loadFeed(deps: FeedFetcherDeps, url: string, allowPrivateNetwork:
   return { parsed, response };
 }
 
+/** Where sites commonly publish a feed when the home page declares none. */
+const FEED_FALLBACK_PATHS = ['/feed', '/rss', '/feed.xml', '/rss.xml', '/atom.xml', '/index.xml'];
+
+type LoadedFeed = Awaited<ReturnType<typeof loadFeed>>;
+
+/**
+ * Finds the feed behind a web page: its declared feeds first, then the usual
+ * feed paths on the same site. The first address that is a feed wins.
+ */
+async function sniffFeed(deps: FeedFetcherDeps, pageUrl: string, candidates: string[], allowPrivateNetwork: boolean) {
+  const origin = new URL(pageUrl).origin;
+  const tried = new Set([pageUrl]);
+  const queue = [...candidates, ...FEED_FALLBACK_PATHS.map((path) => `${origin}${path}`)];
+  for (const candidate of queue) {
+    if (tried.has(candidate)) continue;
+    tried.add(candidate);
+    let loaded: LoadedFeed;
+    try {
+      loaded = await loadFeed(deps, candidate, allowPrivateNetwork);
+    } catch {
+      continue;
+    }
+    if (loaded.parsed.kind !== 'page') return { feedUrl: candidate, ...loaded };
+  }
+  throw new FeedSubscriptionError('No feed was found at this address.');
+}
+
+export interface AddFeedSubscriptionInput {
+  allowPrivateNetwork?: boolean;
+  groupName?: string | null;
+  title?: string | null;
+  url: string;
+}
+
 /**
  * Adds a subscription from a feed or website address: a web page is searched
- * for its declared feed. The first fetch keeps the newest posts only.
+ * for its feed. The first fetch keeps the newest posts only.
  */
-export async function addFeedSubscription(deps: FeedFetcherDeps, input: { allowPrivateNetwork?: boolean; url: string }) {
+export async function addFeedSubscription(deps: FeedFetcherDeps, input: AddFeedSubscriptionInput) {
   const allowPrivateNetwork = input.allowPrivateNetwork === true;
   let feedUrl = normalizeInputUrl(input.url);
   const existing = await deps.withDatabase((sqlite) => findFeedSubscriptionByUrl(sqlite, feedUrl));
-  if (existing) return { inserted: 0, subscription: existing };
+  if (existing) return { created: false, inserted: 0, subscription: existing };
   let { parsed, response } = await loadFeed(deps, feedUrl, allowPrivateNetwork);
   if (parsed.kind === 'page') {
-    const candidate = parsed.candidates[0];
-    if (!candidate) throw new FeedSubscriptionError('No feed was found at this address.');
-    feedUrl = candidate;
-    ({ parsed, response } = await loadFeed(deps, feedUrl, allowPrivateNetwork));
-    if (parsed.kind === 'page') throw new FeedSubscriptionError('The declared feed is a web page, not a feed.');
+    ({ feedUrl, parsed, response } = await sniffFeed(deps, response.finalUrl, parsed.candidates, allowPrivateNetwork));
+    if (parsed.kind === 'page') throw new FeedSubscriptionError('No feed was found at this address.');
   }
   const feed = parsed;
   const okResponse = response as Extract<FeedHttpResult, { kind: 'ok' }>;
   const now = (deps.now ?? Date.now)();
   return deps.withDatabase((sqlite) => {
     const duplicate = findFeedSubscriptionByUrl(sqlite, feedUrl);
-    if (duplicate) return { inserted: 0, subscription: duplicate };
+    if (duplicate) return { created: false, inserted: 0, subscription: duplicate };
     ensureFeedSidecar(sqlite, deps.sidecarPath());
     const subscription = insertFeedSubscription(sqlite, {
       allowPrivateNetwork,
       feedUrl,
+      groupName: input.groupName ?? null,
       now: iso(now),
       siteUrl: feed.siteUrl,
-      title: feed.title || new URL(feedUrl).hostname
+      title: input.title?.trim() || feed.title || new URL(feedUrl).hostname
     });
     const inserted = ingestFeedItems(sqlite, {
       firstFetch: true, items: feed.items, now: iso(now), siteName: subscription.title, sourceId: subscription.id
@@ -100,7 +133,7 @@ export async function addFeedSubscription(deps: FeedFetcherDeps, input: { allowP
       at: iso(now), error: null, etag: okResponse.etag, lastModified: okResponse.lastModified,
       nextFetchAt: iso(now + FEED_REFRESH_INTERVAL_MS)
     });
-    return { inserted: inserted.length, subscription: getFeedSubscription(sqlite, subscription.id)! };
+    return { created: true, inserted: inserted.length, subscription: getFeedSubscription(sqlite, subscription.id)! };
   });
 }
 
@@ -159,12 +192,20 @@ export async function refreshFeedSubscription(deps: FeedFetcherDeps, sourceId: s
 export async function refreshAllFeedSubscriptions(deps: FeedFetcherDeps) {
   const now = (deps.now ?? Date.now)();
   const subscriptions = await deps.withDatabase((sqlite) => listFeedSubscriptions(sqlite));
+  return refreshFeedSubscriptions(deps, subscriptions
+    .filter((subscription) => !isFeedSubscriptionBackingOff(subscription, now))
+    .map((subscription) => subscription.id));
+}
+
+/** Refreshes the given subscriptions in turn; ones removed meanwhile are skipped. */
+export async function refreshFeedSubscriptions(deps: FeedFetcherDeps, sourceIds: string[]) {
   const results: FeedRefreshResult[] = [];
-  for (const subscription of subscriptions) {
-    const backingOff = subscription.failureCount > 0 && subscription.nextFetchAt !== null &&
-      Date.parse(subscription.nextFetchAt) > now;
-    if (backingOff) continue;
-    results.push(await refreshFeedSubscription(deps, subscription.id));
+  for (const sourceId of sourceIds) {
+    try {
+      results.push(await refreshFeedSubscription(deps, sourceId));
+    } catch (error) {
+      if (!(error instanceof FeedSubscriptionError)) throw error;
+    }
   }
   return results;
 }

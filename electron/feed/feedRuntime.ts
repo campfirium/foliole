@@ -2,12 +2,18 @@ import path from 'node:path';
 
 import { app, session } from 'electron';
 
+import { FEED_FETCH_SETTINGS_KEY, type FeedFetchSettings, normalizeFeedFetchSettings } from '../../lib/core/feed/feedSchedule.js';
 import { ensureFeedSidecar, FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/feedSidecarSchema.js';
+import { listFeedSubscriptions } from '../../lib/core/feed/feedSubscriptions.js';
 import { openDatabaseConnection, resolveDatabasePath, runWithDatabaseConnectionOwner } from '../database/connection.js';
+import { loadJsonSetting, saveJsonSetting } from '../database/settingsStore.js';
+import { appendMainProcessDiagnosticLog } from '../diagnostics/mainProcessDiagnostics.js';
+import { notifyRuntimeStateChanged } from '../ipc/runtimeStateChangedEvents.js';
 import { FOLIOLE_INTERNAL_PRODUCT_NAME } from '../runtimeIdentity.js';
 
-import type { FeedFetcherDeps } from './feedFetcher.js';
+import { type FeedFetcherDeps, refreshFeedSubscriptions } from './feedFetcher.js';
 import { processFeedResponseOffMainThread } from './feedParseWorkerClient.js';
+import { createFeedScheduler } from './feedScheduler.js';
 
 /** RSS stays hidden until it opens to release builds: DEV runs and Internal builds only. */
 export function isFeedPreviewEnabled() {
@@ -44,4 +50,53 @@ export function createFeedFetcherDeps(): FeedFetcherDeps {
     sidecarPath: resolveFeedSidecarPath,
     withDatabase: (run) => runWithDatabaseConnectionOwner(() => run(openDatabaseConnection().sqlite))
   };
+}
+
+let fetchChain: Promise<unknown> = Promise.resolve();
+
+/** Manual, scheduled and import fetches run one after another, never side by side. */
+export function runFeedFetchExclusive<T>(task: () => Promise<T>): Promise<T> {
+  const run = fetchChain.then(task, task);
+  fetchChain = run.catch(() => undefined);
+  return run;
+}
+
+export function loadFeedFetchSettings(): FeedFetchSettings {
+  return normalizeFeedFetchSettings(loadJsonSetting(FEED_FETCH_SETTINGS_KEY));
+}
+
+export function saveFeedFetchSettings(raw: unknown) {
+  const settings = normalizeFeedFetchSettings(raw);
+  saveJsonSetting(FEED_FETCH_SETTINGS_KEY, settings);
+  feedScheduler?.reschedule();
+  return settings;
+}
+
+let feedScheduler: ReturnType<typeof createFeedScheduler> | null = null;
+
+/** Starts automatic fetching on this computer when it has subscriptions to fetch. */
+export function startFeedScheduler() {
+  if (!isFeedPreviewEnabled() || feedScheduler) return;
+  const deps = createFeedFetcherDeps();
+  feedScheduler = createFeedScheduler({
+    clock: { clearTimeout: (handle) => clearTimeout(handle as NodeJS.Timeout), now: Date.now, setTimeout: (run, delayMs) => setTimeout(run, delayMs) },
+    listSubscriptions: () => deps.withDatabase((sqlite) => listFeedSubscriptions(sqlite)),
+    loadSettings: loadFeedFetchSettings,
+    onError: (error) => appendMainProcessDiagnosticLog('feed_scheduled_fetch_failed', { error }),
+    refresh: async (sourceIds) => {
+      await runFeedFetchExclusive(() => refreshFeedSubscriptions(deps, sourceIds));
+      notifyRuntimeStateChanged('feed');
+    }
+  });
+  feedScheduler.start();
+}
+
+export function stopFeedScheduler() {
+  feedScheduler?.stop();
+  feedScheduler = null;
+}
+
+/** Subscriptions changed: the scheduler recomputes when to wake. */
+export function rescheduleFeedFetching() {
+  feedScheduler?.reschedule();
 }

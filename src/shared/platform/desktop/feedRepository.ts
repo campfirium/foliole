@@ -1,3 +1,6 @@
+import type { FeedFetchSettings } from '../../../../lib/core/feed/feedSchedule';
+import type { FeedSubscriptionPatch } from '../../../../lib/core/feed/feedSubscriptions';
+import type { OpmlFeedEntry } from '../../../../lib/core/feed/opml';
 import { NATIVE_COMMANDS } from '../../../../lib/platform/nativeCommands';
 import type { FeedItemListArgs } from '../../../../lib/platform/nativeFeedContract';
 import { getRuntimeInvoke } from '../runtimeInvoke';
@@ -24,6 +27,13 @@ function createRuntimeFeedRepository(invoke: Invoke) {
     saveToLibrary: (itemId: string) => invoke(NATIVE_COMMANDS.saveFeedItemToLibrary, { itemId }),
     addSubscription: (url: string, allowPrivateNetwork: boolean) =>
       invoke(NATIVE_COMMANDS.addFeedSubscription, { allowPrivateNetwork, url }),
-    refreshAll: () => invoke(NATIVE_COMMANDS.refreshFeedSubscriptions)
+    refreshAll: () => invoke(NATIVE_COMMANDS.refreshFeedSubscriptions, undefined),
+    refreshSources: (sourceIds: string[]) => invoke(NATIVE_COMMANDS.refreshFeedSubscriptions, { sourceIds }),
+    importSubscriptions: (entries: OpmlFeedEntry[]) => invoke(NATIVE_COMMANDS.importFeedSubscriptions, { entries }),
+    exportSubscriptions: () => invoke(NATIVE_COMMANDS.exportFeedSubscriptions),
+    updateSubscription: (id: string, patch: FeedSubscriptionPatch) => invoke(NATIVE_COMMANDS.updateFeedSubscription, { id, patch }),
+    removeSubscription: (id: string) => invoke(NATIVE_COMMANDS.removeFeedSubscription, { id }),
+    loadFetchSettings: () => invoke(NATIVE_COMMANDS.loadFeedFetchSettings),
+    saveFetchSettings: (settings: FeedFetchSettings) => invoke(NATIVE_COMMANDS.saveFeedFetchSettings, settings)
   };
 }

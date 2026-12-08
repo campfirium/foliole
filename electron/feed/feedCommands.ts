@@ -10,9 +10,10 @@ import {
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
 import { asBoolean, asString, asStringArray } from '../ipc/commandParsers.js';
 
-import { addFeedSubscription, refreshAllFeedSubscriptions } from './feedFetcher.js';
+import { addFeedSubscription } from './feedFetcher.js';
 import { readFeedItemWithLibraryMatch, saveFeedItemCommand } from './feedLibrarySaveCommand.js';
-import { assertFeedPreviewEnabled, createFeedFetcherDeps, openFeedDatabase } from './feedRuntime.js';
+import { handleFeedManagementCommand, isFeedManagementCommand } from './feedManagementCommands.js';
+import { assertFeedPreviewEnabled, createFeedFetcherDeps, openFeedDatabase, rescheduleFeedFetching, runFeedFetchExclusive } from './feedRuntime.js';
 
 const FEED_COMMANDS = new Set<string>([
   NATIVE_COMMANDS.addFeedSubscription,
@@ -21,7 +22,6 @@ const FEED_COMMANDS = new Set<string>([
   NATIVE_COMMANDS.listFeedItems,
   NATIVE_COMMANDS.listFeedSubscriptions,
   NATIVE_COMMANDS.markFeedItemsRead,
-  NATIVE_COMMANDS.refreshFeedSubscriptions,
   NATIVE_COMMANDS.saveFeedItemToLibrary,
   NATIVE_COMMANDS.setFeedItemState
 ]);
@@ -38,10 +38,15 @@ function parseListQuery(args: Record<string, unknown>): FeedItemListQuery {
   if (args.keepIds !== undefined) query.keepIds = asStringArray(args.keepIds, 'keepIds');
   if (args.query !== undefined) query.query = asString(args.query, 'query');
   if (args.sourceId !== undefined) query.sourceId = asString(args.sourceId, 'sourceId');
+  if (args.groupName !== undefined) query.groupName = asString(args.groupName, 'groupName');
   return query;
 }
 
 export function handleFeedCommand(command: string, args: Record<string, unknown>) {
+  if (isFeedManagementCommand(command)) {
+    assertFeedPreviewEnabled();
+    return handleFeedManagementCommand(command, args ?? {});
+  }
   if (!FEED_COMMANDS.has(command)) return undefined;
   assertFeedPreviewEnabled();
   switch (command) {
@@ -69,12 +74,13 @@ export function handleFeedCommand(command: string, args: Record<string, unknown>
       delete query.keepIds;
       return markFeedItemsRead(openFeedDatabase(), query);
     }
-    case NATIVE_COMMANDS.addFeedSubscription:
-      return addFeedSubscription(createFeedFetcherDeps(), {
+    default: {
+      const input = {
         allowPrivateNetwork: args.allowPrivateNetwork === undefined ? false : asBoolean(args.allowPrivateNetwork, 'allowPrivateNetwork'),
+        groupName: typeof args.groupName === 'string' ? args.groupName : null,
         url: asString(args.url, 'url')
-      });
-    default:
-      return refreshAllFeedSubscriptions(createFeedFetcherDeps());
+      };
+      return runFeedFetchExclusive(() => addFeedSubscription(createFeedFetcherDeps(), input)).finally(rescheduleFeedFetching);
+    }
   }
 }

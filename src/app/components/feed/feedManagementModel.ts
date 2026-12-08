@@ -1,0 +1,36 @@
+import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
+import type { OpmlFeedEntry } from '../../../../lib/core/feed/opml';
+import type { Translate } from '../../../shared/localization/LocalizationProvider';
+
+export interface OpmlImportRow {
+  entry: OpmlFeedEntry;
+  /** Already subscribed under this address: shown, not selectable. */
+  existing: boolean;
+}
+
+/** Preview rows for an OPML file: new feeds start selected, ones already subscribed are marked. */
+export function planOpmlImport(entries: OpmlFeedEntry[], subscriptions: FeedSubscription[]) {
+  const subscribed = new Set(subscriptions.map((subscription) => subscription.feedUrl));
+  return entries.map((entry): OpmlImportRow => ({ entry, existing: subscribed.has(entry.feedUrl) }));
+}
+
+export function initialOpmlSelection(rows: OpmlImportRow[]) {
+  return new Set(rows.filter((row) => !row.existing).map((row) => row.entry.feedUrl));
+}
+
+/** "Off", "15 minutes", "1 hour", "1 day"… */
+export function formatFeedInterval(t: Translate, minutes: number) {
+  if (minutes === 0) return t('desktop.feed.interval.off');
+  if (minutes % 1440 === 0) return t('desktop.feed.interval.days', { count: minutes / 1440 });
+  if (minutes % 60 === 0) return t('desktop.feed.interval.hours', { count: minutes / 60 });
+  return t('desktop.feed.interval.minutes', { count: minutes });
+}
+
+export type FeedSubscriptionStatus =
+  | { kind: 'failing'; message: string; since: string | null }
+  | { kind: 'ok'; lastSuccessAt: string | null };
+
+export function feedSubscriptionStatus(subscription: FeedSubscription): FeedSubscriptionStatus {
+  if (subscription.lastError) return { kind: 'failing', message: subscription.lastError, since: subscription.lastAttemptAt };
+  return { kind: 'ok', lastSuccessAt: subscription.lastSuccessAt };
+}

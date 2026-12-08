@@ -19,6 +19,7 @@ import { stopDevScreenshotServer } from './devScreenshotServer.js';
 import { appendMainProcessDiagnosticLog } from './diagnostics/mainProcessDiagnostics.js';
 import { installExternalDocumentFileOpenLifecycle } from './externalDocumentFileOpen.js';
 import { stopExternalSearchBackgroundRefresh } from './externalSearchBackgroundRefreshRuntime.js';
+import { stopFeedScheduler } from './feed/feedRuntime.js';
 import { stopDesktopForegroundTime } from './foregroundTimeRuntime.js';
 import {
   createGlobalCapturePanelLaunchIntent,
@@ -90,6 +91,7 @@ function installBeforeQuitLifecycle() {
       devRestartIntentWatcher?.close();
       devRendererReloadIntentWatcher?.close();
       stopExternalSearchBackgroundRefresh();
+      stopFeedScheduler();
       stopSearchIndexInvalidationScheduler();
       stopSearchAliasMirror();
       stopReadwiseBackgroundServices();

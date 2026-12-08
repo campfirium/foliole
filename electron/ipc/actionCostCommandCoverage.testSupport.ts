@@ -73,7 +73,8 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     selectImportDirectory selectImportTextFile openGlobalCapturePanel runClipboardImport runDirectoryImport
     runTextFileImport devReimportCurrentTopicSource consumeGuidedSampleStartup
     listFeedSubscriptions listFeedItems getFeedItem addFeedSubscription refreshFeedSubscriptions
-    countUnreadFeedItems setFeedItemState markFeedItemsRead saveFeedItemToLibrary
+    countUnreadFeedItems setFeedItemState markFeedItemsRead saveFeedItemToLibrary importFeedSubscriptions
+    updateFeedSubscription removeFeedSubscription loadFeedFetchSettings saveFeedFetchSettings
   `),
   /** Publishing or exporting chosen material to a file or outside service. */
   publishAndExport: names(`
@@ -87,7 +88,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     loadDiscoursePublishCatalog loadDiscoursePublishDraft saveDiscoursePublishSettings beginDiscourseUserApiAuthorization
     completeDiscourseUserApiAuthorization disconnectDiscoursePublishSettings saveDiscoursePublishDraft
     loadWordPressPublishSettings loadWordPressPublishCatalog saveWordPressPublishDraft connectWordPressPublishSettings
-    disconnectWordPressPublishSettings
+    disconnectWordPressPublishSettings exportFeedSubscriptions
   `),
   /** Assistant conversations and model settings; work follows the conversation, not the library. */
   assistant: names(`

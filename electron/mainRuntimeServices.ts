@@ -3,6 +3,7 @@ import { initializeDatabase } from './database/migrate.js';
 import { startSearchAliasMirror } from './database/searchAliasMirror.js';
 import { upgradeLibraryBeforeStartup } from './database/startupLibraryUpgrade.js';
 import { appendMainProcessDiagnosticLog } from './diagnostics/mainProcessDiagnostics.js';
+import { startFeedScheduler } from './feed/feedRuntime.js';
 import { startDesktopForegroundTime } from './foregroundTimeRuntime.js';
 import { refreshGlobalClipShortcutFromSettings } from './globalClipShortcut.js';
 import { seedStartupGuidedSample } from './guidedSampleStartupSeed.js';
@@ -40,6 +41,7 @@ export async function initializeRuntimeServices() {
     await appendBootEvent('database_init_complete');
     startDesktopForegroundTime();
     startDesktopReminders();
+    startFeedScheduler();
     installAppMenu();
     markDatabaseReady();
   } catch (error) {
