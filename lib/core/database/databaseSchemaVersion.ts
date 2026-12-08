@@ -1,1 +1,1 @@
-export const DATABASE_SCHEMA_VERSION = 215;
+export const DATABASE_SCHEMA_VERSION = 216;

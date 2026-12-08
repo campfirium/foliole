@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { FeedSubscription } from '../../../../lib/core/feed/feedSubscriptions';
 
-import { formatFeedInterval, initialOpmlSelection, planOpmlImport } from './feedManagementModel';
+import { feedGapDays, formatFeedInterval, initialOpmlSelection, planOpmlImport } from './feedManagementModel';
 import { groupFeedSubscriptions } from './FeedSubscriptionColumn';
 
 function subscription(id: string, groupName: string | null): FeedSubscription {
@@ -36,5 +36,12 @@ describe('feed subscription management model', () => {
     expect([0, 15, 120, 1440].map((minutes) => formatFeedInterval(t as never, minutes))).toEqual([
       'desktop.feed.interval.off:', 'desktop.feed.interval.minutes:15', 'desktop.feed.interval.hours:2', 'desktop.feed.interval.days:1'
     ]);
+  });
+
+  it('spans a gap in whole days only when both of its ends are dated', () => {
+    const gap = { detectedAt: '2026-12-08T00:00:00.000Z', id: 'g', recoveredCount: 0 };
+    expect(feedGapDays({ ...gap, gapFrom: '2026-12-01T00:00:00.000Z', gapTo: '2026-12-04T10:00:00.000Z' })).toBe(3);
+    expect(feedGapDays({ ...gap, gapFrom: '2026-12-01T00:00:00.000Z', gapTo: '2026-12-01T02:00:00.000Z' })).toBe(1);
+    expect(feedGapDays({ ...gap, gapFrom: null, gapTo: '2026-12-04T00:00:00.000Z' })).toBeNull();
   });
 });

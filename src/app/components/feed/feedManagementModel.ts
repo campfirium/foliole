@@ -1,3 +1,4 @@
+import type { FeedGapNotice } from '../../../../lib/core/feed/feedGaps';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import type { OpmlFeedEntry } from '../../../../lib/core/feed/opml';
 import type { Translate } from '../../../shared/localization/LocalizationProvider';
@@ -24,6 +25,20 @@ export function formatFeedInterval(t: Translate, minutes: number) {
   if (minutes % 1440 === 0) return t('desktop.feed.interval.days', { count: minutes / 1440 });
   if (minutes % 60 === 0) return t('desktop.feed.interval.hours', { count: minutes / 60 });
   return t('desktop.feed.interval.minutes', { count: minutes });
+}
+
+/** Whole days a gap spans, when both ends are dated; at least one. */
+export function feedGapDays(gap: FeedGapNotice) {
+  if (!gap.gapFrom || !gap.gapTo) return null;
+  const span = Date.parse(gap.gapTo) - Date.parse(gap.gapFrom);
+  if (!Number.isFinite(span) || span <= 0) return null;
+  return Math.max(1, Math.round(span / 86_400_000));
+}
+
+/** "About 3 days of posts may be missing" for the left column's hover text. */
+export function feedGapShortText(t: Translate, gap: FeedGapNotice) {
+  const days = feedGapDays(gap);
+  return days === null ? t('desktop.feed.gap.short') : t('desktop.feed.gap.shortDays', { count: days });
 }
 
 export type FeedSubscriptionStatus =

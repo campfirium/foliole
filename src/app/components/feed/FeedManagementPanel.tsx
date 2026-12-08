@@ -27,6 +27,7 @@ import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 import { errorMessage } from './feedArticleActions';
 import { formatFeedDate } from './FeedArticleReader';
 import { FeedBufferSection, useFeedBuffer } from './FeedBufferSection';
+import { FeedGapNote } from './FeedGapNote';
 import { feedSubscriptionStatus, formatFeedInterval } from './feedManagementModel';
 import { FeedOpmlSection } from './FeedOpmlSection';
 import { feedFetcherLabel } from './FeedSubscriptionColumn';
@@ -209,6 +210,7 @@ function FeedSubscriptionDescription({ bufferEnabled, subscription }: { bufferEn
       {subscription.autoFullTextPaused ? (
         <span className="block text-destructive" data-feed-status="full-text-paused">{t('desktop.feed.fullText.paused')}</span>
       ) : null}
+      {subscription.gap ? <FeedGapNote gap={subscription.gap} sourceId={subscription.id} /> : null}
     </>
   );
 }

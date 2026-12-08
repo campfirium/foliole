@@ -1,6 +1,7 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 
 import { isFeedUrlLocalOnlyByDefault } from './feedBufferRules.js';
+import { removeFeedGaps } from './feedGaps.js';
 import { findFeedSubscriptionByUrl, getFeedSubscription, projectFeedSource, readFeedFetcherIdentity } from './feedSubscriptions.js';
 import { recordFeedSyncChange } from './feedSyncLocalState.js';
 
@@ -81,6 +82,7 @@ export function processFeedHandoffs(sqlite: DatabaseMigrationTarget, now = new D
         } }, now);
         // Only the configuration leaves: posts, state and the projection stay until the new fetcher claims it.
         sqlite.prepare('DELETE FROM main.feed_subscriptions WHERE id = ?').run(handoff.source_id);
+        removeFeedGaps(sqlite, handoff.source_id);
         changed = true;
       } else if (handoff.state === 'offered' && handoff.config && handoff.requester_key === me.deviceKey) {
         // Subscribed here meanwhile under another id: keep that one rather than fetching twice.

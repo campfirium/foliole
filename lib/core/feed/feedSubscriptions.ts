@@ -1,6 +1,7 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 
 import { isFeedUrlLocalOnlyByDefault } from './feedBufferRules.js';
+import { type FeedGapNotice, listOpenFeedGaps, removeFeedGaps } from './feedGaps.js';
 import { recordFeedSyncChange, recordFeedSyncChanges } from './feedSyncLocalState.js';
 import { feedUrlFingerprint } from './feedSyncPayloads.js';
 
@@ -32,6 +33,8 @@ export interface FeedSubscription {
   failureCount: number;
   nextFetchAt: string | null;
   createdAt: string;
+  /** The newest gap between fetches not yet filled or dismissed; only the subscription list carries it. */
+  gap?: FeedGapNotice | null;
 }
 
 interface SubscriptionRow {
@@ -79,8 +82,9 @@ function toSubscription(row: SubscriptionRow): FeedSubscription {
 }
 
 export function listFeedSubscriptions(sqlite: DatabaseMigrationTarget) {
+  const gaps = listOpenFeedGaps(sqlite);
   return (sqlite.prepare('SELECT * FROM main.feed_subscriptions ORDER BY created_at, id').all() as SubscriptionRow[])
-    .map(toSubscription);
+    .map((row) => ({ ...toSubscription(row), gap: gaps.get(row.id) ?? null }));
 }
 
 export function getFeedSubscription(sqlite: DatabaseMigrationTarget, id: string) {
@@ -180,6 +184,7 @@ export function removeFeedSubscription(sqlite: DatabaseMigrationTarget, id: stri
     sqlite.prepare('DELETE FROM feed.feed_item_dedup WHERE source_id = ?').run(id);
     sqlite.prepare('DELETE FROM feed.feed_sources WHERE id = ?').run(id);
     sqlite.prepare('DELETE FROM main.feed_subscriptions WHERE id = ?').run(id);
+    removeFeedGaps(sqlite, id);
     // Every device drops the subscription and its posts with it.
     for (const type of ['feed_item_state', 'feed_item_progress', 'feed_item'] as const) recordFeedSyncChanges(sqlite, type, itemIds, now);
     recordFeedSyncChange(sqlite, 'feed_source', id, now);

@@ -2,6 +2,7 @@ import { writeFile } from 'node:fs/promises';
 
 import { BrowserWindow, dialog } from 'electron';
 
+import { dismissFeedGaps } from '../../lib/core/feed/feedGaps.js';
 import { requestFeedHandoff } from '../../lib/core/feed/feedHandoff.js';
 import { listFeedRemoteSources } from '../../lib/core/feed/feedRemoteSources.js';
 import { listFeedSubscriptions, removeFeedSubscription, type FeedSubscriptionPatch, updateFeedSubscription } from '../../lib/core/feed/feedSubscriptions.js';
@@ -33,6 +34,7 @@ const MANAGEMENT_COMMANDS = new Set<string>([
   NATIVE_COMMANDS.loadFeedFetchSettings,
   NATIVE_COMMANDS.refreshFeedSubscriptions,
   NATIVE_COMMANDS.removeFeedSubscription,
+  NATIVE_COMMANDS.dismissFeedGaps,
   NATIVE_COMMANDS.saveFeedFetchSettings,
   NATIVE_COMMANDS.updateFeedSubscription,
   NATIVE_COMMANDS.loadFeedBufferSettings,
@@ -122,6 +124,9 @@ export function handleFeedManagementCommand(command: string, args: Record<string
     case NATIVE_COMMANDS.removeFeedSubscription:
       removeFeedSubscription(openFeedDatabase(), asString(args.id, 'id'));
       rescheduleFeedFetching();
+      return null;
+    case NATIVE_COMMANDS.dismissFeedGaps:
+      dismissFeedGaps(openFeedDatabase(), asString(args.id, 'id'));
       return null;
     case NATIVE_COMMANDS.loadFeedFetchSettings:
       return loadFeedFetchSettings();

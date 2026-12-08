@@ -1,5 +1,6 @@
 import type { DatabaseMigrationTarget } from '../../lib/core/database/migrationTypes.js';
 import { SYNC_SCHEMA_STATEMENTS } from '../../lib/core/database/syncSchemaStatements.js';
+import { migrateFeedGapEvents } from '../../lib/core/feed/feedGaps.js';
 import { migrateFeedSubscriptions } from '../../lib/core/feed/feedSubscriptionSchema.js';
 
 /**
@@ -8,6 +9,7 @@ import { migrateFeedSubscriptions } from '../../lib/core/feed/feedSubscriptionSc
  */
 export function createFeedTestMainDatabase(sqlite: DatabaseMigrationTarget & { exec(sql: string): unknown }) {
   migrateFeedSubscriptions(sqlite);
+  migrateFeedGapEvents(sqlite);
   for (const statement of SYNC_SCHEMA_STATEMENTS) sqlite.exec(statement);
   sqlite.exec('CREATE TABLE IF NOT EXISTS nodes (id TEXT PRIMARY KEY, deleted_at TEXT)');
 }

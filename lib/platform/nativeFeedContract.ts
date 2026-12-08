@@ -107,6 +107,8 @@ export interface NativeFeedCommandMap {
   [NATIVE_COMMANDS.exportFeedSubscriptions]: { args: undefined; result: { count: number; filePath: string } | null };
   [NATIVE_COMMANDS.updateFeedSubscription]: { args: { id: string; patch: FeedSubscriptionPatch }; result: FeedSubscription };
   [NATIVE_COMMANDS.removeFeedSubscription]: { args: { id: string }; result: null };
+  /** The person has seen the subscription's gap notice; it stops showing. */
+  [NATIVE_COMMANDS.dismissFeedGaps]: { args: { id: string }; result: null };
   [NATIVE_COMMANDS.loadFeedFetchSettings]: { args: undefined; result: FeedFetchSettings };
   [NATIVE_COMMANDS.saveFeedFetchSettings]: { args: FeedFetchSettings; result: FeedFetchSettings };
   [NATIVE_COMMANDS.loadFeedBufferSettings]: { args: undefined; result: FeedBufferSettingsView };

@@ -16,6 +16,7 @@ export const NATIVE_FEED_COMMANDS = {
   exportFeedSubscriptions: 'export_feed_subscriptions',
   updateFeedSubscription: 'update_feed_subscription',
   removeFeedSubscription: 'remove_feed_subscription',
+  dismissFeedGaps: 'dismiss_feed_gaps',
   loadFeedFetchSettings: 'load_feed_fetch_settings',
   saveFeedFetchSettings: 'save_feed_fetch_settings',
   loadFeedBufferSettings: 'load_feed_buffer_settings',

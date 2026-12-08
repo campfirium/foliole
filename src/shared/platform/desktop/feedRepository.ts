@@ -38,6 +38,7 @@ function createRuntimeFeedRepository(invoke: Invoke) {
     exportSubscriptions: () => invoke(NATIVE_COMMANDS.exportFeedSubscriptions),
     updateSubscription: (id: string, patch: FeedSubscriptionPatch) => invoke(NATIVE_COMMANDS.updateFeedSubscription, { id, patch }),
     removeSubscription: (id: string) => invoke(NATIVE_COMMANDS.removeFeedSubscription, { id }),
+    dismissGaps: (id: string) => invoke(NATIVE_COMMANDS.dismissFeedGaps, { id }),
     loadFetchSettings: () => invoke(NATIVE_COMMANDS.loadFeedFetchSettings),
     saveFetchSettings: (settings: FeedFetchSettings) => invoke(NATIVE_COMMANDS.saveFeedFetchSettings, settings),
     loadBufferSettings: () => invoke(NATIVE_COMMANDS.loadFeedBufferSettings),

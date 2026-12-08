@@ -1,7 +1,9 @@
 import type { DatabaseMigrationTarget } from '../../lib/core/database/migrationTypes.js';
+import { detectFeedGap, recordFeedGap } from '../../lib/core/feed/feedGaps.js';
 import { isFeedSubscriptionBackingOff } from '../../lib/core/feed/feedSchedule.js';
 import { ensureFeedSidecar } from '../../lib/core/feed/feedSidecarSchema.js';
 import {
+  FEED_FETCH_ITEM_LIMIT,
   findFeedSubscriptionByUrl,
   getFeedSubscription,
   ingestFeedItems,
@@ -180,9 +182,12 @@ export async function refreshFeedSubscription(deps: FeedFetcherDeps, sourceId: s
       return { error: null, inserted: 0, sourceId };
     }
     ensureFeedSidecar(sqlite, deps.sidecarPath());
+    // Judged against the posts known before this fetch, so before storing it.
+    const gap = detectFeedGap(sqlite, sourceId, outcome.feed.items, FEED_FETCH_ITEM_LIMIT);
     const inserted = ingestFeedItems(sqlite, {
       firstFetch: false, items: outcome.feed.items, now: iso(now), siteName: subscription.title, sourceId
     });
+    if (gap) recordFeedGap(sqlite, { ...gap, now: iso(now), sourceId });
     recordFeedFetchOutcome(sqlite, sourceId, {
       at: iso(now), error: null, etag: outcome.response.etag, lastModified: outcome.response.lastModified,
       nextFetchAt, siteUrl: outcome.feed.siteUrl

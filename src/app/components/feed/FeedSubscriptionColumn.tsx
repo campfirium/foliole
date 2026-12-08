@@ -7,6 +7,7 @@ import { type Translate, useLocalization } from '../../../shared/localization/Lo
 import { AppIconButton } from '../../../shared/ui';
 
 import { FeedAddSubscriptionForm, FeedSourceButton } from './FeedListParts';
+import { feedGapShortText } from './feedManagementModel';
 import { closeFeedView, sumFeedUnreadCounts, useFeedUnreadCounts } from './feedViewStore';
 import type { useFeedViewModel } from './useFeedViewModel';
 
@@ -55,7 +56,7 @@ export function FeedSubscriptionColumn({ managing, model, onManagingChange }: {
       count={counts[source.id] ?? 0}
       error={source.lastError}
       key={source.id}
-      warning={source.autoFullTextPaused ? t('desktop.feed.fullText.pausedShort') : null}
+      warning={source.autoFullTextPaused ? t('desktop.feed.fullText.pausedShort') : source.gap ? feedGapShortText(t, source.gap) : null}
       label={source.title}
       onClick={() => selectSource(source.id)}
     />
