@@ -1,0 +1,44 @@
+# Feed buffer (Cloudflare Worker + D1)
+
+Foliole fetches your feed subscriptions on one computer. When that computer is off for a few days, busy feeds can publish more posts than they list, and the older ones slide out before Foliole sees them. The Feed buffer is a small Worker you deploy to **your own** Cloudflare account. It keeps fetching while your computer is off and holds new posts until Foliole collects them.
+
+What it does and does not do:
+
+- It fetches the subscriptions Foliole sends it every 30 minutes (up to 40 per run, least recently fetched first).
+- It stores only new posts, one per entry, as the raw feed text (gzip), for 30 days. It does not parse or clean article bodies and never learns what you have read or saved.
+- Feeds that are not UTF-8, or that it cannot split into posts, are kept as a whole copy whenever they change; Foliole parses those itself.
+- Subscriptions you mark **Fetch on this computer only** in Foliole are never sent to the Worker. Mark feeds whose address contains a private token, or that block automated requests, this way.
+- Everything is protected by a token only you know. It is off until you turn it on in Foliole.
+
+The free Workers and D1 plans are enough for personal use and need no card.
+
+## Deploy
+
+You need Node.js and the Wrangler CLI (`npm install -g wrangler`), and a Cloudflare account.
+
+1. Copy this folder (`worker.js`, `wrangler.toml`) somewhere and open a terminal there.
+2. Sign in: `wrangler login`.
+3. Create the database: `wrangler d1 create foliole-feed-buffer`. Copy the `database_id` it prints into `wrangler.toml`.
+4. Choose a long random token (at least 16 characters, e.g. `openssl rand -hex 24`) and store it as a secret: `wrangler secret put BUFFER_TOKEN`.
+5. Deploy: `wrangler deploy`. Note the address it prints, e.g. `https://foliole-feed-buffer.<you>.workers.dev`.
+
+The Worker creates its tables on first use.
+
+## Connect Foliole
+
+On the computer that fetches your subscriptions, open **Feed → Manage subscriptions → Cloud buffer**, enter the Worker address and the token, and turn it on. Foliole then sends the list of subscriptions (without the ones fetched on this computer only), and on every refresh first collects what the buffer stored, before fetching the feeds itself. Posts it already has are skipped.
+
+## API (for reference)
+
+All requests need `Authorization: Bearer <token>`.
+
+| Request | Purpose |
+| --- | --- |
+| `GET /v1/status` | Counts, last run time, subscription list version. |
+| `PUT /v1/subscriptions` | `{ "version": n, "subscriptions": [{ "id", "url" }] }`. Replaces the list; accepted only when `version` is higher than the stored one (otherwise `409` with the stored version). Removed subscriptions lose their stored posts. |
+| `GET /v1/entries?after=<cursor>&limit=<n>` | Entries after the cursor, oldest first: `{ entries: [{ seq, sourceId, kind, contentType, fetchedAt, body }], cursor, hasMore }`. `body` is base64 of gzip. `kind` is `rss`, `atom` or `json` for one-post feed documents, or `snapshot` for a whole feed. Pages hold at most 200 entries or about 4 MB. |
+| `POST /v1/run` | Fetch now instead of waiting for the schedule. |
+
+## Remove
+
+`wrangler delete` removes the Worker; `wrangler d1 delete foliole-feed-buffer` removes the stored posts. Turn the buffer off in Foliole first.
