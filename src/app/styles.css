@@ -861,6 +861,10 @@ b {
   outline: none;
 }
 
+.markdown-editor-host .cm-scroller:is(:focus, :focus-visible) {
+  outline: none;
+}
+
 .markdown-editor-host[data-read-only='true'] .cm-cursor,
 .markdown-editor-host[data-read-only='true'] .cm-dropCursor {
   display: none;

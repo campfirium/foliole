@@ -79,3 +79,23 @@ test('uses one focus cue through workspace navigation and settings', async ({ de
   await expect(field).not.toHaveCSS('border-top-color', normalBorder);
   await page.screenshot({ path: '.tmp/artifacts/T792/workspace-settings-focus.png' });
 });
+
+test('keeps the browser focus ring off pointer-focused containers after keyboard modality', async ({ desktopWindow: page }) => {
+  // Discussion #381: a right-click gesture or blank-area click leaves focus on
+  // the editor scroller; Alt+Tab back restores it as :focus-visible, which drew
+  // the platform ring (#E59700 on Windows) around the reading pane.
+  await expectWorkspaceShell(page);
+  await page.getByRole('button', { name: /^(Create topic|创建主题)$/ }).click();
+  await expect(page.locator('.prompt-editor-host .cm-content')).toBeEditable();
+  const containers = [
+    page.locator('.markdown-editor-host .cm-scroller').first(),
+    page.locator('[data-workspace-document-focus-target]').first()
+  ];
+  for (const container of containers) {
+    await page.keyboard.press('Shift');
+    await container.evaluate(element => (element as HTMLElement).focus());
+    await expect(container).toBeFocused();
+    expect(await container.evaluate(element => element.matches(':focus-visible'))).toBe(true);
+    await expect(container).toHaveCSS('outline-style', 'none');
+  }
+});

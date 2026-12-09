@@ -75,6 +75,13 @@
   outline-offset: -1px;
 }
 
+/* Programmatic focus holders (tabindex=-1 containers) skip the focus line above;
+   also drop the browser ring, which would otherwise return as :focus-visible after
+   a pointer focus followed by Alt+Tab or a key press (Discussion #381). */
+:root[data-desktop-focus] [tabindex='-1']:not(button, a[href], area[href], input, select, textarea, summary, [role='treeitem']):focus-visible {
+  outline: none;
+}
+
 :root[data-desktop-focus] .app-focus-reveal:focus-visible {
   z-index: var(--z-local-raised);
   width: max-content;
