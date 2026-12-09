@@ -14,6 +14,12 @@ import type { FeedModeValue } from './FeedModeContext';
 import { FeedModeDocument } from './FeedModeDocument';
 import { closeFeedView, openFeedView, useFeedViewOpen } from './feedViewStore';
 
+vi.mock('../../../shared/platform/desktop/feedRepository', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../shared/platform/desktop/feedRepository')>()),
+  getFeedRepository: vi.fn(() => null)
+}));
+
+
 vi.mock('../../../features/editor/components/MarkdownEditor', () => ({
   MarkdownEditor: ({ value }: { value: string }) => <div data-testid="mock-markdown-editor">{value}</div>
 }));
@@ -76,7 +82,7 @@ function makeFeedModeValue(overrides: Partial<FeedModeValue['model']> = {}): Fee
     addSubscription: vi.fn(async () => true),
     busy: false,
     currentId: null,
-    filter: 'unread' as const,
+    filter: 'all' as const,
     groupName: null,
     ignoreCurrent: vi.fn(async () => undefined),
     items: [makeItem()],
@@ -147,8 +153,27 @@ it('exits Feed from the left column back button and collapses both named and ung
   expect(screen.getByTestId('feed-open-state')).toHaveTextContent('false');
 });
 
+it('hides subscriptions and groups without unread posts while the unread filter is on', async () => {
+  const { getFeedRepository } = await import('../../../shared/platform/desktop/feedRepository');
+  vi.mocked(getFeedRepository).mockReturnValue({
+    countUnread: async () => ({ s2: 3 }),
+    loadFetchSettings: async () => ({}),
+    saveProgress: async () => undefined
+  } as never);
+  const feed = makeFeedModeValue({ filter: 'unread' });
+  renderWithLocalization(<FeedListColumns feed={feed} />);
+  const tree = within(screen.getByTestId('feed-subscription-column'));
+  try {
+    expect(await tree.findByText('Probe Feed')).toBeInTheDocument();
+    expect(tree.queryByText('Simon Willison')).toBeNull();
+    expect(tree.queryByText('Tech')).toBeNull();
+  } finally {
+    vi.mocked(getFeedRepository).mockReturnValue(null);
+  }
+});
+
 it('places refresh before sort and toggles unread/all without a separate filter strip', () => {
-  const feed = makeFeedModeValue();
+  const feed = makeFeedModeValue({ filter: 'unread' });
   renderWithLocalization(<FeedListColumns feed={feed} />);
 
   const refreshButton = screen.getByRole('button', { name: 'Refresh all feeds' });

@@ -86,7 +86,7 @@ function renderFeedTreeRow(args: FeedTreeRowArgs, rowSpacing: number) {
       rowSpacing={rowSpacing}
       showIcon={false}
       showLeafChevronPlaceholder={false}
-      {...(args.problem ? { trailingLabelContent: <AlertCircle aria-label={args.problem} className="shrink-0 text-destructive" size={13} strokeWidth={1.8} /> } : {})}
+      {...(args.problem ? { trailingLabelContent: <AlertCircle aria-label={args.problem} className="shrink-0 text-foreground/35" size={12} strokeWidth={1.6} /> } : {})}
     />
   );
 }
@@ -158,7 +158,12 @@ function useFeedTreeRows(args: {
   const { t } = useLocalization();
   const counts = useFeedUnreadCounts();
   const rowSpacing = getNodeListRowSpacing();
-  const { groups, ungrouped } = useMemo(() => groupFeedSubscriptions(model.subscriptions), [model.subscriptions]);
+  const unreadOnly = model.filter === 'unread';
+  const visibleSubscriptions = useMemo(
+    () => (unreadOnly ? model.subscriptions.filter((source) => (counts[source.id] ?? 0) > 0 || source.id === model.sourceId) : model.subscriptions),
+    [counts, model.sourceId, model.subscriptions, unreadOnly]
+  );
+  const { groups, ungrouped } = useMemo(() => groupFeedSubscriptions(visibleSubscriptions), [visibleSubscriptions]);
   const row = (rowArgs: FeedTreeRowArgs) => renderFeedTreeRow(rowArgs, rowSpacing);
   const sourceRow = (source: FeedSubscription, depth: number) => row({
     active: model.sourceId === source.id,
@@ -172,7 +177,7 @@ function useFeedTreeRows(args: {
       : source.autoFullTextPaused ? t('desktop.feed.fullText.pausedShort') : source.gap ? feedGapShortText(t, source.gap) : null
   });
   const sectionRows = buildSubscriptionSectionRows({ collapsedGroups, counts, groups, model, onToggleGroup, openMenu, row, selectGroup, sourceRow, t, ungrouped });
-  const remoteRows = model.remoteSources.map((source: FeedRemoteSource) => row({
+  const remoteRows = (unreadOnly ? model.remoteSources.filter((source) => (counts[source.id] ?? 0) > 0 || source.id === model.sourceId) : model.remoteSources).map((source: FeedRemoteSource) => row({
     active: model.sourceId === source.id,
     count: counts[source.id] ?? 0,
     depth: 0,
@@ -218,7 +223,7 @@ export function FeedSubscriptionColumn({
   const scrollRef = useRef<HTMLDivElement>(null);
   useRevealActiveRowOnOpen(scrollRef, model.sourceId ?? model.groupName ?? 'all', model.subscriptions.length);
   return (
-    <nav aria-label={t('desktop.feed.subscriptions')} className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+    <nav aria-label={t('desktop.feed.subscriptions')} className="relative flex min-h-0 min-w-0 flex-1 flex-col [--folder-column-indent:0.7rem]">
       <div className="relative min-h-0 flex-1">
         <div className={getNodeListScrollContainerClassName(false)} data-testid="feed-subscription-column" ref={scrollRef}>
           <section aria-label={t('desktop.feed.subscriptions')} role="tree">{rows}</section>

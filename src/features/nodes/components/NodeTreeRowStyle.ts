@@ -8,7 +8,7 @@ export function resolveNodeRowButtonClassName(args: {
   isSelected: boolean;
 }) {
   return cn(
-    'gap-0 overflow-hidden pl-[calc(0.4rem+var(--node-depth,0)*1rem)] leading-5',
+    'gap-0 overflow-hidden pl-[calc(0.4rem+var(--node-depth,0)*var(--folder-column-indent,1rem))] leading-5',
     'pr-[0.4rem] [&:has(+[data-node-row-action]:not(:empty))]:pr-10',
     'text-foreground',
     'font-normal',
