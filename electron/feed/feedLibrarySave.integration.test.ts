@@ -68,6 +68,14 @@ it('writes the Readwise header keys and keeps the post title as the only top hea
   expect(content).toContain('# A post\n\n## Inner heading');
 });
 
+it('keeps where the post came from: site home page and whether it is the full text', () => {
+  const content = formatFeedTopicContent(feedItem({ contentKind: 'summary', siteUrl: 'https://example.com/' }));
+  expect(content).toContain('site_name: Example');
+  expect(content).toContain('site_url: https://example.com/');
+  expect(content).toContain('content_kind: summary');
+  expect(formatFeedTopicContent(feedItem())).not.toContain('site_url');
+});
+
 it('brings a trashed Topic back instead of creating another', async () => {
   const { port, sqlite } = openLibrary();
   const item = feedItem();

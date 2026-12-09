@@ -38,6 +38,7 @@ export interface FeedItemRow {
   is_ignored: number;
   library_state: FeedLibraryState;
   content?: string;
+  source_site_url?: string | null;
   updated_at?: string;
 }
 
@@ -148,10 +149,11 @@ export function searchFeedItemCandidates(sqlite: DatabaseMigrationTarget, term: 
   }));
 }
 
-export const FEED_ITEM_BY_ID_SQL = `SELECT ${FEED_ITEM_SUMMARY_COLUMNS}, i.content, i.updated_at ${FEED_ITEM_JOINS} WHERE i.id = ?`;
+export const FEED_ITEM_BY_ID_SQL = `SELECT ${FEED_ITEM_SUMMARY_COLUMNS}, i.content, i.updated_at, src.site_url AS source_site_url ${FEED_ITEM_JOINS}
+  LEFT JOIN feed.feed_sources src ON src.id = i.source_id WHERE i.id = ?`;
 
 export function toFeedItem(row: FeedItemRow): FeedItem {
-  return { ...toFeedItemSummary(row), content: row.content ?? '', updatedAt: row.updated_at ?? row.fetched_at };
+  return { ...toFeedItemSummary(row), content: row.content ?? '', siteUrl: row.source_site_url ?? null, updatedAt: row.updated_at ?? row.fetched_at };
 }
 
 export function getFeedItem(sqlite: DatabaseMigrationTarget, id: string): FeedItem | null {

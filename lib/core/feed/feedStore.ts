@@ -35,6 +35,8 @@ export type FeedItemFilter = 'unread' | 'all' | 'saved' | 'ignored';
 
 export interface FeedItem extends FeedItemSummary {
   content: string;
+  /** Home page of the subscription, when the subscription still exists. */
+  siteUrl?: string | null;
   updatedAt: string;
 }
 

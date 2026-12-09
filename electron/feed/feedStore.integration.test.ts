@@ -60,6 +60,14 @@ afterEach(async () => {
   await fs.rm(root, { recursive: true, force: true });
 });
 
+it('reads the subscription home page with a single post, and nothing once the subscription is gone', () => {
+  const source = insertFeedSubscription(sqlite, { feedUrl: 'https://example.com/feed', siteUrl: 'https://example.com/', title: 'Example' });
+  const [id] = ingestFeedItems(sqlite, { firstFetch: false, items: [item(1)], siteName: 'Example', sourceId: source.id });
+  expect(getFeedItem(sqlite, id!)).toMatchObject({ siteUrl: 'https://example.com/' });
+  sqlite.prepare('DELETE FROM feed.feed_sources WHERE id = ?').run(source.id);
+  expect(getFeedItem(sqlite, id!)?.siteUrl).toBeNull();
+});
+
 it('keeps only the newest 20 posts of a new subscription and never revives older ones', () => {
   const source = insertFeedSubscription(sqlite, { feedUrl: 'https://example.com/feed', siteUrl: null, title: 'Example' });
   const all = Array.from({ length: 30 }, (_, index) => item(index));
