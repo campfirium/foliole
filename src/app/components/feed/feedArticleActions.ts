@@ -89,14 +89,13 @@ export function useFeedArticleCommands(t: Translate, onOpenNode: (nodeId: string
       const result = await getFeedRepository()?.saveToLibrary(item.id);
       if (!result) return;
       notifyFeedDataChanged();
+      // Saving never leaves Feed; the notice offers the way into the library.
+      const open = { label: t('desktop.feed.openInLibrary'), onSelect: () => onOpenNode(result.nodeId) };
       if (result.status === 'created') {
-        showAppRuntimeNotice(t(summaryOnly && !item.fetchedHere ? 'desktop.feed.fullText.savedSummary' : 'desktop.feed.savedNotice'), 'success');
+        showAppRuntimeNotice(t(summaryOnly && !item.fetchedHere ? 'desktop.feed.fullText.savedSummary' : 'desktop.feed.savedNotice'), 'success', open);
       }
-      else if (result.status === 'restored') showAppRuntimeNotice(t('desktop.feed.restoredNotice'), 'success');
-      else {
-        if (result.status === 'already_in_library') showAppRuntimeNotice(t('desktop.feed.inLibraryNotice'), 'info');
-        onOpenNode(result.nodeId);
-      }
+      else if (result.status === 'restored') showAppRuntimeNotice(t('desktop.feed.restoredNotice'), 'success', open);
+      else showAppRuntimeNotice(t('desktop.feed.inLibraryNotice'), 'info', open);
     } catch (error) {
       showAppRuntimeNotice(errorMessage(error).includes('inbox_unavailable')
         ? t('desktop.feed.inboxUnavailable')

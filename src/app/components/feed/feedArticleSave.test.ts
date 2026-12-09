@@ -18,8 +18,8 @@ const post = {
   topicNodeId: 'feed-topic-post-1', url: 'https://example.com/1'
 } as unknown as FeedItemWithLibraryMatch;
 
-function save(item: FeedItemWithLibraryMatch) {
-  const { result } = renderHook(() => useFeedArticleCommands(t, vi.fn()));
+function save(item: FeedItemWithLibraryMatch, onOpenNode = vi.fn()) {
+  const { result } = renderHook(() => useFeedArticleCommands(t, onOpenNode));
   return act(() => result.current.save(item));
 }
 
@@ -35,7 +35,7 @@ it('asks on the fetching computer and fetches the full text before saving', asyn
   expect(ui.confirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'desktop.feed.fullText.askTitle' }));
   expect(repository.fetchFullText).toHaveBeenCalledWith('post-1');
   expect(repository.fetchFullText.mock.invocationCallOrder[0]).toBeLessThan(repository.saveToLibrary.mock.invocationCallOrder[0]!);
-  expect(ui.notice).toHaveBeenLastCalledWith('desktop.feed.savedNotice', 'success');
+  expect(ui.notice).toHaveBeenLastCalledWith('desktop.feed.savedNotice', 'success', expect.objectContaining({ label: 'desktop.feed.openInLibrary' }));
 });
 
 it('saves the summary when that is the choice, or when the site refuses', async () => {
@@ -54,9 +54,19 @@ it('saves the summary when that is the choice, or when the site refuses', async 
 it('saves the summary elsewhere with a pointer to the fetching computer, and asks nothing for a full post', async () => {
   await save({ ...post, fetchedHere: false });
   expect(ui.confirm).not.toHaveBeenCalled();
-  expect(ui.notice).toHaveBeenLastCalledWith('desktop.feed.fullText.savedSummary', 'success');
+  expect(ui.notice).toHaveBeenLastCalledWith('desktop.feed.fullText.savedSummary', 'success', expect.objectContaining({ label: 'desktop.feed.openInLibrary' }));
 
   await save({ ...post, contentKind: 'full' });
   expect(ui.confirm).not.toHaveBeenCalled();
-  expect(ui.notice).toHaveBeenLastCalledWith('desktop.feed.savedNotice', 'success');
+  expect(ui.notice).toHaveBeenLastCalledWith('desktop.feed.savedNotice', 'success', expect.objectContaining({ label: 'desktop.feed.openInLibrary' }));
+});
+
+it('stays in Feed when the post is already in the library and opens it only from the notice', async () => {
+  repository.saveToLibrary.mockResolvedValue({ nodeId: 'readwise-node', status: 'already_in_library' });
+  const onOpenNode = vi.fn();
+  await save({ ...post, contentKind: 'full' }, onOpenNode);
+  expect(onOpenNode).not.toHaveBeenCalled();
+  expect(ui.notice).toHaveBeenLastCalledWith('desktop.feed.inLibraryNotice', 'info', expect.objectContaining({ label: 'desktop.feed.openInLibrary' }));
+  ui.notice.mock.lastCall![2].onSelect();
+  expect(onOpenNode).toHaveBeenCalledWith('readwise-node');
 });
