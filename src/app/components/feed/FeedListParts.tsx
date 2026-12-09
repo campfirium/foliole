@@ -89,9 +89,11 @@ function FeedPostRow({ active, density, item, onSelect, showSource }: {
 }
 
 /** Feed post list: title first, then the opening, then source and date; a single subscription leaves out its own name. */
-export function FeedItemList({ activeId, items, onSelect, showSource = true }: {
+export function FeedItemList({ activeId, items, loaded = true, onSelect, showSource = true }: {
   activeId: string | null;
   items: FeedItemSummary[];
+  /** False until the first read has settled; an empty list is not announced before then. */
+  loaded?: boolean;
   onSelect: (itemId: string) => void;
   showSource?: boolean;
 }) {
@@ -122,7 +124,7 @@ export function FeedItemList({ activeId, items, onSelect, showSource = true }: {
             </li>
           ))}
         </ul>
-        {items.length === 0 ? <p className="px-3 pt-4 text-ui-md text-foreground/50" role="status">{t('desktop.feed.empty')}</p> : null}
+        {loaded && items.length === 0 ? <p className="px-3 pt-4 text-ui-md text-foreground/50" role="status">{t('desktop.feed.empty')}</p> : null}
       </section>
     </div>
   );

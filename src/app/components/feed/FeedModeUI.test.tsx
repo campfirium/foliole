@@ -86,6 +86,7 @@ function makeFeedModeValue(overrides: Partial<FeedModeValue['model']> = {}): Fee
     groupName: null,
     ignoreCurrent: vi.fn(async () => undefined),
     items: [makeItem()],
+    itemsLoaded: true,
     markAllRead: vi.fn(async () => undefined),
     query: '',
     refresh: vi.fn(async () => true),
@@ -99,6 +100,7 @@ function makeFeedModeValue(overrides: Partial<FeedModeValue['model']> = {}): Fee
     sortDirection: 'desc' as const,
     sourceId: null,
     step: vi.fn(),
+    subscriptionsLoaded: true,
     subscriptions: [
       makeSubscription('s1', 'Simon Willison', 'Tech'),
       makeSubscription('s2', 'Probe Feed', null)

@@ -70,3 +70,10 @@ it('draws the compact post list with one-line rows and no thumbnail', () => {
     expect(row.querySelectorAll('.line-clamp-1')).toHaveLength(2);
   }
 });
+
+it('does not announce an empty list before the first read has settled', () => {
+  const { rerender } = renderWithLocalization(<FeedItemList activeId={null} items={[]} loaded={false} onSelect={vi.fn()} />);
+  expect(screen.queryByRole('status')).toBeNull();
+  rerender(<FeedItemList activeId={null} items={[]} loaded onSelect={vi.fn()} />);
+  expect(screen.getByRole('status')).toBeTruthy();
+});

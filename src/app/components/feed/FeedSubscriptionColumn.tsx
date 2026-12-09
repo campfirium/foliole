@@ -235,7 +235,7 @@ export function FeedSubscriptionColumn({
       <div className="relative min-h-0 flex-1">
         <div className={getNodeListScrollContainerClassName(false)} data-testid="feed-subscription-column" ref={scrollRef}>
           <section aria-label={t('desktop.feed.subscriptions')} role="tree">{rows}</section>
-          {model.subscriptions.length === 0 && model.remoteSources.length === 0
+          {model.subscriptionsLoaded && model.subscriptions.length === 0 && model.remoteSources.length === 0
             ? <p className="px-2 pt-3 text-ui-sm text-foreground/50">{t('desktop.feed.noSubscriptions')}</p> : null}
         </div>
       </div>
