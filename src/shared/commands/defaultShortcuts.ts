@@ -24,6 +24,9 @@ export const DEFAULT_APP_COMMAND_SHORTCUTS: DefaultCommandShortcuts = {
     primary: { key: 'z', ctrlKey: true, shiftKey: true },
     secondary: { key: 'y', ctrlKey: true }
   },
+  [APP_COMMAND_IDS.goToFlow]: { primary: { key: '1', ctrlKey: true } },
+  [APP_COMMAND_IDS.goToFeed]: { primary: { key: '2', ctrlKey: true } },
+  [APP_COMMAND_IDS.goToMain]: { primary: { key: '3', ctrlKey: true } },
   [APP_COMMAND_IDS.goBack]: { primary: { key: 'ArrowLeft', altKey: true } },
   [APP_COMMAND_IDS.goForward]: { primary: { key: 'ArrowRight', altKey: true } },
   [APP_COMMAND_IDS.goParent]: { primary: { key: 'ArrowUp', ctrlKey: true } },
@@ -94,10 +97,18 @@ function resolveDefaultShortcutOptions(
   return platformOrOptions ?? {};
 }
 
+// Browsers keep F11 (full screen) and Cmd/Ctrl+1…9 (tab switching) for themselves.
+const BROWSER_RESERVED_COMMAND_IDS: ReadonlySet<AppCommandId> = new Set([
+  APP_COMMAND_IDS.toggleImmersiveMode,
+  APP_COMMAND_IDS.goToFlow,
+  APP_COMMAND_IDS.goToFeed,
+  APP_COMMAND_IDS.goToMain
+]);
+
 function shouldKeepDefaultShortcut(commandId: AppCommandId, options: PlatformDefaultCommandShortcutOptions) {
   const includeBrowserReservedShortcuts =
     options.includeBrowserReservedShortcuts ?? canUseBrowserReservedAppShortcuts();
-  return commandId !== APP_COMMAND_IDS.toggleImmersiveMode || includeBrowserReservedShortcuts;
+  return !BROWSER_RESERVED_COMMAND_IDS.has(commandId) || includeBrowserReservedShortcuts;
 }
 
 function getShortcutSignature(shortcut: CommandShortcut) {

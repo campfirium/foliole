@@ -147,3 +147,56 @@ describe('createPaletteCommandRunner in Feed', () => {
     closeFeedView();
   });
 });
+
+describe('createPaletteCommandRunner go-to commands', () => {
+  const goToItems = [
+    { enabled: true, id: APP_COMMAND_IDS.goToFlow, title: 'Go to Flow' },
+    { enabled: true, id: APP_COMMAND_IDS.goToFeed, title: 'Go to Feed' },
+    { enabled: true, id: APP_COMMAND_IDS.goToMain, title: 'Go to Main' }
+  ];
+
+  it('lands on Feed and Main and stays there when pressed again', () => {
+    const { run } = createRunner({ isReviewMode: false, paletteItems: goToItems });
+
+    run(APP_COMMAND_IDS.goToFeed);
+    run(APP_COMMAND_IDS.goToFeed);
+    expect(isFeedViewOpen()).toBe(true);
+
+    run(APP_COMMAND_IDS.goToMain);
+    run(APP_COMMAND_IDS.goToMain);
+    expect(isFeedViewOpen()).toBe(false);
+  });
+
+  it('leaves Flow before going to Feed or Main', () => {
+    const exitReviewSession = vi.fn();
+    const exitStudyMode = vi.fn();
+    const { run } = createRunner({ exitReviewSession, exitStudyMode, isReviewMode: true, paletteItems: goToItems });
+
+    run(APP_COMMAND_IDS.goToFeed);
+    expect(exitReviewSession).toHaveBeenCalledTimes(1);
+    expect(exitStudyMode).toHaveBeenCalledTimes(1);
+    expect(isFeedViewOpen()).toBe(true);
+
+    run(APP_COMMAND_IDS.goToMain);
+    expect(exitStudyMode).toHaveBeenCalledTimes(2);
+    expect(isFeedViewOpen()).toBe(false);
+  });
+
+  it('enters Flow from Feed and does nothing when already in Flow', () => {
+    const startReviewSession = vi.fn(() => true);
+    const startStudyMode = vi.fn();
+    const openNotesView = vi.fn();
+    const exitStudyMode = vi.fn();
+    const idle = createRunner({ exitStudyMode, isReviewMode: false, openNotesView, paletteItems: goToItems, startReviewSession, startStudyMode });
+    openFeedView();
+
+    idle.run(APP_COMMAND_IDS.goToFlow);
+    expect(isFeedViewOpen()).toBe(false);
+    expect(startStudyMode).toHaveBeenCalledWith({ force: true });
+
+    const inFlow = createRunner({ exitStudyMode, isReviewMode: true, paletteItems: goToItems, startReviewSession, startStudyMode });
+    inFlow.run(APP_COMMAND_IDS.goToFlow);
+    expect(startReviewSession).toHaveBeenCalledTimes(1);
+    expect(exitStudyMode).not.toHaveBeenCalled();
+  });
+});

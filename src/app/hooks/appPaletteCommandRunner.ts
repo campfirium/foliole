@@ -13,6 +13,7 @@ import {
   createPaletteEditorCommandActions,
   type PaletteEditorCommandRunnerArgs
 } from './appPaletteEditorCommandActions';
+import { createGoToPlaceActions } from './appPaletteGoToActions';
 import {
   createPaletteHelpCommandActions,
   type PaletteHelpCommandRunnerArgs
@@ -222,6 +223,7 @@ export function createPaletteCommandRunner(args: PaletteCommandRunnerArgs) {
         args.exitStudyMode();
       }
     });
+  const goToActions = createGoToPlaceActions(args, enterReviewMode);
 
   return (id: string) => {
     if (id === DESKTOP_REMINDER_OPEN_FLOW) {
@@ -244,6 +246,7 @@ export function createPaletteCommandRunner(args: PaletteCommandRunnerArgs) {
     leaveFeedForCommand(id);
     const handled = runAppCommand(id, {
       ...createPaletteCommandActions(args, toggleReviewMode, splitTrace),
+      ...goToActions,
       openMaterialHistory: () => args.openMaterialHistory?.()
     });
     if (!handled) {

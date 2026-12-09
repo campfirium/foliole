@@ -62,6 +62,24 @@ it('maps all four application navigation commands to platform defaults', () => {
   expect(windows[APP_COMMAND_IDS.goToLastChild]).toEqual({ primary: { ctrlKey: true, key: 'ArrowDown' } });
 });
 
+it('maps Flow, Feed and Main to Cmd+1/2/3 on macOS and Ctrl+1/2/3 elsewhere', () => {
+  const mac = getPlatformDefaultCommandShortcuts({ includeBrowserReservedShortcuts: true, platform: 'MacIntel' });
+  const windows = getPlatformDefaultCommandShortcuts({ includeBrowserReservedShortcuts: true, platform: 'Win32' });
+  const ids = [APP_COMMAND_IDS.goToFlow, APP_COMMAND_IDS.goToFeed, APP_COMMAND_IDS.goToMain];
+  ids.forEach((id, index) => {
+    const key = String(index + 1);
+    expect(mac[id]).toEqual({ primary: { key, metaKey: true } });
+    expect(windows[id]).toEqual({ primary: { key, ctrlKey: true } });
+  });
+});
+
+it('leaves the go-to number keys to the browser outside the desktop app', () => {
+  const web = getPlatformDefaultCommandShortcuts({ includeBrowserReservedShortcuts: false, platform: 'Win32' });
+  expect(web[APP_COMMAND_IDS.goToFlow]).toBeUndefined();
+  expect(web[APP_COMMAND_IDS.goToFeed]).toBeUndefined();
+  expect(web[APP_COMMAND_IDS.goToMain]).toBeUndefined();
+});
+
 it('uses the host-specific global capture default in the unified shortcut map', () => {
   expect(getPlatformDefaultCommandShortcuts('MacIntel')[APP_COMMAND_IDS.globalCaptureToInbox]).toEqual({
     primary: { key: 'a', altKey: true }
