@@ -68,7 +68,7 @@ export function handleFeedCommand(command: string, args: Record<string, unknown>
     case NATIVE_COMMANDS.fetchFeedItemFullText:
       return requestFeedItemFullText(asString(args.itemId, 'itemId'), true);
     case NATIVE_COMMANDS.saveFeedItemToLibrary:
-      return saveFeedItemCommand(asString(args.itemId, 'itemId'));
+      return saveFeedItemCommand(asString(args.itemId, 'itemId'), { textOnly: args.textOnly !== undefined && asBoolean(args.textOnly, 'textOnly') });
     case NATIVE_COMMANDS.setFeedItemState: {
       const field = asString(args.field, 'field');
       if (field !== 'read' && field !== 'ignored') throw new Error(`Unknown feed state field: ${field}`);

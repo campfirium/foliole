@@ -21,6 +21,8 @@ function node(id: string, parentNodeId: string | null, anchorKind: 'highlight' |
   };
 }
 
+const ITEM = { id: 'item-1', libraryState: 'saved', readwiseNodeId: null, title: 'Probe', topicNodeId: 'topic-1', updatedAt: '2026-12-08T00:00:00.000Z' } as never;
+
 beforeEach(() => {
   ensureWorkspaceNodeDocumentReady.mockClear();
   useWorkspaceStore.setState({
@@ -38,7 +40,7 @@ it("loads the bodies of the post's highlights so an opened toolbar shows the sav
   const editorRef = { current: { onScroll: () => () => undefined } as unknown as EditorAdapter };
   render(
     <AppearanceSettingsProvider>
-      <FeedAnnotationSurface editorRef={editorRef} nodeId="topic-1" onOpenNode={vi.fn()} />
+      <FeedAnnotationSurface editorRef={editorRef} item={ITEM} nodeId="topic-1" onOpenNode={vi.fn()} readerBodyStart={0} />
     </AppearanceSettingsProvider>
   );
   expect(ensureWorkspaceNodeDocumentReady).toHaveBeenCalledTimes(1);

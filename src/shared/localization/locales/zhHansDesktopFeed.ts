@@ -39,6 +39,7 @@ export const ZH_HANS_DESKTOP_FEED_TRANSLATIONS: Partial<Record<TranslationKey, s
   'desktop.feed.restore': '从回收站恢复',
   'desktop.feed.inLibrary': '已在资料库',
   'desktop.feed.savedNotice': '已保存到收件箱。',
+  'desktop.feed.annotateNotLocated': '已保存到收件箱，但没能标出所选文字。',
   'desktop.feed.restoredNotice': '已从回收站恢复。',
   'desktop.feed.inLibraryNotice': '这篇文章已在资料库里。',
   'desktop.feed.inboxUnavailable': '收件箱不可用，没有保存。',

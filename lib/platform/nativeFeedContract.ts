@@ -112,7 +112,7 @@ export interface NativeFeedCommandMap {
   [NATIVE_COMMANDS.saveFeedItemProgress]: { args: { itemId: string; opened?: boolean; scrollRatio?: number }; result: boolean };
   [NATIVE_COMMANDS.markFeedItemsRead]: { args: Omit<FeedItemListArgs, 'keepIds'>; result: string[] };
   [NATIVE_COMMANDS.getFeedItem]: { args: { itemId: string }; result: FeedItemWithLibraryMatch | null };
-  [NATIVE_COMMANDS.saveFeedItemToLibrary]: { args: { itemId: string }; result: FeedLibrarySaveResult };
+  [NATIVE_COMMANDS.saveFeedItemToLibrary]: { args: { itemId: string; textOnly?: boolean }; result: FeedLibrarySaveResult };
   /** Fetches the post's web page and replaces a shorter body with the article; fetcher only. */
   [NATIVE_COMMANDS.fetchFeedItemFullText]: { args: { itemId: string }; result: FeedFullTextResult };
   [NATIVE_COMMANDS.addFeedSubscription]: {

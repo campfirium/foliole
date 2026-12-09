@@ -30,14 +30,15 @@ export async function readFeedItemWithLibraryMatch(itemId: string) {
   };
 }
 
-/** Saves a post into the Inbox; images are stored locally the way a Readwise article import stores them. */
-export async function saveFeedItemCommand(itemId: string) {
+/** Saves a post into the Inbox; images are stored locally the way a Readwise article import stores them, unless `textOnly`. */
+export async function saveFeedItemCommand(itemId: string, options: { textOnly?: boolean } = {}) {
   const sqlite = openFeedDatabase();
   const item = getFeedItem(sqlite, itemId);
   if (!item) throw new Error('feed_item_missing');
   const port = createBetterSqliteDbPort(sqlite);
   const needsBody = item.libraryState === 'none' && !(await findReadwiseTopicForUrl(port, item.url));
-  const localized = needsBody
+  // An annotation waits on this save, so it stores the text alone and keeps image links remote.
+  const localized = needsBody && !options.textOnly
     ? await new ImageLocalizationContext({ deadlineAt: Date.now() + IMAGE_LOCALIZATION_BUDGET_MS })
       .localizeMarkdown(formatFeedTopicContent(item))
     : null;

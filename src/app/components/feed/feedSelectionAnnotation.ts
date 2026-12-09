@@ -24,12 +24,12 @@ function emitReadersChanged() {
   readerListeners.forEach((listener) => listener());
 }
 
-/** Whether a Feed reader is mounted, so selection commands stay available over it. */
+/** Whether a Feed reader or the Feed annotation surface is mounted, so selection commands stay available over it. */
 export function useFeedReaderMounted() {
   return useSyncExternalStore((listener) => {
     readerListeners.add(listener);
     return () => readerListeners.delete(listener);
-  }, () => readers.length > 0, () => false);
+  }, () => readers.length > 0 || topicAnnotation !== null, () => false);
 }
 const WAIT_TIMEOUT_MS = 8000;
 
@@ -48,8 +48,10 @@ export function useFeedTopicAnnotationActions(actions: FeedTopicAnnotationAction
   useEffect(() => {
     const registration = { current: { editor: () => latest.current.editor(), run: (kind: FeedSelectionAnnotationKind) => latest.current.run(kind) } };
     topicAnnotation = registration;
+    emitReadersChanged();
     return () => {
       if (topicAnnotation === registration) topicAnnotation = null;
+      emitReadersChanged();
     };
   }, []);
 }
@@ -142,28 +144,72 @@ async function resolveTopicForAnnotation(item: FeedItemWithLibraryMatch) {
   return result.nodeId;
 }
 
+/** Reader text without heading markers, plus where each kept character sits in the original. */
+function withoutHeadingMarkers(source: string) {
+  let text = '';
+  const map: number[] = [];
+  let lineStart = 0;
+  while (lineStart <= source.length) {
+    const newline = source.indexOf('\n', lineStart);
+    const lineEnd = newline < 0 ? source.length : newline;
+    const marker = /^ {0,3}#{1,6}[ \t]+/.exec(source.slice(lineStart, lineEnd));
+    for (let index = lineStart + (marker?.[0].length ?? 0); index <= lineEnd && index < source.length; index += 1) {
+      text += source[index];
+      map.push(index);
+    }
+    if (newline < 0) break;
+    lineStart = newline + 1;
+  }
+  map.push(source.length);
+  return { map, text };
+}
+
+/** Where a Topic's own text starts: after the frontmatter block and the `# title` line. */
+function topicBodyStart(topic: string) {
+  let start = 0;
+  const frontmatter = /^---\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/.exec(topic);
+  if (frontmatter) start = frontmatter[0].length;
+  const title = /^\s*# [^\n]*(?:\n|$)/.exec(topic.slice(start));
+  return title ? start + title[0].length : start;
+}
+
+export interface FeedReaderSelectionContext {
+  /** Where the post text starts in the reader (after its `# title` and meta lines). */
+  readerBodyStart?: number;
+}
+
 /**
- * Maps a selection in the reader (`# title` + body) onto the saved Topic. The same text is
- * looked for after the Topic's header, preferring the occurrence with the same index.
+ * Maps a selection in the reader onto the saved Topic. Only the post text is compared: the
+ * reader's title and meta lines and the Topic's frontmatter and title are skipped, heading
+ * markers are ignored because saving demotes headings, and the occurrence index of the text
+ * picks between repeats. The range returned is always in the Topic's own text.
  */
 export function locateFeedSelectionInTopic(
   readerSource: string,
   selection: { from: number; to: number },
   topicContent: string,
-  item: Pick<FeedItemWithLibraryMatch, 'content' | 'title'>
+  item: Pick<FeedItemWithLibraryMatch, 'content' | 'title'>,
+  context: FeedReaderSelectionContext = {}
 ) {
-  const text = readerSource.slice(selection.from, selection.to).trim();
+  const raw = readerSource.slice(selection.from, selection.to);
+  const text = raw.trim();
   if (!text) return null;
   // A post in the library is already read from its Topic: the selection is a Topic range.
   if (readerSource === topicContent) return selection;
-  const headerLength = formatFeedReaderMarkdown({ content: '', title: item.title }).length;
-  const occurrence = countOccurrences(readerSource.slice(headerLength, selection.from), text);
-  const bodyStart = topicContent.indexOf('\n# ') >= 0 ? topicContent.indexOf('\n', topicContent.indexOf('\n# ') + 1) + 1 : 0;
+  const from = selection.from + (raw.length - raw.trimStart().length);
+  const bodyStart = context.readerBodyStart ?? formatFeedReaderMarkdown({ content: '', title: item.title }).length;
+  if (from < bodyStart) return null;
+  const reader = withoutHeadingMarkers(readerSource.slice(bodyStart));
+  const needle = withoutHeadingMarkers(text).text;
+  const readerFrom = reader.map.findIndex((position) => position >= from - bodyStart);
+  const occurrence = countOccurrences(reader.text.slice(0, Math.max(0, readerFrom)), needle);
+  const offset = topicBodyStart(topicContent);
+  const topic = withoutHeadingMarkers(topicContent.slice(offset));
   const starts: number[] = [];
-  for (let index = topicContent.indexOf(text, bodyStart); index >= 0; index = topicContent.indexOf(text, index + 1)) starts.push(index);
-  const from = starts[occurrence] ?? starts[0];
-  if (from === undefined) return null;
-  return { from, to: from + text.length };
+  for (let index = topic.text.indexOf(needle); index >= 0; index = topic.text.indexOf(needle, index + 1)) starts.push(index);
+  const start = starts[occurrence];
+  if (start === undefined || !needle) return null;
+  return { from: offset + topic.map[start]!, to: offset + topic.map[start + needle.length - 1]! + 1 };
 }
 
 function countOccurrences(value: string, text: string) {
@@ -172,7 +218,7 @@ function countOccurrences(value: string, text: string) {
   return count;
 }
 
-async function waitFor<T>(read: () => T | null) {
+export async function waitFor<T>(read: () => T | null) {
   const deadline = Date.now() + WAIT_TIMEOUT_MS;
   for (;;) {
     const value = read();

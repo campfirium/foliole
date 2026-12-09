@@ -3,10 +3,8 @@ import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffec
 import type { FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFeedContract';
 import type { EditorAdapter } from '../../../features/editor/adapters/EditorAdapter';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
-import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
-import { errorMessage, useFeedArticle, useFeedArticleCommands } from './feedArticleActions';
-import { useFeedSelectionAnnotation } from './feedSelectionAnnotation';
+import { useFeedArticle, useFeedArticleCommands } from './feedArticleActions';
 import { handleFeedViewShortcut } from './feedViewShortcuts';
 import { closeFeedView, useFeedViewOpen } from './feedViewStore';
 import { useFeedViewModel } from './useFeedViewModel';
@@ -72,12 +70,6 @@ const FeedModeState = memo(function FeedModeState({ onOpenNode, onValue, openSet
   const current = useFeedArticle(model.currentId);
   const [searchOpen, setSearchOpen] = useState(false);
   const readerRef = useRef<EditorAdapter | null>(null);
-  useFeedSelectionAnnotation({
-    adapterRef: readerRef,
-    item: current,
-    onFailed: (error) => showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) })),
-    onOpenNode
-  });
   useFeedModeShortcuts(model, commands, current, setSearchOpen);
   const value = useMemo<FeedModeValue>(
     () => ({ commands, current, model, openSettings, readerRef, searchOpen, setSearchOpen }),

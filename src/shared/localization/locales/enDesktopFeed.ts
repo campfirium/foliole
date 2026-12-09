@@ -37,6 +37,7 @@ export const EN_DESKTOP_FEED_TRANSLATIONS = {
   'desktop.feed.restore': 'Restore from trash',
   'desktop.feed.inLibrary': 'In library',
   'desktop.feed.savedNotice': 'Saved to Inbox.',
+  'desktop.feed.annotateNotLocated': 'Saved to Inbox, but the selected text could not be marked.',
   'desktop.feed.restoredNotice': 'Restored from trash.',
   'desktop.feed.inLibraryNotice': 'This post is already in your library.',
   'desktop.feed.inboxUnavailable': 'The Inbox is unavailable, so the post was not saved.',

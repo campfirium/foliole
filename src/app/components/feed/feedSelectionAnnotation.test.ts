@@ -4,6 +4,7 @@ import { formatFeedTopicContent } from '../../../../lib/core/feed/feedLibrarySav
 
 import { resolveFeedSaveButtonState } from './feedArticleActions';
 import { formatFeedReaderMarkdown } from './FeedArticleReader';
+import { formatFeedModeMarkdown } from './FeedModeDocument';
 import { locateFeedSelectionInTopic, requestActiveFeedSelectionAnnotation } from './feedSelectionAnnotation';
 
 const item = {
@@ -40,6 +41,43 @@ describe('locateFeedSelectionInTopic', () => {
     const reader = formatFeedReaderMarkdown(item);
     const from = reader.indexOf('Alpha');
     expect(locateFeedSelectionInTopic(reader, { from, to: from + 5 }, '# Other\n\nNothing here', item)).toBeNull();
+  });
+});
+
+describe('locateFeedSelectionInTopic in the Feed reader (title, meta line, post)', () => {
+  const post = { ...item, summary: 'The cat in brief', title: 'The cat' };
+  const meta = 'The cat Site · Ann';
+  const reader = formatFeedModeMarkdown(post as never, meta);
+  const readerBodyStart = formatFeedModeMarkdown({ ...post, content: '' } as never, meta).length;
+  const topic = formatFeedTopicContent(post);
+
+  it('counts occurrences in the post only, not in the title or meta line the Topic does not repeat', () => {
+    // "The cat" is in the title, the meta line, the summary frontmatter and the body twice.
+    const second = reader.indexOf('The cat ran');
+    const range = locateFeedSelectionInTopic(reader, { from: second, to: second + 7 }, topic, post, { readerBodyStart });
+    expect(topic.slice(range!.from)).toMatch(/^The cat ran/);
+    const first = reader.indexOf('The cat sat');
+    const firstRange = locateFeedSelectionInTopic(reader, { from: first, to: first + 7 }, topic, post, { readerBodyStart });
+    expect(topic.slice(firstRange!.from)).toMatch(/^The cat sat/);
+  });
+
+  it('starts after the Topic frontmatter and title, where a summary may repeat the same words', () => {
+    const body = reader.indexOf('Alpha beta');
+    const range = locateFeedSelectionInTopic(reader, { from: body, to: body + 10 }, topic, post, { readerBodyStart });
+    expect(topic.slice(range!.from, range!.to)).toBe('Alpha beta');
+    expect(range!.from).toBeGreaterThan(topic.indexOf('# The cat'));
+  });
+
+  it('maps a selection across a heading whose level changed on save', () => {
+    const from = reader.indexOf('ran.');
+    const to = reader.indexOf('End.') + 4;
+    const range = locateFeedSelectionInTopic(reader, { from, to }, topic, post, { readerBodyStart });
+    expect(topic.slice(range!.from, range!.to)).toBe('ran.\n\n## Part\n\nEnd.');
+  });
+
+  it('gives up on a selection that starts in the title or meta line', () => {
+    const inMeta = reader.indexOf(meta);
+    expect(locateFeedSelectionInTopic(reader, { from: inMeta, to: inMeta + 7 }, topic, post, { readerBodyStart })).toBeNull();
   });
 });
 

@@ -17,6 +17,8 @@ const onOpenNode = vi.fn();
 const deleteAnnotations = vi.fn();
 const updateContent = vi.fn(async () => true);
 
+const ITEM = { id: 'item-1', libraryState: 'saved', readwiseNodeId: null, title: 'Probe', topicNodeId: 'topic-1', updatedAt: '2026-12-08T00:00:00.000Z' } as never;
+
 beforeAll(async () => {
   await preloadTranslationCatalog('en');
 });
@@ -58,7 +60,7 @@ function selectInFeedReader() {
   const editorRef = { current: adapter };
   renderWithLocalization(
     <AppearanceSettingsProvider>
-      <FeedAnnotationSurface editorRef={editorRef} nodeId="topic-1" onOpenNode={onOpenNode} />
+      <FeedAnnotationSurface editorRef={editorRef} item={ITEM} nodeId="topic-1" onOpenNode={onOpenNode} readerBodyStart={0} />
     </AppearanceSettingsProvider>
   );
   const editor = document.createElement('div');
@@ -123,7 +125,7 @@ function clickSavedHighlight() {
   } as unknown as EditorAdapter;
   renderWithLocalization(
     <AppearanceSettingsProvider>
-      <FeedAnnotationSurface editorRef={{ current: adapter }} nodeId="topic-1" onOpenNode={onOpenNode} />
+      <FeedAnnotationSurface editorRef={{ current: adapter }} item={ITEM} nodeId="topic-1" onOpenNode={onOpenNode} readerBodyStart={0} />
     </AppearanceSettingsProvider>
   );
   const editor = document.createElement('div');
@@ -175,7 +177,7 @@ function annotateFromCommand(kind: 'cloze' | 'highlight' | 'note') {
   } as unknown as EditorAdapter;
   renderWithLocalization(
     <AppearanceSettingsProvider>
-      <FeedAnnotationSurface editorRef={{ current: adapter }} nodeId="topic-1" onOpenNode={onOpenNode} />
+      <FeedAnnotationSurface editorRef={{ current: adapter }} item={ITEM} nodeId="topic-1" onOpenNode={onOpenNode} readerBodyStart={0} />
     </AppearanceSettingsProvider>
   );
   const mainCommand = vi.fn();

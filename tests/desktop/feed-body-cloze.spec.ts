@@ -63,8 +63,8 @@ async function savedTopicChildren(page: Page) {
   }, POST_TITLE);
 }
 
-/** Subscribes to the test feed, saves its one post, and returns once the reader shows the library Topic. */
-async function openSavedPost(desktopApp: ElectronApplication, desktopWindow: Page) {
+/** Subscribes to the test feed and opens its one post, which is not in the library yet. */
+async function openUnsavedPost(desktopApp: ElectronApplication, desktopWindow: Page) {
   const port = await installFeedServer(desktopApp);
   await desktopWindow.evaluate(() => window.localStorage.setItem('foliole-app-language', 'en'));
   await desktopWindow.reload();
@@ -87,6 +87,12 @@ async function openSavedPost(desktopApp: ElectronApplication, desktopWindow: Pag
   await feedView.getByText(POST_TITLE).first().click({ timeout: 15_000 });
 
   const reader = desktopWindow.getByTestId('feed-article-reader');
+  return { feedView, libraryDocument, reader };
+}
+
+/** Saves the opened post, and returns once the reader shows the library Topic. */
+async function openSavedPost(desktopApp: ElectronApplication, desktopWindow: Page) {
+  const { feedView, libraryDocument, reader } = await openUnsavedPost(desktopApp, desktopWindow);
   await reader.getByRole('button', { name: 'Save to library' }).click();
   // The post carries only its RSS summary, so saving first offers to fetch the full text.
   await desktopWindow.getByRole('button', { name: 'Save summary' }).click();
@@ -170,6 +176,27 @@ test('the highlight shortcut works on a saved Feed post without leaving Feed, an
     await expect(readToggle).toHaveAttribute('aria-pressed', readBefore!);
     await desktopWindow.keyboard.press('Alt+z');
     await expect.poll(() => savedTopicChildren(desktopWindow)).toEqual([expect.objectContaining({ kind: 'highlight' })]);
+    await expect(feedView).toBeVisible();
+    expect(await desktopWindow.evaluate(() => window.__folioleWorkspaceDebug?.getActiveNodeId() ?? null)).toBe(libraryDocument);
+  } finally {
+    await removeFeedServer(desktopApp);
+  }
+});
+
+test('the first highlight on a post not in the library saves its text and annotates it in place', async ({ desktopApp, desktopWindow }) => {
+  try {
+    const { feedView, libraryDocument, reader } = await openUnsavedPost(desktopApp, desktopWindow);
+    await expect(reader).toHaveAttribute('data-feed-reader-source', 'feed');
+    await dragAcrossBody(desktopWindow, reader);
+    await desktopWindow.locator('[data-annotation-toolbar="true"]').getByRole('button', { name: 'Highlight' }).click();
+
+    // The reader turns into the saved Topic and the highlight is a child of it, with no full-text prompt on the way.
+    await expect(reader).toHaveAttribute('data-feed-reader-source', 'topic', { timeout: 15_000 });
+    await expect.poll(() => savedTopicChildren(desktopWindow)).toEqual([expect.objectContaining({ kind: 'highlight' })]);
+    const [highlight] = await savedTopicChildren(desktopWindow);
+    expect(highlight!.text.length).toBeGreaterThan(0);
+    expect(POST_BODY).toContain(highlight!.text);
+    await expect(reader.locator('.cm-md-highlight').first()).toBeVisible();
     await expect(feedView).toBeVisible();
     expect(await desktopWindow.evaluate(() => window.__folioleWorkspaceDebug?.getActiveNodeId() ?? null)).toBe(libraryDocument);
   } finally {

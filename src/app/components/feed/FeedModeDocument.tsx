@@ -173,6 +173,10 @@ export function FeedModeDocument(props: FeedModeDocumentProps) {
     onEditorReady(adapter);
   }, [onEditorReady]);
   const handleEditorReady = useFeedReadingProgress(props.item, trackEditor, topic.kind);
+  const meta = feedArticleMeta(props.item, locale, t);
+  // A post not in the library yet is annotated on its Feed text: the first annotation saves it.
+  const surfaceNodeId = topic.kind === 'topic' ? topic.nodeId
+    : resolveFeedSaveButtonState(props.item) === 'save' ? props.item.topicNodeId : null;
   return (
     <article
       className="flex h-full min-h-0 flex-col"
@@ -182,7 +186,16 @@ export function FeedModeDocument(props: FeedModeDocumentProps) {
     >
       <FeedDocumentHeader {...props} />
       <div className="min-h-0 flex-1">
-        {topic.kind === 'topic' ? <FeedAnnotationSurface editorRef={editorRef} nodeId={topic.nodeId} onOpenNode={props.onOpenNode} /> : null}
+        {surfaceNodeId ? (
+          <FeedAnnotationSurface
+            draft={topic.kind !== 'topic'}
+            editorRef={editorRef}
+            item={props.item}
+            nodeId={surfaceNodeId}
+            onOpenNode={props.onOpenNode}
+            readerBodyStart={formatFeedModeMarkdown({ ...props.item, content: '' }, meta).length}
+          />
+        ) : null}
         {topic.kind === 'loading' ? null : topic.kind === 'topic' ? (
           <MarkdownEditor
             className="h-full"
@@ -203,7 +216,7 @@ export function FeedModeDocument(props: FeedModeDocumentProps) {
             onChange={() => undefined}
             onReady={handleEditorReady}
             readOnly
-            value={formatFeedModeMarkdown(props.item, feedArticleMeta(props.item, locale, t))}
+            value={formatFeedModeMarkdown(props.item, meta)}
           />
         )}
       </div>

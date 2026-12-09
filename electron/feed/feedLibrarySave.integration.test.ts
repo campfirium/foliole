@@ -91,3 +91,12 @@ it('opens the Readwise import of the same article instead of saving it twice', a
     .toEqual({ nodeId: 'node-readwise-1', status: 'already_in_library' });
   expect(node(sqlite, item.topicNodeId)).toBeUndefined();
 });
+
+it('saves the text alone when no localized body is given, leaving image links remote', async () => {
+  const { port, sqlite } = openLibrary();
+  const item = feedItem({ content: 'Before.\n\n![chart](https://cdn.example.com/chart.png)\n\nAfter.' });
+  // A save made for an annotation passes no localized body, so nothing downloads before it returns.
+  expect(await saveFeedItemToLibrary(port, { hostName: 'test-host', item, now: NOW }))
+    .toEqual({ nodeId: item.topicNodeId, status: 'created' });
+  expect(node(sqlite, item.topicNodeId)?.content).toContain('![chart](https://cdn.example.com/chart.png)');
+});
