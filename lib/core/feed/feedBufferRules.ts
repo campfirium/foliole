@@ -1,13 +1,25 @@
+import { isAllowedRemoteImageHostname } from '../../platform/remoteImageUrlGuard.js';
+
 /** Query parameter names that usually carry a credential for a private feed. */
 const CREDENTIAL_PARAM = /token|key|auth|secret|sig|pass|session|hash/i;
 
+/** The feed address itself names this computer or a private-network host (a literal private IP, `localhost`, `.local`…). */
+export function isPrivateNetworkFeedUrl(feedUrl: string) {
+  try {
+    return !isAllowedRemoteImageHostname(new URL(feedUrl).hostname);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Whether a new subscription should stay off the cloud buffer by default: its
- * address carries a user name, password or credential-like parameter, or it is
- * allowed to reach the local network (which the buffer could not reach anyway).
+ * address carries a user name, password or credential-like parameter, or it
+ * points to this computer or the local network (which the buffer cannot reach).
+ * Only the address counts, not the global local-network switch, so turning that
+ * switch on does not keep new internet feeds away from the buffer.
  */
-export function isFeedUrlLocalOnlyByDefault(feedUrl: string, allowPrivateNetwork: boolean) {
-  if (allowPrivateNetwork) return true;
+export function isFeedUrlLocalOnlyByDefault(feedUrl: string) {
   let url: URL;
   try {
     url = new URL(feedUrl);
@@ -15,6 +27,7 @@ export function isFeedUrlLocalOnlyByDefault(feedUrl: string, allowPrivateNetwork
     return true;
   }
   if (url.username || url.password) return true;
+  if (!isAllowedRemoteImageHostname(url.hostname)) return true;
   return [...url.searchParams.keys()].some((name) => CREDENTIAL_PARAM.test(name));
 }
 

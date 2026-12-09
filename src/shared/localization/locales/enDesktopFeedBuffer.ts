@@ -1,4 +1,4 @@
-/** Cloud fetching: deploying the Worker, why collecting failed, stopped runs, a full Worker, a backlog and feeds it cannot fetch. */
+/** Cloud fetching: deploying the Worker, why collecting failed, stopped runs, a full Worker, a backlog and feeds it cannot fetch; and the local-network switch that decides which feeds stay off it. */
 export const EN_DESKTOP_FEED_BUFFER_TRANSLATIONS = {
   'desktop.feed.buffer.deploy': 'Deploy',
   'desktop.feed.buffer.deployDescription': 'Needs a free GitHub account and a free Cloudflare account; no terminal. Generate a token, deploy, and paste the token as BUFFER_TOKEN. Then enter the Worker address and the same token below. Free on a Cloudflare free plan; an account on Workers Paid is billed for use beyond its allowance.',
@@ -18,5 +18,7 @@ export const EN_DESKTOP_FEED_BUFFER_TRANSLATIONS = {
   'desktop.feed.buffer.storageFull': 'The Worker’s storage is nearly full; it stores no new posts until this computer collects them.',
   'desktop.feed.buffer.backlog': 'Posts are still waiting in the cloud. Collecting goes on in the next round; feeds are fetched directly once it is all in.',
   'desktop.feed.buffer.cannotFetch': 'Cloud fetching keeps failing for this feed, though this computer can fetch it. The site may turn Cloudflare away.',
-  'desktop.feed.buffer.cannotFetchAction': 'Fetch on this computer only'
+  'desktop.feed.buffer.cannotFetchAction': 'Fetch on this computer only',
+  'desktop.feed.fetch.allowLocal': 'Allow local network addresses',
+  'desktop.feed.fetch.allowLocalDescription': 'Lets you subscribe to feeds on this computer or your local network, such as a NAS. They are fetched on this computer only. Feeds on the internet still can’t redirect or link into your local network.'
 } as const;

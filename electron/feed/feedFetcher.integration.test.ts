@@ -19,8 +19,8 @@ import {
   refreshFeedSubscription,
   type FeedFetcherDeps
 } from './feedFetcher.js';
-import { FEED_MAX_RESPONSE_BYTES, requestFeed } from './feedHttp.js';
-import { createFeedTestMainDatabase } from './feedTestDatabase.testSupport.js';
+import { FEED_MAX_RESPONSE_BYTES, type FeedFetch, requestFeed } from './feedHttp.js';
+import { createFeedTestMainDatabase, setFeedTestAllowPrivateNetwork } from './feedTestDatabase.testSupport.js';
 
 const require = createRequire(import.meta.url);
 const BetterSqlite3 = require('better-sqlite3') as typeof import('better-sqlite3');
@@ -56,6 +56,8 @@ beforeEach(async () => {
   root = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-feed-fetch-'));
   sqlite = new BetterSqlite3(path.join(root, 'foliole.db'));
   createFeedTestMainDatabase(sqlite);
+  // The test server is on 127.0.0.1; tests that check the switch turn it off again.
+  setFeedTestAllowPrivateNetwork(sqlite, true);
   routes = {};
   requests = [];
   clock = Date.parse('2026-12-08T00:00:00.000Z');
@@ -80,7 +82,7 @@ it('subscribes from a website page, stores the newest 20 posts and reads them ba
     .end('<html><head><link rel="alternate" type="application/rss+xml" href="/feed.xml"></head></html>');
   routes['/feed.xml'] = (_, response) => response.writeHead(200, { 'content-type': 'application/rss+xml', etag: '"v1"' })
     .end(rss(Array.from({ length: 25 }, (_, index) => index)));
-  const { inserted, subscription } = await addFeedSubscription(deps(), { allowPrivateNetwork: true, url: `${base}/` });
+  const { inserted, subscription } = await addFeedSubscription(deps(), { url: `${base}/` });
   expect(inserted).toBe(20);
   expect(subscription).toMatchObject({ feedUrl: `${base}/feed.xml`, title: 'Local', etag: '"v1"', failureCount: 0 });
   const items = listFeedItems(sqlite);
@@ -88,9 +90,26 @@ it('subscribes from a website page, stores the newest 20 posts and reads them ba
   expect(items.map((item) => item.title)).not.toContain('Post 4');
 });
 
-it('refuses loopback feeds unless the subscription allows the local network', async () => {
+it('refuses loopback feeds unless the global local-network switch is on', async () => {
   routes['/feed.xml'] = (_, response) => response.writeHead(200).end(rss([1]));
+  setFeedTestAllowPrivateNetwork(sqlite, false);
   await expect(addFeedSubscription(deps(), { url: `${base}/feed.xml` })).rejects.toThrow(/private network/);
+  expect(requests).toHaveLength(0);
+  setFeedTestAllowPrivateNetwork(sqlite, true);
+  const { subscription } = await addFeedSubscription(deps(), { url: `${base}/feed.xml` });
+  // A local address is kept off the cloud by its address alone.
+  expect(subscription).toMatchObject({ allowPrivateNetwork: true, localOnly: true });
+  setFeedTestAllowPrivateNetwork(sqlite, false);
+  expect((await refreshFeedSubscription(deps(), subscription.id)).error).toMatch(/private network/);
+});
+
+it('lets only a feed whose own address is local reach the local network, not a redirect from the internet', async () => {
+  // A public feed that redirects to this computer stays blocked with the switch on.
+  const toLoopback: FeedFetch = async (url, init) => url.startsWith('https://public.example/')
+    ? new Response(null, { headers: { location: `${base}/feed.xml` }, status: 302 })
+    : fetch(url, init);
+  routes['/feed.xml'] = (_, response) => response.writeHead(200).end(rss([1]));
+  await expect(addFeedSubscription({ ...deps(), fetch: toLoopback }, { url: 'https://public.example/feed' })).rejects.toThrow(/private network/);
   expect(requests).toHaveLength(0);
 });
 
@@ -100,7 +119,7 @@ it('sends validators, treats 304 as unchanged and only stores new posts', async 
     if (request.headers['if-none-match'] === '"v1"' && body === rss([1, 2])) return response.writeHead(304).end();
     response.writeHead(200, { etag: body === rss([1, 2]) ? '"v1"' : '"v2"', 'last-modified': 'Mon, 07 Dec 2026 00:00:00 GMT' }).end(body);
   };
-  const { subscription } = await addFeedSubscription(deps(), { allowPrivateNetwork: true, url: `${base}/feed.xml` });
+  const { subscription } = await addFeedSubscription(deps(), { url: `${base}/feed.xml` });
   expect(await refreshFeedSubscription(deps(), subscription.id)).toEqual({ error: null, inserted: 0, sourceId: subscription.id });
   expect(requests.at(-1)!.headers['if-none-match']).toBe('"v1"');
   expect(requests.at(-1)!.headers['if-modified-since']).toBe('Mon, 07 Dec 2026 00:00:00 GMT');
@@ -114,7 +133,7 @@ it('backs off after server errors, honoring Retry-After, and skips the source un
   routes['/feed.xml'] = (_, response) => failing
     ? response.writeHead(503, { 'retry-after': '7200' }).end()
     : response.writeHead(200).end(rss([1]));
-  const { subscription } = await addFeedSubscription(deps(), { allowPrivateNetwork: true, url: `${base}/feed.xml` });
+  const { subscription } = await addFeedSubscription(deps(), { url: `${base}/feed.xml` });
   failing = true;
   const result = await refreshFeedSubscription(deps(), subscription.id);
   expect(result.error).toBe('Feed server answered HTTP 503.');

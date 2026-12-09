@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
-import { appFloatingItemClassName, AppSwitch } from '../../../shared/ui';
+import { appFloatingItemClassName } from '../../../shared/ui';
 import { floatingResultListClassName } from '../../../shared/ui/FloatingSurface';
 import { FloatingPaletteInput } from '../FloatingPaletteInput';
 import { useFloatingDialogFocusTrap } from '../useFloatingDialogFocusTrap';
@@ -45,7 +45,7 @@ function PaletteRowButton({ active, row }: { active: boolean; row: PaletteRow })
  */
 export function FeedAddSubscriptionPalette({ busy, onAdd, onClose, onImportOpml, onOpenSettings }: {
   busy: boolean;
-  onAdd: (url: string, allowPrivateNetwork: boolean) => void;
+  onAdd: (url: string) => void;
   onClose: () => void;
   onImportOpml: () => void;
   onOpenSettings: () => void;
@@ -54,11 +54,10 @@ export function FeedAddSubscriptionPalette({ busy, onAdd, onClose, onImportOpml,
   const focusTrap = useFloatingDialogFocusTrap(true);
   useFloatingPaletteEscape(true, onClose);
   const [url, setUrl] = useState('');
-  const [allowPrivateNetwork, setAllowPrivateNetwork] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const address = url.trim();
   const rows: PaletteRow[] = [
-    ...(address ? [{ description: address, disabled: busy, icon: Plus, id: 'add', run: () => onAdd(address, allowPrivateNetwork), title: t('desktop.feed.addSubmit') }] : []),
+    ...(address ? [{ description: address, disabled: busy, icon: Plus, id: 'add', run: () => onAdd(address), title: t('desktop.feed.addSubmit') }] : []),
     { icon: FileUp, id: 'opml', run: onImportOpml, title: t('desktop.feed.opml.import') },
     { icon: Settings2, id: 'settings', run: onOpenSettings, title: t('desktop.feed.settingsEntry') }
   ];
@@ -83,10 +82,6 @@ export function FeedAddSubscriptionPalette({ busy, onAdd, onClose, onImportOpml,
         <ul className={floatingResultListClassName}>
           {rows.map((row, index) => <PaletteRowButton active={index === active} key={row.id} row={row} />)}
         </ul>
-        <label className="flex shrink-0 items-center justify-between gap-3 border-t border-[var(--app-floating-divider-color)] px-6 py-2.5 text-xs text-[color:var(--role-floating-text-muted)]">
-          {t('desktop.feed.allowLocal')}
-          <AppSwitch aria-label={t('desktop.feed.allowLocal')} checked={allowPrivateNetwork} onCheckedChange={setAllowPrivateNetwork} />
-        </label>
       </WorkspacePaletteFrame>
     </div>,
     document.body

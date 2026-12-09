@@ -17,7 +17,7 @@ import { processFeedResponse } from '../../lib/core/feed/processFeedResponse.js'
 
 import type { FeedBufferDeps } from './feedBufferSync.js';
 import type { FeedFetcherDeps } from './feedFetcher.js';
-import { createFeedTestMainDatabase } from './feedTestDatabase.testSupport.js';
+import { createFeedTestMainDatabase, setFeedTestAllowPrivateNetwork } from './feedTestDatabase.testSupport.js';
 
 /**
  * A stand-in for the Feed buffer Worker and one feed origin on a local HTTP
@@ -140,10 +140,11 @@ export function fetcherDeps(): FeedFetcherDeps {
   };
 }
 
-/** A subscription to the local origin, whose posts are `buffer.originItems`. */
+/** A subscription to the local origin, whose posts are `buffer.originItems`; the local-network switch goes on to reach it. */
 export function subscribeOrigin(title: string) {
+  setFeedTestAllowPrivateNetwork(buffer.sqlite, true);
   return insertFeedSubscription(buffer.sqlite, {
-    allowPrivateNetwork: true, feedUrl: `${buffer.base}/origin.xml`, localOnly: false, now: '2026-12-01T00:00:00.000Z', siteUrl: null, title
+    feedUrl: `${buffer.base}/origin.xml`, localOnly: false, now: '2026-12-01T00:00:00.000Z', siteUrl: null, title
   });
 }
 

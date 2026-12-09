@@ -1,4 +1,5 @@
 import type { DatabaseMigrationTarget } from '../../lib/core/database/migrationTypes.js';
+import { isPrivateNetworkFeedUrl } from '../../lib/core/feed/feedBufferRules.js';
 import { detectFeedGap, earliestFeedItemDate, hasKnownFeedItem, recordFeedGap } from '../../lib/core/feed/feedGaps.js';
 import { isFeedSubscriptionBackingOff } from '../../lib/core/feed/feedSchedule.js';
 import { ensureFeedSidecar } from '../../lib/core/feed/feedSidecarSchema.js';
@@ -9,6 +10,7 @@ import {
   ingestFeedItems,
   insertFeedSubscription,
   listFeedSubscriptions,
+  readFeedAllowPrivateNetwork,
   recordFeedFetchOutcome,
   type FeedSubscription
 } from '../../lib/core/feed/feedStore.js';
@@ -98,7 +100,6 @@ async function sniffFeed(deps: FeedFetcherDeps, pageUrl: string, candidates: str
 }
 
 export interface AddFeedSubscriptionInput {
-  allowPrivateNetwork?: boolean;
   groupName?: string | null;
   title?: string | null;
   url: string;
@@ -109,10 +110,14 @@ export interface AddFeedSubscriptionInput {
  * for its feed. The first fetch keeps the newest posts only.
  */
 export async function addFeedSubscription(deps: FeedFetcherDeps, input: AddFeedSubscriptionInput) {
-  const allowPrivateNetwork = input.allowPrivateNetwork === true;
   let feedUrl = normalizeInputUrl(input.url);
-  const existing = await deps.withDatabase((sqlite) => findFeedSubscriptionByUrl(sqlite, feedUrl));
+  const { existing, allowLocal } = await deps.withDatabase((sqlite) => ({
+    allowLocal: readFeedAllowPrivateNetwork(sqlite),
+    existing: findFeedSubscriptionByUrl(sqlite, feedUrl)
+  }));
   if (existing) return { created: false, inserted: 0, subscription: existing };
+  // Like a stored subscription: only an address that is itself private reaches the local network.
+  const allowPrivateNetwork = allowLocal && isPrivateNetworkFeedUrl(feedUrl);
   let { parsed, response } = await loadFeed(deps, feedUrl, allowPrivateNetwork);
   if (parsed.kind === 'page') {
     ({ feedUrl, parsed, response } = await sniffFeed(deps, response.finalUrl, parsed.candidates, allowPrivateNetwork));
@@ -126,7 +131,6 @@ export async function addFeedSubscription(deps: FeedFetcherDeps, input: AddFeedS
     if (duplicate) return { created: false, inserted: 0, subscription: duplicate };
     ensureFeedSidecar(sqlite, deps.sidecarPath());
     const subscription = insertFeedSubscription(sqlite, {
-      allowPrivateNetwork,
       feedUrl,
       groupName: input.groupName ?? null,
       now: iso(now),

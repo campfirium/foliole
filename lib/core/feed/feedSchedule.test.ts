@@ -22,14 +22,16 @@ function subscription(patch: Partial<FeedSubscription>): FeedSubscription {
 
 describe('feed fetch settings', () => {
   it('defaults to fetching on launch and every 30 minutes, ignoring invalid values', () => {
-    expect(normalizeFeedFetchSettings(undefined)).toEqual({ intervalMinutes: 30, refreshOnLaunch: true });
+    expect(normalizeFeedFetchSettings(undefined)).toEqual({ allowPrivateNetwork: false, intervalMinutes: 30, refreshOnLaunch: true });
     expect(normalizeFeedFetchSettings({ intervalMinutes: -5, refreshOnLaunch: 'yes' })).toEqual(DEFAULT_FEED_FETCH_SETTINGS);
-    expect(normalizeFeedFetchSettings({ intervalMinutes: 0, refreshOnLaunch: false })).toEqual({ intervalMinutes: 0, refreshOnLaunch: false });
+    expect(normalizeFeedFetchSettings({ intervalMinutes: 0, refreshOnLaunch: false })).toEqual({ allowPrivateNetwork: false, intervalMinutes: 0, refreshOnLaunch: false });
+    expect(normalizeFeedFetchSettings({ allowPrivateNetwork: 'yes' }).allowPrivateNetwork).toBe(false);
+    expect(normalizeFeedFetchSettings({ allowPrivateNetwork: true }).allowPrivateNetwork).toBe(true);
   });
 });
 
 describe('when subscriptions are due', () => {
-  const settings = { intervalMinutes: 30, refreshOnLaunch: true };
+  const settings = { allowPrivateNetwork: false, intervalMinutes: 30, refreshOnLaunch: true };
 
   it('uses the default interval from the last attempt, and a source interval when set', () => {
     const fresh = subscription({ id: 'fresh', lastAttemptAt: minutesAgo(10) });
@@ -45,7 +47,7 @@ describe('when subscriptions are due', () => {
     const inherits = subscription({ id: 'inherits', lastAttemptAt: minutesAgo(999) });
     const own = subscription({ id: 'own', lastAttemptAt: minutesAgo(999), refreshIntervalMinutes: 15 });
     expect(nextFeedFetchDueAt(off, settings)).toBeNull();
-    const allOff = { intervalMinutes: 0, refreshOnLaunch: true };
+    const allOff = { allowPrivateNetwork: false, intervalMinutes: 0, refreshOnLaunch: true };
     expect(dueFeedSubscriptions([off, inherits, own], allOff, NOW).map((item) => item.id)).toEqual(['own']);
     expect(nextFeedWakeAt([off, inherits], allOff)).toBeNull();
   });

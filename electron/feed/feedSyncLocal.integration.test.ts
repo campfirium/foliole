@@ -25,8 +25,7 @@ beforeEach(async () => {
   root = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-feed-sync-'));
   sqlite = new BetterSqlite3(path.join(root, 'foliole.db'));
   createFeedTestMainDatabase(sqlite);
-  sqlite.exec(`CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-    INSERT INTO settings VALUES ('standalone_device_uuid', '"this-computer"')`);
+  sqlite.exec(`INSERT INTO settings (key, value, updated_at) VALUES ('standalone_device_uuid', '"this-computer"', '2026-12-01T00:00:00.000Z')`);
   ensureFeedSidecar(sqlite, path.join(root, FEED_SIDECAR_FILE_NAME));
 });
 

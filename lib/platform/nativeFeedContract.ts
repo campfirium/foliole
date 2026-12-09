@@ -116,7 +116,7 @@ export interface NativeFeedCommandMap {
   /** Fetches the post's web page and replaces a shorter body with the article; fetcher only. */
   [NATIVE_COMMANDS.fetchFeedItemFullText]: { args: { itemId: string }; result: FeedFullTextResult };
   [NATIVE_COMMANDS.addFeedSubscription]: {
-    args: { allowPrivateNetwork?: boolean; groupName?: string | null; url: string };
+    args: { groupName?: string | null; url: string };
     result: { created: boolean; inserted: number; subscription: FeedSubscription };
   };
   /** Without `sourceIds`, every subscription not backing off from failures. */

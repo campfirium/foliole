@@ -13,7 +13,6 @@ export const EN_DESKTOP_FEED_TRANSLATIONS = {
   'desktop.feed.appearance.title': 'Feed workspace appearance',
   'desktop.feed.appearance.description': 'Customize surface colors for Feed or follow the library workspace.',
   'desktop.feed.appearance.open': 'Open appearance settings',
-  'desktop.feed.allowLocal': 'Allow local network addresses',
   'desktop.feed.refresh': 'Refresh all feeds',
   'desktop.feed.filter.label': 'Show',
   'desktop.feed.filter.unread': 'Unread',

@@ -140,7 +140,8 @@ function useFeedFetchSettings() {
   return { save, value };
 }
 
-function FeedFetchSettingsSection({ onChange, value }: { onChange: (next: FeedFetchSettings) => void; value: FeedFetchSettings }) {
+/** Automatic fetching and which addresses may be fetched at all. */
+export function FeedFetchSettingsSection({ onChange, value }: { onChange: (next: FeedFetchSettings) => void; value: FeedFetchSettings }) {
   const { t } = useLocalization();
   return (
     <SettingsSection description={t('desktop.feed.fetch.description')} title={t('desktop.feed.fetch.title')}>
@@ -160,6 +161,13 @@ function FeedFetchSettingsSection({ onChange, value }: { onChange: (next: FeedFe
         >
           {FEED_REFRESH_INTERVAL_CHOICES.map((minutes) => <option key={minutes} value={minutes}>{formatFeedInterval(t, minutes)}</option>)}
         </select>
+      </SettingsRow>
+      <SettingsRow controlLayout="inline" description={t('desktop.feed.fetch.allowLocalDescription')} title={t('desktop.feed.fetch.allowLocal')}>
+        <AppSwitch
+          aria-label={t('desktop.feed.fetch.allowLocal')}
+          checked={value.allowPrivateNetwork}
+          onCheckedChange={(allowPrivateNetwork) => onChange({ ...value, allowPrivateNetwork })}
+        />
       </SettingsRow>
     </SettingsSection>
   );

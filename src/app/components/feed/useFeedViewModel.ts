@@ -166,8 +166,8 @@ function useFeedTasks(t: Translate, setSourceId: (sourceId: string | null) => vo
     const failed = results.filter((result) => result.error).length;
     return failed > 0 ? t('desktop.feed.refreshedWithFailures', { count, failed }) : t('desktop.feed.refreshed', { count });
   }), [runTask, t]);
-  const addSubscription = useCallback((url: string, allowPrivateNetwork: boolean) => runTask(async () => {
-    const result = await getFeedRepository()!.addSubscription(url.trim(), allowPrivateNetwork);
+  const addSubscription = useCallback((url: string) => runTask(async () => {
+    const result = await getFeedRepository()!.addSubscription(url.trim());
     setSourceId(result.subscription.id);
     return t('desktop.feed.added', { count: result.inserted, title: result.subscription.title });
   }), [runTask, setSourceId, t]);

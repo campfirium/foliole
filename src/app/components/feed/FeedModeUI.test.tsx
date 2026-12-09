@@ -244,9 +244,10 @@ it('adds a subscription from the centered palette opened by the tree header +', 
   expect(palette.queryByText('Subscribe')).toBeNull();
 
   fireEvent.change(palette.getByRole('textbox', { name: 'Feed or website address' }), { target: { value: ' https://example.com/feed ' } });
-  fireEvent.click(palette.getByRole('switch', { name: 'Allow local network addresses' }));
+  // The local-network switch lives in Feed settings now, not in the palette.
+  expect(palette.queryByRole('switch')).toBeNull();
   fireEvent.keyDown(palette.getByRole('textbox', { name: 'Feed or website address' }), { key: 'Enter' });
-  expect(feed.model.addSubscription).toHaveBeenCalledWith('https://example.com/feed', true);
+  expect(feed.model.addSubscription).toHaveBeenCalledWith('https://example.com/feed');
   await act(async () => undefined);
   expect(screen.queryByTestId('feed-add-palette')).toBeNull();
 

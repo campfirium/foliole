@@ -23,7 +23,7 @@ export type FeedHttpResult =
 
 export class FeedHttpError extends Error {}
 
-/** Only http(s); literal loopback/private addresses need the per-source LAN opt-in. */
+/** Only http(s); literal loopback/private addresses need the global LAN switch, and only for a feed whose own address is private. */
 export function assertFetchableFeedUrl(value: string, allowPrivateNetwork: boolean) {
   let url: URL;
   try {

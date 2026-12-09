@@ -13,7 +13,6 @@ import { recordFeedSyncChange } from './feedSyncLocalState.js';
  * 3. the new computer takes the configuration, becomes the fetcher and removes the handoff.
  */
 export interface FeedHandoffConfig {
-  allow_private_network: boolean;
   auto_full_text?: boolean;
   etag: string | null;
   feed_url: string;
@@ -76,7 +75,7 @@ export function processFeedHandoffs(sqlite: DatabaseMigrationTarget, now = new D
       const local = getFeedSubscription(sqlite, handoff.source_id);
       if (handoff.state === 'requested' && local && handoff.requester_key !== me.deviceKey) {
         writeHandoff(sqlite, { ...handoff, state: 'offered', config: {
-          allow_private_network: local.allowPrivateNetwork, auto_full_text: local.autoFullText, etag: local.etag, feed_url: local.feedUrl,
+          auto_full_text: local.autoFullText, etag: local.etag, feed_url: local.feedUrl,
           group_name: local.groupName, last_modified: local.lastModified, local_only: local.localOnly,
           refresh_interval_minutes: local.refreshIntervalMinutes, site_url: local.siteUrl, title: local.title
         } }, now);
@@ -89,11 +88,10 @@ export function processFeedHandoffs(sqlite: DatabaseMigrationTarget, now = new D
         if (!local && !findFeedSubscriptionByUrl(sqlite, handoff.config.feed_url)) {
           const config = handoff.config;
           sqlite.prepare(`INSERT INTO main.feed_subscriptions (id, feed_url, site_url, title, group_name,
-              refresh_interval_minutes, allow_private_network, auto_full_text, local_only, etag, last_modified, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(handoff.source_id, config.feed_url, config.site_url, config.title,
-            config.group_name, config.refresh_interval_minutes, config.allow_private_network ? 1 : 0,
-            config.auto_full_text === true ? 1 : 0,
-            (config.local_only ?? isFeedUrlLocalOnlyByDefault(config.feed_url, config.allow_private_network)) ? 1 : 0, config.etag,
+              refresh_interval_minutes, auto_full_text, local_only, etag, last_modified, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(handoff.source_id, config.feed_url, config.site_url, config.title,
+            config.group_name, config.refresh_interval_minutes, config.auto_full_text === true ? 1 : 0,
+            (config.local_only ?? isFeedUrlLocalOnlyByDefault(config.feed_url)) ? 1 : 0, config.etag,
             config.last_modified, now, now);
           projectFeedSource(sqlite, handoff.source_id, now, me);
           changed = true;

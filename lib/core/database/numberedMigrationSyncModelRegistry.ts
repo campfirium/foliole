@@ -1,5 +1,6 @@
 import { migrateFeedGapEvents } from '../feed/feedGaps.js';
 import {
+  migrateFeedAllowPrivateNetworkSetting,
   migrateFeedSubscriptionFullText,
   migrateFeedSubscriptionLocalOnly,
   migrateFeedSubscriptionManagement,
@@ -135,5 +136,6 @@ export const SYNC_MODEL_SCHEMA_MIGRATIONS: NumberedSchemaMigration[] = [
   { version: 213, migrate: migrateFeedSubscriptionManagement },
   { version: 214, migrate: migrateFeedSubscriptionFullText },
   { version: 215, migrate: migrateFeedSubscriptionLocalOnly },
-  { version: 216, migrate: migrateFeedGapEvents }
+  { version: 216, migrate: migrateFeedGapEvents },
+  { version: 217, migrate: migrateFeedAllowPrivateNetworkSetting }
 ];

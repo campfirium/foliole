@@ -15,7 +15,6 @@ export const ZH_HANS_DESKTOP_FEED_TRANSLATIONS: Partial<Record<TranslationKey, s
   'desktop.feed.appearance.title': 'Feed 工作区外观',
   'desktop.feed.appearance.description': '为 Feed 单独设置表面颜色，或跟随学习工作区。',
   'desktop.feed.appearance.open': '前往外观设置',
-  'desktop.feed.allowLocal': '允许局域网地址',
   'desktop.feed.refresh': '刷新全部订阅',
   'desktop.feed.filter.label': '显示',
   'desktop.feed.filter.unread': '未读',

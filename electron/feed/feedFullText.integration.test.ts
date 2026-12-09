@@ -24,7 +24,7 @@ import { processFeedResponse } from '../../lib/core/feed/processFeedResponse.js'
 
 import { extractFeedArticle } from './feedArticleExtract.js';
 import { fetchFeedItemFullText, type FeedFullTextDeps, resolveFeedFullTextTarget, runFeedFullTextJob } from './feedFullText.js';
-import { createFeedTestMainDatabase } from './feedTestDatabase.testSupport.js';
+import { createFeedTestMainDatabase, setFeedTestAllowPrivateNetwork } from './feedTestDatabase.testSupport.js';
 
 const require = createRequire(import.meta.url);
 const BetterSqlite3 = require('better-sqlite3') as typeof import('better-sqlite3');
@@ -50,7 +50,8 @@ function deps(): FeedFullTextDeps {
 
 /** One subscription fetched by this computer, holding one summary-only post per path. */
 function subscribe(paths: string[]) {
-  const source = insertFeedSubscription(sqlite, { allowPrivateNetwork: true, feedUrl: `${base}/feed`, siteUrl: base, title: 'Local' });
+  setFeedTestAllowPrivateNetwork(sqlite, true);
+  const source = insertFeedSubscription(sqlite, { feedUrl: `${base}/feed`, siteUrl: base, title: 'Local' });
   const feed = processFeedResponse({
     bytes: new TextEncoder().encode(`<rss version="2.0"><channel><title>Local</title>${paths.map((page, index) =>
       `<item><guid>${index}</guid><title>Post ${index}</title><link>${base}${page}</link>
@@ -145,6 +146,21 @@ it('passes HTTP 429 and its Retry-After to the queue', async () => {
   pages['/busy'] = { body: 'slow down', headers: { 'retry-after': '90' }, status: 429 };
   await expect(runFeedFullTextJob(deps(), { host: '127.0.0.1', itemId: id!, manual: true }))
     .resolves.toMatchObject({ kind: 'rate-limited', result: { status: 'rate_limited' }, retryAfterMs: 90_000 });
+});
+
+it('does not let an internet feed link full text into the local network, even with the switch on', async () => {
+  setFeedTestAllowPrivateNetwork(sqlite, true);
+  const source = insertFeedSubscription(sqlite, { feedUrl: 'https://public.example/feed', siteUrl: null, title: 'Public' });
+  const [id] = ingestFeedItems(sqlite, { firstFetch: true, siteName: 'Public', sourceId: source.id, items: [{
+    author: null, content: 'A summary.', contentKind: 'summary', dedupKey: 'guid:lan', imageUrl: null, publishedAt: null,
+    summary: 'A summary.', title: 'Points home', updatedAt: null, url: `${base}/posts/1`, wordCount: 2
+  }] });
+  pages['/posts/1'] = { body: `<html><body><article><p>${PARAGRAPH.repeat(10)}</p></article></body></html>` };
+  const target = await resolveFeedFullTextTarget(deps(), id!);
+  expect(target).toMatchObject({ allowPrivateNetwork: false });
+  if ('status' in target) throw new Error('expected a target');
+  expect((await fetchFeedItemFullText(deps(), target)).result).toMatchObject({ status: 'failed', message: expect.stringMatching(/private network/) });
+  expect(requests).toEqual([]);
 });
 
 it('leaves posts of a subscription another computer fetches alone', async () => {

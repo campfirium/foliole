@@ -68,7 +68,6 @@ function parsePatch(value: unknown): FeedSubscriptionPatch {
   const patch: FeedSubscriptionPatch = {};
   if (raw.title !== undefined) patch.title = asString(raw.title, 'patch.title');
   if (raw.groupName !== undefined) patch.groupName = optionalString(raw.groupName, 'patch.groupName');
-  if (raw.allowPrivateNetwork !== undefined) patch.allowPrivateNetwork = raw.allowPrivateNetwork === true;
   if (raw.autoFullText !== undefined) patch.autoFullText = raw.autoFullText === true;
   if (raw.localOnly !== undefined) patch.localOnly = raw.localOnly === true;
   if (raw.refreshIntervalMinutes !== undefined) {

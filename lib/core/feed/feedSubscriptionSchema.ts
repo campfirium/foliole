@@ -2,6 +2,7 @@ import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 import { addColumnIfMissing } from '../database/numberedMigrationHelpers.js';
 
 import { isFeedUrlLocalOnlyByDefault } from './feedBufferRules.js';
+import { FEED_FETCH_SETTINGS_KEY, normalizeFeedFetchSettings } from './feedSchedule.js';
 
 /**
  * Fetcher-local subscription configuration. Lives in the main library so local
@@ -14,6 +15,7 @@ export const FEED_SUBSCRIPTION_SCHEMA = [
     feed_url TEXT NOT NULL,
     site_url TEXT,
     title TEXT NOT NULL,
+    -- Retired: the local-network switch is global now (feed_fetch_settings); read once by migrateFeedAllowPrivateNetworkSetting.
     allow_private_network INTEGER NOT NULL DEFAULT 0,
     group_name TEXT,
     refresh_interval_minutes INTEGER,
@@ -60,6 +62,26 @@ export function migrateFeedSubscriptionLocalOnly(sqlite: DatabaseMigrationTarget
     { allow_private_network: number; feed_url: string; id: string }[];
   const mark = sqlite.prepare('UPDATE feed_subscriptions SET local_only = 1 WHERE id = ?');
   for (const row of rows) {
-    if (isFeedUrlLocalOnlyByDefault(row.feed_url, row.allow_private_network === 1)) mark.run(row.id);
+    if (row.allow_private_network === 1 || isFeedUrlLocalOnlyByDefault(row.feed_url)) mark.run(row.id);
   }
+}
+
+/**
+ * The local-network switch moved from each subscription to Feed settings: when
+ * any subscription had it on, the global switch starts on.
+ */
+export function migrateFeedAllowPrivateNetworkSetting(sqlite: DatabaseMigrationTarget) {
+  const allowed = sqlite.prepare('SELECT 1 FROM feed_subscriptions WHERE allow_private_network = 1 LIMIT 1').all().length > 0;
+  if (!allowed) return;
+  const row = sqlite.prepare('SELECT value FROM settings WHERE key = ?').all(FEED_FETCH_SETTINGS_KEY)[0] as { value: string } | undefined;
+  let current: unknown;
+  try {
+    current = row ? JSON.parse(row.value) : null;
+  } catch {
+    current = null;
+  }
+  const next = { ...normalizeFeedFetchSettings(current), allowPrivateNetwork: true };
+  sqlite.prepare(`INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)
+    ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`)
+    .run(FEED_FETCH_SETTINGS_KEY, JSON.stringify(next), new Date().toISOString());
 }

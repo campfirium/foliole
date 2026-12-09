@@ -8,9 +8,14 @@ export interface FeedFetchSettings {
   refreshOnLaunch: boolean;
   /** Default automatic refresh interval in minutes; 0 turns automatic refresh off. */
   intervalMinutes: number;
+  /**
+   * Subscriptions whose own address is on this computer or the local network may
+   * be fetched. An internet feed still cannot redirect or link full text into it.
+   */
+  allowPrivateNetwork: boolean;
 }
 
-export const DEFAULT_FEED_FETCH_SETTINGS: FeedFetchSettings = { intervalMinutes: 30, refreshOnLaunch: true };
+export const DEFAULT_FEED_FETCH_SETTINGS: FeedFetchSettings = { allowPrivateNetwork: false, intervalMinutes: 30, refreshOnLaunch: true };
 
 /** Intervals the settings offer, in minutes; 0 is off. */
 export const FEED_REFRESH_INTERVAL_CHOICES = [0, 15, 30, 60, 120, 360, 720, 1440] as const;
@@ -22,6 +27,7 @@ function isInterval(value: unknown): value is number {
 export function normalizeFeedFetchSettings(raw: unknown): FeedFetchSettings {
   const value = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
   return {
+    allowPrivateNetwork: value.allowPrivateNetwork === true,
     intervalMinutes: isInterval(value.intervalMinutes) ? value.intervalMinutes : DEFAULT_FEED_FETCH_SETTINGS.intervalMinutes,
     refreshOnLaunch: typeof value.refreshOnLaunch === 'boolean' ? value.refreshOnLaunch : DEFAULT_FEED_FETCH_SETTINGS.refreshOnLaunch
   };

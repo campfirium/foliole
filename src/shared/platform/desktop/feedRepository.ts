@@ -30,8 +30,8 @@ function createRuntimeFeedRepository(invoke: Invoke) {
     getItem: (itemId: string) => invoke(NATIVE_COMMANDS.getFeedItem, { itemId }),
     saveToLibrary: (itemId: string) => invoke(NATIVE_COMMANDS.saveFeedItemToLibrary, { itemId }),
     fetchFullText: (itemId: string) => invoke(NATIVE_COMMANDS.fetchFeedItemFullText, { itemId }),
-    addSubscription: (url: string, allowPrivateNetwork: boolean) =>
-      invoke(NATIVE_COMMANDS.addFeedSubscription, { allowPrivateNetwork, url }),
+    addSubscription: (url: string) =>
+      invoke(NATIVE_COMMANDS.addFeedSubscription, { url }),
     refreshAll: () => invoke(NATIVE_COMMANDS.refreshFeedSubscriptions, undefined),
     refreshSources: (sourceIds: string[]) => invoke(NATIVE_COMMANDS.refreshFeedSubscriptions, { sourceIds }),
     importSubscriptions: (entries: OpmlFeedEntry[]) => invoke(NATIVE_COMMANDS.importFeedSubscriptions, { entries }),

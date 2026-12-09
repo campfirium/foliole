@@ -157,6 +157,7 @@ export {
   FEED_FULL_TEXT_PAUSE_AFTER_BLOCKS,
   insertFeedSubscription,
   listFeedSubscriptions,
+  readFeedAllowPrivateNetwork,
   recordFeedFetchOutcome,
   recordFeedFullTextAnswer,
   removeFeedSubscription,

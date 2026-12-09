@@ -94,7 +94,6 @@ export function handleFeedCommand(command: string, args: Record<string, unknown>
     }
     default: {
       const input = {
-        allowPrivateNetwork: args.allowPrivateNetwork === undefined ? false : asBoolean(args.allowPrivateNetwork, 'allowPrivateNetwork'),
         groupName: typeof args.groupName === 'string' ? args.groupName : null,
         url: asString(args.url, 'url')
       };

@@ -1,7 +1,8 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 
-import { isFeedUrlLocalOnlyByDefault } from './feedBufferRules.js';
+import { isFeedUrlLocalOnlyByDefault, isPrivateNetworkFeedUrl } from './feedBufferRules.js';
 import { type FeedGapNotice, listOpenFeedGaps, removeFeedGaps } from './feedGaps.js';
+import { FEED_FETCH_SETTINGS_KEY, normalizeFeedFetchSettings } from './feedSchedule.js';
 import { recordFeedSyncChange, recordFeedSyncChanges } from './feedSyncLocalState.js';
 import { feedUrlFingerprint } from './feedSyncPayloads.js';
 
@@ -18,6 +19,10 @@ export interface FeedSubscription {
   groupName: string | null;
   /** null follows the Feed default; 0 never refreshes automatically; otherwise minutes. */
   refreshIntervalMinutes: number | null;
+  /**
+   * May reach this computer or the local network: the global switch is on and the
+   * feed's own address is private. Derived on read, not stored per subscription.
+   */
   allowPrivateNetwork: boolean;
   /** Fetch the full article of new summary-only posts automatically. */
   autoFullText: boolean;
@@ -44,7 +49,6 @@ interface SubscriptionRow {
   title: string;
   group_name: string | null;
   refresh_interval_minutes: number | null;
-  allow_private_network: number;
   auto_full_text: number;
   full_text_blocked_count: number;
   local_only: number;
@@ -58,7 +62,18 @@ interface SubscriptionRow {
   created_at: string;
 }
 
-function toSubscription(row: SubscriptionRow): FeedSubscription {
+/** The global local-network switch (Settings → Feed); off when it was never set. */
+export function readFeedAllowPrivateNetwork(sqlite: DatabaseMigrationTarget) {
+  const row = sqlite.prepare('SELECT value FROM main.settings WHERE key = ?').all(FEED_FETCH_SETTINGS_KEY)[0] as { value: string } | undefined;
+  if (!row) return false;
+  try {
+    return normalizeFeedFetchSettings(JSON.parse(row.value)).allowPrivateNetwork;
+  } catch {
+    return false;
+  }
+}
+
+function toSubscription(row: SubscriptionRow, allowPrivateNetwork: boolean): FeedSubscription {
   return {
     id: row.id,
     feedUrl: row.feed_url,
@@ -66,7 +81,8 @@ function toSubscription(row: SubscriptionRow): FeedSubscription {
     title: row.title,
     groupName: row.group_name,
     refreshIntervalMinutes: row.refresh_interval_minutes,
-    allowPrivateNetwork: row.allow_private_network === 1,
+    // Only a feed whose own address is private is let through, and only with the global switch on.
+    allowPrivateNetwork: allowPrivateNetwork && isPrivateNetworkFeedUrl(row.feed_url),
     autoFullText: row.auto_full_text === 1,
     autoFullTextPaused: row.auto_full_text === 1 && row.full_text_blocked_count >= FEED_FULL_TEXT_PAUSE_AFTER_BLOCKS,
     localOnly: row.local_only === 1,
@@ -83,18 +99,19 @@ function toSubscription(row: SubscriptionRow): FeedSubscription {
 
 export function listFeedSubscriptions(sqlite: DatabaseMigrationTarget) {
   const gaps = listOpenFeedGaps(sqlite);
+  const allow = readFeedAllowPrivateNetwork(sqlite);
   return (sqlite.prepare('SELECT * FROM main.feed_subscriptions ORDER BY created_at, id').all() as SubscriptionRow[])
-    .map((row) => ({ ...toSubscription(row), gap: gaps.get(row.id) ?? null }));
+    .map((row) => ({ ...toSubscription(row, allow), gap: gaps.get(row.id) ?? null }));
 }
 
 export function getFeedSubscription(sqlite: DatabaseMigrationTarget, id: string) {
   const row = sqlite.prepare('SELECT * FROM main.feed_subscriptions WHERE id = ?').all(id)[0] as SubscriptionRow | undefined;
-  return row ? toSubscription(row) : null;
+  return row ? toSubscription(row, readFeedAllowPrivateNetwork(sqlite)) : null;
 }
 
 export function findFeedSubscriptionByUrl(sqlite: DatabaseMigrationTarget, feedUrl: string) {
   const row = sqlite.prepare('SELECT * FROM main.feed_subscriptions WHERE feed_url = ?').all(feedUrl)[0] as SubscriptionRow | undefined;
-  return row ? toSubscription(row) : null;
+  return row ? toSubscription(row, readFeedAllowPrivateNetwork(sqlite)) : null;
 }
 
 function cleanGroupName(value: string | null | undefined) {
@@ -117,7 +134,6 @@ function findClaimableFeedSource(sqlite: DatabaseMigrationTarget, feedUrl: strin
 }
 
 export function insertFeedSubscription(sqlite: DatabaseMigrationTarget, input: {
-  allowPrivateNetwork?: boolean;
   feedUrl: string;
   groupName?: string | null;
   id?: string;
@@ -128,18 +144,16 @@ export function insertFeedSubscription(sqlite: DatabaseMigrationTarget, input: {
 }) {
   const now = input.now ?? new Date().toISOString();
   const id = input.id ?? findClaimableFeedSource(sqlite, input.feedUrl) ?? crypto.randomUUID();
-  const localOnly = input.localOnly ?? isFeedUrlLocalOnlyByDefault(input.feedUrl, input.allowPrivateNetwork === true);
+  const localOnly = input.localOnly ?? isFeedUrlLocalOnlyByDefault(input.feedUrl);
   sqlite.prepare(`INSERT INTO main.feed_subscriptions
-    (id, feed_url, site_url, title, group_name, allow_private_network, local_only, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .run(id, input.feedUrl, input.siteUrl, input.title, cleanGroupName(input.groupName), input.allowPrivateNetwork ? 1 : 0,
-      localOnly ? 1 : 0, now, now);
+    (id, feed_url, site_url, title, group_name, local_only, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+    .run(id, input.feedUrl, input.siteUrl, input.title, cleanGroupName(input.groupName), localOnly ? 1 : 0, now, now);
   projectFeedSource(sqlite, id, now);
   return getFeedSubscription(sqlite, id)!;
 }
 
 export interface FeedSubscriptionPatch {
-  allowPrivateNetwork?: boolean;
   /** Turning it on, or on again, also lifts a pause. */
   autoFullText?: boolean;
   groupName?: string | null;
@@ -156,14 +170,12 @@ export function updateFeedSubscription(sqlite: DatabaseMigrationTarget, id: stri
   const groupName = patch.groupName === undefined ? current.groupName : cleanGroupName(patch.groupName);
   const interval = patch.refreshIntervalMinutes === undefined ? current.refreshIntervalMinutes : patch.refreshIntervalMinutes;
   if (interval !== null && (!Number.isInteger(interval) || interval < 0)) throw new Error('Refresh interval must be whole minutes.');
-  const allow = patch.allowPrivateNetwork ?? current.allowPrivateNetwork;
   const autoFullText = patch.autoFullText ?? current.autoFullText;
-  // Reaching the local network is something only this computer can do.
-  const localOnly = (patch.localOnly ?? current.localOnly) || (allow && !current.allowPrivateNetwork);
+  const localOnly = patch.localOnly ?? current.localOnly;
   sqlite.prepare(`UPDATE main.feed_subscriptions SET title = ?, group_name = ?, refresh_interval_minutes = ?,
-    allow_private_network = ?, auto_full_text = ?, local_only = ?,
+    auto_full_text = ?, local_only = ?,
     full_text_blocked_count = CASE WHEN ? THEN 0 ELSE full_text_blocked_count END, updated_at = ? WHERE id = ?`)
-    .run(title, groupName, interval, allow ? 1 : 0, autoFullText ? 1 : 0, localOnly ? 1 : 0,
+    .run(title, groupName, interval, autoFullText ? 1 : 0, localOnly ? 1 : 0,
       patch.autoFullText === true ? 1 : 0, now, id);
   projectFeedSource(sqlite, id, now);
   return getFeedSubscription(sqlite, id)!;
