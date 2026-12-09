@@ -5,7 +5,7 @@ import { WorkspaceRailTooltipButton } from '../WorkspaceRailTooltipButton';
 import { useFeedRailUnreadDot } from './feedRailUnreadDot';
 import { sumFeedUnreadCounts, useFeedUnreadCounts, useFeedViewOpen } from './feedViewStore';
 
-/** The rail's Feed button, whose icon takes the accent colour while any post is unread (the dot can be turned off in Settings → Feed). */
+/** The rail's Feed button, whose icon fades to 30% while nothing is unread (the dot can be turned off in Settings → Feed). */
 export function FeedRailAction({
   className,
   icon,
@@ -20,14 +20,14 @@ export function FeedRailAction({
   const unread = sumFeedUnreadCounts(useFeedUnreadCounts());
   const showDot = useFeedRailUnreadDot();
   const open = useFeedViewOpen();
-  const tinted = showDot && unread > 0;
+  const dimmed = showDot && unread === 0 && !open;
   return (
     <span className="relative inline-flex">
       <WorkspaceRailTooltipButton
         aria-pressed={open}
-        className={`${className} ${open ? 'bg-foreground/[0.06] text-foreground' : ''} ${tinted ? '[&_svg]:text-[var(--role-accent)]' : ''}`}
+        className={`${className} ${open ? 'bg-foreground/[0.06] text-foreground' : ''} ${dimmed ? '[&_svg]:opacity-30 hover:[&_svg]:opacity-100' : ''}`}
         data-feed-unread={unread}
-        data-feed-unread-tint={tinted ? 'true' : undefined}
+        data-feed-dimmed={dimmed ? 'true' : undefined}
         icon={icon}
         label={label}
         onClick={onClick}

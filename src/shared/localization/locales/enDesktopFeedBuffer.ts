@@ -20,8 +20,8 @@ export const EN_DESKTOP_FEED_BUFFER_TRANSLATIONS = {
   'desktop.feed.buffer.cannotFetch': 'Cloud fetching keeps failing for this feed, though this computer can fetch it. The site may turn Cloudflare away.',
   'desktop.feed.buffer.cannotFetchAction': 'Fetch on this computer only',
   'desktop.feed.display.title': 'Display',
-  'desktop.feed.display.railDot': 'Highlight the Feed button when posts are unread',
-  'desktop.feed.display.railDotDescription': 'Turns the Feed icon in the left rail to the accent colour while any post is unread.',
+  'desktop.feed.display.railDot': 'Fade the Feed button when nothing is unread',
+  'desktop.feed.display.railDotDescription': 'Dims the Feed icon in the left rail while there are no unread posts.',
   'desktop.feed.fetch.allowLocal': 'Allow local network addresses',
   'desktop.feed.fetch.allowLocalDescription': 'Lets you subscribe to feeds on this computer or your local network, such as a NAS. They are fetched on this computer only. Feeds on the internet still can’t redirect or link into your local network.'
 } as const;

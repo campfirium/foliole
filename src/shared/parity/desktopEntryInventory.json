@@ -60,7 +60,7 @@
   {"id": "menu:desktop.feed.unsubscribe", "mobile": "desktopOnly", "reason": "T962 Feed 订阅管理属抓取端设置，抓取与订阅管理留在桌面；手机只读跟随同步来的订阅与文章"},
   {"id": "setting:desktop.feed.fetch.interval", "mobile": "desktopOnly", "reason": "T962 Feed 订阅管理属抓取端设置，抓取与订阅管理留在桌面；手机只读跟随同步来的订阅与文章"},
   {"id": "setting:desktop.feed.appearance.title", "mobile": "desktopOnly", "reason": "桌面五列工作区表面颜色快捷入口；手机采用连续内容面，不搬用桌面分列色板"},
-  {"id": "setting:desktop.feed.display.railDot", "mobile": "desktopOnly", "reason": "T962-6 桌面窄栏 Feed 按钮的未读高亮；手机没有窄栏，目录首页的 Feed 入口本来就不带数字角标，无对应界面"},
+  {"id": "setting:desktop.feed.display.railDot", "mobile": "desktopOnly", "reason": "T962-6 桌面窄栏 Feed 按钮无未读时淡化；手机没有窄栏，目录首页的 Feed 入口本来就不带数字角标，无对应界面"},
   {"id": "setting:desktop.feed.fetch.allowLocal", "mobile": "desktopOnly", "reason": "T962-3-5 允许局域网地址是抓取端的全局抓取设置，只有抓取订阅的桌面需要；手机不抓取"},
   {"id": "setting:desktop.feed.fetch.onLaunch", "mobile": "desktopOnly", "reason": "T962 Feed 订阅管理属抓取端设置，抓取与订阅管理留在桌面；手机只读跟随同步来的订阅与文章"},
   {"id": "setting:src/app/components/feed/FeedSettingsSection.tsx#SettingsRow", "mobile": "desktopOnly", "reason": "T962 Feed 订阅管理属抓取端设置，抓取与订阅管理留在桌面；手机只读跟随同步来的订阅与文章"},
