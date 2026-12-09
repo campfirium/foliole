@@ -64,20 +64,6 @@ function renderPost(item: FeedItemWithLibraryMatch, onOpenOriginal = vi.fn()) {
   );
 }
 
-it('offers the full text and the original under a summary-only post, and only the original where this computer cannot fetch', () => {
-  const onOpenOriginal = vi.fn();
-  renderPost(makePost(), onOpenOriginal);
-  const note = screen.getByTestId('feed-summary-note');
-  expect(note.textContent).toContain('Fetch full text');
-  fireEvent.click(screen.getByRole('button', { name: 'Open original' }));
-  expect(onOpenOriginal).toHaveBeenCalledTimes(1);
-});
-
-it('shows no summary note for a full post or without an original address', () => {
-  renderPost(makePost({ contentKind: 'full' }));
-  expect(screen.queryByTestId('feed-summary-note')).toBeNull();
-});
-
 it('gives the reader its own margins only after they are set, and falls back to Main when cleared', () => {
   expect(feedReadingPaddingStyle(getFeedReadingInlinePadding())).toBeUndefined();
   renderPost(makePost({ contentKind: 'full' }));

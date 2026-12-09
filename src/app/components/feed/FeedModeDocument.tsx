@@ -26,7 +26,6 @@ import { FeedAnnotationSurface } from './FeedAnnotationSurface';
 import { resolveFeedSaveButtonState, shouldFetchFullTextOnOpen, useFeedFullTextFetch } from './feedArticleActions';
 import { feedArticleMeta, SAVE_ICONS, SAVE_LABEL_KEYS } from './FeedArticleReader';
 import { feedReadingPaddingStyle, useFeedReadingInlinePadding } from './feedReadingPadding';
-import { FeedSummaryNote } from './FeedSummaryNote';
 import { useFeedLibraryTopic } from './useFeedLibraryTopic';
 import { useFeedReadingProgress } from './useFeedReadingProgress';
 
@@ -233,7 +232,6 @@ export function FeedModeDocument(props: FeedModeDocumentProps) {
       style={feedReadingPaddingStyle(readingPadding)}
     >
       <FeedDocumentHeader {...props} fullText={fullText} />
-      <FeedSummaryNote fullText={fullText} item={props.item} onOpenOriginal={props.onOpenOriginal} />
       <div className="min-h-0 flex-1">
         {surfaceNodeId ? (
           <FeedAnnotationSurface
