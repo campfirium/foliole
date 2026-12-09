@@ -64,6 +64,11 @@ export interface UseEditorContextCommandsParams {
   onExitImmersiveMode: () => void;
   onSelectNode: (nodeId: string) => void;
   selectionToolbarEnabled?: boolean;
+  /**
+   * Another layer over this editor (Feed) owns selection surfaces: the toolbar, the selection kept
+   * for the context menu and the formula and image cloze events stop acting on this document.
+   */
+  surfacesSuspended?: boolean;
   updateNodeContent: (
     nodeId: string,
     content: string,
@@ -108,8 +113,9 @@ function usePreservedSelectionPayload(args: {
 export function useEditorContextCommands(args: UseEditorContextCommandsParams) {
   const [contextMenu, setContextMenu] = useState<EditorContextMenuState | null>(null);
   const { activeNodeId, editorRef } = args;
-  const preservedSelectionPayloadRef = usePreservedSelectionPayload({ activeNodeId, editorRef });
-  useEditorContextCommandSurfaces(args, setContextMenu);
+  const surfaceNodeId = args.surfacesSuspended ? null : activeNodeId;
+  const preservedSelectionPayloadRef = usePreservedSelectionPayload({ activeNodeId: surfaceNodeId, editorRef });
+  useEditorContextCommandSurfaces(args.surfacesSuspended ? { ...args, activeNodeId: null } : args, setContextMenu);
   const closeContextMenu = () => setContextMenu(null);
   const syncActiveNodeContentFromEditor = createSyncActiveNodeContentFromEditor(activeNodeId, editorRef, args.updateNodeContent);
   const handleEditorContextMenu = createHandleEditorContextMenu({

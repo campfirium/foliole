@@ -21,6 +21,7 @@ import {
 import { MoreOptionsIcon } from '../DocumentPanelHeaderIcons';
 import { DocumentPanelHeaderNavigation } from '../DocumentPanelHeaderNavigation';
 
+import { FeedAnnotationSurface } from './FeedAnnotationSurface';
 import { resolveFeedSaveButtonState, shouldFetchFullTextOnOpen, useFeedFullTextFetch } from './feedArticleActions';
 import { feedArticleMeta, SAVE_ICONS, SAVE_LABEL_KEYS } from './FeedArticleReader';
 import { useFeedLibraryTopic } from './useFeedLibraryTopic';
@@ -164,7 +165,13 @@ export function FeedModeDocument(props: FeedModeDocumentProps) {
   const { locale, t } = useLocalization();
   const { editorAppearanceKey } = useAppearanceSettings();
   const topic = useFeedLibraryTopic(props.item);
-  const handleEditorReady = useFeedReadingProgress(props.item, props.onEditorReady, topic.kind);
+  const editorRef = useRef<EditorAdapter | null>(null);
+  const { onEditorReady } = props;
+  const trackEditor = useCallback((adapter: EditorAdapter | null) => {
+    editorRef.current = adapter;
+    onEditorReady(adapter);
+  }, [onEditorReady]);
+  const handleEditorReady = useFeedReadingProgress(props.item, trackEditor, topic.kind);
   return (
     <article
       className="flex h-full min-h-0 flex-col"
@@ -174,6 +181,7 @@ export function FeedModeDocument(props: FeedModeDocumentProps) {
     >
       <FeedDocumentHeader {...props} />
       <div className="min-h-0 flex-1">
+        {topic.kind === 'topic' ? <FeedAnnotationSurface editorRef={editorRef} nodeId={topic.nodeId} /> : null}
         {topic.kind === 'loading' ? null : topic.kind === 'topic' ? (
           <MarkdownEditor
             className="h-full"

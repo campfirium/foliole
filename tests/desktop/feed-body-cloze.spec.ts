@@ -1,0 +1,102 @@
+import type { Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+
+import type { ElectronApplication, Page } from '@playwright/test';
+
+import { expect, test } from './harness/fixtures';
+import { expectWorkspaceShell } from './harness/settings';
+
+const POST_TITLE = 'Paper boats on the delta';
+const POST_BODY = 'Paper boats drift downstream past the reeds.';
+const FEED_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <title>Body Cloze Feed</title>
+  <link>http://body-cloze.test/</link>
+  <item>
+    <title>${POST_TITLE}</title>
+    <link>http://body-cloze.test/boats</link>
+    <guid>body-cloze-boats</guid>
+    <pubDate>Mon, 07 Dec 2026 08:00:00 GMT</pubDate>
+    <description><![CDATA[<p>${POST_BODY}</p>]]></description>
+  </item>
+</channel></rss>`;
+
+/** Serves one RSS document from the main process, where the Feed fetcher runs. */
+async function installFeedServer(app: ElectronApplication) {
+  return app.evaluate(async (_electron, xml) => {
+    const moduleApi = process.getBuiltinModule('module');
+    const require = moduleApi.createRequire(`${process.cwd()}/package.json`);
+    const http = require('node:http');
+    const server: Server = http.createServer((_request, response) => {
+      response.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8' });
+      response.end(xml);
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    globalThis.__feedBodyClozeServer = server;
+    return (server.address() as AddressInfo).port;
+  }, FEED_XML);
+}
+
+async function removeFeedServer(app: ElectronApplication) {
+  await app.evaluate(async () => {
+    await new Promise<void>((resolve) => globalThis.__feedBodyClozeServer.close(() => resolve()));
+  });
+}
+
+/** Persisted children of the saved post's Topic, read from the main process rather than the renderer. */
+async function savedTopicChildren(page: Page) {
+  return page.evaluate(async (title) => {
+    const snapshot = await window.electronAPI?.invoke('load_workspace_list_snapshot', { includePdfOpenings: false });
+    const nodes = Object.values(snapshot?.nodesById ?? {}) as Array<{
+      anchorLink?: { kind?: string } | null; id: string; parentNodeId: string | null; review: unknown; title: string;
+    }>;
+    const topic = nodes.find(node => node.title === title && !node.parentNodeId);
+    return nodes
+      .filter(node => topic && node.parentNodeId === topic.id)
+      .map(node => ({ kind: node.anchorLink?.kind ?? null, reviewable: node.review !== null }));
+  }, POST_TITLE);
+}
+
+test('a cloze made on a saved Feed post lands under its library Topic without moving the library', async ({ desktopApp, desktopWindow }) => {
+  const port = await installFeedServer(desktopApp);
+  try {
+    await desktopWindow.evaluate(() => window.localStorage.setItem('foliole-app-language', 'en'));
+    await desktopWindow.reload();
+    await expectWorkspaceShell(desktopWindow);
+    const libraryDocument = await desktopWindow.evaluate(() => window.__folioleWorkspaceDebug?.getActiveNodeId() ?? null);
+
+    const ribbon = desktopWindow.getByRole('region', { name: /Left toolbar|左侧工具栏/ });
+    await ribbon.getByRole('button', { name: 'Open Feed' }).click();
+    const feedView = desktopWindow.getByTestId('feed-view');
+    await feedView.getByRole('button', { name: 'Add subscription' }).click();
+    const addPalette = desktopWindow.getByTestId('feed-add-palette');
+    await addPalette.getByRole('textbox', { name: 'Feed or website address' }).fill(`http://127.0.0.1:${port}/feed.xml`);
+    await addPalette.getByRole('switch', { name: 'Allow local network addresses' }).click();
+    await addPalette.getByRole('button', { name: /^Subscribe/ }).click();
+    await feedView.getByText(POST_TITLE).first().click({ timeout: 15_000 });
+
+    const reader = desktopWindow.getByTestId('feed-article-reader');
+    await reader.getByRole('button', { name: 'Save to library' }).click();
+    // The reader switches to the library Topic once the post is saved.
+    await expect(reader.locator('[data-feed-reader-source="topic"]')).toBeVisible({ timeout: 15_000 });
+
+    const body = reader.locator('.cm-content').getByText(POST_BODY);
+    const box = (await body.boundingBox())!;
+    await desktopWindow.mouse.move(box.x + box.width * 0.25, box.y + box.height / 2);
+    await desktopWindow.mouse.down();
+    await desktopWindow.mouse.move(box.x + box.width * 0.55, box.y + box.height / 2, { steps: 8 });
+    await desktopWindow.mouse.up();
+    await desktopWindow.locator('[data-annotation-toolbar="true"]').getByRole('button', { name: 'Cloze' }).click();
+
+    await expect.poll(() => savedTopicChildren(desktopWindow)).toEqual([{ kind: 'cloze', reviewable: true }]);
+    await expect(reader.locator('.cm-md-cloze')).toHaveCount(1);
+    await expect(feedView).toBeVisible();
+    expect(await desktopWindow.evaluate(() => window.__folioleWorkspaceDebug?.getActiveNodeId() ?? null)).toBe(libraryDocument);
+  } finally {
+    await removeFeedServer(desktopApp);
+  }
+});
+
+declare global {
+  var __feedBodyClozeServer: Server;
+}

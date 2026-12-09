@@ -5,6 +5,7 @@ import { VIRTUAL_PUBLISHED_NODE_ID } from '../../features/nodes/model/specialNod
 import { useAppearanceSettings } from '../../features/settings/context/AppearanceSettingsProvider';
 import { definedProps } from '../../shared/lib/definedProps';
 import { subscribeOpenFoliolePublishedTopics } from '../../shared/platform/runtime/foliolePublishedNavigation';
+import { useFeedViewOpen } from '../components/feed/feedViewStore';
 
 import {
   useActiveNodeReadingPositionRestore,
@@ -82,6 +83,7 @@ function useWorkspaceEditorController(
   navigationReadingPosition: ReturnType<typeof useNavigationReadingPosition>
 ) {
   const { selectionToolbarEnabled } = useAppearanceSettings();
+  const feedViewOpen = useFeedViewOpen();
   const nav = useWorkspaceNavigation({
     activeNodeContent: activeNode?.content ?? null,
     activeNodeId: ws.activeNodeId,
@@ -121,6 +123,7 @@ function useWorkspaceEditorController(
     onExitImmersiveMode: () => runtime.setIsImmersiveMode(false),
     onSelectNode: (nodeId) => nav.handleSelectNode(nodeId),
     selectionToolbarEnabled,
+    surfacesSuspended: feedViewOpen,
     updateNodeContent: ws.updateNodeContent,
     ...definedProps({ activeNode })
   });
