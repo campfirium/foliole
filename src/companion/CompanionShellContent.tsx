@@ -151,6 +151,7 @@ function renderRecentContent(props: CompanionShellContentProps) {
         onStartDive={resolveCompanionDiveStarter(props.workspaceSync.state.workspace_snapshot, props.surface.openDiveFlow)}
         selection={props.directorySelection}
         snapshot={props.workspaceSync.state.workspace_snapshot}
+        workspaceSync={props.workspaceSync}
         sortDirection={props.browseSortDirection ?? DEFAULT_FOLDER_LIST_SORT_DIRECTION}
         sortKey={props.browseSortKey ?? DEFAULT_FOLDER_LIST_SORT_KEY}
       />

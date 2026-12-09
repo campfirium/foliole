@@ -24,6 +24,7 @@ import {
 } from './CompanionDirectoryModel';
 import { resolveDirectoryParentSelection } from './CompanionDirectoryParentModel';
 import { useCompanionDirectoryFeed } from './CompanionFeedContent';
+import type { CompanionFeedWorkspaceSync } from './CompanionFeedTopicReader';
 import { ImmersiveReadableArticle } from './CompanionReadableArticleSurface';
 import { CompanionReadingSession } from './CompanionReadingSession';
 import { useCompanionWorkspaceActions } from './CompanionWorkspaceActions';
@@ -40,6 +41,7 @@ interface CompanionDirectoryContentProps {
   onExitArticle(selection: CompanionDirectorySelection): void;
   onSelectNode(nodeId: string): void;
   snapshot: WorkspaceSnapshot | null;
+  workspaceSync?: CompanionFeedWorkspaceSync;
   sortDirection: FolderListSortDirection;
   sortKey: FolderListSortKey;
 }
@@ -164,7 +166,7 @@ function useDirectoryFeed(props: CompanionDirectoryContentProps) {
   return useCompanionDirectoryFeed((nodeId) => {
     props.onChangeSelection({ kind: 'internal', nodeId: props.snapshot?.nodesById[nodeId]?.parentNodeId ?? INBOX_NODE_ID });
     props.onSelectNode(nodeId);
-  });
+  }, props.workspaceSync ?? null);
 }
 
 export function CompanionDirectoryContent(props: CompanionDirectoryContentProps) {

@@ -2,33 +2,25 @@ import { useMemo } from 'react';
 
 import { findNextSequentialReadingTopic } from '../../lib/core/review/sequentialReadingNextTopic';
 import { useTranslation } from '../shared/localization/LocalizationProvider';
-import { canCreateSelectionAnnotation } from '../shared/selectionAnnotationEligibility';
 import { FlowExitHereContext } from '../shared/ui/FlowExitHereContext';
 import { resolveAncestorAnchorLink } from '../store/workspaceNavigation';
 
 import { CompanionBottomReviewBar } from './CompanionBottomReviewBar';
 import { CompanionReadingClozeLayers } from './CompanionFormulaClozeLayer';
 import { CompanionFlowNextTopicFooter, CompanionNextTopicFooter } from './CompanionNextTopicFooter';
+import { resolveNodeMutationProps } from './companionNodeMutationProps';
 import { ImmersiveReadableArticle } from './CompanionReadableArticleSurface';
 import { CompanionReadingSession } from './CompanionReadingSession';
 import { ReviewBreadcrumb } from './CompanionReviewBreadcrumb';
 import { useReviewBreadcrumbItems } from './companionReviewBreadcrumbs';
 import { CompanionReviewLoading } from './CompanionReviewLoading';
 import type { CompanionSearchMatch } from './companionSearchMatch';
-import {
-  createCompanionExistingHighlightDeleteHandler,
-  createCompanionExistingHighlightNoteHandler,
-  createCompanionExistingHighlightRangeHandler,
-  createCompanionSelectionAnnotationHandler
-} from './companionSelectionAnnotationController';
-import { createCompanionTopicContentSaveHandler } from './companionTopicEditingController';
-import { createCompanionTrashRestoreHandler } from './companionTrashController';
 import { resolveCompanionSyncDiscoveryHint } from './companionWorkspaceSyncEndpoint';
 import type { useCompanionArticleSurface } from './useCompanionArticleSurface';
 import { useCompanionReadingNavigation, type CompanionReadingNavigation, type CompanionReadingNavigationControls } from './useCompanionReadingNavigation';
 import type { useCompanionWorkspaceSync } from './useCompanionWorkspaceSync';
 
-import { isAvailableNativeCompanionRuntime, supportsCompanionNodeMutationSurface } from '@/shared/platform/companionWorkspaceRuntimeRepository';
+import { isAvailableNativeCompanionRuntime } from '@/shared/platform/companionWorkspaceRuntimeRepository';
 
 type Surface = ReturnType<typeof useCompanionArticleSurface>;
 type WorkspaceSync = ReturnType<typeof useCompanionWorkspaceSync>;
@@ -56,36 +48,6 @@ function TopicNavigationFooter({ navigation }: { navigation: CompanionReadingNav
     {navigation.next ? <CompanionNextTopicFooter disabled={navigation.disabled} onOpen={navigation.next} /> : null}
     {navigation.error ? <p className="text-sm text-error" role="alert">{t('companion.reading.nextTopicError')}</p> : null}
   </>;
-}
-
-function resolveNodeMutationProps(workspaceSync: WorkspaceSync, activity: Surface['readingActivity'], nodeId: string) {
-  return {
-    ...(supportsCompanionNodeMutationSurface('topic-content-edit') ? {
-      editHistory: { documentId: nodeId, flush: () => activity.flush(),
-        adopt: async (id: string, version: string) => { await activity.refreshDraft?.(id, version); },
-        refresh: () => workspaceSync.refreshAfterMutation(undefined, nodeId) }
-    } : {}),
-    ...(supportsCompanionNodeMutationSurface('existing-highlight-edit') ? {
-      onAdjustExistingHighlightRange: (...args: Parameters<ReturnType<typeof createCompanionExistingHighlightRangeHandler>>) =>
-        activity.run('selection', () => createCompanionExistingHighlightRangeHandler(workspaceSync)(...args)),
-      onAddExistingHighlightNote: (...args: Parameters<ReturnType<typeof createCompanionExistingHighlightNoteHandler>>) =>
-        activity.run('note', () => createCompanionExistingHighlightNoteHandler(workspaceSync)(...args)),
-      onDeleteExistingHighlight: (...args: Parameters<ReturnType<typeof createCompanionExistingHighlightDeleteHandler>>) =>
-        activity.flush('delete').then(() => activity.run('delete', () => createCompanionExistingHighlightDeleteHandler(workspaceSync)(...args)))
-    } : {}),
-    ...(supportsCompanionNodeMutationSurface('selection-annotation') &&
-      canCreateSelectionAnnotation(workspaceSync.state.workspace_snapshot?.nodesById[nodeId]) ? {
-      onCreateSelectionAnnotation: (...args: Parameters<ReturnType<typeof createCompanionSelectionAnnotationHandler>>) =>
-        activity.run('selection', () => createCompanionSelectionAnnotationHandler(workspaceSync)(...args))
-    } : {}),
-    ...(supportsCompanionNodeMutationSurface('trash-restore') ? {
-      onRestoreFromTrash: createCompanionTrashRestoreHandler(workspaceSync)
-    } : {}),
-    ...(supportsCompanionNodeMutationSurface('topic-content-edit') &&
-      ['topic', 'item'].includes(workspaceSync.state.workspace_snapshot?.nodesById[nodeId]?.kind ?? '') ? {
-      onSaveArticleContent: createCompanionTopicContentSaveHandler(workspaceSync)
-    } : {})
-  };
 }
 
 function FlowFooter({ surface }: { surface: Surface }) {

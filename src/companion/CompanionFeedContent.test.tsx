@@ -34,13 +34,22 @@ vi.mock('./CompanionReadableArticleSurface', () => ({
       <h1>{props.readableArticle.title}</h1><p>{props.readableArticle.content}</p>{props.footer}</article>
 }));
 
-function Directory(props: { onSelectNode(nodeId: string): void }) {
-  const directoryFeed = useCompanionDirectoryFeed(props.onSelectNode);
+const topic = vi.hoisted(() => ({ article: null as { nodeId: string; title: string } | null }));
+vi.mock('./CompanionFeedTopicReader', () => ({
+  FeedTopicReader: (props: { article: { nodeId: string }; footer: ReactNode }) =>
+    <article data-testid="feed-topic-reader" data-node-id={props.article.nodeId}>{props.footer}</article>,
+  useFeedTopicArticle: (_sync: unknown, nodeId: string | null) => nodeId && topic.article?.nodeId === nodeId ? topic.article : null
+}));
+const workspaceSync = {} as never;
+
+function Directory(props: { onSelectNode(nodeId: string): void; sync?: boolean }) {
+  const directoryFeed = useCompanionDirectoryFeed(props.onSelectNode, props.sync === false ? null : workspaceSync);
   return <>{directoryFeed.entry}{directoryFeed.page}</>;
 }
 
 beforeEach(() => {
   preview.visible = true;
+  topic.article = null;
   for (const mock of Object.values(feed)) mock.mockReset();
   feed.sources.mockResolvedValue([{ fetcherDeviceName: 'Mac', fetcherGone: false, groupName: 'Tech', id: 'source-1',
     siteUrl: null, title: 'Example', unreadCount: 1 }]);
@@ -114,4 +123,36 @@ it('saves a summary-only post as it is and points to the fetching computer for t
   fireEvent.click(await screen.findByRole('button', { name: 'desktop.feed.save' }));
   await waitFor(() => expect(feed.save).toHaveBeenCalledWith('post-1'));
   expect(await screen.findByText('desktop.feed.fullText.savedSummary')).toBeInTheDocument();
+});
+
+async function openPost() {
+  fireEvent.click(screen.getByTestId('companion-feed-entry'));
+  fireEvent.click(await screen.findByRole('button', { name: /Example/ }));
+  fireEvent.click(await screen.findByTestId('companion-feed-item-post-1'));
+}
+
+it('reads a saved post as its library Topic inside the Feed page and keeps the post actions', async () => {
+  feed.item.mockResolvedValue({ ...post, content: 'Body about rivers', libraryState: 'saved', updatedAt: post.fetchedAt });
+  topic.article = { nodeId: 'feed-topic-post-1', title: 'Rivers' };
+  render(<Directory onSelectNode={vi.fn()} />);
+  await openPost();
+  expect((await screen.findByTestId('feed-topic-reader')).dataset.nodeId).toBe('feed-topic-post-1');
+  expect(screen.getByTestId('companion-feed-actions')).toBeInTheDocument();
+  expect(screen.queryByText('Body about rivers')).not.toBeInTheDocument();
+});
+
+it('shows the post text until its Topic is loaded, and for an unsaved post', async () => {
+  feed.item.mockResolvedValue({ ...post, content: 'Body about rivers', libraryState: 'saved', updatedAt: post.fetchedAt });
+  render(<Directory onSelectNode={vi.fn()} />);
+  await openPost();
+  expect(await screen.findByText('Body about rivers')).toBeInTheDocument();
+  expect(screen.queryByTestId('feed-topic-reader')).not.toBeInTheDocument();
+});
+
+it('keeps the post text when the Feed page has no workspace to read the Topic from', async () => {
+  feed.item.mockResolvedValue({ ...post, content: 'Body about rivers', libraryState: 'saved', updatedAt: post.fetchedAt });
+  topic.article = { nodeId: 'feed-topic-post-1', title: 'Rivers' };
+  render(<Directory onSelectNode={vi.fn()} sync={false} />);
+  await openPost();
+  expect(await screen.findByText('Body about rivers')).toBeInTheDocument();
 });

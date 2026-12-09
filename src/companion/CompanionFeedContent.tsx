@@ -14,6 +14,7 @@ import {
 import { AppButton, AppEmptyState } from '../shared/ui';
 
 import { COMPANION_ANDROID_BACK_EVENT } from './companionAndroidBackEvent';
+import { FeedTopicReader, useFeedTopicArticle, type CompanionFeedWorkspaceSync } from './CompanionFeedTopicReader';
 import { ImmersiveReadableArticle } from './CompanionReadableArticleSurface';
 import { useCompanionFeedItem, useCompanionFeedItems, useCompanionFeedSources } from './useCompanionFeed';
 
@@ -34,11 +35,11 @@ const rowClassName = 'flex min-h-16 w-full min-w-0 items-center gap-2.5 border-b
   + 'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-companion-accent';
 
 /** The directory root's Feed row and the Feed page it opens over the directory. */
-export function useCompanionDirectoryFeed(onSelectNode: (nodeId: string) => void) {
+export function useCompanionDirectoryFeed(onSelectNode: (nodeId: string) => void, workspaceSync: CompanionFeedWorkspaceSync | null = null) {
   const [open, setOpen] = useState(false);
   return {
     entry: <CompanionFeedEntry onOpen={() => setOpen(true)} />,
-    page: open ? <CompanionFeedContent onClose={() => setOpen(false)}
+    page: open ? <CompanionFeedContent onClose={() => setOpen(false)} workspaceSync={workspaceSync}
       onOpenTopic={(nodeId) => { setOpen(false); onSelectNode(nodeId); }} /> : null
   };
 }
@@ -56,7 +57,7 @@ function CompanionFeedEntry(props: { onOpen(): void }) {
  * Feed on the phones: subscriptions, their posts and the reader. Phones receive posts by
  * sync and never fetch, so there is nothing to add or refresh here.
  */
-function CompanionFeedContent(props: { onClose(): void; onOpenTopic(nodeId: string): void }) {
+function CompanionFeedContent(props: { onClose(): void; onOpenTopic(nodeId: string): void; workspaceSync: CompanionFeedWorkspaceSync | null }) {
   const [page, setPage] = useState<FeedPage>({ kind: 'sources' });
   const [revision, setRevision] = useState(0);
   const [list, setList] = useState<FeedListState>(INITIAL_LIST);
@@ -70,7 +71,7 @@ function CompanionFeedContent(props: { onClose(): void; onOpenTopic(nodeId: stri
   useFeedListAndroidBack(page.kind !== 'article', back);
   if (page.kind === 'article') {
     return <FeedArticle itemId={page.itemId} revision={revision} onChanged={changed} onExit={back}
-      onOpenTopic={props.onOpenTopic} />;
+      onOpenTopic={props.onOpenTopic} workspaceSync={props.workspaceSync} />;
   }
   return <FeedPageFrame onBack={back} title={page.kind === 'items' ? page.scope.title : null}>
     {page.kind === 'sources'
@@ -203,10 +204,15 @@ function FeedItemRow(props: { item: FeedItemSummary; onOpen(): void }) {
   </button>;
 }
 
-function FeedArticle(props: { itemId: string; onChanged(): void; onExit(): void; onOpenTopic(nodeId: string): void; revision: number }) {
+function FeedArticle(props: {
+  itemId: string; onChanged(): void; onExit(): void; onOpenTopic(nodeId: string): void; revision: number; workspaceSync: CompanionFeedWorkspaceSync | null;
+}) {
   const t = useTranslation();
   const item = useCompanionFeedItem(props.itemId, props.revision);
   const { itemId, onChanged } = props;
+  // A saved post reads as its library Topic, so its annotations show and can be made here; until that Topic
+  // is loaded the post's own text stays on screen.
+  const topic = useFeedTopicArticle(props.workspaceSync, item?.libraryState === 'saved' ? item.topicNodeId : null);
   // Opening a post reads it, as on the desktop.
   useEffect(() => {
     void setCompanionFeedItemState('read', [itemId], true).then((changed) => { if (changed.length > 0) onChanged(); });
@@ -218,10 +224,14 @@ function FeedArticle(props: { itemId: string; onChanged(): void; onExit(): void;
       </p>
     </FeedPageFrame>;
   }
+  const footer = <FeedArticleActions item={item} onChanged={props.onChanged} onOpenTopic={props.onOpenTopic} />;
+  if (topic && props.workspaceSync) {
+    return <FeedTopicReader key={topic.nodeId} article={topic} footer={footer} onExit={props.onExit} workspaceSync={props.workspaceSync} />;
+  }
   return <ImmersiveReadableArticle key={item.id} onExit={props.onExit} snapshot={null}
     readableArticle={{ content: item.content, hideTitleHeading: false, nodeId: `feed-item:${item.id}`,
       persistedNodeViewState: null, pdfAttachmentId: null, textAnchorDecorations: [], title: item.title }}
-    footer={<FeedArticleActions item={item} onChanged={props.onChanged} onOpenTopic={props.onOpenTopic} />} />;
+    footer={footer} />;
 }
 
 function FeedArticleActions(props: { item: FeedItem; onChanged(): void; onOpenTopic(nodeId: string): void }) {
