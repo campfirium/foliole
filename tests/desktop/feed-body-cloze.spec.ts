@@ -48,12 +48,18 @@ async function savedTopicChildren(page: Page) {
   return page.evaluate(async (title) => {
     const snapshot = await window.electronAPI?.invoke('load_workspace_list_snapshot', { includePdfOpenings: false });
     const nodes = Object.values(snapshot?.nodesById ?? {}) as Array<{
-      anchorLink?: { kind?: string } | null; id: string; parentNodeId: string | null; review: unknown; title: string;
+      anchorLink?: { kind?: string; locator?: { originalText?: string } } | null;
+      id: string; parentNodeId: string | null; review: unknown; title: string;
     }>;
-    const topic = nodes.find(node => node.title === title && !node.parentNodeId);
+    // Saved posts land in the Inbox folder, so the Topic is found by its title, not by sitting at the root.
+    const topic = nodes.find(node => node.title === title && !node.anchorLink);
     return nodes
       .filter(node => topic && node.parentNodeId === topic.id)
-      .map(node => ({ kind: node.anchorLink?.kind ?? null, reviewable: node.review !== null }));
+      .map(node => ({
+        kind: node.anchorLink?.kind ?? null,
+        reviewable: node.review !== null,
+        text: node.anchorLink?.locator?.originalText ?? ''
+      }));
   }, POST_TITLE);
 }
 
@@ -65,20 +71,27 @@ test('a cloze made on a saved Feed post lands under its library Topic without mo
     await expectWorkspaceShell(desktopWindow);
     const libraryDocument = await desktopWindow.evaluate(() => window.__folioleWorkspaceDebug?.getActiveNodeId() ?? null);
 
+    // The test feed is served from 127.0.0.1, which Feed fetches only once local addresses are allowed.
+    await desktopWindow.evaluate(async () => {
+      const current = await window.electronAPI?.invoke('load_feed_fetch_settings');
+      await window.electronAPI?.invoke('save_feed_fetch_settings', { ...current, allowPrivateNetwork: true });
+    });
+
     const ribbon = desktopWindow.getByRole('region', { name: /Left toolbar|左侧工具栏/ });
     await ribbon.getByRole('button', { name: 'Open Feed' }).click();
     const feedView = desktopWindow.getByTestId('feed-view');
     await feedView.getByRole('button', { name: 'Add subscription' }).click();
     const addPalette = desktopWindow.getByTestId('feed-add-palette');
     await addPalette.getByRole('textbox', { name: 'Feed or website address' }).fill(`http://127.0.0.1:${port}/feed.xml`);
-    await addPalette.getByRole('switch', { name: 'Allow local network addresses' }).click();
     await addPalette.getByRole('button', { name: /^Subscribe/ }).click();
     await feedView.getByText(POST_TITLE).first().click({ timeout: 15_000 });
 
     const reader = desktopWindow.getByTestId('feed-article-reader');
     await reader.getByRole('button', { name: 'Save to library' }).click();
+    // The post carries only its RSS summary, so saving first offers to fetch the full text.
+    await desktopWindow.getByRole('button', { name: 'Save summary' }).click();
     // The reader switches to the library Topic once the post is saved.
-    await expect(reader.locator('[data-feed-reader-source="topic"]')).toBeVisible({ timeout: 15_000 });
+    await expect(reader).toHaveAttribute('data-feed-reader-source', 'topic', { timeout: 15_000 });
 
     const body = reader.locator('.cm-content').getByText(POST_BODY);
     const box = (await body.boundingBox())!;
@@ -88,8 +101,13 @@ test('a cloze made on a saved Feed post lands under its library Topic without mo
     await desktopWindow.mouse.up();
     await desktopWindow.locator('[data-annotation-toolbar="true"]').getByRole('button', { name: 'Cloze' }).click();
 
-    await expect.poll(() => savedTopicChildren(desktopWindow)).toEqual([{ kind: 'cloze', reviewable: true }]);
-    await expect(reader.locator('.cm-md-cloze')).toHaveCount(1);
+    await expect.poll(() => savedTopicChildren(desktopWindow)).toEqual([expect.objectContaining({ kind: 'cloze', reviewable: true })]);
+    // The first drag after opening the post selects body text only, not the hidden source lines or the title.
+    const [cloze] = await savedTopicChildren(desktopWindow);
+    expect(cloze!.text.length).toBeGreaterThan(0);
+    expect(POST_BODY).toContain(cloze!.text);
+    // One cloze can be drawn as several marked spans, so the reader only needs to show it.
+    await expect(reader.locator('.cm-md-cloze').first()).toBeVisible();
     await expect(feedView).toBeVisible();
     expect(await desktopWindow.evaluate(() => window.__folioleWorkspaceDebug?.getActiveNodeId() ?? null)).toBe(libraryDocument);
   } finally {

@@ -6,6 +6,7 @@ import {
   type CodeMirrorEditorAdapterOptions,
   type EditorDocumentChangeMeta
 } from './codeMirrorEditorAdapterSupport';
+import { remeasureCodeMirrorAfterMountRefresh } from './codeMirrorMountRemeasure';
 
 export function createCodeMirrorEditorView(args: {
   bodyBudgetExtension?: Extension;
@@ -28,7 +29,7 @@ export function createCodeMirrorEditorView(args: {
   searchDecorationsCompartment: Compartment;
   textAnchorDecorationsCompartment: Compartment;
 }) {
-  return new EditorView({
+  const view = new EditorView({
     parent: args.host,
     state: EditorState.create({
       doc: args.options.initialContent,
@@ -51,4 +52,6 @@ export function createCodeMirrorEditorView(args: {
       })]
     })
   });
+  remeasureCodeMirrorAfterMountRefresh(view);
+  return view;
 }
