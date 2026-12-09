@@ -37,6 +37,7 @@ it('lists every subscription with its status and changes interval and full text 
   renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
   await screen.findByText('Alpha');
   expect(document.querySelector('[data-feed-subscription="b"] [data-feed-status="failing"]')?.textContent).toMatch(/ERR_CONNECTION_REFUSED/);
+  expect(document.querySelector('[data-feed-subscription="b"] [data-feed-failure]')?.getAttribute('data-feed-failure')).toBe('temporary');
   fireEvent.change(screen.getByLabelText('Refresh interval for Alpha'), { target: { value: '60' } });
   await waitFor(() => expect(repository.updateSubscription).toHaveBeenCalledWith('a', { refreshIntervalMinutes: 60 }));
   fireEvent.click(screen.getAllByTestId('feed-auto-full-text')[0]!);
@@ -74,4 +75,16 @@ it('holds OPML import and export and the subscriptions other computers fetch', a
   expect(screen.getByRole('button', { name: /Import OPML/ })).toBeTruthy();
   expect(screen.getByRole('button', { name: /Export OPML/ })).toBeTruthy();
   expect(await screen.findByText('Remote feed')).toBeTruthy();
+});
+
+it('flags a subscription that has failed for days as long term, with the reason', async () => {
+  repository.listSubscriptions.mockResolvedValue([
+    subscription({ failureCount: 8, id: 'dead', lastError: 'HTTP 404', lastSuccessAt: '2026-11-01T00:00:00.000Z', title: 'Dead' }),
+    subscription({ id: 'ok', title: 'Fine' })
+  ]);
+  renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
+  await screen.findByText('Dead');
+  const status = document.querySelector('[data-feed-subscription="dead"] [data-feed-failure]');
+  expect(status?.getAttribute('data-feed-failure')).toBe('longTerm');
+  expect(status?.textContent).toMatch(/address may be dead.*Reason: HTTP 404/);
 });

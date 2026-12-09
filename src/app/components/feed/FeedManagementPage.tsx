@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import { classifyFeedFailure, isEveryFeedFailing } from '../../../../lib/core/feed/feedFailure';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import type { FeedBufferSettingsView } from '../../../../lib/platform/nativeFeedContract';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
@@ -39,6 +40,8 @@ export function FeedManagementPage({ onClose }: { onClose: () => void }) {
   const bufferView = useFeedBufferView();
   const [menu, setMenu] = useState<FeedTreeMenuState | null>(null);
   const [editing, setEditing] = useState<FeedSubscription | null>(null);
+  const everyFeedFailing = isEveryFeedFailing(subscriptions);
+  const now = Date.now();
   const groupNames = useMemo(() => groupFeedSubscriptions(subscriptions).groups.map((group) => group.name), [subscriptions]);
   return (
     <div className="app-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto" data-testid="feed-management">
@@ -56,6 +59,7 @@ export function FeedManagementPage({ onClose }: { onClose: () => void }) {
           <FeedSubscriptionRow
             bufferView={bufferView}
             defaultInterval={settings.value?.intervalMinutes ?? null}
+            failure={classifyFeedFailure(subscription, { everyFeedFailing, now })}
             key={subscription.id}
             onOpenMenu={(event, target) => {
               event.preventDefault();

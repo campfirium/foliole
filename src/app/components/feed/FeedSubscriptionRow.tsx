@@ -1,6 +1,7 @@
 import { MoreHorizontal } from 'lucide-react';
 import { type MouseEvent as ReactMouseEvent } from 'react';
 
+import type { FeedFailureKind } from '../../../../lib/core/feed/feedFailure';
 import { FEED_REFRESH_INTERVAL_CHOICES } from '../../../../lib/core/feed/feedSchedule';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import type { FeedBufferSettingsView } from '../../../../lib/platform/nativeFeedContract';
@@ -15,7 +16,11 @@ import { feedBufferCannotFetch, feedSubscriptionStatus, formatFeedInterval } fro
 import { patchSubscription, useFeedSubscriptionActions } from './feedSubscriptionActions';
 
 /** Address, fetch status and the notes that only some subscriptions carry. */
-export function FeedSubscriptionDescription({ bufferView, subscription }: { bufferView: FeedBufferSettingsView | null; subscription: FeedSubscription }) {
+export function FeedSubscriptionDescription({ bufferView, failure = null, subscription }: {
+  bufferView: FeedBufferSettingsView | null;
+  failure?: FeedFailureKind | null;
+  subscription: FeedSubscription;
+}) {
   const { locale, t } = useLocalization();
   const status = feedSubscriptionStatus(subscription);
   const bufferEnabled = bufferView?.enabled === true;
@@ -23,7 +28,15 @@ export function FeedSubscriptionDescription({ bufferView, subscription }: { buff
     <>
       <span className="block truncate">{[subscription.groupName, subscription.feedUrl].filter(Boolean).join(' · ')}</span>
       {status.kind === 'failing' ? (
-        <span className="block text-destructive" data-feed-status="failing">{t('desktop.feed.sourceFailing', { message: status.message })}</span>
+        <span
+          className={failure === 'longTerm' ? 'block text-destructive' : 'block'}
+          data-feed-failure={failure ?? 'temporary'}
+          data-feed-status="failing"
+        >
+          {failure === 'longTerm' ? t('desktop.feed.failure.longTerm') : t('desktop.feed.failure.temporary')}
+          {' '}
+          {t('desktop.feed.failure.detail', { message: status.message })}
+        </span>
       ) : (
         <span className="block">{status.lastSuccessAt ? t('desktop.feed.lastFetched', { date: formatFeedDate(status.lastSuccessAt, locale) }) : t('desktop.feed.neverFetched')}</span>
       )}
@@ -56,9 +69,10 @@ function FeedBufferCannotFetchNote({ subscription }: { subscription: FeedSubscri
 }
 
 /** One subscription on the management page: status, last fetch, refresh interval, full-text switch and the shared row menu (⋯ or right-click). */
-export function FeedSubscriptionRow({ bufferView, defaultInterval, onOpenMenu, subscription }: {
+export function FeedSubscriptionRow({ bufferView, defaultInterval, failure, onOpenMenu, subscription }: {
   bufferView: FeedBufferSettingsView | null;
   defaultInterval: number | null;
+  failure: FeedFailureKind | null;
   onOpenMenu: (event: ReactMouseEvent<HTMLElement>, subscription: FeedSubscription) => void;
   subscription: FeedSubscription;
 }) {
@@ -69,7 +83,7 @@ export function FeedSubscriptionRow({ bufferView, defaultInterval, onOpenMenu, s
       <SettingsRow
         controlLayout="inline"
         data-feed-subscription={subscription.id}
-        description={<FeedSubscriptionDescription bufferView={bufferView} subscription={subscription} />}
+        description={<FeedSubscriptionDescription bufferView={bufferView} failure={failure} subscription={subscription} />}
         title={subscription.title}
       >
         <div className="flex shrink-0 items-center gap-1">

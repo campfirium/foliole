@@ -1,6 +1,7 @@
 import { AlertCircle } from 'lucide-react';
 import { type MouseEvent as ReactMouseEvent, useMemo, useRef, useState } from 'react';
 
+import { classifyFeedFailure, isEveryFeedFailing } from '../../../../lib/core/feed/feedFailure';
 import type { FeedRemoteSource } from '../../../../lib/core/feed/feedRemoteSources';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import { getNodeListRowSpacing } from '../../../features/nodes/components/nodeListRowSpacingSettings';
@@ -158,6 +159,9 @@ function useFeedTreeRows(args: {
   const { t } = useLocalization();
   const counts = useFeedUnreadCounts();
   const rowSpacing = getNodeListRowSpacing();
+  // Only a feed that has failed for days gets the warning icon; a hiccup stays quiet and is explained on the management page.
+  const everyFeedFailing = isEveryFeedFailing(model.subscriptions);
+  const now = Date.now();
   const unreadOnly = model.filter === 'unread';
   const visibleSubscriptions = useMemo(
     () => (unreadOnly ? model.subscriptions.filter((source) => (counts[source.id] ?? 0) > 0 || source.id === model.sourceId) : model.subscriptions),
@@ -173,7 +177,7 @@ function useFeedTreeRows(args: {
     label: source.title,
     onContextMenu: (event) => openMenu(event, { kind: 'source', subscription: source }),
     onSelect: () => selectSource(source.id),
-    problem: source.lastError ? t('desktop.feed.sourceFailing', { message: source.lastError })
+    problem: classifyFeedFailure(source, { everyFeedFailing, now }) === 'longTerm' ? t('desktop.feed.failure.longTermShort')
       : source.autoFullTextPaused ? t('desktop.feed.fullText.pausedShort') : source.gap ? feedGapShortText(t, source.gap) : null
   });
   const sectionRows = buildSubscriptionSectionRows({ collapsedGroups, counts, groups, model, onToggleGroup, openMenu, row, selectGroup, sourceRow, t, ungrouped });
