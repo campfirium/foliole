@@ -27,12 +27,13 @@ import { errorMessage } from './feedArticleActions';
 import { formatFeedDate } from './FeedArticleReader';
 import { FeedBufferSection, useFeedBuffer } from './FeedBufferSection';
 import { FeedGapAdvice, FeedGapNote } from './FeedGapNote';
+import { FeedListDensityRow } from './FeedListDensityRow';
 import { feedBufferCannotFetch, feedSubscriptionStatus, formatFeedInterval } from './feedManagementModel';
 import { FeedOpmlSection } from './FeedOpmlSection';
-import { patchSubscription, useFeedSubscriptionActions } from './feedSubscriptionActions';
-import { feedFetcherLabel } from './FeedSubscriptionColumn';
 import { setFeedRailUnreadDot, useFeedRailUnreadDot } from './feedRailUnreadDot';
 import { FeedReadingPaddingRow } from './FeedReadingPaddingRow';
+import { patchSubscription, useFeedSubscriptionActions } from './feedSubscriptionActions';
+import { feedFetcherLabel } from './FeedSubscriptionColumn';
 import { notifyFeedDataChanged } from './feedViewStore';
 import { useFeedRemoteSources, useFeedSubscriptions } from './useFeedViewModel';
 
@@ -150,6 +151,7 @@ function FeedDisplaySettingsSection() {
   return (
     <SettingsSection title={t('desktop.feed.display.title')}>
       <FeedReadingPaddingRow />
+      <FeedListDensityRow />
       <SettingsRow controlLayout="inline" description={t('desktop.feed.display.railDotDescription')} title={t('desktop.feed.display.railDot')}>
         <AppSwitch aria-label={t('desktop.feed.display.railDot')} checked={railDot} onCheckedChange={setFeedRailUnreadDot} />
       </SettingsRow>

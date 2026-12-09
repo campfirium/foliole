@@ -202,6 +202,7 @@ const RENDERER_PREFERENCE_APP_SETTING_NAMES = [
   'experimentalFeatures',
   'feedbackRememberedContact',
   'feedRailUnreadDot',
+  'feedListDensity',
   'feedReadingInlinePadding'
 ] as const satisfies readonly AppSettingsStorageName[];
 const DESKTOP_RUNTIME_APP_SETTING_NAMES = [

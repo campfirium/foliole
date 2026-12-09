@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 
 import { FeedLibrarySaveError } from '../../lib/core/feed/feedLibrarySave';
 import type { FeedItem, FeedItemFilter, FeedItemSummary } from '../../lib/core/feed/feedStore';
-import { useLocalization, useTranslation } from '../shared/localization/LocalizationProvider';
+import { useTranslation } from '../shared/localization/LocalizationProvider';
 import type { TranslationKey } from '../shared/localization/translations';
 import {
   markAllCompanionFeedItemsRead,
@@ -14,6 +14,7 @@ import {
 import { AppButton, AppEmptyState } from '../shared/ui';
 
 import { COMPANION_ANDROID_BACK_EVENT } from './companionAndroidBackEvent';
+import { FeedItemGroups } from './CompanionFeedItemGroups';
 import { FeedTopicReader, useFeedTopicArticle, type CompanionFeedWorkspaceSync } from './CompanionFeedTopicReader';
 import { UnsavedFeedReader } from './CompanionFeedUnsavedReader';
 import { useCompanionFeedItem, useCompanionFeedItems, useCompanionFeedSources } from './useCompanionFeed';
@@ -182,18 +183,17 @@ function FeedItems(props: {
     </AppButton> : null}
     {items && items.length === 0 ? <AppEmptyState className="min-h-[40vh] px-4 text-companion-text-secondary" description=""
       surface="floating" title={t('desktop.feed.empty')} /> : null}
-    <ul>{items?.map((item) => <li key={item.id}>
-      <FeedItemRow item={item} onOpen={() => props.onOpen(item.id)} />
-    </li>)}</ul>
+    <FeedItemGroups items={items ?? []} renderRow={(item) => <FeedItemRow item={item} onOpen={() => props.onOpen(item.id)} />} />
   </>;
 }
 
 function FeedItemRow(props: { item: FeedItemSummary; onOpen(): void }) {
-  const { locale } = useLocalization();
-  const date = props.item.publishedAt ?? props.item.fetchedAt;
-  const meta = [props.item.siteName, date ? new Date(date).toLocaleDateString(locale) : null].filter(Boolean).join(' · ');
+  const meta = props.item.siteName;
   return <button type="button" className={`${rowClassName} items-start`} data-testid={`companion-feed-item-${props.item.id}`}
     onClick={props.onOpen}>
+    {/* The dot's slot is always reserved, so a post turning read or unread moves nothing. */}
+    <span aria-hidden="true" data-testid={props.item.isRead ? undefined : 'companion-feed-unread-dot'}
+      className={`mt-[7px] size-1.5 shrink-0 rounded-full ${props.item.isRead ? 'bg-transparent' : 'bg-companion-accent'}`} />
     <span className="min-w-0 flex-1">
       <span className={`line-clamp-2 text-[15.5px] leading-5 ${props.item.isRead ? 'font-normal text-companion-text-secondary' : 'font-medium text-foreground/90'}`}>
         {props.item.title}

@@ -1,19 +1,17 @@
 import { Bookmark } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
+import { type FeedListGroup, feedGroupHeading, groupFeedItemsByDay } from '../../../../lib/core/feed/feedListGroups';
 import type { FeedItemSummary } from '../../../../lib/core/feed/feedStore';
 import { buildRemoteImageRenderUrl } from '../../../../lib/platform/remoteImageProtocolUrl';
 import { projectMarkdownDisplayText } from '../../../features/nodes/model/nodeListLabelProjection';
-import { useLocalization } from '../../../shared/localization/LocalizationProvider';
+import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
 
+import { type FeedListDensity, useFeedListDensity } from './feedListDensity';
 import { useRevealActiveRowOnOpen } from './feedViewSession';
 
-/** Compact date label for the Feed post list: M-D in the current year, YYYY-MM-DD otherwise. */
-export function feedListDateLabel(item: Pick<FeedItemSummary, 'fetchedAt' | 'publishedAt'>) {
-  const date = new Date(item.publishedAt ?? item.fetchedAt);
-  if (Number.isNaN(date.getTime())) return '';
-  const iso = date.toISOString().slice(0, 10);
-  return date.getUTCFullYear() === new Date().getUTCFullYear() ? iso.slice(5) : iso;
+function feedGroupLabel(group: Pick<FeedListGroup<never>, 'date' | 'kind'>, locale: string, t: Translate) {
+  return feedGroupHeading(group, locale, { today: t('desktop.feed.group.today'), yesterday: t('desktop.feed.group.yesterday') });
 }
 
 function FeedPostThumbnail({ imageUrl }: { imageUrl: string | null }) {
@@ -37,15 +35,21 @@ const POST_TITLE_CLASS_NAME = '[font-size:calc(var(--navigation-title-font-size)
 const POST_SUMMARY_CLASS_NAME = '[font-size:calc(var(--navigation-title-font-size)-1px)] leading-[1.52]';
 const POST_META_CLASS_NAME = '[font-size:var(--navigation-meta-font-size)] [line-height:var(--navigation-meta-line-height)]';
 
-function FeedPostRow({ active, item, onSelect, showSource }: {
+function FeedPostRow({ active, density, item, onSelect, showSource }: {
   active: boolean;
+  density: FeedListDensity;
   item: FeedItemSummary;
   onSelect: (itemId: string) => void;
   showSource: boolean;
 }) {
+  const compact = density === 'compact';
   const summary = item.summary ? projectMarkdownDisplayText(item.summary).trim() : '';
-  const dateLabel = feedListDateLabel(item);
   const unread = !item.isRead;
+  const showSourceName = showSource && Boolean(item.siteName);
+  const saved = item.libraryState === 'saved';
+  const clamp = compact ? 'line-clamp-1' : 'line-clamp-2';
+  // The unread dot sits in a gutter every row reserves, so a post turning read or unread moves nothing.
+  const dotTop = compact ? 'top-[calc(0.5rem+(var(--navigation-title-font-size)+1px)*0.71-3px)]' : 'top-[calc(0.75rem+(var(--navigation-title-font-size)+1px)*0.71-3px)]';
   return (
     <li
       className="relative list-none [&+li]:before:pointer-events-none [&+li]:before:absolute [&+li]:before:inset-x-3 [&+li]:before:top-0 [&+li]:before:h-px [&+li]:before:bg-[var(--app-divider-subtle)] [&[data-active=true]]:before:opacity-0 [&[data-active=true]+li]:before:opacity-0 hover:before:opacity-0 hover:[&+li]:before:opacity-0"
@@ -54,28 +58,31 @@ function FeedPostRow({ active, item, onSelect, showSource }: {
     >
       <button
         aria-current={active ? 'true' : undefined}
-        className={`flex w-full items-start gap-2.5 rounded-[7px] px-3 py-3 text-left transition-colors ${
+        className={`relative flex w-full items-start gap-2.5 rounded-[7px] pl-[18px] pr-3 text-left transition-colors focus-visible:outline-none focus-visible:[box-shadow:inset_0_0_0_1.5px_var(--role-accent)] ${compact ? 'py-2' : 'py-3'} ${
           active ? 'bg-[rgb(var(--role-ink-rgb)/0.08)]' : 'hover:bg-[var(--app-control-bg-hover-color)]'
         }`}
         data-testid={`feed-post-row-${item.id}`}
         onClick={() => onSelect(item.id)}
         type="button"
       >
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <span className={`line-clamp-2 font-medium ${POST_TITLE_CLASS_NAME} ${unread || active ? 'text-foreground' : 'text-foreground/75'}`}>
+        {unread ? (
+          <span aria-hidden="true" className={`absolute left-[7px] size-1.5 rounded-full bg-[var(--role-accent)] ${dotTop}`} data-testid="feed-unread-dot" />
+        ) : null}
+        <div className={`flex min-w-0 flex-1 flex-col ${compact ? 'gap-0.5' : 'gap-1.5'}`}>
+          <span className={`${clamp} font-medium ${POST_TITLE_CLASS_NAME} ${unread || active ? 'text-foreground' : 'text-foreground/65'}`}>
             {item.title}
           </span>
-          {summary ? <span className={`line-clamp-2 text-foreground/60 ${POST_SUMMARY_CLASS_NAME}`}>{summary}</span> : null}
-          <div className={`flex items-center gap-1.5 text-foreground/48 ${POST_META_CLASS_NAME}`}>
-            {unread ? <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[var(--role-accent)]" data-testid="feed-unread-dot" /> : null}
-            {showSource && item.siteName ? <span className="min-w-0 truncate">{item.siteName}</span> : null}
-            {item.libraryState === 'saved' ? (
-              <Bookmark aria-hidden="true" className="shrink-0 fill-current text-[var(--role-accent)]" size={12} strokeWidth={1.8} />
-            ) : null}
-            {dateLabel ? <span className="ml-auto shrink-0 tabular-nums">{dateLabel}</span> : null}
-          </div>
+          {summary ? <span className={`${clamp} ${POST_SUMMARY_CLASS_NAME} ${unread || active ? 'text-foreground/60' : 'text-foreground/45'}`}>{summary}</span> : null}
+          {showSourceName || saved ? (
+            <div className={`flex items-center gap-1.5 text-foreground/48 ${POST_META_CLASS_NAME}`}>
+              {showSourceName ? <span className="min-w-0 truncate">{item.siteName}</span> : null}
+              {saved ? (
+                <Bookmark aria-hidden="true" className="shrink-0 fill-current text-[var(--role-accent)]" size={12} strokeWidth={1.8} />
+              ) : null}
+            </div>
+          ) : null}
         </div>
-        <FeedPostThumbnail imageUrl={item.imageUrl} />
+        {compact ? null : <FeedPostThumbnail imageUrl={item.imageUrl} />}
       </button>
     </li>
   );
@@ -88,15 +95,31 @@ export function FeedItemList({ activeId, items, onSelect, showSource = true }: {
   onSelect: (itemId: string) => void;
   showSource?: boolean;
 }) {
-  const { t } = useLocalization();
+  const { locale, t } = useLocalization();
+  const density = useFeedListDensity();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const groups = useMemo(() => groupFeedItemsByDay(items), [items]);
   useRevealActiveRowOnOpen(scrollRef, activeId, items.length);
   return (
     <div className="app-scrollbar workspace-region-main-topic flex min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-1.5 pb-4 pt-0.5" data-testid="feed-item-list" ref={scrollRef}>
       <section aria-label={t('desktop.feed.title')} className="flex w-full flex-1 flex-col">
         <ul className="m-0 p-0">
-          {items.map((item) => (
-            <FeedPostRow active={item.id === activeId} item={item} key={item.id} onSelect={onSelect} showSource={showSource} />
+          {groups.map((group, index) => (
+            <li className="list-none" key={`${group.dayKey}-${index}`}>
+              <div
+                aria-level={3}
+                className={`px-3 pb-1 font-medium tabular-nums text-foreground/48 ${POST_META_CLASS_NAME} ${index === 0 ? 'pt-1.5' : 'pt-3.5'}`}
+                data-testid="feed-day-heading"
+                role="heading"
+              >
+                {feedGroupLabel(group, locale, t)}
+              </div>
+              <ul className="m-0 p-0">
+                {group.items.map((item) => (
+                  <FeedPostRow active={item.id === activeId} density={density} item={item} key={item.id} onSelect={onSelect} showSource={showSource} />
+                ))}
+              </ul>
+            </li>
           ))}
         </ul>
         {items.length === 0 ? <p className="px-3 pt-4 text-ui-md text-foreground/50" role="status">{t('desktop.feed.empty')}</p> : null}
