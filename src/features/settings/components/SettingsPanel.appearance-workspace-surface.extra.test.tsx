@@ -91,7 +91,7 @@ it('applies auto palette options before writing into the free palette slots', { 
   fireEvent.click(screen.getByRole('button', { name: 'Automatic workspace seed color' }));
   fireEvent.click(screen.getByRole('button', { name: 'Use automatic seed Olive' }));
   fireEvent.click(screen.getByLabelText('Use neutral document surface'));
-  fireEvent.click(screen.getByLabelText('Folder and topic share tone'));
+  fireEvent.click(screen.getByLabelText('Shared sidebar tone'));
 
   await waitFor(() => {
     const palette = JSON.parse(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.workspaceSurfacePalette) ?? '[]');

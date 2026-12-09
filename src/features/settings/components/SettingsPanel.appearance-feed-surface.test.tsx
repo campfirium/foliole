@@ -32,7 +32,7 @@ it('switches between Library and Feed surface targets with a 2-row Feed grid, fo
   );
 
   fireEvent.click(screen.getByRole('button', { name: 'Appearance' }));
-  expect(screen.getByRole('radio', { name: 'Library' })).toHaveAttribute('aria-checked', 'true');
+  expect(screen.getByRole('radio', { name: 'Main' })).toHaveAttribute('aria-checked', 'true');
   expect(screen.getByRole('button', { name: 'Bottom document' })).toBeInTheDocument();
 
   // Switch to Feed target: shows 2-row Feed grid without footer row and defaults to following main.
@@ -42,7 +42,7 @@ it('switches between Library and Feed surface targets with a 2-row Feed grid, fo
   expect(screen.getByRole('button', { name: 'Main subscriptions' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Main posts' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Main post' })).toBeInTheDocument();
-  const followSwitch = screen.getByRole('switch', { name: 'Follow library workspace' });
+  const followSwitch = screen.getByRole('switch', { name: 'Follow main workspace' });
   expect(followSwitch).toHaveAttribute('aria-checked', 'true');
 
   // Selecting a random palette under Feed enables independent Feed surface without mutating Library storage.

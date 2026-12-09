@@ -25,7 +25,6 @@ import { WorkspaceSurfaceFreePalette } from './WorkspaceSurfaceFreePalette';
 import { WorkspaceSurfaceGrid } from './WorkspaceSurfaceGrid';
 import { WorkspaceSurfacePaletteEditor } from './WorkspaceSurfacePaletteEditor';
 import { WorkspaceSurfaceTargetBar } from './WorkspaceSurfaceTargetBar';
-import { WorkspaceSurfaceToneSlider } from './WorkspaceSurfaceToneSlider';
 
 export function WorkspaceSurfaceColorSection(props: {
   onEnterPreview: (target?: WorkspaceSurfaceTarget) => void;
@@ -112,45 +111,41 @@ function WorkspaceSurfaceSectionContent(props: {
 }) {
   const { surface } = props.editor;
   return (
-    <div className="space-y-4 px-5 py-5" ref={props.editor.editorHostRef}>
-      <WorkspaceSurfaceTargetBar
-        isFollowingMain={surface.isFollowingMain}
-        onChangeFollowMain={(follow) => surface.setCustomEnabled(!follow)}
-        onChangeTarget={props.onChangeTarget}
-        target={props.editor.editingTarget}
-      />
-      <div className={`relative grid gap-5 ${SETTINGS_SURFACE_SIDEBAR_GRID_CLASS_NAME}`}>
-        <div className="space-y-3">
-          <WorkspaceSurfaceGrid
-            appearance={{
-              workspaceSurfaceAssignments: surface.assignments,
-              workspaceSurfacePalette: surface.palette
-            }}
-            isPainting={props.painting.isPainting}
-            onPaintStart={(event, regionId) => {
-              event.preventDefault();
-              props.paintRegion(regionId);
-              props.painting.setIsPainting(true);
-            }}
-            paintRegion={props.paintRegion}
-            target={props.editor.editingTarget}
-          />
-          <WorkspaceSurfaceToneSlider
-            onChange={(value) => {
-              if (props.editor.generatedMode === 'automatic') {
-                props.editor.setGeneratedMode('manual');
-              }
-              surface.setToneShift(value);
-            }}
-            value={surface.toneShift}
-          />
-        </div>
-        <WorkspaceSurfaceSideRail editor={props.editor} />
-        <div className="xl:col-span-2">
-          <WorkspaceSurfaceModes editor={props.editor} />
-        </div>
-        <WorkspaceSurfacePaletteEditorHost editor={props.editor} />
+    <div className={`relative grid gap-5 px-5 py-5 ${SETTINGS_SURFACE_SIDEBAR_GRID_CLASS_NAME}`} ref={props.editor.editorHostRef}>
+      <div className="space-y-3">
+        <WorkspaceSurfaceTargetBar
+          isFollowingMain={surface.isFollowingMain}
+          onChangeFollowMain={(follow) => surface.setCustomEnabled(!follow)}
+          onChangeTarget={props.onChangeTarget}
+          onChangeToneShift={(value) => {
+            if (props.editor.generatedMode === 'automatic') {
+              props.editor.setGeneratedMode('manual');
+            }
+            surface.setToneShift(value);
+          }}
+          target={props.editor.editingTarget}
+          toneShift={surface.toneShift}
+        />
+        <WorkspaceSurfaceGrid
+          appearance={{
+            workspaceSurfaceAssignments: surface.assignments,
+            workspaceSurfacePalette: surface.palette
+          }}
+          isPainting={props.painting.isPainting}
+          onPaintStart={(event, regionId) => {
+            event.preventDefault();
+            props.paintRegion(regionId);
+            props.painting.setIsPainting(true);
+          }}
+          paintRegion={props.paintRegion}
+          target={props.editor.editingTarget}
+        />
       </div>
+      <WorkspaceSurfaceSideRail editor={props.editor} />
+      <div className="xl:col-span-2">
+        <WorkspaceSurfaceModes editor={props.editor} />
+      </div>
+      <WorkspaceSurfacePaletteEditorHost editor={props.editor} />
     </div>
   );
 }

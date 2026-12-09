@@ -262,7 +262,7 @@ it('restores workspace surface generator preferences and active mode from storag
 
   await waitFor(() => {
     expect(screen.getByLabelText('Use neutral document surface')).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByLabelText('Folder and topic share tone')).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByLabelText('Shared sidebar tone')).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByLabelText('Automatic workspace seed hex')).toHaveValue('#8a962f');
   });
 });
