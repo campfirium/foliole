@@ -171,6 +171,7 @@ export {
 
 export {
   countFeedItems,
+  countFeedItemsBySource,
   countUnreadFeedItems,
   type FeedItemListQuery,
   type FeedSearchCandidate,

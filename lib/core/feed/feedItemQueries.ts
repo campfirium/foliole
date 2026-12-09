@@ -182,6 +182,12 @@ export const FEED_UNREAD_COUNTS_SQL = `SELECT i.source_id AS source_id, COUNT(*)
     LEFT JOIN feed.feed_item_state s ON s.item_id = i.id
     WHERE ${FEED_ITEM_FILTER_SQL.unread} GROUP BY i.source_id`;
 
+/** All posts per subscription, read or not. */
+export function countFeedItemsBySource(sqlite: DatabaseMigrationTarget) {
+  const rows = sqlite.prepare('SELECT source_id AS source_id, COUNT(*) AS count FROM feed.feed_items GROUP BY source_id').all() as { count: number; source_id: string }[];
+  return Object.fromEntries(rows.map((row) => [row.source_id, row.count])) as Record<string, number>;
+}
+
 export function countUnreadFeedItems(sqlite: DatabaseMigrationTarget) {
   const rows = sqlite.prepare(FEED_UNREAD_COUNTS_SQL).all() as { count: number; source_id: string }[];
   return Object.fromEntries(rows.map((row) => [row.source_id, row.count])) as Record<string, number>;

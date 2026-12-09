@@ -27,6 +27,19 @@ export function formatFeedInterval(t: Translate, minutes: number) {
   return t('desktop.feed.interval.minutes', { count: minutes });
 }
 
+/** "3 minutes ago", "yesterday"…; empty when the time is missing. */
+export function formatFeedRelativeTime(value: string | null, locale: string, now: number) {
+  const at = value ? Date.parse(value) : Number.NaN;
+  if (Number.isNaN(at)) return '';
+  const seconds = Math.round((at - now) / 1000);
+  const units: [Intl.RelativeTimeFormatUnit, number][] = [['day', 86400], ['hour', 3600], ['minute', 60]];
+  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  for (const [unit, size] of units) {
+    if (Math.abs(seconds) >= size) return format.format(Math.round(seconds / size), unit);
+  }
+  return format.format(0, 'second');
+}
+
 /** Whole days a gap spans, when both ends are dated; at least one. */
 export function feedGapDays(gap: FeedGapNotice) {
   if (!gap.gapFrom || !gap.gapTo) return null;

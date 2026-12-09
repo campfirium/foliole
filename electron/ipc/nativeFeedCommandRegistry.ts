@@ -6,6 +6,7 @@ export const NATIVE_FEED_COMMAND_REGISTRY = [
   { command: NATIVE_COMMANDS.requestFeedHandoff, route: 'storage', capability: 'dataMutation' },
   { command: NATIVE_COMMANDS.listFeedItems, route: 'storage', capability: 'read' },
   { command: NATIVE_COMMANDS.getFeedItem, route: 'storage', capability: 'read' },
+  { command: NATIVE_COMMANDS.countFeedItemsBySource, route: 'storage', capability: 'read' },
   { command: NATIVE_COMMANDS.countUnreadFeedItems, route: 'storage', capability: 'read' },
   { command: NATIVE_COMMANDS.setFeedItemState, route: 'storage', capability: 'dataMutation' },
   { command: NATIVE_COMMANDS.saveFeedItemProgress, route: 'storage', capability: 'dataMutation' },

@@ -21,6 +21,7 @@ function createRuntimeFeedRepository(invoke: Invoke) {
     listRemoteSources: () => invoke(NATIVE_COMMANDS.listFeedRemoteSources),
     requestHandoff: (sourceId: string) => invoke(NATIVE_COMMANDS.requestFeedHandoff, { sourceId }),
     listItems: (query: FeedItemListArgs = {}) => invoke(NATIVE_COMMANDS.listFeedItems, query),
+    countItems: () => invoke(NATIVE_COMMANDS.countFeedItemsBySource),
     countUnread: () => invoke(NATIVE_COMMANDS.countUnreadFeedItems),
     setState: (field: 'read' | 'ignored', itemIds: string[], value: boolean) =>
       invoke(NATIVE_COMMANDS.setFeedItemState, { field, itemIds, value }),

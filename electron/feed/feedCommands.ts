@@ -1,5 +1,6 @@
 import { saveFeedItemProgress } from '../../lib/core/feed/feedItemProgress.js';
 import {
+  countFeedItemsBySource,
   countUnreadFeedItems,
   type FeedItemFilter,
   type FeedItemListQuery,
@@ -25,6 +26,7 @@ import {
 
 const FEED_COMMANDS = new Set<string>([
   NATIVE_COMMANDS.addFeedSubscription,
+  NATIVE_COMMANDS.countFeedItemsBySource,
   NATIVE_COMMANDS.countUnreadFeedItems,
   NATIVE_COMMANDS.fetchFeedItemFullText,
   NATIVE_COMMANDS.getFeedItem,
@@ -62,6 +64,8 @@ export function handleFeedCommand(command: string, args: Record<string, unknown>
       return listFeedSubscriptions(openFeedDatabase());
     case NATIVE_COMMANDS.listFeedItems:
       return listFeedItems(openFeedDatabase(), parseListQuery(args));
+    case NATIVE_COMMANDS.countFeedItemsBySource:
+      return countFeedItemsBySource(openFeedDatabase());
     case NATIVE_COMMANDS.countUnreadFeedItems:
       return countUnreadFeedItems(openFeedDatabase());
     case NATIVE_COMMANDS.getFeedItem:

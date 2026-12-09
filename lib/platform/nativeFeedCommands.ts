@@ -4,6 +4,7 @@ export const NATIVE_FEED_COMMANDS = {
   requestFeedHandoff: 'request_feed_handoff',
   listFeedItems: 'list_feed_items',
   getFeedItem: 'get_feed_item',
+  countFeedItemsBySource: 'count_feed_items_by_source',
   countUnreadFeedItems: 'count_unread_feed_items',
   setFeedItemState: 'set_feed_item_state',
   saveFeedItemProgress: 'save_feed_item_progress',

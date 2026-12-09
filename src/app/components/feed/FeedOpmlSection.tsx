@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { type ReactNode, type RefObject, useRef, useState } from 'react';
 
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import { parseOpml } from '../../../../lib/core/feed/opml';
@@ -60,37 +60,14 @@ function useOpmlImport(subscriptions: FeedSubscription[]) {
   return { exportFile, readFile, runImport, setState, state };
 }
 
-/** OPML import (preview, choose, import five at a time, report failures) and export. */
-export function FeedOpmlSection({ subscriptions }: { subscriptions: FeedSubscription[] }) {
+/** OPML import (preview, choose, import five at a time, report failures) and export. With `leading`, a heading-less toolbar for the management page. */
+export function FeedOpmlSection({ leading, subscriptions }: { leading?: ReactNode; subscriptions: FeedSubscription[] }) {
   const { t } = useLocalization();
   const fileRef = useRef<HTMLInputElement>(null);
   const { exportFile, readFile, runImport, setState, state } = useOpmlImport(subscriptions);
-
-  return (
-    <SettingsSection description={t('desktop.feed.opml.description')} title={t('desktop.feed.opml.title')}>
-      <SettingsRow controlLayout="inline">
-        <div className="flex flex-wrap gap-2">
-          <AppButton disabled={state.kind === 'importing'} onClick={() => fileRef.current?.click()} variant="default">
-            {t('desktop.feed.opml.import')}
-          </AppButton>
-          <AppButton disabled={subscriptions.length === 0} onClick={() => void exportFile()} variant="default">
-            {t('desktop.feed.opml.export')}
-          </AppButton>
-          <input
-            accept=".opml,.xml,text/x-opml,text/xml,application/xml"
-            aria-label={t('desktop.feed.opml.import')}
-            className="hidden"
-            data-testid="feed-opml-file"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = '';
-              if (file) void readFile(file);
-            }}
-            ref={fileRef}
-            type="file"
-          />
-        </div>
-      </SettingsRow>
+  const buttons = <FeedOpmlButtons exportFile={exportFile} fileRef={fileRef} importing={state.kind === 'importing'} onFile={readFile} subscriptions={subscriptions} />;
+  const progress = (
+    <>
       {state.kind === 'preview' ? (
         <FeedOpmlPreview
           fileName={state.fileName}
@@ -105,7 +82,58 @@ export function FeedOpmlSection({ subscriptions }: { subscriptions: FeedSubscrip
         <p className="px-settings-panel-x pb-3 text-ui-md text-foreground/64" role="status">{t('desktop.feed.opml.importing', { count: state.count })}</p>
       ) : null}
       {state.kind === 'report' ? <FeedOpmlReport onDone={() => setState({ kind: 'idle' })} report={state.report} /> : null}
+    </>
+  );
+  if (leading !== undefined) {
+    return (
+      <div data-testid="feed-opml-toolbar">
+        <div className="flex items-center gap-2 px-settings-panel-x pb-2">
+          {leading}
+          <div className="min-w-0 flex-1" />
+          {buttons}
+        </div>
+        {progress}
+      </div>
+    );
+  }
+  return (
+    <SettingsSection description={t('desktop.feed.opml.description')} title={t('desktop.feed.opml.title')}>
+      <SettingsRow controlLayout="inline">{buttons}</SettingsRow>
+      {progress}
     </SettingsSection>
+  );
+}
+
+function FeedOpmlButtons({ exportFile, fileRef, importing, onFile, subscriptions }: {
+  exportFile: () => Promise<void>;
+  fileRef: RefObject<HTMLInputElement | null>;
+  importing: boolean;
+  onFile: (file: File) => Promise<void>;
+  subscriptions: FeedSubscription[];
+}) {
+  const { t } = useLocalization();
+  return (
+    <div className="flex flex-wrap gap-2">
+      <AppButton disabled={importing} onClick={() => fileRef.current?.click()} variant="default">
+        {t('desktop.feed.opml.import')}
+      </AppButton>
+      <AppButton disabled={subscriptions.length === 0} onClick={() => void exportFile()} variant="default">
+        {t('desktop.feed.opml.export')}
+      </AppButton>
+      <input
+        accept=".opml,.xml,text/x-opml,text/xml,application/xml"
+        aria-label={t('desktop.feed.opml.import')}
+        className="hidden"
+        data-testid="feed-opml-file"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = '';
+          if (file) void onFile(file);
+        }}
+        ref={fileRef}
+        type="file"
+      />
+    </div>
   );
 }
 

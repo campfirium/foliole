@@ -73,7 +73,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     selectImportDirectory selectImportTextFile openGlobalCapturePanel runClipboardImport runDirectoryImport
     runTextFileImport devReimportCurrentTopicSource consumeGuidedSampleStartup
     listFeedSubscriptions listFeedItems getFeedItem addFeedSubscription refreshFeedSubscriptions
-    countUnreadFeedItems setFeedItemState saveFeedItemProgress markFeedItemsRead saveFeedItemToLibrary importFeedSubscriptions
+    countFeedItemsBySource countUnreadFeedItems setFeedItemState saveFeedItemProgress markFeedItemsRead saveFeedItemToLibrary importFeedSubscriptions
     updateFeedSubscription removeFeedSubscription dismissFeedGaps loadFeedFetchSettings saveFeedFetchSettings
     listFeedRemoteSources requestFeedHandoff fetchFeedItemFullText loadFeedBufferSettings saveFeedBufferSettings syncFeedBuffer
   `),

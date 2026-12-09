@@ -103,6 +103,7 @@ export interface NativeFeedCommandMap {
   /** Asks the fetching computer to hand a subscription over to this one. */
   [NATIVE_COMMANDS.requestFeedHandoff]: { args: { sourceId: string }; result: null };
   [NATIVE_COMMANDS.listFeedItems]: { args: FeedItemListArgs; result: FeedItemSummary[] };
+  [NATIVE_COMMANDS.countFeedItemsBySource]: { args: undefined; result: Record<string, number> };
   [NATIVE_COMMANDS.countUnreadFeedItems]: { args: undefined; result: Record<string, number> };
   [NATIVE_COMMANDS.setFeedItemState]: {
     args: { field: 'read' | 'ignored'; itemIds: string[]; value: boolean };

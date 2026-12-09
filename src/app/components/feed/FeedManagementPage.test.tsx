@@ -9,6 +9,7 @@ const repository = vi.hoisted(() => ({
   listSubscriptions: vi.fn(),
   loadBufferSettings: vi.fn(async () => ({ backlog: false, cloudFailingSourceIds: [], enabled: false, hasToken: false, lastError: null, lastErrorKind: null, lastReceived: 0, lastRunAt: null, lastSyncAt: null, stalled: false, storageFull: false, url: '' })),
   loadFetchSettings: vi.fn(async () => ({ allowPrivateNetwork: false, intervalMinutes: 30, refreshOnLaunch: true })),
+  countItems: vi.fn(async () => ({ a: 14 })),
   refreshSources: vi.fn(async () => [{ error: null, inserted: 0, sourceId: 'a' }]),
   updateSubscription: vi.fn(async () => null)
 }));
@@ -33,15 +34,30 @@ beforeEach(() => {
   ]);
 });
 
-it('lists every subscription with its status and changes interval and full text in place', async () => {
+it('lists every subscription as a table row with post count, only a set interval and the status', async () => {
   renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
   await screen.findByText('Alpha');
-  expect(document.querySelector('[data-feed-subscription="b"] [data-feed-status="failing"]')?.textContent).toMatch(/ERR_CONNECTION_REFUSED/);
-  expect(document.querySelector('[data-feed-subscription="b"] [data-feed-failure]')?.getAttribute('data-feed-failure')).toBe('temporary');
-  fireEvent.change(screen.getByLabelText('Refresh interval for Alpha'), { target: { value: '60' } });
-  await waitFor(() => expect(repository.updateSubscription).toHaveBeenCalledWith('a', { refreshIntervalMinutes: 60 }));
+  expect(document.querySelector('[data-feed-subscription-row="b"] [data-feed-status="failing"]')?.textContent).toMatch(/ERR_CONNECTION_REFUSED/);
+  expect(document.querySelector('[data-feed-subscription-row="b"] [data-feed-failure]')?.getAttribute('data-feed-failure')).toBe('temporary');
+  await waitFor(() => expect(document.querySelector('[data-feed-subscription="a"]')?.textContent).toContain('14'));
+  expect(document.querySelector('[data-feed-subscription="a"] [data-feed-interval]')?.getAttribute('data-feed-interval')).toBe('default');
   fireEvent.click(screen.getAllByTestId('feed-auto-full-text')[0]!);
   await waitFor(() => expect(repository.updateSubscription).toHaveBeenCalledWith('a', { autoFullText: true }));
+});
+
+it('searches by name and filters to the subscriptions with problems', async () => {
+  repository.listSubscriptions.mockResolvedValue([
+    subscription({ groupName: 'Tech' }),
+    subscription({ failureCount: 8, id: 'b', lastAttemptAt: '2026-12-08T11:00:00.000Z', lastError: 'net::ERR_CONNECTION_REFUSED', lastSuccessAt: '2026-11-01T00:00:00.000Z', title: 'Probe' })
+  ]);
+  renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
+  await screen.findByText('Alpha');
+  fireEvent.change(screen.getByPlaceholderText('Search feeds'), { target: { value: 'tech' } });
+  expect(screen.queryByText('Probe')).toBeNull();
+  fireEvent.change(screen.getByPlaceholderText('Search feeds'), { target: { value: '' } });
+  fireEvent.click(await screen.findByTestId('feed-filter-failing'));
+  expect(screen.queryByText('Alpha')).toBeNull();
+  expect(screen.getByText('Probe')).toBeTruthy();
 });
 
 it('opens the row menu on right-click and refreshes that subscription', async () => {
@@ -84,7 +100,7 @@ it('flags a subscription that has failed for days as long term, with the reason'
   ]);
   renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
   await screen.findByText('Dead');
-  const status = document.querySelector('[data-feed-subscription="dead"] [data-feed-failure]');
+  const status = document.querySelector('[data-feed-subscription-row="dead"] [data-feed-failure]');
   expect(status?.getAttribute('data-feed-failure')).toBe('longTerm');
   expect(status?.textContent).toMatch(/address may be dead.*Reason: HTTP 404/);
 });

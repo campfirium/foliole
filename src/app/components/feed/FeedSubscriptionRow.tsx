@@ -1,23 +1,24 @@
-import { MoreHorizontal } from 'lucide-react';
+import { FileText, MoreHorizontal } from 'lucide-react';
 import { type MouseEvent as ReactMouseEvent } from 'react';
 
 import type { FeedFailureKind } from '../../../../lib/core/feed/feedFailure';
-import { FEED_REFRESH_INTERVAL_CHOICES } from '../../../../lib/core/feed/feedSchedule';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import type { FeedBufferSettingsView } from '../../../../lib/platform/nativeFeedContract';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
-import { AppIconButton, AppSwitch, SETTINGS_SELECT_WIDTH_CLASS_NAME, settingsFieldClassName, SettingsRow } from '../../../shared/ui';
+import { AppIconButton } from '../../../shared/ui';
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
 import { errorMessage } from './feedArticleActions';
 import { formatFeedDate } from './FeedArticleReader';
 import { FeedGapNote } from './FeedGapNote';
-import { feedBufferCannotFetch, feedSubscriptionStatus, formatFeedInterval } from './feedManagementModel';
+import { feedBufferCannotFetch, feedSubscriptionStatus, formatFeedInterval, formatFeedRelativeTime } from './feedManagementModel';
 import { patchSubscription, useFeedSubscriptionActions } from './feedSubscriptionActions';
 
 /** Address, fetch status and the notes that only some subscriptions carry. */
-export function FeedSubscriptionDescription({ bufferView, failure = null, subscription }: {
+export function FeedSubscriptionDescription({ bufferView, compact = false, failure = null, subscription }: {
   bufferView: FeedBufferSettingsView | null;
+  /** The management table already shows the folder, address and last update; keep only the problems. */
+  compact?: boolean;
   failure?: FeedFailureKind | null;
   subscription: FeedSubscription;
 }) {
@@ -26,7 +27,7 @@ export function FeedSubscriptionDescription({ bufferView, failure = null, subscr
   const bufferEnabled = bufferView?.enabled === true;
   return (
     <>
-      <span className="block truncate">{[subscription.groupName, subscription.feedUrl].filter(Boolean).join(' · ')}</span>
+      {compact ? null : <span className="block truncate">{[subscription.groupName, subscription.feedUrl].filter(Boolean).join(' · ')}</span>}
       {status.kind === 'failing' ? (
         <span
           className={failure === 'longTerm' ? 'block text-destructive' : 'block'}
@@ -37,7 +38,7 @@ export function FeedSubscriptionDescription({ bufferView, failure = null, subscr
           {' '}
           {t('desktop.feed.failure.detail', { message: status.message })}
         </span>
-      ) : (
+      ) : compact ? null : (
         <span className="block">{status.lastSuccessAt ? t('desktop.feed.lastFetched', { date: formatFeedDate(status.lastSuccessAt, locale) }) : t('desktop.feed.neverFetched')}</span>
       )}
       {bufferEnabled && subscription.localOnly ? (
@@ -68,53 +69,58 @@ function FeedBufferCannotFetchNote({ subscription }: { subscription: FeedSubscri
   );
 }
 
-/** One subscription on the management page: status, last fetch, refresh interval, full-text switch and the shared row menu (⋯ or right-click). */
-export function FeedSubscriptionRow({ bufferView, defaultInterval, failure, onOpenMenu, subscription }: {
+/** Column layout shared by the table header and every row of the management page. */
+export const FEED_TABLE_COLUMNS = 'grid-cols-[minmax(0,2fr)_minmax(0,1fr)_3.5rem_2.5rem_4.5rem_5.5rem_1.75rem]';
+
+/** One subscription as a table row: name, folder, post count, full-text toggle, own interval (only when set), last update and the shared row menu (⋯ or right-click). */
+export function FeedSubscriptionRow({ bufferView, count, failure, onOpenMenu, subscription }: {
   bufferView: FeedBufferSettingsView | null;
-  defaultInterval: number | null;
+  count: number;
   failure: FeedFailureKind | null;
   onOpenMenu: (event: ReactMouseEvent<HTMLElement>, subscription: FeedSubscription) => void;
   subscription: FeedSubscription;
 }) {
-  const { t } = useLocalization();
+  const { locale, t } = useLocalization();
   const { fail } = useFeedSubscriptionActions(subscription);
+  const updated = formatFeedRelativeTime(subscription.lastSuccessAt, locale, Date.now());
+  const hasNotes = Boolean(subscription.lastError || subscription.autoFullTextPaused || subscription.gap || subscription.localOnly)
+    || feedBufferCannotFetch(subscription, bufferView);
   return (
-    <div data-feed-subscription-row={subscription.id} onContextMenu={(event) => onOpenMenu(event, subscription)}>
-      <SettingsRow
-        controlLayout="inline"
-        data-feed-subscription={subscription.id}
-        description={<FeedSubscriptionDescription bufferView={bufferView} failure={failure} subscription={subscription} />}
-        title={subscription.title}
-      >
-        <div className="flex shrink-0 items-center gap-1">
-          <label className="mr-1 flex items-center gap-1.5 text-ui-sm text-foreground/60">
-            <span>{t('desktop.feed.fullText.auto')}</span>
-            <AppSwitch
-              aria-label={t('desktop.feed.fullText.autoFor', { title: subscription.title })}
-              checked={subscription.autoFullText}
-              data-testid="feed-auto-full-text"
-              onCheckedChange={(autoFullText) => void patchSubscription(subscription.id, { autoFullText }).catch(fail)}
-            />
-          </label>
-          <select
-            aria-label={t('desktop.feed.sourceInterval', { title: subscription.title })}
-            className={settingsFieldClassName(SETTINGS_SELECT_WIDTH_CLASS_NAME)}
-            onChange={(event) => {
-              const raw = event.target.value;
-              void patchSubscription(subscription.id, { refreshIntervalMinutes: raw === '' ? null : Number(raw) }).catch(fail);
-            }}
-            value={subscription.refreshIntervalMinutes ?? ''}
-          >
-            <option value="">{t('desktop.feed.interval.default', { interval: defaultInterval === null ? '' : formatFeedInterval(t, defaultInterval) })}</option>
-            {FEED_REFRESH_INTERVAL_CHOICES.map((minutes) => <option key={minutes} value={minutes}>{formatFeedInterval(t, minutes)}</option>)}
-          </select>
-          <AppIconButton
-            icon={<MoreHorizontal aria-hidden="true" size={15} strokeWidth={1.8} />}
-            label={t('desktop.feed.moreActions', { title: subscription.title })}
-            onClick={(event) => onOpenMenu(event, subscription)}
-          />
+    <div
+      className={`group border-t border-foreground/[0.06] px-settings-panel-x hover:bg-foreground/[0.03] ${failure === 'longTerm' ? 'bg-destructive/[0.05]' : ''}`}
+      data-feed-subscription-row={subscription.id}
+      onContextMenu={(event) => onOpenMenu(event, subscription)}
+    >
+      <div className={`grid h-9 items-center gap-3 text-ui-md ${FEED_TABLE_COLUMNS}`} data-feed-subscription={subscription.id}>
+        <span className="truncate" title={subscription.feedUrl}>{subscription.title}</span>
+        <span className="truncate text-foreground/60">{subscription.groupName ?? ''}</span>
+        <span className="text-right tabular-nums text-foreground/60">{count}</span>
+        <button
+          aria-label={t('desktop.feed.fullText.autoFor', { title: subscription.title })}
+          aria-pressed={subscription.autoFullText}
+          className={`flex justify-center ${subscription.autoFullText ? 'text-accent' : 'text-foreground/25 hover:text-foreground/60'}`}
+          data-testid="feed-auto-full-text"
+          onClick={() => void patchSubscription(subscription.id, { autoFullText: !subscription.autoFullText }).catch(fail)}
+          type="button"
+        >
+          <FileText aria-hidden="true" size={15} strokeWidth={1.8} />
+        </button>
+        <span className="truncate text-ui-sm text-foreground/60" data-feed-interval={subscription.refreshIntervalMinutes ?? 'default'}>
+          {subscription.refreshIntervalMinutes === null ? '' : formatFeedInterval(t, subscription.refreshIntervalMinutes)}
+        </span>
+        <span className="truncate text-ui-sm text-foreground/50">{updated || t('desktop.feed.neverFetched')}</span>
+        <AppIconButton
+          className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
+          icon={<MoreHorizontal aria-hidden="true" size={15} strokeWidth={1.8} />}
+          label={t('desktop.feed.moreActions', { title: subscription.title })}
+          onClick={(event) => onOpenMenu(event, subscription)}
+        />
+      </div>
+      {hasNotes ? (
+        <div className="pb-2 text-ui-sm text-foreground/60">
+          <FeedSubscriptionDescription bufferView={bufferView} compact failure={failure} subscription={subscription} />
         </div>
-      </SettingsRow>
+      ) : null}
     </div>
   );
 }
