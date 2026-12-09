@@ -10,7 +10,7 @@ vi.mock('../../../shared/platform/desktop/feedRepository', () => ({ getFeedRepos
 
 const { FeedBufferStatus } = await import('./FeedBufferSection');
 const { feedBufferCannotFetch, feedBufferNotices } = await import('./feedManagementModel');
-const { FeedSubscriptionDescription } = await import('./FeedSettingsSection');
+const { FeedSubscriptionDescription } = await import('./FeedSubscriptionRow');
 
 function view(patch: Partial<FeedBufferSettingsView> = {}): FeedBufferSettingsView {
   return {

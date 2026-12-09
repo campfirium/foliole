@@ -7,10 +7,12 @@ import { subscribeRuntimeStateChanged } from '../../../shared/platform/runtime/r
 interface FeedViewState {
   /** Bumped whenever posts or their state change, so every Feed surface rereads. */
   dataRevision: number;
+  /** The subscription management page is showing in the document column. */
+  managing: boolean;
   open: boolean;
 }
 
-let state: FeedViewState = { dataRevision: 0, open: false };
+let state: FeedViewState = { dataRevision: 0, managing: false, open: false };
 const listeners = new Set<() => void>();
 
 function update(next: Partial<FeedViewState>) {
@@ -31,11 +33,24 @@ export function openFeedView() {
 }
 
 export function closeFeedView() {
-  if (state.open) update({ open: false });
+  if (state.open || state.managing) update({ managing: false, open: false });
+}
+
+/** Opens Feed with the subscription management page showing. */
+export function openFeedManagement() {
+  if (!state.open || !state.managing) update({ managing: true, open: true });
+}
+
+export function closeFeedManagement() {
+  if (state.managing) update({ managing: false });
+}
+
+export function useFeedManaging() {
+  return useSyncExternalStore(subscribe, () => state.managing, () => false);
 }
 
 export function toggleFeedView() {
-  update({ open: !state.open });
+  update({ managing: false, open: !state.open });
 }
 
 export function notifyFeedDataChanged() {

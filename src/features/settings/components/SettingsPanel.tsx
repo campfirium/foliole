@@ -171,6 +171,7 @@ function createSettingsCategoryProps(
     onChooseExternalAttachmentRoot: props.onChooseExternalAttachmentRoot,
     onChooseExternalSearchFolder: props.onChooseExternalSearchFolder,
     onDisconnectExternalSearchFolder: props.onDisconnectExternalSearchFolder,
+    onCloseSettings: props.onClose,
     onOpenFeedAppearance,
     onReconnectExternalSearchFolder: props.onReconnectExternalSearchFolder,
     onRebuildExternalSearchIndex: props.onRebuildExternalSearchIndex,

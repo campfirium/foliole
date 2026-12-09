@@ -19,7 +19,7 @@ export const settingsDesktopAdapters: SettingsDesktopAdapters = {
     };
   },
   renderFeedSettings(options) {
-    return <FeedSettingsSection {...(options?.onOpenAppearance ? { onOpenAppearance: options.onOpenAppearance } : {})} />;
+    return <FeedSettingsSection {...(options?.onOpenAppearance ? { onOpenAppearance: options.onOpenAppearance } : {})} {...(options?.onCloseSettings ? { onCloseSettings: options.onCloseSettings } : {})} />;
   },
   renderRailItemIcon(commandId, iconId) {
     return <RailItemIcon commandId={commandId} {...(iconId ? { iconId } : {})} />;

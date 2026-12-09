@@ -1,4 +1,4 @@
-import { CheckCheck, ChevronLeft, ChevronsDownUp, ChevronsUpDown, Circle, CircleDot, Plus, RefreshCw } from 'lucide-react';
+import { CheckCheck, ChevronLeft, ChevronsDownUp, ChevronsUpDown, Circle, CircleDot, ListChecks, Plus, RefreshCw } from 'lucide-react';
 
 import { NodeListSearchOverlay, renderSearchLauncher } from '../../../features/nodes/components/NodeListSearchOverlay';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
@@ -21,11 +21,13 @@ export function FeedTreeHeader({
   hasCollapsibleGroups,
   hasCollapsedGroups,
   onAdd,
+  onManage,
   onToggleAllGroups
 }: {
   hasCollapsibleGroups: boolean;
   hasCollapsedGroups: boolean;
   onAdd: () => void;
+  onManage: () => void;
   onToggleAllGroups: () => void;
 }) {
   const { t } = useLocalization();
@@ -52,6 +54,7 @@ export function FeedTreeHeader({
           label={hasCollapsedGroups ? t('desktop.nodeList.expandAll') : t('desktop.nodeList.collapseAll')}
           onClick={onToggleAllGroups}
         />
+        <AppIconButton className={ICON_BUTTON_CLASS_NAME} data-testid="feed-manage-button" icon={<ListChecks size={16} strokeWidth={1.9} />} label={t('desktop.feed.manage.open')} onClick={onManage} />
         <AppIconButton className={ICON_BUTTON_CLASS_NAME} icon={<Plus size={16} strokeWidth={1.9} />} label={t('desktop.feed.add')} onClick={onAdd} />
       </ToolbarActionGroup>
     </AppToolbar>

@@ -79,6 +79,7 @@ export interface SettingsCategoryContentProps {
   onRequestedCommandConsumed: () => void;
   onRunSupportCommand?: ((commandId: string) => void) | undefined;
   onEnterPreview: (target?: WorkspaceSurfaceTarget) => void;
+  onCloseSettings?: () => void;
   onOpenFeedAppearance?: () => void;
   onRequestedSurfaceTargetConsumed?: () => void;
   onSettingsBackdropTransparentChange: (value: boolean) => void;
@@ -184,6 +185,13 @@ function renderFallbackCategory(props: LocalizedSettingsCategoryContentProps) {
   );
 }
 
+function renderFeedCategory(props: SettingsCategoryContentProps) {
+  return props.desktopAdapters?.renderFeedSettings?.({
+    ...(props.onCloseSettings ? { onCloseSettings: props.onCloseSettings } : {}),
+    ...(props.onOpenFeedAppearance ? { onOpenAppearance: props.onOpenFeedAppearance } : {})
+  }) ?? null;
+}
+
 export function SettingsCategoryContent(props: SettingsCategoryContentProps) {
   const t = useTranslation();
   const localizedProps = { ...props, t };
@@ -236,9 +244,7 @@ export function SettingsCategoryContent(props: SettingsCategoryContentProps) {
     case 'external-search':
       return renderExternalSearchCategory(props);
     case 'feed':
-      return props.desktopAdapters?.renderFeedSettings?.(
-        props.onOpenFeedAppearance ? { onOpenAppearance: props.onOpenFeedAppearance } : undefined
-      ) ?? null;
+      return renderFeedCategory(props);
     default:
       return renderFallbackCategory(localizedProps);
   }

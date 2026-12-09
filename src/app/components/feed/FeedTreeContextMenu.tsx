@@ -6,7 +6,7 @@ import { openExternalUrl } from '../../../shared/platform/runtimeExternalNavigat
 import { AppSelectionDropdownMenu, AppSelectionDropdownMenuItem } from '../../../shared/ui';
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
-import { markFeedScopeRead, refreshFeedSubscriptions, renameFeedGroup, useFeedSubscriptionActions } from './feedSubscriptionActions';
+import { markFeedScopeRead, patchSubscription, refreshFeedSubscriptions, renameFeedGroup, useFeedSubscriptionActions } from './feedSubscriptionActions';
 
 export type FeedTreeMenuState =
   | { kind: 'group'; left: number; name: string; subscriptions: readonly FeedSubscription[]; top: number }
@@ -39,6 +39,9 @@ function SourceMenuItems({ onClose, onEdit, subscription }: { onClose: () => voi
       <Item action={() => markFeedScopeRead({ sourceId: subscription.id }, t)} onClose={onClose}>{t('desktop.feed.markAllRead')}</Item>
       <Item action={actions.retry} onClose={onClose}>{t('desktop.feed.refreshNow')}</Item>
       <Item action={() => onEdit(subscription)} onClose={onClose}>{t('desktop.feed.edit')}</Item>
+      <Item action={() => patchSubscription(subscription.id, { localOnly: !subscription.localOnly }).catch(actions.fail)} onClose={onClose}>
+        {subscription.localOnly ? t('desktop.feed.buffer.allowBuffer') : t('desktop.feed.buffer.localOnly')}
+      </Item>
       <Item action={actions.moveToGroup} onClose={onClose}>{t('desktop.feed.moveToGroup')}</Item>
       {subscription.siteUrl ? <Item action={() => openExternalUrl(subscription.siteUrl!)} onClose={onClose}>{t('desktop.feed.openSite')}</Item> : null}
       <Item action={() => copyFeedUrl().catch(actions.fail)} onClose={onClose}>{t('desktop.feed.copyFeedUrl')}</Item>

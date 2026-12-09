@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { loadFeedDualListWidthPreference, saveFeedDualListWidthPreference } from '../../../store/workspaceLayoutPrefs';
@@ -6,11 +6,13 @@ import { WorkspaceCollectionSurface } from '../WorkspaceCollectionSurface';
 
 import { FeedAddSubscriptionPalette } from './FeedAddSubscriptionPalette';
 import { FeedItemList } from './FeedListParts';
+import { FeedManagementPage } from './FeedManagementPage';
 import { type FeedModeValue, useFeedMode } from './FeedModeContext';
 import { FeedModeDocument } from './FeedModeDocument';
 import { FeedListHeader, FeedTreeHeader } from './FeedModeHeaders';
 import { collectFeedCollapsibleGroupKeys, FeedSubscriptionColumn } from './FeedSubscriptionColumn';
 import { getFeedSessionCollapsedGroups, setFeedSessionCollapsedGroups } from './feedViewSession';
+import { closeFeedManagement, openFeedManagement, useFeedManaging } from './feedViewStore';
 
 const FEED_DUAL_LIST_WIDTH = { load: loadFeedDualListWidthPreference, save: saveFeedDualListWidthPreference };
 
@@ -63,6 +65,7 @@ export function FeedListColumns({ feed }: { feed: FeedModeValue }) {
               hasCollapsedGroups={hasCollapsedGroups}
               hasCollapsibleGroups={groupKeys.length > 0}
               onAdd={() => setAdding(true)}
+              onManage={openFeedManagement}
               onToggleAllGroups={toggleAllGroups}
             />
             <FeedSubscriptionColumn
@@ -96,9 +99,13 @@ export function FeedListColumns({ feed }: { feed: FeedModeValue }) {
 export function FeedDocumentColumn({ feed }: { feed: FeedModeValue }) {
   const { t } = useLocalization();
   const { commands, current, model } = feed;
+  const managing = useFeedManaging();
+  useCloseManagementOnSelect(managing, model.currentId);
   return (
     <section aria-label={t('desktop.feed.title')} className="workspace-region-main-document flex min-h-0 min-w-0 flex-1 flex-col" data-feed-document="">
-      {current ? (
+      {managing ? (
+        <FeedManagementPage onClose={closeFeedManagement} />
+      ) : current ? (
         <FeedModeDocument
           item={current}
           onEditorReady={(adapter) => { feed.readerRef.current = adapter; }}
@@ -114,4 +121,17 @@ export function FeedDocumentColumn({ feed }: { feed: FeedModeValue }) {
       )}
     </section>
   );
+}
+
+/** Picking another post in the list leaves the management page for the reader. */
+function useCloseManagementOnSelect(managing: boolean, currentId: string | null) {
+  const openedWith = useRef<string | null>(null);
+  useEffect(() => {
+    if (!managing) return;
+    openedWith.current = currentId;
+    // Only the id it opened with is remembered; a later change is the user's pick.
+  }, [managing]);
+  useEffect(() => {
+    if (managing && currentId !== openedWith.current) closeFeedManagement();
+  }, [currentId, managing]);
 }
