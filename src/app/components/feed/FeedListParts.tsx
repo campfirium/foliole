@@ -1,5 +1,5 @@
 import { Bookmark } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { type FeedListGroup, feedGroupHeading, groupFeedItemsByDay } from '../../../../lib/core/feed/feedListGroups';
 import type { FeedItemSummary } from '../../../../lib/core/feed/feedStore';
@@ -31,9 +31,33 @@ function FeedPostThumbnail({ imageUrl }: { imageUrl: string | null }) {
   );
 }
 
-const POST_TITLE_CLASS_NAME = '[font-size:calc(var(--navigation-title-font-size)+1px)] leading-[1.42]';
-const POST_SUMMARY_CLASS_NAME = '[font-size:calc(var(--navigation-title-font-size)-1px)] leading-[1.52]';
+// Title and summary share one line height so the body is always four equal lines: one title line + three summary lines, or two + two.
+const POST_LINE_HEIGHT = 'calc((var(--navigation-title-font-size)+2px)*1.6)';
+const POST_TITLE_CLASS_NAME = `[font-size:calc(var(--navigation-title-font-size)+2px)] [line-height:${POST_LINE_HEIGHT}]`;
+const POST_SUMMARY_CLASS_NAME = `[font-size:var(--navigation-title-font-size)] [line-height:${POST_LINE_HEIGHT}]`;
+const POST_BODY_MIN_HEIGHT_CLASS_NAME = `min-h-[calc(${POST_LINE_HEIGHT}*4)]`;
 const POST_META_CLASS_NAME = '[font-size:var(--navigation-meta-font-size)] [line-height:var(--navigation-meta-line-height)]';
+
+/** How many lines (1 or 2) the clamped title wraps to at the current width. */
+function useTitleLineCount(enabled: boolean) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [lines, setLines] = useState(1);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!enabled || !el) return undefined;
+    const measure = () => {
+      const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+      const height = el.getBoundingClientRect().height;
+      setLines(lineHeight > 0 && height > lineHeight * 1.5 ? 2 : 1);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [enabled]);
+  return { lines, ref };
+}
 
 function FeedPostRow({ active, density, item, onSelect, showSource }: {
   active: boolean;
@@ -48,8 +72,10 @@ function FeedPostRow({ active, density, item, onSelect, showSource }: {
   const showSourceName = showSource && Boolean(item.siteName);
   const saved = item.libraryState === 'saved';
   const clamp = compact ? 'line-clamp-1' : 'line-clamp-2';
+  const title = useTitleLineCount(!compact);
+  const summaryLines = 4 - title.lines;
   // The unread dot sits in a gutter every row reserves, so a post turning read or unread moves nothing.
-  const dotTop = compact ? 'top-[calc(0.5rem+(var(--navigation-title-font-size)+1px)*0.71-3px)]' : 'top-[calc(0.75rem+(var(--navigation-title-font-size)+1px)*0.71-3px)]';
+  const dotTop = compact ? 'top-[calc(0.5rem+(var(--navigation-title-font-size)+2px)*0.8-3px)]' : 'top-[calc(0.75rem+(var(--navigation-title-font-size)+2px)*0.8-3px)]';
   return (
     <li
       className="relative list-none"
@@ -69,16 +95,28 @@ function FeedPostRow({ active, density, item, onSelect, showSource }: {
           <span aria-hidden="true" className={`absolute left-[7px] size-1.5 rounded-full bg-[var(--role-accent)] ${dotTop}`} data-testid="feed-unread-dot" />
         ) : null}
         <div className={`flex min-w-0 flex-1 flex-col ${compact ? 'gap-0.5' : 'gap-1.5'}`}>
-          <span className={`${clamp} font-medium ${POST_TITLE_CLASS_NAME} ${unread || active ? 'text-foreground' : 'text-foreground/65'}`}>
-            {item.title}
-          </span>
-          {summary ? <span className={`${clamp} ${POST_SUMMARY_CLASS_NAME} ${unread || active ? 'text-foreground/60' : 'text-foreground/45'}`}>{summary}</span> : null}
-          {showSourceName || saved ? (
-            <div className={`flex items-center gap-1.5 text-foreground/48 ${POST_META_CLASS_NAME}`}>
-              {showSourceName ? <span className="min-w-0 truncate">{item.siteName}</span> : null}
+          <div className={`flex min-w-0 flex-col ${compact ? '' : POST_BODY_MIN_HEIGHT_CLASS_NAME}`}>
+            <span
+              className={`${clamp} font-medium ${POST_TITLE_CLASS_NAME} ${unread || active ? 'text-foreground' : 'text-foreground/65'}`}
+              ref={title.ref}
+            >
               {saved ? (
-                <Bookmark aria-hidden="true" className="shrink-0 fill-current text-[var(--role-accent)]" size={12} strokeWidth={1.8} />
+                <Bookmark aria-hidden="true" className="mr-1 inline-block shrink-0 -translate-y-px fill-current align-middle text-[var(--role-accent)]" size={12} strokeWidth={1.8} />
               ) : null}
+              {item.title}
+            </span>
+            {summary ? (
+              <span
+                className={`${clamp} ${POST_SUMMARY_CLASS_NAME} ${unread || active ? 'text-foreground/60' : 'text-foreground/45'}`}
+                style={compact ? undefined : { WebkitLineClamp: summaryLines }}
+              >
+                {summary}
+              </span>
+            ) : null}
+          </div>
+          {showSourceName ? (
+            <div className={`flex items-center gap-1.5 text-foreground/48 ${POST_META_CLASS_NAME}`}>
+              <span className="min-w-0 truncate">{item.siteName}</span>
             </div>
           ) : null}
         </div>
@@ -110,7 +148,7 @@ export function FeedItemList({ activeId, items, loaded = true, onSelect, showSou
             <li className="list-none" key={`${group.dayKey}-${index}`}>
               <div
                 aria-level={3}
-                className={`px-3 pb-1 font-medium tabular-nums text-foreground/48 ${POST_META_CLASS_NAME} ${index === 0 ? 'pt-1.5' : 'pt-3.5'}`}
+                className={`pl-[18px] pr-3 pb-1 font-medium tabular-nums text-foreground/48 ${POST_META_CLASS_NAME} ${index === 0 ? 'pt-1.5' : 'pt-3.5'}`}
                 data-testid="feed-day-heading"
                 role="heading"
               >
