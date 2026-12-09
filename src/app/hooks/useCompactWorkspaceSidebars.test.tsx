@@ -4,7 +4,9 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { defaultSidebarTiers } from '../../features/settings/model/sidebarLayoutTiers';
 import { APP_SETTINGS_STORAGE_KEYS } from '../../shared/config/appSettings';
 import * as windowControls from '../../shared/platform/windowControls';
+import { closeFeedView, openFeedView } from '../components/feed/feedViewStore';
 import type { WorkspaceLayoutChromeProps } from '../components/workspaceLayoutPropGroups';
+
 
 import { useCompactWorkspaceSidebars } from './useCompactWorkspaceSidebars';
 
@@ -187,5 +189,38 @@ it.each([
   } finally {
     metrics.mockRestore();
     localStorage.removeItem(key);
+  }
+});
+
+it('gives Feed its own tiers so resizing one surface never moves the other', async () => {
+  installViewport(1600);
+  vi.stubGlobal('innerWidth', 1640);
+  localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.sidebarLayoutTiers, JSON.stringify(defaultSidebarTiers));
+  const metrics = vi.spyOn(windowControls, 'queryWindowSidebarLayoutMetrics')
+    .mockResolvedValue({ windowWidth: 1600, workAreaWidth: 1600 });
+  try {
+    const chrome = createChrome();
+    const { result } = renderHook(() => useCompactWorkspaceSidebars(chrome));
+    await waitFor(() => expect(result.current.compactSidebars?.tiered).toBe(true));
+    const libraryList = result.current.listWidth;
+    const libraryRight = result.current.isRightSidebarCollapsed;
+    act(() => openFeedView());
+    // Feed starts from the library's widths, with the right sidebar closed.
+    expect(result.current.listWidth).toBeCloseTo(libraryList);
+    expect(result.current.isRightSidebarCollapsed).toBe(true);
+    const handle = document.createElement('div');
+    act(() => result.current.onSplitterKeyDown({ key: 'ArrowRight', preventDefault: () => undefined, currentTarget: handle } as never));
+    await waitFor(() => expect(result.current.listWidth).toBeGreaterThan(libraryList));
+    const feedList = result.current.listWidth;
+    expect(localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.feedSidebarLayoutTiers)).not.toBeNull();
+    act(() => closeFeedView());
+    expect(result.current.listWidth).toBeCloseTo(libraryList);
+    expect(result.current.isRightSidebarCollapsed).toBe(libraryRight);
+    act(() => openFeedView());
+    expect(result.current.listWidth).toBeCloseTo(feedList);
+    act(() => closeFeedView());
+  } finally {
+    metrics.mockRestore();
+    localStorage.clear();
   }
 });

@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 
-import { saveSidebarTierWidth } from '../../features/settings/model/sidebarLayoutPreference';
+import { type SidebarScope, saveSidebarTierWidth } from '../../features/settings/model/sidebarLayoutPreference';
 import type { SidebarSide, SidebarTier } from '../../features/settings/model/sidebarLayoutTiers';
 
 function boundedWidth(width: number) {
   return Math.min(100, Math.max(0, Math.round(width * 100) / 100));
 }
 
-export function useTierSidebarResize(tier: SidebarTier | undefined, bodyWidth: number) {
+export function useTierSidebarResize(tier: SidebarTier | undefined, bodyWidth: number, scope: SidebarScope = 'library') {
   const [draft, setDraft] = useState<{ id: string; side: SidebarSide; width: number }>();
   const cleanupRef = useRef<(() => void) | undefined>(undefined);
-  const id = tier?.id;
+  const id = tier ? `${scope}:${tier.id}` : undefined;
   useEffect(() => () => cleanupRef.current?.(), [id]);
 
   const start = (side: SidebarSide, event: PointerEvent<HTMLDivElement>) => {
@@ -27,7 +27,7 @@ export function useTierSidebarResize(tier: SidebarTier | undefined, bodyWidth: n
     };
     const finish = (finishEvent: globalThis.PointerEvent) => {
       if (finishEvent.pointerId !== pointerId) return;
-      if (finishEvent.type === 'pointerup') saveSidebarTierWidth(tier.id, side, widthAt(finishEvent.clientX));
+      if (finishEvent.type === 'pointerup') saveSidebarTierWidth(tier.id, side, widthAt(finishEvent.clientX), scope);
       cleanup();
     };
     const cleanup = () => {
@@ -49,8 +49,8 @@ export function useTierSidebarResize(tier: SidebarTier | undefined, bodyWidth: n
     if (!tier || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
     event.preventDefault();
     const grow = (event.key === 'ArrowRight') === (side === 'left');
-    saveSidebarTierWidth(tier.id, side, boundedWidth(tier[side].width + (grow ? 1 : -1)));
+    saveSidebarTierWidth(tier.id, side, boundedWidth(tier[side].width + (grow ? 1 : -1)), scope);
   };
-  const resizing = draft && draft.id === id ? draft : undefined;
+  const resizing = draft && tier && draft.id === tier.id ? draft : undefined;
   return { start, keyDown, draft: resizing };
 }

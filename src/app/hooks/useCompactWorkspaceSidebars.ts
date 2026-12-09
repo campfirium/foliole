@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { initializeSidebarTiers, resetSidebarTierWidths } from '../../features/settings/model/sidebarLayoutPreference';
+import { initializeSidebarTiers, resetSidebarTierWidths, type SidebarScope } from '../../features/settings/model/sidebarLayoutPreference';
 import type { SidebarRule } from '../../features/settings/model/sidebarLayoutTiers';
 import { onWindowEscape } from '../../shared/platform/keyboard';
 import {
   loadListCollapsedPreference, loadListWidthPreference,
   loadRightSidebarCollapsedPreference, loadRightSidebarWidthPreference
 } from '../../store/workspaceLayoutPrefs';
+import { useFeedViewOpen } from '../components/feed/feedViewStore';
 import type { WorkspaceLayoutChromeProps } from '../components/workspaceLayoutPropGroups';
 
 import { useActiveSidebarTier } from './useActiveSidebarTier';
@@ -138,14 +139,14 @@ function resolveFloatingSidebars(
   return resolvePdfSidebarPlacement(chrome, compact, pdfWidth, windowWidth, rules.pdfFirstSidebar);
 }
 
-function projectSidebarTier(chrome: WorkspaceLayoutChromeProps, rules: ReturnType<typeof useActiveSidebarTier>, width: number, resize: ReturnType<typeof useTierSidebarResize>): WorkspaceLayoutChromeProps {
+function projectSidebarTier(chrome: WorkspaceLayoutChromeProps, rules: ReturnType<typeof useActiveSidebarTier>, width: number, resize: ReturnType<typeof useTierSidebarResize>, scope: SidebarScope): WorkspaceLayoutChromeProps {
   const { tier, percent } = rules;
   if (!tier || percent === null) return chrome;
   return {
     ...chrome,
     listWidth: width * (resize.draft?.side === 'left' ? resize.draft.width : tier.left.width) / 100,
     rightSidebarWidth: width * (resize.draft?.side === 'right' ? resize.draft.width : tier.right.width) / 100,
-    onResetLayout: () => resetSidebarTierWidths(tier.id, percent),
+    onResetLayout: () => resetSidebarTierWidths(tier.id, percent, scope),
     onSplitterPointerDown: event => resize.start('left', event),
     onSplitterKeyDown: event => resize.keyDown('left', event),
     onRightSidebarSplitterPointerDown: event => resize.start('right', event),
@@ -156,13 +157,15 @@ function projectSidebarTier(chrome: WorkspaceLayoutChromeProps, rules: ReturnTyp
 }
 
 export function useCompactWorkspaceSidebars(chrome: WorkspaceLayoutChromeProps, pdfWidth = 0): WorkspaceLayoutChromeProps {
-  const rules = useActiveSidebarTier();
+  // Feed has its own tiers, so its column widths and collapsed sidebars never follow the library's.
+  const scope: SidebarScope = useFeedViewOpen() ? 'feed' : 'library';
+  const rules = useActiveSidebarTier(scope);
   const active = rules.tier;
   useInitializeSidebarTiers(chrome, rules.percent, Boolean(active));
   const state = useFloatingSidebarState(chrome.isImmersiveMode, pdfWidth > 0 || Boolean(active), Boolean(active));
   const bodyWidth = Math.max(0, state.windowWidth - 40);
-  const resize = useTierSidebarResize(active, bodyWidth);
-  const projected = projectSidebarTier(chrome, rules, bodyWidth, resize);
+  const resize = useTierSidebarResize(active, bodyWidth, scope);
+  const projected = projectSidebarTier(chrome, rules, bodyWidth, resize, scope);
   const floating = resolveFloatingSidebars(projected, rules, state.floating, pdfWidth, state.windowWidth);
   const { dismiss, setOpenSide } = state;
   const hoverEnabled = pdfWidth > 0 && !chrome.isImmersiveMode;

@@ -147,6 +147,7 @@ export const APP_SETTINGS_STORAGE_KEYS = {
   listCollapsed: 'foliole-workspace-list-collapsed',
   listWidth: 'foliole-workspace-list-width',
   sidebarLayoutTiers: 'foliole-workspace-sidebar-layout-tiers',
+  feedSidebarLayoutTiers: 'foliole-feed-sidebar-layout-tiers',
   workspaceDiveSectionTitle: 'foliole-workspace-dive-section-title',
   dualListWidth: 'foliole-workspace-dual-list-width',
   feedListWidth: 'foliole-feed-list-width',

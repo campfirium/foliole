@@ -12,6 +12,8 @@ export const FEED_RIGHT_PANEL_IDS: readonly WorkspaceRightPanelId[] = ['outline'
 
 interface FeedLayoutChrome {
   activeRightPanelId: WorkspaceRightPanelId;
+  /** While the window's sidebar tiers are active they hold each surface's widths and collapse states. */
+  compactSidebars?: { tiered?: boolean };
   isListCollapsed: boolean;
   isRightSidebarCollapsed: boolean;
   listWidth: number;
@@ -23,51 +25,64 @@ interface FeedLayoutChrome {
   setActiveRightPanelId: (panelId: WorkspaceRightPanelId) => void;
 }
 
-/** Puts `target` on the workspace, one field at a time and only where it differs from `from`. */
+/**
+ * Puts `target` on the workspace, one field at a time and only where it differs from `from`.
+ * `chromeRef` is updated at once, because the props only catch up on the next render and an
+ * effect cleanup that runs before it (React Strict Mode in dev) would otherwise read the old layout
+ * and store it as the other side's.
+ */
 function applyLayout(
-  chrome: FeedLayoutChrome,
+  chromeRef: { current: FeedLayoutChrome },
   from: Pick<FeedLayoutChrome, 'activeRightPanelId' | 'isListCollapsed' | 'isRightSidebarCollapsed' | 'listWidth' | 'rightSidebarWidth'>,
   target: Pick<FeedLayoutChrome, 'activeRightPanelId' | 'isListCollapsed' | 'isRightSidebarCollapsed' | 'listWidth' | 'rightSidebarWidth'>
 ) {
+  const chrome = chromeRef.current;
   if (target.listWidth !== from.listWidth) chrome.onSetListWidth(target.listWidth);
   if (target.rightSidebarWidth !== from.rightSidebarWidth) chrome.onSetRightSidebarWidth(target.rightSidebarWidth);
   if (target.isListCollapsed !== from.isListCollapsed) chrome.onToggleListVisibility();
   if (target.isRightSidebarCollapsed !== from.isRightSidebarCollapsed) chrome.onToggleRightSidebarVisibility();
   if (target.activeRightPanelId !== from.activeRightPanelId) chrome.setActiveRightPanelId(target.activeRightPanelId);
+  chromeRef.current = { ...chrome, ...target };
 }
 
 /**
  * While Feed is open the workspace follows Feed's own remembered layout: list and right sidebar
  * widths, both collapse states and the right sidebar panel (the sidebar starts collapsed).
- * Leaving Feed stores that layout and puts the library's back.
+ * Leaving Feed stores that layout and puts the library's back. With sidebar tiers active the tiers
+ * (one set per surface) own widths and collapse states, so only the right sidebar panel is swapped.
  */
 export function useFeedWorkspaceLayout(chrome: FeedLayoutChrome) {
   const open = Boolean(useFeedMode());
+  const tiered = Boolean(chrome.compactSidebars?.tiered);
   const chromeRef = useRef(chrome);
   chromeRef.current = chrome;
   useEffect(() => {
     if (!open) return undefined;
     const library = chromeRef.current;
     const feed = loadFeedLayoutPreference({ listWidth: library.listWidth, rightSidebarWidth: library.rightSidebarWidth });
-    applyLayout(library, library, {
-      activeRightPanelId: feed.rightPanel,
-      isListCollapsed: feed.listCollapsed,
-      isRightSidebarCollapsed: feed.rightSidebarCollapsed,
-      listWidth: feed.listWidth,
-      rightSidebarWidth: feed.rightSidebarWidth
-    });
+    applyLayout(chromeRef, library, tiered
+      ? { ...library, activeRightPanelId: feed.rightPanel }
+      : {
+        activeRightPanelId: feed.rightPanel,
+        isListCollapsed: feed.listCollapsed,
+        isRightSidebarCollapsed: feed.rightSidebarCollapsed,
+        listWidth: feed.listWidth,
+        rightSidebarWidth: feed.rightSidebarWidth
+      });
     return () => {
       const current = chromeRef.current;
       saveFeedLayoutPreference({
-        listCollapsed: current.isListCollapsed,
-        listWidth: current.listWidth,
-        rightPanel: current.activeRightPanelId === 'assistant' ? 'assistant' : 'outline',
-        rightSidebarCollapsed: current.isRightSidebarCollapsed,
-        rightSidebarWidth: current.rightSidebarWidth
+        ...(tiered ? feed : {
+          listCollapsed: current.isListCollapsed,
+          listWidth: current.listWidth,
+          rightSidebarCollapsed: current.isRightSidebarCollapsed,
+          rightSidebarWidth: current.rightSidebarWidth
+        }),
+        rightPanel: current.activeRightPanelId === 'assistant' ? 'assistant' : 'outline'
       });
-      applyLayout(current, current, library);
+      applyLayout(chromeRef, current, tiered ? { ...current, activeRightPanelId: library.activeRightPanelId } : library);
     };
-  }, [open]);
+  }, [open, tiered]);
 }
 
 /** Applies {@link useFeedWorkspaceLayout} from inside the Feed provider. */

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { useSavedSidebarTiers, useSidebarLayoutWindowPercent } from '../../features/settings/model/sidebarLayoutPreference';
+import { type SidebarScope, useSavedSidebarTiers, useSidebarLayoutWindowPercent } from '../../features/settings/model/sidebarLayoutPreference';
 import { selectSidebarTier, type SidebarMode, type SidebarSide, type SidebarTier } from '../../features/settings/model/sidebarLayoutTiers';
 
 type Overrides = Partial<Record<SidebarSide, SidebarMode>>;
@@ -21,11 +21,11 @@ function firstSidebarToFloat(tiers: readonly SidebarTier[], active: SidebarTier)
   return first;
 }
 
-export function useActiveSidebarTier() {
-  const tiers = useSavedSidebarTiers();
+export function useActiveSidebarTier(scope: SidebarScope = 'library') {
+  const tiers = useSavedSidebarTiers(scope);
   const percent = useSidebarLayoutWindowPercent();
   const tier = tiers && percent !== null ? selectSidebarTier(tiers, percent) : undefined;
-  const id = tier?.id;
+  const id = tier ? `${scope}:${tier.id}` : undefined;
   const leftDefault = tier?.left.mode;
   const rightDefault = tier?.right.mode;
   const [temporary, setTemporary] = useState({ id, leftDefault, rightDefault, overrides: {} as Overrides });

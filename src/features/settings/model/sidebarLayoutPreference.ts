@@ -12,7 +12,11 @@ import {
   defaultSidebarTiers, parseSidebarTiers, selectSidebarTier, type SidebarSide, type SidebarTier
 } from './sidebarLayoutTiers';
 
+/** The library and Feed are two surfaces: each keeps its own tiers, so resizing one never moves the other. */
+export type SidebarScope = 'library' | 'feed';
+
 const key = APP_SETTINGS_STORAGE_KEYS.sidebarLayoutTiers;
+const feedKey = APP_SETTINGS_STORAGE_KEYS.feedSidebarLayoutTiers;
 const changeEvent = 'foliole:sidebar-layout-tiers-changed';
 const events = [changeEvent, 'storage', RUNTIME_APP_SETTINGS_SAVED_EVENT];
 
@@ -25,13 +29,27 @@ function readPreference() {
   return getWhitelistedLocalStorageItem(key);
 }
 
-export function useSavedSidebarTiers() {
-  const raw = useSyncExternalStore(subscribe, readPreference, () => null);
+/** Until Feed has tiers of its own it starts from the library's, with the right sidebar closed. */
+function seedFeedTiers(libraryRaw: string | null) {
+  const tiers = parseSidebarTiers(libraryRaw);
+  if (!tiers) return null;
+  return JSON.stringify(tiers.map(tier => tier.right.mode === 'dock'
+    ? { ...tier, right: { ...tier.right, mode: 'closed' } }
+    : tier));
+}
+
+function readScopedPreference(scope: SidebarScope) {
+  if (scope === 'library') return readPreference();
+  return getWhitelistedLocalStorageItem(feedKey) ?? seedFeedTiers(readPreference());
+}
+
+export function useSavedSidebarTiers(scope: SidebarScope = 'library') {
+  const raw = useSyncExternalStore(subscribe, () => readScopedPreference(scope), () => null);
   return useMemo(() => parseSidebarTiers(raw), [raw]);
 }
 
-export async function saveSidebarTiers(tiers: SidebarTier[]) {
-  const persisted = saveWhitelistedLocalStorageItem(key, JSON.stringify(tiers));
+export async function saveSidebarTiers(tiers: SidebarTier[], scope: SidebarScope = 'library') {
+  const persisted = saveWhitelistedLocalStorageItem(scope === 'feed' ? feedKey : key, JSON.stringify(tiers));
   window.dispatchEvent(new Event(changeEvent));
   return persisted;
 }
@@ -48,23 +66,23 @@ export function initializeSidebarTiers(percent: number, previous: Pick<SidebarTi
   void saveSidebarTiers(tiers);
 }
 
-export function saveSidebarTierWidth(id: string, side: SidebarSide, width: number) {
-  const current = parseSidebarTiers(readPreference());
+export function saveSidebarTierWidth(id: string, side: SidebarSide, width: number, scope: SidebarScope = 'library') {
+  const current = parseSidebarTiers(readScopedPreference(scope));
   if (!current?.some(tier => tier.id === id)) return;
   void saveSidebarTiers(current.map(tier =>
     tier.id === id ? { ...tier, [side]: { ...tier[side], width } } : tier
-  ));
+  ), scope);
 }
 
-export function resetSidebarTierWidths(id: string, percent: number) {
-  const current = parseSidebarTiers(readPreference());
+export function resetSidebarTierWidths(id: string, percent: number, scope: SidebarScope = 'library') {
+  const current = parseSidebarTiers(readScopedPreference(scope));
   const defaults = selectSidebarTier(defaultSidebarTiers, percent);
   if (!current?.some(tier => tier.id === id) || !defaults) return;
   void saveSidebarTiers(current.map(tier => tier.id === id ? {
     ...tier,
     left: { ...tier.left, width: defaults.left.width },
     right: { ...tier.right, width: defaults.right.width }
-  } : tier));
+  } : tier), scope);
 }
 
 export function useSidebarLayoutWindowPercent() {

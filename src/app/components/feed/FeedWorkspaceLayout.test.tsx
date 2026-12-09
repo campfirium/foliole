@@ -1,4 +1,5 @@
 import { renderHook } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { loadFeedLayoutPreference, saveFeedLayoutPreference } from '../../../store/workspaceLayoutPrefs';
@@ -62,4 +63,33 @@ it('collapses the right sidebar on the first visit and hands the library layout 
   expect(chrome.onSetRightSidebarWidth).toHaveBeenLastCalledWith(320);
   expect(chrome.setActiveRightPanelId).toHaveBeenLastCalledWith('details');
   expect(chrome.onToggleRightSidebarVisibility).toHaveBeenCalledTimes(2);
+});
+
+it('keeps the two layouts apart when Strict Mode runs the open effect twice before props catch up', () => {
+  saveFeedLayoutPreference({ listCollapsed: false, listWidth: 410, rightPanel: 'assistant', rightSidebarCollapsed: false, rightSidebarWidth: 360 });
+  mode.open = true;
+  const chrome = makeChrome();
+  renderHook(() => useFeedWorkspaceLayout(chrome), { wrapper: StrictMode });
+  expect(loadFeedLayoutPreference({ listWidth: 0, rightSidebarWidth: 0 })).toMatchObject({ listWidth: 410, rightPanel: 'assistant', rightSidebarWidth: 360 });
+  expect(chrome.onSetListWidth).toHaveBeenLastCalledWith(410);
+  expect(chrome.onSetRightSidebarWidth).toHaveBeenLastCalledWith(360);
+});
+
+it('leaves widths and collapse states to the sidebar tiers and only swaps the right panel while they are active', () => {
+  saveFeedLayoutPreference({ listCollapsed: true, listWidth: 410, rightPanel: 'assistant', rightSidebarCollapsed: false, rightSidebarWidth: 360 });
+  mode.open = true;
+  let chrome = makeChrome({ compactSidebars: { tiered: true } });
+  const setPanel = chrome.setActiveRightPanelId;
+  const { rerender } = renderHook(() => useFeedWorkspaceLayout(chrome));
+  expect(chrome.setActiveRightPanelId).toHaveBeenCalledWith('assistant');
+  chrome = { ...chrome, activeRightPanelId: 'assistant' };
+  rerender();
+  expect(chrome.onSetListWidth).not.toHaveBeenCalled();
+  expect(chrome.onSetRightSidebarWidth).not.toHaveBeenCalled();
+  expect(chrome.onToggleListVisibility).not.toHaveBeenCalled();
+  expect(chrome.onToggleRightSidebarVisibility).not.toHaveBeenCalled();
+  mode.open = false;
+  rerender();
+  expect(setPanel).toHaveBeenLastCalledWith('details');
+  expect(loadFeedLayoutPreference({ listWidth: 0, rightSidebarWidth: 0 })).toMatchObject({ listWidth: 410, rightSidebarWidth: 360, rightPanel: 'assistant' });
 });
