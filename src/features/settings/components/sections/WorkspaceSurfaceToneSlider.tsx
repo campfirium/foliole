@@ -1,11 +1,5 @@
-import { RotateCcw } from 'lucide-react';
-
 import { useTranslation } from '../../../../shared/localization/LocalizationProvider';
-import {
-  settingsControlValueClassName,
-  settingsRangeClassName,
-  settingsUtilityIconButtonClassName
-} from '../../../../shared/ui';
+import { settingsControlValueClassName, settingsRangeClassName } from '../../../../shared/ui';
 import {
   WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT,
   WORKSPACE_SURFACE_TONE_SHIFT_MAX,
@@ -13,11 +7,13 @@ import {
   WORKSPACE_SURFACE_TONE_SHIFT_STEP
 } from '../../model/workspaceSurfaceToneAdjust';
 
-function formatToneShiftLabel(value: number) {
-  if (value > 0) {
-    return `+${value}%`;
-  }
-  return `${value}%`;
+const ZERO_TICK_PERCENT =
+  ((WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT - WORKSPACE_SURFACE_TONE_SHIFT_MIN) /
+    (WORKSPACE_SURFACE_TONE_SHIFT_MAX - WORKSPACE_SURFACE_TONE_SHIFT_MIN)) *
+  100;
+
+function formatToneShiftValue(value: number) {
+  return value > 0 ? `+${value}%` : `${value}%`;
 }
 
 export function WorkspaceSurfaceToneSlider(props: {
@@ -26,34 +22,33 @@ export function WorkspaceSurfaceToneSlider(props: {
   value: number;
 }) {
   const t = useTranslation();
-  const isDefault = props.value === WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT;
 
   return (
-    <div className="inline-flex items-center gap-2">
-      <span className="shrink-0 text-sm text-foreground/82">{t('settings.appearance.surface.toneShift.title')}</span>
-      <input
-        aria-label={t('settings.appearance.surface.toneShift.aria')}
-        className={settingsRangeClassName('w-24 sm:w-28')}
-        disabled={props.disabled}
-        max={WORKSPACE_SURFACE_TONE_SHIFT_MAX}
-        min={WORKSPACE_SURFACE_TONE_SHIFT_MIN}
-        onChange={(event) => props.onChange(Number(event.target.value))}
-        step={WORKSPACE_SURFACE_TONE_SHIFT_STEP}
-        type="range"
-        value={props.value}
-      />
-      <span className={settingsControlValueClassName('min-w-[2.75rem]')}>
-        {formatToneShiftLabel(props.value)}
+    <div className="inline-flex shrink-0 items-center gap-2">
+      <span className="shrink-0 text-xs text-foreground/64">{t('settings.appearance.surface.toneShift.title')}</span>
+      <div className="relative inline-flex w-20 items-center sm:w-24">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 h-2.5 w-px -translate-y-1/2 bg-divider"
+          style={{ left: `${ZERO_TICK_PERCENT}%` }}
+        />
+        <input
+          aria-label={t('settings.appearance.surface.toneShift.aria')}
+          className={settingsRangeClassName('relative z-10 w-full')}
+          disabled={props.disabled}
+          max={WORKSPACE_SURFACE_TONE_SHIFT_MAX}
+          min={WORKSPACE_SURFACE_TONE_SHIFT_MIN}
+          onChange={(event) => props.onChange(Number(event.target.value))}
+          onDoubleClick={() => props.onChange(WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT)}
+          step={WORKSPACE_SURFACE_TONE_SHIFT_STEP}
+          title={t('settings.appearance.surface.toneShift.doubleClickReset')}
+          type="range"
+          value={props.value}
+        />
+      </div>
+      <span className={settingsControlValueClassName('min-w-[2.5rem]')}>
+        {formatToneShiftValue(props.value)}
       </span>
-      <button
-        aria-label={t('settings.appearance.surface.toneShift.reset')}
-        className={settingsUtilityIconButtonClassName(false, 'size-7 rounded-sm px-0')}
-        disabled={props.disabled || isDefault}
-        onClick={() => props.onChange(WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT)}
-        type="button"
-      >
-        <RotateCcw aria-hidden="true" className="text-current" size={14} strokeWidth={1.9} />
-      </button>
     </div>
   );
 }

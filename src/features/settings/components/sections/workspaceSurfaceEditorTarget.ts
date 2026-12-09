@@ -1,6 +1,35 @@
+import { useEffect, useState, type RefObject } from 'react';
+
 import type { AppearanceSettingsContextValue } from '../../context/appearanceSettingsContext';
 import type { WorkspaceSurfaceTarget } from '../../model/workspaceSurfaceScope';
 import type { WorkspaceSurfaceAssignments, WorkspaceSurfacePalette } from '../../model/workspaceSurfaceSettings';
+
+export function useWorkspaceSurfaceEditingTarget(input: {
+  appearance: AppearanceSettingsContextValue;
+  onRequestedSurfaceTargetConsumed?: (() => void) | undefined;
+  requestedSurfaceTarget?: WorkspaceSurfaceTarget | null | undefined;
+  sectionRef: RefObject<HTMLDivElement | null>;
+}) {
+  const { appearance, onRequestedSurfaceTargetConsumed, requestedSurfaceTarget, sectionRef } = input;
+  const feedCustomEnabled = appearance.feedWorkspaceSurface.customEnabled;
+  const [editingTarget, setEditingTarget] = useState<WorkspaceSurfaceTarget>(() =>
+    feedCustomEnabled ? (requestedSurfaceTarget ?? appearance.activeWorkspaceSurfaceTarget) : 'main'
+  );
+
+  useEffect(() => {
+    if (!requestedSurfaceTarget) return;
+    if (requestedSurfaceTarget === 'feed' && feedCustomEnabled) setEditingTarget('feed');
+    else if (requestedSurfaceTarget === 'main') setEditingTarget('main');
+    sectionRef.current?.scrollIntoView?.({ block: 'start' });
+    onRequestedSurfaceTargetConsumed?.();
+  }, [feedCustomEnabled, onRequestedSurfaceTargetConsumed, requestedSurfaceTarget, sectionRef]);
+
+  useEffect(() => {
+    if (!feedCustomEnabled && editingTarget === 'feed') setEditingTarget('main');
+  }, [editingTarget, feedCustomEnabled]);
+
+  return { editingTarget, setEditingTarget };
+}
 
 export interface WorkspaceSurfaceEditableSlot {
   assignments: WorkspaceSurfaceAssignments;

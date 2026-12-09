@@ -131,7 +131,7 @@ it('adjusts workspace surface tone shift losslessly and resets it to zero when s
     expect(document.documentElement.style.getPropertyValue('--workspace-region-main-rail-bg')).toBe('#e7e4e0');
   });
 
-  fireEvent.click(screen.getByRole('button', { name: 'Reset color intensity' }));
+  fireEvent.doubleClick(slider);
   await waitFor(() => {
     expect(slider.value).toBe('0');
     expect(document.documentElement.style.getPropertyValue('--workspace-region-main-rail-bg')).toBe(

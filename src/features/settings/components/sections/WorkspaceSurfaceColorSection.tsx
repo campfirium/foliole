@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import { useTranslation } from '../../../../shared/localization/LocalizationProvider';
 import {
@@ -21,6 +21,7 @@ import {
   useWorkspaceSurfaceEditor,
   useWorkspaceSurfacePainting
 } from './WorkspaceSurfaceColorSection.logic';
+import { useWorkspaceSurfaceEditingTarget } from './workspaceSurfaceEditorTarget';
 import { WorkspaceSurfaceFreePalette } from './WorkspaceSurfaceFreePalette';
 import { WorkspaceSurfaceGrid } from './WorkspaceSurfaceGrid';
 import { WorkspaceSurfacePaletteEditor } from './WorkspaceSurfacePaletteEditor';
@@ -33,16 +34,12 @@ export function WorkspaceSurfaceColorSection(props: {
 }) {
   const appearance = useAppearanceSettings();
   const sectionRef = useRef<HTMLDivElement | null>(null);
-  const [editingTarget, setEditingTarget] = useState<WorkspaceSurfaceTarget>(
-    () => props.requestedSurfaceTarget ?? appearance.activeWorkspaceSurfaceTarget
-  );
-
-  useEffect(() => {
-    if (!props.requestedSurfaceTarget) return;
-    setEditingTarget(props.requestedSurfaceTarget);
-    sectionRef.current?.scrollIntoView?.({ block: 'start' });
-    props.onRequestedSurfaceTargetConsumed?.();
-  }, [props.onRequestedSurfaceTargetConsumed, props.requestedSurfaceTarget]);
+  const { editingTarget, setEditingTarget } = useWorkspaceSurfaceEditingTarget({
+    appearance,
+    onRequestedSurfaceTargetConsumed: props.onRequestedSurfaceTargetConsumed,
+    requestedSurfaceTarget: props.requestedSurfaceTarget,
+    sectionRef
+  });
 
   const editor = useWorkspaceSurfaceEditor(appearance, editingTarget);
   const paintRegion = (regionId: WorkspaceSurfaceRegionId) => {
@@ -110,18 +107,27 @@ function WorkspaceSurfaceSectionContent(props: {
   painting: ReturnType<typeof useWorkspaceSurfacePainting>;
 }) {
   const { surface } = props.editor;
+  const isFeedLinked = !props.editor.appearance.feedWorkspaceSurface.customEnabled;
   return (
     <div className={`relative grid gap-5 px-5 py-5 ${SETTINGS_SURFACE_SIDEBAR_GRID_CLASS_NAME}`} ref={props.editor.editorHostRef}>
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         <WorkspaceSurfaceTargetBar
-          isFollowingMain={surface.isFollowingMain}
-          onChangeFollowMain={(follow) => surface.setCustomEnabled(!follow)}
+          isFollowingMain={isFeedLinked}
           onChangeTarget={props.onChangeTarget}
           onChangeToneShift={(value) => {
             if (props.editor.generatedMode === 'automatic') {
               props.editor.setGeneratedMode('manual');
             }
             surface.setToneShift(value);
+          }}
+          onToggleLink={() => {
+            if (isFeedLinked) {
+              props.editor.appearance.feedWorkspaceSurface.setCustomEnabled(true);
+              props.onChangeTarget('feed');
+            } else {
+              props.editor.appearance.feedWorkspaceSurface.setCustomEnabled(false);
+              props.onChangeTarget('main');
+            }
           }}
           target={props.editor.editingTarget}
           toneShift={surface.toneShift}

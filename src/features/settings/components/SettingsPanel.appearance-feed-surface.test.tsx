@@ -23,7 +23,7 @@ afterEach(() => {
   closeFeedView();
 });
 
-it('switches between Library and Feed surface targets with a 2-row Feed grid, follow switch, independent persistence, and live preview restore', async () => {
+it('disables Feed while linked, switches to Feed 2-row grid on unlink, previews Feed, and returns to Main on relink', async () => {
   renderWithMouseGestureProvider(
     <>
       <FeedOpenProbe />
@@ -32,29 +32,32 @@ it('switches between Library and Feed surface targets with a 2-row Feed grid, fo
   );
 
   fireEvent.click(screen.getByRole('button', { name: 'Appearance' }));
-  expect(screen.getByRole('radio', { name: 'Main' })).toHaveAttribute('aria-checked', 'true');
+  const mainTab = screen.getByRole('radio', { name: 'Main' });
+  const feedTab = screen.getByRole('radio', { name: 'Feed' });
+  expect(mainTab).toHaveAttribute('aria-checked', 'true');
+  expect(feedTab).toBeDisabled();
   expect(screen.getByRole('button', { name: 'Bottom document' })).toBeInTheDocument();
 
-  // Switch to Feed target: shows 2-row Feed grid without footer row and defaults to following main.
-  fireEvent.click(screen.getByRole('radio', { name: 'Feed' }));
-  expect(screen.getByRole('radio', { name: 'Feed' })).toHaveAttribute('aria-checked', 'true');
+  // Clicking the middle link icon unlinks Feed and activates the 2-row Feed preview grid.
+  fireEvent.click(screen.getByRole('button', { name: 'Unlink Feed to customize separately' }));
+  await waitFor(() => {
+    expect(feedTab).not.toBeDisabled();
+    expect(feedTab).toHaveAttribute('aria-checked', 'true');
+    expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.feedWorkspaceSurfaceCustomEnabled)).toBe('true');
+  });
   expect(screen.queryByRole('button', { name: 'Bottom document' })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Main subscriptions' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Main posts' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Main post' })).toBeInTheDocument();
-  const followSwitch = screen.getByRole('switch', { name: 'Follow main workspace' });
-  expect(followSwitch).toHaveAttribute('aria-checked', 'true');
 
-  // Selecting a random palette under Feed enables independent Feed surface without mutating Library storage.
+  // Selecting a random palette under Feed persists only to Feed storage.
   fireEvent.click(screen.getByRole('button', { name: 'Random palette 1' }));
   await waitFor(() => {
-    expect(followSwitch).toHaveAttribute('aria-checked', 'false');
-    expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.feedWorkspaceSurfaceCustomEnabled)).toBe('true');
     expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.feedWorkspaceSurfacePalette)).not.toBeNull();
     expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.workspaceSurfacePalette)).toBeNull();
   });
 
-  // Previewing while editing Feed opens the underlying Feed view and restores Library on Escape.
+  // Previewing while editing Feed opens the underlying Feed view and restores Main on Escape.
   expect(screen.getByTestId('feed-open-probe')).toHaveTextContent('false');
   fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
   await waitFor(() => {
@@ -65,10 +68,11 @@ it('switches between Library and Feed surface targets with a 2-row Feed grid, fo
     expect(screen.getByTestId('feed-open-probe')).toHaveTextContent('false');
   });
 
-  // Re-enabling Follow switches Feed back to inheriting the Library palette.
-  fireEvent.click(followSwitch);
+  // Clicking the link icon again relinks Feed to Main, switches back to Main, and disables Feed tab.
+  fireEvent.click(screen.getByRole('button', { name: 'Link Feed to Main' }));
   await waitFor(() => {
-    expect(followSwitch).toHaveAttribute('aria-checked', 'true');
+    expect(mainTab).toHaveAttribute('aria-checked', 'true');
+    expect(feedTab).toBeDisabled();
     expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.feedWorkspaceSurfaceCustomEnabled)).toBe('false');
   });
   expect(screen.getByRole('button', { name: 'Left toolbar middle' })).toHaveStyle({
@@ -76,7 +80,8 @@ it('switches between Library and Feed surface targets with a 2-row Feed grid, fo
   });
 });
 
-it('jumps from Settings -> Feed quick entry straight into Appearance with the Feed target selected', async () => {
+it('jumps from Settings -> Feed quick entry into Appearance and selects Feed when already unlinked', async () => {
+  window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.feedWorkspaceSurfaceCustomEnabled, 'true');
   window.electronAPI = {
     getWindowWidthRatio: async () => 1,
     onWindowResized: () => () => undefined
@@ -114,7 +119,8 @@ it('jumps from Settings -> Feed quick entry straight into Appearance with the Fe
   });
 });
 
-it('defaults the Appearance surface editor to Feed when settings open while Feed is active', async () => {
+it('defaults the Appearance surface editor to Feed when Feed is open and already unlinked', async () => {
+  window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.feedWorkspaceSurfaceCustomEnabled, 'true');
   openFeedView();
   renderWithMouseGestureProvider(<SettingsPanel {...createProps()} desktopAdapters={settingsDesktopAdapters} />);
 
