@@ -37,7 +37,7 @@ beforeEach(() => {
 it('lists every subscription as a table row with post count, only a set interval and the status', async () => {
   renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
   await screen.findByText('Alpha');
-  expect(document.querySelector('[data-feed-subscription-row="b"] [data-feed-status="failing"]')?.textContent).toMatch(/ERR_CONNECTION_REFUSED/);
+  expect(document.querySelector('[data-feed-subscription-row="b"] [data-feed-status="failing"]')?.getAttribute('title')).toMatch(/ERR_CONNECTION_REFUSED/);
   expect(document.querySelector('[data-feed-subscription-row="b"] [data-feed-failure]')?.getAttribute('data-feed-failure')).toBe('temporary');
   await waitFor(() => expect(document.querySelector('[data-feed-subscription="a"]')?.textContent).toContain('14'));
   expect(document.querySelector('[data-feed-subscription="a"] [data-feed-interval]')?.getAttribute('data-feed-interval')).toBe('default');
@@ -58,6 +58,19 @@ it('searches by name and filters to the subscriptions with problems', async () =
   fireEvent.click(await screen.findByTestId('feed-filter-failing'));
   expect(screen.queryByText('Alpha')).toBeNull();
   expect(screen.getByText('Probe')).toBeTruthy();
+});
+
+it('groups subscriptions under collapsible folders with the ungrouped ones after', async () => {
+  repository.listSubscriptions.mockResolvedValue([
+    subscription({ groupName: 'Tech', id: 'g1', title: 'In Tech' }),
+    subscription({ id: 'u1', title: 'Loose' })
+  ]);
+  renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
+  await screen.findByText('In Tech');
+  expect(screen.getByText('Loose')).toBeTruthy();
+  fireEvent.click(document.querySelector('[data-feed-group="Tech"]')!);
+  expect(screen.queryByText('In Tech')).toBeNull();
+  expect(screen.getByText('Loose')).toBeTruthy();
 });
 
 it('opens the row menu on right-click and refreshes that subscription', async () => {
@@ -102,5 +115,6 @@ it('flags a subscription that has failed for days as long term, with the reason'
   await screen.findByText('Dead');
   const status = document.querySelector('[data-feed-subscription-row="dead"] [data-feed-failure]');
   expect(status?.getAttribute('data-feed-failure')).toBe('longTerm');
-  expect(status?.textContent).toMatch(/address may be dead.*Reason: HTTP 404/);
+  expect(status?.textContent).toMatch(/address may be dead/);
+  expect(status?.getAttribute('title')).toMatch(/Reason: HTTP 404/);
 });

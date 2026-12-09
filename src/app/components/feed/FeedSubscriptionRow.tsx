@@ -33,10 +33,10 @@ export function FeedSubscriptionDescription({ bufferView, compact = false, failu
           className={failure === 'longTerm' ? 'block text-destructive' : 'block'}
           data-feed-failure={failure ?? 'temporary'}
           data-feed-status="failing"
+          title={compact ? t('desktop.feed.failure.detail', { message: status.message }) : undefined}
         >
           {failure === 'longTerm' ? t('desktop.feed.failure.longTerm') : t('desktop.feed.failure.temporary')}
-          {' '}
-          {t('desktop.feed.failure.detail', { message: status.message })}
+          {compact ? null : ` ${t('desktop.feed.failure.detail', { message: status.message })}`}
         </span>
       ) : compact ? null : (
         <span className="block">{status.lastSuccessAt ? t('desktop.feed.lastFetched', { date: formatFeedDate(status.lastSuccessAt, locale) }) : t('desktop.feed.neverFetched')}</span>
@@ -48,7 +48,7 @@ export function FeedSubscriptionDescription({ bufferView, compact = false, failu
       {subscription.autoFullTextPaused ? (
         <span className="block text-destructive" data-feed-status="full-text-paused">{t('desktop.feed.fullText.paused')}</span>
       ) : null}
-      {subscription.gap ? <FeedGapNote gap={subscription.gap} sourceId={subscription.id} /> : null}
+      {subscription.gap && !compact ? <FeedGapNote gap={subscription.gap} sourceId={subscription.id} /> : null}
     </>
   );
 }
@@ -70,7 +70,7 @@ function FeedBufferCannotFetchNote({ subscription }: { subscription: FeedSubscri
 }
 
 /** Column layout shared by the table header and every row of the management page. */
-export const FEED_TABLE_COLUMNS = 'grid-cols-[minmax(0,2fr)_minmax(0,1fr)_3.5rem_2.5rem_4.5rem_5.5rem_1.75rem]';
+export const FEED_TABLE_COLUMNS = 'grid-cols-[minmax(0,1fr)_3.5rem_2.5rem_4.5rem_5.5rem_1.75rem]';
 
 /** One subscription as a table row: name, folder, post count, full-text toggle, own interval (only when set), last update and the shared row menu (⋯ or right-click). */
 export function FeedSubscriptionRow({ bufferView, count, failure, onOpenMenu, subscription }: {
@@ -92,8 +92,14 @@ export function FeedSubscriptionRow({ bufferView, count, failure, onOpenMenu, su
       onContextMenu={(event) => onOpenMenu(event, subscription)}
     >
       <div className={`grid h-9 items-center gap-3 text-ui-md ${FEED_TABLE_COLUMNS}`} data-feed-subscription={subscription.id}>
-        <span className="truncate" title={subscription.feedUrl}>{subscription.title}</span>
-        <span className="truncate text-foreground/60">{subscription.groupName ?? ''}</span>
+        <span className="flex min-w-0 items-baseline gap-2">
+          <span className="shrink-0 max-w-[60%] truncate" title={subscription.feedUrl}>{subscription.title}</span>
+          {hasNotes ? (
+            <span className="min-w-0 truncate text-ui-sm text-foreground/60 [&>span]:mr-2 [&>span]:inline">
+              <FeedSubscriptionDescription bufferView={bufferView} compact failure={failure} subscription={subscription} />
+            </span>
+          ) : null}
+        </span>
         <span className="text-right tabular-nums text-foreground/60">{count}</span>
         <button
           aria-label={t('desktop.feed.fullText.autoFor', { title: subscription.title })}
@@ -116,11 +122,6 @@ export function FeedSubscriptionRow({ bufferView, count, failure, onOpenMenu, su
           onClick={(event) => onOpenMenu(event, subscription)}
         />
       </div>
-      {hasNotes ? (
-        <div className="pb-2 text-ui-sm text-foreground/60">
-          <FeedSubscriptionDescription bufferView={bufferView} compact failure={failure} subscription={subscription} />
-        </div>
-      ) : null}
     </div>
   );
 }

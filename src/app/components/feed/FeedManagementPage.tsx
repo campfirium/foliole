@@ -1,3 +1,4 @@
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { type ComponentProps, useEffect, useMemo, useState } from 'react';
 
 import { classifyFeedFailure, isEveryFeedFailing } from '../../../../lib/core/feed/feedFailure';
@@ -10,7 +11,7 @@ import { AppButton, AppInput, SettingsSection } from '../../../shared/ui';
 import { FeedGapAdvice } from './FeedGapNote';
 import { FeedOpmlSection } from './FeedOpmlSection';
 import { FeedRemoteSourceRow } from './FeedRemoteSourceRow';
-import { groupFeedSubscriptions } from './FeedSubscriptionColumn';
+import { FEED_UNGROUPED_COLLAPSE_KEY, groupFeedSubscriptions } from './FeedSubscriptionColumn';
 import { FeedSubscriptionEditDialog } from './FeedSubscriptionEditDialog';
 import { FEED_TABLE_COLUMNS, FeedSubscriptionRow } from './FeedSubscriptionRow';
 import { FeedTreeContextMenu, type FeedTreeMenuState } from './FeedTreeContextMenu';
@@ -72,6 +73,22 @@ function FeedManagementFilters({ failingCount, onlyFailing, onQuery, onToggleFai
   );
 }
 
+function FeedGroupHeader({ count, name, onToggle, open }: { count: number; name: string; onToggle: () => void; open: boolean }) {
+  return (
+    <button
+      aria-expanded={open}
+      className="flex w-full items-center gap-1.5 border-t border-foreground/[0.06] px-settings-panel-x py-1.5 text-left text-ui-md font-medium text-foreground/80 hover:bg-foreground/[0.03]"
+      data-feed-group={name}
+      onClick={onToggle}
+      type="button"
+    >
+      {open ? <ChevronDown aria-hidden="true" size={14} /> : <ChevronRight aria-hidden="true" size={14} />}
+      <span>{name}</span>
+      <span className="font-normal text-foreground/45">{count}</span>
+    </button>
+  );
+}
+
 function FeedSubscriptionTable({ bufferView, counts, everyFeedFailing, now, onOpenMenu, subscriptions, total }: {
   bufferView: FeedBufferSettingsView | null;
   counts: Record<string, number>;
@@ -83,25 +100,45 @@ function FeedSubscriptionTable({ bufferView, counts, everyFeedFailing, now, onOp
 }) {
   const { t } = useLocalization();
   if (total === 0) return <p className="px-settings-panel-x text-ui-md text-foreground/64">{t('desktop.feed.noSubscriptions')}</p>;
-  const columns = ['name', 'folder', 'posts', 'fullText', 'interval', 'updated'] as const;
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  const { groups, ungrouped } = groupFeedSubscriptions(subscriptions);
+  const sections = [
+    ...groups.map((group) => ({ key: group.name, members: group.subscriptions, name: group.name })),
+    ...(ungrouped.length > 0 ? [{ key: FEED_UNGROUPED_COLLAPSE_KEY, members: ungrouped, name: groups.length > 0 ? t('desktop.feed.ungrouped') : null }] : [])
+  ];
+  const toggle = (key: string) => setCollapsed((current) => {
+    const next = new Set(current);
+    if (!next.delete(key)) next.add(key);
+    return next;
+  });
+  const columns = ['posts', 'fullText', 'interval', 'updated'] as const;
   return (
     <div>
       <div className={`grid items-center gap-3 px-settings-panel-x pb-1 text-ui-xs text-foreground/45 ${FEED_TABLE_COLUMNS}`}>
+        <span>{t('desktop.feed.manage.column.name')}</span>
         {columns.map((column) => (
           <span className={column === 'posts' ? 'text-right' : column === 'fullText' ? 'text-center' : ''} key={column}>{t(`desktop.feed.manage.column.${column}`)}</span>
         ))}
         <span />
       </div>
-      {subscriptions.map((subscription) => (
-        <FeedSubscriptionRow
-          bufferView={bufferView}
-          count={counts[subscription.id] ?? 0}
-          failure={classifyFeedFailure(subscription, { everyFeedFailing, now })}
-          key={subscription.id}
-          onOpenMenu={onOpenMenu}
-          subscription={subscription}
-        />
-      ))}
+      {sections.map((section) => {
+        const open = section.name === null || !collapsed.has(section.key);
+        return (
+          <div key={section.key}>
+            {section.name === null ? null : <FeedGroupHeader count={section.members.length} name={section.name} onToggle={() => toggle(section.key)} open={open} />}
+            {open ? section.members.map((subscription) => (
+              <FeedSubscriptionRow
+                bufferView={bufferView}
+                count={counts[subscription.id] ?? 0}
+                failure={classifyFeedFailure(subscription, { everyFeedFailing, now })}
+                key={subscription.id}
+                onOpenMenu={onOpenMenu}
+                subscription={subscription}
+              />
+            )) : null}
+          </div>
+        );
+      })}
     </div>
   );
 }
