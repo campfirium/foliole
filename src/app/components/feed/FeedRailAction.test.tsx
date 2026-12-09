@@ -18,14 +18,14 @@ function renderRail() {
   return render(<FeedRailAction className="" icon={<i />} label="Feed" onClick={() => undefined} />);
 }
 
-it('shows a plain dot, never a number, while posts are unread', () => {
+it('tints the icon, never shows a number, while posts are unread', () => {
   renderRail();
-  expect(screen.getByTestId('feed-rail-unread-dot')).toBeInTheDocument();
+  expect(screen.getByRole('button').dataset.feedUnreadTint).toBe('true');
   expect(screen.queryByText('99+')).toBeNull();
 });
 
-it('hides the dot once the setting is turned off', () => {
+it('drops the tint once the setting is turned off', () => {
   renderRail();
   act(() => setFeedRailUnreadDot(false));
-  expect(screen.queryByTestId('feed-rail-unread-dot')).toBeNull();
+  expect(screen.getByRole('button').dataset.feedUnreadTint).toBeUndefined();
 });
