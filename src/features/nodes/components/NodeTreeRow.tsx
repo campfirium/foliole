@@ -29,6 +29,8 @@ interface NodeTreeRowProps {
   nodeIconState?: NodeTreeRowIconState;
   showIcon?: boolean;
   showLeafChevronPlaceholder?: boolean;
+  /** Drawn in the arrow column of a row without children (a Feed subscription's avatar). */
+  leafLeading?: ReactNode;
   isSelected: boolean;
   hasChildren: boolean;
   dragDisabledLabel?: string | null;
@@ -80,6 +82,7 @@ function renderNodeTreeRowButton(props: {
   nodeIconState: NodeTreeRowIconState;
   showIcon: boolean;
   showLeafChevronPlaceholder: boolean;
+  leafLeading?: ReactNode;
   isSelected: boolean;
   label: string;
   labelTooltipText?: string;
@@ -135,6 +138,7 @@ function NodeTreeRowImpl(props: NodeTreeRowProps) {
         nodeIconState: props.nodeIconState ?? 'scheduled',
         showIcon: props.showIcon ?? true,
         showLeafChevronPlaceholder: props.showLeafChevronPlaceholder ?? true,
+        ...(props.leafLeading !== undefined ? { leafLeading: props.leafLeading } : {}),
         isSelected: props.isSelected,
         label: props.label,
         ...(props.labelTooltipText !== undefined ? { labelTooltipText: props.labelTooltipText } : {}),
@@ -181,6 +185,7 @@ function areNodeTreeRowPropsEqual(previous: NodeTreeRowProps, next: NodeTreeRowP
     previous.nodeIconState === next.nodeIconState &&
     previous.showIcon === next.showIcon &&
     previous.showLeafChevronPlaceholder === next.showLeafChevronPlaceholder &&
+    previous.leafLeading === next.leafLeading &&
     previous.rowSpacing === next.rowSpacing &&
     previous.tabIndex === next.tabIndex &&
     previous.rowAction === next.rowAction &&

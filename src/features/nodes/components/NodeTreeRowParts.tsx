@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { cn } from '../../../shared/lib/utils';
 import { TruncatedTextTooltip } from '../../../shared/ui';
 import { projectNodeListLabel } from '../model/nodeListLabelProjection';
@@ -38,8 +40,16 @@ export function NodeTreeRowExpandToggle(props: {
   nodeId: string;
   onToggleCollapse: (nodeId: string) => void;
   showLeafPlaceholder: boolean;
+  leading?: ReactNode;
 }) {
   if (!props.hasChildren) {
+    if (props.leading) {
+      return (
+        <span aria-hidden="true" className="mr-[0.1875rem] flex size-[1.125rem] flex-none items-center justify-center" data-node-tree-leaf-leading="true">
+          {props.leading}
+        </span>
+      );
+    }
     if (!props.showLeafPlaceholder) {
       return <span aria-hidden="true" className="mr-[0.1875rem] size-[1.125rem] flex-none" />;
     }

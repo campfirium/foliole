@@ -95,6 +95,7 @@ export function renderNodeTreeRowButtonSurface(props: {
   trailingLabelContent?: ReactNode;
   showIcon: boolean;
   showLeafChevronPlaceholder: boolean;
+  leafLeading?: ReactNode;
   style: CSSProperties;
   tabIndex?: number;
   treeItemState: { 'aria-selected': boolean };
@@ -142,6 +143,7 @@ function renderNodeTreeRowButtonBody(
         nodeId={props.nodeId}
         onToggleCollapse={props.onToggleCollapse}
         showLeafPlaceholder={props.showLeafChevronPlaceholder}
+        {...(props.leafLeading !== undefined ? { leading: props.leafLeading } : {})}
       />
       {renderNodeTreeRowContent({
         descendantCount: props.descendantCount,

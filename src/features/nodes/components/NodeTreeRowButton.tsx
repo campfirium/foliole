@@ -31,6 +31,7 @@ export interface NodeTreeRowButtonProps {
   nodeIconState: NodeTreeRowIconState;
   showIcon: boolean;
   showLeafChevronPlaceholder: boolean;
+  leafLeading?: ReactNode;
   isSelected: boolean;
   label: string;
   labelTooltipText?: string;
@@ -90,6 +91,7 @@ export function NodeTreeRowButton(props: NodeTreeRowButtonProps) {
     }),
     showIcon: props.showIcon,
     showLeafChevronPlaceholder: props.showLeafChevronPlaceholder,
+    ...(props.leafLeading !== undefined ? { leafLeading: props.leafLeading } : {}),
     onToggleCollapse: props.onToggleCollapse,
     rename: props.rename,
     rowSpacing: props.rowSpacing,

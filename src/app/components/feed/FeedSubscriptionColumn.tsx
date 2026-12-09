@@ -1,5 +1,5 @@
 import { AlertCircle } from 'lucide-react';
-import { type MouseEvent as ReactMouseEvent, useMemo, useRef, useState } from 'react';
+import { type MouseEvent as ReactMouseEvent, type ReactNode, useMemo, useRef, useState } from 'react';
 
 import { classifyFeedFailure, isEveryFeedFailing } from '../../../../lib/core/feed/feedFailure';
 import type { FeedRemoteSource } from '../../../../lib/core/feed/feedRemoteSources';
@@ -9,6 +9,7 @@ import { getNodeListScrollContainerClassName } from '../../../features/nodes/com
 import { NodeTreeRow } from '../../../features/nodes/components/NodeTreeRow';
 import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
 
+import { FeedSourceAvatar } from './FeedSourceAvatar';
 import { feedGapShortText } from './feedManagementModel';
 import { FeedSubscriptionEditDialog } from './FeedSubscriptionEditDialog';
 import { FeedTreeContextMenu, type FeedTreeMenuState, openFeedTreeMenu } from './FeedTreeContextMenu';
@@ -60,6 +61,7 @@ interface FeedTreeRowArgs {
   depth: number;
   id: string;
   label: string;
+  leafLeading?: ReactNode;
   note?: string;
   onContextMenu?: (event: ReactMouseEvent<HTMLButtonElement>) => void;
   onSelect: () => void;
@@ -79,6 +81,7 @@ function renderFeedTreeRow(args: FeedTreeRowArgs, rowSpacing: number) {
       isSelected={args.active}
       key={args.id}
       label={args.label}
+      {...(args.leafLeading ? { leafLeading: args.leafLeading } : {})}
       {...(tooltip ? { labelTooltipText: tooltip } : {})}
       nodeId={args.id}
       {...(args.onContextMenu ? { onContextMenu: (_id: string, event: ReactMouseEvent<HTMLButtonElement>) => args.onContextMenu!(event) } : {})}
@@ -175,6 +178,7 @@ function useFeedTreeRows(args: {
     depth,
     id: `feed-source-${source.id}`,
     label: source.title,
+    leafLeading: <FeedSourceAvatar feedUrl={source.feedUrl} title={source.title} />,
     onContextMenu: (event) => openMenu(event, { kind: 'source', subscription: source }),
     onSelect: () => selectSource(source.id),
     problem: classifyFeedFailure(source, { everyFeedFailing, now }) === 'longTerm' ? t('desktop.feed.failure.longTermShort')
