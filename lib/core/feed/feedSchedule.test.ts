@@ -33,7 +33,7 @@ describe('feed fetch settings', () => {
 });
 
 describe('when subscriptions are due', () => {
-  const settings = { allowPrivateNetwork: false, intervalMinutes: 30, refreshOnLaunch: true };
+  const settings = { allowPrivateNetwork: false, enabled: true, intervalMinutes: 30, refreshOnLaunch: true };
 
   it('uses the default interval from the last attempt, and a source interval when set', () => {
     const fresh = subscription({ id: 'fresh', lastAttemptAt: minutesAgo(10) });
@@ -49,7 +49,7 @@ describe('when subscriptions are due', () => {
     const inherits = subscription({ id: 'inherits', lastAttemptAt: minutesAgo(999) });
     const own = subscription({ id: 'own', lastAttemptAt: minutesAgo(999), refreshIntervalMinutes: 15 });
     expect(nextFeedFetchDueAt(off, settings)).toBeNull();
-    const allOff = { allowPrivateNetwork: false, intervalMinutes: 0, refreshOnLaunch: true };
+    const allOff = { allowPrivateNetwork: false, enabled: true, intervalMinutes: 0, refreshOnLaunch: true };
     expect(dueFeedSubscriptions([off, inherits, own], allOff, NOW).map((item) => item.id)).toEqual(['own']);
     expect(nextFeedWakeAt([off, inherits], allOff)).toBeNull();
   });
