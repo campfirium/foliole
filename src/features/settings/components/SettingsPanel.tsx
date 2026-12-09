@@ -11,6 +11,7 @@ import {
   SETTINGS_CATEGORY_STORAGE_KEY,
   type SettingsCategoryId
 } from '../model/settingsPanelOptions';
+import type { WorkspaceSurfaceTarget } from '../model/workspaceSurfaceScope';
 
 import { SettingsMouseGesturesHeaderControl } from './sections/SettingsMouseGesturesSection';
 import {
@@ -138,7 +139,10 @@ type SettingsPanelBodyProps = {
 function createSettingsCategoryProps(
   props: SettingsPanelBodyProps,
   setIsBackdropTransparent: (value: boolean) => void,
-  setIsPreviewActive: (value: boolean) => void
+  enterPreview: (onRestore?: (() => void) | void) => void,
+  requestedSurfaceTarget: WorkspaceSurfaceTarget | null,
+  onRequestedSurfaceTargetConsumed: () => void,
+  onOpenFeedAppearance: () => void
 ): SettingsPanelCategoryProps {
   return {
     activeCategory: props.activeCategory,
@@ -167,9 +171,11 @@ function createSettingsCategoryProps(
     onChooseExternalAttachmentRoot: props.onChooseExternalAttachmentRoot,
     onChooseExternalSearchFolder: props.onChooseExternalSearchFolder,
     onDisconnectExternalSearchFolder: props.onDisconnectExternalSearchFolder,
+    onOpenFeedAppearance,
     onReconnectExternalSearchFolder: props.onReconnectExternalSearchFolder,
     onRebuildExternalSearchIndex: props.onRebuildExternalSearchIndex,
     onRemoveExternalSearchFolder: props.onRemoveExternalSearchFolder,
+    onRequestedSurfaceTargetConsumed,
     onRetryLoadExternalSearchFolders: props.onRetryLoadExternalSearchFolders,
     ...definedProps({ onRunSupportCommand: props.onRunSupportCommand }),
     onRebuildMirrorLinks: props.onRebuildMirrorLinks,
@@ -179,7 +185,11 @@ function createSettingsCategoryProps(
     pendingLocation: props.pendingLocation,
     ...definedProps({ previewDesktopSettings: props.previewDesktopSettings }),
     ...definedProps({ readwiseReaderCategoryContent: props.readwiseReaderCategoryContent }),
-    onEnterPreview: () => setIsPreviewActive(true),
+    requestedSurfaceTarget,
+    onEnterPreview: (target?: WorkspaceSurfaceTarget) => {
+      const restore = target ? props.desktopAdapters?.previewWorkspaceSurfaceTarget?.(target) : undefined;
+      enterPreview(restore);
+    },
     onSettingsBackdropTransparentChange: setIsBackdropTransparent
   };
 }
@@ -188,11 +198,24 @@ function SettingsPanelBody(props: SettingsPanelBodyProps) {
   const hotkeys = useHotkeySettings();
   const preview = useSettingsPreviewMode();
   const [isBackdropTransparent, setIsBackdropTransparent] = useState(false);
+  const [requestedSurfaceTarget, setRequestedSurfaceTarget] = useState<WorkspaceSurfaceTarget | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const searchQueryRef = useRef('');
   const search = useSettingsSearchState(props.setActiveCategory, props.requestedRowId ?? null, props.previewDesktopSettings);
   searchQueryRef.current = search.query;
-  const categoryProps = createSettingsCategoryProps(props, setIsBackdropTransparent, preview.setIsPreviewActive);
+  const consumeRequestedSurfaceTarget = useCallback(() => setRequestedSurfaceTarget(null), []);
+  const openFeedAppearance = useCallback(() => {
+    setRequestedSurfaceTarget('feed');
+    props.setActiveCategory('appearance');
+  }, [props.setActiveCategory]);
+  const categoryProps = createSettingsCategoryProps(
+    props,
+    setIsBackdropTransparent,
+    preview.enterPreview,
+    requestedSurfaceTarget,
+    consumeRequestedSurfaceTarget,
+    openFeedAppearance
+  );
   useSettingsPanelEscape(preview.isPreviewActive, searchQueryRef, props.onClose);
   useSettingsSearchTarget(props.activeCategory, search.targetRowId, scrollContainerRef, search.targetBlock);
 

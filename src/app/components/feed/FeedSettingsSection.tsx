@@ -34,7 +34,7 @@ import { notifyFeedDataChanged } from './feedViewStore';
 import { useFeedRemoteSources, useFeedSubscriptions } from './useFeedViewModel';
 
 /** Settings → Feed: automatic fetching, the cloud buffer, OPML, each subscription and the ones other computers fetch. */
-export function FeedSettingsSection() {
+export function FeedSettingsSection(props: { onOpenAppearance?: () => void } = {}) {
   const { t } = useLocalization();
   const subscriptions = useFeedSubscriptions();
   const remoteSources = useFeedRemoteSources();
@@ -45,6 +45,19 @@ export function FeedSettingsSection() {
     <div data-testid="feed-settings">
       <div>
         <FeedGapAdvice bufferEnabled={bufferEnabled} subscriptions={subscriptions} />
+        {props.onOpenAppearance ? (
+          <SettingsSection>
+            <SettingsRow
+              controlLayout="inline"
+              description={t('desktop.feed.appearance.description')}
+              title={t('desktop.feed.appearance.title')}
+            >
+              <AppButton onClick={props.onOpenAppearance} variant="subtle">
+                {t('desktop.feed.appearance.open')}
+              </AppButton>
+            </SettingsRow>
+          </SettingsSection>
+        ) : null}
         {settings.value ? <FeedFetchSettingsSection onChange={settings.save} value={settings.value} /> : null}
         <FeedBufferSection buffer={buffer} />
         <FeedOpmlSection subscriptions={subscriptions} />

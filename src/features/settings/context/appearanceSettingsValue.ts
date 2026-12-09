@@ -1,5 +1,8 @@
 import { useMemo } from 'react';
 
+import { applyWorkspaceSurfaceToneShift } from '../model/appearanceSettings';
+import { resolveActiveWorkspaceSurface } from '../model/feedWorkspaceSurfaceSettings';
+
 import { createAppearanceActions } from './appearanceSettingsActions';
 import type { AppearanceSettingsContextValue } from './appearanceSettingsContext';
 import type { useAppearanceStateValues } from './AppearanceSettingsProvider';
@@ -24,10 +27,31 @@ function createReadingSettingsValue(state: AppearanceStateValues) {
 }
 
 function createWorkspaceSettingsValue(state: AppearanceStateValues) {
+  const mainEffectivePalette = applyWorkspaceSurfaceToneShift(
+    state.workspaceSurfacePaletteState,
+    state.workspaceSurfaceToneShiftState,
+    state.resolvedBaseColorModeState
+  );
+  const active = resolveActiveWorkspaceSurface({
+    activeTarget: state.activeWorkspaceSurfaceTarget,
+    feedAssignments: state.feedWorkspaceSurface.value.assignments,
+    feedCustomEnabled: state.feedWorkspaceSurface.value.customEnabled,
+    feedPalette: state.feedWorkspaceSurface.basePalette,
+    feedToneShift: state.feedWorkspaceSurface.value.toneShift,
+    mainAssignments: state.workspaceSurfaceAssignmentsState,
+    mainPalette: state.workspaceSurfacePaletteState,
+    mainToneShift: state.workspaceSurfaceToneShiftState,
+    mode: state.resolvedBaseColorModeState
+  });
   return {
+    activeWorkspaceSurfaceAssignments: active.assignments,
+    activeWorkspaceSurfacePalette: active.palette,
+    activeWorkspaceSurfaceTarget: state.activeWorkspaceSurfaceTarget,
+    feedWorkspaceSurface: state.feedWorkspaceSurface.value,
     workspaceDividerOpacityPercent: state.workspaceDividerOpacityPercentState,
     workspaceSurfaceAssignments: state.workspaceSurfaceAssignmentsState,
-    workspaceSurfacePalette: state.workspaceSurfacePaletteState
+    workspaceSurfacePalette: mainEffectivePalette,
+    workspaceSurfaceToneShift: state.workspaceSurfaceToneShiftState
   };
 }
 
@@ -102,8 +126,12 @@ export function useAppearanceSettingsValue(state: AppearanceStateValues): Appear
       state.readingFontWeightSettings,
       state.readingLineHeightState,
       state.readingParagraphSpacingState,
+      state.activeWorkspaceSurfaceTarget,
+      state.feedWorkspaceSurface.basePalette,
+      state.feedWorkspaceSurface.value,
       state.workspaceDividerOpacityPercentState,
       state.workspaceSurfaceAssignmentsState,
-      state.workspaceSurfacePaletteState
+      state.workspaceSurfacePaletteState,
+      state.workspaceSurfaceToneShiftState
     ]);
 }

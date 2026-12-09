@@ -117,3 +117,36 @@ it('resets workspace surface settings back to the product default theme', async 
     expect(palette).toEqual(DEFAULT_WORKSPACE_SURFACE_PALETTE);
   });
 });
+
+it('adjusts workspace surface tone shift losslessly and resets it to zero when selecting a random palette', async () => {
+  renderWithMouseGestureProvider(<SettingsPanel {...createProps()} />);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Appearance' }));
+  const slider = screen.getByLabelText('Workspace surface color intensity') as HTMLInputElement;
+  expect(slider.value).toBe('0');
+
+  fireEvent.change(slider, { target: { value: '65' } });
+  await waitFor(() => {
+    expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.workspaceSurfaceToneShift)).toBe('65');
+    expect(document.documentElement.style.getPropertyValue('--workspace-region-main-rail-bg')).toBe('#e7e4e0');
+  });
+
+  fireEvent.click(screen.getByRole('button', { name: 'Reset color intensity' }));
+  await waitFor(() => {
+    expect(slider.value).toBe('0');
+    expect(document.documentElement.style.getPropertyValue('--workspace-region-main-rail-bg')).toBe(
+      DEFAULT_WORKSPACE_SURFACE_PALETTE[0]
+    );
+  });
+
+  fireEvent.change(slider, { target: { value: '-25' } });
+  await waitFor(() => {
+    expect(slider.value).toBe('-25');
+  });
+
+  fireEvent.click(screen.getByRole('button', { name: 'Random palette 1' }));
+  await waitFor(() => {
+    expect(slider.value).toBe('0');
+    expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.workspaceSurfaceToneShift)).toBe('0');
+  });
+});

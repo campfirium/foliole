@@ -34,7 +34,9 @@ import {
   setSelectionColorPreset,
   setWorkspaceDividerOpacityPercent,
   setWorkspaceSurfaceAssignments,
-  setWorkspaceSurfacePalette
+  setWorkspaceSurfacePalette,
+  setWorkspaceSurfaceToneShift,
+  WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT
 } from '../model/appearanceSettings';
 import type { BaseColorMode, ResolvedBaseColorMode } from '../model/baseColorMode';
 
@@ -73,6 +75,7 @@ export type AppearanceState = {
   workspaceDividerOpacityPercentState: number;
   workspaceSurfaceAssignmentsState: AppearanceSettingsContextValue['workspaceSurfaceAssignments'];
   workspaceSurfacePaletteState: AppearanceSettingsContextValue['workspaceSurfacePalette'];
+  workspaceSurfaceToneShiftState: number;
   setAccentColorPresetState: Setter<AccentColorPreset>;
   setAutoLocalizeRemoteImagesState: Setter<boolean>;
   setBaseColorModeState: Setter<BaseColorMode>;
@@ -102,6 +105,7 @@ export type AppearanceState = {
   setWorkspaceDividerOpacityPercentState: Setter<number>;
   setWorkspaceSurfaceAssignmentsState: Setter<AppearanceSettingsContextValue['workspaceSurfaceAssignments']>;
   setWorkspaceSurfacePaletteState: Setter<AppearanceSettingsContextValue['workspaceSurfacePalette']>;
+  setWorkspaceSurfaceToneShiftState: Setter<number>;
 };
 
 function clampAssignmentsToPalette(state: AppearanceState, palette: typeof state.workspaceSurfacePaletteState) {
@@ -125,8 +129,10 @@ function createWorkspaceSurfaceActions(state: AppearanceState) {
         defaultPalette.length,
         state.resolvedBaseColorModeState
       );
+      setWorkspaceSurfaceToneShift(WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT, state.resolvedBaseColorModeState);
       state.setWorkspaceSurfacePaletteState(defaultPalette);
       state.setWorkspaceSurfaceAssignmentsState(DEFAULT_WORKSPACE_SURFACE_ASSIGNMENTS);
+      state.setWorkspaceSurfaceToneShiftState(WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT);
     },
     setWorkspaceSurfaceAssignments: (value: typeof state.workspaceSurfaceAssignmentsState) => {
       setWorkspaceSurfaceAssignments(value, state.workspaceSurfacePaletteState.length, state.resolvedBaseColorModeState);
@@ -139,8 +145,14 @@ function createWorkspaceSurfaceActions(state: AppearanceState) {
       const nextAssignments = clampAssignmentsToPalette(state, value);
       setWorkspaceSurfacePalette(value, state.resolvedBaseColorModeState);
       setWorkspaceSurfaceAssignments(nextAssignments, value.length, state.resolvedBaseColorModeState);
+      setWorkspaceSurfaceToneShift(WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT, state.resolvedBaseColorModeState);
       state.setWorkspaceSurfacePaletteState(value);
       state.setWorkspaceSurfaceAssignmentsState(nextAssignments);
+      state.setWorkspaceSurfaceToneShiftState(WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT);
+    },
+    setWorkspaceSurfaceToneShift: (value: number) => {
+      const clamped = setWorkspaceSurfaceToneShift(value, state.resolvedBaseColorModeState);
+      state.setWorkspaceSurfaceToneShiftState(clamped);
     }
   };
 }

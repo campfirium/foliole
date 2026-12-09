@@ -122,6 +122,15 @@ export const EN_SETTINGS_APPEARANCE_TRANSLATIONS = {
   'settings.appearance.surface.section.description': 'Paint the real workspace shell using the same rough proportions as the desktop client.',
   'settings.appearance.surface.preview': 'Preview',
   'settings.appearance.surface.reset': 'Reset',
+  'settings.appearance.surface.target.aria': 'Workspace surface target',
+  'settings.appearance.surface.target.main': 'Library',
+  'settings.appearance.surface.target.feed': 'Feed',
+  'settings.appearance.surface.followMain': 'Follow library workspace',
+  'settings.appearance.surface.toneShift.title': 'Color intensity',
+  'settings.appearance.surface.toneShift.aria': 'Workspace surface color intensity',
+  'settings.appearance.surface.toneShift.richer': 'Richer',
+  'settings.appearance.surface.toneShift.lighter': 'Lighter',
+  'settings.appearance.surface.toneShift.reset': 'Reset color intensity',
   'settings.appearance.surface.preferences': 'Preferences',
   'settings.appearance.surface.preferencesPanel': 'Preferences mode panel',
   'settings.appearance.surface.preference.neutralDocument': 'Use neutral document surface',
@@ -188,5 +197,11 @@ export const EN_SETTINGS_APPEARANCE_TRANSLATIONS = {
   'settings.appearance.surface.grid.bottomFolder': 'Bottom folder',
   'settings.appearance.surface.grid.bottomTopic': 'Bottom topic',
   'settings.appearance.surface.grid.bottomDocument': 'Bottom document',
-  'settings.appearance.surface.grid.bottomSidebar': 'Bottom sidebar'
+  'settings.appearance.surface.grid.bottomSidebar': 'Bottom sidebar',
+  'settings.appearance.surface.grid.feedTopSubscriptions': 'Top subscriptions',
+  'settings.appearance.surface.grid.feedTopPosts': 'Top posts',
+  'settings.appearance.surface.grid.feedTopArticle': 'Top post',
+  'settings.appearance.surface.grid.feedMainSubscriptions': 'Main subscriptions',
+  'settings.appearance.surface.grid.feedMainPosts': 'Main posts',
+  'settings.appearance.surface.grid.feedMainArticle': 'Main post'
 } as const;

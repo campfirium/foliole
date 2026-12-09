@@ -70,18 +70,18 @@ async function pasteWorkspaceSurfacePalette(editor: WorkspaceSurfaceFreePaletteP
     return;
   }
   editor.setGeneratedMode('manual');
-  editor.appearance.setWorkspaceSurfacePalette(palette);
-  editor.appearance.setWorkspaceSurfaceAssignments(
-    clampAssignments(editor.appearance.workspaceSurfaceAssignments, palette.length - 1)
+  editor.surface.setPalette(palette);
+  editor.surface.setAssignments(
+    clampAssignments(editor.surface.assignments, palette.length - 1)
   );
   editor.setActiveBrushIndex(Math.min(editor.activeBrushIndex, palette.length - 1));
 }
 
 function addWorkspaceSurfacePaletteColor(editor: WorkspaceSurfaceFreePaletteProps['editor']) {
-  const fallbackColor = editor.appearance.workspaceSurfacePalette[editor.activeBrushIndex] ?? '#d8d8d8';
+  const fallbackColor = editor.surface.palette[editor.activeBrushIndex] ?? '#d8d8d8';
   editor.setGeneratedMode('manual');
-  editor.appearance.setWorkspaceSurfacePalette([...editor.appearance.workspaceSurfacePalette, fallbackColor]);
-  editor.setActiveBrushIndex(editor.appearance.workspaceSurfacePalette.length);
+  editor.surface.setPalette([...editor.surface.palette, fallbackColor]);
+  editor.setActiveBrushIndex(editor.surface.palette.length);
 }
 
 export function WorkspaceSurfaceFreePalette(props: WorkspaceSurfaceFreePaletteProps) {
@@ -119,7 +119,7 @@ export function WorkspaceSurfaceFreePalette(props: WorkspaceSurfaceFreePalettePr
       </div>
       <WorkspaceSurfaceColorPaletteStrip
         activeBrushIndex={props.editor.activeBrushIndex}
-        colors={props.editor.appearance.workspaceSurfacePalette}
+        colors={props.editor.surface.palette}
         onAddPaletteColor={() => addWorkspaceSurfacePaletteColor(props.editor)}
         onEditColor={(event, index) => openWorkspaceSurfaceColorEditor(props.editor, event, index)}
         onSelectColor={(index) => props.editor.setActiveBrushIndex(index)}

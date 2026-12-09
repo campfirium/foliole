@@ -25,7 +25,10 @@ import {
   setWorkspaceSurfaceGeneratorMode,
   type WorkspaceSurfaceGeneratorMode
 } from '../../model/workspaceSurfaceGeneratorSettings';
+import type { WorkspaceSurfaceTarget } from '../../model/workspaceSurfaceScope';
 import { type WorkspaceSurfaceAssignments, type WorkspaceSurfaceRegionId } from '../../model/workspaceSurfaceSettings';
+
+import { resolveWorkspaceSurfaceEditableSlot } from './workspaceSurfaceEditorTarget';
 
 function clampBrushIndex(value: number, paletteLength: number) {
   return Math.min(Math.max(value, 0), Math.max(paletteLength - 1, 0));
@@ -46,8 +49,34 @@ function getInitialWorkspaceSurfaceEditorState(
   };
 }
 
-export function useWorkspaceSurfaceEditor(appearance: ReturnType<typeof useAppearanceSettings>) {
+function usePersistWorkspaceSurfaceGeneratorState(input: {
+  autoOptions: WorkspaceSurfaceAutoPaletteOptions;
+  autoSeedColor: WorkspaceSurfaceColorValue;
+  generatedMode: WorkspaceSurfaceGeneratorMode;
+  mode: 'dark' | 'light';
+  setRandomPalettes: (palettes: string[][]) => void;
+}) {
+  const { autoOptions, autoSeedColor, generatedMode, mode, setRandomPalettes } = input;
+  useEffect(() => {
+    setWorkspaceSurfaceAutoOptions(autoOptions, mode);
+  }, [autoOptions, mode]);
+  useEffect(() => {
+    setWorkspaceSurfaceAutoSeed(autoSeedColor, mode);
+  }, [autoSeedColor, mode]);
+  useEffect(() => {
+    setWorkspaceSurfaceGeneratorMode(generatedMode, mode);
+  }, [generatedMode, mode]);
+  useEffect(() => {
+    setRandomPalettes(buildRandomWorkspaceSurfacePalettes(autoOptions, 8, [], mode));
+  }, [autoOptions, mode, setRandomPalettes]);
+}
+
+export function useWorkspaceSurfaceEditor(
+  appearance: ReturnType<typeof useAppearanceSettings>,
+  editingTarget: WorkspaceSurfaceTarget
+) {
   const mode = appearance.resolvedBaseColorMode;
+  const surface = resolveWorkspaceSurfaceEditableSlot(appearance, editingTarget);
   const initialModeState = getInitialWorkspaceSurfaceEditorState(appearance, mode);
   const [activeBrushIndex, setActiveBrushIndex] = useState(0);
   const [autoSeedColor, setAutoSeedColor] = useState<WorkspaceSurfaceColorValue>(() => initialModeState.autoSeedColor);
@@ -60,11 +89,10 @@ export function useWorkspaceSurfaceEditor(appearance: ReturnType<typeof useAppea
   const editorHostRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    setActiveBrushIndex((current) => clampBrushIndex(current, appearance.workspaceSurfacePalette.length));
-  }, [appearance.workspaceSurfacePalette.length]);
-
+    setActiveBrushIndex((current) => clampBrushIndex(current, surface.palette.length));
+  }, [surface.palette.length]);
   useEffect(() => {
-    const nextModeState = readWorkspaceSurfaceModeState(mode, appearance.workspaceSurfacePalette[0]);
+    const nextModeState = readWorkspaceSurfaceModeState(mode, surface.palette[0]);
     setAutoSeedColor(nextModeState.autoSeedColor);
     setAutoOptions(nextModeState.autoOptions);
     setGeneratedMode(nextModeState.generatedMode);
@@ -73,43 +101,16 @@ export function useWorkspaceSurfaceEditor(appearance: ReturnType<typeof useAppea
     setRandomPalettes(nextModeState.randomPalettes);
     setEditorState(null);
   }, [mode]);
-
   useEffect(() => {
-    setWorkspaceSurfaceAutoOptions(autoOptions, mode);
-  }, [autoOptions, mode]);
-
-  useEffect(() => {
-    setWorkspaceSurfaceAutoSeed(autoSeedColor, mode);
-  }, [autoSeedColor, mode]);
-
-  useEffect(() => {
-    setWorkspaceSurfaceGeneratorMode(generatedMode, mode);
-  }, [generatedMode, mode]);
-
-  useEffect(() => {
-    setRandomPalettes(buildRandomWorkspaceSurfacePalettes(autoOptions, 8, [], mode));
-  }, [autoOptions, mode]);
+    setEditorState(null);
+  }, [editingTarget]);
+  usePersistWorkspaceSurfaceGeneratorState({ autoOptions, autoSeedColor, generatedMode, mode, setRandomPalettes });
 
   return {
-    activeBrushIndex,
-    appearance,
-    autoOptions,
-    autoSeedColor,
-    editorHostRef,
-    editorState,
-    favorites,
-    generatedMode,
-    randomHistory,
-    randomPalettes,
-    mode,
-    setActiveBrushIndex,
-    setAutoOptions,
-    setAutoSeedColor,
-    setGeneratedMode,
-    setFavorites,
-    setRandomHistory,
-    setRandomPalettes,
-    setEditorState
+    activeBrushIndex, appearance, autoOptions, autoSeedColor, editingTarget, editorHostRef, editorState,
+    favorites, generatedMode, randomHistory, randomPalettes, mode, surface,
+    setActiveBrushIndex, setAutoOptions, setAutoSeedColor, setGeneratedMode, setFavorites,
+    setRandomHistory, setRandomPalettes, setEditorState
   };
 }
 
@@ -176,12 +177,12 @@ export function applyAutoModeToWorkspace(
   const nextState = {
     assignments: buildWorkspaceSurfaceAutoAssignments(),
     palette: applyWorkspaceSurfaceAutoPalette(
-      editor.appearance.workspaceSurfacePalette,
+      editor.surface.palette,
       buildWorkspaceSurfaceAutoColumnPalette(autoSeedColor, autoOptions, undefined, editor.mode)
     )
   };
-  editor.appearance.setWorkspaceSurfacePalette(nextState.palette);
-  editor.appearance.setWorkspaceSurfaceAssignments(nextState.assignments);
+  editor.surface.setPalette(nextState.palette);
+  editor.surface.setAssignments(nextState.assignments);
   editor.setActiveBrushIndex(3);
   if (options?.trackHistory) {
     editor.setRandomHistory(pushWorkspaceSurfaceRandomHistoryEntry(nextState.palette.slice(0, 5), editor.mode));
@@ -196,10 +197,10 @@ export function applyGeneratedPaletteToWorkspace(
   if (options?.markManual) {
     editor.setGeneratedMode('manual');
   }
-  editor.appearance.setWorkspaceSurfacePalette(
-    applyWorkspaceSurfaceAutoPalette(editor.appearance.workspaceSurfacePalette, palette)
+  editor.surface.setPalette(
+    applyWorkspaceSurfaceAutoPalette(editor.surface.palette, palette)
   );
-  editor.appearance.setWorkspaceSurfaceAssignments(buildWorkspaceSurfaceAutoAssignments());
+  editor.surface.setAssignments(buildWorkspaceSurfaceAutoAssignments());
   editor.setActiveBrushIndex(3);
   if (options?.trackHistory !== false) {
     editor.setRandomHistory(pushWorkspaceSurfaceRandomHistoryEntry(palette, editor.mode));
@@ -207,7 +208,7 @@ export function applyGeneratedPaletteToWorkspace(
 }
 
 export function addCurrentWorkspaceSurfaceFavorite(editor: ReturnType<typeof useWorkspaceSurfaceEditor>) {
-  editor.setFavorites(addWorkspaceSurfaceFavorite(editor.appearance.workspaceSurfacePalette.slice(0, 5), editor.mode));
+  editor.setFavorites(addWorkspaceSurfaceFavorite(editor.surface.palette.slice(0, 5), editor.mode));
 }
 
 export function removeWorkspaceSurfaceFavoriteEntry(editor: ReturnType<typeof useWorkspaceSurfaceEditor>, palette: string[]) {
@@ -215,23 +216,23 @@ export function removeWorkspaceSurfaceFavoriteEntry(editor: ReturnType<typeof us
 }
 
 export function resetWorkspaceSurfaceFreePalette(editor: ReturnType<typeof useWorkspaceSurfaceEditor>) {
-  const palette = editor.appearance.workspaceSurfacePalette.slice(0, 5);
+  const palette = editor.surface.palette.slice(0, 5);
   const maxIndex = Math.max(palette.length - 1, 0);
   const assignments = Object.fromEntries(
-    Object.entries(editor.appearance.workspaceSurfaceAssignments).map(([regionId, index]) => [
+    Object.entries(editor.surface.assignments).map(([regionId, index]) => [
       regionId,
       Math.min(index, maxIndex)
     ])
   ) as WorkspaceSurfaceAssignments;
   editor.setGeneratedMode('manual');
-  editor.appearance.setWorkspaceSurfacePalette(palette);
-  editor.appearance.setWorkspaceSurfaceAssignments(assignments);
+  editor.surface.setPalette(palette);
+  editor.surface.setAssignments(assignments);
   editor.setActiveBrushIndex(Math.min(editor.activeBrushIndex, maxIndex));
 }
 
 export function resetWorkspaceSurfaceToDefault(editor: ReturnType<typeof useWorkspaceSurfaceEditor>) {
   editor.setGeneratedMode('manual');
-  editor.appearance.resetWorkspaceSurfaceSettings();
+  editor.surface.reset();
   editor.setActiveBrushIndex(3);
 }
 

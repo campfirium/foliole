@@ -11,6 +11,7 @@ import type { SettingsDesktopAdapters } from '../model/settingsDesktopAdapters';
 import {
   type SettingsCategoryId
 } from '../model/settingsPanelOptions';
+import type { WorkspaceSurfaceTarget } from '../model/workspaceSurfaceScope';
 
 import { HotkeySettingsSection } from './HotkeySettingsSection';
 import { SettingsAboutSection } from './sections/SettingsAboutSection';
@@ -77,8 +78,11 @@ export interface SettingsCategoryContentProps {
   onHotkeyUpdate: (commandId: string, slot: 'primary' | 'secondary', nextLabel: string) => HotkeyUpdateResult;
   onRequestedCommandConsumed: () => void;
   onRunSupportCommand?: ((commandId: string) => void) | undefined;
-  onEnterPreview: () => void;
+  onEnterPreview: (target?: WorkspaceSurfaceTarget) => void;
+  onOpenFeedAppearance?: () => void;
+  onRequestedSurfaceTargetConsumed?: () => void;
   onSettingsBackdropTransparentChange: (value: boolean) => void;
+  requestedSurfaceTarget?: WorkspaceSurfaceTarget | null;
   requestedCommandId: string | null;
 }
 
@@ -205,7 +209,16 @@ export function SettingsCategoryContent(props: SettingsCategoryContentProps) {
         />
       );
     case 'appearance':
-      return <SettingsAppearanceSection onEnterPreview={props.onEnterPreview} onSettingsBackdropTransparentChange={props.onSettingsBackdropTransparentChange} />;
+      return (
+        <SettingsAppearanceSection
+          onEnterPreview={props.onEnterPreview}
+          {...definedProps({
+            onRequestedSurfaceTargetConsumed: props.onRequestedSurfaceTargetConsumed,
+            requestedSurfaceTarget: props.requestedSurfaceTarget
+          })}
+          onSettingsBackdropTransparentChange={props.onSettingsBackdropTransparentChange}
+        />
+      );
     case 'typography':
       return <SettingsTypographySection onEnterPreview={props.onEnterPreview} />;
     case 'rail':
@@ -223,7 +236,9 @@ export function SettingsCategoryContent(props: SettingsCategoryContentProps) {
     case 'external-search':
       return renderExternalSearchCategory(props);
     case 'feed':
-      return props.desktopAdapters?.renderFeedSettings?.() ?? null;
+      return props.desktopAdapters?.renderFeedSettings?.(
+        props.onOpenFeedAppearance ? { onOpenAppearance: props.onOpenFeedAppearance } : undefined
+      ) ?? null;
     default:
       return renderFallbackCategory(localizedProps);
   }

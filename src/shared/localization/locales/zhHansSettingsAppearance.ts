@@ -124,6 +124,15 @@ export const ZH_HANS_SETTINGS_APPEARANCE_TRANSLATIONS: Partial<Record<Translatio
   'settings.appearance.surface.section.description': '按桌面客户端的大致比例给真实工作区外壳上色。',
   'settings.appearance.surface.preview': '预览',
   'settings.appearance.surface.reset': '重置',
+  'settings.appearance.surface.target.aria': '工作区外观对象',
+  'settings.appearance.surface.target.main': '学习工作区',
+  'settings.appearance.surface.target.feed': 'Feed',
+  'settings.appearance.surface.followMain': '跟随学习工作区外观',
+  'settings.appearance.surface.toneShift.title': '色彩浓淡',
+  'settings.appearance.surface.toneShift.aria': '工作区表面色彩浓淡',
+  'settings.appearance.surface.toneShift.richer': '偏浓',
+  'settings.appearance.surface.toneShift.lighter': '极淡',
+  'settings.appearance.surface.toneShift.reset': '重置色彩浓淡',
   'settings.appearance.surface.preferences': '偏好',
   'settings.appearance.surface.preferencesPanel': '偏好模式面板',
   'settings.appearance.surface.preference.neutralDocument': '使用中性文档表面',
@@ -190,5 +199,11 @@ export const ZH_HANS_SETTINGS_APPEARANCE_TRANSLATIONS: Partial<Record<Translatio
   'settings.appearance.surface.grid.bottomFolder': '底部文件夹',
   'settings.appearance.surface.grid.bottomTopic': '底部主题',
   'settings.appearance.surface.grid.bottomDocument': '底部文档',
-  'settings.appearance.surface.grid.bottomSidebar': '底部侧栏'
+  'settings.appearance.surface.grid.bottomSidebar': '底部侧栏',
+  'settings.appearance.surface.grid.feedTopSubscriptions': '顶部订阅栏',
+  'settings.appearance.surface.grid.feedTopPosts': '顶部文章列表',
+  'settings.appearance.surface.grid.feedTopArticle': '顶部文章阅读区',
+  'settings.appearance.surface.grid.feedMainSubscriptions': '主订阅栏',
+  'settings.appearance.surface.grid.feedMainPosts': '主文章列表',
+  'settings.appearance.surface.grid.feedMainArticle': '主文章阅读区'
 };

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   onWindowEscape,
@@ -11,9 +11,26 @@ const NESTED_SETTINGS_DIALOG_SELECTOR = '[data-settings-nested-dialog="true"]';
 
 export function useSettingsPreviewMode() {
   const [isPreviewActive, setIsPreviewActive] = useState(false);
+  const restorePreviewRef = useRef<(() => void) | null>(null);
+
+  const restorePreview = useCallback(() => {
+    const restore = restorePreviewRef.current;
+    restorePreviewRef.current = null;
+    restore?.();
+  }, []);
+
+  const enterPreview = useCallback((onRestore?: (() => void) | void) => {
+    restorePreview();
+    restorePreviewRef.current = onRestore ?? null;
+    setIsPreviewActive(true);
+  }, [restorePreview]);
+
+  useEffect(() => () => restorePreview(), [restorePreview]);
 
   useEffect(() => {
-    if (!isPreviewActive) return undefined;
+    if (!isPreviewActive) {
+      return undefined;
+    }
     const stopPreview = (event: Event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -27,10 +44,11 @@ export function useSettingsPreviewMode() {
       unlistenKeydown();
       unlistenEscape();
       window.removeEventListener('pointerdown', stopPreview, true);
+      restorePreview();
     };
-  }, [isPreviewActive]);
+  }, [isPreviewActive, restorePreview]);
 
-  return { isPreviewActive, setIsPreviewActive };
+  return { enterPreview, isPreviewActive, setIsPreviewActive };
 }
 
 export function useSettingsPanelEscape(

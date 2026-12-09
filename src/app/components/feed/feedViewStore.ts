@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
+import { setActiveWorkspaceSurfaceTarget } from '../../../features/settings/model/workspaceSurfaceScope';
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
 import { subscribeRuntimeStateChanged } from '../../../shared/platform/runtime/runtimeStateEvents';
 
@@ -14,6 +15,9 @@ const listeners = new Set<() => void>();
 
 function update(next: Partial<FeedViewState>) {
   state = { ...state, ...next };
+  if ('open' in next) {
+    setActiveWorkspaceSurfaceTarget(state.open ? 'feed' : 'main');
+  }
   listeners.forEach((listener) => listener());
 }
 

@@ -10,12 +10,21 @@ import {
   WORKSPACE_SURFACE_DARK_MANUAL_PALETTES,
   WORKSPACE_SURFACE_MANUAL_PALETTES
 } from './workspaceSurfaceManualPalettes';
+import { applyWorkspaceSurfaceToneShift } from './workspaceSurfaceToneAdjust';
 
 export type WorkspaceSurfaceAutoPaletteChoice = {
   displayHex: string;
   id: string;
   palette: string[];
   seedHex: string;
+};
+
+const LIGHT_RANDOM_TONE_SHIFTS = [0, 35, 65] as const;
+
+type RandomPaletteCandidate = {
+  family: string;
+  palette: string[];
+  toneTier: number;
 };
 
 function buildPaletteFromDefinition(
@@ -100,6 +109,77 @@ function tuneDarkPalette(palette: string[], index: number) {
   });
 }
 
+function buildRandomPalettePool(
+  options: WorkspaceSurfaceAutoPaletteOptions,
+  mode: WorkspaceSurfaceAutoPaletteMode
+): RandomPaletteCandidate[] {
+  const definitions = mode === 'dark' ? WORKSPACE_SURFACE_DARK_MANUAL_PALETTES : WORKSPACE_SURFACE_MANUAL_PALETTES;
+  const choices = getWorkspaceSurfaceAutoPaletteChoices(options, mode);
+  if (mode === 'dark') {
+    return choices.flatMap((choice, index) => {
+      const family = definitions[index]?.family ?? choice.id;
+      return [0, 1, 2].map((variant) => ({
+        family,
+        palette: tuneDarkPalette(choice.palette, index + variant),
+        toneTier: variant
+      }));
+    });
+  }
+  return choices.flatMap((choice, index) => {
+    const family = definitions[index]?.family ?? choice.id;
+    return LIGHT_RANDOM_TONE_SHIFTS.map((shift, tierIndex) => ({
+      family,
+      palette: applyWorkspaceSurfaceToneShift(choice.palette, shift, 'light'),
+      toneTier: tierIndex
+    }));
+  });
+}
+
+export function getRandomWorkspaceSurfacePalettePool(
+  options: WorkspaceSurfaceAutoPaletteOptions,
+  mode: WorkspaceSurfaceAutoPaletteMode = 'light'
+) {
+  return buildRandomPalettePool(options, mode).map((entry) => entry.palette);
+}
+
+function takeDiverseRandomPalettes(
+  candidates: readonly RandomPaletteCandidate[],
+  count: number,
+  excludedSignatures: ReadonlySet<string>
+) {
+  const tierCount = LIGHT_RANDOM_TONE_SHIFTS.length;
+  const byTier = Array.from({ length: tierCount }, (_, tier) =>
+    shuffleArray(candidates.filter((entry) => entry.toneTier === tier))
+  );
+  const usedFamilies = new Set<string>();
+  const usedSignatures = new Set<string>(excludedSignatures);
+  const next: string[][] = [];
+
+  for (let round = 0; next.length < count; round += 1) {
+    let addedInRound = false;
+    for (let tier = 0; tier < tierCount && next.length < count; tier += 1) {
+      const bucket = byTier[(tier + round) % tierCount]!;
+      const pickIndex = bucket.findIndex((entry) => !usedFamilies.has(entry.family) && !usedSignatures.has(entry.palette.join('|')));
+      if (pickIndex < 0) continue;
+      const [picked] = bucket.splice(pickIndex, 1);
+      usedFamilies.add(picked!.family);
+      usedSignatures.add(picked!.palette.join('|'));
+      next.push(picked!.palette);
+      addedInRound = true;
+    }
+    if (!addedInRound) break;
+  }
+
+  for (const candidate of shuffleArray(candidates)) {
+    if (next.length >= count) break;
+    const signature = candidate.palette.join('|');
+    if (usedSignatures.has(signature)) continue;
+    usedSignatures.add(signature);
+    next.push(candidate.palette);
+  }
+  return next;
+}
+
 export function createRandomWorkspaceSurfacePalettes(
   options: WorkspaceSurfaceAutoPaletteOptions,
   count: number,
@@ -107,39 +187,5 @@ export function createRandomWorkspaceSurfacePalettes(
   mode: WorkspaceSurfaceAutoPaletteMode = 'light'
 ) {
   const excludedSignatures = new Set(excludePalettes.map((palette) => palette.join('|')));
-  const definitions = mode === 'dark' ? WORKSPACE_SURFACE_DARK_MANUAL_PALETTES : WORKSPACE_SURFACE_MANUAL_PALETTES;
-  const candidates = shuffleArray(getWorkspaceSurfaceAutoPaletteChoices(options, mode));
-  const usedFamilies = new Set<string>();
-  const next: string[][] = [];
-
-  for (const candidate of candidates) {
-    const definition = definitions.find((entry) => entry.id === candidate.id);
-    if (!definition || excludedSignatures.has(candidate.palette.join('|'))) {
-      continue;
-    }
-    if (usedFamilies.has(definition.family) && candidates.length > count) {
-      continue;
-    }
-    usedFamilies.add(definition.family);
-    next.push(mode === 'dark' ? tuneDarkPalette(candidate.palette, next.length) : candidate.palette);
-    if (next.length >= count) {
-      return next;
-    }
-  }
-
-  for (const candidate of candidates) {
-    if (excludedSignatures.has(candidate.palette.join('|'))) {
-      continue;
-    }
-    const palette = mode === 'dark' ? tuneDarkPalette(candidate.palette, next.length) : candidate.palette;
-    if (next.some((entry) => entry.join('|') === palette.join('|'))) {
-      continue;
-    }
-    next.push(palette);
-    if (next.length >= count) {
-      break;
-    }
-  }
-
-  return next;
+  return takeDiverseRandomPalettes(buildRandomPalettePool(options, mode), count, excludedSignatures);
 }

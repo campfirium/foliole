@@ -11,6 +11,7 @@ import {
   DEFAULT_HIGHLIGHT_COLOR_PRESET,
   DEFAULT_SELECTION_COLOR_PRESET
 } from '../../model/appearanceSettings';
+import type { WorkspaceSurfaceTarget } from '../../model/workspaceSurfaceScope';
 
 import { DesktopCssSnippetsSection } from './DesktopCssSnippetsSection';
 import { FolderSectionSettings } from './FolderSectionSettings';
@@ -79,15 +80,21 @@ function AppearanceColorModeSection(props: ReturnType<typeof useAppearanceSectio
 }
 
 export function SettingsAppearanceSection(props: {
-  onEnterPreview: () => void;
+  onEnterPreview: (target?: WorkspaceSurfaceTarget) => void;
+  onRequestedSurfaceTargetConsumed?: () => void;
   onSettingsBackdropTransparentChange: (value: boolean) => void;
+  requestedSurfaceTarget?: WorkspaceSurfaceTarget | null;
 }) {
   const state = useAppearanceSectionState();
   return (
     <>
       <AppearanceColorModeSection {...state} />
       <SettingsDisplayScaleSection />
-      <WorkspaceSurfaceColorSection onEnterPreview={props.onEnterPreview} />
+      <WorkspaceSurfaceColorSection
+        onEnterPreview={props.onEnterPreview}
+        {...(props.onRequestedSurfaceTargetConsumed ? { onRequestedSurfaceTargetConsumed: props.onRequestedSurfaceTargetConsumed } : {})}
+        {...(props.requestedSurfaceTarget !== undefined ? { requestedSurfaceTarget: props.requestedSurfaceTarget } : {})}
+      />
       <SettingsSidebarLayoutSection />
       <WorkspaceDividerSettingsSection />
       <FolderSectionSettings />

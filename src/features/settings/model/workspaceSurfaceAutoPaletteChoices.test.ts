@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 
 import {
   createRandomWorkspaceSurfacePalettes,
+  getRandomWorkspaceSurfacePalettePool,
   getWorkspaceSurfaceAutoPaletteChoices
 } from './workspaceSurfaceAutoPaletteChoices';
 import { parseWorkspaceSurfaceColor, workspaceSurfaceColorToHsl } from './workspaceSurfaceColor';
@@ -59,4 +60,16 @@ it('keeps dark random palettes narrow, low-light, and family-like', () => {
     expect(sidebarL).toBeGreaterThan(topicL);
     expect(sidebarL).toBeLessThanOrEqual(16);
   }
+});
+
+it('expands the light random palette pool with softer and whisper-light tiers alongside base palettes', () => {
+  const options = { documentPureWhite: true, folderTopicSharedTone: false };
+  const baseChoices = getWorkspaceSurfaceAutoPaletteChoices(options, 'light');
+  const pool = getRandomWorkspaceSurfacePalettePool(options, 'light');
+  const sampled = createRandomWorkspaceSurfacePalettes(options, 8, [], 'light');
+
+  expect(pool.length).toBe(baseChoices.length * 3);
+  expect(sampled).toHaveLength(8);
+  expect(sampled.some((palette) => getLightness(palette[0]!) >= 85)).toBe(true);
+  expect(sampled.some((palette) => getLightness(palette[0]!) <= 75)).toBe(true);
 });

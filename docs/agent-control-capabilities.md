@@ -235,3 +235,5 @@ On supported desktop hosts, Settings → General → Global capture shows the co
 The desktop editor menu disables Split Topic when the current document cannot be split and explains the reason in the menu. This menu action has no Agent Control API or CLI route.
 
 On macOS, General settings shows the device's Accessibility authorization for Global capture. Users can open the system Accessibility pane when access is missing. Authorization stays in macOS System Settings and has no Agent Control API or CLI route.
+
+In desktop Appearance settings, Workspace surface colors supports a lossless bidirectional color intensity slider, an expanded multi-tier random palette pool, and an optional independent surface configuration for the Feed workspace (defaulting to following the library workspace, with a quick link from Settings → Feed and live target preview). These desktop appearance preferences stay in local UI settings and have no Agent Control API or CLI route.

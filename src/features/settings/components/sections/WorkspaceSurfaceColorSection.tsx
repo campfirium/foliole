@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useTranslation } from '../../../../shared/localization/LocalizationProvider';
 import {
@@ -7,6 +7,7 @@ import {
   settingsButtonClassName
 } from '../../../../shared/ui';
 import { useAppearanceSettings } from '../../context/AppearanceSettingsProvider';
+import type { WorkspaceSurfaceTarget } from '../../model/workspaceSurfaceScope';
 import { type WorkspaceSurfaceRegionId } from '../../model/workspaceSurfaceSettings';
 
 import { WorkspaceSurfaceAutomaticPanel, WorkspaceSurfaceColorModePanel, WorkspaceSurfacePreferences } from './WorkspaceSurfaceColorModePanel';
@@ -23,37 +24,56 @@ import {
 import { WorkspaceSurfaceFreePalette } from './WorkspaceSurfaceFreePalette';
 import { WorkspaceSurfaceGrid } from './WorkspaceSurfaceGrid';
 import { WorkspaceSurfacePaletteEditor } from './WorkspaceSurfacePaletteEditor';
+import { WorkspaceSurfaceTargetBar } from './WorkspaceSurfaceTargetBar';
+import { WorkspaceSurfaceToneSlider } from './WorkspaceSurfaceToneSlider';
 
-export function WorkspaceSurfaceColorSection(props: { onEnterPreview: () => void }) {
+export function WorkspaceSurfaceColorSection(props: {
+  onEnterPreview: (target?: WorkspaceSurfaceTarget) => void;
+  onRequestedSurfaceTargetConsumed?: () => void;
+  requestedSurfaceTarget?: WorkspaceSurfaceTarget | null;
+}) {
   const appearance = useAppearanceSettings();
-  const editor = useWorkspaceSurfaceEditor(appearance);
+  const sectionRef = useRef<HTMLDivElement | null>(null);
+  const [editingTarget, setEditingTarget] = useState<WorkspaceSurfaceTarget>(
+    () => props.requestedSurfaceTarget ?? appearance.activeWorkspaceSurfaceTarget
+  );
+
+  useEffect(() => {
+    if (!props.requestedSurfaceTarget) return;
+    setEditingTarget(props.requestedSurfaceTarget);
+    sectionRef.current?.scrollIntoView?.({ block: 'start' });
+    props.onRequestedSurfaceTargetConsumed?.();
+  }, [props.onRequestedSurfaceTargetConsumed, props.requestedSurfaceTarget]);
+
+  const editor = useWorkspaceSurfaceEditor(appearance, editingTarget);
   const paintRegion = (regionId: WorkspaceSurfaceRegionId) => {
-    editor.appearance.setWorkspaceSurfaceAssignments({
-      ...editor.appearance.workspaceSurfaceAssignments,
+    editor.surface.setAssignments({
+      ...editor.surface.assignments,
       [regionId]: editor.activeBrushIndex
     });
   };
   const painting = useWorkspaceSurfacePainting(paintRegion);
-  return <WorkspaceSurfaceColorSectionBody editor={editor} onEnterPreview={props.onEnterPreview} paintRegion={paintRegion} painting={painting} />;
+  return (
+    <div ref={sectionRef}>
+      <WorkspaceSurfaceColorSectionBody
+        editor={editor}
+        onChangeTarget={setEditingTarget}
+        onEnterPreview={() => props.onEnterPreview(editingTarget)}
+        paintRegion={paintRegion}
+        painting={painting}
+      />
+    </div>
+  );
 }
 
 function WorkspaceSurfaceColorSectionBody(props: {
   editor: ReturnType<typeof useWorkspaceSurfaceEditor>;
+  onChangeTarget: (target: WorkspaceSurfaceTarget) => void;
   onEnterPreview: () => void;
   paintRegion: (regionId: WorkspaceSurfaceRegionId) => void;
   painting: ReturnType<typeof useWorkspaceSurfacePainting>;
 }) {
   const t = useTranslation();
-  useEffect(() => {
-    if (props.editor.generatedMode === 'automatic') {
-      applyAutoModeToWorkspace(props.editor);
-    }
-  }, [
-    props.editor.autoOptions,
-    props.editor.autoSeedColor,
-    props.editor.generatedMode
-  ]);
-
   return (
     <SettingsSection
       actions={<WorkspaceSurfaceSectionActions editor={props.editor} onEnterPreview={props.onEnterPreview} />}
@@ -61,7 +81,12 @@ function WorkspaceSurfaceColorSectionBody(props: {
       description={t('settings.appearance.surface.section.description')}
       title={t('settings.appearance.surface.section.title')}
     >
-      <WorkspaceSurfaceSectionContent editor={props.editor} paintRegion={props.paintRegion} painting={props.painting} />
+      <WorkspaceSurfaceSectionContent
+        editor={props.editor}
+        onChangeTarget={props.onChangeTarget}
+        paintRegion={props.paintRegion}
+        painting={props.painting}
+      />
     </SettingsSection>
   );
 }
@@ -81,26 +106,51 @@ function WorkspaceSurfaceSectionActions(props: {
 
 function WorkspaceSurfaceSectionContent(props: {
   editor: ReturnType<typeof useWorkspaceSurfaceEditor>;
+  onChangeTarget: (target: WorkspaceSurfaceTarget) => void;
   paintRegion: (regionId: WorkspaceSurfaceRegionId) => void;
   painting: ReturnType<typeof useWorkspaceSurfacePainting>;
 }) {
+  const { surface } = props.editor;
   return (
-    <div className={`relative grid gap-5 px-5 py-5 ${SETTINGS_SURFACE_SIDEBAR_GRID_CLASS_NAME}`} ref={props.editor.editorHostRef}>
-      <WorkspaceSurfaceGrid
-        appearance={props.editor.appearance}
-        isPainting={props.painting.isPainting}
-        onPaintStart={(event, regionId) => {
-          event.preventDefault();
-          props.paintRegion(regionId);
-          props.painting.setIsPainting(true);
-        }}
-        paintRegion={props.paintRegion}
+    <div className="space-y-4 px-5 py-5" ref={props.editor.editorHostRef}>
+      <WorkspaceSurfaceTargetBar
+        isFollowingMain={surface.isFollowingMain}
+        onChangeFollowMain={(follow) => surface.setCustomEnabled(!follow)}
+        onChangeTarget={props.onChangeTarget}
+        target={props.editor.editingTarget}
       />
-      <WorkspaceSurfaceSideRail editor={props.editor} />
-      <div className="xl:col-span-2">
-        <WorkspaceSurfaceModes editor={props.editor} />
+      <div className={`relative grid gap-5 ${SETTINGS_SURFACE_SIDEBAR_GRID_CLASS_NAME}`}>
+        <div className="space-y-3">
+          <WorkspaceSurfaceGrid
+            appearance={{
+              workspaceSurfaceAssignments: surface.assignments,
+              workspaceSurfacePalette: surface.palette
+            }}
+            isPainting={props.painting.isPainting}
+            onPaintStart={(event, regionId) => {
+              event.preventDefault();
+              props.paintRegion(regionId);
+              props.painting.setIsPainting(true);
+            }}
+            paintRegion={props.paintRegion}
+            target={props.editor.editingTarget}
+          />
+          <WorkspaceSurfaceToneSlider
+            onChange={(value) => {
+              if (props.editor.generatedMode === 'automatic') {
+                props.editor.setGeneratedMode('manual');
+              }
+              surface.setToneShift(value);
+            }}
+            value={surface.toneShift}
+          />
+        </div>
+        <WorkspaceSurfaceSideRail editor={props.editor} />
+        <div className="xl:col-span-2">
+          <WorkspaceSurfaceModes editor={props.editor} />
+        </div>
+        <WorkspaceSurfacePaletteEditorHost editor={props.editor} />
       </div>
-      <WorkspaceSurfacePaletteEditorHost editor={props.editor} />
     </div>
   );
 }
@@ -141,7 +191,7 @@ function WorkspaceSurfaceSideRail(props: {
 function WorkspaceSurfaceModes(props: {
   editor: ReturnType<typeof useWorkspaceSurfaceEditor>;
 }) {
-  const currentPalette = props.editor.appearance.workspaceSurfacePalette.slice(0, 5);
+  const currentPalette = props.editor.surface.palette.slice(0, 5);
   const currentPaletteSignature = currentPalette.map((color) => color.toLowerCase()).join('|');
   const isFavorited = props.editor.favorites.some((palette) => palette.map((color) => color.toLowerCase()).join('|') === currentPaletteSignature);
 
@@ -191,8 +241,8 @@ function WorkspaceSurfacePaletteEditorHost(props: { editor: ReturnType<typeof us
     return null;
   }
   const activeEditorColor =
-    props.editor.appearance.workspaceSurfacePalette[activeEditorState.index] ??
-    props.editor.appearance.workspaceSurfacePalette[0] ??
+    props.editor.surface.palette[activeEditorState.index] ??
+    props.editor.surface.palette[0] ??
     '#ffffff';
 
   return (
@@ -203,8 +253,8 @@ function WorkspaceSurfacePaletteEditorHost(props: { editor: ReturnType<typeof us
       onClose={() => props.editor.setEditorState(null)}
       onCommit={(index, nextColor) => {
         props.editor.setGeneratedMode('manual');
-        props.editor.appearance.setWorkspaceSurfacePalette(
-          props.editor.appearance.workspaceSurfacePalette.map((color, paletteIndex) => (
+        props.editor.surface.setPalette(
+          props.editor.surface.palette.map((color, paletteIndex) => (
             paletteIndex === index ? nextColor : color
           ))
         );

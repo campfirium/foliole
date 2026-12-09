@@ -45,6 +45,16 @@ import {
   type WorkspaceSurfacePalette
 } from './workspaceSurfaceSettings';
 export {
+  applyWorkspaceSurfaceToneShift,
+  clampWorkspaceSurfaceToneShift,
+  getWorkspaceSurfaceToneShift,
+  setWorkspaceSurfaceToneShift,
+  WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT,
+  WORKSPACE_SURFACE_TONE_SHIFT_MAX,
+  WORKSPACE_SURFACE_TONE_SHIFT_MIN,
+  WORKSPACE_SURFACE_TONE_SHIFT_STEP
+} from './workspaceSurfaceToneAdjust';
+export {
   getWorkspaceDividerOpacityPercent,
   setWorkspaceDividerOpacityPercent,
   WORKSPACE_DIVIDER_OPACITY_PERCENT_MAX,

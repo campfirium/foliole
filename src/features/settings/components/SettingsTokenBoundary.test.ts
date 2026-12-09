@@ -30,6 +30,8 @@ const SETTINGS_FILES = [
   'src/features/settings/components/sections/WorkspaceSurfaceColorPaletteStrip.tsx',
   'src/features/settings/components/sections/WorkspaceSurfaceColorSection.tsx',
   'src/features/settings/components/sections/WorkspaceSurfaceGrid.tsx',
+  'src/features/settings/components/sections/WorkspaceSurfaceTargetBar.tsx',
+  'src/features/settings/components/sections/WorkspaceSurfaceToneSlider.tsx',
   'src/features/settings/components/sections/WorkspaceSurfaceRandomPalettePanel.tsx',
   'src/features/settings/components/sections/WorkspaceSurfaceThemeFavoritesPopover.tsx',
   'src/features/settings/components/sections/WorkspaceSurfaceThemeToolbar.tsx',

@@ -18,7 +18,9 @@ import type {
   WorkspaceSurfacePalette
 } from '../model/appearanceSettings';
 import type { BaseColorMode, ResolvedBaseColorMode } from '../model/baseColorMode';
+import type { WorkspaceSurfaceTarget } from '../model/workspaceSurfaceScope';
 
+import type { FeedWorkspaceSurfaceValue } from './useFeedWorkspaceSurfaceState';
 import type { ReadingFontWeightSettings } from './useReadingFontWeightSettings';
 
 export interface AppearanceSettingsContextValue {
@@ -52,9 +54,14 @@ export interface AppearanceSettingsContextValue {
   markdownSyntaxVisibility: MarkdownSyntaxVisibility;
   monospaceFontPreset: MonospaceFontPreset;
   nodeListRowSpacing: number;
+  activeWorkspaceSurfaceAssignments: WorkspaceSurfaceAssignments;
+  activeWorkspaceSurfacePalette: WorkspaceSurfacePalette;
+  activeWorkspaceSurfaceTarget: WorkspaceSurfaceTarget;
+  feedWorkspaceSurface: FeedWorkspaceSurfaceValue;
   workspaceDividerOpacityPercent: number;
   workspaceSurfaceAssignments: WorkspaceSurfaceAssignments;
   workspaceSurfacePalette: WorkspaceSurfacePalette;
+  workspaceSurfaceToneShift: number;
   resetAccentColorPreset: () => void;
   resetClozeColorPreset: () => void;
   resetFontColorPreset: () => void;
@@ -92,6 +99,7 @@ export interface AppearanceSettingsContextValue {
   setWorkspaceDividerOpacityPercent: (value: number) => void;
   setWorkspaceSurfaceAssignments: (value: WorkspaceSurfaceAssignments) => void;
   setWorkspaceSurfacePalette: (value: WorkspaceSurfacePalette) => void;
+  setWorkspaceSurfaceToneShift: (value: number) => void;
   toggleBaseColorMode: () => void;
   toggleEditorDisplayMode: () => void;
 }

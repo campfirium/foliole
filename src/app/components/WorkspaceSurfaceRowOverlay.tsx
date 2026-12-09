@@ -105,8 +105,10 @@ function WorkspaceSurfaceRowDivider({
 
 function useHasFolderTopicDivider(row: WorkspaceSurfaceRow) {
   const appearance = useContext(AppearanceSettingsContext);
-  const workspaceSurfaceAssignments = appearance?.workspaceSurfaceAssignments ?? getWorkspaceSurfaceAssignments();
-  const workspaceSurfacePalette = appearance?.workspaceSurfacePalette ?? getWorkspaceSurfacePalette();
+  const workspaceSurfaceAssignments =
+    appearance?.activeWorkspaceSurfaceAssignments ?? appearance?.workspaceSurfaceAssignments ?? getWorkspaceSurfaceAssignments();
+  const workspaceSurfacePalette =
+    appearance?.activeWorkspaceSurfacePalette ?? appearance?.workspaceSurfacePalette ?? getWorkspaceSurfacePalette();
   const folderIndex = workspaceSurfaceAssignments[`${row}-folder`];
   const topicIndex = workspaceSurfaceAssignments[`${row}-topic`];
   const folderColor = workspaceSurfacePalette[folderIndex] ?? workspaceSurfacePalette[0];
