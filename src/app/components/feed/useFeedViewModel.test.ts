@@ -54,3 +54,14 @@ it('leaves the remembered view alone when a surface does not remember', () => {
   const again = renderHook(() => useFeedViewModel(t, { remember: true }));
   expect(again.result.current.filter).toBe('saved');
 });
+
+it('keeps the list search when Feed is left for the library and opened again', () => {
+  const first = renderHook(() => useFeedViewModel(t, { remember: true }));
+  act(() => first.result.current.setQuery('rust'));
+  first.unmount();
+
+  const second = renderHook(() => useFeedViewModel(t, { remember: true }));
+  expect(second.result.current.query).toBe('rust');
+  act(() => second.result.current.setQuery(''));
+  second.unmount();
+});

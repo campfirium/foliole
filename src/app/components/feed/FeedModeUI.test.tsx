@@ -255,3 +255,18 @@ it('adds a subscription from the centered palette opened by the tree header +', 
   expect(feed.openSettings).toHaveBeenCalled();
   expect(screen.queryByTestId('feed-add-palette')).toBeNull();
 });
+
+it('keeps folded groups and brings the open post back into view when Feed is opened again', () => {
+  const scrollIntoView = vi.fn();
+  Element.prototype.scrollIntoView = scrollIntoView;
+  const first = renderWithLocalization(<FeedListColumns feed={makeFeedModeValue()} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
+  first.unmount();
+
+  const second = renderWithLocalization(<FeedListColumns feed={makeFeedModeValue({ currentId: 'post-2', items: [makeItem({ id: 'post-1' }), makeItem({ id: 'post-2' })] })} />);
+  expect(within(screen.getByTestId('feed-subscription-column')).queryByText('Simon Willison')).toBeNull();
+  const list = screen.getByTestId('feed-item-list');
+  expect(scrollIntoView.mock.contexts.some((row) => list.contains(row as Node) && (row as HTMLElement).dataset.active === 'true')).toBe(true);
+  fireEvent.click(screen.getByRole('button', { name: 'Expand all' }));
+  second.unmount();
+});

@@ -8,6 +8,7 @@ import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
 import { errorMessage } from './feedArticleActions';
 import { DEFAULT_FEED_VIEW_MEMORY, loadFeedViewMemory, saveFeedViewMemory } from './feedViewMemory';
+import { getFeedSessionQuery, setFeedSessionQuery } from './feedViewSession';
 import { notifyFeedDataChanged, useFeedDataRevision } from './feedViewStore';
 
 /** Subscriptions, reloaded whenever Feed data changes. */
@@ -52,7 +53,7 @@ function useFeedItemList(remember: boolean) {
   const [sourceId, setSourceIdState] = useState<string | null>(initial.sourceId);
   const [groupName, setGroupNameState] = useState<string | null>(initial.groupName);
   const [filter, setFilterState] = useState<FeedItemFilter>(initial.filter);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(() => remember ? getFeedSessionQuery() : '');
   const [fetchedItems, setItems] = useState<FeedItemSummary[]>([]);
   // Posts arrive newest first; oldest first is the same list reversed, and J/K walk it as shown.
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>(initial.sortDirection);
@@ -64,6 +65,9 @@ function useFeedItemList(remember: boolean) {
   useEffect(() => {
     if (remember) saveFeedViewMemory({ currentId, filter, groupName, sortDirection, sourceId });
   }, [currentId, filter, groupName, remember, sortDirection, sourceId]);
+  useEffect(() => {
+    if (remember) setFeedSessionQuery(query);
+  }, [query, remember]);
 
   useEffect(() => {
     let active = true;

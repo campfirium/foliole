@@ -1,10 +1,12 @@
 import { Bookmark } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import type { FeedItemSummary } from '../../../../lib/core/feed/feedStore';
 import { buildRemoteImageRenderUrl } from '../../../../lib/platform/remoteImageProtocolUrl';
 import { projectMarkdownDisplayText } from '../../../features/nodes/model/nodeListLabelProjection';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
+
+import { useRevealActiveRowOnOpen } from './feedViewSession';
 
 /** Compact date label for the Feed post list: M-D in the current year, YYYY-MM-DD otherwise. */
 export function feedListDateLabel(item: Pick<FeedItemSummary, 'fetchedAt' | 'publishedAt'>) {
@@ -87,8 +89,10 @@ export function FeedItemList({ activeId, items, onSelect, showSource = true }: {
   showSource?: boolean;
 }) {
   const { t } = useLocalization();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useRevealActiveRowOnOpen(scrollRef, activeId, items.length);
   return (
-    <div className="app-scrollbar workspace-region-main-topic flex min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-1.5 pb-4 pt-0.5" data-testid="feed-item-list">
+    <div className="app-scrollbar workspace-region-main-topic flex min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-1.5 pb-4 pt-0.5" data-testid="feed-item-list" ref={scrollRef}>
       <section aria-label={t('desktop.feed.title')} className="flex w-full flex-1 flex-col">
         <ul className="m-0 p-0">
           {items.map((item) => (

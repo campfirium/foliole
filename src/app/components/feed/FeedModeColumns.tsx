@@ -10,6 +10,7 @@ import { type FeedModeValue, useFeedMode } from './FeedModeContext';
 import { FeedModeDocument } from './FeedModeDocument';
 import { FeedListHeader, FeedTreeHeader } from './FeedModeHeaders';
 import { collectFeedCollapsibleGroupKeys, FeedSubscriptionColumn } from './FeedSubscriptionColumn';
+import { getFeedSessionCollapsedGroups, setFeedSessionCollapsedGroups } from './feedViewSession';
 
 const FEED_DUAL_LIST_WIDTH = { load: loadFeedDualListWidthPreference, save: saveFeedDualListWidthPreference };
 
@@ -36,7 +37,13 @@ export function FeedModeSwap({ children, layer }: { children: ReactNode; layer: 
 /** Folder column: the Feed tree. List column: the posts. Each under the frame's own header row. */
 export function FeedListColumns({ feed }: { feed: FeedModeValue }) {
   const [adding, setAdding] = useState(false);
-  const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<string>>(new Set());
+  const [collapsedGroups, setCollapsedGroupsState] = useState<ReadonlySet<string>>(getFeedSessionCollapsedGroups);
+  const setCollapsedGroups = (update: ReadonlySet<string> | ((previous: ReadonlySet<string>) => ReadonlySet<string>)) =>
+    setCollapsedGroupsState((previous) => {
+      const next = typeof update === 'function' ? update(previous) : update;
+      setFeedSessionCollapsedGroups(next);
+      return next;
+    });
   const groupKeys = useMemo(() => collectFeedCollapsibleGroupKeys(feed.model.subscriptions), [feed.model.subscriptions]);
   const hasCollapsedGroups = groupKeys.some((key) => collapsedGroups.has(key));
   const toggleGroup = (key: string) => setCollapsedGroups((previous) => {
