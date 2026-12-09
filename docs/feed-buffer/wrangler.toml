@@ -1,4 +1,5 @@
-# Foliole Feed buffer. Fill in database_id after `wrangler d1 create foliole-feed-buffer`.
+# Foliole cloud fetching. The Deploy to Cloudflare button creates the D1 database and
+# fills in its id; with the CLI, `wrangler deploy` creates it on first deploy.
 name = "foliole-feed-buffer"
 main = "worker.js"
 compatibility_date = "2026-10-01"
@@ -7,7 +8,6 @@ workers_dev = true
 [[d1_databases]]
 binding = "DB"
 database_name = "foliole-feed-buffer"
-database_id = "REPLACE_WITH_YOUR_DATABASE_ID"
 
 # Every 5 minutes: fetch up to 12 subscriptions that are due, each on its own pace.
 # Daily at 03:17 UTC: forget posts and keys older than a year.

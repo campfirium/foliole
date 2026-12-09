@@ -20,7 +20,7 @@ it('collects a whole backlog in pages, then only what arrived after the cursor',
   expect(buffer.entryRequests).toEqual(['?after=0&limit=100', '?after=100&limit=100']);
   expect(buffer.state).toMatchObject({ backlog: false, cursor: 130, pendingAckSeq: 0 });
   // Each page is confirmed only after its posts are stored; the list goes last.
-  expect(buffer.requestLog).toEqual(['entries', 'ack:100', 'entries', 'ack:130', 'push', 'status']);
+  expect(buffer.requestLog).toEqual(['status', 'entries', 'ack:100', 'entries', 'ack:130', 'push']);
   expect(buffer.storedAtAck).toEqual([100, 130]);
   expect(buffer.acked).toBe(130);
 

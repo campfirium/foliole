@@ -43,7 +43,7 @@ it('shows an edge error, a stopped buffer, a full one and a backlog under the la
   expect(screen.getByText(/daily limit may be used up, or the Worker failed/)).toBeTruthy();
   expect(document.querySelector('[data-feed-buffer-notice="stalled"]')?.textContent).toMatch(/has not fetched since .*\d{1,2}:\d{2}/);
   expect(document.querySelector('[data-feed-buffer-notice="storageFull"]')?.textContent).toMatch(/nearly full/);
-  expect(document.querySelector('[data-feed-buffer-notice="backlog"]')?.textContent).toMatch(/still waiting in the buffer/);
+  expect(document.querySelector('[data-feed-buffer-notice="backlog"]')?.textContent).toMatch(/still waiting in the cloud/);
 });
 
 it('marks a feed only when the buffer keeps failing on it and this computer fetches it fine', () => {

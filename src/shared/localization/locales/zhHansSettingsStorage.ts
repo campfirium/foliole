@@ -17,7 +17,7 @@ export const ZH_HANS_SETTINGS_STORAGE_TRANSLATIONS: Partial<Record<TranslationKe
   'settings.category.externalSearch.description': '选择 Foliole 外部的文件夹，用于浏览、搜索和导入。',
   'settings.category.externalSearch.windowsParentLockNote': '启用此功能后，外部文件夹的上级目录可能无法重命名或移动。如需进行这些操作，请先完全退出 Foliole。',
   'settings.category.feed.label': 'Feed',
-  'settings.category.feed.description': '自动抓取、云端缓冲、OPML 与订阅管理。',
+  'settings.category.feed.description': '自动抓取、云端代抓、OPML 与订阅管理。',
   'settings.category.readwiseReader.label': 'Readwise Reader',
   'settings.category.readwiseReader.description': '将 Readwise Reader 内容导入为主题或纳入外部文档库。',
   'settings.import.title.sectionAria': '导入标题设置区',

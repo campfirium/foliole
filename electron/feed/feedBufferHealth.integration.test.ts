@@ -1,7 +1,10 @@
 // @vitest-environment node
+import fs from 'node:fs';
+import path from 'node:path';
+
 import { expect, it } from 'vitest';
 
-import { isFeedBufferStalled, parseFeedBufferStatus } from '../../lib/core/feed/feedBufferRules.js';
+import { FEED_BUFFER_PROTOCOL, isFeedBufferStalled, parseFeedBufferStatus } from '../../lib/core/feed/feedBufferRules.js';
 
 import { readFeedBufferStatus, refreshFeedsAfterBuffer, syncFeedBuffer } from './feedBufferSync.js';
 import { buffer, BUFFER_TOKEN, bufferPost, deps, fetcherDeps, subscribe, subscribeOrigin, useFeedBufferHarness } from './feedBufferSync.testSupport.js';
@@ -79,4 +82,22 @@ it('calls the buffer stopped only after two hours without a run, never before it
   expect(isFeedBufferStalled('2026-12-08T10:30:00.000Z', now)).toBe(false);
   expect(isFeedBufferStalled('2026-12-08T09:59:00.000Z', now)).toBe(true);
   expect(parseFeedBufferStatus({ error: 'not_found' })).toBeNull();
+});
+
+it('stops at an older Worker before collecting anything, so it can be deployed again', async () => {
+  const busy = subscribe('https://busy.example/feed', 'Busy');
+  bufferPost(busy.id, 1);
+  const older = JSON.stringify({ failingSources: 0, lastRunAt: null, protocol: 1, storageFull: false });
+  buffer.edge.set('/v1/status', { body: older, status: 200 });
+  buffer.requestLog = [];
+
+  expect(await syncFeedBuffer(deps())).toMatchObject({ errorKind: 'outdated', inserted: 0, status: 'failed' });
+  expect(buffer.requestLog).toEqual([]);
+  expect(buffer.state).toMatchObject({ cursor: 0, lastErrorKind: 'outdated' });
+  await expect(readFeedBufferStatus(deps(), { token: BUFFER_TOKEN, url: `${buffer.base}/buffer` })).rejects.toMatchObject({ kind: 'outdated' });
+});
+
+it('speaks the protocol of the Worker in docs/feed-buffer', () => {
+  const worker = fs.readFileSync(path.resolve(import.meta.dirname, '../../docs/feed-buffer/worker.js'), 'utf8');
+  expect(worker.match(/const PROTOCOL_VERSION = (\d+);/)?.[1]).toBe(String(FEED_BUFFER_PROTOCOL));
 });

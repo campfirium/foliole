@@ -1,24 +1,30 @@
 import { useEffect, useState } from 'react';
 
-import type { FeedBufferErrorKind } from '../../../../lib/core/feed/feedBufferRules';
+import {
+  FEED_BUFFER_DEPLOY_URL,
+  FEED_BUFFER_GUIDE_URL,
+  type FeedBufferErrorKind,
+  generateFeedBufferToken
+} from '../../../../lib/core/feed/feedBufferRules';
 import type { FeedBufferSettingsView } from '../../../../lib/platform/nativeFeedContract';
 import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
+import { openExternalUrl } from '../../../shared/platform/runtimeExternalNavigation';
 import { AppButton, AppSwitch, settingsFieldClassName, SettingsRow, SettingsSection } from '../../../shared/ui';
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
 import { errorMessage } from './feedArticleActions';
 import { formatFeedDate } from './FeedArticleReader';
+import { feedBufferNotices } from './feedManagementModel';
+import { notifyFeedDataChanged } from './feedViewStore';
+
+const FIELD_CLASS_NAME = settingsFieldClassName('w-[320px] max-w-full');
 
 function formatBufferRunTime(value: string | null, locale: string) {
   const date = value ? new Date(value) : null;
   if (!date || Number.isNaN(date.getTime())) return '';
   return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
 }
-import { feedBufferNotices } from './feedManagementModel';
-import { notifyFeedDataChanged } from './feedViewStore';
-
-const FIELD_CLASS_NAME = settingsFieldClassName('w-[320px] max-w-full');
 
 /** A buffer failure in the reader's language; `other` keeps the message as the main process wrote it. */
 export function feedBufferErrorText(t: Translate, kind: FeedBufferErrorKind | null, message: string) {
@@ -30,7 +36,7 @@ export function useFeedBuffer() {
   const { t } = useLocalization();
   const [view, setView] = useState<FeedBufferSettingsView | null>(null);
   const [url, setUrl] = useState('');
-  const [token, setToken] = useState('');
+  const { generateToken, setToken, token, tokenShown } = useBufferToken();
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let active = true;
@@ -76,7 +82,50 @@ export function useFeedBuffer() {
       setBusy(false);
     }
   };
-  return { busy, save, setToken, setUrl, syncNow, token, url, view };
+  return { busy, generateToken, save, setToken, setUrl, syncNow, token, tokenShown, url, view };
+}
+
+/** The token being typed; one Foliole generates is copied and shown, to paste into Cloudflare's BUFFER_TOKEN. */
+function useBufferToken() {
+  const { t } = useLocalization();
+  const [token, setTokenValue] = useState('');
+  const [tokenShown, setTokenShown] = useState(false);
+  const setToken = (value: string) => {
+    setTokenValue(value);
+    if (!value) setTokenShown(false);
+  };
+  const generateToken = async () => {
+    const next = generateFeedBufferToken();
+    setTokenValue(next);
+    setTokenShown(true);
+    try {
+      await navigator.clipboard.writeText(next);
+      showAppRuntimeNotice(t('desktop.feed.buffer.tokenCopied'), 'success');
+    } catch {
+      showAppRuntimeNotice(t('desktop.feed.buffer.tokenGenerated'), 'success');
+    }
+  };
+  return { generateToken, setToken, token, tokenShown };
+}
+
+/** Deploying without a terminal: a token from Foliole, Cloudflare's deploy page and the guide. */
+function FeedBufferDeployRow({ busy, onGenerateToken }: { busy: boolean; onGenerateToken: () => void }) {
+  const { t } = useLocalization();
+  return (
+    <SettingsRow controlLayout="inline" description={t('desktop.feed.buffer.deployDescription')} title={t('desktop.feed.buffer.deploy')}>
+      <div className="flex shrink-0 gap-2">
+        <AppButton data-testid="feed-buffer-generate-token" disabled={busy} onClick={onGenerateToken} variant="default">
+          {t('desktop.feed.buffer.generateToken')}
+        </AppButton>
+        <AppButton data-testid="feed-buffer-deploy" onClick={() => void openExternalUrl(FEED_BUFFER_DEPLOY_URL)} variant="default">
+          {t('desktop.feed.buffer.deployAction')}
+        </AppButton>
+        <AppButton onClick={() => void openExternalUrl(FEED_BUFFER_GUIDE_URL)} variant="subtle">
+          {t('desktop.feed.buffer.deployGuide')}
+        </AppButton>
+      </div>
+    </SettingsRow>
+  );
 }
 
 /** The buffer's on/off switch, which the gap advice brings into view. */
@@ -85,7 +134,7 @@ export const FEED_BUFFER_SWITCH_ID = 'feed-buffer-enabled';
 /** The self-hosted cloud buffer (docs/feed-buffer): address, token, switch and the last collection. */
 export function FeedBufferSection({ buffer }: { buffer: ReturnType<typeof useFeedBuffer> }) {
   const { locale, t } = useLocalization();
-  const { busy, save, setToken, setUrl, syncNow, token, url, view } = buffer;
+  const { busy, generateToken, save, setToken, setUrl, syncNow, token, tokenShown, url, view } = buffer;
   if (!view) return null;
   const dirty = url.trim() !== view.url || token.trim() !== '';
   return (
@@ -100,6 +149,7 @@ export function FeedBufferSection({ buffer }: { buffer: ReturnType<typeof useFee
           onCheckedChange={(enabled) => void save(enabled)}
         />
       </SettingsRow>
+      <FeedBufferDeployRow busy={busy} onGenerateToken={() => void generateToken()} />
       <SettingsRow controlLayout="inline" title={t('desktop.feed.buffer.url')}>
         <input
           aria-label={t('desktop.feed.buffer.url')}
@@ -120,7 +170,7 @@ export function FeedBufferSection({ buffer }: { buffer: ReturnType<typeof useFee
           data-testid="feed-buffer-token"
           onChange={(event) => setToken(event.target.value)}
           placeholder={view.hasToken ? '****************' : ''}
-          type="password"
+          type={tokenShown ? 'text' : 'password'}
           value={token}
         />
       </SettingsRow>

@@ -20,16 +20,16 @@ it('stays away while no subscription has an open gap', () => {
   expect(screen.queryByTestId('feed-gap-advice')).toBeNull();
 });
 
-it('lists the subscriptions with gaps, the most frequent first, and offers the cloud buffer', () => {
+it('lists the subscriptions with gaps, the most frequent first, and offers cloud fetching', () => {
   renderWithLocalization(<FeedGapAdvice bufferEnabled={false} subscriptions={[source('a', 'Once', 1), source('b', 'Quiet', null), source('c', 'Often', 3)]} />);
   const listed = [...document.querySelectorAll('[data-feed-gap-source]')].map((element) => element.getAttribute('data-feed-gap-source'));
   expect(listed).toEqual(['c', 'a']);
-  expect(screen.getByRole('button', { name: 'Go to cloud buffer' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Go to cloud fetching' })).toBeTruthy();
 });
 
 it('asks to check the buffer once it is on, and names the subscriptions it does not fetch', () => {
   renderWithLocalization(<FeedGapAdvice bufferEnabled subscriptions={[source('a', 'Local', 2, true)]} />);
-  expect(screen.queryByRole('button', { name: 'Go to cloud buffer' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Go to cloud fetching' })).toBeNull();
   expect(screen.getByText(/check whether its last collection/)).toBeTruthy();
   expect(screen.getByText(/fetched on this computer only/)).toBeTruthy();
 });

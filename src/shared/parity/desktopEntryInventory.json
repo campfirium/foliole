@@ -65,6 +65,7 @@
   {"id": "setting:src/app/components/feed/FeedOpmlSection.tsx#SettingsRow", "mobile": "desktopOnly", "reason": "T962 Feed 订阅管理属抓取端设置，抓取与订阅管理留在桌面；手机只读跟随同步来的订阅与文章"},
   {"id": "menu:desktop.feed.buffer.allowBuffer", "mobile": "desktopOnly", "reason": "T962 Feed 云端缓冲器属抓取端设置，只有抓取订阅的桌面需要；手机只读跟随同步来的文章"},
   {"id": "menu:desktop.feed.buffer.localOnly", "mobile": "desktopOnly", "reason": "T962 Feed 云端缓冲器属抓取端设置，只有抓取订阅的桌面需要；手机只读跟随同步来的文章"},
+  {"id": "setting:desktop.feed.buffer.deploy", "mobile": "desktopOnly", "reason": "T962-3-4 云端代抓的部署入口（生成令牌、部署到 Cloudflare），属抓取端设置，只有抓取订阅的桌面需要"},
   {"id": "setting:desktop.feed.buffer.enabled", "mobile": "desktopOnly", "reason": "T962 Feed 云端缓冲器属抓取端设置，只有抓取订阅的桌面需要；手机只读跟随同步来的文章"},
   {"id": "setting:desktop.feed.buffer.status", "mobile": "desktopOnly", "reason": "T962 Feed 云端缓冲器属抓取端设置，只有抓取订阅的桌面需要；手机只读跟随同步来的文章"},
   {"id": "setting:desktop.feed.buffer.token", "mobile": "desktopOnly", "reason": "T962 Feed 云端缓冲器属抓取端设置，只有抓取订阅的桌面需要；手机只读跟随同步来的文章"},

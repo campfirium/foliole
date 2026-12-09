@@ -9,6 +9,7 @@ import {
   type FeedBufferState,
   type FeedBufferStatus,
   feedBufferSubscriptionList,
+  FEED_BUFFER_PROTOCOL,
   parseFeedBufferStatus
 } from '../../lib/core/feed/feedBufferRules.js';
 import { ensureFeedSidecar } from '../../lib/core/feed/feedSidecarSchema.js';
@@ -128,8 +129,12 @@ export async function readFeedBufferStatus(deps: Pick<FeedBufferDeps, 'fetch'>, 
   assertFeedBufferUrl(connection.url);
   const answer = await bufferRequest(deps, connection, 'GET', '/v1/status');
   if (answer.status !== 200) throw statusError(answer.status);
-  const status = parseFeedBufferStatus(answer.payload);
-  if (!status) throw new FeedBufferError('The buffer sent an unexpected answer.', 'unexpected');
+  const parsed = parseFeedBufferStatus(answer.payload);
+  if (!parsed) throw new FeedBufferError('The buffer sent an unexpected answer.', 'unexpected');
+  const { protocol, ...status } = parsed;
+  if (protocol < FEED_BUFFER_PROTOCOL) {
+    throw new FeedBufferError(`The buffer Worker is an older version (protocol ${protocol}); deploy it again.`, 'outdated');
+  }
   return status;
 }
 
@@ -251,6 +256,9 @@ export async function syncFeedBuffer(deps: FeedBufferDeps): Promise<FeedBufferSy
   const insertedBySource = new Map<string, string[]>();
   try {
     assertFeedBufferUrl(connection.url);
+    // First, so an older Worker is caught before its answers are read, and for its own runs
+    // and per-feed failures, which the computer cannot see from collecting alone.
+    const status = await readFeedBufferStatus(deps, connection);
     state = await acknowledge(deps, connection, state);
     for (let pageIndex = 0; pageIndex < FEED_BUFFER_MAX_PAGES && backlog; pageIndex += 1) {
       const answer = await bufferRequest(deps, connection, 'GET', `/v1/entries?after=${state.cursor}&limit=${FEED_BUFFER_PAGE_SIZE}`);
@@ -273,8 +281,7 @@ export async function syncFeedBuffer(deps: FeedBufferDeps): Promise<FeedBufferSy
       await announceCollected(deps, state, insertedBySource);
       state = { ...state, fullTextSourceIds: [] };
     }
-    // Its own runs and per-feed failures, which the computer cannot see from collecting alone.
-    state = { ...state, ...await readFeedBufferStatus(deps, connection) };
+    state = { ...state, ...status };
     await deps.saveState({ ...state, lastError: null, lastErrorKind: null, lastReceived: received, lastSyncAt: new Date(now).toISOString() });
     return { backlog, error: null, errorKind: null, inserted, received, status: 'synced' };
   } catch (error) {

@@ -36,11 +36,18 @@ export interface FeedBufferSettings {
  * - `edge`: Cloudflare answered instead of the Worker (429, 5xx, or a page that is not JSON),
  *   usually the free plan's daily limit or a Worker that failed.
  * - `unexpected`: JSON that is not what the Worker sends.
+ * - `outdated`: the Worker speaks an older protocol than this Foliole; it has to be deployed again.
  * - `other`: anything else; the message says what.
  */
-export type FeedBufferErrorKind = 'edge' | 'missing' | 'other' | 'refused' | 'unexpected' | 'unreachable';
+export type FeedBufferErrorKind = 'edge' | 'missing' | 'other' | 'outdated' | 'refused' | 'unexpected' | 'unreachable';
 
-const ERROR_KINDS: FeedBufferErrorKind[] = ['edge', 'missing', 'other', 'refused', 'unexpected', 'unreachable'];
+const ERROR_KINDS: FeedBufferErrorKind[] = ['edge', 'missing', 'other', 'outdated', 'refused', 'unexpected', 'unreachable'];
+
+/**
+ * The Worker protocol this Foliole speaks (`PROTOCOL_VERSION` in docs/feed-buffer/worker.js).
+ * A deployed copy does not update itself, so an older one is reported as `outdated`.
+ */
+export const FEED_BUFFER_PROTOCOL = 2;
 
 /** Consecutive cloud failures after which a feed counts as one the buffer cannot fetch. */
 export const FEED_BUFFER_SOURCE_FAILURE_LIMIT = 3;
@@ -111,8 +118,8 @@ export interface FeedBufferStatus {
   storageFull: boolean;
 }
 
-/** Reads `/v1/status`; null when the answer is not the Worker's. */
-export function parseFeedBufferStatus(payload: unknown): FeedBufferStatus | null {
+/** Reads `/v1/status` with the protocol the Worker speaks; null when the answer is not the Worker's. */
+export function parseFeedBufferStatus(payload: unknown): (FeedBufferStatus & { protocol: number }) | null {
   if (!payload || typeof payload !== 'object') return null;
   const value = payload as Record<string, unknown>;
   if (typeof value.protocol !== 'number') return null;
@@ -126,6 +133,7 @@ export function parseFeedBufferStatus(payload: unknown): FeedBufferStatus | null
   return {
     cloudFailingSourceIds,
     lastRunAt: typeof value.lastRunAt === 'string' ? value.lastRunAt : null,
+    protocol: value.protocol,
     storageFull: value.storageFull === true
   };
 }
@@ -163,4 +171,19 @@ export function feedBufferSubscriptionList(subscriptions: { feedUrl: string; id:
   return subscriptions.filter((subscription) => !subscription.localOnly)
     .map((subscription) => ({ id: subscription.id, url: subscription.feedUrl }))
     .sort((left, right) => left.id.localeCompare(right.id));
+}
+
+/** Deploys docs/feed-buffer to the reader's own Cloudflare account; Cloudflare copies it into their GitHub first. */
+export const FEED_BUFFER_DEPLOY_URL = 'https://deploy.workers.cloudflare.com/?url=https://github.com/campfirium/foliole/tree/dev/docs/feed-buffer';
+/** The deploy guide, with what it needs, what it costs and the terminal route. */
+export const FEED_BUFFER_GUIDE_URL = 'https://github.com/campfirium/foliole/blob/dev/docs/feed-buffer/README.md';
+
+/**
+ * A token for a new Worker: 24 random bytes as 48 hex characters, so it
+ * pastes cleanly into Cloudflare's secret field and clears the 16-character minimum.
+ */
+export function generateFeedBufferToken(fill: (bytes: Uint8Array<ArrayBuffer>) => void = (bytes) => { crypto.getRandomValues(bytes); }) {
+  const bytes = new Uint8Array(24);
+  fill(bytes);
+  return [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
