@@ -48,7 +48,8 @@ function item(overrides: Partial<FeedItemWithLibraryMatch> = {}): FeedItemWithLi
 function renderDocument(feedItem: FeedItemWithLibraryMatch) {
   return renderWithLocalization(
     <AppearanceSettingsProvider>
-      <FeedModeDocument item={feedItem} onEditorReady={vi.fn()} onOpenOriginal={vi.fn()} onSave={vi.fn()} onSelect={vi.fn()} onToggleRead={vi.fn()} />
+      <FeedModeDocument item={feedItem} onEditorReady={vi.fn()} onOpenNode={vi.fn()}
+        onOpenOriginal={vi.fn()} onSave={vi.fn()} onSelect={vi.fn()} onToggleRead={vi.fn()} />
     </AppearanceSettingsProvider>
   );
 }

@@ -105,7 +105,7 @@ export function useFeedArticleCommands(t: Translate, onOpenNode: (nodeId: string
   const openOriginal = useCallback((item: FeedItemWithLibraryMatch) => {
     if (item.url) void openExternalUrl(item.url);
   }, []);
-  return { openOriginal, save, setFlag };
+  return { openNode: onOpenNode, openOriginal, save, setFlag };
 }
 
 function showFullTextResult(result: FeedFullTextResult, t: Translate) {

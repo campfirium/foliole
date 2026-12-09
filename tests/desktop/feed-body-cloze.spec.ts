@@ -1,7 +1,7 @@
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import type { ElectronApplication, Page } from '@playwright/test';
+import type { ElectronApplication, Locator, Page } from '@playwright/test';
 
 import { expect, test } from './harness/fixtures';
 import { expectWorkspaceShell } from './harness/settings';
@@ -63,42 +63,52 @@ async function savedTopicChildren(page: Page) {
   }, POST_TITLE);
 }
 
-test('a cloze made on a saved Feed post lands under its library Topic without moving the library', async ({ desktopApp, desktopWindow }) => {
+/** Subscribes to the test feed, saves its one post, and returns once the reader shows the library Topic. */
+async function openSavedPost(desktopApp: ElectronApplication, desktopWindow: Page) {
   const port = await installFeedServer(desktopApp);
+  await desktopWindow.evaluate(() => window.localStorage.setItem('foliole-app-language', 'en'));
+  await desktopWindow.reload();
+  await expectWorkspaceShell(desktopWindow);
+  const libraryDocument = await desktopWindow.evaluate(() => window.__folioleWorkspaceDebug?.getActiveNodeId() ?? null);
+
+  // The test feed is served from 127.0.0.1, which Feed fetches only once local addresses are allowed.
+  await desktopWindow.evaluate(async () => {
+    const current = await window.electronAPI?.invoke('load_feed_fetch_settings');
+    await window.electronAPI?.invoke('save_feed_fetch_settings', { ...current, allowPrivateNetwork: true });
+  });
+
+  const ribbon = desktopWindow.getByRole('region', { name: /Left toolbar|左侧工具栏/ });
+  await ribbon.getByRole('button', { name: 'Open Feed' }).click();
+  const feedView = desktopWindow.getByTestId('feed-view');
+  await feedView.getByRole('button', { name: 'Add subscription' }).click();
+  const addPalette = desktopWindow.getByTestId('feed-add-palette');
+  await addPalette.getByRole('textbox', { name: 'Feed or website address' }).fill(`http://127.0.0.1:${port}/feed.xml`);
+  await addPalette.getByRole('button', { name: /^Subscribe/ }).click();
+  await feedView.getByText(POST_TITLE).first().click({ timeout: 15_000 });
+
+  const reader = desktopWindow.getByTestId('feed-article-reader');
+  await reader.getByRole('button', { name: 'Save to library' }).click();
+  // The post carries only its RSS summary, so saving first offers to fetch the full text.
+  await desktopWindow.getByRole('button', { name: 'Save summary' }).click();
+  // The reader switches to the library Topic once the post is saved.
+  await expect(reader).toHaveAttribute('data-feed-reader-source', 'topic', { timeout: 15_000 });
+
+  return { feedView, libraryDocument, reader };
+}
+
+async function dragAcrossBody(page: Page, reader: Locator) {
+  const body = reader.locator('.cm-content').getByText(POST_BODY);
+  const box = (await body.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.25, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.55, box.y + box.height / 2, { steps: 8 });
+  await page.mouse.up();
+}
+
+test('a cloze made on a saved Feed post lands under its library Topic without moving the library', async ({ desktopApp, desktopWindow }) => {
   try {
-    await desktopWindow.evaluate(() => window.localStorage.setItem('foliole-app-language', 'en'));
-    await desktopWindow.reload();
-    await expectWorkspaceShell(desktopWindow);
-    const libraryDocument = await desktopWindow.evaluate(() => window.__folioleWorkspaceDebug?.getActiveNodeId() ?? null);
-
-    // The test feed is served from 127.0.0.1, which Feed fetches only once local addresses are allowed.
-    await desktopWindow.evaluate(async () => {
-      const current = await window.electronAPI?.invoke('load_feed_fetch_settings');
-      await window.electronAPI?.invoke('save_feed_fetch_settings', { ...current, allowPrivateNetwork: true });
-    });
-
-    const ribbon = desktopWindow.getByRole('region', { name: /Left toolbar|左侧工具栏/ });
-    await ribbon.getByRole('button', { name: 'Open Feed' }).click();
-    const feedView = desktopWindow.getByTestId('feed-view');
-    await feedView.getByRole('button', { name: 'Add subscription' }).click();
-    const addPalette = desktopWindow.getByTestId('feed-add-palette');
-    await addPalette.getByRole('textbox', { name: 'Feed or website address' }).fill(`http://127.0.0.1:${port}/feed.xml`);
-    await addPalette.getByRole('button', { name: /^Subscribe/ }).click();
-    await feedView.getByText(POST_TITLE).first().click({ timeout: 15_000 });
-
-    const reader = desktopWindow.getByTestId('feed-article-reader');
-    await reader.getByRole('button', { name: 'Save to library' }).click();
-    // The post carries only its RSS summary, so saving first offers to fetch the full text.
-    await desktopWindow.getByRole('button', { name: 'Save summary' }).click();
-    // The reader switches to the library Topic once the post is saved.
-    await expect(reader).toHaveAttribute('data-feed-reader-source', 'topic', { timeout: 15_000 });
-
-    const body = reader.locator('.cm-content').getByText(POST_BODY);
-    const box = (await body.boundingBox())!;
-    await desktopWindow.mouse.move(box.x + box.width * 0.25, box.y + box.height / 2);
-    await desktopWindow.mouse.down();
-    await desktopWindow.mouse.move(box.x + box.width * 0.55, box.y + box.height / 2, { steps: 8 });
-    await desktopWindow.mouse.up();
+    const { feedView, libraryDocument, reader } = await openSavedPost(desktopApp, desktopWindow);
+    await dragAcrossBody(desktopWindow, reader);
     await desktopWindow.locator('[data-annotation-toolbar="true"]').getByRole('button', { name: 'Cloze' }).click();
 
     await expect.poll(() => savedTopicChildren(desktopWindow)).toEqual([expect.objectContaining({ kind: 'cloze', reviewable: true })]);
@@ -110,6 +120,39 @@ test('a cloze made on a saved Feed post lands under its library Topic without mo
     await expect(reader.locator('.cm-md-cloze').first()).toBeVisible();
     await expect(feedView).toBeVisible();
     expect(await desktopWindow.evaluate(() => window.__folioleWorkspaceDebug?.getActiveNodeId() ?? null)).toBe(libraryDocument);
+  } finally {
+    await removeFeedServer(desktopApp);
+  }
+});
+
+
+test('a saved highlight in Feed can be widened by its handle and opened in the library', async ({ desktopApp, desktopWindow }) => {
+  try {
+    const { feedView, reader } = await openSavedPost(desktopApp, desktopWindow);
+    await dragAcrossBody(desktopWindow, reader);
+    await desktopWindow.locator('[data-annotation-toolbar="true"]').getByRole('button', { name: 'Highlight' }).click();
+    await expect.poll(() => savedTopicChildren(desktopWindow)).toEqual([expect.objectContaining({ kind: 'highlight' })]);
+    const [before] = await savedTopicChildren(desktopWindow);
+
+    // Clicking the saved highlight offers its own toolbar and range handles in Feed.
+    await reader.locator('.cm-md-highlight').first().click();
+    const toolbar = desktopWindow.locator('[data-annotation-toolbar="true"]');
+    await expect(toolbar.getByRole('button', { name: 'Open' })).toBeVisible();
+    const handles = desktopWindow.locator('[data-highlight-range-handle="true"]');
+    await expect(handles).toHaveCount(2);
+
+    // The drag started inside the post, so dragging the start handle to the left widens the saved range.
+    const end = (await handles.nth(0).boundingBox())!;
+    await desktopWindow.mouse.move(end.x + end.width / 2, end.y + end.height / 2);
+    await desktopWindow.mouse.down();
+    await desktopWindow.mouse.move(end.x + end.width / 2 - 60, end.y + end.height / 2, { steps: 8 });
+    await desktopWindow.mouse.up();
+    await expect.poll(async () => (await savedTopicChildren(desktopWindow))[0]?.text.length ?? 0).toBeGreaterThan(before!.text.length);
+
+    // "Open" leaves Feed and shows the highlight in the library.
+    await reader.locator('.cm-md-highlight').first().click();
+    await toolbar.getByRole('button', { name: 'Open' }).click();
+    await expect(feedView).toBeHidden();
   } finally {
     await removeFeedServer(desktopApp);
   }

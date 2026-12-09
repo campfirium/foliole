@@ -102,6 +102,7 @@ export function FeedDocumentColumn({ feed }: { feed: FeedModeValue }) {
         <FeedModeDocument
           item={current}
           onEditorReady={(adapter) => { feed.readerRef.current = adapter; }}
+          onOpenNode={commands.openNode}
           onOpenOriginal={() => commands.openOriginal(current)}
           onSave={() => void commands.save(current)}
           onSelect={model.select}

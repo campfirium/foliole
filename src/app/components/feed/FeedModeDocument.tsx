@@ -30,6 +30,7 @@ import { useFeedReadingProgress } from './useFeedReadingProgress';
 export interface FeedModeDocumentProps {
   item: FeedItemWithLibraryMatch;
   onEditorReady: (adapter: EditorAdapter | null) => void;
+  onOpenNode: (nodeId: string) => void;
   onOpenOriginal: () => void;
   onSave: () => void;
   onSelect: (itemId: string) => void;
@@ -181,7 +182,7 @@ export function FeedModeDocument(props: FeedModeDocumentProps) {
     >
       <FeedDocumentHeader {...props} />
       <div className="min-h-0 flex-1">
-        {topic.kind === 'topic' ? <FeedAnnotationSurface editorRef={editorRef} nodeId={topic.nodeId} /> : null}
+        {topic.kind === 'topic' ? <FeedAnnotationSurface editorRef={editorRef} nodeId={topic.nodeId} onOpenNode={props.onOpenNode} /> : null}
         {topic.kind === 'loading' ? null : topic.kind === 'topic' ? (
           <MarkdownEditor
             className="h-full"

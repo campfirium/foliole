@@ -101,6 +101,7 @@ function makeFeedModeValue(overrides: Partial<FeedModeValue['model']> = {}): Fee
   };
   return {
     commands: {
+      openNode: vi.fn(),
       openOriginal: vi.fn(),
       save: vi.fn(async () => undefined),
       setFlag: vi.fn(async () => undefined)
@@ -196,6 +197,7 @@ it('omits reading time, deduplicates identical author/site, and shows pure icon 
       <FeedModeDocument
         item={fullItem}
         onEditorReady={vi.fn()}
+        onOpenNode={vi.fn()}
         onOpenOriginal={vi.fn()}
         onSave={onSave}
         onSelect={vi.fn()}

@@ -12,6 +12,9 @@ import { FeedAnnotationSurface } from './FeedAnnotationSurface';
 const BODY = 'Paper boats drift downstream.';
 const createHighlight = vi.fn(async () => 'highlight-1');
 const createCloze = vi.fn(async () => 'cloze-1');
+const onOpenNode = vi.fn();
+const deleteAnnotations = vi.fn();
+const updateContent = vi.fn(async () => true);
 
 beforeAll(async () => {
   await preloadTranslationCatalog('en');
@@ -20,10 +23,15 @@ beforeAll(async () => {
 beforeEach(() => {
   createHighlight.mockClear();
   createCloze.mockClear();
+  onOpenNode.mockClear();
+  deleteAnnotations.mockClear();
+  updateContent.mockClear();
   useWorkspaceStore.setState({
     ...createInitialWorkspaceState(new Date('2026-12-08T00:00:00.000Z')),
     createHighlightNodeFromSelection: createHighlight,
     createQANodeFromSelection: createCloze,
+    deleteEditorAnnotationNodes: deleteAnnotations,
+    updateNodeContent: updateContent,
     nodesById: {
       'topic-1': {
         anchorLink: null, content: BODY, createdAt: '2026-12-08T00:00:00.000Z', id: 'topic-1', kind: 'topic',
@@ -43,12 +51,13 @@ function selectInFeedReader() {
   const adapter = {
     getContent: () => BODY,
     getSelection: () => ({ from: 6, to: 11 }),
-    getSelectionRanges: () => [{ from: 6, to: 11 }]
+    getSelectionRanges: () => [{ from: 6, to: 11 }],
+    onScroll: () => () => undefined
   } as unknown as EditorAdapter;
   const editorRef = { current: adapter };
   renderWithLocalization(
     <AppearanceSettingsProvider>
-      <FeedAnnotationSurface editorRef={editorRef} nodeId="topic-1" />
+      <FeedAnnotationSurface editorRef={editorRef} nodeId="topic-1" onOpenNode={onOpenNode} />
     </AppearanceSettingsProvider>
   );
   const editor = document.createElement('div');
@@ -88,4 +97,70 @@ it("makes a cloze on the post's Topic from the Feed toolbar", () => {
   expect(createCloze).toHaveBeenCalledWith(
     'topic-1', expect.any(String), 'boats', expect.any(String), expect.objectContaining({ kind: 'cloze' })
   );
+});
+
+function addSavedHighlight(content: string) {
+  useWorkspaceStore.setState((current) => ({
+    nodesById: {
+      ...current.nodesById,
+      'highlight-1': {
+        anchorLink: { kind: 'highlight', locator: { from: 6, originalText: 'boats', to: 11 } },
+        content, createdAt: '2026-12-08T00:00:00.000Z', id: 'highlight-1', kind: 'topic',
+        parentNodeId: 'topic-1', reveal: null, review: null, title: 'boats', updatedAt: '2026-12-08T00:00:00.000Z'
+      }
+    }
+  }) as never);
+}
+
+function clickSavedHighlight() {
+  const adapter = {
+    getContent: () => BODY,
+    getDocumentPositionAtClientPoint: () => 8,
+    getSelection: () => ({ from: 8, to: 8 }),
+    getSelectionRanges: () => [{ from: 8, to: 8 }],
+    onScroll: () => () => undefined
+  } as unknown as EditorAdapter;
+  renderWithLocalization(
+    <AppearanceSettingsProvider>
+      <FeedAnnotationSurface editorRef={{ current: adapter }} nodeId="topic-1" onOpenNode={onOpenNode} />
+    </AppearanceSettingsProvider>
+  );
+  const editor = document.createElement('div');
+  editor.className = 'cm-editor';
+  const mark = document.createElement('span');
+  mark.className = 'cm-md-highlight';
+  mark.textContent = 'boats';
+  editor.append(mark);
+  document.body.append(editor);
+  readerHosts.push(editor);
+  act(() => {
+    mark.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0, clientX: 300, clientY: 200 }));
+  });
+}
+
+it('opens a saved highlight in the library from its Feed toolbar', () => {
+  addSavedHighlight('> boats');
+  clickSavedHighlight();
+  fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+  expect(onOpenNode).toHaveBeenCalledWith('highlight-1');
+});
+
+it('deletes a saved highlight from its Feed toolbar', () => {
+  addSavedHighlight('> boats');
+  clickSavedHighlight();
+  fireEvent.click(screen.getByRole('button', { name: 'Close Highlight' }));
+  expect(deleteAnnotations).toHaveBeenCalledWith(['highlight-1']);
+});
+
+it('edits the note of a saved highlight without losing its excerpt', async () => {
+  addSavedHighlight('> boats');
+  clickSavedHighlight();
+  fireEvent.click(screen.getByRole('button', { name: 'Add Annotation' }));
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'drift' } });
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Save' })); });
+  expect(updateContent).toHaveBeenCalledTimes(1);
+  const saved = updateContent.mock.calls[0] as unknown as [string, string, unknown];
+  expect(saved[0]).toBe('highlight-1');
+  expect(saved[1]).toContain('boats');
+  expect(saved[1]).toContain('drift');
 });

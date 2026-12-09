@@ -41,7 +41,7 @@ function canSendCurrentTopicToEdge(props: DocumentPanelSectionProps) {
     !props.isTrashViewOpen && !props.isFoliolePublishedContext;
 }
 
-export function resolveAdjustableHighlight(props: DocumentPanelSectionProps) {
+export function resolveAdjustableHighlight(props: Pick<DocumentPanelSectionProps, 'contextMenu' | 'nodesById'>) {
   const existingHighlight = props.contextMenu?.existingHighlight;
   if (
     (existingHighlight?.kind !== 'highlight' && existingHighlight?.kind !== 'cloze') ||
