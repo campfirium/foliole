@@ -143,3 +143,19 @@ it('leaves focus at the target chosen by a menu that cancels automatic return', 
   expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   await waitFor(() => expect(screen.getByRole('button', { name: 'Editor target' })).toHaveFocus());
 });
+
+it('shifts a selection menu back inside the window when it would run past the bottom edge', () => {
+  const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 200, height: 300 } as DOMRect);
+  try {
+    renderWithLocalization(
+      <AppSelectionDropdownMenu left={40} onClose={() => undefined} top={window.innerHeight - 20}>
+        <AppSelectionDropdownMenuItem>Mark all read</AppSelectionDropdownMenuItem>
+      </AppSelectionDropdownMenu>
+    );
+    const menu = screen.getByRole('menu');
+    expect(menu.style.top).toBe(`${window.innerHeight - 300 - 8}px`);
+    expect(menu.style.left).toBe('40px');
+  } finally {
+    rect.mockRestore();
+  }
+});

@@ -1,6 +1,6 @@
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import * as React from 'react';
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useTranslation } from '../localization/LocalizationProvider';
@@ -132,6 +132,23 @@ function preventFocusSteal(event: { preventDefault: () => void }) {
   event.preventDefault();
 }
 
+/** Keep the whole menu inside the window: shift it back from the edge instead of running off-screen. */
+function useClampedMenuPosition(menuRef: React.RefObject<HTMLDivElement | null>, left: number, top: number, children: ReactNode) {
+  const [position, setPosition] = useState({ left, top });
+  useLayoutEffect(() => {
+    const rect = menuRef.current?.getBoundingClientRect();
+    const margin = 8;
+    const next = !rect || rect.width === 0 || rect.height === 0
+      ? { left, top }
+      : {
+          left: Math.max(margin, Math.min(left, window.innerWidth - rect.width - margin)),
+          top: Math.max(margin, Math.min(top, window.innerHeight - rect.height - margin))
+        };
+    setPosition((prev) => (prev.left === next.left && prev.top === next.top ? prev : next));
+  }, [menuRef, left, top, children]);
+  return position;
+}
+
 function AppSelectionDropdownMenu({
   children,
   left,
@@ -142,6 +159,7 @@ function AppSelectionDropdownMenu({
 }: AppSelectionDropdownMenuProps) {
   const t = useTranslation();
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const position = useClampedMenuPosition(menuRef, left, top, children);
   useEffect(() => onWindowEscape(onClose), [onClose]);
   useEffect(() => {
     if (outsidePointerMode !== 'passthrough') {
@@ -181,7 +199,7 @@ function AppSelectionDropdownMenu({
         onContextMenu={(event) => event.preventDefault()}
         ref={menuRef}
         role="menu"
-        style={{ left: `${left}px`, top: `${top}px` }}
+        style={{ left: `${position.left}px`, top: `${position.top}px` }}
       >
         {children}
       </div>
