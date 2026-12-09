@@ -126,3 +126,45 @@ it('keeps the saved Topic but makes no annotation when the text cannot be found 
   await waitFor(() => expect(ui.notice).toHaveBeenCalledWith('Saved to Inbox, but the selected text could not be marked.', 'info', expect.anything()));
   expect(createHighlight).not.toHaveBeenCalled();
 });
+
+function trashedTopic(content: string) {
+  return {
+    anchorLink: null, content, createdAt: STAMP, id: 'topic-1', kind: 'topic', parentNodeId: 'special-trash', reveal: null,
+    review: null, title: 'Boats', updatedAt: STAMP
+  };
+}
+
+/** A save that brings the Topic back out of the trash, as the library does for a post whose Topic was deleted. */
+function restoreOnSave(content: string) {
+  repository.saveToLibrary.mockImplementationOnce(async () => {
+    useWorkspaceStore.setState((current) => ({
+      nodesById: { ...current.nodesById, 'topic-1': { ...trashedTopic(content), parentNodeId: 'special-inbox' } },
+      trashedNodeIds: current.trashedNodeIds.filter((id) => id !== 'topic-1')
+    }) as never);
+    return { nodeId: 'topic-1', status: 'restored' };
+  });
+}
+
+it('restores a trashed post Topic on the first highlight and marks the same occurrence there', async () => {
+  useWorkspaceStore.setState({ nodesById: { 'topic-1': trashedTopic('old') } as never, trashedNodeIds: ['topic-1'] });
+  restoreOnSave(formatFeedTopicContent(ITEM as never));
+  const { onOpenNode } = selectInDraftReader('boats', 1);
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Highlight' })); });
+  await waitFor(() => expect(createHighlight).toHaveBeenCalledTimes(1));
+  const [parent, , , link] = createHighlight.mock.calls[0] as unknown as [string, string, string, { locator: { from: number } }];
+  expect(parent).toBe('topic-1');
+  expect(useWorkspaceStore.getState().nodesById['topic-1']!.content.slice(link.locator.from)).toMatch(/^boats ran/);
+  expect(useWorkspaceStore.getState().trashedNodeIds).not.toContain('topic-1');
+  expect(ui.notice).toHaveBeenCalledWith('Restored from trash.', 'success', expect.objectContaining({ label: 'Open in library' }));
+  expect(onOpenNode).not.toHaveBeenCalled();
+});
+
+it('restores a trashed post Topic but makes no annotation when its text was edited away', async () => {
+  useWorkspaceStore.setState({ nodesById: { 'topic-1': trashedTopic('old') } as never, trashedNodeIds: ['topic-1'] });
+  restoreOnSave('# Boats\n\nRewritten completely.');
+  selectInDraftReader('boats', 0);
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Highlight' })); });
+  await waitFor(() => expect(ui.notice).toHaveBeenCalledWith('Saved to Inbox, but the selected text could not be marked.', 'info', expect.anything()));
+  expect(ui.notice).toHaveBeenCalledWith('Restored from trash.', 'success', expect.anything());
+  expect(createHighlight).not.toHaveBeenCalled();
+});

@@ -44,7 +44,7 @@ export function remapAnchorLinkToTopic(
   return { ...link, locator: 'ranges' in locator ? { ranges: mapped } : mapped[0]! };
 }
 
-interface SavedTopic { created: boolean; nodeId: string; topic: string }
+interface SavedTopic { nodeId: string; status: 'created' | 'restored' | 'other'; topic: string }
 
 /** Saves the post's text alone and waits until the renderer holds the Topic body. */
 async function saveTextOnly(itemId: string): Promise<SavedTopic> {
@@ -54,14 +54,18 @@ async function saveTextOnly(itemId: string): Promise<SavedTopic> {
   notifyFeedDataChanged();
   const { nodeId } = result;
   // A Topic saved just now reaches the workspace a moment later.
-  if (!await waitFor(() => useWorkspaceStore.getState().nodesById[nodeId] ? true : null)) throw new Error('feed_topic_unavailable');
+  // A Topic brought back from the trash is there at once, but only counts once it is out of the trash.
+  if (!await waitFor(() => {
+    const state = useWorkspaceStore.getState();
+    return state.nodesById[nodeId] && !state.trashedNodeIds.includes(nodeId) ? true : null;
+  })) throw new Error('feed_topic_unavailable');
   void ensureWorkspaceNodeDocumentReady(nodeId, { keepWarm: true });
   const topic = await waitFor(() => {
     const node = useWorkspaceStore.getState().nodesById[nodeId];
     return node && isNodeDocumentLoaded(node) ? node.content : null;
   });
   if (topic === null) throw new Error('feed_topic_unavailable');
-  return { created: result.status === 'created', nodeId, topic };
+  return { nodeId, status: result.status === 'created' || result.status === 'restored' ? result.status : 'other', topic };
 }
 
 /** Where the selection sits in the reader's viewport, 0 at the top and 1 at the bottom. */
@@ -76,7 +80,7 @@ function selectionViewportRatio() {
 }
 
 /**
- * The first highlight, cloze or note on a post that is not in the library: the post's text is
+ * The first highlight, cloze or note on a post that is not in the library (or whose Topic is in the trash, which the save brings back): the post's text is
  * saved as a Topic (no waiting for images), the reader turns into that Topic in place, and
  * the annotation is made on the same text there. `wrap` turns the store's create function for
  * a Topic into one that does all of this first; `item` is the post shown now.
@@ -108,7 +112,8 @@ export function useFeedFirstAnnotation(args: {
       if (latest.current.item.id !== item.id) return null;
       const link = rest[anchorIndex - 1] as NodeAnchorLink | undefined;
       const remapped = remapAnchorLinkToTopic(link, readerSource, saved.topic, item, readerBodyStart);
-      if (saved.created) showAppRuntimeNotice(t('desktop.feed.savedNotice'), 'success', open);
+      if (saved.status === 'created') showAppRuntimeNotice(t('desktop.feed.savedNotice'), 'success', open);
+      else if (saved.status === 'restored') showAppRuntimeNotice(t('desktop.feed.restoredNotice'), 'success', open);
       if (remapped === null) {
         showAppRuntimeNotice(t('desktop.feed.annotateNotLocated'), 'info', open);
         return null;

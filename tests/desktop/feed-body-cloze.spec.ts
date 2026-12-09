@@ -204,6 +204,32 @@ test('the first highlight on a post not in the library saves its text and annota
   }
 });
 
+test('the first highlight on a post whose Topic is in the trash restores it and annotates it in place', async ({ desktopApp, desktopWindow }) => {
+  try {
+    const { feedView, reader } = await openSavedPost(desktopApp, desktopWindow);
+    await desktopWindow.evaluate(async (title) => {
+      const snapshot = await window.electronAPI?.invoke('load_workspace_list_snapshot', { includePdfOpenings: false });
+      const topic = (Object.values(snapshot?.nodesById ?? {}) as Array<{ anchorLink?: unknown; id: string; title: string }>)
+        .find(node => node.title === title && !node.anchorLink)!;
+      await window.electronAPI!.invoke('soft_delete_nodes', { nodeIds: [topic.id], deletedAt: new Date().toISOString() });
+    }, POST_TITLE);
+    // Feed shows the post's own text again, with the save button offering the way back.
+    await desktopWindow.reload();
+    await expectWorkspaceShell(desktopWindow);
+    const ribbon = desktopWindow.getByRole('region', { name: /Left toolbar|左侧工具栏/ });
+    if (!(await feedView.isVisible())) await ribbon.getByRole('button', { name: 'Open Feed' }).click();
+    await feedView.getByText(POST_TITLE).first().click({ timeout: 15_000 });
+    await expect(reader).toHaveAttribute('data-feed-reader-source', 'feed');
+    await dragAcrossBody(desktopWindow, reader);
+    await desktopWindow.locator('[data-annotation-toolbar="true"]').getByRole('button', { name: 'Highlight' }).click();
+    await expect(reader).toHaveAttribute('data-feed-reader-source', 'topic', { timeout: 15_000 });
+    await expect.poll(() => savedTopicChildren(desktopWindow)).toEqual([expect.objectContaining({ kind: 'highlight' })]);
+    await expect(feedView).toBeVisible();
+  } finally {
+    await removeFeedServer(desktopApp);
+  }
+});
+
 declare global {
   var __feedBodyClozeServer: Server;
 }

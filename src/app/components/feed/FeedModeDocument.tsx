@@ -174,9 +174,9 @@ export function FeedModeDocument(props: FeedModeDocumentProps) {
   }, [onEditorReady]);
   const handleEditorReady = useFeedReadingProgress(props.item, trackEditor, topic.kind);
   const meta = feedArticleMeta(props.item, locale, t);
-  // A post not in the library yet is annotated on its Feed text: the first annotation saves it.
+  // A post not in the library yet, or whose Topic is in the trash, is annotated on its Feed text: the first annotation saves or restores it.
   const surfaceNodeId = topic.kind === 'topic' ? topic.nodeId
-    : resolveFeedSaveButtonState(props.item) === 'save' ? props.item.topicNodeId : null;
+    : ['save', 'restore'].includes(resolveFeedSaveButtonState(props.item)) ? props.item.topicNodeId : null;
   return (
     <article
       className="flex h-full min-h-0 flex-col"
