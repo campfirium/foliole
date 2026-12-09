@@ -18,13 +18,22 @@ export function resolveReviewSessionProgress(reviewSession: ReviewSessionState) 
   };
 }
 
+type FlowActiveTimeSource = (fromMs: number, toMs: number) => number;
+let activeTimeSource: FlowActiveTimeSource | null = null;
+
+/** Lets a runtime that records foreground time measure study steps by that same foreground activity. */
+export function setFlowActiveTimeSource(source: FlowActiveTimeSource | null) {
+  activeTimeSource = source;
+}
+
 export function calculateReviewStepElapsedMs(reviewSession: ReviewSessionState, handledAt: string) {
   const startMs = parseTimeMs(reviewSession.currentItemStartedAt ?? reviewSession.sessionStartedAt);
   const handledMs = parseTimeMs(handledAt);
   if (startMs === null || handledMs === null || handledMs <= startMs) {
     return 0;
   }
-  return handledMs - startMs;
+  const elapsed = handledMs - startMs;
+  return activeTimeSource ? Math.min(elapsed, Math.max(0, activeTimeSource(startMs, handledMs))) : elapsed;
 }
 
 export function resolveEarliestReviewDueAt(current: string | null | undefined, candidate: string | null | undefined): string | null {

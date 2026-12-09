@@ -1,5 +1,7 @@
 import { app, BrowserWindow, powerMonitor } from 'electron';
 
+import { setFlowActiveTimeSource } from '../lib/core/flow/flowSessionProgress.js';
+import { ForegroundActivityLog } from '../lib/core/review/foregroundActivity.js';
 import { ForegroundTimeRecording } from '../lib/core/review/foregroundTimeRecording.js';
 import { SYNC_GROUP_OVERWRITE_PROGRESS_KEY } from '../lib/core/sync/syncGroupOverwriteProgress.js';
 
@@ -21,6 +23,7 @@ let active = false;
 let failure: unknown = null;
 let installed = false;
 let dayBoundaryHour = 4;
+const activity = new ForegroundActivityLog();
 
 export function desktopForegroundTimeSnapshot() {
   if (failure) throw new Error('Foreground time could not be saved');
@@ -53,6 +56,7 @@ function update() {
   if (!connection && !recording?.maintaining) return;
   const focused = !locked && !suspended && !quitting && Boolean(BrowserWindow.getFocusedWindow());
   active = focused;
+  activity.setActive(focused, Date.now());
   if (connection) dayBoundaryHour = loadReviewSchedulerSettings().newDayStartsAtHour;
   recording?.setActive(focused, dayBoundaryHour);
   if (focused && !timer) timer = setInterval(queueSave, 60_000);
@@ -72,6 +76,7 @@ export function startDesktopForegroundTime() {
   quitting = false;
   if (!installed) {
     installed = true;
+    setFlowActiveTimeSource((from, to) => activity.activeMsBetween(from, to, Date.now()));
     registerDatabaseConnectionReady(startDesktopForegroundTime);
     subscribeReviewDayBoundary((hour) => {
       dayBoundaryHour = hour;
@@ -88,6 +93,7 @@ export function startDesktopForegroundTime() {
     registerDatabaseConnectionCleanup(() => {
       if (recording?.maintaining) { connection = null; return; }
       active = false;
+      activity.setActive(false, Date.now());
       recording?.setActive(false, dayBoundaryHour);
       try { save(); } catch (error) { report(error); throw error; }
       connection = null;
@@ -123,6 +129,7 @@ function finishMaintenance() {
 export async function stopDesktopForegroundTime() {
   quitting = true;
   active = false;
+  activity.setActive(false, Date.now());
   recording?.setActive(false, dayBoundaryHour);
   if (timer) clearInterval(timer);
   timer = null;

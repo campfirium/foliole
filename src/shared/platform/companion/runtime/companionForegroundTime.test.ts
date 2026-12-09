@@ -196,3 +196,14 @@ it('keeps a finished folder backup current while foreground checkpoints are save
   expect(await isFolderDatabaseBackupCurrent(port, 'profile')).toBe(false);
   expect(woken).toHaveBeenCalledTimes(1);
 });
+
+it('measures a study step by the same foreground activity, leaving background time out', async () => {
+  const { calculateReviewStepElapsedMs } = await import('../../../../../lib/core/flow/flowSessionProgress');
+  await startCompanionForegroundTime(owner());
+  const startedAt = new Date().toISOString();
+  await vi.advanceTimersByTimeAsync(20_000); lifecycle.background();
+  await vi.advanceTimersByTimeAsync(3_600_000); lifecycle.foreground();
+  await vi.advanceTimersByTimeAsync(7_000);
+  expect(calculateReviewStepElapsedMs({ currentItemStartedAt: startedAt, currentNodeId: 'a', isAnswerRevealed: false,
+    queueNodeIds: [], totalNodeCount: 1 }, new Date().toISOString())).toBe(27_000);
+});

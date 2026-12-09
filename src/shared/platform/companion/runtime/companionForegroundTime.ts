@@ -1,5 +1,7 @@
 import { loadForegroundBaseline, loadForegroundSourceWithDbPort } from '../../../../../lib/core/database/foregroundTimeSource';
 import { saveForegroundTime } from '../../../../../lib/core/database/foregroundTimeStore';
+import { setFlowActiveTimeSource } from '../../../../../lib/core/flow/flowSessionProgress';
+import { ForegroundActivityLog } from '../../../../../lib/core/review/foregroundActivity';
 import { ForegroundTimeRecording } from '../../../../../lib/core/review/foregroundTimeRecording';
 import { loadSyncGroupOverwriteProgress } from '../../../../../lib/core/sync/syncGroupOverwriteProgress';
 import { getCurrentReviewSchedulerSettings, subscribeReviewDayBoundary } from '../../../../features/settings/model/reviewSchedulerSettings';
@@ -21,6 +23,8 @@ interface Recording {
 }
 let recording: Recording | null = null;
 let lastFailure: unknown = null;
+// Spans outlive a library switch so a step opened before it keeps its earlier foreground time.
+const activity = new ForegroundActivityLog();
 
 export function companionForegroundTimeSnapshot() {
   return recording?.counter.snapshot();
@@ -53,6 +57,7 @@ function persistSnapshot(state: Recording, snapshot: ReturnType<ForegroundTimeRe
 function setActive(state: Recording, active: boolean) {
   if (recording !== state) return;
   state.active = active;
+  activity.setActive(active, Date.now());
   state.counter.setActive(active, hour());
   if (active && !state.timer) state.timer = setInterval(() => { void persist(state).catch(() => undefined); }, 60_000);
   if (!active) {
@@ -65,6 +70,7 @@ function setActive(state: Recording, active: boolean) {
 export async function startCompanionForegroundTime(owner: ForegroundTimeOwner) {
   if (recording?.owner === owner) return;
   await stopCompanionForegroundTime();
+  setFlowActiveTimeSource((from, to) => activity.activeMsBetween(from, to, Date.now()));
   const ownerId = await owner.foregroundTimeOwnerId();
   const source = await owner.runWriter(async (db) => {
     const sourceId = await loadForegroundSourceWithDbPort(db, ownerId);
@@ -99,6 +105,7 @@ export async function stopCompanionForegroundTime() {
   for (const unsubscribe of state.unsubscribes) unsubscribe();
   if (state.timer) clearInterval(state.timer);
   state.active = false;
+  activity.setActive(false, Date.now());
   state.counter.setActive(false, hour());
   await persist(state);
   recording = null;

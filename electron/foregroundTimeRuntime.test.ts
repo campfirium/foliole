@@ -163,3 +163,17 @@ it('keeps a reopened incomplete overwrite in maintenance rather than writing to 
   });
   expect(total()).toEqual({ total: 120_000 });
 });
+
+it('measures a study step by the same foreground activity, leaving blur, lock and sleep out', async () => {
+  const runtime = await import('./foregroundTimeRuntime.js'); runtime.startDesktopForegroundTime();
+  const { calculateReviewStepElapsedMs } = await import('../lib/core/flow/flowSessionProgress.js');
+  const startedAt = new Date().toISOString();
+  await vi.advanceTimersByTimeAsync(10_000); native.focused = false; emit(native.app, 'browser-window-blur');
+  await vi.advanceTimersByTimeAsync(3_600_000); native.focused = true; emit(native.app, 'browser-window-focus');
+  await vi.advanceTimersByTimeAsync(5_000); emit(native.power, 'lock-screen');
+  await vi.advanceTimersByTimeAsync(600_000); emit(native.power, 'unlock-screen');
+  await vi.advanceTimersByTimeAsync(3_000);
+  expect(calculateReviewStepElapsedMs({ currentItemStartedAt: startedAt, currentNodeId: 'a', isAnswerRevealed: false,
+    queueNodeIds: [], totalNodeCount: 1 }, new Date().toISOString())).toBe(18_000);
+  await runtime.stopDesktopForegroundTime();
+});
