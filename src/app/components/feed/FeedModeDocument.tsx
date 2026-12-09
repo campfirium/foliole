@@ -23,6 +23,7 @@ import { DocumentPanelHeaderNavigation } from '../DocumentPanelHeaderNavigation'
 
 import { resolveFeedSaveButtonState, shouldFetchFullTextOnOpen, useFeedFullTextFetch } from './feedArticleActions';
 import { feedArticleMeta, SAVE_ICONS, SAVE_LABEL_KEYS } from './FeedArticleReader';
+import { useFeedLibraryTopic } from './useFeedLibraryTopic';
 import { useFeedReadingProgress } from './useFeedReadingProgress';
 
 export interface FeedModeDocumentProps {
@@ -154,24 +155,48 @@ export function formatFeedModeMarkdown(item: FeedItemWithLibraryMatch, meta: str
   return meta ? `# ${item.title}\n\n${meta}\n\n${item.content}` : `# ${item.title}\n\n${item.content}`;
 }
 
-/** One post in the document column, under the frame's own document header. */
+/**
+ * One post in the document column, under the frame's own document header. A post in the
+ * library is read from its Topic, with the Topic's highlights, clozes and notes; any other
+ * post shows the Feed text.
+ */
 export function FeedModeDocument(props: FeedModeDocumentProps) {
   const { locale, t } = useLocalization();
   const { editorAppearanceKey } = useAppearanceSettings();
-  const handleEditorReady = useFeedReadingProgress(props.item, props.onEditorReady);
+  const topic = useFeedLibraryTopic(props.item);
+  const handleEditorReady = useFeedReadingProgress(props.item, props.onEditorReady, topic.kind);
   return (
-    <article className="flex h-full min-h-0 flex-col" data-feed-article={props.item.id} data-testid="feed-article-reader">
+    <article
+      className="flex h-full min-h-0 flex-col"
+      data-feed-article={props.item.id}
+      data-feed-reader-source={topic.kind}
+      data-testid="feed-article-reader"
+    >
       <FeedDocumentHeader {...props} />
       <div className="min-h-0 flex-1">
-        <MarkdownEditor
-          className="h-full"
-          key={`feed-article-${editorAppearanceKey}-${props.item.id}`}
-          nodeId={null}
-          onChange={() => undefined}
-          onReady={handleEditorReady}
-          readOnly
-          value={formatFeedModeMarkdown(props.item, feedArticleMeta(props.item, locale, t))}
-        />
+        {topic.kind === 'loading' ? null : topic.kind === 'topic' ? (
+          <MarkdownEditor
+            className="h-full"
+            hideTitleHeading={topic.hideTitleHeading}
+            key={`feed-topic-${editorAppearanceKey}-${props.item.id}-${topic.nodeId}`}
+            nodeId={topic.nodeId}
+            onChange={() => undefined}
+            onReady={handleEditorReady}
+            readOnly
+            textAnchorDecorations={topic.decorations}
+            value={topic.content}
+          />
+        ) : (
+          <MarkdownEditor
+            className="h-full"
+            key={`feed-article-${editorAppearanceKey}-${props.item.id}`}
+            nodeId={null}
+            onChange={() => undefined}
+            onReady={handleEditorReady}
+            readOnly
+            value={formatFeedModeMarkdown(props.item, feedArticleMeta(props.item, locale, t))}
+          />
+        )}
       </div>
     </article>
   );

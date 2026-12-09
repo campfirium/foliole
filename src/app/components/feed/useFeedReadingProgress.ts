@@ -12,10 +12,19 @@ export function feedScrollRatio(metrics: { clientHeight: number; scrollHeight: n
 
 /**
  * Reopens a post where it was last read (on any device) and keeps that place as
- * the reader scrolls. Opening is recorded once per post shown.
+ * the reader scrolls. Opening is recorded once per post shown. `source` names the text
+ * shown (the Feed text or the library Topic): when it changes for the same post, the
+ * new text opens at the place just read rather than at the top.
  */
-export function useFeedReadingProgress(item: { id: string; scrollRatio: number | null }, onReady?: (adapter: EditorAdapter | null) => void) {
-  const restoredId = useRef<string | null>(null);
+export function useFeedReadingProgress(
+  item: { id: string; scrollRatio: number | null },
+  onReady?: (adapter: EditorAdapter | null) => void,
+  source = 'feed'
+) {
+  const restoredKey = useRef<string | null>(null);
+  const lastRatio = useRef<{ id: string; ratio: number } | null>(null);
+  const sourceRef = useRef(source);
+  sourceRef.current = source;
   const stop = useRef<(() => void) | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const itemRef = useRef(item);
@@ -36,18 +45,20 @@ export function useFeedReadingProgress(item: { id: string; scrollRatio: number |
     stop.current = null;
     if (!adapter) return;
     const current = itemRef.current;
-    if (restoredId.current !== current.id && current.scrollRatio !== null) {
-      const ratio = current.scrollRatio;
+    const key = `${current.id}\n${sourceRef.current}`;
+    const ratio = lastRatio.current?.id === current.id ? lastRatio.current.ratio : current.scrollRatio;
+    if (restoredKey.current !== key && ratio !== null) {
       requestAnimationFrame(() => {
         const metrics = adapter.getScrollMetrics();
         adapter.setScrollTop(Math.round(ratio * Math.max(0, metrics.scrollHeight - metrics.clientHeight)));
       });
     }
-    restoredId.current = current.id;
+    restoredKey.current = key;
     stop.current = adapter.onScroll((event) => {
       if (!event.userInitiated) return;
       if (timer.current) clearTimeout(timer.current);
       const itemId = itemRef.current.id;
+      lastRatio.current = { id: itemId, ratio: feedScrollRatio(adapter.getScrollMetrics()) };
       timer.current = setTimeout(() => {
         timer.current = null;
         const scrollRatio = feedScrollRatio(adapter.getScrollMetrics());

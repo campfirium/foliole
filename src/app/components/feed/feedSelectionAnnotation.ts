@@ -126,6 +126,8 @@ export function locateFeedSelectionInTopic(
 ) {
   const text = readerSource.slice(selection.from, selection.to).trim();
   if (!text) return null;
+  // A post in the library is already read from its Topic: the selection is a Topic range.
+  if (readerSource === topicContent) return selection;
   const headerLength = formatFeedReaderMarkdown({ content: '', title: item.title }).length;
   const occurrence = countOccurrences(readerSource.slice(headerLength, selection.from), text);
   const bodyStart = topicContent.indexOf('\n# ') >= 0 ? topicContent.indexOf('\n', topicContent.indexOf('\n# ') + 1) + 1 : 0;

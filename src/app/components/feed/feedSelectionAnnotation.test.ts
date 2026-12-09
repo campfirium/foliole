@@ -30,6 +30,12 @@ describe('locateFeedSelectionInTopic', () => {
     expect(topic.slice(range!.from, range!.to)).toBe('End.');
   });
 
+  it('keeps the range when the reader already shows the saved Topic', () => {
+    const topic = formatFeedTopicContent(item);
+    const second = topic.indexOf('The cat ran');
+    expect(locateFeedSelectionInTopic(topic, { from: second, to: second + 7 }, topic, item)).toEqual({ from: second, to: second + 7 });
+  });
+
   it('gives up when the text is not in the Topic', () => {
     const reader = formatFeedReaderMarkdown(item);
     const from = reader.indexOf('Alpha');
