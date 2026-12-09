@@ -14,7 +14,7 @@ import type { DocumentPanelSectionProps } from './documentPanelSectionTypes';
 
 export { hasVisibleTitleHeading } from '../../shared/lib/nodeTitleSlot';
 
-const READER_END_CUSHION_PADDING = 'clamp(calc(var(--workspace-bottom-toolbar-height) + 1.5rem), 36dvh, 26rem)';
+export const READER_END_CUSHION_PADDING = 'clamp(calc(var(--workspace-bottom-toolbar-height) + 1.5rem), 36dvh, 26rem)';
 const translateEn: Translate = (key, params) => translate('en', key, params);
 
 interface DocumentEmptyStateKeys {

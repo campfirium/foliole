@@ -32,6 +32,7 @@ import { FeedOpmlSection } from './FeedOpmlSection';
 import { patchSubscription, useFeedSubscriptionActions } from './feedSubscriptionActions';
 import { feedFetcherLabel } from './FeedSubscriptionColumn';
 import { setFeedRailUnreadDot, useFeedRailUnreadDot } from './feedRailUnreadDot';
+import { FeedReadingPaddingRow } from './FeedReadingPaddingRow';
 import { notifyFeedDataChanged } from './feedViewStore';
 import { useFeedRemoteSources, useFeedSubscriptions } from './useFeedViewModel';
 
@@ -148,6 +149,7 @@ function FeedDisplaySettingsSection() {
   const railDot = useFeedRailUnreadDot();
   return (
     <SettingsSection title={t('desktop.feed.display.title')}>
+      <FeedReadingPaddingRow />
       <SettingsRow controlLayout="inline" description={t('desktop.feed.display.railDotDescription')} title={t('desktop.feed.display.railDot')}>
         <AppSwitch aria-label={t('desktop.feed.display.railDot')} checked={railDot} onCheckedChange={setFeedRailUnreadDot} />
       </SettingsRow>

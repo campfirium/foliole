@@ -228,6 +228,7 @@ function renderOutlinePanel(
       onContentReady={props.onPanelContentReady}
       editorAdapterRef={outlineDocument ? undefined : props.editorAdapterRef}
       {...(outlineDocument ? { emptyDescriptionKind: 'document' as const } : {})}
+      {...(outlineDocument?.emptyDescription ? { emptyDescription: outlineDocument.emptyDescription } : {})}
       onRevealPosition={
         outlineDocument?.onRevealPosition ?? props.onRevealDocumentPosition ?? (() => undefined)
       }

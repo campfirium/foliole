@@ -20,10 +20,13 @@ import {
 } from '../../../shared/ui';
 import { MoreOptionsIcon } from '../DocumentPanelHeaderIcons';
 import { DocumentPanelHeaderNavigation } from '../DocumentPanelHeaderNavigation';
+import { READER_END_CUSHION_PADDING } from '../documentPanelSectionModel';
 
 import { FeedAnnotationSurface } from './FeedAnnotationSurface';
 import { resolveFeedSaveButtonState, shouldFetchFullTextOnOpen, useFeedFullTextFetch } from './feedArticleActions';
 import { feedArticleMeta, SAVE_ICONS, SAVE_LABEL_KEYS } from './FeedArticleReader';
+import { feedReadingPaddingStyle, useFeedReadingInlinePadding } from './feedReadingPadding';
+import { FeedSummaryNote } from './FeedSummaryNote';
 import { useFeedLibraryTopic } from './useFeedLibraryTopic';
 import { useFeedReadingProgress } from './useFeedReadingProgress';
 
@@ -101,11 +104,11 @@ function FeedDocumentMoreMenu({
 }
 
 /** The frame's document header: navigation on the left; checkmark read toggle, bookmark save and a ⋯ menu on the right. */
-function FeedDocumentHeader(props: FeedModeDocumentProps) {
+function FeedDocumentHeader(props: FeedModeDocumentProps & { fullText: FullTextFetch }) {
   const { t } = useLocalization();
   const { item } = props;
   const history = useFeedReadingHistory(item.id, props.onSelect);
-  const { busyIds, fetchFullText } = useFeedFullTextFetch(t);
+  const { busyIds, fetchFullText } = props.fullText;
   // Once per opened post: later updates of the same post do not ask its site again.
   useEffect(() => {
     if (shouldFetchFullTextOnOpen(item)) void fetchFullText(item, true);
@@ -157,9 +160,47 @@ function FeedDocumentHeader(props: FeedModeDocumentProps) {
   );
 }
 
+type FullTextFetch = ReturnType<typeof useFeedFullTextFetch>;
+
 /** Title, then a quiet line (styled by FeedModeDocument.css) with source, author, date and reading time, then the post. */
 export function formatFeedModeMarkdown(item: FeedItemWithLibraryMatch, meta: string) {
   return meta ? `# ${item.title}\n\n${meta}\n\n${item.content}` : `# ${item.title}\n\n${item.content}`;
+}
+
+/** The post's text: its library Topic when it has one, otherwise the Feed text under its title and meta line. */
+function FeedModeEditor({ item, meta, onReady, topic }: {
+  item: FeedItemWithLibraryMatch;
+  meta: string;
+  onReady: (adapter: EditorAdapter | null) => void;
+  topic: ReturnType<typeof useFeedLibraryTopic>;
+}) {
+  const { editorAppearanceKey } = useAppearanceSettings();
+  if (topic.kind === 'loading') return null;
+  return topic.kind === 'topic' ? (
+          <MarkdownEditor
+            className="h-full"
+            contentPaddingBottom={READER_END_CUSHION_PADDING}
+            hideTitleHeading={topic.hideTitleHeading}
+            key={`feed-topic-${editorAppearanceKey}-${item.id}-${topic.nodeId}`}
+            nodeId={topic.nodeId}
+            onChange={() => undefined}
+            onReady={onReady}
+            readOnly
+            textAnchorDecorations={topic.decorations}
+            value={topic.content}
+          />
+        ) : (
+          <MarkdownEditor
+            className="h-full"
+            contentPaddingBottom={READER_END_CUSHION_PADDING}
+            key={`feed-article-${editorAppearanceKey}-${item.id}`}
+            nodeId={null}
+            onChange={() => undefined}
+            onReady={onReady}
+            readOnly
+            value={formatFeedModeMarkdown(item, meta)}
+          />
+  );
 }
 
 /**
@@ -169,7 +210,6 @@ export function formatFeedModeMarkdown(item: FeedItemWithLibraryMatch, meta: str
  */
 export function FeedModeDocument(props: FeedModeDocumentProps) {
   const { locale, t } = useLocalization();
-  const { editorAppearanceKey } = useAppearanceSettings();
   const topic = useFeedLibraryTopic(props.item);
   const editorRef = useRef<EditorAdapter | null>(null);
   const { onEditorReady } = props;
@@ -177,19 +217,23 @@ export function FeedModeDocument(props: FeedModeDocumentProps) {
     editorRef.current = adapter;
     onEditorReady(adapter);
   }, [onEditorReady]);
+  const fullText = useFeedFullTextFetch(t);
   const handleEditorReady = useFeedReadingProgress(props.item, trackEditor, topic.kind);
   const meta = feedArticleMeta(props.item, locale, t);
+  const readingPadding = useFeedReadingInlinePadding();
   // A post not in the library yet, or whose Topic is in the trash, is annotated on its Feed text: the first annotation saves or restores it.
   const surfaceNodeId = topic.kind === 'topic' ? topic.nodeId
     : ['save', 'restore'].includes(resolveFeedSaveButtonState(props.item)) ? props.item.topicNodeId : null;
   return (
     <article
-      className="flex h-full min-h-0 flex-col"
+      className="flex h-full min-h-0 flex-col [container-type:inline-size]"
       data-feed-article={props.item.id}
       data-feed-reader-source={topic.kind}
       data-testid="feed-article-reader"
+      style={feedReadingPaddingStyle(readingPadding)}
     >
-      <FeedDocumentHeader {...props} />
+      <FeedDocumentHeader {...props} fullText={fullText} />
+      <FeedSummaryNote fullText={fullText} item={props.item} onOpenOriginal={props.onOpenOriginal} />
       <div className="min-h-0 flex-1">
         {surfaceNodeId ? (
           <FeedAnnotationSurface
@@ -201,29 +245,7 @@ export function FeedModeDocument(props: FeedModeDocumentProps) {
             readerBodyStart={formatFeedModeMarkdown({ ...props.item, content: '' }, meta).length}
           />
         ) : null}
-        {topic.kind === 'loading' ? null : topic.kind === 'topic' ? (
-          <MarkdownEditor
-            className="h-full"
-            hideTitleHeading={topic.hideTitleHeading}
-            key={`feed-topic-${editorAppearanceKey}-${props.item.id}-${topic.nodeId}`}
-            nodeId={topic.nodeId}
-            onChange={() => undefined}
-            onReady={handleEditorReady}
-            readOnly
-            textAnchorDecorations={topic.decorations}
-            value={topic.content}
-          />
-        ) : (
-          <MarkdownEditor
-            className="h-full"
-            key={`feed-article-${editorAppearanceKey}-${props.item.id}`}
-            nodeId={null}
-            onChange={() => undefined}
-            onReady={handleEditorReady}
-            readOnly
-            value={formatFeedModeMarkdown(props.item, meta)}
-          />
-        )}
+        <FeedModeEditor item={props.item} meta={meta} onReady={handleEditorReady} topic={topic} />
       </div>
     </article>
   );

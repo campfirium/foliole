@@ -9,4 +9,5 @@
   font-size: calc(var(--navigation-title-font-size) - 1px);
   font-style: normal;
   line-height: var(--navigation-title-line-height);
+  padding-bottom: var(--editor-space-md);
 }

@@ -90,6 +90,7 @@ export function useFeedOutlineDocument() {
       activePosition: 0,
       content: current ? formatFeedModeMarkdown(current, feedArticleMeta(current, locale, t)) : '',
       contextId: current ? `feed:${current.id}` : 'feed',
+      emptyDescription: t('desktop.feed.outline.noPost'),
       onRevealPosition: (position: number) => readerRef.current?.revealPosition(position)
     };
   }, [current, locale, readerRef, t]);

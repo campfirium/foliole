@@ -19,6 +19,7 @@ interface WorkspaceRightSidebarOutlineDocument {
   contextId?: string | null;
   activePosition: number;
   content: string;
+  emptyDescription?: string;
   onRevealPosition: (position: number) => void;
 }
 

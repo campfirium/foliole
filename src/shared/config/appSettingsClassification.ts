@@ -201,7 +201,8 @@ const RENDERER_PREFERENCE_APP_SETTING_NAMES = [
   'topicPostponeUnit',
   'experimentalFeatures',
   'feedbackRememberedContact',
-  'feedRailUnreadDot'
+  'feedRailUnreadDot',
+  'feedReadingInlinePadding'
 ] as const satisfies readonly AppSettingsStorageName[];
 const DESKTOP_RUNTIME_APP_SETTING_NAMES = [
   'manualComparisonDrafts',
