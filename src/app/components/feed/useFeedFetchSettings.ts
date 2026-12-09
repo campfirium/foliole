@@ -6,6 +6,7 @@ import { getFeedRepository } from '../../../shared/platform/desktop/feedReposito
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
 import { errorMessage } from './feedArticleActions';
+import { setFeedEnabled } from './feedViewStore';
 
 export function useFeedFetchSettings() {
   const { t } = useLocalization();
@@ -21,6 +22,7 @@ export function useFeedFetchSettings() {
   }, []);
   const save = useCallback((next: FeedFetchSettings) => {
     setValue(next);
+    setFeedEnabled(next.enabled);
     void getFeedRepository()?.saveFetchSettings(next).then(setValue).catch((error: unknown) => {
       showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) }));
     });

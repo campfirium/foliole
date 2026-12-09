@@ -5,6 +5,8 @@ import { getFeedRepository } from '../../../shared/platform/desktop/feedReposito
 import { subscribeRuntimeStateChanged } from '../../../shared/platform/runtime/runtimeStateEvents';
 
 interface FeedViewState {
+  /** The Feed master switch (Settings → Feed); off hides every entry point. */
+  enabled: boolean;
   /** Bumped whenever posts or their state change, so every Feed surface rereads. */
   dataRevision: number;
   /** The subscription management page is showing in the document column. */
@@ -12,7 +14,7 @@ interface FeedViewState {
   open: boolean;
 }
 
-let state: FeedViewState = { dataRevision: 0, managing: false, open: false };
+let state: FeedViewState = { dataRevision: 0, enabled: true, managing: false, open: false };
 const listeners = new Set<() => void>();
 
 function update(next: Partial<FeedViewState>) {
@@ -29,7 +31,7 @@ function subscribe(listener: () => void) {
 }
 
 export function openFeedView() {
-  if (!state.open) update({ open: true });
+  if (state.enabled && !state.open) update({ open: true });
 }
 
 export function closeFeedView() {
@@ -38,7 +40,7 @@ export function closeFeedView() {
 
 /** Opens Feed with the subscription management page showing. */
 export function openFeedManagement() {
-  if (!state.open || !state.managing) update({ managing: true, open: true });
+  if (state.enabled && (!state.open || !state.managing)) update({ managing: true, open: true });
 }
 
 export function closeFeedManagement() {
@@ -50,7 +52,32 @@ export function useFeedManaging() {
 }
 
 export function toggleFeedView() {
+  if (!state.enabled) return;
   update({ managing: false, open: !state.open });
+}
+
+/** Turning Feed off leaves the Feed view at once; its data stays. */
+export function setFeedEnabled(enabled: boolean) {
+  if (state.enabled === enabled) return;
+  update(enabled ? { enabled } : { enabled, managing: false, open: false });
+}
+
+export function isFeedEnabled() {
+  return state.enabled;
+}
+
+export function useFeedEnabled() {
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    if (loaded) return;
+    setLoaded(true);
+    const sync = () => {
+      void getFeedRepository()?.loadFetchSettings().then((settings) => setFeedEnabled(settings.enabled)).catch(() => undefined);
+    };
+    sync();
+    return subscribeRuntimeStateChanged('feed', sync);
+  }, [loaded]);
+  return useSyncExternalStore(subscribe, () => state.enabled, () => true);
 }
 
 export function notifyFeedDataChanged() {

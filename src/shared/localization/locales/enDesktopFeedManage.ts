@@ -1,5 +1,8 @@
 /** Feed subscription management page: status, refresh interval and full-text policy live in the Feed workspace. */
 export const EN_DESKTOP_FEED_MANAGE_TRANSLATIONS = {
+  'desktop.feed.enabled.title': 'Turn on Feed',
+  'desktop.feed.enabled.description': 'Fetch subscriptions and show Feed in the app. Turning it off stops background fetching and hides the Feed button and shortcut; your subscriptions and posts are kept.',
+  'desktop.feed.enabled.offDescription': 'Feed is off. Subscriptions and posts are kept; turn it back on to continue.',
   'desktop.feed.manage.open': 'Manage subscriptions',
   'desktop.feed.manage.title': 'Manage subscriptions',
   'desktop.feed.manage.close': 'Done',

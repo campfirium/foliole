@@ -1,4 +1,4 @@
-import { closeFeedView, openFeedView } from '../components/feed/feedViewStore';
+import { closeFeedView, isFeedEnabled, openFeedView } from '../components/feed/feedViewStore';
 
 interface GoToPlaceArgs {
   exitReviewSession: () => void;
@@ -22,6 +22,7 @@ export function createGoToPlaceActions(args: GoToPlaceArgs, enterReviewMode: () 
       if (!args.isReviewMode) void enterReviewMode();
     },
     goToFeed: () => {
+      if (!isFeedEnabled()) return;
       leaveFlow();
       openFeedView();
     },

@@ -1,5 +1,8 @@
 /** Feed 管理订阅页：订阅状态、刷新频率与全文策略集中在 Feed 工作区。 */
 export const ZH_HANS_DESKTOP_FEED_MANAGE_TRANSLATIONS = {
+  'desktop.feed.enabled.title': '启用 Feed',
+  'desktop.feed.enabled.description': '抓取订阅并在应用里显示 Feed。关闭后停止后台抓取并隐藏 Feed 入口，订阅和文章数据都会保留。',
+  'desktop.feed.enabled.offDescription': 'Feed 已关闭。订阅和文章数据已保留，重新打开后继续。',
   'desktop.feed.manage.open': '管理订阅',
   'desktop.feed.manage.title': '管理订阅',
   'desktop.feed.manage.close': '完成',

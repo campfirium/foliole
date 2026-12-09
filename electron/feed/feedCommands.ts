@@ -18,6 +18,7 @@ import {
   createFeedFetcherDeps,
   openFeedDatabase,
   requestFeedItemFullText,
+  assertFeedEnabled,
   rescheduleFeedFetching,
   runFeedFetchExclusive
 } from './feedRuntime.js';
@@ -66,6 +67,7 @@ export function handleFeedCommand(command: string, args: Record<string, unknown>
     case NATIVE_COMMANDS.getFeedItem:
       return readFeedItemWithLibraryMatch(asString(args.itemId, 'itemId'));
     case NATIVE_COMMANDS.fetchFeedItemFullText:
+      assertFeedEnabled();
       return requestFeedItemFullText(asString(args.itemId, 'itemId'), true);
     case NATIVE_COMMANDS.saveFeedItemToLibrary:
       return saveFeedItemCommand(asString(args.itemId, 'itemId'), { textOnly: args.textOnly !== undefined && asBoolean(args.textOnly, 'textOnly') });
@@ -93,6 +95,7 @@ export function handleFeedCommand(command: string, args: Record<string, unknown>
       return markFeedItemsRead(openFeedDatabase(), query);
     }
     default: {
+      assertFeedEnabled();
       const input = {
         groupName: typeof args.groupName === 'string' ? args.groupName : null,
         url: asString(args.url, 'url')

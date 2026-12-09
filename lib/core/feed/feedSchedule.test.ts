@@ -22,10 +22,12 @@ function subscription(patch: Partial<FeedSubscription>): FeedSubscription {
 
 describe('feed fetch settings', () => {
   it('defaults to fetching on launch and every 30 minutes, ignoring invalid values', () => {
-    expect(normalizeFeedFetchSettings(undefined)).toEqual({ allowPrivateNetwork: false, intervalMinutes: 30, refreshOnLaunch: true });
+    expect(normalizeFeedFetchSettings(undefined)).toEqual({ allowPrivateNetwork: false, enabled: true, intervalMinutes: 30, refreshOnLaunch: true });
     expect(normalizeFeedFetchSettings({ intervalMinutes: -5, refreshOnLaunch: 'yes' })).toEqual(DEFAULT_FEED_FETCH_SETTINGS);
-    expect(normalizeFeedFetchSettings({ intervalMinutes: 0, refreshOnLaunch: false })).toEqual({ allowPrivateNetwork: false, intervalMinutes: 0, refreshOnLaunch: false });
+    expect(normalizeFeedFetchSettings({ intervalMinutes: 0, refreshOnLaunch: false })).toEqual({ allowPrivateNetwork: false, enabled: true, intervalMinutes: 0, refreshOnLaunch: false });
     expect(normalizeFeedFetchSettings({ allowPrivateNetwork: 'yes' }).allowPrivateNetwork).toBe(false);
+    expect(normalizeFeedFetchSettings({ enabled: false }).enabled).toBe(false);
+    expect(normalizeFeedFetchSettings({ enabled: 'no' }).enabled).toBe(true);
     expect(normalizeFeedFetchSettings({ allowPrivateNetwork: true }).allowPrivateNetwork).toBe(true);
   });
 });

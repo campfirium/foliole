@@ -14,6 +14,7 @@ import { asString, asStringArray } from '../ipc/commandParsers.js';
 import { loadFeedBufferSettingsView, saveFeedBufferSettings } from './feedBufferRuntime.js';
 import { importFeedSubscriptions } from './feedImport.js';
 import {
+  assertFeedEnabled,
   createFeedFetcherDeps,
   loadFeedFetchSettings,
   openFeedDatabase,
@@ -38,6 +39,12 @@ const MANAGEMENT_COMMANDS = new Set<string>([
   NATIVE_COMMANDS.updateFeedSubscription,
   NATIVE_COMMANDS.loadFeedBufferSettings,
   NATIVE_COMMANDS.saveFeedBufferSettings,
+  NATIVE_COMMANDS.syncFeedBuffer
+]);
+
+const FETCHING_COMMANDS = new Set<string>([
+  NATIVE_COMMANDS.refreshFeedSubscriptions,
+  NATIVE_COMMANDS.importFeedSubscriptions,
   NATIVE_COMMANDS.syncFeedBuffer
 ]);
 
@@ -95,6 +102,7 @@ async function exportSubscriptions() {
 
 /** Subscription management on the fetcher: refresh, OPML, per-source settings and fetch settings. */
 export function handleFeedManagementCommand(command: string, args: Record<string, unknown>) {
+  if (FETCHING_COMMANDS.has(command)) assertFeedEnabled();
   switch (command) {
     case NATIVE_COMMANDS.refreshFeedSubscriptions: {
       const deps = createFeedFetcherDeps();

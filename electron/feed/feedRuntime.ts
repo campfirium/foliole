@@ -88,6 +88,7 @@ export async function requestFeedItemFullText(itemId: string, manual: boolean): 
  * when it was just turned on. Older posts wait until they are opened.
  */
 export async function queueAutoFullText(sourceId: string, itemIds?: string[]) {
+  if (!loadFeedFetchSettings().enabled) return;
   try {
     const picked = await runWithDatabaseConnectionOwner(() => {
       const sqlite = openFeedDatabase();
@@ -120,7 +121,13 @@ export function loadFeedFetchSettings(): FeedFetchSettings {
 export function saveFeedFetchSettings(raw: unknown) {
   const settings = normalizeFeedFetchSettings(raw);
   saveJsonSetting(FEED_FETCH_SETTINGS_KEY, settings);
-  feedScheduler?.reschedule();
+  if (settings.enabled) {
+    if (feedScheduler) feedScheduler.reschedule();
+    else startFeedScheduler();
+  } else {
+    stopFeedScheduler();
+  }
+  notifyRuntimeStateChanged('feed');
   return settings;
 }
 
@@ -152,7 +159,7 @@ let feedScheduler: ReturnType<typeof createFeedScheduler> | null = null;
 
 /** Starts automatic fetching on this computer when it has subscriptions to fetch. */
 export function startFeedScheduler() {
-  if (feedScheduler) return;
+  if (feedScheduler || !loadFeedFetchSettings().enabled) return;
   const deps = createFeedFetcherDeps();
   feedScheduler = createFeedScheduler({
     clock: { clearTimeout: (handle) => clearTimeout(handle as NodeJS.Timeout), now: Date.now, setTimeout: (run, delayMs) => setTimeout(run, delayMs) },
@@ -186,6 +193,11 @@ export function scheduleFeedHandoffProcessing() {
       })
       .catch((error: unknown) => appendMainProcessDiagnosticLog('feed_handoff_failed', { error }));
   }, 0);
+}
+
+/** Local fetch entry points stop here while the Feed master switch is off. */
+export function assertFeedEnabled() {
+  if (!loadFeedFetchSettings().enabled) throw new Error('Feed is turned off.');
 }
 
 /** Subscriptions changed: the scheduler recomputes when to wake. */

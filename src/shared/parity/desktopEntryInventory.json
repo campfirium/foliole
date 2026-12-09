@@ -64,6 +64,7 @@
   {"id": "setting:desktop.feed.fetch.allowLocal", "mobile": "desktopOnly", "reason": "T962-3-5 允许局域网地址是抓取端的全局抓取设置，只有抓取订阅的桌面需要；手机不抓取"},
   {"id": "setting:desktop.feed.fetch.onLaunch", "mobile": "desktopOnly", "reason": "T962 Feed 订阅管理属抓取端设置，抓取与订阅管理留在桌面；手机只读跟随同步来的订阅与文章"},
   {"id": "setting:src/app/components/feed/FeedOpmlSection.tsx#SettingsRow", "mobile": "desktopOnly", "reason": "T962 Feed 订阅管理属抓取端设置，抓取与订阅管理留在桌面；手机只读跟随同步来的订阅与文章"},
+  {"id": "setting:desktop.feed.enabled.title", "mobile": "desktopOnly", "reason": "T962-9 Feed 总开关属抓取端本机设置：关闭只停本机抓取并隐藏桌面入口；手机只读跟随同步来的数据，不抓取也无需开关"},
   {"id": "setting:desktop.feed.manage.inSettingsTitle", "mobile": "desktopOnly", "reason": "T962-9 Feed 订阅管理页属抓取端桌面功能：订阅、抓取与管理留在桌面；手机只读跟随同步来的订阅与文章"},
   {"id": "setting:src/app/components/feed/FeedRemoteSourceRow.tsx#SettingsRow", "mobile": "desktopOnly", "reason": "T962-9 Feed 订阅管理页属抓取端桌面功能：订阅、抓取与管理留在桌面；手机只读跟随同步来的订阅与文章"},
   {"id": "setting:src/app/components/feed/FeedSubscriptionRow.tsx#SettingsRow", "mobile": "desktopOnly", "reason": "T962-9 Feed 订阅管理页属抓取端桌面功能：订阅、抓取与管理留在桌面；手机只读跟随同步来的订阅与文章"},

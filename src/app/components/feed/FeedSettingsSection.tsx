@@ -22,9 +22,14 @@ export function FeedSettingsSection(props: { onCloseSettings?: () => void; onOpe
   const { t } = useLocalization();
   const settings = useFeedFetchSettings();
   const buffer = useFeedBuffer();
+  const master = settings.value ? <FeedMasterSwitch onChange={settings.save} value={settings.value} /> : null;
+  if (settings.value && !settings.value.enabled) {
+    return <div data-testid="feed-settings">{master}</div>;
+  }
   return (
     <div data-testid="feed-settings">
       <div>
+        {master}
         {props.onOpenAppearance ? (
           <SettingsSection>
             <SettingsRow
@@ -60,6 +65,26 @@ export function FeedSettingsSection(props: { onCloseSettings?: () => void; onOpe
         </SettingsSection>
       </div>
     </div>
+  );
+}
+
+function FeedMasterSwitch({ onChange, value }: { onChange: (next: FeedFetchSettings) => void; value: FeedFetchSettings }) {
+  const { t } = useLocalization();
+  return (
+    <SettingsSection>
+      <SettingsRow
+        controlLayout="inline"
+        description={value.enabled ? t('desktop.feed.enabled.description') : t('desktop.feed.enabled.offDescription')}
+        title={t('desktop.feed.enabled.title')}
+      >
+        <AppSwitch
+          aria-label={t('desktop.feed.enabled.title')}
+          checked={value.enabled}
+          data-testid="feed-enabled"
+          onCheckedChange={(enabled) => onChange({ ...value, enabled })}
+        />
+      </SettingsRow>
+    </SettingsSection>
   );
 }
 
