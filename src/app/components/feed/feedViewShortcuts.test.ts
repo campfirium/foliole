@@ -49,4 +49,28 @@ describe('handleFeedViewShortcut', () => {
     expect(actions.next).not.toHaveBeenCalled();
     expect(actions.save).not.toHaveBeenCalled();
   });
+
+  it('steps aside while a selection toolbar is open or post text is selected', () => {
+    const actions = createActions();
+    const toolbar = document.createElement('div');
+    toolbar.dataset.annotationToolbar = 'true';
+    document.body.append(toolbar);
+    expect(handleFeedViewShortcut(press({ key: 's' }), actions)).toBe(false);
+    toolbar.remove();
+
+    const article = document.createElement('article');
+    article.dataset.feedArticle = 'post-1';
+    article.textContent = 'Paper boats drift';
+    document.body.append(article);
+    const range = document.createRange();
+    range.selectNodeContents(article);
+    window.getSelection()?.removeAllRanges();
+    window.getSelection()?.addRange(range);
+    expect(handleFeedViewShortcut(press({ key: 'j' }), actions)).toBe(false);
+    window.getSelection()?.removeAllRanges();
+    article.remove();
+    expect(handleFeedViewShortcut(press({ key: 'j' }), actions)).toBe(true);
+    expect(actions.save).not.toHaveBeenCalled();
+    expect(actions.next).toHaveBeenCalledOnce();
+  });
 });

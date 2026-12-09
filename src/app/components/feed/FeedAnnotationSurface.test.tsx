@@ -8,6 +8,7 @@ import { preloadTranslationCatalog } from '../../../shared/localization/translat
 import { createInitialWorkspaceState, useWorkspaceStore } from '../../../store/workspaceStore';
 
 import { FeedAnnotationSurface } from './FeedAnnotationSurface';
+import { requestActiveFeedSelectionAnnotation } from './feedSelectionAnnotation';
 
 const BODY = 'Paper boats drift downstream.';
 const createHighlight = vi.fn(async () => 'highlight-1');
@@ -163,4 +164,44 @@ it('edits the note of a saved highlight without losing its excerpt', async () =>
   expect(saved[0]).toBe('highlight-1');
   expect(saved[1]).toContain('boats');
   expect(saved[1]).toContain('drift');
+});
+
+function annotateFromCommand(kind: 'cloze' | 'highlight' | 'note') {
+  const adapter = {
+    getContent: () => BODY,
+    getSelection: () => ({ from: 6, to: 11 }),
+    getSelectionRanges: () => [{ from: 6, to: 11 }],
+    onScroll: () => () => undefined
+  } as unknown as EditorAdapter;
+  renderWithLocalization(
+    <AppearanceSettingsProvider>
+      <FeedAnnotationSurface editorRef={{ current: adapter }} nodeId="topic-1" onOpenNode={onOpenNode} />
+    </AppearanceSettingsProvider>
+  );
+  const mainCommand = vi.fn();
+  let handled = false;
+  act(() => { handled = requestActiveFeedSelectionAnnotation({ annotate: mainCommand, editor: () => null }, kind); });
+  return { handled, mainCommand };
+}
+
+it.each([
+  { kind: 'highlight' as const, made: () => createHighlight },
+  { kind: 'cloze' as const, made: () => createCloze }
+])('runs the $kind palette or keyboard command on the Feed reader selection, not on Main', ({ kind, made }) => {
+  const { handled, mainCommand } = annotateFromCommand(kind);
+  expect(handled).toBe(true);
+  expect(made()).toHaveBeenCalledTimes(1);
+  expect(mainCommand).not.toHaveBeenCalled();
+  expect(onOpenNode).not.toHaveBeenCalled();
+});
+
+it('opens the note panel on the Feed reader selection for the add-note command', () => {
+  // jsdom has no layout, so the note panel's anchor rectangle is stubbed.
+  const rectangle = { bottom: 20, height: 10, left: 10, right: 40, top: 10, width: 30, x: 10, y: 10, toJSON: () => ({}) };
+  Object.defineProperty(Range.prototype, 'getBoundingClientRect', { configurable: true, value: () => rectangle });
+  const { handled, mainCommand } = annotateFromCommand('note');
+  expect(handled).toBe(true);
+  expect(screen.getByRole('textbox')).toBeInTheDocument();
+  expect(mainCommand).not.toHaveBeenCalled();
+  delete (Range.prototype as { getBoundingClientRect?: unknown }).getBoundingClientRect;
 });

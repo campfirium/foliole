@@ -33,6 +33,27 @@ export function useFeedReaderMounted() {
 }
 const WAIT_TIMEOUT_MS = 8000;
 
+/** What the Feed annotation surface over a saved post can run on the reader's own selection. */
+export interface FeedTopicAnnotationActions {
+  editor: () => EditorAdapter | null;
+  run: (kind: FeedSelectionAnnotationKind) => void;
+}
+
+let topicAnnotation: { current: FeedTopicAnnotationActions } | null = null;
+
+/** Registers the surface of a saved post, so palette and keyboard annotation commands stay in Feed. */
+export function useFeedTopicAnnotationActions(actions: FeedTopicAnnotationActions) {
+  const latest = useRef(actions);
+  latest.current = actions;
+  useEffect(() => {
+    const registration = { current: { editor: () => latest.current.editor(), run: (kind: FeedSelectionAnnotationKind) => latest.current.run(kind) } };
+    topicAnnotation = registration;
+    return () => {
+      if (topicAnnotation === registration) topicAnnotation = null;
+    };
+  }, []);
+}
+
 /** The main workspace editor and the ordinary selection command to run on it. */
 export interface FeedAnnotationTarget {
   annotate: () => void;
@@ -44,7 +65,14 @@ export interface FeedAnnotationTarget {
  * place with the same text selected, and `annotate` then runs the ordinary editor command.
  * Returns false when no Feed reader holds a selection, so the caller falls through.
  */
-export function requestActiveFeedSelectionAnnotation(target: FeedAnnotationTarget) {
+export function requestActiveFeedSelectionAnnotation(target: FeedAnnotationTarget, kind: FeedSelectionAnnotationKind) {
+  // A post already in the library is annotated in place, on the Feed surface over its Topic.
+  const surface = topicAnnotation?.current;
+  const own = surface?.editor();
+  if (surface && own && own.getSelection().from !== own.getSelection().to) {
+    surface.run(kind);
+    return true;
+  }
   for (const reader of [...readers].reverse()) {
     const adapter = reader.adapter();
     const item = reader.item();

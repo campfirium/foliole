@@ -11,6 +11,8 @@ import { useEditorContextCommands } from '../../hooks/useEditorContextCommands';
 import { DocumentPanelContextMenu } from '../DocumentPanelContextMenu';
 import { resolveAdjustableHighlight } from '../DocumentPanelSectionOverlays';
 
+import { useFeedTopicAnnotationActions } from './feedSelectionAnnotation';
+
 const noop = () => undefined;
 
 /**
@@ -27,6 +29,36 @@ function useAnnotationBodiesLoaded(nodeId: string) {
     if (!pendingIds || !hasWorkspaceRuntimeRepository()) return;
     for (const id of pendingIds.split('\n')) void ensureWorkspaceNodeDocumentReady(id, { keepWarm: true });
   }, [pendingIds]);
+}
+
+function FeedAnnotationMenu({ commands, menu, onOpenNode }: {
+  commands: ReturnType<typeof useEditorContextCommands>;
+  menu: ReturnType<typeof useEditorContextCommands>['contextMenu'];
+  onOpenNode: (nodeId: string) => void;
+}) {
+  return (
+  <DocumentPanelContextMenu
+    contextMenu={menu}
+    onCloseContextMenu={commands.closeContextMenu}
+    onConfigureFormatCleanup={noop}
+    onCopyImage={noop}
+    onCreateCloze={commands.handleCreateCloze}
+    onCreateClozeFromPayload={commands.handleCreateClozeFromPayload}
+    onCreateHighlight={commands.handleCreateHighlight}
+    onCreateHighlightFromPayload={commands.handleCreateHighlightFromPayload}
+    onCreateNote={commands.handleCreateNote}
+    onCutImage={noop}
+    onDeleteExistingHighlight={commands.handleDeleteExistingHighlight}
+    onDeleteImage={noop}
+    onExportImage={noop}
+    onOpenExistingHighlight={() => {
+      const target = menu?.existingHighlight?.nodeId;
+      commands.closeContextMenu();
+      if (target) onOpenNode(target);
+    }}
+    onRepairTable={noop}
+  />
+  );
 }
 
 /**
@@ -64,6 +96,14 @@ export function FeedAnnotationSurface({ editorRef, nodeId, onOpenNode }: {
     trashedNodeIds,
     updateNodeContent: store.updateNodeContent
   });
+  useFeedTopicAnnotationActions({
+    editor: () => editorRef.current,
+    run: (kind) => {
+      if (kind === 'note') commands.handleOpenSelectionNote();
+      else if (kind === 'cloze') commands.handleCreateCloze();
+      else commands.handleCreateHighlight();
+    }
+  });
   const menu = commands.contextMenu;
   const visibleMenu = menu?.mode === 'annotation-toolbar' || menu?.mode === 'existing-highlight-toolbar' ? menu : null;
   return (
@@ -73,27 +113,7 @@ export function FeedAnnotationSurface({ editorRef, nodeId, onOpenNode }: {
         highlight={resolveAdjustableHighlight({ contextMenu: visibleMenu, nodesById })}
         onCommit={(highlightNodeId, range) => useWorkspaceStore.getState().updateHighlightAnchorRange?.(highlightNodeId, range) ?? false}
       />
-      <DocumentPanelContextMenu
-        contextMenu={visibleMenu}
-        onCloseContextMenu={commands.closeContextMenu}
-        onConfigureFormatCleanup={noop}
-        onCopyImage={noop}
-        onCreateCloze={commands.handleCreateCloze}
-        onCreateClozeFromPayload={commands.handleCreateClozeFromPayload}
-        onCreateHighlight={commands.handleCreateHighlight}
-        onCreateHighlightFromPayload={commands.handleCreateHighlightFromPayload}
-        onCreateNote={commands.handleCreateNote}
-        onCutImage={noop}
-        onDeleteExistingHighlight={commands.handleDeleteExistingHighlight}
-        onDeleteImage={noop}
-        onExportImage={noop}
-        onOpenExistingHighlight={() => {
-          const target = visibleMenu?.existingHighlight?.nodeId;
-          commands.closeContextMenu();
-          if (target) onOpenNode(target);
-        }}
-        onRepairTable={noop}
-      />
+      <FeedAnnotationMenu commands={commands} menu={visibleMenu} onOpenNode={onOpenNode} />
     </>
   );
 }

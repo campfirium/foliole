@@ -46,7 +46,7 @@ describe('locateFeedSelectionInTopic', () => {
 describe('requestActiveFeedSelectionAnnotation', () => {
   it('falls through when no Feed reader holds a selection', () => {
     const annotate = vi.fn();
-    expect(requestActiveFeedSelectionAnnotation({ annotate, editor: () => null })).toBe(false);
+    expect(requestActiveFeedSelectionAnnotation({ annotate, editor: () => null }, 'highlight')).toBe(false);
     expect(annotate).not.toHaveBeenCalled();
   });
 });

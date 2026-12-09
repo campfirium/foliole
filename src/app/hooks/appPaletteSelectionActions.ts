@@ -20,7 +20,7 @@ export function createSelectionAnnotationPaletteActions(args: {
       annotate: () => pick(latestEditorCommands ?? args.layoutProps.editorCommands)(),
       editor: () => args.runtime.editorRef.current
     };
-    if (!requestActiveFeedSelectionAnnotation(feedTarget)) pick(args.layoutProps.editorCommands)();
+    if (!requestActiveFeedSelectionAnnotation(feedTarget, kind)) pick(args.layoutProps.editorCommands)();
   };
   return {
     addSelectionNote: run('note', (commands) => commands.onOpenSelectionNote),

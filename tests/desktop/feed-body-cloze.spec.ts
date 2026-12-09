@@ -158,6 +158,25 @@ test('a saved highlight in Feed can be widened by its handle and opened in the l
   }
 });
 
+test('the highlight shortcut works on a saved Feed post without leaving Feed, and single keys wait while text is selected', async ({ desktopApp, desktopWindow }) => {
+  try {
+    const { feedView, libraryDocument, reader } = await openSavedPost(desktopApp, desktopWindow);
+    await dragAcrossBody(desktopWindow, reader);
+    // "s" would save the post and "m" would mark it read, but both wait while text is selected.
+    const readToggle = desktopWindow.getByTestId('feed-read-toggle');
+    const readBefore = await readToggle.getAttribute('aria-pressed');
+    await desktopWindow.keyboard.press('m');
+    await desktopWindow.waitForTimeout(500);
+    await expect(readToggle).toHaveAttribute('aria-pressed', readBefore!);
+    await desktopWindow.keyboard.press('Alt+z');
+    await expect.poll(() => savedTopicChildren(desktopWindow)).toEqual([expect.objectContaining({ kind: 'highlight' })]);
+    await expect(feedView).toBeVisible();
+    expect(await desktopWindow.evaluate(() => window.__folioleWorkspaceDebug?.getActiveNodeId() ?? null)).toBe(libraryDocument);
+  } finally {
+    await removeFeedServer(desktopApp);
+  }
+});
+
 declare global {
   var __feedBodyClozeServer: Server;
 }
