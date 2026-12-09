@@ -52,7 +52,7 @@ function FeedPostRow({ active, density, item, onSelect, showSource }: {
   const dotTop = compact ? 'top-[calc(0.5rem+(var(--navigation-title-font-size)+1px)*0.71-3px)]' : 'top-[calc(0.75rem+(var(--navigation-title-font-size)+1px)*0.71-3px)]';
   return (
     <li
-      className="relative list-none [&+li]:before:pointer-events-none [&+li]:before:absolute [&+li]:before:inset-x-3 [&+li]:before:top-0 [&+li]:before:h-px [&+li]:before:bg-[var(--app-divider-subtle)] [&[data-active=true]]:before:opacity-0 [&[data-active=true]+li]:before:opacity-0 hover:before:opacity-0 hover:[&+li]:before:opacity-0"
+      className="relative list-none"
       data-active={active ? 'true' : undefined}
       data-feed-read={item.isRead ? 'true' : 'false'}
     >
