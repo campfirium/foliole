@@ -9,6 +9,7 @@ binding = "DB"
 database_name = "foliole-feed-buffer"
 database_id = "REPLACE_WITH_YOUR_DATABASE_ID"
 
-# Fetch every 30 minutes. Each run fetches up to 40 subscriptions, least recently fetched first.
+# Every 5 minutes: fetch up to 12 subscriptions that are due, each on its own pace.
+# Daily at 03:17 UTC: forget posts and keys older than a year.
 [triggers]
-crons = ["*/30 * * * *"]
+crons = ["*/5 * * * *", "17 3 * * *"]

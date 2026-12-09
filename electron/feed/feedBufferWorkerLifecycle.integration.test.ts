@@ -1,55 +1,23 @@
 // @vitest-environment node
 import http from 'node:http';
-import { createRequire } from 'node:module';
 import type { AddressInfo } from 'node:net';
-import path from 'node:path';
 
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+import { callWorker, loadWorker, type WorkerModule } from './feedBufferWorker.testSupport.js';
 
 /**
  * Lifecycle of what the Feed buffer Worker template (docs/feed-buffer) keeps:
  * confirmed posts lose their text but keep their key, unconfirmed ones and
  * keys go after a year, a new source's first fetch is kept, and a feed it
- * cannot split cleanly is kept whole. Runs the Worker module directly over a
- * small D1 stand-in backed by SQLite; the wire protocol under real
+ * cannot split cleanly is kept whole. The wire protocol under real
  * `wrangler dev` is covered by feedBufferWorker.integration.test.ts.
  */
-const require = createRequire(import.meta.url);
-const BetterSqlite3 = require('better-sqlite3') as typeof import('better-sqlite3');
-const WORKER_PATH = path.resolve(import.meta.dirname, '../../docs/feed-buffer/worker.js');
-const TOKEN = 'buffer-test-token-0123456789';
 const DAY = 24 * 60 * 60 * 1000;
 const T0 = Date.parse('2026-01-01T00:00:00.000Z');
 
-interface WorkerModule {
-  default: { fetch: (request: Request, env: unknown) => Promise<Response> };
-  runBuffer: (env: unknown, now?: number) => Promise<{ fetched: number; stored: number }>;
-  splitFeed: (bytes: Uint8Array, contentType: string | null) => Promise<{ entries: unknown[]; format: string } | null>;
-}
-
-type Sqlite = import('better-sqlite3').Database;
-
-/** The part of the D1 binding the Worker uses. */
-function d1(sqlite: Sqlite) {
-  const value = (param: unknown) => (param instanceof Uint8Array ? Buffer.from(param) : param);
-  const statement = (sql: string, params: unknown[] = []) => ({
-    all: async () => ({ results: sqlite.prepare(sql).all(...params.map(value)) }),
-    bind: (...next: unknown[]) => statement(sql, next),
-    first: async () => sqlite.prepare(sql).get(...params.map(value)) ?? null,
-    run: async () => ({ meta: { changes: sqlite.prepare(sql).run(...params.map(value)).changes } })
-  });
-  return {
-    batch: async (statements: ReturnType<typeof statement>[]) => {
-      const results = [];
-      for (const entry of statements) results.push(await entry.run());
-      return results;
-    },
-    prepare: (sql: string) => statement(sql)
-  };
-}
-
-let sqlite: Sqlite;
-let env: { BUFFER_TOKEN: string; DB: ReturnType<typeof d1> };
+let sqlite: Awaited<ReturnType<typeof loadWorker>>['sqlite'];
+let env: Awaited<ReturnType<typeof loadWorker>>['env'];
 let worker: WorkerModule;
 let origin: http.Server;
 let originBase = '';
@@ -59,14 +27,7 @@ let items = [1, 2, 3];
 const rss = (body: string) => `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Site</title><link>${originBase}/</link>${body}</channel></rss>`;
 const item = (index: number) => `<item><title>Post ${index}</title><guid>post-${index}</guid><link>${originBase}/p/${index}</link></item>`;
 
-async function call(method: string, pathname: string, body?: unknown) {
-  const response = await worker.default.fetch(new Request(`https://buffer.test${pathname}`, {
-    body: body === undefined ? null : JSON.stringify(body),
-    headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json' },
-    method
-  }), env);
-  return { body: await response.json() as Record<string, unknown>, status: response.status };
-}
+const call = (method: string, pathname: string, body?: unknown) => callWorker(worker, env, method, pathname, body);
 
 function rows() {
   return sqlite.prepare('SELECT seq, entry_key AS key, expired, length(body) AS size FROM entries ORDER BY seq').all() as
@@ -74,11 +35,7 @@ function rows() {
 }
 
 beforeEach(async () => {
-  // The Worker remembers that its tables exist; every test starts from a fresh module and database.
-  vi.resetModules();
-  worker = await import(/* @vite-ignore */ `${WORKER_PATH}?case=${Math.random()}`) as WorkerModule;
-  sqlite = new BetterSqlite3(':memory:');
-  env = { BUFFER_TOKEN: TOKEN, DB: d1(sqlite) };
+  ({ env, sqlite, worker } = await loadWorker());
   originUp = true;
   items = [1, 2, 3];
   origin = http.createServer((_request, response) => {
@@ -96,7 +53,7 @@ afterEach(async () => {
 });
 
 it('keeps every post of a new source\'s first fetch', async () => {
-  expect(await worker.runBuffer(env, T0)).toEqual({ fetched: 1, stored: 3 });
+  expect(await worker.runBuffer(env, T0)).toMatchObject({ fetched: 1, storageFull: false, stored: 3 });
   expect(rows().map((row) => row.key)).toEqual(['post-1', 'post-2', 'post-3']);
 });
 
@@ -115,18 +72,24 @@ it('clears confirmed posts but keeps their keys, so they are not stored again', 
   const page = (await call('GET', '/v1/entries?after=0')).body as { cursor: number; entries: { seq: number }[] };
   expect(page.entries.map((entry) => entry.seq)).toEqual([3]);
   expect(page.cursor).toBe(3);
-  expect(await worker.runBuffer(env, T0 + DAY)).toMatchObject({ stored: 0 });
+  expect(await worker.runBuffer(env, T0 + DAY, { everySource: true })).toMatchObject({ fetched: 1, stored: 0 });
   expect((await call('GET', '/v1/status')).body).toMatchObject({ entries: 1, protocol: 2 });
 });
 
 it('keeps unconfirmed posts for a year, then forgets them and every key', async () => {
   await worker.runBuffer(env, T0);
   await call('POST', '/v1/ack', { upToSeq: 1 });
-  // Nothing new and the source is down: only the yearly clean-up touches the rows.
-  originUp = false;
-  await worker.runBuffer(env, T0 + 364 * DAY);
+  expect(await worker.cleanupBuffer(env, T0 + 364 * DAY)).toEqual({ removed: 0 });
   expect(rows().map((row) => [row.key, row.expired])).toEqual([['post-1', 1], ['post-2', 0], ['post-3', 0]]);
-  await worker.runBuffer(env, T0 + 366 * DAY);
+  // A fetch round never cleans up; the daily trigger does.
+  originUp = false;
+  await worker.runBuffer(env, T0 + 366 * DAY, { everySource: true });
+  expect(rows()).toHaveLength(3);
+  const pending: Promise<unknown>[] = [];
+  vi.useFakeTimers({ now: T0 + 366 * DAY, toFake: ['Date'] });
+  await worker.default.scheduled({ cron: '17 3 * * *' }, env, { waitUntil: (work) => { pending.push(work); } });
+  await Promise.all(pending);
+  vi.useRealTimers();
   expect(rows()).toEqual([]);
 });
 

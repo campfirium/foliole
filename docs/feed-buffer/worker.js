@@ -11,16 +11,39 @@ const PROTOCOL_VERSION = 2;
 const KEEP_DAYS = 365;
 const MAX_FEED_BYTES = 5 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 15_000;
-/** The free plan allows 50 outgoing requests per run; keep headroom. */
-const SOURCES_PER_RUN = 40;
 const PAGE_LIMIT_DEFAULT = 50;
 const PAGE_LIMIT_MAX = 200;
 const PAGE_MAX_BYTES = 4 * 1024 * 1024;
 
+// The free plan gives each run 10 ms of CPU, 50 outgoing requests (every
+// redirect counts) and 50 database queries. Runs are every 5 minutes; each
+// stays well inside those limits.
+const SOURCES_PER_RUN = 12;
+const SUBREQUESTS_PER_RUN = 48;
+const QUERIES_PER_RUN = 45;
+const MAX_REDIRECTS = 3;
+/** Rows per INSERT: six values each stay under D1's 100 bound parameters. */
+const ROWS_PER_INSERT = 16;
+/** D1 rows hold at most 2 MB. */
+const MAX_ENTRY_BYTES = 1.8 * 1024 * 1024;
+/** D1 databases hold at most 500 MB; stop storing new posts well before that. */
+const STORAGE_STOP_BYTES = 400 * 1024 * 1024;
+/** The daily clean-up trigger in wrangler.toml; every other trigger is a fetch round. */
+const CLEANUP_CRON = '17 3 * * *';
+
+const MINUTE = 60 * 1000;
+const MIN_INTERVAL_MS = 5 * MINUTE;
+const MAX_INTERVAL_MS = 6 * 60 * MINUTE;
+const DEFAULT_INTERVAL_MS = 30 * MINUTE;
+const MAX_BACKOFF_MS = 24 * 60 * MINUTE;
+/** A fetch whose new posts reach this share of the list halves the interval at once. */
+const BURST_SHARE = 0.4;
+
 const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
   `CREATE TABLE IF NOT EXISTS sources (id TEXT PRIMARY KEY, url TEXT NOT NULL, etag TEXT, last_modified TEXT,
-    snapshot_hash TEXT, last_fetch_at TEXT, last_error TEXT)`,
+    snapshot_hash TEXT, last_fetch_ms INTEGER, due_ms INTEGER, interval_ms INTEGER, failures INTEGER NOT NULL DEFAULT 0,
+    last_error TEXT)`,
   `CREATE TABLE IF NOT EXISTS entries (seq INTEGER PRIMARY KEY AUTOINCREMENT, source_id TEXT NOT NULL,
     entry_key TEXT NOT NULL, kind TEXT NOT NULL, content_type TEXT, fetched_at TEXT NOT NULL,
     body BLOB NOT NULL, expired INTEGER NOT NULL DEFAULT 0, UNIQUE (source_id, entry_key))`,
@@ -29,10 +52,12 @@ const SCHEMA = [
 
 let schemaReady = false;
 
+/** Creates the tables on first use in this isolate; returns the queries it spent. */
 async function ensureSchema(db) {
-  if (schemaReady) return;
+  if (schemaReady) return 0;
   await db.batch(SCHEMA.map((statement) => db.prepare(statement)));
   schemaReady = true;
+  return SCHEMA.length;
 }
 
 // ---------------------------------------------------------------------------
@@ -41,8 +66,16 @@ async function ensureSchema(db) {
 // parses it exactly like a feed it fetched itself.
 
 const XML_SPLITS = [
-  { format: 'atom', root: /<feed\b/i, item: /<entry\b[^>]*>[\s\S]*?<\/entry\s*>/gi, open: /<entry\b/gi, close: /<\/entry\s*>/gi, keys: [/<id\b[^>]*>([\s\S]*?)<\/id\s*>/i, /<link\b[^>]*\bhref\s*=\s*["']([^"']+)["']/i] },
-  { format: 'rss', root: /<(rss|rdf:RDF)\b/i, item: /<item\b[^>]*>[\s\S]*?<\/item\s*>/gi, open: /<item\b/gi, close: /<\/item\s*>/gi, keys: [/<guid\b[^>]*>([\s\S]*?)<\/guid\s*>/i, /<link\b[^>]*>([\s\S]*?)<\/link\s*>/i, /<item\b[^>]*\brdf:about\s*=\s*["']([^"']+)["']/i] }
+  {
+    format: 'atom', root: /<feed\b/i, item: /<entry\b[^>]*>[\s\S]*?<\/entry\s*>/gi, open: /<entry\b/gi, close: /<\/entry\s*>/gi,
+    keys: [/<id\b[^>]*>([\s\S]*?)<\/id\s*>/i, /<link\b[^>]*\bhref\s*=\s*["']([^"']+)["']/i],
+    dates: [/<updated\b[^>]*>([\s\S]*?)<\/updated\s*>/i, /<published\b[^>]*>([\s\S]*?)<\/published\s*>/i]
+  },
+  {
+    format: 'rss', root: /<(rss|rdf:RDF)\b/i, item: /<item\b[^>]*>[\s\S]*?<\/item\s*>/gi, open: /<item\b/gi, close: /<\/item\s*>/gi,
+    keys: [/<guid\b[^>]*>([\s\S]*?)<\/guid\s*>/i, /<link\b[^>]*>([\s\S]*?)<\/link\s*>/i, /<item\b[^>]*\brdf:about\s*=\s*["']([^"']+)["']/i],
+    dates: [/<pubDate\b[^>]*>([\s\S]*?)<\/pubDate\s*>/i, /<dc:date\b[^>]*>([\s\S]*?)<\/dc:date\s*>/i]
+  }
 ];
 
 function declaredCharset(contentType, head) {
@@ -53,6 +86,12 @@ function declaredCharset(contentType, head) {
 
 function cleanKey(value) {
   return value.replace(/^\s*<!\[CDATA\[/, '').replace(/\]\]>\s*$/, '').trim();
+}
+
+function parseDate(value) {
+  if (typeof value !== 'string') return null;
+  const at = Date.parse(cleanKey(value));
+  return Number.isFinite(at) ? at : null;
 }
 
 async function sha256(text) {
@@ -77,7 +116,8 @@ async function splitXml(text) {
   for (const match of matches) {
     const fragment = match[0];
     const found = split.keys.map((pattern) => pattern.exec(fragment)?.[1]).find((value) => value && cleanKey(value));
-    entries.push({ doc: before + fragment + after, key: found ? cleanKey(found) : `sha256:${await sha256(fragment)}` });
+    const date = split.dates.map((pattern) => parseDate(pattern.exec(fragment)?.[1])).find((value) => value !== null) ?? null;
+    entries.push({ date, doc: before + fragment + after, key: found ? cleanKey(found) : `sha256:${await sha256(fragment)}` });
   }
   return { entries, format: split.format };
 }
@@ -92,7 +132,8 @@ async function splitJson(text) {
     if (!item || typeof item !== 'object') continue;
     const id = [item.id, item.url].find((value) => (typeof value === 'string' || typeof value === 'number') && String(value).trim());
     const doc = JSON.stringify({ ...header, items: [item] });
-    entries.push({ doc, key: id !== undefined ? String(id).trim() : `sha256:${await sha256(JSON.stringify(item))}` });
+    const date = parseDate(item.date_published) ?? parseDate(item.date_modified);
+    entries.push({ date, doc, key: id !== undefined ? String(id).trim() : `sha256:${await sha256(JSON.stringify(item))}` });
   }
   return { entries, format: 'json' };
 }
@@ -115,7 +156,60 @@ export async function splitFeed(bytes, contentType) {
 }
 
 // ---------------------------------------------------------------------------
-// Storage helpers.
+// Scheduling: each source on its own interval, from how often it publishes.
+
+function clampInterval(value) {
+  return Math.round(Math.min(MAX_INTERVAL_MS, Math.max(MIN_INTERVAL_MS, value)));
+}
+
+/**
+ * The interval for a feed split into posts: about half the time its list
+ * covers (list length × average gap between posts ÷ 2), so a post never
+ * slides out between two fetches. Without two dated posts it keeps the
+ * previous interval, or 30 minutes for a new source. When the new posts of a
+ * fetch reach 40% of the list it was close to overflowing: halve at once.
+ */
+export function feedInterval({ dates, listLength, newCount, previous }) {
+  const sorted = dates.filter((value) => Number.isFinite(value)).sort((left, right) => left - right);
+  let interval = previous ?? DEFAULT_INTERVAL_MS;
+  if (sorted.length >= 2) interval = listLength * ((sorted[sorted.length - 1] - sorted[0]) / (sorted.length - 1)) / 2;
+  interval = clampInterval(interval);
+  if (previous !== null && listLength > 0 && newCount >= BURST_SHARE * listLength) interval = Math.min(interval, clampInterval(previous / 2));
+  return interval;
+}
+
+/** A feed kept as a whole snapshot: twice as often after a change, gradually less often while it stays the same. */
+export function snapshotInterval(previous, changed) {
+  const base = previous ?? DEFAULT_INTERVAL_MS;
+  return clampInterval(changed ? base / 2 : base * 1.5);
+}
+
+/** After a failure: the interval doubled per consecutive failure (at most a day), or longer if the server asked. */
+export function failureDelay(interval, failures, retryAfterMs) {
+  return Math.max(Math.min((interval ?? DEFAULT_INTERVAL_MS) * 2 ** Math.max(0, failures - 1), MAX_BACKOFF_MS), retryAfterMs ?? 0);
+}
+
+function retryAfterMs(header, now) {
+  if (!header) return null;
+  const seconds = Number(header);
+  if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
+  const at = Date.parse(header);
+  return Number.isFinite(at) ? Math.max(0, at - now) : null;
+}
+
+/**
+ * The sources this round fetches: never fetched first, then the most overdue
+ * relative to their own interval ((now − last fetch) ÷ interval), so a busy
+ * source does not crowd out a slow one that is just as late.
+ */
+async function pickSources(db, now, everySource) {
+  return db.prepare(`SELECT * FROM sources WHERE ? OR due_ms IS NULL OR due_ms <= ?
+    ORDER BY due_ms IS NOT NULL, (? - last_fetch_ms) * 1.0 / MAX(due_ms - last_fetch_ms, 1) DESC, id LIMIT ?`)
+    .bind(everySource ? 1 : 0, now, now, SOURCES_PER_RUN).all();
+}
+
+// ---------------------------------------------------------------------------
+// Fetching and storing.
 
 async function gzip(data) {
   const stream = new Blob([data]).stream().pipeThrough(new CompressionStream('gzip'));
@@ -133,9 +227,9 @@ async function readMeta(db, key) {
   return row ? row.value : null;
 }
 
-async function writeMeta(db, key, value) {
-  await db.prepare('INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
-    .bind(key, String(value)).run();
+function metaStatement(db, key, value) {
+  return db.prepare('INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+    .bind(key, String(value));
 }
 
 async function readBody(response) {
@@ -157,62 +251,177 @@ async function readBody(response) {
   return bytes;
 }
 
-async function fetchSource(db, source, now) {
-  const headers = { accept: 'application/rss+xml, application/atom+xml, application/feed+json, application/json, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.5', 'user-agent': 'FolioleFeedBuffer/1' };
+class FetchFailure extends Error {
+  constructor(message, retryAfter = null) {
+    super(message);
+    this.retryAfter = retryAfter;
+  }
+}
+
+/** Follows redirects itself, so each hop is counted against the run's outgoing requests. */
+async function fetchFollowing(url, headers, budget) {
+  let target = url;
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    if (budget.subrequests <= 0) throw new FetchFailure('Out of requests for this round.');
+    budget.subrequests -= 1;
+    const response = await fetch(target, { headers, redirect: 'manual', signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+    const location = response.headers.get('location');
+    if (response.status < 300 || response.status >= 400 || response.status === 304 || !location) return response;
+    target = new URL(location, target).href;
+  }
+  throw new FetchFailure('Too many redirects.');
+}
+
+function insertStatements(db, rows) {
+  const statements = [];
+  for (let index = 0; index < rows.length; index += ROWS_PER_INSERT) {
+    const chunk = rows.slice(index, index + ROWS_PER_INSERT);
+    statements.push(db.prepare(`INSERT OR IGNORE INTO entries (source_id, entry_key, kind, content_type, fetched_at, body) VALUES ${
+      chunk.map(() => '(?, ?, ?, ?, ?, ?)').join(', ')}`).bind(...chunk.flat()));
+  }
+  return statements;
+}
+
+/** Keys of this source already stored (or collected), among the given ones: one query. */
+async function knownKeys(db, sourceId, keys) {
+  const { results } = await db.prepare('SELECT entry_key FROM entries WHERE source_id = ? AND entry_key IN (SELECT value FROM json_each(?))')
+    .bind(sourceId, JSON.stringify(keys)).all();
+  return new Set(results.map((row) => row.entry_key));
+}
+
+/** Rows to store for a split feed: only posts not seen before are compressed. */
+async function newPostRows(db, source, split, nowIso) {
+  const known = await knownKeys(db, source.id, split.entries.map((entry) => entry.key));
+  const encoder = new TextEncoder();
+  const rows = [];
+  let oversized = false;
+  for (const entry of split.entries) {
+    if (known.has(entry.key)) continue;
+    known.add(entry.key);
+    const body = await gzip(encoder.encode(entry.doc));
+    if (body.length > MAX_ENTRY_BYTES) { oversized = true; continue; }
+    rows.push([source.id, entry.key, split.format, 'text/plain; charset=utf-8', nowIso, body]);
+  }
+  return { oversized, rows };
+}
+
+function scheduleStatement(db, source, { error = null, etag, failures = 0, interval, lastModified, now, snapshotHash, wait }) {
+  return db.prepare(`UPDATE sources SET etag = ?, last_modified = ?, snapshot_hash = ?, last_fetch_ms = ?, due_ms = ?, interval_ms = ?,
+    failures = ?, last_error = ? WHERE id = ?`)
+    .bind(etag ?? null, lastModified ?? null, snapshotHash ?? null, now, now + wait, interval, failures, error, source.id);
+}
+
+/**
+ * Fetches one source and stores its new posts in one batch. Returns how many
+ * were stored. Every outcome, failures included, schedules its next fetch.
+ */
+async function fetchSource(db, source, now, budget) {
+  const headers = { accept: 'application/rss+xml, application/atom+xml, application/feed+json, application/json, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.5', 'user-agent': 'FolioleFeedBuffer/2' };
   if (source.etag) headers['if-none-match'] = source.etag;
   if (source.last_modified) headers['if-modified-since'] = source.last_modified;
-  const nowIso = new Date(now).toISOString();
-  let stored = 0;
+  const previous = source.interval_ms ?? null;
+  const kept = { etag: source.etag, lastModified: source.last_modified, now, snapshotHash: source.snapshot_hash };
+  const isSnapshot = source.snapshot_hash !== null && source.snapshot_hash !== undefined;
   try {
-    const response = await fetch(source.url, { headers, redirect: 'follow', signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+    const response = await fetchFollowing(source.url, headers, budget);
     if (response.status === 304) {
-      await db.prepare('UPDATE sources SET last_fetch_at = ?, last_error = NULL WHERE id = ?').bind(nowIso, source.id).run();
+      // Nothing new: only the schedule changes.
+      const interval = isSnapshot ? snapshotInterval(previous, false) : previous ?? DEFAULT_INTERVAL_MS;
+      budget.queries -= 1;
+      await scheduleStatement(db, source, { ...kept, interval, wait: interval }).run();
       return 0;
     }
-    if (!response.ok) throw new Error(`Feed server answered HTTP ${response.status}.`);
+    if (!response.ok) throw new FetchFailure(`Feed server answered HTTP ${response.status}.`, retryAfterMs(response.headers.get('retry-after'), now));
     const contentType = response.headers.get('content-type');
     const bytes = await readBody(response);
     const split = await splitFeed(bytes, contentType);
-    const insert = db.prepare(`INSERT OR IGNORE INTO entries (source_id, entry_key, kind, content_type, fetched_at, body)
-      VALUES (?, ?, ?, ?, ?, ?)`);
-    let snapshotHash = source.snapshot_hash;
-    const statements = [];
+    const nowIso = new Date(now).toISOString();
+    const fresh = { etag: response.headers.get('etag'), lastModified: response.headers.get('last-modified'), now };
+    let rows = [];
+    let schedule;
+    let oversized = false;
     if (split) {
-      const encoder = new TextEncoder();
-      for (const entry of split.entries) {
-        statements.push(insert.bind(source.id, entry.key, split.format, 'text/plain; charset=utf-8', nowIso, await gzip(encoder.encode(entry.doc))));
-      }
+      budget.queries -= 1;
+      ({ oversized, rows } = await newPostRows(db, source, split, nowIso));
+      const interval = feedInterval({ dates: split.entries.map((entry) => entry.date), listLength: split.entries.length, newCount: rows.length, previous });
+      schedule = { ...fresh, interval, snapshotHash: null, wait: interval };
     } else {
       // Not UTF-8 or not splittable: keep the whole feed whenever it changes.
-      snapshotHash = await sha256(bytes);
-      if (snapshotHash !== source.snapshot_hash) {
-        statements.push(insert.bind(source.id, `snapshot:${snapshotHash}`, 'snapshot', contentType, nowIso, await gzip(bytes)));
+      const snapshotHash = await sha256(bytes);
+      const changed = snapshotHash !== source.snapshot_hash;
+      if (changed) {
+        const body = await gzip(bytes);
+        if (body.length > MAX_ENTRY_BYTES) oversized = true;
+        else rows = [[source.id, `snapshot:${snapshotHash}`, 'snapshot', contentType, nowIso, body]];
       }
+      const interval = snapshotInterval(previous, changed);
+      schedule = { ...fresh, interval, snapshotHash, wait: interval };
     }
-    statements.push(db.prepare('UPDATE sources SET etag = ?, last_modified = ?, snapshot_hash = ?, last_fetch_at = ?, last_error = NULL WHERE id = ?')
-      .bind(response.headers.get('etag'), response.headers.get('last-modified'), snapshotHash, nowIso, source.id));
-    const results = await db.batch(statements);
-    for (const result of results.slice(0, -1)) stored += result.meta?.changes ?? 0;
+    if (oversized) {
+      // Keep the old validators so the next fetch reads the feed again and still reports it.
+      const interval = schedule.interval;
+      const failures = (source.failures ?? 0) + 1;
+      schedule = { ...kept, error: 'A post is larger than 1.8 MB after compression; it is not kept.', failures, interval, wait: failureDelay(interval, failures, null) };
+    }
+    let inserts = insertStatements(db, rows);
+    if (inserts.length > budget.queries - 1) {
+      // Out of queries this round: store what fits and fetch again next round for the rest.
+      inserts = inserts.slice(0, Math.max(0, budget.queries - 1));
+      schedule = { ...kept, interval: schedule.interval, wait: 0 };
+    }
+    budget.queries -= inserts.length + 1;
+    const results = await db.batch([...inserts, scheduleStatement(db, source, schedule)]);
+    return results.slice(0, -1).reduce((sum, result) => sum + (result.meta?.changes ?? 0), 0);
   } catch (error) {
-    await db.prepare('UPDATE sources SET last_fetch_at = ?, last_error = ? WHERE id = ?')
-      .bind(nowIso, String(error?.message ?? error).slice(0, 300), source.id).run();
+    const failures = (source.failures ?? 0) + 1;
+    const interval = previous ?? DEFAULT_INTERVAL_MS;
+    budget.queries -= 1;
+    await scheduleStatement(db, source, {
+      ...kept, error: String(error?.message ?? error).slice(0, 300), failures, interval,
+      wait: failureDelay(interval, failures, error instanceof FetchFailure ? error.retryAfter : null)
+    }).run();
+    return 0;
   }
-  return stored;
 }
 
-/** One fetch round: the least recently fetched sources first, then forget what is a year old. */
-export async function runBuffer(env, now = Date.now()) {
+/**
+ * One fetch round (every 5 minutes): up to 12 due sources, most overdue first,
+ * within the free plan's per-run request and query limits. `everySource`
+ * ("fetch now") does not wait for sources to be due. Near the database size
+ * limit it stores nothing new until the computer has collected.
+ */
+export async function runBuffer(env, now = Date.now(), { everySource = false } = {}) {
   const db = env.DB;
-  await ensureSchema(db);
-  const { results: sources } = await db.prepare('SELECT * FROM sources ORDER BY last_fetch_at IS NOT NULL, last_fetch_at LIMIT ?')
-    .bind(SOURCES_PER_RUN).all();
+  // Two queries stay reserved for recording the run.
+  const budget = { queries: QUERIES_PER_RUN - 2, subrequests: SUBREQUESTS_PER_RUN };
+  budget.queries -= await ensureSchema(db);
+  budget.queries -= 1;
+  const picked = await pickSources(db, now, everySource);
+  const storageFull = (picked.meta?.size_after ?? 0) >= STORAGE_STOP_BYTES;
+  let fetched = 0;
   let stored = 0;
-  for (const source of sources) stored += await fetchSource(db, source, now);
-  // Collected posts keep only their key, so a post still in the feed is not stored again;
-  // after a year the key goes too, and so does a post the computer never collected.
-  await db.prepare('DELETE FROM entries WHERE fetched_at < ?').bind(new Date(now - KEEP_DAYS * 24 * 60 * 60 * 1000).toISOString()).run();
-  await writeMeta(db, 'last_run_at', new Date(now).toISOString());
-  return { fetched: sources.length, stored };
+  if (!storageFull) {
+    for (const source of picked.results) {
+      // One query to look up known posts, one or more to store, one to schedule.
+      if (budget.queries < 3 || budget.subrequests < 1) break;
+      stored += await fetchSource(db, source, now, budget);
+      fetched += 1;
+    }
+  }
+  await db.batch([metaStatement(db, 'last_run_at', new Date(now).toISOString()), metaStatement(db, 'storage_full', storageFull ? '1' : '0')]);
+  return { fetched, queries: QUERIES_PER_RUN - budget.queries, storageFull, stored };
+}
+
+/**
+ * Daily: forget what is a year old. Collected posts keep only their key, so a
+ * post still in the feed is not stored again; after a year the key goes too,
+ * and so does a post the computer never collected.
+ */
+export async function cleanupBuffer(env, now = Date.now()) {
+  await ensureSchema(env.DB);
+  const result = await env.DB.prepare('DELETE FROM entries WHERE fetched_at < ?')
+    .bind(new Date(now - KEEP_DAYS * 24 * 60 * MINUTE).toISOString()).run();
+  return { removed: result.meta?.changes ?? 0 };
 }
 
 // ---------------------------------------------------------------------------
@@ -272,12 +481,13 @@ async function putSubscriptions(request, db) {
     if (!known.has(subscription.id)) {
       statements.push(db.prepare('INSERT INTO sources (id, url) VALUES (?, ?)').bind(subscription.id, subscription.url));
     } else if (known.get(subscription.id) !== subscription.url) {
-      statements.push(db.prepare('UPDATE sources SET url = ?, etag = NULL, last_modified = NULL, snapshot_hash = NULL WHERE id = ?')
+      // A new address starts over: fetched in the next round, at the default pace.
+      statements.push(db.prepare(`UPDATE sources SET url = ?, etag = NULL, last_modified = NULL, snapshot_hash = NULL,
+        last_fetch_ms = NULL, due_ms = NULL, interval_ms = NULL, failures = 0, last_error = NULL WHERE id = ?`)
         .bind(subscription.url, subscription.id));
     }
   }
-  statements.push(db.prepare("INSERT INTO meta (key, value) VALUES ('subscriptions_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
-    .bind(String(version)));
+  statements.push(metaStatement(db, 'subscriptions_version', version));
   await db.batch(statements);
   return json({ count: subscriptions.length, version });
 }
@@ -328,6 +538,7 @@ async function getStatus(db) {
     latestSeq: entries?.latest ?? 0,
     protocol: PROTOCOL_VERSION,
     sources: sources?.count ?? 0,
+    storageFull: (await readMeta(db, 'storage_full')) === '1',
     subscriptionsVersion: Number(await readMeta(db, 'subscriptions_version') ?? '0')
   });
 }
@@ -342,10 +553,10 @@ export default {
     if (url.pathname === '/v1/subscriptions' && request.method === 'PUT') return putSubscriptions(request, env.DB);
     if (url.pathname === '/v1/entries' && request.method === 'GET') return getEntries(url, env.DB);
     if (url.pathname === '/v1/ack' && request.method === 'POST') return acknowledge(request, env.DB);
-    if (url.pathname === '/v1/run' && request.method === 'POST') return json(await runBuffer(env));
+    if (url.pathname === '/v1/run' && request.method === 'POST') return json(await runBuffer(env, Date.now(), { everySource: true }));
     return json({ error: 'not_found' }, 404);
   },
-  async scheduled(_controller, env, context) {
-    context.waitUntil(runBuffer(env));
+  async scheduled(controller, env, context) {
+    context.waitUntil(controller.cron === CLEANUP_CRON ? cleanupBuffer(env) : runBuffer(env));
   }
 };
