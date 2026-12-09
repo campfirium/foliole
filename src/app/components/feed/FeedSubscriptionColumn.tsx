@@ -125,7 +125,7 @@ function buildSubscriptionSectionRows(args: {
         onSelect: () => selectGroup(group.name),
         onToggle: () => onToggleGroup(group.name)
       }),
-      ...(collapsed ? [] : group.subscriptions.map((source) => sourceRow(source, 1)))
+      ...(collapsed ? [] : group.subscriptions.map((source) => sourceRow(source, 0)))
     ];
   });
   if (ungrouped.length === 0) return namedRows;
@@ -142,7 +142,7 @@ function buildSubscriptionSectionRows(args: {
       onSelect: () => onToggleGroup(FEED_UNGROUPED_COLLAPSE_KEY),
       onToggle: () => onToggleGroup(FEED_UNGROUPED_COLLAPSE_KEY)
     }),
-    ...(ungroupedCollapsed ? [] : ungrouped.map((source) => sourceRow(source, 1)))
+    ...(ungroupedCollapsed ? [] : ungrouped.map((source) => sourceRow(source, 0)))
   ];
 }
 
@@ -223,7 +223,7 @@ export function FeedSubscriptionColumn({
   const scrollRef = useRef<HTMLDivElement>(null);
   useRevealActiveRowOnOpen(scrollRef, model.sourceId ?? model.groupName ?? 'all', model.subscriptions.length);
   return (
-    <nav aria-label={t('desktop.feed.subscriptions')} className="relative flex min-h-0 min-w-0 flex-1 flex-col [--folder-column-indent:0.7rem]">
+    <nav aria-label={t('desktop.feed.subscriptions')} className="relative flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="relative min-h-0 flex-1">
         <div className={getNodeListScrollContainerClassName(false)} data-testid="feed-subscription-column" ref={scrollRef}>
           <section aria-label={t('desktop.feed.subscriptions')} role="tree">{rows}</section>
