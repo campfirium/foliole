@@ -192,9 +192,10 @@ describe.skipIf(!wranglerBin)('Feed buffer Worker under wrangler dev', () => {
     await fs.rm(root, { force: true, recursive: true });
   });
 
-  it('refuses requests without the token', async () => {
+  it('refuses requests without the token, and reports its health with it', async () => {
     expect((await call('GET', '/v1/status', undefined, null)).status).toBe(401);
     expect((await call('GET', '/v1/status', undefined, 'wrong-token-0123456789')).status).toBe(401);
+    expect((await call('GET', '/v1/status')).body).toMatchObject({ protocol: 2, sourceFailures: [], storageFull: false });
   });
 
   it('splits RSS, Atom and JSON Feed per post, keeps a GBK feed as a snapshot, and pages by cursor', assertSplitAndCursor, 60_000);

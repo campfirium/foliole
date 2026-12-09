@@ -164,7 +164,7 @@ it('leaves out a post too large for a row, reports the source and keeps the rest
   expect(await worker.runBuffer(env, T0)).toMatchObject({ stored: 1 });
   expect(sqlite.prepare('SELECT entry_key FROM entries').all()).toEqual([{ entry_key: 'small' }]);
   expect(source('huge')).toMatchObject({ etag: null, failures: 1, last_error: expect.stringContaining('1.8 MB') });
-  expect((await call('GET', '/v1/status')).body).toMatchObject({ failingSources: 1 });
+  expect((await call('GET', '/v1/status')).body).toMatchObject({ failingSources: 1, sourceFailures: [{ failures: 1, id: 'huge' }] });
 }, 30_000);
 
 it('stores nothing new near the database size limit, and says so', async () => {

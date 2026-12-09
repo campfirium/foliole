@@ -1,16 +1,29 @@
 import { useEffect, useState } from 'react';
 
+import type { FeedBufferErrorKind } from '../../../../lib/core/feed/feedBufferRules';
 import type { FeedBufferSettingsView } from '../../../../lib/platform/nativeFeedContract';
-import { useLocalization } from '../../../shared/localization/LocalizationProvider';
+import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
 import { AppButton, AppSwitch, settingsFieldClassName, SettingsRow, SettingsSection } from '../../../shared/ui';
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
 import { errorMessage } from './feedArticleActions';
 import { formatFeedDate } from './FeedArticleReader';
+
+function formatBufferRunTime(value: string | null, locale: string) {
+  const date = value ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+}
+import { feedBufferNotices } from './feedManagementModel';
 import { notifyFeedDataChanged } from './feedViewStore';
 
 const FIELD_CLASS_NAME = settingsFieldClassName('w-[320px] max-w-full');
+
+/** A buffer failure in the reader's language; `other` keeps the message as the main process wrote it. */
+export function feedBufferErrorText(t: Translate, kind: FeedBufferErrorKind | null, message: string) {
+  return kind && kind !== 'other' ? t(`desktop.feed.buffer.error.${kind}`) : message;
+}
 
 /** Buffer settings for the management page; the panel shares them with subscription rows. */
 export function useFeedBuffer() {
@@ -34,8 +47,13 @@ export function useFeedBuffer() {
   const save = async (enabled: boolean) => {
     setBusy(true);
     try {
-      const next = await getFeedRepository()!.saveBufferSettings({ enabled, url: url.trim(), ...(token.trim() ? { token: token.trim() } : {}) });
-      setView(next);
+      const result = await getFeedRepository()!.saveBufferSettings({ enabled, url: url.trim(), ...(token.trim() ? { token: token.trim() } : {}) });
+      setView(result.view);
+      if (result.failure) {
+        // Nothing was saved: the typed address and token stay for another try.
+        showAppRuntimeNotice(t('desktop.feed.buffer.checkFailed', { message: feedBufferErrorText(t, result.failure.kind, result.failure.message) }));
+        return;
+      }
       setToken('');
       showAppRuntimeNotice(t('desktop.feed.buffer.saved'), 'success');
     } catch (error) {
@@ -50,7 +68,7 @@ export function useFeedBuffer() {
       const result = await getFeedRepository()!.syncBuffer();
       setView(await getFeedRepository()!.loadBufferSettings());
       notifyFeedDataChanged();
-      if (result.status === 'failed') fail(new Error(result.error ?? ''));
+      if (result.status === 'failed') fail(new Error(feedBufferErrorText(t, result.errorKind, result.error ?? '')));
       else showAppRuntimeNotice(t('desktop.feed.buffer.synced', { count: result.inserted }), 'success');
     } catch (error) {
       fail(error);
@@ -120,12 +138,30 @@ export function FeedBufferSection({ buffer }: { buffer: ReturnType<typeof useFee
   );
 }
 
-function FeedBufferStatus({ locale, view }: { locale: string; view: FeedBufferSettingsView }) {
+/** The last collection, then what needs attention: a stopped buffer, a full one, posts still waiting. */
+export function FeedBufferStatus({ locale, view }: { locale: string; view: FeedBufferSettingsView }) {
   const { t } = useLocalization();
-  if (!view.lastSyncAt) return <span data-feed-buffer-status="never">{t('desktop.feed.buffer.never')}</span>;
+  return (
+    <>
+      <FeedBufferLastCollection locale={locale} view={view} />
+      {feedBufferNotices(view).map((notice) => (
+        <span className={notice === 'backlog' ? 'block' : 'block text-destructive'} data-feed-buffer-notice={notice} key={notice}>
+          {notice === 'stalled'
+            ? t('desktop.feed.buffer.stalled', { date: formatBufferRunTime(view.lastRunAt, locale) })
+            : t(`desktop.feed.buffer.${notice}`)}
+        </span>
+      ))}
+    </>
+  );
+}
+
+function FeedBufferLastCollection({ locale, view }: { locale: string; view: FeedBufferSettingsView }) {
+  const { t } = useLocalization();
+  if (!view.lastSyncAt) return <span className="block" data-feed-buffer-status="never">{t('desktop.feed.buffer.never')}</span>;
   const date = formatFeedDate(view.lastSyncAt, locale);
   if (view.lastError) {
-    return <span className="text-destructive" data-feed-buffer-status="failed">{t('desktop.feed.buffer.lastFailed', { date, message: view.lastError })}</span>;
+    const message = feedBufferErrorText(t, view.lastErrorKind, view.lastError);
+    return <span className="block text-destructive" data-feed-buffer-status="failed">{t('desktop.feed.buffer.lastFailed', { date, message })}</span>;
   }
-  return <span data-feed-buffer-status="synced">{t('desktop.feed.buffer.lastSynced', { count: view.lastReceived, date })}</span>;
+  return <span className="block" data-feed-buffer-status="synced">{t('desktop.feed.buffer.lastSynced', { count: view.lastReceived, date })}</span>;
 }

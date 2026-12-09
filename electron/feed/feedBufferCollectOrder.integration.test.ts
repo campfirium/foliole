@@ -27,7 +27,7 @@ it('sends a lost confirmation again before collecting more', async () => {
 
   buffer.requestLog = [];
   expect(await syncFeedBuffer(deps())).toMatchObject({ inserted: 0, status: 'synced' });
-  expect(buffer.requestLog).toEqual(['ack:2', 'entries', 'push']);
+  expect(buffer.requestLog).toEqual(['ack:2', 'entries', 'push', 'status']);
   expect(buffer.state.pendingAckSeq).toBe(0);
   expect(buffer.acked).toBe(2);
 });
@@ -46,7 +46,7 @@ it('collects before sending the list, so a subscription just kept on this comput
 
   expect(await syncFeedBuffer(deps())).toMatchObject({ inserted: 1, received: 2, status: 'synced' });
   expect(titles(moved.id)).toEqual(['Post 1']);
-  expect(buffer.requestLog).toEqual(['entries', 'ack:2', 'push']);
+  expect(buffer.requestLog).toEqual(['entries', 'ack:2', 'push', 'status']);
   expect(buffer.pushes.at(-1)!.subscriptions).toEqual([]);
 });
 
@@ -69,7 +69,7 @@ it('keeps collecting a backlog before fetching feeds directly or checking them f
   buffer.requestLog = [];
   const results = await refreshFeedsAfterBuffer(deps(), fetcherDeps(), [busy.id]);
   expect(results).toMatchObject([{ error: null, inserted: 0, sourceId: busy.id }]);
-  expect(buffer.requestLog).toEqual(['entries', 'ack:102', 'push', 'origin']);
+  expect(buffer.requestLog).toEqual(['entries', 'ack:102', 'push', 'status', 'origin']);
   expect(buffer.state.backlog).toBe(false);
   expect(titles(busy.id)).toHaveLength(104);
   expect(listOpenFeedGaps(buffer.sqlite, '2026-12-08T00:00:00.000Z').has(busy.id)).toBe(false);
@@ -81,7 +81,7 @@ it('collects before refreshing a single subscription', async () => {
   bufferPost(other.id, 7);
   buffer.originItems = [1];
   await refreshFeedsAfterBuffer(deps(), fetcherDeps(), [busy.id]);
-  expect(buffer.requestLog).toEqual(['entries', 'ack:1', 'push', 'origin']);
+  expect(buffer.requestLog).toEqual(['entries', 'ack:1', 'push', 'status', 'origin']);
   expect(titles(other.id)).toEqual(['Post 7']);
 });
 

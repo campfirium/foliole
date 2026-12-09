@@ -56,3 +56,32 @@ export function feedGapAdviceSources(subscriptions: FeedSubscription[]) {
     .filter((subscription) => subscription.gap)
     .sort((left, right) => (right.gap!.recentCount - left.gap!.recentCount) || left.title.localeCompare(right.title));
 }
+
+/** The buffer's state as the management page reads it. */
+export interface FeedBufferHealth {
+  backlog: boolean;
+  cloudFailingSourceIds: string[];
+  enabled: boolean;
+  stalled: boolean;
+  storageFull: boolean;
+}
+
+/** Warnings shown under the buffer's last collection, most urgent first; none while it is off. */
+export function feedBufferNotices(view: FeedBufferHealth) {
+  if (!view.enabled) return [];
+  const notices: ('backlog' | 'stalled' | 'storageFull')[] = [];
+  if (view.stalled) notices.push('stalled');
+  if (view.storageFull) notices.push('storageFull');
+  if (view.backlog) notices.push('backlog');
+  return notices;
+}
+
+/**
+ * The buffer keeps failing to fetch this feed while this computer fetches it
+ * fine, so the site most likely turns Cloudflare away: offer to keep it here.
+ */
+export function feedBufferCannotFetch(subscription: FeedSubscription, view: FeedBufferHealth | null) {
+  if (!view?.enabled || subscription.localOnly) return false;
+  if (subscription.lastError !== null || subscription.lastSuccessAt === null) return false;
+  return view.cloudFailingSourceIds.includes(subscription.id);
+}

@@ -5,8 +5,11 @@ import { gunzip } from 'node:zlib';
 import type { DatabaseMigrationTarget } from '../../lib/core/database/migrationTypes.js';
 import {
   assertFeedBufferUrl,
+  type FeedBufferErrorKind,
+  type FeedBufferState,
+  type FeedBufferStatus,
   feedBufferSubscriptionList,
-  type FeedBufferState
+  parseFeedBufferStatus
 } from '../../lib/core/feed/feedBufferRules.js';
 import { ensureFeedSidecar } from '../../lib/core/feed/feedSidecarSchema.js';
 import { ingestFeedItems, listFeedSubscriptions } from '../../lib/core/feed/feedStore.js';
@@ -54,6 +57,7 @@ export interface FeedBufferSyncResult {
   /** More is waiting in the buffer than one collection takes; fetching feeds directly waits until it is in. */
   backlog: boolean;
   error: string | null;
+  errorKind: FeedBufferErrorKind | null;
   inserted: number;
   received: number;
   status: 'disabled' | 'synced' | 'failed';
@@ -73,15 +77,29 @@ interface EntriesPage {
   hasMore: boolean;
 }
 
-export class FeedBufferError extends Error {}
-
-function describeStatus(status: number) {
-  if (status === 401) return 'The buffer refused the token.';
-  if (status === 404) return 'No buffer answered at this address.';
-  return `The buffer answered HTTP ${status}.`;
+export class FeedBufferError extends Error {
+  constructor(message: string, readonly kind: FeedBufferErrorKind = 'other') {
+    super(message);
+  }
 }
 
-async function bufferRequest(deps: FeedBufferDeps, connection: FeedBufferConnection, method: string, path: string, body?: unknown) {
+/**
+ * Cloudflare itself answers 429 once the free plan's daily requests are used
+ * up and 5xx when the Worker fails or runs out of CPU time; the Worker only
+ * ever answers JSON, so a page that is not JSON came from Cloudflare too.
+ */
+function isEdgeStatus(status: number) {
+  return status === 429 || status >= 500;
+}
+
+function statusError(status: number) {
+  if (status === 401) return new FeedBufferError('The buffer refused the token.', 'refused');
+  if (status === 404) return new FeedBufferError('No buffer answered at this address.', 'missing');
+  if (isEdgeStatus(status)) return new FeedBufferError(`Cloudflare answered HTTP ${status} instead of the buffer.`, 'edge');
+  return new FeedBufferError(`The buffer answered HTTP ${status}.`);
+}
+
+async function bufferRequest(deps: Pick<FeedBufferDeps, 'fetch'>, connection: FeedBufferConnection, method: string, path: string, body?: unknown) {
   let response: Response;
   try {
     response = await deps.fetch(`${connection.url}${path}`, {
@@ -93,11 +111,31 @@ async function bufferRequest(deps: FeedBufferDeps, connection: FeedBufferConnect
       signal: AbortSignal.timeout(FEED_BUFFER_TIMEOUT_MS)
     });
   } catch {
-    throw new FeedBufferError('Could not reach the buffer.');
+    throw new FeedBufferError('Could not reach the buffer.', 'unreachable');
   }
-  let payload: unknown = null;
-  try { payload = await response.json(); } catch { /* reported by status below */ }
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch {
+    if (response.status !== 200) throw statusError(response.status);
+    throw new FeedBufferError('Cloudflare answered with a page instead of the buffer.', 'edge');
+  }
   return { payload: (payload ?? {}) as Record<string, unknown>, status: response.status };
+}
+
+/** Asks the buffer how it is doing; also proves the address and token work. */
+export async function readFeedBufferStatus(deps: Pick<FeedBufferDeps, 'fetch'>, connection: FeedBufferConnection): Promise<FeedBufferStatus> {
+  assertFeedBufferUrl(connection.url);
+  const answer = await bufferRequest(deps, connection, 'GET', '/v1/status');
+  if (answer.status !== 200) throw statusError(answer.status);
+  const status = parseFeedBufferStatus(answer.payload);
+  if (!status) throw new FeedBufferError('The buffer sent an unexpected answer.', 'unexpected');
+  return status;
+}
+
+function errorDetail(error: unknown) {
+  if (error instanceof FeedBufferError) return { kind: error.kind, message: error.message };
+  return { kind: 'other' as const, message: error instanceof Error ? error.message : String(error) };
 }
 
 /** Sends the subscription list when it changed since the last accepted push. */
@@ -112,7 +150,7 @@ async function pushSubscriptions(deps: FeedBufferDeps, connection: FeedBufferCon
     version = answer.payload.version + 1;
     answer = await bufferRequest(deps, connection, 'PUT', '/v1/subscriptions', { subscriptions, version });
   }
-  if (answer.status !== 200) throw new FeedBufferError(describeStatus(answer.status));
+  if (answer.status !== 200) throw statusError(answer.status);
   const next = { ...state, pushedFingerprint: fingerprint, pushedVersion: version };
   await deps.saveState(next);
   return next;
@@ -122,14 +160,14 @@ async function pushSubscriptions(deps: FeedBufferDeps, connection: FeedBufferCon
 async function acknowledge(deps: FeedBufferDeps, connection: FeedBufferConnection, state: FeedBufferState) {
   if (state.pendingAckSeq === 0) return state;
   const answer = await bufferRequest(deps, connection, 'POST', '/v1/ack', { upToSeq: state.pendingAckSeq });
-  if (answer.status !== 200) throw new FeedBufferError(describeStatus(answer.status));
+  if (answer.status !== 200) throw statusError(answer.status);
   const next = { ...state, pendingAckSeq: 0 };
   await deps.saveState(next);
   return next;
 }
 
 function parsePage(payload: Record<string, unknown>): EntriesPage {
-  if (!Array.isArray(payload.entries) || typeof payload.cursor !== 'number') throw new FeedBufferError('The buffer sent an unexpected answer.');
+  if (!Array.isArray(payload.entries) || typeof payload.cursor !== 'number') throw new FeedBufferError('The buffer sent an unexpected answer.', 'unexpected');
   return { cursor: payload.cursor, entries: payload.entries as BufferEntry[], hasMore: payload.hasMore === true };
 }
 
@@ -204,7 +242,7 @@ async function announceCollected(deps: FeedBufferDeps, state: FeedBufferState, i
  */
 export async function syncFeedBuffer(deps: FeedBufferDeps): Promise<FeedBufferSyncResult> {
   const connection = await deps.connection();
-  if (!connection) return { backlog: false, error: null, inserted: 0, received: 0, status: 'disabled' };
+  if (!connection) return { backlog: false, error: null, errorKind: null, inserted: 0, received: 0, status: 'disabled' };
   const now = (deps.now ?? Date.now)();
   let state = await deps.loadState(connection.url);
   let received = 0;
@@ -216,7 +254,7 @@ export async function syncFeedBuffer(deps: FeedBufferDeps): Promise<FeedBufferSy
     state = await acknowledge(deps, connection, state);
     for (let pageIndex = 0; pageIndex < FEED_BUFFER_MAX_PAGES && backlog; pageIndex += 1) {
       const answer = await bufferRequest(deps, connection, 'GET', `/v1/entries?after=${state.cursor}&limit=${FEED_BUFFER_PAGE_SIZE}`);
-      if (answer.status !== 200) throw new FeedBufferError(describeStatus(answer.status));
+      if (answer.status !== 200) throw statusError(answer.status);
       const page = parsePage(answer.payload);
       received += page.entries.length;
       inserted += await storePage(deps, page, now, insertedBySource);
@@ -235,16 +273,18 @@ export async function syncFeedBuffer(deps: FeedBufferDeps): Promise<FeedBufferSy
       await announceCollected(deps, state, insertedBySource);
       state = { ...state, fullTextSourceIds: [] };
     }
-    await deps.saveState({ ...state, lastError: null, lastReceived: received, lastSyncAt: new Date(now).toISOString() });
-    return { backlog, error: null, inserted, received, status: 'synced' };
+    // Its own runs and per-feed failures, which the computer cannot see from collecting alone.
+    state = { ...state, ...await readFeedBufferStatus(deps, connection) };
+    await deps.saveState({ ...state, lastError: null, lastErrorKind: null, lastReceived: received, lastSyncAt: new Date(now).toISOString() });
+    return { backlog, error: null, errorKind: null, inserted, received, status: 'synced' };
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const { kind, message } = errorDetail(error);
     // Posts stored before the failure get their full text once the buffer answers again and the rest is in.
     const waiting = new Set([...state.fullTextSourceIds, ...insertedBySource.keys()]);
     state = { ...state, fullTextSourceIds: [...waiting].sort() };
-    await deps.saveState({ ...state, lastError: message, lastReceived: received, lastSyncAt: new Date(now).toISOString() });
+    await deps.saveState({ ...state, lastError: message, lastErrorKind: kind, lastReceived: received, lastSyncAt: new Date(now).toISOString() });
     // A buffer that fails never holds up fetching feeds directly.
-    return { backlog: false, error: message, inserted, received, status: 'failed' };
+    return { backlog: false, error: message, errorKind: kind, inserted, received, status: 'failed' };
   }
 }
 

@@ -28,20 +28,46 @@ export interface FeedBufferSettings {
   url: string;
 }
 
+/**
+ * Why talking to the buffer failed, so the page can say it in the reader's language:
+ * - `unreachable`: no answer at all (offline, wrong host).
+ * - `refused`: the token was not accepted (401).
+ * - `missing`: nothing answered at that path (404).
+ * - `edge`: Cloudflare answered instead of the Worker (429, 5xx, or a page that is not JSON),
+ *   usually the free plan's daily limit or a Worker that failed.
+ * - `unexpected`: JSON that is not what the Worker sends.
+ * - `other`: anything else; the message says what.
+ */
+export type FeedBufferErrorKind = 'edge' | 'missing' | 'other' | 'refused' | 'unexpected' | 'unreachable';
+
+const ERROR_KINDS: FeedBufferErrorKind[] = ['edge', 'missing', 'other', 'refused', 'unexpected', 'unreachable'];
+
+/** Consecutive cloud failures after which a feed counts as one the buffer cannot fetch. */
+export const FEED_BUFFER_SOURCE_FAILURE_LIMIT = 3;
+/** The buffer runs every 5 minutes; no run for this long means it stopped. */
+export const FEED_BUFFER_STALL_MS = 2 * 60 * 60 * 1000;
+
 /** Where collecting stands; tied to the buffer address it was made with. */
 export interface FeedBufferState {
   /** The last collection stopped with more waiting in the buffer. */
   backlog: boolean;
+  /** Subscriptions the buffer failed to fetch at least FEED_BUFFER_SOURCE_FAILURE_LIMIT times in a row, as of the last status. */
+  cloudFailingSourceIds: string[];
   cursor: number;
   /** Subscriptions that got posts during an unfinished backlog; their automatic full text waits until it is all in. */
   fullTextSourceIds: string[];
   lastError: string | null;
+  lastErrorKind: FeedBufferErrorKind | null;
   lastReceived: number;
+  /** When the buffer last ran on its own schedule, as its status said; null before its first run. */
+  lastRunAt: string | null;
   lastSyncAt: string | null;
   /** Stored here but not yet confirmed to the buffer; sent first on the next collection. 0 when none. */
   pendingAckSeq: number;
   pushedFingerprint: string | null;
   pushedVersion: number;
+  /** The buffer's database is near its size limit and stores nothing new until posts are collected. */
+  storageFull: boolean;
   url: string;
 }
 
@@ -55,8 +81,9 @@ export function normalizeFeedBufferSettings(raw: unknown): FeedBufferSettings {
 
 export function emptyFeedBufferState(url: string): FeedBufferState {
   return {
-    backlog: false, cursor: 0, fullTextSourceIds: [], lastError: null, lastReceived: 0, lastSyncAt: null,
-    pendingAckSeq: 0, pushedFingerprint: null, pushedVersion: 0, url
+    backlog: false, cloudFailingSourceIds: [], cursor: 0, fullTextSourceIds: [], lastError: null, lastErrorKind: null,
+    lastReceived: 0, lastRunAt: null, lastSyncAt: null, pendingAckSeq: 0, pushedFingerprint: null, pushedVersion: 0,
+    storageFull: false, url
   };
 }
 
@@ -66,12 +93,51 @@ export function normalizeFeedBufferState(raw: unknown, url: string): FeedBufferS
   if (value.url !== url) return emptyFeedBufferState(url);
   const count = (field: unknown) => typeof field === 'number' && Number.isSafeInteger(field) && field >= 0 ? field : 0;
   const text = (field: unknown) => typeof field === 'string' ? field : null;
-  const ids = Array.isArray(value.fullTextSourceIds) ? value.fullTextSourceIds.filter((id): id is string => typeof id === 'string') : [];
+  const ids = (field: unknown) => Array.isArray(field) ? field.filter((id): id is string => typeof id === 'string') : [];
+  const kind = ERROR_KINDS.find((candidate) => candidate === value.lastErrorKind) ?? null;
   return {
-    backlog: value.backlog === true, cursor: count(value.cursor), fullTextSourceIds: ids, lastError: text(value.lastError),
-    lastReceived: count(value.lastReceived), lastSyncAt: text(value.lastSyncAt), pendingAckSeq: count(value.pendingAckSeq),
-    pushedFingerprint: text(value.pushedFingerprint), pushedVersion: count(value.pushedVersion), url
+    backlog: value.backlog === true, cloudFailingSourceIds: ids(value.cloudFailingSourceIds), cursor: count(value.cursor),
+    fullTextSourceIds: ids(value.fullTextSourceIds), lastError: text(value.lastError),
+    lastErrorKind: kind ?? (text(value.lastError) === null ? null : 'other'), lastReceived: count(value.lastReceived),
+    lastRunAt: text(value.lastRunAt), lastSyncAt: text(value.lastSyncAt), pendingAckSeq: count(value.pendingAckSeq),
+    pushedFingerprint: text(value.pushedFingerprint), pushedVersion: count(value.pushedVersion), storageFull: value.storageFull === true, url
   };
+}
+
+/** What the buffer's `/v1/status` says about its own health. */
+export interface FeedBufferStatus {
+  cloudFailingSourceIds: string[];
+  lastRunAt: string | null;
+  storageFull: boolean;
+}
+
+/** Reads `/v1/status`; null when the answer is not the Worker's. */
+export function parseFeedBufferStatus(payload: unknown): FeedBufferStatus | null {
+  if (!payload || typeof payload !== 'object') return null;
+  const value = payload as Record<string, unknown>;
+  if (typeof value.protocol !== 'number') return null;
+  const failures = Array.isArray(value.sourceFailures) ? value.sourceFailures : [];
+  const cloudFailingSourceIds = failures
+    .filter((row): row is { failures: number; id: string } => !!row && typeof row === 'object'
+      && typeof (row as { id?: unknown }).id === 'string' && typeof (row as { failures?: unknown }).failures === 'number')
+    .filter((row) => row.failures >= FEED_BUFFER_SOURCE_FAILURE_LIMIT)
+    .map((row) => row.id)
+    .sort();
+  return {
+    cloudFailingSourceIds,
+    lastRunAt: typeof value.lastRunAt === 'string' ? value.lastRunAt : null,
+    storageFull: value.storageFull === true
+  };
+}
+
+/**
+ * The buffer stopped running: its last scheduled run is over two hours old.
+ * One that has not run yet (just set up) does not count.
+ */
+export function isFeedBufferStalled(lastRunAt: string | null, now: number) {
+  if (!lastRunAt) return false;
+  const ranAt = Date.parse(lastRunAt);
+  return Number.isFinite(ranAt) && now - ranAt > FEED_BUFFER_STALL_MS;
 }
 
 /**

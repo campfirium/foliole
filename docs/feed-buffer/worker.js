@@ -531,12 +531,15 @@ async function acknowledge(request, db) {
 async function getStatus(db) {
   const sources = await db.prepare('SELECT COUNT(*) AS count, SUM(last_error IS NOT NULL) AS failing FROM sources').first();
   const entries = await db.prepare('SELECT COUNT(*) AS count, MAX(seq) AS latest FROM entries WHERE expired = 0').first();
+  // Consecutive failures per source, so the computer can mark feeds the buffer cannot reach.
+  const failing = await db.prepare('SELECT id, failures FROM sources WHERE failures > 0 ORDER BY id').all();
   return json({
     entries: entries?.count ?? 0,
     failingSources: sources?.failing ?? 0,
     lastRunAt: await readMeta(db, 'last_run_at'),
     latestSeq: entries?.latest ?? 0,
     protocol: PROTOCOL_VERSION,
+    sourceFailures: (failing.results ?? []).map((row) => ({ failures: row.failures, id: row.id })),
     sources: sources?.count ?? 0,
     storageFull: (await readMeta(db, 'storage_full')) === '1',
     subscriptionsVersion: Number(await readMeta(db, 'subscriptions_version') ?? '0')

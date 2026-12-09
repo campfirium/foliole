@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { FeedRemoteSource } from '../../../../lib/core/feed/feedRemoteSources';
 import { FEED_REFRESH_INTERVAL_CHOICES, type FeedFetchSettings } from '../../../../lib/core/feed/feedSchedule';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
+import type { FeedBufferSettingsView } from '../../../../lib/platform/nativeFeedContract';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
 import {
@@ -26,7 +27,7 @@ import { errorMessage } from './feedArticleActions';
 import { formatFeedDate } from './FeedArticleReader';
 import { FeedBufferSection, useFeedBuffer } from './FeedBufferSection';
 import { FeedGapAdvice, FeedGapNote } from './FeedGapNote';
-import { feedSubscriptionStatus, formatFeedInterval } from './feedManagementModel';
+import { feedBufferCannotFetch, feedSubscriptionStatus, formatFeedInterval } from './feedManagementModel';
 import { FeedOpmlSection } from './FeedOpmlSection';
 import { patchSubscription, useFeedSubscriptionActions } from './feedSubscriptionActions';
 import { feedFetcherLabel } from './FeedSubscriptionColumn';
@@ -65,7 +66,7 @@ export function FeedSettingsSection(props: { onOpenAppearance?: () => void } = {
           {subscriptions.length === 0 ? (
             <p className="px-settings-panel-x text-ui-md text-foreground/64">{t('desktop.feed.noSubscriptions')}</p>
           ) : subscriptions.map((subscription) => (
-            <FeedSubscriptionRow bufferEnabled={bufferEnabled} defaultInterval={settings.value?.intervalMinutes ?? null} key={subscription.id} subscription={subscription} />
+            <FeedSubscriptionRow bufferView={buffer.view} defaultInterval={settings.value?.intervalMinutes ?? null} key={subscription.id} subscription={subscription} />
           ))}
         </SettingsSection>
         {remoteSources.length > 0 ? (
@@ -165,9 +166,10 @@ function FeedFetchSettingsSection({ onChange, value }: { onChange: (next: FeedFe
 }
 
 /** Address, fetch status and the notes that only some subscriptions carry. */
-function FeedSubscriptionDescription({ bufferEnabled, subscription }: { bufferEnabled: boolean; subscription: FeedSubscription }) {
+export function FeedSubscriptionDescription({ bufferView, subscription }: { bufferView: FeedBufferSettingsView | null; subscription: FeedSubscription }) {
   const { locale, t } = useLocalization();
   const status = feedSubscriptionStatus(subscription);
+  const bufferEnabled = bufferView?.enabled === true;
   return (
     <>
       <span className="block truncate">{[subscription.groupName, subscription.feedUrl].filter(Boolean).join(' · ')}</span>
@@ -179,6 +181,7 @@ function FeedSubscriptionDescription({ bufferEnabled, subscription }: { bufferEn
       {bufferEnabled && subscription.localOnly ? (
         <span className="block" data-feed-status="local-only">{t('desktop.feed.buffer.localOnlyStatus')}</span>
       ) : null}
+      {feedBufferCannotFetch(subscription, bufferView) ? <FeedBufferCannotFetchNote subscription={subscription} /> : null}
       {subscription.autoFullTextPaused ? (
         <span className="block text-destructive" data-feed-status="full-text-paused">{t('desktop.feed.fullText.paused')}</span>
       ) : null}
@@ -187,14 +190,30 @@ function FeedSubscriptionDescription({ bufferEnabled, subscription }: { bufferEn
   );
 }
 
-function FeedSubscriptionRow({ bufferEnabled, defaultInterval, subscription }: { bufferEnabled: boolean; defaultInterval: number | null; subscription: FeedSubscription }) {
+/** The buffer keeps failing on a feed this computer fetches fine, with the one-click way to keep it here. */
+function FeedBufferCannotFetchNote({ subscription }: { subscription: FeedSubscription }) {
+  const { t } = useLocalization();
+  const keepHere = () => patchSubscription(subscription.id, { localOnly: true })
+    .catch((error: unknown) => showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) })));
+  return (
+    <span className="block text-destructive" data-feed-status="buffer-cannot-fetch">
+      {t('desktop.feed.buffer.cannotFetch')}
+      {' '}
+      <button className="underline underline-offset-2 hover:text-foreground" onClick={() => void keepHere()} type="button">
+        {t('desktop.feed.buffer.cannotFetchAction')}
+      </button>
+    </span>
+  );
+}
+
+function FeedSubscriptionRow({ bufferView, defaultInterval, subscription }: { bufferView: FeedBufferSettingsView | null; defaultInterval: number | null; subscription: FeedSubscription }) {
   const { t } = useLocalization();
   const { fail, moveToGroup, rename, retry, unsubscribe } = useFeedSubscriptionActions(subscription);
   return (
     <SettingsRow
       controlLayout="inline"
       data-feed-subscription={subscription.id}
-      description={<FeedSubscriptionDescription bufferEnabled={bufferEnabled} subscription={subscription} />}
+      description={<FeedSubscriptionDescription bufferView={bufferView} subscription={subscription} />}
       title={subscription.title}
     >
       <div className="flex shrink-0 items-center gap-1">

@@ -132,7 +132,7 @@ export function handleFeedManagementCommand(command: string, args: Record<string
     case NATIVE_COMMANDS.loadFeedBufferSettings:
       return loadFeedBufferSettingsView();
     case NATIVE_COMMANDS.saveFeedBufferSettings:
-      return saveFeedBufferSettings(parseBufferSettings(args));
+      return saveFeedBufferSettings(parseBufferSettings(args), createFeedFetcherDeps().fetch);
     case NATIVE_COMMANDS.syncFeedBuffer:
       return syncFeedBufferNow();
     case NATIVE_COMMANDS.requestFeedHandoff:

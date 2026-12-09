@@ -39,6 +39,8 @@ function freshBuffer() {
     entries: [] as StoredEntry[],
     entryRequests: [] as string[],
     failAcks: 0,
+    /** Answers Cloudflare gives instead of the Worker, by path (e.g. `/v1/entries`): a status and a raw body. */
+    edge: new Map<string, { body: string; status: number }>(),
     originItems: [] as number[],
     /** The buffer may end a page early (it stops near 4 MB); tests shrink pages to build a backlog. */
     pageCap: Number.POSITIVE_INFINITY,
@@ -48,6 +50,8 @@ function freshBuffer() {
     root: '',
     sqlite: null as unknown as import('better-sqlite3').Database,
     state: emptyFeedBufferState('') as FeedBufferState,
+    /** What `/v1/status` reports. */
+    status: { lastRunAt: '2026-12-07T23:55:00.000Z' as string | null, sourceFailures: [] as { failures: number; id: string }[], storageFull: false },
     /** Posts stored here when each acknowledgement arrived. */
     storedAtAck: [] as number[],
     unreadable: [] as { kind: string; seq: number; sourceId: string }[]
@@ -78,6 +82,12 @@ function respond(response: http.ServerResponse, status: number, body: unknown) {
 function handleBuffer(request: http.IncomingMessage, response: http.ServerResponse, body: string) {
   if (request.headers.authorization !== `Bearer ${BUFFER_TOKEN}`) return respond(response, 401, { error: 'unauthorized' });
   const url = new URL(request.url ?? '/', buffer.base);
+  const edge = buffer.edge.get(url.pathname);
+  if (edge) return response.writeHead(edge.status, { 'content-type': 'text/html' }).end(edge.body);
+  if (url.pathname === '/v1/status' && request.method === 'GET') {
+    buffer.requestLog.push('status');
+    return respond(response, 200, { failingSources: buffer.status.sourceFailures.length, protocol: 2, ...buffer.status });
+  }
   if (url.pathname === '/v1/subscriptions' && request.method === 'PUT') {
     const push = JSON.parse(body) as (typeof buffer.pushes)[number];
     if (push.version <= buffer.bufferVersion) return respond(response, 409, { error: 'stale_version', version: buffer.bufferVersion });

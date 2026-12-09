@@ -1,3 +1,4 @@
+import type { FeedBufferErrorKind } from '../core/feed/feedBufferRules.js';
 import type { FeedLibrarySaveResult } from '../core/feed/feedLibrarySave.js';
 import type { FeedRemoteSource } from '../core/feed/feedRemoteSources.js';
 import type { FeedFetchSettings } from '../core/feed/feedSchedule.js';
@@ -47,12 +48,29 @@ export interface FeedImportSummary {
 
 /** The cloud buffer as the management page sees it; the token stays in the main process. */
 export interface FeedBufferSettingsView {
+  /** The last collection stopped with posts still waiting in the buffer; the next round goes on collecting. */
+  backlog: boolean;
+  /** Subscriptions the buffer keeps failing to fetch. */
+  cloudFailingSourceIds: string[];
   enabled: boolean;
   hasToken: boolean;
   lastError: string | null;
+  lastErrorKind: FeedBufferErrorKind | null;
   lastReceived: number;
+  /** The buffer's own last scheduled run, as of the last time this computer asked. */
+  lastRunAt: string | null;
   lastSyncAt: string | null;
+  /** On, and its last scheduled run is over two hours old. */
+  stalled: boolean;
+  /** The buffer's database is near full and stores nothing new until this computer collects. */
+  storageFull: boolean;
   url: string;
+}
+
+/** Saving with the buffer on checks it answers first; a failed check saves nothing. */
+export interface FeedBufferSaveResult {
+  failure: { kind: FeedBufferErrorKind; message: string } | null;
+  view: FeedBufferSettingsView;
 }
 
 /** `token` replaces the stored one when given and not empty. */
@@ -64,6 +82,7 @@ export interface FeedBufferSettingsInput {
 
 export interface FeedBufferSyncSummary {
   error: string | null;
+  errorKind: FeedBufferErrorKind | null;
   inserted: number;
   received: number;
   status: 'disabled' | 'failed' | 'synced';
@@ -112,7 +131,7 @@ export interface NativeFeedCommandMap {
   [NATIVE_COMMANDS.loadFeedFetchSettings]: { args: undefined; result: FeedFetchSettings };
   [NATIVE_COMMANDS.saveFeedFetchSettings]: { args: FeedFetchSettings; result: FeedFetchSettings };
   [NATIVE_COMMANDS.loadFeedBufferSettings]: { args: undefined; result: FeedBufferSettingsView };
-  [NATIVE_COMMANDS.saveFeedBufferSettings]: { args: FeedBufferSettingsInput; result: FeedBufferSettingsView };
+  [NATIVE_COMMANDS.saveFeedBufferSettings]: { args: FeedBufferSettingsInput; result: FeedBufferSaveResult };
   /** Sends the subscription list and collects what the cloud buffer stored. */
   [NATIVE_COMMANDS.syncFeedBuffer]: { args: undefined; result: FeedBufferSyncSummary };
 }
