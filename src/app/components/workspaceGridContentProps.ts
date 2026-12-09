@@ -21,6 +21,7 @@ export function selectWorkspaceGridColumnProps({
   documentNodeId,
   documentSurfaceProps,
   externalOutlineDocument,
+  isFeedOpen = false,
   listNodesById,
   outlineActivePosition,
   onSelectNode,
@@ -31,6 +32,8 @@ export function selectWorkspaceGridColumnProps({
   documentNodeId: string | null;
   documentSurfaceProps: WorkspaceDocumentSurfaceProps;
   externalOutlineDocument: WorkspaceRightSidebarProps['outlineDocument'];
+  /** Feed is open: the hidden library Topic is not the material the right sidebar works on. */
+  isFeedOpen?: boolean;
   listNodesById: WorkspaceListNodesById;
   outlineActivePosition: number;
   onSelectNode: WorkspaceLayoutProps['navigation']['onSelectNode'];
@@ -49,6 +52,7 @@ export function selectWorkspaceGridColumnProps({
       activeRightPanelId,
       documentNodeId,
       externalOutlineDocument,
+      isFeedOpen,
       outlineActivePosition,
       onSelectNode,
       props
@@ -144,6 +148,7 @@ function selectWorkspaceRightSidebarProps({
   activeRightPanelId,
   documentNodeId,
   externalOutlineDocument,
+  isFeedOpen,
   outlineActivePosition,
   onSelectNode,
   props
@@ -151,6 +156,7 @@ function selectWorkspaceRightSidebarProps({
   activeRightPanelId: WorkspaceRightPanelId;
   documentNodeId: string | null;
   externalOutlineDocument: WorkspaceRightSidebarProps['outlineDocument'];
+  isFeedOpen: boolean | undefined;
   outlineActivePosition: number;
   onSelectNode: WorkspaceLayoutProps['navigation']['onSelectNode'];
   props: WorkspaceGridContentProjectionSource;
@@ -158,7 +164,7 @@ function selectWorkspaceRightSidebarProps({
   return {
     activePanelId: activeRightPanelId,
     activeNodeId: documentNodeId,
-    assistantActiveNodeId: props.externalLibrary.isExternalViewOpen
+    assistantActiveNodeId: isFeedOpen || props.externalLibrary.isExternalViewOpen
       ? null
       : resolveAssistantMainPanelNodeId({ documentNodeId, props }),
     outlineActivePosition,

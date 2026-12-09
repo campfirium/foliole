@@ -183,6 +183,7 @@ export function buildLayoutProps(args: BuildLayoutPropsArgs): WorkspaceLayoutPro
     onToggleImmersiveMode: args.onToggleImmersiveMode,
     onToggleRightSidebarVisibility: args.onToggleRightSidebarVisibility,
     onSetListWidth: args.onSetListWidth,
+    onSetRightSidebarWidth: args.onSetRightSidebarWidth,
     onOpenImportManagement: args.onOpenImportManagement,
     onCloseImportManagement: args.onCloseImportManagement,
     onRunImportFile: args.onRunImportFile,

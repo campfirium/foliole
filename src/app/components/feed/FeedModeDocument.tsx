@@ -34,6 +34,7 @@ export interface FeedModeDocumentProps {
   onOpenOriginal: () => void;
   onSave: () => void;
   onSelect: (itemId: string) => void;
+  onToggleIgnored: () => void;
   onToggleRead: () => void;
 }
 
@@ -66,12 +67,14 @@ function FeedDocumentMoreMenu({
   item,
   onFetchFullText,
   onOpenOriginal,
+  onToggleIgnored,
   onToggleRead
 }: {
   fetching: boolean;
   item: FeedItemWithLibraryMatch;
   onFetchFullText: () => void;
   onOpenOriginal: () => void;
+  onToggleIgnored: () => void;
   onToggleRead: () => void;
 }) {
   const { t } = useLocalization();
@@ -91,6 +94,7 @@ function FeedDocumentMoreMenu({
         ) : null}
         {item.url ? <AppDropdownMenuSeparator /> : null}
         <AppDropdownMenuItem onSelect={onToggleRead}>{item.isRead ? t('desktop.feed.markUnread') : t('desktop.feed.markRead')}</AppDropdownMenuItem>
+        <AppDropdownMenuItem data-testid="feed-ignore-toggle" onSelect={onToggleIgnored}>{item.isIgnored ? t('desktop.feed.unignore') : t('desktop.feed.ignore')}</AppDropdownMenuItem>
       </AppDropdownMenuContent>
     </AppDropdownMenu>
   );
@@ -143,6 +147,7 @@ function FeedDocumentHeader(props: FeedModeDocumentProps) {
               item={item}
               onFetchFullText={() => void fetchFullText(item)}
               onOpenOriginal={props.onOpenOriginal}
+              onToggleIgnored={props.onToggleIgnored}
               onToggleRead={props.onToggleRead}
             />
           </ToolbarActionGroup>

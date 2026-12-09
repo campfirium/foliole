@@ -65,7 +65,7 @@ export const LAYOUT_CHROME_KEYS = defineLayoutKeys<Omit<WorkspaceLayoutChromePro
   'onSplitterPointerDown', 'onRightSidebarSplitterKeyDown', 'onRightSidebarSplitterPointerDown',
   'onEnterImmersiveEdit', 'onEnterImmersiveMode', 'onExitImmersiveMode', 'onToggleImmersiveMode',
   'onToggleListVisibility', 'onToggleBothSidebarVisibility', 'onToggleRightSidebarVisibility',
-  'onSetListWidth'
+  'onSetListWidth', 'onSetRightSidebarWidth'
 ] as const);
 
 export const IMPORT_KEYS = defineLayoutKeys<WorkspaceLayoutImportProps>()([

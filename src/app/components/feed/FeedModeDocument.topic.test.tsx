@@ -49,7 +49,7 @@ function renderDocument(feedItem: FeedItemWithLibraryMatch) {
   return renderWithLocalization(
     <AppearanceSettingsProvider>
       <FeedModeDocument item={feedItem} onEditorReady={vi.fn()} onOpenNode={vi.fn()}
-        onOpenOriginal={vi.fn()} onSave={vi.fn()} onSelect={vi.fn()} onToggleRead={vi.fn()} />
+        onOpenOriginal={vi.fn()} onSave={vi.fn()} onSelect={vi.fn()} onToggleIgnored={vi.fn()} onToggleRead={vi.fn()} />
     </AppearanceSettingsProvider>
   );
 }

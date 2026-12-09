@@ -82,17 +82,32 @@ export function saveDualListWidthPreference(value: number) {
   writeNumberPreference(APP_SETTINGS_STORAGE_KEYS.dualListWidth, value);
 }
 
-/** Feed keeps its own column widths and right sidebar state, apart from the library's. */
-export function loadFeedLayoutPreference(fallback: { listWidth: number }) {
+export type FeedRightPanelPreference = 'outline' | 'assistant';
+
+/** Feed keeps its own column widths, collapse states and right sidebar panel, apart from the library's. */
+export function loadFeedLayoutPreference(fallback: { listWidth: number; rightSidebarWidth: number }) {
+  const panel = getWhitelistedLocalStorageItem(APP_SETTINGS_STORAGE_KEYS.feedRightPanel);
   return {
+    listCollapsed: readBooleanPreference(APP_SETTINGS_STORAGE_KEYS.feedListCollapsed, false),
     listWidth: readNumberPreference(APP_SETTINGS_STORAGE_KEYS.feedListWidth, fallback.listWidth),
-    rightSidebarCollapsed: readBooleanPreference(APP_SETTINGS_STORAGE_KEYS.feedRightSidebarCollapsed, true)
+    rightPanel: (panel === 'assistant' ? 'assistant' : 'outline') as FeedRightPanelPreference,
+    rightSidebarCollapsed: readBooleanPreference(APP_SETTINGS_STORAGE_KEYS.feedRightSidebarCollapsed, true),
+    rightSidebarWidth: clampRightSidebarWidth(readNumberPreference(APP_SETTINGS_STORAGE_KEYS.feedRightSidebarWidth, fallback.rightSidebarWidth))
   };
 }
 
-export function saveFeedLayoutPreference(value: { listWidth: number; rightSidebarCollapsed: boolean }) {
+export function saveFeedLayoutPreference(value: {
+  listCollapsed: boolean;
+  listWidth: number;
+  rightPanel: FeedRightPanelPreference;
+  rightSidebarCollapsed: boolean;
+  rightSidebarWidth: number;
+}) {
+  writeBooleanPreference(APP_SETTINGS_STORAGE_KEYS.feedListCollapsed, value.listCollapsed);
   writeNumberPreference(APP_SETTINGS_STORAGE_KEYS.feedListWidth, value.listWidth);
+  setWhitelistedLocalStorageItem(APP_SETTINGS_STORAGE_KEYS.feedRightPanel, value.rightPanel);
   writeBooleanPreference(APP_SETTINGS_STORAGE_KEYS.feedRightSidebarCollapsed, value.rightSidebarCollapsed);
+  writeNumberPreference(APP_SETTINGS_STORAGE_KEYS.feedRightSidebarWidth, clampRightSidebarWidth(value.rightSidebarWidth));
 }
 
 export function loadFeedDualListWidthPreference(fallback: number) {

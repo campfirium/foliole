@@ -82,6 +82,7 @@ export function WorkspaceGridContent({
           documentSurfaceProps,
           listNodesById,
           externalOutlineDocument: feedOutlineDocument ?? externalPreviewController.outlineDocument,
+          isFeedOpen: Boolean(feedOutlineDocument),
           outlineActivePosition,
           onSelectNode,
           onFocusTopicEditor: focusRoundTrip.focusEditor,

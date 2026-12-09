@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import type { WorkspaceGridContentProjectionSource } from './workspaceGridContentProps';
 import {
   resolveAssistantMainPanelNodeId,
+  selectWorkspaceGridColumnProps,
   selectStudySessionCompleteSummaryProps
 } from './workspaceGridContentProps';
 import type { WorkspaceLayoutProps } from './workspaceLayoutGroupedProps';
@@ -61,4 +62,18 @@ it('uses the document node as the assistant context outside virtual views', () =
       } as WorkspaceLayoutProps['virtualView']
     }
   })).toBe('topic-1');
+});
+
+it('gives the right sidebar no assistant material while Feed is open', () => {
+  const props = {
+    document: {}, externalLibrary: { isExternalViewOpen: false }, layoutChrome: {}, navigation: {}, nodeList: {},
+    review: {}, settings: {}, trash: {}, virtualView: { activeVirtualNodeId: null, isVirtualViewOpen: false }
+  } as unknown as WorkspaceGridContentProjectionSource;
+  const base = {
+    activeRightPanelId: 'assistant' as const, documentNodeId: 'hidden-topic', documentSurfaceProps: {} as never,
+    externalOutlineDocument: undefined, listNodesById: {}, onFocusTopicEditor: () => false, onSelectNode: () => undefined,
+    outlineActivePosition: 0, props
+  };
+  expect(selectWorkspaceGridColumnProps(base).rightSidebarProps.assistantActiveNodeId).toBe('hidden-topic');
+  expect(selectWorkspaceGridColumnProps({ ...base, isFeedOpen: true }).rightSidebarProps.assistantActiveNodeId).toBeNull();
 });

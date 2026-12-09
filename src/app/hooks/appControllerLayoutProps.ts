@@ -153,6 +153,10 @@ export function buildAppControllerLayoutProps(args: BuildControllerLayoutPropsAr
   });
 }
 
+function createWidthSetters(args: BuildControllerLayoutPropsArgs) {
+  return { onSetListWidth: args.ws.setListWidth, onSetRightSidebarWidth: args.ws.setRightSidebarWidth };
+}
+
 function createLayoutHandlerArgs(
   args: BuildControllerLayoutPropsArgs,
   onSelectNode: SelectNodeHandler
@@ -205,7 +209,7 @@ function createLayoutHandlerArgs(
     onToggleBothSidebarVisibility: createToggleBothSidebarVisibility(args),
     onToggleImmersiveMode: () => args.runtime.setIsImmersiveMode((current) => !current),
     onToggleRightSidebarVisibility: createToggleRightSidebarVisibility(args),
-    onSetListWidth: args.ws.setListWidth,
+    ...createWidthSetters(args),
     updateGrade: (grade: ReviewGrade) => args.ws.gradeReviewCard(grade, getDemoRuntimeNowIso()),
     readReviewTopic: (_now?: string, options?: ReadReviewTopicOptions) => args.ws.readReviewTopic(getDemoRuntimeNowIso(), options),
     postponeReviewTopic: () => args.ws.postponeReviewTopic(getDemoRuntimeNowIso()),

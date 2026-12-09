@@ -139,6 +139,7 @@ export type WorkspaceLayoutChromeProps = Pick<WorkspaceLayoutFieldTypes,
   | 'onToggleBothSidebarVisibility'
   | 'onToggleRightSidebarVisibility'
   | 'onSetListWidth'
+  | 'onSetRightSidebarWidth'
 > & { compactSidebars?: CompactWorkspaceSidebars };
 
 export type WorkspaceLayoutImportProps = Pick<WorkspaceLayoutFieldTypes,

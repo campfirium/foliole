@@ -178,7 +178,7 @@ it('renders unread contrast cleanly in the compact post list', () => {
   expect(onSelect).toHaveBeenCalledWith('item-2');
 });
 
-it('omits reading time, deduplicates identical author/site, and shows pure icon actions in the reader header', () => {
+it('omits reading time, deduplicates identical author/site, and shows pure icon actions in the reader header', async () => {
   const fullItem: FeedItemWithLibraryMatch = {
     ...makeItem({ author: 'Simon Willison', siteName: 'Simon Willison', wordCount: 1000 }),
     content: 'Body text.',
@@ -191,6 +191,7 @@ it('omits reading time, deduplicates identical author/site, and shows pure icon 
   expect(meta.match(/Simon Willison/g)).toHaveLength(1);
 
   const onToggleRead = vi.fn();
+  const onToggleIgnored = vi.fn();
   const onSave = vi.fn();
   renderWithLocalization(
     <AppearanceSettingsProvider>
@@ -201,6 +202,7 @@ it('omits reading time, deduplicates identical author/site, and shows pure icon 
         onOpenOriginal={vi.fn()}
         onSave={onSave}
         onSelect={vi.fn()}
+        onToggleIgnored={onToggleIgnored}
         onToggleRead={onToggleRead}
       />
     </AppearanceSettingsProvider>
@@ -209,6 +211,9 @@ it('omits reading time, deduplicates identical author/site, and shows pure icon 
   fireEvent.click(screen.getByTestId('feed-read-toggle'));
   expect(onToggleRead).toHaveBeenCalledTimes(1);
   expect(screen.queryByRole('button', { name: 'Ignore' })).toBeNull();
+  fireEvent.pointerDown(screen.getByRole('button', { name: /More actions/ }), { button: 0, ctrlKey: false });
+  fireEvent.click(await screen.findByTestId('feed-ignore-toggle'));
+  expect(onToggleIgnored).toHaveBeenCalledTimes(1);
   expect(screen.getByTestId('mock-markdown-editor').textContent).toContain('# Local-first storage');
 });
 

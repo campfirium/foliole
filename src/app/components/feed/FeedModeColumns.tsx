@@ -106,6 +106,7 @@ export function FeedDocumentColumn({ feed }: { feed: FeedModeValue }) {
           onOpenOriginal={() => commands.openOriginal(current)}
           onSave={() => void commands.save(current)}
           onSelect={model.select}
+          onToggleIgnored={() => void commands.setFlag('ignored', current.id, !current.isIgnored)}
           onToggleRead={() => void commands.setFlag('read', current.id, !current.isRead)}
         />
       ) : (

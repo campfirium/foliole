@@ -17,13 +17,30 @@ interface FeedLayoutChrome {
   isRightSidebarCollapsed: boolean;
   listWidth: number;
   onSetListWidth: (width: number) => void;
+  onSetRightSidebarWidth: (width: number) => void;
+  onToggleListVisibility: () => void;
   onToggleRightSidebarVisibility: () => void;
+  rightSidebarWidth: number;
   setActiveRightPanelId: (panelId: WorkspaceRightPanelId) => void;
 }
 
+/** Puts `target` on the workspace, one field at a time and only where it differs from `from`. */
+function applyLayout(
+  chrome: FeedLayoutChrome,
+  from: Pick<FeedLayoutChrome, 'activeRightPanelId' | 'isListCollapsed' | 'isRightSidebarCollapsed' | 'listWidth' | 'rightSidebarWidth'>,
+  target: Pick<FeedLayoutChrome, 'activeRightPanelId' | 'isListCollapsed' | 'isRightSidebarCollapsed' | 'listWidth' | 'rightSidebarWidth'>
+) {
+  if (target.listWidth !== from.listWidth) chrome.onSetListWidth(target.listWidth);
+  if (target.rightSidebarWidth !== from.rightSidebarWidth) chrome.onSetRightSidebarWidth(target.rightSidebarWidth);
+  if (target.isListCollapsed !== from.isListCollapsed) chrome.onToggleListVisibility();
+  if (target.isRightSidebarCollapsed !== from.isRightSidebarCollapsed) chrome.onToggleRightSidebarVisibility();
+  if (target.activeRightPanelId !== from.activeRightPanelId) chrome.setActiveRightPanelId(target.activeRightPanelId);
+}
+
 /**
- * While Feed is open the list column and the right sidebar follow Feed's own remembered layout
- * (sidebar collapsed until opened there); leaving Feed stores it and puts the library's back.
+ * While Feed is open the workspace follows Feed's own remembered layout: list and right sidebar
+ * widths, both collapse states and the right sidebar panel (the sidebar starts collapsed).
+ * Leaving Feed stores that layout and puts the library's back.
  */
 export function useFeedWorkspaceLayout(chrome: FeedLayoutChrome) {
   const open = Boolean(useFeedMode());
@@ -32,16 +49,24 @@ export function useFeedWorkspaceLayout(chrome: FeedLayoutChrome) {
   useEffect(() => {
     if (!open) return undefined;
     const library = chromeRef.current;
-    const feed = loadFeedLayoutPreference({ listWidth: library.listWidth });
-    if (!library.isListCollapsed && feed.listWidth !== library.listWidth) library.onSetListWidth(feed.listWidth);
-    if (feed.rightSidebarCollapsed !== library.isRightSidebarCollapsed) library.onToggleRightSidebarVisibility();
-    if (!FEED_RIGHT_PANEL_IDS.includes(library.activeRightPanelId)) library.setActiveRightPanelId('outline');
+    const feed = loadFeedLayoutPreference({ listWidth: library.listWidth, rightSidebarWidth: library.rightSidebarWidth });
+    applyLayout(library, library, {
+      activeRightPanelId: feed.rightPanel,
+      isListCollapsed: feed.listCollapsed,
+      isRightSidebarCollapsed: feed.rightSidebarCollapsed,
+      listWidth: feed.listWidth,
+      rightSidebarWidth: feed.rightSidebarWidth
+    });
     return () => {
       const current = chromeRef.current;
-      saveFeedLayoutPreference({ listWidth: current.listWidth, rightSidebarCollapsed: current.isRightSidebarCollapsed });
-      if (!current.isListCollapsed && current.listWidth !== library.listWidth) current.onSetListWidth(library.listWidth);
-      if (current.isRightSidebarCollapsed !== library.isRightSidebarCollapsed) current.onToggleRightSidebarVisibility();
-      if (current.activeRightPanelId !== library.activeRightPanelId) current.setActiveRightPanelId(library.activeRightPanelId);
+      saveFeedLayoutPreference({
+        listCollapsed: current.isListCollapsed,
+        listWidth: current.listWidth,
+        rightPanel: current.activeRightPanelId === 'assistant' ? 'assistant' : 'outline',
+        rightSidebarCollapsed: current.isRightSidebarCollapsed,
+        rightSidebarWidth: current.rightSidebarWidth
+      });
+      applyLayout(current, current, library);
     };
   }, [open]);
 }

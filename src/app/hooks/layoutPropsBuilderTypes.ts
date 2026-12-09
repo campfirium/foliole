@@ -157,6 +157,7 @@ export interface BuildLayoutPropsArgs {
   onToggleImmersiveMode: () => void;
   onToggleRightSidebarVisibility: () => void;
   onSetListWidth: (width: number) => void;
+  onSetRightSidebarWidth: (width: number) => void;
   onRunImportFile: WorkspaceLayoutImportProps['onRunImportFile'];
   onRunImportFolder: WorkspaceLayoutImportProps['onRunImportFolder'];
   onStartClipboardImport: WorkspaceLayoutImportProps['onStartClipboardImport'];
