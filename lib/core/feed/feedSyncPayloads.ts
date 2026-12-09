@@ -32,7 +32,7 @@ export const FEED_SYNC_ROW_SOURCES: Readonly<Record<FeedSyncObjectType, { table:
 export const FEED_SYNC_PAYLOAD_SQL: Readonly<Record<FeedSyncObjectType, string>> = {
   feed_source: `SELECT json_object('id', id, 'title', title, 'site_url', site_url, 'group_name', group_name,
     'url_fingerprint', url_fingerprint, 'fetcher_device_key', fetcher_device_key,
-    'fetcher_device_name', fetcher_device_name) AS payload_json FROM feed.feed_sources WHERE id = ?`,
+    'fetcher_device_name', fetcher_device_name, 'icon', icon_data) AS payload_json FROM feed.feed_sources WHERE id = ?`,
   feed_item: `SELECT json_patch(json_object('id', id, 'source_id', source_id, 'url', url, 'title', title, 'author', author,
     'site_name', site_name, 'published_at', published_at, 'summary', summary, 'image_url', image_url,
     'content_kind', content_kind, 'word_count', word_count, 'fetched_at', fetched_at, 'updated_at', updated_at,

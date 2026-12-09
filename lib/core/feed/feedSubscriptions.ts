@@ -1,6 +1,7 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 
 import { isFeedUrlLocalOnlyByDefault, isPrivateNetworkFeedUrl } from './feedBufferRules.js';
+import { listFeedIcons } from './feedIcon.js';
 import { type FeedGapNotice, listOpenFeedGaps, removeFeedGaps } from './feedGaps.js';
 import { FEED_FETCH_SETTINGS_KEY, normalizeFeedFetchSettings } from './feedSchedule.js';
 import { recordFeedSyncChange, recordFeedSyncChanges } from './feedSyncLocalState.js';
@@ -40,6 +41,8 @@ export interface FeedSubscription {
   createdAt: string;
   /** The newest gap between fetches not yet filled or dismissed; only the subscription list carries it. */
   gap?: FeedGapNotice | null;
+  /** The site's small icon as a data: URI, once its fetcher found one. */
+  iconData?: string | null;
 }
 
 interface SubscriptionRow {
@@ -100,8 +103,9 @@ function toSubscription(row: SubscriptionRow, allowPrivateNetwork: boolean): Fee
 export function listFeedSubscriptions(sqlite: DatabaseMigrationTarget) {
   const gaps = listOpenFeedGaps(sqlite);
   const allow = readFeedAllowPrivateNetwork(sqlite);
+  const icons = listFeedIcons(sqlite);
   return (sqlite.prepare('SELECT * FROM main.feed_subscriptions ORDER BY created_at, id').all() as SubscriptionRow[])
-    .map((row) => ({ ...toSubscription(row, allow), gap: gaps.get(row.id) ?? null }));
+    .map((row) => ({ ...toSubscription(row, allow), gap: gaps.get(row.id) ?? null, iconData: icons.get(row.id) ?? null }));
 }
 
 export function getFeedSubscription(sqlite: DatabaseMigrationTarget, id: string) {

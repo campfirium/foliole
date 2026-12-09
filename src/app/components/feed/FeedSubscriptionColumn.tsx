@@ -8,8 +8,8 @@ import { getNodeListRowSpacing } from '../../../features/nodes/components/nodeLi
 import { getNodeListScrollContainerClassName } from '../../../features/nodes/components/nodeListTreeContentLayout';
 import { NodeTreeRow } from '../../../features/nodes/components/NodeTreeRow';
 import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
+import { FeedSourceAvatar } from '../../../shared/ui/feed/FeedSourceAvatar';
 
-import { FeedSourceAvatar } from './FeedSourceAvatar';
 import { feedGapShortText } from './feedManagementModel';
 import { FeedSubscriptionEditDialog } from './FeedSubscriptionEditDialog';
 import { FeedTreeContextMenu, type FeedTreeMenuState, openFeedTreeMenu } from './FeedTreeContextMenu';
@@ -178,7 +178,7 @@ function useFeedTreeRows(args: {
     depth,
     id: `feed-source-${source.id}`,
     label: source.title,
-    leafLeading: <FeedSourceAvatar feedUrl={source.feedUrl} title={source.title} />,
+    leafLeading: <FeedSourceAvatar feedUrl={source.feedUrl} iconData={source.iconData ?? null} title={source.title} />,
     onContextMenu: (event) => openMenu(event, { kind: 'source', subscription: source }),
     onSelect: () => selectSource(source.id),
     problem: classifyFeedFailure(source, { everyFeedFailing, now }) === 'longTerm' ? t('desktop.feed.failure.longTermShort')
@@ -191,6 +191,7 @@ function useFeedTreeRows(args: {
     depth: 0,
     id: `feed-remote-${source.id}`,
     label: source.title,
+    leafLeading: <FeedSourceAvatar feedUrl={source.id} iconData={source.iconData} title={source.title} />,
     note: feedFetcherLabel(t, source.fetcherDeviceName),
     onSelect: () => selectSource(source.id),
     problem: source.fetcherGone ? t('desktop.feed.fetcherGoneShort') : null

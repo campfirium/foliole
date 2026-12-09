@@ -24,6 +24,7 @@ export interface FeedPhoneSource {
   id: string;
   title: string;
   siteUrl: string | null;
+  iconData: string | null;
   groupName: string | null;
   fetcherDeviceName: string | null;
   /** The fetching computer left the sync group: nothing new will arrive until another computer takes over. */
@@ -42,8 +43,8 @@ export async function listFeedSourcesPort(db: DbPort): Promise<FeedPhoneSource[]
     : "'active'";
   const rows = await db.query<{
     fetcher_device_name: string | null; fetcher_state: string | null; group_name: string | null;
-    id: string; site_url: string | null; title: string;
-  }>(`SELECT s.id, s.title, s.site_url, s.group_name, s.fetcher_device_name, ${fetcherState} AS fetcher_state
+    icon_data: string | null; id: string; site_url: string | null; title: string;
+  }>(`SELECT s.id, s.title, s.site_url, s.icon_data, s.group_name, s.fetcher_device_name, ${fetcherState} AS fetcher_state
     FROM feed.feed_sources s ORDER BY s.title COLLATE NOCASE, s.id`);
   const unread = new Map((await db.query<{ count: number; source_id: string }>(FEED_UNREAD_COUNTS_SQL))
     .map((row) => [row.source_id, Number(row.count)]));
@@ -51,6 +52,7 @@ export async function listFeedSourcesPort(db: DbPort): Promise<FeedPhoneSource[]
     fetcherDeviceName: row.fetcher_device_name,
     fetcherGone: row.fetcher_state !== 'active',
     groupName: row.group_name,
+    iconData: row.icon_data,
     id: row.id,
     siteUrl: row.site_url,
     title: row.title,

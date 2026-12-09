@@ -8,6 +8,7 @@ export interface FeedRemoteSource {
   id: string;
   title: string;
   siteUrl: string | null;
+  iconData: string | null;
   groupName: string | null;
   fetcherDeviceName: string | null;
   /** The fetching computer left the sync group (or is unknown here): nothing new will arrive until someone takes over. */
@@ -21,6 +22,7 @@ interface Row {
   fetcher_device_name: string | null;
   fetcher_state: string | null;
   group_name: string | null;
+  icon_data: string | null;
   id: string;
   site_url: string | null;
   title: string;
@@ -32,7 +34,7 @@ export function listFeedRemoteSources(sqlite: DatabaseMigrationTarget): FeedRemo
     ? `(SELECT d.state FROM main.sync_group_devices d WHERE d.device_identity_key = s.fetcher_device_key
         ORDER BY CASE d.state WHEN 'active' THEN 0 ELSE 1 END LIMIT 1)`
     : 'NULL';
-  const rows = sqlite.prepare(`SELECT s.id, s.title, s.site_url, s.group_name, s.fetcher_device_key, s.fetcher_device_name,
+  const rows = sqlite.prepare(`SELECT s.id, s.title, s.site_url, s.icon_data, s.group_name, s.fetcher_device_key, s.fetcher_device_name,
       ${fetcherState} AS fetcher_state
     FROM feed.feed_sources s WHERE NOT EXISTS (SELECT 1 FROM main.feed_subscriptions l WHERE l.id = s.id)
     ORDER BY s.title COLLATE NOCASE, s.id`).all() as Row[];
@@ -44,6 +46,7 @@ export function listFeedRemoteSources(sqlite: DatabaseMigrationTarget): FeedRemo
       fetcherGone: row.fetcher_state !== 'active',
       groupName: row.group_name,
       handoffRequested: handoff?.requester_key === me && me !== null,
+      iconData: row.icon_data,
       id: row.id,
       siteUrl: row.site_url,
       title: row.title

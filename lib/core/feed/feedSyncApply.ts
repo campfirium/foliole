@@ -55,12 +55,14 @@ export async function applyFeedReplacedObject(port: DbPort, record: SyncObjectRe
   if (text(payload.id) !== record.object_id) throw new Error(`${record.object_type}_payload_invalid`);
   if (record.object_type === 'feed_source') {
     assertHash(record, payload);
-    await port.run(`INSERT INTO feed.feed_sources (id, title, site_url, group_name, url_fingerprint, fetcher_device_key, fetcher_device_name)
-      VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET title = excluded.title, site_url = excluded.site_url,
+    await port.run(`INSERT INTO feed.feed_sources (id, title, site_url, group_name, url_fingerprint, fetcher_device_key, fetcher_device_name, icon_data)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET title = excluded.title, site_url = excluded.site_url,
         group_name = excluded.group_name, url_fingerprint = excluded.url_fingerprint,
-        fetcher_device_key = excluded.fetcher_device_key, fetcher_device_name = excluded.fetcher_device_name`, [
+        fetcher_device_key = excluded.fetcher_device_key, fetcher_device_name = excluded.fetcher_device_name,
+        icon_data = COALESCE(excluded.icon_data, icon_data)`, [
       record.object_id, text(payload.title) ?? '', text(payload.site_url), text(payload.group_name),
-      text(payload.url_fingerprint) ?? '', text(payload.fetcher_device_key), text(payload.fetcher_device_name)
+      text(payload.url_fingerprint) ?? '', text(payload.fetcher_device_key), text(payload.fetcher_device_name),
+      text(payload.icon)
     ]);
     return true;
   }

@@ -10,7 +10,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 
 import type { DatabaseMigrationTarget } from '../../lib/core/database/migrationTypes.js';
 import { FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/feedSidecarSchema.js';
-import { getFeedSubscription, listFeedItems } from '../../lib/core/feed/feedStore.js';
+import { getFeedSubscription, listFeedItems, listFeedSubscriptions } from '../../lib/core/feed/feedStore.js';
 import { processFeedResponse } from '../../lib/core/feed/processFeedResponse.js';
 
 import {
@@ -186,4 +186,23 @@ it('falls back to following redirects when the fetch hides them, then checks whe
     : fetch(`${base}/feed.xml`, init);
   await expect(requestFeed(toLoopback, { allowPrivateNetwork: false, url: 'https://public.example/feed' }))
     .rejects.toThrow(/private network/);
+});
+
+it('finds the site icon once after a fetch, stores it on the synced source and looks again only when due', async () => {
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4]);
+  routes['/feed.xml'] = (_, response) => response.writeHead(200, { 'content-type': 'application/rss+xml' }).end(rss([1]));
+  routes['/'] = (_, response) => response.writeHead(200, { 'content-type': 'text/html' }).end('<link rel="icon" href="/i.png">');
+  routes['/i.png'] = (_, response) => response.writeHead(200, { 'content-type': 'image/png' }).end(png);
+  const iconDeps = { ...deps(), lookupIcons: true };
+  const { subscription } = await addFeedSubscription(iconDeps, { url: `${base}/feed.xml` });
+  await refreshFeedSubscription(iconDeps, subscription.id);
+  const icon = listFeedSubscriptions(sqlite)[0]?.iconData;
+  expect(icon).toBe(`data:image/png;base64,${png.toString('base64')}`);
+  expect(sqlite.prepare("SELECT 1 FROM sync_object_state WHERE object_type = 'feed_source'").all().length).toBeGreaterThan(0);
+  const before = requests.filter((request) => request.url === '/i.png').length;
+  await refreshFeedSubscription(iconDeps, subscription.id);
+  expect(requests.filter((request) => request.url === '/i.png').length).toBe(before);
+  clock += 31 * 24 * 60 * 60 * 1000;
+  await refreshFeedSubscription(iconDeps, subscription.id);
+  expect(requests.filter((request) => request.url === '/i.png').length).toBe(before + 1);
 });

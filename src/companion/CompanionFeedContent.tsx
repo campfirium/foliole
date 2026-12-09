@@ -12,6 +12,7 @@ import {
   type FeedPhoneSource
 } from '../shared/platform/companionFeed';
 import { AppButton, AppEmptyState } from '../shared/ui';
+import { FeedSourceAvatar } from '../shared/ui/feed/FeedSourceAvatar';
 
 import { COMPANION_ANDROID_BACK_EVENT } from './companionAndroidBackEvent';
 import { FeedItemGroups } from './CompanionFeedItemGroups';
@@ -121,7 +122,7 @@ function FeedSources(props: { onOpen(scope: FeedScope): void; revision: number }
     <li><FeedSourceRow count={total} subtitle={null} title={t('desktop.feed.allPosts')}
       onOpen={() => props.onOpen({ title: t('desktop.feed.allPosts') })} /></li>
     {sources.map((source) => <li key={source.id}>
-      <FeedSourceRow count={source.unreadCount} subtitle={sourceSubtitle(source, t)} title={source.title}
+      <FeedSourceRow avatar={<FeedSourceAvatar feedUrl={source.id} iconData={source.iconData} size={22} title={source.title} />} count={source.unreadCount} subtitle={sourceSubtitle(source, t)} title={source.title}
         onOpen={() => props.onOpen({ sourceId: source.id, title: source.title })} />
     </li>)}
   </ul>;
@@ -132,8 +133,9 @@ function sourceSubtitle(source: FeedPhoneSource, t: ReturnType<typeof useTransla
   return source.groupName;
 }
 
-function FeedSourceRow(props: { count: number; onOpen(): void; subtitle: string | null; title: string }) {
+function FeedSourceRow(props: { avatar?: ReactNode; count: number; onOpen(): void; subtitle: string | null; title: string }) {
   return <button type="button" className={rowClassName} onClick={props.onOpen}>
+    {props.avatar ? <span className="shrink-0">{props.avatar}</span> : null}
     <span className="min-w-0 flex-1">
       <span className="block truncate text-[15.5px] font-medium leading-5 text-foreground/90">{props.title}</span>
       {props.subtitle ? <span className="mt-1 block truncate text-[13px] leading-[18px] text-companion-text-tertiary">{props.subtitle}</span> : null}

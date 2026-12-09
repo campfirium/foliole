@@ -18,6 +18,7 @@ import type { FeedResponseInput, FeedResponseResult } from '../../lib/core/feed/
 
 import { createFeedBackfillBudget, pageBackForGap, type FeedBackfillBudget } from './feedGapBackfill.js';
 import { FeedHttpError, requestFeed, type FeedFetch, type FeedHttpResult } from './feedHttp.js';
+import { refreshFeedIcon } from './feedIconFetch.js';
 
 export const FEED_REFRESH_INTERVAL_MS = 30 * 60 * 1000;
 const FEED_MAX_BACKOFF_MS = 24 * 60 * 60 * 1000;
@@ -31,6 +32,8 @@ export interface FeedFetcherDeps {
   sidecarPath: () => string;
   /** Waits between older pages read to close a gap; tests pass a quicker one. */
   sleep?: (ms: number) => Promise<void>;
+  /** Also look for each subscription's site icon after a fetch. */
+  lookupIcons?: boolean;
   /** New posts were stored for a subscription, newest first. */
   onInserted?: (sourceId: string, itemIds: string[]) => void;
 }
@@ -210,7 +213,7 @@ export async function refreshFeedSubscription(
     outcome = { kind: 'failed', message, retryAfterMs: null };
   }
   const gap = outcome.kind === 'fetched' ? await closeFeedGap(deps, subscription, outcome, budget) : null;
-  return deps.withDatabase((sqlite) => {
+  const result = await deps.withDatabase((sqlite) => {
     if (outcome.kind === 'failed') {
       recordFeedFetchOutcome(sqlite, sourceId, {
         at: iso(now), error: outcome.message,
@@ -241,6 +244,8 @@ export async function refreshFeedSubscription(
     if (inserted.length > 0) deps.onInserted?.(sourceId, inserted);
     return { error: null, inserted: inserted.length, sourceId };
   });
+  if (deps.lookupIcons && !result.error) await refreshFeedIcon(deps, subscription).catch(() => undefined);
+  return result;
 }
 
 /** Refreshes every subscription in turn, skipping ones still backing off from failures. */

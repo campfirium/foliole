@@ -44,6 +44,7 @@ export function createFeedFetcherDeps(): FeedFetcherDeps {
   return {
     fetch: (url, init) => resolveFeedSession().fetch(url, init),
     process: processFeedResponseOffMainThread,
+    lookupIcons: true,
     onInserted: (sourceId, itemIds) => void queueAutoFullText(sourceId, itemIds),
     sidecarPath: resolveFeedSidecarPath,
     withDatabase: (run) => runWithDatabaseConnectionOwner(() => run(openDatabaseConnection().sqlite))

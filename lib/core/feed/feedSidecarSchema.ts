@@ -5,7 +5,7 @@ import { feedTopicNodeIdFor } from './feedTopicId.js';
 
 export const FEED_SIDECAR_FILE_NAME = 'foliole-feed.db';
 export const FEED_SIDECAR_SCHEMA_NAME = 'feed';
-export const FEED_SIDECAR_SCHEMA_VERSION = 4;
+export const FEED_SIDECAR_SCHEMA_VERSION = 5;
 
 /**
  * Feed articles live in their own attached database: kept indefinitely, never
@@ -86,13 +86,23 @@ export const FEED_SIDECAR_SCHEMA_V3 = [
 /** v4: the feed's own category labels, a JSON array kept only when the feed had some. Older posts stay NULL. */
 export const FEED_SIDECAR_SCHEMA_V4 = ['ALTER TABLE feed.feed_items ADD COLUMN tags_json TEXT'];
 
+/**
+ * v5: the site icon of a subscription (a small data: URI), fetched once by the computer that fetches the feed
+ * and carried to the others with the subscription. `icon_checked_at` is fetcher-local and never synced.
+ */
+export const FEED_SIDECAR_SCHEMA_V5 = [
+  'ALTER TABLE feed.feed_sources ADD COLUMN icon_data TEXT',
+  'ALTER TABLE feed.feed_sources ADD COLUMN icon_checked_at TEXT'
+];
+
 /** Statements that bring an attached Feed database from `version` to the current schema, without the data backfills. */
 export function feedSidecarUpgradeStatements(version: number) {
   return [
     ...(version < 1 ? FEED_SIDECAR_SCHEMA_V1 : []),
     ...(version < 2 ? FEED_SIDECAR_SCHEMA_V2 : []),
     ...(version < 3 ? FEED_SIDECAR_SCHEMA_V3 : []),
-    ...(version < 4 ? FEED_SIDECAR_SCHEMA_V4 : [])
+    ...(version < 4 ? FEED_SIDECAR_SCHEMA_V4 : []),
+    ...(version < 5 ? FEED_SIDECAR_SCHEMA_V5 : [])
   ];
 }
 
@@ -123,6 +133,7 @@ export function ensureFeedSidecar(sqlite: DatabaseMigrationTarget, sidecarPath: 
       backfillBodyHashesAndDedupKeys(sqlite);
     }
     if (version < 4) for (const statement of FEED_SIDECAR_SCHEMA_V4) sqlite.exec(statement);
+    if (version < 5) for (const statement of FEED_SIDECAR_SCHEMA_V5) sqlite.exec(statement);
     sqlite.pragma(`${FEED_SIDECAR_SCHEMA_NAME}.user_version = ${FEED_SIDECAR_SCHEMA_VERSION}`);
   })();
 }
