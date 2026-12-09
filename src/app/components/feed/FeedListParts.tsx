@@ -3,7 +3,6 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { type FeedListGroup, feedGroupHeading, groupFeedItemsByDay } from '../../../../lib/core/feed/feedListGroups';
 import type { FeedItemSummary } from '../../../../lib/core/feed/feedStore';
-import { buildRemoteImageRenderUrl } from '../../../../lib/platform/remoteImageProtocolUrl';
 import { projectMarkdownDisplayText } from '../../../features/nodes/model/nodeListLabelProjection';
 import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
 
@@ -12,23 +11,6 @@ import { useRevealActiveRowOnOpen } from './feedViewSession';
 
 function feedGroupLabel(group: Pick<FeedListGroup<never>, 'date' | 'kind'>, locale: string, t: Translate) {
   return feedGroupHeading(group, locale, { today: t('desktop.feed.group.today'), yesterday: t('desktop.feed.group.yesterday') });
-}
-
-function FeedPostThumbnail({ imageUrl }: { imageUrl: string | null }) {
-  const [failed, setFailed] = useState(false);
-  if (!imageUrl || failed) return null;
-  const src = buildRemoteImageRenderUrl({ nodeId: null, persist: false, sourceUrl: imageUrl });
-  return (
-    <img
-      alt=""
-      aria-hidden="true"
-      className="mt-0.5 size-11 shrink-0 rounded-md border border-foreground/[0.06] object-cover"
-      decoding="async"
-      loading="lazy"
-      onError={() => setFailed(true)}
-      src={src}
-    />
-  );
 }
 
 // Title and summary share one line height so the body is always four equal lines: one title line + three summary lines, or two + two.
@@ -120,7 +102,6 @@ function FeedPostRow({ active, density, item, onSelect, showSource }: {
             </div>
           ) : null}
         </div>
-        {compact ? null : <FeedPostThumbnail imageUrl={item.imageUrl} />}
       </button>
     </li>
   );
