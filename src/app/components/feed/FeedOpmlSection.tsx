@@ -1,3 +1,4 @@
+import { Download, Upload } from 'lucide-react';
 import { type ReactNode, type RefObject, useRef, useState } from 'react';
 
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
@@ -5,7 +6,7 @@ import { parseOpml } from '../../../../lib/core/feed/opml';
 import type { FeedImportSummary } from '../../../../lib/platform/nativeFeedContract';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
-import { AppButton, SettingsRow, SettingsSection } from '../../../shared/ui';
+import { AppButton, AppIconButton, SettingsRow, SettingsSection } from '../../../shared/ui';
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
 import { errorMessage } from './feedArticleActions';
@@ -60,12 +61,12 @@ function useOpmlImport(subscriptions: FeedSubscription[]) {
   return { exportFile, readFile, runImport, setState, state };
 }
 
-/** OPML import (preview, choose, import five at a time, report failures) and export. With `leading`, a heading-less toolbar for the management page. */
-export function FeedOpmlSection({ leading, subscriptions }: { leading?: ReactNode; subscriptions: FeedSubscription[] }) {
+/** OPML import (preview, choose, import five at a time, report failures) and export. With `renderToolbar`, the import/export icon buttons go into the management page header and only progress is drawn here. */
+export function FeedOpmlSection({ renderToolbar, subscriptions }: { renderToolbar?: (buttons: ReactNode) => ReactNode; subscriptions: FeedSubscription[] }) {
   const { t } = useLocalization();
   const fileRef = useRef<HTMLInputElement>(null);
   const { exportFile, readFile, runImport, setState, state } = useOpmlImport(subscriptions);
-  const buttons = <FeedOpmlButtons exportFile={exportFile} fileRef={fileRef} importing={state.kind === 'importing'} onFile={readFile} subscriptions={subscriptions} />;
+  const buttons = <FeedOpmlButtons exportFile={exportFile} fileRef={fileRef} icons={renderToolbar !== undefined} importing={state.kind === 'importing'} onFile={readFile} subscriptions={subscriptions} />;
   const progress = (
     <>
       {state.kind === 'preview' ? (
@@ -84,14 +85,10 @@ export function FeedOpmlSection({ leading, subscriptions }: { leading?: ReactNod
       {state.kind === 'report' ? <FeedOpmlReport onDone={() => setState({ kind: 'idle' })} report={state.report} /> : null}
     </>
   );
-  if (leading !== undefined) {
+  if (renderToolbar !== undefined) {
     return (
       <div data-testid="feed-opml-toolbar">
-        <div className="flex items-center gap-2 px-settings-panel-x pb-2">
-          {leading}
-          <div className="min-w-0 flex-1" />
-          {buttons}
-        </div>
+        {renderToolbar(buttons)}
         {progress}
       </div>
     );
@@ -104,22 +101,33 @@ export function FeedOpmlSection({ leading, subscriptions }: { leading?: ReactNod
   );
 }
 
-function FeedOpmlButtons({ exportFile, fileRef, importing, onFile, subscriptions }: {
+function FeedOpmlButtons({ exportFile, fileRef, icons, importing, onFile, subscriptions }: {
   exportFile: () => Promise<void>;
   fileRef: RefObject<HTMLInputElement | null>;
+  icons: boolean;
   importing: boolean;
   onFile: (file: File) => Promise<void>;
   subscriptions: FeedSubscription[];
 }) {
   const { t } = useLocalization();
+  const iconClassName = 'size-8 text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground';
   return (
-    <div className="flex flex-wrap gap-2">
-      <AppButton disabled={importing} onClick={() => fileRef.current?.click()} variant="default">
-        {t('desktop.feed.opml.import')}
-      </AppButton>
-      <AppButton disabled={subscriptions.length === 0} onClick={() => void exportFile()} variant="default">
-        {t('desktop.feed.opml.export')}
-      </AppButton>
+    <div className={icons ? 'contents' : 'flex flex-wrap gap-2'}>
+      {icons ? (
+        <>
+          <AppIconButton className={iconClassName} disabled={importing} icon={<Upload size={16} strokeWidth={1.9} />} label={t('desktop.feed.opml.import')} onClick={() => fileRef.current?.click()} />
+          <AppIconButton className={iconClassName} disabled={subscriptions.length === 0} icon={<Download size={16} strokeWidth={1.9} />} label={t('desktop.feed.opml.export')} onClick={() => void exportFile()} />
+        </>
+      ) : (
+        <>
+          <AppButton disabled={importing} onClick={() => fileRef.current?.click()} variant="default">
+            {t('desktop.feed.opml.import')}
+          </AppButton>
+          <AppButton disabled={subscriptions.length === 0} onClick={() => void exportFile()} variant="default">
+            {t('desktop.feed.opml.export')}
+          </AppButton>
+        </>
+      )}
       <input
         accept=".opml,.xml,text/x-opml,text/xml,application/xml"
         aria-label={t('desktop.feed.opml.import')}

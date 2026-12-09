@@ -6,9 +6,10 @@ import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import type { FeedBufferSettingsView } from '../../../../lib/platform/nativeFeedContract';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
-import { AppButton, AppInput, SettingsSection } from '../../../shared/ui';
+import { SettingsSection } from '../../../shared/ui';
 
 import { FeedGapAdvice } from './FeedGapNote';
+import { FeedManagementHeader } from './FeedManagementHeader';
 import { FeedOpmlSection } from './FeedOpmlSection';
 import { FeedRemoteSourceRow } from './FeedRemoteSourceRow';
 import { FEED_UNGROUPED_COLLAPSE_KEY, groupFeedSubscriptions } from './FeedSubscriptionColumn';
@@ -47,44 +48,18 @@ function useFeedItemCounts() {
   return counts;
 }
 
-function FeedManagementFilters({ failingCount, onlyFailing, onQuery, onToggleFailing, query }: {
-  failingCount: number;
-  onlyFailing: boolean;
-  onQuery: (query: string) => void;
-  onToggleFailing: () => void;
-  query: string;
-}) {
-  const { t } = useLocalization();
-  return (
-    <>
-      <AppInput aria-label={t('desktop.feed.manage.search')} className="w-52" onChange={(event) => onQuery(event.target.value)} placeholder={t('desktop.feed.manage.search')} value={query} />
-      {failingCount > 0 ? (
-        <button
-          aria-pressed={onlyFailing}
-          className={`rounded px-2 py-0.5 text-ui-sm ${onlyFailing ? 'bg-destructive/15 text-destructive' : 'bg-foreground/[0.06] text-foreground/60'}`}
-          data-testid="feed-filter-failing"
-          onClick={onToggleFailing}
-          type="button"
-        >
-          {t('desktop.feed.manage.failing', { count: failingCount })}
-        </button>
-      ) : null}
-    </>
-  );
-}
-
 function FeedGroupHeader({ count, name, onToggle, open }: { count: number; name: string; onToggle: () => void; open: boolean }) {
   return (
     <button
       aria-expanded={open}
-      className="flex w-full items-center gap-1.5 border-t border-foreground/[0.06] px-settings-panel-x py-1.5 text-left text-ui-md font-medium text-foreground/80 hover:bg-foreground/[0.03]"
+      className="flex w-full items-center gap-1.5 px-3 py-1.5 text-left text-ui-md text-foreground/85 hover:bg-foreground/[0.04]"
       data-feed-group={name}
       onClick={onToggle}
       type="button"
     >
-      {open ? <ChevronDown aria-hidden="true" size={14} /> : <ChevronRight aria-hidden="true" size={14} />}
+      {open ? <ChevronDown aria-hidden="true" className="text-foreground/50" size={14} /> : <ChevronRight aria-hidden="true" className="text-foreground/50" size={14} />}
       <span>{name}</span>
-      <span className="font-normal text-foreground/45">{count}</span>
+      <span className="text-foreground/40">{count}</span>
     </button>
   );
 }
@@ -99,7 +74,7 @@ function FeedSubscriptionTable({ bufferView, counts, everyFeedFailing, now, onOp
   total: number;
 }) {
   const { t } = useLocalization();
-  if (total === 0) return <p className="px-settings-panel-x text-ui-md text-foreground/64">{t('desktop.feed.noSubscriptions')}</p>;
+  if (total === 0) return <p className="px-3 text-ui-md text-foreground/64">{t('desktop.feed.noSubscriptions')}</p>;
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const { groups, ungrouped } = groupFeedSubscriptions(subscriptions);
   const sections = [
@@ -114,10 +89,10 @@ function FeedSubscriptionTable({ bufferView, counts, everyFeedFailing, now, onOp
   const columns = ['posts', 'fullText', 'interval', 'updated'] as const;
   return (
     <div>
-      <div className={`grid items-center gap-3 px-settings-panel-x pb-1 text-ui-xs text-foreground/45 ${FEED_TABLE_COLUMNS}`}>
+      <div className={`grid items-center gap-3 px-3 pb-1 pt-2 text-ui-xs text-foreground/45 ${FEED_TABLE_COLUMNS}`}>
         <span>{t('desktop.feed.manage.column.name')}</span>
         {columns.map((column) => (
-          <span className={column === 'posts' ? 'text-right' : column === 'fullText' ? 'text-center' : ''} key={column}>{t(`desktop.feed.manage.column.${column}`)}</span>
+          <span className={column === 'posts' ? 'text-right' : column === 'fullText' ? 'text-center' : ''} key={column} title={column === 'fullText' ? t('desktop.feed.fullText.auto') : undefined}>{t(`desktop.feed.manage.column.${column}`)}</span>
         ))}
         <span />
       </div>
@@ -165,16 +140,20 @@ export function FeedManagementPage({ onClose }: { onClose: () => void }) {
   });
   return (
     <div className="app-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto" data-testid="feed-management">
-      <div className="flex items-center justify-between gap-3 px-settings-panel-x pb-3 pt-6">
-        <h2 className="text-ui-xl font-medium text-foreground">
-          {t('desktop.feed.manage.title')}
-          <span className="ml-2 text-ui-md font-normal text-foreground/50">{t('desktop.feed.manage.count', { count: subscriptions.length })}</span>
-        </h2>
-        <AppButton onClick={onClose} variant="subtle">{t('desktop.feed.manage.close')}</AppButton>
-      </div>
       <FeedGapAdvice bufferEnabled={bufferView?.enabled === true} subscriptions={subscriptions} />
       <FeedOpmlSection
-        leading={<FeedManagementFilters failingCount={failing.length} onlyFailing={onlyFailing} onQuery={setQuery} onToggleFailing={() => setOnlyFailing(!onlyFailing)} query={query} />}
+        renderToolbar={(opmlButtons) => (
+          <FeedManagementHeader
+            count={subscriptions.length}
+            failingCount={failing.length}
+            onClose={onClose}
+            onlyFailing={onlyFailing}
+            onQuery={setQuery}
+            onToggleFailing={() => setOnlyFailing(!onlyFailing)}
+            opmlButtons={opmlButtons}
+            query={query}
+          />
+        )}
         subscriptions={subscriptions}
       />
       <FeedSubscriptionTable

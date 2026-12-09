@@ -52,9 +52,11 @@ it('searches by name and filters to the subscriptions with problems', async () =
   ]);
   renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
   await screen.findByText('Alpha');
-  fireEvent.change(screen.getByPlaceholderText('Search feeds'), { target: { value: 'tech' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Open title search' }));
+  const searchBox = screen.getByRole('search').querySelector('input')!;
+  fireEvent.change(searchBox, { target: { value: 'tech' } });
   expect(screen.queryByText('Probe')).toBeNull();
-  fireEvent.change(screen.getByPlaceholderText('Search feeds'), { target: { value: '' } });
+  fireEvent.change(searchBox, { target: { value: '' } });
   fireEvent.click(await screen.findByTestId('feed-filter-failing'));
   expect(screen.queryByText('Alpha')).toBeNull();
   expect(screen.getByText('Probe')).toBeTruthy();
@@ -81,10 +83,10 @@ it('opens the row menu on right-click and refreshes that subscription', async ()
   await waitFor(() => expect(repository.refreshSources).toHaveBeenCalledWith(['a']));
 });
 
-it('closes with Done', async () => {
+it('goes back with the header button', async () => {
   const onClose = vi.fn();
   renderWithLocalization(<FeedManagementPage onClose={onClose} />);
-  fireEvent.click(await screen.findByRole('button', { name: 'Done' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Back' }));
   expect(onClose).toHaveBeenCalled();
 });
 
