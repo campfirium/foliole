@@ -1,8 +1,7 @@
-import './FeedModeDocument.css';
-
 import { Check } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { formatFeedTopicContent } from '../../../../lib/core/feed/feedTopicContent';
 import type { FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFeedContract';
 import type { EditorAdapter } from '../../../features/editor/adapters/EditorAdapter';
 import { MarkdownEditor } from '../../../features/editor/components/MarkdownEditor';
@@ -24,7 +23,7 @@ import { READER_END_CUSHION_PADDING } from '../documentPanelSectionModel';
 
 import { FeedAnnotationSurface } from './FeedAnnotationSurface';
 import { resolveFeedSaveButtonState, shouldFetchFullTextOnOpen, useFeedFullTextFetch } from './feedArticleActions';
-import { feedArticleMeta, SAVE_ICONS, SAVE_LABEL_KEYS } from './FeedArticleReader';
+import { SAVE_ICONS, SAVE_LABEL_KEYS } from './FeedArticleReader';
 import { feedReadingPaddingStyle, useFeedReadingInlinePadding } from './feedReadingPadding';
 import { useFeedLibraryTopic } from './useFeedLibraryTopic';
 import { useFeedReadingProgress } from './useFeedReadingProgress';
@@ -161,15 +160,14 @@ function FeedDocumentHeader(props: FeedModeDocumentProps & { fullText: FullTextF
 
 type FullTextFetch = ReturnType<typeof useFeedFullTextFetch>;
 
-/** Title, then a quiet line (styled by FeedModeDocument.css) with source, author, date and reading time, then the post. */
-export function formatFeedModeMarkdown(item: FeedItemWithLibraryMatch, meta: string) {
-  return meta ? `# ${item.title}\n\n${meta}\n\n${item.content}` : `# ${item.title}\n\n${item.content}`;
+/** The post as the reader shows it: the same YAML header and title a saved Topic starts with, then the post. */
+export function formatFeedModeMarkdown(item: FeedItemWithLibraryMatch) {
+  return formatFeedTopicContent(item);
 }
 
 /** The post's text: its library Topic when it has one, otherwise the Feed text under its title and meta line. */
-function FeedModeEditor({ item, meta, onReady, topic }: {
+function FeedModeEditor({ item, onReady, topic }: {
   item: FeedItemWithLibraryMatch;
-  meta: string;
   onReady: (adapter: EditorAdapter | null) => void;
   topic: ReturnType<typeof useFeedLibraryTopic>;
 }) {
@@ -197,7 +195,7 @@ function FeedModeEditor({ item, meta, onReady, topic }: {
             onChange={() => undefined}
             onReady={onReady}
             readOnly
-            value={formatFeedModeMarkdown(item, meta)}
+            value={formatFeedModeMarkdown(item)}
           />
   );
 }
@@ -208,7 +206,7 @@ function FeedModeEditor({ item, meta, onReady, topic }: {
  * post shows the Feed text.
  */
 export function FeedModeDocument(props: FeedModeDocumentProps) {
-  const { locale, t } = useLocalization();
+  const { t } = useLocalization();
   const topic = useFeedLibraryTopic(props.item);
   const editorRef = useRef<EditorAdapter | null>(null);
   const { onEditorReady } = props;
@@ -218,7 +216,6 @@ export function FeedModeDocument(props: FeedModeDocumentProps) {
   }, [onEditorReady]);
   const fullText = useFeedFullTextFetch(t);
   const handleEditorReady = useFeedReadingProgress(props.item, trackEditor, topic.kind);
-  const meta = feedArticleMeta(props.item, locale, t);
   const readingPadding = useFeedReadingInlinePadding();
   // A post not in the library yet, or whose Topic is in the trash, is annotated on its Feed text: the first annotation saves or restores it.
   const surfaceNodeId = topic.kind === 'topic' ? topic.nodeId
@@ -240,10 +237,10 @@ export function FeedModeDocument(props: FeedModeDocumentProps) {
             item={props.item}
             nodeId={surfaceNodeId}
             onOpenNode={props.onOpenNode}
-            readerBodyStart={formatFeedModeMarkdown({ ...props.item, content: '' }, meta).length}
+            readerBodyStart={formatFeedModeMarkdown({ ...props.item, content: '' }).length}
           />
         ) : null}
-        <FeedModeEditor item={props.item} meta={meta} onReady={handleEditorReady} topic={topic} />
+        <FeedModeEditor item={props.item} onReady={handleEditorReady} topic={topic} />
       </div>
     </article>
   );

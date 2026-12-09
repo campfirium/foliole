@@ -7,7 +7,6 @@ import { AppearanceSettingsProvider } from '../../../features/settings/context/A
 import { renderWithLocalization } from '../../../shared/localization/testLocalization';
 import { preloadTranslationCatalog } from '../../../shared/localization/translations';
 
-import { feedArticleMeta } from './FeedArticleReader';
 import { FeedItemList } from './FeedListParts';
 import { FeedListColumns } from './FeedModeColumns';
 import type { FeedModeValue } from './FeedModeContext';
@@ -215,9 +214,6 @@ it('omits reading time, deduplicates identical author/site, and shows pure icon 
     autoFullText: false,
     updatedAt: '2026-12-08T10:00:00.000Z'
   };
-  const meta = feedArticleMeta(fullItem, 'en', ((key: string) => key) as never);
-  expect(meta).not.toContain('readingTime');
-  expect(meta.match(/Simon Willison/g)).toHaveLength(1);
 
   const onToggleRead = vi.fn();
   const onToggleIgnored = vi.fn();

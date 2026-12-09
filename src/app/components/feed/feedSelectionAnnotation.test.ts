@@ -46,9 +46,9 @@ describe('locateFeedSelectionInTopic', () => {
 
 describe('locateFeedSelectionInTopic in the Feed reader (title, meta line, post)', () => {
   const post = { ...item, summary: 'The cat in brief', title: 'The cat' };
-  const meta = 'The cat Site · Ann';
-  const reader = formatFeedModeMarkdown(post as never, meta);
-  const readerBodyStart = formatFeedModeMarkdown({ ...post, content: '' } as never, meta).length;
+  const meta = 'author: Ann';
+  const reader = formatFeedModeMarkdown(post as never);
+  const readerBodyStart = formatFeedModeMarkdown({ ...post, content: '' } as never).length;
   const topic = formatFeedTopicContent(post);
 
   it('counts occurrences in the post only, not in the title or meta line the Topic does not repeat', () => {
@@ -77,7 +77,8 @@ describe('locateFeedSelectionInTopic in the Feed reader (title, meta line, post)
 
   it('gives up on a selection that starts in the title or meta line', () => {
     const inMeta = reader.indexOf(meta);
-    expect(locateFeedSelectionInTopic(reader, { from: inMeta, to: inMeta + 7 }, topic, post, { readerBodyStart })).toBeNull();
+    // A Topic whose text differs from the reader's (images saved locally) is mapped by the post text only.
+    expect(locateFeedSelectionInTopic(reader, { from: inMeta, to: inMeta + 7 }, `${topic}\n`, post, { readerBodyStart })).toBeNull();
   });
 });
 

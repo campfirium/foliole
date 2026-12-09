@@ -25,9 +25,8 @@ const ITEM = {
   imageUrl: null, libraryState: 'none', publishedAt: STAMP, readwiseNodeId: null, siteName: 'Boats Site',
   summary: 'About boats', title: 'Boats', topicNodeId: 'topic-1', updatedAt: STAMP, url: 'https://a.example/p'
 } as unknown as FeedItemWithLibraryMatch;
-const META = 'Boats Site · Ann';
-const READER = formatFeedModeMarkdown(ITEM, META);
-const BODY_START = formatFeedModeMarkdown({ ...ITEM, content: '' }, META).length;
+const READER = formatFeedModeMarkdown(ITEM);
+const BODY_START = formatFeedModeMarkdown({ ...ITEM, content: '' }).length;
 const createHighlight = vi.fn(async () => 'highlight-1');
 const hosts: HTMLElement[] = [];
 

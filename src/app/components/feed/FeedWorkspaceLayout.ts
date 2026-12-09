@@ -4,7 +4,6 @@ import { useLocalization } from '../../../shared/localization/LocalizationProvid
 import { loadFeedLayoutPreference, saveFeedLayoutPreference } from '../../../store/workspaceLayoutPrefs';
 import type { WorkspaceRightPanelId } from '../WorkspaceTopToolbar';
 
-import { feedArticleMeta } from './FeedArticleReader';
 import { useFeedMode } from './FeedModeContext';
 import { formatFeedModeMarkdown } from './FeedModeDocument';
 
@@ -79,7 +78,7 @@ export function FeedWorkspaceLayoutSync(props: FeedLayoutChrome) {
 
 /** The open post's outline for the right sidebar, read from the post as the reader shows it. */
 export function useFeedOutlineDocument() {
-  const { locale, t } = useLocalization();
+  const { t } = useLocalization();
   const feed = useFeedMode();
   const current = feed?.current ?? null;
   const readerRef = feed?.readerRef;
@@ -88,10 +87,10 @@ export function useFeedOutlineDocument() {
     // With no post open the outline stays empty rather than falling back to the library's Topic.
     return {
       activePosition: 0,
-      content: current ? formatFeedModeMarkdown(current, feedArticleMeta(current, locale, t)) : '',
+      content: current ? formatFeedModeMarkdown(current) : '',
       contextId: current ? `feed:${current.id}` : 'feed',
       emptyDescription: t('desktop.feed.outline.noPost'),
       onRevealPosition: (position: number) => readerRef.current?.revealPosition(position)
     };
-  }, [current, locale, readerRef, t]);
+  }, [current, readerRef, t]);
 }
