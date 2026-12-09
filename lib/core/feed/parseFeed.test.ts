@@ -181,7 +181,7 @@ describe('feed item normalization', () => {
 
   it('counts CJK characters individually', () => {
     const item = normalizeFeedItem({
-      guid: 'c', url: null, title: '', author: null, publishedAt: null, updatedAt: null,
+      guid: 'c', url: null, title: '', author: null, categories: [], publishedAt: null, updatedAt: null,
       summaryHtml: null, contentHtml: '<p>你好世界 hello world</p>', contentIsDedicated: false, imageUrl: null
     }, 'https://c.example/feed')!;
     expect(item.wordCount).toBe(6);
