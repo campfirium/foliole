@@ -3,6 +3,7 @@ import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 
 import { AppearanceSettingsProvider } from '../../../features/settings/context/AppearanceSettingsProvider';
 import { WorkspaceRailSettingsProvider } from '../../../features/settings/context/WorkspaceRailSettingsProvider';
+import { APP_COMMAND_IDS } from '../../../shared/commands/ids';
 import { renderWithLocalization } from '../../../shared/localization/testLocalization';
 import { preloadTranslationCatalog } from '../../../shared/localization/translations';
 import { WorkspaceSideToolbar } from '../WorkspaceSideToolbar';
@@ -48,7 +49,7 @@ function FeedOpenProbe() {
   return <span data-testid="feed-open">{String(useFeedViewOpen())}</span>;
 }
 
-it('leaves Feed when another rail item runs', () => {
+it('keeps Feed open when a global tool runs from the rail', () => {
   const onRunRailAction = vi.fn();
   renderWithLocalization(
     <AppearanceSettingsProvider>
@@ -68,11 +69,7 @@ it('leaves Feed when another rail item runs', () => {
     </AppearanceSettingsProvider>
   );
   act(() => openFeedView());
-  const other = screen.getAllByRole('button').find((button) => {
-    const label = button.getAttribute('aria-label') ?? '';
-    return label && !/feed|theme|appearance|settings/i.test(label) && !button.hasAttribute('aria-pressed');
-  });
-  expect(other).toBeTruthy();
-  fireEvent.click(other!);
-  expect(screen.getByTestId('feed-open').textContent).toBe('false');
+  fireEvent.click(screen.getByRole('button', { name: /search/i }));
+  expect(onRunRailAction).toHaveBeenCalledWith(APP_COMMAND_IDS.openWorkspaceSearch);
+  expect(screen.getByTestId('feed-open').textContent).toBe('true');
 });

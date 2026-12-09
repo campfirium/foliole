@@ -4,6 +4,7 @@ import type { PdfReadingMode } from '../../features/settings/model/appearanceSet
 import { APP_COMMAND_IDS } from '../../shared/commands/ids';
 import type { CommandPaletteItem } from '../../shared/commands/types';
 import { runWorkspaceContentCommand } from '../../store/workspaceContentCommands';
+import { leaveFeedForCommand } from '../components/feed/feedLeavingCommands';
 import { traceSplitTopicClick, type SplitTopicTrace } from '../splitTopicTrace';
 
 import { runAppCommand } from './appCommands';
@@ -224,6 +225,7 @@ export function createPaletteCommandRunner(args: PaletteCommandRunnerArgs) {
 
   return (id: string) => {
     if (id === DESKTOP_REMINDER_OPEN_FLOW) {
+      leaveFeedForCommand(id);
       void enterReviewMode();
       return;
     }
@@ -239,6 +241,7 @@ export function createPaletteCommandRunner(args: PaletteCommandRunnerArgs) {
       args.setCommandPaletteOpen(false);
       return;
     }
+    leaveFeedForCommand(id);
     const handled = runAppCommand(id, {
       ...createPaletteCommandActions(args, toggleReviewMode, splitTrace),
       openMaterialHistory: () => args.openMaterialHistory?.()

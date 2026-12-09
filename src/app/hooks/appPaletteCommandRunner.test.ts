@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { APP_COMMAND_IDS } from '../../shared/commands/ids';
 import { installDemoRuntimeController } from '../../shared/platform/runtime/demoRuntime';
+import { closeFeedView, isFeedViewOpen, openFeedView } from '../components/feed/feedViewStore';
 
 const demoNoticeMocks = vi.hoisted(() => ({ showDemoOperationNotice: vi.fn() }));
 vi.mock('../../shared/ui/DemoOperationNotice', () => demoNoticeMocks);
@@ -107,5 +108,42 @@ describe('createPaletteCommandRunner', () => {
 
     expect(goBack).toHaveBeenCalledTimes(1);
     expect(args.recordRecentCommand).toHaveBeenCalledWith(APP_COMMAND_IDS.goBack);
+  });
+});
+
+describe('createPaletteCommandRunner in Feed', () => {
+  it('keeps Feed open for global tools and leaves it only for commands that show library content', () => {
+    const onOpenWorkspaceSearch = vi.fn();
+    const onOpenCommandPalette = vi.fn();
+    const openMaterialHistory = vi.fn();
+    const onToggleImmersiveMode = vi.fn();
+    const { run } = createRunner({
+      onOpenCommandPalette,
+      onOpenWorkspaceSearch,
+      onToggleImmersiveMode,
+      openMaterialHistory,
+      paletteItems: [
+        { enabled: true, id: APP_COMMAND_IDS.openWorkspaceSearch, title: 'Search' },
+        { enabled: true, id: APP_COMMAND_IDS.openCommandPalette, title: 'Commands' },
+        { enabled: true, id: APP_COMMAND_IDS.openMaterialHistory, title: 'History' },
+        { enabled: true, id: APP_COMMAND_IDS.toggleImmersiveMode, title: 'Reading mode' }
+      ]
+    });
+    openFeedView();
+
+    run(APP_COMMAND_IDS.openWorkspaceSearch);
+    run(APP_COMMAND_IDS.openCommandPalette);
+    run(APP_COMMAND_IDS.openMaterialHistory);
+
+    expect(onOpenWorkspaceSearch).toHaveBeenCalledTimes(1);
+    expect(onOpenCommandPalette).toHaveBeenCalledTimes(1);
+    expect(openMaterialHistory).toHaveBeenCalledTimes(1);
+    expect(isFeedViewOpen()).toBe(true);
+
+    run(APP_COMMAND_IDS.toggleImmersiveMode);
+
+    expect(onToggleImmersiveMode).toHaveBeenCalledTimes(1);
+    expect(isFeedViewOpen()).toBe(false);
+    closeFeedView();
   });
 });

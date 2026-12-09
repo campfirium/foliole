@@ -1,4 +1,5 @@
 import type { MutableRefObject } from 'react';
+import { useCallback } from 'react';
 
 import type { EditorAdapter, EditorSelection } from '../../features/editor/adapters/EditorAdapter';
 import { getTextAnchorLocators, getPdfAnchorLocators, type Node, type NodeAnchorLink } from '../../features/nodes/model/nodeTypes';
@@ -12,6 +13,7 @@ import {
   resolveParentNavigationTarget
 } from '../../store/workspaceNavigationTargets';
 import { useWorkspaceStore, type NodeViewState } from '../../store/workspaceStore';
+import { closeFeedView } from '../components/feed/feedViewStore';
 
 import { usePreparedNavigationHandlers } from './useWorkspaceNavigationPrefetch';
 import { usePendingAnchorNavigation } from './useWorkspacePendingAnchorNavigation';
@@ -117,6 +119,17 @@ export function useWorkspaceNavigation(args: WorkspaceNavigationDependencies): W
     saveActiveNodeView: args.saveActiveNodeView
   });
 
+  // Opening a library item is an explicit move into the library, so Feed steps aside first.
+  const { handleSelectBreadcrumbNode: selectBreadcrumbNode, handleSelectNode: selectNode } = preparedHandlers;
+  const handleSelectNode = useCallback<WorkspaceNavigationHandlers['handleSelectNode']>((nodeId, focusAnchor, browseRootIntent) => {
+    closeFeedView();
+    return selectNode(nodeId, focusAnchor, browseRootIntent);
+  }, [selectNode]);
+  const handleSelectBreadcrumbNode = useCallback((nodeId: string) => {
+    closeFeedView();
+    return selectBreadcrumbNode(nodeId);
+  }, [selectBreadcrumbNode]);
+
   const targetSource = useWorkspaceStore.getState();
   return {
     canGoBack: args.backStackSize > 0 && Boolean(resolveBackNavigationTarget(targetSource).nodeId),
@@ -124,6 +137,8 @@ export function useWorkspaceNavigation(args: WorkspaceNavigationDependencies): W
     canGoParent: Boolean(args.activeNodeParentId) && Boolean(resolveParentNavigationTarget(targetSource)),
     canGoToLastChild: Boolean(resolveLastChildNavigationTarget(targetSource)),
     shouldSuppressSelectionRestore: pendingAnchorNavigation.shouldSuppressSelectionRestore,
-    ...preparedHandlers
+    ...preparedHandlers,
+    handleSelectBreadcrumbNode,
+    handleSelectNode
   };
 }

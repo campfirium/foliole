@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getRuntimeInvoke } from '../../shared/platform/runtimeInvoke';
+import { closeFeedView, isFeedViewOpen, openFeedView } from '../components/feed/feedViewStore';
 
 import { useWorkspaceNavigation } from './useWorkspaceNavigation';
 import {
@@ -165,5 +166,37 @@ describe('useWorkspaceNavigation', () => {
 
   it('saves the current reading position before selecting another node', async () => {
     await runSavePositionBeforeNodeSelectionTest();
+  });
+
+  it('leaves Feed when a library item is opened, even the one already shown underneath', async () => {
+    const openNode = vi.fn(() => ({ focusAnchor: null, nodeId: 'node-1' }));
+    const { result } = renderHook(() =>
+      useWorkspaceNavigation({
+        activeNodeContent: 'Alpha body',
+        activeNodeId: 'node-1',
+        activeNodeParentId: null,
+        backStackSize: 0,
+        closeContextMenu: vi.fn(),
+        editorRef: { current: null },
+        flushPendingEditorDraft: vi.fn(),
+        flushPendingEditorDraftImmediately: vi.fn(async () => true),
+        forwardStackSize: 0,
+        goBack: vi.fn(() => null),
+        goForward: vi.fn(() => null),
+        goToParent: vi.fn(() => null),
+        jumpToAncestorNode: vi.fn(() => null),
+        nodesById: navigationTestNodes,
+        openNode,
+        saveActiveNodeView: vi.fn()
+      })
+    );
+    openFeedView();
+
+    await act(async () => {
+      await result.current.handleSelectNode('node-1');
+    });
+
+    expect(isFeedViewOpen()).toBe(false);
+    closeFeedView();
   });
 });

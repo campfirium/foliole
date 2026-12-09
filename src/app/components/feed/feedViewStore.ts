@@ -42,6 +42,10 @@ export function notifyFeedDataChanged() {
   update({ dataRevision: state.dataRevision + 1 });
 }
 
+export function isFeedViewOpen() {
+  return state.open;
+}
+
 export function useFeedViewOpen() {
   return useSyncExternalStore(subscribe, () => state.open, () => false);
 }
