@@ -14,8 +14,8 @@ import { notifyRuntimeStateChanged } from '../ipc/runtimeStateChangedEvents.js';
 
 import { extractFeedArticleOffMainThread } from './feedArticleWorkerClient.js';
 import { createFeedBufferDeps } from './feedBufferRuntime.js';
-import { syncFeedBuffer } from './feedBufferSync.js';
-import { type FeedFetcherDeps, refreshFeedSubscriptions } from './feedFetcher.js';
+import { refreshFeedsAfterBuffer, syncFeedBuffer } from './feedBufferSync.js';
+import type { FeedFetcherDeps } from './feedFetcher.js';
 import { type FeedFullTextDeps, type FeedFullTextResult, resolveFeedFullTextTarget, runFeedFullTextJob } from './feedFullText.js';
 import { createFeedFullTextQueue } from './feedFullTextQueue.js';
 import { processFeedResponseOffMainThread } from './feedParseWorkerClient.js';
@@ -124,20 +124,28 @@ export function saveFeedFetchSettings(raw: unknown) {
   return settings;
 }
 
+function createRuntimeFeedBufferDeps(deps: FeedFetcherDeps) {
+  return createFeedBufferDeps(deps, {
+    // Once per subscription after the whole backlog is in; null means "among all its posts".
+    onCollected: (sourceId, itemIds) => void queueAutoFullText(sourceId, itemIds ?? undefined),
+    onUnreadableEntry: (detail) => appendMainProcessDiagnosticLog('feed_buffer_entry_unreadable', detail)
+  });
+}
+
 /**
- * Collects what the cloud buffer stored, before fetching feeds directly. Runs
+ * Collects what the cloud buffer stored, then fetches the given subscriptions
+ * (all when null) directly, unless a backlog is still being collected. Call
  * inside the fetch queue; a buffer that is off or fails never stops the fetch.
  */
-export async function collectFeedBufferQuietly(deps: FeedFetcherDeps) {
-  const result = await syncFeedBuffer(createFeedBufferDeps(deps));
-  if (result.status === 'failed') appendMainProcessDiagnosticLog('feed_buffer_sync_failed', { error: result.error });
-  return result;
+export function refreshFeedsWithBuffer(deps: FeedFetcherDeps, sourceIds: string[] | null) {
+  return refreshFeedsAfterBuffer(createRuntimeFeedBufferDeps(deps), deps, sourceIds,
+    (error) => appendMainProcessDiagnosticLog('feed_buffer_sync_failed', { error }));
 }
 
 /** "Sync now" on the management page: waits its turn in the fetch queue. */
 export function syncFeedBufferNow() {
   const deps = createFeedFetcherDeps();
-  return runFeedFetchExclusive(() => syncFeedBuffer(createFeedBufferDeps(deps)));
+  return runFeedFetchExclusive(() => syncFeedBuffer(createRuntimeFeedBufferDeps(deps)));
 }
 
 let feedScheduler: ReturnType<typeof createFeedScheduler> | null = null;
@@ -152,10 +160,7 @@ export function startFeedScheduler() {
     loadSettings: loadFeedFetchSettings,
     onError: (error) => appendMainProcessDiagnosticLog('feed_scheduled_fetch_failed', { error }),
     refresh: async (sourceIds) => {
-      await runFeedFetchExclusive(async () => {
-        await collectFeedBufferQuietly(deps);
-        return refreshFeedSubscriptions(deps, sourceIds);
-      });
+      await runFeedFetchExclusive(() => refreshFeedsWithBuffer(deps, sourceIds));
       notifyRuntimeStateChanged('feed');
     }
   });

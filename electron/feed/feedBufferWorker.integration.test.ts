@@ -210,4 +210,14 @@ describe.skipIf(!wranglerBin)('Feed buffer Worker under wrangler dev', () => {
     expect(new Set(remaining.entries.map((entry) => entry.sourceId))).toEqual(new Set(['rss']));
     expect((await call('GET', '/v1/status')).body).toMatchObject({ sources: 1, subscriptionsVersion: 2 });
   });
+
+  it('clears collected posts on a cumulative confirmation and does not store them again', async () => {
+    const page = await entriesAfter(0);
+    expect(page.entries.length).toBeGreaterThan(0);
+    expect((await call('POST', '/v1/ack', { upToSeq: 'x' })).status).toBe(400);
+    expect(await call('POST', '/v1/ack', { upToSeq: page.cursor })).toEqual({ body: { cleared: page.entries.length, upToSeq: page.cursor }, status: 200 });
+    expect(await entriesAfter(0)).toEqual({ cursor: page.cursor, entries: [], hasMore: false });
+    expect((await call('POST', '/v1/run')).body).toMatchObject({ stored: 0 });
+    expect((await call('GET', '/v1/status')).body).toMatchObject({ entries: 0, protocol: 2 });
+  });
 });

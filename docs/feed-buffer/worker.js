@@ -1,13 +1,14 @@
 // Foliole Feed buffer: a Cloudflare Worker + D1 that keeps fetching your feeds
 // while the computer that fetches them is off, so posts that slide out of a
 // feed in the meantime are not lost. Deploy it to your own Cloudflare account;
-// see README.md. It stores only the raw text of new posts (gzip, 30 days) and
-// never parses article bodies or knows what you have read.
+// see README.md. It stores only the raw text of new posts (gzip) until the
+// computer confirms it has them, at most 365 days, and never parses article
+// bodies or knows what you have read.
 /* global AbortSignal, Blob, CompressionStream, Response, TextDecoder, TextEncoder, URL, btoa, crypto, fetch */
 
-const PROTOCOL_VERSION = 1;
-const RETENTION_DAYS = 30;
-const FORGET_KEYS_AFTER_DAYS = 365;
+const PROTOCOL_VERSION = 2;
+/** Posts the computer never collected, and the keys of collected ones, go after a year. */
+const KEEP_DAYS = 365;
 const MAX_FEED_BYTES = 5 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 15_000;
 /** The free plan allows 50 outgoing requests per run; keep headroom. */
@@ -40,8 +41,8 @@ async function ensureSchema(db) {
 // parses it exactly like a feed it fetched itself.
 
 const XML_SPLITS = [
-  { format: 'atom', root: /<feed\b/i, item: /<entry\b[^>]*>[\s\S]*?<\/entry\s*>/gi, keys: [/<id\b[^>]*>([\s\S]*?)<\/id\s*>/i, /<link\b[^>]*\bhref\s*=\s*["']([^"']+)["']/i] },
-  { format: 'rss', root: /<(rss|rdf:RDF)\b/i, item: /<item\b[^>]*>[\s\S]*?<\/item\s*>/gi, keys: [/<guid\b[^>]*>([\s\S]*?)<\/guid\s*>/i, /<link\b[^>]*>([\s\S]*?)<\/link\s*>/i, /<item\b[^>]*\brdf:about\s*=\s*["']([^"']+)["']/i] }
+  { format: 'atom', root: /<feed\b/i, item: /<entry\b[^>]*>[\s\S]*?<\/entry\s*>/gi, open: /<entry\b/gi, close: /<\/entry\s*>/gi, keys: [/<id\b[^>]*>([\s\S]*?)<\/id\s*>/i, /<link\b[^>]*\bhref\s*=\s*["']([^"']+)["']/i] },
+  { format: 'rss', root: /<(rss|rdf:RDF)\b/i, item: /<item\b[^>]*>[\s\S]*?<\/item\s*>/gi, open: /<item\b/gi, close: /<\/item\s*>/gi, keys: [/<guid\b[^>]*>([\s\S]*?)<\/guid\s*>/i, /<link\b[^>]*>([\s\S]*?)<\/link\s*>/i, /<item\b[^>]*\brdf:about\s*=\s*["']([^"']+)["']/i] }
 ];
 
 function declaredCharset(contentType, head) {
@@ -64,6 +65,8 @@ async function splitXml(text) {
   const split = XML_SPLITS.find((candidate) => candidate.root.test(head));
   if (!split) return null;
   const matches = [...text.matchAll(split.item)];
+  // Nested or unclosed posts would be cut wrong: keep the whole feed instead.
+  if (matches.length !== (text.match(split.open) ?? []).length || matches.length !== (text.match(split.close) ?? []).length) return null;
   if (matches.length === 0) return { entries: [], format: split.format };
   const first = matches[0];
   const last = matches[matches.length - 1];
@@ -96,8 +99,8 @@ async function splitJson(text) {
 
 /**
  * Splits a feed into one document per post. Returns null when it cannot: the
- * feed is not UTF-8 or not a recognizable RSS, Atom or JSON Feed. Those are
- * kept as whole snapshots for the desktop to parse.
+ * feed is not UTF-8, not a recognizable RSS, Atom or JSON Feed, or its posts
+ * are nested or unclosed. Those are kept as whole snapshots for the desktop to parse.
  */
 export async function splitFeed(bytes, contentType) {
   const head = new TextDecoder('latin1').decode(bytes.slice(0, 512));
@@ -197,7 +200,7 @@ async function fetchSource(db, source, now) {
   return stored;
 }
 
-/** One fetch round: the least recently fetched sources first, then expire old posts. */
+/** One fetch round: the least recently fetched sources first, then forget what is a year old. */
 export async function runBuffer(env, now = Date.now()) {
   const db = env.DB;
   await ensureSchema(db);
@@ -205,12 +208,9 @@ export async function runBuffer(env, now = Date.now()) {
     .bind(SOURCES_PER_RUN).all();
   let stored = 0;
   for (const source of sources) stored += await fetchSource(db, source, now);
-  const day = 24 * 60 * 60 * 1000;
-  await db.batch([
-    // Bodies go after 30 days; the key stays a year so a post still in the feed is not stored again.
-    db.prepare("UPDATE entries SET body = X'', expired = 1 WHERE expired = 0 AND fetched_at < ?").bind(new Date(now - RETENTION_DAYS * day).toISOString()),
-    db.prepare('DELETE FROM entries WHERE fetched_at < ?').bind(new Date(now - FORGET_KEYS_AFTER_DAYS * day).toISOString())
-  ]);
+  // Collected posts keep only their key, so a post still in the feed is not stored again;
+  // after a year the key goes too, and so does a post the computer never collected.
+  await db.prepare('DELETE FROM entries WHERE fetched_at < ?').bind(new Date(now - KEEP_DAYS * 24 * 60 * 60 * 1000).toISOString()).run();
   await writeMeta(db, 'last_run_at', new Date(now).toISOString());
   return { fetched: sources.length, stored };
 }
@@ -304,6 +304,20 @@ async function getEntries(url, db) {
   return json({ cursor, entries, hasMore });
 }
 
+/**
+ * The computer stored every entry up to `upToSeq`: their bodies are cleared,
+ * keeping only the key. Acknowledgements are cumulative, so a repeated or
+ * older one changes nothing.
+ */
+async function acknowledge(request, db) {
+  let body;
+  try { body = await request.json(); } catch { return json({ error: 'invalid_json' }, 400); }
+  const upToSeq = body?.upToSeq;
+  if (!Number.isSafeInteger(upToSeq) || upToSeq < 0) return json({ error: 'invalid_request' }, 400);
+  const result = await db.prepare("UPDATE entries SET body = X'', expired = 1 WHERE expired = 0 AND seq <= ?").bind(upToSeq).run();
+  return json({ cleared: result.meta?.changes ?? 0, upToSeq });
+}
+
 async function getStatus(db) {
   const sources = await db.prepare('SELECT COUNT(*) AS count, SUM(last_error IS NOT NULL) AS failing FROM sources').first();
   const entries = await db.prepare('SELECT COUNT(*) AS count, MAX(seq) AS latest FROM entries WHERE expired = 0').first();
@@ -327,6 +341,7 @@ export default {
     if (url.pathname === '/v1/status' && request.method === 'GET') return getStatus(env.DB);
     if (url.pathname === '/v1/subscriptions' && request.method === 'PUT') return putSubscriptions(request, env.DB);
     if (url.pathname === '/v1/entries' && request.method === 'GET') return getEntries(url, env.DB);
+    if (url.pathname === '/v1/ack' && request.method === 'POST') return acknowledge(request, env.DB);
     if (url.pathname === '/v1/run' && request.method === 'POST') return json(await runBuffer(env));
     return json({ error: 'not_found' }, 404);
   },

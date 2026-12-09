@@ -12,14 +12,13 @@ import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { asString, asStringArray } from '../ipc/commandParsers.js';
 
 import { loadFeedBufferSettingsView, saveFeedBufferSettings } from './feedBufferRuntime.js';
-import { refreshAllFeedSubscriptions, refreshFeedSubscriptions } from './feedFetcher.js';
 import { importFeedSubscriptions } from './feedImport.js';
 import {
-  collectFeedBufferQuietly,
   createFeedFetcherDeps,
   loadFeedFetchSettings,
   openFeedDatabase,
   queueAutoFullText,
+  refreshFeedsWithBuffer,
   rescheduleFeedFetching,
   runFeedFetchExclusive,
   saveFeedFetchSettings,
@@ -101,10 +100,8 @@ export function handleFeedManagementCommand(command: string, args: Record<string
     case NATIVE_COMMANDS.refreshFeedSubscriptions: {
       const deps = createFeedFetcherDeps();
       const sourceIds = args.sourceIds === undefined ? null : asStringArray(args.sourceIds, 'sourceIds');
-      return runFeedFetchExclusive(async () => {
-        if (!sourceIds) await collectFeedBufferQuietly(deps);
-        return sourceIds ? refreshFeedSubscriptions(deps, sourceIds) : refreshAllFeedSubscriptions(deps);
-      });
+      // A single subscription's "Refresh now" collects from the buffer first too.
+      return runFeedFetchExclusive(() => refreshFeedsWithBuffer(deps, sourceIds));
     }
     case NATIVE_COMMANDS.importFeedSubscriptions: {
       const entries = parseEntries(args.entries);

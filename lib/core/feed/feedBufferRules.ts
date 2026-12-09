@@ -30,10 +30,16 @@ export interface FeedBufferSettings {
 
 /** Where collecting stands; tied to the buffer address it was made with. */
 export interface FeedBufferState {
+  /** The last collection stopped with more waiting in the buffer. */
+  backlog: boolean;
   cursor: number;
+  /** Subscriptions that got posts during an unfinished backlog; their automatic full text waits until it is all in. */
+  fullTextSourceIds: string[];
   lastError: string | null;
   lastReceived: number;
   lastSyncAt: string | null;
+  /** Stored here but not yet confirmed to the buffer; sent first on the next collection. 0 when none. */
+  pendingAckSeq: number;
   pushedFingerprint: string | null;
   pushedVersion: number;
   url: string;
@@ -48,7 +54,10 @@ export function normalizeFeedBufferSettings(raw: unknown): FeedBufferSettings {
 }
 
 export function emptyFeedBufferState(url: string): FeedBufferState {
-  return { cursor: 0, lastError: null, lastReceived: 0, lastSyncAt: null, pushedFingerprint: null, pushedVersion: 0, url };
+  return {
+    backlog: false, cursor: 0, fullTextSourceIds: [], lastError: null, lastReceived: 0, lastSyncAt: null,
+    pendingAckSeq: 0, pushedFingerprint: null, pushedVersion: 0, url
+  };
 }
 
 export function normalizeFeedBufferState(raw: unknown, url: string): FeedBufferState {
@@ -57,9 +66,11 @@ export function normalizeFeedBufferState(raw: unknown, url: string): FeedBufferS
   if (value.url !== url) return emptyFeedBufferState(url);
   const count = (field: unknown) => typeof field === 'number' && Number.isSafeInteger(field) && field >= 0 ? field : 0;
   const text = (field: unknown) => typeof field === 'string' ? field : null;
+  const ids = Array.isArray(value.fullTextSourceIds) ? value.fullTextSourceIds.filter((id): id is string => typeof id === 'string') : [];
   return {
-    cursor: count(value.cursor), lastError: text(value.lastError), lastReceived: count(value.lastReceived),
-    lastSyncAt: text(value.lastSyncAt), pushedFingerprint: text(value.pushedFingerprint), pushedVersion: count(value.pushedVersion), url
+    backlog: value.backlog === true, cursor: count(value.cursor), fullTextSourceIds: ids, lastError: text(value.lastError),
+    lastReceived: count(value.lastReceived), lastSyncAt: text(value.lastSyncAt), pendingAckSeq: count(value.pendingAckSeq),
+    pushedFingerprint: text(value.pushedFingerprint), pushedVersion: count(value.pushedVersion), url
   };
 }
 

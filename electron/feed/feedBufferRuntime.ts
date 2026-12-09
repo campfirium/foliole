@@ -53,7 +53,10 @@ export function saveFeedBufferSettings(input: FeedBufferSettingsInput): FeedBuff
 }
 
 /** Buffer collection reuses the fetcher's session, parse worker and storage path. */
-export function createFeedBufferDeps(base: FeedFetcherDeps): FeedBufferDeps {
+export function createFeedBufferDeps(
+  base: FeedFetcherDeps,
+  hooks: Pick<FeedBufferDeps, 'onCollected' | 'onUnreadableEntry'> = {}
+): FeedBufferDeps {
   const withOwner = <T>(run: () => T) => runWithDatabaseConnectionOwner(run);
   return {
     connection: () => withOwner(() => {
@@ -65,7 +68,7 @@ export function createFeedBufferDeps(base: FeedFetcherDeps): FeedBufferDeps {
     fetch: base.fetch,
     loadState: (url) => withOwner(() => normalizeFeedBufferState(loadJsonSetting(FEED_BUFFER_STATE_KEY), url)),
     ...(base.now ? { now: base.now } : {}),
-    ...(base.onInserted ? { onInserted: base.onInserted } : {}),
+    ...hooks,
     process: base.process,
     saveState: (state) => withOwner(() => saveJsonSetting(FEED_BUFFER_STATE_KEY, state)),
     sidecarPath: base.sidecarPath,

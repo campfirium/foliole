@@ -5,8 +5,8 @@ Foliole fetches your feed subscriptions on one computer. When that computer is o
 What it does and does not do:
 
 - It fetches the subscriptions Foliole sends it every 30 minutes (up to 40 per run, least recently fetched first).
-- It stores only new posts, one per entry, as the raw feed text (gzip), for 30 days. It does not parse or clean article bodies and never learns what you have read or saved.
-- Feeds that are not UTF-8, or that it cannot split into posts, are kept as a whole copy whenever they change; Foliole parses those itself.
+- It stores only new posts, one per entry, as the raw feed text (gzip). Once Foliole confirms it has stored them, their text is cleared and only a short key stays, so the same post is not stored again. Posts Foliole never collects are deleted after 365 days, and so are the keys. It does not parse or clean article bodies and never learns what you have read or saved.
+- Feeds that are not UTF-8, or that it cannot split cleanly into posts, are kept as a whole copy whenever they change; Foliole parses those itself.
 - Subscriptions you mark **Fetch on this computer only** in Foliole are never sent to the Worker. Mark feeds whose address contains a private token, or that block automated requests, this way.
 - Everything is protected by a token only you know. It is off until you turn it on in Foliole.
 
@@ -26,7 +26,7 @@ The Worker creates its tables on first use.
 
 ## Connect Foliole
 
-On the computer that fetches your subscriptions, open **Feed → Manage subscriptions → Cloud buffer**, enter the Worker address and the token, and turn it on. Foliole then sends the list of subscriptions (without the ones fetched on this computer only), and on every refresh first collects what the buffer stored, before fetching the feeds itself. Posts it already has are skipped.
+On the computer that fetches your subscriptions, open **Feed → Manage subscriptions → Cloud buffer**, enter the Worker address and the token, and turn it on. On every refresh Foliole first collects what the buffer stored and confirms it, then sends the list of subscriptions (without the ones fetched on this computer only), and only then fetches the feeds itself. Posts it already has are skipped. When a long time off left more than one refresh can collect, Foliole keeps collecting on the next refreshes before it fetches the feeds itself again.
 
 ## API (for reference)
 
@@ -37,6 +37,7 @@ All requests need `Authorization: Bearer <token>`.
 | `GET /v1/status` | Counts, last run time, subscription list version. |
 | `PUT /v1/subscriptions` | `{ "version": n, "subscriptions": [{ "id", "url" }] }`. Replaces the list; accepted only when `version` is higher than the stored one (otherwise `409` with the stored version). Removed subscriptions lose their stored posts. |
 | `GET /v1/entries?after=<cursor>&limit=<n>` | Entries after the cursor, oldest first: `{ entries: [{ seq, sourceId, kind, contentType, fetchedAt, body }], cursor, hasMore }`. `body` is base64 of gzip. `kind` is `rss`, `atom` or `json` for one-post feed documents, or `snapshot` for a whole feed. Pages hold at most 200 entries or about 4 MB. |
+| `POST /v1/ack` | `{ "upToSeq": n }`: Foliole has stored every entry up to `n`; their text is cleared (`{ cleared, upToSeq }`). Cumulative, so sending it again is harmless. |
 | `POST /v1/run` | Fetch now instead of waiting for the schedule. |
 
 ## Remove
