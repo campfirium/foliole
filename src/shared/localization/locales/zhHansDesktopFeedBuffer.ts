@@ -20,6 +20,9 @@ export const ZH_HANS_DESKTOP_FEED_BUFFER_TRANSLATIONS: Partial<Record<Translatio
   'desktop.feed.buffer.backlog': '云端还有积压待收，下一轮继续收取；收完后才直接抓取订阅。',
   'desktop.feed.buffer.cannotFetch': '云端代抓屡次抓不到这个订阅，而这台电脑能抓到，可能该站拦截了 Cloudflare。',
   'desktop.feed.buffer.cannotFetchAction': '改为仅在本机抓取',
+  'desktop.feed.display.title': '显示',
+  'desktop.feed.display.railDot': '在 Feed 按钮上显示未读小圆点',
+  'desktop.feed.display.railDotDescription': '有未读文章时，在左侧窄栏的 Feed 按钮上显示一个小圆点。',
   'desktop.feed.fetch.allowLocal': '允许局域网地址',
   'desktop.feed.fetch.allowLocalDescription': '可以订阅本机或局域网里的源，例如 NAS 上的订阅；这类订阅只在这台电脑上抓取。公网上的订阅仍不能跳转或链接到局域网地址。'
 };

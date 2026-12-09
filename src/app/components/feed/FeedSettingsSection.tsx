@@ -31,6 +31,7 @@ import { feedBufferCannotFetch, feedSubscriptionStatus, formatFeedInterval } fro
 import { FeedOpmlSection } from './FeedOpmlSection';
 import { patchSubscription, useFeedSubscriptionActions } from './feedSubscriptionActions';
 import { feedFetcherLabel } from './FeedSubscriptionColumn';
+import { setFeedRailUnreadDot, useFeedRailUnreadDot } from './feedRailUnreadDot';
 import { notifyFeedDataChanged } from './feedViewStore';
 import { useFeedRemoteSources, useFeedSubscriptions } from './useFeedViewModel';
 
@@ -59,6 +60,7 @@ export function FeedSettingsSection(props: { onOpenAppearance?: () => void } = {
             </SettingsRow>
           </SettingsSection>
         ) : null}
+        <FeedDisplaySettingsSection />
         {settings.value ? <FeedFetchSettingsSection onChange={settings.save} value={settings.value} /> : null}
         <FeedBufferSection buffer={buffer} />
         <FeedOpmlSection subscriptions={subscriptions} />
@@ -138,6 +140,19 @@ function useFeedFetchSettings() {
     });
   }, [t]);
   return { save, value };
+}
+
+/** How the Feed button in the left rail shows unread posts. */
+function FeedDisplaySettingsSection() {
+  const { t } = useLocalization();
+  const railDot = useFeedRailUnreadDot();
+  return (
+    <SettingsSection title={t('desktop.feed.display.title')}>
+      <SettingsRow controlLayout="inline" description={t('desktop.feed.display.railDotDescription')} title={t('desktop.feed.display.railDot')}>
+        <AppSwitch aria-label={t('desktop.feed.display.railDot')} checked={railDot} onCheckedChange={setFeedRailUnreadDot} />
+      </SettingsRow>
+    </SettingsSection>
+  );
 }
 
 /** Automatic fetching and which addresses may be fetched at all. */

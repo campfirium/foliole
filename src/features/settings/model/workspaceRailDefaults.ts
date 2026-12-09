@@ -45,10 +45,20 @@ export const DEFAULT_WORKSPACE_RAIL_ITEMS: WorkspaceRailItemConfig[] = [
     iconId: 'BookOpen'
   },
   {
+    id: FEED_RAIL_ITEM_ID,
+    commandId: APP_COMMAND_IDS.toggleFeedView,
+    section: 'top',
+    order: 3,
+    visible: true,
+    source: 'system',
+    iconId: 'Rss',
+    labelOverride: 'desktop.command.toggleFeedView'
+  },
+  {
     id: 'system.global-capture',
     commandId: DESKTOP_GLOBAL_CAPTURE_ACTION.id,
     section: 'top',
-    order: 3,
+    order: 4,
     visible: true,
     source: 'system',
     iconId: DESKTOP_GLOBAL_CAPTURE_ACTION.iconId
@@ -57,7 +67,7 @@ export const DEFAULT_WORKSPACE_RAIL_ITEMS: WorkspaceRailItemConfig[] = [
     id: 'system.open-file',
     commandId: APP_COMMAND_IDS.openLocalFile,
     section: 'top',
-    order: 4,
+    order: 5,
     visible: true,
     source: 'system',
     iconId: 'FileSymlink'
@@ -66,7 +76,7 @@ export const DEFAULT_WORKSPACE_RAIL_ITEMS: WorkspaceRailItemConfig[] = [
     id: 'system.review-statistics',
     commandId: APP_COMMAND_IDS.openReviewCalendar,
     section: 'top',
-    order: 5,
+    order: 6,
     visible: true,
     source: 'system',
     iconId: 'ChartNoAxesColumnIncreasing',
@@ -76,7 +86,7 @@ export const DEFAULT_WORKSPACE_RAIL_ITEMS: WorkspaceRailItemConfig[] = [
     id: 'system.workspace-search',
     commandId: APP_COMMAND_IDS.openWorkspaceSearch,
     section: 'top',
-    order: 6,
+    order: 7,
     visible: true,
     source: 'system',
     iconId: 'Search'
@@ -85,7 +95,7 @@ export const DEFAULT_WORKSPACE_RAIL_ITEMS: WorkspaceRailItemConfig[] = [
     id: 'system.command-palette',
     commandId: APP_COMMAND_IDS.openCommandPalette,
     section: 'top',
-    order: 7,
+    order: 8,
     visible: true,
     source: 'system',
     iconId: 'SquareChevronRight'
@@ -94,7 +104,7 @@ export const DEFAULT_WORKSPACE_RAIL_ITEMS: WorkspaceRailItemConfig[] = [
     id: 'system.material-history',
     commandId: APP_COMMAND_IDS.openMaterialHistory,
     section: 'top',
-    order: 8,
+    order: 9,
     visible: true,
     source: 'system',
     iconId: 'Clock',
@@ -104,21 +114,11 @@ export const DEFAULT_WORKSPACE_RAIL_ITEMS: WorkspaceRailItemConfig[] = [
     id: SUPER_MEMO_RAIL_ITEM_ID,
     commandId: APP_COMMAND_IDS.importSuperMemo,
     section: 'top',
-    order: 9,
+    order: 10,
     visible: true,
     source: 'system',
     iconId: 'DatabaseBackup',
     labelOverride: 'desktop.command.importSuperMemo'
-  },
-  {
-    id: FEED_RAIL_ITEM_ID,
-    commandId: APP_COMMAND_IDS.toggleFeedView,
-    section: 'top',
-    order: 10,
-    visible: true,
-    source: 'system',
-    iconId: 'Rss',
-    labelOverride: 'desktop.command.toggleFeedView'
   },
   {
     id: 'system.feedback',

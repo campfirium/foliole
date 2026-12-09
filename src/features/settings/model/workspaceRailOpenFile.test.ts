@@ -27,7 +27,7 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-it('prioritizes import and places external documents below global capture by default', () => {
+it('prioritizes import, puts Feed below reading mode and places external documents below global capture by default', () => {
   vi.stubGlobal('electronAPI', { invoke: vi.fn() });
   vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel');
 
@@ -35,10 +35,11 @@ it('prioritizes import and places external documents below global capture by def
     const visibleCommands = getWorkspaceRailSectionItems(items, 'top')
       .filter((item) => item.visible)
       .map((item) => item.commandId);
-    expect(visibleCommands.slice(0, 5)).toEqual([
+    expect(visibleCommands.slice(0, 6)).toEqual([
       APP_COMMAND_IDS.importSingleFile,
       APP_COMMAND_IDS.clipboardImport,
       APP_COMMAND_IDS.toggleImmersiveMode,
+      APP_COMMAND_IDS.toggleFeedView,
       DESKTOP_GLOBAL_CAPTURE_ACTION.id,
       APP_COMMAND_IDS.openLocalFile
     ]);
