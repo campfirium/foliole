@@ -25,7 +25,7 @@ export function FeedRailAction({
     <span className="relative inline-flex">
       <WorkspaceRailTooltipButton
         aria-pressed={open}
-        className={`${className} ${open ? 'bg-foreground/[0.06] text-foreground' : ''} ${dimmed ? '[&_svg]:opacity-30 hover:[&_svg]:opacity-100' : ''}`}
+        className={`${className} ${open ? 'text-foreground' : ''} ${dimmed ? '[&_svg]:opacity-30 hover:[&_svg]:opacity-100' : ''}`}
         data-feed-unread={unread}
         data-feed-dimmed={dimmed ? 'true' : undefined}
         icon={icon}

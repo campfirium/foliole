@@ -85,7 +85,7 @@ export function FeedListHeader({ feed }: { feed: FeedModeValue }) {
         />
         <AppIconButton
           aria-pressed={unreadOnly}
-          className={`${ICON_BUTTON_CLASS_NAME} aria-pressed:bg-foreground/[0.06] aria-pressed:text-foreground`}
+          className={`${ICON_BUTTON_CLASS_NAME} aria-pressed:text-foreground`}
           data-testid="feed-unread-toggle"
           icon={unreadOnly ? <CircleDot size={15} strokeWidth={1.9} /> : <Circle size={15} strokeWidth={1.9} />}
           label={unreadOnly ? t('desktop.feed.showAll') : t('desktop.feed.showUnreadOnly')}
