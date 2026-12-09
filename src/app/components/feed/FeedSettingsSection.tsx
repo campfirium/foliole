@@ -1,43 +1,30 @@
-import type { FeedRemoteSource } from '../../../../lib/core/feed/feedRemoteSources';
 import { FEED_REFRESH_INTERVAL_CHOICES, type FeedFetchSettings } from '../../../../lib/core/feed/feedSchedule';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
-import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
 import {
   AppButton,
   AppSwitch,
-  requestAppConfirmation,
   SETTINGS_SELECT_WIDTH_CLASS_NAME,
   settingsFieldClassName,
   SettingsRow,
   SettingsSection
 } from '../../../shared/ui';
-import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
-import { errorMessage } from './feedArticleActions';
 import { FeedBufferSection, useFeedBuffer } from './FeedBufferSection';
-import { FeedGapAdvice } from './FeedGapNote';
 import { FeedListDensityRow } from './FeedListDensityRow';
 import { formatFeedInterval } from './feedManagementModel';
-import { FeedOpmlSection } from './FeedOpmlSection';
 import { setFeedRailUnreadDot, useFeedRailUnreadDot } from './feedRailUnreadDot';
 import { FeedReadingPaddingRow } from './FeedReadingPaddingRow';
-import { feedFetcherLabel } from './FeedSubscriptionColumn';
-import { notifyFeedDataChanged, openFeedManagement } from './feedViewStore';
+import { openFeedManagement } from './feedViewStore';
 import { useFeedFetchSettings } from './useFeedFetchSettings';
-import { useFeedRemoteSources, useFeedSubscriptions } from './useFeedViewModel';
 
 /** Settings → Feed: automatic fetching, the cloud buffer, OPML, each subscription and the ones other computers fetch. */
 export function FeedSettingsSection(props: { onCloseSettings?: () => void; onOpenAppearance?: () => void } = {}) {
   const { t } = useLocalization();
-  const subscriptions = useFeedSubscriptions();
-  const remoteSources = useFeedRemoteSources();
   const settings = useFeedFetchSettings();
   const buffer = useFeedBuffer();
-  const bufferEnabled = buffer.view?.enabled === true;
   return (
     <div data-testid="feed-settings">
       <div>
-        <FeedGapAdvice bufferEnabled={bufferEnabled} subscriptions={subscriptions} />
         {props.onOpenAppearance ? (
           <SettingsSection>
             <SettingsRow
@@ -54,7 +41,6 @@ export function FeedSettingsSection(props: { onCloseSettings?: () => void; onOpe
         <FeedDisplaySettingsSection />
         {settings.value ? <FeedFetchSettingsSection onChange={settings.save} value={settings.value} /> : null}
         <FeedBufferSection buffer={buffer} />
-        <FeedOpmlSection subscriptions={subscriptions} />
         <SettingsSection>
           <SettingsRow
             controlLayout="inline"
@@ -72,53 +58,8 @@ export function FeedSettingsSection(props: { onCloseSettings?: () => void; onOpe
             </AppButton>
           </SettingsRow>
         </SettingsSection>
-        {remoteSources.length > 0 ? (
-          <SettingsSection description={t('desktop.feed.remoteSourcesDescription')} title={t('desktop.feed.remoteSources')}>
-            {remoteSources.map((source) => <FeedRemoteSourceRow key={source.id} source={source} />)}
-          </SettingsSection>
-        ) : null}
       </div>
     </div>
-  );
-}
-
-/** A subscription another computer fetches: who fetches it, and taking it over while that computer is still in the group. */
-function FeedRemoteSourceRow({ source }: { source: FeedRemoteSource }) {
-  const { t } = useLocalization();
-  const device = source.fetcherDeviceName ?? t('desktop.feed.fetchedByUnknown');
-  const takeOver = async () => {
-    const confirmed = await requestAppConfirmation({
-      confirmLabel: t('desktop.feed.takeOver'),
-      description: t('desktop.feed.takeOverDescription', { device }),
-      title: t('desktop.feed.takeOverTitle', { title: source.title })
-    });
-    if (!confirmed) return;
-    try {
-      await getFeedRepository()!.requestHandoff(source.id);
-      notifyFeedDataChanged();
-      showAppRuntimeNotice(t('desktop.feed.takeOverRequested', { device }), 'success');
-    } catch (error) {
-      showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) }));
-    }
-  };
-  return (
-    <SettingsRow
-      controlLayout="inline"
-      data-feed-remote-source={source.id}
-      description={(
-        <>
-          <span className="block truncate">{[source.groupName, feedFetcherLabel(t, source.fetcherDeviceName)].filter(Boolean).join(' · ')}</span>
-          {source.fetcherGone ? <span className="block text-destructive" data-feed-status="fetcher-gone">{t('desktop.feed.fetcherGone', { device })}</span> : null}
-        </>
-      )}
-      title={source.title}
-    >
-      {source.fetcherGone ? null : (
-        <AppButton disabled={source.handoffRequested} onClick={() => void takeOver()} variant="subtle">
-          {source.handoffRequested ? t('desktop.feed.takeOverPending') : t('desktop.feed.takeOver')}
-        </AppButton>
-      )}
-    </SettingsRow>
   );
 }
 

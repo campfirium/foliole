@@ -6,12 +6,15 @@ import { useLocalization } from '../../../shared/localization/LocalizationProvid
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
 import { AppButton, SettingsSection } from '../../../shared/ui';
 
+import { FeedGapAdvice } from './FeedGapNote';
+import { FeedOpmlSection } from './FeedOpmlSection';
+import { FeedRemoteSourceRow } from './FeedRemoteSourceRow';
+import { groupFeedSubscriptions } from './FeedSubscriptionColumn';
 import { FeedSubscriptionEditDialog } from './FeedSubscriptionEditDialog';
 import { FeedSubscriptionRow } from './FeedSubscriptionRow';
-import { groupFeedSubscriptions } from './FeedSubscriptionColumn';
 import { FeedTreeContextMenu, type FeedTreeMenuState } from './FeedTreeContextMenu';
 import { useFeedFetchSettings } from './useFeedFetchSettings';
-import { useFeedSubscriptions } from './useFeedViewModel';
+import { useFeedRemoteSources, useFeedSubscriptions } from './useFeedViewModel';
 
 function useFeedBufferView() {
   const [view, setView] = useState<FeedBufferSettingsView | null>(null);
@@ -31,6 +34,7 @@ function useFeedBufferView() {
 export function FeedManagementPage({ onClose }: { onClose: () => void }) {
   const { t } = useLocalization();
   const subscriptions = useFeedSubscriptions();
+  const remoteSources = useFeedRemoteSources();
   const settings = useFeedFetchSettings();
   const bufferView = useFeedBufferView();
   const [menu, setMenu] = useState<FeedTreeMenuState | null>(null);
@@ -43,7 +47,9 @@ export function FeedManagementPage({ onClose }: { onClose: () => void }) {
         <AppButton onClick={onClose} variant="subtle">{t('desktop.feed.manage.close')}</AppButton>
       </div>
       <p className="px-settings-panel-x pb-2 text-ui-md text-foreground/64">{t('desktop.feed.manage.description')}</p>
-      <SettingsSection>
+      <FeedGapAdvice bufferEnabled={bufferView?.enabled === true} subscriptions={subscriptions} />
+      <FeedOpmlSection subscriptions={subscriptions} />
+      <SettingsSection title={t('desktop.feed.manageSubscriptions')}>
         {subscriptions.length === 0 ? (
           <p className="px-settings-panel-x text-ui-md text-foreground/64">{t('desktop.feed.noSubscriptions')}</p>
         ) : subscriptions.map((subscription) => (
@@ -59,6 +65,11 @@ export function FeedManagementPage({ onClose }: { onClose: () => void }) {
           />
         ))}
       </SettingsSection>
+      {remoteSources.length > 0 ? (
+        <SettingsSection description={t('desktop.feed.remoteSourcesDescription')} title={t('desktop.feed.remoteSources')}>
+          {remoteSources.map((source) => <FeedRemoteSourceRow key={source.id} source={source} />)}
+        </SettingsSection>
+      ) : null}
       <FeedTreeContextMenu menu={menu} onClose={() => setMenu(null)} onEdit={setEditing} />
       <FeedSubscriptionEditDialog groupNames={groupNames} onClose={() => setEditing(null)} subscription={editing} />
     </div>

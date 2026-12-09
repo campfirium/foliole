@@ -87,7 +87,7 @@ export function FeedListColumns({ feed }: { feed: FeedModeValue }) {
           busy={feed.model.busy}
           onAdd={(url) => void feed.model.addSubscription(url).then((added) => { if (added) setAdding(false); })}
           onClose={() => setAdding(false)}
-          onImportOpml={openSettings}
+          onImportOpml={() => { setAdding(false); openFeedManagement(); }}
           onOpenSettings={openSettings}
         />
       ) : null}

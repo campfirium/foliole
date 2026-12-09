@@ -5,6 +5,7 @@ import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import { renderWithLocalization } from '../../../shared/localization/testLocalization';
 
 const repository = vi.hoisted(() => ({
+  listRemoteSources: vi.fn(async () => [{ fetcherDeviceName: 'Studio Mac', fetcherGone: false, groupName: null, handoffRequested: false, id: 'r1', title: 'Remote feed' }]),
   listSubscriptions: vi.fn(),
   loadBufferSettings: vi.fn(async () => ({ backlog: false, cloudFailingSourceIds: [], enabled: false, hasToken: false, lastError: null, lastErrorKind: null, lastReceived: 0, lastRunAt: null, lastSyncAt: null, stalled: false, storageFull: false, url: '' })),
   loadFetchSettings: vi.fn(async () => ({ allowPrivateNetwork: false, intervalMinutes: 30, refreshOnLaunch: true })),
@@ -65,4 +66,12 @@ it('opens Feed with the management page and drops it when Feed closes', async ()
   expect(renderHook(() => store.useFeedManaging()).result.current).toBe(true);
   store.closeFeedView();
   expect(renderHook(() => store.useFeedManaging()).result.current).toBe(false);
+});
+
+it('holds OPML import and export and the subscriptions other computers fetch', async () => {
+  renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
+  await screen.findByText('Alpha');
+  expect(screen.getByRole('button', { name: /Import OPML/ })).toBeTruthy();
+  expect(screen.getByRole('button', { name: /Export OPML/ })).toBeTruthy();
+  expect(await screen.findByText('Remote feed')).toBeTruthy();
 });
