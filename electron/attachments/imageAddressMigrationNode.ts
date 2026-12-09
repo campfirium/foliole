@@ -39,14 +39,18 @@ function remapSources(value: string | null, keys: string[], target: string) {
   return JSON.stringify(sources);
 }
 
-function assertNotEditing(driver: DatabaseDriver, nodeId: string) {
-  const hold = driver.queryOne(`SELECT 1 FROM node_version_local_holds
+/** True while the user holds this Node, or one of its anchored children, open in an editor. */
+export function isNodeBeingEdited(driver: DatabaseDriver, nodeId: string) {
+  return !!driver.queryOne(`SELECT 1 FROM node_version_local_holds
     WHERE object_id = ? OR object_id IN (SELECT id FROM nodes WHERE parent_id = ? AND deleted_at IS NULL)
     LIMIT 1`, [nodeId, nodeId]);
-  if (hold) throw new Error('image_migration_editor_active');
 }
 
-function versionChanges(driver: DatabaseDriver, ids: string[], hostName: string, now: string) {
+function assertNotEditing(driver: DatabaseDriver, nodeId: string) {
+  if (isNodeBeingEdited(driver, nodeId)) throw new Error('image_migration_editor_active');
+}
+
+export function versionChanges(driver: DatabaseDriver, ids: string[], hostName: string, now: string) {
   for (const id of ids) {
     driver.execute('UPDATE nodes SET sync_dirty = 1, last_modified_by_host_name = ? WHERE id = ?', [hostName, id]);
     if (!flushNodeSyncVersionWithDriver(driver, id, hostName, now, undefined)) {

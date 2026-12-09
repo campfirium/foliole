@@ -26,6 +26,7 @@ import {
   parseNodeCreationMutationArgs,
   parseNodeSnapshotArgs
 } from './commandParsers.js';
+import { alignCreatedTextAnchor } from './createNodeAnchorCheck.js';
 import {
   parseMoveNodesArgs,
   parseRestoreNodesArgs,
@@ -70,6 +71,7 @@ function buildNodeContentWithAnchorsResult(args: {
 
 function handleCreateNodeCommand(args: Record<string, unknown>, kind: 'folder' | 'topic' | 'item', originWindow: OriginWindow) {
   const parsed = parseNodeCreationMutationArgs(args, kind);
+  parsed.node.anchorLink = alignCreatedTextAnchor(openDatabaseConnection().driver, parsed.node.parentNodeId, parsed.node.anchorLink);
   const added = parseNewImageReferences(args.newImageReferences);
   const currentVersionId = added.length
     ? createVersionedNodeSnapshot(parsed.node, { newImageReferences: added })

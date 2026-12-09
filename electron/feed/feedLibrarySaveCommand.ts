@@ -4,10 +4,12 @@ import { getFeedItem, getFeedSubscription } from '../../lib/core/feed/feedStore.
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { loadOrCreateDesktopHostName } from '../database/hostProfile.js';
 import { enqueueCoalescedWorkspaceSearchInvalidation } from '../database/searchIndexInvalidationCoalescer.js';
+import { appendMainProcessDiagnosticLog } from '../diagnostics/mainProcessDiagnostics.js';
 import { ImageLocalizationContext } from '../import/imageLocalizationContext.js';
 import { notifyWorkspaceContentChanged } from '../ipc/workspaceContentChangedEvents.js';
 import { scheduleMirrorSync } from '../mirror/mirrorSyncScheduler.js';
 
+import { localizeSavedFeedTopicImages } from './feedImageLocalization.js';
 import { openFeedDatabase } from './feedRuntime.js';
 
 const IMAGE_LOCALIZATION_BUDGET_MS = 30_000;
@@ -55,6 +57,12 @@ export async function saveFeedItemCommand(itemId: string, options: { textOnly?: 
     enqueueCoalescedWorkspaceSearchInvalidation([result.nodeId]);
     scheduleMirrorSync([result.nodeId]);
     notifyWorkspaceContentChanged(null, { workspaceScope: { kind: 'nodes', nodeIds: [result.nodeId], structure: true } });
+    if (options.textOnly && result.status === 'created') {
+      // After the text is saved the images follow on their own; a failure leaves their remote links in place.
+      void localizeSavedFeedTopicImages(result.nodeId).catch((error: unknown) => {
+        appendMainProcessDiagnosticLog('feed_image_localization_failed', { message: error instanceof Error ? error.message : String(error) });
+      });
+    }
   }
   return result;
 }
