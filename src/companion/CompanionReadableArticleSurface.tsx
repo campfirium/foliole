@@ -57,7 +57,7 @@ export interface ImmersiveReadableArticleProps {
   answer?: string | null;
   isReviewItem?: boolean;
   footer?: ReactNode;
-  collapsibleFooter?: boolean;
+  collapsibleFooter?: boolean; annotationDraft?: boolean; // annotationDraft: an unsaved Feed post, annotatable without a library node
   endOfArticleAction?: ReactNode;
   header?: ReactNode;
   breadcrumbAnchor?: StoredAnchorLink | null;
@@ -97,7 +97,7 @@ function useImmersiveReadableArticleModel(props: ImmersiveReadableArticleProps, 
   const toolbarAppearance = useCompanionToolbarAppearance();
   const toolbar = useCompanionSelectionAnnotationToolbar({
     canCreateAnnotation: toolbarAppearance.selectionToolbarEnabled && Boolean(props.onCreateSelectionAnnotation) &&
-      canCreateSelectionAnnotation(snapshot?.nodesById[props.readableArticle.nodeId]) && !reading.isContentEditing,
+      (props.annotationDraft === true || canCreateSelectionAnnotation(snapshot?.nodesById[props.readableArticle.nodeId])) && !reading.isContentEditing,
     editing: reading.isContentEditing,
     nodeId: props.readableArticle.nodeId,
     snapshot

@@ -72,7 +72,7 @@ export function CompanionTablePreviewSelectionHost({ articleProps, children, edi
   const appearance = useCompanionToolbarAppearance();
   const nodeId = articleProps.readableArticle.nodeId;
   const canCreateAnnotation = appearance.selectionToolbarEnabled && Boolean(articleProps.onCreateSelectionAnnotation) &&
-    canCreateSelectionAnnotation(articleProps.snapshot?.nodesById[nodeId]) && !editing;
+    (articleProps.annotationDraft === true || canCreateSelectionAnnotation(articleProps.snapshot?.nodesById[nodeId])) && !editing;
   const host = useMemo(() => canCreateAnnotation ? { Layer: CompanionTablePreviewSelectionLayer, nodeId } : null,
     [canCreateAnnotation, nodeId]);
   return <PreviewArticleContext.Provider value={{ articleProps, canCreateAnnotation, pending }}>

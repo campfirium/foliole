@@ -29,9 +29,20 @@ vi.mock('../shared/platform/companionFeed', () => ({
   setCompanionFeedItemState: feed.setState
 }));
 vi.mock('./CompanionReadableArticleSurface', () => ({
-  ImmersiveReadableArticle: (props: { footer: ReactNode; onExit(): void; readableArticle: { content: string; title: string } }) =>
-    <article><button type="button" onClick={props.onExit}>companion.back</button>
-      <h1>{props.readableArticle.title}</h1><p>{props.readableArticle.content}</p>{props.footer}</article>
+  ImmersiveReadableArticle: (props: {
+    annotationDraft?: boolean; footer: ReactNode; onCreateSelectionAnnotation?(kind: string, payload: unknown): Promise<unknown>;
+    onExit(): void; readableArticle: { content: string; title: string };
+  }) =>
+    <article data-draft={props.annotationDraft ? 'yes' : 'no'}><button type="button" onClick={props.onExit}>companion.back</button>
+      <h1>{props.readableArticle.title}</h1><p>{props.readableArticle.content}</p>
+      {props.onCreateSelectionAnnotation
+        ? <button type="button" onClick={() => void props.onCreateSelectionAnnotation!('highlight', { entries: [] })}>annotate</button> : null}
+      {props.footer}</article>
+}));
+const firstAnnotation = vi.hoisted(() => ({ run: vi.fn() }));
+vi.mock('./companionFeedFirstAnnotation', async (importOriginal) => ({
+  ...await importOriginal<typeof import('./companionFeedFirstAnnotation')>(),
+  annotateFeedPostFirst: firstAnnotation.run
 }));
 
 const topic = vi.hoisted(() => ({ article: null as { nodeId: string; title: string } | null }));
@@ -50,6 +61,7 @@ function Directory(props: { onSelectNode(nodeId: string): void; sync?: boolean }
 beforeEach(() => {
   preview.visible = true;
   topic.article = null;
+  firstAnnotation.run.mockReset();
   for (const mock of Object.values(feed)) mock.mockReset();
   feed.sources.mockResolvedValue([{ fetcherDeviceName: 'Mac', fetcherGone: false, groupName: 'Tech', id: 'source-1',
     siteUrl: null, title: 'Example', unreadCount: 1 }]);
@@ -155,4 +167,31 @@ it('keeps the post text when the Feed page has no workspace to read the Topic fr
   render(<Directory onSelectNode={vi.fn()} sync={false} />);
   await openPost();
   expect(await screen.findByText('Body about rivers')).toBeInTheDocument();
+});
+
+it('offers annotating an unsaved post and re-reads it after the first annotation saved it', async () => {
+  firstAnnotation.run.mockResolvedValue('annotation-1');
+  render(<Directory onSelectNode={vi.fn()} />);
+  await openPost();
+  const calls = feed.item.mock.calls.length;
+  fireEvent.click(await screen.findByRole('button', { name: 'annotate' }));
+  await waitFor(() => expect(firstAnnotation.run).toHaveBeenCalledTimes(1));
+  expect(firstAnnotation.run.mock.calls[0]![0]).toMatchObject({ kind: 'highlight', postContent: 'Body about rivers', postId: 'post-1' });
+  await waitFor(() => expect(feed.item.mock.calls.length).toBeGreaterThan(calls));
+});
+
+it('tells the reader when the first annotation could not be placed, and still re-reads the post', async () => {
+  const { FeedAnnotationLocateError } = await import('./companionFeedFirstAnnotation');
+  firstAnnotation.run.mockRejectedValue(new FeedAnnotationLocateError());
+  render(<Directory onSelectNode={vi.fn()} />);
+  await openPost();
+  fireEvent.click(await screen.findByRole('button', { name: 'annotate' }));
+  expect(await screen.findByRole('status')).toHaveTextContent('desktop.feed.annotateNotLocated');
+});
+
+it('keeps an unsaved post read-only when the Feed page has no workspace', async () => {
+  render(<Directory onSelectNode={vi.fn()} sync={false} />);
+  await openPost();
+  await screen.findByText('Body about rivers');
+  expect(screen.queryByRole('button', { name: 'annotate' })).not.toBeInTheDocument();
 });

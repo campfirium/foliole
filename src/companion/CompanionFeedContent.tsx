@@ -15,7 +15,7 @@ import { AppButton, AppEmptyState } from '../shared/ui';
 
 import { COMPANION_ANDROID_BACK_EVENT } from './companionAndroidBackEvent';
 import { FeedTopicReader, useFeedTopicArticle, type CompanionFeedWorkspaceSync } from './CompanionFeedTopicReader';
-import { ImmersiveReadableArticle } from './CompanionReadableArticleSurface';
+import { UnsavedFeedReader } from './CompanionFeedUnsavedReader';
 import { useCompanionFeedItem, useCompanionFeedItems, useCompanionFeedSources } from './useCompanionFeed';
 
 type FeedScope = { sourceId?: string; title: string };
@@ -228,10 +228,7 @@ function FeedArticle(props: {
   if (topic && props.workspaceSync) {
     return <FeedTopicReader key={topic.nodeId} article={topic} footer={footer} onExit={props.onExit} workspaceSync={props.workspaceSync} />;
   }
-  return <ImmersiveReadableArticle key={item.id} onExit={props.onExit} snapshot={null}
-    readableArticle={{ content: item.content, hideTitleHeading: false, nodeId: `feed-item:${item.id}`,
-      persistedNodeViewState: null, pdfAttachmentId: null, textAnchorDecorations: [], title: item.title }}
-    footer={footer} />;
+  return <UnsavedFeedReader item={item} footer={footer} onChanged={onChanged} onExit={props.onExit} workspaceSync={props.workspaceSync} />;
 }
 
 function FeedArticleActions(props: { item: FeedItem; onChanged(): void; onOpenTopic(nodeId: string): void }) {
