@@ -47,6 +47,11 @@ test('release builds show the Feed entry, subscribe and read a post', async ({ d
     await desktopWindow.evaluate(() => window.localStorage.setItem('foliole-app-language', 'en'));
     await desktopWindow.reload();
     await expectWorkspaceShell(desktopWindow);
+    // The test feed is served from 127.0.0.1, which Feed fetches only once local addresses are allowed.
+    await desktopWindow.evaluate(async () => {
+      const current = await window.electronAPI?.invoke('load_feed_fetch_settings');
+      await window.electronAPI?.invoke('save_feed_fetch_settings', { ...current, allowPrivateNetwork: true });
+    });
 
     const ribbon = desktopWindow.getByRole('region', { name: /Left toolbar|左侧工具栏/ });
     await ribbon.getByRole('button', { name: 'Open Feed' }).click();
@@ -56,10 +61,9 @@ test('release builds show the Feed entry, subscribe and read a post', async ({ d
     await feedView.getByRole('button', { name: 'Add subscription' }).click();
     const addPalette = desktopWindow.getByTestId('feed-add-palette');
     await addPalette.getByRole('textbox', { name: 'Feed or website address' }).fill(`http://127.0.0.1:${port}/feed.xml`);
-    await addPalette.getByRole('switch', { name: 'Allow local network addresses' }).click();
     await addPalette.getByRole('button', { name: /^Subscribe/ }).click();
 
-    await expect(feedView.getByText('Release Feed Site').first()).toBeVisible({ timeout: 15_000 });
+    await expect(feedView.getByRole('treeitem', { name: /Release Feed Site/ })).toBeVisible({ timeout: 15_000 });
     await feedView.getByText('Rivers carry the reading').first().click();
     // The reader sits in the document column, beside the Feed list columns.
     await expect(desktopWindow.getByTestId('feed-article-reader').getByText('Release builds now read subscriptions about rivers and deltas.')).toBeVisible();

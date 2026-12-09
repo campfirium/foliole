@@ -35,7 +35,7 @@ it('resolves every icon id written as a string in source code', async () => {
         await scan(path);
       } else if (/\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) {
         for (const match of (await readFile(path, 'utf8')).matchAll(iconIdPattern)) {
-          if (!catalogIds.has(match[1])) missing.push(`${path}: ${match[1]}`);
+          if (!catalogIds.has(match[1] ?? '')) missing.push(`${path}: ${match[1]}`);
         }
       }
     }

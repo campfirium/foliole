@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { locateFeedSelectionInTopicText } from './feedSelectionLocate';
+import { locateFeedSelectionInTopicText } from './feedSelectionLocate.js';
 
 const TOPIC = '---\nsource: x\n---\n# Title\n\nAlpha beta.\n\n## Part\n\nbeta gamma beta.\n';
 

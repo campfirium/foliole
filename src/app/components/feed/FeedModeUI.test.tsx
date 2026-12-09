@@ -184,6 +184,8 @@ it('omits reading time, deduplicates identical author/site, and shows pure icon 
     content: 'Body text.',
     fetchedHere: true,
     readwiseNodeId: null,
+    scrollRatio: null,
+    autoFullText: false,
     updatedAt: '2026-12-08T10:00:00.000Z'
   };
   const meta = feedArticleMeta(fullItem, 'en', ((key: string) => key) as never);

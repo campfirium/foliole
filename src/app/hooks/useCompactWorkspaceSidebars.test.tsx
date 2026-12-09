@@ -27,6 +27,8 @@ function createChrome(): WorkspaceLayoutChromeProps {
     onExitImmersiveMode: vi.fn(),
     onToggleImmersiveMode: vi.fn(),
     onToggleListVisibility: vi.fn(),
+    onSetListWidth: vi.fn(),
+    onSetRightSidebarWidth: vi.fn(),
     onToggleBothSidebarVisibility: vi.fn(),
     onToggleRightSidebarVisibility: vi.fn()
   };
