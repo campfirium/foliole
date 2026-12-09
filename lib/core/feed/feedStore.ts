@@ -72,8 +72,8 @@ export function ingestFeedItems(sqlite: DatabaseMigrationTarget, input: {
   const remember = sqlite.prepare('INSERT INTO feed.feed_item_dedup (source_id, dedup_key, item_id) VALUES (?, ?, ?)');
   const insert = sqlite.prepare(`INSERT INTO feed.feed_items
     (id, source_id, url, title, author, site_name, published_at, summary, image_url, content,
-     content_kind, word_count, fetched_at, updated_at, sort_at, topic_node_id, body_hash, dedup_key)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+     content_kind, word_count, fetched_at, updated_at, sort_at, topic_node_id, body_hash, dedup_key, tags_json)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
   return sqlite.transaction(() => {
     const inserted: string[] = [];
     const batchKeys = new Set<string>();
@@ -91,7 +91,8 @@ export function ingestFeedItems(sqlite: DatabaseMigrationTarget, input: {
       insert.run(
         id, input.sourceId, item.url, item.title, item.author, input.siteName, item.publishedAt, item.summary,
         item.imageUrl, item.content, item.contentKind, item.wordCount, now, item.updatedAt ?? now,
-        item.publishedAt ?? now, feedTopicNodeIdFor(id), feedBodyHash(item.content), item.dedupKey
+        item.publishedAt ?? now, feedTopicNodeIdFor(id), feedBodyHash(item.content), item.dedupKey,
+        item.categories?.length ? JSON.stringify(item.categories) : null
       );
       recordFeedSyncChange(sqlite, 'feed_item', id, now);
       inserted.push(id);

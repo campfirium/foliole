@@ -232,3 +232,28 @@ describe('older pages', () => {
     expect(read(rss('<generator>Hugo</generator>'))).toMatchObject({ pagination: null });
   });
 });
+
+describe('authors and categories', () => {
+  it('keeps every author and category of an RSS item, once each', () => {
+    const feed = parseFeed(`<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel><title>T</title>
+      <item><title>A</title><link>https://e.com/a</link><dc:creator>Ada</dc:creator><dc:creator>Bo</dc:creator><dc:creator>Ada</dc:creator>
+      <category>News</category><category> news </category><category>Rust  lang</category></item></channel></rss>`);
+    expect(feed.items[0]).toMatchObject({ author: 'Ada, Bo', categories: ['News', 'Rust lang'] });
+  });
+
+  it('keeps every author and category term of an Atom entry', () => {
+    const feed = parseFeed(`<feed xmlns="http://www.w3.org/2005/Atom"><title>T</title>
+      <entry><id>1</id><title>A</title><link href="https://e.com/a"/><author><name>Ada</name></author><author><name>Bo</name></author>
+      <category term="tech"/><category term="x" label="Label X"/></entry></feed>`);
+    expect(feed.items[0]).toMatchObject({ author: 'Ada, Bo', categories: ['tech', 'Label X'] });
+  });
+
+  it('keeps every author and tag of a JSON Feed item, and none when absent', () => {
+    const feed = parseFeed(JSON.stringify({ version: 'https://jsonfeed.org/version/1.1', title: 'T', items: [
+      { id: '1', url: 'https://e.com/a', content_text: 'x', authors: [{ name: 'Ada' }, { name: 'Bo' }], tags: ['a', 7, 'b'] },
+      { id: '2', url: 'https://e.com/b', content_text: 'y' }
+    ] }));
+    expect(feed.items[0]).toMatchObject({ author: 'Ada, Bo', categories: ['a', 'b'] });
+    expect(feed.items[1]).toMatchObject({ author: null, categories: [] });
+  });
+});

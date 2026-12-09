@@ -11,6 +11,8 @@ export interface NormalizedFeedItem {
   url: string | null;
   title: string;
   author: string | null;
+  /** Category labels; kept so a saved post can carry them as tags. */
+  categories?: string[];
   publishedAt: string | null;
   updatedAt: string | null;
   summary: string | null;
@@ -67,6 +69,7 @@ export function normalizeFeedItem(item: ParsedFeedItem, feedUrl: string): Normal
     url,
     title,
     author: item.author,
+    categories: item.categories,
     publishedAt: item.publishedAt,
     updatedAt: item.updatedAt,
     summary: summarySource ? truncate(summarySource, SUMMARY_LENGTH) : null,

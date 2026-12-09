@@ -32,7 +32,8 @@ function post(index: number): NormalizedFeedItem {
   return {
     author: null, content: `Body of post ${index}`, contentKind: 'full', dedupKey: `guid:post-${index}`, imageUrl: null,
     publishedAt: `2026-11-0${index}T00:00:00.000Z`, summary: null, title: `Post ${index}`, updatedAt: null,
-    url: `https://example.com/${index}`, wordCount: 4
+    url: `https://example.com/${index}`, wordCount: 4,
+    ...(index === 1 ? { categories: ['news', 'rust'] } : {})
   };
 }
 
@@ -57,7 +58,7 @@ async function withLibraryAsync<T>(snapshot: DesktopFramedSyncFixtureSnapshot, r
 function feedRows(snapshot: DesktopFramedSyncFixtureSnapshot) {
   return withLibrary(snapshot, (sqlite) => ({
     handoffs: sqlite.prepare('SELECT source_id FROM feed.feed_handoffs').all(),
-    items: sqlite.prepare('SELECT id, source_id, title, content, body_hash, dedup_key FROM feed.feed_items ORDER BY title').all(),
+    items: sqlite.prepare('SELECT id, source_id, title, content, body_hash, dedup_key, tags_json FROM feed.feed_items ORDER BY title').all(),
     progress: sqlite.prepare('SELECT item_id, payload_json FROM feed.feed_item_progress ORDER BY item_id').all(),
     sources: sqlite.prepare('SELECT id, title, group_name, url_fingerprint, fetcher_device_name FROM feed.feed_sources').all(),
     states: sqlite.prepare('SELECT item_id, is_read, is_ignored FROM feed.feed_item_state ORDER BY item_id').all()
@@ -79,6 +80,8 @@ async function subscribeAndFetch({ a, b, sync }: Computers) {
   const received = feedRows(b);
   expect(received.items).toEqual(feedRows(a).items);
   expect(received.items).toHaveLength(3);
+  // The first post's category labels arrive intact; posts without any carry none.
+  expect(received.items.map((row) => (row as { tags_json?: string | null }).tags_json ?? null).filter(Boolean)).toEqual(['["news","rust"]']);
   // B sees who fetches and what, never the address.
   expect(received.sources).toEqual([expect.objectContaining({ fetcher_device_name: 'desktop-a', group_name: 'News', id: sourceId, title: 'Example' })]);
   withLibrary(b, (sqlite) => {

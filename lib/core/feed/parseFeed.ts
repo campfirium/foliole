@@ -13,7 +13,10 @@ export interface ParsedFeedItem {
   guid: string | null;
   url: string | null;
   title: string;
+  /** Every author, joined with ", ". */
   author: string | null;
+  /** Category / tag labels as the feed wrote them. */
+  categories: string[];
   publishedAt: string | null;
   updatedAt: string | null;
   /** Untrusted HTML; sanitize before display or storage. */
@@ -74,6 +77,24 @@ function firstMediaImage(item: FeedXmlElement): string | null {
   return null;
 }
 
+function joinNames(names: Array<string | null | undefined>) {
+  const unique = [...new Set(names.map((name) => name?.trim().replace(/\s+/g, ' ') ?? '').filter(Boolean))];
+  return unique.length > 0 ? unique.slice(0, 10).join(', ') : null;
+}
+
+function cleanLabels(labels: Array<string | null | undefined>) {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const label of labels) {
+    const value = label?.trim().replace(/\s+/g, ' ').slice(0, 60);
+    if (!value || seen.has(value.toLowerCase())) continue;
+    seen.add(value.toLowerCase());
+    result.push(value);
+    if (result.length >= 20) break;
+  }
+  return result;
+}
+
 function parseRssItem(item: FeedXmlElement): ParsedFeedItem {
   const guidElement = feedXmlChild(item, 'guid');
   const guid = nonEmpty(feedXmlText(guidElement));
@@ -85,7 +106,8 @@ function parseRssItem(item: FeedXmlElement): ParsedFeedItem {
     guid: guid ?? nonEmpty(item.attributes['rdf:about']),
     url: link,
     title: plainTitle(feedXmlText(feedXmlChild(item, 'title'))),
-    author: nonEmpty(feedXmlText(feedXmlChild(item, 'dc:creator', 'author'))),
+    author: joinNames([...feedXmlChildren(item, 'dc:creator'), ...feedXmlChildren(item, 'author')].map((element) => feedXmlText(element))),
+    categories: cleanLabels([...feedXmlChildren(item, 'category'), ...feedXmlChildren(item, 'dc:subject')].map((element) => feedXmlText(element))),
     publishedAt: normalizeFeedDate(feedXmlText(feedXmlChild(item, 'pubdate', 'dc:date', 'published'))),
     updatedAt: normalizeFeedDate(feedXmlText(feedXmlChild(item, 'atom:updated', 'updated'))),
     summaryHtml: encoded ? description : null,
@@ -117,7 +139,7 @@ function escapeHtml(text: string) {
 function parseAtomEntry(source: string, entry: FeedXmlElement): ParsedFeedItem {
   const content = atomTextContent(source, feedXmlChild(entry, 'content'));
   const summary = atomTextContent(source, feedXmlChild(entry, 'summary'));
-  const authorElement = feedXmlChild(entry, 'author');
+  const authorElements = feedXmlChildren(entry, 'author');
   const titleElement = feedXmlChild(entry, 'title');
   const title = titleElement?.attributes.type === 'xhtml'
     ? feedXmlInnerSource(source, titleElement)
@@ -126,7 +148,8 @@ function parseAtomEntry(source: string, entry: FeedXmlElement): ParsedFeedItem {
     guid: nonEmpty(feedXmlText(feedXmlChild(entry, 'id'))),
     url: atomLink(entry),
     title: plainTitle(title),
-    author: nonEmpty(feedXmlText(authorElement ? feedXmlChild(authorElement, 'name') : undefined)),
+    author: joinNames(authorElements.map((element) => feedXmlText(feedXmlChild(element, 'name')))),
+    categories: cleanLabels(feedXmlChildren(entry, 'category').map((element) => element.attributes.label ?? element.attributes.term ?? feedXmlText(element))),
     publishedAt: normalizeFeedDate(feedXmlText(feedXmlChild(entry, 'published', 'issued'))),
     updatedAt: normalizeFeedDate(feedXmlText(feedXmlChild(entry, 'updated', 'modified'))),
     summaryHtml: content ? summary : null,
@@ -211,7 +234,8 @@ function parseJsonFeed(source: string): ParsedFeed {
     siteUrl: jsonString(feed.home_page_url),
     items: feed.items.filter((item): item is Record<string, unknown> => !!item && typeof item === 'object').map((item) => {
       const authors = Array.isArray(item.authors) ? item.authors : item.author ? [item.author] : [];
-      const firstAuthor = authors.find((author): author is Record<string, unknown> => !!author && typeof author === 'object');
+      const authorNames = authors.map((author) => (author && typeof author === 'object' ? jsonString((author as Record<string, unknown>).name) : null));
+      const tags = Array.isArray(item.tags) ? item.tags.map((tag) => (typeof tag === 'string' ? tag : null)) : [];
       const textContent = jsonString(item.content_text);
       const contentHtml = jsonString(item.content_html) ?? (textContent ? escapeHtml(textContent) : null);
       const summary = jsonString(item.summary);
@@ -219,7 +243,8 @@ function parseJsonFeed(source: string): ParsedFeed {
         guid: item.id === undefined || item.id === null ? null : nonEmpty(String(item.id)),
         url: jsonString(item.url) ?? jsonString(item.external_url),
         title: plainTitle(jsonString(item.title) ?? ''),
-        author: firstAuthor ? jsonString(firstAuthor.name) : null,
+        author: joinNames(authorNames),
+        categories: cleanLabels(tags),
         publishedAt: normalizeFeedDate(jsonString(item.date_published)),
         updatedAt: normalizeFeedDate(jsonString(item.date_modified)),
         summaryHtml: summary && contentHtml ? escapeHtml(summary) : null,

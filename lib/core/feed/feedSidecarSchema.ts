@@ -5,7 +5,7 @@ import { feedTopicNodeIdFor } from './feedTopicId.js';
 
 export const FEED_SIDECAR_FILE_NAME = 'foliole-feed.db';
 export const FEED_SIDECAR_SCHEMA_NAME = 'feed';
-export const FEED_SIDECAR_SCHEMA_VERSION = 3;
+export const FEED_SIDECAR_SCHEMA_VERSION = 4;
 
 /**
  * Feed articles live in their own attached database: kept indefinitely, never
@@ -83,12 +83,16 @@ export const FEED_SIDECAR_SCHEMA_V3 = [
   ) WITHOUT ROWID`
 ];
 
+/** v4: the feed's own category labels, a JSON array kept only when the feed had some. Older posts stay NULL. */
+export const FEED_SIDECAR_SCHEMA_V4 = ['ALTER TABLE feed.feed_items ADD COLUMN tags_json TEXT'];
+
 /** Statements that bring an attached Feed database from `version` to the current schema, without the data backfills. */
 export function feedSidecarUpgradeStatements(version: number) {
   return [
     ...(version < 1 ? FEED_SIDECAR_SCHEMA_V1 : []),
     ...(version < 2 ? FEED_SIDECAR_SCHEMA_V2 : []),
-    ...(version < 3 ? FEED_SIDECAR_SCHEMA_V3 : [])
+    ...(version < 3 ? FEED_SIDECAR_SCHEMA_V3 : []),
+    ...(version < 4 ? FEED_SIDECAR_SCHEMA_V4 : [])
   ];
 }
 
@@ -118,6 +122,7 @@ export function ensureFeedSidecar(sqlite: DatabaseMigrationTarget, sidecarPath: 
       for (const statement of FEED_SIDECAR_SCHEMA_V3) sqlite.exec(statement);
       backfillBodyHashesAndDedupKeys(sqlite);
     }
+    if (version < 4) for (const statement of FEED_SIDECAR_SCHEMA_V4) sqlite.exec(statement);
     sqlite.pragma(`${FEED_SIDECAR_SCHEMA_NAME}.user_version = ${FEED_SIDECAR_SCHEMA_VERSION}`);
   })();
 }

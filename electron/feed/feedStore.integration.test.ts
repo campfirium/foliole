@@ -19,6 +19,7 @@ import {
   searchFeedItemCandidates,
   setFeedItemState
 } from '../../lib/core/feed/feedStore.js';
+import { FEED_SYNC_PAYLOAD_SQL } from '../../lib/core/feed/feedSyncPayloads.js';
 import { feedTopicNodeIdFor } from '../../lib/core/feed/feedTopicId.js';
 import type { NormalizedFeedItem } from '../../lib/core/feed/normalizeFeedItem.js';
 
@@ -66,6 +67,15 @@ it('reads the subscription home page with a single post, and nothing once the su
   expect(getFeedItem(sqlite, id!)).toMatchObject({ siteUrl: 'https://example.com/' });
   sqlite.prepare('DELETE FROM feed.feed_sources WHERE id = ?').run(source.id);
   expect(getFeedItem(sqlite, id!)?.siteUrl).toBeNull();
+});
+
+it('keeps categories as tags and leaves them out of the sync payload when a post has none', () => {
+  const source = insertFeedSubscription(sqlite, { feedUrl: 'https://example.com/feed', siteUrl: null, title: 'Example' });
+  // Newest first: the untagged post (2) comes back before the tagged one (1).
+  const [plain, tagged] = ingestFeedItems(sqlite, { firstFetch: false, items: [{ ...item(1), categories: ['a', 'b'] }, item(2)], siteName: 'Example', sourceId: source.id });
+  const payload = (id: string) => JSON.parse((sqlite.prepare(FEED_SYNC_PAYLOAD_SQL.feed_item).get(id) as { payload_json: string }).payload_json) as Record<string, unknown>;
+  expect(payload(tagged!)).toMatchObject({ tags_json: '["a","b"]' });
+  expect('tags_json' in payload(plain!)).toBe(false);
 });
 
 it('keeps only the newest 20 posts of a new subscription and never revives older ones', () => {
@@ -179,7 +189,7 @@ it('upgrades a version 1 sidecar by assigning each post its Topic id', () => {
   const [id] = ingestFeedItems(sqlite, { firstFetch: false, items: [item(1)], siteName: null, sourceId: source.id });
   // Reduce the sidecar back to its version 1 shape.
   sqlite.exec(`DROP INDEX feed.idx_feed_items_topic; ALTER TABLE feed.feed_items DROP COLUMN topic_node_id;
-    DROP TABLE feed.feed_item_state; ALTER TABLE feed.feed_items DROP COLUMN body_hash; ALTER TABLE feed.feed_items DROP COLUMN dedup_key;
+    DROP TABLE feed.feed_item_state; ALTER TABLE feed.feed_items DROP COLUMN body_hash; ALTER TABLE feed.feed_items DROP COLUMN dedup_key; ALTER TABLE feed.feed_items DROP COLUMN tags_json;
     DROP TABLE feed.feed_sources; DROP TABLE feed.feed_item_progress; DROP TABLE feed.feed_handoffs; PRAGMA feed.user_version = 1`);
   ensureFeedSidecar(sqlite, path.join(root, FEED_SIDECAR_FILE_NAME));
   expect(getFeedItem(sqlite, id!)?.topicNodeId).toBe(feedTopicNodeIdFor(id!));
