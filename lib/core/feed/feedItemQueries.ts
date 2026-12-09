@@ -39,6 +39,7 @@ export interface FeedItemRow {
   library_state: FeedLibraryState;
   content?: string;
   source_site_url?: string | null;
+  tags_json?: string | null;
   updated_at?: string;
 }
 
@@ -149,11 +150,21 @@ export function searchFeedItemCandidates(sqlite: DatabaseMigrationTarget, term: 
   }));
 }
 
-export const FEED_ITEM_BY_ID_SQL = `SELECT ${FEED_ITEM_SUMMARY_COLUMNS}, i.content, i.updated_at, src.site_url AS source_site_url ${FEED_ITEM_JOINS}
+export const FEED_ITEM_BY_ID_SQL = `SELECT ${FEED_ITEM_SUMMARY_COLUMNS}, i.content, i.updated_at, i.tags_json, src.site_url AS source_site_url ${FEED_ITEM_JOINS}
   LEFT JOIN feed.feed_sources src ON src.id = i.source_id WHERE i.id = ?`;
 
+function parseFeedTags(json: string | null | undefined) {
+  if (!json) return [];
+  try {
+    const parsed: unknown = JSON.parse(json);
+    return Array.isArray(parsed) ? parsed.filter((tag): tag is string => typeof tag === 'string' && tag !== '') : [];
+  } catch {
+    return [];
+  }
+}
+
 export function toFeedItem(row: FeedItemRow): FeedItem {
-  return { ...toFeedItemSummary(row), content: row.content ?? '', siteUrl: row.source_site_url ?? null, updatedAt: row.updated_at ?? row.fetched_at };
+  return { ...toFeedItemSummary(row), content: row.content ?? '', siteUrl: row.source_site_url ?? null, tags: parseFeedTags(row.tags_json), updatedAt: row.updated_at ?? row.fetched_at };
 }
 
 export function getFeedItem(sqlite: DatabaseMigrationTarget, id: string): FeedItem | null {

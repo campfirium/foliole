@@ -76,6 +76,8 @@ it('keeps categories as tags and leaves them out of the sync payload when a post
   const payload = (id: string) => JSON.parse((sqlite.prepare(FEED_SYNC_PAYLOAD_SQL.feed_item).get(id) as { payload_json: string }).payload_json) as Record<string, unknown>;
   expect(payload(tagged!)).toMatchObject({ tags_json: '["a","b"]' });
   expect('tags_json' in payload(plain!)).toBe(false);
+  expect(getFeedItem(sqlite, tagged!)?.tags).toEqual(['a', 'b']);
+  expect(getFeedItem(sqlite, plain!)?.tags).toEqual([]);
 });
 
 it('keeps only the newest 20 posts of a new subscription and never revives older ones', () => {

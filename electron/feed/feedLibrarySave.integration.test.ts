@@ -74,6 +74,8 @@ it('keeps where the post came from: site home page and whether it is the full te
   expect(content).toContain('site_url: https://example.com/');
   expect(content).toContain('content_kind: summary');
   expect(formatFeedTopicContent(feedItem())).not.toContain('site_url');
+  expect(formatFeedTopicContent(feedItem())).not.toContain('tags');
+  expect(formatFeedTopicContent(feedItem({ tags: ['news', 'Rust lang'] }))).toContain('tags:\n  - news\n  - Rust lang');
 });
 
 it('brings a trashed Topic back instead of creating another', async () => {

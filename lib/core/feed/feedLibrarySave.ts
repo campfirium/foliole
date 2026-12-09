@@ -39,7 +39,7 @@ export interface FeedLibraryLocalizedBody {
  * article with the same `source_url` recognize each other.
  */
 export function formatFeedTopicContent(item: Pick<FeedItem, 'author' | 'content' | 'imageUrl' | 'publishedAt'
-  | 'siteName' | 'summary' | 'title' | 'url'> & { contentKind?: FeedItem['contentKind']; siteUrl?: string | null }) {
+  | 'siteName' | 'summary' | 'title' | 'url'> & { contentKind?: FeedItem['contentKind']; siteUrl?: string | null; tags?: string[] }) {
   const metadata = Object.fromEntries(Object.entries({
     author: item.author,
     category: 'rss',
@@ -51,8 +51,9 @@ export function formatFeedTopicContent(item: Pick<FeedItem, 'author' | 'content'
     site_url: item.siteUrl,
     source_url: item.url,
     summary: item.summary,
+    tags: item.tags,
     url: item.url
-  }).filter(([, value]) => value !== null && value !== undefined && value !== ''));
+  }).filter(([, value]) => value !== null && value !== undefined && value !== '' && !(Array.isArray(value) && value.length === 0)));
   const frontmatter = stringify(metadata, { lineWidth: 0 }).trimEnd();
   const body = demoteBodyTitleHeadings(item.content.trim());
   return [`---\n${frontmatter}\n---`, `# ${item.title}`, body].filter(Boolean).join('\n\n');

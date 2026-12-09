@@ -37,6 +37,8 @@ export interface FeedItem extends FeedItemSummary {
   content: string;
   /** Home page of the subscription, when the subscription still exists. */
   siteUrl?: string | null;
+  /** The feed's own category labels; empty for posts stored before they were kept. */
+  tags?: string[];
   updatedAt: string;
 }
 
