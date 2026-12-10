@@ -25,7 +25,7 @@ import { createFeedTestMainDatabase, setFeedTestAllowPrivateNetwork } from './fe
  */
 const require = createRequire(import.meta.url);
 const BetterSqlite3 = require('better-sqlite3') as typeof import('better-sqlite3');
-export const BUFFER_TOKEN = 'buffer-token-0123456789';
+export const WORKER_TOKEN = 'buffer-token-0123456789';
 const NOW = Date.parse('2026-12-08T00:00:00.000Z');
 
 interface StoredEntry { body: string; contentType: string; kind: string; seq: number; sourceId: string }
@@ -80,7 +80,7 @@ function respond(response: http.ServerResponse, status: number, body: unknown) {
 }
 
 function handleBuffer(request: http.IncomingMessage, response: http.ServerResponse, body: string) {
-  if (request.headers.authorization !== `Bearer ${BUFFER_TOKEN}`) return respond(response, 401, { error: 'unauthorized' });
+  if (request.headers.authorization !== `Bearer ${WORKER_TOKEN}`) return respond(response, 401, { error: 'unauthorized' });
   const url = new URL(request.url ?? '/', buffer.base);
   const edge = buffer.edge.get(url.pathname);
   if (edge) return response.writeHead(edge.status, { 'content-type': 'text/html' }).end(edge.body);
@@ -118,7 +118,7 @@ function handleBuffer(request: http.IncomingMessage, response: http.ServerRespon
 
 const withDatabase = async <T>(run: (db: DatabaseMigrationTarget) => T) => run(buffer.sqlite);
 
-export function deps(token = BUFFER_TOKEN): FeedBufferDeps {
+export function deps(token = WORKER_TOKEN): FeedBufferDeps {
   return {
     connection: async () => ({ token, url: `${buffer.base}/buffer` }),
     fetch: (url, init) => fetch(url, init),
@@ -159,7 +159,7 @@ export function titles(sourceId: string) {
 export function useFeedBufferHarness() {
   beforeEach(async () => {
     Object.assign(buffer, freshBuffer());
-    buffer.root = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-feed-buffer-sync-'));
+    buffer.root = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-cloud-fetching-sync-'));
     buffer.sqlite = new BetterSqlite3(path.join(buffer.root, 'foliole.db'));
     createFeedTestMainDatabase(buffer.sqlite);
     ensureFeedSidecar(buffer.sqlite, path.join(buffer.root, FEED_SIDECAR_FILE_NAME));

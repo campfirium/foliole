@@ -6,16 +6,15 @@ import type { FeedFetch } from './feedHttp.js';
 
 export const oauthToken = 'oauth-test-token';
 export const testUrl = 'https://foliole-cloud-fetching.chosen.workers.dev';
-export const previousTestUrl = 'https://foliole-feed-buffer.chosen.workers.dev';
 const root = '/client/v4/accounts/owner';
 const database = root + '/d1/database';
+const script = root + '/workers/scripts/foliole-cloud-fetching';
 const accountSubdomain = root + '/workers/subdomain';
 
 function initialState() {
   return {
     accounts: [{ id: 'owner', name: 'Owner' }],
     subdomain: 'chosen' as string | null,
-    deploymentName: 'foliole-cloud-fetching',
     database: null as { uuid: string; unread: string[] } | null,
     worker: null as { token: string; databaseId: string } | null,
     expectedCode: 'worker source',
@@ -56,7 +55,6 @@ function cloud(response: ServerResponse, result: unknown = null, status = 200, m
 async function handle(state: FixtureState, incoming: IncomingMessage, response: ServerResponse) {
   const { method, url, headers } = incoming;
   const pathname = url?.split('?')[0];
-  const script = root + '/workers/scripts/' + state.deploymentName;
   state.seen.push(`${method} ${url}`);
   if (pathname === '/v1/status') {
     const expected = state.worker && `Bearer ${state.worker.token}`;
@@ -82,14 +80,11 @@ async function handle(state: FixtureState, incoming: IncomingMessage, response: 
     state.subdomain = subdomain;
     return cloud(response, { subdomain });
   }
-  if (pathname === database && method === 'GET') {
-    const result = state.database && url?.endsWith('?name=' + state.deploymentName)
-      ? [{ name: state.deploymentName, uuid: state.database.uuid }]
-      : [];
-    return cloud(response, result);
+  if (pathname === database && method === 'GET' && url?.endsWith('?name=foliole-cloud-fetching')) {
+    return cloud(response, state.database ? [{ name: 'foliole-cloud-fetching', uuid: state.database.uuid }] : []);
   }
   if (pathname === database && method === 'POST') {
-    if (state.database || JSON.parse(bytes.toString()).name !== state.deploymentName) return cloud(response, null, 409);
+    if (state.database || JSON.parse(bytes.toString()).name !== 'foliole-cloud-fetching') return cloud(response, null, 409);
     state.database = { uuid: 'db-id', unread: [] };
     return cloud(response, state.database);
   }

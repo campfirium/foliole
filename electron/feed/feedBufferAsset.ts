@@ -2,7 +2,6 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 export const workerName = 'foliole-cloud-fetching';
-export const previousWorkerName = 'foliole-feed-buffer';
 export const workerFile = 'worker.js';
 export const workerDatabaseBinding = 'DB';
 export const workerTokenBinding = 'CLOUD_FETCH_TOKEN';

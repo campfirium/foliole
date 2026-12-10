@@ -3,7 +3,6 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { FEED_BUFFER_PROTOCOL, generateFeedBufferToken, parseFeedBufferStatus } from '../../lib/core/feed/feedBufferRules.js';
 
 import { CloudflareApiError, cloudflareWorkerUrl, createCloudflareApi, type CloudflareAccount } from './cloudflareApi.js';
-import { previousWorkerName } from './feedBufferAsset.js';
 import type { FeedFetch } from './feedHttp.js';
 
 interface Connection {
@@ -45,8 +44,7 @@ export interface FeedBufferCloudSession {
   commit(connection: Connection | null): Promise<void>;
 }
 
-type AccountResourcesFor = (name?: string) => ReturnType<ReturnType<typeof createCloudflareApi>['resources']>;
-type AccountResources = ReturnType<AccountResourcesFor>;
+type AccountResources = ReturnType<ReturnType<typeof createCloudflareApi>['resources']>;
 
 async function selectAccount(accounts: CloudflareAccount[], session: FeedBufferCloudSession) {
   const [first] = accounts;
@@ -117,55 +115,35 @@ async function verifyWorker(connection: Connection, dependencies: CloudDeployDep
   throw new FeedBufferCloudDeployError('verification');
 }
 
-function getConnectedResources(resourcesFor: AccountResourcesFor, subdomain: string, url: string | undefined) {
-  if (url === cloudflareWorkerUrl(subdomain)) return { url, resources: resourcesFor() };
-  if (url === cloudflareWorkerUrl(subdomain, previousWorkerName)) return { url, resources: resourcesFor(previousWorkerName) };
-}
-
-async function deleteCloudService(resourcesFor: AccountResourcesFor, url: string, session: FeedBufferCloudSession) {
-  const subdomain = await resourcesFor().getSubdomain();
-  const connected = subdomain ? getConnectedResources(resourcesFor, subdomain, url) : undefined;
-  if (!connected) throw new FeedBufferCloudDeployError('different-account');
+async function deleteCloudService(resources: AccountResources, url: string, session: FeedBufferCloudSession) {
+  const subdomain = await resources.getSubdomain();
+  if (!subdomain || cloudflareWorkerUrl(subdomain) !== url) throw new FeedBufferCloudDeployError('different-account');
   session.progress('deleting');
-  const { resources } = connected;
   const database = await resources.findDatabase();
   await resources.deleteWorker();
   if (database) await resources.deleteDatabase(database);
 }
 
-async function resolveDeployment(resourcesFor: AccountResourcesFor, subdomain: string, savedUrl: string | undefined) {
-  const connected = getConnectedResources(resourcesFor, subdomain, savedUrl);
-  const target = connected ?? { url: cloudflareWorkerUrl(subdomain), resources: resourcesFor() };
-  const database = await target.resources.findDatabase();
-  if (!connected && !database) {
-    // Disconnect clears the saved address. Keep using an existing service with uncollected posts.
-    const previous = resourcesFor(previousWorkerName);
-    const previousDatabase = await previous.findDatabase();
-    if (previousDatabase) {
-      return { url: cloudflareWorkerUrl(subdomain, previousWorkerName), resources: previous, database: previousDatabase };
-    }
-  }
-  return { ...target, database };
-}
-
 async function deployWorker(
-  resourcesFor: AccountResourcesFor,
+  resources: AccountResources,
   operation: Extract<FeedBufferCloudOperation, { kind: 'connect' | 'upgrade' }>,
   dependencies: CloudDeployDependencies,
   session: FeedBufferCloudSession
 ) {
   const subdomain = operation.kind === 'upgrade'
-    ? await resourcesFor().getSubdomain()
-    : await getDeploySubdomain(resourcesFor(), session);
-  if (!subdomain || (operation.kind === 'upgrade' && !getConnectedResources(resourcesFor, subdomain, operation.current.url))) {
+    ? await resources.getSubdomain()
+    : await getDeploySubdomain(resources, session);
+  const url = subdomain ? cloudflareWorkerUrl(subdomain) : null;
+  if (!url || (operation.kind === 'upgrade' && url !== operation.current.url)) {
     throw new FeedBufferCloudDeployError('different-account');
   }
-  session.progress('deploying');
-  const { url, resources, database: existingDatabase } = await resolveDeployment(resourcesFor, subdomain, operation.current?.url);
-  if (!existingDatabase && url === operation.current?.url) throw new FeedBufferCloudDeployError('missing-database');
   const token = url === operation.current?.url ? operation.current.token : generateFeedBufferToken();
   const connection = { url, token };
   const source = await dependencies.readWorker();
+
+  session.progress('deploying');
+  const existingDatabase = await resources.findDatabase();
+  if (!existingDatabase && url === operation.current?.url) throw new FeedBufferCloudDeployError('missing-database');
   const database = existingDatabase ?? await resources.createDatabase();
   await resources.uploadWorker(source, database, token);
   await resources.enableWorker();
@@ -190,12 +168,11 @@ export function createFeedBufferCloudDeploy(dependencies: CloudDeployDependencie
         token = await dependencies.authorize(session.signal);
         session.progress('checking-account');
         const api = createCloudflareApi(token, session.signal, dependencies.fetch);
-        const accountId = await selectAccount(await api.accounts(), session);
-        const resourcesFor: AccountResourcesFor = (name) => api.resources(accountId, name);
+        const resources = api.resources(await selectAccount(await api.accounts(), session));
         if (operation.kind === 'delete') {
-          await deleteCloudService(resourcesFor, operation.url, session);
+          await deleteCloudService(resources, operation.url, session);
         } else {
-          connection = await deployWorker(resourcesFor, operation, dependencies, session);
+          connection = await deployWorker(resources, operation, dependencies, session);
         }
       }
       session.signal.throwIfAborted();

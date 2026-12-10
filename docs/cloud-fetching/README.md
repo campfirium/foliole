@@ -33,9 +33,9 @@ On the computer that fetches your subscriptions, **Sync now** collects waiting p
 
 ## Updating
 
-In **Settings → Feed → Cloud Fetching**, choose **Update cloud service** and authorize the same Cloudflare account. The update keeps the address, access token, and posts that have yet to sync. Existing managed connections use their original Cloudflare resource names. New services use `foliole-cloud-fetching` for the Worker and D1 database.
+In **Settings → Feed → Cloud Fetching**, choose **Update cloud service** and authorize the same Cloudflare account. The update keeps the address, access token, and posts that have yet to sync. The Worker and D1 database are named `foliole-cloud-fetching`.
 
-For a manually deployed Worker, keep the original Worker name, database ID, and token value when updating in place. If the previous deployment used `BUFFER_TOKEN`, set the same token as `CLOUD_FETCH_TOKEN` before uploading the new Worker.
+For a manually deployed Worker, keep the same Worker name, database ID, and `CLOUD_FETCH_TOKEN` when updating in place.
 
 ## Deploy with Wrangler (developer alternative)
 

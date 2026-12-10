@@ -35,11 +35,11 @@ function classifyApiError(status: number, termsRequired: boolean): ErrorKind {
   return 'unexpected';
 }
 
-export function cloudflareWorkerUrl(subdomain: string, name = workerName) {
+export function cloudflareWorkerUrl(subdomain: string) {
   if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(subdomain)) {
     throw new CloudflareApiError('unexpected');
   }
-  return `https://${name}.${subdomain}.workers.dev`;
+  return `https://${workerName}.${subdomain}.workers.dev`;
 }
 
 function createCloudflareRequest(token: string, signal: AbortSignal, fetchImpl: FeedFetch) {
@@ -88,11 +88,11 @@ async function listAccounts(request: CloudflareRequest) {
   return rows;
 }
 
-function accountResources(request: CloudflareRequest, accountId: string, name: string) {
+function accountResources(request: CloudflareRequest, accountId: string) {
   const root = `/accounts/${encodeURIComponent(accountId)}`;
   const subdomainPath = root + '/workers/subdomain';
   const databasePath = root + '/d1/database';
-  const workerPath = root + '/workers/scripts/' + name;
+  const workerPath = root + '/workers/scripts/' + workerName;
 
   return {
     async getSubdomain() {
@@ -103,13 +103,13 @@ function accountResources(request: CloudflareRequest, accountId: string, name: s
       return requireText((await request<{ subdomain: string }>('PUT', subdomainPath, { subdomain }))?.result?.subdomain);
     },
     async findDatabase() {
-      const payload = await request<{ name: string; uuid: string }[]>('GET', `${databasePath}?name=${name}`);
+      const payload = await request<{ name: string; uuid: string }[]>('GET', `${databasePath}?name=${workerName}`);
       if (!Array.isArray(payload?.result)) throw new CloudflareApiError('unexpected');
-      const database = payload.result.find((row) => row.name === name);
+      const database = payload.result.find(({ name }) => name === workerName);
       return database ? requireText(database.uuid) : null;
     },
     async createDatabase() {
-      return requireText((await request<{ uuid: string }>('POST', databasePath, { name }))?.result?.uuid);
+      return requireText((await request<{ uuid: string }>('POST', databasePath, { name: workerName }))?.result?.uuid);
     },
     async uploadWorker(code: string, databaseId: string, token: string) {
       const form = new FormData();
@@ -143,7 +143,7 @@ export function createCloudflareApi(token: string, signal: AbortSignal, fetchImp
   const request = createCloudflareRequest(token, signal, fetchImpl);
   return {
     accounts: () => listAccounts(request),
-    resources: (accountId: string, name = workerName) => accountResources(request, accountId, name)
+    resources: (accountId: string) => accountResources(request, accountId)
   };
 }
 

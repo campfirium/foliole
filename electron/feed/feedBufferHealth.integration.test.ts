@@ -7,7 +7,7 @@ import { expect, it } from 'vitest';
 import { FEED_BUFFER_PROTOCOL, isFeedBufferStalled, parseFeedBufferStatus } from '../../lib/core/feed/feedBufferRules.js';
 
 import { readFeedBufferStatus, refreshFeedsAfterBuffer, syncFeedBuffer } from './feedBufferSync.js';
-import { buffer, BUFFER_TOKEN, bufferPost, deps, fetcherDeps, subscribe, subscribeOrigin, useFeedBufferHarness } from './feedBufferSync.testSupport.js';
+import { buffer, WORKER_TOKEN, bufferPost, deps, fetcherDeps, subscribe, subscribeOrigin, useFeedBufferHarness } from './feedBufferSync.testSupport.js';
 
 /** What the computer learns about the buffer's health: Cloudflare edge errors, stopped runs, a full buffer and feeds it cannot fetch. */
 useFeedBufferHarness();
@@ -64,12 +64,12 @@ it('counts a failed confirmation as a buffer error', async () => {
 
 it('names a refused token and an unreachable address apart', async () => {
   expect(await syncFeedBuffer(deps('wrong-token-0123456789'))).toMatchObject({ errorKind: 'refused', status: 'failed' });
-  const offline = { ...deps(), connection: async () => ({ token: BUFFER_TOKEN, url: 'http://127.0.0.1:9' }) };
+  const offline = { ...deps(), connection: async () => ({ token: WORKER_TOKEN, url: 'http://127.0.0.1:9' }) };
   expect(await syncFeedBuffer(offline)).toMatchObject({ errorKind: 'unreachable', status: 'failed' });
 });
 
 it('checks a connection by its status, rejecting what is not the Worker', async () => {
-  const connection = { token: BUFFER_TOKEN, url: `${buffer.base}/buffer` };
+  const connection = { token: WORKER_TOKEN, url: `${buffer.base}/buffer` };
   await expect(readFeedBufferStatus(deps(), connection)).resolves.toMatchObject({ lastRunAt: '2026-12-07T23:55:00.000Z' });
   await expect(readFeedBufferStatus(deps(), { ...connection, token: 'wrong-token-0123456789' })).rejects.toMatchObject({ kind: 'refused' });
   buffer.edge.set('/v1/status', { body: '{"hello":"world"}', status: 200 });
@@ -94,7 +94,7 @@ it('stops at an older Worker before collecting anything, so it can be deployed a
   expect(await syncFeedBuffer(deps())).toMatchObject({ errorKind: 'outdated', inserted: 0, status: 'failed' });
   expect(buffer.requestLog).toEqual([]);
   expect(buffer.state).toMatchObject({ cursor: 0, lastErrorKind: 'outdated' });
-  await expect(readFeedBufferStatus(deps(), { token: BUFFER_TOKEN, url: `${buffer.base}/buffer` })).rejects.toMatchObject({ kind: 'outdated' });
+  await expect(readFeedBufferStatus(deps(), { token: WORKER_TOKEN, url: `${buffer.base}/buffer` })).rejects.toMatchObject({ kind: 'outdated' });
 });
 
 it('speaks the protocol of the Worker in docs/cloud-fetching', () => {
