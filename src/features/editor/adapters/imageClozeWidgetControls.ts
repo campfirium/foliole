@@ -10,7 +10,6 @@ import {
   createImageClozeActionButton,
   dispatchImageClozeCreate,
   findImageRegionNearBorder,
-  showImageClozeFeedback,
   toRelativeImagePoint
 } from './imageClozeWidgetInteractionHelpers';
 import { createImageRegionElement } from './imageClozeWidgetOverlayHelpers';
@@ -157,10 +156,6 @@ function createConfirmDraftButton(args: ImageClozeDraftButtonArgs) {
           buildImageClozeRegionDetail({ attachmentId: args.attachmentId, draftRect: originalImageDraft(args.overlay, draftRect), from: imageRange.from, to: imageRange.to })
         ]
       });
-      const anchorPoint = args.draft.actionAnchorPoint();
-      if (anchorPoint) {
-        showImageClozeFeedback(args.host, 'Item created.', anchorPoint.x, anchorPoint.y);
-      }
       args.draft.resetDraft();
     }
   });

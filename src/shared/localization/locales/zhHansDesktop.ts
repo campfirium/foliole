@@ -58,6 +58,7 @@ export const ZH_HANS_DESKTOP_TRANSLATIONS: Partial<Record<TranslationKey, string
   'desktop.annotation.resize': '调整批注编辑器大小',
   'desktop.annotation.cancel': '取消',
   'desktop.annotation.save': '保存',
+  'desktop.annotation.itemCreated': '已创建检测项。',
   'desktop.annotation.saveFailed': '批注未能保存，请重试。',
   'desktop.editor.frontmatter.close': '关闭',
   'desktop.highlightToolbar.close': '关闭高亮',
