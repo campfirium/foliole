@@ -44,11 +44,14 @@ export async function batchUnsubscribeFeeds(ids: readonly string[], t: Translate
     title: t('desktop.feed.manage.batch.unsubscribeTitle', { count: ids.length })
   });
   if (!confirmed) return false;
+  let failed = false;
   try {
     for (const id of ids) await getFeedRepository()!.removeSubscription(id);
   } catch (error) {
+    failed = true;
     showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) }));
   }
   notifyFeedDataChanged();
-  return true;
+  // On failure the selection stays: removed rows drop out of it and the rest can be retried.
+  return !failed;
 }

@@ -43,6 +43,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   prompts.requestAppConfirmation.mockResolvedValue(true);
   prompts.requestAppTextInput.mockResolvedValue('Reading');
+  repository.removeSubscription.mockImplementation(async () => undefined);
   repository.listSubscriptions.mockResolvedValue([
     subscription({ groupName: 'Tech', id: 'a', title: 'Alpha' }),
     subscription({ groupName: 'Tech', id: 'b', title: 'Beta' }),
@@ -110,4 +111,19 @@ it('unsubscribes every selected feed after confirmation and clears selection, or
   await waitFor(() => expect(repository.removeSubscription).toHaveBeenCalledWith('b'));
   expect(repository.removeSubscription).toHaveBeenCalledWith('a');
   await waitFor(() => expect(screen.queryByTestId('feed-batch-bar')).toBeNull());
+});
+
+it('keeps the selection when unsubscribing fails partway so the rest can be retried', async () => {
+  repository.removeSubscription.mockImplementation(async (id: string) => {
+    if (id === 'b') throw new Error('locked');
+  });
+  renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
+  await screen.findByText('Alpha');
+  fireEvent.click(checkbox('a'));
+  fireEvent.click(checkbox('b'));
+
+  fireEvent.click(screen.getByTestId('feed-batch-unsubscribe'));
+  await waitFor(() => expect(repository.removeSubscription).toHaveBeenCalledWith('b'));
+  await waitFor(() => expect(screen.getByTestId('feed-batch-unsubscribe')).not.toBeDisabled());
+  expect(screen.getByTestId('feed-batch-bar')).toBeTruthy();
 });

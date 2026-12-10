@@ -98,10 +98,12 @@ export function FeedDocumentColumn({
   const { commands, current, model } = feed;
   const managing = useFeedManaging();
   useCloseManagementOnSelect(managing, model.currentId);
+  // Keyed on presence, not identity: re-reading the same post (e.g. after it is marked read) keeps its editor, which reports itself only once.
+  const hasCurrent = current !== null;
   useEffect(() => {
-    if (managing || !current) setActiveFeedReaderAdapter(null);
-    return () => setActiveFeedReaderAdapter(null);
-  }, [current, managing]);
+    if (managing || !hasCurrent) setActiveFeedReaderAdapter(null);
+  }, [hasCurrent, managing]);
+  useEffect(() => () => setActiveFeedReaderAdapter(null), []);
   return (
     <section aria-label={t('desktop.feed.title')} className="workspace-region-main-document flex min-h-0 min-w-0 flex-1 flex-col" data-feed-document="">
       {managing ? (
