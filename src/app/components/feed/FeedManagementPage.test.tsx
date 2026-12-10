@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
+import type { FeedBufferSettingsView } from '../../../../lib/platform/nativeFeedContract';
 import { renderWithLocalization } from '../../../shared/localization/testLocalization';
 
 const repository = vi.hoisted(() => ({
@@ -10,7 +11,7 @@ const repository = vi.hoisted(() => ({
   exportSubscriptions: vi.fn(async () => ({ count: 2 })),
   listRemoteSources: vi.fn(async () => [{ fetcherDeviceName: 'Studio Mac', fetcherGone: false, groupName: null, handoffRequested: false, id: 'r1', title: 'Remote feed' }]),
   listSubscriptions: vi.fn(),
-  loadBufferSettings: vi.fn(async () => ({ backlog: false, cloudFailingSourceIds: [], enabled: false, hasToken: false, lastError: null, lastErrorKind: null, lastReceived: 0, lastRunAt: null, lastSyncAt: null, stalled: false, storageFull: false, url: '' })),
+  loadBufferSettings: vi.fn(async (): Promise<FeedBufferSettingsView> => ({ backlog: false, cloudFailingSourceIds: [], enabled: false, hasToken: false, lastError: null, lastErrorKind: null, lastReceived: 0, lastRunAt: null, lastSyncAt: null, stalled: false, storageFull: false, url: '' })),
   loadFetchSettings: vi.fn(async () => ({ allowPrivateNetwork: false, intervalMinutes: 30, refreshOnLaunch: true })),
   refreshAll: vi.fn(async () => [{ error: null, inserted: 1, sourceId: 'a' }]),
   refreshSources: vi.fn(async () => [{ error: null, inserted: 0, sourceId: 'a' }]),

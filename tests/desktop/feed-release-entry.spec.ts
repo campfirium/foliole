@@ -58,9 +58,20 @@ test('release builds show the Feed entry, subscribe and read a post', async ({ d
     const feedView = desktopWindow.getByTestId('feed-view');
     await expect(feedView).toBeVisible();
 
-    await feedView.getByRole('button', { name: 'Add subscription' }).click();
+    const subscriptionActions = feedView.getByRole('button', { name: 'Subscription actions' });
+    await expect(feedView.getByRole('button', { name: 'Manage subscriptions' })).toHaveCount(0);
+    await subscriptionActions.click();
+    await desktopWindow.getByRole('menuitem', { name: 'Manage subscriptions' }).click();
+    const closeManagement = desktopWindow.getByTestId('feed-manage-close');
+    await expect(closeManagement).toBeVisible();
+    await closeManagement.click();
+
+    await subscriptionActions.click();
+    await desktopWindow.getByRole('menuitem', { name: 'Add subscription' }).click();
     const addPalette = desktopWindow.getByTestId('feed-add-palette');
-    await addPalette.getByRole('textbox', { name: 'Feed or website address' }).fill(`http://127.0.0.1:${port}/feed.xml`);
+    const address = addPalette.getByRole('textbox', { name: 'Feed or website address' });
+    await expect(address).toBeFocused();
+    await address.fill(`http://127.0.0.1:${port}/feed.xml`);
     await addPalette.getByRole('button', { name: /^Subscribe/ }).click();
 
     await expect(feedView.getByRole('treeitem', { name: /Release Feed Site/ })).toBeVisible({ timeout: 15_000 });

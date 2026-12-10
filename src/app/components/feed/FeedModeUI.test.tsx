@@ -1,7 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 
-import type { FeedItemSummary, FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import type { FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFeedContract';
 import { AppearanceSettingsProvider } from '../../../features/settings/context/AppearanceSettingsProvider';
 import { renderWithLocalization } from '../../../shared/localization/testLocalization';
@@ -9,8 +8,8 @@ import { preloadTranslationCatalog } from '../../../shared/localization/translat
 
 import { FeedItemList } from './FeedListParts';
 import { FeedListColumns } from './FeedModeColumns';
-import type { FeedModeValue } from './FeedModeContext';
 import { FeedModeDocument } from './FeedModeDocument';
+import { makeFeedModeValue, makeItem } from './feedModeTestFixtures';
 import { closeFeedView, openFeedView, useFeedViewOpen } from './feedViewStore';
 
 vi.mock('../../../shared/platform/desktop/feedRepository', async (importOriginal) => ({
@@ -30,97 +29,6 @@ beforeAll(async () => {
 afterEach(() => {
   act(() => closeFeedView());
 });
-
-function makeSubscription(id: string, title: string, groupName: string | null): FeedSubscription {
-  return {
-    allowPrivateNetwork: false,
-    autoFullText: false,
-    autoFullTextPaused: false,
-    createdAt: '2026-12-01T00:00:00.000Z',
-    etag: null,
-    failureCount: 0,
-    feedUrl: `https://${id}.example/feed`,
-    groupName,
-    id,
-    lastAttemptAt: null,
-    lastError: null,
-    lastModified: null,
-    lastSuccessAt: null,
-    localOnly: false,
-    nextFetchAt: null,
-    refreshIntervalMinutes: null,
-    siteUrl: null,
-    title
-  };
-}
-
-function makeItem(overrides: Partial<FeedItemSummary> = {}): FeedItemSummary {
-  return {
-    author: 'Simon Willison',
-    contentKind: 'full',
-    fetchedAt: '2026-12-08T10:00:00.000Z',
-    id: 'item-1',
-    imageUrl: null,
-    isIgnored: false,
-    isRead: false,
-    libraryState: 'none',
-    publishedAt: '2026-12-08T09:00:00.000Z',
-    siteName: 'Simon Willison',
-    sourceId: 's1',
-    summary: 'Short summary.',
-    title: 'Local-first storage',
-    topicNodeId: 'node-feed-1',
-    url: 'https://example.com/post-1',
-    wordCount: 500,
-    ...overrides
-  };
-}
-
-function makeFeedModeValue(overrides: Partial<FeedModeValue['model']> = {}): FeedModeValue {
-  const model = {
-    addSubscription: vi.fn(async () => true),
-    busy: false,
-    currentId: null,
-    filter: 'all' as const,
-    groupName: null,
-    ignoreCurrent: vi.fn(async () => undefined),
-    items: [makeItem()],
-    itemsLoaded: true,
-    markAllRead: vi.fn(async () => undefined),
-    query: '',
-    refresh: vi.fn(async () => true),
-    remoteSources: [],
-    select: vi.fn(),
-    setFilter: vi.fn(),
-    setGroupName: vi.fn(),
-    setQuery: vi.fn(),
-    setSortDirection: vi.fn(),
-    setSourceId: vi.fn(),
-    sortDirection: 'desc' as const,
-    sourceId: null,
-    step: vi.fn(),
-    subscriptionsLoaded: true,
-    subscriptions: [
-      makeSubscription('s1', 'Simon Willison', 'Tech'),
-      makeSubscription('s2', 'Probe Feed', null)
-    ],
-    ...overrides
-  };
-  return {
-    commands: {
-      openNode: vi.fn(),
-      openOriginal: vi.fn(),
-      save: vi.fn(async () => undefined),
-      setFlag: vi.fn(async () => undefined)
-    },
-    current: null,
-    model,
-    openSettings: vi.fn(),
-    readerRef: { current: null },
-    searchOpen: false,
-    setSearchOpen: vi.fn()
-  };
-}
 
 function OpenProbe() {
   return <span data-testid="feed-open-state">{String(useFeedViewOpen())}</span>;
@@ -264,12 +172,14 @@ it('opens the subscription and group context menus and the edit dialog from the 
   expect(dialog.getByDisplayValue('Tech')).toBeInTheDocument();
 });
 
-it('adds a subscription from the centered palette opened by the tree header +', async () => {
+it('adds a subscription from the tree header subscription menu', async () => {
   const feed = makeFeedModeValue();
   act(() => openFeedView());
   renderWithLocalization(<FeedListColumns feed={feed} />);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Add subscription' }));
+  const menuTrigger = screen.getByRole('button', { name: 'Subscription actions' });
+  fireEvent.pointerDown(menuTrigger, { button: 0, ctrlKey: false });
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Add subscription' }));
   const palette = within(screen.getByTestId('feed-add-palette'));
   expect(palette.getByText('Import OPML…')).toBeInTheDocument();
   expect(palette.getByText('Feed settings…')).toBeInTheDocument();
@@ -283,7 +193,8 @@ it('adds a subscription from the centered palette opened by the tree header +', 
   await act(async () => undefined);
   expect(screen.queryByTestId('feed-add-palette')).toBeNull();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Add subscription' }));
+  fireEvent.pointerDown(menuTrigger, { button: 0, ctrlKey: false });
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Add subscription' }));
   fireEvent.click(within(screen.getByTestId('feed-add-palette')).getByText('Feed settings…'));
   expect(feed.openSettings).toHaveBeenCalled();
   expect(screen.queryByTestId('feed-add-palette')).toBeNull();
