@@ -20,11 +20,6 @@ export function draftOfSubscription(subscription: FeedSubscription): FeedEditDra
   };
 }
 
-export function isFeedDraftDirty(subscription: FeedSubscription, draft: FeedEditDraft) {
-  const saved = draftOfSubscription(subscription);
-  return (Object.keys(saved) as (keyof FeedEditDraft)[]).some((key) => saved[key] !== draft[key]);
-}
-
 export function feedDraftPatch(draft: FeedEditDraft): FeedSubscriptionPatch {
   return {
     autoFullText: draft.autoFullText,

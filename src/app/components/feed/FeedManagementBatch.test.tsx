@@ -50,13 +50,13 @@ beforeEach(() => {
   ]);
 });
 
-it('shows the batch bar only when at least one row is checked, without expanding the row', async () => {
+it('shows the batch bar only when at least one row is checked, without opening the edit dialog', async () => {
   renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
   await screen.findByText('Alpha');
   expect(screen.queryByTestId('feed-batch-bar')).toBeNull();
   fireEvent.click(checkbox('a'));
   expect(screen.getByTestId('feed-batch-count').textContent).toBe('1 selected');
-  expect(document.querySelector('[data-feed-subscription-details="a"]')).toBeNull();
+  expect(screen.queryByTestId('feed-subscription-edit')).toBeNull();
   fireEvent.click(screen.getByTestId('feed-batch-clear'));
   expect(screen.queryByTestId('feed-batch-bar')).toBeNull();
 });

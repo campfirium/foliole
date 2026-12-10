@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
@@ -11,9 +11,15 @@ const repository = vi.hoisted(() => ({
   loadBufferSettings: vi.fn(),
   loadFetchSettings: vi.fn(async () => ({ allowPrivateNetwork: false, intervalMinutes: 30, refreshOnLaunch: true })),
   refreshSources: vi.fn(async () => [{ error: null, inserted: 0, sourceId: 'a' }]),
+  removeSubscription: vi.fn(async () => undefined),
   updateSubscription: vi.fn(async () => null)
 }));
+const prompts = vi.hoisted(() => ({ requestAppConfirmation: vi.fn(async () => true) }));
 vi.mock('../../../shared/platform/desktop/feedRepository', () => ({ getFeedRepository: () => repository }));
+vi.mock('../../../shared/ui', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../shared/ui')>()),
+  requestAppConfirmation: prompts.requestAppConfirmation
+}));
 
 const { FeedManagementPage } = await import('./FeedManagementPage');
 
@@ -30,90 +36,64 @@ function buffer(enabled: boolean) {
   return { backlog: false, cloudFailingSourceIds: [], enabled, hasToken: enabled, lastError: null, lastErrorKind: null, lastReceived: 0, lastRunAt: null, lastSyncAt: null, stalled: false, storageFull: false, url: '' };
 }
 
-const row = (id: string) => document.querySelector(`[data-feed-subscription="${id}"]`) as HTMLElement;
-const details = (id: string) => document.querySelector(`[data-feed-subscription-details="${id}"]`);
-
 beforeEach(() => {
   vi.clearAllMocks();
+  prompts.requestAppConfirmation.mockResolvedValue(true);
   repository.loadBufferSettings.mockResolvedValue(buffer(false));
   repository.listSubscriptions.mockResolvedValue([subscription({}), subscription({ feedUrl: 'https://b.example/feed', groupName: null, id: 'b', title: 'Beta' })]);
 });
 
-it('opens one row at a time in place with the address and how fetching goes', async () => {
+it('opens the centered edit dialog from a row with its address, fetch status and settings, without inline drawers', async () => {
   renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
   await screen.findByText('Alpha');
-  expect(details('a')).toBeNull();
-  fireEvent.click(row('a'));
-  expect(details('a')?.textContent).toContain('https://a.example/feed');
-  expect(details('a')?.querySelector('[data-feed-status="ok"]')?.textContent).toMatch(/Fetching fine · last fetched/);
-  fireEvent.click(row('b'));
-  expect(details('a')).toBeNull();
-  expect(details('b')).not.toBeNull();
-  fireEvent.click(row('b'));
-  expect(details('b')).toBeNull();
+  fireEvent.click(document.querySelector('[data-feed-row-open="a"]')!);
+  const dialog = within(await screen.findByTestId('feed-subscription-edit'));
+  expect(dialog.getByText('https://a.example/feed')).toBeTruthy();
+  expect(dialog.getByTestId('feed-edit-copy-url')).toBeTruthy();
+  expect(document.querySelector('[data-testid="feed-subscription-edit"] [data-feed-status="ok"]')?.textContent).toMatch(/Fetching fine · last fetched/);
+  expect(dialog.queryByRole('button', { name: 'Unsubscribe' })).toBeNull();
 });
 
-it('names a real fetch failure with its reason in the opened row', async () => {
+it('shows the failure reason inside the edit dialog and saves edits cleanly', async () => {
   repository.listSubscriptions.mockResolvedValue([subscription({ failureCount: 1, lastError: 'HTTP 503' })]);
   renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
   await screen.findByText('Alpha');
-  fireEvent.click(row('a'));
-  expect(details('a')?.querySelector('[data-feed-status="failing"]')?.textContent).toMatch(/Reason: HTTP 503.*last success/);
-});
-
-it('saves the edited name, group, interval and full text, then closes the row', async () => {
-  renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
-  await screen.findByText('Alpha');
-  fireEvent.click(row('a'));
-  const save = screen.getByTestId('feed-details-save') as HTMLButtonElement;
-  expect(save.disabled).toBe(true);
-  fireEvent.change(screen.getByDisplayValue('Alpha'), { target: { value: 'Alpha news' } });
-  fireEvent.click(screen.getByTestId('feed-edit-auto-full-text'));
-  expect(save.disabled).toBe(false);
-  fireEvent.click(save);
+  fireEvent.click(document.querySelector('[data-feed-row-edit="a"]')!);
+  const dialog = within(await screen.findByTestId('feed-subscription-edit'));
+  expect(document.querySelector('[data-testid="feed-subscription-edit"] [data-feed-status="failing"]')?.textContent).toMatch(/Reason: HTTP 503.*last success/);
+  fireEvent.change(dialog.getByDisplayValue('Alpha'), { target: { value: 'Alpha news' } });
+  fireEvent.click(dialog.getByTestId('feed-edit-auto-full-text'));
+  fireEvent.click(dialog.getByTestId('feed-edit-save'));
   await waitFor(() => expect(repository.updateSubscription).toHaveBeenCalledWith('a', {
     autoFullText: true, groupName: 'Tech', localOnly: false, refreshIntervalMinutes: null, title: 'Alpha news'
   }));
-  await waitFor(() => expect(details('a')).toBeNull());
 });
 
-it('refreshes the opened subscription from its panel', async () => {
+it('refreshes or unsubscribes a subscription directly from the row hover actions', async () => {
   renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
   await screen.findByText('Alpha');
-  fireEvent.click(row('a'));
-  fireEvent.click(screen.getByRole('button', { name: 'Refresh now' }));
+  fireEvent.click(document.querySelector('[data-feed-row-refresh="a"]')!);
   await waitFor(() => expect(repository.refreshSources).toHaveBeenCalledWith(['a']));
+  fireEvent.click(document.querySelector('[data-feed-row-unsubscribe="a"]')!);
+  await waitFor(() => expect(prompts.requestAppConfirmation).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(repository.removeSubscription).toHaveBeenCalledWith('a'));
 });
 
-it('hides the cloud switch while cloud fetching is off', async () => {
-  renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
+it('hides the cloud switch while cloud fetching is off and shows it bound to allowing when on', async () => {
+  const first = renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
   await screen.findByText('Alpha');
   await waitFor(() => expect(repository.loadBufferSettings).toHaveBeenCalled());
-  fireEvent.click(row('a'));
-  expect(screen.getByTestId('feed-edit-auto-full-text')).toBeTruthy();
+  fireEvent.click(document.querySelector('[data-feed-row-open="a"]')!);
   expect(screen.queryByTestId('feed-edit-allow-cloud')).toBeNull();
-});
+  first.unmount();
 
-it('offers allowing cloud fetching while it is on, saved as the opposite of local only', async () => {
   repository.loadBufferSettings.mockResolvedValue(buffer(true));
   renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
   await screen.findByText('Alpha');
-  fireEvent.click(row('a'));
+  fireEvent.click(document.querySelector('[data-feed-row-open="a"]')!);
   const allow = await screen.findByTestId('feed-edit-allow-cloud');
   expect(allow.getAttribute('aria-checked')).toBe('true');
-  expect(screen.getByText('Turn off to fetch only on this computer')).toBeTruthy();
   fireEvent.click(allow);
-  fireEvent.click(screen.getByTestId('feed-details-save'));
+  fireEvent.click(screen.getByTestId('feed-edit-save'));
   await waitFor(() => expect(repository.updateSubscription).toHaveBeenCalledWith('a', expect.objectContaining({ localOnly: true })));
-});
-
-it('shows the same conditional cloud switch in the edit dialog from the row menu', async () => {
-  repository.loadBufferSettings.mockResolvedValue(buffer(true));
-  repository.listSubscriptions.mockResolvedValue([subscription({ localOnly: true })]);
-  renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
-  await screen.findByText('Alpha');
-  fireEvent.contextMenu(document.querySelector('[data-feed-subscription-row="a"]')!);
-  fireEvent.click(await screen.findByText('Edit…'));
-  const allow = await screen.findByTestId('feed-edit-allow-cloud');
-  expect(allow.getAttribute('aria-checked')).toBe('false');
 });

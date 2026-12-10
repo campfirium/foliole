@@ -124,7 +124,7 @@ function useFeedSelection(subscriptions: FeedSubscription[]) {
   return { clear: () => setSelectedIds(new Set()), selectedIds: validSelected, toggleIds };
 }
 
-/** The subscription management page, shown in the document column: a narrow, compact list where a row opens into its details and settings. */
+/** The subscription management page, shown in the document column: a narrow, compact list with row hover actions and an edit dialog. */
 export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () => void; onOpenSettings?: (() => void) | undefined }) {
   const subscriptions = useFeedSubscriptions();
   const bufferView = useFeedBufferView();
@@ -133,7 +133,6 @@ export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () =>
   const selection = useFeedSelection(subscriptions);
   const [menu, setMenu] = useState<FeedTreeMenuState | null>(null);
   const [editing, setEditing] = useState<FeedSubscription | null>(null);
-  const [expandedId, setExpandedId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [onlyFailing, setOnlyFailing] = useState(false);
   const everyFeedFailing = isEveryFeedFailing(subscriptions);
@@ -141,6 +140,7 @@ export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () =>
   const groupNames = useMemo(() => groupFeedSubscriptions(subscriptions).groups.map((group) => group.name), [subscriptions]);
   const failingIds = new Set(subscriptions.filter((subscription) => classifyFeedFailure(subscription, { everyFeedFailing, now }) !== null).map((subscription) => subscription.id));
   const visible = filterSubscriptions(subscriptions, failingIds, onlyFailing, query);
+  const editingFailure = editing ? classifyFeedFailure(editing, { everyFeedFailing, now }) : null;
   return (
     <div className="app-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto" data-testid="feed-management">
       <FeedManagementToolbar
@@ -158,16 +158,13 @@ export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () =>
         <FeedGapAdvice bufferEnabled={bufferView?.enabled === true} subscriptions={subscriptions} />
         <FeedBatchActionBar onClear={selection.clear} selectedIds={[...selection.selectedIds]} />
         <FeedSubscriptionTable
-          bufferView={bufferView}
           everyFeedFailing={everyFeedFailing}
-          expandedId={expandedId}
-          groupNames={groupNames}
           now={now}
+          onEdit={setEditing}
           onOpenMenu={(event, target) => {
             event.preventDefault();
             setMenu({ kind: 'source', left: event.clientX, subscription: target, top: event.clientY });
           }}
-          onToggle={(id) => setExpandedId((current) => (current === id ? null : id))}
           onToggleSelectIds={selection.toggleIds}
           selectedIds={selection.selectedIds}
           stats={stats}
@@ -177,7 +174,7 @@ export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () =>
         <FeedRemoteSourcesSection />
       </div>
       <FeedTreeContextMenu menu={menu} onClose={() => setMenu(null)} onEdit={setEditing} />
-      <FeedSubscriptionEditDialog groupNames={groupNames} onClose={() => setEditing(null)} subscription={editing} />
+      <FeedSubscriptionEditDialog bufferView={bufferView} failure={editingFailure} groupNames={groupNames} onClose={() => setEditing(null)} subscription={editing} />
     </div>
   );
 }

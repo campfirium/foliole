@@ -3,11 +3,9 @@ import { type ComponentProps, useState } from 'react';
 
 import { classifyFeedFailure } from '../../../../lib/core/feed/feedFailure';
 import type { FeedSourceItemStats, FeedSubscription } from '../../../../lib/core/feed/feedStore';
-import type { FeedBufferSettingsView } from '../../../../lib/platform/nativeFeedContract';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 
 import { FEED_UNGROUPED_COLLAPSE_KEY, groupFeedSubscriptions } from './FeedSubscriptionColumn';
-import { FeedSubscriptionDetails } from './FeedSubscriptionDetails';
 import { FEED_TABLE_COLUMNS, FeedSubscriptionRow } from './FeedSubscriptionRow';
 
 function TriCheckbox({ ariaLabel, checked, className, dataTestId, disabled, indeterminate, onChange }: {
@@ -65,16 +63,39 @@ function FeedGroupHeader({ allSelected, count, name, onToggle, onToggleSelect, o
   );
 }
 
-function FeedTableSection({ bufferView, everyFeedFailing, expandedId, groupNames, members, name, now, onOpenMenu, onToggle, onToggleGroup, onToggleSelectIds, open, selectedIds, stats }: {
-  bufferView: FeedBufferSettingsView | null;
+function FeedTableHeaderRow({ onToggleAll, selectedVisible, visibleCount }: {
+  onToggleAll: () => void;
+  selectedVisible: number;
+  visibleCount: number;
+}) {
+  const { t } = useLocalization();
+  return (
+    <div className={`grid items-center gap-3 border-b border-foreground/[0.08] px-2 py-2 text-ui-xs text-foreground/45 ${FEED_TABLE_COLUMNS}`}>
+      <label className="flex size-6 cursor-pointer items-center justify-center">
+        <TriCheckbox
+          ariaLabel={t('desktop.feed.manage.selectAll')}
+          checked={visibleCount > 0 && selectedVisible === visibleCount}
+          className={selectedVisible > 0 ? 'opacity-100' : 'opacity-50 hover:opacity-100'}
+          dataTestId="feed-select-all"
+          disabled={visibleCount === 0}
+          indeterminate={selectedVisible > 0 && selectedVisible < visibleCount}
+          onChange={onToggleAll}
+        />
+      </label>
+      <span>{t('desktop.feed.manage.column.name')}</span>
+      <span className="text-right">{t('desktop.feed.manage.column.posts')}</span>
+      <span className="text-right">{t('desktop.feed.manage.column.lastPost')}</span>
+    </div>
+  );
+}
+
+function FeedTableSection({ everyFeedFailing, members, name, now, onEdit, onOpenMenu, onToggleGroup, onToggleSelectIds, open, selectedIds, stats }: {
   everyFeedFailing: boolean;
-  expandedId: string | null;
-  groupNames: readonly string[];
   members: FeedSubscription[];
   name: string | null;
   now: number;
+  onEdit: (subscription: FeedSubscription) => void;
   onOpenMenu: ComponentProps<typeof FeedSubscriptionRow>['onOpenMenu'];
-  onToggle: (id: string) => void;
   onToggleGroup: () => void;
   onToggleSelectIds: (ids: readonly string[]) => void;
   open: boolean;
@@ -98,68 +119,30 @@ function FeedTableSection({ bufferView, everyFeedFailing, expandedId, groupNames
           someSelected={selectedInGroup > 0}
         />
       )}
-      {open ? members.map((subscription) => {
-        const failure = classifyFeedFailure(subscription, { everyFeedFailing, now });
-        return (
-          <FeedSubscriptionRow
-            count={stats[subscription.id]?.count ?? 0}
-            expanded={expandedId === subscription.id}
-            failure={failure}
-            key={subscription.id}
-            latestAt={stats[subscription.id]?.latestAt ?? null}
-            onOpenMenu={onOpenMenu}
-            onToggle={() => onToggle(subscription.id)}
-            onToggleSelect={() => onToggleSelectIds([subscription.id])}
-            selected={selectedIds.has(subscription.id)}
-            selectionActive={selectionActive}
-            subscription={subscription}
-          >
-            {expandedId === subscription.id ? (
-              <FeedSubscriptionDetails bufferView={bufferView} failure={failure} groupNames={groupNames} onCollapse={() => onToggle(subscription.id)} subscription={subscription} />
-            ) : null}
-          </FeedSubscriptionRow>
-        );
-      }) : null}
-    </div>
-  );
-}
-
-function FeedTableHeaderRow({ onToggleAll, selectedVisible, visibleCount }: {
-  onToggleAll: () => void;
-  selectedVisible: number;
-  visibleCount: number;
-}) {
-  const { t } = useLocalization();
-  return (
-    <div className={`grid items-center gap-3 border-b border-foreground/[0.08] px-2 py-2 text-ui-xs text-foreground/45 ${FEED_TABLE_COLUMNS}`}>
-      <label className="flex size-6 cursor-pointer items-center justify-center">
-        <TriCheckbox
-          ariaLabel={t('desktop.feed.manage.selectAll')}
-          checked={visibleCount > 0 && selectedVisible === visibleCount}
-          className={selectedVisible > 0 ? 'opacity-100' : 'opacity-50 hover:opacity-100'}
-          dataTestId="feed-select-all"
-          disabled={visibleCount === 0}
-          indeterminate={selectedVisible > 0 && selectedVisible < visibleCount}
-          onChange={onToggleAll}
+      {open ? members.map((subscription) => (
+        <FeedSubscriptionRow
+          count={stats[subscription.id]?.count ?? 0}
+          failure={classifyFeedFailure(subscription, { everyFeedFailing, now })}
+          key={subscription.id}
+          latestAt={stats[subscription.id]?.latestAt ?? null}
+          onEdit={() => onEdit(subscription)}
+          onOpenMenu={onOpenMenu}
+          onToggleSelect={() => onToggleSelectIds([subscription.id])}
+          selected={selectedIds.has(subscription.id)}
+          selectionActive={selectionActive}
+          subscription={subscription}
         />
-      </label>
-      <span>{t('desktop.feed.manage.column.name')}</span>
-      <span className="text-right">{t('desktop.feed.manage.column.posts')}</span>
-      <span className="text-right">{t('desktop.feed.manage.column.lastPost')}</span>
-      <span />
+      )) : null}
     </div>
   );
 }
 
 /** The management table: the column titles with select-all, then the subscriptions under collapsible groups, ungrouped last. */
-export function FeedSubscriptionTable({ bufferView, everyFeedFailing, expandedId, groupNames, now, onOpenMenu, onToggle, onToggleSelectIds, selectedIds, stats, subscriptions, total }: {
-  bufferView: FeedBufferSettingsView | null;
+export function FeedSubscriptionTable({ everyFeedFailing, now, onEdit, onOpenMenu, onToggleSelectIds, selectedIds, stats, subscriptions, total }: {
   everyFeedFailing: boolean;
-  expandedId: string | null;
-  groupNames: readonly string[];
   now: number;
+  onEdit: (subscription: FeedSubscription) => void;
   onOpenMenu: ComponentProps<typeof FeedSubscriptionRow>['onOpenMenu'];
-  onToggle: (id: string) => void;
   onToggleSelectIds: (ids: readonly string[]) => void;
   selectedIds: ReadonlySet<string>;
   stats: Record<string, FeedSourceItemStats>;
@@ -186,16 +169,13 @@ export function FeedSubscriptionTable({ bufferView, everyFeedFailing, expandedId
       <FeedTableHeaderRow onToggleAll={() => onToggleSelectIds(visibleIds)} selectedVisible={selectedVisible} visibleCount={visibleIds.length} />
       {sections.map((section) => (
         <FeedTableSection
-          bufferView={bufferView}
           everyFeedFailing={everyFeedFailing}
-          expandedId={expandedId}
-          groupNames={groupNames}
           key={section.key}
           members={section.members}
           name={section.name}
           now={now}
+          onEdit={onEdit}
           onOpenMenu={onOpenMenu}
-          onToggle={onToggle}
           onToggleGroup={() => toggleGroup(section.key)}
           onToggleSelectIds={onToggleSelectIds}
           open={section.name === null || !collapsed.has(section.key)}
