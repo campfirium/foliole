@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
 import type { FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFeedContract';
@@ -45,11 +45,11 @@ function item(overrides: Partial<FeedItemWithLibraryMatch> = {}): FeedItemWithLi
   } as FeedItemWithLibraryMatch;
 }
 
-function renderDocument(feedItem: FeedItemWithLibraryMatch) {
+function renderDocument(feedItem: FeedItemWithLibraryMatch, navigation?: Parameters<typeof FeedModeDocument>[0]['navigation']) {
   return renderWithLocalization(
     <AppearanceSettingsProvider>
       <FeedModeDocument item={feedItem} onEditorReady={vi.fn()} onOpenNode={vi.fn()}
-        onOpenOriginal={vi.fn()} onSave={vi.fn()} onSelect={vi.fn()} onToggleIgnored={vi.fn()} onToggleRead={vi.fn()} />
+        {...(navigation ? { navigation } : {})} onOpenOriginal={vi.fn()} onSave={vi.fn()} onSelect={vi.fn()} onToggleIgnored={vi.fn()} onToggleRead={vi.fn()} />
     </AppearanceSettingsProvider>
   );
 }
@@ -115,4 +115,18 @@ it('loads a Topic body not yet in memory for the reader, and keeps the Feed text
   await waitFor(() => expect(screen.getByTestId('feed-article-reader')).toHaveAttribute('data-feed-reader-source', 'feed'));
   expect(editorProps.current?.value).toContain('Feed body text.');
   expect(useWorkspaceStore.getState().activeNodeId).toBe(libraryDocument);
+});
+
+it('uses workspace history when the same Feed reader appears in the library', () => {
+  const onGoBack = vi.fn();
+  const onGoForward = vi.fn();
+  renderDocument(item({ libraryState: 'none' }), {
+    canGoBack: true, canGoForward: false, canGoParent: false,
+    onGoBack, onGoForward, onGoParent: vi.fn()
+  });
+
+  fireEvent.click(screen.getByRole('button', { name: 'Go back' }));
+  expect(onGoBack).toHaveBeenCalledOnce();
+  expect(screen.getByRole('button', { name: 'Go forward' })).toBeDisabled();
+  expect(onGoForward).not.toHaveBeenCalled();
 });

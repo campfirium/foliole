@@ -41,13 +41,15 @@ function useTitleLineCount(enabled: boolean) {
   return { lines, ref };
 }
 
-function FeedPostRow({ active, density, item, onSelect, showSource }: {
+interface FeedPostRowProps {
   active: boolean;
   density: FeedListDensity;
   item: FeedItemSummary;
   onSelect: (itemId: string) => void;
   showSource: boolean;
-}) {
+}
+
+function FeedPostRow({ active, density, item, onSelect, showSource }: FeedPostRowProps) {
   const compact = density === 'compact';
   const summary = item.summary ? projectMarkdownDisplayText(item.summary).trim() : '';
   const unread = !item.isRead;

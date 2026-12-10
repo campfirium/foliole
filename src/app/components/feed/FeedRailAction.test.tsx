@@ -8,6 +8,7 @@ let unreadCounts: Record<string, number> = { a: 150, b: 3 };
 
 vi.mock('./feedViewStore', () => ({
   sumFeedUnreadCounts: (counts: Record<string, number>) => Object.values(counts).reduce((total, count) => total + count, 0),
+  useFeedEnabled: () => true,
   useFeedUnreadCounts: () => unreadCounts,
   useFeedViewOpen: () => false
 }));

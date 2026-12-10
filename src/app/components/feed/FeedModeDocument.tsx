@@ -19,7 +19,7 @@ import {
 } from '../../../shared/ui';
 import { DocumentOutlineLayer } from '../DocumentOutlineLayer';
 import { MoreOptionsIcon } from '../DocumentPanelHeaderIcons';
-import { DocumentPanelHeaderNavigation } from '../DocumentPanelHeaderNavigation';
+import { DocumentPanelHeaderNavigation, type DocumentPanelHeaderNavigationProps } from '../DocumentPanelHeaderNavigation';
 import { READER_END_CUSHION_PADDING } from '../documentPanelSectionModel';
 
 import { FeedAnnotationSurface } from './FeedAnnotationSurface';
@@ -35,7 +35,8 @@ export interface FeedModeDocumentProps {
   onOpenNode: (nodeId: string) => void;
   onOpenOriginal: () => void;
   onSave: () => void;
-  onSelect: (itemId: string) => void;
+  navigation?: DocumentPanelHeaderNavigationProps;
+  onSelect?: (itemId: string) => void;
   onToggleIgnored: () => void;
   onToggleRead: () => void;
   showDocumentOutline?: boolean;
@@ -44,23 +45,24 @@ export interface FeedModeDocumentProps {
 const ICON_BUTTON_CLASS_NAME = 'text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground';
 
 /** Back and forward through the posts opened in this Feed visit, like the library's document history. */
-function useFeedReadingHistory(currentId: string, onSelect: (itemId: string) => void) {
+function useFeedReadingHistory(currentId: string, onSelect?: (itemId: string) => void) {
   const [state, setState] = useState<{ index: number; ids: string[] }>({ ids: [currentId], index: 0 });
   const travelling = useRef<string | null>(null);
   useEffect(() => {
+    if (!onSelect) return;
     if (travelling.current === currentId) {
       travelling.current = null;
       return;
     }
     setState((previous) => previous.ids[previous.index] === currentId ? previous
       : { ids: [...previous.ids.slice(0, previous.index + 1), currentId], index: previous.index + 1 });
-  }, [currentId]);
+  }, [currentId, onSelect]);
   const go = useCallback((step: -1 | 1) => {
     const target = state.ids[state.index + step];
     if (!target) return;
     travelling.current = target;
     setState({ ...state, index: state.index + step });
-    onSelect(target);
+    onSelect?.(target);
   }, [onSelect, state]);
   return { canGoBack: state.index > 0, canGoForward: state.index < state.ids.length - 1, go };
 }
@@ -119,14 +121,14 @@ function FeedDocumentHeader(props: FeedModeDocumentProps & { fullText: FullTextF
       <h2 className="sr-only">{t('desktop.document.content')}</h2>
       <div className="[container-type:inline-size] min-w-0 flex-1">
         <div className="mx-auto grid w-full max-w-[var(--document-max-width)] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-[var(--document-content-inline-padding)]">
-          <DocumentPanelHeaderNavigation
-            canGoBack={history.canGoBack}
-            canGoForward={history.canGoForward}
-            canGoParent={false}
-            onGoBack={() => history.go(-1)}
-            onGoForward={() => history.go(1)}
-            onGoParent={() => undefined}
-          />
+          <DocumentPanelHeaderNavigation {...(props.navigation ?? {
+            canGoBack: history.canGoBack,
+            canGoForward: history.canGoForward,
+            canGoParent: false,
+            onGoBack: () => history.go(-1),
+            onGoForward: () => history.go(1),
+            onGoParent: () => undefined
+          })} />
           <span aria-hidden="true" />
           <ToolbarActionGroup ariaLabel={t('desktop.document.editorActions')} className="justify-end">
             <AppIconButton
