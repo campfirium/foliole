@@ -20,6 +20,7 @@ vi.mock('./connection.js', () => ({
 vi.mock('./searchAliasMirror.js', () => ({
   getEffectiveSearchAliases: () => ({ groups: settings.groups, revision: 1 })
 }));
+vi.mock('../feed/feedSearch.js', () => ({ searchFeedItems: () => [] }));
 vi.mock('./externalSearchCache.js', () => ({ searchExternalDocuments: () => [] }));
 vi.mock('./storedRemovedSourceSearch.js', () => ({ searchRemovedSources: () => [] }));
 

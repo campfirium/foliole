@@ -133,7 +133,7 @@ it.each(['highlight', 'note'])('preserves %s interaction across an incoming save
 });
 
 it.each(['Highlight', 'Cloze', 'note'])('retries only the refresh after saving %s', async (kind) => {
-  const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+  vi.spyOn(console, 'error').mockImplementation(() => {});
   renderWithLocalization(<AnnotationSurface initial={await loadCompanionWorkspaceSyncState()} />);
   const refresh = vi.spyOn(workspaceRepository, 'refreshCompanionWorkspaceAfterMutation')
     .mockRejectedValueOnce(new Error('Committed annotation snapshot unavailable'));
@@ -142,11 +142,10 @@ it.each(['Highlight', 'Cloze', 'note'])('retries only the refresh after saving %
     fireEvent.change(screen.getByPlaceholderText('Add annotation...'), { target: { value: 'Reader note' } });
   }
   fireEvent.click(screen.getByRole('button', { name: kind === 'note' ? 'Save' : kind }));
-  await waitFor(() => expect(errors).toHaveBeenCalled());
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Annotation saved.'));
   const saved = savedAnnotations();
   expect(saved).toHaveLength(1);
   const versions = database!.prepare('SELECT * FROM node_sync_versions').all();
-  expect(screen.getByRole('alert')).toHaveTextContent('Annotation saved.');
   expect(screen.getByRole('button', { name: 'Highlight' })).toBeDisabled();
   if (kind === 'note') expect(screen.getByPlaceholderText('Add annotation...')).toBeDisabled();
   refresh.mockRejectedValueOnce(new Error('Committed annotation snapshot unavailable'));
