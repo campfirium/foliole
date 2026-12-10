@@ -159,3 +159,34 @@ it('recovers from the owned article body without legacy caches and rejects stale
   expect(transport).not.toHaveBeenCalled();
   expect(loadWorkspaceNodeDocument('article')?.content).toBe(`${content}\nChanged after renderer read`);
 });
+
+it('localizes, persists, and recovers remote AVIF images across database reopen', async () => {
+  const avifUrl = 'https://cdn.example.com/shots/screen@2x.avif';
+  const avifBytes = Buffer.concat([
+    Buffer.from([0, 0, 0, 24]), Buffer.from('ftypavif'), Buffer.from([0, 0, 0, 0]), Buffer.from('mif1miaf')
+  ]);
+  transport.mockImplementation(async () => new Response(avifBytes, { headers: { 'content-type': 'image/avif' }, status: 200 }));
+  const imported = await importRemoteImageAttachment({ nodeId: 'article', sourceUrl: avifUrl });
+  expect(imported.status).toBe('imported');
+  if (imported.status !== 'imported') return;
+  expect(imported.mime_type).toBe('image/avif');
+  expect(imported.storage_key).toMatch(/^[a-f0-9]{64}\.avif$/);
+  const content = `![Shot](asset://${imported.storage_key})`;
+  const baseVersionId = flushNodeSyncVersion('article')!;
+  await applyLocalContentEdit(createBetterSqliteDbPort(openDatabaseConnection().sqlite), {
+    nodeId: 'article', content, baseVersionId, versionId: 'localized-avif', title: 'article', hideTitleHeading: false,
+    hostName: 'test', updatedAt: new Date().toISOString(), newImageReferences: [{ storage_key: imported.storage_key,
+      original_name: imported.original_name, role: 'image', source_url: avifUrl }]
+  });
+  const storedFile = path.join(readAttachmentLibraryPathSnapshot()!.assetsDir, imported.storage_key);
+  await expect(fs.readFile(storedFile)).resolves.toEqual(avifBytes);
+  closeDatabaseConnection();
+  initializeDatabase();
+  expect(loadWorkspaceNodeDocument('article')).toMatchObject({ content, imageSources: { [imported.storage_key]: avifUrl } });
+  await fs.unlink(storedFile);
+  const recovered = await recoverArticleImageAttachment({
+    nodeId: 'article', sourceUrl: '', recoverStorageKey: imported.storage_key, expectedContent: content
+  });
+  expect(recovered).toMatchObject({ status: 'imported', mime_type: 'image/avif', storage_key: imported.storage_key });
+  await expect(fs.readFile(storedFile)).resolves.toEqual(avifBytes);
+});

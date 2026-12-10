@@ -5,6 +5,8 @@
   { "name": "gif87", "prefixText": "GIF87a", "expectedKind": "image/gif", "canonicalExtension": ".gif" },
   { "name": "gif89", "prefixText": "GIF89a", "expectedKind": "image/gif", "canonicalExtension": ".gif" },
   { "name": "webp", "prefixHex": "524946460000000057454250", "expectedKind": "image/webp", "canonicalExtension": ".webp" },
+  { "name": "avif", "prefixHex": "000000186674797061766966000000006d6966316d696166", "expectedKind": "image/avif", "canonicalExtension": ".avif" },
+  { "name": "bmp", "prefixHex": "424d3a0000000000000036000000280000000100000001000000", "expectedKind": "image/bmp", "canonicalExtension": ".bmp" },
   { "name": "pdf", "prefixText": "%PDF-", "expectedKind": "application/pdf", "canonicalExtension": ".pdf" },
   { "name": "html5", "prefixText": "<!DOCTYPE html><html lang=\"zh-CN\">", "expectedKind": "approved_html" },
   { "name": "xhtml", "prefixText": "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\"", "expectedKind": "approved_html" },

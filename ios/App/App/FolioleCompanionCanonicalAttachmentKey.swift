@@ -2,7 +2,8 @@ import Foundation
 
 enum FolioleCompanionCanonicalAttachmentKey {
     private static let extensions = [
-        "application/epub+zip": ".epub", "application/pdf": ".pdf", "application/vnd.foliole.pdf-text+json": ".pdftext", "image/gif": ".gif", "image/jpeg": ".jpg",
+        "application/epub+zip": ".epub", "application/pdf": ".pdf", "application/vnd.foliole.pdf-text+json": ".pdftext",
+        "image/avif": ".avif", "image/bmp": ".bmp", "image/gif": ".gif", "image/jpeg": ".jpg",
         "image/png": ".png", "image/webp": ".webp"
     ]
 

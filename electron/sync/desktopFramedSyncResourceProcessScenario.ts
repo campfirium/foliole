@@ -14,6 +14,7 @@ export async function seedDesktopFramedSyncResourceScenario(input: Readonly<{
   bytes?: Uint8Array;
   filePath?: string;
   includeImageInBody?: boolean;
+  mimeType?: string;
   pdf?: boolean;
   nodeId: string;
 }>) {
@@ -21,7 +22,8 @@ export async function seedDesktopFramedSyncResourceScenario(input: Readonly<{
   if ((input.bytes === undefined) === (input.filePath === undefined)) throw new Error('fixture_resource_source_invalid');
   const hash = input.filePath === undefined
     ? createHash('sha256').update(input.bytes!).digest('hex') : await hashResourceFile(input.filePath);
-  const storageKey = buildCanonicalAttachmentStorageKey(hash, input.pdf ? 'application/pdf' : 'image/png');
+  const resolvedMime = input.pdf ? 'application/pdf' : (input.mimeType ?? 'image/png');
+  const storageKey = buildCanonicalAttachmentStorageKey(hash, resolvedMime);
   if (!storageKey) throw new Error('fixture_resource_storage_key_invalid');
   const assetsDir = resolveRuntimeDataPaths().assetsDir;
   await fs.mkdir(assetsDir, { recursive: true });
@@ -52,5 +54,7 @@ export function seedDesktopFramedSyncResourceCommand(args: Readonly<Record<strin
     : args.bytes instanceof Uint8Array ? { bytes: args.bytes } : null;
   if (!source) throw new Error('fixture_resource_bytes_invalid');
   return seedDesktopFramedSyncResourceScenario({ ...source,
-    includeImageInBody: args.includeImageInBody === true, pdf: args.pdf === true, nodeId: String(args.nodeId) });
+    includeImageInBody: args.includeImageInBody === true,
+    ...(typeof args.mimeType === 'string' ? { mimeType: args.mimeType } : {}),
+    pdf: args.pdf === true, nodeId: String(args.nodeId) });
 }

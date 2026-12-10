@@ -48,6 +48,39 @@ it('uses JPEG bytes instead of misleading URL and response MIME hints', async ()
   });
 });
 
+it('downloads and classifies AVIF and BMP remote images from bytes', async () => {
+  const avifBytes = Buffer.concat([
+    Buffer.from([0, 0, 0, 24]), Buffer.from('ftypavif'), Buffer.from([0, 0, 0, 0]), Buffer.from('mif1miaf')
+  ]);
+  const bmpBytes = Buffer.alloc(58);
+  bmpBytes.write('BM', 0, 'ascii');
+  bmpBytes.writeUInt32LE(58, 2);
+  bmpBytes.writeUInt32LE(54, 10);
+  bmpBytes.writeUInt32LE(40, 14);
+  bmpBytes.writeInt32LE(16, 18);
+  bmpBytes.writeInt32LE(12, 22);
+
+  await expect(downloadRemoteImageBytes(
+    'https://example.com/images/shot@2x.avif',
+    'https://example.com/images/shot@2x.avif',
+    null,
+    createTransport(new Response(avifBytes, { headers: { 'content-type': 'image/avif' }, status: 200 }))
+  )).resolves.toMatchObject({
+    resource: { mimeType: 'image/avif', originalName: 'shot@2x.avif' },
+    status: 'ready'
+  });
+
+  await expect(downloadRemoteImageBytes(
+    'https://example.com/images/diagram.bmp',
+    'https://example.com/images/diagram.bmp',
+    null,
+    createTransport(new Response(bmpBytes, { headers: { 'content-type': 'image/bmp' }, status: 200 }))
+  )).resolves.toMatchObject({
+    resource: { intrinsicSize: { height: 12, width: 16 }, mimeType: 'image/bmp', originalName: 'diagram.bmp' },
+    status: 'ready'
+  });
+});
+
 it.each([
   'http://127.0.0.1/image.png',
   'http://[::1]/image.png',

@@ -1,4 +1,8 @@
+import { readAvifDimensions, readBmpDimensions } from './avifBmpDimensions.js';
+
 const SAFE_MARKDOWN_DATA_IMAGE_MIME_TYPES = new Set([
+  'image/avif',
+  'image/bmp',
   'image/gif',
   'image/jpeg',
   'image/png',
@@ -128,11 +132,14 @@ export function parseMarkdownDataImageSize(value: string): MarkdownDataImageSize
   if (!match || !match[2]?.toLowerCase().split(';').includes('base64')) return null;
   const mimeType = match[1]?.trim().toLowerCase();
   if (!mimeType || !SAFE_MARKDOWN_DATA_IMAGE_MIME_TYPES.has(mimeType)) return null;
-  const bytes = decodeBase64Prefix(match[3] ?? '', mimeType === 'image/jpeg' ? 86_000 : 128);
+  const prefixChars = mimeType === 'image/jpeg' ? 86_000 : mimeType === 'image/avif' ? 4_096 : 128;
+  const bytes = decodeBase64Prefix(match[3] ?? '', prefixChars);
   if (!bytes) return null;
   if (mimeType === 'image/png') return parsePngSize(bytes);
   if (mimeType === 'image/gif') return parseGifSize(bytes);
   if (mimeType === 'image/jpeg') return parseJpegSize(bytes);
   if (mimeType === 'image/webp') return parseWebpSize(bytes);
+  if (mimeType === 'image/avif') return readAvifDimensions(bytes);
+  if (mimeType === 'image/bmp') return readBmpDimensions(bytes);
   return null;
 }

@@ -96,4 +96,19 @@ final class FolioleAttachmentBlockStorageTests: XCTestCase {
         try fixture.call("publish")
         XCTAssertEqual(try fixture.call("stat")["length"] as? Int, 0)
     }
+
+    func testAcceptsCanonicalAvifAndBmpKeysAndStorage() throws {
+        let fixture = try AttachmentBlockStorageFixture()
+        defer { fixture.close() }
+        let hash = String(repeating: "b", count: 64)
+        for (mime, ext) in [("image/avif", ".avif"), ("image/bmp", ".bmp")] {
+            let key = "\(hash)\(ext)"
+            XCTAssertEqual(FolioleCompanionCanonicalAttachmentKey.storageKey(contentHash: hash, mimeType: mime), key)
+            XCTAssertTrue(FolioleCompanionCanonicalAttachmentKey.valid(key))
+            XCTAssertEqual(FolioleCompanionCanonicalAttachmentKey.mimeType(key), mime)
+            try fixture.call("append", key: key, numbers: ["offset": 0], bytes: Data([1, 2, 3, 4]))
+            try fixture.call("publish", key: key)
+            XCTAssertEqual(try fixture.call("stat", key: key)["length"] as? Int, 4)
+        }
+    }
 }

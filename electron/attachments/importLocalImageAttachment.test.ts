@@ -149,7 +149,7 @@ it('rejects files whose bytes do not match the declared image type', async () =>
   await expect(importLocalImageAttachment('node-1', sourcePath)).resolves.toEqual({
     status: 'error',
     error_code: 'unsupported_format',
-    message: 'Only valid png, jpg, webp, and gif image bytes are supported.',
+    message: 'Only valid png, jpg, webp, gif, avif, and bmp image bytes are supported.',
     source_path: sourcePath
   });
   expect(countResourceReferences()).toBe(0);
@@ -165,7 +165,7 @@ it('returns explicit errors for unsupported formats and missing source files', a
   await expect(importLocalImageAttachment('node-1', vectorPath)).resolves.toEqual({
     status: 'error',
     error_code: 'unsupported_format',
-    message: 'Only valid png, jpg, webp, and gif image bytes are supported.',
+    message: 'Only valid png, jpg, webp, gif, avif, and bmp image bytes are supported.',
     source_path: vectorPath
   });
 

@@ -177,7 +177,7 @@ function startFixtureProcess(input: FixtureProcessInput) {
       parentNodeId?: string; title: string; updatedAt?: string
     }>) =>
       parseSnapshot(await send('seed', args)),
-    seedResource: (args: Readonly<{ bytes: Uint8Array; includeImageInBody?: boolean; nodeId: string }>) => seedResource(send, args),
+    seedResource: (args: Readonly<{ bytes: Uint8Array; includeImageInBody?: boolean; mimeType?: string; nodeId: string }>) => seedResource(send, args),
     seedRelationReview: async (role: 'receiver' | 'receiver_conflict' | 'sender') =>
       parseSnapshot(await send('seed_relation_review', { role })),
     snapshot: async () => parseSnapshot(await send('snapshot')),

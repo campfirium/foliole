@@ -20,7 +20,7 @@ import { readImageName, type SelectedSkippedImages } from './selectedSkippedImag
 import { inflateSelectedZipEntry } from './selectedZipEntry';
 
 const MAX_IMAGE_BYTES = 32 * 1024 * 1024;
-const IMAGE_TYPES = new Set(['image/gif', 'image/jpeg', 'image/png', 'image/webp']);
+const IMAGE_TYPES = new Set(['image/avif', 'image/bmp', 'image/gif', 'image/jpeg', 'image/png', 'image/webp']);
 
 /** An attachment whose bytes are read only while it is being written. */
 export interface SelectedImportSource { storageKey: string; byteLength: number; read(): Promise<Uint8Array> }

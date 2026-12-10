@@ -88,3 +88,39 @@ it.each(['focus', 'crop'])('synchronizes saved %s on a repeated image while pres
     await fs.rm(fixture.root, { recursive: true, force: true });
   }
 });
+
+it('synchronizes AVIF and BMP image attachments across independent instances', { meta: { calibratedMs: 60_000 } }, async () => {
+  const fixture = await createDesktopFramedSyncTwoProcessFixture(undefined, true, true);
+  const avifBytes = Buffer.concat([
+    Buffer.from([0, 0, 0, 24]), Buffer.from('ftypavif'), Buffer.from([0, 0, 0, 0]), Buffer.from('mif1miaf')
+  ]);
+  const bmpBytes = Buffer.alloc(58);
+  bmpBytes.write('BM', 0, 'ascii');
+  bmpBytes.writeUInt32LE(58, 2);
+  bmpBytes.writeUInt32LE(54, 10);
+  bmpBytes.writeUInt32LE(40, 14);
+  bmpBytes.writeInt32LE(2, 18);
+  bmpBytes.writeInt32LE(2, 22);
+  try {
+    const avif = await fixture.left.seedResource({
+      bytes: avifBytes, mimeType: 'image/avif', nodeId: 'avif-sync-article', includeImageInBody: true
+    });
+    const bmp = await fixture.left.seedResource({
+      bytes: bmpBytes, mimeType: 'image/bmp', nodeId: 'bmp-sync-article', includeImageInBody: true
+    });
+    expect(avif.storageKey).toMatch(/^[a-f0-9]{64}\.avif$/);
+    expect(bmp.storageKey).toMatch(/^[a-f0-9]{64}\.bmp$/);
+    expect(await reconnectFixturePeer(fixture.right, fixture.leftSnapshot)).toMatchObject({ complete: true });
+    expect(article(fixture.rightSnapshot.databasePath, 'avif-sync-article'))
+      .toMatchObject({ content: `Article with an image\n\n![Cover](asset://${avif.storageKey})` });
+    expect(article(fixture.rightSnapshot.databasePath, 'bmp-sync-article'))
+      .toMatchObject({ content: `Article with an image\n\n![Cover](asset://${bmp.storageKey})` });
+    expect(await fs.readFile(path.join(fixture.rightSnapshot.stateRoot, 'documents', 'Foliole', 'Assets', avif.storageKey)))
+      .toEqual(avifBytes);
+    expect(await fs.readFile(path.join(fixture.rightSnapshot.stateRoot, 'documents', 'Foliole', 'Assets', bmp.storageKey)))
+      .toEqual(bmpBytes);
+  } finally {
+    await Promise.allSettled([fixture.left.close(), fixture.right.close()]);
+    await fs.rm(fixture.root, { recursive: true, force: true });
+  }
+});

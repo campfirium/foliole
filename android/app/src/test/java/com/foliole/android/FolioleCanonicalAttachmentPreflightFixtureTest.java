@@ -12,8 +12,8 @@ import org.junit.Test;
 
 public final class FolioleCanonicalAttachmentPreflightFixtureTest {
     private static final Map<String, String> EXTENSIONS = Map.of(
-        "application/epub+zip", ".epub", "application/pdf", ".pdf", "image/gif", ".gif", "image/jpeg", ".jpg",
-        "image/png", ".png", "image/webp", ".webp"
+        "application/epub+zip", ".epub", "application/pdf", ".pdf", "image/avif", ".avif", "image/bmp", ".bmp",
+        "image/gif", ".gif", "image/jpeg", ".jpg", "image/png", ".png", "image/webp", ".webp"
     );
 
     @Test
@@ -27,7 +27,7 @@ public final class FolioleCanonicalAttachmentPreflightFixtureTest {
             assertEquals(optionalField(entry, "canonicalExtension"), EXTENSIONS.get(kind));
             count++;
         }
-        assertEquals(10, count);
+        assertEquals(12, count);
     }
 
     private static Path findFixture() {

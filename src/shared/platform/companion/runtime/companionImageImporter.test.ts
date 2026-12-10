@@ -77,3 +77,28 @@ it('does not store a picked file that is not an image or exceeds the shared size
   await expect(importCompanionLocalImage(new File([], 'empty.png'))).rejects.toThrow('local_image_size_rejected');
   expect(native.writeImageAttachment).not.toHaveBeenCalled();
 });
+
+it('imports remote and local AVIF and BMP images under canonical storage keys', async () => {
+  const avifBytes = Uint8Array.from([
+    0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x61, 0x76, 0x69, 0x66, 0, 0, 0, 0, 0x6d, 0x69, 0x66, 0x31, 0x6d, 0x69, 0x61, 0x66
+  ]);
+  const avifBase64 = btoa(String.fromCharCode(...avifBytes));
+  const bmpBytes = new Uint8Array(58);
+  const bmpView = new DataView(bmpBytes.buffer);
+  bmpBytes[0] = 0x42; bmpBytes[1] = 0x4d;
+  bmpView.setUint32(2, 58, true); bmpView.setUint32(10, 54, true); bmpView.setUint32(14, 40, true);
+  bmpView.setInt32(18, 2, true); bmpView.setInt32(22, 2, true);
+  const bmpBase64 = btoa(String.fromCharCode(...bmpBytes));
+
+  native.readRemoteImageResponse.mockResolvedValueOnce({ status: 200, bytesBase64: avifBase64 });
+  const remoteAvif = await importCompanionImageResource('https://images.example/shot@2x.avif');
+  expect(remoteAvif.mimeType).toBe('image/avif');
+  expect(remoteAvif.storageKey).toBe(`${remoteAvif.contentHash}.avif`);
+
+  const localBmp = await importCompanionLocalImage(new File([bmpBytes], 'diagram.bmp', { type: 'image/bmp' }));
+  expect(localBmp.mimeType).toBe('image/bmp');
+  expect(localBmp.storageKey).toBe(`${localBmp.contentHash}.bmp`);
+  expect(native.writeImageAttachment).toHaveBeenLastCalledWith({
+    bytesBase64: bmpBase64, contentHash: localBmp.contentHash, mimeType: 'image/bmp', storageKey: localBmp.storageKey
+  });
+});

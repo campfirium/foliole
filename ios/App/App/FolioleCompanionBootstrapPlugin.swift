@@ -70,7 +70,10 @@ public class FolioleCompanionBootstrapPlugin: CAPPlugin, CAPBridgedPlugin {
                 call.resolve([:])
                 return
             }
-            let formats: [(String, String)] = [("public.png", "image/png"), ("public.jpeg", "image/jpeg"), ("com.compuserve.gif", "image/gif"), ("org.webmproject.webp", "image/webp")]
+            let formats: [(String, String)] = [
+                ("public.png", "image/png"), ("public.jpeg", "image/jpeg"), ("com.compuserve.gif", "image/gif"),
+                ("org.webmproject.webp", "image/webp"), ("public.avif", "image/avif"), ("com.microsoft.bmp", "image/bmp")
+            ]
             var bytes: Data?
             var mimeType = "image/png"
             for (typeIdentifier, mime) in formats {

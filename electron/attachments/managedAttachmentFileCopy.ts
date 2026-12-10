@@ -27,7 +27,7 @@ export async function readAttachmentPrefix(filePath: string) {
 
 export async function prepareCanonicalImageAttachmentFile(filePath: string) {
   const mimeType = classifyAttachmentBytes(await readAttachmentPrefix(filePath));
-  if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(mimeType)) return null;
+  if (!mimeType.startsWith('image/')) return null;
   const hash = await hashAttachmentFile(filePath);
   return { hash, mimeType, sizeBytes: (await stat(filePath)).size, storageKey: buildAttachmentStorageFileName(hash, mimeType) };
 }

@@ -18,6 +18,12 @@ function resolveFallbackFileName(attachmentId: string, originalName: string | nu
   if (trimmedName) {
     return path.basename(trimmedName);
   }
+  if (mimeType === 'image/avif') {
+    return `${attachmentId}.avif`;
+  }
+  if (mimeType === 'image/bmp') {
+    return `${attachmentId}.bmp`;
+  }
   if (mimeType === 'image/jpeg') {
     return `${attachmentId}.jpg`;
   }
@@ -34,6 +40,12 @@ function resolveDialogFilters(fileName: string, mimeType: string | null) {
   const extension = path.extname(fileName).replace(/^\./, '').toLowerCase();
   if (extension) {
     return [{ extensions: [extension], name: 'Image files' }];
+  }
+  if (mimeType === 'image/avif') {
+    return [{ extensions: ['avif'], name: 'AVIF images' }];
+  }
+  if (mimeType === 'image/bmp') {
+    return [{ extensions: ['bmp'], name: 'BMP images' }];
   }
   if (mimeType === 'image/jpeg') {
     return [{ extensions: ['jpg', 'jpeg'], name: 'JPEG images' }];

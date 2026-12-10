@@ -126,7 +126,7 @@ function createUnsupportedFormatResult(sourceUrl: string): RemoteImageErrorResul
   return {
     status: 'error',
     error_code: 'unsupported_format',
-    message: 'Only png, jpg, jpeg, webp, and gif images are supported.',
+    message: 'Only png, jpg, jpeg, webp, gif, avif, and bmp images are supported.',
     source_path: sourceUrl
   };
 }

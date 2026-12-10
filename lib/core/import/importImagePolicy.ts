@@ -2,7 +2,7 @@ import { isDataUrlDestination, normalizeSafeMarkdownDataImageUrl } from '../../p
 
 import type { ImportSourceKind } from './contract.js';
 
-const IMAGE_EXTENSIONS = new Set(['gif', 'jpeg', 'jpg', 'png', 'webp']);
+const IMAGE_EXTENSIONS = new Set(['avif', 'bmp', 'gif', 'jpeg', 'jpg', 'png', 'webp']);
 
 /** An image the document names that the import could not bring in; `path` is as the document wrote it. */
 export interface SkippedImportImage {

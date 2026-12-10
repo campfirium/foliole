@@ -35,3 +35,24 @@ it('uses the canonical filename when the article has no original-name descriptor
   await exportAttachmentImage(key, null, 'first');
   expect(fixture.dialog).toHaveBeenCalledWith(expect.objectContaining({ defaultPath: key }));
 });
+
+it('uses AVIF and BMP extensions and filters when exporting without an original name', async () => {
+  fixture.references.mockReturnValue([]);
+  const avifKey = `${'b'.repeat(64)}.avif`;
+  fixture.description.mockReturnValueOnce({ attachmentId: 'b'.repeat(64), storageKey: avifKey });
+  fixture.resolve.mockReturnValueOnce({ status: 'ready', filePath: `/library/Assets/${avifKey}`, mimeType: 'image/avif' });
+  await exportAttachmentImage(avifKey, null, 'first');
+  expect(fixture.dialog).toHaveBeenLastCalledWith(expect.objectContaining({
+    defaultPath: avifKey,
+    filters: [{ extensions: ['avif'], name: 'Image files' }]
+  }));
+
+  const bmpKey = `${'c'.repeat(64)}.bmp`;
+  fixture.description.mockReturnValueOnce({ attachmentId: 'c'.repeat(64), storageKey: bmpKey });
+  fixture.resolve.mockReturnValueOnce({ status: 'ready', filePath: `/library/Assets/${bmpKey}`, mimeType: 'image/bmp' });
+  await exportAttachmentImage(bmpKey, null, 'first');
+  expect(fixture.dialog).toHaveBeenLastCalledWith(expect.objectContaining({
+    defaultPath: bmpKey,
+    filters: [{ extensions: ['bmp'], name: 'Image files' }]
+  }));
+});

@@ -58,7 +58,7 @@ final class FramedSyncResourceFiles {
     }
 
     private static String extension(File file, int role) throws Exception {
-        byte[] prefix = new byte[12];
+        byte[] prefix = new byte[128];
         int length;
         try (InputStream input = new FileInputStream(file)) {
             length = input.read(prefix);
@@ -77,8 +77,44 @@ final class FramedSyncResourceFiles {
         if (starts(bytes, length, "GIF87a".getBytes()) || starts(bytes, length, "GIF89a".getBytes())) {
             return ".gif";
         }
-        return length >= 12 && starts(bytes, length, "RIFF".getBytes()) &&
-            Arrays.equals(Arrays.copyOfRange(bytes, 8, 12), "WEBP".getBytes()) ? ".webp" : null;
+        if (length >= 12 && starts(bytes, length, "RIFF".getBytes()) &&
+            Arrays.equals(Arrays.copyOfRange(bytes, 8, 12), "WEBP".getBytes())) {
+            return ".webp";
+        }
+        if (isAvif(bytes, length)) return ".avif";
+        return isBmp(bytes, length) ? ".bmp" : null;
+    }
+
+    private static boolean isAvif(byte[] bytes, int length) {
+        if (length < 16 || !Arrays.equals(Arrays.copyOfRange(bytes, 4, 8), "ftyp".getBytes())) return false;
+        long boxSize = ((bytes[0] & 0xffL) << 24) | ((bytes[1] & 0xffL) << 16)
+            | ((bytes[2] & 0xffL) << 8) | (bytes[3] & 0xffL);
+        if (boxSize < 16 || boxSize % 4 != 0) return false;
+        if (isAvifBrand(bytes, 8)) return true;
+        int limit = (int) Math.min(length, boxSize);
+        for (int offset = 16; offset + 4 <= limit; offset += 4) {
+            if (isAvifBrand(bytes, offset)) return true;
+        }
+        return false;
+    }
+
+    private static boolean isAvifBrand(byte[] bytes, int offset) {
+        return bytes[offset] == 'a' && bytes[offset + 1] == 'v' && bytes[offset + 2] == 'i'
+            && (bytes[offset + 3] == 'f' || bytes[offset + 3] == 's');
+    }
+
+    private static boolean isBmp(byte[] bytes, int length) {
+        if (length < 26 || bytes[0] != 0x42 || bytes[1] != 0x4d) return false;
+        long pixelOffset = readUint32Le(bytes, 10);
+        long dibSize = readUint32Le(bytes, 14);
+        boolean validDib = dibSize == 12 || dibSize == 40 || dibSize == 52 || dibSize == 56
+            || dibSize == 64 || dibSize == 108 || dibSize == 124;
+        return validDib && pixelOffset >= 14 + dibSize;
+    }
+
+    private static long readUint32Le(byte[] bytes, int offset) {
+        return (bytes[offset] & 0xffL) | ((bytes[offset + 1] & 0xffL) << 8)
+            | ((bytes[offset + 2] & 0xffL) << 16) | ((bytes[offset + 3] & 0xffL) << 24);
     }
 
     private static boolean isEpub(File file) {

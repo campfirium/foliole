@@ -77,7 +77,7 @@ export async function* verifiedMigrationImages(assetsDir: string, context: Deskt
   for (const entry of entries) {
     await context.yieldIfNeeded();
     context.signal.throwIfAborted();
-    if (!/^[a-f0-9]{64}\.(?:jpg|jpeg|png|gif|webp)$/.test(entry.name)) continue;
+    if (!/^[a-f0-9]{64}\.(?:jpg|jpeg|png|gif|webp|avif|bmp)$/.test(entry.name)) continue;
     context.progress({ completed: ++completed, unit: 'files' });
     if (!entry.isFile()) {
       context.logger.info('image_migration_file_skipped', { key: entry.name, reason: 'not_regular_file' });

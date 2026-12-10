@@ -1,3 +1,4 @@
+import { classifyAttachmentBytes } from '../../platform/attachmentByteClassification.js';
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 
 import { recordFeedSyncChange } from './feedSyncLocalState.js';
@@ -53,6 +54,8 @@ function sniffImageType(bytes: Uint8Array) {
   if (at(0) === 0x47 && at(1) === 0x49 && at(2) === 0x46) return 'image/gif';
   if (at(0) === 0 && at(1) === 0 && at(2) === 1 && at(3) === 0) return 'image/x-icon';
   if (at(0) === 0x52 && at(1) === 0x49 && at(8) === 0x57 && at(9) === 0x45) return 'image/webp';
+  const classified = classifyAttachmentBytes(bytes);
+  if (classified === 'image/avif' || classified === 'image/bmp') return classified;
   const head = new TextDecoder().decode(bytes.slice(0, 512)).toLowerCase();
   return head.includes('<svg') ? 'image/svg+xml' : null;
 }

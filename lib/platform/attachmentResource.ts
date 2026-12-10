@@ -4,6 +4,8 @@ export const CANONICAL_EXTENSION_BY_MIME = {
   'application/epub+zip': '.epub',
   'application/pdf': '.pdf',
   'application/vnd.foliole.pdf-text+json': '.pdftext',
+  'image/avif': '.avif',
+  'image/bmp': '.bmp',
   'image/gif': '.gif',
   'image/jpeg': '.jpg',
   'image/png': '.png',

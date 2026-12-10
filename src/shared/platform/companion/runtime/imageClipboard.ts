@@ -8,7 +8,10 @@ interface ImageClipboardHost {
 }
 
 const nativeClipboard = registerPlugin<ImageClipboardHost>('FolioleCompanionBootstrap');
-const EXTENSION: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'image/heic': 'heic' };
+const EXTENSION: Record<string, string> = {
+  'image/avif': 'avif', 'image/bmp': 'bmp', 'image/gif': 'gif', 'image/heic': 'heic',
+  'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp'
+};
 
 function isNativeClipboard() {
   const runtime = getCompanionRuntimeCapability();

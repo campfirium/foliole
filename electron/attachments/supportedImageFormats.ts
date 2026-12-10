@@ -1,6 +1,13 @@
 import { hasSupportedImageSignature } from './imageByteSignature.js';
 
-export const SUPPORTED_IMAGE_MIME_TYPES = new Set(['image/gif', 'image/jpeg', 'image/png', 'image/webp']);
+export const SUPPORTED_IMAGE_MIME_TYPES = new Set([
+  'image/avif',
+  'image/bmp',
+  'image/gif',
+  'image/jpeg',
+  'image/png',
+  'image/webp'
+]);
 
 export function isSupportedImageMimeType(mimeType: string) {
   return SUPPORTED_IMAGE_MIME_TYPES.has(mimeType.trim().toLowerCase());

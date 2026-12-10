@@ -1,3 +1,5 @@
+import { readAvifDimensions, readBmpDimensions } from '../../lib/platform/avifBmpDimensions.js';
+
 export interface ImageIntrinsicSize {
   height: number;
   width: number;
@@ -109,5 +111,12 @@ function readWebpSize(bytes: Uint8Array): ImageIntrinsicSize | null {
 }
 
 export function readImageIntrinsicSize(bytes: Uint8Array): ImageIntrinsicSize | null {
-  return readPngSize(bytes) ?? readJpegSize(bytes) ?? readGifSize(bytes) ?? readWebpSize(bytes);
+  return (
+    readPngSize(bytes) ??
+    readJpegSize(bytes) ??
+    readGifSize(bytes) ??
+    readWebpSize(bytes) ??
+    readAvifDimensions(bytes) ??
+    readBmpDimensions(bytes)
+  );
 }

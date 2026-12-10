@@ -18,7 +18,7 @@ public final class AttachmentReceiveAuthorization {
 
     public AttachmentReceiveAuthorization(byte[] requestId, String storageKey, long byteLength, long start, int maxBlocks) {
         if (requestId == null || requestId.length != 16 || storageKey == null ||
-            !storageKey.matches("[a-f0-9]{64}\\.(png|jpg|gif|webp|pdf|epub|pdftext)") ||
+            !storageKey.matches("[a-f0-9]{64}\\.(png|jpg|gif|webp|avif|bmp|pdf|epub|pdftext)") ||
             byteLength <= 0 || byteLength > 8589934592L || start < 0 || start >= byteLength ||
             start % BLOCK_BYTES != 0 || maxBlocks < 1 || maxBlocks > 64) throw invalid();
         this.requestId = requestId.clone(); this.storageKey = storageKey; this.byteLength = byteLength;

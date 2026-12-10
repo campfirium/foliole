@@ -9,6 +9,8 @@ final class FolioleCompanionCanonicalAttachmentKey {
         EXTENSIONS.put("application/pdf", ".pdf");
         EXTENSIONS.put("application/vnd.foliole.pdf-text+json", ".pdftext");
         EXTENSIONS.put("application/epub+zip", ".epub");
+        EXTENSIONS.put("image/avif", ".avif");
+        EXTENSIONS.put("image/bmp", ".bmp");
         EXTENSIONS.put("image/gif", ".gif");
         EXTENSIONS.put("image/jpeg", ".jpg");
         EXTENSIONS.put("image/png", ".png");

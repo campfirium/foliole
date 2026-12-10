@@ -3,6 +3,8 @@ const SHA256_PATTERN = /^[a-f0-9]{64}$/;
 const EXTENSION_BY_MIME = {
   'application/epub+zip': '.epub',
   'application/pdf': '.pdf',
+  'image/avif': '.avif',
+  'image/bmp': '.bmp',
   'image/gif': '.gif',
   'image/jpeg': '.jpg',
   'image/png': '.png',

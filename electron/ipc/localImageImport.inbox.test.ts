@@ -131,13 +131,40 @@ it('returns an explicit failed result for unsupported image types in managed inb
   expect(result).toEqual(expect.objectContaining({ consumed_count: 0, discovered_count: 1, failed_count: 1, imported_count: 0 }));
   expect(result.entries[0]).toEqual(
     expect.objectContaining({
-      failure_reason: 'Only png, jpg, jpeg, webp, and gif images are supported.',
+      failure_reason: 'Only png, jpg, jpeg, webp, gif, avif, and bmp images are supported.',
       result_status: 'failed',
       source_kind: 'markdown',
       source_name: 'vector.svg'
     })
   );
   await expect(fs.readFile(sourcePath, 'utf8')).resolves.toContain('<svg');
+});
+
+it('imports local avif and bmp files dropped into the managed inbox as canonical attachments', async () => {
+  const managedRoot = path.join(tempRoot, 'managed-inbox-avif-bmp');
+  const avifPath = path.join(managedRoot, 'screen@2x.avif');
+  const bmpPath = path.join(managedRoot, 'diagram.bmp');
+  const avifBytes = Buffer.concat([
+    Buffer.from([0, 0, 0, 24]), Buffer.from('ftypavif'), Buffer.from([0, 0, 0, 0]), Buffer.from('mif1miaf')
+  ]);
+  const bmpBytes = Buffer.alloc(58);
+  bmpBytes.write('BM', 0, 'ascii');
+  bmpBytes.writeUInt32LE(58, 2);
+  bmpBytes.writeUInt32LE(54, 10);
+  bmpBytes.writeUInt32LE(40, 14);
+  bmpBytes.writeInt32LE(1, 18);
+  bmpBytes.writeInt32LE(1, 22);
+  await fs.mkdir(managedRoot, { recursive: true });
+  await fs.writeFile(avifPath, avifBytes);
+  await fs.writeFile(bmpPath, bmpBytes);
+
+  const result = await runManagedInboxImport(managedRoot);
+
+  expect(result).toEqual(expect.objectContaining({ consumed_count: 2, discovered_count: 2, failed_count: 0, imported_count: 2 }));
+  const avifEntry = result.entries.find((entry) => entry.source_name === 'screen@2x.avif');
+  const bmpEntry = result.entries.find((entry) => entry.source_name === 'diagram.bmp');
+  expect(readImportedNode(avifEntry?.node_id as string).content).toMatch(/^!\[screen@2x\]\(asset:\/\/[a-f0-9]{64}\.avif\)$/);
+  expect(readImportedNode(bmpEntry?.node_id as string).content).toMatch(/^!\[diagram\]\(asset:\/\/[a-f0-9]{64}\.bmp\)$/);
 });
 
 it('returns an explicit failed result for corrupted supported image files in managed inbox import', async () => {

@@ -3,8 +3,8 @@ import path from 'node:path';
 
 import { prepareCanonicalImageAttachment } from '../attachments/importImageAttachmentBytes.js';
 
-const SUPPORTED_LOCAL_IMAGE_EXTENSIONS = new Set(['.gif', '.jpeg', '.jpg', '.png', '.webp']);
-const UNSUPPORTED_LOCAL_IMAGE_EXTENSIONS = new Set(['.avif', '.bmp', '.heic', '.heif', '.svg', '.tif', '.tiff']);
+const SUPPORTED_LOCAL_IMAGE_EXTENSIONS = new Set(['.avif', '.bmp', '.gif', '.jpeg', '.jpg', '.png', '.webp']);
+const UNSUPPORTED_LOCAL_IMAGE_EXTENSIONS = new Set(['.heic', '.heif', '.svg', '.tif', '.tiff']);
 
 export type LocalImageInboxImportMode = 'local_image' | 'unsupported_local_image';
 
@@ -32,7 +32,7 @@ export function createLocalImageInboxMarkdown(filePath: string) {
 }
 
 export function createUnsupportedLocalImageMessage() {
-  return 'Only png, jpg, jpeg, webp, and gif images are supported.';
+  return 'Only png, jpg, jpeg, webp, gif, avif, and bmp images are supported.';
 }
 
 export async function validateLocalImageInboxFile(filePath: string) {

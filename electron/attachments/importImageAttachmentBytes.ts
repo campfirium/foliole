@@ -16,6 +16,8 @@ import { buildAttachmentStorageFileName } from './storagePath.js';
 const MAX_IMAGE_BYTES = 32 * 1024 * 1024;
 
 const MIME_TYPE_EXTENSION_MAP = new Map([
+  ['image/avif', '.avif'],
+  ['image/bmp', '.bmp'],
   ['image/gif', '.gif'],
   ['image/jpeg', '.jpg'],
   ['image/png', '.png'],
@@ -115,7 +117,7 @@ export async function importImageAttachmentBytes(
 ): Promise<NativeImportLocalImageAttachmentResult> {
   const prepared = prepareCanonicalImageAttachment(input.bytes);
   if (!prepared) {
-    return createErrorResult('unsupported_format', 'Only valid png, jpg, webp, and gif image bytes are supported.', input.errorSource);
+    return createErrorResult('unsupported_format', 'Only valid png, jpg, webp, gif, avif, and bmp image bytes are supported.', input.errorSource);
   }
   return runWithImageAttachmentHashOwner(prepared.hash, () => importPreparedImageAttachmentBytes(input, prepared));
 }
