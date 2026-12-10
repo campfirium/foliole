@@ -17,6 +17,10 @@
   ],
   "extraResources": [
     {
+      "from": "docs/feed-buffer/worker.js",
+      "to": "feed-buffer/worker.js"
+    },
+    {
       "from": "build/icon.ico",
       "to": "build/icon.ico"
     },
