@@ -6,6 +6,7 @@ import { useLocalization } from '../../../shared/localization/LocalizationProvid
 import { SettingsSection } from '../../../shared/ui';
 
 import { FeedAddSubscriptionPalette } from './FeedAddSubscriptionPalette';
+import { FeedBatchActionBar } from './FeedBatchActionBar';
 import { FeedGapAdvice } from './FeedGapNote';
 import { FeedManagementHeader } from './FeedManagementHeader';
 import { FeedOpmlSection } from './FeedOpmlSection';
@@ -67,7 +68,7 @@ function FeedManagementToolbar({ actions, failingCount, onChangeOnlyFailing, onC
   onChangeOnlyFailing: (onlyFailing: boolean) => void;
   onClose: () => void;
   onlyFailing: boolean;
-  onOpenSettings?: () => void;
+  onOpenSettings?: (() => void) | undefined;
   onQuery: (query: string) => void;
   query: string;
   subscriptions: FeedSubscription[];
@@ -105,12 +106,31 @@ function FeedManagementToolbar({ actions, failingCount, onChangeOnlyFailing, onC
   );
 }
 
+function useFeedSelection(subscriptions: FeedSubscription[]) {
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
+  const validSelected = useMemo(() => {
+    const valid = new Set(subscriptions.map((subscription) => subscription.id));
+    return new Set([...selectedIds].filter((id) => valid.has(id)));
+  }, [selectedIds, subscriptions]);
+  const toggleIds = (ids: readonly string[]) => setSelectedIds((current) => {
+    const next = new Set(current);
+    const allChecked = ids.length > 0 && ids.every((id) => next.has(id));
+    for (const id of ids) {
+      if (allChecked) next.delete(id);
+      else next.add(id);
+    }
+    return next;
+  });
+  return { clear: () => setSelectedIds(new Set()), selectedIds: validSelected, toggleIds };
+}
+
 /** The subscription management page, shown in the document column: a narrow, compact list where a row opens into its details and settings. */
-export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () => void; onOpenSettings?: () => void }) {
+export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () => void; onOpenSettings?: (() => void) | undefined }) {
   const subscriptions = useFeedSubscriptions();
   const bufferView = useFeedBufferView();
   const stats = useFeedItemStats();
   const actions = useManagementActions();
+  const selection = useFeedSelection(subscriptions);
   const [menu, setMenu] = useState<FeedTreeMenuState | null>(null);
   const [editing, setEditing] = useState<FeedSubscription | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -136,6 +156,7 @@ export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () =>
       />
       <div className="mx-auto w-full max-w-[820px] px-4 pb-8 pt-3 sm:px-6" data-testid="feed-management-body">
         <FeedGapAdvice bufferEnabled={bufferView?.enabled === true} subscriptions={subscriptions} />
+        <FeedBatchActionBar onClear={selection.clear} selectedIds={[...selection.selectedIds]} />
         <FeedSubscriptionTable
           bufferView={bufferView}
           everyFeedFailing={everyFeedFailing}
@@ -147,6 +168,8 @@ export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () =>
             setMenu({ kind: 'source', left: event.clientX, subscription: target, top: event.clientY });
           }}
           onToggle={(id) => setExpandedId((current) => (current === id ? null : id))}
+          onToggleSelectIds={selection.toggleIds}
+          selectedIds={selection.selectedIds}
           stats={stats}
           subscriptions={visible}
           total={subscriptions.length}
