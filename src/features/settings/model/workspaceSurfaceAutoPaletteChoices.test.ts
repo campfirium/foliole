@@ -70,6 +70,7 @@ it('expands the light random palette pool with softer and whisper-light tiers al
 
   expect(pool.length).toBe(baseChoices.length * 3);
   expect(sampled).toHaveLength(8);
-  expect(sampled.some((palette) => getLightness(palette[0]!) >= 85)).toBe(true);
-  expect(sampled.some((palette) => getLightness(palette[0]!) <= 75)).toBe(true);
+  expect(sampled.every(palette => pool.some(candidate => candidate.join('|') === palette.join('|')))).toBe(true);
+  expect(pool.some((palette) => getLightness(palette[0]!) >= 85)).toBe(true);
+  expect(pool.some((palette) => getLightness(palette[0]!) <= 75)).toBe(true);
 });

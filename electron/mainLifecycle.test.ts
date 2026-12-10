@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest';
+import './mainLifecycleFeed.testSupport.js';
 const mocks = vi.hoisted(() => ({
   appendBootEvent: vi.fn().mockResolvedValue(undefined),
   appendMainProcessDiagnosticLog: vi.fn(),

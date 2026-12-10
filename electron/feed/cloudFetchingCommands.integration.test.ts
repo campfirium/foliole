@@ -10,7 +10,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { CLOUD_FETCHING_SETTINGS_KEY, CLOUD_FETCHING_STATE_KEY } from '../../lib/core/feed/cloudFetchingRules.js';
 import { insertFeedSubscription } from '../../lib/core/feed/feedSubscriptions.js';
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
-import type { CloudFetchingProgressEvent } from '../../lib/platform/nativeFeedContract.js';
+import type { CloudFetchingProgressEvent, CloudFetchingResult } from '../../lib/platform/nativeFeedContract.js';
 import { closeDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { initializeDatabase } from '../database/migrate.js';
 import { loadJsonSetting, saveJsonSetting } from '../database/settingsStore.js';
@@ -111,7 +111,8 @@ it('connects from the native command, resumes only for its requesting window, sa
   await expect(makeRenderer().invoke(NATIVE_COMMANDS.respondCloudFetchingDeploy, response)).resolves.toBe(false);
   await expect(page.invoke(NATIVE_COMMANDS.respondCloudFetchingDeploy, { ...response, promptId: 'old' })).resolves.toBe(false);
   await expect(page.invoke(NATIVE_COMMANDS.respondCloudFetchingDeploy, response)).resolves.toBe(true);
-  const result = await pending;
+  const result = await pending as CloudFetchingResult;
+  expect(result.status, result.status === 'failed' ? result.reason : undefined).toBe('completed');
   expect(encrypted.mock.calls).not.toContainEqual([oauthToken]);
   expect(result).toMatchObject({
     status: 'completed', view: { enabled: true, hasToken: true, managed: true, url: testUrl, lastSyncAt: expect.any(String) }
