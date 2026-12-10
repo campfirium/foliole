@@ -40,9 +40,9 @@ function renderNodeListActions(
         className="size-8 text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground"
         icon={
           hasCollapsedNodes ? (
-            <ChevronsDownUp size={16} strokeWidth={1.9} />
-          ) : (
             <ChevronsUpDown size={16} strokeWidth={1.9} />
+          ) : (
+            <ChevronsDownUp size={16} strokeWidth={1.9} />
           )
         }
         disabled={!hasCollapsibleNodes}
