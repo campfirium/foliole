@@ -29,11 +29,14 @@ export function FeedSubscriptionForm() {
   };
 
   return (
-    <form className="mb-3 flex items-center gap-2" onSubmit={(event) => void submit(event)}>
+    <form
+      className="mb-2 flex items-center gap-3 border-b border-foreground/[0.08] px-2 has-[input:focus]:border-[color:var(--app-focus-line)]"
+      onSubmit={(event) => void submit(event)}
+    >
       <AppInput
         aria-label={t('desktop.feed.urlLabel')}
         autoComplete="off"
-        className="min-w-0"
+        className="app-focus-caret min-w-0 rounded-none border-0 bg-transparent px-0 hover:bg-transparent focus-visible:ring-0"
         id={FEED_SUBSCRIPTION_ADDRESS_ID}
         inputMode="url"
         onChange={(event) => setAddress(event.target.value)}
@@ -44,7 +47,12 @@ export function FeedSubscriptionForm() {
         type="text"
         value={address}
       />
-      <AppButton disabled={busy || !address.trim()} type="submit" variant="emphasis">
+      <AppButton
+        className="app-focus-caret rounded-none px-0 text-foreground underline-offset-4 hover:underline focus-visible:underline focus-visible:ring-0"
+        disabled={busy || !address.trim()}
+        type="submit"
+        variant="subtle"
+      >
         {t('desktop.feed.addSubmit')}
       </AppButton>
     </form>
