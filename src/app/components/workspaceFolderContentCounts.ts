@@ -1,3 +1,4 @@
+import { isEpubGeneratedNodeId } from '../../../lib/core/import/epubGeneratedNodeIdentity';
 import {
   HOME_NODE_ID,
   TRASH_NODE_ID,
@@ -23,7 +24,7 @@ interface CountSource {
 }
 
 function ownCount(node: WorkspaceListNode | undefined) {
-  return node && node.kind !== 'folder' ? 1 : 0;
+  return node && node.kind !== 'folder' && !isEpubGeneratedNodeId(node.id) ? 1 : 0;
 }
 
 export function isRegularNavigationFolder(node: WorkspaceListNode | undefined) {

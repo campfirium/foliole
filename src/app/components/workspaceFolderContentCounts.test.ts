@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 
+import { createEpubGeneratedNodeId } from '../../../lib/core/import/epubGeneratedNodeIdentity';
 import { HOME_NODE_ID } from '../../features/nodes/model/specialNodes';
 import type { WorkspaceListNode } from '../../features/nodes/model/workspaceListNode';
 
@@ -13,6 +14,37 @@ function node(id: string, kind: 'folder' | 'topic' | 'item', parentNodeId: strin
     createdAt: '', updatedAt: '', review: null
   };
 }
+
+it('counts a book and manually split material while rolling past generated EPUB chapters', () => {
+  const chapterId = createEpubGeneratedNodeId('1'.repeat(24));
+  const sectionId = createEpubGeneratedNodeId('2'.repeat(24));
+  const nodes = [
+    node(HOME_NODE_ID, 'folder', null),
+    node('books', 'folder', HOME_NODE_ID),
+    node('reading', 'folder', HOME_NODE_ID),
+    node('book', 'topic', 'books'),
+    node(chapterId, 'topic', 'book'),
+    node(sectionId, 'topic', chapterId),
+    node('manual-split', 'topic', sectionId),
+    node('review-item', 'item', 'book')
+  ];
+  const initial = {
+    listNodesById: Object.fromEntries(nodes.map(value => [value.id, value])),
+    nodeOrder: nodes.map(value => value.id),
+    trashedNodeIds: []
+  };
+  const data = buildWorkspaceDualListStructureData(initial);
+  expect([...data.folderCounts.byFolderId]).toEqual(expect.arrayContaining([
+    [HOME_NODE_ID, 3], ['books', 3], ['reading', 0]
+  ]));
+
+  const moved = { ...initial, listNodesById: { ...initial.listNodesById, book: node('book', 'topic', 'reading') } };
+  const updated = buildWorkspaceDualListStructureData(moved, { data, listNodesById: initial.listNodesById });
+  expect([...updated.folderCounts.byFolderId]).toEqual(expect.arrayContaining([
+    [HOME_NODE_ID, 3], ['books', 0], ['reading', 3]
+  ]));
+  expect(updated.folderCounts.byFolderId).toEqual(buildWorkspaceDualListStructureData(moved).folderCounts.byFolderId);
+});
 
 it('counts deep, disconnected and cyclic visible branches once per ID', () => {
   const depth = 15_000;

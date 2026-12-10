@@ -36,7 +36,10 @@ test('keeps the EPUB book movable without detaching generated chapters', async (
   await expectWorkspaceShell(desktopWindow);
   await seedEpubStructure(desktopWindow);
 
-  await desktopWindow.getByRole('treeitem', { name: 'EPUB Folder A' }).click();
+  const sourceFolder = desktopWindow.getByRole('treeitem', { name: 'EPUB Folder A' });
+  const destinationFolder = desktopWindow.getByRole('treeitem', { name: 'EPUB Folder B' });
+  await expect(sourceFolder.getByText('2', { exact: true })).toBeVisible();
+  await sourceFolder.click();
   const topicPanel = desktopWindow.getByRole('complementary', {
     name: /^(Current folder contents|当前文件夹内容)$/
   });
@@ -82,4 +85,6 @@ test('keeps the EPUB book movable without detaching generated chapters', async (
     userNoteMoved: true,
     userNoteParentId: 'epub-folder-b'
   });
+  await expect(sourceFolder.getByText('2', { exact: true })).toHaveCount(0);
+  await expect(destinationFolder.getByText('2', { exact: true })).toBeVisible();
 });
