@@ -34,8 +34,8 @@ export type FeedLibraryTopicView =
  * The Topic body is loaded for the reader itself: Feed never changes the library's active Topic.
  * A post not in the library, or whose Topic cannot be read, keeps showing the Feed text.
  */
-export function useFeedLibraryTopic(item: FeedItemWithLibraryMatch): FeedLibraryTopicView {
-  const candidateId = resolveFeedLibraryTopicId(item);
+export function useFeedLibraryTopic(item: FeedItemWithLibraryMatch | null): FeedLibraryTopicView {
+  const candidateId = item ? resolveFeedLibraryTopicId(item) : null;
   const node = useWorkspaceStore((state) => candidateId ? state.nodesById[candidateId] : undefined);
   const trashedNodeIds = useWorkspaceStore((state) => state.trashedNodeIds);
   const nodesById = useWorkspaceStore((state) => state.nodesById);

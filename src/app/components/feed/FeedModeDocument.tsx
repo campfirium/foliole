@@ -17,6 +17,7 @@ import {
   AppToolbar,
   ToolbarActionGroup
 } from '../../../shared/ui';
+import { DocumentOutlineLayer } from '../DocumentOutlineLayer';
 import { MoreOptionsIcon } from '../DocumentPanelHeaderIcons';
 import { DocumentPanelHeaderNavigation } from '../DocumentPanelHeaderNavigation';
 import { READER_END_CUSHION_PADDING } from '../documentPanelSectionModel';
@@ -37,6 +38,7 @@ export interface FeedModeDocumentProps {
   onSelect: (itemId: string) => void;
   onToggleIgnored: () => void;
   onToggleRead: () => void;
+  showDocumentOutline?: boolean;
 }
 
 const ICON_BUTTON_CLASS_NAME = 'text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground';
@@ -207,6 +209,7 @@ function FeedModeEditor({ item, onReady, topic }: {
  */
 export function FeedModeDocument(props: FeedModeDocumentProps) {
   const { t } = useLocalization();
+  const { readingContentWidth } = useAppearanceSettings();
   const topic = useFeedLibraryTopic(props.item);
   const editorRef = useRef<EditorAdapter | null>(null);
   const { onEditorReady } = props;
@@ -217,6 +220,7 @@ export function FeedModeDocument(props: FeedModeDocumentProps) {
   const fullText = useFeedFullTextFetch(t);
   const handleEditorReady = useFeedReadingProgress(props.item, trackEditor, topic.kind);
   const readingPadding = useFeedReadingInlinePadding();
+  const outlineContent = topic.kind === 'topic' ? topic.content : formatFeedModeMarkdown(props.item);
   // A post not in the library yet, or whose Topic is in the trash, is annotated on its Feed text: the first annotation saves or restores it.
   const surfaceNodeId = topic.kind === 'topic' ? topic.nodeId
     : ['save', 'restore'].includes(resolveFeedSaveButtonState(props.item)) ? props.item.topicNodeId : null;
@@ -229,7 +233,15 @@ export function FeedModeDocument(props: FeedModeDocumentProps) {
       style={feedReadingPaddingStyle(readingPadding)}
     >
       <FeedDocumentHeader {...props} fullText={fullText} />
-      <div className="min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1">
+        {props.showDocumentOutline !== false && topic.kind !== 'loading' ? (
+          <DocumentOutlineLayer
+            content={outlineContent}
+            documentMaxWidth={readingContentWidth}
+            onResolveDocumentPositionAtViewportY={(clientY) => editorRef.current?.getDocumentPositionAtViewportY(clientY) ?? null}
+            onRevealPosition={(position) => editorRef.current?.revealPosition(position)}
+          />
+        ) : null}
         {surfaceNodeId ? (
           <FeedAnnotationSurface
             draft={topic.kind !== 'topic'}

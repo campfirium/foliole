@@ -18,6 +18,7 @@ import { WorkspaceSidebarFocusBoundary } from './WorkspaceSidebarFocusBoundary';
 
 export interface WorkspaceGridColumnProps {
   documentSurfaceProps: WorkspaceDocumentSurfaceProps;
+  showFeedDocumentOutline?: boolean;
   studySessionCompleteSummaryProps: StudySessionCompleteSummaryProps | null;
   isImmersiveMode: boolean;
   isListCollapsed: boolean;
@@ -30,12 +31,13 @@ export interface WorkspaceGridColumnProps {
 }
 
 function renderDocumentColumn(
-  args: Pick<WorkspaceGridColumnProps, 'documentSurfaceProps' | 'studySessionCompleteSummaryProps'>
+  args: Pick<WorkspaceGridColumnProps, 'documentSurfaceProps' | 'showFeedDocumentOutline' | 'studySessionCompleteSummaryProps'>
 ) {
   return (
     <WorkspaceDocumentArea
       key="document"
       documentSurfaceProps={args.documentSurfaceProps}
+      {...(args.showFeedDocumentOutline === undefined ? {} : { showFeedDocumentOutline: args.showFeedDocumentOutline })}
       studySessionCompleteSummaryProps={args.studySessionCompleteSummaryProps}
     />
   );

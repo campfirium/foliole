@@ -6,6 +6,8 @@ import type { WorkspaceRightPanelId } from '../WorkspaceTopToolbar';
 
 import { useFeedMode } from './FeedModeContext';
 import { formatFeedModeMarkdown } from './FeedModeDocument';
+import { useFeedManaging } from './feedViewStore';
+import { useFeedLibraryTopic } from './useFeedLibraryTopic';
 
 /** The right sidebar panels that mean something next to a Feed post. */
 export const FEED_RIGHT_PANEL_IDS: readonly WorkspaceRightPanelId[] = ['outline', 'assistant'];
@@ -95,17 +97,31 @@ export function FeedWorkspaceLayoutSync(props: FeedLayoutChrome) {
 export function useFeedOutlineDocument() {
   const { t } = useLocalization();
   const feed = useFeedMode();
+  const managing = useFeedManaging();
   const current = feed?.current ?? null;
   const readerRef = feed?.readerRef;
+  const savedTopic = useFeedLibraryTopic(managing ? null : current);
   return useMemo(() => {
     if (!readerRef) return undefined;
+    const content = managing || !current
+      ? ''
+      : savedTopic.kind === 'topic'
+        ? savedTopic.content
+        : savedTopic.kind === 'loading'
+          ? ''
+          : formatFeedModeMarkdown(current);
+    const contextId = managing
+      ? 'feed:managing'
+      : current
+        ? (savedTopic.kind === 'topic' ? `feed:${current.id}:${savedTopic.nodeId}` : `feed:${current.id}`)
+        : 'feed';
     // With no post open the outline stays empty rather than falling back to the library's Topic.
     return {
       activePosition: 0,
-      content: current ? formatFeedModeMarkdown(current) : '',
-      contextId: current ? `feed:${current.id}` : 'feed',
+      content,
+      contextId,
       emptyDescription: t('desktop.feed.outline.noPost'),
       onRevealPosition: (position: number) => readerRef.current?.revealPosition(position)
     };
-  }, [current, readerRef, t]);
+  }, [current, managing, readerRef, savedTopic, t]);
 }

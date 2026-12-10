@@ -87,7 +87,13 @@ export function FeedListColumns({ feed }: { feed: FeedModeValue }) {
 }
 
 /** Document column: the open post. */
-export function FeedDocumentColumn({ feed }: { feed: FeedModeValue }) {
+export function FeedDocumentColumn({
+  feed,
+  showDocumentOutline
+}: {
+  feed: FeedModeValue;
+  showDocumentOutline?: boolean;
+}) {
   const { t } = useLocalization();
   const { commands, current, model } = feed;
   const managing = useFeedManaging();
@@ -113,6 +119,7 @@ export function FeedDocumentColumn({ feed }: { feed: FeedModeValue }) {
           onSelect={model.select}
           onToggleIgnored={() => void commands.setFlag('ignored', current.id, !current.isIgnored)}
           onToggleRead={() => void commands.setFlag('read', current.id, !current.isRead)}
+          {...(showDocumentOutline === undefined ? {} : { showDocumentOutline })}
         />
       ) : (
         <p className="flex h-full items-center justify-center text-ui-md text-foreground/45">{t('desktop.feed.selectPost')}</p>

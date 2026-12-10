@@ -9,8 +9,12 @@ export function resolveOutlineActivePosition(args: {
 
 export function resolveShowDocumentOutline(args: {
   activeRightPanelId: WorkspaceRightPanelId;
+  isFeedOpen?: boolean;
   isImmersiveMode: boolean;
   isRightSidebarCollapsed: boolean;
 }) {
+  if (args.isFeedOpen) {
+    return false;
+  }
   return args.isImmersiveMode || args.activeRightPanelId !== 'outline' || args.isRightSidebarCollapsed;
 }

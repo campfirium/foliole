@@ -162,13 +162,14 @@ function renderWorkspaceListBody(
 }
 
 const renderFeedListColumns = (feed: FeedModeValue) => <FeedListColumns feed={feed} />;
-const renderFeedDocumentColumn = (feed: FeedModeValue) => <FeedDocumentColumn feed={feed} />;
 
 export const WorkspaceDocumentArea = memo(function WorkspaceDocumentArea({
   documentSurfaceProps,
+  showFeedDocumentOutline,
   studySessionCompleteSummaryProps
 }: {
   documentSurfaceProps: WorkspaceDocumentSurfaceProps;
+  showFeedDocumentOutline?: boolean;
   studySessionCompleteSummaryProps: StudySessionCompleteSummaryProps | null;
 }) {
   const t = useTranslation();
@@ -177,7 +178,12 @@ export const WorkspaceDocumentArea = memo(function WorkspaceDocumentArea({
   useDiveCheckpointTargetRefresh(checkpoint);
   return (
     <section data-workspace-document-focus-target tabIndex={-1} aria-label={t('desktop.workspace.documentAndReviewArea')} className="relative row-start-1 flex min-h-0 min-w-0 flex-1 flex-col gap-0" data-undo-history-owner="content">
-      <FeedModeSwap layer={renderFeedDocumentColumn}>
+      <FeedModeSwap layer={(feed) => (
+        <FeedDocumentColumn
+          feed={feed}
+          {...(showFeedDocumentOutline === undefined ? {} : { showDocumentOutline: showFeedDocumentOutline })}
+        />
+      )}>
       {diveTitle !== undefined && checkpoint ? (
         <StudySessionCompleteSummary title={diveTitle} completedAt={null} sessionStartedAt={null}
           createdItemCount={0} createdTopicCount={0} reviewSessionMode={checkpoint.dive.mode} {...checkpoint.totals}

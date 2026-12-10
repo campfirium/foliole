@@ -3,6 +3,7 @@ import { requestAideSettingsDialogOpen } from '../../features/settings/model/aid
 import { definedProps } from '../../shared/lib/definedProps';
 
 import type { WorkspaceDocumentSurfaceProps } from './workspaceDocumentSurfaceProps';
+import { resolveShowDocumentOutline } from './workspaceGridContentModel';
 import type { WorkspaceGridColumnProps } from './workspaceLayoutGridContentColumns';
 import type { WorkspaceListAreaProps } from './WorkspaceLayoutGridSections';
 import type { WorkspaceLayoutProps } from './workspaceLayoutGroupedProps';
@@ -42,6 +43,11 @@ export function selectWorkspaceGridColumnProps({
 }): WorkspaceGridColumnProps {
   return {
     documentSurfaceProps,
+    showFeedDocumentOutline: resolveShowDocumentOutline({
+      activeRightPanelId,
+      isImmersiveMode: props.layoutChrome.isImmersiveMode,
+      isRightSidebarCollapsed: props.layoutChrome.isRightSidebarCollapsed
+    }),
     isImmersiveMode: props.layoutChrome.isImmersiveMode,
     isListCollapsed: props.layoutChrome.isListCollapsed,
     isRightSidebarCollapsed: props.layoutChrome.isRightSidebarCollapsed,

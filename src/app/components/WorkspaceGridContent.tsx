@@ -48,11 +48,13 @@ export function WorkspaceGridContent({
   const listNodesById = useProjectedListNodesById(props.nodeList.nodesById);
   const externalPreviewController = useExternalPreviewController(props);
   const feedOutlineDocument = useFeedOutlineDocument();
+  const isFeedOpen = Boolean(feedOutlineDocument);
   const focusRoundTrip = useWorkspaceTopicEditorFocusRoundTrip(selectWorkspaceTopicEditorFocusRoundTripInput(props, listNodesById));
   const documentSurfaceProps = useWorkspaceGridDocumentSurfaceProps({
     activeRightPanelId,
     documentNodeId,
     externalPreviewController,
+    isFeedOpen,
     isImmersiveEditing,
     onEnterImmersiveEdit,
     onExitEditorFocus: focusRoundTrip.returnToTopic,
@@ -82,7 +84,7 @@ export function WorkspaceGridContent({
           documentSurfaceProps,
           listNodesById,
           externalOutlineDocument: feedOutlineDocument ?? externalPreviewController.outlineDocument,
-          isFeedOpen: Boolean(feedOutlineDocument),
+          isFeedOpen,
           outlineActivePosition,
           onSelectNode,
           onFocusTopicEditor: focusRoundTrip.focusEditor,
@@ -97,6 +99,7 @@ function useWorkspaceGridDocumentSurfaceProps({
   activeRightPanelId,
   documentNodeId,
   externalPreviewController,
+  isFeedOpen,
   isImmersiveEditing,
   onEnterImmersiveEdit,
   onExitEditorFocus,
@@ -106,6 +109,7 @@ function useWorkspaceGridDocumentSurfaceProps({
   activeRightPanelId: WorkspaceRightPanelId;
   documentNodeId: string | null;
   externalPreviewController: ReturnType<typeof useExternalPreviewController>;
+  isFeedOpen: boolean;
   isImmersiveEditing: boolean;
   onEnterImmersiveEdit: () => void;
   onExitEditorFocus: () => boolean;
@@ -114,6 +118,7 @@ function useWorkspaceGridDocumentSurfaceProps({
 }) {
   const showDocumentOutline = resolveShowDocumentOutline({
     activeRightPanelId,
+    isFeedOpen,
     isImmersiveMode: props.layoutChrome.isImmersiveMode,
     isRightSidebarCollapsed: props.layoutChrome.isRightSidebarCollapsed
   });
