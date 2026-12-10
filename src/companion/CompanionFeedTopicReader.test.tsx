@@ -43,6 +43,7 @@ it('reads the saved post as its library Topic with annotation handlers but witho
   expect(props.onAdjustExistingHighlightRange).toBe(handlers.onAdjustExistingHighlightRange);
   expect(props.onDeleteExistingHighlight).toBe(handlers.onDeleteExistingHighlight);
   expect(props.snapshot).toBe(workspaceSync.state.workspace_snapshot);
+  expect(typeof props.onScrollTopChange).toBe('function');
   expect(props).not.toHaveProperty('onSaveArticleContent');
   expect(props).not.toHaveProperty('onRestoreFromTrash');
   expect(props).not.toHaveProperty('editHistory');

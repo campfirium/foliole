@@ -26,10 +26,12 @@ const feed = vi.hoisted(() => ({
 }));
 vi.mock('../shared/platform/companionFeed', () => ({
   loadCompanionFeedItem: feed.item,
+  loadCompanionFeedItemProgress: vi.fn(async () => null),
   loadCompanionFeedItems: feed.items,
   loadCompanionFeedSources: feed.sources,
   markAllCompanionFeedItemsRead: feed.markAll,
   saveCompanionFeedItem: feed.save,
+  saveCompanionFeedItemProgress: vi.fn(async () => false),
   setCompanionFeedItemState: feed.setState
 }));
 vi.mock('./CompanionReadableArticleSurface', () => ({

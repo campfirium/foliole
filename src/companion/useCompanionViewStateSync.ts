@@ -9,7 +9,7 @@ import {
 
 import type { CompanionTabAction } from './CompanionFloatingBars';
 
-function useCompanionScrollSave(currentViewNodeId: string | null) {
+export function useCompanionScrollSave(currentViewNodeId: string | null) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inFlight = useRef<Promise<unknown>>(Promise.resolve());
   const pending = useRef<{ nodeId: string; scrollTop: number; pdf?: CompanionPdfPageUpdate } | null>(null);

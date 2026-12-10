@@ -1,34 +1,23 @@
-import type { ReactNode } from 'react';
-
 import { getPdfAnchorLocators } from '../../lib/core/anchors/pdfAnchorLocator';
-import type { StoredAnchorLink } from '../../lib/core/database/anchorLinkCodec';
-import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
 import { resolveTextAnchorLocatorsInContent } from '../features/nodes/model/textAnchorResolution';
-import type { TrashRestorePlacement } from '../features/nodes/model/trashRestorePlan';
-import type { CompanionContentSaveHandler } from '../shared/platform/companion/editing/companionContentEditContract';
-import type { CompanionHighlightReadGuard } from '../shared/platform/companion/reading/companionHighlightRead';
 import { canCreateSelectionAnnotation } from '../shared/selectionAnnotationEligibility';
 
 import { CompanionArticleSelectionLayer } from './CompanionArticleSelectionLayer';
 import { createArticleToolbarEvents } from './companionArticleToolbarEvents';
 import { useCompanionArticleExit } from './CompanionArticleTransition';
-import type { CompanionEditHistoryActionsProps } from './CompanionEditHistoryActions';
 import { findCompanionClozeTarget } from './companionExistingHighlightActions';
-import type { CompanionHighlightRangeHandler } from './companionHighlightRangePersistence';
 import { ImmersiveArticleContent } from './CompanionImmersiveArticleContent';
 import { CompanionPageEdges } from './CompanionPageEdgeFeedback';
 import { CompanionPdfResumeNotice } from './CompanionPdfResumeNotice';
 import { ImmersiveChromeLayer } from './CompanionReadableArticleChromeLayer';
-import type { CompanionReadingActivity } from './companionReadingActivity';
+import type { ImmersiveReadableArticleProps, ReadableArticle } from './companionReadableArticleProps';
 import { useCompanionReadingDisplayLayout } from './companionReadingDisplayLayout';
 import { CompanionReadingSession } from './CompanionReadingSession';
 import { CompanionReviewHeader } from './CompanionReviewHeader';
-import { resolveCompanionSearchSelection, type CompanionSearchMatch } from './companionSearchMatch';
-import { type CompanionSelectionAnnotationKind } from './CompanionSelectionAnnotationToolbar';
+import { resolveCompanionSearchSelection } from './companionSearchMatch';
 import { useCompanionToolbarAppearance } from './companionSelectionToolbarPreference';
 import { getDefaultSelectionClientPoint, resolveExistingHighlightToolbarState } from './companionSelectionToolbarState';
 import { CompanionTablePreviewSelectionHost } from './CompanionTablePreviewSelectionHost';
-import type { useCompanionArticleSurface } from './useCompanionArticleSurface';
 import { useCompanionCollapsedReviewActions } from './useCompanionCollapsedReviewActions';
 import { useCompanionContentEditingActions } from './useCompanionContentEditingActions';
 import { useCompanionAnchoredEditorReady, useCompanionArticleEditScroll, type CompanionEditToggleScrollAnchor } from './useCompanionEditToggleScrollAnchor';
@@ -38,51 +27,14 @@ import { useCompanionPagedScroll } from './useCompanionPagedScroll';
 import { useCompanionPdfTextScroll } from './useCompanionPdfTextScroll';
 import { useCompanionPendingReadableArticle } from './useCompanionPendingReadableArticle';
 import { useCompanionReadableAndroidBack } from './useCompanionReadableAndroidBack';
-import type { CompanionReadingNavigationControls } from './useCompanionReadingNavigation';
 import { useCompanionReadingTypographySettings } from './useCompanionReadingTypographySettings';
 import { useCompanionSceneSelection } from './useCompanionSceneSelection';
 import { useCompanionSelectionAnnotationToolbar } from './useCompanionSelectionAnnotationToolbar';
 import { useImmersiveReadableArticleState } from './useImmersiveReadableArticleState';
 
 import { definedProps } from '@/shared/lib/definedProps';
-import type { SelectionCommandPayload } from '@/shared/selectionCommandPayload';
 
-type ReadableArticle = NonNullable<ReturnType<typeof useCompanionArticleSurface>['readableArticle']>;
-
-export interface ImmersiveReadableArticleProps {
-  editHistory?: CompanionEditHistoryActionsProps;
-  navigation?: CompanionReadingNavigationControls | undefined;
-  activity?: CompanionReadingActivity;
-  flow?: boolean;
-  answer?: string | null;
-  isReviewItem?: boolean;
-  footer?: ReactNode;
-  collapsibleFooter?: boolean; annotationDraft?: boolean; // annotationDraft: an unsaved Feed post, annotatable without a library node
-  endOfArticleAction?: ReactNode;
-  header?: ReactNode;
-  breadcrumbAnchor?: StoredAnchorLink | null;
-  searchMatch?: CompanionSearchMatch | null | undefined;
-  onAttachmentResourceSynced?: () => void;
-  onCreateSelectionAnnotation?: (
-    kind: CompanionSelectionAnnotationKind,
-    payload: SelectionCommandPayload,
-    note?: string
-  ) => Promise<string | null> | string | null;
-  onAddExistingHighlightNote?: (nodeId: string, originalText: string, note: string, guard?: CompanionHighlightReadGuard) => Promise<string | null> | string | null;
-  onAdjustExistingHighlightRange?: CompanionHighlightRangeHandler;
-  onDeleteExistingHighlight?: (nodeId: string, guard?: CompanionHighlightReadGuard) => Promise<string | null> | string | null;
-  onOpenBacklinkNode?: ((nodeId: string) => void) | undefined;
-  onReturnFromBacklink?: (() => void) | undefined;
-  onOpenExistingHighlight?: ((nodeId: string) => void) | undefined;
-  onBack?: () => void;
-  onExit(): void;
-  onRestoreFromTrash?: (nodeId: string, placement?: TrashRestorePlacement) => Promise<void> | void;
-  onSaveArticleContent?: CompanionContentSaveHandler;
-  onScrollTopChange?: (scrollTop: number, pdf?: import('../shared/platform/companion/reading/saveCompanionPdfTextPosition').CompanionPdfPageUpdate) => void;
-  readableArticle: ReadableArticle;
-  snapshot: WorkspaceSnapshot | null;
-  syncEndpointUrl?: string | null;
-}
+export type { ImmersiveReadableArticleProps } from './companionReadableArticleProps';
 
 function useImmersiveReadableArticleModel(props: ImmersiveReadableArticleProps, scrollAnchor: CompanionEditToggleScrollAnchor) {
   const { breadcrumbAnchor, readableArticle: { content } } = props;
@@ -208,13 +160,23 @@ export function ImmersiveReadableArticle(props: ImmersiveReadableArticleProps) {
   return <CompanionReadingSession><ReadableArticleReader {...props} /></CompanionReadingSession>;
 }
 
+function articleScrollArgs(props: ImmersiveReadableArticleProps) {
+  return {
+    nodeId: props.readableArticle.nodeId,
+    external: props.snapshot === null,
+    scrollTop: props.readableArticle.persistedNodeViewState?.scrollTop ?? 0,
+    onScrollTopChange: props.onScrollTopChange,
+    onScrollMetricsChange: props.onScrollMetricsChange,
+    restoreScrollRatio: props.restoreScrollRatio
+  };
+}
+
 function ReadableArticleReader(props: ImmersiveReadableArticleProps) {
   const exitReader = useCompanionArticleExit(props.onExit);
   // Popping a backlink keeps the reader on screen.
   const onExit = props.onReturnFromBacklink ?? exitReader;
   const onBack = useCompanionArticleExit(props.onBack ?? props.onExit);
-  const scroll = useCompanionArticleEditScroll({ nodeId: props.readableArticle.nodeId, external: props.snapshot === null,
-    scrollTop: props.readableArticle.persistedNodeViewState?.scrollTop ?? 0, onScrollTopChange: props.onScrollTopChange });
+  const scroll = useCompanionArticleEditScroll(articleScrollArgs(props));
   const model = useImmersiveReadableArticleModel({ ...props, onExit, onBack }, scroll.scrollAnchor);
   const readingTypography = useCompanionReadingTypographySettings();
   const pendingReadableArticle = useCompanionPendingReadableArticle(props.readableArticle);

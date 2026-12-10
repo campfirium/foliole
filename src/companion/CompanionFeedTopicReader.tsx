@@ -7,6 +7,7 @@ import { resolveNodeMutationProps } from './companionNodeMutationProps';
 import { ImmersiveReadableArticle } from './CompanionReadableArticleSurface';
 import { CompanionReadingActivity } from './companionReadingActivity';
 import { useCompanionReadableArticleLoader } from './useCompanionReadableArticleLoader';
+import { useCompanionScrollSave } from './useCompanionViewStateSync';
 import type { useCompanionWorkspaceSync } from './useCompanionWorkspaceSync';
 
 export type CompanionFeedWorkspaceSync = ReturnType<typeof useCompanionWorkspaceSync>;
@@ -39,13 +40,18 @@ export function FeedTopicReader(props: {
   const [, changed] = useReducer((value: number) => value + 1, 0);
   const libraryScope = workspaceSync.state.workspace_snapshot?.libraryScope;
   const activity = useMemo(() => new CompanionReadingActivity(article.nodeId, changed), [article.nodeId, libraryScope]);
+  const handleViewScroll = useCompanionScrollSave(article.nodeId);
+  useEffect(() => {
+    activity.flushPosition = () => handleViewScroll.flush();
+    return () => { activity.flushPosition = null; };
+  }, [activity, handleViewScroll]);
   // The Feed's text is read-only: only annotations are offered, never body editing or restoring.
   const { onAddExistingHighlightNote, onAdjustExistingHighlightRange, onCreateSelectionAnnotation, onDeleteExistingHighlight } =
     resolveNodeMutationProps(workspaceSync, activity, article.nodeId);
   return <CompanionReadingClozeLayers activity={activity} nodeId={article.nodeId} workspaceSync={workspaceSync}
     content={article.content} versionId={article.currentVersionId ?? null}>
     <ImmersiveReadableArticle key={article.nodeId} activity={activity} footer={props.footer} onExit={props.onExit}
-      readableArticle={article} snapshot={workspaceSync.state.workspace_snapshot}
+      onScrollTopChange={handleViewScroll} readableArticle={article} snapshot={workspaceSync.state.workspace_snapshot}
       {...(onAddExistingHighlightNote ? { onAddExistingHighlightNote } : {})}
       {...(onAdjustExistingHighlightRange ? { onAdjustExistingHighlightRange } : {})}
       {...(onCreateSelectionAnnotation ? { onCreateSelectionAnnotation } : {})}

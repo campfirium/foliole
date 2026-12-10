@@ -8,6 +8,7 @@ import { annotateFeedPostFirst, FeedAnnotationLocateError } from './companionFee
 import type { CompanionFeedWorkspaceSync } from './CompanionFeedTopicReader';
 import { ImmersiveReadableArticle } from './CompanionReadableArticleSurface';
 import type { CompanionSelectionAnnotationKind } from './CompanionSelectionAnnotationToolbar';
+import { useCompanionFeedProgress } from './useCompanionFeedProgress';
 
 /**
  * A post not in the library yet. Its first highlight, cloze or note saves the post's text as a Topic and lands on the
@@ -20,6 +21,7 @@ export function UnsavedFeedReader(props: {
   const { item, onChanged, workspaceSync } = props;
   const [notice, setNotice] = useState<string | null>(null);
   const busy = useRef(false);
+  const progress = useCompanionFeedProgress(item.id);
   const create = useMemo(() => workspaceSync ? async (kind: CompanionSelectionAnnotationKind, payload: SelectionCommandPayload, note?: string) => {
     if (busy.current) return null;
     busy.current = true;
@@ -38,6 +40,7 @@ export function UnsavedFeedReader(props: {
     }
   } : undefined, [item.content, item.id, onChanged, t, workspaceSync]);
   return <ImmersiveReadableArticle key={item.id} onExit={props.onExit} snapshot={null}
+    onScrollMetricsChange={progress.handleScrollMetrics} restoreScrollRatio={progress.scrollRatio}
     readableArticle={{ content: item.content, hideTitleHeading: false, nodeId: `feed-item:${item.id}`,
       persistedNodeViewState: null, pdfAttachmentId: null, textAnchorDecorations: [], title: item.title }}
     {...(create ? { annotationDraft: true, onCreateSelectionAnnotation: create } : {})}

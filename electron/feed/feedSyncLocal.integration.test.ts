@@ -7,12 +7,18 @@ import path from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 
 import { readFeedHandoff, requestFeedHandoffAll } from '../../lib/core/feed/feedHandoff.js';
-import { readFeedItemScrollRatio, saveFeedItemProgress } from '../../lib/core/feed/feedItemProgress.js';
+import {
+  readFeedItemScrollRatio,
+  readFeedItemScrollRatioPort,
+  saveFeedItemProgress,
+  saveFeedItemProgressPort
+} from '../../lib/core/feed/feedItemProgress.js';
 import { listFeedRemoteSources } from '../../lib/core/feed/feedRemoteSources.js';
 import { ensureFeedSidecar, FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/feedSidecarSchema.js';
 import { ingestFeedItems, insertFeedSubscription, setFeedItemState } from '../../lib/core/feed/feedStore.js';
 import { feedUrlFingerprint, mergeFeedItemStates } from '../../lib/core/feed/feedSyncPayloads.js';
 import { reconcileFeedSyncState } from '../../lib/core/feed/feedSyncReconcile.js';
+import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 
 import { createFeedTestMainDatabase } from './feedTestDatabase.testSupport.js';
 
@@ -113,4 +119,16 @@ it('requests takeover for every active remote subscription at once while skippin
   expect(requestFeedHandoffAll(sqlite, { fetcherDeviceKey: 'studio-mac' }, '2026-12-10T00:01:00.000Z')).toBe(0);
   // Left fetcher cannot be handed over online.
   expect(() => requestFeedHandoffAll(sqlite, { fetcherDeviceKey: 'old-mac' })).toThrow(/No active remote subscriptions/);
+});
+
+it('reads and writes Feed reading progress through DbPort for mobile sync', async () => {
+  const source = insertFeedSubscription(sqlite, { feedUrl: 'https://example.com/feed', siteUrl: null, title: 'Example' });
+  const [id] = ingestFeedItems(sqlite, { firstFetch: true, items: [post(1)], siteName: null, sourceId: source.id });
+  const port = createBetterSqliteDbPort(sqlite);
+  expect(await readFeedItemScrollRatioPort(port, id!)).toBeNull();
+  expect(await saveFeedItemProgressPort(port, { itemId: id!, opened: true, scrollRatio: 0.42 }, '2026-12-10T00:00:00.000Z')).toBe(true);
+  expect(await readFeedItemScrollRatioPort(port, id!)).toBeCloseTo(0.42, 4);
+  expect(states('feed_item_progress')).toEqual([{ deleted: 0, object_id: id, sync_dirty: 1 }]);
+  // Saving the exact same position again is a no-op.
+  expect(await saveFeedItemProgressPort(port, { itemId: id!, scrollRatio: 0.42 }, '2026-12-10T00:01:00.000Z')).toBe(false);
 });

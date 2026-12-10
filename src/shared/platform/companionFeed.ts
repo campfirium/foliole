@@ -1,3 +1,4 @@
+import { readFeedItemScrollRatioPort, saveFeedItemProgressPort } from '../../../lib/core/feed/feedItemProgress';
 import type { FeedItemListQuery } from '../../../lib/core/feed/feedItemQueries';
 import { saveFeedItemToLibrary, type FeedLibrarySaveResult } from '../../../lib/core/feed/feedLibrarySave';
 import {
@@ -44,6 +45,21 @@ export function loadCompanionFeedItems(query: FeedItemListQuery) {
 
 export function loadCompanionFeedItem(id: string) {
   return readFeed<FeedItem | null>(null, (db) => getFeedItemPort(db, id));
+}
+
+export function loadCompanionFeedItemProgress(id: string) {
+  return readFeed<number | null>(null, (db) => readFeedItemScrollRatioPort(db, id));
+}
+
+export function saveCompanionFeedItemProgress(itemId: string, progress: { opened?: boolean; scrollRatio?: number }) {
+  if (!hasFeedDatabase()) return Promise.resolve(false);
+  return runCompanionSyncMutationTask(
+    () => writeIosCompanionDatabase(
+      async (db) => (await isFeedSidecarAttached(db) ? saveFeedItemProgressPort(db, { itemId, ...progress }) : false),
+      { kind: 'usage' }
+    ),
+    { kind: 'nodes', nodeIds: [] }
+  );
 }
 
 /**

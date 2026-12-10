@@ -3,8 +3,15 @@ import path from 'node:path';
 
 import { expect, it } from 'vitest';
 
+import {
+  readFeedItemScrollRatio,
+  readFeedItemScrollRatioPort,
+  saveFeedItemProgress,
+  saveFeedItemProgressPort
+} from '../../lib/core/feed/feedItemProgress.js';
 import { ensureFeedSidecar } from '../../lib/core/feed/feedSidecarSchema.js';
 import { ingestFeedItems, insertFeedSubscription, setFeedItemState } from '../../lib/core/feed/feedStore.js';
+import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import type { RestorePeer } from '../database/requestSyncRestoreRecovery.testSupport.js';
 
 import { stats, withRelayPeers } from './webDavRelayBodyRound.testSupport.js';
@@ -43,11 +50,21 @@ it('carries Feed posts with their bodies and read state through the WebDAV relay
     expect(received.items).toHaveLength(2);
     expect(received.sources).toEqual(feedRows(source).sources);
 
-    // The phone marks a post read; it comes back the same way.
+    // The phone marks a post read and records reading progress via DbPort; both come back without overwriting each other.
     setFeedItemState(target.sqlite, { field: 'read', itemIds: [first!], value: true });
+    expect(await saveFeedItemProgressPort(createBetterSqliteDbPort(target.sqlite), {
+      itemId: first!, opened: true, scrollRatio: 0.65
+    }, '2026-12-10T01:00:00.000Z')).toBe(true);
     expect(await sync(target)).toMatchObject({ published: 1 });
     await sync(source);
     expect(feedRows(source).states).toEqual([{ is_ignored: 0, is_read: 1, item_id: first }]);
+    expect(readFeedItemScrollRatio(source.sqlite, first!)).toBeCloseTo(0.65, 4);
+
+    // Desktop reads further; the phone reads back the updated ratio after sync.
+    expect(saveFeedItemProgress(source.sqlite, { itemId: first!, scrollRatio: 0.85 }, '2026-12-10T02:00:00.000Z')).toBe(true);
+    await sync(source);
+    await sync(target);
+    expect(await readFeedItemScrollRatioPort(createBetterSqliteDbPort(target.sqlite), first!)).toBeCloseTo(0.85, 4);
     // Echoes settle: within a couple of rounds neither side has anything left to publish.
     const rounds = [];
     for (let round = 0; round < 3; round++) rounds.push([await sync(source), await sync(target)]);
