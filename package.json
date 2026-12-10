@@ -234,7 +234,7 @@
     "@codemirror/view": "6.44.2",
     "@lezer/common": "1.5.7",
     "@lezer/highlight": "1.2.5",
-    "@lezer/markdown": "1.8.2",
+    "@lezer/markdown": "1.8.3",
     "@mozilla/readability": "0.6.0",
     "@noble/hashes": "2.4.0",
     "@open-spaced-repetition/binding-wasm32-wasip1": "0.6.3",
