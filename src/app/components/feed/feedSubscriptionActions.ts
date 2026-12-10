@@ -13,6 +13,32 @@ export async function patchSubscription(id: string, patch: FeedSubscriptionPatch
   notifyFeedDataChanged();
 }
 
+/** Fetches every subscription now and reports new posts and any failures. */
+export async function refreshAllFeedSubscriptions(t: ReturnType<typeof useLocalization>['t']) {
+  try {
+    const results = await getFeedRepository()!.refreshAll();
+    notifyFeedDataChanged();
+    const count = results.reduce((total, result) => total + (result.inserted ?? 0), 0);
+    const failed = results.filter((result) => result.error).length;
+    showAppRuntimeNotice(failed > 0 ? t('desktop.feed.refreshedWithFailures', { count, failed }) : t('desktop.feed.refreshed', { count }), 'success');
+  } catch (error) {
+    showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) }));
+  }
+}
+
+/** Subscribes to a feed or website URL and reports the result; returns true when added. */
+export async function addFeedSubscriptionWithNotice(url: string, t: ReturnType<typeof useLocalization>['t']) {
+  try {
+    const result = await getFeedRepository()!.addSubscription(url.trim());
+    notifyFeedDataChanged();
+    showAppRuntimeNotice(t('desktop.feed.added', { count: result.inserted, title: result.subscription.title }), 'success');
+    return true;
+  } catch (error) {
+    showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) }));
+    return false;
+  }
+}
+
 /** Fetches the given subscriptions now and reports new posts or the first failure. */
 export async function refreshFeedSubscriptions(ids: string[], t: ReturnType<typeof useLocalization>['t']) {
   const fail = (error: unknown) => showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) }));

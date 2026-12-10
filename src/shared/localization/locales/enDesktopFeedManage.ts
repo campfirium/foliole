@@ -18,6 +18,8 @@ export const EN_DESKTOP_FEED_MANAGE_TRANSLATIONS = {
   'desktop.feed.manage.status': 'Fetch status',
   'desktop.feed.manage.copy': 'Copy',
   'desktop.feed.manage.collapse': 'Collapse',
+  'desktop.feed.manage.refreshAll': 'Refresh all',
+  'desktop.feed.manage.moreActions': 'More actions',
   'desktop.feed.buffer.allowBufferDescription': 'Turn off to fetch only on this computer',
   'desktop.feed.manage.open': 'Manage subscriptions',
   'desktop.feed.manage.title': 'Manage subscriptions',

@@ -1,12 +1,25 @@
-import { ChevronLeft } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { ChevronLeft, Plus } from 'lucide-react';
+import { useState } from 'react';
 
 import { NodeListSearchOverlay, renderSearchLauncher } from '../../../features/nodes/components/NodeListSearchOverlay';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
-import { AppToolbar, ToolbarActionGroup } from '../../../shared/ui';
+import {
+  AppDropdownMenu,
+  AppDropdownMenuContent,
+  AppDropdownMenuItem,
+  AppDropdownMenuSeparator,
+  AppDropdownMenuTrigger,
+  AppIconButton,
+  AppToolbar,
+  ToolbarActionGroup
+} from '../../../shared/ui';
+import { MoreOptionsIcon } from '../DocumentPanelHeaderIcons';
+
+import type { FeedOpmlActions } from './FeedOpmlSection';
 
 // The same header row and icon buttons as the Feed tree and list columns.
-const HEADER_CLASS_NAME = 'relative min-h-[var(--workspace-top-toolbar-height)] justify-between gap-2 overflow-hidden px-3';
+const HEADER_CLASS_NAME = 'relative min-h-[var(--workspace-top-toolbar-height)] overflow-hidden';
+const ICON_BUTTON_CLASS_NAME = 'size-8 text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground';
 
 /** A quiet text switch between all subscriptions and those whose fetching fails; only offered while some fail. */
 function FeedFailingFilter({ failingCount, onlyFailing, onChange }: { failingCount: number; onChange: (onlyFailing: boolean) => void; onlyFailing: boolean }) {
@@ -24,39 +37,85 @@ function FeedFailingFilter({ failingCount, onlyFailing, onChange }: { failingCou
   );
 }
 
-/** Management page header: back to the Feed on the left with the all/issues switch; search and OPML import/export on the right. */
-export function FeedManagementHeader({ count, failingCount, onClose, onlyFailing, onQuery, onChangeOnlyFailing, opmlButtons, query }: {
+/** Overflow menu holding Refresh all and OPML import/export with clear text labels. */
+function FeedManagementMoreMenu({ count, onRefreshAll, opml, refreshing }: {
+  count: number;
+  onRefreshAll: () => void;
+  opml: FeedOpmlActions;
+  refreshing: boolean;
+}) {
+  const { t } = useLocalization();
+  return (
+    <AppDropdownMenu>
+      <AppDropdownMenuTrigger asChild>
+        <AppIconButton
+          className={ICON_BUTTON_CLASS_NAME}
+          data-testid="feed-manage-more"
+          icon={<MoreOptionsIcon />}
+          label={t('desktop.feed.manage.moreActions')}
+        />
+      </AppDropdownMenuTrigger>
+      <AppDropdownMenuContent align="end" sideOffset={6}>
+        <AppDropdownMenuItem data-testid="feed-manage-refresh-all" disabled={refreshing || count === 0} onSelect={onRefreshAll}>
+          {t('desktop.feed.manage.refreshAll')}
+        </AppDropdownMenuItem>
+        <AppDropdownMenuSeparator />
+        <AppDropdownMenuItem data-testid="feed-manage-import-opml" disabled={opml.importing} onSelect={opml.triggerImport}>
+          {t('desktop.feed.opml.import')}
+        </AppDropdownMenuItem>
+        <AppDropdownMenuItem data-testid="feed-manage-export-opml" disabled={count === 0} onSelect={opml.exportFile}>
+          {t('desktop.feed.opml.export')}
+        </AppDropdownMenuItem>
+      </AppDropdownMenuContent>
+    </AppDropdownMenu>
+  );
+}
+
+/** Management page header: back to the Feed on the left with the all/issues switch; search, add and a ⋯ menu on the right. */
+export function FeedManagementHeader({ count, failingCount, onAdd, onChangeOnlyFailing, onClose, onlyFailing, onQuery, onRefreshAll, opml, query, refreshing }: {
   count: number;
   failingCount: number;
+  onAdd: () => void;
   onChangeOnlyFailing: (onlyFailing: boolean) => void;
   onClose: () => void;
   onlyFailing: boolean;
   onQuery: (query: string) => void;
-  opmlButtons: ReactNode;
+  onRefreshAll: () => void;
+  opml: FeedOpmlActions;
   query: string;
+  refreshing: boolean;
 }) {
   const { t } = useLocalization();
   const [searchOpen, setSearchOpen] = useState(false);
   return (
     <AppToolbar as="header" className={HEADER_CLASS_NAME}>
-      <button
-        aria-label={t('desktop.feed.manage.close')}
-        className="inline-flex h-8 min-w-0 items-center gap-1 rounded-md px-1.5 font-medium text-foreground/90 [font-size:var(--navigation-title-font-size)] [line-height:var(--navigation-title-line-height)] transition-colors hover:bg-foreground/[0.04] hover:text-foreground"
-        data-testid="feed-manage-close"
-        onClick={onClose}
-        type="button"
-      >
-        <ChevronLeft aria-hidden="true" className="shrink-0 text-foreground/60" size={15} strokeWidth={1.9} />
-        <span className="truncate">{t('desktop.feed.manage.title')}</span>
-        <span className="font-normal text-foreground/45">{count}</span>
-      </button>
-      {failingCount > 0 || onlyFailing ? <FeedFailingFilter failingCount={failingCount} onChange={onChangeOnlyFailing} onlyFailing={onlyFailing} /> : null}
-      <span aria-hidden="true" className="min-w-0 flex-1" />
-      <ToolbarActionGroup ariaLabel={t('desktop.feed.manage.title')}>
-        {renderSearchLauncher(() => setSearchOpen(true))}
-        {opmlButtons}
-      </ToolbarActionGroup>
-
+      <div className="mx-auto flex w-full max-w-[820px] items-center justify-between gap-2 px-4 sm:px-6">
+        <div className="flex min-w-0 items-center">
+          <button
+            aria-label={t('desktop.feed.manage.close')}
+            className="-ml-1.5 inline-flex h-8 min-w-0 items-center gap-1 rounded-md px-1.5 font-medium text-foreground/90 [font-size:var(--navigation-title-font-size)] [line-height:var(--navigation-title-line-height)] transition-colors hover:bg-foreground/[0.04] hover:text-foreground"
+            data-testid="feed-manage-close"
+            onClick={onClose}
+            type="button"
+          >
+            <ChevronLeft aria-hidden="true" className="shrink-0 text-foreground/60" size={15} strokeWidth={1.9} />
+            <span className="truncate">{t('desktop.feed.manage.title')}</span>
+            <span className="font-normal text-foreground/45">{count}</span>
+          </button>
+          {failingCount > 0 || onlyFailing ? <FeedFailingFilter failingCount={failingCount} onChange={onChangeOnlyFailing} onlyFailing={onlyFailing} /> : null}
+        </div>
+        <ToolbarActionGroup ariaLabel={t('desktop.feed.manage.title')}>
+          {renderSearchLauncher(() => setSearchOpen(true))}
+          <AppIconButton
+            className={ICON_BUTTON_CLASS_NAME}
+            data-testid="feed-manage-add"
+            icon={<Plus size={16} strokeWidth={1.9} />}
+            label={t('desktop.feed.add')}
+            onClick={onAdd}
+          />
+          <FeedManagementMoreMenu count={count} onRefreshAll={onRefreshAll} opml={opml} refreshing={refreshing} />
+        </ToolbarActionGroup>
+      </div>
       {searchOpen ? (
         <NodeListSearchOverlay
           onChangeSearchQuery={onQuery}

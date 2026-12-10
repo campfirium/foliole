@@ -104,7 +104,7 @@ export function FeedDocumentColumn({ feed }: { feed: FeedModeValue }) {
   return (
     <section aria-label={t('desktop.feed.title')} className="workspace-region-main-document flex min-h-0 min-w-0 flex-1 flex-col" data-feed-document="">
       {managing ? (
-        <FeedManagementPage onClose={closeFeedManagement} />
+        <FeedManagementPage onClose={closeFeedManagement} onOpenSettings={feed.openSettings} />
       ) : current ? (
         <FeedModeDocument
           item={current}

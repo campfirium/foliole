@@ -18,6 +18,8 @@ export const ZH_HANS_DESKTOP_FEED_MANAGE_TRANSLATIONS = {
   'desktop.feed.manage.status': '抓取状态',
   'desktop.feed.manage.copy': '复制',
   'desktop.feed.manage.collapse': '收起',
+  'desktop.feed.manage.refreshAll': '全部刷新',
+  'desktop.feed.manage.moreActions': '更多操作',
   'desktop.feed.buffer.allowBufferDescription': '关闭后仅在这台电脑抓取',
   'desktop.feed.manage.open': '管理订阅',
   'desktop.feed.manage.title': '管理订阅',

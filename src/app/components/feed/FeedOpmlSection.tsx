@@ -1,17 +1,22 @@
-import { Download, Upload } from 'lucide-react';
-import { type ReactNode, type RefObject, useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import { parseOpml } from '../../../../lib/core/feed/opml';
 import type { FeedImportSummary } from '../../../../lib/platform/nativeFeedContract';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
-import { AppButton, AppIconButton, SettingsRow, SettingsSection } from '../../../shared/ui';
+import { AppButton } from '../../../shared/ui';
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
 import { errorMessage } from './feedArticleActions';
 import { initialOpmlSelection, type OpmlImportRow, planOpmlImport } from './feedManagementModel';
 import { notifyFeedDataChanged } from './feedViewStore';
+
+export interface FeedOpmlActions {
+  exportFile: () => void;
+  importing: boolean;
+  triggerImport: () => void;
+}
 
 type ImportState =
   | { kind: 'idle' }
@@ -61,73 +66,22 @@ function useOpmlImport(subscriptions: FeedSubscription[]) {
   return { exportFile, readFile, runImport, setState, state };
 }
 
-/** OPML import (preview, choose, import five at a time, report failures) and export. With `renderToolbar`, the import/export icon buttons go into the management page header and only progress is drawn here. */
-export function FeedOpmlSection({ renderToolbar, subscriptions }: { renderToolbar?: (buttons: ReactNode) => ReactNode; subscriptions: FeedSubscription[] }) {
-  const { t } = useLocalization();
-  const fileRef = useRef<HTMLInputElement>(null);
-  const { exportFile, readFile, runImport, setState, state } = useOpmlImport(subscriptions);
-  const buttons = <FeedOpmlButtons exportFile={exportFile} fileRef={fileRef} icons={renderToolbar !== undefined} importing={state.kind === 'importing'} onFile={readFile} subscriptions={subscriptions} />;
-  const progress = (
-    <>
-      {state.kind === 'preview' ? (
-        <FeedOpmlPreview
-          fileName={state.fileName}
-          onCancel={() => setState({ kind: 'idle' })}
-          onChange={(selected) => setState({ ...state, selected })}
-          onImport={() => void runImport(state.rows, state.selected)}
-          rows={state.rows}
-          selected={state.selected}
-        />
-      ) : null}
-      {state.kind === 'importing' ? (
-        <p className="px-settings-panel-x pb-3 text-ui-md text-foreground/64" role="status">{t('desktop.feed.opml.importing', { count: state.count })}</p>
-      ) : null}
-      {state.kind === 'report' ? <FeedOpmlReport onDone={() => setState({ kind: 'idle' })} report={state.report} /> : null}
-    </>
-  );
-  if (renderToolbar !== undefined) {
-    return (
-      <div data-testid="feed-opml-toolbar">
-        {renderToolbar(buttons)}
-        {progress}
-      </div>
-    );
-  }
-  return (
-    <SettingsSection description={t('desktop.feed.opml.description')} title={t('desktop.feed.opml.title')}>
-      <SettingsRow controlLayout="inline">{buttons}</SettingsRow>
-      {progress}
-    </SettingsSection>
-  );
-}
-
-function FeedOpmlButtons({ exportFile, fileRef, icons, importing, onFile, subscriptions }: {
-  exportFile: () => Promise<void>;
-  fileRef: RefObject<HTMLInputElement | null>;
-  icons: boolean;
-  importing: boolean;
-  onFile: (file: File) => Promise<void>;
+/** OPML import (preview, choose, import five at a time, report failures) and export; hands trigger callbacks to the management page header. */
+export function FeedOpmlSection({ renderToolbar, subscriptions }: {
+  renderToolbar: (actions: FeedOpmlActions) => ReactNode;
   subscriptions: FeedSubscription[];
 }) {
   const { t } = useLocalization();
-  const iconClassName = 'size-8 text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground';
+  const fileRef = useRef<HTMLInputElement>(null);
+  const { exportFile, readFile, runImport, setState, state } = useOpmlImport(subscriptions);
+  const actions: FeedOpmlActions = {
+    exportFile: () => void exportFile(),
+    importing: state.kind === 'importing',
+    triggerImport: () => fileRef.current?.click()
+  };
   return (
-    <div className={icons ? 'contents' : 'flex flex-wrap gap-2'}>
-      {icons ? (
-        <>
-          <AppIconButton className={iconClassName} disabled={importing} icon={<Upload size={16} strokeWidth={1.9} />} label={t('desktop.feed.opml.import')} onClick={() => fileRef.current?.click()} />
-          <AppIconButton className={iconClassName} disabled={subscriptions.length === 0} icon={<Download size={16} strokeWidth={1.9} />} label={t('desktop.feed.opml.export')} onClick={() => void exportFile()} />
-        </>
-      ) : (
-        <>
-          <AppButton disabled={importing} onClick={() => fileRef.current?.click()} variant="default">
-            {t('desktop.feed.opml.import')}
-          </AppButton>
-          <AppButton disabled={subscriptions.length === 0} onClick={() => void exportFile()} variant="default">
-            {t('desktop.feed.opml.export')}
-          </AppButton>
-        </>
-      )}
+    <div data-testid="feed-opml-toolbar">
+      {renderToolbar(actions)}
       <input
         accept=".opml,.xml,text/x-opml,text/xml,application/xml"
         aria-label={t('desktop.feed.opml.import')}
@@ -136,11 +90,29 @@ function FeedOpmlButtons({ exportFile, fileRef, icons, importing, onFile, subscr
         onChange={(event) => {
           const file = event.target.files?.[0];
           event.target.value = '';
-          if (file) void onFile(file);
+          if (file) void readFile(file);
         }}
         ref={fileRef}
         type="file"
       />
+      {state.kind !== 'idle' ? (
+        <div className="mx-auto w-full max-w-[820px] px-4 pt-3 sm:px-6">
+          {state.kind === 'preview' ? (
+            <FeedOpmlPreview
+              fileName={state.fileName}
+              onCancel={() => setState({ kind: 'idle' })}
+              onChange={(selected) => setState({ ...state, selected })}
+              onImport={() => void runImport(state.rows, state.selected)}
+              rows={state.rows}
+              selected={state.selected}
+            />
+          ) : null}
+          {state.kind === 'importing' ? (
+            <p className="pb-3 text-ui-md text-foreground/64" role="status">{t('desktop.feed.opml.importing', { count: state.count })}</p>
+          ) : null}
+          {state.kind === 'report' ? <FeedOpmlReport onDone={() => setState({ kind: 'idle' })} report={state.report} /> : null}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -162,7 +134,7 @@ function FeedOpmlPreview({ fileName, onCancel, onChange, onImport, rows, selecte
     onChange(next);
   };
   return (
-    <div className="px-settings-panel-x pb-3" data-testid="feed-opml-preview">
+    <div className="pb-3" data-testid="feed-opml-preview">
       <div className="flex items-center gap-2 pb-2 text-ui-md text-foreground/64">
         <span className="min-w-0 flex-1 truncate">{t('desktop.feed.opml.previewTitle', { count: rows.length, name: fileName })}</span>
         <AppButton onClick={() => onChange(new Set(selectable.map((row) => row.entry.feedUrl)))} size="sm" variant="ghost">{t('desktop.feed.opml.selectAll')}</AppButton>
@@ -199,7 +171,7 @@ function FeedOpmlPreview({ fileName, onCancel, onChange, onImport, rows, selecte
 function FeedOpmlReport({ onDone, report }: { onDone: () => void; report: FeedImportSummary }) {
   const { t } = useLocalization();
   return (
-    <div className="px-settings-panel-x pb-3" data-testid="feed-opml-report" role="status">
+    <div className="pb-3" data-testid="feed-opml-report" role="status">
       <p className="text-ui-md">
         {t('desktop.feed.opml.reportSummary', { added: report.added, existing: report.existing, failed: report.failed.length, posts: report.inserted })}
       </p>

@@ -5,10 +5,12 @@ import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { SettingsSection } from '../../../shared/ui';
 
+import { FeedAddSubscriptionPalette } from './FeedAddSubscriptionPalette';
 import { FeedGapAdvice } from './FeedGapNote';
 import { FeedManagementHeader } from './FeedManagementHeader';
 import { FeedOpmlSection } from './FeedOpmlSection';
 import { FeedRemoteSourceRow } from './FeedRemoteSourceRow';
+import { addFeedSubscriptionWithNotice, refreshAllFeedSubscriptions } from './feedSubscriptionActions';
 import { groupFeedSubscriptions } from './FeedSubscriptionColumn';
 import { FeedSubscriptionEditDialog } from './FeedSubscriptionEditDialog';
 import { FeedSubscriptionTable } from './FeedSubscriptionTable';
@@ -35,11 +37,80 @@ function FeedRemoteSourcesSection() {
   );
 }
 
+function useManagementActions() {
+  const { t } = useLocalization();
+  const [adding, setAdding] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const add = async (url: string) => {
+    setBusy(true);
+    try {
+      if (await addFeedSubscriptionWithNotice(url, t)) setAdding(false);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const refreshAll = async () => {
+    setRefreshing(true);
+    try {
+      await refreshAllFeedSubscriptions(t);
+    } finally {
+      setRefreshing(false);
+    }
+  };
+  return { add, adding, busy, refreshAll, refreshing, setAdding };
+}
+
+function FeedManagementToolbar({ actions, failingCount, onChangeOnlyFailing, onClose, onlyFailing, onOpenSettings, onQuery, query, subscriptions }: {
+  actions: ReturnType<typeof useManagementActions>;
+  failingCount: number;
+  onChangeOnlyFailing: (onlyFailing: boolean) => void;
+  onClose: () => void;
+  onlyFailing: boolean;
+  onOpenSettings?: () => void;
+  onQuery: (query: string) => void;
+  query: string;
+  subscriptions: FeedSubscription[];
+}) {
+  return (
+    <FeedOpmlSection
+      renderToolbar={(opml) => (
+        <>
+          <FeedManagementHeader
+            count={subscriptions.length}
+            failingCount={failingCount}
+            onAdd={() => actions.setAdding(true)}
+            onChangeOnlyFailing={onChangeOnlyFailing}
+            onClose={onClose}
+            onlyFailing={onlyFailing}
+            onQuery={onQuery}
+            onRefreshAll={() => void actions.refreshAll()}
+            opml={opml}
+            query={query}
+            refreshing={actions.refreshing}
+          />
+          {actions.adding ? (
+            <FeedAddSubscriptionPalette
+              busy={actions.busy}
+              onAdd={(url) => void actions.add(url)}
+              onClose={() => actions.setAdding(false)}
+              onImportOpml={() => { actions.setAdding(false); opml.triggerImport(); }}
+              onOpenSettings={() => { actions.setAdding(false); onOpenSettings?.(); }}
+            />
+          ) : null}
+        </>
+      )}
+      subscriptions={subscriptions}
+    />
+  );
+}
+
 /** The subscription management page, shown in the document column: a narrow, compact list where a row opens into its details and settings. */
-export function FeedManagementPage({ onClose }: { onClose: () => void }) {
+export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () => void; onOpenSettings?: () => void }) {
   const subscriptions = useFeedSubscriptions();
   const bufferView = useFeedBufferView();
   const stats = useFeedItemStats();
+  const actions = useManagementActions();
   const [menu, setMenu] = useState<FeedTreeMenuState | null>(null);
   const [editing, setEditing] = useState<FeedSubscription | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -52,19 +123,15 @@ export function FeedManagementPage({ onClose }: { onClose: () => void }) {
   const visible = filterSubscriptions(subscriptions, failingIds, onlyFailing, query);
   return (
     <div className="app-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto" data-testid="feed-management">
-      <FeedOpmlSection
-        renderToolbar={(opmlButtons) => (
-          <FeedManagementHeader
-            count={subscriptions.length}
-            failingCount={failingIds.size}
-            onChangeOnlyFailing={setOnlyFailing}
-            onClose={onClose}
-            onlyFailing={onlyFailing}
-            onQuery={setQuery}
-            opmlButtons={opmlButtons}
-            query={query}
-          />
-        )}
+      <FeedManagementToolbar
+        actions={actions}
+        failingCount={failingIds.size}
+        onChangeOnlyFailing={setOnlyFailing}
+        onClose={onClose}
+        onlyFailing={onlyFailing}
+        onOpenSettings={onOpenSettings}
+        onQuery={setQuery}
+        query={query}
         subscriptions={subscriptions}
       />
       <div className="mx-auto w-full max-w-[820px] px-4 pb-8 pt-3 sm:px-6" data-testid="feed-management-body">
