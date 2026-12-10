@@ -1,4 +1,4 @@
-// Foliole Feed buffer: a Cloudflare Worker + D1 that keeps fetching your feeds
+// Foliole Cloud Fetching: a Cloudflare Worker + D1 that keeps fetching your feeds
 // while the computer that fetches them is off, so posts that slide out of a
 // feed in the meantime are not lost. Deploy it to your own Cloudflare account;
 // see README.md. It stores only the raw text of new posts (gzip) until the

@@ -1,4 +1,4 @@
-# Foliole cloud fetching. Wrangler creates the D1 database on first deployment.
+# Foliole Cloud Fetching. Wrangler creates the D1 database on first deployment.
 name = "foliole-cloud-fetching"
 main = "worker.js"
 compatibility_date = "2026-10-01"

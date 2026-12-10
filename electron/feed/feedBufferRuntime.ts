@@ -18,7 +18,7 @@ import type { FeedFetcherDeps } from './feedFetcher.js';
 import type { FeedFetch } from './feedHttp.js';
 
 const TOKEN_FILE = 'feed-buffer-token.bin';
-const TOKEN_LABEL = 'the Feed buffer token';
+const TOKEN_LABEL = 'the Cloud Fetching access token';
 const MIN_TOKEN_LENGTH = 16;
 
 function loadSettings(): FeedBufferSettings {
