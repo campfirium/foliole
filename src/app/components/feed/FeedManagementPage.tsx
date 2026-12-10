@@ -113,6 +113,8 @@ export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () =>
   const groupNames = useMemo(() => groupFeedSubscriptions(subscriptions).groups.map((group) => group.name), [subscriptions]);
   const failingIds = new Set(subscriptions.filter((subscription) => classifyFeedFailure(subscription, { everyFeedFailing, now }) !== null).map((subscription) => subscription.id));
   const visible = filterSubscriptions(subscriptions, failingIds, onlyFailing, query);
+  // Batch actions act only on checked rows the search or failing filter still shows.
+  const visibleSelectedIds = visible.filter((subscription) => selection.selectedIds.has(subscription.id)).map((subscription) => subscription.id);
   const editingFailure = editing ? classifyFeedFailure(editing, { everyFeedFailing, now }) : null;
   return (
     <div className="app-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto" data-testid="feed-management">
@@ -131,7 +133,7 @@ export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () =>
       <div className="mx-auto w-full max-w-[820px] px-4 pb-8 pt-3 sm:px-6" data-testid="feed-management-body">
         <FeedSubscriptionForm />
         <FeedGapAdvice bufferEnabled={cloudFetchingView?.enabled === true} subscriptions={subscriptions} />
-        <FeedBatchActionBar onClear={selection.clear} selectedIds={[...selection.selectedIds]} />
+        <FeedBatchActionBar onClear={selection.clear} selectedIds={visibleSelectedIds} />
         <FeedSubscriptionTable
           cloudFetchingView={cloudFetchingView}
           everyFeedFailing={everyFeedFailing}
