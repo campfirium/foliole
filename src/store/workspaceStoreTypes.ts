@@ -13,6 +13,7 @@ import type { ReviewGrade } from '../features/review/model/reviewTypes';
 import type { WorkspaceActionHistoryState } from './workspaceActionHistory';
 import type { WorkspaceBrowseRootIntent } from './workspaceBrowseRoot';
 import type { WorkspaceDeleteContinuation } from './workspaceDeleteContinuation';
+import type { WorkspaceMoveNavigation } from './workspaceMoveNodes';
 import type { NodeNavigationResult, WorkspaceNavigationState } from './workspaceNavigation';
 import type { WorkspaceReviewGradeObserver } from './workspaceReviewGradeObserver';
 
@@ -109,7 +110,8 @@ export interface WorkspaceState {
   createImageClozeNodes: (parentNodeId: string, attachmentId: string, sourcePayload: ImageClozeSourcePayload, regions: ImageClozeDraftRegion[]) => Promise<string[]>;
   createFormulaClozeNode: (parentNodeId: string, payload: FormulaClozeCreatePayload, sourcePayload: FormulaClozeSourcePayload) => Promise<string | null>;
   moveNode: (nodeId: string, nextParentNodeId: string | null) => Promise<boolean>;
-  moveNodes: (nodeIds: string[], targetNodeId: string | null, intent: 'before' | 'after' | 'child' | 'root') => Promise<boolean>;
+  moveNodes: (nodeIds: string[], targetNodeId: string | null, intent: 'before' | 'after' | 'child' | 'root',
+    navigation?: WorkspaceMoveNavigation) => Promise<boolean>;
 }
 
 export interface EditorOperationApplyContext {

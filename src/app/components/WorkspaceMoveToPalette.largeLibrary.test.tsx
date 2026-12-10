@@ -22,7 +22,7 @@ it('keeps the number of rendered move destinations bounded in a large library', 
   const nodes = Array.from({ length: 2000 }, (_, index) => folder(`folder-${index}`, `Destination ${index}`));
   const nodesById = Object.fromEntries(nodes.map((entry) => [entry.id, entry]));
   renderWithLocalization(<WorkspaceMoveToPalette state={{
-    isOpen: true, sourceTitle: 'How habits form', nodeOrder: Object.keys(nodesById), nodesById,
+    isOpen: true, nodeOrder: Object.keys(nodesById), nodesById,
     recentNodeIds: [], trashedNodeIds: [], onClose: vi.fn(), onOpenNode: vi.fn()
   }} />);
 

@@ -1,6 +1,10 @@
-import { expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
+
+import { readRecentMoveFolders, recordRecentMoveFolder } from '../components/moveFolderRecents';
 
 import { buildControllerMoveToNodeState } from './appMoveToNodeState';
+
+beforeEach(() => localStorage.clear());
 
 it('keeps move-to palette data empty while closed', () => {
   const state = buildControllerMoveToNodeState({
@@ -49,8 +53,7 @@ it('keeps move-to palette data empty while closed', () => {
 
 it('moves a frozen current-view source snapshot through the move-to palette', async () => {
   const closeMoveToNodePalette = vi.fn();
-  const moveNodes = vi.fn().mockResolvedValue(true);
-  const recordRecentNode = vi.fn();
+  const moveNodes = vi.fn().mockResolvedValueOnce(false).mockResolvedValue(true);
   const state = buildControllerMoveToNodeState({
     runtime: {
       closeMoveToNodePalette,
@@ -66,7 +69,6 @@ it('moves a frozen current-view source snapshot through the move-to palette', as
         }
       ],
       recentNodeIds: [],
-      recordRecentNode,
       setIsMoveToNodePaletteOpen: () => undefined
     } as never,
     ws: {
@@ -88,13 +90,21 @@ it('moves a frozen current-view source snapshot through the move-to palette', as
     } as never
   });
 
-  expect(state.nodeOrder).toEqual(['folder-a', 'folder-b']);
+  expect(state.nodeOrder).toEqual(['folder-b']);
 
   await state.onOpenNode('folder-b');
+  expect(readRecentMoveFolders()).toEqual([]);
+  expect(closeMoveToNodePalette).not.toHaveBeenCalled();
+  await state.onOpenNode('folder-b');
 
-  expect(recordRecentNode).toHaveBeenCalledWith('folder-b');
-  expect(moveNodes).toHaveBeenCalledWith(['topic-a', 'topic-b'], 'folder-b', 'child');
+  expect(readRecentMoveFolders()).toEqual(['folder-b']);
+  expect(moveNodes).toHaveBeenCalledWith(['topic-a', 'topic-b'], 'folder-b', 'child', 'stay');
   expect(closeMoveToNodePalette).toHaveBeenCalledTimes(1);
+});
+
+it('stores only the last five distinct folders in most recent order', () => {
+  ['a', 'b', 'c', 'd', 'e', 'f', 'c'].forEach(recordRecentMoveFolder);
+  expect(readRecentMoveFolders()).toEqual(['c', 'f', 'e', 'd', 'b']);
 });
 
 it('does not expose move targets for a generated EPUB chapter', () => {

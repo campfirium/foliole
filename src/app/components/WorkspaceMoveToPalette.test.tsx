@@ -20,7 +20,6 @@ it('searches the full destination list and immediately moves to the keyboard sel
     const [open, setOpen] = useState(true);
     return open ? <WorkspaceMoveToPalette state={{
       isOpen: true,
-      sourceTitle: 'How habits form',
       nodeOrder: Object.keys(nodesById),
       nodesById,
       recentNodeIds: [],
@@ -33,11 +32,8 @@ it('searches the full destination list and immediately moves to the keyboard sel
 
   const dialog = screen.getByRole('dialog', { name: 'Move to' });
   expect(within(dialog).getByRole('button', { name: /^Shelf$/ })).toBeVisible();
-  const input = within(dialog).getByRole('textbox', { name: 'Move “How habits form” to…' });
-  const toggle = within(dialog).getByRole('button', { name: 'Show shortcuts' });
-  expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  fireEvent.click(toggle);
-  expect(within(dialog).getByText('Navigate')).toBeVisible();
+  const input = within(dialog).getByRole('textbox', { name: 'Search folders…' });
+  expect(within(dialog).getByRole('button', { name: 'Move & Go' })).toBeVisible();
 
   fireEvent.change(input, { target: { value: 'Shelf / Destination 4' } });
   expect(within(dialog).getByRole('button', { name: 'Shelf / Destination 47' })).toBeVisible();

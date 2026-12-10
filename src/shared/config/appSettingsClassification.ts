@@ -187,6 +187,7 @@ const RUNTIME_MIRRORED_APP_SETTING_NAMES = [
   'managedInboxPath',
   'commandRecents',
   'nodePaletteRecents',
+  'moveFolderRecents',
   'searchPaletteShortcutsCollapsed',
   'actionHelpCardsEnabled',
   'fullTextSearchIndexStrategy',

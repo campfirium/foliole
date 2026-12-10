@@ -2,8 +2,9 @@ import type { NativeMoveNodesResult } from '../../lib/platform/nativeMoveContrac
 
 import { pushWorkspaceUndoEntry } from './workspaceActionHistory';
 import { settleApplicationAction } from './workspaceApplicationActionAdmission';
-import { resolveWorkspaceBrowseRootForTarget } from './workspaceBrowseRoot';
+import { resolveWorkspaceBrowseRootForTarget, resolveWorkspaceBrowseRootNodeId } from './workspaceBrowseRoot';
 import { mergeMoveResult } from './workspaceMoveCommit';
+import { reconcileReviewSession } from './workspaceReviewSessionSync';
 import type { WorkspaceState } from './workspaceStore';
 import type { MoveNodesTransaction } from './workspaceStoreTreeActions';
 import { createStructureMoveEntry, isWorkspaceStructureKind } from './workspaceStructureHistoryEntries';
@@ -11,16 +12,25 @@ import { createStructureMoveEntry, isWorkspaceStructureKind } from './workspaceS
 function buildCommittedMovePatch(state: WorkspaceState, transaction: MoveNodesTransaction, result: NativeMoveNodesResult) {
   const targetPatch = mergeMoveResult(transaction.before, state, transaction.runtimePayload, result);
   if (!targetPatch) return null;
-  if (!transaction.movedActiveTopic || !transaction.activeNodeIdAtRequest ||
-      state.activeNodeId !== transaction.activeNodeIdAtRequest ||
+  if (state.activeNodeId !== transaction.activeNodeIdAtRequest ||
       state.browseRootNodeId !== transaction.browseRootNodeIdAtRequest) return targetPatch;
+  if (!transaction.movedActiveTopic && transaction.navigation !== 'go') return targetPatch;
+  if (transaction.navigation === 'stay') {
+    const browseRootNodeId = resolveWorkspaceBrowseRootNodeId({ ...state, ...targetPatch });
+    return { ...targetPatch, browseRootNodeId, activeNodeId: browseRootNodeId,
+      reviewSession: reconcileReviewSession({ ...state, ...targetPatch }, browseRootNodeId) };
+  }
+  const targetNodeId = transaction.movedActiveTopic ? state.activeNodeId : transaction.targetNodeId;
+  if (!targetNodeId) return targetPatch;
   return {
     ...targetPatch,
+    ...(targetNodeId === state.activeNodeId ? {} : { activeNodeId: targetNodeId,
+      reviewSession: reconcileReviewSession({ ...state, ...targetPatch }, targetNodeId) }),
     browseRootNodeId: resolveWorkspaceBrowseRootForTarget({
       browseRootNodeId: state.browseRootNodeId,
       intent: 'target-context',
       nodesById: targetPatch.nodesById,
-      targetNodeId: transaction.activeNodeIdAtRequest,
+      targetNodeId,
       trashedNodeIds: state.trashedNodeIds
     })
   };

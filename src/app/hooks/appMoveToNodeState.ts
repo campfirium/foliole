@@ -1,9 +1,12 @@
 import { canNodeAcceptMovedChildren } from '../../features/nodes/model/nodeContainers';
 import { canNodeBeMoved } from '../../features/nodes/model/nodeMovementRules';
+import { isTrashNode, isVirtualRootNode } from '../../features/nodes/model/specialNodes';
+import type { WorkspaceMoveNavigation } from '../../store/workspaceMoveNodes';
 import { isNodeInSubtree } from '../../store/workspaceNodeTreeOrder';
+import { readRecentMoveFolders, recordRecentMoveFolder } from '../components/moveFolderRecents';
 import { isCurrentViewTopicSnapshotStillCurrent, type CurrentViewTopicSnapshot } from '../currentViewTopicSnapshot';
 
-import { buildGoToNodeState } from './appControllerHelpers';
+import { toSearchNodesById } from './appControllerHelpers';
 import type { useWorkspaceControllerState, useWorkspaceSelectors } from './appControllerState';
 import type { AppGoToNodeState } from './appGoToNodeState';
 
@@ -12,7 +15,7 @@ function collectValidMoveSourceSnapshots(args: {
   nodesById: ReturnType<typeof useWorkspaceSelectors>['nodesById'];
   sourceSnapshot: CurrentViewTopicSnapshot[] | null;
   trashedNodeIds: string[];
-}) {
+}): CurrentViewTopicSnapshot[] {
   const trashedNodeIdSet = new Set(args.trashedNodeIds);
   if (args.sourceSnapshot) {
     return args.sourceSnapshot.filter((snapshot) => {
@@ -21,11 +24,11 @@ function collectValidMoveSourceSnapshots(args: {
     });
   }
   const activeNode = args.activeNodeId ? args.nodesById[args.activeNodeId] : undefined;
-  if (!args.activeNodeId || !canNodeBeMoved(activeNode)) {
+  if (!args.activeNodeId || !canNodeBeMoved(activeNode) || trashedNodeIdSet.has(args.activeNodeId)) {
     return [];
   }
   return [{
-    anchorLink: activeNode?.anchorLink,
+    anchorLink: activeNode?.anchorLink ?? null,
     id: args.activeNodeId,
     kind: activeNode?.kind ?? 'topic',
     parentNodeId: activeNode?.parentNodeId ?? null
@@ -33,33 +36,34 @@ function collectValidMoveSourceSnapshots(args: {
 }
 
 function isMoveTargetForAllSources(args: {
-  movedNodeIds: ReadonlySet<string>;
   nodesById: ReturnType<typeof useWorkspaceSelectors>['nodesById'];
-  sourceIds: string[];
+  sources: CurrentViewTopicSnapshot[];
   targetNodeId: string;
   nodeOrder: string[];
-  trashedNodeIds: string[];
+  trashedNodeIds: ReadonlySet<string>;
 }) {
-  if (args.movedNodeIds.has(args.targetNodeId) || args.trashedNodeIds.includes(args.targetNodeId)) {
+  const target = args.nodesById[args.targetNodeId];
+  if (target?.kind !== 'folder' || isTrashNode(target) || isVirtualRootNode(target) ||
+    args.trashedNodeIds.has(args.targetNodeId)) {
     return false;
   }
-  if (args.sourceIds.some((sourceId) => isNodeInSubtree(args.targetNodeId, sourceId, args.nodesById))) {
+  if (args.sources.every((source) => source.parentNodeId === args.targetNodeId)) {
     return false;
   }
-  const trashedNodeIdSet = new Set(args.trashedNodeIds);
-  return args.sourceIds.every((sourceId) =>
+  return args.sources.every((source) =>
+    source.id !== args.targetNodeId && !isNodeInSubtree(args.targetNodeId, source.id, args.nodesById) &&
     canNodeAcceptMovedChildren(
       args.targetNodeId,
       args.nodeOrder,
       args.nodesById,
-      sourceId,
-      trashedNodeIdSet
+      source.id,
+      args.trashedNodeIds
     )
   );
 }
 
-export interface AppMoveToNodeState extends AppGoToNodeState {
-  sourceTitle: string | undefined;
+export interface AppMoveToNodeState extends Omit<AppGoToNodeState, 'onOpenNode'> {
+  onOpenNode: (nodeId: string, navigation?: WorkspaceMoveNavigation) => void | Promise<void>;
 }
 
 export function buildControllerMoveToNodeState(args: {
@@ -75,29 +79,27 @@ export function buildControllerMoveToNodeState(args: {
       trashedNodeIds: args.ws.trashedNodeIds
     })
     : [];
-  const sourceIds = sourceSnapshots.map((snapshot) => snapshot.id);
-  const movedNodeIds = new Set(sourceIds);
-  const targetNodeOrder = sourceIds.length > 0
+  const trashedTargets = new Set(args.ws.trashedNodeIds);
+  const targetNodeOrder = sourceSnapshots.length > 0
     ? args.ws.nodeOrder.filter((nodeId) => {
         return isMoveTargetForAllSources({
-          movedNodeIds,
           nodeOrder: args.ws.nodeOrder,
           nodesById: args.ws.nodesById,
-          sourceIds,
+          sources: sourceSnapshots,
           targetNodeId: nodeId,
-          trashedNodeIds: args.ws.trashedNodeIds
+          trashedNodeIds: trashedTargets
         });
       })
     : [];
 
-  const state = buildGoToNodeState(
+  return {
     isOpen,
-    targetNodeOrder,
-    isOpen ? args.ws.nodesById : {},
-    args.runtime.recentNodeIds,
-    args.ws.trashedNodeIds,
-    args.runtime.closeMoveToNodePalette,
-    async (nodeId) => {
+    nodeOrder: targetNodeOrder,
+    nodesById: isOpen ? toSearchNodesById(args.ws.nodesById) : {},
+    recentNodeIds: isOpen ? readRecentMoveFolders() : [],
+    trashedNodeIds: args.ws.trashedNodeIds,
+    onClose: args.runtime.closeMoveToNodePalette,
+    async onOpenNode(nodeId, navigation = 'stay') {
       const validSourceIds = collectValidMoveSourceSnapshots({
         activeNodeId: args.ws.activeNodeId,
         nodesById: args.ws.nodesById,
@@ -108,15 +110,11 @@ export function buildControllerMoveToNodeState(args: {
         args.runtime.closeMoveToNodePalette();
         return;
       }
-      args.runtime.recordRecentNode(nodeId);
-      if (await args.ws.moveNodes(validSourceIds, nodeId, 'child')) {
+      if (!targetNodeOrder.includes(nodeId)) return;
+      if (await args.ws.moveNodes(validSourceIds, nodeId, 'child', navigation)) {
+        recordRecentMoveFolder(nodeId);
         args.runtime.closeMoveToNodePalette();
       }
     }
-  );
-  const [firstSource] = sourceSnapshots;
-  const sourceTitle = firstSource && sourceSnapshots.length === 1
-    ? args.ws.nodesById[firstSource.id]?.title.trim()
-    : undefined;
-  return { ...state, sourceTitle };
+  };
 }

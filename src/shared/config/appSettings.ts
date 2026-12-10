@@ -184,6 +184,7 @@ export const APP_SETTINGS_STORAGE_KEYS = {
   managedInboxPath: MANAGED_INBOX_APP_SETTING_KEY,
   commandRecents: 'foliole-command-recents',
   nodePaletteRecents: 'foliole-node-palette-recents',
+  moveFolderRecents: 'foliole-move-folder-recents',
   searchPaletteShortcutsCollapsed: 'foliole-search-palette-shortcuts-collapsed',
   actionHelpCardsEnabled: 'foliole-menu-help-tooltips-enabled',
   fullTextSearchIndexStrategy: FULL_TEXT_SEARCH_INDEX_STRATEGY_SETTING_KEY,

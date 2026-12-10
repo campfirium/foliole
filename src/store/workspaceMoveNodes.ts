@@ -4,6 +4,7 @@ import { INBOX_NODE_ID } from '../features/nodes/model/specialNodes';
 import { isNodeInSubtree, resolveFirstChildInsertIndex } from './workspaceNodeTreeOrder';
 
 export type NodeDropIntent = 'before' | 'after' | 'child' | 'root';
+export type WorkspaceMoveNavigation = 'stay' | 'go';
 
 function resolveChildInsertIndex(
   nodeOrder: string[],

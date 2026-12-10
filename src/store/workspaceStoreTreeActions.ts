@@ -9,7 +9,8 @@ import {
   isSameNodeOrder,
   resolveInsertIndex,
   resolveNextParentNodeId,
-  type NodeDropIntent
+  type NodeDropIntent,
+  type WorkspaceMoveNavigation
 } from './workspaceMoveNodes';
 import { refreshMoveStructure } from './workspaceMoveRefresh';
 import { canMoveRootsIntoTarget } from './workspaceNodeKindRules';
@@ -36,6 +37,7 @@ export type MoveNodesTransaction = {
   applicationEntry?: NonNullable<ReturnType<typeof createStructureMoveEntry>>;
   targetNodeId: string | null;
   intent: NodeDropIntent;
+  navigation?: WorkspaceMoveNavigation;
   patch: Pick<WorkspaceState, 'nodeOrder' | 'nodesById'>;
   runtimePayload: MoveNodesRuntimePayload;
 };
@@ -168,7 +170,7 @@ export function createMoveNodesAction(
   set: WorkspaceSet,
   onNodesMoved?: (payload: MoveNodesRuntimePayload) => Promise<WorkspaceMoveNodesResult | undefined>
 ): WorkspaceState['moveNodes'] {
-  return async (nodeIds, targetNodeId, intent) => {
+  return async (nodeIds, targetNodeId, intent, navigation) => {
     let transaction: MoveNodesTransaction | null = null;
 
     set((state) => {
@@ -201,6 +203,12 @@ export function createMoveNodesAction(
     const current = prepareMoveNodesTransaction(latest, nodeIds, targetNodeId, intent);
     if (!current) return fail();
     if (applicationEntry) current.applicationEntry = applicationEntry;
+    if (navigation) {
+      current.navigation = navigation;
+      current.activeNodeIdAtRequest = preparedTransaction.activeNodeIdAtRequest;
+      current.browseRootNodeIdAtRequest = preparedTransaction.browseRootNodeIdAtRequest;
+      current.movedActiveTopic = preparedTransaction.movedActiveTopic;
+    }
     const result = await onNodesMoved?.(current.runtimePayload);
     if (!result || !moveResultMatchesRequest(current.runtimePayload, result)) {
       await refreshMoveStructure(latest, current.runtimePayload);
