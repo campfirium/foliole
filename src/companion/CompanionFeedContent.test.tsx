@@ -47,6 +47,9 @@ vi.mock('./companionFeedFirstAnnotation', async (importOriginal) => ({
   annotateFeedPostFirst: firstAnnotation.run
 }));
 
+const external = vi.hoisted(() => ({ open: vi.fn() }));
+vi.mock('../shared/platform/runtimeExternalNavigation', () => ({ openExternalUrl: external.open }));
+
 const topic = vi.hoisted(() => ({ article: null as { nodeId: string; title: string } | null }));
 vi.mock('./CompanionFeedTopicReader', () => ({
   FeedTopicReader: (props: { article: { nodeId: string }; footer: ReactNode }) =>
@@ -82,6 +85,9 @@ it('opens a subscription, reads a post, marks it read and saves it to the Inbox'
   fireEvent.click(await screen.findByTestId('companion-feed-item-post-1'));
   expect(await screen.findByText('Body about rivers')).toBeInTheDocument();
   expect(feed.setState).toHaveBeenCalledWith('read', ['post-1'], true);
+
+  fireEvent.click(screen.getByRole('button', { name: 'desktop.feed.openOriginal' }));
+  expect(external.open).toHaveBeenCalledWith('https://example.com/1');
 
   fireEvent.click(screen.getByRole('button', { name: 'desktop.feed.save' }));
   await waitFor(() => expect(feed.save).toHaveBeenCalledWith('post-1'));

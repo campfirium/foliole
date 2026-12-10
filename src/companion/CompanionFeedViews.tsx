@@ -9,6 +9,7 @@ import {
   saveCompanionFeedItem,
   setCompanionFeedItemState
 } from '../shared/platform/companionFeed';
+import { openExternalUrl } from '../shared/platform/runtimeExternalNavigation';
 import { AppButton, AppEmptyState } from '../shared/ui';
 
 import { FeedItemGroups } from './CompanionFeedItemGroups';
@@ -164,6 +165,9 @@ function FeedArticleActions(props: { item: FeedItem; onChanged(): void; onOpenTo
         onClick={() => void run(() => setCompanionFeedItemState('ignored', [props.item.id], !props.item.isIgnored))}>
         {t(props.item.isIgnored ? 'desktop.feed.unignore' : 'desktop.feed.ignore')}
       </AppButton>
+      {props.item.url ? <AppButton className="min-h-11" variant="ghost" onClick={() => void openExternalUrl(props.item.url ?? '')}>
+        {t('desktop.feed.openOriginal')}
+      </AppButton> : null}
       {saved
         ? <AppButton className="min-h-11" variant="emphasis" onClick={() => props.onOpenTopic(props.item.topicNodeId)}>
           {t('desktop.feed.openInLibrary')}

@@ -137,7 +137,7 @@ function WorkspaceTopicTreeHeaderActions(props: Omit<WorkspaceTopicTreeHeaderPro
       />
       <AppIconButton
         className="size-8 text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground"
-        icon={props.hasCollapsedNodes ? <ChevronsDownUp size={16} strokeWidth={1.9} /> : <ChevronsUpDown size={16} strokeWidth={1.9} />}
+        icon={props.hasCollapsedNodes ? <ChevronsUpDown size={16} strokeWidth={1.9} /> : <ChevronsDownUp size={16} strokeWidth={1.9} />}
         disabled={!props.hasCollapsibleNodes}
         label={props.hasCollapsedNodes ? t('desktop.nodeList.expandAllTopics') : t('desktop.nodeList.collapseAllTopics')}
         onClick={props.onToggleCollapseAll}
