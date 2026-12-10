@@ -158,6 +158,7 @@ export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () =>
         <FeedGapAdvice bufferEnabled={bufferView?.enabled === true} subscriptions={subscriptions} />
         <FeedBatchActionBar onClear={selection.clear} selectedIds={[...selection.selectedIds]} />
         <FeedSubscriptionTable
+          bufferView={bufferView}
           everyFeedFailing={everyFeedFailing}
           now={now}
           onEdit={setEditing}

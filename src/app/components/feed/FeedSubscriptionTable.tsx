@@ -3,6 +3,7 @@ import { type ComponentProps, useState } from 'react';
 
 import { classifyFeedFailure } from '../../../../lib/core/feed/feedFailure';
 import type { FeedSourceItemStats, FeedSubscription } from '../../../../lib/core/feed/feedStore';
+import type { FeedBufferSettingsView } from '../../../../lib/platform/nativeFeedContract';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 
 import { FeedCheckbox } from './FeedCheckbox';
@@ -63,7 +64,8 @@ function FeedTableHeaderRow({ onToggleAll, selectedVisible, visibleCount }: {
   );
 }
 
-function FeedTableSection({ everyFeedFailing, members, name, now, onEdit, onOpenMenu, onToggleGroup, onToggleSelectIds, open, selectedIds, stats }: {
+function FeedTableSection({ bufferView, everyFeedFailing, members, name, now, onEdit, onOpenMenu, onToggleGroup, onToggleSelectIds, open, selectedIds, stats }: {
+  bufferView: FeedBufferSettingsView | null;
   everyFeedFailing: boolean;
   members: FeedSubscription[];
   name: string | null;
@@ -95,6 +97,7 @@ function FeedTableSection({ everyFeedFailing, members, name, now, onEdit, onOpen
       )}
       {open ? members.map((subscription) => (
         <FeedSubscriptionRow
+          bufferView={bufferView}
           count={stats[subscription.id]?.count ?? 0}
           failure={classifyFeedFailure(subscription, { everyFeedFailing, now })}
           key={subscription.id}
@@ -112,7 +115,8 @@ function FeedTableSection({ everyFeedFailing, members, name, now, onEdit, onOpen
 }
 
 /** The management table: the column titles with select-all, then the subscriptions under collapsible groups, ungrouped last. */
-export function FeedSubscriptionTable({ everyFeedFailing, now, onEdit, onOpenMenu, onToggleSelectIds, selectedIds, stats, subscriptions, total }: {
+export function FeedSubscriptionTable({ bufferView, everyFeedFailing, now, onEdit, onOpenMenu, onToggleSelectIds, selectedIds, stats, subscriptions, total }: {
+  bufferView: FeedBufferSettingsView | null;
   everyFeedFailing: boolean;
   now: number;
   onEdit: (subscription: FeedSubscription) => void;
@@ -143,6 +147,7 @@ export function FeedSubscriptionTable({ everyFeedFailing, now, onEdit, onOpenMen
       <FeedTableHeaderRow onToggleAll={() => onToggleSelectIds(visibleIds)} selectedVisible={selectedVisible} visibleCount={visibleIds.length} />
       {sections.map((section) => (
         <FeedTableSection
+          bufferView={bufferView}
           everyFeedFailing={everyFeedFailing}
           key={section.key}
           members={section.members}

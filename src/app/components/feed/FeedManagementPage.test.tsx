@@ -51,13 +51,32 @@ it('keeps each row to name, post count and when the newest post came out', async
   expect(screen.getByTestId('feed-management-body').className).toContain('max-w-[820px]');
 });
 
-it('shows the newest post time, not the fetch time, so a quiet feed that fetches fine reads old and healthy', async () => {
+it('shows the newest post as a short relative span with exact date on hover, keeping quiet healthy feeds free of errors', async () => {
   repository.listSubscriptions.mockResolvedValue([subscription({ id: 'q', lastSuccessAt: new Date().toISOString(), title: 'Quiet blog' })]);
   renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
   await screen.findByText('Quiet blog');
-  await waitFor(() => expect(ROW('q')?.textContent).toMatch(/2021/));
-  expect(ROW('q')?.textContent).not.toMatch(/ago|now/);
+  await waitFor(() => expect(ROW('q')?.textContent).toMatch(/years ago/));
+  expect(document.querySelector('[data-feed-subscription-row="q"] [data-feed-last-post]')?.getAttribute('title')).toMatch(/2021/);
   expect(document.querySelector('[data-feed-subscription-row="q"] [data-feed-failure]')).toBeNull();
+});
+
+it('shows outline badges only for non-default settings and plain notes for full-text pause or cloud blocking', async () => {
+  repository.loadBufferSettings.mockResolvedValueOnce({
+    backlog: false, cloudFailingSourceIds: ['c'], enabled: true, hasToken: true, lastError: null, lastErrorKind: null, lastReceived: 0, lastRunAt: null, lastSyncAt: null, stalled: false, storageFull: false, url: ''
+  });
+  repository.listSubscriptions.mockResolvedValue([
+    subscription({ id: 'plain', title: 'Plain' }),
+    subscription({ autoFullText: true, id: 'custom', localOnly: true, refreshIntervalMinutes: 15, title: 'Custom' }),
+    subscription({ autoFullText: true, autoFullTextPaused: true, id: 'c', title: 'Blocked' })
+  ]);
+  renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
+  await screen.findByText('Plain');
+  expect(document.querySelector('[data-feed-subscription-row="plain"] [data-feed-badge]')).toBeNull();
+  await waitFor(() => expect(document.querySelector('[data-feed-subscription-row="custom"] [data-feed-badge="local"]')?.textContent).toBe('Local'));
+  expect(document.querySelector('[data-feed-subscription-row="custom"] [data-feed-badge="full"]')?.textContent).toBe('Full');
+  expect(document.querySelector('[data-feed-subscription-row="custom"] [data-feed-badge="interval"]')?.textContent).toBe('15m');
+  expect(document.querySelector('[data-feed-subscription-row="c"] [data-feed-status="full-text-paused"]')?.textContent).toBe('Full text paused');
+  expect(document.querySelector('[data-feed-subscription-row="c"] [data-feed-status="buffer-cannot-fetch"]')?.textContent).toBe('Cloud blocked');
 });
 
 it('tags only a real fetch failure, in plain words, and tells a dead address from a hiccup', async () => {

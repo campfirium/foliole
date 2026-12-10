@@ -27,6 +27,14 @@ export function formatFeedInterval(t: Translate, minutes: number) {
   return t('desktop.feed.interval.minutes', { count: minutes });
 }
 
+/** Locale-independent compact interval tag for the management row: "Manual", "15m", "1h", "1d". */
+export function formatFeedShortInterval(minutes: number) {
+  if (minutes === 0) return 'Manual';
+  if (minutes % 1440 === 0) return `${minutes / 1440}d`;
+  if (minutes % 60 === 0) return `${minutes / 60}h`;
+  return `${minutes}m`;
+}
+
 /** "3 minutes ago", "yesterday"…; empty when the time is missing. */
 export function formatFeedRelativeTime(value: string | null, locale: string, now: number) {
   const at = value ? Date.parse(value) : Number.NaN;
@@ -40,12 +48,20 @@ export function formatFeedRelativeTime(value: string | null, locale: string, now
   return format.format(0, 'second');
 }
 
-/** When the newest post came out: "3 days ago" within a month, the plain date beyond it; "—" for a feed with no posts. */
+/** When the newest post came out, always as a short relative span ("3 days ago", "7 months ago", "5 years ago"); "—" when there are no posts. */
 export function formatFeedLastPost(value: string | null, locale: string, now: number) {
   const at = value ? Date.parse(value) : Number.NaN;
   if (Number.isNaN(at)) return '—';
-  if (now - at < 30 * 86_400_000) return formatFeedRelativeTime(value, locale, now);
-  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(at);
+  const seconds = Math.round((at - now) / 1000);
+  const units: [Intl.RelativeTimeFormatUnit, number][] = [
+    ['year', 365 * 86400], ['month', 30 * 86400], ['week', 7 * 86400],
+    ['day', 86400], ['hour', 3600], ['minute', 60]
+  ];
+  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  for (const [unit, size] of units) {
+    if (Math.abs(seconds) >= size) return format.format(Math.round(seconds / size), unit);
+  }
+  return format.format(0, 'second');
 }
 
 /** Whole days a gap spans, when both ends are dated; at least one. */

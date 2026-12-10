@@ -3,29 +3,61 @@ import type { MouseEvent as ReactMouseEvent } from 'react';
 
 import type { FeedFailureKind } from '../../../../lib/core/feed/feedFailure';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
+import type { FeedBufferSettingsView } from '../../../../lib/platform/nativeFeedContract';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { FeedSourceAvatar } from '../../../shared/ui/feed/FeedSourceAvatar';
 
 import { formatFeedDate } from './FeedArticleReader';
 import { FeedCheckbox } from './FeedCheckbox';
-import { formatFeedLastPost } from './feedManagementModel';
+import { feedBufferCannotFetch, formatFeedInterval, formatFeedLastPost, formatFeedShortInterval } from './feedManagementModel';
 import { useFeedSubscriptionActions } from './feedSubscriptionActions';
 
 /** Column layout shared by the table header and every row: checkbox, name, posts, last post (swaps to row actions on hover). */
 export const FEED_TABLE_COLUMNS = 'grid-cols-[1.5rem_minmax(0,1fr)_3.5rem_6rem]';
 const ROW_MAIN_COLUMNS = 'col-span-2 grid h-full min-w-0 grid-cols-[minmax(0,1fr)_3.5rem] items-center gap-3 text-left';
 const ACTION_BUTTON = 'flex size-7 items-center justify-center rounded-md text-foreground/55 transition-colors hover:bg-foreground/[0.06] hover:text-foreground';
+const OUTLINE_TAG = 'shrink-0 rounded border border-foreground/[0.16] px-1.5 py-0.5 font-mono text-[11px] leading-none text-foreground/55';
 
-/** A fetch problem in a few quiet words after the name: plain secondary text, a muted red only when the address looks dead. */
-function FeedFailureTag({ failure, message }: { failure: FeedFailureKind; message: string }) {
+/** Short outline tags for non-default settings (Full, 15m, Local) and quiet localized notes for real problems. */
+function FeedRowFlags({ bufferView, failure, subscription }: {
+  bufferView: FeedBufferSettingsView | null;
+  failure: FeedFailureKind | null;
+  subscription: FeedSubscription;
+}) {
   const { t } = useLocalization();
+  const cloudBlocked = feedBufferCannotFetch(subscription, bufferView);
+  const showLocal = bufferView?.enabled === true && subscription.localOnly;
+  const hasInterval = subscription.refreshIntervalMinutes !== null;
+  const showFull = subscription.autoFullText && !subscription.autoFullTextPaused;
+  if (!showFull && !hasInterval && !showLocal && !subscription.autoFullTextPaused && !cloudBlocked && !(failure && subscription.lastError)) return null;
   return (
-    <span
-      className={`shrink-0 text-ui-sm ${failure === 'longTerm' ? 'text-destructive/80' : 'text-foreground/50'}`}
-      data-feed-failure={failure}
-      title={t('desktop.feed.failure.detail', { message })}
-    >
-      {t(failure === 'longTerm' ? 'desktop.feed.manage.tag.longTerm' : 'desktop.feed.manage.tag.temporary')}
+    <span className="flex shrink-0 items-center gap-1.5">
+      {showFull ? <span className={OUTLINE_TAG} data-feed-badge="full" title={t('desktop.feed.fullText.auto')}>Full</span> : null}
+      {hasInterval ? (
+        <span className={OUTLINE_TAG} data-feed-badge="interval" title={formatFeedInterval(t, subscription.refreshIntervalMinutes!)}>
+          {formatFeedShortInterval(subscription.refreshIntervalMinutes!)}
+        </span>
+      ) : null}
+      {showLocal ? <span className={OUTLINE_TAG} data-feed-badge="local" title={t('desktop.feed.buffer.localOnly')}>Local</span> : null}
+      {subscription.autoFullTextPaused ? (
+        <span className="shrink-0 text-ui-sm text-destructive/80" data-feed-status="full-text-paused" title={t('desktop.feed.fullText.paused')}>
+          {t('desktop.feed.manage.tag.fullTextPaused')}
+        </span>
+      ) : null}
+      {cloudBlocked ? (
+        <span className="shrink-0 text-ui-sm text-destructive/80" data-feed-status="buffer-cannot-fetch" title={t('desktop.feed.buffer.cannotFetch')}>
+          {t('desktop.feed.manage.tag.cloudBlocked')}
+        </span>
+      ) : null}
+      {failure && subscription.lastError ? (
+        <span
+          className={`shrink-0 text-ui-sm ${failure === 'longTerm' ? 'text-destructive/80' : 'text-foreground/50'}`}
+          data-feed-failure={failure}
+          title={t('desktop.feed.failure.detail', { message: subscription.lastError })}
+        >
+          {t(failure === 'longTerm' ? 'desktop.feed.manage.tag.longTerm' : 'desktop.feed.manage.tag.temporary')}
+        </span>
+      ) : null}
     </span>
   );
 }
@@ -49,10 +81,11 @@ function FeedRowHoverActions({ id, onRefresh, onUnsubscribe }: {
 }
 
 /**
- * One subscription as a single compact row: checkbox, icon and name (with a problem tag only when fetching really
- * fails), post count, and when its newest post came out (swapping to refresh/unsubscribe icons on hover).
+ * One subscription as a single compact row: checkbox, icon and name (with outline tags for non-default settings and
+ * plain text for real problems), post count, and short relative last-post time (swapping to hover actions).
  */
-export function FeedSubscriptionRow({ count, failure, latestAt, onEdit, onOpenMenu, onToggleSelect, selected, selectionActive, subscription }: {
+export function FeedSubscriptionRow({ bufferView, count, failure, latestAt, onEdit, onOpenMenu, onToggleSelect, selected, selectionActive, subscription }: {
+  bufferView: FeedBufferSettingsView | null;
   count: number;
   failure: FeedFailureKind | null;
   latestAt: string | null;
@@ -86,7 +119,7 @@ export function FeedSubscriptionRow({ count, failure, latestAt, onEdit, onOpenMe
             <FeedSourceAvatar feedUrl={subscription.feedUrl} iconData={subscription.iconData ?? null} title={subscription.title} />
           </span>
           <span className="truncate">{subscription.title}</span>
-          {failure && subscription.lastError ? <FeedFailureTag failure={failure} message={subscription.lastError} /> : null}
+          <FeedRowFlags bufferView={bufferView} failure={failure} subscription={subscription} />
         </span>
         <span className="text-right tabular-nums text-foreground/60">{count}</span>
       </button>

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { FeedSubscription } from '../../../../lib/core/feed/feedSubscriptions';
 
-import { feedGapDays, formatFeedInterval, initialOpmlSelection, planOpmlImport } from './feedManagementModel';
+import { feedGapDays, formatFeedInterval, formatFeedLastPost, formatFeedShortInterval, initialOpmlSelection, planOpmlImport } from './feedManagementModel';
 import { groupFeedSubscriptions } from './FeedSubscriptionColumn';
 
 function subscription(id: string, groupName: string | null): FeedSubscription {
@@ -36,6 +36,14 @@ describe('feed subscription management model', () => {
     expect([0, 15, 120, 1440].map((minutes) => formatFeedInterval(t as never, minutes))).toEqual([
       'desktop.feed.interval.off:', 'desktop.feed.interval.minutes:15', 'desktop.feed.interval.hours:2', 'desktop.feed.interval.days:1'
     ]);
+  });
+
+  it('formats short locale-independent interval tags and relative last-post spans', () => {
+    expect([0, 15, 120, 1440].map(formatFeedShortInterval)).toEqual(['Manual', '15m', '2h', '1d']);
+    const now = Date.parse('2026-12-10T00:00:00.000Z');
+    expect(formatFeedLastPost(null, 'en', now)).toBe('—');
+    expect(formatFeedLastPost('2026-05-01T00:00:00.000Z', 'en', now)).toBe('7 months ago');
+    expect(formatFeedLastPost('2021-05-01T00:00:00.000Z', 'en', now)).toBe('6 years ago');
   });
 
   it('spans a gap in whole days only when both of its ends are dated', () => {

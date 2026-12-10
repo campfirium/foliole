@@ -12,6 +12,8 @@ export const EN_DESKTOP_FEED_MANAGE_TRANSLATIONS = {
   'desktop.feed.manage.filterAll': 'All',
   'desktop.feed.manage.tag.temporary': 'Failed for now',
   'desktop.feed.manage.tag.longTerm': 'Can’t fetch',
+  'desktop.feed.manage.tag.fullTextPaused': 'Full text paused',
+  'desktop.feed.manage.tag.cloudBlocked': 'Cloud blocked',
   'desktop.feed.manage.fetchOk': 'Fetching fine · last fetched {date}',
   'desktop.feed.manage.lastSuccess': 'last success {date}',
   'desktop.feed.manage.copy': 'Copy',

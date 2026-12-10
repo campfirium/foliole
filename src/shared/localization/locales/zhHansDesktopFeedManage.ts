@@ -12,6 +12,8 @@ export const ZH_HANS_DESKTOP_FEED_MANAGE_TRANSLATIONS = {
   'desktop.feed.manage.filterAll': '全部',
   'desktop.feed.manage.tag.temporary': '暂时失败',
   'desktop.feed.manage.tag.longTerm': '无法抓取',
+  'desktop.feed.manage.tag.fullTextPaused': '全文已停',
+  'desktop.feed.manage.tag.cloudBlocked': '云端受限',
   'desktop.feed.manage.fetchOk': '抓取正常 · 上次抓取 {date}',
   'desktop.feed.manage.lastSuccess': '上次成功 {date}',
   'desktop.feed.manage.copy': '复制',
