@@ -319,12 +319,12 @@
     },
     "@electron/asar": {
       ".": "$@electron/asar",
-      "glob": "14.0.6"
+      "glob": "14.0.7"
     },
     "@electron/universal": "3.0.6",
     "minimatch": "11.0.10",
     "@capacitor/cli": {
-      "glob": "14.0.6"
+      "glob": "14.0.7"
     },
     "electron-winstaller": "$electron-winstaller",
     "@napi-rs/wasm-runtime": {
