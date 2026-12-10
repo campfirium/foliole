@@ -1,34 +1,35 @@
 import {
-  assertFeedBufferUrl,
-  emptyFeedBufferState,
-  FEED_BUFFER_SETTINGS_KEY,
-  FEED_BUFFER_STATE_KEY,
-  type FeedBufferSettings,
-  isFeedBufferStalled,
-  normalizeFeedBufferSettings,
-  normalizeFeedBufferState
-} from '../../lib/core/feed/feedBufferRules.js';
-import type { FeedBufferSaveResult, FeedBufferSettingsInput, FeedBufferSettingsView } from '../../lib/platform/nativeFeedContract.js';
+  assertCloudFetchingUrl,
+  emptyCloudFetchingState,
+  CLOUD_FETCHING_SETTINGS_KEY,
+  CLOUD_FETCHING_STATE_KEY,
+  type CloudFetchingSettings,
+  isCloudFetchingStalled,
+  normalizeCloudFetchingSettings,
+  normalizeCloudFetchingState
+} from '../../lib/core/feed/cloudFetchingRules.js';
+import type { CloudFetchingSaveResult, CloudFetchingSettingsInput, CloudFetchingSettingsView } from '../../lib/platform/nativeFeedContract.js';
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { loadJsonSetting, saveJsonSetting, writeJsonSetting } from '../database/settingsStore.js';
 import { deletePublishDeviceSecret, hasPublishDeviceSecret, readPublishDeviceSecret, writePublishDeviceSecret } from '../security/publishDeviceSecretStore.js';
 
-import { type FeedBufferDeps, FeedBufferError, readFeedBufferStatus } from './feedBufferSync.js';
+import { type CloudFetchingDeps, CloudFetchingError, readCloudFetchingStatus } from './cloudFetchingSync.js';
 import type { FeedFetcherDeps } from './feedFetcher.js';
 import type { FeedFetch } from './feedHttp.js';
 
+// The encrypted access token is addressed by this filename.
 const TOKEN_FILE = 'feed-buffer-token.bin';
 const TOKEN_LABEL = 'the Cloud Fetching access token';
 const MIN_TOKEN_LENGTH = 16;
 
-function loadSettings(): FeedBufferSettings {
-  return normalizeFeedBufferSettings(loadJsonSetting(FEED_BUFFER_SETTINGS_KEY));
+function loadSettings(): CloudFetchingSettings {
+  return normalizeCloudFetchingSettings(loadJsonSetting(CLOUD_FETCHING_SETTINGS_KEY));
 }
 
 /** What the management page shows; the token itself never leaves the main process. */
-export function loadFeedBufferSettingsView(now = Date.now()): FeedBufferSettingsView {
+export function loadCloudFetchingSettingsView(now = Date.now()): CloudFetchingSettingsView {
   const settings = loadSettings();
-  const state = normalizeFeedBufferState(loadJsonSetting(FEED_BUFFER_STATE_KEY), settings.url);
+  const state = normalizeCloudFetchingState(loadJsonSetting(CLOUD_FETCHING_STATE_KEY), settings.url);
   return {
     backlog: state.backlog,
     cloudFailingSourceIds: state.cloudFailingSourceIds,
@@ -40,7 +41,7 @@ export function loadFeedBufferSettingsView(now = Date.now()): FeedBufferSettings
     lastRunAt: state.lastRunAt,
     lastSyncAt: state.lastSyncAt,
     ...(settings.managed ? { managed: true } : {}),
-    stalled: settings.enabled && isFeedBufferStalled(state.lastRunAt, now),
+    stalled: settings.enabled && isCloudFetchingStalled(state.lastRunAt, now),
     storageFull: state.storageFull,
     url: settings.url
   };
@@ -51,49 +52,49 @@ export function loadFeedBufferSettingsView(now = Date.now()): FeedBufferSettings
  * a valid address and a token, and the buffer must answer with them first:
  * when it does not, nothing is saved and the failure says why.
  */
-export async function saveFeedBufferSettings(input: FeedBufferSettingsInput, fetch: FeedFetch): Promise<FeedBufferSaveResult> {
-  const settings = normalizeFeedBufferSettings(input);
+export async function saveCloudFetchingSettings(input: CloudFetchingSettingsInput, fetch: FeedFetch): Promise<CloudFetchingSaveResult> {
+  const settings = normalizeCloudFetchingSettings(input);
   const token = input.token?.trim() || null;
   const previous = loadSettings();
   if (previous.managed && settings.url === previous.url && !token) settings.managed = true;
   if (token !== null && token.length < MIN_TOKEN_LENGTH) throw new Error(`The token must be at least ${MIN_TOKEN_LENGTH} characters.`);
   if (settings.enabled) {
-    assertFeedBufferUrl(settings.url);
+    assertCloudFetchingUrl(settings.url);
     const checkToken = token ?? readPublishDeviceSecret(TOKEN_FILE, TOKEN_LABEL);
     if (!checkToken) throw new Error('Enter the access token you set on the Cloud Fetching Worker.');
     try {
-      const status = await readFeedBufferStatus({ fetch }, { token: checkToken, url: settings.url });
-      const state = normalizeFeedBufferState(loadJsonSetting(FEED_BUFFER_STATE_KEY), settings.url);
-      saveJsonSetting(FEED_BUFFER_STATE_KEY, { ...state, ...status, lastError: null, lastErrorKind: null });
+      const status = await readCloudFetchingStatus({ fetch }, { token: checkToken, url: settings.url });
+      const state = normalizeCloudFetchingState(loadJsonSetting(CLOUD_FETCHING_STATE_KEY), settings.url);
+      saveJsonSetting(CLOUD_FETCHING_STATE_KEY, { ...state, ...status, lastError: null, lastErrorKind: null });
     } catch (error) {
-      if (!(error instanceof FeedBufferError)) throw error;
-      return { failure: { kind: error.kind, message: error.message }, view: loadFeedBufferSettingsView() };
+      if (!(error instanceof CloudFetchingError)) throw error;
+      return { failure: { kind: error.kind, message: error.message }, view: loadCloudFetchingSettingsView() };
     }
   }
   if (token !== null) writePublishDeviceSecret(TOKEN_FILE, TOKEN_LABEL, token);
-  saveJsonSetting(FEED_BUFFER_SETTINGS_KEY, settings);
-  return { failure: null, view: loadFeedBufferSettingsView() };
+  saveJsonSetting(CLOUD_FETCHING_SETTINGS_KEY, settings);
+  return { failure: null, view: loadCloudFetchingSettingsView() };
 }
 
-export function readFeedBufferCloudSetup() {
+export function readCloudFetchingSetup() {
   return { settings: loadSettings(), token: readPublishDeviceSecret(TOKEN_FILE, TOKEN_LABEL) };
 }
 
 /** Keeps the prior connection usable if saving the new SQLite settings fails. */
-export function saveFeedBufferCloudSetup(connection: { url: string; token: string } | null) {
-  const previous = readFeedBufferCloudSetup();
-  const settings: FeedBufferSettings = connection
+export function saveCloudFetchingSetup(connection: { url: string; token: string } | null) {
+  const previous = readCloudFetchingSetup();
+  const settings: CloudFetchingSettings = connection
     ? { enabled: true, managed: true, url: connection.url }
     : { enabled: false, url: '' };
-  const rawState = loadJsonSetting(FEED_BUFFER_STATE_KEY);
+  const rawState = loadJsonSetting(CLOUD_FETCHING_STATE_KEY);
   const sameService = connection && previous.settings.url === connection.url && previous.token === connection.token;
-  const state = sameService ? normalizeFeedBufferState(rawState, settings.url) : emptyFeedBufferState(settings.url);
+  const state = sameService ? normalizeCloudFetchingState(rawState, settings.url) : emptyCloudFetchingState(settings.url);
   const tokenChanged = previous.token !== (connection?.token ?? '');
   let secretChanged = false;
   try {
     openDatabaseConnection().driver.transaction((driver) => {
-      writeJsonSetting(driver, FEED_BUFFER_SETTINGS_KEY, settings);
-      writeJsonSetting(driver, FEED_BUFFER_STATE_KEY, state);
+      writeJsonSetting(driver, CLOUD_FETCHING_SETTINGS_KEY, settings);
+      writeJsonSetting(driver, CLOUD_FETCHING_STATE_KEY, state);
       if (tokenChanged && connection) writePublishDeviceSecret(TOKEN_FILE, TOKEN_LABEL, connection.token);
       if (tokenChanged && !connection) deletePublishDeviceSecret(TOKEN_FILE);
       secretChanged = tokenChanged;
@@ -108,11 +109,11 @@ export function saveFeedBufferCloudSetup(connection: { url: string; token: strin
 }
 
 /** Buffer collection reuses the fetcher's session, parse worker and storage path. */
-export function createFeedBufferDeps(
+export function createCloudFetchingDeps(
   base: FeedFetcherDeps,
-  hooks: Pick<FeedBufferDeps, 'onCollected' | 'onUnreadableEntry'> = {},
+  hooks: Pick<CloudFetchingDeps, 'onCollected' | 'onUnreadableEntry'> = {},
   signal?: AbortSignal
-): FeedBufferDeps {
+): CloudFetchingDeps {
   const withOwner = <T>(run: () => T) => runWithDatabaseConnectionOwner(() => {
     signal?.throwIfAborted();
     return run();
@@ -127,11 +128,11 @@ export function createFeedBufferDeps(
     fetch: signal ? (url, init) => base.fetch(url, {
       ...init, signal: init.signal ? AbortSignal.any([signal, init.signal]) : signal
     }) : base.fetch,
-    loadState: (url) => withOwner(() => normalizeFeedBufferState(loadJsonSetting(FEED_BUFFER_STATE_KEY), url)),
+    loadState: (url) => withOwner(() => normalizeCloudFetchingState(loadJsonSetting(CLOUD_FETCHING_STATE_KEY), url)),
     ...(base.now ? { now: base.now } : {}),
     ...hooks,
     process: base.process,
-    saveState: (state) => withOwner(() => saveJsonSetting(FEED_BUFFER_STATE_KEY, state)),
+    saveState: (state) => withOwner(() => saveJsonSetting(CLOUD_FETCHING_STATE_KEY, state)),
     sidecarPath: base.sidecarPath,
     withDatabase: (run) => base.withDatabase((sqlite) => {
       signal?.throwIfAborted();

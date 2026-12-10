@@ -15,7 +15,7 @@ import { FeedSubscriptionEditDialog } from './FeedSubscriptionEditDialog';
 import { FeedSubscriptionForm } from './FeedSubscriptionForm';
 import { FeedSubscriptionTable } from './FeedSubscriptionTable';
 import { FeedTreeContextMenu, type FeedTreeMenuState } from './FeedTreeContextMenu';
-import { useFeedBufferView, useFeedItemStats } from './useFeedManagementData';
+import { useCloudFetchingView, useFeedItemStats } from './useFeedManagementData';
 import { useFeedRemoteSources, useFeedSubscriptions } from './useFeedViewModel';
 
 function filterSubscriptions(subscriptions: FeedSubscription[], failing: Set<string>, onlyFailing: boolean, query: string) {
@@ -100,7 +100,7 @@ export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () =>
   const subscriptions = useFeedSubscriptions();
   const remoteSources = useFeedRemoteSources();
   const triggerOpmlImportRef = useRef<(() => void) | null>(null);
-  const bufferView = useFeedBufferView();
+  const cloudFetchingView = useCloudFetchingView();
   const stats = useFeedItemStats();
   const actions = useManagementActions();
   const selection = useFeedSelection(subscriptions);
@@ -130,10 +130,10 @@ export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () =>
       />
       <div className="mx-auto w-full max-w-[820px] px-4 pb-8 pt-3 sm:px-6" data-testid="feed-management-body">
         <FeedSubscriptionForm />
-        <FeedGapAdvice bufferEnabled={bufferView?.enabled === true} subscriptions={subscriptions} />
+        <FeedGapAdvice bufferEnabled={cloudFetchingView?.enabled === true} subscriptions={subscriptions} />
         <FeedBatchActionBar onClear={selection.clear} selectedIds={[...selection.selectedIds]} />
         <FeedSubscriptionTable
-          bufferView={bufferView}
+          cloudFetchingView={cloudFetchingView}
           everyFeedFailing={everyFeedFailing}
           now={now}
           onEdit={setEditing}
@@ -150,7 +150,7 @@ export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () =>
         <FeedRemoteSourcesSection onImportOpml={() => triggerOpmlImportRef.current?.()} sources={remoteSources} />
       </div>
       <FeedTreeContextMenu menu={menu} onClose={() => setMenu(null)} onEdit={setEditing} />
-      <FeedSubscriptionEditDialog bufferView={bufferView} failure={editingFailure} groupNames={groupNames} onClose={() => setEditing(null)} subscription={editing} />
+      <FeedSubscriptionEditDialog cloudFetchingView={cloudFetchingView} failure={editingFailure} groupNames={groupNames} onClose={() => setEditing(null)} subscription={editing} />
     </div>
   );
 }

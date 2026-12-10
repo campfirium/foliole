@@ -2,7 +2,7 @@ import type { FeedFetchSettings } from '../../../../lib/core/feed/feedSchedule';
 import type { FeedSubscriptionPatch } from '../../../../lib/core/feed/feedSubscriptions';
 import type { OpmlFeedEntry } from '../../../../lib/core/feed/opml';
 import { NATIVE_COMMANDS } from '../../../../lib/platform/nativeCommands';
-import type { FeedBufferCloudAction, FeedBufferCloudProgressEvent, FeedBufferCloudResponse, FeedBufferSettingsInput, FeedItemListArgs } from '../../../../lib/platform/nativeFeedContract';
+import type { CloudFetchingAction, CloudFetchingProgressEvent, CloudFetchingResponse, CloudFetchingSettingsInput, FeedItemListArgs } from '../../../../lib/platform/nativeFeedContract';
 import { getElectronAPI } from '../electronApi';
 import { getRuntimeInvoke } from '../runtimeInvoke';
 
@@ -47,13 +47,13 @@ function createRuntimeFeedRepository(invoke: Invoke) {
     dismissGaps: (id: string) => invoke(NATIVE_COMMANDS.dismissFeedGaps, { id }),
     loadFetchSettings: () => invoke(NATIVE_COMMANDS.loadFeedFetchSettings),
     saveFetchSettings: (settings: FeedFetchSettings) => invoke(NATIVE_COMMANDS.saveFeedFetchSettings, settings),
-    loadBufferSettings: () => invoke(NATIVE_COMMANDS.loadFeedBufferSettings),
-    saveBufferSettings: (settings: FeedBufferSettingsInput) => invoke(NATIVE_COMMANDS.saveFeedBufferSettings, settings),
-    startBufferCloudDeploy: (action: FeedBufferCloudAction) => invoke(NATIVE_COMMANDS.startFeedBufferCloudDeploy, { action }),
-    respondBufferCloudDeploy: (response: FeedBufferCloudResponse) => invoke(NATIVE_COMMANDS.respondFeedBufferCloudDeploy, response),
-    cancelBufferCloudDeploy: () => invoke(NATIVE_COMMANDS.cancelFeedBufferCloudDeploy),
-    onBufferCloudDeployProgress: (handler: (event: FeedBufferCloudProgressEvent) => void) =>
-      getElectronAPI()?.onFeedBufferDeployProgress?.(handler) ?? (() => undefined),
-    syncBuffer: () => invoke(NATIVE_COMMANDS.syncFeedBuffer)
+    loadCloudFetchingSettings: () => invoke(NATIVE_COMMANDS.loadCloudFetchingSettings),
+    saveCloudFetchingSettings: (settings: CloudFetchingSettingsInput) => invoke(NATIVE_COMMANDS.saveCloudFetchingSettings, settings),
+    startCloudFetchingDeploy: (action: CloudFetchingAction) => invoke(NATIVE_COMMANDS.startCloudFetchingDeploy, { action }),
+    respondCloudFetchingDeploy: (response: CloudFetchingResponse) => invoke(NATIVE_COMMANDS.respondCloudFetchingDeploy, response),
+    cancelCloudFetchingDeploy: () => invoke(NATIVE_COMMANDS.cancelCloudFetchingDeploy),
+    onCloudFetchingDeployProgress: (handler: (event: CloudFetchingProgressEvent) => void) =>
+      getElectronAPI()?.onCloudFetchingDeployProgress?.(handler) ?? (() => undefined),
+    syncCloudFetching: () => invoke(NATIVE_COMMANDS.syncCloudFetching)
   };
 }

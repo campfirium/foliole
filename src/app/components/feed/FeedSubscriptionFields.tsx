@@ -66,7 +66,7 @@ export function FeedSubscriptionFields({ cloudFetching, draft, groupNames, updat
         <AppSwitch checked={draft.autoFullText} data-testid="feed-edit-auto-full-text" onCheckedChange={(autoFullText) => update({ autoFullText })} />
       </FieldRow>
       {cloudFetching ? (
-        <FieldRow description={t('desktop.feed.buffer.allowBufferDescription')} label={t('desktop.feed.buffer.allowBuffer')}>
+        <FieldRow description={t('desktop.feed.cloudFetching.allowCloudFetchingDescription')} label={t('desktop.feed.cloudFetching.allowCloudFetching')}>
           <AppSwitch checked={!draft.localOnly} data-testid="feed-edit-allow-cloud" onCheckedChange={(allow) => update({ localOnly: !allow })} />
         </FieldRow>
       ) : null}

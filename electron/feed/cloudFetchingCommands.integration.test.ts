@@ -7,20 +7,20 @@ import path from 'node:path';
 import type { WebContents } from 'electron';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { FEED_BUFFER_SETTINGS_KEY, FEED_BUFFER_STATE_KEY } from '../../lib/core/feed/feedBufferRules.js';
+import { CLOUD_FETCHING_SETTINGS_KEY, CLOUD_FETCHING_STATE_KEY } from '../../lib/core/feed/cloudFetchingRules.js';
 import { insertFeedSubscription } from '../../lib/core/feed/feedSubscriptions.js';
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
-import type { FeedBufferCloudProgressEvent } from '../../lib/platform/nativeFeedContract.js';
+import type { CloudFetchingProgressEvent } from '../../lib/platform/nativeFeedContract.js';
 import { closeDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { initializeDatabase } from '../database/migrate.js';
 import { loadJsonSetting, saveJsonSetting } from '../database/settingsStore.js';
 import { handleInvokeRequest } from '../ipc/commands.js';
-import { IPC_FEED_BUFFER_DEPLOY_PROGRESS } from '../ipc/contracts.js';
+import { IPC_CLOUD_FETCHING_DEPLOY_PROGRESS } from '../ipc/contracts.js';
 
+import { stopCloudFetchingDeploy } from './cloudFetchingCommands.js';
+import { oauthToken, startCloudflareFixture, testUrl } from './cloudFetchingDeploy.testSupport.js';
+import { loadCloudFetchingSettingsView } from './cloudFetchingRuntime.js';
 import { startOAuthFixture } from './cloudflareOAuth.testSupport.js';
-import { stopFeedBufferCloudDeploy } from './feedBufferCloudCommands.js';
-import { oauthToken, startCloudflareFixture, testUrl } from './feedBufferCloudDeploy.testSupport.js';
-import { loadFeedBufferSettingsView } from './feedBufferRuntime.js';
 import { openFeedDatabase } from './feedRuntime.js';
 
 let root = '';
@@ -50,11 +50,11 @@ vi.mock('../ipc/paths.js', () => ({
 }));
 
 function makeRenderer() {
-  const progress: FeedBufferCloudProgressEvent[] = [];
+  const progress: CloudFetchingProgressEvent[] = [];
   const sender = Object.assign(new EventEmitter(), {
     isDestroyed: () => false,
-    send: (channel: string, event: FeedBufferCloudProgressEvent) => {
-      if (channel === IPC_FEED_BUFFER_DEPLOY_PROGRESS) progress.push(event);
+    send: (channel: string, event: CloudFetchingProgressEvent) => {
+      if (channel === IPC_CLOUD_FETCHING_DEPLOY_PROGRESS) progress.push(event);
     }
   });
   return {
@@ -84,7 +84,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await stopFeedBufferCloudDeploy();
+  await stopCloudFetchingDeploy();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   closeDatabaseConnection();
@@ -103,14 +103,14 @@ it('connects from the native command, resumes only for its requesting window, sa
   }));
   cloud.state.accounts.push({ id: 'other', name: 'Other' });
   const page = makeRenderer();
-  const pending = page.invoke(NATIVE_COMMANDS.startFeedBufferCloudDeploy, { action: 'connect' });
+  const pending = page.invoke(NATIVE_COMMANDS.startCloudFetchingDeploy, { action: 'connect' });
   await authorizeInBrowser();
   await vi.waitFor(() => expect(page.progress.some(({ stage }) => stage === 'needs-account')).toBe(true), { interval: 5 });
   const prompt = page.progress.find((event) => event.stage === 'needs-account')!;
   const response = { kind: 'account', promptId: prompt.promptId, accountId: 'owner' };
-  await expect(makeRenderer().invoke(NATIVE_COMMANDS.respondFeedBufferCloudDeploy, response)).resolves.toBe(false);
-  await expect(page.invoke(NATIVE_COMMANDS.respondFeedBufferCloudDeploy, { ...response, promptId: 'old' })).resolves.toBe(false);
-  await expect(page.invoke(NATIVE_COMMANDS.respondFeedBufferCloudDeploy, response)).resolves.toBe(true);
+  await expect(makeRenderer().invoke(NATIVE_COMMANDS.respondCloudFetchingDeploy, response)).resolves.toBe(false);
+  await expect(page.invoke(NATIVE_COMMANDS.respondCloudFetchingDeploy, { ...response, promptId: 'old' })).resolves.toBe(false);
+  await expect(page.invoke(NATIVE_COMMANDS.respondCloudFetchingDeploy, response)).resolves.toBe(true);
   const result = await pending;
   expect(encrypted.mock.calls).not.toContainEqual([oauthToken]);
   expect(result).toMatchObject({
@@ -120,12 +120,12 @@ it('connects from the native command, resumes only for its requesting window, sa
   expect(oauth.state.revokedTokens).toEqual([oauthToken]);
   expect(encrypted.mock.calls).toEqual([[cloud.state.worker?.token]]);
   expect(await readdir(root)).toContain('feed-buffer-token.bin');
-  const settings = [loadJsonSetting(FEED_BUFFER_SETTINGS_KEY), loadJsonSetting(FEED_BUFFER_STATE_KEY)];
+  const settings = [loadJsonSetting(CLOUD_FETCHING_SETTINGS_KEY), loadJsonSetting(CLOUD_FETCHING_STATE_KEY)];
   expect(JSON.stringify([result, settings, page.progress])).not.toContain(oauthToken);
   closeDatabaseConnection();
-  expect(loadFeedBufferSettingsView()).toMatchObject({ enabled: true, managed: true, url: testUrl, hasToken: true });
+  expect(loadCloudFetchingSettingsView()).toMatchObject({ enabled: true, managed: true, url: testUrl, hasToken: true });
 
-  await expect(page.invoke(NATIVE_COMMANDS.startFeedBufferCloudDeploy, { action: 'disconnect' })).resolves.toMatchObject({
+  await expect(page.invoke(NATIVE_COMMANDS.startCloudFetchingDeploy, { action: 'disconnect' })).resolves.toMatchObject({
     status: 'completed', view: { enabled: false, url: '', hasToken: false }
   });
   expect(await readdir(root)).not.toContain('feed-buffer-token.bin');
@@ -134,14 +134,14 @@ it('connects from the native command, resumes only for its requesting window, sa
 
 it('revokes on a Cloudflare failure and preserves the prior persisted settings', async () => {
   const saved = { enabled: false, url: 'https://manual.example.com' };
-  saveJsonSetting(FEED_BUFFER_SETTINGS_KEY, saved);
+  saveJsonSetting(CLOUD_FETCHING_SETTINGS_KEY, saved);
   cloud.state.scheduleStatus = 503;
   const page = makeRenderer();
-  const pending = page.invoke(NATIVE_COMMANDS.startFeedBufferCloudDeploy, { action: 'connect' });
+  const pending = page.invoke(NATIVE_COMMANDS.startCloudFetchingDeploy, { action: 'connect' });
   await authorizeInBrowser();
   await expect(pending).resolves.toEqual({ status: 'failed', reason: 'unavailable', revocationFailed: false });
   expect(oauth.state.revokedTokens).toEqual([oauthToken]);
-  expect(loadJsonSetting(FEED_BUFFER_SETTINGS_KEY)).toEqual(saved);
+  expect(loadJsonSetting(CLOUD_FETCHING_SETTINGS_KEY)).toEqual(saved);
   expect(encrypted).not.toHaveBeenCalled();
 });
 
@@ -153,20 +153,20 @@ it.each([
   appState.packaged = packaged;
   vi.stubEnv('FOLIOLE_CLOUDFLARE_OAUTH_CLIENT_ID', override);
   const page = makeRenderer();
-  const pending = page.invoke(NATIVE_COMMANDS.startFeedBufferCloudDeploy, { action: 'connect' });
+  const pending = page.invoke(NATIVE_COMMANDS.startCloudFetchingDeploy, { action: 'connect' });
   await vi.waitFor(() => expect(oauth.state.authorization?.searchParams.get('client_id')).toBe(clientId), { interval: 5 });
   const callback = oauth.callback();
-  await expect(makeRenderer().invoke(NATIVE_COMMANDS.cancelFeedBufferCloudDeploy)).resolves.toBe(false);
-  await expect(page.invoke(NATIVE_COMMANDS.cancelFeedBufferCloudDeploy)).resolves.toBe(true);
+  await expect(makeRenderer().invoke(NATIVE_COMMANDS.cancelCloudFetchingDeploy)).resolves.toBe(false);
+  await expect(page.invoke(NATIVE_COMMANDS.cancelCloudFetchingDeploy)).resolves.toBe(true);
   await expect(pending).resolves.toEqual({ status: 'cancelled' });
   await expect(fetch(callback)).rejects.toThrow();
-  expect(loadJsonSetting(FEED_BUFFER_SETTINGS_KEY)).toBeNull();
+  expect(loadJsonSetting(CLOUD_FETCHING_SETTINGS_KEY)).toBeNull();
   expect(oauth.state.exchanges).toBe(0);
 });
 
 it('abandons authorization when the application closes the active library', async () => {
   const page = makeRenderer();
-  const pending = page.invoke(NATIVE_COMMANDS.startFeedBufferCloudDeploy, { action: 'connect' });
+  const pending = page.invoke(NATIVE_COMMANDS.startCloudFetchingDeploy, { action: 'connect' });
   await vi.waitFor(() => expect(oauth.state.authorization).not.toBeNull(), { interval: 5 });
   const callback = oauth.callback();
   closeDatabaseConnection();

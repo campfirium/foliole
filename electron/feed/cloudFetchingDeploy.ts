@@ -1,6 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises';
 
-import { FEED_BUFFER_PROTOCOL, generateFeedBufferToken, parseFeedBufferStatus } from '../../lib/core/feed/feedBufferRules.js';
+import { CLOUD_FETCHING_PROTOCOL, generateCloudFetchingToken, parseCloudFetchingStatus } from '../../lib/core/feed/cloudFetchingRules.js';
 
 import { CloudflareApiError, cloudflareWorkerUrl, createCloudflareApi, type CloudflareAccount } from './cloudflareApi.js';
 import type { FeedFetch } from './feedHttp.js';
@@ -10,18 +10,18 @@ interface Connection {
   token: string;
 }
 
-export type FeedBufferCloudOperation =
+export type CloudFetchingOperation =
   | { kind: 'connect'; current?: Connection }
   | { kind: 'upgrade'; current: Connection }
   | { kind: 'delete'; url: string }
   | { kind: 'disconnect' };
 
-export type FeedBufferCloudProgress = 'authorizing' | 'checking-account' | 'deploying' | 'verifying' | 'deleting';
+export type CloudFetchingProgress = 'authorizing' | 'checking-account' | 'deploying' | 'verifying' | 'deleting';
 type SubdomainIssue = 'subdomain-conflict' | 'workers-terms' | 'invalid-subdomain';
 
 type DeployErrorKind = 'busy' | 'no-accounts' | 'invalid-account' | 'different-account' | 'missing-database' | 'verification';
 
-export class FeedBufferCloudDeployError extends Error {
+export class CloudFetchingDeployError extends Error {
   constructor(readonly kind: DeployErrorKind) {
     super(`Feed cloud deployment: ${kind}`);
   }
@@ -36,22 +36,22 @@ interface CloudDeployDependencies {
   wait?(milliseconds: number, signal: AbortSignal): Promise<unknown>;
 }
 
-export interface FeedBufferCloudSession {
+export interface CloudFetchingSession {
   signal: AbortSignal;
   chooseAccount(accounts: CloudflareAccount[], signal: AbortSignal): Promise<string>;
   chooseSubdomain(prompt: { issue: SubdomainIssue | undefined; previous: string | undefined }, signal: AbortSignal): Promise<string>;
-  progress(stage: FeedBufferCloudProgress): void;
+  progress(stage: CloudFetchingProgress): void;
   commit(connection: Connection | null): Promise<void>;
 }
 
 type AccountResources = ReturnType<ReturnType<typeof createCloudflareApi>['resources']>;
 
-async function selectAccount(accounts: CloudflareAccount[], session: FeedBufferCloudSession) {
+async function selectAccount(accounts: CloudflareAccount[], session: CloudFetchingSession) {
   const [first] = accounts;
-  if (!first) throw new FeedBufferCloudDeployError('no-accounts');
+  if (!first) throw new CloudFetchingDeployError('no-accounts');
   if (accounts.length === 1) return first.id;
   const selected = await session.chooseAccount(accounts, session.signal);
-  if (!accounts.some(({ id }) => selected === id)) throw new FeedBufferCloudDeployError('invalid-account');
+  if (!accounts.some(({ id }) => selected === id)) throw new CloudFetchingDeployError('invalid-account');
   return selected;
 }
 
@@ -59,7 +59,7 @@ function isWorkersTermsError(error: unknown) {
   return error instanceof CloudflareApiError && error.kind === 'workers-terms';
 }
 
-async function createSubdomain(resources: AccountResources, session: FeedBufferCloudSession, issue?: SubdomainIssue) {
+async function createSubdomain(resources: AccountResources, session: CloudFetchingSession, issue?: SubdomainIssue) {
   let previous: string | undefined;
   for (;;) {
     session.signal.throwIfAborted();
@@ -83,7 +83,7 @@ async function createSubdomain(resources: AccountResources, session: FeedBufferC
   }
 }
 
-async function getDeploySubdomain(resources: AccountResources, session: FeedBufferCloudSession) {
+async function getDeploySubdomain(resources: AccountResources, session: CloudFetchingSession) {
   let existing: string | null;
   try {
     existing = await resources.getSubdomain();
@@ -106,18 +106,18 @@ async function verifyWorker(connection: Connection, dependencies: CloudDeployDep
         headers: { accept: 'application/json', authorization: `Bearer ${connection.token}` },
         credentials: 'omit', redirect: 'error', signal: requestSignal
       });
-      if (response.ok && parseFeedBufferStatus(await response.json())?.protocol === FEED_BUFFER_PROTOCOL) return;
+      if (response.ok && parseCloudFetchingStatus(await response.json())?.protocol === CLOUD_FETCHING_PROTOCOL) return;
       await response.body?.cancel().catch(() => undefined);
     } catch {
       signal.throwIfAborted();
     }
   }
-  throw new FeedBufferCloudDeployError('verification');
+  throw new CloudFetchingDeployError('verification');
 }
 
-async function deleteCloudService(resources: AccountResources, url: string, session: FeedBufferCloudSession) {
+async function deleteCloudService(resources: AccountResources, url: string, session: CloudFetchingSession) {
   const subdomain = await resources.getSubdomain();
-  if (!subdomain || cloudflareWorkerUrl(subdomain) !== url) throw new FeedBufferCloudDeployError('different-account');
+  if (!subdomain || cloudflareWorkerUrl(subdomain) !== url) throw new CloudFetchingDeployError('different-account');
   session.progress('deleting');
   const database = await resources.findDatabase();
   await resources.deleteWorker();
@@ -126,24 +126,24 @@ async function deleteCloudService(resources: AccountResources, url: string, sess
 
 async function deployWorker(
   resources: AccountResources,
-  operation: Extract<FeedBufferCloudOperation, { kind: 'connect' | 'upgrade' }>,
+  operation: Extract<CloudFetchingOperation, { kind: 'connect' | 'upgrade' }>,
   dependencies: CloudDeployDependencies,
-  session: FeedBufferCloudSession
+  session: CloudFetchingSession
 ) {
   const subdomain = operation.kind === 'upgrade'
     ? await resources.getSubdomain()
     : await getDeploySubdomain(resources, session);
   const url = subdomain ? cloudflareWorkerUrl(subdomain) : null;
   if (!url || (operation.kind === 'upgrade' && url !== operation.current.url)) {
-    throw new FeedBufferCloudDeployError('different-account');
+    throw new CloudFetchingDeployError('different-account');
   }
-  const token = url === operation.current?.url ? operation.current.token : generateFeedBufferToken();
+  const token = url === operation.current?.url ? operation.current.token : generateCloudFetchingToken();
   const connection = { url, token };
   const source = await dependencies.readWorker();
 
   session.progress('deploying');
   const existingDatabase = await resources.findDatabase();
-  if (!existingDatabase && url === operation.current?.url) throw new FeedBufferCloudDeployError('missing-database');
+  if (!existingDatabase && url === operation.current?.url) throw new CloudFetchingDeployError('missing-database');
   const database = existingDatabase ?? await resources.createDatabase();
   await resources.uploadWorker(source, database, token);
   await resources.enableWorker();
@@ -153,11 +153,11 @@ async function deployWorker(
   return connection;
 }
 
-export function createFeedBufferCloudDeploy(dependencies: CloudDeployDependencies) {
+export function createCloudFetchingDeploy(dependencies: CloudDeployDependencies) {
   let running = false;
 
-  return async function run(operation: FeedBufferCloudOperation, session: FeedBufferCloudSession) {
-    if (running) throw new FeedBufferCloudDeployError('busy');
+  return async function run(operation: CloudFetchingOperation, session: CloudFetchingSession) {
+    if (running) throw new CloudFetchingDeployError('busy');
     running = true;
     let token: string | undefined;
     try {

@@ -1,34 +1,34 @@
 import type { FeedFailureKind } from '../../../../lib/core/feed/feedFailure';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
-import type { FeedBufferSettingsView } from '../../../../lib/platform/nativeFeedContract';
+import type { CloudFetchingSettingsView } from '../../../../lib/platform/nativeFeedContract';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
 import { errorMessage } from './feedArticleActions';
 import { formatFeedDate } from './FeedArticleReader';
 import { FeedGapNote } from './FeedGapNote';
-import { feedBufferCannotFetch, feedSubscriptionStatus } from './feedManagementModel';
+import { cloudFetchingCannotFetch, feedSubscriptionStatus } from './feedManagementModel';
 import { patchSubscription } from './feedSubscriptionActions';
 
 /** The buffer keeps failing on a feed this computer fetches fine, with the one-click way to keep it here. */
-function FeedBufferCannotFetchNote({ subscription }: { subscription: FeedSubscription }) {
+function CloudFetchingCannotFetchNote({ subscription }: { subscription: FeedSubscription }) {
   const { t } = useLocalization();
   const keepHere = () => patchSubscription(subscription.id, { localOnly: true })
     .catch((error: unknown) => showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) })));
   return (
     <span className="block text-destructive" data-feed-status="buffer-cannot-fetch">
-      {t('desktop.feed.buffer.cannotFetch')}
+      {t('desktop.feed.cloudFetching.cannotFetch')}
       {' '}
       <button className="underline underline-offset-2 hover:text-foreground" onClick={() => void keepHere()} type="button">
-        {t('desktop.feed.buffer.cannotFetchAction')}
+        {t('desktop.feed.cloudFetching.cannotFetchAction')}
       </button>
     </span>
   );
 }
 
 /** How the last fetch went, with the notes only some subscriptions carry: cloud fetching limits, paused full text and gaps. */
-export function FeedSubscriptionNotes({ bufferView, failure = null, subscription }: {
-  bufferView: FeedBufferSettingsView | null;
+export function FeedSubscriptionNotes({ cloudFetchingView, failure = null, subscription }: {
+  cloudFetchingView: CloudFetchingSettingsView | null;
   failure?: FeedFailureKind | null;
   subscription: FeedSubscription;
 }) {
@@ -48,10 +48,10 @@ export function FeedSubscriptionNotes({ bufferView, failure = null, subscription
           {lastSuccess ? t('desktop.feed.manage.fetchOk', { date: lastSuccess }) : t('desktop.feed.neverFetched')}
         </span>
       )}
-      {bufferView?.enabled === true && subscription.localOnly ? (
-        <span className="block" data-feed-status="local-only">{t('desktop.feed.buffer.localOnlyStatus')}</span>
+      {cloudFetchingView?.enabled === true && subscription.localOnly ? (
+        <span className="block" data-feed-status="local-only">{t('desktop.feed.cloudFetching.localOnlyStatus')}</span>
       ) : null}
-      {feedBufferCannotFetch(subscription, bufferView) ? <FeedBufferCannotFetchNote subscription={subscription} /> : null}
+      {cloudFetchingCannotFetch(subscription, cloudFetchingView) ? <CloudFetchingCannotFetchNote subscription={subscription} /> : null}
       {subscription.autoFullTextPaused ? (
         <span className="block text-destructive" data-feed-status="full-text-paused">{t('desktop.feed.fullText.paused')}</span>
       ) : null}

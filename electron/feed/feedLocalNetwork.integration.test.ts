@@ -6,7 +6,7 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, expect, it } from 'vitest';
 
-import { isFeedUrlLocalOnlyByDefault } from '../../lib/core/feed/feedBufferRules.js';
+import { isFeedUrlLocalOnlyByDefault } from '../../lib/core/feed/cloudFetchingRules.js';
 import { type FeedHandoffPayload, processFeedHandoffs, readFeedHandoff } from '../../lib/core/feed/feedHandoff.js';
 import { FEED_FETCH_SETTINGS_KEY } from '../../lib/core/feed/feedSchedule.js';
 import { ensureFeedSidecar, FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/feedSidecarSchema.js';

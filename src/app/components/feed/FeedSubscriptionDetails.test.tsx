@@ -8,7 +8,7 @@ const repository = vi.hoisted(() => ({
   countItems: vi.fn(async () => ({})),
   listRemoteSources: vi.fn(async () => []),
   listSubscriptions: vi.fn(),
-  loadBufferSettings: vi.fn(),
+  loadCloudFetchingSettings: vi.fn(),
   loadFetchSettings: vi.fn(async () => ({ allowPrivateNetwork: false, intervalMinutes: 30, refreshOnLaunch: true })),
   refreshSources: vi.fn(async () => [{ error: null, inserted: 0, sourceId: 'a' }]),
   removeSubscription: vi.fn(async () => undefined),
@@ -39,7 +39,7 @@ function buffer(enabled: boolean) {
 beforeEach(() => {
   vi.clearAllMocks();
   prompts.requestAppConfirmation.mockResolvedValue(true);
-  repository.loadBufferSettings.mockResolvedValue(buffer(false));
+  repository.loadCloudFetchingSettings.mockResolvedValue(buffer(false));
   repository.listSubscriptions.mockResolvedValue([subscription({}), subscription({ feedUrl: 'https://b.example/feed', groupName: null, id: 'b', title: 'Beta' })]);
 });
 
@@ -85,12 +85,12 @@ it('refreshes or unsubscribes a subscription directly from the row hover actions
 it('hides the cloud switch while cloud fetching is off and shows it bound to allowing when on', async () => {
   const first = renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
   await screen.findByText('Alpha');
-  await waitFor(() => expect(repository.loadBufferSettings).toHaveBeenCalled());
+  await waitFor(() => expect(repository.loadCloudFetchingSettings).toHaveBeenCalled());
   fireEvent.click(document.querySelector('[data-feed-row-open="a"]')!);
   expect(screen.queryByTestId('feed-edit-allow-cloud')).toBeNull();
   first.unmount();
 
-  repository.loadBufferSettings.mockResolvedValue(buffer(true));
+  repository.loadCloudFetchingSettings.mockResolvedValue(buffer(true));
   renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
   await screen.findByText('Alpha');
   fireEvent.click(document.querySelector('[data-feed-row-open="a"]')!);

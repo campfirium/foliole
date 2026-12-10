@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import { oauthToken } from './feedBufferCloudDeploy.testSupport.js';
+import { oauthToken } from './cloudFetchingDeploy.testSupport.js';
 import type { FeedFetch } from './feedHttp.js';
 
 export const fixtureScopes = 'account-settings.read workers-scripts.write d1.write';

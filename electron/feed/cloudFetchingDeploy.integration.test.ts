@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { createFeedBufferCloudDeploy, type FeedBufferCloudSession } from './feedBufferCloudDeploy.js';
-import { oauthToken, startCloudflareFixture, testUrl } from './feedBufferCloudDeploy.testSupport.js';
+import { createCloudFetchingDeploy, type CloudFetchingSession } from './cloudFetchingDeploy.js';
+import { oauthToken, startCloudflareFixture, testUrl } from './cloudFetchingDeploy.testSupport.js';
 
 let cloud: Awaited<ReturnType<typeof startCloudflareFixture>>;
 
@@ -14,10 +14,10 @@ function openSession(initial: { url: string; token: string } | null = null) {
   const controller = new AbortController();
   const session = {
     signal: controller.signal,
-    chooseAccount: vi.fn<FeedBufferCloudSession['chooseAccount']>(),
-    chooseSubdomain: vi.fn<FeedBufferCloudSession['chooseSubdomain']>(),
-    progress: vi.fn<FeedBufferCloudSession['progress']>(),
-    commit: vi.fn<FeedBufferCloudSession['commit']>(async (next) => { connection = next; })
+    chooseAccount: vi.fn<CloudFetchingSession['chooseAccount']>(),
+    chooseSubdomain: vi.fn<CloudFetchingSession['chooseSubdomain']>(),
+    progress: vi.fn<CloudFetchingSession['progress']>(),
+    commit: vi.fn<CloudFetchingSession['commit']>(async (next) => { connection = next; })
   };
   const dependencies = {
     authorize: vi.fn(async () => oauthToken),
@@ -28,7 +28,7 @@ function openSession(initial: { url: string; token: string } | null = null) {
     fetch: cloud.request
   };
   return {
-    run: createFeedBufferCloudDeploy(dependencies), session, dependencies,
+    run: createCloudFetchingDeploy(dependencies), session, dependencies,
     cancel: () => controller.abort(), current: () => connection
   };
 }

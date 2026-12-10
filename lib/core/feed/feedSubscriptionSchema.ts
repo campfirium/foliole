@@ -1,7 +1,7 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 import { addColumnIfMissing } from '../database/numberedMigrationHelpers.js';
 
-import { isFeedUrlLocalOnlyByDefault } from './feedBufferRules.js';
+import { isFeedUrlLocalOnlyByDefault } from './cloudFetchingRules.js';
 import { FEED_FETCH_SETTINGS_KEY, normalizeFeedFetchSettings } from './feedSchedule.js';
 
 /**

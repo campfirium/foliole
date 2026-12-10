@@ -93,7 +93,7 @@ export function feedGapAdviceSources(subscriptions: FeedSubscription[]) {
 }
 
 /** The buffer's state as the management page reads it. */
-export interface FeedBufferHealth {
+export interface CloudFetchingHealth {
   backlog: boolean;
   cloudFailingSourceIds: string[];
   enabled: boolean;
@@ -102,7 +102,7 @@ export interface FeedBufferHealth {
 }
 
 /** Warnings shown under the buffer's last collection, most urgent first; none while it is off. */
-export function feedBufferNotices(view: FeedBufferHealth) {
+export function cloudFetchingNotices(view: CloudFetchingHealth) {
   if (!view.enabled) return [];
   const notices: ('backlog' | 'stalled' | 'storageFull')[] = [];
   if (view.stalled) notices.push('stalled');
@@ -115,7 +115,7 @@ export function feedBufferNotices(view: FeedBufferHealth) {
  * The buffer keeps failing to fetch this feed while this computer fetches it
  * fine, so the site most likely turns Cloudflare away: offer to keep it here.
  */
-export function feedBufferCannotFetch(subscription: FeedSubscription, view: FeedBufferHealth | null) {
+export function cloudFetchingCannotFetch(subscription: FeedSubscription, view: CloudFetchingHealth | null) {
   if (!view?.enabled || subscription.localOnly) return false;
   if (subscription.lastError !== null || subscription.lastSuccessAt === null) return false;
   return view.cloudFailingSourceIds.includes(subscription.id);

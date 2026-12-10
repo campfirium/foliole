@@ -9,18 +9,18 @@ import { gzipSync } from 'node:zlib';
 import { afterEach, beforeEach } from 'vitest';
 
 import type { DatabaseMigrationTarget } from '../../lib/core/database/migrationTypes.js';
-import { emptyFeedBufferState, type FeedBufferState, normalizeFeedBufferState } from '../../lib/core/feed/feedBufferRules.js';
+import { emptyCloudFetchingState, type CloudFetchingState, normalizeCloudFetchingState } from '../../lib/core/feed/cloudFetchingRules.js';
 import { ensureFeedSidecar, FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/feedSidecarSchema.js';
 import { listFeedItems } from '../../lib/core/feed/feedStore.js';
 import { insertFeedSubscription } from '../../lib/core/feed/feedSubscriptions.js';
 import { processFeedResponse } from '../../lib/core/feed/processFeedResponse.js';
 
-import type { FeedBufferDeps } from './feedBufferSync.js';
+import type { CloudFetchingDeps } from './cloudFetchingSync.js';
 import type { FeedFetcherDeps } from './feedFetcher.js';
 import { createFeedTestMainDatabase, setFeedTestAllowPrivateNetwork } from './feedTestDatabase.testSupport.js';
 
 /**
- * A stand-in for the Feed buffer Worker and one feed origin on a local HTTP
+ * A stand-in for the Cloud Fetching Worker and one feed origin on a local HTTP
  * server, with a fresh library per test. Tests read and steer it through `buffer`.
  */
 const require = createRequire(import.meta.url);
@@ -30,7 +30,7 @@ const NOW = Date.parse('2026-12-08T00:00:00.000Z');
 
 interface StoredEntry { body: string; contentType: string; kind: string; seq: number; sourceId: string }
 
-function freshBuffer() {
+function freshCloudFetchingFixture() {
   return {
     acked: 0,
     base: '',
@@ -49,7 +49,7 @@ function freshBuffer() {
     requestLog: [] as string[],
     root: '',
     sqlite: null as unknown as import('better-sqlite3').Database,
-    state: emptyFeedBufferState('') as FeedBufferState,
+    state: emptyCloudFetchingState('') as CloudFetchingState,
     /** What `/v1/status` reports. */
     status: { lastRunAt: '2026-12-07T23:55:00.000Z' as string | null, sourceFailures: [] as { failures: number; id: string }[], storageFull: false },
     /** Posts stored here when each acknowledgement arrived. */
@@ -58,7 +58,7 @@ function freshBuffer() {
   };
 }
 
-export const buffer = freshBuffer();
+export const buffer = freshCloudFetchingFixture();
 let server: http.Server;
 
 function rssDocument(indexes: number[]) {
@@ -79,7 +79,7 @@ function respond(response: http.ServerResponse, status: number, body: unknown) {
   response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
 }
 
-function handleBuffer(request: http.IncomingMessage, response: http.ServerResponse, body: string) {
+function handleCloudFetchingRequest(request: http.IncomingMessage, response: http.ServerResponse, body: string) {
   if (request.headers.authorization !== `Bearer ${WORKER_TOKEN}`) return respond(response, 401, { error: 'unauthorized' });
   const url = new URL(request.url ?? '/', buffer.base);
   const edge = buffer.edge.get(url.pathname);
@@ -118,11 +118,11 @@ function handleBuffer(request: http.IncomingMessage, response: http.ServerRespon
 
 const withDatabase = async <T>(run: (db: DatabaseMigrationTarget) => T) => run(buffer.sqlite);
 
-export function deps(token = WORKER_TOKEN): FeedBufferDeps {
+export function deps(token = WORKER_TOKEN): CloudFetchingDeps {
   return {
     connection: async () => ({ token, url: `${buffer.base}/buffer` }),
     fetch: (url, init) => fetch(url, init),
-    loadState: (url) => normalizeFeedBufferState(buffer.state, url),
+    loadState: (url) => normalizeCloudFetchingState(buffer.state, url),
     now: () => NOW,
     onCollected: (sourceId, itemIds) => { buffer.collected.push([sourceId, itemIds]); },
     onUnreadableEntry: ({ kind, seq, sourceId }) => { buffer.unreadable.push({ kind, seq, sourceId }); },
@@ -156,9 +156,9 @@ export function titles(sourceId: string) {
   return listFeedItems(buffer.sqlite, { filter: 'all', limit: 500, sourceId }).map((item) => item.title).sort();
 }
 
-export function useFeedBufferHarness() {
+export function useCloudFetchingHarness() {
   beforeEach(async () => {
-    Object.assign(buffer, freshBuffer());
+    Object.assign(buffer, freshCloudFetchingFixture());
     buffer.root = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-cloud-fetching-sync-'));
     buffer.sqlite = new BetterSqlite3(path.join(buffer.root, 'foliole.db'));
     createFeedTestMainDatabase(buffer.sqlite);
@@ -173,7 +173,7 @@ export function useFeedBufferHarness() {
           return;
         }
         request.url = (request.url ?? '').replace(/^\/buffer/, '');
-        handleBuffer(request, response, body);
+        handleCloudFetchingRequest(request, response, body);
       });
     });
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));

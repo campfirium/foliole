@@ -1,4 +1,4 @@
-import type { FeedBufferErrorKind } from '../core/feed/feedBufferRules.js';
+import type { CloudFetchingErrorKind } from '../core/feed/cloudFetchingRules.js';
 import type { FeedLibrarySaveResult } from '../core/feed/feedLibrarySave.js';
 import type { FeedRemoteSource } from '../core/feed/feedRemoteSources.js';
 import type { FeedFetchSettings } from '../core/feed/feedSchedule.js';
@@ -47,23 +47,23 @@ export interface FeedImportSummary {
 }
 
 /** The cloud buffer as the management page sees it; the token stays in the main process. */
-export type FeedBufferCloudAction = 'connect' | 'upgrade' | 'disconnect' | 'delete';
+export type CloudFetchingAction = 'connect' | 'upgrade' | 'disconnect' | 'delete';
 
-export type FeedBufferCloudResponse = { promptId: string } & (
+export type CloudFetchingResponse = { promptId: string } & (
   { kind: 'account'; accountId: string } | { kind: 'subdomain'; subdomain: string }
 );
 
-export type FeedBufferCloudProgressEvent =
+export type CloudFetchingProgressEvent =
   | { stage: 'authorizing' | 'checking-account' | 'deploying' | 'verifying' | 'deleting' | 'collecting' }
   | { stage: 'needs-account'; promptId: string; accounts: { id: string; name: string }[] }
   | { stage: 'needs-subdomain'; promptId: string; issue?: 'subdomain-conflict' | 'workers-terms' | 'invalid-subdomain'; previous?: string };
 
-export type FeedBufferCloudResult =
-  | { status: 'completed'; view: FeedBufferSettingsView; revocationFailed: boolean }
+export type CloudFetchingResult =
+  | { status: 'completed'; view: CloudFetchingSettingsView; revocationFailed: boolean }
   | { status: 'cancelled' }
   | { status: 'failed'; reason: string; revocationFailed: boolean };
 
-export interface FeedBufferSettingsView {
+export interface CloudFetchingSettingsView {
   managed?: boolean;
   /** The last collection stopped with posts still waiting in the buffer; the next round goes on collecting. */
   backlog: boolean;
@@ -72,7 +72,7 @@ export interface FeedBufferSettingsView {
   enabled: boolean;
   hasToken: boolean;
   lastError: string | null;
-  lastErrorKind: FeedBufferErrorKind | null;
+  lastErrorKind: CloudFetchingErrorKind | null;
   lastReceived: number;
   /** The buffer's own last scheduled run, as of the last time this computer asked. */
   lastRunAt: string | null;
@@ -85,21 +85,21 @@ export interface FeedBufferSettingsView {
 }
 
 /** Saving with the buffer on checks it answers first; a failed check saves nothing. */
-export interface FeedBufferSaveResult {
-  failure: { kind: FeedBufferErrorKind; message: string } | null;
-  view: FeedBufferSettingsView;
+export interface CloudFetchingSaveResult {
+  failure: { kind: CloudFetchingErrorKind; message: string } | null;
+  view: CloudFetchingSettingsView;
 }
 
 /** `token` replaces the stored one when given and not empty. */
-export interface FeedBufferSettingsInput {
+export interface CloudFetchingSettingsInput {
   enabled: boolean;
   token?: string;
   url: string;
 }
 
-export interface FeedBufferSyncSummary {
+export interface CloudFetchingSyncSummary {
   error: string | null;
-  errorKind: FeedBufferErrorKind | null;
+  errorKind: CloudFetchingErrorKind | null;
   inserted: number;
   received: number;
   status: 'disabled' | 'failed' | 'synced';
@@ -151,11 +151,11 @@ export interface NativeFeedCommandMap {
   [NATIVE_COMMANDS.dismissFeedGaps]: { args: { id: string }; result: null };
   [NATIVE_COMMANDS.loadFeedFetchSettings]: { args: undefined; result: FeedFetchSettings };
   [NATIVE_COMMANDS.saveFeedFetchSettings]: { args: FeedFetchSettings; result: FeedFetchSettings };
-  [NATIVE_COMMANDS.loadFeedBufferSettings]: { args: undefined; result: FeedBufferSettingsView };
-  [NATIVE_COMMANDS.saveFeedBufferSettings]: { args: FeedBufferSettingsInput; result: FeedBufferSaveResult };
+  [NATIVE_COMMANDS.loadCloudFetchingSettings]: { args: undefined; result: CloudFetchingSettingsView };
+  [NATIVE_COMMANDS.saveCloudFetchingSettings]: { args: CloudFetchingSettingsInput; result: CloudFetchingSaveResult };
   /** Sends the subscription list and collects what the cloud buffer stored. */
-  [NATIVE_COMMANDS.startFeedBufferCloudDeploy]: { args: { action: FeedBufferCloudAction }; result: FeedBufferCloudResult };
-  [NATIVE_COMMANDS.respondFeedBufferCloudDeploy]: { args: FeedBufferCloudResponse; result: boolean };
-  [NATIVE_COMMANDS.cancelFeedBufferCloudDeploy]: { args: undefined; result: boolean };
-  [NATIVE_COMMANDS.syncFeedBuffer]: { args: undefined; result: FeedBufferSyncSummary };
+  [NATIVE_COMMANDS.startCloudFetchingDeploy]: { args: { action: CloudFetchingAction }; result: CloudFetchingResult };
+  [NATIVE_COMMANDS.respondCloudFetchingDeploy]: { args: CloudFetchingResponse; result: boolean };
+  [NATIVE_COMMANDS.cancelCloudFetchingDeploy]: { args: undefined; result: boolean };
+  [NATIVE_COMMANDS.syncCloudFetching]: { args: undefined; result: CloudFetchingSyncSummary };
 }

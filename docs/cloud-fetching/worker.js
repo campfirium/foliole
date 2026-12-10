@@ -316,7 +316,7 @@ function scheduleStatement(db, source, { error = null, etag, failures = 0, inter
  * were stored. Every outcome, failures included, schedules its next fetch.
  */
 async function fetchSource(db, source, now, budget) {
-  const headers = { accept: 'application/rss+xml, application/atom+xml, application/feed+json, application/json, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.5', 'user-agent': 'FolioleFeedBuffer/2' };
+  const headers = { accept: 'application/rss+xml, application/atom+xml, application/feed+json, application/json, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.5', 'user-agent': 'FolioleCloudFetching/2' };
   if (source.etag) headers['if-none-match'] = source.etag;
   if (source.last_modified) headers['if-modified-since'] = source.last_modified;
   const previous = source.interval_ms ?? null;
@@ -390,7 +390,7 @@ async function fetchSource(db, source, now, budget) {
  * ("fetch now") does not wait for sources to be due. Near the database size
  * limit it stores nothing new until the computer has collected.
  */
-export async function runBuffer(env, now = Date.now(), { everySource = false } = {}) {
+export async function runCloudFetching(env, now = Date.now(), { everySource = false } = {}) {
   const db = env.DB;
   // Two queries stay reserved for recording the run.
   const budget = { queries: QUERIES_PER_RUN - 2, subrequests: SUBREQUESTS_PER_RUN };
@@ -417,7 +417,7 @@ export async function runBuffer(env, now = Date.now(), { everySource = false } =
  * post still in the feed is not stored again; after a year the key goes too,
  * and so does a post the computer never collected.
  */
-export async function cleanupBuffer(env, now = Date.now()) {
+export async function cleanupCloudFetching(env, now = Date.now()) {
   await ensureSchema(env.DB);
   const result = await env.DB.prepare('DELETE FROM entries WHERE fetched_at < ?')
     .bind(new Date(now - KEEP_DAYS * 24 * 60 * MINUTE).toISOString()).run();
@@ -556,10 +556,10 @@ export default {
     if (url.pathname === '/v1/subscriptions' && request.method === 'PUT') return putSubscriptions(request, env.DB);
     if (url.pathname === '/v1/entries' && request.method === 'GET') return getEntries(url, env.DB);
     if (url.pathname === '/v1/ack' && request.method === 'POST') return acknowledge(request, env.DB);
-    if (url.pathname === '/v1/run' && request.method === 'POST') return json(await runBuffer(env, Date.now(), { everySource: true }));
+    if (url.pathname === '/v1/run' && request.method === 'POST') return json(await runCloudFetching(env, Date.now(), { everySource: true }));
     return json({ error: 'not_found' }, 404);
   },
   async scheduled(controller, env, context) {
-    context.waitUntil(controller.cron === CLEANUP_CRON ? cleanupBuffer(env) : runBuffer(env));
+    context.waitUntil(controller.cron === CLEANUP_CRON ? cleanupCloudFetching(env) : runCloudFetching(env));
   }
 };

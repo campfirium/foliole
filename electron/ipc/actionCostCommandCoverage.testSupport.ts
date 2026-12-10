@@ -75,8 +75,8 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     listFeedSubscriptions listFeedItems getFeedItem addFeedSubscription refreshFeedSubscriptions
     countFeedItemsBySource countUnreadFeedItems setFeedItemState saveFeedItemProgress markFeedItemsRead saveFeedItemToLibrary importFeedSubscriptions
     updateFeedSubscription removeFeedSubscription dismissFeedGaps loadFeedFetchSettings saveFeedFetchSettings
-    listFeedRemoteSources requestFeedHandoff fetchFeedItemFullText loadFeedBufferSettings saveFeedBufferSettings syncFeedBuffer
-    startFeedBufferCloudDeploy respondFeedBufferCloudDeploy cancelFeedBufferCloudDeploy
+    listFeedRemoteSources requestFeedHandoff fetchFeedItemFullText loadCloudFetchingSettings saveCloudFetchingSettings syncCloudFetching
+    startCloudFetchingDeploy respondCloudFetchingDeploy cancelCloudFetchingDeploy
   `),
   /** Publishing or exporting chosen material to a file or outside service. */
   publishAndExport: names(`

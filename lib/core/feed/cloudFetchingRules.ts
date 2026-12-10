@@ -32,11 +32,12 @@ export function isFeedUrlLocalOnlyByDefault(feedUrl: string) {
 }
 
 /** Fetcher-local settings keys (main library `settings`, never synced). */
-export const FEED_BUFFER_SETTINGS_KEY = 'feed_buffer_settings';
-export const FEED_BUFFER_STATE_KEY = 'feed_buffer_state';
+// These keys address saved Cloud Fetching settings and state.
+export const CLOUD_FETCHING_SETTINGS_KEY = 'feed_buffer_settings';
+export const CLOUD_FETCHING_STATE_KEY = 'feed_buffer_state';
 
 /** The cloud buffer this computer collects from. The token is kept in system secure storage, not here. */
-export interface FeedBufferSettings {
+export interface CloudFetchingSettings {
   managed?: boolean;
   enabled: boolean;
   url: string;
@@ -53,32 +54,32 @@ export interface FeedBufferSettings {
  * - `outdated`: the Worker speaks an older protocol than this Foliole; it has to be deployed again.
  * - `other`: anything else; the message says what.
  */
-export type FeedBufferErrorKind = 'edge' | 'missing' | 'other' | 'outdated' | 'refused' | 'unexpected' | 'unreachable';
+export type CloudFetchingErrorKind = 'edge' | 'missing' | 'other' | 'outdated' | 'refused' | 'unexpected' | 'unreachable';
 
-const ERROR_KINDS: FeedBufferErrorKind[] = ['edge', 'missing', 'other', 'outdated', 'refused', 'unexpected', 'unreachable'];
+const ERROR_KINDS: CloudFetchingErrorKind[] = ['edge', 'missing', 'other', 'outdated', 'refused', 'unexpected', 'unreachable'];
 
 /**
  * The Worker protocol this Foliole speaks (`PROTOCOL_VERSION` in docs/cloud-fetching/worker.js).
  * A deployed copy does not update itself, so an older one is reported as `outdated`.
  */
-export const FEED_BUFFER_PROTOCOL = 2;
+export const CLOUD_FETCHING_PROTOCOL = 2;
 
 /** Consecutive cloud failures after which a feed counts as one the buffer cannot fetch. */
-export const FEED_BUFFER_SOURCE_FAILURE_LIMIT = 3;
+export const CLOUD_FETCHING_SOURCE_FAILURE_LIMIT = 3;
 /** The buffer runs every 5 minutes; no run for this long means it stopped. */
-export const FEED_BUFFER_STALL_MS = 2 * 60 * 60 * 1000;
+export const CLOUD_FETCHING_STALL_MS = 2 * 60 * 60 * 1000;
 
 /** Where collecting stands; tied to the buffer address it was made with. */
-export interface FeedBufferState {
+export interface CloudFetchingState {
   /** The last collection stopped with more waiting in the buffer. */
   backlog: boolean;
-  /** Subscriptions the buffer failed to fetch at least FEED_BUFFER_SOURCE_FAILURE_LIMIT times in a row, as of the last status. */
+  /** Subscriptions the buffer failed to fetch at least CLOUD_FETCHING_SOURCE_FAILURE_LIMIT times in a row, as of the last status. */
   cloudFailingSourceIds: string[];
   cursor: number;
   /** Subscriptions that got posts during an unfinished backlog; their automatic full text waits until it is all in. */
   fullTextSourceIds: string[];
   lastError: string | null;
-  lastErrorKind: FeedBufferErrorKind | null;
+  lastErrorKind: CloudFetchingErrorKind | null;
   lastReceived: number;
   /** When the buffer last ran on its own schedule, as its status said; null before its first run. */
   lastRunAt: string | null;
@@ -92,7 +93,7 @@ export interface FeedBufferState {
   url: string;
 }
 
-export function normalizeFeedBufferSettings(raw: unknown): FeedBufferSettings {
+export function normalizeCloudFetchingSettings(raw: unknown): CloudFetchingSettings {
   const value = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
   return {
     enabled: value.enabled === true,
@@ -101,7 +102,7 @@ export function normalizeFeedBufferSettings(raw: unknown): FeedBufferSettings {
   };
 }
 
-export function emptyFeedBufferState(url: string): FeedBufferState {
+export function emptyCloudFetchingState(url: string): CloudFetchingState {
   return {
     backlog: false, cloudFailingSourceIds: [], cursor: 0, fullTextSourceIds: [], lastError: null, lastErrorKind: null,
     lastReceived: 0, lastRunAt: null, lastSyncAt: null, pendingAckSeq: 0, pushedFingerprint: null, pushedVersion: 0,
@@ -109,10 +110,10 @@ export function emptyFeedBufferState(url: string): FeedBufferState {
   };
 }
 
-export function normalizeFeedBufferState(raw: unknown, url: string): FeedBufferState {
+export function normalizeCloudFetchingState(raw: unknown, url: string): CloudFetchingState {
   const value = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
   // Another buffer address starts over: its cursor and list version mean nothing here.
-  if (value.url !== url) return emptyFeedBufferState(url);
+  if (value.url !== url) return emptyCloudFetchingState(url);
   const count = (field: unknown) => typeof field === 'number' && Number.isSafeInteger(field) && field >= 0 ? field : 0;
   const text = (field: unknown) => typeof field === 'string' ? field : null;
   const ids = (field: unknown) => Array.isArray(field) ? field.filter((id): id is string => typeof id === 'string') : [];
@@ -127,14 +128,14 @@ export function normalizeFeedBufferState(raw: unknown, url: string): FeedBufferS
 }
 
 /** What the buffer's `/v1/status` says about its own health. */
-export interface FeedBufferStatus {
+export interface CloudFetchingStatus {
   cloudFailingSourceIds: string[];
   lastRunAt: string | null;
   storageFull: boolean;
 }
 
 /** Reads `/v1/status` with the protocol the Worker speaks; null when the answer is not the Worker's. */
-export function parseFeedBufferStatus(payload: unknown): (FeedBufferStatus & { protocol: number }) | null {
+export function parseCloudFetchingStatus(payload: unknown): (CloudFetchingStatus & { protocol: number }) | null {
   if (!payload || typeof payload !== 'object') return null;
   const value = payload as Record<string, unknown>;
   if (typeof value.protocol !== 'number') return null;
@@ -142,7 +143,7 @@ export function parseFeedBufferStatus(payload: unknown): (FeedBufferStatus & { p
   const cloudFailingSourceIds = failures
     .filter((row): row is { failures: number; id: string } => !!row && typeof row === 'object'
       && typeof (row as { id?: unknown }).id === 'string' && typeof (row as { failures?: unknown }).failures === 'number')
-    .filter((row) => row.failures >= FEED_BUFFER_SOURCE_FAILURE_LIMIT)
+    .filter((row) => row.failures >= CLOUD_FETCHING_SOURCE_FAILURE_LIMIT)
     .map((row) => row.id)
     .sort();
   return {
@@ -157,17 +158,17 @@ export function parseFeedBufferStatus(payload: unknown): (FeedBufferStatus & { p
  * The buffer stopped running: its last scheduled run is over two hours old.
  * One that has not run yet (just set up) does not count.
  */
-export function isFeedBufferStalled(lastRunAt: string | null, now: number) {
+export function isCloudFetchingStalled(lastRunAt: string | null, now: number) {
   if (!lastRunAt) return false;
   const ranAt = Date.parse(lastRunAt);
-  return Number.isFinite(ranAt) && now - ranAt > FEED_BUFFER_STALL_MS;
+  return Number.isFinite(ranAt) && now - ranAt > CLOUD_FETCHING_STALL_MS;
 }
 
 /**
  * Checks a buffer address: https, or http only to this computer (a local
  * `wrangler dev`), since the token travels with every request.
  */
-export function assertFeedBufferUrl(value: string) {
+export function assertCloudFetchingUrl(value: string) {
   let url: URL;
   try {
     url = new URL(value);
@@ -182,20 +183,20 @@ export function assertFeedBufferUrl(value: string) {
 }
 
 /** The subscriptions the buffer fetches: every one not kept on this computer only. */
-export function feedBufferSubscriptionList(subscriptions: { feedUrl: string; id: string; localOnly: boolean }[]) {
+export function cloudFetchingSubscriptionList(subscriptions: { feedUrl: string; id: string; localOnly: boolean }[]) {
   return subscriptions.filter((subscription) => !subscription.localOnly)
     .map((subscription) => ({ id: subscription.id, url: subscription.feedUrl }))
     .sort((left, right) => left.id.localeCompare(right.id));
 }
 
 /** The deploy guide, with what it needs, what it costs and the terminal route. */
-export const FEED_BUFFER_GUIDE_URL = 'https://github.com/campfirium/foliole/blob/dev/docs/cloud-fetching/README.md';
+export const CLOUD_FETCHING_GUIDE_URL = 'https://github.com/campfirium/foliole/blob/dev/docs/cloud-fetching/README.md';
 
 /**
  * A token for a new Worker: 24 random bytes as 48 hex characters, so it
  * pastes cleanly into Cloudflare's secret field and clears the 16-character minimum.
  */
-export function generateFeedBufferToken(fill: (bytes: Uint8Array<ArrayBuffer>) => void = (bytes) => { crypto.getRandomValues(bytes); }) {
+export function generateCloudFetchingToken(fill: (bytes: Uint8Array<ArrayBuffer>) => void = (bytes) => { crypto.getRandomValues(bytes); }) {
   const bytes = new Uint8Array(24);
   fill(bytes);
   return [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');

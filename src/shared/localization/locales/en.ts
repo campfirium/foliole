@@ -4,11 +4,11 @@ import { EN_COMPANION_SYNC_TRANSLATIONS } from './enCompanionSync';
 import { EN_DESKTOP_TRANSLATIONS } from './enDesktop';
 import { EN_DESKTOP_ACTION_HELP_TRANSLATIONS } from './enDesktopActionHelp';
 import { EN_DESKTOP_AIDE_TRANSLATIONS } from './enDesktopAide';
+import { EN_DESKTOP_CLOUD_FETCHING_TRANSLATIONS } from './enDesktopCloudFetching';
 import { EN_DESKTOP_COMMAND_TRANSLATIONS } from './enDesktopCommands';
 import { EN_DESKTOP_DISCOURSE_TRANSLATIONS } from './enDesktopDiscourse';
 import { EN_DESKTOP_EXTERNAL_LIBRARY_TRANSLATIONS } from './enDesktopExternalLibrary';
 import { EN_DESKTOP_FEED_TRANSLATIONS } from './enDesktopFeed';
-import { EN_DESKTOP_FEED_BUFFER_TRANSLATIONS } from './enDesktopFeedBuffer';
 import { EN_DESKTOP_FEED_HANDOFF_TRANSLATIONS } from './enDesktopFeedHandoff';
 import { EN_DESKTOP_FEED_LIST_TRANSLATIONS } from './enDesktopFeedList';
 import { EN_DESKTOP_FEED_MANAGE_TRANSLATIONS } from './enDesktopFeedManage';
@@ -86,7 +86,7 @@ export const EN_TRANSLATIONS = {
   ...EN_DESKTOP_READWISE_POLICY_TRANSLATIONS,
   ...EN_DESKTOP_SEARCH_TRANSLATIONS,
   ...EN_DESKTOP_FEED_TRANSLATIONS,
-  ...EN_DESKTOP_FEED_BUFFER_TRANSLATIONS,
+  ...EN_DESKTOP_CLOUD_FETCHING_TRANSLATIONS,
   ...EN_DESKTOP_FEED_HANDOFF_TRANSLATIONS,
   ...EN_DESKTOP_FEED_LIST_TRANSLATIONS,
   ...EN_DESKTOP_FEED_MANAGE_TRANSLATIONS,

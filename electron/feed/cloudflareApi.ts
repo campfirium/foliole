@@ -1,4 +1,4 @@
-import { compatibilityDate, crons, workerDatabaseBinding, workerFile, workerName, workerTokenBinding } from './feedBufferAsset.js';
+import { compatibilityDate, crons, workerDatabaseBinding, workerFile, workerName, workerTokenBinding } from './cloudFetchingAsset.js';
 import type { FeedFetch } from './feedHttp.js';
 
 const apiBase = 'https://api.cloudflare.com/client/v4';

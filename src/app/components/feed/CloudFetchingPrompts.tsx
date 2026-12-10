@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from 'react';
 
-import type { FeedBufferCloudProgressEvent } from '../../../../lib/platform/nativeFeedContract';
+import type { CloudFetchingProgressEvent } from '../../../../lib/platform/nativeFeedContract';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { openExternalUrl } from '../../../shared/platform/runtimeExternalNavigation';
 import {
@@ -8,16 +8,16 @@ import {
   AppDialogOverlay, AppDialogPortal, AppDialogTitle, settingsFieldClassName
 } from '../../../shared/ui';
 
-import type { useFeedBufferCloud } from './useFeedBufferCloud';
+import type { useCloudFetchingDeployment } from './useCloudFetchingDeployment';
 
-type Respond = ReturnType<typeof useFeedBufferCloud>['respond'];
-type AccountPrompt = Extract<FeedBufferCloudProgressEvent, { stage: 'needs-account' }>;
-type SubdomainPrompt = Extract<FeedBufferCloudProgressEvent, { stage: 'needs-subdomain' }>;
+type Respond = ReturnType<typeof useCloudFetchingDeployment>['respond'];
+type AccountPrompt = Extract<CloudFetchingProgressEvent, { stage: 'needs-account' }>;
+type SubdomainPrompt = Extract<CloudFetchingProgressEvent, { stage: 'needs-subdomain' }>;
 
 const FIELD_CLASS_NAME = settingsFieldClassName('w-full max-w-[320px]');
 const WORKERS_DASHBOARD = 'https://dash.cloudflare.com/?to=/:account/workers-and-pages';
 
-export function FeedBufferCloudAccountPrompt({ event, respond, responding }: {
+export function CloudFetchingAccountPrompt({ event, respond, responding }: {
   event: AccountPrompt; respond: Respond; responding: boolean;
 }) {
   const { t } = useLocalization();
@@ -29,13 +29,13 @@ export function FeedBufferCloudAccountPrompt({ event, respond, responding }: {
   return (
     <form className="flex flex-wrap items-end gap-2" onSubmit={submit}>
       <label className="grid min-w-0 gap-1 text-ui-md">
-        {t('desktop.feed.buffer.cloud.account')}
+        {t('desktop.feed.cloudFetching.account')}
         <select className={FIELD_CLASS_NAME} disabled={responding} onChange={(change) => setAccountId(change.target.value)} value={accountId}>
-          <option value="">{t('desktop.feed.buffer.cloud.chooseAccount')}</option>
+          <option value="">{t('desktop.feed.cloudFetching.chooseAccount')}</option>
           {event.accounts.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
         </select>
       </label>
-      <AppButton disabled={!accountId || responding} type="submit">{t('desktop.feed.buffer.cloud.continue')}</AppButton>
+      <AppButton disabled={!accountId || responding} type="submit">{t('desktop.feed.cloudFetching.continue')}</AppButton>
     </form>
   );
 }
@@ -45,7 +45,7 @@ function suggestedSubdomain() {
   return `foliole-${suffix}`;
 }
 
-export function FeedBufferCloudSubdomainPrompt({ event, respond, responding }: {
+export function CloudFetchingSubdomainPrompt({ event, respond, responding }: {
   event: SubdomainPrompt; respond: Respond; responding: boolean;
 }) {
   const { t } = useLocalization();
@@ -57,9 +57,9 @@ export function FeedBufferCloudSubdomainPrompt({ event, respond, responding }: {
   };
   return (
     <form className="grid gap-2" onSubmit={submit}>
-      {event.issue ? <p className="text-ui-md text-destructive" role="alert">{t(`desktop.feed.buffer.cloud.prompt.${event.issue}`)}</p> : null}
+      {event.issue ? <p className="text-ui-md text-destructive" role="alert">{t(`desktop.feed.cloudFetching.prompt.${event.issue}`)}</p> : null}
       <label className="grid gap-1 text-ui-md">
-        {t('desktop.feed.buffer.cloud.subdomain')}
+        {t('desktop.feed.cloudFetching.subdomain')}
         <input autoCapitalize="none" autoComplete="off" className={FIELD_CLASS_NAME} disabled={responding}
           maxLength={63} onChange={(change) => setSubdomain(change.target.value)} spellCheck={false} value={subdomain}
         />
@@ -67,18 +67,18 @@ export function FeedBufferCloudSubdomainPrompt({ event, respond, responding }: {
       <div className="flex flex-wrap gap-2">
         {needsTerms ? (
           <AppButton onClick={() => void openExternalUrl(WORKERS_DASHBOARD)} type="button" variant="subtle">
-            {t('desktop.feed.buffer.cloud.openWorkers')}
+            {t('desktop.feed.cloudFetching.openWorkers')}
           </AppButton>
         ) : null}
         <AppButton disabled={!subdomain.trim() || responding} type="submit">
-          {t(needsTerms ? 'desktop.feed.buffer.cloud.acceptedTerms' : 'desktop.feed.buffer.cloud.continue')}
+          {t(needsTerms ? 'desktop.feed.cloudFetching.acceptedTerms' : 'desktop.feed.cloudFetching.continue')}
         </AppButton>
       </div>
     </form>
   );
 }
 
-export function FeedBufferCloudRemoveDialog({ remove, close }: {
+export function CloudFetchingRemoveDialog({ remove, close }: {
   remove(action: 'disconnect' | 'delete'): void; close(): void;
 }) {
   const { t } = useLocalization();
@@ -89,18 +89,18 @@ export function FeedBufferCloudRemoveDialog({ remove, close }: {
         <AppDialogOverlay />
         <AppDialogContent className="w-[min(460px,calc(100vw-32px))]" layout="task">
           <AppDialogBody className="grid gap-3">
-            <AppDialogTitle className="text-ui-lg font-medium">{t('desktop.feed.buffer.cloud.remove')}</AppDialogTitle>
-            <AppDialogDescription className="text-ui-md text-muted-foreground">{t('desktop.feed.buffer.cloud.disconnectDescription')}</AppDialogDescription>
+            <AppDialogTitle className="text-ui-lg font-medium">{t('desktop.feed.cloudFetching.remove')}</AppDialogTitle>
+            <AppDialogDescription className="text-ui-md text-muted-foreground">{t('desktop.feed.cloudFetching.disconnectDescription')}</AppDialogDescription>
             <label className="flex items-start gap-2 text-ui-md">
               <input checked={deleteResources} className="mt-1" onChange={(event) => setDeleteResources(event.target.checked)} type="checkbox" />
-              {t('desktop.feed.buffer.cloud.deleteResources')}
+              {t('desktop.feed.cloudFetching.deleteResources')}
             </label>
-            {deleteResources ? <p className="text-ui-md text-destructive">{t('desktop.feed.buffer.cloud.deleteDescription')}</p> : null}
+            {deleteResources ? <p className="text-ui-md text-destructive">{t('desktop.feed.cloudFetching.deleteDescription')}</p> : null}
           </AppDialogBody>
           <AppDialogActions>
             <AppDialogClose asChild><AppButton variant="ghost">{t('common.cancel')}</AppButton></AppDialogClose>
             <AppButton onClick={() => remove(deleteResources ? 'delete' : 'disconnect')} variant={deleteResources ? 'danger' : 'emphasis'}>
-              {t(deleteResources ? 'desktop.feed.buffer.cloud.deleteService' : 'desktop.feed.buffer.cloud.disconnect')}
+              {t(deleteResources ? 'desktop.feed.cloudFetching.deleteService' : 'desktop.feed.cloudFetching.disconnect')}
             </AppButton>
           </AppDialogActions>
         </AppDialogContent>

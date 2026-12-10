@@ -27,8 +27,8 @@ function resolveWrangler() {
 
 const wranglerBin = resolveWrangler();
 
-interface BufferEntry { body: string; contentType: string | null; fetchedAt: string; kind: string; seq: number; sourceId: string }
-interface EntriesPage { cursor: number; entries: BufferEntry[]; hasMore: boolean }
+interface CloudFetchingEntry { body: string; contentType: string | null; fetchedAt: string; kind: string; seq: number; sourceId: string }
+interface EntriesPage { cursor: number; entries: CloudFetchingEntry[]; hasMore: boolean }
 
 let root = '';
 let origin: http.Server;
@@ -79,7 +79,7 @@ async function entriesAfter(after: number, limit = 200) {
   return (await call('GET', `/v1/entries?after=${after}&limit=${limit}`)).body as unknown as EntriesPage;
 }
 
-function parseEntry(entry: BufferEntry) {
+function parseEntry(entry: CloudFetchingEntry) {
   return processFeedResponse({ bytes: gunzipSync(Buffer.from(entry.body, 'base64')), contentType: entry.contentType, url: `${originBase}/feed` });
 }
 
@@ -158,7 +158,7 @@ async function assertSplitAndCursor() {
   expect(freshParsed.kind === 'feed' && freshParsed.items.map((item) => item.title)).toEqual(['Post 4']);
 }
 
-describe.skipIf(!wranglerBin)('Feed buffer Worker under wrangler dev', () => {
+describe.skipIf(!wranglerBin)('Cloud Fetching Worker under wrangler dev', () => {
   beforeAll(async () => {
     root = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-cloud-fetching-'));
     for (const name of ['worker.js', 'wrangler.toml']) await fs.copyFile(path.join(TEMPLATE_DIR, name), path.join(root, name));

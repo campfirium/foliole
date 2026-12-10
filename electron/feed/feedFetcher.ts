@@ -1,5 +1,5 @@
 import type { DatabaseMigrationTarget } from '../../lib/core/database/migrationTypes.js';
-import { isPrivateNetworkFeedUrl } from '../../lib/core/feed/feedBufferRules.js';
+import { isPrivateNetworkFeedUrl } from '../../lib/core/feed/cloudFetchingRules.js';
 import { detectFeedGap, earliestFeedItemDate, hasKnownFeedItem, recordFeedGap } from '../../lib/core/feed/feedGaps.js';
 import { isFeedSubscriptionBackingOff } from '../../lib/core/feed/feedSchedule.js';
 import { ensureFeedSidecar } from '../../lib/core/feed/feedSidecarSchema.js';

@@ -19,7 +19,7 @@ import { stopDevScreenshotServer } from './devScreenshotServer.js';
 import { appendMainProcessDiagnosticLog } from './diagnostics/mainProcessDiagnostics.js';
 import { installExternalDocumentFileOpenLifecycle } from './externalDocumentFileOpen.js';
 import { stopExternalSearchBackgroundRefresh } from './externalSearchBackgroundRefreshRuntime.js';
-import { stopFeedBufferCloudDeploy } from './feed/feedBufferCloudCommands.js';
+import { stopCloudFetchingDeploy } from './feed/cloudFetchingCommands.js';
 import { stopFeedScheduler } from './feed/feedRuntime.js';
 import { stopDesktopForegroundTime } from './foregroundTimeRuntime.js';
 import {
@@ -86,7 +86,7 @@ function installBeforeQuitLifecycle() {
   installMacosDailyDebugExitHandler({ app, getWindows: () => BrowserWindow.getAllWindows() });
   const devRestartIntentWatcher = installDevRestartIntentWatcher({ app, getWindows: () => BrowserWindow.getAllWindows() });
   const devRendererReloadIntentWatcher = installDevRendererReloadIntentWatcher({ getWindows: () => BrowserWindow.getAllWindows() });
-  let cloudDeploymentAtQuit: ReturnType<typeof stopFeedBufferCloudDeploy>;
+  let cloudDeploymentAtQuit: ReturnType<typeof stopCloudFetchingDeploy>;
   const coordinateBeforeQuit = createBeforeQuitCoordinator({
     prepare: () => {
       markAppQuittingForBackgroundPresence();
@@ -94,7 +94,7 @@ function installBeforeQuitLifecycle() {
       devRendererReloadIntentWatcher?.close();
       stopExternalSearchBackgroundRefresh();
       stopFeedScheduler();
-      cloudDeploymentAtQuit = stopFeedBufferCloudDeploy();
+      cloudDeploymentAtQuit = stopCloudFetchingDeploy();
       stopSearchIndexInvalidationScheduler();
       stopSearchAliasMirror();
       stopReadwiseBackgroundServices();

@@ -28,7 +28,7 @@ export const EN_DESKTOP_FEED_MANAGE_TRANSLATIONS = {
   'desktop.feed.manage.batch.fullTextOff': 'Auto full text off',
   'desktop.feed.manage.batch.moveGroup': 'Move to group…',
   'desktop.feed.manage.batch.unsubscribeTitle': 'Unsubscribe from {count} feeds?',
-  'desktop.feed.buffer.allowBufferDescription': 'Turn off to fetch only on this computer',
+  'desktop.feed.cloudFetching.allowCloudFetchingDescription': 'Turn off to fetch only on this computer',
   'desktop.feed.manage.open': 'Manage subscriptions',
   'desktop.feed.manage.title': 'Manage subscriptions',
   'desktop.feed.manage.close': 'Back',

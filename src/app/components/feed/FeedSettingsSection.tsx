@@ -9,7 +9,7 @@ import {
   SettingsSection
 } from '../../../shared/ui';
 
-import { FeedBufferSection, useFeedBuffer } from './FeedBufferSection';
+import { CloudFetchingSection, useCloudFetching } from './CloudFetchingSection';
 import { FeedListDensityRow } from './FeedListDensityRow';
 import { formatFeedInterval } from './feedManagementModel';
 import { setFeedRailUnreadDot, useFeedRailUnreadDot } from './feedRailUnreadDot';
@@ -21,7 +21,7 @@ import { useFeedFetchSettings } from './useFeedFetchSettings';
 export function FeedSettingsSection(props: { onCloseSettings?: () => void; onOpenAppearance?: () => void } = {}) {
   const { t } = useLocalization();
   const settings = useFeedFetchSettings();
-  const buffer = useFeedBuffer();
+  const buffer = useCloudFetching();
   const master = settings.value ? <FeedMasterSwitch onChange={settings.save} value={settings.value} /> : null;
   if (settings.value && !settings.value.enabled) {
     return <div data-testid="feed-settings">{master}</div>;
@@ -45,7 +45,7 @@ export function FeedSettingsSection(props: { onCloseSettings?: () => void; onOpe
         ) : null}
         <FeedDisplaySettingsSection />
         {settings.value ? <FeedFetchSettingsSection onChange={settings.save} value={settings.value} /> : null}
-        <FeedBufferSection buffer={buffer} />
+        <CloudFetchingSection buffer={buffer} />
         <SettingsSection>
           <SettingsRow
             controlLayout="inline"

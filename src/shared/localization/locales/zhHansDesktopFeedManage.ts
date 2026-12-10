@@ -28,7 +28,7 @@ export const ZH_HANS_DESKTOP_FEED_MANAGE_TRANSLATIONS = {
   'desktop.feed.manage.batch.fullTextOff': '关闭自动全文',
   'desktop.feed.manage.batch.moveGroup': '移动分组…',
   'desktop.feed.manage.batch.unsubscribeTitle': '取消订阅已选的 {count} 个订阅？',
-  'desktop.feed.buffer.allowBufferDescription': '关闭后仅在这台电脑抓取',
+  'desktop.feed.cloudFetching.allowCloudFetchingDescription': '关闭后仅在这台电脑抓取',
   'desktop.feed.manage.open': '管理订阅',
   'desktop.feed.manage.title': '管理订阅',
   'desktop.feed.manage.close': '返回',

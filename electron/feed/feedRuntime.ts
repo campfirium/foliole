@@ -12,9 +12,9 @@ import { loadJsonSetting, saveJsonSetting } from '../database/settingsStore.js';
 import { appendMainProcessDiagnosticLog } from '../diagnostics/mainProcessDiagnostics.js';
 import { notifyRuntimeStateChanged } from '../ipc/runtimeStateChangedEvents.js';
 
+import { createCloudFetchingDeps } from './cloudFetchingRuntime.js';
+import { refreshFeedsAfterCloudFetching, syncCloudFetching } from './cloudFetchingSync.js';
 import { extractFeedArticleOffMainThread } from './feedArticleWorkerClient.js';
-import { createFeedBufferDeps } from './feedBufferRuntime.js';
-import { refreshFeedsAfterBuffer, syncFeedBuffer } from './feedBufferSync.js';
 import type { FeedFetcherDeps } from './feedFetcher.js';
 import { type FeedFullTextDeps, type FeedFullTextResult, resolveFeedFullTextTarget, runFeedFullTextJob } from './feedFullText.js';
 import { createFeedFullTextQueue } from './feedFullTextQueue.js';
@@ -132,11 +132,11 @@ export function saveFeedFetchSettings(raw: unknown) {
   return settings;
 }
 
-function createRuntimeFeedBufferDeps(deps: FeedFetcherDeps, signal?: AbortSignal) {
-  return createFeedBufferDeps(deps, {
+function createRuntimeCloudFetchingDeps(deps: FeedFetcherDeps, signal?: AbortSignal) {
+  return createCloudFetchingDeps(deps, {
     // Once per subscription after the whole backlog is in; null means "among all its posts".
     onCollected: (sourceId, itemIds) => void queueAutoFullText(sourceId, itemIds ?? undefined),
-    onUnreadableEntry: (detail) => appendMainProcessDiagnosticLog('feed_buffer_entry_unreadable', detail)
+    onUnreadableEntry: (detail) => appendMainProcessDiagnosticLog('cloud_fetching_entry_unreadable', detail)
   }, signal);
 }
 
@@ -145,17 +145,17 @@ function createRuntimeFeedBufferDeps(deps: FeedFetcherDeps, signal?: AbortSignal
  * (all when null) directly, unless a backlog is still being collected. Call
  * inside the fetch queue; a buffer that is off or fails never stops the fetch.
  */
-export function refreshFeedsWithBuffer(deps: FeedFetcherDeps, sourceIds: string[] | null) {
-  return refreshFeedsAfterBuffer(createRuntimeFeedBufferDeps(deps), deps, sourceIds,
-    (error) => appendMainProcessDiagnosticLog('feed_buffer_sync_failed', { error }));
+export function refreshFeedsWithCloudFetching(deps: FeedFetcherDeps, sourceIds: string[] | null) {
+  return refreshFeedsAfterCloudFetching(createRuntimeCloudFetchingDeps(deps), deps, sourceIds,
+    (error) => appendMainProcessDiagnosticLog('cloud_fetching_sync_failed', { error }));
 }
 
 /** "Sync now" on the management page: waits its turn in the fetch queue. */
-export function syncFeedBufferNow(signal?: AbortSignal) {
+export function syncCloudFetchingNow(signal?: AbortSignal) {
   const deps = createFeedFetcherDeps();
   return runFeedFetchExclusive(() => {
     signal?.throwIfAborted();
-    return syncFeedBuffer(createRuntimeFeedBufferDeps(deps, signal));
+    return syncCloudFetching(createRuntimeCloudFetchingDeps(deps, signal));
   });
 }
 
@@ -171,7 +171,7 @@ export function startFeedScheduler() {
     loadSettings: loadFeedFetchSettings,
     onError: (error) => appendMainProcessDiagnosticLog('feed_scheduled_fetch_failed', { error }),
     refresh: async (sourceIds) => {
-      await runFeedFetchExclusive(() => refreshFeedsWithBuffer(deps, sourceIds));
+      await runFeedFetchExclusive(() => refreshFeedsWithCloudFetching(deps, sourceIds));
       notifyRuntimeStateChanged('feed');
     }
   });

@@ -8,7 +8,7 @@ const repository = vi.hoisted(() => ({
   countItems: vi.fn(async () => ({})),
   listRemoteSources: vi.fn(async () => []),
   listSubscriptions: vi.fn(),
-  loadBufferSettings: vi.fn(async () => ({ backlog: false, cloudFailingSourceIds: [], enabled: false, hasToken: false, lastError: null, lastErrorKind: null, lastReceived: 0, lastRunAt: null, lastSyncAt: null, stalled: false, storageFull: false, url: '' })),
+  loadCloudFetchingSettings: vi.fn(async () => ({ backlog: false, cloudFailingSourceIds: [], enabled: false, hasToken: false, lastError: null, lastErrorKind: null, lastReceived: 0, lastRunAt: null, lastSyncAt: null, stalled: false, storageFull: false, url: '' })),
   loadFetchSettings: vi.fn(async () => ({ allowPrivateNetwork: false, intervalMinutes: 30, refreshOnLaunch: true })),
   refreshSources: vi.fn(async () => [{ error: null, inserted: 1, sourceId: 'a' }]),
   removeSubscription: vi.fn(async () => undefined),

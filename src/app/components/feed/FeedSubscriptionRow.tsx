@@ -3,13 +3,13 @@ import type { MouseEvent as ReactMouseEvent } from 'react';
 
 import type { FeedFailureKind } from '../../../../lib/core/feed/feedFailure';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
-import type { FeedBufferSettingsView } from '../../../../lib/platform/nativeFeedContract';
+import type { CloudFetchingSettingsView } from '../../../../lib/platform/nativeFeedContract';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { FeedSourceAvatar } from '../../../shared/ui/feed/FeedSourceAvatar';
 
 import { formatFeedDate } from './FeedArticleReader';
 import { FeedCheckbox } from './FeedCheckbox';
-import { feedBufferCannotFetch, formatFeedInterval, formatFeedLastPost, formatFeedShortInterval } from './feedManagementModel';
+import { cloudFetchingCannotFetch, formatFeedInterval, formatFeedLastPost, formatFeedShortInterval } from './feedManagementModel';
 import { useFeedSubscriptionActions } from './feedSubscriptionActions';
 
 /** Column layout shared by the table header and every row: checkbox, name, posts, last post (swaps to row actions on hover). */
@@ -19,14 +19,14 @@ const ACTION_BUTTON = 'flex size-7 items-center justify-center rounded-md text-f
 const OUTLINE_TAG = 'shrink-0 rounded border border-foreground/[0.16] px-1.5 py-0.5 font-mono text-[11px] leading-none text-foreground/55';
 
 /** Short outline tags for non-default settings (Full, 15m, Local) and quiet localized notes for real problems. */
-function FeedRowFlags({ bufferView, failure, subscription }: {
-  bufferView: FeedBufferSettingsView | null;
+function FeedRowFlags({ cloudFetchingView, failure, subscription }: {
+  cloudFetchingView: CloudFetchingSettingsView | null;
   failure: FeedFailureKind | null;
   subscription: FeedSubscription;
 }) {
   const { t } = useLocalization();
-  const cloudBlocked = feedBufferCannotFetch(subscription, bufferView);
-  const showLocal = bufferView?.enabled === true && subscription.localOnly;
+  const cloudBlocked = cloudFetchingCannotFetch(subscription, cloudFetchingView);
+  const showLocal = cloudFetchingView?.enabled === true && subscription.localOnly;
   const hasInterval = subscription.refreshIntervalMinutes !== null;
   const showFull = subscription.autoFullText && !subscription.autoFullTextPaused;
   if (!showFull && !hasInterval && !showLocal && !subscription.autoFullTextPaused && !cloudBlocked && !(failure && subscription.lastError)) return null;
@@ -38,14 +38,14 @@ function FeedRowFlags({ bufferView, failure, subscription }: {
           {formatFeedShortInterval(subscription.refreshIntervalMinutes!)}
         </span>
       ) : null}
-      {showLocal ? <span className={OUTLINE_TAG} data-feed-badge="local" title={t('desktop.feed.buffer.localOnly')}>Local</span> : null}
+      {showLocal ? <span className={OUTLINE_TAG} data-feed-badge="local" title={t('desktop.feed.cloudFetching.localOnly')}>Local</span> : null}
       {subscription.autoFullTextPaused ? (
         <span className="shrink-0 text-ui-sm text-destructive/80" data-feed-status="full-text-paused" title={t('desktop.feed.fullText.paused')}>
           {t('desktop.feed.manage.tag.fullTextPaused')}
         </span>
       ) : null}
       {cloudBlocked ? (
-        <span className="shrink-0 text-ui-sm text-destructive/80" data-feed-status="buffer-cannot-fetch" title={t('desktop.feed.buffer.cannotFetch')}>
+        <span className="shrink-0 text-ui-sm text-destructive/80" data-feed-status="buffer-cannot-fetch" title={t('desktop.feed.cloudFetching.cannotFetch')}>
           {t('desktop.feed.manage.tag.cloudBlocked')}
         </span>
       ) : null}
@@ -84,8 +84,8 @@ function FeedRowHoverActions({ id, onRefresh, onUnsubscribe }: {
  * One subscription as a single compact row: checkbox, icon and name (with outline tags for non-default settings and
  * plain text for real problems), post count, and short relative last-post time (swapping to hover actions).
  */
-export function FeedSubscriptionRow({ bufferView, count, failure, latestAt, onEdit, onOpenMenu, onToggleSelect, selected, selectionActive, subscription }: {
-  bufferView: FeedBufferSettingsView | null;
+export function FeedSubscriptionRow({ cloudFetchingView, count, failure, latestAt, onEdit, onOpenMenu, onToggleSelect, selected, selectionActive, subscription }: {
+  cloudFetchingView: CloudFetchingSettingsView | null;
   count: number;
   failure: FeedFailureKind | null;
   latestAt: string | null;
@@ -119,7 +119,7 @@ export function FeedSubscriptionRow({ bufferView, count, failure, latestAt, onEd
             <FeedSourceAvatar feedUrl={subscription.feedUrl} iconData={subscription.iconData ?? null} title={subscription.title} />
           </span>
           <span className="truncate">{subscription.title}</span>
-          <FeedRowFlags bufferView={bufferView} failure={failure} subscription={subscription} />
+          <FeedRowFlags cloudFetchingView={cloudFetchingView} failure={failure} subscription={subscription} />
         </span>
         <span className="text-right tabular-nums text-foreground/60">{count}</span>
       </button>

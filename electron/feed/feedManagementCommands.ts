@@ -11,8 +11,8 @@ import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { asString, asStringArray } from '../ipc/commandParsers.js';
 
-import { handleFeedBufferCloudCommand, hasActiveFeedBufferCloudDeploy } from './feedBufferCloudCommands.js';
-import { loadFeedBufferSettingsView, saveFeedBufferSettings } from './feedBufferRuntime.js';
+import { handleCloudFetchingCommand, hasActiveCloudFetchingDeploy } from './cloudFetchingCommands.js';
+import { loadCloudFetchingSettingsView, saveCloudFetchingSettings } from './cloudFetchingRuntime.js';
 import { importFeedSubscriptions } from './feedImport.js';
 import {
   assertFeedEnabled,
@@ -20,11 +20,11 @@ import {
   loadFeedFetchSettings,
   openFeedDatabase,
   queueAutoFullText,
-  refreshFeedsWithBuffer,
+  refreshFeedsWithCloudFetching,
   rescheduleFeedFetching,
   runFeedFetchExclusive,
   saveFeedFetchSettings,
-  syncFeedBufferNow
+  syncCloudFetchingNow
 } from './feedRuntime.js';
 
 const MANAGEMENT_COMMANDS = new Set<string>([
@@ -38,18 +38,18 @@ const MANAGEMENT_COMMANDS = new Set<string>([
   NATIVE_COMMANDS.dismissFeedGaps,
   NATIVE_COMMANDS.saveFeedFetchSettings,
   NATIVE_COMMANDS.updateFeedSubscription,
-  NATIVE_COMMANDS.loadFeedBufferSettings,
-  NATIVE_COMMANDS.saveFeedBufferSettings,
-  NATIVE_COMMANDS.startFeedBufferCloudDeploy,
-  NATIVE_COMMANDS.respondFeedBufferCloudDeploy,
-  NATIVE_COMMANDS.cancelFeedBufferCloudDeploy,
-  NATIVE_COMMANDS.syncFeedBuffer
+  NATIVE_COMMANDS.loadCloudFetchingSettings,
+  NATIVE_COMMANDS.saveCloudFetchingSettings,
+  NATIVE_COMMANDS.startCloudFetchingDeploy,
+  NATIVE_COMMANDS.respondCloudFetchingDeploy,
+  NATIVE_COMMANDS.cancelCloudFetchingDeploy,
+  NATIVE_COMMANDS.syncCloudFetching
 ]);
 
 const FETCHING_COMMANDS = new Set<string>([
   NATIVE_COMMANDS.refreshFeedSubscriptions,
   NATIVE_COMMANDS.importFeedSubscriptions,
-  NATIVE_COMMANDS.syncFeedBuffer
+  NATIVE_COMMANDS.syncCloudFetching
 ]);
 
 export function isFeedManagementCommand(command: string) {
@@ -89,7 +89,7 @@ function parsePatch(value: unknown): FeedSubscriptionPatch {
   return patch;
 }
 
-function parseBufferSettings(args: Record<string, unknown>) {
+function parseCloudFetchingSettings(args: Record<string, unknown>) {
   const token = optionalString(args.token, 'token');
   return { enabled: args.enabled === true, url: optionalString(args.url, 'url') ?? '', ...(token === null ? {} : { token }) };
 }
@@ -112,7 +112,7 @@ export function handleFeedManagementCommand(command: string, args: Record<string
       const deps = createFeedFetcherDeps();
       const sourceIds = args.sourceIds === undefined ? null : asStringArray(args.sourceIds, 'sourceIds');
       // A single subscription's "Refresh now" collects from the buffer first too.
-      return runFeedFetchExclusive(() => refreshFeedsWithBuffer(deps, sourceIds));
+      return runFeedFetchExclusive(() => refreshFeedsWithCloudFetching(deps, sourceIds));
     }
     case NATIVE_COMMANDS.importFeedSubscriptions: {
       const entries = parseEntries(args.entries);
@@ -140,17 +140,17 @@ export function handleFeedManagementCommand(command: string, args: Record<string
       return loadFeedFetchSettings();
     case NATIVE_COMMANDS.listFeedRemoteSources:
       return listFeedRemoteSources(openFeedDatabase());
-    case NATIVE_COMMANDS.loadFeedBufferSettings:
-      return loadFeedBufferSettingsView();
-    case NATIVE_COMMANDS.startFeedBufferCloudDeploy:
-    case NATIVE_COMMANDS.respondFeedBufferCloudDeploy:
-    case NATIVE_COMMANDS.cancelFeedBufferCloudDeploy:
-      return handleFeedBufferCloudCommand(command, args, owner);
-    case NATIVE_COMMANDS.saveFeedBufferSettings:
-      if (hasActiveFeedBufferCloudDeploy()) throw new Error('A Cloud Fetching operation is in progress.');
-      return saveFeedBufferSettings(parseBufferSettings(args), createFeedFetcherDeps().fetch);
-    case NATIVE_COMMANDS.syncFeedBuffer:
-      return syncFeedBufferNow();
+    case NATIVE_COMMANDS.loadCloudFetchingSettings:
+      return loadCloudFetchingSettingsView();
+    case NATIVE_COMMANDS.startCloudFetchingDeploy:
+    case NATIVE_COMMANDS.respondCloudFetchingDeploy:
+    case NATIVE_COMMANDS.cancelCloudFetchingDeploy:
+      return handleCloudFetchingCommand(command, args, owner);
+    case NATIVE_COMMANDS.saveCloudFetchingSettings:
+      if (hasActiveCloudFetchingDeploy()) throw new Error('A Cloud Fetching operation is in progress.');
+      return saveCloudFetchingSettings(parseCloudFetchingSettings(args), createFeedFetcherDeps().fetch);
+    case NATIVE_COMMANDS.syncCloudFetching:
+      return syncCloudFetchingNow();
     case NATIVE_COMMANDS.requestFeedHandoff: {
       if (args.all === true) {
         const fetcherDeviceKey = optionalString(args.fetcherDeviceKey, 'fetcherDeviceKey');

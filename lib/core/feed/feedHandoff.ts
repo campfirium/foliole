@@ -1,6 +1,6 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 
-import { isFeedUrlLocalOnlyByDefault } from './feedBufferRules.js';
+import { isFeedUrlLocalOnlyByDefault } from './cloudFetchingRules.js';
 import { removeFeedGaps } from './feedGaps.js';
 import { findFeedSubscriptionByUrl, getFeedSubscription, projectFeedSource, readFeedFetcherIdentity } from './feedSubscriptions.js';
 import { recordFeedSyncChange } from './feedSyncLocalState.js';

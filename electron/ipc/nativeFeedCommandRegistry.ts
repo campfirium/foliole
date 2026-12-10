@@ -22,10 +22,10 @@ export const NATIVE_FEED_COMMAND_REGISTRY = [
   { command: NATIVE_COMMANDS.dismissFeedGaps, route: 'storage', capability: 'dataMutation' },
   { command: NATIVE_COMMANDS.loadFeedFetchSettings, route: 'storage', capability: 'read' },
   { command: NATIVE_COMMANDS.saveFeedFetchSettings, route: 'storage', capability: 'settingsMutation' },
-  { command: NATIVE_COMMANDS.loadFeedBufferSettings, route: 'storage', capability: 'read' },
-  { command: NATIVE_COMMANDS.saveFeedBufferSettings, route: 'storage', capability: 'settingsMutation' },
-  { command: NATIVE_COMMANDS.startFeedBufferCloudDeploy, route: 'storage', capability: 'settingsMutation' },
-  { command: NATIVE_COMMANDS.respondFeedBufferCloudDeploy, route: 'storage', capability: 'settingsMutation' },
-  { command: NATIVE_COMMANDS.cancelFeedBufferCloudDeploy, route: 'storage', capability: 'settingsMutation' },
-  { command: NATIVE_COMMANDS.syncFeedBuffer, route: 'storage', capability: 'dataMutation' }
+  { command: NATIVE_COMMANDS.loadCloudFetchingSettings, route: 'storage', capability: 'read' },
+  { command: NATIVE_COMMANDS.saveCloudFetchingSettings, route: 'storage', capability: 'settingsMutation' },
+  { command: NATIVE_COMMANDS.startCloudFetchingDeploy, route: 'storage', capability: 'settingsMutation' },
+  { command: NATIVE_COMMANDS.respondCloudFetchingDeploy, route: 'storage', capability: 'settingsMutation' },
+  { command: NATIVE_COMMANDS.cancelCloudFetchingDeploy, route: 'storage', capability: 'settingsMutation' },
+  { command: NATIVE_COMMANDS.syncCloudFetching, route: 'storage', capability: 'dataMutation' }
 ] as const;

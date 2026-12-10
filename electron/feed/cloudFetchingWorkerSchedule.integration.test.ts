@@ -5,10 +5,10 @@ import type { AddressInfo } from 'node:net';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { callWorker, loadWorker, type WorkerModule } from './feedBufferWorker.testSupport.js';
+import { callWorker, loadWorker, type WorkerModule } from './cloudFetchingWorker.testSupport.js';
 
 /**
- * How the Feed buffer Worker paces its fetches and stays inside the free
+ * How the Cloud Fetching Worker paces its fetches and stays inside the free
  * plan's per-run limits (12 sources, 45 D1 queries, 48 outgoing requests).
  */
 const MINUTE = 60 * 1000;
@@ -104,12 +104,12 @@ it('fetches at most 12 sources a round, new ones first, then by how overdue each
   await subscribe(names);
   for (let round = 0; round < 4; round += 1) {
     requested = [];
-    const result = await worker.runBuffer(env, T0 + round * 5 * MINUTE);
+    const result = await worker.runCloudFetching(env, T0 + round * 5 * MINUTE);
     expect(result.fetched).toBe(round < 3 ? 12 : 4);
     expect(result.queries).toBeLessThanOrEqual(45);
   }
   expect(storedCount()).toBe(40);
-  expect((await worker.runBuffer(env, T0 + 20 * MINUTE)).fetched).toBe(0);
+  expect((await worker.runCloudFetching(env, T0 + 20 * MINUTE)).fetched).toBe(0);
 
   // Overdue ratio: s01 2× its 10 minutes, s02 3× its 6 hours, s03 2.5× its 10 minutes.
   const set = sqlite.prepare('UPDATE sources SET last_fetch_ms = ?, interval_ms = ?, due_ms = ? WHERE id = ?');
@@ -119,7 +119,7 @@ it('fetches at most 12 sources a round, new ones first, then by how overdue each
   set.run(now - 25 * MINUTE, 10 * MINUTE, now - 15 * MINUTE, 's03');
   sqlite.prepare('UPDATE sources SET due_ms = ? WHERE id NOT IN (?, ?, ?)').run(now + HOUR, 's01', 's02', 's03');
   requested = [];
-  await worker.runBuffer(env, now);
+  await worker.runCloudFetching(env, now);
   expect(requested).toEqual(['s02', 's03', 's01']);
 });
 
@@ -130,7 +130,7 @@ it('stays within 45 queries a round however much is new, and stores the rest in 
   let rounds = 0;
   while (storedCount() < 480 && rounds < 10) {
     const before = env.DB.usage.queries;
-    const result = await worker.runBuffer(env, T0 + rounds * 5 * MINUTE);
+    const result = await worker.runCloudFetching(env, T0 + rounds * 5 * MINUTE);
     expect(result.queries).toBeLessThanOrEqual(45);
     expect(env.DB.usage.queries - before).toBe(result.queries);
     rounds += 1;
@@ -142,18 +142,18 @@ it('stays within 45 queries a round however much is new, and stores the rest in 
 it('compresses and writes only new posts, and a 304 costs one query', async () => {
   routes.set('tag', { body: rss([item('a', T0), item('b', T0 - HOUR)]), headers: { etag: '"v1"' }, status: 200 });
   await subscribe(['tag']);
-  await worker.runBuffer(env, T0);
+  await worker.runCloudFetching(env, T0);
   expect(insertedRows()).toBe(2);
 
   env.DB.usage.statements = [];
-  const unchanged = await worker.runBuffer(env, T0 + HOUR, { everySource: true });
+  const unchanged = await worker.runCloudFetching(env, T0 + HOUR, { everySource: true });
   // Pick, schedule update, and the two-statement run record.
   expect(unchanged).toMatchObject({ fetched: 1, queries: 4, stored: 0 });
   expect(source('tag').etag).toBe('"v1"');
 
   routes.set('tag', { body: rss([item('c', T0 + HOUR), item('a', T0), item('b', T0 - HOUR)]), headers: { etag: '"v2"' }, status: 200 });
   env.DB.usage.statements = [];
-  expect(await worker.runBuffer(env, T0 + 2 * HOUR, { everySource: true })).toMatchObject({ stored: 1 });
+  expect(await worker.runCloudFetching(env, T0 + 2 * HOUR, { everySource: true })).toMatchObject({ stored: 1 });
   expect(insertedRows()).toBe(1);
 });
 
@@ -161,7 +161,7 @@ it('leaves out a post too large for a row, reports the source and keeps the rest
   const huge = randomBytes(2_600_000).toString('base64');
   routes.set('huge', rss([item('small', T0), item('large', T0 - HOUR, `<description>${huge}</description>`)]));
   await subscribe(['huge']);
-  expect(await worker.runBuffer(env, T0)).toMatchObject({ stored: 1 });
+  expect(await worker.runCloudFetching(env, T0)).toMatchObject({ stored: 1 });
   expect(sqlite.prepare('SELECT entry_key FROM entries').all()).toEqual([{ entry_key: 'small' }]);
   expect(source('huge')).toMatchObject({ etag: null, failures: 1, last_error: expect.stringContaining('1.8 MB') });
   expect((await call('GET', '/v1/status')).body).toMatchObject({ failingSources: 1, sourceFailures: [{ failures: 1, id: 'huge' }] });
@@ -171,11 +171,11 @@ it('stores nothing new near the database size limit, and says so', async () => {
   routes.set('feed', rss([item('a', T0)]));
   await subscribe(['feed']);
   env.DB.usage.sizeAfter = 400 * 1024 * 1024;
-  expect(await worker.runBuffer(env, T0)).toMatchObject({ fetched: 0, storageFull: true, stored: 0 });
+  expect(await worker.runCloudFetching(env, T0)).toMatchObject({ fetched: 0, storageFull: true, stored: 0 });
   expect(requested).toEqual([]);
   expect((await call('GET', '/v1/status')).body).toMatchObject({ storageFull: true });
   env.DB.usage.sizeAfter = 10 * 1024 * 1024;
-  expect(await worker.runBuffer(env, T0 + 5 * MINUTE)).toMatchObject({ fetched: 1, storageFull: false, stored: 1 });
+  expect(await worker.runCloudFetching(env, T0 + 5 * MINUTE)).toMatchObject({ fetched: 1, storageFull: false, stored: 1 });
   expect((await call('GET', '/v1/status')).body).toMatchObject({ storageFull: false });
 });
 
@@ -183,7 +183,7 @@ it('honors Retry-After, and counts every redirect as a request', async () => {
   routes.set('busy', { headers: { 'retry-after': '7200' }, status: 429 });
   routes.set('loop', { headers: { location: `${originBase}/loop` }, status: 302 });
   await subscribe(['busy', 'loop']);
-  await worker.runBuffer(env, T0);
+  await worker.runCloudFetching(env, T0);
   expect(source('busy')).toMatchObject({ due_ms: T0 + 2 * HOUR, failures: 1, last_error: 'Feed server answered HTTP 429.' });
   expect(source('loop')).toMatchObject({ failures: 1, last_error: 'Too many redirects.' });
   // The first request and three redirects.

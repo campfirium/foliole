@@ -40,7 +40,7 @@ function SourceMenuItems({ onClose, onEdit, subscription }: { onClose: () => voi
       <Item action={actions.retry} onClose={onClose}>{t('desktop.feed.refreshNow')}</Item>
       <Item action={() => onEdit(subscription)} onClose={onClose}>{t('desktop.feed.edit')}</Item>
       <Item action={() => patchSubscription(subscription.id, { localOnly: !subscription.localOnly }).catch(actions.fail)} onClose={onClose}>
-        {subscription.localOnly ? t('desktop.feed.buffer.allowBuffer') : t('desktop.feed.buffer.localOnly')}
+        {subscription.localOnly ? t('desktop.feed.cloudFetching.allowCloudFetching') : t('desktop.feed.cloudFetching.localOnly')}
       </Item>
       <Item action={actions.moveToGroup} onClose={onClose}>{t('desktop.feed.moveToGroup')}</Item>
       {subscription.siteUrl ? <Item action={() => openExternalUrl(subscription.siteUrl!)} onClose={onClose}>{t('desktop.feed.openSite')}</Item> : null}

@@ -17,14 +17,14 @@ type Sqlite = import('better-sqlite3').Database;
 export interface RunResult { fetched: number; queries: number; storageFull: boolean; stored: number }
 
 export interface WorkerModule {
-  cleanupBuffer: (env: unknown, now?: number) => Promise<{ removed: number }>;
+  cleanupCloudFetching: (env: unknown, now?: number) => Promise<{ removed: number }>;
   default: {
     fetch: (request: Request, env: unknown) => Promise<Response>;
     scheduled: (controller: { cron: string }, env: unknown, context: { waitUntil: (work: Promise<unknown>) => void }) => Promise<void>;
   };
   failureDelay: (interval: number | null, failures: number, retryAfterMs: number | null) => number;
   feedInterval: (input: { dates: (number | null)[]; listLength: number; newCount: number; previous: number | null }) => number;
-  runBuffer: (env: unknown, now?: number, options?: { everySource?: boolean }) => Promise<RunResult>;
+  runCloudFetching: (env: unknown, now?: number, options?: { everySource?: boolean }) => Promise<RunResult>;
   snapshotInterval: (previous: number | null, changed: boolean) => number;
   splitFeed: (bytes: Uint8Array, contentType: string | null) => Promise<{ entries: unknown[]; format: string } | null>;
 }

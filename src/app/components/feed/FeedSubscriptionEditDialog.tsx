@@ -2,7 +2,7 @@ import { type FormEvent, useId, useState } from 'react';
 
 import type { FeedFailureKind } from '../../../../lib/core/feed/feedFailure';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
-import type { FeedBufferSettingsView } from '../../../../lib/platform/nativeFeedContract';
+import type { CloudFetchingSettingsView } from '../../../../lib/platform/nativeFeedContract';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import {
   AppButton,
@@ -23,10 +23,10 @@ import { patchSubscription, useFeedSubscriptionActions } from './feedSubscriptio
 import { type FeedEditDraft, draftOfSubscription, feedDraftPatch } from './feedSubscriptionDraft';
 import { FeedSubscriptionFields } from './FeedSubscriptionFields';
 import { FeedSubscriptionNotes } from './FeedSubscriptionNotes';
-import { useFeedBufferView } from './useFeedManagementData';
+import { useCloudFetchingView } from './useFeedManagementData';
 
-function EditDialogHeader({ bufferView, failure, onCopyUrl, subscription }: {
-  bufferView: FeedBufferSettingsView | null;
+function EditDialogHeader({ cloudFetchingView, failure, onCopyUrl, subscription }: {
+  cloudFetchingView: CloudFetchingSettingsView | null;
   failure: FeedFailureKind | null;
   onCopyUrl: () => void;
   subscription: FeedSubscription;
@@ -42,22 +42,22 @@ function EditDialogHeader({ bufferView, failure, onCopyUrl, subscription }: {
         </button>
       </div>
       <div className="mt-1.5 text-ui-sm text-foreground/60">
-        <FeedSubscriptionNotes bufferView={bufferView} failure={failure} subscription={subscription} />
+        <FeedSubscriptionNotes cloudFetchingView={cloudFetchingView} failure={failure} subscription={subscription} />
       </div>
     </div>
   );
 }
 
-function EditDialogContent({ bufferView: providedBuffer, failure, groupNames, onClose, subscription }: {
-  bufferView?: FeedBufferSettingsView | null | undefined;
+function EditDialogContent({ cloudFetchingView: providedCloudFetchingView, failure, groupNames, onClose, subscription }: {
+  cloudFetchingView?: CloudFetchingSettingsView | null | undefined;
   failure?: FeedFailureKind | null | undefined;
   groupNames: readonly string[];
   onClose: () => void;
   subscription: FeedSubscription;
 }) {
   const { t } = useLocalization();
-  const loadedBuffer = useFeedBufferView();
-  const bufferView = providedBuffer !== undefined ? providedBuffer : loadedBuffer;
+  const loadedCloudFetchingView = useCloudFetchingView();
+  const cloudFetchingView = providedCloudFetchingView !== undefined ? providedCloudFetchingView : loadedCloudFetchingView;
   const formId = useId();
   const actions = useFeedSubscriptionActions(subscription);
   const [draft, setDraft] = useState<FeedEditDraft>(() => draftOfSubscription(subscription));
@@ -74,11 +74,11 @@ function EditDialogContent({ bufferView: providedBuffer, failure, groupNames, on
       <AppDialogPortal>
         <AppDialogOverlay />
         <AppDialogContent className="w-[min(460px,calc(100vw-32px))]" data-testid="feed-subscription-edit" layout="task">
-          <EditDialogHeader bufferView={bufferView} failure={failure ?? null} onCopyUrl={() => void copyUrl()} subscription={subscription} />
+          <EditDialogHeader cloudFetchingView={cloudFetchingView} failure={failure ?? null} onCopyUrl={() => void copyUrl()} subscription={subscription} />
           <AppDialogBody className="!pt-4">
             <form className="flex flex-col gap-3" id={formId} noValidate onSubmit={submit}>
               <FeedSubscriptionFields
-                cloudFetching={bufferView?.enabled === true}
+                cloudFetching={cloudFetchingView?.enabled === true}
                 draft={draft}
                 groupNames={groupNames}
                 update={(patch) => setDraft({ ...draft, ...patch })}
@@ -101,13 +101,13 @@ function EditDialogContent({ bufferView: providedBuffer, failure, groupNames, on
 }
 
 /** One subscription's address, fetch status and own settings in a dialog. */
-export function FeedSubscriptionEditDialog({ bufferView, failure, groupNames, onClose, subscription }: {
-  bufferView?: FeedBufferSettingsView | null | undefined;
+export function FeedSubscriptionEditDialog({ cloudFetchingView, failure, groupNames, onClose, subscription }: {
+  cloudFetchingView?: CloudFetchingSettingsView | null | undefined;
   failure?: FeedFailureKind | null | undefined;
   groupNames: readonly string[];
   onClose: () => void;
   subscription: FeedSubscription | null;
 }) {
   if (!subscription) return null;
-  return <EditDialogContent bufferView={bufferView} failure={failure} groupNames={groupNames} onClose={onClose} subscription={subscription} />;
+  return <EditDialogContent cloudFetchingView={cloudFetchingView} failure={failure} groupNames={groupNames} onClose={onClose} subscription={subscription} />;
 }

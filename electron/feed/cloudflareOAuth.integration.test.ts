@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import { oauthToken } from './cloudFetchingDeploy.testSupport.js';
 import { createCloudflareOAuth } from './cloudflareOAuth.js';
 import { fixtureScopes, startOAuthFixture } from './cloudflareOAuth.testSupport.js';
-import { oauthToken } from './feedBufferCloudDeploy.testSupport.js';
 
 let server: Awaited<ReturnType<typeof startOAuthFixture>>;
 beforeEach(async () => { server = await startOAuthFixture(); });

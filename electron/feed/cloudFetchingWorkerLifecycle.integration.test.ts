@@ -4,14 +4,14 @@ import type { AddressInfo } from 'node:net';
 
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { callWorker, loadWorker, type WorkerModule } from './feedBufferWorker.testSupport.js';
+import { callWorker, loadWorker, type WorkerModule } from './cloudFetchingWorker.testSupport.js';
 
 /**
  * Lifecycle of what the Cloud Fetching Worker template (docs/cloud-fetching) keeps:
  * confirmed posts lose their text but keep their key, unconfirmed ones and
  * keys go after a year, a new source's first fetch is kept, and a feed it
  * cannot split cleanly is kept whole. The wire protocol under real
- * `wrangler dev` is covered by feedBufferWorker.integration.test.ts.
+ * `wrangler dev` is covered by cloudFetchingWorker.integration.test.ts.
  */
 const DAY = 24 * 60 * 60 * 1000;
 const T0 = Date.parse('2026-01-01T00:00:00.000Z');
@@ -53,12 +53,12 @@ afterEach(async () => {
 });
 
 it('keeps every post of a new source\'s first fetch', async () => {
-  expect(await worker.runBuffer(env, T0)).toMatchObject({ fetched: 1, storageFull: false, stored: 3 });
+  expect(await worker.runCloudFetching(env, T0)).toMatchObject({ fetched: 1, storageFull: false, stored: 3 });
   expect(rows().map((row) => row.key)).toEqual(['post-1', 'post-2', 'post-3']);
 });
 
 it('clears confirmed posts but keeps their keys, so they are not stored again', async () => {
-  await worker.runBuffer(env, T0);
+  await worker.runCloudFetching(env, T0);
   expect(await call('POST', '/v1/ack', { upToSeq: 2 })).toEqual({ body: { cleared: 2, upToSeq: 2 }, status: 200 });
   expect(rows()).toEqual([
     { expired: 1, key: 'post-1', seq: 1, size: 0 },
@@ -72,18 +72,18 @@ it('clears confirmed posts but keeps their keys, so they are not stored again', 
   const page = (await call('GET', '/v1/entries?after=0')).body as { cursor: number; entries: { seq: number }[] };
   expect(page.entries.map((entry) => entry.seq)).toEqual([3]);
   expect(page.cursor).toBe(3);
-  expect(await worker.runBuffer(env, T0 + DAY, { everySource: true })).toMatchObject({ fetched: 1, stored: 0 });
+  expect(await worker.runCloudFetching(env, T0 + DAY, { everySource: true })).toMatchObject({ fetched: 1, stored: 0 });
   expect((await call('GET', '/v1/status')).body).toMatchObject({ entries: 1, protocol: 2 });
 });
 
 it('keeps unconfirmed posts for a year, then forgets them and every key', async () => {
-  await worker.runBuffer(env, T0);
+  await worker.runCloudFetching(env, T0);
   await call('POST', '/v1/ack', { upToSeq: 1 });
-  expect(await worker.cleanupBuffer(env, T0 + 364 * DAY)).toEqual({ removed: 0 });
+  expect(await worker.cleanupCloudFetching(env, T0 + 364 * DAY)).toEqual({ removed: 0 });
   expect(rows().map((row) => [row.key, row.expired])).toEqual([['post-1', 1], ['post-2', 0], ['post-3', 0]]);
   // A fetch round never cleans up; the daily trigger does.
   originUp = false;
-  await worker.runBuffer(env, T0 + 366 * DAY, { everySource: true });
+  await worker.runCloudFetching(env, T0 + 366 * DAY, { everySource: true });
   expect(rows()).toHaveLength(3);
   const pending: Promise<unknown>[] = [];
   vi.useFakeTimers({ now: T0 + 366 * DAY, toFake: ['Date'] });
@@ -105,6 +105,6 @@ it('keeps a feed with nested or unclosed posts whole instead of cutting it wrong
   origin.on('request', (_request, response) => {
     response.writeHead(200, { 'content-type': 'application/rss+xml' }).end(rss(`<item><title>Outer</title><item><title>Inner</title></item></item>`));
   });
-  expect(await worker.runBuffer(env, T0)).toMatchObject({ stored: 1 });
+  expect(await worker.runCloudFetching(env, T0)).toMatchObject({ stored: 1 });
   expect(rows().map((row) => row.key)).toEqual([expect.stringMatching(/^snapshot:/)]);
 });

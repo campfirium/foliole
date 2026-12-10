@@ -5,9 +5,9 @@ import { getFeedRepository } from '../../../shared/platform/desktop/feedReposito
 import { AppButton } from '../../../shared/ui';
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
+import { CLOUD_FETCHING_SWITCH_ID } from './CloudFetchingSection';
 import { errorMessage } from './feedArticleActions';
 import { formatFeedDate } from './FeedArticleReader';
-import { FEED_BUFFER_SWITCH_ID } from './FeedBufferSection';
 import { feedGapAdviceSources, feedGapDays } from './feedManagementModel';
 import { notifyFeedDataChanged } from './feedViewStore';
 
@@ -29,8 +29,8 @@ export function FeedGapNote({ gap, sourceId }: { gap: FeedGapNotice; sourceId: s
   );
 }
 
-function showBufferSwitch() {
-  const element = document.getElementById(FEED_BUFFER_SWITCH_ID);
+function showCloudFetchingSwitch() {
+  const element = document.getElementById(CLOUD_FETCHING_SWITCH_ID);
   element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   element?.focus({ preventScroll: true });
 }
@@ -59,10 +59,10 @@ export function FeedGapAdvice({ bufferEnabled, subscriptions }: { bufferEnabled:
       <ul className="mt-2 list-disc pl-5">
         <li>{t('desktop.feed.gap.adviceKeepOn')}</li>
         <li>{t('desktop.feed.gap.adviceOtherComputer')}</li>
-        <li>{t(bufferEnabled ? 'desktop.feed.gap.adviceBufferCheck' : 'desktop.feed.gap.adviceBuffer')}</li>
+        <li>{t(bufferEnabled ? 'desktop.feed.gap.adviceCloudFetchingCheck' : 'desktop.feed.gap.adviceCloudFetching')}</li>
       </ul>
       {bufferEnabled ? null : (
-        <AppButton className="mt-3" onClick={showBufferSwitch} variant="default">{t('desktop.feed.gap.adviceBufferAction')}</AppButton>
+        <AppButton className="mt-3" onClick={showCloudFetchingSwitch} variant="default">{t('desktop.feed.gap.adviceCloudFetchingAction')}</AppButton>
       )}
     </div>
   );

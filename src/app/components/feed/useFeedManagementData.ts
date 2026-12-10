@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
 
 import type { FeedSourceItemStats } from '../../../../lib/core/feed/feedStore';
-import type { FeedBufferSettingsView } from '../../../../lib/platform/nativeFeedContract';
+import type { CloudFetchingSettingsView } from '../../../../lib/platform/nativeFeedContract';
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
 
 import { useFeedDataRevision } from './feedViewStore';
 
 /** The cloud fetching settings as the management page and the edit form read them; null until loaded. */
-export function useFeedBufferView() {
-  const [view, setView] = useState<FeedBufferSettingsView | null>(null);
+export function useCloudFetchingView() {
+  const [view, setView] = useState<CloudFetchingSettingsView | null>(null);
   useEffect(() => {
     let active = true;
-    void getFeedRepository()?.loadBufferSettings().then((next) => {
+    void getFeedRepository()?.loadCloudFetchingSettings().then((next) => {
       if (active) setView(next);
     }).catch(() => undefined);
     return () => {

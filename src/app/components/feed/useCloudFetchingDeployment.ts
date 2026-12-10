@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import type {
-  FeedBufferCloudAction, FeedBufferCloudProgressEvent, FeedBufferCloudResponse, FeedBufferCloudResult, FeedBufferSettingsView
+  CloudFetchingAction, CloudFetchingProgressEvent, CloudFetchingResponse, CloudFetchingResult, CloudFetchingSettingsView
 } from '../../../../lib/platform/nativeFeedContract';
 import { getFeedRepository, type FeedRepository } from '../../../shared/platform/desktop/feedRepository';
 
@@ -9,33 +9,33 @@ import { notifyFeedDataChanged } from './feedViewStore';
 
 type ActiveRequest = { repository: FeedRepository; unsubscribe(): void };
 
-export function useFeedBufferCloud(onChange: (view: FeedBufferSettingsView) => void) {
+export function useCloudFetchingDeployment(onChange: (view: CloudFetchingSettingsView) => void) {
   const request = useRef<ActiveRequest | null>(null);
-  const [action, setAction] = useState<FeedBufferCloudAction | null>(null);
-  const [event, setEvent] = useState<FeedBufferCloudProgressEvent | null>(null);
-  const [result, setResult] = useState<FeedBufferCloudResult | null>(null);
+  const [action, setAction] = useState<CloudFetchingAction | null>(null);
+  const [event, setEvent] = useState<CloudFetchingProgressEvent | null>(null);
+  const [result, setResult] = useState<CloudFetchingResult | null>(null);
   const [responding, setResponding] = useState(false);
 
   useEffect(() => () => {
     const active = request.current;
     request.current = null;
     active?.unsubscribe();
-    void active?.repository.cancelBufferCloudDeploy().catch(() => undefined);
+    void active?.repository.cancelCloudFetchingDeploy().catch(() => undefined);
   }, []);
 
-  const start = async (nextAction: FeedBufferCloudAction) => {
+  const start = async (nextAction: CloudFetchingAction) => {
     const repository = getFeedRepository();
     if (!repository || request.current) return;
     setAction(nextAction);
     setEvent(null);
     setResult(null);
-    const pending = { repository, unsubscribe: repository.onBufferCloudDeployProgress((next) => {
+    const pending = { repository, unsubscribe: repository.onCloudFetchingDeployProgress((next) => {
       setResponding(false);
       setEvent(next);
     }) };
     request.current = pending;
     try {
-      const outcome = await repository.startBufferCloudDeploy(nextAction);
+      const outcome = await repository.startCloudFetchingDeploy(nextAction);
       if (request.current !== pending) return;
       setResult(outcome);
       if (outcome.status === 'completed') {
@@ -54,18 +54,18 @@ export function useFeedBufferCloud(onChange: (view: FeedBufferSettingsView) => v
       }
     }
   };
-  const respond = async (response: FeedBufferCloudResponse) => {
+  const respond = async (response: CloudFetchingResponse) => {
     const pending = request.current;
     if (!pending || responding) return;
     setResponding(true);
     try {
-      if (await pending.repository.respondBufferCloudDeploy(response)) return;
+      if (await pending.repository.respondCloudFetchingDeploy(response)) return;
     } catch {
       // The user can retry the prompt or cancel the active operation.
     }
     if (request.current === pending) setResponding(false);
   };
-  const cancel = () => { void request.current?.repository.cancelBufferCloudDeploy().catch(() => undefined); };
+  const cancel = () => { void request.current?.repository.cancelCloudFetchingDeploy().catch(() => undefined); };
 
   return { action, event, result, start, respond, cancel, responding, busy: action !== null };
 }

@@ -4,43 +4,43 @@ import { app, shell, type WebContents } from 'electron';
 
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
 import type {
-  FeedBufferCloudAction, FeedBufferCloudProgressEvent, FeedBufferCloudResponse, FeedBufferCloudResult, FeedBufferSettingsView
+  CloudFetchingAction, CloudFetchingProgressEvent, CloudFetchingResponse, CloudFetchingResult, CloudFetchingSettingsView
 } from '../../lib/platform/nativeFeedContract.js';
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { readLibraryConnectionLifetime } from '../database/libraryConnectionLifetime.js';
-import { IPC_FEED_BUFFER_DEPLOY_PROGRESS } from '../ipc/contracts.js';
+import { IPC_CLOUD_FETCHING_DEPLOY_PROGRESS } from '../ipc/contracts.js';
 
+import { readCloudFetchingWorker } from './cloudFetchingAsset.js';
+import { createCloudFetchingDeploy, CloudFetchingDeployError, type CloudFetchingOperation } from './cloudFetchingDeploy.js';
+import { loadCloudFetchingSettingsView, readCloudFetchingSetup, saveCloudFetchingSetup } from './cloudFetchingRuntime.js';
 import { CloudflareApiError } from './cloudflareApi.js';
 import { CloudflareOAuthError, createCloudflareOAuth } from './cloudflareOAuth.js';
-import { readFeedBufferWorker } from './feedBufferAsset.js';
-import { createFeedBufferCloudDeploy, FeedBufferCloudDeployError, type FeedBufferCloudOperation } from './feedBufferCloudDeploy.js';
-import { loadFeedBufferSettingsView, readFeedBufferCloudSetup, saveFeedBufferCloudSetup } from './feedBufferRuntime.js';
-import { assertFeedEnabled, createFeedFetcherDeps, runFeedFetchExclusive, syncFeedBufferNow } from './feedRuntime.js';
+import { assertFeedEnabled, createFeedFetcherDeps, runFeedFetchExclusive, syncCloudFetchingNow } from './feedRuntime.js';
 
-type PromptEvent = Extract<FeedBufferCloudProgressEvent, { promptId: string }>;
+type PromptEvent = Extract<CloudFetchingProgressEvent, { promptId: string }>;
 const publicCloudflareOAuthClientId = '6b0b68371854653be7bf3cf4ebbfdf98';
 
 interface Deployment {
   owner: WebContents;
   cancel: AbortController;
-  done: Promise<FeedBufferCloudResult>;
-  committedView?: FeedBufferSettingsView;
-  respond?: (response: FeedBufferCloudResponse) => boolean;
+  done: Promise<CloudFetchingResult>;
+  committedView?: CloudFetchingSettingsView;
+  respond?: (response: CloudFetchingResponse) => boolean;
 }
 
 let active: Deployment | undefined;
 
-function actionFrom(value: unknown): FeedBufferCloudAction {
+function actionFrom(value: unknown): CloudFetchingAction {
   if (value === 'connect' || value === 'upgrade' || value === 'disconnect' || value === 'delete') return value;
   throw new Error('Invalid Cloud Fetching action.');
 }
 
-function notify(session: Deployment, event: FeedBufferCloudProgressEvent) {
-  if (!session.owner.isDestroyed()) session.owner.send(IPC_FEED_BUFFER_DEPLOY_PROGRESS, event);
+function notify(session: Deployment, event: CloudFetchingProgressEvent) {
+  if (!session.owner.isDestroyed()) session.owner.send(IPC_CLOUD_FETCHING_DEPLOY_PROGRESS, event);
 }
 
 function requestResponse<T extends string>(
-  session: Deployment, event: PromptEvent, signal: AbortSignal, accept: (response: FeedBufferCloudResponse) => T | undefined
+  session: Deployment, event: PromptEvent, signal: AbortSignal, accept: (response: CloudFetchingResponse) => T | undefined
 ) {
   return new Promise<T>((resolve, reject) => {
     signal.throwIfAborted();
@@ -58,12 +58,12 @@ function requestResponse<T extends string>(
   });
 }
 
-async function loadOperation(action: FeedBufferCloudAction, signal: AbortSignal): Promise<FeedBufferCloudOperation | null> {
+async function loadOperation(action: CloudFetchingAction, signal: AbortSignal): Promise<CloudFetchingOperation | null> {
   if (action === 'disconnect') return { kind: action };
   return runWithDatabaseConnectionOwner(() => {
     signal.throwIfAborted();
     if (action !== 'delete') assertFeedEnabled();
-    const { settings, token } = readFeedBufferCloudSetup();
+    const { settings, token } = readCloudFetchingSetup();
     const current = settings.url && token ? { url: settings.url, token } : undefined;
     if (action === 'connect') return { kind: action, ...(current ? { current } : {}) };
     if (!settings.managed || !settings.url) return null;
@@ -73,11 +73,11 @@ async function loadOperation(action: FeedBufferCloudAction, signal: AbortSignal)
 }
 
 function deploymentFailure(error: unknown) {
-  return error instanceof CloudflareOAuthError || error instanceof CloudflareApiError || error instanceof FeedBufferCloudDeployError
+  return error instanceof CloudflareOAuthError || error instanceof CloudflareApiError || error instanceof CloudFetchingDeployError
     ? error.kind : 'unexpected';
 }
 
-async function execute(session: Deployment, action: FeedBufferCloudAction): Promise<FeedBufferCloudResult> {
+async function execute(session: Deployment, action: CloudFetchingAction): Promise<CloudFetchingResult> {
   const signal = AbortSignal.any([session.cancel.signal, readLibraryConnectionLifetime().signal, AbortSignal.timeout(600_000)]);
   let revocationFailed = false;
   const onRevocationFailure = () => { revocationFailed = true; };
@@ -92,7 +92,7 @@ async function execute(session: Deployment, action: FeedBufferCloudAction): Prom
       onRevocationFailure,
       fetch
     });
-    const run = createFeedBufferCloudDeploy({ ...oauth, fetch, onRevocationFailure, readWorker: () => readFeedBufferWorker(app) });
+    const run = createCloudFetchingDeploy({ ...oauth, fetch, onRevocationFailure, readWorker: () => readCloudFetchingWorker(app) });
     await run(operation, {
       signal,
       progress: (stage) => notify(session, { stage }),
@@ -108,17 +108,17 @@ async function execute(session: Deployment, action: FeedBufferCloudAction): Prom
       ),
       commit: (connection) => runFeedFetchExclusive(() => runWithDatabaseConnectionOwner(() => {
         signal.throwIfAborted();
-        saveFeedBufferCloudSetup(connection);
-        session.committedView = loadFeedBufferSettingsView();
+        saveCloudFetchingSetup(connection);
+        session.committedView = loadCloudFetchingSettingsView();
       }))
     });
     if (!signal.aborted && (operation.kind === 'connect' || operation.kind === 'upgrade')) {
       notify(session, { stage: 'collecting' });
-      await syncFeedBufferNow(signal);
+      await syncCloudFetchingNow(signal);
     }
     const view = await runWithDatabaseConnectionOwner(() => {
       signal.throwIfAborted();
-      return loadFeedBufferSettingsView();
+      return loadCloudFetchingSettingsView();
     });
     return { status: 'completed', view, revocationFailed };
   } catch (error) {
@@ -129,7 +129,7 @@ async function execute(session: Deployment, action: FeedBufferCloudAction): Prom
   }
 }
 
-function start(owner: WebContents, action: FeedBufferCloudAction): Promise<FeedBufferCloudResult> {
+function start(owner: WebContents, action: CloudFetchingAction): Promise<CloudFetchingResult> {
   if (active) return Promise.resolve({ status: 'failed', reason: 'busy', revocationFailed: false });
   const cancel = new AbortController();
   const onDestroyed = () => cancel.abort();
@@ -143,20 +143,20 @@ function start(owner: WebContents, action: FeedBufferCloudAction): Promise<FeedB
   return done;
 }
 
-export function hasActiveFeedBufferCloudDeploy() {
+export function hasActiveCloudFetchingDeploy() {
   return active !== undefined;
 }
 
-export function stopFeedBufferCloudDeploy() {
+export function stopCloudFetchingDeploy() {
   active?.cancel.abort();
   return active?.done;
 }
 
-export function handleFeedBufferCloudCommand(command: string, args: Record<string, unknown>, owner?: WebContents) {
+export function handleCloudFetchingCommand(command: string, args: Record<string, unknown>, owner?: WebContents) {
   if (!owner || owner.isDestroyed()) throw new Error('Cloud Fetching requires an active desktop window.');
-  if (command === NATIVE_COMMANDS.startFeedBufferCloudDeploy) return start(owner, actionFrom(args.action));
+  if (command === NATIVE_COMMANDS.startCloudFetchingDeploy) return start(owner, actionFrom(args.action));
   if (active?.owner !== owner) return false;
-  if (command === NATIVE_COMMANDS.cancelFeedBufferCloudDeploy) {
+  if (command === NATIVE_COMMANDS.cancelCloudFetchingDeploy) {
     if (active.committedView) return false;
     active.cancel.abort();
     return true;

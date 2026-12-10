@@ -1,8 +1,8 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 
-import { isFeedUrlLocalOnlyByDefault, isPrivateNetworkFeedUrl } from './feedBufferRules.js';
-import { listFeedIcons } from './feedIcon.js';
+import { isFeedUrlLocalOnlyByDefault, isPrivateNetworkFeedUrl } from './cloudFetchingRules.js';
 import { type FeedGapNotice, listOpenFeedGaps, removeFeedGaps } from './feedGaps.js';
+import { listFeedIcons } from './feedIcon.js';
 import { FEED_FETCH_SETTINGS_KEY, normalizeFeedFetchSettings } from './feedSchedule.js';
 import { recordFeedSyncChange, recordFeedSyncChanges } from './feedSyncLocalState.js';
 import { feedUrlFingerprint } from './feedSyncPayloads.js';

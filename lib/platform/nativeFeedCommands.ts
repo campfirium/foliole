@@ -20,10 +20,10 @@ export const NATIVE_FEED_COMMANDS = {
   dismissFeedGaps: 'dismiss_feed_gaps',
   loadFeedFetchSettings: 'load_feed_fetch_settings',
   saveFeedFetchSettings: 'save_feed_fetch_settings',
-  loadFeedBufferSettings: 'load_feed_buffer_settings',
-  saveFeedBufferSettings: 'save_feed_buffer_settings',
-  startFeedBufferCloudDeploy: 'start_feed_buffer_cloud_deploy',
-  respondFeedBufferCloudDeploy: 'respond_feed_buffer_cloud_deploy',
-  cancelFeedBufferCloudDeploy: 'cancel_feed_buffer_cloud_deploy',
-  syncFeedBuffer: 'sync_feed_buffer'
+  loadCloudFetchingSettings: 'load_cloud_fetching_settings',
+  saveCloudFetchingSettings: 'save_cloud_fetching_settings',
+  startCloudFetchingDeploy: 'start_cloud_fetching_deploy',
+  respondCloudFetchingDeploy: 'respond_cloud_fetching_deploy',
+  cancelCloudFetchingDeploy: 'cancel_cloud_fetching_deploy',
+  syncCloudFetching: 'sync_cloud_fetching'
 } as const;
