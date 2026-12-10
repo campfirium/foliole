@@ -439,7 +439,7 @@ async function sameText(left, right) {
 }
 
 async function authorized(request, env) {
-  const token = typeof env.BUFFER_TOKEN === 'string' ? env.BUFFER_TOKEN : '';
+  const token = typeof env.CLOUD_FETCH_TOKEN === 'string' ? env.CLOUD_FETCH_TOKEN : '';
   if (token.length < 16) return false;
   const match = /^Bearer\s+(.+)$/i.exec(request.headers.get('authorization') ?? '');
   return match ? sameText(match[1].trim(), token) : false;

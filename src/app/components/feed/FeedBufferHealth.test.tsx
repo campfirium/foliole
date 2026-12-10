@@ -40,7 +40,7 @@ it('shows an edge error, a stopped buffer, a full one and a backlog under the la
   renderWithLocalization(<FeedBufferStatus locale="en" view={view({
     backlog: true, lastError: 'Cloudflare answered HTTP 429 instead of the buffer.', lastErrorKind: 'edge', stalled: true, storageFull: true
   })} />);
-  expect(screen.getByText(/Cloudflare.*(?:unavailable|instead of the Worker)|Cloud fetching is unavailable/)).toBeTruthy();
+  expect(screen.getByText(/Cloudflare.*(?:unavailable|instead of the Worker)|Cloud Fetching is unavailable/)).toBeTruthy();
   expect(document.querySelector('[data-feed-buffer-notice="stalled"]')?.textContent).toMatch(/since .*\d{1,2}:\d{2}/);
   expect(document.querySelector('[data-feed-buffer-notice="storageFull"]')?.textContent).toMatch(/nearly full/);
   expect(document.querySelector('[data-feed-buffer-notice="backlog"]')?.textContent).toMatch(/waiting in the cloud/);

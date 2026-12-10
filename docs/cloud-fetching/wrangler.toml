@@ -1,12 +1,12 @@
 # Foliole cloud fetching. Wrangler creates the D1 database on first deployment.
-name = "foliole-feed-buffer"
+name = "foliole-cloud-fetching"
 main = "worker.js"
 compatibility_date = "2026-10-01"
 workers_dev = true
 
 [[d1_databases]]
 binding = "DB"
-database_name = "foliole-feed-buffer"
+database_name = "foliole-cloud-fetching"
 
 # Every 5 minutes: fetch up to 12 subscriptions that are due, each on its own pace.
 # Daily at 03:17 UTC: forget posts and keys older than a year.

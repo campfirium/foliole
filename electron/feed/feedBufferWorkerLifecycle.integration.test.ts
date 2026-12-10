@@ -7,7 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { callWorker, loadWorker, type WorkerModule } from './feedBufferWorker.testSupport.js';
 
 /**
- * Lifecycle of what the Feed buffer Worker template (docs/feed-buffer) keeps:
+ * Lifecycle of what the Cloud Fetching Worker template (docs/cloud-fetching) keeps:
  * confirmed posts lose their text but keep their key, unconfirmed ones and
  * keys go after a year, a new source's first fetch is kept, and a feed it
  * cannot split cleanly is kept whole. The wire protocol under real

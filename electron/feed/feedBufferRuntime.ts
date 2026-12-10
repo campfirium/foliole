@@ -60,7 +60,7 @@ export async function saveFeedBufferSettings(input: FeedBufferSettingsInput, fet
   if (settings.enabled) {
     assertFeedBufferUrl(settings.url);
     const checkToken = token ?? readPublishDeviceSecret(TOKEN_FILE, TOKEN_LABEL);
-    if (!checkToken) throw new Error('Enter the token you set on the buffer Worker.');
+    if (!checkToken) throw new Error('Enter the access token you set on the Cloud Fetching Worker.');
     try {
       const status = await readFeedBufferStatus({ fetch }, { token: checkToken, url: settings.url });
       const state = normalizeFeedBufferState(loadJsonSetting(FEED_BUFFER_STATE_KEY), settings.url);

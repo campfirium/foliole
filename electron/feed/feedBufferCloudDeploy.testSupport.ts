@@ -5,16 +5,17 @@ import type { AddressInfo } from 'node:net';
 import type { FeedFetch } from './feedHttp.js';
 
 export const oauthToken = 'oauth-test-token';
-export const testUrl = 'https://foliole-feed-buffer.chosen.workers.dev';
+export const testUrl = 'https://foliole-cloud-fetching.chosen.workers.dev';
+export const previousTestUrl = 'https://foliole-feed-buffer.chosen.workers.dev';
 const root = '/client/v4/accounts/owner';
 const database = root + '/d1/database';
-const script = root + '/workers/scripts/foliole-feed-buffer';
 const accountSubdomain = root + '/workers/subdomain';
 
 function initialState() {
   return {
     accounts: [{ id: 'owner', name: 'Owner' }],
     subdomain: 'chosen' as string | null,
+    deploymentName: 'foliole-cloud-fetching',
     database: null as { uuid: string; unread: string[] } | null,
     worker: null as { token: string; databaseId: string } | null,
     expectedCode: 'worker source',
@@ -42,7 +43,7 @@ async function uploadWorker(state: FixtureState, incoming: IncomingMessage, resp
   }
   const [db, secret] = metadata.bindings;
   if (db.type !== 'd1' || db.name !== 'DB' || db.id !== state.database?.uuid
-    || secret.type !== 'secret_text' || secret.name !== 'BUFFER_TOKEN') return cloud(response, null, 400);
+    || secret.type !== 'secret_text' || secret.name !== 'CLOUD_FETCH_TOKEN') return cloud(response, null, 400);
   state.worker = { token: secret.text, databaseId: db.id };
   return cloud(response);
 }
@@ -55,6 +56,7 @@ function cloud(response: ServerResponse, result: unknown = null, status = 200, m
 async function handle(state: FixtureState, incoming: IncomingMessage, response: ServerResponse) {
   const { method, url, headers } = incoming;
   const pathname = url?.split('?')[0];
+  const script = root + '/workers/scripts/' + state.deploymentName;
   state.seen.push(`${method} ${url}`);
   if (pathname === '/v1/status') {
     const expected = state.worker && `Bearer ${state.worker.token}`;
@@ -80,11 +82,14 @@ async function handle(state: FixtureState, incoming: IncomingMessage, response: 
     state.subdomain = subdomain;
     return cloud(response, { subdomain });
   }
-  if (pathname === database && method === 'GET' && url?.endsWith('?name=foliole-feed-buffer')) {
-    return cloud(response, state.database ? [{ name: 'foliole-feed-buffer', uuid: state.database.uuid }] : []);
+  if (pathname === database && method === 'GET') {
+    const result = state.database && url?.endsWith('?name=' + state.deploymentName)
+      ? [{ name: state.deploymentName, uuid: state.database.uuid }]
+      : [];
+    return cloud(response, result);
   }
   if (pathname === database && method === 'POST') {
-    if (state.database || JSON.parse(bytes.toString()).name !== 'foliole-feed-buffer') return cloud(response, null, 409);
+    if (state.database || JSON.parse(bytes.toString()).name !== state.deploymentName) return cloud(response, null, 409);
     state.database = { uuid: 'db-id', unread: [] };
     return cloud(response, state.database);
   }

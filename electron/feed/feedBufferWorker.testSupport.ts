@@ -4,12 +4,12 @@ import path from 'node:path';
 import { vi } from 'vitest';
 
 /**
- * Runs the Feed buffer Worker template (docs/feed-buffer/worker.js) directly
+ * Runs the Cloud Fetching Worker template (docs/cloud-fetching/worker.js) directly
  * in Node over a small D1 stand-in backed by SQLite.
  */
 const require = createRequire(import.meta.url);
 const BetterSqlite3 = require('better-sqlite3') as typeof import('better-sqlite3');
-const WORKER_PATH = path.resolve(import.meta.dirname, '../../docs/feed-buffer/worker.js');
+const WORKER_PATH = path.resolve(import.meta.dirname, '../../docs/cloud-fetching/worker.js');
 export const WORKER_TOKEN = 'buffer-test-token-0123456789';
 
 type Sqlite = import('better-sqlite3').Database;
@@ -69,7 +69,7 @@ export async function loadWorker() {
   vi.resetModules();
   const worker = await import(/* @vite-ignore */ `${WORKER_PATH}?case=${Math.random()}`) as WorkerModule;
   const sqlite = new BetterSqlite3(':memory:');
-  return { env: { BUFFER_TOKEN: WORKER_TOKEN, DB: d1(sqlite) }, sqlite, worker };
+  return { env: { CLOUD_FETCH_TOKEN: WORKER_TOKEN, DB: d1(sqlite) }, sqlite, worker };
 }
 
 export async function callWorker(worker: WorkerModule, env: unknown, method: string, pathname: string, body?: unknown) {

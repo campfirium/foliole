@@ -58,7 +58,7 @@ export type FeedBufferErrorKind = 'edge' | 'missing' | 'other' | 'outdated' | 'r
 const ERROR_KINDS: FeedBufferErrorKind[] = ['edge', 'missing', 'other', 'outdated', 'refused', 'unexpected', 'unreachable'];
 
 /**
- * The Worker protocol this Foliole speaks (`PROTOCOL_VERSION` in docs/feed-buffer/worker.js).
+ * The Worker protocol this Foliole speaks (`PROTOCOL_VERSION` in docs/cloud-fetching/worker.js).
  * A deployed copy does not update itself, so an older one is reported as `outdated`.
  */
 export const FEED_BUFFER_PROTOCOL = 2;
@@ -172,7 +172,7 @@ export function assertFeedBufferUrl(value: string) {
   try {
     url = new URL(value);
   } catch {
-    throw new Error('Enter the address of your buffer Worker.');
+    throw new Error('Enter the address of your Cloud Fetching Worker.');
   }
   const loopback = url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '[::1]';
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
@@ -189,7 +189,7 @@ export function feedBufferSubscriptionList(subscriptions: { feedUrl: string; id:
 }
 
 /** The deploy guide, with what it needs, what it costs and the terminal route. */
-export const FEED_BUFFER_GUIDE_URL = 'https://github.com/campfirium/foliole/blob/dev/docs/feed-buffer/README.md';
+export const FEED_BUFFER_GUIDE_URL = 'https://github.com/campfirium/foliole/blob/dev/docs/cloud-fetching/README.md';
 
 /**
  * A token for a new Worker: 24 random bytes as 48 hex characters, so it

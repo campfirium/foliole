@@ -12,11 +12,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { processFeedResponse } from '../../lib/core/feed/processFeedResponse.js';
 
 /**
- * Protocol test of the Feed buffer Worker template (docs/feed-buffer) running
+ * Protocol test of the Cloud Fetching Worker template (docs/cloud-fetching) running
  * locally under `wrangler dev` with a local D1. Needs the Wrangler CLI on PATH
  * (or FOLIOLE_WRANGLER_BIN); skipped where it is not installed.
  */
-const TEMPLATE_DIR = path.resolve(import.meta.dirname, '../../docs/feed-buffer');
+const TEMPLATE_DIR = path.resolve(import.meta.dirname, '../../docs/cloud-fetching');
 const TOKEN = 'buffer-test-token-0123456789';
 
 function resolveWrangler() {
@@ -160,7 +160,7 @@ async function assertSplitAndCursor() {
 
 describe.skipIf(!wranglerBin)('Feed buffer Worker under wrangler dev', () => {
   beforeAll(async () => {
-    root = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-feed-buffer-'));
+    root = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-cloud-fetching-'));
     for (const name of ['worker.js', 'wrangler.toml']) await fs.copyFile(path.join(TEMPLATE_DIR, name), path.join(root, name));
     origin = http.createServer((request, response) => {
       if (request.url === '/rss') response.writeHead(200, { 'content-type': 'application/rss+xml' }).end(rss());
@@ -174,7 +174,7 @@ describe.skipIf(!wranglerBin)('Feed buffer Worker under wrangler dev', () => {
     const port = await freePort();
     workerBase = `http://127.0.0.1:${port}`;
     worker = spawn(wranglerBin!, ['dev', '--local', '--ip', '127.0.0.1', '--port', String(port),
-      '--persist-to', path.join(root, 'state'), '--var', `BUFFER_TOKEN:${TOKEN}`], {
+      '--persist-to', path.join(root, 'state'), '--var', `CLOUD_FETCH_TOKEN:${TOKEN}`], {
       cwd: root,
       detached: true,
       env: { ...process.env, CI: '1', WRANGLER_LOG_PATH: path.join(root, 'logs'), WRANGLER_SEND_METRICS: 'false', XDG_CONFIG_HOME: path.join(root, 'config') },

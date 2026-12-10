@@ -97,7 +97,7 @@ it('stops at an older Worker before collecting anything, so it can be deployed a
   await expect(readFeedBufferStatus(deps(), { token: BUFFER_TOKEN, url: `${buffer.base}/buffer` })).rejects.toMatchObject({ kind: 'outdated' });
 });
 
-it('speaks the protocol of the Worker in docs/feed-buffer', () => {
-  const worker = fs.readFileSync(path.resolve(import.meta.dirname, '../../docs/feed-buffer/worker.js'), 'utf8');
+it('speaks the protocol of the Worker in docs/cloud-fetching', () => {
+  const worker = fs.readFileSync(path.resolve(import.meta.dirname, '../../docs/cloud-fetching/worker.js'), 'utf8');
   expect(worker.match(/const PROTOCOL_VERSION = (\d+);/)?.[1]).toBe(String(FEED_BUFFER_PROTOCOL));
 });

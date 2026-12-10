@@ -1,4 +1,4 @@
-import { compatibilityDate, crons, workerDatabaseBinding, workerFile, workerName } from './feedBufferAsset.js';
+import { compatibilityDate, crons, workerDatabaseBinding, workerFile, workerName, workerTokenBinding } from './feedBufferAsset.js';
 import type { FeedFetch } from './feedHttp.js';
 
 const apiBase = 'https://api.cloudflare.com/client/v4';
@@ -35,11 +35,11 @@ function classifyApiError(status: number, termsRequired: boolean): ErrorKind {
   return 'unexpected';
 }
 
-export function cloudflareWorkerUrl(subdomain: string) {
+export function cloudflareWorkerUrl(subdomain: string, name = workerName) {
   if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(subdomain)) {
     throw new CloudflareApiError('unexpected');
   }
-  return `https://${workerName}.${subdomain}.workers.dev`;
+  return `https://${name}.${subdomain}.workers.dev`;
 }
 
 function createCloudflareRequest(token: string, signal: AbortSignal, fetchImpl: FeedFetch) {
@@ -88,11 +88,11 @@ async function listAccounts(request: CloudflareRequest) {
   return rows;
 }
 
-function accountResources(request: CloudflareRequest, accountId: string) {
+function accountResources(request: CloudflareRequest, accountId: string, name: string) {
   const root = `/accounts/${encodeURIComponent(accountId)}`;
   const subdomainPath = root + '/workers/subdomain';
   const databasePath = root + '/d1/database';
-  const workerPath = root + '/workers/scripts/' + workerName;
+  const workerPath = root + '/workers/scripts/' + name;
 
   return {
     async getSubdomain() {
@@ -103,22 +103,22 @@ function accountResources(request: CloudflareRequest, accountId: string) {
       return requireText((await request<{ subdomain: string }>('PUT', subdomainPath, { subdomain }))?.result?.subdomain);
     },
     async findDatabase() {
-      const payload = await request<{ name: string; uuid: string }[]>('GET', `${databasePath}?name=${workerName}`);
+      const payload = await request<{ name: string; uuid: string }[]>('GET', `${databasePath}?name=${name}`);
       if (!Array.isArray(payload?.result)) throw new CloudflareApiError('unexpected');
-      const database = payload.result.find(({ name }) => name === workerName);
+      const database = payload.result.find((row) => row.name === name);
       return database ? requireText(database.uuid) : null;
     },
     async createDatabase() {
-      return requireText((await request<{ uuid: string }>('POST', databasePath, { name: workerName }))?.result?.uuid);
+      return requireText((await request<{ uuid: string }>('POST', databasePath, { name }))?.result?.uuid);
     },
-    async uploadWorker(code: string, databaseId: string, bufferToken: string) {
+    async uploadWorker(code: string, databaseId: string, token: string) {
       const form = new FormData();
       form.set('metadata', JSON.stringify({
         main_module: workerFile,
         compatibility_date: compatibilityDate,
         bindings: [
           { type: 'd1', name: workerDatabaseBinding, id: databaseId },
-          { type: 'secret_text', name: 'BUFFER_TOKEN', text: bufferToken }
+          { type: 'secret_text', name: workerTokenBinding, text: token }
         ]
       }));
       form.set(workerFile, new Blob([code], { type: 'application/javascript+module' }), workerFile);
@@ -143,7 +143,7 @@ export function createCloudflareApi(token: string, signal: AbortSignal, fetchImp
   const request = createCloudflareRequest(token, signal, fetchImpl);
   return {
     accounts: () => listAccounts(request),
-    resources: (accountId: string) => accountResources(request, accountId)
+    resources: (accountId: string, name = workerName) => accountResources(request, accountId, name)
   };
 }
 

@@ -23,7 +23,7 @@ function ManualFields({ disabled, save, view }: ManualSectionProps) {
     <>
       <SettingsRow controlLayout="inline" title={t('desktop.feed.buffer.url')}>
         <input aria-label={t('desktop.feed.buffer.url')} autoComplete="off" className={FIELD_CLASS_NAME} data-testid="feed-buffer-url"
-          disabled={disabled} onChange={(event) => setUrl(event.target.value)} placeholder="https://foliole-feed-buffer.example.workers.dev"
+          disabled={disabled} onChange={(event) => setUrl(event.target.value)} placeholder="https://foliole-cloud-fetching.example.workers.dev"
           type="url" value={url}
         />
       </SettingsRow>

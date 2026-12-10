@@ -11,7 +11,7 @@ const EMPTY: FeedBufferSettingsView = {
   backlog: false, cloudFailingSourceIds: [], enabled: false, hasToken: false, lastError: null, lastErrorKind: null, lastReceived: 0,
   lastRunAt: null, lastSyncAt: null, stalled: false, storageFull: false, url: ''
 };
-const MANAGED = { ...EMPTY, enabled: true, managed: true, hasToken: true, url: 'https://foliole-feed-buffer.example.workers.dev' };
+const MANAGED = { ...EMPTY, enabled: true, managed: true, hasToken: true, url: 'https://foliole-cloud-fetching.example.workers.dev' };
 
 const mock = vi.hoisted(() => ({
   loadBufferSettings: vi.fn(),
@@ -56,11 +56,12 @@ function button(name: string) {
 it('connects from the default card and opens manual setup only when requested', async () => {
   renderWithLocalization(<Section />);
   const connect = await screen.findByRole('button', { name: 'Connect Cloudflare' });
+  expect(screen.getByRole('heading', { name: 'Cloud Fetching' })).toBeTruthy();
   const advanced = button('Manual connection (advanced)');
   expect(advanced.getAttribute('aria-expanded')).toBe('false');
   expect(screen.queryByRole('textbox', { name: 'Worker address' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Deploy to Cloudflare' })).toBeNull();
-  expect(screen.getByText(/Workers Paid can charge/)).toBeTruthy();
+  expect(screen.getByText(/Workers Paid may incur charges/)).toBeTruthy();
 
   fireEvent.click(connect);
   expect(mock.startBufferCloudDeploy).toHaveBeenCalledExactlyOnceWith('connect');
@@ -102,7 +103,7 @@ it('keeps failure visible, allows a retry, and cancels the authorization in prog
   renderWithLocalization(<Section />);
   fireEvent.click(await screen.findByRole('button', { name: 'Connect Cloudflare' }));
   await act(async () => finish({ status: 'failed', reason: 'oauth-permissions', revocationFailed: false }));
-  expect(screen.getByRole('alert').textContent).toMatch(/Authorize all three/);
+  expect(screen.getByRole('alert').textContent).toMatch(/Grant Foliole access to the account, Workers, and D1/);
   fireEvent.click(button('Connect Cloudflare'));
   await act(async () => fireEvent.click(button('Cancel')));
   expect(mock.cancelBufferCloudDeploy).toHaveBeenCalledOnce();
@@ -124,7 +125,7 @@ it('saves an advanced connection with its typed token and provides the CLI guide
   await waitFor(() => expect(mock.saveBufferSettings).toHaveBeenCalledWith({
     enabled: true, url: 'http://127.0.0.1:8787', token: 'manual-token-123456'
   }));
-  fireEvent.click(button('Wrangler guide'));
+  fireEvent.click(button('Deployment guide'));
   expect(mock.openExternalUrl).toHaveBeenCalledWith(FEED_BUFFER_GUIDE_URL);
 });
 
@@ -148,7 +149,7 @@ it('requires opting in before requesting deletion of cloud posts', async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'Remove cloud service' }));
   expect(screen.queryByRole('button', { name: 'Delete service and disconnect' })).toBeNull();
   fireEvent.click(screen.getByRole('checkbox'));
-  expect(screen.getByText(/posts that have yet to sync will be permanently deleted/i)).toBeTruthy();
+  expect(screen.getByText(/posts still waiting in the cloud will be permanently deleted/i)).toBeTruthy();
   fireEvent.click(button('Delete service and disconnect'));
   expect(mock.startBufferCloudDeploy).toHaveBeenLastCalledWith('delete');
   await act(async () => finish({ status: 'completed', view: EMPTY, revocationFailed: false }));

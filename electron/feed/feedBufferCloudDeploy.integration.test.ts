@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { createFeedBufferCloudDeploy, type FeedBufferCloudSession } from './feedBufferCloudDeploy.js';
-import { oauthToken, startCloudflareFixture, testUrl } from './feedBufferCloudDeploy.testSupport.js';
+import { oauthToken, previousTestUrl, startCloudflareFixture, testUrl } from './feedBufferCloudDeploy.testSupport.js';
 
 let cloud: Awaited<ReturnType<typeof startCloudflareFixture>>;
 
@@ -87,6 +87,27 @@ it('upgrades in place, preserving unread data and the existing connection token'
   expect(attempt.current()).toEqual(previous);
   expect(cloud.state.database.unread).toEqual(['uncollected']);
   expect(cloud.state.worker.token).toBe(previous.token);
+});
+
+it('updates, reconnects, and removes a service provisioned under the previous resource name', async () => {
+  const previous = { url: previousTestUrl, token: 'current-worker-token' };
+  const database = { uuid: 'db-id', unread: ['uncollected'] };
+  cloud.state.deploymentName = 'foliole-feed-buffer';
+  cloud.state.database = database;
+  cloud.state.worker = { token: previous.token, databaseId: database.uuid };
+  const attempt = openSession(previous);
+  await attempt.run({ kind: 'upgrade', current: previous }, attempt.session);
+  expect(attempt.current()).toEqual(previous);
+  expect(cloud.state.database).toBe(database);
+
+  await attempt.run({ kind: 'disconnect' }, attempt.session);
+  await attempt.run({ kind: 'connect' }, attempt.session);
+  expect(attempt.current()?.url).toBe(previousTestUrl);
+  expect(cloud.state.database?.unread).toEqual(['uncollected']);
+
+  await attempt.run({ kind: 'delete', url: previousTestUrl }, attempt.session);
+  expect(cloud.state.worker).toBeNull();
+  expect(cloud.state.database).toBeNull();
 });
 
 it('refuses to upgrade or delete resources in a different account', async () => {

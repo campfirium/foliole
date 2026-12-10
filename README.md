@@ -58,7 +58,7 @@ Uses a SQLite database and provides a Markdown mirror, making materials easier t
 
 ### Local First
 
-No account system. No central cloud sync. All data stays on your personal devices; devices sync over the local network.
+Foliole works without a Foliole account. Your library lives on your devices and syncs over the local network. Optional [Cloud Fetching](docs/cloud-fetching/README.md) sends eligible subscription URLs to your own Cloudflare account and temporarily stores new posts there.
 
 <p align="center">
   <img src="assets/screenshots/Local%20First.png" alt="Foliole local reading workspace." width="900">

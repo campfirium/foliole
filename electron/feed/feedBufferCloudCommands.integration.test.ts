@@ -69,7 +69,7 @@ beforeEach(async () => {
   root = await mkdtemp(path.join(os.tmpdir(), 'foliole-feed-oauth-'));
   oauth = await startOAuthFixture();
   cloud = await startCloudflareFixture();
-  cloud.state.expectedCode = await readFile('docs/feed-buffer/worker.js', 'utf8');
+  cloud.state.expectedCode = await readFile('docs/cloud-fetching/worker.js', 'utf8');
   oauth.state.onRevoke = () => { cloud.state.revoked = true; };
   encrypted.mockClear();
   const nativeFetch = fetch;
