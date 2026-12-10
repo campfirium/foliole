@@ -2,7 +2,6 @@ import type { FeedBufferSettingsView } from '../../../../lib/platform/nativeFeed
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { AppButton, AppSwitch, SettingsRow, SettingsSection } from '../../../shared/ui';
 
-import { formatFeedDate } from './FeedArticleReader';
 import { FeedBufferCloudCard } from './FeedBufferCloudCard';
 import { FeedBufferManualSection } from './FeedBufferManualSection';
 import { feedBufferNotices } from './feedManagementModel';
@@ -38,7 +37,12 @@ export function FeedBufferSection({ buffer }: { buffer: ReturnType<typeof useFee
               onCheckedChange={(enabled) => void saveEnabled(enabled)}
             />
           </SettingsRow>
-          <SettingsRow controlLayout="inline" description={<FeedBufferStatus locale={locale} view={view} />} title={t('desktop.feed.buffer.status')}>
+          <SettingsRow controlLayout="inline" description={(
+            <>
+              <FeedBufferStatus locale={locale} view={view} />
+              {view.enabled ? <span className="mt-1 block">{t('desktop.feed.buffer.syncDescription')}</span> : null}
+            </>
+          )} title={t('desktop.feed.buffer.status')}>
             <AppButton disabled={busy || cloud.busy || !view.enabled} onClick={() => void syncNow()} variant="default">
               {t('desktop.feed.buffer.syncNow')}
             </AppButton>
@@ -70,7 +74,7 @@ export function FeedBufferStatus({ locale, view }: { locale: string; view: FeedB
 function FeedBufferLastCollection({ locale, view }: { locale: string; view: FeedBufferSettingsView }) {
   const { t } = useLocalization();
   if (!view.lastSyncAt) return <span className="block" data-feed-buffer-status="never">{t('desktop.feed.buffer.never')}</span>;
-  const date = formatFeedDate(view.lastSyncAt, locale);
+  const date = formatBufferRunTime(view.lastSyncAt, locale);
   if (view.lastError) {
     const message = view.managed && view.lastErrorKind === 'outdated'
       ? t('desktop.feed.buffer.cloud.updateRequired')
