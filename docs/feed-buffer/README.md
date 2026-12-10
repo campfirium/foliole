@@ -13,18 +13,18 @@ What it does and does not do:
 
 ## Before you start
 
-- **A Cloudflare account.** The free plan is enough for personal use and needs no card.
-- **Cost.** On a free account (no Workers Paid plan), nothing is ever charged: when a daily limit is used up, the Worker simply pauses until the next day and Foliole tells you. If your account is on **Workers Paid**, use beyond the plan's allowance is billed, so check your usage there.
+- **One Cloudflare account.** Start with the account where you want to run the service. The free plan can be used for personal subscriptions.
+- **Cost.** On Workers Free, Cloudflare rejects requests or D1 queries that exceed daily limits until those limits reset at midnight UTC. On Workers Paid, Cloudflare can bill for usage above the included allowances. See [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) and [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/).
 
 ## Connect Cloudflare in Foliole
 
 1. On the desktop that fetches your subscriptions, go to **Settings → Feed → Cloud fetching** and choose **Connect Cloudflare**.
-2. Sign in to your Cloudflare account and authorize Foliole in the browser. If Cloudflare has no Workers subdomain for that account, choose a name in Foliole.
+2. Sign in to Cloudflare and authorize Foliole in your browser. If Cloudflare lists multiple accounts, select the account you want to use in Foliole. If it has no Workers subdomain, choose a name in Foliole.
 3. Foliole creates and checks the service in your account, then starts syncing. The Cloudflare authorization is temporary. Foliole uses a separate service token for ongoing sync.
 
 The Worker creates its tables on first use.
 
-## Connect Foliole
+## How collection works
 
 Turn it on only on the computer that fetches your subscriptions. On every refresh Foliole first collects what the Worker stored and confirms it, then sends the list of subscriptions (without the ones fetched on this computer only), and only then fetches the feeds itself. Posts it already has are skipped. When a long time off left more than one refresh can collect, Foliole keeps collecting on the next refreshes before it fetches the feeds itself again.
 
@@ -32,7 +32,7 @@ Turn it on only on the computer that fetches your subscriptions. On every refres
 
 In **Settings → Feed → Cloud fetching**, choose **Update cloud service** and authorize the same Cloudflare account. The update keeps the address, access token, and posts that have yet to sync. For a manually deployed Worker, update the Worker with Wrangler using the same database binding and token.
 
-## Deploy with the terminal (alternative)
+## Deploy with Wrangler (developer alternative)
 
 You need Node.js and the Wrangler CLI (`npm install -g wrangler`).
 

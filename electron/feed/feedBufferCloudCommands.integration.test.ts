@@ -27,9 +27,15 @@ let root = '';
 let cloud: Awaited<ReturnType<typeof startCloudflareFixture>>;
 let oauth: Awaited<ReturnType<typeof startOAuthFixture>>;
 const encrypted = vi.hoisted(() => vi.fn((value: string) => Buffer.from(value).reverse()));
+const appState = vi.hoisted(() => ({ packaged: false }));
 
 vi.mock('electron', () => ({
-  app: { isPackaged: false, getAppPath: () => path.resolve('dist/electron'), getPath: () => root, getVersion: () => '0.0.0' },
+  app: {
+    get isPackaged() { return appState.packaged; },
+    getAppPath: () => path.resolve('dist/electron'),
+    getPath: () => root,
+    getVersion: () => '0.0.0'
+  },
   BrowserWindow: { fromWebContents: () => null, getFocusedWindow: () => null, getAllWindows: () => [] },
   safeStorage: { isEncryptionAvailable: () => true, encryptString: encrypted, decryptString: (value: Buffer) => Buffer.from(value).reverse().toString() },
   session: { fromPartition: () => ({ fetch: (url: string, init: RequestInit) => fetch(url, init) }) },
@@ -59,6 +65,7 @@ function makeRenderer() {
 }
 
 beforeEach(async () => {
+  appState.packaged = false;
   root = await mkdtemp(path.join(os.tmpdir(), 'foliole-feed-oauth-'));
   oauth = await startOAuthFixture();
   cloud = await startCloudflareFixture();
@@ -138,10 +145,16 @@ it('revokes on a Cloudflare failure and preserves the prior persisted settings',
   expect(encrypted).not.toHaveBeenCalled();
 });
 
-it('cancels from the owning renderer while waiting for browser authorization and closes the callback', async () => {
+it.each([
+  { mode: 'packaged', packaged: true, override: 'local-test-client', clientId: '6b0b68371854653be7bf3cf4ebbfdf98' },
+  { mode: 'development with no override', packaged: false, override: undefined, clientId: '6b0b68371854653be7bf3cf4ebbfdf98' },
+  { mode: 'development with a private client', packaged: false, override: 'local-test-client', clientId: 'local-test-client' }
+])('opens OAuth with the expected client in $mode and closes the callback on cancellation', async ({ packaged, override, clientId }) => {
+  appState.packaged = packaged;
+  vi.stubEnv('FOLIOLE_CLOUDFLARE_OAUTH_CLIENT_ID', override);
   const page = makeRenderer();
   const pending = page.invoke(NATIVE_COMMANDS.startFeedBufferCloudDeploy, { action: 'connect' });
-  await vi.waitFor(() => expect(oauth.state.authorization).not.toBeNull(), { interval: 5 });
+  await vi.waitFor(() => expect(oauth.state.authorization?.searchParams.get('client_id')).toBe(clientId), { interval: 5 });
   const callback = oauth.callback();
   await expect(makeRenderer().invoke(NATIVE_COMMANDS.cancelFeedBufferCloudDeploy)).resolves.toBe(false);
   await expect(page.invoke(NATIVE_COMMANDS.cancelFeedBufferCloudDeploy)).resolves.toBe(true);

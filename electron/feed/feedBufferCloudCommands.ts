@@ -18,6 +18,7 @@ import { loadFeedBufferSettingsView, readFeedBufferCloudSetup, saveFeedBufferClo
 import { assertFeedEnabled, createFeedFetcherDeps, runFeedFetchExclusive, syncFeedBufferNow } from './feedRuntime.js';
 
 type PromptEvent = Extract<FeedBufferCloudProgressEvent, { promptId: string }>;
+const publicCloudflareOAuthClientId = '6b0b68371854653be7bf3cf4ebbfdf98';
 
 interface Deployment {
   owner: WebContents;
@@ -84,8 +85,9 @@ async function execute(session: Deployment, action: FeedBufferCloudAction): Prom
     const operation = await loadOperation(action, signal);
     if (!operation) return { status: 'failed', reason: 'connection-unavailable', revocationFailed };
     const { fetch } = createFeedFetcherDeps();
+    const developmentClientId = app.isPackaged ? undefined : process.env.FOLIOLE_CLOUDFLARE_OAUTH_CLIENT_ID?.trim();
     const oauth = createCloudflareOAuth({
-      clientId: app.isPackaged ? '' : process.env.FOLIOLE_CLOUDFLARE_OAUTH_CLIENT_ID?.trim() ?? '',
+      clientId: developmentClientId || publicCloudflareOAuthClientId,
       openExternal: (url) => shell.openExternal(url),
       onRevocationFailure,
       fetch
