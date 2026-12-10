@@ -179,7 +179,30 @@ cleanup still owed by its owner.
 
 ## Pending centralized QA
 
-No entries are pending. The 2026-12-06 batch is recorded below.
+December 10 npm batch, implementation `3fe7a150f`. Electron native rebuild,
+resolved tree, production audit and the Feed parser, OPML, Electron admission and
+Windows packaging tests passed locally. Full QA and dependency hardening are
+required before closing the verified proposals below. The lock also raises
+development tar to 7.5.24 for alert #98. Remaining tar alerts require a compatible
+8.x graph.
+
+| Proposal | Verified author and head against dev | Adopted dependency |
+| --- | --- | --- |
+| [#267](https://github.com/campfirium/foliole/pull/267) | `app/renovate` / `d3e3183969dd1452665742ecaefd95816bc976bb` | Electron 45.7.0 |
+| [#370](https://github.com/campfirium/foliole/pull/370) | `app/renovate` / `01c27dc5cfc4baed9a17537ee11fc9aa2b53e7ba` | react-virtual 3.14.32 |
+| [#371](https://github.com/campfirium/foliole/pull/371) | `app/renovate` / `c32493a2d417983090be8eb0778f3a75dc76e1b9` | lucide-react 1.87.0 |
+| [#375](https://github.com/campfirium/foliole/pull/375) | `app/renovate` / `87a4652de3bbc9e7b80163c004b1ab67f48f6473` | Lezer Markdown 1.8.3 |
+| [#376](https://github.com/campfirium/foliole/pull/376) | `app/renovate` / `608861f33473a6bb80b0c326cba6fa23d56d2961` | glob 14.0.7 |
+| [#377](https://github.com/campfirium/foliole/pull/377) | `app/renovate` / `d32819438ce0c31d84615119307c63cdcb1574dc` | tailwind-merge 3.7.3 |
+| [#378](https://github.com/campfirium/foliole/pull/378) | `app/renovate` / `b945b987c7f6609a9b1cd8369d7fe14011c7c52e` | LiquidJS 10.31.0 |
+| [#382](https://github.com/campfirium/foliole/pull/382) | `app/renovate` / `408f4064c9a860661abe955961611fee5203050c` | Mermaid 12.4.1 |
+| [#383](https://github.com/campfirium/foliole/pull/383) | `app/renovate` / `5cda128ce0a853d3dc247be25e3240e0504647c9` | Playwright 1.65.2 |
+| [#384](https://github.com/campfirium/foliole/pull/384) | `app/renovate` / `edccbb86808b827ae30ada9b621e430033fe7dab` | globals 17.15.0 |
+| [#385](https://github.com/campfirium/foliole/pull/385) | `app/renovate` / `4eebea3959bc2ab4787c171b65ed5bfe8887eb5e` | knip 6.50.0 |
+| [#388](https://github.com/campfirium/foliole/pull/388) | `app/dependabot` / `4faa2359128e1051df6bb50d4bcf6d648e1b49ee` | css-what 8.1.0 |
+| [#389](https://github.com/campfirium/foliole/pull/389) | `app/renovate` / `d1520cc45c595387ce6e5db5c7debc3d6dc10aa7` | Vite React plugin 6.3.1 |
+| [#390](https://github.com/campfirium/foliole/pull/390) | `app/renovate` / `6b3fcf9934e8e42114268c971ba31696d3e19e9a` | Prettier 3.10.2 |
+| [#391](https://github.com/campfirium/foliole/pull/391) | `app/renovate` / `72ad9f110eeaaa2365dcfaef5a90409c02d5a84e` | Vite 8.4.1 |
 
 ### Completed December 6 centralized batch
 
