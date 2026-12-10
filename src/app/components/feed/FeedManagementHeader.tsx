@@ -1,4 +1,4 @@
-import { ChevronLeft, Plus } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { useState } from 'react';
 
 import { NodeListSearchOverlay, renderSearchLauncher } from '../../../features/nodes/components/NodeListSearchOverlay';
@@ -38,8 +38,9 @@ function FeedFailingFilter({ failingCount, onlyFailing, onChange }: { failingCou
 }
 
 /** Overflow menu holding Refresh all and OPML import/export with clear text labels. */
-function FeedManagementMoreMenu({ count, onRefreshAll, opml, refreshing }: {
+function FeedManagementMoreMenu({ count, onOpenSettings, onRefreshAll, opml, refreshing }: {
   count: number;
+  onOpenSettings?: (() => void) | undefined;
   onRefreshAll: () => void;
   opml: FeedOpmlActions;
   refreshing: boolean;
@@ -66,20 +67,26 @@ function FeedManagementMoreMenu({ count, onRefreshAll, opml, refreshing }: {
         <AppDropdownMenuItem data-testid="feed-manage-export-opml" disabled={count === 0} onSelect={opml.exportFile}>
           {t('desktop.feed.opml.export')}
         </AppDropdownMenuItem>
+        {onOpenSettings ? (
+          <>
+            <AppDropdownMenuSeparator />
+            <AppDropdownMenuItem onSelect={onOpenSettings}>{t('desktop.feed.settingsEntry')}</AppDropdownMenuItem>
+          </>
+        ) : null}
       </AppDropdownMenuContent>
     </AppDropdownMenu>
   );
 }
 
-/** Management page header: back to the Feed on the left with the all/issues switch; search, add and a ⋯ menu on the right. */
-export function FeedManagementHeader({ count, failingCount, onAdd, onChangeOnlyFailing, onClose, onlyFailing, onQuery, onRefreshAll, opml, query, refreshing }: {
+/** Management page header: back to the Feed on the left with the all/issues switch; search and a ⋯ menu on the right. */
+export function FeedManagementHeader({ count, failingCount, onChangeOnlyFailing, onClose, onOpenSettings, onlyFailing, onQuery, onRefreshAll, opml, query, refreshing }: {
   count: number;
   failingCount: number;
-  onAdd: () => void;
   onChangeOnlyFailing: (onlyFailing: boolean) => void;
   onClose: () => void;
   onlyFailing: boolean;
   onQuery: (query: string) => void;
+  onOpenSettings?: (() => void) | undefined;
   onRefreshAll: () => void;
   opml: FeedOpmlActions;
   query: string;
@@ -106,14 +113,7 @@ export function FeedManagementHeader({ count, failingCount, onAdd, onChangeOnlyF
         </div>
         <ToolbarActionGroup ariaLabel={t('desktop.feed.manage.title')}>
           {renderSearchLauncher(() => setSearchOpen(true))}
-          <AppIconButton
-            className={ICON_BUTTON_CLASS_NAME}
-            data-testid="feed-manage-add"
-            icon={<Plus size={16} strokeWidth={1.9} />}
-            label={t('desktop.feed.add')}
-            onClick={onAdd}
-          />
-          <FeedManagementMoreMenu count={count} onRefreshAll={onRefreshAll} opml={opml} refreshing={refreshing} />
+          <FeedManagementMoreMenu count={count} onOpenSettings={onOpenSettings} onRefreshAll={onRefreshAll} opml={opml} refreshing={refreshing} />
         </ToolbarActionGroup>
       </div>
       {searchOpen ? (

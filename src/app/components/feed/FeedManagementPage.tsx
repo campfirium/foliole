@@ -5,15 +5,15 @@ import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { SettingsSection } from '../../../shared/ui';
 
-import { FeedAddSubscriptionPalette } from './FeedAddSubscriptionPalette';
 import { FeedBatchActionBar } from './FeedBatchActionBar';
 import { FeedGapAdvice } from './FeedGapNote';
 import { FeedManagementHeader } from './FeedManagementHeader';
 import { FeedOpmlSection } from './FeedOpmlSection';
 import { FeedRemoteSourceRow } from './FeedRemoteSourceRow';
-import { addFeedSubscriptionWithNotice, refreshAllFeedSubscriptions } from './feedSubscriptionActions';
+import { refreshAllFeedSubscriptions } from './feedSubscriptionActions';
 import { groupFeedSubscriptions } from './FeedSubscriptionColumn';
 import { FeedSubscriptionEditDialog } from './FeedSubscriptionEditDialog';
+import { FeedSubscriptionForm } from './FeedSubscriptionForm';
 import { FeedSubscriptionTable } from './FeedSubscriptionTable';
 import { FeedTreeContextMenu, type FeedTreeMenuState } from './FeedTreeContextMenu';
 import { useFeedBufferView, useFeedItemStats } from './useFeedManagementData';
@@ -40,17 +40,7 @@ function FeedRemoteSourcesSection() {
 
 function useManagementActions() {
   const { t } = useLocalization();
-  const [adding, setAdding] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const add = async (url: string) => {
-    setBusy(true);
-    try {
-      if (await addFeedSubscriptionWithNotice(url, t)) setAdding(false);
-    } finally {
-      setBusy(false);
-    }
-  };
   const refreshAll = async () => {
     setRefreshing(true);
     try {
@@ -59,7 +49,7 @@ function useManagementActions() {
       setRefreshing(false);
     }
   };
-  return { add, adding, busy, refreshAll, refreshing, setAdding };
+  return { refreshAll, refreshing };
 }
 
 function FeedManagementToolbar({ actions, failingCount, onChangeOnlyFailing, onClose, onlyFailing, onOpenSettings, onQuery, query, subscriptions }: {
@@ -76,30 +66,19 @@ function FeedManagementToolbar({ actions, failingCount, onChangeOnlyFailing, onC
   return (
     <FeedOpmlSection
       renderToolbar={(opml) => (
-        <>
-          <FeedManagementHeader
-            count={subscriptions.length}
-            failingCount={failingCount}
-            onAdd={() => actions.setAdding(true)}
-            onChangeOnlyFailing={onChangeOnlyFailing}
-            onClose={onClose}
-            onlyFailing={onlyFailing}
-            onQuery={onQuery}
-            onRefreshAll={() => void actions.refreshAll()}
-            opml={opml}
-            query={query}
-            refreshing={actions.refreshing}
-          />
-          {actions.adding ? (
-            <FeedAddSubscriptionPalette
-              busy={actions.busy}
-              onAdd={(url) => void actions.add(url)}
-              onClose={() => actions.setAdding(false)}
-              onImportOpml={() => { actions.setAdding(false); opml.triggerImport(); }}
-              onOpenSettings={() => { actions.setAdding(false); onOpenSettings?.(); }}
-            />
-          ) : null}
-        </>
+        <FeedManagementHeader
+          count={subscriptions.length}
+          failingCount={failingCount}
+          onChangeOnlyFailing={onChangeOnlyFailing}
+          onClose={onClose}
+          onOpenSettings={onOpenSettings}
+          onlyFailing={onlyFailing}
+          onQuery={onQuery}
+          onRefreshAll={() => void actions.refreshAll()}
+          opml={opml}
+          query={query}
+          refreshing={actions.refreshing}
+        />
       )}
       subscriptions={subscriptions}
     />
@@ -155,6 +134,7 @@ export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () =>
         subscriptions={subscriptions}
       />
       <div className="mx-auto w-full max-w-[820px] px-4 pb-8 pt-3 sm:px-6" data-testid="feed-management-body">
+        <FeedSubscriptionForm />
         <FeedGapAdvice bufferEnabled={bufferView?.enabled === true} subscriptions={subscriptions} />
         <FeedBatchActionBar onClear={selection.clear} selectedIds={[...selection.selectedIds]} />
         <FeedSubscriptionTable

@@ -177,12 +177,28 @@ it('keeps refresh all and OPML import/export inside the header overflow menu, an
   expect(await screen.findByText('Remote feed')).toBeTruthy();
 });
 
-it('adds a subscription from the header button using the add palette', async () => {
-  renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
+it('focuses the inline address field and clears it only after subscribing successfully', async () => {
+  repository.addSubscription.mockRejectedValueOnce(new Error('Feed unavailable'));
+  const openSettings = vi.fn();
+  renderWithLocalization(<FeedManagementPage onClose={() => undefined} onOpenSettings={openSettings} />);
   await screen.findByText('Alpha');
-  fireEvent.click(screen.getByTestId('feed-manage-add'));
+
   const input = screen.getByRole('textbox', { name: 'Feed or website address' });
-  fireEvent.change(input, { target: { value: 'https://new.example/rss' } });
-  fireEvent.keyDown(input, { key: 'Enter' });
-  await waitFor(() => expect(repository.addSubscription).toHaveBeenCalledWith('https://new.example/rss'));
+  const submit = screen.getByRole('button', { name: /^Subscribe$/ });
+  expect(input).toHaveFocus();
+  expect(submit).toBeDisabled();
+  expect(screen.queryByRole('dialog')).toBeNull();
+
+  fireEvent.change(input, { target: { value: ' https://new.example/rss ' } });
+  fireEvent.click(submit);
+  await waitFor(() => expect(submit).toBeEnabled());
+  expect(input).toHaveValue(' https://new.example/rss ');
+  expect(repository.addSubscription).toHaveBeenCalledWith('https://new.example/rss');
+
+  fireEvent.click(submit);
+  await waitFor(() => expect(input).toHaveValue(''));
+  expect(screen.getByText('Alpha')).toBeVisible();
+  fireEvent.pointerDown(screen.getByTestId('feed-manage-more'), { button: 0, ctrlKey: false });
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Feed settings…' }));
+  expect(openSettings).toHaveBeenCalledTimes(1);
 });

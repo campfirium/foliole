@@ -10,7 +10,7 @@ import { FeedItemList } from './FeedListParts';
 import { FeedListColumns } from './FeedModeColumns';
 import { FeedModeDocument } from './FeedModeDocument';
 import { makeFeedModeValue, makeItem } from './feedModeTestFixtures';
-import { closeFeedView, openFeedView, useFeedViewOpen } from './feedViewStore';
+import { closeFeedView, openFeedView, useFeedManaging, useFeedViewOpen } from './feedViewStore';
 
 vi.mock('../../../shared/platform/desktop/feedRepository', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../shared/platform/desktop/feedRepository')>()),
@@ -172,32 +172,18 @@ it('opens the subscription and group context menus and the edit dialog from the 
   expect(dialog.getByDisplayValue('Tech')).toBeInTheDocument();
 });
 
-it('adds a subscription from the tree header subscription menu', async () => {
-  const feed = makeFeedModeValue();
+function ManagementProbe() {
+  return <span data-testid="feed-managing">{String(useFeedManaging())}</span>;
+}
+
+it('opens subscription management directly from the tree header plus', () => {
   act(() => openFeedView());
-  renderWithLocalization(<FeedListColumns feed={feed} />);
+  renderWithLocalization(<><FeedListColumns feed={makeFeedModeValue()} /><ManagementProbe /></>);
 
-  const menuTrigger = screen.getByRole('button', { name: 'Subscription actions' });
-  fireEvent.pointerDown(menuTrigger, { button: 0, ctrlKey: false });
-  fireEvent.click(await screen.findByRole('menuitem', { name: 'Add subscription' }));
-  const palette = within(screen.getByTestId('feed-add-palette'));
-  expect(palette.getByText('Import OPML…')).toBeInTheDocument();
-  expect(palette.getByText('Feed settings…')).toBeInTheDocument();
-  expect(palette.queryByText('Subscribe')).toBeNull();
-
-  fireEvent.change(palette.getByRole('textbox', { name: 'Feed or website address' }), { target: { value: ' https://example.com/feed ' } });
-  // The local-network switch lives in Feed settings now, not in the palette.
-  expect(palette.queryByRole('switch')).toBeNull();
-  fireEvent.keyDown(palette.getByRole('textbox', { name: 'Feed or website address' }), { key: 'Enter' });
-  expect(feed.model.addSubscription).toHaveBeenCalledWith('https://example.com/feed');
-  await act(async () => undefined);
-  expect(screen.queryByTestId('feed-add-palette')).toBeNull();
-
-  fireEvent.pointerDown(menuTrigger, { button: 0, ctrlKey: false });
-  fireEvent.click(await screen.findByRole('menuitem', { name: 'Add subscription' }));
-  fireEvent.click(within(screen.getByTestId('feed-add-palette')).getByText('Feed settings…'));
-  expect(feed.openSettings).toHaveBeenCalled();
-  expect(screen.queryByTestId('feed-add-palette')).toBeNull();
+  expect(screen.getByTestId('feed-managing')).toHaveTextContent('false');
+  fireEvent.click(screen.getByRole('button', { name: 'Add subscription' }));
+  expect(screen.getByTestId('feed-managing')).toHaveTextContent('true');
+  expect(screen.queryByRole('menu')).toBeNull();
 });
 
 it('keeps folded groups and brings the open post back into view when Feed is opened again', () => {

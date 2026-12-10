@@ -4,13 +4,13 @@ import { useLocalization } from '../../../shared/localization/LocalizationProvid
 import { loadFeedDualListWidthPreference, saveFeedDualListWidthPreference } from '../../../store/workspaceLayoutPrefs';
 import { WorkspaceCollectionSurface } from '../WorkspaceCollectionSurface';
 
-import { FeedAddSubscriptionPalette } from './FeedAddSubscriptionPalette';
 import { FeedItemList } from './FeedListParts';
 import { FeedManagementPage } from './FeedManagementPage';
 import { type FeedModeValue, useFeedMode } from './FeedModeContext';
 import { FeedModeDocument } from './FeedModeDocument';
 import { FeedListHeader, FeedTreeHeader } from './FeedModeHeaders';
 import { collectFeedCollapsibleGroupKeys, FeedSubscriptionColumn } from './FeedSubscriptionColumn';
+import { FEED_SUBSCRIPTION_ADDRESS_ID } from './FeedSubscriptionForm';
 import { getFeedSessionCollapsedGroups, setFeedSessionCollapsedGroups } from './feedViewSession';
 import { closeFeedManagement, openFeedManagement, useFeedManaging } from './feedViewStore';
 
@@ -38,7 +38,6 @@ export function FeedModeSwap({ children, layer }: { children: ReactNode; layer: 
 
 /** Folder column: the Feed tree. List column: the posts. Each under the frame's own header row. */
 export function FeedListColumns({ feed }: { feed: FeedModeValue }) {
-  const [adding, setAdding] = useState(false);
   const [collapsedGroups, setCollapsedGroupsState] = useState<ReadonlySet<string>>(getFeedSessionCollapsedGroups);
   const setCollapsedGroups = (update: ReadonlySet<string> | ((previous: ReadonlySet<string>) => ReadonlySet<string>)) =>
     setCollapsedGroupsState((previous) => {
@@ -53,7 +52,6 @@ export function FeedListColumns({ feed }: { feed: FeedModeValue }) {
     if (next.has(key)) next.delete(key); else next.add(key);
     return next;
   });
-  const openSettings = () => { setAdding(false); feed.openSettings(); };
   const toggleAllGroups = () => setCollapsedGroups(hasCollapsedGroups ? new Set() : new Set(groupKeys));
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden text-foreground" data-testid="feed-view">
@@ -64,8 +62,10 @@ export function FeedListColumns({ feed }: { feed: FeedModeValue }) {
             <FeedTreeHeader
               hasCollapsedGroups={hasCollapsedGroups}
               hasCollapsibleGroups={groupKeys.length > 0}
-              onAdd={() => setAdding(true)}
-              onManage={openFeedManagement}
+              onAdd={() => {
+                openFeedManagement();
+                document.getElementById(FEED_SUBSCRIPTION_ADDRESS_ID)?.focus();
+              }}
               onToggleAllGroups={toggleAllGroups}
             />
             <FeedSubscriptionColumn
@@ -82,15 +82,6 @@ export function FeedListColumns({ feed }: { feed: FeedModeValue }) {
           </div>
         )}
       />
-      {adding ? (
-        <FeedAddSubscriptionPalette
-          busy={feed.model.busy}
-          onAdd={(url) => void feed.model.addSubscription(url).then((added) => { if (added) setAdding(false); })}
-          onClose={() => setAdding(false)}
-          onImportOpml={() => { setAdding(false); openFeedManagement(); }}
-          onOpenSettings={openSettings}
-        />
-      ) : null}
     </div>
   );
 }

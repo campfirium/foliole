@@ -3,10 +3,6 @@ import { CheckCheck, ChevronLeft, ChevronsDownUp, ChevronsUpDown, Circle, Circle
 import { NodeListSearchOverlay, renderSearchLauncher } from '../../../features/nodes/components/NodeListSearchOverlay';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import {
-  AppDropdownMenu,
-  AppDropdownMenuContent,
-  AppDropdownMenuItem,
-  AppDropdownMenuTrigger,
   AppIconButton,
   AppToolbar,
   ToolbarActionGroup
@@ -20,36 +16,15 @@ import { closeFeedView } from './feedViewStore';
 const HEADER_CLASS_NAME = 'relative min-h-[var(--workspace-top-toolbar-height)] justify-between gap-2 overflow-hidden px-3';
 const ICON_BUTTON_CLASS_NAME = 'size-8 text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground';
 
-function FeedSubscriptionMenu({ onAdd, onManage }: { onAdd: () => void; onManage: () => void }) {
-  const { t } = useLocalization();
-  return (
-    <AppDropdownMenu>
-      <AppDropdownMenuTrigger asChild>
-        <AppIconButton
-          className={ICON_BUTTON_CLASS_NAME}
-          icon={<Plus size={16} strokeWidth={1.9} />}
-          label={t('desktop.feed.treeActions')}
-        />
-      </AppDropdownMenuTrigger>
-      <AppDropdownMenuContent align="end">
-        <AppDropdownMenuItem onSelect={onAdd}>{t('desktop.feed.add')}</AppDropdownMenuItem>
-        <AppDropdownMenuItem onSelect={onManage}>{t('desktop.feed.manage.open')}</AppDropdownMenuItem>
-      </AppDropdownMenuContent>
-    </AppDropdownMenu>
-  );
-}
-
 export function FeedTreeHeader({
   hasCollapsibleGroups,
   hasCollapsedGroups,
   onAdd,
-  onManage,
   onToggleAllGroups
 }: {
   hasCollapsibleGroups: boolean;
   hasCollapsedGroups: boolean;
   onAdd: () => void;
-  onManage: () => void;
   onToggleAllGroups: () => void;
 }) {
   const { t } = useLocalization();
@@ -76,7 +51,12 @@ export function FeedTreeHeader({
           label={hasCollapsedGroups ? t('desktop.nodeList.expandAll') : t('desktop.nodeList.collapseAll')}
           onClick={onToggleAllGroups}
         />
-        <FeedSubscriptionMenu onAdd={onAdd} onManage={onManage} />
+        <AppIconButton
+          className={ICON_BUTTON_CLASS_NAME}
+          icon={<Plus size={16} strokeWidth={1.9} />}
+          label={t('desktop.feed.add')}
+          onClick={onAdd}
+        />
       </ToolbarActionGroup>
     </AppToolbar>
   );

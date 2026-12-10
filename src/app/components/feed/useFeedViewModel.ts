@@ -172,7 +172,7 @@ function useFeedListActions(list: FeedItemListState, t: Translate) {
   return { ignoreCurrent, markAllRead };
 }
 
-function useFeedTasks(t: Translate, setSourceId: (sourceId: string | null) => void) {
+function useFeedTasks(t: Translate) {
   const [busy, setBusy] = useState(false);
   const runTask = useCallback(async (task: () => Promise<string>) => {
     setBusy(true);
@@ -193,12 +193,7 @@ function useFeedTasks(t: Translate, setSourceId: (sourceId: string | null) => vo
     const failed = results.filter((result) => result.error).length;
     return failed > 0 ? t('desktop.feed.refreshedWithFailures', { count, failed }) : t('desktop.feed.refreshed', { count });
   }), [runTask, t]);
-  const addSubscription = useCallback((url: string) => runTask(async () => {
-    const result = await getFeedRepository()!.addSubscription(url.trim());
-    setSourceId(result.subscription.id);
-    return t('desktop.feed.added', { count: result.inserted, title: result.subscription.title });
-  }), [runTask, setSourceId, t]);
-  return { addSubscription, busy, refresh };
+  return { busy, refresh };
 }
 
 /**
@@ -210,7 +205,7 @@ export function useFeedViewModel(t: Translate, { remember = false }: { remember?
   const { items: remoteSources, loaded: remoteSourcesLoaded } = useFeedRemoteSourcesState();
   const list = useFeedItemList(remember);
   const actions = useFeedListActions(list, t);
-  const tasks = useFeedTasks(t, list.setSourceId);
+  const tasks = useFeedTasks(t);
   return {
     currentId: list.currentId, filter: list.filter, groupName: list.groupName, items: list.items, itemsLoaded: list.itemsLoaded, query: list.query, select: list.select,
     setFilter: list.setFilter, setGroupName: list.setGroupName, setQuery: list.setQuery, setSourceId: list.setSourceId,

@@ -51,7 +51,6 @@ export function makeItem(overrides: Partial<FeedItemSummary> = {}): FeedItemSumm
 
 export function makeFeedModeValue(overrides: Partial<FeedModeValue['model']> = {}): FeedModeValue {
   const model = {
-    addSubscription: vi.fn(async () => true),
     busy: false,
     currentId: null,
     filter: 'all' as const,

@@ -129,7 +129,7 @@ export function FeedSubscriptionTable({ bufferView, everyFeedFailing, now, onEdi
 }) {
   const { t } = useLocalization();
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
-  if (total === 0) return <p className="px-2 py-3 text-ui-md text-foreground/64">{t('desktop.feed.noSubscriptions')}</p>;
+  if (total === 0) return null;
   const { groups, ungrouped } = groupFeedSubscriptions(subscriptions);
   const sections = [
     ...groups.map((group) => ({ key: group.name, members: group.subscriptions, name: group.name })),

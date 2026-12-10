@@ -69,6 +69,7 @@ async function openUnsavedPost(desktopApp: ElectronApplication, desktopWindow: P
   await desktopWindow.evaluate(() => window.localStorage.setItem('foliole-app-language', 'en'));
   await desktopWindow.reload();
   await expectWorkspaceShell(desktopWindow);
+  await desktopWindow.waitForFunction(() => window.__folioleWorkspaceDebug?.isHydrated());
   const libraryDocument = await desktopWindow.evaluate(() => window.__folioleWorkspaceDebug?.getActiveNodeId() ?? null);
 
   // The test feed is served from 127.0.0.1, which Feed fetches only once local addresses are allowed.
@@ -81,9 +82,9 @@ async function openUnsavedPost(desktopApp: ElectronApplication, desktopWindow: P
   await ribbon.getByRole('button', { name: 'Open Feed' }).click();
   const feedView = desktopWindow.getByTestId('feed-view');
   await feedView.getByRole('button', { name: 'Add subscription' }).click();
-  const addPalette = desktopWindow.getByTestId('feed-add-palette');
-  await addPalette.getByRole('textbox', { name: 'Feed or website address' }).fill(`http://127.0.0.1:${port}/feed.xml`);
-  await addPalette.getByRole('button', { name: /^Subscribe/ }).click();
+  const address = desktopWindow.getByTestId('feed-management').getByRole('textbox', { name: 'Feed or website address' });
+  await address.fill(`http://127.0.0.1:${port}/feed.xml`);
+  await address.press('Enter');
   await feedView.getByText(POST_TITLE).first().click({ timeout: 15_000 });
 
   const reader = desktopWindow.getByTestId('feed-article-reader');
