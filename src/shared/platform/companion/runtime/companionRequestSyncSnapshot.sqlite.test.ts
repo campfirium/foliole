@@ -6,6 +6,8 @@ import { SQLiteDBConnection } from '@capacitor-community/sqlite';
 import Database from 'better-sqlite3';
 import { expect, it } from 'vitest';
 
+import { createBetterSqliteDbPort } from '../../../../../electron/database/betterSqliteDbPort';
+import { attachFeedSidecarPort, feedSidecarPathBeside } from '../../../../../lib/core/feed/feedSidecarPort';
 import type { DbPort } from '../../../../../lib/core/sync/dbPort';
 
 import { CompanionRequestSyncSnapshots } from './companionRequestSyncSnapshot';
@@ -70,6 +72,32 @@ it.each(['android', 'ios'] as const)('%s reports snapshot open context and relea
     expect(entered).toBe(false);
     expect(isClosed()).toBe(true);
   } finally { await snapshots.close(); await rm(root, { recursive: true }); }
+});
+
+it('commits a library edit while a request snapshot reads the attached Feed', async () => {
+  await mkdir('.tmp/artifacts', { recursive: true });
+  const root = await mkdtemp(path.resolve('.tmp/artifacts/companion-feed-snapshot-'));
+  const file = path.join(root, 'library.db');
+  const writer = new Database(file, { timeout: 0 });
+  writer.pragma('journal_mode = WAL');
+  writer.exec(`CREATE TABLE facts (revision INTEGER); INSERT INTO facts VALUES (1);
+    CREATE TABLE sync_object_state (object_type TEXT, object_id TEXT, deleted_at TEXT)`);
+  const { manager } = readManager(file);
+  const snapshots = new CompanionRequestSyncSnapshots(manager, 'android', feedSidecarPathBeside(file));
+  try {
+    await attachFeedSidecarPort(createBetterSqliteDbPort(writer), file);
+    await snapshots.read(async db => {
+      expect(await db.query('SELECT COUNT(*) AS count FROM feed.feed_sources')).toEqual([{ count: 0 }]);
+      expect(await db.query('SELECT revision FROM facts')).toEqual([{ revision: 1 }]);
+      writer.transaction(() => writer.exec('UPDATE facts SET revision = 2')).exclusive();
+      expect(await db.query('SELECT revision FROM facts')).toEqual([{ revision: 1 }]);
+    });
+    expect(await snapshots.read(db => db.query('SELECT revision FROM facts'))).toEqual([{ revision: 2 }]);
+  } finally {
+    await snapshots.close();
+    writer.close();
+    await rm(root, { recursive: true });
+  }
 });
 
 function readManager(file: string, openError?: Error) {
