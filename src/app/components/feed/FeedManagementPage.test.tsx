@@ -9,12 +9,13 @@ const repository = vi.hoisted(() => ({
   addSubscription: vi.fn(async () => ({ inserted: 2, subscription: { id: 'c', title: 'New feed' } })),
   countItems: vi.fn(),
   exportSubscriptions: vi.fn(async () => ({ count: 2 })),
-  listRemoteSources: vi.fn(async () => [{ fetcherDeviceName: 'Studio Mac', fetcherGone: false, groupName: null, handoffRequested: false, id: 'r1', title: 'Remote feed' }]),
+  listRemoteSources: vi.fn(async () => [{ fetcherDeviceKey: 'dev-studio', fetcherDeviceName: 'Studio Mac', fetcherGone: false, groupName: null, handoffRequested: false, id: 'r1', title: 'Remote feed' }]),
   listSubscriptions: vi.fn(),
   loadBufferSettings: vi.fn(async (): Promise<FeedBufferSettingsView> => ({ backlog: false, cloudFailingSourceIds: [], enabled: false, hasToken: false, lastError: null, lastErrorKind: null, lastReceived: 0, lastRunAt: null, lastSyncAt: null, stalled: false, storageFull: false, url: '' })),
   loadFetchSettings: vi.fn(async () => ({ allowPrivateNetwork: false, intervalMinutes: 30, refreshOnLaunch: true })),
   refreshAll: vi.fn(async () => [{ error: null, inserted: 1, sourceId: 'a' }]),
   refreshSources: vi.fn(async () => [{ error: null, inserted: 0, sourceId: 'a' }]),
+  requestHandoffAll: vi.fn(async () => 2),
   updateSubscription: vi.fn(async () => null)
 }));
 vi.mock('../../../shared/platform/desktop/feedRepository', () => ({ getFeedRepository: () => repository }));
@@ -201,4 +202,25 @@ it('focuses the inline address field and clears it only after subscribing succes
   fireEvent.pointerDown(screen.getByTestId('feed-manage-more'), { button: 0, ctrlKey: false });
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Feed settings…' }));
   expect(openSettings).toHaveBeenCalledTimes(1);
+});
+
+it('groups remote subscriptions by fetcher with one whole-computer takeover button and OPML claim when the fetcher left', async () => {
+  const { AppConfirmationProvider } = await import('../../../shared/ui/AppConfirmationProvider');
+  repository.listRemoteSources.mockResolvedValue([
+    { fetcherDeviceKey: 'dev-studio', fetcherDeviceName: 'Studio Mac', fetcherGone: false, groupName: 'News', handoffRequested: false, id: 'r1', title: 'Remote one' },
+    { fetcherDeviceKey: 'dev-studio', fetcherDeviceName: 'Studio Mac', fetcherGone: false, groupName: null, handoffRequested: false, id: 'r2', title: 'Remote two' },
+    { fetcherDeviceKey: 'dev-old', fetcherDeviceName: 'Old Mac', fetcherGone: true, groupName: null, handoffRequested: false, id: 'r3', title: 'Gone feed' }
+  ]);
+  renderWithLocalization(<AppConfirmationProvider><FeedManagementPage onClose={() => undefined} /></AppConfirmationProvider>);
+  await screen.findByText('Studio Mac · 2 subscriptions');
+  expect(screen.getByText('Remote one')).toBeTruthy();
+  expect(screen.getByText('Remote two')).toBeTruthy();
+  expect(screen.getAllByRole('button', { name: 'Fetch all on this computer' })).toHaveLength(1);
+  expect(screen.queryByRole('button', { name: 'Fetch on this computer' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Import OPML…' })).toBeTruthy();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Fetch all on this computer' }));
+  const confirmButtons = await screen.findAllByRole('button', { name: 'Fetch all on this computer' });
+  fireEvent.click(confirmButtons[confirmButtons.length - 1]!);
+  await waitFor(() => expect(repository.requestHandoffAll).toHaveBeenCalledWith('dev-studio'));
 });

@@ -1,15 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 import { classifyFeedFailure, isEveryFeedFailing } from '../../../../lib/core/feed/feedFailure';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
-import { SettingsSection } from '../../../shared/ui';
 
 import { FeedBatchActionBar } from './FeedBatchActionBar';
 import { FeedGapAdvice } from './FeedGapNote';
 import { FeedManagementHeader } from './FeedManagementHeader';
 import { FeedOpmlSection } from './FeedOpmlSection';
-import { FeedRemoteSourceRow } from './FeedRemoteSourceRow';
+import { FeedRemoteSourcesSection } from './FeedRemoteSourceRow';
 import { refreshAllFeedSubscriptions } from './feedSubscriptionActions';
 import { groupFeedSubscriptions } from './FeedSubscriptionColumn';
 import { FeedSubscriptionEditDialog } from './FeedSubscriptionEditDialog';
@@ -27,17 +26,6 @@ function filterSubscriptions(subscriptions: FeedSubscription[], failing: Set<str
   });
 }
 
-function FeedRemoteSourcesSection() {
-  const { t } = useLocalization();
-  const remoteSources = useFeedRemoteSources();
-  if (remoteSources.length === 0) return null;
-  return (
-    <SettingsSection description={t('desktop.feed.remoteSourcesDescription')} title={t('desktop.feed.remoteSources')}>
-      {remoteSources.map((source) => <FeedRemoteSourceRow key={source.id} source={source} />)}
-    </SettingsSection>
-  );
-}
-
 function useManagementActions() {
   const { t } = useLocalization();
   const [refreshing, setRefreshing] = useState(false);
@@ -52,7 +40,7 @@ function useManagementActions() {
   return { refreshAll, refreshing };
 }
 
-function FeedManagementToolbar({ actions, failingCount, onChangeOnlyFailing, onClose, onlyFailing, onOpenSettings, onQuery, query, subscriptions }: {
+function FeedManagementToolbar({ actions, failingCount, onChangeOnlyFailing, onClose, onlyFailing, onOpenSettings, onQuery, onReadyImport, query, subscriptions }: {
   actions: ReturnType<typeof useManagementActions>;
   failingCount: number;
   onChangeOnlyFailing: (onlyFailing: boolean) => void;
@@ -60,26 +48,30 @@ function FeedManagementToolbar({ actions, failingCount, onChangeOnlyFailing, onC
   onlyFailing: boolean;
   onOpenSettings?: (() => void) | undefined;
   onQuery: (query: string) => void;
+  onReadyImport: (trigger: () => void) => void;
   query: string;
   subscriptions: FeedSubscription[];
 }) {
   return (
     <FeedOpmlSection
-      renderToolbar={(opml) => (
-        <FeedManagementHeader
-          count={subscriptions.length}
-          failingCount={failingCount}
-          onChangeOnlyFailing={onChangeOnlyFailing}
-          onClose={onClose}
-          onOpenSettings={onOpenSettings}
-          onlyFailing={onlyFailing}
-          onQuery={onQuery}
-          onRefreshAll={() => void actions.refreshAll()}
-          opml={opml}
-          query={query}
-          refreshing={actions.refreshing}
-        />
-      )}
+      renderToolbar={(opml) => {
+        onReadyImport(opml.triggerImport);
+        return (
+          <FeedManagementHeader
+            count={subscriptions.length}
+            failingCount={failingCount}
+            onChangeOnlyFailing={onChangeOnlyFailing}
+            onClose={onClose}
+            onOpenSettings={onOpenSettings}
+            onlyFailing={onlyFailing}
+            onQuery={onQuery}
+            onRefreshAll={() => void actions.refreshAll()}
+            opml={opml}
+            query={query}
+            refreshing={actions.refreshing}
+          />
+        );
+      }}
       subscriptions={subscriptions}
     />
   );
@@ -106,6 +98,8 @@ function useFeedSelection(subscriptions: FeedSubscription[]) {
 /** The subscription management page, shown in the document column: a narrow, compact list with row hover actions and an edit dialog. */
 export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () => void; onOpenSettings?: (() => void) | undefined }) {
   const subscriptions = useFeedSubscriptions();
+  const remoteSources = useFeedRemoteSources();
+  const triggerOpmlImportRef = useRef<(() => void) | null>(null);
   const bufferView = useFeedBufferView();
   const stats = useFeedItemStats();
   const actions = useManagementActions();
@@ -130,6 +124,7 @@ export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () =>
         onlyFailing={onlyFailing}
         onOpenSettings={onOpenSettings}
         onQuery={setQuery}
+        onReadyImport={(trigger) => { triggerOpmlImportRef.current = trigger; }}
         query={query}
         subscriptions={subscriptions}
       />
@@ -152,7 +147,7 @@ export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () =>
           subscriptions={visible}
           total={subscriptions.length}
         />
-        <FeedRemoteSourcesSection />
+        <FeedRemoteSourcesSection onImportOpml={() => triggerOpmlImportRef.current?.()} sources={remoteSources} />
       </div>
       <FeedTreeContextMenu menu={menu} onClose={() => setMenu(null)} onEdit={setEditing} />
       <FeedSubscriptionEditDialog bufferView={bufferView} failure={editingFailure} groupNames={groupNames} onClose={() => setEditing(null)} subscription={editing} />

@@ -10,6 +10,7 @@ export interface FeedRemoteSource {
   siteUrl: string | null;
   iconData: string | null;
   groupName: string | null;
+  fetcherDeviceKey: string | null;
   fetcherDeviceName: string | null;
   /** The fetching computer left the sync group (or is unknown here): nothing new will arrive until someone takes over. */
   fetcherGone: boolean;
@@ -42,6 +43,7 @@ export function listFeedRemoteSources(sqlite: DatabaseMigrationTarget): FeedRemo
   return rows.filter((row) => row.fetcher_device_key !== me || me === null).map((row) => {
     const handoff = readFeedHandoff(sqlite, row.id);
     return {
+      fetcherDeviceKey: row.fetcher_device_key,
       fetcherDeviceName: row.fetcher_device_name,
       fetcherGone: row.fetcher_state !== 'active',
       groupName: row.group_name,

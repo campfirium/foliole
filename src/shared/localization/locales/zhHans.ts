@@ -11,8 +11,9 @@ import { ZH_HANS_DESKTOP_DISCOURSE_TRANSLATIONS } from './zhHansDesktopDiscourse
 import { ZH_HANS_DESKTOP_EXTERNAL_LIBRARY_TRANSLATIONS } from './zhHansDesktopExternalLibrary';
 import { ZH_HANS_DESKTOP_FEED_TRANSLATIONS } from './zhHansDesktopFeed';
 import { ZH_HANS_DESKTOP_FEED_BUFFER_TRANSLATIONS } from './zhHansDesktopFeedBuffer';
-import { ZH_HANS_DESKTOP_FEED_MANAGE_TRANSLATIONS } from './zhHansDesktopFeedManage';
+import { ZH_HANS_DESKTOP_FEED_HANDOFF_TRANSLATIONS } from './zhHansDesktopFeedHandoff';
 import { ZH_HANS_DESKTOP_FEED_LIST_TRANSLATIONS } from './zhHansDesktopFeedList';
+import { ZH_HANS_DESKTOP_FEED_MANAGE_TRANSLATIONS } from './zhHansDesktopFeedManage';
 import { ZH_HANS_DESKTOP_FOLDER_LIST_TRANSLATIONS } from './zhHansDesktopFolderList';
 import { ZH_HANS_DESKTOP_FOLIOLE_PUBLISH_TRANSLATIONS } from './zhHansDesktopFoliolePublish';
 import { ZH_HANS_DESKTOP_FORMAT_CLEANUP_TRANSLATIONS } from './zhHansDesktopFormatCleanup';
@@ -88,6 +89,7 @@ export const ZH_HANS_TRANSLATIONS: Partial<Record<TranslationKey, string>> = {
   ...ZH_HANS_DESKTOP_SEARCH_TRANSLATIONS,
   ...ZH_HANS_DESKTOP_FEED_TRANSLATIONS,
   ...ZH_HANS_DESKTOP_FEED_BUFFER_TRANSLATIONS,
+  ...ZH_HANS_DESKTOP_FEED_HANDOFF_TRANSLATIONS,
   ...ZH_HANS_DESKTOP_FEED_LIST_TRANSLATIONS,
   ...ZH_HANS_DESKTOP_FEED_MANAGE_TRANSLATIONS,
   ...ZH_HANS_DESKTOP_SORT_TRANSLATIONS,

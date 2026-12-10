@@ -5,7 +5,7 @@ import path from 'node:path';
 import Database from 'better-sqlite3';
 import { expect, it } from 'vitest';
 
-import { requestFeedHandoff, processFeedHandoffs } from '../../lib/core/feed/feedHandoff.js';
+import { processFeedHandoffs, requestFeedHandoffAll } from '../../lib/core/feed/feedHandoff.js';
 import { readFeedItemScrollRatio, saveFeedItemProgress } from '../../lib/core/feed/feedItemProgress.js';
 import { saveFeedItemToLibrary } from '../../lib/core/feed/feedLibrarySave.js';
 import { listFeedRemoteSources } from '../../lib/core/feed/feedRemoteSources.js';
@@ -27,6 +27,7 @@ import { readFixtureInventory, reconnectFixturePeer } from './desktopFramedSyncP
 import { createDesktopFramedSyncTwoProcessFixture, type DesktopFramedSyncFixtureSnapshot } from './desktopFramedSyncTwoProcess.testSupport.js';
 
 const FEED_URL = 'https://example.com/feed';
+const SECOND_FEED_URL = 'https://second.example/feed';
 
 function post(index: number): NormalizedFeedItem {
   return {
@@ -136,10 +137,16 @@ async function workOffline({ a, b, sync }: Computers, first: string, second: str
   expect(feedRows(a)).toEqual(feedRows(b));
 }
 
-/** B takes over fetching: the subscription keeps its id, so posts, state and progress stay attached. */
+/** B takes over every subscription from A at once: every id stays, so posts, state and progress stay attached. */
 async function handOver({ a, b, sync }: Computers, sourceId: string, first: string) {
-  withLibrary(a, (sqlite) => updateFeedSubscription(sqlite, sourceId, { autoFullText: true }, '2026-12-01T23:00:00.000Z'));
-  withLibrary(b, (sqlite) => requestFeedHandoff(sqlite, sourceId, '2026-12-02T00:00:00.000Z'));
+  const secondSourceId = withLibrary(a, (sqlite) => {
+    updateFeedSubscription(sqlite, sourceId, { autoFullText: true }, '2026-12-01T23:00:00.000Z');
+    return insertFeedSubscription(sqlite, { feedUrl: SECOND_FEED_URL, groupName: 'Tech', siteUrl: 'https://second.example', title: 'Second' }).id;
+  });
+  await sync();
+  withLibrary(b, (sqlite) => {
+    expect(requestFeedHandoffAll(sqlite, {}, '2026-12-02T00:00:00.000Z')).toBe(2);
+  });
   await sync();
   withLibrary(a, (sqlite) => processFeedHandoffs(sqlite, '2026-12-02T00:00:01.000Z'));
   await sync();
@@ -148,13 +155,19 @@ async function handOver({ a, b, sync }: Computers, sourceId: string, first: stri
   withLibrary(b, (sqlite) => {
     expect(getFeedSubscription(sqlite, sourceId))
       .toMatchObject({ autoFullText: true, feedUrl: FEED_URL, groupName: 'News', id: sourceId, title: 'Example' });
+    expect(getFeedSubscription(sqlite, secondSourceId))
+      .toMatchObject({ feedUrl: SECOND_FEED_URL, groupName: 'Tech', id: secondSourceId, title: 'Second' });
     expect(listFeedRemoteSources(sqlite)).toEqual([]);
     // New posts from the new fetcher arrive under the same subscription; one already seen is not fetched again.
     expect(ingestFeedItems(sqlite, { firstFetch: false, items: [post(3), post(4)], siteName: 'Example', sourceId })).toHaveLength(1);
   });
   withLibrary(a, (sqlite) => {
     expect(getFeedSubscription(sqlite, sourceId)).toBeNull();
-    expect(listFeedRemoteSources(sqlite)).toEqual([expect.objectContaining({ fetcherDeviceName: 'desktop-b', id: sourceId })]);
+    expect(getFeedSubscription(sqlite, secondSourceId)).toBeNull();
+    expect(listFeedRemoteSources(sqlite)).toEqual([
+      expect.objectContaining({ fetcherDeviceName: 'desktop-b', id: sourceId }),
+      expect.objectContaining({ fetcherDeviceName: 'desktop-b', id: secondSourceId })
+    ]);
   });
   await sync();
   const settled = feedRows(a);
@@ -163,6 +176,7 @@ async function handOver({ a, b, sync }: Computers, sourceId: string, first: stri
   expect(settled.items).toHaveLength(4);
   expect(settled.items.every((item) => (item as { source_id: string }).source_id === sourceId)).toBe(true);
   expect(settled.states).toEqual([{ is_ignored: 1, is_read: 1, item_id: first }]);
+  return secondSourceId;
 }
 
 it('syncs Feed between computers: posts, full text, merged state and progress, one Topic per post, and handing over fetching', async () => {
@@ -175,13 +189,16 @@ it('syncs Feed between computers: posts, full text, merged state and progress, o
     const { first, second, sourceId, third } = await subscribeAndFetch(computers);
     await fetchFullText(computers, third);
     await workOffline(computers, first, second);
-    await handOver(computers, sourceId, first);
+    const secondSourceId = await handOver(computers, sourceId, first);
     expect(compareFramedSyncDatabaseInventories({ local: await readFixtureInventory(fixture.left),
       remote: await readFixtureInventory(fixture.right) })).toEqual([]);
     // The fetching computer leaves the group: nothing is cleaned up on the others, who are told to take over.
     withLibrary(computers.a, (sqlite) => {
       sqlite.prepare("UPDATE sync_group_devices SET state = 'left' WHERE device_name = 'desktop-b'").run();
-      expect(listFeedRemoteSources(sqlite)).toEqual([expect.objectContaining({ fetcherGone: true, id: sourceId })]);
+      expect(listFeedRemoteSources(sqlite)).toEqual([
+        expect.objectContaining({ fetcherGone: true, id: sourceId }),
+        expect.objectContaining({ fetcherGone: true, id: secondSourceId })
+      ]);
       expect(sqlite.prepare('SELECT COUNT(*) FROM feed.feed_items').pluck().get()).toBe(4);
     });
   } finally {

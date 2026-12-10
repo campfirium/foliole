@@ -62,6 +62,47 @@ export function requestFeedHandoff(sqlite: DatabaseMigrationTarget, sourceId: st
   }, now))();
 }
 
+function listTakeoverCandidateIds(sqlite: DatabaseMigrationTarget, myKey: string, fetcherDeviceKey?: string) {
+  const hasDevices = sqlite.prepare("SELECT 1 FROM main.sqlite_master WHERE type = 'table' AND name = 'sync_group_devices'").all().length > 0;
+  const activeFilter = hasDevices
+    ? `AND EXISTS (SELECT 1 FROM main.sync_group_devices d WHERE d.device_identity_key = s.fetcher_device_key AND d.state = 'active')`
+    : '';
+  const whereDevice = fetcherDeviceKey ? 'AND s.fetcher_device_key = ?' : '';
+  const params = fetcherDeviceKey ? [myKey, fetcherDeviceKey] : [myKey];
+  return (sqlite.prepare(`SELECT s.id FROM feed.feed_sources s
+    WHERE NOT EXISTS (SELECT 1 FROM main.feed_subscriptions l WHERE l.id = s.id)
+      AND (s.fetcher_device_key IS NULL OR s.fetcher_device_key != ?)
+      ${whereDevice} ${activeFilter}
+    ORDER BY s.id`).all(...params) as { id: string }[]).map((row) => row.id);
+}
+
+/**
+ * Asks the fetching computer(s) to hand over every active remote subscription at once,
+ * keeping each subscription's id so posts, state and reading positions stay attached.
+ */
+export function requestFeedHandoffAll(
+  sqlite: DatabaseMigrationTarget,
+  input: { fetcherDeviceKey?: string } = {},
+  now = new Date().toISOString()
+) {
+  const me = readFeedFetcherIdentity(sqlite);
+  if (!me.deviceKey) throw new Error('This computer has no device identity yet.');
+  const ids = listTakeoverCandidateIds(sqlite, me.deviceKey, input.fetcherDeviceKey);
+  if (ids.length === 0) throw new Error('No active remote subscriptions to take over.');
+  let requested = 0;
+  sqlite.transaction(() => {
+    for (const sourceId of ids) {
+      const existing = readFeedHandoff(sqlite, sourceId);
+      if (existing && existing.requester_key === me.deviceKey) continue;
+      writeHandoff(sqlite, {
+        config: null, requested_at: now, requester_key: me.deviceKey!, requester_name: me.deviceName, source_id: sourceId, state: 'requested'
+      }, now);
+      requested += 1;
+    }
+  })();
+  return requested;
+}
+
 /**
  * Advances every handoff this computer takes part in. Runs after handoffs arrive
  * by sync and at startup. Returns whether this computer's subscriptions changed.

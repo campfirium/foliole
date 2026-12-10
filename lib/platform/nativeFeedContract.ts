@@ -117,8 +117,11 @@ export interface NativeFeedCommandMap {
   [NATIVE_COMMANDS.listFeedSubscriptions]: { args: undefined; result: FeedSubscription[] };
   /** Subscriptions other computers fetch, shown here without their addresses. */
   [NATIVE_COMMANDS.listFeedRemoteSources]: { args: undefined; result: FeedRemoteSource[] };
-  /** Asks the fetching computer to hand a subscription over to this one. */
-  [NATIVE_COMMANDS.requestFeedHandoff]: { args: { sourceId: string }; result: null };
+  /** Asks the fetching computer to hand over one subscription or all active remote subscriptions to this one. */
+  [NATIVE_COMMANDS.requestFeedHandoff]: {
+    args: { sourceId: string } | { all: true; fetcherDeviceKey?: string };
+    result: number | null;
+  };
   [NATIVE_COMMANDS.listFeedItems]: { args: FeedItemListArgs; result: FeedItemSummary[] };
   [NATIVE_COMMANDS.countFeedItemsBySource]: { args: undefined; result: Record<string, FeedSourceItemStats> };
   [NATIVE_COMMANDS.countUnreadFeedItems]: { args: undefined; result: Record<string, number> };

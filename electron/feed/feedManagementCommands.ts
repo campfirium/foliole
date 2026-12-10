@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises';
 import { BrowserWindow, dialog, type WebContents } from 'electron';
 
 import { dismissFeedGaps } from '../../lib/core/feed/feedGaps.js';
-import { requestFeedHandoff } from '../../lib/core/feed/feedHandoff.js';
+import { requestFeedHandoff, requestFeedHandoffAll } from '../../lib/core/feed/feedHandoff.js';
 import { listFeedRemoteSources } from '../../lib/core/feed/feedRemoteSources.js';
 import { listFeedSubscriptions, removeFeedSubscription, type FeedSubscriptionPatch, updateFeedSubscription } from '../../lib/core/feed/feedSubscriptions.js';
 import { buildOpml, type OpmlFeedEntry } from '../../lib/core/feed/opml.js';
@@ -151,9 +151,14 @@ export function handleFeedManagementCommand(command: string, args: Record<string
       return saveFeedBufferSettings(parseBufferSettings(args), createFeedFetcherDeps().fetch);
     case NATIVE_COMMANDS.syncFeedBuffer:
       return syncFeedBufferNow();
-    case NATIVE_COMMANDS.requestFeedHandoff:
+    case NATIVE_COMMANDS.requestFeedHandoff: {
+      if (args.all === true) {
+        const fetcherDeviceKey = optionalString(args.fetcherDeviceKey, 'fetcherDeviceKey');
+        return requestFeedHandoffAll(openFeedDatabase(), fetcherDeviceKey ? { fetcherDeviceKey } : {});
+      }
       requestFeedHandoff(openFeedDatabase(), asString(args.sourceId, 'sourceId'));
       return null;
+    }
     default:
       return saveFeedFetchSettings(args);
   }

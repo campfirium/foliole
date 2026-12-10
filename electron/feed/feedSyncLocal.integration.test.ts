@@ -6,6 +6,7 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, expect, it } from 'vitest';
 
+import { readFeedHandoff, requestFeedHandoffAll } from '../../lib/core/feed/feedHandoff.js';
 import { readFeedItemScrollRatio, saveFeedItemProgress } from '../../lib/core/feed/feedItemProgress.js';
 import { listFeedRemoteSources } from '../../lib/core/feed/feedRemoteSources.js';
 import { ensureFeedSidecar, FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/feedSidecarSchema.js';
@@ -92,4 +93,24 @@ it('merges read and ignored field by field so neither overwrites the other', () 
   // Unread later wins over read earlier.
   const unread = { ...read, is_read: 0, read_changed_at: '2026-12-01T00:00:03.000Z' };
   expect(mergeFeedItemStates(merged, unread)).toMatchObject({ is_ignored: 1, is_read: 0 });
+});
+
+it('requests takeover for every active remote subscription at once while skipping left fetchers', () => {
+  sqlite.exec(`CREATE TABLE IF NOT EXISTS sync_group_devices (device_identity_key TEXT, state TEXT);
+    INSERT INTO sync_group_devices (device_identity_key, state) VALUES ('studio-mac', 'active'), ('old-mac', 'left');`);
+  const insertRemote = sqlite.prepare(`INSERT INTO feed.feed_sources (id, title, site_url, group_name, url_fingerprint, fetcher_device_key, fetcher_device_name)
+    VALUES (?, ?, NULL, ?, ?, ?, ?)`);
+  insertRemote.run('s1', 'Feed One', 'News', feedUrlFingerprint('https://one.example/feed'), 'studio-mac', 'Studio Mac');
+  insertRemote.run('s2', 'Feed Two', 'Tech', feedUrlFingerprint('https://two.example/feed'), 'studio-mac', 'Studio Mac');
+  insertRemote.run('s3', 'Gone Feed', null, feedUrlFingerprint('https://gone.example/feed'), 'old-mac', 'Old Mac');
+
+  expect(requestFeedHandoffAll(sqlite, { fetcherDeviceKey: 'studio-mac' }, '2026-12-10T00:00:00.000Z')).toBe(2);
+  expect(readFeedHandoff(sqlite, 's1')).toMatchObject({ requester_key: 'this-computer', source_id: 's1', state: 'requested' });
+  expect(readFeedHandoff(sqlite, 's2')).toMatchObject({ requester_key: 'this-computer', source_id: 's2', state: 'requested' });
+  expect(readFeedHandoff(sqlite, 's3')).toBeNull();
+  expect(states('feed_handoff').map((row) => row.object_id)).toEqual(['s1', 's2']);
+  // Calling again while already requested is idempotent.
+  expect(requestFeedHandoffAll(sqlite, { fetcherDeviceKey: 'studio-mac' }, '2026-12-10T00:01:00.000Z')).toBe(0);
+  // Left fetcher cannot be handed over online.
+  expect(() => requestFeedHandoffAll(sqlite, { fetcherDeviceKey: 'old-mac' })).toThrow(/No active remote subscriptions/);
 });
