@@ -18,7 +18,7 @@ export const ZH_HANS_DESKTOP_FEED_BUFFER_TRANSLATIONS: Partial<Record<Translatio
   'desktop.feed.buffer.stalled': 'Worker 自 {date} 起没有再抓取：可能免费版当天额度已用完，或 Worker 已停用。',
   'desktop.feed.buffer.storageFull': 'Worker 的存储空间快满了，暂停存新文章，等这台电脑收走后恢复。',
   'desktop.feed.buffer.backlog': '云端还有积压待收，下一轮继续收取；收完后才直接抓取订阅。',
-  'desktop.feed.buffer.cannotFetch': '云端代抓屡次抓不到这个订阅，而这台电脑能抓到，可能该站拦截了 Cloudflare。',
+  'desktop.feed.buffer.cannotFetch': '云端抓取屡次抓不到这个订阅，而这台电脑能抓到，可能该站拦截了 Cloudflare。',
   'desktop.feed.buffer.cannotFetchAction': '改为仅在本机抓取',
   'desktop.feed.display.title': '显示',
   'desktop.feed.summaryNote': '这篇只有摘要。',
