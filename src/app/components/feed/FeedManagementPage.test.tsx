@@ -44,7 +44,7 @@ it('keeps each row to name, post count and when the newest post came out', async
   renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
   await screen.findByText('Alpha');
   await waitFor(() => expect(ROW('a')?.textContent).toContain('14'));
-  expect(ROW('a')?.textContent).toMatch(/hours? ago/);
+  expect(ROW('a')?.textContent).toContain('5h');
   expect(ROW('b')?.textContent).toContain('—');
   expect(screen.queryByTestId('feed-auto-full-text')).toBeNull();
   expect(document.querySelector('[data-feed-interval]')).toBeNull();
@@ -55,7 +55,7 @@ it('shows the newest post as a short relative span with exact date on hover, kee
   repository.listSubscriptions.mockResolvedValue([subscription({ id: 'q', lastSuccessAt: new Date().toISOString(), title: 'Quiet blog' })]);
   renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
   await screen.findByText('Quiet blog');
-  await waitFor(() => expect(ROW('q')?.textContent).toMatch(/years ago/));
+  await waitFor(() => expect(ROW('q')?.textContent).toMatch(/\d+y/));
   expect(document.querySelector('[data-feed-subscription-row="q"] [data-feed-last-post]')?.getAttribute('title')).toMatch(/2021/);
   expect(document.querySelector('[data-feed-subscription-row="q"] [data-feed-failure]')).toBeNull();
 });

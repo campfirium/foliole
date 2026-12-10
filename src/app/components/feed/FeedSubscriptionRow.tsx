@@ -125,7 +125,7 @@ export function FeedSubscriptionRow({ bufferView, count, failure, latestAt, onEd
       </button>
       <div className="flex items-center justify-end">
         <span
-          className="truncate text-right text-ui-sm text-foreground/50 group-hover:hidden group-focus-within:hidden"
+          className="truncate text-right tabular-nums text-ui-sm text-foreground/50 group-hover:hidden group-focus-within:hidden"
           data-feed-last-post={latestAt ?? ''}
           title={latestAt ? formatFeedDate(latestAt, locale) : undefined}
         >

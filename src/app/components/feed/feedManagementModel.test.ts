@@ -38,12 +38,16 @@ describe('feed subscription management model', () => {
     ]);
   });
 
-  it('formats short locale-independent interval tags and relative last-post spans', () => {
+  it('formats short locale-independent interval tags and compact last-post ages', () => {
     expect([0, 15, 120, 1440].map(formatFeedShortInterval)).toEqual(['Manual', '15m', '2h', '1d']);
     const now = Date.parse('2026-12-10T00:00:00.000Z');
     expect(formatFeedLastPost(null, 'en', now)).toBe('—');
-    expect(formatFeedLastPost('2026-05-01T00:00:00.000Z', 'en', now)).toBe('7 months ago');
-    expect(formatFeedLastPost('2021-05-01T00:00:00.000Z', 'en', now)).toBe('6 years ago');
+    expect(formatFeedLastPost('2026-12-09T23:59:30.000Z', 'en', now)).toBe('<1m');
+    expect(formatFeedLastPost('2026-12-09T12:00:00.000Z', 'en', now)).toBe('12h');
+    expect(formatFeedLastPost('2026-12-05T00:00:00.000Z', 'en', now)).toBe('5d');
+    expect(formatFeedLastPost('2026-05-01T00:00:00.000Z', 'en', now)).toBe('7M');
+    expect(formatFeedLastPost('2025-12-15T00:00:00.000Z', 'en', now)).toBe('11M');
+    expect(formatFeedLastPost('2021-05-01T00:00:00.000Z', 'en', now)).toBe('5y');
   });
 
   it('spans a gap in whole days only when both of its ends are dated', () => {

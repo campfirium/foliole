@@ -38,11 +38,14 @@ it('shows Feed over a column without remounting the library underneath', () => {
   expect(screen.getByTestId('library')).toBe(library);
   expect(library.parentElement?.hasAttribute('inert')).toBe(true);
   expect(library.parentElement?.getAttribute('aria-hidden')).toBe('true');
+  expect(library.parentElement?.className).toContain('invisible');
+  expect(document.querySelector('[data-feed-mode-layer]')?.className).toContain('z-surface-raised');
 
   act(() => closeFeedView());
   expect(screen.queryByText('feed layer')).toBeNull();
   expect(screen.getByTestId('library')).toBe(library);
   expect(library.parentElement?.hasAttribute('inert')).toBe(false);
+  expect(library.parentElement?.className).not.toContain('invisible');
 });
 
 function FeedOpenProbe() {

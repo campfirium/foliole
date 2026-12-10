@@ -26,12 +26,12 @@ export function FeedModeSwap({ children, layer }: { children: ReactNode; layer: 
     <>
       <div
         aria-hidden={feed ? true : undefined}
-        className="contents"
+        className={feed ? 'contents invisible' : 'contents'}
         inert={Boolean(feed)}
       >
         {children}
       </div>
-      {feed ? <div className="absolute inset-0 z-10 flex min-h-0 min-w-0 overflow-hidden" data-feed-mode-layer="">{layer(feed)}</div> : null}
+      {feed ? <div className="absolute inset-0 z-surface-raised flex min-h-0 min-w-0 overflow-hidden" data-feed-mode-layer="">{layer(feed)}</div> : null}
     </>
   );
 }

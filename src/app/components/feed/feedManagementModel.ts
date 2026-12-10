@@ -48,20 +48,18 @@ export function formatFeedRelativeTime(value: string | null, locale: string, now
   return format.format(0, 'second');
 }
 
-/** When the newest post came out, always as a short relative span ("3 days ago", "7 months ago", "5 years ago"); "—" when there are no posts. */
-export function formatFeedLastPost(value: string | null, locale: string, now: number) {
+/** When the newest post came out, as a locale-independent compact age ("<1m", "5m", "12h", "5d", "7M", "6y"); "—" when there are no posts. */
+export function formatFeedLastPost(value: string | null, _locale: string, now: number) {
   const at = value ? Date.parse(value) : Number.NaN;
   if (Number.isNaN(at)) return '—';
-  const seconds = Math.round((at - now) / 1000);
-  const units: [Intl.RelativeTimeFormatUnit, number][] = [
-    ['year', 365 * 86400], ['month', 30 * 86400], ['week', 7 * 86400],
-    ['day', 86400], ['hour', 3600], ['minute', 60]
-  ];
-  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
-  for (const [unit, size] of units) {
-    if (Math.abs(seconds) >= size) return format.format(Math.round(seconds / size), unit);
-  }
-  return format.format(0, 'second');
+  const seconds = Math.max(0, Math.floor((now - at) / 1000));
+  if (seconds < 60) return '<1m';
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
+  const days = Math.floor(seconds / 86400);
+  if (days < 30) return `${days}d`;
+  if (days < 365) return `${Math.min(11, Math.floor(days / 30))}M`;
+  return `${Math.floor(days / 365)}y`;
 }
 
 /** Whole days a gap spans, when both ends are dated; at least one. */
