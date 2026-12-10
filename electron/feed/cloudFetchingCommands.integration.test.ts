@@ -37,7 +37,12 @@ vi.mock('electron', () => ({
     getVersion: () => '0.0.0'
   },
   BrowserWindow: { fromWebContents: () => null, getFocusedWindow: () => null, getAllWindows: () => [] },
-  safeStorage: { isEncryptionAvailable: () => true, encryptString: encrypted, decryptString: (value: Buffer) => Buffer.from(value).reverse().toString() },
+  safeStorage: {
+    isEncryptionAvailable: () => true,
+    getSelectedStorageBackend: () => 'gnome_libsecret',
+    encryptString: encrypted,
+    decryptString: (value: Buffer) => Buffer.from(value).reverse().toString()
+  },
   session: { fromPartition: () => ({ fetch: (url: string, init: RequestInit) => fetch(url, init) }) },
   shell: { openExternal: (url: string) => oauth.openExternal(url) }
 }));
