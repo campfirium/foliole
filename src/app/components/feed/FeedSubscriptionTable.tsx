@@ -5,31 +5,9 @@ import { classifyFeedFailure } from '../../../../lib/core/feed/feedFailure';
 import type { FeedSourceItemStats, FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 
+import { FeedCheckbox } from './FeedCheckbox';
 import { FEED_UNGROUPED_COLLAPSE_KEY, groupFeedSubscriptions } from './FeedSubscriptionColumn';
 import { FEED_TABLE_COLUMNS, FeedSubscriptionRow } from './FeedSubscriptionRow';
-
-function TriCheckbox({ ariaLabel, checked, className, dataTestId, disabled, indeterminate, onChange }: {
-  ariaLabel: string;
-  checked: boolean;
-  className: string;
-  dataTestId?: string;
-  disabled?: boolean;
-  indeterminate: boolean;
-  onChange: () => void;
-}) {
-  return (
-    <input
-      aria-label={ariaLabel}
-      checked={checked}
-      className={`size-3.5 cursor-pointer rounded accent-foreground ${className}`}
-      data-testid={dataTestId}
-      disabled={disabled}
-      onChange={onChange}
-      ref={(element) => { if (element) element.indeterminate = indeterminate; }}
-      type="checkbox"
-    />
-  );
-}
 
 function FeedGroupHeader({ allSelected, count, name, onToggle, onToggleSelect, open, selectionActive, someSelected }: {
   allSelected: boolean;
@@ -44,16 +22,14 @@ function FeedGroupHeader({ allSelected, count, name, onToggle, onToggleSelect, o
   const { t } = useLocalization();
   return (
     <div className="group flex items-center gap-3 px-2 pb-1.5 pt-4 text-ui-sm text-foreground/60">
-      <label className="flex size-6 cursor-pointer items-center justify-center">
-        <TriCheckbox
-          ariaLabel={t('desktop.feed.manage.selectGroup', { name })}
-          checked={allSelected}
-          className={someSelected || selectionActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-70 focus-visible:opacity-100'}
-          dataTestId={`feed-select-group-${name}`}
-          indeterminate={someSelected && !allSelected}
-          onChange={onToggleSelect}
-        />
-      </label>
+      <FeedCheckbox
+        ariaLabel={t('desktop.feed.manage.selectGroup', { name })}
+        checked={allSelected}
+        className={someSelected || selectionActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'}
+        dataTestId={`feed-select-group-${name}`}
+        indeterminate={someSelected && !allSelected}
+        onChange={onToggleSelect}
+      />
       <button aria-expanded={open} className="inline-flex items-center gap-1.5 text-left hover:text-foreground" data-feed-group={name} onClick={onToggle} type="button">
         {open ? <ChevronDown aria-hidden="true" className="text-foreground/50" size={14} /> : <ChevronRight aria-hidden="true" className="text-foreground/50" size={14} />}
         <span className="font-medium">{name}</span>
@@ -71,17 +47,15 @@ function FeedTableHeaderRow({ onToggleAll, selectedVisible, visibleCount }: {
   const { t } = useLocalization();
   return (
     <div className={`grid items-center gap-3 border-b border-foreground/[0.08] px-2 py-2 text-ui-xs text-foreground/45 ${FEED_TABLE_COLUMNS}`}>
-      <label className="flex size-6 cursor-pointer items-center justify-center">
-        <TriCheckbox
-          ariaLabel={t('desktop.feed.manage.selectAll')}
-          checked={visibleCount > 0 && selectedVisible === visibleCount}
-          className={selectedVisible > 0 ? 'opacity-100' : 'opacity-50 hover:opacity-100'}
-          dataTestId="feed-select-all"
-          disabled={visibleCount === 0}
-          indeterminate={selectedVisible > 0 && selectedVisible < visibleCount}
-          onChange={onToggleAll}
-        />
-      </label>
+      <FeedCheckbox
+        ariaLabel={t('desktop.feed.manage.selectAll')}
+        checked={visibleCount > 0 && selectedVisible === visibleCount}
+        className={selectedVisible > 0 ? 'opacity-100' : 'opacity-65 hover:opacity-100'}
+        dataTestId="feed-select-all"
+        disabled={visibleCount === 0}
+        indeterminate={selectedVisible > 0 && selectedVisible < visibleCount}
+        onChange={onToggleAll}
+      />
       <span>{t('desktop.feed.manage.column.name')}</span>
       <span className="text-right">{t('desktop.feed.manage.column.posts')}</span>
       <span className="text-right">{t('desktop.feed.manage.column.lastPost')}</span>

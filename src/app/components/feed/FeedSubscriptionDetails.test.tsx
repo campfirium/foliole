@@ -43,22 +43,25 @@ beforeEach(() => {
   repository.listSubscriptions.mockResolvedValue([subscription({}), subscription({ feedUrl: 'https://b.example/feed', groupName: null, id: 'b', title: 'Beta' })]);
 });
 
-it('opens the centered edit dialog from a row with its address, fetch status and settings, without inline drawers', async () => {
+it('opens the centered edit dialog from a row with address, fetch status and isolated unsubscribe, with no redundant edit icon', async () => {
   renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
   await screen.findByText('Alpha');
+  expect(document.querySelector('[data-feed-row-edit="a"]')).toBeNull();
   fireEvent.click(document.querySelector('[data-feed-row-open="a"]')!);
   const dialog = within(await screen.findByTestId('feed-subscription-edit'));
   expect(dialog.getByText('https://a.example/feed')).toBeTruthy();
   expect(dialog.getByTestId('feed-edit-copy-url')).toBeTruthy();
   expect(document.querySelector('[data-testid="feed-subscription-edit"] [data-feed-status="ok"]')?.textContent).toMatch(/Fetching fine · last fetched/);
-  expect(dialog.queryByRole('button', { name: 'Unsubscribe' })).toBeNull();
+  fireEvent.click(dialog.getByTestId('feed-edit-unsubscribe'));
+  await waitFor(() => expect(repository.removeSubscription).toHaveBeenCalledWith('a'));
+  await waitFor(() => expect(screen.queryByTestId('feed-subscription-edit')).toBeNull());
 });
 
 it('shows the failure reason inside the edit dialog and saves edits cleanly', async () => {
   repository.listSubscriptions.mockResolvedValue([subscription({ failureCount: 1, lastError: 'HTTP 503' })]);
   renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
   await screen.findByText('Alpha');
-  fireEvent.click(document.querySelector('[data-feed-row-edit="a"]')!);
+  fireEvent.click(document.querySelector('[data-feed-row-open="a"]')!);
   const dialog = within(await screen.findByTestId('feed-subscription-edit'));
   expect(document.querySelector('[data-testid="feed-subscription-edit"] [data-feed-status="failing"]')?.textContent).toMatch(/Reason: HTTP 503.*last success/);
   fireEvent.change(dialog.getByDisplayValue('Alpha'), { target: { value: 'Alpha news' } });

@@ -19,11 +19,34 @@ import {
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
 import { errorMessage } from './feedArticleActions';
-import { patchSubscription } from './feedSubscriptionActions';
+import { patchSubscription, useFeedSubscriptionActions } from './feedSubscriptionActions';
 import { type FeedEditDraft, draftOfSubscription, feedDraftPatch } from './feedSubscriptionDraft';
 import { FeedSubscriptionFields } from './FeedSubscriptionFields';
 import { FeedSubscriptionNotes } from './FeedSubscriptionNotes';
 import { useFeedBufferView } from './useFeedManagementData';
+
+function EditDialogHeader({ bufferView, failure, onCopyUrl, subscription }: {
+  bufferView: FeedBufferSettingsView | null;
+  failure: FeedFailureKind | null;
+  onCopyUrl: () => void;
+  subscription: FeedSubscription;
+}) {
+  const { t } = useLocalization();
+  return (
+    <div className="min-w-0 shrink-0 px-6 pt-5">
+      <AppDialogTitle className="truncate text-ui-lg font-medium">{t('desktop.feed.editTitle', { title: subscription.title })}</AppDialogTitle>
+      <div className="mt-1 flex items-center justify-between gap-2 text-ui-sm text-foreground/50">
+        <AppDialogDescription className="min-w-0 truncate font-mono" title={subscription.feedUrl}>{subscription.feedUrl}</AppDialogDescription>
+        <button className="shrink-0 hover:text-foreground" data-testid="feed-edit-copy-url" onClick={onCopyUrl} type="button">
+          {t('desktop.feed.manage.copy')}
+        </button>
+      </div>
+      <div className="mt-1.5 text-ui-sm text-foreground/60">
+        <FeedSubscriptionNotes bufferView={bufferView} failure={failure} subscription={subscription} />
+      </div>
+    </div>
+  );
+}
 
 function EditDialogContent({ bufferView: providedBuffer, failure, groupNames, onClose, subscription }: {
   bufferView?: FeedBufferSettingsView | null | undefined;
@@ -36,10 +59,12 @@ function EditDialogContent({ bufferView: providedBuffer, failure, groupNames, on
   const loadedBuffer = useFeedBufferView();
   const bufferView = providedBuffer !== undefined ? providedBuffer : loadedBuffer;
   const formId = useId();
+  const actions = useFeedSubscriptionActions(subscription);
   const [draft, setDraft] = useState<FeedEditDraft>(() => draftOfSubscription(subscription));
   const fail = (error: unknown) => showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) }));
   const copyUrl = () => navigator.clipboard.writeText(subscription.feedUrl)
     .then(() => showAppRuntimeNotice(t('desktop.feed.copiedFeedUrl'), 'success')).catch(fail);
+  const unsubscribe = () => void actions.unsubscribe().then((removed) => { if (removed) onClose(); });
   const submit = (event: FormEvent) => {
     event.preventDefault();
     void patchSubscription(subscription.id, feedDraftPatch(draft)).then(onClose).catch(fail);
@@ -49,18 +74,7 @@ function EditDialogContent({ bufferView: providedBuffer, failure, groupNames, on
       <AppDialogPortal>
         <AppDialogOverlay />
         <AppDialogContent className="w-[min(460px,calc(100vw-32px))]" data-testid="feed-subscription-edit" layout="task">
-          <div className="min-w-0 shrink-0 px-6 pt-5">
-            <AppDialogTitle className="truncate text-ui-lg font-medium">{t('desktop.feed.editTitle', { title: subscription.title })}</AppDialogTitle>
-            <div className="mt-1 flex items-center justify-between gap-2 text-ui-sm text-foreground/50">
-              <AppDialogDescription className="min-w-0 truncate font-mono" title={subscription.feedUrl}>{subscription.feedUrl}</AppDialogDescription>
-              <button className="shrink-0 hover:text-foreground" data-testid="feed-edit-copy-url" onClick={() => void copyUrl()} type="button">
-                {t('desktop.feed.manage.copy')}
-              </button>
-            </div>
-            <div className="mt-1.5 text-ui-sm text-foreground/60">
-              <FeedSubscriptionNotes bufferView={bufferView} failure={failure ?? null} subscription={subscription} />
-            </div>
-          </div>
+          <EditDialogHeader bufferView={bufferView} failure={failure ?? null} onCopyUrl={() => void copyUrl()} subscription={subscription} />
           <AppDialogBody className="!pt-4">
             <form className="flex flex-col gap-3" id={formId} noValidate onSubmit={submit}>
               <FeedSubscriptionFields
@@ -71,9 +85,14 @@ function EditDialogContent({ bufferView: providedBuffer, failure, groupNames, on
               />
             </form>
           </AppDialogBody>
-          <AppDialogActions>
-            <AppDialogClose asChild><AppButton type="button" variant="ghost">{t('common.cancel')}</AppButton></AppDialogClose>
-            <AppButton data-testid="feed-edit-save" form={formId} type="submit" variant="emphasis">{t('desktop.feed.editSave')}</AppButton>
+          <AppDialogActions className="justify-between">
+            <AppButton className="text-foreground/55 hover:text-destructive" data-testid="feed-edit-unsubscribe" onClick={unsubscribe} type="button" variant="ghost">
+              {t('desktop.feed.unsubscribe')}
+            </AppButton>
+            <div className="flex items-center gap-2">
+              <AppDialogClose asChild><AppButton type="button" variant="ghost">{t('common.cancel')}</AppButton></AppDialogClose>
+              <AppButton data-testid="feed-edit-save" form={formId} type="submit" variant="emphasis">{t('desktop.feed.editSave')}</AppButton>
+            </div>
           </AppDialogActions>
         </AppDialogContent>
       </AppDialogPortal>

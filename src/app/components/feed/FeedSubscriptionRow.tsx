@@ -1,4 +1,4 @@
-import { Pencil, RefreshCw, Trash2 } from 'lucide-react';
+import { RefreshCw, Trash2 } from 'lucide-react';
 import type { MouseEvent as ReactMouseEvent } from 'react';
 
 import type { FeedFailureKind } from '../../../../lib/core/feed/feedFailure';
@@ -7,11 +7,12 @@ import { useLocalization } from '../../../shared/localization/LocalizationProvid
 import { FeedSourceAvatar } from '../../../shared/ui/feed/FeedSourceAvatar';
 
 import { formatFeedDate } from './FeedArticleReader';
+import { FeedCheckbox } from './FeedCheckbox';
 import { formatFeedLastPost } from './feedManagementModel';
 import { useFeedSubscriptionActions } from './feedSubscriptionActions';
 
 /** Column layout shared by the table header and every row: checkbox, name, posts, last post (swaps to row actions on hover). */
-export const FEED_TABLE_COLUMNS = 'grid-cols-[1.5rem_minmax(0,1fr)_3.5rem_6.5rem]';
+export const FEED_TABLE_COLUMNS = 'grid-cols-[1.5rem_minmax(0,1fr)_3.5rem_6rem]';
 const ROW_MAIN_COLUMNS = 'col-span-2 grid h-full min-w-0 grid-cols-[minmax(0,1fr)_3.5rem] items-center gap-3 text-left';
 const ACTION_BUTTON = 'flex size-7 items-center justify-center rounded-md text-foreground/55 transition-colors hover:bg-foreground/[0.06] hover:text-foreground';
 
@@ -29,9 +30,8 @@ function FeedFailureTag({ failure, message }: { failure: FeedFailureKind; messag
   );
 }
 
-function FeedRowHoverActions({ id, onEdit, onRefresh, onUnsubscribe }: {
+function FeedRowHoverActions({ id, onRefresh, onUnsubscribe }: {
   id: string;
-  onEdit: () => void;
   onRefresh: () => void;
   onUnsubscribe: () => void;
 }) {
@@ -40,9 +40,6 @@ function FeedRowHoverActions({ id, onEdit, onRefresh, onUnsubscribe }: {
     <div className="hidden items-center justify-end gap-0.5 group-hover:flex group-focus-within:flex">
       <button aria-label={t('desktop.feed.refreshNow')} className={ACTION_BUTTON} data-feed-row-refresh={id} onClick={onRefresh} title={t('desktop.feed.refreshNow')} type="button">
         <RefreshCw size={14} strokeWidth={1.9} />
-      </button>
-      <button aria-label={t('desktop.feed.edit')} className={ACTION_BUTTON} data-feed-row-edit={id} onClick={onEdit} title={t('desktop.feed.edit')} type="button">
-        <Pencil size={14} strokeWidth={1.9} />
       </button>
       <button aria-label={t('desktop.feed.unsubscribe')} className={`${ACTION_BUTTON} hover:text-destructive`} data-feed-row-unsubscribe={id} onClick={onUnsubscribe} title={t('desktop.feed.unsubscribe')} type="button">
         <Trash2 size={14} strokeWidth={1.9} />
@@ -53,7 +50,7 @@ function FeedRowHoverActions({ id, onEdit, onRefresh, onUnsubscribe }: {
 
 /**
  * One subscription as a single compact row: checkbox, icon and name (with a problem tag only when fetching really
- * fails), post count, and when its newest post came out (swapping to refresh/edit/unsubscribe icons on hover).
+ * fails), post count, and when its newest post came out (swapping to refresh/unsubscribe icons on hover).
  */
 export function FeedSubscriptionRow({ count, failure, latestAt, onEdit, onOpenMenu, onToggleSelect, selected, selectionActive, subscription }: {
   count: number;
@@ -76,16 +73,13 @@ export function FeedSubscriptionRow({ count, failure, latestAt, onEdit, onOpenMe
       data-feed-subscription-row={subscription.id}
       onContextMenu={(event) => onOpenMenu(event, subscription)}
     >
-      <label className="flex size-6 cursor-pointer items-center justify-center">
-        <input
-          aria-label={t('desktop.feed.manage.selectRow', { title: subscription.title })}
-          checked={selected}
-          className={`size-3.5 cursor-pointer rounded accent-foreground ${selected || selectionActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-70 focus-visible:opacity-100'}`}
-          data-feed-select={subscription.id}
-          onChange={onToggleSelect}
-          type="checkbox"
-        />
-      </label>
+      <FeedCheckbox
+        ariaLabel={t('desktop.feed.manage.selectRow', { title: subscription.title })}
+        checked={selected}
+        className={selected || selectionActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'}
+        dataFeedSelect={subscription.id}
+        onChange={onToggleSelect}
+      />
       <button className={ROW_MAIN_COLUMNS} data-feed-row-open={subscription.id} onClick={onEdit} type="button">
         <span className="flex min-w-0 items-center gap-2.5">
           <span className="flex size-5 shrink-0 items-center justify-center rounded bg-foreground/[0.06]" title={subscription.feedUrl}>
@@ -106,7 +100,6 @@ export function FeedSubscriptionRow({ count, failure, latestAt, onEdit, onOpenMe
         </span>
         <FeedRowHoverActions
           id={subscription.id}
-          onEdit={onEdit}
           onRefresh={() => void actions.retry()}
           onUnsubscribe={() => void actions.unsubscribe()}
         />

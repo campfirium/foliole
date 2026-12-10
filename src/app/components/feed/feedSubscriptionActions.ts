@@ -91,8 +91,15 @@ export function useFeedSubscriptionActions(subscription: FeedSubscription) {
       description: t('desktop.feed.unsubscribeDescription'),
       title: t('desktop.feed.unsubscribeTitle', { title: subscription.title })
     });
-    if (!confirmed) return;
-    await getFeedRepository()!.removeSubscription(subscription.id).then(notifyFeedDataChanged).catch(fail);
+    if (!confirmed) return false;
+    try {
+      await getFeedRepository()!.removeSubscription(subscription.id);
+      notifyFeedDataChanged();
+      return true;
+    } catch (error) {
+      fail(error);
+      return false;
+    }
   };
   return { fail, moveToGroup, rename, retry, unsubscribe };
 }
