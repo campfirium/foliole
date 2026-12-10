@@ -104,7 +104,7 @@ async function verifyWorker(connection: Connection, dependencies: CloudDeployDep
     try {
       const response = await fetchWorker(connection.url + '/v1/status', {
         headers: { accept: 'application/json', authorization: `Bearer ${connection.token}` },
-        redirect: 'error', signal: requestSignal
+        credentials: 'omit', redirect: 'error', signal: requestSignal
       });
       if (response.ok && parseFeedBufferStatus(await response.json())?.protocol === FEED_BUFFER_PROTOCOL) return;
       await response.body?.cancel().catch(() => undefined);

@@ -54,9 +54,9 @@ function parseListQuery(args: Record<string, unknown>): FeedItemListQuery {
   return query;
 }
 
-export function handleFeedCommand(command: string, args: Record<string, unknown>) {
+export function handleFeedCommand(command: string, args: Record<string, unknown>, owner?: import('electron').WebContents) {
   if (isFeedManagementCommand(command)) {
-    return handleFeedManagementCommand(command, args ?? {});
+    return handleFeedManagementCommand(command, args ?? {}, owner);
   }
   if (!FEED_COMMANDS.has(command)) return undefined;
   switch (command) {

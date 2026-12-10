@@ -51,7 +51,7 @@ function createCloudflareRequest(token: string, signal: AbortSignal, fetchImpl: 
     let response: Response;
     try {
       response = await fetchImpl(apiBase + route, {
-        method, headers, redirect: 'error', signal: requestSignal,
+        method, headers, credentials: 'omit', redirect: 'error', signal: requestSignal,
         body: body instanceof FormData ? body : JSON.stringify(body)
       });
     } catch {

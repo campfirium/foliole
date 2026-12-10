@@ -1,6 +1,6 @@
 import { writeFile } from 'node:fs/promises';
 
-import { BrowserWindow, dialog } from 'electron';
+import { BrowserWindow, dialog, type WebContents } from 'electron';
 
 import { dismissFeedGaps } from '../../lib/core/feed/feedGaps.js';
 import { requestFeedHandoff } from '../../lib/core/feed/feedHandoff.js';
@@ -11,6 +11,7 @@ import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { asString, asStringArray } from '../ipc/commandParsers.js';
 
+import { handleFeedBufferCloudCommand, hasActiveFeedBufferCloudDeploy } from './feedBufferCloudCommands.js';
 import { loadFeedBufferSettingsView, saveFeedBufferSettings } from './feedBufferRuntime.js';
 import { importFeedSubscriptions } from './feedImport.js';
 import {
@@ -39,6 +40,9 @@ const MANAGEMENT_COMMANDS = new Set<string>([
   NATIVE_COMMANDS.updateFeedSubscription,
   NATIVE_COMMANDS.loadFeedBufferSettings,
   NATIVE_COMMANDS.saveFeedBufferSettings,
+  NATIVE_COMMANDS.startFeedBufferCloudDeploy,
+  NATIVE_COMMANDS.respondFeedBufferCloudDeploy,
+  NATIVE_COMMANDS.cancelFeedBufferCloudDeploy,
   NATIVE_COMMANDS.syncFeedBuffer
 ]);
 
@@ -101,7 +105,7 @@ async function exportSubscriptions() {
 }
 
 /** Subscription management on the fetcher: refresh, OPML, per-source settings and fetch settings. */
-export function handleFeedManagementCommand(command: string, args: Record<string, unknown>) {
+export function handleFeedManagementCommand(command: string, args: Record<string, unknown>, owner?: WebContents) {
   if (FETCHING_COMMANDS.has(command)) assertFeedEnabled();
   switch (command) {
     case NATIVE_COMMANDS.refreshFeedSubscriptions: {
@@ -138,7 +142,12 @@ export function handleFeedManagementCommand(command: string, args: Record<string
       return listFeedRemoteSources(openFeedDatabase());
     case NATIVE_COMMANDS.loadFeedBufferSettings:
       return loadFeedBufferSettingsView();
+    case NATIVE_COMMANDS.startFeedBufferCloudDeploy:
+    case NATIVE_COMMANDS.respondFeedBufferCloudDeploy:
+    case NATIVE_COMMANDS.cancelFeedBufferCloudDeploy:
+      return handleFeedBufferCloudCommand(command, args, owner);
     case NATIVE_COMMANDS.saveFeedBufferSettings:
+      if (hasActiveFeedBufferCloudDeploy()) throw new Error('A Cloud Fetching operation is in progress.');
       return saveFeedBufferSettings(parseBufferSettings(args), createFeedFetcherDeps().fetch);
     case NATIVE_COMMANDS.syncFeedBuffer:
       return syncFeedBufferNow();

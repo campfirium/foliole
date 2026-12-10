@@ -19,6 +19,7 @@ import { stopDevScreenshotServer } from './devScreenshotServer.js';
 import { appendMainProcessDiagnosticLog } from './diagnostics/mainProcessDiagnostics.js';
 import { installExternalDocumentFileOpenLifecycle } from './externalDocumentFileOpen.js';
 import { stopExternalSearchBackgroundRefresh } from './externalSearchBackgroundRefreshRuntime.js';
+import { stopFeedBufferCloudDeploy } from './feed/feedBufferCloudCommands.js';
 import { stopFeedScheduler } from './feed/feedRuntime.js';
 import { stopDesktopForegroundTime } from './foregroundTimeRuntime.js';
 import {
@@ -85,6 +86,7 @@ function installBeforeQuitLifecycle() {
   installMacosDailyDebugExitHandler({ app, getWindows: () => BrowserWindow.getAllWindows() });
   const devRestartIntentWatcher = installDevRestartIntentWatcher({ app, getWindows: () => BrowserWindow.getAllWindows() });
   const devRendererReloadIntentWatcher = installDevRendererReloadIntentWatcher({ getWindows: () => BrowserWindow.getAllWindows() });
+  let cloudDeploymentAtQuit: ReturnType<typeof stopFeedBufferCloudDeploy>;
   const coordinateBeforeQuit = createBeforeQuitCoordinator({
     prepare: () => {
       markAppQuittingForBackgroundPresence();
@@ -92,6 +94,7 @@ function installBeforeQuitLifecycle() {
       devRendererReloadIntentWatcher?.close();
       stopExternalSearchBackgroundRefresh();
       stopFeedScheduler();
+      cloudDeploymentAtQuit = stopFeedBufferCloudDeploy();
       stopSearchIndexInvalidationScheduler();
       stopSearchAliasMirror();
       stopReadwiseBackgroundServices();
@@ -103,6 +106,7 @@ function installBeforeQuitLifecycle() {
       void stopLanWorkspaceSyncServer().catch((error) => appendMainProcessDiagnosticLog('lan_sync_stop_failed', { error }));
     },
     flush: async () => {
+      await cloudDeploymentAtQuit;
       await stopDesktopForegroundTime();
       await flushReadingProgressForWindows(BrowserWindow.getAllWindows());
       await flushCoalescedWorkspaceSearchInvalidations();

@@ -47,7 +47,24 @@ export interface FeedImportSummary {
 }
 
 /** The cloud buffer as the management page sees it; the token stays in the main process. */
+export type FeedBufferCloudAction = 'connect' | 'upgrade' | 'disconnect' | 'delete';
+
+export type FeedBufferCloudResponse = { promptId: string } & (
+  { kind: 'account'; accountId: string } | { kind: 'subdomain'; subdomain: string }
+);
+
+export type FeedBufferCloudProgressEvent =
+  | { stage: 'authorizing' | 'checking-account' | 'deploying' | 'verifying' | 'deleting' | 'collecting' }
+  | { stage: 'needs-account'; promptId: string; accounts: { id: string; name: string }[] }
+  | { stage: 'needs-subdomain'; promptId: string; issue?: 'subdomain-conflict' | 'workers-terms' | 'invalid-subdomain'; previous?: string };
+
+export type FeedBufferCloudResult =
+  | { status: 'completed'; view: FeedBufferSettingsView; revocationFailed: boolean }
+  | { status: 'cancelled' }
+  | { status: 'failed'; reason: string; revocationFailed: boolean };
+
 export interface FeedBufferSettingsView {
+  managed?: boolean;
   /** The last collection stopped with posts still waiting in the buffer; the next round goes on collecting. */
   backlog: boolean;
   /** Subscriptions the buffer keeps failing to fetch. */
@@ -134,5 +151,8 @@ export interface NativeFeedCommandMap {
   [NATIVE_COMMANDS.loadFeedBufferSettings]: { args: undefined; result: FeedBufferSettingsView };
   [NATIVE_COMMANDS.saveFeedBufferSettings]: { args: FeedBufferSettingsInput; result: FeedBufferSaveResult };
   /** Sends the subscription list and collects what the cloud buffer stored. */
+  [NATIVE_COMMANDS.startFeedBufferCloudDeploy]: { args: { action: FeedBufferCloudAction }; result: FeedBufferCloudResult };
+  [NATIVE_COMMANDS.respondFeedBufferCloudDeploy]: { args: FeedBufferCloudResponse; result: boolean };
+  [NATIVE_COMMANDS.cancelFeedBufferCloudDeploy]: { args: undefined; result: boolean };
   [NATIVE_COMMANDS.syncFeedBuffer]: { args: undefined; result: FeedBufferSyncSummary };
 }

@@ -3,6 +3,7 @@ import type { WorkspaceRefreshScope } from '../../../lib/core/database/workspace
 import type { NativeAssistantTurnEvent } from '../../../lib/platform/nativeAssistantContract';
 import type { NativeInvoke } from '../../../lib/platform/nativeContract';
 import type { NativeExternalFolderScansChange } from '../../../lib/platform/nativeExternalFolderScanContract';
+import type { FeedBufferCloudProgressEvent } from '../../../lib/platform/nativeFeedContract';
 import type { NativeDesktopUpdateState } from '../../../lib/platform/nativeUpdateContract';
 import type { RuntimeStateChange } from '../../../lib/platform/runtimeStateContract';
 import type { SyncGroupDiscoverySnapshot } from '../../../lib/platform/syncGroupDiscoveryContract';
@@ -98,6 +99,7 @@ export interface ElectronAPI {
   onManagedInboxUpdated: (handler: (payload: ManagedInboxUpdatedPayload | string) => void) => () => void;
   onNativeMenuCommand: (handler: (commandId: string) => void) => () => void;
   onNativeKeyboardInput?: (handler: (payload: NativeKeyboardInputPayload) => void) => () => void;
+  onFeedBufferDeployProgress?: (handler: (payload: FeedBufferCloudProgressEvent) => void) => () => void;
   onRuntimeStateChanged?: (handler: (change: RuntimeStateChange) => void) => () => void;
   onReadwiseBookEpubProgress?: (
     handler: (payload: { detail: string; nodeId: string; operationId?: string; phase: string; progress: number }) => void

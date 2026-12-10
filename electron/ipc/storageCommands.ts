@@ -54,7 +54,7 @@ export async function handleStorageCommand(
   window: Parameters<typeof handleStorageAttachmentCommand>[2] = null,
   owner?: WebContents
 ): Promise<unknown> {
-  const diveResult = handleDiveCommand(command, args) ?? handleFeedCommand(command, args);
+  const diveResult = handleDiveCommand(command, args) ?? handleFeedCommand(command, args, owner);
   if (diveResult !== undefined) return diveResult;
   if (command === NATIVE_COMMANDS.setNodeContentEditingSession) return handleContentEditingSession(args);
   if (command === NATIVE_COMMANDS.retainNodeEditorBase ||

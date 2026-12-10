@@ -17,6 +17,9 @@ function initialState() {
     subdomain: 'chosen' as string | null,
     database: null as { uuid: string; unread: string[] } | null,
     worker: null as { token: string; databaseId: string } | null,
+    expectedCode: 'worker source',
+    revoked: false,
+    pushed: [] as { id: string; url: string }[],
     edgeResponses: [] as Array<number | { protocol: number }>,
     deleteDatabaseStatus: 200,
     scheduleStatus: 200,
@@ -33,7 +36,7 @@ async function uploadWorker(state: FixtureState, incoming: IncomingMessage, resp
   const form = await request.formData();
   const metadata = JSON.parse(String(form.get('metadata')));
   const worker = form.get('worker.js');
-  if (!(worker instanceof Blob) || worker.type !== 'application/javascript+module' || (await worker.text()) !== 'worker source'
+  if (!(worker instanceof Blob) || worker.type !== 'application/javascript+module' || (await worker.text()) !== state.expectedCode
     || metadata.main_module !== 'worker.js' || metadata.compatibility_date !== '2026-10-01') {
     return cloud(response, null, 400);
   }
@@ -60,7 +63,8 @@ async function handle(state: FixtureState, incoming: IncomingMessage, response: 
     response.end(JSON.stringify(status));
     return;
   }
-  if (headers.authorization !== `Bearer ${oauthToken}`) return cloud(response, null, 403);
+  if (pathname?.startsWith('/v1/')) return handleCollect(state, incoming, response);
+  if (state.revoked || headers.authorization !== `Bearer ${oauthToken}`) return cloud(response, null, 403);
   if (pathname === '/client/v4/accounts') return cloud(response, state.accounts);
   if (pathname === '/client/v4/accounts/other/workers/subdomain') return cloud(response, { subdomain: 'other' });
   if (pathname === accountSubdomain && method === 'GET') {
@@ -101,6 +105,22 @@ async function handle(state: FixtureState, incoming: IncomingMessage, response: 
     return cloud(response, null, state.deleteDatabaseStatus);
   }
   return cloud(response, null, 400);
+}
+
+async function handleCollect(state: FixtureState, request: IncomingMessage, response: ServerResponse) {
+  if (!state.worker || request.headers.authorization !== `Bearer ${state.worker.token}`) {
+    return response.writeHead(401).end();
+  }
+  response.setHeader('content-type', 'application/json');
+  if (request.url?.startsWith('/v1/entries?')) return response.end(JSON.stringify({ cursor: 0, entries: [], hasMore: false }));
+  if (request.url === '/v1/subscriptions' && request.method === 'PUT') {
+    const chunks: Buffer[] = [];
+    for await (const chunk of request) chunks.push(chunk);
+    const { subscriptions, version } = JSON.parse(Buffer.concat(chunks).toString());
+    state.pushed = subscriptions;
+    return response.end(JSON.stringify({ count: subscriptions.length, version }));
+  }
+  return response.writeHead(404).end();
 }
 
 export async function startCloudflareFixture() {

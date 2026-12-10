@@ -180,6 +180,9 @@ const STORAGE_COMMANDS_WITH_INTERNAL_COORDINATION = new Set<string>([
   NATIVE_COMMANDS.fetchFeedItemFullText,
   // Talks to the cloud buffer; takes the connection only to read and store.
   NATIVE_COMMANDS.syncFeedBuffer,
+  NATIVE_COMMANDS.startFeedBufferCloudDeploy,
+  NATIVE_COMMANDS.respondFeedBufferCloudDeploy,
+  NATIVE_COMMANDS.cancelFeedBufferCloudDeploy,
   // Waits on a save dialog; reads the subscriptions on its own.
   NATIVE_COMMANDS.exportFeedSubscriptions,
   NATIVE_COMMANDS.syncCompanionNow

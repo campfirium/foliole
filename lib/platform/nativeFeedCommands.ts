@@ -22,5 +22,8 @@ export const NATIVE_FEED_COMMANDS = {
   saveFeedFetchSettings: 'save_feed_fetch_settings',
   loadFeedBufferSettings: 'load_feed_buffer_settings',
   saveFeedBufferSettings: 'save_feed_buffer_settings',
+  startFeedBufferCloudDeploy: 'start_feed_buffer_cloud_deploy',
+  respondFeedBufferCloudDeploy: 'respond_feed_buffer_cloud_deploy',
+  cancelFeedBufferCloudDeploy: 'cancel_feed_buffer_cloud_deploy',
   syncFeedBuffer: 'sync_feed_buffer'
 } as const;

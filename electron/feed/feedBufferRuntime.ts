@@ -1,5 +1,6 @@
 import {
   assertFeedBufferUrl,
+  emptyFeedBufferState,
   FEED_BUFFER_SETTINGS_KEY,
   FEED_BUFFER_STATE_KEY,
   type FeedBufferSettings,
@@ -8,9 +9,9 @@ import {
   normalizeFeedBufferState
 } from '../../lib/core/feed/feedBufferRules.js';
 import type { FeedBufferSaveResult, FeedBufferSettingsInput, FeedBufferSettingsView } from '../../lib/platform/nativeFeedContract.js';
-import { runWithDatabaseConnectionOwner } from '../database/connection.js';
-import { loadJsonSetting, saveJsonSetting } from '../database/settingsStore.js';
-import { hasPublishDeviceSecret, readPublishDeviceSecret, writePublishDeviceSecret } from '../security/publishDeviceSecretStore.js';
+import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
+import { loadJsonSetting, saveJsonSetting, writeJsonSetting } from '../database/settingsStore.js';
+import { deletePublishDeviceSecret, hasPublishDeviceSecret, readPublishDeviceSecret, writePublishDeviceSecret } from '../security/publishDeviceSecretStore.js';
 
 import { type FeedBufferDeps, FeedBufferError, readFeedBufferStatus } from './feedBufferSync.js';
 import type { FeedFetcherDeps } from './feedFetcher.js';
@@ -38,6 +39,7 @@ export function loadFeedBufferSettingsView(now = Date.now()): FeedBufferSettings
     lastReceived: state.lastReceived,
     lastRunAt: state.lastRunAt,
     lastSyncAt: state.lastSyncAt,
+    ...(settings.managed ? { managed: true } : {}),
     stalled: settings.enabled && isFeedBufferStalled(state.lastRunAt, now),
     storageFull: state.storageFull,
     url: settings.url
@@ -52,6 +54,8 @@ export function loadFeedBufferSettingsView(now = Date.now()): FeedBufferSettings
 export async function saveFeedBufferSettings(input: FeedBufferSettingsInput, fetch: FeedFetch): Promise<FeedBufferSaveResult> {
   const settings = normalizeFeedBufferSettings(input);
   const token = input.token?.trim() || null;
+  const previous = loadSettings();
+  if (previous.managed && settings.url === previous.url && !token) settings.managed = true;
   if (token !== null && token.length < MIN_TOKEN_LENGTH) throw new Error(`The token must be at least ${MIN_TOKEN_LENGTH} characters.`);
   if (settings.enabled) {
     assertFeedBufferUrl(settings.url);
@@ -71,12 +75,48 @@ export async function saveFeedBufferSettings(input: FeedBufferSettingsInput, fet
   return { failure: null, view: loadFeedBufferSettingsView() };
 }
 
+export function readFeedBufferCloudSetup() {
+  return { settings: loadSettings(), token: readPublishDeviceSecret(TOKEN_FILE, TOKEN_LABEL) };
+}
+
+/** Keeps the prior connection usable if saving the new SQLite settings fails. */
+export function saveFeedBufferCloudSetup(connection: { url: string; token: string } | null) {
+  const previous = readFeedBufferCloudSetup();
+  const settings: FeedBufferSettings = connection
+    ? { enabled: true, managed: true, url: connection.url }
+    : { enabled: false, url: '' };
+  const rawState = loadJsonSetting(FEED_BUFFER_STATE_KEY);
+  const sameService = connection && previous.settings.url === connection.url && previous.token === connection.token;
+  const state = sameService ? normalizeFeedBufferState(rawState, settings.url) : emptyFeedBufferState(settings.url);
+  const tokenChanged = previous.token !== (connection?.token ?? '');
+  let secretChanged = false;
+  try {
+    openDatabaseConnection().driver.transaction((driver) => {
+      writeJsonSetting(driver, FEED_BUFFER_SETTINGS_KEY, settings);
+      writeJsonSetting(driver, FEED_BUFFER_STATE_KEY, state);
+      if (tokenChanged && connection) writePublishDeviceSecret(TOKEN_FILE, TOKEN_LABEL, connection.token);
+      if (tokenChanged && !connection) deletePublishDeviceSecret(TOKEN_FILE);
+      secretChanged = tokenChanged;
+    });
+  } catch (error) {
+    if (secretChanged) {
+      if (previous.token) writePublishDeviceSecret(TOKEN_FILE, TOKEN_LABEL, previous.token);
+      else deletePublishDeviceSecret(TOKEN_FILE);
+    }
+    throw error;
+  }
+}
+
 /** Buffer collection reuses the fetcher's session, parse worker and storage path. */
 export function createFeedBufferDeps(
   base: FeedFetcherDeps,
-  hooks: Pick<FeedBufferDeps, 'onCollected' | 'onUnreadableEntry'> = {}
+  hooks: Pick<FeedBufferDeps, 'onCollected' | 'onUnreadableEntry'> = {},
+  signal?: AbortSignal
 ): FeedBufferDeps {
-  const withOwner = <T>(run: () => T) => runWithDatabaseConnectionOwner(run);
+  const withOwner = <T>(run: () => T) => runWithDatabaseConnectionOwner(() => {
+    signal?.throwIfAborted();
+    return run();
+  });
   return {
     connection: () => withOwner(() => {
       const settings = loadSettings();
@@ -84,13 +124,18 @@ export function createFeedBufferDeps(
       const token = readPublishDeviceSecret(TOKEN_FILE, TOKEN_LABEL);
       return token ? { token, url: settings.url } : null;
     }),
-    fetch: base.fetch,
+    fetch: signal ? (url, init) => base.fetch(url, {
+      ...init, signal: init.signal ? AbortSignal.any([signal, init.signal]) : signal
+    }) : base.fetch,
     loadState: (url) => withOwner(() => normalizeFeedBufferState(loadJsonSetting(FEED_BUFFER_STATE_KEY), url)),
     ...(base.now ? { now: base.now } : {}),
     ...hooks,
     process: base.process,
     saveState: (state) => withOwner(() => saveJsonSetting(FEED_BUFFER_STATE_KEY, state)),
     sidecarPath: base.sidecarPath,
-    withDatabase: base.withDatabase
+    withDatabase: (run) => base.withDatabase((sqlite) => {
+      signal?.throwIfAborted();
+      return run(sqlite);
+    })
   };
 }

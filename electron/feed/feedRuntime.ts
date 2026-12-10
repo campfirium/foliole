@@ -132,12 +132,12 @@ export function saveFeedFetchSettings(raw: unknown) {
   return settings;
 }
 
-function createRuntimeFeedBufferDeps(deps: FeedFetcherDeps) {
+function createRuntimeFeedBufferDeps(deps: FeedFetcherDeps, signal?: AbortSignal) {
   return createFeedBufferDeps(deps, {
     // Once per subscription after the whole backlog is in; null means "among all its posts".
     onCollected: (sourceId, itemIds) => void queueAutoFullText(sourceId, itemIds ?? undefined),
     onUnreadableEntry: (detail) => appendMainProcessDiagnosticLog('feed_buffer_entry_unreadable', detail)
-  });
+  }, signal);
 }
 
 /**
@@ -151,9 +151,12 @@ export function refreshFeedsWithBuffer(deps: FeedFetcherDeps, sourceIds: string[
 }
 
 /** "Sync now" on the management page: waits its turn in the fetch queue. */
-export function syncFeedBufferNow() {
+export function syncFeedBufferNow(signal?: AbortSignal) {
   const deps = createFeedFetcherDeps();
-  return runFeedFetchExclusive(() => syncFeedBuffer(createRuntimeFeedBufferDeps(deps)));
+  return runFeedFetchExclusive(() => {
+    signal?.throwIfAborted();
+    return syncFeedBuffer(createRuntimeFeedBufferDeps(deps, signal));
+  });
 }
 
 let feedScheduler: ReturnType<typeof createFeedScheduler> | null = null;

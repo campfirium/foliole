@@ -37,6 +37,7 @@ export const FEED_BUFFER_STATE_KEY = 'feed_buffer_state';
 
 /** The cloud buffer this computer collects from. The token is kept in system secure storage, not here. */
 export interface FeedBufferSettings {
+  managed?: boolean;
   enabled: boolean;
   url: string;
 }
@@ -95,6 +96,7 @@ export function normalizeFeedBufferSettings(raw: unknown): FeedBufferSettings {
   const value = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
   return {
     enabled: value.enabled === true,
+    ...(value.managed === true ? { managed: true } : {}),
     url: typeof value.url === 'string' ? value.url.trim().replace(/\/+$/, '') : ''
   };
 }
