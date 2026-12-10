@@ -188,8 +188,6 @@ export function feedBufferSubscriptionList(subscriptions: { feedUrl: string; id:
     .sort((left, right) => left.id.localeCompare(right.id));
 }
 
-/** Deploys docs/feed-buffer to the reader's own Cloudflare account; Cloudflare copies it into their GitHub first. */
-export const FEED_BUFFER_DEPLOY_URL = 'https://deploy.workers.cloudflare.com/?url=https://github.com/campfirium/foliole/tree/dev/docs/feed-buffer';
 /** The deploy guide, with what it needs, what it costs and the terminal route. */
 export const FEED_BUFFER_GUIDE_URL = 'https://github.com/campfirium/foliole/blob/dev/docs/feed-buffer/README.md';
 

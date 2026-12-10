@@ -1,7 +1,5 @@
 # Cloud fetching (Cloudflare Worker + D1)
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/campfirium/foliole/tree/dev/docs/feed-buffer)
-
 Foliole fetches your feed subscriptions on one computer. When that computer is off for a few days, busy feeds can publish more posts than they list, and the older ones slide out before Foliole sees them. Cloud fetching is a small Worker you deploy to **your own** Cloudflare account. It keeps fetching while your computer is off and holds new posts until Foliole collects them.
 
 What it does and does not do:
@@ -15,17 +13,14 @@ What it does and does not do:
 
 ## Before you start
 
-- **A GitHub account.** The deploy button copies this folder into a new repository in your own GitHub account, and Cloudflare deploys from that copy. Sign up at github.com first if you have none; it is free.
 - **A Cloudflare account.** The free plan is enough for personal use and needs no card.
 - **Cost.** On a free account (no Workers Paid plan), nothing is ever charged: when a daily limit is used up, the Worker simply pauses until the next day and Foliole tells you. If your account is on **Workers Paid**, use beyond the plan's allowance is billed, so check your usage there.
 
-## Deploy (no terminal)
+## Connect Cloudflare in Foliole
 
-1. In Foliole, open **Settings → Feed → Cloud fetching** and click **Generate token**. The token is copied for you and shown in the Token field.
-2. Click **Deploy to Cloudflare** (in Foliole, or the button above) and sign in to Cloudflare and GitHub when asked.
-3. On the deploy page, keep the suggested names, paste the token into **BUFFER_TOKEN**, and deploy. Cloudflare creates the D1 database, the schedule and the Worker for you.
-4. When it is done, copy the Worker address, e.g. `https://foliole-feed-buffer.<you>.workers.dev`.
-5. Back in Foliole, enter the address (the generated token is still in the Token field) and turn on **Collect from cloud fetching**. Foliole checks that the Worker answers before it saves anything.
+1. On the desktop that fetches your subscriptions, go to **Settings → Feed → Cloud fetching** and choose **Connect Cloudflare**.
+2. Sign in to your Cloudflare account and authorize Foliole in the browser. If Cloudflare has no Workers subdomain for that account, choose a name in Foliole.
+3. Foliole creates and checks the service in your account, then starts syncing. The Cloudflare authorization is temporary. Foliole uses a separate service token for ongoing sync.
 
 The Worker creates its tables on first use.
 
@@ -35,10 +30,7 @@ Turn it on only on the computer that fetches your subscriptions. On every refres
 
 ## Updating
 
-Your copy does not update itself. When a new Foliole needs a newer Worker, **Settings → Feed → Cloud fetching** says the Worker is an older version and stops collecting until it is updated:
-
-- In the repository the button made in your GitHub account, replace `worker.js` and `wrangler.toml` with the ones in this folder (edit them on github.com and commit). Cloudflare deploys the change on its own, and the address and token stay the same.
-- Or deploy again with the button, then enter the new address and token in Foliole and delete the old Worker.
+In **Settings → Feed → Cloud fetching**, choose **Update cloud service** and authorize the same Cloudflare account. The update keeps the address, access token, and posts that have yet to sync. For a manually deployed Worker, update the Worker with Wrangler using the same database binding and token.
 
 ## Deploy with the terminal (alternative)
 
@@ -46,8 +38,9 @@ You need Node.js and the Wrangler CLI (`npm install -g wrangler`).
 
 1. Copy this folder (`worker.js`, `wrangler.toml`) somewhere and open a terminal there.
 2. Sign in: `wrangler login`.
-3. Store the token: generate one in Foliole (or run `openssl rand -hex 24`), then `wrangler secret put BUFFER_TOKEN` and paste it.
-4. Deploy: `wrangler deploy`. It creates the D1 database on the first deploy. Note the address it prints.
+3. Store the token: run `openssl rand -hex 24`, then run `wrangler secret put BUFFER_TOKEN` and paste it.
+4. Deploy: `wrangler deploy`. It creates the D1 database on the first deploy.
+5. In Foliole, expand **Manual connection (advanced)**. Enter the Worker address and the access token, then choose **Save**. Use the address printed by Wrangler or the loopback address from `wrangler dev`.
 
 ## API (for reference)
 
@@ -63,4 +56,6 @@ All requests need `Authorization: Bearer <token>`.
 
 ## Remove
 
-Turn cloud fetching off in Foliole first. Then delete the Worker and the `foliole-feed-buffer` D1 database in the Cloudflare dashboard (or `wrangler delete` and `wrangler d1 delete foliole-feed-buffer`), and the repository the button made in your GitHub account if you no longer want it.
+Choose **Remove cloud service**. **Disconnect** clears the connection on this computer and leaves the service in your Cloudflare account. To delete the Worker and D1 database, explicitly select **Also delete the service and its storage in Cloudflare**. Deleting the database permanently removes posts that have yet to sync.
+
+For a manually deployed Worker, turn off cloud fetching in Foliole, then remove the Worker and D1 database in Cloudflare or with Wrangler.

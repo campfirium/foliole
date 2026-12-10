@@ -1,64 +1,163 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { FEED_BUFFER_DEPLOY_URL, generateFeedBufferToken } from '../../../../lib/core/feed/feedBufferRules';
-import type { FeedBufferSettingsView } from '../../../../lib/platform/nativeFeedContract';
+import { FEED_BUFFER_GUIDE_URL } from '../../../../lib/core/feed/feedBufferRules';
+import type { FeedBufferCloudProgressEvent, FeedBufferCloudResult, FeedBufferSettingsView } from '../../../../lib/platform/nativeFeedContract';
 import { renderWithLocalization } from '../../../shared/localization/testLocalization';
 
-const VIEW: FeedBufferSettingsView = {
+import { FeedBufferSection, FeedBufferStatus, useFeedBuffer } from './FeedBufferSection';
+
+const EMPTY: FeedBufferSettingsView = {
   backlog: false, cloudFailingSourceIds: [], enabled: false, hasToken: false, lastError: null, lastErrorKind: null, lastReceived: 0,
   lastRunAt: null, lastSyncAt: null, stalled: false, storageFull: false, url: ''
 };
-const { loadBufferSettings, openExternalUrl, saveBufferSettings } = vi.hoisted(() => ({
-  loadBufferSettings: vi.fn(async () => VIEW),
-  openExternalUrl: vi.fn(async () => undefined),
-  saveBufferSettings: vi.fn(async () => ({ failure: null, view: VIEW }))
-}));
-vi.mock('../../../shared/platform/desktop/feedRepository', () => ({ getFeedRepository: () => ({ loadBufferSettings, saveBufferSettings }) }));
-vi.mock('../../../shared/platform/runtimeExternalNavigation', () => ({ openExternalUrl }));
+const MANAGED = { ...EMPTY, enabled: true, managed: true, hasToken: true, url: 'https://foliole-feed-buffer.example.workers.dev' };
 
-const { FeedBufferSection, FeedBufferStatus, useFeedBuffer } = await import('./FeedBufferSection');
+const mock = vi.hoisted(() => ({
+  loadBufferSettings: vi.fn(),
+  saveBufferSettings: vi.fn(),
+  startBufferCloudDeploy: vi.fn(),
+  onBufferCloudDeployProgress: vi.fn(),
+  respondBufferCloudDeploy: vi.fn(),
+  cancelBufferCloudDeploy: vi.fn(),
+  openExternalUrl: vi.fn()
+}));
+vi.mock('../../../shared/platform/desktop/feedRepository', () => ({ getFeedRepository: () => mock }));
+vi.mock('../../../shared/platform/runtimeExternalNavigation', () => ({ openExternalUrl: mock.openExternalUrl }));
 
 function Section() {
   return <FeedBufferSection buffer={useFeedBuffer()} />;
 }
 
-const writeText = vi.fn(async () => undefined);
+let listener: (event: FeedBufferCloudProgressEvent) => void;
+let finish: (result: FeedBufferCloudResult) => void;
+const unsubscribe = vi.fn();
+
 beforeEach(() => {
-  writeText.mockClear();
-  openExternalUrl.mockClear();
-  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+  vi.resetAllMocks();
+  mock.loadBufferSettings.mockResolvedValue(EMPTY);
+  mock.onBufferCloudDeployProgress.mockImplementation((handler) => {
+    listener = handler;
+    return unsubscribe;
+  });
+  mock.startBufferCloudDeploy.mockImplementation(() => new Promise<FeedBufferCloudResult>((resolve) => { finish = resolve; }));
+  mock.respondBufferCloudDeploy.mockResolvedValue(true);
+  mock.cancelBufferCloudDeploy.mockImplementation(async () => { finish({ status: 'cancelled' }); return true; });
 });
 
-it('makes a 48-character hex token from random bytes', () => {
-  const token = generateFeedBufferToken((bytes) => bytes.fill(171));
-  expect(token).toBe('ab'.repeat(24));
-  expect(generateFeedBufferToken()).toMatch(/^[0-9a-f]{48}$/);
-  expect(generateFeedBufferToken()).not.toBe(generateFeedBufferToken());
-});
+function progress(event: FeedBufferCloudProgressEvent) {
+  act(() => listener(event));
+}
 
-it('generates a token, copies it and shows it in the token field, ready to save', async () => {
+function button(name: string) {
+  return screen.getByRole('button', { name, exact: true });
+}
+
+it('connects from the default card and opens manual setup only when requested', async () => {
   renderWithLocalization(<Section />);
-  fireEvent.click(await screen.findByTestId('feed-buffer-generate-token'));
-  const field = screen.getByTestId('feed-buffer-token') as HTMLInputElement;
-  await waitFor(() => expect(field.value).toMatch(/^[0-9a-f]{48}$/));
-  expect(field.type).toBe('text');
-  expect(writeText).toHaveBeenCalledWith(field.value);
-  expect(screen.getByRole('button', { name: 'Save' }).hasAttribute('disabled')).toBe(false);
+  const connect = await screen.findByRole('button', { name: 'Connect Cloudflare' });
+  const advanced = button('Manual connection (advanced)');
+  expect(advanced.getAttribute('aria-expanded')).toBe('false');
+  expect(screen.queryByRole('textbox', { name: 'Worker address' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Deploy to Cloudflare' })).toBeNull();
+  expect(screen.getByText(/Workers Paid can charge/)).toBeTruthy();
+
+  fireEvent.click(connect);
+  expect(mock.startBufferCloudDeploy).toHaveBeenCalledExactlyOnceWith('connect');
+  progress({ stage: 'authorizing' });
+  expect(screen.getByRole('status').textContent).toMatch(/in your browser/);
+  await act(async () => finish({ status: 'completed', view: { ...MANAGED, lastSyncAt: '2026-12-10T09:00:00.000Z' }, revocationFailed: false }));
+  expect(button('Update cloud service')).toBeTruthy();
+  expect(screen.getByText(MANAGED.url)).toBeTruthy();
+  expect(unsubscribe).toHaveBeenCalledTimes(1);
 });
 
-it('opens Cloudflare’s deploy page for the Worker in docs/feed-buffer', async () => {
+it('passes the selected account and edited subdomain through their current prompts', async () => {
   renderWithLocalization(<Section />);
-  fireEvent.click(await screen.findByTestId('feed-buffer-deploy'));
-  expect(openExternalUrl).toHaveBeenCalledWith(FEED_BUFFER_DEPLOY_URL);
-  expect(FEED_BUFFER_DEPLOY_URL).toBe('https://deploy.workers.cloudflare.com/?url=https://github.com/campfirium/foliole/tree/dev/docs/feed-buffer');
-  expect(screen.getByText(/free GitHub account and a free Cloudflare account/)).toBeTruthy();
+  fireEvent.click(await screen.findByRole('button', { name: 'Connect Cloudflare' }));
+  progress({ stage: 'needs-account', promptId: 'account', accounts: [{ id: 'a', name: 'Personal' }, { id: 'b', name: 'Other account' }] });
+  expect(button('Continue')).toBeDisabled();
+  fireEvent.change(screen.getByRole('combobox', { name: 'Cloudflare account' }), { target: { value: 'b' } });
+  fireEvent.click(button('Continue'));
+  expect(mock.respondBufferCloudDeploy).toHaveBeenCalledWith({ kind: 'account', promptId: 'account', accountId: 'b' });
+
+  progress({ stage: 'needs-subdomain', promptId: 'subdomain' });
+  const prefix = screen.getByRole('textbox', { name: 'Workers subdomain prefix' }) as HTMLInputElement;
+  expect(prefix.value).toMatch(/^foliole-[a-f0-9]{6}$/);
+  fireEvent.change(prefix, { target: { value: 'taken' } });
+  fireEvent.click(button('Continue'));
+  progress({ stage: 'needs-subdomain', promptId: 'conflict', previous: 'taken', issue: 'subdomain-conflict' });
+  expect(screen.getByRole('alert').textContent).toMatch(/prefix is taken/);
+  expect(screen.getByRole('textbox', { name: 'Workers subdomain prefix' })).toHaveValue('taken');
+
+  progress({ stage: 'needs-subdomain', promptId: 'terms', previous: 'available', issue: 'workers-terms' });
+  fireEvent.click(button('Open Workers & Pages'));
+  expect(mock.openExternalUrl).toHaveBeenCalledWith(expect.stringContaining('dash.cloudflare.com'));
+  fireEvent.click(button('I’ve accepted the terms'));
+  expect(mock.respondBufferCloudDeploy).toHaveBeenLastCalledWith({ kind: 'subdomain', promptId: 'terms', subdomain: 'available' });
+  await act(async () => finish({ status: 'completed', view: MANAGED, revocationFailed: false }));
 });
 
-it('asks to deploy again when the Worker is an older version', () => {
-  renderWithLocalization(<FeedBufferStatus locale="en" view={{
-    ...VIEW, enabled: true, lastError: 'The buffer Worker is an older version (protocol 1); deploy it again.', lastErrorKind: 'outdated',
-    lastSyncAt: '2026-12-08T12:00:00.000Z'
-  }} />);
-  expect(document.querySelector('[data-feed-buffer-status="failed"]')?.textContent).toMatch(/older version that this Foliole cannot use\. Deploy it again/);
+it('keeps failure visible, allows a retry, and cancels the authorization in progress', async () => {
+  renderWithLocalization(<Section />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Connect Cloudflare' }));
+  await act(async () => finish({ status: 'failed', reason: 'oauth-permissions', revocationFailed: false }));
+  expect(screen.getByRole('alert').textContent).toMatch(/Authorize all three/);
+  fireEvent.click(button('Connect Cloudflare'));
+  await act(async () => fireEvent.click(button('Cancel')));
+  expect(mock.cancelBufferCloudDeploy).toHaveBeenCalledOnce();
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(button('Connect Cloudflare')).toBeEnabled();
+});
+
+it('saves an advanced connection with its typed token and provides the CLI guide', async () => {
+  mock.saveBufferSettings.mockResolvedValue({ failure: null, view: { ...MANAGED, managed: false, url: 'http://127.0.0.1:8787' } });
+  renderWithLocalization(<Section />);
+  await screen.findByRole('button', { name: 'Connect Cloudflare' });
+  fireEvent.click(button('Manual connection (advanced)'));
+  const address = screen.getByTestId('feed-buffer-url');
+  const token = screen.getByTestId('feed-buffer-token') as HTMLInputElement;
+  expect(token.type).toBe('password');
+  fireEvent.change(address, { target: { value: 'http://127.0.0.1:8787' } });
+  fireEvent.change(token, { target: { value: 'manual-token-123456' } });
+  fireEvent.click(button('Save'));
+  await waitFor(() => expect(mock.saveBufferSettings).toHaveBeenCalledWith({
+    enabled: true, url: 'http://127.0.0.1:8787', token: 'manual-token-123456'
+  }));
+  fireEvent.click(button('Wrangler guide'));
+  expect(mock.openExternalUrl).toHaveBeenCalledWith(FEED_BUFFER_GUIDE_URL);
+});
+
+it('upgrades without exposing manual credentials and defaults removal to disconnect only', async () => {
+  mock.loadBufferSettings.mockResolvedValue(MANAGED);
+  renderWithLocalization(<Section />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Update cloud service' }));
+  expect(mock.startBufferCloudDeploy).toHaveBeenCalledWith('upgrade');
+  await act(async () => finish({ status: 'completed', view: MANAGED, revocationFailed: false }));
+  fireEvent.click(button('Remove cloud service'));
+  expect(screen.getByRole('checkbox')).not.toBeChecked();
+  fireEvent.click(button('Disconnect'));
+  expect(mock.startBufferCloudDeploy).toHaveBeenLastCalledWith('disconnect');
+  await act(async () => finish({ status: 'completed', view: EMPTY, revocationFailed: false }));
+  expect(button('Connect Cloudflare')).toBeTruthy();
+});
+
+it('requires opting in before requesting deletion of cloud posts', async () => {
+  mock.loadBufferSettings.mockResolvedValue(MANAGED);
+  renderWithLocalization(<Section />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Remove cloud service' }));
+  expect(screen.queryByRole('button', { name: 'Delete service and disconnect' })).toBeNull();
+  fireEvent.click(screen.getByRole('checkbox'));
+  expect(screen.getByText(/posts that have yet to sync will be permanently deleted/i)).toBeTruthy();
+  fireEvent.click(button('Delete service and disconnect'));
+  expect(mock.startBufferCloudDeploy).toHaveBeenLastCalledWith('delete');
+  await act(async () => finish({ status: 'completed', view: EMPTY, revocationFailed: false }));
+});
+
+it('distinguishes managed and manual upgrades when collection finds an older protocol', () => {
+  const outdated = { ...MANAGED, lastError: 'Older version', lastErrorKind: 'outdated' as const, lastSyncAt: '2026-12-08T12:00:00.000Z' };
+  const { rerender } = renderWithLocalization(<FeedBufferStatus locale="en" view={outdated} />);
+  expect(screen.getByText(/Update the cloud service to resume syncing/)).toBeTruthy();
+  rerender(<FeedBufferStatus locale="en" view={{ ...outdated, managed: false }} />);
+  expect(screen.getByText(/Update the Worker with Wrangler/)).toBeTruthy();
 });

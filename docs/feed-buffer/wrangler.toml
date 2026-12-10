@@ -1,5 +1,4 @@
-# Foliole cloud fetching. The Deploy to Cloudflare button creates the D1 database and
-# fills in its id; with the CLI, `wrangler deploy` creates it on first deploy.
+# Foliole cloud fetching. Wrangler creates the D1 database on first deployment.
 name = "foliole-feed-buffer"
 main = "worker.js"
 compatibility_date = "2026-10-01"
