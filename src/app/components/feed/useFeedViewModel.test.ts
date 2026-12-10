@@ -3,6 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import { APP_SETTINGS_STORAGE_KEYS } from '../../../shared/config/appSettings';
 
+import { closeFeedView, openFeedPost } from './feedViewStore';
 import { useFeedViewModel } from './useFeedViewModel';
 
 const listItems = vi.fn<(args: Record<string, unknown>) => Promise<never[]>>(async () => []);
@@ -64,4 +65,24 @@ it('keeps the list search when Feed is left for the library and opened again', (
   expect(second.result.current.query).toBe('rust');
   act(() => second.result.current.setQuery(''));
   second.unmount();
+});
+
+it('jumps directly to a post requested via openFeedPost both on mount and while open', async () => {
+  act(() => {
+    openFeedPost({ itemId: 'post-101', sourceId: 'source-a' });
+  });
+  const hook = renderHook(() => useFeedViewModel(t, { remember: true }));
+  await waitFor(() => expect(hook.result.current.currentId).toBe('post-101'));
+  expect(hook.result.current.sourceId).toBe('source-a');
+  expect(hook.result.current.query).toBe('');
+
+  act(() => {
+    hook.result.current.setQuery('old-query');
+    openFeedPost({ itemId: 'post-202', sourceId: 'source-b' });
+  });
+  await waitFor(() => expect(hook.result.current.currentId).toBe('post-202'));
+  expect(hook.result.current.sourceId).toBe('source-b');
+  expect(hook.result.current.query).toBe('');
+  hook.unmount();
+  closeFeedView();
 });

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { requestNodeListDelete } from '../../features/nodes/components/nodeListDeleteAction';
 import { isProtectedRootNode } from '../../features/nodes/model/specialNodes';
 import { onWindowEscape, onWindowKeydown } from '../../shared/platform/keyboard';
+import { useFeedViewOpen } from '../components/feed/feedViewStore';
 
 import type { useWorkspaceControllerState, useWorkspaceSelectors } from './appControllerState';
 import { blurActiveKeyboardTarget, isEditableKeyboardTarget } from './workspaceKeyboardTarget';
@@ -12,23 +13,28 @@ export function useCurrentNodeKeyboardShortcuts(args: {
   isStudyMode: boolean;
   ws: ReturnType<typeof useWorkspaceSelectors>;
 }) {
-  const editingDisabled = isCurrentNodeEditingDisabled(args);
+  const isFeedViewOpen = useFeedViewOpen();
+  const editingDisabled = isCurrentNodeEditingDisabled(args, isFeedViewOpen);
   const transientSurfaceOpen = isCurrentNodeTransientSurfaceOpen(args.controller);
-  const shortcutsBlocked = isCurrentNodeKeyboardBlocked(args);
+  const shortcutsBlocked = isCurrentNodeKeyboardBlocked(args, isFeedViewOpen);
   const editingContextRef = useRef(false);
   const [isEditing, setIsEditing] = useCurrentNodeEditingState(editingDisabled, editingContextRef);
   useCurrentNodeEditingEscape(editingDisabled, transientSurfaceOpen, editingContextRef, setIsEditing);
   useCurrentNodeDeleteShortcut(args, shortcutsBlocked, isEditing);
 }
 
-function isCurrentNodeEditingDisabled(args: {
-  controller: ReturnType<typeof useWorkspaceControllerState>;
-  isStudyMode: boolean;
-  ws: ReturnType<typeof useWorkspaceSelectors>;
-}) {
+function isCurrentNodeEditingDisabled(
+  args: {
+    controller: ReturnType<typeof useWorkspaceControllerState>;
+    isStudyMode: boolean;
+    ws: ReturnType<typeof useWorkspaceSelectors>;
+  },
+  isFeedViewOpen: boolean
+) {
   const runtime = args.controller.runtime;
   return (
     args.isStudyMode ||
+    isFeedViewOpen ||
     runtime.isViewingTrashNode ||
     args.controller.trash.isTrashViewOpen ||
     args.controller.virtualView.isVirtualViewOpen ||
@@ -37,13 +43,16 @@ function isCurrentNodeEditingDisabled(args: {
   );
 }
 
-function isCurrentNodeKeyboardBlocked(args: {
-  controller: ReturnType<typeof useWorkspaceControllerState>;
-  isStudyMode: boolean;
-  ws: ReturnType<typeof useWorkspaceSelectors>;
-}) {
+function isCurrentNodeKeyboardBlocked(
+  args: {
+    controller: ReturnType<typeof useWorkspaceControllerState>;
+    isStudyMode: boolean;
+    ws: ReturnType<typeof useWorkspaceSelectors>;
+  },
+  isFeedViewOpen: boolean
+) {
   return (
-    isCurrentNodeEditingDisabled(args) ||
+    isCurrentNodeEditingDisabled(args, isFeedViewOpen) ||
     isCurrentNodeTransientSurfaceOpen(args.controller)
   );
 }

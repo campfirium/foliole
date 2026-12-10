@@ -1,11 +1,13 @@
 import { readDiveNode } from '../../../lib/core/nodes/dive';
 import type { NodeAnchorLink } from '../../features/nodes/model/nodeTypes';
 import { pushDebugTrace } from '../../shared/diagnostics/debugTrace';
+import { closeFeedView } from '../components/feed/feedViewStore';
 
 import type { BuildControllerLayoutPropsArgs } from './appControllerLayoutProps';
 
 export function createOpenNotesView(args: BuildControllerLayoutPropsArgs) {
   return () => {
+    closeFeedView();
     args.runtime.flushPendingEditorDraft();
     args.runtime.setIsViewingTrashNode(false);
     args.trash.closeTrashView();
@@ -16,6 +18,7 @@ export function createOpenNotesView(args: BuildControllerLayoutPropsArgs) {
 
 export function createOpenReviewView(args: BuildControllerLayoutPropsArgs) {
   return () => {
+    closeFeedView();
     args.runtime.flushPendingEditorDraft();
     args.runtime.setIsViewingTrashNode(false);
     args.trash.closeTrashView();
@@ -26,6 +29,7 @@ export function createOpenReviewView(args: BuildControllerLayoutPropsArgs) {
 
 export function createToggleTrashView(args: BuildControllerLayoutPropsArgs) {
   return () => {
+    closeFeedView();
     args.runtime.flushPendingEditorDraft();
     args.runtime.setIsViewingTrashNode(true);
     args.externalView.closeExternalView();
@@ -69,6 +73,7 @@ export function createSelectNode(args: BuildControllerLayoutPropsArgs) {
 
 export function createToggleVirtualView(args: BuildControllerLayoutPropsArgs) {
   return (nodeId?: string) => {
+    closeFeedView();
     args.runtime.flushPendingEditorDraft();
     args.runtime.setIsViewingTrashNode(false);
     args.externalView.closeExternalView();
@@ -79,6 +84,7 @@ export function createToggleVirtualView(args: BuildControllerLayoutPropsArgs) {
 
 export function createOpenExternalSelection(args: BuildControllerLayoutPropsArgs) {
   return (selection: Parameters<BuildControllerLayoutPropsArgs['externalView']['openExternalSelection']>[0]) => {
+    closeFeedView();
     args.runtime.flushPendingEditorDraft();
     args.runtime.setIsViewingTrashNode(false);
     args.trash.closeTrashView();

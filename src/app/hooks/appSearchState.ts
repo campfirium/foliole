@@ -4,6 +4,7 @@ import { VIRTUAL_REMOVED_NODE_ID } from '../../features/nodes/model/specialNodes
 import type { WorkspaceListNodesById } from '../../features/nodes/model/workspaceListNode';
 import { requestPdfSearch } from '../../features/pdf/model/pdfSystemRegistry';
 import type { WorkspaceBrowseRootIntent } from '../../store/workspaceBrowseRoot';
+import { openFeedPost } from '../components/feed/feedViewStore';
 import { setSelectedRemovedSource } from '../components/removedSourceSelectionStore';
 import type { WorkspaceSearchResult } from '../components/workspaceSearch';
 
@@ -179,7 +180,9 @@ export function buildControllerSearchState(args: SearchStateArgs): AppSearchStat
         return;
       }
       if (result.kind === 'feed' && result.feedMatch && !options?.preview) {
-        args.externalLibrary?.openExternalSelection({ itemId: result.feedMatch.itemId, kind: 'feed_item', sourceId: result.feedMatch.sourceId });
+        if (!openFeedPost({ itemId: result.feedMatch.itemId, sourceId: result.feedMatch.sourceId })) {
+          args.externalLibrary?.openExternalSelection({ itemId: result.feedMatch.itemId, kind: 'feed_item', sourceId: result.feedMatch.sourceId });
+        }
         args.runtime.setIsSearchPaletteOpen(false);
         return;
       }

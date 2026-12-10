@@ -148,6 +148,47 @@ describe('createPaletteCommandRunner in Feed', () => {
   });
 });
 
+it('blocks hidden Main fresh-state and contextual commands while Feed is open', () => {
+  const undoWorkspaceAction = vi.fn(() => true);
+  const redoWorkspaceAction = vi.fn(() => true);
+  const goBack = vi.fn();
+  const goForward = vi.fn();
+  const goParent = vi.fn();
+  const goToLastChild = vi.fn();
+  const reviewSourceUpdate = vi.fn();
+  const { run } = createRunner({
+    goBack,
+    goForward,
+    goParent,
+    goToLastChild,
+    redoWorkspaceAction,
+    reviewSourceUpdate,
+    undoWorkspaceAction
+  });
+  openFeedView();
+
+  for (const id of [
+    APP_COMMAND_IDS.undo,
+    APP_COMMAND_IDS.redo,
+    APP_COMMAND_IDS.goBack,
+    APP_COMMAND_IDS.goForward,
+    APP_COMMAND_IDS.goParent,
+    APP_COMMAND_IDS.goToLastChild,
+    APP_COMMAND_IDS.reviewSourceUpdate
+  ]) {
+    run(id);
+  }
+
+  expect(undoWorkspaceAction).not.toHaveBeenCalled();
+  expect(redoWorkspaceAction).not.toHaveBeenCalled();
+  expect(goBack).not.toHaveBeenCalled();
+  expect(goForward).not.toHaveBeenCalled();
+  expect(goParent).not.toHaveBeenCalled();
+  expect(goToLastChild).not.toHaveBeenCalled();
+  expect(reviewSourceUpdate).not.toHaveBeenCalled();
+  closeFeedView();
+});
+
 describe('createPaletteCommandRunner go-to commands', () => {
   const goToItems = [
     { enabled: true, id: APP_COMMAND_IDS.goToFlow, title: 'Go to Flow' },
@@ -198,5 +239,24 @@ describe('createPaletteCommandRunner go-to commands', () => {
     inFlow.run(APP_COMMAND_IDS.goToFlow);
     expect(startReviewSession).toHaveBeenCalledTimes(1);
     expect(exitStudyMode).not.toHaveBeenCalled();
+  });
+
+  it('leaves Flow when toggling Feed open from the rail or palette', () => {
+    const exitReviewSession = vi.fn();
+    const exitStudyMode = vi.fn();
+    const { run } = createRunner({
+      exitReviewSession,
+      exitStudyMode,
+      isReviewMode: true,
+      paletteItems: [{ enabled: true, id: APP_COMMAND_IDS.toggleFeedView, title: 'Open Feed' }]
+    });
+
+    run(APP_COMMAND_IDS.toggleFeedView);
+    expect(exitReviewSession).toHaveBeenCalledTimes(1);
+    expect(exitStudyMode).toHaveBeenCalledTimes(1);
+    expect(isFeedViewOpen()).toBe(true);
+
+    run(APP_COMMAND_IDS.toggleFeedView);
+    expect(isFeedViewOpen()).toBe(false);
   });
 });

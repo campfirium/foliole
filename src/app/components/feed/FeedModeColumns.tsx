@@ -12,7 +12,7 @@ import { FeedListHeader, FeedTreeHeader } from './FeedModeHeaders';
 import { collectFeedCollapsibleGroupKeys, FeedSubscriptionColumn } from './FeedSubscriptionColumn';
 import { FEED_SUBSCRIPTION_ADDRESS_ID } from './FeedSubscriptionForm';
 import { getFeedSessionCollapsedGroups, setFeedSessionCollapsedGroups } from './feedViewSession';
-import { closeFeedManagement, openFeedManagement, useFeedManaging } from './feedViewStore';
+import { closeFeedManagement, openFeedManagement, setActiveFeedReaderAdapter, useFeedManaging } from './feedViewStore';
 
 const FEED_DUAL_LIST_WIDTH = { load: loadFeedDualListWidthPreference, save: saveFeedDualListWidthPreference };
 
@@ -92,6 +92,10 @@ export function FeedDocumentColumn({ feed }: { feed: FeedModeValue }) {
   const { commands, current, model } = feed;
   const managing = useFeedManaging();
   useCloseManagementOnSelect(managing, model.currentId);
+  useEffect(() => {
+    if (managing || !current) setActiveFeedReaderAdapter(null);
+    return () => setActiveFeedReaderAdapter(null);
+  }, [current, managing]);
   return (
     <section aria-label={t('desktop.feed.title')} className="workspace-region-main-document flex min-h-0 min-w-0 flex-1 flex-col" data-feed-document="">
       {managing ? (
@@ -99,7 +103,10 @@ export function FeedDocumentColumn({ feed }: { feed: FeedModeValue }) {
       ) : current ? (
         <FeedModeDocument
           item={current}
-          onEditorReady={(adapter) => { feed.readerRef.current = adapter; }}
+          onEditorReady={(adapter) => {
+            feed.readerRef.current = adapter;
+            setActiveFeedReaderAdapter(adapter);
+          }}
           onOpenNode={commands.openNode}
           onOpenOriginal={() => commands.openOriginal(current)}
           onSave={() => void commands.save(current)}

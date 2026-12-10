@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { setReviewTrainingStudyActive } from '../../features/review/model/reviewTrainingSession';
+import { closeFeedView } from '../components/feed/feedViewStore';
 
 import type { StartStudyModeOptions } from './reviewModeSessionActions';
 import {
@@ -24,6 +25,7 @@ export function useStudyMode({ canStartStudyMode, onBlockedStart }: UseStudyMode
   );
   useEffect(() => { setReviewTrainingStudyActive(isStudyMode); }, [isStudyMode]);
   const setStudyMode = (next: boolean) => {
+    if (next) closeFeedView();
     setReviewTrainingStudyActive(next);
     setIsStudyMode(next);
     if (isDevReviewStatusBarPersistenceEnabledState) {

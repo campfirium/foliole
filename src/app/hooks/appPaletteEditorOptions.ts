@@ -11,6 +11,7 @@ interface EditorPaletteSource {
   isViewingTrashNode: boolean;
   isEditorReadOnly?: boolean;
   isExternalViewOpen?: boolean;
+  isFeedViewOpen?: boolean;
   isFoliolePublishedContext?: boolean;
   isImmersiveMode?: boolean;
   isReviewOnly?: boolean;
@@ -54,6 +55,25 @@ function canToggleImmersiveMode(args: EditorPaletteSource) {
 }
 
 export function buildEditorPaletteOptions(args: EditorPaletteSource) {
+  if (args.isFeedViewOpen) {
+    return {
+      canAnnotateSelection: false,
+      canSendToEdge: false,
+      canExportCurrentArticle: false,
+      canFindInCurrentTopic: false,
+      canOpenComparisonView: false,
+      canMergeHighlightsIntoTopic: false,
+      canPublishToFoliole: false,
+      canPublishToDiscourse: false,
+      canPublishToWordPress: false,
+      canSplitCurrentTopic: false,
+      canRepairTable: false,
+      canCleanFormatting: false,
+      canScrollCurrentDocument: Boolean(args.canScrollCurrentDocument),
+      canSetNodePriority: false,
+      canToggleImmersiveMode: canToggleImmersiveMode(args)
+    };
+  }
   const canUseCurrentTopic = hasCurrentTopic(args);
   const activeNode = args.activeNodeId ? args.ws.nodesById[args.activeNodeId] : undefined;
   return {

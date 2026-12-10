@@ -7,6 +7,7 @@ import {
   VIRTUAL_ROOT_NODE_ID,
   VIRTUAL_SHELVED_NODE_ID
 } from '../../features/nodes/model/specialNodes';
+import { closeFeedView } from '../components/feed/feedViewStore';
 
 interface VirtualNodeViewArgs {
   browseRootNodeId: string;
@@ -33,6 +34,7 @@ export function useVirtualNodeView(args: VirtualNodeViewArgs) {
   }, [args.browseRootNodeId, args.clearActiveNode, rootIsVirtual]);
 
   const openVirtualView = useCallback((nodeId: string = VIRTUAL_ROOT_NODE_ID) => {
+    closeFeedView();
     args.clearActiveNode();
     args.setBrowseRootNode(nodeId);
     setIsVirtualViewOpen(true);

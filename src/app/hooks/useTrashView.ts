@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import { closeFeedView } from '../components/feed/feedViewStore';
+
 interface UseTrashViewParams {
   clearActiveNode?: () => void;
   trashedNodeIds: string[];
@@ -22,6 +24,7 @@ export function useTrashView({ clearActiveNode, trashedNodeIds }: UseTrashViewPa
   }, [isTrashViewOpen, selectedTrashNodeId, trashedNodeIdSet]);
 
   const openTrashView = () => {
+    closeFeedView();
     clearActiveNode?.();
     setIsTrashViewOpen(true);
   };

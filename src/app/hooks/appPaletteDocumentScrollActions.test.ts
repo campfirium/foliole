@@ -1,8 +1,13 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
+import { closeFeedView, openFeedView, setActiveFeedReaderAdapter } from '../components/feed/feedViewStore';
 
 import { createPaletteDocumentScrollActions } from './appPaletteDocumentScrollActions';
+
+afterEach(() => {
+  closeFeedView();
+});
 
 function createEditor(metrics: { clientHeight: number; scrollHeight: number; scrollTop: number }) {
   return {
@@ -28,5 +33,29 @@ describe('createPaletteDocumentScrollActions', () => {
       false
     );
     expect(editor.setScrollTop).not.toHaveBeenCalled();
+  });
+
+  it('does not scroll the hidden Main editor while Feed is open without a Feed reader', () => {
+    const mainEditor = createEditor({ clientHeight: 300, scrollHeight: 1200, scrollTop: 400 });
+    const actions = createPaletteDocumentScrollActions({ current: mainEditor });
+    openFeedView();
+
+    expect(actions.scrollDocumentTop()).toBe(false);
+    expect(actions.scrollDocumentBottom()).toBe(false);
+    expect(mainEditor.setScrollTop).not.toHaveBeenCalled();
+  });
+
+  it('scrolls the active Feed reader instead of the hidden Main editor while Feed is open', () => {
+    const mainEditor = createEditor({ clientHeight: 300, scrollHeight: 1200, scrollTop: 400 });
+    const feedReader = createEditor({ clientHeight: 300, scrollHeight: 1500, scrollTop: 500 });
+    const actions = createPaletteDocumentScrollActions({ current: mainEditor });
+    openFeedView();
+    setActiveFeedReaderAdapter(feedReader);
+
+    expect(actions.scrollDocumentTop()).toBe(true);
+    expect(actions.scrollDocumentBottom()).toBe(true);
+    expect(feedReader.setScrollTop).toHaveBeenNthCalledWith(1, 0);
+    expect(feedReader.setScrollTop).toHaveBeenNthCalledWith(2, 1200);
+    expect(mainEditor.setScrollTop).not.toHaveBeenCalled();
   });
 });

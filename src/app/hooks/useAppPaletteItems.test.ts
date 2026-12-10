@@ -1,12 +1,17 @@
 import { renderHook } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
-import { expect, it } from 'vitest';
+import { afterEach, expect, it } from 'vitest';
 
 import { APP_COMMAND_IDS } from '../../shared/commands/ids';
 import { LocalizationProvider } from '../../shared/localization/LocalizationProvider';
 import { createInitialWorkspaceState } from '../../store/workspaceStore';
+import { closeFeedView, openFeedView } from '../components/feed/feedViewStore';
 
 import { useAppPaletteItems } from './useAppPaletteItems';
+
+afterEach(() => {
+  closeFeedView();
+});
 
 function createPaletteArgs(activeNodeId: string | null) {
   const initial = createInitialWorkspaceState(new Date('2026-05-18T00:00:00.000Z'));
@@ -240,5 +245,46 @@ it('removes every current-node target when a non-node surface owns the workspace
     for (const commandId of commandIds) {
       expect(state[commandId], `${JSON.stringify(overrides)} ${commandId}`).toBe(false);
     }
+  }
+});
+
+it('disables hidden Main editor, node, and history commands while Feed is open', () => {
+  openFeedView();
+  const state = enabledStateForNode(
+    { kind: 'topic', content: '# Heading\n\nBody text.', anchorLink: null, parentNodeId: null },
+    { nav: { canGoBack: true, canGoForward: true, canGoParent: true, canGoToLastChild: true } }
+  );
+
+  for (const commandId of [
+    APP_COMMAND_IDS.cleanFormatting,
+    APP_COMMAND_IDS.configureCleanFormatting,
+    APP_COMMAND_IDS.repairTable,
+    APP_COMMAND_IDS.splitTopic,
+    APP_COMMAND_IDS.mergeHighlightsIntoTopic,
+    APP_COMMAND_IDS.findInTopic,
+    APP_COMMAND_IDS.exportCurrentArticle,
+    APP_COMMAND_IDS.publishToFoliole,
+    APP_COMMAND_IDS.publishToDiscourse,
+    APP_COMMAND_IDS.publishToWordPress,
+    APP_COMMAND_IDS.renameNode,
+    APP_COMMAND_IDS.moveToNode,
+    APP_COMMAND_IDS.enterPriorityMode,
+    APP_COMMAND_IDS.goBack,
+    APP_COMMAND_IDS.goForward,
+    APP_COMMAND_IDS.goParent,
+    APP_COMMAND_IDS.goToLastChild,
+    APP_COMMAND_IDS.createSelectionHighlight
+  ]) {
+    expect(state[commandId], `feed ${commandId}`).toBe(false);
+  }
+
+  for (const commandId of [
+    APP_COMMAND_IDS.openWorkspaceSearch,
+    APP_COMMAND_IDS.openCommandPalette,
+    APP_COMMAND_IDS.toggleList,
+    APP_COMMAND_IDS.toggleRightSidebar,
+    APP_COMMAND_IDS.toggleImmersiveMode
+  ]) {
+    expect(state[commandId], `feed global ${commandId}`).toBe(true);
   }
 });

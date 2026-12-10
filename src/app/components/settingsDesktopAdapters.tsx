@@ -4,7 +4,7 @@ import { APP_PALETTE_COMMANDS } from '../hooks/appPaletteCommandList';
 import { localizePaletteCommandTitle } from '../hooks/appPaletteCommandLocalization';
 
 import { FeedSettingsSection } from './feed/FeedSettingsSection';
-import { closeFeedView, openFeedView } from './feed/feedViewStore';
+import { previewFeedView } from './feed/feedViewStore';
 import { RailItemIcon } from './WorkspaceRailActions';
 
 export const settingsDesktopAdapters: SettingsDesktopAdapters = {
@@ -13,9 +13,9 @@ export const settingsDesktopAdapters: SettingsDesktopAdapters = {
     if (previousTarget === target) {
       return undefined;
     }
-    if (target === 'feed') openFeedView(); else closeFeedView();
+    previewFeedView(target === 'feed');
     return () => {
-      if (previousTarget === 'feed') openFeedView(); else closeFeedView();
+      previewFeedView(previousTarget === 'feed');
     };
   },
   renderFeedSettings(options) {

@@ -1,8 +1,15 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
+import type { EditorAdapter } from '../../../features/editor/adapters/EditorAdapter';
 import { setActiveWorkspaceSurfaceTarget } from '../../../features/settings/model/workspaceSurfaceScope';
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
 import { subscribeRuntimeStateChanged } from '../../../shared/platform/runtime/runtimeStateEvents';
+
+export interface FeedPostOpenRequest {
+  itemId: string;
+  seq: number;
+  sourceId: string | null;
+}
 
 interface FeedViewState {
   /** The Feed master switch (Settings → Feed); off hides every entry point. */
@@ -12,10 +19,23 @@ interface FeedViewState {
   /** The subscription management page is showing in the document column. */
   managing: boolean;
   open: boolean;
+  /** Post explicitly requested from outside Feed (e.g. global search). */
+  requestedPost: FeedPostOpenRequest | null;
 }
 
-let state: FeedViewState = { dataRevision: 0, enabled: true, managing: false, open: false };
+let state: FeedViewState = { dataRevision: 0, enabled: true, managing: false, open: false, requestedPost: null };
+let postRequestSeq = 0;
+let activeReaderAdapter: EditorAdapter | null = null;
 const listeners = new Set<() => void>();
+const beforeEnterListeners = new Set<() => void>();
+
+export function setActiveFeedReaderAdapter(adapter: EditorAdapter | null) {
+  activeReaderAdapter = adapter;
+}
+
+export function getActiveFeedReaderAdapter() {
+  return state.open && !state.managing ? activeReaderAdapter : null;
+}
 
 function update(next: Partial<FeedViewState>) {
   state = { ...state, ...next };
@@ -30,17 +50,58 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
+function runBeforeEnterFeed() {
+  beforeEnterListeners.forEach((listener) => listener());
+}
+
+/** Runs whenever the user actually enters Feed (not during surface color preview). */
+export function registerBeforeEnterFeed(listener: () => void) {
+  beforeEnterListeners.add(listener);
+  return () => {
+    beforeEnterListeners.delete(listener);
+  };
+}
+
 export function openFeedView() {
-  if (state.enabled && !state.open) update({ open: true });
+  if (!state.enabled || state.open) return;
+  runBeforeEnterFeed();
+  update({ open: true });
 }
 
 export function closeFeedView() {
+  activeReaderAdapter = null;
   if (state.open || state.managing) update({ managing: false, open: false });
+}
+
+/** Temporarily swaps the Feed surface for Settings → Appearance preview without leaving Flow. */
+export function previewFeedView(open: boolean) {
+  if (open && !state.enabled) return;
+  if (state.open === open && !state.managing) return;
+  update({ managing: false, open });
 }
 
 /** Opens Feed with the subscription management page showing. */
 export function openFeedManagement() {
-  if (state.enabled && (!state.open || !state.managing)) update({ managing: true, open: true });
+  if (!state.enabled) return;
+  if (!state.open) runBeforeEnterFeed();
+  if (!state.open || !state.managing) update({ managing: true, open: true });
+}
+
+/** Opens Feed directly on a specific post (for example from global search). */
+export function openFeedPost({ itemId, sourceId }: { itemId: string; sourceId: string | null }) {
+  if (!state.enabled) return false;
+  if (!state.open) runBeforeEnterFeed();
+  postRequestSeq += 1;
+  update({ managing: false, open: true, requestedPost: { itemId, seq: postRequestSeq, sourceId } });
+  return true;
+}
+
+export function clearFeedRequestedPost(seq: number) {
+  if (state.requestedPost?.seq === seq) update({ requestedPost: null });
+}
+
+export function useFeedRequestedPost() {
+  return useSyncExternalStore(subscribe, () => state.requestedPost, () => null);
 }
 
 export function closeFeedManagement() {
@@ -53,6 +114,7 @@ export function useFeedManaging() {
 
 export function toggleFeedView() {
   if (!state.enabled) return;
+  if (!state.open) runBeforeEnterFeed();
   update({ managing: false, open: !state.open });
 }
 

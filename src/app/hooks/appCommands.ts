@@ -86,6 +86,7 @@ interface RunAppCommandActions {
   goToFlow?: () => void;
   goToFeed?: () => void;
   goToMain?: () => void;
+  toggleFeedView?: () => void;
   toggleEditorDisplayMode: () => void;
   toggleList: () => void;
   toggleRightSidebar: () => void;
@@ -189,7 +190,7 @@ function createOptionalWorkspaceCommandHandlers(actions: RunAppCommandActions) {
   return {
     [APP_COMMAND_IDS.importSuperMemo]: requestSuperMemoImportOpen,
     [APP_COMMAND_IDS.openReviewCalendar]: requestReviewCalendarOpen,
-    [APP_COMMAND_IDS.toggleFeedView]: toggleFeedView,
+    [APP_COMMAND_IDS.toggleFeedView]: actions.toggleFeedView ?? toggleFeedView,
     [APP_COMMAND_IDS.goToFlow]: actions.goToFlow ?? (() => false),
     [APP_COMMAND_IDS.goToFeed]: actions.goToFeed ?? (() => false),
     [APP_COMMAND_IDS.goToMain]: actions.goToMain ?? (() => false),

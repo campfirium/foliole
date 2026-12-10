@@ -3,11 +3,13 @@ import { useState } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { APP_SETTINGS_STORAGE_KEYS } from '../../shared/config/appSettings';
+import { closeFeedView, isFeedViewOpen, openFeedView } from '../components/feed/feedViewStore';
 
 import { useStudyMode } from './useStudyMode';
 
 beforeEach(() => {
   window.localStorage.clear();
+  closeFeedView();
 });
 
 function Probe({
@@ -124,4 +126,14 @@ it('reports blocked guarded starts without opening review mode', () => {
 
   expect(screen.getByTestId('mode')).toHaveTextContent('off');
   expect(onBlockedStart).toHaveBeenCalledTimes(1);
+});
+
+it('leaves Feed when starting review mode from any caller', () => {
+  openFeedView();
+  render(<Probe />);
+
+  act(() => screen.getByRole('button', { name: 'forced' }).click());
+
+  expect(screen.getByTestId('mode')).toHaveTextContent('on');
+  expect(isFeedViewOpen()).toBe(false);
 });

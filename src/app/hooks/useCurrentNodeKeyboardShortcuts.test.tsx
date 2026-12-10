@@ -4,6 +4,7 @@ import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { preloadTranslationCatalog } from '../../shared/localization/translations';
 import type { ElectronAPI, NativeKeyboardInputPayload } from '../../shared/platform/electronApi';
 import { onWindowPriorityEscape } from '../../shared/platform/keyboard';
+import { closeFeedView, openFeedView } from '../components/feed/feedViewStore';
 
 import { useCurrentNodeKeyboardShortcuts } from './useCurrentNodeKeyboardShortcuts';
 
@@ -94,6 +95,7 @@ beforeAll(async () => {
 });
 
 afterEach(() => {
+  closeFeedView();
   delete window.electronAPI;
   vi.useRealTimers();
 });
@@ -247,4 +249,14 @@ it('lets an already-mounted dialog handle Escape before current node editing sta
 
   expect(closeDialog).toHaveBeenCalledTimes(1);
   expect(document.activeElement).toBe(editor);
+});
+
+it('does not delete the hidden Main node when Delete is pressed while Feed is open', () => {
+  const deleteNode = vi.fn();
+  openFeedView();
+  render(<HookHarness deleteNode={deleteNode} />);
+
+  fireEvent.keyDown(window, { key: 'Delete' });
+
+  expect(deleteNode).not.toHaveBeenCalled();
 });

@@ -5,6 +5,7 @@ import { useReviewSchedulerSettings } from '../../features/settings/context/Revi
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
 import { isReviewSessionCompleted } from '../../store/workspaceReviewReading';
+import { useFeedViewOpen } from '../components/feed/feedViewStore';
 import type { WorkspaceSearchResult } from '../components/workspaceSearch';
 
 import { useControllerCoreState } from './appControllerCoreState';
@@ -193,7 +194,8 @@ export function useAppController(args: AppControllerOptions): AppControllerResul
   const core = useControllerCoreState();
   const { appearance, controller, formalImport, hotkeys, isWorkspaceHydrated, nowIso, reviewSettings, ws } = core;
   const { exitStudyMode, isStudyMode, startStudyMode } = core.controller.study;
-  const canOfferReadingResume = !controller.trash.isTrashViewOpen && !controller.externalView.isExternalViewOpen &&
+  const isFeedOpen = useFeedViewOpen();
+  const canOfferReadingResume = !isFeedOpen && !controller.trash.isTrashViewOpen && !controller.externalView.isExternalViewOpen &&
     !controller.virtualView.isVirtualViewOpen;
   useReadingResumeOffer(canOfferReadingResume ? ws.activeNodeId : null, controller.runtime);
   const { priorityQuickSet, reviewTopicDelayPanel } = useControllerQuickEntryState({ controller, hotkeys, isStudyMode, ws });

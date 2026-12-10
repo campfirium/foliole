@@ -1,9 +1,14 @@
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
+import { getActiveFeedReaderAdapter, isFeedViewOpen } from '../components/feed/feedViewStore';
 
 function getScrollableMetrics(adapter: EditorAdapter | null) {
   if (!adapter) return null;
   const metrics = adapter.getScrollMetrics();
   return metrics.clientHeight > 0 && metrics.scrollHeight > metrics.clientHeight ? metrics : null;
+}
+
+function resolveVisibleScrollEditor(editorRef: { current: EditorAdapter | null }) {
+  return isFeedViewOpen() ? getActiveFeedReaderAdapter() : editorRef.current;
 }
 
 export function canScrollCurrentDocument(adapter: EditorAdapter | null) {
@@ -13,14 +18,16 @@ export function canScrollCurrentDocument(adapter: EditorAdapter | null) {
 export function createPaletteDocumentScrollActions(editorRef: { current: EditorAdapter | null }) {
   return {
     scrollDocumentBottom: () => {
-      const metrics = getScrollableMetrics(editorRef.current);
-      if (!metrics) return false;
-      editorRef.current?.setScrollTop(metrics.scrollHeight - metrics.clientHeight);
+      const editor = resolveVisibleScrollEditor(editorRef);
+      const metrics = getScrollableMetrics(editor);
+      if (!metrics || !editor) return false;
+      editor.setScrollTop(metrics.scrollHeight - metrics.clientHeight);
       return true;
     },
     scrollDocumentTop: () => {
-      if (!getScrollableMetrics(editorRef.current)) return false;
-      editorRef.current?.setScrollTop(0);
+      const editor = resolveVisibleScrollEditor(editorRef);
+      if (!getScrollableMetrics(editor) || !editor) return false;
+      editor.setScrollTop(0);
       return true;
     }
   };

@@ -1,5 +1,6 @@
 import { VIRTUAL_PUBLISHED_NODE_ID } from '../../features/nodes/model/specialNodes';
 import type { useAppearanceSettings } from '../../features/settings/context/AppearanceSettingsProvider';
+import { getActiveFeedReaderAdapter, useFeedViewOpen } from '../components/feed/feedViewStore';
 
 import { useWorkspaceControllerState, useWorkspaceSelectors } from './appControllerState';
 import { canScrollCurrentDocument } from './appPaletteDocumentScrollActions';
@@ -17,9 +18,12 @@ export function useControllerPaletteItems(args: {
   isStudyMode: boolean;
   ws: ReturnType<typeof useWorkspaceSelectors>;
 }) {
+  const isFeedViewOpen = useFeedViewOpen();
   return useAppPaletteItems({
     activeNodeId: args.ws.activeNodeId,
-    canScrollCurrentDocument: canScrollCurrentDocument(args.controller.runtime.editorRef.current),
+    canScrollCurrentDocument: canScrollCurrentDocument(
+      isFeedViewOpen ? getActiveFeedReaderAdapter() : args.controller.runtime.editorRef.current
+    ),
     formalImportAvailable: args.formalImport.isAvailable && !args.formalImport.isImporting,
     hasReviewCard: Boolean(args.ws.reviewSession.currentNodeId),
     hotkeys: args.hotkeys,

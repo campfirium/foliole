@@ -9,7 +9,7 @@ import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 import { errorMessage } from './feedArticleActions';
 import { DEFAULT_FEED_VIEW_MEMORY, loadFeedViewMemory, saveFeedViewMemory } from './feedViewMemory';
 import { getFeedSessionQuery, setFeedSessionQuery } from './feedViewSession';
-import { notifyFeedDataChanged, useFeedDataRevision } from './feedViewStore';
+import { clearFeedRequestedPost, notifyFeedDataChanged, useFeedDataRevision, useFeedRequestedPost } from './feedViewStore';
 
 /** Reads a local Feed list on mount and whenever Feed data changes; `loaded` flips once the first read settles. */
 function useFeedList<T>(read: () => Promise<T[]> | undefined) {
@@ -88,6 +88,18 @@ function useFeedItemsRead({ filter, groupName, keepIds, query, sourceId }: {
   return { fetchedItems, itemsLoaded };
 }
 
+function useRequestedFeedPost(
+  remember: boolean,
+  apply: (itemId: string, sourceId: string | null) => void
+) {
+  const requestedPost = useFeedRequestedPost();
+  useEffect(() => {
+    if (!remember || !requestedPost) return;
+    apply(requestedPost.itemId, requestedPost.sourceId);
+    clearFeedRequestedPost(requestedPost.seq);
+  }, [apply, remember, requestedPost]);
+}
+
 function useFeedItemList(remember: boolean) {
   const [initial] = useState(() => remember ? loadFeedViewMemory() : DEFAULT_FEED_VIEW_MEMORY);
   const [sourceId, setSourceIdState] = useState<string | null>(initial.sourceId);
@@ -99,6 +111,14 @@ function useFeedItemList(remember: boolean) {
   // Posts opened under the current scope and filter stay listed until either changes.
   const [keepIds, setKeepIds] = useState<string[]>(initial.currentId ? [initial.currentId] : []);
   const [currentId, setCurrentId] = useState<string | null>(initial.currentId);
+  const openRequestedPost = useCallback((itemId: string, nextSourceId: string | null) => {
+    setSourceIdState(nextSourceId);
+    setGroupNameState(null);
+    setQuery('');
+    setKeepIds([itemId]);
+    setCurrentId(itemId);
+  }, []);
+  useRequestedFeedPost(remember, openRequestedPost);
   const { fetchedItems, itemsLoaded } = useFeedItemsRead({ filter, groupName, keepIds, query, sourceId });
   const items = useMemo(() => sortDirection === 'asc' ? [...fetchedItems].reverse() : fetchedItems, [fetchedItems, sortDirection]);
 

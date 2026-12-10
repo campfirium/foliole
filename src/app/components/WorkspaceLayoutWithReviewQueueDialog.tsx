@@ -8,11 +8,13 @@ import {
   useReviewQueueEmptyDialogState
 } from '../hooks/useReviewQueueEmptyDialogState';
 
+import { useFeedViewOpen } from './feed/feedViewStore';
 import { ReviewQueueEmptyDialog, ReviewQueueEmptyNotice } from './ReviewQueueEmptyDialog';
 import { WorkspaceLayout } from './WorkspaceLayout';
 import type { WorkspaceLayoutProps } from './workspaceLayoutGroupedProps';
 
 export function WorkspaceLayoutWithReviewQueueDialog({ controller }: { controller: ReturnType<typeof useAppController> }) {
+  const isFeedOpen = useFeedViewOpen();
   const workspaceLayoutProps = buildWorkspaceLayoutProps(controller);
   const openedCompletedSessionRef = useRef<string | null>(null);
   const dialog = useReviewQueueEmptyDialogState(workspaceLayoutProps.review.reviewFlowWindow, {
@@ -64,10 +66,19 @@ export function WorkspaceLayoutWithReviewQueueDialog({ controller }: { controlle
         open={dialog.isOpen}
       />
       <FormatCleanupDialogHost
-        canClean={Boolean(controller.layoutProps.document.editorNodeId) && !controller.layoutProps.document.isEditorReadOnly}
+        canClean={canCleanCurrentDocument(controller, isFeedOpen)}
         editorRef={controller.layoutProps.document.editorAdapterRef}
       />
     </>
+  );
+}
+
+function canCleanCurrentDocument(controller: ReturnType<typeof useAppController>, isFeedOpen: boolean) {
+  return (
+    !isFeedOpen &&
+    !controller.layoutProps.externalLibrary.isExternalViewOpen &&
+    Boolean(controller.layoutProps.document.editorNodeId) &&
+    !controller.layoutProps.document.isEditorReadOnly
   );
 }
 

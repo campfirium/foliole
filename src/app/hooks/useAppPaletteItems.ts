@@ -15,6 +15,7 @@ import { getHistoryCommandState } from '../../store/historyCommands';
 import { isNodeInSubtree } from '../../store/workspaceNodeTreeOrder';
 import { resolveUndoCommandTarget } from '../../store/workspaceUndoRouter';
 import { useFeedReaderMounted } from '../components/feed/feedSelectionAnnotation';
+import { useFeedViewOpen } from '../components/feed/feedViewStore';
 
 import { buildAppPaletteItems } from './appCommands';
 import type { useWorkspaceControllerState, useWorkspaceSelectors } from './appControllerState';
@@ -76,43 +77,16 @@ export function resolveEditorAwarePaletteHistoryOptions(args: {
   };
 }
 
-function buildPaletteOptions(
+function buildReviewPaletteOptions(
   args: Parameters<typeof useAppPaletteItems>[0],
-  canMoveToNode: boolean,
-  hasNavigableNodes: boolean,
-  owner: UndoRouterOwner,
-  contentDocumentId: string | null,
-  t: Translate
+  activeNodeId: string | null
 ) {
-  const activeNodeId = args.activeNodeId;
   const reviewNavigationSource = {
     nodeOrder: args.ws.nodeOrder,
     nodesById: args.ws.nodesById,
     trashedNodeIds: args.ws.trashedNodeIds
   };
-  const historyOptions = resolveEditorAwarePaletteHistoryOptions({
-    activeNodeId: args.activeNodeId,
-    contentDocumentId,
-    appActionHistory: args.ws.appActionHistory,
-    editorOperationHistory: args.ws.editorOperationHistory,
-    owner,
-    t
-  });
   return {
-    ...historyOptions,
-    ...buildEditorPaletteOptions(args),
-    canImportFile: args.formalImportAvailable,
-    canImportFolder: args.formalImportAvailable,
-    canRenameNode: Boolean(args.activeNodeId) && !args.isViewingTrashNode,
-    canReimportSelectedTopic: canReimportSelectedTopic(args),
-    canResetImportData: args.formalImportAvailable,
-    ...resolveDevPaletteOptions(),
-    canGoBack: args.nav.canGoBack,
-    canGoForward: args.nav.canGoForward,
-    canGoToLastChild: args.nav.canGoToLastChild,
-    canGoToNode: hasNavigableNodes,
-    canMoveToNode,
-    canGoParent: args.nav.canGoParent,
     canRevealAnswer: args.hasReviewCard && args.isCurrentReviewItemGradable && !args.reviewSession.isAnswerRevealed,
     canToggleReviewMode: args.isStudyMode || args.study.canStartStudyMode,
     canGradeReview: args.hasReviewCard && args.isCurrentReviewItemGradable && args.reviewSession.isAnswerRevealed,
@@ -129,7 +103,44 @@ function buildPaletteOptions(
     canReviewNavigateDown: Boolean(args.isStudyMode && activeNodeId && resolveReviewFirstChildNodeId(activeNodeId, reviewNavigationSource)),
     canReviewNavigatePreviousSibling: Boolean(args.isStudyMode && activeNodeId && resolveReviewSiblingNodeId(activeNodeId, -1, reviewNavigationSource)),
     canReviewNavigateNextSibling: Boolean(args.isStudyMode && activeNodeId && resolveReviewSiblingNodeId(activeNodeId, 1, reviewNavigationSource)),
-    canDeleteReviewSourceTopic: Boolean(args.isStudyMode && activeNodeId && resolveReviewSourceTopicNodeId(activeNodeId, reviewNavigationSource)),
+    canDeleteReviewSourceTopic: Boolean(args.isStudyMode && activeNodeId && resolveReviewSourceTopicNodeId(activeNodeId, reviewNavigationSource))
+  };
+}
+
+function buildPaletteOptions(
+  args: Parameters<typeof useAppPaletteItems>[0],
+  canMoveToNode: boolean,
+  hasNavigableNodes: boolean,
+  owner: UndoRouterOwner,
+  contentDocumentId: string | null,
+  feedViewOpen: boolean,
+  t: Translate
+) {
+  const historyOptions = resolveEditorAwarePaletteHistoryOptions({
+    activeNodeId: args.activeNodeId,
+    contentDocumentId,
+    appActionHistory: args.ws.appActionHistory,
+    editorOperationHistory: args.ws.editorOperationHistory,
+    owner,
+    t
+  });
+  return {
+    ...historyOptions,
+    ...(feedViewOpen ? { canRedoWorkspaceAction: false, canUndoWorkspaceAction: false } : {}),
+    ...buildEditorPaletteOptions({ ...args, isFeedViewOpen: feedViewOpen }),
+    canImportFile: args.formalImportAvailable,
+    canImportFolder: args.formalImportAvailable,
+    canRenameNode: !feedViewOpen && Boolean(args.activeNodeId) && !args.isViewingTrashNode,
+    canReimportSelectedTopic: !feedViewOpen && canReimportSelectedTopic(args),
+    canResetImportData: args.formalImportAvailable,
+    ...resolveDevPaletteOptions(),
+    canGoBack: !feedViewOpen && args.nav.canGoBack,
+    canGoForward: !feedViewOpen && args.nav.canGoForward,
+    canGoToLastChild: !feedViewOpen && args.nav.canGoToLastChild,
+    canGoToNode: hasNavigableNodes,
+    canMoveToNode: !feedViewOpen && canMoveToNode,
+    canGoParent: !feedViewOpen && args.nav.canGoParent,
+    ...buildReviewPaletteOptions(args, args.activeNodeId),
     isImmersiveMode: args.isImmersiveMode,
     isDevReviewStatusBarPersistenceEnabled: args.study.isDevReviewStatusBarPersistenceEnabled,
     isReviewMode: args.isStudyMode, t
@@ -161,6 +172,7 @@ export function useAppPaletteItems(args: {
   const undoRouterOwner = useUndoRouterOwner();
   const undoRouterContentDocumentId = useUndoRouterContentDocumentId();
   const t = useTranslation();
+  const feedViewOpen = useFeedViewOpen();
   const hasFeedReader = useFeedReaderMounted();
   const hasNavigableNodes = useMemo(
     () => args.ws.nodeOrder.some((nodeId) => !args.ws.trashedNodeIds.includes(nodeId) && Boolean(args.ws.nodesById[nodeId])),
@@ -181,7 +193,7 @@ export function useAppPaletteItems(args: {
   return useMemo(
     () =>
       buildAppPaletteItems(withFeedReaderAnnotation(
-        buildPaletteOptions(args, canMoveToNode, hasNavigableNodes, undoRouterOwner, undoRouterContentDocumentId, t),
+        buildPaletteOptions(args, canMoveToNode, hasNavigableNodes, undoRouterOwner, undoRouterContentDocumentId, feedViewOpen, t),
         hasFeedReader
       )).map(({ shortcuts, ...item }) => ({
         ...item,
@@ -189,7 +201,7 @@ export function useAppPaletteItems(args: {
           ? args.hotkeys.shortcutMap[item.id]
           : shortcuts })
       })),
-    [args, articleTargets, canMoveToNode, contentScaleRevision, hasFeedReader, hasNavigableNodes, t, undoRouterContentDocumentId, undoRouterOwner]
+    [args, articleTargets, canMoveToNode, contentScaleRevision, feedViewOpen, hasFeedReader, hasNavigableNodes, t, undoRouterContentDocumentId, undoRouterOwner]
   );
 }
 

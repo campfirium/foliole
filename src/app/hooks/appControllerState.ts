@@ -16,6 +16,7 @@ import { useWorkspaceSelectors } from './appWorkspaceSelectors';
 import { getDailyFlowClockNow, subscribeDailyFlowClock } from './dailyFlowClock';
 import { useAppRuntime } from './useAppRuntime';
 import { useEditorContextCommands } from './useEditorContextCommands';
+import { useWorkspaceFeedEnterCleanup } from './useFeedEnterCleanup';
 import { useListResizer } from './useListResizer';
 import { useReadingProgressSync } from './useReadingProgressSync';
 import { useRemovedSourcesWarmup } from './useRemovedSourcesWarmup';
@@ -180,6 +181,7 @@ export function useWorkspaceControllerState(
   const runtime = useAppRuntime(ws.listWidth, ws.rightSidebarWidth);
   usePublishedTopicsNavigation(runtime, virtualView);
   const study = useWorkspaceStudyModeState({ isReviewSchedulerSettingsReady, nowIso, ws });
+  useWorkspaceFeedEnterCleanup(ws, study, runtime);
   const listResize = useListResizer(ws.listWidth, ws.setListWidth);
   const rightSidebarResize = useRightSidebarResizer(ws.rightSidebarWidth, ws.setRightSidebarWidth);
   const navigationReadingPosition = useNavigationReadingPosition(runtime, ws.nodeViewById, ws.setNodeViewState, ws.nodesById);
