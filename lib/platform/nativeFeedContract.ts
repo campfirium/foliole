@@ -2,7 +2,7 @@ import type { FeedBufferErrorKind } from '../core/feed/feedBufferRules.js';
 import type { FeedLibrarySaveResult } from '../core/feed/feedLibrarySave.js';
 import type { FeedRemoteSource } from '../core/feed/feedRemoteSources.js';
 import type { FeedFetchSettings } from '../core/feed/feedSchedule.js';
-import type { FeedItem, FeedItemFilter, FeedItemSummary, FeedSubscription, FeedSubscriptionPatch } from '../core/feed/feedStore.js';
+import type { FeedItem, FeedItemFilter, FeedItemSummary, FeedSourceItemStats, FeedSubscription, FeedSubscriptionPatch } from '../core/feed/feedStore.js';
 import type { OpmlFeedEntry } from '../core/feed/opml.js';
 
 import { NATIVE_COMMANDS } from './nativeCommands.js';
@@ -103,7 +103,7 @@ export interface NativeFeedCommandMap {
   /** Asks the fetching computer to hand a subscription over to this one. */
   [NATIVE_COMMANDS.requestFeedHandoff]: { args: { sourceId: string }; result: null };
   [NATIVE_COMMANDS.listFeedItems]: { args: FeedItemListArgs; result: FeedItemSummary[] };
-  [NATIVE_COMMANDS.countFeedItemsBySource]: { args: undefined; result: Record<string, number> };
+  [NATIVE_COMMANDS.countFeedItemsBySource]: { args: undefined; result: Record<string, FeedSourceItemStats> };
   [NATIVE_COMMANDS.countUnreadFeedItems]: { args: undefined; result: Record<string, number> };
   [NATIVE_COMMANDS.setFeedItemState]: {
     args: { field: 'read' | 'ignored'; itemIds: string[]; value: boolean };

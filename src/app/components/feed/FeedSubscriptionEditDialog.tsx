@@ -1,9 +1,7 @@
-import { type FormEvent, useEffect, useId, useState } from 'react';
+import { type FormEvent, useId, useState } from 'react';
 
-import { FEED_REFRESH_INTERVAL_CHOICES } from '../../../../lib/core/feed/feedSchedule';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
-import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
 import {
   AppButton,
   AppDialog,
@@ -14,112 +12,29 @@ import {
   AppDialogDescription,
   AppDialogOverlay,
   AppDialogPortal,
-  AppDialogTitle,
-  AppInput,
-  AppSwitch,
-  settingsFieldClassName
+  AppDialogTitle
 } from '../../../shared/ui';
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
 import { errorMessage } from './feedArticleActions';
-import { formatFeedInterval } from './feedManagementModel';
 import { patchSubscription } from './feedSubscriptionActions';
+import { type FeedEditDraft, draftOfSubscription, feedDraftPatch } from './feedSubscriptionDraft';
+import { FeedSubscriptionFields } from './FeedSubscriptionFields';
+import { useFeedBufferView } from './useFeedManagementData';
 
-interface EditDraft {
-  autoFullText: boolean;
-  groupName: string;
-  interval: string;
-  localOnly: boolean;
-  title: string;
-}
-
-function draftOf(subscription: FeedSubscription): EditDraft {
-  return {
-    autoFullText: subscription.autoFullText,
-    groupName: subscription.groupName ?? '',
-    interval: subscription.refreshIntervalMinutes === null ? '' : String(subscription.refreshIntervalMinutes),
-    localOnly: subscription.localOnly,
-    title: subscription.title
-  };
-}
-
-function useDefaultInterval() {
-  const [minutes, setMinutes] = useState<number | null>(null);
-  useEffect(() => {
-    let active = true;
-    void getFeedRepository()?.loadFetchSettings().then((settings) => {
-      if (active) setMinutes(settings.intervalMinutes);
-    }).catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, []);
-  return minutes;
-}
-
-function FieldRow({ children, label }: { children: React.ReactNode; label: string }) {
-  return (
-    <label className="flex items-center justify-between gap-4 text-ui-sm text-foreground/80">
-      <span className="shrink-0">{label}</span>
-      {children}
-    </label>
-  );
-}
-
-function EditFields({ defaultInterval, draft, groupNames, update }: {
-  defaultInterval: number | null;
-  draft: EditDraft;
-  groupNames: readonly string[];
-  update: (patch: Partial<EditDraft>) => void;
-}) {
-  const { t } = useLocalization();
-  return (
-    <>
-    <FieldRow label={t('desktop.feed.renameLabel')}>
-      <AppInput className="w-60" onChange={(event) => update({ title: event.target.value })} value={draft.title} />
-    </FieldRow>
-    <FieldRow label={t('desktop.feed.groupLabel')}>
-      <AppInput className="w-60" list="feed-edit-groups" onChange={(event) => update({ groupName: event.target.value })} placeholder={t('desktop.feed.ungrouped')} value={draft.groupName} />
-    </FieldRow>
-    <datalist id="feed-edit-groups">{groupNames.map((name) => <option key={name} value={name} />)}</datalist>
-    <FieldRow label={t('desktop.feed.fetch.interval')}>
-      <select className={settingsFieldClassName('w-60')} onChange={(event) => update({ interval: event.target.value })} value={draft.interval}>
-        <option value="">{t('desktop.feed.interval.default', { interval: defaultInterval === null ? '' : formatFeedInterval(t, defaultInterval) })}</option>
-        {FEED_REFRESH_INTERVAL_CHOICES.map((minutes) => <option key={minutes} value={minutes}>{formatFeedInterval(t, minutes)}</option>)}
-      </select>
-    </FieldRow>
-    <FieldRow label={t('desktop.feed.fullText.auto')}>
-      <AppSwitch checked={draft.autoFullText} onCheckedChange={(autoFullText) => update({ autoFullText })} />
-    </FieldRow>
-    <FieldRow label={t('desktop.feed.buffer.localOnly')}>
-      <AppSwitch checked={draft.localOnly} onCheckedChange={(localOnly) => update({ localOnly })} />
-    </FieldRow>
-    </>
-  );
-}
-
-/** One subscription's own settings: name, group, refresh interval, automatic full text, this computer only. */
-export function FeedSubscriptionEditDialog({ groupNames, onClose, subscription }: {
+function EditDialogContent({ groupNames, onClose, subscription }: {
   groupNames: readonly string[];
   onClose: () => void;
-  subscription: FeedSubscription | null;
+  subscription: FeedSubscription;
 }) {
   const { t } = useLocalization();
-  const defaultInterval = useDefaultInterval();
+  const bufferView = useFeedBufferView();
   const formId = useId();
-  const [draft, setDraft] = useState<EditDraft | null>(null);
-  useEffect(() => setDraft(subscription ? draftOf(subscription) : null), [subscription]);
-  if (!subscription || !draft) return null;
-  const update = (patch: Partial<EditDraft>) => setDraft({ ...draft, ...patch });
+  const [draft, setDraft] = useState<FeedEditDraft>(() => draftOfSubscription(subscription));
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    void patchSubscription(subscription.id, {
-      autoFullText: draft.autoFullText,
-      groupName: draft.groupName,
-      localOnly: draft.localOnly,
-      refreshIntervalMinutes: draft.interval === '' ? null : Number(draft.interval),
-      title: draft.title
-    }).then(onClose).catch((error: unknown) => showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) })));
+    void patchSubscription(subscription.id, feedDraftPatch(draft)).then(onClose)
+      .catch((error: unknown) => showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) })));
   };
   return (
     <AppDialog onOpenChange={(open) => (!open ? onClose() : undefined)} open>
@@ -132,7 +47,12 @@ export function FeedSubscriptionEditDialog({ groupNames, onClose, subscription }
           </div>
           <AppDialogBody className="!pt-5">
             <form className="flex flex-col gap-3" id={formId} noValidate onSubmit={submit}>
-              <EditFields defaultInterval={defaultInterval} draft={draft} groupNames={groupNames} update={update} />
+              <FeedSubscriptionFields
+                cloudFetching={bufferView?.enabled === true}
+                draft={draft}
+                groupNames={groupNames}
+                update={(patch) => setDraft({ ...draft, ...patch })}
+              />
             </form>
           </AppDialogBody>
           <AppDialogActions>
@@ -143,4 +63,14 @@ export function FeedSubscriptionEditDialog({ groupNames, onClose, subscription }
       </AppDialogPortal>
     </AppDialog>
   );
+}
+
+/** One subscription's own settings in a dialog: name, group, refresh interval, automatic full text and, while cloud fetching is on, whether the cloud may fetch it. */
+export function FeedSubscriptionEditDialog({ groupNames, onClose, subscription }: {
+  groupNames: readonly string[];
+  onClose: () => void;
+  subscription: FeedSubscription | null;
+}) {
+  if (!subscription) return null;
+  return <EditDialogContent groupNames={groupNames} onClose={onClose} subscription={subscription} />;
 }

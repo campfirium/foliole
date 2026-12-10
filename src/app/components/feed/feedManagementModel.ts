@@ -40,6 +40,14 @@ export function formatFeedRelativeTime(value: string | null, locale: string, now
   return format.format(0, 'second');
 }
 
+/** When the newest post came out: "3 days ago" within a month, the plain date beyond it; "—" for a feed with no posts. */
+export function formatFeedLastPost(value: string | null, locale: string, now: number) {
+  const at = value ? Date.parse(value) : Number.NaN;
+  if (Number.isNaN(at)) return '—';
+  if (now - at < 30 * 86_400_000) return formatFeedRelativeTime(value, locale, now);
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(at);
+}
+
 /** Whole days a gap spans, when both ends are dated; at least one. */
 export function feedGapDays(gap: FeedGapNotice) {
   if (!gap.gapFrom || !gap.gapTo) return null;

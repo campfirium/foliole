@@ -166,6 +166,6 @@ export const EN_DESKTOP_FEED_TRANSLATIONS = {
   'desktop.feed.buffer.syncNow': 'Collect now',
   'desktop.feed.buffer.synced': 'Collected {count} new posts from cloud fetching.',
   'desktop.feed.buffer.localOnly': 'Fetch on this computer only',
-  'desktop.feed.buffer.allowBuffer': 'Allow cloud fetching for this feed',
+  'desktop.feed.buffer.allowBuffer': 'Allow cloud fetching',
   'desktop.feed.buffer.localOnlyStatus': 'Fetched on this computer only; not sent to cloud fetching.'
 } as const;

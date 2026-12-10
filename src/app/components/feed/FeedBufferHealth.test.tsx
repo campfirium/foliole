@@ -10,7 +10,7 @@ vi.mock('../../../shared/platform/desktop/feedRepository', () => ({ getFeedRepos
 
 const { FeedBufferStatus } = await import('./FeedBufferSection');
 const { feedBufferCannotFetch, feedBufferNotices } = await import('./feedManagementModel');
-const { FeedSubscriptionDescription } = await import('./FeedSubscriptionRow');
+const { FeedSubscriptionNotes } = await import('./FeedSubscriptionNotes');
 
 function view(patch: Partial<FeedBufferSettingsView> = {}): FeedBufferSettingsView {
   return {
@@ -57,7 +57,7 @@ it('marks a feed only when the buffer keeps failing on it and this computer fetc
 });
 
 it('keeps a feed the buffer cannot fetch on this computer in one click', async () => {
-  renderWithLocalization(<FeedSubscriptionDescription bufferView={view({ cloudFailingSourceIds: ['blocked'] })} subscription={subscription()} />);
+  renderWithLocalization(<FeedSubscriptionNotes bufferView={view({ cloudFailingSourceIds: ['blocked'] })} subscription={subscription()} />);
   expect(document.querySelector('[data-feed-status="buffer-cannot-fetch"]')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Fetch on this computer only' }));
   await waitFor(() => expect(updateSubscription).toHaveBeenCalledWith('blocked', { localOnly: true }));

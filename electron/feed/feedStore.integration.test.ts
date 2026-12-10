@@ -8,6 +8,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 
 import { ensureFeedSidecar, FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/feedSidecarSchema.js';
 import {
+  countFeedItemsBySource,
   FEED_FIRST_FETCH_LIMIT,
   getFeedItem,
   ingestFeedItems,
@@ -161,6 +162,18 @@ it('filters by read, ignored and library state, keeping opened posts listed unti
   expect(markFeedItemsRead(sqlite, { sourceId: source.id }).sort()).toEqual([p3, p4].sort());
   expect(countUnreadFeedItems(sqlite)).toEqual({});
   expect(getFeedItem(sqlite, p2)).toMatchObject({ isIgnored: true, isRead: false });
+});
+
+it('reports the post count of each subscription and the publish time of its newest post, not when it was fetched', () => {
+  const active = insertFeedSubscription(sqlite, { feedUrl: 'https://a.example/feed', now: '2026-01-01T00:00:00.000Z', siteUrl: null, title: 'Active' });
+  const quiet = insertFeedSubscription(sqlite, { feedUrl: 'https://b.example/feed', now: '2026-01-01T00:00:01.000Z', siteUrl: null, title: 'Quiet' });
+  const empty = insertFeedSubscription(sqlite, { feedUrl: 'https://c.example/feed', now: '2026-01-01T00:00:02.000Z', siteUrl: null, title: 'Empty' });
+  ingestFeedItems(sqlite, { firstFetch: false, items: [item(1), item(2)], now: '2026-12-09T00:00:00.000Z', siteName: null, sourceId: active.id });
+  ingestFeedItems(sqlite, { firstFetch: false, items: [{ ...item(3), publishedAt: '2021-05-01T00:00:00.000Z' }], now: '2026-12-09T00:00:00.000Z', siteName: null, sourceId: quiet.id });
+  const stats = countFeedItemsBySource(sqlite);
+  expect(stats[active.id]).toEqual({ count: 2, latestAt: '2025-01-03T00:00:00.000Z' });
+  expect(stats[quiet.id]).toEqual({ count: 1, latestAt: '2021-05-01T00:00:00.000Z' });
+  expect(stats[empty.id]).toBeUndefined();
 });
 
 it('searches titles and full text case-insensitively', () => {

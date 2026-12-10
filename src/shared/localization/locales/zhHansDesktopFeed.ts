@@ -57,7 +57,7 @@ export const ZH_HANS_DESKTOP_FEED_TRANSLATIONS: Partial<Record<TranslationKey, s
   'desktop.feed.fullText.fetchAndSave': '抓取全文后保存',
   'desktop.feed.fullText.saveSummary': '保存摘要',
   'desktop.feed.fullText.savedSummary': '已保存摘要。全文只能在抓取这个订阅的电脑上抓取。',
-  'desktop.feed.fullText.auto': '自动抓全文',
+  'desktop.feed.fullText.auto': '自动获取全文',
   'desktop.feed.fullText.autoFor': '自动抓取“{title}”的全文',
   'desktop.feed.fullText.paused': '自动抓全文已暂停：网站多次拒绝请求。关掉再打开可恢复，单篇仍可手动抓取。',
   'desktop.feed.fullText.pausedShort': '自动抓全文已暂停',

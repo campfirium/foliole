@@ -182,10 +182,18 @@ export const FEED_UNREAD_COUNTS_SQL = `SELECT i.source_id AS source_id, COUNT(*)
     LEFT JOIN feed.feed_item_state s ON s.item_id = i.id
     WHERE ${FEED_ITEM_FILTER_SQL.unread} GROUP BY i.source_id`;
 
-/** All posts per subscription, read or not. */
+/** What the management page shows about one subscription's posts. */
+export interface FeedSourceItemStats {
+  count: number;
+  /** When the newest post was published (its sort time); independent of when the feed was last fetched. */
+  latestAt: string | null;
+}
+
+/** All posts per subscription, read or not, and when the newest one was published. */
 export function countFeedItemsBySource(sqlite: DatabaseMigrationTarget) {
-  const rows = sqlite.prepare('SELECT source_id AS source_id, COUNT(*) AS count FROM feed.feed_items GROUP BY source_id').all() as { count: number; source_id: string }[];
-  return Object.fromEntries(rows.map((row) => [row.source_id, row.count])) as Record<string, number>;
+  const rows = sqlite.prepare('SELECT source_id AS source_id, COUNT(*) AS count, MAX(sort_at) AS latest_at FROM feed.feed_items GROUP BY source_id')
+    .all() as { count: number; latest_at: string | null; source_id: string }[];
+  return Object.fromEntries(rows.map((row) => [row.source_id, { count: row.count, latestAt: row.latest_at }])) as Record<string, FeedSourceItemStats>;
 }
 
 export function countUnreadFeedItems(sqlite: DatabaseMigrationTarget) {

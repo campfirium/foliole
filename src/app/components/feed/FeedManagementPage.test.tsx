@@ -5,11 +5,11 @@ import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import { renderWithLocalization } from '../../../shared/localization/testLocalization';
 
 const repository = vi.hoisted(() => ({
+  countItems: vi.fn(),
   listRemoteSources: vi.fn(async () => [{ fetcherDeviceName: 'Studio Mac', fetcherGone: false, groupName: null, handoffRequested: false, id: 'r1', title: 'Remote feed' }]),
   listSubscriptions: vi.fn(),
   loadBufferSettings: vi.fn(async () => ({ backlog: false, cloudFailingSourceIds: [], enabled: false, hasToken: false, lastError: null, lastErrorKind: null, lastReceived: 0, lastRunAt: null, lastSyncAt: null, stalled: false, storageFull: false, url: '' })),
   loadFetchSettings: vi.fn(async () => ({ allowPrivateNetwork: false, intervalMinutes: 30, refreshOnLaunch: true })),
-  countItems: vi.fn(async () => ({ a: 14 })),
   refreshSources: vi.fn(async () => [{ error: null, inserted: 0, sourceId: 'a' }]),
   updateSubscription: vi.fn(async () => null)
 }));
@@ -20,35 +20,64 @@ const { FeedManagementPage } = await import('./FeedManagementPage');
 function subscription(patch: Partial<FeedSubscription>): FeedSubscription {
   return {
     allowPrivateNetwork: false, autoFullText: false, autoFullTextPaused: false, createdAt: '2026-12-01T00:00:00.000Z', etag: null,
-    failureCount: 0, feedUrl: 'https://a.example/feed', gap: null, groupName: null, id: 'a', lastAttemptAt: '2026-12-08T11:00:00.000Z',
-    lastError: null, lastModified: null, lastSuccessAt: '2026-12-08T11:00:00.000Z', localOnly: false, nextFetchAt: null,
+    failureCount: 0, feedUrl: 'https://a.example/feed', gap: null, groupName: null, id: 'a', lastAttemptAt: new Date().toISOString(),
+    lastError: null, lastModified: null, lastSuccessAt: new Date().toISOString(), localOnly: false, nextFetchAt: null,
     refreshIntervalMinutes: null, siteUrl: null, title: 'Alpha', ...patch
   } as FeedSubscription;
 }
 
+const ROW = (id: string) => document.querySelector(`[data-feed-subscription="${id}"]`);
+
 beforeEach(() => {
   vi.clearAllMocks();
+  repository.countItems.mockResolvedValue({ a: { count: 14, latestAt: new Date(Date.now() - 3_600_000 * 5).toISOString() }, q: { count: 3, latestAt: '2021-05-15T12:00:00.000Z' } });
   repository.listSubscriptions.mockResolvedValue([
     subscription({}),
     subscription({ failureCount: 2, feedUrl: 'http://127.0.0.1:1/feed.xml', id: 'b', lastError: 'net::ERR_CONNECTION_REFUSED', title: 'Probe' })
   ]);
 });
 
-it('lists every subscription as a table row with post count, only a set interval and the status', async () => {
+it('keeps each row to name, post count and when the newest post came out', async () => {
   renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
   await screen.findByText('Alpha');
-  expect(document.querySelector('[data-feed-subscription-row="b"] [data-feed-status="failing"]')?.getAttribute('title')).toMatch(/ERR_CONNECTION_REFUSED/);
-  expect(document.querySelector('[data-feed-subscription-row="b"] [data-feed-failure]')?.getAttribute('data-feed-failure')).toBe('temporary');
-  await waitFor(() => expect(document.querySelector('[data-feed-subscription="a"]')?.textContent).toContain('14'));
-  expect(document.querySelector('[data-feed-subscription="a"] [data-feed-interval]')?.getAttribute('data-feed-interval')).toBe('default');
-  fireEvent.click(screen.getAllByTestId('feed-auto-full-text')[0]!);
-  await waitFor(() => expect(repository.updateSubscription).toHaveBeenCalledWith('a', { autoFullText: true }));
+  await waitFor(() => expect(ROW('a')?.textContent).toContain('14'));
+  expect(ROW('a')?.textContent).toMatch(/hours? ago/);
+  expect(ROW('b')?.textContent).toContain('—');
+  expect(screen.queryByTestId('feed-auto-full-text')).toBeNull();
+  expect(document.querySelector('[data-feed-interval]')).toBeNull();
+  expect(screen.getByTestId('feed-management-body').className).toContain('max-w-[820px]');
 });
 
-it('searches by name and filters to the subscriptions with problems', async () => {
+it('shows the newest post time, not the fetch time, so a quiet feed that fetches fine reads old and healthy', async () => {
+  repository.listSubscriptions.mockResolvedValue([subscription({ id: 'q', lastSuccessAt: new Date().toISOString(), title: 'Quiet blog' })]);
+  renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
+  await screen.findByText('Quiet blog');
+  await waitFor(() => expect(ROW('q')?.textContent).toMatch(/2021/));
+  expect(ROW('q')?.textContent).not.toMatch(/ago|now/);
+  expect(document.querySelector('[data-feed-subscription-row="q"] [data-feed-failure]')).toBeNull();
+});
+
+it('tags only a real fetch failure, in plain words, and tells a dead address from a hiccup', async () => {
+  repository.listSubscriptions.mockResolvedValue([
+    subscription({ failureCount: 8, id: 'dead', lastError: 'HTTP 404', lastSuccessAt: '2026-11-01T00:00:00.000Z', title: 'Dead' }),
+    subscription({ failureCount: 1, id: 'blip', lastError: 'HTTP 503', title: 'Blip' }),
+    subscription({ id: 'ok', title: 'Fine' })
+  ]);
+  renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
+  await screen.findByText('Dead');
+  const tag = (id: string) => document.querySelector(`[data-feed-subscription-row="${id}"] [data-feed-failure]`);
+  expect(tag('dead')?.textContent).toBe('Can’t fetch');
+  expect(tag('dead')?.getAttribute('data-feed-failure')).toBe('longTerm');
+  expect(tag('dead')?.getAttribute('title')).toMatch(/Reason: HTTP 404/);
+  expect(tag('blip')?.textContent).toBe('Failed for now');
+  expect(tag('ok')).toBeNull();
+  expect(document.querySelector('[data-feed-subscription-row="dead"]')?.className).not.toMatch(/destructive/);
+});
+
+it('switches between all subscriptions and the ones with issues, and searches by name', async () => {
   repository.listSubscriptions.mockResolvedValue([
     subscription({ groupName: 'Tech' }),
-    subscription({ failureCount: 8, id: 'b', lastAttemptAt: '2026-12-08T11:00:00.000Z', lastError: 'net::ERR_CONNECTION_REFUSED', lastSuccessAt: '2026-11-01T00:00:00.000Z', title: 'Probe' })
+    subscription({ failureCount: 8, id: 'b', lastError: 'net::ERR_CONNECTION_REFUSED', lastSuccessAt: '2026-11-01T00:00:00.000Z', title: 'Probe' })
   ]);
   renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
   await screen.findByText('Alpha');
@@ -57,9 +86,19 @@ it('searches by name and filters to the subscriptions with problems', async () =
   fireEvent.change(searchBox, { target: { value: 'tech' } });
   expect(screen.queryByText('Probe')).toBeNull();
   fireEvent.change(searchBox, { target: { value: '' } });
-  fireEvent.click(await screen.findByTestId('feed-filter-failing'));
+  expect(screen.getByTestId('feed-filter-failing').textContent).toBe('Issues 1');
+  fireEvent.click(screen.getByTestId('feed-filter-failing'));
   expect(screen.queryByText('Alpha')).toBeNull();
   expect(screen.getByText('Probe')).toBeTruthy();
+  fireEvent.click(screen.getByTestId('feed-filter-all'));
+  expect(screen.getByText('Alpha')).toBeTruthy();
+});
+
+it('offers no issues switch while nothing fails', async () => {
+  repository.listSubscriptions.mockResolvedValue([subscription({})]);
+  renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
+  await screen.findByText('Alpha');
+  expect(screen.queryByTestId('feed-filter-failing')).toBeNull();
 });
 
 it('groups subscriptions under collapsible folders with the ungrouped ones after', async () => {
@@ -106,17 +145,4 @@ it('holds OPML import and export and the subscriptions other computers fetch', a
   expect(screen.getByRole('button', { name: /Import OPML/ })).toBeTruthy();
   expect(screen.getByRole('button', { name: /Export OPML/ })).toBeTruthy();
   expect(await screen.findByText('Remote feed')).toBeTruthy();
-});
-
-it('flags a subscription that has failed for days as long term, with the reason', async () => {
-  repository.listSubscriptions.mockResolvedValue([
-    subscription({ failureCount: 8, id: 'dead', lastError: 'HTTP 404', lastSuccessAt: '2026-11-01T00:00:00.000Z', title: 'Dead' }),
-    subscription({ id: 'ok', title: 'Fine' })
-  ]);
-  renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
-  await screen.findByText('Dead');
-  const status = document.querySelector('[data-feed-subscription-row="dead"] [data-feed-failure]');
-  expect(status?.getAttribute('data-feed-failure')).toBe('longTerm');
-  expect(status?.textContent).toMatch(/address may be dead/);
-  expect(status?.getAttribute('title')).toMatch(/Reason: HTTP 404/);
 });

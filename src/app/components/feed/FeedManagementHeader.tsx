@@ -1,22 +1,37 @@
-import { AlertCircle, ChevronLeft } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
 import { NodeListSearchOverlay, renderSearchLauncher } from '../../../features/nodes/components/NodeListSearchOverlay';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
-import { AppIconButton, AppToolbar, ToolbarActionGroup } from '../../../shared/ui';
+import { AppToolbar, ToolbarActionGroup } from '../../../shared/ui';
 
 // The same header row and icon buttons as the Feed tree and list columns.
 const HEADER_CLASS_NAME = 'relative min-h-[var(--workspace-top-toolbar-height)] justify-between gap-2 overflow-hidden px-3';
-const ICON_BUTTON_CLASS_NAME = 'size-8 text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground';
 
-/** Management page header: back to the Feed on the left; search, problems filter and OPML import/export as icon buttons on the right. */
-export function FeedManagementHeader({ count, failingCount, onClose, onlyFailing, onQuery, onToggleFailing, opmlButtons, query }: {
+/** A quiet text switch between all subscriptions and those whose fetching fails; only offered while some fail. */
+function FeedFailingFilter({ failingCount, onlyFailing, onChange }: { failingCount: number; onChange: (onlyFailing: boolean) => void; onlyFailing: boolean }) {
+  const { t } = useLocalization();
+  const className = (active: boolean) => `rounded-md px-2 py-1 text-ui-sm transition-colors ${active ? 'bg-foreground/[0.06] font-medium text-foreground' : 'text-foreground/55 hover:text-foreground'}`;
+  return (
+    <div className="ml-1 flex items-center gap-0.5 border-l border-foreground/[0.1] pl-2.5">
+      <button aria-pressed={!onlyFailing} className={className(!onlyFailing)} data-testid="feed-filter-all" onClick={() => onChange(false)} type="button">
+        {t('desktop.feed.manage.filterAll')}
+      </button>
+      <button aria-pressed={onlyFailing} className={className(onlyFailing)} data-testid="feed-filter-failing" onClick={() => onChange(true)} type="button">
+        {t('desktop.feed.manage.failing', { count: failingCount })}
+      </button>
+    </div>
+  );
+}
+
+/** Management page header: back to the Feed on the left with the all/issues switch; search and OPML import/export on the right. */
+export function FeedManagementHeader({ count, failingCount, onClose, onlyFailing, onQuery, onChangeOnlyFailing, opmlButtons, query }: {
   count: number;
   failingCount: number;
+  onChangeOnlyFailing: (onlyFailing: boolean) => void;
   onClose: () => void;
   onlyFailing: boolean;
   onQuery: (query: string) => void;
-  onToggleFailing: () => void;
   opmlButtons: ReactNode;
   query: string;
 }) {
@@ -35,21 +50,13 @@ export function FeedManagementHeader({ count, failingCount, onClose, onlyFailing
         <span className="truncate">{t('desktop.feed.manage.title')}</span>
         <span className="font-normal text-foreground/45">{count}</span>
       </button>
+      {failingCount > 0 || onlyFailing ? <FeedFailingFilter failingCount={failingCount} onChange={onChangeOnlyFailing} onlyFailing={onlyFailing} /> : null}
       <span aria-hidden="true" className="min-w-0 flex-1" />
       <ToolbarActionGroup ariaLabel={t('desktop.feed.manage.title')}>
         {renderSearchLauncher(() => setSearchOpen(true))}
-        {failingCount > 0 ? (
-          <AppIconButton
-            aria-pressed={onlyFailing}
-            className={`${ICON_BUTTON_CLASS_NAME} aria-pressed:bg-foreground/[0.08] aria-pressed:text-foreground`}
-            data-testid="feed-filter-failing"
-            icon={<AlertCircle size={16} strokeWidth={1.9} />}
-            label={t('desktop.feed.manage.failing', { count: failingCount })}
-            onClick={onToggleFailing}
-          />
-        ) : null}
         {opmlButtons}
       </ToolbarActionGroup>
+
       {searchOpen ? (
         <NodeListSearchOverlay
           onChangeSearchQuery={onQuery}
