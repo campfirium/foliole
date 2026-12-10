@@ -50,7 +50,7 @@ function progress(event: FeedBufferCloudProgressEvent) {
 }
 
 function button(name: string) {
-  return screen.getByRole('button', { name, exact: true });
+  return screen.getByRole('button', { name: (accessibleName) => accessibleName === name });
 }
 
 it('connects from the default card and opens manual setup only when requested', async () => {
