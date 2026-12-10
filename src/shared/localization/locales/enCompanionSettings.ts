@@ -192,5 +192,14 @@ export const EN_COMPANION_SETTINGS_TRANSLATIONS = {
   'companion.settings.storage.revertDeleteDescription': 'The library set aside on {date} is deleted and can no longer be put back. This frees about {size} and cannot be undone.',
   'companion.settings.storage.revertDeleteConfirm': 'Delete',
   'companion.settings.storage.revertDeleting': 'Deleting library…',
-  'companion.settings.storage.restoreErrorNoPrevious': 'There is no previous library on this phone.'
+  'companion.settings.storage.restoreErrorNoPrevious': 'There is no previous library on this phone.',
+  'companion.settings.navigation.title': 'Navigation and Feed',
+  'companion.settings.navigation.detail': 'Feed tab and page search bars',
+  'companion.settings.navigation.feedEnabled.title': 'Enable Feed',
+  'companion.settings.navigation.feedEnabled.description': 'Show Feed in the bottom bar and Directory. Turn off to put Search back in the bottom bar.',
+  'companion.settings.navigation.searchBars.title': 'Page search bars',
+  'companion.settings.navigation.searchBars.directory': 'Directory',
+  'companion.settings.navigation.searchBars.browse': 'Browse',
+  'companion.settings.navigation.searchBars.feed': 'Feed',
+  'companion.settings.navigation.searchBars.keepOneHint': 'Keep at least one library search bar on while Feed is in the bottom bar.'
 } as const;

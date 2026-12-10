@@ -1,4 +1,4 @@
-import { Bell, BookOpen, Bug, CalendarDays, Database, FileText, Globe, HardDrive, Info, Palette, RefreshCw, RectangleEllipsis, type LucideIcon } from 'lucide-react';
+import { Bell, BookOpen, Bug, CalendarDays, Database, FileText, Globe, HardDrive, Info, Palette, PanelBottom, RefreshCw, RectangleEllipsis, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { SettingsExperimentalFeaturesSection } from '../features/settings/components/sections/SettingsExperimentalFeaturesSection';
@@ -90,10 +90,13 @@ function CompanionSupportSettingsLinks(props: { onOpenLogs?(): void; onOpenDiagn
 }
 
 function WorkspaceSettingsSection(props: Pick<Parameters<typeof CompanionSettingsList>[0],
-  'onOpenLearning' | 'onOpenClozeGuard' | 'onOpenWebLookup' | 'onOpenReviewStatistics'>) {
+  'onOpenLearning' | 'onOpenNavigation' | 'onOpenClozeGuard' | 'onOpenWebLookup' | 'onOpenReviewStatistics'>) {
   const t = useTranslation();
-  if (!props.onOpenLearning && !props.onOpenClozeGuard && !props.onOpenReviewStatistics) return null;
+  if (!props.onOpenLearning && !props.onOpenNavigation && !props.onOpenClozeGuard && !props.onOpenReviewStatistics) return null;
   return <SettingsListSection title={t('settings.group.workspace')}>
+    {props.onOpenNavigation ? <SettingsListItem Icon={PanelBottom} detail={t('companion.settings.navigation.detail')}
+      onClick={props.onOpenNavigation} testId="companion-settings-navigation"
+      title={t('companion.settings.navigation.title')} /> : null}
     {props.onOpenLearning ? <SettingsListItem Icon={BookOpen} detail="" onClick={props.onOpenLearning}
       title={t('settings.category.review.label')} /> : null}
     {props.onOpenClozeGuard ? <SettingsListItem Icon={RectangleEllipsis} detail="" onClick={props.onOpenClozeGuard}
@@ -114,6 +117,7 @@ export function CompanionSettingsList(props: {
   onOpenDiagnostics?(): void;
   onOpenDebug?(): void;
   onOpenLearning?(): void;
+  onOpenNavigation?(): void;
   onOpenReminders?(): void;
   onOpenClozeGuard?(): void;
   onOpenWebLookup?(): void;

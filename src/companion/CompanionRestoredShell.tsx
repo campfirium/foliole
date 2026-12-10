@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, type UIEvent as ReactUIEvent } from 'react';
 
 import type { NativeCompanionBootstrapState } from '../../lib/platform/nativeCompanionContract';
+import { useCompanionNavPreferences } from '../shared/platform/companion/settings/companionNavPreferencesStore';
 
 import { CompanionCustomCssProvider } from './CompanionCustomCssProvider';
 import { CompanionDraftProvider } from './CompanionDraftProvider';
@@ -105,10 +106,12 @@ function buildCompanionShellModel(args: {
     floatingBar: args.floatingBar,
     handleContainerScroll: args.handleContainerScroll,
     handleContentTap: args.reviewChrome.handleContentTap,
+    handleExitInlineSearch: args.actions.handleExitInlineSearch,
     handleExitSearchArticle: args.searchArticle.exitTopic,
     handleExitSearchExternalDocument: args.searchArticle.exitExternalDocument,
     handleExitSearchPdf: args.searchArticle.exitPdf,
     handleNavigationAction: args.actions.handleNavigationAction,
+    handleOpenInlineSearch: args.actions.handleOpenInlineSearch,
     handleOpenSearchExternalDocument: args.searchArticle.openExternalDocument,
     handleOpenSearchPdf: args.searchArticle.openPdf,
     handleOpenSearchTopic: args.searchArticle.openTopic,
@@ -121,6 +124,7 @@ function buildCompanionShellModel(args: {
     isReviewTaskActive: args.reviewChrome.isReviewTaskActive,
     reviewBreadcrumbItems: args.reviewChrome.reviewBreadcrumbItems,
     searchExternalDocument: args.searchArticle.externalDocument,
+    searchFocusToken: args.actions.searchFocusToken,
     searchPdfResult: args.searchArticle.pdfResult,
     searchMatch: args.searchArticle.searchMatch,
     setBrowseSortDirection: args.browseSort.setBrowseSortDirection,
@@ -168,6 +172,12 @@ function useCompanionShellModel(workspaceSync: ReturnType<typeof useCompanionWor
     toggleHomeQuickSort: browseSort.toggleHomeQuickSort,
     workspaceSync
   });
+  const navPreferences = useCompanionNavPreferences();
+  useEffect(() => {
+    if (!navPreferences.feedEnabled && surface.activeAction === 'feed') {
+      surface.handleTabAction('recent');
+    }
+  }, [navPreferences.feedEnabled, surface]);
   useResetCompanionSubsurfaces({ activeAction: surface.activeAction, setIsBrowseDirectoryOpen });
 
   const model = buildCompanionShellModel({

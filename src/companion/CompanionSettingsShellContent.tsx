@@ -17,6 +17,7 @@ import { CompanionDevanagariSelectionControl } from './CompanionDevanagariSelect
 import { CompanionFolderDatabaseBackupSection } from './CompanionFolderDatabaseBackupSection';
 import { CompanionLanguageControl } from './CompanionLanguageControl';
 import { CompanionLearningSettingsContent } from './CompanionLearningSettingsContent';
+import { CompanionNavSettingsContent } from './CompanionNavSettingsContent';
 import { CompanionReadingColorControls } from './CompanionReadingColorControls';
 import { CompanionReminderSettingsContent } from './CompanionReminderSettingsContent';
 import { CompanionReviewStatisticsContent } from './CompanionReviewStatisticsContent';
@@ -95,6 +96,7 @@ function CompanionSettingsHome(props: CompanionSettingsContentProps & { showTest
       {...(['ios-native', 'android-native', 'browser-preview'].includes(getCompanionRuntimeCapability().kind)
         ? { onOpenReminders: () => props.onOpenSyncSettingsPage('reminders') } : {})}
       onOpenLearning={() => props.onOpenSyncSettingsPage('learning')}
+      onOpenNavigation={() => props.onOpenSyncSettingsPage('navigation')}
       onOpenReviewStatistics={() => props.onOpenSyncSettingsPage('reviewStatistics')}
       {...(['ios-native', 'android-native'].includes(getCompanionRuntimeCapability().kind)
         ? { onOpenLogs: () => props.onOpenSyncSettingsPage('logs') } : {})}
@@ -136,6 +138,7 @@ function CompanionSettingsContentSurface(props: CompanionSettingsContentProps) {
   if (props.settingsPage === 'reminders') return <CompanionReminderSettingsContent onBack={props.onBackToSettingsList}
     snapshot={props.workspaceSync.state.workspace_snapshot} />;
   if (props.settingsPage === 'learning') return <CompanionLearningSettingsContent />;
+  if (props.settingsPage === 'navigation') return <CompanionNavSettingsContent />;
   if (props.settingsPage === 'reviewStatistics' || props.settingsPage === 'foregroundTime') return <CompanionReviewStatisticsContent
     libraryScope={props.workspaceSync.state.workspace_snapshot?.libraryScope ?? ''} />;
   if (props.settingsPage === 'device') {

@@ -1,30 +1,36 @@
-import { renderHook, act } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+
+import {
+  resetCompanionNavPreferencesForTests,
+  setCompanionFeedEnabled
+} from '../shared/platform/companion/settings/companionNavPreferencesStore';
 
 import { normalizeCompanionTabConfig, useCompanionTabsConfig } from './useCompanionTabsConfig';
 
 afterEach(() => {
-  window.localStorage.clear();
+  resetCompanionNavPreferencesForTests();
 });
 
 describe('useCompanionTabsConfig', () => {
-  it('normalizes stored config back to the default Directory-first tabs', () => {
-    expect(normalizeCompanionTabConfig()).toEqual({
+  it('normalizes config with Feed by default and Search when Feed is disabled', () => {
+    expect(normalizeCompanionTabConfig(true)).toEqual({
+      orderedTabIds: ['shortcut', 'browse', 'learn', 'feed', 'settings'],
+      shortcut: { destinationId: 'directory', enabled: true }
+    });
+    expect(normalizeCompanionTabConfig(false)).toEqual({
       orderedTabIds: ['shortcut', 'browse', 'learn', 'search', 'settings'],
       shortcut: { destinationId: 'directory', enabled: true }
     });
   });
 
-  it('persists the default tab settings locally', () => {
+  it('reactively swaps slot 4 between Feed and Search when Feed preference changes', async () => {
     const { result } = renderHook(() => useCompanionTabsConfig());
+    expect(result.current.config.orderedTabIds).toEqual(['shortcut', 'browse', 'learn', 'feed', 'settings']);
 
-    act(() => {
-      result.current.setConfig();
+    await act(async () => {
+      await setCompanionFeedEnabled(false);
     });
-
-    expect(JSON.parse(window.localStorage.getItem('foliole-companion-tabs-config') ?? '{}')).toEqual({
-      orderedTabIds: ['shortcut', 'browse', 'learn', 'search', 'settings'],
-      shortcut: { destinationId: 'directory', enabled: true }
-    });
+    expect(result.current.config.orderedTabIds).toEqual(['shortcut', 'browse', 'learn', 'search', 'settings']);
   });
 });

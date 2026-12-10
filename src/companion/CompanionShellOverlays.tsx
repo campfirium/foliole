@@ -3,6 +3,7 @@ import { memo, type ComponentProps } from 'react';
 import { CompanionCaptureSheet } from './CompanionCaptureSheet';
 import { useCompanionDirectoryBatchActive } from './CompanionDirectoryBatchMenu';
 import { CompanionBottomTabBar, type CompanionTabAction } from './CompanionFloatingBars';
+import { useIsCompanionReadingActive } from './CompanionReadingSession';
 import type { CompanionSecondaryDestinationId, CompanionTabConfig } from './CompanionTabsConfig';
 import type { useCompanionArticleSurface } from './useCompanionArticleSurface';
 
@@ -32,6 +33,7 @@ export const CompanionShellOverlays = memo(function CompanionShellOverlays(props
   onSecondaryDestination(destinationId: CompanionSecondaryDestinationId): void;
 }) {
   const selectionActive = useCompanionDirectoryBatchActive();
+  const readingActive = useIsCompanionReadingActive();
   return (
     <>
       <CompanionBottomTabBar
@@ -40,7 +42,7 @@ export const CompanionShellOverlays = memo(function CompanionShellOverlays(props
         config={props.companionTabConfig}
         onAction={props.onNavigationAction}
         onSecondaryDestination={props.onSecondaryDestination}
-        visible={props.isNavigationVisible && !props.isReadableArticleImmersive && !selectionActive}
+        visible={props.isNavigationVisible && !props.isReadableArticleImmersive && !readingActive && !selectionActive}
       />
       <CompanionCaptureSheet
         draftScope={props.captureDraftScope}

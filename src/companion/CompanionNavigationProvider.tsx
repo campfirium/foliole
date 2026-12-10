@@ -11,6 +11,7 @@ import {
   readCompanionFolderListSort,
   rememberCompanionFolderListSort
 } from '../shared/platform/companion/settings/companionFolderListSortMemoryStore';
+import { hydrateCompanionNavPreferences } from '../shared/platform/companion/settings/companionNavPreferencesStore';
 import { isAvailableNativeCompanionRuntime } from '../shared/platform/companionWorkspaceRuntimeRepository';
 
 import { readLegacyCompanionBrowseSort, restoreCompanionNavigation, type CompanionNavigationState } from './companionNavigationState';
@@ -72,13 +73,19 @@ function NavigationOwner(props: {
     if (!props.ready) return;
     let cancelled = false;
     void Promise.all([loadCompanionNavigationResume(props.libraryScope), hydrateCompanionFolderListSortMemory(),
+      hydrateCompanionNavPreferences(),
       hydrateCompanionBrowseShowChildTopics().catch(error => {
         if (!(error instanceof CompanionBrowseChildTopicsMigrationError)) throw error;
         console.warn('[browse-child-topics] migration will retry on reopen', error);
       })])
-      .then(async ([value]) => {
+      .then(async ([value, , navPrefs]) => {
         await migrateLegacyBrowseSort(value);
-        if (!cancelled) setLoaded({ scope: props.scope, state: restoreCompanionNavigation(value, props.snapshot) });
+        if (!cancelled) {
+          setLoaded({
+            scope: props.scope,
+            state: restoreCompanionNavigation(value, props.snapshot, { feedEnabled: navPrefs.feedEnabled })
+          });
+        }
       }).catch(reason => { if (!cancelled) setError(reason); });
     return () => { cancelled = true; };
     // Snapshot refreshes do not replace user-owned navigation.

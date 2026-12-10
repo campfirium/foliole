@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+
 import { cn } from '../shared/lib/utils';
 import { useTranslation } from '../shared/localization/LocalizationProvider';
 import type { CompanionExternalDocumentSearchResult } from '../shared/platform/companionExternalDocuments';
@@ -12,20 +14,26 @@ import { useCompanionSearch } from './useCompanionSearch';
 import { useCompanionSearchTopicOpen } from './useCompanionSearchTopicOpen';
 
 export function CompanionSearchContent(props: {
+  focusToken?: number | undefined;
   onOpenExternalDocument?: ((document: CompanionExternalDocumentSearchResult, query: string) => void) | undefined;
   onOpenPdf?: ((result: CompanionPdfPageTextSearchResult) => void) | undefined;
   onOpenTopic?: ((result: CompanionTopicSearchResult, query: string) => void) | undefined;
 }) {
   const t = useTranslation();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useCompanionNavigationField('searchQuery', '');
   const searchState = useCompanionSearch(query);
   const topicOpen = useCompanionSearchTopicOpen(query, props.onOpenTopic);
+  useEffect(() => {
+    if (props.focusToken) inputRef.current?.focus();
+  }, [props.focusToken]);
 
   return (
     <section className="companion-page-start pb-4" data-search-status={searchState.status}>
       <label className="block">
         <span className="sr-only">{t('companion.search.label')}</span>
         <input
+          ref={inputRef}
           className={cn(
             'h-11 w-full rounded-none border-0 border-b border-companion-divider bg-transparent px-0 text-base text-foreground transition placeholder:text-companion-text-secondary',
             appFocusSilentClassName,

@@ -6,6 +6,7 @@ import { readDiveNode } from '../../lib/core/nodes/dive';
 import type { FolderListSortDirection, FolderListSortKey } from '../features/nodes/model/folderListOrdering';
 import { useTranslation } from '../shared/localization/LocalizationProvider';
 import { retainCompanionOpenVirtualFolder } from '../shared/platform/companion/browse/companionOpenVirtualFolders';
+import { useCompanionNavPreferences } from '../shared/platform/companion/settings/companionNavPreferencesStore';
 import {
   resolveCompanionFolderViewByNodeId,
   resolveCompanionTrashFolderViewByNodeId
@@ -25,6 +26,7 @@ import {
 import { resolveDirectoryParentSelection } from './CompanionDirectoryParentModel';
 import { useCompanionDirectoryFeed } from './CompanionFeedContent';
 import type { CompanionFeedWorkspaceSync } from './CompanionFeedTopicReader';
+import { CompanionInlineSearchTrigger } from './CompanionInlineSearchTrigger';
 import { ImmersiveReadableArticle } from './CompanionReadableArticleSurface';
 import { CompanionReadingSession } from './CompanionReadingSession';
 import { useCompanionWorkspaceActions } from './CompanionWorkspaceActions';
@@ -35,6 +37,7 @@ export type { CompanionDirectorySelection } from './CompanionDirectoryModel';
 
 interface CompanionDirectoryContentProps {
   articleOnly?: boolean;
+  onOpenSearch?: (() => void) | undefined;
   onStartDive?: ((id: string) => void) | undefined;
   selection: CompanionDirectorySelection;
   onChangeSelection(selection: CompanionDirectorySelection): void;
@@ -169,6 +172,19 @@ function useDirectoryFeed(props: CompanionDirectoryContentProps) {
   }, props.workspaceSync ?? null);
 }
 
+function resolveDirectoryRootHeader(args: {
+  feedEntry: ReactNode;
+  onOpenSearch?: (() => void) | undefined;
+  showDirectorySearchBar: boolean;
+}) {
+  if (!(args.showDirectorySearchBar && args.onOpenSearch) && !args.feedEntry) return undefined;
+  return <>
+    {args.showDirectorySearchBar && args.onOpenSearch
+      ? <CompanionInlineSearchTrigger onOpen={args.onOpenSearch} testId="companion-directory-search-trigger" /> : null}
+    {args.feedEntry}
+  </>;
+}
+
 export function CompanionDirectoryContent(props: CompanionDirectoryContentProps) {
   const selectedNode = (props.selection.kind === 'virtual' || props.selection.kind === 'internal')
     ? props.snapshot?.nodesById[props.selection.nodeId] : undefined;
@@ -176,6 +192,8 @@ export function CompanionDirectoryContent(props: CompanionDirectoryContentProps)
   useEffect(() => folderId ? retainCompanionOpenVirtualFolder(folderId) : undefined, [folderId]);
   const directory = useCompanionExternalDirectory();
   const feed = useDirectoryFeed(props);
+  const { showDirectorySearchBar } = useCompanionNavPreferences();
+  const rootHeader = resolveDirectoryRootHeader({ feedEntry: feed.entry, onOpenSearch: props.onOpenSearch, showDirectorySearchBar });
   const externalDocument = useCompanionExternalDocument(props.selection.kind === 'externalDocument' ? props.selection.documentId : null);
   const { sections } = useCompanionDirectorySections({
     directory, selection: props.selection, snapshot: props.snapshot, sortDirection: props.sortDirection, sortKey: props.sortKey
@@ -220,7 +238,7 @@ export function CompanionDirectoryContent(props: CompanionDirectoryContentProps)
 
   return <><CompanionDirectoryListContent
     directory={directory} onStartDive={props.onStartDive}
-    rootHeader={feed.entry}
+    rootHeader={rootHeader}
     viewKey={`directory:${JSON.stringify(props.selection)}`}
     handleSelectItem={handleSelectItem}
     sections={sections}

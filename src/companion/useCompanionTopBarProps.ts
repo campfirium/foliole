@@ -77,6 +77,7 @@ export function useCompanionTopBarProps(args: {
   browseSortKey: FolderListSortKey;
   externalDirectory: CompanionExternalDirectory;
   isBrowseDirectoryOpen: boolean;
+  onExitSearch?: (() => void) | undefined;
   resetDirectorySelection(selection?: CompanionDirectorySelection): void;
   setBrowseSortDirection(sortDirection: FolderListSortDirection): void;
   setBrowseSortKey(sortKey: FolderListSortKey): void;
@@ -122,7 +123,8 @@ export function useCompanionTopBarProps(args: {
     resolveBrowseDiveActions(args),
     args.isBrowseDirectoryOpen ? resolveDirectoryTitle(
       args.directorySelection, args.workspaceSync.state.workspace_snapshot, args.externalDirectory, localization
-    ) : undefined
+    ) : undefined,
+    args.onExitSearch
   );
   return withEmptyFlowMenu(resolved, args.surface);
 }

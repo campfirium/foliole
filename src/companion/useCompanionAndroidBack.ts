@@ -27,6 +27,7 @@ export function handleCompanionAndroidBack(model: CompanionShellModel): void {
   if (model.searchExternalDocument) return model.handleExitSearchExternalDocument();
   if (model.searchPdfResult) return model.handleExitSearchPdf();
   if (model.isSearchArticleOpen) return model.handleExitSearchArticle();
+  if (model.surface.activeAction === 'search' && model.handleExitInlineSearch) return model.handleExitInlineSearch();
   if (model.isBrowseDirectoryOpen) {
     if (model.directorySelection.kind !== 'root' && hasBack(model.topBarProps)) return model.topBarProps.onBack();
     model.handleNavigationAction('recent');

@@ -1,4 +1,7 @@
+import { useCallback, useState } from 'react';
+
 import { parseLiteralUnion } from '../shared/lib/parseLiteralUnion';
+import { useCompanionNavPreferences } from '../shared/platform/companion/settings/companionNavPreferencesStore';
 import type { CompanionExternalDirectory } from '../shared/platform/companionExternalDocuments';
 
 import type { CompanionTabAction } from './CompanionFloatingBars';
@@ -62,7 +65,34 @@ function handlePrimaryNavigationAction(args: {
   if (args.action === 'more') args.setSettingsPage('list');
 }
 
-export function useCompanionShellActions(args: {
+function useCompanionInlineSearchActions(args: {
+  feedEnabled: boolean;
+  openDirectory(): void;
+  openRecent(): void;
+  surface: ReturnType<typeof useCompanionArticleSurface>;
+}) {
+  const [searchReturnTarget, setSearchReturnTarget] = useState<'directory' | 'browse' | null>(null);
+  const [searchFocusToken, setSearchFocusToken] = useState(0);
+  const handleOpenInlineSearch = useCallback((origin: 'directory' | 'browse') => {
+    setSearchReturnTarget(origin);
+    setSearchFocusToken(token => token + 1);
+    args.surface.handleTabAction('search');
+  }, [args.surface]);
+  const handleExitInlineSearch = searchReturnTarget !== null || args.feedEnabled ? () => {
+    const target = searchReturnTarget;
+    setSearchReturnTarget(null);
+    if (target === 'directory') args.openDirectory();
+    else args.openRecent();
+  } : undefined;
+  return {
+    clearReturnTarget: () => setSearchReturnTarget(null),
+    handleExitInlineSearch,
+    handleOpenInlineSearch,
+    searchFocusToken
+  };
+}
+
+type CompanionShellActionsArgs = {
   browseSortDirection: ReturnType<typeof useCompanionBrowseSortState>['browseSortDirection'];
   browseSortKey: ReturnType<typeof useCompanionBrowseSortState>['browseSortKey'];
   directoryState: ReturnType<typeof useCompanionDirectorySelectionState>;
@@ -77,7 +107,32 @@ export function useCompanionShellActions(args: {
   surface: ReturnType<typeof useCompanionArticleSurface>;
   toggleHomeQuickSort: ReturnType<typeof useCompanionBrowseSortState>['toggleHomeQuickSort'];
   workspaceSync: ReturnType<typeof useCompanionWorkspaceSync>;
-}) {
+};
+
+export function useCompanionShellActions(args: CompanionShellActionsArgs) {
+  const { feedEnabled } = useCompanionNavPreferences();
+  const rawSecondary = useCompanionSecondaryDestinations({
+    activeAction: args.surface.activeAction,
+    isBrowseDirectoryOpen: args.isBrowseDirectoryOpen,
+    settingsPage: args.settingsPage,
+    setIsBrowseDirectoryOpen: args.setIsBrowseDirectoryOpen,
+    setSettingsPage: args.setSettingsPage,
+    surface: args.surface
+  });
+  const navigatePrimary = (action: CompanionTabAction) => handlePrimaryNavigationAction({
+    action,
+    isBrowseDirectoryOpen: args.isBrowseDirectoryOpen,
+    setIsBrowseDirectoryOpen: args.setIsBrowseDirectoryOpen,
+    setSettingsPage: args.setSettingsPage,
+    surface: args.surface,
+    toggleHomeQuickSort: args.toggleHomeQuickSort
+  });
+  const inlineSearch = useCompanionInlineSearchActions({
+    feedEnabled,
+    openDirectory: () => rawSecondary.handleSecondaryDestination('directory'),
+    openRecent: () => navigatePrimary('recent'),
+    surface: args.surface
+  });
   const topBarProps = useCompanionTopBarProps({
     browseSortDirection: args.browseSortDirection,
     browseSortKey: args.browseSortKey,
@@ -85,6 +140,7 @@ export function useCompanionShellActions(args: {
     directorySelection: args.directoryState.directorySelection,
     externalDirectory: args.externalDirectory,
     isBrowseDirectoryOpen: args.isBrowseDirectoryOpen,
+    onExitSearch: inlineSearch.handleExitInlineSearch,
     setBrowseSortDirection: args.setBrowseSortDirection,
     setBrowseSortKey: args.setBrowseSortKey,
     setIsBrowseDirectoryOpen: args.setIsBrowseDirectoryOpen,
@@ -94,24 +150,18 @@ export function useCompanionShellActions(args: {
     surface: args.surface,
     workspaceSync: args.workspaceSync
   });
-  const secondaryDestinations = useCompanionSecondaryDestinations({
-    activeAction: args.surface.activeAction,
-    isBrowseDirectoryOpen: args.isBrowseDirectoryOpen,
-    settingsPage: args.settingsPage,
-    setIsBrowseDirectoryOpen: args.setIsBrowseDirectoryOpen,
-    setSettingsPage: args.setSettingsPage,
-    surface: args.surface
-  });
   return {
-    handleNavigationAction: (action: CompanionTabAction) => handlePrimaryNavigationAction({
-      action,
-      isBrowseDirectoryOpen: args.isBrowseDirectoryOpen,
-      setIsBrowseDirectoryOpen: args.setIsBrowseDirectoryOpen,
-      setSettingsPage: args.setSettingsPage,
-      surface: args.surface,
-      toggleHomeQuickSort: args.toggleHomeQuickSort
-    }),
-    secondaryDestinations,
+    handleExitInlineSearch: inlineSearch.handleExitInlineSearch,
+    handleNavigationAction: (action: CompanionTabAction) => { inlineSearch.clearReturnTarget(); navigatePrimary(action); },
+    handleOpenInlineSearch: inlineSearch.handleOpenInlineSearch,
+    searchFocusToken: inlineSearch.searchFocusToken,
+    secondaryDestinations: {
+      activeSecondaryDestinationId: rawSecondary.activeSecondaryDestinationId,
+      handleSecondaryDestination: (destinationId: CompanionSecondaryDestinationId) => {
+        inlineSearch.clearReturnTarget();
+        rawSecondary.handleSecondaryDestination(destinationId);
+      }
+    },
     topBarProps
   };
 }

@@ -32,7 +32,7 @@ it('uses the selected app language for every bottom navigation label', () => {
       config={DEFAULT_COMPANION_TAB_CONFIG} onAction={() => undefined}
       onSecondaryDestination={() => undefined} visible />
   </LocalizationProvider>);
-  for (const name of ['目录', '浏览', 'Flow', '搜索', '设置']) {
+  for (const name of ['目录', '浏览', 'Flow', 'Feed', '设置']) {
     expect(screen.getByRole('button', { name })).toBeVisible();
   }
   expect(screen.queryByRole('button', { name: 'Settings' })).not.toBeInTheDocument();

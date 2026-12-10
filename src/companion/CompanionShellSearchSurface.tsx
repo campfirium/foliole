@@ -23,11 +23,13 @@ export type CompanionShellSearchRouteProps = {
   onOpenSearchPdf(result: CompanionPdfPageTextSearchResult): void;
   onOpenSearchTopic(result: CompanionTopicSearchResult, query: string): void;
   searchExternalDocument: Pick<CompanionExternalDocumentSearchResult, 'document_id'> | null;
+  searchFocusToken?: number | undefined;
   searchMatch?: CompanionSearchMatch | null | undefined;
   searchPdfResult: Pick<CompanionPdfPageTextSearchResult, 'attachment_id' | 'page'> | null;
 };
 
 export function renderCompanionShellSearchSurface(props: {
+  focusToken?: number | undefined;
   readerOnly?: boolean;
   externalDocument: Pick<CompanionExternalDocumentSearchResult, 'document_id'> | null;
   searchMatch?: CompanionSearchMatch | null | undefined;
@@ -48,6 +50,7 @@ export function renderCompanionShellSearchSurface(props: {
   return (
     <>
       {!props.readerOnly ? <CompanionSearchContent
+        focusToken={props.focusToken}
         onOpenExternalDocument={props.onOpenExternalDocument}
         onOpenPdf={props.onOpenPdf}
         onOpenTopic={props.onOpenTopic}

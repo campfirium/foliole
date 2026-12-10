@@ -13,13 +13,14 @@ import {
 
 const TAB_LABEL_KEYS: Record<CompanionTabSlotId, TranslationKey> = {
   browse: 'companion.tabs.browse',
+  feed: 'desktop.feed.title',
   learn: 'companion.tabs.learn',
   search: 'companion.tabs.search',
   settings: 'companion.tabs.settings',
   shortcut: 'companion.settings.tabs.shortcut'
 };
 
-const TAB_SLOT_IDS: CompanionTabSlotId[] = ['browse', 'learn', 'search', 'settings', 'shortcut'];
+const TAB_SLOT_IDS: CompanionTabSlotId[] = ['browse', 'feed', 'learn', 'search', 'settings', 'shortcut'];
 const COMPANION_SECONDARY_DESTINATION_IDS = COMPANION_SECONDARY_DESTINATIONS.map((destination) => destination.id);
 
 function moveTab(ids: CompanionTabSlotId[], fromId: CompanionTabSlotId, toId: CompanionTabSlotId) {

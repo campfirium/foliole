@@ -15,14 +15,14 @@ const directorySelection = z.discriminatedUnion('kind', [
 ]);
 
 const navigationSchema = z.object({
-  activeAction: z.enum(['review', 'recent', 'search', 'more']),
+  activeAction: z.enum(['review', 'recent', 'feed', 'search', 'more']),
   selectedBrowseNodeId: z.string().nullable(),
   browseReturnNodeId: z.string().nullable(),
   backlinkReturnNodeIds: z.array(z.string()).default([]),
   isBrowseDirectoryOpen: z.boolean(),
   flowSessionMode: z.enum(['recommended', 'review-first', 'reading-only']).default('recommended'),
   directorySelection,
-  settingsPage: z.enum(['reminders', 'learning', 'clozeGuard', 'webLookup', 'foregroundTime', 'reviewStatistics', 'list', 'sync', 'device', 'storage', 'backup', 'attachments', 'appearance', 'about', 'logs', 'diagnostics', 'debug',
+  settingsPage: z.enum(['reminders', 'learning', 'clozeGuard', 'webLookup', 'foregroundTime', 'reviewStatistics', 'list', 'sync', 'device', 'storage', 'backup', 'attachments', 'appearance', 'navigation', 'about', 'logs', 'diagnostics', 'debug',
     'tabs', 'syncGroup', 'syncActivity', 'syncConnection']),
   searchTopicNodeId: z.string().nullable(),
   searchQuery: z.string(),
@@ -61,12 +61,19 @@ export function readLegacyCompanionBrowseSort(value: string | null) {
   return key === 'dateSaved' && direction === 'desc' ? null : { direction, key };
 }
 
-export function restoreCompanionNavigation(value: string | null, snapshot: WorkspaceSnapshot | null) {
+export function restoreCompanionNavigation(
+  value: string | null,
+  snapshot: WorkspaceSnapshot | null,
+  options?: { feedEnabled?: boolean }
+) {
   if (!value) return initialCompanionNavigation(Boolean(snapshot));
   const result = navigationSchema.safeParse(JSON.parse(value));
   if (!result.success) throw new Error('Invalid saved companion navigation.');
   const state = result.data;
   if (!snapshot) return { ...initialCompanionNavigation(false), settingsPage: state.settingsPage };
+  if (state.activeAction === 'feed' && options?.feedEnabled === false) {
+    state.activeAction = 'recent';
+  }
   // Removed or no-longer-visible targets return to their own list, never enter Flow.
   const browsingTrash = state.isBrowseDirectoryOpen && ['trash', 'trashFolder'].includes(state.directorySelection.kind);
   const canRestore = (id: string) => isCanonicalVisibleNodeId(snapshot, id) ||

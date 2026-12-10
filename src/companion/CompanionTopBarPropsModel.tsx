@@ -32,7 +32,8 @@ export function resolveCompanionTopBarProps(
   onBackToSyncSettings: () => void,
   onBackDirectorySelection: () => void,
   diveActions?: CompanionBrowseDiveActions,
-  directoryTitle?: string
+  directoryTitle?: string,
+  onExitSearch?: () => void
 ) {
   if (surface.activeAction === 'more') {
     return resolveSettingsTopBar(t, settingsPage, onBackToSettingsList, onBackToSyncSettings);
@@ -53,7 +54,12 @@ export function resolveCompanionTopBarProps(
       t
     });
   }
-  if (surface.activeAction === 'search') return { title: t('companion.tabs.search') };
+  if (surface.activeAction === 'feed') return { title: t('desktop.feed.title') };
+  if (surface.activeAction === 'search') {
+    return onExitSearch
+      ? { backLabel: t('companion.back'), onBack: onExitSearch, title: t('companion.tabs.search') }
+      : { title: t('companion.tabs.search') };
+  }
   if (surface.diveFlow?.stop && !surface.effectiveReviewSession.currentCard) {
     return { title: 'Flow', density: 'compact' as const };
   }
@@ -77,6 +83,7 @@ function resolveSettingsTopBar(
   if (settingsPage === 'backup') return { backLabel: t('companion.settings.title'), onBack: onBackToSettingsList, title: t('companion.settings.storage.databaseBackup') };
   if (settingsPage === 'attachments') return { backLabel: t('companion.settings.title'), onBack: onBackToSettingsList, title: t('settings.attachments.title') };
   if (settingsPage === 'appearance') return { backLabel: t('companion.settings.title'), onBack: onBackToSettingsList, title: t('companion.settings.appearance.title') };
+  if (settingsPage === 'navigation') return { backLabel: t('companion.settings.title'), onBack: onBackToSettingsList, title: t('companion.settings.navigation.title') };
   if (settingsPage === 'diagnostics') return { backLabel: t('companion.settings.title'), onBack: onBackToSettingsList, title: t('companion.settings.diagnostics.title') };
   if (settingsPage === 'logs') return { backLabel: t('companion.settings.title'), onBack: onBackToSettingsList, title: t('supportLog.title') };
   if (settingsPage === 'about') return { backLabel: t('companion.settings.title'), onBack: onBackToSettingsList, title: t('settings.category.about.label') };

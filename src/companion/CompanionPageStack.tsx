@@ -4,7 +4,7 @@ import { CompanionArticleTransition } from './CompanionArticleTransition';
 import { CompanionListViewportProvider } from './CompanionListViewport';
 import type { CompanionShellModel } from './CompanionShell';
 
-export type CompanionListPageKey = 'recent' | 'directory' | 'search';
+export type CompanionListPageKey = 'recent' | 'directory' | 'feed' | 'search';
 const PageActive = createContext(true);
 export const useCompanionPageActive = () => useContext(PageActive);
 type SavedPage = { content: ReactNode; sortIdentity: string };

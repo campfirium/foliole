@@ -205,11 +205,11 @@ describe('CompanionShell navigation', () => {
     await renderShellWithSurface(surface);
 
     fireEvent.click(screen.getByRole('button', { name: 'Flow' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Feed' }));
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
 
     expect(surface.handleTabAction).toHaveBeenCalledWith('review');
-    expect(surface.handleTabAction).toHaveBeenCalledWith('search');
+    expect(surface.handleTabAction).toHaveBeenCalledWith('feed');
     expect(surface.handleTabAction).toHaveBeenCalledWith('more');
   });
 

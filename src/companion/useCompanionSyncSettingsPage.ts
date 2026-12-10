@@ -18,6 +18,7 @@ export type CompanionSettingsPage =
   | 'backup'
   | 'attachments'
   | 'appearance'
+  | 'navigation'
   | 'about'
   | 'logs'
   | 'diagnostics'

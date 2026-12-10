@@ -7,12 +7,16 @@ import {
   type FolderListSortDirection,
   type FolderListSortKey
 } from '../features/nodes/model/folderListOrdering';
+import { useCompanionNavPreferences } from '../shared/platform/companion/settings/companionNavPreferencesStore';
 import { resolveCompanionFolderViewByNodeId } from '../shared/platform/companionBrowseLists';
 
 import { CompanionDirectoryContent, type CompanionDirectorySelection } from './CompanionDirectoryContent';
+import { INBOX_NODE_ID } from './CompanionDirectoryModel';
 import * as DirectoryArticle from './CompanionDirectoryReadableArticleModel';
 import { CompanionDiveFlowChoice } from './CompanionDiveFlowChoice';
+import { CompanionFeedTabContent } from './CompanionFeedContent';
 import { CompanionFolderArticleList } from './CompanionFolderArticleList';
+import { CompanionInlineSearchTrigger } from './CompanionInlineSearchTrigger';
 import { ReadableArticleOrFallback } from './CompanionReadableArticleFallback';
 import { resolveCompanionReadingNeighbors } from './companionReadingNeighbors';
 import { RecentArticleList } from './CompanionRecentArticleList';
@@ -43,6 +47,7 @@ export type CompanionShellContentProps = CompanionShellSearchRouteProps & {
   onChangeBrowseSortDirection?: (sortDirection: FolderListSortDirection) => void;
   onChangeBrowseSortKey?: (sortKey: FolderListSortKey) => void;
   onChangeDirectorySelection: (selection: CompanionDirectorySelection) => void;
+  onOpenInlineSearch?: ((origin: 'directory' | 'browse') => void) | undefined;
   onOpenSyncSettingsPage: (page: CompanionSettingsPage) => void;
   onOpenSyncSettings: () => void;
   onResetDirectorySelection: () => void;
@@ -68,7 +73,14 @@ export function selectCompanionBreadcrumbNode(props: Pick<CompanionShellContentP
   if (isContainer) props.onChangeDirectorySelection({ kind: 'internal', nodeId });
 }
 
-function RecentBrowseContent(props: { onSelectBreadcrumbNode: Surface['handleSelectBrowseNode']; surface: Surface; workspaceSync: WorkspaceSync; navigation: ReturnType<typeof readingNavigation> }) {
+function RecentBrowseContent(props: {
+  onOpenSearch?: (() => void) | undefined;
+  onSelectBreadcrumbNode: Surface['handleSelectBrowseNode'];
+  surface: Surface;
+  workspaceSync: WorkspaceSync;
+  navigation: ReturnType<typeof readingNavigation>;
+}) {
+  const { showBrowseSearchBar } = useCompanionNavPreferences();
   if (props.surface.browsedFolder) {
     return (
       <>
@@ -92,10 +104,13 @@ function RecentBrowseContent(props: { onSelectBreadcrumbNode: Surface['handleSel
       />
     );
   }
+  const searchHeader = showBrowseSearchBar && props.onOpenSearch
+    ? <CompanionInlineSearchTrigger onOpen={props.onOpenSearch} testId="companion-browse-search-trigger" /> : undefined;
   return (
     <>
       <RecentArticleList
         currentArticleId={props.surface.readableArticle?.nodeId ?? null}
+        header={searchHeader}
         onSelectArticle={props.surface.handleSelectRecentArticle}
         recentArticles={props.surface.recentArticles}
         snapshot={props.workspaceSync.state.workspace_snapshot}
@@ -147,6 +162,7 @@ function renderRecentContent(props: CompanionShellContentProps) {
           props.surface.handleExitDirectoryArticle();
           props.onChangeDirectorySelection(selection);
         }}
+        onOpenSearch={props.onOpenInlineSearch ? () => props.onOpenInlineSearch!('directory') : undefined}
         onSelectNode={props.surface.handleSelectBrowseNode}
         onStartDive={resolveCompanionDiveStarter(props.workspaceSync.state.workspace_snapshot, props.surface.openDiveFlow)}
         selection={props.directorySelection}
@@ -157,8 +173,22 @@ function renderRecentContent(props: CompanionShellContentProps) {
       />
     );
   }
-  return <RecentBrowseContent navigation={navigation} onSelectBreadcrumbNode={(nodeId, anchor) => selectCompanionBreadcrumbNode(props, nodeId, anchor)}
+  return <RecentBrowseContent navigation={navigation}
+    onOpenSearch={props.onOpenInlineSearch ? () => props.onOpenInlineSearch!('browse') : undefined}
+    onSelectBreadcrumbNode={(nodeId, anchor) => selectCompanionBreadcrumbNode(props, nodeId, anchor)}
     surface={props.surface} workspaceSync={props.workspaceSync} />;
+}
+
+function renderFeedTabContent(props: CompanionShellContentProps) {
+  return <CompanionFeedTabContent
+    onOpenTopic={(nodeId) => {
+      props.onChangeDirectorySelection({
+        kind: 'internal',
+        nodeId: props.workspaceSync.state.workspace_snapshot?.nodesById[nodeId]?.parentNodeId ?? INBOX_NODE_ID
+      });
+      props.surface.handleSelectBrowseNode(nodeId);
+    }}
+    workspaceSync={props.workspaceSync} />;
 }
 
 function renderContent(props: CompanionShellContentProps) {
@@ -166,6 +196,7 @@ function renderContent(props: CompanionShellContentProps) {
     return <CompanionWorkspaceSyncLoading />;
   }
   const searchSurface = renderCompanionShellSearchSurface({
+    focusToken: props.searchFocusToken,
     readerOnly: Boolean(props.searchExternalDocument || props.searchPdfResult || props.isSearchArticleOpen),
     externalDocument: props.searchExternalDocument,
     pdfResult: props.searchPdfResult,
@@ -182,12 +213,9 @@ function renderContent(props: CompanionShellContentProps) {
     workspaceSync: props.workspaceSync
   });
   if (searchSurface) return searchSurface;
-  if (props.surface.activeAction === 'more') {
-    return renderCompanionSettingsContent(props);
-  }
-  if (props.surface.activeAction === 'recent' || props.surface.isFlowBrowsing) {
-    return renderRecentContent(props);
-  }
+  if (props.surface.activeAction === 'more') return renderCompanionSettingsContent(props);
+  if (props.surface.activeAction === 'feed') return renderFeedTabContent(props);
+  if (props.surface.activeAction === 'recent' || props.surface.isFlowBrowsing) return renderRecentContent(props);
   if (props.surface.activeAction === 'review') {
     if (props.surface.flowReady === false) return <CompanionWorkspaceSyncLoading />;
     if (props.surface.effectiveReviewSession.currentCard) {
@@ -216,7 +244,7 @@ function renderContent(props: CompanionShellContentProps) {
 }
 
 export function resolveCompanionShellPage(props: CompanionShellContentProps): {
-  key: 'recent' | 'directory' | 'search' | null; reading: boolean; content: ReactNode;
+  key: 'recent' | 'directory' | 'feed' | 'search' | null; reading: boolean; content: ReactNode;
 } {
   if (!props.workspaceSync.isWorkspaceSyncStateReady) {
     return { key: null, reading: false, content: <CompanionWorkspaceSyncLoading /> };
@@ -227,7 +255,8 @@ export function resolveCompanionShellPage(props: CompanionShellContentProps): {
     && (!props.isBrowseDirectoryOpen || DirectoryArticle.canRenderCompanionDirectoryArticle(props)))
     || (browse && props.isBrowseDirectoryOpen && props.directorySelection.kind === 'externalDocument');
   const key = search || props.surface.activeAction === 'search' ? 'search'
-    : browse ? props.isBrowseDirectoryOpen ? 'directory' : 'recent' : null;
+    : props.surface.activeAction === 'feed' ? 'feed'
+      : browse ? props.isBrowseDirectoryOpen ? 'directory' : 'recent' : null;
   return { key, reading, content: renderContent(props) };
 }
 

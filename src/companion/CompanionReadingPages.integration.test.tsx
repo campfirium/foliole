@@ -120,7 +120,7 @@ it('retains a directory through reading and replaces its content when navigating
 
 it('keeps search query, results and scroll through reading and a visit to Browse', async () => {
   render(<ReadingLibraryShell snapshot={await library.snapshot()} />);
-  fireEvent.click(await screen.findByTestId('companion-tab-search'));
+  fireEvent.click(await screen.findByTestId('companion-browse-search-trigger'));
   const query = await screen.findByRole('searchbox');
   fireEvent.change(query, { target: { value: 'Read' } });
   const result = await screen.findByRole('button', { name: /Article.*Read here/s });
@@ -136,7 +136,7 @@ it('keeps search query, results and scroll through reading and a visit to Browse
   expect(scroll.scrollTop).toBe(230);
   fireEvent.click(screen.getByTestId('companion-tab-browse'));
   await screen.findByRole('button', { name: 'Open topic Article' });
-  fireEvent.click(screen.getByTestId('companion-tab-search'));
+  fireEvent.click(screen.getByTestId('companion-browse-search-trigger'));
   expect(await screen.findByRole('searchbox')).toBe(query);
   expect(scroll.scrollTop).toBe(230);
 });
@@ -155,7 +155,7 @@ it('creates a destination after cold restoration directly into full text', async
 
 it('cancels an unfinished search open when its retained page becomes inactive', async () => {
   render(<ReadingLibraryShell snapshot={await library.snapshot()} />);
-  fireEvent.click(await screen.findByTestId('companion-tab-search'));
+  fireEvent.click(await screen.findByTestId('companion-browse-search-trigger'));
   fireEvent.change(await screen.findByRole('searchbox'), { target: { value: 'Read' } });
   const result = await screen.findByRole('button', { name: /Article.*Read here/s });
   let finish!: (available: boolean) => void;
@@ -172,7 +172,7 @@ it('releases retained pages when a replacement SQLite library reuses the same no
   render(<ReadingLibraryShell snapshot={await library.snapshot()} />);
   const oldRow = await screen.findByRole('button', { name: 'Open topic Article' });
   const oldPage = oldRow.closest('[data-companion-page]');
-  fireEvent.click(screen.getByTestId('companion-tab-search'));
+  fireEvent.click(screen.getByTestId('companion-browse-search-trigger'));
   const oldSearch = await screen.findByRole('searchbox');
   await act(async () => {
     await library.close();

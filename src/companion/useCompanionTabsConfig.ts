@@ -1,35 +1,22 @@
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
+
+import { useCompanionNavPreferences } from '../shared/platform/companion/settings/companionNavPreferencesStore';
 
 import {
-  DEFAULT_COMPANION_TAB_CONFIG,
+  buildCompanionTabConfig,
   type CompanionTabConfig
 } from './CompanionTabsConfig';
 
-const STORAGE_KEY = 'foliole-companion-tabs-config';
-
-export function normalizeCompanionTabConfig(): CompanionTabConfig {
-  return DEFAULT_COMPANION_TAB_CONFIG;
-}
-
-function readCompanionTabConfig(): CompanionTabConfig {
-  try {
-    const rawValue = window.localStorage.getItem(STORAGE_KEY);
-    if (rawValue) JSON.parse(rawValue);
-    return DEFAULT_COMPANION_TAB_CONFIG;
-  } catch {
-    return DEFAULT_COMPANION_TAB_CONFIG;
-  }
+export function normalizeCompanionTabConfig(feedEnabled = true): CompanionTabConfig {
+  return buildCompanionTabConfig(feedEnabled);
 }
 
 export function useCompanionTabsConfig() {
-  const [config, setConfig] = useState<CompanionTabConfig>(readCompanionTabConfig);
-
-  useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-  }, [config]);
+  const { feedEnabled } = useCompanionNavPreferences();
+  const config = useMemo(() => buildCompanionTabConfig(feedEnabled), [feedEnabled]);
 
   return {
     config,
-    setConfig: () => setConfig(normalizeCompanionTabConfig())
+    setConfig: () => undefined
   };
 }

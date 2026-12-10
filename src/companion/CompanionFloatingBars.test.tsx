@@ -26,7 +26,7 @@ describe('CompanionBottomTabBar', () => {
     renderBottomBar();
 
     const labels = screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'));
-    expect(labels).toEqual(['Directory', 'Browse', 'Flow', 'Search', 'Settings']);
+    expect(labels).toEqual(['Directory', 'Browse', 'Flow', 'Feed', 'Settings']);
     expect(screen.getByRole('button', { name: 'Browse' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute('data-testid', 'companion-tab-settings');
     expect(screen.queryByLabelText('Sync progress')).not.toBeInTheDocument();
@@ -48,7 +48,7 @@ describe('CompanionBottomTabBar', () => {
         config={DEFAULT_COMPANION_TAB_CONFIG} onAction={vi.fn()}
         onSecondaryDestination={vi.fn()} visible />
     </LocalizationProvider>);
-    for (const key of ['companion.tabs.shortcut.directory', 'companion.tabs.browse', 'companion.tabs.learn', 'companion.tabs.search', 'companion.tabs.settings'] as const) {
+    for (const key of ['companion.tabs.shortcut.directory', 'companion.tabs.browse', 'companion.tabs.learn', 'desktop.feed.title', 'companion.tabs.settings'] as const) {
       const name = translate(locale, key);
       expect(screen.getByRole('button', { name })).toHaveTextContent(name);
     }

@@ -192,5 +192,14 @@ export const ZH_HANS_COMPANION_SETTINGS_TRANSLATIONS: Partial<Record<Translation
   'companion.settings.storage.revertDeleteDescription': '{date} 被替换下来的资料库会被删除，之后无法再还原。将释放约 {size}，删除后无法恢复。',
   'companion.settings.storage.revertDeleteConfirm': '删除',
   'companion.settings.storage.revertDeleting': '正在删除资料库…',
-  'companion.settings.storage.restoreErrorNoPrevious': '这台手机上没有上一份资料库。'
+  'companion.settings.storage.restoreErrorNoPrevious': '这台手机上没有上一份资料库。',
+  'companion.settings.navigation.title': '导航与 Feed',
+  'companion.settings.navigation.detail': 'Feed 标签页与页面搜索框',
+  'companion.settings.navigation.feedEnabled.title': '启用 Feed',
+  'companion.settings.navigation.feedEnabled.description': '在底栏和目录中显示 Feed；关闭后底栏恢复为搜索。',
+  'companion.settings.navigation.searchBars.title': '页面顶部搜索框',
+  'companion.settings.navigation.searchBars.directory': '目录',
+  'companion.settings.navigation.searchBars.browse': '浏览',
+  'companion.settings.navigation.searchBars.feed': 'Feed',
+  'companion.settings.navigation.searchBars.keepOneHint': '底栏显示 Feed 时，目录与浏览中需至少保留一处搜索框。'
 };

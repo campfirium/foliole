@@ -11,6 +11,7 @@ const closedView: ArticleView & { owner: object | null } = {
 };
 
 interface ReadingSession {
+  active: boolean;
   view: typeof closedView;
   setView(update: SetStateAction<typeof closedView>): void;
   join(): () => void;
@@ -34,7 +35,7 @@ export function CompanionReadingSessionHost(props: { children: ReactNode }) {
     setReaders(count => count + 1);
     return () => setReaders(count => count - 1);
   }, []);
-  const session = useMemo(() => ({ join, setView, view }), [join, view]);
+  const session = useMemo(() => ({ active: readers > 0, join, setView, view }), [join, readers, view]);
   return <ReadingSessionContext.Provider value={session}>{props.children}</ReadingSessionContext.Provider>;
 }
 
@@ -42,6 +43,10 @@ function Reader(props: { children: ReactNode }) {
   const { join } = useReadingSession();
   useLayoutEffect(join, [join]);
   return <>{props.children}</>;
+}
+
+export function useIsCompanionReadingActive(): boolean {
+  return useContext(ReadingSessionContext)?.active ?? false;
 }
 
 /** Marks a reading entry, including its loading states. Without a host above it, it brings its own. */

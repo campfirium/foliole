@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
 import { useLocalization, useTranslation } from '../shared/localization/LocalizationProvider';
@@ -123,6 +123,7 @@ export function RecentArticleRow(props: {
 
 export function RecentArticleList(props: {
   currentArticleId: string | null;
+  header?: ReactNode;
   onSelectArticle(nodeId: string): void;
   recentArticles: CompanionRecentArticle[];
   snapshot?: WorkspaceSnapshot | null;
@@ -135,9 +136,10 @@ export function RecentArticleList(props: {
   [props.recentArticles, snapshot, viewHideDismissedTopics]);
   if (articles.length === 0) {
     return (
-      <section className="border-t border-companion-divider py-6">
+      <section className={props.header ? 'companion-page-start' : 'border-t border-companion-divider py-6'}>
+        {props.header}
         <AppEmptyState
-          className="min-h-0 items-start text-left text-companion-text-secondary"
+          className="min-h-0 items-start py-6 text-left text-companion-text-secondary"
           description={t('companion.recent.empty.description')}
           title={t('companion.recent.empty.title')}
         />
@@ -146,7 +148,8 @@ export function RecentArticleList(props: {
   }
 
   return (
-    <section>
+    <section className={props.header ? 'companion-page-start' : undefined}>
+      {props.header}
       <CompanionListViewport viewKey="recent" items={articles}
         getItemKey={(article) => article.nodeId} estimateSize={() => 124}
         renderItem={(article) => <RecentArticleRow first={article === articles[0]} article={article}
