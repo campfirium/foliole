@@ -1,7 +1,7 @@
 import { loadCompanionNodeDocument } from '../../lib/core/database/companionNodeDocumentRead';
 import { locateFeedSelectionInTopicText } from '../../lib/core/feed/feedSelectionLocate';
+import { saveCompanionFeedItem } from '../shared/platform/companion/runtime/companionFeed';
 import { getIosCompanionDatabaseOwner } from '../shared/platform/companion/runtime/iosCompanionDatabaseBootstrap';
-import { saveCompanionFeedItem } from '../shared/platform/companionFeed';
 import { getSelectionCommandPayloadForContentRanges, type SelectionCommandPayload } from '../shared/selectionCommandPayload';
 
 import type { CompanionFeedWorkspaceSync } from './CompanionFeedTopicReader';

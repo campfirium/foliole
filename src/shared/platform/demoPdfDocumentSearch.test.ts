@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 
-import { clearDemoPdfDocumentSearchForTests, searchDemoPdfDocument } from './demoPdfDocumentSearch';
+import { clearDemoPdfDocumentSearchForTests, searchDemoPdfDocument } from './desktop/demoPdfDocumentSearch';
 import { loadRuntimeNodeSourceDetails } from './nodeSourceRuntimeRepository';
 import { extractRuntimePdfPageText } from './runtime/pdfPageTextExtraction';
 

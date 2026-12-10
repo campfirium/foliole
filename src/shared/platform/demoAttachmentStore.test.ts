@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 
-import { createDemoAttachmentStore } from './demoAttachmentStore';
-import type { DemoAttachmentStoreBackend } from './demoAttachmentStore';
+import { createDemoAttachmentStore } from './runtime/demoAttachmentStore';
+import type { DemoAttachmentStoreBackend } from './runtime/demoAttachmentStore';
 
 vi.mock('./runtimeLogging', () => ({ logRuntimeWarning: vi.fn() }));
 

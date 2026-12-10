@@ -5,7 +5,7 @@ const feedApi = vi.hoisted(() => ({
   loadCompanionFeedItemProgress: vi.fn<() => Promise<number | null>>(async () => 0.4),
   saveCompanionFeedItemProgress: vi.fn(async () => true)
 }));
-vi.mock('../shared/platform/companionFeed', () => feedApi);
+vi.mock('../shared/platform/companion/runtime/companionFeed', () => feedApi);
 vi.mock('../shared/platform/appLifecycle', () => ({
   subscribeNativeAppBackground: vi.fn(async () => () => undefined)
 }));

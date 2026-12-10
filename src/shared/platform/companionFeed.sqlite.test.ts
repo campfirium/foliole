@@ -10,7 +10,6 @@ import { feedTopicNodeIdFor } from '../../../lib/core/feed/feedTopicId';
 import type { DbPort } from '../../../lib/core/sync/dbPort';
 import type { SyncObjectRecord } from '../../../lib/core/sync/syncObjectRecord';
 
-import { openCompanionImportTestDatabase } from './companion/runtime/companionImportSqlite.testSupport';
 import {
   loadCompanionFeedItem,
   loadCompanionFeedItems,
@@ -18,7 +17,8 @@ import {
   markAllCompanionFeedItemsRead,
   saveCompanionFeedItem,
   setCompanionFeedItemState
-} from './companionFeed';
+} from './companion/runtime/companionFeed';
+import { openCompanionImportTestDatabase } from './companion/runtime/companionImportSqlite.testSupport';
 
 const scope = vi.hoisted(() => ({ port: null as DbPort | null }));
 vi.mock('./companion/runtime/iosCompanionActiveDatabase', () => ({

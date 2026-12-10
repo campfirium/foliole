@@ -4,7 +4,7 @@ import type {
   NativeExportAttachmentImageResult
 } from '../../../lib/platform/nativeUtilityContract';
 
-import { readDemoAttachmentBlob } from './demoAttachmentBlob';
+import { readDemoAttachmentBlob } from './desktop/demoAttachmentBlob';
 import { getDemoRuntimeState } from './runtime/demoRuntime';
 import { getRuntimeInvoke } from './runtimeInvoke';
 

@@ -24,7 +24,7 @@ const post = {
 const feed = vi.hoisted(() => ({
   item: vi.fn(), items: vi.fn(), markAll: vi.fn(), save: vi.fn(), setState: vi.fn(), sources: vi.fn()
 }));
-vi.mock('../shared/platform/companionFeed', () => ({
+vi.mock('../shared/platform/companion/runtime/companionFeed', () => ({
   loadCompanionFeedItem: feed.item,
   loadCompanionFeedItemProgress: vi.fn(async () => null),
   loadCompanionFeedItems: feed.items,

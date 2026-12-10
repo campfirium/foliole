@@ -8,7 +8,7 @@ import {
   markAllCompanionFeedItemsRead,
   saveCompanionFeedItem,
   setCompanionFeedItemState
-} from '../shared/platform/companionFeed';
+} from '../shared/platform/companion/runtime/companionFeed';
 import { AppButton, AppEmptyState } from '../shared/ui';
 
 import { FeedItemGroups } from './CompanionFeedItemGroups';

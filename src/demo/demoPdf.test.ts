@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createKeywordVirtualNodeFilter } from '../../lib/core/nodes/virtualNodeFilter';
 import { resolvePdfDocumentSurface } from '../app/components/documentPanelPdfView';
 import { INBOX_NODE_ID } from '../features/nodes/model/specialNodes';
-import { clearDemoNodeSourceDetailsForTests } from '../shared/platform/demoNodeSourceDetails';
+import { clearDemoNodeSourceDetailsForTests } from '../shared/platform/import/demoNodeSourceDetails';
 import { loadRuntimeNodeSourceDetails } from '../shared/platform/nodeSourceRuntimeRepository';
 import { installDemoRuntimeController, type DemoRuntimeController } from '../shared/platform/runtime/demoRuntime';
 

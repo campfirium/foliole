@@ -1,7 +1,7 @@
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 
-import { lookupDemoNodeSourceDetails } from './demoNodeSourceDetails';
-import { loadDemoStoredPdfSourceDetails } from './demoStoredPdfSourceDetails';
+import { loadDemoStoredPdfSourceDetails } from './desktop/demoStoredPdfSourceDetails';
+import { lookupDemoNodeSourceDetails } from './import/demoNodeSourceDetails';
 import {
   toRuntimeNodeSourceDetails,
   type RuntimeNodeSourceDetails

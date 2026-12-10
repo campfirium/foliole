@@ -7,7 +7,7 @@ import {
   loadCompanionFeedItems,
   loadCompanionFeedSources,
   type FeedPhoneSource
-} from '../shared/platform/companionFeed';
+} from '../shared/platform/companion/runtime/companionFeed';
 
 /** `undefined` while loading; reloads whenever the key or `revision` changes. */
 function useLoaded<T>(key: string, revision: number, load: () => Promise<T>) {

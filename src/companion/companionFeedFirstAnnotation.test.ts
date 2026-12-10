@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   save: vi.fn(async () => ({ nodeId: 'topic-1', status: 'created' })),
   topic: { content: '---\nsource: x\n---\n# Rivers\n\nAlpha beta.\n\n## Part\n\nbeta gamma beta.\n' } as { content: string } | null
 }));
-vi.mock('../shared/platform/companionFeed', () => ({ saveCompanionFeedItem: mocks.save }));
+vi.mock('../shared/platform/companion/runtime/companionFeed', () => ({ saveCompanionFeedItem: mocks.save }));
 vi.mock('../shared/platform/companion/runtime/iosCompanionDatabaseBootstrap', () => ({
   getIosCompanionDatabaseOwner: () => ({ readInteractiveSnapshot: async () => mocks.topic })
 }));

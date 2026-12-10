@@ -1,10 +1,10 @@
 import { isZipImportName } from '../../lib/core/import/zipImportEntries';
 import { parseCanonicalAttachmentStorageKey } from '../../lib/platform/attachmentResource';
 import { invalidateAttachmentResourceResolution } from '../shared/platform/attachmentResources';
-import { getDemoAttachmentStore } from '../shared/platform/demoAttachmentStore';
 import { SelectedImportCancelled, type ChooseEpubSplit } from '../shared/platform/import/selectedEpubImport';
 import { prepareSelectedTextImport, type PreparedSelectedFileImport, type SelectedImportFile } from '../shared/platform/import/selectedImportFile';
 import { prepareSelectedZipImport, type SelectedZipImport } from '../shared/platform/import/selectedZipImport';
+import { getDemoAttachmentStore } from '../shared/platform/runtime/demoAttachmentStore';
 import type { WorkspacePersistedState, WorkspaceState } from '../store/workspaceStore';
 import { partializeWorkspaceState } from '../store/workspaceStorePersistConfig';
 

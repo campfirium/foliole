@@ -259,7 +259,7 @@ it('serves demo attachments from the demo store and falls back to static assets'
   const fetchMock = vi.fn(async (url: string) => ({ ok: url.endsWith(`${'b'.repeat(64)}.png`) }));
   vi.stubGlobal('fetch', fetchMock);
   vi.doMock('./runtime/demoRuntime', () => ({ getDemoRuntimeState: () => ({ isDemo: true }) }));
-  vi.doMock('./demoAttachmentStore', () => ({
+  vi.doMock('./runtime/demoAttachmentStore', () => ({
     getDemoAttachmentStore: () => ({ clear: vi.fn(async () => true), get })
   }));
   const invoke = vi.fn();
@@ -288,6 +288,6 @@ it('serves demo attachments from the demo store and falls back to static assets'
 
   vi.unstubAllGlobals();
   vi.doUnmock('./runtime/demoRuntime');
-  vi.doUnmock('./demoAttachmentStore');
+  vi.doUnmock('./runtime/demoAttachmentStore');
   vi.doUnmock('./runtimeInvoke');
 });

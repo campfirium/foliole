@@ -6,7 +6,7 @@ import { buildCanonicalAttachmentStorageKey } from '../../../lib/platform/attach
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 import type { NativeImportLocalImageAttachmentResult } from '../../../lib/platform/nativeStorageContract';
 
-import { getDemoAttachmentStore } from './demoAttachmentStore';
+import { getDemoAttachmentStore } from './runtime/demoAttachmentStore';
 import { getDemoRuntimeState } from './runtime/demoRuntime';
 import { getRuntimeInvoke } from './runtimeInvoke';
 

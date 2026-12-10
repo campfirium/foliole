@@ -2,8 +2,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { useTranslation } from '../shared/localization/LocalizationProvider';
+import type { FeedPhoneSource } from '../shared/platform/companion/runtime/companionFeed';
 import { useCompanionNavPreferences } from '../shared/platform/companion/settings/companionNavPreferencesStore';
-import type { FeedPhoneSource } from '../shared/platform/companionFeed';
 import { AppEmptyState } from '../shared/ui';
 import { FeedSourceAvatar } from '../shared/ui/feed/FeedSourceAvatar';
 
