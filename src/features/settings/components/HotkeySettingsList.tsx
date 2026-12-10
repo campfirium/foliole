@@ -162,7 +162,7 @@ export function HotkeyList(props: { items: HotkeySettingItem[]; model: ReturnTyp
         const headingId = `${headingIdPrefix}-${groupIndex}`;
         return (
           <section aria-labelledby={headingId} key={group.section}>
-            <h3 className="sticky top-0 z-10 bg-settings-group px-5 pb-1.5 pt-5 text-ui-sm font-medium text-foreground/55" id={headingId}>{group.section}</h3>
+            <h3 className="sticky top-0 z-surface bg-settings-group px-5 pb-1.5 pt-5 text-ui-sm font-medium text-foreground/55" id={headingId}>{group.section}</h3>
             <HotkeyGroupRows items={group.items} model={props.model} />
           </section>
         );

@@ -90,8 +90,10 @@ it.each(['versioned', 'unversioned', 'direct'] as const)('skips ordinary text sa
 
 it('refreshes the backlinks of a child made visible by a parent save', async () => {
   const excerpt = snapshot('excerpt', 'Excerpt', 'See [[Target]].');
+  const anchorText = 'See';
+  await save('source', 'Source', 'See a topic.');
   const anchorLink = { id: 'highlight', kind: 'highlight',
-    locator: { from: 0, to: excerpt.content.length, originalText: excerpt.content } };
+    locator: { from: 0, to: anchorText.length, originalText: anchorText } };
   await mutate('create_topic', { ...excerpt, parentNodeId: 'source', anchorLink });
   await mutate('soft_delete_nodes', { nodeIds: [excerpt.nodeId], deletedAt: new Date().toISOString() });
   expect(persisted(excerpt.nodeId)?.deleted_at).not.toBeNull();

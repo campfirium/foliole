@@ -8,8 +8,8 @@ import { normalizeNodeTitle } from '../nodes/nodeTitleBudget.js';
 import type { DbPort } from '../sync/dbPort.js';
 import { applyLocalNodeVersionsWithDbPort } from '../sync/localNodeVersionApply.js';
 
-import { formatFeedTopicContent } from './feedTopicContent.js';
 import type { FeedItem } from './feedStore.js';
+import { formatFeedTopicContent } from './feedTopicContent.js';
 
 export { formatFeedTopicContent };
 

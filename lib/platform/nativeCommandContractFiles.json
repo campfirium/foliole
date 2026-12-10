@@ -13,6 +13,7 @@
   "lib/platform/nativeDisplayScaleContract.ts",
   "lib/platform/nativeEditorOperationHistoryContract.ts",
   "lib/platform/nativeExternalSearchCommandMap.ts",
+  "lib/platform/nativeFeedContract.ts",
   "lib/platform/nativeFoliolePublishContract.ts",
   "lib/platform/nativeGuidedSampleContract.ts",
   "lib/platform/nativeImportCommandMap.ts",

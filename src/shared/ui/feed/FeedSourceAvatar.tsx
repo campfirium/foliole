@@ -21,7 +21,7 @@ export function FeedSourceAvatar({ feedUrl, iconData = null, size = 15, title }:
       <img
         alt=""
         aria-hidden="true"
-        className="shrink-0 rounded-[0.25rem] object-contain"
+        className="shrink-0 rounded-sm object-contain"
         data-feed-source-icon="true"
         draggable={false}
         onError={() => setBroken(true)}
@@ -34,7 +34,7 @@ export function FeedSourceAvatar({ feedUrl, iconData = null, size = 15, title }:
   return (
     <span
       aria-hidden="true"
-      className="inline-flex shrink-0 items-center justify-center rounded-[0.25rem] font-semibold leading-none"
+      className="inline-flex shrink-0 items-center justify-center rounded-sm font-semibold leading-none"
       data-feed-source-avatar={letter}
       style={{ ...box, backgroundColor: `hsl(${hue} 45% 55% / 0.22)`, color: `hsl(${hue} 45% 38%)`, fontSize: size * 0.6 }}
     >

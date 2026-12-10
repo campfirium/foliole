@@ -34,7 +34,7 @@ export function WorkspaceSurfaceToneSlider(props: {
         />
         <input
           aria-label={t('settings.appearance.surface.toneShift.aria')}
-          className={settingsRangeClassName('relative z-10 w-full')}
+          className={settingsRangeClassName('relative z-surface w-full')}
           disabled={props.disabled}
           max={WORKSPACE_SURFACE_TONE_SHIFT_MAX}
           min={WORKSPACE_SURFACE_TONE_SHIFT_MIN}

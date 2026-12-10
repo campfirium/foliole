@@ -35,94 +35,99 @@ interface Entry<R> extends FeedFullTextJob {
   resolve: (result: R) => void;
 }
 
-export function createFeedFullTextQueue<R>(deps: FeedFullTextQueueDeps<R>) {
-  const random = deps.random ?? Math.random;
-  const pending: Entry<R>[] = [];
-  const running = new Map<string, Entry<R>>();
-  const busyHosts = new Set<string>();
-  const hostReadyAt = new Map<string, number>();
-  const hostStrikes = new Map<string, number>();
-  let timer: unknown = null;
+class FeedFullTextQueue<R> {
+  private readonly random: () => number;
+  private readonly pending: Entry<R>[] = [];
+  private readonly running = new Map<string, Entry<R>>();
+  private readonly busyHosts = new Set<string>();
+  private readonly hostReadyAt = new Map<string, number>();
+  private readonly hostStrikes = new Map<string, number>();
+  private timer: unknown = null;
 
-  const insert = (entry: Entry<R>) => {
+  constructor(private readonly deps: FeedFullTextQueueDeps<R>) {
+    this.random = deps.random ?? Math.random;
+  }
+
+  private insert(entry: Entry<R>) {
     if (!entry.manual) {
-      pending.push(entry);
+      this.pending.push(entry);
       return;
     }
-    const firstAutomatic = pending.findIndex((queued) => !queued.manual);
-    pending.splice(firstAutomatic === -1 ? pending.length : firstAutomatic, 0, entry);
-  };
+    const firstAutomatic = this.pending.findIndex(queued => !queued.manual);
+    this.pending.splice(firstAutomatic === -1 ? this.pending.length : firstAutomatic, 0, entry);
+  }
 
-  const finish = (entry: Entry<R>, outcome: FeedFullTextRunOutcome<R> | null, error: unknown) => {
-    running.delete(entry.itemId);
-    busyHosts.delete(entry.host);
-    const now = deps.clock.now();
+  private finish(entry: Entry<R>, outcome: FeedFullTextRunOutcome<R> | null, error: unknown) {
+    this.running.delete(entry.itemId);
+    this.busyHosts.delete(entry.host);
+    const now = this.deps.clock.now();
     if (outcome?.kind === 'rate-limited') {
-      const strikes = (hostStrikes.get(entry.host) ?? 0) + 1;
-      hostStrikes.set(entry.host, strikes);
+      const strikes = (this.hostStrikes.get(entry.host) ?? 0) + 1;
+      this.hostStrikes.set(entry.host, strikes);
       const backoff = Math.min(FEED_FULL_TEXT_SITE_GAP_MS * 2 ** strikes, FEED_FULL_TEXT_MAX_RATE_LIMIT_DELAY_MS);
-      hostReadyAt.set(entry.host, now + Math.max(backoff, outcome.retryAfterMs ?? 0));
+      this.hostReadyAt.set(entry.host, now + Math.max(backoff, outcome.retryAfterMs ?? 0));
       if (entry.attempts < FEED_FULL_TEXT_ATTEMPTS) {
         // Back at the front of the line; the site's wait keeps it from running early.
-        pending.unshift(entry);
-        pump();
+        this.pending.unshift(entry);
+        this.pump();
         return;
       }
       entry.resolve(outcome.result);
     } else {
-      hostStrikes.delete(entry.host);
-      hostReadyAt.set(entry.host, now + FEED_FULL_TEXT_SITE_GAP_MS + Math.floor(random() * FEED_FULL_TEXT_SITE_JITTER_MS));
+      this.hostStrikes.delete(entry.host);
+      const jitter = Math.floor(this.random() * FEED_FULL_TEXT_SITE_JITTER_MS);
+      this.hostReadyAt.set(entry.host, now + FEED_FULL_TEXT_SITE_GAP_MS + jitter);
       if (outcome) entry.resolve(outcome.result);
       else entry.reject(error);
     }
-    pump();
-  };
+    this.pump();
+  }
 
-  const start = (entry: Entry<R>) => {
+  private start(entry: Entry<R>) {
     entry.attempts += 1;
-    running.set(entry.itemId, entry);
-    busyHosts.add(entry.host);
-    deps.run({ host: entry.host, itemId: entry.itemId, manual: entry.manual })
-      .then((outcome) => finish(entry, outcome, null), (error: unknown) => finish(entry, null, error));
-  };
+    this.running.set(entry.itemId, entry);
+    this.busyHosts.add(entry.host);
+    this.deps.run({ host: entry.host, itemId: entry.itemId, manual: entry.manual })
+      .then(outcome => this.finish(entry, outcome, null), (error: unknown) => this.finish(entry, null, error));
+  }
 
-  function pump() {
-    if (timer !== null) {
-      deps.clock.clearTimeout(timer);
-      timer = null;
+  private pump() {
+    if (this.timer !== null) {
+      this.deps.clock.clearTimeout(this.timer);
+      this.timer = null;
     }
-    const now = deps.clock.now();
+    const now = this.deps.clock.now();
     let wakeAt = Infinity;
-    for (let index = 0; index < pending.length && running.size < FEED_FULL_TEXT_MAX_PARALLEL;) {
-      const entry = pending[index]!;
-      const readyAt = hostReadyAt.get(entry.host) ?? 0;
-      if (busyHosts.has(entry.host)) {
+    for (let index = 0; index < this.pending.length && this.running.size < FEED_FULL_TEXT_MAX_PARALLEL;) {
+      const entry = this.pending[index]!;
+      const readyAt = this.hostReadyAt.get(entry.host) ?? 0;
+      if (this.busyHosts.has(entry.host)) {
         index += 1;
       } else if (readyAt > now) {
         wakeAt = Math.min(wakeAt, readyAt);
         index += 1;
       } else {
-        pending.splice(index, 1);
-        start(entry);
+        this.pending.splice(index, 1);
+        this.start(entry);
       }
     }
-    if (wakeAt !== Infinity && running.size < FEED_FULL_TEXT_MAX_PARALLEL) {
-      timer = deps.clock.setTimeout(() => {
-        timer = null;
-        pump();
+    if (wakeAt !== Infinity && this.running.size < FEED_FULL_TEXT_MAX_PARALLEL) {
+      this.timer = this.deps.clock.setTimeout(() => {
+        this.timer = null;
+        this.pump();
       }, wakeAt - now);
     }
   }
 
   /** Queues a post; asking again for one already waiting or running joins that request. */
-  function enqueue(job: FeedFullTextJob): Promise<R> {
-    const existing = running.get(job.itemId) ?? pending.find((entry) => entry.itemId === job.itemId);
+  enqueue(job: FeedFullTextJob): Promise<R> {
+    const existing = this.running.get(job.itemId) ?? this.pending.find(entry => entry.itemId === job.itemId);
     if (existing) {
-      if (job.manual && !existing.manual && !running.has(job.itemId)) {
-        pending.splice(pending.indexOf(existing), 1);
+      if (job.manual && !existing.manual && !this.running.has(job.itemId)) {
+        this.pending.splice(this.pending.indexOf(existing), 1);
         existing.manual = true;
-        insert(existing);
-        pump();
+        this.insert(existing);
+        this.pump();
       }
       return existing.promise;
     }
@@ -132,14 +137,25 @@ export function createFeedFullTextQueue<R>(deps: FeedFullTextQueueDeps<R>) {
       resolve = ok;
       reject = fail;
     });
-    insert({ ...job, attempts: 0, promise, reject, resolve });
-    pump();
+    this.insert({ ...job, attempts: 0, promise, reject, resolve });
+    this.pump();
     return promise;
   }
 
+  pendingCount() {
+    return this.pending.length;
+  }
+
+  runningCount() {
+    return this.running.size;
+  }
+}
+
+export function createFeedFullTextQueue<R>(deps: FeedFullTextQueueDeps<R>) {
+  const queue = new FeedFullTextQueue(deps);
   return {
-    enqueue,
-    pendingCount: () => pending.length,
-    runningCount: () => running.size
+    enqueue: (job: FeedFullTextJob) => queue.enqueue(job),
+    pendingCount: () => queue.pendingCount(),
+    runningCount: () => queue.runningCount()
   };
 }
