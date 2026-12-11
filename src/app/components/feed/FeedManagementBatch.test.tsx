@@ -11,7 +11,7 @@ const repository = vi.hoisted(() => ({
   loadCloudFetchingSettings: vi.fn(async () => ({ backlog: false, cloudFailingSourceIds: [], enabled: false, hasToken: false, lastError: null, lastErrorKind: null, lastReceived: 0, lastRunAt: null, lastSyncAt: null, stalled: false, storageFull: false, url: '' })),
   loadFetchSettings: vi.fn(async () => ({ allowPrivateNetwork: false, intervalMinutes: 30, refreshOnLaunch: true })),
   refreshSources: vi.fn(async () => [{ error: null, inserted: 1, sourceId: 'a' }]),
-  removeSubscription: vi.fn(async () => undefined),
+  removeSubscription: vi.fn<(id: string) => Promise<undefined>>(async () => undefined),
   updateSubscription: vi.fn(async () => null)
 }));
 const prompts = vi.hoisted(() => ({
