@@ -27,7 +27,7 @@ export interface FeedSubscriptionGroup {
   subscriptions: FeedSubscription[];
 }
 
-/** Ungrouped subscriptions first, then each OPML folder in name order. */
+/** Each group in name order, and apart from them the subscriptions in no group. */
 export function groupFeedSubscriptions(subscriptions: FeedSubscription[]) {
   const ungrouped: FeedSubscription[] = [];
   const groups = new Map<string, FeedSubscription[]>();
@@ -46,8 +46,7 @@ export function groupFeedSubscriptions(subscriptions: FeedSubscription[]) {
 
 /** Returns every collapsible group key currently present in the Feed subscription tree. */
 export function collectFeedCollapsibleGroupKeys(subscriptions: readonly FeedSubscription[]) {
-  const { groups, ungrouped } = groupFeedSubscriptions([...subscriptions]);
-  return [...groups.map((group) => group.name), ...(ungrouped.length > 0 ? [FEED_UNGROUPED_COLLAPSE_KEY] : [])];
+  return groupFeedSubscriptions([...subscriptions]).groups.map((group) => group.name);
 }
 
 export function feedFetcherLabel(t: Translate, device: string | null) {
@@ -111,10 +110,9 @@ function buildSubscriptionSectionRows(args: {
   row: (rowArgs: FeedTreeRowArgs) => ReturnType<typeof renderFeedTreeRow>;
   selectGroup: (name: string) => void;
   sourceRow: (source: FeedSubscription, depth: number) => ReturnType<typeof renderFeedTreeRow>;
-  t: Translate;
   ungrouped: readonly FeedSubscription[];
 }) {
-  const { collapsedGroups, counts, groups, model, onToggleGroup, openMenu, row, selectGroup, sourceRow, t, ungrouped } = args;
+  const { collapsedGroups, counts, groups, model, onToggleGroup, openMenu, row, selectGroup, sourceRow, ungrouped } = args;
   const namedRows = groups.flatMap((group) => {
     const collapsed = collapsedGroups.has(group.name);
     return [
@@ -129,25 +127,11 @@ function buildSubscriptionSectionRows(args: {
         onSelect: () => selectGroup(group.name),
         onToggle: () => onToggleGroup(group.name)
       }),
-      ...(collapsed ? [] : group.subscriptions.map((source) => sourceRow(source, 0)))
+      ...(collapsed ? [] : group.subscriptions.map((source) => sourceRow(source, 1)))
     ];
   });
-  if (ungrouped.length === 0) return namedRows;
-  const ungroupedCollapsed = collapsedGroups.has(FEED_UNGROUPED_COLLAPSE_KEY);
-  return [
-    ...namedRows,
-    row({
-      active: false,
-      collapsed: ungroupedCollapsed,
-      count: sumGroupUnread(ungrouped, counts),
-      depth: 0,
-      id: 'feed-group-ungrouped',
-      label: t('desktop.feed.ungrouped'),
-      onSelect: () => onToggleGroup(FEED_UNGROUPED_COLLAPSE_KEY),
-      onToggle: () => onToggleGroup(FEED_UNGROUPED_COLLAPSE_KEY)
-    }),
-    ...(ungroupedCollapsed ? [] : ungrouped.map((source) => sourceRow(source, 0)))
-  ];
+  // Feeds outside every group sit at the top level, after the groups.
+  return [...namedRows, ...ungrouped.map((source) => sourceRow(source, 0))];
 }
 
 function useFeedTreeRows(args: {
@@ -184,7 +168,7 @@ function useFeedTreeRows(args: {
     problem: classifyFeedFailure(source, { everyFeedFailing, now }) === 'longTerm' ? t('desktop.feed.failure.longTermShort')
       : source.autoFullTextPaused ? t('desktop.feed.fullText.pausedShort') : source.gap ? feedGapShortText(t, source.gap) : null
   });
-  const sectionRows = buildSubscriptionSectionRows({ collapsedGroups, counts, groups, model, onToggleGroup, openMenu, row, selectGroup, sourceRow, t, ungrouped });
+  const sectionRows = buildSubscriptionSectionRows({ collapsedGroups, counts, groups, model, onToggleGroup, openMenu, row, selectGroup, sourceRow, ungrouped });
   const remoteRows = (unreadOnly ? model.remoteSources.filter((source) => (counts[source.id] ?? 0) > 0 || source.id === model.sourceId) : model.remoteSources).map((source: FeedRemoteSource) => row({
     active: model.sourceId === source.id,
     count: counts[source.id] ?? 0,
@@ -207,7 +191,7 @@ function useFeedTreeRows(args: {
   return [allRow, ...sectionRows, ...remoteRows];
 }
 
-/** The Feed tree in the folder column: all posts, collapsible OPML & ungrouped sections, drawn with the library's own tree rows. */
+/** The Feed tree in the folder column: all posts, collapsible groups then ungrouped feeds, drawn with the library's own tree rows. */
 export function FeedSubscriptionColumn({
   collapsedGroups,
   model,

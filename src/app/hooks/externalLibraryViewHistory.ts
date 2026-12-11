@@ -33,7 +33,7 @@ function areExternalLibrarySelectionsEqual(left: ExternalLibrarySelection, right
   if (left.kind === 'group' || right.kind === 'group') {
     return left.kind === 'group' && right.kind === 'group' && left.groupId === right.groupId;
   }
-  if (left.kind === 'feed' && right.kind === 'feed') return left.sourceId === right.sourceId;
+  if (left.kind === 'feed' && right.kind === 'feed') return left.sourceId === right.sourceId && left.groupName === right.groupName;
   if (left.kind === 'feed_item' && right.kind === 'feed_item') {
     return left.itemId === right.itemId && left.sourceId === right.sourceId;
   }

@@ -46,6 +46,18 @@ function toFeedDocument(item: FeedItemSummary): ExternalLibraryDocumentItem {
   };
 }
 
+/** Keeps the list's scope and open post in step with what the library column has selected. */
+function useFeedSelectionSync(model: ReturnType<typeof useFeedViewModel>, selection: FeedSelection, itemId: string | null) {
+  const { select, setFilter, setGroupName, setSourceId } = model;
+  const { groupName, sourceId } = selection;
+  useEffect(() => setFilter('all'), [setFilter]);
+  useEffect(() => {
+    if (groupName) setGroupName(groupName);
+    else setSourceId(sourceId);
+  }, [groupName, sourceId, setGroupName, setSourceId]);
+  useEffect(() => select(itemId), [itemId, select]);
+}
+
 /** The list column while Feed is open in the library: the external folder list, filled with posts. */
 export function FeedWorkspaceListPanel({ onOpenSelection, selection }: {
   onOpenSelection: (selection: ExternalLibrarySelection) => void;
@@ -53,14 +65,12 @@ export function FeedWorkspaceListPanel({ onOpenSelection, selection }: {
 }) {
   const { t } = useLocalization();
   const model = useFeedViewModel(t);
-  const { select, setFilter, setSourceId } = model;
+  const { groupName } = selection;
   const [isRefreshing, setIsRefreshing] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const itemId = selection.kind === 'feed_item' ? selection.itemId : null;
-  useEffect(() => setFilter('all'), [setFilter]);
-  useEffect(() => setSourceId(selection.sourceId), [selection.sourceId, setSourceId]);
-  useEffect(() => select(itemId), [itemId, select]);
-  const contentSort = useWorkspaceContentSort(`feed:${selection.sourceId ?? 'all'}`);
+  useFeedSelectionSync(model, selection, itemId);
+  const contentSort = useWorkspaceContentSort(`feed:${selection.sourceId ?? (groupName ? `group:${groupName}` : 'all')}`);
   const normalizedSort = normalizeWorkspaceContentSort(contentSort.sort, ['modifiedAt', 'name']);
   const documents = useMemo(
     () => sortExternalDocuments(model.items.map(toFeedDocument), normalizedSort),
@@ -93,7 +103,8 @@ export function FeedWorkspaceListPanel({ onOpenSelection, selection }: {
           onOpenDocument={(document) => onOpenSelection({
             itemId: document.absolutePath.slice(FEED_PATH_PREFIX.length),
             kind: 'feed_item',
-            sourceId: selection.sourceId
+            sourceId: selection.sourceId,
+            ...(groupName ? { groupName } : {})
           })}
           onOpenExternalSelection={onOpenSelection}
           scrollContainerRef={scrollContainerRef}

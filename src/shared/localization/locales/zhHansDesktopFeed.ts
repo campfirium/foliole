@@ -5,7 +5,7 @@ export const ZH_HANS_DESKTOP_FEED_TRANSLATIONS: Partial<Record<TranslationKey, s
   'desktop.feed.title': 'Feed',
   'desktop.feed.allPosts': '全部文章',
   'desktop.feed.subscriptions': '订阅',
-  'desktop.feed.librarySection': 'Feed',
+  'desktop.feed.librarySection': 'Feeds',
   'desktop.feed.openView': '打开 Feed 视图',
   'desktop.feed.add': '添加订阅',
   'desktop.feed.addSubmit': '订阅',

@@ -34,7 +34,7 @@ function OpenProbe() {
   return <span data-testid="feed-open-state">{String(useFeedViewOpen())}</span>;
 }
 
-it('exits Feed from the left column back button and collapses both named and ungrouped sections', () => {
+it('exits Feed from the left column back button and collapses groups while ungrouped feeds stay at the top level', () => {
   const feed = makeFeedModeValue();
   act(() => openFeedView());
   renderWithLocalization(
@@ -46,13 +46,13 @@ it('exits Feed from the left column back button and collapses both named and ung
 
   const tree = within(screen.getByTestId('feed-subscription-column'));
   expect(tree.getByText('Tech')).toBeInTheDocument();
-  expect(tree.getByText('Not in a group')).toBeInTheDocument();
+  expect(tree.queryByText('Not in a group')).toBeNull();
   expect(tree.getByText('Simon Willison')).toBeInTheDocument();
   expect(tree.getByText('Probe Feed')).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
   expect(tree.queryByText('Simon Willison')).toBeNull();
-  expect(tree.queryByText('Probe Feed')).toBeNull();
+  expect(tree.getByText('Probe Feed')).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('button', { name: 'Expand all' }));
   expect(tree.getByText('Simon Willison')).toBeInTheDocument();

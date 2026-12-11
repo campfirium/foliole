@@ -3,7 +3,7 @@ export const EN_DESKTOP_FEED_TRANSLATIONS = {
   'desktop.feed.title': 'Feed',
   'desktop.feed.allPosts': 'All posts',
   'desktop.feed.subscriptions': 'Subscriptions',
-  'desktop.feed.librarySection': 'Feed',
+  'desktop.feed.librarySection': 'Feeds',
   'desktop.feed.openView': 'Open Feed view',
   'desktop.feed.add': 'Add subscription',
   'desktop.feed.addSubmit': 'Subscribe',
