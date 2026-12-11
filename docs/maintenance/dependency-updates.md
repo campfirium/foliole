@@ -179,23 +179,23 @@ cleanup still owed by its owner.
 
 ## Pending centralized QA
 
-December 11 batch (npm, Gradle and Swift). Local verification passed: `npm ls`
-for `knip` 6.51.0 and `glob` 15.0.0 overrides, `npm audit --omit=dev` (zero
-vulnerabilities), `npm run deps:scan`, `security-toolchain-compatibility` and
-`gradle-wrapper-security` tests (7/7), real `@electron/asar` roundtrip, official
-Gradle 9.9.4 distribution and wrapper JAR SHA-256 verification, 182/182 Android
-debug unit tests with Gradle 9.9.4 and protobuf 4.37.0, host and App SwiftPM
-graph resolution for `swift-protobuf` 1.43.0, 126/126 iOS host Swift tests, and
-Swift security contract tests (17/17). Full QA and dependency hardening are
-required before closing the verified proposals below.
+None.
 
-| Proposal | Verified author and head against dev | Adopted dependency |
-| --- | --- | --- |
-| [#385](https://github.com/campfirium/foliole/pull/385) | `app/renovate` / `321b2c6ec44e9cf084c32cb9c21572da9fbf9013` | knip 6.51.0 |
-| [#380](https://github.com/campfirium/foliole/pull/380) | `app/renovate` / `999d4f1fcbde84a907228c6790e8da39e24c6f2c` | glob 15.0.0 (`@electron/asar`, `@capacitor/cli` overrides) |
-| [#393](https://github.com/campfirium/foliole/pull/393) | `app/renovate` / `de3eabc9772246d9b700918718c80e297663168e` | Gradle 9.9.4 |
-| [#392](https://github.com/campfirium/foliole/pull/392) | `app/renovate` / `d93c261997c9a969af96c11913537f1604a3beda` | protobuf `protoc` and `protobuf-javalite` 4.37.0 |
-| [#357](https://github.com/campfirium/foliole/pull/357) | `app/renovate` / `bd4afcb55756792d0c5d0c2054821cbb3ce27d3a` | apple/swift-protobuf 1.43.0 |
+### Completed December 11 centralized batch
+
+The December 11 npm, Gradle and Swift batch (`08f1bf343`: knip 6.51.0, glob
+15.0.0 overrides for `@electron/asar` and `@capacitor/cli`, Gradle 9.9.4,
+protobuf `protoc` and `protobuf-javalite` 4.37.0, and `apple/swift-protobuf`
+1.43.0) passed
+[full run 48737176876, attempt 2](https://github.com/campfirium/foliole/actions/runs/48737176876)
+with dependency hardening at `2033bd3c0` (also including `58c7a2e9b` and QA
+repairs `ed778a67f`, `18bc874a5`, `f64c824d2`, `95fa0aea4`, `2033bd3c0`).
+Integration `b0210b232` reached `origin/dev`, `origin/preview` advanced to
+`2033bd3c0`, and the QA workspace was released. #357, #380, #385, #392 and #393
+were closed after verifying their heads; `renovate/gradle-9.x`,
+`renovate/protobuf-monorepo` and `renovate/glob-15.x` were deleted under
+exact-SHA leases, and `renovate/knip-6.x` and `renovate/swift-protobuf` were
+already absent on remote. #379 (Capacitor 9) remains open and deferred.
 
 ### Completed December 10 centralized batch
 
