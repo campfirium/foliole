@@ -30,7 +30,7 @@ function seedTopic(databaseFile) {
   } finally { db.close(); }
 }
 
-async function selectText(frame, text, release = false) {
+async function selectText(frame, text) {
   const selected = await frame.locator('[data-node-id="cloze-source"]').evaluate((article, phrase) => {
     const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
     const nodes = [];
@@ -55,7 +55,7 @@ async function selectText(frame, text, release = false) {
     return selection.toString();
   }, text);
   assert.equal(selected, text);
-  if (release) await frame.locator('[data-node-id="cloze-source"]').dispatchEvent('pointerup', { pointerType: 'touch' });
+  await frame.locator('[data-node-id="cloze-source"]').dispatchEvent('pointerup', { pointerType: 'touch' });
 }
 
 async function openArticle(frame) {
@@ -64,25 +64,33 @@ async function openArticle(frame) {
   await frame.getByRole('button', { name: 'Outline', exact: true }).waitFor();
 }
 
-async function holdUntilSelectionRecalculated(page, frame, result) {
-  let held = false;
+async function holdUntilSelectionRecalculated(page, frame, button, result) {
   await page.route('**/__foliole_preview/sqlite', async route => {
-    if (held) return route.continue();
-    held = true;
-    result.heldRequest = route.request().postDataJSON();
+    const request = route.request().postDataJSON();
+    if (result.heldRequest || request.method !== 'beginTransaction') return route.continue();
+    result.heldRequest = request;
+    // Recalculate the just-released selection while SQLite's response is still held.
+    const baseline = await frame.evaluate(() => {
+      const count = window.selectionUuidCount;
+      document.dispatchEvent(new Event('selectionchange'));
+      return count;
+    });
     const response = await route.fetch();
-    // Count real UUIDs without changing their values; the action's DB read is still pending.
-    const baseline = await frame.evaluate(() => window.selectionUuidCount);
     await frame.waitForFunction(count => window.selectionUuidCount > count, baseline);
     await frame.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    result.pendingButtonDisabled = await frame.getByRole('button', { name: 'Cloze', exact: true }).isDisabled();
+    result.pendingButtonDisabled = await button.isDisabled();
     await route.fulfill({ response });
   });
 }
 
-async function checkCreation(frame, databaseFile, expectedAnswer, expectedCount) {
-  await selectText(frame, expectedAnswer, expectedCount > 1);
-  await frame.getByRole('toolbar').getByRole('button', { name: 'Cloze', exact: true }).click();
+async function checkCreation(frame, databaseFile, expectedAnswer, expectedCount, beforeSubmit) {
+  await selectText(frame, expectedAnswer);
+  const button = frame.getByRole('toolbar').getByRole('button', { name: 'Cloze', exact: true });
+  if (beforeSubmit) {
+    await button.click({ trial: true });
+    await beforeSubmit(button);
+  }
+  await button.click();
   await frame.getByRole('toolbar').getByRole('button', { name: 'Delete cloze', exact: true }).waitFor();
   assert.equal(await frame.evaluate(() => window.getSelection()?.toString()), '');
   const nodes = readNodes(databaseFile);
@@ -154,9 +162,10 @@ async function main() {
     const frame = await (await page.getByTitle('Cloze production').elementHandle()).contentFrame();
     assert.ok(frame);
     await openArticle(frame);
-    await holdUntilSelectionRecalculated(page, frame, result);
-    await checkCreation(frame, databaseFile, answer, 1);
+    await checkCreation(frame, databaseFile, answer, 1,
+      button => holdUntilSelectionRecalculated(page, frame, button, result));
     result.firstCreationClosed = true;
+    assert.equal(result.heldRequest?.method, 'beginTransaction', 'holds the Cloze transaction');
     assert.equal(result.pendingButtonDisabled, true, 'the pending submission stays disabled through selection recalculation');
     // A later selection remains independently usable in the same editor and persisted library.
     result.items = (await checkCreation(frame, databaseFile, 'open review scheduler', 2)).length;
