@@ -1,4 +1,4 @@
-import { AlignLeft, Check, CircleArrowOutUpRight, LoaderCircle } from 'lucide-react';
+import { AlignLeft, CircleArrowOutUpRight, CircleCheck, CircleDot, LoaderCircle } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { formatFeedTopicContent } from '../../../../lib/core/feed/feedTopicContent';
@@ -123,7 +123,9 @@ function FeedDocumentHeader(props: FeedModeDocumentProps & { fullText: FullTextF
               aria-pressed={item.isRead}
               className={`${ICON_BUTTON_CLASS_NAME} aria-pressed:text-[var(--role-accent)]`}
               data-testid="feed-read-toggle"
-              icon={<Check aria-hidden="true" size={15} strokeWidth={1.9} />}
+              icon={item.isRead
+                ? <CircleCheck aria-hidden="true" size={15} strokeWidth={1.9} />
+                : <CircleDot aria-hidden="true" size={15} strokeWidth={1.9} />}
               label={readLabel}
               onClick={props.onToggleRead}
               title={readLabel}
