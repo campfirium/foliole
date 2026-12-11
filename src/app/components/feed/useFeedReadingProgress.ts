@@ -4,6 +4,14 @@ import type { EditorAdapter } from '../../../features/editor/adapters/EditorAdap
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
 
 const SAVE_DELAY_MS = 800;
+const KEY_SCROLL_WINDOW_MS = 300;
+
+let keyScrollUntil = 0;
+
+/** A page turned by a Feed shortcut is reading too, although the editor never sees the key. */
+export function markFeedKeyScroll() {
+  keyScrollUntil = Date.now() + KEY_SCROLL_WINDOW_MS;
+}
 
 export function feedScrollRatio(metrics: { clientHeight: number; scrollHeight: number; scrollTop: number }) {
   const range = metrics.scrollHeight - metrics.clientHeight;
@@ -55,7 +63,7 @@ export function useFeedReadingProgress(
     }
     restoredKey.current = key;
     stop.current = adapter.onScroll((event) => {
-      if (!event.userInitiated) return;
+      if (!event.userInitiated && Date.now() > keyScrollUntil) return;
       if (timer.current) clearTimeout(timer.current);
       const itemId = itemRef.current.id;
       lastRatio.current = { id: itemId, ratio: feedScrollRatio(adapter.getScrollMetrics()) };

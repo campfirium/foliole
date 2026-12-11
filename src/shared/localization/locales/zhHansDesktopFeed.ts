@@ -27,6 +27,7 @@ export const ZH_HANS_DESKTOP_FEED_TRANSLATIONS: Partial<Record<TranslationKey, s
   'desktop.feed.listActions': '文章列表操作',
   'desktop.feed.treeActions': '订阅操作',
   'desktop.feed.markAllRead': '全部标为已读',
+  'desktop.feed.markListRead': '当前列表全部标为已读',
   'desktop.feed.markedAllRead': '已将 {count} 篇标为已读。',
   'desktop.feed.undo': '撤销',
   'desktop.feed.markRead': '标为已读',
@@ -174,7 +175,9 @@ export const ZH_HANS_DESKTOP_FEED_TRANSLATIONS: Partial<Record<TranslationKey, s
   'desktop.feed.shortcuts.nextPost': '下一篇',
   'desktop.feed.shortcuts.previousPost': '上一篇',
   'desktop.feed.shortcuts.toggleRead': '标记已读／未读',
-  'desktop.feed.shortcuts.markAllRead': '当前列表全部标为已读',
   'desktop.feed.shortcuts.toggleList': '快捷键列表',
   'desktop.feed.shortcuts.dismiss': '关闭列表或搜索',
+  'desktop.feed.shortcuts.pageDown': '向下翻页，到底后下一篇',
+  'desktop.feed.shortcuts.pageUp': '向上翻页',
+  'desktop.feed.shortcuts.toggleUnreadOnly': '只看未读／显示全部',
 };

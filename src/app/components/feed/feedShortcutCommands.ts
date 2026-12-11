@@ -7,10 +7,15 @@ import { resolveImmersiveShortcutSet, type ImmersiveShortcutMap } from '../immer
 export const FEED_SHORTCUT_COMMANDS = [
   { action: 'next', id: APP_COMMAND_IDS.feedNextPost, summaryKey: 'desktop.feed.shortcuts.nextPost' },
   { action: 'previous', id: APP_COMMAND_IDS.feedPreviousPost, summaryKey: 'desktop.feed.shortcuts.previousPost' },
+  { action: 'pageDown', id: APP_COMMAND_IDS.feedPageDown, summaryKey: 'desktop.feed.shortcuts.pageDown' },
+  { action: 'pageUp', id: APP_COMMAND_IDS.feedPageUp, summaryKey: 'desktop.feed.shortcuts.pageUp' },
   { action: 'toggleRead', id: APP_COMMAND_IDS.feedToggleRead, summaryKey: 'desktop.feed.shortcuts.toggleRead' },
   { action: 'save', id: APP_COMMAND_IDS.feedSave, summaryKey: 'desktop.feed.save' },
   { action: 'openOriginal', id: APP_COMMAND_IDS.feedOpenOriginal, summaryKey: 'desktop.feed.openOriginal' },
-  { action: 'markAllRead', id: APP_COMMAND_IDS.feedMarkAllRead, summaryKey: 'desktop.feed.shortcuts.markAllRead' },
+  { action: 'markAllRead', id: APP_COMMAND_IDS.feedMarkAllRead, summaryKey: 'desktop.feed.markListRead' },
+  { action: 'fetchFullText', id: APP_COMMAND_IDS.feedFetchFullText, summaryKey: 'desktop.feed.fullText.fetch' },
+  { action: 'toggleUnreadOnly', id: APP_COMMAND_IDS.feedToggleUnreadOnly, summaryKey: 'desktop.feed.shortcuts.toggleUnreadOnly' },
+  { action: 'refresh', id: APP_COMMAND_IDS.feedRefresh, summaryKey: 'desktop.feed.refresh' },
   { action: 'focusSearch', id: APP_COMMAND_IDS.feedSearch, summaryKey: 'desktop.feed.search' }
 ] as const;
 

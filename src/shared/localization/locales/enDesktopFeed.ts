@@ -25,6 +25,7 @@ export const EN_DESKTOP_FEED_TRANSLATIONS = {
   'desktop.feed.listActions': 'Post list actions',
   'desktop.feed.treeActions': 'Subscription actions',
   'desktop.feed.markAllRead': 'Mark all as read',
+  'desktop.feed.markListRead': 'Mark all in this list as read',
   'desktop.feed.markedAllRead': 'Marked {count} posts as read.',
   'desktop.feed.undo': 'Undo',
   'desktop.feed.markRead': 'Mark as read',
@@ -172,7 +173,9 @@ export const EN_DESKTOP_FEED_TRANSLATIONS = {
   'desktop.feed.shortcuts.nextPost': 'Next post',
   'desktop.feed.shortcuts.previousPost': 'Previous post',
   'desktop.feed.shortcuts.toggleRead': 'Mark as read or unread',
-  'desktop.feed.shortcuts.markAllRead': 'Mark all in this list as read',
   'desktop.feed.shortcuts.toggleList': 'Shortcut list',
   'desktop.feed.shortcuts.dismiss': 'Close list or search',
+  'desktop.feed.shortcuts.pageDown': 'Page down, then next post',
+  'desktop.feed.shortcuts.pageUp': 'Page up',
+  'desktop.feed.shortcuts.toggleUnreadOnly': 'Show unread only or all',
 } as const;

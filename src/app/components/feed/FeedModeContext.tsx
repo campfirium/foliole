@@ -7,8 +7,9 @@ import { useLocalization } from '../../../shared/localization/LocalizationProvid
 
 import { useFeedArticle, useFeedArticleCommands } from './feedArticleActions';
 import { focusFeedItemList } from './feedItemListFocus';
+import { turnFeedPage } from './feedReaderPaging';
 import { handleFeedViewShortcut } from './feedViewShortcuts';
-import { closeFeedView, useFeedViewOpen } from './feedViewStore';
+import { closeFeedView, getActiveFeedReaderAdapter, useFeedManaging, useFeedViewOpen } from './feedViewStore';
 import { useFeedViewModel } from './useFeedViewModel';
 
 export type FeedViewModel = ReturnType<typeof useFeedViewModel>;
@@ -98,6 +99,7 @@ function useFeedModeShortcuts({ commands, current, model, searchOpen, setSearchO
   shortcutsOpen: boolean;
 }) {
   const shortcutMap = useCommandShortcutMap();
+  const managing = useFeedManaging();
   useEffect(() => {
     const dismiss = () => {
       if (shortcutsOpen) setShortcutsOpen(false);
@@ -108,18 +110,27 @@ function useFeedModeShortcuts({ commands, current, model, searchOpen, setSearchO
       } else return false;
       return true;
     };
+    const turnPage = (direction: 'down' | 'up', repeat: boolean) => turnFeedPage({
+      currentId: model.currentId, direction, reader: getActiveFeedReaderAdapter(), repeat, shownId: current?.id ?? null, step: model.step
+    });
     const onKeyDown = (event: KeyboardEvent) => handleFeedViewShortcut(event, {
       dismiss,
       focusSearch: () => setSearchOpen(true),
+      // The toolbar button exists only while fetching can change the post, and is disabled while it runs.
+      fetchFullText: () => document.querySelector<HTMLButtonElement>('[data-feed-article] [data-testid="feed-fetch-full-text"]')?.click(),
       markAllRead: () => void model.markAllRead(),
       next: () => model.step(1),
       openOriginal: () => current && commands.openOriginal(current),
+      pageDown: (repeat) => !managing && turnPage('down', repeat),
+      pageUp: () => !managing && turnPage('up', false),
       previous: () => model.step(-1),
+      refresh: () => { if (!model.busy) void model.refresh(); },
       save: () => current && void commands.save(current),
       toggleRead: () => current && void commands.setFlag('read', current.id, !current.isRead),
-      toggleShortcuts: () => setShortcutsOpen(!shortcutsOpen)
+      toggleShortcuts: () => setShortcutsOpen(!shortcutsOpen),
+      toggleUnreadOnly: () => model.setFilter(model.filter === 'unread' ? 'all' : 'unread')
     }, shortcutMap);
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [commands, current, model, searchOpen, setSearchOpen, setShortcutsOpen, shortcutMap, shortcutsOpen]);
+  }, [commands, current, managing, model, searchOpen, setSearchOpen, setShortcutsOpen, shortcutMap, shortcutsOpen]);
 }

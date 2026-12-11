@@ -7,7 +7,8 @@ import { handleFeedViewShortcut, type FeedViewShortcutActions } from './feedView
 
 function createActions(): FeedViewShortcutActions {
   return {
-    dismiss: vi.fn(() => false), focusSearch: vi.fn(), markAllRead: vi.fn(), next: vi.fn(),
+    dismiss: vi.fn(() => false), fetchFullText: vi.fn(), focusSearch: vi.fn(), markAllRead: vi.fn(), next: vi.fn(),
+    pageDown: vi.fn(() => true), pageUp: vi.fn(() => true), refresh: vi.fn(), toggleUnreadOnly: vi.fn(),
     openOriginal: vi.fn(), previous: vi.fn(), save: vi.fn(), toggleRead: vi.fn(), toggleShortcuts: vi.fn()
   };
 }
@@ -25,7 +26,8 @@ function press(init: KeyboardEventInit, target: EventTarget = document.body) {
 describe('handleFeedViewShortcut', () => {
   it.each([
     ['j', 'next'], ['ArrowDown', 'next'], ['k', 'previous'], ['ArrowUp', 'previous'],
-    ['m', 'toggleRead'], ['s', 'save'], ['b', 'openOriginal'], ['/', 'focusSearch']
+    ['m', 'toggleRead'], ['s', 'save'], ['b', 'openOriginal'], ['/', 'focusSearch'], ['w', 'fetchFullText'], ['u', 'toggleUnreadOnly'],
+    ['r', 'refresh'], [' ', 'pageDown']
   ] as const)('maps %s to %s', (key, action) => {
     const actions = createActions();
     const event = press({ key });
@@ -101,5 +103,16 @@ describe('Feed shortcut settings and fixed keys', () => {
     expect(handle(press({ key: 'Escape' }), actions)).toBe(false);
     vi.mocked(actions.dismiss).mockReturnValue(true);
     expect(handle(press({ key: 'Escape' }), actions)).toBe(true);
+  });
+
+  it('pages back with Shift+Space and leaves the key alone when there is nothing to page', () => {
+    const actions = createActions();
+    expect(handle(press({ key: ' ', shiftKey: true }), actions)).toBe(true);
+    expect(actions.pageUp).toHaveBeenCalledOnce();
+    vi.mocked(actions.pageDown).mockReturnValue(false);
+    const event = press({ key: ' ', repeat: true });
+    expect(handle(event, actions)).toBe(false);
+    expect(event.defaultPrevented).toBe(false);
+    expect(actions.pageDown).toHaveBeenCalledWith(true);
   });
 });

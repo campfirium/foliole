@@ -6,13 +6,19 @@ export interface FeedViewShortcutActions {
   /** Closes the shortcut list or the search; false when neither is open. */
   dismiss: () => boolean;
   focusSearch: () => void;
+  fetchFullText: () => void;
   markAllRead: () => void;
   next: () => void;
   openOriginal: () => void;
+  /** Page keys report false when there is nothing to page, so the key keeps its usual effect. */
+  pageDown: (repeat: boolean) => boolean;
+  pageUp: () => boolean;
   previous: () => void;
+  refresh: () => void;
   save: () => void;
   toggleRead: () => void;
   toggleShortcuts: () => void;
+  toggleUnreadOnly: () => void;
 }
 
 function isTypingTarget(target: EventTarget | null) {
@@ -33,10 +39,14 @@ function isAnnotating() {
   return Boolean(anchor?.closest('[data-feed-article]'));
 }
 
-function resolveFeedKeyAction(event: KeyboardEvent, actions: FeedViewShortcutActions, shortcutMap: FeedShortcutMap) {
+function resolveFeedKeyAction(
+  event: KeyboardEvent,
+  actions: FeedViewShortcutActions,
+  shortcutMap: FeedShortcutMap
+): ((repeat: boolean) => boolean | void) | null {
   const plain = !event.altKey && !event.ctrlKey && !event.metaKey;
   if (plain && event.key === '?') return actions.toggleShortcuts;
-  if (plain && event.key === 'Escape') return actions.dismiss() ? () => undefined : null;
+  if (plain && event.key === 'Escape') return actions.dismiss;
   const command = FEED_SHORTCUT_COMMANDS.find((candidate) =>
     matchesShortcutSet(event, resolveFeedShortcutSet(shortcutMap, candidate.id)));
   return command ? actions[command.action] : null;
@@ -52,9 +62,8 @@ export function handleFeedViewShortcut(event: KeyboardEvent, actions: FeedViewSh
   if (event.defaultPrevented || event.isComposing) return false;
   if (isTypingTarget(event.target) || isInsideDialog(event.target) || isAnnotating()) return false;
   const action = resolveFeedKeyAction(event, actions, shortcutMap);
-  if (!action) return false;
+  if (!action || action(event.repeat) === false) return false;
   event.preventDefault();
   event.stopPropagation();
-  action();
   return true;
 }

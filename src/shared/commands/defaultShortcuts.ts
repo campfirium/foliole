@@ -58,6 +58,11 @@ export const DEFAULT_APP_COMMAND_SHORTCUTS: DefaultCommandShortcuts = {
   [APP_COMMAND_IDS.feedOpenOriginal]: { primary: { key: 'b' } },
   [APP_COMMAND_IDS.feedMarkAllRead]: { primary: { key: 'm', shiftKey: true } },
   [APP_COMMAND_IDS.feedSearch]: { primary: { key: '/' } },
+  [APP_COMMAND_IDS.feedFetchFullText]: { primary: { key: 'w' } },
+  [APP_COMMAND_IDS.feedToggleUnreadOnly]: { primary: { key: 'u' } },
+  [APP_COMMAND_IDS.feedRefresh]: { primary: { key: 'r' } },
+  [APP_COMMAND_IDS.feedPageDown]: { primary: { key: ' ' } },
+  [APP_COMMAND_IDS.feedPageUp]: { primary: { key: ' ', shiftKey: true } },
   [APP_COMMAND_IDS.toggleDevTools]: { primary: { key: 'i', ctrlKey: true, shiftKey: true }, secondary: { key: 'i', metaKey: true, altKey: true } },
   [APP_COMMAND_IDS.toggleList]: {
     primary: { key: '[' },

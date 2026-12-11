@@ -99,7 +99,7 @@ export function FeedListHeader({ feed }: { feed: FeedModeValue }) {
         <AppIconButton
           className={ICON_BUTTON_CLASS_NAME}
           icon={<CheckCheck size={16} strokeWidth={1.9} />}
-          label={t('desktop.feed.markAllRead')}
+          label={t('desktop.feed.markListRead')}
           onClick={() => void model.markAllRead()}
         />
       </ToolbarActionGroup>
