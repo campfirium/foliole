@@ -1,13 +1,20 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { getPlatformDefaultCommandShortcuts } from '../../../shared/commands/defaultShortcuts';
+import { APP_COMMAND_IDS } from '../../../shared/commands/ids';
+
 import { handleFeedViewShortcut, type FeedViewShortcutActions } from './feedViewShortcuts';
 
 function createActions(): FeedViewShortcutActions {
   return {
-    focusSearch: vi.fn(), markAllRead: vi.fn(), next: vi.fn(),
-    openOriginal: vi.fn(), previous: vi.fn(), save: vi.fn(), toggleRead: vi.fn()
+    dismiss: vi.fn(() => false), focusSearch: vi.fn(), markAllRead: vi.fn(), next: vi.fn(),
+    openOriginal: vi.fn(), previous: vi.fn(), save: vi.fn(), toggleRead: vi.fn(), toggleShortcuts: vi.fn()
   };
 }
+
+const DEFAULTS = getPlatformDefaultCommandShortcuts({ includeBrowserReservedShortcuts: true });
+const handle = (event: KeyboardEvent, actions: FeedViewShortcutActions, map = DEFAULTS as Record<string, never>) =>
+  handleFeedViewShortcut(event, actions, map);
 
 function press(init: KeyboardEventInit, target: EventTarget = document.body) {
   const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
@@ -18,21 +25,21 @@ function press(init: KeyboardEventInit, target: EventTarget = document.body) {
 describe('handleFeedViewShortcut', () => {
   it.each([
     ['j', 'next'], ['ArrowDown', 'next'], ['k', 'previous'], ['ArrowUp', 'previous'],
-    ['m', 'toggleRead'], ['s', 'save'], ['o', 'openOriginal'], ['/', 'focusSearch']
+    ['m', 'toggleRead'], ['s', 'save'], ['b', 'openOriginal'], ['/', 'focusSearch']
   ] as const)('maps %s to %s', (key, action) => {
     const actions = createActions();
     const event = press({ key });
-    expect(handleFeedViewShortcut(event, actions)).toBe(true);
+    expect(handle(event, actions)).toBe(true);
     expect(actions[action]).toHaveBeenCalledOnce();
     expect(event.defaultPrevented).toBe(true);
   });
 
   it('marks all read only with Shift+M', () => {
     const actions = createActions();
-    expect(handleFeedViewShortcut(press({ key: 'M', shiftKey: true }), actions)).toBe(true);
+    expect(handle(press({ key: 'M', shiftKey: true }), actions)).toBe(true);
     expect(actions.markAllRead).toHaveBeenCalledOnce();
     expect(actions.toggleRead).not.toHaveBeenCalled();
-    expect(handleFeedViewShortcut(press({ key: 'J', shiftKey: true }), actions)).toBe(false);
+    expect(handle(press({ key: 'J', shiftKey: true }), actions)).toBe(false);
   });
 
   it('leaves typing, dialogs and modified keys alone', () => {
@@ -42,10 +49,10 @@ describe('handleFeedViewShortcut', () => {
     dialog.setAttribute('role', 'dialog');
     const inDialog = document.createElement('button');
     dialog.append(inDialog);
-    expect(handleFeedViewShortcut(press({ key: 'j' }, input), actions)).toBe(false);
-    expect(handleFeedViewShortcut(press({ key: 'j' }, inDialog), actions)).toBe(false);
-    expect(handleFeedViewShortcut(press({ key: 's', metaKey: true }), actions)).toBe(false);
-    expect(handleFeedViewShortcut(press({ key: 'i' }), actions)).toBe(false);
+    expect(handle(press({ key: 'j' }, input), actions)).toBe(false);
+    expect(handle(press({ key: 'j' }, inDialog), actions)).toBe(false);
+    expect(handle(press({ key: 's', metaKey: true }), actions)).toBe(false);
+    expect(handle(press({ key: 'i' }), actions)).toBe(false);
     expect(actions.next).not.toHaveBeenCalled();
     expect(actions.save).not.toHaveBeenCalled();
   });
@@ -55,7 +62,7 @@ describe('handleFeedViewShortcut', () => {
     const toolbar = document.createElement('div');
     toolbar.dataset.annotationToolbar = 'true';
     document.body.append(toolbar);
-    expect(handleFeedViewShortcut(press({ key: 's' }), actions)).toBe(false);
+    expect(handle(press({ key: 's' }), actions)).toBe(false);
     toolbar.remove();
 
     const article = document.createElement('article');
@@ -66,11 +73,33 @@ describe('handleFeedViewShortcut', () => {
     range.selectNodeContents(article);
     window.getSelection()?.removeAllRanges();
     window.getSelection()?.addRange(range);
-    expect(handleFeedViewShortcut(press({ key: 'j' }), actions)).toBe(false);
+    expect(handle(press({ key: 'j' }), actions)).toBe(false);
     window.getSelection()?.removeAllRanges();
     article.remove();
-    expect(handleFeedViewShortcut(press({ key: 'j' }), actions)).toBe(true);
+    expect(handle(press({ key: 'j' }), actions)).toBe(true);
     expect(actions.save).not.toHaveBeenCalled();
     expect(actions.next).toHaveBeenCalledOnce();
+  });
+
+});
+
+describe('Feed shortcut settings and fixed keys', () => {
+  it('follows the user shortcut settings, including a cleared one', () => {
+    const actions = createActions();
+    const map = { ...DEFAULTS, [APP_COMMAND_IDS.feedSave]: { primary: { key: 'l' } }, [APP_COMMAND_IDS.feedToggleRead]: undefined };
+    expect(handleFeedViewShortcut(press({ key: 'l' }), actions, map)).toBe(true);
+    expect(handleFeedViewShortcut(press({ key: 's' }), actions, map)).toBe(false);
+    expect(handleFeedViewShortcut(press({ key: 'm' }), actions, map)).toBe(false);
+    expect(actions.save).toHaveBeenCalledOnce();
+    expect(actions.toggleRead).not.toHaveBeenCalled();
+  });
+
+  it('toggles the list with ? and takes Esc only when something is open', () => {
+    const actions = createActions();
+    expect(handle(press({ key: '?', shiftKey: true }), actions)).toBe(true);
+    expect(actions.toggleShortcuts).toHaveBeenCalledOnce();
+    expect(handle(press({ key: 'Escape' }), actions)).toBe(false);
+    vi.mocked(actions.dismiss).mockReturnValue(true);
+    expect(handle(press({ key: 'Escape' }), actions)).toBe(true);
   });
 });

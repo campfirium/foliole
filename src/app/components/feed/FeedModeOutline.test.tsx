@@ -60,6 +60,7 @@ function renderDocument(item: FeedItemWithLibraryMatch, showDocumentOutline = tr
     openSettings: vi.fn(),
     readerRef: { current: null },
     searchOpen: false,
+    shortcutsOpen: false,
     setSearchOpen: vi.fn()
   } as unknown as FeedModeValue;
   return renderWithLocalization(

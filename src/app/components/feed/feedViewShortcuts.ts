@@ -1,4 +1,10 @@
+import { matchesShortcutSet } from '../../../shared/commands/shortcuts';
+
+import { FEED_SHORTCUT_COMMANDS, resolveFeedShortcutSet, type FeedShortcutMap } from './feedShortcutCommands';
+
 export interface FeedViewShortcutActions {
+  /** Closes the shortcut list or the search; false when neither is open. */
+  dismiss: () => boolean;
   focusSearch: () => void;
   markAllRead: () => void;
   next: () => void;
@@ -6,6 +12,7 @@ export interface FeedViewShortcutActions {
   previous: () => void;
   save: () => void;
   toggleRead: () => void;
+  toggleShortcuts: () => void;
 }
 
 function isTypingTarget(target: EventTarget | null) {
@@ -26,28 +33,25 @@ function isAnnotating() {
   return Boolean(anchor?.closest('[data-feed-article]'));
 }
 
+function resolveFeedKeyAction(event: KeyboardEvent, actions: FeedViewShortcutActions, shortcutMap: FeedShortcutMap) {
+  const plain = !event.altKey && !event.ctrlKey && !event.metaKey;
+  if (plain && event.key === '?') return actions.toggleShortcuts;
+  if (plain && event.key === 'Escape') return actions.dismiss() ? () => undefined : null;
+  const command = FEED_SHORTCUT_COMMANDS.find((candidate) =>
+    matchesShortcutSet(event, resolveFeedShortcutSet(shortcutMap, candidate.id)));
+  return command ? actions[command.action] : null;
+}
+
 /**
- * Single-key shortcuts of the Feed view: J/K or ↓/↑ move between posts, M toggles read,
- * S saves, O opens the original, Shift+M marks all read and / searches.
- * They step aside while a selection toolbar is open or post text is selected, so annotating
- * is not interrupted. Returns whether the key was handled.
+ * Single-key shortcuts of the Feed view, read from the user's shortcut settings; ? lists them and
+ * Esc closes the list or the search. They step aside in text fields, dialogs and menus, and while
+ * a selection toolbar is open or post text is selected, so annotating is not interrupted.
+ * Returns whether the key was handled.
  */
-export function handleFeedViewShortcut(event: KeyboardEvent, actions: FeedViewShortcutActions) {
-  if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return false;
+export function handleFeedViewShortcut(event: KeyboardEvent, actions: FeedViewShortcutActions, shortcutMap: FeedShortcutMap) {
+  if (event.defaultPrevented || event.isComposing) return false;
   if (isTypingTarget(event.target) || isInsideDialog(event.target) || isAnnotating()) return false;
-  const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-  const action = event.shiftKey
-    ? (key === 'm' ? actions.markAllRead : null)
-    : ({
-        '/': actions.focusSearch,
-        ArrowDown: actions.next,
-        ArrowUp: actions.previous,
-        j: actions.next,
-        k: actions.previous,
-        m: actions.toggleRead,
-        o: actions.openOriginal,
-        s: actions.save
-      } as Record<string, (() => void) | undefined>)[key] ?? null;
+  const action = resolveFeedKeyAction(event, actions, shortcutMap);
   if (!action) return false;
   event.preventDefault();
   event.stopPropagation();

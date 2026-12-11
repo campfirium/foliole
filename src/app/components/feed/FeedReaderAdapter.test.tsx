@@ -50,6 +50,7 @@ function column(item: FeedItemWithLibraryMatch) {
     openSettings: vi.fn(),
     readerRef: { current: null },
     searchOpen: false,
+    shortcutsOpen: false,
     setSearchOpen: vi.fn()
   } as unknown as FeedModeValue;
   return (

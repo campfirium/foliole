@@ -2,9 +2,11 @@ import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffec
 
 import type { FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFeedContract';
 import type { EditorAdapter } from '../../../features/editor/adapters/EditorAdapter';
+import { useCommandShortcutMap } from '../../../features/settings/context/hotkeySettingsContext';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 
 import { useFeedArticle, useFeedArticleCommands } from './feedArticleActions';
+import { focusFeedItemList } from './feedItemListFocus';
 import { handleFeedViewShortcut } from './feedViewShortcuts';
 import { closeFeedView, useFeedViewOpen } from './feedViewStore';
 import { useFeedViewModel } from './useFeedViewModel';
@@ -22,6 +24,8 @@ export interface FeedModeValue {
   readerRef: MutableRefObject<EditorAdapter | null>;
   searchOpen: boolean;
   setSearchOpen: (open: boolean) => void;
+  /** The ? list of Feed shortcuts. */
+  shortcutsOpen: boolean;
 }
 
 const FeedModeContext = createContext<FeedModeValue | null>(null);
@@ -70,11 +74,12 @@ const FeedModeState = memo(function FeedModeState({ onOpenNode, onValue, openSet
   const current = useFeedArticle(model.currentId);
   const [searchOpen, setSearchOpen] = useState(false);
   const readerRef = useRef<EditorAdapter | null>(null);
-  useFeedModeShortcuts(model, commands, current, setSearchOpen);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  useFeedModeShortcuts({ commands, current, model, searchOpen, setSearchOpen, setShortcutsOpen, shortcutsOpen });
   const value = useMemo<FeedModeValue>(
-    () => ({ commands, current, model, openSettings, readerRef, searchOpen, setSearchOpen }),
+    () => ({ commands, current, model, openSettings, readerRef, searchOpen, setSearchOpen, shortcutsOpen }),
     // `model` is a fresh object each render; depend on its fields so the value changes only with them.
-    [commands, current, openSettings, searchOpen, ...Object.values(model)]
+    [commands, current, openSettings, searchOpen, shortcutsOpen, ...Object.values(model)]
   );
   useLayoutEffect(() => {
     onValue(value);
@@ -83,23 +88,38 @@ const FeedModeState = memo(function FeedModeState({ onOpenNode, onValue, openSet
   return null;
 });
 
-function useFeedModeShortcuts(
-  model: FeedViewModel,
-  commands: FeedArticleCommands,
-  current: FeedItemWithLibraryMatch | null,
-  setSearchOpen: (open: boolean) => void
-) {
+function useFeedModeShortcuts({ commands, current, model, searchOpen, setSearchOpen, setShortcutsOpen, shortcutsOpen }: {
+  commands: FeedArticleCommands;
+  current: FeedItemWithLibraryMatch | null;
+  model: FeedViewModel;
+  searchOpen: boolean;
+  setSearchOpen: (open: boolean) => void;
+  setShortcutsOpen: (open: boolean) => void;
+  shortcutsOpen: boolean;
+}) {
+  const shortcutMap = useCommandShortcutMap();
   useEffect(() => {
+    const dismiss = () => {
+      if (shortcutsOpen) setShortcutsOpen(false);
+      else if (searchOpen) {
+        model.setQuery('');
+        setSearchOpen(false);
+        focusFeedItemList();
+      } else return false;
+      return true;
+    };
     const onKeyDown = (event: KeyboardEvent) => handleFeedViewShortcut(event, {
+      dismiss,
       focusSearch: () => setSearchOpen(true),
       markAllRead: () => void model.markAllRead(),
       next: () => model.step(1),
       openOriginal: () => current && commands.openOriginal(current),
       previous: () => model.step(-1),
       save: () => current && void commands.save(current),
-      toggleRead: () => current && void commands.setFlag('read', current.id, !current.isRead)
-    });
+      toggleRead: () => current && void commands.setFlag('read', current.id, !current.isRead),
+      toggleShortcuts: () => setShortcutsOpen(!shortcutsOpen)
+    }, shortcutMap);
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [commands, current, model, setSearchOpen]);
+  }, [commands, current, model, searchOpen, setSearchOpen, setShortcutsOpen, shortcutMap, shortcutsOpen]);
 }

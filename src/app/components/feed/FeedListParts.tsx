@@ -6,6 +6,7 @@ import type { FeedItemSummary } from '../../../../lib/core/feed/feedStore';
 import { projectMarkdownDisplayText } from '../../../features/nodes/model/nodeListLabelProjection';
 import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
 
+import { FEED_ITEM_LIST_ID } from './feedItemListFocus';
 import { useRevealActiveRowOnOpen } from './feedViewSession';
 
 function feedGroupLabel(group: Pick<FeedListGroup<never>, 'date' | 'kind'>, locale: string, t: Translate) {
@@ -124,7 +125,7 @@ export function FeedItemList({ activeId, items, loaded = true, onSelect, showSou
   const groups = useMemo(() => groupFeedItemsByDay(items), [items]);
   useRevealActiveRowOnOpen(scrollRef, activeId, items.length);
   return (
-    <div className="app-scrollbar workspace-region-main-topic flex min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-1.5 pb-4 pt-0.5" data-testid="feed-item-list" ref={scrollRef}>
+    <div className="app-scrollbar workspace-region-main-topic flex min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-1.5 pb-4 pt-0.5 focus:outline-none" data-testid="feed-item-list" id={FEED_ITEM_LIST_ID} ref={scrollRef} tabIndex={-1}>
       <section aria-label={t('desktop.feed.title')} className="flex w-full flex-1 flex-col">
         <ul className="m-0 p-0">
           {groups.map((group, index) => (

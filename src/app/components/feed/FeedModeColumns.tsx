@@ -9,6 +9,7 @@ import { FeedManagementPage } from './FeedManagementPage';
 import { type FeedModeValue, useFeedMode } from './FeedModeContext';
 import { FeedModeDocument } from './FeedModeDocument';
 import { FeedListHeader, FeedTreeHeader } from './FeedModeHeaders';
+import { FeedShortcutsOverlay } from './FeedShortcutsOverlay';
 import { collectFeedCollapsibleGroupKeys, FeedSubscriptionColumn } from './FeedSubscriptionColumn';
 import { FEED_SUBSCRIPTION_ADDRESS_ID } from './FeedSubscriptionForm';
 import { getFeedSessionCollapsedGroups, setFeedSessionCollapsedGroups } from './feedViewSession';
@@ -105,7 +106,7 @@ export function FeedDocumentColumn({
   }, [hasCurrent, managing]);
   useEffect(() => () => setActiveFeedReaderAdapter(null), []);
   return (
-    <section aria-label={t('desktop.feed.title')} className="workspace-region-main-document flex min-h-0 min-w-0 flex-1 flex-col" data-feed-document="">
+    <section aria-label={t('desktop.feed.title')} className="workspace-region-main-document relative flex min-h-0 min-w-0 flex-1 flex-col" data-feed-document="">
       {managing ? (
         <FeedManagementPage onClose={closeFeedManagement} onOpenSettings={feed.openSettings} />
       ) : current ? (
@@ -125,6 +126,7 @@ export function FeedDocumentColumn({
       ) : (
         <p className="flex h-full items-center justify-center text-ui-md text-foreground/45">{t('desktop.feed.selectPost')}</p>
       )}
+      {feed.shortcutsOpen ? <FeedShortcutsOverlay /> : null}
     </section>
   );
 }

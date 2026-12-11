@@ -166,4 +166,13 @@ export const EN_DESKTOP_FEED_TRANSLATIONS = {
   'desktop.feed.cloudFetching.localOnly': 'Fetch on this computer only',
   'desktop.feed.cloudFetching.allowCloudFetching': 'Allow Cloud Fetching',
   'desktop.feed.cloudFetching.localOnlyStatus': 'Fetched on this computer only.',
+  'desktop.feed.shortcuts.section': 'Feed reading',
+  'desktop.feed.shortcuts.aria': 'Feed shortcuts',
+  'desktop.feed.shortcuts.title': 'Keyboard shortcuts',
+  'desktop.feed.shortcuts.nextPost': 'Next post',
+  'desktop.feed.shortcuts.previousPost': 'Previous post',
+  'desktop.feed.shortcuts.toggleRead': 'Mark as read or unread',
+  'desktop.feed.shortcuts.markAllRead': 'Mark all in this list as read',
+  'desktop.feed.shortcuts.toggleList': 'Shortcut list',
+  'desktop.feed.shortcuts.dismiss': 'Close list or search',
 } as const;

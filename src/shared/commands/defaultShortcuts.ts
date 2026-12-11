@@ -51,6 +51,13 @@ export const DEFAULT_APP_COMMAND_SHORTCUTS: DefaultCommandShortcuts = {
   [APP_COMMAND_IDS.immersiveHighlightParagraph]: { primary: { key: 'h' } },
   [APP_COMMAND_IDS.immersiveCreateNote]: { primary: { key: 'n' } },
   [APP_COMMAND_IDS.immersiveToggleOutline]: { primary: { key: 'c' } },
+  [APP_COMMAND_IDS.feedNextPost]: { primary: { key: 'j' }, secondary: { key: 'ArrowDown' } },
+  [APP_COMMAND_IDS.feedPreviousPost]: { primary: { key: 'k' }, secondary: { key: 'ArrowUp' } },
+  [APP_COMMAND_IDS.feedToggleRead]: { primary: { key: 'm' } },
+  [APP_COMMAND_IDS.feedSave]: { primary: { key: 's' } },
+  [APP_COMMAND_IDS.feedOpenOriginal]: { primary: { key: 'b' } },
+  [APP_COMMAND_IDS.feedMarkAllRead]: { primary: { key: 'm', shiftKey: true } },
+  [APP_COMMAND_IDS.feedSearch]: { primary: { key: '/' } },
   [APP_COMMAND_IDS.toggleDevTools]: { primary: { key: 'i', ctrlKey: true, shiftKey: true }, secondary: { key: 'i', metaKey: true, altKey: true } },
   [APP_COMMAND_IDS.toggleList]: {
     primary: { key: '[' },

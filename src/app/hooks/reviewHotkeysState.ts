@@ -18,6 +18,8 @@ import { APP_SETTINGS_STORAGE_KEYS } from '../../shared/config/appSettings';
 import { definedProps } from '../../shared/lib/definedProps';
 import { IMMERSIVE_READING_SHORTCUT_COMMAND_IDS } from '../components/immersiveReadingShortcuts';
 
+import { findFeedShortcutRejection } from './feedShortcutValidation';
+
 export const REVIEW_SHORTCUT_COMMAND_IDS = [
   APP_COMMAND_IDS.revealReviewAnswer,
   APP_COMMAND_IDS.gradeReviewAgain,
@@ -39,6 +41,8 @@ export const REVIEW_SHORTCUT_COMMAND_IDS = [
   APP_COMMAND_IDS.reviewNavigateNextSibling,
   APP_COMMAND_IDS.deleteReviewSourceTopic
 ] as const;
+
+const MODE_SHORTCUT_COMMAND_IDS = new Set<string>([...REVIEW_SHORTCUT_COMMAND_IDS, ...IMMERSIVE_READING_SHORTCUT_COMMAND_IDS]);
 
 const IMMERSIVE_RESERVED_SHORTCUT_KEYS = new Set(['Enter', 'Escape', '?', '/']);
 
@@ -77,7 +81,13 @@ function validateShortcutUpdate(args: {
   })) {
     return { status: 'blocked', message: 'This shortcut conflicts with the global Capture shortcut. Choose another shortcut.' };
   }
-  return null;
+  const feedRejection = findFeedShortcutRejection({
+    candidate: args.parsed,
+    commandId: args.commandId,
+    modeCommandIds: MODE_SHORTCUT_COMMAND_IDS,
+    shortcutMap: args.shortcutMap
+  });
+  return feedRejection ? { status: 'blocked', message: feedRejection } : null;
 }
 
 export const DOCUMENT_SHORTCUT_COMMAND_IDS = [APP_COMMAND_IDS.enterPriorityMode] as const;

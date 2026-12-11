@@ -168,4 +168,13 @@ export const ZH_HANS_DESKTOP_FEED_TRANSLATIONS: Partial<Record<TranslationKey, s
   'desktop.feed.cloudFetching.localOnly': '仅在本机抓取',
   'desktop.feed.cloudFetching.allowCloudFetching': '允许云端抓取',
   'desktop.feed.cloudFetching.localOnlyStatus': '仅在本机抓取。',
+  'desktop.feed.shortcuts.section': 'Feed 阅读',
+  'desktop.feed.shortcuts.aria': 'Feed 快捷键',
+  'desktop.feed.shortcuts.title': '快捷键',
+  'desktop.feed.shortcuts.nextPost': '下一篇',
+  'desktop.feed.shortcuts.previousPost': '上一篇',
+  'desktop.feed.shortcuts.toggleRead': '标记已读／未读',
+  'desktop.feed.shortcuts.markAllRead': '当前列表全部标为已读',
+  'desktop.feed.shortcuts.toggleList': '快捷键列表',
+  'desktop.feed.shortcuts.dismiss': '关闭列表或搜索',
 };

@@ -9,6 +9,7 @@ import {
 } from '../../../shared/ui';
 import { WorkspaceContentSortControls } from '../WorkspaceContentSortControls';
 
+import { focusFeedItemList } from './feedItemListFocus';
 import type { FeedModeValue } from './FeedModeContext';
 import { closeFeedView } from './feedViewStore';
 
@@ -108,6 +109,7 @@ export function FeedListHeader({ feed }: { feed: FeedModeValue }) {
           onClose={() => {
             model.setQuery('');
             setSearchOpen(false);
+            focusFeedItemList();
           }}
           searchQuery={model.query}
         />

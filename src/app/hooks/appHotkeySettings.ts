@@ -14,6 +14,7 @@ import {
 import type { CommandPaletteItem } from '../../shared/commands/types';
 import type { LocalizationContextValue } from '../../shared/localization/localizationContext';
 import { resolveSystemEntryDisplayName } from '../../shared/localization/systemEntryNames';
+import { FEED_SHORTCUT_COMMANDS } from '../components/feed/feedShortcutCommands';
 import { IMMERSIVE_READING_SHORTCUT_COMMANDS } from '../components/immersiveReadingShortcuts';
 
 import { mapPaletteItemsToHotkeyItems } from './reviewHotkeysState';
@@ -32,24 +33,40 @@ export interface AppHotkeySettings {
   onRunPublicCommand?: (commandId: string) => void;
 }
 
+function buildModeHotkeyItem(
+  commandId: string,
+  title: string,
+  section: string,
+  hotkeys: Pick<Parameters<typeof buildHotkeySettings>[1], 'overrides' | 'shortcutMap'>
+): HotkeySettingItem {
+  const shortcuts = hotkeys.shortcutMap[commandId];
+  return {
+    commandId,
+    isCustomized: Boolean(hotkeys.overrides[commandId]),
+    primaryShortcutLabel: shortcuts?.primary ? buildShortcutOverrideLabel(shortcuts.primary) : '',
+    secondaryShortcutLabel: shortcuts?.secondary ? buildShortcutOverrideLabel(shortcuts.secondary) : '',
+    section,
+    shortcutDisplayEntries: formatShortcutSetDisplayEntries(shortcuts),
+    shortcutSummaryLabel: formatShortcutSetSearchLabel(shortcuts),
+    title
+  };
+}
+
 function buildImmersiveHotkeyItems(
   hotkeys: Pick<Parameters<typeof buildHotkeySettings>[1], 'overrides' | 'shortcutMap'>,
   t: LocalizationContextValue['t']
 ) {
   const section = t('desktop.immersiveShortcuts.section');
-  return IMMERSIVE_READING_SHORTCUT_COMMANDS.map((command): HotkeySettingItem => {
-    const shortcuts = hotkeys.shortcutMap[command.id];
-    return {
-      commandId: command.id,
-      isCustomized: Boolean(hotkeys.overrides[command.id]),
-      primaryShortcutLabel: shortcuts?.primary ? buildShortcutOverrideLabel(shortcuts.primary) : '',
-      secondaryShortcutLabel: shortcuts?.secondary ? buildShortcutOverrideLabel(shortcuts.secondary) : '',
-      section,
-      shortcutDisplayEntries: formatShortcutSetDisplayEntries(shortcuts),
-      shortcutSummaryLabel: formatShortcutSetSearchLabel(shortcuts),
-      title: t(command.summaryKey)
-    };
-  });
+  return IMMERSIVE_READING_SHORTCUT_COMMANDS.map((command) =>
+    buildModeHotkeyItem(command.id, t(command.summaryKey), section, hotkeys));
+}
+
+function buildFeedHotkeyItems(
+  hotkeys: Pick<Parameters<typeof buildHotkeySettings>[1], 'overrides' | 'shortcutMap'>,
+  t: LocalizationContextValue['t']
+) {
+  return FEED_SHORTCUT_COMMANDS.map((command) =>
+    buildModeHotkeyItem(command.id, t(command.summaryKey), t('desktop.feed.shortcuts.section'), hotkeys));
 }
 
 export function buildHotkeySettings(
@@ -91,7 +108,8 @@ export function buildHotkeySettings(
     hotkeyItems: [
       globalCaptureItem,
       ...mapPaletteItemsToHotkeyItems(paletteItems, hotkeys.overrides),
-      ...buildImmersiveHotkeyItems(hotkeys, t)
+      ...buildImmersiveHotkeyItems(hotkeys, t),
+      ...buildFeedHotkeyItems(hotkeys, t)
     ],
     onHotkeyReset: hotkeys.resetShortcut,
     onHotkeyResetAll: hotkeys.resetAllShortcuts,
