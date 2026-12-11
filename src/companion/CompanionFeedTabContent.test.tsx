@@ -9,6 +9,7 @@ import {
 
 import { CompanionFeedTabContent, useCompanionDirectoryFeed } from './CompanionFeedContent';
 import { resetCompanionFeedTreeMemoryForTests } from './CompanionFeedTree';
+import { resetCompanionFeedCacheForTests } from './useCompanionFeed';
 
 vi.mock('../shared/localization/LocalizationProvider', async (importOriginal) => ({
   ...await importOriginal<typeof import('../shared/localization/LocalizationProvider')>(),
@@ -50,6 +51,7 @@ function DirectoryFeedHost() {
 }
 
 beforeEach(() => {
+  resetCompanionFeedCacheForTests();
   resetCompanionNavPreferencesForTests();
   resetCompanionFeedTreeMemoryForTests();
   for (const mock of Object.values(feed)) mock.mockReset();
@@ -88,6 +90,17 @@ it('opens the subscription tree from the stream and returns to it for all posts'
   fireEvent.click(await screen.findByRole('button', { name: /desktop.feed.allPosts/ }));
   expect(screen.getByTestId('companion-feed-tab')).toBeInTheDocument();
   expect(screen.queryByTestId('companion-feed')).not.toBeInTheDocument();
+});
+
+it('shows what it last had while a page it returns to is still loading', async () => {
+  render(<CompanionFeedTabContent onOpenTopic={vi.fn()} workspaceSync={null} />);
+  fireEvent.click(await screen.findByTestId('companion-feed-item-post-1'));
+  expect(screen.queryByText('companion.search.loading')).not.toBeInTheDocument();
+  await screen.findByText('Body about rivers');
+
+  feed.items.mockReturnValue(new Promise(() => undefined));
+  fireEvent.click(screen.getByRole('button', { name: 'companion.back' }));
+  expect(screen.getByTestId('companion-feed-item-post-1')).toBeInTheDocument();
 });
 
 const source = (id: string, groupName: string | null, unreadCount: number, title: string) =>

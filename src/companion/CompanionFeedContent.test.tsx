@@ -4,6 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import { useCompanionDirectoryFeed } from './CompanionFeedContent';
 import type { CompanionReadingPageChrome } from './companionReadableArticleProps';
+import { resetCompanionFeedCacheForTests } from './useCompanionFeed';
 
 vi.mock('../shared/localization/LocalizationProvider', async (importOriginal) => ({
   ...await importOriginal<typeof import('../shared/localization/LocalizationProvider')>(),
@@ -66,6 +67,7 @@ function Directory(props: { onSelectNode(nodeId: string): void; sync?: boolean }
 }
 
 beforeEach(() => {
+  resetCompanionFeedCacheForTests();
   preview.visible = true;
   topic.article = null;
   firstAnnotation.run.mockReset();

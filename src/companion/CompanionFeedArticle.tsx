@@ -39,11 +39,25 @@ export function CompanionFeedArticleView(props: ArticleProps) {
   useEffect(() => {
     void setCompanionFeedItemsRead([itemId], true).then((changed) => { if (changed.length > 0) onChanged(); });
   }, [itemId, onChanged]);
-  if (!appearanceReady) return null;
-  if (!item) {
-    return <>{props.fallbackFrame(t(item === null ? 'companion.search.unavailable' : 'companion.search.loading'))}</>;
+  if (!appearanceReady || item === undefined) {
+    return <FeedArticleLoading fallback={() => props.fallbackFrame(t('companion.search.loading'))} />;
   }
+  if (item === null) return <>{props.fallbackFrame(t('companion.search.unavailable'))}</>;
   return <FeedArticle key={item.id} {...props} item={item} />;
+}
+
+const LOADING_NOTICE_DELAY_MS = 600;
+
+/** A post usually loads within a few frames: stay blank, and only a slow one gets a page with a way back. */
+function FeedArticleLoading(props: { fallback(): ReactNode }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), LOADING_NOTICE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  if (slow) return <>{props.fallback()}</>;
+  return <div aria-busy="true" className="fixed inset-0 bg-companion-base"
+    style={{ zIndex: 'calc(var(--z-workspace-overlay) + 1)' }} />;
 }
 
 /** One post. Saving it keeps this page's bars, header and position while the text becomes the library Topic. */

@@ -9,29 +9,60 @@ import {
   type FeedPhoneSource
 } from '../shared/platform/companion/runtime/companionFeed';
 
-/** `undefined` while loading; reloads whenever the key or `revision` changes. */
-function useLoaded<T>(key: string, revision: number, load: () => Promise<T>) {
+/**
+ * What each Feed page last showed. Switching pages remounts them, so without it every switch paints one
+ * empty page before SQLite answers.
+ */
+const shown = new Map<string, unknown>();
+const SHOWN_LIMIT = 20;
+
+export function resetCompanionFeedCacheForTests() {
+  shown.clear();
+}
+
+function remember(key: string, value: unknown) {
+  shown.delete(key);
+  shown.set(key, value);
+  const oldest = shown.keys().next();
+  if (shown.size > SHOWN_LIMIT && !oldest.done) shown.delete(oldest.value);
+}
+
+/**
+ * Reloads whenever the key or `revision` changes. Until the answer arrives it keeps what was last shown
+ * (under `cacheKey`, or else by this same page); `undefined` only when there is nothing yet.
+ */
+function useLoaded<T>(key: string, revision: number, load: () => Promise<T>, cacheKey: string | null) {
   const [state, setState] = useState<{ key: string; value: T } | null>(null);
   useEffect(() => {
     let current = true;
     load().then(
-      (value) => { if (current) setState({ key, value }); },
+      (value) => {
+        if (!current) return;
+        if (cacheKey !== null) remember(cacheKey, value);
+        setState({ key, value });
+      },
       (error: unknown) => { console.error('[feed] could not load', error); }
     );
     return () => { current = false; };
-    // `load` closes over the inputs that `key` already names.
+    // `load` and `cacheKey` close over the inputs that `key` already names.
   }, [key, revision]);
-  return state?.key === key ? state.value : undefined;
+  if (state?.key === key) return state.value;
+  const cached = cacheKey === null ? undefined : shown.get(cacheKey) as T | undefined;
+  return cached !== undefined ? cached : state?.value;
 }
 
 export function useCompanionFeedSources(revision: number): FeedPhoneSource[] | undefined {
-  return useLoaded('sources', revision, loadCompanionFeedSources);
+  return useLoaded('sources', revision, loadCompanionFeedSources, 'sources');
 }
 
 export function useCompanionFeedItems(query: FeedItemListQuery, revision: number): FeedItemSummary[] | undefined {
-  return useLoaded(JSON.stringify(query), revision, () => loadCompanionFeedItems(query));
+  // The post just read is kept by `keepIds`; returning from it is still the same list.
+  const list = { ...query };
+  delete list.keepIds;
+  return useLoaded(JSON.stringify(query), revision, () => loadCompanionFeedItems(query), `items:${JSON.stringify(list)}`);
 }
 
+/** While the next post loads this answers with the one already on screen, so check its `id`. */
 export function useCompanionFeedItem(id: string, revision: number): FeedItem | null | undefined {
-  return useLoaded(id, revision, () => loadCompanionFeedItem(id));
+  return useLoaded(id, revision, () => loadCompanionFeedItem(id), null);
 }
