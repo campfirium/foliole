@@ -15,6 +15,7 @@ import { CompanionFlowOrEditHistoryActions } from './CompanionFlowHistorySurface
 import { CompanionFlowModeControl } from './CompanionFlowModeControl';
 import { CompanionReadingDisplayControls } from './CompanionReadingDisplayControls';
 import { CompanionReadingModeControl } from './CompanionReadingModeControl';
+import { useCompanionReadingScope } from './companionReadingScope';
 import { CompanionReadingTypographyControls } from './CompanionReadingTypographyControls';
 import type { CompanionReadingTypographySettings } from './companionReadingTypographySettings';
 import { useCompanionWorkspaceActions } from './CompanionWorkspaceActions';
@@ -227,8 +228,9 @@ export function ReadingFontSheet(props: {
   fontLoadError?: boolean | undefined;
 }) {
   const t = useTranslation();
+  const feed = useCompanionReadingScope() === 'feed';
   return (
-    <ReadingBottomSheet onOpenChange={props.onOpenChange} open={props.open} title={t('companion.reading.font')}>
+    <ReadingBottomSheet onOpenChange={props.onOpenChange} open={props.open} title={t(feed ? 'companion.reading.fontFeed' : 'companion.reading.font')}>
       <CompanionColorModeControl modeOnly />
       <CompanionReadingModeControl />
       <CompanionReadingDisplayControls />

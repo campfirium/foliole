@@ -60,6 +60,7 @@ export const EN_COMPANION_READING_TRANSLATIONS = {
   'companion.reading.actions': 'Actions',
   'companion.reading.find': 'Find in document',
   'companion.reading.font': 'Appearance',
+  'companion.reading.fontFeed': 'Appearance (Feed)',
   'companion.reading.highlight': 'Highlight',
   'companion.reading.shareArticle': 'Share topic',
   'companion.reading.articleHandoffUnavailable': 'No app can open the topic, or the topic has no available text.',

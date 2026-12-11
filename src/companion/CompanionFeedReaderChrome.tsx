@@ -4,12 +4,12 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { FeedItem } from '../../lib/core/feed/feedStore';
 import { useLocalization, useTranslation } from '../shared/localization/LocalizationProvider';
 import { openExternalUrl } from '../shared/platform/runtimeExternalNavigation';
-import { AppButton } from '../shared/ui';
 
 import { CompanionBottomBar } from './CompanionBottomBar';
 import { CompanionMenuRow, CompanionMenuSheet } from './CompanionMenuSheet';
 import type { CompanionPageChromeControls } from './companionReadableArticleProps';
 import { useCompanionReadingDisplay } from './companionReadingDisplay';
+import { CompanionReviewTouchButton } from './CompanionReviewTouchButton';
 import { CompanionTopActionButton } from './CompanionTopActionButton';
 
 /** Where the reader is in one post, held above the reader so saving the post does not move the page. */
@@ -101,7 +101,7 @@ export function CompanionFeedReaderTopBar(props: {
         onSelect={() => choose(props.onToggleRead)} />
       {item.url ? <CompanionMenuRow label={t('desktop.feed.openOriginal')}
         onSelect={() => choose(() => void openExternalUrl(item.url ?? ''))} /> : null}
-      <CompanionMenuRow label={t('companion.reading.font')} onSelect={() => choose(controls.openAppearance)} />
+      <CompanionMenuRow label={t('companion.reading.fontFeed')} onSelect={() => choose(controls.openAppearance)} />
       <CompanionMenuRow label={t('companion.reading.find')} onSelect={() => choose(controls.openSearch)} />
     </CompanionMenuSheet>
   </div>;
@@ -119,15 +119,12 @@ export function CompanionFeedReaderBar(props: {
   const t = useTranslation();
   const saved = props.item.libraryState === 'saved';
   return <CompanionBottomBar className="companion-review-footer" testId="companion-feed-actions">
-    <AppButton className="min-h-12 flex-1 gap-2" variant="ghost" disabled={props.saving}
-      aria-label={saved ? t('desktop.feed.openInLibrary') : undefined}
-      onClick={saved ? props.onOpenInLibrary : props.onSave}>
-      <Bookmark aria-hidden="true" className={`size-4 ${saved ? 'fill-current text-companion-accent' : ''}`} />
-      {t(saved ? 'desktop.feed.reader.saved' : props.item.libraryState === 'trash' ? 'desktop.feed.restore' : 'desktop.feed.reader.save')}
-    </AppButton>
-    <AppButton className="min-h-12 flex-[2]" variant="emphasis" onClick={props.onNext ?? props.onExit}>
-      {t(props.onNext ? 'desktop.feed.reader.next' : 'desktop.feed.reader.backToList')}
-    </AppButton>
+    <CompanionReviewTouchButton disabled={props.saving} ariaLabel={saved ? t('desktop.feed.openInLibrary') : undefined}
+      label={t(saved ? 'desktop.feed.reader.saved' : props.item.libraryState === 'trash' ? 'desktop.feed.restore' : 'desktop.feed.reader.save')}
+      icon={<Bookmark aria-hidden="true" className={`size-4 ${saved ? 'fill-current text-companion-accent' : ''}`} />}
+      onClick={saved ? props.onOpenInLibrary : props.onSave} />
+    <CompanionReviewTouchButton disabled={false} label={t(props.onNext ? 'desktop.feed.reader.next' : 'desktop.feed.reader.backToList')}
+      onClick={props.onNext ?? props.onExit} />
     {props.status ? <div role="status" className="absolute inset-x-0 bottom-full border-b border-companion-divider bg-companion-base px-4 py-2 text-[13px] text-companion-text-secondary">
       {props.status}
     </div> : null}

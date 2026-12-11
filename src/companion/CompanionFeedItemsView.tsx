@@ -60,7 +60,7 @@ export function CompanionFeedItemsView(props: {
     </p> : null}
     {items && items.length === 0 ? <AppEmptyState className="min-h-[40vh] px-4 text-companion-text-secondary" description=""
       surface="floating" title={t('desktop.feed.empty')} /> : null}
-    <FeedItemGroups items={items ?? []} renderRow={(item) => <CompanionFeedItemRow item={item} source={icons.get(item.sourceId)}
+    <FeedItemGroups items={items ?? []} renderRow={(item) => <CompanionFeedItemRow item={item} source={icons.get(item.sourceId)} showSource={!sourceId}
       onOpen={() => props.onOpen(item.id, (items ?? []).map((entry) => entry.id))} />} />
   </>);
 }

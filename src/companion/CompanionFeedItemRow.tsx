@@ -7,7 +7,13 @@ import { FeedSourceAvatar } from '../shared/ui/feed/FeedSourceAvatar';
 
 import { companionFeedRowClassName } from './CompanionFeedViews';
 
-export function CompanionFeedItemRow(props: { item: FeedItemSummary; onOpen(): void; source: FeedPhoneSource | undefined }) {
+export function CompanionFeedItemRow(props: {
+  item: FeedItemSummary;
+  onOpen(): void;
+  /** False in one subscription's own list, where every row would repeat the title above. */
+  showSource: boolean;
+  source: FeedPhoneSource | undefined;
+}) {
   const { item, source } = props;
   const meta = item.siteName ?? source?.title;
   return <button type="button" className={`${companionFeedRowClassName} items-start`} data-testid={`companion-feed-item-${item.id}`}
@@ -18,7 +24,7 @@ export function CompanionFeedItemRow(props: { item: FeedItemSummary; onOpen(): v
         {item.title}
       </span>
       {item.summary ? <span className="mt-1 line-clamp-3 text-[13px] leading-[18px] text-companion-text-secondary">{item.summary}</span> : null}
-      {meta ? <span className="mt-1 flex min-w-0 items-center gap-1.5 text-[12.5px] leading-[18px] text-companion-text-tertiary">
+      {props.showSource && meta ? <span className="mt-1 flex min-w-0 items-center gap-1.5 text-[12.5px] leading-[18px] text-companion-text-tertiary">
         <FeedSourceAvatar feedUrl={item.sourceId} iconData={source?.iconData ?? null} size={14} title={source?.title ?? meta} />
         <span className="truncate">{meta}</span>
       </span> : null}

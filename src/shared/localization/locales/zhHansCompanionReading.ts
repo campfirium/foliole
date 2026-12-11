@@ -61,6 +61,7 @@ export const ZH_HANS_COMPANION_READING_TRANSLATIONS: Partial<Record<TranslationK
   'companion.reading.actions': '操作',
   'companion.reading.find': '在文档中查找',
   'companion.reading.font': '外观',
+  'companion.reading.fontFeed': '外观（Feed）',
   'companion.reading.highlight': '高亮',
   'companion.reading.shareArticle': '分享主题',
   'companion.reading.articleHandoffUnavailable': '没有应用可以打开主题，或主题没有可用的正文。',
