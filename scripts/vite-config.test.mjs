@@ -101,11 +101,11 @@ describe('vite config', () => {
     expect(transformed).toContain('id="boot-skeleton"');
     expect(transformed).toContain('data-base-color="light"');
     expect(transformed).not.toContain('<html lang="en" style=');
-    expect(transformed).toContain('--startup-region-main-rail-bg: #b9b1a7;');
-    expect(transformed).toContain('--startup-region-main-folder-bg: #e7e3dd;');
-    expect(transformed).toContain('--startup-region-main-topic-bg: #f3eee8;');
+    expect(transformed).toContain('--startup-region-main-rail-bg: #d2ccc6;');
+    expect(transformed).toContain('--startup-region-main-folder-bg: #efede9;');
+    expect(transformed).toContain('--startup-region-main-topic-bg: #f7f4f0;');
     expect(transformed).toContain('--startup-region-main-document-bg: #ffffff;');
-    expect(transformed).toContain('--startup-region-main-sidebar-bg: #fbf9f7;');
+    expect(transformed).toContain('--startup-region-main-sidebar-bg: #fcfbfa;');
     expect(transformed).not.toContain('STARTUP_INJECTED_CSS');
   });
 

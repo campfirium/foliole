@@ -14,7 +14,7 @@ const REGION_IDS = [
   'main-document',
   'main-sidebar'
 ] as const;
-export const DEFAULT_STARTUP_LIGHT_PALETTE = ['#b9b1a7', '#e7e3dd', '#f3eee8', '#ffffff', '#fbf9f7'];
+export const DEFAULT_STARTUP_LIGHT_PALETTE = ['#d2ccc6', '#efede9', '#f7f4f0', '#ffffff', '#fcfbfa'];
 export const DEFAULT_STARTUP_DARK_PALETTE = ['#171b1a', '#1a1f1e', '#1c2221', '#161918', '#1a1f1e'];
 const DEFAULT_ASSIGNMENTS = {
   'titlebar-rail': 0,

@@ -34,7 +34,17 @@ export type WorkspaceSurfacePalette = string[];
 export type WorkspaceSurfaceAssignments = Record<WorkspaceSurfaceRegionId, number>;
 export type WorkspaceSurfaceColorMode = 'dark' | 'light';
 
+/** The greige-paper palette lightened 35% toward white: the light default since T972. */
 export const DEFAULT_WORKSPACE_SURFACE_PALETTE: WorkspaceSurfacePalette = [
+  '#d2ccc6',
+  '#efede9',
+  '#f7f4f0',
+  '#ffffff',
+  '#fcfbfa'
+];
+
+/** The light default before T972; kept for users who tuned its intensity without saving a palette. */
+export const LEGACY_DEFAULT_WORKSPACE_SURFACE_PALETTE: WorkspaceSurfacePalette = [
   '#b9b1a7',
   '#e7e3dd',
   '#f3eee8',
@@ -176,8 +186,26 @@ function deriveDividerMixTarget(color: string) {
   return workspaceSurfaceColorToHsl(parsed).l >= LIGHT_DIVIDER_SURFACE_THRESHOLD ? 'black' : 'white';
 }
 
+/**
+ * A light intensity adjustment was stored against the old default palette, which was never saved.
+ * Pin that palette so the user's adjusted look survives the new default.
+ */
+function pinLegacyDefaultPaletteIfAdjusted(mode: WorkspaceSurfaceColorMode) {
+  if (mode !== 'light') return null;
+  const toneShift = Number(getWhitelistedLocalStorageItem(APP_SETTINGS_STORAGE_KEYS.workspaceSurfaceToneShift) ?? '0');
+  if (!Number.isFinite(toneShift) || toneShift === 0) return null;
+  const pinned = [...LEGACY_DEFAULT_WORKSPACE_SURFACE_PALETTE];
+  writeStoredJson(getStorageKeys(mode).palette, pinned);
+  return pinned;
+}
+
 export function getWorkspaceSurfacePalette(mode: WorkspaceSurfaceColorMode = 'light') {
-  return normalizePalette(parseStoredJson(getStorageKeys(mode).palette), mode);
+  const stored = parseStoredJson(getStorageKeys(mode).palette);
+  if (stored === null) {
+    const pinned = pinLegacyDefaultPaletteIfAdjusted(mode);
+    if (pinned) return pinned;
+  }
+  return normalizePalette(stored, mode);
 }
 
 export function setWorkspaceSurfacePalette(value: WorkspaceSurfacePalette, mode: WorkspaceSurfaceColorMode = 'light') {

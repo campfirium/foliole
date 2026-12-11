@@ -1,6 +1,40 @@
-import { expect, it } from 'vitest';
+import { beforeEach, expect, it } from 'vitest';
 
-import { applyWorkspaceSurfaceSettings } from './workspaceSurfaceSettings';
+import { APP_SETTINGS_STORAGE_KEYS } from '../../../shared/config/appSettings';
+
+import {
+  applyWorkspaceSurfaceSettings,
+  DEFAULT_WORKSPACE_SURFACE_PALETTE,
+  getWorkspaceSurfacePalette,
+  LEGACY_DEFAULT_WORKSPACE_SURFACE_PALETTE
+} from './workspaceSurfaceSettings';
+
+beforeEach(() => {
+  window.localStorage.clear();
+});
+
+it('uses the lighter default palette when nothing was customized', () => {
+  expect(getWorkspaceSurfacePalette('light')).toEqual(DEFAULT_WORKSPACE_SURFACE_PALETTE);
+  expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.workspaceSurfacePalette)).toBeNull();
+});
+
+it('pins the old default palette for users who adjusted its intensity without saving a palette', () => {
+  window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.workspaceSurfaceToneShift, '20');
+
+  expect(getWorkspaceSurfacePalette('light')).toEqual(LEGACY_DEFAULT_WORKSPACE_SURFACE_PALETTE);
+  expect(JSON.parse(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.workspaceSurfacePalette) ?? 'null'))
+    .toEqual(LEGACY_DEFAULT_WORKSPACE_SURFACE_PALETTE);
+});
+
+it('keeps a saved palette and never pins the dark palette', () => {
+  window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.workspaceSurfaceToneShift, '20');
+  window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.workspaceSurfacePalette, JSON.stringify(['#111111', '#222222']));
+  window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.workspaceSurfaceToneShiftDark, '20');
+
+  expect(getWorkspaceSurfacePalette('light')).toEqual(['#111111', '#222222']);
+  expect(getWorkspaceSurfacePalette('dark')).not.toEqual(LEGACY_DEFAULT_WORKSPACE_SURFACE_PALETTE);
+  expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.workspaceSurfacePaletteDark)).toBeNull();
+});
 
 it('toggles folder-topic divider opacity per workspace row when the two colors diverge', () => {
   const root = document.documentElement;

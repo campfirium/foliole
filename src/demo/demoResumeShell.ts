@@ -33,11 +33,11 @@ function ensureDemoResumeShellStyles(doc: Document) {
   style.textContent = `
     body[data-boot-skeleton='hidden'] #boot-skeleton{display:none}
     #boot-skeleton.startup-shell{position:fixed;inset:0;z-index:2147483647;display:grid;grid-template-columns:40px 200px 250px minmax(0,1fr) 250px;min-height:100%;overflow:hidden;background:var(--startup-region-main-document-bg,#fff)}
-    #boot-skeleton .startup-shell__rail{background:var(--startup-region-main-rail-bg,#b9b1a7)}
-    #boot-skeleton .startup-shell__folder{background:var(--startup-region-main-folder-bg,#e7e3dd)}
-    #boot-skeleton .startup-shell__topic{background:var(--startup-region-main-topic-bg,#f3eee8)}
+    #boot-skeleton .startup-shell__rail{background:var(--startup-region-main-rail-bg,#d2ccc6)}
+    #boot-skeleton .startup-shell__folder{background:var(--startup-region-main-folder-bg,#efede9)}
+    #boot-skeleton .startup-shell__topic{background:var(--startup-region-main-topic-bg,#f7f4f0)}
     #boot-skeleton .startup-shell__document{background:var(--startup-region-main-document-bg,#fff)}
-    #boot-skeleton .startup-shell__sidebar{background:var(--startup-region-main-sidebar-bg,#fbf9f7)}
+    #boot-skeleton .startup-shell__sidebar{background:var(--startup-region-main-sidebar-bg,#fcfbfa)}
   `;
   doc.head.append(style);
 }
