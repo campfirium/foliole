@@ -25,6 +25,8 @@ it('creates a seeded workspace, preserves edits on a normal start, and resets on
   expect(() => assertCompanionSandboxPath(root!, device)).toThrow('its own preview database');
   assertCompanionSandboxPath(root, sandbox);
   await prepareCompanionSandbox(sandbox, false);
+  const feed = path.join(path.dirname(sandbox), 'foliole-feed.db');
+  expect(readValue(feed, 'SELECT count(*) FROM feed_sources')).toBe(6);
 
   const live = new Database(sandbox);
   expect(live.prepare('SELECT current_version_id FROM nodes WHERE id = ?').pluck().get('sandbox-topic')).toBe('ver_sandbox-topic');

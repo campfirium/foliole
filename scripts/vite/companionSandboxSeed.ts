@@ -14,6 +14,8 @@ import { createManualVirtualNodeFilter } from '../../lib/core/nodes/virtualNodeF
 import { applySyncNodesWithDbPort } from '../../lib/core/sync/syncNodeApplyExecutor';
 import { ensureSyncSpecialRootNodes } from '../../lib/core/sync/syncSpecialRootNodes';
 
+import { seedSandboxFeed } from './companionSandboxFeedSeed';
+
 const hostName = 'Foliole Sandbox';
 const seedTime = '2026-01-01T00:00:00.000Z';
 
@@ -103,6 +105,7 @@ export async function prepareCompanionSandbox(databaseFile: string, reset: boole
     } finally {
       database.close();
     }
+    seedSandboxFeed(databaseFile, false);
     return;
   }
   const temporary = mkdtempSync(path.join(path.dirname(databaseFile), '.sandbox-seed-'));
@@ -120,4 +123,5 @@ export async function prepareCompanionSandbox(databaseFile: string, reset: boole
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }
+  seedSandboxFeed(databaseFile, reset);
 }
