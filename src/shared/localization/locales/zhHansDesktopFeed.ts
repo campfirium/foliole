@@ -141,7 +141,7 @@ export const ZH_HANS_DESKTOP_FEED_TRANSLATIONS: Partial<Record<TranslationKey, s
   'desktop.feed.opml.alreadySubscribed': '已订阅',
   'desktop.feed.opml.cancel': '取消',
   'desktop.feed.opml.importSelected': '导入 {count} 个',
-  'desktop.feed.opml.importing': '正在导入 {count} 个订阅…',
+  'desktop.feed.opml.importing': '正在导入订阅：{done} / {count}…',
   'desktop.feed.opml.reportSummary': '已添加 {added} 个订阅、{posts} 篇文章；{existing} 个原本已订阅。',
   'desktop.feed.opml.reportFailed': '其中 {failed} 个暂时抓取失败，已在列表中，会自动重试。',
   'desktop.feed.opml.reportView': '查看',

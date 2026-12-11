@@ -1,4 +1,4 @@
-import { type ReactNode, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import { parseOpml } from '../../../../lib/core/feed/opml';
@@ -22,7 +22,7 @@ export interface FeedOpmlActions {
 type ImportState =
   | { kind: 'idle' }
   | { kind: 'preview'; fileName: string; rows: OpmlImportRow[]; selected: Set<string> }
-  | { kind: 'importing'; count: number }
+  | { kind: 'importing'; before: number; count: number }
   | { kind: 'report'; report: FeedImportSummary };
 
 function useOpmlImport(subscriptions: FeedSubscription[]) {
@@ -44,7 +44,7 @@ function useOpmlImport(subscriptions: FeedSubscription[]) {
 
   const runImport = async (rows: OpmlImportRow[], selected: Set<string>) => {
     const entries = rows.filter((row) => selected.has(row.entry.feedUrl)).map((row) => row.entry);
-    setState({ count: entries.length, kind: 'importing' });
+    setState({ before: subscriptions.length, count: entries.length, kind: 'importing' });
     try {
       const report = await getFeedRepository()!.importSubscriptions(entries);
       notifyFeedDataChanged();
@@ -118,15 +118,31 @@ export function FeedOpmlSection({ children, onViewIssues, query, renderToolbar, 
           />
         ) : (
           <>
-            {state.kind === 'importing' ? (
-              <p className="pb-3 text-ui-md text-foreground/64" role="status">{t('desktop.feed.opml.importing', { count: state.count })}</p>
-            ) : null}
+            {state.kind === 'importing' ? <FeedOpmlProgress count={state.count} done={subscriptions.length - state.before} /> : null}
             {state.kind === 'report' ? <FeedOpmlReport onClose={() => setState({ kind: 'idle' })} onViewIssues={onViewIssues} report={state.report} /> : null}
             {children(actions)}
           </>
         )}
       </div>
     </>
+  );
+}
+
+/** Every imported feed joins the list as it is handled, so reloading the list shows how far the import is. */
+function FeedOpmlProgress({ count, done }: { count: number; done: number }) {
+  const { t } = useLocalization();
+  useEffect(() => {
+    const timer = setInterval(notifyFeedDataChanged, 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const shown = Math.min(count, Math.max(0, done));
+  return (
+    <div className="pb-3">
+      <p className="text-ui-md text-foreground/64" role="status">{t('desktop.feed.opml.importing', { count, done: shown })}</p>
+      <div aria-valuemax={count} aria-valuemin={0} aria-valuenow={shown} className="mt-2 h-1 overflow-hidden rounded-full bg-foreground/[0.08]" role="progressbar">
+        <div className="h-full bg-foreground/50 transition-[width]" style={{ width: `${(shown / count) * 100}%` }} />
+      </div>
+    </div>
   );
 }
 

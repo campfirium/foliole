@@ -139,7 +139,7 @@ export const EN_DESKTOP_FEED_TRANSLATIONS = {
   'desktop.feed.opml.alreadySubscribed': 'Subscribed',
   'desktop.feed.opml.cancel': 'Cancel',
   'desktop.feed.opml.importSelected': 'Import {count}',
-  'desktop.feed.opml.importing': 'Importing {count} feeds…',
+  'desktop.feed.opml.importing': 'Importing feeds: {done} of {count}…',
   'desktop.feed.opml.reportSummary': 'Added {added} subscriptions with {posts} posts. {existing} were already subscribed.',
   'desktop.feed.opml.reportFailed': '{failed} of them could not be fetched yet. They are in the list and will be retried.',
   'desktop.feed.opml.reportView': 'View them',
