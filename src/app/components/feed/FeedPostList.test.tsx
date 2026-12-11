@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { beforeAll, expect, it, vi } from 'vitest';
 
 import type { FeedItemSummary } from '../../../../lib/core/feed/feedStore';
@@ -70,4 +70,16 @@ it('does not announce an empty list before the first read has settled', () => {
   expect(screen.queryByRole('status')).toBeNull();
   rerender(<FeedItemList activeId={null} items={[]} loaded onSelect={vi.fn()} />);
   expect(screen.getByRole('status')).toBeTruthy();
+});
+
+it('hands focus back to the list after a row is clicked, so no stale focus ring stays on that row', () => {
+  const onSelect = vi.fn();
+  renderWithLocalization(
+    <FeedItemList activeId={null} items={[makeItem({ id: 'a' }), makeItem({ id: 'b' })]} onSelect={onSelect} />
+  );
+  const row = screen.getByTestId('feed-post-row-a');
+  row.focus();
+  fireEvent.click(row);
+  expect(onSelect).toHaveBeenCalledWith('a');
+  expect(document.activeElement).toBe(screen.getByTestId('feed-item-list'));
 });

@@ -6,7 +6,7 @@ import type { FeedItemSummary } from '../../../../lib/core/feed/feedStore';
 import { projectMarkdownDisplayText } from '../../../features/nodes/model/nodeListLabelProjection';
 import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
 
-import { FEED_ITEM_LIST_ID } from './feedItemListFocus';
+import { FEED_ITEM_LIST_ID, focusFeedItemList } from './feedItemListFocus';
 import { useRevealActiveRowOnOpen } from './feedViewSession';
 
 function feedGroupLabel(group: Pick<FeedListGroup<never>, 'date' | 'kind'>, locale: string, t: Translate) {
@@ -79,7 +79,11 @@ function FeedPostRow({ active, item, onSelect, showSource }: {
           active ? 'bg-[rgb(var(--role-ink-rgb)/0.08)]' : 'hover:bg-[var(--app-control-bg-hover-color)]'
         }`}
         data-testid={`feed-post-row-${item.id}`}
-        onClick={() => onSelect(item.id)}
+        onClick={() => {
+          onSelect(item.id);
+          // Shortcuts move the active post without moving focus, so a clicked row keeping focus would show a stale ring.
+          focusFeedItemList();
+        }}
         type="button"
       >
         <FeedPostMarker saved={saved} unread={unread} />
