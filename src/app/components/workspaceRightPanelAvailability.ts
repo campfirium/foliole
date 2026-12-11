@@ -52,6 +52,8 @@ export function isWorkspaceRightPanelAvailable(
     return true;
   }
   if (panelId === 'dev') {
+    // Excerpt topics are scheduled like any other topic; only special nodes have no schedule.
+    if (context.kind === 'unsupported-topic') return !context.node.specialKind;
     return context.kind === 'topic' || context.kind === 'other-node';
   }
   if (context.kind === 'unsupported-topic') return panelId !== 'highlights';
