@@ -10,9 +10,10 @@ import { FeedCheckbox } from './FeedCheckbox';
 import { FEED_UNGROUPED_COLLAPSE_KEY, groupFeedSubscriptions } from './FeedSubscriptionColumn';
 import { FEED_TABLE_COLUMNS, FeedSubscriptionRow } from './FeedSubscriptionRow';
 
-function FeedGroupHeader({ allSelected, count, name, onToggle, onToggleSelect, open, selectionActive, someSelected }: {
+export function FeedGroupHeader({ allSelected, count, disabled = false, name, onToggle, onToggleSelect, open, selectionActive, someSelected }: {
   allSelected: boolean;
   count: number;
+  disabled?: boolean;
   name: string;
   onToggle: () => void;
   onToggleSelect: () => void;
@@ -28,6 +29,7 @@ function FeedGroupHeader({ allSelected, count, name, onToggle, onToggleSelect, o
         checked={allSelected}
         className={someSelected || selectionActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'}
         dataTestId={`feed-select-group-${name}`}
+        disabled={disabled}
         indeterminate={someSelected && !allSelected}
         onChange={onToggleSelect}
       />

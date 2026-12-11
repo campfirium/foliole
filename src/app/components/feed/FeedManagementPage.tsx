@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { type ComponentProps, useMemo, useState } from 'react';
 
 import { classifyFeedFailure, isEveryFeedFailing } from '../../../../lib/core/feed/feedFailure';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
@@ -14,7 +14,7 @@ import { groupFeedSubscriptions } from './FeedSubscriptionColumn';
 import { FeedSubscriptionEditDialog } from './FeedSubscriptionEditDialog';
 import { FeedSubscriptionForm } from './FeedSubscriptionForm';
 import { FeedSubscriptionTable } from './FeedSubscriptionTable';
-import { FeedTreeContextMenu, type FeedTreeMenuState } from './FeedTreeContextMenu';
+import { FeedTreeContextMenu, type FeedTreeMenuState, openFeedTreeMenu } from './FeedTreeContextMenu';
 import { useCloudFetchingView, useFeedItemStats } from './useFeedManagementData';
 import { useFeedRemoteSources, useFeedSubscriptions } from './useFeedViewModel';
 
@@ -40,43 +40,6 @@ function useManagementActions() {
   return { refreshAll, refreshing };
 }
 
-function FeedManagementToolbar({ actions, failingCount, onChangeOnlyFailing, onClose, onlyFailing, onOpenSettings, onQuery, onReadyImport, query, subscriptions }: {
-  actions: ReturnType<typeof useManagementActions>;
-  failingCount: number;
-  onChangeOnlyFailing: (onlyFailing: boolean) => void;
-  onClose: () => void;
-  onlyFailing: boolean;
-  onOpenSettings?: (() => void) | undefined;
-  onQuery: (query: string) => void;
-  onReadyImport: (trigger: () => void) => void;
-  query: string;
-  subscriptions: FeedSubscription[];
-}) {
-  return (
-    <FeedOpmlSection
-      renderToolbar={(opml) => {
-        onReadyImport(opml.triggerImport);
-        return (
-          <FeedManagementHeader
-            count={subscriptions.length}
-            failingCount={failingCount}
-            onChangeOnlyFailing={onChangeOnlyFailing}
-            onClose={onClose}
-            onOpenSettings={onOpenSettings}
-            onlyFailing={onlyFailing}
-            onQuery={onQuery}
-            onRefreshAll={() => void actions.refreshAll()}
-            opml={opml}
-            query={query}
-            refreshing={actions.refreshing}
-          />
-        );
-      }}
-      subscriptions={subscriptions}
-    />
-  );
-}
-
 function useFeedSelection(subscriptions: FeedSubscription[]) {
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
   const validSelected = useMemo(() => {
@@ -95,13 +58,46 @@ function useFeedSelection(subscriptions: FeedSubscription[]) {
   return { clear: () => setSelectedIds(new Set()), selectedIds: validSelected, toggleIds };
 }
 
+function FeedManagementBody({ cloudFetchingView, everyFeedFailing, now, onEdit, onImportOpml, onOpenMenu, selection, subscriptions, visible, visibleSelectedIds }: {
+  cloudFetchingView: ReturnType<typeof useCloudFetchingView>;
+  everyFeedFailing: boolean;
+  now: number;
+  onEdit: (subscription: FeedSubscription) => void;
+  onImportOpml: () => void;
+  onOpenMenu: ComponentProps<typeof FeedSubscriptionTable>['onOpenMenu'];
+  selection: ReturnType<typeof useFeedSelection>;
+  subscriptions: FeedSubscription[];
+  visible: FeedSubscription[];
+  visibleSelectedIds: string[];
+}) {
+  const remoteSources = useFeedRemoteSources();
+  const stats = useFeedItemStats();
+  return (
+    <>
+      <FeedSubscriptionForm />
+      <FeedGapAdvice bufferEnabled={cloudFetchingView?.enabled === true} subscriptions={subscriptions} />
+      <FeedBatchActionBar onClear={selection.clear} selectedIds={visibleSelectedIds} />
+      <FeedSubscriptionTable
+        cloudFetchingView={cloudFetchingView}
+        everyFeedFailing={everyFeedFailing}
+        now={now}
+        onEdit={onEdit}
+        onOpenMenu={onOpenMenu}
+        onToggleSelectIds={selection.toggleIds}
+        selectedIds={selection.selectedIds}
+        stats={stats}
+        subscriptions={visible}
+        total={subscriptions.length}
+      />
+      <FeedRemoteSourcesSection onImportOpml={onImportOpml} sources={remoteSources} />
+    </>
+  );
+}
+
 /** The subscription management page, shown in the document column: a narrow, compact list with row hover actions and an edit dialog. */
 export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () => void; onOpenSettings?: (() => void) | undefined }) {
   const subscriptions = useFeedSubscriptions();
-  const remoteSources = useFeedRemoteSources();
-  const triggerOpmlImportRef = useRef<(() => void) | null>(null);
   const cloudFetchingView = useCloudFetchingView();
-  const stats = useFeedItemStats();
   const actions = useManagementActions();
   const selection = useFeedSelection(subscriptions);
   const [menu, setMenu] = useState<FeedTreeMenuState | null>(null);
@@ -118,39 +114,40 @@ export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () =>
   const editingFailure = editing ? classifyFeedFailure(editing, { everyFeedFailing, now }) : null;
   return (
     <div className="app-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto" data-testid="feed-management">
-      <FeedManagementToolbar
-        actions={actions}
-        failingCount={failingIds.size}
-        onChangeOnlyFailing={setOnlyFailing}
-        onClose={onClose}
-        onlyFailing={onlyFailing}
-        onOpenSettings={onOpenSettings}
-        onQuery={setQuery}
-        onReadyImport={(trigger) => { triggerOpmlImportRef.current = trigger; }}
+      <FeedOpmlSection
         query={query}
+        renderToolbar={(opml) => (
+          <FeedManagementHeader
+            count={subscriptions.length}
+            failingCount={failingIds.size}
+            onChangeOnlyFailing={setOnlyFailing}
+            onClose={onClose}
+            onOpenSettings={onOpenSettings}
+            onlyFailing={onlyFailing}
+            onQuery={setQuery}
+            onRefreshAll={() => void actions.refreshAll()}
+            opml={opml}
+            query={query}
+            refreshing={actions.refreshing}
+          />
+        )}
         subscriptions={subscriptions}
-      />
-      <div className="mx-auto w-full max-w-[820px] px-4 pb-8 pt-3 sm:px-6" data-testid="feed-management-body">
-        <FeedSubscriptionForm />
-        <FeedGapAdvice bufferEnabled={cloudFetchingView?.enabled === true} subscriptions={subscriptions} />
-        <FeedBatchActionBar onClear={selection.clear} selectedIds={visibleSelectedIds} />
-        <FeedSubscriptionTable
-          cloudFetchingView={cloudFetchingView}
-          everyFeedFailing={everyFeedFailing}
-          now={now}
-          onEdit={setEditing}
-          onOpenMenu={(event, target) => {
-            event.preventDefault();
-            setMenu({ kind: 'source', left: event.clientX, subscription: target, top: event.clientY });
-          }}
-          onToggleSelectIds={selection.toggleIds}
-          selectedIds={selection.selectedIds}
-          stats={stats}
-          subscriptions={visible}
-          total={subscriptions.length}
-        />
-        <FeedRemoteSourcesSection onImportOpml={() => triggerOpmlImportRef.current?.()} sources={remoteSources} />
-      </div>
+      >
+        {(opml) => (
+          <FeedManagementBody
+            cloudFetchingView={cloudFetchingView}
+            everyFeedFailing={everyFeedFailing}
+            now={now}
+            onEdit={setEditing}
+            onImportOpml={opml.triggerImport}
+            onOpenMenu={(event, target) => openFeedTreeMenu(event, { kind: 'source', subscription: target }, setMenu)}
+            selection={selection}
+            subscriptions={subscriptions}
+            visible={visible}
+            visibleSelectedIds={visibleSelectedIds}
+          />
+        )}
+      </FeedOpmlSection>
       <FeedTreeContextMenu menu={menu} onClose={() => setMenu(null)} onEdit={setEditing} />
       <FeedSubscriptionEditDialog cloudFetchingView={cloudFetchingView} failure={editingFailure} groupNames={groupNames} onClose={() => setEditing(null)} subscription={editing} />
     </div>

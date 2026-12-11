@@ -10,6 +10,7 @@ import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
 import { errorMessage } from './feedArticleActions';
 import { initialOpmlSelection, type OpmlImportRow, planOpmlImport } from './feedManagementModel';
+import { FeedOpmlPreview } from './FeedOpmlPreview';
 import { notifyFeedDataChanged } from './feedViewStore';
 
 export interface FeedOpmlActions {
@@ -66,8 +67,13 @@ function useOpmlImport(subscriptions: FeedSubscription[]) {
   return { exportFile, readFile, runImport, setState, state };
 }
 
-/** OPML import (preview, choose, import five at a time, report failures) and export; hands trigger callbacks to the management page header. */
-export function FeedOpmlSection({ renderToolbar, subscriptions }: {
+/**
+ * OPML import (choose in the management table, confirm, import five at a time, report failures) and export.
+ * The header and the page body both get the trigger callbacks; the preview takes the body's place.
+ */
+export function FeedOpmlSection({ children, query, renderToolbar, subscriptions }: {
+  children: (actions: FeedOpmlActions) => ReactNode;
+  query: string;
   renderToolbar: (actions: FeedOpmlActions) => ReactNode;
   subscriptions: FeedSubscription[];
 }) {
@@ -80,91 +86,45 @@ export function FeedOpmlSection({ renderToolbar, subscriptions }: {
     triggerImport: () => fileRef.current?.click()
   };
   return (
-    <div data-testid="feed-opml-toolbar">
-      {renderToolbar(actions)}
-      <input
-        accept=".opml,.xml,text/x-opml,text/xml,application/xml"
-        aria-label={t('desktop.feed.opml.import')}
-        className="hidden"
-        data-testid="feed-opml-file"
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          event.target.value = '';
-          if (file) void readFile(file);
-        }}
-        ref={fileRef}
-        type="file"
-      />
-      {state.kind !== 'idle' ? (
-        <div className="mx-auto w-full max-w-[820px] px-4 pt-3 sm:px-6">
-          {state.kind === 'preview' ? (
-            <FeedOpmlPreview
-              fileName={state.fileName}
-              onCancel={() => setState({ kind: 'idle' })}
-              onChange={(selected) => setState({ ...state, selected })}
-              onImport={() => void runImport(state.rows, state.selected)}
-              rows={state.rows}
-              selected={state.selected}
-            />
-          ) : null}
-          {state.kind === 'importing' ? (
-            <p className="pb-3 text-ui-md text-foreground/64" role="status">{t('desktop.feed.opml.importing', { count: state.count })}</p>
-          ) : null}
-          {state.kind === 'report' ? <FeedOpmlReport onDone={() => setState({ kind: 'idle' })} report={state.report} /> : null}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function FeedOpmlPreview({ fileName, onCancel, onChange, onImport, rows, selected }: {
-  fileName: string;
-  onCancel: () => void;
-  onChange: (selected: Set<string>) => void;
-  onImport: () => void;
-  rows: OpmlImportRow[];
-  selected: Set<string>;
-}) {
-  const { t } = useLocalization();
-  const selectable = rows.filter((row) => !row.existing);
-  const toggle = (feedUrl: string) => {
-    const next = new Set(selected);
-    if (next.has(feedUrl)) next.delete(feedUrl);
-    else next.add(feedUrl);
-    onChange(next);
-  };
-  return (
-    <div className="pb-3" data-testid="feed-opml-preview">
-      <div className="flex items-center gap-2 pb-2 text-ui-md text-foreground/64">
-        <span className="min-w-0 flex-1 truncate">{t('desktop.feed.opml.previewTitle', { count: rows.length, name: fileName })}</span>
-        <AppButton onClick={() => onChange(new Set(selectable.map((row) => row.entry.feedUrl)))} size="sm" variant="ghost">{t('desktop.feed.opml.selectAll')}</AppButton>
-        <AppButton onClick={() => onChange(new Set())} size="sm" variant="ghost">{t('desktop.feed.opml.selectNone')}</AppButton>
+    <>
+      <div data-testid="feed-opml-toolbar">
+        {renderToolbar(actions)}
+        <input
+          accept=".opml,.xml,text/x-opml,text/xml,application/xml"
+          aria-label={t('desktop.feed.opml.import')}
+          className="hidden"
+          data-testid="feed-opml-file"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (file) void readFile(file);
+          }}
+          ref={fileRef}
+          type="file"
+        />
       </div>
-      <ul className="max-h-[320px] overflow-y-auto rounded-md border border-foreground/[0.08]">
-        {rows.map((row) => (
-          <li className="border-t border-foreground/[0.06] first:border-t-0" key={row.entry.feedUrl}>
-            <label className="flex items-center gap-3 px-3 py-2 text-ui-md">
-              <input
-                checked={!row.existing && selected.has(row.entry.feedUrl)}
-                disabled={row.existing}
-                onChange={() => toggle(row.entry.feedUrl)}
-                type="checkbox"
-              />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate">{row.entry.title}</span>
-                <span className="block truncate text-ui-xs text-foreground/50">{row.entry.feedUrl}</span>
-              </span>
-              {row.entry.groupName ? <span className="shrink-0 text-ui-xs text-foreground/50">{row.entry.groupName}</span> : null}
-              {row.existing ? <span className="shrink-0 text-ui-xs text-foreground/50">{t('desktop.feed.opml.alreadySubscribed')}</span> : null}
-            </label>
-          </li>
-        ))}
-      </ul>
-      <div className="flex justify-end gap-2 pt-3">
-        <AppButton onClick={onCancel} variant="ghost">{t('desktop.feed.opml.cancel')}</AppButton>
-        <AppButton disabled={selected.size === 0} onClick={onImport} variant="emphasis">{t('desktop.feed.opml.importSelected', { count: selected.size })}</AppButton>
+      <div className="mx-auto w-full max-w-[820px] px-4 pb-8 pt-3 sm:px-6" data-testid="feed-management-body">
+        {state.kind === 'preview' ? (
+          <FeedOpmlPreview
+            fileName={state.fileName}
+            onCancel={() => setState({ kind: 'idle' })}
+            onChange={(selected) => setState({ ...state, selected })}
+            onImport={() => void runImport(state.rows, state.selected)}
+            query={query}
+            rows={state.rows}
+            selected={state.selected}
+          />
+        ) : (
+          <>
+            {state.kind === 'importing' ? (
+              <p className="pb-3 text-ui-md text-foreground/64" role="status">{t('desktop.feed.opml.importing', { count: state.count })}</p>
+            ) : null}
+            {state.kind === 'report' ? <FeedOpmlReport onDone={() => setState({ kind: 'idle' })} report={state.report} /> : null}
+            {children(actions)}
+          </>
+        )}
       </div>
-    </div>
+    </>
   );
 }
 

@@ -228,3 +228,24 @@ it('groups remote subscriptions by fetcher with one whole-computer takeover butt
   fireEvent.click(confirmButtons[confirmButtons.length - 1]!);
   await waitFor(() => expect(repository.requestHandoffAll).toHaveBeenCalledWith('dev-studio'));
 });
+
+it('previews an OPML file as the management table and subscribes only after confirmation, leaving out unchecked feeds', async () => {
+  const importSubscriptions = vi.fn(async () => ({ added: 1, existing: 0, failed: [], inserted: 3 }));
+  Object.assign(repository, { importSubscriptions });
+  renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
+  await screen.findByText('Alpha');
+  const opml = `<opml version="2.0"><body><outline text="News">
+    <outline text="One" xmlUrl="https://one.example/feed"/><outline text="Two" xmlUrl="https://two.example/feed"/>
+    <outline text="Alpha" xmlUrl="https://a.example/feed"/></outline></body></opml>`;
+  const file = new File([opml], 'feeds.opml');
+  Object.assign(file, { text: async () => opml });
+  fireEvent.change(screen.getByTestId('feed-opml-file'), { target: { files: [file] } });
+  await screen.findByTestId('feed-opml-preview');
+  expect(ROW('a')).toBeNull();
+  expect(screen.getByTestId('feed-select-group-News')).toBeTruthy();
+  expect(importSubscriptions).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText('Two'));
+  fireEvent.click(screen.getByRole('button', { name: 'Import 1' }));
+  await screen.findByTestId('feed-opml-report');
+  expect(importSubscriptions).toHaveBeenCalledWith([expect.objectContaining({ feedUrl: 'https://one.example/feed', groupName: 'News' })]);
+});

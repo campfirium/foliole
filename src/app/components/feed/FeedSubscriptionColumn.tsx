@@ -23,15 +23,15 @@ type FeedViewModel = ReturnType<typeof useFeedViewModel>;
 /** Collapse key for the ungrouped subscriptions section; cannot collide with user OPML group names. */
 export const FEED_UNGROUPED_COLLAPSE_KEY = '__feed_ungrouped__';
 
-export interface FeedSubscriptionGroup {
+export interface FeedSubscriptionGroup<T = FeedSubscription> {
   name: string;
-  subscriptions: FeedSubscription[];
+  subscriptions: T[];
 }
 
 /** Each group in name order, and apart from them the subscriptions in no group. */
-export function groupFeedSubscriptions(subscriptions: FeedSubscription[]) {
-  const ungrouped: FeedSubscription[] = [];
-  const groups = new Map<string, FeedSubscription[]>();
+export function groupFeedSubscriptions<T extends { groupName: string | null }>(subscriptions: T[]) {
+  const ungrouped: T[] = [];
+  const groups = new Map<string, T[]>();
   for (const subscription of subscriptions) {
     if (!subscription.groupName) {
       ungrouped.push(subscription);
@@ -41,7 +41,7 @@ export function groupFeedSubscriptions(subscriptions: FeedSubscription[]) {
   }
   const named = [...groups.entries()]
     .sort(([left], [right]) => left.localeCompare(right))
-    .map(([name, members]): FeedSubscriptionGroup => ({ name, subscriptions: members }));
+    .map(([name, members]): FeedSubscriptionGroup<T> => ({ name, subscriptions: members }));
   return { groups: named, ungrouped };
 }
 

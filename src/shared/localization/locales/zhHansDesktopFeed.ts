@@ -138,8 +138,6 @@ export const ZH_HANS_DESKTOP_FEED_TRANSLATIONS: Partial<Record<TranslationKey, s
   'desktop.feed.opml.exported': '已导出 {count} 个订阅。',
   'desktop.feed.opml.noFeeds': '这个文件里没有订阅。',
   'desktop.feed.opml.previewTitle': '{name} 中有 {count} 个订阅',
-  'desktop.feed.opml.selectAll': '全选',
-  'desktop.feed.opml.selectNone': '全不选',
   'desktop.feed.opml.alreadySubscribed': '已订阅',
   'desktop.feed.opml.cancel': '取消',
   'desktop.feed.opml.importSelected': '导入 {count} 个',

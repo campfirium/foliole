@@ -16,7 +16,7 @@ type FeedTreeMenuTarget =
   | { kind: 'group'; name: string; subscriptions: readonly FeedSubscription[] }
   | { kind: 'source'; subscription: FeedSubscription };
 
-export function openFeedTreeMenu(event: ReactMouseEvent<HTMLButtonElement>, target: FeedTreeMenuTarget, setMenu: (menu: FeedTreeMenuState) => void) {
+export function openFeedTreeMenu(event: ReactMouseEvent<HTMLElement>, target: FeedTreeMenuTarget, setMenu: (menu: FeedTreeMenuState) => void) {
   event.preventDefault();
   setMenu({ ...target, left: event.clientX, top: event.clientY } as FeedTreeMenuState);
 }

@@ -136,8 +136,6 @@ export const EN_DESKTOP_FEED_TRANSLATIONS = {
   'desktop.feed.opml.exported': 'Exported {count} subscriptions.',
   'desktop.feed.opml.noFeeds': 'This file has no feed subscriptions.',
   'desktop.feed.opml.previewTitle': '{count} feeds in {name}',
-  'desktop.feed.opml.selectAll': 'Select all',
-  'desktop.feed.opml.selectNone': 'Select none',
   'desktop.feed.opml.alreadySubscribed': 'Subscribed',
   'desktop.feed.opml.cancel': 'Cancel',
   'desktop.feed.opml.importSelected': 'Import {count}',
