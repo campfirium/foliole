@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import { createReleaseIntent, resolveReleasePlatformIdentity } from './release-platform-contract.mjs';
 import { createReleaseDownloadTable, assertReleaseDownloadTable } from './release-download-table.mjs';
 import { readReleaseDownloadPreview, previewReleaseDownloads } from './release-download-preview.mjs';
-import { publishRelease } from './release-publish.mjs';
+import { startHostedPublication } from './release-publish.mjs';
 
 const registry = JSON.parse(fs.readFileSync('.github/release-platforms.json'));
 const sha = 'a'.repeat(40);
@@ -134,23 +134,22 @@ it('runs the actual preview entry with persisted inputs and preserves the approv
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
-it('publishes Windows-only without mobile credentials only after every carried platform is present in the body', async () => {
-  const f = fixture(); const root = persistFixture(f); const calls = []; let published = false;
+it('hands Windows-only off to hosted publication only after every carried platform is present in the body', async () => {
+  const f = fixture(); const root = persistFixture(f); const calls = []; let dispatched = false;
   let body = '### Fixed\n\nWindows fix.\n\n### Download\n\n| Windows |\n| --- |\n| Missing other platforms |';
   const run = (command, args) => {
     calls.push([command, ...args]);
     if (command === 'git') return args[0] === 'branch' ? 'release' : sha;
     if (args[0] === 'api') return JSON.stringify(f.publishedReleases['0.7.17']);
-    if (args.includes('--draft=false')) { published = true; return ''; }
-    if (!published) return JSON.stringify({ isDraft: true, tagName: 'v0.7.18', targetCommitish: sha, assets: f.candidate.assets, body });
-    return JSON.stringify({ isDraft: false, tagName: 'v0.7.18' });
+    if (args[0] === 'workflow') { dispatched = true; return ''; }
+    return JSON.stringify({ isDraft: true, tagName: 'v0.7.18', targetCommitish: sha, assets: f.candidate.assets, body });
   };
   try {
-    await expect(publishRelease({ cwd: root, run })).rejects.toThrow(/every active platform/u);
-    expect(published).toBe(false);
+    await expect(startHostedPublication({ cwd: root, run })).rejects.toThrow(/every active platform/u);
+    expect(dispatched).toBe(false);
     body = `### Fixed\n\nWindows fix.\n\n${createReleaseDownloadTable(f).table}`;
-    expect(await publishRelease({ cwd: root, run })).toEqual({ expectedLatest: 'v0.7.18', tag: 'v0.7.18' });
-    expect(published).toBe(true);
+    expect(await startHostedPublication({ cwd: root, run })).toEqual({ sha, tag: 'v0.7.18' });
+    expect(dispatched).toBe(true);
     expect(calls.filter(call => call[1] === 'api').every(call => call[2].endsWith('/v0.7.17'))).toBe(true);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

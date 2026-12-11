@@ -8,17 +8,23 @@ import path from 'node:path';
 import { resolveReleasePlatformIdentity } from './release-platform-contract.mjs';
 import { assertT7Publication } from './release-publication-contract.mjs';
 import { assertQualityCommandAllowed } from './quality/quality-command-contracts.mjs';
-import { assertIosReleaseAvailable } from './ios/testflight-publication.mjs';
 import { readReleaseDownloadPreview } from './release-download-preview.mjs';
 import { assertReleaseDownloadTable } from './release-download-table.mjs';
+
+const REPOSITORY = 'campfirium/foliole';
+export const HOSTED_PUBLISH_WORKFLOW = 'release-publish.yml';
 
 function json(command, args, cwd, run) {
   return JSON.parse(run(command, args, { cwd, encoding: 'utf8' }));
 }
 
-export async function publishRelease({ cwd = process.cwd(), run = execFileSync } = {}) {
-  const branch = run('git', ['branch', '--show-current'], { cwd, encoding: 'utf8' }).trim();
-  if (branch !== 'release') throw new Error('public transition requires the exact release branch.');
+// Verifies the approved unpublished Draft against the checked-out T7 candidate. Locally the checkout must be the
+// release branch; the hosted workflow checks out the Draft's target commit instead.
+export async function readPublishableDraft({ cwd = process.cwd(), run = execFileSync, requireReleaseBranch = true } = {}) {
+  if (requireReleaseBranch) {
+    const branch = run('git', ['branch', '--show-current'], { cwd, encoding: 'utf8' }).trim();
+    if (branch !== 'release') throw new Error('public transition requires the exact release branch.');
+  }
   const sha = run('git', ['rev-parse', 'HEAD'], { cwd, encoding: 'utf8' }).trim();
   const [packageJson, registry, intent, manifest] = await Promise.all([
     readFile(path.join(cwd, 'package.json'), 'utf8').then(JSON.parse),
@@ -32,33 +38,27 @@ export async function publishRelease({ cwd = process.cwd(), run = execFileSync }
   const publication = assertT7Publication(identity, manifest);
   const tag = `v${identity.intent.version}`;
   const candidate = json('gh', [
-    'release', 'view', tag, '-R', 'campfirium/foliole',
+    'release', 'view', tag, '-R', REPOSITORY,
     '--json', 'assets,body,isDraft,tagName,targetCommitish,url'
   ], cwd, run);
   if (candidate.tagName !== tag || candidate.isDraft !== true) {
-    throw new Error('public transition requires the confirmed unpublished Draft.');
+    throw new Error('public transition requires the approved unpublished Draft.');
   }
   const downloads = await readReleaseDownloadPreview({ cwd, run, identity, manifest, candidate: {
     draft: candidate.isDraft, tag_name: candidate.tagName, target_commitish: candidate.targetCommitish,
     assets: candidate.assets
   } });
   assertReleaseDownloadTable(candidate.body, downloads);
-  await assertIosReleaseAvailable({ identity, cwd, tag, run });
+  return { candidate, identity, publication, sha, tag };
+}
+
+// Hands the verified Draft to the hosted workflow, which waits for store review and publishes.
+export async function startHostedPublication({ cwd = process.cwd(), run = execFileSync } = {}) {
+  const { tag, sha } = await readPublishableDraft({ cwd, run });
   run('gh', [
-    'release', 'edit', tag, '-R', 'campfirium/foliole', '--draft=false',
-    `--latest=${publication.makeLatest}`
+    'workflow', 'run', HOSTED_PUBLISH_WORKFLOW, '-R', REPOSITORY, '--ref', 'release', '-f', `tag=${tag}`
   ], { cwd, encoding: 'utf8' });
-  const published = json('gh', [
-    'release', 'view', tag, '-R', 'campfirium/foliole', '--json', 'isDraft,tagName'
-  ], cwd, run);
-  const latest = json('gh', [
-    'release', 'view', '-R', 'campfirium/foliole', '--json', 'tagName'
-  ], cwd, run);
-  const expectedLatest = tag;
-  if (published.isDraft || published.tagName !== tag || latest.tagName !== expectedLatest) {
-    throw new Error(`published Release must preserve repository latest at ${expectedLatest}.`);
-  }
-  return { expectedLatest, tag };
+  return { sha, tag };
 }
 
 async function main() {
@@ -66,8 +66,9 @@ async function main() {
     owner: process.env.FOLIOLE_RELEASE_OWNER,
     state: process.env.FOLIOLE_RELEASE_STATE
   });
-  const result = await publishRelease();
-  console.log(`[release-publish] status: PUBLISHED tag=${result.tag} latest=${result.expectedLatest}`);
+  const result = await startHostedPublication();
+  console.log(`[release-publish] status: HANDED-OFF tag=${result.tag} workflow=${HOSTED_PUBLISH_WORKFLOW}`);
+  console.log(`[release-publish] find the run: gh run list -R ${REPOSITORY} --workflow ${HOSTED_PUBLISH_WORKFLOW} --branch release -L 1`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) {

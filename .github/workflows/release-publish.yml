@@ -1,0 +1,87 @@
+name: Release Publish
+
+run-name: Release publish ${{ inputs.tag }}
+
+# Started by the release task once T7 passed and the approved body is on the Draft. Waits for TestFlight and Play
+# review, then publishes: at once when every selected store approved, or once six hours passed since the later
+# review submission while a store is still reviewing. A rejected or unavailable build keeps the Draft unpublished.
+# Two waiting jobs keep the six-hour window inside the hosted runner's per-job limit; one run is the whole wait.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Exact unpublished Draft tag (v<version>)
+        required: true
+        type: string
+
+permissions: { contents: read }
+
+concurrency:
+  group: release-publish-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  wait-and-publish:
+    name: Wait for store review and publish
+    if: github.ref == 'refs/heads/release' && github.repository == 'campfirium/foliole'
+    runs-on: ubuntu-latest
+    timeout-minutes: 215
+    permissions: { contents: write, deployments: read }
+    outputs:
+      state: ${{ steps.publish.outputs.state }}
+    steps:
+      - name: Resolve the Draft's T7 candidate
+        id: draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          sha="$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json targetCommitish --jq .targetCommitish)"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with: { ref: '${{ steps.draft.outputs.sha }}', persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 26.13.0 }
+      - name: Wait for store review and publish
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          IOS_APP_STORE_API_ISSUER: ${{ secrets.IOS_APP_STORE_API_ISSUER }}
+          IOS_APP_STORE_API_KEY_ID: ${{ secrets.IOS_APP_STORE_API_KEY_ID }}
+          IOS_APP_STORE_API_KEY_BASE64: ${{ secrets.IOS_APP_STORE_API_KEY_BASE64 }}
+        run: mkdir -p .tmp && node scripts/release-hosted-publish.mjs --tag "$TAG" --budget-minutes 200
+
+  continue-waiting:
+    name: Keep waiting for store review and publish
+    needs: wait-and-publish
+    if: needs.wait-and-publish.outputs.state == 'pending'
+    runs-on: ubuntu-latest
+    timeout-minutes: 215
+    permissions: { contents: write, deployments: read }
+    steps:
+      - name: Resolve the Draft's T7 candidate
+        id: draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          sha="$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json targetCommitish --jq .targetCommitish)"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with: { ref: '${{ steps.draft.outputs.sha }}', persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 26.13.0 }
+      - name: Wait for store review and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          IOS_APP_STORE_API_ISSUER: ${{ secrets.IOS_APP_STORE_API_ISSUER }}
+          IOS_APP_STORE_API_KEY_ID: ${{ secrets.IOS_APP_STORE_API_KEY_ID }}
+          IOS_APP_STORE_API_KEY_BASE64: ${{ secrets.IOS_APP_STORE_API_KEY_BASE64 }}
+        run: mkdir -p .tmp && node scripts/release-hosted-publish.mjs --tag "$TAG" --budget-minutes 200 --final

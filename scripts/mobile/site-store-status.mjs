@@ -42,7 +42,7 @@ export function testflightStatus(result, group, candidate) {
     attrs.publicLink === IOS_INVITATION ? 'available' : 'unavailable';
 }
 
-async function queryApple(candidate) {
+export async function queryApple(candidate) {
   if (!/^[0-9a-f-]+$/u.test(candidate.buildId)) throw new Error('Invalid Apple build identity.');
   const token = await appleReadToken();
   const get = async route => {

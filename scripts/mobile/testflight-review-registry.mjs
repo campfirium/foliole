@@ -9,7 +9,7 @@ function registeredReceipt(row) {
       row.sha !== row.payload?.sourceSha) {
     throw new Error('Untrusted TestFlight review registration');
   }
-  return verifyTestflightReceipt(row.payload, { sha: row.sha });
+  return { ...verifyTestflightReceipt(row.payload, { sha: row.sha }), registeredAt: row.created_at };
 }
 
 async function listRegistrations(api, filter = '') {
@@ -39,6 +39,13 @@ function compareNumericVersions(left, right) {
   const parts = left.split('.');
   const other = right.split('.');
   return parts.reduce((order, part, index) => order || Number(part) - Number(other[index]), 0);
+}
+
+// The registration is written right after the external review submission, so its server time is the submission time.
+export async function findTestflightRegistration(api, sourceSha, version) {
+  const matches = (await listRegistrations(api, `&sha=${sourceSha}`)).filter(receipt => receipt.version === version);
+  if (matches.length !== 1) throw new Error(`Expected one TestFlight review registration for ${version}; found ${matches.length}`);
+  return matches[0];
 }
 
 export async function listTestflightReviews(api, historicalCandidate) {

@@ -123,6 +123,7 @@ export const HOSTED_RUNNERS = [
   ['runner:release-target-contract', 'same-run release ref, version, and commit identity validation'],
   ['runner:release-draft-assets', 'same-run scoped release asset assembly and verification'],
   ['runner:desktop-update-release-gate', 'same-run desktop updater identity, metadata, and compatibility validation'],
+  ['runner:release-hosted-publish', 'hosted store-review wait and public transition of the approved Draft'],
   ['runner:release-manifest-pages', 'published-release-guarded Pages manifest preparation'],
   ['runner:aggregate-package-check', 'registered non-quality aggregate npm check']
 ];
@@ -138,6 +139,6 @@ export const RELEASE_CONTROLS = [
   ['release-control:published-body', 'user-confirmed-published-release-body-correction'],
   ['release-control:abandon-draft', 'explicitly-abandoned-unpublished-draft'],
   ['release-control:abandon-ref', 'explicitly-abandoned-release-ref'],
-  ['release-control:publish', 'user-confirmed-unpublished-draft'],
+  ['release-control:publish', 'approved-unpublished-draft'],
   ['release-control:latest', 'user-confirmed-published-release-latest']
 ];

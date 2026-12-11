@@ -89,6 +89,7 @@ describe('quality command registry', () => {
       ['runner:release-target-contract', new URL('../release-target-contract.mjs', import.meta.url)],
       ['runner:release-draft-assets', new URL('../release-assembly-assets.mjs', import.meta.url)],
       ['runner:desktop-update-release-gate', new URL('../desktop-update-release-policy.mjs', import.meta.url)],
+      ['runner:release-hosted-publish', new URL('../release-hosted-publish.mjs', import.meta.url)],
       ['runner:release-manifest-pages', new URL('../prepare-release-manifest-site.mjs', import.meta.url)]
     ]);
     for (const [runner, sourceUrl] of runnerSources) {
@@ -108,7 +109,7 @@ describe('quality command registry', () => {
       ['release-control:published-body', 'user-confirmed-published-release-body-correction'],
       ['release-control:abandon-draft', 'explicitly-abandoned-unpublished-draft'],
       ['release-control:abandon-ref', 'explicitly-abandoned-release-ref'],
-      ['release-control:publish', 'user-confirmed-unpublished-draft'],
+      ['release-control:publish', 'approved-unpublished-draft'],
       ['release-control:latest', 'user-confirmed-published-release-latest']
     ]);
     for (const [name, state] of expectedStates) {
