@@ -1,4 +1,3 @@
-import { Info } from 'lucide-react';
 import { useState } from 'react';
 
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
@@ -6,7 +5,7 @@ import { AppButton } from '../../../shared/ui';
 import { FeedSourceAvatar } from '../../../shared/ui/feed/FeedSourceAvatar';
 
 import { FeedCheckbox } from './FeedCheckbox';
-import type { OpmlImportRow } from './feedManagementModel';
+import { formatFeedShortAddress, type OpmlImportRow } from './feedManagementModel';
 import { FEED_UNGROUPED_COLLAPSE_KEY, groupFeedSubscriptions } from './FeedSubscriptionColumn';
 import { FeedGroupHeader } from './FeedSubscriptionTable';
 
@@ -27,9 +26,7 @@ function FeedOpmlRow({ checked, onToggle, row }: { checked: boolean; onToggle: (
           <FeedSourceAvatar feedUrl={feedUrl} iconData={null} title={title} />
         </span>
         <span className={`min-w-0 truncate ${row.existing ? 'text-foreground/50' : ''}`}>{title}</span>
-        <span aria-label={feedUrl} className="shrink-0 text-foreground/30 hover:text-foreground/70" role="img" title={feedUrl}>
-          <Info aria-hidden="true" size={14} strokeWidth={1.8} />
-        </span>
+        <span className="shrink-0 text-ui-sm text-foreground/45" title={feedUrl}>{formatFeedShortAddress(feedUrl)}</span>
         {row.existing ? <span className="ml-auto shrink-0 text-ui-sm text-foreground/50">{t('desktop.feed.opml.alreadySubscribed')}</span> : null}
       </button>
     </div>

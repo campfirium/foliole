@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { FeedSubscription } from '../../../../lib/core/feed/feedSubscriptions';
 
-import { feedGapDays, formatFeedInterval, formatFeedLastPost, formatFeedShortInterval, initialOpmlSelection, planOpmlImport } from './feedManagementModel';
+import { feedGapDays, formatFeedInterval, formatFeedLastPost, formatFeedShortInterval, initialOpmlSelection, planOpmlImport, formatFeedShortAddress } from './feedManagementModel';
 import { groupFeedSubscriptions } from './FeedSubscriptionColumn';
 
 function subscription(id: string, groupName: string | null): FeedSubscription {
@@ -56,4 +56,15 @@ describe('feed subscription management model', () => {
     expect(feedGapDays({ ...gap, gapFrom: '2026-12-01T00:00:00.000Z', gapTo: '2026-12-01T02:00:00.000Z' })).toBe(1);
     expect(feedGapDays({ ...gap, gapFrom: null, gapTo: '2026-12-04T00:00:00.000Z' })).toBeNull();
   });
+});
+
+it('shortens a feed address to its main domain and marks a hidden path', () => {
+  expect([
+    'https://www.solidot.org/index.rss',
+    'https://feed.iplaysoft.com/',
+    'http://feeds2.feedburner.com/programthink',
+    'https://blog.example.com.cn/atom.xml',
+    'https://someone.github.io/feed.xml',
+    'http://127.0.0.1:8080/feed'
+  ].map(formatFeedShortAddress)).toEqual(['solidot.org/…', 'iplaysoft.com', 'feedburner.com/…', 'example.com.cn/…', 'someone.github.io/…', '127.0.0.1/…']);
 });

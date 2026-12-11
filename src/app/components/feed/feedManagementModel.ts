@@ -15,6 +15,22 @@ export function planOpmlImport(entries: OpmlFeedEntry[], subscriptions: FeedSubs
   return entries.map((entry): OpmlImportRow => ({ entry, existing: subscribed.has(entry.feedUrl) }));
 }
 
+// Blog hosts where the label in front of the domain is the site's own name.
+const SHARED_FEED_HOSTS = new Set(['blogspot.com', 'github.io', 'substack.com', 'wordpress.com']);
+
+/** A feed address cut down to its main domain, with an ellipsis when a path follows: "iplaysoft.com", "solidot.org/…". */
+export function formatFeedShortAddress(feedUrl: string) {
+  if (!URL.canParse(feedUrl)) return feedUrl;
+  const { hostname, pathname, search } = new URL(feedUrl);
+  const labels = hostname.split('.');
+  const lastTwo = labels.slice(-2).join('.');
+  // "example.com.cn" keeps three labels; an IP address is left whole.
+  const countrySuffix = /^(ac|co|com|edu|gov|net|org)\.[a-z]{2}$/.test(lastTwo);
+  const keep = /^[\d.]+$/.test(hostname) ? labels.length : countrySuffix || SHARED_FEED_HOSTS.has(lastTwo) ? 3 : 2;
+  const domain = labels.slice(-keep).join('.').replace(/^www\./, '');
+  return pathname === '/' && !search ? domain : `${domain}/…`;
+}
+
 export function initialOpmlSelection(rows: OpmlImportRow[]) {
   return new Set(rows.filter((row) => !row.existing).map((row) => row.entry.feedUrl));
 }
