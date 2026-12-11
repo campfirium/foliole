@@ -1,6 +1,7 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 
 import { isFeedUrlLocalOnlyByDefault, isPrivateNetworkFeedUrl } from './cloudFetchingRules.js';
+import { feedAddressVariants, forgetFeedAddresses, rememberFeedAddress } from './feedAddressAliases.js';
 import { type FeedGapNotice, listOpenFeedGaps, removeFeedGaps } from './feedGaps.js';
 import { listFeedIcons } from './feedIcon.js';
 import { FEED_FETCH_SETTINGS_KEY, normalizeFeedFetchSettings } from './feedSchedule.js';
@@ -113,8 +114,12 @@ export function getFeedSubscription(sqlite: DatabaseMigrationTarget, id: string)
   return row ? toSubscription(row, readFeedAllowPrivateNetwork(sqlite)) : null;
 }
 
+/** The subscription at this address, however it is spelled; the exact spelling wins. */
 export function findFeedSubscriptionByUrl(sqlite: DatabaseMigrationTarget, feedUrl: string) {
-  const row = sqlite.prepare('SELECT * FROM main.feed_subscriptions WHERE feed_url = ?').all(feedUrl)[0] as SubscriptionRow | undefined;
+  const variants = feedAddressVariants(feedUrl);
+  const rows = sqlite.prepare(`SELECT * FROM main.feed_subscriptions WHERE feed_url IN (${variants.map(() => '?').join(', ')})`)
+    .all(...variants) as SubscriptionRow[];
+  const row = rows.find((item) => item.feed_url === feedUrl) ?? rows[0];
   return row ? toSubscription(row, readFeedAllowPrivateNetwork(sqlite)) : null;
 }
 
@@ -162,7 +167,9 @@ export function insertFeedSubscription(sqlite: DatabaseMigrationTarget, input: {
  * there. An address carrying a key stays off the cloud buffer.
  */
 export function moveFeedSubscription(sqlite: DatabaseMigrationTarget, id: string, feedUrl: string, now = new Date().toISOString()) {
-  if (findFeedSubscriptionByUrl(sqlite, feedUrl)) return false;
+  const taken = findFeedSubscriptionByUrl(sqlite, feedUrl);
+  if (taken && taken.id !== id) return false;
+  rememberFeedAddress(sqlite, id, getFeedSubscription(sqlite, id)!.feedUrl);
   sqlite.prepare(`UPDATE main.feed_subscriptions SET feed_url = ?, etag = NULL, last_modified = NULL,
     local_only = CASE WHEN ? THEN 1 ELSE local_only END, updated_at = ? WHERE id = ?`)
     .run(feedUrl, isFeedUrlLocalOnlyByDefault(feedUrl) ? 1 : 0, now, id);
@@ -214,6 +221,7 @@ export function removeFeedSubscription(sqlite: DatabaseMigrationTarget, id: stri
     sqlite.prepare('DELETE FROM feed.feed_sources WHERE id = ?').run(id);
     sqlite.prepare('DELETE FROM main.feed_subscriptions WHERE id = ?').run(id);
     removeFeedGaps(sqlite, id);
+    forgetFeedAddresses(sqlite, id);
     // Every device drops the subscription and its posts with it.
     for (const type of ['feed_item_state', 'feed_item_progress', 'feed_item'] as const) recordFeedSyncChanges(sqlite, type, itemIds, now);
     recordFeedSyncChange(sqlite, 'feed_source', id, now);

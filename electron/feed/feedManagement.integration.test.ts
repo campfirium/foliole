@@ -151,3 +151,21 @@ it('renames, regroups and unsubscribes, taking the posts of the removed source o
   expect(listFeedSubscriptions(sqlite).map((item) => item.title)).toEqual(['B']);
   expect(listFeedItems(sqlite).map((item) => item.title)).toEqual(['B 1']);
 });
+
+it('adds nothing when a list names a feed by another spelling or by the address it left', async () => {
+  const entry = (feedUrl: string) => ({ feedUrl, groupName: null, siteUrl: null, title: 'T' });
+  routes['/old.xml'] = (_, response) => response.writeHead(301, { Location: 'https://r.feeds.example/new.xml' }).end();
+  routes['/new.xml'] = (_, response) => response.writeHead(200).end(rss('R', [1]));
+  await importFeedSubscriptions(deps(), [entry('https://r.feeds.example/old.xml')]);
+  routes['/old.xml'] = (_, response) => response.writeHead(500).end();
+  const again = await importFeedSubscriptions(deps(), [
+    entry('https://r.feeds.example/old.xml'), entry('http://r.feeds.example/new.xml'), entry('https://r.feeds.example/new.xml/')
+  ]);
+  expect(again).toMatchObject({ added: 0, existing: 3, failed: [] });
+  const [only, ...rest] = listFeedSubscriptions(sqlite);
+  expect(rest).toEqual([]);
+  // Unsubscribing forgets the old address, so the feed can be added from it again.
+  removeFeedSubscription(sqlite, only!.id);
+  routes['/old.xml'] = (_, response) => response.writeHead(200).end(rss('R', [1]));
+  await expect(addFeedSubscription(deps(), { url: 'https://r.feeds.example/old.xml' })).resolves.toMatchObject({ created: true });
+});

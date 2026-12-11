@@ -187,3 +187,5 @@ export {
   searchFeedItemCandidates,
   setFeedItemsRead
 } from './feedItemQueries.js';
+export { rememberFeedAddress } from './feedAddressAliases.js';
+export { findKnownFeedSubscription } from './feedKnownSubscription.js';

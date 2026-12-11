@@ -6,7 +6,7 @@ import { isFeedSubscriptionBackingOff } from '../../lib/core/feed/feedSchedule.j
 import { ensureFeedSidecar } from '../../lib/core/feed/feedSidecarSchema.js';
 import {
   FEED_FETCH_ITEM_LIMIT,
-  findFeedSubscriptionByUrl,
+  findKnownFeedSubscription,
   getFeedSubscription,
   hasSeenFeedItems,
   ingestFeedItems,
@@ -15,6 +15,7 @@ import {
   moveFeedSubscription,
   readFeedAllowPrivateNetwork,
   recordFeedFetchOutcome,
+  rememberFeedAddress,
   type FeedSubscription
 } from '../../lib/core/feed/feedStore.js';
 import type { FeedResponseInput, FeedResponseResult } from '../../lib/core/feed/processFeedResponse.js';
@@ -99,10 +100,10 @@ async function loadSubscribableFeed(deps: FeedFetcherDeps, url: string, siteUrl:
  */
 export async function addFeedSubscription(deps: FeedFetcherDeps, input: AddFeedSubscriptionInput) {
   const inputUrl = normalizeInputUrl(input.url);
-  const { existing, allowLocal } = await deps.withDatabase((sqlite) => ({
-    allowLocal: readFeedAllowPrivateNetwork(sqlite),
-    existing: findFeedSubscriptionByUrl(sqlite, inputUrl)
-  }));
+  const { existing, allowLocal } = await deps.withDatabase((sqlite) => {
+    ensureFeedSidecar(sqlite, deps.sidecarPath());
+    return { allowLocal: readFeedAllowPrivateNetwork(sqlite), existing: findKnownFeedSubscription(sqlite, inputUrl) };
+  });
   if (existing) return { created: false, inserted: 0, subscription: existing };
   // Like a stored subscription: only an address that is itself private reaches the local network.
   const allowPrivateNetwork = allowLocal && isPrivateNetworkFeedUrl(inputUrl);
@@ -110,9 +111,12 @@ export async function addFeedSubscription(deps: FeedFetcherDeps, input: AddFeedS
   const feed = parsed;
   const now = (deps.now ?? Date.now)();
   return deps.withDatabase((sqlite) => {
-    const duplicate = findFeedSubscriptionByUrl(sqlite, feedUrl);
-    if (duplicate) return { created: false, inserted: 0, subscription: duplicate };
     ensureFeedSidecar(sqlite, deps.sidecarPath());
+    const duplicate = findKnownFeedSubscription(sqlite, feedUrl);
+    if (duplicate) {
+      if (inputUrl !== feedUrl) rememberFeedAddress(sqlite, duplicate.id, inputUrl);
+      return { created: false, inserted: 0, subscription: duplicate };
+    }
     const subscription = insertFeedSubscription(sqlite, {
       feedUrl,
       groupName: input.groupName ?? null,
@@ -120,6 +124,7 @@ export async function addFeedSubscription(deps: FeedFetcherDeps, input: AddFeedS
       siteUrl: feed.siteUrl,
       title: input.title?.trim() || feed.title || new URL(feedUrl).hostname
     });
+    if (inputUrl !== feedUrl) rememberFeedAddress(sqlite, subscription.id, inputUrl);
     const inserted = ingestFeedItems(sqlite, {
       firstFetch: true, items: feed.items, now: iso(now), siteName: subscription.title, sourceId: subscription.id
     });
@@ -140,8 +145,8 @@ export async function addUnfetchedFeedSubscription(deps: FeedFetcherDeps, input:
   const feedUrl = normalizeInputUrl(input.url);
   const now = (deps.now ?? Date.now)();
   await deps.withDatabase((sqlite) => {
-    if (findFeedSubscriptionByUrl(sqlite, feedUrl)) return;
     ensureFeedSidecar(sqlite, deps.sidecarPath());
+    if (findKnownFeedSubscription(sqlite, feedUrl)) return;
     const subscription = insertFeedSubscription(sqlite, {
       feedUrl,
       groupName: input.groupName ?? null,
