@@ -713,5 +713,54 @@
         "The mobile app blocks moving published topics to Trash and prompts you to unpublish them on desktop first."
       ]
     }
+  },
+  "0.9.0": {
+    "notes": [
+      "New",
+      "Feed (Preview): A built-in RSS reader with storage independent of the library, full-text search, and cross-device reading. Posts can be added to the library as needed. An optional personal Cloud Fetching setup on Cloudflare’s free plan helps prevent missed updates during extended offline periods.",
+      "Improved",
+      "Support for AVIF and BMP images.",
+      "Fixed",
+      "The Flow summary excludes time spent away from the app or while the device is locked or asleep from reading and review time.",
+      "Scrolling past Mermaid diagrams in Reading Mode no longer causes page jumps due to re-rendering."
+    ],
+    "platformNotes": {
+      "macos": [
+        "Improved",
+        "Aide can create and manage skills directly in conversations, and replies show which skills were used.",
+        "Workspace colors add Color intensity adjustment, along with more random palettes and a refined default light palette.",
+        "Fixed",
+        "Folder and Home counts in the sidebar omit automatically split EPUB chapters.",
+        "Move to searches folders only, with options to stay in the current view or go directly to the destination folder after moving.",
+        "Moving the pointer to the edge of the reading pane opens the floating outline without flickering.",
+        "Switching back to Foliole no longer displays an unwanted focus outline around the reading pane.",
+        "CLI commands run as expected when launching Foliole through a symlink or Windows directory junction.",
+        "The scheduling panel now displays schedule, priority, and reading history for excerpt topics."
+      ],
+      "windows": [
+        "Improved",
+        "Aide can create and manage skills directly in conversations, and replies show which skills were used.",
+        "Workspace colors add Color intensity adjustment, along with more random palettes and a refined default light palette.",
+        "Fixed",
+        "Folder and Home counts in the sidebar omit automatically split EPUB chapters.",
+        "Move to searches folders only, with options to stay in the current view or go directly to the destination folder after moving.",
+        "Moving the pointer to the edge of the reading pane opens the floating outline without flickering.",
+        "Switching back to Foliole no longer displays an unwanted focus outline around the reading pane.",
+        "CLI commands run as expected when launching Foliole through a symlink or Windows directory junction.",
+        "The scheduling panel now displays schedule, priority, and reading history for excerpt topics."
+      ],
+      "linux": [
+        "Improved",
+        "Aide can create and manage skills directly in conversations, and replies show which skills were used.",
+        "Workspace colors add Color intensity adjustment, along with more random palettes and a refined default light palette.",
+        "Fixed",
+        "Folder and Home counts in the sidebar omit automatically split EPUB chapters.",
+        "Move to searches folders only, with options to stay in the current view or go directly to the destination folder after moving.",
+        "Moving the pointer to the edge of the reading pane opens the floating outline without flickering.",
+        "Switching back to Foliole no longer displays an unwanted focus outline around the reading pane.",
+        "CLI commands run as expected when launching Foliole through a symlink or Windows directory junction.",
+        "The scheduling panel now displays schedule, priority, and reading history for excerpt topics."
+      ]
+    }
   }
 }
