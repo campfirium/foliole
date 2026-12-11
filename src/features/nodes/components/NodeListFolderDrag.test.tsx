@@ -94,7 +94,6 @@ it('keeps cross-tree edge drops as child and cancels on the source tree ending',
   const drag = renderFolderDrag(true);
   drag.hover('Target', 0);
   expect(drag.row('Target')).toHaveAttribute('data-drop-intent', 'child');
-  expect(screen.getByRole('tooltip', { name: 'Move into “Target”' })).toBeInTheDocument();
   advance(300);
   fireEvent.dragEnd(drag.source);
   advance(1000);
@@ -110,22 +109,20 @@ it('expands a cross-tree child target after waiting at its geometric edge', () =
   expect(screen.getByRole('treeitem', { name: 'Target child' })).toBeVisible();
 });
 
-it('shows the destination only for an eligible move into a folder', () => {
+it('marks a move into a folder only for an eligible target', () => {
   const drag = renderFolderDrag();
-  const destination = () => screen.queryByRole('tooltip', { name: 'Move into “Target”' });
-  expect(destination()).not.toBeInTheDocument();
+  const intent = () => drag.row('Target').closest('[data-drop-intent]')?.getAttribute('data-drop-intent') ?? null;
+  expect(intent()).toBeNull();
   drag.hover('Target', 0);
-  expect(drag.row('Target')).toHaveAttribute('data-drop-intent', 'before');
-  expect(destination()).not.toBeInTheDocument();
+  expect(intent()).toBe('before');
   drag.hover();
-  expect(destination()).toBeInTheDocument();
+  expect(intent()).toBe('child');
   drag.hover('Target', 100);
-  expect(drag.row('Target')).toHaveAttribute('data-drop-intent', 'after');
-  expect(destination()).not.toBeInTheDocument();
+  expect(intent()).toBe('after');
   drag.hover();
   drag.hover('Descendant');
-  expect(destination()).not.toBeInTheDocument();
+  expect(intent()).toBeNull();
   drag.hover();
   fireEvent.dragEnd(drag.source);
-  expect(destination()).not.toBeInTheDocument();
+  expect(intent()).toBeNull();
 });

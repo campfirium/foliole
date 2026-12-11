@@ -1,9 +1,6 @@
 import type { CSSProperties, DragEvent as ReactDragEvent, ReactNode } from 'react';
 
 import { cn } from '../../../shared/lib/utils';
-import { AppTooltip, AppTooltipContent, AppTooltipTrigger } from '../../../shared/ui';
-
-import './nodeTreeRowDropHint.css';
 
 interface NodeTreeRowFrameProps {
   children: ReactNode;
@@ -20,19 +17,6 @@ interface NodeTreeRowFrameProps {
   onDragOver?: (nodeId: string, event: ReactDragEvent<HTMLDivElement>) => void;
   onDragStart?: (nodeId: string, event: ReactDragEvent<HTMLDivElement>) => void;
   onDrop?: (nodeId: string, event: ReactDragEvent<HTMLDivElement>) => void;
-}
-
-function DropDestinationHint({ label }: { label: string }) {
-  return (
-    <AppTooltip open disableHoverableContent>
-      <AppTooltipTrigger asChild>
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0" />
-      </AppTooltipTrigger>
-      <AppTooltipContent side="bottom" align="start" data-node-drop-hint hideWhenDetached>
-        Move into “{label}”
-      </AppTooltipContent>
-    </AppTooltip>
-  );
 }
 
 function RowDropIndicator({ intent }: { intent: NonNullable<NodeTreeRowFrameProps['dropIntent']> }) {
@@ -73,7 +57,6 @@ export function NodeTreeRowFrame(props: NodeTreeRowFrameProps) {
         </div>
       ) : null}
       {intent && <RowDropIndicator intent={intent} />}
-      {intent === 'child' && <DropDestinationHint label={props.label} />}
     </div>
   );
 }

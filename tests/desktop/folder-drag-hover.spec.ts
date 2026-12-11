@@ -125,30 +125,19 @@ for (const theme of ['light', 'dark'] as const) {
     await folder.press('ArrowRight');
     const nested = row('Hover child');
     const frame = nested.locator('..');
-    const destination = page.getByRole('tooltip', { name: 'Move into “Hover child”' });
 
     await beginDrag(page, row('Hover second'), nested);
-    await expect(destination).toBeVisible();
+    await expect(frame).toHaveAttribute('data-drop-intent', 'child');
     const box = await frame.boundingBox();
     if (!box) throw new Error('Missing nested folder row bounds');
     await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.125);
     await expect(frame).toHaveAttribute('data-drop-intent', 'before');
-    await expect(destination).toHaveCount(0);
     await screenshot(page, `feedback-${theme}-sort-before`);
     await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.5);
-    await expect(destination).toBeVisible();
-    const hint = page.locator('[data-node-drop-hint]');
-    await expect(hint).toBeVisible();
-    expect(await hint.evaluate(element => {
-      const bounds = element.getBoundingClientRect();
-      const underneath = document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
-      return underneath !== null &&
-        underneath.closest('[data-radix-popper-content-wrapper]') !== element.parentElement;
-    })).toBe(true);
+    await expect(frame).toHaveAttribute('data-drop-intent', 'child');
     await screenshot(page, `feedback-${theme}-move-into`);
     await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.92);
     await expect(frame).toHaveAttribute('data-drop-intent', 'after');
-    await expect(destination).toHaveCount(0);
     await screenshot(page, `feedback-${theme}-sort-after`);
     await cancelDrag(page);
     await expect(frame).not.toHaveAttribute('data-drop-intent', /.+/);
