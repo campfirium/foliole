@@ -22,6 +22,8 @@ export async function attachFeedSidecarPort(port: DbPort, databasePath: string) 
   if (!(await isFeedSidecarAttached(port))) {
     await port.run(`ATTACH DATABASE ? AS ${FEED_SIDECAR_SCHEMA_NAME}`, [feedSidecarPathBeside(databasePath)]);
   }
+  // Readers can hold a Feed snapshot while the Android writer starts an exclusive library transaction.
+  await port.query(`PRAGMA ${FEED_SIDECAR_SCHEMA_NAME}.journal_mode = WAL`);
   const [row] = await port.query<{ user_version: number }>(`PRAGMA ${FEED_SIDECAR_SCHEMA_NAME}.user_version`);
   const version = Number(row?.user_version ?? 0);
   if (version > FEED_SIDECAR_SCHEMA_VERSION) throw new Error(`Feed database schema ${version} is newer than supported.`);

@@ -70,7 +70,7 @@ export function createNodeTreeRowButtonHandlers(
   };
 }
 
-export function renderNodeTreeRowButtonSurface(props: {
+interface NodeTreeRowButtonSurfaceProps {
   buttonClassName: string;
   depth: number;
   descendantCount: number;
@@ -101,7 +101,9 @@ export function renderNodeTreeRowButtonSurface(props: {
   treeItemState: { 'aria-selected': boolean };
   mutedOpacity: number;
   onToggleCollapse: (nodeId: string) => void;
-}) {
+}
+
+export function renderNodeTreeRowButtonSurface(props: NodeTreeRowButtonSurfaceProps) {
   return (
     <AppButton
       active={false}
@@ -132,9 +134,7 @@ export function renderNodeTreeRowButtonSurface(props: {
   );
 }
 
-function renderNodeTreeRowButtonBody(
-  props: Parameters<typeof renderNodeTreeRowButtonSurface>[0]
-) {
+function renderNodeTreeRowButtonBody(props: NodeTreeRowButtonSurfaceProps) {
   return (
     <>
       <NodeTreeRowExpandToggle

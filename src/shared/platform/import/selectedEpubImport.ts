@@ -4,21 +4,16 @@ import { bytesToHex } from '@noble/hashes/utils.js';
 import { rewriteEpubEmbeddedImages } from '../../../../lib/core/import/epub/epubImageReferences';
 import { buildRawEpubBook } from '../../../../lib/core/import/epub/epubImportBook';
 import { buildEpubRootContent, localizeEpubDataImages, prepareEpubBookNode } from '../../../../lib/core/import/epub/epubPreparedBook';
-import type { EpubImportReleaseMode } from '../../../../lib/core/import/epub/epubReadingMode';
-import type { EpubSplitDepth, EpubSplitOutline } from '../../../../lib/core/import/epub/epubSplitDepth';
 import { describeEpubSplitOutlines, splitRawEpubBook } from '../../../../lib/core/import/epub/epubSplitOutline';
 import { createPreparedDesktopTextImport } from '../../../../lib/core/import/fingerprint';
 import { classifyAttachmentBytes } from '../../../../lib/platform/attachmentByteClassification';
 import { buildCanonicalAttachmentStorageKey } from '../../../../lib/platform/attachmentResource';
+import type { ChooseEpubSplit } from '../runtime/selectedFileImportContracts';
 
 import { SelectedEpubArchive } from './selectedEpubArchive';
 
-export interface SelectedEpubSplitChoice {
-  mode: EpubImportReleaseMode;
-  splitDepth: EpubSplitDepth | null;
-}
-/** Resolves null when the reader cancels; the book is then not imported. */
-export type ChooseEpubSplit = (fileName: string, outlines: EpubSplitOutline[]) => Promise<SelectedEpubSplitChoice | null>;
+export type { ChooseEpubSplit, SelectedEpubSplitChoice } from '../runtime/selectedFileImportContracts';
+
 export class SelectedImportCancelled extends Error {}
 
 export async function prepareSelectedEpubImport(bytes: Uint8Array, name: string, signal?: AbortSignal, chooseSplit?: ChooseEpubSplit) {

@@ -21,6 +21,10 @@ const { createVersionedNodeSnapshot } = vi.hoisted(() => ({
   createVersionedNodeSnapshot: vi.fn()
 }));
 
+vi.mock('../database/connection.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../database/connection.js')>(),
+  openDatabaseConnection: () => ({ driver: {} })
+}));
 vi.mock('../database/importMaintenance.js', () => ({ resetImportData }));
 vi.mock('../database/nodeMutations.js', () => ({
   deleteNodesPermanently: vi.fn(),

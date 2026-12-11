@@ -4,9 +4,9 @@ import { bytesToHex } from '@noble/hashes/utils.js';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 
 import { buildCanonicalAssetMarkdownUrl } from '../../lib/platform/assetMarkdownUrl';
-import { setDemoAttachmentStoreForTest, type DemoAttachmentStore } from '../shared/platform/demoAttachmentStore';
-import { clearDemoNodeSourceDetailsForTests, registerDemoNodeSourceDetails } from '../shared/platform/demoNodeSourceDetails';
+import { clearDemoNodeSourceDetailsForTests, registerDemoNodeSourceDetails } from '../shared/platform/import/demoNodeSourceDetails';
 import { loadRuntimeNodeSourceDetails } from '../shared/platform/nodeSourceRuntimeRepository';
+import { setDemoAttachmentStoreForTest, type DemoAttachmentStore } from '../shared/platform/runtime/demoAttachmentStore';
 import { installDemoRuntimeController, type DemoRuntimeController } from '../shared/platform/runtime/demoRuntime';
 
 import { createBrowserLocalWorkspaceMutationRepository } from './workspaceMutationRepository';

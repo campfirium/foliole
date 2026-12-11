@@ -7,9 +7,9 @@ import { renderWithLocalization } from '../../../shared/localization/testLocaliz
 import { preloadTranslationCatalog } from '../../../shared/localization/translations';
 
 import { FeedItemList } from './FeedListParts';
+import { makeFeedModeValue, makeItem } from './feedMode.testSupport';
 import { FeedListColumns } from './FeedModeColumns';
 import { FeedModeDocument } from './FeedModeDocument';
-import { makeFeedModeValue, makeItem } from './feedModeTestFixtures';
 import { closeFeedView, openFeedView, useFeedManaging, useFeedViewOpen } from './feedViewStore';
 
 vi.mock('../../../shared/platform/desktop/feedRepository', async (importOriginal) => ({

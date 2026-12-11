@@ -121,6 +121,7 @@ export function buildDesktopElectronBuckets() {
     { label: 'diagnostics', report: '.tmp/vitest/desktop-electron-diagnostics.json', targets: collectTestFiles('electron/diagnostics') },
     { label: 'agentControl', report: '.tmp/vitest/desktop-electron-agent-control.json', targets: collectTestFiles('electron/agentControl') },
     { label: 'assistant', report: '.tmp/vitest/desktop-electron-assistant.json', targets: collectTestFiles('electron/assistant') },
+    { label: 'feed', report: '.tmp/vitest/desktop-electron-feed.json', targets: collectTestFiles('electron/feed') },
     { label: 'discourse', report: '.tmp/vitest/desktop-electron-discourse.json', targets: collectTestFiles('electron/discourse') },
     { label: 'edge-reading', report: '.tmp/vitest/desktop-electron-edge-reading.json', targets: collectTestFiles('electron/edgeReading') },
     { label: 'foliole-publish', report: '.tmp/vitest/desktop-electron-foliole-publish.json', targets: collectTestFiles('electron/foliolePublish') },

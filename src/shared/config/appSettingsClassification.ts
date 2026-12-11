@@ -1,22 +1,15 @@
 import { APP_SETTINGS_STORAGE_KEYS } from './appSettings.js';
+import {
+  APP_SETTINGS_PERSISTENCE_KINDS,
+  createClassification,
+  type AppSettingsClassification,
+  type AppSettingsPersistenceKind
+} from './appSettingsPersistenceKind.js';
 
-export const APP_SETTINGS_PERSISTENCE_KINDS = {
-  rendererPreference: 'renderer-preference',
-  runtimeMirroredRendererSnapshot: 'runtime-mirrored-renderer-snapshot',
-  desktopRuntimeState: 'desktop-runtime-state',
-  crossHostSyncState: 'cross-host-sync-state',
-  uiSessionOnly: 'ui-session-only'
-} as const;
+export { APP_SETTINGS_PERSISTENCE_KINDS } from './appSettingsPersistenceKind.js';
+export type { AppSettingsClassification } from './appSettingsPersistenceKind.js';
 
-type AppSettingsPersistenceKind =
-  (typeof APP_SETTINGS_PERSISTENCE_KINDS)[keyof typeof APP_SETTINGS_PERSISTENCE_KINDS];
 export type AppSettingsStorageName = keyof typeof APP_SETTINGS_STORAGE_KEYS;
-
-export interface AppSettingsClassification {
-  kind: AppSettingsPersistenceKind;
-  allowLocalStorage: boolean;
-  allowRuntimeAppSettings: boolean;
-}
 
 const RUNTIME_MIRRORED_APP_SETTING_NAMES = [
   'markdownSyntaxVisibility',
@@ -220,19 +213,6 @@ const CROSS_HOST_SYNC_APP_SETTING_NAMES = [
   'desktopDeviceSyncPaused'
 ] as const satisfies readonly AppSettingsStorageName[];
 const UI_SESSION_ONLY_APP_SETTING_NAMES = [] as const satisfies readonly AppSettingsStorageName[];
-
-function createClassification(kind: AppSettingsPersistenceKind): AppSettingsClassification {
-  return {
-    kind,
-    allowLocalStorage:
-      kind === APP_SETTINGS_PERSISTENCE_KINDS.rendererPreference ||
-      kind === APP_SETTINGS_PERSISTENCE_KINDS.runtimeMirroredRendererSnapshot,
-    allowRuntimeAppSettings:
-      kind === APP_SETTINGS_PERSISTENCE_KINDS.runtimeMirroredRendererSnapshot ||
-      kind === APP_SETTINGS_PERSISTENCE_KINDS.desktopRuntimeState ||
-      kind === APP_SETTINGS_PERSISTENCE_KINDS.crossHostSyncState
-  };
-}
 
 function addClassifications(
   target: Partial<Record<AppSettingsStorageName, AppSettingsClassification>>,

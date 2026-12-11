@@ -5,7 +5,7 @@ import { renderWithLocalization } from '../../../shared/localization/testLocaliz
 import { preloadTranslationCatalog } from '../../../shared/localization/translations';
 
 import { FeedLibrarySection } from './FeedLibrarySection';
-import { makeFeedModeValue } from './feedModeTestFixtures';
+import { makeFeedModeValue } from './feedMode.testSupport';
 
 const { subscriptions } = makeFeedModeValue().model;
 

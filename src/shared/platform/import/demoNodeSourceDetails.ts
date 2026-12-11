@@ -1,4 +1,4 @@
-import type { RuntimeNodeSourceDetails } from './nodeSourceRuntimePayloads';
+import type { RuntimeNodeSourceDetails } from '../nodeSourceRuntimePayloads';
 
 const registry = new Map<string, () => RuntimeNodeSourceDetails>();
 

@@ -1,4 +1,4 @@
-import { logRuntimeWarning } from './runtimeLogging';
+import { logRuntimeWarning } from '../runtimeLogging';
 
 export interface DemoAttachmentStoreBackend {
   clear: () => Promise<void>;

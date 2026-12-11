@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import type { ChooseEpubSplit } from '../import/selectedEpubImport';
-import type { SelectedImportFile } from '../import/selectedImportFile';
+import type { ChooseEpubSplit, SelectedImportFile } from './selectedFileImportContracts';
 
 export interface DemoRuntimeState {
   clearError: string | null;

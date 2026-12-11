@@ -4,10 +4,10 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createTestZip } from '../../electron/ipc/testZipBuilder';
 import { resolvePdfDocumentSurface } from '../app/components/documentPanelPdfView';
 import { INBOX_NODE_ID } from '../features/nodes/model/specialNodes';
-import { createDemoAttachmentStore, setDemoAttachmentStoreForTest } from '../shared/platform/demoAttachmentStore';
-import { clearDemoNodeSourceDetailsForTests } from '../shared/platform/demoNodeSourceDetails';
+import { clearDemoNodeSourceDetailsForTests } from '../shared/platform/import/demoNodeSourceDetails';
 import type { ChooseEpubSplit } from '../shared/platform/import/selectedEpubImport';
 import { loadRuntimeNodeSourceDetails } from '../shared/platform/nodeSourceRuntimeRepository';
+import { createDemoAttachmentStore, setDemoAttachmentStoreForTest } from '../shared/platform/runtime/demoAttachmentStore';
 import { installDemoRuntimeController, type DemoRuntimeController } from '../shared/platform/runtime/demoRuntime';
 import { useWorkspaceStore } from '../store/workspaceStore';
 

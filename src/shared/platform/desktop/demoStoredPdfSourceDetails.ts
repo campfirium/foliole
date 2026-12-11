@@ -1,8 +1,7 @@
-import { parseCanonicalAttachmentStorageKey } from '../../../lib/platform/attachmentResource';
-import type { Node } from '../../features/nodes/model/nodeTypes';
-
-import { resolveRuntimeAttachmentResource } from './attachmentResources';
-import type { RuntimeNodeSourceDetails } from './nodeSourceRuntimePayloads';
+import { parseCanonicalAttachmentStorageKey } from '../../../../lib/platform/attachmentResource';
+import type { Node } from '../../../features/nodes/model/nodeTypes';
+import { resolveRuntimeAttachmentResource } from '../attachmentResources';
+import type { RuntimeNodeSourceDetails } from '../nodeSourceRuntimePayloads';
 
 function findStoredPdfReference(node: Pick<Node, 'resourceReferences'>) {
   return node.resourceReferences?.find(reference =>

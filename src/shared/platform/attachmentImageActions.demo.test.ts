@@ -1,10 +1,10 @@
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { copyAttachmentImageToClipboard, exportAttachmentImage } from './attachmentImageActions';
-import { readDemoAttachmentBlob } from './demoAttachmentBlob';
+import { readDemoAttachmentBlob } from './desktop/demoAttachmentBlob';
 
 vi.mock('./runtime/demoRuntime', () => ({ getDemoRuntimeState: () => ({ isDemo: true }) }));
-vi.mock('./demoAttachmentBlob', () => ({ readDemoAttachmentBlob: vi.fn() }));
+vi.mock('./desktop/demoAttachmentBlob', () => ({ readDemoAttachmentBlob: vi.fn() }));
 
 const key = `${'a'.repeat(64)}.png`;
 

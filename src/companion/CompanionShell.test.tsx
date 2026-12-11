@@ -238,13 +238,11 @@ describe('CompanionShell review surfaces', () => {
 
     expect(screen.queryByRole('button', { name: /Choose bottom tabs/ })).not.toBeInTheDocument();
     const bottomBar = screen.getByTestId('companion-bottom-tab-bar');
-    expect(within(bottomBar).getByRole('button', { name: 'Directory' })).toBeInTheDocument();
-    fireEvent.click(within(bottomBar).getByRole('button', { name: 'Directory' }));
+    const directory = within(bottomBar).getByRole('button', { name: 'Directory' });
+    expect(within(bottomBar).getAllByRole('button')[0]).toBe(directory);
+    expect(within(bottomBar).getByRole('button', { name: 'Feed' })).toBeInTheDocument();
+    fireEvent.click(directory);
     expect(surface.handleTabAction).toHaveBeenCalledWith('recent');
-    expect(JSON.parse(window.localStorage.getItem('foliole-companion-tabs-config') ?? '{}')).toEqual({
-      orderedTabIds: ['shortcut', 'browse', 'learn', 'search', 'settings'],
-      shortcut: { destinationId: 'directory', enabled: true }
-    });
   });
 
   it('keeps manual sync out of the top bar and inside the browse page menu', { meta: { calibratedMs: RELEASE_GATE_TEST_TIMEOUT_MS } }, async () => {

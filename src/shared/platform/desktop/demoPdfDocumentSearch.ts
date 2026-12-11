@@ -1,8 +1,8 @@
-import { searchPdfDocumentText } from '../../../lib/core/pdf/pdfDocumentTextSearch';
-import type { ExtractedPdfPage } from '../../../lib/core/pdf/pdfPageTextExtraction';
+import { searchPdfDocumentText } from '../../../../lib/core/pdf/pdfDocumentTextSearch';
+import type { ExtractedPdfPage } from '../../../../lib/core/pdf/pdfPageTextExtraction';
+import { loadRuntimeNodeSourceDetails } from '../nodeSourceRuntimeRepository';
 
-import type { RuntimePdfDocumentSearchResult } from './desktop/pdfDocumentSearchRuntimeRepository';
-import { loadRuntimeNodeSourceDetails } from './nodeSourceRuntimeRepository';
+import type { RuntimePdfDocumentSearchResult } from './pdfDocumentSearchRuntimeRepository';
 
 // Keyed by the PDF's URL so a sample and its excerpts share one extraction for the page's lifetime.
 const pageTextsBySource = new Map<string, Promise<ExtractedPdfPage[]>>();
@@ -11,7 +11,7 @@ async function extractPageTexts(sourceUrl: string) {
   const response = await fetch(sourceUrl);
   if (!response.ok) throw new Error(`PDF request failed with ${response.status}`);
   const bytes = new Uint8Array(await response.arrayBuffer());
-  const { extractRuntimePdfPageText } = await import('./runtime/pdfPageTextExtraction');
+  const { extractRuntimePdfPageText } = await import('../runtime/pdfPageTextExtraction');
   return extractRuntimePdfPageText(bytes);
 }
 

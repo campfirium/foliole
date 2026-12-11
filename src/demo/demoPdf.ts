@@ -1,6 +1,6 @@
 import { buildPdfReaderPlaceholder } from '../../lib/core/import/pdfReaderPlaceholder';
 import type { Node } from '../features/nodes/model/nodeTypes';
-import { registerDemoNodeSourceDetails, toDemoStaticAssetAbsoluteUrl } from '../shared/platform/demoNodeSourceDetails';
+import { registerDemoNodeSourceDetails, toDemoStaticAssetAbsoluteUrl } from '../shared/platform/import/demoNodeSourceDetails';
 
 import { createDemoSampleArticleNodes, DEMO_SAMPLE_ARTICLES } from './demoSampleArticles';
 

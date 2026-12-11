@@ -1,7 +1,6 @@
-import { parseCanonicalAttachmentStorageKey } from '../../../lib/platform/attachmentResource';
-
-import { toDemoStaticAssetUrl } from './attachmentResources';
-import { getDemoAttachmentStore } from './demoAttachmentStore';
+import { parseCanonicalAttachmentStorageKey } from '../../../../lib/platform/attachmentResource';
+import { toDemoStaticAssetUrl } from '../attachmentResources';
+import { getDemoAttachmentStore } from '../runtime/demoAttachmentStore';
 
 /** The Demo's stored or bundled bytes for an attachment, for actions such as copying or saving an image. */
 export async function readDemoAttachmentBlob(storageKey: string): Promise<Blob | null> {

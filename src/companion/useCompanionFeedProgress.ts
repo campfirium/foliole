@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { computeFeedScrollRatio } from '../../lib/core/feed/feedItemProgress';
 import { subscribeNativeAppBackground } from '../shared/platform/appLifecycle';
-import { loadCompanionFeedItemProgress, saveCompanionFeedItemProgress } from '../shared/platform/companionFeed';
+import { loadCompanionFeedItemProgress, saveCompanionFeedItemProgress } from '../shared/platform/companion/runtime/companionFeed';
 
 import type { CompanionScrollMetrics } from './useCompanionImmersiveScrollPosition';
 

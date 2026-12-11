@@ -12,8 +12,8 @@ import {
   FolioleCompanionSync,
   isNativeCompanionAttachmentResourceRuntime
 } from './companionWorkspaceRuntimeRepository';
-import { getDemoAttachmentStore } from './demoAttachmentStore';
 import { updateImageCacheStats } from './performanceDiagnosticsProbe';
+import { getDemoAttachmentStore } from './runtime/demoAttachmentStore';
 import { getDemoRuntimeState } from './runtime/demoRuntime';
 import { getRuntimeInvoke } from './runtimeInvoke';
 import { logRuntimeWarning } from './runtimeLogging';

@@ -1,10 +1,15 @@
 import { screen } from '@testing-library/react';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 import { CommandShortcutMapContext } from '../../features/settings/context/hotkeySettingsContext';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
 
 import { ImmersiveShortcutsOverlay } from './ImmersiveShortcutsOverlay';
+
+vi.mock('../../shared/platform/runtime/operatingSystem', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../shared/platform/runtime/operatingSystem')>(),
+  usesMacShortcutProjection: () => true
+}));
 
 function renderOverlay(shortcutMap: Record<string, { primary: { key: string } }> = {}) {
   return renderWithLocalization(

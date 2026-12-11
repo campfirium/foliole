@@ -1,6 +1,6 @@
-import { readFeedItemScrollRatioPort, saveFeedItemProgressPort } from '../../../lib/core/feed/feedItemProgress';
-import type { FeedItemListQuery } from '../../../lib/core/feed/feedItemQueries';
-import { saveFeedItemToLibrary, type FeedLibrarySaveResult } from '../../../lib/core/feed/feedLibrarySave';
+import { readFeedItemScrollRatioPort, saveFeedItemProgressPort } from '../../../../../lib/core/feed/feedItemProgress';
+import type { FeedItemListQuery } from '../../../../../lib/core/feed/feedItemQueries';
+import { saveFeedItemToLibrary, type FeedLibrarySaveResult } from '../../../../../lib/core/feed/feedLibrarySave';
 import {
   getFeedItemPort,
   listFeedItemsPort,
@@ -8,16 +8,16 @@ import {
   markFeedItemsReadPort,
   setFeedItemStatePort,
   type FeedPhoneSource
-} from '../../../lib/core/feed/feedPortQueries';
-import { isFeedSidecarAttached } from '../../../lib/core/feed/feedSidecarPort';
-import type { FeedItem, FeedItemSummary } from '../../../lib/core/feed/feedStore';
-import { feedTopicNodeIdFor } from '../../../lib/core/feed/feedTopicId';
-import type { DbPort } from '../../../lib/core/sync/dbPort';
+} from '../../../../../lib/core/feed/feedPortQueries';
+import { isFeedSidecarAttached } from '../../../../../lib/core/feed/feedSidecarPort';
+import type { FeedItem, FeedItemSummary } from '../../../../../lib/core/feed/feedStore';
+import { feedTopicNodeIdFor } from '../../../../../lib/core/feed/feedTopicId';
+import type { DbPort } from '../../../../../lib/core/sync/dbPort';
+import { getCompanionRuntimeCapability, hasCompanionLocalDatabase } from '../../companionRuntimeCapabilities';
+import { runCompanionSyncMutationTask } from '../sync/mutation/companionSyncMutationRevision';
 
-import { readIosCompanionDatabase, writeIosCompanionDatabase } from './companion/runtime/iosCompanionActiveDatabase';
-import { iosCompanionHostName } from './companion/runtime/iosCompanionMutationState';
-import { runCompanionSyncMutationTask } from './companion/sync/mutation/companionSyncMutationRevision';
-import { getCompanionRuntimeCapability, hasCompanionLocalDatabase } from './companionRuntimeCapabilities';
+import { readIosCompanionDatabase, writeIosCompanionDatabase } from './iosCompanionActiveDatabase';
+import { iosCompanionHostName } from './iosCompanionMutationState';
 
 export type { FeedPhoneSource };
 

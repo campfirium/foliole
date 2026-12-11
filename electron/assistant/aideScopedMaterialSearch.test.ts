@@ -27,6 +27,7 @@ vi.mock('../database/externalSearchCache.js', () => ({ searchExternalDocuments: 
 vi.mock('../database/searchAliasMirror.js', () => ({ getEffectiveSearchAliases: () => ({ groups: [] }) }));
 vi.mock('../database/storedRemovedSourceSearch.js', () => ({ searchRemovedSources: () => [] }));
 vi.mock('../diagnostics/diagnosticLog.js', () => ({ appendDiagnosticLog: vi.fn() }));
+vi.mock('../feed/feedSearch.js', () => ({ searchFeedItems: () => [] }));
 
 beforeEach(() => {
   db = new DatabaseSync(':memory:');

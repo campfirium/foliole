@@ -1,7 +1,7 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 
-import type { NormalizedFeedItem } from './normalizeFeedItem.js';
 import { recordFeedSyncChange } from './feedSyncLocalState.js';
+import type { NormalizedFeedItem } from './normalizeFeedItem.js';
 
 /**
  * Fills the author list and category labels that posts stored before they were kept still

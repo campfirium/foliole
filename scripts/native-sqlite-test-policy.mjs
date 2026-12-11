@@ -3,6 +3,16 @@ import { controlledVersionSqliteTests } from './native-sqlite-version-tests.mjs'
 import { controlledSyncSqliteTests } from './native-sqlite-sync-tests.mjs';
 
 const controlledElectronSqliteTests = [
+  'electron/feed/feedFetcher.integration.test.ts',
+  'electron/feed/feedFullText.integration.test.ts',
+  'electron/feed/feedGaps.integration.test.ts',
+  'electron/feed/feedLocalNetwork.integration.test.ts',
+  'electron/feed/feedManagement.integration.test.ts',
+  'electron/feed/feedMetadataBackfill.integration.test.ts',
+  'electron/feed/feedStore.integration.test.ts',
+  'electron/feed/feedSyncLocal.integration.test.ts',
+  'electron/sync/desktopFramedSyncFeed.integration.test.ts',
+  'src/shared/platform/companion/runtime/capacitorCompanionFeedBackup.integration.test.ts',
   'electron/database/retireParentOrderProjection.integration.test.ts',
   'electron/sync/requestSyncObjectRejectionHttp.integration.test.ts',
   ...controlledRuntimeSqliteTests,

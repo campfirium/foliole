@@ -47,7 +47,10 @@ export function createAndroidSqlitePluginFake(file: string, sideDatabaseFile?: (
     },
     async isDBOpen(target: Target) { return { result: Boolean(find(target).db) }; },
     async isTransactionActive(target: Target) { return { result: Boolean(find(target).db?.inTransaction) }; },
-    async getUrl(target: Target) { find(target); return { url: `file://${fileOf(target.database)}` }; },
+    async getUrl(target: Target) {
+      find(target);
+      return { url: fileOf(target.database) };
+    },
     async query(options: Target & { statement: string; values: unknown[] }) {
       return opened(options).query(options.statement, options.values.map(fromAndroidValue));
     },

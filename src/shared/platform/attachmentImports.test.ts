@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { importClipboardImageAttachment } from './attachmentImports';
-import { setDemoAttachmentStoreForTest } from './demoAttachmentStore';
+import { setDemoAttachmentStoreForTest } from './runtime/demoAttachmentStore';
 
 const mocks = vi.hoisted(() => ({ isDemo: true, invoke: vi.fn() }));
 

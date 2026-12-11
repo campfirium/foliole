@@ -5,14 +5,13 @@ import { resolveImportFileKind } from '../../../../lib/core/import/importFileKin
 import { formatImportImageDegradation, isUnmanagedImportImage, type SkippedImportImage } from '../../../../lib/core/import/importImagePolicy';
 import { rewriteImportedImageReferences } from '../../../../lib/core/import/importImageReferences';
 import { readTextFileImportPayload } from '../../../../lib/core/import/textFilePayload';
+import type { ChooseEpubSplit, SelectedImportFile } from '../runtime/selectedFileImportContracts';
 
-import type { ChooseEpubSplit, prepareSelectedEpubImport } from './selectedEpubImport';
+import type { prepareSelectedEpubImport } from './selectedEpubImport';
 import { prepareSelectedPdfImport } from './selectedPdfImport';
 import { readImageName, type SelectedSkippedImages } from './selectedSkippedImages';
 
-/** `slice` and `size` let a large package be read piece by piece. */
-export type SelectedImportFile = Pick<File, 'name' | 'arrayBuffer'>
-  & { size?: number; slice?(start: number, end: number): Pick<Blob, 'arrayBuffer'> };
+export type { SelectedImportFile } from '../runtime/selectedFileImportContracts';
 export type SelectedImportWarning = 'images' | 'conversion';
 export const SELECTED_TEXT_IMPORT_ACCEPT = '.txt,.md,.markdown,.html,.htm,.pdf,.epub,.zip,application/epub+zip,application/zip,text/plain,text/markdown,text/html,application/pdf';
 export type PreparedSelectedFileImport = PreparedImportRecord & {
