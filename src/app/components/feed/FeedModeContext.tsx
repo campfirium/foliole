@@ -92,7 +92,6 @@ function useFeedModeShortcuts(
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => handleFeedViewShortcut(event, {
       focusSearch: () => setSearchOpen(true),
-      ignore: () => void model.ignoreCurrent(),
       markAllRead: () => void model.markAllRead(),
       next: () => model.step(1),
       openOriginal: () => current && commands.openOriginal(current),

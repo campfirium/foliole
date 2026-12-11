@@ -112,7 +112,7 @@ it('renders unread contrast cleanly in the compact post list', () => {
   expect(onSelect).toHaveBeenCalledWith('item-2');
 });
 
-it('omits reading time, deduplicates identical author/site, and shows pure icon actions in the reader header', async () => {
+it('puts article actions in the toolbar and offers a single read toggle', async () => {
   const fullItem: FeedItemWithLibraryMatch = {
     ...makeItem({ author: 'Simon Willison', siteName: 'Simon Willison', wordCount: 1000 }),
     content: 'Body text.',
@@ -122,32 +122,40 @@ it('omits reading time, deduplicates identical author/site, and shows pure icon 
     autoFullText: false,
     updatedAt: '2026-12-08T10:00:00.000Z'
   };
-
   const onToggleRead = vi.fn();
-  const onToggleIgnored = vi.fn();
-  const onSave = vi.fn();
-  renderWithLocalization(
+  const onOpenOriginal = vi.fn();
+  const props = { onToggleRead, onOpenOriginal, onEditorReady: vi.fn(), onOpenNode: vi.fn(), onSave: vi.fn(), onSelect: vi.fn() };
+  const reader = (item: FeedItemWithLibraryMatch) => (
     <AppearanceSettingsProvider>
-      <FeedModeDocument
-        item={fullItem}
-        onEditorReady={vi.fn()}
-        onOpenNode={vi.fn()}
-        onOpenOriginal={vi.fn()}
-        onSave={onSave}
-        onSelect={vi.fn()}
-        onToggleIgnored={onToggleIgnored}
-        onToggleRead={onToggleRead}
-      />
+      <FeedModeDocument {...props} item={item} />
     </AppearanceSettingsProvider>
   );
+  const { getFeedRepository } = await import('../../../shared/platform/desktop/feedRepository');
+  const fetchFullText = vi.fn(async () => ({ message: null, status: 'not_longer' }));
+  vi.mocked(getFeedRepository).mockReturnValue({ fetchFullText, saveProgress: vi.fn(async () => undefined) } as never);
+  try {
+    const { rerender } = renderWithLocalization(reader(fullItem));
+    const fetchButton = screen.getByRole('button', { name: 'Fetch full text' });
+    await act(async () => fireEvent.click(fetchButton));
+    expect(fetchFullText).toHaveBeenCalledWith(fullItem.id);
+    fireEvent.click(screen.getByRole('button', { name: 'Open original' }));
+    expect(onOpenOriginal).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('button', { name: /More actions|Ignore/ })).toBeNull();
+    expect(screen.getByTestId('mock-markdown-editor').textContent).toContain('# Local-first storage');
 
-  fireEvent.click(screen.getByTestId('feed-read-toggle'));
-  expect(onToggleRead).toHaveBeenCalledTimes(1);
-  expect(screen.queryByRole('button', { name: 'Ignore' })).toBeNull();
-  fireEvent.pointerDown(screen.getByRole('button', { name: /More actions/ }), { button: 0, ctrlKey: false });
-  fireEvent.click(await screen.findByTestId('feed-ignore-toggle'));
-  expect(onToggleIgnored).toHaveBeenCalledTimes(1);
-  expect(screen.getByTestId('mock-markdown-editor').textContent).toContain('# Local-first storage');
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as read' }));
+    rerender(reader({ ...fullItem, fetchedHere: false, isRead: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as unread' }));
+    expect(onToggleRead).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('button', { name: 'Fetch full text' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Open original' })).toBeInTheDocument();
+
+    rerender(reader({ ...fullItem, url: null }));
+    expect(screen.queryByRole('button', { name: 'Open original' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Fetch full text' })).toBeNull();
+  } finally {
+    vi.mocked(getFeedRepository).mockReturnValue(null);
+  }
 });
 
 it('opens the subscription and group context menus and the edit dialog from the Feed tree', () => {

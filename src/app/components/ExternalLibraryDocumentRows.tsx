@@ -17,15 +17,18 @@ export function getExternalDocumentId(document: { absolutePath: string }) {
 
 export function ExternalDocumentListBody(props: {
   documents: ExternalLibraryDocumentItem[];
+  emptyState?: { description: string; title: string };
   isLoading: boolean;
   onOpenExternalSelection: (selection: ExternalLibrarySelection) => void;
+  /** Replaces opening the document as an external file, e.g. a Feed post opens as a post. */
+  onOpenDocument?: (document: ExternalLibraryDocumentItem) => void;
   scrollContainerRef: RefObject<HTMLDivElement | null>;
   selection: ExternalLibrarySelection;
 }) {
   const t = useTranslation();
   const appearanceSettings = useOptionalAppearanceSettings();
   const rowSpacing = appearanceSettings?.nodeListRowSpacing ?? getNodeListRowSpacing();
-  const onRowKeyDown = useExternalDocumentKeyboard(props.documents, props.onOpenExternalSelection);
+  const onRowKeyDown = useExternalDocumentKeyboard(props.documents, props.onOpenExternalSelection, props.onOpenDocument);
   const scrollToIndex = useNewSelectionIndex(props.documents, props.selection);
 
   if (props.isLoading) {
@@ -35,7 +38,10 @@ export function ExternalDocumentListBody(props: {
   if (props.documents.length === 0) {
     return (
       <div className="flex min-h-full items-center justify-center px-3 py-6">
-        <AppEmptyState description={t('desktop.externalLibrary.empty.description')} title={t('desktop.externalLibrary.empty.title')} />
+        <AppEmptyState
+          description={props.emptyState?.description ?? t('desktop.externalLibrary.empty.description')}
+          title={props.emptyState?.title ?? t('desktop.externalLibrary.empty.title')}
+        />
       </div>
     );
   }
@@ -51,6 +57,7 @@ export function ExternalDocumentListBody(props: {
           archivedLabel: t('desktop.externalLibrary.archived'),
           document,
           meta,
+          onOpenDocument: props.onOpenDocument,
           onOpenExternalSelection: props.onOpenExternalSelection,
           onRowKeyDown,
           rowSpacing,
@@ -79,13 +86,14 @@ function useNewSelectionIndex(documents: ExternalLibraryDocumentItem[], selectio
 
 function useExternalDocumentKeyboard(
   documents: ExternalLibraryDocumentItem[],
-  onOpenExternalSelection: (selection: ExternalLibrarySelection) => void
+  onOpenExternalSelection: (selection: ExternalLibrarySelection) => void,
+  onOpenDocument: ((document: ExternalLibraryDocumentItem) => void) | undefined
 ) {
   return useMemo(
     () =>
       createNodeListRowKeydownHandler({
         collapsedNodeIds: new Set(),
-        onSelect: (absolutePath) => openExternalDocumentSelection(absolutePath, documents, onOpenExternalSelection),
+        onSelect: (absolutePath) => openExternalDocumentSelection(absolutePath, documents, onOpenExternalSelection, onOpenDocument),
         onToggleCollapse: () => undefined,
         rows: documents.map((document) => ({
           depth: 0,
@@ -93,17 +101,22 @@ function useExternalDocumentKeyboard(
           id: document.absolutePath
         }))
       }),
-    [documents, onOpenExternalSelection]
+    [documents, onOpenDocument, onOpenExternalSelection]
   );
 }
 
 function openExternalDocumentSelection(
   absolutePath: string,
   documents: ExternalLibraryDocumentItem[],
-  onOpenExternalSelection: (selection: ExternalLibrarySelection) => void
+  onOpenExternalSelection: (selection: ExternalLibrarySelection) => void,
+  onOpenDocument?: (document: ExternalLibraryDocumentItem) => void
 ) {
   const document = documents.find((candidate) => candidate.absolutePath === absolutePath);
   if (!document) return;
+  if (onOpenDocument) {
+    onOpenDocument(document);
+    return;
+  }
   markExternalDocumentOpened(document.absolutePath);
   onOpenExternalSelection({
     absolutePath: document.absolutePath,
@@ -117,6 +130,7 @@ function renderExternalDocumentRow(args: {
   archivedLabel: string;
   document: ExternalLibraryDocumentItem;
   meta: VirtualListRenderMeta;
+  onOpenDocument: ((document: ExternalLibraryDocumentItem) => void) | undefined;
   onOpenExternalSelection: (selection: ExternalLibrarySelection) => void;
   onRowKeyDown: (nodeId: string, event: ReactKeyboardEvent<HTMLButtonElement>) => void;
   rowSpacing: number;
@@ -140,7 +154,7 @@ function renderExternalDocumentRow(args: {
       showIcon={false}
       showLeafChevronPlaceholder={false}
       onKeyDown={args.onRowKeyDown}
-      onSelect={() => openExternalDocumentSelection(args.document.absolutePath, [args.document], args.onOpenExternalSelection)}
+      onSelect={() => openExternalDocumentSelection(args.document.absolutePath, [args.document], args.onOpenExternalSelection, args.onOpenDocument)}
       onToggleCollapse={() => undefined}
     />
   );

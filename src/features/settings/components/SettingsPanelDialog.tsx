@@ -104,7 +104,7 @@ function SettingsPanelDialogBody(props: SettingsPanelDialogProps & {
                 </div>
               ) : null}
             </div>
-            <p className="mt-1 max-w-[760px] text-sm leading-6 text-muted-foreground">{props.description}</p>
+            {props.description ? <p className="mt-1 max-w-[760px] text-sm leading-6 text-muted-foreground">{props.description}</p> : null}
             {props.activeCategory === 'external-search' ? <SettingsExternalFoldersWindowsNote /> : null}
           </div>
           <SettingsCategoryContent {...props.categoryProps} {...props.hotkeys} />

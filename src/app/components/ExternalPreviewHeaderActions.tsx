@@ -18,11 +18,12 @@ export function ExternalPreviewHeaderActions(args: {
   onHandleImport: () => void;
   onOpenImportedNodeId: (nodeId: string) => void;
   reference?: RuntimeExternalDocumentReference | undefined;
+  sourceUrl?: string | null | undefined;
 }) {
   return (
     <div className="flex items-center gap-2">
       <LocalFileSaveActions editing={args.localFileEditing} />
-      <ReadwiseOriginalActions reference={args.reference} />
+      <ReadwiseOriginalActions reference={args.reference} sourceUrl={args.sourceUrl} />
       {args.canImport === false ? null : (
         <ExternalImportAction
           importedNodeId={args.importedNodeId}
@@ -35,11 +36,11 @@ export function ExternalPreviewHeaderActions(args: {
   );
 }
 
-function ReadwiseOriginalActions(args: { reference?: RuntimeExternalDocumentReference | undefined }) {
+function ReadwiseOriginalActions(args: { reference?: RuntimeExternalDocumentReference | undefined; sourceUrl?: string | null | undefined }) {
   const t = useTranslation();
-  if (args.reference?.kind !== 'readwise_remote') return null;
-  const reference = args.reference;
-  const { readerUrl, sourceUrl } = reference;
+  const readwise = args.reference?.kind === 'readwise_remote' ? args.reference : null;
+  const sourceUrl = readwise?.sourceUrl ?? args.sourceUrl ?? null;
+  const readerUrl = readwise?.readerUrl ?? null;
   return (
     <>
       {sourceUrl ? (

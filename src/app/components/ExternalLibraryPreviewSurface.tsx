@@ -18,7 +18,16 @@ import { ExternalPreviewHeaderActions } from './ExternalPreviewHeaderActions';
 import { useExternalLinkPanels } from './useExternalLinkPanels';
 import type { OpenedLocalFileSaveStatus } from './useOpenedLocalFileEditing';
 
+/** The header path of a previewed document; each crumb opens its selection. */
+export interface ExternalPreviewBreadcrumb {
+  activeNodeId: string;
+  nodesById: Record<string, Node>;
+  selectionsByNodeId: Record<string, ExternalLibrarySelection>;
+}
+
 export function ExternalLibraryPreviewSurface(args: {
+  /** Replaces the folder path built from the preview, e.g. Feed / subscription / post. */
+  breadcrumb?: ExternalPreviewBreadcrumb | undefined;
   canGoBack: boolean;
   canGoForward: boolean;
   canImport?: boolean | undefined;
@@ -40,6 +49,8 @@ export function ExternalLibraryPreviewSurface(args: {
     status: OpenedLocalFileSaveStatus;
   };
   preview: ExternalDocumentPreview;
+  /** The original web page, when the document has one outside Readwise. */
+  sourceUrl?: string | null | undefined;
 }) {
   const t = useTranslation();
   const contentAreaRef = useRef<HTMLDivElement | null>(null);
@@ -74,25 +85,8 @@ function toDocumentWidthStyle(documentMaxWidth: number) {
   return { '--document-max-width': `${documentMaxWidth}px` } as CSSProperties;
 }
 
-function ExternalPreviewHeader(args: {
-  canGoBack: boolean;
-  canGoForward: boolean;
-  canImport?: boolean | undefined;
-  isImporting: boolean;
-  onGoBack: () => void;
-  onGoForward: () => void;
-  onHandleImport: () => void;
-  onOpenImportedNodeId: (nodeId: string) => void;
-  onOpenSelection: (selection: ExternalLibrarySelection) => void;
-  localFileEditing: {
-    flushSave: (force?: boolean) => Promise<boolean>;
-    isEditable: boolean;
-    reloadFromDisk: () => Promise<void>;
-    status: OpenedLocalFileSaveStatus;
-  };
-  preview: ExternalDocumentPreview;
-}) {
-  const breadcrumbModel = buildExternalBreadcrumbModel(args.preview);
+function ExternalPreviewHeader(args: Parameters<typeof ExternalLibraryPreviewSurface>[0]) {
+  const breadcrumbModel = args.breadcrumb ?? buildExternalBreadcrumbModel(args.preview);
   return (
     <div>
       <DocumentPanelHeader
@@ -126,6 +120,7 @@ function ExternalPreviewHeader(args: {
             onHandleImport={args.onHandleImport}
             onOpenImportedNodeId={args.onOpenImportedNodeId}
             reference={args.preview.reference}
+            sourceUrl={args.sourceUrl}
           />
         )}
         showDocumentControls={false}
@@ -135,7 +130,7 @@ function ExternalPreviewHeader(args: {
   );
 }
 
-function createExternalHeaderNode(id: string, parentNodeId: string | null, title: string, kind: Node['kind']): Node {
+export function createExternalHeaderNode(id: string, parentNodeId: string | null, title: string, kind: Node['kind']): Node {
   return {
     content: '',
     createdAt: '',

@@ -55,7 +55,6 @@ export function makeFeedModeValue(overrides: Partial<FeedModeValue['model']> = {
     currentId: null,
     filter: 'all' as const,
     groupName: null,
-    ignoreCurrent: vi.fn(async () => undefined),
     items: [makeItem()],
     itemsLoaded: true,
     markAllRead: vi.fn(async () => undefined),

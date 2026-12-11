@@ -164,17 +164,7 @@ function useFeedItemList(remember: boolean) {
 type FeedItemListState = ReturnType<typeof useFeedItemList>;
 
 function useFeedListActions(list: FeedItemListState, t: Translate) {
-  const { currentId, currentIndex, filter, groupName, items, query, select, setKeepIds, sourceId } = list;
-  /** Ignoring drops the post from the list and moves on to the next one. */
-  const ignoreCurrent = useCallback(async () => {
-    if (!currentId) return;
-    const next = items[currentIndex + 1] ?? items[currentIndex - 1] ?? null;
-    setKeepIds((previous) => previous.filter((id) => id !== currentId));
-    await getFeedRepository()?.setState('ignored', [currentId], true);
-    notifyFeedDataChanged();
-    select(next?.id ?? null);
-  }, [currentId, currentIndex, items, select, setKeepIds]);
-
+  const { filter, groupName, query, setKeepIds, sourceId } = list;
   const markAllRead = useCallback(async () => {
     const repository = getFeedRepository();
     if (!repository) return;
@@ -189,7 +179,7 @@ function useFeedListActions(list: FeedItemListState, t: Translate) {
       }
     });
   }, [filter, groupName, query, setKeepIds, sourceId, t]);
-  return { ignoreCurrent, markAllRead };
+  return { markAllRead };
 }
 
 function useFeedTasks(t: Translate) {

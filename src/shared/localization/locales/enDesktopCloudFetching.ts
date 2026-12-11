@@ -68,11 +68,13 @@ export const EN_DESKTOP_CLOUD_FETCHING_TRANSLATIONS = {
   'desktop.feed.summaryNoteRemote': 'This post has only its summary. This computer cannot fetch the full text.',
   'desktop.feed.outline.noPost': 'Open a post to see its outline.',
   'desktop.feed.display.padding': 'Reading margins',
-  'desktop.feed.display.paddingDescription': 'The space left and right of a post. Follows Main until you set your own; the content width stays Main\'s, and narrow windows get smaller margins.',
+  'desktop.feed.display.paddingDescription': 'Follows the Main workspace by default.',
   'desktop.feed.display.paddingFollow': 'Follow Main',
   'desktop.feed.display.paddingReset': 'Follow Main again',
-  'desktop.feed.display.railDot': 'Fade the Feed button when nothing is unread',
-  'desktop.feed.display.railDotDescription': 'Dims the Feed icon in the left rail while there are no unread posts.',
-  'desktop.feed.fetch.allowLocal': 'Allow local network addresses',
-  'desktop.feed.fetch.allowLocalDescription': 'Lets you subscribe to feeds on this computer or your local network, such as a NAS. They are fetched on this computer only. Feeds on the internet still can’t redirect or link into your local network.'
+  'desktop.feed.display.unreadIndicator': 'Unread indicator',
+  'desktop.feed.display.unreadIndicatorDescription': 'Choose how the Feed icon in the sidebar shows unread posts.',
+  'desktop.feed.display.unreadIndicatorDim': 'Icon brightness',
+  'desktop.feed.display.unreadIndicatorDot': 'Unread dot',
+  'desktop.feed.fetch.allowLocal': 'Allow local network feeds',
+  'desktop.feed.fetch.allowLocalDescription': 'Subscribe to feeds on this computer or your local network. By default, these feeds are fetched only on this computer.',
 } as const;

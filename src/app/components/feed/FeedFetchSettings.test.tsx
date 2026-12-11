@@ -13,7 +13,7 @@ it('keeps the local-network switch in Feed settings, off by default', () => {
   expect(normalizeFeedFetchSettings({ intervalMinutes: 60 }).allowPrivateNetwork).toBe(false);
   const onChange = vi.fn();
   renderWithLocalization(<FeedFetchSettingsSection onChange={onChange} value={DEFAULT_FEED_FETCH_SETTINGS} />);
-  const toggle = screen.getByRole('switch', { name: 'Allow local network addresses' });
+  const toggle = screen.getByRole('switch', { name: 'Allow local network feeds' });
   expect(toggle.getAttribute('aria-checked')).toBe('false');
   fireEvent.click(toggle);
   expect(onChange).toHaveBeenCalledWith({ ...DEFAULT_FEED_FETCH_SETTINGS, allowPrivateNetwork: true });

@@ -1,6 +1,5 @@
 export interface FeedViewShortcutActions {
   focusSearch: () => void;
-  ignore: () => void;
   markAllRead: () => void;
   next: () => void;
   openOriginal: () => void;
@@ -29,7 +28,7 @@ function isAnnotating() {
 
 /**
  * Single-key shortcuts of the Feed view: J/K or ↓/↑ move between posts, M toggles read,
- * I ignores, S saves, O opens the original, Shift+M marks all read and / searches.
+ * S saves, O opens the original, Shift+M marks all read and / searches.
  * They step aside while a selection toolbar is open or post text is selected, so annotating
  * is not interrupted. Returns whether the key was handled.
  */
@@ -43,7 +42,6 @@ export function handleFeedViewShortcut(event: KeyboardEvent, actions: FeedViewSh
         '/': actions.focusSearch,
         ArrowDown: actions.next,
         ArrowUp: actions.previous,
-        i: actions.ignore,
         j: actions.next,
         k: actions.previous,
         m: actions.toggleRead,

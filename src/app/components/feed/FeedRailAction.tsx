@@ -2,10 +2,9 @@ import type { ReactNode } from 'react';
 
 import { WorkspaceRailTooltipButton } from '../WorkspaceRailTooltipButton';
 
-import { useFeedRailUnreadDot } from './feedRailUnreadDot';
+import { useFeedUnreadIndicator } from './feedUnreadIndicator';
 import { sumFeedUnreadCounts, useFeedEnabled, useFeedUnreadCounts, useFeedViewOpen } from './feedViewStore';
 
-/** The rail's Feed button, whose icon fades to 30% while nothing is unread (the dot can be turned off in Settings → Feed). */
 export function FeedRailAction({
   className,
   icon,
@@ -19,10 +18,11 @@ export function FeedRailAction({
 }) {
   const enabled = useFeedEnabled();
   const unread = sumFeedUnreadCounts(useFeedUnreadCounts());
-  const showDot = useFeedRailUnreadDot();
+  const indicator = useFeedUnreadIndicator();
   const open = useFeedViewOpen();
   if (!enabled) return null;
-  const dimmed = showDot && unread === 0 && !open;
+  const dimmed = indicator === 'dim' && unread === 0 && !open;
+  const showDot = indicator === 'dot' && unread > 0;
   return (
     <span className="relative inline-flex">
       <WorkspaceRailTooltipButton
@@ -34,6 +34,13 @@ export function FeedRailAction({
         label={label}
         onClick={onClick}
       />
+      {showDot ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-1 top-1 size-1.5 rounded-full bg-[var(--role-accent)]"
+          data-testid="feed-rail-unread-dot"
+        />
+      ) : null}
     </span>
   );
 }

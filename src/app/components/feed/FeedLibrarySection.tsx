@@ -9,11 +9,10 @@ import { isDesktopRuntime } from '../../../shared/platform/runtime';
 import { AppSelectionDropdownMenu, AppSelectionDropdownMenuItem } from '../../../shared/ui';
 import type { ExternalLibrarySelection } from '../externalLibraryBrowseModel';
 
-import { notifyFeedDataChanged, openFeedView, sumFeedUnreadCounts, useFeedUnreadCounts } from './feedViewStore';
+import { notifyFeedDataChanged, openFeedView, useFeedUnreadCounts } from './feedViewStore';
 import { useFeedRemoteSources, useFeedSubscriptions } from './useFeedViewModel';
 
 const FEED_HEADING_ID = 'feed-library-heading';
-const FEED_ALL_ROW_ID = 'feed-library-all';
 
 interface FeedLibrarySectionProps {
   isExternalViewOpen: boolean;
@@ -28,10 +27,11 @@ export function FeedLibrarySection(props: FeedLibrarySectionProps) {
 
 function VisibleFeedLibrarySection({ isExternalViewOpen, onOpenExternalSelection, selection }: FeedLibrarySectionProps) {
   const t = useTranslation();
-  const [collapsed, setCollapsed] = useState(true);
+  const [collapsed, setCollapsed] = useState(false);
   const [menu, setMenu] = useState<{ left: number; top: number } | null>(null);
+  // `null` source: the heading itself is open, listing every subscription's posts like the reference library's heading.
   const selectedRowId = isExternalViewOpen && (selection.kind === 'feed' || selection.kind === 'feed_item')
-    ? selection.sourceId ?? FEED_ALL_ROW_ID
+    ? selection.sourceId ?? FEED_HEADING_ID
     : null;
   const rows = useFeedLibraryRows({
     collapsed,
@@ -69,28 +69,26 @@ function useFeedLibraryRows(args: {
   const counts = useFeedUnreadCounts();
   const subscriptions = useFeedSubscriptions();
   const remoteSources = useFeedRemoteSources();
-  const total = sumFeedUnreadCounts(counts);
-  const leaf = (rowId: string, label: string, count: number, sourceId: string | null) => (
-    <NodeTreeRow key={rowId} depth={1} hasChildren={false} isActive={args.selectedRowId === (sourceId ?? FEED_ALL_ROW_ID)}
-      isCollapsed={false} isSelected={args.selectedRowId === (sourceId ?? FEED_ALL_ROW_ID)} label={label} nodeId={rowId}
+  const leaf = (rowId: string, label: string, count: number, sourceId: string) => (
+    <NodeTreeRow key={rowId} depth={1} hasChildren={false} isActive={args.selectedRowId === sourceId}
+      isCollapsed={false} isSelected={args.selectedRowId === sourceId} label={label} nodeId={rowId}
       rowSpacing={rowSpacing} showIcon={false} showLeafChevronPlaceholder={false}
       trailingLabelContent={<FeedUnreadCount value={count} />}
       onContextMenu={(_id, event) => args.onOpenMenu(event)}
       onSelect={() => args.onOpen(sourceId)} onToggleCollapse={() => undefined} />
   );
   return [
-    <NodeTreeRow key="heading" depth={0} hasChildren isActive={false} isCollapsed={args.collapsed} isSelected={false}
-      label={t('desktop.feed.librarySection')} nodeId={FEED_HEADING_ID} rowSpacing={rowSpacing} showIcon={false}
-      showLeafChevronPlaceholder={false} trailingLabelContent={args.collapsed ? <FeedUnreadCount value={total} /> : null}
+    <NodeTreeRow key="heading" depth={0} hasChildren isActive={args.selectedRowId === FEED_HEADING_ID} isCollapsed={args.collapsed}
+      isSelected={args.selectedRowId === FEED_HEADING_ID} label={t('desktop.feed.librarySection')} nodeId={FEED_HEADING_ID}
+      rowSpacing={rowSpacing} showIcon={false} showLeafChevronPlaceholder={false}
       onContextMenu={(_id, event) => args.onOpenMenu(event)}
       onKeyDown={(_id, event) => {
         if (event.key !== (args.collapsed ? 'ArrowRight' : 'ArrowLeft')) return;
         event.preventDefault();
         args.onToggle();
       }}
-      onSelect={args.onToggle} onToggleCollapse={args.onToggle} />,
+      onSelect={() => args.onOpen(null)} onToggleCollapse={args.onToggle} />,
     ...(args.collapsed ? [] : [
-      leaf(FEED_ALL_ROW_ID, t('desktop.feed.allPosts'), total, null),
       ...[...subscriptions, ...remoteSources].map((source) => leaf(`feed-source-${source.id}`, source.title, counts[source.id] ?? 0, source.id))
     ])
   ];

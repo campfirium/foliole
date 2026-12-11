@@ -6,7 +6,6 @@ import type { FeedItemSummary } from '../../../../lib/core/feed/feedStore';
 import { projectMarkdownDisplayText } from '../../../features/nodes/model/nodeListLabelProjection';
 import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
 
-import { type FeedListDensity, useFeedListDensity } from './feedListDensity';
 import { useRevealActiveRowOnOpen } from './feedViewSession';
 
 function feedGroupLabel(group: Pick<FeedListGroup<never>, 'date' | 'kind'>, locale: string, t: Translate) {
@@ -21,12 +20,12 @@ const POST_BODY_MIN_HEIGHT_CLASS_NAME = `min-h-[calc(${POST_LINE_HEIGHT}*4)]`;
 const POST_META_CLASS_NAME = '[font-size:var(--navigation-meta-font-size)] [line-height:var(--navigation-meta-line-height)]';
 
 /** How many lines (1 or 2) the clamped title wraps to at the current width. */
-function useTitleLineCount(enabled: boolean) {
+function useTitleLineCount() {
   const ref = useRef<HTMLSpanElement>(null);
   const [lines, setLines] = useState(1);
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!enabled || !el) return undefined;
+    if (!el) return undefined;
     const measure = () => {
       const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
       const height = el.getBoundingClientRect().height;
@@ -37,27 +36,36 @@ function useTitleLineCount(enabled: boolean) {
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [enabled]);
+  }, []);
   return { lines, ref };
 }
 
-function FeedPostRow({ active, density, item, onSelect, showSource }: {
+function FeedPostMarker({ saved, unread }: { saved: boolean; unread: boolean }) {
+  if (!saved && !unread) return null;
+  return (
+    <span aria-hidden="true" className="absolute left-[5px] top-[calc(0.75rem+(var(--navigation-title-font-size)+2px)*0.8-5px)] grid size-2.5 place-items-center text-[var(--role-accent)]">
+      {saved ? (
+        <Bookmark className="fill-current" size={10} strokeWidth={1.8} />
+      ) : (
+        <span className="size-1.5 rounded-full bg-current" data-testid="feed-unread-dot" />
+      )}
+    </span>
+  );
+}
+
+function FeedPostRow({ active, item, onSelect, showSource }: {
   active: boolean;
-  density: FeedListDensity;
   item: FeedItemSummary;
   onSelect: (itemId: string) => void;
   showSource: boolean;
 }) {
-  const compact = density === 'compact';
   const summary = item.summary ? projectMarkdownDisplayText(item.summary).trim() : '';
   const unread = !item.isRead;
   const showSourceName = showSource && Boolean(item.siteName);
   const saved = item.libraryState === 'saved';
-  const clamp = compact ? 'line-clamp-1' : 'line-clamp-2';
-  const title = useTitleLineCount(!compact);
+  const title = useTitleLineCount();
   const summaryLines = 4 - title.lines;
-  // The unread dot sits in a gutter every row reserves, so a post turning read or unread moves nothing.
-  const dotTop = compact ? 'top-[calc(0.5rem+(var(--navigation-title-font-size)+2px)*0.8-3px)]' : 'top-[calc(0.75rem+(var(--navigation-title-font-size)+2px)*0.8-3px)]';
+  // The status marker uses the same gutter on every row, keeping titles aligned.
   return (
     <li
       className="relative list-none"
@@ -66,31 +74,26 @@ function FeedPostRow({ active, density, item, onSelect, showSource }: {
     >
       <button
         aria-current={active ? 'true' : undefined}
-        className={`relative flex w-full items-start gap-2.5 rounded-[7px] pl-[18px] pr-3 text-left transition-colors focus-visible:outline-none focus-visible:[box-shadow:inset_0_0_0_1.5px_var(--role-accent)] ${compact ? 'py-2' : 'py-3'} ${
+        className={`relative flex w-full items-start gap-2.5 rounded-[7px] pl-[18px] pr-3 text-left transition-colors focus-visible:outline-none focus-visible:[box-shadow:inset_0_0_0_1.5px_var(--role-accent)] py-3 ${
           active ? 'bg-[rgb(var(--role-ink-rgb)/0.08)]' : 'hover:bg-[var(--app-control-bg-hover-color)]'
         }`}
         data-testid={`feed-post-row-${item.id}`}
         onClick={() => onSelect(item.id)}
         type="button"
       >
-        {unread ? (
-          <span aria-hidden="true" className={`absolute left-[7px] size-1.5 rounded-full bg-[var(--role-accent)] ${dotTop}`} data-testid="feed-unread-dot" />
-        ) : null}
-        <div className={`flex min-w-0 flex-1 flex-col ${compact ? 'gap-0.5' : 'gap-1.5'}`}>
-          <div className={`flex min-w-0 flex-col ${compact ? '' : POST_BODY_MIN_HEIGHT_CLASS_NAME}`}>
+        <FeedPostMarker saved={saved} unread={unread} />
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <div className={`flex min-w-0 flex-col ${POST_BODY_MIN_HEIGHT_CLASS_NAME}`}>
             <span
-              className={`${clamp} font-medium ${POST_TITLE_CLASS_NAME} ${unread || active ? 'text-foreground' : 'text-foreground/65'}`}
+              className={`line-clamp-2 font-medium ${POST_TITLE_CLASS_NAME} ${unread || active ? 'text-foreground' : 'text-foreground/65'}`}
               ref={title.ref}
             >
-              {saved ? (
-                <Bookmark aria-hidden="true" className="mr-1 inline-block shrink-0 -translate-y-px fill-current align-middle text-[var(--role-accent)]" size={12} strokeWidth={1.8} />
-              ) : null}
               {item.title}
             </span>
             {summary ? (
               <span
-                className={`${clamp} ${POST_SUMMARY_CLASS_NAME} ${unread || active ? 'text-foreground/60' : 'text-foreground/45'}`}
-                style={compact ? undefined : { WebkitLineClamp: summaryLines }}
+                className={`line-clamp-2 ${POST_SUMMARY_CLASS_NAME} ${unread || active ? 'text-foreground/60' : 'text-foreground/45'}`}
+                style={{ WebkitLineClamp: summaryLines }}
               >
                 {summary}
               </span>
@@ -117,7 +120,6 @@ export function FeedItemList({ activeId, items, loaded = true, onSelect, showSou
   showSource?: boolean;
 }) {
   const { locale, t } = useLocalization();
-  const density = useFeedListDensity();
   const scrollRef = useRef<HTMLDivElement>(null);
   const groups = useMemo(() => groupFeedItemsByDay(items), [items]);
   useRevealActiveRowOnOpen(scrollRef, activeId, items.length);
@@ -137,7 +139,7 @@ export function FeedItemList({ activeId, items, loaded = true, onSelect, showSou
               </div>
               <ul className="m-0 p-0">
                 {group.items.map((item) => (
-                  <FeedPostRow active={item.id === activeId} density={density} item={item} key={item.id} onSelect={onSelect} showSource={showSource} />
+                  <FeedPostRow active={item.id === activeId} item={item} key={item.id} onSelect={onSelect} showSource={showSource} />
                 ))}
               </ul>
             </li>

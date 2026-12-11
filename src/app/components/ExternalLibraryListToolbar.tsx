@@ -16,6 +16,8 @@ interface ExternalLibraryListToolbarProps {
   contentSort: ReturnType<typeof useWorkspaceContentSort>;
   normalizedSort: WorkspaceContentSortState;
   onChangeSearchQuery: (query: string) => void;
+  /** Replaces the folder index rebuild, e.g. Feed refreshes its subscriptions. */
+  refresh?: { isRefreshing: boolean; onRefresh: () => void };
   searchQuery: string;
   selection: ExternalLibrarySelection;
 }
@@ -38,7 +40,8 @@ function useExternalDocumentListRefresh(selection: ExternalLibrarySelection) {
 export function ExternalLibraryListToolbar(props: ExternalLibraryListToolbarProps) {
   const t = useTranslation();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const refresh = useExternalDocumentListRefresh(props.selection);
+  const folderRefresh = useExternalDocumentListRefresh(props.selection);
+  const refresh = props.refresh ? { folderId: 'override', ...props.refresh } : folderRefresh;
 
   return (
     <AppToolbar

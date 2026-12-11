@@ -4,7 +4,7 @@ import { handleFeedViewShortcut, type FeedViewShortcutActions } from './feedView
 
 function createActions(): FeedViewShortcutActions {
   return {
-    focusSearch: vi.fn(), ignore: vi.fn(), markAllRead: vi.fn(), next: vi.fn(),
+    focusSearch: vi.fn(), markAllRead: vi.fn(), next: vi.fn(),
     openOriginal: vi.fn(), previous: vi.fn(), save: vi.fn(), toggleRead: vi.fn()
   };
 }
@@ -18,7 +18,7 @@ function press(init: KeyboardEventInit, target: EventTarget = document.body) {
 describe('handleFeedViewShortcut', () => {
   it.each([
     ['j', 'next'], ['ArrowDown', 'next'], ['k', 'previous'], ['ArrowUp', 'previous'],
-    ['m', 'toggleRead'], ['i', 'ignore'], ['s', 'save'], ['o', 'openOriginal'], ['/', 'focusSearch']
+    ['m', 'toggleRead'], ['s', 'save'], ['o', 'openOriginal'], ['/', 'focusSearch']
   ] as const)('maps %s to %s', (key, action) => {
     const actions = createActions();
     const event = press({ key });
@@ -45,7 +45,7 @@ describe('handleFeedViewShortcut', () => {
     expect(handleFeedViewShortcut(press({ key: 'j' }, input), actions)).toBe(false);
     expect(handleFeedViewShortcut(press({ key: 'j' }, inDialog), actions)).toBe(false);
     expect(handleFeedViewShortcut(press({ key: 's', metaKey: true }), actions)).toBe(false);
-    expect(handleFeedViewShortcut(press({ key: 'x' }), actions)).toBe(false);
+    expect(handleFeedViewShortcut(press({ key: 'i' }), actions)).toBe(false);
     expect(actions.next).not.toHaveBeenCalled();
     expect(actions.save).not.toHaveBeenCalled();
   });

@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 
 import type { FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFeedContract';
@@ -57,7 +57,6 @@ function renderPost(item: FeedItemWithLibraryMatch, onOpenOriginal = vi.fn()) {
         onOpenOriginal={onOpenOriginal}
         onSave={vi.fn()}
         onSelect={vi.fn()}
-        onToggleIgnored={vi.fn()}
         onToggleRead={vi.fn()}
       />
     </AppearanceSettingsProvider>

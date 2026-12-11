@@ -6,18 +6,18 @@ import {
   SETTINGS_SELECT_WIDTH_CLASS_NAME,
   settingsFieldClassName,
   SettingsRow,
-  SettingsSection
+  SettingsSection,
+  SettingsSegmentedControl
 } from '../../../shared/ui';
 
 import { CloudFetchingSection, useCloudFetching } from './CloudFetchingSection';
-import { FeedListDensityRow } from './FeedListDensityRow';
 import { formatFeedInterval } from './feedManagementModel';
-import { setFeedRailUnreadDot, useFeedRailUnreadDot } from './feedRailUnreadDot';
 import { FeedReadingPaddingRow } from './FeedReadingPaddingRow';
+import { setFeedUnreadIndicator, useFeedUnreadIndicator } from './feedUnreadIndicator';
 import { openFeedManagement } from './feedViewStore';
 import { useFeedFetchSettings } from './useFeedFetchSettings';
 
-/** Settings → Feed: automatic fetching, the cloud buffer, OPML, each subscription and the ones other computers fetch. */
+/** Feed preferences and links to appearance and subscription management. */
 export function FeedSettingsSection(props: { onCloseSettings?: () => void; onOpenAppearance?: () => void } = {}) {
   const { t } = useLocalization();
   const settings = useFeedFetchSettings();
@@ -34,7 +34,6 @@ export function FeedSettingsSection(props: { onCloseSettings?: () => void; onOpe
           <SettingsSection>
             <SettingsRow
               controlLayout="inline"
-              description={t('desktop.feed.appearance.description')}
               title={t('desktop.feed.appearance.title')}
             >
               <AppButton onClick={props.onOpenAppearance} variant="subtle">
@@ -91,13 +90,24 @@ function FeedMasterSwitch({ onChange, value }: { onChange: (next: FeedFetchSetti
 /** How the Feed button in the left rail shows unread posts. */
 function FeedDisplaySettingsSection() {
   const { t } = useLocalization();
-  const railDot = useFeedRailUnreadDot();
+  const indicator = useFeedUnreadIndicator();
   return (
     <SettingsSection title={t('desktop.feed.display.title')}>
       <FeedReadingPaddingRow />
-      <FeedListDensityRow />
-      <SettingsRow controlLayout="inline" description={t('desktop.feed.display.railDotDescription')} title={t('desktop.feed.display.railDot')}>
-        <AppSwitch aria-label={t('desktop.feed.display.railDot')} checked={railDot} onCheckedChange={setFeedRailUnreadDot} />
+      <SettingsRow
+        controlLayout="inline"
+        description={t('desktop.feed.display.unreadIndicatorDescription')}
+        title={t('desktop.feed.display.unreadIndicator')}
+      >
+        <SettingsSegmentedControl
+          ariaLabel={t('desktop.feed.display.unreadIndicator')}
+          onChange={(value) => setFeedUnreadIndicator(value === 'dot' ? 'dot' : 'dim')}
+          options={[
+            { label: t('desktop.feed.display.unreadIndicatorDim'), value: 'dim' },
+            { label: t('desktop.feed.display.unreadIndicatorDot'), value: 'dot' }
+          ]}
+          value={indicator}
+        />
       </SettingsRow>
     </SettingsSection>
   );
@@ -108,7 +118,7 @@ export function FeedFetchSettingsSection({ onChange, value }: { onChange: (next:
   const { t } = useLocalization();
   return (
     <SettingsSection description={t('desktop.feed.fetch.description')} title={t('desktop.feed.fetch.title')}>
-      <SettingsRow controlLayout="inline" description={t('desktop.feed.fetch.onLaunchDescription')} title={t('desktop.feed.fetch.onLaunch')}>
+      <SettingsRow controlLayout="inline" title={t('desktop.feed.fetch.onLaunch')}>
         <AppSwitch
           aria-label={t('desktop.feed.fetch.onLaunch')}
           checked={value.refreshOnLaunch}

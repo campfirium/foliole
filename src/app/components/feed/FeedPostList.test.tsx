@@ -1,19 +1,14 @@
-import { act, screen } from '@testing-library/react';
-import { afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { screen } from '@testing-library/react';
+import { beforeAll, expect, it, vi } from 'vitest';
 
 import type { FeedItemSummary } from '../../../../lib/core/feed/feedStore';
 import { renderWithLocalization } from '../../../shared/localization/testLocalization';
 import { preloadTranslationCatalog } from '../../../shared/localization/translations';
 
-import { setFeedListDensity } from './feedListDensity';
 import { FeedItemList } from './FeedListParts';
 
 beforeAll(async () => {
   await preloadTranslationCatalog('en');
-});
-
-afterEach(() => {
-  act(() => setFeedListDensity('regular'));
 });
 
 function makeItem(overrides: Partial<FeedItemSummary> = {}): FeedItemSummary {
@@ -58,16 +53,16 @@ it('keeps the unread dot out of the text flow and groups posts under one heading
   expect(metaOf('a')?.querySelector('[data-testid="feed-unread-dot"]')).toBeNull();
 });
 
-it('draws the compact post list with one-line rows and no thumbnail', () => {
-  act(() => setFeedListDensity('compact'));
-  {
+it('keeps the regular post layout when a previous version saved compact mode', () => {
+  const retiredKey = 'foliole-feed-list-density';
+  localStorage.setItem(retiredKey, 'compact');
+  try {
     renderWithLocalization(
-      <FeedItemList activeId={null} items={[makeItem({ id: 'a', imageUrl: 'https://example.com/a.png', summary: 'Opening text' })]} onSelect={vi.fn()} />
+      <FeedItemList activeId={null} items={[makeItem({ id: 'a' })]} onSelect={vi.fn()} />
     );
-    const row = screen.getByTestId('feed-post-row-a');
-    expect(row.querySelector('img')).toBeNull();
-    expect(row.querySelector('.line-clamp-2')).toBeNull();
-    expect(row.querySelectorAll('.line-clamp-1')).toHaveLength(2);
+    expect(screen.getByText('Local-first storage')).toHaveClass('line-clamp-2');
+  } finally {
+    localStorage.removeItem(retiredKey);
   }
 });
 

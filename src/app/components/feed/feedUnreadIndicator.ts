@@ -3,16 +3,18 @@ import { useSyncExternalStore } from 'react';
 import { APP_SETTINGS_STORAGE_KEYS } from '../../../shared/config/appSettings';
 import { getWhitelistedLocalStorageItem, setWhitelistedLocalStorageItem } from '../../../shared/platform/storage';
 
+export type FeedUnreadIndicator = 'dim' | 'dot';
+
 const KEY = APP_SETTINGS_STORAGE_KEYS.feedRailUnreadDot;
 const listeners = new Set<() => void>();
 
-/** Whether the rail's Feed button shows its unread dot; on unless turned off. */
-export function getFeedRailUnreadDot() {
-  return getWhitelistedLocalStorageItem(KEY) !== 'false';
+// Preserve the previous setting's dimming preference.
+function getFeedUnreadIndicator(): FeedUnreadIndicator {
+  return getWhitelistedLocalStorageItem(KEY) === 'false' ? 'dot' : 'dim';
 }
 
-export function setFeedRailUnreadDot(value: boolean) {
-  setWhitelistedLocalStorageItem(KEY, value ? 'true' : 'false');
+export function setFeedUnreadIndicator(value: FeedUnreadIndicator) {
+  setWhitelistedLocalStorageItem(KEY, value === 'dim' ? 'true' : 'false');
   listeners.forEach((listener) => listener());
 }
 
@@ -23,6 +25,6 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function useFeedRailUnreadDot() {
-  return useSyncExternalStore(subscribe, getFeedRailUnreadDot, () => true);
+export function useFeedUnreadIndicator() {
+  return useSyncExternalStore(subscribe, getFeedUnreadIndicator, () => 'dim' as const);
 }

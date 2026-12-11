@@ -69,11 +69,13 @@ export const ZH_HANS_DESKTOP_CLOUD_FETCHING_TRANSLATIONS: Partial<Record<Transla
   'desktop.feed.summaryNoteRemote': '这篇只有摘要，全文只能在抓取这个订阅的电脑上抓取。',
   'desktop.feed.outline.noPost': '打开一篇文章后，这里显示它的大纲。',
   'desktop.feed.display.padding': '正文左右留白',
-  'desktop.feed.display.paddingDescription': '文章左右两侧的空白。默认跟随 Main，调整后只作用于 Feed；内容最大宽度仍用 Main 的设置，窗口变窄时留白自动变小。',
+  'desktop.feed.display.paddingDescription': '默认跟随 Main 工作区。',
   'desktop.feed.display.paddingFollow': '跟随 Main',
   'desktop.feed.display.paddingReset': '改回跟随 Main',
-  'desktop.feed.display.railDot': '没有未读时淡化 Feed 按钮',
-  'desktop.feed.display.railDotDescription': '没有未读文章时，左侧窄栏的 Feed 图标变淡，有未读时恢复正常。',
-  'desktop.feed.fetch.allowLocal': '允许局域网地址',
-  'desktop.feed.fetch.allowLocalDescription': '可以订阅本机或局域网里的源，例如 NAS 上的订阅；这类订阅只在这台电脑上抓取。公网上的订阅仍不能跳转或链接到局域网地址。'
+  'desktop.feed.display.unreadIndicator': '未读提示',
+  'desktop.feed.display.unreadIndicatorDescription': '设置侧边栏 Feed 图标的未读提示方式。',
+  'desktop.feed.display.unreadIndicatorDim': '图标明暗',
+  'desktop.feed.display.unreadIndicatorDot': '未读圆点',
+  'desktop.feed.fetch.allowLocal': '允许局域网订阅',
+  'desktop.feed.fetch.allowLocalDescription': '允许订阅本机或局域网中的源。这类订阅默认仅在本机抓取。',
 };

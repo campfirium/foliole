@@ -62,9 +62,13 @@ function renderExternalDocumentSurface(
       <FeedWorkspaceDocumentSurface
         canGoBack={props.canGoBack}
         canGoForward={props.canGoForward}
+        documentMaxWidth={readingContentWidth}
+        editorAppearanceKey={editorAppearanceKey}
         onGoBack={props.onGoBack}
         onGoForward={props.onGoForward}
         onOpenNode={props.onSelectNode}
+        onOpenSelection={props.onOpenExternalSelection}
+        onPreviewEditorReady={props.onExternalPreviewEditorReady ?? (() => undefined)}
         selection={props.externalSelection}
       />
     );

@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { AlignLeft, Check, CircleArrowOutUpRight, LoaderCircle } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { formatFeedTopicContent } from '../../../../lib/core/feed/feedTopicContent';
@@ -7,18 +7,8 @@ import type { EditorAdapter } from '../../../features/editor/adapters/EditorAdap
 import { MarkdownEditor } from '../../../features/editor/components/MarkdownEditor';
 import { useAppearanceSettings } from '../../../features/settings/context/AppearanceSettingsProvider';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
-import {
-  AppDropdownMenu,
-  AppDropdownMenuContent,
-  AppDropdownMenuItem,
-  AppDropdownMenuSeparator,
-  AppDropdownMenuTrigger,
-  AppIconButton,
-  AppToolbar,
-  ToolbarActionGroup
-} from '../../../shared/ui';
+import { AppIconButton, AppToolbar, ToolbarActionGroup } from '../../../shared/ui';
 import { DocumentOutlineLayer } from '../DocumentOutlineLayer';
-import { MoreOptionsIcon } from '../DocumentPanelHeaderIcons';
 import { DocumentPanelHeaderNavigation } from '../DocumentPanelHeaderNavigation';
 import { READER_END_CUSHION_PADDING } from '../documentPanelSectionModel';
 
@@ -36,7 +26,6 @@ export interface FeedModeDocumentProps {
   onOpenOriginal: () => void;
   onSave: () => void;
   onSelect: (itemId: string) => void;
-  onToggleIgnored: () => void;
   onToggleRead: () => void;
   showDocumentOutline?: boolean;
 }
@@ -65,45 +54,42 @@ function useFeedReadingHistory(currentId: string, onSelect: (itemId: string) => 
   return { canGoBack: state.index > 0, canGoForward: state.index < state.ids.length - 1, go };
 }
 
-function FeedDocumentMoreMenu({
-  fetching,
-  item,
-  onFetchFullText,
-  onOpenOriginal,
-  onToggleIgnored,
-  onToggleRead
-}: {
+function FeedSourceActions({ fetching, item, onFetchFullText, onOpenOriginal }: {
   fetching: boolean;
   item: FeedItemWithLibraryMatch;
   onFetchFullText: () => void;
   onOpenOriginal: () => void;
-  onToggleIgnored: () => void;
-  onToggleRead: () => void;
 }) {
   const { t } = useLocalization();
+  if (!item.url) return null;
+  const fetchLabel = t(fetching ? 'desktop.feed.fullText.fetching' : 'desktop.feed.fullText.fetch');
+  const openLabel = t('desktop.feed.openOriginal');
   return (
-    <AppDropdownMenu>
-      <AppDropdownMenuTrigger asChild>
-        <AppIconButton className={ICON_BUTTON_CLASS_NAME} icon={<MoreOptionsIcon />} label={t('desktop.feed.moreActions', { title: item.title })} />
-      </AppDropdownMenuTrigger>
-      <AppDropdownMenuContent align="end" sideOffset={6}>
-        {item.fetchedHere && item.url ? (
-          <AppDropdownMenuItem data-testid="feed-fetch-full-text" disabled={fetching} onSelect={onFetchFullText}>
-            {fetching ? t('desktop.feed.fullText.fetching') : t('desktop.feed.fullText.fetch')}
-          </AppDropdownMenuItem>
-        ) : null}
-        {item.url ? (
-          <AppDropdownMenuItem onSelect={onOpenOriginal}>{t('desktop.feed.openOriginal')}</AppDropdownMenuItem>
-        ) : null}
-        {item.url ? <AppDropdownMenuSeparator /> : null}
-        <AppDropdownMenuItem onSelect={onToggleRead}>{item.isRead ? t('desktop.feed.markUnread') : t('desktop.feed.markRead')}</AppDropdownMenuItem>
-        <AppDropdownMenuItem data-testid="feed-ignore-toggle" onSelect={onToggleIgnored}>{item.isIgnored ? t('desktop.feed.unignore') : t('desktop.feed.ignore')}</AppDropdownMenuItem>
-      </AppDropdownMenuContent>
-    </AppDropdownMenu>
+    <>
+      {item.fetchedHere ? (
+        <AppIconButton
+          className={ICON_BUTTON_CLASS_NAME}
+          data-testid="feed-fetch-full-text"
+          disabled={fetching}
+          icon={fetching
+            ? <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" size={15} strokeWidth={1.8} />
+            : <AlignLeft aria-hidden="true" size={15} strokeWidth={1.8} />}
+          label={fetchLabel}
+          onClick={onFetchFullText}
+          title={fetchLabel}
+        />
+      ) : null}
+      <AppIconButton
+        className={ICON_BUTTON_CLASS_NAME}
+        icon={<CircleArrowOutUpRight aria-hidden="true" size={15} strokeWidth={1.8} />}
+        label={openLabel}
+        onClick={onOpenOriginal}
+        title={openLabel}
+      />
+    </>
   );
 }
 
-/** The frame's document header: navigation on the left; checkmark read toggle, bookmark save and a ⋯ menu on the right. */
 function FeedDocumentHeader(props: FeedModeDocumentProps & { fullText: FullTextFetch }) {
   const { t } = useLocalization();
   const { item } = props;
@@ -114,28 +100,33 @@ function FeedDocumentHeader(props: FeedModeDocumentProps & { fullText: FullTextF
     if (shouldFetchFullTextOnOpen(item)) void fetchFullText(item, true);
   }, [fetchFullText, item]);
   const saveState = resolveFeedSaveButtonState(item);
+  const readLabel = t(item.isRead ? 'desktop.feed.markUnread' : 'desktop.feed.markRead');
   return (
     <AppToolbar as="header" className="min-h-8">
       <h2 className="sr-only">{t('desktop.document.content')}</h2>
-      <div className="[container-type:inline-size] min-w-0 flex-1">
+      {/* Reserves the reader scroller's gutter, so this rail centers on the same column as the post. */}
+      <div className="min-w-0 flex-1 overflow-hidden [container-type:inline-size] [scrollbar-gutter:stable] [scrollbar-width:thin]">
         <div className="mx-auto grid w-full max-w-[var(--document-max-width)] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-[var(--document-content-inline-padding)]">
-          <DocumentPanelHeaderNavigation
-            canGoBack={history.canGoBack}
-            canGoForward={history.canGoForward}
-            canGoParent={false}
-            onGoBack={() => history.go(-1)}
-            onGoForward={() => history.go(1)}
-            onGoParent={() => undefined}
-          />
+          <div className="-ml-3">
+            <DocumentPanelHeaderNavigation
+              canGoBack={history.canGoBack}
+              canGoForward={history.canGoForward}
+              canGoParent={false}
+              onGoBack={() => history.go(-1)}
+              onGoForward={() => history.go(1)}
+              onGoParent={() => undefined}
+            />
+          </div>
           <span aria-hidden="true" />
-          <ToolbarActionGroup ariaLabel={t('desktop.document.editorActions')} className="justify-end">
+          <ToolbarActionGroup ariaLabel={t('desktop.document.editorActions')} className="-mr-2.5 justify-end">
             <AppIconButton
               aria-pressed={item.isRead}
               className={`${ICON_BUTTON_CLASS_NAME} aria-pressed:text-[var(--role-accent)]`}
               data-testid="feed-read-toggle"
               icon={<Check aria-hidden="true" size={15} strokeWidth={1.9} />}
-              label={item.isRead ? t('desktop.feed.markUnread') : t('desktop.feed.markRead')}
+              label={readLabel}
               onClick={props.onToggleRead}
+              title={readLabel}
             />
             <AppIconButton
               aria-pressed={saveState !== 'save'}
@@ -145,13 +136,11 @@ function FeedDocumentHeader(props: FeedModeDocumentProps & { fullText: FullTextF
               label={t(SAVE_LABEL_KEYS[saveState])}
               onClick={props.onSave}
             />
-            <FeedDocumentMoreMenu
+            <FeedSourceActions
               fetching={busyIds.has(item.id)}
               item={item}
               onFetchFullText={() => void fetchFullText(item)}
               onOpenOriginal={props.onOpenOriginal}
-              onToggleIgnored={props.onToggleIgnored}
-              onToggleRead={props.onToggleRead}
             />
           </ToolbarActionGroup>
         </div>

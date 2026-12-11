@@ -1,37 +1,78 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
+import { DEFAULT_FEED_FETCH_SETTINGS } from '../../../../lib/core/feed/feedSchedule';
+import { renderWithLocalization } from '../../../shared/localization/testLocalization';
+
 import { FeedRailAction } from './FeedRailAction';
-import { setFeedRailUnreadDot } from './feedRailUnreadDot';
+import { FeedSettingsSection } from './FeedSettingsSection';
+import { closeFeedView, notifyFeedDataChanged, openFeedView } from './feedViewStore';
 
-let unreadCounts: Record<string, number> = { a: 150, b: 3 };
+const { countUnread } = vi.hoisted(() => ({ countUnread: vi.fn() }));
 
-vi.mock('./feedViewStore', () => ({
-  sumFeedUnreadCounts: (counts: Record<string, number>) => Object.values(counts).reduce((total, count) => total + count, 0),
-  useFeedUnreadCounts: () => unreadCounts,
-  useFeedViewOpen: () => false
+vi.mock('../../../shared/platform/desktop/feedRepository', () => ({
+  getFeedRepository: () => ({
+    countUnread,
+    loadFetchSettings: async () => DEFAULT_FEED_FETCH_SETTINGS,
+    loadCloudFetchingSettings: async () => null
+  })
 }));
 
+const preferenceKey = 'foliole-feed-rail-unread-dot';
+
 afterEach(() => {
-  unreadCounts = { a: 150, b: 3 };
-  act(() => setFeedRailUnreadDot(true));
+  localStorage.removeItem(preferenceKey);
+  closeFeedView();
+  countUnread.mockReset();
 });
 
-function renderRail() {
-  return render(<FeedRailAction className="" icon={<i />} label="Feed" onClick={() => undefined} />);
-}
+it('shows the unread dot for the saved non-dimming preference', async () => {
+  localStorage.setItem(preferenceKey, 'false');
+  countUnread.mockResolvedValue({ feed: 153 });
+  renderWithLocalization(<FeedRailAction className="" icon={<svg />} label="Feed" onClick={() => undefined} />);
 
-it('keeps the icon normal while posts are unread, and never shows a number', () => {
-  renderRail();
-  expect(screen.getByRole('button').dataset.feedDimmed).toBeUndefined();
-  expect(screen.queryByText('99+')).toBeNull();
+  const button = screen.getByRole('button', { name: 'Feed' });
+  await waitFor(() => expect(button).toHaveAttribute('data-feed-unread', '153'));
+  expect(screen.getByTestId('feed-rail-unread-dot')).toBeVisible();
+  expect(button).not.toHaveAttribute('data-feed-dimmed');
+
+  countUnread.mockResolvedValue({});
+  act(() => notifyFeedDataChanged());
+  await waitFor(() => expect(screen.queryByTestId('feed-rail-unread-dot')).not.toBeInTheDocument());
+  expect(button).not.toHaveAttribute('data-feed-dimmed');
 });
 
-it('fades the icon when nothing is unread, unless the setting is off', () => {
-  unreadCounts = {};
-  const view = renderRail();
-  expect(screen.getByRole('button').dataset.feedDimmed).toBe('true');
-  act(() => setFeedRailUnreadDot(false));
-  expect(screen.getByRole('button').dataset.feedDimmed).toBeUndefined();
+it('applies the selected unread style to the live rail and restores it on remount', async () => {
+  countUnread.mockResolvedValue({});
+  const content = (
+    <>
+      <FeedSettingsSection />
+      <FeedRailAction className="" icon={<svg />} label="Feed" onClick={() => undefined} />
+    </>
+  );
+  const view = renderWithLocalization(content);
+
+  const button = screen.getByRole('button', { name: 'Feed' });
+  expect(screen.queryByRole('switch', { name: 'Compact post list' })).not.toBeInTheDocument();
+  expect(screen.getByRole('radio', { name: 'Icon brightness' })).toBeChecked();
+  expect(button).toHaveAttribute('data-feed-dimmed', 'true');
+  act(() => openFeedView());
+  expect(button).not.toHaveAttribute('data-feed-dimmed');
+  act(() => closeFeedView());
+
+  countUnread.mockResolvedValue({ feed: 5 });
+  act(() => notifyFeedDataChanged());
+  await waitFor(() => expect(button).not.toHaveAttribute('data-feed-dimmed'));
+  expect(screen.queryByTestId('feed-rail-unread-dot')).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('radio', { name: 'Unread dot' }));
+  expect(screen.getByTestId('feed-rail-unread-dot')).toBeVisible();
   view.unmount();
+
+  renderWithLocalization(content);
+  expect(screen.getByRole('radio', { name: 'Unread dot' })).toBeChecked();
+  expect(await screen.findByTestId('feed-rail-unread-dot')).toBeVisible();
+
+  fireEvent.click(screen.getByRole('radio', { name: 'Icon brightness' }));
+  expect(screen.queryByTestId('feed-rail-unread-dot')).not.toBeInTheDocument();
 });

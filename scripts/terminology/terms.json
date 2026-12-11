@@ -7,6 +7,104 @@
   ],
   "terms": [
     {
+      "id": "feed",
+      "en": "Feed",
+      "zhHans": "Feed",
+      "status": "decided",
+      "meaning": "The workspace for reading subscribed articles."
+    },
+    {
+      "id": "feed-automatic-fetching",
+      "en": "Automatic Fetching",
+      "zhHans": "自动抓取",
+      "status": "decided",
+      "meaning": "Scheduled checks for subscription updates on the fetching computer."
+    },
+    {
+      "id": "feed-cloud-fetching",
+      "en": "Cloud Fetching",
+      "zhHans": "云端抓取",
+      "status": "decided",
+      "meaning": "Scheduled subscription checks by the user’s Cloudflare service."
+    },
+    {
+      "id": "feed-fetch-on-startup",
+      "en": "Fetch on Startup",
+      "zhHans": "启动时抓取",
+      "status": "decided",
+      "meaning": "Check subscriptions when Foliole starts."
+    },
+    {
+      "id": "feed-fetch-interval",
+      "en": "Fetch Interval",
+      "zhHans": "抓取间隔",
+      "status": "decided",
+      "meaning": "The interval between automatic checks on the fetching computer."
+    },
+    {
+      "id": "feed-allow-local-network-feeds",
+      "en": "Allow Local Network Feeds",
+      "zhHans": "允许局域网订阅",
+      "status": "decided",
+      "meaning": "Allow the fetching computer to subscribe to feeds on itself or its local network."
+    },
+    {
+      "id": "feed-manage-subscriptions",
+      "en": "Manage Subscriptions",
+      "zhHans": "订阅管理",
+      "status": "decided",
+      "meaning": "The Feed view for changing subscriptions and importing or exporting OPML."
+    },
+    {
+      "id": "feed-access-token",
+      "en": "Access Token",
+      "zhHans": "访问令牌",
+      "status": "decided",
+      "meaning": "The token Foliole uses to connect to the cloud fetching service."
+    },
+    {
+      "id": "feed-last-synced",
+      "en": "Last Synced",
+      "zhHans": "上次同步",
+      "status": "decided",
+      "meaning": "The latest attempt to sync with the cloud fetching service, with an error if it failed."
+    },
+    {
+      "id": "feed-sync-now",
+      "en": "Sync Now",
+      "zhHans": "立即同步",
+      "status": "decided",
+      "meaning": "Sync with the cloud fetching service immediately."
+    },
+    {
+      "id": "feed-deployment-guide",
+      "en": "Deployment Guide",
+      "zhHans": "部署指南",
+      "status": "decided",
+      "meaning": "The instructions for setting up the cloud fetching service."
+    },
+    {
+      "id": "feed-fetch",
+      "en": "Fetch",
+      "zhHans": "抓取",
+      "status": "decided",
+      "meaning": "Request subscription content from its source."
+    },
+    {
+      "id": "feed-refresh",
+      "en": "Refresh",
+      "zhHans": "刷新",
+      "status": "decided",
+      "meaning": "Check for newer content in the current Feed view. The action may trigger cloud sync and fetching."
+    },
+    {
+      "id": "feed-sync",
+      "en": "Sync",
+      "zhHans": "同步",
+      "status": "decided",
+      "meaning": "In Cloud Fetching settings, download cloud articles and send eligible subscriptions to the cloud service."
+    },
+    {
       "id": "folder",
       "en": "Folder",
       "zhHans": "文件夹",
