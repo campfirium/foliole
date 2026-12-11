@@ -21,7 +21,7 @@ describe('CompanionNavSettingsContent', () => {
     const browseSwitch = screen.getByTestId('companion-settings-searchbar-browse');
     expect(directorySwitch).toHaveAttribute('aria-checked', 'true');
     expect(browseSwitch).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByTestId('companion-settings-searchbar-feed')).toHaveAttribute('aria-checked', 'true');
+    expect(screen.queryByTestId('companion-settings-searchbar-feed')).not.toBeInTheDocument();
 
     fireEvent.click(directorySwitch);
     expect(directorySwitch).toHaveAttribute('aria-checked', 'false');
@@ -29,7 +29,7 @@ describe('CompanionNavSettingsContent', () => {
     expect(screen.getByText('Keep at least one library search bar on while Feed is in the bottom bar.')).toBeInTheDocument();
   });
 
-  it('hides the Feed search bar row and unlocks both library search bar switches when Feed is disabled', () => {
+  it('unlocks both library search bar switches when Feed is disabled', () => {
     renderWithLocalization(<CompanionNavSettingsContent />);
 
     fireEvent.click(screen.getByTestId('companion-settings-feed-enabled'));
