@@ -24,7 +24,6 @@ export const REVIEW_WINDOW_MS = 6 * 60 * 60 * 1000;
 export const CHECK_INTERVAL_MS = 10 * 60 * 1000;
 const PLAY_URL = `https://play.google.com/apps/testing/${PLAY_PACKAGE}`;
 const FAILED = new Set(['rejected', 'unavailable']);
-const IN_REVIEW = new Set(['in-review', 'verifying']);
 
 // channels: one entry per selected store platform, { id, status, registeredAt }. Status follows the website
 // projection: available, in-review, verifying, rejected, unavailable; unknown means the query itself failed.
@@ -39,8 +38,9 @@ export function decideHostedPublication({ channels, now, windowMs = REVIEW_WINDO
   if (channels.every(channel => channel.status === 'available')) return { action: 'publish', reason: 'every store approved' };
   const deadline = Math.max(...channels.map(channel => Date.parse(channel.registeredAt))) + windowMs;
   const waiting = channels.filter(channel => channel.status !== 'available');
-  if (now >= deadline && waiting.every(channel => IN_REVIEW.has(channel.status))) {
-    return { action: 'publish', reason: `review window elapsed; still in review: ${waiting.map(c => c.id).join(', ')}` };
+  // After the window a store that is still reviewing, or whose status cannot be read, no longer holds publication.
+  if (now >= deadline) {
+    return { action: 'publish', reason: `review window elapsed; not yet approved: ${waiting.map(c => `${c.id} (${c.status})`).join(', ')}` };
   }
   return { action: 'wait', deadline, reason: waiting.map(channel => `${channel.id} is ${channel.status}`).join(', ') };
 }

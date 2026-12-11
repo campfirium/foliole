@@ -40,9 +40,10 @@ describe('hosted publication decision', () => {
     }
   });
 
-  it('keeps waiting after the window while a store cannot be queried', () => {
-    expect(decideHostedPublication({ now: T0 + 2 * REVIEW_WINDOW_MS,
-      channels: [{ id: 'ios', status: 'unknown', registeredAt: at(0) }] }).action).toBe('wait');
+  it('publishes after the window when a store status cannot be queried, and waits before it', () => {
+    const channels = [{ id: 'ios', status: 'unknown', registeredAt: at(0) }];
+    expect(decideHostedPublication({ now: T0 + REVIEW_WINDOW_MS - 1, channels }).action).toBe('wait');
+    expect(decideHostedPublication({ now: T0 + REVIEW_WINDOW_MS, channels }).action).toBe('publish');
   });
 
   it('never publishes a rejected or unavailable build or one without a recorded submission', () => {
@@ -102,7 +103,7 @@ describe('hosted publication run', () => {
   it('hands the remaining wait to the next job and fails when the last job still has no decision', async () => {
     const pending = await scenario({ statuses: [ios('in-review', 300)], budgetMs: 20 * 60 * 1000 });
     await expect(pending.result).resolves.toMatchObject({ state: 'pending' });
-    const last = await scenario({ statuses: [ios('unknown')], budgetMs: 20 * 60 * 1000, final: true });
+    const last = await scenario({ statuses: [ios('in-review', 300)], budgetMs: 20 * 60 * 1000, final: true });
     await expect(last.result).rejects.toThrow('still waiting');
     expect(last.published).toBe(false);
   });
