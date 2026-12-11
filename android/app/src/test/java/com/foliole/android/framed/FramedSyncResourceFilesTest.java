@@ -53,6 +53,28 @@ public final class FramedSyncResourceFilesTest {
     }
 
     @Test
+    public void recognizesAvifAndBmpImagesFromTheirHeaders() throws Exception {
+        File root = Files.createTempDirectory("foliole-framed-image").toFile();
+        try {
+            byte[] avif = { 0, 0, 0, 20, 'f', 't', 'y', 'p', 'm', 'i', 'f', '1', 0, 0, 0, 0, 'a', 'v', 'i', 'f' };
+            byte[] bmp = new byte[60];
+            bmp[0] = 'B';
+            bmp[1] = 'M';
+            bmp[10] = 54;
+            bmp[14] = 40;
+            for (byte[] bytes : new byte[][] { avif, bmp }) {
+                File image = new File(root, "image.partial");
+                Files.write(image.toPath(), bytes);
+                byte[] hash = MessageDigest.getInstance("SHA-256").digest(bytes);
+                assertEquals(FramedSyncResourceFiles.hex(hash) + (bytes == avif ? ".avif" : ".bmp"),
+                    FramedSyncResourceFiles.verify(image, hash, bytes.length, 2));
+            }
+        } finally {
+            delete(root);
+        }
+    }
+
+    @Test
     public void publishesByDurableCopyWithoutConsumingTheRetryablePartial() throws Exception {
         File root = Files.createTempDirectory("foliole-framed-publication").toFile();
         try {

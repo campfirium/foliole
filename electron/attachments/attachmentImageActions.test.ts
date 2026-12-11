@@ -2,15 +2,18 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
 const fixture = vi.hoisted(() => ({
-  dialog: vi.fn(), references: vi.fn(), description: vi.fn(), resolve: vi.fn()
+  dialog: vi.fn(), references: vi.fn(), description: vi.fn(), resolve: vi.fn(),
+  fromBuffer: vi.fn(), fromPath: vi.fn(), writeImage: vi.fn()
 }));
-vi.mock('electron', () => ({ dialog: { showSaveDialog: fixture.dialog }, nativeImage: {} }));
-vi.mock('../clipboardAccess.js', () => ({ electronClipboardAccess: {} }));
+vi.mock('electron', () => ({ dialog: { showSaveDialog: fixture.dialog },
+  nativeImage: { createFromBuffer: fixture.fromBuffer, createFromPath: fixture.fromPath }
+}));
+vi.mock('../clipboardAccess.js', () => ({ electronClipboardAccess: { writeImage: fixture.writeImage } }));
 vi.mock('../database/attachmentResourceDescription.js', () => ({ loadAttachmentResourceDescription: fixture.description }));
 vi.mock('../database/nodeResources.js', () => ({ loadNodeResourceReferences: fixture.references }));
 vi.mock('./resourceResolver.js', () => ({ resolveAttachmentFile: fixture.resolve }));
 
-import { exportAttachmentImage } from './attachmentImageActions.js';
+import { copyAttachmentImageToClipboard, exportAttachmentImage } from './attachmentImageActions.js';
 
 const key = `${'a'.repeat(64)}.png`;
 beforeEach(() => {
@@ -55,4 +58,19 @@ it('uses AVIF and BMP extensions and filters when exporting without an original 
     defaultPath: bmpKey,
     filters: [{ extensions: ['bmp'], name: 'Image files' }]
   }));
+});
+
+it('copies the converted PNG when one is supplied, otherwise the stored file', async () => {
+  const image = { isEmpty: () => false };
+  fixture.fromBuffer.mockReturnValue(image);
+  fixture.fromPath.mockReturnValue(image);
+
+  await expect(copyAttachmentImageToClipboard(key, Buffer.from('png').toString('base64')))
+    .resolves.toEqual({ status: 'copied' });
+  expect(fixture.fromBuffer).toHaveBeenCalledWith(Buffer.from('png'));
+  expect(fixture.fromPath).not.toHaveBeenCalled();
+
+  await copyAttachmentImageToClipboard(key);
+  expect(fixture.fromPath).toHaveBeenCalledWith(`/library/Assets/${key}`);
+  expect(fixture.writeImage).toHaveBeenCalledTimes(2);
 });

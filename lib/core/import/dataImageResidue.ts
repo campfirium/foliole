@@ -12,8 +12,8 @@ import { UNIMPORTABLE_IMAGE_PLACEHOLDER, type TextReplacement } from './importDa
 const MIN_HEAD_CHARS = 256;
 const MIN_TAIL_CHARS = 1000;
 const MAX_IMAGE_BYTES = 32 * 1024 * 1024;
-const RASTER = /^data:image\/(png|jpe?g|gif|webp);base64,(.*)$/is;
-const OPEN_HEAD = /(?:!\[[^\]\n]*\]\(<?|<img\b[^<>\n]*?\bsrc\s*=\s*["']?)(data:image\/(?:png|jpe?g|gif|webp);base64,[A-Za-z0-9+/]*={0,2})/gi;
+const RASTER = /^data:image\/(png|jpe?g|gif|webp|avif|bmp);base64,(.*)$/is;
+const OPEN_HEAD = /(?:!\[[^\]\n]*\]\(<?|<img\b[^<>\n]*?\bsrc\s*=\s*["']?)(data:image\/(?:png|jpe?g|gif|webp|avif|bmp);base64,[A-Za-z0-9+/]*={0,2})/gi;
 // What may follow the payload of an image that is still closed.
 const CLOSER = /^(?:>?(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'))?[ \t]*\)|["'])/;
 const BASE64_RUN = /[A-Za-z0-9+/]+={0,2}/g;
@@ -27,8 +27,51 @@ function decodeBytes(base64: string) {
   }
 }
 
+function uint(bytes: Uint8Array, offset: number, length: number, littleEndian: boolean) {
+  let value = 0;
+  for (let index = 0; index < length; index += 1) {
+    value = value * 256 + (bytes[offset + (littleEndian ? length - 1 - index : index)] ?? 0);
+  }
+  return value;
+}
+
+// Decoders ignore stray trailing bytes, so only a box running past the data, or no image box at all, is a cut.
+function isCutAvif(bytes: Uint8Array) {
+  let offset = 0;
+  let hasImageBox = false;
+  while (offset + 8 <= bytes.length) {
+    const type = String.fromCharCode(...bytes.subarray(offset + 4, offset + 8));
+    if (type === 'meta' || type === 'mdat') hasImageBox = true;
+    let size = uint(bytes, offset, 4, false);
+    if (size === 0) break;
+    if (size === 1) size = uint(bytes, offset + 8, 8, false);
+    if (size < 8) break;
+    if (offset + size > bytes.length) return true;
+    offset += size;
+  }
+  return !hasImageBox;
+}
+
+// The size in the file header is often wrong, so the pixel rows must be missing too.
+function isCutBmp(bytes: Uint8Array) {
+  if (uint(bytes, 2, 4, true) <= bytes.length) return false;
+  const headerSize = uint(bytes, 14, 4, true);
+  const core = headerSize === 12;
+  const compression = core ? 0 : uint(bytes, 30, 4, true);
+  if (compression !== 0 && compression !== 3) return false;
+  const width = core ? uint(bytes, 18, 2, true) : uint(bytes, 18, 4, true);
+  const rawHeight = core ? uint(bytes, 20, 2, true) : uint(bytes, 22, 4, true);
+  // A negative height stores the rows top down.
+  const height = !core && rawHeight > 0x7fffffff ? 0x100000000 - rawHeight : rawHeight;
+  const bitsPerPixel = uint(bytes, core ? 24 : 28, 2, true);
+  const rowBytes = Math.floor((width * bitsPerPixel + 31) / 32) * 4;
+  return uint(bytes, 10, 4, true) + rowBytes * height > bytes.length;
+}
+
 // Some images display without a perfect ending, so those endings do not prove a cut.
 function endsLikeWholeImage(bytes: Uint8Array, mimeType: string) {
+  if (mimeType === 'image/avif') return !isCutAvif(bytes);
+  if (mimeType === 'image/bmp') return !isCutBmp(bytes);
   if (mimeType === 'image/gif') return bytes.at(-1) === 0;
   if (mimeType !== 'image/jpeg') return false;
   let end = bytes.length;

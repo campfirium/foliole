@@ -59,7 +59,10 @@ function resolveDialogFilters(fileName: string, mimeType: string | null) {
   return [{ extensions: ['png'], name: 'PNG images' }];
 }
 
-export async function copyAttachmentImageToClipboard(attachmentId: string): Promise<NativeCopyAttachmentImageResult> {
+export async function copyAttachmentImageToClipboard(
+  attachmentId: string,
+  pngBase64?: string
+): Promise<NativeCopyAttachmentImageResult> {
   const description = await loadAttachmentResourceDescription(attachmentId);
   if (!description) return { status: 'not_found' };
   const resolved = await resolveAttachmentFile(description.storageKey);
@@ -67,7 +70,9 @@ export async function copyAttachmentImageToClipboard(attachmentId: string): Prom
     return { status: resolved.status };
   }
 
-  const image = nativeImage.createFromPath(resolved.filePath);
+  const image = pngBase64
+    ? nativeImage.createFromBuffer(Buffer.from(pngBase64, 'base64'))
+    : nativeImage.createFromPath(resolved.filePath);
   if (image.isEmpty()) {
     return { status: 'invalid_image' };
   }

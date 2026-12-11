@@ -120,7 +120,7 @@ export function handleStorageAttachmentCommand(
   }
 
   if (command === NATIVE_COMMANDS.copyAttachmentImageToClipboard) {
-    return copyAttachmentImageToClipboard(asString(args.storage_key, 'storage_key'));
+    return copyAttachmentImageToClipboard(asString(args.storage_key, 'storage_key'), args.png_base64 as string | undefined);
   }
 
   if (command === NATIVE_COMMANDS.exportAttachmentImage) {

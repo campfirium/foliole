@@ -114,6 +114,7 @@ export type NativeUtilityCommandMap = NativeWindowControlCommandMap & {
   [NATIVE_COMMANDS.copyAttachmentImageToClipboard]: {
     args: {
       storage_key: string;
+      png_base64?: string;
     };
     result: NativeCopyAttachmentImageResult;
   };

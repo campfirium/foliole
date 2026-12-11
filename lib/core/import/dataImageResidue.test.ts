@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { isDataImageResidue } from './dataImageResidue.js';
 import { UNIMPORTABLE_IMAGE_PLACEHOLDER as GONE } from './importDataImages.js';
 import { convertStoredDataImageContent } from './storedDataImages.js';
 
@@ -65,5 +66,52 @@ describe('remains of cut inline images', () => {
   it('changes nothing about remains unless cleanup is requested', () => {
     expect(convertStoredDataImageContent(`![a](data:image/png;base64,${HEAD}`)).toBeNull();
     expect(convertStoredDataImageContent(`${TAIL})`)).toBeNull();
+  });
+});
+
+function avifBox(type: string, payload: Buffer, declared = payload.length + 8) {
+  const header = Buffer.alloc(8);
+  header.writeUInt32BE(declared, 0);
+  header.write(type, 4);
+  return Buffer.concat([header, payload]);
+}
+
+const FTYP = avifBox('ftyp', Buffer.from('avif\0\0\0\0avifmif1', 'binary'));
+const META = avifBox('meta', Buffer.alloc(64));
+const MDAT = avifBox('mdat', Buffer.alloc(600, 7));
+
+function bmp({ declared, missing = 0, height = 10 }: { declared?: number; missing?: number; height?: number } = {}) {
+  const bytes = Buffer.alloc(54 + 40 * 10);
+  bytes.write('BM');
+  bytes.writeUInt32LE(declared ?? bytes.length, 2);
+  bytes.writeUInt32LE(54, 10);
+  bytes.writeUInt32LE(40, 14);
+  bytes.writeInt32LE(10, 18);
+  bytes.writeInt32LE(height, 22);
+  bytes.writeUInt16LE(32, 28);
+  return bytes.subarray(0, bytes.length - missing);
+}
+
+const dataUrl = (type: string, bytes: Buffer) => `data:image/${type};base64,${bytes.toString('base64')}`;
+
+describe('remains of cut AVIF and BMP images', () => {
+  it.each([
+    ['an AVIF cut inside a box', 'avif', Buffer.concat([FTYP, META, MDAT.subarray(0, 300)])],
+    ['an AVIF with no image box left', 'avif', Buffer.concat([FTYP, Buffer.alloc(200)])],
+    ['a BMP with missing rows', 'bmp', bmp({ missing: 120 })],
+    ['a top-down BMP with missing rows', 'bmp', bmp({ missing: 120, height: -10 })]
+  ])('replaces %s', (_label, type, bytes) => {
+    expect(clean(`before\n\n![a](${dataUrl(type, bytes)})\n\nafter`)).toBe(`before\n\n${GONE}\n\nafter`);
+  });
+
+  it.each([
+    ['a whole AVIF', 'avif', Buffer.concat([FTYP, META, MDAT])],
+    ['an AVIF with stray trailing bytes', 'avif', Buffer.concat([FTYP, META, MDAT, Buffer.from([1, 2, 3])])],
+    ['an AVIF whose last box runs to the end', 'avif', Buffer.concat([FTYP, META, avifBox('mdat', Buffer.alloc(600), 0)])],
+    ['a BMP with an oversized header size', 'bmp', bmp({ declared: 90_000 })],
+    ['a BMP with no header size', 'bmp', bmp({ declared: 0 })],
+    ['a top-down BMP with an oversized header size', 'bmp', bmp({ declared: 90_000, height: -10 })]
+  ])('keeps %s', (_label, type, bytes) => {
+    expect(isDataImageResidue(dataUrl(type, bytes))).toBe(false);
   });
 });
