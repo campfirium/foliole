@@ -4,15 +4,18 @@ import {
   WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT,
   WORKSPACE_SURFACE_TONE_SHIFT_MAX,
   WORKSPACE_SURFACE_TONE_SHIFT_MIN,
-  WORKSPACE_SURFACE_TONE_SHIFT_STEP
+  WORKSPACE_SURFACE_TONE_SHIFT_STEP,
+  intensityToToneShift,
+  toneShiftToIntensity
 } from '../../model/workspaceSurfaceToneAdjust';
 
-const ZERO_TICK_PERCENT =
-  ((WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT - WORKSPACE_SURFACE_TONE_SHIFT_MIN) /
-    (WORKSPACE_SURFACE_TONE_SHIFT_MAX - WORKSPACE_SURFACE_TONE_SHIFT_MIN)) *
-  100;
+// The slider runs in intensity (+ stronger, − lighter), the reverse of the stored tone shift.
+const INTENSITY_MIN = toneShiftToIntensity(WORKSPACE_SURFACE_TONE_SHIFT_MAX);
+const INTENSITY_MAX = toneShiftToIntensity(WORKSPACE_SURFACE_TONE_SHIFT_MIN);
+const INTENSITY_DEFAULT = toneShiftToIntensity(WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT);
+const ZERO_TICK_PERCENT = ((INTENSITY_DEFAULT - INTENSITY_MIN) / (INTENSITY_MAX - INTENSITY_MIN)) * 100;
 
-function formatToneShiftValue(value: number) {
+function formatIntensityValue(value: number) {
   return value > 0 ? `+${value}%` : `${value}%`;
 }
 
@@ -36,18 +39,18 @@ export function WorkspaceSurfaceToneSlider(props: {
           aria-label={t('settings.appearance.surface.toneShift.aria')}
           className={settingsRangeClassName('relative z-surface w-full')}
           disabled={props.disabled}
-          max={WORKSPACE_SURFACE_TONE_SHIFT_MAX}
-          min={WORKSPACE_SURFACE_TONE_SHIFT_MIN}
-          onChange={(event) => props.onChange(Number(event.target.value))}
+          max={INTENSITY_MAX}
+          min={INTENSITY_MIN}
+          onChange={(event) => props.onChange(intensityToToneShift(Number(event.target.value)))}
           onDoubleClick={() => props.onChange(WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT)}
           step={WORKSPACE_SURFACE_TONE_SHIFT_STEP}
           title={t('settings.appearance.surface.toneShift.doubleClickReset')}
           type="range"
-          value={props.value}
+          value={toneShiftToIntensity(props.value)}
         />
       </div>
       <span className={settingsControlValueClassName('min-w-[2.5rem]')}>
-        {formatToneShiftValue(props.value)}
+        {formatIntensityValue(toneShiftToIntensity(props.value))}
       </span>
     </div>
   );

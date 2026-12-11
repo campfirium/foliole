@@ -3,11 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { parseWorkspaceSurfaceColor, workspaceSurfaceColorToHsl } from './workspaceSurfaceColor';
 import {
   DEFAULT_DARK_WORKSPACE_SURFACE_PALETTE,
-  DEFAULT_WORKSPACE_SURFACE_PALETTE
+  DEFAULT_WORKSPACE_SURFACE_PALETTE,
+  LEGACY_DEFAULT_WORKSPACE_SURFACE_PALETTE
 } from './workspaceSurfaceSettings';
 import {
   applyWorkspaceSurfaceToneShift,
   clampWorkspaceSurfaceToneShift,
+  intensityToToneShift,
+  toneShiftToIntensity,
   WORKSPACE_SURFACE_TONE_SHIFT_MAX,
   WORKSPACE_SURFACE_TONE_SHIFT_MIN
 } from './workspaceSurfaceToneAdjust';
@@ -35,7 +38,7 @@ describe('workspaceSurfaceToneAdjust', () => {
   });
 
   it('softens light palettes toward white as opaque hex while preserving pure white and faint non-white tints', () => {
-    const softened65 = applyWorkspaceSurfaceToneShift(DEFAULT_WORKSPACE_SURFACE_PALETTE, 65, 'light');
+    const softened65 = applyWorkspaceSurfaceToneShift(LEGACY_DEFAULT_WORKSPACE_SURFACE_PALETTE, 65, 'light');
     const softened80 = applyWorkspaceSurfaceToneShift(DEFAULT_WORKSPACE_SURFACE_PALETTE, 80, 'light');
 
     expect(softened65[0]).toBe('#e7e4e0');
@@ -45,6 +48,20 @@ describe('workspaceSurfaceToneAdjust', () => {
     expect(softened80[2]).not.toBe('#ffffff');
     expect(softened80[4]).not.toBe('#ffffff');
     expect(softened80.every((color) => /^#[0-9a-f]{6}$/.test(color))).toBe(true);
+  });
+
+  it('turns the lightest end into a plain white workspace', () => {
+    expect(applyWorkspaceSurfaceToneShift(DEFAULT_WORKSPACE_SURFACE_PALETTE, intensityToToneShift(-100), 'light'))
+      .toEqual(DEFAULT_WORKSPACE_SURFACE_PALETTE.map(() => '#ffffff'));
+  });
+
+  it('shows intensity with + for stronger and − for lighter, round-tripping stored values', () => {
+    expect(toneShiftToIntensity(40)).toBe(-40);
+    expect(toneShiftToIntensity(-40)).toBe(40);
+    expect(toneShiftToIntensity(0)).toBe(0);
+    expect(intensityToToneShift(25)).toBe(-25);
+    expect(intensityToToneShift(-100)).toBe(WORKSPACE_SURFACE_TONE_SHIFT_MAX);
+    expect(intensityToToneShift(100)).toBe(WORKSPACE_SURFACE_TONE_SHIFT_MIN);
   });
 
   it('enriches light palettes safely without darkening pure white or oversaturating surfaces', () => {

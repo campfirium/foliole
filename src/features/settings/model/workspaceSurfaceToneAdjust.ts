@@ -10,8 +10,10 @@ import {
 } from './workspaceSurfaceColor';
 import type { WorkspaceSurfaceColorMode, WorkspaceSurfacePalette } from './workspaceSurfaceSettings';
 
-export const WORKSPACE_SURFACE_TONE_SHIFT_MIN = -40;
-export const WORKSPACE_SURFACE_TONE_SHIFT_MAX = 80;
+// Stored value: positive softens toward the base (white in light mode), negative enriches.
+// The settings slider shows the opposite sign so that + reads as stronger color; see toneShiftToIntensity.
+export const WORKSPACE_SURFACE_TONE_SHIFT_MIN = -100;
+export const WORKSPACE_SURFACE_TONE_SHIFT_MAX = 100;
 export const WORKSPACE_SURFACE_TONE_SHIFT_STEP = 5;
 export const WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT = 0;
 
@@ -22,6 +24,15 @@ const DARK_FALLBACK_ANCHOR: WorkspaceSurfaceColorValue = { a: 1, b: 24, g: 25, r
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
+}
+
+/** The signed percentage the settings slider shows: + is stronger color, − is lighter. */
+export function toneShiftToIntensity(toneShift: number) {
+  return -clampWorkspaceSurfaceToneShift(toneShift) || 0;
+}
+
+export function intensityToToneShift(intensity: number) {
+  return clampWorkspaceSurfaceToneShift(-intensity) || 0;
 }
 
 export function clampWorkspaceSurfaceToneShift(value: number) {
@@ -40,8 +51,9 @@ function mixChannel(source: number, target: number, ratio: number) {
 }
 
 function softenLightColor(color: WorkspaceSurfaceColorValue, ratio: number): WorkspaceSurfaceColorValue {
-  if (isPureWhite(color)) {
-    return color;
+  if (isPureWhite(color) || ratio >= 1) {
+    // Full softening removes the surface color entirely: a plain white workspace.
+    return { a: color.a, b: 255, g: 255, r: 255 };
   }
   const mixed = {
     a: color.a,
