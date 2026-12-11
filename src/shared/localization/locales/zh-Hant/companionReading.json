@@ -127,5 +127,6 @@
   "companion.workspace.dismissEntireTopic": "Dismiss 整個主題",
   "companion.workspace.dismissEntireTopicDescription": "Dismiss 源主題及其所有衍生主題。",
   "companion.workspace.failure.dismissTopic": "無法關閉此主題。",
-  "companion.reading.queue": "佇列"
+  "companion.reading.queue": "佇列",
+  "companion.reading.fontFeed": "外觀（Feed）"
 }

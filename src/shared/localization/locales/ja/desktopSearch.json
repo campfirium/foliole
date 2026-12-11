@@ -136,5 +136,10 @@
   "desktop.editor.image.cropHandle.nw": "トリミングの左上のハンドル",
   "desktop.editor.image.cropHandle.ne": "トリミングの右上のハンドル",
   "desktop.editor.image.cropHandle.sw": "トリミングの左下のハンドル",
-  "desktop.editor.image.cropHandle.se": "トリミングの右下のハンドル"
+  "desktop.editor.image.cropHandle.se": "トリミングの右下のハンドル",
+  "desktop.palette.move.executeAndGo": "移動して開く",
+  "desktop.palette.move.searchFolders": "フォルダーを検索…",
+  "desktop.palette.move.recentFolders": "最近使った項目",
+  "desktop.palette.move.folders": "フォルダー",
+  "desktop.search.badge.feed": "Feed"
 }

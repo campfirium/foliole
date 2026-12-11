@@ -224,5 +224,6 @@
   "desktop.splitTopic.unavailable.noTopic": "Ouvrez un sujet pour le diviser.",
   "desktop.splitTopic.unavailable.readOnly": "Ce sujet est actuellement en lecture seule.",
   "desktop.splitTopic.unavailable.trash": "Restaurez ce sujet depuis la corbeille avant de le diviser.",
-  "desktop.rightPanel.assistant.settings": "Réglages d’Aide"
+  "desktop.rightPanel.assistant.settings": "Réglages d’Aide",
+  "desktop.rightPanel.assistant.skillsUsed": "Compétences utilisées : {names}"
 }

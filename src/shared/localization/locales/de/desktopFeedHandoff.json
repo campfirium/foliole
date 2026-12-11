@@ -1,0 +1,9 @@
+{
+  "desktop.feed.remoteGroupSummary": "{device} · {count} Abonnements",
+  "desktop.feed.remoteGroupSummaryOne": "{device} · 1 Abonnement",
+  "desktop.feed.takeOverAll": "Alle auf diesem Computer abrufen",
+  "desktop.feed.takeOverAllTitle": "Alle {count} Abonnements auf diesem Computer abrufen?",
+  "desktop.feed.takeOverAllDescription": "{device} übergibt diese Abonnements bei der nächsten Synchronisierung und beendet deren Abruf. Beiträge, Lesestatus und Lesepositionen bleiben erhalten. Wenn {device} Cloud-Abruf genutzt hat, verbinden Sie Cloudflare nach der Übergabe auf diesem Computer neu.",
+  "desktop.feed.takeOverAllRequested": "Übernahme für {count} Abonnements angefordert. Die Übergabe wird abgeschlossen, sobald {device} synchronisiert.",
+  "desktop.feed.takeOverAllPending": "Wartet auf Übergabe ({count})"
+}

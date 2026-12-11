@@ -189,5 +189,13 @@
   "companion.settings.storage.revertDeleteDescription": "La biblioteca apartada el {date} se elimina y ya no se podrá recuperar. Esto libera unos {size} y no se puede deshacer.",
   "companion.settings.storage.revertDeleteConfirm": "Eliminar",
   "companion.settings.storage.revertDeleting": "Eliminando biblioteca…",
-  "companion.settings.storage.restoreErrorNoPrevious": "No hay una biblioteca anterior en este teléfono."
+  "companion.settings.storage.restoreErrorNoPrevious": "No hay una biblioteca anterior en este teléfono.",
+  "companion.settings.navigation.title": "Navegación y Feed",
+  "companion.settings.navigation.detail": "Pestaña Feed y barras de búsqueda en las páginas",
+  "companion.settings.navigation.feedEnabled.title": "Activar Feed",
+  "companion.settings.navigation.feedEnabled.description": "Muestra Feed en la barra inferior y en Directorio. Desactívalo para devolver Buscar a la barra inferior.",
+  "companion.settings.navigation.searchBars.title": "Barras de búsqueda en páginas",
+  "companion.settings.navigation.searchBars.directory": "Directorio",
+  "companion.settings.navigation.searchBars.browse": "Explorar",
+  "companion.settings.navigation.searchBars.keepOneHint": "Mantén activada al menos una barra de búsqueda de la biblioteca mientras Feed esté en la barra inferior."
 }

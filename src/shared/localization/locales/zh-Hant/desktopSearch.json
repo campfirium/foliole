@@ -136,5 +136,10 @@
   "desktop.editor.image.cropHandle.nw": "左上角裁切控點",
   "desktop.editor.image.cropHandle.ne": "右上角裁切控點",
   "desktop.editor.image.cropHandle.sw": "左下角裁切控點",
-  "desktop.editor.image.cropHandle.se": "右下角裁切控點"
+  "desktop.editor.image.cropHandle.se": "右下角裁切控點",
+  "desktop.palette.move.executeAndGo": "移動並前往",
+  "desktop.palette.move.searchFolders": "搜尋資料夾…",
+  "desktop.palette.move.recentFolders": "最近使用",
+  "desktop.palette.move.folders": "資料夾",
+  "desktop.search.badge.feed": "Feed"
 }

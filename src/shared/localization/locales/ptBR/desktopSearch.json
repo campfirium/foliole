@@ -136,5 +136,10 @@
   "desktop.editor.image.cropHandle.nw": "Alça de corte superior esquerda",
   "desktop.editor.image.cropHandle.ne": "Alça de corte superior direita",
   "desktop.editor.image.cropHandle.sw": "Alça de corte inferior esquerda",
-  "desktop.editor.image.cropHandle.se": "Alça de corte inferior direita"
+  "desktop.editor.image.cropHandle.se": "Alça de corte inferior direita",
+  "desktop.palette.move.executeAndGo": "Mover e abrir",
+  "desktop.palette.move.searchFolders": "Pesquisar pastas…",
+  "desktop.palette.move.recentFolders": "Recentes",
+  "desktop.palette.move.folders": "Pastas",
+  "desktop.search.badge.feed": "Feed"
 }

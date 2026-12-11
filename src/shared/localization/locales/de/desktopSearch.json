@@ -136,5 +136,10 @@
   "desktop.editor.image.cropHandle.nw": "Zuschnittgriff oben links",
   "desktop.editor.image.cropHandle.ne": "Zuschnittgriff oben rechts",
   "desktop.editor.image.cropHandle.sw": "Zuschnittgriff unten links",
-  "desktop.editor.image.cropHandle.se": "Zuschnittgriff unten rechts"
+  "desktop.editor.image.cropHandle.se": "Zuschnittgriff unten rechts",
+  "desktop.palette.move.executeAndGo": "Verschieben & öffnen",
+  "desktop.palette.move.searchFolders": "Ordner durchsuchen…",
+  "desktop.palette.move.recentFolders": "Zuletzt verwendet",
+  "desktop.palette.move.folders": "Ordner",
+  "desktop.search.badge.feed": "Feed"
 }

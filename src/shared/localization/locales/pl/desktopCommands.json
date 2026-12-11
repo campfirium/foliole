@@ -149,5 +149,8 @@
   "desktop.history.pinFailed": "Nie udało się zmienić przypięcia.",
   "desktop.history.previousPage": "Poprzednia strona",
   "desktop.history.nextPage": "Następna strona",
-  "desktop.command.openMaterialHistory": "Historia"
+  "desktop.command.openMaterialHistory": "Historia",
+  "desktop.command.goToFlow": "Przejdź do Flow",
+  "desktop.command.goToFeed": "Przejdź do Feed",
+  "desktop.command.goToMain": "Przejdź do Main"
 }

@@ -149,5 +149,8 @@
   "desktop.history.pinFailed": "Impossibile modificare il blocco.",
   "desktop.history.previousPage": "Pagina precedente",
   "desktop.history.nextPage": "Pagina successiva",
-  "desktop.command.openMaterialHistory": "Cronologia"
+  "desktop.command.openMaterialHistory": "Cronologia",
+  "desktop.command.goToFlow": "Vai a Flow",
+  "desktop.command.goToFeed": "Vai a Feed",
+  "desktop.command.goToMain": "Vai a Main"
 }

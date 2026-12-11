@@ -149,5 +149,8 @@
   "desktop.history.pinFailed": "Die Anheftung konnte nicht geändert werden.",
   "desktop.history.previousPage": "Vorherige Seite",
   "desktop.history.nextPage": "Nächste Seite",
-  "desktop.command.openMaterialHistory": "Verlauf"
+  "desktop.command.openMaterialHistory": "Verlauf",
+  "desktop.command.goToFlow": "Zu Flow wechseln",
+  "desktop.command.goToFeed": "Zu Feed wechseln",
+  "desktop.command.goToMain": "Zu Main wechseln"
 }

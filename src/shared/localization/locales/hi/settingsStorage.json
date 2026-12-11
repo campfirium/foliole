@@ -237,5 +237,7 @@
   "settings.readwise.row.description": "एक जगह से Readwise का रूट फ़ोल्डर, फ़ाइल पढ़ने के नियम और इंपोर्ट के स्विच प्रबंधित करें।",
   "settings.readwise.row.configured": "स्थिति: सेटअप हो गया",
   "settings.readwise.row.needsSetup": "स्थिति: सेटअप करना बाकी है",
-  "settings.readwise.row.open": "Readwise Reader की सेटिंग खोलें"
+  "settings.readwise.row.open": "Readwise Reader की सेटिंग खोलें",
+  "settings.category.feed.label": "Feed",
+  "settings.category.feed.description": ""
 }

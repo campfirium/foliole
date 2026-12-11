@@ -189,5 +189,13 @@
   "companion.settings.storage.revertDeleteDescription": "{date} को अलग रखी गई लाइब्रेरी मिटा दी जाएगी और उसे फिर वापस नहीं लाया जा सकेगा। इससे लगभग {size} जगह खाली होगी और इसे पूर्ववत नहीं किया जा सकता।",
   "companion.settings.storage.revertDeleteConfirm": "मिटाएँ",
   "companion.settings.storage.revertDeleting": "लाइब्रेरी मिटाई जा रही है…",
-  "companion.settings.storage.restoreErrorNoPrevious": "इस फ़ोन पर कोई पिछली लाइब्रेरी नहीं है।"
+  "companion.settings.storage.restoreErrorNoPrevious": "इस फ़ोन पर कोई पिछली लाइब्रेरी नहीं है।",
+  "companion.settings.navigation.title": "नेविगेशन और Feed",
+  "companion.settings.navigation.detail": "Feed टैब और पेज खोज बार",
+  "companion.settings.navigation.feedEnabled.title": "Feed चालू करें",
+  "companion.settings.navigation.feedEnabled.description": "निचली बार और डायरेक्टरी में Feed दिखाएँ। इसे बंद करने पर निचली बार में फिर से खोज आ जाएगी।",
+  "companion.settings.navigation.searchBars.title": "पेज खोज बार",
+  "companion.settings.navigation.searchBars.directory": "डायरेक्टरी",
+  "companion.settings.navigation.searchBars.browse": "ब्राउज़ करें",
+  "companion.settings.navigation.searchBars.keepOneHint": "जब तक निचली बार में Feed है, लाइब्रेरी में कम से कम एक खोज बार चालू रखें।"
 }

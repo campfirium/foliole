@@ -136,5 +136,10 @@
   "desktop.editor.image.cropHandle.nw": "Maniglia di ritaglio in alto a sinistra",
   "desktop.editor.image.cropHandle.ne": "Maniglia di ritaglio in alto a destra",
   "desktop.editor.image.cropHandle.sw": "Maniglia di ritaglio in basso a sinistra",
-  "desktop.editor.image.cropHandle.se": "Maniglia di ritaglio in basso a destra"
+  "desktop.editor.image.cropHandle.se": "Maniglia di ritaglio in basso a destra",
+  "desktop.palette.move.executeAndGo": "Sposta e apri",
+  "desktop.palette.move.searchFolders": "Cerca cartelle…",
+  "desktop.palette.move.recentFolders": "Recenti",
+  "desktop.palette.move.folders": "Cartelle",
+  "desktop.search.badge.feed": "Feed"
 }

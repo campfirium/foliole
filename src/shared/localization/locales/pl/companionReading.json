@@ -127,5 +127,6 @@
   "companion.workspace.dismissEntireTopic": "Zastosuj Dismiss do całego tematu",
   "companion.workspace.dismissEntireTopicDescription": "Stosuje Dismiss do tematu źródłowego i wszystkich jego tematów pochodnych.",
   "companion.workspace.failure.dismissTopic": "Nie udało się odrzucić tego tematu.",
-  "companion.reading.queue": "Kolejka"
+  "companion.reading.queue": "Kolejka",
+  "companion.reading.fontFeed": "Wygląd (Feed)"
 }

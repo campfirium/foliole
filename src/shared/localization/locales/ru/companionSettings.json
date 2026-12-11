@@ -189,5 +189,13 @@
   "companion.settings.storage.revertDeleteDescription": "Библиотека, отложенная {date}, будет удалена, и вернуть её будет нельзя. Это освободит около {size} и не может быть отменено.",
   "companion.settings.storage.revertDeleteConfirm": "Удалить",
   "companion.settings.storage.revertDeleting": "Удаление библиотеки…",
-  "companion.settings.storage.restoreErrorNoPrevious": "На этом телефоне нет предыдущей библиотеки."
+  "companion.settings.storage.restoreErrorNoPrevious": "На этом телефоне нет предыдущей библиотеки.",
+  "companion.settings.navigation.title": "Навигация и Feed",
+  "companion.settings.navigation.detail": "Вкладка Feed и строки поиска на страницах",
+  "companion.settings.navigation.feedEnabled.title": "Включить Feed",
+  "companion.settings.navigation.feedEnabled.description": "Показывать Feed на нижней панели и в Каталоге. Если выключить, на нижнюю панель вернётся Поиск.",
+  "companion.settings.navigation.searchBars.title": "Строки поиска на страницах",
+  "companion.settings.navigation.searchBars.directory": "Каталог",
+  "companion.settings.navigation.searchBars.browse": "Обзор",
+  "companion.settings.navigation.searchBars.keepOneHint": "Пока Feed находится на нижней панели, оставьте включённой хотя бы одну строку поиска по библиотеке."
 }

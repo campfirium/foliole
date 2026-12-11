@@ -136,5 +136,10 @@
   "desktop.editor.image.cropHandle.nw": "Poignée de recadrage en haut à gauche",
   "desktop.editor.image.cropHandle.ne": "Poignée de recadrage en haut à droite",
   "desktop.editor.image.cropHandle.sw": "Poignée de recadrage en bas à gauche",
-  "desktop.editor.image.cropHandle.se": "Poignée de recadrage en bas à droite"
+  "desktop.editor.image.cropHandle.se": "Poignée de recadrage en bas à droite",
+  "desktop.palette.move.executeAndGo": "Déplacer et ouvrir",
+  "desktop.palette.move.searchFolders": "Rechercher des dossiers…",
+  "desktop.palette.move.recentFolders": "Récents",
+  "desktop.palette.move.folders": "Dossiers",
+  "desktop.search.badge.feed": "Feed"
 }

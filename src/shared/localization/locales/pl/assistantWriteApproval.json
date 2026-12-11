@@ -28,5 +28,11 @@
   "desktop.rightPanel.assistant.writeApproval.tool.create_dive": "Utwórz Dive",
   "desktop.rightPanel.assistant.writeApproval.tool.rename_dive": "Zmień nazwę Dive",
   "desktop.rightPanel.assistant.writeApproval.tool.add_dive_sources": "Dodaj do Dive",
-  "desktop.rightPanel.assistant.writeApproval.tool.remove_dive_sources": "Usuń z Dive"
+  "desktop.rightPanel.assistant.writeApproval.tool.remove_dive_sources": "Usuń z Dive",
+  "desktop.rightPanel.assistant.writeApproval.field.description": "Kiedy używać",
+  "desktop.rightPanel.assistant.writeApproval.field.previous": "Bieżąca wersja",
+  "desktop.rightPanel.assistant.writeApproval.tool.save_skill": "Zapisz umiejętność",
+  "desktop.rightPanel.assistant.writeApproval.tool.delete_skill": "Przenieś umiejętność do Kosza",
+  "desktop.rightPanel.assistant.writeApproval.tool.disable_skill": "Wyłącz umiejętność",
+  "desktop.rightPanel.assistant.writeApproval.tool.enable_skill": "Włącz umiejętność"
 }

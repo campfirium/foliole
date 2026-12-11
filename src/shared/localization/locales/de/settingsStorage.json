@@ -237,5 +237,7 @@
   "settings.externalSources.management.removeTitle": "Externe Quelle entfernen",
   "settings.externalSources.management.replaceConfirm": "Host ersetzen",
   "settings.externalSources.management.replaceTitle": "Ersetzen: {host}",
-  "settings.externalSources.management.summary": "Betroffene Quellen: {paths}. Betroffen sind {sources} Quellen und {topics} bestehende Themen. Bestehende Themen, Speicherorte und Originaldateien bleiben erhalten."
+  "settings.externalSources.management.summary": "Betroffene Quellen: {paths}. Betroffen sind {sources} Quellen und {topics} bestehende Themen. Bestehende Themen, Speicherorte und Originaldateien bleiben erhalten.",
+  "settings.category.feed.label": "Feed",
+  "settings.category.feed.description": ""
 }

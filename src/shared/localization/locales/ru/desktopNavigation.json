@@ -224,5 +224,6 @@
   "desktop.splitTopic.unavailable.noTopic": "Откройте тему, чтобы разделить её.",
   "desktop.splitTopic.unavailable.readOnly": "Эта тема сейчас доступна только для чтения.",
   "desktop.splitTopic.unavailable.trash": "Восстановите эту тему из корзины, прежде чем разделять её.",
-  "desktop.rightPanel.assistant.settings": "Настройки Aide"
+  "desktop.rightPanel.assistant.settings": "Настройки Aide",
+  "desktop.rightPanel.assistant.skillsUsed": "Использованные навыки: {names}"
 }

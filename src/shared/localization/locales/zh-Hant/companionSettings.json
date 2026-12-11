@@ -189,5 +189,13 @@
   "companion.settings.about.changelog": "更新日誌",
   "companion.settings.about.privacy": "隱私權政策",
   "companion.settings.about.license": "授權條款",
-  "companion.settings.about.versionUnavailable": "無法取得已安裝的版本"
+  "companion.settings.about.versionUnavailable": "無法取得已安裝的版本",
+  "companion.settings.navigation.title": "導覽與 Feed",
+  "companion.settings.navigation.detail": "Feed 分頁與頁面搜尋列",
+  "companion.settings.navigation.feedEnabled.title": "啟用 Feed",
+  "companion.settings.navigation.feedEnabled.description": "在底部列與目錄中顯示 Feed；關閉後底部列會恢復顯示搜尋。",
+  "companion.settings.navigation.searchBars.title": "頁面搜尋列",
+  "companion.settings.navigation.searchBars.directory": "目錄",
+  "companion.settings.navigation.searchBars.browse": "瀏覽",
+  "companion.settings.navigation.searchBars.keepOneHint": "底部列顯示 Feed 時，目錄與瀏覽中須至少保留一處搜尋列。"
 }

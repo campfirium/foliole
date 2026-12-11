@@ -1,0 +1,9 @@
+{
+  "desktop.feed.remoteGroupSummary": "{device} · {count} iscrizioni",
+  "desktop.feed.remoteGroupSummaryOne": "{device} · 1 iscrizione",
+  "desktop.feed.takeOverAll": "Recupera tutto su questo computer",
+  "desktop.feed.takeOverAllTitle": "Recuperare tutte le {count} iscrizioni su questo computer?",
+  "desktop.feed.takeOverAllDescription": "{device} trasferirà queste iscrizioni alla prossima sincronizzazione e smetterà di recuperarle. Post, stato di lettura e posizioni restano invariati. Se {device} usava il recupero su cloud, ricollega Cloudflare su questo computer dopo il trasferimento.",
+  "desktop.feed.takeOverAllRequested": "Trasferimento richiesto per {count} iscrizioni. Si completerà appena {device} si sincronizza.",
+  "desktop.feed.takeOverAllPending": "In attesa di trasferimento ({count})"
+}

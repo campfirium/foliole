@@ -1,0 +1,9 @@
+{
+  "desktop.feed.remoteGroupSummary": "{device} · subskrypcji: {count}",
+  "desktop.feed.remoteGroupSummaryOne": "{device} · 1 subskrypcja",
+  "desktop.feed.takeOverAll": "Pobieraj wszystkie na tym komputerze",
+  "desktop.feed.takeOverAllTitle": "Pobierać wszystkie subskrypcje ({count}) na tym komputerze?",
+  "desktop.feed.takeOverAllDescription": "{device} przekaże te subskrypcje przy następnej synchronizacji i przestanie je pobierać. Wpisy, stan przeczytania i pozycje czytania pozostaną zachowane. Jeśli {device} korzystał z pobierania w chmurze, po przekazaniu połącz ponownie Cloudflare na tym komputerze.",
+  "desktop.feed.takeOverAllRequested": "Zażądano przejęcia subskrypcji ({count}). Przekazanie zakończy się po synchronizacji {device}.",
+  "desktop.feed.takeOverAllPending": "Oczekiwanie na przekazanie ({count})"
+}

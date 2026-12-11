@@ -189,5 +189,13 @@
   "companion.settings.storage.revertDeleteDescription": "La libreria messa da parte il {date} verrà eliminata e non potrà più essere ripristinata. Questo libera circa {size} e non può essere annullato.",
   "companion.settings.storage.revertDeleteConfirm": "Elimina",
   "companion.settings.storage.revertDeleting": "Eliminazione della libreria…",
-  "companion.settings.storage.restoreErrorNoPrevious": "Su questo telefono non c’è nessuna libreria precedente."
+  "companion.settings.storage.restoreErrorNoPrevious": "Su questo telefono non c’è nessuna libreria precedente.",
+  "companion.settings.navigation.title": "Navigazione e Feed",
+  "companion.settings.navigation.detail": "Scheda Feed e barre di ricerca delle pagine",
+  "companion.settings.navigation.feedEnabled.title": "Abilita Feed",
+  "companion.settings.navigation.feedEnabled.description": "Mostra Feed nella barra inferiore e nell’Indice. Disattiva per riportare Cerca nella barra inferiore.",
+  "companion.settings.navigation.searchBars.title": "Barre di ricerca delle pagine",
+  "companion.settings.navigation.searchBars.directory": "Indice",
+  "companion.settings.navigation.searchBars.browse": "Sfoglia",
+  "companion.settings.navigation.searchBars.keepOneHint": "Mantieni attiva almeno una barra di ricerca della libreria finché Feed è nella barra inferiore."
 }

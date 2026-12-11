@@ -224,5 +224,6 @@
   "desktop.splitTopic.unavailable.noTopic": "請開啟主題以進行拆分。",
   "desktop.splitTopic.unavailable.readOnly": "此主題目前為唯讀。",
   "desktop.splitTopic.unavailable.trash": "請先從垃圾桶還原此主題，再進行拆分。",
-  "desktop.rightPanel.assistant.settings": "Aide 設定"
+  "desktop.rightPanel.assistant.settings": "Aide 設定",
+  "desktop.rightPanel.assistant.skillsUsed": "使用技能：{names}"
 }

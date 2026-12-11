@@ -28,5 +28,11 @@
   "desktop.rightPanel.assistant.writeApproval.tool.create_dive": "Créer un Dive",
   "desktop.rightPanel.assistant.writeApproval.tool.rename_dive": "Renommer le Dive",
   "desktop.rightPanel.assistant.writeApproval.tool.add_dive_sources": "Ajouter au Dive",
-  "desktop.rightPanel.assistant.writeApproval.tool.remove_dive_sources": "Retirer du Dive"
+  "desktop.rightPanel.assistant.writeApproval.tool.remove_dive_sources": "Retirer du Dive",
+  "desktop.rightPanel.assistant.writeApproval.field.description": "Quand l’utiliser",
+  "desktop.rightPanel.assistant.writeApproval.field.previous": "Version actuelle",
+  "desktop.rightPanel.assistant.writeApproval.tool.save_skill": "Enregistrer une compétence",
+  "desktop.rightPanel.assistant.writeApproval.tool.delete_skill": "Mettre une compétence à la corbeille",
+  "desktop.rightPanel.assistant.writeApproval.tool.disable_skill": "Désactiver une compétence",
+  "desktop.rightPanel.assistant.writeApproval.tool.enable_skill": "Activer une compétence"
 }

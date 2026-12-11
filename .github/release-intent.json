@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.8.7",
+  "version": "0.9.0",
   "publicationMode": "scoped",
   "selectedPlatforms": [
     "macos",
@@ -10,18 +10,18 @@
     "ios"
   ],
   "scopeBasis": {
-    "macos": "v0.8.7 changes the shared review, sync, import, external-folder and database layers used by macOS, Windows, Linux, Android and iPhone, and adds a synchronized Deep Dive target-date setting that 0.8.6 clients do not accept, so every active platform ships together.",
-    "windows": "v0.8.7 changes the shared review, sync, import, external-folder and database layers used by macOS, Windows, Linux, Android and iPhone, and adds a synchronized Deep Dive target-date setting that 0.8.6 clients do not accept, so every active platform ships together.",
-    "linux": "v0.8.7 changes the shared review, sync, import, external-folder and database layers used by macOS, Windows, Linux, Android and iPhone, and adds a synchronized Deep Dive target-date setting that 0.8.6 clients do not accept, so every active platform ships together.",
-    "android": "v0.8.7 changes the shared review, sync, import, external-folder and database layers used by macOS, Windows, Linux, Android and iPhone, and adds a synchronized Deep Dive target-date setting that 0.8.6 clients do not accept, so every active platform ships together.",
-    "ios": "v0.8.7 changes the shared review, sync, import, external-folder and database layers used by macOS, Windows, Linux, Android and iPhone, and adds a synchronized Deep Dive target-date setting that 0.8.6 clients do not accept, so every active platform ships together."
+    "macos": "v0.9.0 changes the shared sync, database schema, Feed, image attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 40 to 41 (adding feed-objects-v1), so every active platform ships together and 0.8.7 and 0.9.0 clients cannot synchronize with each other.",
+    "windows": "v0.9.0 changes the shared sync, database schema, Feed, image attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 40 to 41 (adding feed-objects-v1), so every active platform ships together and 0.8.7 and 0.9.0 clients cannot synchronize with each other.",
+    "linux": "v0.9.0 changes the shared sync, database schema, Feed, image attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 40 to 41 (adding feed-objects-v1), so every active platform ships together and 0.8.7 and 0.9.0 clients cannot synchronize with each other.",
+    "android": "v0.9.0 changes the shared sync, database schema, Feed, image attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 40 to 41 (adding feed-objects-v1), so every active platform ships together and 0.8.7 and 0.9.0 clients cannot synchronize with each other.",
+    "ios": "v0.9.0 changes the shared sync, database schema, Feed, image attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 40 to 41 (adding feed-objects-v1), so every active platform ships together and 0.8.7 and 0.9.0 clients cannot synchronize with each other."
   },
   "syncCompatibility": {
     "mode": "coordinated",
-    "basis": "v0.8.7 changes the shared review, sync, import, external-folder and database layers used by macOS, Windows, Linux, Android and iPhone, and adds a synchronized Deep Dive target-date setting that 0.8.6 clients do not accept, so every active platform ships together."
+    "basis": "v0.9.0 changes the shared sync, database schema, Feed, image attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 40 to 41 (adding feed-objects-v1), so every active platform ships together and 0.8.7 and 0.9.0 clients cannot synchronize with each other."
   },
   "qualityBaseline": {
-    "runId": "47522881700",
-    "sha": "10d444b41555014c12b6fea984d2bbcc3943388b"
+    "runId": "48737176876",
+    "sha": "2033bd3c0aae3302eb65aaea765d37b0e20dde9e"
   }
 }

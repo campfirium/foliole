@@ -16,10 +16,15 @@ import d7 from './ko/core.json';
 import d8 from './ko/desktop.json';
 import d9 from './ko/desktopActionHelp.json';
 import d10 from './ko/desktopAide.json';
+import desktopCloudFetching from './ko/desktopCloudFetching.json';
 import d11 from './ko/desktopCommands.json';
 import d12 from './ko/desktopDiscourse.json';
 import desktopEpubImport from './ko/desktopEpubImport.json';
 import d13 from './ko/desktopExternalLibrary.json';
+import desktopFeed from './ko/desktopFeed.json';
+import desktopFeedHandoff from './ko/desktopFeedHandoff.json';
+import desktopFeedList from './ko/desktopFeedList.json';
+import desktopFeedManage from './ko/desktopFeedManage.json';
 import d14 from './ko/desktopFolderList.json';
 import d15 from './ko/desktopFoliolePublish.json';
 import desktopFormatCleanup from './ko/desktopFormatCleanup.json';
@@ -126,5 +131,10 @@ export const TRANSLATIONS: TranslationCatalog = {
   ...settingsAideContext,
   ...settingsAidePermissions,
   ...superMemoPriority,
-  ...superMemoConfirm
+  ...superMemoConfirm,
+  ...desktopCloudFetching,
+  ...desktopFeed,
+  ...desktopFeedHandoff,
+  ...desktopFeedList,
+  ...desktopFeedManage
 };

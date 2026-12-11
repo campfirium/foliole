@@ -79,7 +79,7 @@
   "desktop.palette.command.placeholder": "Tapez une commande...",
   "desktop.palette.command.empty": "Aucune commande correspondante",
   "desktop.demo.operationNotDemonstrable": "Cette action ne peut pas être présentée dans la démo.",
-  "desktop.demo.importTooLarge": "Ce fichier est trop volumineux pour la démo en ligne. La démo permet de découvrir Foliole avec de petits fichiers. Pour les livres complets, utilisez l’application de bureau.",
+  "desktop.demo.importTooLarge": "Ce fichier est trop volumineux pour la démo en ligne. La démo permet d’essayer avec de petits fichiers ; utilisez l’application de bureau pour les livres complets.",
   "desktop.demo.importFailed": "Impossible d’importer le fichier dans la démo.",
   "desktop.palette.command.configureShortcut": "Configurer le raccourci pour {title}",
   "desktop.palette.node.dialog": "Aller à",
@@ -227,5 +227,6 @@
   "desktop.reviewActions.reading.laterDays": "Vous en avez lu une partie et souhaitez reprendre dans {days} jours (délai personnalisé).",
   "desktop.reviewActions.reading.laterOneDay": "Vous en avez lu une partie et souhaitez reprendre dans 1 jour (délai personnalisé).",
   "desktop.reviewActions.reading.laterCustomBody": "Réapparaît après l'intervalle spécifié.",
-  "desktop.palette.command.actionTips": "Aide à l’action"
+  "desktop.palette.command.actionTips": "Aide à l’action",
+  "desktop.annotation.itemCreated": "Élément créé."
 }

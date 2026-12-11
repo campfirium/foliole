@@ -1,0 +1,9 @@
+{
+  "desktop.feed.remoteGroupSummary": "{device} · {count} assinaturas",
+  "desktop.feed.remoteGroupSummaryOne": "{device} · 1 assinatura",
+  "desktop.feed.takeOverAll": "Buscar todas neste computador",
+  "desktop.feed.takeOverAllTitle": "Buscar todas as {count} assinaturas neste computador?",
+  "desktop.feed.takeOverAllDescription": "{device} transferirá essas assinaturas na próxima sincronização e deixará de buscá-las. Postagens, estado de leitura e posições são mantidos. Se {device} usava Busca na nuvem, reconecte a Cloudflare neste computador após a transferência.",
+  "desktop.feed.takeOverAllRequested": "Transferência solicitada para {count} assinaturas. Será concluída assim que {device} sincronizar.",
+  "desktop.feed.takeOverAllPending": "Aguardando transferência ({count})"
+}

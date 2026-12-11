@@ -237,5 +237,7 @@
   "settings.externalSources.management.removeTitle": "移除外部來源",
   "settings.externalSources.management.replaceConfirm": "替換主機",
   "settings.externalSources.management.replaceTitle": "替換 {host}",
-  "settings.externalSources.management.summary": "受影響的來源：{paths}。將影響 {sources} 個來源和 {topics} 個現有主題。現有主題、位置和原始檔案都會保留。"
+  "settings.externalSources.management.summary": "受影響的來源：{paths}。將影響 {sources} 個來源和 {topics} 個現有主題。現有主題、位置和原始檔案都會保留。",
+  "settings.category.feed.label": "Feed",
+  "settings.category.feed.description": ""
 }

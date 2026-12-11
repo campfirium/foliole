@@ -1,0 +1,9 @@
+{
+  "desktop.feed.remoteGroupSummary": "{device} · 구독 {count}개",
+  "desktop.feed.remoteGroupSummaryOne": "{device} · 구독 1개",
+  "desktop.feed.takeOverAll": "모두 이 컴퓨터에서 가져오기",
+  "desktop.feed.takeOverAllTitle": "구독 {count}개를 모두 이 컴퓨터에서 가져올까요?",
+  "desktop.feed.takeOverAllDescription": "{device}이(가) 다음 동기화 시 이 구독들을 넘겨주고 가져오기를 중지합니다. 글, 읽음 상태, 읽기 위치는 유지됩니다. {device}에서 클라우드 가져오기를 사용했다면 인계 후 이 컴퓨터에서 Cloudflare를 다시 연결하세요.",
+  "desktop.feed.takeOverAllRequested": "구독 {count}개의 인계를 요청했습니다. {device}이(가) 동기화하면 완료됩니다.",
+  "desktop.feed.takeOverAllPending": "인계 대기 중 ({count})"
+}

@@ -189,5 +189,13 @@
   "companion.settings.storage.revertDeleteDescription": "{date} に退避したライブラリは削除され、元に戻せなくなります。約 {size} の空き容量が確保されます。この操作は取り消せません。",
   "companion.settings.storage.revertDeleteConfirm": "削除",
   "companion.settings.storage.revertDeleting": "ライブラリを削除しています…",
-  "companion.settings.storage.restoreErrorNoPrevious": "このスマートフォンには以前のライブラリがありません。"
+  "companion.settings.storage.restoreErrorNoPrevious": "このスマートフォンには以前のライブラリがありません。",
+  "companion.settings.navigation.title": "ナビゲーションと Feed",
+  "companion.settings.navigation.detail": "Feed タブとページの検索バー",
+  "companion.settings.navigation.feedEnabled.title": "Feed を有効にする",
+  "companion.settings.navigation.feedEnabled.description": "下部バーとディレクトリに Feed を表示します。オフにすると下部バーは検索に戻ります。",
+  "companion.settings.navigation.searchBars.title": "ページの検索バー",
+  "companion.settings.navigation.searchBars.directory": "ディレクトリ",
+  "companion.settings.navigation.searchBars.browse": "閲覧",
+  "companion.settings.navigation.searchBars.keepOneHint": "下部バーに Feed が表示されている間は、ライブラリの検索バーを少なくとも 1 つオンにしておいてください。"
 }

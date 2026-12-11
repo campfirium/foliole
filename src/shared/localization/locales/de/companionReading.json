@@ -127,5 +127,6 @@
   "companion.workspace.dismissEntireTopic": "Dismiss auf das gesamte Thema anwenden",
   "companion.workspace.dismissEntireTopicDescription": "Wendet Dismiss auf das Quellthema und alle abgeleiteten Themen an.",
   "companion.workspace.failure.dismissTopic": "Dieses Thema konnte nicht verworfen werden.",
-  "companion.reading.queue": "Warteschlange"
+  "companion.reading.queue": "Warteschlange",
+  "companion.reading.fontFeed": "Aussehen (Feed)"
 }

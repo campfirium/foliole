@@ -136,5 +136,10 @@
   "desktop.editor.image.cropHandle.nw": "Маркер обрезки вверху слева",
   "desktop.editor.image.cropHandle.ne": "Маркер обрезки вверху справа",
   "desktop.editor.image.cropHandle.sw": "Маркер обрезки внизу слева",
-  "desktop.editor.image.cropHandle.se": "Маркер обрезки внизу справа"
+  "desktop.editor.image.cropHandle.se": "Маркер обрезки внизу справа",
+  "desktop.palette.move.executeAndGo": "Переместить и перейти",
+  "desktop.palette.move.searchFolders": "Поиск папок…",
+  "desktop.palette.move.recentFolders": "Недавние",
+  "desktop.palette.move.folders": "Папки",
+  "desktop.search.badge.feed": "Feed"
 }

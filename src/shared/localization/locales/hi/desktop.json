@@ -227,5 +227,6 @@
   "desktop.readwise.parser.noteKeyword.title": "Readwise नोट का चिह्न",
   "desktop.readwise.parser.noteKeyword.description": "Readwise नोट की पंक्ति की शुरुआत का चिह्न, जैसे Note:। सिर्फ़ चिह्न का टेक्स्ट डालें, शुरू के स्पेस या सूची का चिह्न छोड़ दें।",
   "desktop.readwise.cancel": "रद्द करें",
-  "desktop.palette.command.actionTips": "कार्रवाई के सुझाव"
+  "desktop.palette.command.actionTips": "कार्रवाई के सुझाव",
+  "desktop.annotation.itemCreated": "अभ्यास प्रश्न बन गया।"
 }

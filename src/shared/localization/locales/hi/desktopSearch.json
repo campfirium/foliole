@@ -136,5 +136,10 @@
   "desktop.editor.image.cropHandle.nw": "ऊपर बाएँ का क्रॉप हैंडल",
   "desktop.editor.image.cropHandle.ne": "ऊपर दाएँ का क्रॉप हैंडल",
   "desktop.editor.image.cropHandle.sw": "नीचे बाएँ का क्रॉप हैंडल",
-  "desktop.editor.image.cropHandle.se": "नीचे दाएँ का क्रॉप हैंडल"
+  "desktop.editor.image.cropHandle.se": "नीचे दाएँ का क्रॉप हैंडल",
+  "desktop.palette.move.executeAndGo": "ले जाएँ और खोलें",
+  "desktop.palette.move.searchFolders": "फ़ोल्डर खोजें…",
+  "desktop.palette.move.recentFolders": "हाल के",
+  "desktop.palette.move.folders": "फ़ोल्डर",
+  "desktop.search.badge.feed": "Feed"
 }

@@ -227,5 +227,6 @@
   "desktop.readwise.cancel": "取消",
   "desktop.document.readingResume.available": "另一部裝置讀到了更後面。",
   "desktop.document.readingResume.jump": "跳至該位置",
-  "desktop.palette.command.actionTips": "操作提示"
+  "desktop.palette.command.actionTips": "操作提示",
+  "desktop.annotation.itemCreated": "已建立項目。"
 }
