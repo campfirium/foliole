@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import { FolderSectionRows } from '../../../features/nodes/components/FolderSectionStack';
 import { getNodeListRowSpacing } from '../../../features/nodes/components/nodeListRowSpacingSettings';
 import { NodeTreeRow } from '../../../features/nodes/components/NodeTreeRow';
@@ -10,6 +11,7 @@ import { AppSelectionDropdownMenu, AppSelectionDropdownMenuItem } from '../../..
 import type { ExternalLibrarySelection } from '../externalLibraryBrowseModel';
 
 import { groupFeedSubscriptions } from './FeedSubscriptionColumn';
+import { useFeedTreeDrag } from './feedTreeDrag';
 import { notifyFeedDataChanged, openFeedView, useFeedUnreadCounts } from './feedViewStore';
 import { useFeedRemoteSources, useFeedSubscriptions } from './useFeedViewModel';
 
@@ -63,6 +65,12 @@ function groupRowId(name: string) {
   return `feed-library-group-${name}`;
 }
 
+function toggled(keys: ReadonlySet<string>, key: string) {
+  const next = new Set(keys);
+  if (!next.delete(key)) next.add(key);
+  return next;
+}
+
 function useFeedLibraryRows(args: {
   collapsed: boolean;
   onOpen: (sourceId: string | null) => void;
@@ -76,14 +84,11 @@ function useFeedLibraryRows(args: {
   const counts = useFeedUnreadCounts();
   const subscriptions = useFeedSubscriptions();
   const remoteSources = useFeedRemoteSources();
+  const drag = useFeedTreeDrag();
   const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<string>>(new Set());
-  const toggleGroup = (name: string) => setCollapsedGroups((current) => {
-    const next = new Set(current);
-    if (!next.delete(name)) next.add(name);
-    return next;
-  });
+  const toggleGroup = (name: string) => setCollapsedGroups((current) => toggled(current, name));
   const folder = (row: FeedFolderRow) => (
-    <NodeTreeRow key={row.id} depth={row.depth} hasChildren isActive={args.selectedRowId === row.selectionId} isCollapsed={row.collapsed}
+    <NodeTreeRow key={row.id} {...drag({ folder: true, group: row.group })} depth={row.depth} hasChildren isActive={args.selectedRowId === row.selectionId} isCollapsed={row.collapsed}
       isSelected={args.selectedRowId === row.selectionId} label={row.label} nodeId={row.id}
       rowSpacing={rowSpacing} showIcon={false} showLeafChevronPlaceholder={false}
       {...(row.count === undefined ? {} : { trailingLabelContent: <FeedUnreadCount value={row.count} /> })}
@@ -95,15 +100,16 @@ function useFeedLibraryRows(args: {
       }}
       onSelect={row.onSelect} onToggleCollapse={row.onToggle} />
   );
-  const leaf = (source: { id: string; title: string }, depth: number) => (
-    <NodeTreeRow key={`feed-source-${source.id}`} depth={depth} hasChildren={false} isActive={args.selectedRowId === source.id}
+  const leaf = (source: { id: string; title: string }, depth: number, local?: FeedSubscription) => (
+    <NodeTreeRow key={`feed-source-${source.id}`}
+      {...drag({ group: local?.groupName ?? null, ...(local ? { source: local } : {}) })} depth={depth} hasChildren={false} isActive={args.selectedRowId === source.id}
       isCollapsed={false} isSelected={args.selectedRowId === source.id} label={source.title} nodeId={`feed-source-${source.id}`}
       rowSpacing={rowSpacing} showIcon={false} showLeafChevronPlaceholder={false}
       trailingLabelContent={<FeedUnreadCount value={counts[source.id] ?? 0} />}
       onContextMenu={(_id, event) => args.onOpenMenu(event)}
       onSelect={() => args.onOpen(source.id)} onToggleCollapse={() => undefined} />
   );
-  const heading = folder({ collapsed: args.collapsed, depth: 0, id: FEED_HEADING_ID, label: t('desktop.feed.librarySection'),
+  const heading = folder({ collapsed: args.collapsed, depth: 0, group: null, id: FEED_HEADING_ID, label: t('desktop.feed.librarySection'),
     onSelect: () => args.onOpen(null), onToggle: args.onToggle, selectionId: FEED_HEADING_ID });
   if (args.collapsed) return [heading];
   const { groups, ungrouped } = groupFeedSubscriptions(subscriptions);
@@ -112,13 +118,14 @@ function useFeedLibraryRows(args: {
     ...groups.flatMap((group) => {
       const collapsed = collapsedGroups.has(group.name);
       return [
-        folder({ collapsed, count: group.subscriptions.reduce((total, source) => total + (counts[source.id] ?? 0), 0), depth: 1,
+        folder({ collapsed, count: group.subscriptions.reduce((total, source) => total + (counts[source.id] ?? 0), 0), depth: 1, group: group.name,
           id: groupRowId(group.name), label: group.name, onSelect: () => args.onOpenGroup(group.name),
           onToggle: () => toggleGroup(group.name), selectionId: groupRowId(group.name) }),
-        ...(collapsed ? [] : group.subscriptions.map((source) => leaf(source, 2)))
+        ...(collapsed ? [] : group.subscriptions.map((source) => leaf(source, 2, source)))
       ];
     }),
-    ...[...ungrouped, ...remoteSources].map((source) => leaf(source, 1))
+    ...ungrouped.map((source) => leaf(source, 1, source)),
+    ...remoteSources.map((source) => leaf(source, 1))
   ];
 }
 
@@ -126,6 +133,7 @@ interface FeedFolderRow {
   collapsed: boolean;
   count?: number;
   depth: number;
+  group: string | null;
   id: string;
   label: string;
   onSelect: () => void;

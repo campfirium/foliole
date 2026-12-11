@@ -13,6 +13,7 @@ import { FeedSourceAvatar } from '../../../shared/ui/feed/FeedSourceAvatar';
 import { feedGapShortText } from './feedManagementModel';
 import { FeedSubscriptionEditDialog } from './FeedSubscriptionEditDialog';
 import { FeedTreeContextMenu, type FeedTreeMenuState, openFeedTreeMenu } from './FeedTreeContextMenu';
+import { useFeedTreeDrag } from './feedTreeDrag';
 import { useRevealActiveRowOnOpen } from './feedViewSession';
 import { sumFeedUnreadCounts, useFeedUnreadCounts } from './feedViewStore';
 import type { useFeedViewModel } from './useFeedViewModel';
@@ -58,6 +59,7 @@ interface FeedTreeRowArgs {
   collapsed?: boolean;
   count: number;
   depth: number;
+  drag?: ReturnType<ReturnType<typeof useFeedTreeDrag>>;
   id: string;
   label: string;
   leafLeading?: ReactNode;
@@ -72,6 +74,7 @@ function renderFeedTreeRow(args: FeedTreeRowArgs, rowSpacing: number) {
   const tooltip = args.problem ?? args.note;
   return (
     <NodeTreeRow
+      {...(args.drag ?? { isDragDisabled: true })}
       depth={args.depth}
       descendantCount={args.count}
       hasChildren={Boolean(args.onToggle)}
@@ -108,11 +111,12 @@ function buildSubscriptionSectionRows(args: {
   onToggleGroup: (key: string) => void;
   openMenu: OpenFeedTreeMenu;
   row: (rowArgs: FeedTreeRowArgs) => ReturnType<typeof renderFeedTreeRow>;
+  drag: ReturnType<typeof useFeedTreeDrag>;
   selectGroup: (name: string) => void;
   sourceRow: (source: FeedSubscription, depth: number) => ReturnType<typeof renderFeedTreeRow>;
   ungrouped: readonly FeedSubscription[];
 }) {
-  const { collapsedGroups, counts, groups, model, onToggleGroup, openMenu, row, selectGroup, sourceRow, ungrouped } = args;
+  const { collapsedGroups, counts, drag, groups, model, onToggleGroup, openMenu, row, selectGroup, sourceRow, ungrouped } = args;
   const namedRows = groups.flatMap((group) => {
     const collapsed = collapsedGroups.has(group.name);
     return [
@@ -121,6 +125,7 @@ function buildSubscriptionSectionRows(args: {
         collapsed,
         count: sumGroupUnread(group.subscriptions, counts),
         depth: 0,
+        drag: drag({ folder: true, group: group.name }),
         id: `feed-group-${group.name}`,
         label: group.name,
         onContextMenu: (event) => openMenu(event, { kind: 'group', name: group.name, subscriptions: group.subscriptions }),
@@ -146,6 +151,7 @@ function useFeedTreeRows(args: {
   const { t } = useLocalization();
   const counts = useFeedUnreadCounts();
   const rowSpacing = getNodeListRowSpacing();
+  const drag = useFeedTreeDrag();
   // Only a feed that has failed for days gets the warning icon; a hiccup stays quiet and is explained on the management page.
   const everyFeedFailing = isEveryFeedFailing(model.subscriptions);
   const now = Date.now();
@@ -160,6 +166,7 @@ function useFeedTreeRows(args: {
     active: model.sourceId === source.id,
     count: counts[source.id] ?? 0,
     depth,
+    drag: drag({ group: source.groupName ?? null, source }),
     id: `feed-source-${source.id}`,
     label: source.title,
     leafLeading: <FeedSourceAvatar feedUrl={source.feedUrl} iconData={source.iconData ?? null} title={source.title} />,
@@ -168,7 +175,7 @@ function useFeedTreeRows(args: {
     problem: classifyFeedFailure(source, { everyFeedFailing, now }) === 'longTerm' ? t('desktop.feed.failure.longTermShort')
       : source.autoFullTextPaused ? t('desktop.feed.fullText.pausedShort') : source.gap ? feedGapShortText(t, source.gap) : null
   });
-  const sectionRows = buildSubscriptionSectionRows({ collapsedGroups, counts, groups, model, onToggleGroup, openMenu, row, selectGroup, sourceRow, ungrouped });
+  const sectionRows = buildSubscriptionSectionRows({ collapsedGroups, counts, drag, groups, model, onToggleGroup, openMenu, row, selectGroup, sourceRow, ungrouped });
   const remoteRows = (unreadOnly ? model.remoteSources.filter((source) => (counts[source.id] ?? 0) > 0 || source.id === model.sourceId) : model.remoteSources).map((source: FeedRemoteSource) => row({
     active: model.sourceId === source.id,
     count: counts[source.id] ?? 0,
@@ -184,6 +191,7 @@ function useFeedTreeRows(args: {
     active: model.sourceId === null && model.groupName === null,
     count: sumFeedUnreadCounts(counts),
     depth: 0,
+    drag: drag({ folder: true, group: null }),
     id: 'feed-all-posts',
     label: t('desktop.feed.allPosts'),
     onSelect: () => selectSource(null)
