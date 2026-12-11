@@ -49,8 +49,8 @@ visible installer versions before handing the Draft to the hosted
 `release-publish.yml` workflow, and `release-hosted-publish.mjs` repeats the same
 check before making the Draft public. The workflow publishes once every selected
 store approved the build, or six hours after the later review submission while a
-store is still reviewing; it swaps approved store cells for their links and never
-publishes a rejected or unavailable build. It refuses missing,
+store is still reviewing; it swaps approved store cells for their links. A rejected
+or unavailable store build does not hold publication; the run ends red to report it. It refuses missing,
 extra or fabricated links. It does not rewrite copy during publication or copy
 old assets under a new tag. Installer link text and formatting can still be edited
 provided the platform, visible version and exact destination stay correct.

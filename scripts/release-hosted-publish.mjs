@@ -23,26 +23,25 @@ const REPOSITORY = 'campfirium/foliole';
 export const REVIEW_WINDOW_MS = 6 * 60 * 60 * 1000;
 export const CHECK_INTERVAL_MS = 10 * 60 * 1000;
 const PLAY_URL = `https://play.google.com/apps/testing/${PLAY_PACKAGE}`;
-const FAILED = new Set(['rejected', 'unavailable']);
+const PROBLEM = new Set(['rejected', 'unavailable', 'missing']);
 
 // channels: one entry per selected store platform, { id, status, registeredAt }. Status follows the website
-// projection: available, in-review, verifying, rejected, unavailable; unknown means the query itself failed.
+// projection (available, in-review, verifying, rejected, unavailable); unknown means the query itself failed and
+// missing means no review submission was recorded. A store problem never holds publication: it is published with the
+// rest and reported afterwards. The review window counts from the later recorded submission.
 export function decideHostedPublication({ channels, now, windowMs = REVIEW_WINDOW_MS }) {
-  if (!channels.length) return { action: 'publish', reason: 'no store platform selected' };
-  const missing = channels.filter(channel => !Number.isFinite(Date.parse(channel.registeredAt ?? '')));
-  if (missing.length) return { action: 'fail', reason: `no review submission recorded for ${missing.map(c => c.id).join(', ')}` };
-  const failed = channels.filter(channel => FAILED.has(channel.status));
-  if (failed.length) {
-    return { action: 'fail', reason: failed.map(channel => `${channel.id} is ${channel.status}`).join(', ') };
+  const problems = channels.filter(channel => PROBLEM.has(channel.status)).map(c => `${c.id} is ${c.status}`);
+  const waiting = channels.filter(channel => channel.status !== 'available' && !PROBLEM.has(channel.status));
+  if (!waiting.length) {
+    return { action: 'publish', problems, reason: problems.length ? 'every other store approved' : 'every store approved' };
   }
-  if (channels.every(channel => channel.status === 'available')) return { action: 'publish', reason: 'every store approved' };
-  const deadline = Math.max(...channels.map(channel => Date.parse(channel.registeredAt))) + windowMs;
-  const waiting = channels.filter(channel => channel.status !== 'available');
-  // After the window a store that is still reviewing, or whose status cannot be read, no longer holds publication.
+  const submittedAt = channels.map(channel => Date.parse(channel.registeredAt ?? '')).filter(Number.isFinite);
+  const deadline = Math.max(...submittedAt) + windowMs;
   if (now >= deadline) {
-    return { action: 'publish', reason: `review window elapsed; not yet approved: ${waiting.map(c => `${c.id} (${c.status})`).join(', ')}` };
+    return { action: 'publish', problems,
+      reason: `review window elapsed; not yet approved: ${waiting.map(c => `${c.id} (${c.status})`).join(', ')}` };
   }
-  return { action: 'wait', deadline, reason: waiting.map(channel => `${channel.id} is ${channel.status}`).join(', ') };
+  return { action: 'wait', deadline, problems, reason: waiting.map(channel => `${channel.id} is ${channel.status}`).join(', ') };
 }
 
 async function observe(label, query) {
@@ -59,15 +58,21 @@ export async function observeStoreChannels({ github, identity, sha, appleQuery =
   const version = identity.intent.version;
   const channels = [];
   if (selected.has('ios')) {
-    const registration = await findTestflightRegistration(github, sha, version);
-    channels.push({ id: 'ios', registeredAt: registration.registeredAt,
-      status: await observe('ios', () => appleQuery(registration)) });
+    const registration = await findTestflightRegistration(github, sha, version).catch(error => {
+      console.log(`::warning::ios: ${error.message}`);
+    });
+    channels.push(registration ? { id: 'ios', registeredAt: registration.registeredAt,
+      status: await observe('ios', () => appleQuery(registration)) } : { id: 'ios', status: 'missing' });
   }
   if (selected.has('android')) {
     const rows = (await listMobileCandidates(github, sha)).map(verifyStoredMobileCandidate).filter(row =>
       row.payload.lane === 'release-t7' && row.payload.candidate.version === version &&
       row.payload.candidate.track === PLAY_TRACK && row.payload.candidate.packageName === PLAY_PACKAGE);
-    if (rows.length !== 1) throw new Error(`Expected one release Play candidate for ${version}; found ${rows.length}`);
+    if (rows.length !== 1) {
+      console.log(`::warning::android: expected one release Play candidate for ${version}; found ${rows.length}`);
+      channels.push({ id: 'android', status: 'missing' });
+      return channels;
+    }
     const [row] = rows;
     channels.push({ id: 'android', registeredAt: row.created_at, status: await observe('android', async () =>
       ['committed', 'observed'].includes(await readMobileCandidatePhase(github, row.id))
@@ -123,12 +128,14 @@ export async function runHostedPublication({
     if (!release.isDraft) {
       if (latestTag(run) !== tag) throw new Error(`${tag} is public but is not repository latest.`);
       await syncCells({ github, version: identity.intent.version, sha, channels });
-      return { state: 'published', reason: 'already public' };
+      return { state: 'published', reason: 'already public',
+        problems: decideHostedPublication({ channels, now: now() }).problems };
     }
     const decision = decideHostedPublication({ channels, now: now() });
     console.log(`[release-hosted-publish] ${decision.action}: ${decision.reason}`);
-    if (decision.action === 'fail') throw new Error(`Not publishing ${tag}: ${decision.reason}`);
-    if (decision.action === 'publish') {
+    const remaining = stopAt - now();
+    // The last job publishes whatever the stores say, so the Draft never stays unpublished after the wait.
+    if (decision.action === 'publish' || (final && remaining <= 0)) {
       run('gh', ['release', 'edit', tag, '-R', REPOSITORY, '--draft=false',
         `--latest=${draft.publication.makeLatest}`], { encoding: 'utf8' });
       const published = readRelease({ tag, run });
@@ -136,13 +143,9 @@ export async function runHostedPublication({
         throw new Error(`published Release must become repository latest at ${tag}.`);
       }
       await syncCells({ github, version: identity.intent.version, sha, channels });
-      return { state: 'published', reason: decision.reason };
+      return { state: 'published', reason: decision.reason, problems: decision.problems };
     }
-    const remaining = stopAt - now();
-    if (remaining <= 0) {
-      if (final) throw new Error(`Not publishing ${tag}: still waiting after the last check (${decision.reason})`);
-      return { state: 'pending', reason: decision.reason };
-    }
+    if (remaining <= 0) return { state: 'pending', reason: decision.reason, problems: decision.problems };
     await sleep(Math.max(60 * 1000, Math.min(CHECK_INTERVAL_MS, remaining, decision.deadline - now())));
   }
 }
@@ -175,6 +178,13 @@ async function main() {
     github: createMobileGithubApi(process.env.GH_TOKEN) });
   console.log(`[release-hosted-publish] ${result.state}: ${result.reason}`);
   if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `state=${result.state}\n`);
+  // Published with a store problem: the run still fails, so the problem reaches GitHub's failed-run notification.
+  if (result.state === 'published' && result.problems.length) {
+    const message = `${tag} is public, but a store needs attention: ${result.problems.join('; ')}`;
+    if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `### ${message}\n`);
+    console.log(`::error::${message}`);
+    process.exitCode = 1;
+  }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) {

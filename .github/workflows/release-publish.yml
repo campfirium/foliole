@@ -4,7 +4,8 @@ run-name: Release publish ${{ inputs.tag }}
 
 # Started by the release task once T7 passed and the approved body is on the Draft. Waits for TestFlight and Play
 # review, then publishes: at once when every selected store approved, or once six hours passed since the later
-# review submission while a store is still reviewing or its status cannot be read. A rejected or unavailable build keeps the Draft unpublished.
+# review submission while a store is still reviewing or its status cannot be read. A rejected, unavailable or unrecorded
+# store build never holds publication: the Release is published and the run ends red so the failed-run notice reports it.
 # Two waiting jobs keep the six-hour window inside the hosted runner's per-job limit; one run is the whole wait.
 on:
   workflow_dispatch:

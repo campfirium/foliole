@@ -46,14 +46,18 @@ describe('hosted publication decision', () => {
     expect(decideHostedPublication({ now: T0 + REVIEW_WINDOW_MS, channels }).action).toBe('publish');
   });
 
-  it('never publishes a rejected or unavailable build or one without a recorded submission', () => {
-    for (const status of ['rejected', 'unavailable']) {
-      expect(decideHostedPublication({ now: T0 + 2 * REVIEW_WINDOW_MS, channels: [
+  it('publishes with a rejected, unavailable or unrecorded store once no store is still reviewing, and reports it', () => {
+    for (const status of ['rejected', 'unavailable', 'missing']) {
+      const decision = decideHostedPublication({ now: T0, channels: [
         { id: 'ios', status: 'available', registeredAt: at(0) },
         { id: 'android', status, registeredAt: at(0) }
-      ] }).action, status).toBe('fail');
+      ] });
+      expect(decision, status).toMatchObject({ action: 'publish', problems: [`android is ${status}`] });
     }
-    expect(decideHostedPublication({ now: T0, channels: [{ id: 'ios', status: 'available' }] }).action).toBe('fail');
+    expect(decideHostedPublication({ now: T0, channels: [
+      { id: 'ios', status: 'rejected', registeredAt: at(0) },
+      { id: 'android', status: 'in-review', registeredAt: at(0) }
+    ] })).toMatchObject({ action: 'wait', problems: ['ios is rejected'] });
   });
 });
 
@@ -100,18 +104,20 @@ describe('hosted publication run', () => {
     expect(run.calls.filter(call => call.includes('isDraft,tagName,targetCommitish')).length).toBeGreaterThan(30);
   });
 
-  it('hands the remaining wait to the next job and fails when the last job still has no decision', async () => {
+  it('hands the remaining wait to the next job, and the last job publishes whatever the stores say', async () => {
     const pending = await scenario({ statuses: [ios('in-review', 300)], budgetMs: 20 * 60 * 1000 });
     await expect(pending.result).resolves.toMatchObject({ state: 'pending' });
+    expect(pending.published).toBe(false);
     const last = await scenario({ statuses: [ios('in-review', 300)], budgetMs: 20 * 60 * 1000, final: true });
-    await expect(last.result).rejects.toThrow('still waiting');
-    expect(last.published).toBe(false);
+    await expect(last.result).resolves.toMatchObject({ state: 'published' });
+    expect(last.published).toBe(true);
   });
 
-  it('keeps the Draft unpublished when review rejects the build', async () => {
+  it('publishes when review rejects the build and returns the problem for the failed-run notice', async () => {
     const run = await scenario({ statuses: [ios('rejected')] });
-    await expect(run.result).rejects.toThrow('ios is rejected');
-    expect(run.published).toBe(false);
+    await expect(run.result).resolves.toMatchObject({ state: 'published', problems: ['ios is rejected'] });
+    expect(run.published).toBe(true);
+    expect(run.synced).toEqual([ios('rejected')]);
   });
 
   it('succeeds again on a rerun after publication without publishing twice', async () => {
