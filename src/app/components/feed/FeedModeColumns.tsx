@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
+import { FEED_FOLDER_WIDTH_DEFAULT } from '../../../features/settings/model/sidebarLayoutPreference';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { loadFeedDualListWidthPreference, saveFeedDualListWidthPreference } from '../../../store/workspaceLayoutPrefs';
 import { WorkspaceCollectionSurface } from '../WorkspaceCollectionSurface';
@@ -15,7 +16,7 @@ import { FEED_SUBSCRIPTION_ADDRESS_ID } from './FeedSubscriptionForm';
 import { getFeedSessionCollapsedGroups, setFeedSessionCollapsedGroups } from './feedViewSession';
 import { closeFeedManagement, openFeedManagement, setActiveFeedReaderAdapter, useFeedManaging } from './feedViewStore';
 
-const FEED_DUAL_LIST_WIDTH = { load: loadFeedDualListWidthPreference, save: saveFeedDualListWidthPreference };
+const FEED_DUAL_LIST_WIDTH = { load: () => loadFeedDualListWidthPreference(FEED_FOLDER_WIDTH_DEFAULT), save: saveFeedDualListWidthPreference };
 
 /**
  * Shows Feed in one workspace column while Feed is open. The library content stays mounted
@@ -32,7 +33,7 @@ export function FeedModeSwap({ children, layer }: { children: ReactNode; layer: 
       >
         {children}
       </div>
-      {feed ? <div className="absolute inset-0 z-surface-raised flex min-h-0 min-w-0 overflow-hidden" data-feed-mode-layer="">{layer(feed)}</div> : null}
+      {feed ? <div className="absolute inset-0 z-local-raised flex min-h-0 min-w-0 overflow-hidden" data-feed-mode-layer="">{layer(feed)}</div> : null}
     </>
   );
 }

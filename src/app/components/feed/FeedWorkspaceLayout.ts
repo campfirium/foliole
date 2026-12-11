@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 
+import { FEED_LIST_WIDTH_DEFAULT } from '../../../features/settings/model/sidebarLayoutPreference';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { loadFeedLayoutPreference, saveFeedLayoutPreference } from '../../../store/workspaceLayoutPrefs';
 import type { WorkspaceRightPanelId } from '../WorkspaceTopToolbar';
@@ -61,7 +62,7 @@ export function useFeedWorkspaceLayout(chrome: FeedLayoutChrome) {
   useEffect(() => {
     if (!open) return undefined;
     const library = chromeRef.current;
-    const feed = loadFeedLayoutPreference({ listWidth: library.listWidth, rightSidebarWidth: library.rightSidebarWidth });
+    const feed = loadFeedLayoutPreference({ listWidth: FEED_LIST_WIDTH_DEFAULT, rightSidebarWidth: library.rightSidebarWidth });
     applyLayout(chromeRef, library, tiered
       ? { ...library, activeRightPanelId: feed.rightPanel }
       : {

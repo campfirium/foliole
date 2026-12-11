@@ -205,12 +205,13 @@ it('gives Feed its own tiers so resizing one surface never moves the other', asy
     const libraryList = result.current.listWidth;
     const libraryRight = result.current.isRightSidebarCollapsed;
     act(() => openFeedView());
-    // Feed starts from the library's widths, with the right sidebar closed.
-    expect(result.current.listWidth).toBeCloseTo(libraryList);
+    // Feed starts from the library's tiers, with its own left width (250 tree + 400 posts) and the right sidebar closed.
+    expect(result.current.listWidth).toBeCloseTo(650);
+    const feedDefault = result.current.listWidth;
     expect(result.current.isRightSidebarCollapsed).toBe(true);
     const handle = document.createElement('div');
     act(() => result.current.onSplitterKeyDown({ key: 'ArrowRight', preventDefault: () => undefined, currentTarget: handle } as never));
-    await waitFor(() => expect(result.current.listWidth).toBeGreaterThan(libraryList));
+    await waitFor(() => expect(result.current.listWidth).toBeGreaterThan(feedDefault));
     const feedList = result.current.listWidth;
     expect(localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.feedSidebarLayoutTiers)).not.toBeNull();
     act(() => closeFeedView());

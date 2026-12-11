@@ -39,7 +39,9 @@ it('shows Feed over a column without remounting the library underneath', () => {
   expect(library.parentElement?.hasAttribute('inert')).toBe(true);
   expect(library.parentElement?.getAttribute('aria-hidden')).toBe('true');
   expect(library.parentElement?.className).toContain('invisible');
-  expect(document.querySelector('[data-feed-mode-layer]')?.className).toContain('z-surface-raised');
+  expect(document.querySelector('[data-feed-mode-layer]')?.className).toContain('z-local-raised');
+  // The layer stays under the column dividers, which must remain grabbable over it.
+  expect(document.querySelector('[data-feed-mode-layer]')?.className).not.toContain('z-surface');
 
   act(() => closeFeedView());
   expect(screen.queryByText('feed layer')).toBeNull();

@@ -29,11 +29,23 @@ function readPreference() {
   return getWhitelistedLocalStorageItem(key);
 }
 
-/** Until Feed has tiers of its own it starts from the library's, with the right sidebar closed. */
+/** Feed's two left columns by default: the subscription tree, and 400px of posts beside it. */
+export const FEED_FOLDER_WIDTH_DEFAULT = 250;
+export const FEED_LIST_WIDTH_DEFAULT = FEED_FOLDER_WIDTH_DEFAULT + 400;
+const FEED_LEFT_PERCENT_MAX = 45;
+
+/** Tiers keep widths as a share of the window; this is Feed's default left width as that share. */
+function withFeedLeftDefault(tier: SidebarTier): SidebarTier {
+  const bodyWidth = window.innerWidth - 40;
+  if (tier.left.mode !== 'dock' || bodyWidth <= 0) return tier;
+  return { ...tier, left: { ...tier.left, width: Math.min(FEED_LEFT_PERCENT_MAX, 100 * FEED_LIST_WIDTH_DEFAULT / bodyWidth) } };
+}
+
+/** Until Feed has tiers of its own it starts from the library's, with Feed's left width and the right sidebar closed. */
 function seedFeedTiers(libraryRaw: string | null) {
   const tiers = parseSidebarTiers(libraryRaw);
   if (!tiers) return null;
-  return JSON.stringify(tiers.map(tier => tier.right.mode === 'dock'
+  return JSON.stringify(tiers.map(withFeedLeftDefault).map(tier => tier.right.mode === 'dock'
     ? { ...tier, right: { ...tier.right, mode: 'closed' } }
     : tier));
 }
@@ -78,9 +90,10 @@ export function resetSidebarTierWidths(id: string, percent: number, scope: Sideb
   const current = parseSidebarTiers(readScopedPreference(scope));
   const defaults = selectSidebarTier(defaultSidebarTiers, percent);
   if (!current?.some(tier => tier.id === id) || !defaults) return;
+  const leftDefault = (scope === 'feed' ? withFeedLeftDefault(defaults) : defaults).left.width;
   void saveSidebarTiers(current.map(tier => tier.id === id ? {
     ...tier,
-    left: { ...tier.left, width: defaults.left.width },
+    left: { ...tier.left, width: leftDefault },
     right: { ...tier.right, width: defaults.right.width }
   } : tier), scope);
 }
