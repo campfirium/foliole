@@ -33,7 +33,8 @@ const article = { content: 'Body', currentVersionId: 'v1', hideTitleHeading: fal
   persistedNodeViewState: null, pdfAttachmentId: null, textAnchorDecorations: [], title: 'Rivers' };
 
 it('reads the saved post as its library Topic with annotation handlers but without body editing', () => {
-  render(<FeedTopicReader article={article} footer={<p>actions</p>} onExit={vi.fn()} workspaceSync={workspaceSync} />);
+  render(<FeedTopicReader article={article} footer={<p>actions</p>} onExit={vi.fn()} workspaceSync={workspaceSync}
+    pageChrome={{ leading: null, render: () => null }} />);
   expect(screen.getByText('actions')).toBeInTheDocument();
   expect(captured.clozeNodeId).toBe('topic-1');
   const props = captured.props!;
@@ -44,6 +45,8 @@ it('reads the saved post as its library Topic with annotation handlers but witho
   expect(props.onDeleteExistingHighlight).toBe(handlers.onDeleteExistingHighlight);
   expect(props.snapshot).toBe(workspaceSync.state.workspace_snapshot);
   expect(typeof props.onScrollTopChange).toBe('function');
+  // The page's own header carries the title.
+  expect((props.readableArticle as { hideTitleHeading: boolean }).hideTitleHeading).toBe(true);
   expect(props).not.toHaveProperty('onSaveArticleContent');
   expect(props).not.toHaveProperty('onRestoreFromTrash');
   expect(props).not.toHaveProperty('editHistory');

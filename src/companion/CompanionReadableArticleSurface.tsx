@@ -113,6 +113,7 @@ function ImmersiveArticleChrome(props: {
       snapshot={articleProps.snapshot}
       {...definedProps({ editHistory: articleProps.editHistory })}
       navigation={articleProps.navigation}
+      {...definedProps({ pageChrome: articleProps.pageChrome })}
       actionsAtTop={articleProps.flow === true}
       isReviewItem={articleProps.isReviewItem === true}
       actionsOpen={model.reading.isActionsSheetOpen}
@@ -182,13 +183,14 @@ function ReadableArticleReader(props: ImmersiveReadableArticleProps) {
   const pendingReadableArticle = useCompanionPendingReadableArticle(props.readableArticle);
   const { itemEditing, pagedStyle, pdfScroll, scrollPosition } = useReadableArticleViewport(props, model, pendingReadableArticle, scroll);
   const footerCollapsed = useCompanionCollapsedReviewActions(scrollPosition.surfaceRef, {
-    enabled: props.collapsibleFooter === true && !model.reading.isContentEditing,
+    enabled: props.collapsibleFooter === true && !model.reading.isContentEditing, pinnable: !props.pageChrome,
     chromeVisible: model.reading.isChromeVisible, nodeId: props.readableArticle.nodeId });
   return (
     <section
       {...model.surfaceLayout.bodyAttributes}
       data-review-actions-collapsed={footerCollapsed || undefined}
       data-companion-reading-surface="true"
+      data-reading-page-chrome={props.pageChrome ? 'true' : undefined}
       data-reading-end-action={Boolean(props.endOfArticleAction) && !model.reading.isContentEditing || undefined}
       data-reading-chrome-visible={model.reading.isChromeVisible && !model.reading.isContentEditing}
       className={`${model.surfaceLayout.className}${itemEditing ? ' companion-item-editing' : ''}`}
@@ -209,6 +211,7 @@ function ReadableArticleReader(props: ImmersiveReadableArticleProps) {
     >
       <ImmersiveArticleChrome articleProps={{ ...props, onExit }} model={model} readingTypography={readingTypography} />
       {props.header || props.flow ? <CompanionReviewHeader>{props.header}</CompanionReviewHeader> : null}
+      {props.pageChrome?.leading}
       <CompanionTablePreviewSelectionHost articleProps={props} editing={model.reading.isContentEditing} pending={pendingReadableArticle}>
         <ImmersiveArticleContent
           layout={props.flow ? 'review' : 'article'}

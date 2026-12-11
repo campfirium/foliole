@@ -6,6 +6,7 @@ import type { SelectionCommandPayload } from '../shared/selectionCommandPayload'
 
 import { annotateFeedPostFirst, FeedAnnotationLocateError } from './companionFeedFirstAnnotation';
 import type { CompanionFeedWorkspaceSync } from './CompanionFeedTopicReader';
+import type { CompanionReadingPageChrome } from './companionReadableArticleProps';
 import { ImmersiveReadableArticle } from './CompanionReadableArticleSurface';
 import type { CompanionSelectionAnnotationKind } from './CompanionSelectionAnnotationToolbar';
 import { useCompanionFeedProgress } from './useCompanionFeedProgress';
@@ -15,7 +16,8 @@ import { useCompanionFeedProgress } from './useCompanionFeedProgress';
  * selected passage; the page then re-reads the post, which is now saved, and swaps to the Topic reader in place.
  */
 export function UnsavedFeedReader(props: {
-  footer: ReactNode; item: FeedItem; onChanged(): void; onExit(): void; workspaceSync: CompanionFeedWorkspaceSync | null;
+  item: FeedItem; onChanged(): void; onExit(): void; workspaceSync: CompanionFeedWorkspaceSync | null;
+  pageChrome: CompanionReadingPageChrome; renderFooter(notice: string | null): ReactNode;
 }) {
   const t = useTranslation();
   const { item, onChanged, workspaceSync } = props;
@@ -40,9 +42,10 @@ export function UnsavedFeedReader(props: {
     }
   } : undefined, [item.content, item.id, onChanged, t, workspaceSync]);
   return <ImmersiveReadableArticle key={item.id} onExit={props.onExit} snapshot={null}
+    collapsibleFooter pageChrome={props.pageChrome}
     onScrollMetricsChange={progress.handleScrollMetrics} restoreScrollRatio={progress.scrollRatio}
-    readableArticle={{ content: item.content, hideTitleHeading: false, nodeId: `feed-item:${item.id}`,
+    readableArticle={{ content: item.content, hideTitleHeading: true, nodeId: `feed-item:${item.id}`,
       persistedNodeViewState: null, pdfAttachmentId: null, textAnchorDecorations: [], title: item.title }}
     {...(create ? { annotationDraft: true, onCreateSelectionAnnotation: create } : {})}
-    footer={<>{notice ? <p role="status" className="pt-3 text-[13px] text-companion-text-secondary">{notice}</p> : null}{props.footer}</>} />;
+    footer={props.renderFooter(notice)} />;
 }

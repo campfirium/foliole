@@ -20,6 +20,18 @@ import type { SelectionCommandPayload } from '@/shared/selectionCommandPayload';
 
 export type ReadableArticle = NonNullable<ReturnType<typeof useCompanionArticleSurface>['readableArticle']>;
 
+export interface CompanionPageChromeControls {
+  visible: boolean;
+  openAppearance(): void;
+  openSearch(): void;
+}
+
+/** A page that reads with this reader's text and annotations but its own top bar and article header. */
+export interface CompanionReadingPageChrome {
+  leading: ReactNode;
+  render(controls: CompanionPageChromeControls): ReactNode;
+}
+
 export interface ImmersiveReadableArticleProps extends CompanionImmersiveScrollOptions {
   editHistory?: CompanionEditHistoryActionsProps;
   navigation?: CompanionReadingNavigationControls | undefined;
@@ -29,6 +41,7 @@ export interface ImmersiveReadableArticleProps extends CompanionImmersiveScrollO
   isReviewItem?: boolean;
   footer?: ReactNode;
   collapsibleFooter?: boolean;
+  pageChrome?: CompanionReadingPageChrome | undefined;
   /** An unsaved Feed post, annotatable without a library node. */
   annotationDraft?: boolean;
   endOfArticleAction?: ReactNode;

@@ -35,9 +35,9 @@ vi.mock('../shared/platform/companion/runtime/companionFeed', () => ({
   setCompanionFeedItemsRead: feed.setState
 }));
 vi.mock('./CompanionReadableArticleSurface', () => ({
-  ImmersiveReadableArticle: (props: { footer: ReactNode; onExit(): void; readableArticle: { content: string; title: string } }) =>
+  ImmersiveReadableArticle: (props: { footer: ReactNode; onExit(): void; readableArticle: { content: string } }) =>
     <article><button type="button" onClick={props.onExit}>companion.back</button>
-      <h1>{props.readableArticle.title}</h1><p>{props.readableArticle.content}</p>{props.footer}</article>
+      <p>{props.readableArticle.content}</p>{props.footer}</article>
 }));
 vi.mock('./CompanionFeedTopicReader', () => ({
   FeedTopicReader: () => null,

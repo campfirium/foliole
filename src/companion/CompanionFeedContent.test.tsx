@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { useCompanionDirectoryFeed } from './CompanionFeedContent';
+import type { CompanionReadingPageChrome } from './companionReadableArticleProps';
 
 vi.mock('../shared/localization/LocalizationProvider', async (importOriginal) => ({
   ...await importOriginal<typeof import('../shared/localization/LocalizationProvider')>(),
@@ -33,10 +34,11 @@ vi.mock('../shared/platform/companion/runtime/companionFeed', () => ({
 vi.mock('./CompanionReadableArticleSurface', () => ({
   ImmersiveReadableArticle: (props: {
     annotationDraft?: boolean; footer: ReactNode; onCreateSelectionAnnotation?(kind: string, payload: unknown): Promise<unknown>;
-    onExit(): void; readableArticle: { content: string; title: string };
+    onExit(): void; pageChrome: CompanionReadingPageChrome; readableArticle: { content: string };
   }) =>
     <article data-draft={props.annotationDraft ? 'yes' : 'no'}><button type="button" onClick={props.onExit}>companion.back</button>
-      <h1>{props.readableArticle.title}</h1><p>{props.readableArticle.content}</p>
+      {props.pageChrome.render({ visible: true, openAppearance: vi.fn(), openSearch: vi.fn() })}{props.pageChrome.leading}
+      <p>{props.readableArticle.content}</p>
       {props.onCreateSelectionAnnotation
         ? <button type="button" onClick={() => void props.onCreateSelectionAnnotation!('highlight', { entries: [] })}>annotate</button> : null}
       {props.footer}</article>
@@ -86,12 +88,31 @@ it('opens a subscription, reads a post, marks it read and saves it to the Inbox'
   expect(await screen.findByText('Body about rivers')).toBeInTheDocument();
   expect(feed.setState).toHaveBeenCalledWith(['post-1'], true);
 
-  fireEvent.click(screen.getByRole('button', { name: 'desktop.feed.openOriginal' }));
+  fireEvent.click(screen.getByRole('button', { name: 'companion.reading.more' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'desktop.feed.openOriginal' }));
   expect(external.open).toHaveBeenCalledWith('https://example.com/1');
 
-  fireEvent.click(screen.getByRole('button', { name: 'desktop.feed.save' }));
+  fireEvent.click(screen.getByRole('button', { name: 'desktop.feed.reader.save' }));
   await waitFor(() => expect(feed.save).toHaveBeenCalledWith('post-1'));
-  expect(await screen.findByText('desktop.feed.savedNotice')).toBeInTheDocument();
+  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+});
+
+it('walks the list order frozen when reading began and ends with a way back', async () => {
+  const second = { ...post, id: 'post-2', title: 'Lakes' };
+  feed.items.mockResolvedValue([post, second]);
+  feed.item.mockImplementation(async (id: string) => ({ ...(id === 'post-2' ? second : post), content: `Body of ${id}`,
+    updatedAt: post.fetchedAt }));
+  render(<Directory onSelectNode={vi.fn()} />);
+  await openPost();
+  await screen.findByText('Body of post-1');
+
+  feed.items.mockResolvedValue([]);
+  fireEvent.click(screen.getByRole('button', { name: 'desktop.feed.reader.next' }));
+  expect(await screen.findByText('Body of post-2')).toBeInTheDocument();
+  expect(feed.setState).toHaveBeenCalledWith(['post-2'], true);
+
+  fireEvent.click(screen.getByRole('button', { name: 'desktop.feed.reader.backToList' }));
+  await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'unread', keepIds: ['post-2'], query: '', sourceId: 'source-1' }));
 });
 
 it('keeps the list filter and search after returning from a post, and keeps that post listed', async () => {
@@ -137,18 +158,6 @@ it('shows the Feed row in release builds', () => {
   preview.visible = false;
   render(<Directory onSelectNode={vi.fn()} />);
   expect(screen.getByTestId('companion-feed-entry')).toBeInTheDocument();
-});
-
-it('saves a summary-only post as it is and points to the fetching computer for the full text', async () => {
-  feed.items.mockResolvedValue([{ ...post, contentKind: 'summary' }]);
-  feed.item.mockResolvedValue({ ...post, content: 'About rivers', contentKind: 'summary', updatedAt: post.fetchedAt });
-  render(<Directory onSelectNode={vi.fn()} />);
-  fireEvent.click(screen.getByTestId('companion-feed-entry'));
-  fireEvent.click(await screen.findByRole('button', { name: /Example/ }));
-  fireEvent.click(await screen.findByTestId('companion-feed-item-post-1'));
-  fireEvent.click(await screen.findByRole('button', { name: 'desktop.feed.save' }));
-  await waitFor(() => expect(feed.save).toHaveBeenCalledWith('post-1'));
-  expect(await screen.findByText('desktop.feed.fullText.savedSummary')).toBeInTheDocument();
 });
 
 async function openPost() {

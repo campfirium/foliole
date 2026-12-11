@@ -116,6 +116,24 @@ section[data-reading-body='docked'].companion-review-surface[data-review-actions
   --companion-reading-body-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* A page chrome reader keeps its own action bar in the band at the bottom, and gives it up when collapsed. */
+section[data-reading-body='docked'][data-reading-page-chrome] {
+  --companion-reading-body-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+}
+section[data-reading-body='docked'][data-reading-page-chrome][data-review-actions-collapsed] {
+  --companion-reading-body-bottom: env(safe-area-inset-bottom, 0px);
+}
+section[data-reading-body='floating'][data-reading-page-chrome]::after {
+  content: '';
+  display: block;
+  height: 4rem;
+  flex-shrink: 0;
+}
+/* Its article header already shows what a saved post's frontmatter would repeat. */
+section[data-reading-page-chrome] :is(.cm-md-frontmatter-header, .cm-md-frontmatter-compact) {
+  display: none;
+}
+
 /* T915-2: justified body lines share the spare width, so both margins look the same. */
 section[data-reading-body] [data-companion-article-document] .cm-line:not([class*='cm-line-h']):not(.cm-line-code):not(.cm-line-code-fence) {
   text-align: justify;

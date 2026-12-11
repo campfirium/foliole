@@ -4,6 +4,7 @@ import type { CompanionReadableArticle } from '../shared/platform/companionReada
 
 import { CompanionReadingClozeLayers } from './CompanionFormulaClozeLayer';
 import { resolveNodeMutationProps } from './companionNodeMutationProps';
+import type { CompanionReadingPageChrome } from './companionReadableArticleProps';
 import { ImmersiveReadableArticle } from './CompanionReadableArticleSurface';
 import { CompanionReadingActivity } from './companionReadingActivity';
 import { useCompanionReadableArticleLoader } from './useCompanionReadableArticleLoader';
@@ -34,6 +35,7 @@ export function FeedTopicReader(props: {
   article: CompanionReadableArticle;
   footer: ReactNode;
   onExit(): void;
+  pageChrome: CompanionReadingPageChrome;
   workspaceSync: CompanionFeedWorkspaceSync;
 }) {
   const { article, workspaceSync } = props;
@@ -51,7 +53,8 @@ export function FeedTopicReader(props: {
   return <CompanionReadingClozeLayers activity={activity} nodeId={article.nodeId} workspaceSync={workspaceSync}
     content={article.content} versionId={article.currentVersionId ?? null}>
     <ImmersiveReadableArticle key={article.nodeId} activity={activity} footer={props.footer} onExit={props.onExit}
-      onScrollTopChange={handleViewScroll} readableArticle={article} snapshot={workspaceSync.state.workspace_snapshot}
+      collapsibleFooter pageChrome={props.pageChrome}
+      onScrollTopChange={handleViewScroll} readableArticle={{ ...article, hideTitleHeading: true }} snapshot={workspaceSync.state.workspace_snapshot}
       {...(onAddExistingHighlightNote ? { onAddExistingHighlightNote } : {})}
       {...(onAdjustExistingHighlightRange ? { onAdjustExistingHighlightRange } : {})}
       {...(onCreateSelectionAnnotation ? { onCreateSelectionAnnotation } : {})}

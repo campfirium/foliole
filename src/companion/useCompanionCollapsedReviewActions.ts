@@ -13,9 +13,11 @@ const RESTORE_BELOW_VIEWPORTS = 1.4;
  */
 export function useCompanionCollapsedReviewActions(surfaceRef: RefObject<HTMLElement | null>, args: {
   enabled: boolean; chromeVisible: boolean; nodeId: string;
+  /** False where the "always show review actions" setting does not apply, such as the Feed reader. */
+  pinnable?: boolean;
 }) {
   const { alwaysShowReviewActions } = useCompanionReadingDisplay();
-  const enabled = args.enabled && !alwaysShowReviewActions;
+  const enabled = args.enabled && !(args.pinnable !== false && alwaysShowReviewActions);
   const [position, setPosition] = useState({ deep: false, atEnd: false, ended: false });
   const collapsed = enabled && position.deep && !position.atEnd && !position.ended && !args.chromeVisible;
   const collapsedRef = useRef(collapsed);

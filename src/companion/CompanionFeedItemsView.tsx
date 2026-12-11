@@ -18,7 +18,8 @@ export function CompanionFeedItemsView(props: {
   list: CompanionFeedListState;
   onChangeList(list: CompanionFeedListState): void;
   onChanged(): void;
-  onOpen(itemId: string): void;
+  /** `order` is the list as shown, which the reader walks even after posts drop out of it. */
+  onOpen(itemId: string, order: string[]): void;
   revision: number;
   scope: CompanionFeedScope;
 }) {
@@ -60,7 +61,7 @@ export function CompanionFeedItemsView(props: {
     {items && items.length === 0 ? <AppEmptyState className="min-h-[40vh] px-4 text-companion-text-secondary" description=""
       surface="floating" title={t('desktop.feed.empty')} /> : null}
     <FeedItemGroups items={items ?? []} renderRow={(item) => <CompanionFeedItemRow item={item} source={icons.get(item.sourceId)}
-      onOpen={() => props.onOpen(item.id)} />} />
+      onOpen={() => props.onOpen(item.id, (items ?? []).map((entry) => entry.id))} />} />
   </>);
 }
 

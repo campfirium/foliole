@@ -5,12 +5,12 @@ import { useTranslation } from '../shared/localization/LocalizationProvider';
 import { useCompanionNavPreferences } from '../shared/platform/companion/settings/companionNavPreferencesStore';
 
 import { COMPANION_ANDROID_BACK_EVENT } from './companionAndroidBackEvent';
+import { CompanionFeedArticleView } from './CompanionFeedArticle';
 import { CompanionFeedItemsView } from './CompanionFeedItemsView';
 import { CompanionFeedPageFrame } from './CompanionFeedPageFrame';
 import type { CompanionFeedWorkspaceSync } from './CompanionFeedTopicReader';
 import { CompanionFeedTree } from './CompanionFeedTree';
 import {
-  CompanionFeedArticleView,
   companionFeedRowClassName,
   INITIAL_FEED_LIST,
   type CompanionFeedListState,
@@ -21,7 +21,13 @@ import { CompanionPageTopBar } from './CompanionShellTopBar';
 type FeedPage =
   | { kind: 'sources' }
   | { kind: 'items'; scope: CompanionFeedScope }
-  | { itemId: string; kind: 'article'; scope: CompanionFeedScope };
+  | { itemId: string; kind: 'article'; order: string[]; scope: CompanionFeedScope };
+
+/** The post after `itemId` in the order frozen when reading began. */
+function nextFeedItemId(order: string[], itemId: string) {
+  const index = order.indexOf(itemId);
+  return index < 0 ? null : order[index + 1] ?? null;
+}
 
 /** The directory root's Feed row (subscriptions tree) and the Feed page it opens over the directory. */
 export function useCompanionDirectoryFeed(onSelectNode: (nodeId: string) => void, workspaceSync: CompanionFeedWorkspaceSync | null = null) {
@@ -44,14 +50,14 @@ export function CompanionFeedTabContent(props: {
   workspaceSync: CompanionFeedWorkspaceSync | null;
 }) {
   const t = useTranslation();
-  const [openItemId, setOpenItemId] = useState<string | null>(null);
+  const [reading, setReading] = useState<{ itemId: string; order: string[] } | null>(null);
   const [treeOpen, setTreeOpen] = useState(false);
   const [revision, setRevision] = useState(0);
   const [list, setList] = useState<CompanionFeedListState>(INITIAL_FEED_LIST);
   const scope = useMemo<CompanionFeedScope>(() => ({ title: t('desktop.feed.allPosts') }), [t]);
   const changed = useCallback(() => setRevision((value) => value + 1), []);
   const exitArticle = useCallback(() => {
-    setOpenItemId(null);
+    setReading(null);
     setRevision((value) => value + 1);
   }, []);
   const closeTree = () => { setTreeOpen(false); changed(); };
@@ -60,18 +66,24 @@ export function CompanionFeedTabContent(props: {
     return <CompanionFeedContent onClose={closeTree} onOpenAll={closeTree} onOpenTopic={props.onOpenTopic}
       workspaceSync={props.workspaceSync} />;
   }
-  if (openItemId) {
+  const read = (itemId: string, order: string[]) => {
+    setList((value) => ({ ...value, keepId: itemId }));
+    setReading({ itemId, order });
+  };
+  if (reading) {
+    const nextId = nextFeedItemId(reading.order, reading.itemId);
     return <>{topBar}<CompanionFeedArticleView
       fallbackFrame={(message) => <CompanionFeedPageFrame onBack={exitArticle} title={null}>
         <p role="status" className="py-6 text-companion-text-secondary">{message}</p>
       </CompanionFeedPageFrame>}
-      itemId={openItemId} onChanged={changed} onExit={exitArticle}
-      onOpenTopic={(nodeId) => { setOpenItemId(null); props.onOpenTopic(nodeId); }}
+      itemId={reading.itemId} onChanged={changed} onExit={exitArticle}
+      onNext={nextId ? () => read(nextId, reading.order) : null}
+      onOpenTopic={(nodeId) => { setReading(null); props.onOpenTopic(nodeId); }}
       revision={revision} workspaceSync={props.workspaceSync} /></>;
   }
   const subscriptions = { icon: ListTree, label: t('desktop.feed.subscriptions'), onClick: () => setTreeOpen(true) };
   return <CompanionFeedItemsView list={list} onChangeList={setList} onChanged={changed}
-    onOpen={(itemId) => { setList((value) => ({ ...value, keepId: itemId })); setOpenItemId(itemId); }}
+    onOpen={read}
     revision={revision} scope={scope}
     frame={(actions, children) => <>
       <CompanionPageTopBar title={t('desktop.feed.title')} leftAction={subscriptions} rightSlot={actions} />
@@ -110,12 +122,18 @@ function CompanionFeedContent(props: {
   };
   const changed = useCallback(() => setRevision((value) => value + 1), []);
   useFeedListAndroidBack(page.kind !== 'article', back);
+  const read = (itemId: string, order: string[], scope: CompanionFeedScope) => {
+    setList((value) => ({ ...value, keepId: itemId }));
+    setPage({ itemId, kind: 'article', order, scope });
+  };
   if (page.kind === 'article') {
+    const nextId = nextFeedItemId(page.order, page.itemId);
     return <CompanionFeedArticleView
       fallbackFrame={(message) => <CompanionFeedPageFrame onBack={back} title={null}>
         <p role="status" className="py-6 text-companion-text-secondary">{message}</p>
       </CompanionFeedPageFrame>}
       itemId={page.itemId} onChanged={changed} onExit={back}
+      onNext={nextId ? () => read(nextId, page.order, page.scope) : null}
       onOpenTopic={props.onOpenTopic} revision={revision} workspaceSync={props.workspaceSync} />;
   }
   const frame = (title: string | null) => (actions: ReactNode, children: ReactNode) =>
@@ -127,7 +145,7 @@ function CompanionFeedContent(props: {
   }
   return <CompanionFeedItemsView frame={frame(page.scope.title)} scope={page.scope} revision={revision} onChanged={changed}
     list={list} onChangeList={setList}
-    onOpen={(itemId) => { setList((value) => ({ ...value, keepId: itemId })); setPage({ itemId, kind: 'article', scope: page.scope }); }} />;
+    onOpen={(itemId, order) => read(itemId, order, page.scope)} />;
 }
 
 /** The hardware back button steps back through the Feed pages; the reader handles its own. */

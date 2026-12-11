@@ -4,6 +4,7 @@ import type { TrashRestorePlacement } from '../features/nodes/model/trashRestore
 import { CompanionDocumentSearchSheet } from './CompanionDocumentSearchSheet';
 import type { CompanionEditHistoryActionsProps } from './CompanionEditHistoryActions';
 import { CompanionNodeTextAlternativeSheet } from './CompanionNodeTextAlternativeSheet';
+import type { CompanionReadingPageChrome } from './companionReadableArticleProps';
 import { ReadingActionsLayer } from './CompanionReadingActionsLayer';
 import type { CompanionReadingActivity } from './companionReadingActivity';
 import { ReadingChrome } from './CompanionReadingChrome';
@@ -32,6 +33,8 @@ type TextAlternativeState = {
 
 interface ImmersiveChromeLayerProps {
   editHistory?: CompanionEditHistoryActionsProps;
+  /** Replaces the library reader's bars and actions menu. */
+  pageChrome?: CompanionReadingPageChrome;
   activity?: CompanionReadingActivity | undefined;
   onOpenBacklinkNode?: ((nodeId: string) => void) | undefined;
   onOpenOutlineNode?: ((nodeId: string) => void) | undefined;
@@ -157,7 +160,7 @@ function TextAlternativeLayer(props: { currentBody: string; state: TextAlternati
   );
 }
 
-export function ImmersiveChromeLayer(props: ImmersiveChromeLayerProps) {
+function LibraryReaderChrome(props: ImmersiveChromeLayerProps) {
   return (
     <>
       <ReadingChromeControls
@@ -192,6 +195,18 @@ export function ImmersiveChromeLayer(props: ImmersiveChromeLayerProps) {
         {...definedProps({ onRestoreFromTrash: props.onRestoreFromTrash, onOpenClozeRemoval: props.onOpenClozeRemoval })}
         {...definedProps({ onOpenBacklinkNode: props.onOpenBacklinkNode })}
       />
+    </>
+  );
+}
+
+export function ImmersiveChromeLayer(props: ImmersiveChromeLayerProps) {
+  return (
+    <>
+      {props.pageChrome ? props.pageChrome.render({
+        visible: props.isChromeVisible,
+        openAppearance: () => props.onOpenReadingSheet('font'),
+        openSearch: props.onFindInDocument
+      }) : <LibraryReaderChrome {...props} />}
       <ReadingSheetsLayer
         activity={props.activity}
         onOpenOutlineNode={props.onOpenOutlineNode}
