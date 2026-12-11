@@ -20,16 +20,15 @@ import {
 const FEED_REGION_IDS = Object.keys(DEFAULT_WORKSPACE_SURFACE_ASSIGNMENTS) as WorkspaceSurfaceRegionId[];
 
 /**
- * Light Feed default: the main default palette with each column's OKLCH hue turned to its complement
- * (warm greige to mist blue), lightness kept and chroma raised 15% so the blue still reads as blue.
- * Dark mode has no separate Feed default and follows the main workspace until the user edits it.
+ * Light Feed default: a mist-blue set tuned by eye to sit beside the warm main default at the same
+ * lightness. Dark mode has no separate Feed default and follows the main workspace until edited there.
  */
 export const DEFAULT_FEED_WORKSPACE_SURFACE_PALETTE: WorkspaceSurfacePalette = [
-  '#c7ced5',
-  '#ebedf2',
-  '#f1f5f9',
+  '#e6ecf3',
+  '#f7fafb',
+  '#fbfcfd',
   '#ffffff',
-  '#fafbfc'
+  '#fdfdfe'
 ];
 
 function getFeedStorageKeys(mode: WorkspaceSurfaceColorMode) {

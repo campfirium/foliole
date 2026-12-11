@@ -34,13 +34,13 @@ export type WorkspaceSurfacePalette = string[];
 export type WorkspaceSurfaceAssignments = Record<WorkspaceSurfaceRegionId, number>;
 export type WorkspaceSurfaceColorMode = 'dark' | 'light';
 
-/** The greige-paper palette lightened 35% toward white: the light default since T972. */
+/** A warm greige paper tuned by eye in T972: the light default since then. */
 export const DEFAULT_WORKSPACE_SURFACE_PALETTE: WorkspaceSurfacePalette = [
-  '#d2ccc6',
-  '#efede9',
-  '#f7f4f0',
+  '#d9cdc5',
+  '#f6f2ee',
+  '#fbf8f6',
   '#ffffff',
-  '#fcfbfa'
+  '#fdfbfa'
 ];
 
 /** The light default before T972; kept for users who tuned its intensity without saving a palette. */

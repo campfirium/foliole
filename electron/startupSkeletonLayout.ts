@@ -9,8 +9,8 @@ const MIN_RIGHT_SIDEBAR_WIDTH = 240;
 const DEFAULT_LIGHT_SURFACES = {
   document: '#ffffff',
   divider: 'rgba(32, 33, 36, 0.18)',
-  list: '#efede9',
-  sidebar: '#fcfbfa',
+  list: '#f6f2ee',
+  sidebar: '#fdfbfa',
   titlebar: '#ffffff'
 };
 const DEFAULT_DARK_SURFACES = {
@@ -44,7 +44,7 @@ const WORKSPACE_SURFACE_REGION_IDS = [
   'main-document',
   'main-sidebar'
 ] as const;
-const DEFAULT_LIGHT_WORKSPACE_SURFACE_PALETTE = ['#d2ccc6', '#efede9', '#f7f4f0', '#ffffff', '#fcfbfa'];
+const DEFAULT_LIGHT_WORKSPACE_SURFACE_PALETTE = ['#d9cdc5', '#f6f2ee', '#fbf8f6', '#ffffff', '#fdfbfa'];
 const DEFAULT_DARK_WORKSPACE_SURFACE_PALETTE = ['#171b1a', '#1a1f1e', '#1c2221', '#161918', '#1a1f1e'];
 const DEFAULT_WORKSPACE_SURFACE_ASSIGNMENTS = {
   'titlebar-rail': 0,
