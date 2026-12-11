@@ -200,6 +200,5 @@ export const ZH_HANS_COMPANION_SETTINGS_TRANSLATIONS: Partial<Record<Translation
   'companion.settings.navigation.searchBars.title': '页面顶部搜索框',
   'companion.settings.navigation.searchBars.directory': '目录',
   'companion.settings.navigation.searchBars.browse': '浏览',
-  'companion.settings.navigation.searchBars.feed': 'Feed',
   'companion.settings.navigation.searchBars.keepOneHint': '底栏显示 Feed 时，目录与浏览中需至少保留一处搜索框。'
 };

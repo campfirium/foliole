@@ -98,14 +98,20 @@ it('keeps the list filter and search after returning from a post, and keeps that
   render(<Directory onSelectNode={vi.fn()} />);
   fireEvent.click(screen.getByTestId('companion-feed-entry'));
   fireEvent.click(await screen.findByRole('button', { name: /desktop.feed.allPosts/ }));
-  fireEvent.click(await screen.findByRole('radio', { name: 'desktop.feed.filter.all' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'desktop.feed.showUnreadOnly' }));
+  fireEvent.click(screen.getByRole('button', { name: 'desktop.feed.search' }));
   fireEvent.change(screen.getByRole('searchbox', { name: 'desktop.feed.search' }), { target: { value: 'riv' } });
   fireEvent.click(await screen.findByTestId('companion-feed-item-post-1'));
   await screen.findByText('Body about rivers');
 
   fireEvent.click(screen.getByRole('button', { name: 'companion.back' }));
   await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'all', keepIds: ['post-1'], query: 'riv' }));
-  expect(screen.getByRole('radio', { name: 'desktop.feed.filter.all' })).toHaveAttribute('aria-checked', 'true');
+  expect(screen.getByRole('button', { name: 'desktop.feed.showUnreadOnly' })).toHaveAttribute('aria-pressed', 'false');
+  expect(screen.getByRole('searchbox', { name: 'desktop.feed.search' })).toHaveValue('riv');
+
+  fireEvent.click(screen.getByRole('button', { name: 'shared.close' }));
+  await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'all', query: '' }));
+  expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
 });
 
 it('opens the saved Topic in the library from a saved post', async () => {

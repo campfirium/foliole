@@ -37,8 +37,7 @@ it('persists Feed switch and per-page search bar choices in setting_records acro
   expect(getResolvedCompanionNavPreferences()).toMatchObject({
     feedEnabled: true,
     showBrowseSearchBar: true,
-    showDirectorySearchBar: true,
-    showFeedSearchBar: true
+    showDirectorySearchBar: true
   });
 
   await setCompanionSearchBarEnabled('directory', false);
@@ -57,7 +56,6 @@ it('persists Feed switch and per-page search bar choices in setting_records acro
   expect(getResolvedCompanionNavPreferences()).toMatchObject({
     feedEnabled: false,
     showBrowseSearchBar: true,
-    showDirectorySearchBar: false,
-    showFeedSearchBar: false
+    showDirectorySearchBar: false
   });
 });

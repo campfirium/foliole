@@ -70,14 +70,6 @@ export function CompanionNavSettingsContent() {
           testId="companion-settings-searchbar-browse"
           title={t('companion.settings.navigation.searchBars.browse')}
         />
-        {prefs.feedEnabled ? (
-          <CompactSwitchRow
-            checked={prefs.showFeedSearchBar}
-            onChange={checked => void setCompanionSearchBarEnabled('feed', checked)}
-            testId="companion-settings-searchbar-feed"
-            title={t('companion.settings.navigation.searchBars.feed')}
-          />
-        ) : null}
       </SettingsSection>
     </section>
   );

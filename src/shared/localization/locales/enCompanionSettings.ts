@@ -200,6 +200,5 @@ export const EN_COMPANION_SETTINGS_TRANSLATIONS = {
   'companion.settings.navigation.searchBars.title': 'Page search bars',
   'companion.settings.navigation.searchBars.directory': 'Directory',
   'companion.settings.navigation.searchBars.browse': 'Browse',
-  'companion.settings.navigation.searchBars.feed': 'Feed',
   'companion.settings.navigation.searchBars.keepOneHint': 'Keep at least one library search bar on while Feed is in the bottom bar.'
 } as const;

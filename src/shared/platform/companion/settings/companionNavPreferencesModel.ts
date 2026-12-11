@@ -1,4 +1,4 @@
-export type CompanionNavSearchBarTarget = 'browse' | 'directory' | 'feed';
+export type CompanionNavSearchBarTarget = 'browse' | 'directory';
 
 export type CompanionNavSearchBars = Record<CompanionNavSearchBarTarget, boolean | null>;
 
@@ -13,12 +13,11 @@ export type ResolvedCompanionNavPreferences = {
   feedEnabled: boolean;
   showBrowseSearchBar: boolean;
   showDirectorySearchBar: boolean;
-  showFeedSearchBar: boolean;
 };
 
 export const DEFAULT_COMPANION_NAV_PREFERENCES: CompanionNavPreferences = {
   feedEnabled: true,
-  searchBars: { browse: null, directory: null, feed: null }
+  searchBars: { browse: null, directory: null }
 };
 
 function parseNullableBoolean(value: unknown): boolean | null {
@@ -30,13 +29,12 @@ export function normalizeCompanionNavPreferences(input: CompanionNavPreferences)
   const feedEnabled = input.feedEnabled !== false;
   let browse = parseNullableBoolean(input.searchBars.browse);
   const directory = parseNullableBoolean(input.searchBars.directory);
-  const feed = parseNullableBoolean(input.searchBars.feed);
   if (feedEnabled && browse === false && directory === false) {
     browse = true;
   }
   return {
     feedEnabled,
-    searchBars: { browse, directory, feed }
+    searchBars: { browse, directory }
   };
 }
 
@@ -50,8 +48,7 @@ export function parseCompanionNavPreferences(raw: unknown): CompanionNavPreferen
     feedEnabled: typeof record.feedEnabled === 'boolean' ? record.feedEnabled : true,
     searchBars: {
       browse: parseNullableBoolean(bars.browse),
-      directory: parseNullableBoolean(bars.directory),
-      feed: parseNullableBoolean(bars.feed)
+      directory: parseNullableBoolean(bars.directory)
     }
   });
 }
@@ -63,12 +60,10 @@ export function resolveCompanionNavPreferences(
   const { feedEnabled, searchBars } = normalized;
   const showDirectorySearchBar = searchBars.directory ?? feedEnabled;
   const showBrowseSearchBar = searchBars.browse ?? feedEnabled;
-  const showFeedSearchBar = feedEnabled && (searchBars.feed ?? true);
   return {
     feedEnabled,
     showDirectorySearchBar,
     showBrowseSearchBar,
-    showFeedSearchBar,
     canDisableDirectorySearchBar: !feedEnabled || showBrowseSearchBar,
     canDisableBrowseSearchBar: !feedEnabled || showDirectorySearchBar
   };
@@ -86,7 +81,7 @@ export function setCompanionSearchBarPreference(
   target: CompanionNavSearchBarTarget,
   enabled: boolean
 ): CompanionNavPreferences {
-  if (!enabled && current.feedEnabled && (target === 'browse' || target === 'directory')) {
+  if (!enabled && current.feedEnabled) {
     const resolved = resolveCompanionNavPreferences(current);
     const allowed = target === 'browse' ? resolved.canDisableBrowseSearchBar : resolved.canDisableDirectorySearchBar;
     if (!allowed) return current;

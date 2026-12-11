@@ -33,8 +33,7 @@ let pendingSave: Promise<unknown> = Promise.resolve();
 function publish(next: CompanionNavPreferences) {
   const same = next.feedEnabled === currentPreferences.feedEnabled
     && next.searchBars.browse === currentPreferences.searchBars.browse
-    && next.searchBars.directory === currentPreferences.searchBars.directory
-    && next.searchBars.feed === currentPreferences.searchBars.feed;
+    && next.searchBars.directory === currentPreferences.searchBars.directory;
   if (same) return;
   currentPreferences = next;
   currentResolved = resolveCompanionNavPreferences(next);

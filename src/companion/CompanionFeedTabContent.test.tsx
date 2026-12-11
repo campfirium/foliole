@@ -4,11 +4,11 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import {
   resetCompanionNavPreferencesForTests,
-  setCompanionFeedEnabled,
-  setCompanionSearchBarEnabled
+  setCompanionFeedEnabled
 } from '../shared/platform/companion/settings/companionNavPreferencesStore';
 
 import { CompanionFeedTabContent, useCompanionDirectoryFeed } from './CompanionFeedContent';
+import { resetCompanionFeedTreeMemoryForTests } from './CompanionFeedTree';
 
 vi.mock('../shared/localization/LocalizationProvider', async (importOriginal) => ({
   ...await importOriginal<typeof import('../shared/localization/LocalizationProvider')>(),
@@ -51,8 +51,11 @@ function DirectoryFeedHost() {
 
 beforeEach(() => {
   resetCompanionNavPreferencesForTests();
+  resetCompanionFeedTreeMemoryForTests();
   for (const mock of Object.values(feed)) mock.mockReset();
   feed.items.mockResolvedValue([post]);
+  feed.sources.mockResolvedValue([{ fetcherDeviceName: 'Mac', fetcherGone: false, groupName: null, iconData: null,
+    id: 'source-1', siteUrl: null, title: 'Example', unreadCount: 1 }]);
   feed.item.mockResolvedValue({ ...post, content: 'Body about rivers', updatedAt: post.fetchedAt });
   feed.setState.mockResolvedValue(['post-1']);
 });
@@ -63,11 +66,11 @@ afterEach(() => {
 
 it('opens the bottom Feed tab directly on the flat all-posts stream and preserves filter on exit', async () => {
   render(<CompanionFeedTabContent onOpenTopic={vi.fn()} workspaceSync={null} />);
-  expect(feed.sources).not.toHaveBeenCalled();
   expect(await screen.findByTestId('companion-feed-item-post-1')).toBeInTheDocument();
-  expect(screen.getByTestId('companion-feed-search-input')).toBeInTheDocument();
+  expect(screen.queryByTestId('companion-feed-search-input')).not.toBeInTheDocument();
 
-  fireEvent.click(screen.getByRole('radio', { name: 'desktop.feed.filter.all' }));
+  fireEvent.click(screen.getByRole('button', { name: 'desktop.feed.showUnreadOnly' }));
+  fireEvent.click(screen.getByRole('button', { name: 'desktop.feed.search' }));
   fireEvent.change(screen.getByTestId('companion-feed-search-input'), { target: { value: 'riv' } });
   fireEvent.click(await screen.findByTestId('companion-feed-item-post-1'));
   expect(await screen.findByText('Body about rivers')).toBeInTheDocument();
@@ -76,11 +79,65 @@ it('opens the bottom Feed tab directly on the flat all-posts stream and preserve
   await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'all', keepIds: ['post-1'], query: 'riv' }));
 });
 
-it('hides the Feed inline search bar when toggled off in navigation preferences', async () => {
-  await setCompanionSearchBarEnabled('feed', false);
+it('opens the subscription tree from the stream and returns to it for all posts', async () => {
   render(<CompanionFeedTabContent onOpenTopic={vi.fn()} workspaceSync={null} />);
+  fireEvent.click(await screen.findByRole('button', { name: 'desktop.feed.subscriptions' }));
+  fireEvent.click(await screen.findByRole('button', { name: /Example/ }));
+  await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'unread', query: '', sourceId: 'source-1' }));
+  fireEvent.click(screen.getByRole('button', { name: 'companion.back' }));
+  fireEvent.click(await screen.findByRole('button', { name: /desktop.feed.allPosts/ }));
+  expect(screen.getByTestId('companion-feed-tab')).toBeInTheDocument();
+  expect(screen.queryByTestId('companion-feed')).not.toBeInTheDocument();
+});
+
+const source = (id: string, groupName: string | null, unreadCount: number, title: string) =>
+  ({ fetcherDeviceName: 'Mac', fetcherGone: true, groupName, iconData: null, id, siteUrl: null, title, unreadCount });
+
+it('folds groups, opens a whole group as one list and filters the tree to unread subscriptions', async () => {
+  feed.sources.mockResolvedValue([source('source-1', 'Tech', 2, 'Alpha'), source('source-2', 'Tech', 0, 'Beta'),
+    source('source-3', null, 1, 'Loose')]);
+  render(<DirectoryFeedHost />);
+  fireEvent.click(screen.getByTestId('companion-feed-entry'));
+  await screen.findByRole('button', { name: /Alpha/ });
+  expect(screen.queryByRole('button', { name: /Beta/ })).not.toBeInTheDocument();
+  expect(screen.queryByText('desktop.feed.fetcherGoneShort')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'desktop.feed.showUnreadOnly' }));
+  expect(screen.getByRole('button', { name: /Beta/ })).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'desktop.feed.collapseGroup' }));
+  expect(screen.queryByRole('button', { name: /Alpha/ })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Loose/ })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'desktop.nodeList.expandAll' }));
+  expect(screen.getByRole('button', { name: /Alpha/ })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'desktop.nodeList.collapseAll' }));
+
+  fireEvent.click(screen.getByRole('button', { name: /^Tech/ }));
+  await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'unread', groupName: 'Tech', query: '' }));
+  fireEvent.click(screen.getByRole('button', { name: 'companion.back' }));
+  expect(await screen.findByRole('button', { name: 'desktop.feed.expandGroup' })).toBeInTheDocument();
+});
+
+it('marks the whole list read from the menu and undoes it', async () => {
+  feed.markAll.mockResolvedValue(['post-1']);
+  render(<DirectoryFeedHost />);
+  fireEvent.click(screen.getByTestId('companion-feed-entry'));
+  fireEvent.click(await screen.findByRole('button', { name: /Example/ }));
   await screen.findByTestId('companion-feed-item-post-1');
-  expect(screen.queryByTestId('companion-feed-search-input')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'companion.browse.more' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'desktop.feed.markAllRead' }));
+  expect(await screen.findByText('desktop.feed.markedAllRead')).toBeInTheDocument();
+  expect(feed.markAll).toHaveBeenCalledWith({ filter: 'unread', query: '', sourceId: 'source-1' });
+  fireEvent.click(screen.getByRole('button', { name: 'desktop.feed.undo' }));
+  await waitFor(() => expect(feed.setState).toHaveBeenCalledWith(['post-1'], false));
+});
+
+it('marks a saved post with a bookmark in the list instead of the unread dot', async () => {
+  feed.items.mockResolvedValue([{ ...post, libraryState: 'saved' }]);
+  render(<DirectoryFeedHost />);
+  fireEvent.click(screen.getByTestId('companion-feed-entry'));
+  fireEvent.click(await screen.findByRole('button', { name: /Example/ }));
+  expect(await screen.findByTestId('companion-feed-saved-mark')).toBeInTheDocument();
+  expect(screen.queryByTestId('companion-feed-unread-dot')).not.toBeInTheDocument();
 });
 
 it('hides the Directory Feed row when Feed is disabled', async () => {

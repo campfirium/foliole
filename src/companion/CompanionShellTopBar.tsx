@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import { createContext, useContext, type ComponentProps } from 'react';
 
 import { CompanionSyncInlineStatus } from './CompanionSyncInlineStatus';
 import { CompanionSyncMenuContext } from './CompanionSyncMenuRow';
@@ -24,4 +24,12 @@ export function CompanionShellTopBar(props: {
       />
     </CompanionSyncMenuContext.Provider>
   );
+}
+
+/** Set by the shell for a page that draws the top bar itself, because its actions depend on its own state. */
+export const CompanionPageTopBarContext = createContext<Omit<ComponentProps<typeof CompanionShellTopBar>, 'topBarProps'> | null>(null);
+
+export function CompanionPageTopBar(props: ComponentProps<typeof CompanionShellTopBar>['topBarProps']) {
+  const shell = useContext(CompanionPageTopBarContext);
+  return shell ? <CompanionShellTopBar {...shell} topBarProps={props} /> : <CompanionTopBar {...props} visible />;
 }

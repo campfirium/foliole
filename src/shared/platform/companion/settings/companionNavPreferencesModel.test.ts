@@ -9,14 +9,13 @@ import {
 } from './companionNavPreferencesModel';
 
 describe('companionNavPreferencesModel', () => {
-  it('enables Feed and all three inline search bars by default', () => {
+  it('enables Feed and both inline search bars by default', () => {
     expect(resolveCompanionNavPreferences(DEFAULT_COMPANION_NAV_PREFERENCES)).toEqual({
       canDisableBrowseSearchBar: true,
       canDisableDirectorySearchBar: true,
       feedEnabled: true,
       showBrowseSearchBar: true,
-      showDirectorySearchBar: true,
-      showFeedSearchBar: true
+      showDirectorySearchBar: true
     });
   });
 
@@ -27,16 +26,14 @@ describe('companionNavPreferencesModel', () => {
       canDisableDirectorySearchBar: true,
       feedEnabled: false,
       showBrowseSearchBar: false,
-      showDirectorySearchBar: false,
-      showFeedSearchBar: false
+      showDirectorySearchBar: false
     });
 
     const withDirSearch = setCompanionSearchBarPreference(disabled, 'directory', true);
     expect(resolveCompanionNavPreferences(withDirSearch)).toMatchObject({
       feedEnabled: false,
       showBrowseSearchBar: false,
-      showDirectorySearchBar: true,
-      showFeedSearchBar: false
+      showDirectorySearchBar: true
     });
   });
 
@@ -63,8 +60,7 @@ describe('companionNavPreferencesModel', () => {
     });
     expect(resolveCompanionNavPreferences(parsed)).toMatchObject({
       showBrowseSearchBar: true,
-      showDirectorySearchBar: false,
-      showFeedSearchBar: false
+      showDirectorySearchBar: false
     });
   });
 });

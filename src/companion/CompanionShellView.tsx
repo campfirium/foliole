@@ -20,7 +20,7 @@ import { CompanionPreviewLifecycle } from './CompanionPreviewLifecycle';
 import type { CompanionShellModel } from './CompanionShell';
 import { resolveCompanionShellPage } from './CompanionShellContent';
 import { CompanionShellOverlays } from './CompanionShellOverlays';
-import { CompanionShellTopBar } from './CompanionShellTopBar';
+import { CompanionPageTopBarContext, CompanionShellTopBar } from './CompanionShellTopBar';
 import { CompanionWorkspaceActionsProvider } from './CompanionWorkspaceActions';
 import { CompanionWorkspaceSyncLoading } from './CompanionWorkspaceSyncLoading';
 
@@ -77,12 +77,14 @@ function resolveMainPage(model: CompanionShellModel) {
     workspaceSync: model.workspaceSync
   });
   const reading = page.reading || hasImmersiveReadingContent(model);
+  const shellTopBar = { onOpenSyncSettings: () => openCompanionSyncSettings(model), workspaceSync: model.workspaceSync };
   const content = <div className={`mx-auto flex min-h-full w-full max-w-[760px] flex-col ${companionMobileRailClassName} pt-0 ${bottomInsetClassName}`}>
-    {!reading && model.workspaceSync.isWorkspaceSyncStateReady ? <CompanionShellTopBar
-      onOpenSyncSettings={() => openCompanionSyncSettings(model)} topBarProps={model.topBarProps}
-      workspaceSync={model.workspaceSync} /> : null}
+    {!reading && page.key !== 'feed' && model.workspaceSync.isWorkspaceSyncStateReady
+      ? <CompanionShellTopBar {...shellTopBar} topBarProps={model.topBarProps} /> : null}
     <SyncItemNavigationContext.Provider value={model.surface.handleSelectBrowseNode}>
-      {model.workspaceSync.isWorkspaceSyncStateReady ? page.content : <CompanionWorkspaceSyncLoading />}
+      <CompanionPageTopBarContext.Provider value={shellTopBar}>
+        {model.workspaceSync.isWorkspaceSyncStateReady ? page.content : <CompanionWorkspaceSyncLoading />}
+      </CompanionPageTopBarContext.Provider>
     </SyncItemNavigationContext.Provider>
   </div>;
   return { ...page, reading, content };

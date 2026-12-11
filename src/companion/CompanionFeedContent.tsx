@@ -1,23 +1,22 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronRight, ListTree } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { useTranslation } from '../shared/localization/LocalizationProvider';
-import type { FeedPhoneSource } from '../shared/platform/companion/runtime/companionFeed';
 import { useCompanionNavPreferences } from '../shared/platform/companion/settings/companionNavPreferencesStore';
-import { AppEmptyState } from '../shared/ui';
-import { FeedSourceAvatar } from '../shared/ui/feed/FeedSourceAvatar';
 
 import { COMPANION_ANDROID_BACK_EVENT } from './companionAndroidBackEvent';
+import { CompanionFeedItemsView } from './CompanionFeedItemsView';
+import { CompanionFeedPageFrame } from './CompanionFeedPageFrame';
 import type { CompanionFeedWorkspaceSync } from './CompanionFeedTopicReader';
+import { CompanionFeedTree } from './CompanionFeedTree';
 import {
   CompanionFeedArticleView,
-  CompanionFeedItemsView,
   companionFeedRowClassName,
   INITIAL_FEED_LIST,
   type CompanionFeedListState,
   type CompanionFeedScope
 } from './CompanionFeedViews';
-import { useCompanionFeedSources } from './useCompanionFeed';
+import { CompanionPageTopBar } from './CompanionShellTopBar';
 
 type FeedPage =
   | { kind: 'sources' }
@@ -39,14 +38,14 @@ export function useCompanionDirectoryFeed(onSelectNode: (nodeId: string) => void
   };
 }
 
-/** The bottom Feed tab: flat stream of all posts, mirroring Browse vs Directory. */
+/** The bottom Feed tab: flat stream of all posts, with the subscription tree one tap away. */
 export function CompanionFeedTabContent(props: {
   onOpenTopic(nodeId: string): void;
   workspaceSync: CompanionFeedWorkspaceSync | null;
 }) {
   const t = useTranslation();
-  const { showFeedSearchBar } = useCompanionNavPreferences();
   const [openItemId, setOpenItemId] = useState<string | null>(null);
+  const [treeOpen, setTreeOpen] = useState(false);
   const [revision, setRevision] = useState(0);
   const [list, setList] = useState<CompanionFeedListState>(INITIAL_FEED_LIST);
   const scope = useMemo<CompanionFeedScope>(() => ({ title: t('desktop.feed.allPosts') }), [t]);
@@ -55,20 +54,29 @@ export function CompanionFeedTabContent(props: {
     setOpenItemId(null);
     setRevision((value) => value + 1);
   }, []);
+  const closeTree = () => { setTreeOpen(false); changed(); };
+  const topBar = <CompanionPageTopBar title={t('desktop.feed.title')} />;
+  if (treeOpen) {
+    return <CompanionFeedContent onClose={closeTree} onOpenAll={closeTree} onOpenTopic={props.onOpenTopic}
+      workspaceSync={props.workspaceSync} />;
+  }
   if (openItemId) {
-    return <CompanionFeedArticleView
-      fallbackFrame={(message) => <FeedPageFrame onBack={exitArticle} title={null}>
+    return <>{topBar}<CompanionFeedArticleView
+      fallbackFrame={(message) => <CompanionFeedPageFrame onBack={exitArticle} title={null}>
         <p role="status" className="py-6 text-companion-text-secondary">{message}</p>
-      </FeedPageFrame>}
+      </CompanionFeedPageFrame>}
       itemId={openItemId} onChanged={changed} onExit={exitArticle}
       onOpenTopic={(nodeId) => { setOpenItemId(null); props.onOpenTopic(nodeId); }}
-      revision={revision} workspaceSync={props.workspaceSync} />;
+      revision={revision} workspaceSync={props.workspaceSync} /></>;
   }
-  return <section className="companion-page-start pb-6" data-testid="companion-feed-tab">
-    <CompanionFeedItemsView list={list} onChangeList={setList} onChanged={changed}
-      onOpen={(itemId) => { setList((value) => ({ ...value, keepId: itemId })); setOpenItemId(itemId); }}
-      revision={revision} scope={scope} showSearchBar={showFeedSearchBar} />
-  </section>;
+  const subscriptions = { icon: ListTree, label: t('desktop.feed.subscriptions'), onClick: () => setTreeOpen(true) };
+  return <CompanionFeedItemsView list={list} onChangeList={setList} onChanged={changed}
+    onOpen={(itemId) => { setList((value) => ({ ...value, keepId: itemId })); setOpenItemId(itemId); }}
+    revision={revision} scope={scope}
+    frame={(actions, children) => <>
+      <CompanionPageTopBar title={t('desktop.feed.title')} leftAction={subscriptions} rightSlot={actions} />
+      <section className="companion-page-start pb-6" data-testid="companion-feed-tab">{children}</section>
+    </>} />;
 }
 
 /** The Feed row at the top of the directory root; opens the Feed subscription tree over the directory. */
@@ -81,9 +89,16 @@ function CompanionFeedEntry(props: { onOpen(): void }) {
 }
 
 /**
- * Feed subscription tree opened from Directory: subscriptions, their posts and the reader.
+ * The subscription tree with its post lists and reader, opened from Directory and from the Feed tab.
+ * `onOpenAll` lets the tab answer "All posts" with the stream it already shows.
  */
-function CompanionFeedContent(props: { onClose(): void; onOpenTopic(nodeId: string): void; workspaceSync: CompanionFeedWorkspaceSync | null }) {
+function CompanionFeedContent(props: {
+  onClose(): void;
+  onOpenAll?(): void;
+  onOpenTopic(nodeId: string): void;
+  workspaceSync: CompanionFeedWorkspaceSync | null;
+}) {
+  const t = useTranslation();
   const [page, setPage] = useState<FeedPage>({ kind: 'sources' });
   const [revision, setRevision] = useState(0);
   const [list, setList] = useState<CompanionFeedListState>(INITIAL_FEED_LIST);
@@ -97,18 +112,22 @@ function CompanionFeedContent(props: { onClose(): void; onOpenTopic(nodeId: stri
   useFeedListAndroidBack(page.kind !== 'article', back);
   if (page.kind === 'article') {
     return <CompanionFeedArticleView
-      fallbackFrame={(message) => <FeedPageFrame onBack={back} title={null}>
+      fallbackFrame={(message) => <CompanionFeedPageFrame onBack={back} title={null}>
         <p role="status" className="py-6 text-companion-text-secondary">{message}</p>
-      </FeedPageFrame>}
+      </CompanionFeedPageFrame>}
       itemId={page.itemId} onChanged={changed} onExit={back}
       onOpenTopic={props.onOpenTopic} revision={revision} workspaceSync={props.workspaceSync} />;
   }
-  return <FeedPageFrame onBack={back} title={page.kind === 'items' ? page.scope.title : null}>
-    {page.kind === 'sources'
-      ? <FeedSources revision={revision} onOpen={(scope) => { setList(INITIAL_FEED_LIST); setPage({ kind: 'items', scope }); }} />
-      : <CompanionFeedItemsView scope={page.scope} revision={revision} onChanged={changed} list={list} onChangeList={setList}
-        onOpen={(itemId) => { setList((value) => ({ ...value, keepId: itemId })); setPage({ itemId, kind: 'article', scope: page.scope }); }} />}
-  </FeedPageFrame>;
+  const frame = (title: string | null) => (actions: ReactNode, children: ReactNode) =>
+    <CompanionFeedPageFrame actions={actions} onBack={back} title={title}>{children}</CompanionFeedPageFrame>;
+  const openScope = (scope: CompanionFeedScope) => { setList(INITIAL_FEED_LIST); setPage({ kind: 'items', scope }); };
+  if (page.kind === 'sources') {
+    return <CompanionFeedTree frame={frame(null)} revision={revision} onOpen={openScope}
+      onOpenAll={props.onOpenAll ?? (() => openScope({ title: t('desktop.feed.allPosts') }))} />;
+  }
+  return <CompanionFeedItemsView frame={frame(page.scope.title)} scope={page.scope} revision={revision} onChanged={changed}
+    list={list} onChangeList={setList}
+    onOpen={(itemId) => { setList((value) => ({ ...value, keepId: itemId })); setPage({ itemId, kind: 'article', scope: page.scope }); }} />;
 }
 
 /** The hardware back button steps back through the Feed pages; the reader handles its own. */
@@ -119,57 +138,4 @@ function useFeedListAndroidBack(enabled: boolean, back: () => void) {
     document.addEventListener(COMPANION_ANDROID_BACK_EVENT, handle);
     return () => document.removeEventListener(COMPANION_ANDROID_BACK_EVENT, handle);
   });
-}
-
-function FeedPageFrame(props: { children: ReactNode; onBack(): void; title: string | null }) {
-  const t = useTranslation();
-  return <section className="fixed inset-0 z-surface-raised flex flex-col bg-companion-base"
-    data-testid="companion-feed" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
-    <header className="grid min-h-12 shrink-0 grid-cols-[44px_1fr_44px] items-center px-2">
-      <button type="button" aria-label={t('companion.back')} onClick={props.onBack}
-        className="flex h-11 w-11 items-center justify-center text-foreground/80">
-        <ChevronLeft className="h-5 w-5" />
-      </button>
-      <h1 className="truncate text-center text-[16px] font-normal text-foreground">{props.title ?? t('desktop.feed.title')}</h1>
-    </header>
-    {/* The bottom navigation stays over the page, as on every directory page. */}
-    <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-24">{props.children}</div>
-  </section>;
-}
-
-function FeedSources(props: { onOpen(scope: CompanionFeedScope): void; revision: number }) {
-  const t = useTranslation();
-  const sources = useCompanionFeedSources(props.revision);
-  if (!sources) return null;
-  if (sources.length === 0) {
-    return <AppEmptyState className="min-h-[50vh] px-4 text-companion-text-secondary" description="" surface="floating"
-      title={t('desktop.feed.noSyncedSubscriptions')} />;
-  }
-  const total = sources.reduce((sum, source) => sum + source.unreadCount, 0);
-  return <ul>
-    <li><FeedSourceRow count={total} subtitle={null} title={t('desktop.feed.allPosts')}
-      onOpen={() => props.onOpen({ title: t('desktop.feed.allPosts') })} /></li>
-    {sources.map((source) => <li key={source.id}>
-      <FeedSourceRow avatar={<FeedSourceAvatar feedUrl={source.id} iconData={source.iconData} size={22} title={source.title} />}
-        count={source.unreadCount} subtitle={sourceSubtitle(source, t)} title={source.title}
-        onOpen={() => props.onOpen({ sourceId: source.id, title: source.title })} />
-    </li>)}
-  </ul>;
-}
-
-function sourceSubtitle(source: FeedPhoneSource, t: ReturnType<typeof useTranslation>) {
-  if (source.fetcherGone) return t('desktop.feed.fetcherGoneShort');
-  return source.groupName;
-}
-
-function FeedSourceRow(props: { avatar?: ReactNode; count: number; onOpen(): void; subtitle: string | null; title: string }) {
-  return <button type="button" className={companionFeedRowClassName} onClick={props.onOpen}>
-    {props.avatar ? <span className="shrink-0">{props.avatar}</span> : null}
-    <span className="min-w-0 flex-1">
-      <span className="block truncate text-[15.5px] font-medium leading-5 text-foreground/90">{props.title}</span>
-      {props.subtitle ? <span className="mt-1 block truncate text-[13px] leading-[18px] text-companion-text-tertiary">{props.subtitle}</span> : null}
-    </span>
-    {props.count > 0 ? <span className="shrink-0 text-[13px] font-medium text-companion-text-tertiary">{props.count}</span> : null}
-    <ChevronRight className="h-4 w-4 shrink-0 text-companion-text-tertiary" />
-  </button>;
 }

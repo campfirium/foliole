@@ -4,6 +4,7 @@ import { type MouseEvent as ReactMouseEvent, type ReactNode, useMemo, useRef, us
 import { classifyFeedFailure, isEveryFeedFailing } from '../../../../lib/core/feed/feedFailure';
 import type { FeedRemoteSource } from '../../../../lib/core/feed/feedRemoteSources';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
+import { type FeedSubscriptionGroup, groupFeedSubscriptions } from '../../../../lib/core/feed/feedSubscriptionGroups';
 import { getNodeListRowSpacing } from '../../../features/nodes/components/nodeListRowSpacingSettings';
 import { getNodeListScrollContainerClassName } from '../../../features/nodes/components/nodeListTreeContentLayout';
 import { NodeTreeRow } from '../../../features/nodes/components/NodeTreeRow';
@@ -23,31 +24,11 @@ type FeedViewModel = ReturnType<typeof useFeedViewModel>;
 /** Collapse key for the ungrouped subscriptions section; cannot collide with user OPML group names. */
 export const FEED_UNGROUPED_COLLAPSE_KEY = '__feed_ungrouped__';
 
-export interface FeedSubscriptionGroup<T = FeedSubscription> {
-  name: string;
-  subscriptions: T[];
-}
-
-/** Each group in name order, and apart from them the subscriptions in no group. */
-export function groupFeedSubscriptions<T extends { groupName: string | null }>(subscriptions: T[]) {
-  const ungrouped: T[] = [];
-  const groups = new Map<string, T[]>();
-  for (const subscription of subscriptions) {
-    if (!subscription.groupName) {
-      ungrouped.push(subscription);
-      continue;
-    }
-    groups.set(subscription.groupName, [...(groups.get(subscription.groupName) ?? []), subscription]);
-  }
-  const named = [...groups.entries()]
-    .sort(([left], [right]) => left.localeCompare(right))
-    .map(([name, members]): FeedSubscriptionGroup<T> => ({ name, subscriptions: members }));
-  return { groups: named, ungrouped };
-}
+export { groupFeedSubscriptions };
 
 /** Returns every collapsible group key currently present in the Feed subscription tree. */
 export function collectFeedCollapsibleGroupKeys(subscriptions: readonly FeedSubscription[]) {
-  return groupFeedSubscriptions([...subscriptions]).groups.map((group) => group.name);
+  return groupFeedSubscriptions(subscriptions).groups.map((group) => group.name);
 }
 
 export function feedFetcherLabel(t: Translate, device: string | null) {
@@ -106,7 +87,7 @@ type OpenFeedTreeMenu = (event: ReactMouseEvent<HTMLButtonElement>, target: Para
 function buildSubscriptionSectionRows(args: {
   collapsedGroups: ReadonlySet<string>;
   counts: Readonly<Record<string, number>>;
-  groups: readonly FeedSubscriptionGroup[];
+  groups: readonly FeedSubscriptionGroup<FeedSubscription>[];
   model: FeedViewModel;
   onToggleGroup: (key: string) => void;
   openMenu: OpenFeedTreeMenu;
