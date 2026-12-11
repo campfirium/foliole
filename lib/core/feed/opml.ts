@@ -3,7 +3,7 @@ import { type FeedXmlElement, parseFeedXml } from './feedXml.js';
 /** One subscription read from an OPML file. */
 export interface OpmlFeedEntry {
   feedUrl: string;
-  /** The OPML folder (outermost outline with no feed address) it sits in; null at top level. */
+  /** Its category attribute, else the outermost folder it sits in; null at top level. */
   groupName: string | null;
   siteUrl: string | null;
   title: string;
@@ -32,6 +32,24 @@ function httpUrl(value: string | undefined) {
   }
 }
 
+/** The first listed category; of a slash path such as `/News/Tech`, the last segment. */
+function categoryName(value: string | undefined) {
+  return (value ?? '').split(',')[0]!.split('/').map((part) => part.trim()).filter(Boolean).pop() ?? null;
+}
+
+/**
+ * Some readers wrap the whole export in one folder. It is not a group when the feeds
+ * inside carry their own categories or folders; a folder holding only plain feeds is one.
+ */
+function unwrapContainer(outlines: FeedXmlElement[]) {
+  const top = outlines.filter((outline) => outline.name === 'outline');
+  const wrapper = top.length === 1 ? top[0]! : null;
+  if (!wrapper || wrapper.attributes.xmlurl !== undefined) return outlines;
+  const sorted = wrapper.children.some((child) => child.name === 'outline'
+    && (child.attributes.xmlurl === undefined || categoryName(child.attributes.category) !== null));
+  return sorted ? wrapper.children : outlines;
+}
+
 function collect(outlines: FeedXmlElement[], groupName: string | null, into: OpmlFeedEntry[], seen: Set<string>) {
   for (const outline of outlines) {
     if (outline.name !== 'outline') continue;
@@ -40,7 +58,12 @@ function collect(outlines: FeedXmlElement[], groupName: string | null, into: Opm
       const feedUrl = httpUrl(rawFeed);
       if (feedUrl && !seen.has(feedUrl)) {
         seen.add(feedUrl);
-        into.push({ feedUrl, groupName, siteUrl: httpUrl(outline.attributes.htmlurl), title: outlineTitle(outline) || new URL(feedUrl).hostname });
+        into.push({
+          feedUrl,
+          groupName: categoryName(outline.attributes.category) ?? groupName,
+          siteUrl: httpUrl(outline.attributes.htmlurl),
+          title: outlineTitle(outline) || new URL(feedUrl).hostname
+        });
       }
       continue;
     }
@@ -61,7 +84,7 @@ export function parseOpml(source: string): OpmlFeedEntry[] {
   const body = opml?.children.find((child) => child.name === 'body');
   if (!body) throw new OpmlParseError('This file is not a readable OPML file.');
   const entries: OpmlFeedEntry[] = [];
-  collect(body.children, null, entries, new Set());
+  collect(unwrapContainer(body.children), null, entries, new Set());
   return entries;
 }
 

@@ -26,6 +26,23 @@ describe('parseOpml', () => {
     ]);
   });
 
+  it('groups by category and skips the folder that only wraps the whole export', () => {
+    const xml = `<opml version="2.0"><body><outline text="Feeds">
+      <outline text="A" category="info" xmlUrl="https://a.example/rss"/>
+      <outline text="B" category="/News/z info,other" xmlUrl="https://b.example/rss"/>
+      <outline text="C" xmlUrl="https://c.example/rss"/>
+      <outline text="Tech"><outline text="D" xmlUrl="https://d.example/rss"/></outline>
+    </outline></body></opml>`;
+    expect(parseOpml(xml).map((entry) => [entry.title, entry.groupName])).toEqual([
+      ['A', 'info'], ['B', 'z info'], ['C', null], ['D', 'Tech']
+    ]);
+  });
+
+  it('keeps a single folder of plain feeds as their group', () => {
+    const xml = '<opml><body><outline text="Tech"><outline text="A" xmlUrl="https://a.example/rss"/></outline></body></opml>';
+    expect(parseOpml(xml)[0]?.groupName).toBe('Tech');
+  });
+
   it('rejects files that are not OPML', () => {
     expect(() => parseOpml('<html><body>hi</body></html>')).toThrow(OpmlParseError);
     expect(() => parseOpml('not xml at all <<<')).toThrow(OpmlParseError);
