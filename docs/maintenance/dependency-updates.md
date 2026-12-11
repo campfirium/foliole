@@ -179,30 +179,38 @@ cleanup still owed by its owner.
 
 ## Pending centralized QA
 
-December 10 npm batch, implementation `3fe7a150f`. Electron native rebuild,
-resolved tree, production audit and the Feed parser, OPML, Electron admission and
-Windows packaging tests passed locally. Full QA and dependency hardening are
-required before closing the verified proposals below. The lock also raises
-development tar to 7.5.24 for alert #98. Remaining tar alerts require a compatible
-8.x graph.
+December 11 batch (npm, Gradle and Swift). Local verification passed: `npm ls`
+for `knip` 6.51.0 and `glob` 15.0.0 overrides, `npm audit --omit=dev` (zero
+vulnerabilities), `npm run deps:scan`, `security-toolchain-compatibility` and
+`gradle-wrapper-security` tests (7/7), real `@electron/asar` roundtrip, official
+Gradle 9.9.4 distribution and wrapper JAR SHA-256 verification, 182/182 Android
+debug unit tests with Gradle 9.9.4 and protobuf 4.37.0, host and App SwiftPM
+graph resolution for `swift-protobuf` 1.43.0, 126/126 iOS host Swift tests, and
+Swift security contract tests (17/17). Full QA and dependency hardening are
+required before closing the verified proposals below.
 
 | Proposal | Verified author and head against dev | Adopted dependency |
 | --- | --- | --- |
-| [#267](https://github.com/campfirium/foliole/pull/267) | `app/renovate` / `d3e3183969dd1452665742ecaefd95816bc976bb` | Electron 45.7.0 |
-| [#370](https://github.com/campfirium/foliole/pull/370) | `app/renovate` / `01c27dc5cfc4baed9a17537ee11fc9aa2b53e7ba` | react-virtual 3.14.32 |
-| [#371](https://github.com/campfirium/foliole/pull/371) | `app/renovate` / `c32493a2d417983090be8eb0778f3a75dc76e1b9` | lucide-react 1.87.0 |
-| [#375](https://github.com/campfirium/foliole/pull/375) | `app/renovate` / `87a4652de3bbc9e7b80163c004b1ab67f48f6473` | Lezer Markdown 1.8.3 |
-| [#376](https://github.com/campfirium/foliole/pull/376) | `app/renovate` / `608861f33473a6bb80b0c326cba6fa23d56d2961` | glob 14.0.7 |
-| [#377](https://github.com/campfirium/foliole/pull/377) | `app/renovate` / `d32819438ce0c31d84615119307c63cdcb1574dc` | tailwind-merge 3.7.3 |
-| [#378](https://github.com/campfirium/foliole/pull/378) | `app/renovate` / `b945b987c7f6609a9b1cd8369d7fe14011c7c52e` | LiquidJS 10.31.0 |
-| [#382](https://github.com/campfirium/foliole/pull/382) | `app/renovate` / `408f4064c9a860661abe955961611fee5203050c` | Mermaid 12.4.1 |
-| [#383](https://github.com/campfirium/foliole/pull/383) | `app/renovate` / `5cda128ce0a853d3dc247be25e3240e0504647c9` | Playwright 1.65.2 |
-| [#384](https://github.com/campfirium/foliole/pull/384) | `app/renovate` / `edccbb86808b827ae30ada9b621e430033fe7dab` | globals 17.15.0 |
-| [#385](https://github.com/campfirium/foliole/pull/385) | `app/renovate` / `4eebea3959bc2ab4787c171b65ed5bfe8887eb5e` | knip 6.50.0 |
-| [#388](https://github.com/campfirium/foliole/pull/388) | `app/dependabot` / `4faa2359128e1051df6bb50d4bcf6d648e1b49ee` | css-what 8.1.0 |
-| [#389](https://github.com/campfirium/foliole/pull/389) | `app/renovate` / `d1520cc45c595387ce6e5db5c7debc3d6dc10aa7` | Vite React plugin 6.3.1 |
-| [#390](https://github.com/campfirium/foliole/pull/390) | `app/renovate` / `6b3fcf9934e8e42114268c971ba31696d3e19e9a` | Prettier 3.10.2 |
-| [#391](https://github.com/campfirium/foliole/pull/391) | `app/renovate` / `72ad9f110eeaaa2365dcfaef5a90409c02d5a84e` | Vite 8.4.1 |
+| [#385](https://github.com/campfirium/foliole/pull/385) | `app/renovate` / `321b2c6ec44e9cf084c32cb9c21572da9fbf9013` | knip 6.51.0 |
+| [#380](https://github.com/campfirium/foliole/pull/380) | `app/renovate` / `999d4f1fcbde84a907228c6790e8da39e24c6f2c` | glob 15.0.0 (`@electron/asar`, `@capacitor/cli` overrides) |
+| [#393](https://github.com/campfirium/foliole/pull/393) | `app/renovate` / `de3eabc9772246d9b700918718c80e297663168e` | Gradle 9.9.4 |
+| [#392](https://github.com/campfirium/foliole/pull/392) | `app/renovate` / `d93c261997c9a969af96c11913537f1604a3beda` | protobuf `protoc` and `protobuf-javalite` 4.37.0 |
+| [#357](https://github.com/campfirium/foliole/pull/357) | `app/renovate` / `bd4afcb55756792d0c5d0c2054821cbb3ce27d3a` | apple/swift-protobuf 1.43.0 |
+
+### Completed December 10 centralized batch
+
+The December 10 npm batch (`3fe7a150f`: Electron 45.7.0, react-virtual 3.14.32,
+lucide-react 1.87.0, Lezer Markdown 1.8.3, glob 14.0.7, tailwind-merge 3.7.3,
+LiquidJS 10.31.0, Mermaid 12.4.1, Playwright 1.65.2, globals 17.15.0, knip
+6.50.0, css-what 8.1.0, Vite React plugin 6.3.1, Prettier 3.10.2, Vite 8.4.1,
+and development `tar` 7.5.24 for alert #98) passed
+[full run 48600830133](https://github.com/campfirium/foliole/actions/runs/48600830133)
+with dependency hardening at `6a45c50ee`. Integration `db1fcbfd4` reached
+`origin/dev`, `origin/preview` advanced to `6a45c50ee`, and the QA workspace was
+released. #267, #377, #378, #382, #384, #388, #389 and #390 were already closed
+by the bot with source refs absent; #370, #371, #375, #376, #383 and #391 were
+closed after verifying their heads and their source branches were deleted under
+exact-SHA leases. #385 moved to knip 6.51.0 and entered the December 11 batch.
 
 ### Completed December 6 centralized batch
 
@@ -738,8 +746,9 @@ batch review also covers support changes without a new target version.
 
 | Proposal | Deferred target and evidence | Resume condition | Reviewed | Owner |
 | --- | --- | --- | --- | --- |
-| [#193](https://github.com/campfirium/foliole/pull/193) | TypeScript 7; typescript-eslint latest 8.74.0 declares `typescript >=4.8.4 <6.1.0`. | A published typescript-eslint release accepts TypeScript 7. | 2026-12-06 | Dependency batch handler |
-| `tar` alerts #89–98, #114–120 (development only) | `tar` 8.0.2; latest `@capacitor/cli` 9.1.0, `node-gyp` 13.1.0 and `app-builder-lib` 26.18.0 declare `tar` 7.x. | One of those packages publishes a release accepting `tar` 8, or a patched 7.x appears. | 2026-12-06 | Dependency batch handler |
+| [#193](https://github.com/campfirium/foliole/pull/193) | TypeScript 7; typescript-eslint latest 8.75.0 declares `typescript >=4.8.4 <6.1.0`. | A published typescript-eslint release accepts TypeScript 7. | 2026-12-11 | Dependency batch handler |
+| [#379](https://github.com/campfirium/foliole/pull/379) | Capacitor 9.0.0; `@capacitor-community/sqlite` latest 8.1.1 declares `capacitor-swift-pm.git` `from: "8.0.0"` (`<9.0.0`), blocking iOS SPM resolution alongside Capacitor 9. | `@capacitor-community/sqlite` publishes a release accepting `capacitor-swift-pm` 9.x. | 2026-12-11 | Dependency batch handler |
+| `tar` alerts #89–98, #114–120, #125–126 (development only) | `tar` 8.x; latest `@capacitor/cli` 9.1.1 (`^7.5.3`) and `app-builder-lib` 26.18.0 (`^7.5.7`) still declare `tar` 7.x (`node-gyp` 13.2.0 moved to `^8.0.2` on 2026-12-09). | Remaining dev toolchains publish releases accepting `tar` 8, or a patched 7.x appears. | 2026-12-11 | Dependency batch handler |
 
 The 2026-11-04 batch also rechecked the earlier deferrals: React-PDF latest
 11.0.0 still pins PDF.js 6.3.289; typescript-eslint latest 8.72.1 still requires
