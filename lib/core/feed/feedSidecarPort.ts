@@ -1,6 +1,13 @@
 import type { DbPort } from '../sync/dbPort.js';
 
-import { FEED_SIDECAR_FILE_NAME, FEED_SIDECAR_SCHEMA_NAME, FEED_SIDECAR_SCHEMA_VERSION, feedSidecarUpgradeStatements } from './feedSidecarSchema.js';
+import { retireFeedIgnorePort } from './feedIgnoreRetirement.js';
+import {
+  FEED_SIDECAR_FILE_NAME,
+  FEED_SIDECAR_SCHEMA_NAME,
+  FEED_SIDECAR_SCHEMA_VERSION,
+  FEED_SIDECAR_STATEMENTS_VERSION,
+  feedSidecarUpgradeStatements
+} from './feedSidecarSchema.js';
 import { FEED_SYNC_OBJECT_TYPES, FEED_SYNC_ROW_SOURCES } from './feedSyncPayloads.js';
 
 /** The Feed database sits beside the library database file. */
@@ -27,11 +34,16 @@ export async function attachFeedSidecarPort(port: DbPort, databasePath: string) 
   const [row] = await port.query<{ user_version: number }>(`PRAGMA ${FEED_SIDECAR_SCHEMA_NAME}.user_version`);
   const version = Number(row?.user_version ?? 0);
   if (version > FEED_SIDECAR_SCHEMA_VERSION) throw new Error(`Feed database schema ${version} is newer than supported.`);
-  if (version < FEED_SIDECAR_SCHEMA_VERSION) {
+  if (version < FEED_SIDECAR_STATEMENTS_VERSION) {
     await port.transaction(async (tx) => {
       for (const statement of feedSidecarUpgradeStatements(version)) await tx.run(statement);
-      await tx.run(`PRAGMA ${FEED_SIDECAR_SCHEMA_NAME}.user_version = ${FEED_SIDECAR_SCHEMA_VERSION}`);
+      await tx.run(`PRAGMA ${FEED_SIDECAR_SCHEMA_NAME}.user_version = ${FEED_SIDECAR_STATEMENTS_VERSION}`);
     });
+  }
+  if (version < FEED_SIDECAR_SCHEMA_VERSION) {
+    // Safe to repeat, and the version moves only after both database files have committed.
+    await retireFeedIgnorePort(port);
+    await port.run(`PRAGMA ${FEED_SIDECAR_SCHEMA_NAME}.user_version = ${FEED_SIDECAR_SCHEMA_VERSION}`);
   }
   await dropOrphanFeedSyncRecords(port);
 }

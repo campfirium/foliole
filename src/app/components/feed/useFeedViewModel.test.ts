@@ -42,6 +42,12 @@ it('reopens Feed on the scope, filter, order and post it was left on', async () 
   await waitFor(() => expect(listItems).toHaveBeenCalledWith(expect.objectContaining({ keepIds: ['item-9'], sourceId: 'source-1' })));
 });
 
+it('reopens a view left on the retired ignored filter on all posts', () => {
+  window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.feedViewState, JSON.stringify({ filter: 'ignored' }));
+  const hook = renderHook(() => useFeedViewModel(t, { remember: true }));
+  expect(hook.result.current.filter).toBe('all');
+});
+
 it('leaves the remembered view alone when a surface does not remember', () => {
   const remembered = renderHook(() => useFeedViewModel(t, { remember: true }));
   act(() => remembered.result.current.setFilter('saved'));

@@ -17,7 +17,6 @@ function feedItem(overrides: Partial<FeedItem> = {}): FeedItem {
     fetchedAt: NOW,
     id,
     imageUrl: null,
-    isIgnored: false,
     isRead: true,
     libraryState: 'none',
     publishedAt: '2026-12-01T00:00:00.000Z',

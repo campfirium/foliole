@@ -4,7 +4,7 @@ import {
   FEED_ITEM_BY_ID_SQL,
   FEED_UNREAD_COUNTS_SQL,
   feedItemListSql,
-  feedItemStateWriteSql,
+  FEED_ITEM_READ_WRITE_SQL,
   type FeedItemListQuery,
   type FeedItemRow,
   toFeedItem,
@@ -71,26 +71,21 @@ export async function getFeedItemPort(db: DbPort, id: string): Promise<FeedItem 
   return row ? toFeedItem(row) : null;
 }
 
-/**
- * Sets read or ignored on posts and records each change for sync, in one transaction.
- * Each field keeps its own change time, so neither overwrites the other on another device.
- */
-export async function setFeedItemStatePort(db: DbPort, input: {
-  field: 'read' | 'ignored';
+/** Marks posts read or unread and records each change for sync, in one transaction. */
+export async function setFeedItemsReadPort(db: DbPort, input: {
   itemIds: readonly string[];
   now?: string;
   value: boolean;
 }) {
   const now = input.now ?? new Date().toISOString();
   const value = input.value ? 1 : 0;
-  const statements = feedItemStateWriteSql(input.field);
   return db.transaction(async (tx) => {
     const changed: string[] = [];
     for (const itemId of new Set(input.itemIds)) {
-      if ((await tx.query(statements.exists, [itemId])).length === 0) continue;
-      const [row] = await tx.query<{ value: number }>(statements.current, [itemId]);
+      if ((await tx.query(FEED_ITEM_READ_WRITE_SQL.exists, [itemId])).length === 0) continue;
+      const [row] = await tx.query<{ value: number }>(FEED_ITEM_READ_WRITE_SQL.current, [itemId]);
       if (Number(row?.value ?? 0) === value) continue;
-      await tx.run(statements.upsert, [itemId, value, now]);
+      await tx.run(FEED_ITEM_READ_WRITE_SQL.upsert, [itemId, value, now]);
       await recordFeedSyncChangePort(tx, 'feed_item_state', itemId, now);
       changed.push(itemId);
     }
@@ -101,5 +96,5 @@ export async function setFeedItemStatePort(db: DbPort, input: {
 /** Marks every unread post matching the list query as read; returns those posts so the change can be undone. */
 export async function markFeedItemsReadPort(db: DbPort, query: Omit<FeedItemListQuery, 'keepIds' | 'limit'>, now?: string) {
   const unread = (await listFeedItemsPort(db, { ...query, limit: 2000 })).filter((item) => !item.isRead).map((item) => item.id);
-  return setFeedItemStatePort(db, { field: 'read', itemIds: unread, value: true, ...(now ? { now } : {}) });
+  return setFeedItemsReadPort(db, { itemIds: unread, value: true, ...(now ? { now } : {}) });
 }

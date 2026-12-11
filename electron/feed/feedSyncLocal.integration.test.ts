@@ -15,7 +15,7 @@ import {
 } from '../../lib/core/feed/feedItemProgress.js';
 import { listFeedRemoteSources } from '../../lib/core/feed/feedRemoteSources.js';
 import { ensureFeedSidecar, FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/feedSidecarSchema.js';
-import { ingestFeedItems, insertFeedSubscription, setFeedItemState } from '../../lib/core/feed/feedStore.js';
+import { ingestFeedItems, insertFeedSubscription, setFeedItemsRead } from '../../lib/core/feed/feedStore.js';
 import { feedUrlFingerprint, mergeFeedItemStates } from '../../lib/core/feed/feedSyncPayloads.js';
 import { reconcileFeedSyncState } from '../../lib/core/feed/feedSyncReconcile.js';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
@@ -54,7 +54,7 @@ function post(index: number) {
 it('records every Feed change for sync and never the address in what other devices see', () => {
   const source = insertFeedSubscription(sqlite, { feedUrl: 'https://example.com/feed', siteUrl: null, title: 'Example' });
   const [id] = ingestFeedItems(sqlite, { firstFetch: true, items: [post(1)], siteName: null, sourceId: source.id });
-  setFeedItemState(sqlite, { field: 'read', itemIds: [id!], value: true });
+  setFeedItemsRead(sqlite, { itemIds: [id!], value: true });
   saveFeedItemProgress(sqlite, { itemId: id!, opened: true, scrollRatio: 0.25 });
   expect(states('feed_source')).toEqual([{ deleted: 0, object_id: source.id, sync_dirty: 1 }]);
   expect(states('feed_item')).toEqual([{ deleted: 0, object_id: id, sync_dirty: 1 }]);
@@ -90,15 +90,11 @@ it('repairs sync records after the Feed database was lost or written before Feed
   expect(reconcileFeedSyncState(sqlite)).toEqual({ dropped: 0, recorded: 0 });
 });
 
-it('merges read and ignored field by field so neither overwrites the other', () => {
-  const read = { ignored_changed_at: null, is_ignored: 0, is_read: 1, item_id: 'p', read_changed_at: '2026-12-01T00:00:01.000Z' };
-  const ignored = { ignored_changed_at: '2026-12-01T00:00:02.000Z', is_ignored: 1, is_read: 0, item_id: 'p', read_changed_at: null };
-  const merged = { ignored_changed_at: '2026-12-01T00:00:02.000Z', is_ignored: 1, is_read: 1, item_id: 'p', read_changed_at: '2026-12-01T00:00:01.000Z' };
-  expect(mergeFeedItemStates(read, ignored)).toEqual(merged);
-  expect(mergeFeedItemStates(ignored, read)).toEqual(merged);
-  // Unread later wins over read earlier.
-  const unread = { ...read, is_read: 0, read_changed_at: '2026-12-01T00:00:03.000Z' };
-  expect(mergeFeedItemStates(merged, unread)).toMatchObject({ is_ignored: 1, is_read: 0 });
+it('keeps the read mark with the newer change time', () => {
+  const read = { is_read: 1, item_id: 'p', read_changed_at: '2026-12-01T00:00:01.000Z' };
+  const unread = { is_read: 0, item_id: 'p', read_changed_at: '2026-12-01T00:00:03.000Z' };
+  expect(mergeFeedItemStates(read, unread)).toEqual(unread);
+  expect(mergeFeedItemStates(unread, read)).toEqual(unread);
 });
 
 it('requests takeover for every active remote subscription at once while skipping left fetchers', () => {

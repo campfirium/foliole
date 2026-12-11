@@ -18,7 +18,6 @@ function makeItem(overrides: Partial<FeedItemSummary> = {}): FeedItemSummary {
     fetchedAt: new Date().toISOString(),
     id: 'item-1',
     imageUrl: null,
-    isIgnored: false,
     isRead: false,
     libraryState: 'none',
     publishedAt: new Date().toISOString(),

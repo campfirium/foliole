@@ -16,7 +16,7 @@ vi.mock('../shared/localization/LocalizationProvider', async (importOriginal) =>
 }));
 
 const post = {
-  author: null, contentKind: 'full', fetchedAt: '2026-12-02T00:00:00.000Z', id: 'post-1', imageUrl: null, isIgnored: false,
+  author: null, contentKind: 'full', fetchedAt: '2026-12-02T00:00:00.000Z', id: 'post-1', imageUrl: null,
   isRead: false, libraryState: 'none', publishedAt: '2026-12-02T00:00:00.000Z', siteName: 'Example', sourceId: 'source-1',
   summary: 'About rivers', title: 'Rivers', topicNodeId: 'feed-topic-post-1', url: 'https://example.com/1', wordCount: 3
 };
@@ -32,7 +32,7 @@ vi.mock('../shared/platform/companion/runtime/companionFeed', () => ({
   markAllCompanionFeedItemsRead: feed.markAll,
   saveCompanionFeedItem: feed.save,
   saveCompanionFeedItemProgress: vi.fn(async () => false),
-  setCompanionFeedItemState: feed.setState
+  setCompanionFeedItemsRead: feed.setState
 }));
 vi.mock('./CompanionReadableArticleSurface', () => ({
   ImmersiveReadableArticle: (props: { footer: ReactNode; onExit(): void; readableArticle: { content: string; title: string } }) =>

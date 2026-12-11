@@ -31,7 +31,6 @@ function makePost(overrides: Partial<FeedItemWithLibraryMatch> = {}): FeedItemWi
     fetchedHere: true,
     id: 'item-1',
     imageUrl: null,
-    isIgnored: false,
     isRead: false,
     libraryState: 'none',
     publishedAt: '2026-12-08T10:00:00.000Z',

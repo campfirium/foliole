@@ -16,7 +16,7 @@ import {
   ingestFeedItems,
   insertFeedSubscription,
   replaceFeedItemWithFullText,
-  setFeedItemState,
+  setFeedItemsRead,
   updateFeedSubscription
 } from '../../lib/core/feed/feedStore.js';
 import type { NormalizedFeedItem } from '../../lib/core/feed/normalizeFeedItem.js';
@@ -62,10 +62,12 @@ function feedRows(snapshot: DesktopFramedSyncFixtureSnapshot) {
     items: sqlite.prepare('SELECT id, source_id, title, content, body_hash, dedup_key, tags_json FROM feed.feed_items ORDER BY title').all(),
     progress: sqlite.prepare('SELECT item_id, payload_json FROM feed.feed_item_progress ORDER BY item_id').all(),
     sources: sqlite.prepare('SELECT id, title, group_name, url_fingerprint, fetcher_device_name FROM feed.feed_sources').all(),
-    states: sqlite.prepare('SELECT item_id, is_read, is_ignored FROM feed.feed_item_state ORDER BY item_id').all()
+    states: sqlite.prepare('SELECT item_id, is_read FROM feed.feed_item_state ORDER BY item_id').all()
   }));
 }
 
+
+const readStates = (...ids: string[]) => [...ids].sort().map((id) => ({ is_read: 1, item_id: id }));
 
 type Computers = Readonly<{ a: DesktopFramedSyncFixtureSnapshot; b: DesktopFramedSyncFixtureSnapshot; sync: () => Promise<void> }>;
 
@@ -108,14 +110,14 @@ async function fetchFullText({ a, b, sync }: Computers, itemId: string) {
   }
 }
 
-/** Both computers work offline: read on one, ignored on the other, progress on one, and both save the same post. */
+/** Both computers work offline: a different post read on each, progress on one, and both save the same post. */
 async function workOffline({ a, b, sync }: Computers, first: string, second: string) {
   withLibrary(a, (sqlite) => {
-    setFeedItemState(sqlite, { field: 'read', itemIds: [first], now: '2026-12-01T00:00:01.000Z', value: true });
+    setFeedItemsRead(sqlite, { itemIds: [first], now: '2026-12-01T00:00:01.000Z', value: true });
     saveFeedItemProgress(sqlite, { itemId: first, opened: true, scrollRatio: 0.5 }, '2026-12-01T00:00:02.000Z');
   });
   withLibrary(b, (sqlite) => {
-    setFeedItemState(sqlite, { field: 'ignored', itemIds: [first], now: '2026-12-01T00:00:03.000Z', value: true });
+    setFeedItemsRead(sqlite, { itemIds: [second], now: '2026-12-01T00:00:03.000Z', value: true });
   });
   for (const snapshot of [a, b]) {
     await withLibraryAsync(snapshot, async (sqlite) => {
@@ -126,8 +128,8 @@ async function workOffline({ a, b, sync }: Computers, first: string, second: str
   }
   await sync();
   for (const snapshot of [a, b]) {
-    // Progress written after the read change does not overwrite it, and neither change overwrites the other.
-    expect(feedRows(snapshot).states).toEqual([{ is_ignored: 1, is_read: 1, item_id: first }]);
+    // Progress written after the read change does not overwrite it, and neither computer's mark is lost.
+    expect(feedRows(snapshot).states).toEqual(readStates(first, second));
     withLibrary(snapshot, (sqlite) => {
       expect(readFeedItemScrollRatio(sqlite, first)).toBeCloseTo(0.5, 4);
       const topicId = getFeedItem(sqlite, second)!.topicNodeId;
@@ -138,7 +140,7 @@ async function workOffline({ a, b, sync }: Computers, first: string, second: str
 }
 
 /** B takes over every subscription from A at once: every id stays, so posts, state and progress stay attached. */
-async function handOver({ a, b, sync }: Computers, sourceId: string, first: string) {
+async function handOver({ a, b, sync }: Computers, sourceId: string, first: string, second: string) {
   const secondSourceId = withLibrary(a, (sqlite) => {
     updateFeedSubscription(sqlite, sourceId, { autoFullText: true }, '2026-12-01T23:00:00.000Z');
     return insertFeedSubscription(sqlite, { feedUrl: SECOND_FEED_URL, groupName: 'Tech', siteUrl: 'https://second.example', title: 'Second' }).id;
@@ -175,7 +177,7 @@ async function handOver({ a, b, sync }: Computers, sourceId: string, first: stri
   expect(settled.handoffs).toEqual([]);
   expect(settled.items).toHaveLength(4);
   expect(settled.items.every((item) => (item as { source_id: string }).source_id === sourceId)).toBe(true);
-  expect(settled.states).toEqual([{ is_ignored: 1, is_read: 1, item_id: first }]);
+  expect(settled.states).toEqual(readStates(first, second));
   return secondSourceId;
 }
 
@@ -189,7 +191,7 @@ it('syncs Feed between computers: posts, full text, merged state and progress, o
     const { first, second, sourceId, third } = await subscribeAndFetch(computers);
     await fetchFullText(computers, third);
     await workOffline(computers, first, second);
-    const secondSourceId = await handOver(computers, sourceId, first);
+    const secondSourceId = await handOver(computers, sourceId, first, second);
     expect(compareFramedSyncDatabaseInventories({ local: await readFixtureInventory(fixture.left),
       remote: await readFixtureInventory(fixture.right) })).toEqual([]);
     // The fetching computer leaves the group: nothing is cleaned up on the others, who are told to take over.

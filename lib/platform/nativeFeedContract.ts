@@ -126,7 +126,7 @@ export interface NativeFeedCommandMap {
   [NATIVE_COMMANDS.countFeedItemsBySource]: { args: undefined; result: Record<string, FeedSourceItemStats> };
   [NATIVE_COMMANDS.countUnreadFeedItems]: { args: undefined; result: Record<string, number> };
   [NATIVE_COMMANDS.setFeedItemState]: {
-    args: { field: 'read' | 'ignored'; itemIds: string[]; value: boolean };
+    args: { itemIds: string[]; value: boolean };
     result: string[];
   };
   /** `opened` records the open time; `scrollRatio` the reading position. Returns whether anything changed. */

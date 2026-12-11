@@ -26,8 +26,8 @@ function createRuntimeFeedRepository(invoke: Invoke) {
     listItems: (query: FeedItemListArgs = {}) => invoke(NATIVE_COMMANDS.listFeedItems, query),
     countItems: () => invoke(NATIVE_COMMANDS.countFeedItemsBySource),
     countUnread: () => invoke(NATIVE_COMMANDS.countUnreadFeedItems),
-    setState: (field: 'read' | 'ignored', itemIds: string[], value: boolean) =>
-      invoke(NATIVE_COMMANDS.setFeedItemState, { field, itemIds, value }),
+    setRead: (itemIds: string[], value: boolean) =>
+      invoke(NATIVE_COMMANDS.setFeedItemState, { itemIds, value }),
     saveProgress: (itemId: string, progress: { opened?: boolean; scrollRatio?: number }) =>
       invoke(NATIVE_COMMANDS.saveFeedItemProgress, { itemId, ...progress }),
     markAllRead: (query: Omit<FeedItemListArgs, 'keepIds'>) => invoke(NATIVE_COMMANDS.markFeedItemsRead, query),

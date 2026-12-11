@@ -63,7 +63,7 @@ export async function markFeedScopeRead(scope: { groupName: string } | { sourceI
   showAppRuntimeNotice(t('desktop.feed.markedAllRead', { count: changed.length }), 'info', {
     label: t('desktop.feed.undo'),
     onSelect: () => {
-      void repository.setState('read', changed, false).then(() => notifyFeedDataChanged());
+      void repository.setRead(changed, false).then(() => notifyFeedDataChanged());
     }
   });
 }

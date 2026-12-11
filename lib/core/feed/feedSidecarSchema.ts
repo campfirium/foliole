@@ -1,11 +1,14 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 
+import { retireFeedIgnore } from './feedIgnoreRetirement.js';
 import { feedBodyHash } from './feedSyncPayloads.js';
 import { feedTopicNodeIdFor } from './feedTopicId.js';
 
 export const FEED_SIDECAR_FILE_NAME = 'foliole-feed.db';
 export const FEED_SIDECAR_SCHEMA_NAME = 'feed';
-export const FEED_SIDECAR_SCHEMA_VERSION = 5;
+export const FEED_SIDECAR_SCHEMA_VERSION = 6;
+/** Newest version reached by statements alone; v6 rewrites state rows and their sync records. */
+export const FEED_SIDECAR_STATEMENTS_VERSION = 5;
 
 /**
  * Feed articles live in their own attached database: kept indefinitely, never
@@ -122,7 +125,7 @@ export function ensureFeedSidecar(sqlite: DatabaseMigrationTarget, sidecarPath: 
     throw new Error(`Feed database schema ${version} is newer than supported.`);
   }
   if (version === FEED_SIDECAR_SCHEMA_VERSION) return;
-  sqlite.transaction(() => {
+  if (version < FEED_SIDECAR_STATEMENTS_VERSION) sqlite.transaction(() => {
     if (version < 1) for (const statement of FEED_SIDECAR_SCHEMA_V1) sqlite.exec(statement);
     if (version < 2) {
       for (const statement of FEED_SIDECAR_SCHEMA_V2) sqlite.exec(statement);
@@ -134,8 +137,11 @@ export function ensureFeedSidecar(sqlite: DatabaseMigrationTarget, sidecarPath: 
     }
     if (version < 4) for (const statement of FEED_SIDECAR_SCHEMA_V4) sqlite.exec(statement);
     if (version < 5) for (const statement of FEED_SIDECAR_SCHEMA_V5) sqlite.exec(statement);
-    sqlite.pragma(`${FEED_SIDECAR_SCHEMA_NAME}.user_version = ${FEED_SIDECAR_SCHEMA_VERSION}`);
+    sqlite.pragma(`${FEED_SIDECAR_SCHEMA_NAME}.user_version = ${FEED_SIDECAR_STATEMENTS_VERSION}`);
   })();
+  // Safe to repeat, and the version moves only after both database files have committed.
+  retireFeedIgnore(sqlite);
+  sqlite.pragma(`${FEED_SIDECAR_SCHEMA_NAME}.user_version = ${FEED_SIDECAR_SCHEMA_VERSION}`);
 }
 
 function backfillTopicNodeIds(sqlite: DatabaseMigrationTarget) {

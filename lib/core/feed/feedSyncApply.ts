@@ -100,7 +100,7 @@ export async function applyFeedReplacedObject(port: DbPort, record: SyncObjectRe
 interface StoredState { content_hash: string; deleted_at: string | null; updated_at: string }
 
 /**
- * Read/ignored state and reading progress merge with what this device holds.
+ * Read marks and reading progress merge with what this device holds.
  * Returns the record to store as current state (with the merged hash), or null when nothing changed.
  */
 export async function applyFeedMergedObject(port: DbPort, record: SyncObjectRecord): Promise<SyncObjectRecord | null> {
@@ -120,15 +120,16 @@ export async function applyFeedMergedObject(port: DbPort, record: SyncObjectReco
   const [current] = await port.query<{ payload_json: string }>(FEED_SYNC_PAYLOAD_SQL[type], [record.object_id]);
   if (type === 'feed_item_state') {
     const incoming = parseFeedItemStatePayload(record.payload_json);
-    assertHash(record, { ...incoming });
+    // Checked as sent: a record queued before an upgrade may carry fields this version no longer reads.
+    assertHash(record, JSON.parse(record.payload_json) as Record<string, unknown>);
     if (incoming.item_id !== record.object_id) throw new Error('feed_item_state_payload_invalid');
     const merged = mergeFeedItemStates(current ? parseFeedItemStatePayload(current.payload_json) : null, incoming);
     const hash = feedSyncContentHash(type, { ...merged });
     if (current && stored?.content_hash === hash && !stored.deleted_at) return null;
-    await port.run(`INSERT INTO feed.feed_item_state (item_id, is_read, read_changed_at, is_ignored, ignored_changed_at)
-      VALUES (?, ?, ?, ?, ?) ON CONFLICT(item_id) DO UPDATE SET is_read = excluded.is_read,
-        read_changed_at = excluded.read_changed_at, is_ignored = excluded.is_ignored, ignored_changed_at = excluded.ignored_changed_at`,
-    [merged.item_id, merged.is_read, merged.read_changed_at, merged.is_ignored, merged.ignored_changed_at]);
+    await port.run(`INSERT INTO feed.feed_item_state (item_id, is_read, read_changed_at)
+      VALUES (?, ?, ?) ON CONFLICT(item_id) DO UPDATE SET is_read = excluded.is_read,
+        read_changed_at = excluded.read_changed_at`,
+    [merged.item_id, merged.is_read, merged.read_changed_at]);
     return { ...record, content_hash: hash, payload_json: JSON.stringify(merged) };
   }
   const incoming = parseFeedItemProgressPayload(record.payload_json);

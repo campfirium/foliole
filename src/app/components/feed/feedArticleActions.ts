@@ -46,7 +46,7 @@ export function useFeedArticle(itemId: string | null) {
     if (!itemId) return;
     const repository = getFeedRepository();
     // Opening a post is reading it; the list keeps it in place until the filter changes.
-    void repository?.setState('read', [itemId], true).then((changed) => {
+    void repository?.setRead([itemId], true).then((changed) => {
       if (changed.length > 0) notifyFeedDataChanged();
     }).catch(() => undefined);
   }, [itemId]);
@@ -76,8 +76,8 @@ async function offerFullTextBeforeSave(item: FeedItemWithLibraryMatch, t: Transl
 }
 
 export function useFeedArticleCommands(t: Translate, onOpenNode: (nodeId: string) => void) {
-  const setFlag = useCallback(async (field: 'read' | 'ignored', itemId: string, value: boolean) => {
-    const changed = await getFeedRepository()?.setState(field, [itemId], value);
+  const setRead = useCallback(async (itemId: string, value: boolean) => {
+    const changed = await getFeedRepository()?.setRead([itemId], value);
     if (changed?.length) notifyFeedDataChanged();
   }, []);
   const save = useCallback(async (item: FeedItemWithLibraryMatch) => {
@@ -105,7 +105,7 @@ export function useFeedArticleCommands(t: Translate, onOpenNode: (nodeId: string
   const openOriginal = useCallback((item: FeedItemWithLibraryMatch) => {
     if (item.url) void openExternalUrl(item.url);
   }, []);
-  return { openNode: onOpenNode, openOriginal, save, setFlag };
+  return { openNode: onOpenNode, openOriginal, save, setRead };
 }
 
 function showFullTextResult(result: FeedFullTextResult, t: Translate) {

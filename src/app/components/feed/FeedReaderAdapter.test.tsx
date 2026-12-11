@@ -36,7 +36,7 @@ vi.mock('../../../shared/platform/desktop/feedRepository', () => ({ getFeedRepos
 function createItem(overrides: Partial<FeedItemWithLibraryMatch> = {}): FeedItemWithLibraryMatch {
   return {
     author: null, content: 'Body text.', contentKind: 'full', fetchedAt: '2026-12-10T10:00:00.000Z', fetchedHere: false,
-    id: 'item-1', imageUrl: null, isIgnored: false, isRead: false, libraryState: 'none', publishedAt: null, readwiseNodeId: null,
+    id: 'item-1', imageUrl: null, isRead: false, libraryState: 'none', publishedAt: null, readwiseNodeId: null,
     scrollRatio: null, siteName: 'Example', sourceId: 's1', summary: null, title: 'Feed Article', topicNodeId: null,
     updatedAt: '2026-12-10T10:00:00.000Z', url: 'https://example.com/a', wordCount: 2, ...overrides
   } as FeedItemWithLibraryMatch;

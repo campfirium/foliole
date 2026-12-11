@@ -25,13 +25,12 @@ export interface FeedItemSummary {
   fetchedAt: string;
   topicNodeId: string;
   isRead: boolean;
-  isIgnored: boolean;
   /** Derived from the library: whether the Topic this post becomes exists, and whether it is in the trash. */
   libraryState: FeedLibraryState;
 }
 
 export type FeedLibraryState = 'none' | 'saved' | 'trash';
-export type FeedItemFilter = 'unread' | 'all' | 'saved' | 'ignored';
+export type FeedItemFilter = 'unread' | 'all' | 'saved';
 
 export interface FeedItem extends FeedItemSummary {
   content: string;
@@ -180,5 +179,5 @@ export {
   listFeedItems,
   markFeedItemsRead,
   searchFeedItemCandidates,
-  setFeedItemState
+  setFeedItemsRead
 } from './feedItemQueries.js';

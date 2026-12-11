@@ -10,7 +10,7 @@ import {
   saveFeedItemProgressPort
 } from '../../lib/core/feed/feedItemProgress.js';
 import { ensureFeedSidecar } from '../../lib/core/feed/feedSidecarSchema.js';
-import { ingestFeedItems, insertFeedSubscription, setFeedItemState } from '../../lib/core/feed/feedStore.js';
+import { ingestFeedItems, insertFeedSubscription, setFeedItemsRead } from '../../lib/core/feed/feedStore.js';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import type { RestorePeer } from '../database/requestSyncRestoreRecovery.testSupport.js';
 
@@ -26,7 +26,7 @@ function feedRows(peer: RestorePeer) {
   return {
     items: peer.sqlite.prepare('SELECT id, source_id, title, content, body_hash FROM feed.feed_items ORDER BY title').all(),
     sources: peer.sqlite.prepare('SELECT id, title, url_fingerprint, fetcher_device_key FROM feed.feed_sources').all(),
-    states: peer.sqlite.prepare('SELECT item_id, is_read, is_ignored FROM feed.feed_item_state').all()
+    states: peer.sqlite.prepare('SELECT item_id, is_read FROM feed.feed_item_state').all()
   };
 }
 
@@ -51,13 +51,13 @@ it('carries Feed posts with their bodies and read state through the WebDAV relay
     expect(received.sources).toEqual(feedRows(source).sources);
 
     // The phone marks a post read and records reading progress via DbPort; both come back without overwriting each other.
-    setFeedItemState(target.sqlite, { field: 'read', itemIds: [first!], value: true });
+    setFeedItemsRead(target.sqlite, { itemIds: [first!], value: true });
     expect(await saveFeedItemProgressPort(createBetterSqliteDbPort(target.sqlite), {
       itemId: first!, opened: true, scrollRatio: 0.65
     }, '2026-12-10T01:00:00.000Z')).toBe(true);
     expect(await sync(target)).toMatchObject({ published: 1 });
     await sync(source);
-    expect(feedRows(source).states).toEqual([{ is_ignored: 0, is_read: 1, item_id: first }]);
+    expect(feedRows(source).states).toEqual([{ is_read: 1, item_id: first }]);
     expect(readFeedItemScrollRatio(source.sqlite, first!)).toBeCloseTo(0.65, 4);
 
     // Desktop reads further; the phone reads back the updated ratio after sync.

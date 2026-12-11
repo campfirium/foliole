@@ -16,7 +16,7 @@ import {
   loadCompanionFeedSources,
   markAllCompanionFeedItemsRead,
   saveCompanionFeedItem,
-  setCompanionFeedItemState
+  setCompanionFeedItemsRead
 } from './companion/runtime/companionFeed';
 import { openCompanionImportTestDatabase } from './companion/runtime/companionImportSqlite.testSupport';
 
@@ -74,7 +74,7 @@ it('lists, reads, marks and saves posts that arrived by sync, recording each mar
     ['post-old', 'Older post', 'An older body about gardens', '2026-12-01T00:00:00.000Z'],
     ['post-new', 'Newer post', 'A newer body about Rivers', '2026-12-02T00:00:00.000Z']
   ]);
-  const state = { ignored_changed_at: null, is_ignored: 0, is_read: 1, item_id: 'post-old', read_changed_at: '2026-12-08T01:00:00.000Z' };
+  const state = { is_read: 1, item_id: 'post-old', read_changed_at: '2026-12-08T01:00:00.000Z' };
   expect(await applyFeedMergedObject(db, record('feed_item_state', 'post-old', state))).not.toBeNull();
 
   expect(await loadCompanionFeedSources()).toEqual([expect.objectContaining({ id: SOURCE_ID, groupName: 'Tech', title: 'Example', unreadCount: 1 })]);
@@ -84,15 +84,13 @@ it('lists, reads, marks and saves posts that arrived by sync, recording each mar
   expect((await loadCompanionFeedItems({ filter: 'all', query: 'rivers' })).map((item) => item.id)).toEqual(['post-new']);
   expect(await loadCompanionFeedItem('post-new')).toMatchObject({ content: 'A newer body about Rivers', isRead: false, libraryState: 'none' });
 
-  // Ignoring keeps the read mark another device made; the change is queued for sync.
-  expect(await setCompanionFeedItemState('ignored', ['post-old'], true)).toEqual(['post-old']);
-  const [stored] = await db.query<{ is_ignored: number; is_read: number }>('SELECT is_read, is_ignored FROM feed.feed_item_state WHERE item_id = ?', ['post-old']);
-  expect(stored).toEqual({ is_ignored: 1, is_read: 1 });
+  // A mark made on the phone is queued for sync back.
+  expect(await setCompanionFeedItemsRead(['post-old'], false)).toEqual(['post-old']);
   const dirty = await db.query<{ object_id: string; sync_dirty: number }>(
     "SELECT object_id, sync_dirty FROM sync_object_state WHERE object_type = 'feed_item_state'");
   expect(dirty).toEqual([{ object_id: 'post-old', sync_dirty: 1 }]);
-  expect(await setCompanionFeedItemState('ignored', ['post-old'], true)).toEqual([]);
-  expect((await loadCompanionFeedItems({ filter: 'ignored' })).map((item) => item.id)).toEqual(['post-old']);
+  expect(await setCompanionFeedItemsRead(['post-old'], false)).toEqual([]);
+  expect(await setCompanionFeedItemsRead(['post-old'], true)).toEqual(['post-old']);
 
   expect(await markAllCompanionFeedItemsRead({ filter: 'unread', sourceId: SOURCE_ID })).toEqual(['post-new']);
   expect(await loadCompanionFeedSources()).toEqual([expect.objectContaining({ unreadCount: 0 })]);
@@ -143,3 +141,16 @@ it('measures the Feed search over ten thousand posts', async () => {
   expect(hits).toBe(100);
   expect(timings[2]).toBeLessThan(3000);
 }, 120_000);
+
+it('turns ignored posts into read ones when the phone upgrades its Feed file', async () => {
+  const db = await openPhone();
+  await receive(db, [['post-old', 'Older post', 'An older body', '2026-12-01T00:00:00.000Z']]);
+  await db.run("INSERT INTO feed.feed_item_state (item_id, is_ignored, ignored_changed_at) VALUES ('post-old', 1, '2026-12-02T00:00:00.000Z')");
+  await db.run('PRAGMA feed.user_version = 5');
+
+  await attachFeedSidecarPort(db, 'unused');
+
+  expect(await loadCompanionFeedItems({ filter: 'unread' })).toEqual([]);
+  expect(await loadCompanionFeedItems({ filter: 'all' })).toEqual([expect.objectContaining({ id: 'post-old', isRead: true })]);
+  expect(await db.query("SELECT sync_dirty FROM sync_object_state WHERE object_type = 'feed_item_state'")).toEqual([{ sync_dirty: 1 }]);
+});

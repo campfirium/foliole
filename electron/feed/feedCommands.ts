@@ -7,7 +7,7 @@ import {
   listFeedItems,
   listFeedSubscriptions,
   markFeedItemsRead,
-  setFeedItemState
+  setFeedItemsRead
 } from '../../lib/core/feed/feedStore.js';
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
 import { asBoolean, asString, asStringArray } from '../ipc/commandParsers.js';
@@ -38,7 +38,7 @@ const FEED_COMMANDS = new Set<string>([
   NATIVE_COMMANDS.setFeedItemState
 ]);
 
-const FILTERS = new Set<FeedItemFilter>(['all', 'ignored', 'saved', 'unread']);
+const FILTERS = new Set<FeedItemFilter>(['all', 'saved', 'unread']);
 
 function parseListQuery(args: Record<string, unknown>): FeedItemListQuery {
   const query: FeedItemListQuery = {};
@@ -76,10 +76,7 @@ export function handleFeedCommand(command: string, args: Record<string, unknown>
     case NATIVE_COMMANDS.saveFeedItemToLibrary:
       return saveFeedItemCommand(asString(args.itemId, 'itemId'), { textOnly: args.textOnly !== undefined && asBoolean(args.textOnly, 'textOnly') });
     case NATIVE_COMMANDS.setFeedItemState: {
-      const field = asString(args.field, 'field');
-      if (field !== 'read' && field !== 'ignored') throw new Error(`Unknown feed state field: ${field}`);
-      return setFeedItemState(openFeedDatabase(), {
-        field,
+      return setFeedItemsRead(openFeedDatabase(), {
         itemIds: asStringArray(args.itemIds, 'itemIds'),
         value: asBoolean(args.value, 'value')
       });

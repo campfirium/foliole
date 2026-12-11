@@ -34,7 +34,6 @@ export function makeItem(overrides: Partial<FeedItemSummary> = {}): FeedItemSumm
     fetchedAt: '2026-12-08T10:00:00.000Z',
     id: 'item-1',
     imageUrl: null,
-    isIgnored: false,
     isRead: false,
     libraryState: 'none',
     publishedAt: '2026-12-08T09:00:00.000Z',
@@ -82,7 +81,7 @@ export function makeFeedModeValue(overrides: Partial<FeedModeValue['model']> = {
       openNode: vi.fn(),
       openOriginal: vi.fn(),
       save: vi.fn(async () => undefined),
-      setFlag: vi.fn(async () => undefined)
+      setRead: vi.fn(async () => undefined)
     },
     current: null,
     model,

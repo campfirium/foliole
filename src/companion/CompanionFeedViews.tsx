@@ -7,7 +7,7 @@ import type { TranslationKey } from '../shared/localization/translations';
 import {
   markAllCompanionFeedItemsRead,
   saveCompanionFeedItem,
-  setCompanionFeedItemState
+  setCompanionFeedItemsRead
 } from '../shared/platform/companion/runtime/companionFeed';
 import { openExternalUrl } from '../shared/platform/runtimeExternalNavigation';
 import { AppButton, AppEmptyState } from '../shared/ui';
@@ -25,8 +25,7 @@ export const INITIAL_FEED_LIST: CompanionFeedListState = { filter: 'unread', kee
 const FILTERS: { key: TranslationKey; value: FeedItemFilter }[] = [
   { key: 'desktop.feed.filter.unread', value: 'unread' },
   { key: 'desktop.feed.filter.all', value: 'all' },
-  { key: 'desktop.feed.filter.saved', value: 'saved' },
-  { key: 'desktop.feed.filter.ignored', value: 'ignored' }
+  { key: 'desktop.feed.filter.saved', value: 'saved' }
 ];
 
 export const companionFeedRowClassName = 'flex min-h-16 w-full min-w-0 items-center gap-2.5 border-b border-companion-divider bg-transparent py-3 text-left '
@@ -60,7 +59,7 @@ export function CompanionFeedItemsView(props: {
     props.onChanged();
   };
   const undo = async () => {
-    if (notice) await setCompanionFeedItemState('read', notice.ids, false);
+    if (notice) await setCompanionFeedItemsRead(notice.ids, false);
     setNotice(null);
     props.onChanged();
   };
@@ -118,7 +117,7 @@ export function CompanionFeedArticleView(props: {
   const { itemId, onChanged } = props;
   const topic = useFeedTopicArticle(props.workspaceSync, item?.libraryState === 'saved' ? item.topicNodeId : null);
   useEffect(() => {
-    void setCompanionFeedItemState('read', [itemId], true).then((changed) => { if (changed.length > 0) onChanged(); });
+    void setCompanionFeedItemsRead([itemId], true).then((changed) => { if (changed.length > 0) onChanged(); });
   }, [itemId, onChanged]);
   if (!item) {
     return <>{props.fallbackFrame(t(item === null ? 'companion.search.unavailable' : 'companion.search.loading'))}</>;
@@ -158,12 +157,8 @@ function FeedArticleActions(props: { item: FeedItem; onChanged(): void; onOpenTo
   return <div className="flex flex-col gap-2 pb-6 pt-4" data-testid="companion-feed-actions">
     <div className="flex flex-wrap gap-2">
       <AppButton className="min-h-11" disabled={busy} variant="ghost"
-        onClick={() => void run(() => setCompanionFeedItemState('read', [props.item.id], !props.item.isRead))}>
+        onClick={() => void run(() => setCompanionFeedItemsRead([props.item.id], !props.item.isRead))}>
         {t(props.item.isRead ? 'desktop.feed.markUnread' : 'desktop.feed.markRead')}
-      </AppButton>
-      <AppButton className="min-h-11" disabled={busy} variant="ghost"
-        onClick={() => void run(() => setCompanionFeedItemState('ignored', [props.item.id], !props.item.isIgnored))}>
-        {t(props.item.isIgnored ? 'desktop.feed.unignore' : 'desktop.feed.ignore')}
       </AppButton>
       {props.item.url ? <AppButton className="min-h-11" variant="ghost" onClick={() => void openExternalUrl(props.item.url ?? '')}>
         {t('desktop.feed.openOriginal')}

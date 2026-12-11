@@ -39,8 +39,7 @@ export const FEED_SYNC_PAYLOAD_SQL: Readonly<Record<FeedSyncObjectType, string>>
     'sort_at', sort_at, 'dedup_key', dedup_key, 'body_blob_hash', body_hash),
     json_object('tags_json', tags_json)) AS payload_json
     FROM feed.feed_items WHERE id = ?`,
-  feed_item_state: `SELECT json_object('item_id', item_id, 'is_read', is_read, 'read_changed_at', read_changed_at,
-    'is_ignored', is_ignored, 'ignored_changed_at', ignored_changed_at) AS payload_json
+  feed_item_state: `SELECT json_object('item_id', item_id, 'is_read', is_read, 'read_changed_at', read_changed_at) AS payload_json
     FROM feed.feed_item_state WHERE item_id = ?`,
   feed_item_progress: 'SELECT payload_json FROM feed.feed_item_progress WHERE item_id = ?',
   feed_handoff: 'SELECT payload_json FROM feed.feed_handoffs WHERE source_id = ?'
@@ -77,8 +76,6 @@ export interface FeedItemStatePayload {
   item_id: string;
   is_read: number;
   read_changed_at: string | null;
-  is_ignored: number;
-  ignored_changed_at: string | null;
 }
 
 function pickField(left: [number, string | null], right: [number, string | null]): [number, string | null] {
@@ -89,13 +86,11 @@ function pickField(left: [number, string | null], right: [number, string | null]
   return leftValue >= rightValue ? left : right;
 }
 
-/** Read and ignored merge field by field, newest change time first, so neither overwrites the other. */
+/** The read mark with the newer change time wins. */
 export function mergeFeedItemStates(current: FeedItemStatePayload | null, incoming: FeedItemStatePayload): FeedItemStatePayload {
   if (!current) return incoming;
   const [isRead, readAt] = pickField([current.is_read, current.read_changed_at], [incoming.is_read, incoming.read_changed_at]);
-  const [isIgnored, ignoredAt] = pickField(
-    [current.is_ignored, current.ignored_changed_at], [incoming.is_ignored, incoming.ignored_changed_at]);
-  return { ignored_changed_at: ignoredAt, is_ignored: isIgnored, is_read: isRead, item_id: incoming.item_id, read_changed_at: readAt };
+  return { is_read: isRead, item_id: incoming.item_id, read_changed_at: readAt };
 }
 
 export function parseFeedItemStatePayload(json: string): FeedItemStatePayload {
@@ -103,7 +98,7 @@ export function parseFeedItemStatePayload(json: string): FeedItemStatePayload {
   const flag = (value: unknown) => value === 1 || value === true ? 1 : 0;
   const time = (value: unknown) => typeof value === 'string' && value ? value : null;
   if (typeof raw.item_id !== 'string' || !raw.item_id) throw new Error('feed_item_state_payload_invalid');
-  return { ignored_changed_at: time(raw.ignored_changed_at), is_ignored: flag(raw.is_ignored), is_read: flag(raw.is_read),
+  return { is_read: flag(raw.is_read),
     item_id: raw.item_id, read_changed_at: time(raw.read_changed_at) };
 }
 

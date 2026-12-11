@@ -6,7 +6,7 @@ import { feedTopicNodeIdFor } from './feedTopicId.js';
 
 export const FEED_ITEM_SUMMARY_COLUMNS = `i.id, i.source_id, i.url, i.title, i.author, i.site_name, i.published_at, i.summary,
   i.image_url, i.content_kind, i.word_count, i.fetched_at, i.topic_node_id,
-  COALESCE(s.is_read, 0) AS is_read, COALESCE(s.is_ignored, 0) AS is_ignored,
+  COALESCE(s.is_read, 0) AS is_read,
   CASE WHEN n.id IS NULL THEN 'none' WHEN n.deleted_at IS NULL THEN 'saved' ELSE 'trash' END AS library_state`;
 
 export const FEED_ITEM_JOINS = `FROM feed.feed_items i
@@ -14,10 +14,9 @@ export const FEED_ITEM_JOINS = `FROM feed.feed_items i
   LEFT JOIN main.nodes n ON n.id = i.topic_node_id`;
 
 export const FEED_ITEM_FILTER_SQL: Record<FeedItemFilter, string> = {
-  all: 'COALESCE(s.is_ignored, 0) = 0',
-  ignored: 'COALESCE(s.is_ignored, 0) = 1',
+  all: '1',
   saved: 'n.id IS NOT NULL',
-  unread: 'COALESCE(s.is_read, 0) = 0 AND COALESCE(s.is_ignored, 0) = 0'
+  unread: 'COALESCE(s.is_read, 0) = 0'
 };
 
 export interface FeedItemRow {
@@ -35,7 +34,6 @@ export interface FeedItemRow {
   fetched_at: string;
   topic_node_id: string | null;
   is_read: number;
-  is_ignored: number;
   library_state: FeedLibraryState;
   content?: string;
   source_site_url?: string | null;
@@ -59,7 +57,6 @@ export function toFeedItemSummary(row: FeedItemRow): FeedItemSummary {
     fetchedAt: row.fetched_at,
     topicNodeId: row.topic_node_id ?? feedTopicNodeIdFor(row.id),
     isRead: row.is_read === 1,
-    isIgnored: row.is_ignored === 1,
     libraryState: row.library_state
   };
 }
@@ -177,7 +174,7 @@ export function countFeedItems(sqlite: DatabaseMigrationTarget, sourceId: string
   return row.count;
 }
 
-/** Unread (not ignored) posts per subscription. */
+/** Unread posts per subscription. */
 export const FEED_UNREAD_COUNTS_SQL = `SELECT i.source_id AS source_id, COUNT(*) AS count FROM feed.feed_items i
     LEFT JOIN feed.feed_item_state s ON s.item_id = i.id
     WHERE ${FEED_ITEM_FILTER_SQL.unread} GROUP BY i.source_id`;
@@ -201,33 +198,25 @@ export function countUnreadFeedItems(sqlite: DatabaseMigrationTarget) {
   return Object.fromEntries(rows.map((row) => [row.source_id, row.count])) as Record<string, number>;
 }
 
-/** Statements behind a read or ignored change; each field keeps its own change time. */
-export function feedItemStateWriteSql(field: 'read' | 'ignored') {
-  const [column, changedAt] = field === 'read' ? ['is_read', 'read_changed_at'] : ['is_ignored', 'ignored_changed_at'];
-  return {
-    current: `SELECT ${column} AS value FROM feed.feed_item_state WHERE item_id = ?`,
-    exists: 'SELECT 1 FROM feed.feed_items WHERE id = ?',
-    upsert: `INSERT INTO feed.feed_item_state (item_id, ${column}, ${changedAt}) VALUES (?, ?, ?)
-    ON CONFLICT(item_id) DO UPDATE SET ${column} = excluded.${column}, ${changedAt} = excluded.${changedAt}`
-  };
-}
+/** Statements behind a read mark change. */
+export const FEED_ITEM_READ_WRITE_SQL = {
+  current: 'SELECT is_read AS value FROM feed.feed_item_state WHERE item_id = ?',
+  exists: 'SELECT 1 FROM feed.feed_items WHERE id = ?',
+  upsert: `INSERT INTO feed.feed_item_state (item_id, is_read, read_changed_at) VALUES (?, ?, ?)
+    ON CONFLICT(item_id) DO UPDATE SET is_read = excluded.is_read, read_changed_at = excluded.read_changed_at`
+};
 
-/**
- * Sets read or ignored on posts. Each field keeps its own change time, so a read
- * change never touches ignored and the reverse. Returns the posts that changed.
- */
-export function setFeedItemState(sqlite: DatabaseMigrationTarget, input: {
-  field: 'read' | 'ignored';
+/** Marks posts read or unread. Returns the posts that changed. */
+export function setFeedItemsRead(sqlite: DatabaseMigrationTarget, input: {
   itemIds: readonly string[];
   now?: string;
   value: boolean;
 }) {
   const now = input.now ?? new Date().toISOString();
   const value = input.value ? 1 : 0;
-  const statements = feedItemStateWriteSql(input.field);
-  const current = sqlite.prepare(statements.current);
-  const exists = sqlite.prepare(statements.exists);
-  const upsert = sqlite.prepare(statements.upsert);
+  const current = sqlite.prepare(FEED_ITEM_READ_WRITE_SQL.current);
+  const exists = sqlite.prepare(FEED_ITEM_READ_WRITE_SQL.exists);
+  const upsert = sqlite.prepare(FEED_ITEM_READ_WRITE_SQL.upsert);
   return sqlite.transaction(() => {
     const changed: string[] = [];
     for (const itemId of new Set(input.itemIds)) {
@@ -245,5 +234,5 @@ export function setFeedItemState(sqlite: DatabaseMigrationTarget, input: {
 /** Marks every unread post matching the list query as read; returns those posts so the change can be undone. */
 export function markFeedItemsRead(sqlite: DatabaseMigrationTarget, query: Omit<FeedItemListQuery, 'keepIds' | 'limit'>, now?: string) {
   const unread = listFeedItems(sqlite, { ...query, limit: 2000 }).filter((item) => !item.isRead).map((item) => item.id);
-  return setFeedItemState(sqlite, { field: 'read', itemIds: unread, value: true, ...(now ? { now } : {}) });
+  return setFeedItemsRead(sqlite, { itemIds: unread, value: true, ...(now ? { now } : {}) });
 }

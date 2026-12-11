@@ -126,7 +126,7 @@ function useFeedModeShortcuts({ commands, current, model, searchOpen, setSearchO
       previous: () => model.step(-1),
       refresh: () => { if (!model.busy) void model.refresh(); },
       save: () => current && void commands.save(current),
-      toggleRead: () => current && void commands.setFlag('read', current.id, !current.isRead),
+      toggleRead: () => current && void commands.setRead(current.id, !current.isRead),
       toggleShortcuts: () => setShortcutsOpen(!shortcutsOpen),
       toggleUnreadOnly: () => model.setFilter(model.filter === 'unread' ? 'all' : 'unread')
     }, shortcutMap);

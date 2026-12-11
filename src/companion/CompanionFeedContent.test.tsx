@@ -13,7 +13,7 @@ const preview = vi.hoisted(() => ({ visible: true }));
 vi.mock('../shared/config/featurePreviews', () => ({ isInternalFeaturePreviewBuild: () => preview.visible }));
 
 const post = {
-  author: null, contentKind: 'full', fetchedAt: '2026-12-02T00:00:00.000Z', id: 'post-1', imageUrl: null, isIgnored: false,
+  author: null, contentKind: 'full', fetchedAt: '2026-12-02T00:00:00.000Z', id: 'post-1', imageUrl: null,
   isRead: false, libraryState: 'none', publishedAt: '2026-12-02T00:00:00.000Z', siteName: 'Example', sourceId: 'source-1',
   summary: 'About rivers', title: 'Rivers', topicNodeId: 'feed-topic-post-1', url: 'https://example.com/1', wordCount: 3
 };
@@ -28,7 +28,7 @@ vi.mock('../shared/platform/companion/runtime/companionFeed', () => ({
   markAllCompanionFeedItemsRead: feed.markAll,
   saveCompanionFeedItem: feed.save,
   saveCompanionFeedItemProgress: vi.fn(async () => false),
-  setCompanionFeedItemState: feed.setState
+  setCompanionFeedItemsRead: feed.setState
 }));
 vi.mock('./CompanionReadableArticleSurface', () => ({
   ImmersiveReadableArticle: (props: {
@@ -84,7 +84,7 @@ it('opens a subscription, reads a post, marks it read and saves it to the Inbox'
 
   fireEvent.click(await screen.findByTestId('companion-feed-item-post-1'));
   expect(await screen.findByText('Body about rivers')).toBeInTheDocument();
-  expect(feed.setState).toHaveBeenCalledWith('read', ['post-1'], true);
+  expect(feed.setState).toHaveBeenCalledWith(['post-1'], true);
 
   fireEvent.click(screen.getByRole('button', { name: 'desktop.feed.openOriginal' }));
   expect(external.open).toHaveBeenCalledWith('https://example.com/1');

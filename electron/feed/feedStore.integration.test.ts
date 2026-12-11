@@ -18,9 +18,9 @@ import {
   listFeedSubscriptions,
   markFeedItemsRead,
   searchFeedItemCandidates,
-  setFeedItemState
+  setFeedItemsRead
 } from '../../lib/core/feed/feedStore.js';
-import { FEED_SYNC_PAYLOAD_SQL } from '../../lib/core/feed/feedSyncPayloads.js';
+import { FEED_SYNC_PAYLOAD_SQL, feedSyncContentHash } from '../../lib/core/feed/feedSyncPayloads.js';
 import { feedTopicNodeIdFor } from '../../lib/core/feed/feedTopicId.js';
 import type { NormalizedFeedItem } from '../../lib/core/feed/normalizeFeedItem.js';
 
@@ -131,26 +131,18 @@ it('re-attaches an existing sidecar without rebuilding it', () => {
   expect(listFeedItems(sqlite)).toHaveLength(1);
 });
 
-it('filters by read, ignored and library state, keeping opened posts listed until the filter changes', () => {
+it('filters by read and library state, keeping opened posts listed until the filter changes', () => {
   const source = insertFeedSubscription(sqlite, { feedUrl: 'https://example.com/feed', siteUrl: null, title: 'Example' });
   const ids = ingestFeedItems(sqlite, { firstFetch: false, items: [item(1), item(2), item(3), item(4)], siteName: null, sourceId: source.id });
   const [p1, p2, p3, p4] = ids as [string, string, string, string];
   expect(countUnreadFeedItems(sqlite)).toEqual({ [source.id]: 4 });
 
-  expect(setFeedItemState(sqlite, { field: 'read', itemIds: [p1, p1], value: true })).toEqual([p1]);
-  expect(setFeedItemState(sqlite, { field: 'read', itemIds: [p1], value: true })).toEqual([]);
-  setFeedItemState(sqlite, { field: 'ignored', itemIds: [p2], value: true });
+  expect(setFeedItemsRead(sqlite, { itemIds: [p1, p1], value: true })).toEqual([p1]);
+  expect(setFeedItemsRead(sqlite, { itemIds: [p1], value: true })).toEqual([]);
   const unread = (keepIds?: string[]) => listFeedItems(sqlite, { filter: 'unread', ...(keepIds ? { keepIds } : {}) }).map((entry) => entry.id);
-  expect(unread().sort()).toEqual([p3, p4].sort());
+  expect(unread().sort()).toEqual([p2, p3, p4].sort());
   // The post just opened stays in the unread list while its scope is unchanged.
-  expect(unread([p1]).sort()).toEqual([p1, p3, p4].sort());
-  expect(listFeedItems(sqlite, { filter: 'all' }).map((entry) => entry.id)).not.toContain(p2);
-  expect(listFeedItems(sqlite, { filter: 'ignored' }).map((entry) => entry.id)).toEqual([p2]);
-
-  // Read and ignored keep separate change times.
-  const state = sqlite.prepare('SELECT read_changed_at, ignored_changed_at FROM feed.feed_item_state WHERE item_id = ?');
-  expect(state.get(p1)).toMatchObject({ ignored_changed_at: null });
-
+  expect(unread([p1]).sort()).toEqual([p1, p2, p3, p4].sort());
   // Saved is derived from the Topic the post becomes; trashing it shows as trash.
   const topicId = feedTopicNodeIdFor(p3);
   sqlite.prepare('INSERT INTO nodes (id, deleted_at) VALUES (?, NULL)').run(topicId);
@@ -159,9 +151,8 @@ it('filters by read, ignored and library state, keeping opened posts listed unti
   sqlite.prepare("UPDATE nodes SET deleted_at = '2026-12-08T00:00:00.000Z' WHERE id = ?").run(topicId);
   expect(getFeedItem(sqlite, p3)?.libraryState).toBe('trash');
 
-  expect(markFeedItemsRead(sqlite, { sourceId: source.id }).sort()).toEqual([p3, p4].sort());
+  expect(markFeedItemsRead(sqlite, { sourceId: source.id }).sort()).toEqual([p2, p3, p4].sort());
   expect(countUnreadFeedItems(sqlite)).toEqual({});
-  expect(getFeedItem(sqlite, p2)).toMatchObject({ isIgnored: true, isRead: false });
 });
 
 it('reports the post count of each subscription and the publish time of its newest post, not when it was fetched', () => {
@@ -183,19 +174,18 @@ it('searches titles and full text case-insensitively', () => {
   expect(listFeedItems(sqlite, { query: 'POST 1' }).map((entry) => entry.title)).toEqual(['Post 1']);
 });
 
-it('offers global search only posts that are neither ignored nor already a live Topic', () => {
+it('offers global search only posts that are not already a live Topic', () => {
   const source = insertFeedSubscription(sqlite, { feedUrl: 'https://example.com/feed', siteUrl: null, title: 'Example' });
   const posts = [1, 2, 3, 4].map((index) => ({ ...item(index), content: `Notes on Retrieval practice ${index}` }));
   ingestFeedItems(sqlite, { firstFetch: false, items: posts, siteName: 'Site', sourceId: source.id });
   const idOf = (title: string) => listFeedItems(sqlite, { filter: 'all' }).find((entry) => entry.title === title)!.id;
-  const [p1, p2, p3, p4] = ['Post 1', 'Post 2', 'Post 3', 'Post 4'].map(idOf) as [string, string, string, string];
-  setFeedItemState(sqlite, { field: 'ignored', itemIds: [p2], value: true });
+  const [p1, , p3, p4] = ['Post 1', 'Post 2', 'Post 3', 'Post 4'].map(idOf) as [string, string, string, string];
   sqlite.prepare('INSERT INTO nodes (id, deleted_at) VALUES (?, NULL)').run(feedTopicNodeIdFor(p3));
   sqlite.prepare("INSERT INTO nodes (id, deleted_at) VALUES (?, '2026-12-08T00:00:00.000Z')").run(feedTopicNodeIdFor(p4));
   const hits = searchFeedItemCandidates(sqlite, 'RETRIEVAL');
-  // Ignored (2) and saved (3) are left out; a Topic in the trash (4) no longer answers for the post.
-  expect(hits.map((hit) => hit.title)).toEqual(['Post 4', 'Post 1']);
-  expect(hits[1]).toMatchObject({ content: 'Notes on Retrieval practice 1', id: p1, siteName: 'Site', sourceId: source.id });
+  // Saved (3) is left out; a Topic in the trash (4) no longer answers for the post.
+  expect(hits.map((hit) => hit.title)).toEqual(['Post 4', 'Post 2', 'Post 1']);
+  expect(hits[2]).toMatchObject({ content: 'Notes on Retrieval practice 1', id: p1, siteName: 'Site', sourceId: source.id });
   expect(searchFeedItemCandidates(sqlite, '  ')).toEqual([]);
 });
 
@@ -214,4 +204,33 @@ it('upgrades a version 1 sidecar by assigning each post its Topic id', () => {
   const synced = sqlite.prepare('SELECT body_hash, dedup_key FROM feed.feed_items WHERE id = ?').get(id) as { body_hash: string; dedup_key: string };
   expect(synced.body_hash).toBeTruthy();
   expect(synced.dedup_key).toBeTruthy();
+});
+
+it('turns ignored posts into read ones when the sidecar upgrades, with sync records that match the new rows', () => {
+  const source = insertFeedSubscription(sqlite, { feedUrl: 'https://example.com/feed', siteUrl: null, title: 'Example' });
+  const [ignored, kept] = ingestFeedItems(sqlite, { firstFetch: false, items: [item(1), item(2)], siteName: null, sourceId: source.id }) as [string, string];
+  sqlite.prepare("INSERT INTO feed.feed_item_state (item_id, is_ignored, ignored_changed_at) VALUES (?, 1, '2026-12-01T00:00:02.000Z')").run(ignored);
+  setFeedItemsRead(sqlite, { itemIds: [kept], value: true });
+  // Records as the previous version left them: delivered, and hashed over the ignore fields.
+  const record = sqlite.prepare(`INSERT OR REPLACE INTO sync_object_state
+    (object_type, object_id, state_seq, content_hash, last_modified_by_host_name, updated_at, sync_dirty)
+    VALUES ('feed_item_state', ?, ?, 'old-hash', 'local-feed', '2026-12-01T00:00:02.000Z', 0)`);
+  record.run(ignored, 9001);
+  record.run(kept, 9002);
+  sqlite.pragma('feed.user_version = 5');
+
+  ensureFeedSidecar(sqlite, path.join(root, FEED_SIDECAR_FILE_NAME));
+
+  expect(listFeedItems(sqlite, { filter: 'unread' })).toEqual([]);
+  expect(listFeedItems(sqlite, { filter: 'all' }).map((entry) => entry.id)).toContain(ignored);
+  const row = sqlite.prepare('SELECT read_changed_at FROM feed.feed_item_state WHERE item_id = ?').get(ignored);
+  expect(row).toEqual({ read_changed_at: '2026-12-01T00:00:02.000Z' });
+  const state = (id: string) => sqlite.prepare(
+    "SELECT content_hash, sync_dirty FROM sync_object_state WHERE object_type = 'feed_item_state' AND object_id = ?").get(id);
+  const hashOf = (id: string) => feedSyncContentHash('feed_item_state', JSON.parse((sqlite.prepare(
+    FEED_SYNC_PAYLOAD_SQL.feed_item_state).get(id) as { payload_json: string }).payload_json) as Record<string, unknown>);
+  // The converted post is sent again; the other is only rehashed and stays delivered.
+  expect(state(ignored)).toEqual({ content_hash: hashOf(ignored), sync_dirty: 1 });
+  expect(state(kept)).toEqual({ content_hash: hashOf(kept), sync_dirty: 0 });
+  expect(sqlite.pragma('feed.user_version', { simple: true })).toBe(6);
 });

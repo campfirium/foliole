@@ -6,7 +6,7 @@ import {
   listFeedItemsPort,
   listFeedSourcesPort,
   markFeedItemsReadPort,
-  setFeedItemStatePort,
+  setFeedItemsReadPort,
   type FeedPhoneSource
 } from '../../../../../lib/core/feed/feedPortQueries';
 import { isFeedSidecarAttached } from '../../../../../lib/core/feed/feedSidecarPort';
@@ -63,12 +63,12 @@ export function saveCompanionFeedItemProgress(itemId: string, progress: { opened
 }
 
 /**
- * Read and ignored marks sync to every device. They are Feed data, not library data:
+ * Read marks sync to every device. They are Feed data, not library data:
  * the phone backup does not carry them, so they do not mark it stale.
  */
-export function setCompanionFeedItemState(field: 'read' | 'ignored', itemIds: readonly string[], value: boolean) {
+export function setCompanionFeedItemsRead(itemIds: readonly string[], value: boolean) {
   return runCompanionSyncMutationTask(
-    () => writeIosCompanionDatabase((db) => setFeedItemStatePort(db, { field, itemIds, value }), { kind: 'usage' }),
+    () => writeIosCompanionDatabase((db) => setFeedItemsReadPort(db, { itemIds, value }), { kind: 'usage' }),
     { kind: 'nodes', nodeIds: [] }
   );
 }

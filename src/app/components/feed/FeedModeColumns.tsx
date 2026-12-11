@@ -120,7 +120,7 @@ export function FeedDocumentColumn({
           onOpenOriginal={() => commands.openOriginal(current)}
           onSave={() => void commands.save(current)}
           onSelect={model.select}
-          onToggleRead={() => void commands.setFlag('read', current.id, !current.isRead)}
+          onToggleRead={() => void commands.setRead(current.id, !current.isRead)}
           {...(showDocumentOutline === undefined ? {} : { showDocumentOutline })}
         />
       ) : (

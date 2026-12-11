@@ -175,7 +175,7 @@ function useFeedListActions(list: FeedItemListState, t: Translate) {
     showAppRuntimeNotice(t('desktop.feed.markedAllRead', { count: changed.length }), 'info', {
       label: t('desktop.feed.undo'),
       onSelect: () => {
-        void repository.setState('read', changed, false).then(() => notifyFeedDataChanged());
+        void repository.setRead(changed, false).then(() => notifyFeedDataChanged());
       }
     });
   }, [filter, groupName, query, setKeepIds, sourceId, t]);

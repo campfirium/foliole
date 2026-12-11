@@ -38,7 +38,7 @@ function node(overrides: Partial<Node> & Pick<Node, 'id'>): Node {
 function item(overrides: Partial<FeedItemWithLibraryMatch> = {}): FeedItemWithLibraryMatch {
   return {
     author: null, content: 'Feed body text.', contentKind: 'full', fetchedAt: '2026-12-08T10:00:00.000Z', fetchedHere: false,
-    id: 'item-1', imageUrl: null, isIgnored: false, isRead: false, libraryState: 'saved', publishedAt: null,
+    id: 'item-1', imageUrl: null, isRead: false, libraryState: 'saved', publishedAt: null,
     readwiseNodeId: null, scrollRatio: null, siteName: 'Example', sourceId: 's1', summary: null,
     title: 'Local-first storage', topicNodeId: 'topic-1', updatedAt: '2026-12-08T10:00:00.000Z', url: 'https://example.com/a',
     wordCount: 10, ...overrides

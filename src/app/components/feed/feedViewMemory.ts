@@ -20,7 +20,7 @@ export const DEFAULT_FEED_VIEW_MEMORY: FeedViewMemory = {
   sourceId: null
 };
 
-const FILTERS: FeedItemFilter[] = ['unread', 'all', 'saved', 'ignored'];
+const FILTERS: FeedItemFilter[] = ['unread', 'all', 'saved'];
 
 function optionalString(value: unknown) {
   return typeof value === 'string' && value ? value : null;
@@ -34,7 +34,8 @@ export function loadFeedViewMemory(): FeedViewMemory {
     const sourceId = optionalString(value.sourceId);
     return {
       currentId: optionalString(value.currentId),
-      filter: parseLiteralUnion(value.filter, FILTERS) ?? DEFAULT_FEED_VIEW_MEMORY.filter,
+      // The retired "ignored" view opens on all posts, where those posts now are.
+      filter: value.filter === 'ignored' ? 'all' : parseLiteralUnion(value.filter, FILTERS) ?? DEFAULT_FEED_VIEW_MEMORY.filter,
       // A scope is either one subscription or one group, never both.
       groupName: sourceId ? null : optionalString(value.groupName),
       sortDirection: value.sortDirection === 'asc' ? 'asc' : 'desc',
