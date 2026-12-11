@@ -189,5 +189,13 @@
   "companion.settings.storage.revertDeleteDescription": "La bibliothèque mise de côté le {date} est supprimée et ne pourra plus être remise en place. Cela libère environ {size} et est irréversible.",
   "companion.settings.storage.revertDeleteConfirm": "Supprimer",
   "companion.settings.storage.revertDeleting": "Suppression de la bibliothèque…",
-  "companion.settings.storage.restoreErrorNoPrevious": "Il n’y a aucune bibliothèque précédente sur ce téléphone."
+  "companion.settings.storage.restoreErrorNoPrevious": "Il n’y a aucune bibliothèque précédente sur ce téléphone.",
+  "companion.settings.navigation.title": "Navigation et Feed",
+  "companion.settings.navigation.detail": "Onglet Feed et barres de recherche de page",
+  "companion.settings.navigation.feedEnabled.title": "Activer Feed",
+  "companion.settings.navigation.feedEnabled.description": "Affiche Feed dans la barre inférieure et dans Répertoire. Désactivez pour remettre Rechercher dans la barre inférieure.",
+  "companion.settings.navigation.searchBars.title": "Barres de recherche de page",
+  "companion.settings.navigation.searchBars.directory": "Répertoire",
+  "companion.settings.navigation.searchBars.browse": "Parcourir",
+  "companion.settings.navigation.searchBars.keepOneHint": "Conservez au moins une barre de recherche de la bibliothèque tant que Feed est dans la barre inférieure."
 }

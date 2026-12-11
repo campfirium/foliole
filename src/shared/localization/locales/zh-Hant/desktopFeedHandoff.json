@@ -1,0 +1,9 @@
+{
+  "desktop.feed.remoteGroupSummary": "{device} · {count} 個訂閱",
+  "desktop.feed.remoteGroupSummaryOne": "{device} · 1 個訂閱",
+  "desktop.feed.takeOverAll": "全部改由這部電腦抓取",
+  "desktop.feed.takeOverAllTitle": "要將全部 {count} 個訂閱改由這部電腦抓取嗎？",
+  "desktop.feed.takeOverAllDescription": "{device} 下次同步時會交出這些訂閱並停止抓取，文章、已讀狀態與閱讀位置都會保留。若 {device} 原先使用雲端抓取，交接後請在這部電腦重新連結 Cloudflare。",
+  "desktop.feed.takeOverAllRequested": "已請求接手 {count} 個訂閱，待 {device} 同步後即完成交接。",
+  "desktop.feed.takeOverAllPending": "等待交接（{count}）"
+}

@@ -16,10 +16,15 @@ import d7 from './ptBR/core.json';
 import d8 from './ptBR/desktop.json';
 import d9 from './ptBR/desktopActionHelp.json';
 import d10 from './ptBR/desktopAide.json';
+import desktopCloudFetching from './ptBR/desktopCloudFetching.json';
 import d11 from './ptBR/desktopCommands.json';
 import d12 from './ptBR/desktopDiscourse.json';
 import desktopEpubImport from './ptBR/desktopEpubImport.json';
 import d13 from './ptBR/desktopExternalLibrary.json';
+import desktopFeed from './ptBR/desktopFeed.json';
+import desktopFeedHandoff from './ptBR/desktopFeedHandoff.json';
+import desktopFeedList from './ptBR/desktopFeedList.json';
+import desktopFeedManage from './ptBR/desktopFeedManage.json';
 import d14 from './ptBR/desktopFolderList.json';
 import d15 from './ptBR/desktopFoliolePublish.json';
 import desktopFormatCleanup from './ptBR/desktopFormatCleanup.json';
@@ -126,5 +131,10 @@ export const TRANSLATIONS: TranslationCatalog = {
   ...settingsAideContext,
   ...settingsAidePermissions,
   ...superMemoPriority,
-  ...superMemoConfirm
+  ...superMemoConfirm,
+  ...desktopCloudFetching,
+  ...desktopFeed,
+  ...desktopFeedHandoff,
+  ...desktopFeedList,
+  ...desktopFeedManage
 };

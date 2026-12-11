@@ -237,5 +237,7 @@
   "settings.externalSources.management.removeTitle": "Удалить внешний источник",
   "settings.externalSources.management.replaceConfirm": "Заменить хост",
   "settings.externalSources.management.replaceTitle": "Заменить {host}",
-  "settings.externalSources.management.summary": "Затронутые источники: {paths}. Будут затронуты источники ({sources}) и существующие темы ({topics}). Существующие темы, расположения и исходные файлы будут сохранены."
+  "settings.externalSources.management.summary": "Затронутые источники: {paths}. Будут затронуты источники ({sources}) и существующие темы ({topics}). Существующие темы, расположения и исходные файлы будут сохранены.",
+  "settings.category.feed.label": "Feed",
+  "settings.category.feed.description": ""
 }

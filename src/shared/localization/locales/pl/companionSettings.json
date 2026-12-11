@@ -189,5 +189,13 @@
   "companion.settings.storage.revertDeleteDescription": "Biblioteka odłożona na bok {date} zostanie usunięta i nie będzie można jej już przywrócić. Zwolni to około {size}, a tej operacji nie można cofnąć.",
   "companion.settings.storage.revertDeleteConfirm": "Usuń",
   "companion.settings.storage.revertDeleting": "Usuwanie biblioteki…",
-  "companion.settings.storage.restoreErrorNoPrevious": "Na tym telefonie nie ma poprzedniej biblioteki."
+  "companion.settings.storage.restoreErrorNoPrevious": "Na tym telefonie nie ma poprzedniej biblioteki.",
+  "companion.settings.navigation.title": "Nawigacja i Feed",
+  "companion.settings.navigation.detail": "Karta Feed i paski wyszukiwania na stronach",
+  "companion.settings.navigation.feedEnabled.title": "Włącz Feed",
+  "companion.settings.navigation.feedEnabled.description": "Pokazuje Feed na dolnym pasku i w Katalogu. Wyłącz, aby przywrócić Szukaj na dolnym pasku.",
+  "companion.settings.navigation.searchBars.title": "Paski wyszukiwania na stronach",
+  "companion.settings.navigation.searchBars.directory": "Katalog",
+  "companion.settings.navigation.searchBars.browse": "Przeglądaj",
+  "companion.settings.navigation.searchBars.keepOneHint": "Pozostaw włączony co najmniej jeden pasek wyszukiwania biblioteki, gdy Feed jest na dolnym pasku."
 }

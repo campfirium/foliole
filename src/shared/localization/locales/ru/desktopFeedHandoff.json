@@ -1,0 +1,9 @@
+{
+  "desktop.feed.remoteGroupSummary": "{device} · подписок: {count}",
+  "desktop.feed.remoteGroupSummaryOne": "{device} · 1 подписка",
+  "desktop.feed.takeOverAll": "Загружать все на этом компьютере",
+  "desktop.feed.takeOverAllTitle": "Загружать все подписки ({count}) на этом компьютере?",
+  "desktop.feed.takeOverAllDescription": "{device} передаст эти подписки при следующей синхронизации и прекратит их загрузку. Записи, статус прочтения и позиции чтения сохранятся. Если на {device} использовалась облачная загрузка, повторно подключите Cloudflare на этом компьютере после передачи.",
+  "desktop.feed.takeOverAllRequested": "Запрошена передача подписок ({count}). Она завершится после синхронизации {device}.",
+  "desktop.feed.takeOverAllPending": "Ожидание передачи ({count})"
+}

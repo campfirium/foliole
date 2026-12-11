@@ -149,5 +149,8 @@
   "desktop.history.pinFailed": "固定を変更できませんでした。",
   "desktop.history.previousPage": "前のページ",
   "desktop.history.nextPage": "次のページ",
-  "desktop.command.openMaterialHistory": "履歴"
+  "desktop.command.openMaterialHistory": "履歴",
+  "desktop.command.goToFlow": "Flow へ移動",
+  "desktop.command.goToFeed": "Feed へ移動",
+  "desktop.command.goToMain": "Main へ移動"
 }

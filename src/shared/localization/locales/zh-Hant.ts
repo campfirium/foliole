@@ -16,10 +16,15 @@ import d7 from './zh-Hant/core.json';
 import d8 from './zh-Hant/desktop.json';
 import d9 from './zh-Hant/desktopActionHelp.json';
 import d10 from './zh-Hant/desktopAide.json';
+import desktopCloudFetching from './zh-Hant/desktopCloudFetching.json';
 import d11 from './zh-Hant/desktopCommands.json';
 import d12 from './zh-Hant/desktopDiscourse.json';
 import desktopEpubImport from './zh-Hant/desktopEpubImport.json';
 import d13 from './zh-Hant/desktopExternalLibrary.json';
+import desktopFeed from './zh-Hant/desktopFeed.json';
+import desktopFeedHandoff from './zh-Hant/desktopFeedHandoff.json';
+import desktopFeedList from './zh-Hant/desktopFeedList.json';
+import desktopFeedManage from './zh-Hant/desktopFeedManage.json';
 import d14 from './zh-Hant/desktopFolderList.json';
 import d15 from './zh-Hant/desktopFoliolePublish.json';
 import desktopFormatCleanup from './zh-Hant/desktopFormatCleanup.json';
@@ -126,5 +131,10 @@ export const TRANSLATIONS: TranslationCatalog = {
   ...settingsAideContext,
   ...settingsAidePermissions,
   ...superMemoPriority,
-  ...superMemoConfirm
+  ...superMemoConfirm,
+  ...desktopCloudFetching,
+  ...desktopFeed,
+  ...desktopFeedHandoff,
+  ...desktopFeedList,
+  ...desktopFeedManage
 };

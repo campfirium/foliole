@@ -136,5 +136,10 @@
   "desktop.editor.image.cropHandle.nw": "Uchwyt kadrowania w lewym górnym rogu",
   "desktop.editor.image.cropHandle.ne": "Uchwyt kadrowania w prawym górnym rogu",
   "desktop.editor.image.cropHandle.sw": "Uchwyt kadrowania w lewym dolnym rogu",
-  "desktop.editor.image.cropHandle.se": "Uchwyt kadrowania w prawym dolnym rogu"
+  "desktop.editor.image.cropHandle.se": "Uchwyt kadrowania w prawym dolnym rogu",
+  "desktop.palette.move.executeAndGo": "Przenieś i przejdź",
+  "desktop.palette.move.searchFolders": "Szukaj folderów…",
+  "desktop.palette.move.recentFolders": "Ostatnie",
+  "desktop.palette.move.folders": "Foldery",
+  "desktop.search.badge.feed": "Feed"
 }

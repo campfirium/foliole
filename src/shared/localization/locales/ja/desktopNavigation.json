@@ -224,5 +224,6 @@
   "desktop.splitTopic.unavailable.noTopic": "トピックを開いて分割してください。",
   "desktop.splitTopic.unavailable.readOnly": "このトピックは現在読み取り専用です。",
   "desktop.splitTopic.unavailable.trash": "分割する前に、このトピックをゴミ箱から復元してください。",
-  "desktop.rightPanel.assistant.settings": "Aide の設定"
+  "desktop.rightPanel.assistant.settings": "Aide の設定",
+  "desktop.rightPanel.assistant.skillsUsed": "使用したスキル：{names}"
 }

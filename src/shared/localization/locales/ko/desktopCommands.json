@@ -149,5 +149,8 @@
   "desktop.history.pinFailed": "고정을 변경할 수 없습니다.",
   "desktop.history.previousPage": "이전 페이지",
   "desktop.history.nextPage": "다음 페이지",
-  "desktop.command.openMaterialHistory": "기록"
+  "desktop.command.openMaterialHistory": "기록",
+  "desktop.command.goToFlow": "Flow로 이동",
+  "desktop.command.goToFeed": "Feed로 이동",
+  "desktop.command.goToMain": "Main으로 이동"
 }

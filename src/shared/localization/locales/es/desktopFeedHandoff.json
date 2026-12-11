@@ -1,0 +1,9 @@
+{
+  "desktop.feed.remoteGroupSummary": "{device} · {count} suscripciones",
+  "desktop.feed.remoteGroupSummaryOne": "{device} · 1 suscripción",
+  "desktop.feed.takeOverAll": "Obtener todas en este equipo",
+  "desktop.feed.takeOverAllTitle": "¿Obtener las {count} suscripciones en este equipo?",
+  "desktop.feed.takeOverAllDescription": "{device} transferirá estas suscripciones la próxima vez que sincronice y dejará de obtenerlas. Las publicaciones, el estado de lectura y las posiciones se conservan. Si {device} usaba obtención en la nube, vuelve a conectar Cloudflare en este equipo tras el traspaso.",
+  "desktop.feed.takeOverAllRequested": "Traspaso solicitado para {count} suscripciones. Se completará cuando {device} sincronice.",
+  "desktop.feed.takeOverAllPending": "Esperando traspaso ({count})"
+}

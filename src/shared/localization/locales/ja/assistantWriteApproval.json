@@ -28,5 +28,11 @@
   "desktop.rightPanel.assistant.writeApproval.tool.create_dive": "Dive を作成",
   "desktop.rightPanel.assistant.writeApproval.tool.rename_dive": "Dive の名前を変更",
   "desktop.rightPanel.assistant.writeApproval.tool.add_dive_sources": "Dive に追加",
-  "desktop.rightPanel.assistant.writeApproval.tool.remove_dive_sources": "Dive から削除"
+  "desktop.rightPanel.assistant.writeApproval.tool.remove_dive_sources": "Dive から削除",
+  "desktop.rightPanel.assistant.writeApproval.field.description": "使用条件",
+  "desktop.rightPanel.assistant.writeApproval.field.previous": "現在のバージョン",
+  "desktop.rightPanel.assistant.writeApproval.tool.save_skill": "スキルを保存",
+  "desktop.rightPanel.assistant.writeApproval.tool.delete_skill": "スキルをゴミ箱に移動",
+  "desktop.rightPanel.assistant.writeApproval.tool.disable_skill": "スキルをオフにする",
+  "desktop.rightPanel.assistant.writeApproval.tool.enable_skill": "スキルをオンにする"
 }

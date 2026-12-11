@@ -28,5 +28,11 @@
   "desktop.rightPanel.assistant.writeApproval.tool.create_dive": "Dive बनाएँ",
   "desktop.rightPanel.assistant.writeApproval.tool.rename_dive": "Dive का नाम बदलें",
   "desktop.rightPanel.assistant.writeApproval.tool.add_dive_sources": "Dive में जोड़ें",
-  "desktop.rightPanel.assistant.writeApproval.tool.remove_dive_sources": "Dive से हटाएँ"
+  "desktop.rightPanel.assistant.writeApproval.tool.remove_dive_sources": "Dive से हटाएँ",
+  "desktop.rightPanel.assistant.writeApproval.field.description": "कब उपयोग करें",
+  "desktop.rightPanel.assistant.writeApproval.field.previous": "मौजूदा संस्करण",
+  "desktop.rightPanel.assistant.writeApproval.tool.save_skill": "स्किल सहेजें",
+  "desktop.rightPanel.assistant.writeApproval.tool.delete_skill": "स्किल ट्रैश में डालें",
+  "desktop.rightPanel.assistant.writeApproval.tool.disable_skill": "स्किल बंद करें",
+  "desktop.rightPanel.assistant.writeApproval.tool.enable_skill": "स्किल चालू करें"
 }

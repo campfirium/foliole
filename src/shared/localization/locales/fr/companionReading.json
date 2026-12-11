@@ -127,5 +127,6 @@
   "companion.workspace.dismissEntireTopic": "Appliquer Dismiss à tout le sujet",
   "companion.workspace.dismissEntireTopicDescription": "Applique Dismiss au sujet source et à tous ses sujets dérivés.",
   "companion.workspace.failure.dismissTopic": "Impossible de fermer ce sujet.",
-  "companion.reading.queue": "File d’attente"
+  "companion.reading.queue": "File d’attente",
+  "companion.reading.fontFeed": "Apparence (Feed)"
 }

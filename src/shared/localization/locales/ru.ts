@@ -16,10 +16,15 @@ import d7 from './ru/core.json';
 import d8 from './ru/desktop.json';
 import d9 from './ru/desktopActionHelp.json';
 import d10 from './ru/desktopAide.json';
+import desktopCloudFetching from './ru/desktopCloudFetching.json';
 import d11 from './ru/desktopCommands.json';
 import d12 from './ru/desktopDiscourse.json';
 import desktopEpubImport from './ru/desktopEpubImport.json';
 import d13 from './ru/desktopExternalLibrary.json';
+import desktopFeed from './ru/desktopFeed.json';
+import desktopFeedHandoff from './ru/desktopFeedHandoff.json';
+import desktopFeedList from './ru/desktopFeedList.json';
+import desktopFeedManage from './ru/desktopFeedManage.json';
 import d14 from './ru/desktopFolderList.json';
 import d15 from './ru/desktopFoliolePublish.json';
 import desktopFormatCleanup from './ru/desktopFormatCleanup.json';
@@ -126,5 +131,10 @@ export const TRANSLATIONS: TranslationCatalog = {
   ...settingsAideContext,
   ...settingsAidePermissions,
   ...superMemoPriority,
-  ...superMemoConfirm
+  ...superMemoConfirm,
+  ...desktopCloudFetching,
+  ...desktopFeed,
+  ...desktopFeedHandoff,
+  ...desktopFeedList,
+  ...desktopFeedManage
 };

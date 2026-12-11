@@ -28,5 +28,11 @@
   "desktop.rightPanel.assistant.writeApproval.tool.create_dive": "Dive 만들기",
   "desktop.rightPanel.assistant.writeApproval.tool.rename_dive": "Dive 이름 변경",
   "desktop.rightPanel.assistant.writeApproval.tool.add_dive_sources": "Dive에 추가",
-  "desktop.rightPanel.assistant.writeApproval.tool.remove_dive_sources": "Dive에서 제거"
+  "desktop.rightPanel.assistant.writeApproval.tool.remove_dive_sources": "Dive에서 제거",
+  "desktop.rightPanel.assistant.writeApproval.field.description": "사용 시점",
+  "desktop.rightPanel.assistant.writeApproval.field.previous": "현재 버전",
+  "desktop.rightPanel.assistant.writeApproval.tool.save_skill": "스킬 저장",
+  "desktop.rightPanel.assistant.writeApproval.tool.delete_skill": "스킬을 휴지통으로 이동",
+  "desktop.rightPanel.assistant.writeApproval.tool.disable_skill": "스킬 끄기",
+  "desktop.rightPanel.assistant.writeApproval.tool.enable_skill": "스킬 켜기"
 }

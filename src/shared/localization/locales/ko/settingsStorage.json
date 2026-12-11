@@ -237,5 +237,7 @@
   "settings.externalSources.management.removeTitle": "외부 소스 제거",
   "settings.externalSources.management.replaceConfirm": "호스트 교체",
   "settings.externalSources.management.replaceTitle": "{host} 교체",
-  "settings.externalSources.management.summary": "영향을 받는 소스: {paths}. 소스 {sources}개와 기존 토픽 {topics}개가 영향을 받습니다. 기존 토픽, 위치 및 원본 파일은 유지됩니다."
+  "settings.externalSources.management.summary": "영향을 받는 소스: {paths}. 소스 {sources}개와 기존 토픽 {topics}개가 영향을 받습니다. 기존 토픽, 위치 및 원본 파일은 유지됩니다.",
+  "settings.category.feed.label": "Feed",
+  "settings.category.feed.description": ""
 }

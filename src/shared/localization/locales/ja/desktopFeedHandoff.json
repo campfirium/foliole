@@ -1,0 +1,9 @@
+{
+  "desktop.feed.remoteGroupSummary": "{device} · {count} 件の購読",
+  "desktop.feed.remoteGroupSummaryOne": "{device} · 1 件の購読",
+  "desktop.feed.takeOverAll": "すべてこのコンピューターで取得",
+  "desktop.feed.takeOverAllTitle": "{count} 件の購読をすべてこのコンピューターで取得しますか？",
+  "desktop.feed.takeOverAllDescription": "次回の同期時に {device} がこれらの購読を引き渡し、取得を停止します。記事、既読状態、読書位置は維持されます。{device} でクラウド取得を使っていた場合は、引き継ぎ後にこのコンピューターで Cloudflare を再接続してください。",
+  "desktop.feed.takeOverAllRequested": "{count} 件の購読の引き継ぎをリクエストしました。{device} が同期すると完了します。",
+  "desktop.feed.takeOverAllPending": "引き継ぎ待ち（{count}）"
+}

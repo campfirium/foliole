@@ -28,5 +28,11 @@
   "desktop.rightPanel.assistant.writeApproval.tool.create_dive": "建立專題",
   "desktop.rightPanel.assistant.writeApproval.tool.rename_dive": "重新命名專題",
   "desktop.rightPanel.assistant.writeApproval.tool.add_dive_sources": "加入專題",
-  "desktop.rightPanel.assistant.writeApproval.tool.remove_dive_sources": "從專題移除"
+  "desktop.rightPanel.assistant.writeApproval.tool.remove_dive_sources": "從專題移除",
+  "desktop.rightPanel.assistant.writeApproval.field.description": "何時使用",
+  "desktop.rightPanel.assistant.writeApproval.field.previous": "目前版本",
+  "desktop.rightPanel.assistant.writeApproval.tool.save_skill": "儲存技能",
+  "desktop.rightPanel.assistant.writeApproval.tool.delete_skill": "將技能移到垃圾桶",
+  "desktop.rightPanel.assistant.writeApproval.tool.disable_skill": "停用技能",
+  "desktop.rightPanel.assistant.writeApproval.tool.enable_skill": "啟用技能"
 }

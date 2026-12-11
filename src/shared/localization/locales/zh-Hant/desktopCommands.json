@@ -149,5 +149,8 @@
   "desktop.history.pinFailed": "無法變更釘選狀態。",
   "desktop.history.previousPage": "上一頁",
   "desktop.history.nextPage": "下一頁",
-  "desktop.command.openMaterialHistory": "歷史記錄"
+  "desktop.command.openMaterialHistory": "歷史記錄",
+  "desktop.command.goToFlow": "前往 Flow",
+  "desktop.command.goToFeed": "前往 Feed",
+  "desktop.command.goToMain": "前往 Main"
 }

@@ -127,5 +127,6 @@
   "companion.workspace.dismissEntireTopic": "Aplicar Dismiss a todo el tema",
   "companion.workspace.dismissEntireTopicDescription": "Aplica Dismiss al tema de origen y a todos sus temas derivados.",
   "companion.workspace.failure.dismissTopic": "No se pudo cerrar este tema.",
-  "companion.reading.queue": "Cola"
+  "companion.reading.queue": "Cola",
+  "companion.reading.fontFeed": "Apariencia (Feed)"
 }

@@ -189,5 +189,13 @@
   "companion.settings.storage.revertDeleteDescription": "{date}에 따로 보관한 라이브러리가 삭제되며 더 이상 되돌릴 수 없습니다. 약 {size}의 공간이 확보되며 이 작업은 취소할 수 없습니다.",
   "companion.settings.storage.revertDeleteConfirm": "삭제",
   "companion.settings.storage.revertDeleting": "라이브러리 삭제하는 중…",
-  "companion.settings.storage.restoreErrorNoPrevious": "이 휴대폰에는 이전 라이브러리가 없습니다."
+  "companion.settings.storage.restoreErrorNoPrevious": "이 휴대폰에는 이전 라이브러리가 없습니다.",
+  "companion.settings.navigation.title": "탐색 및 Feed",
+  "companion.settings.navigation.detail": "Feed 탭 및 페이지 검색창",
+  "companion.settings.navigation.feedEnabled.title": "Feed 사용",
+  "companion.settings.navigation.feedEnabled.description": "하단 바와 디렉토리에 Feed를 표시합니다. 끄면 하단 바에 검색이 다시 표시됩니다.",
+  "companion.settings.navigation.searchBars.title": "페이지 검색창",
+  "companion.settings.navigation.searchBars.directory": "디렉토리",
+  "companion.settings.navigation.searchBars.browse": "탐색",
+  "companion.settings.navigation.searchBars.keepOneHint": "하단 바에 Feed가 표시되는 동안 라이브러리 검색창을 하나 이상 켜 두세요."
 }

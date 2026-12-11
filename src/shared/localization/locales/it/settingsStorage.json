@@ -237,5 +237,7 @@
   "settings.externalSources.management.removeTitle": "Rimuovi fonte esterna",
   "settings.externalSources.management.replaceConfirm": "Sostituisci host",
   "settings.externalSources.management.replaceTitle": "Sostituisci {host}",
-  "settings.externalSources.management.summary": "Fonti interessate: {paths}. Sono interessate {sources} fonti e {topics} argomenti esistenti. Gli argomenti, le posizioni e i file originali esistenti verranno conservati."
+  "settings.externalSources.management.summary": "Fonti interessate: {paths}. Sono interessate {sources} fonti e {topics} argomenti esistenti. Gli argomenti, le posizioni e i file originali esistenti verranno conservati.",
+  "settings.category.feed.label": "Feed",
+  "settings.category.feed.description": ""
 }

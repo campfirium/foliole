@@ -149,5 +149,8 @@
   "desktop.history.pinFailed": "Impossible de modifier l’épinglage.",
   "desktop.history.previousPage": "Page précédente",
   "desktop.history.nextPage": "Page suivante",
-  "desktop.command.openMaterialHistory": "Historique"
+  "desktop.command.openMaterialHistory": "Historique",
+  "desktop.command.goToFlow": "Aller à Flow",
+  "desktop.command.goToFeed": "Aller à Feed",
+  "desktop.command.goToMain": "Aller à Main"
 }

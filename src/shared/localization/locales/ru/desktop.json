@@ -227,5 +227,6 @@
   "desktop.reviewActions.reading.laterDays": "Вы прочитали часть материала и хотите продолжить через {days} дн. (свой интервал).",
   "desktop.reviewActions.reading.laterOneDay": "Вы прочитали часть материала и хотите продолжить через 1 день (свой интервал).",
   "desktop.reviewActions.reading.laterCustomBody": "Появляется снова через указанный интервал.",
-  "desktop.palette.command.actionTips": "Подсказки по действиям"
+  "desktop.palette.command.actionTips": "Подсказки по действиям",
+  "desktop.annotation.itemCreated": "Элемент создан."
 }

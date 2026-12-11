@@ -1,0 +1,9 @@
+{
+  "desktop.feed.remoteGroupSummary": "{device} · {count} abonnements",
+  "desktop.feed.remoteGroupSummaryOne": "{device} · 1 abonnement",
+  "desktop.feed.takeOverAll": "Tout récupérer sur cet ordinateur",
+  "desktop.feed.takeOverAllTitle": "Récupérer les {count} abonnements sur cet ordinateur ?",
+  "desktop.feed.takeOverAllDescription": "{device} transférera ces abonnements lors de sa prochaine synchronisation et cessera de les récupérer. Les articles, l’état de lecture et les positions sont conservés. Si {device} utilisait la récupération cloud, reconnectez Cloudflare sur cet ordinateur après le transfert.",
+  "desktop.feed.takeOverAllRequested": "Reprise demandée pour {count} abonnements. Le transfert s’achèvera dès que {device} se synchronisera.",
+  "desktop.feed.takeOverAllPending": "En attente de transfert ({count})"
+}

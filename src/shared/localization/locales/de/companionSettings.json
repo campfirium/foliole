@@ -189,5 +189,13 @@
   "companion.settings.storage.revertDeleteDescription": "Die am {date} beiseitegelegte Bibliothek wird gelöscht und kann nicht mehr zurückgeholt werden. Dadurch werden etwa {size} frei. Das kann nicht rückgängig gemacht werden.",
   "companion.settings.storage.revertDeleteConfirm": "Löschen",
   "companion.settings.storage.revertDeleting": "Bibliothek wird gelöscht…",
-  "companion.settings.storage.restoreErrorNoPrevious": "Auf diesem Telefon gibt es keine vorherige Bibliothek."
+  "companion.settings.storage.restoreErrorNoPrevious": "Auf diesem Telefon gibt es keine vorherige Bibliothek.",
+  "companion.settings.navigation.title": "Navigation und Feed",
+  "companion.settings.navigation.detail": "Feed-Tab und Suchleisten auf Seiten",
+  "companion.settings.navigation.feedEnabled.title": "Feed aktivieren",
+  "companion.settings.navigation.feedEnabled.description": "Zeigt Feed in der unteren Leiste und im Verzeichnis an. Beim Ausschalten erscheint wieder die Suche in der unteren Leiste.",
+  "companion.settings.navigation.searchBars.title": "Suchleisten auf Seiten",
+  "companion.settings.navigation.searchBars.directory": "Verzeichnis",
+  "companion.settings.navigation.searchBars.browse": "Durchsuchen",
+  "companion.settings.navigation.searchBars.keepOneHint": "Lass mindestens eine Bibliothekssuchleiste aktiviert, solange Feed in der unteren Leiste angezeigt wird."
 }

@@ -136,5 +136,10 @@
   "desktop.editor.image.cropHandle.nw": "Controlador de recorte superior izquierdo",
   "desktop.editor.image.cropHandle.ne": "Controlador de recorte superior derecho",
   "desktop.editor.image.cropHandle.sw": "Controlador de recorte inferior izquierdo",
-  "desktop.editor.image.cropHandle.se": "Controlador de recorte inferior derecho"
+  "desktop.editor.image.cropHandle.se": "Controlador de recorte inferior derecho",
+  "desktop.palette.move.executeAndGo": "Mover e ir",
+  "desktop.palette.move.searchFolders": "Buscar carpetas…",
+  "desktop.palette.move.recentFolders": "Recientes",
+  "desktop.palette.move.folders": "Carpetas",
+  "desktop.search.badge.feed": "Feed"
 }

@@ -149,5 +149,8 @@
   "desktop.history.pinFailed": "पिन नहीं बदला जा सका।",
   "desktop.history.previousPage": "पिछला पेज",
   "desktop.history.nextPage": "अगला पेज",
-  "desktop.command.openMaterialHistory": "इतिहास"
+  "desktop.command.openMaterialHistory": "इतिहास",
+  "desktop.command.goToFlow": "Flow पर जाएँ",
+  "desktop.command.goToFeed": "Feed पर जाएँ",
+  "desktop.command.goToMain": "Main पर जाएँ"
 }

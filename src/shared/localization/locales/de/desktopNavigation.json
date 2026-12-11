@@ -224,5 +224,6 @@
   "desktop.splitTopic.unavailable.noTopic": "Öffne ein Thema, um es zu teilen.",
   "desktop.splitTopic.unavailable.readOnly": "Dieses Thema ist derzeit schreibgeschützt.",
   "desktop.splitTopic.unavailable.trash": "Stelle dieses Thema aus dem Papierkorb wieder her, bevor du es teilst.",
-  "desktop.rightPanel.assistant.settings": "Aide-Einstellungen"
+  "desktop.rightPanel.assistant.settings": "Aide-Einstellungen",
+  "desktop.rightPanel.assistant.skillsUsed": "Verwendete Skills: {names}"
 }

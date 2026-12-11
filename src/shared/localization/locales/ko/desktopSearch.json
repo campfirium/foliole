@@ -136,5 +136,10 @@
   "desktop.editor.image.cropHandle.nw": "왼쪽 위 자르기 핸들",
   "desktop.editor.image.cropHandle.ne": "오른쪽 위 자르기 핸들",
   "desktop.editor.image.cropHandle.sw": "왼쪽 아래 자르기 핸들",
-  "desktop.editor.image.cropHandle.se": "오른쪽 아래 자르기 핸들"
+  "desktop.editor.image.cropHandle.se": "오른쪽 아래 자르기 핸들",
+  "desktop.palette.move.executeAndGo": "이동 후 열기",
+  "desktop.palette.move.searchFolders": "폴더 검색…",
+  "desktop.palette.move.recentFolders": "최근 항목",
+  "desktop.palette.move.folders": "폴더",
+  "desktop.search.badge.feed": "Feed"
 }

@@ -48,7 +48,7 @@ export const EN_DESKTOP_CLOUD_FETCHING_TRANSLATIONS = {
   'desktop.feed.cloudFetching.failure.unavailable': 'Cloudflare is temporarily unavailable. Try again in a moment.',
   'desktop.feed.cloudFetching.failure.verification': 'Foliole could not verify the cloud service. Check your network connection and try again.',
   'desktop.feed.cloudFetching.failure.unexpected': 'The cloud operation could not finish. Try again.',
-  'desktop.feed.cloudFetching.revocationFailed': 'Foliole could not confirm that Cloudflare revoked this authorization. Check your authorized apps in Cloudflare.',
+  'desktop.feed.cloudFetching.revocationFailed': 'Could not confirm that Cloudflare revoked this authorization. Check your authorized apps in Cloudflare.',
   'desktop.feed.cloudFetching.synced': 'Cloud sync complete. No new posts.',
   'desktop.feed.cloudFetching.syncedWithPosts': 'New posts added: {count}',
   'desktop.feed.cloudFetching.error.unreachable': 'Could not connect. Check the Worker address and your network connection.',

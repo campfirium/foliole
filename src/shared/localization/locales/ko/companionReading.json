@@ -127,5 +127,6 @@
   "companion.workspace.dismissEntireTopic": "전체 주제에 Dismiss 적용",
   "companion.workspace.dismissEntireTopicDescription": "원본 주제와 모든 파생 주제에 Dismiss를 적용합니다.",
   "companion.workspace.failure.dismissTopic": "이 주제를 닫을 수 없습니다.",
-  "companion.reading.queue": "대기열"
+  "companion.reading.queue": "대기열",
+  "companion.reading.fontFeed": "외관(Feed)"
 }

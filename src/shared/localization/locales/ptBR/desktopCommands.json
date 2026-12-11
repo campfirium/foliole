@@ -149,5 +149,8 @@
   "desktop.history.pinFailed": "Não foi possível alterar a fixação.",
   "desktop.history.previousPage": "Página anterior",
   "desktop.history.nextPage": "Próxima página",
-  "desktop.command.openMaterialHistory": "Histórico"
+  "desktop.command.openMaterialHistory": "Histórico",
+  "desktop.command.goToFlow": "Ir para Flow",
+  "desktop.command.goToFeed": "Ir para Feed",
+  "desktop.command.goToMain": "Ir para Main"
 }

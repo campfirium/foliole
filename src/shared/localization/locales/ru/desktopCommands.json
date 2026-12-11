@@ -149,5 +149,8 @@
   "desktop.history.pinFailed": "Не удалось изменить закрепление.",
   "desktop.history.previousPage": "Предыдущая страница",
   "desktop.history.nextPage": "Следующая страница",
-  "desktop.command.openMaterialHistory": "История"
+  "desktop.command.openMaterialHistory": "История",
+  "desktop.command.goToFlow": "Перейти в Flow",
+  "desktop.command.goToFeed": "Перейти в Feed",
+  "desktop.command.goToMain": "Перейти в Main"
 }

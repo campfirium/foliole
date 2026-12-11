@@ -127,5 +127,6 @@
   "companion.workspace.dismissEntireTopic": "Применить Dismiss ко всей теме",
   "companion.workspace.dismissEntireTopicDescription": "Применяет Dismiss к исходной теме и всем её производным темам.",
   "companion.workspace.failure.dismissTopic": "Не удалось закрыть эту тему.",
-  "companion.reading.queue": "Очередь"
+  "companion.reading.queue": "Очередь",
+  "companion.reading.fontFeed": "Внешний вид (Feed)"
 }

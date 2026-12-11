@@ -149,5 +149,8 @@
   "desktop.history.pinFailed": "No se pudo cambiar la fijación.",
   "desktop.history.previousPage": "Página anterior",
   "desktop.history.nextPage": "Página siguiente",
-  "desktop.command.openMaterialHistory": "Historial"
+  "desktop.command.openMaterialHistory": "Historial",
+  "desktop.command.goToFlow": "Ir a Flow",
+  "desktop.command.goToFeed": "Ir a Feed",
+  "desktop.command.goToMain": "Ir a Main"
 }

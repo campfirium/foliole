@@ -127,5 +127,6 @@
   "companion.workspace.dismissEntireTopic": "Applica Dismiss all’intero argomento",
   "companion.workspace.dismissEntireTopicDescription": "Applica Dismiss all’argomento di origine e a tutti i suoi argomenti derivati.",
   "companion.workspace.failure.dismissTopic": "Impossibile ignorare questo argomento.",
-  "companion.reading.queue": "Coda"
+  "companion.reading.queue": "Coda",
+  "companion.reading.fontFeed": "Aspetto (Feed)"
 }

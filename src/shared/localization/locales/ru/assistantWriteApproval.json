@@ -28,5 +28,11 @@
   "desktop.rightPanel.assistant.writeApproval.tool.create_dive": "Создать Dive",
   "desktop.rightPanel.assistant.writeApproval.tool.rename_dive": "Переименовать Dive",
   "desktop.rightPanel.assistant.writeApproval.tool.add_dive_sources": "Добавить в Dive",
-  "desktop.rightPanel.assistant.writeApproval.tool.remove_dive_sources": "Удалить из Dive"
+  "desktop.rightPanel.assistant.writeApproval.tool.remove_dive_sources": "Удалить из Dive",
+  "desktop.rightPanel.assistant.writeApproval.field.description": "Когда использовать",
+  "desktop.rightPanel.assistant.writeApproval.field.previous": "Текущая версия",
+  "desktop.rightPanel.assistant.writeApproval.tool.save_skill": "Сохранить навык",
+  "desktop.rightPanel.assistant.writeApproval.tool.delete_skill": "Переместить навык в корзину",
+  "desktop.rightPanel.assistant.writeApproval.tool.disable_skill": "Отключить навык",
+  "desktop.rightPanel.assistant.writeApproval.tool.enable_skill": "Включить навык"
 }

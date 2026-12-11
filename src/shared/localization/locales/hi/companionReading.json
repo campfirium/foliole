@@ -127,5 +127,6 @@
   "companion.workspace.dismissEntireTopic": "पूरे विषय को Dismiss करें",
   "companion.workspace.dismissEntireTopicDescription": "स्रोत विषय और उससे बने सभी विषयों को Dismiss करें।",
   "companion.workspace.failure.dismissTopic": "इस विषय को Dismiss नहीं किया जा सका।",
-  "companion.reading.queue": "कतार"
+  "companion.reading.queue": "कतार",
+  "companion.reading.fontFeed": "दिखावट (Feed)"
 }

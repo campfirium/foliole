@@ -237,5 +237,7 @@
   "settings.externalSources.management.removeTitle": "Usuń źródło zewnętrzne",
   "settings.externalSources.management.replaceConfirm": "Zastąp host",
   "settings.externalSources.management.replaceTitle": "Zastąp host {host}",
-  "settings.externalSources.management.summary": "Źródła, których dotyczy zmiana: {paths}. Zmiana wpłynie na {sources} źródeł i {topics} istniejących tematów. Istniejące tematy, lokalizacje i oryginalne pliki zostaną zachowane."
+  "settings.externalSources.management.summary": "Źródła, których dotyczy zmiana: {paths}. Zmiana wpłynie na {sources} źródeł i {topics} istniejących tematów. Istniejące tematy, lokalizacje i oryginalne pliki zostaną zachowane.",
+  "settings.category.feed.label": "Feed",
+  "settings.category.feed.description": ""
 }
