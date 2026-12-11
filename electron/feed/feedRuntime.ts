@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { session } from 'electron';
+import { net, session } from 'electron';
 
 import { processFeedHandoffs } from '../../lib/core/feed/feedHandoff.js';
 import { FEED_FETCH_SETTINGS_KEY, type FeedFetchSettings, normalizeFeedFetchSettings } from '../../lib/core/feed/feedSchedule.js';
@@ -11,6 +11,7 @@ import { openDatabaseConnection, resolveDatabasePath, runWithDatabaseConnectionO
 import { loadJsonSetting, saveJsonSetting } from '../database/settingsStore.js';
 import { appendMainProcessDiagnosticLog } from '../diagnostics/mainProcessDiagnostics.js';
 import { notifyRuntimeStateChanged } from '../ipc/runtimeStateChangedEvents.js';
+import { fetchWithManualRedirect } from '../manualRedirectFetch.js';
 
 import { createCloudFetchingDeps } from './cloudFetchingRuntime.js';
 import { refreshFeedsAfterCloudFetching, syncCloudFetching } from './cloudFetchingSync.js';
@@ -42,7 +43,7 @@ function resolveFeedSession() {
 
 export function createFeedFetcherDeps(): FeedFetcherDeps {
   return {
-    fetch: (url, init) => resolveFeedSession().fetch(url, init),
+    fetch: (url, init) => fetchWithManualRedirect(net, url, init, resolveFeedSession()),
     process: processFeedResponseOffMainThread,
     lookupIcons: true,
     onInserted: (sourceId, itemIds) => void queueAutoFullText(sourceId, itemIds),
