@@ -1,4 +1,4 @@
-import { ChevronRight, Folders } from 'lucide-react';
+import { ChevronRight, TextAlignStart } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { useTranslation } from '../shared/localization/LocalizationProvider';
@@ -83,7 +83,7 @@ export function CompanionFeedTabContent(props: {
       onOpenTopic={(nodeId) => { setReading(null); props.onOpenTopic(nodeId); }}
       revision={revision} workspaceSync={props.workspaceSync} /></>;
   }
-  const subscriptions = { icon: Folders, label: t('desktop.feed.subscriptions'), onClick: () => setTreeOpen(true) };
+  const subscriptions = { icon: TextAlignStart, label: t('desktop.feed.subscriptions'), onClick: () => setTreeOpen(true) };
   return <CompanionFeedItemsView list={list} onChangeList={setList} onChanged={changed}
     onOpen={read}
     revision={revision} scope={scope}
