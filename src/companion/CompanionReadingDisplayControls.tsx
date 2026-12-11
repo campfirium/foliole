@@ -6,11 +6,14 @@ import { getCompanionRuntimeCapability } from '../shared/platform/companionRunti
 import { AppSwitch } from '../shared/ui/AppSwitch';
 
 import { saveCompanionReadingDisplay, useCompanionReadingDisplay } from './companionReadingDisplay';
+import { useCompanionReadingScope } from './companionReadingScope';
 import { CompanionReadingSystemBarNotice } from './CompanionReadingSystemBarNotice';
 
 export function CompanionReadingDisplayControls() {
   const t = useTranslation();
   const settings = useCompanionReadingDisplay();
+  // Feed posts have their own action bar, which this setting does not pin.
+  const feed = useCompanionReadingScope() === 'feed';
   const systemBarsSupported = supportsCompanionReadingSystemBars();
   const browserPreview = getCompanionRuntimeCapability().kind === 'browser-preview';
   const [saveError, setSaveError] = useState(false);
@@ -21,11 +24,11 @@ export function CompanionReadingDisplayControls() {
       <AppSwitch aria-label={t('companion.reading.overlayToolbars')} checked={settings.overlayToolbars}
         onCheckedChange={overlayToolbars => setSaveError(!saveCompanionReadingDisplay({ overlayToolbars }))} />
     </div>
-    <div className="flex min-h-11 items-center justify-between gap-3">
+    {feed ? null : <div className="flex min-h-11 items-center justify-between gap-3">
       <span className="text-sm font-medium text-foreground">{t('companion.reading.alwaysShowReviewActions')}</span>
       <AppSwitch aria-label={t('companion.reading.alwaysShowReviewActions')} checked={settings.alwaysShowReviewActions}
         onCheckedChange={alwaysShowReviewActions => setSaveError(!saveCompanionReadingDisplay({ alwaysShowReviewActions }))} />
-    </div>
+    </div>}
     {systemBarsSupported || browserPreview ? <div className="flex min-h-11 items-center justify-between gap-3">
       <span className="text-sm font-medium text-foreground">{t('companion.reading.hideSystemStatusBar')}</span>
       <AppSwitch disabled={!systemBarsSupported} className="disabled:cursor-default disabled:opacity-40"

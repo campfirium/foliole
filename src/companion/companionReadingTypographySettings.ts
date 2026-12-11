@@ -1,5 +1,6 @@
 import { DEFAULT_READING_VERTICAL_MARGIN, normalizeReadingMargins, type CompanionReadingMargins } from './companionReadingMargins';
 import { normalizeMonospaceFont, type CompanionMonospaceFont } from './companionReadingMonospace';
+import { companionReadingKey, readCompanionReadingItem } from './companionReadingScope';
 
 import {
   READING_PARAGRAPH_SPACING_MIN, READING_PARAGRAPH_SPACING_MAX, READING_PARAGRAPH_SPACING_STEP,
@@ -95,7 +96,7 @@ export function normalizeReadingTypographySettings(value: unknown): CompanionRea
 
 export function loadReadingTypographySettings(storage: Storage = window.localStorage): CompanionReadingTypographySettings {
   try {
-    return normalizeReadingTypographySettings(JSON.parse(storage.getItem(STORAGE_KEY) ?? 'null'));
+    return normalizeReadingTypographySettings(JSON.parse(readCompanionReadingItem(STORAGE_KEY, storage) ?? 'null'));
   } catch {
     return DEFAULT_READING_TYPOGRAPHY_SETTINGS;
   }
@@ -106,7 +107,7 @@ export function saveReadingTypographySettings(
   storage: Storage = window.localStorage
 ) {
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(normalizeReadingTypographySettings(settings)));
+    storage.setItem(companionReadingKey(STORAGE_KEY), JSON.stringify(normalizeReadingTypographySettings(settings)));
     return true;
   } catch {
     return false;

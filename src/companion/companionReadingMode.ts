@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
+import { companionReadingKey, readCompanionReadingItem, subscribeCompanionReadingScope } from './companionReadingScope';
+
 export type CompanionReadingMode = 'continuous' | 'paged';
 /** `sides`: left edge goes back, right goes forward. `top-bottom`: either side, upper third back. */
 export type CompanionPageTapLayout = 'sides' | 'top-bottom';
@@ -9,7 +11,7 @@ const listeners = new Set<() => void>();
 
 export function loadCompanionReadingMode(): CompanionReadingMode {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === 'continuous' ? 'continuous' : 'paged';
+    return readCompanionReadingItem(STORAGE_KEY) === 'continuous' ? 'continuous' : 'paged';
   } catch {
     return 'paged';
   }
@@ -17,7 +19,7 @@ export function loadCompanionReadingMode(): CompanionReadingMode {
 
 export function loadCompanionPageTapLayout(): CompanionPageTapLayout {
   try {
-    return window.localStorage.getItem(PAGE_TAP_STORAGE_KEY) === 'sides' ? 'sides' : 'top-bottom';
+    return readCompanionReadingItem(PAGE_TAP_STORAGE_KEY) === 'sides' ? 'sides' : 'top-bottom';
   } catch {
     return 'top-bottom';
   }
@@ -25,7 +27,7 @@ export function loadCompanionPageTapLayout(): CompanionPageTapLayout {
 
 function savePreference(key: string, value: string): boolean {
   try {
-    window.localStorage.setItem(key, value);
+    window.localStorage.setItem(companionReadingKey(key), value);
     listeners.forEach(listener => listener());
     return true;
   } catch {
@@ -39,7 +41,9 @@ export const saveCompanionPageTapLayout = (layout: CompanionPageTapLayout) => sa
 function subscribe(listener: () => void) {
   listeners.add(listener);
   window.addEventListener('storage', listener);
+  const leaveScope = subscribeCompanionReadingScope(listener);
   return () => {
+    leaveScope();
     listeners.delete(listener);
     window.removeEventListener('storage', listener);
   };

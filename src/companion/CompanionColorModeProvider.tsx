@@ -1,15 +1,13 @@
 import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
-import { getBaseColorMode, getDimImagesInDarkMode, setBaseColorMode, setDimImagesInDarkMode } from '../features/settings/model/appearanceReadingModeSettings';
+import { getDimImagesInDarkMode, setDimImagesInDarkMode } from '../features/settings/model/appearanceReadingModeSettings';
 import { resolveBaseColorMode, type BaseColorMode } from '../features/settings/model/baseColorMode';
 import { applyCompanionHostAppearance } from '../shared/platform/companion/runtime/companionAppearance';
 
+import { readCompanionColorMode, saveCompanionColorMode } from './companionReadingColorMode';
+import { useCompanionReadingScope } from './companionReadingScope';
 import { useCompanionPdfReadingMode } from './useCompanionPdfReadingMode';
 import { useCompanionReadingColors } from './useCompanionReadingColors';
-
-function readColorMode() {
-  try { return getBaseColorMode(); } catch { return 'system' as const; }
-}
 
 function useResolvedColorMode(mode: BaseColorMode) {
   const [resolved, setResolved] = useState(() => resolveBaseColorMode(mode));
@@ -63,7 +61,10 @@ interface CompanionColorModeValue extends ReturnType<typeof useCompanionPdfReadi
 const CompanionColorModeContext = createContext<CompanionColorModeValue | null>(null);
 
 export function CompanionColorModeProvider({ children }: { children: ReactNode }) {
-  const [mode, setMode] = useState(readColorMode);
+  // Read on every render: the library and the Feed reader each have their own choice.
+  useCompanionReadingScope();
+  const [, setModeRevision] = useState(0);
+  const mode = readCompanionColorMode();
   const [dimImages, setDimImages] = useState(getDimImagesInDarkMode);
   const [dimImagesSaveError, setDimImagesSaveError] = useState(false);
   useLayoutEffect(() => {
@@ -83,8 +84,8 @@ export function CompanionColorModeProvider({ children }: { children: ReactNode }
   const colors = useCompanionReadingColors(resolved);
   const updateMode = (next: BaseColorMode) => {
     try {
-      setBaseColorMode(next);
-      setMode(next);
+      saveCompanionColorMode(next);
+      setModeRevision(value => value + 1);
       setSaveError(false);
     } catch { setSaveError(true); }
   };

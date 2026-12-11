@@ -1,5 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 
+import { companionReadingKey, readCompanionReadingItem, subscribeCompanionReadingScope } from './companionReadingScope';
+
 export interface CompanionReadingDisplay {
   overlayToolbars: boolean;
   hideSystemStatusBar: boolean;
@@ -10,7 +12,7 @@ const listeners = new Set<() => void>();
 const defaults: CompanionReadingDisplay = { overlayToolbars: false, hideSystemStatusBar: false,
   alwaysShowReviewActions: false };
 function snapshot() {
-  try { return localStorage.getItem(KEY); } catch { return null; }
+  try { return readCompanionReadingItem(KEY); } catch { return null; }
 }
 function parse(value: string | null): CompanionReadingDisplay {
   try {
@@ -22,11 +24,12 @@ function parse(value: string | null): CompanionReadingDisplay {
 function subscribe(listener: () => void) {
   listeners.add(listener);
   window.addEventListener('storage', listener);
-  return () => { listeners.delete(listener); window.removeEventListener('storage', listener); };
+  const leaveScope = subscribeCompanionReadingScope(listener);
+  return () => { listeners.delete(listener); window.removeEventListener('storage', listener); leaveScope(); };
 }
 export function saveCompanionReadingDisplay(patch: Partial<CompanionReadingDisplay>) {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...parse(snapshot()), ...patch }));
+    localStorage.setItem(companionReadingKey(KEY), JSON.stringify({ ...parse(snapshot()), ...patch }));
     listeners.forEach(listener => listener());
     return true;
   } catch { return false; }

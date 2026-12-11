@@ -14,6 +14,7 @@ import {
 import { FeedTopicReader, useFeedTopicArticle, type CompanionFeedWorkspaceSync } from './CompanionFeedTopicReader';
 import { UnsavedFeedReader } from './CompanionFeedUnsavedReader';
 import type { CompanionReadingPageChrome } from './companionReadableArticleProps';
+import { useCompanionFeedReadingScope } from './companionReadingScope';
 import { useCompanionFeedItem, useCompanionFeedSources } from './useCompanionFeed';
 
 type ArticleProps = {
@@ -30,11 +31,13 @@ type ArticleProps = {
 
 export function CompanionFeedArticleView(props: ArticleProps) {
   const t = useTranslation();
+  const appearanceReady = useCompanionFeedReadingScope();
   const item = useCompanionFeedItem(props.itemId, props.revision);
   const { itemId, onChanged } = props;
   useEffect(() => {
     void setCompanionFeedItemsRead([itemId], true).then((changed) => { if (changed.length > 0) onChanged(); });
   }, [itemId, onChanged]);
+  if (!appearanceReady) return null;
   if (!item) {
     return <>{props.fallbackFrame(t(item === null ? 'companion.search.unavailable' : 'companion.search.loading'))}</>;
   }

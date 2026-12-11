@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { activateReadingFont } from './companionReadingFonts';
 import { readingMarginStyle } from './companionReadingMargins';
+import { useCompanionReadingScope } from './companionReadingScope';
 import {
   type CompanionReadingTypographySettings,
   loadReadingTypographySettings,
@@ -10,7 +11,11 @@ import {
 } from './companionReadingTypographySettings';
 
 export function useCompanionReadingTypographySettings() {
-  const [settings, setSettings] = useState(loadReadingTypographySettings);
+  const scope = useCompanionReadingScope();
+  const [loaded, setLoaded] = useState(() => ({ scope, settings: loadReadingTypographySettings() }));
+  // The reader that opens next can render before the previous one has handed its scope back.
+  if (loaded.scope !== scope) setLoaded({ scope, settings: loadReadingTypographySettings() });
+  const settings = loaded.settings;
   const [saveError, setSaveError] = useState(false);
   const [fontLoadError, setFontLoadError] = useState(false);
   const updateSettings = useCallback((nextSettings: CompanionReadingTypographySettings) => {
@@ -20,7 +25,7 @@ export function useCompanionReadingTypographySettings() {
       setSaveError(true);
       return false;
     }
-    setSettings(next);
+    setLoaded(previous => ({ ...previous, settings: next }));
     setSaveError(false);
     return true;
   }, [settings.fontFamily]);
