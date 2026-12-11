@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 
 import { closeFeedView, openFeedView } from '../../../app/components/feed/feedViewStore';
 import { APP_SETTINGS_STORAGE_KEYS } from '../../../shared/config/appSettings';
+import { DEFAULT_FEED_WORKSPACE_SURFACE_PALETTE } from '../model/feedWorkspaceSurfaceSettings';
 import { DEFAULT_WORKSPACE_SURFACE_PALETTE } from '../model/workspaceSurfaceSettings';
 
 import { AppearanceSettingsProvider, useAppearanceSettings } from './AppearanceSettingsProvider';
@@ -51,12 +52,13 @@ it('switches root workspace surface CSS variables when entering and leaving Feed
     DEFAULT_WORKSPACE_SURFACE_PALETTE[0]
   );
 
-  // Following main by default: opening Feed keeps main colors.
+  // Feed has its own mist-blue colors by default.
   act(() => openFeedView());
   await waitFor(() => {
     expect(screen.getByTestId('active-target')).toHaveTextContent('feed');
+    expect(screen.getByTestId('feed-enabled')).toHaveTextContent('true');
     expect(document.documentElement.style.getPropertyValue('--workspace-region-main-rail-bg')).toBe(
-      DEFAULT_WORKSPACE_SURFACE_PALETTE[0]
+      DEFAULT_FEED_WORKSPACE_SURFACE_PALETTE[0]
     );
   });
 

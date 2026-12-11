@@ -19,6 +19,19 @@ import {
 
 const FEED_REGION_IDS = Object.keys(DEFAULT_WORKSPACE_SURFACE_ASSIGNMENTS) as WorkspaceSurfaceRegionId[];
 
+/**
+ * Light Feed default: the main default palette with each column's OKLCH hue turned to its complement
+ * (warm greige to mist blue), lightness kept and chroma raised 15% so the blue still reads as blue.
+ * Dark mode has no separate Feed default and follows the main workspace until the user edits it.
+ */
+export const DEFAULT_FEED_WORKSPACE_SURFACE_PALETTE: WorkspaceSurfacePalette = [
+  '#c7ced5',
+  '#ebedf2',
+  '#f1f5f9',
+  '#ffffff',
+  '#fafbfc'
+];
+
 function getFeedStorageKeys(mode: WorkspaceSurfaceColorMode) {
   return mode === 'dark'
     ? {
@@ -31,6 +44,10 @@ function getFeedStorageKeys(mode: WorkspaceSurfaceColorMode) {
         palette: APP_SETTINGS_STORAGE_KEYS.feedWorkspaceSurfacePalette,
         toneShift: APP_SETTINGS_STORAGE_KEYS.feedWorkspaceSurfaceToneShift
       };
+}
+
+export function getDefaultFeedWorkspaceSurfacePalette(mode: WorkspaceSurfaceColorMode) {
+  return mode === 'dark' ? DEFAULT_DARK_WORKSPACE_SURFACE_PALETTE : DEFAULT_FEED_WORKSPACE_SURFACE_PALETTE;
 }
 
 function getDefaultPalette(mode: WorkspaceSurfaceColorMode) {
@@ -71,8 +88,9 @@ function normalizeAssignments(
   ) as WorkspaceSurfaceAssignments;
 }
 
+/** Feed has its own colors unless the user switched it to follow the main workspace. */
 export function getFeedWorkspaceSurfaceCustomEnabled(): boolean {
-  return getWhitelistedLocalStorageItem(APP_SETTINGS_STORAGE_KEYS.feedWorkspaceSurfaceCustomEnabled) === 'true';
+  return getWhitelistedLocalStorageItem(APP_SETTINGS_STORAGE_KEYS.feedWorkspaceSurfaceCustomEnabled) !== 'false';
 }
 
 export function setFeedWorkspaceSurfaceCustomEnabled(enabled: boolean): boolean {
@@ -91,7 +109,8 @@ export function getFeedWorkspaceSurfacePalette(
   mode: WorkspaceSurfaceColorMode = 'light',
   fallbackPalette?: WorkspaceSurfacePalette
 ): WorkspaceSurfacePalette {
-  const fallback = fallbackPalette ?? getDefaultPalette(mode);
+  // Light mode falls back to the mist-blue Feed default; dark mode to the main palette the caller passes.
+  const fallback = mode === 'light' ? DEFAULT_FEED_WORKSPACE_SURFACE_PALETTE : fallbackPalette ?? getDefaultPalette(mode);
   return normalizePalette(parseJson(getFeedStorageKeys(mode).palette), fallback);
 }
 
@@ -127,9 +146,17 @@ export function setFeedWorkspaceSurfaceAssignments(
   return normalized;
 }
 
-export function getFeedWorkspaceSurfaceToneShift(mode: WorkspaceSurfaceColorMode = 'light'): number {
+export function hasStoredFeedWorkspaceSurfaceToneShift(mode: WorkspaceSurfaceColorMode = 'light'): boolean {
+  return getWhitelistedLocalStorageItem(getFeedStorageKeys(mode).toneShift) !== null;
+}
+
+/** Until Feed intensity is adjusted on its own, it matches the main workspace intensity. */
+export function getFeedWorkspaceSurfaceToneShift(
+  mode: WorkspaceSurfaceColorMode = 'light',
+  fallbackToneShift: number = WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT
+): number {
   const raw = getWhitelistedLocalStorageItem(getFeedStorageKeys(mode).toneShift);
-  if (!raw) return WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT;
+  if (!raw) return clampWorkspaceSurfaceToneShift(fallbackToneShift);
   return clampWorkspaceSurfaceToneShift(Number(raw));
 }
 

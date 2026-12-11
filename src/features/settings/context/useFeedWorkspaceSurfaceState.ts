@@ -2,20 +2,20 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type Dispat
 
 import type { ResolvedBaseColorMode } from '../model/baseColorMode';
 import {
+  getDefaultFeedWorkspaceSurfacePalette,
   getFeedWorkspaceSurfaceAssignments,
   getFeedWorkspaceSurfaceCustomEnabled,
   getFeedWorkspaceSurfacePalette,
   getFeedWorkspaceSurfaceToneShift,
   hasStoredFeedWorkspaceSurfacePalette,
+  hasStoredFeedWorkspaceSurfaceToneShift,
   setFeedWorkspaceSurfaceAssignments,
   setFeedWorkspaceSurfaceCustomEnabled,
   setFeedWorkspaceSurfacePalette,
   setFeedWorkspaceSurfaceToneShift
 } from '../model/feedWorkspaceSurfaceSettings';
 import {
-  DEFAULT_DARK_WORKSPACE_SURFACE_PALETTE,
   DEFAULT_WORKSPACE_SURFACE_ASSIGNMENTS,
-  DEFAULT_WORKSPACE_SURFACE_PALETTE,
   type WorkspaceSurfaceAssignments,
   type WorkspaceSurfacePalette
 } from '../model/workspaceSurfaceSettings';
@@ -63,7 +63,11 @@ function seedFeedSurfaceFromMain(input: {
   if (hasStoredFeedWorkspaceSurfacePalette(input.mode)) {
     return { assignments: input.assignments, basePalette: input.basePalette, toneShift: input.toneShift };
   }
-  const seededPalette = setFeedWorkspaceSurfacePalette(input.mainBasePalette, input.mode);
+  // Seed what Feed currently shows: the light mist-blue default, or the main palette in dark mode.
+  const seededPalette = setFeedWorkspaceSurfacePalette(
+    input.mode === 'light' ? input.basePalette : input.mainBasePalette,
+    input.mode
+  );
   const seededAssignments = setFeedWorkspaceSurfaceAssignments(input.mainAssignments, seededPalette.length, input.mode);
   const seededTone = setFeedWorkspaceSurfaceToneShift(input.mainToneShift, input.mode);
   input.setBasePaletteState(seededPalette);
@@ -136,7 +140,7 @@ function useFeedWorkspaceSurfaceActions(input: FeedSurfaceActionsInput) {
   }, [enableCustom, ensureSeeded, mode, setToneShiftState]);
 
   const reset = useCallback(() => {
-    const defaultPalette = mode === 'dark' ? DEFAULT_DARK_WORKSPACE_SURFACE_PALETTE : DEFAULT_WORKSPACE_SURFACE_PALETTE;
+    const defaultPalette = getDefaultFeedWorkspaceSurfacePalette(mode);
     const savedPalette = setFeedWorkspaceSurfacePalette(defaultPalette, mode);
     setFeedWorkspaceSurfaceToneShift(WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT, mode);
     setBasePaletteState(savedPalette);
@@ -154,18 +158,26 @@ export function useFeedWorkspaceSurfaceState(input: {
   mode: ResolvedBaseColorMode;
 }) {
   const { mainAssignments, mainBasePalette, mainToneShift, mode } = input;
-  const [customEnabled, setCustomEnabledState] = useState(getFeedWorkspaceSurfaceCustomEnabled);
+  const [storedCustomEnabled, setCustomEnabledState] = useState(getFeedWorkspaceSurfaceCustomEnabled);
   const [basePalette, setBasePaletteState] = useState(() => getFeedWorkspaceSurfacePalette(mode, mainBasePalette));
   const [assignments, setAssignmentsState] = useState(() =>
     getFeedWorkspaceSurfaceAssignments(mode, mainAssignments, mainBasePalette)
   );
-  const [toneShift, setToneShiftState] = useState(() => getFeedWorkspaceSurfaceToneShift(mode));
+  const [toneShift, setToneShiftState] = useState(() => getFeedWorkspaceSurfaceToneShift(mode, mainToneShift));
 
   usePrePaintEffect(() => {
     setBasePaletteState(getFeedWorkspaceSurfacePalette(mode, mainBasePalette));
     setAssignmentsState(getFeedWorkspaceSurfaceAssignments(mode, mainAssignments, mainBasePalette));
-    setToneShiftState(getFeedWorkspaceSurfaceToneShift(mode));
+    setToneShiftState(getFeedWorkspaceSurfaceToneShift(mode, mainToneShift));
   }, [mode]);
+
+  // An unadjusted Feed intensity keeps matching the main workspace.
+  usePrePaintEffect(() => {
+    if (!hasStoredFeedWorkspaceSurfaceToneShift(mode)) setToneShiftState(mainToneShift);
+  }, [mainToneShift, mode]);
+
+  // Dark mode has no separate Feed default: it follows the main workspace until Feed is edited there.
+  const customEnabled = storedCustomEnabled && (mode === 'light' || hasStoredFeedWorkspaceSurfacePalette(mode));
 
   const actions = useFeedWorkspaceSurfaceActions({
     assignments, basePalette, mainAssignments, mainBasePalette, mainToneShift, mode,
