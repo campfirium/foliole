@@ -1,3 +1,4 @@
+import { Info } from 'lucide-react';
 import { useState } from 'react';
 
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
@@ -21,13 +22,15 @@ function FeedOpmlRow({ checked, onToggle, row }: { checked: boolean; onToggle: (
   return (
     <div className={`grid h-10 w-full items-center gap-3 border-b border-foreground/[0.06] px-2 text-ui-md hover:bg-foreground/[0.03] ${COLUMNS}`} data-feed-opml-row={feedUrl}>
       <FeedCheckbox ariaLabel={t('desktop.feed.manage.selectRow', { title })} checked={checked} disabled={row.existing} onChange={onToggle} />
-      <button className="flex h-full min-w-0 items-center gap-2.5 text-left" disabled={row.existing} onClick={onToggle} title={feedUrl} type="button">
+      <button className="flex h-full min-w-0 items-center gap-2.5 text-left" disabled={row.existing} onClick={onToggle} type="button">
         <span className="flex size-5 shrink-0 items-center justify-center rounded bg-foreground/[0.06]">
           <FeedSourceAvatar feedUrl={feedUrl} iconData={null} title={title} />
         </span>
-        <span className={`max-w-[60%] shrink-0 truncate ${row.existing ? 'text-foreground/50' : ''}`}>{title}</span>
-        <span className="min-w-0 flex-1 truncate text-ui-sm text-foreground/45">{feedUrl}</span>
-        {row.existing ? <span className="shrink-0 text-ui-sm text-foreground/50">{t('desktop.feed.opml.alreadySubscribed')}</span> : null}
+        <span className={`min-w-0 truncate ${row.existing ? 'text-foreground/50' : ''}`}>{title}</span>
+        <span aria-label={feedUrl} className="shrink-0 text-foreground/30 hover:text-foreground/70" role="img" title={feedUrl}>
+          <Info aria-hidden="true" size={14} strokeWidth={1.8} />
+        </span>
+        {row.existing ? <span className="ml-auto shrink-0 text-ui-sm text-foreground/50">{t('desktop.feed.opml.alreadySubscribed')}</span> : null}
       </button>
     </div>
   );

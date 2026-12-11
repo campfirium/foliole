@@ -1,6 +1,9 @@
 import { Check, Minus } from 'lucide-react';
 
-/** Minimalist rounded checkbox used across the Feed management table in place of the browser's default square. */
+/**
+ * Minimalist rounded checkbox used across the Feed management table in place of the browser's default square.
+ * Checked stays light (a tick on a faint tint) so a fully selected list does not read as a column of dark blocks.
+ */
 export function FeedCheckbox({ ariaLabel, checked, className = '', dataFeedSelect, dataTestId, disabled, indeterminate = false, onChange }: {
   ariaLabel: string;
   checked: boolean;
@@ -29,7 +32,7 @@ export function FeedCheckbox({ ariaLabel, checked, className = '', dataFeedSelec
         aria-hidden="true"
         className={`flex size-[15px] items-center justify-center rounded-[4.5px] border-[1.5px] transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-foreground/30 ${
           filled
-            ? 'border-foreground/75 bg-foreground/80 text-canvas'
+            ? 'border-foreground/30 bg-foreground/[0.05] text-foreground/70'
             : 'border-foreground/25 bg-transparent hover:border-foreground/50'
         }`}
       >
