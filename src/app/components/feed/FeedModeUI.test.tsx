@@ -116,6 +116,7 @@ it('puts article actions in the toolbar and offers a single read toggle', async 
   const fullItem: FeedItemWithLibraryMatch = {
     ...makeItem({ author: 'Simon Willison', siteName: 'Simon Willison', wordCount: 1000 }),
     content: 'Body text.',
+    contentKind: 'summary',
     fetchedHere: true,
     readwiseNodeId: null,
     scrollRatio: null,
@@ -149,6 +150,9 @@ it('puts article actions in the toolbar and offers a single read toggle', async 
     expect(onToggleRead).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole('button', { name: 'Fetch full text' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Open original' })).toBeInTheDocument();
+
+    rerender(reader({ ...fullItem, contentKind: 'full' }));
+    expect(screen.queryByRole('button', { name: 'Fetch full text' })).toBeNull();
 
     rerender(reader({ ...fullItem, url: null }));
     expect(screen.queryByRole('button', { name: 'Open original' })).toBeNull();

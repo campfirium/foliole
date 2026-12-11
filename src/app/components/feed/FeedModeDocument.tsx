@@ -54,7 +54,8 @@ function useFeedReadingHistory(currentId: string, onSelect: (itemId: string) => 
   return { canGoBack: state.index > 0, canGoForward: state.index < state.ids.length - 1, go };
 }
 
-function FeedSourceActions({ fetching, item, onFetchFullText, onOpenOriginal }: {
+function FeedSourceActions({ canFetch, fetching, item, onFetchFullText, onOpenOriginal }: {
+  canFetch: boolean;
   fetching: boolean;
   item: FeedItemWithLibraryMatch;
   onFetchFullText: () => void;
@@ -66,7 +67,7 @@ function FeedSourceActions({ fetching, item, onFetchFullText, onOpenOriginal }: 
   const openLabel = t('desktop.feed.openOriginal');
   return (
     <>
-      {item.fetchedHere ? (
+      {canFetch ? (
         <AppIconButton
           className={ICON_BUTTON_CLASS_NAME}
           data-testid="feed-fetch-full-text"
@@ -90,7 +91,7 @@ function FeedSourceActions({ fetching, item, onFetchFullText, onOpenOriginal }: 
   );
 }
 
-function FeedDocumentHeader(props: FeedModeDocumentProps & { fullText: FullTextFetch }) {
+function FeedDocumentHeader(props: FeedModeDocumentProps & { fullText: FullTextFetch; showsFeedText: boolean }) {
   const { t } = useLocalization();
   const { item } = props;
   const history = useFeedReadingHistory(item.id, props.onSelect);
@@ -139,6 +140,8 @@ function FeedDocumentHeader(props: FeedModeDocumentProps & { fullText: FullTextF
               onClick={props.onSave}
             />
             <FeedSourceActions
+              // A post read from its library Topic would not change, and a full one has nothing left to fetch.
+              canFetch={props.showsFeedText && item.fetchedHere && item.contentKind === 'summary'}
               fetching={busyIds.has(item.id)}
               item={item}
               onFetchFullText={() => void fetchFullText(item)}
@@ -223,7 +226,7 @@ export function FeedModeDocument(props: FeedModeDocumentProps) {
       data-testid="feed-article-reader"
       style={feedReadingPaddingStyle(readingPadding)}
     >
-      <FeedDocumentHeader {...props} fullText={fullText} />
+      <FeedDocumentHeader {...props} fullText={fullText} showsFeedText={topic.kind === 'feed'} />
       <div className="relative min-h-0 flex-1">
         {props.showDocumentOutline !== false && topic.kind !== 'loading' ? (
           <DocumentOutlineLayer
