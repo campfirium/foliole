@@ -89,6 +89,7 @@ export function makeFeedModeValue(overrides: Partial<FeedModeValue['model']> = {
     openSettings: vi.fn(),
     readerRef: { current: null },
     searchOpen: false,
-    setSearchOpen: vi.fn()
+    setSearchOpen: vi.fn(),
+    shortcutsOpen: false
   };
 }
