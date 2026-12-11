@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { FeedSubscription } from '../../../../lib/core/feed/feedSubscriptions';
 
-import { feedGapDays, formatFeedInterval, formatFeedLastPost, formatFeedShortInterval, initialOpmlSelection, planOpmlImport, formatFeedShortAddress } from './feedManagementModel';
+import { feedGapDays, formatFeedInterval, formatFeedLastPost, formatFeedShortInterval, initialOpmlSelection, planOpmlImport, formatFeedHost } from './feedManagementModel';
 import { groupFeedSubscriptions } from './FeedSubscriptionColumn';
 
 function subscription(id: string, groupName: string | null): FeedSubscription {
@@ -58,13 +58,10 @@ describe('feed subscription management model', () => {
   });
 });
 
-it('shortens a feed address to its main domain and marks a hidden path', () => {
+it('reduces a feed address to its host, keeping meaningful subdomains', () => {
   expect([
     'https://www.solidot.org/index.rss',
     'https://feed.iplaysoft.com/',
-    'http://feeds2.feedburner.com/programthink',
-    'https://blog.example.com.cn/atom.xml',
-    'https://someone.github.io/feed.xml',
-    'http://127.0.0.1:8080/feed'
-  ].map(formatFeedShortAddress)).toEqual(['solidot.org/…', 'iplaysoft.com', 'feedburner.com/…', 'example.com.cn/…', 'someone.github.io/…', '127.0.0.1/…']);
+    'https://blog.example.com/atom.xml?lang=en'
+  ].map(formatFeedHost)).toEqual(['solidot.org', 'feed.iplaysoft.com', 'blog.example.com']);
 });
