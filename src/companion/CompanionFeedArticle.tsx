@@ -22,6 +22,8 @@ type ArticleProps = {
   itemId: string;
   onChanged(): void;
   onExit(): void;
+  /** Absent for the first post of the list the reader came from. */
+  onPrevious: (() => void) | null;
   /** Absent for the last post of the list the reader came from. */
   onNext: (() => void) | null;
   onOpenTopic(nodeId: string): void;
@@ -58,7 +60,7 @@ function FeedArticle(props: ArticleProps & { item: FeedItem }) {
     render: (controls) => <CompanionFeedReaderTopBar controls={controls} item={item} onExit={props.onExit} onToggleRead={toggleRead} />
   };
   const renderBar = (notice: string | null) => <CompanionFeedReaderBar item={item} saving={saving} status={notice ?? message}
-    onNext={props.onNext} onExit={props.onExit} onSave={save} onOpenInLibrary={() => props.onOpenTopic(item.topicNodeId)} />;
+    onPrevious={props.onPrevious} onNext={props.onNext} onExit={props.onExit} onSave={save} onOpenInLibrary={() => props.onOpenTopic(item.topicNodeId)} />;
   if (topic && workspaceSync) {
     return <FeedTopicReader key={topic.nodeId} article={topic} footer={renderBar(null)} pageChrome={pageChrome}
       onExit={props.onExit} workspaceSync={workspaceSync} />;

@@ -24,9 +24,9 @@ type FeedPage =
   | { itemId: string; kind: 'article'; order: string[]; scope: CompanionFeedScope };
 
 /** The post after `itemId` in the order frozen when reading began. */
-function nextFeedItemId(order: string[], itemId: string) {
+function adjacentFeedItemId(order: string[], itemId: string, step: 1 | -1) {
   const index = order.indexOf(itemId);
-  return index < 0 ? null : order[index + 1] ?? null;
+  return index < 0 ? null : order[index + step] ?? null;
 }
 
 /** The directory root's Feed row (subscriptions tree) and the Feed page it opens over the directory. */
@@ -71,12 +71,14 @@ export function CompanionFeedTabContent(props: {
     setReading({ itemId, order });
   };
   if (reading) {
-    const nextId = nextFeedItemId(reading.order, reading.itemId);
+    const nextId = adjacentFeedItemId(reading.order, reading.itemId, 1);
+    const previousId = adjacentFeedItemId(reading.order, reading.itemId, -1);
     return <>{topBar}<CompanionFeedArticleView
       fallbackFrame={(message) => <CompanionFeedPageFrame onBack={exitArticle} title={null}>
         <p role="status" className="py-6 text-companion-text-secondary">{message}</p>
       </CompanionFeedPageFrame>}
       itemId={reading.itemId} onChanged={changed} onExit={exitArticle}
+      onPrevious={previousId ? () => read(previousId, reading.order) : null}
       onNext={nextId ? () => read(nextId, reading.order) : null}
       onOpenTopic={(nodeId) => { setReading(null); props.onOpenTopic(nodeId); }}
       revision={revision} workspaceSync={props.workspaceSync} /></>;
@@ -127,12 +129,14 @@ function CompanionFeedContent(props: {
     setPage({ itemId, kind: 'article', order, scope });
   };
   if (page.kind === 'article') {
-    const nextId = nextFeedItemId(page.order, page.itemId);
+    const nextId = adjacentFeedItemId(page.order, page.itemId, 1);
+    const previousId = adjacentFeedItemId(page.order, page.itemId, -1);
     return <CompanionFeedArticleView
       fallbackFrame={(message) => <CompanionFeedPageFrame onBack={back} title={null}>
         <p role="status" className="py-6 text-companion-text-secondary">{message}</p>
       </CompanionFeedPageFrame>}
       itemId={page.itemId} onChanged={changed} onExit={back}
+      onPrevious={previousId ? () => read(previousId, page.order, page.scope) : null}
       onNext={nextId ? () => read(nextId, page.order, page.scope) : null}
       onOpenTopic={props.onOpenTopic} revision={revision} workspaceSync={props.workspaceSync} />;
   }

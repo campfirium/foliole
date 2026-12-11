@@ -107,11 +107,11 @@ it('walks the list order frozen when reading began and ends with a way back', as
   await screen.findByText('Body of post-1');
 
   feed.items.mockResolvedValue([]);
-  fireEvent.click(screen.getByRole('button', { name: 'desktop.feed.reader.next' }));
+  fireEvent.click(screen.getAllByRole('button', { name: 'desktop.feed.reader.next' })[0]!);
   expect(await screen.findByText('Body of post-2')).toBeInTheDocument();
   expect(feed.setState).toHaveBeenCalledWith(['post-2'], true);
 
-  fireEvent.click(screen.getByRole('button', { name: 'desktop.feed.reader.backToList' }));
+  fireEvent.click(screen.getAllByRole('button', { name: 'desktop.feed.reader.backToList' })[0]!);
   await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'unread', keepIds: ['post-2'], query: '', sourceId: 'source-1' }));
 });
 

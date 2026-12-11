@@ -1,4 +1,4 @@
-import { Bookmark, ChevronLeft, MoreHorizontal } from 'lucide-react';
+import { Bookmark, ChevronDown, ChevronLeft, ChevronUp, type LucideIcon, MoreHorizontal } from 'lucide-react';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 
 import type { FeedItem } from '../../lib/core/feed/feedStore';
@@ -9,7 +9,6 @@ import { CompanionBottomBar } from './CompanionBottomBar';
 import { CompanionMenuRow, CompanionMenuSheet } from './CompanionMenuSheet';
 import type { CompanionPageChromeControls } from './companionReadableArticleProps';
 import { useCompanionReadingDisplay } from './companionReadingDisplay';
-import { CompanionReviewTouchButton } from './CompanionReviewTouchButton';
 import { CompanionTopActionButton } from './CompanionTopActionButton';
 
 /** Where the reader is in one post, held above the reader so saving the post does not move the page. */
@@ -107,10 +106,12 @@ export function CompanionFeedReaderTopBar(props: {
   </div>;
 }
 
+/** Icons only: next sits at both ends, in reach of either thumb; previous and save share the middle. */
 export function CompanionFeedReaderBar(props: {
   item: FeedItem;
   saving: boolean;
   status: string | null;
+  onPrevious: (() => void) | null;
   onNext: (() => void) | null;
   onExit(): void;
   onOpenInLibrary(): void;
@@ -118,15 +119,35 @@ export function CompanionFeedReaderBar(props: {
 }) {
   const t = useTranslation();
   const saved = props.item.libraryState === 'saved';
+  const next = {
+    icon: ChevronDown, label: t(props.onNext ? 'desktop.feed.reader.next' : 'desktop.feed.reader.backToList'),
+    onClick: props.onNext ?? props.onExit
+  };
   return <CompanionBottomBar className="companion-review-footer" testId="companion-feed-actions">
-    <CompanionReviewTouchButton disabled={props.saving} ariaLabel={saved ? t('desktop.feed.openInLibrary') : undefined}
-      label={t(saved ? 'desktop.feed.reader.saved' : props.item.libraryState === 'trash' ? 'desktop.feed.restore' : 'desktop.feed.reader.save')}
-      icon={<Bookmark aria-hidden="true" className={`size-4 ${saved ? 'fill-current text-companion-accent' : ''}`} />}
-      onClick={saved ? props.onOpenInLibrary : props.onSave} />
-    <CompanionReviewTouchButton disabled={false} label={t(props.onNext ? 'desktop.feed.reader.next' : 'desktop.feed.reader.backToList')}
-      onClick={props.onNext ?? props.onExit} />
+    <FeedBarButton wide {...next} />
+    <FeedBarButton icon={ChevronUp} label={t('desktop.feed.reader.previous')} disabled={!props.onPrevious}
+      onClick={() => props.onPrevious?.()} />
+    <FeedBarButton icon={Bookmark} disabled={props.saving} onClick={saved ? props.onOpenInLibrary : props.onSave}
+      iconClassName={saved ? 'fill-current text-companion-accent' : ''}
+      label={t(saved ? 'desktop.feed.openInLibrary' : props.item.libraryState === 'trash' ? 'desktop.feed.restore' : 'desktop.feed.reader.save')} />
+    <FeedBarButton wide {...next} />
     {props.status ? <div role="status" className="absolute inset-x-0 bottom-full border-b border-companion-divider bg-companion-base px-4 py-2 text-[13px] text-companion-text-secondary">
       {props.status}
     </div> : null}
   </CompanionBottomBar>;
+}
+
+function FeedBarButton(props: {
+  disabled?: boolean;
+  icon: LucideIcon;
+  iconClassName?: string;
+  label: string;
+  onClick(): void;
+  wide?: boolean;
+}) {
+  const Icon = props.icon;
+  return <button type="button" aria-label={props.label} disabled={props.disabled} onClick={props.onClick}
+    className={`flex h-12 min-w-0 items-center justify-center rounded-lg text-foreground active:bg-foreground/5 disabled:text-companion-text-tertiary ${props.wide ? 'flex-[3]' : 'flex-[2]'}`}>
+    <Icon aria-hidden="true" className={`size-5 ${props.iconClassName ?? ''}`} />
+  </button>;
 }
