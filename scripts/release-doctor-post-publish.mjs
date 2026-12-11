@@ -152,6 +152,11 @@ function isCurrentDownload(directory, platform, version) {
     entry.url === `https://github.com/campfirium/foliole/releases/download/v${version}/${entry.asset}`;
 }
 
+function isStoreReviewPending(directory, platform) {
+  if (platform?.deliveryChannel !== 'testflight') return false;
+  return ['in-review', 'verifying', 'update-in-review'].includes(directory?.storeChannels?.[platform.id]?.status);
+}
+
 export async function checkOnlineDownloadDirectory(version, identity, fetcher = fetchJson) {
   try {
     const directory = await fetcher(DOWNLOADS_URL);
@@ -160,15 +165,20 @@ export async function checkOnlineDownloadDirectory(version, identity, fetcher = 
     const expected = downloadDirectoryKeys(identity.registry);
     const exactPlatforms = JSON.stringify(platformIds) === JSON.stringify(expected.installers) &&
       expected.stores.every((id) => storeIds.includes(id));
-    const stale = identity.intent.selectedPlatforms.filter((id) => !isCurrentDownload(
+    const notCurrent = identity.intent.selectedPlatforms.filter((id) => !isCurrentDownload(
       directory, identity.registry.platforms.find((platform) => platform.id === id), version
     ));
+    // A Release published after the review window keeps a store build in review; the store sync links it once approved.
+    const inReview = notCurrent.filter((id) => isStoreReviewPending(directory,
+      identity.registry.platforms.find((platform) => platform.id === id)));
+    const stale = notCurrent.filter((id) => !inReview.includes(id));
     return [
       createCheck(exactPlatforms ? 'PASS' : 'FAIL', 'Pages download platforms',
         `online platform keys are ${platformIds.join(',') || '<missing>'}; store channels are ${storeIds.join(',') || '<missing>'}.`),
-      createCheck(stale.length === 0 ? 'PASS' : 'FAIL', 'Pages selected downloads', stale.length === 0
-        ? `selected platforms point to exact v${version} downloads.`
-        : `selected platforms do not point to exact v${version} downloads: ${stale.join(',')}.`)
+      createCheck(stale.length ? 'FAIL' : (inReview.length ? 'WARN' : 'PASS'), 'Pages selected downloads', stale.length
+        ? `selected platforms do not point to exact v${version} downloads: ${stale.join(',')}.`
+        : (inReview.length ? `still in store review: ${inReview.join(',')}; other selected platforms point to exact v${version} downloads.`
+          : `selected platforms point to exact v${version} downloads.`))
     ];
   } catch (error) {
     return [createCheck('UNKNOWN', 'Pages download directory', `online downloads unavailable: ${error.message}`)];

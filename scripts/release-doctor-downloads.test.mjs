@@ -49,7 +49,7 @@ describe('post-public download directory', () => {
 
   it.each([
     ['version', '0.8.0'],
-    ['status', 'update-in-review'],
+    ['status', 'rejected'],
     ['build', ''],
     ['url', 'https://testflight.apple.com/join/other']
   ])('fails when the iPhone channel %s does not match the release', async (field, value) => {
@@ -67,6 +67,14 @@ describe('post-public download directory', () => {
   it('fails when an installer points to another release', async () => {
     const directory = publishedDirectory();
     directory.platforms.macos.version = '0.8.0';
+    expect(await statuses(directory)).toEqual(['PASS', 'FAIL']);
+  });
+
+  it.each(['in-review', 'update-in-review'])('warns instead of failing while the iPhone build is still %s after publication', async status => {
+    const directory = publishedDirectory();
+    directory.storeChannels.ios = { version: VERSION, build: 'build-id', status };
+    expect(await statuses(directory)).toEqual(['PASS', 'WARN']);
+    directory.platforms.windows.version = '0.8.0';
     expect(await statuses(directory)).toEqual(['PASS', 'FAIL']);
   });
 });
