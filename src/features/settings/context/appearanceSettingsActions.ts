@@ -151,6 +151,10 @@ function createWorkspaceSurfaceActions(state: AppearanceState) {
       state.setWorkspaceSurfaceToneShiftState(WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT);
     },
     setWorkspaceSurfaceToneShift: (value: number) => {
+      // Save the active light palette before a non-zero shift so reading it back does not pin the legacy default.
+      if (state.resolvedBaseColorModeState === 'light' && value !== WORKSPACE_SURFACE_TONE_SHIFT_DEFAULT) {
+        setWorkspaceSurfacePalette(state.workspaceSurfacePaletteState, state.resolvedBaseColorModeState);
+      }
       const clamped = setWorkspaceSurfaceToneShift(value, state.resolvedBaseColorModeState);
       state.setWorkspaceSurfaceToneShiftState(clamped);
     }

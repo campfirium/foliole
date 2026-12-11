@@ -23,7 +23,7 @@ afterEach(() => {
   closeFeedView();
 });
 
-it('disables Feed while linked, switches to Feed 2-row grid on unlink, previews Feed, and returns to Main on relink', async () => {
+it('starts unlinked in light mode, disables Feed while linked, switches to Feed 2-row grid on unlink, previews Feed, and returns to Main on relink', async () => {
   renderWithMouseGestureProvider(
     <>
       <FeedOpenProbe />
@@ -35,8 +35,15 @@ it('disables Feed while linked, switches to Feed 2-row grid on unlink, previews 
   const mainTab = screen.getByRole('radio', { name: 'Main' });
   const feedTab = screen.getByRole('radio', { name: 'Feed' });
   expect(mainTab).toHaveAttribute('aria-checked', 'true');
-  expect(feedTab).toBeDisabled();
+  expect(feedTab).not.toBeDisabled();
   expect(screen.getByRole('button', { name: 'Bottom document' })).toBeInTheDocument();
+
+  // Linking Feed to Main disables the Feed tab until unlinked again.
+  fireEvent.click(screen.getByRole('button', { name: 'Link Feed to Main' }));
+  await waitFor(() => {
+    expect(feedTab).toBeDisabled();
+    expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.feedWorkspaceSurfaceCustomEnabled)).toBe('false');
+  });
 
   // Clicking the middle link icon unlinks Feed and activates the 2-row Feed preview grid.
   fireEvent.click(screen.getByRole('button', { name: 'Unlink Feed to customize separately' }));

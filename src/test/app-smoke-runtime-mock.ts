@@ -77,6 +77,7 @@ export function createSmokeRuntimeInvoke() {
     if (command === 'move_nodes') return workspaceMoveReceipt(payload as unknown as NativeMoveNodesArgs);
     if (command === 'inspect_foliole_published_delete') return { status: 'allowed' };
     if (command === 'load_node_backlinks') return [];
+    if (command === 'list_feed_subscriptions' || command === 'list_feed_remote_sources') return [];
     if (command === 'count_unread_feed_items') return {};
     if (command === 'load_readwise_books_inventory') return { books: [] };
     if (command === 'load_article_targets') return { selected: null, available: [] };

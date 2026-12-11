@@ -220,7 +220,7 @@ it('routes image clipboard and export actions through the unified runtime entry'
     })
   ).resolves.toEqual({ path: '/tmp/cover.png', status: 'saved' });
 
-  expect(copyAttachmentImageToClipboard).toHaveBeenCalledWith(ATTACHMENT_STORAGE_KEY);
+  expect(copyAttachmentImageToClipboard).toHaveBeenCalledWith(ATTACHMENT_STORAGE_KEY, undefined);
   expect(exportAttachmentImage).toHaveBeenCalledWith(ATTACHMENT_STORAGE_KEY, null, undefined);
 });
 
