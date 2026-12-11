@@ -15,6 +15,8 @@ import { closeFeedView } from './feedViewStore';
 
 // The same header row and icon buttons as the library's folder and topic columns; only the actions differ.
 const HEADER_CLASS_NAME = 'relative min-h-[var(--workspace-top-toolbar-height)] justify-between gap-2 overflow-hidden px-3';
+// The tree's last button ends where the unread counts under it end, not at the toolbar's usual edge.
+const TREE_HEADER_CLASS_NAME = `${HEADER_CLASS_NAME} pr-[21px]`;
 const ICON_BUTTON_CLASS_NAME = 'size-8 text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground';
 
 export function FeedTreeHeader({
@@ -30,7 +32,7 @@ export function FeedTreeHeader({
 }) {
   const { t } = useLocalization();
   return (
-    <AppToolbar as="header" className={HEADER_CLASS_NAME}>
+    <AppToolbar as="header" className={TREE_HEADER_CLASS_NAME}>
       <button
         aria-label={t('desktop.linkPanels.back')}
         className="inline-flex h-8 min-w-0 items-center gap-1 rounded-md px-1.5 font-medium text-foreground/90 [font-size:var(--navigation-title-font-size)] [line-height:var(--navigation-title-line-height)] transition-colors hover:bg-foreground/[0.04] hover:text-foreground"
