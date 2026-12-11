@@ -5,6 +5,7 @@ import { APP_SETTINGS_STORAGE_KEYS } from '../../../shared/config/appSettings';
 import { buildWorkspaceSurfaceAutoColumnPalette } from '../model/workspaceSurfaceAutoPalette';
 import { parseWorkspaceSurfaceColor } from '../model/workspaceSurfaceColor';
 import { DEFAULT_WORKSPACE_SURFACE_PALETTE } from '../model/workspaceSurfaceSettings';
+import { applyWorkspaceSurfaceToneShift } from '../model/workspaceSurfaceToneAdjust';
 
 import { SettingsPanel } from './SettingsPanel';
 import { createProps, renderWithMouseGestureProvider } from './SettingsPanel.testUtils';
@@ -127,8 +128,10 @@ it('adjusts workspace surface tone shift losslessly and resets it to zero when s
 
   fireEvent.change(slider, { target: { value: '65' } });
   await waitFor(() => {
-    expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.workspaceSurfaceToneShift)).toBe('65');
-    expect(document.documentElement.style.getPropertyValue('--workspace-region-main-rail-bg')).toBe('#e7e4e0');
+    expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.workspaceSurfaceToneShift)).toBe('-65');
+    expect(document.documentElement.style.getPropertyValue('--workspace-region-main-rail-bg')).toBe(
+      applyWorkspaceSurfaceToneShift(DEFAULT_WORKSPACE_SURFACE_PALETTE, -65, 'light')[0]
+    );
   });
 
   fireEvent.doubleClick(slider);
@@ -142,6 +145,7 @@ it('adjusts workspace surface tone shift losslessly and resets it to zero when s
   fireEvent.change(slider, { target: { value: '-25' } });
   await waitFor(() => {
     expect(slider.value).toBe('-25');
+    expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.workspaceSurfaceToneShift)).toBe('25');
   });
 
   fireEvent.click(screen.getByRole('button', { name: 'Random palette 1' }));
