@@ -49,7 +49,7 @@ function FeedOpmlConfirmBar({ fileName, onCancel, onImport, selectedCount, total
 }) {
   const { t } = useLocalization();
   return (
-    <div className="sticky top-0 z-10 bg-canvas pb-2">
+    <div className="sticky top-0 z-local-raised bg-canvas pb-2">
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-foreground/[0.1] bg-foreground/[0.025] px-3 py-1.5 text-ui-sm">
         <span className="min-w-0 flex-1 truncate font-medium">{t('desktop.feed.opml.previewTitle', { count: total, name: fileName })}</span>
         <div className="flex items-center gap-1.5">
