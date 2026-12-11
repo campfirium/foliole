@@ -131,6 +131,23 @@ it('does not use a derived highlight topic as a highlight browsing scope', () =>
   expect(screen.queryByRole('button', { name: 'Beta' })).not.toBeInTheDocument();
 });
 
+it('shows scheduling for excerpt topics but not for special topics', () => {
+  const excerpt = createNode({
+    anchorLink: { id: 'hl-1', kind: 'highlight', locator: { from: 6, originalText: 'Beta', to: 10 } },
+    id: 'highlight-1',
+    parentNodeId: 'topic-1'
+  });
+  const special: Node = { ...createNode({ id: 'special-1' }), specialKind: 'virtual' };
+  const resolve = (node: Node) => resolveWorkspaceRightPanelContext({
+    activeNodeId: node.id,
+    hasExternalDocument: false,
+    nodesById: { [node.id]: node }
+  });
+
+  expect(isWorkspaceRightPanelAvailable('dev', resolve(excerpt))).toBe(true);
+  expect(isWorkspaceRightPanelAvailable('dev', resolve(special))).toBe(false);
+});
+
 it('keeps only external-document safe panels available for external documents', () => {
   const context = resolveWorkspaceRightPanelContext({
     activeNodeId: 'topic-1',
