@@ -115,6 +115,7 @@ export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () =>
   return (
     <div className="app-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto" data-testid="feed-management">
       <FeedOpmlSection
+        onViewIssues={() => { setQuery(''); setOnlyFailing(true); }}
         query={query}
         renderToolbar={(opml) => (
           <FeedManagementHeader

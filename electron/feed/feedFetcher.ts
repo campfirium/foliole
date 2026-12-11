@@ -1,5 +1,6 @@
 import type { DatabaseMigrationTarget } from '../../lib/core/database/migrationTypes.js';
 import { isPrivateNetworkFeedUrl } from '../../lib/core/feed/cloudFetchingRules.js';
+import { classifyFeedFailure } from '../../lib/core/feed/feedFailure.js';
 import { detectFeedGap, earliestFeedItemDate, hasKnownFeedItem, recordFeedGap } from '../../lib/core/feed/feedGaps.js';
 import { isFeedSubscriptionBackingOff } from '../../lib/core/feed/feedSchedule.js';
 import { ensureFeedSidecar } from '../../lib/core/feed/feedSidecarSchema.js';
@@ -7,17 +8,20 @@ import {
   FEED_FETCH_ITEM_LIMIT,
   findFeedSubscriptionByUrl,
   getFeedSubscription,
+  hasSeenFeedItems,
   ingestFeedItems,
   insertFeedSubscription,
   listFeedSubscriptions,
+  moveFeedSubscription,
   readFeedAllowPrivateNetwork,
   recordFeedFetchOutcome,
   type FeedSubscription
 } from '../../lib/core/feed/feedStore.js';
 import type { FeedResponseInput, FeedResponseResult } from '../../lib/core/feed/processFeedResponse.js';
 
+import { describeHttpStatus, FeedStatusError, FeedSubscriptionError, findMovedFeed, loadFeed, sniffFeed, type FeedOkResponse } from './feedDiscovery.js';
 import { createFeedBackfillBudget, pageBackForGap, type FeedBackfillBudget } from './feedGapBackfill.js';
-import { FeedHttpError, requestFeed, type FeedFetch, type FeedHttpResult } from './feedHttp.js';
+import { FeedHttpError, requestFeed, type FeedFetch } from './feedHttp.js';
 import { refreshFeedIcon } from './feedIconFetch.js';
 
 export const FEED_REFRESH_INTERVAL_MS = 30 * 60 * 1000;
@@ -44,7 +48,7 @@ export interface FeedRefreshResult {
   sourceId: string;
 }
 
-export class FeedSubscriptionError extends Error {}
+export { FeedSubscriptionError };
 
 function iso(at: number) {
   return new Date(at).toISOString();
@@ -62,50 +66,31 @@ function normalizeInputUrl(value: string) {
   return /^[a-z][a-z0-9+.-]*:/i.test(trimmed) ? trimmed : `https://${trimmed}`;
 }
 
-function describeHttpFailure(result: Extract<FeedHttpResult, { kind: 'http-error' }>) {
-  return `Feed server answered HTTP ${result.status}.`;
-}
-
-async function loadFeed(deps: FeedFetcherDeps, url: string, allowPrivateNetwork: boolean) {
-  const response = await requestFeed(deps.fetch, { allowPrivateNetwork, url });
-  if (response.kind !== 'ok') {
-    throw new FeedSubscriptionError(response.kind === 'http-error' ? describeHttpFailure(response) : 'Feed returned no content.');
-  }
-  const parsed = await deps.process({ bytes: response.bytes, contentType: response.contentType, url: response.finalUrl });
-  return { parsed, response };
-}
-
-/** Where sites commonly publish a feed when the home page declares none. */
-const FEED_FALLBACK_PATHS = ['/feed', '/rss', '/feed.xml', '/rss.xml', '/atom.xml', '/index.xml'];
-
-type LoadedFeed = Awaited<ReturnType<typeof loadFeed>>;
-
-/**
- * Finds the feed behind a web page: its declared feeds first, then the usual
- * feed paths on the same site. The first address that is a feed wins.
- */
-async function sniffFeed(deps: FeedFetcherDeps, pageUrl: string, candidates: string[], allowPrivateNetwork: boolean) {
-  const origin = new URL(pageUrl).origin;
-  const tried = new Set([pageUrl]);
-  const queue = [...candidates, ...FEED_FALLBACK_PATHS.map((path) => `${origin}${path}`)];
-  for (const candidate of queue) {
-    if (tried.has(candidate)) continue;
-    tried.add(candidate);
-    let loaded: LoadedFeed;
-    try {
-      loaded = await loadFeed(deps, candidate, allowPrivateNetwork);
-    } catch {
-      continue;
-    }
-    if (loaded.parsed.kind !== 'page') return { feedUrl: candidate, ...loaded };
-  }
-  throw new FeedSubscriptionError('No feed was found at this address.');
-}
-
 export interface AddFeedSubscriptionInput {
   groupName?: string | null;
+  /** Home page an OPML file names for the feed. */
+  siteUrl?: string | null;
   title?: string | null;
   url: string;
+}
+
+async function loadSubscribableFeed(deps: FeedFetcherDeps, url: string, siteUrl: string | null, allowPrivateNetwork: boolean) {
+  let loaded: Awaited<ReturnType<typeof loadFeed>> & { feedUrl?: string };
+  try {
+    loaded = await loadFeed(deps, url, allowPrivateNetwork);
+  } catch (error) {
+    if (!(error instanceof FeedStatusError)) throw error;
+    const moved = await findMovedFeed(deps, { allowPrivateNetwork, feedUrl: url, siteUrl, status: error.status });
+    if (!moved) throw error;
+    loaded = moved;
+  }
+  if (loaded.parsed.kind === 'page') {
+    loaded = await sniffFeed(deps, (loaded.response as FeedOkResponse).finalUrl, loaded.parsed.candidates, allowPrivateNetwork);
+  }
+  const { parsed } = loaded;
+  if (parsed.kind === 'page') throw new FeedSubscriptionError('No feed was found at this address.');
+  const response = loaded.response as FeedOkResponse;
+  return { feedUrl: response.movedTo ?? loaded.feedUrl ?? url, parsed, response };
 }
 
 /**
@@ -113,21 +98,16 @@ export interface AddFeedSubscriptionInput {
  * for its feed. The first fetch keeps the newest posts only.
  */
 export async function addFeedSubscription(deps: FeedFetcherDeps, input: AddFeedSubscriptionInput) {
-  let feedUrl = normalizeInputUrl(input.url);
+  const inputUrl = normalizeInputUrl(input.url);
   const { existing, allowLocal } = await deps.withDatabase((sqlite) => ({
     allowLocal: readFeedAllowPrivateNetwork(sqlite),
-    existing: findFeedSubscriptionByUrl(sqlite, feedUrl)
+    existing: findFeedSubscriptionByUrl(sqlite, inputUrl)
   }));
   if (existing) return { created: false, inserted: 0, subscription: existing };
   // Like a stored subscription: only an address that is itself private reaches the local network.
-  const allowPrivateNetwork = allowLocal && isPrivateNetworkFeedUrl(feedUrl);
-  let { parsed, response } = await loadFeed(deps, feedUrl, allowPrivateNetwork);
-  if (parsed.kind === 'page') {
-    ({ feedUrl, parsed, response } = await sniffFeed(deps, response.finalUrl, parsed.candidates, allowPrivateNetwork));
-    if (parsed.kind === 'page') throw new FeedSubscriptionError('No feed was found at this address.');
-  }
+  const allowPrivateNetwork = allowLocal && isPrivateNetworkFeedUrl(inputUrl);
+  const { feedUrl, parsed, response: okResponse } = await loadSubscribableFeed(deps, inputUrl, input.siteUrl ?? null, allowPrivateNetwork);
   const feed = parsed;
-  const okResponse = response as Extract<FeedHttpResult, { kind: 'ok' }>;
   const now = (deps.now ?? Date.now)();
   return deps.withDatabase((sqlite) => {
     const duplicate = findFeedSubscriptionByUrl(sqlite, feedUrl);
@@ -152,18 +132,58 @@ export async function addFeedSubscription(deps: FeedFetcherDeps, input: AddFeedS
   });
 }
 
+/**
+ * Keeps an address that could not be fetched as a subscription marked as
+ * failing, so an imported list loses nothing; later refreshes retry it.
+ */
+export async function addUnfetchedFeedSubscription(deps: FeedFetcherDeps, input: AddFeedSubscriptionInput, message: string) {
+  const feedUrl = normalizeInputUrl(input.url);
+  const now = (deps.now ?? Date.now)();
+  await deps.withDatabase((sqlite) => {
+    if (findFeedSubscriptionByUrl(sqlite, feedUrl)) return;
+    ensureFeedSidecar(sqlite, deps.sidecarPath());
+    const subscription = insertFeedSubscription(sqlite, {
+      feedUrl,
+      groupName: input.groupName ?? null,
+      now: iso(now),
+      siteUrl: input.siteUrl ?? null,
+      title: input.title?.trim() || feedUrl
+    });
+    recordFeedFetchOutcome(sqlite, subscription.id, { at: iso(now), error: message, nextFetchAt: nextFeedFetchAfterFailure(now, 0, null) });
+  });
+}
+
 async function fetchSubscription(deps: FeedFetcherDeps, subscription: FeedSubscription, now: number) {
+  const { allowPrivateNetwork, feedUrl } = subscription;
   const response = await requestFeed(deps.fetch, {
-    allowPrivateNetwork: subscription.allowPrivateNetwork,
+    allowPrivateNetwork,
     etag: subscription.etag,
     lastModified: subscription.lastModified,
-    url: subscription.feedUrl
+    url: feedUrl
   }, now);
   if (response.kind === 'not-modified') return { kind: 'unchanged' as const };
-  if (response.kind === 'http-error') return { kind: 'failed' as const, message: describeHttpFailure(response), retryAfterMs: response.retryAfterMs };
+  const neverFetched = subscription.lastSuccessAt === null;
+  if (response.kind === 'http-error') {
+    // One missing answer may pass; a feed that never worked or has long stopped is looked for again.
+    const lost = neverFetched || classifyFeedFailure(subscription, { everyFeedFailing: false, now }) === 'longTerm';
+    const moved = lost
+      ? await findMovedFeed(deps, { allowPrivateNetwork, feedUrl, siteUrl: subscription.siteUrl, status: response.status })
+      : null;
+    if (!moved || moved.parsed.kind === 'page') {
+      return { kind: 'failed' as const, message: describeHttpStatus(response.status), retryAfterMs: response.retryAfterMs };
+    }
+    return { kind: 'fetched' as const, feed: moved.parsed, movedTo: moved.feedUrl, response: moved.response as FeedOkResponse };
+  }
   const parsed = await deps.process({ bytes: response.bytes, contentType: response.contentType, url: response.finalUrl });
-  if (parsed.kind === 'page') return { kind: 'failed' as const, message: 'Feed address now returns a web page.', retryAfterMs: null };
-  return { kind: 'fetched' as const, feed: parsed, response };
+  if (parsed.kind !== 'page') return { kind: 'fetched' as const, feed: parsed, movedTo: response.movedTo ?? null, response };
+  // A website address kept from an import that failed: look for its feed once the site answers.
+  if (neverFetched) {
+    const found = await sniffFeed(deps, response.finalUrl, parsed.candidates, allowPrivateNetwork);
+    if (found.parsed.kind !== 'page') {
+      return { kind: 'fetched' as const, feed: found.parsed, movedTo: found.feedUrl, response: found.response as FeedOkResponse };
+    }
+  }
+  return { kind: 'failed' as const, message: 'Feed address now returns a web page.', retryAfterMs: null };
 }
 
 type FetchedFeed = Extract<Awaited<ReturnType<typeof fetchSubscription>>, { kind: 'fetched' }>;
@@ -212,7 +232,13 @@ export async function refreshFeedSubscription(
     const message = error instanceof FeedHttpError || error instanceof Error ? error.message : String(error);
     outcome = { kind: 'failed', message, retryAfterMs: null };
   }
-  const gap = outcome.kind === 'fetched' ? await closeFeedGap(deps, subscription, outcome, budget) : null;
+  // A subscription that never stored a post starts like a new one: newest posts only, no gap to close.
+  const firstFetch = subscription.lastSuccessAt === null
+    && await deps.withDatabase((sqlite) => {
+      ensureFeedSidecar(sqlite, deps.sidecarPath());
+      return !hasSeenFeedItems(sqlite, sourceId);
+    });
+  const gap = outcome.kind === 'fetched' && !firstFetch ? await closeFeedGap(deps, subscription, outcome, budget) : null;
   const result = await deps.withDatabase((sqlite) => {
     if (outcome.kind === 'failed') {
       recordFeedFetchOutcome(sqlite, sourceId, {
@@ -230,13 +256,14 @@ export async function refreshFeedSubscription(
     // Across a gap every post read is kept, so none is set aside as seen and lost.
     const items = gap?.items ?? outcome.feed.items;
     const inserted = ingestFeedItems(sqlite, {
-      firstFetch: false, items, ...(gap ? { limit: items.length } : {}), now: iso(now), siteName: subscription.title, sourceId
+      firstFetch, items, ...(gap ? { limit: items.length } : {}), now: iso(now), siteName: subscription.title, sourceId
     });
     if (gap && !gap.joined) {
       recordFeedGap(sqlite, {
         gapFrom: gap.gap.gapFrom, gapTo: earliestFeedItemDate(items), now: iso(now), recoveredCount: gap.recovered, sourceId
       });
     }
+    if (outcome.movedTo) moveFeedSubscription(sqlite, sourceId, outcome.movedTo, iso(now));
     recordFeedFetchOutcome(sqlite, sourceId, {
       at: iso(now), error: null, etag: outcome.response.etag, lastModified: outcome.response.lastModified,
       nextFetchAt, siteUrl: outcome.feed.siteUrl

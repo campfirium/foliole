@@ -157,6 +157,19 @@ export function insertFeedSubscription(sqlite: DatabaseMigrationTarget, input: {
   return getFeedSubscription(sqlite, id)!;
 }
 
+/**
+ * Follows a feed to its new address, unless another subscription is already
+ * there. An address carrying a key stays off the cloud buffer.
+ */
+export function moveFeedSubscription(sqlite: DatabaseMigrationTarget, id: string, feedUrl: string, now = new Date().toISOString()) {
+  if (findFeedSubscriptionByUrl(sqlite, feedUrl)) return false;
+  sqlite.prepare(`UPDATE main.feed_subscriptions SET feed_url = ?, etag = NULL, last_modified = NULL,
+    local_only = CASE WHEN ? THEN 1 ELSE local_only END, updated_at = ? WHERE id = ?`)
+    .run(feedUrl, isFeedUrlLocalOnlyByDefault(feedUrl) ? 1 : 0, now, id);
+  projectFeedSource(sqlite, id, now);
+  return true;
+}
+
 export interface FeedSubscriptionPatch {
   /** Turning it on, or on again, also lifts a pause. */
   autoFullText?: boolean;

@@ -249,3 +249,18 @@ it('previews an OPML file as the management table and subscribes only after conf
   await screen.findByTestId('feed-opml-report');
   expect(importSubscriptions).toHaveBeenCalledWith([expect.objectContaining({ feedUrl: 'https://one.example/feed', groupName: 'News' })]);
 });
+
+it('points from the import report to the feeds that could not be fetched', async () => {
+  const failed = [{ error: 'Feed server answered HTTP 503.', feedUrl: 'https://one.example/feed', title: 'One' }];
+  Object.assign(repository, { importSubscriptions: vi.fn(async () => ({ added: 0, existing: 0, failed, inserted: 0 })) });
+  renderWithLocalization(<FeedManagementPage onClose={() => undefined} />);
+  await screen.findByText('Alpha');
+  const opml = '<opml version="2.0"><body><outline text="One" xmlUrl="https://one.example/feed"/></body></opml>';
+  const file = new File([opml], 'feeds.opml');
+  Object.assign(file, { text: async () => opml });
+  fireEvent.change(screen.getByTestId('feed-opml-file'), { target: { files: [file] } });
+  fireEvent.click(await screen.findByRole('button', { name: 'Import 1' }));
+  expect((await screen.findByTestId('feed-opml-report')).textContent).toContain('Added 1 subscriptions');
+  fireEvent.click(screen.getByRole('button', { name: 'View them' }));
+  expect(screen.queryByTestId('feed-opml-report')).toBeNull();
+});

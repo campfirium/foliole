@@ -43,6 +43,7 @@ vi.mock('electron', () => ({
     encryptString: encrypted,
     decryptString: (value: Buffer) => Buffer.from(value).reverse().toString()
   },
+  net: {},
   session: { fromPartition: () => ({ fetch: (url: string, init: RequestInit) => fetch(url, init) }) },
   shell: { openExternal: (url: string) => oauth.openExternal(url) }
 }));

@@ -1,6 +1,6 @@
 import type { OpmlFeedEntry } from '../../lib/core/feed/opml.js';
 
-import { addFeedSubscription, type FeedFetcherDeps } from './feedFetcher.js';
+import { addFeedSubscription, addUnfetchedFeedSubscription, type FeedFetcherDeps } from './feedFetcher.js';
 
 /** At most this many feeds are fetched at once during an OPML import. */
 export const FEED_IMPORT_CONCURRENCY = 5;
@@ -12,16 +12,18 @@ export interface FeedImportFailure {
 }
 
 export interface FeedImportReport {
+  /** Subscribed and fetched. */
   added: number;
   /** Already subscribed: left as they are. */
   existing: number;
+  /** Subscribed but not fetched yet: kept in the list and retried. */
   failed: FeedImportFailure[];
   inserted: number;
 }
 
 /**
- * Subscribes to the chosen OPML entries, fetching five at a time. Feeds that
- * cannot be reached or read are reported, not retried; the rest still import.
+ * Subscribes to the chosen OPML entries, fetching five at a time. Every entry
+ * becomes a subscription; one that cannot be reached or read is marked failing.
  */
 export async function importFeedSubscriptions(deps: FeedFetcherDeps, entries: OpmlFeedEntry[], concurrency = FEED_IMPORT_CONCURRENCY) {
   const report: FeedImportReport = { added: 0, existing: 0, failed: [], inserted: 0 };
@@ -30,8 +32,9 @@ export async function importFeedSubscriptions(deps: FeedFetcherDeps, entries: Op
     while (next < entries.length) {
       const entry = entries[next]!;
       next += 1;
+      const input = { groupName: entry.groupName, siteUrl: entry.siteUrl, title: entry.title, url: entry.feedUrl };
       try {
-        const result = await addFeedSubscription(deps, { groupName: entry.groupName, title: entry.title, url: entry.feedUrl });
+        const result = await addFeedSubscription(deps, input);
         if (!result.created) {
           report.existing += 1;
         } else {
@@ -39,7 +42,9 @@ export async function importFeedSubscriptions(deps: FeedFetcherDeps, entries: Op
           report.inserted += result.inserted;
         }
       } catch (error) {
-        report.failed.push({ error: error instanceof Error ? error.message : String(error), feedUrl: entry.feedUrl, title: entry.title });
+        const message = error instanceof Error ? error.message : String(error);
+        await addUnfetchedFeedSubscription(deps, input, message);
+        report.failed.push({ error: message, feedUrl: entry.feedUrl, title: entry.title });
       }
     }
   };

@@ -68,11 +68,13 @@ function useOpmlImport(subscriptions: FeedSubscription[]) {
 }
 
 /**
- * OPML import (choose in the management table, confirm, import five at a time, report failures) and export.
+ * OPML import (choose in the management table, confirm, import five at a time, point to the failed ones) and export.
  * The header and the page body both get the trigger callbacks; the preview takes the body's place.
  */
-export function FeedOpmlSection({ children, query, renderToolbar, subscriptions }: {
+export function FeedOpmlSection({ children, onViewIssues, query, renderToolbar, subscriptions }: {
   children: (actions: FeedOpmlActions) => ReactNode;
+  /** Shows only the subscriptions that could not be fetched. */
+  onViewIssues: () => void;
   query: string;
   renderToolbar: (actions: FeedOpmlActions) => ReactNode;
   subscriptions: FeedSubscription[];
@@ -119,7 +121,7 @@ export function FeedOpmlSection({ children, query, renderToolbar, subscriptions 
             {state.kind === 'importing' ? (
               <p className="pb-3 text-ui-md text-foreground/64" role="status">{t('desktop.feed.opml.importing', { count: state.count })}</p>
             ) : null}
-            {state.kind === 'report' ? <FeedOpmlReport onDone={() => setState({ kind: 'idle' })} report={state.report} /> : null}
+            {state.kind === 'report' ? <FeedOpmlReport onClose={() => setState({ kind: 'idle' })} onViewIssues={onViewIssues} report={state.report} /> : null}
             {children(actions)}
           </>
         )}
@@ -128,29 +130,18 @@ export function FeedOpmlSection({ children, query, renderToolbar, subscriptions 
   );
 }
 
-function FeedOpmlReport({ onDone, report }: { onDone: () => void; report: FeedImportSummary }) {
+function FeedOpmlReport({ onClose, onViewIssues, report }: { onClose: () => void; onViewIssues: () => void; report: FeedImportSummary }) {
   const { t } = useLocalization();
+  const failed = report.failed.length;
   return (
     <div className="pb-3" data-testid="feed-opml-report" role="status">
       <p className="text-ui-md">
-        {t('desktop.feed.opml.reportSummary', { added: report.added, existing: report.existing, failed: report.failed.length, posts: report.inserted })}
+        {t('desktop.feed.opml.reportSummary', { added: report.added + failed, existing: report.existing, posts: report.inserted })}
       </p>
-      {report.failed.length > 0 ? (
-        <>
-          <p className="pt-2 text-ui-md text-foreground/64">{t('desktop.feed.opml.reportFailedTitle')}</p>
-          <ul className="mt-1 max-h-[240px] overflow-y-auto rounded-md border border-foreground/[0.08]">
-            {report.failed.map((failure) => (
-              <li className="border-t border-foreground/[0.06] px-3 py-2 first:border-t-0" key={failure.feedUrl}>
-                <span className="block truncate text-ui-md">{failure.title || failure.feedUrl}</span>
-                <span className="block truncate text-ui-xs text-foreground/50">{failure.feedUrl}</span>
-                <span className="block text-ui-xs text-destructive">{failure.error}</span>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : null}
-      <div className="flex justify-end pt-3">
-        <AppButton onClick={onDone} variant="ghost">{t('desktop.feed.opml.done')}</AppButton>
+      {failed > 0 ? <p className="pt-2 text-ui-md">{t('desktop.feed.opml.reportFailed', { failed })}</p> : null}
+      <div className="flex justify-end gap-2 pt-3">
+        {failed > 0 ? <AppButton onClick={() => { onClose(); onViewIssues(); }} variant="ghost">{t('desktop.feed.opml.reportView')}</AppButton> : null}
+        <AppButton onClick={onClose} variant="ghost">{t('desktop.feed.opml.done')}</AppButton>
       </div>
     </div>
   );

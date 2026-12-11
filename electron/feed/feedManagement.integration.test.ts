@@ -13,7 +13,7 @@ import { FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/feedSidecarSchema.js
 import { listFeedItems, listFeedSubscriptions, removeFeedSubscription, updateFeedSubscription } from '../../lib/core/feed/feedStore.js';
 import { processFeedResponse } from '../../lib/core/feed/processFeedResponse.js';
 
-import { addFeedSubscription, type FeedFetcherDeps } from './feedFetcher.js';
+import { addFeedSubscription, type FeedFetcherDeps, refreshFeedSubscription } from './feedFetcher.js';
 import { importFeedSubscriptions } from './feedImport.js';
 import { createFeedTestMainDatabase } from './feedTestDatabase.testSupport.js';
 
@@ -74,7 +74,7 @@ it('finds the feed of a homepage that does not declare one at a common address',
   expect(inserted).toBe(2);
 });
 
-it('imports OPML entries five at a time, keeps their groups and reports the ones that fail', async () => {
+it('imports OPML entries five at a time, keeps their groups and keeps the ones that fail', async () => {
   let inFlight = 0;
   let peak = 0;
   for (let index = 0; index < 8; index += 1) {
@@ -101,9 +101,41 @@ it('imports OPML entries five at a time, keeps their groups and reports the ones
   expect(peak).toBeGreaterThan(1);
   expect(report).toMatchObject({ added: 7, existing: 1, inserted: 7 });
   expect(report.failed.map((failure) => failure.title).sort()).toEqual(['Broken', 'Local']);
+  // Nothing from the file is lost: failures stay listed, marked and due for a retry.
+  const kept = listFeedSubscriptions(sqlite).filter((item) => item.lastError !== null);
+  expect(kept.map((item) => item.title).sort()).toEqual(['Broken', 'Local']);
+  expect(kept.every((item) => item.nextFetchAt !== null)).toBe(true);
   const tech = listFeedSubscriptions(sqlite).filter((item) => item.groupName === 'Tech');
   expect(tech.map((item) => item.title).sort()).toEqual(['Feed 1', 'Feed 3', 'Feed 5', 'Feed 7']);
   expect(listFeedItems(sqlite, { groupName: 'Tech' }).map((item) => item.title).sort()).toEqual(['F1 1', 'F3 1', 'F5 1', 'F7 1']);
+});
+
+it('fills a kept subscription once its site answers, finding the feed behind a web page', async () => {
+  routes['/'] = (_, response) => response.writeHead(500).end();
+  await importFeedSubscriptions(deps(), [{ feedUrl: 'https://s.feeds.example/', groupName: null, siteUrl: null, title: 'Site' }]);
+  const [kept] = listFeedSubscriptions(sqlite);
+  routes['/'] = (_, response) => response.writeHead(200, { 'content-type': 'text/html' })
+    .end('<html><head><link rel="alternate" type="application/rss+xml" href="https://s.feeds.example/a.xml"></head></html>');
+  routes['/a.xml'] = (_, response) => response.writeHead(200).end(rss('A', [1, 2]));
+  await expect(refreshFeedSubscription(deps(), kept!.id)).resolves.toMatchObject({ error: null, inserted: 2 });
+  expect(listFeedSubscriptions(sqlite)[0]).toMatchObject({ feedUrl: 'https://s.feeds.example/a.xml', lastError: null });
+});
+
+it('follows a permanently moved address and does not add it twice', async () => {
+  routes['/old.xml'] = (_, response) => response.writeHead(301, { Location: 'https://m.feeds.example/new.xml' }).end();
+  routes['/new.xml'] = (_, response) => response.writeHead(200).end(rss('M', [1]));
+  const { subscription } = await addFeedSubscription(deps(), { url: 'https://m.feeds.example/old.xml' });
+  expect(subscription.feedUrl).toBe('https://m.feeds.example/new.xml');
+  await expect(addFeedSubscription(deps(), { url: 'https://m.feeds.example/old.xml' })).resolves.toMatchObject({ created: false });
+});
+
+it('looks on the home page when a site-wide feed address is gone, but not for a category feed', async () => {
+  routes['/'] = (_, response) => response.writeHead(200, { 'content-type': 'text/html' })
+    .end('<html><head><link rel="alternate" type="application/rss+xml" href="https://g.feeds.example/all.xml"></head></html>');
+  routes['/all.xml'] = (_, response) => response.writeHead(200).end(rss('G', [1]));
+  const { subscription } = await addFeedSubscription(deps(), { url: 'https://g.feeds.example/index.xml' });
+  expect(subscription.feedUrl).toBe('https://g.feeds.example/all.xml');
+  await expect(addFeedSubscription(deps(), { url: 'https://g.feeds.example/tag/rust/feed.xml' })).rejects.toThrow(/HTTP 404/);
 });
 
 it('renames, regroups and unsubscribes, taking the posts of the removed source out of Feed', async () => {

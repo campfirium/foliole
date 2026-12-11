@@ -54,6 +54,11 @@ function newestFirst(items: NormalizedFeedItem[]) {
     .map(({ item }) => item);
 }
 
+/** Whether this subscription ever stored or set aside a post. Requires the feed sidecar. */
+export function hasSeenFeedItems(sqlite: DatabaseMigrationTarget, sourceId: string) {
+  return sqlite.prepare('SELECT 1 FROM feed.feed_item_dedup WHERE source_id = ? LIMIT 1').all(sourceId).length > 0;
+}
+
 /**
  * Stores new posts for one subscription. Requires the feed sidecar to be
  * attached. Returns the ids of the inserted items, newest first.
@@ -161,6 +166,7 @@ export {
   FEED_FULL_TEXT_PAUSE_AFTER_BLOCKS,
   insertFeedSubscription,
   listFeedSubscriptions,
+  moveFeedSubscription,
   readFeedAllowPrivateNetwork,
   recordFeedFetchOutcome,
   recordFeedFullTextAnswer,

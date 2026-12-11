@@ -18,7 +18,11 @@ export interface FeedHttpRequest {
 
 export type FeedHttpResult =
   | { kind: 'not-modified'; finalUrl: string }
-  | { kind: 'ok'; bytes: Uint8Array; contentType: string | null; etag: string | null; finalUrl: string; lastModified: string | null }
+  | {
+      kind: 'ok'; bytes: Uint8Array; contentType: string | null; etag: string | null; finalUrl: string; lastModified: string | null;
+      /** Every redirect on the way was permanent: the feed now lives at `finalUrl`. */
+      movedTo?: string;
+    }
   | { kind: 'http-error'; retryAfterMs: number | null; status: number };
 
 export class FeedHttpError extends Error {}
@@ -119,6 +123,7 @@ export async function requestFeed(fetchImpl: FeedFetch, request: FeedHttpRequest
   const timer = setTimeout(() => controller.abort(), FEED_TIMEOUT_MS);
   try {
     let current = assertFetchableFeedUrl(request.url, request.allowPrivateNetwork).toString();
+    let permanent = true;
     for (let hop = 0; hop <= FEED_MAX_REDIRECTS; hop += 1) {
       const headers: Record<string, string> = { Accept: request.accept ?? FEED_ACCEPT };
       // Validators belong to the stored address only.
@@ -140,9 +145,11 @@ export async function requestFeed(fetchImpl: FeedFetch, request: FeedHttpRequest
         await response.body?.cancel();
         if (!location) throw new FeedHttpError(`Feed redirect ${response.status} has no Location.`);
         current = assertFetchableFeedUrl(new URL(location, current).toString(), request.allowPrivateNetwork).toString();
+        permanent &&= response.status === 301 || response.status === 308;
         continue;
       }
-      return await toResult(response, current, now);
+      const result = await toResult(response, current, now);
+      return hop > 0 && permanent && result.kind === 'ok' ? { ...result, movedTo: current } : result;
     }
     throw new FeedHttpError('Feed redirected too many times.');
   } catch (error) {
