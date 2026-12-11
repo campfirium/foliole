@@ -4,6 +4,7 @@ import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands';
 import type { ElectronAPI } from '../shared/platform/electronApi';
 
 export function resolveInboxSmokeStartupCommand(command: string) {
+  if (command === NATIVE_COMMANDS.listFeedSubscriptions || command === NATIVE_COMMANDS.listFeedRemoteSources) return [];
   if (command === NATIVE_COMMANDS.countUnreadFeedItems) return {};
   if (command === NATIVE_COMMANDS.loadArticleTargets) return { selected: null, available: [] };
   if (command === NATIVE_COMMANDS.consumeGuidedSampleStartup) return { rootNodeId: null };

@@ -34,6 +34,7 @@ it('shows Inbox in the node tree and opens the folder list surface', async () =>
 
   const inboxItem = within(await getNodeListPanel()).getByRole('treeitem', { name: 'Inbox' });
   expect(inboxItem).toBeInTheDocument();
+  expect(screen.getByTestId('feed-library-section')).toBeInTheDocument();
 
   fireEvent.click(inboxItem);
 

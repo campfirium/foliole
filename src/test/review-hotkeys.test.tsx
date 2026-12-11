@@ -73,6 +73,7 @@ it('supports review keyboard flow with edit mode guard (native Esc -> F)', async
   const dispatchNativeKeyboard = installNativeKeyboardBridge();
   render(<App />);
 
+  expect(screen.getByTestId('feed-library-section')).toBeInTheDocument();
   await enterFlow();
 
   const editor = screen.getByTestId('editor-value');

@@ -17,6 +17,7 @@ const REGISTERED: Record<string, { count: number; reason: string; pendingRemoval
   'src/shared/platform/companion/runtime/companionForegroundTime.ts': { count: 1, reason: 'elapsed time has no event; runs only while active' },
   'src/app/components/WorkspaceRightSidebarPerformancePanel.tsx': { count: 2, reason: 'live metrics while the panel is open' },
   'src/app/components/WorkspaceUpdateAction.tsx': { count: 1, reason: 'visible interface animation' },
+  'src/app/components/feed/FeedOpmlSection.tsx': { count: 1, reason: 'visible OPML import progress refresh while importing' },
   'src/companion/CompanionSyncSetupStates.tsx': { count: 1, reason: 'visible approval countdown' },
   'src/features/settings/components/sections/SettingsLogRow.tsx': { count: 1, reason: 'visible recording clock' },
   'src/shared/supportLog/SupportLogPanel.tsx': { count: 1, reason: 'visible recording clock' },
