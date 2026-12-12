@@ -6,12 +6,12 @@ import path from 'node:path';
 import {
   clearInternalRequests, resolveLatestInternalRequest, waitForInternalRequests
 } from './internal-update-queue.mjs';
-import { runInternalUpdateWithHandoff } from './run-internal-update.mjs';
+import { runInternalUpdateReportingFailure } from './run-internal-update.mjs';
 
 export async function coordinateInternalUpdate(options, dependencies = {}) {
   const waitForRequests = dependencies.waitForRequests ?? waitForInternalRequests;
   const resolveRequest = dependencies.resolveRequest ?? resolveLatestInternalRequest;
-  const update = dependencies.update ?? runInternalUpdateWithHandoff;
+  const update = dependencies.update ?? runInternalUpdateReportingFailure;
   const clearRequests = dependencies.clearRequests ?? clearInternalRequests;
   const requests = await waitForRequests(options.stateRoot);
   if (requests.length === 0) {
@@ -21,7 +21,6 @@ export async function coordinateInternalUpdate(options, dependencies = {}) {
   const request = resolveRequest(requests, options.repositoryRoot, dependencies.run);
   const result = await update({
     force: request.force,
-    originThreadId: request.originThreadId,
     repositoryRoot: options.repositoryRoot,
     revision: request.revision,
     stateRoot: options.stateRoot

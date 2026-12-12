@@ -6,7 +6,6 @@ import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promise
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { submitInternalUpdateFailureHandoff } from './internal-update-handoff.mjs';
 import { prepareMasElectronRuntime } from './mas-electron-runtime.mjs';
 import { runtimeDownloadCacheEnv } from './runtime-download-cache.mjs';
 
@@ -173,9 +172,8 @@ export async function runInternalUpdate(options) {
   }
 }
 
-export async function runInternalUpdateWithHandoff(options, dependencies = {}) {
+export async function runInternalUpdateReportingFailure(options, dependencies = {}) {
   const update = dependencies.update ?? runInternalUpdate;
-  const submitFailure = dependencies.submitFailure ?? submitInternalUpdateFailureHandoff;
   try {
     return await update(options);
   } catch (error) {
@@ -183,13 +181,6 @@ export async function runInternalUpdateWithHandoff(options, dependencies = {}) {
     (dependencies.log ?? console.log)(
       `[internal-update] failed revision=${options.revision} error=${error instanceof Error ? error.message : error}`
     );
-    try {
-      submitFailure({ ...options, error });
-    } catch (handoffError) {
-      (dependencies.logError ?? console.error)(
-        `Foliole Internal failure handoff failed: ${handoffError.message}`
-      );
-    }
     throw error;
   }
 }
@@ -203,7 +194,7 @@ function parseArgs(argv) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) {
-  runInternalUpdateWithHandoff(parseArgs(process.argv.slice(2))).catch((error) => {
+  runInternalUpdateReportingFailure(parseArgs(process.argv.slice(2))).catch((error) => {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;
   });

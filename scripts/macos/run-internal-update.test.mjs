@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
   createInternalBuildSteps, resolveInternalPackagingDecision, runInternalUpdate,
-  runInternalUpdateWithHandoff
+  runInternalUpdateReportingFailure
 } from './run-internal-update.mjs';
 
 const REVISION = 'b'.repeat(40);
@@ -177,29 +177,14 @@ describe('Internal update fixed-input worker', () => {
     expect(writeBaseline).toHaveBeenCalledWith('/state', REVISION);
   });
 
-  it('hands a background failure to Codex Desktop and preserves the original error', async () => {
+  it('prints one terminal failure line and preserves the original error', async () => {
     const failure = new Error('package failed');
-    const submitFailure = vi.fn();
     const log = vi.fn();
-    await expect(runInternalUpdateWithHandoff({
+    await expect(runInternalUpdateReportingFailure({
       repositoryRoot: '/repo', revision: REVISION, stateRoot: '/state'
     }, {
-      log, submitFailure, update: vi.fn(async () => { throw failure; })
+      log, update: vi.fn(async () => { throw failure; })
     })).rejects.toBe(failure);
     expect(log).toHaveBeenCalledWith(`[internal-update] failed revision=${REVISION} error=package failed`);
-    expect(submitFailure).toHaveBeenCalledWith(expect.objectContaining({
-      error: failure, repositoryRoot: '/repo', revision: REVISION, stateRoot: '/state'
-    }));
-  });
-
-  it('does not replace the package error when handoff submission also fails', async () => {
-    const failure = new Error('package failed');
-    const logError = vi.fn();
-    await expect(runInternalUpdateWithHandoff({ repositoryRoot: '/repo' }, {
-      log: vi.fn(), logError,
-      submitFailure: vi.fn(() => { throw new Error('handoff failed'); }),
-      update: vi.fn(async () => { throw failure; })
-    })).rejects.toBe(failure);
-    expect(logError).toHaveBeenCalledWith('Foliole Internal failure handoff failed: handoff failed');
   });
 });
