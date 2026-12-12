@@ -649,6 +649,11 @@ application; the Windows release target is NSIS, not Squirrel.
   Adopted on 2026-12-05 in `8bb19d41a` as a named security exception, ahead of
   the seven-day date for 7.1.2; the pending row above owns validation and closure.
 
+On 2026-12-13 `node-gyp` moved to 13.2.0, published 2026-12-09, ahead of the
+seven-day date as a maintainer-approved exception applied once on the command
+line. The `tar` 8.1.3 override broke header extraction in `node-gyp` 13.1.0 and
+12.4.0, and the override now also points `@electron/rebuild` at 13.2.0.
+
 On 2026-12-05 the centralized batch did not adopt
 [#358](https://github.com/campfirium/foliole/pull/358) (Kotlin Gradle plugin
 2.5.0, head `99e5ee6752ab7dc988a6be59124759e6837d7c9a`, published 2026-12-02).
