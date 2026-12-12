@@ -4,7 +4,7 @@ import { matchesShortcutSet } from '../../shared/commands/shortcuts';
 import type { CommandShortcutSet } from '../../shared/commands/types';
 
 import { isDocumentOutlinePinnedOpen, requestDocumentOutline } from './documentOutlineRequests';
-import { isImmersiveEditableElement, isImmersiveEscapeKey } from './immersiveReadingKeyboard';
+import { isImmersiveDialogTarget, isImmersiveEditableElement, isImmersiveEscapeKey } from './immersiveReadingKeyboard';
 import type { ImmersiveKeydownSource } from './immersiveReadingKeydownTypes';
 import { blurImmersiveActiveElement, clearParagraphMarker } from './immersiveReadingMarker';
 import { runImmersiveSelectionAction } from './immersiveReadingSelectionActions';
@@ -183,7 +183,7 @@ export function handleImmersiveKeydown(args: {
     }
     return;
   }
-  if (!args.props.isImmersiveMode) {
+  if (!args.props.isImmersiveMode || isImmersiveDialogTarget(args.event.target)) {
     return;
   }
   const hasCommandModifier = args.event.altKey || args.event.ctrlKey || args.event.metaKey;
