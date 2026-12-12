@@ -27,6 +27,27 @@
       "revision": "e99a621508e3fa0069100c3c6e14712848fbc92a",
       "date": "2026-11-06",
       "note": "seeded from the T729E pre-release run .tmp/artifacts/t286-drills/quarterly-l04Tsj (quarterly, 89/89 passed)"
+    },
+    {
+      "item": "system-integration",
+      "release": "v0.9.0",
+      "revision": "3427ddd7c4fc26b618b150bf8f8d466ff2b24a87",
+      "date": "2026-12-12",
+      "note": "T979 scope all, 9/9 scenarios passed; sourceStable false (parallel sessions editing) .tmp/artifacts/system-integration/T979-20261212"
+    },
+    {
+      "item": "database-audit",
+      "release": "v0.9.0",
+      "revision": "3427ddd7c4fc26b618b150bf8f8d466ff2b24a87",
+      "date": "2026-12-12",
+      "note": "T979 main/index/feed isolated snapshots, integrity ok; findings: node_view_state orphans 40->50 (permanent delete does not clear), index.db reusable 33MB->196MB; report .tmp/artifacts/T979/20261212-db"
+    },
+    {
+      "item": "upgrade-recovery",
+      "release": "v0.9.0",
+      "revision": "3427ddd7c4fc26b618b150bf8f8d466ff2b24a87",
+      "date": "2026-12-12",
+      "note": "T979 quarterly 89/89 passed; status candidate-changed (parallel edits) .tmp/artifacts/t286-drills/quarterly-8IEnGu"
     }
   ]
 }
