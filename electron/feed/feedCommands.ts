@@ -47,6 +47,10 @@ function parseListQuery(args: Record<string, unknown>): FeedItemListQuery {
     if (!FILTERS.has(filter)) throw new Error(`Unknown feed filter: ${filter}`);
     query.filter = filter;
   }
+  if (args.order !== undefined) {
+    if (args.order !== 'asc' && args.order !== 'desc') throw new Error(`Unknown feed order: ${String(args.order)}`);
+    query.order = args.order;
+  }
   if (args.keepIds !== undefined) query.keepIds = asStringArray(args.keepIds, 'keepIds');
   if (args.query !== undefined) query.query = asString(args.query, 'query');
   if (args.sourceId !== undefined) query.sourceId = asString(args.sourceId, 'sourceId');

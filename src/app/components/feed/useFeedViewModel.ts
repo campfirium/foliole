@@ -56,10 +56,11 @@ function scopeArgs({ groupName, query, sourceId }: { groupName: string | null; q
   return { ...(query.trim() ? { query } : {}), ...(sourceId ? { sourceId } : {}), ...(groupName ? { groupName } : {}) };
 }
 
-function useFeedItemsRead({ filter, groupName, keepIds, query, sourceId }: {
+function useFeedItemsRead({ filter, groupName, keepIds, order, query, sourceId }: {
   filter: FeedItemFilter;
   groupName: string | null;
   keepIds: string[];
+  order: 'asc' | 'desc';
   query: string;
   sourceId: string | null;
 }) {
@@ -73,7 +74,7 @@ function useFeedItemsRead({ filter, groupName, keepIds, query, sourceId }: {
       setItemsLoaded(true);
       return;
     }
-    void repository.listItems({ filter, keepIds, ...scopeArgs({ groupName, query, sourceId }) })
+    void repository.listItems({ filter, keepIds, order, ...scopeArgs({ groupName, query, sourceId }) })
       .then((next) => {
         if (!active) return;
         setItems(next);
@@ -84,7 +85,7 @@ function useFeedItemsRead({ filter, groupName, keepIds, query, sourceId }: {
     return () => {
       active = false;
     };
-  }, [filter, groupName, keepIds, query, revision, sourceId]);
+  }, [filter, groupName, keepIds, order, query, revision, sourceId]);
   return { fetchedItems, itemsLoaded };
 }
 
@@ -106,7 +107,7 @@ function useFeedItemList(remember: boolean) {
   const [groupName, setGroupNameState] = useState<string | null>(initial.groupName);
   const [filter, setFilterState] = useState<FeedItemFilter>(initial.filter);
   const [query, setQuery] = useState(() => remember ? getFeedSessionQuery() : '');
-  // Posts arrive newest first; oldest first is the same list reversed, and J/K walk it as shown.
+  // The direction goes into the query, so oldest first starts from the oldest post of the scope, and J/K walk it as shown.
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>(initial.sortDirection);
   // Posts opened under the current scope and filter stay listed until either changes.
   const [keepIds, setKeepIds] = useState<string[]>(initial.currentId ? [initial.currentId] : []);
@@ -119,8 +120,8 @@ function useFeedItemList(remember: boolean) {
     setCurrentId(itemId);
   }, []);
   useRequestedFeedPost(remember, openRequestedPost);
-  const { fetchedItems, itemsLoaded } = useFeedItemsRead({ filter, groupName, keepIds, query, sourceId });
-  const items = useMemo(() => sortDirection === 'asc' ? [...fetchedItems].reverse() : fetchedItems, [fetchedItems, sortDirection]);
+  const { fetchedItems, itemsLoaded } = useFeedItemsRead({ filter, groupName, keepIds, order: sortDirection, query, sourceId });
+  const items = fetchedItems;
 
   useEffect(() => {
     if (remember) saveFeedViewMemory({ currentId, filter, groupName, sortDirection, sourceId });

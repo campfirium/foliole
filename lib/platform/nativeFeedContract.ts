@@ -108,6 +108,7 @@ export interface CloudFetchingSyncSummary {
 export interface FeedItemListArgs {
   filter?: FeedItemFilter;
   keepIds?: string[];
+  order?: 'asc' | 'desc';
   query?: string;
   sourceId?: string;
   groupName?: string;

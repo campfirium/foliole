@@ -66,6 +66,8 @@ export interface FeedItemListQuery {
   /** Posts that stay listed even after leaving the filter, e.g. the one just opened. */
   keepIds?: readonly string[];
   limit?: number;
+  /** `desc` (default) lists the newest posts first; `asc` starts from the oldest post of the scope. */
+  order?: 'asc' | 'desc';
   query?: string;
   sourceId?: string;
   /** Posts of every subscription filed under this group. */
@@ -80,6 +82,7 @@ export function feedItemListSql(options: FeedItemListQuery = {}, host: { localSu
   const limit = Math.max(1, Math.min(options.limit ?? 500, 2000));
   const where: string[] = [];
   const params: (string | number)[] = [];
+  const direction = options.order === 'asc' ? 'ASC' : 'DESC';
   if (options.sourceId) {
     where.push('i.source_id = ?');
     params.push(options.sourceId);
@@ -107,7 +110,7 @@ export function feedItemListSql(options: FeedItemListQuery = {}, host: { localSu
   return {
     params: [...params, limit],
     sql: `SELECT ${FEED_ITEM_SUMMARY_COLUMNS} ${FEED_ITEM_JOINS}
-    WHERE ${where.join(' AND ')} ORDER BY i.sort_at DESC, i.id LIMIT ?`
+    WHERE ${where.join(' AND ')} ORDER BY i.sort_at ${direction}, i.id ${direction} LIMIT ?`
   };
 }
 

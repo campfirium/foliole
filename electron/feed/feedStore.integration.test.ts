@@ -96,6 +96,13 @@ it('keeps only the newest 20 posts of a new subscription and never revives older
   expect(getFeedItem(sqlite, second[0]!)).toMatchObject({ title: 'Post 30', content: 'Body 30', siteName: 'Example' });
 });
 
+it('lists from the oldest post when asked, even past the limit', () => {
+  const source = insertFeedSubscription(sqlite, { feedUrl: 'https://example.com/feed', siteUrl: null, title: 'Example' });
+  ingestFeedItems(sqlite, { firstFetch: false, items: Array.from({ length: 10 }, (_, index) => item(index)), siteName: 'Example', sourceId: source.id });
+  expect(listFeedItems(sqlite, { limit: 3 }).map((entry) => entry.title)).toEqual(['Post 9', 'Post 8', 'Post 7']);
+  expect(listFeedItems(sqlite, { limit: 3, order: 'asc' }).map((entry) => entry.title)).toEqual(['Post 0', 'Post 1', 'Post 2']);
+});
+
 it('dedups within a subscription only, and within one batch', () => {
   const a = insertFeedSubscription(sqlite, { feedUrl: 'https://a.example/feed', now: '2026-01-01T00:00:00.000Z', siteUrl: null, title: 'A' });
   const b = insertFeedSubscription(sqlite, { feedUrl: 'https://b.example/feed', now: '2026-01-01T00:00:01.000Z', siteUrl: null, title: 'B' });
