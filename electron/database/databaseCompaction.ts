@@ -19,6 +19,7 @@ import {
 } from './connection.js';
 import { runDatabaseCompactionInWorker } from './databaseCompactionWorkerClient.js';
 import type { DatabaseCompactionWorkerInput } from './databaseCompactionWorkerCore.js';
+import { resolveSearchDatabasePath } from './databaseFilePaths.js';
 import { recoverCurrentDatabaseAfterRestoreFailure } from './databaseRestoreRecovery.js';
 import { createManagedSafetySnapshotWithBackup, type ManagedSafetySnapshot } from './managedSafetySnapshots.js';
 import { initializeDatabase } from './migrate.js';
@@ -70,6 +71,12 @@ export async function compactDatabaseInMaintenance(
     initializeWorkspaceSearchSidecar(initializeDatabase(), { requireCurrentSource: true });
     clearDatabaseConnectionUnavailable();
     const afterConnection = openDatabaseConnection();
+    // The search index is derived data that never goes through the candidate copy, so its free pages are
+    // released in place; a failure here must not undo the finished main compaction.
+    try {
+      afterConnection.sqlite.exec('VACUUM search');
+      afterConnection.sqlite.pragma('search.wal_checkpoint(TRUNCATE)');
+    } catch { /* reported as reclaimable space */ }
     const after = await readDatabaseSpaceStatus(afterConnection.sqlite, targetPath);
     return { after, before, safety_snapshot_path: safetySnapshot.currentPath };
   } catch (error) {
@@ -95,8 +102,12 @@ export async function readDatabaseSpaceStatus(
 ): Promise<NativeDatabaseSpaceStatus> {
   const pageSize = readPragmaNumber(sqlite, 'page_size');
   const freePages = readPragmaNumber(sqlite, 'freelist_count');
-  const databaseSizeBytes = (await fs.stat(databasePath)).size;
-  const reclaimableBytes = Math.min(databaseSizeBytes, freePages * pageSize);
+  const mainSizeBytes = (await fs.stat(databasePath)).size;
+  const indexSizeBytes = await fs.stat(resolveSearchDatabasePath(databasePath)).then((stat) => stat.size, () => 0);
+  const indexFreeBytes = indexSizeBytes === 0 ? 0
+    : readPragmaNumber(sqlite, 'search.freelist_count') * readPragmaNumber(sqlite, 'search.page_size');
+  const databaseSizeBytes = mainSizeBytes + indexSizeBytes;
+  const reclaimableBytes = Math.min(mainSizeBytes, freePages * pageSize) + Math.min(indexSizeBytes, indexFreeBytes);
   return {
     database_size_bytes: databaseSizeBytes,
     reclaimable_bytes: reclaimableBytes,

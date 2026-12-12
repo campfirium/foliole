@@ -25,6 +25,7 @@ import { loadBackupSettings } from './backupSettings.js';
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
 import { compactApplicationDatabase, loadApplicationDatabaseSpaceStatus } from './databaseCompaction.js';
 import { compactAndVerifyDatabaseCandidate } from './databaseCompactionWorkerCore.js';
+import { resolveSearchDatabasePath } from './databaseFilePaths.js';
 import { initializeDatabase } from './migrate.js';
 
 let tempRoot = '';
@@ -86,6 +87,28 @@ it('keeps the main database bytes and availability unchanged when replacement fa
     .toEqual({ count: 10 });
   expect((await fs.readdir(path.dirname(databasePath)))
     .some((name) => name.startsWith('.foliole-compact-'))).toBe(false);
+});
+
+it('counts the search index database in reclaimable space and compacts it too', async () => {
+  const sqlite = openDatabaseConnection().sqlite;
+  sqlite.exec('CREATE TABLE search.compact_index_fixture (id INTEGER PRIMARY KEY, payload BLOB NOT NULL)');
+  const insert = sqlite.prepare('INSERT INTO search.compact_index_fixture(payload) VALUES (?)');
+  sqlite.transaction(() => {
+    for (let index = 0; index < 1200; index += 1) insert.run(Buffer.alloc(4096, index % 251));
+  })();
+  sqlite.prepare('DELETE FROM search.compact_index_fixture WHERE id > 10').run();
+  sqlite.pragma('search.wal_checkpoint(TRUNCATE)');
+  const indexPath = resolveSearchDatabasePath(openDatabaseConnection().dbPath);
+  const indexSizeBefore = (await fs.stat(indexPath)).size;
+  const before = await loadApplicationDatabaseSpaceStatus();
+  expect(before.reclaimable_bytes).toBeGreaterThan(indexSizeBefore / 2);
+
+  const result = await compactApplicationDatabase(async (input) => compactAndVerifyDatabaseCandidate(input));
+
+  expect((await fs.stat(indexPath)).size).toBeLessThan(indexSizeBefore / 2);
+  expect(result.after.reclaimable_bytes).toBe(0);
+  expect(openDatabaseConnection().sqlite.prepare('SELECT COUNT(*) AS count FROM search.compact_index_fixture').get())
+    .toEqual({ count: 10 });
 });
 
 function createFreePages() {
