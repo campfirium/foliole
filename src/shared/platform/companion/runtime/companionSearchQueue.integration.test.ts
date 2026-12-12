@@ -5,7 +5,7 @@ import type { DbParams, DbPort, DbRow } from '../../../../../lib/core/sync/dbPor
 import { handoffCompanionArticle } from '../reading/companionArticleHandoff';
 
 import { companionNodeSqliteLibrary } from './companionNodeSqlite.testSupport';
-import { loadCompanionSearchSnapshot } from './companionSearchSnapshot';
+import { loadCompanionSearchPage } from './companionSearchSnapshot';
 
 const clipboard = vi.hoisted(() => vi.fn());
 vi.mock('@capacitor/core', async () => {
@@ -54,7 +54,7 @@ it('allows a write to commit while all search categories keep the same SQLite sn
       await db.run("INSERT INTO pdf_page_text (attachment_id,page,text) VALUES (?,1,'alpha')", [pdfHash]);
     }, { kind: 'business' });
     const paused = pauseAfterFirstSearchQuery(owner);
-    const search = loadCompanionSearchSnapshot('alpha');
+    const search = loadCompanionSearchPage('alpha', { pageSize: 1000 });
     await paused.started;
     let wrote = false;
     const writing = owner.runWriter(db => db.run('DELETE FROM pdf_page_text WHERE page = 1'), { kind: 'business' })
@@ -65,7 +65,7 @@ it('allows a write to commit while all search categories keep the same SQLite sn
     const stable = await search;
     expect(stable.topics.map(row => row.id)).toEqual(['old']);
     expect(stable.pdf.map(row => row.page)).toEqual([1]);
-    expect((await loadCompanionSearchSnapshot('alpha')).pdf).toEqual([]);
+    expect((await loadCompanionSearchPage('alpha', { pageSize: 1000 })).pdf).toEqual([]);
   } finally { await library.dispose(); }
 });
 
@@ -75,14 +75,14 @@ it('abandons subsequent SQL categories when the search is superseded', async () 
     const owner = await library.open();
     const paused = pauseAfterFirstSearchQuery(owner);
     const controller = new AbortController();
-    const first = loadCompanionSearchSnapshot('alpha', controller.signal);
+    const first = loadCompanionSearchPage('alpha', { pageSize: 1000 }, controller.signal);
     const cancelled = expect(first).rejects.toThrow('obsolete search');
     await paused.started;
     controller.abort(new Error('obsolete search'));
     paused.resume();
     await cancelled;
     expect(paused.queries).toHaveLength(1);
-    await expect(loadCompanionSearchSnapshot('beta')).resolves.toMatchObject({ topics: [], pdf: [], external: [], feed: [] });
+    await expect(loadCompanionSearchPage('beta', { pageSize: 1000 })).resolves.toMatchObject({ topics: [], pdf: [], external: [], feed: [] });
   } finally { await library.dispose(); }
 });
 
@@ -94,7 +94,7 @@ it('copies the committed article body even while a search holds an older snapsho
       "INSERT INTO nodes (id,title,content,created_at,updated_at) VALUES ('article','Article','alpha original','now','now')"
     ), { kind: 'business' });
     const paused = pauseAfterFirstSearchQuery(owner);
-    const search = loadCompanionSearchSnapshot('alpha');
+    const search = loadCompanionSearchPage('alpha', { pageSize: 1000 });
     await paused.started;
     try {
       await owner.runWriter(db => db.run("UPDATE nodes SET content='alpha committed' WHERE id='article'"), { kind: 'business' });

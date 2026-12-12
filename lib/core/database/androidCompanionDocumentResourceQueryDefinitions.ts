@@ -26,7 +26,7 @@ export const ANDROID_COMPANION_DOCUMENT_RESOURCE_QUERY_DEFINITIONS = {
       'AND (instr(lower(title), ?) > 0 OR instr(lower(file_name), ?) > 0 ' +
       "OR instr(lower(relative_path), ?) > 0 OR instr(lower(coalesce(opening_text, '')), ?) > 0 " +
       `OR instr(lower(${EXTERNAL_DOCUMENT_CONTENT}), ?) > 0) ` +
-      'ORDER BY updated_at DESC LIMIT ?',
+      'ORDER BY updated_at DESC, document_id ASC LIMIT ?',
     columns: [
       ...externalDocumentColumns(),
       { key: 'match_start', source: 'match_start', type: 'long' },

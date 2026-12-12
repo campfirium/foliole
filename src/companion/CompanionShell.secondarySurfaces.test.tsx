@@ -19,7 +19,7 @@ vi.mock('./useCompanionArticleSurface', () => ({ useCompanionArticleSurface }));
 vi.mock('./useFloatingBarVisibility', () => ({ useFloatingBarVisibility }));
 vi.mock('../shared/platform/companionFullTextSearch', () => ({
   isCompanionSearchTopicAvailable: async () => true,
-  searchCompanionFullTextSnapshot: (...args: unknown[]) => searchCompanionFullText(...args),
+  searchCompanionFullTextPage: async (...args: unknown[]) => ({ ...(await searchCompanionFullText(...args)), next: { external: null, pdf: null, topics: null } }),
   supportsCompanionExtendedSearch: () => true
 }));
 

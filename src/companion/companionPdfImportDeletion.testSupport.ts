@@ -7,7 +7,7 @@ import { restoreCompanionBatchFromTrash } from '../shared/platform/companion/run
 import { moveCompanionBatchToTrash, type CompanionBatchTarget } from '../shared/platform/companion/runtime/companionWorkspaceBatchTrash';
 import { loadCompanionWorkspaceNode } from '../shared/platform/companion/runtime/companionWorkspaceNodeStore';
 import { loadIosPdfPageText, searchIosPdfPageText } from '../shared/platform/companion/runtime/iosCompanionActiveDatabaseReads';
-import { searchCompanionFullTextSnapshot } from '../shared/platform/companionFullTextSearch';
+import { searchCompanionFullTextPage } from '../shared/platform/companionFullTextSearch';
 
 type ImportFixture = {
   importPdf(name?: string): Promise<unknown>;
@@ -38,7 +38,7 @@ export async function verifyPdfIndexAfterTopicDeletion(
     await Promise.race([paused.promise, incoming.then(() => { throw new Error('Import ended before PDF extraction'); })]);
     await moveCompanionBatchToTrash([current()]);
     if (mode === 'purge') await purgeCompanionTrashBatch({ roots: [current()], entries: [current()] });
-    expect((await searchCompanionFullTextSnapshot('gamma')).pdf).toEqual([]);
+    expect((await searchCompanionFullTextPage('gamma', { pageSize: 1000 })).pdf).toEqual([]);
   } finally {
     resume.resolve();
   }
@@ -46,7 +46,7 @@ export async function verifyPdfIndexAfterTopicDeletion(
   const hash = storageKey.slice(0, 64);
   const matches = [expect.objectContaining({ attachment_id: hash, page: 3 })];
   expect(await searchIosPdfPageText('gamma')).toEqual(mode === 'shared' ? matches : []);
-  expect((await searchCompanionFullTextSnapshot('gamma')).pdf).toEqual(mode === 'shared' ? matches : []);
+  expect((await searchCompanionFullTextPage('gamma', { pageSize: 1000 })).pdf).toEqual(mode === 'shared' ? matches : []);
   if (mode === 'trash') {
     await restoreCompanionBatchFromTrash([current()]);
     expect(await searchIosPdfPageText('gamma')).toEqual(matches);

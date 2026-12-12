@@ -5,7 +5,7 @@ import { expect, it, vi } from 'vitest';
 import { COMPANION_PDF_ATTACHMENT_NODE_INDEX_SCHEMA } from '../../../../../lib/core/database/pdfAttachmentNodeIndex';
 import type { DbPort } from '../../../../../lib/core/sync/dbPort';
 
-import { loadCompanionSearchSnapshot } from './companionSearchSnapshot';
+import { loadCompanionSearchPage } from './companionSearchSnapshot';
 import { searchIosPdfPageText } from './iosCompanionActiveDatabaseReads';
 
 const scope = vi.hoisted(() => ({ port: null as DbPort | null }));
@@ -64,7 +64,7 @@ async function measure(padding: number, query: string) {
   const { db, counter } = seed(padding);
   try {
     const pages = (await searchIosPdfPageText(query, 20)).map((row) => row.attachment_id);
-    const snapshot = (await loadCompanionSearchSnapshot(query)).pdf.map((row) => row.attachment_id);
+    const snapshot = (await loadCompanionSearchPage(query, { pageSize: 1000 })).pdf.map((row) => row.attachment_id);
     return { pages, snapshot, decoded: counter.decoded };
   } finally {
     scope.port = null;

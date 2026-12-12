@@ -11,7 +11,7 @@ const supportsCompanionExtendedSearch = vi.fn(() => true);
 
 vi.mock('../shared/platform/companionFullTextSearch', () => ({
   isCompanionSearchTopicAvailable: async () => true,
-  searchCompanionFullTextSnapshot: (...args: unknown[]) => searchCompanionFullText(...args),
+  searchCompanionFullTextPage: async (...args: unknown[]) => ({ ...(await searchCompanionFullText(...args)), next: { external: null, pdf: null, topics: null } }),
   supportsCompanionExtendedSearch: () => supportsCompanionExtendedSearch()
 }));
 
@@ -55,7 +55,7 @@ describe('CompanionSearchContent presentation', () => {
     renderWithLocalization(<CompanionSearchContent />);
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search topics' }), { target: { value: 'alpha' } });
 
-    await waitFor(() => expect(searchCompanionFullText).toHaveBeenCalledWith('alpha', expect.any(AbortSignal)));
+    await waitFor(() => expect(searchCompanionFullText).toHaveBeenCalledWith('alpha', { pageSize: 20 }, expect.any(AbortSignal)));
     expect(screen.getByText('Topics')).toBeInTheDocument();
     expect(screen.getByText('Topic Alpha')).toBeInTheDocument();
     expect(screen.getByText('PDF text')).toBeInTheDocument();

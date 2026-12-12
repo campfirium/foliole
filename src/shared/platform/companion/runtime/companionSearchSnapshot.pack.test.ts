@@ -7,7 +7,7 @@ import { withLibraryRequestSnapshot } from '../../../../../electron/database/syn
 import { computeSyncContentHash } from '../../../../../lib/core/database/syncState';
 import { hashTextBody } from '../../../../../lib/core/database/textBodyHash';
 import { buildCanonicalExternalDocumentPayload } from '../../../../../lib/core/sync/canonicalExternalResourcePayload';
-import { searchCompanionFullTextSnapshot } from '../../companionFullTextSearch';
+import { searchCompanionFullTextPage } from '../../companionFullTextSearch';
 
 import { createSearchLibraryWithPdf } from './companionSearchSnapshot.testSupport';
 import { writeIosCompanionDatabase } from './iosCompanionActiveDatabase';
@@ -59,7 +59,7 @@ beforeEach(async () => {
 afterEach(async () => { await library?.close(); await closeLibraries(); });
 
 it('keeps the search snapshot when one real request commits and the next request fails', { meta: { calibratedMs: 30000 } }, async () => {
-  const before = await searchCompanionFullTextSnapshot('alpha');
+  const before = await searchCompanionFullTextPage('alpha', { pageSize: 1000 });
   const original = JSON.stringify(before);
   const apply = (seq: number) => {
     updateSource(source, seq);
@@ -70,7 +70,7 @@ it('keeps the search snapshot when one real request commits and the next request
   library.database.exec("CREATE TRIGGER fail_pack BEFORE INSERT ON external_documents BEGIN SELECT RAISE(ABORT,'later pack failure'); END");
   await expect(apply(2)).rejects.toThrow('later pack failure');
   expect(JSON.stringify(before)).toBe(original);
-  const latest = await searchCompanionFullTextSnapshot('alpha');
+  const latest = await searchCompanionFullTextPage('alpha', { pageSize: 1000 });
   expect(latest.external.find((row) => row.document_id === '000000')?.excerpt).toContain('alpha pack 1');
   expect(latest.external.find((row) => row.document_id === '000000')?.content).toBe('');
   expect(library.database.prepare("SELECT content FROM external_documents WHERE document_id='000000'").get())

@@ -6,7 +6,9 @@ import {
 import { projectMarkdownExcerptText } from '../../features/nodes/model/nodeListLabelProjection';
 
 import type { CompanionFeedSearchResult } from './companion/runtime/companionFeed';
-import { loadCompanionSearchSnapshot } from './companion/runtime/companionSearchSnapshot';
+import {
+  loadCompanionSearchPage, type CompanionSearchCursors, type CompanionSearchPageRequest
+} from './companion/runtime/companionSearchSnapshot';
 import { loadCompanionWorkspaceNode } from './companion/runtime/companionWorkspaceNodeStore';
 import { searchIosTopics } from './companion/runtime/iosCompanionActiveDatabaseReads';
 import { normalizeExternalDocumentSearchResult, searchCompanionExternalDocuments } from './companionExternalDocuments';
@@ -29,7 +31,7 @@ export interface CompanionTopicSearchResult {
 
 export interface CompanionFullTextSearchResults {
   external: Awaited<ReturnType<typeof searchCompanionExternalDocuments>>;
-  /** Posts not saved as a Topic; a saved post is answered by its Topic. Only the snapshot search fills them. */
+  /** Posts not saved as a Topic; a saved post is answered by its Topic. Only the first page of the paged search fills them. */
   feed: CompanionFeedSearchResult[];
   pdf: Awaited<ReturnType<typeof searchCompanionPdfPageText>>;
   strategy: FullTextSearchIndexStrategy;
@@ -64,18 +66,25 @@ export async function searchCompanionFullText(query: string, limit?: number, off
   return { external, feed: [], pdf, strategy, topics };
 }
 
-export async function searchCompanionFullTextSnapshot(query: string, signal?: AbortSignal): Promise<CompanionFullTextSearchResults> {
+export type CompanionFullTextSearchPage = CompanionFullTextSearchResults & { next: CompanionSearchCursors };
+export type { CompanionSearchCursors };
+const NO_MORE: CompanionSearchCursors = { external: null, pdf: null, topics: null };
+
+export async function searchCompanionFullTextPage(
+  query: string, request: CompanionSearchPageRequest, signal?: AbortSignal
+): Promise<CompanionFullTextSearchPage> {
   const normalizedQuery = query.trim();
   const strategy = await loadCompanionFullTextSearchStrategyOrDefault();
-  if (!normalizedQuery || !isNativeCompanionTopicSearchRuntime()) return { external: [], feed: [], pdf: [], strategy, topics: [] };
+  if (!normalizedQuery || !isNativeCompanionTopicSearchRuntime()) return { external: [], feed: [], next: NO_MORE, pdf: [], strategy, topics: [] };
   signal?.throwIfAborted();
-  const snapshot = await loadCompanionSearchSnapshot(normalizedQuery, signal);
+  const page = await loadCompanionSearchPage(normalizedQuery, request, signal);
   return {
     strategy,
-    feed: snapshot.feed,
-    topics: (snapshot.topics as unknown as NativeTopicSearchResult[]).map(toCompanionTopicSearchResult),
-    pdf: snapshot.pdf as unknown as CompanionFullTextSearchResults['pdf'],
-    external: snapshot.external.map((row) => normalizeExternalDocumentSearchResult(
+    feed: page.feed,
+    next: page.next,
+    topics: (page.topics as unknown as NativeTopicSearchResult[]).map(toCompanionTopicSearchResult),
+    pdf: page.pdf as unknown as CompanionFullTextSearchResults['pdf'],
+    external: page.external.map((row) => normalizeExternalDocumentSearchResult(
       row as unknown as Parameters<typeof normalizeExternalDocumentSearchResult>[0]
     ))
   };
