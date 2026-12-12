@@ -10,6 +10,7 @@ import {
   readPendingRelearnNodes,
   resolvePendingNodeOrder,
   resolvePendingReadingProgress,
+  settlePendingReadingProgress,
   resolvePendingRelearnNode,
   stagePendingNodeOrder,
   stagePendingReadingProgress,
@@ -148,7 +149,8 @@ async function replayPendingReadingProgress() {
   const runtimeInvoke = getRuntimeInvoke();
   if (!runtimeInvoke) throw new Error('runtime bridge unavailable for pending reading progress');
   await runtimeInvoke(NATIVE_COMMANDS.saveReadingProgress, entry.payload);
-  if (!resolvePendingReadingProgress(entry)) throw new Error('pending reading progress acknowledgement failed');
+  // A newer save replacing or clearing the entry is normal; only a failed journal write is a fault.
+  if (settlePendingReadingProgress(entry) === 'write_failed') throw new Error('pending reading progress acknowledgement failed');
 }
 
 export async function replayPendingWorkspaceDurableMutations() {

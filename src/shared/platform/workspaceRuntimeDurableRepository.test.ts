@@ -10,7 +10,8 @@ import {
   readPendingReadingProgress,
   readPendingRelearnNodes,
   resetPendingDurableMutationsForTests,
-  stagePendingNodeOrder
+  stagePendingNodeOrder,
+  stagePendingReadingProgress
 } from './workspacePendingDurableMutations';
 import {
   replayPendingWorkspaceDurableMutations,
@@ -64,6 +65,42 @@ describe('workspace durable runtime repository', () => {
     await replayPendingWorkspaceDurableMutations();
 
     expect(readPendingNodeOrder()).toBeNull();
+  });
+
+  it('treats a reading progress entry replaced during replay as settled, not a failure', async () => {
+    stagePendingReadingProgress(readingPayload);
+    const newer = { ...readingPayload, updatedAt: '2026-07-10T10:05:00.000Z' };
+    vi.mocked(getRuntimeInvoke).mockReturnValue(vi.fn().mockImplementation(async () => {
+      stagePendingReadingProgress(newer);
+      return null;
+    }));
+
+    await expect(replayPendingWorkspaceDurableMutations()).resolves.toBeUndefined();
+
+    expect(readPendingReadingProgress()?.payload).toEqual(newer);
+  });
+
+  it('treats a reading progress entry cleared during replay as settled', async () => {
+    stagePendingReadingProgress(readingPayload);
+    vi.mocked(getRuntimeInvoke).mockReturnValue(vi.fn().mockImplementation(async () => {
+      resetPendingDurableMutationsForTests();
+      return null;
+    }));
+
+    await expect(replayPendingWorkspaceDurableMutations()).resolves.toBeUndefined();
+  });
+
+  it('still fails replay when the journal write actually fails', async () => {
+    stagePendingReadingProgress(readingPayload);
+    vi.mocked(getRuntimeInvoke).mockReturnValue(vi.fn().mockImplementation(async () => {
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('quota');
+      });
+      return null;
+    }));
+
+    await expect(replayPendingWorkspaceDurableMutations())
+      .rejects.toThrow('pending reading progress acknowledgement failed');
   });
 
   it('reports terminal failure when recovery staging is unavailable', () => {

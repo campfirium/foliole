@@ -156,11 +156,18 @@ export function resolvePendingRelearnNode(nodeId: string, ack: PendingDurableAck
   return writeSnapshot(snapshot);
 }
 
-export function resolvePendingReadingProgress(ack: PendingDurableAck) {
+export type PendingResolveOutcome = 'resolved' | 'superseded' | 'write_failed';
+
+/** Distinguishes an entry already replaced or cleared (normal) from a failed journal write (real fault). */
+export function settlePendingReadingProgress(ack: PendingDurableAck): PendingResolveOutcome {
   const snapshot = readSnapshot();
-  if (!matches(snapshot.readingProgress, ack)) return false;
+  if (!matches(snapshot.readingProgress, ack)) return 'superseded';
   snapshot.readingProgress = null;
-  return writeSnapshot(snapshot);
+  return writeSnapshot(snapshot) ? 'resolved' : 'write_failed';
+}
+
+export function resolvePendingReadingProgress(ack: PendingDurableAck) {
+  return settlePendingReadingProgress(ack) === 'resolved';
 }
 
 export function readPendingNodeOrder() {
