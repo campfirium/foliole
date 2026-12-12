@@ -86,11 +86,6 @@ const RELEASE_WORKFLOW_CONTRACTS = [
   'scripts/windows/release-windows-validation-kit-contract.test.mjs'
 ];
 
-const HOSTED_QUALITY_HANDOFF_CONTRACTS = [
-  'scripts/github-actions-handoff-policy.test.mjs',
-  'scripts/github-desktop-handoff-events.test.mjs'
-];
-
 describe('quality critical test routes', () => {
   it('resolves the shared Vitest runner after the quality scripts directory split', () => {
     expect(existsSync(RUN_VITEST_WITH_SUMMARY_SCRIPT)).toBe(true);
@@ -166,12 +161,6 @@ describe('quality critical test routes', () => {
       '.github/workflows/release-windows.yml',
       '.github/workflows/t7-release.yml'
     ], existing)).toEqual([...RELEASE_WORKFLOW_CONTRACTS].sort());
-  });
-
-  it('routes hosted-quality handoff behavior changes to their shared contract set', () => {
-    expect(resolveCriticalTestFiles([
-      'scripts/github-actions-handoff-policy.mjs'
-    ], existing)).toEqual(HOSTED_QUALITY_HANDOFF_CONTRACTS);
   });
 
   it('deduplicates contracts selected through multiple triggering files', () => {

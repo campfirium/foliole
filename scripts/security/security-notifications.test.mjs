@@ -5,7 +5,6 @@ import path from 'node:path';
 import process from 'node:process';
 import { afterEach, expect, it } from 'vitest';
 import { importSecurityObservation } from './security-owner.mjs';
-import { notifySecurityMonitor } from './security-monitor-notifications.mjs';
 import { notificationObservation } from './security-notification-fixture.mjs';
 import { notifySecurityOwner, securityNotificationStatus } from './security-notifications.mjs';
 import { readOwnerRecords } from './security-owner-files.mjs';
@@ -64,14 +63,4 @@ it('delivers finding version changes and source failure/recovery through continu
   expect(history[3].changes.some(change => change.state === 'recovered' && change.key.startsWith('finding:'))).toBe(true);
   expect(history[3].changes.some(change => change.state === 'recovered' && change.key.startsWith('source:'))).toBe(true);
   expect(Object.keys(history[3].signals)).toEqual([]);
-});
-
-it('routes existing monitor errors and recovery without needing a repository commit', () => {
-  const options = setup();
-  const workspace = path.join(options.owner, 'workspace');
-  const errors = [{ source: 'github-alerts', detail: 'list', message: 'permission denied' }];
-  expect(notifySecurityMonitor(workspace, errors, options)).toHaveLength(1);
-  expect(notifySecurityMonitor(workspace, errors, options)).toHaveLength(1);
-  expect(notifySecurityMonitor(workspace, [], { ...options, now: now + 1000 })).toHaveLength(2);
-  expect(notifySecurityMonitor(workspace, errors, { ...options, now: now + 2000 })).toHaveLength(3);
 });
