@@ -6,12 +6,13 @@ import { feedTopicNodeIdFor } from './feedTopicId.js';
 
 export const FEED_SIDECAR_FILE_NAME = 'foliole-feed.db';
 export const FEED_SIDECAR_SCHEMA_NAME = 'feed';
-export const FEED_SIDECAR_SCHEMA_VERSION = 7;
+export const FEED_SIDECAR_SCHEMA_VERSION = 8;
 /** Newest version reached by statements alone; v6 rewrites state rows and their sync records. */
 export const FEED_SIDECAR_STATEMENTS_VERSION = 5;
 
 /**
- * Feed articles live in their own attached database: kept indefinitely, never
+ * Feed articles live in their own attached database: kept (a read post's body is shortened to a preview after the
+ * retention period, see feedRetention.ts; the post itself stays), never
  * part of library backups (SQLite backup copies only the main schema).
  */
 const FEED_SIDECAR_SCHEMA_V1 = [
@@ -134,6 +135,12 @@ export const FEED_SEARCH_INDEX_BACKFILL = [
     SELECT m.row_id, i.title, i.content FROM feed.feed_items i JOIN feed.feed_search_map m ON m.item_id = i.id`
 ];
 
+/**
+ * v8: when a post's body was shortened to a preview by retention (see feedRetention.ts). Part of the post's sync
+ * payload only while set, so posts that were never compacted keep their record hashes.
+ */
+export const FEED_SIDECAR_SCHEMA_V8 = ['ALTER TABLE feed.feed_items ADD COLUMN compacted_at TEXT'];
+
 /** Statements that bring an attached Feed database from `version` to the current schema, without the data backfills. */
 export function feedSidecarUpgradeStatements(version: number) {
   return [
@@ -180,6 +187,11 @@ export function ensureFeedSidecar(sqlite: DatabaseMigrationTarget, sidecarPath: 
   if (version < 7) sqlite.transaction(() => {
     for (const statement of FEED_SIDECAR_SCHEMA_V7) sqlite.exec(statement);
     for (const statement of FEED_SEARCH_INDEX_BACKFILL) sqlite.exec(statement);
+    sqlite.pragma(`${FEED_SIDECAR_SCHEMA_NAME}.user_version = 7`);
+  })();
+  if (version < 8) sqlite.transaction(() => {
+    const hasColumn = (sqlite.prepare('PRAGMA feed.table_info(feed_items)').all() as { name: string }[]).some((column) => column.name === 'compacted_at');
+    if (!hasColumn) for (const statement of FEED_SIDECAR_SCHEMA_V8) sqlite.exec(statement);
     sqlite.pragma(`${FEED_SIDECAR_SCHEMA_NAME}.user_version = ${FEED_SIDECAR_SCHEMA_VERSION}`);
   })();
 }

@@ -106,7 +106,7 @@ it('builds the index for posts that exist when a version 6 database upgrades', (
   sqlite.exec('DROP TABLE feed.feed_search; DROP TABLE feed.feed_search_map; PRAGMA feed.user_version = 6');
   ensureFeedSidecar(sqlite, sidecarPath);
   expect(listFeedItems(sqlite, { query: '搜索索引' }).map((item) => item.title)).toEqual(['周报']);
-  expect(sqlite.pragma('feed.user_version', { simple: true })).toBe(7);
+  expect(sqlite.pragma('feed.user_version', { simple: true })).toBe(8);
 });
 
 it('searches through DbPort the same way, with an excerpt around the match', async () => {
@@ -128,7 +128,7 @@ it('builds the index when a phone attaches an older Feed database through DbPort
     const port = createBetterSqliteDbPort(phone);
     await attachFeedSidecarPort(port, path.join(root, 'phone.db'));
     expect((await searchFeedItemsPort(port, ['搜索索引'])).map((hit) => hit.title)).toEqual(['周报']);
-    expect((await port.query('PRAGMA feed.user_version'))[0]).toEqual({ user_version: 7 });
+    expect((await port.query('PRAGMA feed.user_version'))[0]).toEqual({ user_version: 8 });
   } finally {
     phone.close();
   }

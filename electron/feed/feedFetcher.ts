@@ -2,6 +2,7 @@ import type { DatabaseMigrationTarget } from '../../lib/core/database/migrationT
 import { isPrivateNetworkFeedUrl } from '../../lib/core/feed/cloudFetchingRules.js';
 import { classifyFeedFailure } from '../../lib/core/feed/feedFailure.js';
 import { detectFeedGap, earliestFeedItemDate, hasKnownFeedItem, recordFeedGap } from '../../lib/core/feed/feedGaps.js';
+import { compactFeedItemsInBatches } from '../../lib/core/feed/feedRetention.js';
 import { isFeedSubscriptionBackingOff } from '../../lib/core/feed/feedSchedule.js';
 import { ensureFeedSidecar } from '../../lib/core/feed/feedSidecarSchema.js';
 import {
@@ -300,5 +301,7 @@ export async function refreshFeedSubscriptions(deps: FeedFetcherDeps, sourceIds:
       if (!(error instanceof FeedSubscriptionError)) throw error;
     }
   }
+  // Old read posts of what this computer fetches give up their bodies; other devices receive the shortened posts by sync.
+  await compactFeedItemsInBatches(deps.withDatabase);
   return results;
 }

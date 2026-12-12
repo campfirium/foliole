@@ -74,20 +74,20 @@ export async function applyFeedReplacedObject(port: DbPort, record: SyncObjectRe
   const sourceId = text(payload.source_id) ?? '';
   const dedupKey = text(payload.dedup_key);
   await port.run(`INSERT INTO feed.feed_items (id, source_id, url, title, author, site_name, published_at, summary, image_url,
-      content, content_kind, word_count, fetched_at, updated_at, sort_at, topic_node_id, body_hash, dedup_key, tags_json)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET
+      content, content_kind, word_count, fetched_at, updated_at, sort_at, topic_node_id, body_hash, dedup_key, tags_json, compacted_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET
       source_id = excluded.source_id, url = excluded.url, title = excluded.title, author = excluded.author,
       site_name = excluded.site_name, published_at = excluded.published_at, summary = excluded.summary,
       image_url = excluded.image_url, content = excluded.content, content_kind = excluded.content_kind,
       word_count = excluded.word_count, fetched_at = excluded.fetched_at, updated_at = excluded.updated_at,
       sort_at = excluded.sort_at, body_hash = excluded.body_hash, dedup_key = excluded.dedup_key,
-      tags_json = excluded.tags_json`, [
+      tags_json = excluded.tags_json, compacted_at = excluded.compacted_at`, [
     record.object_id, sourceId, text(payload.url), text(payload.title) ?? '', text(payload.author), text(payload.site_name),
     text(payload.published_at), text(payload.summary), text(payload.image_url), content,
     text(payload.content_kind) === 'full' ? 'full' : 'summary', integer(payload.word_count),
     text(payload.fetched_at) ?? record.updated_at, text(payload.updated_at) ?? record.updated_at,
     text(payload.sort_at) ?? record.updated_at, feedTopicNodeIdFor(record.object_id), text(payload.body_blob_hash), dedupKey,
-    text(payload.tags_json)
+    text(payload.tags_json), text(payload.compacted_at)
   ]);
   // A computer that later takes over fetching must know this post was already seen.
   if (dedupKey) {

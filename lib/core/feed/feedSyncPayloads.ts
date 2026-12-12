@@ -41,7 +41,7 @@ export const FEED_SYNC_PAYLOAD_SQL: Readonly<Record<FeedSyncObjectType, string>>
     'site_name', site_name, 'published_at', published_at, 'summary', summary, 'image_url', image_url,
     'content_kind', content_kind, 'word_count', word_count, 'fetched_at', fetched_at, 'updated_at', updated_at,
     'sort_at', sort_at, 'dedup_key', dedup_key, 'body_blob_hash', body_hash),
-    json_object('tags_json', tags_json)) AS payload_json
+    json_object('tags_json', tags_json, 'compacted_at', compacted_at)) AS payload_json
     FROM feed.feed_items WHERE id = ?`,
   feed_item_state: `${FEED_ITEM_STATE_PAYLOAD_SELECT} WHERE item_id = ?`,
   feed_item_progress: 'SELECT payload_json FROM feed.feed_item_progress WHERE item_id = ?',

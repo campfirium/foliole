@@ -121,7 +121,7 @@ export function replaceFeedItemWithFullText(sqlite: DatabaseMigrationTarget, inp
   const now = input.now ?? new Date().toISOString();
   return sqlite.transaction(() => {
     const changed = sqlite.prepare(`UPDATE feed.feed_items SET content = ?, content_kind = 'full', word_count = ?,
-      body_hash = ?, updated_at = ?, image_url = COALESCE(image_url, ?) WHERE id = ?`)
+      body_hash = ?, updated_at = ?, image_url = COALESCE(image_url, ?), compacted_at = NULL WHERE id = ?`)
       .run(input.content, input.wordCount, feedBodyHash(input.content), now, firstMarkdownImage(input.content), input.itemId) as { changes?: number };
     if (!changed.changes) return false;
     recordFeedSyncChange(sqlite, 'feed_item', input.itemId, now);
@@ -138,7 +138,7 @@ export const FEED_AUTO_FULL_TEXT_LIMIT = 10;
  * full text fetches. Older ones wait until they are opened.
  */
 export function listFeedAutoFullTextCandidates(sqlite: DatabaseMigrationTarget, sourceId: string, itemIds?: string[]) {
-  const summaryOnly = `SELECT id FROM feed.feed_items WHERE source_id = ? AND content_kind = 'summary' AND url IS NOT NULL`;
+  const summaryOnly = `SELECT id FROM feed.feed_items WHERE source_id = ? AND content_kind = 'summary' AND url IS NOT NULL AND compacted_at IS NULL`;
   if (!itemIds) {
     return (sqlite.prepare(`${summaryOnly} ORDER BY sort_at DESC, id LIMIT ?`).all(sourceId, FEED_AUTO_FULL_TEXT_LIMIT) as
       { id: string }[]).map((row) => row.id);

@@ -6,6 +6,7 @@ import {
   FEED_SIDECAR_FILE_NAME,
   FEED_SIDECAR_SCHEMA_NAME,
   FEED_SIDECAR_SCHEMA_V7,
+  FEED_SIDECAR_SCHEMA_V8,
   FEED_SIDECAR_SCHEMA_VERSION,
   FEED_SIDECAR_STATEMENTS_VERSION,
   feedSidecarUpgradeStatements
@@ -45,10 +46,19 @@ export async function attachFeedSidecarPort(port: DbPort, databasePath: string) 
   if (version < FEED_SIDECAR_SCHEMA_VERSION) {
     // Safe to repeat, and the version moves only after both database files have committed.
     if (version < 6) await retireFeedIgnorePort(port);
-    // The search index is built and the version moves in one transaction, so a phone never holds half an index.
+    // Each step and its version move in one transaction, so a phone never holds half an index.
+    if (version < 7) {
+      await port.transaction(async (tx) => {
+        for (const statement of FEED_SIDECAR_SCHEMA_V7) await tx.run(statement);
+        for (const statement of FEED_SEARCH_INDEX_BACKFILL) await tx.run(statement);
+        await tx.run(`PRAGMA ${FEED_SIDECAR_SCHEMA_NAME}.user_version = 7`);
+      });
+    }
     await port.transaction(async (tx) => {
-      for (const statement of FEED_SIDECAR_SCHEMA_V7) await tx.run(statement);
-      for (const statement of FEED_SEARCH_INDEX_BACKFILL) await tx.run(statement);
+      const columns = await tx.query<{ name: string }>('PRAGMA feed.table_info(feed_items)');
+      if (!columns.some((column) => column.name === 'compacted_at')) {
+        for (const statement of FEED_SIDECAR_SCHEMA_V8) await tx.run(statement);
+      }
       await tx.run(`PRAGMA ${FEED_SIDECAR_SCHEMA_NAME}.user_version = ${FEED_SIDECAR_SCHEMA_VERSION}`);
     });
   }
