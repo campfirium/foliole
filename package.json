@@ -330,7 +330,8 @@
     "@napi-rs/wasm-runtime": {
       "@emnapi/core": "2.0.0-beta.5",
       "@emnapi/runtime": "2.0.0-beta.5"
-    }
+    },
+    "tar": "8.1.3"
   },
   "allowScripts": {
     "file:electron/vendor/winstaller-backport/electron-winstaller-5.4.4-foliole.3.tgz": true
