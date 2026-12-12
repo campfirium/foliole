@@ -245,6 +245,7 @@
   {"id": "setting:desktop.readwise.sync.title", "mobile": "desktopOnly", "reason": "Readwise Reader 导入拍板等需求再做", "capmapRef": "readwise-reader"},
   {"id": "setting:desktop.superMemoDrafts.originalCollectionFolder", "mobile": "desktopOnly", "reason": "拍板不做 SuperMemo 迁入", "capmapRef": "supermemo"},
   {"id": "setting:desktop.superMemoDrafts.xmlExportFile", "mobile": "desktopOnly", "reason": "拍板不做 SuperMemo 迁入", "capmapRef": "supermemo"},
+  {"id": "setting:editor-feed-frontmatter-meta", "mobile": "desktopOnly", "reason": "手机 Feed 阅读页自带标题区，已显示来源、作者、发布时间"},
   {"id": "setting:editor-frontmatter-meta", "mobile": "desktopOnly", "reason": "2026-11-25 用户决定手机端不做：frontmatter 元信息设置"},
   {"id": "setting:editor-highlight-annotation-prefix", "mobile": "entry", "mobileEntry": "设置 → 高亮批注前缀", "capmapRef": "highlight-text"},
   {"id": "setting:editor-immersive-double-click-edit", "mobile": "desktopOnly", "reason": "鼠标双击进编辑按设计不提供", "capmapRef": "entry-immersive-double-click-edit"},

@@ -279,3 +279,26 @@ describe('live markdown block rendering', () => {
     adapter.destroy();
   });
 });
+
+describe('per-surface meta line fields', () => {
+  const content = '---\nauthor: Jane Doe\npublished_at: "2026-12-01T08:30:00.000Z"\n---\n# Title';
+
+  it('shows the fields its surface asks for, with the publish time as a readable local time', () => {
+    const { adapter, host } = createAdapterHost(content, { frontmatterMetaFields: 'author, published_at' });
+    const expected = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' })
+      .format(new Date('2026-12-01T08:30:00.000Z'));
+
+    const items = Array.from(host.querySelectorAll('.cm-md-frontmatter-meta-item'), (item) => item.textContent);
+    expect(items).toEqual(['Jane Doe', expected]);
+
+    adapter.destroy();
+  });
+
+  it('keeps the document fields for editors that ask for nothing', () => {
+    const { adapter, host } = createAdapterHost(content);
+
+    expect(host.querySelector('.cm-md-frontmatter-meta-line')?.textContent).toBe('Jane Doe');
+
+    adapter.destroy();
+  });
+});

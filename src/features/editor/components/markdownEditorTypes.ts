@@ -36,6 +36,8 @@ export interface MarkdownEditorProps {
   contentPaddingBottom?: string;
   /** Fixed per mount; remount the editor (e.g. via `key`) to switch. Defaults to the global setting. */
   displayMode?: EditorDisplayMode;
+  /** Meta line fields, fixed per mount like `displayMode`. Defaults to the document setting. */
+  frontmatterMetaFields?: string;
   fitBlockImagesToViewport?: boolean;
   fullscreenImagePreview?: boolean;
   textAnchorDecorations?: readonly EditorTextAnchorDecoration[];

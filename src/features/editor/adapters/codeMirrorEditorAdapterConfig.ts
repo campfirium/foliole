@@ -23,7 +23,7 @@ import { preserveDevanagariConjunctPointerSelection } from './devanagariPointerS
 import { editorDiffDecorationsStateField } from './lineDiffDecorations';
 import { createLiveMarkdownExtensions } from './liveMarkdown';
 import { createApplicationCutExtensions } from './liveMarkdownInteractions';
-import { createLiveMarkdownStateExtensions, editorDisplayModeOverrideFacet, trailingDividerFacet } from './liveMarkdownState';
+import { createLiveMarkdownStateExtensions, editorDisplayModeOverrideFacet, frontmatterMetaFieldsOverrideFacet, trailingDividerFacet } from './liveMarkdownState';
 import { trailingDividerExtension } from './liveMarkdownTrailingDivider';
 import { markdownInputAssist } from './markdownInputAssist';
 
@@ -135,6 +135,7 @@ function createReadOnlyDocumentDomHandlers(options: CodeMirrorEditorAdapterOptio
 function createEditorOptionFacets(options: CodeMirrorEditorAdapterOptions): Extension[] {
   return [
     editorDisplayModeOverrideFacet.of(options.displayMode ?? null),
+    frontmatterMetaFieldsOverrideFacet.of(options.frontmatterMetaFields ?? null),
     trailingDividerFacet.of(options.trailingDivider === true)
   ];
 }

@@ -10,6 +10,7 @@ export function createMarkdownEditorAdapter(args: {
   applicationCutEnabled: boolean | undefined;
   debugId: string | undefined;
   displayMode: EditorDisplayMode | undefined;
+  frontmatterMetaFields: string | undefined;
   hideTitleHeading: boolean;
   host: HTMLDivElement;
   initialContent: string;
@@ -33,6 +34,7 @@ export function createMarkdownEditorAdapter(args: {
   return new CodeMirrorEditorAdapter(args.host, {
     ...(args.applicationCutEnabled !== undefined ? { applicationCutEnabled: args.applicationCutEnabled } : {}),
     ...(args.displayMode !== undefined ? { displayMode: args.displayMode } : {}),
+    ...(args.frontmatterMetaFields !== undefined ? { frontmatterMetaFields: args.frontmatterMetaFields } : {}),
     hideTitleHeading: args.hideTitleHeading,
     initialContent: args.initialContent,
     nodeId: args.nodeId,

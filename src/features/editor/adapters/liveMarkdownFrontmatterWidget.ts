@@ -43,10 +43,19 @@ function displaySourceText(value: string) {
   return url ? url.hostname.replace(/^www\./i, '') : value;
 }
 
+/** Stored timestamps are machine strings; the meta line shows them as local date and time. */
+function displayTimestampText(value: string) {
+  const text = value.replace(/^(["'])(.*)\1$/, '$2');
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(text)) return value;
+  const date = new Date(text);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat(getStoredAppLocale(), { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+}
+
 function getEntryText(entry: FrontmatterEntry, key: string) {
   const isSource = isSourceLikeField(key);
   return entry.values
-    .map((value) => isSource ? displaySourceText(value.href ?? value.text) : value.text)
+    .map((value) => isSource ? displaySourceText(value.href ?? value.text) : displayTimestampText(value.text))
     .filter(Boolean)
     .join(', ');
 }

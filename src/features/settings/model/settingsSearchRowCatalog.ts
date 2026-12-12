@@ -60,6 +60,7 @@ const SETTINGS_SEARCH_ROW_DEFINITIONS: SearchRowDefinition[] = [
   row('editor', 'editor-save-remote-images-locally', 'settings.search.editorRemoteImages.title', 'settings.search.editorRemoteImages.description', 'settings.search.editorRemoteImages.terms'),
   row('editor', 'editor-highlight-annotation-prefix', 'settings.search.editorHighlightPrefix.title', 'settings.search.editorHighlightPrefix.description'),
   row('editor', 'editor-frontmatter-meta', 'settings.search.editorFrontmatter.title', 'settings.search.editorFrontmatter.description'),
+  row('editor', 'editor-feed-frontmatter-meta', 'settings.search.editorFeedFrontmatter.title', 'settings.search.editorFeedFrontmatter.description'),
   row('editor', 'editor-long-cloze-mistake-guard', 'settings.search.editorLongCloze.title', 'settings.search.editorLongCloze.description'),
   row('review', 'review-desired-retention', 'settings.search.reviewRetention.title', 'settings.scheduling.retention'),
   row('review', 'review-maximum-interval', 'settings.scheduling.intervalTitle', 'settings.scheduling.interval'),

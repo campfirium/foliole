@@ -22,6 +22,7 @@ function syncEditorAdapterInputRefs(
 ) {
   refs.applicationCutEnabledRef.current = args.applicationCutEnabled;
   refs.displayModeRef.current = args.displayMode;
+  refs.frontmatterMetaFieldsRef.current = args.frontmatterMetaFields;
   refs.onChangeRef.current = args.onChange;
   refs.onDocumentInputRef.current = args.onDocumentInput;
   refs.onMissingAttachmentResourceRef.current = args.onMissingAttachmentResource;
@@ -50,6 +51,7 @@ function useEditorAdapterInputRefs(
   return {
     applicationCutEnabledRef: useRef(args.applicationCutEnabled),
     displayModeRef: useRef(args.displayMode),
+    frontmatterMetaFieldsRef: useRef(args.frontmatterMetaFields),
     hideTitleHeadingRef: useRef(args.hideTitleHeading),
     initialValueRef: useRef(args.initialValue),
     nodeIdRef: useRef(args.nodeId),
@@ -76,6 +78,7 @@ function useEditorAdapterInputRefs(
 function useEditorAdapterInputs(args: {
   applicationCutEnabled: boolean | undefined;
   displayMode: EditorDisplayMode | undefined;
+  frontmatterMetaFields: string | undefined;
   hideTitleHeading: boolean;
   initialValue: string;
   nodeId: string | null;
@@ -119,6 +122,7 @@ function useEditorAdapterLifecycle(args: {
       applicationCutEnabled: inputs.applicationCutEnabledRef.current,
       debugId,
       displayMode: inputs.displayModeRef.current,
+      frontmatterMetaFields: inputs.frontmatterMetaFieldsRef.current,
       hideTitleHeading: inputs.hideTitleHeadingRef.current,
       host,
       initialContent: inputs.initialValueRef.current,
@@ -179,12 +183,12 @@ export function useEditorAdapter(
   readOnlyInteractionMode: MarkdownEditorProps['readOnlyInteractionMode'],
   trailingDivider: boolean | undefined,
   nodeId: string | null,
-  displayMode?: EditorDisplayMode
+  fixed: { displayMode: EditorDisplayMode | undefined; frontmatterMetaFields: string | undefined }
 ) {
   const adapterRef = useRef<CodeMirrorEditorAdapter | null>(null);
   const inputs = useEditorAdapterInputs({
     applicationCutEnabled,
-    displayMode,
+    ...fixed,
     hideTitleHeading,
     initialValue,
     nodeId,

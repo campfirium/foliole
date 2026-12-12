@@ -167,14 +167,17 @@ function FeedModeEditor({ item, onReady, topic }: {
   onReady: (adapter: EditorAdapter | null) => void;
   topic: ReturnType<typeof useFeedLibraryTopic>;
 }) {
-  const { editorAppearanceKey } = useAppearanceSettings();
+  const { editorAppearanceKey, feedFrontmatterMetaFields } = useAppearanceSettings();
+  // Both Feed editors are remounted when the Feed field list changes.
+  const appearanceKey = `${editorAppearanceKey}-${feedFrontmatterMetaFields}`;
   if (topic.kind === 'loading') return null;
   return topic.kind === 'topic' ? (
           <MarkdownEditor
             className="h-full"
             contentPaddingBottom={READER_END_CUSHION_PADDING}
+            frontmatterMetaFields={feedFrontmatterMetaFields}
             hideTitleHeading={topic.hideTitleHeading}
-            key={`feed-topic-${editorAppearanceKey}-${item.id}-${topic.nodeId}`}
+            key={`feed-topic-${appearanceKey}-${item.id}-${topic.nodeId}`}
             nodeId={topic.nodeId}
             onChange={() => undefined}
             onReady={onReady}
@@ -186,7 +189,8 @@ function FeedModeEditor({ item, onReady, topic }: {
           <MarkdownEditor
             className="h-full"
             contentPaddingBottom={READER_END_CUSHION_PADDING}
-            key={`feed-article-${editorAppearanceKey}-${item.id}`}
+            frontmatterMetaFields={feedFrontmatterMetaFields}
+            key={`feed-article-${appearanceKey}-${item.id}`}
             nodeId={null}
             onChange={() => undefined}
             onReady={onReady}

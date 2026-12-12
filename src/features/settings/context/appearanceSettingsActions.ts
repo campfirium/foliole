@@ -58,6 +58,7 @@ export type AppearanceState = {
   fontColorPresetState: FontColorPreset;
   frontmatterDisplayModeState: FrontmatterDisplayMode;
   frontmatterMetaFieldsState: string;
+  feedFrontmatterMetaFieldsState: string;
   highlightColorPresetState: HighlightColorPreset;
   interfaceFontPresetState: InterfaceFontPreset;
   interfaceFontSizeState: number;
@@ -88,6 +89,7 @@ export type AppearanceState = {
   setFontColorPresetState: Setter<FontColorPreset>;
   setFrontmatterDisplayModeState: Setter<FrontmatterDisplayMode>;
   setFrontmatterMetaFieldsState: Setter<string>;
+  setFeedFrontmatterMetaFieldsState: Setter<string>;
   setHighlightColorPresetState: Setter<HighlightColorPreset>;
   setInterfaceFontPresetState: Setter<InterfaceFontPreset>;
   setInterfaceFontSizeState: Setter<number>;

@@ -7,6 +7,7 @@ export const APP_SETTINGS_STORAGE_KEYS = {
   markdownSyntaxVisibility: 'foliole-markdown-syntax-visibility',
   frontmatterDisplayMode: 'foliole-frontmatter-display-mode',
   frontmatterMetaFields: 'foliole-frontmatter-meta-fields',
+  feedFrontmatterMetaFields: 'foliole-feed-frontmatter-meta-fields',
   highlightAnnotationPrefix: 'foliole-highlight-annotation-prefix',
   annotationPanelPlacement: 'foliole-annotation-panel-placement',
   longClozeFrontGuardMode: 'foliole-long-cloze-front-guard-mode',
@@ -207,6 +208,7 @@ export interface PersistedAppSettings {
   autoLocalizeRemoteImages: boolean;
   frontmatterDisplayMode: FrontmatterDisplayMode;
   frontmatterMetaFields: string;
+  feedFrontmatterMetaFields: string;
   markdownSyntaxVisibility: MarkdownSyntaxVisibility;
   editorDisplayMode: EditorDisplayMode;
 }
@@ -215,6 +217,7 @@ export const DEFAULT_PERSISTED_APP_SETTINGS: PersistedAppSettings = {
   autoLocalizeRemoteImages: true,
   frontmatterDisplayMode: 'compact',
   frontmatterMetaFields: 'author|byline, url|link|source|source_url',
+  feedFrontmatterMetaFields: 'author|byline, url|link|source|source_url, published_at',
   markdownSyntaxVisibility: 'hidden',
   editorDisplayMode: 'preview'
 };

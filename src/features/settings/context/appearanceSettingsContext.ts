@@ -43,6 +43,7 @@ export interface AppearanceSettingsContextValue {
   fontColorPreset: FontColorPreset;
   frontmatterDisplayMode: FrontmatterDisplayMode;
   frontmatterMetaFields: string;
+  feedFrontmatterMetaFields: string;
   selectionColorPreset: SelectionColorPreset;
   selectionToolbarEnabled: boolean;
   selectionToolbarOpacityPercent: number;
@@ -80,6 +81,8 @@ export interface AppearanceSettingsContextValue {
   setFrontmatterDisplayMode: (value: FrontmatterDisplayMode) => void;
   setFrontmatterMetaFields: (value: string) => void;
   resetFrontmatterMetaFields: () => void;
+  setFeedFrontmatterMetaFields: (value: string) => void;
+  resetFeedFrontmatterMetaFields: () => void;
   setHighlightColorPreset: (value: HighlightColorPreset) => void;
   setSelectionColorPreset: (value: SelectionColorPreset) => void;
   setCustomInterfaceFont: (value: string) => void;

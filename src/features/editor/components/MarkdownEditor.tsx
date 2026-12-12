@@ -105,7 +105,7 @@ function useMarkdownEditorModel(props: MarkdownEditorProps) {
     props.readOnlyInteractionMode,
     props.trailingDivider,
     props.nodeId,
-    props.displayMode
+    { displayMode: props.displayMode, frontmatterMetaFields: props.frontmatterMetaFields }
   );
   const { closePreview, previewImage } = useMarkdownImagePreview(hostRef);
   const { closePreview: closeMermaidPreview, previewMermaid } = useMarkdownMermaidPreview(hostRef);

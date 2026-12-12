@@ -1,6 +1,11 @@
 import { setEditorDisplayMode } from '../../editor/model/editorDisplayMode';
 import { type FrontmatterDisplayMode, setFrontmatterDisplayMode } from '../../editor/model/frontmatterDisplayModeSetting';
-import { resetFrontmatterMetaFields, setFrontmatterMetaFields } from '../../editor/model/frontmatterMetaFieldsSetting';
+import {
+  resetFeedFrontmatterMetaFields,
+  resetFrontmatterMetaFields,
+  setFeedFrontmatterMetaFields,
+  setFrontmatterMetaFields
+} from '../../editor/model/frontmatterMetaFieldsSetting';
 import { type MarkdownSyntaxVisibility, setMarkdownSyntaxVisibility } from '../../editor/model/markdownSyntaxSetting';
 import { setAutoLocalizeRemoteImages } from '../../editor/model/remoteImageLocalizationSetting';
 import { setSelectionToolbarEnabled, setSelectionToolbarOpacityPercent } from '../../editor/model/selectionToolbarSettings';
@@ -35,6 +40,8 @@ export type GeneralAppearanceActions = Pick<
   AppearanceSettingsContextValue,
   | 'resetInterfaceFontSize'
   | 'resetFrontmatterMetaFields'
+  | 'resetFeedFrontmatterMetaFields'
+  | 'setFeedFrontmatterMetaFields'
   | 'setAutoLocalizeRemoteImages'
   | 'setBaseColorMode'
   | 'setCustomInterfaceFont'
@@ -68,6 +75,8 @@ export function createGeneralAppearanceActions(state: AppearanceState): GeneralA
   return {
     resetInterfaceFontSize: () => (setInterfaceFontSize(INTERFACE_FONT_SIZE_DEFAULT), state.setInterfaceFontSizeState(INTERFACE_FONT_SIZE_DEFAULT)),
     resetFrontmatterMetaFields: () => state.setFrontmatterMetaFieldsState(resetFrontmatterMetaFields()),
+    resetFeedFrontmatterMetaFields: () => state.setFeedFrontmatterMetaFieldsState(resetFeedFrontmatterMetaFields()),
+    setFeedFrontmatterMetaFields: (value: string) => state.setFeedFrontmatterMetaFieldsState(setFeedFrontmatterMetaFields(value)),
     setAutoLocalizeRemoteImages: (value: boolean) => (setAutoLocalizeRemoteImages(value), state.setAutoLocalizeRemoteImagesState(value)),
     setBaseColorMode: applyBaseColorMode,
     setCustomInterfaceFont: (value: string) => (setCustomInterfaceFont(value), state.setCustomInterfaceFontState(value)),

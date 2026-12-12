@@ -16,7 +16,7 @@ import {
   setFrontmatterModeEffect
 } from './liveMarkdownFrontmatterWidget';
 import { addLine, addReplace } from './liveMarkdownPrimitives';
-import { activeNodeIdFacet, resolveEditorDisplayMode } from './liveMarkdownState';
+import { activeNodeIdFacet, frontmatterMetaFieldsOverrideFacet, resolveEditorDisplayMode } from './liveMarkdownState';
 
 export { extractFrontmatterEntries, resolveFrontmatterBounds } from '../model/markdownFrontmatterProjection';
 
@@ -120,7 +120,7 @@ function buildFrontmatterDecorationState(
   const titleLine = resolveFrontmatterTitleLine(state, bounds);
   const from = doc.line(bounds.startLine).from;
   const to = doc.line(bounds.endLine).to;
-  const metaFields = getFrontmatterMetaFields();
+  const metaFields = state.facet(frontmatterMetaFieldsOverrideFacet) ?? getFrontmatterMetaFields();
   const discourseMeta = readDiscoursePublishedMeta(doc.toString());
 
   if (resolveEffectiveMode(override) === 'full') {

@@ -26,6 +26,7 @@ import {
 export interface CodeMirrorEditorAdapterOptions {
   applicationCutEnabled?: boolean;
   displayMode?: EditorDisplayMode;
+  frontmatterMetaFields?: string;
   textAnchorDecorations?: readonly EditorTextAnchorDecoration[];
   hideTitleHeading?: boolean;
   initialContent: string;

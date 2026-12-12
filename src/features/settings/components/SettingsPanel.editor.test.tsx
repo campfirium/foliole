@@ -102,3 +102,19 @@ it('edits the long cloze front guard mode from editor settings', () => {
   expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.longClozeFrontGuardSelectionMin)).toBe('0');
   expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.longClozeFrontGuardFrontMax)).toBe('800');
 });
+
+it('edits Feed meta fields without touching the document ones', () => {
+  renderWithMouseGestureProvider(<SettingsPanel {...createProps()} requestedCategory="editor" />);
+
+  const input = screen.getByLabelText('Feed metadata');
+  expect(input).toHaveValue('author|byline, url|link|source|source_url, published_at');
+
+  fireEvent.change(input, { target: { value: 'published_at' } });
+
+  expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.feedFrontmatterMetaFields)).toBe('published_at');
+  expect(screen.getByLabelText('Frontmatter meta fields')).toHaveValue('author|byline, url|link|source|source_url');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Reset Feed metadata fields' }));
+
+  expect(input).toHaveValue('author|byline, url|link|source|source_url, published_at');
+});

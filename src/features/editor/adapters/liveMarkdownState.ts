@@ -75,6 +75,10 @@ export const editorDisplayModeOverrideFacet = Facet.define<EditorDisplayMode | n
   combine: (values) => values[0] ?? null
 });
 
+export const frontmatterMetaFieldsOverrideFacet = Facet.define<string | null, string | null>({
+  combine: (values) => values[0] ?? null
+});
+
 export function resolveEditorDisplayMode(state: EditorState): EditorDisplayMode {
   return state.facet(editorDisplayModeOverrideFacet) ?? getEditorDisplayMode();
 }

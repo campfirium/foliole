@@ -15,6 +15,7 @@ const RUNTIME_MIRRORED_APP_SETTING_NAMES = [
   'markdownSyntaxVisibility',
   'frontmatterDisplayMode',
   'frontmatterMetaFields',
+  'feedFrontmatterMetaFields',
   'highlightAnnotationPrefix',
   'annotationPanelPlacement',
   'longClozeFrontGuardMode',
