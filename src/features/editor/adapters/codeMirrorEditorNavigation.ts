@@ -6,10 +6,11 @@ import { isPositionNearViewportRatio, readEditorScrollMetrics, resolveDocumentPo
 import { clampEditorPosition } from './codeMirrorEditorPosition';
 import { getEditorLineBlockHeight, setEditorScrollTop } from './codeMirrorEditorViewport';
 import { resolvePositionClientRect } from './codeMirrorPositionClientRect';
+import { holdReadingPosition, releaseReadingAnchor } from './codeMirrorReadingAnchor';
 import { restoreEditorSelection, revealEditorSelection, revealEditorSelectionCentered,
   revealEditorSelectionNearest } from './codeMirrorSelectionActions';
 import { toEditorPrimarySelection, toEditorSelectionRanges } from './codeMirrorSelectionRanges';
-import { READING_VIEWPORT_RATIO, resolvePrimaryVisiblePosition } from './codeMirrorVisiblePosition';
+import { resolvePrimaryVisiblePosition } from './codeMirrorVisiblePosition';
 import type { EditorRevealOptions, EditorScrollMetrics, EditorSelection } from './EditorAdapter';
 import { canSelectSourceRange, isPositionInRenderedTable, resolveRenderedTableCaretRect,
   resolveRenderedTablePositionAtPoint } from './liveMarkdownTableGeometry';
@@ -41,13 +42,11 @@ export abstract class CodeMirrorEditorNavigation {
     return isPositionNearViewportRatio(this.view, this.clampPosition(position), ratio, toleranceRatio);
   }
   getViewportRect() { return this.view.scrollDOM.getBoundingClientRect(); }
-  revealPosition(position: number) { revealEditorPosition(this.view, this.clampPosition(position)); }
-  revealReadingPosition(position: number) {
-    // With outer scrolling, CodeMirror's scroller spans the document rather than the viewport.
-    const scrollsOutsideEditor = this.view.dom.closest('[data-scroll-container="outer"]') !== null;
-    const yMargin = scrollsOutsideEditor ? 0 : this.view.scrollDOM.clientHeight * READING_VIEWPORT_RATIO;
-    this.view.dispatch({ effects: EditorView.scrollIntoView(this.clampPosition(position), { y: 'start', yMargin }) });
+  revealPosition(position: number) {
+    releaseReadingAnchor(this.view);
+    revealEditorPosition(this.view, this.clampPosition(position));
   }
+  revealReadingPosition(position: number) { holdReadingPosition(this.view, this.clampPosition(position)); }
   getSelection(): EditorSelection { return toEditorPrimarySelection(this.view.state.selection); }
   getSelectionRanges(): EditorSelection[] { return toEditorSelectionRanges(this.view.state.selection); }
   setNativeSelection(selection: EditorSelection) {
@@ -63,18 +62,23 @@ export abstract class CodeMirrorEditorNavigation {
     setCodeMirrorSelectionRanges(this.view, selections, (position) => this.clampPosition(position));
   }
   revealSelection(selection: EditorSelection, options?: EditorRevealOptions) {
+    releaseReadingAnchor(this.view);
     revealEditorSelection(this.view, selection, (position) => this.clampPosition(position), undefined, options);
   }
   revealSelectionCentered(selection: EditorSelection, options?: EditorRevealOptions) {
+    releaseReadingAnchor(this.view);
     revealEditorSelectionCentered(this.view, selection, (position) => this.clampPosition(position), options);
   }
   revealSelectionNearest(selection: EditorSelection, options?: EditorRevealOptions) {
+    releaseReadingAnchor(this.view);
     revealEditorSelectionNearest(this.view, selection, (position) => this.clampPosition(position), options);
   }
   revealSelectionAtViewportRatio(selection: EditorSelection, ratio: number, options?: EditorRevealOptions) {
+    releaseReadingAnchor(this.view);
     revealEditorSelection(this.view, selection, (position) => this.clampPosition(position), ratio, options);
   }
   restoreSelection(selection: EditorSelection, options?: EditorRevealOptions) {
+    releaseReadingAnchor(this.view);
     restoreEditorSelection(this.view, selection, (position) => this.clampPosition(position), options);
   }
   protected clampPosition(position: number) {
@@ -82,6 +86,9 @@ export abstract class CodeMirrorEditorNavigation {
   }
   getScrollTop() { return this.view.scrollDOM.scrollTop; }
   getLineBlockHeight(lineNumber: number) { return getEditorLineBlockHeight(this.view, lineNumber); }
-  setScrollTop(scrollTop: number) { setEditorScrollTop(this.view, scrollTop); }
+  setScrollTop(scrollTop: number) {
+    releaseReadingAnchor(this.view);
+    setEditorScrollTop(this.view, scrollTop);
+  }
   getScrollMetrics(): EditorScrollMetrics { return readEditorScrollMetrics(this.view); }
 }

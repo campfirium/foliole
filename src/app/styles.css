@@ -416,6 +416,22 @@ body,
   height: 100%;
 }
 
+/*
+ * Mermaid appends a render container and a hidden tooltip to <body>. In normal flow they make the page taller than
+ * the window, and scrolling the editor to a saved position then drags the whole app up, leaving a blank strip below it.
+ */
+body > [id^='dfoliole-mermaid-'] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  visibility: hidden;
+}
+
+body > .mermaidTooltip {
+  position: fixed !important;
+}
+
 body {
   margin: 0;
   background: rgb(var(--role-legacy-canvas-rgb));

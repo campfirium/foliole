@@ -91,20 +91,22 @@ export function useNavigationReadingPosition(
       const focusAnchor = result.focusAnchor && targetNode
         ? resolveTextAnchorLinkInContent(result.focusAnchor, targetNode.content)
         : result.focusAnchor;
+      // Read the saved view when navigating: callers can still hold this callback from an earlier render, whose
+      // snapshot misses the position saved on the last leave and would show that older one first.
+      const savedView = workspace.nodeViewById?.[result.nodeId] ?? nodeViewById[result.nodeId];
       if (!focusAnchor && hasWorkspaceRuntimeRepository()) {
         // Restore the locally saved position in the same step as the switch so the first frame is already there;
         // the shared position is still looked up afterwards and only corrects it when it differs.
-        const localViewState = nodeViewById[result.nodeId];
-        if (hasRestorableNodeViewState(localViewState)) {
+        if (hasRestorableNodeViewState(savedView)) {
           requestReadingPositionApply({
-            nodeId: result.nodeId, reason: 'node-navigation', runtime, ...resolveViewRestore(localViewState!)
+            nodeId: result.nodeId, reason: 'node-navigation', runtime, ...resolveViewRestore(savedView!)
           });
         }
         return true;
       }
       const nextViewState = focusAnchor
-        ? buildAnchorViewState(focusAnchor, nodeViewById[result.nodeId], 0, true)
-        : nodeViewById[result.nodeId] ?? {
+        ? buildAnchorViewState(focusAnchor, savedView, 0, true)
+        : savedView ?? {
             scrollTop: 0,
             selection: null
           };

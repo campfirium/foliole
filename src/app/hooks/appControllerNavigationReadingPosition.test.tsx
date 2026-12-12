@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import type { NodeViewState } from '../../store/workspaceStore';
+import { useWorkspaceStore, type NodeViewState } from '../../store/workspaceStore';
 
 import {
   useActiveNodeReadingPositionRestore,
@@ -19,6 +19,7 @@ vi.mock('../../shared/platform/workspaceRuntimeRepository', () => runtimeReposit
 beforeEach(() => {
   runtimeRepository.hasWorkspaceRuntimeRepository.mockReset().mockReturnValue(false);
   runtimeRepository.loadReadingResumeFromRuntime.mockReset();
+  useWorkspaceStore.setState({ nodeViewById: {}, nodesById: {} });
 });
 
 function createRuntime() {
@@ -62,6 +63,20 @@ it('does not invent a selection when navigation only has scroll state', () => {
     targetScrollTop: 5400,
     targetSelection: null
   });
+});
+
+it('restores the latest saved position through a callback held from an earlier render', () => {
+  runtimeRepository.hasWorkspaceRuntimeRepository.mockReturnValue(true);
+  const runtime = createRuntime();
+  const stale = { 'node-2': { readingOffset: 591, scrollTop: 0, selection: null } };
+  const view = renderHook(() => useNavigationReadingPosition(runtime as never, stale, vi.fn()));
+  const held = view.result.current.applyNavigationReadingPosition;
+  useWorkspaceStore.setState({ nodesById: { 'node-2': { content: '', id: 'node-2' } } as never });
+  useWorkspaceStore.getState().setNodeViewState('node-2', { readingOffset: 977, scrollTop: 0, selection: null });
+
+  held({ focusAnchor: null, nodeId: 'node-2' });
+
+  expect(runtime.readingPositionRef.current).toEqual({ nodeId: 'node-2', selection: { from: 977, to: 977 } });
 });
 
 it('creates a one-shot centered restore command for text anchor navigation', () => {
