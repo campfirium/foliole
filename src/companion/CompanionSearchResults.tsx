@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { useTranslation } from '../shared/localization/LocalizationProvider';
+import type { CompanionFeedSearchResult } from '../shared/platform/companion/runtime/companionFeed';
 import type { CompanionExternalDocumentSearchResult } from '../shared/platform/companionExternalDocuments';
 import {
   supportsCompanionExtendedSearch,
@@ -14,6 +15,7 @@ type SearchStatus = 'idle' | 'loading' | 'ready' | 'error';
 type ResourceStatus = CompanionTopicSearchResult['bodyStatus'] | CompanionExternalDocumentSearchResult['bodyStatus'];
 
 export function CompanionSearchResults(props: {
+  onOpenFeedItem?: ((result: CompanionFeedSearchResult) => void) | undefined;
   onOpenExternalDocument?: ((document: CompanionExternalDocumentSearchResult) => void) | undefined;
   onOpenPdf?: ((result: CompanionPdfPageTextSearchResult) => void) | undefined;
   onOpenTopic?: ((result: CompanionTopicSearchResult) => void) | undefined;
@@ -23,7 +25,7 @@ export function CompanionSearchResults(props: {
   const t = useTranslation();
   const { results, status } = props.state;
   const hasResults = Boolean(
-    results && (results.topics.length > 0 || results.pdf.length > 0 || results.external.length > 0)
+    results && (results.topics.length > 0 || results.pdf.length > 0 || results.external.length > 0 || results.feed.length > 0)
   );
   if (status === 'loading') return <SearchMessage title={t('companion.search.loading')} />;
   if (status === 'error') {
@@ -41,6 +43,7 @@ export function CompanionSearchResults(props: {
       <TopicResults onOpenTopic={props.onOpenTopic} results={results.topics} />
       <PdfResults onOpen={props.onOpenPdf} results={results.pdf} />
       <ExternalResults onOpen={props.onOpenExternalDocument} results={results.external} />
+      <FeedResults onOpen={props.onOpenFeedItem} results={results.feed} />
     </div>
   );
 }
@@ -118,6 +121,27 @@ function ExternalResults(props: {
           onOpen={props.onOpen ? () => props.onOpen?.(result) : undefined}
           status={resourceStatusLabel(t, result.bodyStatus)}
           title={result.title || result.file_name}
+        />
+      ))}
+    </ResultSection>
+  );
+}
+
+function FeedResults(props: {
+  onOpen?: ((result: CompanionFeedSearchResult) => void) | undefined;
+  results: CompanionFeedSearchResult[];
+}) {
+  const t = useTranslation();
+  if (props.results.length === 0) return null;
+  return (
+    <ResultSection title={t('desktop.feed.title')}>
+      {props.results.map((result) => (
+        <SearchResultItem
+          excerpt={result.excerpt}
+          key={result.itemId}
+          onOpen={props.onOpen ? () => props.onOpen?.(result) : undefined}
+          status={result.siteName}
+          title={result.title || t('companion.search.untitledTopic')}
         />
       ))}
     </ResultSection>

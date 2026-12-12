@@ -26,6 +26,7 @@ export function handleCompanionAndroidBack(model: CompanionShellModel): void {
   if (dispatchCompanionAndroidBack(COMPANION_ANDROID_FLOW_BACK_EVENT)) return;
   if (model.searchExternalDocument) return model.handleExitSearchExternalDocument();
   if (model.searchPdfResult) return model.handleExitSearchPdf();
+  if (model.searchFeedItemId) return model.handleExitSearchFeedItem();
   if (model.isSearchArticleOpen) return model.handleExitSearchArticle();
   if (model.surface.activeAction === 'search' && model.handleExitInlineSearch) return model.handleExitInlineSearch();
   if (model.isBrowseDirectoryOpen) {

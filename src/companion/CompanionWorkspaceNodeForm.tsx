@@ -23,13 +23,14 @@ export function CompanionWorkspaceNodeForm(props: { mode: 'rename' | 'move' | 'c
   const nodes = actions.snapshot?.nodesById ?? {};
   const disabled = actions.busy || actions.pending;
   const directoryLabel = mode === 'create-dive' || mode === 'create-index' ? companionWorkspaceCreateLabels[mode] : null;
-  const submit = () => {
+  const submit = (follow = false) => {
     if (mode === 'create') void actions.execute({ type: 'create', nodeId: `node-${createCompanionUuid()}`, kind,
       title, parentNodeId: props.parentNodeId });
     else if (mode === 'create-dive') void actions.execute({ type: mode, nodeId: createCompanionUuid(), title, sourceId: sourceId || null });
     else if (mode === 'create-index') void actions.execute({ type: mode, nodeId: `node-${createCompanionUuid()}`, title });
     else if (node && mode === 'rename') void actions.execute({ type: 'rename', nodeId: node.id, title });
-    else if (node && mode === 'move') void actions.execute({ type: 'move', nodeId: node.id, parentNodeId: parentId || null });
+    else if (node && mode === 'move') void actions.execute({ type: 'move', nodeId: node.id, parentNodeId: parentId || null },
+      follow ? () => actions.goToNode?.(parentId || null) : undefined);
     else if (node && mode === 'delete') void actions.execute({ type: 'delete', nodeId: node.id });
   };
   return <form onSubmit={event => { event.preventDefault(); submit(); }} className="space-y-4">
@@ -56,5 +57,7 @@ export function CompanionWorkspaceNodeForm(props: { mode: 'rename' | 'move' | 'c
       <button className="min-h-11 w-full rounded bg-companion-subtle px-3 text-sm disabled:opacity-40" type="submit"
         disabled={disabled || ((mode === 'create' || directoryLabel || mode === 'rename') && !title.trim())}>
         {t(mode === 'delete' ? 'companion.workspace.delete' : directoryLabel ?? 'companion.reading.doneEditing')}</button>
+      {mode === 'move' && node && actions.goToNode && <button className="min-h-11 w-full rounded bg-companion-subtle px-3 text-sm disabled:opacity-40"
+        type="button" disabled={disabled} onClick={() => submit(true)}>{t('desktop.palette.move.executeAndGo')}</button>}
     </form>;
 }

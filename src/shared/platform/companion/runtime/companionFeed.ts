@@ -1,3 +1,5 @@
+import { buildFtsSearchQueryPlan } from '../../../../../lib/core/database/ftsSearchQuery';
+import { buildExcerpt } from '../../../../../lib/core/database/workspaceSearchResultBuilders';
 import { readFeedItemScrollRatioPort, saveFeedItemProgressPort } from '../../../../../lib/core/feed/feedItemProgress';
 import type { FeedItemListQuery } from '../../../../../lib/core/feed/feedItemQueries';
 import { saveFeedItemToLibrary, type FeedLibrarySaveResult } from '../../../../../lib/core/feed/feedLibrarySave';
@@ -6,6 +8,7 @@ import {
   listFeedItemsPort,
   listFeedSourcesPort,
   markFeedItemsReadPort,
+  searchFeedItemsPort,
   setFeedItemsReadPort,
   type FeedPhoneSource
 } from '../../../../../lib/core/feed/feedPortQueries';
@@ -90,4 +93,31 @@ export function saveCompanionFeedItem(itemId: string) {
     }), { kind: 'business' }),
     { kind: 'nodes', nodeIds: [feedTopicNodeIdFor(itemId)], structure: true, metadata: true }
   );
+}
+
+export interface CompanionFeedSearchResult {
+  excerpt: string;
+  itemId: string;
+  siteName: string | null;
+  sourceId: string;
+  title: string;
+  updatedAt: string;
+}
+
+/**
+ * Posts for the library search, read on the search's own connection so they share its committed view. A post saved
+ * as a live Topic is left to the Topic's hit. Queries with operators or aliases are not matched against posts,
+ * like the computers' search.
+ */
+export async function searchCompanionFeedPosts(db: DbPort, query: string, limit = 30): Promise<CompanionFeedSearchResult[]> {
+  if (!hasFeedDatabase() || !await isFeedSidecarAttached(db)) return [];
+  const plan = buildFtsSearchQueryPlan(query, []);
+  if (!plan.normalizedQuery || plan.advancedQuery || plan.expandedExpression) return [];
+  const terms = [...plan.queryTokens].sort((left, right) => right.length - left.length);
+  const hits = await searchFeedItemsPort(db, terms, limit);
+  return hits.map((hit) => ({
+    excerpt: buildExcerpt(hit.excerptSource, plan.normalizedQuery),
+    itemId: hit.id, siteName: hit.siteName, sourceId: hit.sourceId, title: hit.title,
+    updatedAt: hit.publishedAt ?? hit.fetchedAt
+  }));
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import type { CompanionFeedSearchResult } from '../shared/platform/companion/runtime/companionFeed';
 import type { CompanionExternalDocumentSearchResult } from '../shared/platform/companionExternalDocuments';
 import type { CompanionTopicSearchResult } from '../shared/platform/companionFullTextSearch';
 import type { CompanionPdfPageTextSearchResult } from '../shared/platform/companionSyncObjects';
@@ -16,11 +17,13 @@ export function useCompanionSearchNavigation(surface: ReturnType<typeof useCompa
     if (followingBacklink) setSearchMatch(null);
   }, [followingBacklink]);
   const [topicNodeId, setTopicNodeId] = useCompanionNavigationField('searchTopicNodeId', null);
+  const [feedItemId, setFeedItemId] = useCompanionNavigationField('searchFeedItemId', null);
   const { externalDocument, setExternalDocument, pdfResult, setPdfResult } = useSearchDocumentResume();
   const clearLocalResult = useCallback(() => {
     setExternalDocument(null);
     setPdfResult(null);
-  }, [setExternalDocument, setPdfResult]);
+    setFeedItemId(null);
+  }, [setExternalDocument, setFeedItemId, setPdfResult]);
   const openTopic = useCallback((result: CompanionTopicSearchResult, query: string) => {
     const nodeId = result.nodeId;
     setSearchMatch({ matchStart: result.matchStart, query });
@@ -32,27 +35,33 @@ export function useCompanionSearchNavigation(surface: ReturnType<typeof useCompa
     setSearchMatch({ matchStart: document.match_start, query });
     setTopicNodeId(null);
     setPdfResult(null);
+    setFeedItemId(null);
     setExternalDocument(document);
-  }, [setExternalDocument, setPdfResult, setTopicNodeId]);
+  }, [setExternalDocument, setFeedItemId, setPdfResult, setTopicNodeId]);
   const openPdf = useCallback((result: CompanionPdfPageTextSearchResult) => {
     setTopicNodeId(null);
     setExternalDocument(null);
+    setFeedItemId(null);
     setPdfResult(result);
-  }, [setExternalDocument, setPdfResult, setTopicNodeId]);
-  const exitTopic = useCallback(() => {
+  }, [setExternalDocument, setFeedItemId, setPdfResult, setTopicNodeId]);
+  const openFeedItem = useCallback((result: Pick<CompanionFeedSearchResult, 'itemId'>) => {
     setTopicNodeId(null);
-    surface.handleExitSearchArticle();
-  }, [surface]);
-  const isTopicOpen = Boolean(
-    topicNodeId && surface.selectedBrowseNodeId === topicNodeId
-  );
+    setExternalDocument(null);
+    setPdfResult(null);
+    setFeedItemId(result.itemId);
+  }, [setExternalDocument, setFeedItemId, setPdfResult, setTopicNodeId]);
+  const exitTopic = useCallback(() => { setTopicNodeId(null); surface.handleExitSearchArticle(); }, [surface]);
+  const isTopicOpen = Boolean(topicNodeId && surface.selectedBrowseNodeId === topicNodeId);
   return {
     exitExternalDocument: () => setExternalDocument(null),
+    exitFeedItem: () => setFeedItemId(null),
     exitPdf: () => setPdfResult(null),
+    feedItemId,
     exitTopic,
     externalDocument,
     isTopicOpen,
     openExternalDocument,
+    openFeedItem,
     openPdf,
     openTopic,
     pdfResult,

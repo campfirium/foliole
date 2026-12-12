@@ -19,6 +19,7 @@ function page(start: number, count: number): CompanionFullTextSearchResults {
   const sample = createCompanionSearchResultsFixture();
   return {
     strategy: sample.strategy,
+    feed: [],
     topics: Array.from({ length: count }, (_, i) => ({ ...sample.topics[0]!, nodeId: `topic-${start + i}`, title: `Topic ${start + i}` })),
     pdf: Array.from({ length: count }, (_, i) => ({ ...sample.pdf[0]!, page: start + i + 1 })),
     external: Array.from({ length: count }, (_, i) => ({ ...sample.external[0]!, document_id: `doc-${start + i}`, title: `External ${start + i}` }))

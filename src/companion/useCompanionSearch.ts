@@ -45,12 +45,13 @@ export function useCompanionSearch(query: string) {
     ...snapshot,
     topics: snapshot.topics.slice(0, count),
     pdf: snapshot.pdf.slice(0, count),
-    external: snapshot.external.slice(0, count)
+    external: snapshot.external.slice(0, count),
+    feed: snapshot.feed.slice(0, count)
   } : null;
   return {
     results, status,
     loadMore: () => setCount((current) => current + PAGE_SIZE),
     refresh: () => setRefresh((current) => current + 1),
-    hasMore: Boolean(snapshot && Math.max(snapshot.topics.length, snapshot.pdf.length, snapshot.external.length) > count)
+    hasMore: Boolean(snapshot && Math.max(snapshot.topics.length, snapshot.pdf.length, snapshot.external.length, snapshot.feed.length) > count)
   };
 }

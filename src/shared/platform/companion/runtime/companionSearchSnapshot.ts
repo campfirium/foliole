@@ -1,6 +1,7 @@
 import { ANDROID_COMPANION_QUERY_DEFINITIONS } from '../../../../../lib/core/database/androidCompanionQueryDefinitions';
 import type { DbPort, DbRow } from '../../../../../lib/core/sync/dbPort';
 
+import { searchCompanionFeedPosts } from './companionFeed';
 import { iosSearchParams, normalizeRow } from './iosCompanionActiveDatabase';
 import { getIosCompanionDatabaseOwner } from './iosCompanionDatabaseBootstrap';
 
@@ -24,6 +25,7 @@ export function loadCompanionSearchSnapshot(query: string, signal?: AbortSignal)
   return getIosCompanionDatabaseOwner().readSnapshot(async (db) => ({
     topics: await readResults(db, 'topicSearch', query),
     pdf: await readResults(db, 'pdfPageTextSearch', query),
-    external: await readResults(db, 'externalDocumentSearch', query)
+    external: await readResults(db, 'externalDocumentSearch', query),
+    feed: await searchCompanionFeedPosts(db, query)
   }), signal, { allowInteractiveBorrow: false });
 }

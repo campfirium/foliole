@@ -16,7 +16,8 @@ export function BatchDirectoryFixture({ initial, children }: { initial: Workspac
   const [snapshot, setSnapshot] = useState(initial);
   const [selection, setSelection] = useState<CompanionDirectorySelection>({ kind: 'root' });
   return <CompanionWorkspaceActionsProvider snapshot={snapshot} flush={async () => {}} restoreFlow={() => {}}
-    flowActive={false} applyFlow={async () => {}} refresh={async () => {
+    flowActive={false} applyFlow={async () => {}}
+    goToNode={nodeId => setSelection(nodeId ? { kind: 'internal', nodeId } : { kind: 'root' })} refresh={async () => {
       const next = await readBatchDirectorySnapshot();
       setSnapshot(next);
       return next;

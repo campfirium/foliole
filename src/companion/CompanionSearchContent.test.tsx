@@ -18,6 +18,7 @@ vi.mock('../shared/platform/companionFullTextSearch', () => ({
 function emptySearchResults() {
   return {
     external: [],
+    feed: [],
     pdf: [],
     strategy: 'word-based',
     topics: []
@@ -86,6 +87,21 @@ describe('CompanionSearchContent states and actions', () => {
     expect(onOpenExternalDocument).toHaveBeenCalledWith(expect.objectContaining({ document_id: 'doc-1' }), 'alpha');
     fireEvent.click(screen.getByRole('button', { name: /PDF page 2/u }));
     expect(onOpenPdf).toHaveBeenCalledWith(expect.objectContaining({ attachment_id: 'attachment-1', page: 2 }));
+  });
+
+  it('lists posts not saved as Topics under Feed and opens one', async () => {
+    const onOpenFeedItem = vi.fn();
+    searchCompanionFullText.mockResolvedValue({
+      ...emptySearchResults(),
+      feed: [{ excerpt: 'Alpha in a post', itemId: 'item-1', siteName: 'Example', sourceId: 'source-1', title: 'Unsaved post', updatedAt: '2026-12-01T00:00:00Z' }]
+    });
+
+    renderWithLocalization(<CompanionSearchContent onOpenFeedItem={onOpenFeedItem} />);
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search topics' }), { target: { value: 'alpha' } });
+
+    expect(await screen.findByRole('heading', { name: 'Feed' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Unsaved post/u }));
+    expect(onOpenFeedItem).toHaveBeenCalledWith(expect.objectContaining({ itemId: 'item-1' }));
   });
 
   it('shows an empty local result state', async () => {

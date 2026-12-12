@@ -42,6 +42,10 @@ export function CompanionDirectoryBatchTargetSheet({ action, targets, onClose, o
       <button className="min-h-11 w-full rounded bg-companion-subtle px-3 text-sm disabled:opacity-40" type="submit"
         disabled={disabled || (!parentId && !canMoveToRoot)}>
         {t('desktop.command.moveToNode')}</button>
+      {workspace.goToNode && <button className="min-h-11 w-full rounded bg-companion-subtle px-3 text-sm disabled:opacity-40" type="button"
+        disabled={disabled || (!parentId && !canMoveToRoot)}
+        onClick={() => void workspace.moveBatch(targets, parentId || null, () => { onSaved(); workspace.goToNode?.(parentId || null); })}>
+        {t('desktop.palette.move.executeAndGo')}</button>}
     </form> : <CompanionAddToDive snapshot={workspace.snapshot} sourceId={first.id} disabled={disabled}
       onSelect={diveId => void workspace.addBatchToDive(diveId, ids, onSaved)} />}
   </CompanionBottomSheet>;

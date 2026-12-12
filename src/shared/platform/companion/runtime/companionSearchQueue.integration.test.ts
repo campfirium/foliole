@@ -82,7 +82,7 @@ it('abandons subsequent SQL categories when the search is superseded', async () 
     paused.resume();
     await cancelled;
     expect(paused.queries).toHaveLength(1);
-    await expect(loadCompanionSearchSnapshot('beta')).resolves.toMatchObject({ topics: [], pdf: [], external: [] });
+    await expect(loadCompanionSearchSnapshot('beta')).resolves.toMatchObject({ topics: [], pdf: [], external: [], feed: [] });
   } finally { await library.dispose(); }
 });
 

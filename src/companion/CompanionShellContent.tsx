@@ -179,16 +179,17 @@ function renderRecentContent(props: CompanionShellContentProps) {
     surface={props.surface} workspaceSync={props.workspaceSync} />;
 }
 
+/** Opens a post's library Topic in its own folder of the directory. */
+function openFeedTopic(props: CompanionShellContentProps, nodeId: string) {
+  props.onChangeDirectorySelection({
+    kind: 'internal',
+    nodeId: props.workspaceSync.state.workspace_snapshot?.nodesById[nodeId]?.parentNodeId ?? INBOX_NODE_ID
+  });
+  props.surface.handleSelectBrowseNode(nodeId);
+}
+
 function renderFeedTabContent(props: CompanionShellContentProps) {
-  return <CompanionFeedTabContent
-    onOpenTopic={(nodeId) => {
-      props.onChangeDirectorySelection({
-        kind: 'internal',
-        nodeId: props.workspaceSync.state.workspace_snapshot?.nodesById[nodeId]?.parentNodeId ?? INBOX_NODE_ID
-      });
-      props.surface.handleSelectBrowseNode(nodeId);
-    }}
-    workspaceSync={props.workspaceSync} />;
+  return <CompanionFeedTabContent onOpenTopic={(nodeId) => openFeedTopic(props, nodeId)} workspaceSync={props.workspaceSync} />;
 }
 
 function renderContent(props: CompanionShellContentProps) {
@@ -197,16 +198,20 @@ function renderContent(props: CompanionShellContentProps) {
   }
   const searchSurface = renderCompanionShellSearchSurface({
     focusToken: props.searchFocusToken,
-    readerOnly: Boolean(props.searchExternalDocument || props.searchPdfResult || props.isSearchArticleOpen),
+    readerOnly: Boolean(props.searchExternalDocument || props.searchPdfResult || props.searchFeedItemId || props.isSearchArticleOpen),
     externalDocument: props.searchExternalDocument,
     pdfResult: props.searchPdfResult,
+    feedItemId: props.searchFeedItemId,
     searchMatch: props.searchMatch,
     isTopicOpen: props.isSearchArticleOpen,
     onExitExternalDocument: props.onExitSearchExternalDocument,
     onExitPdf: props.onExitSearchPdf,
+    onExitFeedItem: props.onExitSearchFeedItem,
     onExitTopic: props.onExitSearchArticle,
     onOpenExternalDocument: props.onOpenSearchExternalDocument,
     onOpenPdf: props.onOpenSearchPdf,
+    onOpenFeedItem: props.onOpenSearchFeedItem,
+    onOpenFeedTopic: (nodeId) => { props.onExitSearchFeedItem(); openFeedTopic(props, nodeId); },
     onOpenTopic: props.onOpenSearchTopic,
     onSelectBreadcrumbNode: (nodeId, anchor) => selectCompanionBreadcrumbNode(props, nodeId, anchor),
     surface: props.surface,
@@ -249,7 +254,7 @@ export function resolveCompanionShellPage(props: CompanionShellContentProps): {
   if (!props.workspaceSync.isWorkspaceSyncStateReady) {
     return { key: null, reading: false, content: <CompanionWorkspaceSyncLoading /> };
   }
-  const search = Boolean(props.searchExternalDocument || props.searchPdfResult || props.isSearchArticleOpen);
+  const search = Boolean(props.searchExternalDocument || props.searchPdfResult || props.searchFeedItemId || props.isSearchArticleOpen);
   const browse = props.surface.activeAction === 'recent' || props.surface.isFlowBrowsing;
   const reading = search || (browse && Boolean(props.surface.selectedBrowseNodeId) && !props.surface.browsedFolder
     && (!props.isBrowseDirectoryOpen || DirectoryArticle.canRenderCompanionDirectoryArticle(props)))

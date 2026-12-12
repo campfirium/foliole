@@ -18,7 +18,7 @@ import { CompanionFlowHistorySurface } from './CompanionFlowHistorySurface';
 import { CompanionPageStack } from './CompanionPageStack';
 import { CompanionPreviewLifecycle } from './CompanionPreviewLifecycle';
 import type { CompanionShellModel } from './CompanionShell';
-import { resolveCompanionShellPage } from './CompanionShellContent';
+import { resolveCompanionShellPage, selectCompanionBreadcrumbNode } from './CompanionShellContent';
 import { CompanionShellOverlays } from './CompanionShellOverlays';
 import { CompanionPageTopBarContext, CompanionShellTopBar } from './CompanionShellTopBar';
 import { CompanionWorkspaceActionsProvider } from './CompanionWorkspaceActions';
@@ -57,11 +57,13 @@ function resolveMainPage(model: CompanionShellModel) {
     isSearchArticleOpen: model.isSearchArticleOpen,
     onExitSearchArticle: model.handleExitSearchArticle,
     onExitSearchExternalDocument: model.handleExitSearchExternalDocument,
+    onExitSearchFeedItem: model.handleExitSearchFeedItem,
     onExitSearchPdf: model.handleExitSearchPdf,
     onOpenSyncSettingsPage: model.setSettingsPage,
     onOpenSyncSettings: () => model.setSettingsPage('sync'),
     onOpenInlineSearch: model.handleOpenInlineSearch,
     onOpenSearchExternalDocument: model.handleOpenSearchExternalDocument,
+    onOpenSearchFeedItem: model.handleOpenSearchFeedItem,
     onOpenSearchPdf: model.handleOpenSearchPdf,
     onOpenSearchTopic: model.handleOpenSearchTopic,
     onResetDirectorySelection: () => model.setDirectorySelection({ kind: 'root' }),
@@ -69,6 +71,7 @@ function resolveMainPage(model: CompanionShellModel) {
     reviewBreadcrumbItems: model.reviewBreadcrumbItems,
     searchExternalDocument: model.searchExternalDocument,
     searchFocusToken: model.searchFocusToken,
+    searchFeedItemId: model.searchFeedItemId,
     searchPdfResult: model.searchPdfResult,
     searchMatch: model.searchMatch,
     settingsPage: model.settingsPage,
@@ -90,8 +93,22 @@ function resolveMainPage(model: CompanionShellModel) {
   return { ...page, reading, content };
 }
 
+/** Follows a move: shows the destination folder, or the library root when the target is the root. */
+function goToCompanionNode(model: CompanionShellModel, nodeId: string | null) {
+  if (nodeId === null) {
+    model.surface.handleTabAction('recent');
+    model.setDirectorySelection({ kind: 'root' });
+    return;
+  }
+  selectCompanionBreadcrumbNode({
+    browseSortDirection: model.browseSortDirection, browseSortKey: model.browseSortKey,
+    isBrowseDirectoryOpen: model.isBrowseDirectoryOpen, onChangeDirectorySelection: model.setDirectorySelection,
+    surface: model.surface, workspaceSync: model.workspaceSync
+  }, nodeId);
+}
+
 function isReadableArticleImmersive(model: CompanionShellModel) {
-  return Boolean(model.searchExternalDocument || model.searchPdfResult) || ((model.surface.activeAction === 'recent' || model.surface.isFlowBrowsing)
+  return Boolean(model.searchExternalDocument || model.searchPdfResult || model.searchFeedItemId) || ((model.surface.activeAction === 'recent' || model.surface.isFlowBrowsing)
     && (!model.isBrowseDirectoryOpen || canRenderCompanionDirectoryArticle(model))
     && Boolean(model.surface.selectedBrowseNodeId)
     && !model.surface.browsedFolder);
@@ -111,7 +128,7 @@ function FlowHistorySurface(props: { children: React.ReactNode; model: Companion
       flush={() => model.surface.readingActivity.flush()} restoreFlow={model.surface.restoreFlowHistorySession}
       leaveDismissedFlowCard={model.surface.leaveDismissedFlowCard}
       flowActive={model.surface.activeAction === 'review' && !model.surface.isFlowBrowsing}
-      applyFlow={model.surface.handleFlowHistory}>
+      applyFlow={model.surface.handleFlowHistory} goToNode={nodeId => goToCompanionNode(model, nodeId)}>
       <CompanionFlowHistorySurface
       modeControls={{ mode: model.surface.flowSessionMode, onChange: model.surface.setFlowSessionMode, disabled: model.isBottomBarDisabled,
         progressCounts: model.surface.effectiveReviewSession.currentCard?.itemKind === 'fsrs'
@@ -145,7 +162,7 @@ export function CompanionShellView(props: { model: CompanionShellModel }) {
         <CompanionPreviewLifecycle activity={model.surface.readingActivity}
           destination={JSON.stringify([model.surface.activeAction, model.settingsPage, model.activeSecondaryDestinationId,
             model.directorySelection, model.isBrowseDirectoryOpen,
-            model.searchExternalDocument?.document_id, model.searchPdfResult?.attachment_id, model.isSearchArticleOpen])}
+            model.searchExternalDocument?.document_id, model.searchPdfResult?.attachment_id, model.searchFeedItemId, model.isSearchArticleOpen])}
           ready={model.workspaceSync.isWorkspaceSyncStateReady
             && (model.surface.activeAction !== 'review' || model.surface.flowReady)} />
       ) : null}

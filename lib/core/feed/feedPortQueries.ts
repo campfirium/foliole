@@ -2,6 +2,8 @@ import type { DbPort } from '../sync/dbPort.js';
 
 import {
   FEED_ITEM_BY_ID_SQL,
+  FEED_ITEM_FILTER_SQL,
+  FEED_ITEM_JOINS,
   FEED_UNREAD_COUNTS_SQL,
   feedItemListSql,
   FEED_ITEM_READ_WRITE_SQL,
@@ -97,4 +99,45 @@ export async function setFeedItemsReadPort(db: DbPort, input: {
 export async function markFeedItemsReadPort(db: DbPort, query: Omit<FeedItemListQuery, 'keepIds' | 'limit'>, now?: string) {
   const unread = (await listFeedItemsPort(db, { ...query, limit: 2000 })).filter((item) => !item.isRead).map((item) => item.id);
   return setFeedItemsReadPort(db, { itemIds: unread, value: true, ...(now ? { now } : {}) });
+}
+
+/** A post that matched the library search, with a short window of text around the match instead of its body. */
+export interface FeedPortSearchHit {
+  excerptSource: string;
+  fetchedAt: string;
+  id: string;
+  publishedAt: string | null;
+  siteName: string | null;
+  sourceId: string;
+  title: string;
+}
+
+const FEED_SEARCH_WINDOW_BEFORE = 120;
+const FEED_SEARCH_WINDOW_LENGTH = 360;
+const FEED_SEARCH_MAX_TERMS = 6;
+
+/**
+ * Posts for the phones' library search: not saved as a live Topic (the Topic answers for itself), every term in the
+ * title or body. Only a text window around the first term crosses the bridge, never the whole post.
+ */
+export async function searchFeedItemsPort(db: DbPort, terms: readonly string[], limit = 30): Promise<FeedPortSearchHit[]> {
+  const needles = [...new Set(terms.map((term) => term.trim().toLowerCase()).filter(Boolean))].slice(0, FEED_SEARCH_MAX_TERMS);
+  if (needles.length === 0) return [];
+  const [first] = needles as [string, ...string[]];
+  const match = needles.map(() => '(instr(lower(i.title), ?) > 0 OR instr(lower(i.content), ?) > 0)').join(' AND ');
+  const rows = await db.query<{
+    excerpt_source: string | null; fetched_at: string; id: string; published_at: string | null;
+    site_name: string | null; source_id: string; title: string;
+  }>(`SELECT i.id, i.source_id, i.title, i.site_name, i.published_at, i.fetched_at,
+      CASE WHEN instr(lower(i.content), ?) > 0
+        THEN substr(i.content, max(1, instr(lower(i.content), ?) - ${FEED_SEARCH_WINDOW_BEFORE}), ${FEED_SEARCH_WINDOW_LENGTH})
+        ELSE substr(COALESCE(i.content, ''), 1, ${FEED_SEARCH_WINDOW_LENGTH}) END AS excerpt_source
+    ${FEED_ITEM_JOINS}
+    WHERE ${FEED_ITEM_FILTER_SQL.all} AND (n.id IS NULL OR n.deleted_at IS NOT NULL) AND ${match}
+    ORDER BY i.sort_at DESC, i.id LIMIT ?`,
+  [first, first, ...needles.flatMap((needle) => [needle, needle]), Math.max(1, Math.min(limit, 200))]);
+  return rows.map((row) => ({
+    excerptSource: row.excerpt_source ?? '', fetchedAt: row.fetched_at, id: row.id, publishedAt: row.published_at,
+    siteName: row.site_name, sourceId: row.source_id, title: row.title
+  }));
 }

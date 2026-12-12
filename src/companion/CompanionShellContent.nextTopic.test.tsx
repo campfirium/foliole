@@ -23,8 +23,10 @@ function renderReadingRoute(isBrowseDirectoryOpen: boolean, flow = false) {
     onChangeDirectorySelection: vi.fn(),
     onExitSearchArticle: vi.fn(),
     onExitSearchExternalDocument: vi.fn(),
+    onExitSearchFeedItem: vi.fn(),
     onExitSearchPdf: vi.fn(),
     onOpenSearchExternalDocument: vi.fn(),
+    onOpenSearchFeedItem: vi.fn(),
     onOpenSearchPdf: vi.fn(),
     onOpenSearchTopic: vi.fn(),
     onOpenSyncSettings: vi.fn(),
@@ -33,6 +35,7 @@ function renderReadingRoute(isBrowseDirectoryOpen: boolean, flow = false) {
     onSelectReviewBreadcrumbItem: vi.fn(),
     reviewBreadcrumbItems: [],
     searchExternalDocument: null,
+    searchFeedItemId: null,
     searchPdfResult: null,
     settingsPage: 'list',
     surface: {

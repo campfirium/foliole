@@ -16,6 +16,7 @@ import {
   loadCompanionFeedSources,
   markAllCompanionFeedItemsRead,
   saveCompanionFeedItem,
+  searchCompanionFeedPosts,
   setCompanionFeedItemsRead
 } from './companion/runtime/companionFeed';
 import { openCompanionImportTestDatabase } from './companion/runtime/companionImportSqlite.testSupport';
@@ -103,6 +104,38 @@ it('lists, reads, marks and saves posts that arrived by sync, recording each mar
   const [node] = await db.query<{ content: string; kind: string }>('SELECT kind, content FROM nodes WHERE id = ?', [feedTopicNodeIdFor('post-new')]);
   expect(node).toMatchObject({ kind: 'topic' });
   expect(node!.content).toContain('source_url: https://example.com/post-new');
+});
+
+it('finds unsaved posts for the library search and leaves saved ones to their Topic', async () => {
+  const db = await openPhone();
+  await receive(db, [
+    ['post-a', 'Rivers of Europe', 'Long reads about gardens and rivers', '2026-12-01T00:00:00.000Z'],
+    ['post-b', 'Gardens', 'Planting beds near the rivers', '2026-12-02T00:00:00.000Z'],
+    ['post-c', 'Cooking', 'Nothing relevant here', '2026-12-03T00:00:00.000Z']
+  ]);
+  const hits = await searchCompanionFeedPosts(db, 'rivers');
+  expect(hits.map((hit) => hit.itemId)).toEqual(['post-b', 'post-a']);
+  expect(hits[0]).toMatchObject({ siteName: 'Example', sourceId: SOURCE_ID, title: 'Gardens' });
+  expect(hits[0]!.excerpt).toContain('rivers');
+  // Every term must be present, in the title or the body.
+  expect((await searchCompanionFeedPosts(db, 'gardens rivers')).map((hit) => hit.itemId)).toEqual(['post-b', 'post-a']);
+  expect(await searchCompanionFeedPosts(db, 'gardens cooking')).toEqual([]);
+  // Operators are not matched against posts, like the computers' search.
+  expect(await searchCompanionFeedPosts(db, 'rivers OR gardens')).toEqual([]);
+  expect(await searchCompanionFeedPosts(db, '   ')).toEqual([]);
+
+  // Saved as a live Topic: the Topic answers, not the post.
+  await saveCompanionFeedItem('post-b');
+  expect((await searchCompanionFeedPosts(db, 'rivers')).map((hit) => hit.itemId)).toEqual(['post-a']);
+  // In the trash: the post answers again.
+  await db.run('UPDATE nodes SET deleted_at = ? WHERE id = ?', ['2026-12-09T00:00:00.000Z', feedTopicNodeIdFor('post-b')]);
+  expect((await searchCompanionFeedPosts(db, 'rivers')).map((hit) => hit.itemId)).toEqual(['post-b', 'post-a']);
+});
+
+it('searches no posts when the Feed file is not attached', async () => {
+  const opened = await openCompanionImportTestDatabase();
+  close = opened.close;
+  expect(await searchCompanionFeedPosts(opened.db, 'rivers')).toEqual([]);
 });
 
 it('reads nothing when the Feed file is not attached, leaving the library usable', async () => {

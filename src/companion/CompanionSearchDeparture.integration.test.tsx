@@ -73,7 +73,8 @@ function SearchNavigationSurface({ loadBody }: { loadBody(): Promise<void> }) {
   };
   const navigation = useCompanionSearchNavigation(surface as never);
   return renderCompanionShellSearchSurface({
-    externalDocument: navigation.externalDocument, pdfResult: navigation.pdfResult,
+    externalDocument: navigation.externalDocument, pdfResult: navigation.pdfResult, feedItemId: navigation.feedItemId,
+    onExitFeedItem: navigation.exitFeedItem, onOpenFeedItem: navigation.openFeedItem, onOpenFeedTopic: vi.fn(),
     isTopicOpen: navigation.isTopicOpen, onExitTopic: navigation.exitTopic,
     onExitExternalDocument: navigation.exitExternalDocument, onExitPdf: navigation.exitPdf,
     onOpenTopic: navigation.openTopic, onOpenExternalDocument: navigation.openExternalDocument,

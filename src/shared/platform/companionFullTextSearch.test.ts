@@ -121,6 +121,7 @@ async function expectIosCompleteSearch() {
   const api = await import('./companionFullTextSearch');
 
   await expect(api.searchCompanionFullText('alpha', 5)).resolves.toEqual({
+    feed: [],
     external: [expect.objectContaining({ bodyStatus: 'failed', document_id: 'folder-1:doc.md' })],
     pdf: [expect.objectContaining({ attachment_id: 'pdf-1', page: 3 })],
     strategy: 'cjk-trigram',
@@ -158,7 +159,8 @@ describe('companion full text search', () => {
     const api = await import('./companionFullTextSearch');
 
     await expect(api.searchCompanionFullText(' alpha ', 5)).resolves.toEqual({
-      external: [expect.objectContaining({ bodyStatus: 'failed', document_id: 'folder-1:doc.md' })],
+      feed: [],
+    external: [expect.objectContaining({ bodyStatus: 'failed', document_id: 'folder-1:doc.md' })],
       pdf: [expect.objectContaining({ attachment_id: 'pdf-1', page: 3 })],
       strategy: 'word-based',
       topics: [expect.objectContaining({ bodyStatus: 'missing', nodeId: 'topic-1', title: 'Topic One' })]
@@ -178,7 +180,8 @@ describe('companion full text search', () => {
     const api = await import('./companionFullTextSearch');
 
     await expect(api.searchCompanionFullText('alpha', 5)).resolves.toEqual({
-      external: [expect.objectContaining({ bodyStatus: 'failed', document_id: 'folder-1:doc.md' })],
+      feed: [],
+    external: [expect.objectContaining({ bodyStatus: 'failed', document_id: 'folder-1:doc.md' })],
       pdf: [expect.objectContaining({ attachment_id: 'pdf-1', page: 3 })],
       strategy: 'word-based',
       topics: [expect.objectContaining({ bodyStatus: 'missing', nodeId: 'topic-1', title: 'Topic One' })]
@@ -194,6 +197,7 @@ describe('companion full text search', () => {
 
     await expect(api.searchCompanionFullText('   ')).resolves.toEqual({
       external: [],
+      feed: [],
       pdf: [],
       strategy: 'word-based',
       topics: []
@@ -201,6 +205,7 @@ describe('companion full text search', () => {
     capacitorMock.isNative.mockReturnValue(false);
     await expect(api.searchCompanionFullText('alpha')).resolves.toEqual({
       external: [],
+      feed: [],
       pdf: [],
       strategy: 'word-based',
       topics: []

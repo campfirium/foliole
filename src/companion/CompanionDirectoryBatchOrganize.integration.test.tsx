@@ -57,6 +57,32 @@ it('moves the selected topics to another folder as one action and syncs the new 
   }
 });
 
+it('moves and goes: the directory then shows the destination folder with the moved topics', async () => {
+  const library = await createSearchLibrary(0);
+  try {
+    const peers = await connectCompanionPeer(library);
+    for (const id of ['Inbox A', 'Archive']) node(peers.desktop, id, 'folder');
+    await peers.exchange();
+    for (const id of ['Note 1', 'Note 2']) node(peers.desktop, id, 'topic', 'Inbox A');
+    await peers.exchange();
+    renderWithLocalization(<BatchDirectoryFixture initial={await readSnapshot()} />);
+    selectAllInFolder('Inbox A');
+    fireEvent.click(within(screen.getByTestId('companion-selection-action-bar')).getByRole('button', { name: 'Move' }));
+    const sheet = within(screen.getByRole('dialog', { name: 'Move 2 materials' }));
+    fireEvent.change(sheet.getByRole('searchbox'), { target: { value: 'Archive' } });
+    fireEvent.click(sheet.getByRole('button', { name: 'Archive' }));
+    fireEvent.click(sheet.getByRole('button', { name: 'Move & Go' }));
+    expect(await screen.findByRole('button', { name: 'Open topic Note 1' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open topic Note 2' })).toBeInTheDocument();
+    await peers.exchange();
+    expect(parentOf(peers.desktop.db, 'Note 1')).toBe('Archive');
+  } finally {
+    cleanup();
+    await library.close();
+    await closeLibraries();
+  }
+});
+
 it('offers only destinations valid for every selected folder when moving several at once', async () => {
   const library = await createSearchLibrary(0);
   try {

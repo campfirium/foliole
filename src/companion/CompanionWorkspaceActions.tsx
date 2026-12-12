@@ -38,7 +38,10 @@ type Mode = 'undo' | 'redo';
 type Actions = {
   snapshot: WorkspaceSnapshot | null; flowActive: boolean; busy: boolean; pending: boolean; failure: TranslationKey | null; canUndo: boolean; canRedo: boolean;
   undoTop: CompanionHistoryTop; redoTop: CompanionHistoryTop;
-  open(state: WorkspaceNodeSheetState): void; execute(command: WorkspaceMetadataCommand, onSaved?: () => void): Promise<void>;
+  open(state: WorkspaceNodeSheetState): void;
+  /** Shows a folder (or the library root for `null`) after a move that asked to follow its target. */
+  goToNode?(nodeId: string | null): void;
+  execute(command: WorkspaceMetadataCommand, onSaved?: () => void): Promise<void>;
   convertDirectory(nodeId: string, target: DiveDirectoryConversionTarget, expectedFilter: string): void;
   addToDive(diveId: string, sourceId: string): void;
   removeFromDive(diveId: string, sourceIds: readonly string[], onSaved: () => void): void;
@@ -133,6 +136,7 @@ export function CompanionWorkspaceActionsProvider(props: {
   leaveDismissedFlowCard?: LeaveDismissedFlowCard;
   captureFlow?: () => { session: ReviewSessionState; mode: ReviewSessionMode };
   flowActive: boolean; applyFlow(mode: Mode): Promise<void>;
+  goToNode?: (nodeId: string | null) => void;
 }) {
   const t = useTranslation();
   const [sheet, setSheet] = useState<WorkspaceNodeSheetState | null>(null);
@@ -158,6 +162,7 @@ export function CompanionWorkspaceActionsProvider(props: {
     });
   }
   const actions: Actions = { snapshot: props.snapshot, flowActive: props.flowActive, busy, pending, failure, ...availability, open,
+    ...(props.goToNode ? { goToNode: props.goToNode } : {}),
     convertDirectory: (nodeId, target, expectedFilter) => void run(() => convertCompanionDiveDirectory(nodeId, target, expectedFilter),
       undefined, 'desktop.nodeList.dive.convertFailed'),
     addToDive: (diveId, sourceId) => void run(() => addCompanionDiveSource(diveId, sourceId), undefined, 'desktop.nodeList.addToDive.saveFailed'),

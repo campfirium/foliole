@@ -1,5 +1,8 @@
+import type { CompanionFeedSearchResult } from '../shared/platform/companion/runtime/companionFeed';
+
 export function createCompanionSearchResultsFixture() {
   return {
+    feed: [] as CompanionFeedSearchResult[],
     external: [{
       bodyStatus: 'ready' as const,
       content: '# External Alpha\n\nExternal search-opened body',

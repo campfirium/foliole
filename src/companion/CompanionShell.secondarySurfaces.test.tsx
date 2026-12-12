@@ -179,7 +179,7 @@ describe('CompanionShell secondary surfaces', () => {
   });
 
   it('shows Search as an independent input surface', async () => {
-    searchCompanionFullText.mockResolvedValue({ external: [], pdf: [], strategy: 'word-based', topics: [] });
+    searchCompanionFullText.mockResolvedValue({ external: [], feed: [], pdf: [], strategy: 'word-based', topics: [] });
 
     await renderShellWithSurface(createSurface('search'));
 

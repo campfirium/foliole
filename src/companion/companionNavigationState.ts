@@ -30,6 +30,7 @@ const navigationSchema = z.object({
   originalPdfNodeId: z.string().nullable().default(null),
   pdfPositionById: z.record(z.string(), z.object({ page: z.number().int().positive(), fraction: z.number().min(0).max(1) })).default({}),
   searchExternalDocumentId: z.string().nullable(),
+  searchFeedItemId: z.string().nullable().default(null),
   searchPdf: z.object({ attachment_id: z.string(), page: z.number().int().positive() }).nullable()
 });
 
@@ -40,7 +41,7 @@ export function initialCompanionNavigation(hasWorkspace: boolean): CompanionNavi
     activeAction: hasWorkspace ? 'review' : 'more', selectedBrowseNodeId: null, browseReturnNodeId: null,
     backlinkReturnNodeIds: [], isBrowseDirectoryOpen: false, flowSessionMode: 'recommended', directorySelection: { kind: 'root' },
     settingsPage: 'list', searchTopicNodeId: null, searchQuery: '',
-    searchExternalDocumentId: null, searchPdf: null, externalScrollTopById: {}, originalPdfNodeId: null, pdfPositionById: {}
+    searchExternalDocumentId: null, searchFeedItemId: null, searchPdf: null, externalScrollTopById: {}, originalPdfNodeId: null, pdfPositionById: {}
   };
 }
 

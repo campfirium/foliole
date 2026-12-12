@@ -34,6 +34,10 @@ function SearchSurfaceHarness() {
   const [pdfResult, setPdfResult] = useState<CompanionPdfPageTextSearchResult | null>(null);
   return renderCompanionShellSearchSurface({
     externalDocument: null,
+    feedItemId: null,
+    onExitFeedItem: vi.fn(),
+    onOpenFeedItem: vi.fn(),
+    onOpenFeedTopic: vi.fn(),
     isTopicOpen: false,
     onExitExternalDocument: vi.fn(),
     onExitPdf: () => setPdfResult(null),

@@ -16,6 +16,7 @@ export function CompanionNodeLinkRuntime({ model, children }: { model: Companion
       if (model.surface.activeAction !== 'review') model.handleNavigationAction('recent');
       model.handleExitSearchExternalDocument();
       model.handleExitSearchPdf();
+      model.handleExitSearchFeedItem();
       model.surface.handleSelectRecentArticle(nodeId);
     }
   });

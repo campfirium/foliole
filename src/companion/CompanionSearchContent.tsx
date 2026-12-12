@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 
 import { cn } from '../shared/lib/utils';
 import { useTranslation } from '../shared/localization/LocalizationProvider';
+import type { CompanionFeedSearchResult } from '../shared/platform/companion/runtime/companionFeed';
 import type { CompanionExternalDocumentSearchResult } from '../shared/platform/companionExternalDocuments';
 import type { CompanionTopicSearchResult } from '../shared/platform/companionFullTextSearch';
 import type { CompanionPdfPageTextSearchResult } from '../shared/platform/companionSyncObjects';
@@ -15,6 +16,7 @@ import { useCompanionSearchTopicOpen } from './useCompanionSearchTopicOpen';
 
 export function CompanionSearchContent(props: {
   focusToken?: number | undefined;
+  onOpenFeedItem?: ((result: CompanionFeedSearchResult) => void) | undefined;
   onOpenExternalDocument?: ((document: CompanionExternalDocumentSearchResult, query: string) => void) | undefined;
   onOpenPdf?: ((result: CompanionPdfPageTextSearchResult) => void) | undefined;
   onOpenTopic?: ((result: CompanionTopicSearchResult, query: string) => void) | undefined;
@@ -51,6 +53,7 @@ export function CompanionSearchContent(props: {
         {topicOpen.failed ? <p role="alert">{t('companion.search.unavailable')}</p> : null}
         <CompanionSearchResults
           onOpenExternalDocument={props.onOpenExternalDocument ? (result) => { topicOpen.cancel(); props.onOpenExternalDocument?.(result, query.trim()); } : undefined}
+          onOpenFeedItem={props.onOpenFeedItem ? (result) => { topicOpen.cancel(); props.onOpenFeedItem?.(result); } : undefined}
           onOpenPdf={props.onOpenPdf ? (result) => { topicOpen.cancel(); props.onOpenPdf?.(result); } : undefined}
           onOpenTopic={props.onOpenTopic ? (result) => { void topicOpen.open(result); } : undefined}
           onRetry={() => { topicOpen.cancel(); searchState.refresh(); }}
