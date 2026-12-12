@@ -32,6 +32,7 @@ export function deleteNodesPermanentlyDeferringBodies(
   const deleteNodeReviewStatement = driver.prepare('DELETE FROM node_review WHERE node_id = ?');
   const deleteNodeReadingStatement = driver.prepare('DELETE FROM node_reading WHERE node_id = ?');
   const deleteNodeReadingHostStateStatement = driver.prepare('DELETE FROM node_reading_host_state WHERE node_id = ?');
+  const deleteNodeViewStateStatement = driver.prepare('DELETE FROM node_view_state WHERE node_id = ?');
   const deleteNodeTextAlternativesStatement = driver.prepare('DELETE FROM node_text_alternatives WHERE node_id = ?');
   const deleteNodeOwnedSyncStateStatement = driver.prepare(
     "DELETE FROM sync_object_state WHERE object_type IN ('node_open_state', 'node_reading_resume', 'parent_child_order') AND object_id = ?"
@@ -55,6 +56,7 @@ export function deleteNodesPermanentlyDeferringBodies(
       deleteNodeReadingStatement.run([nodeId]);
       deleteNodeReadingHostStateStatement.run([nodeId]);
       deleteNodeTextAlternativesStatement.run([nodeId]);
+      deleteNodeViewStateStatement.run([nodeId]);
       deleteNodeOwnedSyncStateStatement.run([nodeId]);
       deleteParentOrder.run([nodeId]);
     }
