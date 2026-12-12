@@ -81,6 +81,8 @@ export const NATIVE_COMMANDS = {
   previewKeepImportRule: 'preview_keep_import_rule',
   loadImportOverview: 'load_import_overview',
   loadRemovedSources: 'load_removed_sources',
+  loadRemovedSourceDocument: 'load_removed_source_document',
+  refreshRemovedSourceCaches: 'refresh_removed_source_caches',
   restoreRemovedSource: 'restore_removed_source',
   devReimportCurrentTopicSource: 'dev_reimport_current_topic_source',
   loadPdfImportsInventory: 'load_pdf_imports_inventory',

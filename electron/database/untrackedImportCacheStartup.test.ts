@@ -18,7 +18,7 @@ import { DATABASE_SCHEMA_VERSION } from '../../lib/core/database/databaseSchemaV
 import { saveImportManagerSettings } from '../import/importManagerSettings.js';
 import { runKeepImportRule } from '../import/keepImportService.js';
 import { restoreRemovedSource } from '../import/removedSourceRestore.js';
-import { loadRemovedSources } from '../ipc/removedSourcesPayload.js';
+import { loadRemovedSourcesWithBodies as loadRemovedSources } from '../ipc/removedSourcesPayload.test-support.js';
 
 import { listApplicationDatabaseBackups } from './backupRestore.js';
 import { resolveManagedBackupDirectory } from './backupSettings.js';

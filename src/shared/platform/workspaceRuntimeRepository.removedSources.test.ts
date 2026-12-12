@@ -4,12 +4,14 @@ import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 
 const mocks = vi.hoisted(() => ({
   logRuntimeError: vi.fn(),
-  refreshRuntimeRemovedSources: vi.fn(),
+  invalidateRuntimeRemovedSources: vi.fn(),
+  refreshRuntimeRemovedSourceCaches: vi.fn(),
   runtimeInvoke: vi.fn()
 }));
 
 vi.mock('./removedSourcesRuntimeRepository', () => ({
-  refreshRuntimeRemovedSources: mocks.refreshRuntimeRemovedSources
+  invalidateRuntimeRemovedSources: mocks.invalidateRuntimeRemovedSources,
+  refreshRuntimeRemovedSourceCaches: mocks.refreshRuntimeRemovedSourceCaches
 }));
 
 vi.mock('./runtimeInvoke', () => ({
@@ -28,13 +30,14 @@ import { deleteWorkspaceNodesPermanently } from './workspaceRuntimeRepository';
 
 beforeEach(() => {
   mocks.logRuntimeError.mockReset();
-  mocks.refreshRuntimeRemovedSources.mockReset();
+  mocks.invalidateRuntimeRemovedSources.mockReset();
+  mocks.refreshRuntimeRemovedSourceCaches.mockReset();
   mocks.runtimeInvoke.mockReset();
 });
 
-it('refreshes Removed sources after permanent delete sync completes', async () => {
+it('only invalidates the Removed list and refreshes caches in the background after permanent delete', async () => {
   mocks.runtimeInvoke.mockResolvedValue({ removedNodeIds: ['node-1'] });
-  mocks.refreshRuntimeRemovedSources.mockResolvedValue({ entries: [], loadedAt: '2026-05-18T00:00:00.000Z' });
+  mocks.refreshRuntimeRemovedSourceCaches.mockResolvedValue(undefined);
 
   await expect(deleteWorkspaceNodesPermanently({ nodeIds: ['node-1'] })).resolves.toEqual({
     removedNodeIds: ['node-1']
@@ -43,12 +46,14 @@ it('refreshes Removed sources after permanent delete sync completes', async () =
   expect(mocks.runtimeInvoke).toHaveBeenCalledWith(NATIVE_COMMANDS.deleteNodesPermanently, {
     nodeIds: ['node-1']
   });
+  expect(mocks.invalidateRuntimeRemovedSources).toHaveBeenCalledTimes(1);
+  expect(mocks.refreshRuntimeRemovedSourceCaches).toHaveBeenCalledTimes(1);
 });
 
 it('keeps permanent delete synced when Removed refresh fails', async () => {
   const refreshError = new Error('refresh failed');
   mocks.runtimeInvoke.mockResolvedValue({ removedNodeIds: ['node-1'] });
-  mocks.refreshRuntimeRemovedSources.mockRejectedValue(refreshError);
+  mocks.refreshRuntimeRemovedSourceCaches.mockRejectedValue(refreshError);
 
   await deleteWorkspaceNodesPermanently({ nodeIds: ['node-1'] });
 

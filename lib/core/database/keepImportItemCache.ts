@@ -31,6 +31,11 @@ export function readKeepImportItemCache(driver: DatabaseDriver, ruleId: string, 
       FROM keep_import_item_cache WHERE rule_id = ? AND source_path = ?`, [ruleId, sourcePath]) ?? null;
 }
 
+export function listKeepImportItemCacheTitles(driver: DatabaseDriver) {
+  return driver.queryAll<{ rule_id: string; source_path: string; title: string }>(
+    'SELECT rule_id, source_path, title FROM keep_import_item_cache');
+}
+
 export function upsertKeepImportItemCache(driver: DatabaseDriver, input: UpsertKeepImportItemCacheInput) {
   writeKeepImportItemCache(driver, input);
 }

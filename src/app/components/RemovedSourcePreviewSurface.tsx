@@ -1,10 +1,10 @@
 import type { CSSProperties, RefObject } from 'react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { MarkdownEditor } from '../../features/editor/components/MarkdownEditor';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { useTranslation, type Translate } from '../../shared/localization/LocalizationProvider';
-import { restoreRuntimeRemovedSource } from '../../shared/platform/removedSourcesRuntimeRepository';
+import { loadRuntimeRemovedSourceDocument, restoreRuntimeRemovedSource } from '../../shared/platform/removedSourcesRuntimeRepository';
 import { AppEmptyState } from '../../shared/ui';
 
 import { DocumentPanelHeader } from './DocumentPanelHeader';
@@ -30,8 +30,31 @@ function createHeaderNode(id: string, parentNodeId: string | null, title: string
   };
 }
 
-function buildPreviewContent(entry: SelectedRemovedSource) {
-  return entry.content?.trim() || `# ${entry.title}`;
+function buildPreviewContent(entry: SelectedRemovedSource, content: string | null) {
+  return content?.trim() || `# ${entry.title}`;
+}
+
+/**
+ * Entries from the list carry no body; read it for the selected one only. A slower earlier
+ * answer never replaces the current selection (the effect cleanup drops it).
+ */
+export function useRemovedSourceBody(entry: SelectedRemovedSource | null) {
+  const [loaded, setLoaded] = useState<{ content: string | null; id: string } | null>(null);
+  const needsLoad = Boolean(entry) && entry!.content === null;
+  const id = entry?.id ?? null;
+  useEffect(() => {
+    if (!entry || !needsLoad) return;
+    let cancelled = false;
+    void loadRuntimeRemovedSourceDocument(entry)
+      .then((doc) => { if (!cancelled) setLoaded({ content: doc?.content ?? null, id: entry.id }); })
+      .catch(() => { if (!cancelled) setLoaded({ content: null, id: entry.id }); });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by the selected entry's identity
+  }, [id, needsLoad]);
+  if (!entry) return { content: null, isLoading: false };
+  if (!needsLoad) return { content: entry.content, isLoading: false };
+  const isReady = loaded?.id === entry.id;
+  return { content: isReady ? loaded.content : null, isLoading: !isReady };
 }
 
 function RemovedImportAction(props: {
@@ -135,6 +158,7 @@ function RemovedSourcePreviewContent(props: {
   confirmId: string | null;
   contentAreaRef: RefObject<HTMLDivElement | null>;
   editorAppearanceKey: string;
+  body: { content: string | null; isLoading: boolean };
   entry: SelectedRemovedSource;
   errorMessage: string;
   importSelectedSource: () => Promise<void>;
@@ -160,17 +184,19 @@ function RemovedSourcePreviewContent(props: {
       {props.errorMessage ? (
         <p className="mx-auto w-full max-w-[var(--document-max-width)] px-[var(--document-content-inline-padding)] py-2 text-sm text-red-700">{props.errorMessage}</p>
       ) : null}
-      <MarkdownEditor
-        blockImageMaxHeightOverride={520}
-        blockImageWidthOverride="min(100%, 40rem)"
-        className="min-h-0 flex-1"
-        key={`removed-${props.editorAppearanceKey}-${props.entry.id}`}
-        nodeId={props.entry.id}
-        onChange={() => undefined}
-        onOpenExternalLink={props.onOpenExternalLink}
-        readOnly
-        value={buildPreviewContent(props.entry)}
-      />
+      {props.body.isLoading ? <div className="min-h-0 flex-1" /> : (
+        <MarkdownEditor
+          blockImageMaxHeightOverride={520}
+          blockImageWidthOverride="min(100%, 40rem)"
+          className="min-h-0 flex-1"
+          key={`removed-${props.editorAppearanceKey}-${props.entry.id}`}
+          nodeId={props.entry.id}
+          onChange={() => undefined}
+          onOpenExternalLink={props.onOpenExternalLink}
+          readOnly
+          value={buildPreviewContent(props.entry, props.body.content)}
+        />
+      )}
       <LazyLinkPanelStack
         anchorRootRef={props.contentAreaRef}
         onClose={props.onCloseExternalLink}
@@ -195,6 +221,7 @@ export function RemovedSourcePreviewSurface(props: {
   const contentAreaRef = useRef<HTMLDivElement | null>(null);
   const { handleCloseExternalLink, handleLinkPanelStateChange, handleOpenExternalLink, linkPanels } = useExternalLinkPanels();
   const importAction = useRemovedSourceImportAction(entry, props.onSelectNode, t);
+  const body = useRemovedSourceBody(entry);
   const style = { '--document-max-width': `${props.documentMaxWidth}px` } as CSSProperties;
 
   if (!entry) {
@@ -210,6 +237,7 @@ export function RemovedSourcePreviewSurface(props: {
         onGoForward={props.onGoForward}
       />
       <RemovedSourcePreviewContent
+        body={body}
         confirmId={importAction.confirmId}
         contentAreaRef={contentAreaRef}
         editorAppearanceKey={props.editorAppearanceKey}

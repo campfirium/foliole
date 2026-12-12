@@ -19,7 +19,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     searchPdfDocument searchWorkspace loadWorkspaceSearchBatch releaseWorkspaceSearch loadNodeLearning
     loadReadingProgress loadReadingResume loadForegroundTimeHistory loadReviewCalendarHistory
     loadSourceDispositionSummary loadEditorOperationHistory loadNodeSourceDetails loadNodeSourceUpdatePreview
-    loadNodeTextAlternativePreview loadImportOverview loadRemovedSources loadPdfImportsInventory listDives
+    loadNodeTextAlternativePreview loadImportOverview loadRemovedSources loadRemovedSourceDocument refreshRemovedSourceCaches loadPdfImportsInventory listDives
     loadFolderListSortMemory loadAppSettingsState loadSplitTopicPreview loadRemoteImageSourceContext
     loadRemoteImageMetadata resolveAttachmentResource reviewPreview reviewGrade bootReport
     createFolder createItem createPdfImageExcerpt updateNodeReveal flushDirtyNodeSyncVersions relearnNode replaceNodeOrder

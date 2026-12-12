@@ -29,3 +29,10 @@ export interface NativeRestoreRemovedSourceResult {
   restored_at: string;
   status: 'failed' | 'restored';
 }
+
+/** One removed source's body, read on demand for the selected entry. */
+export interface NativeRemovedSourceDocument {
+  content: string | null;
+  content_preview: string | null;
+  title: string;
+}

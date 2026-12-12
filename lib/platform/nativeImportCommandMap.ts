@@ -13,7 +13,7 @@ import type {
   NativeTextImportResult
 } from './nativeImportContract.js';
 import type { NativeKeepImportPreviewArgs, NativeKeepImportPreviewResult } from './nativeKeepImportContract.js';
-import type { NativeRestoreRemovedSourceArgs, NativeRestoreRemovedSourceResult, NativeRemovedSourcesResult } from './nativeRemovedSourcesContract.js';
+import type { NativeRestoreRemovedSourceArgs, NativeRestoreRemovedSourceResult, NativeRemovedSourceDocument, NativeRemovedSourcesResult } from './nativeRemovedSourcesContract.js';
 import type { NativeMergeReadwiseTopicHighlightsResult } from './nativeStorageContract.js';
 import type { NativeSuperMemoDirectoryUpdate, NativeSuperMemoPreview, NativeSuperMemoPreviewArgs, NativeSuperMemoSource, RememberedSuperMemoSource, SuperMemoMigrationPanel, SuperMemoMigrationSnapshot, SuperMemoSourceLink } from './nativeSuperMemoImportContract.js';
 import type {
@@ -131,6 +131,14 @@ export type NativeImportCommandMap = {
   [NATIVE_COMMANDS.loadRemovedSources]: {
     args: undefined;
     result: NativeRemovedSourcesResult;
+  };
+  [NATIVE_COMMANDS.loadRemovedSourceDocument]: {
+    args: NativeRestoreRemovedSourceArgs;
+    result: NativeRemovedSourceDocument | null;
+  };
+  [NATIVE_COMMANDS.refreshRemovedSourceCaches]: {
+    args: undefined;
+    result: null;
   };
   [NATIVE_COMMANDS.restoreRemovedSource]: {
     args: NativeRestoreRemovedSourceArgs;

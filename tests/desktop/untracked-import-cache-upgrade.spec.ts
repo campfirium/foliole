@@ -58,7 +58,11 @@ test('isolated cold upgrade keeps source reading, restoration and existing topic
     await reopened.firstWindow.evaluate((node) => window.__folioleWorkspaceDebug!.openNode(node), NODE);
     await expect(reopened.firstWindow.locator('.prompt-editor-host .cm-content')).toContainText(EXISTING_BODY);
     const removed = await reopened.firstWindow.evaluate(() => window.electronAPI!.invoke('load_removed_sources', {}));
-    expect(removed.entries).toEqual([expect.objectContaining({ content: BODY, source_path: 'entry.md' })]);
+    expect(removed.entries).toEqual([expect.objectContaining({ content: null, source_path: 'entry.md' })]);
+    const removedDocument = await reopened.firstWindow.evaluate(() => window.electronAPI!.invoke('load_removed_source_document', {
+      rule_id: 'history-rule', source_path: 'entry.md'
+    }));
+    expect(removedDocument).toMatchObject({ content: BODY });
     const restored = await reopened.firstWindow.evaluate(() => window.electronAPI!.invoke('restore_removed_source', {
       rule_id: 'history-rule', source_path: 'entry.md'
     }));

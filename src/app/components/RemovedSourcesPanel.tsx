@@ -41,10 +41,10 @@ function useRemovedSources(t: Translate) {
   }
 
   useEffect(() => {
-    if (!snapshot.loadedAt) {
+    if (!snapshot.loadedAt || snapshot.isStale) {
       void loadRuntimeRemovedSources().catch(() => setErrorMessage(t('desktop.removed.loadFailed')));
     }
-  }, [snapshot.loadedAt, t]);
+  }, [snapshot.isStale, snapshot.loadedAt, t]);
 
   return { entries: snapshot.entries, errorMessage, hasLoaded: Boolean(snapshot.loadedAt), loadEntries };
 }

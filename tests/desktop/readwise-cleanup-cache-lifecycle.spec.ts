@@ -103,8 +103,11 @@ test('Readwise cleanup preserves user content and Removed cache while deleting d
   expect(result).toMatchObject({ status: 'completed', deleted_count: 1, detached_count: 1 });
   const removed = await invokeWhenAvailable(() => page.evaluate(() => window.electronAPI.invoke('load_removed_sources')));
   expect(removed.entries).toEqual([expect.objectContaining({
-    rule_id: RULE, source_path: 'deleted.md', content: 'Readable cached source.'
+    rule_id: RULE, source_path: 'deleted.md', content: null
   })]);
+  const document = await invokeWhenAvailable(() => page.evaluate((rule) =>
+    window.electronAPI.invoke('load_removed_source_document', { rule_id: rule, source_path: 'deleted.md' }), RULE));
+  expect(document).toMatchObject({ content: 'Readable cached source.' });
   const after = readPersistentFacts(databasePath);
   const retained = (row: Record<string, unknown>) => row.rule_id !== RULE || !['tracking-only.md', 'detached.md'].includes(String(row.source_path));
   expect(after.cache).toEqual(before.cache.filter(retained));

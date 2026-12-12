@@ -32,7 +32,7 @@ import { buildNodeBodyContentSql } from '../../lib/core/database/nodeBodySql.js'
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 import { initializeDatabase } from '../database/migrate.js';
 import { deleteNodesPermanently } from '../database/nodeMutations.js';
-import { loadRemovedSources } from '../ipc/removedSourcesPayload.js';
+import { loadRemovedSourcesWithBodies as loadRemovedSources } from '../ipc/removedSourcesPayload.test-support.js';
 
 import { saveImportManagerSettings } from './importManagerSettings.js';
 import { runKeepImportRule } from './keepImportService.js';

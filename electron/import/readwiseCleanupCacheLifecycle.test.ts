@@ -24,7 +24,8 @@ import {
 import { upsertKeepImportItemCache } from '../database/keepImportItemCache.js';
 import { upsertKeepImportItem } from '../database/keepImportItems.js';
 import { initializeDatabase } from '../database/migrate.js';
-import { loadRemovedSources } from '../ipc/removedSourcesPayload.js';
+import { refreshRemovedSourceCaches } from '../ipc/removedSourcesPayload.js';
+import { loadRemovedSourcesWithBodies as loadRemovedSources } from '../ipc/removedSourcesPayload.test-support.js';
 
 import { saveImportManagerSettings } from './importManagerSettings.js';
 import { refreshKeepImportItemCache } from './keepImportItemCacheRefresh.js';
@@ -121,7 +122,7 @@ it('does not revive cache when cleanup removes tracking during Removed loading',
   seed(RULE, 'sample.md');
   seed('other-rule', 'sample.md');
   const before = snapshot();
-  const pending = loadRemovedSources();
+  const pending = refreshRemovedSourceCaches();
   clearReadwiseTracking({ deletedNodeIds: [], detachedNodeIds: [] });
   await pending;
   const retainOther = (row: unknown) => (row as { rule_id: string }).rule_id === 'other-rule';

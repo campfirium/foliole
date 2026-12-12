@@ -1,7 +1,7 @@
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 import type { NativeDeleteNodesPermanentlyArgs, NativeRestoreNodesArgs, NativeSoftDeleteNodesArgs } from '../../../lib/platform/nativeTrashCommandMap';
 
-import { refreshRuntimeRemovedSources } from './removedSourcesRuntimeRepository';
+import { invalidateRuntimeRemovedSources, refreshRuntimeRemovedSourceCaches } from './removedSourcesRuntimeRepository';
 import { isDesktopRuntime } from './runtime';
 import { getRuntimeInvoke } from './runtimeInvoke';
 import { logRuntimeError } from './runtimeLogging';
@@ -163,7 +163,8 @@ export async function deleteWorkspaceNodesPermanently(
   try {
     const result = await runtimeInvoke(NATIVE_COMMANDS.deleteNodesPermanently, payload);
     if (isDeleteNodesPermanentlyResult(result)) {
-      await refreshRuntimeRemovedSources().catch((error) => {
+      invalidateRuntimeRemovedSources();
+      void refreshRuntimeRemovedSourceCaches().catch((error) => {
         logRuntimeError('runtime post-sync refresh failed', {
           area: 'native',
           action: 'sync_delete_nodes_permanently_post_refresh',

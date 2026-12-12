@@ -30,7 +30,7 @@ import { toNativeImportOverview } from './importOverviewPayload.js';
 import { toNativeNodeSourceDetails } from './nodeSourceDetailsPayload.js';
 import { toNativePdfImportsInventory } from './pdfImportsInventoryPayload.js';
 import { toNativeReadwiseBooksInventory } from './readwiseBooksInventoryPayload.js';
-import { loadRemovedSources } from './removedSourcesPayload.js';
+import { loadRemovedSourceDocument, loadRemovedSources, refreshRemovedSourceCaches } from './removedSourcesPayload.js';
 import { handleStorageAttachmentCommand } from './storageAttachmentCommands.js';
 import { handleSqliteMaintenanceCommand } from './storageCommandSupport.js';
 import { handleContentEditingSession } from './storageContentEditingSession.js';
@@ -143,6 +143,13 @@ async function handleStorageReadCommand(command: string, args: Record<string, un
   }
   if (command === NATIVE_COMMANDS.loadRemovedSources) {
     return loadRemovedSources();
+  }
+  if (command === NATIVE_COMMANDS.loadRemovedSourceDocument) {
+    return loadRemovedSourceDocument(asString(args.rule_id, 'rule_id'), asString(args.source_path, 'source_path'));
+  }
+  if (command === NATIVE_COMMANDS.refreshRemovedSourceCaches) {
+    await refreshRemovedSourceCaches();
+    return null;
   }
   if (command === NATIVE_COMMANDS.loadPdfImportsInventory) {
     return toNativePdfImportsInventory();

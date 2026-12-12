@@ -95,6 +95,8 @@ export const NATIVE_COMMAND_REGISTRY = [
   { command: NATIVE_COMMANDS.previewKeepImportRule, route: 'import', capability: 'read' },
   { command: NATIVE_COMMANDS.loadImportOverview, route: 'storage', capability: 'read' },
   { command: NATIVE_COMMANDS.loadRemovedSources, route: 'storage', capability: 'read' },
+  { command: NATIVE_COMMANDS.loadRemovedSourceDocument, route: 'storage', capability: 'read' },
+  { command: NATIVE_COMMANDS.refreshRemovedSourceCaches, route: 'storage', capability: 'dataMutation' },
   { command: NATIVE_COMMANDS.restoreRemovedSource, route: 'storage', capability: 'dataMutation' },
   { command: NATIVE_COMMANDS.devReimportCurrentTopicSource, route: 'storage', capability: 'dataMutation' },
   { command: NATIVE_COMMANDS.loadPdfImportsInventory, route: 'storage', capability: 'read' },

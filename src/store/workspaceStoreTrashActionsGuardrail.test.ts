@@ -95,6 +95,6 @@ describe('workspace trash runtime guardrail', () => {
     vi.clearAllMocks();
     await actions.deleteNodePermanently(rootNodeId);
 
-    expectCommandsWithoutWorkspacePersist(invoke, ['delete_nodes_permanently', 'load_removed_sources']);
+    expectCommandsWithoutWorkspacePersist(invoke, ['delete_nodes_permanently', 'refresh_removed_source_caches']);
   });
 });

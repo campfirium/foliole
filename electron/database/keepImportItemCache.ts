@@ -1,4 +1,5 @@
 import {
+  listKeepImportItemCacheTitles as listKeepImportItemCacheTitlesViaDriver,
   readKeepImportItemCache as readKeepImportItemCacheViaDriver,
   upsertKeepImportItemCache as upsertKeepImportItemCacheViaDriver,
   type UpsertKeepImportItemCacheInput
@@ -10,6 +11,10 @@ import { readKeepImportItem } from './keepImportItems.js';
 
 export function readKeepImportItemCache(ruleId: string, sourcePath: string) {
   return readKeepImportItemCacheViaDriver(openDatabaseConnection().driver, ruleId, sourcePath);
+}
+
+export function listKeepImportItemCacheTitles() {
+  return listKeepImportItemCacheTitlesViaDriver(openDatabaseConnection().driver);
 }
 
 export function upsertKeepImportItemCache(input: UpsertKeepImportItemCacheInput,
