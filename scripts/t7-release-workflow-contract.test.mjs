@@ -124,6 +124,11 @@ describe('T7 release workflow contract', () => {
     expect(reuse.steps.find(step => step.uses?.startsWith('actions/checkout@11d5960a326750d5838078e36cf38b85af677262')).with['fetch-depth']).toBe(0);
     const decide = reuse.steps.find(step => step.id === 'decide');
     expect(decide.run).toBe('node scripts/quality/release-quality-reuse.mjs');
+    const scan = reuse.steps.find(step => step.run === 'node scripts/quality/quality-skip-lint.mjs');
+    expect(scan?.if).toBe("${{ steps.decide.outputs.reuse == 'true' }}");
+    expect(scan['continue-on-error']).toBeFalsy();
+    expect(reuse.steps.indexOf(scan)).toBeGreaterThan(reuse.steps.indexOf(decide));
+    expect(jobs.release_candidate.if).toContain("needs.quality_reuse.result == 'success' && needs.quality_reuse.outputs.reuse");
     expect(decide.env.TARGET_SHA).toBe('${{ needs.release_context.outputs.target_sha }}');
     expect(decide.env.RELEASE_SCOPE_JSON).toBe('${{ needs.release_context.outputs.release_scope_json }}');
     // The full chain is the fallback for every outcome except an explicit reuse decision.

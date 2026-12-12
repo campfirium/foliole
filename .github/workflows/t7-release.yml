@@ -110,9 +110,6 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .node-version
-      # A QA baseline never covers an Android release (Play needs this run's own full chain).
-      # Without a covering QA baseline, a candidate that changes only test files since the
-      # previous failed full release run reruns just that run's unpassed stages.
       - name: Decide whether the QA baseline or a test repair covers this candidate
         id: decide
         env:
@@ -120,10 +117,13 @@ jobs:
           RELEASE_SCOPE_JSON: ${{ needs.release_context.outputs.release_scope_json }}
           TARGET_SHA: ${{ needs.release_context.outputs.target_sha }}
         run: node scripts/quality/release-quality-reuse.mjs
+      - name: Check skipped tests on the release candidate
+        if: ${{ steps.decide.outputs.reuse == 'true' }}
+        run: node scripts/quality/quality-skip-lint.mjs
 
   reuse_windows_acceptance:
     name: Windows acceptance for reused QA
-    if: ${{ !cancelled() && needs.quality_reuse.outputs.reuse == 'true' }}
+    if: ${{ !cancelled() && needs.quality_reuse.result == 'success' && needs.quality_reuse.outputs.reuse == 'true' }}
     needs: [release_context, quality_reuse]
     permissions: { contents: read, actions: read }
     uses: ./.github/workflows/t6-hosted-quality.yml
@@ -135,7 +135,7 @@ jobs:
 
   reuse_localization:
     name: Localization check for reused QA
-    if: ${{ !cancelled() && needs.quality_reuse.outputs.reuse == 'true' && needs.quality_reuse.outputs.localization_changed == 'true' }}
+    if: ${{ !cancelled() && needs.quality_reuse.result == 'success' && needs.quality_reuse.outputs.reuse == 'true' && needs.quality_reuse.outputs.localization_changed == 'true' }}
     needs: [release_context, quality_reuse]
     runs-on: ubuntu-latest
     permissions: { contents: read }
@@ -157,7 +157,7 @@ jobs:
 
   t6_quality:
     name: Full chain
-    if: ${{ !cancelled() && needs.release_context.result == 'success' && (github.event_name == 'push' || inputs.stage == 'full') && needs.quality_reuse.outputs.reuse != 'true' }}
+    if: ${{ !cancelled() && needs.release_context.result == 'success' && (github.event_name == 'push' || inputs.stage == 'full') && needs.quality_reuse.result == 'success' && needs.quality_reuse.outputs.reuse != 'true' }}
     needs: [release_context, quality_reuse]
     permissions:
       actions: read
@@ -174,7 +174,7 @@ jobs:
     name: Release candidate quality
     if: >-
       ${{ always() && needs.release_context.result == 'success' && (((github.event_name == 'push' || inputs.stage == 'full') && (needs.t6_quality.result == 'success'
-        || (needs.quality_reuse.outputs.reuse == 'true' && needs.reuse_windows_acceptance.result == 'success'
+        || (needs.quality_reuse.result == 'success' && needs.quality_reuse.outputs.reuse == 'true' && needs.reuse_windows_acceptance.result == 'success'
           && (needs.reuse_localization.result == 'success' || (needs.quality_reuse.outputs.localization_changed != 'true' && needs.reuse_localization.result == 'skipped')))))
         || inputs.stage == 'release-candidate') }}
     needs: [release_context, quality_reuse, t6_quality, reuse_windows_acceptance, reuse_localization]
