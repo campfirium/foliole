@@ -1,13 +1,12 @@
 // @vitest-environment node
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { afterEach, expect, it } from 'vitest';
 import { notificationObservation } from '../security/security-notification-fixture.mjs';
 import { importSecurityObservation, projectSecurityOwner } from '../security/security-owner.mjs';
 import { notifySecurityOwner, securityNotificationStatus } from '../security/security-notifications.mjs';
-import { handoffRuntime } from '../security/security-notification-transport.mjs';
 import { collectAndroidOfficialSecurity } from './android-official-security.mjs';
 
 const roots = [];
@@ -39,15 +38,12 @@ it.each([
   expect(rows.map(row => row.status)).toEqual(['error', 'error']);
 });
 
-it('retains vendor results through faults and restart while only urgent findings reach the inbox', async () => {
+it('retains vendor results through faults and restart while only urgent findings route to investigation', async () => {
   const base = path.resolve('.tmp/artifacts/T674-2/tests');
   mkdirSync(base, { recursive: true });
   const root = mkdtempSync(path.join(base, 'run-'));
   roots.push(root);
   const owner = path.join(root, 'owner');
-  const codexHome = path.join(root, 'codex');
-  mkdirSync(handoffRuntime(codexHome), { recursive: true });
-  writeFileSync(path.join(handoffRuntime(codexHome), 'config.json'), '{}');
   const now = Date.now();
   const observe = async (offset, fetchImpl = fetchSource, versions = inventory()) => {
     const input = notificationObservation(now + offset, { id: offset, status: 'clean' });
@@ -59,7 +55,7 @@ it('retains vendor results through faults and restart while only urgent findings
         ? { ...row, candidate: report.snapshot.candidate } : check);
     }
     importSecurityObservation(owner, { ...input, rawReport: JSON.stringify(report) });
-    return notifySecurityOwner(owner, process.cwd(), { codexHome, now: now + offset, batchQuietMs: 0 });
+    return notifySecurityOwner(owner, process.cwd(), { now: now + offset, batchQuietMs: 0 });
   };
   expect(await observe(0)).toHaveLength(1);
   expect(projectSecurityOwner(owner).findings.filter(row => row.active)).toHaveLength(3);
@@ -69,15 +65,14 @@ it('retains vendor results through faults and restart while only urgent findings
   expect(projectSecurityOwner(owner).findings.filter(row => row.active)).toHaveLength(3);
   execFileSync(process.execPath, ['--input-type=module', '-e',
     "import {notifySecurityOwner} from './scripts/security/security-notifications.mjs'; notifySecurityOwner(process.argv[1],process.cwd());", owner],
-  { env: { ...process.env, CODEX_HOME: codexHome }, encoding: 'utf8' });
-  expect(securityNotificationStatus(owner, codexHome)).toHaveLength(2);
+  { encoding: 'utf8' });
+  expect(securityNotificationStatus(owner)).toHaveLength(2);
   expect(await observe(3000)).toHaveLength(3);
   expect(await observe(4000, failure)).toHaveLength(4);
   expect(await observe(5000, fetchSource, inventory('8.14.6', '4.20.0'))).toHaveLength(5);
   expect(projectSecurityOwner(owner).findings.filter(row => row.active)).toHaveLength(0);
-  const history = securityNotificationStatus(owner, codexHome);
-  expect(history[0].delivery.status).toBe('queued');
-  expect(history.slice(1).every(row => row.delivery.status === 'deferred-to-check' && row.enqueue === null)).toBe(true);
+  const history = securityNotificationStatus(owner);
+  expect(history[0].route).toBe('urgent-investigation');
+  expect(history.slice(1).every(row => row.route === 'centralized-check')).toBe(true);
   expect(new Set(history.map(row => row.id)).size).toBe(5);
-  expect(JSON.parse(readFileSync(history[0].enqueue.receipt.eventFile)).prompt).toContain('investigation only');
 });

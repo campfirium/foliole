@@ -84,35 +84,24 @@ durable observation is the import checkpoint, so restart/duplicate scans do not
 download the same run again. This uses the existing Mac producer and system `unzip`;
 missing host extraction support is an explicit failure, not successful coverage.
 
-Imports and dispositions retain changed findings and source states; only urgent
-finding changes enqueue through the existing Desktop handoff inbox contract.
-The existing GitHub producer also refreshes source health and retries pending
-urgent security notifications on its ordinary scan. No
-additional daemon or polling loop is installed. Unchanged evidence stays quiet;
-recovery and recurrence create distinct episodes. Source freshness is checked on
-each invocation, including when the repository has no new commit.
-
-An immutable notification intent is flushed before enqueue; its stable event ID and
-dedupe key survive a crash before the enqueue checkpoint. Failed enqueue leaves the
-intent pending with a visible error. A retry uses the same identity; transport owns
-delivery retries and deduplication. `status` reports enqueue receipts separately from
-queued/processing, dead-letter, Desktop-open failure and `thread-open-requested`.
-The latter proves the transport requested Desktop navigation after a verified paused
-task; it does not prove a person viewed it. Dedupe without verified delivery remains
-unverified. Dead letters are visible and are not silently resubmitted as new episodes.
-Inspect their evidence and replay through the handoff skill after resolving the cause.
-Notification intent and enqueue/error records live under the same private durable
-owner. Raw report transport provenance remains the importer's responsibility.
+Imports and dispositions retain changed findings and source states. Each change
+batch becomes an immutable record under `notifications/`; nothing is delivered to
+another agent from here. Findings whose route is `urgent-investigation` (a new or
+escalated high/critical finding) are read by the scheduled event handler
+(`.lab/scripts/events/event-sweep.mjs`, domain `security-urgent`); all other
+records are picked up by the centralized check. No daemon or polling loop is
+installed. Unchanged evidence stays quiet; recovery and recurrence create distinct
+episodes. Source freshness is checked on each invocation, including when the
+repository has no new commit. `status` lists each record with its route.
 
 Security changes use the same debounce policy as Dependabot PR notifications:
 five quiet minutes after the last change, with a thirty-minute maximum wait from
 the first change. Android and iPhone changes form independent durable batches;
-only urgent finding changes open separately named tasks. Desktop/shared findings
+urgent changes are surfaced by the event handler. Desktop/shared findings
 and transport health retain a separate shared batch; they are not discarded or
 assigned to a mobile platform.
-The existing producer checks the deadlines on its normal invocations; no additional
-timer, daemon or model wakeup is installed, so delivery occurs on the first scan
-after a deadline rather than exactly at the deadline.
+Batch deadlines are checked on each invocation; the event handler bypasses the
+quiet interval so urgent changes are read on its own schedule.
 
 Pending batch snapshots are durable under `notification-batches/` and visible in
 `status` as `pendingNotifications`. Each notification contains the net change from
@@ -121,7 +110,7 @@ and changes that return to the previous state before delivery stay quiet. Raw
 observations retain the intermediate history. A later change after a delivered
 batch starts a new batch, just as newly arriving PRs do. Existing notification
 history is retained as the initial comparison baseline, avoiding duplicate alerts
-when switching to grouped batches. Enqueue/crash retries retain the batch identity.
+when switching to grouped batches.
 
 Notification policy does not change stored findings or coverage qualification.
 Evidence age alone does not open investigation chats: expired observations stay

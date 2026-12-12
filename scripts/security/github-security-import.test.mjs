@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { Buffer } from 'node:buffer';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { afterEach, expect, it } from 'vitest';
@@ -59,11 +59,8 @@ it('imports a real ZIP despite a successful outer workflow and persists dedupe a
   f.calls.length = 0;
   expect(refresh(f).duplicate).toBe(true);
   expect(f.calls).toHaveLength(1);
-  const codexHome = path.join(f.root, 'codex');
-  mkdirSync(path.join(codexHome, 'local-tools/desktop-handoff'), { recursive: true });
-  writeFileSync(path.join(codexHome, 'local-tools/desktop-handoff/config.json'), '{}');
-  expect(notifySecurityOwner(owner(f), f.root, { codexHome, now })).toHaveLength(0);
-  expect(notifySecurityOwner(owner(f), f.root, { codexHome, now: now + 300_000 })[0].delivery.status).toBe('queued');
+  expect(notifySecurityOwner(owner(f), f.root, { now })).toHaveLength(0);
+  expect(notifySecurityOwner(owner(f), f.root, { now: now + 300_000 })[0].route).toBe('urgent-investigation');
 });
 
 it.each(['workflow', 'branch', 'fork', 'head', 'attempt', 'artifact-run', 'artifact-head', 'digest', 'expired', 'lock'])(

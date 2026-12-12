@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { afterEach, expect, it } from 'vitest';
@@ -9,7 +9,6 @@ import { notificationObservation } from './security-notification-fixture.mjs';
 import { readOwnerRecords, writeOwnerRecord } from './security-owner-files.mjs';
 import { importSecurityObservation, projectSecurityOwner } from './security-owner.mjs';
 import { notifySecurityOwner } from './security-notifications.mjs';
-import { securityNotificationSignals } from './security-notification-signals.mjs';
 
 const roots = [];
 const now = Date.now();
@@ -19,10 +18,7 @@ function setup() {
   mkdirSync(base, { recursive: true });
   const root = mkdtempSync(path.join(base, 'notification-'));
   roots.push(root);
-  const codexHome = path.join(root, 'codex');
-  mkdirSync(path.join(codexHome, 'local-tools/desktop-handoff'), { recursive: true });
-  writeFileSync(path.join(codexHome, 'local-tools/desktop-handoff/config.json'), '{"maxPromptLength":6000}');
-  return { owner: path.join(root, 'owner'), codexHome, now, batchQuietMs: 0 };
+  return { owner: path.join(root, 'owner'), now, batchQuietMs: 0 };
 }
 const finding = (platform, packageName, advisory) => ({ platform, package: packageName,
   advisory, severity: 'info', versions: ['1.0'], source: 'https://example.org/security' });
@@ -108,8 +104,7 @@ it('normalizes a previously delivered legacy baseline without inventing recovery
   const id = 'a'.repeat(64);
   writeOwnerRecord(path.join(options.owner, 'notifications'), { schemaVersion: 1, id, sequence: 1,
     signals: Object.fromEntries([legacyFinding(routine), legacyFinding(boundary)]),
-    changes: [], event: { id: `security-${id}`, dedupeKey: id } });
-  writeOwnerRecord(path.join(options.owner, 'notification-enqueues'), { schemaVersion: 1, id });
+    changes: [] });
   expect(notify(options)).toHaveLength(1);
   expect(history(options)[0].changes).toEqual([]);
 });
@@ -126,33 +121,10 @@ it('keeps a legacy pending batch deadline and original intent across a separate 
   const code = "import {notifySecurityOwner} from './scripts/security/security-notifications.mjs';"
     + 'notifySecurityOwner(process.argv[1],process.cwd(),{now:Number(process.argv[2])});';
   execFileSync(process.execPath, ['--input-type=module', '-e', code, options.owner, String(now + 300_000)],
-    { env: { ...process.env, CODEX_HOME: options.codexHome, ELECTRON_RUN_AS_NODE: '1' } });
+    { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });
   const records = history(options);
   expect(records).toHaveLength(1);
   expect(records[0].batchId).toBe(id);
   expect(records[0].changes).toHaveLength(1);
   expect(records[0].changes[0].current.advisory).toBe(risk.advisory);
-  const event = JSON.parse(readFileSync(path.join(options.codexHome,
-    'local-tools/desktop-handoff/inbox', `${records[0].event.id}.json`)));
-  expect(event.prompt).toContain('investigation only');
-});
-
-it('retries an immutable legacy notification without replacing its event or inventing a recovery', () => {
-  const options = setup();
-  observe(options, 0, [{ ...routine, severity: 'high' }]);
-  const id = 'c'.repeat(64);
-  const event = { id: `security-${id}`, dedupeKey: id, prompt: 'Original review intent', title: 'Original batch' };
-  writeOwnerRecord(path.join(options.owner, 'notifications'), { schemaVersion: 1, id, sequence: 1,
-    signals: securityNotificationSignals(projectSecurityOwner(options.owner, now)),
-    changes: [{ key: 'original', current: { kind: 'finding', severity: 'high' } }], event });
-  const submitted = [];
-  const submit = value => {
-    submitted.push(value);
-    if (submitted.length === 1) throw new Error('temporary transport failure');
-    return { eventId: value.id };
-  };
-  expect(() => notifySecurityOwner(options.owner, process.cwd(), { ...options, submit })).toThrow('temporary transport failure');
-  notifySecurityOwner(options.owner, process.cwd(), { ...options, submit });
-  expect(submitted).toEqual([event, event]);
-  expect(history(options)).toHaveLength(1);
 });

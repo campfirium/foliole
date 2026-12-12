@@ -20,8 +20,7 @@ function setup(status = 'clean') {
   const owner = mkdtempSync(path.join(base, 'freshness-'));
   roots.push(owner);
   importSecurityObservation(owner, notificationObservation(now, { status }));
-  const submit = event => ({ eventId: event.id });
-  const notify = time => notifySecurityOwner(owner, process.cwd(), { now: time, batchQuietMs: 0, submit });
+  const notify = time => notifySecurityOwner(owner, process.cwd(), { now: time, batchQuietMs: 0 });
   return { owner, notify };
 }
 
@@ -71,7 +70,6 @@ it('normalizes a previously delivered stale baseline without sending false recov
   const signals = { [`source:${scope}`]: { kind: 'source', scope, status: 'clean', stale: true, reason: null } };
   writeOwnerRecord(path.join(owner, 'notifications'), { schemaVersion: 1, id, sequence: 1,
     group: 'shared', signals, changes: [], event: { id: `security-${id}` } });
-  writeOwnerRecord(path.join(owner, 'notification-enqueues'), { schemaVersion: 1, id });
   writeOwnerRecord(path.join(owner, 'notification-batches'), { schemaVersion: 1, id: 'd'.repeat(64),
     group: 'shared', baselineId: id, sequence: 1, signals, active: true,
     firstObservedAt: now, lastChangedAt: now });

@@ -1,13 +1,12 @@
 // @vitest-environment node
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { expect, it } from 'vitest';
 import { notificationObservation } from '../security/security-notification-fixture.mjs';
 import { importSecurityObservation, projectSecurityOwner } from '../security/security-owner.mjs';
 import { notifySecurityOwner, securityNotificationStatus } from '../security/security-notifications.mjs';
-import { handoffRuntime } from '../security/security-notification-transport.mjs';
 import { readOwnerRecords } from '../security/security-owner-files.mjs';
 import { collectIosOfficialSecurity } from './ios-official-security.mjs';
 import { iosMaintenanceChecks } from './ios-security-maintenance.mjs';
@@ -21,10 +20,6 @@ async function setupOwnerFixture() {
   const root = mkdtempSync(path.join(parent, 'run-'));
   const publisher = await startOfficialPublisher(now);
   const owner = path.join(root, 'owner');
-  const codexHome = path.join(root, 'codex');
-  const runtime = handoffRuntime(codexHome);
-  mkdirSync(runtime, { recursive: true });
-  writeFileSync(path.join(runtime, 'config.json'), JSON.stringify({ maxPromptLength: 6000 }));
   const source = notificationObservation(now, { status: 'clean' });
   const baseline = JSON.parse(source.rawReport);
   baseline.snapshot.environments = {};
@@ -47,25 +42,23 @@ async function setupOwnerFixture() {
     const input = { ...source, rawReport: JSON.stringify(coverage), now: timestamp,
       envelope: { ...source.envelope, artifactId: sequence } };
     importSecurityObservation(owner, input);
-    notifySecurityOwner(owner, process.cwd(), { now: timestamp, codexHome, batchQuietMs: 0 });
+    notifySecurityOwner(owner, process.cwd(), { now: timestamp, batchQuietMs: 0 });
     return input;
   };
   const notifications = () => readOwnerRecords(path.join(owner, 'notifications')).filter(record => record.group === 'ios');
   const vendor = () => projectSecurityOwner(owner, now + 60_000).findings.find(row =>
     row.advisory === 'sqlcipher-4.19.0-export-hexkey');
-  return { now, root, publisher, owner, codexHome, observe, notifications, vendor };
+  return { now, root, publisher, owner, observe, notifications, vendor };
 }
 
 it('retains vendor discovery, faults, restart and recovery for centralized check without opening chats', async () => {
-  const { now, root, publisher, owner, codexHome, observe, notifications, vendor } = await setupOwnerFixture();
+  const { now, root, publisher, owner, observe, notifications, vendor } = await setupOwnerFixture();
   try {
     await observe();
     expect(vendor()).toMatchObject({ active: true, versions: ['4.17.0'], severity: 'low' });
     expect(notifications()).toHaveLength(1);
-    const delivery = securityNotificationStatus(owner, codexHome).find(row => row.id === notifications()[0].id);
-    expect(delivery.delivery.status).toBe('deferred-to-check');
-    expect(delivery.enqueue).toBeNull();
-    expect(notifications()[0].event.prompt).toContain(delivery.id);
+    const status = securityNotificationStatus(owner).find(row => row.id === notifications()[0].id);
+    expect(status.route).toBe('centralized-check');
     expect(notifications()[0].signals).toEqual(expect.objectContaining({
       [Object.keys(notifications()[0].signals).find(key => notifications()[0].signals[key].advisory === 'sqlcipher-4.19.0-export-hexkey')]: expect.objectContaining({ package: 'sqlcipher/sqlcipher' }) }));
     await observe();
@@ -78,7 +71,7 @@ it('retains vendor discovery, faults, restart and recovery for centralized check
     expect(notifications()).toHaveLength(2);
     execFileSync(process.execPath, ['--input-type=module', '-e',
       "import{notifySecurityOwner}from'./scripts/security/security-notifications.mjs';notifySecurityOwner(process.argv[1],process.cwd());", owner],
-    { encoding: 'utf8', env: { ...process.env, CODEX_HOME: codexHome, ELECTRON_RUN_AS_NODE: '1' } });
+    { encoding: 'utf8', env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });
     expect(notifications()).toHaveLength(2);
     publisher.state.failure = false;
     await observe();
@@ -100,7 +93,7 @@ it('retains vendor discovery, faults, restart and recovery for centralized check
     expect(() => importSecurityObservation(owner, { ...upgraded, rawReport: JSON.stringify(expired), now: now + 60_000 })).toThrow('Expired');
     expect(projectSecurityOwner(owner, now + 193 * 3_600_000).sources.some(row => row.stale)).toBe(true);
     const beforeStale = notifications().length;
-    notifySecurityOwner(owner, process.cwd(), { now: now + 193 * 3_600_000, codexHome, batchQuietMs: 0 });
+    notifySecurityOwner(owner, process.cwd(), { now: now + 193 * 3_600_000, batchQuietMs: 0 });
     expect(notifications()).toHaveLength(beforeStale);
     expect(projectSecurityOwner(owner, now + 193 * 3_600_000).sources.some(row => row.stale)).toBe(true);
   } finally {

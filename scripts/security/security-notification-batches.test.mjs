@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { afterEach, expect, it } from 'vitest';
@@ -19,11 +19,7 @@ function setup() {
   mkdirSync(base, { recursive: true });
   const root = mkdtempSync(path.join(base, 'batch-'));
   roots.push(root);
-  const codexHome = path.join(root, 'codex');
-  const runtime = path.join(codexHome, 'local-tools/desktop-handoff');
-  mkdirSync(runtime, { recursive: true });
-  writeFileSync(path.join(runtime, 'config.json'), JSON.stringify({ maxPromptLength: 6000 }));
-  return { owner: path.join(root, 'owner'), codexHome, now };
+  return { owner: path.join(root, 'owner'), now };
 }
 function observe(options, offset, android = '1.0', ios = '1.0') {
   const input = notificationObservation(now + offset, { id: offset + 1, status: 'clean' });
@@ -54,7 +50,7 @@ it('keeps investigation bookkeeping quiet across restart while retaining risk ch
   expect(history(options)).toHaveLength(1);
   const code = "import { notifySecurityOwner } from './scripts/security/security-notifications.mjs'; notifySecurityOwner(process.argv[1], process.cwd(), { now: Number(process.argv[2]) });";
   execFileSync(process.execPath, ['--input-type=module', '-e', code, options.owner, String(now + 720_000)],
-    { env: { ...process.env, CODEX_HOME: options.codexHome, ELECTRON_RUN_AS_NODE: '1' } });
+    { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });
   expect(history(options)).toHaveLength(1);
   expect(pendingSecurityNotificationBatches(options.owner)).toEqual([]);
   notifySecurityOwner(options.owner, process.cwd(), { ...options, now: now + 1_260_000 });
@@ -81,13 +77,8 @@ it('debounces real Android/iPhone owner imports independently and emits only fin
     const expected = record.group === 'android' ? ['1.1'] : ['1.2'];
     expect(record.changes).toHaveLength(1);
     expect(record.changes[0].current.versions).toEqual(expected);
-    const event = record.event;
-    expect(event.title).toContain(record.group === 'android' ? 'Android' : 'iPhone');
-    expect(event.prompt).toContain('investigation only');
-    expect(event.prompt).toContain(record.group);
   }
-  expect(securityNotificationStatus(options.owner, options.codexHome)
-    .every(row => row.delivery.status === 'deferred-to-check' && row.enqueue === null)).toBe(true);
+  expect(securityNotificationStatus(options.owner).every(row => row.route === 'centralized-check')).toBe(true);
   expect(observe(options, 450_000, '1.1', '1.2')).toHaveLength(2);
   expect(pendingSecurityNotificationBatches(options.owner)).toEqual([]);
 });
@@ -98,10 +89,10 @@ it('keeps debounce state across a new process and cancels changes that recover b
   observe(options, 60_000, null, '1.1');
   const code = "import { notifySecurityOwner } from './scripts/security/security-notifications.mjs'; notifySecurityOwner(process.argv[1], process.cwd(), { now: Number(process.argv[2]) });";
   execFileSync(process.execPath, ['--input-type=module', '-e', code, options.owner, String(now + 360_000)],
-    { env: { ...process.env, CODEX_HOME: options.codexHome, ELECTRON_RUN_AS_NODE: '1' } });
+    { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });
   expect(history(options)).toHaveLength(1);
   expect(history(options)[0].group).toBe('ios');
-  expect(securityNotificationStatus(options.owner, options.codexHome)[0].delivery.status).toBe('deferred-to-check');
+  expect(securityNotificationStatus(options.owner)[0].route).toBe('centralized-check');
 });
 
 it('flushes continuously changing groups at the PR maximum wait and starts a later distinct batch', () => {
@@ -115,7 +106,7 @@ it('flushes continuously changing groups at the PR maximum wait and starts a lat
   expect(history(options)).toHaveLength(1);
   notifySecurityOwner(options.owner, process.cwd(), { ...options, now: now + 36 * 60_000 });
   expect(history(options)).toHaveLength(2);
-  expect(new Set(history(options).map(record => record.event.dedupeKey)).size).toBe(2);
+  expect(new Set(history(options).map(record => record.batchId)).size).toBe(2);
 });
 
 it('groups source failure and recovery with their own platform while retaining previously found facts', () => {
@@ -142,10 +133,8 @@ it('uses existing ungrouped notifications as the baseline without replaying old 
   observe(options, 0);
   const id = 'f'.repeat(64);
   const signals = securityNotificationSignals(projectSecurityOwner(options.owner, now));
-  const event = { id: `security-${id}`, dedupeKey: `foliole:security:${id}` };
   writeOwnerRecord(path.join(options.owner, 'notifications'), { schemaVersion: 1, id, sequence: 1,
-    checkedAt: new Date(now).toISOString(), signals, changes: [], event });
-  writeOwnerRecord(path.join(options.owner, 'notification-enqueues'), { schemaVersion: 1, id, eventId: event.id });
+    checkedAt: new Date(now).toISOString(), signals, changes: [] });
   notifySecurityOwner(options.owner, process.cwd(), { ...options, now: now + 300_000 });
   expect(history(options)).toHaveLength(1);
   expect(pendingSecurityNotificationBatches(options.owner)).toEqual([]);
