@@ -78,4 +78,8 @@ export const ZH_HANS_DESKTOP_CLOUD_FETCHING_TRANSLATIONS: Partial<Record<Transla
   'desktop.feed.display.unreadIndicatorDot': '未读圆点',
   'desktop.feed.fetch.allowLocal': '允许局域网订阅',
   'desktop.feed.fetch.allowLocalDescription': '允许订阅本机或局域网中的源。这类订阅默认仅在本机抓取。',
+  'desktop.feed.fetch.retention': '已读文章保留全文',
+  'desktop.feed.fetch.retentionDescription': '超过这段时间的已读文章只保留开头预览，打开时会重新抓取全文。没有原文网页的文章和已保存到资料库的文章始终保留全文。',
+  'desktop.feed.fetch.retentionForever': '永久',
+  'desktop.feed.fetch.retentionMonths': '{count} 个月',
 };

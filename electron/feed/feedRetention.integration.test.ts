@@ -6,7 +6,8 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, expect, it } from 'vitest';
 
-import { compactFeedItems } from '../../lib/core/feed/feedRetention.js';
+import { compactFeedItems, readFeedRetentionMonths } from '../../lib/core/feed/feedRetention.js';
+import { FEED_FETCH_SETTINGS_KEY } from '../../lib/core/feed/feedSchedule.js';
 import { ensureFeedSidecar, FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/feedSidecarSchema.js';
 import {
   ingestFeedItems, insertFeedSubscription, listFeedAutoFullTextCandidates, listFeedItems, replaceFeedItemWithFullText,
@@ -24,9 +25,9 @@ const LONG = 'The long body of an old article. '.repeat(100);
 let root = '';
 let sqlite: import('better-sqlite3').Database;
 
-function post(index: number, publishedAt: string, summary: string | null = null) {
+function post(index: number, publishedAt: string, summary: string | null = null, url: string | null = `https://example.com/${index}`) {
   return { author: null, content: `${LONG} marker${index}`, contentKind: 'full' as const, dedupKey: `guid:${index}`, imageUrl: null,
-    publishedAt, summary, title: `Post ${index}`, updatedAt: null, url: `https://example.com/${index}`, wordCount: 600 };
+    publishedAt, summary, title: `Post ${index}`, updatedAt: null, url, wordCount: 600 };
 }
 
 beforeEach(async () => {
@@ -45,10 +46,10 @@ afterEach(async () => {
 function seed() {
   const source = insertFeedSubscription(sqlite, { feedUrl: 'https://example.com/feed', siteUrl: null, title: 'Example' });
   // Posts 0-4 are a year and a half old; 5 is recent.
-  const ids = ingestFeedItems(sqlite, { firstFetch: true, limit: 50, siteName: null, sourceId: source.id, items: [
+  const ids = ingestFeedItems(sqlite, { firstFetch: true, limit: 50, now: '2025-06-10T00:00:00.000Z', siteName: null, sourceId: source.id, items: [
     post(0, '2025-06-01T00:00:00.000Z'), post(1, '2025-06-02T00:00:00.000Z'), post(2, '2025-06-03T00:00:00.000Z'),
     post(3, '2025-06-04T00:00:00.000Z', 'A short summary of post three.'), post(4, '2025-06-05T00:00:00.000Z'),
-    post(5, '2026-12-01T00:00:00.000Z')
+    post(5, '2026-12-01T00:00:00.000Z'), post(6, '2025-06-06T00:00:00.000Z', null, null)
   ] });
   // ingest returns newest first; map back by marker so each case is explicit.
   const byIndex = (index: number) => (sqlite.prepare('SELECT id FROM feed.feed_items WHERE title = ?').get(`Post ${index}`) as { id: string }).id;
@@ -65,10 +66,13 @@ it('shortens only old, read posts nobody saved, keeps them findable by title, an
   sqlite.exec('DELETE FROM sync_object_state');
 
   expect(compactFeedItems(sqlite, { now: NOW })).toBe(2);
-  const row = (index: number) => sqlite.prepare('SELECT content, content_kind, compacted_at, body_hash, title FROM feed.feed_items WHERE id = ?')
-    .get(byIndex(index)) as { compacted_at: string | null; content: string; content_kind: string };
+  const row = (index: number) => sqlite.prepare('SELECT content, content_kind, compacted_at, body_hash, title, word_count FROM feed.feed_items WHERE id = ?')
+    .get(byIndex(index)) as { compacted_at: string | null; content: string; content_kind: string; word_count: number };
   expect(row(0).content.length).toBeLessThanOrEqual(500);
   expect(row(0)).toMatchObject({ compacted_at: NOW, content_kind: 'summary' });
+  // The word count describes the preview, so the article fetched again counts as longer.
+  expect(row(0).word_count).toBeLessThan(600);
+  expect(row(3).word_count).toBe(6);
   expect(row(3).content).toBe('A short summary of post three.');
   for (const index of [1, 2, 4, 5]) expect(row(index).compacted_at, `post ${index}`).toBeNull();
   // The post, its read mark and its title search survive; the old body text no longer matches.
@@ -82,14 +86,34 @@ it('shortens only old, read posts nobody saved, keeps them findable by title, an
     .not.toContain(byIndex(0));
 });
 
-it('does nothing when retention is off, and restores a post when its full text is fetched again', () => {
+it('does nothing when retention is off, and a restored post waits a whole period from the restore', () => {
   const { byIndex } = seed();
   setFeedItemsRead(sqlite, { itemIds: [byIndex(0)], value: true, now: '2025-07-01T00:00:00.000Z' });
   expect(compactFeedItems(sqlite, { months: 0, now: NOW })).toBe(0);
   expect(compactFeedItems(sqlite, { now: NOW })).toBe(1);
-  expect(replaceFeedItemWithFullText(sqlite, { content: `${LONG} fresh`, itemId: byIndex(0), wordCount: 600 })).toBe(true);
+  expect(replaceFeedItemWithFullText(sqlite, { content: `${LONG} fresh`, itemId: byIndex(0), now: NOW, wordCount: 600 })).toBe(true);
   expect(sqlite.prepare('SELECT compacted_at, content_kind FROM feed.feed_items WHERE id = ?').get(byIndex(0))).toEqual({ compacted_at: null, content_kind: 'full' });
   expect(listFeedItems(sqlite, { query: 'fresh' }).map((item) => item.id)).toEqual([byIndex(0)]);
+  // The next refresh leaves the restored body alone; a year after the restore it may be shortened again.
+  expect(compactFeedItems(sqlite, { now: '2026-12-13T00:00:00.000Z' })).toBe(0);
+  expect(compactFeedItems(sqlite, { now: '2027-12-13T00:00:00.000Z' })).toBe(1);
+});
+
+it('keeps the body of a post without a web page, since the feed was its only copy', () => {
+  const { byIndex } = seed();
+  setFeedItemsRead(sqlite, { itemIds: [byIndex(6)], value: true, now: '2025-07-01T00:00:00.000Z' });
+  expect(compactFeedItems(sqlite, { now: NOW })).toBe(0);
+  expect(listFeedItems(sqlite, { query: 'marker6' }).map((item) => item.id)).toEqual([byIndex(6)]);
+});
+
+it('reads the period from the Feed settings, where 0 keeps every body', () => {
+  const { byIndex } = seed();
+  setFeedItemsRead(sqlite, { itemIds: [byIndex(0)], value: true, now: '2025-07-01T00:00:00.000Z' });
+  expect(readFeedRetentionMonths(sqlite)).toBe(12);
+  sqlite.prepare('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)')
+    .run(FEED_FETCH_SETTINGS_KEY, JSON.stringify({ retentionMonths: 0 }), NOW);
+  expect(readFeedRetentionMonths(sqlite)).toBe(0);
+  expect(compactFeedItems(sqlite, { now: NOW })).toBe(0);
 });
 
 it('does not touch posts of subscriptions this computer does not fetch', () => {

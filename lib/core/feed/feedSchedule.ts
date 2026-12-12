@@ -15,9 +15,23 @@ export interface FeedFetchSettings {
    * be fetched. An internet feed still cannot redirect or link full text into it.
    */
   allowPrivateNetwork: boolean;
+  /**
+   * Months after reading before an old post's body is shortened to a preview; 0 keeps every body. Posts without a web
+   * page and posts saved as Topics always keep theirs.
+   */
+  retentionMonths: number;
 }
 
-export const DEFAULT_FEED_FETCH_SETTINGS: FeedFetchSettings = { allowPrivateNetwork: false, enabled: true, intervalMinutes: 30, refreshOnLaunch: true };
+export const DEFAULT_FEED_FETCH_SETTINGS: FeedFetchSettings = {
+  allowPrivateNetwork: false, enabled: true, intervalMinutes: 30, refreshOnLaunch: true, retentionMonths: 12
+};
+
+/** Retention periods the settings offer, in months, shortest first; 0 (keep every body) comes last. */
+export const FEED_RETENTION_MONTH_CHOICES = [3, 6, 12, 24, 0] as const;
+
+function isRetentionMonths(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 120;
+}
 
 /** Intervals the settings offer, in minutes; 0 is off. */
 export const FEED_REFRESH_INTERVAL_CHOICES = [0, 15, 30, 60, 120, 360, 720, 1440] as const;
@@ -32,7 +46,8 @@ export function normalizeFeedFetchSettings(raw: unknown): FeedFetchSettings {
     allowPrivateNetwork: value.allowPrivateNetwork === true,
     enabled: value.enabled !== false,
     intervalMinutes: isInterval(value.intervalMinutes) ? value.intervalMinutes : DEFAULT_FEED_FETCH_SETTINGS.intervalMinutes,
-    refreshOnLaunch: typeof value.refreshOnLaunch === 'boolean' ? value.refreshOnLaunch : DEFAULT_FEED_FETCH_SETTINGS.refreshOnLaunch
+    refreshOnLaunch: typeof value.refreshOnLaunch === 'boolean' ? value.refreshOnLaunch : DEFAULT_FEED_FETCH_SETTINGS.refreshOnLaunch,
+    retentionMonths: isRetentionMonths(value.retentionMonths) ? value.retentionMonths : DEFAULT_FEED_FETCH_SETTINGS.retentionMonths
   };
 }
 

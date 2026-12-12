@@ -22,9 +22,12 @@ function subscription(patch: Partial<FeedSubscription>): FeedSubscription {
 
 describe('feed fetch settings', () => {
   it('defaults to fetching on launch and every 30 minutes, ignoring invalid values', () => {
-    expect(normalizeFeedFetchSettings(undefined)).toEqual({ allowPrivateNetwork: false, enabled: true, intervalMinutes: 30, refreshOnLaunch: true });
+    expect(normalizeFeedFetchSettings(undefined)).toEqual({ allowPrivateNetwork: false, enabled: true, intervalMinutes: 30, refreshOnLaunch: true, retentionMonths: 12 });
     expect(normalizeFeedFetchSettings({ intervalMinutes: -5, refreshOnLaunch: 'yes' })).toEqual(DEFAULT_FEED_FETCH_SETTINGS);
-    expect(normalizeFeedFetchSettings({ intervalMinutes: 0, refreshOnLaunch: false })).toEqual({ allowPrivateNetwork: false, enabled: true, intervalMinutes: 0, refreshOnLaunch: false });
+    expect(normalizeFeedFetchSettings({ intervalMinutes: 0, refreshOnLaunch: false })).toEqual({ allowPrivateNetwork: false, enabled: true, intervalMinutes: 0, refreshOnLaunch: false, retentionMonths: 12 });
+    expect(normalizeFeedFetchSettings({ retentionMonths: 0 }).retentionMonths).toBe(0);
+    expect(normalizeFeedFetchSettings({ retentionMonths: -1 }).retentionMonths).toBe(12);
+    expect(normalizeFeedFetchSettings({ retentionMonths: 1.5 }).retentionMonths).toBe(12);
     expect(normalizeFeedFetchSettings({ allowPrivateNetwork: 'yes' }).allowPrivateNetwork).toBe(false);
     expect(normalizeFeedFetchSettings({ enabled: false }).enabled).toBe(false);
     expect(normalizeFeedFetchSettings({ enabled: 'no' }).enabled).toBe(true);
@@ -33,7 +36,7 @@ describe('feed fetch settings', () => {
 });
 
 describe('when subscriptions are due', () => {
-  const settings = { allowPrivateNetwork: false, enabled: true, intervalMinutes: 30, refreshOnLaunch: true };
+  const settings = { allowPrivateNetwork: false, enabled: true, intervalMinutes: 30, refreshOnLaunch: true, retentionMonths: 12 };
 
   it('uses the default interval from the last attempt, and a source interval when set', () => {
     const fresh = subscription({ id: 'fresh', lastAttemptAt: minutesAgo(10) });
@@ -49,7 +52,7 @@ describe('when subscriptions are due', () => {
     const inherits = subscription({ id: 'inherits', lastAttemptAt: minutesAgo(999) });
     const own = subscription({ id: 'own', lastAttemptAt: minutesAgo(999), refreshIntervalMinutes: 15 });
     expect(nextFeedFetchDueAt(off, settings)).toBeNull();
-    const allOff = { allowPrivateNetwork: false, enabled: true, intervalMinutes: 0, refreshOnLaunch: true };
+    const allOff = { allowPrivateNetwork: false, enabled: true, intervalMinutes: 0, refreshOnLaunch: true, retentionMonths: 12 };
     expect(dueFeedSubscriptions([off, inherits, own], allOff, NOW).map((item) => item.id)).toEqual(['own']);
     expect(nextFeedWakeAt([off, inherits], allOff)).toBeNull();
   });

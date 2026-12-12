@@ -77,4 +77,8 @@ export const EN_DESKTOP_CLOUD_FETCHING_TRANSLATIONS = {
   'desktop.feed.display.unreadIndicatorDot': 'Unread dot',
   'desktop.feed.fetch.allowLocal': 'Allow local network feeds',
   'desktop.feed.fetch.allowLocalDescription': 'Subscribe to feeds on this computer or your local network. By default, these feeds are fetched only on this computer.',
+  'desktop.feed.fetch.retention': 'Keep full text of read posts',
+  'desktop.feed.fetch.retentionDescription': 'After this, read posts keep only a preview; opening one fetches its full text again. Posts without a web page and posts saved to your library always keep their full text.',
+  'desktop.feed.fetch.retentionForever': 'Forever',
+  'desktop.feed.fetch.retentionMonths': '{count} months',
 } as const;

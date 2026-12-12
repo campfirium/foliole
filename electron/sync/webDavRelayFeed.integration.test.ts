@@ -79,9 +79,9 @@ it('carries a shortened post to another device, which then holds the same previe
     attachFeed(source);
     attachFeed(target);
     const subscription = insertFeedSubscription(source.sqlite, { feedUrl: 'https://example.com/feed', siteUrl: null, title: 'Example' });
-    const [id] = ingestFeedItems(source.sqlite, { firstFetch: true, siteName: 'Example', sourceId: subscription.id, items: [{
+    const [id] = ingestFeedItems(source.sqlite, { firstFetch: true, now: '2025-01-02T00:00:00.000Z', siteName: 'Example', sourceId: subscription.id, items: [{
       author: null, content: `Old body ${'x'.repeat(3000)}`, contentKind: 'full' as const, dedupKey: 'guid:old', imageUrl: null,
-      publishedAt: '2025-01-01T00:00:00.000Z', summary: null, title: 'Old post', updatedAt: null, url: null, wordCount: 3
+      publishedAt: '2025-01-01T00:00:00.000Z', summary: null, title: 'Old post', updatedAt: null, url: 'https://example.com/old', wordCount: 3
     }] });
     await sync(source);
     await sync(target);

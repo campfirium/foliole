@@ -67,7 +67,7 @@ it('turns the global switch on when any subscription had allowed the local netwo
   sqlite.prepare(`INSERT INTO settings (key, value, updated_at) VALUES (?, ?, '2026-12-01T00:00:00.000Z')`)
     .run(FEED_FETCH_SETTINGS_KEY, JSON.stringify({ intervalMinutes: 60, refreshOnLaunch: false }));
   migrateFeedAllowPrivateNetworkSetting(sqlite);
-  expect(fetchSettings()).toEqual({ allowPrivateNetwork: true, enabled: true, intervalMinutes: 60, refreshOnLaunch: false });
+  expect(fetchSettings()).toEqual({ allowPrivateNetwork: true, enabled: true, intervalMinutes: 60, refreshOnLaunch: false, retentionMonths: 12 });
   expect(getFeedSubscription(sqlite, nas.id)!.allowPrivateNetwork).toBe(true);
 });
 

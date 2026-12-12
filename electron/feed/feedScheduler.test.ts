@@ -64,7 +64,7 @@ function harness(settings: FeedFetchSettings, initial: FeedSubscription[]) {
 
 describe('feed scheduler', () => {
   it('fetches every source shortly after launch, then each on its interval', async () => {
-    const run = harness({ allowPrivateNetwork: false, enabled: true, intervalMinutes: 30, refreshOnLaunch: true }, [subscription('a'), subscription('b', { refreshIntervalMinutes: 60 })]);
+    const run = harness({ allowPrivateNetwork: false, enabled: true, intervalMinutes: 30, refreshOnLaunch: true, retentionMonths: 12 }, [subscription('a'), subscription('b', { refreshIntervalMinutes: 60 })]);
     run.scheduler.start();
     await run.advance(FEED_LAUNCH_DELAY_MS - 1);
     expect(run.refreshed).toEqual([]);
@@ -80,7 +80,7 @@ describe('feed scheduler', () => {
 
   it('skips the launch fetch when it is off and fetches nothing while automatic refresh is off', async () => {
     const fetched = subscription('a', { lastAttemptAt: '2026-12-07T23:50:00.000Z' });
-    const run = harness({ allowPrivateNetwork: false, enabled: true, intervalMinutes: 0, refreshOnLaunch: false }, [fetched]);
+    const run = harness({ allowPrivateNetwork: false, enabled: true, intervalMinutes: 0, refreshOnLaunch: false, retentionMonths: 12 }, [fetched]);
     run.scheduler.start();
     await run.flush();
     await run.advance(24 * 60 * 60_000);
@@ -90,7 +90,7 @@ describe('feed scheduler', () => {
 
   it('leaves sources that are backing off out of the launch fetch', async () => {
     const failing = subscription('down', { failureCount: 3, nextFetchAt: '2026-12-08T06:00:00.000Z' });
-    const run = harness({ allowPrivateNetwork: false, enabled: true, intervalMinutes: 30, refreshOnLaunch: true }, [subscription('up'), failing]);
+    const run = harness({ allowPrivateNetwork: false, enabled: true, intervalMinutes: 30, refreshOnLaunch: true, retentionMonths: 12 }, [subscription('up'), failing]);
     run.scheduler.start();
     await run.advance(FEED_LAUNCH_DELAY_MS);
     expect(run.refreshed).toEqual([['up']]);

@@ -1,4 +1,4 @@
-import { FEED_REFRESH_INTERVAL_CHOICES, type FeedFetchSettings } from '../../../../lib/core/feed/feedSchedule';
+import { FEED_REFRESH_INTERVAL_CHOICES, FEED_RETENTION_MONTH_CHOICES, type FeedFetchSettings } from '../../../../lib/core/feed/feedSchedule';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import {
   AppButton,
@@ -142,6 +142,27 @@ export function FeedFetchSettingsSection({ onChange, value }: { onChange: (next:
           onCheckedChange={(allowPrivateNetwork) => onChange({ ...value, allowPrivateNetwork })}
         />
       </SettingsRow>
+      <SettingsRow controlLayout="inline" description={t('desktop.feed.fetch.retentionDescription')} title={t('desktop.feed.fetch.retention')}>
+        <select
+          aria-label={t('desktop.feed.fetch.retention')}
+          className={settingsFieldClassName(SETTINGS_SELECT_WIDTH_CLASS_NAME)}
+          data-testid="feed-retention"
+          onChange={(event) => onChange({ ...value, retentionMonths: Number(event.target.value) })}
+          value={value.retentionMonths}
+        >
+          {retentionChoices(value.retentionMonths).map((months) => (
+            <option key={months} value={months}>
+              {months === 0 ? t('desktop.feed.fetch.retentionForever') : t('desktop.feed.fetch.retentionMonths', { count: months })}
+            </option>
+          ))}
+        </select>
+      </SettingsRow>
     </SettingsSection>
   );
+}
+
+/** The offered periods, plus the stored one when it is not among them. */
+function retentionChoices(current: number): number[] {
+  const choices: number[] = [...FEED_RETENTION_MONTH_CHOICES];
+  return choices.includes(current) ? choices : [...choices, current].sort((a, b) => (a || Infinity) - (b || Infinity));
 }
