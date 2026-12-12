@@ -26,6 +26,7 @@ export function useReadingProgressCaptureHooks(args: {
   isWorkspaceHydrated: boolean;
   nodeViewById: Record<string, NodeViewState | undefined>;
   onProgrammaticScroll?: (nodeId: string) => void;
+  onUserScroll?: (nodeId: string) => void;
   pendingNodeViewByIdRef: MutableRefObject<PendingNodeViewStateMap>;
 }) {
   useImmediateReadingProgressCapture(args);

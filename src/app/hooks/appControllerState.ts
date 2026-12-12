@@ -47,6 +47,7 @@ function useWorkspaceReadingProgressPersistence(args: {
   isWorkspaceHydrated: boolean;
   nodeViewById: ReturnType<typeof useWorkspaceSelectors>['nodeViewById'];
   onProgrammaticScroll: (nodeId: string) => void;
+  onUserScroll: (nodeId: string) => void;
   readingPositionRef: ReturnType<typeof useAppRuntime>['readingPositionRef'];
   readingPositionSyncRef: ReturnType<typeof useAppRuntime>['readingPositionSyncRef'];
   readingResumeContextRef: ReturnType<typeof useAppRuntime>['readingResumeContextRef'];
@@ -72,6 +73,7 @@ function useWorkspaceReadingProgressPersistence(args: {
     isWorkspaceHydrated: args.isWorkspaceHydrated,
     nodeViewById: args.nodeViewById,
     onProgrammaticScroll: args.onProgrammaticScroll,
+    onUserScroll: args.onUserScroll,
     setNodeViewState: args.setNodeViewState
   });
 }
@@ -204,6 +206,7 @@ export function useWorkspaceControllerState(
     isWorkspaceHydrated,
     nodeViewById: ws.nodeViewById,
     onProgrammaticScroll: nodeId => flushVisibleReadingJump(runtime, nodeId),
+    onUserScroll: nodeId => { if (runtime.readingResumeMovedNodeIdRef) runtime.readingResumeMovedNodeIdRef.current = nodeId; },
     readingPositionRef: runtime.readingPositionRef,
     readingPositionSyncRef: runtime.readingPositionSyncRef,
     readingResumeContextRef: runtime.readingResumeContextRef,

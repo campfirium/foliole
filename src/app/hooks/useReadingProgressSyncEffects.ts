@@ -40,6 +40,7 @@ type ImmediateReadingProgressCaptureArgs = {
   isWorkspaceHydrated: boolean;
   nodeViewById: Record<string, NodeViewState | undefined>;
   onProgrammaticScroll?: (nodeId: string) => void;
+  onUserScroll?: (nodeId: string) => void;
   pendingNodeViewByIdRef: MutableRefObject<PendingNodeViewStateMap>;
   shouldSuppressReadingProgressCapture?: ShouldSuppressReadingProgressCapture;
 };
@@ -144,8 +145,10 @@ export function useImmediateReadingProgressCapture(args: ImmediateReadingProgres
     return bindConnectedEditorAdapter(editorRef, (editor) =>
       editor.onScroll((event) => {
         const current = latest.current;
-        if (event.userInitiated) captureImmediateReadingProgress(current);
-        else if (!isReadingPositionRestoreActive(current.getReadingPositionSyncState)) current.onProgrammaticScroll?.(nodeId);
+        if (event.userInitiated) {
+          current.onUserScroll?.(nodeId);
+          captureImmediateReadingProgress(current);
+        } else if (!isReadingPositionRestoreActive(current.getReadingPositionSyncState)) current.onProgrammaticScroll?.(nodeId);
       })
     );
   }, [activeNodeId, editorRef, isViewingTrashNode, isWorkspaceHydrated, latest]);

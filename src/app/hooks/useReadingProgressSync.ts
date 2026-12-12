@@ -33,6 +33,7 @@ export interface ReadingProgressSyncOptions {
   isWorkspaceHydrated: boolean;
   nodeViewById: Record<string, NodeViewState | undefined>;
   onProgrammaticScroll?: (nodeId: string) => void;
+  onUserScroll?: (nodeId: string) => void;
   setNodeViewState: (nodeId: string, viewState: NodeViewState) => void;
 }
 
@@ -189,7 +190,8 @@ export function useReadingProgressSync(args: ReadingProgressSyncOptions) {
     ...definedProps({
       getReadingPositionSelection: args.getReadingPositionSelection,
       getReadingPositionSyncState: args.getReadingPositionSyncState,
-      onProgrammaticScroll: args.onProgrammaticScroll
+      onProgrammaticScroll: args.onProgrammaticScroll,
+      onUserScroll: args.onUserScroll
     })
   });
 }

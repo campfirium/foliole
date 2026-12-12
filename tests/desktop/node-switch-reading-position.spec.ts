@@ -126,3 +126,26 @@ test('restores the same passage after reflow and keeps the last position after s
   await nodeA.click();
   await expect.poll(async () => Math.abs(await readingLine(desktopWindow) - earlierLine)).toBeLessThanOrEqual(1);
 });
+
+test('returns to where reading stopped when leaving right after scrolling', async ({ desktopWindow }) => {
+  await expectWorkspaceShell(desktopWindow);
+  await seedNodeSwitchWorkspace(desktopWindow);
+  const nodeA = desktopWindow.getByRole('treeitem', { name: 'Playwright Switch Node A', exact: true });
+  const nodeB = desktopWindow.getByRole('treeitem', { name: 'Playwright Switch Node B', exact: true });
+  const scroller = desktopWindow.locator('.prompt-editor-host .cm-scroller');
+
+  await scroller.hover();
+  await desktopWindow.mouse.wheel(0, 3500);
+  await expect.poll(() => readingLine(desktopWindow)).toBeGreaterThan(80);
+  const publishedLine = await readingLine(desktopWindow);
+  // Long enough for the delayed save to share this position; the next movement is left before that save runs.
+  await desktopWindow.waitForTimeout(1500);
+  await desktopWindow.mouse.wheel(0, -1800);
+  await expect.poll(() => readingLine(desktopWindow)).toBeLessThan(publishedLine - 5);
+  const lastLine = await readingLine(desktopWindow);
+  await nodeB.click();
+  await nodeA.click();
+  // The shared position is looked up after the local restore, so give a stale one time to move the page.
+  await desktopWindow.waitForTimeout(1500);
+  expect(Math.abs(await readingLine(desktopWindow) - lastLine)).toBeLessThanOrEqual(1);
+});

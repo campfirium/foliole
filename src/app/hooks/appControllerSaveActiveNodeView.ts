@@ -49,7 +49,9 @@ export function useSaveActiveNodeView(
     if (runtime.isViewingTrashNode || !nodeId || !runtime.editorRef.current) {
       return;
     }
-    flushVisibleReadingJump(runtime, nodeId);
+    // A switch drops the pending debounced save, so publish the reader's last movement before leaving. Otherwise
+    // the shared position stays behind the local one and the next visit jumps back to it.
+    flushMovedReadingResume(runtime, nodeId);
     const readingOffset = runtime.editorRef.current.getPrimaryVisiblePosition?.();
     ws.setNodeViewState(nodeId, {
       scrollTop: runtime.editorRef.current.getScrollTop(),
