@@ -67,6 +67,37 @@ describe('electron-builder runtime file coverage', () => {
     }
   });
 
+  it('omits test code and fixtures while keeping runtime hooks and workers', async () => {
+    const config = await readBuilderConfig();
+    const root = resolve(__dirname, '..');
+    const matches = new FileMatcher(root, root, value => value, config.files).createFilter();
+    const included = file => matches(resolve(root, 'dist', file), { isDirectory: () => false });
+    const excluded = [
+      'electron/database/nodeSqlite.testSupport.js',
+      'electron/attachments/imageAddressMigrationTestSupport.js',
+      'electron/database/editorHandoff.test-support.js',
+      'electron/ipc/commands.window-and-utility.test.fixtures.js',
+      'electron/sync/desktopFramedSyncTwoProcess.fixture.js',
+      'electron/sync/desktopFramedSyncTwoProcessFaultProxy.js',
+      'electron/database/databaseTestWorkspace.js',
+      'electron/agentControl/agentControlTestServer.js',
+      'lib/platform/fixtures/canonical-attachment-preflight-corpus.json',
+      'lib/platform/syncAcceptanceSnapshotFixtures.js',
+      'lib/platform/iosSyncPackAcceptanceContract.js',
+      'lib/core/example.testsupport.js',
+      'lib/core/example-testsupport.js',
+      'lib/core/example.testSupport.js',
+      'lib/core/exampleTestSupport.js',
+      'lib/core/example.test.js'
+    ];
+    expect(excluded.filter(included)).toEqual([]);
+    for (const file of [
+      'electron/main.js', 'electron/hiddenNativeDesktopTest.js', 'electron/globalCapturePanelTestHook.js',
+      'electron/sync/testWebDavRelayConnection.js', 'electron/database/sqliteFileWorker.js',
+      'lib/core/localization/appLocaleManifest.json'
+    ]) expect(included(file), file).toBe(true);
+  });
+
   it('packages shared config files imported by the Electron main process', async () => {
     const config = await readBuilderConfig();
 

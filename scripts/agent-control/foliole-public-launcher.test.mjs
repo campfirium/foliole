@@ -1,7 +1,13 @@
-import { readFile } from 'node:fs/promises';
+// @vitest-environment node
+
+import { spawnSync } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import process from 'node:process';
 
 import { expect, it } from 'vitest';
+
+import { copyCliScripts } from '../macos/prepare-foliole-cli.mjs';
 
 it('runs the Windows packaged CLI through Foliole Electron without a system Node dependency', async () => {
   const source = await readFile(path.resolve('build', 'cli', 'foliole.cmd'), 'utf8');
@@ -14,15 +20,37 @@ it('runs the Windows packaged CLI through Foliole Electron without a system Node
   expect(source).not.toContain('build/cli/foliole');
 });
 
-it('runs the macOS MAS packaged CLI with the container descriptor and bundled Electron', async () => {
-  const source = await readFile(path.resolve('build', 'cli', 'foliole'), 'utf8');
-
-  expect(source).toMatch(/^#!\/bin\/sh/u);
-  expect(source).toContain('ELECTRON_RUN_AS_NODE=1');
-  expect(source).toContain('FOLIOLE_PRODUCT_METADATA_PATH:=$FOLIOLE_CLI_CONTENTS_DIR/Resources/app.asar/package.json');
-  expect(source).toContain('$HOME/Library/Containers/com.campfirium.foliole/Data/Library/Application Support/foliole/cache/agent-control-session.json');
-  expect(source).toContain('"$FOLIOLE_CLI_CONTENTS_DIR/MacOS/Foliole"');
-  expect(source).toContain('"$FOLIOLE_CLI_CONTENTS_DIR/Resources/scripts/agent-control/foliole-agent.mjs" "$@"');
-  expect(source).not.toMatch(/\bnode(?:\.exe)?\b/iu);
-  expect(source).not.toContain('foliole.cmd');
+it('loads the embedded macOS CLI with its own metadata and launcher-provided session', async () => {
+  const root = path.resolve('.tmp/artifacts');
+  await mkdir(root, { recursive: true });
+  const bundle = await mkdtemp(path.join(root, 'Foliole CLI-'));
+  try {
+    const resources = path.join(bundle, 'Contents/Resources');
+    await copyCliScripts(resources);
+    const metadata = path.join(resources, 'package.json');
+    const descriptor = path.join(bundle, 'agent-control-session.json');
+    await writeFile(metadata, JSON.stringify({ version: '1.2.3-test' }));
+    await writeFile(descriptor, '{}');
+    const bootstrap = path.resolve('scripts/macos/foliole-cli-launcher/bootstrap.cjs');
+    const run = command => spawnSync(process.execPath, [bootstrap, command], {
+      cwd: bundle,
+      encoding: 'utf8',
+      timeout: 10_000,
+      env: {
+        ...process.env,
+        ELECTRON_RUN_AS_NODE: '1',
+        FOLIOLE_AGENT_SCRIPT: path.join(resources, 'scripts/agent-control/foliole-agent.mjs'),
+        FOLIOLE_PRODUCT_METADATA_PATH: metadata,
+        FOLIOLE_AGENT_DESCRIPTOR: descriptor
+      }
+    });
+    const version = run('--version');
+    expect(version.status, version.stderr).toBe(0);
+    expect(JSON.parse(version.stdout).product_version).toBe('1.2.3-test');
+    const health = run('health');
+    expect(health.status, health.stderr).toBe(3);
+    expect(JSON.parse(health.stdout)).toEqual({ error: 'invalid_descriptor' });
+  } finally {
+    await rm(bundle, { force: true, recursive: true });
+  }
 });

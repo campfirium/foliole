@@ -204,7 +204,8 @@ describe('electron-builder release packaging config', () => {
     });
     expect(config.extraResources).toContainEqual({
       from: 'scripts/agent-control',
-      to: 'scripts/agent-control'
+      to: 'scripts/agent-control',
+      filter: expect.arrayContaining(['foliole-agent.mjs'])
     });
     expect(config.win.icon).toBe('build/icon.ico');
     expect(config.linux.icon).toBe('build/icon.png');
