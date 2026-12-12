@@ -2,6 +2,7 @@ import { historyField } from '@codemirror/commands';
 import { Compartment, Prec, Transaction, type EditorState } from '@codemirror/state';
 import { EditorView, type ViewUpdate } from '@codemirror/view';
 
+import { toLineFeed } from '../../../../lib/core/anchors/anchorLineEndings';
 import { editorHistorySelection } from '../model/editorNativeOperationHistory';
 import type { EditorOperationSelectionSnapshot, EditorTextEditOperationEntry, EditorTextHistoryInput } from '../model/editorOperationHistory';
 import type { EditorTextReplaySave } from '../model/editorTextReplaySave';
@@ -101,10 +102,12 @@ export class CodeMirrorTextHistoryController {
   setContent(content: string, view: EditorView) {
     this.nodeChanged(view);
     const currentContent = view.state.doc.toString();
-    if (currentContent === content) { this.present(view); return; }
+    // A CRLF value holds the same text; replacing the document for it would drop the anchor marks.
+    const nextContent = toLineFeed(content);
+    if (currentContent === nextContent) { this.present(view); return; }
     const canonical = this.source?.(this.guards.getNodeId())?.state ?? this.latest;
     this.guards.setApplyingExternalContent(true);
-    try { applyExternalEditorContent({ content, currentContent, view }); }
+    try { applyExternalEditorContent({ content: nextContent, currentContent, view }); }
     finally { this.guards.setApplyingExternalContent(false); }
     this.restore(view, canonical);
   }

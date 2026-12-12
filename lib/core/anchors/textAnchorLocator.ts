@@ -1,3 +1,4 @@
+import { toLineFeed, toLineFeedLocator } from './anchorLineEndings.js';
 import {
   repairTextAnchorLocatorInContent,
   resolveBestOriginalTextCandidate
@@ -175,6 +176,12 @@ export function remapTextAnchorLocator(
   previousContent?: string
 ): TextAnchorLocator {
   if (typeof previousContent === 'string') {
+    // An edit saves a CRLF parent with LF breaks; compare both sides in LF so only the edit itself counts.
+    if (previousContent.includes('\r') && !content.includes('\r')) {
+      const previous = toLineFeed(previousContent);
+      return remapTextAnchorLocatorThroughContentChange(previous, content,
+        toLineFeedLocator(previousContent, locator) ?? locator);
+    }
     return remapTextAnchorLocatorThroughContentChange(previousContent, content, locator);
   }
   const selection = clampTextAnchorSelection(content, locator);

@@ -53,3 +53,16 @@ it('ignores inherited and non-enumerable matching records', () => {
   nodes.visible = highlight('visible');
   expect(findExactLocatorHighlight('source', nodes, locator, [])?.nodeId).toBe('visible');
 });
+
+it('finds a stored highlight from an editor selection on a CRLF parent', () => {
+  const content = 'one\r\ntwo\r\nrule';
+  const nodes = {
+    source: { id: 'source', parentNodeId: null, content },
+    mark: {
+      id: 'mark', parentNodeId: 'source', content: 'rule',
+      anchorLink: { id: 'a', kind: 'highlight', locator: { from: 10, originalText: 'rule', to: 14 } }
+    }
+  } as never;
+
+  expect(findExactLocatorHighlight('source', nodes, { from: 8, originalText: 'rule', to: 12 }, [])?.nodeId).toBe('mark');
+});

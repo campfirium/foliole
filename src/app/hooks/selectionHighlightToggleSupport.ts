@@ -2,6 +2,7 @@ import type { MutableRefObject } from 'react';
 
 import type { EditorAdapter, EditorSelection } from '../../features/editor/adapters/EditorAdapter';
 import { isTextAnchorLocator, type Node } from '../../features/nodes/model/nodeTypes';
+import { resolveTextAnchorLocatorInContent } from '../../features/nodes/model/textAnchorResolution';
 import type { LocatorHighlightMatch } from '../../shared/textAnchorTarget';
 import type { SelectionCommandPayload } from '../contextCommands';
 
@@ -46,7 +47,11 @@ export function findExactLocatorHighlight(
     ) {
       continue;
     }
-    const nodeLocator = node.anchorLink.locator;
+    // Selections are in editor offsets; a stored range on a CRLF parent is not.
+    const storedLocator = node.anchorLink.locator;
+    const parentContent = nodesById[activeNodeId]?.content;
+    const nodeLocator = (parentContent?.includes('\r')
+      ? resolveTextAnchorLocatorInContent(parentContent, storedLocator) : null) ?? storedLocator;
     if (
       nodeLocator.from === locator.from &&
       nodeLocator.to === locator.to &&

@@ -1,27 +1,36 @@
+import { toLineFeed, toLineFeedLocator } from '../../../../lib/core/anchors/anchorLineEndings';
+
 import {
   getTextAnchorLocators,
   type NodeAnchorLink,
   type TextAnchorLocator
 } from './nodeTypes';
 
+/** Returns the range in editor offsets, where a line break counts as one character. */
 export function resolveTextAnchorLocatorInContent(
   parentContent: string,
   locator: TextAnchorLocator
 ): TextAnchorLocator | null {
-  if (parentContent.slice(locator.from, locator.to) === locator.originalText) {
+  if (!parentContent.includes('\r') && parentContent.slice(locator.from, locator.to) === locator.originalText) {
     return locator;
   }
   if (locator.originalText.length === 0) {
     return null;
   }
-  const firstIndex = parentContent.indexOf(locator.originalText);
-  if (firstIndex < 0 || parentContent.indexOf(locator.originalText, firstIndex + 1) >= 0) {
+  const exact = toLineFeedLocator(parentContent, locator);
+  if (exact) {
+    return exact;
+  }
+  const content = toLineFeed(parentContent);
+  const originalText = toLineFeed(locator.originalText);
+  const firstIndex = content.indexOf(originalText);
+  if (firstIndex < 0 || content.indexOf(originalText, firstIndex + 1) >= 0) {
     return null;
   }
   return {
     from: firstIndex,
-    originalText: locator.originalText,
-    to: firstIndex + locator.originalText.length
+    originalText,
+    to: firstIndex + originalText.length
   };
 }
 

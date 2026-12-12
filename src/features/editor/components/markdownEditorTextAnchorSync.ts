@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type MutableRefObject } from 'react';
 
+import { toLineFeed } from '../../../../lib/core/anchors/anchorLineEndings';
 import { CodeMirrorEditorAdapter } from '../adapters/CodeMirrorEditorAdapter';
 import { EMPTY_EDITOR_TEXT_ANCHOR_DECORATIONS } from '../adapters/EditorAdapter';
 import type { EditorTextAnchorDecoration } from '../adapters/EditorAdapter';
@@ -49,11 +50,13 @@ export function useTextAnchorPresentationSync(
     if (areTextAnchorDecorationsEqual(lastAppliedTextAnchorDecorationsRef.current, textAnchorDecorations)) {
       return;
     }
+    // The editor holds LF breaks even when the stored value keeps CRLF.
+    const editorValue = toLineFeed(value);
     const applyTextAnchorDecorations = () => {
       lastAppliedTextAnchorDecorationsRef.current = textAnchorDecorations;
       adapterRef.current?.setTextAnchorDecorations?.(textAnchorDecorations);
     };
-    if (!adapter || adapter.getContent() === value) {
+    if (!adapter || adapter.getContent() === editorValue) {
       if (deferredApplyFrameRef.current !== null) {
         cancelAnimationFrame(deferredApplyFrameRef.current);
         deferredApplyFrameRef.current = null;
@@ -70,7 +73,7 @@ export function useTextAnchorPresentationSync(
     }
     deferredApplyFrameRef.current = requestAnimationFrame(() => {
       deferredApplyFrameRef.current = null;
-      if (adapterRef.current?.getContent() !== value) {
+      if (adapterRef.current?.getContent() !== editorValue) {
         return;
       }
       applyTextAnchorDecorations();

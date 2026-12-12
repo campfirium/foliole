@@ -152,3 +152,44 @@ describe('documentTextAnchorDecorations', () => {
   registerBasicDocumentTextAnchorDecorationTests();
   registerStaleDocumentTextAnchorDecorationTests();
 });
+
+describe('collectDocumentTextAnchorDecorations on a CRLF parent', () => {
+  const content = '# Title\r\n\r\nrule one\r\n\r\nrule two';
+  const editorContent = content.replaceAll('\r\n', '\n');
+
+  it('marks the stored occurrence at its editor position', () => {
+    const from = content.lastIndexOf('rule');
+
+    expectHighlightDecorationAt(content, { from, originalText: 'rule', to: from + 4 }, editorContent.lastIndexOf('rule'));
+  });
+
+  it('marks a range recorded in editor positions before the node is reloaded', () => {
+    const from = editorContent.lastIndexOf('rule');
+
+    expectHighlightDecorationAt(content, { from, originalText: 'rule', to: from + 4 }, from);
+  });
+
+  it('marks a stored range when only the editor text is available', () => {
+    const from = content.lastIndexOf('rule');
+
+    expectHighlightDecorationAt(editorContent, { from, originalText: 'rule', to: from + 4 }, editorContent.lastIndexOf('rule'));
+  });
+});
+
+function expectHighlightDecorationAt(
+  content: string,
+  locator: { from: number; originalText: string; to: number },
+  from: number
+) {
+  expect(
+    collectDocumentTextAnchorDecorations({
+      activeNodeId: 'node-1',
+      nodesById: {
+        'node-1': createParentNode(content),
+        'node-2': createHighlightChildNode({ locator, parentNodeId: 'node-1' })
+      },
+      parentContent: content,
+      trashedNodeIds: []
+    })
+  ).toEqual([{ from, kind: 'highlight', nodeId: 'node-2', to: from + 4 }]);
+}

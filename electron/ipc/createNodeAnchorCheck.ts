@@ -1,3 +1,4 @@
+import { toLineFeed, toStoredOffset } from '../../lib/core/anchors/anchorLineEndings.js';
 import type { DatabaseDriver } from '../../lib/core/database/driver.js';
 import { loadNodeBodyResolution } from '../../lib/core/database/nodeBodyResolution.js';
 import type { NodeAnchorLinkPayload } from '../../lib/core/database/nodeMutationPayloads.js';
@@ -20,6 +21,16 @@ function nearestOccurrence(content: string, text: string, preferred: number) {
   return best;
 }
 
+/** The renderer counts a CRLF break as one character; store the range in the parent's own offsets. */
+function locatorInStoredOffsets(content: string, locator: TextLocator): TextLocator | null {
+  if (!content.includes('\r\n')) return null;
+  const text = toLineFeed(locator.originalText);
+  if (toLineFeed(content).slice(locator.from, locator.to) !== text) return null;
+  const from = toStoredOffset(content, locator.from);
+  const to = toStoredOffset(content, locator.to);
+  return { from, originalText: content.slice(from, to), to };
+}
+
 /**
  * A new text anchor's offsets were computed by the renderer against the parent text it had at the time. A background
  * rewrite of that text (remote images becoming local ones) can land before the command arrives, so the offsets are
@@ -32,6 +43,8 @@ export function alignCreatedTextAnchor(driver: DatabaseDriver, parentNodeId: str
   const body = loadNodeBodyResolution(driver, parentNodeId);
   if (!body || body.status !== 'resolved') return anchorLink;
   const locator = anchorLink.locator;
+  const stored = locatorInStoredOffsets(body.content, locator);
+  if (stored) return { ...anchorLink, locator: stored };
   if (body.content.slice(locator.from, locator.to) === locator.originalText) return anchorLink;
   const from = nearestOccurrence(body.content, locator.originalText, locator.from);
   if (from === null) throw new Error('anchor_text_not_found');

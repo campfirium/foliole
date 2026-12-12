@@ -1,5 +1,6 @@
 import { useCallback, useRef, type MutableRefObject } from 'react';
 
+import { toLineFeed } from '../../../../lib/core/anchors/anchorLineEndings';
 import type { FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFeedContract';
 import type { EditorAdapter } from '../../../features/editor/adapters/EditorAdapter';
 import type { Node, NodeAnchorLink } from '../../../features/nodes/model/nodeTypes';
@@ -143,7 +144,7 @@ async function keepSelectionInView(
   if (!first) return;
   const editor = await waitFor(() => {
     const current = editorRef.current;
-    return current && current.getContent() === topic ? current : null;
+    return current && current.getContent() === toLineFeed(topic) ? current : null;
   });
   if (!editor) return;
   const selection = { from: first.from, to: first.to };
