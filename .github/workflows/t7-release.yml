@@ -109,7 +109,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 26.13.0
+          node-version-file: .node-version
       # A QA baseline never covers an Android release (Play needs this run's own full chain).
       # Without a covering QA baseline, a candidate that changes only test files since the
       # previous failed full release run reruns just that run's unpassed stages.
@@ -148,7 +148,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 26.13.0
+          node-version-file: .node-version
           cache: npm
       - name: Install dependencies
         run: node scripts/quality/hosted-npm-ci.mjs

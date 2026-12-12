@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { ref: '${{ inputs.target_sha }}', persist-credentials: false }
       - uses: actions/setup-node@v4
-        with: { node-version: 26.13.0, cache: npm }
+        with: { node-version-file: .node-version, cache: npm }
       - run: node scripts/quality/pinned-npm.mjs activate
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libavahi-client-dev

@@ -44,7 +44,7 @@ jobs:
         uses: actions/checkout@v4
         with: { ref: dev, path: .tmp/standalone-tools, persist-credentials: false }
       - uses: actions/setup-node@v4
-        with: { node-version: 26.13.0, cache: npm }
+        with: { node-version-file: .tmp/standalone-tools/.node-version, cache: npm }
       - uses: actions/setup-java@v6.3.0
         with: { distribution: zulu, java-version: '21.0.13.1+2', check-latest: true }
       - name: Activate pinned npm

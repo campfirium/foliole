@@ -64,7 +64,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 26.13.0
+          node-version-file: .node-version
           cache: npm
       - name: Activate pinned npm
         run: node scripts/quality/pinned-npm.mjs activate
@@ -142,7 +142,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 26.13.0
+          node-version-file: .node-version
           cache: npm
       - name: Activate pinned npm
         run: node scripts/quality/pinned-npm.mjs activate
