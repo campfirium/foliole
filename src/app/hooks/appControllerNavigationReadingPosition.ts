@@ -190,8 +190,10 @@ export function useActiveNodeReadingPositionRestore(
     void loadReadingResumeFromRuntime(activeNodeId).then(result => {
       if (!current) return;
       if (refs.readingResumeContextRef) refs.readingResumeContextRef.current = result ?? null;
+      // Saving a visible jump consumes the movement flag. Decide before saving whether the reader took over.
+      const shouldRestore = canRestore();
       if (!refs.readingPositionSyncRef.current.state) flushVisibleReadingJump(refs, activeNodeId);
-      if (!canRestore()) return;
+      if (!shouldRestore) return;
       const local = latestViews.current[activeNodeId];
       if (localSwitchRestore) {
         correctLocalSwitchRestore(refs, activeNodeId, result?.offset, local?.readingOffset);
