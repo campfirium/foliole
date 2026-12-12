@@ -99,7 +99,7 @@ export function SettingsBackupsSection() {
       <SettingsSection ariaLabel={t('settings.backups.location.sectionAria')} title={t('settings.backups.location.title')}>
         <BackupPathRow backupPath={state.activeDraft.backup_dir || state.defaultBackupPath} defaultBackupPath={state.activeDraft.backup_dir || state.defaultBackupPath} errorMessage={state.pathErrorMessage} isDesktopRuntime={state.isDesktopRuntime} onChangePath={state.handleChangeBackupPath} onRestoreDefault={state.handleRestoreBackupPathDefault} />
       </SettingsSection>
-      <ExtraBackupCopySection draft={state.activeDraft} errorMessage={state.extraPathErrorMessage} isDesktopRuntime={state.isDesktopRuntime} onChangeField={state.handleDraftField} onChangePath={state.handleChangeExtraBackupPath} onRestoreDefault={state.handleRestoreExtraBackupPathDefault} />
+      <ExtraBackupCopySection draft={state.activeDraft} errorMessage={state.extraPathErrorMessage} isDesktopRuntime={state.isDesktopRuntime} isRetrying={state.isRetryingExtraCopy} onChangeField={state.handleDraftField} onChangePath={state.handleChangeExtraBackupPath} onRestoreDefault={state.handleRestoreExtraBackupPathDefault} onRetry={state.handleRetryExtraCopy} status={state.retentionStatus.extraCopy} />
       <BackupRetentionRulesSection
         draft={state.activeDraft}
         isDesktopRuntime={state.isDesktopRuntime}

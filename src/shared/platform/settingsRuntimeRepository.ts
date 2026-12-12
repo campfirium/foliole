@@ -6,6 +6,7 @@ export {
   importSourceDispositionsInRuntime,
   loadDatabaseBackupSettingsFromRuntime,
   loadBackupRetentionStatusFromRuntime,
+  retryExtraBackupCopyInRuntime,
   loadSourceDispositionSummaryFromRuntime,
   resetSourceDispositionsInRuntime,
   restoreDatabaseBackupInRuntime,

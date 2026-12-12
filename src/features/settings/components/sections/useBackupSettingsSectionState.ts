@@ -7,6 +7,7 @@ import {
   areDatabaseBackupActionsAvailable,
   listDatabaseBackups,
   loadBackupRetentionStatus,
+  retryExtraBackupCopy,
   type DatabaseBackupRetentionStatus,
   type DatabaseBackupEntry
 } from '../../model/databaseBackups';
@@ -16,6 +17,7 @@ import { useDefaultBackupPath, useInitialBackupData } from './backupSettingsSect
 import { useBackupActionHandlers } from './useBackupSettingsSectionActions';
 
 const EMPTY_RETENTION_STATUS: DatabaseBackupRetentionStatus = {
+  extraCopy: { configured: false, lastSuccessAt: null, pending: false, problem: null },
   counts: { hourly: 0, daily: 0, weekly: 0, monthly: 0 },
   lastCleanup: null,
   safetyCount: 0,
@@ -62,6 +64,7 @@ function useBackupStateStore() {
   const [isSavingSettings, setIsSavingSettings] = useState(false);
   const [loadErrorMessage, setLoadErrorMessage] = useState('');
   const [extraPathErrorMessage, setExtraPathErrorMessage] = useState('');
+  const [isRetryingExtraCopy, setIsRetryingExtraCopy] = useState(false);
   const [pathErrorMessage, setPathErrorMessage] = useState('');
   return {
     backups,
@@ -74,6 +77,7 @@ function useBackupStateStore() {
     isImportingSourceStates,
     isLoadingBackups,
     isResettingSourceStates,
+    isRetryingExtraCopy,
     isSavingSettings,
     loadErrorMessage,
     pathErrorMessage,
@@ -87,6 +91,7 @@ function useBackupStateStore() {
     setIsImportingSourceStates,
     setIsLoadingBackups,
     setIsResettingSourceStates,
+    setIsRetryingExtraCopy,
     setIsSavingSettings,
     setLoadErrorMessage,
     setPathErrorMessage,
@@ -113,6 +118,21 @@ function useBackupListUpdates(isDesktopRuntime: boolean, state: ReturnType<typeo
     });
   }, [isDesktopRuntime, refreshBackups, setStatusMessage]);
   return refreshBackups;
+}
+
+function useExtraCopyRetry(state: ReturnType<typeof useBackupStateStore>, refreshBackups: () => Promise<void>) {
+  const { setIsRetryingExtraCopy, setStatusMessage } = state;
+  return useCallback(async () => {
+    setIsRetryingExtraCopy(true);
+    try {
+      await retryExtraBackupCopy();
+      await refreshBackups();
+    } catch {
+      setStatusMessage('Could not retry the extra copy.');
+    } finally {
+      setIsRetryingExtraCopy(false);
+    }
+  }, [refreshBackups, setIsRetryingExtraCopy, setStatusMessage]);
 }
 
 export function useBackupSettingsSectionState() {
@@ -164,6 +184,7 @@ export function useBackupSettingsSectionState() {
     isImportingSourceStates: state.isImportingSourceStates,
     isLoadingBackups: state.isLoadingBackups,
     isResettingSourceStates: state.isResettingSourceStates,
+    isRetryingExtraCopy: state.isRetryingExtraCopy, handleRetryExtraCopy: useExtraCopyRetry(state, refreshBackups),
     loadErrorMessage: state.loadErrorMessage,
     pathErrorMessage: state.pathErrorMessage,
     retryInitialLoad: reload.retryInitialLoad,

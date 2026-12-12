@@ -32,7 +32,26 @@ export interface NativeBackupCleanupStatus {
   remainingBytesOverLimit: number;
 }
 
+export type NativeExtraBackupProblem =
+  | 'unavailable'
+  | 'permission'
+  | 'no_space'
+  | 'name_conflict'
+  | 'same_directory'
+  | 'source_missing'
+  | 'cleanup_failed'
+  | 'state_unconfirmed'
+  | 'failed';
+
+export interface NativeExtraBackupStatus {
+  configured: boolean;
+  lastSuccessAt: string | null;
+  pending: boolean;
+  problem: NativeExtraBackupProblem | null;
+}
+
 export interface NativeBackupRetentionStatus {
+  extraCopy: NativeExtraBackupStatus;
   counts: Record<NativeBackupRetentionTier, number>;
   lastCleanup: NativeBackupCleanupStatus | null;
   safetyCount: number;

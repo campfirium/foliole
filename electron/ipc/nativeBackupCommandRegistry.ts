@@ -5,6 +5,7 @@ export const NATIVE_BACKUP_COMMAND_REGISTRY = [
   { command: NATIVE_COMMANDS.loadDatabaseSpaceStatus, route: 'storage', capability: 'read' },
   { command: NATIVE_COMMANDS.loadBackupSettings, route: 'storage', capability: 'read' },
   { command: NATIVE_COMMANDS.loadBackupRetentionStatus, route: 'storage', capability: 'read' },
+  { command: NATIVE_COMMANDS.retryExtraBackupCopy, route: 'storage', capability: 'filesystemWrite' },
   { command: NATIVE_COMMANDS.saveBackupSettings, route: 'storage', capability: 'settingsMutation' },
   { command: NATIVE_COMMANDS.listSqliteBackups, route: 'storage', capability: 'read' },
   { command: NATIVE_COMMANDS.backupSqliteDatabase, route: 'storage', capability: 'filesystemWrite' },

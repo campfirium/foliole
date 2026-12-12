@@ -14,6 +14,7 @@ import {
   compactApplicationDatabase,
   loadApplicationDatabaseSpaceStatus
 } from '../database/databaseCompaction.js';
+import { loadCurrentExtraBackupStatus, retryExtraBackupCopyNow } from '../database/extraBackupSync.js';
 import { reconcileBackupRestoreSyncRuntime } from '../sync/backupRestoreSyncRuntime.js';
 
 import {
@@ -58,7 +59,10 @@ export function handleSqliteMaintenanceCommand(
     return listApplicationDatabaseBackups();
   }
   if (command === NATIVE_COMMANDS.loadBackupRetentionStatus) {
-    return loadBackupRetentionStatus(loadBackupSettings());
+    return loadCurrentExtraBackupStatus().then((extraCopy) => loadBackupRetentionStatus(loadBackupSettings(), extraCopy));
+  }
+  if (command === NATIVE_COMMANDS.retryExtraBackupCopy) {
+    return retryExtraBackupCopyNow();
   }
   if (command === NATIVE_COMMANDS.loadDatabaseSpaceStatus) {
     return loadApplicationDatabaseSpaceStatus();

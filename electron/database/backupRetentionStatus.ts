@@ -2,7 +2,8 @@ import path from 'node:path';
 
 import type {
   NativeBackupRetentionStatus,
-  NativeBackupSettings
+  NativeBackupSettings,
+  NativeExtraBackupStatus
 } from '../../lib/platform/nativeUtilityContract.js';
 import { notifyDatabaseBackupsChanged } from '../ipc/databaseBackupsChangedEvents.js';
 
@@ -32,7 +33,8 @@ export function recordBackupCleanup(directoryPath: string, result: BackupPruneRe
 }
 
 export async function loadBackupRetentionStatus(
-  settings: NativeBackupSettings
+  settings: NativeBackupSettings,
+  extraCopy: NativeExtraBackupStatus = { configured: false, lastSuccessAt: null, pending: false, problem: null }
 ): Promise<NativeBackupRetentionStatus> {
   await waitForManagedSafetySnapshotSettlements();
   const directoryPath = resolveManagedBackupDirectory(settings);
@@ -40,6 +42,7 @@ export async function loadBackupRetentionStatus(
   const ordinary = entries.filter((entry) => entry.kind === 'automatic' || entry.kind === 'manual');
   const selected = selectOrdinaryRestorePoints(ordinary, settings);
   return {
+    extraCopy,
     counts: {
       hourly: selected.hourly.length,
       daily: selected.daily.length,

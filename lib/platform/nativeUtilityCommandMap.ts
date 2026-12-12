@@ -13,6 +13,7 @@ import type {
 } from './nativeSourceDispositionContract.js';
 import type {
   NativeBackupRetentionStatus,
+  NativeExtraBackupStatus,
   NativeBackupSettings,
   NativeClearLinkPanelBrowsingDataResult,
   NativeCopyAttachmentImageResult,
@@ -166,6 +167,10 @@ export type NativeUtilityCommandMap = NativeWindowControlCommandMap & {
   [NATIVE_COMMANDS.loadBackupRetentionStatus]: {
     args: undefined;
     result: NativeBackupRetentionStatus;
+  };
+  [NATIVE_COMMANDS.retryExtraBackupCopy]: {
+    args: undefined;
+    result: NativeExtraBackupStatus;
   };
   [NATIVE_COMMANDS.loadPerformanceMemorySnapshot]: {
     args: undefined;

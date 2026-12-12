@@ -96,6 +96,10 @@ vi.mock('../database/databaseCompaction.js', () => ({
   loadApplicationDatabaseSpaceStatus
 }));
 vi.mock('../database/backupRetentionStatus.js', () => ({ loadBackupRetentionStatus }));
+vi.mock('../database/extraBackupSync.js', () => ({
+  loadCurrentExtraBackupStatus: vi.fn().mockResolvedValue({ configured: false, lastSuccessAt: null, pending: false, problem: null }),
+  retryExtraBackupCopyNow: vi.fn().mockResolvedValue({ configured: true, lastSuccessAt: null, pending: false, problem: null })
+}));
 vi.mock('../database/backupSettings.js', async (importOriginal) => ({
   ...await importOriginal<typeof import('../database/backupSettings.js')>(),
   loadBackupSettings: vi.fn(() => ({
@@ -184,6 +188,12 @@ it('dispatches backup retention status through the read route', async () => {
     totalSizeBytes: 4096
   });
   expect(loadBackupRetentionStatus).toHaveBeenCalledTimes(1);
+});
+
+it('dispatches the extra copy retry through the filesystem write route', async () => {
+  await expect(handleInvokeRequest({ command: 'retry_extra_backup_copy' })).resolves.toEqual({
+    configured: true, lastSuccessAt: null, pending: false, problem: null
+  });
 });
 
 it('dispatches sqlite restore command through invoke handler', async () => {

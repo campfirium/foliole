@@ -19,6 +19,7 @@ export const defaultSettings: NativeBackupSettings = {
 };
 
 export const defaultRetentionStatus = {
+  extraCopy: { configured: false, lastSuccessAt: null, pending: false, problem: null },
   counts: { hourly: 1, daily: 0, weekly: 0, monthly: 0 },
   lastCleanup: null,
   safetyCount: 0,

@@ -33,6 +33,7 @@ it('reports the restore points selected by the active policy and the latest clea
   });
 
   await expect(loadBackupRetentionStatus(settings())).resolves.toEqual({
+    extraCopy: { configured: false, lastSuccessAt: null, pending: false, problem: null },
     counts: { hourly: 2, daily: 0, weekly: 0, monthly: 0 },
     lastCleanup: { failedCount: 1, movedToTrashCount: 2, remainingBytesOverLimit: 3 },
     safetyCount: 1,

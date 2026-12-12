@@ -2,11 +2,13 @@ import { randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
-import type { NativeExtraBackupResult } from '../../lib/platform/nativeUtilityContract.js';
+import type { NativeExtraBackupProblem, NativeExtraBackupResult } from '../../lib/platform/nativeUtilityContract.js';
 
 import { listManagedDatabaseBackups } from './backupCatalog.js';
 import { assertBackupDirectoryPath } from './backupDirectoryPaths.js';
 import { forgetManagedBackup, reconcileBackupManagement, registerGeneratedBackup } from './backupManagement.js';
+
+const EXTERNAL_NAME_PROTECTED = 'An externally added backup with this name is still protected.';
 
 export type ExtraBackupCopyResult = NativeExtraBackupResult;
 
@@ -36,21 +38,29 @@ export async function copyExtraBackup(options: CopyExtraBackupOptions): Promise<
   }
 
   let tempPath = '';
+  let destinationPath = '';
+  let renamed = false;
   try {
     assertBackupDirectoryPath(options.extraBackupDir, true);
     await fs.mkdir(options.extraBackupDir, { recursive: true });
-    const destinationPath = path.join(options.extraBackupDir, path.basename(options.sourcePath));
+    destinationPath = path.join(options.extraBackupDir, path.basename(options.sourcePath));
     tempPath = path.join(options.extraBackupDir, `.foliole-extra-backup-${randomUUID()}.tmp`);
     await fs.copyFile(options.sourcePath, tempPath);
     await disposeExistingBackup(destinationPath, options.disposeFile);
     await fs.rename(tempPath, destinationPath);
+    renamed = true;
     registerGeneratedBackup(destinationPath);
     await pruneExtraBackups(options.extraBackupDir, options.maxCount, options.disposeFile);
     return { destinationPath, errorMessage: null, status: 'copied' };
   } catch (error) {
+    if (renamed) {
+      // The copy itself is in place; only registering or tidying the location failed.
+      return { destinationPath, errorMessage: null, reason: 'cleanup_failed', status: 'copied' };
+    }
     return {
       destinationPath: null,
       errorMessage: error instanceof Error ? error.message : String(error),
+      reason: classifyExtraBackupFailure(error),
       status: 'failed'
     };
   } finally {
@@ -58,6 +68,16 @@ export async function copyExtraBackup(options: CopyExtraBackupOptions): Promise<
       await fs.rm(tempPath, { force: true });
     }
   }
+}
+
+export function classifyExtraBackupFailure(error: unknown): NativeExtraBackupProblem {
+  const code = (error as NodeJS.ErrnoException | null)?.code;
+  if (code === 'EACCES' || code === 'EPERM' || code === 'EROFS') return 'permission';
+  if (code === 'ENOSPC' || code === 'EDQUOT') return 'no_space';
+  if (code === 'ENOENT' || code === 'ENOTDIR' || code === 'EIO' || code === 'ENXIO' || code === 'ENODEV' ||
+      code === 'EHOSTUNREACH' || code === 'ENETUNREACH' || code === 'EEXIST') return 'unavailable';
+  if (error instanceof Error && error.message === EXTERNAL_NAME_PROTECTED) return 'name_conflict';
+  return 'failed';
 }
 
 async function disposeExistingBackup(
@@ -74,7 +94,7 @@ async function disposeExistingBackup(
   const management = reconcileBackupManagement(path.dirname(filePath), entries.map((entry) => entry.fileName));
   const name = path.basename(filePath);
   if (!management.whitelist.has(name) && !management.expired.has(name)) {
-    throw new Error('An externally added backup with this name is still protected.');
+    throw new Error(EXTERNAL_NAME_PROTECTED);
   }
   await disposeFile(filePath);
   forgetManagedBackup(filePath);

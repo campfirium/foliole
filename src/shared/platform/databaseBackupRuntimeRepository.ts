@@ -48,6 +48,14 @@ export async function loadBackupRetentionStatusFromRuntime(): Promise<unknown | 
   return runtimeInvoke(NATIVE_COMMANDS.loadBackupRetentionStatus);
 }
 
+export async function retryExtraBackupCopyInRuntime(): Promise<unknown | null> {
+  const runtimeInvoke = getRuntimeInvoke();
+  if (!runtimeInvoke) {
+    return null;
+  }
+  return runtimeInvoke(NATIVE_COMMANDS.retryExtraBackupCopy);
+}
+
 export async function saveDatabaseBackupSettingsToRuntime(settings: RuntimeBackupSettings): Promise<unknown | null> {
   const runtimeInvoke = getRuntimeInvoke();
   if (!runtimeInvoke) {

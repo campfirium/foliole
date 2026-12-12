@@ -3,11 +3,13 @@ import {
   createDatabaseBackupInRuntime,
   hasSettingsRuntimeRepository,
   listDatabaseBackupsFromRuntime,
+  retryExtraBackupCopyInRuntime,
   restoreDatabaseBackupInRuntime,
   type RuntimeSqliteBackupResult,
   type RuntimeSqliteRestoreResult
 } from '../../../shared/platform/settingsRuntimeRepository';
 
+import { EMPTY_EXTRA_COPY_STATUS, normalizeExtraCopyStatus } from './databaseBackupRetentionStatus';
 import { readDatabaseRestoreFailureMessage } from './databaseRestoreFailureMessage';
 
 export {
@@ -180,6 +182,11 @@ function readErrorMessage(error: unknown) {
 
 export function areDatabaseBackupActionsAvailable() {
   return hasSettingsRuntimeRepository();
+}
+
+export async function retryExtraBackupCopy() {
+  if (!hasSettingsRuntimeRepository()) return EMPTY_EXTRA_COPY_STATUS;
+  return normalizeExtraCopyStatus(await retryExtraBackupCopyInRuntime());
 }
 
 export async function listDatabaseBackups(): Promise<DatabaseBackupEntry[]> {

@@ -26,7 +26,7 @@ function renderRules(overrides: Partial<ComponentProps<typeof BackupRetentionRul
 it('shows actual and configured values without a separate manual tier', () => {
   renderRules({
     status: {
-      counts: { hourly: 6, daily: 3, weekly: 1, monthly: 0 },
+      extraCopy: { configured: false, lastSuccessAt: null, pending: false, problem: null }, counts: { hourly: 6, daily: 3, weekly: 1, monthly: 0 },
       lastCleanup: null,
       safetyCount: 2,
       totalSizeBytes: 1536 * 1024 * 1024

@@ -6,12 +6,39 @@ import {
 
 export type DatabaseBackupRetentionStatus = RuntimeBackupRetentionStatus;
 
+export const EMPTY_EXTRA_COPY_STATUS: DatabaseBackupRetentionStatus['extraCopy'] = {
+  configured: false,
+  lastSuccessAt: null,
+  pending: false,
+  problem: null
+};
+
 const EMPTY_RETENTION_STATUS: DatabaseBackupRetentionStatus = {
+  extraCopy: EMPTY_EXTRA_COPY_STATUS,
   counts: { hourly: 0, daily: 0, weekly: 0, monthly: 0 },
   lastCleanup: null,
   safetyCount: 0,
   totalSizeBytes: 0
 };
+
+const EXTRA_COPY_PROBLEMS = new Set([
+  'unavailable', 'permission', 'no_space', 'name_conflict', 'same_directory', 'source_missing',
+  'cleanup_failed', 'state_unconfirmed', 'failed'
+]);
+
+export function normalizeExtraCopyStatus(value: unknown): DatabaseBackupRetentionStatus['extraCopy'] {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return EMPTY_EXTRA_COPY_STATUS;
+  const payload = value as Record<string, unknown>;
+  const problem = typeof payload.problem === 'string' && EXTRA_COPY_PROBLEMS.has(payload.problem)
+    ? payload.problem as NonNullable<DatabaseBackupRetentionStatus['extraCopy']['problem']>
+    : null;
+  return {
+    configured: payload.configured === true,
+    lastSuccessAt: typeof payload.lastSuccessAt === 'string' ? payload.lastSuccessAt : null,
+    pending: payload.pending === true,
+    problem
+  };
+}
 
 function readNumber(value: unknown) {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
@@ -27,6 +54,7 @@ export async function loadBackupRetentionStatus(): Promise<DatabaseBackupRetenti
     const cleanup = payload.lastCleanup as Record<string, unknown> | null | undefined;
     const readCount = (key: string) => Math.max(0, readNumber(counts?.[key]) ?? 0);
     return {
+      extraCopy: normalizeExtraCopyStatus(payload.extraCopy),
       counts: {
         hourly: readCount('hourly'),
         daily: readCount('daily'),

@@ -302,6 +302,7 @@
   {"id": "setting:settings.backups.create.title", "mobile": "entry", "mobileEntry": "设置 → 数据库备份 → 立即备份", "capmapRef": "manual-backup"},
   {"id": "setting:settings.backups.database.title", "mobile": "desktopOnly", "reason": "拍板不做手工压缩资料库", "capmapRef": "compact-database"},
   {"id": "setting:settings.backups.desktopRequired.title", "mobile": "desktopOnly", "reason": "仅非桌面运行环境下的桌面设置页提示"},
+  {"id": "setting:settings.backups.extra.status.title", "mobile": "desktopOnly", "reason": "手机只有单一备份目录，没有第二位置复制，也没有用户要求移植", "capmapRef": "entry-backup-retention-rules"},
   {"id": "setting:settings.backups.location.title", "mobile": "entry", "mobileEntry": "设置 → 数据库备份 → 备份目录", "capmapRef": "manual-backup"},
   {"id": "setting:settings.backups.merge.attachmentsTitle", "mobile": "desktopOnly", "reason": "拍板不做并入资料库", "capmapRef": "merge-libraries"},
   {"id": "setting:settings.backups.restore.sync.pendingTitle", "mobile": "desktopOnly", "reason": "手机在同步组内时拒绝恢复备份，不会出现恢复后待同步状态"},

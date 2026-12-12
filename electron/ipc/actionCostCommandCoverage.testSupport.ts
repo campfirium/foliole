@@ -46,7 +46,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
   wholeLibraryByDesign: names(`
     loadWorkspaceSnapshot loadWorkspaceListSnapshot backupSqliteDatabase restoreSqliteDatabase compactSqliteDatabase
     mergeLibrary inspectBackupRestoreSync loadDatabaseSpaceStatus loadBackupSettings saveBackupSettings
-    loadBackupRetentionStatus listSqliteBackups pickLibraryMergeSource pickLibraryMergeAttachments startBackupSearch
+    loadBackupRetentionStatus retryExtraBackupCopy listSqliteBackups pickLibraryMergeSource pickLibraryMergeAttachments startBackupSearch
     nextBackupSearch cancelBackupSearch rebuildSearchIndex loadSearchIndexRebuildStatus rebuildExternalSearchIndex
     rebuildMirrorOutput rebuildMirrorAttachmentLinks maintainAttachments loadDatabaseMaintenanceStatus resetImportData
     importSourceDispositions exportSourceDispositions restoreSourceDispositions loadReviewTrainingPlan

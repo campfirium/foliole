@@ -1,3 +1,5 @@
+import type { NativeExtraBackupProblem } from './nativeBackupContract.js';
+
 export interface NativeResolvedAppPaths {
   app_data_dir: string;
   app_config_dir: string;
@@ -199,6 +201,8 @@ export type NativeExtraBackupResult =
       status: 'copied';
       destinationPath: string;
       errorMessage: null;
+      /** Set when the file is in place but tidying the location afterwards failed. */
+      reason?: NativeExtraBackupProblem;
     }
   | {
       status: 'skipped_same_directory';
@@ -209,10 +213,13 @@ export type NativeExtraBackupResult =
       status: 'failed';
       destinationPath: null;
       errorMessage: string;
+      reason?: NativeExtraBackupProblem;
     };
 export type {
   NativeBackupCleanupStatus,
   NativeBackupRetentionStatus,
+  NativeExtraBackupProblem,
+  NativeExtraBackupStatus,
   NativeBackupRetentionTier,
   NativeBackupSettingOverride,
   NativeBackupSettings

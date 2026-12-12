@@ -16,7 +16,7 @@ import {
   settingsButtonClassName,
   settingsFieldClassName
 } from '../../../../shared/ui';
-import type { DatabaseBackupEntry } from '../../model/databaseBackups';
+import type { DatabaseBackupEntry, DatabaseBackupRetentionStatus } from '../../model/databaseBackups';
 import type { DatabaseBackupSettings } from '../../model/databaseBackupSettings';
 
 const SETTINGS_BUTTON_CLASS_NAME = settingsButtonClassName(SETTINGS_ACTION_BUTTON_WIDTH_CLASS_NAME);
@@ -113,11 +113,20 @@ export function ExtraBackupCopySection(props: {
   draft: DatabaseBackupSettings;
   errorMessage: string;
   isDesktopRuntime: boolean;
+  isRetrying: boolean;
   onChangeField: (field: keyof DatabaseBackupSettings, value: string) => void;
   onChangePath: () => void;
   onRestoreDefault: () => void;
+  onRetry: () => void;
+  status: DatabaseBackupRetentionStatus['extraCopy'];
 }) {
-  const t = useTranslation();
+  const { locale, t } = useLocalization();
+  const { lastSuccessAt, pending, problem } = props.status;
+  const showStatus = props.isDesktopRuntime && Boolean(props.draft.extra_backup_dir);
+  const canRetry = pending || (problem !== null && problem !== 'same_directory' && problem !== 'source_missing');
+  const confirmedText = lastSuccessAt
+    ? t('settings.backups.extra.status.confirmed', { time: new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(lastSuccessAt)) })
+    : t('settings.backups.extra.status.unconfirmed');
 
   return (
     <SettingsSection ariaLabel={t('settings.backups.extra.sectionAria')} title={t('settings.backups.extra.title')}>
@@ -134,6 +143,24 @@ export function ExtraBackupCopySection(props: {
         onChangePath={props.onChangePath}
         onRestoreDefault={props.onRestoreDefault}
       />
+      {showStatus ? (
+        <SettingsRow
+          description={<>
+            <span className="block">{confirmedText}</span>
+            {pending ? <span className="block">{t('settings.backups.extra.status.pending')}</span> : null}
+            {problem ? <span className="block text-error">{t(`settings.backups.extra.problem.${problem}`)}</span> : null}
+          </>}
+          title={t('settings.backups.extra.status.title')}
+        >
+          {canRetry ? (
+            <SettingsControlSlot className={SETTINGS_AUTO_CONTROL_WIDTH_CLASS_NAME}>
+              <SettingsButton disabled={props.isRetrying} loading={props.isRetrying} loadingLabel={t('settings.backups.extra.status.retrying')} onClick={props.onRetry}>
+                {t('settings.backups.extra.status.retry')}
+              </SettingsButton>
+            </SettingsControlSlot>
+          ) : null}
+        </SettingsRow>
+      ) : null}
       <NumberRuleRow description={t('settings.backups.extra.kept.description')} disabled={!props.isDesktopRuntime} onChange={(value) => props.onChangeField('extra_backup_max_count', value)} title={t('settings.backups.extra.kept.title')} value={String(props.draft.extra_backup_max_count)} />
     </SettingsSection>
   );

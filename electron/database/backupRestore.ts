@@ -34,7 +34,8 @@ import {
 import { restoreDatabaseBackupInMaintenance } from './databaseBackupRestoration.js';
 import { beginApplicationDatabaseRestore } from './databaseRestoreSettlement.js';
 import { runDesktopDatabaseWrite } from './desktopDatabaseWriteQueue.js';
-import { copyExtraBackup, disabledExtraBackupResult, type ExtraBackupCopyResult } from './extraBackupCopies.js';
+import { disabledExtraBackupResult, type ExtraBackupCopyResult } from './extraBackupCopies.js';
+import { copyBackupToExtraLocation, retryPendingExtraBackup } from './extraBackupSync.js';
 import { waitForManagedSafetySnapshotSettlements } from './managedSafetySnapshots.js';
 import { initializeDatabase } from './migrate.js';
 import { cleanupOrphanedBackupSidecars } from './orphanedBackupSidecars.js';
@@ -82,7 +83,6 @@ async function createAutomaticBackup(
   backupDirectory: string,
   latestOrdinary: ApplicationDatabaseBackupEntry | null
 ) {
-  const settings = await runWithDatabaseConnectionOwner(loadBackupSettings);
   const destinationPath = path.join(backupDirectory, automaticBackupFileName(now));
   if (existsSync(destinationPath)) {
     console.warn('[backup] automatic restore point already exists', destinationPath);
@@ -100,12 +100,9 @@ async function createAutomaticBackup(
   if (!result) return false;
   registerGeneratedBackup(result.destinationPath, { preserveExisting: true });
   await fs.utimes(result.destinationPath, now, now);
-  await copyExtraBackup({
-    disposeFile: moveManagedBackupToTrash,
-    extraBackupDir: settings.extra_backup_dir,
-    maxCount: settings.extra_backup_max_count,
-    primaryBackupDir: backupDirectory,
-    sourcePath: result.destinationPath
+  // The primary backup is already safe; the extra copy reports through its own record.
+  await copyBackupToExtraLocation(result.destinationPath).catch((error) => {
+    console.warn('[backup] extra backup copy could not run', error);
   });
   const sidecarCleanup = await cleanupOrphanedBackupSidecars(backupDirectory);
   reportSidecarCleanup(sidecarCleanup);
@@ -120,6 +117,10 @@ export async function reconcileAutomaticDatabaseBackups(now = new Date()) {
   const noCleanup = { deletedCount: 0, failedCount: 0, releasedBytes: 0 };
   const backupDirectory = ensureManagedBackupDirectory(settings);
   if (!cadence) return noCleanup;
+  // An earlier extra copy that never landed is retried once per reconcile, even in a finished bucket.
+  await retryPendingExtraBackup().catch((error) => {
+    console.warn('[backup] pending extra backup copy could not run', error);
+  });
   const cadenceBucket = frequencyBucketKey(now, cadence);
   if (reconciledCadenceBuckets.get(databasePath) === cadenceBucket) return noCleanup;
   const temporaryCleanup = await cleanupOrphanedBackupTemporaryFiles(backupDirectory);
@@ -173,13 +174,7 @@ export async function createApplicationDatabaseBackup(
   }
   const extraBackup = options.destinationPath
     ? disabledExtraBackupResult()
-    : await copyExtraBackup({
-        disposeFile: moveManagedBackupToTrash,
-        extraBackupDir: settings.extra_backup_dir,
-        maxCount: settings.extra_backup_max_count,
-        primaryBackupDir: backupDirectory,
-        sourcePath: result.destinationPath
-      });
+    : await copyBackupToExtraLocation(result.destinationPath);
   if (!options.destinationPath) {
     const sidecarCleanup = await cleanupOrphanedBackupSidecars(backupDirectory);
     reportSidecarCleanup(sidecarCleanup);

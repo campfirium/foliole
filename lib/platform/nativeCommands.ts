@@ -109,6 +109,7 @@ export const NATIVE_COMMANDS = {
   loadDatabaseSpaceStatus: 'load_database_space_status',
   loadBackupSettings: 'load_backup_settings',
   loadBackupRetentionStatus: 'load_backup_retention_status',
+  retryExtraBackupCopy: 'retry_extra_backup_copy',
   rebuildMirrorOutput: 'rebuild_mirror_output',
   rebuildMirrorAttachmentLinks: 'rebuild_mirror_attachment_links',
   exportCurrentArticleMirror: 'export_current_article_mirror',

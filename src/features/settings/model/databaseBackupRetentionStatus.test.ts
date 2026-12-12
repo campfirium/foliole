@@ -18,6 +18,7 @@ beforeEach(() => {
 
 it('normalizes the retention status returned by the desktop bridge', async () => {
   vi.mocked(loadBackupRetentionStatusFromRuntime).mockResolvedValue({
+    extraCopy: { configured: false, lastSuccessAt: null, pending: false, problem: null },
     counts: { hourly: 4, daily: 2, weekly: 1, monthly: 0 },
     lastCleanup: { failedCount: 1, movedToTrashCount: 3, remainingBytesOverLimit: 512 },
     safetyCount: 2,
@@ -25,6 +26,7 @@ it('normalizes the retention status returned by the desktop bridge', async () =>
   });
 
   await expect(loadBackupRetentionStatus()).resolves.toEqual({
+    extraCopy: { configured: false, lastSuccessAt: null, pending: false, problem: null },
     counts: { hourly: 4, daily: 2, weekly: 1, monthly: 0 },
     lastCleanup: { failedCount: 1, movedToTrashCount: 3, remainingBytesOverLimit: 512 },
     safetyCount: 2,
@@ -36,6 +38,7 @@ it('returns an empty status for malformed bridge payloads', async () => {
   vi.mocked(loadBackupRetentionStatusFromRuntime).mockResolvedValue({ counts: null });
 
   await expect(loadBackupRetentionStatus()).resolves.toEqual({
+    extraCopy: { configured: false, lastSuccessAt: null, pending: false, problem: null },
     counts: { hourly: 0, daily: 0, weekly: 0, monthly: 0 },
     lastCleanup: null,
     safetyCount: 0,
