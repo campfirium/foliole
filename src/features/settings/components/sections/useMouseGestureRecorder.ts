@@ -14,6 +14,8 @@ import {
   toEditorMouseGestureId
 } from '../../../editor/model/editorMouseGestures';
 
+import { useDismissibleSurface } from '@/shared/ui/useDismissibleSurface';
+
 function resolveRecordedGesture(
   directions: EditorMouseGestureDirection[],
   bindings: EditorMouseGestureBinding[]
@@ -66,6 +68,7 @@ function useRecordingListeners(args: {
   threshold: number;
   trackingRef: MutableRefObject<GestureTrackingState | null>;
 }) {
+  useDismissibleSurface({ enabled: args.active, onDismiss: args.cancel });
   useEffect(() => {
     if (!args.active) return;
     const handleMove = (event: MouseEvent) => {
@@ -80,17 +83,12 @@ function useRecordingListeners(args: {
     const handleUp = (event: MouseEvent) => {
       if (event.button === 2) args.trackingRef.current = null;
     };
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') args.cancel();
-    };
     window.addEventListener('mousemove', handleMove);
     window.addEventListener('mouseup', handleUp);
-    window.addEventListener('keydown', handleKey);
     window.addEventListener('blur', args.cancel);
     return () => {
       window.removeEventListener('mousemove', handleMove);
       window.removeEventListener('mouseup', handleUp);
-      window.removeEventListener('keydown', handleKey);
       window.removeEventListener('blur', args.cancel);
     };
   }, [args]);

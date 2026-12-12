@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type Dispatch, type MutableRe
 import { APP_COMMAND_IDS } from '../../../shared/commands/ids';
 import { useTranslation } from '../../../shared/localization/LocalizationProvider';
 import { startRuntimeHotkeyRecording } from '../../../shared/platform/nativeHotkeyRecordingRuntime';
+import { useDismissibleSurface } from '../../../shared/ui/useDismissibleSurface';
 import type { HotkeySettingItem, HotkeyUpdateResult } from '../model/hotkeySettings';
 
 import { useFilteredHotkeyItems, type HotkeyFilterMode } from './hotkeySettingsFilter';
@@ -15,7 +16,6 @@ type DraftById = Record<string, { primary: string; secondary: string }>;
 type SearchRecording = 'hotkey-search' | null;
 
 type NativeCaptureArgs = {
-  cancelRecordingRef: MutableRefObject<() => void>;
   recordShortcutRef: MutableRefObject<(commandId: string, slot: HotkeySlot, nextLabel: string) => void>;
   recording: RecordingHotkey;
   searchRecording: SearchRecording;
@@ -75,10 +75,8 @@ function useNativeHotkeyRecordingCapture(args: NativeCaptureArgs) {
     }
     const stopRecording = startRuntimeHotkeyRecording((input) => {
       if (input.type !== 'keyDown') return;
-      if (input.key === 'Escape') {
-        args.cancelRecordingRef.current();
-        return;
-      }
+      // Escape belongs to the recording's dismissible layer.
+      if (input.key === 'Escape') return;
       const nextLabel = nativeInputToShortcutLabel(
         input,
         args.recording?.commandId === APP_COMMAND_IDS.globalCaptureToInbox
@@ -194,14 +192,12 @@ export function useHotkeySectionModel(
     searchState.setQuery(nextLabel);
     setSearchRecording(null);
   }, [searchState.setQuery]);
-  const cancelRecordingRef = useRef(actions.cancelRecording);
   const recordShortcutRef = useRef(actions.recordShortcut);
   const setQueryFromHotkeyRef = useRef(setQueryFromHotkey);
-  cancelRecordingRef.current = actions.cancelRecording;
   recordShortcutRef.current = actions.recordShortcut;
   setQueryFromHotkeyRef.current = setQueryFromHotkey;
+  useDismissibleSurface({ enabled: Boolean(recording || searchRecording), onDismiss: actions.cancelRecording });
   useNativeHotkeyRecordingCapture({
-    cancelRecordingRef,
     recordShortcutRef,
     recording,
     searchRecording,

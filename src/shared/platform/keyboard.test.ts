@@ -229,3 +229,18 @@ it('unsubscribes native keyboard input when the last escape handler is removed',
 
   delete window.electronAPI;
 });
+
+it('closes one layer when native forwarding wins the race against the DOM keydown', async () => {
+  const bridge = installNativeKeyboardBridge();
+  const outer = vi.fn();
+  const unlistenOuter = onWindowEscape(outer);
+  const unlistenInner: () => void = onWindowEscape(() => unlistenInner());
+
+  bridge.dispatch({ altKey: false, code: 'Escape', controlKey: false, key: 'Escape', metaKey: false, shiftKey: false, type: 'keyDown' });
+  await new Promise((resolve) => window.setTimeout(resolve, 0));
+  dispatchKeydown('Escape');
+
+  expect(outer).not.toHaveBeenCalled();
+  unlistenOuter();
+  delete window.electronAPI;
+});

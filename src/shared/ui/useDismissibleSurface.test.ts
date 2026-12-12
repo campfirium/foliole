@@ -49,3 +49,16 @@ it('removes the Escape listener after unmount', () => {
   expect(onDismiss).not.toHaveBeenCalled();
   expect(event.defaultPrevented).toBe(false);
 });
+
+it('keeps opening order when a lower layer re-renders', () => {
+  const outer = vi.fn();
+  const inner = vi.fn();
+  const lower = renderHook(({ onDismiss }: { onDismiss: () => void }) => useDismissibleSurface({ onDismiss }), { initialProps: { onDismiss: outer as () => void } });
+  renderHook(() => useDismissibleSurface({ onDismiss: inner }));
+  lower.rerender({ onDismiss: () => outer() });
+
+  pressEscape();
+
+  expect(inner).toHaveBeenCalledTimes(1);
+  expect(outer).not.toHaveBeenCalled();
+});

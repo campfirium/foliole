@@ -17,6 +17,9 @@ let isWindowKeydownCaptureListening = false;
 let isWindowKeydownListening = false;
 let consumedDomEscapeSequence = 0;
 let nativeEscapeFallbackId = 0;
+let nativeFallbackConsumedAt = Number.NEGATIVE_INFINITY;
+// Native forwarding and the DOM keydown of one press arrive in no guaranteed order.
+const NATIVE_ESCAPE_TWIN_MS = 100;
 let unlistenNativeKeyboardInput: KeydownUnlisten | null = null;
 const keydownEntries: KeydownEntry[] = [];
 const keydownCaptureEntries: KeydownEntry[] = [];
@@ -89,7 +92,9 @@ function dispatchNativeEscapeFallback(payload: NativeKeyboardInputPayload) {
     if (nativeEscapeFallbackId !== fallbackId || consumedDomEscapeSequence !== scheduledDomEscapeSequence) {
       return;
     }
-    consumeEscape(createNativeEscapeEvent());
+    if (consumeEscape(createNativeEscapeEvent())) {
+      nativeFallbackConsumedAt = performance.now();
+    }
   }, 0);
 }
 
@@ -107,6 +112,12 @@ function dispatchWindowKeydownCapture(event: KeyboardEvent) {
 
 function dispatchWindowEscapeCapture(event: KeyboardEvent) {
   if (event.defaultPrevented || event.key !== 'Escape') {
+    return;
+  }
+  if (performance.now() - nativeFallbackConsumedAt < NATIVE_ESCAPE_TWIN_MS) {
+    nativeFallbackConsumedAt = Number.NEGATIVE_INFINITY;
+    event.preventDefault();
+    event.stopImmediatePropagation();
     return;
   }
   if (consumeEscape(event)) {

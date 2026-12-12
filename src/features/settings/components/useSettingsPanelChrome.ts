@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
-  onWindowEscape,
   onWindowKeydownCapture,
   onWindowPriorityEscape
 } from '../../../shared/platform/keyboard';
+import { useDismissibleSurface } from '../../../shared/ui/useDismissibleSurface';
 
 const FOREGROUND_DIALOG_SELECTOR = '[role="dialog"].z-modal:not([data-settings-root-dialog="true"])';
 const NESTED_SETTINGS_DIALOG_SELECTOR = '[data-settings-nested-dialog="true"]';
@@ -56,18 +56,12 @@ export function useSettingsPanelEscape(
   searchQueryRef: { current: string },
   onClose: () => void
 ) {
-  useEffect(
-    () =>
-      onWindowEscape(() => {
-        if (document.querySelector(FOREGROUND_DIALOG_SELECTOR) || document.querySelector(NESTED_SETTINGS_DIALOG_SELECTOR)) {
-          return false;
-        }
-        if (searchQueryRef.current.trim().length > 0 || isPreviewActive) {
-          return false;
-        }
-        onClose();
-        return true;
-      }),
-    [isPreviewActive, onClose, searchQueryRef]
-  );
+  useDismissibleSurface({
+    onDismiss: onClose,
+    shouldDismiss: () =>
+      !document.querySelector(FOREGROUND_DIALOG_SELECTOR) &&
+      !document.querySelector(NESTED_SETTINGS_DIALOG_SELECTOR) &&
+      searchQueryRef.current.trim().length === 0 &&
+      !isPreviewActive
+  });
 }

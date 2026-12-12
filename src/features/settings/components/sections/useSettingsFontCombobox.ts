@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 
+import { useDismissibleSurface } from '../../../../shared/ui/useDismissibleSurface';
+
 export interface SettingsFontComboboxProps {
   ariaLabel: string;
   description: string;
@@ -30,6 +32,7 @@ export function useSettingsFontCombobox(props: SettingsFontComboboxProps) {
     document.addEventListener('pointerdown', close);
     return () => document.removeEventListener('pointerdown', close);
   }, [open]);
+  useDismissibleSurface({ enabled: open, onDismiss: () => setOpen(false) });
   const choose = (value: string) => (props.onChange(value), setOpen(false));
   const show = () => {
     setOpen(true);
@@ -39,7 +42,6 @@ export function useSettingsFontCombobox(props: SettingsFontComboboxProps) {
     window.setTimeout(() => inputRef.current?.focus(), 0);
   };
   const onInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Escape') setOpen(false);
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       const delta = event.key === 'ArrowDown' ? 1 : -1;
