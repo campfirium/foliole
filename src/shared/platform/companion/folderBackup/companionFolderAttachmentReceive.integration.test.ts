@@ -16,7 +16,7 @@ import { companionAttachmentNativeFiles } from '../sync/framed/companionAttachme
 
 const native = vi.hoisted(() => ({ access: vi.fn<(input: NativeCompanionFramedFileRequest) => Promise<unknown>>(), owner: {} }));
 vi.mock('../../companionWorkspaceRuntimeRepository', () => ({ FolioleCompanionSync: { accessFramedSyncFile: native.access } }));
-vi.mock('../runtime/iosCompanionDatabaseBootstrap', () => ({ getIosCompanionDatabaseOwner: () => native.owner }));
+vi.mock('../runtime/companionDatabaseSession', () => ({ getIosCompanionDatabaseOwner: () => native.owner }));
 vi.mock('../runtime/companionFramedPayloadBudget', () => ({
   companionFramedFileOwner: () => ({ library_key: 'library', generation_id: 'generation' })
 }));

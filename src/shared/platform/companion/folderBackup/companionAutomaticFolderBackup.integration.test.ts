@@ -12,7 +12,7 @@ import { automaticFolderBackupFixture, closeAutomaticBackupFixtures, gate,
   backUpCompanionDatabase, getCompanionFolderBackupState } from './companionAutomaticFolderBackup.testSupport';
 
 const runtime = vi.hoisted(() => ({ owner: null as unknown, port: null as unknown, inventory: vi.fn(), resume: () => {} }));
-vi.mock('../runtime/iosCompanionDatabaseBootstrap', () => ({ getIosCompanionDatabaseOwner: () => runtime.owner }));
+vi.mock('../runtime/companionDatabaseSession', () => ({ getIosCompanionDatabaseOwner: () => runtime.owner }));
 vi.mock('../../companionWorkspaceRuntimeRepository', () => ({ FolioleCompanionSync: { maintainAttachmentFiles: runtime.inventory } }));
 vi.mock('./companionFolderBackupRuntimeRepository', () => ({ supportsCompanionFolderDatabaseBackup: () => true,
   getCompanionFolderBackupPort: () => runtime.port }));

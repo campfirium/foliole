@@ -17,11 +17,14 @@ import {
   type CapacitorCompanionDatabaseManager
 } from './capacitorCompanionDatabaseOwner';
 import { CompanionDatabaseManager } from './companionDatabaseManager';
+import { activeSession, setActiveSession } from './companionDatabaseSession';
 import { stopCompanionForegroundTime } from './companionForegroundTime';
 import { closeCompanionFramedPayloadBudget, configureCompanionFramedPayloadBudget } from './companionFramedPayloadBudget';
 import { bindCompanionNodePriorities } from './companionNodePriorityBinding';
 import { createOwnedCompanionConnection } from './companionOwnedConnection';
-import { closeCompanionReadIntents } from './companionReadIntents';
+import { closeCompanionReadIntents } from './companionReadIntentOwners';
+
+export { getIosCompanionDatabaseOwner } from './companionDatabaseSession';
 
 export type IosCompanionDatabaseManager = CapacitorCompanionDatabaseManager;
 
@@ -29,16 +32,9 @@ export interface IosCompanionDatabaseBootstrapOptions {
   afterRepair?: (index: number) => void | Promise<void>;
 }
 
-let activeOwner: CapacitorCompanionDatabaseOwner | null = null;
-let activeManager: IosCompanionDatabaseManager | null = null;
 let stopFolderBackup: (() => void | Promise<void>) | null = null;
 let unsubscribeNodePriorities: (() => void) | null = null;
 let lifecycleTail: Promise<void> = Promise.resolve();
-
-export function getIosCompanionDatabaseOwner() {
-  if (!activeOwner) throw new Error('iOS companion database owner is not ready.');
-  return activeOwner;
-}
 
 /** Run a task on a closed side database next to the library, such as a restore candidate. */
 export async function runCompanionSideDatabase<T>(manager: IosCompanionDatabaseManager, platform: 'android' | 'ios',
@@ -53,8 +49,8 @@ export async function runCompanionSideDatabase<T>(manager: IosCompanionDatabaseM
 }
 
 export function runIosCompanionSideDatabase<T>(database: string, task: (db: DbPort) => Promise<T>) {
-  if (!activeOwner || !activeManager) throw new Error('iOS companion database owner is not ready.');
-  return runCompanionSideDatabase(activeManager, activeOwner.platform, database, task);
+  if (!activeSession) throw new Error('iOS companion database owner is not ready.');
+  return runCompanionSideDatabase(activeSession.manager, activeSession.owner.platform, database, task);
 }
 
 export function closeIosCompanionDatabase() {
@@ -62,7 +58,7 @@ export function closeIosCompanionDatabase() {
 }
 
 async function closeActiveDatabase() {
-  const owner = activeOwner;
+  const owner = activeSession?.owner;
   await stopFolderBackup?.();
   stopFolderBackup = null;
   unsubscribeNodePriorities?.();
@@ -72,7 +68,7 @@ async function closeActiveDatabase() {
   await stopCompanionForegroundTime();
   invalidateCompanionReadingScope();
   await owner?.close();
-  if (activeOwner === owner) { activeOwner = null; activeManager = null; }
+  if (activeSession?.owner === owner) setActiveSession(null);
 }
 
 export function initializeIosCompanionDatabase(
@@ -116,8 +112,7 @@ async function initializeDatabase(
     await owner.close();
     throw error;
   }
-  activeOwner = owner;
-  activeManager = manager;
+  setActiveSession({ owner, manager });
   invalidateCompanionReadingScope();
   unsubscribeNodePriorities = bindCompanionNodePriorities(owner);
   stopFolderBackup = await bindCompanionAutomaticFolderBackup(owner);

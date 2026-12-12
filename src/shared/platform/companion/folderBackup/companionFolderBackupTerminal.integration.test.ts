@@ -13,7 +13,7 @@ const runtime = vi.hoisted(() => ({ access: vi.fn(), inventory: vi.fn(), owner: 
 vi.mock('../../companionWorkspaceRuntimeRepository', () => ({ FolioleCompanionSync: {
   accessFramedSyncFile: runtime.access, maintainAttachmentFiles: runtime.inventory
 } }));
-vi.mock('../runtime/iosCompanionDatabaseBootstrap', () => ({ getIosCompanionDatabaseOwner: () => runtime.owner }));
+vi.mock('../runtime/companionDatabaseSession', () => ({ getIosCompanionDatabaseOwner: () => runtime.owner }));
 vi.mock('./companionFolderBackupRuntimeRepository', () => ({ getCompanionFolderBackupPort: () => runtime.port }));
 
 const fixtures: Awaited<ReturnType<typeof folderAttachmentWorkFixture>>[] = [];

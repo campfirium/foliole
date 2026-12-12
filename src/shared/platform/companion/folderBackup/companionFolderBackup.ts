@@ -1,7 +1,7 @@
 import { runCompanionSyncWriterTask } from '../../companionSyncWriterQueue';
 import { FolioleCompanionSync } from '../../companionWorkspaceRuntimeRepository';
 import { timeCompanionActivity } from '../runtime/companionActivityTiming';
-import { getIosCompanionDatabaseOwner } from '../runtime/iosCompanionDatabaseBootstrap';
+import { getIosCompanionDatabaseOwner } from '../runtime/companionDatabaseSession';
 
 import { captureFolderAttachmentDeletions, validateFolderAttachmentDeletions } from './companionFolderAttachmentDeletion';
 import { confirmFolderDatabaseBackup, readFolderBackupRevision } from './companionFolderBackupProgress';

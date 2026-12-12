@@ -1,7 +1,7 @@
 import type { DbPort } from '../../../../../lib/core/sync/dbPort';
 import { subscribeNativeAppBackground, subscribeNativeAppForeground } from '../../appLifecycle';
 import type { CapacitorCompanionDatabaseOwner } from '../runtime/capacitorCompanionDatabaseOwner';
-import { getIosCompanionDatabaseOwner } from '../runtime/iosCompanionDatabaseBootstrap';
+import { getIosCompanionDatabaseOwner } from '../runtime/companionDatabaseSession';
 
 import { backUpCompanionDatabase, forgetCompanionFolderBackupDirectory, subscribeManualCompanionFolderBackup } from './companionFolderBackup';
 import { getCompanionFolderBackupPort, supportsCompanionFolderDatabaseBackup } from './companionFolderBackupRuntimeRepository';

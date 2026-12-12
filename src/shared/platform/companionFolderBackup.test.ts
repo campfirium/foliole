@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
 const f = vi.hoisted(() => ({ backup: vi.fn(), consume: vi.fn(), validate: vi.fn(), register: vi.fn(), inventory: vi.fn(), cancel: vi.fn(async () => undefined), finish: vi.fn(async () => ({})), writer: vi.fn() }));
-vi.mock('./companion/runtime/iosCompanionDatabaseBootstrap', () => {
+vi.mock('./companion/runtime/companionDatabaseSession', () => {
   const owner = { folderBackupSource: f.register, runWriter: f.writer, read: vi.fn(async () => 'initial') };
   return { getIosCompanionDatabaseOwner: () => owner };
 });

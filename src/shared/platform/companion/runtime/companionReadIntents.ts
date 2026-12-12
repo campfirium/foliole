@@ -16,29 +16,24 @@ import { prepareAdmittedRead } from './companionReadAdmissionCommand';
 import { CompanionReadDisplayPreparation } from './companionReadDisplayPreparation';
 import { applyReadIntent } from './companionReadIntentApply';
 import { correctReadIntent } from './companionReadIntentCommand';
+import { readIntentOwners } from './companionReadIntentOwners';
 import { getIosCompanionDatabaseOwner } from './iosCompanionDatabaseBootstrap';
 
 type ReadAdmission = { session: DailyFlowSession; now: string; mode: ReadIntent['mode']; historyKey: string;
   snapshot?: WorkspaceSnapshot; releaseSequentialReading?: boolean; nextTopicId?: string };
 
-const owners = new WeakMap<CapacitorCompanionDatabaseOwner, Promise<CompanionReadIntents>>();
 export function getCompanionReadIntents() {
   const owner = getIosCompanionDatabaseOwner();
-  let value = owners.get(owner);
+  let value = readIntentOwners.get(owner);
   if (!value) {
     value = owner.readIntentJournal().then(async journal => {
       const engine = new CompanionReadIntents(owner, journal);
       await engine.restore();
       return engine;
     });
-    owners.set(owner, value);
+    readIntentOwners.set(owner, value);
   }
   return value;
-}
-
-export async function closeCompanionReadIntents(owner: CapacitorCompanionDatabaseOwner) {
-  const engine = await owners.get(owner);
-  if (engine) await engine.close();
 }
 
 export class CompanionReadIntents {

@@ -5,7 +5,7 @@ import type {
 } from '../../../../../lib/platform/nativeCompanionFramedPayloadBudgetContract';
 import { createCompanionUuid } from '../../companionUuid';
 import { FolioleCompanionSync } from '../../companionWorkspaceRuntimeRepository';
-import { closeCompanionSyncPeerRounds } from '../sync/framed/companionSyncPeerRounds.js';
+import { closeCompanionSyncPeerRounds } from '../sync/framed/companionSyncPeerRoundState.js';
 
 import type { CapacitorCompanionDatabaseOwner } from './capacitorCompanionDatabaseOwner';
 

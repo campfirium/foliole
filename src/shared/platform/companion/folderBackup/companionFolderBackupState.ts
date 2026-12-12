@@ -1,6 +1,6 @@
 import { countFolderAttachmentWork, readFolderAttachmentProfile } from '../../../../../lib/core/database/companionFolderAttachmentWork';
 import type { CompanionFolderBackupState } from '../../../../../lib/platform/companionFolderBackupContract';
-import { getIosCompanionDatabaseOwner } from '../runtime/iosCompanionDatabaseBootstrap';
+import { getIosCompanionDatabaseOwner } from '../runtime/companionDatabaseSession';
 
 import { isFolderDatabaseBackupCurrent } from './companionFolderBackupProgress';
 import { getCompanionFolderBackupPort } from './companionFolderBackupRuntimeRepository';

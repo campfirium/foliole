@@ -4,7 +4,6 @@ import type { RequestSyncAuthenticatedContext } from '../../../../../../lib/core
 import { runSyncPeerRound } from '../../../../../../lib/core/sync/runSyncPeerRound.js';
 import { createSyncPeerRoundOwnership } from '../../../../../../lib/core/sync/syncPeerRoundOwnership.js';
 import { companionDesktopRoundSession, recoverCompanionDesktopRound } from '../../network/companionDesktopSession.js';
-import type { CapacitorCompanionDatabaseOwner } from '../../runtime/capacitorCompanionDatabaseOwner.js';
 import { companionFramedFileOwner } from '../../runtime/companionFramedPayloadBudget.js';
 import { subscribeCompanionSyncLeftScreen } from '../../runtime/companionSyncBackgroundWork.js';
 import { getIosCompanionDatabaseOwner } from '../../runtime/iosCompanionDatabaseBootstrap.js';
@@ -13,13 +12,9 @@ import { loadCurrentCredential } from '../syncGroupProviderCredentialStore.js';
 import { currentCompanionRequestSyncDatabaseHost } from './companionRequestSyncDatabaseHost.js';
 import { createCompanionRequestSyncExchange } from './companionRequestSyncExchange.js';
 import { combineCompanionRequestSignals, withCompanionRequestSyncLifecycle } from './companionRequestSyncLifecycle.js';
+import { closeCompanionSyncPeerRounds, peerRoundStates } from './companionSyncPeerRoundState.js';
 
-type State = {
-  rounds: ReturnType<typeof createSyncPeerRoundOwnership>;
-  ready: Promise<void>;
-  unsubscribe?: () => void;
-};
-const states = new WeakMap<CapacitorCompanionDatabaseOwner, State>();
+export { closeCompanionSyncPeerRounds };
 
 export function withCompanionSyncPeerRound<T>(peerId: string,
   run: (round: RequestSyncPeerRound, signal: AbortSignal) => Promise<T>,
@@ -58,26 +53,19 @@ export async function withCompanionRequestSyncPeerRound<T>(context: RequestSyncA
 
 export async function companionSyncPeerRoundOwner() {
   const database = getIosCompanionDatabaseOwner();
-  let state = states.get(database);
+  let state = peerRoundStates.get(database);
   if (!state) {
     state = { rounds: createSyncPeerRoundOwnership(60_000), ready: Promise.resolve() };
     const created = state;
-    states.set(database, created);
+    peerRoundStates.set(database, created);
     created.ready = subscribeCompanionSyncLeftScreen(() => closeCompanionSyncPeerRounds(database))
       .then(unsubscribe => {
-        if (states.get(database) !== created) { unsubscribe(); throw new Error('sync_round_owner_closed'); }
+        if (peerRoundStates.get(database) !== created) { unsubscribe(); throw new Error('sync_round_owner_closed'); }
         created.unsubscribe = unsubscribe;
       });
   }
   await state.ready;
   return state.rounds;
-}
-
-export function closeCompanionSyncPeerRounds(database: CapacitorCompanionDatabaseOwner) {
-  const state = states.get(database);
-  states.delete(database);
-  state?.rounds.close(new Error('request_sync_foreground_ended'));
-  state?.unsubscribe?.();
 }
 
 export async function touchCompanionSyncPeerRound(payload: Record<string, unknown>) {
