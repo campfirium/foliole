@@ -149,3 +149,36 @@ test('returns to where reading stopped when leaving right after scrolling', asyn
   await desktopWindow.waitForTimeout(1500);
   expect(Math.abs(await readingLine(desktopWindow) - lastLine)).toBeLessThanOrEqual(1);
 });
+
+test('keeps a passage reached after holding the scrollbar before dragging', async ({ desktopWindow: page }) => {
+  await expectWorkspaceShell(page);
+  await seedNodeSwitchWorkspace(page);
+  const scroller = page.locator('.prompt-editor-host .cm-scroller');
+  await scroller.hover();
+  await page.mouse.wheel(0, 3500);
+  await expect.poll(() => readingLine(page)).toBeGreaterThan(80);
+  await page.waitForTimeout(1500);
+  const published = await readingLine(page);
+  const thumb = await scroller.evaluate(element => {
+    const box = element.getBoundingClientRect();
+    const bar = (element as HTMLElement).offsetWidth - element.clientWidth;
+    return {
+      x: box.right - bar / 2 - 1,
+      y: box.top + box.height * (element.scrollTop + element.clientHeight / 2) / element.scrollHeight
+    };
+  });
+  await page.mouse.move(thumb.x, thumb.y);
+  await page.mouse.down();
+  await page.waitForTimeout(1000);
+  await page.mouse.move(thumb.x, thumb.y - 70, { steps: 8 });
+  await page.mouse.up();
+  // Sample the last composited scroll, not an intermediate drag frame.
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  await expect.poll(() => readingLine(page)).toBeLessThan(published - 5);
+  const reached = await readingLine(page);
+  expect(reached).toBeGreaterThan(0);
+  await page.getByRole('treeitem', { name: 'Playwright Switch Node B', exact: true }).click();
+  await page.getByRole('treeitem', { name: 'Playwright Switch Node A', exact: true }).click();
+  await page.waitForTimeout(1500);
+  expect(Math.abs(await readingLine(page) - reached)).toBeLessThanOrEqual(1);
+});

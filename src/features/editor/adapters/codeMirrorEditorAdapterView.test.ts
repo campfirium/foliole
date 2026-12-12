@@ -242,3 +242,21 @@ function createScrollDomHarness() {
     scrollListeners
   };
 }
+
+it.each(['pointerup', 'pointercancel', 'pointermove', 'blur'])('ends a long editor scrollbar drag on %s', event => {
+  const listener = vi.fn();
+  const { dom, scrollDOM, scrollListeners } = createScrollDomHarness();
+  const unsubscribe = subscribeToEditorScroll({ dom, scrollDOM } as never, listener);
+  scrollListeners.get('pointerdown')?.(new Event('pointerdown'));
+  vi.advanceTimersByTime(1200);
+  scrollListeners.get('scroll')?.(new Event('scroll'));
+  vi.runAllTimers();
+  expect(listener).toHaveBeenLastCalledWith({ userInitiated: true });
+
+  window.dispatchEvent(new MouseEvent(event, { buttons: 0 }));
+  vi.advanceTimersByTime(1200);
+  scrollListeners.get('scroll')?.(new Event('scroll'));
+  vi.runAllTimers();
+  expect(listener).toHaveBeenLastCalledWith({ userInitiated: false });
+  unsubscribe();
+});
