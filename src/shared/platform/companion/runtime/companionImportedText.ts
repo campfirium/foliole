@@ -108,5 +108,5 @@ async function saveImportedBookOpenings(db: DbPort, nodes: WorkspaceNodeSnapshot
     nodeOrderRows: nodes.map(node => ({ node_id: node.id })),
     nodeRows: nodes.map((node, index) => ({ content: node.content, id: node.id, kind: node.kind,
       parent_id: index ? node.parentNodeId : null, title: node.title })) });
-  for (const [id, opening] of openings) await db.run('UPDATE nodes SET opening_text = ? WHERE id = ?', [wholeOpenings.has(id) ? wholeOpenings.get(id) : opening, id]);
+  for (const [id, opening] of openings) await db.run('UPDATE nodes SET opening_text = ? WHERE id = ?', [(wholeOpenings.has(id) ? wholeOpenings.get(id) : opening) ?? null, id]);
 }
