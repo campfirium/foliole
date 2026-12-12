@@ -157,7 +157,7 @@ jobs:
 
   t6_quality:
     name: Full chain
-    if: ${{ !cancelled() && needs.release_context.result == 'success' && (github.event_name == 'push' || inputs.stage == 'full') && needs.quality_reuse.result == 'success' && needs.quality_reuse.outputs.reuse != 'true' }}
+    if: ${{ !cancelled() && needs.release_context.result == 'success' && (github.event_name == 'push' || inputs.stage == 'full') && needs.quality_reuse.outputs.reuse != 'true' }}
     needs: [release_context, quality_reuse]
     permissions:
       actions: read

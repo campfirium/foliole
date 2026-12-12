@@ -132,4 +132,24 @@ describe('electron-builder runtime file coverage', () => {
     }
     expect(config.extraFiles).toContainEqual({ from: 'build/cli', to: 'bin' });
   });
+
+  it('lists every module the packaged CLI imports in the Agent Control resource filter', async () => {
+    const config = await readBuilderConfig();
+    const resource = config.extraResources.find(item => item.to === 'scripts/agent-control');
+    const source = resolve(resource.from);
+    const reached = new Set();
+    const pending = ['foliole-agent.mjs', 'foliole-agent-entry.cjs'];
+    while (pending.length) {
+      const file = pending.pop();
+      if (reached.has(file)) continue;
+      reached.add(file);
+      const code = await readFile(resolve(source, file), 'utf8');
+      for (const [, specifier] of code.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*)['"](\.{1,2}\/[^'"]+)['"]/gu)) {
+        // The resource copies only this directory, so a CLI import must stay inside it.
+        expect(specifier, `${file} imports ${specifier}`).toMatch(/^\.\/[^/]+$/u);
+        pending.push(specifier.slice(2));
+      }
+    }
+    expect([...reached].filter(file => !resource.filter.includes(file))).toEqual([]);
+  });
 });

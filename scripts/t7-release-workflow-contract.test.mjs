@@ -135,6 +135,9 @@ describe('T7 release workflow contract', () => {
     expect(jobs.t6_quality.needs).toEqual(['release_context', 'quality_reuse']);
     expect(jobs.t6_quality.if).toContain('!cancelled()');
     expect(jobs.t6_quality.if).toContain("needs.quality_reuse.outputs.reuse != 'true'");
+    // A reuse job that fails before deciding (checkout, setup) still falls back to the full chain;
+    // a failed skip scan after a reuse decision is blocked by release_candidate instead.
+    expect(jobs.t6_quality.if).not.toContain('needs.quality_reuse.result');
     // A test repair narrows the same release-lane chain to the unpassed stages and hands the
     // reused stages to its verdict; any other decision runs every stage.
     expect(jobs.t6_quality.with.stages).toBe(
