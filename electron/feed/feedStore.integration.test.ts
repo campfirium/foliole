@@ -239,5 +239,5 @@ it('turns ignored posts into read ones when the sidecar upgrades, with sync reco
   // The converted post is sent again; the other is only rehashed and stays delivered.
   expect(state(ignored)).toEqual({ content_hash: hashOf(ignored), sync_dirty: 1 });
   expect(state(kept)).toEqual({ content_hash: hashOf(kept), sync_dirty: 0 });
-  expect(sqlite.pragma('feed.user_version', { simple: true })).toBe(6);
+  expect(sqlite.pragma('feed.user_version', { simple: true })).toBe(7);
 });

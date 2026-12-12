@@ -6,7 +6,7 @@ import { feedTopicNodeIdFor } from './feedTopicId.js';
 
 export const FEED_SIDECAR_FILE_NAME = 'foliole-feed.db';
 export const FEED_SIDECAR_SCHEMA_NAME = 'feed';
-export const FEED_SIDECAR_SCHEMA_VERSION = 6;
+export const FEED_SIDECAR_SCHEMA_VERSION = 7;
 /** Newest version reached by statements alone; v6 rewrites state rows and their sync records. */
 export const FEED_SIDECAR_STATEMENTS_VERSION = 5;
 
@@ -98,6 +98,42 @@ export const FEED_SIDECAR_SCHEMA_V5 = [
   'ALTER TABLE feed.feed_sources ADD COLUMN icon_checked_at TEXT'
 ];
 
+/**
+ * v7: a trigram full-text index over post titles and bodies, so the Feed search narrows to a few candidates instead of
+ * scanning every body. The index holds no text of its own (contentless); the map ties its numeric rows to post ids.
+ * Triggers keep it current for every write path (fetch, sync apply, full text, delete, unsubscribe).
+ * A change of tokenizer or shape is a new version that drops these objects and rebuilds them.
+ */
+export const FEED_SIDECAR_SCHEMA_V7 = [
+  `CREATE TABLE IF NOT EXISTS feed.feed_search_map (
+    row_id INTEGER PRIMARY KEY,
+    item_id TEXT NOT NULL UNIQUE
+  )`,
+  `CREATE VIRTUAL TABLE IF NOT EXISTS feed.feed_search USING fts5(
+    title, content, content = '', contentless_delete = 1, tokenize = 'trigram')`,
+  `CREATE TRIGGER IF NOT EXISTS feed.feed_items_search_ai AFTER INSERT ON feed_items BEGIN
+    INSERT OR IGNORE INTO feed_search_map (item_id) VALUES (NEW.id);
+    INSERT INTO feed_search (rowid, title, content)
+      SELECT row_id, NEW.title, NEW.content FROM feed_search_map WHERE item_id = NEW.id;
+  END`,
+  `CREATE TRIGGER IF NOT EXISTS feed.feed_items_search_ad AFTER DELETE ON feed_items BEGIN
+    DELETE FROM feed_search WHERE rowid = (SELECT row_id FROM feed_search_map WHERE item_id = OLD.id);
+    DELETE FROM feed_search_map WHERE item_id = OLD.id;
+  END`,
+  `CREATE TRIGGER IF NOT EXISTS feed.feed_items_search_au AFTER UPDATE OF title, content ON feed_items BEGIN
+    DELETE FROM feed_search WHERE rowid = (SELECT row_id FROM feed_search_map WHERE item_id = NEW.id);
+    INSERT INTO feed_search (rowid, title, content)
+      SELECT row_id, NEW.title, NEW.content FROM feed_search_map WHERE item_id = NEW.id;
+  END`
+];
+
+/** Indexes the posts that exist when the index is first created. Run after the v7 statements, in the same transaction. */
+export const FEED_SEARCH_INDEX_BACKFILL = [
+  'INSERT OR IGNORE INTO feed.feed_search_map (item_id) SELECT id FROM feed.feed_items',
+  `INSERT INTO feed.feed_search (rowid, title, content)
+    SELECT m.row_id, i.title, i.content FROM feed.feed_items i JOIN feed.feed_search_map m ON m.item_id = i.id`
+];
+
 /** Statements that bring an attached Feed database from `version` to the current schema, without the data backfills. */
 export function feedSidecarUpgradeStatements(version: number) {
   return [
@@ -140,8 +176,12 @@ export function ensureFeedSidecar(sqlite: DatabaseMigrationTarget, sidecarPath: 
     sqlite.pragma(`${FEED_SIDECAR_SCHEMA_NAME}.user_version = ${FEED_SIDECAR_STATEMENTS_VERSION}`);
   })();
   // Safe to repeat, and the version moves only after both database files have committed.
-  retireFeedIgnore(sqlite);
-  sqlite.pragma(`${FEED_SIDECAR_SCHEMA_NAME}.user_version = ${FEED_SIDECAR_SCHEMA_VERSION}`);
+  if (version < 6) retireFeedIgnore(sqlite);
+  if (version < 7) sqlite.transaction(() => {
+    for (const statement of FEED_SIDECAR_SCHEMA_V7) sqlite.exec(statement);
+    for (const statement of FEED_SEARCH_INDEX_BACKFILL) sqlite.exec(statement);
+    sqlite.pragma(`${FEED_SIDECAR_SCHEMA_NAME}.user_version = ${FEED_SIDECAR_SCHEMA_VERSION}`);
+  })();
 }
 
 function backfillTopicNodeIds(sqlite: DatabaseMigrationTarget) {

@@ -11,6 +11,7 @@ import {
   toFeedItem,
   toFeedItemSummary
 } from './feedItemQueries.js';
+import { feedSearchCondition } from './feedSearchIndex.js';
 import type { FeedItem, FeedItemSummary } from './feedStore.js';
 import { FEED_SYNC_BULK_CHUNK, FEED_SYNC_WRITE_CHUNK, recordFeedItemStateChangesPort } from './feedSyncLocalState.js';
 
@@ -135,7 +136,7 @@ export async function searchFeedItemsPort(db: DbPort, terms: readonly string[], 
   const needles = [...new Set(terms.map((term) => term.trim().toLowerCase()).filter(Boolean))].slice(0, FEED_SEARCH_MAX_TERMS);
   if (needles.length === 0) return [];
   const [first] = needles as [string, ...string[]];
-  const match = needles.map(() => '(instr(lower(i.title), ?) > 0 OR instr(lower(i.content), ?) > 0)').join(' AND ');
+  const match = feedSearchCondition(needles);
   const rows = await db.query<{
     excerpt_source: string | null; fetched_at: string; id: string; published_at: string | null;
     site_name: string | null; source_id: string; title: string;
@@ -144,9 +145,9 @@ export async function searchFeedItemsPort(db: DbPort, terms: readonly string[], 
         THEN substr(i.content, max(1, instr(lower(i.content), ?) - ${FEED_SEARCH_WINDOW_BEFORE}), ${FEED_SEARCH_WINDOW_LENGTH})
         ELSE substr(COALESCE(i.content, ''), 1, ${FEED_SEARCH_WINDOW_LENGTH}) END AS excerpt_source
     ${FEED_ITEM_JOINS}
-    WHERE ${FEED_ITEM_FILTER_SQL.all} AND (n.id IS NULL OR n.deleted_at IS NOT NULL) AND ${match}
+    WHERE ${FEED_ITEM_FILTER_SQL.all} AND (n.id IS NULL OR n.deleted_at IS NOT NULL) AND ${match.sql}
     ORDER BY i.sort_at DESC, i.id LIMIT ?`,
-  [first, first, ...needles.flatMap((needle) => [needle, needle]), Math.max(1, Math.min(limit, 200))]);
+  [first, first, ...match.params, Math.max(1, Math.min(limit, 200))]);
   return rows.map((row) => ({
     excerptSource: row.excerpt_source ?? '', fetchedAt: row.fetched_at, id: row.id, publishedAt: row.published_at,
     siteName: row.site_name, sourceId: row.source_id, title: row.title

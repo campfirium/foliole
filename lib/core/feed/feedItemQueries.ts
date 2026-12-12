@@ -1,5 +1,6 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
 
+import { feedSearchCondition } from './feedSearchIndex.js';
 import type { FeedItem, FeedItemFilter, FeedItemSummary, FeedLibraryState } from './feedStore.js';
 import { recordFeedSyncChange } from './feedSyncLocalState.js';
 import { feedTopicNodeIdFor } from './feedTopicId.js';
@@ -96,8 +97,9 @@ export function feedItemListSql(options: FeedItemListQuery = {}, host: { localSu
   }
   const query = options.query?.trim().toLowerCase();
   if (query) {
-    where.push('(instr(lower(i.title), ?) > 0 OR instr(lower(i.content), ?) > 0)');
-    params.push(query, query);
+    const search = feedSearchCondition([query]);
+    where.push(search.sql);
+    params.push(...search.params);
   }
   const keepIds = [...new Set(options.keepIds ?? [])];
   const filter = FEED_ITEM_FILTER_SQL[options.filter ?? 'all'];
@@ -137,11 +139,11 @@ export interface FeedSearchCandidate {
 export function searchFeedItemCandidates(sqlite: DatabaseMigrationTarget, term: string, limit = 200) {
   const needle = term.trim().toLowerCase();
   if (!needle) return [];
+  const search = feedSearchCondition([needle]);
   const rows = sqlite.prepare(`SELECT i.id, i.source_id, i.title, i.site_name, i.published_at, i.fetched_at,
       COALESCE(i.content, '') AS content ${FEED_ITEM_JOINS}
-    WHERE ${FEED_ITEM_FILTER_SQL.all} AND (n.id IS NULL OR n.deleted_at IS NOT NULL)
-      AND (instr(lower(i.title), ?) > 0 OR instr(lower(i.content), ?) > 0)
-    ORDER BY i.sort_at DESC, i.id LIMIT ?`).all(needle, needle, Math.max(1, Math.min(limit, 1000))) as Array<{
+    WHERE ${FEED_ITEM_FILTER_SQL.all} AND (n.id IS NULL OR n.deleted_at IS NOT NULL) AND ${search.sql}
+    ORDER BY i.sort_at DESC, i.id LIMIT ?`).all(...search.params, Math.max(1, Math.min(limit, 1000))) as Array<{
     content: string; fetched_at: string; id: string; published_at: string | null; site_name: string | null; source_id: string; title: string;
   }>;
   return rows.map((row): FeedSearchCandidate => ({

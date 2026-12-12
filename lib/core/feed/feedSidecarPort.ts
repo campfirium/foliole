@@ -2,8 +2,10 @@ import type { DbPort } from '../sync/dbPort.js';
 
 import { retireFeedIgnorePort } from './feedIgnoreRetirement.js';
 import {
+  FEED_SEARCH_INDEX_BACKFILL,
   FEED_SIDECAR_FILE_NAME,
   FEED_SIDECAR_SCHEMA_NAME,
+  FEED_SIDECAR_SCHEMA_V7,
   FEED_SIDECAR_SCHEMA_VERSION,
   FEED_SIDECAR_STATEMENTS_VERSION,
   feedSidecarUpgradeStatements
@@ -42,8 +44,13 @@ export async function attachFeedSidecarPort(port: DbPort, databasePath: string) 
   }
   if (version < FEED_SIDECAR_SCHEMA_VERSION) {
     // Safe to repeat, and the version moves only after both database files have committed.
-    await retireFeedIgnorePort(port);
-    await port.run(`PRAGMA ${FEED_SIDECAR_SCHEMA_NAME}.user_version = ${FEED_SIDECAR_SCHEMA_VERSION}`);
+    if (version < 6) await retireFeedIgnorePort(port);
+    // The search index is built and the version moves in one transaction, so a phone never holds half an index.
+    await port.transaction(async (tx) => {
+      for (const statement of FEED_SIDECAR_SCHEMA_V7) await tx.run(statement);
+      for (const statement of FEED_SEARCH_INDEX_BACKFILL) await tx.run(statement);
+      await tx.run(`PRAGMA ${FEED_SIDECAR_SCHEMA_NAME}.user_version = ${FEED_SIDECAR_SCHEMA_VERSION}`);
+    });
   }
   await dropOrphanFeedSyncRecords(port);
 }
