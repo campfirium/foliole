@@ -122,3 +122,11 @@ it('keeps the channel of a turn so live replies reach the conversation that sent
   emit({ clientTurnId: 'turn-1', kind: 'delta', provider: 'openai-compatible', text: 'Hello' });
   expect(handler.mock.calls[0]?.[0]).toMatchObject({ provider: 'openai-compatible' });
 });
+
+it('keeps the channel and failure category of a failed turn', () => {
+  const { emit, handler } = subscribeTurnEvents();
+  emit({ clientTurnId: 'turn-1', failure: { category: 'timeout' }, kind: 'failed', provider: 'openai-compatible' });
+  emit({ clientTurnId: 'turn-2', failure: { category: 'timeout' }, kind: 'failed' });
+  expect(handler.mock.calls[0]?.[0]).toMatchObject({ failure: { category: 'timeout' }, kind: 'failed', provider: 'openai-compatible' });
+  expect(handler.mock.calls[1]?.[0]).toMatchObject({ provider: 'codex-app-server' });
+});
