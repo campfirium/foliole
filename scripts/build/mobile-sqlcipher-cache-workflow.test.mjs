@@ -25,7 +25,7 @@ it.each(Object.entries(workflows))('%s restores SQLCipher right after installing
   const { ndk, cache, step } = sqlcipherSteps(file, job);
   expect(ndk).toBeGreaterThanOrEqual(0);
   expect(cache).toBe(ndk + 1);
-  expect(step.uses).toBe('actions/cache@v4');
+  expect(step.uses).toMatch(/^actions\/cache@(v4|0057852bfaa89a56745cba8c7296529d2fc39830)( |$)/u);
   expect(step.with.key).toContain(`-ndk-${pins.ndk}-`);
 });
 
@@ -56,7 +56,7 @@ it.each(appleWorkflows)('%s restores the Apple build right after installing depe
     const install = job.steps.findIndex(step => step.run?.includes('hosted-npm-ci.mjs'));
     const step = job.steps[install + 1];
     expect(step.name).toBe(appleName);
-    expect(step.uses).toBe('actions/cache@v4');
+    expect(step.uses).toMatch(/^actions\/cache@(v4|0057852bfaa89a56745cba8c7296529d2fc39830)( |$)/u);
     expect(job.env.DEVELOPER_DIR).toMatch(/Xcode_/u);
     expect(step.with.key).toBe('mobile-sqlcipher-apple-${{ runner.os }}-${{ runner.arch }}-${{ env.DEVELOPER_DIR }}-'
       + "${{ hashFiles('scripts/build/mobile-sqlcipher*', 'lib/native/folderBackup/**') }}");

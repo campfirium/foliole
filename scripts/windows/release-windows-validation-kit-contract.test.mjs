@@ -22,7 +22,7 @@ describe('Windows release validation kit contract', () => {
       'node scripts/windows/installed-app-smoke.mjs',
       'Generate installer checksum',
       'node scripts/windows/windows-validation-kit-build.mjs build',
-      'actions/attest@v4',
+      'actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2',
       'Upload installer artifacts'
     ]);
     expect(workflow).toContain('GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}');

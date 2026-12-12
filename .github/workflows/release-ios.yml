@@ -49,7 +49,7 @@ jobs:
       APPLE_API_KEY_BASE64: ${{ secrets.IOS_APP_STORE_API_KEY_BASE64 }}
       FOLIOLE_IOS_QUALITY_EVIDENCE: ${{ inputs.quality_evidence_artifact != '' && format('{0}/.tmp/artifacts/mobile-quality-reuse/mobile-quality-evidence.json', github.workspace) || '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { ref: '${{ inputs.target_sha }}', persist-credentials: false }
       - name: Require an Apple upload-supported iPhone SDK
         id: toolchain
@@ -57,9 +57,9 @@ jobs:
           xcodebuild -version
           sdk="$(xcrun --sdk iphoneos --show-sdk-version)"
           test "${sdk%%.*}" -ge 27
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 26.13.0, cache: npm }
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         if: inputs.quality_evidence_artifact != ''
         with:
           name: ${{ inputs.quality_evidence_artifact }}
@@ -80,7 +80,7 @@ jobs:
       - name: Install pinned source dependencies
         run: node scripts/quality/hosted-npm-ci.mjs
       - name: Restore the content-addressed SQLCipher Apple build
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           # mobile-sqlcipher.mjs keys its own output by pins, build scripts and folder-backup sources;
           # this key hashes the same inputs plus the Xcode in use, so any change still rebuilds from pinned sources.
@@ -90,7 +90,7 @@ jobs:
             .cache/mobile-sqlcipher/*/*/amalgamation/sqlite3.h
             .cache/mobile-sqlcipher/*/*/apple/SQLCipher.swift
           key: mobile-sqlcipher-apple-${{ runner.os }}-${{ runner.arch }}-${{ env.DEVELOPER_DIR }}-${{ hashFiles('scripts/build/mobile-sqlcipher*', 'lib/native/folderBackup/**') }}
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with: { ruby-version: '4.0', bundler-cache: true }
       - name: Validate pinned Fastlane signing options without Apple access
         run: bundle exec ruby scripts/ios/testflight-signing-test.rb
@@ -146,7 +146,7 @@ jobs:
         working-directory: scripts/ios
         run: bundle exec fastlane ios upload
       - name: Hand the exact candidate to the Linux continuation
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ios-upload-${{ inputs.target_sha }}-${{ github.run_attempt }}
           path: .tmp/artifacts/ios-testflight/candidate.json
@@ -182,15 +182,15 @@ jobs:
       FOLIOLE_IOS_CANDIDATE: ${{ github.workspace }}/.tmp/artifacts/ios-testflight-upload/candidate.json
       FOLIOLE_IOS_RECEIPT: ${{ github.workspace }}/.tmp/artifacts/ios-testflight-receipt/Foliole-iOS-${{ inputs.target_version }}-TestFlight.json
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { ref: '${{ inputs.target_sha }}', persist-credentials: false }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 26.13.0 }
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with:
           name: ${{ needs.signed-upload.outputs.candidate_artifact }}
           path: .tmp/artifacts/ios-testflight-upload
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with: { ruby-version: '4.0', bundler-cache: true }
       - name: Submit this exact candidate while preserving older available builds
         working-directory: scripts/ios
@@ -202,7 +202,7 @@ jobs:
           VERSION: ${{ inputs.target_version }}
         run: node --input-type=module -e "import { verifyTestflightReceiptFile } from './scripts/ios/testflight-candidate.mjs'; await verifyTestflightReceiptFile('.tmp/artifacts/ios-testflight-receipt', process.env.VERSION, process.env.FOLIOLE_IOS_EXPECTED_SHA);"
       - name: Preserve the review submission receipt
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: release-ios-${{ inputs.target_sha }}-${{ github.run_attempt }}
           path: .tmp/artifacts/ios-testflight-receipt

@@ -64,13 +64,13 @@ jobs:
       TARGET_SHA: ${{ inputs.target_sha }}
     steps:
       - name: Check out target snapshot
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ inputs.execution_lane == '' && github.ref || inputs.target_sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 26.13.0
           cache: npm
@@ -154,11 +154,11 @@ jobs:
             --directory=artifacts/linux --target-sha="$TARGET_SHA" --version="$TARGET_VERSION"
       - name: Generate Linux artifact attestation
         if: inputs.execution_lane != '' && inputs.attest_artifact
-        uses: actions/attest@v4
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-checksums: artifacts/linux/SHA256SUMS.txt
       - name: Upload formal Linux release assets
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: foliole-linux-release
           path: |
@@ -169,7 +169,7 @@ jobs:
           retention-days: 14
       - name: Upload Linux acceptance evidence
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: linux-acceptance-${{ env.TARGET_SHA }}-${{ github.run_attempt }}
           path: |

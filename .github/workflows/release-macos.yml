@@ -66,13 +66,13 @@ jobs:
       APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ inputs.target_sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 26.13.0
           cache: npm
@@ -161,7 +161,7 @@ jobs:
             --notarized
       - name: Check out verified updater baseline
         if: inputs.updater_baseline_version != ''
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: v${{ inputs.updater_baseline_version }}
           path: .tmp/updater-baseline
@@ -185,13 +185,13 @@ jobs:
             --electron=".tmp/updater-baseline/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron" \
             --updater-module=".tmp/updater-baseline/node_modules/electron-updater"
       - name: Generate artifact attestation
-        uses: actions/attest@v4
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: |
             artifacts/macos/github-arm64/*.dmg
             artifacts/macos/github-arm64/*.zip
       - name: Upload macOS release artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: foliole-macos-release
           path: |

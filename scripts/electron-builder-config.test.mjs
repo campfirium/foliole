@@ -182,7 +182,7 @@ describe('electron-builder release packaging config', () => {
     expect(workflow).toContain('node scripts/windows/verify-artifact-signatures.mjs');
     expect(workflow).toContain('Generate installer checksum');
     expect(workflow).toContain('Set-Content -Path artifacts/windows/SHA256SUMS.txt -Encoding ascii');
-    expect(workflow).toContain('actions/attest@v4');
+    expect(workflow).toContain('actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2');
     expect(workflow).toContain('subject-checksums: artifacts/windows/SHA256SUMS.txt');
     expect(workflow).toContain('name: foliole-windows-release');
     expect(workflow).not.toContain('SmartScreen');

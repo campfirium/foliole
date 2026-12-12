@@ -66,7 +66,7 @@ describe('release macOS workflow contract', () => {
     expect(source).toContain('--electron=".tmp/updater-baseline/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron"');
     expect(source).toContain('--updater-module=".tmp/updater-baseline/node_modules/electron-updater"');
     expect(source).not.toContain('ELECTRON_RUN_AS_NODE');
-    expect(source).toContain('uses: actions/attest@v4');
+    expect(source).toContain('uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2');
     for (const artifact of ['*.dmg', '*.zip', '*.blockmap', 'latest-mac.yml', 'SHA256SUMS.txt']) {
       expect(source).toContain(artifact);
     }

@@ -33,7 +33,7 @@ describe('release Windows workflow contract', () => {
 
   it('preserves signing, install smoke, checksum, validation kit, and attestation', () => {
     for (const command of [
-      'uses: azure/login@v3',
+      'uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0',
       'write-artifact-signing-builder-config.mjs',
       'npm run windows:package',
       'verify-artifact-signatures.mjs --root artifacts/windows/win-unpacked',
@@ -49,7 +49,7 @@ describe('release Windows workflow contract', () => {
       'node scripts/windows/package-windows.mjs --install-existing',
       'node scripts/windows/installed-app-smoke.mjs',
       'node scripts/windows/windows-validation-kit-build.mjs build',
-      'uses: actions/attest@v4'
+      'uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2'
     ]) expect(source).toContain(command);
     expect(source).not.toContain('ELECTRON_RUN_AS_NODE');
     expect(source).toContain('name: foliole-windows-release');

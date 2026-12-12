@@ -121,7 +121,7 @@ describe('T7 release workflow contract', () => {
     expect(reuse.needs).toBe('release_context');
     expect(reuse.if).toBe("github.event_name == 'push' || inputs.stage == 'full'");
     expect(reuse.permissions).toEqual({ actions: 'read', contents: 'read' });
-    expect(reuse.steps.find(step => step.uses === 'actions/checkout@v4').with['fetch-depth']).toBe(0);
+    expect(reuse.steps.find(step => step.uses?.startsWith('actions/checkout@11d5960a326750d5838078e36cf38b85af677262')).with['fetch-depth']).toBe(0);
     const decide = reuse.steps.find(step => step.id === 'decide');
     expect(decide.run).toBe('node scripts/quality/release-quality-reuse.mjs');
     expect(decide.env.TARGET_SHA).toBe('${{ needs.release_context.outputs.target_sha }}');
@@ -202,7 +202,7 @@ describe('T7 release workflow contract', () => {
   });
 
   it('keeps selected asset validation and same-run downloads', () => {
-    const downloads = assembly.jobs.assemble.steps.filter(step => step.uses === 'actions/download-artifact@v5');
+    const downloads = assembly.jobs.assemble.steps.filter(step => step.uses?.startsWith('actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0'));
     for (const platform of ['macos', 'windows', 'linux', 'ios', 'android']) {
       expect(downloads.some(step => step.with.path === `release-assets/${platform}`)).toBe(true);
     }

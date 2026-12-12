@@ -65,13 +65,13 @@ jobs:
       FOLIOLE_WINDOWS_BUILDER_CONFIG: .tmp/electron-builder-artifact-signing.json
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ inputs.target_sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 26.13.0
           cache: npm
@@ -111,7 +111,7 @@ jobs:
       - name: Verify Artifact Signing configuration
         run: node scripts/windows/check-artifact-signing-config.mjs
       - name: Authenticate to Azure with OIDC
-        uses: azure/login@v3
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
@@ -131,7 +131,7 @@ jobs:
           node scripts/desktop-update-packaged-identity.mjs --version="$env:TARGET_VERSION" --asar=artifacts/windows/win-unpacked/resources/app.asar
       - name: Check out verified updater baseline
         if: inputs.updater_baseline_version != ''
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: v${{ inputs.updater_baseline_version }}
           path: .tmp/updater-baseline
@@ -180,12 +180,12 @@ jobs:
           GITHUB_RUN_ID: ${{ github.run_id }}
         run: node scripts/windows/windows-validation-kit-build.mjs build
       - name: Generate artifact attestation
-        uses: actions/attest@v4
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-checksums: artifacts/windows/SHA256SUMS.txt
       - name: Upload installer artifacts
         if: inputs.execution_lane == 'release-t7'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: foliole-windows-release
           path: |
@@ -198,7 +198,7 @@ jobs:
           retention-days: 14
       - name: Upload preview installer
         if: inputs.execution_lane == 'preview'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: foliole-windows-preview-${{ inputs.target_sha }}
           path: |

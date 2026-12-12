@@ -38,7 +38,7 @@ jobs:
       WINDOWS_SHA: ${{ inputs.windows_sha }}
     steps:
       - name: Check out release candidate
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ inputs.target_sha }}
           fetch-depth: 0
@@ -73,23 +73,23 @@ jobs:
           done
       - name: Download same-run macOS artifacts
         if: contains(fromJSON(steps.identity.outputs.release_scope_json), 'macos')
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with: { name: "${{ inputs.macos_artifact_name }}", path: release-assets/macos }
       - name: Download same-run Windows artifacts
         if: contains(fromJSON(steps.identity.outputs.release_scope_json), 'windows')
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with: { name: "${{ inputs.windows_artifact_name }}", path: release-assets/windows }
       - name: Download same-run Linux artifacts
         if: contains(fromJSON(steps.identity.outputs.release_scope_json), 'linux')
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with: { name: "${{ inputs.linux_artifact_name }}", path: release-assets/linux }
       - name: Download same-run verified Android APK and receipt
         if: contains(fromJSON(steps.identity.outputs.release_scope_json), 'android')
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with: { name: "${{ inputs.android_artifact_name }}", path: release-assets/android }
       - name: Download same-run iPhone submission receipt
         if: contains(fromJSON(steps.identity.outputs.release_scope_json), 'ios')
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with: { name: "${{ inputs.ios_artifact_name }}", path: release-assets/ios }
       - name: Verify and stage selected assets
         run: |

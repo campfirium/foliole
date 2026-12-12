@@ -43,7 +43,7 @@ jobs:
       windows_updater_baseline_version: ${{ steps.identity.outputs.windows_updater_baseline_version }}
     steps:
       - name: Check out release tip
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.requested_sha || github.sha }}
           fetch-depth: 0
