@@ -183,7 +183,9 @@ export function useActiveNodeReadingPositionRestore(
     const hasExplicitRestore = explicitRestore.nodeId === activeNodeId && Boolean(explicitRestore.command);
     const localSwitchRestore = hasExplicitRestore && explicitRestore.command?.reason === 'node-navigation';
     const requestSequence = refs.readingPositionRestoreCommandSeqRef.current;
+    // A reader who already scrolled while the lookup was pending keeps their place.
     const canRestore = () => current && (!hasExplicitRestore || localSwitchRestore) &&
+      refs.readingResumeMovedNodeIdRef?.current !== activeNodeId &&
       requestSequence === refs.readingPositionRestoreCommandSeqRef.current;
     void loadReadingResumeFromRuntime(activeNodeId).then(result => {
       if (!current) return;

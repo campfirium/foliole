@@ -3,6 +3,7 @@ import { Decoration, type EditorView, WidgetType } from '@codemirror/view';
 
 import type { MarkdownImageMatch } from '../model/markdownImageMatches';
 
+import { notifyEditorBlockResized } from './codeMirrorReadingAnchor';
 import type { EditorMissingAttachmentResourceHandler } from './EditorAdapter';
 import { enableMarkdownImageCrop } from './liveMarkdownImageCrop';
 import { enableMarkdownImageFocus } from './liveMarkdownImageFocus';
@@ -84,7 +85,10 @@ class MarkdownImageWidget extends WidgetType {
       this.imageMatch,
       this.editorNodeId,
       this.onMissingAttachmentResource,
-      () => view.requestMeasure(),
+      () => {
+        view.requestMeasure();
+        notifyEditorBlockResized(view.dom);
+      },
       () => removeMarkdownImage(view, resolveCurrentImageMatchFromDom(widgetDom, this.imageMatch)),
       this.presentationVersion,
       this.localDocumentPath,

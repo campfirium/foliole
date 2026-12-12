@@ -6,7 +6,7 @@ import { translate } from '../../../shared/localization/translations';
 import type { MarkdownCodeFenceBlock } from '../model/markdownCodeFenceProjection';
 import { dispatchMarkdownMermaidPreviewRequest } from '../model/markdownMermaidPreview';
 
-import { EDITOR_BLOCK_RESIZED_EVENT } from './codeMirrorReadingAnchor';
+import { notifyEditorBlockResized } from './codeMirrorReadingAnchor';
 import { renderMermaidSvg, resolveMermaidThemeSignature } from './liveMarkdownMermaidRenderer';
 
 function hashMermaidSource(source: string) {
@@ -181,7 +181,7 @@ async function renderMermaidDiagramAsync(wrapper: HTMLElement, source: string, c
   rememberMermaidRender(cacheKey, outcome);
   if (outcome.kind === 'svg' && !wrapper.isConnected) return;
   applyMermaidRenderOutcome(wrapper, source, outcome);
-  wrapper.dispatchEvent(new CustomEvent(EDITOR_BLOCK_RESIZED_EVENT, { bubbles: true }));
+  notifyEditorBlockResized(wrapper);
 }
 
 function isMermaidBlock(block: MarkdownCodeFenceBlock): block is MarkdownCodeFenceBlock & { diagramKind: 'mermaid' } {

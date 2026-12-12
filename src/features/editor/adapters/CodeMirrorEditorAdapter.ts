@@ -22,6 +22,7 @@ import type { HighlightRangePreview } from './codeMirrorHighlightRangePreview';
 import { reconfigureCodeMirrorLiveMarkdown } from './codeMirrorLiveMarkdownReconfigure';
 import { getCodeMirrorOutline } from './codeMirrorOutline';
 import { applyParagraphMarkerState } from './codeMirrorParagraphMarkerState';
+import { releaseReadingAnchor } from './codeMirrorReadingAnchor';
 import { setCodeMirrorReadingSelection } from './codeMirrorReadingSelection';
 import { CodeMirrorTextHistoryController } from './codeMirrorTextHistory';
 import {
@@ -119,6 +120,7 @@ export class CodeMirrorEditorAdapter extends CodeMirrorEditorNavigation implemen
     this.bodyOverflow.clear();
     this.externalChangeBuffer.destroy();
     this.remoteImageLocalization.destroy();
+    releaseReadingAnchor(this.view);
     delete this.host.dataset.paragraphMarkerActive;
     this.view.destroy();
   }

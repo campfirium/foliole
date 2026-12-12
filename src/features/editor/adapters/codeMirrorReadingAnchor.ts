@@ -7,6 +7,11 @@ export const EDITOR_BLOCK_RESIZED_EVENT = 'foliole-editor-block-resized';
 
 const USER_INPUT_EVENTS = ['keydown', 'pointerdown', 'touchstart', 'wheel'] as const;
 
+/** Tells a held reading position that something in the editor changed height. */
+export function notifyEditorBlockResized(element: HTMLElement) {
+  if (element.isConnected) element.dispatchEvent(new CustomEvent(EDITOR_BLOCK_RESIZED_EVENT, { bubbles: true }));
+}
+
 const releases = new WeakMap<EditorView, () => void>();
 
 function scrollToReadingLine(view: EditorView, position: number) {
@@ -30,17 +35,21 @@ export function releaseReadingAnchor(view: EditorView) {
 export function holdReadingPosition(view: EditorView, position: number) {
   releaseReadingAnchor(view);
   const text = view.state.doc;
-  const hold = () => {
-    if (view.state.doc !== text) releaseReadingAnchor(view);
+  // Any input counts, not only inside the editor: outer scrolling, toolbars and menus move the view too.
+  const page = view.dom.ownerDocument;
+  // A block can report its size while CodeMirror is still drawing it, so realign right after, before the paint.
+  const hold = () => queueMicrotask(() => {
+    if (releases.get(view) !== release) return;
+    if (view.state.doc !== text || !view.dom.isConnected) release();
     else scrollToReadingLine(view, position);
-  };
+  });
   const release = () => {
     releases.delete(view);
     view.dom.removeEventListener(EDITOR_BLOCK_RESIZED_EVENT, hold);
-    USER_INPUT_EVENTS.forEach((type) => view.dom.removeEventListener(type, release, true));
+    USER_INPUT_EVENTS.forEach((type) => page.removeEventListener(type, release, true));
   };
   releases.set(view, release);
   view.dom.addEventListener(EDITOR_BLOCK_RESIZED_EVENT, hold);
-  USER_INPUT_EVENTS.forEach((type) => view.dom.addEventListener(type, release, { capture: true, passive: true }));
+  USER_INPUT_EVENTS.forEach((type) => page.addEventListener(type, release, { capture: true, passive: true }));
   scrollToReadingLine(view, position);
 }

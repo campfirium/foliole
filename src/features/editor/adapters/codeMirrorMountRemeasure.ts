@@ -1,5 +1,7 @@
 import type { EditorView } from '@codemirror/view';
 
+import { notifyEditorBlockResized } from './codeMirrorReadingAnchor';
+
 type MeasuredViewState = { mustMeasureContent: boolean | 'refresh' };
 
 function viewStateOf(view: EditorView) {
@@ -33,6 +35,8 @@ export function remeasureCodeMirrorAfterMountRefresh(view: EditorView) {
   };
   view.requestMeasure(request);
   void document.fonts?.ready.then(() => {
-    if (view.dom.isConnected) view.requestMeasure(request);
+    if (!view.dom.isConnected) return;
+    view.requestMeasure(request);
+    notifyEditorBlockResized(view.dom);
   });
 }

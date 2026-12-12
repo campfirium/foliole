@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { useWorkspaceStore, type NodeViewState } from '../../store/workspaceStore';
@@ -175,6 +175,20 @@ it('resumes a newly opened article at the shared position even without a local v
   view.rerender({ views: { 'node-1': { scrollTop: 200, selection: null } } });
   expect(runtimeRepository.loadReadingResumeFromRuntime).toHaveBeenCalledTimes(1);
   expect(runtime.bumpReadingPositionRequest).toHaveBeenCalledTimes(1);
+});
+
+it('leaves a reader who scrolled during the shared lookup where they are', async () => {
+  runtimeRepository.hasWorkspaceRuntimeRepository.mockReturnValue(true);
+  const result = { nodeId: 'node-1', offset: 12_000 };
+  let resolve!: (value: typeof result) => void;
+  runtimeRepository.loadReadingResumeFromRuntime.mockReturnValue(new Promise(done => { resolve = done; }));
+  const runtime = { ...createRuntime(), readingResumeMovedNodeIdRef: { current: null as string | null } };
+  renderHook(() => useActiveNodeReadingPositionRestore(runtime as never, 'node-1', {}, true));
+
+  runtime.readingResumeMovedNodeIdRef.current = 'node-1';
+  await act(async () => resolve(result));
+
+  expect(runtime.bumpReadingPositionRequest).not.toHaveBeenCalled();
 });
 
 it('restores the locally saved position in the same step as a plain document switch', () => {
