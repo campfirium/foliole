@@ -58,8 +58,16 @@ it('keeps every dev stage leaf identical to the gated chain without a baseline g
     expect(dev.jobs[stage].needs[0]).toBe('context');
     expect(predecessor(stage).length).toBeLessThanOrEqual(1);
     expect(dev.jobs[stage].uses).toBe(gated.jobs[stage].uses);
-    expect(dev.jobs[stage].with).toEqual(gated.jobs[stage].with);
-    expect(dev.jobs[stage].if).toBe(gated.jobs[stage].if.replace(GATE, ''));
+    if (stage === 't5-desktop-static') {
+      const { common_source, ...context } = gated.jobs[stage].with;
+      expect(common_source).toContain("inputs.execution_lane == 'release-t7'");
+      expect(dev.jobs[stage].with).toEqual(context);
+      expect(dev.jobs[stage].if).toBe(
+        "${{ !cancelled() && needs.context.result == 'success' && contains(fromJSON(needs.context.outputs.stages), 't5-desktop-static') }}");
+    } else {
+      expect(dev.jobs[stage].with).toEqual(gated.jobs[stage].with);
+      expect(dev.jobs[stage].if).toBe(gated.jobs[stage].if.replace(GATE, ''));
+    }
     expect(dev.jobs[stage].if).toContain('!cancelled()');
     expect(dev.jobs[stage].if).not.toContain('needs.baseline');
   }

@@ -70,7 +70,14 @@ describe('T4 desktop canonical bucket topology', () => {
       ['desktop-dependency-hardening', t5.jobs['t5-dependency-hardening']],
       ['desktop-build', full.jobs['t6-desktop-build']]
     ];
-    for (const [coreName, fullJob] of pairs) expectSameCall(core.jobs[coreName], fullJob);
+    for (const [coreName, fullJob] of pairs) {
+      if (coreName !== 'desktop-static') expectSameCall(core.jobs[coreName], fullJob);
+      else {
+        const { common_source, ...context } = fullJob.with;
+        expect(common_source).toContain('needs.t5-static.outputs.source');
+        expectSameCall(core.jobs[coreName], { ...fullJob, with: context });
+      }
+    }
     expect(new Set(pairs.map(([, job]) => job.uses)).size).toBe(pairs.length);
   });
 

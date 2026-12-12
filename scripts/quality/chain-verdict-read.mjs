@@ -2,7 +2,18 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { CHAIN_STAGES, fullChainStages, stagesVerdict, validateChainReuse } from './chain-verdict.mjs';
+import { isDeepStrictEqual } from 'node:util';
+import { CHAIN_STAGES, desktopStaticReference, fullChainStages, RELEASE_LANE, stagesVerdict, validateChainReuse } from './chain-verdict.mjs';
+
+function validDesktopReference(receipt) {
+  if (receipt.desktop_static === undefined) return true; // Historical independent runs.
+  const attempt = receipt.desktop_static?.run_attempt;
+  return receipt.kind === 'full' && receipt.lane === RELEASE_LANE && !receipt.reused
+    && Number.isSafeInteger(attempt) && attempt > 0 && attempt <= receipt.run_attempt
+    && ['t5-static', 't5-desktop-static'].every(stage =>
+      receipt.stages[stage] === 'success' && receipt.stage_shas?.[stage] === receipt.target_sha)
+    && isDeepStrictEqual(receipt.desktop_static, desktopStaticReference(receipt.run_id, attempt, receipt.target_sha));
+}
 
 export function consumeChainVerdict({ run, artifact, receipt, targetSha }) {
   const incomplete = { verdict: 'incomplete' };
@@ -18,6 +29,7 @@ export function consumeChainVerdict({ run, artifact, receipt, targetSha }) {
   const stages = Object.keys(receipt.stages ?? {});
   if (!stages.length || stages.some(stage => !CHAIN_STAGES.includes(stage))) return incomplete;
   if (receipt.kind === 'full' && fullChainStages(receipt.lane).some(stage => !stages.includes(stage))) return incomplete;
+  if (!validDesktopReference(receipt)) return incomplete;
   let reusedShas = {};
   if (receipt.reused !== undefined) {
     if (receipt.kind !== 'full') return incomplete;

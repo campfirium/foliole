@@ -3,6 +3,9 @@ name: Hosted Desktop Static Quality
 on:
   workflow_call:
     inputs:
+      common_source:
+        type: string
+        default: ''
       target_sha:
         required: true
         type: string
@@ -13,6 +16,9 @@ on:
         required: true
         type: string
     outputs:
+      covered_by:
+        description: Common static execution covering the shared desktop checks
+        value: ${{ jobs.desktop-static.outputs.covered_by }}
       accepted_sha:
         description: Exact commit accepted by desktop static quality
         value: ${{ jobs.desktop-static-admission.outputs.accepted_sha }}
@@ -25,6 +31,8 @@ jobs:
     name: Ubuntu desktop static
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      covered_by: ${{ steps.unique.outputs.covered_by }}
     concurrency:
       group: quality-${{ inputs.execution_lane }}-${{ inputs.trigger_ref }}-desktop-static-${{ github.run_id }}
       cancel-in-progress: false
@@ -45,18 +53,35 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - name: Activate pinned npm
+        if: ${{ inputs.common_source == '' }}
         run: node scripts/quality/pinned-npm.mjs activate
       - name: Install Linux DNS-SD build headers
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && inputs.common_source == ''
         run: sudo apt-get update && sudo apt-get install -y libavahi-client-dev
       - name: Install dependencies
+        if: ${{ inputs.common_source == '' }}
         run: node scripts/quality/hosted-npm-ci.mjs
       - name: Install Electron runtime
+        if: ${{ inputs.common_source == '' }}
         run: node node_modules/electron/install.js
       - name: Verify checked-out target SHA
         run: >-
           node -e "const { execFileSync } = require('node:child_process'); const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); if (head !== process.env.TARGET_SHA) throw new Error('Checked out SHA does not match TARGET_SHA')"
+      - name: Check skipped tests against the common static candidate
+        id: unique
+        if: ${{ inputs.common_source != '' }}
+        env:
+          COMMON_SOURCE: ${{ inputs.common_source }}
+        run: |
+          set -euo pipefail
+          [[ "$COMMON_SOURCE" =~ ^${GITHUB_RUN_ID}:([1-9][0-9]*):${TARGET_SHA}$ ]] || exit 1
+          (( BASH_REMATCH[1] <= GITHUB_RUN_ATTEMPT )) || exit 1
+          mkdir -p .tmp/logs/quality-gate
+          echo "Common static source: $COMMON_SOURCE" | tee .tmp/logs/quality-gate/desktop-source.log
+          node scripts/quality/quality-skip-lint.mjs 2>&1 | tee .tmp/logs/quality-gate/quality-skip-lint.log
+          echo "covered_by=$COMMON_SOURCE" >> "$GITHUB_OUTPUT"
       - name: Run canonical desktop static quality
+        if: ${{ inputs.common_source == '' }}
         run: bash scripts/quality/quality-gate-target.sh desktop-static
       - name: Upload desktop static logs
         if: ${{ always() }}

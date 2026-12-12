@@ -73,7 +73,41 @@ function parseReuse(text) {
   return text ? JSON.parse(text) : null;
 }
 
-export function createChainVerdict({ selection, targetSha, needs, runId, runAttempt, lane, reuse = null }) {
+const COMMON_CHECKS = [
+  'check:native-contracts', 'layer-dependency-boundary', 'check:settings-classification',
+  'check:reading-typography', 'copy:guard', 'native-dialog:guard', 'repository-root-boundary',
+  'lint:full', 'typecheck:desktop'
+];
+
+export function desktopStaticReference(runId, attempt, targetSha) {
+  return {
+    stage: 't5-static', run_id: String(runId), run_attempt: attempt, accepted_sha: targetSha,
+    checks: [...COMMON_CHECKS], local_checks: ['quality-skip-lint']
+  };
+}
+
+// A rerun of only the downstream jobs can depend on an earlier successful attempt.
+function desktopEvidence({ selection, lane, needs, runId, runAttempt, targetSha, requireSource }) {
+  const desktop = needs['t5-desktop-static'];
+  const common = needs['t5-static'];
+  const source = desktop?.outputs?.covered_by;
+  const full = lane === RELEASE_LANE && selection === 'all';
+  if (desktop?.result !== 'success') return { needs };
+  const mustLink = full && (requireSource || common?.outputs?.source);
+  if (!source && !mustLink) return { needs };
+  const attempt = Number(String(source).split(':')[1]);
+  if (full && common?.result === 'success' && common.outputs?.accepted_sha === targetSha
+    && desktop.outputs?.accepted_sha === targetSha && source === common.outputs.source
+    && Number.isSafeInteger(attempt) && attempt > 0 && attempt <= Number(runAttempt)
+    && source === `${runId}:${attempt}:${targetSha}`) {
+    return { needs, reference: desktopStaticReference(runId, attempt, targetSha) };
+  }
+  return { needs: { ...needs, 't5-desktop-static': { result: 'failure', outputs: {} } } };
+}
+
+export function createChainVerdict(options) {
+  const { selection, targetSha, runId, runAttempt, lane, reuse = null } = options;
+  const { needs, reference } = desktopEvidence(options);
   if (!FULL_SHA.test(targetSha)) throw new Error('Chain target must be an exact SHA');
   const rerun = requestedStages(selection, lane);
   let requested = rerun;
@@ -94,6 +128,7 @@ export function createChainVerdict({ selection, targetSha, needs, runId, runAtte
     stages: Object.fromEntries(requested.map(stage => [stage, merged[stage]?.result ?? 'skipped'])),
     stage_shas: Object.fromEntries(requested.map(stage => [stage, merged[stage]?.outputs?.accepted_sha ?? ''])),
     ...(reuse ? { reused: reuse } : {}),
+    ...(reference ? { desktop_static: reference } : {}),
     verdict
   };
   if (receipt.kind === 'full' && verdict === 'passed') receipt.accepted_sha = targetSha;
@@ -115,16 +150,17 @@ export function runChainCommand(command, env = process.env) {
     appendFileSync(env.GITHUB_OUTPUT, `stages=${JSON.stringify(stages)}\n`);
     return;
   }
+  const options = { selection: command === 'baseline' ? 'all' : selection, targetSha: env.TARGET_SHA, needs,
+    runId: env.GITHUB_RUN_ID, runAttempt: env.GITHUB_RUN_ATTEMPT, lane, reuse, requireSource: true };
   if (command === 'baseline') {
     const baseline = BASELINE_STAGES.filter(stage => fullChainStages(lane).includes(stage));
-    if (stagesVerdict(baseline, needs, env.TARGET_SHA) !== 'passed') {
+    if (stagesVerdict(baseline, desktopEvidence(options).needs, env.TARGET_SHA) !== 'passed') {
       throw new Error('Baseline did not accept the target SHA');
     }
     return;
   }
   if (command !== 'write') throw new Error('Unknown chain command');
-  const receipt = createChainVerdict({ selection, targetSha: env.TARGET_SHA, needs,
-    runId: env.GITHUB_RUN_ID, runAttempt: env.GITHUB_RUN_ATTEMPT, lane, reuse });
+  const receipt = createChainVerdict(options);
   writeFileSync('chain-verdict.json', `${JSON.stringify(receipt, null, 2)}\n`);
   appendFileSync(env.GITHUB_OUTPUT, `verdict=${receipt.verdict}\n`);
   if (receipt.accepted_sha) appendFileSync(env.GITHUB_OUTPUT, `accepted_sha=${receipt.accepted_sha}\n`);
