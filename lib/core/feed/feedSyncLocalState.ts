@@ -1,5 +1,5 @@
 import type { DatabaseMigrationTarget } from '../database/migrationTypes.js';
-import { NEXT_SYNC_STATE_SEQ_SQL } from '../database/syncStateSequenceSchemaStatements.js';
+import { NEXT_SYNC_STATE_SEQ_SQL, SYNC_STATE_SEQ_BASE_SQL } from '../database/syncStateSequenceSchemaStatements.js';
 import type { DbPort } from '../sync/dbPort.js';
 
 import {
@@ -87,9 +87,32 @@ export async function recordFeedItemStateChangesPort(db: DbPort, ids: readonly s
     const states = new Map((await db.query<CurrentState & { object_id: string; [column: string]: unknown }>(
       `SELECT object_id, content_hash, deleted_at, updated_at FROM main.sync_object_state
         WHERE object_type = ? AND object_id IN (${marks})`, [type, ...chunk])).map((row) => [row.object_id, row]));
+    const writes: [string, string, string, string | null][] = [];
     for (const id of chunk) {
       const write = planFeedSyncChange(type, id, rows.get(id), states.get(id), now);
-      if (write) await db.run(UPSERT_STATE_SQL, write);
+      if (write) writes.push([id, write[2], write[4], write[5]]);
     }
+    await upsertFeedSyncStatesPort(db, type, writes);
+  }
+}
+
+/** Rows per set-based write; the rows travel as one JSON parameter, so the bound-parameter limit does not apply. */
+export const FEED_SYNC_WRITE_CHUNK = 2000;
+
+/**
+ * Writes many sync records with one statement per chunk. Each row takes the high-water mark plus its position, so
+ * `state_seq` stays strictly increasing (the sequence trigger raises the mark as rows land, which at worst leaves gaps).
+ */
+export async function upsertFeedSyncStatesPort(db: DbPort, type: FeedSyncObjectType,
+  writes: readonly (readonly [id: string, hash: string, updatedAt: string, deletedAt: string | null])[]) {
+  for (let start = 0; start < writes.length; start += FEED_SYNC_WRITE_CHUNK) {
+    const chunk = writes.slice(start, start + FEED_SYNC_WRITE_CHUNK);
+    await db.run(`INSERT INTO main.sync_object_state
+      (object_type, object_id, state_seq, current_version_id, content_hash, last_modified_by_host_name, updated_at, deleted_at, sync_dirty)
+      SELECT ?, j.value ->> 0, ${SYNC_STATE_SEQ_BASE_SQL} + j.key + 1, NULL, j.value ->> 1, ?, j.value ->> 2, j.value ->> 3, 1
+      FROM json_each(?) j WHERE true ORDER BY j.key
+      ON CONFLICT(object_type, object_id) DO UPDATE SET state_seq = excluded.state_seq, content_hash = excluded.content_hash,
+        last_modified_by_host_name = excluded.last_modified_by_host_name, updated_at = excluded.updated_at,
+        deleted_at = excluded.deleted_at, sync_dirty = 1`, [type, FEED_LOCAL_WRITER, JSON.stringify(chunk)]);
   }
 }

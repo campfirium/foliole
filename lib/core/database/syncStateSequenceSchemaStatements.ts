@@ -1,6 +1,9 @@
 export const NEXT_SYNC_STATE_SEQ_SQL =
   '(SELECT high_water + 1 FROM sync_state_sequence WHERE singleton_id = 1)';
 
+/** The current high-water mark; set-based writes add each row's position to it. */
+export const SYNC_STATE_SEQ_BASE_SQL = '(SELECT high_water FROM sync_state_sequence WHERE singleton_id = 1)';
+
 export const SYNC_STATE_SEQUENCE_SCHEMA_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS sync_state_sequence (
     singleton_id INTEGER PRIMARY KEY CHECK (singleton_id = 1),

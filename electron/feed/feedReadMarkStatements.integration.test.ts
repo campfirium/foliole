@@ -56,7 +56,7 @@ function counting(port: DbPort, counter: { statements: number }): DbPort {
   };
 }
 
-it('marks many posts read through DbPort in a few statements per post, with the same records as the desktop write', async () => {
+it('marks many posts read through DbPort in a fixed number of statements, with the same records as the desktop write', async () => {
   const count = 60;
   sqlite = await openSeeded('phone', count);
   twin = await openSeeded('desktop', count);
@@ -80,8 +80,12 @@ it('marks many posts read through DbPort in a few statements per post, with the 
   });
   expect(dump(sqlite)).toEqual(dump(twin));
   expect(dump(sqlite).records).toHaveLength(count);
-  // One bridge call per statement on phones: each changed post writes its mark and its sync record, the rest is read in chunks.
-  expect(counter.statements).toBeLessThanOrEqual(count * 2 + 8);
+  // One bridge call per statement on phones: marks and sync records are written set-based, so the count does not grow with the posts.
+  expect(counter.statements).toBeLessThanOrEqual(12);
+  const sequences = (sqlite.prepare(`SELECT state_seq FROM sync_object_state WHERE object_type = 'feed_item_state' ORDER BY state_seq`)
+    .all() as { state_seq: number }[]).map((row) => row.state_seq);
+  expect(new Set(sequences).size).toBe(count);
+  expect((sqlite.prepare('SELECT high_water FROM sync_state_sequence').get() as { high_water: number }).high_water).toBe(Math.max(...sequences));
   // Marking the same posts again changes nothing and reads them in chunks only.
   const again = { statements: 0 };
   expect(await setFeedItemsReadPort(counting(createBetterSqliteDbPort(sqlite), again), { itemIds: ids, now: NOW, value: true })).toEqual([]);

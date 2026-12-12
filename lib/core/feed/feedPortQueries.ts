@@ -6,14 +6,13 @@ import {
   FEED_ITEM_JOINS,
   FEED_UNREAD_COUNTS_SQL,
   feedItemListSql,
-  FEED_ITEM_READ_WRITE_SQL,
   type FeedItemListQuery,
   type FeedItemRow,
   toFeedItem,
   toFeedItemSummary
 } from './feedItemQueries.js';
 import type { FeedItem, FeedItemSummary } from './feedStore.js';
-import { FEED_SYNC_BULK_CHUNK, recordFeedItemStateChangesPort } from './feedSyncLocalState.js';
+import { FEED_SYNC_BULK_CHUNK, FEED_SYNC_WRITE_CHUNK, recordFeedItemStateChangesPort } from './feedSyncLocalState.js';
 
 /**
  * Feed reads and writes for hosts that reach SQLite through a DbPort (the phones).
@@ -93,9 +92,14 @@ export async function setFeedItemsReadPort(db: DbPort, input: {
         .map((row) => [row.id, Number(row.value)]));
       for (const itemId of chunk) {
         if (!current.has(itemId) || current.get(itemId) === value) continue;
-        await tx.run(FEED_ITEM_READ_WRITE_SQL.upsert, [itemId, value, now]);
         changed.push(itemId);
       }
+    }
+    for (let start = 0; start < changed.length; start += FEED_SYNC_WRITE_CHUNK) {
+      await tx.run(`INSERT INTO feed.feed_item_state (item_id, is_read, read_changed_at)
+        SELECT value, ?, ? FROM json_each(?) WHERE true
+        ON CONFLICT(item_id) DO UPDATE SET is_read = excluded.is_read, read_changed_at = excluded.read_changed_at`,
+      [value, now, JSON.stringify(changed.slice(start, start + FEED_SYNC_WRITE_CHUNK))]);
     }
     await recordFeedItemStateChangesPort(tx, changed, now);
     return changed;
