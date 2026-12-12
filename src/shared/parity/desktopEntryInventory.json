@@ -70,6 +70,7 @@
   {"id": "setting:desktop.feed.display.unreadIndicator", "mobile": "desktopOnly", "reason": "T962-18 桌面左侧栏的 Feed 未读提示样式；手机没有对应的左侧栏"},
   {"id": "setting:desktop.feed.fetch.allowLocal", "mobile": "desktopOnly", "reason": "T962-3-5 允许局域网地址是抓取端的全局抓取设置，只有抓取订阅的桌面需要；手机不抓取"},
   {"id": "setting:desktop.feed.fetch.onLaunch", "mobile": "desktopOnly", "reason": "T962 Feed 订阅管理属抓取端设置，抓取与订阅管理留在桌面；手机只读跟随同步来的订阅与文章"},
+  {"id": "setting:desktop.feed.fetch.retention", "mobile": "desktopOnly", "reason": "T980-1 保留期是抓取端的设置，只有抓取订阅的桌面缩短已读文章；缩短结果同步到手机，手机不抓取、没有可设的项"},
   {"id": "setting:desktop.feed.enabled.title", "mobile": "entry", "mobileEntry": "设置 → 导航与 Feed → 启用 Feed"},
   {"id": "setting:desktop.feed.manage.inSettingsTitle", "mobile": "desktopOnly", "reason": "T962-9 Feed 订阅管理页属抓取端桌面功能：订阅、抓取与管理留在桌面；手机只读跟随同步来的订阅与文章"},
   {"id": "setting:src/app/components/feed/FeedRemoteSourceRow.tsx#SettingsRow", "mobile": "desktopOnly", "reason": "T962-9 Feed 订阅管理页属抓取端桌面功能：订阅、抓取与管理留在桌面；手机只读跟随同步来的订阅与文章"},
