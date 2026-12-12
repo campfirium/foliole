@@ -30,7 +30,7 @@ function candidateEvents(config, row, statuses, renderTemplate) {
     const eventId = `${row.id}:${signal}`;
     const data = { source: 'foliole/google-play-review', eventId, signal, repository: config.repository,
       deploymentId: row.id, version: candidate.version, versionCode: candidate.versionCode,
-      track: candidate.track, lifecycle: review, workspace: config.workspace,
+      track: candidate.track, lane: row.payload.lane, lifecycle: review, workspace: config.workspace,
       sourceSha: row.payload.sourceSha, runId: row.payload.runId,
       url: `https://github.com/${config.repository}/actions/runs/${row.payload.runId}` };
     return { ...data, dedupeKey: config.dedupeKeyPattern.replace('{eventId}', eventId),
