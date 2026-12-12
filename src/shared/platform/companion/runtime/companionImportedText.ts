@@ -7,6 +7,7 @@ import type { WorkspaceNodeSnapshot } from '../../../../../lib/core/database/wor
 import type { PreparedImportRecord } from '../../../../../lib/core/import/contract';
 import type { PreparedBookNode } from '../../../../../lib/core/import/epub/epubPreparedBook';
 import { createEpubGeneratedNodeId } from '../../../../../lib/core/import/epubGeneratedNodeIdentity';
+import { planImportBodyParts } from '../../../../../lib/core/import/importBodyPartPlan';
 import { importedTitleCandidate } from '../../../../../lib/core/import/importedTitleCandidate';
 import { resolveNodeOpeningText } from '../../../../../lib/core/nodes/nodeOpeningPreview';
 import { saveLocalCurrentParentOrderWithDbPort } from '../../../../../lib/core/sync/currentParentOrderStore';
@@ -30,12 +31,11 @@ export async function persistCompanionImportedTextWithDb(db: DbPort, prepared: P
     importSourceFingerprint: prepared.sourceFingerprint, importContentFingerprint: prepared.contentFingerprint,
     resourceReferences
   };
-  assertNodeTextForSave(node);
   const hostName = await iosCompanionHostName(db);
-  const { nodes, childIdsByParent } = buildImportedBookNodes(node, prepared, chapters);
+  const { nodes, childIdsByParent, wholeOpenings } = buildImportedBookNodes(node, prepared, chapters);
   const versions = await Promise.all(nodes.map(child => toWorkspaceNativeNodeVersion(child, hostName)));
   await commitCompanionNodeHistoryWithDb(db, versions, 'Import file', 'local_mutation', nodes.map(child => child.id));
-  if (chapters.length) await saveImportedBookOpenings(db, nodes);
+  if (chapters.length) await saveImportedBookOpenings(db, nodes, wholeOpenings);
   for (const [parentId, childIds] of childIdsByParent) {
     await saveLocalCurrentParentOrderWithDbPort(db, { parentId, childIds, hostName, now: prepared.importedAt });
   }
@@ -49,7 +49,7 @@ export async function persistCompanionImportedTextWithDb(db: DbPort, prepared: P
   if (!payload) throw new Error('Import source was not saved.');
   await markIosCompanionMutation({ db, objectType: 'import_source', objectId: prepared.sourceFingerprint,
     contentHash: await iosCompanionContentHash(JSON.parse(payload)), hostName, updatedAt: prepared.importedAt });
-  return { ...node, currentVersionId: versions[0]!.version_id };
+  return { ...nodes[0]!, currentVersionId: versions[0]!.version_id };
 }
 
 async function resolveTitle(db: DbPort, desired: string) {
@@ -63,8 +63,30 @@ async function resolveTitle(db: DbPort, desired: string) {
 
 function buildImportedBookNodes(node: WorkspaceNodeSnapshot, prepared: PreparedImportRecord,
   chapters: (PreparedBookNode & { resourceReferences: NodeResourceReference[] })[]) {
-  const nodes = [node];
+  const nodes: WorkspaceNodeSnapshot[] = [];
+  const wholeOpenings = new Map<string, string | null>();
   const childIdsByParent = new Map<string, string[]>();
+  const addChild = (parentId: string, id: string) => childIdsByParent.set(parentId, [...(childIdsByParent.get(parentId) ?? []), id]);
+  // A body over the single-topic budget keeps an empty parent and numbered sub-topics, exactly like the computers' import.
+  // The parts come before the topic's own chapters, which are added after it.
+  const place = (snapshot: WorkspaceNodeSnapshot) => {
+    const parts = planImportBodyParts(snapshot);
+    // The emptied parent keeps the opening of the whole text, as the computers' book import does.
+    const placed = parts.length ? { ...snapshot, content: '' } : snapshot;
+    if (parts.length) wholeOpenings.set(placed.id, snapshot.openingText ?? null);
+    assertNodeTextForSave(placed);
+    nodes.push(placed);
+    for (const part of parts) {
+      const partNode: WorkspaceNodeSnapshot = { ...placed, id: part.id, parentNodeId: placed.id, title: part.title,
+        content: part.content, openingText: resolveNodeOpeningText(part.content, part.title),
+        hideTitleHeading: false, isTitleManual: true };
+      delete partNode.importSourceFingerprint; delete partNode.importContentFingerprint;
+      assertNodeTextForSave(partNode);
+      nodes.push(partNode);
+      addChild(placed.id, part.id);
+    }
+  };
+  place(node);
   const ids = new Map<string, string>();
   for (const chapter of chapters) {
     const id = createEpubGeneratedNodeId(hashTextBody(`${prepared.sourceFingerprint}\u001f${chapter.key}`));
@@ -75,19 +97,16 @@ function buildImportedBookNodes(node: WorkspaceNodeSnapshot, prepared: PreparedI
       openingText: resolveNodeOpeningText(chapter.content, chapter.title),
       parentNodeId: parentId };
     delete child.importSourceFingerprint; delete child.importContentFingerprint;
-    assertNodeTextForSave(child);
-    nodes.push(child);
-    const childIds = childIdsByParent.get(parentId) ?? [];
-    childIds.push(id);
-    childIdsByParent.set(parentId, childIds);
+    place(child);
+    addChild(parentId, id);
   }
-  return { nodes, childIdsByParent };
+  return { nodes, childIdsByParent, wholeOpenings };
 }
 
-async function saveImportedBookOpenings(db: DbPort, nodes: WorkspaceNodeSnapshot[]) {
+async function saveImportedBookOpenings(db: DbPort, nodes: WorkspaceNodeSnapshot[], wholeOpenings: Map<string, string | null>) {
   const openings = resolveBackfilledNodeOpeningTextById({ pdfOpeningRows: [],
     nodeOrderRows: nodes.map(node => ({ node_id: node.id })),
     nodeRows: nodes.map((node, index) => ({ content: node.content, id: node.id, kind: node.kind,
       parent_id: index ? node.parentNodeId : null, title: node.title })) });
-  for (const [id, opening] of openings) await db.run('UPDATE nodes SET opening_text = ? WHERE id = ?', [opening, id]);
+  for (const [id, opening] of openings) await db.run('UPDATE nodes SET opening_text = ? WHERE id = ?', [wholeOpenings.has(id) ? wholeOpenings.get(id) : opening, id]);
 }
