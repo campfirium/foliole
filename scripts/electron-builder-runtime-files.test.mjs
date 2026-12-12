@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import process from 'node:process';
@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
+
+import { copyCliScripts } from './macos/prepare-foliole-cli.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const builderConfigPath = resolve(__dirname, '../electron/builder.json');
@@ -76,10 +78,27 @@ describe('electron-builder runtime file coverage', () => {
 
     expect(config.files).toContain('dist/scripts/agent-control/foliole-agent-routes.mjs');
     expect(config.files).toContain('dist/scripts/agent-control/foliole-agent-runtime-paths.mjs');
-    expect(config.extraResources).toContainEqual({
-      from: 'scripts/agent-control',
-      to: 'scripts/agent-control'
-    });
+    const resource = config.extraResources.find(item => item.to === 'scripts/agent-control');
+    const source = resolve(resource.from);
+    const matches = new FileMatcher(source, resource.to, value => value, resource.filter ?? ['**/*']).createFilter();
+    const selected = (await readdir(source)).filter(file => matches(resolve(source, file), { isDirectory: () => false }));
+    await mkdir(resolve('.tmp/artifacts'), { recursive: true });
+    const resources = await mkdtemp(resolve('.tmp/artifacts/cli-package-'));
+    try {
+      await copyCliScripts(resources);
+      const cli = resolve(resources, resource.to);
+      const copied = await readdir(cli);
+      expect(copied.sort()).toEqual(selected.sort());
+      expect(copied.filter(file => /\.test\.|-online-smoke/u.test(file))).toEqual([]);
+      expect(copied).toContain('foliole-agent-entry.cjs');
+      const help = spawnSync(process.execPath, ['foliole-agent.mjs', '--help'], {
+        cwd: cli, encoding: 'utf8', env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }
+      });
+      expect(help.status, help.stderr).toBe(0);
+      expect(help.stdout).toContain('foliole');
+    } finally {
+      await rm(resources, { recursive: true, force: true });
+    }
     expect(config.extraFiles).toContainEqual({ from: 'build/cli', to: 'bin' });
   });
 });

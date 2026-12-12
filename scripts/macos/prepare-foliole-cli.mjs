@@ -121,6 +121,16 @@ export function codesignArgs(identity, entitlements, target, mode) {
   ];
 }
 
+export async function copyCliScripts(resources) {
+  const builder = JSON.parse(await readFile(path.join(ROOT, 'electron/builder.json'), 'utf8'));
+  const scripts = builder.extraResources.find(resource => resource.to === 'scripts/agent-control');
+  const destination = path.join(resources, scripts.to);
+  await mkdir(destination, { recursive: true });
+  for (const file of scripts.filter) {
+    await copyFile(path.join(ROOT, scripts.from, file), path.join(destination, file));
+  }
+}
+
 async function assembleAndSign(runtimePath, launcherPath, options) {
   await cp(launcherPath, APP_OUTPUT, { recursive: true });
   if (options.mode === 'source') {
@@ -137,9 +147,7 @@ async function assembleAndSign(runtimePath, launcherPath, options) {
   }
   const resources = path.join(APP_OUTPUT, 'Contents/Resources');
   await mkdir(resources, { recursive: true });
-  await cp(path.join(ROOT, 'scripts/agent-control'), path.join(resources, 'scripts/agent-control'), {
-    recursive: true
-  });
+  await copyCliScripts(resources);
   const packageMetadata = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8'));
   if (options.productVersion) packageMetadata.version = options.productVersion;
   await writeFile(path.join(resources, 'package.json'), `${JSON.stringify(packageMetadata, null, 2)}\n`);

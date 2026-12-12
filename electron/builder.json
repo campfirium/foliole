@@ -34,7 +34,18 @@
     },
     {
       "from": "scripts/agent-control",
-      "to": "scripts/agent-control"
+      "to": "scripts/agent-control",
+      "filter": [
+        "foliole-agent-arguments.mjs",
+        "foliole-agent-entry.cjs",
+        "foliole-agent-help.mjs",
+        "foliole-agent-open-help.mjs",
+        "foliole-agent-open.mjs",
+        "foliole-agent-routes.mjs",
+        "foliole-agent-runtime-paths.mjs",
+        "foliole-agent-version.mjs",
+        "foliole-agent.mjs"
+      ]
     }
   ],
   "extraFiles": [
