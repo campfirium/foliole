@@ -29,7 +29,7 @@ import {
   saveCurrentLibraryHome,
   saveDefaultLibraryHome
 } from './libraryPathBootstrap.js';
-import { migrateLegacyDefaultInbox } from './libraryPathLegacyInboxMigration.js';
+import { prepareLibraryDirectories } from './libraryPathLayout.js';
 import { migrateLibraryPathChange, runLibraryHomeMigration } from './libraryPathMigration.js';
 import {
   allowLibraryHomeDatabaseRestore,
@@ -132,12 +132,7 @@ export function loadLibraryPathSettingsSync(): NativeLibraryPaths {
 }
 
 export function ensureLibraryPathLayout(paths = loadLibraryPathSettingsSync()) {
-  fs.mkdirSync(paths.data_dir, { recursive: true });
-  fs.mkdirSync(paths.assets_dir, { recursive: true });
-  fs.mkdirSync(resolveDefaultImportRoot(paths.library_home), { recursive: true });
-  fs.mkdirSync(paths.inbox, { recursive: true });
-  migrateLegacyDefaultInbox(paths);
-  fs.mkdirSync(paths.mirror, { recursive: true });
+  prepareLibraryDirectories(paths);
 }
 
 export async function openImportRoot() {

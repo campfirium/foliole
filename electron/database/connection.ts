@@ -6,8 +6,8 @@ import { ensureFeedSidecar, FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/f
 import { FramedSyncPayloadBudget } from '../../lib/core/sync/framedSyncPayloadBudget.js';
 import { clearAttachmentLibraryPathSnapshot } from '../attachments/attachmentLibraryPathSnapshot.js';
 import { resolveBootstrapLibraryPaths } from '../ipc/libraryPathBootstrap.js';
+import { prepareLibraryDirectories } from '../ipc/libraryPathLayout.js';
 import { assertLibraryHomeMigrationCanOpenDatabase } from '../ipc/libraryPathMigrationRuntime.js';
-import { ensureLibraryPathLayout } from '../ipc/libraryPaths.js';
 
 import { createBetterSqlite3Driver } from './betterSqlite3Driver.js';
 import { migrateDatabaseFileNames, type DatabaseFileNameMigrationResult } from './databaseFileNameMigration.js';
@@ -84,7 +84,7 @@ export function openDatabaseConnection(options: OpenDatabaseConnectionOptions = 
   const dbPath = libraryPaths.database_path;
   assertLibraryHomeMigrationCanOpenDatabase(dbPath);
   const searchDbPath = resolveSearchDatabasePath(dbPath);
-  ensureLibraryPathLayout(libraryPaths);
+  prepareLibraryDirectories(libraryPaths);
   migrateDatabaseFileNames(path.dirname(dbPath)).forEach((result) => {
     options.reportFileNameMigration?.(result);
   });
