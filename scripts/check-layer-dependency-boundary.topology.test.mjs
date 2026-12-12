@@ -27,6 +27,7 @@ async function createFixtureRoot() {
 }
 
 async function writeFixtureFile(repoRoot, relativePath, contents) {
+  await mkdir(path.dirname(path.join(repoRoot, relativePath)), { recursive: true });
   await writeFile(path.join(repoRoot, relativePath), contents.trimStart(), 'utf8');
 }
 
@@ -48,6 +49,38 @@ describe('layer topology rules', () => {
     expect(resolveTopologyUnit('src/features/review/reviewModel.ts')).toMatchObject({ id: 'renderer-business' });
     expect(resolveTopologyUnit('src/shared/platform/runtimeAppPaths.ts')).toMatchObject({ id: 'runtime-adapter' });
     expect(resolveTopologyUnit('electron/main.ts')).toMatchObject({ id: 'electron-host', host: 'electron' });
+  });
+
+  it('checks shared consumers once while preserving platform and test boundaries', async () => {
+    const repoRoot = await createFixtureRoot();
+    const samples = [
+      ['ui/view.tsx', "import { App } from '@/app/App';", 'renderer-shell-import'],
+      ['lib/read.ts', "import { readFile } from 'node:fs';", 'bottom-layer-import'],
+      ['commands/run.ts', "export { getRuntimeInvoke } from '../platform/runtimeInvoke';", 'runtime-command-import'],
+      ['feedback/report.ts', "import { main } from '../../../electron/main';", 'host-adapter-import'],
+      ['localization/lang.ts', 'const api = window.electronAPI;', 'host-object-access'],
+      ['parity/read.ts', "import fs from 'node:fs';", 'bottom-layer-import'],
+      ['root.ts', "import { getElectronAPI } from './platform/electronApi';", 'runtime-host-bridge-import'],
+      ['diagnostics/report.ts', "import { load } from '../platform/importBridge';", 'runtime-bridge-import']
+    ];
+    for (const [file, code] of samples) {
+      await writeFixtureFile(repoRoot, 'src/shared/' + file, code);
+    }
+    for (const file of ['ui/view.test.tsx', 'testing/setup.ts', 'parity/read.testSupport.ts']) {
+      await writeFixtureFile(repoRoot, 'src/shared/' + file, 'window.electronAPI;');
+    }
+    await writeFixtureFile(repoRoot, 'src/shared/platform/runtimeConfig.ts', `
+      import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
+    `);
+    await writeFixtureFile(repoRoot, 'src/shared/localization/config.ts', `
+      import { getRuntimeSystemLanguage } from '../platform/runtimeConfig';
+    `);
+
+    const result = inspectLayerDependencyBoundary({ repoRoot });
+    expect(result.violations).toHaveLength(samples.length);
+    for (const [file, , kind] of samples) {
+      expect(result.violations).toContainEqual({ file: 'src/shared/' + file, line: 1, kind });
+    }
   });
 
   it('blocks renderer layers from importing host adapters through relative or rooted paths', async () => {

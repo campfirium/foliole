@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { inspectHostIsolation } from './layer-topology-inspector.mjs';
 import {
   PRODUCTION_SCAN_DIRS,
-  RUNTIME_COMMAND_BOUNDARY_DIRS,
+  resolveTopologyUnit,
   SOURCE_EXTENSIONS,
   TEST_FILE_PATTERN
 } from './layer-topology-rules.mjs';
@@ -121,9 +121,8 @@ function inspectFile(filePath, repoRoot) {
     referencePattern: MODULE_REFERENCE_STATEMENT_PATTERN,
     toLineNumber
   });
-  const checksBottomLayerBoundary = RUNTIME_COMMAND_BOUNDARY_DIRS.some((dir) => relativeFile.startsWith(dir));
-  const checksRuntimeCommandBoundary = RUNTIME_COMMAND_BOUNDARY_DIRS.some((dir) => relativeFile.startsWith(dir));
-  if (checksBottomLayerBoundary) {
+  const tier = resolveTopologyUnit(relativeFile)?.tier;
+  if (tier === 'renderer-shell' || tier === 'renderer-business') {
     lines.forEach((line, index) => {
       if (BANNED_IMPORT_PATTERN.test(line)) {
         violations.push({ file: relativeFile, line: index + 1, kind: 'bottom-layer-import' });
@@ -132,8 +131,6 @@ function inspectFile(filePath, repoRoot) {
         violations.push({ file: relativeFile, line: index + 1, kind: 'host-object-access' });
       }
     });
-  }
-  if (checksRuntimeCommandBoundary) {
     for (const match of contents.matchAll(MODULE_REFERENCE_STATEMENT_PATTERN)) {
       if (isRuntimeCommandBoundaryImport(match[1] ?? '', match[2] ?? '')) {
         violations.push({ file: relativeFile, line: toLineNumber(contents, match.index ?? 0), kind: 'runtime-command-import' });
@@ -193,10 +190,10 @@ function inspectFile(filePath, repoRoot) {
 export function inspectLayerDependencyBoundary({ repoRoot = resolveRepoRoot() } = {}) {
   const scannedFiles = PRODUCTION_SCAN_DIRS.flatMap((dir) =>
     collectSourceFiles(path.join(repoRoot, dir))
-  );
-  const platformFiles = collectSourceFiles(path.join(repoRoot, 'src/shared/platform')).map((filePath) =>
-    path.relative(repoRoot, filePath).replace(/\\/g, '/')
-  );
+  ).filter((file) => resolveTopologyUnit(path.relative(repoRoot, file)));
+  const platformFiles = scannedFiles
+    .map((file) => path.relative(repoRoot, file).replace(/\\/g, '/'))
+    .filter((file) => file.startsWith('src/shared/platform/'));
   const violations = [
     ...scannedFiles.flatMap((filePath) => inspectFile(filePath, repoRoot)),
     ...inspectPlatformSubdomainBoundary({ repoRoot, platformFiles, toLineNumber })

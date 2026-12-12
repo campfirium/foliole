@@ -49,8 +49,8 @@ export const TOPOLOGY_UNITS = [
     id: 'renderer-business',
     tier: 'renderer-business',
     host: 'shared',
-    paths: ['src/features/', 'src/store/', 'src/shared/diagnostics/'],
-    role: 'Shared renderer business and diagnostics consumers.'
+    paths: ['src/features/', 'src/store/', 'src/shared/'],
+    role: 'Shared renderer consumers, including UI, helpers and diagnostics.'
   },
   {
     id: 'electron-host',
@@ -75,18 +75,11 @@ export const TOPOLOGY_UNITS = [
   }
 ];
 
-export const PRODUCTION_SCAN_DIRS = TOPOLOGY_UNITS.flatMap((unit) =>
-  unit.paths.map((unitPath) => unitPath.replace(/\/$/, ''))
-);
-
-export const RUNTIME_COMMAND_BOUNDARY_DIRS = [
-  'src/app/',
-  'src/companion/',
-  'src/demo/',
-  'src/store/',
-  'src/features/',
-  'src/shared/diagnostics/'
-];
+// A specialized unit can live inside another scan root (e.g. shared/platform).
+const unitPaths = TOPOLOGY_UNITS.flatMap((unit) => unit.paths);
+export const PRODUCTION_SCAN_DIRS = unitPaths
+  .filter((dir) => !unitPaths.some((parent) => parent !== dir && dir.startsWith(parent)))
+  .map((dir) => dir.slice(0, -1));
 
 export const HOST_ISOLATION_RULES = [
   {
@@ -126,5 +119,9 @@ export const HOST_ISOLATION_RULES = [
 
 export function resolveTopologyUnit(relativeFile) {
   const normalizedFile = relativeFile.replace(/\\/g, '/');
+  if (normalizedFile.startsWith('src/shared/testing/')) return null;
+  // Parity fixtures read native and renderer sources from disk for tests only.
+  if (/^src\/shared\/parity\/[^/]+\.testSupport\.ts$/.test(normalizedFile)) return null;
+  // More specific units precede the shared renderer in TOPOLOGY_UNITS.
   return TOPOLOGY_UNITS.find((unit) => unit.paths.some((unitPath) => normalizedFile.startsWith(unitPath))) ?? null;
 }
