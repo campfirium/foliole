@@ -5,9 +5,10 @@ import { GH_EXECUTABLE } from '../github-monitor-gh.mjs';
 import { digest } from './security-inputs.mjs';
 
 const repository = 'campfirium/foliole';
+// Artifact zips (about 3 MB) took 82 s to download on 2026-12-12, so binary downloads get a wider bound.
 export function securityGithubApi(endpoint, binary = false) {
   const bytes = execFileSync(GH_EXECUTABLE, ['api', endpoint], { encoding: binary ? undefined : 'utf8',
-    timeout: 30_000, maxBuffer: 32 * 1024 * 1024 });
+    timeout: binary ? 300_000 : 30_000, maxBuffer: 32 * 1024 * 1024 });
   return binary ? bytes : JSON.parse(bytes);
 }
 
