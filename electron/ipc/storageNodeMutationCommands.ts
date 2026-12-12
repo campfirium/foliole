@@ -174,6 +174,7 @@ function handleUpdateNodeContentCommand(command: string, args: Record<string, un
     });
     enqueueCoalescedWorkspaceSearchInvalidation(renamed.updatedNodeIds);
     return buildNodeMutationPatchResult({
+      anchorUpdates: renamed.anchorUpdates,
       collectionRenames: renamed.collectionRenames,
       nodes: renamed.nodes,
       originWindow,

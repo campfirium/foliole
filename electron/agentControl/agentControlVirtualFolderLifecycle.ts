@@ -54,6 +54,7 @@ export function renameCollectionVirtualFolder(input: {
     const title = normalizeTitle(input.title);
     if (title === row.title) {
       return {
+        anchorUpdates: [],
         collectionRenames: [],
         folder_id: input.id,
         nodes: [readAgentControlNodeSnapshot(input.id)],
@@ -65,13 +66,11 @@ export function renameCollectionVirtualFolder(input: {
     ensureUniqueTitle(title, input.id);
     const updatedAt = input.updatedAt ?? new Date().toISOString();
     const topics = readCollectionVirtualFolderTopics(row.title);
-    for (const topic of topics) {
-      rewriteAgentControlNodeSnapshot({
-        content: replaceTopicCollection(readTopicContent(topic), row.title, title),
-        id: topic.id,
-        updatedAt
-      });
-    }
+    const anchorUpdates = topics.flatMap((topic) => rewriteAgentControlNodeSnapshot({
+      content: replaceTopicCollection(readTopicContent(topic), row.title, title),
+      id: topic.id,
+      updatedAt
+    }));
     rewriteAgentControlNodeSnapshot({
       id: input.id,
       title,
@@ -80,6 +79,7 @@ export function renameCollectionVirtualFolder(input: {
     });
     const updatedNodeIds = [input.id, ...topics.map((topic) => topic.id)];
     return {
+      anchorUpdates,
       collectionRenames: [{ from: row.title, nodeIds: topics.map((topic) => topic.id), to: title }],
       folder_id: input.id,
       nodes: updatedNodeIds.map(readAgentControlNodeSnapshot),
@@ -88,7 +88,7 @@ export function renameCollectionVirtualFolder(input: {
       updatedNodeIds
     };
   });
-  scheduleMirrorSync(result.updatedNodeIds);
+  scheduleMirrorSync([...result.updatedNodeIds, ...result.anchorUpdates.map((anchor) => anchor.nodeId)]);
   return result;
 }
 

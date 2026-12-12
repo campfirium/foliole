@@ -14,7 +14,7 @@ import { isAgentControlLearningImportEnabled } from '../database/agentControlLea
 import { openDatabaseConnection } from '../database/connection.js';
 import { loadOrCreateDesktopHostName } from '../database/hostProfile.js';
 import { softDeleteNodes } from '../database/nodeMutations.js';
-import { upsertVersionedNodeSnapshot } from '../database/nodeVersionedMutations.js';
+import { upsertVersionedNodeContentWithAnchors } from '../database/nodeVersionedMutations.js';
 
 import { readAgentControlMaterial, type AgentMaterialReadPayload } from './agentControlMaterials.js';
 
@@ -163,9 +163,9 @@ export function rewriteAgentControlNodeSnapshot(input: {
   });
   if (input.manualChildOrder !== undefined) snapshot.manualChildOrder = input.manualChildOrder;
   if (input.virtualFilter !== undefined) snapshot.virtualFilter = input.virtualFilter;
-  // The editor saves against the current version, so a rewrite must advance it together with the content.
-  upsertVersionedNodeSnapshot(snapshot);
-  return updatedAt;
+  // The editor saves against the current version, so a rewrite must advance it together with the content,
+  // and child highlights and clozes must follow their text to its new offsets.
+  return upsertVersionedNodeContentWithAnchors(snapshot, []);
 }
 
 export function readAgentControlNodeSnapshot(id: string) {

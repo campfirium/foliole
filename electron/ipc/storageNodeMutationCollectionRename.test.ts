@@ -21,13 +21,18 @@ it('returns every affected Topic when a Collection virtual folder is renamed', (
     created_at: '2026-03-06T00:00:00.000Z', deleted_at: null, id: 'virtual-1', manual_child_order: null,
     title: 'Old', updated_at: '2026-03-06T00:00:00.000Z', virtual_filter: null
   });
+  const anchorUpdates = [{
+    anchorLink: { id: 'anchor-1', kind: 'highlight' as const, locator: { from: 6, originalText: 'old', to: 9 } },
+    imageRegions: null, nodeId: 'highlight-1', updatedAt: '2026-03-06T00:00:01.000Z'
+  }];
   vi.mocked(renameCollectionVirtualFolder).mockReturnValue({
-    collectionRenames: [{ from: 'Old', nodeIds: ['topic-1'], to: 'New' }], folder_id: 'virtual-1',
+    anchorUpdates, collectionRenames: [{ from: 'Old', nodeIds: ['topic-1'], to: 'New' }], folder_id: 'virtual-1',
     nodes: [snapshot('virtual-1', 'folder'), snapshot('topic-1', 'topic')], title: 'New',
     updated_at: '2026-03-06T00:00:01.000Z', updatedNodeIds: ['virtual-1', 'topic-1']
   });
 
   expect(handleNodeMutationCommand('update_node_content', snapshot('virtual-1', 'folder'))).toMatchObject({
+    anchorUpdates,
     collectionRenames: [{ from: 'Old', nodeIds: ['topic-1'], to: 'New' }],
     nodes: [expect.objectContaining({ nodeId: 'virtual-1' }), expect.objectContaining({ nodeId: 'topic-1' })],
     updatedNodeIds: ['virtual-1', 'topic-1']
