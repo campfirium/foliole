@@ -26,6 +26,8 @@ const SOURCE_LOCALE_DIRECTORIES = new Set(['en', 'zh-Hans', 'zhHans']);
 
 export function classifyReleasePath(file) {
   if (file === INTENT_PATH) return 'release';
+  // Electron ships this Worker as an executable resource alongside the app.
+  if (file === 'docs/cloud-fetching/worker.js') return 'other';
   if (file.startsWith('docs/') || file.startsWith('releases/')) return 'release';
   if (file === 'package.json' || file === 'package-lock.json') return 'version';
   if (file.startsWith(LOCALE_ROOT) && file.endsWith('.json')) {

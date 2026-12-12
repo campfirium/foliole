@@ -33,6 +33,7 @@ function repo() {
   write(cwd, 'package.json', { name: 'foliole', version: '0.8.2', scripts: { test: 'vitest' } });
   write(cwd, 'package-lock.json', lock('0.8.2'));
   write(cwd, '.github/release-intent.json', { schemaVersion: 1, version: '0.8.2' });
+  write(cwd, 'docs/cloud-fetching/worker.js', 'export default { version: 1 };\n');
   write(cwd, 'src/app/main.ts', 'export const a = 1;\n');
   write(cwd, 'src/shared/localization/locales/en.ts', 'export const en = { hi: "Hi" };\n');
   write(cwd, 'src/shared/localization/locales/de/settings.json', { hi: 'Hallo' });
@@ -77,6 +78,19 @@ describe('release quality reuse', () => {
     const target = release(cwd, base);
     const result = decide(cwd, target, ({ runId }) => { expect(runId).toBe('77'); return evidence(base); });
     expect(result).toMatchObject({ reuse: true, localizationChanged: false });
+  });
+
+  it('allows cloud fetching instructions but rejects changes to the bundled Worker', () => {
+    const { cwd, base } = repo();
+    const readEvidence = () => evidence(base);
+    const docs = release(cwd, base, root => write(root, 'docs/cloud-fetching/README.md', '# Setup\n'));
+    expect(decide(cwd, docs, readEvidence)).toMatchObject({ reuse: true, localizationChanged: false });
+
+    const worker = 'docs/cloud-fetching/worker.js';
+    const target = release(cwd, base, root => write(root, worker, 'export default { version: 2 };\n'));
+    const result = decide(cwd, target, readEvidence);
+    expect(result.reuse).toBe(false);
+    expect(result.reason).toContain(worker);
   });
 
   it('allows docs, release notes and generated translations, flagging the localization check', () => {
