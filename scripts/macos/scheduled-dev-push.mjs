@@ -3,7 +3,6 @@
 
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import { submitScheduledPushBlockedHandoff } from './scheduled-dev-push-handoff.mjs';
 
 const DEFAULT_REPOSITORY_ROOT = path.resolve(import.meta.dirname, '../..');
 const EXPECTED_BRANCH = 'dev';
@@ -71,9 +70,7 @@ export function executeScheduledPush(options = {}) {
   const state = inspectScheduledPush({ ...options, git: gitCommand });
   if (state.status === 'current') return { ...state, pushed: false };
   if (state.status !== 'ready') {
-    if (!options.dryRun) {
-      (options.blockedHandoff ?? submitScheduledPushBlockedHandoff)({ repositoryRoot, state });
-    }
+    // A blocked push is reported by the scheduled event sweep, which compares local and remote dev itself.
     throw new Error(
       `Scheduled push stopped: ${state.status} (remote-only=${state.remoteOnly}, local-only=${state.localOnly})`
     );
