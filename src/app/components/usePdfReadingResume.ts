@@ -20,17 +20,30 @@ function usePdfScrollIntent(surfaceRef: RefObject<HTMLElement | null>, isVisible
   useEffect(() => {
     const surface = surfaceRef.current;
     if (!surface || !isVisible) return;
+    // A held pointer covers scrollbar drags and drag-scrolling, which outlast one scroll gesture.
+    const release = () => {
+      if (intent.current === Infinity) intent.current = performance.now() + SCROLL_INTENT_MS;
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.buttons === 0) release();
+    };
     const onInput = (event: Event) => {
       if (event instanceof KeyboardEvent && !SCROLL_KEYS.has(event.key)) return;
       if (!(event.target instanceof Element) || !event.target.closest('[data-testid="pdf-scroll-container"]')) return;
-      intent.current = event.target.closest('[data-testid="pdf-document-toolbar"]')
-        ? 0 : performance.now() + SCROLL_INTENT_MS;
+      if (event.target.closest('[data-testid="pdf-document-toolbar"]')) intent.current = 0;
+      else intent.current = event.type === 'pointerdown' ? Infinity : performance.now() + SCROLL_INTENT_MS;
     };
     const events = ['wheel', 'pointerdown', 'touchmove', 'keydown'];
     for (const event of events) surface.addEventListener(event, onInput, { capture: true, passive: true });
+    window.addEventListener('pointerup', release, true);
+    window.addEventListener('pointercancel', release, true);
+    window.addEventListener('pointermove', onPointerMove, true);
     return () => {
       intent.current = 0;
       for (const event of events) surface.removeEventListener(event, onInput, true);
+      window.removeEventListener('pointerup', release, true);
+      window.removeEventListener('pointercancel', release, true);
+      window.removeEventListener('pointermove', onPointerMove, true);
     };
   }, [isVisible, surfaceRef]);
   return intent;

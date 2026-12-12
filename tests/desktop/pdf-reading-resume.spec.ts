@@ -62,3 +62,47 @@ test('original PDF resumes at the same page fraction after a zoom change and reo
   expect(await readPosition()).toEqual(saved);
   await page.screenshot({ path: testInfo.outputPath('pdf-resumed-after-zoom.png') });
 });
+
+test('original PDF keeps a position reached by dragging the scrollbar after switching away and back', async ({
+  desktopApp, desktopWindow: page
+}, testInfo) => {
+  await expectWorkspaceShell(page);
+  const file = testInfo.outputPath('dragged-original.pdf');
+  await writeWorkingSetPdf(file);
+  const hash = createHash('sha256').update(await readFile(file)).digest('hex');
+  const nodeId = await importWorkingSetPdf(desktopApp, page, file);
+  await openWorkingSetPdf(page, nodeId);
+  const pageInput = page.getByRole('textbox', { name: /PDF page|PDF 页码/ });
+  await pageInput.fill('19');
+  await pageInput.press('Enter');
+  const readPosition = () => loadPosition(page, nodeId, hash);
+  await expect.poll(readPosition).toEqual({ page: 19, positionY: 0 });
+  await expect(page.locator('[data-pdf-page-number="19"] canvas')).toBeInViewport();
+
+  const scroller = page.getByTestId('pdf-scroll-container');
+  const thumb = await scroller.evaluate(element => {
+    const box = element.getBoundingClientRect();
+    const bar = (element as HTMLElement).offsetWidth - element.clientWidth;
+    return { x: box.right - bar / 2 - 1, y: box.top + box.height * element.scrollTop / (element.scrollHeight - element.clientHeight) };
+  });
+  await page.mouse.move(thumb.x, thumb.y);
+  await page.mouse.down();
+  // Hold the thumb longer than a single scroll gesture before moving it.
+  await page.waitForTimeout(700);
+  for (let step = 1; step <= 8; step += 1) {
+    await page.mouse.move(thumb.x, thumb.y + step * 6);
+    await page.waitForTimeout(80);
+  }
+  await page.mouse.up();
+  await expect.poll(async () => Number(await pageInput.inputValue())).toBeGreaterThan(19);
+  const reached = Number(await pageInput.inputValue());
+
+  await page.getByRole('treeitem', { name: /收件箱|Inbox/ }).click();
+  await expect(scroller).toBeHidden();
+  await page.locator(`[role="treeitem"][data-node-id="${nodeId}"]`).click();
+
+  await expect(page.locator(`[data-pdf-page-number="${reached}"] canvas`)).toBeInViewport();
+  await page.waitForTimeout(1000);
+  await expect(pageInput).toHaveValue(String(reached));
+  expect((await readPosition())?.page).toBe(reached);
+});
