@@ -102,5 +102,20 @@ export function resolveRestoreNodesResult(driver: DatabaseDriver, nodeIds: strin
     skippedConflicts.push(...result.skippedConflicts);
   }
 
-  return { restoredNodeIds, skippedConflicts };
+  return { restoredNodeIds: withoutSkippedBranches(driver, restoredNodeIds, skippedConflicts), skippedConflicts };
+}
+
+/** Content below a node that stays in Trash stays with it; restored alone it could be deleted along with it. */
+function withoutSkippedBranches(driver: DatabaseDriver, restoredIds: string[], skipped: RestoreNodeConflict[]) {
+  if (!skipped.length) return restoredIds;
+  const skippedIds = new Set(skipped.map((conflict) => conflict.trashNodeId));
+  return restoredIds.filter((nodeId) => {
+    const seen = new Set<string>();
+    for (let id: string | null = nodeId; id && !seen.has(id);) {
+      if (skippedIds.has(id)) return false;
+      seen.add(id);
+      id = driver.queryOne<{ parent_id: string | null }>('SELECT parent_id FROM nodes WHERE id = ?', [id])?.parent_id ?? null;
+    }
+    return true;
+  });
 }

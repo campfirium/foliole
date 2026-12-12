@@ -70,7 +70,7 @@ export function agentControlWriteScope(pathname: string, payload: unknown): Work
     case 'materials/update':
       return structure(ids(material?.id));
     case 'materials/delete-soft':
-      return structure(ids(body.material_id));
+      return structure(ids(body.material_id, body.deleted_ids));
     case 'materials/restore':
       return structure(ids(body.restored_ids, material?.id, material?.parent_id));
     case 'virtual-folders/create':

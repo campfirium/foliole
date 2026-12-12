@@ -92,17 +92,45 @@ it('keeps the ancestors of a restored child and continues deleting independent t
   seed('independent');
   const nodeIds = ['folder', 'subfolder', 'restored', ...removedIds];
   softDeleteNodes({ nodeIds, deletedAt: NOW });
-  restoreAfterFirstBatch(['restored'], 'restored', removedIds.at(-1)!);
+  // Restoring a node inside a trashed folder brings its path back with it.
+  restoreAfterFirstBatch(['folder', 'subfolder', 'restored'], 'restored', removedIds.at(-1)!);
 
   const result = await handlePermanentDeleteNodeCommand({ nodeIds }, null);
 
   expect(openDatabaseConnection().driver.queryAll(
     "SELECT id, parent_id, deleted_at FROM nodes WHERE id IN ('folder', 'subfolder', 'restored') ORDER BY id"))
     .toEqual([
-      { id: 'folder', parent_id: null, deleted_at: NOW },
+      { id: 'folder', parent_id: null, deleted_at: null },
       { id: 'restored', parent_id: 'subfolder', deleted_at: null },
-      { id: 'subfolder', parent_id: 'folder', deleted_at: NOW }
+      { id: 'subfolder', parent_id: 'folder', deleted_at: null }
     ]);
   expect(tombstones()).toEqual([...removedIds].sort());
   expect(result).toEqual({ removedNodeIds: removedIds });
+});
+
+it('deletes unmarked content below a trashed node together with it', async () => {
+  seed('parent');
+  seed('excerpt', 'parent');
+  seed('nested', 'excerpt');
+  softDeleteNodes({ nodeIds: ['parent'], deletedAt: NOW });
+
+  const result = await handlePermanentDeleteNodeCommand({ nodeIds: ['parent', 'excerpt', 'nested'] }, null);
+
+  expect(result).toEqual({ removedNodeIds: ['parent', 'excerpt', 'nested'] });
+  expect(tombstones()).toEqual(['excerpt', 'nested', 'parent']);
+});
+
+it('keeps content below an ancestor that a restore skipped as a duplicate', () => {
+  seed('duplicate');
+  seed('parent');
+  seed('excerpt', 'parent');
+  const { driver } = openDatabaseConnection();
+  driver.execute(`UPDATE nodes SET import_source_fingerprint = 'source', import_content_fingerprint = 'content'
+    WHERE id IN ('duplicate', 'parent')`);
+  softDeleteNodes({ nodeIds: ['parent', 'excerpt'], deletedAt: NOW });
+
+  const result = restoreNodes({ nodeIds: ['parent', 'excerpt'] });
+
+  expect(result.restoredNodeIds).toEqual([]);
+  expect(driver.queryOne('SELECT deleted_at FROM nodes WHERE id = ?', ['excerpt'])).toEqual({ deleted_at: NOW });
 });

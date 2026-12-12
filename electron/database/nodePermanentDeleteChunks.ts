@@ -30,12 +30,24 @@ export function splitPermanentDeleteChunks(plan: PermanentDeletePlan, chunkSize:
 }
 
 export function readTrashDeleteChunk(driver: DatabaseDriver, nodeIds: string[]) {
-  // A parent with any surviving child must stay, including when only that child was restored.
+  // Everything below a trashed node is in Trash, marked or not. Restore always brings the path back with it,
+  // so a restored node has no trashed ancestor; a parent with a child outside the deletion still stays.
   return driver.queryAll<{ id: string; parent_id: string | null }>(`WITH RECURSIVE
+    requested AS (
+      SELECT n.id, n.parent_id, chunk.key AS batch_position
+      FROM json_each(?) chunk JOIN nodes n ON n.id = chunk.value
+    ),
+    ancestry(id, ancestor_id) AS (
+      SELECT id, id FROM requested
+      UNION
+      SELECT ancestry.id, n.parent_id FROM ancestry
+      JOIN nodes n ON n.id = ancestry.ancestor_id WHERE n.parent_id IS NOT NULL
+    ),
     candidates AS (
-      SELECT n.id, n.parent_id, requested.key AS batch_position
-      FROM json_each(?) requested JOIN nodes n ON n.id = requested.value
-      WHERE n.deleted_at IS NOT NULL
+      SELECT * FROM requested WHERE id IN (
+        SELECT ancestry.id FROM ancestry
+        JOIN nodes n ON n.id = ancestry.ancestor_id WHERE n.deleted_at IS NOT NULL
+      )
     ),
     blocked(id, parent_id) AS (
       SELECT candidate.id, candidate.parent_id FROM candidates candidate

@@ -18,9 +18,12 @@ export function prepareCompanionBatchPurge(
   nodes: Record<string, WorkspaceNodeSnapshot>,
   roots: readonly CompanionBatchTarget[]
 ): CompanionBatchPurgePlan | null {
-  if (!roots.length || roots.some(({ id, version }) => nodes[id]?.currentVersionId !== version)) return null;
+  if (!roots.length || roots.some(({ id, version }) => !nodes[id]?.deletedAt || nodes[id].currentVersionId !== version)) {
+    return null;
+  }
+  // Everything below a trashed node is in Trash, marked or not.
   const subtree = collectCompanionBatchSubtree(nodes, roots.map(target => target.id));
-  if (subtree.some(node => !node.deletedAt || !node.currentVersionId || node.webPublishedAt || node.id.startsWith('special-'))) {
+  if (subtree.some(node => !node.currentVersionId || node.webPublishedAt || node.id.startsWith('special-'))) {
     return null;
   }
   return { roots, entries: subtree.map(node => ({ id: node.id, version: node.currentVersionId! })) };

@@ -11,7 +11,7 @@ interface TrashedMaterial extends DatabaseRow {
 }
 
 export function listAgentControlMaterialTrash(query: string, limit: number, offset: number) {
-  // Desktop deletion stamps the subtree. Agent deletion can hide descendants through their ancestor alone.
+  // Deletion stamps the subtree. Older agent deletions hid descendants through their ancestor alone.
   const rows = openDatabaseConnection().driver.queryAll<TrashedMaterial>(
     `WITH RECURSIVE matching_ancestors(id, parent_id, deleted_at) AS (
        SELECT id, parent_id, deleted_at FROM nodes

@@ -95,13 +95,28 @@ it('pages distinct trash roots and passes a root revision to restore over HTTP',
   const leafRow = openDatabaseConnection().driver.queryOne<{ updated_at: string }>('SELECT updated_at FROM nodes WHERE id = ?', [first])!;
   expect(await request('restore', { id: first, expected_updated_at: leafRow.updated_at }))
     .toMatchObject({ status: 200, payload: { restored_ids: [nested, first] } });
+  // Deleting the nested folder took the second leaf with it, so restoring only the first leaves the second in Trash.
 
   closeDatabaseConnection();
   const rows = openDatabaseConnection().driver.queryAll<{ id: string; deleted_at: string | null }>(
     'SELECT id, deleted_at FROM nodes WHERE id IN (?, ?, ?, ?)', [folder, nested, first, second]
   );
   expect(rows).toHaveLength(4);
-  expect(rows.every(({ deleted_at }) => deleted_at === null)).toBe(true);
+  expect(rows.filter(({ deleted_at }) => deleted_at !== null).map(({ id }) => id)).toEqual([second]);
+});
+
+it('moves everything below a deleted material into Trash with it', async () => {
+  const folder = await create('Folder', 'folder');
+  const topic = await create('Nested folder', 'folder', folder);
+  const child = await create('Leaf', 'topic', topic);
+
+  const deleted = await request('delete-soft', { id: folder });
+
+  expect(deleted.payload.deleted_ids.sort()).toEqual([folder, topic, child].sort());
+  const rows = openDatabaseConnection().driver.queryAll<{ deleted_at: string | null }>(
+    'SELECT deleted_at FROM nodes WHERE id IN (?, ?, ?)', [folder, topic, child]
+  );
+  expect(rows.map(({ deleted_at }) => deleted_at)).toEqual(Array(3).fill(deleted.payload.deleted_at));
 });
 
 it('guards trash reads and validates pagination on the live HTTP and CLI routes', async () => {
