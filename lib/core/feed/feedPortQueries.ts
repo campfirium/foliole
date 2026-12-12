@@ -13,7 +13,7 @@ import {
   toFeedItemSummary
 } from './feedItemQueries.js';
 import type { FeedItem, FeedItemSummary } from './feedStore.js';
-import { recordFeedSyncChangePort } from './feedSyncLocalState.js';
+import { FEED_SYNC_BULK_CHUNK, recordFeedItemStateChangesPort } from './feedSyncLocalState.js';
 
 /**
  * Feed reads and writes for hosts that reach SQLite through a DbPort (the phones).
@@ -81,16 +81,23 @@ export async function setFeedItemsReadPort(db: DbPort, input: {
 }) {
   const now = input.now ?? new Date().toISOString();
   const value = input.value ? 1 : 0;
+  const itemIds = [...new Set(input.itemIds)];
   return db.transaction(async (tx) => {
     const changed: string[] = [];
-    for (const itemId of new Set(input.itemIds)) {
-      if ((await tx.query(FEED_ITEM_READ_WRITE_SQL.exists, [itemId])).length === 0) continue;
-      const [row] = await tx.query<{ value: number }>(FEED_ITEM_READ_WRITE_SQL.current, [itemId]);
-      if (Number(row?.value ?? 0) === value) continue;
-      await tx.run(FEED_ITEM_READ_WRITE_SQL.upsert, [itemId, value, now]);
-      await recordFeedSyncChangePort(tx, 'feed_item_state', itemId, now);
-      changed.push(itemId);
+    // The posts that exist and differ from the wanted mark are found chunk by chunk, not one post at a time.
+    for (let start = 0; start < itemIds.length; start += FEED_SYNC_BULK_CHUNK) {
+      const chunk = itemIds.slice(start, start + FEED_SYNC_BULK_CHUNK);
+      const current = new Map((await tx.query<{ id: string; value: number }>(
+        `SELECT i.id AS id, COALESCE(s.is_read, 0) AS value FROM feed.feed_items i
+          LEFT JOIN feed.feed_item_state s ON s.item_id = i.id WHERE i.id IN (${chunk.map(() => '?').join(', ')})`, chunk))
+        .map((row) => [row.id, Number(row.value)]));
+      for (const itemId of chunk) {
+        if (!current.has(itemId) || current.get(itemId) === value) continue;
+        await tx.run(FEED_ITEM_READ_WRITE_SQL.upsert, [itemId, value, now]);
+        changed.push(itemId);
+      }
     }
+    await recordFeedItemStateChangesPort(tx, changed, now);
     return changed;
   });
 }

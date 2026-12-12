@@ -25,6 +25,10 @@ export const FEED_SYNC_ROW_SOURCES: Readonly<Record<FeedSyncObjectType, { table:
   feed_source: { key: 'id', table: 'feed.feed_sources' }
 };
 
+/** A read mark as other devices see it, keyed by `id` so one query can serve many posts. */
+export const FEED_ITEM_STATE_PAYLOAD_SELECT = `SELECT item_id AS id, json_object('item_id', item_id, 'is_read', is_read,
+  'read_changed_at', read_changed_at) AS payload_json FROM feed.feed_item_state`;
+
 /**
  * Outbound payloads. A post's body is not in its payload: it travels as a blob
  * named by `body_blob_hash`, the way external documents carry theirs.
@@ -39,8 +43,7 @@ export const FEED_SYNC_PAYLOAD_SQL: Readonly<Record<FeedSyncObjectType, string>>
     'sort_at', sort_at, 'dedup_key', dedup_key, 'body_blob_hash', body_hash),
     json_object('tags_json', tags_json)) AS payload_json
     FROM feed.feed_items WHERE id = ?`,
-  feed_item_state: `SELECT json_object('item_id', item_id, 'is_read', is_read, 'read_changed_at', read_changed_at) AS payload_json
-    FROM feed.feed_item_state WHERE item_id = ?`,
+  feed_item_state: `${FEED_ITEM_STATE_PAYLOAD_SELECT} WHERE item_id = ?`,
   feed_item_progress: 'SELECT payload_json FROM feed.feed_item_progress WHERE item_id = ?',
   feed_handoff: 'SELECT payload_json FROM feed.feed_handoffs WHERE source_id = ?'
 };

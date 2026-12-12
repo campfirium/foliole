@@ -3,6 +3,7 @@ import { NEXT_SYNC_STATE_SEQ_SQL } from '../database/syncStateSequenceSchemaStat
 import type { DbPort } from '../sync/dbPort.js';
 
 import {
+  FEED_ITEM_STATE_PAYLOAD_SELECT,
   FEED_SYNC_PAYLOAD_SQL,
   feedSyncContentHash,
   feedSyncTombstoneHash,
@@ -67,4 +68,28 @@ function planFeedSyncChange(type: FeedSyncObjectType, id: string, row: { payload
 
 export function recordFeedSyncChanges(sqlite: DatabaseMigrationTarget, type: FeedSyncObjectType, ids: Iterable<string>, now?: string) {
   for (const id of ids) recordFeedSyncChange(sqlite, type, id, now);
+}
+
+/** Ids per bulk read; stays under SQLite's default limit of 999 bound parameters. */
+export const FEED_SYNC_BULK_CHUNK = 400;
+
+/**
+ * `recordFeedSyncChangePort` for many read marks: the current rows and records are read once per chunk of posts
+ * instead of once per post, so a phone pays one bridge call for each written record plus a few reads.
+ */
+export async function recordFeedItemStateChangesPort(db: DbPort, ids: readonly string[], now = new Date().toISOString()) {
+  const type = 'feed_item_state';
+  for (let start = 0; start < ids.length; start += FEED_SYNC_BULK_CHUNK) {
+    const chunk = ids.slice(start, start + FEED_SYNC_BULK_CHUNK);
+    const marks = chunk.map(() => '?').join(', ');
+    const rows = new Map((await db.query<{ id: string; payload_json: string }>(
+      `${FEED_ITEM_STATE_PAYLOAD_SELECT} WHERE item_id IN (${marks})`, chunk)).map((row) => [row.id, row]));
+    const states = new Map((await db.query<CurrentState & { object_id: string; [column: string]: unknown }>(
+      `SELECT object_id, content_hash, deleted_at, updated_at FROM main.sync_object_state
+        WHERE object_type = ? AND object_id IN (${marks})`, [type, ...chunk])).map((row) => [row.object_id, row]));
+    for (const id of chunk) {
+      const write = planFeedSyncChange(type, id, rows.get(id), states.get(id), now);
+      if (write) await db.run(UPSERT_STATE_SQL, write);
+    }
+  }
 }
