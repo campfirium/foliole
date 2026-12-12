@@ -83,3 +83,22 @@ it('hands focus back to the list after a row is clicked, so no stale focus ring 
   expect(onSelect).toHaveBeenCalledWith('a');
   expect(document.activeElement).toBe(screen.getByTestId('feed-item-list'));
 });
+
+it('scrolls the list after the selection moves, and leaves the scroll alone when the same list reloads', () => {
+  const scrolled: (string | null)[] = [];
+  const original = HTMLElement.prototype.scrollIntoView;
+  HTMLElement.prototype.scrollIntoView = function scrollIntoView(this: HTMLElement) {
+    scrolled.push(this.querySelector('button')?.dataset.testid ?? null);
+  };
+  try {
+    const items = [makeItem({ id: 'a' }), makeItem({ id: 'b' })];
+    const { rerender } = renderWithLocalization(<FeedItemList activeId="a" items={items} onSelect={vi.fn()} />);
+    scrolled.length = 0;
+    rerender(<FeedItemList activeId="b" items={items} onSelect={vi.fn()} />);
+    expect(scrolled).toEqual(['feed-post-row-b']);
+    rerender(<FeedItemList activeId="b" items={[...items, makeItem({ id: 'c' })]} onSelect={vi.fn()} />);
+    expect(scrolled).toEqual(['feed-post-row-b']);
+  } finally {
+    HTMLElement.prototype.scrollIntoView = original;
+  }
+});

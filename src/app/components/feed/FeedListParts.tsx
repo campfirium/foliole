@@ -7,7 +7,7 @@ import { projectMarkdownDisplayText } from '../../../features/nodes/model/nodeLi
 import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
 
 import { FEED_ITEM_LIST_ID, focusFeedItemList } from './feedItemListFocus';
-import { useRevealActiveRowOnOpen } from './feedViewSession';
+import { useFollowActiveRow, useRevealActiveRowOnOpen } from './feedViewSession';
 
 function feedGroupLabel(group: Pick<FeedListGroup<never>, 'date' | 'kind'>, locale: string, t: Translate) {
   return feedGroupHeading(group, locale, { today: t('desktop.feed.group.today'), yesterday: t('desktop.feed.group.yesterday') });
@@ -69,7 +69,7 @@ function FeedPostRow({ active, item, onSelect, showSource }: {
   // The status marker uses the same gutter on every row, keeping titles aligned.
   return (
     <li
-      className="relative list-none"
+      className="relative scroll-mt-8 list-none"
       data-active={active ? 'true' : undefined}
       data-feed-read={item.isRead ? 'true' : 'false'}
     >
@@ -128,6 +128,7 @@ export function FeedItemList({ activeId, items, loaded = true, onSelect, showSou
   const scrollRef = useRef<HTMLDivElement>(null);
   const groups = useMemo(() => groupFeedItemsByDay(items), [items]);
   useRevealActiveRowOnOpen(scrollRef, activeId, items.length);
+  useFollowActiveRow(scrollRef, activeId, items.length);
   return (
     <div className="app-scrollbar workspace-region-main-topic flex min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-1.5 pb-4 pt-0.5 focus:outline-none" data-testid="feed-item-list" id={FEED_ITEM_LIST_ID} ref={scrollRef} tabIndex={-1}>
       <section aria-label={t('desktop.feed.title')} className="flex w-full flex-1 flex-col">
