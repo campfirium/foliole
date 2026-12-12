@@ -7,7 +7,7 @@ export const TOPOLOGY_UNITS = [
     id: 'core',
     tier: 'core',
     host: 'shared',
-    paths: ['lib/core/'],
+    paths: ['lib/core/', 'lib/clipboard/'],
     role: 'Shared business core; no renderer runtime or host API dependencies.'
   },
   {
@@ -50,7 +50,23 @@ export const TOPOLOGY_UNITS = [
     tier: 'renderer-business',
     host: 'shared',
     paths: ['src/features/', 'src/store/', 'src/shared/'],
+    // Demo and settings hydration share the startup theme helper.
+    module: /^src\/startupSkeletonDom(?:\.[jt]sx?)?$/,
     role: 'Shared renderer consumers, including UI, helpers and diagnostics.'
+  },
+  {
+    id: 'surface-renderer',
+    tier: 'renderer-shell',
+    host: 'shared',
+    paths: ['src/surfaces/'],
+    role: 'Renderer composition for additional application surfaces.'
+  },
+  {
+    id: 'renderer-bootstrap',
+    tier: 'renderer-shell',
+    host: 'desktop',
+    paths: ['src/'],
+    role: 'Top-level renderer startup and surface selection.'
   },
   {
     id: 'electron-host',
@@ -83,12 +99,14 @@ export const PRODUCTION_SCAN_DIRS = unitPaths
 
 export const HOST_ISOLATION_RULES = [
   {
-    from: ['renderer-business'],
-    forbiddenPrefixes: ['src/app/', 'src/companion/', 'src/demo/'],
+    from: ['renderer-business', 'runtime-adapter', 'core', 'platform-contract'],
+    forbiddenTier: 'renderer-shell',
     kind: 'renderer-shell-import'
   },
   {
     from: [
+      'renderer-bootstrap',
+      'surface-renderer',
       'desktop-renderer',
       'companion-renderer',
       'demo-renderer',
@@ -102,17 +120,20 @@ export const HOST_ISOLATION_RULES = [
   },
   {
     from: ['electron-host'],
-    forbiddenPrefixes: ['android/', 'ios/', 'src/app/', 'src/companion/', 'src/demo/', 'src/features/', 'src/store/'],
+    forbiddenTier: 'renderer-shell',
+    forbiddenPrefixes: ['android/', 'ios/', 'src/features/', 'src/store/'],
     kind: 'host-isolation-import'
   },
   {
     from: ['android-host'],
-    forbiddenPrefixes: ['electron/', 'ios/', 'src/app/', 'src/companion/', 'src/demo/', 'src/features/', 'src/store/'],
+    forbiddenTier: 'renderer-shell',
+    forbiddenPrefixes: ['electron/', 'ios/', 'src/features/', 'src/store/'],
     kind: 'host-isolation-import'
   },
   {
     from: ['ios-host'],
-    forbiddenPrefixes: ['electron/', 'android/', 'src/app/', 'src/companion/', 'src/demo/', 'src/features/', 'src/store/'],
+    forbiddenTier: 'renderer-shell',
+    forbiddenPrefixes: ['electron/', 'android/', 'src/features/', 'src/store/'],
     kind: 'host-isolation-import'
   }
 ];
@@ -122,6 +143,12 @@ export function resolveTopologyUnit(relativeFile) {
   if (normalizedFile.startsWith('src/shared/testing/')) return null;
   // Parity fixtures read native and renderer sources from disk for tests only.
   if (/^src\/shared\/parity\/[^/]+\.testSupport\.ts$/.test(normalizedFile)) return null;
-  // More specific units precede the shared renderer in TOPOLOGY_UNITS.
-  return TOPOLOGY_UNITS.find((unit) => unit.paths.some((unitPath) => normalizedFile.startsWith(unitPath))) ?? null;
+  // More specific units (shared/platform) precede their parent (shared).
+  // Only direct children of src are startup files. Test helpers and unknown
+  // directories must not inherit the desktop bootstrap role.
+  return TOPOLOGY_UNITS.find((unit) =>
+    unit.module?.test(normalizedFile) || unit.paths.some((prefix) => prefix === 'src/'
+      ? /^src\/[^/]+$/.test(normalizedFile)
+      : normalizedFile.startsWith(prefix))
+  ) ?? null;
 }

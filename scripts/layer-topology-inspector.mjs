@@ -25,7 +25,10 @@ export function inspectHostIsolation(relativeFile, contents, { referencePattern,
   for (const match of contents.matchAll(referencePattern)) {
     const target = resolveInternalImport(relativeFile, match[2] ?? '');
     if (!target) continue;
-    const rule = rules.find((candidate) => candidate.forbiddenPrefixes.some((prefix) => target.startsWith(prefix)));
+    const rule = rules.find((candidate) =>
+      candidate.forbiddenPrefixes?.some((prefix) => target.startsWith(prefix)) ||
+      (candidate.forbiddenTier && resolveTopologyUnit(target)?.tier === candidate.forbiddenTier)
+    );
     if (rule) {
       violations.push({ file: relativeFile, line: toLineNumber(contents, match.index ?? 0), kind: rule.kind });
     }

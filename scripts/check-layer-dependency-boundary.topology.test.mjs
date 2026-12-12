@@ -83,6 +83,39 @@ describe('layer topology rules', () => {
     }
   });
 
+  it('isolates renderer surfaces and startup from their shared dependencies and hosts', async () => {
+    const repoRoot = await createFixtureRoot();
+    const shell = "export { View } from '@/surfaces/setup/View';";
+    const cases = [
+      ['src/startupSkeletonDom.ts', shell, 'renderer-shell-import'],
+      ['src/shared/platform/runtimeConfig.ts', shell, 'renderer-shell-import'],
+      ['src/main.tsx', "import { boot } from '../electron/main';", 'host-adapter-import'],
+      ['src/surfaces/setup/View.tsx', 'window.electronAPI;', 'host-object-access'],
+      ['src/shared/ui/View.tsx', shell, 'renderer-shell-import'],
+      ['lib/clipboard/paste.ts', "import { App } from '@/app/App';", 'renderer-shell-import'],
+      ['lib/core/model.ts', "import { start } from '@/startupBootstrap';", 'renderer-shell-import'],
+      ['lib/platform/contract.ts', shell, 'renderer-shell-import'],
+      ['electron/setup.ts', shell, 'host-isolation-import']
+    ];
+    for (const [file, code] of cases) {
+      await writeFixtureFile(repoRoot, file, code);
+    }
+    await writeFixtureFile(repoRoot, 'src/shared/platform/appSettingsSync.ts', `
+      import { applyStartupSkeletonSettings } from '../../startupSkeletonDom';
+    `);
+    await writeFixtureFile(repoRoot, 'src/test/setup.ts', 'window.electronAPI;');
+    await writeFixtureFile(repoRoot, 'src/startupBootstrap.ts', shell);
+    await writeFixtureFile(repoRoot, 'src/surfaces/setup/render.ts', `
+      import { View } from '@/shared/ui/View';
+      import { decideClipboardPasteSource } from '../../../lib/clipboard/clipboardPasteSource';
+    `);
+    const result = inspectLayerDependencyBoundary({ repoRoot });
+    expect(result.violations).toHaveLength(cases.length);
+    for (const [file, , kind] of cases) {
+      expect(result.violations).toContainEqual({ file, line: 1, kind });
+    }
+  });
+
   it('blocks renderer layers from importing host adapters through relative or rooted paths', async () => {
     const repoRoot = await createFixtureRoot();
     await writeFixtureFile(repoRoot, 'src/app/badDesktop.ts', `

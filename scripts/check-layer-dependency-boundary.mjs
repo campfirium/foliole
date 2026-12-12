@@ -170,7 +170,7 @@ function inspectFile(filePath, repoRoot) {
       }
     }
   }
-  if (relativeFile.startsWith('lib/core/')) {
+  if (tier === 'core') {
     for (const match of contents.matchAll(MODULE_REFERENCE_STATEMENT_PATTERN)) {
       if (isCorePlatformImport(match[2] ?? '')) {
         violations.push({ file: relativeFile, line: toLineNumber(contents, match.index ?? 0), kind: 'core-platform-import' });
