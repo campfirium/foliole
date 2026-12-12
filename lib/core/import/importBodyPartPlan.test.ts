@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { bodyPartNodeId } from '../database/bodyPartitionIdentity';
-import { TEXT_BODY_MAX_BYTES, utf8ByteLength } from '../nodes/textBodyBudget';
+import { bodyPartNodeId } from '../database/bodyPartitionIdentity.js';
+import { TEXT_BODY_MAX_BYTES, utf8ByteLength } from '../nodes/textBodyBudget.js';
 
-import { planImportBodyParts } from './importBodyPartPlan';
+import { planImportBodyParts } from './importBodyPartPlan.js';
 
 describe('planImportBodyParts', () => {
   it('leaves a body inside the budget on its topic', () => {
