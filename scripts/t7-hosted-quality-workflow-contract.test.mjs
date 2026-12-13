@@ -33,7 +33,9 @@ describe('T7 hosted quality workflow contract', () => {
     expect(hosted.jobs.context.outputs.reason).toBe('${{ steps.admission.outputs.reason }}');
     expect(hosted.jobs.skipped_notice.name).toBe('Scheduled dev run skipped');
     expect(hosted.jobs.skipped_notice.if).toBe("needs.context.outputs.should_run != 'true'");
-    expect(hosted.jobs.skipped_notice.steps[0].run).toContain('ADMISSION_REASON');
+    const notice = hosted.jobs.skipped_notice.steps[0].run;
+    expect(notice).toContain('ADMISSION_REASON');
+    expect(notice).toMatch(/::warning.*skipped.*ADMISSION_REASON/iu);
     expect(hosted.jobs.t6_quality.uses).toBe('./.github/workflows/dev-quality-chain.yml');
     expect(hosted.jobs.t6_quality.with.execution_lane).toBe('dev-t7');
     expect(hosted.jobs.t6_quality.if).toBe("needs.context.outputs.should_run == 'true'");

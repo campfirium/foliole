@@ -54,6 +54,7 @@ jobs:
           ADMISSION_REASON: ${{ needs.context.outputs.reason }}
           TARGET_SHA: ${{ needs.context.outputs.target_sha }}
         run: |
+          echo "::warning title=Full quality skipped::${ADMISSION_REASON}. This run did not verify the target."
           echo "## Scheduled dev run skipped" >> "$GITHUB_STEP_SUMMARY"
           echo "Reason: \`${ADMISSION_REASON}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "Target: \`${TARGET_SHA}\`" >> "$GITHUB_STEP_SUMMARY"
@@ -161,6 +162,10 @@ jobs:
       - name: Record a failed collection if setup prevented the reporter
         if: ${{ always() }}
         run: |
+          if [[ ! -f .tmp/artifacts/security-maintenance/hosted/coverage.json || -f .tmp/artifacts/security-maintenance/hosted/ios/failure.json ]]; then
+            echo "## Independent dependency security — collection failed" >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning title=Security collection failed::See the security job log and retained evidence."
+          fi
           node --input-type=module -e '
             import { existsSync, mkdirSync, writeFileSync } from "node:fs";
             const root = ".tmp/artifacts/security-maintenance/hosted";

@@ -1,6 +1,6 @@
 /* global console */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -32,6 +32,24 @@ export async function runHostedSecurityMaintenance({ root, output, expected,
     runAttempt: process.env.GITHUB_RUN_ATTEMPT, nativeError };
   writeFileSync(path.join(output, 'coverage.json'), `${JSON.stringify(report, null, 2)}\n`);
   return report;
+}
+
+export function writeSecuritySummary(summary, report) {
+  const lines = [`## Independent dependency security — ${report.overallStatus}`, ''];
+  if (report.overallStatus !== 'clean') {
+    lines.push('Review findings separately from missing evidence and collection errors.', '',
+      '| Asset | Check | Result |', '| --- | --- | --- |');
+    for (const asset of report.coverage) {
+      for (const check of asset.checks) {
+        if (check.status === 'clean') continue;
+        const status = check.reason === 'required-observation-missing' ? 'missing evidence' : check.status;
+        const review = check.findings?.length && status !== 'findings' ? ' + findings' : '';
+        lines.push(`| ${asset.id} | ${check.route} | ${status}${review} |`);
+      }
+    }
+    lines.push('', 'See coverage.json in the security artifact for sources and applicability.');
+  }
+  appendFileSync(summary, lines.join('\n') + '\n');
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

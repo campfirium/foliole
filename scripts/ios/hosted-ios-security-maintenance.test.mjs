@@ -34,7 +34,13 @@ it('updates the existing artifact with iOS checks and retains scheduled identity
     expect(JSON.parse(readFileSync(file, 'utf8')).coverage.find(asset => asset.id === 'swift-native')
       .checks.find(check => check.route === 'official-review').status).toBe('error');
     receipt.checks = iosMaintenanceChecks(receipt);
-    await runHostedIosSecurityMaintenance({ root, output, expected, collect: async () => receipt });
+    const summary = path.join(output, 'summary.md');
+    writeFileSync(summary, '');
+    await runHostedIosSecurityMaintenance({ root, output, expected, summary, collect: async () => receipt });
+    const message = readFileSync(summary, 'utf8');
+    expect(message).toContain('incomplete');
+    expect(message).toMatch(/swift-native.*official-review.*findings/u);
+    expect(message).toMatch(/gradle.*official-review.*missing/u);
     const persisted = JSON.parse(readFileSync(file, 'utf8'));
     expect(persisted.hosted).toEqual(base.hosted);
     expect(persisted.ios.candidate.revision).toBe(expected);
