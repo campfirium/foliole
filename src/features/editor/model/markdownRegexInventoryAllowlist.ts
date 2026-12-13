@@ -93,6 +93,9 @@ export const allowedRegexInventory = [
   },
   { path: 'src/features/editor/adapters/liveMarkdownFrontmatterWidget.ts', line: 'if (!/^[^\\s:/?#]+\\.[^\\s:/?#]+(?:[/?#].*)?$/.test(text)) return null;', owner: 'frontmatter link widget', reason: 'Recognizes bare host-like values before rendering an external link widget.' },
   { path: 'src/features/editor/adapters/liveMarkdownFrontmatterWidget.ts', line: "return url ? url.hostname.replace(/^www\\./i, '') : value;", owner: 'frontmatter link widget', reason: 'Normalizes displayed host labels without changing the stored frontmatter value.' },
+  { path: 'src/features/editor/adapters/liveMarkdownFrontmatterWidget.ts', line: "const text = value.replace(/^([\"'])(.*)\\1$/, '$2');", owner: 'frontmatter metadata display', reason: 'Strips surrounding quotes from a YAML scalar for display only.' },
+  { path: 'src/features/editor/adapters/liveMarkdownFrontmatterWidget.ts', line: "if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}/.test(text)) return value;", owner: 'frontmatter metadata display', reason: 'Recognizes ISO timestamps before shortening them for display.' },
+  { path: 'src/features/editor/adapters/liveMarkdownMathProtection.ts', line: "if (from < doc.length && !/[\\r\\n]/.test(doc.sliceString(from, from + 1))) return;", owner: 'math edit protection', reason: 'Checks for a line break next to protected math while editing.' },
   { path: 'src/features/editor/adapters/liveMarkdownTableScaffolds.ts', line: "return text.includes('|') && /^[\\s|]+$/.test(text);", owner: 'table scaffold rendering', reason: 'Detects pipe-only scaffold rows for table editing assistance.' },
   {
     path: 'src/features/editor/adapters/lineDiffDecorations.ts',

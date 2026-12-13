@@ -103,6 +103,17 @@ describe('workspace durable runtime repository', () => {
       .rejects.toThrow('pending reading progress acknowledgement failed');
   });
 
+});
+
+describe('workspace durable runtime repository failures', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    window.localStorage.clear();
+    resetPendingDurableMutationsForTests();
+    vi.clearAllMocks();
+    vi.mocked(isDesktopRuntime).mockReturnValue(true);
+  });
+
   it('reports terminal failure when recovery staging is unavailable', () => {
     vi.mocked(getRuntimeInvoke).mockReturnValue(vi.fn());
     vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {

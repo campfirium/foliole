@@ -49,7 +49,7 @@ export function useRemovedSourceBody(entry: SelectedRemovedSource | null) {
       .then((doc) => { if (!cancelled) setLoaded({ content: doc?.content ?? null, id: entry.id }); })
       .catch(() => { if (!cancelled) setLoaded({ content: null, id: entry.id }); });
     return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by the selected entry's identity
+    // Keyed by the selected entry's identity, not the entry object.
   }, [id, needsLoad]);
   if (!entry) return { content: null, isLoading: false };
   if (!needsLoad) return { content: entry.content, isLoading: false };

@@ -19,9 +19,9 @@ vi.mock('../ipc/paths.js', () => ({
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 import { upsertKeepImportItem } from '../database/keepImportItems.js';
 import { initializeDatabase } from '../database/migrate.js';
+import { saveImportManagerSettings } from '../import/importManagerSettings.js';
 import { reconcileKeepImportCatalog } from '../import/keepImportCatalogReconcile.js';
 import { buildKeepImportSourceDescriptor, resolveKeepImportRuleConfig } from '../import/keepImportManualSource.js';
-import { saveImportManagerSettings } from '../import/importManagerSettings.js';
 
 import { loadRemovedSourceDocument, loadRemovedSources, refreshRemovedSourceCaches } from './removedSourcesPayload.js';
 

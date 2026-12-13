@@ -49,6 +49,9 @@ vi.mock('./libraryPaths.js', () => ({
   ensureLibraryPathLayout, loadLibraryPathSettings, loadLibraryPathSettingsSync
 }));
 vi.mock('../import/managedInboxEvents.js', () => ({ notifyManagedInboxUpdated }));
+vi.mock('../import/importNodeMutationPatch.js', () => ({
+  withDirectoryImportNodeMutationPatch: <T>(result: T) => result
+}));
 vi.mock('electron', () => ({
   BrowserWindow: {},
   dialog: { showOpenDialog: vi.fn() },

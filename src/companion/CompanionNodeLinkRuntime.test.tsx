@@ -15,7 +15,7 @@ function model() {
   return { workspaceSync: { isWorkspaceSyncStateReady: true, state: { workspace_snapshot: createCompanionArticleSnapshot() } },
     isCaptureSheetOpen: false, surface: { isSubmittingGrade: false, isSubmittingReadingAction: false,
       handleSelectRecentArticle: vi.fn() }, handleNavigationAction: vi.fn(),
-    handleExitSearchExternalDocument: vi.fn(), handleExitSearchPdf: vi.fn()
+    handleExitSearchExternalDocument: vi.fn(), handleExitSearchPdf: vi.fn(), handleExitSearchFeedItem: vi.fn()
   } as unknown as CompanionShellModel;
 }
 const url = 'foliole://node/v1?group=group-A&id=article-2';
@@ -30,6 +30,7 @@ describe('companion system link entry', () => {
     expect(state.handleNavigationAction).toHaveBeenCalledWith('recent');
     expect(state.handleExitSearchExternalDocument).toHaveBeenCalled();
     expect(state.handleExitSearchPdf).toHaveBeenCalled();
+    expect(state.handleExitSearchFeedItem).toHaveBeenCalled();
     expect(state.surface.handleSelectRecentArticle).toHaveBeenCalledWith('article-2');
   });
   it('opens links while preserving an active Flow session', async () => {
