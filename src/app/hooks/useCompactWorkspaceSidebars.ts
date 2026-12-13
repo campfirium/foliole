@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { initializeSidebarTiers, resetSidebarTierWidths, type SidebarScope } from '../../features/settings/model/sidebarLayoutPreference';
 import type { SidebarRule } from '../../features/settings/model/sidebarLayoutTiers';
-import { onWindowEscape } from '../../shared/platform/keyboard';
+import { useDismissibleSurface } from '../../shared/ui/useDismissibleSurface';
 import {
   loadListCollapsedPreference, loadListWidthPreference,
   loadRightSidebarCollapsedPreference, loadRightSidebarWidthPreference
@@ -94,14 +94,11 @@ function useFloatingSidebarState(isImmersiveMode: boolean, measureWindow: boolea
   useEffect(() => {
     if (isImmersiveMode) dismiss();
   }, [dismiss, isImmersiveMode]);
-  useEffect(() => {
-    if (!openSide && !hoverSide) return;
-    return onWindowEscape(() => {
-      if (hasOpenSidebarMenu()) return false;
-      dismiss();
-      return true;
-    });
-  }, [dismiss, hoverSide, openSide]);
+  useDismissibleSurface({
+    enabled: Boolean(openSide || hoverSide),
+    onDismiss: dismiss,
+    shouldDismiss: () => !hasOpenSidebarMenu()
+  });
   return { floating, openSide, setOpenSide, dismiss, windowWidth, hoverSide, openOnHover };
 }
 

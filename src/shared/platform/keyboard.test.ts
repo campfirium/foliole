@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 
 import type { ElectronAPI, NativeKeyboardInputPayload } from './electronApi';
-import { onWindowEscape, onWindowKeydown, onWindowPriorityEscape } from './keyboard';
+import { onWindowEscape, onWindowKeydown, onWindowKeydownCapture, onWindowPriorityEscape } from './keyboard';
 
 function dispatchKeydown(key: string) {
   window.dispatchEvent(new KeyboardEvent('keydown', { cancelable: true, key }));
@@ -243,4 +243,20 @@ it('closes one layer when native forwarding wins the race against the DOM keydow
   expect(outer).not.toHaveBeenCalled();
   unlistenOuter();
   delete window.electronAPI;
+});
+
+it('serves escape layers before a capture listener that was attached first', () => {
+  const mode = vi.fn();
+  const layer = vi.fn();
+  const unlistenMode = onWindowKeydownCapture(mode);
+  const unlistenLayer = onWindowEscape(layer);
+
+  dispatchKeydown('Escape');
+
+  expect(layer).toHaveBeenCalledTimes(1);
+  expect(mode).not.toHaveBeenCalled();
+  unlistenLayer();
+  dispatchKeydown('Escape');
+  expect(mode).toHaveBeenCalledTimes(1);
+  unlistenMode();
 });

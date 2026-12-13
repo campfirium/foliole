@@ -18,6 +18,7 @@ import {
   useReadingSelectionState
 } from './immersiveReadingScrollSync';
 import { toggleImmersiveReading } from './immersiveReadingToggle';
+import { useImmersiveEditingEscape } from './useImmersiveEditingEscape';
 import { useImmersiveSelectionRestoreSuppression } from './useImmersiveSelectionRestoreSuppression';
 
 function useImmersiveLifecycleReset(
@@ -180,6 +181,7 @@ export function useImmersiveReadingMode(props: ImmersiveReadingModeSource) {
     wasImmersiveModeRef
   });
   useImmersiveEditingFocusEffect(props.editorAdapterRef, isImmersiveEditing, props.isImmersiveMode);
+  useImmersiveEditingEscape(props, isImmersiveEditing, setIsImmersiveEditing);
   const toggle = () => toggleImmersiveReading({
     ...modeDependencies,
     isImmersiveEditing,

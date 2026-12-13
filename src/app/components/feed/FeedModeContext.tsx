@@ -4,6 +4,7 @@ import type { FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFe
 import type { EditorAdapter } from '../../../features/editor/adapters/EditorAdapter';
 import { useCommandShortcutMap } from '../../../features/settings/context/hotkeySettingsContext';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
+import { onWindowKeydownCapture } from '../../../shared/platform/keyboard';
 
 import { useFeedArticle, useFeedArticleCommands } from './feedArticleActions';
 import { focusFeedItemList } from './feedItemListFocus';
@@ -130,7 +131,6 @@ function useFeedModeShortcuts({ commands, current, model, searchOpen, setSearchO
       toggleShortcuts: () => setShortcutsOpen(!shortcutsOpen),
       toggleUnreadOnly: () => model.setFilter(model.filter === 'unread' ? 'all' : 'unread')
     }, shortcutMap);
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
+    return onWindowKeydownCapture(onKeyDown);
   }, [commands, current, managing, model, searchOpen, setSearchOpen, setShortcutsOpen, shortcutMap, shortcutsOpen]);
 }

@@ -105,6 +105,10 @@ function dispatchWindowKeydown(event: KeyboardEvent) {
 }
 
 function dispatchWindowKeydownCapture(event: KeyboardEvent) {
+  // Escape layers go first whichever window listener was attached earlier.
+  if (dispatchWindowEscapeCapture(event)) {
+    return;
+  }
   for (const entry of [...keydownCaptureEntries]) {
     entry.handler(event);
   }
@@ -112,17 +116,19 @@ function dispatchWindowKeydownCapture(event: KeyboardEvent) {
 
 function dispatchWindowEscapeCapture(event: KeyboardEvent) {
   if (event.defaultPrevented || event.key !== 'Escape') {
-    return;
+    return false;
   }
   if (performance.now() - nativeFallbackConsumedAt < NATIVE_ESCAPE_TWIN_MS) {
     nativeFallbackConsumedAt = Number.NEGATIVE_INFINITY;
     event.preventDefault();
     event.stopImmediatePropagation();
-    return;
+    return true;
   }
-  if (consumeEscape(event)) {
-    consumedDomEscapeSequence += 1;
+  if (!consumeEscape(event)) {
+    return false;
   }
+  consumedDomEscapeSequence += 1;
+  return true;
 }
 
 function listenWindowKeydown() {

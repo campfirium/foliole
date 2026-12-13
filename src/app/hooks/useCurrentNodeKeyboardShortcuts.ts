@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 
 import { requestNodeListDelete } from '../../features/nodes/components/nodeListDeleteAction';
 import { isProtectedRootNode } from '../../features/nodes/model/specialNodes';
-import { onWindowEscape, onWindowKeydown } from '../../shared/platform/keyboard';
+import { onWindowKeydown } from '../../shared/platform/keyboard';
+import { useDismissibleSurface } from '../../shared/ui/useDismissibleSurface';
 import { useFeedViewOpen } from '../components/feed/feedViewStore';
 
 import type { useWorkspaceControllerState, useWorkspaceSelectors } from './appControllerState';
@@ -19,7 +20,7 @@ export function useCurrentNodeKeyboardShortcuts(args: {
   const shortcutsBlocked = isCurrentNodeKeyboardBlocked(args, isFeedViewOpen);
   const editingContextRef = useRef(false);
   const [isEditing, setIsEditing] = useCurrentNodeEditingState(editingDisabled, editingContextRef);
-  useCurrentNodeEditingEscape(editingDisabled, transientSurfaceOpen, editingContextRef, setIsEditing);
+  useCurrentNodeEditingEscape(isEditing && !editingDisabled, transientSurfaceOpen, editingContextRef, setIsEditing);
   useCurrentNodeDeleteShortcut(args, shortcutsBlocked, isEditing);
 }
 
@@ -107,30 +108,22 @@ function useCurrentNodeEditingState(blocked: boolean, editingContextRef: Mutable
   return [isEditing, setIsEditing] as const;
 }
 
+// Becomes an Escape layer when editing starts, so surfaces opened afterwards close first.
 function useCurrentNodeEditingEscape(
-  blocked: boolean,
+  isEditing: boolean,
   transientSurfaceOpen: boolean,
   editingContextRef: MutableRefObject<boolean>,
   setIsEditing: (value: boolean) => void
 ) {
-  useEffect(() => {
-    if (blocked) {
-      return undefined;
-    }
-    const exitEditing = () => {
+  useDismissibleSurface({
+    enabled: isEditing,
+    onDismiss: () => {
       blurActiveKeyboardTarget();
       editingContextRef.current = false;
       setIsEditing(false);
-    };
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      if (transientSurfaceOpen || document.querySelector('[role="dialog"]')) return false;
-      if (!editingContextRef.current && !isEditableKeyboardTarget(document.activeElement)) return false;
-      exitEditing();
-    };
-    const unlistenEscape = onWindowEscape(handleEscape);
-    return unlistenEscape;
-  }, [blocked, editingContextRef, setIsEditing, transientSurfaceOpen]);
+    },
+    shouldDismiss: () => !transientSurfaceOpen && !document.querySelector('[role="dialog"]')
+  });
 }
 
 function useCurrentNodeDeleteShortcut(

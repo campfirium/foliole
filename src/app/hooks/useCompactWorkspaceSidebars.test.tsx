@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { defaultSidebarTiers } from '../../features/settings/model/sidebarLayoutTiers';
 import { APP_SETTINGS_STORAGE_KEYS } from '../../shared/config/appSettings';
 import * as windowControls from '../../shared/platform/windowControls';
+import { useDismissibleSurface } from '../../shared/ui/useDismissibleSurface';
 import { closeFeedView, openFeedView } from '../components/feed/feedViewStore';
 import type { WorkspaceLayoutChromeProps } from '../components/workspaceLayoutPropGroups';
 
@@ -224,4 +225,19 @@ it('gives Feed its own tiers so resizing one surface never moves the other', asy
     metrics.mockRestore();
     localStorage.clear();
   }
+});
+
+it('keeps a surface opened after the sidebar above it on Escape', () => {
+  installViewport(1000);
+  const { result } = renderHook(() => useCompactWorkspaceSidebars(createChrome()));
+  act(() => result.current.onToggleListVisibility());
+  const surface = vi.fn();
+  renderHook(() => useDismissibleSurface({ onDismiss: surface }));
+  // Switching sides used to re-register the sidebar above the surface.
+  act(() => result.current.onToggleRightSidebarVisibility());
+
+  fireEvent.keyDown(window, { key: 'Escape' });
+
+  expect(surface).toHaveBeenCalledTimes(1);
+  expect(result.current.isRightSidebarCollapsed).toBe(false);
 });

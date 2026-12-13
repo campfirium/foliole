@@ -3,7 +3,7 @@ import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 
 import { preloadTranslationCatalog } from '../../shared/localization/translations';
 import type { ElectronAPI, NativeKeyboardInputPayload } from '../../shared/platform/electronApi';
-import { onWindowPriorityEscape } from '../../shared/platform/keyboard';
+import { onWindowEscape, onWindowPriorityEscape } from '../../shared/platform/keyboard';
 import { closeFeedView, openFeedView } from '../components/feed/feedViewStore';
 
 import { useCurrentNodeKeyboardShortcuts } from './useCurrentNodeKeyboardShortcuts';
@@ -259,4 +259,22 @@ it('does not delete the hidden Main node when Delete is pressed while Feed is op
   fireEvent.keyDown(window, { key: 'Delete' });
 
   expect(deleteNode).not.toHaveBeenCalled();
+});
+
+it('closes a surface opened while editing before leaving the editor', () => {
+  const surface = vi.fn();
+  const view = render(<HookHarness />);
+  const editor = screen.getByRole('textbox');
+  editor.focus();
+  fireEvent.focusIn(editor);
+  const unlisten = onWindowEscape(surface);
+  // A palette toggle used to move the editing exit above surfaces opened after it.
+  view.rerender(<HookHarness controller={{ runtime: { ...createController().runtime, isCommandPaletteOpen: true } }} />);
+  view.rerender(<HookHarness />);
+
+  fireEvent.keyDown(editor, { key: 'Escape' });
+
+  expect(surface).toHaveBeenCalledTimes(1);
+  expect(document.activeElement).toBe(editor);
+  unlisten();
 });
