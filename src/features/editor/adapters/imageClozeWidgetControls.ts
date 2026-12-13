@@ -52,17 +52,27 @@ function positionDraftActions(actions: HTMLElement, point: { x: number; y: numbe
   actions.style.top = point ? `${point.y}px` : '';
 }
 
-function alignPreviewActions(actions: HTMLElement, overlay: HTMLElement, point: { x: number; y: number }) {
-  actions.hidden = false;
+// The scroller's client area excludes its scrollbar, which would otherwise cover the control.
+function visibleImageArea(overlay: HTMLElement) {
+  const scroller = overlay.closest<HTMLElement>('.cm-scroller');
+  if (!scroller) return { bottom: window.innerHeight, left: 0, right: window.innerWidth, top: 0 };
+  const { left, top } = scroller.getBoundingClientRect();
+  return { bottom: top + scroller.clientHeight, left, right: left + scroller.clientWidth, top };
+}
+
+// Keeps a floating control (shifted 10px right of its anchor by CSS) inside the area that clips it:
+// the editor scroller in the document, the window in the image preview.
+export function keepImageControlInView(control: HTMLElement, overlay: HTMLElement, point: { x: number; y: number }) {
+  control.hidden = false;
   const bounds = overlay.getBoundingClientRect();
-  const x = Math.min(point.x, window.innerWidth - bounds.left - actions.offsetWidth - 18);
-  const y = Math.min(window.innerHeight - bounds.top - 28, Math.max(28 - bounds.top, point.y));
-  positionDraftActions(actions, { x, y });
+  const view = visibleImageArea(overlay);
+  const x = Math.max(view.left - bounds.left - 2, Math.min(point.x, view.right - bounds.left - control.offsetWidth - 18));
+  const y = Math.min(view.bottom - bounds.top - 28, Math.max(view.top + 28 - bounds.top, point.y));
+  positionDraftActions(control, { x, y });
 }
 
 export function createImageClozeDraftController(args: {
   attachmentId: string;
-  keepActionsInView?: boolean;
   draftRectElement: HTMLElement;
   from: number;
   overlay: HTMLElement;
@@ -81,8 +91,7 @@ export function createImageClozeDraftController(args: {
     draftRectElement: args.draftRectElement,
     onFinalize: (anchorPoint) => {
       actionAnchorPoint = anchorPoint;
-      positionDraftActions(draftActions, anchorPoint);
-      if (args.keepActionsInView) alignPreviewActions(draftActions, args.overlay, anchorPoint);
+      keepImageControlInView(draftActions, args.overlay, anchorPoint);
     },
     overlay: args.overlay
   });

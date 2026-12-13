@@ -1166,6 +1166,7 @@ b {
   gap: 0.25rem;
   position: absolute;
   transform: translate(10px, -50%);
+  width: max-content;
   z-index: var(--z-local-control);
 }
 
@@ -1212,6 +1213,7 @@ b {
 .cm-md-image-cloze-delete {
   position: absolute;
   transform: translate(10px, -50%);
+  width: max-content;
   z-index: var(--z-local-control);
 }
 

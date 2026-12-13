@@ -103,6 +103,22 @@ describe('image cloze widget creation', () => {
     expect(actions.style.top).toBe('200px');
   });
 
+  it('keeps the draft actions inside the editor when the drag ends at its right edge', () => {
+    const scroller = document.createElement('div');
+    scroller.className = 'cm-scroller';
+    scroller.getBoundingClientRect = () => ({ left: 0, top: 0 }) as DOMRect;
+    Object.defineProperties(scroller, { clientHeight: { value: 600 }, clientWidth: { value: 400 } });
+    const surface = createSurface();
+    scroller.append(surface);
+    const actions = surface.querySelector('.cm-md-image-cloze-actions') as HTMLElement;
+    Object.defineProperty(actions, 'offsetWidth', { value: 180 });
+
+    startCreateDraft(surface);
+
+    expect(actions.style.left).toBe('202px');
+    expect(actions.style.top).toBe('200px');
+  });
+
   it('dispatches create after confirming a drafted region', () => {
     const surface = createSurface();
     const actions = surface.querySelector('.cm-md-image-cloze-actions') as HTMLElement;

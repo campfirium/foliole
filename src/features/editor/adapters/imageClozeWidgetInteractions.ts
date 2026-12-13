@@ -9,7 +9,8 @@ import {
   createDeleteControl,
   createImageClozeDraftController,
   type ImageClozeDeleteControl,
-  type ImageClozeDraftController
+  type ImageClozeDraftController,
+  keepImageControlInView
 } from './imageClozeWidgetControls';
 import {
   dispatchImageClozeDelete,
@@ -22,21 +23,19 @@ import { isImageClozeControlTarget } from './imageClozeWidgetPointerTargets';
 import { findEditableImageFocus } from './imageClozeWidgetRegionEdit';
 import { originalImagePoint } from './liveMarkdownImageCropFrame';
 
-function positionDeleteControl(deleteControl: ImageClozeDeleteControl, anchorPoint: { x: number; y: number } | null) {
+function positionDeleteControl(deleteControl: ImageClozeDeleteControl, overlay: HTMLElement, anchorPoint: { x: number; y: number } | null) {
   if (!anchorPoint) {
     deleteControl.container.hidden = true;
     return;
   }
-  deleteControl.container.hidden = false;
-  deleteControl.container.style.left = `${anchorPoint.x}px`;
-  deleteControl.container.style.top = `${anchorPoint.y}px`;
+  keepImageControlInView(deleteControl.container, overlay, anchorPoint);
 }
 function createSelectionSync(args: Pick<Parameters<typeof createSelectionHandlers>[0], 'attachmentId' | 'deleteControl' | 'overlay' | 'presentation' | 'regionLayer'>) {
   return (hoverRegionId: string | null, selectedRegionId: string | null, selectedAnchorPoint: { x: number; y: number } | null) => {
     args.overlay.dataset.mdImageRegionHover = hoverRegionId === 'focus' ? 'focus' : String(Boolean(hoverRegionId));
     args.overlay.hidden = false;
     syncSavedRegionLayerState(args.regionLayer, args.presentation ?? null, selectedRegionId);
-    if (args.deleteControl) positionDeleteControl(args.deleteControl, selectedAnchorPoint);
+    if (args.deleteControl) positionDeleteControl(args.deleteControl, args.overlay, selectedAnchorPoint);
   };
 }
 
@@ -165,7 +164,6 @@ type OverlayInteractionArgs = {
 function createDraftControllerForOverlay(args: OverlayInteractionArgs, host: HTMLElement) {
   const draft = createImageClozeDraftController({
     attachmentId: args.attachmentId,
-    keepActionsInView: Boolean(args.annotation),
     draftRectElement: args.draftRectElement,
     from: args.from,
     overlay: args.overlay,
