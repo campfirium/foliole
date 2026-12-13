@@ -109,6 +109,8 @@
   "desktop.feed.interval.minutes": "{count}분",
   "desktop.feed.interval.hours": "{count}시간",
   "desktop.feed.interval.days": "{count}일",
+  "desktop.feed.interval.oneHour": "1시간",
+  "desktop.feed.interval.oneDay": "1일",
   "desktop.feed.interval.default": "기본값 ({interval})",
   "desktop.feed.sourceInterval": "{title} 새로고침 간격",
   "desktop.feed.moreActions": "{title} 추가 작업",

@@ -109,6 +109,8 @@
   "desktop.feed.interval.minutes": "{count} min",
   "desktop.feed.interval.hours": "{count} godz.",
   "desktop.feed.interval.days": "{count} dni",
+  "desktop.feed.interval.oneHour": "1 godz.",
+  "desktop.feed.interval.oneDay": "1 dzień",
   "desktop.feed.interval.default": "Domyślny ({interval})",
   "desktop.feed.sourceInterval": "Interwał odświeżania dla {title}",
   "desktop.feed.moreActions": "Więcej akcji dla {title}",

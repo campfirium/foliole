@@ -109,6 +109,8 @@
   "desktop.feed.interval.minutes": "{count} मिनट",
   "desktop.feed.interval.hours": "{count} घंटे",
   "desktop.feed.interval.days": "{count} दिन",
+  "desktop.feed.interval.oneHour": "1 घंटा",
+  "desktop.feed.interval.oneDay": "1 दिन",
   "desktop.feed.interval.default": "डिफ़ॉल्ट ({interval})",
   "desktop.feed.sourceInterval": "{title} का रीफ़्रेश अंतराल",
   "desktop.feed.moreActions": "{title} के लिए और क्रियाएँ",

@@ -109,6 +109,8 @@
   "desktop.feed.interval.minutes": "{count} 分",
   "desktop.feed.interval.hours": "{count} 時間",
   "desktop.feed.interval.days": "{count} 日",
+  "desktop.feed.interval.oneHour": "1 時間",
+  "desktop.feed.interval.oneDay": "1 日",
   "desktop.feed.interval.default": "既定（{interval}）",
   "desktop.feed.sourceInterval": "{title} の更新間隔",
   "desktop.feed.moreActions": "{title} のその他の操作",

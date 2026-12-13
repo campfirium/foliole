@@ -27,6 +27,8 @@ export function initialOpmlSelection(rows: OpmlImportRow[]) {
 /** "Off", "15 minutes", "1 hour", "1 day"… */
 export function formatFeedInterval(t: Translate, minutes: number) {
   if (minutes === 0) return t('desktop.feed.interval.off');
+  if (minutes === 1440) return t('desktop.feed.interval.oneDay');
+  if (minutes === 60) return t('desktop.feed.interval.oneHour');
   if (minutes % 1440 === 0) return t('desktop.feed.interval.days', { count: minutes / 1440 });
   if (minutes % 60 === 0) return t('desktop.feed.interval.hours', { count: minutes / 60 });
   return t('desktop.feed.interval.minutes', { count: minutes });

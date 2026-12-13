@@ -109,6 +109,8 @@ export const EN_DESKTOP_FEED_TRANSLATIONS = {
   'desktop.feed.interval.minutes': '{count} minutes',
   'desktop.feed.interval.hours': '{count} hours',
   'desktop.feed.interval.days': '{count} days',
+  'desktop.feed.interval.oneHour': '1 hour',
+  'desktop.feed.interval.oneDay': '1 day',
   'desktop.feed.interval.default': 'Default ({interval})',
   'desktop.feed.sourceInterval': 'Refresh interval for {title}',
   'desktop.feed.moreActions': 'More actions for {title}',

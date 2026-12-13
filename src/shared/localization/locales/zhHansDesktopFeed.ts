@@ -111,6 +111,8 @@ export const ZH_HANS_DESKTOP_FEED_TRANSLATIONS: Partial<Record<TranslationKey, s
   'desktop.feed.interval.minutes': '{count} 分钟',
   'desktop.feed.interval.hours': '{count} 小时',
   'desktop.feed.interval.days': '{count} 天',
+  'desktop.feed.interval.oneHour': '1 小时',
+  'desktop.feed.interval.oneDay': '1 天',
   'desktop.feed.interval.default': '默认（{interval}）',
   'desktop.feed.sourceInterval': '{title} 的刷新间隔',
   'desktop.feed.moreActions': '{title} 的更多操作',

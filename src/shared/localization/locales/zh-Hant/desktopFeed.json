@@ -109,6 +109,8 @@
   "desktop.feed.interval.minutes": "{count} 分鐘",
   "desktop.feed.interval.hours": "{count} 小時",
   "desktop.feed.interval.days": "{count} 天",
+  "desktop.feed.interval.oneHour": "1 小時",
+  "desktop.feed.interval.oneDay": "1 天",
   "desktop.feed.interval.default": "預設（{interval}）",
   "desktop.feed.sourceInterval": "{title} 的重新整理間隔",
   "desktop.feed.moreActions": "{title} 的更多操作",

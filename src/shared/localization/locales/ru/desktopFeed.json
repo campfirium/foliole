@@ -109,6 +109,8 @@
   "desktop.feed.interval.minutes": "{count} мин",
   "desktop.feed.interval.hours": "{count} ч",
   "desktop.feed.interval.days": "{count} дн.",
+  "desktop.feed.interval.oneHour": "1 ч",
+  "desktop.feed.interval.oneDay": "1 дн.",
   "desktop.feed.interval.default": "По умолчанию ({interval})",
   "desktop.feed.sourceInterval": "Интервал обновления для {title}",
   "desktop.feed.moreActions": "Другие действия для {title}",

@@ -33,8 +33,8 @@ describe('feed subscription management model', () => {
 
   it('names refresh intervals in the largest whole unit', () => {
     const t = (key: string, values?: Record<string, unknown>) => `${key}:${values?.count ?? ''}`;
-    expect([0, 15, 120, 1440].map((minutes) => formatFeedInterval(t as never, minutes))).toEqual([
-      'desktop.feed.interval.off:', 'desktop.feed.interval.minutes:15', 'desktop.feed.interval.hours:2', 'desktop.feed.interval.days:1'
+    expect([0, 15, 60, 120, 1440, 2880].map((minutes) => formatFeedInterval(t as never, minutes))).toEqual([
+      'desktop.feed.interval.off:', 'desktop.feed.interval.minutes:15', 'desktop.feed.interval.oneHour:', 'desktop.feed.interval.hours:2', 'desktop.feed.interval.oneDay:', 'desktop.feed.interval.days:2'
     ]);
   });
 
