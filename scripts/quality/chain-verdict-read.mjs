@@ -30,6 +30,12 @@ export function consumeChainVerdict({ run, artifact, receipt, targetSha }) {
   if (!stages.length || stages.some(stage => !CHAIN_STAGES.includes(stage))) return incomplete;
   if (receipt.kind === 'full' && fullChainStages(receipt.lane).some(stage => !stages.includes(stage))) return incomplete;
   if (!validDesktopReference(receipt)) return incomplete;
+  if (receipt.preflight_failure !== undefined) {
+    if (receipt.preflight_failure !== 'native-header-extraction' || receipt.kind !== 'full'
+      || run.conclusion !== 'failure' || receipt.verdict !== 'failed' || receipt.accepted_sha || receipt.reused
+      || !stages.every(stage => receipt.stages[stage] === 'skipped')) return incomplete;
+    return receipt;
+  }
   let reusedShas = {};
   if (receipt.reused !== undefined) {
     if (receipt.kind !== 'full') return incomplete;

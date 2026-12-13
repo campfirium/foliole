@@ -1,10 +1,11 @@
 // @vitest-environment node
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { expect, it } from 'vitest';
+import { consumeChainVerdict } from './chain-verdict-read.mjs';
 import { BASELINE_STAGES, CHAIN_STAGES, createChainVerdict, requestedStages } from './chain-verdict.mjs';
 
 const sha = 'a'.repeat(40);
@@ -58,7 +59,7 @@ it('writes a failed receipt before the workflow rejects its verdict', () => {
     const output = path.join(directory, 'output');
     const result = spawnSync(process.execPath, [path.resolve('scripts/quality/chain-verdict.mjs'), 'write'], {
       cwd: directory, encoding: 'utf8', env: { ...process.env, CHAIN_NEEDS: JSON.stringify(needs),
-        CHAIN_STAGES: 'all', TARGET_SHA: sha, GITHUB_OUTPUT: output,
+        CHAIN_STAGES: 'all', TARGET_SHA: sha, GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: path.join(directory, 'summary'),
         GITHUB_RUN_ID: '123', GITHUB_RUN_ATTEMPT: '2' }
     });
     expect(result.status, result.stderr).toBe(0);
@@ -69,3 +70,44 @@ it('writes a failed receipt before the workflow rejects its verdict', () => {
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+it.each(['node_modules', 'node_modules/@electron/rebuild/node_modules'])(
+  'stops before dispatch when %s/node-gyp expects the removed tar 7 extractor', base => {
+    const root = path.resolve('.tmp/artifacts/T1001/native');
+    mkdirSync(root, { recursive: true });
+    const cwd = mkdtempSync(path.join(root, 'lock-'));
+    const output = path.join(cwd, 'output');
+    const select = packages => {
+      writeFileSync(path.join(cwd, 'package-lock.json'), JSON.stringify({ packages }));
+      return spawnSync(process.execPath, [path.resolve('scripts/quality/chain-verdict.mjs'), 'select'], {
+        cwd, encoding: 'utf8', env: { ...process.env, GITHUB_WORKFLOW_SHA: sha, TARGET_SHA: sha,
+          GITHUB_OUTPUT: output, CHAIN_STAGES: 'all', CHAIN_LANE: 'dev-t7' }
+      });
+    };
+    try {
+      const packages = { [`${base}/node-gyp`]: { dependencies: { tar: '^7.5.4' } },
+        'node_modules/tar': { version: '8.1.3' } };
+      const rejected = select(packages);
+      expect(rejected.status).toBe(1);
+      expect(rejected.stderr).toContain('node-gyp');
+      const write = spawnSync(process.execPath, [path.resolve('scripts/quality/chain-verdict.mjs'), 'write'], {
+        cwd, encoding: 'utf8', env: { ...process.env, GITHUB_WORKFLOW_SHA: sha, TARGET_SHA: sha,
+          GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: path.join(cwd, 'summary'), GITHUB_RUN_ID: '3', GITHUB_RUN_ATTEMPT: '1',
+          CHAIN_NEEDS: JSON.stringify({ context: { result: 'failure' } }), CHAIN_STAGES: 'all', CHAIN_LANE: 'dev-t7' }
+      });
+      expect(write.status, write.stderr).toBe(0);
+      const receipt = JSON.parse(readFileSync(path.join(cwd, 'chain-verdict.json'), 'utf8'));
+      const verdict = consumeChainVerdict({ receipt, targetSha: sha,
+        run: { id: 3, run_attempt: 1, status: 'completed', conclusion: 'failure' },
+        artifact: { name: 'chain-verdict-3-1', workflow_run: { id: 3 } } });
+      expect(verdict.verdict).toBe('failed');
+      expect(verdict.accepted_sha).toBeUndefined();
+      expect(readFileSync(path.join(cwd, 'summary'), 'utf8')).toContain('node-gyp');
+      packages[`${base}/node-gyp/node_modules/tar`] = { version: '7.5.7' };
+      expect(select(packages).status).toBe(0);
+      expect(readFileSync(output, 'utf8')).toContain('t5-electron');
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  }
+);

@@ -1,4 +1,4 @@
-import { appendFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 
@@ -135,6 +135,21 @@ export function createChainVerdict(options) {
   return receipt;
 }
 
+// The npm override can hoist tar 8 over node-gyp's tar 7 streaming extractor.
+function nativeHeaderConflict(env) {
+  if (env.CHAIN_STAGES !== 'all' || env.GITHUB_WORKFLOW_SHA !== env.TARGET_SHA) return undefined;
+  const { packages } = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+  for (const base of ['node_modules', 'node_modules/@electron/rebuild/node_modules']) {
+    const tool = `${base}/node-gyp`;
+    const requested = packages[tool]?.dependencies?.tar;
+    if (!requested?.startsWith('^7.')) continue;
+    const resolved = packages[`${tool}/node_modules/tar`] ?? packages[`${base}/tar`] ?? packages['node_modules/tar'];
+    if (resolved?.version.startsWith('8.')) {
+      return `${tool} requires tar ${requested} for header extraction but resolves tar ${resolved.version}`;
+    }
+  }
+}
+
 export function runChainCommand(command, env = process.env) {
   const selection = env.CHAIN_STAGES;
   const needs = JSON.parse(env.CHAIN_NEEDS ?? '{}');
@@ -147,6 +162,9 @@ export function runChainCommand(command, env = process.env) {
       if (selection === 'all') throw new Error('A reusing chain reruns an explicit stage list');
       validateChainReuse(reuse, { lane, targetSha: env.TARGET_SHA, rerunStages: stages });
     }
+    // Historical replays may use a different workflow checkout from the requested candidate.
+    const conflict = nativeHeaderConflict(env);
+    if (conflict) throw new Error(conflict);
     appendFileSync(env.GITHUB_OUTPUT, `stages=${JSON.stringify(stages)}\n`);
     return;
   }
@@ -161,6 +179,16 @@ export function runChainCommand(command, env = process.env) {
   }
   if (command !== 'write') throw new Error('Unknown chain command');
   const receipt = createChainVerdict(options);
+  const conflict = needs.context?.result === 'failure' && nativeHeaderConflict(env);
+  if (conflict && Object.values(receipt.stages).every(result => result === 'skipped')) {
+    receipt.preflight_failure = 'native-header-extraction';
+    receipt.verdict = 'failed';
+  }
+  if (env.GITHUB_STEP_SUMMARY) {
+    const failed = Object.keys(receipt.stages).filter(stage => receipt.stages[stage] === 'failure');
+    const detail = receipt.preflight_failure ? 'node-gyp and tar are incompatible. No stages started.' : failed.join(', ');
+    appendFileSync(env.GITHUB_STEP_SUMMARY, `## Quality (${receipt.kind}) — ${receipt.verdict}\n\n${detail}\n`);
+  }
   writeFileSync('chain-verdict.json', `${JSON.stringify(receipt, null, 2)}\n`);
   appendFileSync(env.GITHUB_OUTPUT, `verdict=${receipt.verdict}\n`);
   if (receipt.accepted_sha) appendFileSync(env.GITHUB_OUTPUT, `accepted_sha=${receipt.accepted_sha}\n`);
