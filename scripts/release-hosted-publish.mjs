@@ -29,13 +29,14 @@ const PROBLEM = new Set(['rejected', 'unavailable', 'missing']);
 // projection (available, in-review, verifying, rejected, unavailable); unknown means the query itself failed and
 // missing means no review submission was recorded. A store problem never holds publication: it is published with the
 // rest and reported afterwards. The review window counts from the later recorded submission.
-export function decideHostedPublication({ channels, now, windowMs = REVIEW_WINDOW_MS }) {
+export function decideHostedPublication({ channels, now, startedAt = now, windowMs = REVIEW_WINDOW_MS }) {
   const problems = channels.filter(channel => PROBLEM.has(channel.status)).map(c => `${c.id} is ${c.status}`);
   const waiting = channels.filter(channel => channel.status !== 'available' && !PROBLEM.has(channel.status));
   if (!waiting.length) {
     return { action: 'publish', problems, reason: problems.length ? 'every other store approved' : 'every store approved' };
   }
   const submittedAt = channels.map(channel => Date.parse(channel.registeredAt ?? '')).filter(Number.isFinite);
+  if (waiting.some(channel => !channel.registeredAt)) submittedAt.push(startedAt);
   const deadline = Math.max(...submittedAt) + windowMs;
   if (now >= deadline) {
     return { action: 'publish', problems,
@@ -44,10 +45,13 @@ export function decideHostedPublication({ channels, now, windowMs = REVIEW_WINDO
   return { action: 'wait', deadline, problems, reason: waiting.map(channel => `${channel.id} is ${channel.status}`).join(', ') };
 }
 
-async function observe(label, query) {
+class InventoryUnavailable extends Error {}
+
+async function observe(label, query, inventory = false) {
   try {
     return await query();
   } catch (error) {
+    if (inventory && !(error instanceof InventoryUnavailable)) throw error;
     console.log(`::warning::${label}: store query failed: ${error.message}`);
     return 'unknown';
   }
@@ -57,15 +61,24 @@ export async function observeStoreChannels({ github, identity, sha, appleQuery =
   const selected = new Set(identity.intent.selectedPlatforms);
   const version = identity.intent.version;
   const channels = [];
+  // Only API failures are temporary. Invalid registration evidence must still stop publication.
+  const inventory = async (...args) => {
+    try {
+      return await github(...args);
+    } catch (error) {
+      throw new InventoryUnavailable(error.message);
+    }
+  };
   if (selected.has('ios')) {
-    const registration = await findTestflightRegistration(github, sha, version).catch(error => {
-      console.log(`::warning::ios: ${error.message}`);
-    });
-    channels.push(registration ? { id: 'ios', registeredAt: registration.registeredAt,
+    const registration = await observe('ios', () => findTestflightRegistration(inventory, sha, version), true);
+    if (registration === 'unknown') channels.push({ id: 'ios', status: 'unknown' });
+    else channels.push(registration ? { id: 'ios', registeredAt: registration.registeredAt,
       status: await observe('ios', () => appleQuery(registration)) } : { id: 'ios', status: 'missing' });
   }
   if (selected.has('android')) {
-    const rows = (await listMobileCandidates(github, sha)).map(verifyStoredMobileCandidate).filter(row =>
+    const candidates = await observe('android', () => listMobileCandidates(inventory, sha), true);
+    if (candidates === 'unknown') return [...channels, { id: 'android', status: 'unknown' }];
+    const rows = candidates.map(verifyStoredMobileCandidate).filter(row =>
       row.payload.lane === 'release-t7' && row.payload.candidate.version === version &&
       row.payload.candidate.track === PLAY_TRACK && row.payload.candidate.packageName === PLAY_PACKAGE);
     if (rows.length !== 1) {
@@ -109,7 +122,7 @@ async function syncApprovedCells({ github, version, sha, channels }) {
 }
 
 export async function runHostedPublication({
-  tag, budgetMs, final = false, cwd = process.cwd(), run = execFileSync, github, now = Date.now,
+  tag, budgetMs, final = false, cwd = process.cwd(), run = execFileSync, github, now = Date.now, startedAt = now(),
   sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), appleQuery,
   observeChannels = observeStoreChannels, syncCells = syncApprovedCells
 }) {
@@ -129,9 +142,9 @@ export async function runHostedPublication({
       if (latestTag(run) !== tag) throw new Error(`${tag} is public but is not repository latest.`);
       await syncCells({ github, version: identity.intent.version, sha, channels });
       return { state: 'published', reason: 'already public',
-        problems: decideHostedPublication({ channels, now: now() }).problems };
+        problems: decideHostedPublication({ channels, now: now(), startedAt }).problems };
     }
-    const decision = decideHostedPublication({ channels, now: now() });
+    const decision = decideHostedPublication({ channels, now: now(), startedAt });
     console.log(`[release-hosted-publish] ${decision.action}: ${decision.reason}`);
     const remaining = stopAt - now();
     // The last job publishes whatever the stores say, so the Draft never stays unpublished after the wait.
@@ -175,6 +188,7 @@ async function main() {
     throw new Error('Usage: release-hosted-publish.mjs --tag v<version> --budget-minutes <n> [--final]');
   }
   const result = await runHostedPublication({ tag, budgetMs: budgetMinutes * 60 * 1000, final: args.includes('--final'),
+    startedAt: Number(process.env.REVIEW_WAIT_STARTED_AT) || Date.now(),
     github: createMobileGithubApi(process.env.GH_TOKEN) });
   console.log(`[release-hosted-publish] ${result.state}: ${result.reason}`);
   if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `state=${result.state}\n`);

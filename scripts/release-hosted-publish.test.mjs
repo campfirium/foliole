@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
-import { decideHostedPublication, REVIEW_WINDOW_MS, runHostedPublication } from './release-hosted-publish.mjs';
+import { decideHostedPublication, observeStoreChannels, REVIEW_WINDOW_MS, runHostedPublication } from './release-hosted-publish.mjs';
 import { createFixture } from './release-doctor.test-support.mjs';
 
 const SHA = 'a'.repeat(40);
@@ -58,6 +58,20 @@ describe('hosted publication decision', () => {
       { id: 'ios', status: 'rejected', registeredAt: at(0) },
       { id: 'android', status: 'in-review', registeredAt: at(0) }
     ] })).toMatchObject({ action: 'wait', problems: ['ios is rejected'] });
+  });
+});
+
+describe('store registration lookups', () => {
+  it.each(['ios', 'android'])('waits on %s transport errors but reports a confirmed absence', async id => {
+    const identity = { intent: { selectedPlatforms: [id], version: '1.0.0' } };
+    const read = github => observeStoreChannels({ github, identity, sha: SHA });
+    const channels = await read(async () => { throw new Error('timeout'); });
+    expect(channels).toEqual([{ id, status: 'unknown' }]);
+    const decide = now => decideHostedPublication({ channels, now, startedAt: T0 });
+    expect(decide(T0 + REVIEW_WINDOW_MS - 1)).toMatchObject({ action: 'wait', deadline: T0 + REVIEW_WINDOW_MS });
+    expect(decide(T0 + REVIEW_WINDOW_MS).action).toBe('publish');
+    expect(await read(async () => [])).toEqual([{ id, status: 'missing' }]);
+    await expect(read(async () => [{}])).rejects.toThrow();
   });
 });
 

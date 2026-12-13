@@ -30,6 +30,7 @@ jobs:
     permissions: { contents: write, deployments: read }
     outputs:
       state: ${{ steps.publish.outputs.state }}
+      started_at: ${{ steps.draft.outputs.started_at }}
     steps:
       - name: Resolve the Draft's T7 candidate
         id: draft
@@ -38,6 +39,7 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
+          echo "started_at=$(date +%s000)" >> "$GITHUB_OUTPUT"
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           sha="$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json targetCommitish --jq .targetCommitish)"
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
@@ -50,6 +52,7 @@ jobs:
         id: publish
         env:
           GH_TOKEN: ${{ github.token }}
+          REVIEW_WAIT_STARTED_AT: ${{ steps.draft.outputs.started_at }}
           TAG: ${{ inputs.tag }}
           IOS_APP_STORE_API_ISSUER: ${{ secrets.IOS_APP_STORE_API_ISSUER }}
           IOS_APP_STORE_API_KEY_ID: ${{ secrets.IOS_APP_STORE_API_KEY_ID }}
@@ -81,6 +84,7 @@ jobs:
       - name: Wait for store review and publish
         env:
           GH_TOKEN: ${{ github.token }}
+          REVIEW_WAIT_STARTED_AT: ${{ needs.wait-and-publish.outputs.started_at }}
           TAG: ${{ inputs.tag }}
           IOS_APP_STORE_API_ISSUER: ${{ secrets.IOS_APP_STORE_API_ISSUER }}
           IOS_APP_STORE_API_KEY_ID: ${{ secrets.IOS_APP_STORE_API_KEY_ID }}

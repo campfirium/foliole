@@ -44,6 +44,7 @@ function compareNumericVersions(left, right) {
 // The registration is written right after the external review submission, so its server time is the submission time.
 export async function findTestflightRegistration(api, sourceSha, version) {
   const matches = (await listRegistrations(api, `&sha=${sourceSha}`)).filter(receipt => receipt.version === version);
+  if (!matches.length) return undefined;
   if (matches.length !== 1) throw new Error(`Expected one TestFlight review registration for ${version}; found ${matches.length}`);
   return matches[0];
 }
