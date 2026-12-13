@@ -66,6 +66,8 @@
   "desktop.feed.outline.noPost": "글을 열면 개요가 표시됩니다.",
   "desktop.feed.display.titleLines": "제목 줄 수",
   "desktop.feed.display.summaryLines": "목록 요약 줄 수",
+  "desktop.feed.display.titleFontSize": "제목 글꼴 크기",
+  "desktop.feed.display.summaryFontSize": "요약 글꼴 크기",
   "desktop.feed.display.linesHidden": "표시 안 함",
   "desktop.feed.display.oneLine": "1줄",
   "desktop.feed.display.lineCount": "{count}줄",

@@ -66,6 +66,8 @@
   "desktop.feed.outline.noPost": "Abre una publicación para ver su esquema.",
   "desktop.feed.display.titleLines": "Líneas del título",
   "desktop.feed.display.summaryLines": "Líneas del resumen",
+  "desktop.feed.display.titleFontSize": "Tamaño de letra de los títulos",
+  "desktop.feed.display.summaryFontSize": "Tamaño de letra de los resúmenes",
   "desktop.feed.display.linesHidden": "Oculto",
   "desktop.feed.display.oneLine": "1 línea",
   "desktop.feed.display.lineCount": "{count} líneas",

@@ -55,6 +55,7 @@ export interface AppearanceSettingsContextValue {
   markdownSyntaxVisibility: MarkdownSyntaxVisibility;
   monospaceFontPreset: MonospaceFontPreset;
   nodeListRowSpacing: number;
+  topicListFontSize: number;
   activeWorkspaceSurfaceAssignments: WorkspaceSurfaceAssignments;
   activeWorkspaceSurfacePalette: WorkspaceSurfacePalette;
   activeWorkspaceSurfaceTarget: WorkspaceSurfaceTarget;
@@ -70,6 +71,7 @@ export interface AppearanceSettingsContextValue {
   resetHighlightColorPreset: () => void;
   resetInterfaceFontSize: () => void;
   resetNodeListRowSpacing: () => void;
+  resetTopicListFontSize: () => void;
   resetWorkspaceSurfaceSettings: () => void;
   setAccentColorPreset: (value: AccentColorPreset) => void;
   setAutoLocalizeRemoteImages: (value: boolean) => void;
@@ -95,6 +97,7 @@ export interface AppearanceSettingsContextValue {
   setSelectionToolbarOpacityPercent: (value: number) => void;
   setMonospaceFontPreset: (value: MonospaceFontPreset) => void;
   setNodeListRowSpacing: (value: number) => void;
+  setTopicListFontSize: (value: number) => void;
   setPdfReadingMode: (value: PdfReadingMode) => void;
   setReadingContentWidth: (value: number) => void;
   setReadingLineHeight: (value: ReadingLineHeight) => void;

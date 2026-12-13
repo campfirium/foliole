@@ -67,6 +67,8 @@ export const EN_DESKTOP_CLOUD_FETCHING_TRANSLATIONS = {
   'desktop.feed.outline.noPost': 'Open a post to see its outline.',
   'desktop.feed.display.titleLines': 'Title lines',
   'desktop.feed.display.summaryLines': 'Summary lines',
+  'desktop.feed.display.titleFontSize': 'Title font size',
+  'desktop.feed.display.summaryFontSize': 'Summary font size',
   'desktop.feed.display.linesHidden': 'Hidden',
   'desktop.feed.display.oneLine': '1 line',
   'desktop.feed.display.lineCount': '{count} lines',

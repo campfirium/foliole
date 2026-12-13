@@ -200,7 +200,10 @@ const RENDERER_PREFERENCE_APP_SETTING_NAMES = [
   'feedRailUnreadDot',
   'feedReadingInlinePadding',
   'feedListTitleLines',
-  'feedListSummaryLines'
+  'feedListSummaryLines',
+  'feedListTitleFontSize',
+  'feedListSummaryFontSize',
+  'topicListFontSize'
 ] as const satisfies readonly AppSettingsStorageName[];
 const DESKTOP_RUNTIME_APP_SETTING_NAMES = [
   'manualComparisonDrafts',

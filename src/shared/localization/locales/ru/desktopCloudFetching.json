@@ -66,6 +66,8 @@
   "desktop.feed.outline.noPost": "Откройте запись, чтобы увидеть её структуру.",
   "desktop.feed.display.titleLines": "Строк заголовка",
   "desktop.feed.display.summaryLines": "Строк аннотации",
+  "desktop.feed.display.titleFontSize": "Размер шрифта заголовков",
+  "desktop.feed.display.summaryFontSize": "Размер шрифта аннотаций",
   "desktop.feed.display.linesHidden": "Не показывать",
   "desktop.feed.display.oneLine": "1 строка",
   "desktop.feed.display.lineCount": "Строк: {count}",

@@ -66,6 +66,8 @@
   "desktop.feed.outline.noPost": "Öffnen Sie einen Beitrag, um seine Gliederung zu sehen.",
   "desktop.feed.display.titleLines": "Titelzeilen",
   "desktop.feed.display.summaryLines": "Zusammenfassungszeilen",
+  "desktop.feed.display.titleFontSize": "Schriftgröße der Titel",
+  "desktop.feed.display.summaryFontSize": "Schriftgröße der Zusammenfassungen",
   "desktop.feed.display.linesHidden": "Ausgeblendet",
   "desktop.feed.display.oneLine": "1 Zeile",
   "desktop.feed.display.lineCount": "{count} Zeilen",

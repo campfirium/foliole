@@ -66,6 +66,8 @@
   "desktop.feed.outline.noPost": "रूपरेखा देखने के लिए कोई पोस्ट खोलें।",
   "desktop.feed.display.titleLines": "शीर्षक की पंक्तियाँ",
   "desktop.feed.display.summaryLines": "सारांश की पंक्तियाँ",
+  "desktop.feed.display.titleFontSize": "शीर्षक का फ़ॉन्ट आकार",
+  "desktop.feed.display.summaryFontSize": "सारांश का फ़ॉन्ट आकार",
   "desktop.feed.display.linesHidden": "न दिखाएँ",
   "desktop.feed.display.oneLine": "1 पंक्ति",
   "desktop.feed.display.lineCount": "{count} पंक्तियाँ",

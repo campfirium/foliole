@@ -1,5 +1,5 @@
 import { Bookmark } from 'lucide-react';
-import { useMemo, useRef } from 'react';
+import { type CSSProperties, useMemo, useRef } from 'react';
 
 import { type FeedListGroup, feedGroupHeading, groupFeedItemsByDay } from '../../../../lib/core/feed/feedListGroups';
 import type { FeedItemSummary } from '../../../../lib/core/feed/feedStore';
@@ -7,22 +7,22 @@ import { projectMarkdownDisplayText } from '../../../features/nodes/model/nodeLi
 import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
 
 import { FEED_ITEM_LIST_ID, focusFeedItemList } from './feedItemListFocus';
-import { feedSummaryLines, feedTitleLines } from './feedListLines';
+import { feedSummaryFontSize, feedSummaryLines, feedTitleFontSize, feedTitleLines } from './feedListLines';
 import { useFollowActiveRow, useRevealActiveRowOnOpen } from './feedViewSession';
 
 function feedGroupLabel(group: Pick<FeedListGroup<never>, 'date' | 'kind'>, locale: string, t: Translate) {
   return feedGroupHeading(group, locale, { today: t('desktop.feed.group.today'), yesterday: t('desktop.feed.group.yesterday') });
 }
 
-const POST_LINE_HEIGHT = 'calc((var(--navigation-title-font-size)+2px)*1.6)';
-const POST_TITLE_CLASS_NAME = `[font-size:calc(var(--navigation-title-font-size)+2px)] [line-height:${POST_LINE_HEIGHT}]`;
-const POST_SUMMARY_CLASS_NAME = `[font-size:var(--navigation-title-font-size)] [line-height:${POST_LINE_HEIGHT}]`;
-const POST_META_CLASS_NAME = '[font-size:var(--navigation-meta-font-size)] [line-height:var(--navigation-meta-line-height)]';
+// The list has its own text sizes (set on its container); the source and date follow the summary.
+const POST_TITLE_CLASS_NAME = '[font-size:var(--feed-title-font-size)] [line-height:calc(var(--feed-title-font-size)*1.6)]';
+const POST_SUMMARY_CLASS_NAME = '[font-size:var(--feed-summary-font-size)] [line-height:calc((var(--feed-summary-font-size)+2px)*1.6)]';
+const POST_META_CLASS_NAME = '[font-size:max(11px,calc(var(--feed-summary-font-size)-2px))] [line-height:max(17px,calc((var(--feed-summary-font-size)-2px)*1.5))]';
 
 function FeedPostMarker({ saved, unread }: { saved: boolean; unread: boolean }) {
   if (!saved && !unread) return null;
   return (
-    <span aria-hidden="true" className="absolute left-[5px] top-[calc(0.75rem+(var(--navigation-title-font-size)+2px)*0.8-5px)] grid size-2.5 place-items-center text-[var(--role-accent)]">
+    <span aria-hidden="true" className="absolute left-[5px] top-[calc(0.75rem+var(--feed-title-font-size)*0.8-5px)] grid size-2.5 place-items-center text-[var(--role-accent)]">
       {saved ? (
         <Bookmark className="fill-current" size={10} strokeWidth={1.8} />
       ) : (
@@ -106,11 +106,15 @@ export function FeedItemList({ activeId, items, loaded = true, onSelect, showSou
   const scrollRef = useRef<HTMLDivElement>(null);
   const titleLines = feedTitleLines.useValue();
   const summaryLines = feedSummaryLines.useValue();
+  const fontSizes = {
+    '--feed-title-font-size': `${feedTitleFontSize.useValue()}px`,
+    '--feed-summary-font-size': `${feedSummaryFontSize.useValue()}px`
+  } as CSSProperties;
   const groups = useMemo(() => groupFeedItemsByDay(items), [items]);
   useRevealActiveRowOnOpen(scrollRef, activeId, items.length);
   useFollowActiveRow(scrollRef, activeId, items.length);
   return (
-    <div className="app-scrollbar workspace-region-main-topic flex min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-1.5 pb-4 pt-0.5 focus:outline-none" data-testid="feed-item-list" id={FEED_ITEM_LIST_ID} ref={scrollRef} tabIndex={-1}>
+    <div className="app-scrollbar workspace-region-main-topic flex min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-1.5 pb-4 pt-0.5 focus:outline-none" data-testid="feed-item-list" id={FEED_ITEM_LIST_ID} ref={scrollRef} style={fontSizes} tabIndex={-1}>
       <section aria-label={t('desktop.feed.title')} className="flex w-full flex-1 flex-col">
         <ul className="m-0 p-0">
           {groups.map((group, index) => (

@@ -68,6 +68,8 @@ export const ZH_HANS_DESKTOP_CLOUD_FETCHING_TRANSLATIONS: Partial<Record<Transla
   'desktop.feed.outline.noPost': '打开一篇文章后，这里显示它的大纲。',
   'desktop.feed.display.titleLines': '标题行数',
   'desktop.feed.display.summaryLines': '列表摘要行数',
+  'desktop.feed.display.titleFontSize': '标题字号',
+  'desktop.feed.display.summaryFontSize': '摘要字号',
   'desktop.feed.display.linesHidden': '不显示',
   'desktop.feed.display.oneLine': '1 行',
   'desktop.feed.display.lineCount': '{count} 行',

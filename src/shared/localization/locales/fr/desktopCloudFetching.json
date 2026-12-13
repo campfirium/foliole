@@ -66,6 +66,8 @@
   "desktop.feed.outline.noPost": "Ouvrez un article pour voir son plan.",
   "desktop.feed.display.titleLines": "Lignes du titre",
   "desktop.feed.display.summaryLines": "Lignes du résumé",
+  "desktop.feed.display.titleFontSize": "Taille du texte des titres",
+  "desktop.feed.display.summaryFontSize": "Taille du texte des résumés",
   "desktop.feed.display.linesHidden": "Masqué",
   "desktop.feed.display.oneLine": "1 ligne",
   "desktop.feed.display.lineCount": "{count} lignes",

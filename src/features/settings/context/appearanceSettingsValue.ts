@@ -59,7 +59,10 @@ function createNavigationTypographyValue(state: AppearanceStateValues) {
   return {
     nodeListRowSpacing: state.nodeListRowSpacingState,
     resetNodeListRowSpacing: state.resetNodeListRowSpacing,
-    setNodeListRowSpacing: state.setNodeListRowSpacing
+    setNodeListRowSpacing: state.setNodeListRowSpacing,
+    topicListFontSize: state.topicListFontSizeState,
+    resetTopicListFontSize: state.resetTopicListFontSize,
+    setTopicListFontSize: state.setTopicListFontSize
   };
 }
 
@@ -123,6 +126,7 @@ export function useAppearanceSettingsValue(state: AppearanceStateValues): Appear
       state.markdownSyntaxVisibilityState,
       state.monospaceFontPresetState,
       state.nodeListRowSpacingState,
+      state.topicListFontSizeState,
       state.pdfReadingModeState,
       state.readingContentWidthState,
       state.readingFontWeightSettings,

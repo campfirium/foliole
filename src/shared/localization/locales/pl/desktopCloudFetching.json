@@ -66,6 +66,8 @@
   "desktop.feed.outline.noPost": "Otwórz wpis, aby zobaczyć jego konspekt.",
   "desktop.feed.display.titleLines": "Wiersze tytułu",
   "desktop.feed.display.summaryLines": "Wiersze streszczenia",
+  "desktop.feed.display.titleFontSize": "Rozmiar czcionki tytułów",
+  "desktop.feed.display.summaryFontSize": "Rozmiar czcionki streszczeń",
   "desktop.feed.display.linesHidden": "Ukryte",
   "desktop.feed.display.oneLine": "1 wiersz",
   "desktop.feed.display.lineCount": "Wiersze: {count}",
