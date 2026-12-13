@@ -5,7 +5,7 @@ import { onWindowEscape } from '../platform/keyboard';
 export function useDismissibleSurface(args: {
   enabled?: boolean;
   onDismiss: () => void;
-  shouldDismiss?: (event: KeyboardEvent) => boolean;
+  shouldDismiss?: (event: KeyboardEvent) => boolean | 'native';
 }) {
   const { enabled = true } = args;
   const latest = useRef(args);
@@ -20,8 +20,9 @@ export function useDismissibleSurface(args: {
       return undefined;
     }
     return onWindowEscape((event) => {
-      if (latest.current.shouldDismiss?.(event) === false) {
-        return false;
+      const decision = latest.current.shouldDismiss?.(event) ?? true;
+      if (decision !== true) {
+        return decision;
       }
       latest.current.onDismiss();
       return true;

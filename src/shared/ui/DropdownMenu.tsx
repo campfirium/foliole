@@ -8,9 +8,9 @@ import { useTranslation } from '../localization/LocalizationProvider';
 import { AppDropdownMenuTrigger, useDropdownMenuCloseFocus } from './DropdownMenuFocusReturn';
 import { AppDropdownMenu } from './DropdownMenuRoot';
 import { appFloatingSurfaceClassName } from './FloatingSurface';
+import { useDismissibleSurface } from './useDismissibleSurface';
 
 import { cn } from '@/shared/lib/utils';
-import { onWindowEscape } from '@/shared/platform/keyboard';
 
 interface AppSelectionDropdownMenuProps {
   children: ReactNode;
@@ -160,7 +160,7 @@ function AppSelectionDropdownMenu({
   const t = useTranslation();
   const menuRef = useRef<HTMLDivElement | null>(null);
   const position = useClampedMenuPosition(menuRef, left, top, children);
-  useEffect(() => onWindowEscape(onClose), [onClose]);
+  useDismissibleSurface({ onDismiss: onClose });
   useEffect(() => {
     if (outsidePointerMode !== 'passthrough') {
       return undefined;

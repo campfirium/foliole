@@ -126,6 +126,7 @@ export function SettingsPanelDialog(props: SettingsPanelDialogProps) {
           aria-describedby={undefined}
           className={settingsDialogSurfaceClassName(`${settingsDialogGrid} ${canDrag ? '[-webkit-app-region:no-drag]' : ''} ${props.isPreviewActive ? 'pointer-events-none opacity-0' : ''}`)}
           data-settings-root-dialog="true"
+          escapeLayer={false}
           inert={props.isPreviewActive}
           ref={drag.panelRef}
           onEscapeKeyDown={(event) => {

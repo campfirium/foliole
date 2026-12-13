@@ -4,8 +4,8 @@ import type { RefObject } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useTranslation } from '../../../../shared/localization/LocalizationProvider';
-import { onWindowEscape } from '../../../../shared/platform/keyboard';
 import { appFloatingSurfaceClassName, settingsColorSwatchClassName, settingsPaletteButtonClassName, settingsUtilityIconButtonClassName } from '../../../../shared/ui';
+import { useDismissibleSurface } from '../../../../shared/ui/useDismissibleSurface';
 
 import { cn } from '@/shared/lib/utils';
 
@@ -124,7 +124,7 @@ function useThemeFavoritesPopoverDismiss(args: {
     return () => document.removeEventListener('mousedown', handlePointerDown, true);
   }, [args.onClose, args.panelRef, args.triggerRef]);
 
-  useEffect(() => onWindowEscape(args.onClose), [args.onClose]);
+  useDismissibleSurface({ onDismiss: args.onClose });
 }
 
 export function WorkspaceSurfaceThemeFavoritesPopover(props: {

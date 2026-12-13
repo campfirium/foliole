@@ -6,9 +6,9 @@ import { definedProps } from '../../shared/lib/definedProps';
 import {
   type NativeKeydownPayload,
   onNativeKeydown,
-  onWindowEscape,
   onWindowKeydownCapture
 } from '../../shared/platform/keyboard';
+import { useDismissibleSurface } from '../../shared/ui/useDismissibleSurface';
 
 const QUICK_SET_TIMEOUT_MS = 4000;
 
@@ -84,12 +84,7 @@ function usePriorityQuickSetListeners(args: {
   onPriorityChange: (nodeId: string, priority: number) => void;
   shortcuts?: CommandShortcutSet;
 }) {
-  useEffect(() => {
-    if (!args.isActive) {
-      return undefined;
-    }
-    return onWindowEscape(args.cancel);
-  }, [args.cancel, args.isActive]);
+  useDismissibleSurface({ enabled: args.isActive, onDismiss: args.cancel });
 
   useEffect(
     () =>

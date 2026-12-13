@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 
-import { onWindowEscape } from '../../../shared/platform/keyboard';
+import { useDismissibleSurface } from '../../../shared/ui/useDismissibleSurface';
 import { useWorkspaceStore, type ReviewSessionState } from '../../../store/workspaceStore';
 import { HOME_NODE_ID } from '../model/specialNodes';
 import type { WorkspaceListNodesById } from '../model/workspaceListNode';
@@ -101,15 +101,7 @@ function useNodeListTreeControllers(args: {
     trashedNodeIds: args.trashedNodeIds
   });
 
-  useEffect(() => {
-    if (!contextMenu.contextMenuMode) {
-      return undefined;
-    }
-    return onWindowEscape(() => {
-      contextMenu.closeContextMenu();
-      return true;
-    });
-  }, [contextMenu.closeContextMenu, contextMenu.contextMenuMode]);
+  useDismissibleSurface({ enabled: Boolean(contextMenu.contextMenuMode), onDismiss: contextMenu.closeContextMenu });
 
   return { collapse, contextMenu, handleSelectNode };
 }

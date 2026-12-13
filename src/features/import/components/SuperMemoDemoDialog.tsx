@@ -9,7 +9,6 @@ import {
 import {
   settingsDialogFooterInset, settingsDialogGrid, settingsDialogPane, settingsDialogPaneHeader
 } from '../../../shared/ui/settingsDialogBounds';
-import { useDismissibleSurface } from '../../../shared/ui/useDismissibleSurface';
 import { SUPER_MEMO_DEMO_COLLECTION_NAME } from '../model/superMemoDemoCollection';
 
 import { SuperMemoDemoContent } from './SuperMemoDemoContent';
@@ -37,7 +36,6 @@ export function SuperMemoDemoDialog({ onClose }: { onClose(): void }) {
   const titleId = useId();
   const model = useSuperMemoDemoWalkthrough();
   const { step, setStep } = model;
-  useDismissibleSurface({ onDismiss: onClose });
   return (
     <AppDialog open onOpenChange={open => { if (!open) onClose(); }}>
       <AppDialogPortal>

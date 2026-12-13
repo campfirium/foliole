@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useTranslation } from '../../../../shared/localization/LocalizationProvider';
-import { onWindowEscape } from '../../../../shared/platform/keyboard';
 import {
   settingsColorSwatchClassName,
   settingsFieldClassName
 } from '../../../../shared/ui';
+import { useDismissibleSurface } from '../../../../shared/ui/useDismissibleSurface';
 import {
   buildWorkspaceSurfaceAutoColumnPalette,
   type WorkspaceSurfaceAutoPaletteMode,
@@ -38,12 +38,12 @@ function useAutomaticSeedPopoverState(color: WorkspaceSurfaceColorValue) {
       }
     };
     window.addEventListener('pointerdown', handlePointerDown);
-    const unlistenEscape = onWindowEscape(() => setOpen(false));
     return () => {
       window.removeEventListener('pointerdown', handlePointerDown);
-      unlistenEscape();
     };
   }, [open]);
+
+  useDismissibleSurface({ enabled: open, onDismiss: () => setOpen(false) });
 
   return { draft, open, setDraft, setOpen };
 }

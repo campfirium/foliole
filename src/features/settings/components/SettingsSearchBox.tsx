@@ -7,12 +7,12 @@ import type { SettingsSearchResult } from '../model/settingsSearch';
 import { querySettingsSearchTips } from '../model/settingsSearchTips';
 
 import { cn } from '@/shared/lib/utils';
-import { onWindowEscape } from '@/shared/platform/keyboard';
 import {
   settingsFieldClassName,
   settingsPopoverSurfaceClassName,
   settingsSelectableOptionClassName
 } from '@/shared/ui';
+import { useDismissibleSurface } from '@/shared/ui/useDismissibleSurface';
 
 export interface SettingsSearchBoxProps {
   activeResultIndex: number;
@@ -111,13 +111,13 @@ function useSettingsSearchEscape(params: {
   onQueryChange: (query: string) => void;
   setIsOpen: (isOpen: boolean) => void;
 }) {
-  useEffect(() => {
-    if (!params.isOpen) return undefined;
-    return onWindowEscape(() => {
+  useDismissibleSurface({
+    enabled: params.isOpen,
+    onDismiss: () => {
       if (params.hasQuery) params.onQueryChange('');
       params.setIsOpen(false);
-    });
-  }, [params.hasQuery, params.isOpen, params.onQueryChange, params.setIsOpen]);
+    }
+  });
 }
 
 function useSettingsSearchHandlers(params: {

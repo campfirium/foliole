@@ -122,7 +122,7 @@ it('uses compact icon defaults and closes nested icon editing before settings', 
   fireEvent.click(topicIconRow.getByRole('button', { name: 'Edit Topic (base) shape' }));
   expect(screen.getByLabelText('Search icons').className).toContain('focus-visible:ring-0');
 
-  fireEvent.keyDown(window, { key: 'Escape' });
+  fireEvent.keyDown(screen.getByLabelText('Search icons'), { key: 'Escape' });
 
   expect(screen.queryByRole('dialog', { name: 'Edit Topic (base) marker' })).not.toBeInTheDocument();
   expect(screen.getByLabelText('Settings dialog')).toBeInTheDocument();

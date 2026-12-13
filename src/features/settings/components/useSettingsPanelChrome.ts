@@ -6,9 +6,6 @@ import {
 } from '../../../shared/platform/keyboard';
 import { useDismissibleSurface } from '../../../shared/ui/useDismissibleSurface';
 
-const FOREGROUND_DIALOG_SELECTOR = '[role="dialog"].z-modal:not([data-settings-root-dialog="true"])';
-const NESTED_SETTINGS_DIALOG_SELECTOR = '[data-settings-nested-dialog="true"]';
-
 export function useSettingsPreviewMode() {
   const [isPreviewActive, setIsPreviewActive] = useState(false);
   const restorePreviewRef = useRef<(() => void) | null>(null);
@@ -58,10 +55,7 @@ export function useSettingsPanelEscape(
 ) {
   useDismissibleSurface({
     onDismiss: onClose,
-    shouldDismiss: () =>
-      !document.querySelector(FOREGROUND_DIALOG_SELECTOR) &&
-      !document.querySelector(NESTED_SETTINGS_DIALOG_SELECTOR) &&
-      searchQueryRef.current.trim().length === 0 &&
-      !isPreviewActive
+    // With a search query the dialog stays open, and nothing below it may answer.
+    shouldDismiss: () => (searchQueryRef.current.trim().length > 0 ? 'native' : !isPreviewActive)
   });
 }

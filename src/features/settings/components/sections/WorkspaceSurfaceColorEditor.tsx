@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { useTranslation } from '../../../../shared/localization/LocalizationProvider';
-import { onWindowEscape } from '../../../../shared/platform/keyboard';
 import { appFloatingSurfaceClassName } from '../../../../shared/ui';
+import { useDismissibleSurface } from '../../../../shared/ui/useDismissibleSurface';
 import {
   formatWorkspaceSurfaceColorCss,
   parseWorkspaceSurfaceColor,
@@ -53,10 +53,8 @@ function useCloseInteractions(onClose: () => void) {
         onClose();
       }
     };
-    const unlistenEscape = onWindowEscape(onClose);
     window.addEventListener('pointerdown', handlePointerDown);
     return () => {
-      unlistenEscape();
       window.removeEventListener('pointerdown', handlePointerDown);
       restoreFocusRef.current?.focus();
     };
@@ -119,6 +117,7 @@ export function WorkspaceSurfaceColorEditor(props: {
   };
   const commitColor = (color: WorkspaceSurfaceColorValue) => props.onCommit(formatWorkspaceSurfaceColorCss(color));
   useCloseInteractions(props.onClose);
+  useDismissibleSurface({ onDismiss: props.onClose });
 
   return <WorkspaceSurfaceColorEditorBody bounds={props.bounds} currentColor={currentColor} draft={draft} onCommit={commitColor} position={props.anchorPoint} />;
 }

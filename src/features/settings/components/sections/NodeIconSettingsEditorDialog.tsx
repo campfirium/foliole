@@ -1,7 +1,5 @@
-import { useEffect } from 'react';
 
 import { useTranslation } from '../../../../shared/localization/LocalizationProvider';
-import { onWindowEscape } from '../../../../shared/platform/keyboard';
 import {
   AppButton,
   AppDialog,
@@ -44,13 +42,6 @@ export function NodeIconSettingsEditorDialog(props: {
   state: ReturnType<typeof useNodeIconSettingsState>;
 }) {
   const t = useTranslation();
-  useEffect(() => {
-    if (!props.open) return undefined;
-    return onWindowEscape(() => {
-      props.onClose();
-      return true;
-    });
-  }, [props.onClose, props.open]);
   if (!props.open) return null;
   return (
     <AppDialog open onOpenChange={(open) => !open && props.onClose()}>

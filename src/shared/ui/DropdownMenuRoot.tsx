@@ -3,6 +3,7 @@ import { useContext, useEffect, useId, useRef, useState, type ComponentPropsWith
 
 import { DropdownMenuOpeningContext, type DropdownMenuOpening } from './DropdownMenuFocusReturn';
 import { FloatingBarMenuContext } from './FloatingBar';
+import { useDismissibleSurface } from './useDismissibleSurface';
 
 export function AppDropdownMenu(
   { defaultOpen = false, open: controlledOpen, onOpenChange, ...props }: ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Root>
@@ -12,6 +13,8 @@ export function AppDropdownMenu(
   const [open, setOpen] = useState(defaultOpen);
   const visible = controlledOpen ?? open;
   const opening = useRef<DropdownMenuOpening>({ pending: null, active: null });
+  // Radix closes the menu; the layer only keeps surfaces below it from answering.
+  useDismissibleSurface({ enabled: visible, onDismiss: () => undefined, shouldDismiss: () => 'native' });
   useEffect(() => {
     activity?.(id, visible);
     return () => activity?.(id, false);

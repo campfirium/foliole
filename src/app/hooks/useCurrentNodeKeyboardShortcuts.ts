@@ -122,7 +122,7 @@ function useCurrentNodeEditingEscape(
       editingContextRef.current = false;
       setIsEditing(false);
     },
-    shouldDismiss: () => !transientSurfaceOpen && !document.querySelector('[role="dialog"]')
+    shouldDismiss: () => !transientSurfaceOpen
   });
 }
 

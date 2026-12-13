@@ -2,11 +2,12 @@ import { ChevronDown } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
-import { onWindowEscape, onWindowKeydown } from '../../shared/platform/keyboard';
+import { onWindowKeydown } from '../../shared/platform/keyboard';
 import {
   AppButton, AppDropdownMenu, AppDropdownMenuCheckItem, AppDropdownMenuContent,
   AppDropdownMenuTrigger, appFloatingSurfaceClassName
 } from '../../shared/ui';
+import { useDismissibleSurface } from '../../shared/ui/useDismissibleSurface';
 import type { useReviewTopicDelayPanel } from '../hooks/useReviewTopicDelayPanel';
 
 import { ReviewTopicPostponeForm } from './ReviewTopicPostponeForm';
@@ -18,33 +19,23 @@ function isDigitKey(value: string) {
 }
 
 function useReviewTopicDelayPanelKeys(
-  props: ReviewTopicDelayPanelProps, menuOpen: boolean, closeMenu: () => void
+  props: ReviewTopicDelayPanelProps, menuOpen: boolean
 ) {
-  const isOpenRef = useRef(props.isOpen);
-  isOpenRef.current = props.isOpen;
   useEffect(() => {
     if (!props.isOpen) return;
-    const handleEscape = () => {
-      if (!isOpenRef.current) {
-        return false;
-      }
-      if (menuOpen) closeMenu();
-      else props.close();
-      return undefined;
-    };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (!menuOpen && props.unit === 'weeks' && isDigitKey(event.key)) {
         event.preventDefault();
         void props.submit(Number(event.key));
       }
     };
-    const unlistenEscape = onWindowEscape(handleEscape);
     const unlistenKeydown = onWindowKeydown(handleKeyDown);
     return () => {
-      unlistenEscape();
       unlistenKeydown();
     };
-  }, [closeMenu, menuOpen, props]);
+  }, [menuOpen, props]);
+  // The unit menu takes its own layer above this one.
+  useDismissibleSurface({ enabled: props.isOpen, onDismiss: props.close });
 }
 
 function PostponeUnitMenu({ unit, changeUnit, open, onOpenChange }: Pick<ReviewTopicDelayPanelProps, 'unit' | 'changeUnit'> & {
@@ -85,7 +76,7 @@ function PostponeUnitMenu({ unit, changeUnit, open, onOpenChange }: Pick<ReviewT
 export function ReviewTopicDelayPanel(props: ReviewTopicDelayPanelProps) {
   const t = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
-  useReviewTopicDelayPanelKeys(props, menuOpen, () => setMenuOpen(false));
+  useReviewTopicDelayPanelKeys(props, menuOpen);
   if (!props.isOpen) return null;
   return (
     <div className="fixed inset-0 z-modal flex items-center justify-center px-4" role="presentation">

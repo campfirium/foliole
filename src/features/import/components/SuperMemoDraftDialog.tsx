@@ -11,7 +11,6 @@ import {
   AppDialogOverlay, AppDialogPortal, settingsDialogSurfaceClassName
 } from '../../../shared/ui';
 import { settingsDialogGrid, settingsDialogPane, settingsDialogPaneHeader } from '../../../shared/ui/settingsDialogBounds';
-import { useDismissibleSurface } from '../../../shared/ui/useDismissibleSurface';
 
 import { SuperMemoDraftActions } from './SuperMemoDraftActions';
 import { useSuperMemoPreviewNavigation } from './SuperMemoEntryPreview';
@@ -35,9 +34,14 @@ function DraftHeader({ name }: { name: string | undefined }) {
   );
 }
 
+// Escape first clears a failure notice; the next press closes the dialog.
+function keepDraftOpenOnEscape(event: Event, { busy, error, setError }: Pick<ReturnType<typeof useSuperMemoDraft>, 'busy' | 'error' | 'setError'>) {
+  if (error || busy) event.preventDefault();
+  if (error) setError(false);
+}
+
 function useSuperMemoDraftNavigation(
-  { busy, error, setError }: Pick<ReturnType<typeof useSuperMemoDraft>, 'busy' | 'error' | 'setError'>,
-  open: boolean, close: () => void
+  busy: ReturnType<typeof useSuperMemoDraft>['busy'], close: () => void
 ) {
   const [step, setStep] = useState<{
     id: SuperMemoMigrationStep; source: ReturnType<typeof useSuperMemoDraft>['source'];
@@ -51,14 +55,6 @@ function useSuperMemoDraftNavigation(
     if (busy) return;
     close();
   }
-
-  useDismissibleSurface({
-    enabled: open,
-    onDismiss: () => {
-      if (error) setError(false);
-      else dismissDialog();
-    }
-  });
 
   return { step, setStep, resetNavigation, dismissDialog };
 }
@@ -132,7 +128,7 @@ export function SuperMemoDraftDialog({ open, close, initialGrades, translate }: 
   const { draft, source, busy, error, setError, result, loadSource } = model;
   const { review, closeReview, startImport, applyUpdate } = useDraftReview(model);
   const sourceContent = useSourceContent(model, open);
-  const { step, setStep, resetNavigation, dismissDialog } = useSuperMemoDraftNavigation({ busy, error, setError }, open && !result?.directoryUpdate && !review, closeSession);
+  const { step, setStep, resetNavigation, dismissDialog } = useSuperMemoDraftNavigation(busy, closeSession);
   const previewNavigation = useSuperMemoPreviewNavigation(source);
   const preview = draft?.preview;
   const update = preview?.directoryUpdate;
@@ -158,7 +154,7 @@ export function SuperMemoDraftDialog({ open, close, initialGrades, translate }: 
         <AppDialogContent aria-labelledby={titleId} aria-describedby={undefined}
           className={settingsDialogSurfaceClassName(settingsDialogGrid)}
           style={translate ? { translate } : undefined} onInteractOutside={event => event.preventDefault()}
-          onEscapeKeyDown={event => { if (error || busy) event.preventDefault(); }}>
+          onEscapeKeyDown={event => keepDraftOpenOnEscape(event, { busy, error, setError })}>
           <SuperMemoMigrationSteps titleId={titleId} current={current} disabled={busy}
             hasBatch={Boolean(result?.batchId ?? model.selection?.panel?.batchId ?? update?.batchId)} onChange={navigate} />
           <div className={settingsDialogPane}>

@@ -96,8 +96,7 @@ function useFloatingSidebarState(isImmersiveMode: boolean, measureWindow: boolea
   }, [dismiss, isImmersiveMode]);
   useDismissibleSurface({
     enabled: Boolean(openSide || hoverSide),
-    onDismiss: dismiss,
-    shouldDismiss: () => !hasOpenSidebarMenu()
+    onDismiss: dismiss
   });
   return { floating, openSide, setOpenSide, dismiss, windowWidth, hoverSide, openOnHover };
 }

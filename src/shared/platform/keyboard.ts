@@ -3,7 +3,9 @@ import { getElectronAPI, type NativeKeyboardInputPayload } from './electronApi';
 export type KeydownUnlisten = () => void;
 export type NativeKeydownPayload = NativeKeyboardInputPayload;
 
-type KeydownHandler = (event: KeyboardEvent) => boolean | void;
+// 'native' stops lower layers but leaves the event to the surface's own handling.
+export type EscapeResult = boolean | 'native' | void;
+type KeydownHandler = (event: KeyboardEvent) => EscapeResult;
 
 type KeydownEntry = {
   handler: KeydownHandler;
@@ -58,8 +60,15 @@ function stopWindowKeydownIfIdle() {
 function consumeEscapeEntries(event: KeyboardEvent, entries: KeydownEntry[]) {
   for (let index = entries.length - 1; index >= 0; index -= 1) {
     const entry = entries[index];
-    if (!entry || entry.handler(event) === false) {
+    if (!entry) {
       continue;
+    }
+    const result = entry.handler(event);
+    if (result === false) {
+      continue;
+    }
+    if (result === 'native') {
+      return 'native';
     }
     event.preventDefault();
     event.stopPropagation();
@@ -92,7 +101,8 @@ function dispatchNativeEscapeFallback(payload: NativeKeyboardInputPayload) {
     if (nativeEscapeFallbackId !== fallbackId || consumedDomEscapeSequence !== scheduledDomEscapeSequence) {
       return;
     }
-    if (consumeEscape(createNativeEscapeEvent())) {
+    // A 'native' layer ignored the synthetic event, so there is no twin to swallow.
+    if (consumeEscape(createNativeEscapeEvent()) === true) {
       nativeFallbackConsumedAt = performance.now();
     }
   }, 0);
@@ -201,11 +211,11 @@ export function onNativeKeydown(handler: (payload: NativeKeydownPayload) => void
   return getElectronAPI()?.onNativeKeyboardInput?.(handler) ?? (() => undefined);
 }
 
-export function onWindowEscape(handler: (event: KeyboardEvent) => boolean | void): KeydownUnlisten {
+export function onWindowEscape(handler: (event: KeyboardEvent) => EscapeResult): KeydownUnlisten {
   return registerWindowKeydown(escapeEntries, handler);
 }
 
-export function onWindowPriorityEscape(handler: (event: KeyboardEvent) => boolean | void): KeydownUnlisten {
+export function onWindowPriorityEscape(handler: (event: KeyboardEvent) => EscapeResult): KeydownUnlisten {
   return registerWindowKeydown(priorityEscapeEntries, handler);
 }
 

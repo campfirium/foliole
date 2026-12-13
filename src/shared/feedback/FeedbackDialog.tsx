@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { useLocalization, useTranslation } from '../localization/LocalizationProvider';
 import { useAppVersion } from '../platform/appVersion';
-import { onWindowEscape } from '../platform/keyboard';
 import { useDemoRuntimeState } from '../platform/runtime/demoRuntime';
 import {
   AppDialog,
@@ -42,13 +41,6 @@ interface FeedbackSubmitResponse {
 
 export function FeedbackDialog({ companionPlatform, endpoint, onClose, open, turnstileSiteKey }: FeedbackDialogProps) {
   const controller = useFeedbackDialogController({ companionPlatform, endpoint, open, turnstileSiteKey });
-  useEffect(() => {
-    if (!open) return undefined;
-    return onWindowEscape(() => {
-      onClose();
-      return true;
-    });
-  }, [onClose, open]);
   return (
     <AppDialog onOpenChange={(nextOpen) => (nextOpen ? undefined : onClose())} open={open}>
       <AppDialogPortal>

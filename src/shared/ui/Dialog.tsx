@@ -2,6 +2,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import * as React from 'react';
 
 import { appFloatingSurfaceClassName } from './FloatingSurface';
+import { NativeEscapeLayer } from './NativeEscapeLayer';
 
 import { cn } from '@/shared/lib/utils';
 
@@ -25,12 +26,14 @@ AppDialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 type AppDialogContentProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
   layout?: 'bare' | 'task' | 'notice';
   placement?: 'center' | 'bottom' | 'fullscreen';
+  /** Off only for a dialog that registers its own Escape layer. */
+  escapeLayer?: boolean;
 };
 
 const AppDialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   AppDialogContentProps
->(({ className, layout = 'bare', placement = 'center', onOpenAutoFocus, ...props }, ref) => {
+>(({ children, className, escapeLayer = true, layout = 'bare', placement = 'center', onOpenAutoFocus, ...props }, ref) => {
   const contentRef = React.useRef<React.ElementRef<typeof DialogPrimitive.Content> | null>(null);
   const setContentRef = React.useCallback(
     (node: React.ElementRef<typeof DialogPrimitive.Content> | null) => {
@@ -83,7 +86,10 @@ const AppDialogContent = React.forwardRef<
       onOpenAutoFocus={handleOpenAutoFocus}
       tabIndex={-1}
       {...props}
-    />
+    >
+      {escapeLayer ? <NativeEscapeLayer surfaceRef={contentRef} /> : null}
+      {children}
+    </DialogPrimitive.Content>
   );
 });
 AppDialogContent.displayName = DialogPrimitive.Content.displayName;

@@ -73,7 +73,11 @@ beforeEach(() => {
   });
 });
 
-afterEach(() => { delete window.electronAPI; });
+afterEach(async () => {
+  delete window.electronAPI;
+  // Let the native/DOM twin window of the previous press lapse before the next case.
+  await new Promise((resolve) => setTimeout(resolve, 110));
+});
 
 function installNativeKeyboard() {
   const listeners = new Set<(payload: NativeKeyboardInputPayload) => void>();

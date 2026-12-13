@@ -1,6 +1,8 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { onWindowEscape } from '../../../shared/platform/keyboard';
+
 import { useSettingsPanelEscape } from './useSettingsPanelChrome';
 
 beforeEach(() => {
@@ -25,39 +27,15 @@ it('closes settings from the shared Escape stack', () => {
   expect(onClose).toHaveBeenCalledTimes(1);
 });
 
-it('lets nested settings dialogs handle Escape before the settings panel', () => {
-  const onClose = vi.fn();
-  renderSettingsEscape(onClose);
-  const nestedDialog = document.createElement('div');
-  nestedDialog.setAttribute('data-settings-nested-dialog', 'true');
-  document.body.append(nestedDialog);
-
-  pressEscape();
-
-  expect(onClose).not.toHaveBeenCalled();
-  nestedDialog.remove();
-});
-
-it('lets foreground app dialogs handle Escape before the settings panel', () => {
-  const onClose = vi.fn();
-  renderSettingsEscape(onClose);
-  const foregroundDialog = document.createElement('div');
-  foregroundDialog.setAttribute('aria-label', 'Feedback');
-  foregroundDialog.setAttribute('role', 'dialog');
-  foregroundDialog.className = 'z-modal';
-  document.body.append(foregroundDialog);
-
-  pressEscape();
-
-  expect(onClose).not.toHaveBeenCalled();
-  foregroundDialog.remove();
-});
-
 it('lets settings search consume Escape before closing settings', () => {
   const onClose = vi.fn();
+  const closeBelow = vi.fn();
+  const unlisten = onWindowEscape(closeBelow);
   renderSettingsEscape(onClose, 'feedback');
 
   pressEscape();
 
   expect(onClose).not.toHaveBeenCalled();
+  expect(closeBelow).not.toHaveBeenCalled();
+  unlisten();
 });

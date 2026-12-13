@@ -7,7 +7,6 @@ import { FeedbackDialog } from '../../shared/feedback/FeedbackDialog';
 import { ZH_HANS_FEEDBACK_TRANSLATIONS } from '../../shared/localization/locales/zhHansFeedback';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
 import { preloadTranslationCatalog } from '../../shared/localization/translations';
-import { onWindowEscape } from '../../shared/platform/keyboard';
 
 vi.mock('../../shared/ui', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../shared/ui')>();
@@ -40,21 +39,6 @@ function createPastedImage(name: string, bytes = 'image-bytes') {
   });
   return file;
 }
-
-describe('FeedbackDialog shell behavior', () => {
-  it('closes from the shared Escape stack before background handlers', () => {
-    const backgroundClose = vi.fn();
-    const onClose = vi.fn();
-    const unlistenBackground = onWindowEscape(backgroundClose);
-    renderWithLocalization(<FeedbackDialog endpoint="https://feedback.example.test" onClose={onClose} open />);
-
-    window.dispatchEvent(new KeyboardEvent('keydown', { cancelable: true, key: 'Escape' }));
-
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(backgroundClose).not.toHaveBeenCalled();
-    unlistenBackground();
-  });
-});
 
 describe('FeedbackDialog text submission', () => {
   it('keeps submit disabled until feedback text is present', () => {
