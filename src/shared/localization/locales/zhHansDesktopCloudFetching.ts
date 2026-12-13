@@ -1,9 +1,7 @@
 import type { TranslationKey } from '../translations';
 
 export const ZH_HANS_DESKTOP_CLOUD_FETCHING_TRANSLATIONS: Partial<Record<TranslationKey, string>> = {
-  'desktop.feed.cloudFetching.service': 'Cloudflare 服务',
   'desktop.feed.cloudFetching.connect': '连接 Cloudflare',
-  'desktop.feed.cloudFetching.connectDescription': '在浏览器中授权 Foliole，即可在你自己的 Cloudflare 账号中部署服务。免费计划有用量限制，Workers 付费计划可能产生费用。',
   'desktop.feed.cloudFetching.manual': '手动连接（高级）',
   'desktop.feed.cloudFetching.cliGuide': '部署指南',
   'desktop.feed.cloudFetching.update': '更新云端服务',
@@ -68,6 +66,11 @@ export const ZH_HANS_DESKTOP_CLOUD_FETCHING_TRANSLATIONS: Partial<Record<Transla
   'desktop.feed.summaryNote': '这篇只有摘要。',
   'desktop.feed.summaryNoteRemote': '这篇只有摘要，全文只能在抓取这个订阅的电脑上抓取。',
   'desktop.feed.outline.noPost': '打开一篇文章后，这里显示它的大纲。',
+  'desktop.feed.display.titleLines': '标题行数',
+  'desktop.feed.display.summaryLines': '列表摘要行数',
+  'desktop.feed.display.linesHidden': '不显示',
+  'desktop.feed.display.oneLine': '1 行',
+  'desktop.feed.display.lineCount': '{count} 行',
   'desktop.feed.display.padding': '正文左右留白',
   'desktop.feed.display.paddingDescription': '默认跟随 Main 工作区。',
   'desktop.feed.display.paddingFollow': '跟随 Main',

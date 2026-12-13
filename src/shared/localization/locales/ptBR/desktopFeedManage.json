@@ -1,7 +1,5 @@
 {
   "desktop.feed.enabled.title": "Ativar Feed",
-  "desktop.feed.enabled.description": "Desativar o Feed oculta a visualização e interrompe as buscas neste computador. Suas assinaturas e postagens são mantidas.",
-  "desktop.feed.enabled.offDescription": "Suas assinaturas e postagens são mantidas.",
   "desktop.feed.manage.count": "{count} feeds",
   "desktop.feed.manage.search": "Pesquisar feeds",
   "desktop.feed.manage.failing": "Problemas {count}",
@@ -32,8 +30,6 @@
   "desktop.feed.manage.title": "Gerenciar assinaturas",
   "desktop.feed.manage.close": "Voltar",
   "desktop.feed.manage.description": "Aqui ficam o status, a última atualização, o intervalo de atualização e a política de texto completo de cada assinatura; clique com o botão direito em uma assinatura para atualizar, editar ou cancelar.",
-  "desktop.feed.manage.inSettingsTitle": "Assinaturas",
-  "desktop.feed.manage.inSettingsDescription": "Gerencie assinaturas e importe ou exporte OPML.",
   "desktop.feed.failure.temporary": "Não foi possível buscar agora; uma nova tentativa será feita automaticamente.",
   "desktop.feed.failure.longTerm": "Sem conseguir buscar há muito tempo; o endereço pode estar inativo. Edite o endereço ou cancele a assinatura.",
   "desktop.feed.failure.longTermShort": "Sem conseguir buscar há muito tempo; veja detalhes em Gerenciar assinaturas",

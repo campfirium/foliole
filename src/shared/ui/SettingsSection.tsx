@@ -5,6 +5,8 @@ import { cn } from '@/shared/lib/utils';
 
 export interface SettingsSectionProps {
   actions?: ReactNode;
+  /** Centers a single action beside a long description instead of pinning it to the title. */
+  actionsAlign?: 'center' | 'start';
   ariaLabel?: string;
   children: ReactNode;
   className?: string;
@@ -19,6 +21,7 @@ export interface SettingsSectionProps {
 
 function SettingsSectionHeader(props: {
   actions: ReactNode;
+  actionsAlign: 'center' | 'start' | undefined;
   contentId: string;
   description: string | undefined;
   descriptionId: string;
@@ -86,12 +89,13 @@ function DisclosureChevron({ expanded }: { expanded: boolean | undefined }) {
 
 function StaticSettingsSectionHeader(props: {
   actions: ReactNode;
+  actionsAlign: 'center' | 'start' | undefined;
   description: string | undefined;
   title: string | undefined;
   titleActions: ReactNode;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4">
+    <div className={cn('flex justify-between gap-4', props.actionsAlign === 'center' ? 'items-center' : 'items-start')}>
       <div className="min-w-0">
         {props.title ? (
           <div className="flex items-center gap-2">
@@ -110,6 +114,7 @@ function StaticSettingsSectionHeader(props: {
 
 export function SettingsSection({
   actions,
+  actionsAlign,
   ariaLabel,
   children,
   className,
@@ -140,6 +145,7 @@ export function SettingsSection({
         <div className="px-settings-panel-x pb-3" data-settings-section-header>
           <SettingsSectionHeader
             actions={actions}
+            actionsAlign={actionsAlign}
             contentId={contentId}
             description={description}
             descriptionId={descriptionId}

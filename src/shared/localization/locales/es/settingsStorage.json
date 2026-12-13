@@ -239,5 +239,5 @@
   "settings.externalSources.management.replaceTitle": "Reemplazar {host}",
   "settings.externalSources.management.summary": "Fuentes afectadas: {paths}. Se verán afectadas {sources} fuentes y {topics} temas existentes. Se conservarán los temas, las ubicaciones y los archivos originales existentes.",
   "settings.category.feed.label": "Feed",
-  "settings.category.feed.description": ""
+  "settings.category.feed.description": "Al desactivar Feed se oculta y se detiene la obtención en este equipo. Tus suscripciones y publicaciones se conservan."
 }

@@ -1,7 +1,5 @@
 {
   "desktop.feed.enabled.title": "Activer Feed",
-  "desktop.feed.enabled.description": "Désactiver Feed le masque et arrête la récupération sur cet ordinateur. Vos abonnements et articles sont conservés.",
-  "desktop.feed.enabled.offDescription": "Vos abonnements et articles sont conservés.",
   "desktop.feed.manage.count": "{count} flux",
   "desktop.feed.manage.search": "Rechercher des flux",
   "desktop.feed.manage.failing": "Anomalies {count}",
@@ -32,8 +30,6 @@
   "desktop.feed.manage.title": "Gérer les abonnements",
   "desktop.feed.manage.close": "Retour",
   "desktop.feed.manage.description": "Vous trouverez ici l’état, la dernière mise à jour, l’intervalle d’actualisation et la politique de texte intégral de chaque abonnement ; faites un clic droit sur un abonnement pour l’actualiser, le modifier ou vous désabonner.",
-  "desktop.feed.manage.inSettingsTitle": "Abonnements",
-  "desktop.feed.manage.inSettingsDescription": "Gérez vos abonnements et importez ou exportez en OPML.",
   "desktop.feed.failure.temporary": "Impossible de récupérer pour le moment ; une nouvelle tentative aura lieu automatiquement.",
   "desktop.feed.failure.longTerm": "Impossible de récupérer depuis longtemps ; l’adresse est peut-être inactive. Modifiez l’adresse ou désabonnez-vous.",
   "desktop.feed.failure.longTermShort": "Impossible de récupérer depuis longtemps ; détails dans Gérer les abonnements",

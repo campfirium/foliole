@@ -1,10 +1,11 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeAll, expect, it, vi } from 'vitest';
 
 import type { FeedItemSummary } from '../../../../lib/core/feed/feedStore';
 import { renderWithLocalization } from '../../../shared/localization/testLocalization';
 import { preloadTranslationCatalog } from '../../../shared/localization/translations';
 
+import { feedSummaryLines, feedTitleLines } from './feedListLines';
 import { FeedItemList } from './FeedListParts';
 
 beforeAll(async () => {
@@ -101,4 +102,22 @@ it('scrolls the list after the selection moves, and leaves the scroll alone when
   } finally {
     HTMLElement.prototype.scrollIntoView = original;
   }
+});
+
+it('clamps titles and summaries to the saved line counts, leaving the summary out at zero', () => {
+  renderWithLocalization(<FeedItemList activeId={null} items={[makeItem()]} onSelect={vi.fn()} />);
+  expect(screen.getByText('Local-first storage').style.webkitLineClamp).toBe('2');
+  expect(screen.getByText('Short summary.').style.webkitLineClamp).toBe('2');
+
+  act(() => {
+    feedTitleLines.set(3);
+    feedSummaryLines.set(6);
+  });
+  expect(screen.getByText('Local-first storage').style.webkitLineClamp).toBe('3');
+  expect(screen.getByText('Short summary.').style.webkitLineClamp).toBe('6');
+
+  act(() => feedSummaryLines.set(0));
+  expect(screen.queryByText('Short summary.')).toBeNull();
+  localStorage.removeItem('foliole-feed-list-title-lines');
+  localStorage.removeItem('foliole-feed-list-summary-lines');
 });

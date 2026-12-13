@@ -1,7 +1,5 @@
 {
   "desktop.feed.enabled.title": "Włącz Feed",
-  "desktop.feed.enabled.description": "Wyłączenie Feed ukrywa go i zatrzymuje pobieranie na tym komputerze. Twoje subskrypcje i wpisy pozostają zachowane.",
-  "desktop.feed.enabled.offDescription": "Twoje subskrypcje i wpisy pozostają zachowane.",
   "desktop.feed.manage.count": "Kanały: {count}",
   "desktop.feed.manage.search": "Szukaj kanałów",
   "desktop.feed.manage.failing": "Problemy: {count}",
@@ -32,8 +30,6 @@
   "desktop.feed.manage.title": "Zarządzaj subskrypcjami",
   "desktop.feed.manage.close": "Wstecz",
   "desktop.feed.manage.description": "Tutaj znajdują się stan, ostatnia aktualizacja, interwał odświeżania i zasady pełnej treści każdej subskrypcji; kliknij subskrypcję prawym przyciskiem, aby ją odświeżyć, edytować lub anulować.",
-  "desktop.feed.manage.inSettingsTitle": "Subskrypcje",
-  "desktop.feed.manage.inSettingsDescription": "Zarządzaj subskrypcjami oraz importuj lub eksportuj pliki OPML.",
   "desktop.feed.failure.temporary": "Nie można teraz pobrać; ponowna próba nastąpi automatycznie.",
   "desktop.feed.failure.longTerm": "Od dłuższego czasu nie można pobrać; adres może być nieaktualny. Edytuj adres lub anuluj subskrypcję.",
   "desktop.feed.failure.longTermShort": "Od dłuższego czasu nie można pobrać; szczegóły w Zarządzaj subskrypcjami",

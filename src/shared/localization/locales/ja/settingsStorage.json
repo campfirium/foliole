@@ -239,5 +239,5 @@
   "settings.externalSources.management.replaceTitle": "{host} を置き換え",
   "settings.externalSources.management.summary": "影響を受けるソース: {paths}。{sources} 件のソースと既存のトピック {topics} 件が影響を受けます。既存のトピック、場所、元のファイルは保持されます。",
   "settings.category.feed.label": "Feed",
-  "settings.category.feed.description": ""
+  "settings.category.feed.description": "Feed をオフにすると非表示になり、このコンピューターでの取得が停止します。購読と記事は保持されます。"
 }

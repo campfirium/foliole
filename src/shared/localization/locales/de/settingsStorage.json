@@ -239,5 +239,5 @@
   "settings.externalSources.management.replaceTitle": "Ersetzen: {host}",
   "settings.externalSources.management.summary": "Betroffene Quellen: {paths}. Betroffen sind {sources} Quellen und {topics} bestehende Themen. Bestehende Themen, Speicherorte und Originaldateien bleiben erhalten.",
   "settings.category.feed.label": "Feed",
-  "settings.category.feed.description": ""
+  "settings.category.feed.description": "Durch das Ausschalten von Feed wird der Bereich ausgeblendet und der Abruf auf diesem Computer gestoppt. Ihre Abonnements und Beiträge bleiben erhalten."
 }

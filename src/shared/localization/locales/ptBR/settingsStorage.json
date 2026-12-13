@@ -239,5 +239,5 @@
   "settings.externalSources.management.replaceTitle": "Substituir {host}",
   "settings.externalSources.management.summary": "Fontes afetadas: {paths}. {sources} fontes e {topics} tópicos existentes serão afetados. Os tópicos, locais e arquivos originais existentes serão mantidos.",
   "settings.category.feed.label": "Feed",
-  "settings.category.feed.description": ""
+  "settings.category.feed.description": "Desativar o Feed oculta a visualização e interrompe as buscas neste computador. Suas assinaturas e postagens são mantidas."
 }

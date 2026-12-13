@@ -2,7 +2,7 @@ import type { CloudFetchingSettingsView } from '../../../../lib/platform/nativeF
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { AppButton, AppSwitch, SettingsRow, SettingsSection } from '../../../shared/ui';
 
-import { CloudFetchingCard } from './CloudFetchingCard';
+import { CloudFetchingActions, CloudFetchingOperation } from './CloudFetchingCard';
 import { CloudFetchingManualSection } from './CloudFetchingManualSection';
 import { cloudFetchingNotices } from './feedManagementModel';
 import { cloudFetchingErrorText, useCloudFetching } from './useCloudFetching';
@@ -23,8 +23,13 @@ export function CloudFetchingSection({ buffer }: { buffer: ReturnType<typeof use
   const { busy, cloud, saveEnabled, syncNow, view } = buffer;
   if (!view) return null;
   return (
-    <SettingsSection description={t('desktop.feed.cloudFetching.description')} title={t('desktop.feed.cloudFetching.title')}>
-      <CloudFetchingCard anchorId={view.url ? undefined : CLOUD_FETCHING_SWITCH_ID} cloud={cloud} disabled={busy} view={view} />
+    <SettingsSection
+      actions={<CloudFetchingActions anchorId={view.url ? undefined : CLOUD_FETCHING_SWITCH_ID} cloud={cloud} disabled={busy} view={view} />}
+      actionsAlign={view.url ? 'start' : 'center'}
+      description={view.url || t('desktop.feed.cloudFetching.description')}
+      title={t('desktop.feed.cloudFetching.title')}
+    >
+      <CloudFetchingOperation cloud={cloud} />
       {view.url ? (
         <>
           <SettingsRow controlLayout="inline" description={t('desktop.feed.cloudFetching.enabledDescription')} title={t('desktop.feed.cloudFetching.enabled')}>

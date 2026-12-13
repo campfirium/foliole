@@ -1,7 +1,5 @@
 {
   "desktop.feed.enabled.title": "Feed चालू करें",
-  "desktop.feed.enabled.description": "Feed बंद करने पर यह छिप जाता है और इस कंप्यूटर पर फ़ेचिंग रुक जाती है। आपकी सदस्यताएँ और पोस्ट सुरक्षित रहती हैं।",
-  "desktop.feed.enabled.offDescription": "आपकी सदस्यताएँ और पोस्ट सुरक्षित रहती हैं।",
   "desktop.feed.manage.count": "{count} फ़ीड",
   "desktop.feed.manage.search": "फ़ीड खोजें",
   "desktop.feed.manage.failing": "समस्याएँ {count}",
@@ -32,8 +30,6 @@
   "desktop.feed.manage.title": "सदस्यताएँ प्रबंधित करें",
   "desktop.feed.manage.close": "वापस",
   "desktop.feed.manage.description": "यहाँ हर सदस्यता की स्थिति, अंतिम अपडेट, रीफ़्रेश अंतराल और पूरे लेख की नीति दिखती है; रीफ़्रेश, संपादित या सदस्यता हटाने के लिए किसी सदस्यता पर राइट-क्लिक करें।",
-  "desktop.feed.manage.inSettingsTitle": "सदस्यताएँ",
-  "desktop.feed.manage.inSettingsDescription": "सदस्यताएँ प्रबंधित करें और OPML आयात या निर्यात करें।",
   "desktop.feed.failure.temporary": "अभी फ़ेच नहीं हो पा रहा; यह अपने आप फिर कोशिश करेगा।",
   "desktop.feed.failure.longTerm": "लंबे समय से फ़ेच नहीं हो पा रहा; पता संभवतः बंद हो गया है। पता बदलें या सदस्यता हटाएँ।",
   "desktop.feed.failure.longTermShort": "लंबे समय से फ़ेच नहीं हो पा रहा; विवरण सदस्यताएँ प्रबंधित करें में देखें",

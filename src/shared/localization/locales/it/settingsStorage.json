@@ -239,5 +239,5 @@
   "settings.externalSources.management.replaceTitle": "Sostituisci {host}",
   "settings.externalSources.management.summary": "Fonti interessate: {paths}. Sono interessate {sources} fonti e {topics} argomenti esistenti. Gli argomenti, le posizioni e i file originali esistenti verranno conservati.",
   "settings.category.feed.label": "Feed",
-  "settings.category.feed.description": ""
+  "settings.category.feed.description": "Disattivare Feed lo nasconde e interrompe il recupero su questo computer. Le tue iscrizioni e i tuoi post vengono conservati."
 }

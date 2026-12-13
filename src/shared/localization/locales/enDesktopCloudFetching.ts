@@ -1,8 +1,6 @@
 /** Cloud Fetching: deploying the Worker, why collecting failed, stopped runs, a full Worker, a backlog and feeds it cannot fetch; and the local-network switch that decides which feeds stay off it. */
 export const EN_DESKTOP_CLOUD_FETCHING_TRANSLATIONS = {
-  'desktop.feed.cloudFetching.service': 'Cloudflare service',
   'desktop.feed.cloudFetching.connect': 'Connect Cloudflare',
-  'desktop.feed.cloudFetching.connectDescription': 'Authorize Foliole in your browser to set up the service in your Cloudflare account. The free plan has usage limits. Workers Paid may incur charges.',
   'desktop.feed.cloudFetching.manual': 'Manual connection (advanced)',
   'desktop.feed.cloudFetching.cliGuide': 'Deployment guide',
   'desktop.feed.cloudFetching.update': 'Update cloud service',
@@ -67,6 +65,11 @@ export const EN_DESKTOP_CLOUD_FETCHING_TRANSLATIONS = {
   'desktop.feed.summaryNote': 'This post has only its summary.',
   'desktop.feed.summaryNoteRemote': 'This post has only its summary. This computer cannot fetch the full text.',
   'desktop.feed.outline.noPost': 'Open a post to see its outline.',
+  'desktop.feed.display.titleLines': 'Title lines',
+  'desktop.feed.display.summaryLines': 'Summary lines',
+  'desktop.feed.display.linesHidden': 'Hidden',
+  'desktop.feed.display.oneLine': '1 line',
+  'desktop.feed.display.lineCount': '{count} lines',
   'desktop.feed.display.padding': 'Reading margins',
   'desktop.feed.display.paddingDescription': 'Follows the Main workspace by default.',
   'desktop.feed.display.paddingFollow': 'Follow Main',

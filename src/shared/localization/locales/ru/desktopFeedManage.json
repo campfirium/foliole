@@ -1,7 +1,5 @@
 {
   "desktop.feed.enabled.title": "Включить Feed",
-  "desktop.feed.enabled.description": "Отключение Feed скрывает его и останавливает загрузку на этом компьютере. Ваши подписки и записи сохранятся.",
-  "desktop.feed.enabled.offDescription": "Ваши подписки и записи сохранятся.",
   "desktop.feed.manage.count": "Лент: {count}",
   "desktop.feed.manage.search": "Поиск лент",
   "desktop.feed.manage.failing": "Ошибки: {count}",
@@ -32,8 +30,6 @@
   "desktop.feed.manage.title": "Управление подписками",
   "desktop.feed.manage.close": "Назад",
   "desktop.feed.manage.description": "Здесь показаны статус, последнее обновление, интервал обновления и политика полного текста каждой подписки; нажмите правой кнопкой по подписке, чтобы обновить, изменить или отписаться.",
-  "desktop.feed.manage.inSettingsTitle": "Подписки",
-  "desktop.feed.manage.inSettingsDescription": "Управляйте подписками и импортируйте или экспортируйте OPML.",
   "desktop.feed.failure.temporary": "Сейчас загрузить не удаётся; попытка повторится автоматически.",
   "desktop.feed.failure.longTerm": "Давно не удаётся загрузить; возможно, адрес больше не работает. Измените адрес или отпишитесь.",
   "desktop.feed.failure.longTermShort": "Давно не удаётся загрузить; подробности в Управлении подписками",

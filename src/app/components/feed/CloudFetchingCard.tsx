@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import type { CloudFetchingSettingsView } from '../../../../lib/platform/nativeFeedContract';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
-import { AppButton, SettingsRow } from '../../../shared/ui';
+import { AppButton } from '../../../shared/ui';
 
 import { CloudFetchingAccountPrompt, CloudFetchingRemoveDialog, CloudFetchingSubdomainPrompt } from './CloudFetchingPrompts';
 import type { useCloudFetchingDeployment } from './useCloudFetchingDeployment';
@@ -40,46 +40,46 @@ function CloudFetchingResult({ result }: { result: Cloud['result'] }) {
   );
 }
 
-export function CloudFetchingCard({ anchorId, cloud, disabled, view }: {
+/** Beside the section title: connect, or update and remove a deployed service. */
+export function CloudFetchingActions({ anchorId, cloud, disabled, view }: {
   anchorId?: string | undefined; cloud: Cloud; disabled: boolean; view: CloudFetchingSettingsView;
 }) {
   const { t } = useLocalization();
   const [removeOpen, setRemoveOpen] = useState(false);
-  const managed = view.managed === true;
-  const description = managed
-    ? view.url
-    : t('desktop.feed.cloudFetching.connectDescription');
   return (
-    <div data-testid="cloud-fetching-cloud">
-      <SettingsRow className="items-center" controlLayout="inline" description={description}
-        title={t('desktop.feed.cloudFetching.service')}>
-        {cloud.busy ? null : managed ? (
-          <div className="flex flex-wrap gap-2">
-            <AppButton disabled={disabled} onClick={() => void cloud.start('upgrade')} variant="default">
-              {t('desktop.feed.cloudFetching.update')}
-            </AppButton>
-            <AppButton disabled={disabled} onClick={() => setRemoveOpen(true)} variant="subtle">
-              {t('desktop.feed.cloudFetching.remove')}
-            </AppButton>
-          </div>
-        ) : (
-          <AppButton disabled={disabled} id={anchorId} onClick={() => void cloud.start('connect')} variant="emphasis">
-            {t('desktop.feed.cloudFetching.connect')}
+    <>
+      {cloud.busy ? null : view.managed === true ? (
+        <div className="flex flex-wrap gap-2">
+          <AppButton disabled={disabled} onClick={() => void cloud.start('upgrade')} variant="default">
+            {t('desktop.feed.cloudFetching.update')}
           </AppButton>
-        )}
-      </SettingsRow>
-      {cloud.busy ? (
-        <div className="flex flex-wrap items-end justify-between gap-3 px-settings-panel-x pb-settings-panel-y">
-          <CloudFetchingProgress cloud={cloud} />
-          {cloud.event?.stage !== 'collecting' ? <AppButton onClick={cloud.cancel} variant="subtle">{t('common.cancel')}</AppButton> : null}
+          <AppButton disabled={disabled} onClick={() => setRemoveOpen(true)} variant="subtle">
+            {t('desktop.feed.cloudFetching.remove')}
+          </AppButton>
         </div>
-      ) : <CloudFetchingResult result={cloud.result} />}
+      ) : (
+        <AppButton disabled={disabled} id={anchorId} onClick={() => void cloud.start('connect')} variant="emphasis">
+          {t('desktop.feed.cloudFetching.connect')}
+        </AppButton>
+      )}
       {removeOpen ? (
         <CloudFetchingRemoveDialog close={() => setRemoveOpen(false)} remove={(action) => {
           setRemoveOpen(false);
           void cloud.start(action);
         }} />
       ) : null}
+    </>
+  );
+}
+
+/** Progress of a running Cloudflare operation, or why the last one failed. */
+export function CloudFetchingOperation({ cloud }: { cloud: Cloud }) {
+  const { t } = useLocalization();
+  if (!cloud.busy) return <CloudFetchingResult result={cloud.result} />;
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-3 px-settings-panel-x pb-settings-panel-y">
+      <CloudFetchingProgress cloud={cloud} />
+      {cloud.event?.stage !== 'collecting' ? <AppButton onClick={cloud.cancel} variant="subtle">{t('common.cancel')}</AppButton> : null}
     </div>
   );
 }

@@ -239,5 +239,5 @@
   "settings.externalSources.management.replaceTitle": "Remplacer {host}",
   "settings.externalSources.management.summary": "Sources concernées : {paths}. {sources} sources et {topics} sujets existants sont concernés. Les sujets, emplacements et fichiers d’origine existants seront conservés.",
   "settings.category.feed.label": "Feed",
-  "settings.category.feed.description": ""
+  "settings.category.feed.description": "Désactiver Feed le masque et arrête la récupération sur cet ordinateur. Vos abonnements et articles sont conservés."
 }

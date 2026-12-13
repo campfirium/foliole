@@ -1,7 +1,5 @@
 {
   "desktop.feed.enabled.title": "Abilita Feed",
-  "desktop.feed.enabled.description": "Disattivare Feed lo nasconde e interrompe il recupero su questo computer. Le tue iscrizioni e i tuoi post vengono conservati.",
-  "desktop.feed.enabled.offDescription": "Le tue iscrizioni e i tuoi post vengono conservati.",
   "desktop.feed.manage.count": "{count} feed",
   "desktop.feed.manage.search": "Cerca feed",
   "desktop.feed.manage.failing": "Problemi {count}",
@@ -32,8 +30,6 @@
   "desktop.feed.manage.title": "Gestisci iscrizioni",
   "desktop.feed.manage.close": "Indietro",
   "desktop.feed.manage.description": "Qui trovi stato, ultimo aggiornamento, intervallo di aggiornamento e politica per il testo completo di ogni iscrizione; fai clic destro su un’iscrizione per aggiornare, modificare o annullare l’iscrizione.",
-  "desktop.feed.manage.inSettingsTitle": "Iscrizioni",
-  "desktop.feed.manage.inSettingsDescription": "Gestisci le iscrizioni e importa o esporta file OPML.",
   "desktop.feed.failure.temporary": "Impossibile recuperare al momento; verrà ritentato automaticamente.",
   "desktop.feed.failure.longTerm": "Impossibile recuperare da molto tempo; l’indirizzo potrebbe non essere più attivo. Modifica l’indirizzo o annulla l’iscrizione.",
   "desktop.feed.failure.longTermShort": "Impossibile recuperare da molto tempo; dettagli in Gestisci iscrizioni",

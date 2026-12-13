@@ -186,10 +186,7 @@ function renderFallbackCategory(props: LocalizedSettingsCategoryContentProps) {
 }
 
 function renderFeedCategory(props: SettingsCategoryContentProps) {
-  return props.desktopAdapters?.renderFeedSettings?.({
-    ...(props.onCloseSettings ? { onCloseSettings: props.onCloseSettings } : {}),
-    ...(props.onOpenFeedAppearance ? { onOpenAppearance: props.onOpenFeedAppearance } : {})
-  }) ?? null;
+  return props.desktopAdapters?.renderFeedSettings?.() ?? null;
 }
 
 export function SettingsCategoryContent(props: SettingsCategoryContentProps) {

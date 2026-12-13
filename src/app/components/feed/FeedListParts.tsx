@@ -1,5 +1,5 @@
 import { Bookmark } from 'lucide-react';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 
 import { type FeedListGroup, feedGroupHeading, groupFeedItemsByDay } from '../../../../lib/core/feed/feedListGroups';
 import type { FeedItemSummary } from '../../../../lib/core/feed/feedStore';
@@ -7,39 +7,17 @@ import { projectMarkdownDisplayText } from '../../../features/nodes/model/nodeLi
 import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
 
 import { FEED_ITEM_LIST_ID, focusFeedItemList } from './feedItemListFocus';
+import { feedSummaryLines, feedTitleLines } from './feedListLines';
 import { useFollowActiveRow, useRevealActiveRowOnOpen } from './feedViewSession';
 
 function feedGroupLabel(group: Pick<FeedListGroup<never>, 'date' | 'kind'>, locale: string, t: Translate) {
   return feedGroupHeading(group, locale, { today: t('desktop.feed.group.today'), yesterday: t('desktop.feed.group.yesterday') });
 }
 
-// Title and summary share one line height so the body is always four equal lines: one title line + three summary lines, or two + two.
 const POST_LINE_HEIGHT = 'calc((var(--navigation-title-font-size)+2px)*1.6)';
 const POST_TITLE_CLASS_NAME = `[font-size:calc(var(--navigation-title-font-size)+2px)] [line-height:${POST_LINE_HEIGHT}]`;
 const POST_SUMMARY_CLASS_NAME = `[font-size:var(--navigation-title-font-size)] [line-height:${POST_LINE_HEIGHT}]`;
-const POST_BODY_MIN_HEIGHT_CLASS_NAME = `min-h-[calc(${POST_LINE_HEIGHT}*4)]`;
 const POST_META_CLASS_NAME = '[font-size:var(--navigation-meta-font-size)] [line-height:var(--navigation-meta-line-height)]';
-
-/** How many lines (1 or 2) the clamped title wraps to at the current width. */
-function useTitleLineCount() {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [lines, setLines] = useState(1);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const measure = () => {
-      const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
-      const height = el.getBoundingClientRect().height;
-      setLines(lineHeight > 0 && height > lineHeight * 1.5 ? 2 : 1);
-    };
-    measure();
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-  return { lines, ref };
-}
 
 function FeedPostMarker({ saved, unread }: { saved: boolean; unread: boolean }) {
   if (!saved && !unread) return null;
@@ -54,18 +32,18 @@ function FeedPostMarker({ saved, unread }: { saved: boolean; unread: boolean }) 
   );
 }
 
-function FeedPostRow({ active, item, onSelect, showSource }: {
+function FeedPostRow({ active, item, onSelect, showSource, summaryLines, titleLines }: {
   active: boolean;
   item: FeedItemSummary;
   onSelect: (itemId: string) => void;
   showSource: boolean;
+  summaryLines: number;
+  titleLines: number;
 }) {
   const summary = item.summary ? projectMarkdownDisplayText(item.summary).trim() : '';
   const unread = !item.isRead;
   const showSourceName = showSource && Boolean(item.siteName);
   const saved = item.libraryState === 'saved';
-  const title = useTitleLineCount();
-  const summaryLines = 4 - title.lines;
   // The status marker uses the same gutter on every row, keeping titles aligned.
   return (
     <li
@@ -88,14 +66,14 @@ function FeedPostRow({ active, item, onSelect, showSource }: {
       >
         <FeedPostMarker saved={saved} unread={unread} />
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <div className={`flex min-w-0 flex-col ${POST_BODY_MIN_HEIGHT_CLASS_NAME}`}>
+          <div className="flex min-w-0 flex-col">
             <span
               className={`line-clamp-2 font-medium ${POST_TITLE_CLASS_NAME} ${unread || active ? 'text-foreground' : 'text-foreground/65'}`}
-              ref={title.ref}
+              style={{ WebkitLineClamp: titleLines }}
             >
               {item.title}
             </span>
-            {summary ? (
+            {summary && summaryLines > 0 ? (
               <span
                 className={`line-clamp-2 ${POST_SUMMARY_CLASS_NAME} ${unread || active ? 'text-foreground/60' : 'text-foreground/45'}`}
                 style={{ WebkitLineClamp: summaryLines }}
@@ -126,6 +104,8 @@ export function FeedItemList({ activeId, items, loaded = true, onSelect, showSou
 }) {
   const { locale, t } = useLocalization();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const titleLines = feedTitleLines.useValue();
+  const summaryLines = feedSummaryLines.useValue();
   const groups = useMemo(() => groupFeedItemsByDay(items), [items]);
   useRevealActiveRowOnOpen(scrollRef, activeId, items.length);
   useFollowActiveRow(scrollRef, activeId, items.length);
@@ -145,7 +125,7 @@ export function FeedItemList({ activeId, items, loaded = true, onSelect, showSou
               </div>
               <ul className="m-0 p-0">
                 {group.items.map((item) => (
-                  <FeedPostRow active={item.id === activeId} item={item} key={item.id} onSelect={onSelect} showSource={showSource} />
+                  <FeedPostRow active={item.id === activeId} item={item} key={item.id} onSelect={onSelect} showSource={showSource} summaryLines={summaryLines} titleLines={titleLines} />
                 ))}
               </ul>
             </li>

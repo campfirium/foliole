@@ -99,7 +99,7 @@ it('jumps from Settings -> Feed quick entry into Appearance and selects Feed whe
       {...createProps()}
       desktopAdapters={{
         ...settingsDesktopAdapters,
-        renderFeedSettings(options) {
+        renderFeedQuickLinks(options) {
           return (
             <button
               onClick={() => {

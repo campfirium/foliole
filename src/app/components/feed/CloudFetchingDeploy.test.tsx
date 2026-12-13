@@ -61,7 +61,7 @@ it('connects from the default card and opens manual setup only when requested', 
   expect(advanced.getAttribute('aria-expanded')).toBe('false');
   expect(screen.queryByRole('textbox', { name: 'Worker address' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Deploy to Cloudflare' })).toBeNull();
-  expect(screen.getByText(/Workers Paid may incur charges/)).toBeTruthy();
+  expect(screen.getByText(/does not bill overage charges/)).toBeTruthy();
 
   fireEvent.click(connect);
   expect(mock.startCloudFetchingDeploy).toHaveBeenCalledExactlyOnceWith('connect');

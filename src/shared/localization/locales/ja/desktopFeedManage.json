@@ -1,7 +1,5 @@
 {
   "desktop.feed.enabled.title": "Feed を有効にする",
-  "desktop.feed.enabled.description": "Feed をオフにすると非表示になり、このコンピューターでの取得が停止します。購読と記事は保持されます。",
-  "desktop.feed.enabled.offDescription": "購読と記事は保持されます。",
   "desktop.feed.manage.count": "{count} 件",
   "desktop.feed.manage.search": "フィードを検索",
   "desktop.feed.manage.failing": "問題 {count}",
@@ -32,8 +30,6 @@
   "desktop.feed.manage.title": "購読を管理",
   "desktop.feed.manage.close": "戻る",
   "desktop.feed.manage.description": "各購読の状態、最終更新、更新間隔、全文取得ポリシーを確認できます。購読を右クリックして更新・編集・購読解除を行えます。",
-  "desktop.feed.manage.inSettingsTitle": "購読",
-  "desktop.feed.manage.inSettingsDescription": "購読の管理や OPML のインポート・エクスポートを行います。",
   "desktop.feed.failure.temporary": "現在取得できませんが、自動的に再試行されます。",
   "desktop.feed.failure.longTerm": "長期間取得できていません。アドレスが無効になっている可能性があります。アドレスを編集するか購読を解除してください。",
   "desktop.feed.failure.longTermShort": "長期間取得できません。詳細は「購読を管理」へ",

@@ -239,5 +239,5 @@
   "settings.externalSources.management.replaceTitle": "Заменить {host}",
   "settings.externalSources.management.summary": "Затронутые источники: {paths}. Будут затронуты источники ({sources}) и существующие темы ({topics}). Существующие темы, расположения и исходные файлы будут сохранены.",
   "settings.category.feed.label": "Feed",
-  "settings.category.feed.description": ""
+  "settings.category.feed.description": "Отключение Feed скрывает его и останавливает загрузку на этом компьютере. Ваши подписки и записи сохранятся."
 }

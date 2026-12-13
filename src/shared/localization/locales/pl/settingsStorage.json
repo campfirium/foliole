@@ -239,5 +239,5 @@
   "settings.externalSources.management.replaceTitle": "Zastąp host {host}",
   "settings.externalSources.management.summary": "Źródła, których dotyczy zmiana: {paths}. Zmiana wpłynie na {sources} źródeł i {topics} istniejących tematów. Istniejące tematy, lokalizacje i oryginalne pliki zostaną zachowane.",
   "settings.category.feed.label": "Feed",
-  "settings.category.feed.description": ""
+  "settings.category.feed.description": "Wyłączenie Feed ukrywa go i zatrzymuje pobieranie na tym komputerze. Twoje subskrypcje i wpisy pozostają zachowane."
 }

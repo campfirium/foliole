@@ -160,6 +160,8 @@ export const APP_SETTINGS_STORAGE_KEYS = {
   feedViewState: 'foliole-feed-view-state',
   feedRailUnreadDot: 'foliole-feed-rail-unread-dot',
   feedReadingInlinePadding: 'foliole-feed-reading-inline-padding',
+  feedListTitleLines: 'foliole-feed-list-title-lines',
+  feedListSummaryLines: 'foliole-feed-list-summary-lines',
   virtualSectionHeight: 'foliole-workspace-virtual-section-height',
   externalSectionHeight: 'foliole-workspace-external-section-height',
   documentWidth: 'foliole-workspace-document-width',

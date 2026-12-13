@@ -14,7 +14,7 @@ export const EN_SETTINGS_STORAGE_TRANSLATIONS = {
   'settings.category.externalSearch.description': 'Choose folders to browse, search, and import from outside Foliole.',
   'settings.category.externalSearch.windowsParentLockNote': 'When enabled, this feature may prevent the parent folders of external folders from being renamed or moved. Fully exit Foliole before making such changes.',
   'settings.category.feed.label': 'Feed',
-  'settings.category.feed.description': '',
+  'settings.category.feed.description': 'Turning Feed off hides it and stops fetching on this computer. Your subscriptions and posts are kept.',
   'settings.category.readwiseReader.label': 'Readwise Reader',
   'settings.category.readwiseReader.description': 'Import Readwise Reader content as topics or add it to the external document library.',
   'settings.import.title.sectionAria': 'Import title settings',

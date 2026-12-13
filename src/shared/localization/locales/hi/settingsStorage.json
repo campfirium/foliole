@@ -239,5 +239,5 @@
   "settings.readwise.row.needsSetup": "स्थिति: सेटअप करना बाकी है",
   "settings.readwise.row.open": "Readwise Reader की सेटिंग खोलें",
   "settings.category.feed.label": "Feed",
-  "settings.category.feed.description": ""
+  "settings.category.feed.description": "Feed बंद करने पर यह छिप जाता है और इस कंप्यूटर पर फ़ेचिंग रुक जाती है। आपकी सदस्यताएँ और पोस्ट सुरक्षित रहती हैं।"
 }

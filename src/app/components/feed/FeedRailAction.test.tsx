@@ -5,8 +5,9 @@ import { DEFAULT_FEED_FETCH_SETTINGS } from '../../../../lib/core/feed/feedSched
 import { renderWithLocalization } from '../../../shared/localization/testLocalization';
 
 import { FeedRailAction } from './FeedRailAction';
+import { FeedEnabledSwitch, FeedSettingsQuickLinks } from './FeedSettingsHeader';
 import { FeedSettingsSection } from './FeedSettingsSection';
-import { closeFeedView, notifyFeedDataChanged, openFeedView } from './feedViewStore';
+import { closeFeedView, notifyFeedDataChanged, openFeedView, setFeedEnabled } from './feedViewStore';
 
 const { countUnread } = vi.hoisted(() => ({ countUnread: vi.fn() }));
 
@@ -14,7 +15,8 @@ vi.mock('../../../shared/platform/desktop/feedRepository', () => ({
   getFeedRepository: () => ({
     countUnread,
     loadFetchSettings: async () => DEFAULT_FEED_FETCH_SETTINGS,
-    loadCloudFetchingSettings: async () => null
+    loadCloudFetchingSettings: async () => null,
+    saveFetchSettings: async (next: unknown) => next
   })
 }));
 
@@ -75,4 +77,16 @@ it('applies the selected unread style to the live rail and restores it on remoun
 
   fireEvent.click(screen.getByRole('radio', { name: 'Icon brightness' }));
   expect(screen.queryByTestId('feed-rail-unread-dot')).not.toBeInTheDocument();
+});
+
+it('hides the shortcuts and every section once the header switch turns Feed off', async () => {
+  countUnread.mockResolvedValue({});
+  renderWithLocalization(<><FeedEnabledSwitch /><FeedSettingsQuickLinks /><FeedSettingsSection /></>);
+  const master = await screen.findByRole('switch', { name: 'Enable Feed' });
+  expect(screen.getByTestId('feed-settings-quick-links')).toBeInTheDocument();
+
+  fireEvent.click(master);
+  await waitFor(() => expect(screen.queryByTestId('feed-settings-quick-links')).not.toBeInTheDocument());
+  expect(screen.getByTestId('feed-settings')).toBeEmptyDOMElement();
+  act(() => setFeedEnabled(true));
 });

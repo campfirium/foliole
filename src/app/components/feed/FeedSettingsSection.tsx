@@ -1,7 +1,6 @@
 import { FEED_REFRESH_INTERVAL_CHOICES, FEED_RETENTION_MONTH_CHOICES, type FeedFetchSettings } from '../../../../lib/core/feed/feedSchedule';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import {
-  AppButton,
   AppSwitch,
   SETTINGS_SELECT_WIDTH_CLASS_NAME,
   settingsFieldClassName,
@@ -11,88 +10,35 @@ import {
 } from '../../../shared/ui';
 
 import { CloudFetchingSection, useCloudFetching } from './CloudFetchingSection';
+import { FeedListLineRows } from './FeedListLineRows';
 import { formatFeedInterval } from './feedManagementModel';
 import { FeedReadingPaddingRow } from './FeedReadingPaddingRow';
 import { setFeedUnreadIndicator, useFeedUnreadIndicator } from './feedUnreadIndicator';
-import { openFeedManagement } from './feedViewStore';
 import { useFeedFetchSettings } from './useFeedFetchSettings';
 
-/** Feed preferences and links to appearance and subscription management. */
-export function FeedSettingsSection(props: { onCloseSettings?: () => void; onOpenAppearance?: () => void } = {}) {
-  const { t } = useLocalization();
+/** Settings → Feed below the page header; the master switch and quick links live in the header. */
+export function FeedSettingsSection() {
   const settings = useFeedFetchSettings();
   const buffer = useCloudFetching();
-  const master = settings.value ? <FeedMasterSwitch onChange={settings.save} value={settings.value} /> : null;
   if (settings.value && !settings.value.enabled) {
-    return <div data-testid="feed-settings">{master}</div>;
+    return <div data-testid="feed-settings" />;
   }
   return (
     <div data-testid="feed-settings">
-      <div>
-        {master}
-        {props.onOpenAppearance ? (
-          <SettingsSection>
-            <SettingsRow
-              controlLayout="inline"
-              title={t('desktop.feed.appearance.title')}
-            >
-              <AppButton onClick={props.onOpenAppearance} variant="subtle">
-                {t('desktop.feed.appearance.open')}
-              </AppButton>
-            </SettingsRow>
-          </SettingsSection>
-        ) : null}
-        <FeedDisplaySettingsSection />
-        {settings.value ? <FeedFetchSettingsSection onChange={settings.save} value={settings.value} /> : null}
-        <CloudFetchingSection buffer={buffer} />
-        <SettingsSection>
-          <SettingsRow
-            controlLayout="inline"
-            description={t('desktop.feed.manage.inSettingsDescription')}
-            title={t('desktop.feed.manage.inSettingsTitle')}
-          >
-            <AppButton
-              onClick={() => {
-                openFeedManagement();
-                props.onCloseSettings?.();
-              }}
-              variant="subtle"
-            >
-              {t('desktop.feed.manage.open')}
-            </AppButton>
-          </SettingsRow>
-        </SettingsSection>
-      </div>
+      <FeedDisplaySettingsSection />
+      {settings.value ? <FeedFetchSettingsSection onChange={settings.save} value={settings.value} /> : null}
+      <CloudFetchingSection buffer={buffer} />
     </div>
   );
 }
 
-function FeedMasterSwitch({ onChange, value }: { onChange: (next: FeedFetchSettings) => void; value: FeedFetchSettings }) {
-  const { t } = useLocalization();
-  return (
-    <SettingsSection>
-      <SettingsRow
-        controlLayout="inline"
-        description={value.enabled ? t('desktop.feed.enabled.description') : t('desktop.feed.enabled.offDescription')}
-        title={t('desktop.feed.enabled.title')}
-      >
-        <AppSwitch
-          aria-label={t('desktop.feed.enabled.title')}
-          checked={value.enabled}
-          data-testid="feed-enabled"
-          onCheckedChange={(enabled) => onChange({ ...value, enabled })}
-        />
-      </SettingsRow>
-    </SettingsSection>
-  );
-}
-
-/** How the Feed button in the left rail shows unread posts. */
+/** List line counts, reader margins and how the rail button shows unread posts. */
 function FeedDisplaySettingsSection() {
   const { t } = useLocalization();
   const indicator = useFeedUnreadIndicator();
   return (
     <SettingsSection title={t('desktop.feed.display.title')}>
+      <FeedListLineRows />
       <FeedReadingPaddingRow />
       <SettingsRow
         controlLayout="inline"

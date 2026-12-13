@@ -1,7 +1,5 @@
 {
   "desktop.feed.enabled.title": "Feed aktivieren",
-  "desktop.feed.enabled.description": "Durch das Ausschalten von Feed wird der Bereich ausgeblendet und der Abruf auf diesem Computer gestoppt. Ihre Abonnements und Beiträge bleiben erhalten.",
-  "desktop.feed.enabled.offDescription": "Ihre Abonnements und Beiträge bleiben erhalten.",
   "desktop.feed.manage.count": "{count} Feeds",
   "desktop.feed.manage.search": "Feeds durchsuchen",
   "desktop.feed.manage.failing": "Probleme {count}",
@@ -32,8 +30,6 @@
   "desktop.feed.manage.title": "Abonnements verwalten",
   "desktop.feed.manage.close": "Zurück",
   "desktop.feed.manage.description": "Hier finden Sie Status, letzte Aktualisierung, Aktualisierungsintervall und Volltext-Einstellung jedes Abonnements; klicken Sie mit der rechten Maustaste auf ein Abonnement, um es zu aktualisieren, zu bearbeiten oder abzubestellen.",
-  "desktop.feed.manage.inSettingsTitle": "Abonnements",
-  "desktop.feed.manage.inSettingsDescription": "Abonnements verwalten sowie OPML importieren oder exportieren.",
   "desktop.feed.failure.temporary": "Derzeit nicht abrufbar; ein neuer Versuch erfolgt automatisch.",
   "desktop.feed.failure.longTerm": "Seit längerer Zeit nicht abrufbar; die Adresse ist möglicherweise ungültig. Bearbeiten Sie die Adresse oder bestellen Sie den Feed ab.",
   "desktop.feed.failure.longTermShort": "Seit längerer Zeit nicht abrufbar; Details unter Abonnements verwalten",

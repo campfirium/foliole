@@ -13,11 +13,11 @@ import {
 } from '../model/settingsPanelOptions';
 import type { WorkspaceSurfaceTarget } from '../model/workspaceSurfaceScope';
 
-import { SettingsMouseGesturesHeaderControl } from './sections/SettingsMouseGesturesSection';
 import {
   SettingsPanelDialog,
   type SettingsPanelCategoryProps
 } from './SettingsPanelDialog';
+import { resolveSettingsPageHeader } from './settingsPanelPageHeader';
 import { useExternalSearchFolders } from './useExternalSearchFolders';
 import { useLibraryPathSettings } from './useLibraryPathSettings';
 import {
@@ -229,11 +229,7 @@ function SettingsPanelBody(props: SettingsPanelBodyProps) {
       description={props.description}
       headerNotice={props.headerNotice}
       hotkeys={hotkeys}
-      headerActions={
-        props.activeCategory === 'mouse-gestures' ? (
-          <SettingsMouseGesturesHeaderControl />
-        ) : undefined
-      }
+      {...resolveSettingsPageHeader(props, openFeedAppearance)}
       isBackdropTransparent={isBackdropTransparent}
       isPreviewActive={preview.isPreviewActive}
       onActiveResultIndexChange={search.setActiveResultIndex}

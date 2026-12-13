@@ -239,5 +239,5 @@
   "settings.externalSources.management.replaceTitle": "{host} 교체",
   "settings.externalSources.management.summary": "영향을 받는 소스: {paths}. 소스 {sources}개와 기존 토픽 {topics}개가 영향을 받습니다. 기존 토픽, 위치 및 원본 파일은 유지됩니다.",
   "settings.category.feed.label": "Feed",
-  "settings.category.feed.description": ""
+  "settings.category.feed.description": "Feed를 끄면 화면에서 숨겨지고 이 컴퓨터에서의 가져오기가 중지됩니다. 구독과 글은 그대로 보관됩니다."
 }
