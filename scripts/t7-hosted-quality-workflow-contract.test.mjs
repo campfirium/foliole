@@ -27,7 +27,7 @@ describe('T7 hosted quality workflow contract', () => {
   it('owns the scheduled and manual dev entry above the reusable dev chain', () => {
     expect(hosted.name).toBe('Scheduled Dev Quality');
     expect(hosted['run-name']).toBe('Scheduled Dev Quality @ ${{ github.sha }}');
-    expect(hosted.on.schedule.map(({ cron }) => cron)).toEqual(['40 3 * * *', '40 14 * * *']);
+    expect(hosted.on.schedule.map(({ cron }) => cron)).toEqual(['17 4,10,22 * * *']);
     expect(hosted.on.workflow_dispatch).toEqual(null);
     expect(hosted.jobs.context.steps[0].if).toBe("github.ref != 'refs/heads/dev'");
     expect(hosted.jobs.context.outputs.reason).toBe('${{ steps.admission.outputs.reason }}');

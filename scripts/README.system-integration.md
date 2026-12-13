@@ -50,7 +50,7 @@ journey 覆盖数据库重开；真实进程重启、renderer hydrate 与外观�
   不把 dirty workspace 结果冒充 release SHA 的结论。
 - **每周首个工作日**：在 Mac dev 执行默认 `all`，保存当周新 id 的结果；失败保留证据，由问题 owner 处理。
   这是已落实的可执行维护步骤，未新增自动调度；双接收全量维护命令尚未单独接入 hosted 定时调用。
-- **既有定时覆盖**：T7 每日上海时间 11:40/22:40 调用 T6，复用 Electron 数据库自动收集及 tooling 的 `scripts/sync` 收集。
+- **既有定时覆盖**：T7 每日新加坡时间 06:17/12:17/18:17 调用 T6，复用 Electron 数据库自动收集及 tooling 的 `scripts/sync` 收集。
   新 journey 自动被数据库 bucket 收集；旧同步模拟器不再进入本维护入口。
   release pause/同 SHA 成功复用可使 T7 跳过，本轮未远程触发或验证 schedule 运行。
   保留既有每日调度，不另建每周同类工作流。

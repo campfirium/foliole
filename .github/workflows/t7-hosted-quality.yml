@@ -4,10 +4,8 @@ run-name: Scheduled Dev Quality @ ${{ github.sha }}
 
 on:
   schedule:
-    # 11:40 Asia/Shanghai, catching the morning work block before noon.
-    - cron: '40 3 * * *'
-    # 22:40 Asia/Shanghai, catching the evening work block before midnight.
-    - cron: '40 14 * * *'
+    # 06:17, 12:17 and 18:17 Asia/Singapore, off the top of the hour to avoid the scheduler rush.
+    - cron: '17 4,10,22 * * *'
   workflow_dispatch:
 
 permissions:

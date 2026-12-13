@@ -25,16 +25,15 @@ afterEach(() => {
   temporaryDirectories.splice(0).forEach((directory) => fs.rmSync(directory, { force: true, recursive: true }));
 });
 
-it('schedules one midday run and three nightly attempts without a persistent process', () => {
+it('schedules three daily pushes without a persistent process', () => {
   const xml = launchAgentXml({
     installedScript: '/runtime/push.mjs', nodePath: '/opt/homebrew/bin/node',
     repositoryRoot: '/repo', stderrPath: '/logs/err', stdoutPath: '/logs/out'
   });
 
-  expect(xml).toContain('<integer>11</integer><key>Minute</key><integer>30</integer>');
-  expect(xml).toContain('<integer>21</integer><key>Minute</key><integer>30</integer>');
-  expect(xml).toContain('<integer>22</integer><key>Minute</key><integer>0</integer>');
-  expect(xml.match(/<integer>22<\/integer>/gu)).toHaveLength(2);
+  const times = [...xml.matchAll(/<key>Hour<\/key><integer>(\d+)<\/integer><key>Minute<\/key><integer>(\d+)</gu)]
+    .map(([, hour, minute]) => `${hour}:${minute}`);
+  expect(times).toEqual(['6:7', '12:7', '18:7']);
   expect(xml).toContain(
     '<key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>'
   );
