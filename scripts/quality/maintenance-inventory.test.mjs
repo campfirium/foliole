@@ -96,3 +96,62 @@ describe('maintenance inventory', () => {
     expect(markdown).toContain('| 机制守卫 | 状态 | 文件 | 质检接入 | 备注 |');
   });
 });
+
+describe('maintenance evidence', () => {
+  function inventory() {
+    return runInventory(['--repo', repo.root, '--artifacts', path.join(repo.root, 'artifacts')]);
+  }
+
+  it('separates changed sources from failed scenarios and identifies the tested revision', () => {
+    seedCheckout();
+    const summary = integrationReport('2026-12-12T00:00:00Z', [{ name: 'review', exitCode: 0 }]);
+    const file = 'system-integration/run/summary.json';
+    repo.write('docs/maintenance/quality-maintenance-ledger.json', JSON.stringify({
+      formatVersion: 1,
+      runs: [{ item: 'system-integration', note: 'all .tmp/artifacts/system-integration/run', revision: 'bbbbbbbbbb' }]
+    }));
+    writeJson(file, { ...summary, sourceStable: false, exitCode: 1, revision: 'aaaaaaaaaa' });
+    const output = inventory();
+    expect(output).toContain('场景通过');
+    expect(output).toContain('sourceStable false');
+    expect(output).toContain('exit 1');
+    expect(output).toContain('aaaaaaaaaa');
+    expect(output).toContain('bbbbbbbbbb');
+    summary.results[0].exitCode = 1;
+    writeJson(file, { ...summary, sourceStable: false, exitCode: 1 });
+    expect(inventory()).toContain('失败（review）');
+    writeJson(file, { ...summary, results: [{ ...summary.results[0], exitCode: 0 }], exitCode: 1 });
+    expect(inventory()).toContain('失败');
+  });
+
+  it('includes recorded audit directories under the selected artifacts root only', () => {
+    seedCheckout();
+    const audit = { integrity: { ok: true }, foreignKeyViolationCount: 0 };
+    writeJson('quality-maintenance/old/database/main.json', { ...audit, label: 'old', capturedAt: '2026-11-01' });
+    writeJson('task/db/main.json', { ...audit, label: 'current', capturedAt: '2026-12-01' });
+    writeJson('../outside/main.json', { ...audit, label: 'outside', capturedAt: '2026-12-12' });
+    repo.write('docs/maintenance/quality-maintenance-ledger.json', JSON.stringify({
+      formatVersion: 1,
+      runs: ['task/db', '../outside', 'missing'].map((dir) => ({
+        item: 'database-audit', note: 'report .tmp/artifacts/' + dir
+      }))
+    }));
+    expect(inventory()).toContain('库：current');
+    expect(inventory()).not.toContain('库：outside');
+  });
+});
+
+it('keeps recovery status and compares versions only for the same evidence directory', () => {
+  seedCheckout();
+  writeJson('t286-drills/latest/report.json', {
+    endedAt: '2026-12-12', status: 'candidate-changed', candidateStable: false, candidate: { head: 'tested' }
+  });
+  repo.write('docs/maintenance/quality-maintenance-ledger.json', JSON.stringify({
+    formatVersion: 1,
+    runs: [{ item: 'upgrade-recovery', note: '.tmp/artifacts/t286-drills/older', revision: 'older' }]
+  }));
+  const output = runInventory(['--repo', repo.root, '--artifacts', path.join(repo.root, 'artifacts')]);
+  expect(output).toContain('candidate-changed');
+  expect(output).toContain('开始版本 tested');
+  expect(output).not.toContain('与台账版本');
+});

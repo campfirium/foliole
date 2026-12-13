@@ -12,6 +12,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { readLedger, resolveLedgerPath } from './maintenance-ledger.mjs';
 import { DEFAULT_REPO_ROOT } from './maintenance-git.mjs';
 import { GATE_WIRING_SOURCES, MAINTENANCE_ENTRIES, MECHANISM_GUARDS } from './maintenance-inventory-catalog.mjs';
 
@@ -29,12 +30,13 @@ function checkCommand(repoRoot, packageScripts, command) {
 
 export function inspectEntries(repoRoot, artifactsRoot) {
   const packageScripts = JSON.parse(readFileSync(path.join(repoRoot, 'package.json'), 'utf8')).scripts ?? {};
+  const { runs } = readLedger(resolveLedgerPath(repoRoot));
   return MAINTENANCE_ENTRIES.map((entry) => ({
     id: entry.id,
     label: entry.label,
     command: checkCommand(repoRoot, packageScripts, entry.command),
     docs: entry.docs.map((doc) => ({ path: doc, ok: existsSync(path.join(repoRoot, doc)) })),
-    report: entry.readLatestReport(artifactsRoot)
+    report: entry.readLatestReport(artifactsRoot, runs.filter((run) => run.item === entry.id))
   }));
 }
 
@@ -99,9 +101,10 @@ export function inspectGuards(repoRoot) {
 }
 
 function reportCell(report, repoRoot) {
-  if (!report.path) return { where: '未取得', date: '—', status: '—' };
+  const unreadable = report.unreadable ? `，无法读取 ${report.unreadable} 份` : '';
+  if (!report.path) return { where: '未取得' + unreadable, date: '—', status: '—' };
   const where = path.relative(repoRoot, report.path).startsWith('..') ? report.path : path.relative(repoRoot, report.path);
-  return { where: `\`${where}\``, date: report.date.slice(0, 10), status: `${report.status}；${report.detail}` };
+  return { where: `\`${where}\``, date: report.date.slice(0, 10), status: `${report.status}；${report.detail}${unreadable}` };
 }
 
 export function renderInventoryMarkdown({ repoRoot, artifactsRoot, entries, guards }) {
