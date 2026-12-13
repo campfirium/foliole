@@ -52,8 +52,28 @@ function changesBlockMathClosingBoundaryFromOutside(transaction: Transaction, ma
   return changesClosingBoundary;
 }
 
+function mayAffectProtectedMath(transaction: Transaction) {
+  const doc = transaction.startState.doc;
+  let candidate = false;
+  transaction.changes.iterChanges((from, to, _fromB, _toB, inserted) => {
+    if (candidate) return;
+    // A whole formula includes an opening delimiter, content and a closing delimiter.
+    if (!inserted.length && to - from >= 3) {
+      const removed = doc.sliceString(from, to);
+      candidate = removed.includes('$') || removed.includes('\\(') || removed.includes('\\[');
+      if (candidate) return;
+    }
+    // Block ranges end at the end of a standalone closing line, including padding.
+    if (from === to && inserted.sliceString(0, 1) === '\n') return;
+    if (from < doc.length && !/[\r\n]/.test(doc.sliceString(from, from + 1))) return;
+    const closing = doc.lineAt(from).text.trim();
+    candidate = closing === '$$' || closing === '\\]';
+  });
+  return candidate;
+}
+
 export const protectCollapsedMathDeletion = EditorState.transactionFilter.of((transaction) => {
-  if (!transaction.docChanged) return transaction;
+  if (!transaction.docChanged || !mayAffectProtectedMath(transaction)) return transaction;
   const mathRanges = collectMarkdownMathRanges(transaction.startState.doc.toString());
   return deletesUneditedMathRangeFromOutside(transaction, mathRanges) || changesBlockMathClosingBoundaryFromOutside(transaction, mathRanges)
     ? []

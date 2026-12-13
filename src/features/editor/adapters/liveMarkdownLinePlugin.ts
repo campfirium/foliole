@@ -1,16 +1,12 @@
 import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate } from '@codemirror/view';
 
 import { logEditorInputDiagnostic, readEditorInputDiagnosticTime } from '../../../store/workspaceEditorInputDiagnostics';
-import { collectImageMatches } from '../model/markdownImageMatches';
 import { getMarkdownSyntaxVisibility } from '../model/markdownSyntaxSetting';
 
 import { readVisibleMarkdownSyntaxTree } from './codeMirrorMarkdownSyntaxTree';
 import { buildPreviewAtomicRangeSet } from './liveMarkdownAtomicRanges';
 import { buildPreviewDecorationSet, buildSourceDecorationSet, type PreviewMarkdownParse } from './liveMarkdownDecorations';
-import {
-  canReuseMarkdownImageWidgetDom,
-  updateMarkdownImageWidgetDomRange
-} from './liveMarkdownImageWidgetDom';
+import { updateMarkdownImageWidgetDomRange } from './liveMarkdownImageWidgetDom';
 import { getEditedMathRange, isSameEditedMathRange } from './liveMarkdownMathEditState';
 import {
   activeNodeIdFacet,
@@ -125,25 +121,18 @@ export function shouldMapDocumentInputDecorations(args: {
     !args.editedMathRangeChanged;
 }
 
-function syncMappedMarkdownImageWidgetRanges(view: EditorView) {
-  const widgets = Array.from(view.dom.querySelectorAll<HTMLElement>('.cm-md-image-widget'));
-  if (widgets.length === 0) return;
-  const localDocumentPath = view.state.facet(localDocumentPathFacet);
-  const imageMatches = collectImageMatches(0, view.state.doc.toString(), new Map(), {
-    allowRelativeImages: Boolean(localDocumentPath)
-  });
-  if (imageMatches.length === 0) return;
-  const editorNodeId = view.state.facet(activeNodeIdFacet);
-  const usedWidgets = new Set<HTMLElement>();
-
-  for (const imageMatch of imageMatches) {
-    const widget = widgets.find((candidate) =>
-      !usedWidgets.has(candidate) &&
-      canReuseMarkdownImageWidgetDom(candidate, imageMatch, editorNodeId)
-    );
-    if (!widget) continue;
-    updateMarkdownImageWidgetDomRange(widget, imageMatch);
-    usedWidgets.add(widget);
+function syncMappedMarkdownImageWidgetRanges(update: ViewUpdate) {
+  const widgets = update.view.contentDOM.querySelectorAll<HTMLElement>('.cm-md-image-widget');
+  for (const widget of widgets) {
+    const from = Number(widget.dataset.mdImageFrom);
+    const to = Number(widget.dataset.mdImageTo);
+    if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || from >= to || to > update.startState.doc.length) continue;
+    // Plain insertions outside image syntax preserve each occurrence, even for identical images.
+    const nextFrom = update.changes.mapPos(from, 1);
+    const nextTo = update.changes.mapPos(to, -1);
+    if (nextFrom !== from || nextTo !== to) {
+      updateMarkdownImageWidgetDomRange(widget, { from: nextFrom, to: nextTo });
+    }
   }
 }
 
@@ -192,7 +181,7 @@ export const markdownLinePlugin = ViewPlugin.fromClass(
         const startedAt = readEditorInputDiagnosticTime();
         this.atomicRanges = this.atomicRanges.map(update.changes);
         this.decorations = this.decorations.map(update.changes);
-        syncMappedMarkdownImageWidgetRanges(update.view);
+        syncMappedMarkdownImageWidgetRanges(update);
         logEditorInputDiagnostic('live-markdown-map-decorations', {
           totalMs: readEditorInputDiagnosticTime() - startedAt
         });

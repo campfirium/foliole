@@ -4,7 +4,7 @@ function parseImageRange(value: number) {
   return Number.isInteger(value) && value >= 0 ? String(value) : '';
 }
 
-export function updateMarkdownImageWidgetDomRange(wrapper: HTMLElement, imageMatch: MarkdownImageMatch) {
+export function updateMarkdownImageWidgetDomRange(wrapper: HTMLElement, imageMatch: Pick<MarkdownImageMatch, 'from' | 'to'>) {
   wrapper.dataset.mdImageFrom = parseImageRange(imageMatch.from);
   wrapper.dataset.mdImageTo = parseImageRange(imageMatch.to);
 }
