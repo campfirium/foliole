@@ -74,8 +74,8 @@ const BUDGETS: Record<string, Budget> = {
   'reading progress': { budget: { write: 8, refresh: 3 } },
   'scroll position': { budget: { write: 6, refresh: 2 } },
   'body save': { budget: { write: 23, refresh: 8 } },
-  grade: { budget: { write: 25, refresh: 3 }, overBudget: { wa: 'WA-057', write: 38, refresh: 3 } },
-  'topic Read': { budget: { write: 25, refresh: 3 }, overBudget: { wa: 'WA-057', write: 30, refresh: 3 } }
+  grade: { budget: { write: 25, refresh: 3 }, overBudget: { wa: 'WA-057', write: 36, refresh: 3 } },
+  'topic Read': { budget: { write: 25, refresh: 3 }, overBudget: { wa: 'WA-057', write: 29, refresh: 3 } }
 };
 
 async function count(run: ActionRun) {

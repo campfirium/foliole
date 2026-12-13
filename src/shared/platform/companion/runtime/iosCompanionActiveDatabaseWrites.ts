@@ -4,6 +4,7 @@ import { readNodeSchedulerWithDb, recomputeNodeReviewWithDb }
 import { readStoredReviewCardWithDb } from '../../../../../lib/core/database/storedReviewCard';
 import { nextReadingOrderAtWithDb, type ReadingProfileColumns } from '../../../../../lib/core/review/readingHistoryOrder';
 import { requireReviewInstant } from '../../../../../lib/core/review/reviewTimestamp';
+import type { ReviewTrainingModel } from '../../../../../lib/core/review/trainingModel';
 import type { DbPort } from '../../../../../lib/core/sync/dbPort';
 import { identityReviewRowSchema, REVIEW_FACT_COLUMNS } from '../../../../../lib/core/sync/syncFactRowSchemas';
 import { writeNodeReadingObject, writeNodeReviewObject } from '../../../../../lib/core/sync/syncObjectLearningPayloadExecutor';
@@ -58,13 +59,13 @@ export async function saveIosReadingWithDb(tx: DbPort, args: {
   node_id: string; reading_json: string; completedReviewDay?: string;
   /** Undo and redo: the restore is a deliberate act even though it puts back an older handled time. */
   historyOrder?: boolean;
-}) {
+}, knownHostName?: string) {
   const input = parseObject(args.reading_json);
   const orderAt = await nextReadingOrderAtWithDb(tx, { nodeId: args.node_id, now: new Date().toISOString(),
     next: { lastHandledAt: String(input.last_handled_at ?? ''), profile: input as unknown as ReadingProfileColumns },
     ...(args.historyOrder ? { restore: true } : {}) });
   input.history_order_at = orderAt;
-  const hostName = await iosCompanionHostName(tx);
+  const hostName = knownHostName ?? await iosCompanionHostName(tx);
   const payload: Record<string, unknown> = { ...input, host_name: hostName, node_id: args.node_id };
   const { host_name: ignoredHost, reading_position: ignoredPosition, ...hashPayload } = payload;
   void ignoredHost; void ignoredPosition;
@@ -81,7 +82,10 @@ export function saveIosReview(args: { node_id: string; review_json: string; revi
   return writeIosCompanionDatabase((db) => db.transaction(tx => saveIosReviewWithDb(tx, args)), { kind: 'business' });
 }
 
-export async function saveIosReviewWithDb(tx: DbPort, args: { node_id: string; review_json: string; review_log_json?: string }) {
+export type LearningInputs = { hostName?: string; models?: readonly ReviewTrainingModel[] };
+
+export async function saveIosReviewWithDb(tx: DbPort, args: { node_id: string; review_json: string; review_log_json?: string },
+  known?: LearningInputs) {
   if (!args.review_log_json) {
     const payload = { ...parseObject(args.review_json), node_id: args.node_id };
     await writeNodeReviewObject(tx, { object_type: 'node_review', object_id: args.node_id,
@@ -90,8 +94,9 @@ export async function saveIosReviewWithDb(tx: DbPort, args: { node_id: string; r
   }
   const draft = parseObject(args.review_log_json);
   const opId = typeof draft.opId === 'string' ? draft.opId : createCompanionUuid();
-  const scheduler = await insertReviewLog(tx, args.node_id, opId, draft);
-  const card = scheduler ? await recomputeNodeReviewWithDb(tx, args.node_id, undefined, scheduler)
+  const scheduler = await insertReviewLog(tx, args.node_id, opId, draft, known?.hostName);
+  const shared = scheduler && known?.models ? { global: scheduler.global, models: [...known.models] } : undefined;
+  const card = scheduler ? await recomputeNodeReviewWithDb(tx, args.node_id, shared, scheduler)
     : await readStoredReviewCardWithDb(tx, args.node_id);
   return { object_id: args.node_id, op_id: opId, card };
 }
@@ -164,10 +169,10 @@ async function mark(db: DbPort, objectType: string, objectId: string, contentHas
 }
 
 /** Returns the scheduler read behind the inserted review, or nothing when the review was already stored. */
-async function insertReviewLog(db: DbPort, nodeId: string, opId: string, draft: Record<string, unknown>) {
+async function insertReviewLog(db: DbPort, nodeId: string, opId: string, draft: Record<string, unknown>, knownHostName?: string) {
   const scheduler = await readNodeSchedulerWithDb(db, nodeId);
   const row = identityReviewRowSchema.parse({
-    id: createCompanionUuid(), op_id: opId, host_name: await iosCompanionHostName(db), node_id: nodeId,
+    id: createCompanionUuid(), op_id: opId, host_name: knownHostName ?? await iosCompanionHostName(db), node_id: nodeId,
     grade: draft.grade, scheduler_version: scheduler.version, reviewed_at: draft.reviewedAt,
     kind: 'review', voids_op_id: null
   });

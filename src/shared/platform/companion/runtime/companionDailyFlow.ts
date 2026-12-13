@@ -22,9 +22,26 @@ import { loadIosCompanionWorkspaceSnapshot } from '../sync/workspace-state/iosCo
 
 import { clearCompanionHistoryLearning } from './companionHistoryLearning';
 import { readIosCompanionDatabase } from './iosCompanionActiveDatabase';
-import { saveIosReadingWithDb, saveIosReviewWithDb } from './iosCompanionActiveDatabaseWrites';
+import { saveIosReadingWithDb, saveIosReviewWithDb, type LearningInputs } from './iosCompanionActiveDatabaseWrites';
 import { getIosCompanionDatabaseOwner } from './iosCompanionDatabaseBootstrap';
 import { iosCompanionHostName } from './iosCompanionMutationState';
+
+function learningWrites(known?: LearningInputs): Pick<DailyFlowPersistence, 'grade' | 'reading'> {
+  return {
+    grade: async (db, value, opId) => {
+      const result = await saveIosReviewWithDb(db, { node_id: value.nodeId, review_json: '{}',
+        review_log_json: JSON.stringify({ ...value, opId }) }, known);
+      if (!('card' in result)) throw new Error('daily_flow_grade_missing');
+      return result.card;
+    },
+    reading: async (db, value, _now, options) => {
+      if (!value.after) return clearCompanionHistoryLearning(db, 'node_reading', value.nodeId);
+      await saveIosReadingWithDb(db, { node_id: value.nodeId, reading_json: JSON.stringify(toReadingPayload(value.after)),
+        ...(options?.historyOrder ? { historyOrder: true } : {}),
+        ...(value.completedReviewDay === undefined ? {} : { completedReviewDay: value.completedReviewDay }) }, known?.hostName);
+    }
+  };
+}
 
 export const companionDailyFlowPersistence: DailyFlowPersistence = {
   learningSnapshot: async (db, ids) => {
@@ -36,18 +53,7 @@ export const companionDailyFlowPersistence: DailyFlowPersistence = {
     if (nodeIds) return { ...buildIosWorkspaceNodes(await loadCompanionSnapshotNodeRows(db, await iosCompanionHostName(db), nodeIds, true)), nodeOrder: [...nodeIds] };
     return (await loadIosCompanionWorkspaceSnapshot(db)) ?? { nodeOrder: [], nodesById: {}, trashedNodeIds: [] };
   },
-  grade: async (db, value, opId) => {
-    const result = await saveIosReviewWithDb(db, { node_id: value.nodeId, review_json: '{}',
-      review_log_json: JSON.stringify({ ...value, opId }) });
-    if (!('card' in result)) throw new Error('daily_flow_grade_missing');
-    return result.card;
-  },
-  reading: async (db, value, _now, options) => {
-    if (!value.after) return clearCompanionHistoryLearning(db, 'node_reading', value.nodeId);
-    await saveIosReadingWithDb(db, { node_id: value.nodeId, reading_json: JSON.stringify(toReadingPayload(value.after)),
-      ...(options?.historyOrder ? { historyOrder: true } : {}),
-      ...(value.completedReviewDay === undefined ? {} : { completedReviewDay: value.completedReviewDay }) });
-  },
+  ...learningWrites(),
   reviewHistory: async (db, value, now) => {
     await recordReviewHistoryWithDb(db, { nodeId: value.nodeId, hostName: await iosCompanionHostName(db),
       opId: reviewHistoryOpId(value.targetOpId, now, value.mode), updatedAt: now,
@@ -63,15 +69,14 @@ export function companionDailyFlowSettings() {
 
 // One instance serves one database operation; grading and reading never change the host name or training models.
 export function ownedCompanionDailyFlowPersistence(settings: DailyFlowSettings): DailyFlowPersistence {
-  let knownHostName: string | undefined;
-  let knownModels: Awaited<ReturnType<typeof loadDailyFlowLearningSnapshot>>['reviewModels'];
-  return { ...companionDailyFlowPersistence,
+  const known: LearningInputs = {};
+  return { ...companionDailyFlowPersistence, ...learningWrites(known),
     learningSnapshot: async (tx, ids) => {
       const metadata = ids ? undefined : (await getIosCompanionDatabaseOwner().readNodeMetadata(tx)) ?? undefined;
-      const hostName = knownHostName ??= await iosCompanionHostName(tx);
+      const hostName = known.hostName ??= await iosCompanionHostName(tx);
       const snapshot = metadata ? await loadDailyFlowLearningFromNodeIndex(tx, hostName, metadata)
-        : await loadDailyFlowLearningSnapshot(tx, hostName, ids, undefined, knownModels);
-      knownModels = snapshot.reviewModels ?? [];
+        : await loadDailyFlowLearningSnapshot(tx, hostName, ids, undefined, known.models);
+      known.models = snapshot.reviewModels ?? [];
       if (ids) return snapshot;
       const index = await getIosCompanionDatabaseOwner()
         .readNodeIndex(tx, settings.pushQueue.defaultPriority, metadata ? undefined : Object.values(snapshot.nodesById)

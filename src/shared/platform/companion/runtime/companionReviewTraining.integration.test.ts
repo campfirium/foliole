@@ -36,6 +36,7 @@ import { toSchedulerCard } from '../../../../features/review/model/reviewTypes';
 import { createFakeCapacitorDatabaseManager } from '../../companionSyncNodeVersionsTestSupport';
 import { loadReviewTrainingInput, loadReviewTrainingPlan, saveReviewTrainingModel } from '../../desktop/reviewTrainingRuntimeRepository';
 
+import { companionDailyFlowSettings, ownedCompanionDailyFlowPersistence } from './companionDailyFlow';
 import { readIosCompanionDatabase, writeIosCompanionDatabase } from './iosCompanionActiveDatabase';
 import { saveIosReview } from './iosCompanionActiveDatabaseWrites';
 import { closeIosCompanionDatabase, initializeIosCompanionDatabase } from './iosCompanionDatabaseBootstrap';
@@ -110,6 +111,17 @@ it.each(['android', 'ios'] as const)('trains from %s owner facts, saves canonica
   expect(readStoredReviewCard(reopened, 'topic')).toEqual(expected);
   expect(expected).not.toEqual(recomputeReview(allEvents, DEFAULT_REVIEW_SCHEDULER_SETTINGS));
   expect(result.card.stability).toBe(expected.stability);
+  const reviewedAt = '2026-11-26T12:00:00.000Z';
+  await writeIosCompanionDatabase(db => db.transaction(async tx => {
+    const flow = ownedCompanionDailyFlowPersistence(companionDailyFlowSettings());
+    const snapshot = await flow.learningSnapshot(tx, ['topic', 'folder']);
+    const before = snapshot.nodesById.topic!.review!;
+    await flow.grade(tx, { nodeId: 'topic', before, grade: 3, reviewedAt, schedulerVersion: '',
+      cardBefore: expected, cardAfter: expected }, 'flow-grade');
+  }), { kind: 'business' });
+  const facts = sqlite!.prepare("SELECT * FROM review_log WHERE node_id='topic'").all().map(row => identityReviewRowSchema.parse(row));
+  expect(facts.find(row => row.op_id === 'flow-grade')?.host_name).toBe('Mobile training fixture');
+  expect(readStoredReviewCard(reopened, 'topic')).toEqual(recomputeReview(facts, readNodeReviewParameters(reopened, 'topic')));
   const staleScope = plan.libraryScope;
   await expect(saveReviewTrainingModel(model, staleScope)).rejects.toThrow('review_training_library_changed');
   await expect(loadReviewTrainingInput('folder', staleScope)).rejects.toThrow('review_training_library_changed');
