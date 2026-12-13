@@ -157,7 +157,7 @@ jobs:
 
   t6_quality:
     name: Full chain
-    if: ${{ !cancelled() && needs.release_context.result == 'success' && (github.event_name == 'push' || inputs.stage == 'full') && needs.quality_reuse.outputs.reuse != 'true' }}
+    if: ${{ !cancelled() && needs.release_context.result == 'success' && (github.event_name == 'push' || inputs.stage == 'full' || (inputs.stage == 'assembly' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'android'))) && needs.quality_reuse.outputs.reuse != 'true' }}
     needs: [release_context, quality_reuse]
     permissions:
       actions: read
@@ -173,7 +173,7 @@ jobs:
   release_candidate:
     name: Release candidate quality
     if: >-
-      ${{ always() && needs.release_context.result == 'success' && (((github.event_name == 'push' || inputs.stage == 'full') && (needs.t6_quality.result == 'success'
+      ${{ always() && needs.release_context.result == 'success' && (((github.event_name == 'push' || inputs.stage == 'full' || (inputs.stage == 'assembly' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'android'))) && (needs.t6_quality.result == 'success'
         || (needs.quality_reuse.result == 'success' && needs.quality_reuse.outputs.reuse == 'true' && needs.reuse_windows_acceptance.result == 'success'
           && (needs.reuse_localization.result == 'success' || (needs.quality_reuse.outputs.localization_changed != 'true' && needs.reuse_localization.result == 'skipped')))))
         || inputs.stage == 'release-candidate') }}
@@ -189,7 +189,7 @@ jobs:
 
   macos_package:
     name: macOS package
-    if: ${{ !cancelled() && needs.release_context.result == 'success' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'macos') && (((github.event_name == 'push' || inputs.stage == 'full') && needs.release_candidate.result == 'success') || inputs.stage == 'macos' || inputs.stage == 'assembly') }}
+    if: ${{ !cancelled() && needs.release_context.result == 'success' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'macos') && (((github.event_name == 'push' || inputs.stage == 'full') && needs.release_candidate.result == 'success') || inputs.stage == 'macos' || (inputs.stage == 'assembly' && (!contains(fromJSON(needs.release_context.outputs.release_scope_json), 'android') || needs.release_candidate.result == 'success'))) }}
     needs: [release_context, release_candidate]
     permissions:
       artifact-metadata: write
@@ -214,7 +214,7 @@ jobs:
 
   windows_package:
     name: Windows package
-    if: ${{ !cancelled() && needs.release_context.result == 'success' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'windows') && (((github.event_name == 'push' || inputs.stage == 'full') && needs.release_candidate.result == 'success') || inputs.stage == 'windows' || inputs.stage == 'assembly') }}
+    if: ${{ !cancelled() && needs.release_context.result == 'success' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'windows') && (((github.event_name == 'push' || inputs.stage == 'full') && needs.release_candidate.result == 'success') || inputs.stage == 'windows' || (inputs.stage == 'assembly' && (!contains(fromJSON(needs.release_context.outputs.release_scope_json), 'android') || needs.release_candidate.result == 'success'))) }}
     needs: [release_context, release_candidate]
     permissions:
       artifact-metadata: write
@@ -235,7 +235,7 @@ jobs:
 
   linux_package:
     name: Linux Experimental package
-    if: ${{ !cancelled() && needs.release_context.result == 'success' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'linux') && (((github.event_name == 'push' || inputs.stage == 'full') && needs.release_candidate.result == 'success') || inputs.stage == 'linux' || inputs.stage == 'assembly') }}
+    if: ${{ !cancelled() && needs.release_context.result == 'success' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'linux') && (((github.event_name == 'push' || inputs.stage == 'full') && needs.release_candidate.result == 'success') || inputs.stage == 'linux' || (inputs.stage == 'assembly' && (!contains(fromJSON(needs.release_context.outputs.release_scope_json), 'android') || needs.release_candidate.result == 'success'))) }}
     needs: [release_context, release_candidate]
     permissions: { artifact-metadata: write, attestations: write, contents: read, id-token: write }
     uses: ./.github/workflows/release-linux.yml
@@ -248,7 +248,7 @@ jobs:
 
   ios_package:
     name: iPhone TestFlight
-    if: ${{ !cancelled() && needs.release_context.result == 'success' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'ios') && (((github.event_name == 'push' || inputs.stage == 'full') && needs.release_candidate.result == 'success') || inputs.stage == 'ios' || inputs.stage == 'assembly') }}
+    if: ${{ !cancelled() && needs.release_context.result == 'success' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'ios') && (((github.event_name == 'push' || inputs.stage == 'full') && needs.release_candidate.result == 'success') || inputs.stage == 'ios' || (inputs.stage == 'assembly' && (!contains(fromJSON(needs.release_context.outputs.release_scope_json), 'android') || needs.release_candidate.result == 'success'))) }}
     needs: [release_context, release_candidate]
     permissions: { contents: read, actions: read, deployments: write }
     uses: ./.github/workflows/release-ios.yml
@@ -266,7 +266,7 @@ jobs:
 
   android_package:
     name: Android Play package
-    if: ${{ !cancelled() && needs.release_context.result == 'success' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'android') && (((github.event_name == 'push' || inputs.stage == 'full') && needs.release_candidate.result == 'success') || inputs.stage == 'assembly') }}
+    if: ${{ !cancelled() && needs.release_context.result == 'success' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'android') && (((github.event_name == 'push' || inputs.stage == 'full') && needs.release_candidate.result == 'success') || (inputs.stage == 'assembly' && (!contains(fromJSON(needs.release_context.outputs.release_scope_json), 'android') || needs.release_candidate.result == 'success'))) }}
     needs: [release_context, release_candidate]
     permissions: { contents: read, actions: read, deployments: write }
     uses: ./.github/workflows/release-android.yml

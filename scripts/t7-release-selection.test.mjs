@@ -18,7 +18,7 @@ function context(scope, stage = '', event = 'push') {
       release_context: { result: 'success', outputs: {
         release_scope: scope.join(','), release_scope_json: JSON.stringify(scope)
       } },
-      release_candidate: { result: stage && stage !== 'full' ? 'skipped' : 'success' },
+      release_candidate: { result: stage && stage !== 'full' && !(stage === 'assembly' && scope.includes('android')) ? 'skipped' : 'success' },
       ...Object.fromEntries(platforms.map(platform => [`${platform}_package`, {
         result: scope.includes(platform) ? 'success' : 'skipped',
         outputs: platform === 'android' ? { submission_state: 'admitted' } : {}
@@ -41,6 +41,23 @@ function enabled(expression = 'true', values, cancelled = false) {
 }
 
 describe('selected release packaging', () => {
+  it.each([['android'], ['windows'], platforms].map(scope => [scope]))('obtains Play evidence for %s assembly', scope => {
+    const values = context(scope, 'assembly', 'workflow_dispatch');
+    const { jobs } = workflow;
+    values.needs.quality_reuse = { result: 'skipped', outputs: {} };
+    const play = scope.includes('android');
+    expect(enabled(jobs.t6_quality.if, values)).toBe(play);
+    values.needs.t6_quality = { result: play ? 'success' : 'skipped' };
+    expect(enabled(jobs.release_candidate.if, values)).toBe(play);
+    if (!play) return;
+    values.needs.t6_quality.result = 'failure';
+    expect(enabled(jobs.release_candidate.if, values)).toBe(false);
+    for (const result of ['failure', 'skipped']) {
+      values.needs.release_candidate.result = result;
+      for (const platform of scope) expect(enabled(jobs[`${platform}_package`].if, values)).toBe(false);
+    }
+  });
+
   it.each(scopes.map(scope => [scope]))('runs only %s for push, full and assembly', scope => {
     for (const [stage, event] of [['', 'push'], ['full', 'workflow_dispatch'],
       ['assembly', 'workflow_dispatch']]) {
