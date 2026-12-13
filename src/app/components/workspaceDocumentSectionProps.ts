@@ -105,6 +105,7 @@ export function buildDocumentSectionProps(
     canGoParent: props.canGoParent,
     contextMenu: props.contextMenu,
     editableNodeId: editorState.editorNodeId,
+    editorAdapterRef: props.editorAdapterRef,
     editorAppearanceKey,
     editorContent: editorState.editorContent,
     ...buildDocumentEditorProps(editorState, isImmersiveEditing, onShouldSuppressSelectionRestore, props),

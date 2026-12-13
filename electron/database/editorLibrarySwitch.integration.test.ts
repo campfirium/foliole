@@ -58,6 +58,7 @@ async function fixture(renderEditor?: Parameters<typeof createEditorHandoffFixtu
   switchRequests = 0;
   const runtime = renderHook(() => useAppRuntime(320, 360));
   const app = await createEditorHandoffFixture(true, true, renderEditor, () => ({
+    editorAdapterRef: runtime.result.current.editorRef,
     onRegisterEditorDraftFlush: runtime.result.current.registerPendingEditorDraftFlush
   }));
   flushWindow.__folioleFlushPendingEditorDraftBeforeClose = runtime.result.current.flushPendingEditorDraftBeforeClose;
@@ -151,17 +152,38 @@ const { MouseGestureSettingsProvider } = await rendererModule('../../src/feature
 type CompositionEditor = { getContent(): string; replaceRange(from: number, to: number, content: string): void;
   flushContentChanges?(): void };
 
-it.each([false, true])('keeps ordinary saves independent and waits for composition at close (modified: %s)', async modified => {
-  let adapter: CompositionEditor | null = null;
+async function mountEditingPanel() {
   const app = await fixture(panel => createElement(LocalizationProvider, null,
     createElement(MouseGestureSettingsProvider, null, createElement(MarkdownEditor, {
       nodeId: panel.editorNodeId, value: panel.editorContent, onChange: panel.onEditorChange,
       onDocumentInput: panel.onEditorInput, onPendingInput: panel.onEditorPendingInput,
       onFocusCapture: panel.onEditorFocus, onFocusLeave: panel.onEditorFocusLeave,
-      onReady: (next: CompositionEditor | null) => { adapter = next; }
+      onReady: (next: CompositionEditor | null) => {
+        panel.editorAdapterRef.current = next;
+      }
     }))));
-  const editor = adapter as unknown as CompositionEditor;
+  const editor: CompositionEditor = app.view.result.current.editorAdapterRef.current;
   const input = app.container!.querySelector<HTMLElement>('.cm-content')!;
+  return { app, editor, input };
+}
+
+it('persists accepted input on explicit close before idle delivery', async () => {
+  const { editor, input } = await mountEditingPanel();
+  let saved: boolean | undefined;
+  await act(async () => {
+    input.focus();
+    editor.replaceRange(0, editor.getContent().length, 'Latest text');
+    void flushWindow.__folioleFlushPendingEditorDraftBeforeClose!().then(result => { saved = result; });
+    // The in-process SQLite transport completes within this turn, before idle delivery.
+    await new Promise<void>(resolve => setImmediate(resolve));
+  });
+  expect(saved).toBe(true);
+  expect(openDatabaseConnection().sqlite.prepare("SELECT content FROM nodes WHERE id = 'topic'").pluck().get())
+    .toBe('Latest text');
+});
+
+it.each([false, true])('keeps ordinary saves independent and waits for composition at close (modified: %s)', async modified => {
+  const { app, editor, input } = await mountEditingPanel();
   await act(async () => {
     input.focus();
     fireEvent.compositionStart(input);
@@ -191,7 +213,6 @@ it.each([false, true])('keeps ordinary saves independent and waits for compositi
   expect(closeCompleted).toBe(false);
   await act(async () => {
     editor.replaceRange(0, editor.getContent().length, 'Final 中文');
-    editor.flushContentChanges?.();
     fireEvent.compositionEnd(input);
     expect(await closing).toBe(true);
   });

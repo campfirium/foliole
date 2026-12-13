@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, type MutableRefObject } from 'react';
 
-import type { EditorContentChangeMeta } from '../../features/editor/adapters/EditorAdapter';
+import type { EditorAdapter, EditorContentChangeMeta } from '../../features/editor/adapters/EditorAdapter';
 import { logRuntimeError } from '../../shared/platform/runtimeLogging';
 import { subscribeMainWindowBlur } from '../../shared/platform/windowControls';
 import { patchWorkspaceRecord } from '../../shared/workspaceRecordPatch';
@@ -108,22 +108,29 @@ function useFinishEditingSession(active: BoundaryRef) {
   return { finishEditing, leaveEditing };
 }
 
-export function useWorkspaceContentEditingSession(nodeId: string | null, readOnly: boolean, draft: Draft) {
+export function useWorkspaceContentEditingSession(nodeId: string | null, readOnly: boolean, draft: Draft,
+  editorRef?: MutableRefObject<EditorAdapter | null>) {
   const libraryScope = useWorkspaceStore(state => state.libraryScope);
   const active = useRef<EditingBoundary | null>(null);
   const pendingInput = useRef<{ completion: Promise<void>; libraryScope: string | undefined; nodeId: string | null } | null>(null);
   const { finishEditing, leaveEditing } = useFinishEditingSession(active);
   useEditorSessionWindowExit(finishEditing, leaveEditing, active, libraryScope, nodeId, readOnly);
   const settleAcceptedInput = useCallback(async () => {
+    const editor = editorRef?.current;
     let input: typeof pendingInput.current;
     do {
       input = pendingInput.current;
       if (input?.libraryScope === libraryScope && input?.nodeId === nodeId) await input.completion;
     } while (pendingInput.current !== input);
-    if (useWorkspaceStore.getState().libraryScope !== libraryScope) return false;
+    const state = useWorkspaceStore.getState();
+    if (state.libraryScope !== libraryScope) return false;
+    // Once composition ends, deliver the current edit without waiting for the idle timer.
+    if (nodeId && state.activeNodeId === nodeId && editor && editor === editorRef?.current) {
+      editor.flushContentChanges?.();
+    }
     if (nodeId) await draft.settleBufferedInput(nodeId);
     return useWorkspaceStore.getState().libraryScope === libraryScope;
-  }, [draft, libraryScope, nodeId]);
+  }, [draft, editorRef, libraryScope, nodeId]);
   const handlePendingInput = useCallback((completion: Promise<void>) => {
     pendingInput.current = { completion, libraryScope, nodeId };
     const boundary = active.current;

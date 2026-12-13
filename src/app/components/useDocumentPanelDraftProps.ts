@@ -47,7 +47,7 @@ export function useDocumentPanelDraftProps(props: DocumentPanelSectionProps) {
   });
   const sessionReadOnly = props.isEditorReadOnly || Boolean(props.isImmersiveMode && !props.isImmersiveEditing);
   const { handleEditorFocus, handleEditorInput, handlePendingInput, finishEditing, settleAcceptedInput } =
-    useWorkspaceContentEditingSession(draftNodeId, sessionReadOnly, editorDraft);
+    useWorkspaceContentEditingSession(draftNodeId, sessionReadOnly, editorDraft, props.editorAdapterRef);
   flushRegistration.inputReady.current = settleAcceptedInput;
   const handleExitEditorFocus = useCallback(() => {
     void finishEditing();
