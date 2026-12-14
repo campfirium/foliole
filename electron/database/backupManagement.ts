@@ -15,6 +15,10 @@ function isBackupName(name: unknown): name is string {
   return typeof name === 'string' && path.basename(name) === name;
 }
 
+function listBackupNames(directory: string) {
+  return readdirSync(directory).filter((name) => /\.db(?:\.gz)?$/u.test(name));
+}
+
 function readManagement(directory: string): BackupManagement {
   const file = path.join(directory, BACKUP_MANAGEMENT_FILE);
   if (!existsSync(file)) return { version: 1, whitelist: [], temporary: {} };
@@ -34,20 +38,31 @@ function readManagement(directory: string): BackupManagement {
 function writeManagement(directory: string, value: BackupManagement) {
   const file = path.join(directory, BACKUP_MANAGEMENT_FILE);
   const temporaryFile = `${file}.tmp`;
-  writeFileSync(temporaryFile, JSON.stringify(value, null, 2), { mode: 0o600 });
+  writeFileSync(temporaryFile, JSON.stringify(value, null, 2), { flush: true, mode: 0o600 });
   renameSync(temporaryFile, file);
+}
+
+// An interrupted write can leave the record blank; that must not block backup or restore.
+// Only registration rebuilds it: cleanup keeps stopping on an unreadable record.
+function readManagementForRegistration(directory: string): BackupManagement {
+  try {
+    return readManagement(directory);
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    console.warn('[backup] unreadable management record; keeping every existing backup', error);
+    return { version: 1, whitelist: [], temporary: {}, unidentified: listBackupNames(directory) };
+  }
 }
 
 export function registerGeneratedBackup(filePath: string, options: { preserveExisting?: boolean } = {}) {
   const directory = path.dirname(filePath);
   const name = path.basename(filePath);
-  const record = readManagement(directory);
+  const record = readManagementForRegistration(directory);
   if (!record.whitelist.includes(name)) record.whitelist.push(name);
   if (options.preserveExisting && record.unidentified === undefined) {
     // Existing unregistered files could be restore points created before the registry.
     const generated = new Set(record.whitelist);
-    record.unidentified = readdirSync(directory)
-      .filter((candidate) => /\.db(?:\.gz)?$/u.test(candidate) && !generated.has(candidate));
+    record.unidentified = listBackupNames(directory).filter((candidate) => !generated.has(candidate));
     for (const candidate of record.unidentified) delete record.temporary[candidate];
   }
   removeUnidentifiedBackup(record, name);
