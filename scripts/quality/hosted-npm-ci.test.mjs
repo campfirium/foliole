@@ -82,6 +82,20 @@ describe('hosted npm ci recovery', () => {
     expect(state.log.mock.calls.flat()).toContain('[hosted-npm-ci] attempt 2/2 start');
   });
 
+  it('retries a failed MAS Electron runtime download during prepare', async () => {
+    const failure = [
+      'npm notice run node scripts/macos/mas-electron-runtime.mjs',
+      'fetch failed',
+      'npm error command sh -c npm run hooks:install && npm run macos:internal:prepare-runtime'
+    ].join('\n');
+    const state = await execute([result(1, failure), result(0)]);
+    expect(state.final).toMatchObject({
+      attempts: 2,
+      firstFailureClassification: 'electron-transient-transfer',
+      status: 0
+    });
+  });
+
   it('retries one exact node-gyp headers transfer failure after one backoff', async () => {
     const state = await execute([result(1, NODE_HEADERS_FETCH_FAILURE), result(0)]);
     expect(state.runAttempt).toHaveBeenCalledTimes(2);

@@ -9,7 +9,8 @@ const RETRY_DELAY_MS = 5_000;
 const ELECTRON_INSTALL_SOURCE = [
   /@electron[\\/]get/iu,
   /node_modules[\\/]electron[\\/](?:install\.js|dist[\\/])/iu,
-  /node_modules[\\/]electron[\s\S]{0,300}?\bnode\s+install\.js/iu
+  /node_modules[\\/]electron[\s\S]{0,300}?\bnode\s+install\.js/iu,
+  /\bscripts[\\/]macos[\\/]mas-electron-runtime\.mjs\b/iu
 ];
 const NODE_HEADERS_INSTALL_SOURCE = [
   /\bnode-gyp\b[\s\S]{0,1000}?nodejs\.org[\\/]download[\\/]release[\\/][^\s]+-headers\.tar\.gz/iu
