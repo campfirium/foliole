@@ -28,7 +28,11 @@ export function createImageRegionElement(
   return regionElement;
 }
 
-export function focusImageRegionInViewport(wrapper: HTMLElement, presentation: ImageClozeEditorPresentation | null) {
+export function focusImageRegionInViewport(
+  wrapper: HTMLElement,
+  presentation: ImageClozeEditorPresentation | null,
+  crop?: { height: number; y: number }
+) {
   const focusRegionId = presentation?.focusRegionId;
   if (!focusRegionId) {
     return;
@@ -45,7 +49,8 @@ export function focusImageRegionInViewport(wrapper: HTMLElement, presentation: I
   requestAnimationFrame(() => {
     const wrapperRect = wrapper.getBoundingClientRect();
     const scrollerRect = scroller.getBoundingClientRect();
-    const regionCenterY = (region.y + region.height * 0.5) * wrapperRect.height;
+    const imageCenterY = region.y + region.height * 0.5;
+    const regionCenterY = (crop ? (imageCenterY - crop.y) / crop.height : imageCenterY) * wrapperRect.height;
     const targetTop = scroller.scrollTop + (wrapperRect.top - scrollerRect.top) + regionCenterY - scroller.clientHeight * 0.35;
     scroller.scrollTop = Math.max(0, targetTop);
   });
@@ -65,7 +70,7 @@ export function createSavedRegionLayer(presentation: ImageClozeEditorPresentatio
       region,
       hiddenRegionIds.has(region.id) ? 'hidden' : outlinedRegionIds.has(region.id) ? 'outlined' : 'normal'
     );
-    if (desktop && !presentation.showFullImage && !region.openNodeId) element.dataset.mdImageClozeSourceRegion = 'true';
+    if (desktop && !presentation.isReviewItem && !region.openNodeId) element.dataset.mdImageClozeSourceRegion = 'true';
     layer.append(element);
   }
   return layer;

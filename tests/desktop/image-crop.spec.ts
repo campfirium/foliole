@@ -142,8 +142,11 @@ test('keeps focus and creates a review region in original image coordinates afte
 
   await page.evaluate(id => window.__folioleWorkspaceDebug!.openNode(id), clozeId!);
   await expect(page.locator('.cm-md-image-cloze-region[data-region-state="hidden"]')).toBeVisible();
-  await expect(viewport).toHaveCount(0);
-  await page.screenshot({ path: info.outputPath('full-image-cloze-prompt.png') });
+  // Prompt and answer both keep the crop, with the region inside it.
+  await expect(viewport).toHaveCount(2);
+  await expect(viewport.locator('.cm-md-image-cloze-region[data-region-state="hidden"]')).toBeVisible();
+  await expect(viewport.locator('.cm-md-image-cloze-region[data-region-state="outlined"]')).toHaveCount(1);
+  await page.screenshot({ path: info.outputPath('cropped-cloze-prompt.png') });
 });
 
 test('writes and reads cropped Markdown unchanged through Agent Control', async ({ desktopApp, desktopWindow: page }) => {

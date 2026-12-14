@@ -152,7 +152,7 @@ export function createImageClozeImageSurface(args: ImageClozeImageSurfaceArgs) {
   if (!args.annotationTarget) wrapper.append(createImagePreviewTrigger({
     alt: args.previewAlt, image, presentation: args.previewPresentation, ...(args.focus ? { focus: args.focus } : {})
   }));
-  focusImageRegionInViewport(wrapper, args.presentation ?? null);
+  focusImageRegionInViewport(wrapper, args.presentation ?? null, args.crop);
   if (!args.attachmentId) {
     return wrapper;
   }

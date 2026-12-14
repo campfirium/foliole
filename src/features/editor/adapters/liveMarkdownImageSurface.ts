@@ -7,10 +7,6 @@ import { createImageClozeImageSurface } from './imageClozeWidgetDom';
 import { createMarkdownImageElement, type RequestEditorMeasure } from './liveMarkdownImageElement';
 import { attachRemoteImageOnDemandLocalization } from './remoteImageOnDemandLocalization';
 
-function needsFullImageForReview(presentation: ReturnType<typeof selectImageClozeOccurrencePresentation>) {
-  return presentation?.showFullImage && presentation.regions.length > 0;
-}
-
 export function createImageSurface(
   imageMatch: MarkdownImageMatch,
   source: string,
@@ -32,7 +28,7 @@ export function createImageSurface(
     attachmentId: imageMatch.attachmentId,
     ...(imageOptions.annotationTarget ? { annotationTarget: imageOptions.annotationTarget } : {}),
     display: imageMatch.display,
-    ...(imageMatch.crop && !needsFullImageForReview(imagePresentation) ? { crop: imageMatch.crop } : {}),
+    ...(imageMatch.crop ? { crop: imageMatch.crop } : {}),
     ...(imageMatch.displayWidth ? { displayWidth: imageMatch.displayWidth } : {}),
     editorNodeId,
     ...(imageMatch.focus ? { focus: imageMatch.focus } : {}),
