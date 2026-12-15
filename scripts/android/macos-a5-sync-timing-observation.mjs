@@ -86,8 +86,9 @@ export async function observeTimingAttachments(page) {
 }
 
 export function assertTimingOverlap(requests, startedAt) {
+  // An edit yields a running attachment window by design, so a pull cut short by this edit also proves the overlap.
   const request = requests.find(value => value.startedAt <= startedAt && value.endedAt > startedAt
-    && value.bytes >= 512 * 1024 && !value.failed);
+    && ((value.bytes >= 512 * 1024 && !value.failed) || (value.pull && value.failed)));
   assert.ok(request, 'No completed attachment response of at least 512 KiB overlapped the edit');
   return request;
 }

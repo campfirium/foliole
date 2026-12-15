@@ -142,6 +142,7 @@ export async function runSyncTimingScenario({ args, device, evidenceRoot, sessio
       await sample({ ...context, direction, index: 'attachment-in-flight', requests: observation.requests });
     }
     receipt.status = 'passed';
+    return { page };
   } catch (error) {
     receipt.status = 'failed'; receipt.error = error.message;
     const active = receipt.samples.at(-1);

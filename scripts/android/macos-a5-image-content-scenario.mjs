@@ -10,6 +10,7 @@ import {
   ANDROID_MARKER, IMAGE_NAME, INITIAL_BODY, TEXT_ONLY, assertLoadedImages, connectImageWebView,
   editAndroidBody, imageDevice, openAndroidImageTopic, pasteMacImage, showAndroidImageNavigation
 } from './macos-a5-image-content-ui.mjs';
+import { runOversizeImportStage } from './macos-a5-oversize-import-stage.mjs';
 import { runSyncTimingScenario } from './macos-a5-sync-timing-scenario.mjs';
 import { observeAndAccept } from './macos-a5-single-principal-join.mjs';
 
@@ -148,7 +149,15 @@ export async function runImageContentScenario(context) {
     connection = await imageDevice(args.serial);
     const session = await runImageRoundTrip({ ...context, device: connection.device, receipt });
     receipt.stage = 'sync-timing'; save();
-    await runSyncTimingScenario({ ...context, session, device: connection.device });
+    const { page: timingPage } = await runSyncTimingScenario({ ...context, session, device: connection.device });
+    // C560 oversize import runs only while its fixtures exist under the task artifacts.
+    const fixtureRoot = path.join(args.paths.sourceRepoRoot ?? '.', '.tmp/artifacts/T902-1/fixtures');
+    if (fs.existsSync(path.join(fixtureRoot, 'c560-oversize.md'))) {
+      receipt.stage = 'oversize-import'; save();
+      await runOversizeImportStage({ ...context, device: connection.device, page: timingPage, fixtures: {
+        markdown: path.join(fixtureRoot, 'c560-oversize.md'), epub: path.join(fixtureRoot, 'c560-oversize.epub') },
+      requestSync: page => requestAndroidImageSync(page, evidenceRoot, args) });
+    }
     receipt.status = 'passed';
   } catch (error) {
     receipt.status = 'failed'; receipt.error = error.message;
