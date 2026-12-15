@@ -88,8 +88,9 @@ it('refuses to type over a partial selection instead of corrupting the timing fi
 });
 
 it('waits past short control requests but still requires completed byte evidence', () => {
-  expect(hasActiveTimingTransfer([{ startedAt: 10 }], 50)).toBe(false);
-  expect(hasActiveTimingTransfer([{ startedAt: 10, endedAt: 40 }], 150)).toBe(false);
-  expect(hasActiveTimingTransfer([{ startedAt: 10 }], 150)).toBe(true);
+  expect(hasActiveTimingTransfer([{ startedAt: 10, pull: true }], 50)).toBe(false);
+  expect(hasActiveTimingTransfer([{ startedAt: 10, endedAt: 40, pull: true }], 150)).toBe(false);
+  expect(hasActiveTimingTransfer([{ startedAt: 10, pull: true }], 150)).toBe(true);
+  expect(hasActiveTimingTransfer([{ startedAt: 10 }], 150)).toBe(false);
   expect(() => assertTimingOverlap([{ startedAt: 10, endedAt: 200, bytes: 163 }], 150)).toThrow();
 });

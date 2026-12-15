@@ -51,10 +51,10 @@ export async function observeTimingAttachments(page) {
   const listener = message => {
     if (!message.text().startsWith(PREFIX)) return;
     const event = JSON.parse(message.text().slice(PREFIX.length));
-    if (event.phase === 'start') requests.push({ id: event.id, startedAt: Date.now() });
+    if (event.phase === 'start') requests.push({ id: event.id, startedAt: Date.now(), pull: event.pull });
     else {
       const request = requests.find(value => value.id === event.id);
-      if (request) Object.assign(request, { endedAt: Date.now(), bytes: event.bytes, failed: event.failed });
+      if (request) Object.assign(request, { endedAt: Date.now(), bytes: Math.max(event.bytes ?? 0, (event.blocks ?? 0) * 512 * 1024), failed: event.failed });
     }
   };
   page.on('console', listener);
@@ -67,9 +67,9 @@ export async function observeTimingAttachments(page) {
         && new URL(options.url).searchParams.get('request') === 'attachments';
       if (!tracked) return original.call(this, plugin, method, options, ...rest);
       const id = options.request_id;
-      globalThis.console.info(prefix + JSON.stringify({ phase: 'start', id }));
+      globalThis.console.info(prefix + JSON.stringify({ phase: 'start', id, pull: Boolean(options.attachment_receive) }));
       return original.call(this, plugin, method, options, ...rest).then(result => {
-        globalThis.console.info(prefix + JSON.stringify({ phase: 'end', id, bytes: result.response_byte_length }));
+        globalThis.console.info(prefix + JSON.stringify({ phase: 'end', id, bytes: result.response_byte_length, blocks: result.attachment_receive?.blocks ?? 0 }));
         return result;
       }, error => {
         globalThis.console.info(prefix + JSON.stringify({ phase: 'end', id, failed: true }));
@@ -93,5 +93,5 @@ export function assertTimingOverlap(requests, startedAt) {
 }
 
 export function hasActiveTimingTransfer(requests, now = Date.now()) {
-  return requests.some(value => !value.endedAt && now - value.startedAt >= 100);
+  return requests.some(value => value.pull && !value.endedAt && now - value.startedAt >= 100);
 }
