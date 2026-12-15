@@ -11,6 +11,11 @@ export function readImageContentFact(database, nodeId) {
     FROM nodes n WHERE id = ?`).get(nodeId);
 }
 
+/** Per-peer items a device could not sync; identity and a stable code only. */
+export function readUnsyncedItems(database) {
+  return database.prepare(`SELECT key, value FROM sync_group_metadata WHERE key LIKE 'sync_unsynced:%'`).all();
+}
+
 export async function readMacImageFact(evidenceRoot, nodeId) {
   const db = await openReadonlySqliteDatabase(path.join(evidenceRoot, 'macos-library/Data/foliole.db'));
   try { return readImageContentFact(db, nodeId); } finally { db.close(); }
@@ -20,7 +25,7 @@ export async function readAndroidImageFact(args, nodeId) {
   args.checked(args.paths.adb, ['-s', args.serial, 'shell', 'am', 'force-stop', ACCEPTANCE_APP_ID]);
   const snapshot = await collectAndroidDeviceSnapshot({ adb: args.paths.adb, serial: args.serial,
     appId: ACCEPTANCE_APP_ID, includeAttachments: false, includeEvents: false, tables: ['nodes'],
-    databaseInspector: db => readImageContentFact(db, nodeId) });
+    databaseInspector: db => ({ ...readImageContentFact(db, nodeId), unsynced: readUnsyncedItems(db) }) });
   if (snapshot.database?.integrity !== 'ok' || !snapshot.database.inspection) {
     throw new Error(`image_content_android_snapshot_unavailable: ${snapshot.database?.error ?? 'missing'}`);
   }

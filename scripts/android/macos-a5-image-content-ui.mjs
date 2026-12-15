@@ -11,13 +11,14 @@ import { webViewSocketForPid } from './macos-a5-t234-webview-session.mjs';
 
 // FOLIOLE_IMAGE_CONTENT_FORMAT selects the pasted image: png (default), avif or bmp.
 const IMAGE_FORMAT = process.env.FOLIOLE_IMAGE_CONTENT_FORMAT || 'png';
-const IMAGE_MIME = { avif: 'image/avif', bmp: 'image/bmp', png: 'image/png' }[IMAGE_FORMAT];
+// "none" keeps the topic text-only, as the control for phone edits of a Mac-created topic.
+export const TEXT_ONLY = IMAGE_FORMAT === 'none';
+const IMAGE_MIME = { avif: 'image/avif', bmp: 'image/bmp', none: 'none', png: 'image/png' }[IMAGE_FORMAT];
 if (!IMAGE_MIME) throw new Error(`Unsupported FOLIOLE_IMAGE_CONTENT_FORMAT: ${IMAGE_FORMAT}`);
 export const IMAGE_NAME = `T363 original image.${IMAGE_FORMAT}`;
 
 function readImageBase64(buildRoot) {
   const source = path.join(buildRoot, 'assets/brand/foliole-leaf-tight.png');
-  if (IMAGE_FORMAT === 'png') return fs.readFileSync(source).toString('base64');
   const target = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'foliole-image-')), `fixture.${IMAGE_FORMAT}`);
   execFileSync('ffmpeg', ['-v', 'error', '-i', source, '-vf', 'scale=64:64', '-frames:v', '1', target]);
   return fs.readFileSync(target).toString('base64');
@@ -29,6 +30,7 @@ export async function pasteMacImage(session, args, nodeId) {
   const page = session.page;
   await page.locator(`[role="treeitem"][data-node-id="${nodeId}"]`).click();
   await page.locator('.prompt-editor-host').getByText(INITIAL_BODY, { exact: true }).waitFor();
+  if (TEXT_ONLY) return session.invoke('load_node_document', { nodeId });
   const bytes = readImageBase64(args.paths.buildRoot);
   const previousFlags = await page.evaluate(() => {
     const previous = [globalThis.__FOLIOLE_EDITOR_INPUT_DIAG, globalThis.__FOLIOLE_EDITOR_INPUT_DIAG_CONSOLE];
@@ -49,6 +51,10 @@ export async function pasteMacImage(session, args, nodeId) {
     if (saved?.nodeId !== nodeId || !['![T363 original image]', INITIAL_BODY].every(text => saved.content?.includes(text))) {
       throw new Error('image_content_saved_body_mismatch');
     }
+    // An open editor holds incoming phone versions back by design, so leave this topic like a user would.
+    const other = page.locator(`[role="treeitem"]:not([data-node-id="${nodeId}"])`).first();
+    await other.click();
+    await page.locator('.prompt-editor-host').getByText(INITIAL_BODY, { exact: true }).waitFor({ state: 'detached', timeout: 10_000 }).catch(() => {});
     return saved;
   } finally {
     waiting.close();
@@ -106,7 +112,8 @@ export async function showAndroidImageNavigation(page, args) {
   const review = page.getByTestId('companion-review-action-read');
   const browse = page.getByTestId('companion-tab-browse');
   // The phone may already show its tab bar; only leave the review surface when it is still open.
-  await review.or(browse).first().waitFor({ state: 'visible' });
+  // After a restart the phone may reopen the last reading page instead of a tab surface.
+  await review.or(browse).or(page.locator('[data-companion-readable-document]')).first().waitFor({ state: 'visible' });
   if (!(await browse.isVisible())) {
     args.checked(args.paths.adb, ['-s', args.serial, 'shell', 'input', 'keyevent', 'KEYCODE_BACK']);
     await browse.waitFor({ state: 'visible' });
@@ -116,7 +123,7 @@ export async function showAndroidImageNavigation(page, args) {
 export async function openAndroidImageTopic(page, title, nodeId, args) {
   if (args) await showAndroidImageNavigation(page, args);
   await page.getByTestId('companion-tab-browse').click();
-  await page.getByText(title, { exact: true }).click();
+  await page.getByRole('button', { name: `打开主题 ${title}` }).or(page.getByText(title, { exact: true }).first()).first().click();
   await page.locator(`[data-companion-readable-document][data-node-id="${nodeId}"]`).waitFor();
 }
 
@@ -135,13 +142,17 @@ export async function editAndroidBody(page, content) {
   // The reading toolbar shows on a body tap and can miss the first one; retry until Edit is offered.
   const edit = page.getByTestId('companion-reading-edit');
   for (let attempt = 0; attempt < 4 && !(await edit.isVisible()); attempt++) {
-    await page.getByText(INITIAL_BODY, { exact: true }).click();
+    await page.locator('[data-companion-readable-document]').getByText(INITIAL_BODY, { exact: true })
+      .click({ timeout: 8000 }).catch(() => {});
     await edit.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
   }
   await edit.click();
   await page.getByTestId('companion-reading-edit-done').waitFor({ state: 'visible' });
-  await page.locator('[data-companion-readable-document] .cm-content[contenteditable="true"]')
-    .fill(`${content}\n\n${ANDROID_MARKER}`);
+  // Append like a user would; filling the whole editor duplicates the image widget text.
+  const editor = page.locator('[data-companion-readable-document] .cm-content[contenteditable="true"]');
+  await editor.focus();
+  await page.keyboard.press('Control+End');
+  await page.keyboard.type(`\n\n${ANDROID_MARKER}`);
   await page.getByTestId('companion-reading-edit-done').click();
   await page.getByTestId('companion-reading-edit-done').waitFor({ state: 'hidden' });
 }

@@ -7,7 +7,7 @@ import { runMacosA5SyncGroupMaintenance } from '../sync-group/a5-sync-group-acti
 import { ACCEPTANCE_APP_ID } from './macos-a5-acceptance-package-cleanup.mjs';
 import { assertImageContentFact, readAndroidImageFact, readMacImageFact } from './macos-a5-image-content-evidence.mjs';
 import {
-  ANDROID_MARKER, IMAGE_NAME, INITIAL_BODY, assertLoadedImages, connectImageWebView,
+  ANDROID_MARKER, IMAGE_NAME, INITIAL_BODY, TEXT_ONLY, assertLoadedImages, connectImageWebView,
   editAndroidBody, imageDevice, openAndroidImageTopic, pasteMacImage, showAndroidImageNavigation
 } from './macos-a5-image-content-ui.mjs';
 import { runSyncTimingScenario } from './macos-a5-sync-timing-scenario.mjs';
@@ -78,24 +78,39 @@ async function runImageRoundTrip({ args, device, evidenceRoot, receipt, restartM
   const before = await readMacImageFact(evidenceRoot, nodeId);
   const saved = await pasteMacImage(session, args, nodeId);
   const mac = await readMacImageFact(evidenceRoot, nodeId);
-  assertImageContentFact(mac, saved.content, IMAGE_NAME);
-  assert.equal(mac.versions, before.versions + 1);
+  if (!TEXT_ONLY) assertImageContentFact(mac, saved.content, IMAGE_NAME);
+  if (!TEXT_ONLY) assert.equal(mac.versions, before.versions + 1);
   let binding = await connectImageWebView(args, device);
+  // Keep the phone WebView console so a stalled sync leaves its own rejection reasons as evidence.
+  binding.page.on('console', message => fs.appendFileSync(
+    path.join(evidenceRoot, 'android-console.log'), `${message.type()} ${message.text()}\n`));
   receipt.stage = 'android-receive';
   receipt.firstWebView = { pid: binding.pid, socket: binding.socket };
   await requestAndroidImageSync(binding.page, evidenceRoot, args);
   await openImageTopicWithEvidence(binding.page, title, nodeId, args, evidenceRoot);
-  await assertLoadedImages(binding.page, '[data-companion-readable-document] img');
+  if (!TEXT_ONLY) await assertLoadedImages(binding.page, '[data-companion-readable-document] img');
   await binding.page.screenshot({ path: path.join(evidenceRoot, 'android-received-image.png') });
   const waiting = session.waitForState({ command: 'load_node_document', commandArgs: { nodeId },
     condition: { kind: 'node-content-includes', nodeId, fragments: [ANDROID_MARKER] },
     eventName: 'onWorkspaceSyncApplied' });
   receipt.stage = 'android-edit';
   await editAndroidBody(binding.page, saved.content);
-  const returned = await waiting;
+  let returned;
+  try { returned = await waiting; }
+  catch (error) {
+    // Leave the phone-side row behind so a stalled push can be compared with the desktop row.
+    fs.writeFileSync(path.join(evidenceRoot, 'android-stalled-fact.json'),
+      `${JSON.stringify(await readAndroidImageFact(args, nodeId).catch(failure => ({ failure: String(failure) })), null, 2)}\n`);
+    const desktop = {};
+    for (const command of ['load_sync_group_overview', 'load_sync_node_conflicts', 'load_sync_peers']) {
+      desktop[command] = await session.invoke(command, {}).catch(failure => ({ failure: String(failure) }));
+    }
+    fs.writeFileSync(path.join(evidenceRoot, 'macos-stalled-sync.json'), `${JSON.stringify(desktop, null, 2)}\n`);
+    throw error;
+  }
   assert.equal(returned.content, `${saved.content}\n\n${ANDROID_MARKER}`);
   const android = await readAndroidImageFact(args, nodeId);
-  assertImageContentFact(android, returned.content, IMAGE_NAME);
+  if (!TEXT_ONLY) assertImageContentFact(android, returned.content, IMAGE_NAME);
   startAndroid(args);
   receipt.stage = 'android-restart';
   binding = await connectImageWebView(args, device);
@@ -103,19 +118,19 @@ async function runImageRoundTrip({ args, device, evidenceRoot, receipt, restartM
   assert.notEqual(receipt.restartedWebView.pid, receipt.firstWebView.pid);
   await openImageTopicWithEvidence(binding.page, title, nodeId, args, evidenceRoot, true);
   await binding.page.getByText(ANDROID_MARKER, { exact: true }).waitFor();
-  await assertLoadedImages(binding.page, '[data-companion-readable-document] img');
+  if (!TEXT_ONLY) await assertLoadedImages(binding.page, '[data-companion-readable-document] img');
   await binding.page.screenshot({ path: path.join(evidenceRoot, 'android-restarted-image.png') });
   session = await restartMacos(receipt.groupId);
   receipt.stage = 'mac-restart';
   const restarted = await session.invoke('load_node_document', { nodeId });
   assert.equal(restarted.content, returned.content);
   const finalMac = await readMacImageFact(evidenceRoot, nodeId);
-  assertImageContentFact(finalMac, returned.content, IMAGE_NAME);
+  if (!TEXT_ONLY) assertImageContentFact(finalMac, returned.content, IMAGE_NAME);
   await session.page.locator(`[role="treeitem"][data-node-id="${nodeId}"]`).click();
-  await assertLoadedImages(session.page, '.prompt-editor-host img.cm-md-image-element');
+  if (!TEXT_ONLY) await assertLoadedImages(session.page, '.prompt-editor-host img.cm-md-image-element');
   await session.page.screenshot({ path: path.join(evidenceRoot, 'macos-restarted-image.png') });
   const finalAndroid = await readAndroidImageFact(args, nodeId);
-  assertImageContentFact(finalAndroid, returned.content, IMAGE_NAME);
+  if (!TEXT_ONLY) assertImageContentFact(finalAndroid, returned.content, IMAGE_NAME);
   startAndroid(args);
   receipt.facts = { macInserted: mac, androidSaved: android, macRestarted: finalMac, androidRestarted: finalAndroid };
   return session;
