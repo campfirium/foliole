@@ -23,9 +23,6 @@ export function getReviewItemKind(node: ReviewItemNodeLike | null | undefined): 
   if (!node) {
     return 'none';
   }
-  if (node.anchorLink?.kind === 'image-excerpt') {
-    return 'none';
-  }
   const formalReviewItemKind = resolveFormalReviewItemKind(node.kind);
   if (formalReviewItemKind) {
     return formalReviewItemKind;

@@ -45,7 +45,7 @@ async function members(library: Library) {
     'SELECT node_id FROM daily_flow_entries ORDER BY order_key')).map(row => row.node_id));
 }
 
-it.each(['android', 'ios'] as const)('%s preserves resolved, unmapped and malformed anchor eligibility after commits and rebuilding', async platform => {
+it.each(['android', 'ios'] as const)('%s keeps resolved, unmapped and malformed image excerpts eligible after commits and rebuilding', async platform => {
   const library = createDisplayLibrary(platform);
   runtime.owner = library.owner;
   try {
@@ -64,17 +64,17 @@ it.each(['android', 'ios'] as const)('%s preserves resolved, unmapped and malfor
     const before = await anchors(library);
     expect(before.resolved?.anchorLink).toEqual({ kind: 'image-excerpt' });
     for (const id of ['missing', 'wildcard', 'invalid']) expect(before[id]?.anchorLink).toBeNull();
-    expect((await members(library)).sort()).toEqual(['invalid', 'missing', 'wildcard']);
+    expect((await members(library)).sort()).toEqual(['invalid', 'missing', 'resolved', 'wildcard']);
     const scope = { kind: 'nodes' as const, nodeIds: ['resolved', 'missing'] };
     await runCompanionHighValueMutationTask(() => library.owner.runWriter(db => db.transaction(async tx => {
       await tx.run("UPDATE nodes SET anchor_resolution_status='unmapped_missing' WHERE id='resolved'");
       await tx.run("UPDATE nodes SET anchor_resolution_status='resolved' WHERE id='missing'");
     }), { kind: 'business' }), scope);
     expect((await anchors(library)).resolved?.anchorLink).toBeNull();
-    expect((await members(library)).sort()).toEqual(['invalid', 'resolved', 'wildcard']);
+    expect((await members(library)).sort()).toEqual(['invalid', 'missing', 'resolved', 'wildcard']);
     library.owner.clearNodePriorities();
     await refreshCompanionWorkspaceSnapshot();
-    expect((await members(library)).sort()).toEqual(['invalid', 'resolved', 'wildcard']);
+    expect((await members(library)).sort()).toEqual(['invalid', 'missing', 'resolved', 'wildcard']);
   } finally { await library.close(); runtime.owner = null; }
 });
 
@@ -92,7 +92,7 @@ it.each(['android', 'ios'] as const)('%s refreshes child eligibility when receiv
     await applyCompanionLocalNodeVersions(await Promise.all([parent, child]
       .map(node => toWorkspaceNativeNodeVersion(node, 'fixture', `seed-${node.id}`))));
     await refreshCompanionWorkspaceSnapshot();
-    expect(await members(library)).toEqual(['parent']);
+    expect((await members(library)).sort()).toEqual(['child', 'parent']);
     const incoming = await toWorkspaceNativeNodeVersion({ ...parent, content: 'Replacement',
       currentVersionId: 'seed-parent' }, 'remote', 'received-parent');
     expect(await applyCompanionSyncNodeVersions([incoming])).toEqual(['parent']);

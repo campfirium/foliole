@@ -57,14 +57,14 @@ it('uses the reading and item day boundaries and clamps overdue work to today', 
   ]);
 });
 
-it('excludes empty reading and image excerpts while preserving external-body and unresolved-anchor eligibility', () => {
+it('excludes empty reading while counting image excerpts, external bodies and unresolved anchors', () => {
   for (const id of ['empty', 'external', 'excerpt', 'unmapped']) { node(id); reading(id); }
   db.prepare("UPDATE nodes SET content='' WHERE id IN ('empty','external')").run();
   db.prepare("UPDATE nodes SET body_blob_hash='external-body' WHERE id='external'").run();
   db.prepare('UPDATE nodes SET anchor_link=? WHERE id IN (?,?)')
     .run(JSON.stringify({ id: 'region', kind: 'image-excerpt' }), 'excerpt', 'unmapped');
   db.prepare("UPDATE nodes SET anchor_resolution_status='unmapped_missing' WHERE id='unmapped'").run();
-  expect(calendar().scheduledDays).toEqual([{ day: '2026-10-03', items: 0, topics: 2 }]);
+  expect(calendar().scheduledDays).toEqual([{ day: '2026-10-03', items: 0, topics: 3 }]);
 });
 
 it('normalizes scheduled item days before the configured boundary without moving intraday items', () => {

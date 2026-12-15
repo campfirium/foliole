@@ -26,7 +26,6 @@ export function projectDemoReviewCalendar(nodesById: Record<string, Node>, args:
   };
 
   for (const node of Object.values(nodesById)) {
-    if (node.anchorLink?.kind === 'image-excerpt') continue;
     const scope = resolveAncestorScope(nodesById, node);
     if (scope.deleted) continue;
     const handled = node.kind === 'item' ? node.review?.lastReviewAt : node.reading?.lastHandledAt;

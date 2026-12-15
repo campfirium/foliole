@@ -25,10 +25,11 @@ it('treats reading nodes as reading items', () => {
   expect(getReviewItemKind(createNode())).toBe('reading');
 });
 
-it('keeps image excerpts out of review until an explicit cloze is created', () => {
+it('reads image excerpt topics in the reading lane like text excerpts', () => {
   expect(getReviewItemKind(createNode({
+    kind: 'topic',
     anchorLink: { id: 'image-1', kind: 'image-excerpt' }
-  }))).toBe('none');
+  }))).toBe('reading');
 });
 
 it('keeps topic nodes in the reading lane even when reveal exists', () => {
