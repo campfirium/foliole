@@ -83,7 +83,7 @@ it('renders selection annotation actions as a floating toolbar', () => {
   expect(screen.getByRole('button', { name: 'Highlight' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Add Annotation' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Cloze' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'More' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'More' })).toBeNull();
 });
 
 it('opens clean formatting settings from the editor context menu', () => {
@@ -209,7 +209,7 @@ it('renders existing highlight actions without cloze', () => {
   expect(screen.getByRole('button', { name: 'Close Highlight' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Add Annotation' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Open' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'More' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'More' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Cloze' })).toBeNull();
 
   fireEvent.click(screen.getByRole('button', { name: 'Close Highlight' }));

@@ -1,4 +1,4 @@
-import { CornerDownRight, MessageSquare, MoreHorizontal, X } from 'lucide-react';
+import { CornerDownRight, MessageSquare, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -50,9 +50,6 @@ function ExistingHighlightActions(props: {
       </AnnotationToolbarButton>
       <AnnotationToolbarButton label={t('desktop.highlightToolbar.open')} onClick={props.onOpen}>
         <CornerDownRight aria-hidden="true" size={19} strokeWidth={2} />
-      </AnnotationToolbarButton>
-      <AnnotationToolbarButton label={t('desktop.highlightToolbar.more')} onClick={() => undefined}>
-        <MoreHorizontal aria-hidden="true" size={19} strokeWidth={2} />
       </AnnotationToolbarButton>
     </div>
   );

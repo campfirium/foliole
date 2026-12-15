@@ -1,4 +1,4 @@
-import { Highlighter, MessageSquare, MoreHorizontal, SquaresSubtract } from 'lucide-react';
+import { Highlighter, MessageSquare, SquaresSubtract } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -148,9 +148,6 @@ function AnnotationToolbar(props: AnnotationToolbarProps) {
           onOpenGuard={() => setIsClozeGuardOpen(true)}
           selectionPayload={props.selectionPayload}
         />
-        <AnnotationToolbarButton label="More" onClick={() => undefined}>
-          <MoreHorizontal aria-hidden="true" size={19} strokeWidth={2} />
-        </AnnotationToolbarButton>
       </div>
       <AnnotationToolbarPanels
         {...props}

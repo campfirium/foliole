@@ -62,7 +62,6 @@ export const EN_DESKTOP_TRANSLATIONS = {
   'desktop.highlightToolbar.close': 'Close Highlight',
   'desktop.highlightToolbar.addComment': 'Add Annotation',
   'desktop.highlightToolbar.open': 'Open',
-  'desktop.highlightToolbar.more': 'More',
   'desktop.imageStatus.unavailable.inline': 'image unavailable',
   'desktop.imageStatus.unavailable.caption': 'Image unavailable',
   'desktop.imageStatus.demoUnavailable.inline': 'Online images are not shown in the Demo',

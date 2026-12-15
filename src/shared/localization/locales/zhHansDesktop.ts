@@ -64,7 +64,6 @@ export const ZH_HANS_DESKTOP_TRANSLATIONS: Partial<Record<TranslationKey, string
   'desktop.highlightToolbar.close': '关闭高亮',
   'desktop.highlightToolbar.addComment': '添加批注',
   'desktop.highlightToolbar.open': '打开',
-  'desktop.highlightToolbar.more': '更多',
   'desktop.imageStatus.unavailable.inline': '图片不可用',
   'desktop.imageStatus.unavailable.caption': '图片不可用',
   'desktop.imageStatus.demoUnavailable.inline': 'Demo 不显示网络图片',
