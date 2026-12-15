@@ -9,6 +9,7 @@ import org.json.JSONObject;
 final class FolioleCompanionCaptureNavigation {
     private static final String BROWSE_READY = "companion-capture-open";
     private static final String BROWSE_TAB = "companion-tab-browse";
+    private static final String DIRECTORY_SHORTCUT_TAB = "companion-tab-shortcut";
     private static final String INBOX_NODE = "companion-directory-node-special-inbox";
     private static final String READING_EXIT = "companion-reading-exit";
     private static final String TOP_BAR_BACK = "companion-top-bar-back";
@@ -68,6 +69,16 @@ final class FolioleCompanionCaptureNavigation {
         long timeoutMs
     ) throws Exception {
         enterBrowseSurface(instrumentation, webView, timeoutMs);
+        // The Directory is the first bottom-bar slot; Browse no longer lists the Inbox itself.
+        if (!hasTestId(instrumentation, webView, INBOX_NODE)
+            && !hasTestId(instrumentation, webView, READING_EXIT)
+            && !hasTestId(instrumentation, webView, TOP_BAR_LEFT_ACTION)
+            && !hasTestId(instrumentation, webView, TOP_BAR_BACK)
+            && hasTestId(instrumentation, webView, DIRECTORY_SHORTCUT_TAB)) {
+            FolioleCompanionCaptureAnnotationScenario.perform(
+                instrumentation, webView, DIRECTORY_SHORTCUT_TAB, "click", ""
+            );
+        }
         String directoryState = waitForDirectoryState(instrumentation, webView, timeoutMs, true);
         if (READING_EXIT.equals(directoryState)) {
             FolioleCompanionCaptureAnnotationScenario.perform(
