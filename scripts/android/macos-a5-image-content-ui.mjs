@@ -1,5 +1,7 @@
 /* global atob, ClipboardEvent, DataTransfer, File, setTimeout, clearTimeout */
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 import { _android } from 'playwright';
@@ -7,7 +9,19 @@ import { _android } from 'playwright';
 import { ACCEPTANCE_APP_ID } from './macos-a5-acceptance-package-cleanup.mjs';
 import { webViewSocketForPid } from './macos-a5-t234-webview-session.mjs';
 
-export const IMAGE_NAME = 'T363 original image.png';
+// FOLIOLE_IMAGE_CONTENT_FORMAT selects the pasted image: png (default), avif or bmp.
+const IMAGE_FORMAT = process.env.FOLIOLE_IMAGE_CONTENT_FORMAT || 'png';
+const IMAGE_MIME = { avif: 'image/avif', bmp: 'image/bmp', png: 'image/png' }[IMAGE_FORMAT];
+if (!IMAGE_MIME) throw new Error(`Unsupported FOLIOLE_IMAGE_CONTENT_FORMAT: ${IMAGE_FORMAT}`);
+export const IMAGE_NAME = `T363 original image.${IMAGE_FORMAT}`;
+
+function readImageBase64(buildRoot) {
+  const source = path.join(buildRoot, 'assets/brand/foliole-leaf-tight.png');
+  if (IMAGE_FORMAT === 'png') return fs.readFileSync(source).toString('base64');
+  const target = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'foliole-image-')), `fixture.${IMAGE_FORMAT}`);
+  execFileSync('ffmpeg', ['-v', 'error', '-i', source, '-vf', 'scale=64:64', '-frames:v', '1', target]);
+  return fs.readFileSync(target).toString('base64');
+}
 export const INITIAL_BODY = 'T363 initial body';
 export const ANDROID_MARKER = 'T363 saved on Android';
 
@@ -15,7 +29,7 @@ export async function pasteMacImage(session, args, nodeId) {
   const page = session.page;
   await page.locator(`[role="treeitem"][data-node-id="${nodeId}"]`).click();
   await page.locator('.prompt-editor-host').getByText(INITIAL_BODY, { exact: true }).waitFor();
-  const bytes = fs.readFileSync(path.join(args.paths.buildRoot, 'assets/brand/foliole-leaf-tight.png')).toString('base64');
+  const bytes = readImageBase64(args.paths.buildRoot);
   const previousFlags = await page.evaluate(() => {
     const previous = [globalThis.__FOLIOLE_EDITOR_INPUT_DIAG, globalThis.__FOLIOLE_EDITOR_INPUT_DIAG_CONSOLE];
     globalThis.__FOLIOLE_EDITOR_INPUT_DIAG = true;
@@ -24,11 +38,11 @@ export async function pasteMacImage(session, args, nodeId) {
   });
   const waiting = observeImageSave(page, nodeId);
   try {
-    await page.locator('.prompt-editor-host .cm-content').evaluate((element, { bytes, name }) => {
+    await page.locator('.prompt-editor-host .cm-content').evaluate((element, { bytes, name, type }) => {
       const data = new DataTransfer();
-      data.items.add(new File([Uint8Array.from(atob(bytes), value => value.charCodeAt(0))], name, { type: 'image/png' }));
+      data.items.add(new File([Uint8Array.from(atob(bytes), value => value.charCodeAt(0))], name, { type }));
       element.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }));
-    }, { bytes, name: IMAGE_NAME });
+    }, { bytes, name: IMAGE_NAME, type: IMAGE_MIME });
     const applied = await waiting.result;
     if (!applied) throw new Error('image_content_local_save_rejected');
     const saved = await session.invoke('load_node_document', { nodeId });
@@ -91,9 +105,12 @@ export async function imageDevice(serial) {
 export async function showAndroidImageNavigation(page, args) {
   const review = page.getByTestId('companion-review-action-read');
   const browse = page.getByTestId('companion-tab-browse');
-  await review.waitFor({ state: 'visible' });
-  args.checked(args.paths.adb, ['-s', args.serial, 'shell', 'input', 'keyevent', 'KEYCODE_BACK']);
-  await browse.waitFor({ state: 'visible' });
+  // The phone may already show its tab bar; only leave the review surface when it is still open.
+  await review.or(browse).first().waitFor({ state: 'visible' });
+  if (!(await browse.isVisible())) {
+    args.checked(args.paths.adb, ['-s', args.serial, 'shell', 'input', 'keyevent', 'KEYCODE_BACK']);
+    await browse.waitFor({ state: 'visible' });
+  }
 }
 
 export async function openAndroidImageTopic(page, title, nodeId, args) {
@@ -115,9 +132,16 @@ export async function assertLoadedImages(page, selector) {
 }
 
 export async function editAndroidBody(page, content) {
-  await page.getByText(INITIAL_BODY, { exact: true }).click();
-  await page.getByTestId('companion-reading-edit').click();
-  await page.locator('[data-companion-readable-document] .cm-content').fill(`${content}\n\n${ANDROID_MARKER}`);
+  // The reading toolbar shows on a body tap and can miss the first one; retry until Edit is offered.
+  const edit = page.getByTestId('companion-reading-edit');
+  for (let attempt = 0; attempt < 4 && !(await edit.isVisible()); attempt++) {
+    await page.getByText(INITIAL_BODY, { exact: true }).click();
+    await edit.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+  }
+  await edit.click();
+  await page.getByTestId('companion-reading-edit-done').waitFor({ state: 'visible' });
+  await page.locator('[data-companion-readable-document] .cm-content[contenteditable="true"]')
+    .fill(`${content}\n\n${ANDROID_MARKER}`);
   await page.getByTestId('companion-reading-edit-done').click();
   await page.getByTestId('companion-reading-edit-done').waitFor({ state: 'hidden' });
 }
