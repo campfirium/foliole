@@ -36,7 +36,6 @@ export type NativeExtraBackupProblem =
   | 'unavailable'
   | 'permission'
   | 'no_space'
-  | 'name_conflict'
   | 'same_directory'
   | 'source_missing'
   | 'cleanup_failed'

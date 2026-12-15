@@ -109,7 +109,7 @@ it('reports an unconfirmed history before any copy is recorded', async () => {
   expect(await currentStatus()).toEqual({ configured: true, lastSuccessAt: null, pending: false, problem: null });
 });
 
-it('keeps a same-named external file and says so instead of showing success', async () => {
+it('replaces a same-named file in the extra location with the new copy', async () => {
   const extraDir = path.join(tempRoot, 'CloudBackups');
   await fs.mkdir(extraDir, { recursive: true });
   await fs.writeFile(path.join(extraDir, AUTO_NAME), 'someone else wrote this');
@@ -117,8 +117,8 @@ it('keeps a same-named external file and says so instead of showing success', as
 
   await reconcileAutomaticDatabaseBackups(new Date(2026, 3, 2, 10, 15, 0));
 
-  expect(await fs.readFile(path.join(extraDir, AUTO_NAME), 'utf8')).toBe('someone else wrote this');
-  expect(await currentStatus()).toMatchObject({ lastSuccessAt: null, pending: true, problem: 'name_conflict' });
+  expect(await fs.readFile(path.join(extraDir, AUTO_NAME), 'utf8')).not.toBe('someone else wrote this');
+  expect(await currentStatus()).toMatchObject({ pending: false, problem: null });
 });
 
 it('does not apply an old pending copy to a newly chosen location', async () => {

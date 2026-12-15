@@ -22,7 +22,7 @@ const EMPTY_RETENTION_STATUS: DatabaseBackupRetentionStatus = {
 };
 
 const EXTRA_COPY_PROBLEMS = new Set([
-  'unavailable', 'permission', 'no_space', 'name_conflict', 'same_directory', 'source_missing',
+  'unavailable', 'permission', 'no_space', 'same_directory', 'source_missing',
   'cleanup_failed', 'state_unconfirmed', 'failed'
 ]);
 

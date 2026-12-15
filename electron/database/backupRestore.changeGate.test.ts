@@ -10,6 +10,8 @@ let mockedAppDataDir = '/tmp/foliole-backup-change-gate-tests';
 let mockedDocumentsDir = '/tmp/foliole-backup-change-gate-documents';
 const notifications = vi.hoisted(() => ({ show: vi.fn() }));
 
+// Fixtures are written just now with old dates; here they stand for backups that have always been in the folder.
+vi.mock('./backupArrival.js', () => ({ isRecentlyBroughtIn: () => false }));
 vi.mock('../ipc/paths.js', () => ({
   resolveAppPaths: () => ({
     app_data_dir: mockedAppDataDir,

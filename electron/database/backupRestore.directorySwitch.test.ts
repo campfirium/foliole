@@ -5,7 +5,6 @@ import path from 'node:path';
 import Database from 'better-sqlite3';
 import { expect, it, vi } from 'vitest';
 
-import { BACKUP_MANAGEMENT_FILE } from './backupManagement.js';
 import { createApplicationDatabaseBackup } from './backupRestore.js';
 import { saveBackupSettings } from './backupSettings.js';
 import { createBetterSqlite3Driver } from './betterSqlite3Driver.js';
@@ -47,9 +46,6 @@ it('does not prune a newly selected backup directory when an in-flight backup fi
     const legacyName = 'foliole-auto-260901-090000.db';
     const legacyPath = path.join(nextDirectory, legacyName);
     await sqlite.backup(legacyPath);
-    const registryPath = path.join(nextDirectory, BACKUP_MANAGEMENT_FILE);
-    const registry = JSON.stringify({ version: 1, whitelist: [], temporary: { [legacyName]: 1 } });
-    await fs.writeFile(registryPath, registry);
     fixture.beforeVerify.mockImplementationOnce(() => saveBackupSettings({ backup_dir: nextDirectory }));
 
     const backup = await createApplicationDatabaseBackup();
@@ -57,7 +53,6 @@ it('does not prune a newly selected backup directory when an in-flight backup fi
     expect(path.dirname(backup.destinationPath)).toBe(firstDirectory);
     await expect(fs.access(backup.destinationPath)).resolves.toBeUndefined();
     await expect(fs.access(legacyPath)).resolves.toBeUndefined();
-    await expect(fs.readFile(registryPath, 'utf8')).resolves.toBe(registry);
   } finally {
     sqlite.close();
     await fs.rm(root, { recursive: true, force: true });

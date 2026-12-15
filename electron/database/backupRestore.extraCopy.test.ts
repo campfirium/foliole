@@ -26,7 +26,6 @@ vi.mock('./backupFileDisposition.js', () => ({
   }
 }));
 
-import { registerGeneratedBackup } from './backupManagement.js';
 import { createApplicationDatabaseBackup, reconcileAutomaticDatabaseBackups } from './backupRestore.js';
 import { loadBackupSettings, normalizeBackupSettings, resolveManagedBackupDirectory, saveBackupSettings } from './backupSettings.js';
 import { closeDatabaseConnection, openDatabaseConnection, runWithDatabaseConnectionOwner } from './connection.js';
@@ -144,7 +143,6 @@ it('queues automatic snapshot creation behind an existing owner and then complet
 async function createBackupFixture(directoryPath: string, fileName: string, content: string, updatedAt: string) {
   const filePath = path.join(directoryPath, fileName);
   await fs.writeFile(filePath, content);
-  registerGeneratedBackup(filePath);
   await fs.utimes(filePath, new Date(updatedAt), new Date(updatedAt));
 }
 

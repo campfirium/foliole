@@ -1,8 +1,8 @@
 import type { NativeBackupSettings } from '../../lib/platform/nativeUtilityContract.js';
 
+import { isRecentlyBroughtIn } from './backupArrival.js';
 import { listManagedDatabaseBackups, type ApplicationDatabaseBackupEntry,
   type BackupPruneOptions, type BackupPruneResult } from './backupCatalog.js';
-import { forgetManagedBackup, reconcileBackupManagement } from './backupManagement.js';
 import { frequencyBucketKey, selectOrdinaryRestorePoints, type RestorePointsByTier } from './backupRetentionPolicy.js';
 import { isManagedSafetySnapshotProtected } from './managedSafetySnapshots.js';
 
@@ -75,20 +75,12 @@ export async function pruneManagedDatabaseBackups(
   settings: NativeBackupSettings,
   options: BackupPruneOptions
 ) {
-  const allEntries = await listManagedDatabaseBackups(directoryPath);
-  const management = reconcileBackupManagement(directoryPath, allEntries.map((entry) => entry.fileName), options.now);
-  const entries = allEntries.filter((entry) => management.whitelist.has(entry.fileName));
-  const expired = allEntries.filter((entry) => management.expired.has(entry.fileName) &&
-    !isManagedSafetySnapshotProtected(entry.filePath));
-  const disposeFile = async (filePath: string) => {
-    await options.disposeFile(filePath);
-    forgetManagedBackup(filePath);
-  };
+  const entries = (await listManagedDatabaseBackups(directoryPath))
+    .filter((entry) => !isRecentlyBroughtIn(entry.filePath));
   const { policyDeleted, capacityDeleted, selectedSafety } = selectPruningCandidates(entries, settings);
-  const policyResult = await disposeEntries(policyDeleted, disposeFile);
-  const capacityResult = await disposeEntries(capacityDeleted, disposeFile);
-  const temporaryResult = await disposeEntries(expired, disposeFile);
-  const removed = [...policyResult.removed, ...capacityResult.removed, ...temporaryResult.removed];
+  const policyResult = await disposeEntries(policyDeleted, options.disposeFile);
+  const capacityResult = await disposeEntries(capacityDeleted, options.disposeFile);
+  const removed = [...policyResult.removed, ...capacityResult.removed];
   const removedPaths = new Set(removed.map((entry) => entry.filePath));
   const remainingSizeBytes = entries
     .filter((entry) => !removedPaths.has(entry.filePath))
@@ -99,9 +91,7 @@ export async function pruneManagedDatabaseBackups(
   return {
     capacityDeletedCount: capacityResult.removed.length,
     deletedCount: removed.length,
-    failedCount: policyResult.failedCount + capacityResult.failedCount + temporaryResult.failedCount,
-    ...(expired.length > 0 ? { temporaryDeletedCount: temporaryResult.removed.length,
-      temporaryFailedCount: temporaryResult.failedCount } : {}),
+    failedCount: policyResult.failedCount + capacityResult.failedCount,
     policyDeletedCount: policyResult.removed.length,
     releasedBytes: removed.reduce((total, entry) => total + entry.sizeBytes, 0),
     ...(remainingBytesOverLimit > 0 ? {

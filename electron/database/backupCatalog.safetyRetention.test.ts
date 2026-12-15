@@ -9,13 +9,14 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { NativeBackupSettings } from '../../lib/platform/nativeUtilityContract.js';
 
 import { listManagedDatabaseBackups, pruneManagedDatabaseBackups } from './backupCatalog.js';
-import { registerGeneratedBackup } from './backupManagement.js';
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
 import { createManagedSafetySnapshotWithBackup } from './managedSafetySnapshots.js';
 import { initializeDatabase } from './migrate.js';
 
 let mockedAppDataDir = '/tmp/foliole-safety-retention-tests';
 
+// Fixtures are written just now with old dates; here they stand for backups that have always been in the folder.
+vi.mock('./backupArrival.js', () => ({ isRecentlyBroughtIn: () => false }));
 vi.mock('../ipc/paths.js', () => ({
   resolveAppPaths: () => ({
     app_data_dir: mockedAppDataDir,
@@ -185,6 +186,5 @@ async function removeFixture(filePath: string) {
 async function writeFixture(fileName: string, size: number, updatedAt: string) {
   const filePath = path.join(backupDirectory, fileName);
   await fs.writeFile(filePath, Buffer.alloc(size, 1));
-  registerGeneratedBackup(filePath);
   await fs.utimes(filePath, new Date(updatedAt), new Date(updatedAt));
 }

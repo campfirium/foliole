@@ -16,7 +16,6 @@ import {
 import { showBackupCleanupNotification } from './backupCleanupNotification.js';
 import { moveManagedBackupToTrash } from './backupFileDisposition.js';
 import { automaticBackupFileName, buildManagedBackupPath } from './backupFileNames.js';
-import { registerGeneratedBackup } from './backupManagement.js';
 import { finestEnabledFrequency, frequencyBucketKey } from './backupRetentionPolicy.js';
 import { recordBackupCleanup } from './backupRetentionStatus.js';
 import {
@@ -98,7 +97,6 @@ async function createAutomaticBackup(
       backupLibraryWithFingerprint(openDatabaseConnection(), candidatePath))
   });
   if (!result) return false;
-  registerGeneratedBackup(result.destinationPath, { preserveExisting: true });
   await fs.utimes(result.destinationPath, now, now);
   // The primary backup is already safe; the extra copy reports through its own record.
   await copyBackupToExtraLocation(result.destinationPath).catch((error) => {
@@ -138,8 +136,7 @@ export async function reconcileAutomaticDatabaseBackups(now = new Date()) {
   reconciledCadenceBuckets.set(databasePath, cadenceBucket);
   if (created) {
     const pruneResult = await pruneManagedDatabaseBackups(backupDirectory, settings, {
-      disposeFile: moveManagedBackupToTrash,
-      now: now.getTime()
+      disposeFile: moveManagedBackupToTrash
     });
     recordBackupCleanup(backupDirectory, pruneResult);
     showBackupCleanupNotification(pruneResult);
@@ -168,9 +165,6 @@ export async function createApplicationDatabaseBackup(
     : await backupCompressedSqliteDatabase(backupOptions);
   if (options.destinationPath) {
     await verifySqliteDatabaseFileOffMainThread(result.destinationPath);
-  }
-  if (path.resolve(path.dirname(result.destinationPath)) === path.resolve(backupDirectory)) {
-    registerGeneratedBackup(result.destinationPath, { preserveExisting: true });
   }
   const extraBackup = options.destinationPath
     ? disabledExtraBackupResult()

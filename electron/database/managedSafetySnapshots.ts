@@ -2,7 +2,6 @@ import { promises as fs, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
-import { registerGeneratedBackup } from './backupManagement.js';
 import { ensureManagedBackupDirectory } from './backupSettings.js';
 import {
   compressSqliteFile,
@@ -43,7 +42,6 @@ export async function createManagedSafetySnapshotWithBackup(
   try {
     const snapshot = await createInternalDatabaseSnapshotWithBackup(normalizedOptions);
     protection.currentPath = await settleSnapshotCompression(snapshot);
-    registerGeneratedBackup(protection.currentPath);
     return protection;
   } catch (error) {
     protection.release();
@@ -81,7 +79,6 @@ export function settleManagedMigrationSnapshot(
   const settlement = settleSnapshotCompression(snapshot)
     .then((currentPath) => {
       protection.currentPath = currentPath;
-      registerGeneratedBackup(currentPath);
     })
     .finally(() => protection.release());
   pendingSettlements.add(settlement);

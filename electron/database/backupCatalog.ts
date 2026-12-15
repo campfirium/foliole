@@ -13,8 +13,6 @@ export interface ApplicationDatabaseBackupEntry {
 
 export interface BackupPruneResult {
   capacityDeletedCount: number;
-  temporaryDeletedCount?: number;
-  temporaryFailedCount?: number;
   deletedCount: number;
   failedCount: number;
   policyDeletedCount: number;
@@ -25,7 +23,6 @@ export interface BackupPruneResult {
 
 export interface BackupPruneOptions {
   disposeFile: (filePath: string) => Promise<void>;
-  now?: number;
 }
 
 const LEGACY_AUTO_FILE_PATTERN =

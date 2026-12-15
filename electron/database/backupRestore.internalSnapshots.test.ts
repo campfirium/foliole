@@ -15,6 +15,8 @@ const BetterSqlite3 = require('better-sqlite3') as typeof import('better-sqlite3
 let mockedAppDataDir = '/tmp/foliole-backup-restore-snapshot-tests';
 const trashItem = vi.hoisted(() => vi.fn());
 
+// Fixtures are written just now with old dates; here they stand for backups that have always been in the folder.
+vi.mock('./backupArrival.js', () => ({ isRecentlyBroughtIn: () => false }));
 vi.mock('../ipc/paths.js', () => ({
   resolveAppPaths: () => ({
     app_data_dir: mockedAppDataDir,
@@ -25,7 +27,6 @@ vi.mock('../ipc/paths.js', () => ({
 }));
 vi.mock('./backupFileDisposition.js', () => ({ moveManagedBackupToTrash: trashItem }));
 
-import { registerGeneratedBackup } from './backupManagement.js';
 import {
   createApplicationDatabaseBackup,
   listApplicationDatabaseBackups,
@@ -86,7 +87,6 @@ it('creates a pre-restore snapshot and keeps only the configured safety count', 
     await fs.writeFile(snapshotPath, `stale-${index}`);
     const mtime = new Date(Date.UTC(2026, 2, 14, 10, index, 0));
     await fs.utimes(snapshotPath, mtime, mtime);
-    registerGeneratedBackup(snapshotPath);
   }
 
   seedNode('node-1', '# mutated');

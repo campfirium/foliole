@@ -10,6 +10,8 @@ let mockedAppDataDir = '/tmp/foliole-backup-retention-tests';
 let mockedDocumentsDir = '/tmp/foliole-backup-retention-documents';
 const notificationMocks = vi.hoisted(() => ({ show: vi.fn() }));
 
+// Fixtures are written just now with old dates; here they stand for backups that have always been in the folder.
+vi.mock('./backupArrival.js', () => ({ isRecentlyBroughtIn: () => false }));
 vi.mock('../ipc/paths.js', () => ({
   resolveAppPaths: () => ({
     app_data_dir: mockedAppDataDir,
@@ -30,7 +32,6 @@ vi.mock('./backupFileDisposition.js', () => ({
 }));
 
 import { listManagedDatabaseBackups, pruneManagedDatabaseBackups } from './backupCatalog.js';
-import { BACKUP_MANAGEMENT_FILE, registerGeneratedBackup } from './backupManagement.js';
 import { reconcileAutomaticDatabaseBackups } from './backupRestore.js';
 import { loadBackupSettings, resolveManagedBackupDirectory, saveBackupSettings } from './backupSettings.js';
 import { closeDatabaseConnection } from './connection.js';
@@ -243,10 +244,9 @@ async function createBackupFixture(
 ) {
   const filePath = path.join(directoryPath, fileName);
   await fs.writeFile(filePath, content);
-  registerGeneratedBackup(filePath);
   await fs.utimes(filePath, new Date(updatedAt), new Date(updatedAt));
 }
 
 async function backupFileNames(directory = resolveManagedBackupDirectory(loadBackupSettings())) {
-  return (await fs.readdir(directory)).filter((name) => name !== BACKUP_MANAGEMENT_FILE);
+  return fs.readdir(directory);
 }

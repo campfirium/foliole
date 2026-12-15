@@ -1,10 +1,10 @@
-import { copyFile, mkdir, readFile, utimes, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, utimes } from 'node:fs/promises';
 import path from 'node:path';
 
 import { expect, test } from './harness/fixtures';
 import { expectWorkspaceShell, openBackupsSection } from './harness/settings';
 
-test('keeps externally copied old backups available and trashes them only after their deadline', async ({
+test('keeps an old backup copied into the backup folder through the next cleanup', async ({
   desktopSession, desktopWindow
 }) => {
   await expectWorkspaceShell(desktopWindow);
@@ -28,23 +28,6 @@ test('keeps externally copied old backups available and trashes them only after 
   await utimes(externalPath, oldTime, oldTime);
   await createBackup();
 
-  const recordPath = path.join(directory, '.foliole-backup-management.json');
-  const record = JSON.parse(await readFile(recordPath, 'utf8')) as {
-    whitelist: string[]; temporary: Record<string, number>;
-  };
-  expect(record.whitelist).not.toContain(externalName);
-  expect(record.temporary[externalName]).toBeGreaterThan(Date.now());
   const dialog = await openBackupsSection(desktopWindow);
   await expect(dialog.getByRole('heading', { name: externalName })).toBeVisible();
-
-  // Advance only this fixture's deadline instead of waiting a real day.
-  record.temporary[externalName] = Date.now() - 1;
-  await writeFile(recordPath, JSON.stringify(record));
-  await createBackup();
-  const entries = await desktopWindow.evaluate(async () =>
-    window.electronAPI.invoke('list_sqlite_backups', {})) as { fileName: string }[];
-  expect(entries.map((entry) => entry.fileName)).not.toContain(externalName);
-  const settled = JSON.parse(await readFile(recordPath, 'utf8')) as typeof record;
-  expect(settled.temporary).toEqual({});
-  expect(settled.whitelist).not.toContain(externalName);
 });
