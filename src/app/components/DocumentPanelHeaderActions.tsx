@@ -151,8 +151,16 @@ function openDocumentMenuSettings(args: DocumentHeaderActionsProps) {
   args.onRunDocumentCommand?.(APP_COMMAND_IDS.openSettings);
 }
 
-function renderDocumentMenuItems(items: DocumentHeaderMenuItemConfig[], args: DocumentHeaderActionsProps) {
+function getVisibleMenuItems(items: DocumentHeaderMenuItemConfig[], args: DocumentHeaderActionsProps) {
   const visibleItems = items.filter((item) => isMenuItemAvailable(item, args));
+  if (visibleItems.length > 0) return visibleItems;
+  // Hiding every command, Customize included, would leave an empty menu with no way back to the setting.
+  const customizeItem = items.find((item) => item.commandId === APP_COMMAND_IDS.customizeDocumentMenu);
+  return customizeItem ? [customizeItem] : [];
+}
+
+function renderDocumentMenuItems(items: DocumentHeaderMenuItemConfig[], args: DocumentHeaderActionsProps) {
+  const visibleItems = getVisibleMenuItems(items, args);
   return (
     <>
       {visibleItems.map((item, index) => {

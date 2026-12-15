@@ -178,6 +178,19 @@ it('allows the editor menu customization command to be hidden', async () => {
   expect(screen.queryByRole('menuitem', { name: 'Customize menu...' })).not.toBeInTheDocument();
 });
 
+it('keeps the customization command when every editor menu command is hidden', async () => {
+  renderWithLocalization(
+    <PublishHeaderActions
+      menuItems={DEFAULT_DOCUMENT_HEADER_MENU_ITEMS.map((item) => ({ ...item, visible: false }))}
+      showPublishActions={false}
+    />
+  );
+
+  await openDocumentActionsMenu();
+
+  expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Customize menu...']);
+});
+
 it('keeps publishing commands out of non-publishable document menus', async () => {
   renderWithLocalization(<PublishHeaderActions showPublishActions={false} />);
 
