@@ -11,6 +11,7 @@ import {
   editAndroidBody, imageDevice, openAndroidImageTopic, pasteMacImage, showAndroidImageNavigation
 } from './macos-a5-image-content-ui.mjs';
 import { runOversizeImportStage } from './macos-a5-oversize-import-stage.mjs';
+import { readSearchPagingFixture, runSearchPagingStage } from './macos-a5-search-paging-stage.mjs';
 import { runSyncTimingScenario } from './macos-a5-sync-timing-scenario.mjs';
 import { observeAndAccept } from './macos-a5-single-principal-join.mjs';
 
@@ -157,6 +158,13 @@ export async function runImageContentScenario(context) {
       await runOversizeImportStage({ ...context, device: connection.device, page: timingPage, fixtures: {
         markdown: path.join(fixtureRoot, 'c560-oversize.md'), epub: path.join(fixtureRoot, 'c560-oversize.epub') },
       requestSync: page => requestAndroidImageSync(page, evidenceRoot, args) });
+    }
+    // C560 search paging runs only while its fixture exists under the task artifacts.
+    const pagingFixture = path.join(args.paths.sourceRepoRoot ?? '.', '.tmp/artifacts/T858-25/fixtures/search-paging.json');
+    if (fs.existsSync(pagingFixture)) {
+      receipt.stage = 'search-paging'; save();
+      await runSearchPagingStage({ ...context, session, page: timingPage, fixture: readSearchPagingFixture(pagingFixture),
+        requestSync: page => requestAndroidImageSync(page, evidenceRoot, args) });
     }
     receipt.status = 'passed';
   } catch (error) {
