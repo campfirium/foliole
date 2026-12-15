@@ -55,6 +55,8 @@ it.each([
   NATIVE_COMMANDS.loadRemoteImageMetadata,
   NATIVE_COMMANDS.previewReadwiseIdentityBindings,
   NATIVE_COMMANDS.restoreSqliteDatabase,
+  NATIVE_COMMANDS.backupSqliteDatabase,
+  NATIVE_COMMANDS.retryExtraBackupCopy,
   NATIVE_COMMANDS.runReadwiseSourceCutover,
   NATIVE_COMMANDS.syncCompanionNow
 ])('keeps internally coordinated storage command %s outside the outer owner', async (command) => {

@@ -171,6 +171,9 @@ const STORAGE_COMMANDS_WITH_INTERNAL_COORDINATION = new Set<string>([
   NATIVE_COMMANDS.previewReadwiseIdentityBindings,
   NATIVE_COMMANDS.resolveReadwiseJoinDecision,
   NATIVE_COMMANDS.restoreSqliteDatabase,
+  // Both wait in the extra-copy queue, whose earlier entry needs the connection to finish.
+  NATIVE_COMMANDS.backupSqliteDatabase,
+  NATIVE_COMMANDS.retryExtraBackupCopy,
   NATIVE_COMMANDS.runReadwiseSourceCutover,
   // Network fetches take the connection only to read and store.
   NATIVE_COMMANDS.addFeedSubscription,
