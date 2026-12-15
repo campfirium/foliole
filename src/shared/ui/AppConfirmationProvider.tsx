@@ -150,7 +150,12 @@ function ActiveAppDialog(props: {
               </AppButton>
             ) : null}
             {props.activeDialog?.kind !== 'choice' ? (
-              <AppButton disabled={!canConfirm(props.activeDialog)} onClick={() => props.onClose(true)} variant="default">
+              <AppButton
+                data-testid="app-confirm-accept"
+                disabled={!canConfirm(props.activeDialog)}
+                onClick={() => props.onClose(true)}
+                variant="default"
+              >
                 {props.activeDialog?.options.confirmLabel ?? t('shared.confirm.confirm')}
               </AppButton>
             ) : null}

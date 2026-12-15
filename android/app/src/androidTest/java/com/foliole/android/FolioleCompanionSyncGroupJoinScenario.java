@@ -59,6 +59,11 @@ final class FolioleCompanionSyncGroupJoinScenario {
                 instrumentation, webView, "app-choice", "data-choice-value",
                 "use-group", stageDeadline());
             Log.i(LOG_TAG, "stage=use-group-selected");
+            // A phone keeps no copy of what it replaces, so the app asks once more before requesting.
+            FolioleCompanionSemanticActions.clickVisible(
+                instrumentation, webView, "app-confirm-accept", stageDeadline()
+            );
+            Log.i(LOG_TAG, "stage=use-group-confirmed");
             Log.i(LOG_TAG, "stage=device-requested");
             String requestState = FolioleCompanionSemanticActions.waitForAnyVisible(
                 instrumentation, webView, stageDeadline(),
