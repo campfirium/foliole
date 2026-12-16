@@ -9,7 +9,7 @@ import { cachedAttachmentFileLabel, loadAttachmentFileLabel } from './attachment
 import { formatAttachmentSize } from './attachmentManagerView';
 import { ManagerList } from './ManagerList';
 
-const ROW = 'grid grid-cols-[28px_minmax(0,1fr)_160px_80px] items-center gap-3 px-4';
+const ROW = 'grid grid-cols-[28px_minmax(0,1fr)_180px_96px] items-center gap-4 px-6';
 const KEY = 'settings.attachments.manager.unreferenced';
 
 function useFileLabel(storageKey: string) {
@@ -30,9 +30,9 @@ function FileName(props: { file: UnreferencedAttachment }) {
       : label?.kind === 'pdfText' ? t(`${KEY}.pdfText`)
       : props.file.storageKey;
   return (
-    <button className="flex min-w-0 items-center gap-2 text-left text-ui-sm hover:underline" onClick={() => { void openAttachmentFile(props.file.storageKey, false); }}
+    <button className="flex min-w-0 items-center gap-2.5 text-left text-ui-lg hover:underline" onClick={() => { void openAttachmentFile(props.file.storageKey, false); }}
       title={t(`${KEY}.open`)} type="button">
-      {label?.kind === 'image' ? <img alt="" className="size-6 flex-none rounded-sm object-cover" src={label.url} /> : null}
+      {label?.kind === 'image' ? <img alt="" className="size-7 flex-none rounded-sm object-cover" src={label.url} /> : null}
       <span className="truncate">{text}</span>
     </button>
   );
@@ -47,8 +47,8 @@ function TrashFooter(props: { bytes: number; keys: string[]; onTrash: (storageKe
   const t = useTranslation();
   const [moving, setMoving] = useState(false);
   return (
-    <footer className="flex min-h-12 flex-none items-center gap-2 border-t border-foreground/[0.06] px-4">
-      <span className="flex-1 text-ui-sm text-foreground/60">
+    <footer className="flex min-h-16 flex-none items-center gap-2.5 border-t border-foreground/[0.06] px-6">
+      <span className="flex-1 text-ui-md text-foreground/70">
         {props.keys.length ? t('settings.attachments.manager.selected', { count: props.keys.length, size: formatAttachmentSize(props.bytes) })
           : t(`${KEY}.note`, { count: props.threshold })}
       </span>
@@ -91,21 +91,21 @@ export function UnreferencedPane(props: {
   const allSelected = selectable.length > 0 && chosen.length === selectable.length;
   return (
     <>
-      <div className={`${ROW} flex-none border-b border-foreground/[0.06] py-1.5 text-ui-xs text-foreground/50`}>
+      <div className={`${ROW} flex-none border-b border-foreground/[0.06] py-2.5 text-ui-base text-foreground/55`}>
         <input aria-label={t('settings.attachments.manager.selectAll')} checked={allSelected} disabled={!selectable.length}
           onChange={() => setSelected(allSelected ? new Set() : new Set(selectable.map((file) => file.storageKey)))} type="checkbox" />
         <span>{t('settings.attachments.manager.column.name')}</span>
         <span>{t(`${KEY}.column.status`)}</span>
         <span className="text-right">{t('settings.attachments.manager.column.size')}</span>
       </div>
-      <ManagerList empty={<p className="p-10 text-center text-ui-sm text-foreground/45">{t(`${KEY}.empty`)}</p>}
+      <ManagerList empty={<p className="p-10 text-center text-ui-md text-foreground/45">{t(`${KEY}.empty`)}</p>}
         getKey={(file) => file.storageKey} items={visible} renderRow={(file) => (
-          <div className={`${ROW} h-[33px] border-b border-foreground/[0.04]`} role="listitem">
+          <div className={`${ROW} h-11 border-b border-foreground/[0.04]`} role="listitem">
             <input aria-label={t('settings.attachments.manager.selectRow', { name: file.storageKey })} checked={selected.has(file.storageKey)}
               disabled={!ready(file)} onChange={() => toggle(file.storageKey)} type="checkbox" />
             <FileName file={file} />
-            <span className="text-ui-sm text-foreground/60">{statusText(t, file, props.threshold)}</span>
-            <span className="text-right text-ui-sm tabular-nums text-foreground/70">{formatAttachmentSize(file.sizeBytes)}</span>
+            <span className="text-ui-md text-foreground/65">{statusText(t, file, props.threshold)}</span>
+            <span className="text-right text-ui-md tabular-nums text-foreground/75">{formatAttachmentSize(file.sizeBytes)}</span>
           </div>
         )} />
       <TrashFooter bytes={selectedBytes} keys={chosen.map((file) => file.storageKey)} onTrash={props.onTrash} threshold={props.threshold} />

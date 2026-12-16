@@ -3,7 +3,7 @@ import { useRef, type ReactNode } from 'react';
 import { VirtualListSurface } from '../../../shared/ui';
 
 /** Every manager row is one line of fixed height, so a long library only mounts the rows in view. */
-export const MANAGER_ROW_HEIGHT = 33;
+export const MANAGER_ROW_HEIGHT = 44;
 
 export function ManagerList<TItem>(props: {
   empty: ReactNode;
