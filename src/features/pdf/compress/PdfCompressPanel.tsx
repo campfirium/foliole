@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
-import { applyNodePdfCompression, pdfOriginalFolderFor, revealPdfOriginalCopy } from '../../../shared/platform/desktop/pdfCompressActions';
+import { applyNodePdfCompression, pdfOriginalFolderFor } from '../../../shared/platform/desktop/pdfCompressActions';
 import {
   AppButton,
   AppDialog,
@@ -72,7 +72,7 @@ function TierHeader(props: {
   );
 }
 
-function useApplyCompression(nodeId: string, session: PdfCompressSession, mode: PdfCompressMode, onDone: () => void) {
+function useApplyCompression(nodeId: string, session: PdfCompressSession, mode: PdfCompressMode, onApplied: (originalPath: string | null) => void) {
   const { locale, t } = useLocalization();
   const [applying, setApplying] = useState(false);
   const apply = async () => {
@@ -90,15 +90,7 @@ function useApplyCompression(nodeId: string, session: PdfCompressSession, mode: 
       showAppRuntimeNotice(t('desktop.pdf.compress.applyFailed'), 'error');
       return;
     }
-    onDone();
-    const originalPath = result.original_path;
-    if (!originalPath) {
-      showAppRuntimeNotice(t('desktop.pdf.compress.applied'), 'success');
-      return;
-    }
-    showAppRuntimeNotice(t('desktop.pdf.compress.appliedSaved'), 'success', undefined, {
-      link: { label: t('desktop.pdf.compress.originalFolder'), onSelect: () => void revealPdfOriginalCopy(originalPath).catch(() => null) }
-    });
+    onApplied(result.original_path);
   };
   return { applying, apply };
 }
@@ -161,12 +153,12 @@ function PanelFooter(props: {
   );
 }
 
-export function PdfCompressPanel(props: { nodeId: string; onClose: () => void }) {
+export function PdfCompressPanel(props: { nodeId: string; onApplied: (originalPath: string | null) => void; onClose: () => void }) {
   const { t } = useLocalization();
   const session = usePdfCompressSession(props.nodeId);
   const [mode, setMode] = useState<PdfCompressMode>('smaller');
   const userPickedRef = useRef(false);
-  const { applying, apply } = useApplyCompression(props.nodeId, session, mode, props.onClose);
+  const { applying, apply } = useApplyCompression(props.nodeId, session, mode, props.onApplied);
 
   useEffect(() => {
     userPickedRef.current = false;
