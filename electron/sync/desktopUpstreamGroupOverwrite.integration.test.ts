@@ -72,7 +72,7 @@ async function expectReceived(desktop: Desktop) {
   expect(query(desktop, "SELECT content FROM nodes WHERE id = 'node-0'")).toBe('Overwritten');
 }
 
-it('receives a group overwrite from the desktop that made it while a caught-up desktop outranks it', { meta: { calibratedMs: 120_000 } }, async () => {
+it('receives a group overwrite from the desktop that made it while a caught-up desktop outranks it', { meta: { calibratedMs: 120_000 }, timeout: 240_000 }, async () => {
   // The source ranks below the pending desktop, so falling back to the next higher desktop never reaches it.
   await withDesktops(async ([caughtUp, pending, source]) => {
     await pending.process.invoke('activation_stop');
@@ -98,9 +98,9 @@ it('receives a group overwrite from the desktop that made it while a caught-up d
       .toBe('After the overwrite');
     expect(await sessions(pending)).toEqual([caughtUp.deviceId]);
   });
-}, 240_000);
+});
 
-it('spreads a group overwrite made on a lower-ranked desktop while all three stay online', { meta: { calibratedMs: 120_000 } }, async () => {
+it('spreads a group overwrite made on a lower-ranked desktop while all three stay online', { meta: { calibratedMs: 120_000 }, timeout: 240_000 }, async () => {
   await withDesktops(async ([root, source, other]) => {
     await expect.poll(async () => [await sessions(root), await sessions(source), await sessions(other)], { timeout: 30_000 })
       .toEqual([[], [root.deviceId], [root.deviceId]]);
@@ -108,4 +108,4 @@ it('spreads a group overwrite made on a lower-ranked desktop while all three sta
     await expectReceived(root);
     await expectReceived(other);
   });
-}, 240_000);
+});
