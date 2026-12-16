@@ -4,13 +4,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatFeedTopicContent } from '../../../../lib/core/feed/feedTopicContent';
 import type { FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFeedContract';
 import type { EditorAdapter } from '../../../features/editor/adapters/EditorAdapter';
-import { MarkdownEditor } from '../../../features/editor/components/MarkdownEditor';
 import { useAppearanceSettings } from '../../../features/settings/context/AppearanceSettingsProvider';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { AppIconButton, AppToolbar, ToolbarActionGroup } from '../../../shared/ui';
 import { DocumentOutlineLayer } from '../DocumentOutlineLayer';
 import { DocumentPanelHeaderNavigation } from '../DocumentPanelHeaderNavigation';
 import { READER_END_CUSHION_PADDING } from '../documentPanelSectionModel';
+import { MarkdownEditorWithContextMenu } from '../MarkdownEditorWithContextMenu';
 
 import { FeedAnnotationSurface } from './FeedAnnotationSurface';
 import { resolveFeedSaveButtonState, shouldFetchFullTextOnOpen, useFeedFullTextFetch } from './feedArticleActions';
@@ -172,7 +172,8 @@ function FeedModeEditor({ item, onReady, topic }: {
   const appearanceKey = `${editorAppearanceKey}-${feedFrontmatterMetaFields}`;
   if (topic.kind === 'loading') return null;
   return topic.kind === 'topic' ? (
-          <MarkdownEditor
+          <MarkdownEditorWithContextMenu
+            menuTitle={item.title}
             className="h-full"
             contentPaddingBottom={READER_END_CUSHION_PADDING}
             frontmatterMetaFields={feedFrontmatterMetaFields}
@@ -186,7 +187,8 @@ function FeedModeEditor({ item, onReady, topic }: {
             value={topic.content}
           />
         ) : (
-          <MarkdownEditor
+          <MarkdownEditorWithContextMenu
+            menuTitle={item.title}
             className="h-full"
             contentPaddingBottom={READER_END_CUSHION_PADDING}
             frontmatterMetaFields={feedFrontmatterMetaFields}

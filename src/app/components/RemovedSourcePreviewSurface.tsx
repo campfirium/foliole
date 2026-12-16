@@ -1,7 +1,6 @@
 import type { CSSProperties, RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
-import { MarkdownEditor } from '../../features/editor/components/MarkdownEditor';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { useTranslation, type Translate } from '../../shared/localization/LocalizationProvider';
 import { loadRuntimeRemovedSourceDocument, restoreRuntimeRemovedSource } from '../../shared/platform/removedSourcesRuntimeRepository';
@@ -10,6 +9,7 @@ import { AppEmptyState } from '../../shared/ui';
 import { DocumentPanelHeader } from './DocumentPanelHeader';
 import { DocumentRestoreAction } from './DocumentRestoreAction';
 import { LazyLinkPanelStack } from './LazyLinkPanelStack';
+import { MarkdownEditorWithContextMenu } from './MarkdownEditorWithContextMenu';
 import { setSelectedRemovedSource, useSelectedRemovedSource } from './removedSourceSelectionStore';
 import { useExternalLinkPanels } from './useExternalLinkPanels';
 
@@ -185,7 +185,7 @@ function RemovedSourcePreviewContent(props: {
         <p className="mx-auto w-full max-w-[var(--document-max-width)] px-[var(--document-content-inline-padding)] py-2 text-sm text-red-700">{props.errorMessage}</p>
       ) : null}
       {props.body.isLoading ? <div className="min-h-0 flex-1" /> : (
-        <MarkdownEditor
+        <MarkdownEditorWithContextMenu
           blockImageMaxHeightOverride={520}
           blockImageWidthOverride="min(100%, 40rem)"
           className="min-h-0 flex-1"

@@ -2,12 +2,12 @@ import type { RefObject } from 'react';
 import { useCallback } from 'react';
 
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
-import { MarkdownEditor } from '../../features/editor/components/MarkdownEditor';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import type { ExternalDocumentPreview } from '../../shared/platform/externalDocumentPreviewRepository';
 import type { ExternalLinkOpenRequest } from '../../shared/platform/externalLinkOpenRequest';
 
 import { LazyLinkPanelStack } from './LazyLinkPanelStack';
+import { MarkdownEditorWithContextMenu } from './MarkdownEditorWithContextMenu';
 import type { useExternalLinkPanels } from './useExternalLinkPanels';
 
 export function ExternalPreviewContent(args: {
@@ -72,7 +72,8 @@ function ExternalPreviewEditor(args: {
   }, [args]);
 
   return (
-    <MarkdownEditor
+    <MarkdownEditorWithContextMenu
+      menuTitle={args.preview.fileName}
       blockImageMaxHeightOverride={520}
       blockImageWidthOverride="min(100%, 40rem)"
       className="min-h-0 flex-1"

@@ -2,7 +2,6 @@ import { Maximize2, Minimize2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 
-import { MarkdownEditor } from '../../features/editor/components/MarkdownEditor';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { useAppearanceSettings } from '../../features/settings/context/AppearanceSettingsProvider';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
@@ -14,6 +13,7 @@ import { useWorkspaceStore } from '../../store/workspaceStore';
 
 import { useExternalDocumentPreviewPanelFrame } from './externalDocumentPreviewPanelState';
 import { useExternalSearchPreviewDocument } from './externalSearchPreviewState';
+import { MarkdownEditorWithContextMenu } from './MarkdownEditorWithContextMenu';
 import type { WorkspaceSearchResult } from './workspaceSearch';
 
 interface SearchResultPreviewPanelProps {
@@ -192,7 +192,7 @@ function SearchResultPreviewBody(props: {
           <AppErrorState title={t('desktop.searchPreview.unavailable')} description={props.error} />
         </div>
       ) : (
-        <MarkdownEditor
+        <MarkdownEditorWithContextMenu
           className="h-full"
           key={`search-preview-${props.editorAppearanceKey}-${props.result.kind}-${props.result.id}`}
           nodeId={null}

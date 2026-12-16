@@ -1,9 +1,9 @@
-import { MarkdownEditor } from '../../features/editor/components/MarkdownEditor';
 import type { ClipboardAnchorRange } from '../../features/editor/model/anchorClipboardPayload';
 import { getImageClozeAnswerEditorNodeId } from '../../features/image-cloze/model/imageClozePresentation';
 import { definedProps } from '../../shared/lib/definedProps';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 
+import { MarkdownEditorWithContextMenu } from './MarkdownEditorWithContextMenu';
 import { useAnswerEditorHistory } from './useAnswerEditorHistory';
 
 interface DocumentPanelAnswerSectionProps {
@@ -33,7 +33,7 @@ export function DocumentPanelAnswerSection(props: DocumentPanelAnswerSectionProp
       className="relative flex min-h-0 flex-1 overflow-hidden"
       data-undo-history-document-id={answerNodeId ?? undefined}
     >
-      <MarkdownEditor
+      <MarkdownEditorWithContextMenu
         applicationCutEnabled
         ariaLabel={t('desktop.document.answerEditor')}
         className="answer-editor-host min-h-0"

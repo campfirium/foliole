@@ -2,7 +2,6 @@ import { Maximize2, Minimize2 } from 'lucide-react';
 import { useRef } from 'react';
 import type { MutableRefObject, PointerEvent as ReactPointerEvent } from 'react';
 
-import { MarkdownEditor } from '../../features/editor/components/MarkdownEditor';
 import { useAppearanceSettings } from '../../features/settings/context/AppearanceSettingsProvider';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import type { ExternalDocumentImportResult } from '../../shared/platform/externalDocumentImportRepository';
@@ -16,6 +15,7 @@ import { useExternalDocumentPreviewPanelFrame } from './externalDocumentPreviewP
 import type { ExternalDocumentPreviewRequest } from './externalDocumentPreviewState';
 import { useExternalSearchPreviewDocument } from './externalSearchPreviewState';
 import { LazyLinkPanelStack } from './LazyLinkPanelStack';
+import { MarkdownEditorWithContextMenu } from './MarkdownEditorWithContextMenu';
 import { useExternalLinkPanels } from './useExternalLinkPanels';
 
 interface ExternalDocumentPreviewPanelProps {
@@ -213,7 +213,8 @@ function PreviewBody(args: {
   }
 
   return (
-    <MarkdownEditor
+    <MarkdownEditorWithContextMenu
+      menuTitle={args.preview.fileName}
       blockImageMaxHeightOverride={520}
       blockImageWidthOverride="min(100%, 40rem)"
       className="h-full"
