@@ -255,3 +255,22 @@ it('passes the group-to-device choice through the applicant UI', async () => {
   await act(() => result.current.request(candidate.endpoint_url));
   expect(runtime.request).toHaveBeenCalledWith(expect.objectContaining({ mode: 'use-group' }));
 });
+
+it('drops the search results and error from before the group was left', async () => {
+  const onError = vi.fn();
+  const { result, unmount } = renderHook(() => useCompanionSyncGroupJoin({
+    bootstrapState: { database_path: '/library/foliole.db' } as never,
+    onError, onSaveEndpoint: vi.fn()
+  }));
+  try {
+    await act(() => result.current.discover());
+    act(() => runtime.callback?.({ candidates: [candidate], change: 'found',
+      error_code: null, status: 'results' }));
+    expect(result.current.discoveries).toHaveLength(1);
+    onError.mockClear();
+    await act(async () => { result.current.markLeft(); });
+    expect(runtime.stop).toHaveBeenCalled();
+    expect(result.current.discoveries).toEqual([]);
+    expect(onError).toHaveBeenLastCalledWith(null);
+  } finally { unmount(); }
+});

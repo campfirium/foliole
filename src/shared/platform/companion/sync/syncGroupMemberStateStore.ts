@@ -40,6 +40,15 @@ export function loadCompanionSyncGroupMemberState() {
   });
 }
 
+/** The device whose whole-group restore this phone has yet to receive; only that device can supply it. */
+export function loadCompanionPendingRestoreSource(groupId: string) {
+  return getIosCompanionDatabaseOwner().read(async (db) => {
+    if (await loadSyncGroupLocalAdoption(db)) return null;
+    const restore = await loadLatestSyncGroupRestoreEvent(db, groupId);
+    return restore && !restore.applied ? restore.event.source_device_identity_key : null;
+  });
+}
+
 export async function applyCompanionSyncGroupMemberState(
   incoming: SyncGroupMemberStatePayload,
   authenticatedDeviceId: string

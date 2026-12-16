@@ -10,6 +10,7 @@ import {
   normalizeEndpointUrl,
   WORKSPACE_VERSION_PATH
 } from '../../companionWorkspaceRuntimeRepository';
+import { loadCompanionPendingRestoreSource } from '../sync/syncGroupMemberStateStore';
 import { loadCompanionSyncGroup } from '../sync/syncGroupStore';
 
 import { companionDesktopSessionTarget } from './companionDesktopSession.js';
@@ -30,6 +31,20 @@ export async function bindCompanionWorkspaceSyncTarget(target: CompanionWorkspac
   if (target.groupId && group?.group_id !== target.groupId) throw new Error('sync_group_identity_mismatch');
 }
 
+type CompanionDiscoveredDevice = Awaited<ReturnType<typeof discoverCompanionDesktops>>[number];
+
+/** A phone syncs only with its upstream: the highest-priority reachable device above it, the rule every device follows.
+ * Desktops outrank phones, so another phone is the upstream only while no desktop is reachable. A group overwrite can
+ * be received only from the computer that made it, so that computer comes first until then. */
+function selectCompanionUpstream(localWireId: string, sourceWireId: string | null, matches: CompanionDiscoveredDevice[]) {
+  const restoreSource = matches.find(match => match.discovery.provider_device_id === sourceWireId
+    && !isMobileSyncPlatform(match.discovery.provider_platform ?? ''));
+  return restoreSource ?? selectSyncUpstream({ tier: SYNC_PRIORITY_TIER.mobile, deviceId: localWireId }, matches,
+    match => ({ tier: isMobileSyncPlatform(match.discovery.provider_platform ?? '') ? SYNC_PRIORITY_TIER.mobile
+      : match.discovery.foreground ? SYNC_PRIORITY_TIER.foregroundDesktop : SYNC_PRIORITY_TIER.desktop,
+    deviceId: match.discovery.provider_device_id }));
+}
+
 export async function resolveReachableCompanionWorkspaceSyncEndpoints(
   endpointUrl: string,
   options: CompanionDiscoveryOptions & { mobilePeersOnly?: boolean; manual?: boolean;
@@ -39,8 +54,12 @@ export async function resolveReachableCompanionWorkspaceSyncEndpoints(
   const group = await loadCompanionSyncGroup().catch(() => null);
   if (!isNativeCompanionNetworkRuntime()) return [{ endpointUrl: normalized }];
   if (!group) return [];
+  const pendingSource = options.mobilePeersOnly ? null
+    : await loadCompanionPendingRestoreSource(group.group_id).catch(() => null);
+  const sourceWireId = pendingSource ? syncWireDeviceId(pendingSource) : null;
   const active = companionDesktopSessionTarget(group.group_id);
-  if (active && !options.mobilePeersOnly) {
+  if (active && !options.mobilePeersOnly
+    && (!sourceWireId || active.deviceId === pendingSource || active.deviceId === sourceWireId)) {
     options.onSessionReused?.();
     return [active];
   }
@@ -68,12 +87,7 @@ export async function resolveReachableCompanionWorkspaceSyncEndpoints(
   const incompatiblePeers = discovered.filter(candidate => candidate.compatibility.status === 'incompatible'
     && candidate.discovery.group_id === group.group_id
     && candidate.discovery.provider_device_id !== localWireId);
-  // A phone syncs only with its upstream: the highest-priority reachable device above it, the rule every device follows.
-  // Desktops outrank phones, so another phone is the upstream only while no desktop is reachable.
-  const upstream = selectSyncUpstream({ tier: SYNC_PRIORITY_TIER.mobile, deviceId: localWireId }, matches,
-    match => ({ tier: isMobileSyncPlatform(match.discovery.provider_platform ?? '') ? SYNC_PRIORITY_TIER.mobile
-      : match.discovery.foreground ? SYNC_PRIORITY_TIER.foregroundDesktop : SYNC_PRIORITY_TIER.desktop,
-    deviceId: match.discovery.provider_device_id }));
+  const upstream = selectCompanionUpstream(localWireId, sourceWireId, matches);
   const selected = upstream && !isMobileSyncPlatform(upstream.discovery.provider_platform ?? '') ? upstream : null;
   // A manual round on the highest phone has nobody above it, so it reaches the phones below instead.
   const targets = upstream && (!options.mobilePeersOnly || !selected) ? [upstream]

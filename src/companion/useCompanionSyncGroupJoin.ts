@@ -186,6 +186,13 @@ function useJoinRequest(args: { config: SyncGroupJoinArgs; discoveries: Companio
   }, [args, discoveries, t]);
 }
 
+/** Search results and errors from the old membership would otherwise stand in for the create/connect page. */
+function useLeaveReset(reset: () => void) {
+  const resetRef = useRef(reset);
+  resetRef.current = reset;
+  return useCallback(() => resetRef.current(), []);
+}
+
 export function useCompanionSyncGroupJoin(args: SyncGroupJoinArgs) {
   const [discoveries, setDiscoveries] = useState<CompanionSyncGroupDiscovery[]>([]);
   const [pendingRequest, setPendingRequest] = useState<PendingSyncGroupJoinRequest | null>(null);
@@ -241,7 +248,7 @@ export function useCompanionSyncGroupJoin(args: SyncGroupJoinArgs) {
   }, [args.bootstrapState.database_path]);
   useJoinAcceptancePolling(pendingRequest, complete);
   const adoption = useCompanionSyncGroupAdoptionRun();
-  const markLeft = useCallback(() => { setJoined(false); setStatus('idle'); }, []);
+  const markLeft = useLeaveReset(() => { void stopDiscovery(); setDiscoveries([]); setJoined(false); setStatus('idle'); args.onError(null); });
   const adopting = joined && adoption.phase !== 'none';
   return { cancel, complete, create, discoveries, discover, joined: joined && !adopting, member: joined, markLeft, pendingRequest, request,
     status: adopting ? 'adopting' as const : status };

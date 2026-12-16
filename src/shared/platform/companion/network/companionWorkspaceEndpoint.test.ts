@@ -6,7 +6,14 @@ const runtime = vi.hoisted(() => ({
   discover: vi.fn(),
   loadCandidates: vi.fn(),
   loadGroup: vi.fn(),
-  native: true
+  native: true,
+  pendingRestoreSource: vi.fn(),
+  session: vi.fn()
+}));
+
+vi.mock('./companionDesktopSession.js', () => ({ companionDesktopSessionTarget: runtime.session }));
+vi.mock('../sync/syncGroupMemberStateStore', () => ({
+  loadCompanionPendingRestoreSource: runtime.pendingRestoreSource
 }));
 
 vi.mock('../../companionWorkspaceDiscovery', () => ({
@@ -46,6 +53,8 @@ function device(id: string, name: string, platform: string) {
 
 beforeEach(() => {
   runtime.native = true;
+  runtime.pendingRestoreSource.mockReset().mockResolvedValue(null);
+  runtime.session.mockReset().mockReturnValue(null);
   runtime.loadGroup.mockReset().mockResolvedValue(group);
   runtime.loadCandidates.mockReset().mockResolvedValue([]);
   runtime.discover.mockReset().mockResolvedValue([{
@@ -229,4 +238,37 @@ it('reports no other members instead of a failed search in a group that holds on
   await expect(resolveReachableCompanionWorkspaceSyncEndpoints('http://old:38641', { onNoOtherMembers }))
     .resolves.toEqual([]);
   expect(onNoOtherMembers).toHaveBeenCalledOnce();
+});
+
+function desktopMatch(id: string, foreground: boolean, platform = 'darwin') {
+  return { compatibility: { status: 'compatible' }, endpointUrl: `http://${id}:38641`,
+    discovery: { group_id: 'group-1', provider_device_id: syncWireDeviceId(id), provider_platform: platform, foreground } };
+}
+
+it.each([
+  ['the computer that overwrote the group while its restore is unreceived', 'device-source', 'http://device-source:38641'],
+  ['the ordinary upstream once the restore is applied', null, 'http://device-mac:38641'],
+  ['the ordinary upstream while the restore source is out of reach', 'device-absent', 'http://device-mac:38641']
+])('targets %s', async (_name, pending, expected) => {
+  runtime.pendingRestoreSource.mockResolvedValue(pending);
+  runtime.discover.mockResolvedValue([desktopMatch('device-mac', true), desktopMatch('device-source', false)]);
+  const targets = await resolveReachableCompanionWorkspaceSyncEndpoints('http://old:38641');
+  expect(targets.map(target => target.endpointUrl)).toEqual([expected]);
+});
+
+it('does not treat another phone as the restore source to sync from', async () => {
+  runtime.pendingRestoreSource.mockResolvedValue('device-mobile');
+  runtime.discover.mockResolvedValue([desktopMatch('device-mac', false), desktopMatch('device-mobile', false, 'android-capacitor')]);
+  const targets = await resolveReachableCompanionWorkspaceSyncEndpoints('http://old:38641');
+  expect(targets.map(target => target.endpointUrl)).toEqual(['http://device-mac:38641']);
+});
+
+it('does not reuse a session with another computer while a restore is unreceived', async () => {
+  runtime.session.mockReturnValue({ deviceId: 'device-mac', endpointUrl: 'http://device-mac:38641', groupId: 'group-1' });
+  runtime.pendingRestoreSource.mockResolvedValue('device-source');
+  runtime.discover.mockResolvedValue([desktopMatch('device-mac', true), desktopMatch('device-source', false)]);
+  const onSessionReused = vi.fn();
+  const targets = await resolveReachableCompanionWorkspaceSyncEndpoints('http://old:38641', { onSessionReused });
+  expect(targets.map(target => target.endpointUrl)).toEqual(['http://device-source:38641']);
+  expect(onSessionReused).not.toHaveBeenCalled();
 });
