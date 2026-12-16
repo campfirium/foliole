@@ -19,8 +19,8 @@ const KEY = 'settings.attachments.manager.compress';
 
 function Section(props: { children: ReactNode; title: string }) {
   return (
-    <section className="flex flex-col gap-2 border-b border-foreground/[0.06] pb-3">
-      <h3 className="text-ui-md font-medium">{props.title}</h3>
+    <section className="flex flex-col gap-2.5">
+      <h3 className="text-ui-lg font-semibold">{props.title}</h3>
       {props.children}
     </section>
   );
@@ -41,17 +41,15 @@ export function BatchCompressConfirm(props: { files: readonly NativeUsedAttachme
         <AppDialogOverlay />
         <AppDialogContent layout="notice">
           <AppDialogTitle>{t(pdfs ? `${KEY}.titleFiles` : `${KEY}.titleImages`, { count: props.files.length })}</AppDialogTitle>
-          <AppDialogBody className="flex flex-col gap-3">
+          <AppDialogBody className="flex flex-col gap-5">
             {pdfs ? (
               <Section title={t(`${KEY}.sectionPdf`, { count: pdfs })}>
-                <div className="flex flex-col gap-2.5" role="radiogroup">
+                <div className="flex flex-col gap-2" role="radiogroup">
                   {MODES.map((id) => (
-                    <label className="flex items-start gap-2" key={id}>
-                      <input checked={mode === id} className="mt-1" name="batch-compress-mode" onChange={() => setMode(id)} type="radio" />
-                      <span className="flex flex-col">
-                        <span className="text-ui-sm">{t(`${KEY}.mode.${id}`)}</span>
-                        <span className="text-ui-sm text-foreground/60">{t(`${KEY}.modeHint.${id}`)}</span>
-                      </span>
+                    <label className="flex cursor-pointer items-baseline gap-3" key={id}>
+                      <input checked={mode === id} className="size-[18px] flex-none translate-y-[3px] self-start" name="batch-compress-mode" onChange={() => setMode(id)} type="radio" />
+                      <span className="flex-none text-ui-lg">{t(`${KEY}.mode.${id}`)}</span>
+                      <span className="min-w-0 text-ui-md text-foreground/60">{t(`${KEY}.modeHint.${id}`)}</span>
                     </label>
                   ))}
                 </div>
@@ -59,10 +57,10 @@ export function BatchCompressConfirm(props: { files: readonly NativeUsedAttachme
             ) : null}
             {images ? (
               <Section title={t(`${KEY}.sectionImages`, { count: images })}>
-                <p className="text-ui-sm text-foreground/60">{t(`${KEY}.imagesHint`)}</p>
+                <p className="text-ui-md text-foreground/60">{t(`${KEY}.imagesHint`)}</p>
               </Section>
             ) : null}
-            <AppDialogDescription>{t(`${KEY}.noteOriginals`)}</AppDialogDescription>
+            <AppDialogDescription className="border-t border-foreground/[0.08] pt-4 text-ui-md">{t(`${KEY}.noteOriginals`)}</AppDialogDescription>
           </AppDialogBody>
           <AppDialogActions>
             <AppDialogClose asChild><AppButton variant="subtle">{t(`${KEY}.cancel`)}</AppButton></AppDialogClose>

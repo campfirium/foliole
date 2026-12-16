@@ -4,7 +4,7 @@ import type { NativeUsedAttachment } from '../../../../lib/platform/nativeAttach
 import type { PdfCompressOutcome } from '../../pdf/compress/pdfCompressEngine';
 
 import { pdfCompressResult, runBatchCompress, type BatchCompressDeps, type BatchCompressResult } from './batchCompress';
-import { isCompressibleImage } from './imageCompress';
+import { isAnimatedImage, isCompressibleImage } from './imageCompress';
 
 const file = (storage_key: string, size_bytes: number, kind: 'pdf' | 'image' = 'pdf', already_compressed = false): NativeUsedAttachment => ({
   already_compressed, kind, name: storage_key, size_bytes, storage_key, topics: []
@@ -70,5 +70,16 @@ describe('batch compression', () => {
   it('leaves animated and vector formats alone', () => {
     expect([isCompressibleImage('a.JPG'), isCompressibleImage('b.png'), isCompressibleImage('c.gif'), isCompressibleImage('d.svg')])
       .toEqual([true, true, false, false]);
+  });
+});
+
+describe('isAnimatedImage', () => {
+  const bytes = (...parts: (string | number[])[]) => new Uint8Array(parts.flatMap((part) => (typeof part === 'string' ? [...part].map((char) => char.charCodeAt(0)) : part))).buffer;
+  it('spots animated WebP and PNG and lets still ones through', () => {
+    expect(isAnimatedImage(bytes('RIFF', [0, 0, 0, 0], 'WEBPVP8X', [0, 0, 0, 0], 'ANIM'))).toBe(true);
+    expect(isAnimatedImage(bytes('RIFF', [0, 0, 0, 0], 'WEBPVP8 ', [0, 0, 0, 0]))).toBe(false);
+    expect(isAnimatedImage(bytes([0x89], 'PNG', [13, 10, 26, 10], 'IHDR', [0, 0], 'acTL', [0], 'IDAT'))).toBe(true);
+    expect(isAnimatedImage(bytes([0x89], 'PNG', [13, 10, 26, 10], 'IHDR', [0, 0], 'IDAT', [0], 'acTL'))).toBe(false);
+    expect(isAnimatedImage(bytes([0xff, 0xd8, 0xff]))).toBe(false);
   });
 });

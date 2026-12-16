@@ -12,7 +12,7 @@ import {
   pdfCompressResult, runBatchCompress, type BatchCompressDeps, type BatchCompressProgress, type BatchCompressReport,
   type BatchCompressResult
 } from './batchCompress';
-import { compressImageBytes, isCompressibleImage } from './imageCompress';
+import { compressImageBytes, isAnimatedImage, isCompressibleImage } from './imageCompress';
 
 async function readAttachment(storageKey: string) {
   const resolution = await resolveRuntimeAttachmentResource(`asset://${storageKey}`);
@@ -45,6 +45,7 @@ function compressPdfInWorker(file: NativeUsedAttachment, mode: PdfCompressMode) 
 async function compressImage(file: NativeUsedAttachment): Promise<BatchCompressResult> {
   if (!isCompressibleImage(file.storage_key)) return { skip: 'unsupported' };
   const buffer = await readAttachment(file.storage_key);
+  if (buffer && isAnimatedImage(buffer)) return { skip: 'unsupported' };
   const bytes = buffer ? await compressImageBytes(buffer).catch(() => null) : null;
   return bytes ? { bytes } : { skip: 'failed' };
 }
