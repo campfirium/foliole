@@ -143,14 +143,15 @@ function ActiveAppDialog(props: {
               onUpdateInputValue={props.onUpdateInputValue}
             />
           </AppDialogBody>
-          <AppDialogActions>
+          <AppDialogActions className="flex-wrap">
             {(props.activeDialog?.kind === 'choice' || props.activeDialog?.options.cancelLabel !== null) ? (
-              <AppButton onClick={() => props.onClose(false)} variant="ghost">
+              <AppButton className="max-w-full py-1.5 leading-snug" onClick={() => props.onClose(false)} variant="ghost">
                 {(props.activeDialog?.kind === 'choice' ? undefined : props.activeDialog?.options.cancelLabel) ?? t('shared.confirm.cancel')}
               </AppButton>
             ) : null}
             {props.activeDialog?.kind !== 'choice' ? (
               <AppButton
+                className="max-w-full py-1.5 leading-snug"
                 data-testid="app-confirm-accept"
                 disabled={!canConfirm(props.activeDialog)}
                 onClick={() => props.onClose(true)}

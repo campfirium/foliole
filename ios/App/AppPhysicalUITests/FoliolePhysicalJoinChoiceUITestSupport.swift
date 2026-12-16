@@ -44,7 +44,7 @@ extension FoliolePhysicalSyncGroupUITests {
         waitForLocalNetworkDecision(allow: true)
         let groupId = requiredEnvironment("FOLIOLE_PHYSICAL_SYNC_GROUP_ID")
         tapButton(named: "Join \(groupId)", in: app, timeout: 90)
-        tapButton(named: "Use the sync group’s data to overwrite this device", in: app, timeout: 30)
+        useSyncGroupData(in: app)
         XCTAssertTrue(app.staticTexts["Current Sync Group"].waitForExistence(timeout: 240),
                       "The group data was not adopted through the public join flow.")
         attachScreenshot(named: "Fri-use-group-joined")
@@ -60,6 +60,18 @@ extension FoliolePhysicalSyncGroupUITests {
         openBrowse(in: app)
         waitForVisibleTopic(prefix: fact, in: app)
         attachScreenshot(named: "Fri-use-group-restored")
+    }
+
+    /// A phone asks once more before replacing its data, with the same button label.
+    func useSyncGroupData(in app: XCUIApplication) {
+        let label = "Use the sync group’s data to overwrite this device"
+        tapButton(named: label, in: app, timeout: 30)
+        let warning = app.staticTexts.matching(
+            NSPredicate(format: "label CONTAINS %@", "no automatic backup")
+        ).firstMatch
+        XCTAssertTrue(warning.waitForExistence(timeout: 15),
+                      "The phone replacement confirmation did not appear.")
+        tapButton(named: label, in: app, timeout: 15)
     }
 
     private func discoveredJoinButtons(in app: XCUIApplication) -> XCUIElementQuery {
