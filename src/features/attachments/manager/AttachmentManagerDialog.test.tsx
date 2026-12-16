@@ -9,7 +9,9 @@ const { listUsedAttachments } = vi.hoisted(() => ({ listUsedAttachments: vi.fn()
 vi.mock('../../../shared/platform/desktop/attachmentListActions', () => ({ listUsedAttachments, openAttachmentFile: vi.fn() }));
 const { runAttachmentMaintenance } = vi.hoisted(() => ({ runAttachmentMaintenance: vi.fn() }));
 vi.mock('../../../shared/platform/attachments/attachmentMaintenance', () => ({ runAttachmentMaintenance }));
-vi.mock('./attachmentFileLabel', () => ({ readAttachmentFileLabel: async () => ({ kind: 'unknown' }) }));
+vi.mock('./attachmentFileLabel', () => ({
+  cachedAttachmentFileLabel: () => undefined, loadAttachmentFileLabel: async () => ({ kind: 'unknown' })
+}));
 
 const MB = 1024 * 1024;
 
@@ -83,4 +85,20 @@ it('restores trashed files and deletes them permanently only after confirmation'
   expect(runAttachmentMaintenance).not.toHaveBeenCalledWith(expect.objectContaining({ action: 'remove-trash-files' }));
   fireEvent.click(within(dialog).getByRole('button', { name: 'Delete Permanently' }));
   await waitFor(() => expect(runAttachmentMaintenance).toHaveBeenCalledWith({ action: 'remove-trash-files', storageKeys: ['aaaaaaaa11.pdf'] }));
+});
+
+it('mounts only the rows near the viewport when the library holds thousands of attachments', async () => {
+  listUsedAttachments.mockResolvedValue(Array.from({ length: 3000 }, (_, index) => ({
+    storage_key: `${index}.pdf`, kind: 'pdf', name: `File ${index}.pdf`, size_bytes: (3000 - index) * 1024,
+    topics: [{ node_id: `n${index}`, path: ['Books', `Topic ${index}`] }]
+  })));
+  renderWithLocalization(<AttachmentManagerDialog onClose={vi.fn()} onOpenNode={vi.fn()} />);
+
+  await waitFor(() => expect(screen.getByText('File 0.pdf')).toBeInTheDocument());
+  // Rows sit in the virtual list's positioned wrappers, so count mounted rows straight from the DOM.
+  const rows = document.querySelectorAll('[role=listitem]');
+  expect(rows.length).toBeGreaterThan(0);
+  expect(rows.length).toBeLessThan(60);
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
+  expect(screen.getByText(/^3,?000 selected/)).toBeInTheDocument();
 });

@@ -9,6 +9,7 @@ import {
 } from '../../../shared/ui';
 
 import { formatAttachmentSize } from './attachmentManagerView';
+import { ManagerList } from './ManagerList';
 import { cleanupBytes } from './useAttachmentCleanup';
 
 const ROW = 'grid grid-cols-[28px_minmax(0,1fr)_80px] items-center gap-3 px-4';
@@ -94,17 +95,16 @@ export function TrashPane(props: {
         <span>{t('settings.attachments.manager.column.name')}</span>
         <span className="text-right">{t('settings.attachments.manager.column.size')}</span>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto" role="list">
-        {files.length ? files.map((file) => (
-          <div className={`${ROW} min-h-10 border-b border-foreground/[0.04] py-1.5`} key={file.storageKey} role="listitem">
+      <ManagerList empty={<p className="p-10 text-center text-ui-sm text-foreground/45">{t(`${KEY}.empty`)}</p>}
+        getKey={(file) => file.storageKey} items={files} renderRow={(file) => (
+          <div className={`${ROW} h-[41px] border-b border-foreground/[0.04]`} role="listitem">
             <input aria-label={t('settings.attachments.manager.selectRow', { name: trashName(t, file.storageKey) })}
               checked={selected.has(file.storageKey)} onChange={() => toggle(file.storageKey)} type="checkbox" />
             <button className="truncate text-left text-ui-sm hover:underline" onClick={() => { void openAttachmentFile(file.storageKey, true); }}
               title={t('settings.attachments.manager.unreferenced.open')} type="button">{trashName(t, file.storageKey)}</button>
             <span className="text-right text-ui-sm tabular-nums text-foreground/70">{formatAttachmentSize(file.sizeBytes)}</span>
           </div>
-        )) : <p className="p-10 text-center text-ui-sm text-foreground/45">{t(`${KEY}.empty`)}</p>}
-      </div>
+        )} />
       <TrashFooter chosen={chosen} onRemove={done(props.onRemove)} onRestore={done(props.onRestore)} />
     </>
   );

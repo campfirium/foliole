@@ -5,33 +5,26 @@ import { useTranslation } from '../../../shared/localization/LocalizationProvide
 import { openAttachmentFile } from '../../../shared/platform/desktop/attachmentListActions';
 import { AppButton, AppInput } from '../../../shared/ui';
 
-import { readAttachmentFileLabel, type AttachmentFileLabel } from './attachmentFileLabel';
+import { cachedAttachmentFileLabel, loadAttachmentFileLabel } from './attachmentFileLabel';
 import { formatAttachmentSize } from './attachmentManagerView';
+import { ManagerList } from './ManagerList';
 
 const ROW = 'grid grid-cols-[28px_minmax(0,1fr)_160px_80px] items-center gap-3 px-4';
 const KEY = 'settings.attachments.manager.unreferenced';
 
-/** Labels load one file at a time, so a long list does not open every PDF at once. */
-function useFileLabels(keys: readonly string[]) {
-  const [labels, setLabels] = useState<ReadonlyMap<string, AttachmentFileLabel>>(new Map());
-  const joined = keys.join('\n');
+function useFileLabel(storageKey: string) {
+  const [label, setLabel] = useState(() => cachedAttachmentFileLabel(storageKey));
   useEffect(() => {
     let active = true;
-    void (async () => {
-      for (const key of joined ? joined.split('\n') : []) {
-        const label = await readAttachmentFileLabel(key);
-        if (!active) return;
-        setLabels((current) => new Map(current).set(key, label));
-      }
-    })();
+    void loadAttachmentFileLabel(storageKey).then((value) => { if (active) setLabel(value); });
     return () => { active = false; };
-  }, [joined]);
-  return labels;
+  }, [storageKey]);
+  return label;
 }
 
-function FileName(props: { file: UnreferencedAttachment; label: AttachmentFileLabel | undefined }) {
+function FileName(props: { file: UnreferencedAttachment }) {
   const t = useTranslation();
-  const { label } = props;
+  const label = useFileLabel(props.file.storageKey);
   const text = label?.kind === 'pdf' ? label.title ?? t(`${KEY}.pdfPages`, { count: label.pages })
     : label?.kind === 'image' ? t(`${KEY}.imageSize`, { height: label.height, width: label.width })
       : label?.kind === 'pdfText' ? t(`${KEY}.pdfText`)
@@ -76,15 +69,14 @@ export function UnreferencedPane(props: {
   const t = useTranslation();
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-  const labels = useFileLabels(useMemo(() => props.files.map((file) => file.storageKey), [props.files]));
   const visible = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
     return [...props.files].sort((a, b) => b.sizeBytes - a.sizeBytes).filter((file) => {
-      const label = labels.get(file.storageKey);
+      const label = cachedAttachmentFileLabel(file.storageKey);
       const text = label?.kind === 'pdf' ? `${label.title ?? ''} pdf` : label?.kind === 'image' ? 'image' : file.storageKey;
       return !needle || text.toLocaleLowerCase().includes(needle) || file.storageKey.includes(needle);
     });
-  }, [labels, props.files, query]);
+  }, [props.files, query]);
   const ready = (file: UnreferencedAttachment) => file.observedDays >= props.threshold;
   const selectable = visible.filter(ready);
   // Only rows the search shows and the threshold allows count, so a hidden or protected file is never moved.
@@ -110,17 +102,16 @@ export function UnreferencedPane(props: {
         <span>{t(`${KEY}.column.status`)}</span>
         <span className="text-right">{t('settings.attachments.manager.column.size')}</span>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto" role="list">
-        {visible.length ? visible.map((file) => (
-          <div className={`${ROW} min-h-10 border-b border-foreground/[0.04] py-1.5`} key={file.storageKey} role="listitem">
+      <ManagerList empty={<p className="p-10 text-center text-ui-sm text-foreground/45">{t(`${KEY}.empty`)}</p>}
+        getKey={(file) => file.storageKey} items={visible} renderRow={(file) => (
+          <div className={`${ROW} h-[41px] border-b border-foreground/[0.04]`} role="listitem">
             <input aria-label={t('settings.attachments.manager.selectRow', { name: file.storageKey })} checked={selected.has(file.storageKey)}
               disabled={!ready(file)} onChange={() => toggle(file.storageKey)} type="checkbox" />
-            <FileName file={file} label={labels.get(file.storageKey)} />
+            <FileName file={file} />
             <span className="text-ui-sm text-foreground/60">{statusText(t, file, props.threshold)}</span>
             <span className="text-right text-ui-sm tabular-nums text-foreground/70">{formatAttachmentSize(file.sizeBytes)}</span>
           </div>
-        )) : <p className="p-10 text-center text-ui-sm text-foreground/45">{t(`${KEY}.empty`)}</p>}
-      </div>
+        )} />
       <TrashFooter bytes={selectedBytes} keys={chosen.map((file) => file.storageKey)} onTrash={props.onTrash} />
     </>
   );

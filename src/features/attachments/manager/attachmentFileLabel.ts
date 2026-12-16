@@ -42,6 +42,37 @@ function imageLabel(url: string) {
   });
 }
 
+const labels = new Map<string, Promise<AttachmentFileLabel>>();
+const settled = new Map<string, AttachmentFileLabel>();
+const waiting: Array<() => void> = [];
+let running = 0;
+const MAX_RUNNING = 2;
+
+function nextSlot() {
+  if (running < MAX_RUNNING) { running += 1; return Promise.resolve(); }
+  return new Promise<void>((resolve) => waiting.push(resolve));
+}
+
+function releaseSlot() {
+  const next = waiting.shift();
+  if (next) next(); else running -= 1;
+}
+
+/** Rows ask as they scroll into view; a label is read once and at most two files are open at a time. */
+export function loadAttachmentFileLabel(storageKey: string) {
+  let label = labels.get(storageKey);
+  if (!label) {
+    label = nextSlot().then(() => readAttachmentFileLabel(storageKey)).finally(releaseSlot)
+      .then((value) => { settled.set(storageKey, value); return value; });
+    labels.set(storageKey, label);
+  }
+  return label;
+}
+
+export function cachedAttachmentFileLabel(storageKey: string) {
+  return settled.get(storageKey);
+}
+
 /** Library files only; a trashed file is outside the attachment protocol and keeps its plain name. */
 export async function readAttachmentFileLabel(storageKey: string): Promise<AttachmentFileLabel> {
   if (storageKey.toLowerCase().endsWith('.pdftext')) return { kind: 'pdfText' };

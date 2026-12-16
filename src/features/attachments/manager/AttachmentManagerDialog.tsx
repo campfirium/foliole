@@ -14,6 +14,7 @@ import {
   type AttachmentManagerTab, type AttachmentSort, type AttachmentSortKey
 } from './attachmentManagerView';
 import { BatchCompressConfirm, BatchCompressDone } from './BatchCompressDialogs';
+import { ManagerList } from './ManagerList';
 import { TrashPane } from './TrashPane';
 import { UnreferencedPane } from './UnreferencedPane';
 import { cleanupBytes, useAttachmentCleanup, type AttachmentCleanupLoad } from './useAttachmentCleanup';
@@ -142,24 +143,22 @@ function ListHeader(props: { view: ManagerSelection }) {
 function Rows(props: { load: Load; view: ManagerSelection; onOpenNode: (nodeId: string) => void }) {
   const t = useTranslation();
   const { load, view } = props;
-  if (load.status !== 'ready' || !view.visible.length) {
-    return (
-      <p className="p-10 text-center text-ui-sm text-foreground/45">
-        {t(load.status === 'loading' ? 'settings.attachments.manager.loading'
-          : load.status === 'failed' ? 'settings.attachments.manager.loadFailed' : 'settings.attachments.manager.empty')}
-      </p>
-    );
-  }
-  return view.visible.map((file) => (
-    <div className={`${ROW} min-h-10 border-b border-foreground/[0.04] py-1.5 data-[selected=true]:bg-[var(--app-control-bg-hover-color)]`}
-      data-selected={view.selected.has(file.storage_key)} key={file.storage_key} role="listitem">
+  const message = (
+    <p className="p-10 text-center text-ui-sm text-foreground/45">
+      {t(load.status === 'loading' ? 'settings.attachments.manager.loading'
+        : load.status === 'failed' ? 'settings.attachments.manager.loadFailed' : 'settings.attachments.manager.empty')}
+    </p>
+  );
+  return <ManagerList empty={message} getKey={(file) => file.storage_key} items={load.status === 'ready' ? view.visible : []} renderRow={(file) => (
+    <div className={`${ROW} h-[41px] border-b border-foreground/[0.04] data-[selected=true]:bg-[var(--app-control-bg-hover-color)]`}
+      data-selected={view.selected.has(file.storage_key)} role="listitem">
       <input aria-label={t('settings.attachments.manager.selectRow', { name: file.name })} checked={view.selected.has(file.storage_key)}
         onChange={() => view.toggle(file.storage_key)} type="checkbox" />
       <span className="truncate text-ui-sm" title={file.name}>{file.name}</span>
       <TopicPath file={file} onOpenNode={props.onOpenNode} />
       <span className="text-right text-ui-sm tabular-nums text-foreground/70">{formatAttachmentSize(file.size_bytes)}</span>
     </div>
-  ));
+  )} />;
 }
 
 function Footer(props: { batch: BatchCompress; onCompress: () => void; view: ManagerSelection }) {
@@ -251,7 +250,7 @@ export function AttachmentManagerDialog(props: { onClose: () => void; onOpenNode
                     placeholder={t('settings.attachments.manager.search')} type="search" value={view.query} />
                 </div>
                 <ListHeader view={view} />
-                <div className="min-h-0 flex-1 overflow-y-auto" role="list"><Rows load={load} onOpenNode={props.onOpenNode} view={view} /></div>
+                <Rows load={load} onOpenNode={props.onOpenNode} view={view} />
                 <Footer batch={batch} onCompress={compress.open} view={view} />
               </>
             )}
