@@ -7,7 +7,7 @@ import {
 } from './attachmentManagerView';
 
 const file = (storage_key: string, kind: 'pdf' | 'image', name: string, size_bytes: number, ...paths: string[][]): NativeUsedAttachment => ({
-  storage_key, kind, name, size_bytes, topics: paths.map((path, index) => ({ node_id: `${storage_key}-${index}`, path }))
+  storage_key, kind, name, size_bytes, already_compressed: false, topics: paths.map((path, index) => ({ node_id: `${storage_key}-${index}`, path }))
 });
 const FILES = [
   file('a', 'pdf', 'Book.pdf', 30_000_000, ['Books', 'Psychology']),

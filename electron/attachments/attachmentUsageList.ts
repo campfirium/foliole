@@ -4,6 +4,7 @@ import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../datab
 import { resolveRuntimeDataPaths } from '../database/runtimeDataPaths.js';
 
 import { inventoryAttachmentDirectory } from './attachmentTrashFiles.js';
+import { readPdfCompressOriginalRecords } from './pdfCompressOriginalStore.js';
 
 const OWNERS_SQL = `SELECT id, resource_references FROM nodes
   WHERE +deleted_at IS NULL AND resource_references <> '[]'`;
@@ -31,13 +32,13 @@ function fallbackName(path: string[] | undefined, storageKey: string) {
  * Trash use is not listed, nor one whose file is not on this device.
  */
 export async function listUsedAttachments(): Promise<NativeUsedAttachment[]> {
-  const { owners, paths } = await runWithDatabaseConnectionOwner(() => {
-    const { sqlite } = openDatabaseConnection();
+  const { owners, paths, records } = await runWithDatabaseConnectionOwner(() => {
+    const { dbPath, sqlite } = openDatabaseConnection();
     const rows = sqlite.prepare(OWNERS_SQL).all() as { id: string; resource_references: string }[];
     const titles = new Map<string, string[]>();
     const chain = sqlite.prepare(PATHS_SQL).all(JSON.stringify(rows.map((row) => row.id))) as { start: string; title: string }[];
     for (const step of chain) titles.set(step.start, [...(titles.get(step.start) ?? []), step.title]);
-    return { owners: rows, paths: titles };
+    return { owners: rows, paths: titles, records: readPdfCompressOriginalRecords(dbPath) };
   });
   const sizes = new Map(inventoryAttachmentDirectory(resolveRuntimeDataPaths().assetsDir)
     .map((file) => [file.storageKey, file.sizeBytes]));
@@ -48,7 +49,10 @@ export async function listUsedAttachments(): Promise<NativeUsedAttachment[]> {
       const size = sizes.get(reference.storage_key);
       if (!kind || size === undefined) continue;
       const file = files.get(reference.storage_key) ?? { storage_key: reference.storage_key, kind,
-        name: reference.original_name || fallbackName(paths.get(owner.id), reference.storage_key), size_bytes: size, topics: [] };
+        name: reference.original_name || fallbackName(paths.get(owner.id), reference.storage_key), size_bytes: size,
+        already_compressed: false, topics: [] };
+      const record = records[owner.id];
+      if (kind === 'pdf' && record && record.originalStorageKey !== reference.storage_key) file.already_compressed = true;
       if (!file.topics.some((topic) => topic.node_id === owner.id)) {
         file.topics.push({ node_id: owner.id, path: paths.get(owner.id) ?? [] });
       }

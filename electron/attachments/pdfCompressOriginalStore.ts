@@ -35,6 +35,11 @@ function writeAll(databasePath: string, records: OriginalRecordMap) {
   fs.renameSync(`${file}.partial`, file);
 }
 
+/** Every topic's record at once, for callers that look at many topics. */
+export function readPdfCompressOriginalRecords(databasePath: string): Readonly<OriginalRecordMap> {
+  return readAll(databasePath);
+}
+
 export function readPdfCompressOriginalRecord(databasePath: string, nodeId: string): PdfCompressOriginalRecord | null {
   const entry = readAll(databasePath)[nodeId];
   if (!entry || typeof entry.originalStorageKey !== 'string' || typeof entry.originalPath !== 'string') return null;

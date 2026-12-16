@@ -7,11 +7,14 @@ import {
   AppButton, AppDialog, AppDialogBody, AppDialogContent, AppDialogOverlay, AppDialogPortal, AppDialogTitle,
   AppDropdownMenu, AppDropdownMenuContent, AppDropdownMenuItem, AppDropdownMenuTrigger, AppInput
 } from '../../../shared/ui';
+import type { PdfCompressMode } from '../../pdf/compress/pdfCompressEngine';
 
 import {
   DEFAULT_ATTACHMENT_SORT, formatAttachmentSize, keepVisibleSelection, nextAttachmentSort, tabBytes, visibleAttachments,
   type AttachmentManagerTab, type AttachmentSort, type AttachmentSortKey
 } from './attachmentManagerView';
+import { BatchCompressConfirm, BatchCompressDone } from './BatchCompressDialogs';
+import { useBatchPdfCompress } from './useBatchPdfCompress';
 
 const TABS: AttachmentManagerTab[] = ['all', 'pdf', 'image'];
 const ROW = 'grid grid-cols-[28px_minmax(0,1.3fr)_minmax(0,1fr)_80px] items-center gap-3 px-4';
@@ -58,14 +61,15 @@ function SortHeader(props: { label: string; column: AttachmentSortKey; sort: Att
 
 function useAttachmentList() {
   const [load, setLoad] = useState<Load>({ status: 'loading' });
+  const [generation, setGeneration] = useState(0);
   useEffect(() => {
     let current = true;
     listUsedAttachments()
       .then((files) => { if (current) setLoad({ status: 'ready', files }); })
       .catch(() => { if (current) setLoad({ status: 'failed' }); });
     return () => { current = false; };
-  }, []);
-  return load;
+  }, [generation]);
+  return { load, reload: () => setGeneration((value) => value + 1) };
 }
 
 function useManagerSelection(files: NativeUsedAttachment[]) {
@@ -144,24 +148,64 @@ function Rows(props: { load: Load; view: ManagerSelection; onOpenNode: (nodeId: 
   ));
 }
 
-function Footer(props: { view: ManagerSelection }) {
+function Footer(props: { batch: BatchCompress; onCompress: () => void; pdfCount: number; view: ManagerSelection }) {
   const t = useTranslation();
-  const { view } = props;
+  const { batch, view } = props;
+  const bar = 'flex min-h-12 flex-none items-center gap-2 border-t border-foreground/[0.06] px-4';
+  if (batch.state.status === 'running') {
+    const progress = batch.state.progress;
+    return (
+      <footer className={bar}>
+        <span className="min-w-0 flex-1 truncate text-ui-sm text-foreground/60" role="status">
+          {progress ? t('settings.attachments.manager.compress.progress', { index: progress.index, name: progress.name, total: progress.total }) : ''}
+        </span>
+        <AppButton onClick={batch.stop}>{t('settings.attachments.manager.compress.stop')}</AppButton>
+      </footer>
+    );
+  }
   return (
-    <footer className="flex min-h-12 flex-none items-center gap-2 border-t border-foreground/[0.06] px-4">
+    <footer className={bar}>
       <span className="flex-1 text-ui-sm text-foreground/60">
         {view.selected.size ? t('settings.attachments.manager.selected', { count: view.selected.size, size: formatAttachmentSize(view.selectedBytes) }) : ''}
       </span>
       {view.selected.size ? <AppButton onClick={view.clear}>{t('settings.attachments.manager.clearSelection')}</AppButton> : null}
+      {view.selected.size ? (
+        <AppButton disabled={!props.pdfCount} onClick={props.onCompress} variant="emphasis">
+          {t('settings.attachments.manager.compress.action')}
+        </AppButton>
+      ) : null}
     </footer>
   );
 }
 
+type BatchCompress = ReturnType<typeof useBatchPdfCompress>;
+
+/** The batch runs over what is selected and visible when it starts; the list reloads once it ends. */
+function useManagerCompress(view: ManagerSelection, reload: () => void) {
+  const [confirming, setConfirming] = useState(false);
+  const batch = useBatchPdfCompress(() => {
+    view.clear();
+    reload();
+  });
+  const pdfs = view.visible.filter((file) => file.kind === 'pdf' && view.selected.has(file.storage_key));
+  return {
+    batch, confirming, pdfs,
+    cancel: () => setConfirming(false),
+    open: () => setConfirming(true),
+    start: (mode: PdfCompressMode) => {
+      setConfirming(false);
+      batch.start(pdfs, mode);
+    }
+  };
+}
+
 export function AttachmentManagerDialog(props: { onClose: () => void; onOpenNode: (nodeId: string) => void }) {
   const t = useTranslation();
-  const load = useAttachmentList();
+  const { load, reload } = useAttachmentList();
   const files = useMemo(() => (load.status === 'ready' ? load.files : []), [load]);
   const view = useManagerSelection(files);
+  const compress = useManagerCompress(view, reload);
+  const { batch } = compress;
   return (
     <AppDialog onOpenChange={(open) => { if (!open) props.onClose(); }} open>
       <AppDialogPortal>
@@ -176,10 +220,12 @@ export function AttachmentManagerDialog(props: { onClose: () => void; onOpenNode
             </div>
             <ListHeader view={view} />
             <div className="min-h-0 flex-1 overflow-y-auto" role="list"><Rows load={load} onOpenNode={props.onOpenNode} view={view} /></div>
-            <Footer view={view} />
+            <Footer batch={batch} onCompress={compress.open} pdfCount={compress.pdfs.length} view={view} />
           </AppDialogBody>
         </AppDialogContent>
       </AppDialogPortal>
+      {compress.confirming ? <BatchCompressConfirm count={compress.pdfs.length} onCancel={compress.cancel} onStart={compress.start} /> : null}
+      {batch.state.status === 'finished' ? <BatchCompressDone onClose={batch.dismiss} report={batch.state.report} /> : null}
     </AppDialog>
   );
 }

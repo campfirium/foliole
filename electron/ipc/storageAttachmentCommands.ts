@@ -3,6 +3,7 @@ import { Buffer } from 'node:buffer';
 import { parseAttachmentMaintenanceRequest } from '../../lib/platform/attachmentMaintenanceContract.js';
 import { parseCanonicalAttachmentStorageKey } from '../../lib/platform/attachmentResource.js';
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
+import { applyAttachmentPdfCompression } from '../attachments/attachmentBatchPdfCompress.js';
 import { copyAttachmentImageToClipboard, exportAttachmentImage } from '../attachments/attachmentImageActions.js';
 import { runDesktopAttachmentMaintenance } from '../attachments/attachmentMaintenanceService.js';
 import {
@@ -100,6 +101,14 @@ function handlePdfCompressionCommand(
 
   if (command === NATIVE_COMMANDS.listUsedAttachments) {
     return listUsedAttachments();
+  }
+
+  if (command === NATIVE_COMMANDS.applyAttachmentPdfCompression) {
+    return applyAttachmentPdfCompression({
+      bytes: asPdfBytes(args.bytes),
+      originalFolder: args.original_folder === 'zh' ? 'zh' : 'en',
+      storageKey: asString(args.storage_key, 'storage_key')
+    });
   }
 
   if (command === NATIVE_COMMANDS.revealPdfOriginalCopy) {
