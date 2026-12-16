@@ -48,8 +48,14 @@ export function isSyncCheckOnlyMessage(message: string) {
 type ReportableSyncEventInput = Pick<NativeCompanionSyncEvent, 'message' | 'status'> &
   Partial<Pick<NativeCompanionSyncEvent, 'kind'>>;
 
+// A round that gave way to another device's round is kept for diagnostics only.
+const roundYieldCode = /(?:^|[\s:])sync_round_(?:busy|expired|wait_expired)(?=$|[\s:])/;
+
 export function isReportableSyncEvent(event: ReportableSyncEventInput) {
   if ('kind' in event && (event.kind === 'run_started' || event.kind === 'diagnostic')) {
+    return false;
+  }
+  if (event.status === 'skipped' && roundYieldCode.test(event.message)) {
     return false;
   }
   if ('kind' in event && event.kind === 'run_finished') {
