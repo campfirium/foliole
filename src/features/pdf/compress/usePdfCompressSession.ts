@@ -13,6 +13,8 @@ export type PdfCompressTierResult = Omit<PdfCompressOutcome, 'bytes'> & { bytes:
 
 export type PdfCompressTierState =
   | { status: 'computing' }
+  /** The topic already holds a compressed copy; compressing its images again would only lose more quality. */
+  | { status: 'compressed' }
   | { status: 'failed' }
   | { outcome: PdfCompressTierResult; status: 'ready' };
 
@@ -34,8 +36,15 @@ const COMPUTING: Record<PdfCompressMode, PdfCompressTierState> = {
   textOnly: { status: 'computing' }
 };
 
-/** The image-free tier first, image downsampling last. */
-const COMPUTE_ORDER: readonly PdfCompressMode[] = ['textOnly', 'smaller'];
+const COMPRESSED_COMPUTING: Record<PdfCompressMode, PdfCompressTierState> = {
+  smaller: { status: 'compressed' },
+  textOnly: { status: 'computing' }
+};
+
+/** The image-free tier first, image downsampling last; a compressed topic only offers dropping its images. */
+function computeOrder(source: PdfCompressSource): readonly PdfCompressMode[] {
+  return source.has_original_backup ? ['textOnly'] : ['textOnly', 'smaller'];
+}
 
 async function loadOriginal(nodeId: string) {
   const source = await loadNodePdfCompressionSource(nodeId);
@@ -73,8 +82,9 @@ export function usePdfCompressSession(nodeId: string | null) {
         return;
       }
       const originalBytes = loaded.source.size_bytes;
-      setSession({ originalUrl: loaded.originalUrl, source: loaded.source, status: 'ready', tiers: COMPUTING });
-      run = startPdfCompression(loaded.buffer, COMPUTE_ORDER, (message) => {
+      const initialTiers = loaded.source.has_original_backup ? COMPRESSED_COMPUTING : COMPUTING;
+      setSession({ originalUrl: loaded.originalUrl, source: loaded.source, status: 'ready', tiers: initialTiers });
+      run = startPdfCompression(loaded.buffer, computeOrder(loaded.source), (message) => {
         if (!active) return;
         const tier: PdfCompressTierState = message.ok
           ? { outcome: toTierResult(message.outcome, message.mode, originalBytes), status: 'ready' }

@@ -72,7 +72,7 @@ function TierHeader(props: {
   );
 }
 
-function useApplyCompression(nodeId: string, session: PdfCompressSession, mode: PdfCompressMode, onApplied: (originalPath: string | null) => void) {
+function useApplyCompression(nodeId: string, session: PdfCompressSession, mode: PdfCompressMode, onApplied: (originalPath: string) => void) {
   const { locale, t } = useLocalization();
   const [applying, setApplying] = useState(false);
   const apply = async () => {
@@ -116,6 +116,7 @@ function PanelBody(props: { mode: PdfCompressMode; onModeChange: (mode: PdfCompr
       <TierHeader mode={props.mode} onModeChange={props.onModeChange} onZoomChange={setZoom} session={props.session} zoom={zoom} />
       <PdfCompressPages
         compressed={ready?.bytes ?? null}
+        compressedPending={tier.status === 'computing'}
         compressedLabel={ready ? formatPdfCompressSize(ready.sizeBytes) : tierButtonValue(t, tier, props.mode, originalBytes)}
         imagePages={imagePages?.status === 'ready' ? imagePages.outcome.imagePages : []}
         originalUrl={props.session.originalUrl}
@@ -153,7 +154,7 @@ function PanelFooter(props: {
   );
 }
 
-export function PdfCompressPanel(props: { nodeId: string; onApplied: (originalPath: string | null) => void; onClose: () => void }) {
+export function PdfCompressPanel(props: { nodeId: string; onApplied: (originalPath: string) => void; onClose: () => void }) {
   const { t } = useLocalization();
   const session = usePdfCompressSession(props.nodeId);
   const [mode, setMode] = useState<PdfCompressMode>('smaller');

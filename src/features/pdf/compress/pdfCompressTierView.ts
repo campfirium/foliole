@@ -16,7 +16,7 @@ export function outcomeUsable(outcome: TierOutcome, mode: PdfCompressMode, origi
 }
 
 export function tierUnavailable(tier: PdfCompressTierState, mode: PdfCompressMode, originalBytes: number) {
-  if (tier.status === 'failed') return true;
+  if (tier.status === 'failed' || tier.status === 'compressed') return true;
   if (tier.status !== 'ready') return false;
   return !outcomeUsable(tier.outcome, mode, originalBytes);
 }
@@ -57,6 +57,7 @@ export function tierButtonValue(
   originalBytes: number
 ) {
   if (tier.status === 'computing') return t('desktop.pdf.compress.computing');
+  if (tier.status === 'compressed') return t('desktop.pdf.compress.alreadyCompressed');
   if (tier.status === 'failed') return t('desktop.pdf.compress.tierFailed');
   if (tier.outcome.blockedReason) return t('desktop.pdf.compress.cannotShrink');
   if (mode === 'textOnly' && !tier.outcome.hasText) return t('desktop.pdf.compress.noTextLayer');
@@ -71,10 +72,14 @@ export function formatTierFooterSummary(
   source: { has_original_backup: boolean; size_bytes: number }
 ) {
   if (tier.status === 'computing') return { applicable: false, text: t('desktop.pdf.compress.summaryComputing') };
+  if (tier.status === 'compressed') return { applicable: false, text: t('desktop.pdf.compress.reason.alreadyCompressed') };
   if (tier.status === 'failed') return { applicable: false, text: t('desktop.pdf.compress.tierFailed') };
   if (tierUnavailable(tier, mode, source.size_bytes)) {
     return { applicable: false, text: t(noShrinkReasonKey(tier.outcome, mode)) };
   }
-  // A recompressed topic already has its true original in Downloads; nothing new is saved there.
-  return { applicable: true, text: source.has_original_backup ? null : t('desktop.pdf.compress.originalNote') };
+  // A compressed topic already has its true original in Downloads; nothing new is saved there.
+  return {
+    applicable: true,
+    text: t(source.has_original_backup ? 'desktop.pdf.compress.originalKeptNote' : 'desktop.pdf.compress.originalNote')
+  };
 }

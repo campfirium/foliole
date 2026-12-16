@@ -112,7 +112,7 @@ export async function applyNodePdfCompression(input: {
     if (reference?.storage_key !== input.expectedStorageKey) return null;
     const record = readPdfCompressOriginalRecord(openDatabaseConnection().dbPath, input.nodeId);
     return {
-      alreadyCompressed: Boolean(record && record.originalStorageKey !== input.expectedStorageKey),
+      earlierOriginalPath: record && record.originalStorageKey !== input.expectedStorageKey ? record.originalPath : null,
       name: originalFileName(input.nodeId, reference.original_name),
       originalName: reference.original_name
     };
@@ -126,8 +126,8 @@ export async function applyNodePdfCompression(input: {
   const storageKey = `${hash}.pdf`;
   if (storageKey === input.expectedStorageKey) return { status: 'invalid' };
 
-  // A recompressed topic replaces a compressed copy: Downloads already holds the true original.
-  const originalPath = source.alreadyCompressed
+  // A compressed topic (now dropping its images) replaces a compressed copy: Downloads already holds the true original.
+  const savedPath = source.earlierOriginalPath
     ? null
     : await saveOriginalCopy(input.originalFolder, source.name, await fs.readFile(resolved.filePath));
   persistAttachmentFile(resolveAttachmentStoragePath(hash, undefined, PDF_MIME_TYPE), input.bytes);
@@ -135,16 +135,16 @@ export async function applyNodePdfCompression(input: {
     () => swapPdfReference(input.nodeId, input.expectedStorageKey, storageKey, source.originalName)
   );
   if (!swapped) {
-    if (originalPath) await fs.rm(originalPath, { force: true });
+    if (savedPath) await fs.rm(savedPath, { force: true });
     return { status: 'changed' };
   }
-  if (originalPath) await runWithDatabaseConnectionOwner(() => {
+  if (savedPath) await runWithDatabaseConnectionOwner(() => {
     recordPdfCompressOriginalIfAbsent(openDatabaseConnection().dbPath, input.nodeId, {
       originalName: source.name,
-      originalPath,
+      originalPath: savedPath,
       originalStorageKey: input.expectedStorageKey
     });
   });
   await deleteUnreferencedAttachment(input.expectedStorageKey);
-  return { original_path: originalPath, status: 'applied', storage_key: storageKey };
+  return { original_path: savedPath ?? source.earlierOriginalPath!, status: 'applied', storage_key: storageKey };
 }

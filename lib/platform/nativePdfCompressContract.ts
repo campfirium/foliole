@@ -18,8 +18,8 @@ export type NativeNodePdfCompressionSource =
 export type NativeApplyNodePdfCompressionResult =
   | {
       status: 'applied';
-      /** null when the topic was already compressed: Downloads keeps the earlier true original instead. */
-      original_path: string | null;
+      /** Where the true original sits; a compressed topic points at the copy saved on its first compression. */
+      original_path: string;
       storage_key: string;
     }
   | { status: 'changed' | 'invalid' | 'missing_file' };

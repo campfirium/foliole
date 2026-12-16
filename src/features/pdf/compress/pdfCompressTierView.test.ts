@@ -5,6 +5,7 @@ import {
   formatTierFooterSummary,
   noShrinkReasonKey,
   pickPreferredCompressMode,
+  tierButtonValue,
   tierUnavailable
 } from './pdfCompressTierView';
 import type { PdfCompressTierResult, PdfCompressTierState } from './usePdfCompressSession';
@@ -55,7 +56,17 @@ describe('pdfCompressTierView', () => {
     expect(formatTierFooterSummary(t, smallerTier, 'smaller', { has_original_backup: false, size_bytes: 1000 }))
       .toEqual({ applicable: true, text: 'desktop.pdf.compress.originalNote' });
     expect(formatTierFooterSummary(t, smallerTier, 'smaller', { has_original_backup: true, size_bytes: 1000 }))
-      .toEqual({ applicable: true, text: null });
+      .toEqual({ applicable: true, text: 'desktop.pdf.compress.originalKeptNote' });
+  });
+
+  it('refuses to compress images of an already compressed topic again', () => {
+    const compressed: PdfCompressTierState = { status: 'compressed' };
+    expect(tierUnavailable(compressed, 'smaller', 1000)).toBe(true);
+    expect(tierButtonValue(t, compressed, 'smaller', 1000)).toBe('desktop.pdf.compress.alreadyCompressed');
+    expect(formatTierFooterSummary(t, compressed, 'smaller', { has_original_backup: true, size_bytes: 1000 }))
+      .toEqual({ applicable: false, text: 'desktop.pdf.compress.reason.alreadyCompressed' });
+    expect(pickPreferredCompressMode({ smaller: compressed, textOnly: { outcome: makeOutcome(100), status: 'ready' } }, 1000))
+      .toBe('textOnly');
   });
 
   it('reports factual no-shrink reasons from engine stats', () => {

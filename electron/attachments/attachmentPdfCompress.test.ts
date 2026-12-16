@@ -184,14 +184,15 @@ it('replaces the PDF only with a file the user picks, opening the picker where t
   await expect(fs.access(resolveAttachmentStoragePath(hashOf(COMPRESSED), undefined, 'application/pdf'))).rejects.toThrow();
 });
 
-it('recompressing a compressed topic saves nothing new and keeps the picker on the true original', async () => {
+it('dropping images from a compressed topic saves nothing new and points at the true original', async () => {
   openDatabaseConnection().sqlite.prepare('DELETE FROM nodes WHERE id = ?').run('shared');
-  await applyNodePdfCompression({ bytes: COMPRESSED, expectedStorageKey: ORIGINAL_KEY, nodeId: 'book', originalFolder: 'en' });
+  const first = await applyNodePdfCompression({ bytes: COMPRESSED, expectedStorageKey: ORIGINAL_KEY, nodeId: 'book', originalFolder: 'en' });
   const SMALLER = Buffer.from('%PDF-1.7\ntiny\n');
   const smallerKey = `${hashOf(SMALLER)}.pdf`;
   const again = await applyNodePdfCompression({ bytes: SMALLER, expectedStorageKey: COMPRESSED_KEY, nodeId: 'book', originalFolder: 'en' });
 
-  expect(again).toEqual({ original_path: null, status: 'applied', storage_key: smallerKey });
+  if (first.status !== 'applied') throw new Error('first apply failed');
+  expect(again).toEqual({ original_path: first.original_path, status: 'applied', storage_key: smallerKey });
   const originalsDir = path.join(mockedDownloadsDir, 'Foliole Original Files');
   expect(await fs.readdir(originalsDir)).toEqual(['Alice.pdf']);
   await expect(fs.access(path.join(mockedAppDataDir, 'pdf-compress-undo'))).rejects.toThrow();

@@ -164,6 +164,8 @@ function ImageRuler(props: {
 
 export function PdfCompressPages(props: {
   compressed: Uint8Array | null;
+  /** False once the tier is known to have no result, so its pages stop saying they are being generated. */
+  compressedPending: boolean;
   compressedLabel: string;
   imagePages: number[];
   originalUrl: string;
@@ -212,7 +214,7 @@ export function PdfCompressPages(props: {
       </section>
       <section className="flex min-h-0 min-w-0 flex-col overflow-hidden border-l border-foreground/[0.10] bg-[var(--role-content-bg)]">
         <PaneLabel title={t('desktop.pdf.compress.compressedPane')} value={props.compressedLabel} />
-        <PaneScroller {...paneProps} source={props.compressed} pendingLabel={t('desktop.pdf.compress.generating')} scrollRef={rightRef} />
+        <PaneScroller {...paneProps} source={props.compressed} pendingLabel={props.compressedPending ? t('desktop.pdf.compress.generating') : ''} scrollRef={rightRef} />
       </section>
       <section className="min-h-0 border-l border-foreground/[0.06] bg-[var(--role-content-bg)] pt-8">
         <ImageRuler boxes={layout.boxes} imagePages={props.imagePages} onJump={jump}
