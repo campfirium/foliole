@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import { existsSync } from 'node:fs';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
@@ -72,20 +71,26 @@ function readLocalFileRow(absolutePath: string) {
   );
 }
 
-function deleteMissingLocalFileRows(rows: LocalFileRow[]) {
-  const missingRows = rows.filter((row) => !existsSync(row.absolute_path));
-  if (missingRows.length === 0) {
-    return rows;
-  }
-  const connection = openDatabaseConnection();
-  const missingAt = new Date().toISOString();
-  for (const row of missingRows) {
-    connection.driver.execute('DELETE FROM local_files WHERE absolute_path = ?', [row.absolute_path]);
-    retireConfiguredFolderDocument(row.absolute_path, missingAt);
+/** A failed read takes a listed file out of search; it never adds a file to the list or removes one. */
+function markLocalFileMissing(absolutePath: string, missingAt: string) {
+  openDatabaseConnection().driver.execute(
+    'UPDATE local_files SET missing_at = ?, updated_at = ? WHERE absolute_path = ?',
+    [missingAt, missingAt, absolutePath]
+  );
+  retireConfiguredFolderDocument(absolutePath, missingAt);
+  requestSearchIndexInvalidationProcessing();
+}
+
+/** Forgets opened files (all of them for `null`) together with their search entries; files on disk are untouched. */
+export function removeLocalFiles(absolutePaths: readonly string[] | null) {
+  const { driver } = openDatabaseConnection();
+  if (absolutePaths === null) {
+    driver.execute('DELETE FROM local_files');
+  } else {
+    driver.execute('DELETE FROM local_files WHERE absolute_path IN (SELECT value FROM json_each(?))',
+      [JSON.stringify(absolutePaths)]);
   }
   requestSearchIndexInvalidationProcessing();
-  const missingPaths = new Set(missingRows.map((row) => row.absolute_path));
-  return rows.filter((row) => !missingPaths.has(row.absolute_path));
 }
 
 function upsertLocalFileMetadata(args: {
@@ -143,7 +148,7 @@ export function listLocalFiles() {
      FROM local_files
      ORDER BY last_opened_at DESC, title COLLATE NOCASE ASC`
   );
-  return deleteMissingLocalFileRows(rows).map(toEntry);
+  return rows.map(toEntry);
 }
 
 /** When each of these addresses was last opened as a local file, looked up in one query. */
@@ -187,10 +192,7 @@ export async function readLocalFile(filePath: string): Promise<NativeLocalFileRe
     return { ...toEntry(row!), content, status: 'ready' };
   } catch {
     const missingAt = new Date().toISOString();
-    await runWithLocalFileDatabaseAccess(() => {
-      upsertLocalFileMetadata({ absolutePath, fileSize: null, missingAt, modifiedAt: null });
-      retireConfiguredFolderDocument(absolutePath, missingAt);
-    });
+    await runWithLocalFileDatabaseAccess(() => markLocalFileMissing(absolutePath, missingAt));
     return { absolutePath, missingAt, status: 'missing', title: toTitle(absolutePath) };
   }
 }

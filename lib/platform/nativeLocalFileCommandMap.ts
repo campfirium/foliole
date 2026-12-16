@@ -67,6 +67,11 @@ export type NativeLocalFileCommandMap = {
     args: { path: string };
     result: NativeLocalFileReadResult;
   };
+  [NATIVE_COMMANDS.removeLocalFiles]: {
+    /** `null` clears the whole list. */
+    args: { paths: string[] | null };
+    result: null;
+  };
   [NATIVE_COMMANDS.saveLocalFile]: {
     args: {
       content: string;

@@ -22,7 +22,7 @@ import { closeDatabaseConnection, openDatabaseConnection } from './connection.js
 import { refreshExternalSearchIndexes } from './externalSearchCache.js';
 import { saveExternalSearchFolders } from './externalSearchFolders.js';
 import { indexExternalSearchForTests, searchExternalDocuments } from './externalSearchIndex.testSupport.js';
-import { listLocalFiles, readLocalFile, saveLocalFile } from './localFiles.js';
+import { listLocalFiles, readLocalFile, removeLocalFiles, saveLocalFile } from './localFiles.js';
 import { initializeDatabase } from './migrate.js';
 
 let tempRoot = '';
@@ -80,17 +80,50 @@ function indexedContents() {
     .map((row) => row.content);
 }
 
-it('removes opened local file records once the source file disappears', async () => {
+it('keeps a vanished file listed and searchable until opening it fails', async () => {
   const filePath = path.join(tempRoot, 'temporary.md');
   await fs.writeFile(filePath, '# Temporary', 'utf8');
   await readLocalFile(filePath);
+  indexExternalSearchForTests();
 
   await fs.rm(filePath);
 
-  expect(listLocalFiles()).toEqual([]);
-  expect(openDatabaseConnection().sqlite.prepare('SELECT COUNT(*) AS count FROM local_files').get())
-    .toMatchObject({ count: 0 });
+  expect(listLocalFiles()).toEqual([expect.objectContaining({ absolutePath: filePath, missingAt: null })]);
+  expect(indexedContents()).toEqual(['# Temporary']);
+
+  await expect(readLocalFile(filePath)).resolves.toMatchObject({ status: 'missing' });
+  expect(listLocalFiles()).toEqual([expect.objectContaining({ absolutePath: filePath, missingAt: expect.any(String) })]);
   expect(searchExternalDocuments('Temporary')).toEqual([]);
+
+  await fs.writeFile(filePath, '# Temporary', 'utf8');
+  await readLocalFile(filePath);
+  expect(searchExternalDocuments('Temporary')).toHaveLength(1);
+});
+
+it('does not list a file that was never opened successfully', async () => {
+  await expect(readLocalFile(path.join(tempRoot, 'absent.md'))).resolves.toMatchObject({ status: 'missing' });
+  expect(listLocalFiles()).toEqual([]);
+});
+
+it('removes chosen files from the list and from search without touching them on disk', async () => {
+  const first = path.join(tempRoot, 'first.md');
+  const second = path.join(tempRoot, 'second.md');
+  await fs.writeFile(first, 'Removalfirstmarker', 'utf8');
+  await fs.writeFile(second, 'Removalsecondmarker', 'utf8');
+  await readLocalFile(first);
+  await readLocalFile(second);
+  indexExternalSearchForTests();
+
+  removeLocalFiles([first]);
+  expect(listLocalFiles().map((file) => file.absolutePath)).toEqual([second]);
+  expect(searchExternalDocuments('removalfirstmarker')).toEqual([]);
+  expect(searchExternalDocuments('removalsecondmarker')).toHaveLength(1);
+
+  removeLocalFiles(null);
+  expect(listLocalFiles()).toEqual([]);
+  expect(searchExternalDocuments('removalsecondmarker')).toEqual([]);
+  await expect(fs.readFile(first, 'utf8')).resolves.toBe('Removalfirstmarker');
+  await expect(fs.readFile(second, 'utf8')).resolves.toBe('Removalsecondmarker');
 });
 
 it('saves through mtime and size guards so external edits become conflicts', async () => {
@@ -198,7 +231,7 @@ it.each([[true, 'new folder marker'], [false, 'old folder marker']])(
     ]);
 
     await fs.rm(filePath);
-    listLocalFiles();
+    await readLocalFile(filePath);
     expect(searchExternalDocuments(stored)).toEqual([]);
   });
 

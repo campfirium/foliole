@@ -130,7 +130,7 @@ async function backupAndMoveExternalFile(
   expect(backups!.every((entry) => isPathInsideRoot(entry.filePath, selectedLibrary))).toBe(true);
   await fs.rename(fixtures.editableMarkdownPath, fixtures.movedMarkdownPath);
   const localFilesAfterMove = await listLocalFiles(session.firstWindow);
-  expect(localFilesAfterMove!.some((entry) => entry.absolutePath === fixtures.editableMarkdownPath)).toBe(false);
+  expect(localFilesAfterMove!.some((entry) => entry.absolutePath === fixtures.editableMarkdownPath)).toBe(true);
   expect(await fs.stat(fixtures.editableMarkdownPath).catch(() => null)).toBeNull();
   expect(await hashFile(fixtures.movedMarkdownPath)).toBe(savedEditableHash);
   return { backup, backups, localFilesAfterMove };
@@ -204,7 +204,7 @@ async function verifyPersistedJourney(
     await openPdfNode(session.firstWindow, result.pdfNodeId);
     await expect(session.firstWindow.getByRole('textbox', { name: PDF_PAGE_INPUT_NAME })).toHaveValue('2');
     const localFilesAfterRelaunch = await listLocalFiles(session.firstWindow);
-    expect(localFilesAfterRelaunch!.some((entry) => entry.absolutePath === fixtures.editableMarkdownPath)).toBe(false);
+    expect(localFilesAfterRelaunch!.some((entry) => entry.absolutePath === fixtures.editableMarkdownPath)).toBe(true);
     expect(await hashFile(fixtures.importedMarkdownPath)).toBe(sourceHashes.markdown);
     expect(await hashFile(fixtures.importedPdfPath)).toBe(sourceHashes.pdf);
     expect(await hashFile(fixtures.movedMarkdownPath)).toBe(result.savedEditableHash);

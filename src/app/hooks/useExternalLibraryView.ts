@@ -26,6 +26,7 @@ import { useExternalLibraryViewHistory, type ExternalLibraryViewTarget } from '.
 import { useExternalChangedFolderReload } from './useExternalChangedFolderReload';
 import { useExternalDocumentFileOpenEvents } from './useExternalDocumentFileOpenEvents';
 import { useExternalScanEntryRefresh } from './useExternalScanEntryRefresh';
+import { useOpenedFilesRemovalRefresh } from './useOpenedFilesRemovalRefresh';
 
 export function useExternalLibraryView(onEnterExternalView: () => void = () => undefined) {
   const t = useTranslation();
@@ -36,6 +37,7 @@ export function useExternalLibraryView(onEnterExternalView: () => void = () => u
   usePreloadExternalFolderEntries(folders, entriesByFolderId, setEntriesByFolderId);
   useExternalChangedFolderReload(folders, setEntriesByFolderId);
   useExternalScanEntryRefresh(entriesByFolderId, setEntriesByFolderId);
+  useOpenedFilesRemovalRefresh(setFolders, setEntriesByFolderId, setSelection);
   const applyHistoryTarget = (target: ExternalLibraryViewTarget) =>
     applyExternalHistoryTarget(target, onEnterExternalView, setSelection, setIsExternalViewOpen);
   const history = useExternalLibraryViewHistory({ applyTarget: applyHistoryTarget, isExternalViewOpen, selection });

@@ -18,7 +18,8 @@ function toLocalOpenedFileEntry(entry: ReturnType<typeof listLocalFiles>[number]
     folder_id: OPENED_EXTERNAL_DOCUMENTS_FOLDER_ID,
     folder_path: OPENED_EXTERNAL_DOCUMENTS_FOLDER_PATH,
     imported_node_id: null,
-    is_present: entry.missingAt === null,
+    // A file that failed to open stays an ordinary row; `is_present` false would label it as an archived copy.
+    is_present: true,
     last_opened_at: entry.lastOpenedAt,
     modified_at: entry.modifiedAt ?? entry.lastOpenedAt,
     opening_text: null,

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type RefObject } from 'react';
 
 import { getNavigationTitleFontSize } from '../../features/nodes/components/navigationTypographySettings';
 import { getNodeListRowSpacing, resolveNodeTreeRowVirtualSize } from '../../features/nodes/components/nodeListRowSpacingSettings';
@@ -10,6 +10,8 @@ import { AppEmptyState, AppSpinner, VirtualListSurface, type VirtualListRenderMe
 
 import { markExternalDocumentOpened } from './externalDocumentLastOpenedAt';
 import type { ExternalLibraryDocumentItem, ExternalLibrarySelection } from './externalLibraryBrowseModel';
+import { OpenedFilesContextMenu, useRemoveOpenedFiles, type OpenedFilesContextMenuState } from './OpenedFilesContextMenu';
+import { isOpenedFilesFolderId } from './openedFilesRemovalModel';
 
 export function getExternalDocumentId(document: { absolutePath: string }) {
   return document.absolutePath;
@@ -30,6 +32,8 @@ export function ExternalDocumentListBody(props: {
   const rowSpacing = appearanceSettings?.nodeListRowSpacing ?? getNodeListRowSpacing();
   const onRowKeyDown = useExternalDocumentKeyboard(props.documents, props.onOpenExternalSelection, props.onOpenDocument);
   const scrollToIndex = useNewSelectionIndex(props.documents, props.selection);
+  const [openedMenu, setOpenedMenu] = useState<OpenedFilesContextMenuState | null>(null);
+  const removeOpened = useRemoveOpenedFiles();
 
   if (props.isLoading) {
     return <ExternalDocumentListLoadingState />;
@@ -60,12 +64,20 @@ export function ExternalDocumentListBody(props: {
           onOpenDocument: props.onOpenDocument,
           onOpenExternalSelection: props.onOpenExternalSelection,
           onRowKeyDown,
+          openedActions: isOpenedFilesFolderId(document.folderId) ? {
+            onContextMenu: (event) => {
+              event.preventDefault();
+              setOpenedMenu({ left: event.clientX, paths: [document.absolutePath], top: event.clientY });
+            },
+            onRemove: () => removeOpened([document.absolutePath])
+          } : undefined,
           rowSpacing,
           selection: props.selection
         })}
         scrollElementRef={props.scrollContainerRef}
         scrollToIndex={scrollToIndex}
       />
+      <OpenedFilesContextMenu menu={openedMenu} onClose={() => setOpenedMenu(null)} />
     </section>
   );
 }
@@ -133,9 +145,14 @@ function renderExternalDocumentRow(args: {
   onOpenDocument: ((document: ExternalLibraryDocumentItem) => void) | undefined;
   onOpenExternalSelection: (selection: ExternalLibrarySelection) => void;
   onRowKeyDown: (nodeId: string, event: ReactKeyboardEvent<HTMLButtonElement>) => void;
+  openedActions: {
+    onContextMenu: (event: ReactMouseEvent<HTMLButtonElement>) => void;
+    onRemove: () => void;
+  } | undefined;
   rowSpacing: number;
   selection: ExternalLibrarySelection;
 }) {
+  const opened = args.openedActions;
   const isActive = args.selection.kind === 'document' && args.selection.absolutePath === args.document.absolutePath;
   return (
     <NodeTreeRow
@@ -153,11 +170,25 @@ function renderExternalDocumentRow(args: {
       secondaryLabel={args.document.isPresent === false ? args.archivedLabel : undefined}
       showIcon={false}
       showLeafChevronPlaceholder={false}
-      onKeyDown={args.onRowKeyDown}
+      {...(opened ? { onContextMenu: (_nodeId: string, event: ReactMouseEvent<HTMLButtonElement>) => opened.onContextMenu(event) } : {})}
+      onKeyDown={(nodeId, event) => {
+        if (opened && isRemoveKey(event)) {
+          event.preventDefault();
+          opened.onRemove();
+          return;
+        }
+        args.onRowKeyDown(nodeId, event);
+      }}
       onSelect={() => openExternalDocumentSelection(args.document.absolutePath, [args.document], args.onOpenExternalSelection, args.onOpenDocument)}
       onToggleCollapse={() => undefined}
     />
   );
+}
+
+function isRemoveKey(event: ReactKeyboardEvent<HTMLButtonElement>) {
+  if (event.repeat || event.altKey || event.ctrlKey || event.shiftKey) return false;
+  // The key labelled Delete on a Mac keyboard reports Backspace.
+  return event.key === 'Delete' || event.key === 'Backspace';
 }
 
 function ExternalDocumentListLoadingState() {

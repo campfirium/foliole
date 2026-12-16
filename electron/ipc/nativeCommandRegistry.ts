@@ -81,6 +81,7 @@ export const NATIVE_COMMAND_REGISTRY = [
   { command: NATIVE_COMMANDS.listLocalFiles, route: 'storage', capability: 'read' },
   { command: NATIVE_COMMANDS.readLocalFile, route: 'storage', capability: 'read' },
   { command: NATIVE_COMMANDS.saveLocalFile, route: 'storage', capability: 'filesystemWrite' },
+  { command: NATIVE_COMMANDS.removeLocalFiles, route: 'storage', capability: 'settingsMutation' },
   { command: NATIVE_COMMANDS.importExternalSearchDocument, route: 'import', capability: 'importMutation' },
   { command: NATIVE_COMMANDS.loadNodeSourceDetails, route: 'storage', capability: 'read' },
   { command: NATIVE_COMMANDS.loadNodeSourceUpdatePreview, route: 'storage', capability: 'read' },

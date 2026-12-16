@@ -8,7 +8,7 @@ import type {
   ExternalLibraryBrowseEntry,
   ExternalLibraryFolder
 } from '../../shared/platform/externalLibraryBrowseRepository';
-import { AppButton, AppEmptyState, AppErrorState, AppLoadingState } from '../../shared/ui';
+import { AppButton, AppEmptyState, AppLoadingState } from '../../shared/ui';
 
 import { useOpenImportedExternalDocument } from './externalDocumentImportState';
 import { markExternalDocumentOpened } from './externalDocumentLastOpenedAt';
@@ -20,6 +20,8 @@ import {
 } from './externalLibraryDocumentSurfaceSupport';
 import { ExternalLibraryPreviewSurface } from './ExternalLibraryPreviewSurface';
 import type { ExternalDocumentPreviewLoadState } from './externalSearchPreviewState';
+import { useRemoveOpenedFiles } from './OpenedFilesContextMenu';
+import { isOpenedFilesFolderId } from './openedFilesRemovalModel';
 import { useOpenedLocalFileEditing, type OpenedLocalFileSaveStatus } from './useOpenedLocalFileEditing';
 
 interface ExternalLibraryDocumentSurfaceProps {
@@ -71,18 +73,34 @@ function ExternalDocumentLoadingSurface() {
   );
 }
 
-function ExternalDocumentErrorSurface(args: { error: string; onRetry: () => void }) {
+function ExternalDocumentErrorSurface(args: {
+  onRetry: () => void;
+  selection: Extract<ExternalLibrarySelection, { kind: 'document' }>;
+}) {
   const t = useTranslation();
+  const remove = useRemoveOpenedFiles();
+  const isOpened = isOpenedFilesFolderId(args.selection.folderId);
+  const { absolutePath } = args.selection;
   return (
     <section aria-label={t('desktop.externalLibrary.documentArea')} className="workspace-region-main-document flex min-h-0 flex-1 items-center justify-center px-6">
-      <AppErrorState
+      <AppEmptyState
         action={
-          <AppButton onClick={args.onRetry} size="sm">
-            {t('desktop.externalLibrary.retry')}
-          </AppButton>
+          <div className="flex flex-col items-center gap-4">
+            <p className="max-w-full break-all text-xs text-foreground/55">{absolutePath}</p>
+            <div className="flex gap-2">
+              <AppButton onClick={args.onRetry} size="sm">
+                {t('desktop.externalLibrary.retry')}
+              </AppButton>
+              {isOpened ? (
+                <AppButton onClick={() => remove([absolutePath])} size="sm">
+                  {t('desktop.externalLibrary.menu.removeFromList')}
+                </AppButton>
+              ) : null}
+            </div>
+          </div>
         }
-        description={args.error}
-        title={t('desktop.externalLibrary.previewUnavailable')}
+        description={t('desktop.externalLibrary.fileUnavailable.description')}
+        title={t('desktop.externalLibrary.fileUnavailable.title')}
       />
     </section>
   );
@@ -173,7 +191,7 @@ export function ExternalLibraryDocumentSurface(props: ExternalLibraryDocumentSur
   }
 
   if (error) {
-    return <ExternalDocumentErrorSurface error={error} onRetry={retry} />;
+    return <ExternalDocumentErrorSurface onRetry={retry} selection={props.selection} />;
   }
 
   if (!preview) {

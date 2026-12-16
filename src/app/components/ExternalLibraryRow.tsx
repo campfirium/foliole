@@ -1,4 +1,5 @@
 import { FileClock, HardDrive, LoaderCircle } from 'lucide-react';
+import type { MouseEvent as ReactMouseEvent } from 'react';
 
 import { getNodeListRowSpacing } from '../../features/nodes/components/nodeListRowSpacingSettings';
 import { NodeTreeRow } from '../../features/nodes/components/NodeTreeRow';
@@ -32,6 +33,7 @@ export function ExternalLibraryRow(props: {
   rows: ExternalTreeRowRecord[];
   rowSpacing: ReturnType<typeof getNodeListRowSpacing>;
   setContextMenu: (menu: ExternalFolderContextMenuState) => void;
+  onOpenedContextMenu: ((event: ReactMouseEvent<HTMLButtonElement>) => void) | undefined;
 }) {
   const t = useTranslation();
   const scans = useRuntimeExternalFolderScans();
@@ -58,7 +60,9 @@ export function ExternalLibraryRow(props: {
         ? renderScanMarker(t('desktop.externalLibrary.scanProgress', { count: scan.completed }))
         : renderExternalTrailingLabelContent(props.row, t('desktop.externalLibrary.folderIcon'))}
       {...(props.row.labelTooltipText !== undefined ? { labelTooltipText: props.row.labelTooltipText } : {})}
-      {...(props.folderId ? {
+      {...(props.onOpenedContextMenu ? {
+        onContextMenu: (_nodeId: string, event: ReactMouseEvent<HTMLButtonElement>) => props.onOpenedContextMenu?.(event)
+      } : props.folderId ? {
         onContextMenu: (_nodeId, event) => openExternalFolderContextMenu(event, props.folderId ?? '', props.setContextMenu)
       } : props.isSample ? {
         onContextMenu: (_nodeId, event) => openExternalSetupContextMenu(event, props.setContextMenu)

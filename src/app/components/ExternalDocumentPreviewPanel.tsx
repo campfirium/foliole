@@ -7,7 +7,7 @@ import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import type { ExternalDocumentImportResult } from '../../shared/platform/externalDocumentImportRepository';
 import type { ExternalDocumentPreview } from '../../shared/platform/externalDocumentPreviewRepository';
 import type { ExternalLinkOpenRequest } from '../../shared/platform/externalLinkOpenRequest';
-import { AppButton, AppErrorState, AppIconButton, AppLoadingState, appFloatingSurfaceClassName } from '../../shared/ui';
+import { AppButton, AppEmptyState, AppIconButton, AppLoadingState, appFloatingSurfaceClassName } from '../../shared/ui';
 import { useDismissibleSurface } from '../../shared/ui/useDismissibleSurface';
 
 import { useOpenImportedExternalDocument } from './externalDocumentImportState';
@@ -191,14 +191,14 @@ function PreviewBody(args: {
   if (args.error) {
     return (
       <div className="flex h-full items-center justify-center px-6">
-        <AppErrorState
+        <AppEmptyState
           action={
             <AppButton onClick={args.onRetry} size="sm">
               {t('desktop.externalLibrary.retry')}
             </AppButton>
           }
-          description={args.error}
-          title={t('desktop.externalLibrary.previewUnavailable')}
+          description={t('desktop.externalLibrary.fileUnavailable.description')}
+          title={t('desktop.externalLibrary.fileUnavailable.title')}
         />
       </div>
     );

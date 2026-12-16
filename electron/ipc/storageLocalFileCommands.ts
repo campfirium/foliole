@@ -1,9 +1,9 @@
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
-import { listLocalFiles, readLocalFile, saveLocalFile } from '../database/localFiles.js';
+import { listLocalFiles, readLocalFile, removeLocalFiles, saveLocalFile } from '../database/localFiles.js';
 import { selectLocalFileToOpen } from '../externalDocumentFileOpen.js';
 
 import { asNullableFiniteNumber } from './commandParserPrimitives.js';
-import { asBoolean, asNullableString, asString } from './commandParsers.js';
+import { asBoolean, asNullableString, asString, asStringArray } from './commandParsers.js';
 
 export async function handleLocalFileStorageCommand(command: string, args: Record<string, unknown>) {
   if (command === NATIVE_COMMANDS.selectLocalFileToOpen) {
@@ -14,6 +14,10 @@ export async function handleLocalFileStorageCommand(command: string, args: Recor
   }
   if (command === NATIVE_COMMANDS.readLocalFile) {
     return readLocalFile(asString(args.path, 'path'));
+  }
+  if (command === NATIVE_COMMANDS.removeLocalFiles) {
+    removeLocalFiles(args.paths === null ? null : asStringArray(args.paths, 'paths'));
+    return null;
   }
   if (command === NATIVE_COMMANDS.saveLocalFile) {
     return saveLocalFile({

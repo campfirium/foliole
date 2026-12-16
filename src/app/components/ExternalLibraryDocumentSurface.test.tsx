@@ -106,7 +106,7 @@ it('shows a loading state while an external library document is loading', () => 
   expect(screen.queryByText('Preparing document')).toBeNull();
 });
 
-it('shows an alert and retries when an external library document fails to load', async () => {
+it('explains that the file cannot be found and retries, without offering removal outside Opened', async () => {
   const retry = vi.fn();
 
   renderWithLocalization(
@@ -131,7 +131,10 @@ it('shows an alert and retries when an external library document fails to load',
     />
   );
 
-  expect(await screen.findByRole('alert')).toHaveTextContent('External document missing.');
+  expect(await screen.findByRole('status')).toHaveTextContent('File not found');
+  expect(screen.getByText('/library/test 6/one.md')).toBeInTheDocument();
+  expect(screen.queryByText('External document missing.')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Remove from list' })).toBeNull();
 
   fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
 

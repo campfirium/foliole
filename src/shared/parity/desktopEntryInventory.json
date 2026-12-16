@@ -155,6 +155,8 @@
   {"id": "menu:desktop.externalLibrary.menu.addFolder", "mobile": "desktopOnly", "reason": "2026-11-25 用户决定手机端不做：连接与管理外部参考目录"},
   {"id": "menu:desktop.externalLibrary.menu.changeFolder", "mobile": "desktopOnly", "reason": "2026-11-25 用户决定手机端不做：连接与管理外部参考目录"},
   {"id": "menu:desktop.externalLibrary.menu.connectFolder", "mobile": "desktopOnly", "reason": "2026-11-25 用户决定手机端不做：连接与管理外部参考目录"},
+  {"id": "menu:desktop.externalLibrary.menu.clearList", "mobile": "desktopOnly", "reason": "Opened 列表只记录桌面从磁盘打开的文件，手机端没有这个列表"},
+  {"id": "menu:desktop.externalLibrary.menu.removeFromList", "mobile": "desktopOnly", "reason": "Opened 列表只记录桌面从磁盘打开的文件，手机端没有这个列表"},
   {"id": "menu:desktop.externalLibrary.menu.removeFolder", "mobile": "desktopOnly", "reason": "2026-11-25 用户决定手机端不做：连接与管理外部参考目录"},
   {"id": "menu:desktop.externalLibrary.menu.rescan", "mobile": "desktopOnly", "reason": "2026-11-25 用户决定手机端不做：连接与管理外部参考目录"},
   {"id": "menu:desktop.externalLibrary.menu.stopScan", "mobile": "desktopOnly", "reason": "2026-11-25 用户决定手机端不做：连接与管理外部参考目录"},

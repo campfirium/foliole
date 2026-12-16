@@ -124,7 +124,7 @@ it('shows a loading state while the floating external preview is loading', () =>
   expect(screen.queryByText('Preparing document')).toBeNull();
 });
 
-it('shows an alert and retries when the floating external preview fails', async () => {
+it('explains that the file cannot be found and retries when the floating external preview fails', async () => {
   loadRuntimeExternalSearchPreview
     .mockRejectedValueOnce(new Error('External disk unavailable.'))
     .mockResolvedValueOnce({
@@ -149,7 +149,8 @@ it('shows an alert and retries when the floating external preview fails', async 
     />
   );
 
-  expect(await screen.findByRole('alert')).toHaveTextContent('External disk unavailable.');
+  expect(await screen.findByText('File not found')).toBeInTheDocument();
+  expect(screen.queryByText('External disk unavailable.')).toBeNull();
 
   fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
 

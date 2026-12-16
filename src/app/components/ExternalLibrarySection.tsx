@@ -33,6 +33,7 @@ import {
   type ExternalTreeRowRecord
 } from './ExternalLibrarySectionModel';
 import { ExternalLibrarySetupRow } from './ExternalLibrarySetupRow';
+import { OpenedFilesContextMenu, openedRowContextMenu, type OpenedFilesContextMenuState } from './OpenedFilesContextMenu';
 
 const EXTERNAL_HEADING_ID = 'external-library-heading';
 
@@ -137,6 +138,7 @@ function VisibleExternalLibrarySection(props: ExternalLibrarySectionProps) {
   const orderedFolders = useMemo(() => sortExternalLibraryFolders(props.folders, folderOrder), [folderOrder, props.folders]);
   const [collapsedIds, setCollapsedIds] = useExternalCollapsedIds(orderedFolders);
   const [contextMenu, setContextMenu] = useState<ExternalFolderContextMenuState | null>(null);
+  const [openedMenu, setOpenedMenu] = useState<OpenedFilesContextMenuState | null>(null);
   const [isSetupDialogOpen, setIsSetupDialogOpen] = useState(false);
   const rows = useExternalTreeRows({ ...props, folders: orderedFolders }, collapsedIds, Boolean(stack));
   const [sectionCollapsed, setSectionCollapsed] = useExternalSectionCollapse(Boolean(stack), rows, collapsedIds, setCollapsedIds);
@@ -162,6 +164,7 @@ function VisibleExternalLibrarySection(props: ExternalLibrarySectionProps) {
                 rows={rows}
                 rowSpacing={rowSpacing}
                 setContextMenu={setContextMenu}
+                onOpenedContextMenu={openedRowContextMenu(row, props.entriesByFolderId, setOpenedMenu)}
               />
             )),
             ...renderExternalSetupRows(Boolean(stack), props, t, setContextMenu, () => setIsSetupDialogOpen(true))
@@ -173,6 +176,7 @@ function VisibleExternalLibrarySection(props: ExternalLibrarySectionProps) {
         onClose={() => setContextMenu(null)}
         {...definedExternalFolderMenuActions(props)}
       />
+      <OpenedFilesContextMenu menu={openedMenu} onClose={() => setOpenedMenu(null)} />
       <ExternalFolderSetupDialog
         open={isSetupDialogOpen}
         onClose={() => setIsSetupDialogOpen(false)}
