@@ -11,4 +11,5 @@ export const NATIVE_ATTACHMENT_FILE_COMMAND_REGISTRY = [
   { command: NATIVE_COMMANDS.listUsedAttachments, route: 'storage', capability: 'read' },
   { command: NATIVE_COMMANDS.applyAttachmentPdfCompression, route: 'storage', capability: 'dataMutation' },
   { command: NATIVE_COMMANDS.applyAttachmentImageCompression, route: 'storage', capability: 'dataMutation' },
+  { command: NATIVE_COMMANDS.openAttachmentFile, route: 'storage', capability: 'read' },
 ] as const;

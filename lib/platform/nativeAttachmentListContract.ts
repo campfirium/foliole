@@ -18,6 +18,10 @@ export type NativeApplyAttachmentCompressionResult =
   | { status: 'changed' | 'editing' | 'invalid' | 'missing_file' };
 
 export type NativeAttachmentListCommandMap = {
+  [NATIVE_COMMANDS.openAttachmentFile]: {
+    args: { storage_key: string; in_trash: boolean };
+    result: { status: 'opened' | 'failed' | 'invalid' | 'missing_file' };
+  };
   [NATIVE_COMMANDS.applyAttachmentPdfCompression]: {
     args: { storage_key: string; bytes: Uint8Array; original_folder: 'en' | 'zh' };
     result: NativeApplyAttachmentCompressionResult;

@@ -15,13 +15,20 @@ export interface AttachmentMaintenanceStatus extends AttachmentMaintenanceSettin
   lastObservationDay: string | null;
   observationComplete?: boolean;
   trash: AttachmentFileEntry[];
+  /** Only on the unreferenced action: files no topic uses now, with the days of use counted since. */
+  unreferenced?: UnreferencedAttachment[];
+}
+
+export interface UnreferencedAttachment extends AttachmentFileEntry {
+  observedDays: number;
 }
 
 export type AttachmentMaintenanceRequest =
   | AttachmentObservationRequest
   | { action: 'status' | 'clean' | 'empty-trash' }
   | { action: 'configure'; settings: AttachmentMaintenanceSettings }
-  | { action: 'restore'; storageKeys: string[] };
+  | { action: 'unreferenced' }
+  | { action: 'restore' | 'trash-files' | 'remove-trash-files'; storageKeys: string[] };
 
 export type AttachmentObservationRequest = { action: 'observe' };
 export type AttachmentStatusRequest = Exclude<AttachmentMaintenanceRequest, AttachmentObservationRequest>;
@@ -37,8 +44,8 @@ export interface AttachmentObservationState extends AttachmentMaintenanceSetting
 export function parseAttachmentMaintenanceRequest(value: unknown): AttachmentMaintenanceRequest {
   if (!value || typeof value !== 'object') throw new Error('attachment_maintenance_request_invalid');
   const request = value as AttachmentMaintenanceRequest;
-  if (['status', 'observe', 'clean', 'empty-trash'].includes(request.action)) return request;
-  if (request.action === 'restore' && Array.isArray(request.storageKeys)
+  if (['status', 'observe', 'clean', 'empty-trash', 'unreferenced'].includes(request.action)) return request;
+  if (['restore', 'trash-files', 'remove-trash-files'].includes(request.action) && 'storageKeys' in request && Array.isArray(request.storageKeys)
       && request.storageKeys.every((key) => typeof key === 'string')) return request;
   if (request.action === 'configure' && request.settings && typeof request.settings.automatic === 'boolean'
       && Number.isSafeInteger(request.settings.observationThreshold) && request.settings.observationThreshold > 0) return request;

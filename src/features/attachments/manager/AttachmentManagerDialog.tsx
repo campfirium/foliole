@@ -14,9 +14,10 @@ import {
   type AttachmentManagerTab, type AttachmentSort, type AttachmentSortKey
 } from './attachmentManagerView';
 import { BatchCompressConfirm, BatchCompressDone } from './BatchCompressDialogs';
+import { UnreferencedPane, useUnreferencedFiles } from './UnreferencedPane';
 import { useBatchCompress } from './useBatchCompress';
 
-const TABS: AttachmentManagerTab[] = ['all', 'pdf', 'image'];
+const TABS: AttachmentManagerTab[] = ['all', 'pdf', 'image', 'unreferenced'];
 const ROW = 'grid grid-cols-[28px_minmax(0,1.3fr)_minmax(0,1fr)_80px] items-center gap-3 px-4';
 
 type Load = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; files: NativeUsedAttachment[] };
@@ -96,7 +97,7 @@ function useManagerSelection(files: NativeUsedAttachment[]) {
 
 type ManagerSelection = ReturnType<typeof useManagerSelection>;
 
-function TabBar(props: { files: NativeUsedAttachment[]; view: ManagerSelection }) {
+function TabBar(props: { files: NativeUsedAttachment[]; unreferencedBytes: number | null; view: ManagerSelection }) {
   const t = useTranslation();
   return (
     <div className="flex flex-none gap-5 border-b border-foreground/[0.06] px-4" role="tablist">
@@ -104,7 +105,11 @@ function TabBar(props: { files: NativeUsedAttachment[]; view: ManagerSelection }
         <button aria-selected={props.view.tab === id} className="border-b-2 border-transparent py-2 text-ui-sm text-foreground/60 aria-selected:border-foreground aria-selected:font-medium aria-selected:text-foreground"
           key={id} onClick={() => props.view.setTab(id)} role="tab" type="button">
           {t(`settings.attachments.manager.tab.${id}`)}
-          <span className="ml-1.5 text-ui-xs font-normal text-foreground/40">{formatAttachmentSize(tabBytes(props.files, id))}</span>
+          {id === 'unreferenced' && props.unreferencedBytes === null ? null : (
+            <span className="ml-1.5 text-ui-xs font-normal text-foreground/40">
+              {formatAttachmentSize(id === 'unreferenced' ? props.unreferencedBytes ?? 0 : tabBytes(props.files, id))}
+            </span>
+          )}
         </button>
       ))}
     </div>
@@ -206,6 +211,9 @@ export function AttachmentManagerDialog(props: { onClose: () => void; onOpenNode
   const view = useManagerSelection(files);
   const compress = useManagerCompress(view, reload);
   const { batch } = compress;
+  const unreferenced = useUnreferencedFiles();
+  const unreferencedBytes = unreferenced.load.status === 'ready'
+    ? unreferenced.load.files.reduce((sum, file) => sum + file.sizeBytes, 0) : null;
   return (
     <AppDialog onOpenChange={(open) => { if (!open) props.onClose(); }} open>
       <AppDialogPortal>
@@ -213,14 +221,26 @@ export function AttachmentManagerDialog(props: { onClose: () => void; onOpenNode
         <AppDialogContent aria-describedby={undefined} className="h-[min(760px,calc(100vh-48px))] w-[min(960px,calc(100vw-48px))]" layout="task">
           <AppDialogTitle>{t('settings.attachments.manager.title')}</AppDialogTitle>
           <AppDialogBody className="flex min-h-0 flex-1 flex-col overflow-hidden !p-0">
-            <TabBar files={files} view={view} />
-            <div className="flex-none px-4 py-2.5">
-              <AppInput aria-label={t('settings.attachments.manager.search')} className="w-72" onChange={(event) => view.setQuery(event.target.value)}
-                placeholder={t('settings.attachments.manager.search')} type="search" value={view.query} />
-            </div>
-            <ListHeader view={view} />
-            <div className="min-h-0 flex-1 overflow-y-auto" role="list"><Rows load={load} onOpenNode={props.onOpenNode} view={view} /></div>
-            <Footer batch={batch} onCompress={compress.open} view={view} />
+            <TabBar files={files} unreferencedBytes={unreferencedBytes} view={view} />
+            {view.tab === 'unreferenced' ? (
+              unreferenced.load.status === 'ready'
+                ? <UnreferencedPane files={unreferenced.load.files} onTrash={unreferenced.trash} threshold={unreferenced.load.threshold} />
+                : (
+                  <p className="p-10 text-center text-ui-sm text-foreground/45">
+                    {t(unreferenced.load.status === 'loading' ? 'settings.attachments.manager.loading' : 'settings.attachments.manager.loadFailed')}
+                  </p>
+                )
+            ) : (
+              <>
+                <div className="flex-none px-4 py-2.5">
+                  <AppInput aria-label={t('settings.attachments.manager.search')} className="w-72" onChange={(event) => view.setQuery(event.target.value)}
+                    placeholder={t('settings.attachments.manager.search')} type="search" value={view.query} />
+                </div>
+                <ListHeader view={view} />
+                <div className="min-h-0 flex-1 overflow-y-auto" role="list"><Rows load={load} onOpenNode={props.onOpenNode} view={view} /></div>
+                <Footer batch={batch} onCompress={compress.open} view={view} />
+              </>
+            )}
           </AppDialogBody>
         </AppDialogContent>
       </AppDialogPortal>

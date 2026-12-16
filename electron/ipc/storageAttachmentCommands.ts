@@ -7,6 +7,7 @@ import { applyAttachmentImageCompression } from '../attachments/attachmentBatchI
 import { applyAttachmentPdfCompression } from '../attachments/attachmentBatchPdfCompress.js';
 import { copyAttachmentImageToClipboard, exportAttachmentImage } from '../attachments/attachmentImageActions.js';
 import { runDesktopAttachmentMaintenance } from '../attachments/attachmentMaintenanceService.js';
+import { openAttachmentFile } from '../attachments/attachmentOpenFile.js';
 import {
   applyNodePdfCompression,
   loadNodePdfCompressionSource,
@@ -103,6 +104,10 @@ function handlePdfCompressionCommand(
 
   if (command === NATIVE_COMMANDS.listUsedAttachments) {
     return listUsedAttachments();
+  }
+
+  if (command === NATIVE_COMMANDS.openAttachmentFile) {
+    return openAttachmentFile(asString(args.storage_key, 'storage_key'), args.in_trash === true);
   }
 
   if (command === NATIVE_COMMANDS.applyAttachmentImageCompression) {

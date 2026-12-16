@@ -124,3 +124,38 @@ it('keeps incomplete incremental scans from advancing observations or starting a
   expect(f.values.files).toEqual(['a.png']);
   expect(f.values.trash).toEqual([]);
 });
+
+it('lists unreferenced files from fresh references and moves only chosen files past the threshold', async () => {
+  const f = fixture();
+  f.values.files = ['a.png', 'b.pdf', 'c.jpg', 'used.png'];
+  f.values.references = ['used.png'];
+  await maintainAttachments(f.port, { action: 'configure', settings: { automatic: false, observationThreshold: 2 } }, 'day-1');
+  await maintainAttachments(f.port, { action: 'observe' }, 'day-1');
+  await maintainAttachments(f.port, { action: 'observe' }, 'day-2');
+  f.values.references = ['used.png', 'c.jpg'];
+  await maintainAttachments(f.port, { action: 'observe' }, 'day-2');
+  f.values.references = ['used.png'];
+
+  const listed = await maintainAttachments(f.port, { action: 'unreferenced' }, 'day-2');
+  expect('unreferenced' in listed && listed.unreferenced?.map((file) => [file.storageKey, file.observedDays]))
+    .toEqual([['a.png', 2], ['b.pdf', 2], ['c.jpg', 0]]);
+
+  f.values.references = ['used.png', 'b.pdf'];
+  await maintainAttachments(f.port, { action: 'trash-files', storageKeys: ['a.png', 'b.pdf', 'c.jpg', 'used.png'] }, 'day-2');
+  expect(f.values.trash).toEqual(['a.png']);
+  expect(f.values.files).toEqual(['b.pdf', 'c.jpg', 'used.png']);
+
+  f.values.scanRevision = 'r0';
+  await expect(maintainAttachments(f.port, { action: 'trash-files', storageKeys: ['b.pdf'] }, 'day-2')).resolves.toBeTruthy();
+  f.values.references = ['used.png'];
+  await expect(maintainAttachments(f.port, { action: 'trash-files', storageKeys: ['b.pdf'] }, 'day-2')).rejects.toThrow('changed');
+  expect(f.values.trash).toEqual(['a.png']);
+});
+
+it('deletes only the chosen files from the trash', async () => {
+  const f = fixture();
+  f.values.files = [];
+  f.values.trash = ['a.png', 'b.pdf'];
+  await maintainAttachments(f.port, { action: 'remove-trash-files', storageKeys: ['b.pdf', 'missing.jpg'] }, 'day-1');
+  expect(f.values.trash).toEqual(['a.png']);
+});

@@ -9,5 +9,6 @@ export const NATIVE_ATTACHMENT_FILE_COMMANDS = {
   revealPdfOriginalCopy: 'reveal_pdf_original_copy',
   listUsedAttachments: 'list_used_attachments',
   applyAttachmentPdfCompression: 'apply_attachment_pdf_compression',
-  applyAttachmentImageCompression: 'apply_attachment_image_compression'
+  applyAttachmentImageCompression: 'apply_attachment_image_compression',
+  openAttachmentFile: 'open_attachment_file'
 } as const;

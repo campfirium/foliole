@@ -1,6 +1,7 @@
 import type { NativeUsedAttachment } from '../../../../lib/platform/nativeAttachmentListContract';
 
-export type AttachmentManagerTab = 'all' | 'pdf' | 'image';
+/** The in-use tabs list files topics show; unreferenced lists files no topic uses. */
+export type AttachmentManagerTab = 'all' | 'pdf' | 'image' | 'unreferenced';
 export type AttachmentSortKey = 'name' | 'path' | 'size';
 export interface AttachmentSort { key: AttachmentSortKey; ascending: boolean }
 
@@ -12,6 +13,7 @@ export function attachmentPath(file: NativeUsedAttachment) {
 
 export function inAttachmentTab(file: NativeUsedAttachment, tab: AttachmentManagerTab) {
   return tab === 'all' || file.kind === tab;
+
 }
 
 export function tabBytes(files: readonly NativeUsedAttachment[], tab: AttachmentManagerTab) {

@@ -46,6 +46,17 @@ export async function maintainAttachments(
   if (request.action === 'empty-trash') {
     for (const file of await port.inventory(true)) { signal?.throwIfAborted(); await port.removeTrash(file.storageKey); }
   }
+  if (request.action === 'remove-trash-files') {
+    const trashed = new Set((await port.inventory(true)).map((file) => file.storageKey));
+    for (const key of request.storageKeys.filter((entry) => trashed.has(entry))) { signal?.throwIfAborted(); await port.removeTrash(key); }
+  }
+  if (request.action === 'unreferenced') {
+    const found = await unreferencedFiles(port, state, signal);
+    return { ...await status(port, state), ...(found ? { unreferenced: found.files } : {}) };
+  }
+  if (request.action === 'trash-files') {
+    await trashChosenFiles(port, state, request.storageKeys, signal);
+  }
   if (request.action === 'observe') {
     return { observationComplete: await observeAndClean(port, state, 'observe', day, signal) };
   }
@@ -103,6 +114,36 @@ async function observeAndClean(port: AttachmentMaintenancePort, state: Attachmen
     }
   }
   return true;
+}
+
+/** Reads references fresh: a file that just lost its last topic has no observed days yet but is still unreferenced. */
+async function unreferencedFiles(port: AttachmentMaintenancePort, state: AttachmentObservationState, signal?: AbortSignal) {
+  signal?.throwIfAborted();
+  const snapshot = await port.references();
+  if (snapshot === null) return null;
+  const references = new Set(snapshot.storageKeys);
+  const files = (await port.inventory(false)).filter((file) => !references.has(file.storageKey))
+    .map((file) => ({ ...file, observedDays: state.counts[file.storageKey] ?? 0 }));
+  return { files, revision: snapshot.revision };
+}
+
+/**
+ * Moves only chosen files that are still unreferenced and past the observation threshold; each move rechecks that
+ * the library has not changed since the references were read.
+ */
+async function trashChosenFiles(port: AttachmentMaintenancePort, state: AttachmentObservationState, keys: string[], signal?: AbortSignal) {
+  const found = await unreferencedFiles(port, state, signal);
+  if (!found) return;
+  const chosen = new Set(keys);
+  for (const file of found.files.filter((entry) => chosen.has(entry.storageKey) && entry.observedDays >= state.observationThreshold)) {
+    signal?.throwIfAborted();
+    await port.withStableRevision(found.revision, async () => {
+      if (await port.generation() !== state.databaseGeneration) throw new Error('attachment_scan_database_replaced');
+      await port.move(file.storageKey, true);
+    });
+    delete state.counts[file.storageKey];
+    await port.writeState(state);
+  }
 }
 
 async function status(port: AttachmentMaintenancePort, state: AttachmentObservationState): Promise<AttachmentMaintenanceStatus> {
