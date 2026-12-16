@@ -114,7 +114,7 @@ it('shows what happens to each kind of selected file and only the kinds selected
   expect(within(dialog).getByRole('heading', { name: 'PDFs (1)' })).toBeInTheDocument();
   expect(within(dialog).getByRole('radio', { name: /Text layer only/ })).toBeInTheDocument();
   expect(within(dialog).getByRole('heading', { name: 'Images (1)' })).toBeInTheDocument();
-  expect(within(dialog).getByText(/at the same size/)).toBeInTheDocument();
+  expect(within(dialog).getByText(/become JPEG/)).toBeInTheDocument();
   fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
 
   fireEvent.click(screen.getByRole('tab', { name: /^Images/ }));
