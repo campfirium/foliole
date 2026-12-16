@@ -9,6 +9,7 @@ vi.mock('../../companionWorkspaceRuntimeRepository', () => ({
   isNativeCompanionNetworkRuntime: () => true, normalizeEndpointUrl: (value: string) => value
 }));
 vi.mock('../sync/syncGroupStore', () => ({ loadCompanionSyncGroup: runtime.group }));
+vi.mock('../sync/syncGroupMemberStateStore', () => ({ loadCompanionPendingRestoreSource: async () => null }));
 
 import { closeCompanionDesktopSession, companionDesktopRoundSession, companionDesktopSessionTarget, ensureCompanionDesktopSession,
   expireCompanionDesktopRound, invalidateCompanionDesktopSession, subscribeCompanionDesktopChanges, waitForCompanionDesktopChanges } from './companionDesktopSession';

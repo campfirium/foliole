@@ -1,6 +1,12 @@
-import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
+import { NATIVE_COMMANDS } from '../../../../lib/platform/nativeCommands';
 
-import { getRuntimeInvoke } from './runtimeInvoke';
+import { getRuntimeInvoke } from '../runtimeInvoke';
+
+declare global {
+  interface Window {
+    __folioleFlushLocalFileBeforeClose?: () => Promise<boolean>;
+  }
+}
 
 type OpenedFilesRemovedListener = (paths: readonly string[] | null) => void;
 

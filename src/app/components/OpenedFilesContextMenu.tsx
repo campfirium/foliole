@@ -1,7 +1,7 @@
 import type { MouseEvent as ReactMouseEvent } from 'react';
 
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
-import { removeOpenedFiles } from '../../shared/platform/openedFilesRemoval';
+import { removeOpenedFiles } from '../../shared/platform/external/openedFilesRemoval';
 import { AppSelectionDropdownMenu, AppSelectionDropdownMenuItem } from '../../shared/ui';
 import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
 

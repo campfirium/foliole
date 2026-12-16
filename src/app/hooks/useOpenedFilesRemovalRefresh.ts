@@ -6,7 +6,7 @@ import {
   type ExternalLibraryBrowseEntry,
   type ExternalLibraryFolder
 } from '../../shared/platform/externalLibraryBrowseRepository';
-import { subscribeOpenedFilesRemoved } from '../../shared/platform/openedFilesRemoval';
+import { subscribeOpenedFilesRemoved } from '../../shared/platform/external/openedFilesRemoval';
 import type { ExternalLibrarySelection } from '../components/externalLibraryBrowseModel';
 import { isOpenedFilesFolderId, OPENED_FILES_FOLDER_ID } from '../components/openedFilesRemovalModel';
 

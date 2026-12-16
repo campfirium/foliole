@@ -25,6 +25,7 @@ vi.mock('../sync/syncGroupStore', () => ({ loadCompanionSyncGroup: runtime.loadG
 vi.mock('../sync/syncGroupMemberStateStore', () => ({
   applyCompanionSyncGroupMemberState: runtime.apply,
   isCompanionSyncGroupDeviceBlocked: async () => false,
+  loadCompanionPendingRestoreSource: async () => null,
   loadCompanionSyncGroupMemberState: async () => ({ sender_device_identity_key: 'device-local' })
 }));
 vi.mock('../sync/framed/companionRequestSyncPeerState.js', () => ({ rememberCompanionRequestSyncPeerState: vi.fn() }));
