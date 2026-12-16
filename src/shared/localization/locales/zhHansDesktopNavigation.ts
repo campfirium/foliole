@@ -105,7 +105,7 @@ export const ZH_HANS_DESKTOP_NAVIGATION_TRANSLATIONS: Partial<Record<Translation
   'desktop.splitTopic.preview': '预览',
   'desktop.splitTopic.splitting': '正在拆分...',
   'desktop.splitTopic.title': '拆分主题',
-  'desktop.splitTopic.unavailable.item': '当前是复习项。请打开要拆分的主题。',
+  'desktop.splitTopic.unavailable.item': '仅适用于主题。',
   'desktop.splitTopic.unavailable.linked': '请打开源主题进行拆分。',
   'desktop.splitTopic.unavailable.noTopic': '请打开要拆分的主题。',
   'desktop.splitTopic.unavailable.readOnly': '当前主题为只读。',

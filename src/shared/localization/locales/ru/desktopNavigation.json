@@ -219,7 +219,7 @@
   "desktop.rightPanel.highlights.list": "Основные моменты документа",
   "desktop.workspace.leaveFlowHere": "Выйти из Flow",
   "desktop.rightPanel.flow.libraryScope": "Библиотека",
-  "desktop.splitTopic.unavailable.item": "Откройте тему, чтобы разделить её. Это карточка повторения.",
+  "desktop.splitTopic.unavailable.item": "Доступно только для тем.",
   "desktop.splitTopic.unavailable.linked": "Откройте исходную тему, чтобы разделить её.",
   "desktop.splitTopic.unavailable.noTopic": "Откройте тему, чтобы разделить её.",
   "desktop.splitTopic.unavailable.readOnly": "Эта тема сейчас доступна только для чтения.",

@@ -105,7 +105,7 @@ export const EN_DESKTOP_NAVIGATION_TRANSLATIONS = {
   'desktop.splitTopic.preview': 'Preview',
   'desktop.splitTopic.splitting': 'Splitting...',
   'desktop.splitTopic.title': 'Split Topic',
-  'desktop.splitTopic.unavailable.item': 'Open a Topic to split it. This is a review item.',
+  'desktop.splitTopic.unavailable.item': 'Only available for Topics.',
   'desktop.splitTopic.unavailable.linked': 'Open the source Topic to split it.',
   'desktop.splitTopic.unavailable.noTopic': 'Open a Topic to split it.',
   'desktop.splitTopic.unavailable.readOnly': 'This Topic is currently read-only.',

@@ -219,7 +219,7 @@
   "desktop.rightPanel.highlights.list": "ドキュメントのハイライト",
   "desktop.workspace.leaveFlowHere": "Flow を終了",
   "desktop.rightPanel.flow.libraryScope": "ライブラリ全体",
-  "desktop.splitTopic.unavailable.item": "トピックを開いて分割してください。これは復習アイテムです。",
+  "desktop.splitTopic.unavailable.item": "トピックでのみ使用できます。",
   "desktop.splitTopic.unavailable.linked": "元のトピックを開いて分割してください。",
   "desktop.splitTopic.unavailable.noTopic": "トピックを開いて分割してください。",
   "desktop.splitTopic.unavailable.readOnly": "このトピックは現在読み取り専用です。",

@@ -219,7 +219,7 @@
   "desktop.rightPanel.highlights.list": "Destaques do documento",
   "desktop.workspace.leaveFlowHere": "Sair do Flow",
   "desktop.rightPanel.flow.libraryScope": "Biblioteca",
-  "desktop.splitTopic.unavailable.item": "Abra um tópico para dividi-lo. Este é um item de revisão.",
+  "desktop.splitTopic.unavailable.item": "Disponível apenas para tópicos.",
   "desktop.splitTopic.unavailable.linked": "Abra o tópico de origem para dividi-lo.",
   "desktop.splitTopic.unavailable.noTopic": "Abra um tópico para dividi-lo.",
   "desktop.splitTopic.unavailable.readOnly": "Este tópico está somente leitura no momento.",

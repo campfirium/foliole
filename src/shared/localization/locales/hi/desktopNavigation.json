@@ -219,7 +219,7 @@
   "desktop.rightPanel.highlights.unavailableTitle": "विषय उपलब्ध नहीं है",
   "desktop.rightPanel.highlights.count": "हाइलाइट({count})",
   "desktop.rightPanel.highlights.list": "दस्तावेज़ के हाइलाइट",
-  "desktop.splitTopic.unavailable.item": "बाँटने के लिए कोई विषय खोलें। यह दोहराई का अभ्यास प्रश्न है।",
+  "desktop.splitTopic.unavailable.item": "केवल विषयों के लिए उपलब्ध।",
   "desktop.splitTopic.unavailable.linked": "बाँटने के लिए स्रोत विषय खोलें।",
   "desktop.splitTopic.unavailable.noTopic": "बाँटने के लिए कोई विषय खोलें।",
   "desktop.splitTopic.unavailable.readOnly": "यह विषय अभी सिर्फ़ पढ़ने के लिए है।",
