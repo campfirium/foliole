@@ -103,7 +103,7 @@ function footerSummary(t: Translate, session: ReadySession, mode: PdfCompressMod
   if (!saving.worthApplying) return { applicable: false, text: t('desktop.pdf.compress.barelyShrinks') };
   return {
     applicable: true,
-    text: t('desktop.pdf.compress.summary', {
+    text: t(session.source.highlight_count > 0 ? 'desktop.pdf.compress.summary' : 'desktop.pdf.compress.summaryNoHighlights', {
       count: session.source.highlight_count,
       percent: saving.percent,
       saved: formatPdfCompressSize(saving.saved)

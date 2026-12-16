@@ -1,14 +1,23 @@
 import {
-  decodePDFRawStream,
   PDFArray,
   PDFDict,
   PDFDocument,
-  PDFName,
   PDFNumber,
   PDFRawStream,
   PDFRef,
   type PDFObject
 } from 'pdf-lib';
+
+import { decodeContent, isImage, pageContentRefs, pageImages } from './pdfCompressImagePlacement';
+import {
+  imageSource,
+  name,
+  numberOf,
+  type PdfCompressImageSource
+} from './pdfCompressImageSource';
+
+export type { PdfCompressImageSource, PdfCompressPixels } from './pdfCompressImageSource';
+export { undoPngPredictor } from './pdfCompressImageSource';
 
 /** The three choices in the Compress PDF panel; page count and page sizes never change. */
 export type PdfCompressMode = 'dpi200' | 'dpi100' | 'textOnly';
@@ -17,21 +26,10 @@ export const PDF_COMPRESS_MODES: readonly PdfCompressMode[] = ['dpi200', 'dpi100
 
 export const PDF_COMPRESS_JPEG_QUALITY = 0.85;
 
-/** Raw pixels handed to the codec: 8 bits per component, gray or RGB, no alpha. */
-export interface PdfCompressPixels {
-  channels: 1 | 3;
-  data: Uint8Array;
-  height: number;
-  width: number;
-}
-
 export interface PdfCompressImageCodec {
-  /**
-   * Returns JPEG bytes for the source scaled to the target size, or null when the codec cannot read it.
-   * `source` is either JPEG bytes or raw pixels.
-   */
+  /** Returns JPEG bytes for the source scaled to the target size, or null when the codec cannot read it. */
   transcode(
-    source: { jpeg: Uint8Array } | { pixels: PdfCompressPixels },
+    source: PdfCompressImageSource,
     target: { height: number; quality: number; width: number }
   ): Promise<Uint8Array | null>;
 }
@@ -50,70 +48,7 @@ export interface PdfCompressOutcome {
 
 const DPI_BY_MODE: Record<Exclude<PdfCompressMode, 'textOnly'>, number> = { dpi100: 100, dpi200: 200 };
 
-function name(value: string) {
-  return PDFName.of(value);
-}
 
-function filterNames(dict: PDFDict) {
-  const filter = dict.lookup(name('Filter'));
-  if (filter instanceof PDFName) return [filter.asString()];
-  if (filter instanceof PDFArray) {
-    return filter.asArray().map((entry) => (entry instanceof PDFName ? entry.asString() : '?'));
-  }
-  return [];
-}
-
-function numberOf(dict: PDFDict, key: string) {
-  const value = dict.lookup(name(key));
-  return value instanceof PDFNumber ? value.asNumber() : null;
-}
-
-function isImage(object: PDFObject | undefined): object is PDFRawStream {
-  return object instanceof PDFRawStream && object.dict.lookup(name('Subtype')) === name('Image');
-}
-
-/** Gray or RGB color spaces this engine can re-encode as JPEG; anything else stays as it is. */
-function componentCount(dict: PDFDict): 1 | 3 | null {
-  const space = dict.lookup(name('ColorSpace'));
-  if (space === name('DeviceGray')) return 1;
-  if (space === name('DeviceRGB')) return 3;
-  if (space instanceof PDFArray && space.lookup(0) === name('ICCBased')) {
-    const profile = space.lookup(1);
-    const count = profile instanceof PDFRawStream ? numberOf(profile.dict, 'N') : null;
-    return count === 1 ? 1 : count === 3 ? 3 : null;
-  }
-  return null;
-}
-
-function rawPixels(stream: PDFRawStream, channels: 1 | 3, width: number, height: number): PdfCompressPixels | null {
-  const parms = stream.dict.lookup(name('DecodeParms'));
-  if (parms instanceof PDFDict && (numberOf(parms, 'Predictor') ?? 1) > 1) return null;
-  const data = decodePDFRawStream(stream).decode();
-  if (data.length < width * height * channels) return null;
-  return { channels, data, height, width };
-}
-
-/**
- * Width in inches of the first page that draws each image, keyed by the image's object number,
- * and the pages that draw any image.
- */
-function pageImages(doc: PDFDocument) {
-  const widths = new Map<string, number>();
-  const pages: number[] = [];
-  doc.getPages().forEach((page, index) => {
-    const inches = page.getMediaBox().width / 72;
-    const xObjects = page.node.Resources()?.lookup(name('XObject'));
-    if (!(xObjects instanceof PDFDict)) return;
-    let drawsImage = false;
-    for (const value of xObjects.values()) {
-      if (!(value instanceof PDFRef) || !isImage(doc.context.lookup(value))) continue;
-      drawsImage = true;
-      if (!widths.has(value.toString())) widths.set(value.toString(), inches);
-    }
-    if (drawsImage) pages.push(index + 1);
-  });
-  return { pages, widths };
-}
 
 function softMaskRefs(doc: PDFDocument) {
   const masks = new Set<string>();
@@ -134,21 +69,11 @@ async function downsampleImage(
   codec: PdfCompressImageCodec
 ) {
   const dict = stream.dict;
-  const filters = filterNames(dict);
   const width = numberOf(dict, 'Width');
   const height = numberOf(dict, 'Height');
-  const channels = componentCount(dict);
-  if (!width || !height || !channels) return false;
-  if (dict.lookup(name('ImageMask'))?.toString() === 'true' || numberOf(dict, 'BitsPerComponent') !== 8) return false;
-  if (dict.has(name('Decode')) || filters.some((filter) => filter.includes('JBIG2') || filter.includes('JPX'))) return false;
-
-  let source: { jpeg: Uint8Array } | { pixels: PdfCompressPixels } | null = null;
-  if (filters.length === 1 && filters[0] === '/DCTDecode') source = { jpeg: stream.contents };
-  else if (filters.length === 0 || (filters.length === 1 && filters[0] === '/FlateDecode')) {
-    let pixels: PdfCompressPixels | null;
-    try { pixels = rawPixels(stream, channels, width, height); } catch { pixels = null; }
-    source = pixels ? { pixels } : null;
-  }
+  if (!width || !height) return false;
+  let source: PdfCompressImageSource | null;
+  try { source = imageSource(stream, width, height); } catch { source = null; }
   if (!source) return false;
 
   const currentDpi = inches > 0 ? width / inches : dpi;
@@ -169,30 +94,12 @@ async function downsampleImage(
   next.set(name('BitsPerComponent'), PDFNumber.of(8));
   next.set(name('Length'), PDFNumber.of(jpeg.length));
   next.delete(name('DecodeParms'));
+  next.delete(name('SMaskInData'));
   doc.context.assign(ref, PDFRawStream.of(next, jpeg));
   return true;
 }
 
-function pageContentRefs(doc: PDFDocument) {
-  const refs: PDFRef[] = [];
-  for (const page of doc.getPages()) {
-    const contents = page.node.get(name('Contents'));
-    if (contents instanceof PDFRef) refs.push(contents);
-    else if (contents instanceof PDFArray) {
-      for (const entry of contents.asArray()) if (entry instanceof PDFRef) refs.push(entry);
-    }
-  }
-  return refs;
-}
 
-function decodeContent(stream: PDFRawStream) {
-  const bytes = decodePDFRawStream(stream).decode();
-  let text = '';
-  for (let index = 0; index < bytes.length; index += 0x8000) {
-    text += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
-  }
-  return text;
-}
 
 function latin1Bytes(text: string) {
   const bytes = new Uint8Array(text.length);

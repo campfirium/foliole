@@ -46,6 +46,7 @@ export const EN_DESKTOP_PDF_TRANSLATIONS = {
   'desktop.pdf.compress.summaryComputing': 'Calculating… all three are made in the background, and the finished file is the one applied',
   'desktop.pdf.compress.barelyShrinks': 'This option barely shrinks the file: its images are already small. Try another option',
   'desktop.pdf.compress.summary': 'Saves {saved} ({percent}%) · {count} highlights and excerpts stay in place · The original moves to “Downloads/Foliole Original Files” and can be restored',
+  'desktop.pdf.compress.summaryNoHighlights': 'Saves {saved} ({percent}%) · The original moves to “Downloads/Foliole Original Files” and can be restored',
   'desktop.pdf.compress.apply': 'Apply compression',
   'desktop.pdf.compress.applying': 'Applying…',
   'desktop.pdf.compress.cancel': 'Cancel',

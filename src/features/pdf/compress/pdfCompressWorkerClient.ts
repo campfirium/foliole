@@ -1,3 +1,5 @@
+import { resolvePdfJsResourceUrl } from '../../../shared/platform/runtime/pdfDocumentOptions';
+
 import type { PdfCompressMode, PdfCompressOutcome } from './pdfCompressEngine';
 
 export interface PdfCompressRun {
@@ -24,7 +26,7 @@ export function startPdfCompression(original: Uint8Array, mode: PdfCompressMode)
     fail?.(new Error(event.message || 'pdf_compress_worker_failed'));
   };
   const bytes = original.slice().buffer;
-  worker.postMessage({ bytes, mode }, [bytes]);
+  worker.postMessage({ bytes, mode, wasmUrl: resolvePdfJsResourceUrl('wasm/').toString() }, [bytes]);
   return {
     cancel() {
       worker.terminate();

@@ -48,6 +48,7 @@ export const ZH_HANS_DESKTOP_PDF_TRANSLATIONS: Partial<Record<TranslationKey, st
   'desktop.pdf.compress.summaryComputing': '正在计算… 三档同时在后台生成，算好的文件直接用于应用',
   'desktop.pdf.compress.barelyShrinks': '这一档几乎缩不动：图片已经压得很小了，换一档试试',
   'desktop.pdf.compress.summary': '节省 {saved}（{percent}%）· {count} 条高亮和摘录位置不变 · 原件移到“下载/Foliole 原始文件”，可换回',
+  'desktop.pdf.compress.summaryNoHighlights': '节省 {saved}（{percent}%）· 原件移到“下载/Foliole 原始文件”，可换回',
   'desktop.pdf.compress.apply': '应用压缩',
   'desktop.pdf.compress.applying': '正在应用…',
   'desktop.pdf.compress.cancel': '取消',
