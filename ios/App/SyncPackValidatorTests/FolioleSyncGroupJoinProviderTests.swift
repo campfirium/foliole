@@ -145,6 +145,15 @@ final class FolioleSyncGroupJoinProviderTests: XCTestCase {
         XCTAssertThrowsError(try provider().receive(input, now: now))
     }
 
+    func testRegisteredDeviceIdentityMatchesTheKeyJavaScriptDerivesFromTheSamePath() throws {
+        let input = request(publicKey: P256.KeyAgreement.PrivateKey().publicKey.x963Representation)
+        let joinRequest = try FolioleCompanionSyncGroupJoinRequest(value: input, now: now)
+        XCTAssertEqual(
+            try joinRequest.registeredDevice(groupId: "group-a")["device_identity_key"] as? String,
+            #"[1,"group-a","a1111111-1111-4111-8111-111111111111","/Library/Application Support/Foliole/foliole.db"]"#
+        )
+    }
+
     private func provider() throws -> FolioleCompanionSyncGroupJoinProvider {
         try FolioleCompanionSyncGroupJoinProvider(groupInfo: groupInfo())
     }

@@ -59,7 +59,10 @@ final class FolioleCompanionSyncGroupJoinRequest {
     func registeredDevice(groupId: String) throws -> [String: Any] {
         let anchor = try Self.required(device, "device_anchor")
         let path = try Self.required(device, "canonical_library_path")
-        let identityData = try JSONSerialization.data(withJSONObject: [1, groupId, anchor, path])
+        // JavaScript recomputes this key with JSON.stringify, which leaves slashes unescaped.
+        let identityData = try JSONSerialization.data(
+            withJSONObject: [1, groupId, anchor, path], options: [.withoutEscapingSlashes]
+        )
         guard let identity = String(data: identityData, encoding: .utf8) else {
             throw Self.invalid("sync_group_device_identity_invalid")
         }
