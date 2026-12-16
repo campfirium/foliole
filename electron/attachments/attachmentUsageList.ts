@@ -21,6 +21,11 @@ function kindOf(role: string, storageKey: string): NativeUsedAttachment['kind'] 
   return role === 'reference' && storageKey.endsWith('.pdf') ? 'pdf' : null;
 }
 
+/** A name that is only the file's hash says nothing to the user. */
+function knownName(name: string | null) {
+  return name && !/^[0-9a-f]{64}(\.|$)/i.test(name) ? name : null;
+}
+
 /** Files saved without a name take the topic's title, which is what the user knows them by. */
 function fallbackName(path: string[] | undefined, storageKey: string) {
   const title = path?.at(-1)?.trim();
@@ -49,7 +54,7 @@ export async function listUsedAttachments(): Promise<NativeUsedAttachment[]> {
       const size = sizes.get(reference.storage_key);
       if (!kind || size === undefined) continue;
       const file = files.get(reference.storage_key) ?? { storage_key: reference.storage_key, kind,
-        name: reference.original_name || fallbackName(paths.get(owner.id), reference.storage_key), size_bytes: size,
+        name: knownName(reference.original_name) ?? fallbackName(paths.get(owner.id), reference.storage_key), size_bytes: size,
         already_compressed: false, topics: [] };
       const record = records[owner.id];
       if (kind === 'pdf' && record && record.originalStorageKey !== reference.storage_key) file.already_compressed = true;

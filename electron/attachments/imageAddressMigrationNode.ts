@@ -7,20 +7,28 @@ import { flushNodeSyncVersionWithDriver } from '../database/nodeSyncVersionFromD
 
 import type { VerifiedMigrationImage } from './imageAddressMigrationFiles.js';
 
-function isSameImage(key: string, image: VerifiedMigrationImage) {
-  return key.startsWith(`${image.contentHash}.`) && key !== image.storageKey;
+/** Which image keys a rewrite replaces, the key they become, and how a moved image's saved name changes. */
+export interface ImageKeyRewrite {
+  matches: (key: string) => boolean;
+  rename?: (name: string | null) => string | null;
+  target: string;
 }
 
-function remapReferences(value: string | null, image: VerifiedMigrationImage) {
+function migrationRewrite(image: VerifiedMigrationImage): ImageKeyRewrite {
+  return { matches: (key) => key.startsWith(`${image.contentHash}.`) && key !== image.storageKey, target: image.storageKey };
+}
+
+function remapReferences(value: string | null, rewrite: ImageKeyRewrite) {
   const references = parseNodeResourceReferences(value);
   const unique = new Map<string, (typeof references)[number]>();
   for (const row of references) {
-    const storageKey = row.role === 'image' && isSameImage(row.storage_key, image)
-      ? image.storageKey : row.storage_key;
+    const moved = row.role === 'image' && rewrite.matches(row.storage_key);
+    const storageKey = moved ? rewrite.target : row.storage_key;
+    const originalName = moved && rewrite.rename ? rewrite.rename(row.original_name) : row.original_name;
     const identity = `${storageKey}:${row.role}`;
     const previous = unique.get(identity);
     unique.set(identity, { ...row, storage_key: storageKey,
-      original_name: previous?.original_name ?? row.original_name });
+      original_name: previous?.original_name ?? originalName });
   }
   return serializeNodeResourceReferences([...unique.values()]);
 }
@@ -62,15 +70,24 @@ export function versionChanges(driver: DatabaseDriver, ids: string[], hostName: 
 /** Returns the Node and the anchored children it rewrote, or false when nothing needed repair. */
 export function migrateImageAddressInNode(driver: DatabaseDriver, nodeId: string,
   image: VerifiedMigrationImage, hostName: string, now = new Date().toISOString()): string[] | false {
+  return rewriteImageKeyInNode(driver, nodeId, migrationRewrite(image), hostName, now);
+}
+
+/**
+ * Points a Node's body and image references at another image file, re-anchoring its highlights and versioning every
+ * changed Node. includeDeleted also rewrites a Node in Trash, so the old file loses its last reference.
+ */
+export function rewriteImageKeyInNode(driver: DatabaseDriver, nodeId: string, rewrite: ImageKeyRewrite, hostName: string,
+  now = new Date().toISOString(), options: { includeDeleted?: boolean } = {}): string[] | false {
   return driver.transaction(() => {
     const row = driver.queryOne<{ resource_references: string | null; image_sources: string | null }>(
-      'SELECT resource_references, image_sources FROM nodes WHERE id = ? AND deleted_at IS NULL', [nodeId]);
+      `SELECT resource_references, image_sources FROM nodes WHERE id = ?${options.includeDeleted ? '' : ' AND deleted_at IS NULL'}`, [nodeId]);
     if (!row) return false;
     const body = loadNodeBodyResolution(driver, nodeId);
     if (!body || body.status !== 'resolved') throw new Error('image_migration_body_unavailable');
-    const keys = collectArticleImageStorageKeys(body.content).filter((key) => isSameImage(key, image));
-    const nextContent = keys.reduce((content, key) => replaceArticleImageSource(content, key, image.storageKey), body.content);
-    const references = remapReferences(row.resource_references, image);
+    const keys = collectArticleImageStorageKeys(body.content).filter(rewrite.matches);
+    const nextContent = keys.reduce((content, key) => replaceArticleImageSource(content, key, rewrite.target), body.content);
+    const references = remapReferences(row.resource_references, rewrite);
     if (nextContent === body.content && references === (row.resource_references ?? '[]')) return false;
     assertNotEditing(driver, nodeId);
     const children = driver.queryAll<{ id: string }>('SELECT id FROM nodes WHERE parent_id = ? AND deleted_at IS NULL', [nodeId]);
@@ -82,7 +99,7 @@ export function migrateImageAddressInNode(driver: DatabaseDriver, nodeId: string
       throw new Error('image_migration_anchor_invalid');
     }
     driver.execute('UPDATE nodes SET resource_references = ?, image_sources = ?, updated_at = ? WHERE id = ?',
-      [references, remapSources(row.image_sources, keys, image.storageKey), now, nodeId]);
+      [references, remapSources(row.image_sources, keys, rewrite.target), now, nodeId]);
     const changedIds = [nodeId, ...change.affectedChildIds];
     versionChanges(driver, changedIds, hostName, now);
     return changedIds;

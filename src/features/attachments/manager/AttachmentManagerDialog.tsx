@@ -14,7 +14,7 @@ import {
   type AttachmentManagerTab, type AttachmentSort, type AttachmentSortKey
 } from './attachmentManagerView';
 import { BatchCompressConfirm, BatchCompressDone } from './BatchCompressDialogs';
-import { useBatchPdfCompress } from './useBatchPdfCompress';
+import { useBatchCompress } from './useBatchCompress';
 
 const TABS: AttachmentManagerTab[] = ['all', 'pdf', 'image'];
 const ROW = 'grid grid-cols-[28px_minmax(0,1.3fr)_minmax(0,1fr)_80px] items-center gap-3 px-4';
@@ -148,7 +148,7 @@ function Rows(props: { load: Load; view: ManagerSelection; onOpenNode: (nodeId: 
   ));
 }
 
-function Footer(props: { batch: BatchCompress; onCompress: () => void; pdfCount: number; view: ManagerSelection }) {
+function Footer(props: { batch: BatchCompress; onCompress: () => void; view: ManagerSelection }) {
   const t = useTranslation();
   const { batch, view } = props;
   const bar = 'flex min-h-12 flex-none items-center gap-2 border-t border-foreground/[0.06] px-4';
@@ -170,7 +170,7 @@ function Footer(props: { batch: BatchCompress; onCompress: () => void; pdfCount:
       </span>
       {view.selected.size ? <AppButton onClick={view.clear}>{t('settings.attachments.manager.clearSelection')}</AppButton> : null}
       {view.selected.size ? (
-        <AppButton disabled={!props.pdfCount} onClick={props.onCompress} variant="emphasis">
+        <AppButton onClick={props.onCompress} variant="emphasis">
           {t('settings.attachments.manager.compress.action')}
         </AppButton>
       ) : null}
@@ -178,23 +178,23 @@ function Footer(props: { batch: BatchCompress; onCompress: () => void; pdfCount:
   );
 }
 
-type BatchCompress = ReturnType<typeof useBatchPdfCompress>;
+type BatchCompress = ReturnType<typeof useBatchCompress>;
 
 /** The batch runs over what is selected and visible when it starts; the list reloads once it ends. */
 function useManagerCompress(view: ManagerSelection, reload: () => void) {
   const [confirming, setConfirming] = useState(false);
-  const batch = useBatchPdfCompress(() => {
+  const batch = useBatchCompress(() => {
     view.clear();
     reload();
   });
-  const pdfs = view.visible.filter((file) => file.kind === 'pdf' && view.selected.has(file.storage_key));
+  const files = view.visible.filter((file) => view.selected.has(file.storage_key));
   return {
-    batch, confirming, pdfs,
+    batch, confirming, files,
     cancel: () => setConfirming(false),
     open: () => setConfirming(true),
     start: (mode: PdfCompressMode) => {
       setConfirming(false);
-      batch.start(pdfs, mode);
+      batch.start(files, mode);
     }
   };
 }
@@ -220,11 +220,11 @@ export function AttachmentManagerDialog(props: { onClose: () => void; onOpenNode
             </div>
             <ListHeader view={view} />
             <div className="min-h-0 flex-1 overflow-y-auto" role="list"><Rows load={load} onOpenNode={props.onOpenNode} view={view} /></div>
-            <Footer batch={batch} onCompress={compress.open} pdfCount={compress.pdfs.length} view={view} />
+            <Footer batch={batch} onCompress={compress.open} view={view} />
           </AppDialogBody>
         </AppDialogContent>
       </AppDialogPortal>
-      {compress.confirming ? <BatchCompressConfirm count={compress.pdfs.length} onCancel={compress.cancel} onStart={compress.start} /> : null}
+      {compress.confirming ? <BatchCompressConfirm files={compress.files} onCancel={compress.cancel} onStart={compress.start} /> : null}
       {batch.state.status === 'finished' ? <BatchCompressDone onClose={batch.dismiss} report={batch.state.report} /> : null}
     </AppDialog>
   );

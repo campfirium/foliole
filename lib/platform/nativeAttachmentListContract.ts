@@ -12,7 +12,7 @@ export interface NativeUsedAttachment {
   topics: { node_id: string; path: string[] }[];
 }
 
-export type NativeApplyAttachmentPdfCompressionResult =
+export type NativeApplyAttachmentCompressionResult =
   | { status: 'applied'; original_path: string; storage_key: string }
   /** editing: a topic using the file is open in an editor, so the file is left for later. */
   | { status: 'changed' | 'editing' | 'invalid' | 'missing_file' };
@@ -20,7 +20,11 @@ export type NativeApplyAttachmentPdfCompressionResult =
 export type NativeAttachmentListCommandMap = {
   [NATIVE_COMMANDS.applyAttachmentPdfCompression]: {
     args: { storage_key: string; bytes: Uint8Array; original_folder: 'en' | 'zh' };
-    result: NativeApplyAttachmentPdfCompressionResult;
+    result: NativeApplyAttachmentCompressionResult;
+  };
+  [NATIVE_COMMANDS.applyAttachmentImageCompression]: {
+    args: { storage_key: string; bytes: Uint8Array; original_folder: 'en' | 'zh' };
+    result: NativeApplyAttachmentCompressionResult;
   };
   [NATIVE_COMMANDS.listUsedAttachments]: { args: undefined; result: NativeUsedAttachment[] };
 };

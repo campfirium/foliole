@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import type { NativeUsedAttachment } from '../../../../lib/platform/nativeAttachmentListContract';
 import { useTranslation } from '../../../shared/localization/LocalizationProvider';
 import {
   AppButton, AppDialogActions, AppDialogBody, AppDialogClose, AppDialogContent, AppDialogDescription,
@@ -10,31 +11,38 @@ import { PdfCompressDoneDialog } from '../../pdf/compress/PdfCompressDoneDialog'
 import type { PdfCompressMode } from '../../pdf/compress/pdfCompressEngine';
 
 import { formatAttachmentSize } from './attachmentManagerView';
-import type { BatchCompressReport, BatchSkipReason } from './batchPdfCompress';
+import type { BatchCompressReport, BatchSkipReason } from './batchCompress';
 
 const MODES: PdfCompressMode[] = ['smaller', 'textOnly'];
-const SKIP_ORDER: BatchSkipReason[] = ['notSmaller', 'alreadyCompressed', 'noText', 'editing', 'protected', 'failed'];
+const SKIP_ORDER: BatchSkipReason[] = ['notSmaller', 'alreadyCompressed', 'noText', 'unsupported', 'editing', 'protected', 'failed'];
 const KEY = 'settings.attachments.manager.compress';
 
-export function BatchCompressConfirm(props: { count: number; onCancel: () => void; onStart: (mode: PdfCompressMode) => void }) {
+/** PDFs offer a mode; a selection of images only has nothing to choose, so it only says where originals go. */
+export function BatchCompressConfirm(props: { files: readonly NativeUsedAttachment[]; onCancel: () => void; onStart: (mode: PdfCompressMode) => void }) {
   const t = useTranslation();
   const [mode, setMode] = useState<PdfCompressMode>('smaller');
+  const hasPdf = props.files.some((file) => file.kind === 'pdf');
+  const hasImage = props.files.some((file) => file.kind === 'image');
+  const note = [hasPdf ? t(`${KEY}.notePdf`) : '', hasPdf && hasImage ? t(`${KEY}.noteImages`) : '', t(`${KEY}.noteOriginals`)]
+    .filter(Boolean).join(t(`${KEY}.noteSeparator`));
   return (
     <AppNoticeDialog onOpenChange={(open) => { if (!open) props.onCancel(); }} open>
       <AppDialogPortal>
         <AppDialogOverlay />
         <AppDialogContent layout="notice">
-          <AppDialogTitle>{t(`${KEY}.titleFiles`, { count: props.count })}</AppDialogTitle>
+          <AppDialogTitle>{t(hasPdf ? `${KEY}.titleFiles` : `${KEY}.titleImages`, { count: props.files.length })}</AppDialogTitle>
           <AppDialogBody className="flex flex-col gap-3">
-            <div className="flex flex-col gap-2" role="radiogroup">
-              {MODES.map((id) => (
-                <label className="flex items-center gap-2 text-ui-sm" key={id}>
-                  <input checked={mode === id} name="batch-compress-mode" onChange={() => setMode(id)} type="radio" />
-                  {t(`${KEY}.mode.${id}`)}
-                </label>
-              ))}
-            </div>
-            <AppDialogDescription>{t(`${KEY}.notePdf`)}</AppDialogDescription>
+            {hasPdf ? (
+              <div className="flex flex-col gap-2" role="radiogroup">
+                {MODES.map((id) => (
+                  <label className="flex items-center gap-2 text-ui-sm" key={id}>
+                    <input checked={mode === id} name="batch-compress-mode" onChange={() => setMode(id)} type="radio" />
+                    {t(`${KEY}.mode.${id}`)}
+                  </label>
+                ))}
+              </div>
+            ) : null}
+            <AppDialogDescription>{note}</AppDialogDescription>
           </AppDialogBody>
           <AppDialogActions>
             <AppDialogClose asChild><AppButton variant="subtle">{t(`${KEY}.cancel`)}</AppButton></AppDialogClose>

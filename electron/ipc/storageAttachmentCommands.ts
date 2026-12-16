@@ -3,6 +3,7 @@ import { Buffer } from 'node:buffer';
 import { parseAttachmentMaintenanceRequest } from '../../lib/platform/attachmentMaintenanceContract.js';
 import { parseCanonicalAttachmentStorageKey } from '../../lib/platform/attachmentResource.js';
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
+import { applyAttachmentImageCompression } from '../attachments/attachmentBatchImageCompress.js';
 import { applyAttachmentPdfCompression } from '../attachments/attachmentBatchPdfCompress.js';
 import { copyAttachmentImageToClipboard, exportAttachmentImage } from '../attachments/attachmentImageActions.js';
 import { runDesktopAttachmentMaintenance } from '../attachments/attachmentMaintenanceService.js';
@@ -76,6 +77,7 @@ function handleRemoteImageSourceCommand(command: string, args: Record<string, un
   return undefined;
 }
 
+/** Raw file bytes from the renderer; each apply checks they are the kind it expects. */
 function asPdfBytes(value: unknown) {
   if (!(value instanceof Uint8Array)) throw new Error('bytes must be a Uint8Array');
   return Buffer.from(value.buffer, value.byteOffset, value.byteLength);
@@ -101,6 +103,14 @@ function handlePdfCompressionCommand(
 
   if (command === NATIVE_COMMANDS.listUsedAttachments) {
     return listUsedAttachments();
+  }
+
+  if (command === NATIVE_COMMANDS.applyAttachmentImageCompression) {
+    return applyAttachmentImageCompression({
+      bytes: asPdfBytes(args.bytes),
+      originalFolder: args.original_folder === 'zh' ? 'zh' : 'en',
+      storageKey: asString(args.storage_key, 'storage_key')
+    });
   }
 
   if (command === NATIVE_COMMANDS.applyAttachmentPdfCompression) {

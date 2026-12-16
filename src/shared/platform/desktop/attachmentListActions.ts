@@ -1,4 +1,4 @@
-import type { NativeApplyAttachmentPdfCompressionResult, NativeUsedAttachment } from '../../../../lib/platform/nativeAttachmentListContract';
+import type { NativeApplyAttachmentCompressionResult, NativeUsedAttachment } from '../../../../lib/platform/nativeAttachmentListContract';
 import { NATIVE_COMMANDS } from '../../../../lib/platform/nativeCommands';
 import { getRuntimeInvoke } from '../runtimeInvoke';
 
@@ -13,5 +13,13 @@ export async function applyAttachmentPdfCompression(args: { storageKey: string; 
   if (!invoke) throw new Error('attachment_list_runtime_unavailable');
   return await invoke(NATIVE_COMMANDS.applyAttachmentPdfCompression, {
     bytes: args.bytes, original_folder: args.originalFolder, storage_key: args.storageKey
-  }) as NativeApplyAttachmentPdfCompressionResult;
+  }) as NativeApplyAttachmentCompressionResult;
+}
+
+export async function applyAttachmentImageCompression(args: { storageKey: string; bytes: Uint8Array; originalFolder: 'en' | 'zh' }) {
+  const invoke = getRuntimeInvoke();
+  if (!invoke) throw new Error('attachment_list_runtime_unavailable');
+  return await invoke(NATIVE_COMMANDS.applyAttachmentImageCompression, {
+    bytes: args.bytes, original_folder: args.originalFolder, storage_key: args.storageKey
+  }) as NativeApplyAttachmentCompressionResult;
 }

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 
-import type { NativeApplyAttachmentPdfCompressionResult } from '../../lib/platform/nativeAttachmentListContract.js';
+import type { NativeApplyAttachmentCompressionResult } from '../../lib/platform/nativeAttachmentListContract.js';
 import type { PdfCompressOriginalFolder } from '../../lib/platform/nativePdfCompressContract.js';
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { persistAttachmentFile } from '../database/importPipelineAttachments.js';
@@ -38,7 +38,7 @@ export async function applyAttachmentPdfCompression(input: {
   bytes: Buffer;
   originalFolder: PdfCompressOriginalFolder;
   storageKey: string;
-}): Promise<NativeApplyAttachmentPdfCompressionResult> {
+}): Promise<NativeApplyAttachmentCompressionResult> {
   const source = await runWithDatabaseConnectionOwner(() => readSource(input.storageKey));
   if (!source) return { status: 'changed' };
   if (source === 'editing') return { status: 'editing' };
