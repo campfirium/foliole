@@ -57,8 +57,8 @@ function TrashFooter(props: { chosen: AttachmentFileEntry[]; onRemove: (keys: st
       <span className="flex-1 text-ui-md text-foreground/70">
         {keys.length ? t('settings.attachments.manager.selected', { count: keys.length, size }) : t(`${KEY}.note`)}
       </span>
-      {keys.length ? <AppButton disabled={busy} onClick={() => act(props.onRestore)}>{t(`${KEY}.restore`)}</AppButton> : null}
-      {keys.length ? <AppButton disabled={busy} onClick={() => setConfirming(true)} variant="danger">{t(`${KEY}.remove`)}</AppButton> : null}
+      <AppButton disabled={busy || !keys.length} onClick={() => act(props.onRestore)}>{t(`${KEY}.restore`)}</AppButton>
+      <AppButton disabled={busy || !keys.length} onClick={() => setConfirming(true)} variant="danger">{t(`${KEY}.remove`)}</AppButton>
       {confirming ? (
         <RemoveDialog count={keys.length} onCancel={() => setConfirming(false)}
           onConfirm={() => { setConfirming(false); act(props.onRemove); }} size={size} />
@@ -91,7 +91,7 @@ export function TrashPane(props: {
     <>
       <div className={`${ROW} flex-none border-b border-foreground/[0.06] py-2.5 text-ui-base text-foreground/55`}>
         <input aria-label={t('settings.attachments.manager.selectAll')} checked={allSelected} disabled={!files.length}
-          onChange={() => setSelected(allSelected ? new Set() : new Set(files.map((file) => file.storageKey)))} type="checkbox" />
+          onChange={() => setSelected(allSelected ? new Set() : new Set(files.map((file) => file.storageKey)))} className="size-[18px]" type="checkbox" />
         <span>{t('settings.attachments.manager.column.name')}</span>
         <span className="text-right">{t('settings.attachments.manager.column.size')}</span>
       </div>
@@ -99,7 +99,7 @@ export function TrashPane(props: {
         getKey={(file) => file.storageKey} items={files} renderRow={(file) => (
           <div className={`${ROW} h-11 border-b border-foreground/[0.04]`} role="listitem">
             <input aria-label={t('settings.attachments.manager.selectRow', { name: trashName(t, file.storageKey) })}
-              checked={selected.has(file.storageKey)} onChange={() => toggle(file.storageKey)} type="checkbox" />
+              checked={selected.has(file.storageKey)} onChange={() => toggle(file.storageKey)} className="size-[18px]" type="checkbox" />
             <button className="truncate text-left text-ui-lg hover:underline" onClick={() => { void openAttachmentFile(file.storageKey, true); }}
               title={t('settings.attachments.manager.unreferenced.open')} type="button">{trashName(t, file.storageKey)}</button>
             <span className="text-right text-ui-md tabular-nums text-foreground/75">{formatAttachmentSize(file.sizeBytes)}</span>

@@ -52,12 +52,10 @@ function TrashFooter(props: { bytes: number; keys: string[]; onTrash: (storageKe
         {props.keys.length ? t('settings.attachments.manager.selected', { count: props.keys.length, size: formatAttachmentSize(props.bytes) })
           : t(`${KEY}.note`, { count: props.threshold })}
       </span>
-      {props.keys.length ? (
-        <AppButton disabled={moving} onClick={() => {
-          setMoving(true);
-          void props.onTrash(props.keys).finally(() => setMoving(false));
-        }} variant="emphasis">{t(`${KEY}.moveToTrash`)}</AppButton>
-      ) : null}
+      <AppButton disabled={moving || !props.keys.length} onClick={() => {
+        setMoving(true);
+        void props.onTrash(props.keys).finally(() => setMoving(false));
+      }} variant="emphasis">{t(`${KEY}.moveToTrash`)}</AppButton>
     </footer>
   );
 }
@@ -93,7 +91,7 @@ export function UnreferencedPane(props: {
     <>
       <div className={`${ROW} flex-none border-b border-foreground/[0.06] py-2.5 text-ui-base text-foreground/55`}>
         <input aria-label={t('settings.attachments.manager.selectAll')} checked={allSelected} disabled={!selectable.length}
-          onChange={() => setSelected(allSelected ? new Set() : new Set(selectable.map((file) => file.storageKey)))} type="checkbox" />
+          onChange={() => setSelected(allSelected ? new Set() : new Set(selectable.map((file) => file.storageKey)))} className="size-[18px]" type="checkbox" />
         <span>{t('settings.attachments.manager.column.name')}</span>
         <span>{t(`${KEY}.column.status`)}</span>
         <span className="text-right">{t('settings.attachments.manager.column.size')}</span>
@@ -102,7 +100,7 @@ export function UnreferencedPane(props: {
         getKey={(file) => file.storageKey} items={visible} renderRow={(file) => (
           <div className={`${ROW} h-11 border-b border-foreground/[0.04]`} role="listitem">
             <input aria-label={t('settings.attachments.manager.selectRow', { name: file.storageKey })} checked={selected.has(file.storageKey)}
-              disabled={!ready(file)} onChange={() => toggle(file.storageKey)} type="checkbox" />
+              disabled={!ready(file)} onChange={() => toggle(file.storageKey)} className="size-[18px]" type="checkbox" />
             <FileName file={file} />
             <span className="text-ui-md text-foreground/65">{statusText(t, file, props.threshold)}</span>
             <span className="text-right text-ui-md tabular-nums text-foreground/75">{formatAttachmentSize(file.sizeBytes)}</span>

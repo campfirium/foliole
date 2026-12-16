@@ -134,7 +134,7 @@ function ListHeader(props: { view: ManagerSelection }) {
   return (
     <div className={`${ROW} flex-none border-b border-foreground/[0.06] py-2.5`}>
       <input aria-label={t('settings.attachments.manager.selectAll')} checked={view.allSelected} disabled={!view.visible.length}
-        onChange={view.toggleAll} type="checkbox" />
+        onChange={view.toggleAll} className="size-[18px]" type="checkbox" />
       <SortHeader column="name" label={t('settings.attachments.manager.column.name')} onSort={view.onSort} sort={view.sort} />
       <SortHeader column="path" label={t('settings.attachments.manager.column.path')} onSort={view.onSort} sort={view.sort} />
       <SortHeader column="size" end label={t('settings.attachments.manager.column.size')} onSort={view.onSort} sort={view.sort} />
@@ -155,7 +155,7 @@ function Rows(props: { load: Load; view: ManagerSelection; onOpenNode: (nodeId: 
     <div className={`${ROW} h-11 border-b border-foreground/[0.04] data-[selected=true]:bg-[var(--app-control-bg-hover-color)]`}
       data-selected={view.selected.has(file.storage_key)} role="listitem">
       <input aria-label={t('settings.attachments.manager.selectRow', { name: file.name })} checked={view.selected.has(file.storage_key)}
-        onChange={() => view.toggle(file.storage_key)} type="checkbox" />
+        onChange={() => view.toggle(file.storage_key)} className="size-[18px]" type="checkbox" />
       <span className="truncate text-ui-lg" title={file.name}>{file.name}</span>
       <TopicPath file={file} onOpenNode={props.onOpenNode} />
       <span className="text-right text-ui-md tabular-nums text-foreground/75">{formatAttachmentSize(file.size_bytes)}</span>
@@ -183,11 +183,9 @@ function Footer(props: { batch: BatchCompress; onCompress: () => void; view: Man
       <span className="flex-1 text-ui-md text-foreground/70">
         {view.selected.size ? t('settings.attachments.manager.selected', { count: view.selected.size, size: formatAttachmentSize(view.selectedBytes) }) : ''}
       </span>
-      {view.selected.size ? (
-        <AppButton onClick={props.onCompress} variant="emphasis">
-          {t('settings.attachments.manager.compress.action')}
-        </AppButton>
-      ) : null}
+      <AppButton disabled={!view.selected.size} onClick={props.onCompress} variant="emphasis">
+        {t('settings.attachments.manager.compress.action')}
+      </AppButton>
     </footer>
   );
 }
