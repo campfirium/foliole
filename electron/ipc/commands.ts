@@ -162,6 +162,7 @@ const STORAGE_COMMANDS_WITH_INTERNAL_COORDINATION = new Set<string>([
   NATIVE_COMMANDS.applyNodePdfCompression,
   NATIVE_COMMANDS.replaceNodePdf,
   NATIVE_COMMANDS.revealPdfOriginalCopy,
+  NATIVE_COMMANDS.listUsedAttachments,
   NATIVE_COMMANDS.activateReadwiseOnThisHost,
   NATIVE_COMMANDS.completeSyncGroupJoin,
   NATIVE_COMMANDS.importRemoteImageAttachment,

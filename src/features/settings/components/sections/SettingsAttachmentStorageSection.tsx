@@ -6,6 +6,7 @@ import { AppButton, AppInput, AppSwitch, SettingsControlSlot, SettingsRow, Setti
 import { AppDialog, AppDialogActions, AppDialogBody, AppDialogContent, AppDialogDescription, AppDialogOverlay, AppDialogPortal, AppDialogTitle } from '../../../../shared/ui/Dialog';
 import { SettingsTouchSheet, SettingsTouchSheetOverlay } from '../../../../shared/ui/SettingsTouchSheet';
 import { SettingsValueRow } from '../../../../shared/ui/SettingsValueRow';
+import { requestAttachmentManager } from '../../../attachments/manager/attachmentManagerRequest';
 import { SETTINGS_LOCAL_ATTACHMENTS_SEARCH_ROW_ID } from '../../model/settingsSearchRowCatalog';
 
 import { AttachmentCleanupThresholdDialog } from './AttachmentCleanupThresholdDialog';
@@ -40,8 +41,8 @@ export function SettingsAttachmentStorageSection({ unavailable = false, mobile =
           }} /></SettingsControlSlot>
       </SettingsRow>}
       <SettingsRow controlLayout="inline" title={t('settings.attachments.used')} {...(!mobile ? { description: status ? bytes(status.usedBytes) : '—' } : {})}>
-        {mobile ? <SettingsControlSlot><span data-settings-inline-value>{status ? bytes(status.usedBytes) : '—'}</span></SettingsControlSlot> : <SettingsControlSlot><AppButton disabled={busy || unavailable} onClick={() => void run({ action: 'status' })} size="sm">
-          {t('settings.attachments.refresh')}
+        {mobile ? <SettingsControlSlot><span data-settings-inline-value>{status ? bytes(status.usedBytes) : '—'}</span></SettingsControlSlot> : <SettingsControlSlot><AppButton disabled={unavailable} onClick={requestAttachmentManager} size="sm">
+          {t('settings.attachments.manage')}
         </AppButton></SettingsControlSlot>}
       </SettingsRow>
       <SettingsRow controlLayout={mobile ? 'inline' : 'stacked'} title={t('settings.attachments.eligible')}

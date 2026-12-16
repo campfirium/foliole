@@ -12,6 +12,7 @@ import {
 } from '../attachments/attachmentPdfCompress.js';
 import { exportNodePdf } from '../attachments/attachmentPdfExport.js';
 import { replaceNodePdf } from '../attachments/attachmentPdfReplace.js';
+import { listUsedAttachments } from '../attachments/attachmentUsageList.js';
 import { importClipboardImageAttachment } from '../attachments/importClipboardImageAttachment.js';
 import { importLocalImageAttachment } from '../attachments/importLocalImageAttachment.js';
 import { importRemoteImageAttachment } from '../attachments/importRemoteImageAttachment.js';
@@ -95,6 +96,10 @@ function handlePdfCompressionCommand(
       nodeId: asString(args.node_id, 'node_id'),
       originalFolder: args.original_folder === 'zh' ? 'zh' : 'en'
     });
+  }
+
+  if (command === NATIVE_COMMANDS.listUsedAttachments) {
+    return listUsedAttachments();
   }
 
   if (command === NATIVE_COMMANDS.revealPdfOriginalCopy) {

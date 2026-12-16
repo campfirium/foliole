@@ -8,4 +8,5 @@ export const NATIVE_ATTACHMENT_FILE_COMMAND_REGISTRY = [
   { command: NATIVE_COMMANDS.applyNodePdfCompression, route: 'storage', capability: 'dataMutation' },
   { command: NATIVE_COMMANDS.revealPdfOriginalCopy, route: 'storage', capability: 'filesystemWrite' },
   { command: NATIVE_COMMANDS.replaceNodePdf, route: 'storage', capability: 'dataMutation' },
+  { command: NATIVE_COMMANDS.listUsedAttachments, route: 'storage', capability: 'read' },
 ] as const;

@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { AttachmentManagerHost } from '../../features/attachments/manager/AttachmentManagerHost';
 import type { NodeAnchorLink } from '../../features/nodes/model/nodeTypes';
 import { usePdfTopBars } from '../../features/pdf/components/PdfTopBarsContext';
 import { ReviewCalendarDialog } from '../../features/review/components/ReviewCalendarDialog';
@@ -177,6 +178,7 @@ function WorkspaceMainContent(props: WorkspaceLayoutProps) {
         open={imports.isImportManagementOpen}
       />
       <WorkspaceSettingsOverlay {...selectWorkspaceSettingsOverlayProps(settings)} />
+      <AttachmentManagerHost onOpenNode={(nodeId) => { settings.onCloseSettings(); handleSelectNode(nodeId); }} />
     </main>
   );
 }

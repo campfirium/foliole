@@ -1,6 +1,7 @@
 import type { ArticleTargetSettings } from './articleTarget.js';
 import type { AttachmentMaintenanceRequest, AttachmentMaintenanceResult } from './attachmentMaintenanceContract.js';
 import type { BackupRestoreSyncChoice, BackupRestoreSyncPreview } from './backupRestoreSyncContract.js';
+import type { NativeAttachmentListCommandMap } from './nativeAttachmentListContract.js';
 import { NATIVE_COMMANDS } from './nativeCommands.js';
 import type { NativeDatabaseCompactionResult, NativeDatabaseSpaceStatus } from './nativeDatabaseCompactionContract.js';
 import type { NativeDatabaseMaintenanceStatus } from './nativeDatabaseMaintenanceContract.js';
@@ -39,7 +40,7 @@ import type {
 import type { NativeWindowControlCommandMap } from './nativeWindowControlCommandMap.js';
 import type { SupportRecordingEntry } from './supportRecordingEntry.js';
 
-export type NativeUtilityCommandMap = NativeWindowControlCommandMap & NativePdfCompressCommandMap & {
+export type NativeUtilityCommandMap = NativeWindowControlCommandMap & NativePdfCompressCommandMap & NativeAttachmentListCommandMap & {
   [NATIVE_COMMANDS.maintainAttachments]: { args: AttachmentMaintenanceRequest; result: AttachmentMaintenanceResult };
   [NATIVE_COMMANDS.folioleCliInstall]: {
     args: { action: 'install' | 'remove' | 'repair' | 'status' };

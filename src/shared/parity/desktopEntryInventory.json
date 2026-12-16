@@ -189,6 +189,7 @@
   {"id": "menu:desktop.nodeList.menu.unshelveTopic", "mobile": "entry", "mobileEntry": "搁置主题行菜单 → 取消搁置", "capmapRef": "sys-unshelve"},
   {"id": "menu:desktop.nodeList.trash.deletePermanentlyEllipsis", "mobile": "entry", "mobileEntry": "回收站 ⋯ → 选择 → 永久删除", "capmapRef": "trash-one-purge"},
   {"id": "menu:desktop.pdf.compress.action", "mobile": "desktopOnly", "reason": "T1008 先在 Mac 单个 PDF 主题上试做；压缩后的附件照常同步到手机"},
+  {"id": "menu:src/features/attachments/manager/AttachmentManagerDialog.tsx#AppDropdownMenuItem", "mobile": "desktopOnly", "reason": "T1008-1 附件管理面板只在桌面；这项是共用附件的主题列表，点了打开主题"},
   {"id": "menu:desktop.pdf.replace.action", "mobile": "desktopOnly", "reason": "T1008 替换 PDF 要从本机挑选文件，通常是压缩后存进下载文件夹的原件；替换后的附件照常同步到手机"},
   {"id": "menu:desktop.pdf.export.action", "mobile": "entry", "mobileEntry": "阅读页 ⋯ → 导出 PDF", "capmapRef": "entry-pdf-save-original"},
   {"id": "menu:desktop.pdf.view.adjust", "mobile": "desktopOnly", "reason": "2026-11-25 用户决定手机端不做：PDF 手动调整阅读视图"},

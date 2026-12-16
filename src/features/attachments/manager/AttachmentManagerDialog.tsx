@@ -1,0 +1,185 @@
+import { useEffect, useMemo, useState } from 'react';
+
+import type { NativeUsedAttachment } from '../../../../lib/platform/nativeAttachmentListContract';
+import { useTranslation } from '../../../shared/localization/LocalizationProvider';
+import { listUsedAttachments } from '../../../shared/platform/desktop/attachmentListActions';
+import {
+  AppButton, AppDialog, AppDialogBody, AppDialogContent, AppDialogOverlay, AppDialogPortal, AppDialogTitle,
+  AppDropdownMenu, AppDropdownMenuContent, AppDropdownMenuItem, AppDropdownMenuTrigger, AppInput
+} from '../../../shared/ui';
+
+import {
+  DEFAULT_ATTACHMENT_SORT, formatAttachmentSize, keepVisibleSelection, nextAttachmentSort, tabBytes, visibleAttachments,
+  type AttachmentManagerTab, type AttachmentSort, type AttachmentSortKey
+} from './attachmentManagerView';
+
+const TABS: AttachmentManagerTab[] = ['all', 'pdf', 'image'];
+const ROW = 'grid grid-cols-[28px_minmax(0,1.3fr)_minmax(0,1fr)_80px] items-center gap-3 px-4';
+
+type Load = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; files: NativeUsedAttachment[] };
+
+function TopicPath(props: { file: NativeUsedAttachment; onOpenNode: (nodeId: string) => void }) {
+  const t = useTranslation();
+  const [first, ...rest] = props.file.topics;
+  if (!first) return null;
+  const path = first.path.join(' / ');
+  const link = 'min-w-0 truncate text-left text-ui-sm text-foreground/60 hover:text-foreground hover:underline';
+  if (!rest.length) {
+    return <button className={link} onClick={() => props.onOpenNode(first.node_id)} title={path} type="button">{path}</button>;
+  }
+  return (
+    <AppDropdownMenu>
+      <AppDropdownMenuTrigger asChild>
+        <button className={link} title={path} type="button">
+          {t('settings.attachments.manager.sharedPath', { path, count: props.file.topics.length, more: rest.length })}
+        </button>
+      </AppDropdownMenuTrigger>
+      <AppDropdownMenuContent align="start" className="max-w-[480px]">
+        {props.file.topics.map((topic) => (
+          <AppDropdownMenuItem key={topic.node_id} onSelect={() => props.onOpenNode(topic.node_id)}>
+            <span className="truncate">{topic.path.join(' / ')}</span>
+          </AppDropdownMenuItem>
+        ))}
+      </AppDropdownMenuContent>
+    </AppDropdownMenu>
+  );
+}
+
+function SortHeader(props: { label: string; column: AttachmentSortKey; sort: AttachmentSort; onSort: (key: AttachmentSortKey) => void; end?: boolean }) {
+  const active = props.sort.key === props.column;
+  return (
+    <button aria-sort={active ? (props.sort.ascending ? 'ascending' : 'descending') : undefined}
+      className={`${props.end ? 'text-right' : 'text-left'} text-ui-xs text-foreground/50 hover:text-foreground`}
+      onClick={() => props.onSort(props.column)} type="button">
+      {props.label}{active ? (props.sort.ascending ? ' ↑' : ' ↓') : ''}
+    </button>
+  );
+}
+
+function useAttachmentList() {
+  const [load, setLoad] = useState<Load>({ status: 'loading' });
+  useEffect(() => {
+    let current = true;
+    listUsedAttachments()
+      .then((files) => { if (current) setLoad({ status: 'ready', files }); })
+      .catch(() => { if (current) setLoad({ status: 'failed' }); });
+    return () => { current = false; };
+  }, []);
+  return load;
+}
+
+function useManagerSelection(files: NativeUsedAttachment[]) {
+  const [tab, setTab] = useState<AttachmentManagerTab>('all');
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<AttachmentSort>(DEFAULT_ATTACHMENT_SORT);
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const visible = useMemo(() => visibleAttachments(files, tab, query, sort), [files, tab, query, sort]);
+  useEffect(() => setSelected((current) => keepVisibleSelection(current, visible)), [visible]);
+  const allSelected = visible.length > 0 && visible.every((file) => selected.has(file.storage_key));
+  return {
+    allSelected, query, selected, sort, tab, visible, setQuery, setTab,
+    selectedBytes: visible.reduce((sum, file) => sum + (selected.has(file.storage_key) ? file.size_bytes : 0), 0),
+    clear: () => setSelected(new Set()),
+    onSort: (key: AttachmentSortKey) => setSort((current) => nextAttachmentSort(current, key)),
+    toggle: (key: string) => setSelected((current) => {
+      const next = new Set(current);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    }),
+    toggleAll: () => setSelected(allSelected ? new Set() : new Set(visible.map((file) => file.storage_key)))
+  };
+}
+
+type ManagerSelection = ReturnType<typeof useManagerSelection>;
+
+function TabBar(props: { files: NativeUsedAttachment[]; view: ManagerSelection }) {
+  const t = useTranslation();
+  return (
+    <div className="flex flex-none gap-5 border-b border-foreground/[0.06] px-4" role="tablist">
+      {TABS.map((id) => (
+        <button aria-selected={props.view.tab === id} className="border-b-2 border-transparent py-2 text-ui-sm text-foreground/60 aria-selected:border-foreground aria-selected:font-medium aria-selected:text-foreground"
+          key={id} onClick={() => props.view.setTab(id)} role="tab" type="button">
+          {t(`settings.attachments.manager.tab.${id}`)}
+          <span className="ml-1.5 text-ui-xs font-normal text-foreground/40">{formatAttachmentSize(tabBytes(props.files, id))}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ListHeader(props: { view: ManagerSelection }) {
+  const t = useTranslation();
+  const { view } = props;
+  return (
+    <div className={`${ROW} flex-none border-y border-foreground/[0.06] py-1.5`}>
+      <input aria-label={t('settings.attachments.manager.selectAll')} checked={view.allSelected} disabled={!view.visible.length}
+        onChange={view.toggleAll} type="checkbox" />
+      <SortHeader column="name" label={t('settings.attachments.manager.column.name')} onSort={view.onSort} sort={view.sort} />
+      <SortHeader column="path" label={t('settings.attachments.manager.column.path')} onSort={view.onSort} sort={view.sort} />
+      <SortHeader column="size" end label={t('settings.attachments.manager.column.size')} onSort={view.onSort} sort={view.sort} />
+    </div>
+  );
+}
+
+function Rows(props: { load: Load; view: ManagerSelection; onOpenNode: (nodeId: string) => void }) {
+  const t = useTranslation();
+  const { load, view } = props;
+  if (load.status !== 'ready' || !view.visible.length) {
+    return (
+      <p className="p-10 text-center text-ui-sm text-foreground/45">
+        {t(load.status === 'loading' ? 'settings.attachments.manager.loading'
+          : load.status === 'failed' ? 'settings.attachments.manager.loadFailed' : 'settings.attachments.manager.empty')}
+      </p>
+    );
+  }
+  return view.visible.map((file) => (
+    <div className={`${ROW} min-h-10 border-b border-foreground/[0.04] py-1.5 data-[selected=true]:bg-[var(--app-control-bg-hover-color)]`}
+      data-selected={view.selected.has(file.storage_key)} key={file.storage_key} role="listitem">
+      <input aria-label={t('settings.attachments.manager.selectRow', { name: file.name })} checked={view.selected.has(file.storage_key)}
+        onChange={() => view.toggle(file.storage_key)} type="checkbox" />
+      <span className="truncate text-ui-sm" title={file.name}>{file.name}</span>
+      <TopicPath file={file} onOpenNode={props.onOpenNode} />
+      <span className="text-right text-ui-sm tabular-nums text-foreground/70">{formatAttachmentSize(file.size_bytes)}</span>
+    </div>
+  ));
+}
+
+function Footer(props: { view: ManagerSelection }) {
+  const t = useTranslation();
+  const { view } = props;
+  return (
+    <footer className="flex min-h-12 flex-none items-center gap-2 border-t border-foreground/[0.06] px-4">
+      <span className="flex-1 text-ui-sm text-foreground/60">
+        {view.selected.size ? t('settings.attachments.manager.selected', { count: view.selected.size, size: formatAttachmentSize(view.selectedBytes) }) : ''}
+      </span>
+      {view.selected.size ? <AppButton onClick={view.clear}>{t('settings.attachments.manager.clearSelection')}</AppButton> : null}
+    </footer>
+  );
+}
+
+export function AttachmentManagerDialog(props: { onClose: () => void; onOpenNode: (nodeId: string) => void }) {
+  const t = useTranslation();
+  const load = useAttachmentList();
+  const files = useMemo(() => (load.status === 'ready' ? load.files : []), [load]);
+  const view = useManagerSelection(files);
+  return (
+    <AppDialog onOpenChange={(open) => { if (!open) props.onClose(); }} open>
+      <AppDialogPortal>
+        <AppDialogOverlay />
+        <AppDialogContent aria-describedby={undefined} className="h-[min(760px,calc(100vh-48px))] w-[min(960px,calc(100vw-48px))]" layout="task">
+          <AppDialogTitle>{t('settings.attachments.manager.title')}</AppDialogTitle>
+          <AppDialogBody className="flex min-h-0 flex-1 flex-col overflow-hidden !p-0">
+            <TabBar files={files} view={view} />
+            <div className="flex-none px-4 py-2.5">
+              <AppInput aria-label={t('settings.attachments.manager.search')} className="w-72" onChange={(event) => view.setQuery(event.target.value)}
+                placeholder={t('settings.attachments.manager.search')} type="search" value={view.query} />
+            </div>
+            <ListHeader view={view} />
+            <div className="min-h-0 flex-1 overflow-y-auto" role="list"><Rows load={load} onOpenNode={props.onOpenNode} view={view} /></div>
+            <Footer view={view} />
+          </AppDialogBody>
+        </AppDialogContent>
+      </AppDialogPortal>
+    </AppDialog>
+  );
+}
