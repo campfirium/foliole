@@ -1,9 +1,9 @@
-import { Download, FileDown, RotateCcw } from 'lucide-react';
+import { Download, FileDown, Replace } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import { useTranslation } from '../../../shared/localization/LocalizationProvider';
+import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { exportNodePdf } from '../../../shared/platform/desktop/attachmentPdfActions';
-import { loadNodePdfCompressionSource, restoreNodePdfOriginal } from '../../../shared/platform/desktop/pdfCompressActions';
+import { loadNodePdfCompressionSource, pdfOriginalFolderFor, replaceNodePdf } from '../../../shared/platform/desktop/pdfCompressActions';
 import { loadRuntimeNodeSourceDetails } from '../../../shared/platform/nodeSourceRuntimeRepository';
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 import { requestPdfCompressPanel } from '../../pdf/compress/pdfCompressPanelRequest';
@@ -44,7 +44,7 @@ export function PdfSourceMenuItems(props: {
   nodeId: string | null;
   readwiseNodeId: string | null;
 }) {
-  const t = useTranslation();
+  const { locale, t } = useLocalization();
   const { hasOriginalBackup, pdfAvailable } = usePdfSourceMenuState(props.nodeId);
 
   const exportPdf = async () => {
@@ -55,18 +55,15 @@ export function PdfSourceMenuItems(props: {
     }
   };
 
-  const restoreOriginalPdf = async () => {
+  const replacePdf = async () => {
     if (!props.nodeId) return;
-    const result = await restoreNodePdfOriginal(props.nodeId).catch(() => null);
+    const result = await replaceNodePdf(props.nodeId, pdfOriginalFolderFor(locale)).catch(() => null);
     if (result?.status === 'cancelled') return;
-    if (result?.status === 'restored') {
-      showAppRuntimeNotice(t('desktop.pdf.compress.undone'), 'success');
+    if (result?.status === 'replaced') {
+      showAppRuntimeNotice(t('desktop.pdf.replace.done'), 'success');
       return;
     }
-    const key = result?.status === 'hash_mismatch'
-      ? 'desktop.pdf.compress.restoreMismatch'
-      : 'desktop.pdf.compress.undoFailed';
-    showAppRuntimeNotice(t(key), 'error');
+    showAppRuntimeNotice(t(result?.status === 'invalid' ? 'desktop.pdf.replace.invalid' : 'desktop.pdf.replace.failed'), 'error');
   };
 
   return (
@@ -78,8 +75,8 @@ export function PdfSourceMenuItems(props: {
             {t('desktop.pdf.compress.action')}
           </NodeContextMenuItem>
           {hasOriginalBackup ? (
-            <NodeContextMenuItem icon={RotateCcw} onSelect={() => void restoreOriginalPdf()}>
-              {t('desktop.pdf.compress.restoreAction')}
+            <NodeContextMenuItem icon={Replace} onSelect={() => void replacePdf()}>
+              {t('desktop.pdf.replace.action')}
             </NodeContextMenuItem>
           ) : null}
           <NodeContextMenuItem icon={Download} onSelect={() => void exportPdf()}>

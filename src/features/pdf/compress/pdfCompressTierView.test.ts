@@ -53,9 +53,9 @@ describe('pdfCompressTierView', () => {
     const smallerTier: PdfCompressTierState = { outcome: makeOutcome(950), status: 'ready' };
     expect(tierUnavailable(smallerTier, 'smaller', 1000)).toBe(false);
     expect(formatTierFooterSummary(t, smallerTier, 'smaller', { has_original_backup: false, size_bytes: 1000 }))
-      .toEqual({ applicable: true, note: 'desktop.pdf.compress.originalNote', text: 'desktop.pdf.compress.summary:{"saved":"1 KB"}' });
+      .toEqual({ applicable: true, text: 'desktop.pdf.compress.originalNote' });
     expect(formatTierFooterSummary(t, smallerTier, 'smaller', { has_original_backup: true, size_bytes: 1000 }))
-      .toMatchObject({ applicable: true, note: null });
+      .toEqual({ applicable: true, text: null });
   });
 
   it('reports factual no-shrink reasons from engine stats', () => {

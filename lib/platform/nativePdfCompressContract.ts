@@ -24,8 +24,8 @@ export type NativeApplyNodePdfCompressionResult =
     }
   | { status: 'changed' | 'invalid' | 'missing_file' };
 
-export type NativeRestoreNodePdfOriginalResult = {
-  status: 'restored' | 'cancelled' | 'changed' | 'hash_mismatch' | 'missing_file' | 'not_found';
+export type NativeReplaceNodePdfResult = {
+  status: 'replaced' | 'cancelled' | 'changed' | 'invalid' | 'not_found';
 };
 
 export type NativePdfCompressCommandMap = {
@@ -37,8 +37,8 @@ export type NativePdfCompressCommandMap = {
     args: { node_id: string; expected_storage_key: string; bytes: Uint8Array; original_folder: PdfCompressOriginalFolder };
     result: NativeApplyNodePdfCompressionResult;
   };
-  [NATIVE_COMMANDS.restoreNodePdfOriginal]: {
-    args: { node_id: string };
-    result: NativeRestoreNodePdfOriginalResult;
+  [NATIVE_COMMANDS.replaceNodePdf]: {
+    args: { node_id: string; original_folder: PdfCompressOriginalFolder };
+    result: NativeReplaceNodePdfResult;
   };
 };

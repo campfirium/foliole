@@ -32,7 +32,20 @@ function carryPageText(fromId: string, toId: string) {
   updatePdfIndexStatus({ attachmentId: toId, error: null, indexedAt: new Date().toISOString(), status: 'ready' });
 }
 
-export function swapPdfReference(nodeId: string, fromKey: string, toKey: string, originalName: string | null) {
+/** A replacement may be a different document, so its own page text is indexed instead of carried over. */
+function indexOwnPageText(toId: string) {
+  if (readPdfIndexState(toId)?.status === 'ready') return;
+  markPdfAttachmentIndexPending(toId);
+  enqueuePdfAttachmentIndexing(toId);
+}
+
+export function swapPdfReference(
+  nodeId: string,
+  fromKey: string,
+  toKey: string,
+  originalName: string | null,
+  pageText: 'carry' | 'reindex' = 'carry'
+) {
   const reference = currentPdfReference(nodeId);
   if (reference?.storage_key !== fromKey) return false;
   replaceNodePdfResourceReference(nodeId, {
@@ -40,7 +53,8 @@ export function swapPdfReference(nodeId: string, fromKey: string, toKey: string,
     role: 'reference',
     storage_key: toKey
   });
-  carryPageText(fromKey.slice(0, 64), toKey.slice(0, 64));
+  if (pageText === 'carry') carryPageText(fromKey.slice(0, 64), toKey.slice(0, 64));
+  else indexOwnPageText(toKey.slice(0, 64));
   return true;
 }
 

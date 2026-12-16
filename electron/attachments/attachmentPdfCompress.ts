@@ -27,7 +27,7 @@ const ORIGINAL_FOLDER_NAMES: Record<PdfCompressOriginalFolder, string> = {
   zh: 'Foliole 原始文件'
 };
 
-function originalFileName(nodeId: string, fallback: string | null) {
+export function originalFileName(nodeId: string, fallback: string | null) {
   const source = loadNodeSourceDetails(nodeId)?.importSource?.source_name ?? fallback ?? '';
   const base = path.win32.basename(source.trim()).replace(/[<>:"/\\|?*]/g, '_')
     .replace(/./gu, (char) => (char.charCodeAt(0) < 0x20 ? '_' : char)).trim();
@@ -35,12 +35,12 @@ function originalFileName(nodeId: string, fallback: string | null) {
   return name.toLowerCase().endsWith('.pdf') ? name : `${name}.pdf`;
 }
 
-function originalsDirectory(folder: PdfCompressOriginalFolder) {
+export function originalsDirectory(folder: PdfCompressOriginalFolder) {
   return path.join(app.getPath('downloads'), ORIGINAL_FOLDER_NAMES[folder]);
 }
 
 /** Saves under the original name; a taken name gets " (2)", " (3)" and so on. */
-async function saveOriginalCopy(folder: PdfCompressOriginalFolder, fileName: string, bytes: Buffer) {
+export async function saveOriginalCopy(folder: PdfCompressOriginalFolder, fileName: string, bytes: Buffer) {
   const directory = originalsDirectory(folder);
   await fs.mkdir(directory, { recursive: true });
   const extension = path.extname(fileName);

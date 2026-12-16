@@ -2,7 +2,7 @@ import { NATIVE_COMMANDS } from '../../../../lib/platform/nativeCommands';
 import type {
   NativeApplyNodePdfCompressionResult,
   NativeNodePdfCompressionSource,
-  NativeRestoreNodePdfOriginalResult,
+  NativeReplaceNodePdfResult,
   PdfCompressOriginalFolder
 } from '../../../../lib/platform/nativePdfCompressContract';
 import { getRuntimeInvoke } from '../runtimeInvoke';
@@ -31,8 +31,14 @@ export async function applyNodePdfCompression(input: {
   }) as NativeApplyNodePdfCompressionResult;
 }
 
-export async function restoreNodePdfOriginal(nodeId: string) {
-  return await requireInvoke()(NATIVE_COMMANDS.restoreNodePdfOriginal, {
-    node_id: nodeId
-  }) as NativeRestoreNodePdfOriginalResult;
+/** Downloads subfolder named in the interface language, so users find it under the name they read. */
+export function pdfOriginalFolderFor(locale: string): PdfCompressOriginalFolder {
+  return locale.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+}
+
+export async function replaceNodePdf(nodeId: string, originalFolder: PdfCompressOriginalFolder) {
+  return await requireInvoke()(NATIVE_COMMANDS.replaceNodePdf, {
+    node_id: nodeId,
+    original_folder: originalFolder
+  }) as NativeReplaceNodePdfResult;
 }

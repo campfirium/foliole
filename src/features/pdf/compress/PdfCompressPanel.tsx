@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
-import { applyNodePdfCompression } from '../../../shared/platform/desktop/pdfCompressActions';
+import { applyNodePdfCompression, pdfOriginalFolderFor } from '../../../shared/platform/desktop/pdfCompressActions';
 import {
   AppButton,
   AppDialog,
@@ -72,10 +72,6 @@ function TierHeader(props: {
   );
 }
 
-function originalFolderFor(locale: string) {
-  return locale.toLowerCase().startsWith('zh') ? 'zh' as const : 'en' as const;
-}
-
 function useApplyCompression(nodeId: string, session: PdfCompressSession, mode: PdfCompressMode, onDone: () => void) {
   const { locale, t } = useLocalization();
   const [applying, setApplying] = useState(false);
@@ -87,7 +83,7 @@ function useApplyCompression(nodeId: string, session: PdfCompressSession, mode: 
       bytes: tier.outcome.bytes,
       expectedStorageKey: session.source.storage_key,
       nodeId,
-      originalFolder: originalFolderFor(locale)
+      originalFolder: pdfOriginalFolderFor(locale)
     }).catch(() => null);
     setApplying(false);
     if (result?.status !== 'applied') {
@@ -135,16 +131,13 @@ function PanelFooter(props: {
   applying: boolean;
   onApply: () => void;
   onClose: () => void;
-  summary: { applicable: boolean; note: string | null; text: string };
+  summary: { applicable: boolean; text: string | null };
 }) {
   const { t } = useLocalization();
   return (
     <AppDialogActions>
       <div className="flex min-h-10 w-full items-center gap-4">
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5 pl-1">
-          <span className="truncate text-ui-sm text-foreground/80">{props.summary.text}</span>
-          {props.summary.note ? <span className="truncate text-ui-xs text-foreground/50">{props.summary.note}</span> : null}
-        </div>
+        <span className="min-w-0 flex-1 truncate pl-1 text-ui-sm text-foreground/70">{props.summary.text}</span>
         <ReviewOverlayActionButton
           className="min-w-32 font-medium text-foreground/86"
           disabled={!props.summary.applicable}
@@ -186,7 +179,7 @@ export function PdfCompressPanel(props: { nodeId: string; onClose: () => void })
 
   const summary = session.status === 'ready'
     ? formatTierFooterSummary(t, session.tiers[mode], mode, session.source)
-    : { applicable: false, note: null, text: '' };
+    : { applicable: false, text: null };
 
   return (
     <AppDialog onOpenChange={(open) => { if (!open) props.onClose(); }} open>
@@ -194,12 +187,7 @@ export function PdfCompressPanel(props: { nodeId: string; onClose: () => void })
         <AppDialogOverlay />
         <AppDialogContent aria-describedby={undefined}
           className="h-[min(900px,calc(100vh-48px))] w-[min(1680px,calc(100vw-48px))]" layout="task">
-          <AppDialogTitle className="justify-between gap-6">
-            <span>{t('desktop.pdf.compress.title')}</span>
-            {session.status === 'ready' ? (
-              <span className="min-w-0 truncate text-foreground/55">{session.source.name}</span>
-            ) : null}
-          </AppDialogTitle>
+          <AppDialogTitle>{t('desktop.pdf.compress.title')}</AppDialogTitle>
           <AppDialogBody className="flex min-h-0 flex-1 overflow-hidden !p-0">
             <PanelBody mode={mode} onModeChange={handleModeChange} session={session} />
           </AppDialogBody>

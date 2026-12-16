@@ -70,15 +70,11 @@ export function formatTierFooterSummary(
   mode: PdfCompressMode,
   source: { has_original_backup: boolean; size_bytes: number }
 ) {
-  if (tier.status === 'computing') return { applicable: false, note: null, text: t('desktop.pdf.compress.summaryComputing') };
-  if (tier.status === 'failed') return { applicable: false, note: null, text: t('desktop.pdf.compress.tierFailed') };
+  if (tier.status === 'computing') return { applicable: false, text: t('desktop.pdf.compress.summaryComputing') };
+  if (tier.status === 'failed') return { applicable: false, text: t('desktop.pdf.compress.tierFailed') };
   if (tierUnavailable(tier, mode, source.size_bytes)) {
-    return { applicable: false, note: null, text: t(noShrinkReasonKey(tier.outcome, mode)) };
+    return { applicable: false, text: t(noShrinkReasonKey(tier.outcome, mode)) };
   }
-  return {
-    applicable: true,
-    // A recompressed topic already has its true original in Downloads; nothing new is saved there.
-    note: source.has_original_backup ? null : t('desktop.pdf.compress.originalNote'),
-    text: t('desktop.pdf.compress.summary', { saved: formatPdfCompressSize(source.size_bytes - tier.outcome.sizeBytes) })
-  };
+  // A recompressed topic already has its true original in Downloads; nothing new is saved there.
+  return { applicable: true, text: source.has_original_backup ? null : t('desktop.pdf.compress.originalNote') };
 }

@@ -57,7 +57,7 @@ function renderPdfActions(close = vi.fn(), pdfAttachmentId: string | null = pdfH
 
 it('saves the stored PDF original from the reading actions and closes the sheet', async () => {
   const close = renderPdfActions();
-  fireEvent.click(screen.getByRole('button', { name: 'Export original PDF…' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Export PDF…' }));
   await waitFor(() => expect(close).toHaveBeenCalledWith(false));
   expect(native.resolve).toHaveBeenCalledWith(`asset://${pdfHash}.pdf`);
   expect(native.saveAttachment).toHaveBeenCalledExactlyOnceWith({
@@ -68,7 +68,7 @@ it('saves the stored PDF original from the reading actions and closes the sheet'
 it('keeps the sheet open with a message when the PDF original is not on this device', async () => {
   native.resolve.mockResolvedValue({ status: 'missing_file', resource_url: null, mime_type: 'application/pdf' });
   const close = renderPdfActions();
-  fireEvent.click(screen.getByRole('button', { name: 'Export original PDF…' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Export PDF…' }));
   expect(await screen.findByText('Could not export this PDF.')).toBeInTheDocument();
   expect(native.saveAttachment).not.toHaveBeenCalled();
   expect(close).not.toHaveBeenCalled();
@@ -76,11 +76,11 @@ it('keeps the sheet open with a message when the PDF original is not on this dev
 
 it('offers no PDF save for topics without an original or without the native host', () => {
   renderPdfActions(vi.fn(), null);
-  expect(screen.queryByRole('button', { name: 'Export original PDF…' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Export PDF…' })).not.toBeInTheDocument();
   cleanup();
   native.pluginAvailable = false;
   renderPdfActions();
-  expect(screen.queryByRole('button', { name: 'Export original PDF…' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Export PDF…' })).not.toBeInTheDocument();
 });
 
 it('saves a library image from the long-press menu under its alt text', async () => {
