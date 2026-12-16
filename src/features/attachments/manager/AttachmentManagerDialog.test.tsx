@@ -110,17 +110,17 @@ it('shows what happens to each kind of selected file and only the kinds selected
 
   fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
   fireEvent.click(screen.getByRole('button', { name: 'Compress…' }));
-  let dialog = await screen.findByRole('dialog', { name: 'Compress files (2)' });
-  expect(within(dialog).getByRole('heading', { name: 'PDFs (1)' })).toBeInTheDocument();
+  let dialog = await screen.findByRole('dialog', { name: 'Compress 2 files' });
+  expect(within(dialog).getByRole('heading', { name: '1 PDF' })).toBeInTheDocument();
   expect(within(dialog).getByRole('radio', { name: /Text layer only/ })).toBeInTheDocument();
-  expect(within(dialog).getByRole('heading', { name: 'Images (1)' })).toBeInTheDocument();
-  expect(within(dialog).getByText(/Converted to WebP/)).toBeInTheDocument();
+  expect(within(dialog).getByRole('heading', { name: '1 image' })).toBeInTheDocument();
+  expect(within(dialog).getByText(/Convert to WebP/)).toBeInTheDocument();
   fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
 
   fireEvent.click(screen.getByRole('tab', { name: /^Images/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Compress…' }));
-  dialog = await screen.findByRole('dialog', { name: 'Compress images (1)' });
-  expect(within(dialog).queryByRole('heading', { name: /PDFs/ })).not.toBeInTheDocument();
+  dialog = await screen.findByRole('dialog', { name: 'Compress 1 image' });
+  expect(within(dialog).queryByRole('heading', { name: /PDF/ })).not.toBeInTheDocument();
   expect(within(dialog).queryByRole('radio')).not.toBeInTheDocument();
-  expect(within(dialog).getByRole('heading', { name: 'Images (1)' })).toBeInTheDocument();
+  expect(within(dialog).getByRole('heading', { name: '1 image' })).toBeInTheDocument();
 });

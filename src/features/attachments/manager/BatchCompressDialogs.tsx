@@ -19,8 +19,8 @@ const KEY = 'settings.attachments.manager.compress';
 
 function Section(props: { children: ReactNode; title: string }) {
   return (
-    <section className="flex flex-col gap-2.5">
-      <h3 className="text-ui-lg font-semibold">{props.title}</h3>
+    <section className="flex flex-col gap-3">
+      <h3 className="text-[17px] leading-6">{props.title}</h3>
       {props.children}
     </section>
   );
@@ -35,32 +35,33 @@ export function BatchCompressConfirm(props: { files: readonly NativeUsedAttachme
   const [mode, setMode] = useState<PdfCompressMode>('smaller');
   const pdfs = props.files.filter((file) => file.kind === 'pdf').length;
   const images = props.files.length - pdfs;
+  const counted = (key: string, count: number) => t(`${KEY}.${key}${count === 1 ? 'One' : ''}`, { count });
   return (
     <AppNoticeDialog onOpenChange={(open) => { if (!open) props.onCancel(); }} open>
       <AppDialogPortal>
         <AppDialogOverlay />
-        <AppDialogContent className="flex max-h-[calc(100vh-2rem)] w-[min(680px,calc(100vw-2rem))] flex-col gap-6 overflow-y-auto rounded-xl !bg-canvas px-8 pb-6 pt-7" layout="bare">
-          <AppDialogTitle className="text-ui-xl font-semibold">{t(pdfs ? `${KEY}.titleFiles` : `${KEY}.titleImages`, { count: props.files.length })}</AppDialogTitle>
+        <AppDialogContent className="flex max-h-[calc(100vh-2rem)] w-[min(640px,calc(100vw-2rem))] flex-col gap-6 overflow-y-auto rounded-2xl !bg-canvas px-7 pb-7 pt-8" layout="bare">
+          <AppDialogTitle className="text-[20px] font-semibold leading-7">{counted(pdfs ? 'titleFiles' : 'titleImages', props.files.length)}</AppDialogTitle>
           <AppDialogBody className="!mt-0 flex flex-col gap-6">
             {pdfs ? (
-              <Section title={t(`${KEY}.sectionPdf`, { count: pdfs })}>
-                <div className="flex flex-col gap-2" role="radiogroup">
+              <Section title={counted('sectionPdf', pdfs)}>
+                <div className="flex flex-col gap-4" role="radiogroup">
                   {MODES.map((id) => (
-                    <label className="flex cursor-pointer items-baseline gap-3" key={id}>
-                      <input checked={mode === id} className="size-[18px] flex-none translate-y-[3px] self-start" name="batch-compress-mode" onChange={() => setMode(id)} type="radio" />
-                      <span className="flex-none text-ui-lg">{t(`${KEY}.mode.${id}`)}</span>
-                      <span className="min-w-0 text-ui-md text-foreground/60">{t(`${KEY}.modeHint.${id}`)}</span>
+                    <label className="grid cursor-pointer grid-cols-[22px_minmax(0,1fr)] items-center gap-x-4 gap-y-1" key={id}>
+                      <input checked={mode === id} className="size-[22px]" name="batch-compress-mode" onChange={() => setMode(id)} type="radio" />
+                      <span className="text-[17px] leading-6">{t(`${KEY}.mode.${id}`)}</span>
+                      <span className="col-start-2 text-ui-lg text-foreground/60">{t(`${KEY}.modeHint.${id}`)}</span>
                     </label>
                   ))}
                 </div>
               </Section>
             ) : null}
             {images ? (
-              <Section title={t(`${KEY}.sectionImages`, { count: images })}>
-                <p className="text-ui-md text-foreground/60">{t(`${KEY}.imagesHint`)}</p>
+              <Section title={counted('sectionImages', images)}>
+                <p className="-mt-1.5 text-ui-lg text-foreground/60">{t(`${KEY}.imagesHint`)}</p>
               </Section>
             ) : null}
-            <AppDialogDescription className="border-t border-foreground/[0.08] pt-4 text-ui-md">{t(`${KEY}.noteOriginals`)}</AppDialogDescription>
+            <AppDialogDescription className="border-t border-foreground/[0.1] pt-6 text-ui-lg">{t(`${KEY}.noteOriginals`)}</AppDialogDescription>
           </AppDialogBody>
           <AppDialogActions className="!mt-0">
             <AppDialogClose asChild><AppButton variant="subtle">{t(`${KEY}.cancel`)}</AppButton></AppDialogClose>
