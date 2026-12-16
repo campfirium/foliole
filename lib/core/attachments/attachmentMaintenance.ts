@@ -135,7 +135,7 @@ async function trashChosenFiles(port: AttachmentMaintenancePort, state: Attachme
   const found = await unreferencedFiles(port, state, signal);
   if (!found) return;
   const chosen = new Set(keys);
-  for (const file of found.files.filter((entry) => chosen.has(entry.storageKey) && entry.observedDays >= state.observationThreshold)) {
+  for (const file of found.files.filter((entry) => chosen.has(entry.storageKey))) {
     signal?.throwIfAborted();
     await port.withStableRevision(found.revision, async () => {
       if (await port.generation() !== state.databaseGeneration) throw new Error('attachment_scan_database_replaced');

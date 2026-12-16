@@ -53,19 +53,17 @@ it('counts the selection and drops rows a tab hides', async () => {
   expect(screen.queryByText('IMG_2041.jpg')).not.toBeInTheDocument();
 });
 
-it('lists unreferenced files with their status and moves only files past the threshold to the trash', async () => {
+it('lists unreferenced files and moves any chosen one to the trash', async () => {
   renderWithLocalization(<AttachmentManagerDialog onClose={vi.fn()} onOpenNode={vi.fn()} />);
   await screen.findByText('Book.pdf');
   fireEvent.click(screen.getByRole('tab', { name: /^Unreferenced/ }));
 
   expect(screen.getByRole('tab', { name: /^Unreferenced/ })).toHaveTextContent('14 MB');
-  expect(screen.getByText('Ready to clean up')).toBeInTheDocument();
-  expect(screen.getByText('Ready in 12 days')).toBeInTheDocument();
-  expect(screen.getByRole('checkbox', { name: 'Select new.png' })).toBeDisabled();
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
-  expect(screen.getByText('1 selected · 12 MB')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Move to Trash' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Select new.png' }));
+  expect(screen.getByText('1 selected · 2 MB')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Move to Trash' }));
-  await waitFor(() => expect(runAttachmentMaintenance).toHaveBeenCalledWith({ action: 'trash-files', storageKeys: ['old.pdf'] }));
+  await waitFor(() => expect(runAttachmentMaintenance).toHaveBeenCalledWith({ action: 'trash-files', storageKeys: ['new.png'] }));
 });
 
 it('restores trashed files and deletes them permanently only after confirmation', async () => {

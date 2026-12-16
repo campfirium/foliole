@@ -234,7 +234,7 @@ function CleanupTab(props: { cleanup: ReturnType<typeof useAttachmentCleanup>; q
   }
   return props.tab === 'trash'
     ? <TrashPane files={cleanup.load.trash} onRemove={cleanup.remove} onRestore={cleanup.restore} />
-    : <UnreferencedPane files={cleanup.load.unreferenced} onTrash={cleanup.trash} query={props.query} threshold={cleanup.load.threshold} />;
+    : <UnreferencedPane files={cleanup.load.unreferenced} onTrash={cleanup.trash} query={props.query} />;
 }
 
 export function AttachmentManagerDialog(props: { onClose: () => void; onOpenNode: (nodeId: string) => void }) {

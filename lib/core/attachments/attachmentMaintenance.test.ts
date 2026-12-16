@@ -125,7 +125,7 @@ it('keeps incomplete incremental scans from advancing observations or starting a
   expect(f.values.trash).toEqual([]);
 });
 
-it('lists unreferenced files from fresh references and moves only chosen files past the threshold', async () => {
+it('lists unreferenced files from fresh references and moves any chosen file that is still unreferenced', async () => {
   const f = fixture();
   f.values.files = ['a.png', 'b.pdf', 'c.jpg', 'used.png'];
   f.values.references = ['used.png'];
@@ -142,14 +142,14 @@ it('lists unreferenced files from fresh references and moves only chosen files p
 
   f.values.references = ['used.png', 'b.pdf'];
   await maintainAttachments(f.port, { action: 'trash-files', storageKeys: ['a.png', 'b.pdf', 'c.jpg', 'used.png'] }, 'day-2');
-  expect(f.values.trash).toEqual(['a.png']);
-  expect(f.values.files).toEqual(['b.pdf', 'c.jpg', 'used.png']);
+  expect(f.values.trash).toEqual(['a.png', 'c.jpg']);
+  expect(f.values.files).toEqual(['b.pdf', 'used.png']);
 
   f.values.scanRevision = 'r0';
   await expect(maintainAttachments(f.port, { action: 'trash-files', storageKeys: ['b.pdf'] }, 'day-2')).resolves.toBeTruthy();
   f.values.references = ['used.png'];
   await expect(maintainAttachments(f.port, { action: 'trash-files', storageKeys: ['b.pdf'] }, 'day-2')).rejects.toThrow('changed');
-  expect(f.values.trash).toEqual(['a.png']);
+  expect(f.values.trash).toEqual(['a.png', 'c.jpg']);
 });
 
 it('deletes only the chosen files from the trash', async () => {

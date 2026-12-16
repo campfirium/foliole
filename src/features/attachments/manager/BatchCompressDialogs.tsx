@@ -35,7 +35,7 @@ export function BatchCompressConfirm(props: { files: readonly NativeUsedAttachme
   const [mode, setMode] = useState<PdfCompressMode>('smaller');
   const pdfs = props.files.filter((file) => file.kind === 'pdf').length;
   const images = props.files.length - pdfs;
-  const counted = (key: string, count: number) => t(`${KEY}.${key}${count === 1 ? 'One' : ''}`, { count });
+  const counted = (key: 'sectionImages' | 'sectionPdf' | 'titleFiles' | 'titleImages', count: number) => t(`${KEY}.${key}${count === 1 ? 'One' : ''}`, { count });
   return (
     <AppNoticeDialog onOpenChange={(open) => { if (!open) props.onCancel(); }} open>
       <AppDialogPortal>

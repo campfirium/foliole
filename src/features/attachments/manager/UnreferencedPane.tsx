@@ -9,7 +9,7 @@ import { cachedAttachmentFileLabel, loadAttachmentFileLabel } from './attachment
 import { formatAttachmentSize } from './attachmentManagerView';
 import { ManagerList } from './ManagerList';
 
-const ROW = 'grid grid-cols-[28px_minmax(0,1fr)_180px_96px] items-center gap-4 px-6';
+const ROW = 'grid grid-cols-[28px_minmax(0,1fr)_96px] items-center gap-4 px-6';
 const KEY = 'settings.attachments.manager.unreferenced';
 
 function useFileLabel(storageKey: string) {
@@ -38,19 +38,14 @@ function FileName(props: { file: UnreferencedAttachment }) {
   );
 }
 
-function statusText(t: ReturnType<typeof useTranslation>, file: UnreferencedAttachment, threshold: number) {
-  const left = threshold - file.observedDays;
-  return left <= 0 ? t(`${KEY}.ready`) : t(`${KEY}.daysLeft`, { count: left });
-}
-
-function TrashFooter(props: { bytes: number; keys: string[]; onTrash: (storageKeys: string[]) => Promise<void>; threshold: number }) {
+function TrashFooter(props: { bytes: number; keys: string[]; onTrash: (storageKeys: string[]) => Promise<void> }) {
   const t = useTranslation();
   const [moving, setMoving] = useState(false);
   return (
     <footer className="flex min-h-16 flex-none items-center gap-2.5 border-t border-foreground/[0.06] px-6">
       <span className="flex-1 text-ui-md text-foreground/70">
         {props.keys.length ? t('settings.attachments.manager.selected', { count: props.keys.length, size: formatAttachmentSize(props.bytes) })
-          : t(`${KEY}.note`, { count: props.threshold })}
+          : t(`${KEY}.note`)}
       </span>
       <AppButton disabled={moving || !props.keys.length} onClick={() => {
         setMoving(true);
@@ -64,7 +59,6 @@ export function UnreferencedPane(props: {
   files: readonly UnreferencedAttachment[];
   onTrash: (storageKeys: string[]) => Promise<void>;
   query: string;
-  threshold: number;
 }) {
   const t = useTranslation();
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
@@ -76,37 +70,33 @@ export function UnreferencedPane(props: {
       return !needle || text.toLocaleLowerCase().includes(needle) || file.storageKey.includes(needle);
     });
   }, [props.files, props.query]);
-  const ready = (file: UnreferencedAttachment) => file.observedDays >= props.threshold;
-  const selectable = visible.filter(ready);
-  // Only rows the search shows and the threshold allows count, so a hidden or protected file is never moved.
-  const chosen = selectable.filter((file) => selected.has(file.storageKey));
+  // Only rows the search shows count, so a file hidden by the search is never moved.
+  const chosen = visible.filter((file) => selected.has(file.storageKey));
   const selectedBytes = chosen.reduce((sum, file) => sum + file.sizeBytes, 0);
   const toggle = (key: string) => setSelected((current) => {
     const next = new Set(current);
     if (!next.delete(key)) next.add(key);
     return next;
   });
-  const allSelected = selectable.length > 0 && chosen.length === selectable.length;
+  const allSelected = visible.length > 0 && chosen.length === visible.length;
   return (
     <>
       <div className={`${ROW} flex-none border-b border-foreground/[0.06] py-2.5 text-ui-base text-foreground/55`}>
-        <input aria-label={t('settings.attachments.manager.selectAll')} checked={allSelected} disabled={!selectable.length}
-          onChange={() => setSelected(allSelected ? new Set() : new Set(selectable.map((file) => file.storageKey)))} className="size-[18px]" type="checkbox" />
+        <input aria-label={t('settings.attachments.manager.selectAll')} checked={allSelected} disabled={!visible.length}
+          onChange={() => setSelected(allSelected ? new Set() : new Set(visible.map((file) => file.storageKey)))} className="size-[18px]" type="checkbox" />
         <span>{t('settings.attachments.manager.column.name')}</span>
-        <span>{t(`${KEY}.column.status`)}</span>
         <span className="text-right">{t('settings.attachments.manager.column.size')}</span>
       </div>
       <ManagerList empty={<p className="p-10 text-center text-ui-md text-foreground/45">{t(`${KEY}.empty`)}</p>}
         getKey={(file) => file.storageKey} items={visible} renderRow={(file) => (
           <div className={`${ROW} h-11 border-b border-foreground/[0.04]`} role="listitem">
             <input aria-label={t('settings.attachments.manager.selectRow', { name: file.storageKey })} checked={selected.has(file.storageKey)}
-              disabled={!ready(file)} onChange={() => toggle(file.storageKey)} className="size-[18px]" type="checkbox" />
+              onChange={() => toggle(file.storageKey)} className="size-[18px]" type="checkbox" />
             <FileName file={file} />
-            <span className="text-ui-md text-foreground/65">{statusText(t, file, props.threshold)}</span>
             <span className="text-right text-ui-md tabular-nums text-foreground/75">{formatAttachmentSize(file.sizeBytes)}</span>
           </div>
         )} />
-      <TrashFooter bytes={selectedBytes} keys={chosen.map((file) => file.storageKey)} onTrash={props.onTrash} threshold={props.threshold} />
+      <TrashFooter bytes={selectedBytes} keys={chosen.map((file) => file.storageKey)} onTrash={props.onTrash} />
     </>
   );
 }

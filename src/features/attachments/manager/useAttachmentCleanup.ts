@@ -6,7 +6,7 @@ import { runAttachmentMaintenance } from '../../../shared/platform/attachments/a
 export type AttachmentCleanupLoad =
   | { status: 'loading' }
   | { status: 'failed' }
-  | { status: 'ready'; threshold: number; trash: AttachmentFileEntry[]; unreferenced: UnreferencedAttachment[] };
+  | { status: 'ready'; trash: AttachmentFileEntry[]; unreferenced: UnreferencedAttachment[] };
 
 /**
  * One read serves both cleanup tabs, since a file moving to or from the trash changes both lists. Every change
@@ -21,7 +21,7 @@ export function useAttachmentCleanup() {
       .then((status) => {
         if (!current) return;
         setLoad(status?.unreferenced
-          ? { status: 'ready', threshold: status.observationThreshold, trash: status.trash, unreferenced: status.unreferenced }
+          ? { status: 'ready', trash: status.trash, unreferenced: status.unreferenced }
           : { status: 'failed' });
       })
       .catch(() => { if (current) setLoad({ status: 'failed' }); });
