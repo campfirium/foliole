@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 import type { NativeUsedAttachment } from '../../../../lib/platform/nativeAttachmentListContract';
@@ -111,14 +112,14 @@ function tabSize(files: NativeUsedAttachment[], cleanup: AttachmentCleanupLoad, 
 function TabBar(props: { cleanup: AttachmentCleanupLoad; files: NativeUsedAttachment[]; view: ManagerSelection }) {
   const t = useTranslation();
   return (
-    <div className="flex flex-none gap-5 border-b border-foreground/[0.06] px-4" role="tablist">
+    <div className="flex flex-none gap-5" role="tablist">
       {TABS.map((id) => {
         const size = tabSize(props.files, props.cleanup, id);
         return (
-        <button aria-selected={props.view.tab === id} className="border-b-2 border-transparent py-2 text-ui-sm text-foreground/60 aria-selected:border-foreground aria-selected:font-medium aria-selected:text-foreground"
+        <button aria-selected={props.view.tab === id} className="border-b-2 border-transparent py-2.5 text-ui-md text-foreground/70 hover:text-foreground aria-selected:border-foreground aria-selected:font-medium aria-selected:text-foreground"
           key={id} onClick={() => props.view.setTab(id)} role="tab" type="button">
           {t(`settings.attachments.manager.tab.${id}`)}
-          {size === null ? null : <span className="ml-1.5 text-ui-xs font-normal text-foreground/40">{formatAttachmentSize(size)}</span>}
+          {size === null ? null : <span className="ml-1.5 text-ui-xs font-normal text-foreground/45">{formatAttachmentSize(size)}</span>}
         </button>
         );
       })}
@@ -130,7 +131,7 @@ function ListHeader(props: { view: ManagerSelection }) {
   const t = useTranslation();
   const { view } = props;
   return (
-    <div className={`${ROW} flex-none border-y border-foreground/[0.06] py-1.5`}>
+    <div className={`${ROW} flex-none border-b border-foreground/[0.06] py-1.5`}>
       <input aria-label={t('settings.attachments.manager.selectAll')} checked={view.allSelected} disabled={!view.visible.length}
         onChange={view.toggleAll} type="checkbox" />
       <SortHeader column="name" label={t('settings.attachments.manager.column.name')} onSort={view.onSort} sort={view.sort} />
@@ -150,7 +151,7 @@ function Rows(props: { load: Load; view: ManagerSelection; onOpenNode: (nodeId: 
     </p>
   );
   return <ManagerList empty={message} getKey={(file) => file.storage_key} items={load.status === 'ready' ? view.visible : []} renderRow={(file) => (
-    <div className={`${ROW} h-[41px] border-b border-foreground/[0.04] data-[selected=true]:bg-[var(--app-control-bg-hover-color)]`}
+    <div className={`${ROW} h-[33px] border-b border-foreground/[0.04] data-[selected=true]:bg-[var(--app-control-bg-hover-color)]`}
       data-selected={view.selected.has(file.storage_key)} role="listitem">
       <input aria-label={t('settings.attachments.manager.selectRow', { name: file.name })} checked={view.selected.has(file.storage_key)}
         onChange={() => view.toggle(file.storage_key)} type="checkbox" />
@@ -212,7 +213,18 @@ function useManagerCompress(view: ManagerSelection, reload: () => void) {
   };
 }
 
-function CleanupTab(props: { cleanup: ReturnType<typeof useAttachmentCleanup>; tab: 'trash' | 'unreferenced' }) {
+function SearchField(props: { onChange: (value: string) => void; value: string }) {
+  const t = useTranslation();
+  return (
+    <div className="relative ml-auto w-56 flex-none">
+      <Search aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-foreground/45" />
+      <AppInput aria-label={t('settings.attachments.manager.search')} className="h-8 pl-8 text-ui-sm" onChange={(event) => props.onChange(event.target.value)}
+        placeholder={t('settings.attachments.manager.search')} type="search" value={props.value} />
+    </div>
+  );
+}
+
+function CleanupTab(props: { cleanup: ReturnType<typeof useAttachmentCleanup>; query: string; tab: 'trash' | 'unreferenced' }) {
   const t = useTranslation();
   const { cleanup } = props;
   if (cleanup.load.status !== 'ready') {
@@ -224,7 +236,7 @@ function CleanupTab(props: { cleanup: ReturnType<typeof useAttachmentCleanup>; t
   }
   return props.tab === 'trash'
     ? <TrashPane files={cleanup.load.trash} onRemove={cleanup.remove} onRestore={cleanup.restore} />
-    : <UnreferencedPane files={cleanup.load.unreferenced} onTrash={cleanup.trash} threshold={cleanup.load.threshold} />;
+    : <UnreferencedPane files={cleanup.load.unreferenced} onTrash={cleanup.trash} query={props.query} threshold={cleanup.load.threshold} />;
 }
 
 export function AttachmentManagerDialog(props: { onClose: () => void; onOpenNode: (nodeId: string) => void }) {
@@ -242,13 +254,12 @@ export function AttachmentManagerDialog(props: { onClose: () => void; onOpenNode
         <AppDialogContent aria-describedby={undefined} className="h-[min(760px,calc(100vh-48px))] w-[min(960px,calc(100vw-48px))]" layout="task">
           <AppDialogTitle>{t('settings.attachments.manager.title')}</AppDialogTitle>
           <AppDialogBody className="flex min-h-0 flex-1 flex-col overflow-hidden !p-0">
-            <TabBar cleanup={cleanup.load} files={files} view={view} />
-            {view.tab === 'unreferenced' || view.tab === 'trash' ? <CleanupTab cleanup={cleanup} tab={view.tab} /> : (
+            <div className="flex flex-none items-center gap-4 border-b border-foreground/[0.06] px-4">
+              <TabBar cleanup={cleanup.load} files={files} view={view} />
+              {view.tab === 'trash' ? null : <SearchField onChange={view.setQuery} value={view.query} />}
+            </div>
+            {view.tab === 'unreferenced' || view.tab === 'trash' ? <CleanupTab cleanup={cleanup} query={view.query} tab={view.tab} /> : (
               <>
-                <div className="flex-none px-4 py-2.5">
-                  <AppInput aria-label={t('settings.attachments.manager.search')} className="w-72" onChange={(event) => view.setQuery(event.target.value)}
-                    placeholder={t('settings.attachments.manager.search')} type="search" value={view.query} />
-                </div>
                 <ListHeader view={view} />
                 <Rows load={load} onOpenNode={props.onOpenNode} view={view} />
                 <Footer batch={batch} onCompress={compress.open} view={view} />

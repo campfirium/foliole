@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { UnreferencedAttachment } from '../../../../lib/platform/attachmentMaintenanceContract';
 import { useTranslation } from '../../../shared/localization/LocalizationProvider';
 import { openAttachmentFile } from '../../../shared/platform/desktop/attachmentListActions';
-import { AppButton, AppInput } from '../../../shared/ui';
+import { AppButton } from '../../../shared/ui';
 
 import { cachedAttachmentFileLabel, loadAttachmentFileLabel } from './attachmentFileLabel';
 import { formatAttachmentSize } from './attachmentManagerView';
@@ -32,7 +32,7 @@ function FileName(props: { file: UnreferencedAttachment }) {
   return (
     <button className="flex min-w-0 items-center gap-2 text-left text-ui-sm hover:underline" onClick={() => { void openAttachmentFile(props.file.storageKey, false); }}
       title={t(`${KEY}.open`)} type="button">
-      {label?.kind === 'image' ? <img alt="" className="size-7 flex-none rounded-sm object-cover" src={label.url} /> : null}
+      {label?.kind === 'image' ? <img alt="" className="size-6 flex-none rounded-sm object-cover" src={label.url} /> : null}
       <span className="truncate">{text}</span>
     </button>
   );
@@ -43,13 +43,14 @@ function statusText(t: ReturnType<typeof useTranslation>, file: UnreferencedAtta
   return left <= 0 ? t(`${KEY}.ready`) : t(`${KEY}.daysLeft`, { count: left });
 }
 
-function TrashFooter(props: { bytes: number; keys: string[]; onTrash: (storageKeys: string[]) => Promise<void> }) {
+function TrashFooter(props: { bytes: number; keys: string[]; onTrash: (storageKeys: string[]) => Promise<void>; threshold: number }) {
   const t = useTranslation();
   const [moving, setMoving] = useState(false);
   return (
     <footer className="flex min-h-12 flex-none items-center gap-2 border-t border-foreground/[0.06] px-4">
       <span className="flex-1 text-ui-sm text-foreground/60">
-        {props.keys.length ? t('settings.attachments.manager.selected', { count: props.keys.length, size: formatAttachmentSize(props.bytes) }) : ''}
+        {props.keys.length ? t('settings.attachments.manager.selected', { count: props.keys.length, size: formatAttachmentSize(props.bytes) })
+          : t(`${KEY}.note`, { count: props.threshold })}
       </span>
       {props.keys.length ? (
         <AppButton disabled={moving} onClick={() => {
@@ -64,19 +65,19 @@ function TrashFooter(props: { bytes: number; keys: string[]; onTrash: (storageKe
 export function UnreferencedPane(props: {
   files: readonly UnreferencedAttachment[];
   onTrash: (storageKeys: string[]) => Promise<void>;
+  query: string;
   threshold: number;
 }) {
   const t = useTranslation();
-  const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const visible = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase();
+    const needle = props.query.trim().toLocaleLowerCase();
     return [...props.files].sort((a, b) => b.sizeBytes - a.sizeBytes).filter((file) => {
       const label = cachedAttachmentFileLabel(file.storageKey);
       const text = label?.kind === 'pdf' ? `${label.title ?? ''} pdf` : label?.kind === 'image' ? 'image' : file.storageKey;
       return !needle || text.toLocaleLowerCase().includes(needle) || file.storageKey.includes(needle);
     });
-  }, [props.files, query]);
+  }, [props.files, props.query]);
   const ready = (file: UnreferencedAttachment) => file.observedDays >= props.threshold;
   const selectable = visible.filter(ready);
   // Only rows the search shows and the threshold allows count, so a hidden or protected file is never moved.
@@ -90,12 +91,7 @@ export function UnreferencedPane(props: {
   const allSelected = selectable.length > 0 && chosen.length === selectable.length;
   return (
     <>
-      <div className="flex flex-none items-center gap-3 px-4 py-2.5">
-        <AppInput aria-label={t('settings.attachments.manager.search')} className="w-72" onChange={(event) => setQuery(event.target.value)}
-          placeholder={t('settings.attachments.manager.search')} type="search" value={query} />
-        <span className="text-ui-xs text-foreground/50">{t(`${KEY}.note`, { count: props.threshold })}</span>
-      </div>
-      <div className={`${ROW} flex-none border-y border-foreground/[0.06] py-1.5 text-ui-xs text-foreground/50`}>
+      <div className={`${ROW} flex-none border-b border-foreground/[0.06] py-1.5 text-ui-xs text-foreground/50`}>
         <input aria-label={t('settings.attachments.manager.selectAll')} checked={allSelected} disabled={!selectable.length}
           onChange={() => setSelected(allSelected ? new Set() : new Set(selectable.map((file) => file.storageKey)))} type="checkbox" />
         <span>{t('settings.attachments.manager.column.name')}</span>
@@ -104,7 +100,7 @@ export function UnreferencedPane(props: {
       </div>
       <ManagerList empty={<p className="p-10 text-center text-ui-sm text-foreground/45">{t(`${KEY}.empty`)}</p>}
         getKey={(file) => file.storageKey} items={visible} renderRow={(file) => (
-          <div className={`${ROW} h-[41px] border-b border-foreground/[0.04]`} role="listitem">
+          <div className={`${ROW} h-[33px] border-b border-foreground/[0.04]`} role="listitem">
             <input aria-label={t('settings.attachments.manager.selectRow', { name: file.storageKey })} checked={selected.has(file.storageKey)}
               disabled={!ready(file)} onChange={() => toggle(file.storageKey)} type="checkbox" />
             <FileName file={file} />
@@ -112,7 +108,7 @@ export function UnreferencedPane(props: {
             <span className="text-right text-ui-sm tabular-nums text-foreground/70">{formatAttachmentSize(file.sizeBytes)}</span>
           </div>
         )} />
-      <TrashFooter bytes={selectedBytes} keys={chosen.map((file) => file.storageKey)} onTrash={props.onTrash} />
+      <TrashFooter bytes={selectedBytes} keys={chosen.map((file) => file.storageKey)} onTrash={props.onTrash} threshold={props.threshold} />
     </>
   );
 }

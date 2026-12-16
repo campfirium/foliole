@@ -94,11 +94,33 @@ it('mounts only the rows near the viewport when the library holds thousands of a
   })));
   renderWithLocalization(<AttachmentManagerDialog onClose={vi.fn()} onOpenNode={vi.fn()} />);
 
-  await waitFor(() => expect(screen.getByText('File 0.pdf')).toBeInTheDocument());
-  // Rows sit in the virtual list's positioned wrappers, so count mounted rows straight from the DOM.
-  const rows = document.querySelectorAll('[role=listitem]');
-  expect(rows.length).toBeGreaterThan(0);
-  expect(rows.length).toBeLessThan(60);
+  // jsdom gives the list no height, so rows can come and go as the virtualizer settles; check them while they show.
+  await waitFor(() => {
+    const rows = document.querySelectorAll('[role=listitem]').length;
+    expect(rows).toBeGreaterThan(0);
+    expect(rows).toBeLessThan(60);
+  });
   fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
   expect(screen.getByText(/^3,?000 selected/)).toBeInTheDocument();
+});
+
+it('shows what happens to each kind of selected file and only the kinds selected', async () => {
+  renderWithLocalization(<AttachmentManagerDialog onClose={vi.fn()} onOpenNode={vi.fn()} />);
+  await screen.findByText('Book.pdf');
+
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Compress…' }));
+  let dialog = await screen.findByRole('dialog', { name: 'Compress files (2)' });
+  expect(within(dialog).getByRole('heading', { name: 'PDFs (1)' })).toBeInTheDocument();
+  expect(within(dialog).getByRole('radio', { name: /Text layer only/ })).toBeInTheDocument();
+  expect(within(dialog).getByRole('heading', { name: 'Images (1)' })).toBeInTheDocument();
+  expect(within(dialog).getByText(/scaled down/)).toBeInTheDocument();
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+  fireEvent.click(screen.getByRole('tab', { name: /^Images/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Compress…' }));
+  dialog = await screen.findByRole('dialog', { name: 'Compress images (1)' });
+  expect(within(dialog).queryByRole('heading', { name: /PDFs/ })).not.toBeInTheDocument();
+  expect(within(dialog).queryByRole('radio')).not.toBeInTheDocument();
+  expect(within(dialog).getByRole('heading', { name: 'Images (1)' })).toBeInTheDocument();
 });

@@ -89,7 +89,7 @@ export function TrashPane(props: {
   };
   return (
     <>
-      <div className={`${ROW} mt-2 flex-none border-y border-foreground/[0.06] py-1.5 text-ui-xs text-foreground/50`}>
+      <div className={`${ROW} flex-none border-b border-foreground/[0.06] py-1.5 text-ui-xs text-foreground/50`}>
         <input aria-label={t('settings.attachments.manager.selectAll')} checked={allSelected} disabled={!files.length}
           onChange={() => setSelected(allSelected ? new Set() : new Set(files.map((file) => file.storageKey)))} type="checkbox" />
         <span>{t('settings.attachments.manager.column.name')}</span>
@@ -97,7 +97,7 @@ export function TrashPane(props: {
       </div>
       <ManagerList empty={<p className="p-10 text-center text-ui-sm text-foreground/45">{t(`${KEY}.empty`)}</p>}
         getKey={(file) => file.storageKey} items={files} renderRow={(file) => (
-          <div className={`${ROW} h-[41px] border-b border-foreground/[0.04]`} role="listitem">
+          <div className={`${ROW} h-[33px] border-b border-foreground/[0.04]`} role="listitem">
             <input aria-label={t('settings.attachments.manager.selectRow', { name: trashName(t, file.storageKey) })}
               checked={selected.has(file.storageKey)} onChange={() => toggle(file.storageKey)} type="checkbox" />
             <button className="truncate text-left text-ui-sm hover:underline" onClick={() => { void openAttachmentFile(file.storageKey, true); }}
