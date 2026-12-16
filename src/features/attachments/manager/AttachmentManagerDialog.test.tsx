@@ -15,7 +15,9 @@ const MB = 1024 * 1024;
 
 beforeEach(() => {
   runAttachmentMaintenance.mockReset();
-  runAttachmentMaintenance.mockResolvedValue({ observationThreshold: 30, unreferenced: [
+  runAttachmentMaintenance.mockResolvedValue({ observationThreshold: 30, trash: [
+    { storageKey: 'aaaaaaaa11.pdf', sizeBytes: 5 * MB }, { storageKey: 'bbbbbbbb22.png', sizeBytes: 1 * MB }
+  ], unreferenced: [
     { storageKey: 'old.pdf', sizeBytes: 12 * MB, observedDays: 30 },
     { storageKey: 'new.png', sizeBytes: 2 * MB, observedDays: 18 }
   ] });
@@ -62,4 +64,23 @@ it('lists unreferenced files with their status and moves only files past the thr
   expect(screen.getByText('1 selected · 12 MB')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Move to Trash' }));
   await waitFor(() => expect(runAttachmentMaintenance).toHaveBeenCalledWith({ action: 'trash-files', storageKeys: ['old.pdf'] }));
+});
+
+it('restores trashed files and deletes them permanently only after confirmation', async () => {
+  renderWithLocalization(<AttachmentManagerDialog onClose={vi.fn()} onOpenNode={vi.fn()} />);
+  await screen.findByText('Book.pdf');
+  fireEvent.click(screen.getByRole('tab', { name: /^Trash/ }));
+
+  expect(screen.getByRole('tab', { name: /^Trash/ })).toHaveTextContent('6 MB');
+  expect(screen.getByText('PDF · aaaaaaaa')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Select Image (PNG) · bbbbbbbb' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
+  await waitFor(() => expect(runAttachmentMaintenance).toHaveBeenCalledWith({ action: 'restore', storageKeys: ['bbbbbbbb22.png'] }));
+
+  fireEvent.click(await screen.findByRole('checkbox', { name: 'Select PDF · aaaaaaaa' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Delete Permanently' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Delete files permanently (1)?' });
+  expect(runAttachmentMaintenance).not.toHaveBeenCalledWith(expect.objectContaining({ action: 'remove-trash-files' }));
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Delete Permanently' }));
+  await waitFor(() => expect(runAttachmentMaintenance).toHaveBeenCalledWith({ action: 'remove-trash-files', storageKeys: ['aaaaaaaa11.pdf'] }));
 });

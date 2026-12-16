@@ -87,3 +87,12 @@ it('offers touch choices without opening a keyboard and discards an unconfirmed 
   await waitFor(() => expect(fixture.run).toHaveBeenCalledWith({ action: 'configure', settings: { automatic: true, observationThreshold: 60 } }));
   expect(await screen.findByRole('button', { name: 'Days unused before cleanup 60 days' })).toBeInTheDocument();
 });
+
+it('leaves per-file cleanup to Manage Attachments on desktop', async () => {
+  const view = render(<SettingsAttachmentStorageSection />);
+  expect(await screen.findByRole('button', { name: 'Manage attachments…' })).toBeInTheDocument();
+  expect(screen.queryByText('Unused attachments')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Mark ready to clean' })).not.toBeInTheDocument();
+  expect(screen.queryByText('Ready to clean')).not.toBeInTheDocument();
+  view.unmount();
+});

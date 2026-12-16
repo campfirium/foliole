@@ -1,7 +1,7 @@
 import type { NativeUsedAttachment } from '../../../../lib/platform/nativeAttachmentListContract';
 
 /** The in-use tabs list files topics show; unreferenced lists files no topic uses. */
-export type AttachmentManagerTab = 'all' | 'pdf' | 'image' | 'unreferenced';
+export type AttachmentManagerTab = 'all' | 'pdf' | 'image' | 'unreferenced' | 'trash';
 export type AttachmentSortKey = 'name' | 'path' | 'size';
 export interface AttachmentSort { key: AttachmentSortKey; ascending: boolean }
 

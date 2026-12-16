@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 
 import type { UnreferencedAttachment } from '../../../../lib/platform/attachmentMaintenanceContract';
 import { useTranslation } from '../../../shared/localization/LocalizationProvider';
-import { runAttachmentMaintenance } from '../../../shared/platform/attachments/attachmentMaintenance';
 import { openAttachmentFile } from '../../../shared/platform/desktop/attachmentListActions';
 import { AppButton, AppInput } from '../../../shared/ui';
 
@@ -11,32 +10,6 @@ import { formatAttachmentSize } from './attachmentManagerView';
 
 const ROW = 'grid grid-cols-[28px_minmax(0,1fr)_160px_80px] items-center gap-3 px-4';
 const KEY = 'settings.attachments.manager.unreferenced';
-
-type UnreferencedLoad = { status: 'loading' } | { status: 'failed' } | { files: UnreferencedAttachment[]; status: 'ready'; threshold: number };
-
-/** Moving to the trash rechecks references in the main process; the list then reloads from what is left. */
-export function useUnreferencedFiles() {
-  const [load, setLoad] = useState<UnreferencedLoad>({ status: 'loading' });
-  const [generation, setGeneration] = useState(0);
-  useEffect(() => {
-    let current = true;
-    runAttachmentMaintenance({ action: 'unreferenced' })
-      .then((status) => {
-        if (!current) return;
-        setLoad(status?.unreferenced ? { files: status.unreferenced, status: 'ready', threshold: status.observationThreshold } : { status: 'failed' });
-      })
-      .catch(() => { if (current) setLoad({ status: 'failed' }); });
-    return () => { current = false; };
-  }, [generation]);
-  const reload = () => setGeneration((value) => value + 1);
-  return {
-    load,
-    trash: async (storageKeys: string[]) => {
-      await runAttachmentMaintenance({ action: 'trash-files', storageKeys }).catch(() => undefined);
-      reload();
-    }
-  };
-}
 
 /** Labels load one file at a time, so a long list does not open every PDF at once. */
 function useFileLabels(keys: readonly string[]) {

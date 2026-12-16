@@ -14,10 +14,12 @@ import {
   type AttachmentManagerTab, type AttachmentSort, type AttachmentSortKey
 } from './attachmentManagerView';
 import { BatchCompressConfirm, BatchCompressDone } from './BatchCompressDialogs';
-import { UnreferencedPane, useUnreferencedFiles } from './UnreferencedPane';
+import { TrashPane } from './TrashPane';
+import { UnreferencedPane } from './UnreferencedPane';
+import { cleanupBytes, useAttachmentCleanup, type AttachmentCleanupLoad } from './useAttachmentCleanup';
 import { useBatchCompress } from './useBatchCompress';
 
-const TABS: AttachmentManagerTab[] = ['all', 'pdf', 'image', 'unreferenced'];
+const TABS: AttachmentManagerTab[] = ['all', 'pdf', 'image', 'unreferenced', 'trash'];
 const ROW = 'grid grid-cols-[28px_minmax(0,1.3fr)_minmax(0,1fr)_80px] items-center gap-3 px-4';
 
 type Load = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; files: NativeUsedAttachment[] };
@@ -97,21 +99,28 @@ function useManagerSelection(files: NativeUsedAttachment[]) {
 
 type ManagerSelection = ReturnType<typeof useManagerSelection>;
 
-function TabBar(props: { files: NativeUsedAttachment[]; unreferencedBytes: number | null; view: ManagerSelection }) {
+function tabSize(files: NativeUsedAttachment[], cleanup: AttachmentCleanupLoad, tab: AttachmentManagerTab) {
+  if (tab !== 'unreferenced' && tab !== 'trash') return tabBytes(files, tab);
+  if (cleanup.status !== 'ready') return null;
+  const listed = tab === 'trash' ? cleanup.trash : cleanup.unreferenced;
+  // An empty list shows no size rather than the smallest rounded one.
+  return listed.length ? cleanupBytes(listed) : null;
+}
+
+function TabBar(props: { cleanup: AttachmentCleanupLoad; files: NativeUsedAttachment[]; view: ManagerSelection }) {
   const t = useTranslation();
   return (
     <div className="flex flex-none gap-5 border-b border-foreground/[0.06] px-4" role="tablist">
-      {TABS.map((id) => (
+      {TABS.map((id) => {
+        const size = tabSize(props.files, props.cleanup, id);
+        return (
         <button aria-selected={props.view.tab === id} className="border-b-2 border-transparent py-2 text-ui-sm text-foreground/60 aria-selected:border-foreground aria-selected:font-medium aria-selected:text-foreground"
           key={id} onClick={() => props.view.setTab(id)} role="tab" type="button">
           {t(`settings.attachments.manager.tab.${id}`)}
-          {id === 'unreferenced' && props.unreferencedBytes === null ? null : (
-            <span className="ml-1.5 text-ui-xs font-normal text-foreground/40">
-              {formatAttachmentSize(id === 'unreferenced' ? props.unreferencedBytes ?? 0 : tabBytes(props.files, id))}
-            </span>
-          )}
+          {size === null ? null : <span className="ml-1.5 text-ui-xs font-normal text-foreground/40">{formatAttachmentSize(size)}</span>}
         </button>
-      ))}
+        );
+      })}
     </div>
   );
 }
@@ -204,6 +213,21 @@ function useManagerCompress(view: ManagerSelection, reload: () => void) {
   };
 }
 
+function CleanupTab(props: { cleanup: ReturnType<typeof useAttachmentCleanup>; tab: 'trash' | 'unreferenced' }) {
+  const t = useTranslation();
+  const { cleanup } = props;
+  if (cleanup.load.status !== 'ready') {
+    return (
+      <p className="p-10 text-center text-ui-sm text-foreground/45">
+        {t(cleanup.load.status === 'loading' ? 'settings.attachments.manager.loading' : 'settings.attachments.manager.loadFailed')}
+      </p>
+    );
+  }
+  return props.tab === 'trash'
+    ? <TrashPane files={cleanup.load.trash} onRemove={cleanup.remove} onRestore={cleanup.restore} />
+    : <UnreferencedPane files={cleanup.load.unreferenced} onTrash={cleanup.trash} threshold={cleanup.load.threshold} />;
+}
+
 export function AttachmentManagerDialog(props: { onClose: () => void; onOpenNode: (nodeId: string) => void }) {
   const t = useTranslation();
   const { load, reload } = useAttachmentList();
@@ -211,9 +235,7 @@ export function AttachmentManagerDialog(props: { onClose: () => void; onOpenNode
   const view = useManagerSelection(files);
   const compress = useManagerCompress(view, reload);
   const { batch } = compress;
-  const unreferenced = useUnreferencedFiles();
-  const unreferencedBytes = unreferenced.load.status === 'ready'
-    ? unreferenced.load.files.reduce((sum, file) => sum + file.sizeBytes, 0) : null;
+  const cleanup = useAttachmentCleanup();
   return (
     <AppDialog onOpenChange={(open) => { if (!open) props.onClose(); }} open>
       <AppDialogPortal>
@@ -221,16 +243,8 @@ export function AttachmentManagerDialog(props: { onClose: () => void; onOpenNode
         <AppDialogContent aria-describedby={undefined} className="h-[min(760px,calc(100vh-48px))] w-[min(960px,calc(100vw-48px))]" layout="task">
           <AppDialogTitle>{t('settings.attachments.manager.title')}</AppDialogTitle>
           <AppDialogBody className="flex min-h-0 flex-1 flex-col overflow-hidden !p-0">
-            <TabBar files={files} unreferencedBytes={unreferencedBytes} view={view} />
-            {view.tab === 'unreferenced' ? (
-              unreferenced.load.status === 'ready'
-                ? <UnreferencedPane files={unreferenced.load.files} onTrash={unreferenced.trash} threshold={unreferenced.load.threshold} />
-                : (
-                  <p className="p-10 text-center text-ui-sm text-foreground/45">
-                    {t(unreferenced.load.status === 'loading' ? 'settings.attachments.manager.loading' : 'settings.attachments.manager.loadFailed')}
-                  </p>
-                )
-            ) : (
+            <TabBar cleanup={cleanup.load} files={files} view={view} />
+            {view.tab === 'unreferenced' || view.tab === 'trash' ? <CleanupTab cleanup={cleanup} tab={view.tab} /> : (
               <>
                 <div className="flex-none px-4 py-2.5">
                   <AppInput aria-label={t('settings.attachments.manager.search')} className="w-72" onChange={(event) => view.setQuery(event.target.value)}

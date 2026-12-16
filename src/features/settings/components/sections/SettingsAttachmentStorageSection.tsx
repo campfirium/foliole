@@ -45,6 +45,8 @@ export function SettingsAttachmentStorageSection({ unavailable = false, mobile =
           {t('settings.attachments.manage')}
         </AppButton></SettingsControlSlot>}
       </SettingsRow>
+      {/* Desktop handles unreferenced and trashed files per file in Manage Attachments; mobile has no such panel. */}
+      {mobile ? <>
       <SettingsRow controlLayout={mobile ? 'inline' : 'stacked'} title={t('settings.attachments.eligible')}
         description={status ? `${bytes(status.eligibleBytes)} · ${t('settings.attachments.eligibleHint')}` : '—'}>
         <SettingsControlSlot><AppButton disabled={busy || !status || (mobile && status.eligibleBytes === 0)} onClick={() => void run({ action: 'clean' })} size="sm">
@@ -53,6 +55,7 @@ export function SettingsAttachmentStorageSection({ unavailable = false, mobile =
       </SettingsRow>
       <AttachmentTrashRow mobile={mobile} status={status} busy={busy} onEmpty={() => setConfirmEmpty(true)}
         onRestore={() => void run({ action: 'restore', storageKeys: status?.trash.map(file => file.storageKey) ?? [] })} />
+      </> : null}
       <AttachmentCleanupThresholdDialog open={editThreshold} value={status?.observationThreshold ?? 30}
         onOpenChange={setEditThreshold} onSave={observationThreshold => {
           setEditThreshold(false);
