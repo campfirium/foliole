@@ -1,10 +1,11 @@
-import { Download } from 'lucide-react';
+import { Download, FileDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { useTranslation } from '../../../shared/localization/LocalizationProvider';
 import { exportNodePdf } from '../../../shared/platform/desktop/attachmentPdfActions';
 import { loadRuntimeNodeSourceDetails } from '../../../shared/platform/nodeSourceRuntimeRepository';
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
+import { requestPdfCompressPanel } from '../../pdf/compress/pdfCompressPanelRequest';
 
 import { NodeContextMenuItem, NodeContextMenuSeparator } from './nodeListContextMenuPresentation';
 import { ReadwiseSourceMenuItems } from './ReadwiseSourceMenuItems';
@@ -46,6 +47,9 @@ export function PdfSourceMenuItems(props: {
       {pdfAvailable ? (
         <>
           {props.hasPreviousGroup ? <NodeContextMenuSeparator /> : null}
+          <NodeContextMenuItem icon={FileDown} onSelect={() => props.nodeId && requestPdfCompressPanel(props.nodeId)}>
+            {t('desktop.pdf.compress.action')}
+          </NodeContextMenuItem>
           <NodeContextMenuItem icon={Download} onSelect={() => void exportPdf()}>
             {t('desktop.pdf.export.action')}
           </NodeContextMenuItem>

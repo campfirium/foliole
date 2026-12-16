@@ -1,3 +1,5 @@
+import { PdfCompressPanelHost } from '../../features/pdf/compress/PdfCompressPanelHost';
+
 import { BodyOverflowDialogHost } from './BodyOverflowDialogHost';
 import { DiscoursePublishDialogHost } from './DiscoursePublishDialogHost';
 import { FoliolePublishDialogHost } from './FoliolePublishDialogHost';
@@ -14,6 +16,7 @@ export function WorkspacePublishDialogHosts() {
       <SplitTopicDialogHost />
       <FoliolePublishDialogHost />
       <FoliolePublishedDeleteDialogHost />
+      <PdfCompressPanelHost />
     </>
   );
 }

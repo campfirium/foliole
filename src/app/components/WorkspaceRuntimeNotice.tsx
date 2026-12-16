@@ -53,6 +53,11 @@ function RuntimeNoticeSurface({ notice }: { notice: NonNullable<ReturnType<typeo
         onMouseLeave={() => setHovered(false)}
       >
         <span className="min-w-0 [overflow-wrap:anywhere]">{notice.message}</span>
+        {notice.secondaryAction ? (
+          <AppButton onClick={() => notice.secondaryAction?.onSelect()} variant="subtle">
+            {notice.secondaryAction.label}
+          </AppButton>
+        ) : null}
         {notice.action ? (
           <AppButton
             onClick={() => {

@@ -44,3 +44,18 @@ it('does not offer export for an external PDF or a different source topic', asyn
   await waitFor(() => expect(loadRuntimeNodeSourceDetails).toHaveBeenCalledWith('topic-1'));
   expect(screen.queryByText('Export original PDF…')).not.toBeInTheDocument();
 });
+
+it('offers Compress PDF above export and opens its panel for the right-clicked topic', async () => {
+  loadRuntimeNodeSourceDetails.mockResolvedValue({
+    sourceNodeId: 'topic-1',
+    importSource: { sourceKind: 'pdf', sourceLocator: 'foliole-asset://attachment/pdf-hash' }
+  });
+  const requested = vi.fn();
+  window.addEventListener('foliole:pdf-compress-panel-request', (event) => requested((event as CustomEvent).detail));
+  renderWithLocalization(<Menu nodeId="topic-1" />);
+  const compress = await screen.findByRole('menuitem', { name: 'Compress PDF…' });
+  const items = screen.getAllByRole('menuitem').map((item) => item.textContent);
+  expect(items.indexOf('Compress PDF…')).toBe(items.indexOf('Export original PDF…') - 1);
+  fireEvent.click(compress);
+  expect(requested).toHaveBeenCalledWith({ nodeId: 'topic-1' });
+});

@@ -3,6 +3,12 @@ import { parseCanonicalAttachmentStorageKey } from '../../lib/platform/attachmen
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
 import { copyAttachmentImageToClipboard, exportAttachmentImage } from '../attachments/attachmentImageActions.js';
 import { runDesktopAttachmentMaintenance } from '../attachments/attachmentMaintenanceService.js';
+import {
+  applyNodePdfCompression,
+  loadNodePdfCompressionSource,
+  revealPdfCompressionOriginal,
+  revertNodePdfCompression
+} from '../attachments/attachmentPdfCompress.js';
 import { exportNodePdf } from '../attachments/attachmentPdfExport.js';
 import { importClipboardImageAttachment } from '../attachments/importClipboardImageAttachment.js';
 import { importLocalImageAttachment } from '../attachments/importLocalImageAttachment.js';
@@ -62,6 +68,35 @@ function handleRemoteImageSourceCommand(command: string, args: Record<string, un
       image_host: result.imageHost,
       status: result.status
     };
+  }
+  return undefined;
+}
+
+function handlePdfCompressionCommand(command: string, args: Record<string, unknown>) {
+  if (command === NATIVE_COMMANDS.loadNodePdfCompressionSource) {
+    return loadNodePdfCompressionSource(asString(args.node_id, 'node_id'));
+  }
+
+  if (command === NATIVE_COMMANDS.applyNodePdfCompression) {
+    return applyNodePdfCompression({
+      bytes: Buffer.from(asString(args.bytes_base64, 'bytes_base64'), 'base64'),
+      expectedStorageKey: asString(args.expected_storage_key, 'expected_storage_key'),
+      nodeId: asString(args.node_id, 'node_id'),
+      originalFolder: args.original_folder === 'zh' ? 'zh' : 'en'
+    });
+  }
+
+  if (command === NATIVE_COMMANDS.revertNodePdfCompression) {
+    return revertNodePdfCompression({
+      compressedStorageKey: asString(args.compressed_storage_key, 'compressed_storage_key'),
+      nodeId: asString(args.node_id, 'node_id'),
+      originalPath: typeof args.original_path === 'string' ? args.original_path : null,
+      originalStorageKey: asString(args.original_storage_key, 'original_storage_key')
+    });
+  }
+
+  if (command === NATIVE_COMMANDS.revealPdfCompressionOriginal) {
+    return revealPdfCompressionOriginal(asString(args.path, 'path'));
   }
   return undefined;
 }
@@ -132,5 +167,5 @@ export function handleStorageAttachmentCommand(
     return exportNodePdf(asString(args.node_id, 'node_id'), window);
   }
 
-  return undefined;
+  return handlePdfCompressionCommand(command, args);
 }

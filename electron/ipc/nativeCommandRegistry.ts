@@ -4,6 +4,7 @@ import type { CommandRouteFamily } from './commandRoutes.js';
 import type { CommandSecurityCapability } from './commandSecurityCapabilities.js';
 import { NATIVE_ARTICLE_TARGET_COMMAND_REGISTRY } from './nativeArticleTargetCommandRegistry.js';
 import { NATIVE_ASSISTANT_COMMAND_REGISTRY } from './nativeAssistantCommandRegistry.js';
+import { NATIVE_ATTACHMENT_FILE_COMMAND_REGISTRY } from './nativeAttachmentFileCommandRegistry.js';
 import { NATIVE_BACKUP_COMMAND_REGISTRY } from './nativeBackupCommandRegistry.js';
 import { NATIVE_DIVE_COMMAND_REGISTRY } from './nativeDiveCommandRegistry.js';
 import { NATIVE_FEED_COMMAND_REGISTRY } from './nativeFeedCommandRegistry.js';
@@ -26,6 +27,7 @@ export const NATIVE_COMMAND_REGISTRY = [
   ...NATIVE_SOURCE_CONNECTION_COMMAND_REGISTRY,
   ...NATIVE_ARTICLE_TARGET_COMMAND_REGISTRY, ...NATIVE_ASSISTANT_COMMAND_REGISTRY,
   ...NATIVE_BACKUP_COMMAND_REGISTRY, ...NATIVE_SPLIT_TOPIC_COMMAND_REGISTRY, ...NATIVE_FEED_COMMAND_REGISTRY,
+  ...NATIVE_ATTACHMENT_FILE_COMMAND_REGISTRY,
   { command: NATIVE_COMMANDS.loadReviewTrainingPlan, route: 'review', capability: 'read' },
   { command: NATIVE_COMMANDS.loadReviewTrainingInput, route: 'review', capability: 'read' },
   { command: NATIVE_COMMANDS.saveReviewTrainingModel, route: 'review', capability: 'settingsMutation' },
@@ -109,9 +111,6 @@ export const NATIVE_COMMAND_REGISTRY = [
   { command: NATIVE_COMMANDS.loadRemoteImageMetadata, route: 'storage', capability: 'read' },
   { command: NATIVE_COMMANDS.saveRemoteImageSourceOrigin, route: 'storage', capability: 'dataMutation' },
   { command: NATIVE_COMMANDS.resolveAttachmentResource, route: 'storage', capability: 'read' },
-  { command: NATIVE_COMMANDS.copyAttachmentImageToClipboard, route: 'storage', capability: 'clipboardWrite' },
-  { command: NATIVE_COMMANDS.exportAttachmentImage, route: 'storage', capability: 'filesystemWrite' },
-  { command: NATIVE_COMMANDS.exportNodePdf, route: 'storage', capability: 'filesystemWrite' },
   { command: NATIVE_COMMANDS.desktopSupportLog, route: 'windowAndUtility', capability: 'diagnostic' },
   { command: NATIVE_COMMANDS.copyDiagnosticReport, route: 'windowAndUtility', capability: 'diagnostic' },
   { command: NATIVE_COMMANDS.resolveAppPaths, route: 'windowAndUtility', capability: 'read' },

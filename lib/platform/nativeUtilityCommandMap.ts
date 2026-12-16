@@ -5,6 +5,7 @@ import { NATIVE_COMMANDS } from './nativeCommands.js';
 import type { NativeDatabaseCompactionResult, NativeDatabaseSpaceStatus } from './nativeDatabaseCompactionContract.js';
 import type { NativeDatabaseMaintenanceStatus } from './nativeDatabaseMaintenanceContract.js';
 import type { NativeLibraryMergeArgs, NativeLibraryMergeResult, NativeLibraryMergeSource } from './nativeLibraryMergeContract.js';
+import type { NativePdfCompressCommandMap } from './nativePdfCompressContract.js';
 import type {
   NativeExportSourceDispositionResult,
   NativeImportSourceDispositionResult,
@@ -38,7 +39,7 @@ import type {
 import type { NativeWindowControlCommandMap } from './nativeWindowControlCommandMap.js';
 import type { SupportRecordingEntry } from './supportRecordingEntry.js';
 
-export type NativeUtilityCommandMap = NativeWindowControlCommandMap & {
+export type NativeUtilityCommandMap = NativeWindowControlCommandMap & NativePdfCompressCommandMap & {
   [NATIVE_COMMANDS.maintainAttachments]: { args: AttachmentMaintenanceRequest; result: AttachmentMaintenanceResult };
   [NATIVE_COMMANDS.folioleCliInstall]: {
     args: { action: 'install' | 'remove' | 'repair' | 'status' };
