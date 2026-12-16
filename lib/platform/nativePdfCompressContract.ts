@@ -19,6 +19,8 @@ export type NativeApplyNodePdfCompressionResult =
   | {
       status: 'applied';
       compressed_size_bytes: number;
+      /** False when the topic was already compressed: Downloads keeps the earlier true original instead. */
+      original_copy_saved: boolean;
       original_path: string;
       original_size_bytes: number;
       previous_storage_key: string;
@@ -37,7 +39,7 @@ export type NativePdfCompressCommandMap = {
     result: NativeNodePdfCompressionSource;
   };
   [NATIVE_COMMANDS.applyNodePdfCompression]: {
-    args: { node_id: string; expected_storage_key: string; bytes_base64: string; original_folder: PdfCompressOriginalFolder };
+    args: { node_id: string; expected_storage_key: string; bytes: Uint8Array; original_folder: PdfCompressOriginalFolder };
     result: NativeApplyNodePdfCompressionResult;
   };
   [NATIVE_COMMANDS.revertNodePdfCompression]: {

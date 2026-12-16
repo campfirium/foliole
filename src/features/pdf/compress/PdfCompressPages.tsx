@@ -86,7 +86,9 @@ function PagePlaceholder(props: { box: PageBox; label?: string; left: number; wi
 
 function PaneScroller(props: {
   boxes: PageBox[];
-  bytes: Uint8Array | null;
+  /** The original streams from its attachment URL; the compressed result is in memory. */
+  source: string | Uint8Array | null;
+  onDocumentLoad?: (pdf: PdfPageSizesSource) => void;
   pendingLabel: string;
   onScroll: (element: HTMLDivElement) => void;
   pageWidth: number;
@@ -96,7 +98,7 @@ function PaneScroller(props: {
   viewport: number;
   width: number;
 }) {
-  const file = useMemo(() => (props.bytes ? { data: props.bytes.slice() } : null), [props.bytes]);
+  const file = useMemo(() => (typeof props.source === 'string' || !props.source ? props.source : { data: props.source.slice() }), [props.source]);
   const left = Math.max(PANE_PADDING, (props.width - props.pageWidth) / 2);
   const pages = visiblePages(props.boxes, props.scrollTop, props.viewport);
   return (
@@ -104,7 +106,7 @@ function PaneScroller(props: {
       <div className="relative" style={{ height: props.total, width: Math.max(props.width, props.pageWidth + PANE_PADDING * 2) }}>
         {file ? (
           <Suspense fallback={null}>
-            <Document file={file} loading={null} options={PDF_DOCUMENT_OPTIONS}>
+            <Document file={file} loading={null} options={PDF_DOCUMENT_OPTIONS} {...(props.onDocumentLoad ? { onLoadSuccess: props.onDocumentLoad } : {})}>
               {pages.map((page) => {
                 const box = props.boxes[page - 1]!;
                 return (
@@ -164,7 +166,7 @@ export function PdfCompressPages(props: {
   compressed: Uint8Array | null;
   compressedLabel: string;
   imagePages: number[];
-  original: Uint8Array;
+  originalUrl: string;
   originalLabel: string;
   zoom: number;
 }) {
@@ -174,7 +176,6 @@ export function PdfCompressPages(props: {
   const leftRef = useRef<HTMLDivElement | null>(null);
   const rightRef = useRef<HTMLDivElement | null>(null);
   const size = useElementSize(leftRef);
-  const sizingFile = useMemo(() => ({ data: props.original.slice() }), [props.original]);
   const pageWidth = Math.max(120, Math.round((size.width - PANE_PADDING * 2) * props.zoom));
   const layout = useMemo(() => layoutPages(ratios ?? [], pageWidth), [pageWidth, ratios]);
 
@@ -205,17 +206,13 @@ export function PdfCompressPages(props: {
 
   return (
     <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2rem] overflow-hidden">
-      <Suspense fallback={null}>
-        <Document file={sizingFile} loading={null} onLoadSuccess={(pdf) => void readPageRatios(pdf).then(setRatios)}
-          className="hidden" options={PDF_DOCUMENT_OPTIONS} />
-      </Suspense>
       <section className="flex min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--role-content-bg)]">
         <PaneLabel title={t('desktop.pdf.compress.originalPane')} value={props.originalLabel} />
-        <PaneScroller {...paneProps} bytes={props.original} pendingLabel="" scrollRef={leftRef} />
+        <PaneScroller {...paneProps} onDocumentLoad={(pdf) => void readPageRatios(pdf).then(setRatios)} pendingLabel="" scrollRef={leftRef} source={props.originalUrl} />
       </section>
       <section className="flex min-h-0 min-w-0 flex-col overflow-hidden border-l border-foreground/[0.10] bg-[var(--role-content-bg)]">
         <PaneLabel title={t('desktop.pdf.compress.compressedPane')} value={props.compressedLabel} />
-        <PaneScroller {...paneProps} bytes={props.compressed} pendingLabel={t('desktop.pdf.compress.generating')} scrollRef={rightRef} />
+        <PaneScroller {...paneProps} source={props.compressed} pendingLabel={t('desktop.pdf.compress.generating')} scrollRef={rightRef} />
       </section>
       <section className="min-h-0 border-l border-foreground/[0.06] bg-[var(--role-content-bg)] pt-8">
         <ImageRuler boxes={layout.boxes} imagePages={props.imagePages} onJump={jump}

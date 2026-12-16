@@ -1,3 +1,5 @@
+import { Buffer } from 'node:buffer';
+
 import { parseAttachmentMaintenanceRequest } from '../../lib/platform/attachmentMaintenanceContract.js';
 import { parseCanonicalAttachmentStorageKey } from '../../lib/platform/attachmentResource.js';
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
@@ -73,6 +75,11 @@ function handleRemoteImageSourceCommand(command: string, args: Record<string, un
   return undefined;
 }
 
+function asPdfBytes(value: unknown) {
+  if (!(value instanceof Uint8Array)) throw new Error('bytes must be a Uint8Array');
+  return Buffer.from(value.buffer, value.byteOffset, value.byteLength);
+}
+
 function handlePdfCompressionCommand(
   command: string,
   args: Record<string, unknown>,
@@ -84,7 +91,7 @@ function handlePdfCompressionCommand(
 
   if (command === NATIVE_COMMANDS.applyNodePdfCompression) {
     return applyNodePdfCompression({
-      bytes: Buffer.from(asString(args.bytes_base64, 'bytes_base64'), 'base64'),
+      bytes: asPdfBytes(args.bytes),
       expectedStorageKey: asString(args.expected_storage_key, 'expected_storage_key'),
       nodeId: asString(args.node_id, 'node_id'),
       originalFolder: args.original_folder === 'zh' ? 'zh' : 'en'

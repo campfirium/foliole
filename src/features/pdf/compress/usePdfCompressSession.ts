@@ -5,12 +5,16 @@ import { resolveRuntimeAttachmentResource } from '../../../shared/platform/attac
 import { loadNodePdfCompressionSource } from '../../../shared/platform/desktop/pdfCompressActions';
 
 import { PDF_COMPRESS_MODES, type PdfCompressMode, type PdfCompressOutcome } from './pdfCompressEngine';
+import { outcomeUsable } from './pdfCompressTierView';
 import { startPdfCompression, type PdfCompressRun } from './pdfCompressWorkerClient';
+
+/** A finished tier; bytes are kept only when the tier can be applied, so unusable results free their memory. */
+export type PdfCompressTierResult = Omit<PdfCompressOutcome, 'bytes'> & { bytes: Uint8Array | null; sizeBytes: number };
 
 export type PdfCompressTierState =
   | { status: 'computing' }
   | { status: 'failed' }
-  | { outcome: PdfCompressOutcome; status: 'ready' };
+  | { outcome: PdfCompressTierResult; status: 'ready' };
 
 export type PdfCompressSource = Extract<NativeNodePdfCompressionSource, { status: 'ready' }>;
 
@@ -18,7 +22,8 @@ export type PdfCompressSession =
   | { status: 'loading' }
   | { status: 'unavailable' }
   | {
-      original: Uint8Array;
+      /** The preview streams the original from its attachment URL; the page never holds its bytes. */
+      originalUrl: string;
       source: PdfCompressSource;
       status: 'ready';
       tiers: Record<PdfCompressMode, PdfCompressTierState>;
@@ -30,7 +35,7 @@ const COMPUTING: Record<PdfCompressMode, PdfCompressTierState> = {
   textOnly: { status: 'computing' }
 };
 
-/** Run fast, image-free tiers first so large books stay within one worker's memory budget at a time. */
+/** Fast, image-free tiers first, image downsampling last. */
 const COMPUTE_ORDER: readonly PdfCompressMode[] = ['optimize', 'textOnly', 'smaller'];
 
 async function loadOriginal(nodeId: string) {
@@ -40,12 +45,17 @@ async function loadOriginal(nodeId: string) {
   if (resolution?.status !== 'ready' || !resolution.resource_url) return null;
   const response = await fetch(resolution.resource_url);
   if (!response.ok) return null;
-  return { original: new Uint8Array(await response.arrayBuffer()), source };
+  return { buffer: await response.arrayBuffer(), originalUrl: resolution.resource_url, source };
+}
+
+export function toTierResult(outcome: PdfCompressOutcome, mode: PdfCompressMode, originalBytes: number): PdfCompressTierResult {
+  const result = { ...outcome, sizeBytes: outcome.bytes.length };
+  return outcomeUsable(result, mode, originalBytes) ? result : { ...result, bytes: null };
 }
 
 /**
- * Computes each tier sequentially in a dedicated worker (fast lossless tiers first, image downsampling last).
- * Finished bytes are reused directly on apply; closing the panel cancels the active worker and drops all bytes.
+ * Computes every tier in one worker that owns the original. Applicable results are reused directly on apply;
+ * closing the panel stops the worker and drops all bytes.
  */
 export function usePdfCompressSession(nodeId: string | null) {
   const [session, setSession] = useState<PdfCompressSession>({ status: 'loading' });
@@ -53,42 +63,38 @@ export function usePdfCompressSession(nodeId: string | null) {
   useEffect(() => {
     if (!nodeId) return undefined;
     let active = true;
-    let activeRun: PdfCompressRun | null = null;
+    let run: PdfCompressRun | null = null;
     setSession({ status: 'loading' });
 
-    const runAll = async () => {
+    const start = async () => {
       const loaded = await loadOriginal(nodeId).catch(() => null);
       if (!active) return;
       if (!loaded) {
         setSession({ status: 'unavailable' });
         return;
       }
-      setSession({ ...loaded, status: 'ready', tiers: COMPUTING });
-      for (const mode of COMPUTE_ORDER) {
+      const originalBytes = loaded.source.size_bytes;
+      setSession({ originalUrl: loaded.originalUrl, source: loaded.source, status: 'ready', tiers: COMPUTING });
+      run = startPdfCompression(loaded.buffer, COMPUTE_ORDER, (message) => {
         if (!active) return;
-        const run = startPdfCompression(loaded.original, mode);
-        activeRun = run;
-        const tier: PdfCompressTierState = await run.result
-          .then((outcome): PdfCompressTierState => ({ outcome, status: 'ready' }))
-          .catch((): PdfCompressTierState => ({ status: 'failed' }));
-        activeRun = null;
-        if (!active) return;
+        const tier: PdfCompressTierState = message.ok
+          ? { outcome: toTierResult(message.outcome, message.mode, originalBytes), status: 'ready' }
+          : { status: 'failed' };
         setSession((current) => {
           if (current.status !== 'ready') return current;
           if (tier.status === 'ready' && tier.outcome.blockedReason) {
             const blocked = Object.fromEntries(PDF_COMPRESS_MODES.map((m) => [m, tier])) as Record<PdfCompressMode, PdfCompressTierState>;
             return { ...current, tiers: blocked };
           }
-          return { ...current, tiers: { ...current.tiers, [mode]: tier } };
+          return { ...current, tiers: { ...current.tiers, [message.mode]: tier } };
         });
-        if (tier.status === 'ready' && tier.outcome.blockedReason) return;
-      }
+      });
     };
-    void runAll();
+    void start();
 
     return () => {
       active = false;
-      activeRun?.cancel();
+      run?.cancel();
     };
   }, [nodeId]);
 

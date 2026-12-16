@@ -37,6 +37,28 @@ export function dropImages(doc: PDFDocument) {
   return removed;
 }
 
+/** OCR layers (Tesseract, OCRmyPDF, Internet Archive) draw their hidden text with a font that has no real glyphs. */
+const GLYPHLESS_FONT_NAME = /GlyphLess|Occulta/i;
+
+/**
+ * Once text-only reveals that hidden text, a glyphless font program renders every word as a filled box.
+ * Dropping the program lets each reader substitute a real font, so the recognized words show as text.
+ */
+export function dropGlyphlessFontPrograms(doc: PDFDocument) {
+  let dropped = 0;
+  for (const [, object] of doc.context.enumerateIndirectObjects()) {
+    if (!(object instanceof PDFDict) || object.lookup(name('Type')) !== name('FontDescriptor')) continue;
+    if (!GLYPHLESS_FONT_NAME.test(String(object.lookup(name('FontName')) ?? ''))) continue;
+    for (const key of ['FontFile', 'FontFile2', 'FontFile3']) {
+      if (object.has(name(key))) {
+        object.delete(name(key));
+        dropped += 1;
+      }
+    }
+  }
+  return dropped;
+}
+
 function referencesIn(object: PDFObject | undefined, found: PDFRef[]) {
   if (object instanceof PDFRef) found.push(object);
   else if (object instanceof PDFDict) for (const value of object.values()) referencesIn(value, found);

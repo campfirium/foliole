@@ -4,6 +4,7 @@ import { decodeContent, isImage, pageContentRefs, pageImages, type ImagePlacemen
 import { imageSource, isMonochromeImage, name, numberOf, type PdfCompressImageSource } from './pdfCompressImageSource';
 import {
   deflateUnfilteredStreams,
+  dropGlyphlessFontPrograms,
   dropImages,
   hasDigitalSignature,
   removeUnreachableObjects,
@@ -210,6 +211,7 @@ export async function compressPdf(
   stats.textPageCount = textScan.textPageCount;
   if (mode === 'textOnly') {
     imagesChanged = dropImages(doc);
+    dropGlyphlessFontPrograms(doc);
   } else if (mode === 'smaller') {
     for (const [ref, object] of doc.context.enumerateIndirectObjects()) {
       const placement = images.placements.get(ref.toString());

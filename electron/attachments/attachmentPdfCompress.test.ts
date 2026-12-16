@@ -106,7 +106,7 @@ it('swaps in the compressed file, keeps highlights and page text, and saves the 
 
   const originalPath = path.join(mockedDownloadsDir, 'Foliole 原始文件', 'Alice.pdf');
   expect(result).toEqual({
-    compressed_size_bytes: COMPRESSED.length, original_path: originalPath, original_size_bytes: ORIGINAL.length,
+    compressed_size_bytes: COMPRESSED.length, original_copy_saved: true, original_path: originalPath, original_size_bytes: ORIGINAL.length,
     previous_storage_key: ORIGINAL_KEY, status: 'applied', storage_key: COMPRESSED_KEY
   });
   expect(await fs.readFile(originalPath)).toEqual(ORIGINAL);
@@ -219,4 +219,23 @@ it('reveals only files in the originals folder', async () => {
   const inside = path.join(mockedDownloadsDir, 'Foliole Original Files', 'Alice.pdf');
   expect(revealPdfCompressionOriginal(inside)).toEqual({ status: 'revealed' });
   expect(showItemInFolder).toHaveBeenCalledWith(inside);
+});
+
+it('recompressing a compressed topic keeps Downloads to the true original and still undoes to the previous file', async () => {
+  await applyNodePdfCompression({ bytes: COMPRESSED, expectedStorageKey: ORIGINAL_KEY, nodeId: 'book', originalFolder: 'en' });
+  const SMALLER = Buffer.from('%PDF-1.7\ntiny\n');
+  const smallerKey = `${hashOf(SMALLER)}.pdf`;
+  const again = await applyNodePdfCompression({ bytes: SMALLER, expectedStorageKey: COMPRESSED_KEY, nodeId: 'book', originalFolder: 'en' });
+
+  expect(again).toMatchObject({ original_copy_saved: false, previous_storage_key: COMPRESSED_KEY, status: 'applied', storage_key: smallerKey });
+  expect(await fs.readdir(path.join(mockedDownloadsDir, 'Foliole Original Files'))).toEqual(['Alice.pdf']);
+  if (again.status !== 'applied') throw new Error('not applied');
+  expect(path.dirname(again.original_path)).toBe(path.join(mockedAppDataDir, 'pdf-compress-undo'));
+
+  await expect(revertNodePdfCompression({
+    compressedStorageKey: smallerKey, nodeId: 'book', originalPath: again.original_path, originalStorageKey: COMPRESSED_KEY
+  })).resolves.toEqual({ status: 'reverted' });
+  expect(loadNodeResourceReferences('book')[0]?.storage_key).toBe(COMPRESSED_KEY);
+  await expect(fs.stat(again.original_path)).rejects.toThrow();
+  await expect(loadNodePdfCompressionSource('book')).resolves.toMatchObject({ has_original_backup: true });
 });

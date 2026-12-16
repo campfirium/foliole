@@ -2,36 +2,71 @@ import { resolvePdfJsResourceUrl } from '../../../shared/platform/runtime/pdfDoc
 
 import type { PdfCompressMode, PdfCompressOutcome } from './pdfCompressEngine';
 
+export type PdfCompressTierMessage =
+  | { mode: PdfCompressMode; ok: true; outcome: PdfCompressOutcome }
+  | { mode: PdfCompressMode; ok: false };
+
+type WorkerMessage =
+  | (Omit<PdfCompressOutcome, 'bytes'> & { bytes: ArrayBuffer; mode: PdfCompressMode; ok: true })
+  | { error: string; mode: PdfCompressMode; ok: false }
+  | { done: true };
+
 export interface PdfCompressRun {
   cancel(): void;
-  result: Promise<PdfCompressOutcome>;
+  done: Promise<void>;
 }
 
-/** Each run gets its own worker, so the three choices compute side by side and closing the panel stops them. */
-export function startPdfCompression(original: Uint8Array, mode: PdfCompressMode): PdfCompressRun {
+/**
+ * Hands the original to one worker, which computes the tiers in order and reports each as it finishes.
+ * The buffer is transferred, so the page keeps no copy of the original; closing the panel stops the worker.
+ */
+export function startPdfCompression(
+  original: ArrayBuffer,
+  modes: readonly PdfCompressMode[],
+  onTier: (message: PdfCompressTierMessage) => void
+): PdfCompressRun {
   const worker = new Worker(new URL('./pdfCompress.worker.ts', import.meta.url), { type: 'module' });
-  let settle: ((value: PdfCompressOutcome) => void) | null = null;
-  let fail: ((error: Error) => void) | null = null;
-  const result = new Promise<PdfCompressOutcome>((resolve, reject) => {
-    settle = resolve;
-    fail = reject;
-  });
-  worker.onmessage = (event: MessageEvent<(Omit<PdfCompressOutcome, 'bytes'> & { bytes: ArrayBuffer; ok: true }) | { error: string; ok: false }>) => {
-    worker.terminate();
-    if (event.data.ok) settle?.({ ...event.data, bytes: new Uint8Array(event.data.bytes) });
-    else fail?.(new Error(event.data.error));
+  const reported = new Set<PdfCompressMode>();
+  let finish: (() => void) | null = null;
+  const done = new Promise<void>((resolve) => { finish = resolve; });
+  const failRemaining = () => {
+    for (const mode of modes) if (!reported.has(mode)) onTier({ mode, ok: false });
   };
-  worker.onerror = (event) => {
-    worker.terminate();
-    fail?.(new Error(event.message || 'pdf_compress_worker_failed'));
+  worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
+    const data = event.data;
+    if ('done' in data) {
+      worker.terminate();
+      finish?.();
+      return;
+    }
+    reported.add(data.mode);
+    if (data.ok) {
+      const outcome: PdfCompressOutcome = {
+        ...(data.blockedReason ? { blockedReason: data.blockedReason } : {}),
+        bytes: new Uint8Array(data.bytes),
+        hadInvisibleText: data.hadInvisibleText,
+        hasText: data.hasText,
+        imagePages: data.imagePages,
+        imagesChanged: data.imagesChanged,
+        pageCount: data.pageCount,
+        stats: data.stats
+      };
+      onTier({ mode: data.mode, ok: true, outcome });
+    } else {
+      onTier({ mode: data.mode, ok: false });
+    }
   };
-  const bytes = original.slice().buffer;
-  worker.postMessage({ bytes, mode, wasmUrl: resolvePdfJsResourceUrl('wasm/').toString() }, [bytes]);
+  worker.onerror = () => {
+    worker.terminate();
+    failRemaining();
+    finish?.();
+  };
+  worker.postMessage({ bytes: original, modes, wasmUrl: resolvePdfJsResourceUrl('wasm/').toString() }, [original]);
   return {
     cancel() {
       worker.terminate();
-      fail?.(new Error('pdf_compress_cancelled'));
+      finish?.();
     },
-    result
+    done
   };
 }

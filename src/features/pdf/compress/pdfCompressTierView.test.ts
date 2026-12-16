@@ -1,20 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
-import type { PdfCompressMode, PdfCompressOutcome, PdfCompressStats } from './pdfCompressEngine';
+import type { PdfCompressMode, PdfCompressStats } from './pdfCompressEngine';
 import {
   formatTierFooterSummary,
   noShrinkReasonKey,
   pickPreferredCompressMode,
   tierUnavailable
 } from './pdfCompressTierView';
-import type { PdfCompressTierState } from './usePdfCompressSession';
+import type { PdfCompressTierResult, PdfCompressTierState } from './usePdfCompressSession';
 
 function makeOutcome(
   bytesLength: number,
-  overrides?: Omit<Partial<PdfCompressOutcome>, 'stats'> & { stats?: Partial<PdfCompressStats> }
-): PdfCompressOutcome {
+  overrides?: Omit<Partial<PdfCompressTierResult>, 'stats'> & { stats?: Partial<PdfCompressStats> }
+): PdfCompressTierResult {
   return {
     bytes: new Uint8Array(bytesLength),
+    sizeBytes: bytesLength,
     hadInvisibleText: false,
     hasText: true,
     imagePages: [1],

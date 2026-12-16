@@ -6,6 +6,7 @@ import {
   revealPdfCompressionOriginal,
   revertNodePdfCompression
 } from '../../../shared/platform/desktop/pdfCompressActions';
+import { resolveRuntimeOperatingSystem } from '../../../shared/platform/runtime/operatingSystem';
 import {
   AppButton,
   AppDialog,
@@ -80,6 +81,10 @@ function TierHeader(props: {
   );
 }
 
+function revealOriginalKey() {
+  return resolveRuntimeOperatingSystem() === 'macos' ? 'desktop.pdf.compress.revealOriginal' as const : 'desktop.pdf.compress.revealOriginalOther' as const;
+}
+
 function originalFolderFor(locale: string) {
   return locale.toLowerCase().startsWith('zh') ? 'zh' as const : 'en' as const;
 }
@@ -102,7 +107,7 @@ function useApplyCompression(nodeId: string, session: PdfCompressSession, mode: 
   const [applying, setApplying] = useState(false);
   const apply = async () => {
     const tier = session.status === 'ready' ? session.tiers[mode] : null;
-    if (session.status !== 'ready' || tier?.status !== 'ready' || applying) return;
+    if (session.status !== 'ready' || tier?.status !== 'ready' || !tier.outcome.bytes || applying) return;
     setApplying(true);
     const result = await applyNodePdfCompression({
       bytes: tier.outcome.bytes,
@@ -122,10 +127,12 @@ function useApplyCompression(nodeId: string, session: PdfCompressSession, mode: 
       { label: t('desktop.pdf.compress.undo'), onSelect: () => void undoCompression(t, nodeId, result) },
       {
         durationMs: 12000,
-        secondaryAction: {
-          label: t('desktop.pdf.compress.revealOriginal'),
-          onSelect: () => void revealPdfCompressionOriginal(result.original_path)
-        }
+        ...(result.original_copy_saved ? {
+          secondaryAction: {
+            label: t(revealOriginalKey()),
+            onSelect: () => void revealPdfCompressionOriginal(result.original_path)
+          }
+        } : {})
       }
     );
   };
@@ -153,9 +160,9 @@ function PanelBody(props: { mode: PdfCompressMode; onModeChange: (mode: PdfCompr
       <TierHeader mode={props.mode} onModeChange={props.onModeChange} onZoomChange={setZoom} session={props.session} zoom={zoom} />
       <PdfCompressPages
         compressed={ready?.bytes ?? null}
-        compressedLabel={ready ? formatPdfCompressSize(ready.bytes.length) : tierButtonValue(t, tier, props.mode, originalBytes)}
+        compressedLabel={ready ? formatPdfCompressSize(ready.sizeBytes) : tierButtonValue(t, tier, props.mode, originalBytes)}
         imagePages={imagePages?.status === 'ready' ? imagePages.outcome.imagePages : []}
-        original={props.session.original}
+        originalUrl={props.session.originalUrl}
         originalLabel={formatPdfCompressSize(originalBytes)}
         zoom={zoom}
       />

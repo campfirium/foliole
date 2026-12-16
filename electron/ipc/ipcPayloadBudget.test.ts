@@ -52,3 +52,11 @@ it('skips diagnostics while IPC payloads stay inside the request budget', () => 
 
   expect(appendDiagnosticLog).not.toHaveBeenCalled();
 });
+
+it('counts a binary argument by its byte length', () => {
+  const bytes = new Uint8Array(1000);
+  recordIpcPayloadBudget({ budgetBytes: 999, command: 'apply_node_pdf_compression', direction: 'request', payload: { args: { bytes } } });
+  const sizeBytes = (appendDiagnosticLog.mock.calls[0]?.[0] as { payload: { sizeBytes: number } }).payload.sizeBytes;
+  expect(sizeBytes).toBeGreaterThanOrEqual(1000);
+  expect(sizeBytes).toBeLessThan(1100);
+});

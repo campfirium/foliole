@@ -1,18 +1,24 @@
 import type { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import type { TranslationKey } from '../../../shared/localization/translations';
 
-import { PDF_COMPRESS_MODES, type PdfCompressMode, type PdfCompressOutcome } from './pdfCompressEngine';
+import { PDF_COMPRESS_MODES, type PdfCompressMode } from './pdfCompressEngine';
 import { formatPdfCompressSize, pdfCompressSaving } from './pdfCompressSize';
-import type { PdfCompressTierState } from './usePdfCompressSession';
+import type { PdfCompressTierResult, PdfCompressTierState } from './usePdfCompressSession';
 
 type Translate = ReturnType<typeof useLocalization>['t'];
+
+type TierOutcome = Omit<PdfCompressTierResult, 'bytes'>;
+
+export function outcomeUsable(outcome: TierOutcome, mode: PdfCompressMode, originalBytes: number) {
+  if (outcome.blockedReason) return false;
+  if (mode === 'textOnly' && !outcome.hasText) return false;
+  return outcome.sizeBytes < originalBytes;
+}
 
 export function tierUnavailable(tier: PdfCompressTierState, mode: PdfCompressMode, originalBytes: number) {
   if (tier.status === 'failed') return true;
   if (tier.status !== 'ready') return false;
-  if (tier.outcome.blockedReason) return true;
-  if (mode === 'textOnly' && !tier.outcome.hasText) return true;
-  return tier.outcome.bytes.length >= originalBytes;
+  return !outcomeUsable(tier.outcome, mode, originalBytes);
 }
 
 export function pickPreferredCompressMode(
@@ -26,7 +32,7 @@ export function pickPreferredCompressMode(
   return null;
 }
 
-export function noShrinkReasonKey(outcome: PdfCompressOutcome, mode: PdfCompressMode): TranslationKey {
+export function noShrinkReasonKey(outcome: TierOutcome, mode: PdfCompressMode): TranslationKey {
   if (outcome.blockedReason === 'encrypted') return 'desktop.pdf.compress.reason.encrypted';
   if (outcome.blockedReason === 'signed') return 'desktop.pdf.compress.reason.signed';
   if (mode === 'textOnly' && !outcome.hasText) return 'desktop.pdf.compress.noTextLayer';
@@ -54,8 +60,8 @@ export function tierButtonValue(
   if (tier.status === 'failed') return t('desktop.pdf.compress.tierFailed');
   if (tier.outcome.blockedReason) return t('desktop.pdf.compress.cannotShrink');
   if (mode === 'textOnly' && !tier.outcome.hasText) return t('desktop.pdf.compress.noTextLayer');
-  if (tier.outcome.bytes.length >= originalBytes) return t('desktop.pdf.compress.cannotShrink');
-  return formatPdfCompressSize(tier.outcome.bytes.length);
+  if (tier.outcome.sizeBytes >= originalBytes) return t('desktop.pdf.compress.cannotShrink');
+  return formatPdfCompressSize(tier.outcome.sizeBytes);
 }
 
 export function tierHeaderHint(
@@ -84,7 +90,7 @@ export function formatTierFooterSummary(
   if (tierUnavailable(tier, mode, source.size_bytes)) {
     return { applicable: false, text: t(noShrinkReasonKey(tier.outcome, mode)) };
   }
-  const saving = pdfCompressSaving(source.size_bytes, tier.outcome.bytes.length);
+  const saving = pdfCompressSaving(source.size_bytes, tier.outcome.sizeBytes);
   const key: TranslationKey = mode === 'smaller' && saving.modest
     ? (source.highlight_count > 0 ? 'desktop.pdf.compress.summaryModest' : 'desktop.pdf.compress.summaryModestNoHighlights')
     : (source.highlight_count > 0 ? 'desktop.pdf.compress.summary' : 'desktop.pdf.compress.summaryNoHighlights');

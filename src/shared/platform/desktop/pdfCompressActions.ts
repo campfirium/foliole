@@ -18,14 +18,6 @@ export async function loadNodePdfCompressionSource(nodeId: string) {
   return await requireInvoke()(NATIVE_COMMANDS.loadNodePdfCompressionSource, { node_id: nodeId }) as NativeNodePdfCompressionSource;
 }
 
-function toBase64(bytes: Uint8Array) {
-  let binary = '';
-  for (let index = 0; index < bytes.length; index += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
-  }
-  return btoa(binary);
-}
-
 export async function applyNodePdfCompression(input: {
   bytes: Uint8Array;
   expectedStorageKey: string;
@@ -33,7 +25,7 @@ export async function applyNodePdfCompression(input: {
   originalFolder: PdfCompressOriginalFolder;
 }) {
   return await requireInvoke()(NATIVE_COMMANDS.applyNodePdfCompression, {
-    bytes_base64: toBase64(input.bytes),
+    bytes: input.bytes,
     expected_storage_key: input.expectedStorageKey,
     node_id: input.nodeId,
     original_folder: input.originalFolder

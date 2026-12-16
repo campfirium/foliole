@@ -14,8 +14,17 @@ interface IpcPayloadBudgetInput {
   payload: unknown;
 }
 
+/** Binary arguments travel by structured clone; count their bytes instead of stringifying every element. */
 function measureJsonPayloadBytes(payload: unknown) {
-  return Buffer.byteLength(JSON.stringify(payload), 'utf8');
+  let binaryBytes = 0;
+  const json = JSON.stringify(payload, (_key, value: unknown) => {
+    if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) {
+      binaryBytes += value.byteLength;
+      return null;
+    }
+    return value;
+  });
+  return Buffer.byteLength(json ?? '', 'utf8') + binaryBytes;
 }
 
 function appendPayloadBudgetDiagnostic(

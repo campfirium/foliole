@@ -1,4 +1,4 @@
-import { decodePDFRawStream, PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
+import { decodePDFRawStream, PDFDict, PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -103,6 +103,18 @@ describe('compressPdf', () => {
     expect(image?.dict.get(PDFName.of('Width'))?.toString()).toBe('1275');
   });
 
+  it('leaves the original bytes untouched, so one worker can run every tier on the same copy', async () => {
+    const input = await scannedPage({ text: true });
+    const before = input.slice();
+    for (const mode of ['optimize', 'textOnly', 'smaller'] as const) {
+      await compressPdf(input, mode, recordingCodec().codec);
+    }
+    expect(input).toEqual(before);
+    const { calls } = recordingCodec();
+    expect((await compressPdf(input, 'smaller', recordingCodec().codec)).imagesChanged).toBe(1);
+    expect(calls).toEqual([]);
+  });
+
   it('skips images already at or below 1.1x the 150 dpi target instead of re-encoding them', async () => {
     const { calls, codec } = recordingCodec();
     const outcome = await compressPdf(await scannedPage({ height: 1700, text: false, width: 1300 }), 'smaller', codec);
@@ -174,6 +186,19 @@ describe('compressPdf text only', () => {
     const content = await pageText(outcome.bytes);
     expect(content).toContain('0 Tr');
     expect(content).toContain('(Example 3 Tr stays literal)');
+  });
+
+  it('drops the glyphless OCR font program so revealed text renders as words, not filled boxes', async () => {
+    const doc = await PDFDocument.load(await scannedPage({ text: true }));
+    const program = doc.context.register(doc.context.flateStream(new Uint8Array(300), {}));
+    const descriptor = doc.context.register(doc.context.obj({ FontFile2: program, FontName: 'GlyphLessFont', Type: 'FontDescriptor' }));
+    doc.catalog.set(PDFName.of('TestDescriptor'), descriptor);
+    const outcome = await compressPdf(await doc.save(), 'textOnly', recordingCodec().codec);
+
+    const saved = await PDFDocument.load(outcome.bytes);
+    const kept = saved.catalog.lookup(PDFName.of('TestDescriptor'));
+    expect(kept).toBeInstanceOf(PDFDict);
+    expect((kept as PDFDict).has(PDFName.of('FontFile2'))).toBe(false);
   });
 
   it('treats a mostly-scanned book with text on only one cover page as having no usable text layer', async () => {
