@@ -32,6 +32,15 @@ export function pickPreferredCompressMode(
   return null;
 }
 
+/** A compressed topic where no tier would change anything: the panel shows the PDF as unchanged. */
+export function compressedWithoutOption(
+  tiers: Record<PdfCompressMode, PdfCompressTierState>,
+  source: { has_original_backup: boolean; size_bytes: number }
+) {
+  return source.has_original_backup
+    && PDF_COMPRESS_MODES.every((mode) => tiers[mode].status !== 'computing' && tierUnavailable(tiers[mode], mode, source.size_bytes));
+}
+
 export function noShrinkReasonKey(outcome: TierOutcome, mode: PdfCompressMode): TranslationKey {
   if (outcome.blockedReason === 'encrypted') return 'desktop.pdf.compress.reason.encrypted';
   if (outcome.blockedReason === 'signed') return 'desktop.pdf.compress.reason.signed';
@@ -72,7 +81,7 @@ export function formatTierFooterSummary(
   source: { has_original_backup: boolean; size_bytes: number }
 ) {
   if (tier.status === 'computing') return { applicable: false, text: t('desktop.pdf.compress.summaryComputing') };
-  if (tier.status === 'compressed') return { applicable: false, text: t('desktop.pdf.compress.reason.alreadyCompressed') };
+  if (tier.status === 'compressed') return { applicable: false, text: null };
   if (tier.status === 'failed') return { applicable: false, text: t('desktop.pdf.compress.tierFailed') };
   if (tierUnavailable(tier, mode, source.size_bytes)) {
     return { applicable: false, text: t(noShrinkReasonKey(tier.outcome, mode)) };

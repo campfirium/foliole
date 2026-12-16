@@ -19,6 +19,7 @@ import { PDF_COMPRESS_MODES, type PdfCompressMode } from './pdfCompressEngine';
 import { PdfCompressPages } from './PdfCompressPages';
 import { formatPdfCompressSize } from './pdfCompressSize';
 import {
+  compressedWithoutOption,
   formatTierFooterSummary,
   pickPreferredCompressMode,
   tierButtonValue,
@@ -31,7 +32,7 @@ type ReadySession = Extract<PdfCompressSession, { status: 'ready' }>;
 const ZOOM_STEPS = [1, 1.5, 2, 2.5, 3];
 
 function TierHeader(props: {
-  mode: PdfCompressMode;
+  mode: PdfCompressMode | null;
   onModeChange: (mode: PdfCompressMode) => void;
   onZoomChange: (zoom: number) => void;
   session: ReadySession;
@@ -95,7 +96,7 @@ function useApplyCompression(nodeId: string, session: PdfCompressSession, mode: 
   return { applying, apply };
 }
 
-function PanelBody(props: { mode: PdfCompressMode; onModeChange: (mode: PdfCompressMode) => void; session: PdfCompressSession }) {
+function PanelBody(props: { mode: PdfCompressMode; noOption: boolean; onModeChange: (mode: PdfCompressMode) => void; session: PdfCompressSession }) {
   const { t } = useLocalization();
   const [zoom, setZoom] = useState(1);
   if (props.session.status !== 'ready') {
@@ -113,11 +114,12 @@ function PanelBody(props: { mode: PdfCompressMode; onModeChange: (mode: PdfCompr
     .find((entry) => entry?.status === 'ready');
   return (
     <section className="relative flex h-full min-h-0 w-full flex-col overflow-hidden">
-      <TierHeader mode={props.mode} onModeChange={props.onModeChange} onZoomChange={setZoom} session={props.session} zoom={zoom} />
+      <TierHeader mode={props.noOption ? null : props.mode} onModeChange={props.onModeChange} onZoomChange={setZoom} session={props.session} zoom={zoom} />
       <PdfCompressPages
-        compressed={ready?.bytes ?? null}
+        compressed={props.noOption ? props.session.originalUrl : ready?.bytes ?? null}
         compressedPending={tier.status === 'computing'}
-        compressedLabel={ready ? formatPdfCompressSize(ready.sizeBytes) : tierButtonValue(t, tier, props.mode, originalBytes)}
+        compressedLabel={props.noOption || !ready ? noOptionOr(props.noOption, originalBytes, () => tierButtonValue(t, tier, props.mode, originalBytes)) : formatPdfCompressSize(ready.sizeBytes)}
+        compressedTitle={t(props.noOption ? 'desktop.pdf.compress.unchangedPane' : 'desktop.pdf.compress.compressedPane')}
         imagePages={imagePages?.status === 'ready' ? imagePages.outcome.imagePages : []}
         originalUrl={props.session.originalUrl}
         originalLabel={formatPdfCompressSize(originalBytes)}
@@ -127,8 +129,14 @@ function PanelBody(props: { mode: PdfCompressMode; onModeChange: (mode: PdfCompr
   );
 }
 
+function noOptionOr(noOption: boolean, originalBytes: number, label: () => string) {
+  return noOption ? formatPdfCompressSize(originalBytes) : label();
+}
+
 function PanelFooter(props: {
   applying: boolean;
+  /** Already compressed with nothing left to apply: the action becomes a status and Cancel becomes Close. */
+  noOption: boolean;
   onApply: () => void;
   onClose: () => void;
   summary: { applicable: boolean; text: string | null };
@@ -138,17 +146,21 @@ function PanelFooter(props: {
     <AppDialogActions>
       <div className="flex min-h-10 w-full items-center gap-4">
         <span className="min-w-0 flex-1 truncate pl-1 text-ui-sm text-foreground/70">{props.summary.text}</span>
-        <ReviewOverlayActionButton
-          className="min-w-32 font-medium text-foreground/86"
-          disabled={!props.summary.applicable}
-          label={t('desktop.pdf.compress.apply')}
-          loading={props.applying}
-          loadingLabel={t('desktop.pdf.compress.applying')}
-          onClick={props.onApply}
-        />
+        {props.noOption ? (
+          <span className="min-w-32 text-center text-ui-sm text-foreground/45">{t('desktop.pdf.compress.alreadyCompressed')}</span>
+        ) : (
+          <ReviewOverlayActionButton
+            className="min-w-32 font-medium text-foreground/86"
+            disabled={!props.summary.applicable}
+            label={t('desktop.pdf.compress.apply')}
+            loading={props.applying}
+            loadingLabel={t('desktop.pdf.compress.applying')}
+            onClick={props.onApply}
+          />
+        )}
         <ReviewOverlayDivider />
         <ReviewOverlayActionButton className="min-w-24 text-foreground/68" disabled={props.applying}
-          label={t('desktop.pdf.compress.cancel')} onClick={props.onClose} />
+          label={t(props.noOption ? 'desktop.pdf.compress.close' : 'desktop.pdf.compress.cancel')} onClick={props.onClose} />
       </div>
     </AppDialogActions>
   );
@@ -168,7 +180,9 @@ export function PdfCompressPanel(props: { nodeId: string; onApplied: (originalPa
 
   useEffect(() => {
     if (session.status !== 'ready' || userPickedRef.current) return;
-    const preferred = pickPreferredCompressMode(session.tiers, session.source.size_bytes);
+    // A compressed topic can only drop to its text layer, so that tier is chosen while it is still computing.
+    const preferred = pickPreferredCompressMode(session.tiers, session.source.size_bytes)
+      ?? (session.source.has_original_backup ? 'textOnly' : null);
     if (preferred && preferred !== mode) setMode(preferred);
   }, [mode, session]);
 
@@ -177,7 +191,8 @@ export function PdfCompressPanel(props: { nodeId: string; onApplied: (originalPa
     setMode(next);
   };
 
-  const summary = session.status === 'ready'
+  const noOption = session.status === 'ready' && compressedWithoutOption(session.tiers, session.source);
+  const summary = session.status === 'ready' && !noOption
     ? formatTierFooterSummary(t, session.tiers[mode], mode, session.source)
     : { applicable: false, text: null };
 
@@ -189,9 +204,9 @@ export function PdfCompressPanel(props: { nodeId: string; onApplied: (originalPa
           className="h-[min(900px,calc(100vh-48px))] w-[min(1680px,calc(100vw-48px))]" layout="task">
           <AppDialogTitle>{t('desktop.pdf.compress.title')}</AppDialogTitle>
           <AppDialogBody className="flex min-h-0 flex-1 overflow-hidden !p-0">
-            <PanelBody mode={mode} onModeChange={handleModeChange} session={session} />
+            <PanelBody mode={mode} noOption={noOption} onModeChange={handleModeChange} session={session} />
           </AppDialogBody>
-          <PanelFooter applying={applying} onApply={() => void apply()} onClose={props.onClose} summary={summary} />
+          <PanelFooter applying={applying} noOption={noOption} onApply={() => void apply()} onClose={props.onClose} summary={summary} />
         </AppDialogContent>
       </AppDialogPortal>
     </AppDialog>

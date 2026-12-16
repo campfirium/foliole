@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { PdfCompressMode, PdfCompressStats } from './pdfCompressEngine';
 import {
+  compressedWithoutOption,
   formatTierFooterSummary,
   noShrinkReasonKey,
   pickPreferredCompressMode,
@@ -64,7 +65,11 @@ describe('pdfCompressTierView', () => {
     expect(tierUnavailable(compressed, 'smaller', 1000)).toBe(true);
     expect(tierButtonValue(t, compressed, 'smaller', 1000)).toBe('desktop.pdf.compress.alreadyCompressed');
     expect(formatTierFooterSummary(t, compressed, 'smaller', { has_original_backup: true, size_bytes: 1000 }))
-      .toEqual({ applicable: false, text: 'desktop.pdf.compress.reason.alreadyCompressed' });
+      .toEqual({ applicable: false, text: null });
+    const noText = { outcome: { ...makeOutcome(1000), bytes: null }, status: 'ready' } as PdfCompressTierState;
+    expect(compressedWithoutOption({ smaller: compressed, textOnly: noText }, { has_original_backup: true, size_bytes: 1000 })).toBe(true);
+    expect(compressedWithoutOption({ smaller: compressed, textOnly: { status: 'computing' } }, { has_original_backup: true, size_bytes: 1000 })).toBe(false);
+    expect(compressedWithoutOption({ smaller: noText, textOnly: noText }, { has_original_backup: false, size_bytes: 1000 })).toBe(false);
     expect(pickPreferredCompressMode({ smaller: compressed, textOnly: { outcome: makeOutcome(100), status: 'ready' } }, 1000))
       .toBe('textOnly');
   });
