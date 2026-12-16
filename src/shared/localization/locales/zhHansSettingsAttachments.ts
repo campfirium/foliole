@@ -50,7 +50,7 @@ export const ZH_HANS_SETTINGS_ATTACHMENTS_TRANSLATIONS: Partial<Record<Translati
   'settings.attachments.manager.compress.modeHint.smaller': '把 PDF 里的图片降到 150 dpi，页面和文字不变。',
   'settings.attachments.manager.compress.modeHint.textOnly': '删掉全部图片，只保留可搜索的文字。没有文字层的 PDF 将被跳过。',
   'settings.attachments.manager.compress.sectionImages': '图片（{count} 张）',
-  'settings.attachments.manager.compress.imagesHint': '以 80% 质量重新保存，长边超过 2560 像素的会缩小，格式可能变为 JPEG 或 WebP。GIF 和矢量图不处理。',
+  'settings.attachments.manager.compress.imagesHint': '尺寸不变，以 80% 质量重新保存，格式可能变为 JPEG 或 WebP。GIF 和矢量图不处理。',
   'settings.attachments.manager.compress.noteOriginals': '原件将保存到“下载/Foliole 原始文件”。',
   'settings.attachments.manager.compress.cancel': '取消',
   'settings.attachments.manager.compress.start': '压缩',

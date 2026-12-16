@@ -4,7 +4,7 @@ import type { NativeUsedAttachment } from '../../../../lib/platform/nativeAttach
 import type { PdfCompressOutcome } from '../../pdf/compress/pdfCompressEngine';
 
 import { pdfCompressResult, runBatchCompress, type BatchCompressDeps, type BatchCompressResult } from './batchCompress';
-import { isCompressibleImage, scaledSize } from './imageCompress';
+import { isCompressibleImage } from './imageCompress';
 
 const file = (storage_key: string, size_bytes: number, kind: 'pdf' | 'image' = 'pdf', already_compressed = false): NativeUsedAttachment => ({
   already_compressed, kind, name: storage_key, size_bytes, storage_key, topics: []
@@ -67,9 +67,7 @@ describe('batch compression', () => {
     expect(report).toMatchObject({ compressed: 1, stopped: true, skipped: [] });
   });
 
-  it('scales large images to the longest edge and leaves animated and vector formats alone', () => {
-    expect(scaledSize(6000, 4000)).toEqual({ height: 1707, width: 2560 });
-    expect(scaledSize(800, 600)).toEqual({ height: 600, width: 800 });
+  it('leaves animated and vector formats alone', () => {
     expect([isCompressibleImage('a.JPG'), isCompressibleImage('b.png'), isCompressibleImage('c.gif'), isCompressibleImage('d.svg')])
       .toEqual([true, true, false, false]);
   });

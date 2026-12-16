@@ -48,7 +48,7 @@ export const EN_SETTINGS_ATTACHMENTS_TRANSLATIONS = {
   'settings.attachments.manager.compress.modeHint.smaller': 'Lower images inside the PDF to 150 dpi. Pages and text stay the same.',
   'settings.attachments.manager.compress.modeHint.textOnly': 'Remove all images and keep the searchable text. PDFs without a text layer are skipped.',
   'settings.attachments.manager.compress.sectionImages': 'Images ({count})',
-  'settings.attachments.manager.compress.imagesHint': 'Saved again at 80% quality. Images longer than 2560 px are scaled down, and the format may change to JPEG or WebP. GIF and SVG files are left as they are.',
+  'settings.attachments.manager.compress.imagesHint': 'Saved again at 80% quality at the same size. The format may change to JPEG or WebP. GIF and SVG files are left as they are.',
   'settings.attachments.manager.compress.noteOriginals': 'Originals will be saved to Downloads/Foliole Original Files.',
   'settings.attachments.manager.compress.cancel': 'Cancel',
   'settings.attachments.manager.compress.start': 'Compress',
