@@ -64,7 +64,8 @@ export async function resolveReachableCompanionWorkspaceSyncEndpoints(
     return [active];
   }
   const discovered = await discoverCompanionDesktops(normalized, {
-    ...options, fastDesktop: !options.mobilePeersOnly, requiredGroupId: group.group_id
+    // A fast search stops at the first computer that answers, which may not be the one that made the overwrite.
+    ...options, fastDesktop: !options.mobilePeersOnly && !sourceWireId, requiredGroupId: group.group_id
   });
   const localWireId = syncWireDeviceId(group.local_device_identity_key);
   const matches = discovered.filter((candidate) => {

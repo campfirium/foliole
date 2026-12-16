@@ -272,3 +272,11 @@ it('does not reuse a session with another computer while a restore is unreceived
   expect(targets.map(target => target.endpointUrl)).toEqual(['http://device-source:38641']);
   expect(onSessionReused).not.toHaveBeenCalled();
 });
+
+it('waits for every computer to answer, since a fast search stops at the first one', async () => {
+  runtime.pendingRestoreSource.mockResolvedValue('device-source');
+  runtime.discover.mockImplementation(async (_url: string, options: { fastDesktop?: boolean }) => options.fastDesktop
+    ? [desktopMatch('device-mac', false)] : [desktopMatch('device-mac', false), desktopMatch('device-source', false)]);
+  const targets = await resolveReachableCompanionWorkspaceSyncEndpoints('http://device-mac:38641');
+  expect(targets.map(target => target.endpointUrl)).toEqual(['http://device-source:38641']);
+});
