@@ -18,17 +18,22 @@ function write(file, text = '') {
 }
 
 const BLOB = 'e'.repeat(40);
+const lockedNpmCli = (root) => path.join(root, '.tmp', 'artifacts', 'windows-npm-cli', '12.2.3',
+  'package', 'bin', 'npm-cli.js');
 
 function extractBundle(root) {
   write(path.join(root, 'manifest.json'), JSON.stringify({ files: [{ file: 'one.tgz' }, { file: 'two.tgz' }],
     lockBlob: BLOB, schemaVersion: 1 }));
 }
 
-function setup({ bundle = true, dirty = false, headers = true, holders = [], override = () => null } = {}) {
+function setup({ bundle = true, dirty = false, headers = true, holders = [], npm = true,
+  override = () => null } = {}) {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'windows-remote-preflight-'));
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'windows-remote-preflight-home-'));
   roots.push(repoRoot, home);
   write(path.join(repoRoot, 'package-lock.json'), '{"lock":1}');
+  write(path.join(repoRoot, 'package.json'), '{"packageManager":"npm@12.2.3"}');
+  if (npm) write(path.join(repoRoot, '.tmp', 'artifacts', 'windows-npm-cli-12.2.3.tgz'));
   write(path.join(repoRoot, 'node_modules', '.package-lock.json'), '{}');
   write(path.join(repoRoot, 'node_modules', 'electron', 'package.json'), '{"version":"41.0.0"}');
   if (headers) {
@@ -44,7 +49,8 @@ function setup({ bundle = true, dirty = false, headers = true, holders = [], ove
     if (overridden) return overridden;
     if (command === 'powershell.exe') return { code: 0, stdout: JSON.stringify(holders) };
     if (command === 'tar') {
-      extractBundle(args[3]);
+      if (args[1].endsWith('.tgz')) write(lockedNpmCli(repoRoot));
+      else extractBundle(args[3]);
       return { code: 0, output: '' };
     }
     if (command !== 'git') return { code: 0, output: 'installed\n' };
@@ -116,9 +122,9 @@ it('installs locked dependencies once and reuses them while the lock is unchange
   await run(fixture);
   expect(installs()).toBe(8);
   const args = fixture.commands.filter(([command]) => command === 'node').slice(0, 4).map((c) => c.slice(1));
-  expect(args[0].slice(0, 4)).toEqual(['npm-cli.js', 'cache', 'add', '--offline']);
+  expect(args[0].slice(0, 4)).toEqual([lockedNpmCli(fixture.repoRoot), 'cache', 'add', '--offline']);
   expect(args[0].slice(4).map((file) => path.basename(file))).toEqual(['one.tgz', 'two.tgz']);
-  expect(args[1]).toEqual(['npm-cli.js', 'ci', '--offline', '--ignore-scripts']);
+  expect(args[1]).toEqual([lockedNpmCli(fixture.repoRoot), 'ci', '--offline', '--ignore-scripts']);
   expect(args[2][0]).toMatch(/windows-electron-offline-prepare\.mjs$/u);
   expect(args[2]).toContain('--native-headers');
   expect(args[3]).toEqual(expect.arrayContaining(['exec', '--offline', 'electron-rebuild', '--build-from-source']));
@@ -146,6 +152,14 @@ it('stops before npm ci when the Mac bundle for this lock is missing', async () 
   const result = await run(fixture);
   expect(result.receipt).toMatchObject({ failure: { stage: 'dependencies-bundle' }, resultStatus: 'error' });
   expect(result.receipt.failure.message).toContain(`lock ${BLOB} was not transferred`);
+  expect(fixture.commands.some(([command]) => command === 'node')).toBe(false);
+});
+
+it('stops before npm ci instead of installing with the system npm when the locked npm is missing', async () => {
+  const fixture = setup({ npm: false });
+  const result = await run(fixture);
+  expect(result.receipt).toMatchObject({ failure: { stage: 'dependencies-npm' }, resultStatus: 'error' });
+  expect(result.receipt.failure.message).toContain('npm 12.2.3 was not transferred');
   expect(fixture.commands.some(([command]) => command === 'node')).toBe(false);
 });
 

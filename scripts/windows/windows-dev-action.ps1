@@ -72,11 +72,16 @@ try {
     } elseif ($Action -eq "internal-install") {
       Push-Location $repoRoot
       try {
-        $npmImporter = Join-Path $PSScriptRoot "windows-npm-offline-import.mjs"
-        & $systemNode $npmImporter
+        $lockedNpm = Join-Path $PSScriptRoot "windows-locked-npm.mjs"
+        $lockedNpmCli = & $systemNode $lockedNpm
         $runnerExit = $LASTEXITCODE
         if ($runnerExit -eq 0) {
-          & $systemNode $systemNpmCli ci --offline --ignore-scripts
+          $npmImporter = Join-Path $PSScriptRoot "windows-npm-offline-import.mjs"
+          & $systemNode $npmImporter $lockedNpmCli
+          $runnerExit = $LASTEXITCODE
+        }
+        if ($runnerExit -eq 0) {
+          & $systemNode $lockedNpmCli ci --offline --ignore-scripts
           $runnerExit = $LASTEXITCODE
         }
         if ($runnerExit -eq 0) {

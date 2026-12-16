@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 
+import { extractWindowsLockedNpmCli } from './windows-locked-npm.mjs';
 import { assertNodeModulesUnoccupied, importWindowsNpmBundle } from './windows-npm-offline-import.mjs';
 
 const MARKER = ['.tmp', 'remote-preflight', 'dependencies.json'];
@@ -26,7 +27,7 @@ function installedStamp(fsApi, repoRoot) {
   }
 }
 
-// Same offline route as internal-install: npm tarballs from the Mac bundle without install
+// Same offline route as internal-install: the lockfile's own npm, npm tarballs from the Mac bundle without install
 // scripts, the transferred Electron archive, then a from-source native rebuild
 // that cannot fetch prebuilt binaries.
 export function windowsPreflightDependencyCommands(paths) {
@@ -74,9 +75,10 @@ export async function ensureWindowsPreflightDependencies({ execute, fsApi, home,
     return { installed: false, lockSha256, output: '' };
   }
   await assertNodeModulesUnoccupied({ execute, paths });
-  const bundle = await importWindowsNpmBundle({ execute, fsApi, paths });
+  const npmPaths = { ...paths, systemNpmCli: await extractWindowsLockedNpmCli({ execute, fsApi, paths }) };
+  const bundle = await importWindowsNpmBundle({ execute, fsApi, paths: npmPaths });
   let output = bundle.output;
-  for (const command of windowsPreflightDependencyCommands(paths)) {
+  for (const command of windowsPreflightDependencyCommands(npmPaths)) {
     command.before?.({ fsApi, home, paths });
     const result = await execute(paths.systemNode, command.args, {
       cwd: paths.repoRoot, timeoutCode: `${command.stage}_timeout`, timeoutMs: command.timeoutMs,

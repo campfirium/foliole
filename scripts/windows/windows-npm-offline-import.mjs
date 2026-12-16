@@ -70,7 +70,10 @@ export async function importWindowsNpmBundle({ execute, fsApi, paths }) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   try {
-    const result = await importWindowsNpmBundle({ execute: executeBounded, fsApi: fs, paths: windowsDevPaths() });
+    // The optional argument is the npm-cli.js that will run `npm ci` afterwards.
+    const paths = windowsDevPaths();
+    const result = await importWindowsNpmBundle({ execute: executeBounded, fsApi: fs,
+      paths: { ...paths, systemNpmCli: process.argv[2] || paths.systemNpmCli } });
     console.log(`[windows-npm-offline-import] imported ${result.count} package(s) for lock ${result.lockBlob}`);
   } catch (error) {
     console.error(`[windows-npm-offline-import] stage=${error.stage ?? 'unknown'} ${error.message}`);
