@@ -41,4 +41,8 @@ export type NativePdfCompressCommandMap = {
     args: { node_id: string; original_folder: PdfCompressOriginalFolder };
     result: NativeReplaceNodePdfResult;
   };
+  [NATIVE_COMMANDS.revealPdfOriginalCopy]: {
+    args: { path: string };
+    result: { status: 'revealed' | 'invalid' };
+  };
 };

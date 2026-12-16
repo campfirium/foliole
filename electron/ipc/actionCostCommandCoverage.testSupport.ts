@@ -81,7 +81,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
   `),
   /** Publishing or exporting chosen material to a file or outside service. */
   publishAndExport: names(`
-    exportCurrentArticleMirror exportAttachmentImage exportNodePdf copyAttachmentImageToClipboard sendArticleToEdge
+    exportCurrentArticleMirror exportAttachmentImage exportNodePdf revealPdfOriginalCopy copyAttachmentImageToClipboard sendArticleToEdge
     publishFoliolePublishThemeChanges unpublishFolioleTopics publishTopicToFoliole publishTopicToDiscourse
     publishTopicToWordPress loadFoliolePublishSettings loadFoliolePublishSiteTitle loadFoliolePublishTheme
     loadFoliolePublishedTopics inspectFoliolePublishedDelete saveFoliolePublishDraft saveFoliolePublishSiteTitle

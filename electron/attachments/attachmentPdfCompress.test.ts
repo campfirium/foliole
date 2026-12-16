@@ -9,13 +9,15 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 let mockedAppDataDir = '/tmp/foliole-pdf-compress-tests';
 let mockedDownloadsDir = '/tmp/foliole-pdf-compress-downloads';
-const { showOpenDialog } = vi.hoisted(() => ({
+const { showItemInFolder, showOpenDialog } = vi.hoisted(() => ({
+  showItemInFolder: vi.fn(),
   showOpenDialog: vi.fn()
 }));
 
 vi.mock('electron', () => ({
   app: { getPath: (name: string) => (name === 'downloads' ? mockedDownloadsDir : mockedAppDataDir) },
-  dialog: { showOpenDialog }
+  dialog: { showOpenDialog },
+  shell: { showItemInFolder }
 }));
 vi.mock('../ipc/paths.js', () => ({
   resolveAppPaths: () => ({
@@ -36,7 +38,7 @@ import { initializeDatabase } from '../database/migrate.js';
 import { loadNodeResourceReferences, replaceNodePdfResourceReference } from '../database/nodeResources.js';
 import { updatePdfIndexStatus } from '../database/pdfIndexState.js';
 
-import { applyNodePdfCompression, loadNodePdfCompressionSource } from './attachmentPdfCompress.js';
+import { applyNodePdfCompression, loadNodePdfCompressionSource, revealPdfOriginalCopy } from './attachmentPdfCompress.js';
 import { replaceNodePdf } from './attachmentPdfReplace.js';
 import { resolveAttachmentStoragePath } from './resourceResolver.js';
 
@@ -208,4 +210,13 @@ it('saves the current file to Downloads before replacing a PDF that was never co
   expect(showOpenDialog.mock.lastCall?.[0]).toMatchObject({ defaultPath: mockedDownloadsDir });
   await expect(fs.readFile(path.join(mockedDownloadsDir, 'Foliole Original Files', 'Alice.pdf'))).resolves.toEqual(ORIGINAL);
   expect(loadNodeResourceReferences('book')[0]).toMatchObject({ original_name: 'Other.pdf', storage_key: COMPRESSED_KEY });
+});
+
+it('reveals only originals saved in the Downloads originals folder', async () => {
+  const applied = await applyNodePdfCompression({ bytes: COMPRESSED, expectedStorageKey: ORIGINAL_KEY, nodeId: 'book', originalFolder: 'en' });
+  if (applied.status !== 'applied' || !applied.original_path) throw new Error('apply failed');
+  expect(revealPdfOriginalCopy(applied.original_path)).toEqual({ status: 'revealed' });
+  expect(showItemInFolder).toHaveBeenLastCalledWith(applied.original_path);
+  expect(revealPdfOriginalCopy(path.join(tempRoot, 'elsewhere.pdf'))).toEqual({ status: 'invalid' });
+  expect(showItemInFolder).toHaveBeenCalledTimes(1);
 });

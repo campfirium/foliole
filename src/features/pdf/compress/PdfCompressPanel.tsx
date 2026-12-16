@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
-import { applyNodePdfCompression, pdfOriginalFolderFor } from '../../../shared/platform/desktop/pdfCompressActions';
+import { applyNodePdfCompression, pdfOriginalFolderFor, revealPdfOriginalCopy } from '../../../shared/platform/desktop/pdfCompressActions';
 import {
   AppButton,
   AppDialog,
@@ -91,7 +91,14 @@ function useApplyCompression(nodeId: string, session: PdfCompressSession, mode: 
       return;
     }
     onDone();
-    showAppRuntimeNotice(t('desktop.pdf.compress.applied'), 'success');
+    const originalPath = result.original_path;
+    if (!originalPath) {
+      showAppRuntimeNotice(t('desktop.pdf.compress.applied'), 'success');
+      return;
+    }
+    showAppRuntimeNotice(t('desktop.pdf.compress.appliedSaved'), 'success', undefined, {
+      link: { label: t('desktop.pdf.compress.originalFolder'), onSelect: () => void revealPdfOriginalCopy(originalPath).catch(() => null) }
+    });
   };
   return { applying, apply };
 }

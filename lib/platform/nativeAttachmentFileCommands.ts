@@ -5,5 +5,6 @@ export const NATIVE_ATTACHMENT_FILE_COMMANDS = {
   exportNodePdf: 'export_node_pdf',
   loadNodePdfCompressionSource: 'load_node_pdf_compression_source',
   applyNodePdfCompression: 'apply_node_pdf_compression',
-  replaceNodePdf: 'replace_node_pdf'
+  replaceNodePdf: 'replace_node_pdf',
+  revealPdfOriginalCopy: 'reveal_pdf_original_copy'
 } as const;

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { app } from 'electron';
+import { app, shell } from 'electron';
 
 import type {
   NativeApplyNodePdfCompressionResult,
@@ -37,6 +37,15 @@ export function originalFileName(nodeId: string, fallback: string | null) {
 
 export function originalsDirectory(folder: PdfCompressOriginalFolder) {
   return path.join(app.getPath('downloads'), ORIGINAL_FOLDER_NAMES[folder]);
+}
+
+/** Shows a saved original in Finder; any other path is refused so the renderer cannot reveal arbitrary files. */
+export function revealPdfOriginalCopy(filePath: string) {
+  const resolved = path.resolve(filePath);
+  const inside = (['en', 'zh'] as const).some((folder) => path.dirname(resolved) === originalsDirectory(folder));
+  if (!inside) return { status: 'invalid' as const };
+  shell.showItemInFolder(resolved);
+  return { status: 'revealed' as const };
 }
 
 /** Saves under the original name; a taken name gets " (2)", " (3)" and so on. */

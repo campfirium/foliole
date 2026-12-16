@@ -9,6 +9,8 @@ export interface AppRuntimeNoticeAction {
 
 export interface AppRuntimeNoticeOptions {
   durationMs?: number;
+  /** Clickable text shown right after the message, for an optional follow-up such as revealing a saved file. */
+  link?: AppRuntimeNoticeAction;
   presentation?: 'overlay' | 'trash-row';
   /** Shown before the main action; choosing it keeps the notice open. */
   secondaryAction?: AppRuntimeNoticeAction;
@@ -19,6 +21,7 @@ interface AppRuntimeNoticeState {
   secondaryAction?: AppRuntimeNoticeAction;
   durationMs?: number;
   id: number;
+  link?: AppRuntimeNoticeAction;
   message: string;
   presentation?: 'overlay' | 'trash-row';
   tone: AppRuntimeNoticeTone;
@@ -56,6 +59,7 @@ export function showAppRuntimeNotice(
     id,
     ...(action ? { action } : {}),
     ...(options?.durationMs ? { durationMs: options.durationMs } : {}),
+    ...(options?.link ? { link: options.link } : {}),
     message: trimmedMessage,
     ...(options?.presentation ? { presentation: options.presentation } : {}),
     ...(options?.secondaryAction ? { secondaryAction: options.secondaryAction } : {}),

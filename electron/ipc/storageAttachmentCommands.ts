@@ -8,6 +8,7 @@ import { runDesktopAttachmentMaintenance } from '../attachments/attachmentMainte
 import {
   applyNodePdfCompression,
   loadNodePdfCompressionSource,
+  revealPdfOriginalCopy
 } from '../attachments/attachmentPdfCompress.js';
 import { exportNodePdf } from '../attachments/attachmentPdfExport.js';
 import { replaceNodePdf } from '../attachments/attachmentPdfReplace.js';
@@ -94,6 +95,10 @@ function handlePdfCompressionCommand(
       nodeId: asString(args.node_id, 'node_id'),
       originalFolder: args.original_folder === 'zh' ? 'zh' : 'en'
     });
+  }
+
+  if (command === NATIVE_COMMANDS.revealPdfOriginalCopy) {
+    return revealPdfOriginalCopy(asString(args.path, 'path'));
   }
 
   if (command === NATIVE_COMMANDS.replaceNodePdf) {

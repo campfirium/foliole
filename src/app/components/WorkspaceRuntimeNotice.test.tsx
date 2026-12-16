@@ -45,3 +45,17 @@ it('expires the Trash-row undo after its internal duration', () => {
   expect(screen.queryByRole('status')).not.toBeInTheDocument();
   noticeId = null;
 });
+
+it('renders an optional inline link that runs only when clicked and then closes the notice', () => {
+  const onSelect = vi.fn();
+  noticeId = showAppRuntimeNotice('Compression complete. Original PDF saved to', 'success', undefined, {
+    link: { label: 'Downloads/Foliole Original Files', onSelect }
+  });
+  render(<WorkspaceRuntimeNotice />);
+
+  expect(screen.getByRole('status')).toHaveTextContent('Compression complete. Original PDF saved to Downloads/Foliole Original Files');
+  expect(onSelect).not.toHaveBeenCalled();
+  act(() => screen.getByRole('button', { name: 'Downloads/Foliole Original Files' }).click());
+  expect(onSelect).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+});

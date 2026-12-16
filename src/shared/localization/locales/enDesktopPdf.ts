@@ -51,6 +51,8 @@ export const EN_DESKTOP_PDF_TRANSLATIONS = {
   'desktop.pdf.compress.applying': 'Compressing…',
   'desktop.pdf.compress.cancel': 'Cancel',
   'desktop.pdf.compress.applied': 'Compression complete',
+  'desktop.pdf.compress.appliedSaved': 'Compression complete. Original PDF saved to',
+  'desktop.pdf.compress.originalFolder': 'Downloads/Foliole Original Files',
   'desktop.pdf.compress.applyFailed': 'Could not compress this PDF.',
   'desktop.pdf.replace.action': 'Replace PDF…',
   'desktop.pdf.replace.done': 'PDF replaced',

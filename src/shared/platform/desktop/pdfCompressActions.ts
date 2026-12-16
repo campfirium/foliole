@@ -31,6 +31,10 @@ export async function applyNodePdfCompression(input: {
   }) as NativeApplyNodePdfCompressionResult;
 }
 
+export async function revealPdfOriginalCopy(filePath: string) {
+  return await requireInvoke()(NATIVE_COMMANDS.revealPdfOriginalCopy, { path: filePath }) as { status: 'revealed' | 'invalid' };
+}
+
 /** Downloads subfolder named in the interface language, so users find it under the name they read. */
 export function pdfOriginalFolderFor(locale: string): PdfCompressOriginalFolder {
   return locale.toLowerCase().startsWith('zh') ? 'zh' : 'en';
