@@ -22,13 +22,15 @@ function ordered(priority: SyncPriority): SyncPriority {
   return { tier: priority.tier, deviceId: syncWireDeviceId(priority.deviceId) };
 }
 
-export function selectDesktopSyncUpstream(peers: readonly DesktopSyncGroupPeer[]) {
+/** A group overwrite can be received only from the computer that made it, so that computer comes first until then. */
+export function selectDesktopSyncUpstream(peers: readonly DesktopSyncGroupPeer[], restoreSourceId: string | null = null) {
   const local = peers[0]?.local_device_id;
   if (!local) return null;
   const now = Date.now();
-  return selectSyncUpstream(ordered({ tier: localDesktopSyncTier(), deviceId: local }),
-    peers.filter(peer => (unreachable.get(peer.peer_device_id) ?? 0) <= now),
-    peer => ordered(peerPriority(peer.peer_device_id)));
+  const reachable = peers.filter(peer => (unreachable.get(peer.peer_device_id) ?? 0) <= now);
+  return reachable.find(peer => peer.peer_device_id === restoreSourceId)
+    ?? selectSyncUpstream(ordered({ tier: localDesktopSyncTier(), deviceId: local }), reachable,
+      peer => ordered(peerPriority(peer.peer_device_id)));
 }
 
 /** Highest-priority device this desktop knows of, itself included, for its session replies. */

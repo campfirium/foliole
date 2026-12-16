@@ -75,6 +75,13 @@ export function loadDesktopSyncGroupRestoreState(driver: DatabaseDriver, groupId
   return row ? { event: parseSyncGroupRestoreEvent(row), applied: row.applied_at !== null } : null;
 }
 
+/** The device whose whole-group restore this computer has yet to receive; only that device can supply it. */
+export function loadDesktopPendingSyncGroupRestoreSource(driver: DatabaseDriver, groupId: string) {
+  if (driver.queryOne('SELECT 1 AS value FROM sync_group_metadata WHERE key = ?', [SYNC_GROUP_LOCAL_ADOPTION_KEY])) return null;
+  const restore = loadDesktopSyncGroupRestoreState(driver, groupId);
+  return restore && !restore.applied ? restore.event.source_device_identity_key : null;
+}
+
 export function receiveDesktopSyncGroupRestoreState(
   driver: DatabaseDriver, groupId: string, incoming: SyncGroupRestoreState | null
 ) {

@@ -6,6 +6,7 @@ import { isMobileSyncPlatform } from '../../lib/platform/syncSchedulingPlatform.
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { markMergedGroupSettingsArrived } from '../database/syncGroupMergeState.js';
+import { loadDesktopPendingSyncGroupRestoreSource } from '../database/syncGroupRestoreState.js';
 import { loadDesktopSyncGroup } from '../database/syncGroupStore.js';
 import { loadPendingWatchedFolderConflicts } from '../database/watchedFolderConflictDecisions.js';
 
@@ -23,7 +24,7 @@ import {
 } from './desktopSyncGroupRoutes.js';
 import { collectDesktopSyncHistory, recordDesktopCompletedSyncRound } from './desktopSyncHistoryCollection.js';
 import { desktopSyncPeerRoundOwner } from './desktopSyncPeerRoundOwner.js';
-import { selectDesktopSyncUpstream } from './desktopSyncUpstream.js';
+import { markDesktopSyncPeerReachable, selectDesktopSyncUpstream } from './desktopSyncUpstream.js';
 import { lanPeerHttp } from './lanPeerHttp.js';
 import { loadDesktopWorkgroupKey } from './workgroupKeyStore.js';
 
@@ -36,7 +37,10 @@ export function loadDesktopSyncGroupPeers() {
 
 /** Automatic and manual rounds only ever target this desktop's single upstream. */
 export function loadDesktopSyncUpstreamPeers() {
-  const upstream = selectDesktopSyncUpstream(loadDesktopSyncGroupPeers());
+  const peers = loadDesktopSyncGroupPeers();
+  const groupId = peers[0]?.group_id;
+  const upstream = selectDesktopSyncUpstream(peers,
+    groupId ? loadDesktopPendingSyncGroupRestoreSource(openDatabaseConnection().driver, groupId) : null);
   return upstream ? [upstream] : [];
 }
 
@@ -141,7 +145,21 @@ async function closeCompletedPeerSync(target: DesktopSyncGroupPeer, activity: De
   startedAt: string, ordinary: boolean) {
   if (ordinary) await recordDesktopCompletedSyncRound(target, startedAt);
   await runPeerSyncStage('member_state', () => exchangeDesktopSyncGroupMemberState(target), target, activity);
+  if (!ordinary) await announceReceivedRestore(target);
   await collectDesktopSyncHistory(target.group_id);
+}
+
+/**
+ * The other computers refused this one while the overwrite was unreceived, and only a member state exchange
+ * tells them it has arrived. One that cannot be reached now learns it when discovery finds it again.
+ */
+async function announceReceivedRestore(source: DesktopSyncGroupPeer) {
+  const peers = (await runWithDatabaseConnectionOwner(loadDesktopSyncGroupPeers))
+    .filter(peer => peer.peer_device_id !== source.peer_device_id);
+  await Promise.allSettled(peers.map(async peer => {
+    await exchangeDesktopSyncGroupMemberState(peer);
+    markDesktopSyncPeerReachable(peer.peer_device_id);
+  }));
 }
 
 async function continueDatabaseAndResources(input: Parameters<typeof runDesktopRequestSyncDatabaseRound>[0]):

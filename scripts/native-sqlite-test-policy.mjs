@@ -72,6 +72,7 @@ const controlledElectronSqliteTests = [
   'electron/database/syncGroupPeerProofRollback.test.ts',
   'electron/database/topicHistoryRetirementMigration.integration.test.ts',
   'electron/sync/desktopUpstream.integration.test.ts',
+  'electron/sync/desktopUpstreamGroupOverwrite.integration.test.ts',
   'src/shared/platform/companion/network/companionDesktopRelay.integration.test.ts',
   'electron/database/requestSyncExternalIdentity.integration.test.ts',
   'electron/database/requestSyncStateSafety.integration.test.ts',
