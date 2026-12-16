@@ -154,6 +154,44 @@ final class FolioleSyncGroupJoinProviderTests: XCTestCase {
         )
     }
 
+    func testApprovalLeavesProviderStateReadableWhileTheDeviceIsRegistered() throws {
+        let service = FolioleCompanionSyncGroupJoinService()
+        _ = try service.install(groupInfo: groupInfo(), discovery: discovery(), stateChanged: {})
+        defer { service.clearForRestart() }
+        let input = request(publicKey: P256.KeyAgreement.PrivateKey().publicKey.x963Representation)
+        let received = try service.withProvider { try $0.receive(input, now: Date()) }
+        let requestId = try XCTUnwrap(received["request_id"] as? String)
+        let data = StateReadingGroupData(service: service)
+
+        try service.approve(requestId, groupData: data, readwiseRekey: nil, restoreBaseline: nil)
+
+        XCTAssertTrue(data.stateWasReadable)
+        let pending = try XCTUnwrap(service.state()["pending_requests"] as? [[String: Any]])
+        XCTAssertTrue(pending.isEmpty)
+    }
+
+    private final class StateReadingGroupData: FolioleCompanionSyncGroupDataRequesting {
+        private let service: FolioleCompanionSyncGroupJoinService
+        private(set) var stateWasReadable = false
+
+        init(service: FolioleCompanionSyncGroupJoinService) { self.service = service }
+
+        func request(_ operation: String, _ payload: [String: Any]) throws -> [String: Any] {
+            let finished = DispatchSemaphore(value: 0)
+            DispatchQueue.global().async { [service] in
+                _ = try? service.state()
+                finished.signal()
+            }
+            stateWasReadable = finished.wait(timeout: .now() + 2) == .success
+            return [:]
+        }
+
+        func request(_ operation: String, _ payload: [String: Any],
+                     documentOwner: FolioleFramedSyncPayloadBudget) throws -> [String: Any] {
+            try request(operation, payload)
+        }
+    }
+
     private func provider() throws -> FolioleCompanionSyncGroupJoinProvider {
         try FolioleCompanionSyncGroupJoinProvider(groupInfo: groupInfo())
     }

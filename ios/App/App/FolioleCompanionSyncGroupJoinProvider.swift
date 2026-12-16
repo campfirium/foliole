@@ -188,6 +188,18 @@ final class FolioleCompanionSyncGroupJoinService {
         }
     }
 
+    func approve(_ requestId: String, groupData: FolioleCompanionSyncGroupDataRequesting,
+                 readwiseRekey: String?, restoreBaseline: String?) throws {
+        // The service lock is not held here: registering waits for JavaScript, and state reads take that lock.
+        let provider = try withProvider { $0 }
+        let request = try provider.request(requestId)
+        _ = try groupData.request("register_device", [
+            "group_id": provider.groupId,
+            "device": try request.registeredDevice(groupId: provider.groupId)
+        ])
+        _ = try provider.accept(requestId, readwiseRekey: readwiseRekey, restoreBaseline: restoreBaseline)
+    }
+
     func withProvider<T>(_ operation: (FolioleCompanionSyncGroupJoinProvider) throws -> T) throws -> T {
         try lock.withLock {
             guard let provider else {

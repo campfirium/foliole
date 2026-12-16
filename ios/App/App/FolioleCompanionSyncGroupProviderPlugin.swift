@@ -59,28 +59,21 @@ extension FolioleCompanionSyncPlugin {
     @objc func acceptSyncGroupJoinRequest(_ call: CAPPluginCall) {
         runGroup(call, "Failed to accept Device") {
             let requestId = try self.requiredString(call, ["requestId": "request_id"], "requestId")
-            return try FolioleCompanionSyncGroupJoinService.shared.withProvider { provider in
-                let request = try provider.request(requestId)
-                _ = try self.groupData.request("register_device", [
-                    "group_id": provider.groupId,
-                    "device": try request.registeredDevice(groupId: provider.groupId)
-                ])
-                _ = try provider.accept(requestId, readwiseRekey: call.getString("readwise_rekey"),
-                                        restoreBaseline: call.getString("restore_baseline"))
-                self.publishProviderState()
-                return try self.providerState()
-            }
+            try FolioleCompanionSyncGroupJoinService.shared.approve(
+                requestId, groupData: self.groupData,
+                readwiseRekey: call.getString("readwise_rekey"), restoreBaseline: call.getString("restore_baseline")
+            )
+            self.publishProviderState()
+            return try self.providerState()
         }
     }
 
     @objc func rejectSyncGroupJoinRequest(_ call: CAPPluginCall) {
         runGroup(call, "Failed to reject Device") {
             let requestId = try self.requiredString(call, ["requestId": "request_id"], "requestId")
-            return try FolioleCompanionSyncGroupJoinService.shared.withProvider {
-                _ = try $0.reject(requestId)
-                self.publishProviderState()
-                return try self.providerState()
-            }
+            _ = try FolioleCompanionSyncGroupJoinService.shared.withProvider { try $0.reject(requestId) }
+            self.publishProviderState()
+            return try self.providerState()
         }
     }
 
