@@ -193,6 +193,8 @@ function SearchResultPreviewBody(props: {
         </div>
       ) : (
         <MarkdownEditorWithContextMenu
+          article
+          menuTitle={props.result.title}
           className="h-full"
           key={`search-preview-${props.editorAppearanceKey}-${props.result.kind}-${props.result.id}`}
           nodeId={null}

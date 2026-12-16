@@ -14,8 +14,8 @@ interface DocumentPanelContextMenuProps {
   onCreateNote: (note: string) => boolean | Promise<boolean> | void;
   onDeleteExistingHighlight: () => void;
   onOpenExistingHighlight: () => void;
-  onRepairTable: () => void;
-  onConfigureFormatCleanup: () => void;
+  onRepairTable?: () => void;
+  onConfigureFormatCleanup?: () => void;
   onRunCommand?: (commandId: string) => void;
   onCreateCloze: (options?: LongClozeGuardOptions) => void;
   onCreateClozeFromPayload?: (payload: SelectionCommandPayload, options?: LongClozeGuardOptions) => string | null;
@@ -69,9 +69,7 @@ export function DocumentPanelContextMenu({
       onCreateNote={onCreateNote}
       onDeleteExistingHighlight={onDeleteExistingHighlight}
       onOpenExistingHighlight={onOpenExistingHighlight}
-      onRepairTable={onRepairTable}
-      onConfigureFormatCleanup={onConfigureFormatCleanup}
-      {...definedProps({ onRunCommand })}
+      {...definedProps({ onConfigureFormatCleanup, onRepairTable, onRunCommand })}
       onCutImage={onCutImage}
       onDeleteImage={onDeleteImage}
       onExportImage={onExportImage}

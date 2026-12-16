@@ -186,6 +186,8 @@ function RemovedSourcePreviewContent(props: {
       ) : null}
       {props.body.isLoading ? <div className="min-h-0 flex-1" /> : (
         <MarkdownEditorWithContextMenu
+          article
+          menuTitle={props.entry.title}
           blockImageMaxHeightOverride={520}
           blockImageWidthOverride="min(100%, 40rem)"
           className="min-h-0 flex-1"

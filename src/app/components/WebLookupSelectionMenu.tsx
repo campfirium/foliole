@@ -27,6 +27,7 @@ interface WebLookupSelectionMenuProps {
   onRepairTable?: () => void;
   onConfigureFormatCleanup?: () => void;
   onRunCommand?: (commandId: string) => void;
+  onSendArticle?: () => void;
   repairTableAvailable?: boolean;
   selectionPayload?: SelectionCommandPayload | null | undefined;
   titleText?: string | null | undefined;

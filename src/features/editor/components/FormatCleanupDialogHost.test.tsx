@@ -45,6 +45,19 @@ describe('FormatCleanupDialogHost', () => {
     expect(editor.replaceRange).not.toHaveBeenCalled();
   });
 
+  it('cleans the editor that asked for it instead of the Topic editor', async () => {
+    const topic = createEditorRef('  - Topic');
+    const other = createEditorRef('  - Answer');
+    renderWithLocalization(<FormatCleanupDialogHost canClean editorRef={topic.ref} />);
+
+    requestFormatCleanup('configure', other.editor);
+    await screen.findByRole('dialog', { name: 'Clean formatting' });
+    fireEvent.click(screen.getByRole('button', { name: 'Clean' }));
+
+    expect(other.editor.replaceRange).toHaveBeenCalledTimes(1);
+    expect(topic.editor.replaceRange).not.toHaveBeenCalled();
+  });
+
   it('uses switches to disable rules without showing save-status chrome', async () => {
     const { editor, ref } = createEditorRef('- First');
     renderWithLocalization(<FormatCleanupDialogHost canClean editorRef={ref} />);

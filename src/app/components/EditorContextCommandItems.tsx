@@ -17,12 +17,14 @@ interface EditorContextCommandItemsProps {
   onConfigureFormatCleanup?: () => void;
   onRepairTable?: () => void;
   onRunCommand?: (commandId: string) => void;
+  /** Sends this surface's own text; without it the command acts on the current Topic. */
+  onSendArticle?: () => void;
   repairTableAvailable?: boolean;
 }
 
 export function isEditorContextCommandShown(item: DocumentHeaderMenuItemConfig, props: Omit<EditorContextCommandItemsProps, 'source'>) {
   if (!item.visible) return false;
-  if (item.commandId === APP_COMMAND_IDS.sendToEdge) return Boolean(props.canSendToEdge && props.onRunCommand && isDesktopRuntime());
+  if (item.commandId === APP_COMMAND_IDS.sendToEdge) return Boolean((props.onSendArticle || (props.canSendToEdge && props.onRunCommand)) && isDesktopRuntime());
   if (item.commandId === APP_COMMAND_IDS.repairTable) return Boolean(props.repairTableAvailable && props.onRepairTable);
   if (item.commandId === APP_COMMAND_IDS.configureCleanFormatting) return Boolean(props.onConfigureFormatCleanup);
   return Boolean(props.onRunCommand);
@@ -43,7 +45,8 @@ function runItem(item: DocumentHeaderMenuItemConfig, props: EditorContextCommand
     props.onConfigureFormatCleanup?.();
     return;
   }
-  props.onRunCommand?.(item.commandId);
+  if (item.commandId === APP_COMMAND_IDS.sendToEdge && props.onSendArticle) props.onSendArticle();
+  else props.onRunCommand?.(item.commandId);
   props.onClose();
 }
 

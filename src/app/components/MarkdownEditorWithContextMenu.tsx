@@ -3,7 +3,11 @@ import { useCallback, useRef, useState, type MouseEvent as ReactMouseEvent } fro
 import type { EditorAdapter, EditorSelection } from '../../features/editor/adapters/EditorAdapter';
 import { MarkdownEditor } from '../../features/editor/components/MarkdownEditor';
 import type { MarkdownEditorProps } from '../../features/editor/components/markdownEditorTypes';
+import { requestFormatCleanup } from '../../features/editor/model/formatCleanupRequests';
 import { definedProps } from '../../shared/lib/definedProps';
+import { useTranslation, type Translate } from '../../shared/localization/LocalizationProvider';
+import { sendTopicToEdge } from '../../shared/platform/runtime/edgeReading';
+import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
 import { getSelectionCommandPayload, normalizeContextMenuPosition, type SelectionCommandPayload } from '../contextCommands';
 import { resolveEditorRepairTableEdit, selectionFromRepairPayload } from '../hooks/editorRepairTableCommand';
 import { refreshSelectionHighlight } from '../hooks/selectionHighlightRefresh';
@@ -35,15 +39,24 @@ function resolveMenuState(
   };
 }
 
+function sendEditorArticle(editor: EditorAdapter | null, title: string | null | undefined, t: Translate) {
+  const markdown = editor?.getContent();
+  if (!markdown) return;
+  void sendTopicToEdge({ contentsLabel: t('desktop.command.edgeContents'), markdown, title: title || 'Untitled' })
+    .catch(() => showAppRuntimeNotice(t('desktop.command.sendToEdgeFailed')));
+}
+
 /**
  * A MarkdownEditor with the editor context menu, for surfaces that are not the library Topic
- * editor (external documents, Feed posts, answers, previews). Commands that act on the current
- * Topic (format cleanup, sending the article, custom commands) are left out; table repair is
- * offered only while the text is editable.
+ * editor (external documents, Feed posts, answers, previews). An article surface can send its
+ * own text; format cleanup and table repair are offered only while the text is editable.
  */
-export function MarkdownEditorWithContextMenu({ menuTitle, onReady, ...props }: Omit<MarkdownEditorProps, 'onContextMenu'> & {
+export function MarkdownEditorWithContextMenu({ article = false, menuTitle, onReady, ...props }: Omit<MarkdownEditorProps, 'onContextMenu'> & {
+  /** The text is a whole article that can be sent to the reading app. */
+  article?: boolean;
   menuTitle?: string | null;
 }) {
+  const t = useTranslation();
   const editorRef = useRef<EditorAdapter | null>(null);
   const [menu, setMenu] = useState<MenuState | null>(null);
   const close = useCallback(() => setMenu(null), []);
@@ -58,6 +71,11 @@ export function MarkdownEditorWithContextMenu({ menuTitle, onReady, ...props }: 
     event.preventDefault();
     setMenu(resolveMenuState(event, editor, editable));
     refreshSelectionHighlight(editor);
+  };
+  const sendArticle = () => sendEditorArticle(editorRef.current, menuTitle, t);
+  const configureFormatCleanup = () => {
+    close();
+    requestFormatCleanup('configure', editorRef.current);
   };
   const repairTable = () => {
     const editor = editorRef.current;
@@ -79,7 +97,11 @@ export function MarkdownEditorWithContextMenu({ menuTitle, onReady, ...props }: 
           repairTableAvailable={editable && Boolean(menu.repairSelection)}
           selectionPayload={menu.payload}
           top={menu.top}
-          {...definedProps({ titleText: menuTitle })}
+          {...definedProps({
+            onConfigureFormatCleanup: editable ? configureFormatCleanup : undefined,
+            onSendArticle: article && menu.documentText.trim() ? sendArticle : undefined,
+            titleText: menuTitle
+          })}
         />
       ) : null}
     </>

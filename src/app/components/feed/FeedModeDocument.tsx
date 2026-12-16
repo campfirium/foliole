@@ -173,6 +173,7 @@ function FeedModeEditor({ item, onReady, topic }: {
   if (topic.kind === 'loading') return null;
   return topic.kind === 'topic' ? (
           <MarkdownEditorWithContextMenu
+            article
             menuTitle={item.title}
             className="h-full"
             contentPaddingBottom={READER_END_CUSHION_PADDING}
@@ -188,6 +189,7 @@ function FeedModeEditor({ item, onReady, topic }: {
           />
         ) : (
           <MarkdownEditorWithContextMenu
+            article
             menuTitle={item.title}
             className="h-full"
             contentPaddingBottom={READER_END_CUSHION_PADDING}

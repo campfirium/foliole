@@ -122,11 +122,13 @@ export function DocumentPanelSectionOverlays(args: DocumentPanelSectionOverlaysP
         onCreateNote={props.onCreateNote ?? (() => undefined)}
         onDeleteExistingHighlight={props.onDeleteExistingHighlight ?? (() => undefined)}
         onOpenExistingHighlight={props.onOpenExistingHighlight ?? (() => undefined)}
-        onRepairTable={props.onRepairTable ?? (() => false)}
-        onConfigureFormatCleanup={() => {
-          props.onCloseContextMenu();
-          props.onRunDocumentCommand?.(APP_COMMAND_IDS.configureCleanFormatting);
-        }}
+        {...(props.isEditorReadOnly ? {} : {
+          onRepairTable: props.onRepairTable ?? (() => false),
+          onConfigureFormatCleanup: () => {
+            props.onCloseContextMenu();
+            props.onRunDocumentCommand?.(APP_COMMAND_IDS.configureCleanFormatting);
+          }
+        })}
         {...(props.onRunDocumentCommand ? { onRunCommand: props.onRunDocumentCommand } : {})}
         onCutImage={props.onCutImage}
         onDeleteImage={props.onDeleteImage}

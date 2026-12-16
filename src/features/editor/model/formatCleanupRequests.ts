@@ -1,12 +1,17 @@
+import type { EditorAdapter } from '../adapters/EditorAdapter';
+
 export type FormatCleanupRequest = 'clean' | 'configure';
 
-const listeners = new Set<(request: FormatCleanupRequest) => void>();
+type FormatCleanupListener = (request: FormatCleanupRequest, target: EditorAdapter | null) => void;
 
-export function requestFormatCleanup(request: FormatCleanupRequest) {
-  for (const listener of listeners) listener(request);
+const listeners = new Set<FormatCleanupListener>();
+
+/** Without a target the request acts on the current Topic editor. */
+export function requestFormatCleanup(request: FormatCleanupRequest, target: EditorAdapter | null = null) {
+  for (const listener of listeners) listener(request, target);
 }
 
-export function subscribeFormatCleanupRequests(listener: (request: FormatCleanupRequest) => void) {
+export function subscribeFormatCleanupRequests(listener: FormatCleanupListener) {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);

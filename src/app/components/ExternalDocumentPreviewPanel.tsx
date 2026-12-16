@@ -214,6 +214,7 @@ function PreviewBody(args: {
 
   return (
     <MarkdownEditorWithContextMenu
+      article
       menuTitle={args.preview.fileName}
       blockImageMaxHeightOverride={520}
       blockImageWidthOverride="min(100%, 40rem)"

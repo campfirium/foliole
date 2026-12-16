@@ -25,10 +25,20 @@ vi.mock('../../features/editor/components/MarkdownEditor', () => ({
 
 beforeEach(() => window.localStorage.clear());
 
-it.each([true, false])('opens lookup actions without Clean formatting (readOnly: %s)', (readOnly) => {
+vi.mock('../../shared/platform/runtime', async (importOriginal) => ({
+  ...await importOriginal<object>(),
+  isDesktopRuntime: () => true
+}));
+
+it.each([true, false])('offers Clean formatting only on editable text (readOnly: %s)', (readOnly) => {
   render(<MarkdownEditorWithContextMenu nodeId={null} onChange={vi.fn()} readOnly={readOnly} value="Outside text" />);
   fireEvent.contextMenu(screen.getByTestId('editor'));
   expect(screen.getByRole('menu')).toBeInTheDocument();
-  expect(screen.getAllByRole('menuitem').length).toBeGreaterThan(0);
-  expect(screen.queryByRole('menuitem', { name: 'Clean formatting...' })).toBeNull();
+  expect(screen.queryAllByRole('menuitem', { name: 'Clean formatting...' })).toHaveLength(readOnly ? 0 : 1);
+});
+
+it.each([true, false])('offers sending the article only on article surfaces (article: %s)', (article) => {
+  render(<MarkdownEditorWithContextMenu article={article} nodeId={null} onChange={vi.fn()} readOnly value="Outside text" />);
+  fireEvent.contextMenu(screen.getByTestId('editor'));
+  expect(screen.queryAllByRole('menuitem', { name: /Send/ })).toHaveLength(article ? 1 : 0);
 });
