@@ -19,7 +19,6 @@ export const EN_SETTINGS_ATTACHMENTS_TRANSLATIONS = {
   'settings.attachments.manager.selectRow': 'Select {name}',
   'settings.attachments.manager.sharedPath': '{path} + {more} more',
   'settings.attachments.manager.selected': '{count} selected · {size}',
-  'settings.attachments.manager.clearSelection': 'Clear selection',
   'settings.attachments.manager.tab.unreferenced': 'Unreferenced',
   'settings.attachments.manager.unreferenced.note': 'Files no topic uses. They can move to the trash after {count} days of use.',
   'settings.attachments.manager.unreferenced.column.status': 'Status',

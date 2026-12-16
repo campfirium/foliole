@@ -183,7 +183,6 @@ function Footer(props: { batch: BatchCompress; onCompress: () => void; view: Man
       <span className="flex-1 text-ui-md text-foreground/70">
         {view.selected.size ? t('settings.attachments.manager.selected', { count: view.selected.size, size: formatAttachmentSize(view.selectedBytes) }) : ''}
       </span>
-      {view.selected.size ? <AppButton onClick={view.clear}>{t('settings.attachments.manager.clearSelection')}</AppButton> : null}
       {view.selected.size ? (
         <AppButton onClick={props.onCompress} variant="emphasis">
           {t('settings.attachments.manager.compress.action')}

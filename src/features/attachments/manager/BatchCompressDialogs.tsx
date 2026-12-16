@@ -39,9 +39,9 @@ export function BatchCompressConfirm(props: { files: readonly NativeUsedAttachme
     <AppNoticeDialog onOpenChange={(open) => { if (!open) props.onCancel(); }} open>
       <AppDialogPortal>
         <AppDialogOverlay />
-        <AppDialogContent layout="notice">
-          <AppDialogTitle>{t(pdfs ? `${KEY}.titleFiles` : `${KEY}.titleImages`, { count: props.files.length })}</AppDialogTitle>
-          <AppDialogBody className="flex flex-col gap-5">
+        <AppDialogContent className="flex max-h-[calc(100vh-2rem)] w-[min(680px,calc(100vw-2rem))] flex-col gap-6 overflow-y-auto rounded-xl !bg-canvas px-8 pb-6 pt-7" layout="bare">
+          <AppDialogTitle className="text-ui-xl font-semibold">{t(pdfs ? `${KEY}.titleFiles` : `${KEY}.titleImages`, { count: props.files.length })}</AppDialogTitle>
+          <AppDialogBody className="!mt-0 flex flex-col gap-6">
             {pdfs ? (
               <Section title={t(`${KEY}.sectionPdf`, { count: pdfs })}>
                 <div className="flex flex-col gap-2" role="radiogroup">
@@ -62,7 +62,7 @@ export function BatchCompressConfirm(props: { files: readonly NativeUsedAttachme
             ) : null}
             <AppDialogDescription className="border-t border-foreground/[0.08] pt-4 text-ui-md">{t(`${KEY}.noteOriginals`)}</AppDialogDescription>
           </AppDialogBody>
-          <AppDialogActions>
+          <AppDialogActions className="!mt-0">
             <AppDialogClose asChild><AppButton variant="subtle">{t(`${KEY}.cancel`)}</AppButton></AppDialogClose>
             <AppButton onClick={() => props.onStart(mode)} variant="emphasis">{t(`${KEY}.start`)}</AppButton>
           </AppDialogActions>

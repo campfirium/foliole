@@ -21,7 +21,6 @@ export const ZH_HANS_SETTINGS_ATTACHMENTS_TRANSLATIONS: Partial<Record<Translati
   'settings.attachments.manager.selectRow': '选择 {name}',
   'settings.attachments.manager.sharedPath': '{path} 等 {count} 个',
   'settings.attachments.manager.selected': '已选 {count} 个 · {size}',
-  'settings.attachments.manager.clearSelection': '取消选择',
   'settings.attachments.manager.tab.unreferenced': '未引用',
   'settings.attachments.manager.unreferenced.note': '没有主题在用的文件。闲置满 {count} 个使用日后才能移入回收站。',
   'settings.attachments.manager.unreferenced.column.status': '状态',
