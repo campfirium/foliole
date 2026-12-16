@@ -14,6 +14,7 @@ import { setWhitelistedLocalStorageItem } from '../../shared/platform/storage';
 import {
   AppDropdownMenu,
   AppDropdownMenuContent,
+  AppDropdownMenuExplainedItem,
   AppDropdownMenuItem,
   AppDropdownMenuSeparator,
   AppDropdownMenuTrigger,
@@ -169,12 +170,9 @@ function renderDocumentMenuItems(items: DocumentHeaderMenuItemConfig[], args: Do
           ? args.t(args.splitTopicUnavailableReason) : undefined;
         return (
           <Fragment key={item.id}>
-            <AppDropdownMenuItem aria-label={reason ? label : undefined} aria-description={reason}
-              className={reason ? 'flex-col items-start gap-0 data-[disabled]:opacity-100' : undefined}
-              disabled={Boolean(reason)} onSelect={() => runMenuItemCommand(item, args)}>
-              {reason ? <span className="opacity-50">{label}</span> : label}
-              {reason ? <span className="max-w-56 whitespace-normal text-ui-sm text-foreground/75">{reason}</span> : null}
-            </AppDropdownMenuItem>
+            {reason
+              ? <AppDropdownMenuExplainedItem label={label} reason={reason} />
+              : <AppDropdownMenuItem onSelect={() => runMenuItemCommand(item, args)}>{label}</AppDropdownMenuItem>}
             {shouldRenderMenuSeparatorAfter(items, visibleItems, index) ? <AppDropdownMenuSeparator /> : null}
           </Fragment>
         );

@@ -115,9 +115,15 @@ test('explains unavailable Split Topic and records a successful split', async ({
   await page.getByRole('button', { name: 'More editor options', exact: true }).click();
   const unavailable = page.getByRole('menuitem', { name: 'Split Topic', exact: true });
   await expect(unavailable).toBeDisabled();
-  await expect(unavailable).toHaveAccessibleDescription('Open a Topic to split it. This is a review item.');
-  await expect(unavailable).toContainText('This is a review item.');
+  await expect(unavailable).not.toContainText('This is a review item.');
+  await unavailable.click({ force: true });
+  await expect(unavailable).toBeVisible();
+  await expect(unavailable).toContainText('Open a Topic to split it. This is a review item.');
   await page.screenshot({ path: '.tmp/artifacts/T810-1/split-topic-unavailable.png' });
+  await page.keyboard.press('Escape');
+  await expect(unavailable).toBeHidden();
+  await page.getByRole('button', { name: 'More editor options', exact: true }).click();
+  await expect(unavailable).not.toContainText('This is a review item.');
   await page.keyboard.press('Escape');
   await expect(unavailable).toBeHidden();
   await page.getByRole('button', { name: 'Enter Flow', exact: true }).click();
