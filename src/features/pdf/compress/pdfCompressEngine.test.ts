@@ -73,7 +73,7 @@ async function pageText(bytes: Uint8Array) {
 }
 
 describe('compressPdf', () => {
-  it('optimize never calls the image codec and compresses unfiltered metadata streams losslessly', async () => {
+  it('smaller never calls the image codec on an image-free PDF and still compresses unfiltered metadata streams losslessly', async () => {
     const doc = await PDFDocument.create();
     doc.addPage([612, 792]);
     const xmp = `<x:xmpmeta>${'metadata '.repeat(500)}</x:xmpmeta>`;
@@ -82,7 +82,7 @@ describe('compressPdf', () => {
     const input = await doc.save({ useObjectStreams: false });
 
     const { calls, codec } = recordingCodec();
-    const outcome = await compressPdf(input, 'optimize', codec);
+    const outcome = await compressPdf(input, 'smaller', codec);
 
     expect(calls).toEqual([]);
     expect(outcome.bytes.length).toBeLessThan(input.length);
@@ -106,7 +106,7 @@ describe('compressPdf', () => {
   it('leaves the original bytes untouched, so one worker can run every tier on the same copy', async () => {
     const input = await scannedPage({ text: true });
     const before = input.slice();
-    for (const mode of ['optimize', 'textOnly', 'smaller'] as const) {
+    for (const mode of ['textOnly', 'smaller'] as const) {
       await compressPdf(input, mode, recordingCodec().codec);
     }
     expect(input).toEqual(before);
@@ -169,7 +169,7 @@ describe('compressPdf safety guards', () => {
     doc.catalog.set(PDFName.of('AcroForm'), doc.context.obj({ Fields: [sig] }));
     const input = await doc.save();
 
-    const outcome = await compressPdf(input, 'optimize', recordingCodec().codec);
+    const outcome = await compressPdf(input, 'smaller', recordingCodec().codec);
     expect(outcome.blockedReason).toBe('signed');
     expect(outcome.bytes).toBe(input);
   });

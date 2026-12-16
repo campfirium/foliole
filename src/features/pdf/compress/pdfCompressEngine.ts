@@ -16,9 +16,9 @@ export type { PdfCompressImageSource, PdfCompressPixels } from './pdfCompressIma
 export { undoPngPredictor } from './pdfCompressImageSource';
 
 /** The three choices in the Compress PDF panel; page count and page sizes never change. */
-export type PdfCompressMode = 'optimize' | 'smaller' | 'textOnly';
+export type PdfCompressMode = 'smaller' | 'textOnly';
 
-export const PDF_COMPRESS_MODES: readonly PdfCompressMode[] = ['optimize', 'smaller', 'textOnly'];
+export const PDF_COMPRESS_MODES: readonly PdfCompressMode[] = ['smaller', 'textOnly'];
 
 /** Standard e-book reading ceiling: 150 dpi at JPEG quality 75 (only images above 1.1x are downsampled). */
 export const PDF_COMPRESS_SMALLER_DPI = 150;

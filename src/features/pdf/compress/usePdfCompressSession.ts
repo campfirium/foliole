@@ -30,13 +30,12 @@ export type PdfCompressSession =
     };
 
 const COMPUTING: Record<PdfCompressMode, PdfCompressTierState> = {
-  optimize: { status: 'computing' },
   smaller: { status: 'computing' },
   textOnly: { status: 'computing' }
 };
 
-/** Fast, image-free tiers first, image downsampling last. */
-const COMPUTE_ORDER: readonly PdfCompressMode[] = ['optimize', 'textOnly', 'smaller'];
+/** The image-free tier first, image downsampling last. */
+const COMPUTE_ORDER: readonly PdfCompressMode[] = ['textOnly', 'smaller'];
 
 async function loadOriginal(nodeId: string) {
   const source = await loadNodePdfCompressionSource(nodeId);

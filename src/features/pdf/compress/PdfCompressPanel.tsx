@@ -173,13 +173,13 @@ function PanelBody(props: { mode: PdfCompressMode; onModeChange: (mode: PdfCompr
 export function PdfCompressPanel(props: { nodeId: string; onClose: () => void }) {
   const { t } = useLocalization();
   const session = usePdfCompressSession(props.nodeId);
-  const [mode, setMode] = useState<PdfCompressMode>('optimize');
+  const [mode, setMode] = useState<PdfCompressMode>('smaller');
   const userPickedRef = useRef(false);
   const { applying, apply } = useApplyCompression(props.nodeId, session, mode, props.onClose);
 
   useEffect(() => {
     userPickedRef.current = false;
-    setMode('optimize');
+    setMode('smaller');
   }, [props.nodeId]);
 
   useEffect(() => {
