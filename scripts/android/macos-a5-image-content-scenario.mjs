@@ -96,7 +96,7 @@ async function runImageRoundTrip({ args, device, evidenceRoot, receipt, restartM
     condition: { kind: 'node-content-includes', nodeId, fragments: [ANDROID_MARKER] },
     eventName: 'onWorkspaceSyncApplied' });
   receipt.stage = 'android-edit';
-  await editAndroidBody(binding.page, saved.content);
+  await editAndroidBody(binding.page);
   let returned;
   try { returned = await waiting; }
   catch (error) {

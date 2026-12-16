@@ -1,4 +1,4 @@
-import { NATIVE_ATTACHMENT_FILE_COMMANDS as C } from './nativeAttachmentFileCommands.js';
+import { NATIVE_COMMANDS } from './nativeCommands.js';
 
 export type PdfCompressOriginalFolder = 'en' | 'zh';
 
@@ -32,23 +32,23 @@ export type NativeRestoreNodePdfOriginalResult = {
 };
 
 export type NativePdfCompressCommandMap = {
-  [C.loadNodePdfCompressionSource]: {
+  [NATIVE_COMMANDS.loadNodePdfCompressionSource]: {
     args: { node_id: string };
     result: NativeNodePdfCompressionSource;
   };
-  [C.applyNodePdfCompression]: {
+  [NATIVE_COMMANDS.applyNodePdfCompression]: {
     args: { node_id: string; expected_storage_key: string; bytes_base64: string; original_folder: PdfCompressOriginalFolder };
     result: NativeApplyNodePdfCompressionResult;
   };
-  [C.revertNodePdfCompression]: {
+  [NATIVE_COMMANDS.revertNodePdfCompression]: {
     args: { node_id: string; compressed_storage_key: string; original_storage_key: string; original_path: string | null };
     result: NativeRevertNodePdfCompressionResult;
   };
-  [C.restoreNodePdfOriginal]: {
+  [NATIVE_COMMANDS.restoreNodePdfOriginal]: {
     args: { node_id: string };
     result: NativeRestoreNodePdfOriginalResult;
   };
-  [C.revealPdfCompressionOriginal]: {
+  [NATIVE_COMMANDS.revealPdfCompressionOriginal]: {
     args: { path: string };
     result: { status: 'revealed' | 'invalid' };
   };

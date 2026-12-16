@@ -50,7 +50,7 @@ function fixture({ accepted = true, persistedContent } = {}) {
       metrics: createUpdateNodeContentMetrics(true), nextNodeForSync: node, set: () => {}, version: 1 });
     void drainPendingNodeContentRuntimePersists();
   });
-  const locator = { click: async () => {}, waitFor: async () => {}, getByText: () => locator,
+  const locator = { click: async () => {}, waitFor: async () => {}, getByText: () => locator, first: () => locator,
     evaluate: (callback, args) => callback(element, args) };
   const page = { locator: () => locator, evaluate: (callback, args) => callback(args),
     on: (...args) => events.on(...args), off: (...args) => events.off(...args) };
@@ -88,7 +88,8 @@ it.each([true, false])('opens the image topic from review=%s without exiting ano
   let reviewing = initiallyReviewing;
   const calls = [];
   const locator = id => ({
-    or: () => ({ first: () => ({ waitFor: async () => {} }) }),
+    or() { return this; },
+    first() { return this; },
     isVisible: async () => reviewing && id === 'companion-review-action-read',
     click: async () => {
       if (reviewing) throw new Error('navigation_hidden_by_review');
@@ -96,7 +97,8 @@ it.each([true, false])('opens the image topic from review=%s without exiting ano
     },
     waitFor: async () => {}
   });
-  const page = { getByTestId: locator, getByText: locator, locator };
+  const page = { getByTestId: locator, getByText: locator, locator,
+    getByRole: () => ({ or: other => other }) };
   const args = { paths: { adb: '/adb' }, serial: 'fixed', checked: vi.fn(() => { reviewing = false; }) };
   await openAndroidImageTopic(page, 'Image topic', 'image-node', initiallyReviewing ? args : undefined);
   expect(args.checked).toHaveBeenCalledTimes(initiallyReviewing ? 1 : 0);
@@ -133,22 +135,23 @@ it('binds the new process socket when a closed WebView for the same package rema
   expect(binding.socket).toBe('webview_devtools_remote_20');
 });
 
-it('waits for the cold-start review task before leaving it, even when tabs appear during bootstrap', async () => {
+it('waits for a cold-start surface to appear before leaving the review task', async () => {
   let reviewReady = false;
   let leftReview = false;
   const args = { paths: { adb: '/adb' }, serial: 'fixed', checked: () => {
     if (!reviewReady) throw new Error('back_before_review_ready');
     leftReview = true;
   } };
-  const locator = id => ({
-    or: () => ({ first: () => ({ waitFor: async () => {} }) }),
-    isVisible: async () => reviewReady,
+  const locator = () => ({
+    or() { return this; },
+    first() { return { ...this, waitFor: async () => { reviewReady = true; } }; },
+    isVisible: async () => leftReview,
     waitFor: async () => {
-      if (id === 'companion-review-action-read') reviewReady = true;
-      else if (!leftReview) throw new Error('review_replaced_bootstrap_tabs');
+      if (!leftReview) throw new Error('review_replaced_bootstrap_tabs');
     },
     click: async () => { if (!leftReview) throw new Error('review_replaced_bootstrap_tabs'); }
   });
-  const page = { getByTestId: locator, getByText: locator, locator };
+  const page = { getByTestId: locator, getByText: locator, locator,
+    getByRole: () => ({ or: other => other }) };
   await expect(openAndroidImageTopic(page, 'Image topic', 'image-node', args)).resolves.toBeUndefined();
 });

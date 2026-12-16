@@ -27,6 +27,7 @@ const config = {
     'cmd.exe',
     'codex',
     'ditto',
+    'ffmpeg',
     'git.exe',
     'netstat.exe',
     'plutil',

@@ -1,4 +1,4 @@
-/* global atob, ClipboardEvent, DataTransfer, File, setTimeout, clearTimeout */
+/* global atob, ClipboardEvent, DataTransfer, File, process, setTimeout, clearTimeout */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -19,6 +19,7 @@ export const IMAGE_NAME = `T363 original image.${IMAGE_FORMAT}`;
 
 function readImageBase64(buildRoot) {
   const source = path.join(buildRoot, 'assets/brand/foliole-leaf-tight.png');
+  if (IMAGE_FORMAT === 'png') return fs.readFileSync(source).toString('base64');
   const target = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'foliole-image-')), `fixture.${IMAGE_FORMAT}`);
   execFileSync('ffmpeg', ['-v', 'error', '-i', source, '-vf', 'scale=64:64', '-frames:v', '1', target]);
   return fs.readFileSync(target).toString('base64');
@@ -138,7 +139,7 @@ export async function assertLoadedImages(page, selector) {
   if (loaded.length !== 1 || loaded.some(value => !value)) throw new Error('image_content_image_not_loaded');
 }
 
-export async function editAndroidBody(page, content) {
+export async function editAndroidBody(page) {
   // The reading toolbar shows on a body tap and can miss the first one; retry until Edit is offered.
   const edit = page.getByTestId('companion-reading-edit');
   for (let attempt = 0; attempt < 4 && !(await edit.isVisible()); attempt++) {

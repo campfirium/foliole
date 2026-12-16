@@ -155,7 +155,7 @@ describe.each(['android-capacitor', 'ios-capacitor'] as const)('CompanionCustomC
 
     await waitFor(() => expect(screen.getByTestId('issue')).toHaveTextContent('invalid'));
     expect(screen.getByTestId('name')).toHaveTextContent('empty');
-    expect(customStyleNode()?.textContent).toBe('');
+    await waitFor(() => expect(customStyleNode()?.textContent).toBe(''));
   });
 
   it('keeps the last valid state on native load or save failure', async () => {
