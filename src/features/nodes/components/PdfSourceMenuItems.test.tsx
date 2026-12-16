@@ -5,17 +5,25 @@ import { renderWithLocalization } from '../../../shared/localization/testLocaliz
 
 import { NodeListContextMenu } from './NodeListContextMenu';
 
-const { exportNodePdf, loadRuntimeNodeSourceDetails } = vi.hoisted(() => ({
+const { exportNodePdf, loadNodePdfCompressionSource, loadRuntimeNodeSourceDetails, restoreNodePdfOriginal } = vi.hoisted(() => ({
   exportNodePdf: vi.fn(),
-  loadRuntimeNodeSourceDetails: vi.fn()
+  loadNodePdfCompressionSource: vi.fn(),
+  loadRuntimeNodeSourceDetails: vi.fn(),
+  restoreNodePdfOriginal: vi.fn()
 }));
 vi.mock('../../../shared/platform/desktop/attachmentPdfActions', () => ({ exportNodePdf }));
+vi.mock('../../../shared/platform/desktop/pdfCompressActions', () => ({
+  loadNodePdfCompressionSource,
+  restoreNodePdfOriginal
+}));
 vi.mock('../../../shared/platform/nodeSourceRuntimeRepository', () => ({ loadRuntimeNodeSourceDetails }));
 vi.mock('./ReadwiseSourceMenuItems', () => ({ ReadwiseSourceMenuItems: () => null }));
 
 beforeEach(() => {
   vi.clearAllMocks();
   exportNodePdf.mockResolvedValue({ status: 'saved', path: '/tmp/Paper.pdf' });
+  loadNodePdfCompressionSource.mockResolvedValue({ has_original_backup: false, status: 'ready' });
+  restoreNodePdfOriginal.mockResolvedValue({ status: 'restored' });
 });
 
 function Menu({ nodeId }: { nodeId: string }) {
@@ -58,4 +66,16 @@ it('offers Compress PDF above export and opens its panel for the right-clicked t
   expect(items.indexOf('Compress PDF…')).toBe(items.indexOf('Export original PDF…') - 1);
   fireEvent.click(compress);
   expect(requested).toHaveBeenCalledWith({ nodeId: 'topic-1' });
+});
+
+it('shows Restore original PDF when the topic has a saved pre-compression original', async () => {
+  loadRuntimeNodeSourceDetails.mockResolvedValue({
+    sourceNodeId: 'topic-1',
+    importSource: { sourceKind: 'pdf', sourceLocator: 'foliole-asset://attachment/pdf-hash' }
+  });
+  loadNodePdfCompressionSource.mockResolvedValue({ has_original_backup: true, status: 'ready' });
+  renderWithLocalization(<Menu nodeId="topic-1" />);
+  const restore = await screen.findByRole('menuitem', { name: 'Restore original PDF…' });
+  fireEvent.click(restore);
+  await waitFor(() => expect(restoreNodePdfOriginal).toHaveBeenCalledWith('topic-1'));
 });

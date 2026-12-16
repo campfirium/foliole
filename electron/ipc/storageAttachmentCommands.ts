@@ -10,6 +10,7 @@ import {
   revertNodePdfCompression
 } from '../attachments/attachmentPdfCompress.js';
 import { exportNodePdf } from '../attachments/attachmentPdfExport.js';
+import { restoreNodePdfOriginal } from '../attachments/attachmentPdfRestore.js';
 import { importClipboardImageAttachment } from '../attachments/importClipboardImageAttachment.js';
 import { importLocalImageAttachment } from '../attachments/importLocalImageAttachment.js';
 import { importRemoteImageAttachment } from '../attachments/importRemoteImageAttachment.js';
@@ -72,7 +73,11 @@ function handleRemoteImageSourceCommand(command: string, args: Record<string, un
   return undefined;
 }
 
-function handlePdfCompressionCommand(command: string, args: Record<string, unknown>) {
+function handlePdfCompressionCommand(
+  command: string,
+  args: Record<string, unknown>,
+  window: Parameters<typeof exportAttachmentImage>[1]
+) {
   if (command === NATIVE_COMMANDS.loadNodePdfCompressionSource) {
     return loadNodePdfCompressionSource(asString(args.node_id, 'node_id'));
   }
@@ -93,6 +98,10 @@ function handlePdfCompressionCommand(command: string, args: Record<string, unkno
       originalPath: typeof args.original_path === 'string' ? args.original_path : null,
       originalStorageKey: asString(args.original_storage_key, 'original_storage_key')
     });
+  }
+
+  if (command === NATIVE_COMMANDS.restoreNodePdfOriginal) {
+    return restoreNodePdfOriginal(asString(args.node_id, 'node_id'), window);
   }
 
   if (command === NATIVE_COMMANDS.revealPdfCompressionOriginal) {
@@ -167,5 +176,5 @@ export function handleStorageAttachmentCommand(
     return exportNodePdf(asString(args.node_id, 'node_id'), window);
   }
 
-  return handlePdfCompressionCommand(command, args);
+  return handlePdfCompressionCommand(command, args, window);
 }

@@ -2,6 +2,7 @@ import { NATIVE_COMMANDS } from '../../../../lib/platform/nativeCommands';
 import type {
   NativeApplyNodePdfCompressionResult,
   NativeNodePdfCompressionSource,
+  NativeRestoreNodePdfOriginalResult,
   NativeRevertNodePdfCompressionResult,
   PdfCompressOriginalFolder
 } from '../../../../lib/platform/nativePdfCompressContract';
@@ -55,4 +56,10 @@ export async function revertNodePdfCompression(input: {
 
 export async function revealPdfCompressionOriginal(path: string) {
   return await requireInvoke()(NATIVE_COMMANDS.revealPdfCompressionOriginal, { path }) as { status: 'revealed' | 'invalid' };
+}
+
+export async function restoreNodePdfOriginal(nodeId: string) {
+  return await requireInvoke()(NATIVE_COMMANDS.restoreNodePdfOriginal, {
+    node_id: nodeId
+  }) as NativeRestoreNodePdfOriginalResult;
 }

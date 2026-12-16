@@ -6,5 +6,6 @@ export const NATIVE_ATTACHMENT_FILE_COMMANDS = {
   loadNodePdfCompressionSource: 'load_node_pdf_compression_source',
   applyNodePdfCompression: 'apply_node_pdf_compression',
   revertNodePdfCompression: 'revert_node_pdf_compression',
+  restoreNodePdfOriginal: 'restore_node_pdf_original',
   revealPdfCompressionOriginal: 'reveal_pdf_compression_original'
 } as const;

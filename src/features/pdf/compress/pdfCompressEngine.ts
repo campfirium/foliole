@@ -1,30 +1,27 @@
-import {
-  PDFArray,
-  PDFDict,
-  PDFDocument,
-  PDFNumber,
-  PDFRawStream,
-  PDFRef,
-  type PDFObject
-} from 'pdf-lib';
+import { PDFDocument, PDFNumber, PDFRawStream, PDFRef } from 'pdf-lib';
 
-import { decodeContent, isImage, pageContentRefs, pageImages } from './pdfCompressImagePlacement';
+import { decodeContent, isImage, pageContentRefs, pageImages, type ImagePlacementInches } from './pdfCompressImagePlacement';
+import { imageSource, isMonochromeImage, name, numberOf, type PdfCompressImageSource } from './pdfCompressImageSource';
 import {
-  imageSource,
-  name,
-  numberOf,
-  type PdfCompressImageSource
-} from './pdfCompressImageSource';
+  deflateUnfilteredStreams,
+  dropImages,
+  hasDigitalSignature,
+  removeUnreachableObjects,
+  softMaskRefs
+} from './pdfCompressStructure';
+import { scanTextStream } from './pdfCompressTextStream';
 
 export type { PdfCompressImageSource, PdfCompressPixels } from './pdfCompressImageSource';
 export { undoPngPredictor } from './pdfCompressImageSource';
 
 /** The three choices in the Compress PDF panel; page count and page sizes never change. */
-export type PdfCompressMode = 'dpi200' | 'dpi100' | 'textOnly';
+export type PdfCompressMode = 'optimize' | 'smaller' | 'textOnly';
 
-export const PDF_COMPRESS_MODES: readonly PdfCompressMode[] = ['dpi200', 'dpi100', 'textOnly'];
+export const PDF_COMPRESS_MODES: readonly PdfCompressMode[] = ['optimize', 'smaller', 'textOnly'];
 
-export const PDF_COMPRESS_JPEG_QUALITY = 0.85;
+/** Standard e-book reading ceiling: 150 dpi at JPEG quality 75 (only images above 1.1x are downsampled). */
+export const PDF_COMPRESS_SMALLER_DPI = 150;
+export const PDF_COMPRESS_JPEG_QUALITY = 0.75;
 
 export interface PdfCompressImageCodec {
   /** Returns JPEG bytes for the source scaled to the target size, or null when the codec cannot read it. */
@@ -34,9 +31,22 @@ export interface PdfCompressImageCodec {
   ): Promise<Uint8Array | null>;
 }
 
+export interface PdfCompressStats {
+  alreadyBelowTargetCount: number;
+  colorGrayBytes: number;
+  imageCount: number;
+  keptOriginalCount: number;
+  monochromeBytes: number;
+  monochromeCount: number;
+  textPageCount: number;
+}
+
+export type PdfCompressBlockedReason = 'encrypted' | 'signed';
+
 export interface PdfCompressOutcome {
+  blockedReason?: PdfCompressBlockedReason;
   bytes: Uint8Array;
-  /** Whether any page draws text; a pure scan has none, so the text-only choice would be blank. */
+  /** Whether the document has enough searchable text for text-only mode. */
   hasText: boolean;
   /** Whether the file held invisible (scanned-book OCR) text that text-only makes visible. */
   hadInvisibleText: boolean;
@@ -44,29 +54,34 @@ export interface PdfCompressOutcome {
   imagePages: number[];
   imagesChanged: number;
   pageCount: number;
+  stats: PdfCompressStats;
 }
 
-const DPI_BY_MODE: Record<Exclude<PdfCompressMode, 'textOnly'>, number> = { dpi100: 100, dpi200: 200 };
+function emptyStats(): PdfCompressStats {
+  return {
+    alreadyBelowTargetCount: 0,
+    colorGrayBytes: 0,
+    imageCount: 0,
+    keptOriginalCount: 0,
+    monochromeBytes: 0,
+    monochromeCount: 0,
+    textPageCount: 0
+  };
+}
 
-
-
-function softMaskRefs(doc: PDFDocument) {
-  const masks = new Set<string>();
-  for (const [, object] of doc.context.enumerateIndirectObjects()) {
-    if (!(object instanceof PDFRawStream)) continue;
-    const mask = object.dict.get(name('SMask'));
-    if (mask instanceof PDFRef) masks.add(mask.toString());
-  }
-  return masks;
+function effectiveImageDpi(width: number, height: number, placement: ImagePlacementInches) {
+  const widthDpi = placement.widthInches > 0 ? width / placement.widthInches : 0;
+  const heightDpi = placement.heightInches > 0 ? height / placement.heightInches : 0;
+  return Math.max(widthDpi, heightDpi);
 }
 
 async function downsampleImage(
   doc: PDFDocument,
   ref: PDFRef,
   stream: PDFRawStream,
-  inches: number,
-  dpi: number,
-  codec: PdfCompressImageCodec
+  placement: ImagePlacementInches,
+  codec: PdfCompressImageCodec,
+  stats: PdfCompressStats
 ) {
   const dict = stream.dict;
   const width = numberOf(dict, 'Width');
@@ -76,15 +91,22 @@ async function downsampleImage(
   try { source = imageSource(stream, width, height); } catch { source = null; }
   if (!source) return false;
 
-  const currentDpi = inches > 0 ? width / inches : dpi;
-  const scale = currentDpi > dpi * 1.1 ? dpi / currentDpi : 1;
+  const currentDpi = effectiveImageDpi(width, height, placement);
+  if (currentDpi <= PDF_COMPRESS_SMALLER_DPI * 1.1) {
+    stats.alreadyBelowTargetCount += 1;
+    return false;
+  }
+  const scale = PDF_COMPRESS_SMALLER_DPI / currentDpi;
   const target = {
     height: Math.max(1, Math.floor(height * scale)),
     quality: PDF_COMPRESS_JPEG_QUALITY,
     width: Math.max(1, Math.floor(width * scale))
   };
   const jpeg = await codec.transcode(source, target);
-  if (!jpeg || jpeg.length >= stream.contents.length) return false;
+  if (!jpeg || jpeg.length >= stream.contents.length) {
+    stats.keptOriginalCount += 1;
+    return false;
+  }
 
   const next = dict.clone(doc.context);
   next.set(name('Filter'), name('DCTDecode'));
@@ -99,83 +121,65 @@ async function downsampleImage(
   return true;
 }
 
-
-
 function latin1Bytes(text: string) {
   const bytes = new Uint8Array(text.length);
   for (let index = 0; index < text.length; index += 1) bytes[index] = text.charCodeAt(index) & 0xff;
   return bytes;
 }
 
-const TEXT_SHOW = /(?:^|[\s\])>])(?:Tj|TJ|'|")(?=[\s]|$)/;
-const INVISIBLE_TEXT_MODE = /(^|[\s])3(\s+Tr)(?=[\s]|$)/g;
+function rewriteContentStream(doc: PDFDocument, ref: PDFRef, stream: PDFRawStream, rewritten: string) {
+  const next = doc.context.flateStream(latin1Bytes(rewritten));
+  for (const [key, value] of stream.dict.entries()) {
+    if (key !== name('Length') && key !== name('Filter') && key !== name('DecodeParms')) next.dict.set(key, value);
+  }
+  doc.context.assign(ref, next);
+}
 
-/** Scans page content for text; with `reveal`, rewrites invisible OCR text (`3 Tr`) as visible fill text. */
-function scanPageText(doc: PDFDocument, reveal: boolean) {
-  let hasText = false;
+/** Scans pages (and reachable Form XObjects) for text; with `reveal`, turns hidden OCR `3 Tr` into `0 Tr`. */
+function scanDocumentText(doc: PDFDocument, formRefs: Set<PDFRef>, reveal: boolean) {
+  let textPageCount = 0;
   let hadInvisibleText = false;
-  for (const ref of new Set(pageContentRefs(doc))) {
+  const visited = new Set<string>();
+  for (const page of doc.getPages()) {
+    let pageHasText = false;
+    for (const ref of pageContentRefs(doc, page.node)) {
+      const stream = doc.context.lookup(ref);
+      if (!(stream instanceof PDFRawStream)) continue;
+      let text: string;
+      try { text = decodeContent(stream); } catch { continue; }
+      const scanned = scanTextStream(text, reveal && !visited.has(ref.toString()));
+      visited.add(ref.toString());
+      if (scanned.hasText) pageHasText = true;
+      if (scanned.hadInvisibleText) hadInvisibleText = true;
+      if (scanned.rewritten !== null) rewriteContentStream(doc, ref, stream, scanned.rewritten);
+    }
+    if (pageHasText) textPageCount += 1;
+  }
+  for (const ref of formRefs) {
+    if (visited.has(ref.toString())) continue;
     const stream = doc.context.lookup(ref);
     if (!(stream instanceof PDFRawStream)) continue;
     let text: string;
     try { text = decodeContent(stream); } catch { continue; }
-    if (TEXT_SHOW.test(text)) hasText = true;
-    INVISIBLE_TEXT_MODE.lastIndex = 0;
-    if (!INVISIBLE_TEXT_MODE.test(text)) continue;
-    hadInvisibleText = true;
-    if (reveal) doc.context.assign(ref, doc.context.flateStream(latin1Bytes(text.replace(INVISIBLE_TEXT_MODE, '$10$2'))));
+    const scanned = scanTextStream(text, reveal);
+    if (scanned.hadInvisibleText) hadInvisibleText = true;
+    if (scanned.rewritten !== null) rewriteContentStream(doc, ref, stream, scanned.rewritten);
   }
-  return { hadInvisibleText, hasText };
+  const pageCount = doc.getPageCount();
+  const hasText = pageCount <= 5 ? textPageCount > 0 : textPageCount > 0 && textPageCount / pageCount >= 0.1;
+  return { hadInvisibleText, hasText, textPageCount };
 }
 
-/** Every image becomes an empty form, so existing `Do` operators draw nothing and the page stays white. */
-function dropImages(doc: PDFDocument) {
-  let removed = 0;
+function tallyImages(doc: PDFDocument, masks: Set<string>, stats: PdfCompressStats) {
   for (const [ref, object] of doc.context.enumerateIndirectObjects()) {
-    if (!isImage(object)) continue;
-    doc.context.assign(ref, doc.context.stream(new Uint8Array(0), {
-      BBox: [0, 0, 0, 0],
-      Subtype: 'Form',
-      Type: 'XObject'
-    }));
-    removed += 1;
-  }
-  return removed;
-}
-
-function referencesIn(object: PDFObject | undefined, found: PDFRef[]) {
-  if (object instanceof PDFRef) found.push(object);
-  else if (object instanceof PDFDict) for (const value of object.values()) referencesIn(value, found);
-  else if (object instanceof PDFArray) for (const value of object.asArray()) referencesIn(value, found);
-  else if (object instanceof PDFRawStream) referencesIn(object.dict, found);
-}
-
-/** Compresses streams stored without any filter, such as XMP metadata, as the test scripts' save did. */
-function deflateUnfilteredStreams(doc: PDFDocument) {
-  for (const [ref, object] of doc.context.enumerateIndirectObjects()) {
-    if (!(object instanceof PDFRawStream) || object.dict.has(name('Filter')) || object.contents.length < 1024) continue;
-    const next = doc.context.flateStream(object.contents);
-    for (const [key, value] of object.dict.entries()) {
-      if (key !== name('Length') && key !== name('Filter') && key !== name('DecodeParms')) next.dict.set(key, value);
+    if (!isImage(object) || masks.has(ref.toString())) continue;
+    stats.imageCount += 1;
+    if (isMonochromeImage(object.dict)) {
+      stats.monochromeCount += 1;
+      stats.monochromeBytes += object.contents.length;
+    } else {
+      stats.colorGrayBytes += object.contents.length;
     }
-    if (next.contents.length < object.contents.length) doc.context.assign(ref, next);
-  }
-}
-
-/** Drops objects nothing reaches any more, such as the metadata of removed or replaced images. */
-function removeUnreachableObjects(doc: PDFDocument) {
-  const { trailerInfo } = doc.context;
-  const pending: PDFRef[] = [];
-  for (const root of [trailerInfo.Root, trailerInfo.Info, trailerInfo.Encrypt, trailerInfo.ID]) referencesIn(root, pending);
-  const reached = new Set<string>();
-  while (pending.length) {
-    const ref = pending.pop()!;
-    if (reached.has(ref.toString())) continue;
-    reached.add(ref.toString());
-    referencesIn(doc.context.lookup(ref), pending);
-  }
-  for (const [ref] of doc.context.enumerateIndirectObjects()) {
-    if (!reached.has(ref.toString())) doc.context.delete(ref);
   }
 }
 
@@ -184,26 +188,45 @@ export async function compressPdf(
   mode: PdfCompressMode,
   codec: PdfCompressImageCodec
 ): Promise<PdfCompressOutcome> {
-  const doc = await PDFDocument.load(input, { throwOnInvalidObject: false, updateMetadata: false });
-  let imagesChanged = 0;
-  let textScan: { hadInvisibleText: boolean; hasText: boolean };
+  const doc = await PDFDocument.load(input, { ignoreEncryption: true, throwOnInvalidObject: false, updateMetadata: false });
+  const stats = emptyStats();
+  if (doc.isEncrypted || hasDigitalSignature(doc)) {
+    return {
+      blockedReason: doc.isEncrypted ? 'encrypted' : 'signed',
+      bytes: input,
+      hadInvisibleText: false,
+      hasText: false,
+      imagePages: [],
+      imagesChanged: 0,
+      pageCount: doc.getPageCount(),
+      stats
+    };
+  }
   const images = pageImages(doc);
+  const masks = softMaskRefs(doc);
+  tallyImages(doc, masks, stats);
+  let imagesChanged = 0;
+  const textScan = scanDocumentText(doc, images.formRefs, mode === 'textOnly');
+  stats.textPageCount = textScan.textPageCount;
   if (mode === 'textOnly') {
-    textScan = scanPageText(doc, true);
     imagesChanged = dropImages(doc);
-  } else {
-    textScan = scanPageText(doc, false);
-    const dpi = DPI_BY_MODE[mode];
-    const widths = images.widths;
-    const masks = softMaskRefs(doc);
+  } else if (mode === 'smaller') {
     for (const [ref, object] of doc.context.enumerateIndirectObjects()) {
-      const key = ref.toString();
-      if (!isImage(object) || masks.has(key) || !widths.has(key)) continue;
-      if (await downsampleImage(doc, ref, object, widths.get(key) ?? 0, dpi, codec)) imagesChanged += 1;
+      const placement = images.placements.get(ref.toString());
+      if (!isImage(object) || masks.has(ref.toString()) || !placement) continue;
+      if (await downsampleImage(doc, ref, object, placement, codec, stats)) imagesChanged += 1;
     }
   }
   removeUnreachableObjects(doc);
   deflateUnfilteredStreams(doc);
   const bytes = await doc.save({ addDefaultPage: false, updateFieldAppearances: false, useObjectStreams: true });
-  return { bytes, imagePages: images.pages, imagesChanged, pageCount: doc.getPageCount(), ...textScan };
+  return {
+    bytes,
+    hadInvisibleText: textScan.hadInvisibleText,
+    hasText: textScan.hasText,
+    imagePages: images.pages,
+    imagesChanged,
+    pageCount: doc.getPageCount(),
+    stats
+  };
 }

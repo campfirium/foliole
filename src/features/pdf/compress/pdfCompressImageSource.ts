@@ -119,14 +119,24 @@ function rawPixels(stream: PDFRawStream, channels: 1 | 3 | 4, width: number, hei
   return { channels, data, height, width };
 }
 
+/** True for 1-bit / monochrome scan images (JBIG2, CCITT, ImageMask) that must never be downsampled. */
+export function isMonochromeImage(dict: PDFDict) {
+  if (dict.lookup(name('ImageMask'))?.toString() === 'true') return true;
+  if (numberOf(dict, 'BitsPerComponent') === 1) return true;
+  const filters = filterNames(dict);
+  return filters.includes('/JBIG2Decode') || filters.includes('/CCITTFaxDecode');
+}
+
 /** What to hand the codec for one image stream, or null when the engine leaves the image alone. */
 export function imageSource(stream: PDFRawStream, width: number, height: number): PdfCompressImageSource | null {
   const dict = stream.dict;
+  if (isMonochromeImage(dict)) return null;
+  if (dict.has(name('SMask')) || dict.has(name('Mask'))) return null;
   const filters = filterNames(dict);
   const last = filters.at(-1);
   const leading = filters.slice(0, -1);
   if (leading.some((filter) => filter !== '/FlateDecode')) return null;
-  if (dict.has(name('Decode')) || dict.lookup(name('ImageMask'))?.toString() === 'true') return null;
+  if (dict.has(name('Decode'))) return null;
   const channels = componentCount(dict);
   if (last === '/JPXDecode') {
     if (dict.has(name('SMaskInData'))) return null;

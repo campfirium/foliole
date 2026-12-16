@@ -4,11 +4,17 @@ export function formatPdfCompressSize(bytes: number) {
   return megabytes < 1 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${megabytes.toFixed(1)} MB`;
 }
 
-/** Below this share saved, a choice cannot be applied: the file would barely change. */
-export const PDF_COMPRESS_MIN_SAVING = 0.03;
+/** Lossy tiers below this saving show a modest-saving note rather than being blocked outright. */
+export const PDF_COMPRESS_MODEST_SAVING = 0.1;
 
 export function pdfCompressSaving(originalBytes: number, compressedBytes: number) {
   const saved = Math.max(0, originalBytes - compressedBytes);
   const ratio = originalBytes > 0 ? saved / originalBytes : 0;
-  return { percent: Math.round(ratio * 100), ratio, saved, worthApplying: ratio >= PDF_COMPRESS_MIN_SAVING };
+  return {
+    modest: saved > 0 && ratio < PDF_COMPRESS_MODEST_SAVING,
+    percent: Math.round(ratio * 100),
+    ratio,
+    saved,
+    smaller: compressedBytes < originalBytes
+  };
 }

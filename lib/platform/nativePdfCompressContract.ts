@@ -7,6 +7,7 @@ export type NativeNodePdfCompressionSource =
       status: 'ready';
       /** null while the page text is not indexed yet. */
       has_indexed_text: boolean | null;
+      has_original_backup: boolean;
       highlight_count: number;
       name: string;
       size_bytes: number;
@@ -26,6 +27,9 @@ export type NativeApplyNodePdfCompressionResult =
   | { status: 'changed' | 'invalid' | 'missing_file' };
 
 export type NativeRevertNodePdfCompressionResult = { status: 'reverted' | 'changed' | 'invalid' | 'missing_file' };
+export type NativeRestoreNodePdfOriginalResult = {
+  status: 'restored' | 'cancelled' | 'changed' | 'hash_mismatch' | 'missing_file' | 'not_found';
+};
 
 export type NativePdfCompressCommandMap = {
   [C.loadNodePdfCompressionSource]: {
@@ -39,6 +43,10 @@ export type NativePdfCompressCommandMap = {
   [C.revertNodePdfCompression]: {
     args: { node_id: string; compressed_storage_key: string; original_storage_key: string; original_path: string | null };
     result: NativeRevertNodePdfCompressionResult;
+  };
+  [C.restoreNodePdfOriginal]: {
+    args: { node_id: string };
+    result: NativeRestoreNodePdfOriginalResult;
   };
   [C.revealPdfCompressionOriginal]: {
     args: { path: string };

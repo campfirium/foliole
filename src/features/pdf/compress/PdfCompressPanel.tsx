@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import {
@@ -21,31 +21,20 @@ import { ReviewOverlayActionButton, ReviewOverlayDivider } from '../../../shared
 
 import { PDF_COMPRESS_MODES, type PdfCompressMode } from './pdfCompressEngine';
 import { PdfCompressPages } from './PdfCompressPages';
-import { formatPdfCompressSize, pdfCompressSaving } from './pdfCompressSize';
-import { usePdfCompressSession, type PdfCompressSession, type PdfCompressTierState } from './usePdfCompressSession';
+import { formatPdfCompressSize } from './pdfCompressSize';
+import {
+  formatTierFooterSummary,
+  pickPreferredCompressMode,
+  tierButtonValue,
+  tierHeaderHint,
+  tierUnavailable
+} from './pdfCompressTierView';
+import { usePdfCompressSession, type PdfCompressSession } from './usePdfCompressSession';
 
 type ReadySession = Extract<PdfCompressSession, { status: 'ready' }>;
 type Translate = ReturnType<typeof useLocalization>['t'];
 
 const ZOOM_STEPS = [1, 1.5, 2, 2.5, 3];
-
-function tierUnavailable(tier: PdfCompressTierState, mode: PdfCompressMode) {
-  return tier.status === 'failed' || (mode === 'textOnly' && tier.status === 'ready' && !tier.outcome.hasText);
-}
-
-function tierValue(t: Translate, tier: PdfCompressTierState, mode: PdfCompressMode) {
-  if (tier.status === 'computing') return t('desktop.pdf.compress.computing');
-  if (tier.status === 'failed') return t('desktop.pdf.compress.tierFailed');
-  if (mode === 'textOnly' && !tier.outcome.hasText) return t('desktop.pdf.compress.noTextLayer');
-  return formatPdfCompressSize(tier.outcome.bytes.length);
-}
-
-function tierHint(t: Translate, tier: PdfCompressTierState, mode: PdfCompressMode) {
-  if (mode === 'textOnly' && tier.status === 'ready' && tier.outcome.hadInvisibleText) {
-    return t('desktop.pdf.compress.hint.textOnlyScanned');
-  }
-  return t(`desktop.pdf.compress.hint.${mode}`);
-}
 
 function TierHeader(props: {
   mode: PdfCompressMode;
@@ -56,6 +45,7 @@ function TierHeader(props: {
 }) {
   const { t } = useLocalization();
   const zoomIndex = ZOOM_STEPS.indexOf(props.zoom);
+  const originalBytes = props.session.source.size_bytes;
   return (
     <header className="flex min-h-10 flex-none items-center gap-3 border-b border-foreground/[0.06] px-3 pl-4">
       <div aria-label={t('desktop.pdf.compress.tierSelector')} className="flex flex-none items-center gap-1" role="group">
@@ -65,19 +55,19 @@ function TierHeader(props: {
             <AppButton
               active={props.mode === mode}
               className="data-[active=true]:bg-[var(--app-control-bg-hover-color)] data-[active=true]:text-foreground"
-              disabled={tierUnavailable(tier, mode)}
+              disabled={tierUnavailable(tier, mode, originalBytes) && props.mode !== mode}
               key={mode}
               onClick={() => props.onModeChange(mode)}
               variant="ghost"
             >
               <span>{t(`desktop.pdf.compress.tier.${mode}`)}</span>
-              <span className="ml-1.5 text-foreground/40">{tierValue(t, tier, mode)}</span>
+              <span className="ml-1.5 text-foreground/40">{tierButtonValue(t, tier, mode, originalBytes)}</span>
             </AppButton>
           );
         })}
       </div>
-      <span className="min-w-0 flex-1 truncate text-ui-xs text-foreground/40">
-        {tierHint(t, props.session.tiers[props.mode], props.mode)}
+      <span className="min-w-0 flex-1 truncate text-ui-xs text-foreground/45">
+        {tierHeaderHint(t, props.session.tiers[props.mode], props.mode, originalBytes)}
       </span>
       <div className="flex flex-none items-center gap-1 text-ui-xs text-foreground/55">
         <AppButton aria-label={t('desktop.pdf.compress.zoomOut')} disabled={zoomIndex <= 0}
@@ -92,23 +82,6 @@ function TierHeader(props: {
 
 function originalFolderFor(locale: string) {
   return locale.toLowerCase().startsWith('zh') ? 'zh' as const : 'en' as const;
-}
-
-function footerSummary(t: Translate, session: ReadySession, mode: PdfCompressMode) {
-  const tier = session.tiers[mode];
-  if (tier.status === 'computing') return { applicable: false, text: t('desktop.pdf.compress.summaryComputing') };
-  if (tierUnavailable(tier, mode)) return { applicable: false, text: tierValue(t, tier, mode) };
-  if (tier.status !== 'ready') return { applicable: false, text: '' };
-  const saving = pdfCompressSaving(session.source.size_bytes, tier.outcome.bytes.length);
-  if (!saving.worthApplying) return { applicable: false, text: t('desktop.pdf.compress.barelyShrinks') };
-  return {
-    applicable: true,
-    text: t(session.source.highlight_count > 0 ? 'desktop.pdf.compress.summary' : 'desktop.pdf.compress.summaryNoHighlights', {
-      count: session.source.highlight_count,
-      percent: saving.percent,
-      saved: formatPdfCompressSize(saving.saved)
-    })
-  };
 }
 
 async function undoCompression(t: Translate, nodeId: string, applied: { original_path: string; previous_storage_key: string; storage_key: string }) {
@@ -169,8 +142,9 @@ function PanelBody(props: { mode: PdfCompressMode; onModeChange: (mode: PdfCompr
       </div>
     );
   }
+  const originalBytes = props.session.source.size_bytes;
   const tier = props.session.tiers[props.mode];
-  const ready = tier.status === 'ready' && !tierUnavailable(tier, props.mode) ? tier.outcome : null;
+  const ready = tier.status === 'ready' && !tierUnavailable(tier, props.mode, originalBytes) ? tier.outcome : null;
   const imagePages = PDF_COMPRESS_MODES
     .map((mode) => props.session.status === 'ready' ? props.session.tiers[mode] : null)
     .find((entry) => entry?.status === 'ready');
@@ -179,10 +153,10 @@ function PanelBody(props: { mode: PdfCompressMode; onModeChange: (mode: PdfCompr
       <TierHeader mode={props.mode} onModeChange={props.onModeChange} onZoomChange={setZoom} session={props.session} zoom={zoom} />
       <PdfCompressPages
         compressed={ready?.bytes ?? null}
-        compressedLabel={ready ? formatPdfCompressSize(ready.bytes.length) : t('desktop.pdf.compress.computing')}
+        compressedLabel={ready ? formatPdfCompressSize(ready.bytes.length) : tierButtonValue(t, tier, props.mode, originalBytes)}
         imagePages={imagePages?.status === 'ready' ? imagePages.outcome.imagePages : []}
         original={props.session.original}
-        originalLabel={formatPdfCompressSize(props.session.source.size_bytes)}
+        originalLabel={formatPdfCompressSize(originalBytes)}
         zoom={zoom}
       />
     </section>
@@ -192,16 +166,30 @@ function PanelBody(props: { mode: PdfCompressMode; onModeChange: (mode: PdfCompr
 export function PdfCompressPanel(props: { nodeId: string; onClose: () => void }) {
   const { t } = useLocalization();
   const session = usePdfCompressSession(props.nodeId);
-  const [mode, setMode] = useState<PdfCompressMode>('dpi100');
+  const [mode, setMode] = useState<PdfCompressMode>('optimize');
+  const userPickedRef = useRef(false);
   const { applying, apply } = useApplyCompression(props.nodeId, session, mode, props.onClose);
 
   useEffect(() => {
-    if (session.status !== 'ready') return;
-    const textOnly = session.tiers.textOnly;
-    if (mode === 'textOnly' && tierUnavailable(textOnly, 'textOnly')) setMode('dpi100');
+    userPickedRef.current = false;
+    setMode('optimize');
+  }, [props.nodeId]);
+
+  useEffect(() => {
+    if (session.status !== 'ready' || userPickedRef.current) return;
+    const preferred = pickPreferredCompressMode(session.tiers, session.source.size_bytes);
+    if (preferred && preferred !== mode) setMode(preferred);
   }, [mode, session]);
 
-  const summary = session.status === 'ready' ? footerSummary(t, session, mode) : { applicable: false, text: '' };
+  const handleModeChange = (next: PdfCompressMode) => {
+    userPickedRef.current = true;
+    setMode(next);
+  };
+
+  const summary = session.status === 'ready'
+    ? formatTierFooterSummary(t, session.tiers[mode], mode, session.source)
+    : { applicable: false, text: '' };
+
   return (
     <AppDialog onOpenChange={(open) => { if (!open) props.onClose(); }} open>
       <AppDialogPortal>
@@ -210,7 +198,7 @@ export function PdfCompressPanel(props: { nodeId: string; onClose: () => void })
           className="h-[min(900px,calc(100vh-48px))] w-[min(1680px,calc(100vw-48px))]" layout="task">
           <AppDialogTitle>{t('desktop.pdf.compress.title')}</AppDialogTitle>
           <AppDialogBody className="flex min-h-0 flex-1 overflow-hidden !p-0">
-            <PanelBody mode={mode} onModeChange={setMode} session={session} />
+            <PanelBody mode={mode} onModeChange={handleModeChange} session={session} />
           </AppDialogBody>
           <AppDialogActions>
             <div className="flex min-h-10 w-full items-center gap-4">

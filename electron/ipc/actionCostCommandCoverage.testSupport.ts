@@ -30,7 +30,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     importIncomingUpdateAsNew mergeReadwiseTopicHighlights restoreRemovedSource saveWatchedFolderConflict
     importClipboardImageAttachment importLocalImageAttachment importRemoteImageAttachment forgetRemoteImageLearnedSource
     saveRemoteImageSourceOrigin saveFolderListSortMemory saveDiveTarget
-    loadNodePdfCompressionSource applyNodePdfCompression revertNodePdfCompression
+    loadNodePdfCompressionSource applyNodePdfCompression revertNodePdfCompression restoreNodePdfOriginal
   `),
   /** Applies or reads sync data; needs a second library as the peer. */
   needsSyncPeer: names(`

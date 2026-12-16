@@ -4,7 +4,6 @@ import path from 'node:path';
 
 import { app, shell } from 'electron';
 
-import { enqueuePdfSearchInvalidationForAttachmentIds } from '../../lib/core/database/searchIndexInvalidations.js';
 import { parseCanonicalAttachmentStorageKey } from '../../lib/platform/attachmentResource.js';
 import type {
   NativeApplyNodePdfCompressionResult,
@@ -12,13 +11,17 @@ import type {
   NativeRevertNodePdfCompressionResult,
   PdfCompressOriginalFolder
 } from '../../lib/platform/nativePdfCompressContract.js';
-import { runWithDatabaseConnectionOwner, openDatabaseConnection } from '../database/connection.js';
+import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { persistAttachmentFile } from '../database/importPipelineAttachments.js';
-import { loadNodeResourceReferences, replaceNodePdfResourceReference } from '../database/nodeResources.js';
 import { loadNodeSourceDetails } from '../database/nodeSourceDetails.js';
-import { enqueuePdfAttachmentIndexing, markPdfAttachmentIndexPending } from '../database/pdfIndexing.js';
-import { readPdfIndexState, updatePdfIndexStatus } from '../database/pdfIndexState.js';
+import { readPdfIndexState } from '../database/pdfIndexState.js';
 
+import { currentPdfReference, deleteUnreferencedAttachment, swapPdfReference } from './attachmentPdfSwap.js';
+import {
+  clearPdfCompressOriginalRecord,
+  readPdfCompressOriginalRecord,
+  recordPdfCompressOriginalIfAbsent
+} from './pdfCompressOriginalStore.js';
 import { resolveAttachmentFileForSync, resolveAttachmentStoragePath } from './resourceResolver.js';
 
 const PDF_MIME_TYPE = 'application/pdf';
@@ -26,12 +29,6 @@ const ORIGINAL_FOLDER_NAMES: Record<PdfCompressOriginalFolder, string> = {
   en: 'Foliole Original Files',
   zh: 'Foliole 原始文件'
 };
-
-function currentPdfReference(nodeId: string) {
-  return loadNodeResourceReferences(nodeId).find(
-    (reference) => reference.role === 'reference' && reference.storage_key.endsWith('.pdf')
-  ) ?? null;
-}
 
 function originalFileName(nodeId: string, fallback: string | null) {
   const source = loadNodeSourceDetails(nodeId)?.importSource?.source_name ?? fallback ?? '';
@@ -91,8 +88,12 @@ export async function loadNodePdfCompressionSource(nodeId: string): Promise<Nati
     const resolved = resolveAttachmentFileForSync(reference.storage_key);
     if (resolved.status !== 'ready') return { status: 'missing_file' } as const;
     const attachmentId = reference.storage_key.slice(0, 64);
+    const { dbPath } = openDatabaseConnection();
+    const record = readPdfCompressOriginalRecord(dbPath, nodeId);
+    const hasOriginalBackup = Boolean(record && record.originalStorageKey !== reference.storage_key);
     return {
       has_indexed_text: readPdfIndexState(attachmentId)?.status === 'ready' ? hasPdfText(attachmentId) : null,
+      has_original_backup: hasOriginalBackup,
       highlight_count: highlightCount(nodeId),
       name: originalFileName(nodeId, reference.original_name),
       size_bytes: resolved.sizeBytes,
@@ -100,35 +101,6 @@ export async function loadNodePdfCompressionSource(nodeId: string): Promise<Nati
       storage_key: reference.storage_key
     } as const;
   });
-}
-
-/** The compressed file keeps every page and page size, so the old page text is still right for it. */
-function carryPageText(fromId: string, toId: string) {
-  const { driver } = openDatabaseConnection();
-  if (readPdfIndexState(fromId)?.status !== 'ready') {
-    markPdfAttachmentIndexPending(toId);
-    enqueuePdfAttachmentIndexing(toId);
-    return;
-  }
-  driver.transaction(() => {
-    driver.execute('DELETE FROM pdf_page_text WHERE attachment_id = ?', [toId]);
-    driver.execute(`INSERT INTO pdf_page_text (attachment_id, page, text, page_width, page_height)
-      SELECT ?, page, text, page_width, page_height FROM pdf_page_text WHERE attachment_id = ?`, [toId, fromId]);
-    enqueuePdfSearchInvalidationForAttachmentIds(driver, [toId]);
-  });
-  updatePdfIndexStatus({ attachmentId: toId, error: null, indexedAt: new Date().toISOString(), status: 'ready' });
-}
-
-function swapPdfReference(nodeId: string, fromKey: string, toKey: string, originalName: string | null) {
-  const reference = currentPdfReference(nodeId);
-  if (reference?.storage_key !== fromKey) return false;
-  replaceNodePdfResourceReference(nodeId, {
-    original_name: originalName ?? reference.original_name,
-    role: 'reference',
-    storage_key: toKey
-  });
-  carryPageText(fromKey.slice(0, 64), toKey.slice(0, 64));
-  return true;
 }
 
 export async function applyNodePdfCompression(input: {
@@ -161,6 +133,14 @@ export async function applyNodePdfCompression(input: {
     await fs.rm(originalPath, { force: true });
     return { status: 'changed' };
   }
+  await runWithDatabaseConnectionOwner(() => {
+    recordPdfCompressOriginalIfAbsent(openDatabaseConnection().dbPath, input.nodeId, {
+      originalName: source.name,
+      originalPath,
+      originalStorageKey: input.expectedStorageKey
+    });
+  });
+  await deleteUnreferencedAttachment(input.expectedStorageKey);
   return {
     compressed_size_bytes: input.bytes.length,
     original_path: originalPath,
@@ -191,6 +171,14 @@ export async function revertNodePdfCompression(input: {
     () => swapPdfReference(input.nodeId, input.compressedStorageKey, input.originalStorageKey, null)
   );
   if (!swapped) return { status: 'changed' };
+  await runWithDatabaseConnectionOwner(() => {
+    const { dbPath } = openDatabaseConnection();
+    const record = readPdfCompressOriginalRecord(dbPath, input.nodeId);
+    if (record?.originalStorageKey === input.originalStorageKey) {
+      clearPdfCompressOriginalRecord(dbPath, input.nodeId);
+    }
+  });
+  await deleteUnreferencedAttachment(input.compressedStorageKey);
   if (copyPath) {
     const bytes = await fs.readFile(copyPath).catch(() => null);
     if (bytes && createHash('sha256').update(bytes).digest('hex') === original.contentHash) {
