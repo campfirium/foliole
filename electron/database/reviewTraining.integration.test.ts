@@ -147,7 +147,9 @@ it('uses persisted training options for the next optimization after reopening', 
   const peer = fixture.peer('source');
   try {
     const driver = await seedTrainingPeer(peer);
-    const original = await train(readReviewTrainingInput(driver, 'folder', 'scope'));
+    const defaults = readReviewTrainingInput(driver, 'folder', 'scope');
+    expect(defaults).toMatchObject({ recencyWeighting: true, reviewIntervalPenalties: true });
+    const original = await train(defaults);
     writeSettingRecord(driver, {
       key: 'review_scheduler_settings',
       valueJson: JSON.stringify({ recencyWeighting: false, reviewIntervalPenalties: true }),

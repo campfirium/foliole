@@ -63,7 +63,7 @@ export const PUSH_QUEUE_SETTINGS_SCOPE = Object.freeze({
   readingIntervalGrowthFactorRange: 'global'
 });
 
-export const DEFAULT_REVIEW_TRAINING_OPTIONS = Object.freeze({ recencyWeighting: true, reviewIntervalPenalties: false });
+export const DEFAULT_REVIEW_TRAINING_OPTIONS = Object.freeze({ recencyWeighting: true, reviewIntervalPenalties: true });
 
 export const DEFAULT_REVIEW_SCHEDULER_SETTINGS: ReviewSchedulerSettings = {
   algorithm: REVIEW_SCHEDULER_ALGORITHM,

@@ -91,7 +91,7 @@ function createInput(group: { folderId: string; reviewCount: number }, nodes: Re
     [node.id, { ...node, enableShortTerm: node.enableShortTerm === null ? null : node.enableShortTerm === 1 }]));
   const { recencyWeighting, reviewIntervalPenalties } = parseReviewSchedulerSettingsRow(schedulerSetting);
   return { ...group, libraryScope, events,
-    recencyWeighting: recencyWeighting !== false, reviewIntervalPenalties: reviewIntervalPenalties === true,
+    recencyWeighting: recencyWeighting !== false, reviewIntervalPenalties: reviewIntervalPenalties !== false,
     baselineWeights: resolveReviewWeights(folderId, nodes, models, false) ?? null,
     enableShortTerm: resolveNodeShortTermSetting(folderId, settingNodes).value };
 }
