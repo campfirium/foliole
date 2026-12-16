@@ -1,12 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
-import {
-  applyNodePdfCompression,
-  revealPdfCompressionOriginal,
-  revertNodePdfCompression
-} from '../../../shared/platform/desktop/pdfCompressActions';
-import { resolveRuntimeOperatingSystem } from '../../../shared/platform/runtime/operatingSystem';
+import { applyNodePdfCompression } from '../../../shared/platform/desktop/pdfCompressActions';
 import {
   AppButton,
   AppDialog,
@@ -27,13 +22,11 @@ import {
   formatTierFooterSummary,
   pickPreferredCompressMode,
   tierButtonValue,
-  tierHeaderHint,
   tierUnavailable
 } from './pdfCompressTierView';
 import { usePdfCompressSession, type PdfCompressSession } from './usePdfCompressSession';
 
 type ReadySession = Extract<PdfCompressSession, { status: 'ready' }>;
-type Translate = ReturnType<typeof useLocalization>['t'];
 
 const ZOOM_STEPS = [1, 1.5, 2, 2.5, 3];
 
@@ -67,9 +60,7 @@ function TierHeader(props: {
           );
         })}
       </div>
-      <span className="min-w-0 flex-1 truncate text-ui-xs text-foreground/45">
-        {tierHeaderHint(t, props.session.tiers[props.mode], props.mode, originalBytes)}
-      </span>
+      <span className="flex-1" />
       <div className="flex flex-none items-center gap-1 text-ui-xs text-foreground/55">
         <AppButton aria-label={t('desktop.pdf.compress.zoomOut')} disabled={zoomIndex <= 0}
           onClick={() => props.onZoomChange(ZOOM_STEPS[zoomIndex - 1] ?? 1)} variant="ghost">−</AppButton>
@@ -81,25 +72,8 @@ function TierHeader(props: {
   );
 }
 
-function revealOriginalKey() {
-  return resolveRuntimeOperatingSystem() === 'macos' ? 'desktop.pdf.compress.revealOriginal' as const : 'desktop.pdf.compress.revealOriginalOther' as const;
-}
-
 function originalFolderFor(locale: string) {
   return locale.toLowerCase().startsWith('zh') ? 'zh' as const : 'en' as const;
-}
-
-async function undoCompression(t: Translate, nodeId: string, applied: { original_path: string; previous_storage_key: string; storage_key: string }) {
-  const result = await revertNodePdfCompression({
-    compressedStorageKey: applied.storage_key,
-    nodeId,
-    originalPath: applied.original_path,
-    originalStorageKey: applied.previous_storage_key
-  }).catch(() => null);
-  showAppRuntimeNotice(
-    t(result?.status === 'reverted' ? 'desktop.pdf.compress.undone' : 'desktop.pdf.compress.undoFailed'),
-    result?.status === 'reverted' ? 'success' : 'error'
-  );
 }
 
 function useApplyCompression(nodeId: string, session: PdfCompressSession, mode: PdfCompressMode, onDone: () => void) {
@@ -121,20 +95,7 @@ function useApplyCompression(nodeId: string, session: PdfCompressSession, mode: 
       return;
     }
     onDone();
-    showAppRuntimeNotice(
-      t('desktop.pdf.compress.applied', { saved: formatPdfCompressSize(result.original_size_bytes - result.compressed_size_bytes) }),
-      'success',
-      { label: t('desktop.pdf.compress.undo'), onSelect: () => void undoCompression(t, nodeId, result) },
-      {
-        durationMs: 12000,
-        ...(result.original_copy_saved ? {
-          secondaryAction: {
-            label: t(revealOriginalKey()),
-            onSelect: () => void revealPdfCompressionOriginal(result.original_path)
-          }
-        } : {})
-      }
-    );
+    showAppRuntimeNotice(t('desktop.pdf.compress.applied'), 'success');
   };
   return { applying, apply };
 }
@@ -170,6 +131,36 @@ function PanelBody(props: { mode: PdfCompressMode; onModeChange: (mode: PdfCompr
   );
 }
 
+function PanelFooter(props: {
+  applying: boolean;
+  onApply: () => void;
+  onClose: () => void;
+  summary: { applicable: boolean; note: string | null; text: string };
+}) {
+  const { t } = useLocalization();
+  return (
+    <AppDialogActions>
+      <div className="flex min-h-10 w-full items-center gap-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5 pl-1">
+          <span className="truncate text-ui-sm text-foreground/80">{props.summary.text}</span>
+          {props.summary.note ? <span className="truncate text-ui-xs text-foreground/50">{props.summary.note}</span> : null}
+        </div>
+        <ReviewOverlayActionButton
+          className="min-w-32 font-medium text-foreground/86"
+          disabled={!props.summary.applicable}
+          label={t('desktop.pdf.compress.apply')}
+          loading={props.applying}
+          loadingLabel={t('desktop.pdf.compress.applying')}
+          onClick={props.onApply}
+        />
+        <ReviewOverlayDivider />
+        <ReviewOverlayActionButton className="min-w-24 text-foreground/68" disabled={props.applying}
+          label={t('desktop.pdf.compress.cancel')} onClick={props.onClose} />
+      </div>
+    </AppDialogActions>
+  );
+}
+
 export function PdfCompressPanel(props: { nodeId: string; onClose: () => void }) {
   const { t } = useLocalization();
   const session = usePdfCompressSession(props.nodeId);
@@ -195,7 +186,7 @@ export function PdfCompressPanel(props: { nodeId: string; onClose: () => void })
 
   const summary = session.status === 'ready'
     ? formatTierFooterSummary(t, session.tiers[mode], mode, session.source)
-    : { applicable: false, text: '' };
+    : { applicable: false, note: null, text: '' };
 
   return (
     <AppDialog onOpenChange={(open) => { if (!open) props.onClose(); }} open>
@@ -203,26 +194,16 @@ export function PdfCompressPanel(props: { nodeId: string; onClose: () => void })
         <AppDialogOverlay />
         <AppDialogContent aria-describedby={undefined}
           className="h-[min(900px,calc(100vh-48px))] w-[min(1680px,calc(100vw-48px))]" layout="task">
-          <AppDialogTitle>{t('desktop.pdf.compress.title')}</AppDialogTitle>
+          <AppDialogTitle className="justify-between gap-6">
+            <span>{t('desktop.pdf.compress.title')}</span>
+            {session.status === 'ready' ? (
+              <span className="min-w-0 truncate text-foreground/55">{session.source.name}</span>
+            ) : null}
+          </AppDialogTitle>
           <AppDialogBody className="flex min-h-0 flex-1 overflow-hidden !p-0">
             <PanelBody mode={mode} onModeChange={handleModeChange} session={session} />
           </AppDialogBody>
-          <AppDialogActions>
-            <div className="flex min-h-10 w-full items-center gap-4">
-              <span className="min-w-0 flex-1 truncate pl-1 text-ui-xs text-foreground/50">{summary.text}</span>
-              <ReviewOverlayActionButton
-                className="min-w-32 font-medium text-foreground/86"
-                disabled={!summary.applicable}
-                label={t('desktop.pdf.compress.apply')}
-                loading={applying}
-                loadingLabel={t('desktop.pdf.compress.applying')}
-                onClick={() => void apply()}
-              />
-              <ReviewOverlayDivider />
-              <ReviewOverlayActionButton className="min-w-24 text-foreground/68" disabled={applying}
-                label={t('desktop.pdf.compress.cancel')} onClick={props.onClose} />
-            </div>
-          </AppDialogActions>
+          <PanelFooter applying={applying} onApply={() => void apply()} onClose={props.onClose} summary={summary} />
         </AppDialogContent>
       </AppDialogPortal>
     </AppDialog>

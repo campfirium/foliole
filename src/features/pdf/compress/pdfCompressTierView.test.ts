@@ -49,11 +49,13 @@ describe('pdfCompressTierView', () => {
     expect(pickPreferredCompressMode(tiers, 1000)).toBe('textOnly');
   });
 
-  it('marks smaller under 10% as modest rather than blocking it', () => {
+  it('allows any real saving and notes the Downloads copy only when none exists yet', () => {
     const smallerTier: PdfCompressTierState = { outcome: makeOutcome(950), status: 'ready' };
     expect(tierUnavailable(smallerTier, 'smaller', 1000)).toBe(false);
-    expect(formatTierFooterSummary(t, smallerTier, 'smaller', { highlight_count: 2, size_bytes: 1000 }))
-      .toMatchObject({ applicable: true, text: expect.stringContaining('desktop.pdf.compress.summaryModest:') });
+    expect(formatTierFooterSummary(t, smallerTier, 'smaller', { has_original_backup: false, size_bytes: 1000 }))
+      .toEqual({ applicable: true, note: 'desktop.pdf.compress.originalNote', text: 'desktop.pdf.compress.summary:{"saved":"1 KB"}' });
+    expect(formatTierFooterSummary(t, smallerTier, 'smaller', { has_original_backup: true, size_bytes: 1000 }))
+      .toMatchObject({ applicable: true, note: null });
   });
 
   it('reports factual no-shrink reasons from engine stats', () => {

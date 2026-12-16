@@ -160,9 +160,7 @@ const STORAGE_COMMANDS_WITH_INTERNAL_COORDINATION = new Set<string>([
   // These take the connection only around their database steps, not while copying files.
   NATIVE_COMMANDS.loadNodePdfCompressionSource,
   NATIVE_COMMANDS.applyNodePdfCompression,
-  NATIVE_COMMANDS.revertNodePdfCompression,
   NATIVE_COMMANDS.restoreNodePdfOriginal,
-  NATIVE_COMMANDS.revealPdfCompressionOriginal,
   NATIVE_COMMANDS.activateReadwiseOnThisHost,
   NATIVE_COMMANDS.completeSyncGroupJoin,
   NATIVE_COMMANDS.importRemoteImageAttachment,

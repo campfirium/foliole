@@ -9,15 +9,13 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 let mockedAppDataDir = '/tmp/foliole-pdf-compress-tests';
 let mockedDownloadsDir = '/tmp/foliole-pdf-compress-downloads';
-const { showItemInFolder, showOpenDialog } = vi.hoisted(() => ({
-  showItemInFolder: vi.fn(),
+const { showOpenDialog } = vi.hoisted(() => ({
   showOpenDialog: vi.fn()
 }));
 
 vi.mock('electron', () => ({
   app: { getPath: (name: string) => (name === 'downloads' ? mockedDownloadsDir : mockedAppDataDir) },
-  dialog: { showOpenDialog },
-  shell: { showItemInFolder }
+  dialog: { showOpenDialog }
 }));
 vi.mock('../ipc/paths.js', () => ({
   resolveAppPaths: () => ({
@@ -38,12 +36,7 @@ import { initializeDatabase } from '../database/migrate.js';
 import { loadNodeResourceReferences, replaceNodePdfResourceReference } from '../database/nodeResources.js';
 import { updatePdfIndexStatus } from '../database/pdfIndexState.js';
 
-import {
-  applyNodePdfCompression,
-  loadNodePdfCompressionSource,
-  revealPdfCompressionOriginal,
-  revertNodePdfCompression
-} from './attachmentPdfCompress.js';
+import { applyNodePdfCompression, loadNodePdfCompressionSource } from './attachmentPdfCompress.js';
 import { restoreNodePdfOriginal } from './attachmentPdfRestore.js';
 import { resolveAttachmentStoragePath } from './resourceResolver.js';
 
@@ -105,10 +98,7 @@ it('swaps in the compressed file, keeps highlights and page text, and saves the 
   });
 
   const originalPath = path.join(mockedDownloadsDir, 'Foliole 原始文件', 'Alice.pdf');
-  expect(result).toEqual({
-    compressed_size_bytes: COMPRESSED.length, original_copy_saved: true, original_path: originalPath, original_size_bytes: ORIGINAL.length,
-    previous_storage_key: ORIGINAL_KEY, status: 'applied', storage_key: COMPRESSED_KEY
-  });
+  expect(result).toEqual({ original_path: originalPath, status: 'applied', storage_key: COMPRESSED_KEY });
   expect(await fs.readFile(originalPath)).toEqual(ORIGINAL);
   expect(loadNodeResourceReferences('book')).toEqual([{ original_name: 'Alice.pdf', role: 'reference', storage_key: COMPRESSED_KEY }]);
   expect(loadNodeResourceReferences('shared')[0]?.storage_key).toBe(ORIGINAL_KEY);
@@ -135,20 +125,7 @@ it('refuses when the topic no longer holds the file the panel compressed', async
   await expect(fs.readdir(mockedDownloadsDir)).rejects.toThrow();
 });
 
-it('undo puts the original back and removes its Downloads copy', async () => {
-  const applied = await applyNodePdfCompression({
-    bytes: COMPRESSED, expectedStorageKey: ORIGINAL_KEY, nodeId: 'book', originalFolder: 'en'
-  });
-  if (applied.status !== 'applied') throw new Error('not applied');
-
-  await expect(revertNodePdfCompression({
-    compressedStorageKey: COMPRESSED_KEY, nodeId: 'book', originalPath: applied.original_path, originalStorageKey: ORIGINAL_KEY
-  })).resolves.toEqual({ status: 'reverted' });
-  expect(loadNodeResourceReferences('book')[0]?.storage_key).toBe(ORIGINAL_KEY);
-  await expect(fs.access(applied.original_path)).rejects.toThrow();
-});
-
-it('removes the old PDF from Assets immediately when no other topic uses it, and restores it from Downloads on undo', async () => {
+it('removes the old PDF from Assets immediately when no other topic uses it', async () => {
   openDatabaseConnection().sqlite.prepare('DELETE FROM nodes WHERE id = ?').run('shared');
   const oldPath = resolveAttachmentStoragePath(hashOf(ORIGINAL), undefined, 'application/pdf');
   const newPath = resolveAttachmentStoragePath(hashOf(COMPRESSED), undefined, 'application/pdf');
@@ -162,13 +139,6 @@ it('removes the old PDF from Assets immediately when no other topic uses it, and
   await expect(fs.readFile(newPath)).resolves.toEqual(COMPRESSED);
   expect(openDatabaseConnection().sqlite.prepare('SELECT available FROM framed_sync_resource_availability WHERE hash = ?')
     .get(hashOf(ORIGINAL))).toEqual({ available: 0 });
-
-  await expect(revertNodePdfCompression({
-    compressedStorageKey: COMPRESSED_KEY, nodeId: 'book', originalPath: applied.original_path, originalStorageKey: ORIGINAL_KEY
-  })).resolves.toEqual({ status: 'reverted' });
-  await expect(fs.readFile(oldPath)).resolves.toEqual(ORIGINAL);
-  await expect(fs.access(newPath)).rejects.toThrow();
-  await expect(fs.access(applied.original_path)).rejects.toThrow();
 });
 
 it('keeps the old PDF in Assets when another topic (including Trash) still references it', async () => {
@@ -188,7 +158,7 @@ it('restores the earliest original PDF persistently from Downloads or a moved pa
   const first = await applyNodePdfCompression({
     bytes: COMPRESSED, expectedStorageKey: ORIGINAL_KEY, nodeId: 'book', originalFolder: 'en'
   });
-  if (first.status !== 'applied') throw new Error('first apply failed');
+  if (first.status !== 'applied' || !first.original_path) throw new Error('first apply failed');
   const second = await applyNodePdfCompression({
     bytes: SMALLER_AGAIN, expectedStorageKey: COMPRESSED_KEY, nodeId: 'book', originalFolder: 'en'
   });
@@ -214,28 +184,17 @@ it('restores the earliest original PDF persistently from Downloads or a moved pa
   await expect(loadNodePdfCompressionSource('book')).resolves.toMatchObject({ has_original_backup: false });
 });
 
-it('reveals only files in the originals folder', async () => {
-  expect(revealPdfCompressionOriginal('/etc/passwd')).toEqual({ status: 'invalid' });
-  const inside = path.join(mockedDownloadsDir, 'Foliole Original Files', 'Alice.pdf');
-  expect(revealPdfCompressionOriginal(inside)).toEqual({ status: 'revealed' });
-  expect(showItemInFolder).toHaveBeenCalledWith(inside);
-});
-
-it('recompressing a compressed topic keeps Downloads to the true original and still undoes to the previous file', async () => {
+it('recompressing a compressed topic saves nothing new and still restores the true original', async () => {
+  openDatabaseConnection().sqlite.prepare('DELETE FROM nodes WHERE id = ?').run('shared');
   await applyNodePdfCompression({ bytes: COMPRESSED, expectedStorageKey: ORIGINAL_KEY, nodeId: 'book', originalFolder: 'en' });
   const SMALLER = Buffer.from('%PDF-1.7\ntiny\n');
   const smallerKey = `${hashOf(SMALLER)}.pdf`;
   const again = await applyNodePdfCompression({ bytes: SMALLER, expectedStorageKey: COMPRESSED_KEY, nodeId: 'book', originalFolder: 'en' });
 
-  expect(again).toMatchObject({ original_copy_saved: false, previous_storage_key: COMPRESSED_KEY, status: 'applied', storage_key: smallerKey });
+  expect(again).toEqual({ original_path: null, status: 'applied', storage_key: smallerKey });
   expect(await fs.readdir(path.join(mockedDownloadsDir, 'Foliole Original Files'))).toEqual(['Alice.pdf']);
-  if (again.status !== 'applied') throw new Error('not applied');
-  expect(path.dirname(again.original_path)).toBe(path.join(mockedAppDataDir, 'pdf-compress-undo'));
+  await expect(fs.access(path.join(mockedAppDataDir, 'pdf-compress-undo'))).rejects.toThrow();
 
-  await expect(revertNodePdfCompression({
-    compressedStorageKey: smallerKey, nodeId: 'book', originalPath: again.original_path, originalStorageKey: COMPRESSED_KEY
-  })).resolves.toEqual({ status: 'reverted' });
-  expect(loadNodeResourceReferences('book')[0]?.storage_key).toBe(COMPRESSED_KEY);
-  await expect(fs.stat(again.original_path)).rejects.toThrow();
-  await expect(loadNodePdfCompressionSource('book')).resolves.toMatchObject({ has_original_backup: true });
+  await expect(restoreNodePdfOriginal('book')).resolves.toEqual({ status: 'restored' });
+  expect(loadNodeResourceReferences('book')[0]?.storage_key).toBe(ORIGINAL_KEY);
 });

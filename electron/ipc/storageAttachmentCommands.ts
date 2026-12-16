@@ -8,8 +8,6 @@ import { runDesktopAttachmentMaintenance } from '../attachments/attachmentMainte
 import {
   applyNodePdfCompression,
   loadNodePdfCompressionSource,
-  revealPdfCompressionOriginal,
-  revertNodePdfCompression
 } from '../attachments/attachmentPdfCompress.js';
 import { exportNodePdf } from '../attachments/attachmentPdfExport.js';
 import { restoreNodePdfOriginal } from '../attachments/attachmentPdfRestore.js';
@@ -98,22 +96,10 @@ function handlePdfCompressionCommand(
     });
   }
 
-  if (command === NATIVE_COMMANDS.revertNodePdfCompression) {
-    return revertNodePdfCompression({
-      compressedStorageKey: asString(args.compressed_storage_key, 'compressed_storage_key'),
-      nodeId: asString(args.node_id, 'node_id'),
-      originalPath: typeof args.original_path === 'string' ? args.original_path : null,
-      originalStorageKey: asString(args.original_storage_key, 'original_storage_key')
-    });
-  }
-
   if (command === NATIVE_COMMANDS.restoreNodePdfOriginal) {
     return restoreNodePdfOriginal(asString(args.node_id, 'node_id'), window);
   }
 
-  if (command === NATIVE_COMMANDS.revealPdfCompressionOriginal) {
-    return revealPdfCompressionOriginal(asString(args.path, 'path'));
-  }
   return undefined;
 }
 

@@ -2,7 +2,7 @@ import type { useLocalization } from '../../../shared/localization/LocalizationP
 import type { TranslationKey } from '../../../shared/localization/translations';
 
 import { PDF_COMPRESS_MODES, type PdfCompressMode } from './pdfCompressEngine';
-import { formatPdfCompressSize, pdfCompressSaving } from './pdfCompressSize';
+import { formatPdfCompressSize } from './pdfCompressSize';
 import type { PdfCompressTierResult, PdfCompressTierState } from './usePdfCompressSession';
 
 type Translate = ReturnType<typeof useLocalization>['t'];
@@ -64,42 +64,21 @@ export function tierButtonValue(
   return formatPdfCompressSize(tier.outcome.sizeBytes);
 }
 
-export function tierHeaderHint(
-  t: Translate,
-  tier: PdfCompressTierState,
-  mode: PdfCompressMode,
-  originalBytes: number
-) {
-  if (tier.status === 'ready' && tierUnavailable(tier, mode, originalBytes)) {
-    return t(noShrinkReasonKey(tier.outcome, mode));
-  }
-  if (mode === 'textOnly' && tier.status === 'ready' && tier.outcome.hadInvisibleText) {
-    return t('desktop.pdf.compress.hint.textOnlyScanned');
-  }
-  return t(`desktop.pdf.compress.hint.${mode}`);
-}
-
 export function formatTierFooterSummary(
   t: Translate,
   tier: PdfCompressTierState,
   mode: PdfCompressMode,
-  source: { highlight_count: number; size_bytes: number }
+  source: { has_original_backup: boolean; size_bytes: number }
 ) {
-  if (tier.status === 'computing') return { applicable: false, text: t('desktop.pdf.compress.summaryComputing') };
-  if (tier.status === 'failed') return { applicable: false, text: t('desktop.pdf.compress.tierFailed') };
+  if (tier.status === 'computing') return { applicable: false, note: null, text: t('desktop.pdf.compress.summaryComputing') };
+  if (tier.status === 'failed') return { applicable: false, note: null, text: t('desktop.pdf.compress.tierFailed') };
   if (tierUnavailable(tier, mode, source.size_bytes)) {
-    return { applicable: false, text: t(noShrinkReasonKey(tier.outcome, mode)) };
+    return { applicable: false, note: null, text: t(noShrinkReasonKey(tier.outcome, mode)) };
   }
-  const saving = pdfCompressSaving(source.size_bytes, tier.outcome.sizeBytes);
-  const key: TranslationKey = mode === 'smaller' && saving.modest
-    ? (source.highlight_count > 0 ? 'desktop.pdf.compress.summaryModest' : 'desktop.pdf.compress.summaryModestNoHighlights')
-    : (source.highlight_count > 0 ? 'desktop.pdf.compress.summary' : 'desktop.pdf.compress.summaryNoHighlights');
   return {
     applicable: true,
-    text: t(key, {
-      count: source.highlight_count,
-      percent: saving.percent,
-      saved: formatPdfCompressSize(saving.saved)
-    })
+    // A recompressed topic already has its true original in Downloads; nothing new is saved there.
+    note: source.has_original_backup ? null : t('desktop.pdf.compress.originalNote'),
+    text: t('desktop.pdf.compress.summary', { saved: formatPdfCompressSize(source.size_bytes - tier.outcome.sizeBytes) })
   };
 }

@@ -30,7 +30,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     importIncomingUpdateAsNew mergeReadwiseTopicHighlights restoreRemovedSource saveWatchedFolderConflict
     importClipboardImageAttachment importLocalImageAttachment importRemoteImageAttachment forgetRemoteImageLearnedSource
     saveRemoteImageSourceOrigin saveFolderListSortMemory saveDiveTarget
-    loadNodePdfCompressionSource applyNodePdfCompression revertNodePdfCompression restoreNodePdfOriginal
+    loadNodePdfCompressionSource applyNodePdfCompression restoreNodePdfOriginal
   `),
   /** Applies or reads sync data; needs a second library as the peer. */
   needsSyncPeer: names(`
@@ -81,7 +81,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
   `),
   /** Publishing or exporting chosen material to a file or outside service. */
   publishAndExport: names(`
-    exportCurrentArticleMirror exportAttachmentImage exportNodePdf revealPdfCompressionOriginal copyAttachmentImageToClipboard sendArticleToEdge
+    exportCurrentArticleMirror exportAttachmentImage exportNodePdf copyAttachmentImageToClipboard sendArticleToEdge
     publishFoliolePublishThemeChanges unpublishFolioleTopics publishTopicToFoliole publishTopicToDiscourse
     publishTopicToWordPress loadFoliolePublishSettings loadFoliolePublishSiteTitle loadFoliolePublishTheme
     loadFoliolePublishedTopics inspectFoliolePublishedDelete saveFoliolePublishDraft saveFoliolePublishSiteTitle

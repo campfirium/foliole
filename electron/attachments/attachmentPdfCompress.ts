@@ -2,13 +2,11 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { app, shell } from 'electron';
+import { app } from 'electron';
 
-import { parseCanonicalAttachmentStorageKey } from '../../lib/platform/attachmentResource.js';
 import type {
   NativeApplyNodePdfCompressionResult,
   NativeNodePdfCompressionSource,
-  NativeRevertNodePdfCompressionResult,
   PdfCompressOriginalFolder
 } from '../../lib/platform/nativePdfCompressContract.js';
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
@@ -18,7 +16,6 @@ import { readPdfIndexState } from '../database/pdfIndexState.js';
 
 import { currentPdfReference, deleteUnreferencedAttachment, swapPdfReference } from './attachmentPdfSwap.js';
 import {
-  clearPdfCompressOriginalRecord,
   readPdfCompressOriginalRecord,
   recordPdfCompressOriginalIfAbsent
 } from './pdfCompressOriginalStore.js';
@@ -40,44 +37,6 @@ function originalFileName(nodeId: string, fallback: string | null) {
 
 function originalsDirectory(folder: PdfCompressOriginalFolder) {
   return path.join(app.getPath('downloads'), ORIGINAL_FOLDER_NAMES[folder]);
-}
-
-function isInsideOriginalsDirectory(filePath: string) {
-  const resolved = path.resolve(filePath);
-  return Object.keys(ORIGINAL_FOLDER_NAMES).some((folder) => {
-    const directory = originalsDirectory(folder as PdfCompressOriginalFolder);
-    return path.dirname(resolved) === directory;
-  });
-}
-
-const UNDO_COPY_LIFETIME_MS = 60_000;
-
-/** Recompressing an already compressed topic keeps its undo copy here instead of in Downloads. */
-function undoCopyDirectory() {
-  return path.join(app.getPath('userData'), 'pdf-compress-undo');
-}
-
-function isInsideUndoCopyDirectory(filePath: string) {
-  return path.dirname(path.resolve(filePath)) === undoCopyDirectory();
-}
-
-/**
- * The file being replaced is itself a compressed copy: Downloads already holds the true original,
- * so this copy only backs the short undo window and is removed after it.
- */
-async function saveUndoCopy(storageKey: string, bytes: Buffer) {
-  const directory = undoCopyDirectory();
-  await fs.mkdir(directory, { recursive: true });
-  const entries = await fs.readdir(directory).catch(() => [] as string[]);
-  await Promise.all(entries.map(async (entry) => {
-    const entryPath = path.join(directory, entry);
-    const stat = await fs.stat(entryPath).catch(() => null);
-    if (stat && Date.now() - stat.mtimeMs > UNDO_COPY_LIFETIME_MS) await fs.rm(entryPath, { force: true }).catch(() => {});
-  }));
-  const copyPath = path.join(directory, storageKey);
-  await fs.writeFile(copyPath, bytes);
-  setTimeout(() => { void fs.rm(copyPath, { force: true }).catch(() => {}); }, UNDO_COPY_LIFETIME_MS).unref?.();
-  return copyPath;
 }
 
 /** Saves under the original name; a taken name gets " (2)", " (3)" and so on. */
@@ -154,23 +113,23 @@ export async function applyNodePdfCompression(input: {
   if (resolved.status !== 'ready') return { status: 'missing_file' };
   if (!input.bytes.subarray(0, 5).equals(Buffer.from('%PDF-'))) return { status: 'invalid' };
 
-  const originalBytes = await fs.readFile(resolved.filePath);
   const hash = createHash('sha256').update(input.bytes).digest('hex');
   const storageKey = `${hash}.pdf`;
   if (storageKey === input.expectedStorageKey) return { status: 'invalid' };
 
+  // A recompressed topic replaces a compressed copy: Downloads already holds the true original.
   const originalPath = source.alreadyCompressed
-    ? await saveUndoCopy(input.expectedStorageKey, originalBytes)
-    : await saveOriginalCopy(input.originalFolder, source.name, originalBytes);
+    ? null
+    : await saveOriginalCopy(input.originalFolder, source.name, await fs.readFile(resolved.filePath));
   persistAttachmentFile(resolveAttachmentStoragePath(hash, undefined, PDF_MIME_TYPE), input.bytes);
   const swapped = await runWithDatabaseConnectionOwner(
     () => swapPdfReference(input.nodeId, input.expectedStorageKey, storageKey, source.originalName)
   );
   if (!swapped) {
-    await fs.rm(originalPath, { force: true });
+    if (originalPath) await fs.rm(originalPath, { force: true });
     return { status: 'changed' };
   }
-  if (!source.alreadyCompressed) await runWithDatabaseConnectionOwner(() => {
+  if (originalPath) await runWithDatabaseConnectionOwner(() => {
     recordPdfCompressOriginalIfAbsent(openDatabaseConnection().dbPath, input.nodeId, {
       originalName: source.name,
       originalPath,
@@ -178,58 +137,5 @@ export async function applyNodePdfCompression(input: {
     });
   });
   await deleteUnreferencedAttachment(input.expectedStorageKey);
-  return {
-    compressed_size_bytes: input.bytes.length,
-    original_copy_saved: !source.alreadyCompressed,
-    original_path: originalPath,
-    original_size_bytes: originalBytes.length,
-    previous_storage_key: input.expectedStorageKey,
-    status: 'applied',
-    storage_key: storageKey
-  };
-}
-
-/** Undo puts the original back; the copy in Downloads goes too, since the topic holds the original again. */
-export async function revertNodePdfCompression(input: {
-  compressedStorageKey: string;
-  nodeId: string;
-  originalPath: string | null;
-  originalStorageKey: string;
-}): Promise<NativeRevertNodePdfCompressionResult> {
-  const original = parseCanonicalAttachmentStorageKey(input.originalStorageKey);
-  if (!original || original.mimeType !== PDF_MIME_TYPE) return { status: 'invalid' };
-  const copyPath = input.originalPath && (isInsideOriginalsDirectory(input.originalPath) || isInsideUndoCopyDirectory(input.originalPath))
-    ? input.originalPath
-    : null;
-  if (resolveAttachmentFileForSync(input.originalStorageKey).status !== 'ready') {
-    if (!copyPath) return { status: 'missing_file' };
-    const bytes = await fs.readFile(copyPath).catch(() => null);
-    if (!bytes || createHash('sha256').update(bytes).digest('hex') !== original.contentHash) return { status: 'missing_file' };
-    persistAttachmentFile(resolveAttachmentStoragePath(original.contentHash, undefined, PDF_MIME_TYPE), bytes);
-  }
-  const swapped = await runWithDatabaseConnectionOwner(
-    () => swapPdfReference(input.nodeId, input.compressedStorageKey, input.originalStorageKey, null)
-  );
-  if (!swapped) return { status: 'changed' };
-  await runWithDatabaseConnectionOwner(() => {
-    const { dbPath } = openDatabaseConnection();
-    const record = readPdfCompressOriginalRecord(dbPath, input.nodeId);
-    if (record?.originalStorageKey === input.originalStorageKey) {
-      clearPdfCompressOriginalRecord(dbPath, input.nodeId);
-    }
-  });
-  await deleteUnreferencedAttachment(input.compressedStorageKey);
-  if (copyPath) {
-    const bytes = await fs.readFile(copyPath).catch(() => null);
-    if (bytes && createHash('sha256').update(bytes).digest('hex') === original.contentHash) {
-      await fs.rm(copyPath, { force: true }).catch(() => {});
-    }
-  }
-  return { status: 'reverted' };
-}
-
-export function revealPdfCompressionOriginal(filePath: string) {
-  if (!isInsideOriginalsDirectory(filePath)) return { status: 'invalid' as const };
-  shell.showItemInFolder(path.resolve(filePath));
-  return { status: 'revealed' as const };
+  return { original_path: originalPath, status: 'applied', storage_key: storageKey };
 }
