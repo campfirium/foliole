@@ -30,9 +30,9 @@ function installedStamp(fsApi, repoRoot) {
 // Same offline route as internal-install: the lockfile's own npm, npm tarballs from the Mac bundle without install
 // scripts, the transferred Electron archive, then a from-source native rebuild
 // that cannot fetch prebuilt binaries.
-export function windowsPreflightDependencyCommands(paths) {
+export function windowsPreflightDependencyCommands(paths, { ciArgs = [] } = {}) {
   return [
-    { args: [paths.systemNpmCli, 'ci', '--offline', '--ignore-scripts'], stage: 'dependencies',
+    { args: [paths.systemNpmCli, 'ci', '--offline', '--ignore-scripts', ...ciArgs], stage: 'dependencies',
       timeoutMs: 45 * 60_000 },
     { args: [path.join(paths.repoRoot, 'scripts', 'windows', 'windows-electron-offline-prepare.mjs'),
       WINDOWS_PREFLIGHT_RUNTIME_ROOT, '--native-headers'], stage: 'dependencies-electron', timeoutMs: 20 * 60_000 },
@@ -65,7 +65,7 @@ export function npmFailureLines(output) {
 // Installs the locked dependencies only when the lock or the installed tree
 // changed since this action last materialized them; any other action that
 // reinstalls node_modules moves the installed stamp and forces a refresh.
-export async function ensureWindowsPreflightDependencies({ execute, fsApi, home, paths }) {
+export async function ensureWindowsPreflightDependencies({ ciArgs, execute, fsApi, home, paths }) {
   const lock = fsApi.readFileSync(path.join(paths.repoRoot, 'package-lock.json'));
   const lockSha256 = createHash('sha256').update(lock).digest('hex');
   const markerPath = path.join(paths.repoRoot, ...MARKER);
@@ -78,7 +78,7 @@ export async function ensureWindowsPreflightDependencies({ execute, fsApi, home,
   const npmPaths = { ...paths, systemNpmCli: await extractWindowsLockedNpmCli({ execute, fsApi, paths }) };
   const bundle = await importWindowsNpmBundle({ execute, fsApi, paths: npmPaths });
   let output = bundle.output;
-  for (const command of windowsPreflightDependencyCommands(npmPaths)) {
+  for (const command of windowsPreflightDependencyCommands(npmPaths, { ciArgs })) {
     command.before?.({ fsApi, home, paths });
     const result = await execute(paths.systemNode, command.args, {
       cwd: paths.repoRoot, timeoutCode: `${command.stage}_timeout`, timeoutMs: command.timeoutMs,

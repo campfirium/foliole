@@ -36,7 +36,7 @@ export async function runWindowsWebLinkImportAcceptance(action, execute, paths) 
 export async function prepareWindowsWebLinkImportDependencies(action, { execute, fsApi, paths, ensure = ensureWindowsPreflightDependencies }) {
   if (action !== ACTION) return '';
   try {
-    return (await ensure({ execute, fsApi, home: os.homedir(), paths })).output ?? '';
+    return (await ensure({ ciArgs: ['--legacy-peer-deps'], execute, fsApi, home: os.homedir(), paths })).output ?? '';
   } catch (error) {
     throw Object.assign(new Error(error.message), {
       exitCode: 74, output: error.output, stage: error.stage ?? 'web-link-import-dependencies'
