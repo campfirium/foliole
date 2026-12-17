@@ -1,4 +1,4 @@
-import type { DatabaseDriver } from './driver.js';
+import { iterateRows, type DatabaseDriver } from './driver.js';
 import {
   type WorkspacePdfCrossPageSearchRow,
   type WorkspacePdfSearchRow,
@@ -29,12 +29,12 @@ export function crossPagePdfRowMatchesShortTerms(row: WorkspacePdfCrossPageSearc
 
 export function loadShortTermNodeRows(driver: DatabaseDriver, shortTerms: string[]) {
   const clauses = shortTerms.map(() => "instr(lower(title || ' ' || content), ?) > 0");
-  return driver.queryAll<WorkspaceSearchRow>(`SELECT ${NODE_INDEX_COLUMNS}, 200 AS rank
+  return iterateRows<WorkspaceSearchRow>(driver, `SELECT ${NODE_INDEX_COLUMNS}, 200 AS rank
     FROM search.node_search WHERE ${clauses.join(' AND ')} ORDER BY updated_at DESC`, shortTerms);
 }
 
 export function loadShortTermPdfRows(driver: DatabaseDriver, shortTerms: string[]) {
   const clauses = shortTerms.map(() => 'instr(lower(text), ?) > 0');
-  return driver.queryAll<WorkspacePdfSearchRow>(`SELECT ${PDF_INDEX_COLUMNS}, 200 AS rank
+  return iterateRows<WorkspacePdfSearchRow>(driver, `SELECT ${PDF_INDEX_COLUMNS}, 200 AS rank
     FROM search.pdf_search WHERE ${clauses.join(' AND ')} ORDER BY updated_at DESC`, shortTerms);
 }

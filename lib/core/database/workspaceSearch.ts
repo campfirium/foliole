@@ -1,4 +1,4 @@
-import type { DatabaseDriver } from './driver.js';
+import { iterateRows, type DatabaseDriver } from './driver.js';
 import { executeFtsSearchPlan } from './ftsSearchExecution.js';
 import { buildFtsSearchQueryPlan, matchesFtsSearchFields, type FtsSearchQueryPlan } from './ftsSearchQuery.js';
 import { searchAliasWorkspaceCandidates } from './workspaceSearchAliasCandidates.js';
@@ -30,23 +30,33 @@ import {
 
 export type { WorkspaceSearchResult } from './workspaceSearchResults.js';
 
+/** Turns each matching row into its result before reading the next, so only one row's full text is held at a time. */
+function collectRowResults<Row>(rows: Iterable<Row>, toResult: (row: Row) => RankedWorkspaceSearchResult | null) {
+  const results: RankedWorkspaceSearchResult[] = [];
+  for (const row of rows) {
+    const result = toResult(row);
+    if (result) results.push(result);
+  }
+  return results;
+}
+
 function loadFallbackNodeMatches(driver: DatabaseDriver, query: string) {
-  const titleMatches = driver.queryAll<WorkspaceSearchRow>(TITLE_FALLBACK_SQL, [query]).map((row) => ({
+  const titleMatches = collectRowResults(iterateRows<WorkspaceSearchRow>(driver, TITLE_FALLBACK_SQL, [query]), (row) => ({
     ...buildNodeResult({ ...row, rank: 10 }, query, 'fallback'),
     rank: 10
   }));
-  const contentMatches = driver.queryAll<WorkspaceSearchRow>(CONTENT_FALLBACK_SQL, [query, query]).map((row) => ({
-          ...buildNodeResult({ ...row, rank: 100 }, query, 'fallback'),
-          rank: 100
-        }));
+  const contentMatches = collectRowResults(iterateRows<WorkspaceSearchRow>(driver, CONTENT_FALLBACK_SQL, [query, query]), (row) => ({
+    ...buildNodeResult({ ...row, rank: 100 }, query, 'fallback'),
+    rank: 100
+  }));
   return [...titleMatches, ...contentMatches];
 }
 
 function loadFallbackPdfMatches(driver: DatabaseDriver, query: string) {
-  return driver.queryAll<WorkspacePdfSearchRow>(PDF_FALLBACK_SQL, [query]).map((row) => ({
-    ...buildPdfResult({ ...row, rank: 100 }, query, 'fallback'),
-    rank: 100
-  })).filter((result): result is RankedWorkspaceSearchResult => result !== null);
+  return collectRowResults(iterateRows<WorkspacePdfSearchRow>(driver, PDF_FALLBACK_SQL, [query]), (row) => {
+    const result = buildPdfResult({ ...row, rank: 100 }, query, 'fallback');
+    return result && { ...result, rank: 100 };
+  });
 }
 
 function loadFtsNodeMatches(
@@ -57,11 +67,11 @@ function loadFtsNodeMatches(
   shortTerms: string[] = [],
   queryPlan?: FtsSearchQueryPlan
 ) {
-  return driver
-    .queryAll<WorkspaceSearchRow>(NODE_FTS_SQL, [ftsQuery])
-    .filter((row) => (shortTerms.length === 0 || nodeRowMatchesShortTerms(row, shortTerms))
-      && (!queryPlan?.expandedExpression || matchesFtsSearchFields([row.title, row.path, row.content], queryPlan)))
-    .map((row) => buildNodeResult(row, highlightQuery, pathQuality, queryPlan?.aliasSpellings, queryPlan?.triggerSpellings));
+  return collectRowResults(iterateRows<WorkspaceSearchRow>(driver, NODE_FTS_SQL, [ftsQuery]), (row) =>
+    (shortTerms.length === 0 || nodeRowMatchesShortTerms(row, shortTerms))
+      && (!queryPlan?.expandedExpression || matchesFtsSearchFields([row.title, row.path, row.content], queryPlan))
+      ? buildNodeResult(row, highlightQuery, pathQuality, queryPlan?.aliasSpellings, queryPlan?.triggerSpellings)
+      : null);
 }
 
 function loadFtsPdfMatches(
@@ -72,12 +82,11 @@ function loadFtsPdfMatches(
   shortTerms: string[] = [],
   queryPlan?: FtsSearchQueryPlan
 ) {
-  return driver
-    .queryAll<WorkspacePdfSearchRow>(PDF_FTS_SQL, [ftsQuery])
-    .filter((row) => (shortTerms.length === 0 || pdfRowMatchesShortTerms(row, shortTerms))
-      && (!queryPlan?.expandedExpression || matchesFtsSearchFields([row.title, row.path, row.text], queryPlan)))
-    .map((row) => buildPdfResult(row, highlightQuery, pathQuality, queryPlan?.aliasSpellings, queryPlan?.triggerSpellings))
-    .filter((result): result is RankedWorkspaceSearchResult => result !== null);
+  return collectRowResults(iterateRows<WorkspacePdfSearchRow>(driver, PDF_FTS_SQL, [ftsQuery]), (row) =>
+    (shortTerms.length === 0 || pdfRowMatchesShortTerms(row, shortTerms))
+      && (!queryPlan?.expandedExpression || matchesFtsSearchFields([row.title, row.path, row.text], queryPlan))
+      ? buildPdfResult(row, highlightQuery, pathQuality, queryPlan?.aliasSpellings, queryPlan?.triggerSpellings)
+      : null);
 }
 
 function loadCrossPagePdfMatches(driver: DatabaseDriver, query: string, shortTerms: string[] = []) {
@@ -85,10 +94,10 @@ function loadCrossPagePdfMatches(driver: DatabaseDriver, query: string, shortTer
     return [];
   }
   const tailLength = query.length - 1;
-  return driver
-    .queryAll<WorkspacePdfCrossPageSearchRow>(PDF_CROSS_PAGE_MATCH_SQL, [tailLength, tailLength, tailLength, tailLength, tailLength, query, query])
-    .filter((row) => shortTerms.length === 0 || crossPagePdfRowMatchesShortTerms(row, shortTerms))
-    .map((row) => buildCrossPagePdfResult(row, query));
+  return collectRowResults(
+    iterateRows<WorkspacePdfCrossPageSearchRow>(driver, PDF_CROSS_PAGE_MATCH_SQL, [tailLength, tailLength, tailLength, tailLength, tailLength, query, query]),
+    (row) => shortTerms.length === 0 || crossPagePdfRowMatchesShortTerms(row, shortTerms) ? buildCrossPagePdfResult(row, query) : null
+  );
 }
 
 function loadAdvancedFtsWorkspaceMatches(driver: DatabaseDriver, queryPlan: FtsSearchQueryPlan) {
@@ -137,11 +146,10 @@ function loadShortTermFallbackMatches(driver: DatabaseDriver, queryPlan: FtsSear
   if (queryPlan.ftsTerms.length >= 2 || queryPlan.shortTerms.length === 0) {
     return [];
   }
+  const highlightQuery = queryPlan.shortTerms[0] ?? queryPlan.normalizedQuery;
   return [
-    ...loadShortTermNodeRows(driver, queryPlan.shortTerms).map((row) => buildNodeResult(row, queryPlan.shortTerms[0] ?? queryPlan.normalizedQuery, 'fallback')),
-    ...loadShortTermPdfRows(driver, queryPlan.shortTerms)
-      .map((row) => buildPdfResult(row, queryPlan.shortTerms[0] ?? queryPlan.normalizedQuery, 'fallback'))
-      .filter((result): result is RankedWorkspaceSearchResult => result !== null)
+    ...collectRowResults(loadShortTermNodeRows(driver, queryPlan.shortTerms), (row) => buildNodeResult(row, highlightQuery, 'fallback')),
+    ...collectRowResults(loadShortTermPdfRows(driver, queryPlan.shortTerms), (row) => buildPdfResult(row, highlightQuery, 'fallback'))
   ];
 }
 

@@ -39,6 +39,9 @@ export function createBetterSqlite3Driver(sqlite: SqliteDatabase): DatabaseDrive
     queryAll<T extends DatabaseRow = DatabaseRow>(sql: string, params = []) {
       return prepareCachedSqliteStatement(sqlite, sql).all(...params) as T[];
     },
+    iterate<T extends DatabaseRow = DatabaseRow>(sql: string, params = []) {
+      return prepareCachedSqliteStatement(sqlite, sql).iterate(...params) as Iterable<T>;
+    },
     transaction<T>(execute: (driver: DatabaseDriver) => T): T {
       const wrapped = sqlite.transaction(() => execute(driver));
       return wrapped();

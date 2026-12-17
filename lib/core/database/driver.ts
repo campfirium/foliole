@@ -23,5 +23,12 @@ export interface DatabaseDriver {
   execute(sql: string, params?: DatabaseBindParams): DatabaseExecuteResult;
   queryOne<T extends DatabaseRow = DatabaseRow>(sql: string, params?: DatabaseBindParams): T | undefined;
   queryAll<T extends DatabaseRow = DatabaseRow>(sql: string, params?: DatabaseBindParams): T[];
+  /** Reads rows one at a time; finish or abandon the loop before running the same SQL again. Test doubles may omit it. */
+  iterate?<T extends DatabaseRow = DatabaseRow>(sql: string, params?: DatabaseBindParams): Iterable<T>;
   transaction<T>(execute: (driver: DatabaseDriver) => T): T;
+}
+
+/** Rows one at a time where the driver can stream them, otherwise the whole result. */
+export function iterateRows<T extends DatabaseRow = DatabaseRow>(driver: DatabaseDriver, sql: string, params: DatabaseBindParams = []): Iterable<T> {
+  return driver.iterate ? driver.iterate<T>(sql, params) : driver.queryAll<T>(sql, params);
 }
