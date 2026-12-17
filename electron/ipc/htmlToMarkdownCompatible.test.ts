@@ -140,3 +140,38 @@ describe('convertHtmlToMarkdownCompatible list items', () => {
     expect(result.content).toBe('1. Line 1\n\n   Line 2\n   - Nested\n\n2. Next');
   });
 });
+
+const TEX = 'application/x-tex';
+
+function mathml(attrs: string, presentation: string, tex?: string) {
+  const annotation = tex === undefined ? '' : `<annotation encoding="${TEX}">${tex}</annotation>`;
+  return `<math ${attrs}><semantics>${presentation}${annotation}</semantics></math>`;
+}
+
+describe('convertHtmlToMarkdownCompatible MathML', () => {
+  it('writes inline MathML from its TeX annotation, preferring it over alttext', () => {
+    const result = convertHtmlToMarkdownCompatible(`<p>Let ${mathml('alttext="x" display="inline"', '<msup><mi>x</mi><mn>2</mn></msup>', 'x^{2}')} be given, degree-${mathml('alttext="2"', '<mn>2</mn>')} too.</p>`);
+
+    expect(result.content).toBe('Let $x^{2}$ be given, degree-$2$ too.');
+    expect(result.warnings).toEqual([]);
+  });
+
+  it('writes display MathML as a standalone block formula, also inside a paragraph', () => {
+    expect(convertHtmlToMarkdownCompatible(`<p>Before</p>${mathml('display="block" alttext="E=mc^2"', '<mi>E</mi>')}<p>After</p>`).content)
+      .toBe('Before\n\n$$\nE=mc^2\n$$\n\nAfter');
+    expect(convertHtmlToMarkdownCompatible(`<p>Text ${mathml('display="block"', '<mi>a</mi>', '\\sum_i a_i\n\n  = 1')} more</p>`).content)
+      .toBe('Text\n\n$$\n\\sum_i a_i\n= 1\n$$\n\nmore');
+  });
+
+  it('escapes only bare dollar signs inside TeX', () => {
+    expect(convertHtmlToMarkdownCompatible(`<p>${mathml('', '<mi>a</mi>', 'a\\$b$c\\\\$d')}</p>`).content)
+      .toBe('$a\\$b\\$c\\\\\\$d$');
+  });
+
+  it('keeps the readable text and reports degradation when MathML carries no TeX', () => {
+    const result = convertHtmlToMarkdownCompatible(`<p>Value ${mathml('', '<mi>x</mi><mo>+</mo><mn>1</mn>')}</p>`);
+
+    expect(result.content).toBe('Value x+1');
+    expect(result.warnings).toEqual(['math_degraded']);
+  });
+});

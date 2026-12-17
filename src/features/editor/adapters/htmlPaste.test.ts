@@ -164,7 +164,16 @@ describe('handleInternalClipboardPaste', () => {
   it('falls back to inserting raw internal clipboard text when no structured payload exists', runRawClipboardCase);
 });
 
+function runArxivMathCase() {
+  const view = createPasteView({ from: 0, to: 0 });
+  const html = '<p>Scaled by <math alttext="\\sqrt{d_k}" display="inline"><semantics><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt>'
+    + '<annotation encoding="application/x-tex">\\sqrt{d_{k}}</annotation></semantics></math>.</p>';
+  expect(handleMarkdownCompatibleHtmlPaste({ getData: (format: string) => (format === 'text/html' ? html : 'Scaled by dk.') }, view)).toBe(true);
+  expectInsert(view, { from: 0, insert: 'Scaled by $\\sqrt{d_{k}}$.', to: 0 }, 'Scaled by $\\sqrt{d_{k}}$.'.length);
+}
+
 describe('handleMarkdownCompatibleHtmlPaste', () => {
+  it('keeps formulas copied from arXiv pages as TeX', runArxivMathCase);
   it('converts clipboard HTML into markdown-compatible text before insertion', runHtmlMarkdownCase);
   it('leaves plain text paste untouched when clipboard has no HTML', runHtmlMissingCase);
   it('keeps degraded HTML structures visible during rich text paste', runHtmlDegradedCase);

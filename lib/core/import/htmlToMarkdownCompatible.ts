@@ -7,6 +7,7 @@ import {
   renderInlineSuperscriptFootnote,
   type HtmlFootnoteDefinitions
 } from './htmlToMarkdownCompatibleFootnotes.js';
+import { renderMathElement } from './htmlToMarkdownCompatibleMath.js';
 import { renderTable } from './htmlToMarkdownCompatibleTables.js';
 import {
   buildEmbedPlaceholder,
@@ -30,10 +31,11 @@ type HtmlElement = DefaultTreeAdapterTypes.Element;
 type HtmlParentNode = DefaultTreeAdapterTypes.ParentNode;
 type HtmlTextNode = DefaultTreeAdapterTypes.TextNode;
 
-export type HtmlConversionWarning = 'embedded_content_replaced' | 'table_degraded';
+export type HtmlConversionWarning = 'embedded_content_replaced' | 'math_degraded' | 'table_degraded';
 
 const HTML_CONVERSION_WARNING_LABELS: Record<HtmlConversionWarning, string> = {
   embedded_content_replaced: 'embedded content',
+  math_degraded: 'math formula',
   table_degraded: 'table'
 };
 
@@ -162,6 +164,11 @@ function renderInlineNode(node: HtmlNode, warnings: Set<HtmlConversionWarning>, 
   if (node.tagName === 'br') return '  \n';
   if (node.tagName === 'code') return wrapCode(normalizeInline(getTextContent(node, true)));
   if (node.tagName === 'img') return buildImageMarkdown(node);
+  if (node.tagName === 'math') {
+    const math = renderMathElement(node);
+    if (math.degraded) warnings.add('math_degraded');
+    return math.markdown;
+  }
   if (EMBEDDED_TAGS.has(node.tagName)) {
     warnings.add('embedded_content_replaced');
     return buildEmbedPlaceholder(node);

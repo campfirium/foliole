@@ -244,3 +244,33 @@ it('keeps valid chapters and marks the run degraded when one chapter is missing'
     'EPUB chapter missing entry: OPS/text/missing.xhtml'
   );
 });
+
+it('imports EPUB 3 MathML formulas as editable TeX', async () => {
+  const math = 'xmlns="http://www.w3.org/1998/Math/MathML"';
+  const filePath = await writeEpub('mathml.epub', [
+    { content: 'application/epub+zip', name: 'mimetype' },
+    {
+      content:
+        '<?xml version="1.0"?><container version="1.0"><rootfiles><rootfile full-path="OPS/book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
+      name: 'META-INF/container.xml'
+    },
+    {
+      content:
+        '<?xml version="1.0"?><package version="3.0" xmlns:dc="http://purl.org/dc/elements/1.1/"><metadata><dc:title>Math Book</dc:title></metadata><manifest><item id="one" href="text/one.xhtml" media-type="application/xhtml+xml" properties="mathml"/></manifest><spine><itemref idref="one"/></spine></package>',
+      name: 'OPS/book.opf'
+    },
+    {
+      content: `<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>Formulas</title></head><body><h1>Formulas</h1>`
+        + `<p>Inline <math ${math} alttext="a^2"><msup><mi>a</mi><mn>2</mn></msup></math> here.</p>`
+        + `<math ${math} display="block"><semantics><mfrac><mn>1</mn><mn>2</mn></mfrac><annotation encoding="application/x-tex">\\frac{1}{2}</annotation></semantics></math>`
+        + '</body></html>',
+      name: 'OPS/text/one.xhtml'
+    }
+  ]);
+
+  const imported = await runEpubImport(source(filePath), '2026-04-01T12:00:00.000Z');
+  const content = readImportedChildren(imported.nodeId as string).map((child) => child.content).join('\n');
+
+  expect(content).toContain('Inline $a^2$ here.');
+  expect(content).toContain('$$\n\\frac{1}{2}\n$$');
+});
