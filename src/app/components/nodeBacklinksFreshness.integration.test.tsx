@@ -60,7 +60,7 @@ it('shares a loaded lookup and a new link lookup across two views in the same wi
   await saveVersioned('source', 'Source', 'New [[Target]] reference.');
   for (const view of [first, second]) {
     await waitFor(() => expect(view.result.current.value).toEqual([
-      { sourceNodeId: 'source', sourceTitle: 'Source', context: 'New [[Target]] reference.', matchCount: 1 }
+      { sourceNodeId: 'source', sourceTitle: 'Source', context: 'New Target reference.', matchCount: 1 }
     ]));
   }
   expect(reads()).toHaveLength(2);
@@ -74,7 +74,7 @@ it.each(['versioned', 'unversioned', 'direct'] as const)('skips ordinary text sa
   await saveBody('source', 'Source', 'First [[Target]] reference.');
   const reads = recordBacklinkReads();
   const view = watchTargetBacklinks();
-  await waitFor(() => expect(view.result.current.value[0]?.context).toBe('First [[Target]] reference.'));
+  await waitFor(() => expect(view.result.current.value[0]?.context).toBe('First Target reference.'));
   expect(reads()).toHaveLength(1);
 
   await saveBody('target', 'Target', 'Ordinary body edit [[Source]].');
@@ -84,7 +84,7 @@ it.each(['versioned', 'unversioned', 'direct'] as const)('skips ordinary text sa
   expect(reads()).toHaveLength(1);
 
   await saveBody('source', 'Source', 'Changed context [[Target]].');
-  await waitFor(() => expect(view.result.current.value[0]?.context).toBe('Changed context [[Target]].'));
+  await waitFor(() => expect(view.result.current.value[0]?.context).toBe('Changed context Target.'));
   expect(reads()).toHaveLength(2);
 });
 
@@ -109,6 +109,6 @@ it('refreshes the backlinks of a child made visible by a parent save', async () 
 
   expect(persisted(excerpt.nodeId)?.deleted_at).toBeNull();
   await waitFor(() => expect(view.result.current.value).toEqual([
-    { sourceNodeId: excerpt.nodeId, sourceTitle: excerpt.title, context: excerpt.content, matchCount: 1 }
+    { sourceNodeId: excerpt.nodeId, sourceTitle: excerpt.title, context: excerpt.content.replace('[[Target]]', 'Target'), matchCount: 1 }
   ]));
 });

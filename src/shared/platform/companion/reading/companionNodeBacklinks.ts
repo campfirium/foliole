@@ -24,14 +24,14 @@ function toBacklinkItem(record: NodeBacklinkRecord): BacklinkItem {
 export function loadCompanionNodeBacklinks(nodeId: string): Promise<BacklinkItem[]> {
   return readIosCompanionDatabase(async (db) => {
     const [target] = await db.query<TargetRow>(NODE_BACKLINK_TARGET_SQL, [nodeId]);
-    const title = target ? String(target.title ?? '') : '';
-    if (!target || !title.trim()) return [];
+    if (!target) return [];
+    const title = String(target.title ?? '');
     const query = nodeBacklinkSourcesQuery(nodeId, title);
     const sources = (await db.query<SourceRow>(query.sql, query.params)).map((row) => ({
       id: String(row.id),
       title: String(row.title ?? ''),
       content: String(row.content ?? '')
     }));
-    return collectNodeBacklinkRecords({ title }, sources).map(toBacklinkItem);
+    return collectNodeBacklinkRecords({ id: nodeId, title }, sources).map(toBacklinkItem);
   });
 }

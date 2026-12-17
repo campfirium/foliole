@@ -1,4 +1,5 @@
 import { bodyPartPrefix } from '../../../../lib/core/database/bodyPartitionIdentity';
+import { replaceWikiLinksWithDisplayText, wikiLinkPointsAtTopic } from '../../../../lib/core/markdown/wikiLinkText';
 import { getStoredAppLocale } from '../../../shared/localization/appLanguage';
 import { translate } from '../../../shared/localization/translations';
 
@@ -35,7 +36,7 @@ function buildBacklinkContext(content: string, matchIndex: number) {
   const lineStart = content.lastIndexOf('\n', matchIndex - 1) + 1;
   const lineEndIndex = content.indexOf('\n', matchIndex);
   const lineEnd = lineEndIndex >= 0 ? lineEndIndex : content.length;
-  const normalized = normalizeContextLine(content.slice(lineStart, lineEnd));
+  const normalized = normalizeContextLine(replaceWikiLinksWithDisplayText(content.slice(lineStart, lineEnd)));
   if (normalized.length <= 140) {
     return normalized;
   }
@@ -144,7 +145,7 @@ export function collectBacklinks(args: {
 }) {
   const targetNode = args.nodesById[args.targetNodeId];
   const normalizedTargetTitle = normalizeTitle(targetNode?.title ?? '');
-  if (!targetNode || !normalizedTargetTitle) {
+  if (!targetNode) {
     return [];
   }
 
@@ -160,7 +161,7 @@ export function collectBacklinks(args: {
       continue;
     }
     const matches = collectWikiLinkMatches(node.content);
-    const matchedLinks = matches.filter((match) => normalizeTitle(match.title) === normalizedTargetTitle);
+    const matchedLinks = matches.filter((match) => wikiLinkPointsAtTopic(match.title, targetNode.id, normalizedTargetTitle));
     if (matchedLinks.length === 0) {
       continue;
     }

@@ -61,13 +61,13 @@ it('collects backlinks from visible nodes in workspace order', () => {
     })
   ).toEqual([
     {
-      context: '[[Alpha]] appears twice.',
+      context: 'Alpha appears twice.',
       matchCount: 2,
       sourceNodeId: 'second',
       sourceTitle: 'Second note'
     },
     {
-      context: 'See [[Alpha]] for details.',
+      context: 'See Alpha for details.',
       matchCount: 1,
       sourceNodeId: 'first',
       sourceTitle: 'First note'
@@ -110,4 +110,17 @@ it('opens the first live body part of an emptied chapter and the chapter itself 
   const withBody = snapshotOf([createNode({ id: 'chapter', title: 'Chapter', content: 'text', hasContent: true }), part(1)]);
   expect(resolveInternalLink({ ...withBody, title: 'node-id:chapter' })).toEqual({ status: 'found', nodeId: 'chapter' });
   expect(resolveInternalLink({ ...snapshot, title: 'Chapter' })).toEqual({ status: 'found', nodeId: 'chapter' });
+});
+
+it('counts links by node id and by aliased title as backlinks and shows only their display text', () => {
+  const snapshot = snapshotOf([
+    createNode({ id: 'chapter', title: 'Renamed chapter' }),
+    createNode({ id: 'toc', title: 'Contents', content: '- [[node-id:chapter|1.1 Start]] and [[node-id:chapter|again]]' }),
+    createNode({ id: 'by-title', title: 'Notes', content: 'See [[Renamed Chapter|that chapter]].' }),
+    createNode({ id: 'other', title: 'Other', content: '[[node-id:elsewhere|Renamed chapter]]' })
+  ]);
+  expect(collectBacklinks({ ...snapshot, targetNodeId: 'chapter' })).toEqual([
+    { sourceNodeId: 'toc', sourceTitle: 'Contents', context: '- 1.1 Start and again', matchCount: 2 },
+    { sourceNodeId: 'by-title', sourceTitle: 'Notes', context: 'See that chapter.', matchCount: 1 }
+  ]);
 });

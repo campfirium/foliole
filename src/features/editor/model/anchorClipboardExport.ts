@@ -1,4 +1,5 @@
 import { collectMarkdownImageReferences, parseMarkdownImageTarget } from '../../../../lib/core/import/markdownImageReferences.js';
+import { replaceWikiLinksWithDisplayText } from '../../../../lib/core/markdown/wikiLinkText.js';
 
 import type { ClipboardAnchorRange } from './anchorClipboardPayload.js';
 
@@ -127,7 +128,8 @@ function convertInternalMarkdownForExternal(
   assetsDir: string | null,
   parseAssetUrl: (assetUrl: string) => string | null
 ) {
-  return replaceAssetUrls(value, assetsDir, parseAssetUrl);
+  // Other apps cannot follow `[[...]]`, so they get the words a reader sees; Foliole's own paste keeps the link.
+  return replaceAssetUrls(replaceWikiLinksWithDisplayText(value), assetsDir, parseAssetUrl);
 }
 
 export function createClipboardExportPayload(input: {

@@ -28,15 +28,15 @@ const SOURCES_SQL = `SELECT id, title, content FROM nodes
 
 // Reference result without any title prefilter: every linked body goes through the JS matcher.
 function readUnfiltered() {
-  const target = db.prepare(NODE_BACKLINK_TARGET_SQL).get('target') as { title: string } | undefined;
-  if (!target?.title.trim()) return [];
+  const target = db.prepare(NODE_BACKLINK_TARGET_SQL).get('target') as { id: string; title: string } | undefined;
+  if (!target) return [];
   return collectNodeBacklinkRecords(target,
     db.prepare(SOURCES_SQL).all('target') as { id: string; title: string; content: string }[]);
 }
 
 function readPrefilteredRows() {
-  const target = db.prepare(NODE_BACKLINK_TARGET_SQL).get('target') as { title: string } | undefined;
-  if (!target?.title.trim()) return [];
+  const target = db.prepare(NODE_BACKLINK_TARGET_SQL).get('target') as { id: string; title: string } | undefined;
+  if (!target) return [];
   const query = nodeBacklinkSourcesQuery('target', target.title);
   return db.prepare(query.sql).all(...query.params) as { id: string; title: string; content: string }[];
 }
@@ -44,7 +44,7 @@ function readPrefilteredRows() {
 // The SQL prefilter must be lossless: both runtimes return exactly what the unfiltered matcher returns.
 function read() {
   const desktop = loadNodeBacklinks(createBetterSqlite3Driver(db), 'target');
-  const target = db.prepare(NODE_BACKLINK_TARGET_SQL).get('target') as { title: string } | undefined;
+  const target = db.prepare(NODE_BACKLINK_TARGET_SQL).get('target') as { id: string; title: string } | undefined;
   expect(collectNodeBacklinkRecords(target, readPrefilteredRows())).toEqual(desktop);
   expect(readUnfiltered()).toEqual(desktop);
   return desktop;
@@ -56,7 +56,7 @@ it('matches case and whitespace while excluding embedded links', () => {
   insert('embedded', 'Embedded', '![[Topic A]]');
   expect(read()).toEqual([{
     source_node_id: 'source', source_title: 'Source',
-    context: 'Before [[ Topic A ]] after', match_count: 1
+    context: 'Before Topic A after', match_count: 1
   }]);
 });
 
@@ -71,7 +71,7 @@ it.each([
   insert('plain', 'Plain', title);
   insert('other', 'Other', '[[100xxdone]]');
   expect(read()).toEqual([{
-    source_node_id: 'source', source_title: 'Untitled', context: `[[${link}]]`, match_count: 1
+    source_node_id: 'source', source_title: 'Untitled', context: link, match_count: 1
   }]);
 });
 
@@ -94,7 +94,7 @@ it('counts all matches and truncates the first matching line after normalizing w
   insert('source', 'Source', `Unrelated line\n${firstLine}\n[[topic]] and [[ TOPIC ]]`);
   expect(read()).toEqual([{
     source_node_id: 'source', source_title: 'Source',
-    context: `[[Topic]] ${'a'.repeat(127)}...`, match_count: 3
+    context: `Topic ${'a'.repeat(131)}...`, match_count: 3
   }]);
 });
 
@@ -159,4 +159,31 @@ it('keeps SQL rows constant for letter-only and punctuated titles as unrelated l
     expect(measure(title, 200)).toEqual(measure(title, 600));
     expect(measure(title, 600).rows).toBe(1);
   }
+});
+
+it('finds links by node id and by title with an alias, and shows only the display text', () => {
+  insert('node-epub-abc', 'Renamed chapter');
+  insert('toc', 'Contents', 'Intro\n- [[node-id:node-epub-abc|1.1 Start here]] and [[node-id:node-epub-abc|again]]');
+  insert('aliased', 'Aliased', 'See [[Renamed chapter|the chapter]].');
+  insert('stale-title', 'Stale', 'Old name [[Chapter one]] and [[node-id:other|Renamed chapter]].');
+  insert('empty-title-target', '', 'x');
+  const read = (id: string) => {
+    const target = db.prepare(NODE_BACKLINK_TARGET_SQL).get(id) as { id: string; title: string };
+    const query = nodeBacklinkSourcesQuery(id, target.title);
+    const rows = db.prepare(query.sql).all(...query.params) as { id: string; title: string; content: string }[];
+    expect(collectNodeBacklinkRecords(target, rows)).toEqual(loadNodeBacklinks(createBetterSqlite3Driver(db), id));
+    return loadNodeBacklinks(createBetterSqlite3Driver(db), id);
+  };
+  expect(read('node-epub-abc')).toEqual([
+    { source_node_id: 'toc', source_title: 'Contents', context: '- 1.1 Start here and again', match_count: 2 },
+    { source_node_id: 'aliased', source_title: 'Aliased', context: 'See the chapter.', match_count: 1 }
+  ]);
+});
+
+it('finds a link by node id even when the target has no title', () => {
+  insert('node-epub-xyz', '');
+  insert('toc', 'Contents', '[[node-id:node-epub-xyz|1.2 Middle]]');
+  expect(loadNodeBacklinks(createBetterSqlite3Driver(db), 'node-epub-xyz')).toEqual([
+    { source_node_id: 'toc', source_title: 'Contents', context: '1.2 Middle', match_count: 1 }
+  ]);
 });

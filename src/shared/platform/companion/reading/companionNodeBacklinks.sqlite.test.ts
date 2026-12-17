@@ -33,7 +33,7 @@ async function measure(title: string, padding: number) {
     } as DbPort;
     const backlinks = await loadCompanionNodeBacklinks('target');
     expect(backlinks).toEqual([{
-      sourceNodeId: 'source', sourceTitle: 'Source', context: `See [[ ${title.toUpperCase()} ]] here`, matchCount: 1
+      sourceNodeId: 'source', sourceTitle: 'Source', context: `See ${title.toUpperCase()} here`, matchCount: 1
     }]);
     return crossed;
   } finally {
@@ -50,3 +50,21 @@ it.each(['Photosynthesis', 'Reading-List'])(
     expect(large.rows).toBe(2);
   }
 );
+
+it('lists a topic linked by node id with its display text, even after the topic was renamed', async () => {
+  const db = new Database(':memory:');
+  try {
+    db.exec('CREATE TABLE nodes (id TEXT PRIMARY KEY, title TEXT, content TEXT, deleted_at TEXT)');
+    const insert = db.prepare('INSERT INTO nodes VALUES (?, ?, ?, NULL)');
+    insert.run('node-epub-abc', 'Chapter, renamed', '');
+    insert.run('toc', 'Contents', 'Parts\n[[node-id:node-epub-abc|1.1 Start here]]');
+    insert.run('noise', 'Noise', '[[node-id:node-epub-other|1.2 Elsewhere]]');
+    scope.port = { query: async (sql: string, params: unknown[] = []) => db.prepare(sql).all(...params) } as DbPort;
+    expect(await loadCompanionNodeBacklinks('node-epub-abc')).toEqual([
+      { sourceNodeId: 'toc', sourceTitle: 'Contents', context: '1.1 Start here', matchCount: 1 }
+    ]);
+  } finally {
+    scope.port = null;
+    db.close();
+  }
+});

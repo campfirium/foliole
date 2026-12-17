@@ -132,8 +132,8 @@ async function measureBacklinks(topicCount: number) {
   const { report, result } = await measureSqlStatements(() =>
     handleStorageCommand(NATIVE_COMMANDS.loadNodeBacklinks, { node_id: TARGET }));
   expect(result).toEqual([
-    { source_node_id: 'topic-1', source_title: 'topic-1', context: 'First [[topic-0]]', match_count: 1 },
-    { source_node_id: 'topic-2', source_title: 'topic-2', context: 'Second [[ TOPIC-0 ]]', match_count: 1 }
+    { source_node_id: 'topic-1', source_title: 'topic-1', context: 'First topic-0', match_count: 1 },
+    { source_node_id: 'topic-2', source_title: 'topic-2', context: 'Second TOPIC-0', match_count: 1 }
   ]);
   closeDatabaseConnection();
   await fs.rm(tempRoot, { recursive: true, force: true });

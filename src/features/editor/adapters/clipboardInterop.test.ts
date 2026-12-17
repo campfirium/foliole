@@ -43,6 +43,16 @@ describe('clipboardInterop', () => {
     expect(runtimeLibraryPaths.read).not.toHaveBeenCalled();
   });
 
+  it('gives other apps the display text of internal links and keeps the links for Foliole', () => {
+    const text = 'See [[node-id:node-epub-abc|1.1 Start]], [[Plain title]] and [[Folder note|its alias]]; ![[pic.png]] stays.';
+    expect(createClipboardExportPayload(text, null, null)).toEqual({
+      internalAnchors: [],
+      internalText: text,
+      externalText: 'See 1.1 Start, Plain title and its alias; ![[pic.png]] stays.',
+      externalHtml: '<p>See 1.1 Start, Plain title and its alias; ![[pic.png]] stays.</p>'
+    });
+  });
+
   it('keeps internal markdown and exports attachment paths for external paste', () => {
     const payload = createClipboardExportPayload(
       `Before ![Cover](asset://${IMAGE_HASH}.png) after`,

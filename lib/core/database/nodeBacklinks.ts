@@ -1,3 +1,5 @@
+import { replaceWikiLinksWithDisplayText, splitWikiLinkInner, wikiLinkPointsAtTopic } from '../markdown/wikiLinkText.js';
+
 import type { DatabaseDriver, DatabaseRow } from './driver.js';
 
 const WIKI_LINK_PATTERN = /(?<!!)\[\[([^\]\n]+)\]\]/g;
@@ -38,19 +40,18 @@ function buildBacklinkContext(content: string, matchIndex: number) {
   const lineStart = content.lastIndexOf('\n', matchIndex - 1) + 1;
   const lineEndIndex = content.indexOf('\n', matchIndex);
   const lineEnd = lineEndIndex >= 0 ? lineEndIndex : content.length;
-  const normalized = normalizeContextLine(content.slice(lineStart, lineEnd));
+  const normalized = normalizeContextLine(replaceWikiLinksWithDisplayText(content.slice(lineStart, lineEnd)));
   if (normalized.length <= 140) {
     return normalized;
   }
   return `${normalized.slice(0, 137).trimEnd()}...`;
 }
 
-function collectMatchingLinkOffsets(content: string, normalizedTargetTitle: string) {
+function collectMatchingLinkOffsets(content: string, targetNodeId: string, normalizedTargetTitle: string) {
   const offsets: number[] = [];
   let match = WIKI_LINK_PATTERN.exec(content);
   while (match) {
-    const title = (match[1] ?? '').trim();
-    if (title && normalizeTitle(title) === normalizedTargetTitle) {
+    if (wikiLinkPointsAtTopic(match[1] ?? '', targetNodeId, normalizedTargetTitle)) {
       offsets.push(match.index);
     }
     match = WIKI_LINK_PATTERN.exec(content);
@@ -62,7 +63,7 @@ function collectMatchingLinkOffsets(content: string, normalizedTargetTitle: stri
 function summarizeBacklinkSource(content: string) {
   const targets = new Map<string, { count: number; context: string }>();
   for (const match of content.matchAll(WIKI_LINK_PATTERN)) {
-    const title = normalizeTitle(match[1] ?? '');
+    const title = normalizeTitle(splitWikiLinkInner(match[1] ?? '').target);
     if (!title) continue;
     const existing = targets.get(title);
     if (existing) existing.count++;
@@ -154,24 +155,27 @@ export function nodeBacklinkTitleNeedles(title: string) {
 /** Sources SQL with lossless title prefilters; params: [targetNodeId, ...needles]. */
 export function nodeBacklinkSourcesQuery(targetNodeId: string, targetTitle: string) {
   const needles = nodeBacklinkTitleNeedles(targetTitle);
-  const filters = needles.map(() => 'AND instr(lower(content), ?) > 0\n     ').join('');
+  if (!needles.length) return { sql: NODE_BACKLINK_SOURCES_SQL, params: [targetNodeId] };
+  // A link by `node-id:` carries none of the title, so it is a second way into the same prefilter.
+  const byTitle = needles.map(() => 'instr(lower(content), ?) > 0').join(' AND ');
   return {
-    sql: NODE_BACKLINK_SOURCES_SQL.replace('ORDER BY rowid', `${filters}ORDER BY rowid`),
-    params: [targetNodeId, ...needles]
+    sql: NODE_BACKLINK_SOURCES_SQL.replace('ORDER BY rowid',
+      `AND ((${byTitle}) OR instr(content, ?) > 0)\n     ORDER BY rowid`),
+    params: [targetNodeId, ...needles, `node-id:${targetNodeId}`]
   };
 }
 
 export function collectNodeBacklinkRecords(
-  targetNode: { title: string } | null | undefined,
+  targetNode: { id: string; title: string } | null | undefined,
   sources: readonly { id: string; title: string; content: string }[]
 ): NodeBacklinkRecord[] {
   const normalizedTargetTitle = normalizeTitle(targetNode?.title ?? '');
-  if (!targetNode || !normalizedTargetTitle) {
+  if (!targetNode) {
     return [];
   }
 
   return sources.flatMap((node) => {
-    const matchOffsets = collectMatchingLinkOffsets(node.content, normalizedTargetTitle);
+    const matchOffsets = collectMatchingLinkOffsets(node.content, targetNode.id, normalizedTargetTitle);
     const firstMatchOffset = matchOffsets[0];
     if (firstMatchOffset === undefined) {
       return [];
@@ -187,9 +191,9 @@ export function collectNodeBacklinkRecords(
 
 export function loadNodeBacklinks(driver: DatabaseDriver, targetNodeId: string): NodeBacklinkRecord[] {
   const targetNode = driver.queryOne<TargetNodeRow>(NODE_BACKLINK_TARGET_SQL, [targetNodeId]);
-  if (!normalizeTitle(targetNode?.title ?? '')) {
+  if (!targetNode) {
     return [];
   }
-  const query = nodeBacklinkSourcesQuery(targetNodeId, targetNode?.title ?? '');
+  const query = nodeBacklinkSourcesQuery(targetNodeId, targetNode.title);
   return collectNodeBacklinkRecords(targetNode, driver.queryAll<BacklinkSourceRow>(query.sql, query.params));
 }
