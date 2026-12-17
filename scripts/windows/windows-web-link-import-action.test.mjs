@@ -39,7 +39,7 @@ it('installs locked dependencies offline only for this action and keeps the fail
   const ensure = vi.fn(async () => ({ output: 'installed' }));
   const args = { execute: vi.fn(), fsApi: {}, paths, ensure };
   await expect(prepareWindowsWebLinkImportDependencies('web-link-import', args)).resolves.toBe('installed');
-  expect(ensure).toHaveBeenCalledWith(expect.objectContaining({ ciArgs: ['--legacy-peer-deps'], paths }));
+  expect(ensure).toHaveBeenCalledWith(expect.objectContaining({ ciCommand: 'install', paths }));
   await expect(prepareWindowsWebLinkImportDependencies('build', args)).resolves.toBe('');
   expect(ensure).toHaveBeenCalledTimes(1);
   ensure.mockRejectedValueOnce(Object.assign(new Error('no cache'), { stage: 'dependencies' }));
