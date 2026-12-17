@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { getDocument, PDFDataRangeTransport } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 import { readPdfTextPage, type ExtractedPdfPage } from '../../lib/core/pdf/pdfPageTextExtraction.js';
 import type { PdfPageForMatch } from '../../lib/core/readwise/readwisePdfMatch.js';
@@ -13,13 +13,11 @@ export function toPdfDocumentData(bytes: Uint8Array) {
 
 type PdfPageProxy = Awaited<ReturnType<Awaited<ReturnType<typeof getDocument>['promise']>['getPage']>>;
 
-async function mapPdfPages<T>(bytes: Uint8Array, read: (pdfPage: PdfPageProxy, page: number) => Promise<T>) {
-  const loadingTask = getDocument({
-    data: toPdfDocumentData(bytes),
-    useWorkerFetch: false
-  });
-  const document = await loadingTask.promise;
+type PdfLoadingTask = ReturnType<typeof getDocument>;
+
+async function mapPdfPages<T>(loadingTask: PdfLoadingTask, read: (pdfPage: PdfPageProxy, page: number) => Promise<T>) {
   try {
+    const document = await loadingTask.promise;
     const pages: T[] = [];
     for (let page = 1; page <= document.numPages; page += 1) {
       pages.push(await read(await document.getPage(page), page));
@@ -30,14 +28,42 @@ async function mapPdfPages<T>(bytes: Uint8Array, read: (pdfPage: PdfPageProxy, p
   }
 }
 
-/** Reads every page's text; pdf.js parses in the calling thread, so the main process runs this in a worker. */
+const PDF_TEXT_RANGE_CHUNK_BYTES = 1024 * 1024;
+
+/**
+ * Reads every page's text; pdf.js parses in the calling thread, so the main process runs this in a worker. The file
+ * is read a range at a time, so only the parts the text needs are loaded, whatever its size.
+ */
 export async function extractPdfPageTextFromFile(filePath: string): Promise<ExtractedPdfPage[]> {
-  return mapPdfPages(await fs.readFile(filePath), readPdfTextPage);
+  const file = await fs.open(filePath, 'r');
+  let readFailure: { error: unknown } | null = null;
+  try {
+    const { size } = await file.stat();
+    const transport = new PDFDataRangeTransport(size, null);
+    const loadingTask = getDocument({ range: transport, rangeChunkSize: PDF_TEXT_RANGE_CHUNK_BYTES,
+      disableAutoFetch: true, disableStream: true, useWorkerFetch: false });
+    transport.requestDataRange = (begin: number, end: number) => {
+      const chunk = new Uint8Array(end - begin);
+      file.read(chunk, 0, chunk.length, begin).then(({ bytesRead }) => {
+        if (bytesRead !== chunk.length) throw new Error('PDF file changed while being read.');
+        transport.onDataRange(begin, chunk);
+      }).catch((error: unknown) => {
+        readFailure ??= { error };
+        void loadingTask.destroy().catch(() => undefined);
+      });
+    };
+    return await mapPdfPages(loadingTask, readPdfTextPage);
+  } catch (error) {
+    const failure = readFailure as { error: unknown } | null;
+    throw failure ? failure.error : error;
+  } finally {
+    await file.close();
+  }
 }
 
 /** Reads positioned text items so Readwise highlights can be matched to PDF page geometry. */
 export function extractPdfMatchPages(bytes: Uint8Array): Promise<PdfPageForMatch[]> {
-  return mapPdfPages(bytes, async (pdfPage, page) => {
+  return mapPdfPages(getDocument({ data: toPdfDocumentData(bytes), useWorkerFetch: false }), async (pdfPage, page) => {
     const viewport = pdfPage.getViewport({ scale: 1 });
     const content = await pdfPage.getTextContent();
     return {

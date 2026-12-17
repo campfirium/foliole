@@ -1,12 +1,13 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
 import { FRAMED_SYNC_RESOURCE_AVAILABILITY_SQL } from '../../lib/core/database/framedSyncResourceAvailability.js';
 import { upsertNodeResourceReference } from '../../lib/core/database/nodeResourceReferences.js';
 import { isUnmanagedImportImage } from '../../lib/core/import/importImagePolicy.js';
+import { hashFile } from '../attachments/canonicalAttachmentPreflightFiles.js';
 import { prepareCanonicalImageAttachment } from '../attachments/importImageAttachmentBytes.js';
-import { resolveAttachmentStoragePath } from '../attachments/resourceResolver.js';
+import { resolveAttachmentAssetsDir, resolveAttachmentStoragePath } from '../attachments/resourceResolver.js';
 
 import { openDatabaseConnection } from './connection.js';
 import type { LocalImageLocator } from './importImageSourcePaths.js';
@@ -78,14 +79,45 @@ export function importMarkdownImageAttachment(input: {
   return importLocalImageAttachment(input.nodeId, location.sourcePath, location.label);
 }
 
+const PDF_COPY_CHUNK_BYTES = 4 * 1024 * 1024;
+
+/**
+ * Copies a PDF into the attachment store a chunk at a time, hashing as it goes, so no size has to fit in memory.
+ * The copy lands under its `<sha256>.pdf` key only once complete; an identical existing original is kept.
+ */
+export function persistPdfSourceFile(sourcePath: string) {
+  const assetsDir = resolveAttachmentAssetsDir();
+  fs.mkdirSync(assetsDir, { recursive: true });
+  const temporary = path.join(assetsDir, `.import-${randomUUID()}.part`);
+  const hash = createHash('sha256');
+  const buffer = Buffer.allocUnsafe(PDF_COPY_CHUNK_BYTES);
+  const source = fs.openSync(sourcePath, 'r');
+  try {
+    const target = fs.openSync(temporary, 'wx');
+    try {
+      for (let read; (read = fs.readSync(source, buffer, 0, buffer.length, null)) > 0;) {
+        const chunk = buffer.subarray(0, read);
+        hash.update(chunk);
+        fs.writeSync(target, chunk);
+      }
+    } finally { fs.closeSync(target); }
+    const contentHash = hash.digest('hex');
+    const storagePath = resolveAttachmentStoragePath(contentHash, assetsDir, PDF_MIME_TYPE);
+    if (fs.existsSync(storagePath)) {
+      if (hashFile(storagePath) !== contentHash) throw new Error('canonical attachment path contains different bytes');
+    } else {
+      fs.renameSync(temporary, storagePath);
+    }
+    return contentHash;
+  } finally {
+    fs.closeSync(source);
+    fs.rmSync(temporary, { force: true });
+  }
+}
+
 export function importPdfSourceAttachment(nodeId: string, sourcePath: string) {
   if (!sourcePath.trim() || !fs.existsSync(sourcePath)) return null;
-  const sourceBytes = fs.readFileSync(sourcePath);
-  const hash = createContentHash(sourceBytes);
-  persistAttachmentFile(
-    resolveAttachmentStoragePath(hash, undefined, PDF_MIME_TYPE),
-    sourceBytes
-  );
+  const hash = persistPdfSourceFile(sourcePath);
   replaceNodePdfResourceReference(nodeId, {
     storage_key: `${hash}.pdf`, original_name: path.basename(sourcePath), role: PDF_ATTACHMENT_ROLE
   });

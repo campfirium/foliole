@@ -53,7 +53,7 @@ function isHtmlContentType(contentType: string | null) {
   return /^(text\/html|application\/xhtml\+xml)\b/i.test(contentType.trim());
 }
 
-async function fetchPage(fetch: FeedFetch, url: string, limits: Pick<FeedHttpRequest, 'accept' | 'maxBytes' | 'timeoutMs'> = {}) {
+async function fetchPage(fetch: FeedFetch, url: string, limits: Pick<FeedHttpRequest, 'accept' | 'maxBytes' | 'saveTo' | 'timeoutMs'> = {}) {
   try {
     return await requestFeed(fetch, { accept: PAGE_ACCEPT, allowPrivateNetwork: false, ...limits, url }, Date.now());
   } catch (error) {
@@ -91,18 +91,18 @@ function importOptions(args: NativeTextImportArgs | undefined, url: string) {
  */
 async function importArxivPdf(paper: ArxivPaper, url: string, args: NativeTextImportArgs | undefined, fetch: FeedFetch):
   Promise<WebLinkImportOutcome> {
-  const response = await fetchPage(fetch, arxivPdfUrl(paper), {
-    accept: 'application/pdf', maxBytes: PAPER_PDF_MAX_BYTES, timeoutMs: PAPER_PDF_TIMEOUT_MS
-  });
-  if (response.kind === 'too-large') return fallback('too_large');
-  if (response.kind === 'network-error' || response.kind === 'not-modified') return fallback('unreachable');
-  if (response.kind === 'http-error') return fallback('unreachable', response.status);
-  if (new TextDecoder().decode(response.bytes.subarray(0, 5)) !== '%PDF-') return fallback('no_article');
-  const title = await readArxivTitle(fetch, paper) ?? `arXiv ${paper.id}`;
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-paper-'));
   try {
+    // The body streams straight to disk; only its first KiB is kept to check that it is a PDF.
     const pdfSourcePath = path.join(directory, `${paper.id.replace('/', '_')}${paper.version ?? ''}.pdf`);
-    await fs.writeFile(pdfSourcePath, response.bytes);
+    const response = await fetchPage(fetch, arxivPdfUrl(paper), {
+      accept: 'application/pdf', maxBytes: PAPER_PDF_MAX_BYTES, saveTo: pdfSourcePath, timeoutMs: PAPER_PDF_TIMEOUT_MS
+    });
+    if (response.kind === 'too-large') return fallback('too_large');
+    if (response.kind === 'network-error' || response.kind === 'not-modified') return fallback('unreachable');
+    if (response.kind === 'http-error') return fallback('unreachable', response.status);
+    if (new TextDecoder().decode(response.bytes.subarray(0, 5)) !== '%PDF-') return fallback('no_article');
+    const title = await readArxivTitle(fetch, paper) ?? `arXiv ${paper.id}`;
     const prepared = buildPreparedImportRecord(
       { filePath: url, kind: 'pdf', sourceName: title },
       { content: buildPdfReaderPlaceholder(`${title}.pdf`), degradedReason: null, ...importOptions(args, url) }

@@ -31,7 +31,11 @@ export interface RemoteWebPagePlugin {
   readRemoteWebPage(args: { url: string }): Promise<RemoteWebPageResponse>;
   downloadRemoteFile(args: { url: string }): Promise<RemoteFileDownload>;
   removeDownloadedFile(args: { path: string }): Promise<void>;
+  /** One range of a file downloadRemoteFile wrote, at most REMOTE_FILE_READ_MAX_BYTES, as Base64. */
+  readDownloadedFile(args: { path: string; offset: number; length: number }): Promise<{ base64: string }>;
 }
+
+export const REMOTE_FILE_READ_MAX_BYTES = 4 * 1024 * 1024;
 
 export const REMOTE_WEB_PAGE_MAX_BYTES = 5 * 1024 * 1024;
 
@@ -40,7 +44,7 @@ export interface RemoteFileDownload {
   status: number;
   location?: string;
   contentType?: string;
-  /** The local file, read through its WebView address and removed with removeDownloadedFile. */
+  /** The local file, read a range at a time with readDownloadedFile and removed with removeDownloadedFile. */
   path?: string;
   byteLength?: number;
   /** The body passed REMOTE_FILE_DOWNLOAD_MAX_BYTES, so nothing was kept. */

@@ -41,7 +41,7 @@ describe('Android Java SQL surface', () => {
       'validateFramedSyncPayloadLoan', 'releaseFramedSyncPayloadLoan',
       'loadDiscoveryCandidates', 'loadSyncGroupDeviceIdentity', 'loadSyncGroupProviderState', 'loadSyncParticipationState',
       'maintainAttachmentFiles',
-      'readRemoteImageResponse', 'readRemoteWebPage', 'downloadRemoteFile', 'removeDownloadedFile', 'rejectSyncGroupJoinRequest',
+      'readRemoteImageResponse', 'readRemoteWebPage', 'downloadRemoteFile', 'removeDownloadedFile', 'readDownloadedFile', 'rejectSyncGroupJoinRequest',
       'resolveAttachmentResource', 'resolveSyncGroupDataRequest',
       'setSyncEnabled', 'setSyncPaused', 'setSyncScreenAwake', 'signCompanionSyncRequest',
       'startDiscoverySession', 'startSyncGroupProvider',

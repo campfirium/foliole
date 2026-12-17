@@ -1,3 +1,5 @@
+import { promises as fs } from 'node:fs';
+
 import { isAllowedRemoteImageHostname } from '../../lib/platform/remoteImageUrlGuard.js';
 
 export const FEED_MAX_RESPONSE_BYTES = 5 * 1024 * 1024;
@@ -17,8 +19,12 @@ export interface FeedHttpRequest {
   maxBytes?: number;
   /** Defaults to 15 seconds. */
   timeoutMs?: number;
+  /** Streams the body into this file instead of keeping it; `bytes` then holds only its first KiB. */
+  saveTo?: string;
   url: string;
 }
+
+interface BodyLimits { maxBytes: number; saveTo?: string | undefined }
 
 export type FeedHttpResult =
   | { kind: 'not-modified'; finalUrl: string }
@@ -63,11 +69,34 @@ function parseRetryAfter(value: string | null, now: number) {
   return Number.isNaN(at) ? null : Math.max(0, at - now);
 }
 
-async function readLimited(response: Response, maxBytes: number) {
+async function saveLimited(response: Response, maxBytes: number, filePath: string) {
+  const file = await fs.open(filePath, 'w');
+  let head = new Uint8Array(0);
+  let total = 0;
+  try {
+    if (!response.body) throw new FeedHttpError('Response has no body.');
+    const reader = response.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new FeedTooLargeError(`Feed is larger than ${megabytes(maxBytes)}.`);
+      }
+      if (head.length < 1024) head = Uint8Array.from([...head, ...value.subarray(0, 1024 - head.length)]);
+      await file.write(value);
+    }
+  } finally { await file.close(); }
+  return head;
+}
+
+async function readLimited(response: Response, { maxBytes, saveTo }: BodyLimits) {
   const declared = Number(response.headers.get('content-length'));
   if (Number.isFinite(declared) && declared > maxBytes) {
     throw new FeedTooLargeError(`Feed is larger than ${megabytes(maxBytes)}.`);
   }
+  if (saveTo) return saveLimited(response, maxBytes, saveTo);
   if (!response.body) return new Uint8Array(await response.arrayBuffer());
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -91,7 +120,7 @@ async function readLimited(response: Response, maxBytes: number) {
   return bytes;
 }
 
-async function toResult(response: Response, finalUrl: string, now: number, maxBytes: number): Promise<FeedHttpResult> {
+async function toResult(response: Response, finalUrl: string, now: number, limits: BodyLimits): Promise<FeedHttpResult> {
   if (response.status === 304) return { kind: 'not-modified', finalUrl };
   if (!response.ok) {
     await response.body?.cancel();
@@ -99,7 +128,7 @@ async function toResult(response: Response, finalUrl: string, now: number, maxBy
   }
   return {
     kind: 'ok',
-    bytes: await readLimited(response, maxBytes),
+    bytes: await readLimited(response, limits),
     contentType: response.headers.get('content-type'),
     etag: response.headers.get('etag'),
     finalUrl,
@@ -113,7 +142,7 @@ async function followOpaqueRedirect(
   headers: Record<string, string>,
   allowPrivateNetwork: boolean,
   signal: AbortSignal,
-  maxBytes: number
+  limits: BodyLimits
 ) {
   const response = await fetchImpl(url, { credentials: 'omit', headers, redirect: 'follow', referrerPolicy: 'no-referrer', signal });
   const finalUrl = response.url || url;
@@ -123,7 +152,7 @@ async function followOpaqueRedirect(
     await response.body?.cancel();
     throw error;
   }
-  return toResult(response, finalUrl, Date.now(), maxBytes);
+  return toResult(response, finalUrl, Date.now(), limits);
 }
 
 /**
@@ -133,7 +162,7 @@ async function followOpaqueRedirect(
 export async function requestFeed(fetchImpl: FeedFetch, request: FeedHttpRequest, now = Date.now()): Promise<FeedHttpResult> {
   const controller = new AbortController();
   const timeoutMs = request.timeoutMs ?? FEED_TIMEOUT_MS;
-  const maxBytes = request.maxBytes ?? FEED_MAX_RESPONSE_BYTES;
+  const limits: BodyLimits = { maxBytes: request.maxBytes ?? FEED_MAX_RESPONSE_BYTES, saveTo: request.saveTo };
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     let current = assertFetchableFeedUrl(request.url, request.allowPrivateNetwork).toString();
@@ -152,7 +181,7 @@ export async function requestFeed(fetchImpl: FeedFetch, request: FeedHttpRequest
       });
       if (response.type === 'opaqueredirect' || response.status === 0) {
         // A fetch that hides manual redirects: let it follow, then check where it landed.
-        return await followOpaqueRedirect(fetchImpl, current, headers, request.allowPrivateNetwork, controller.signal, maxBytes);
+        return await followOpaqueRedirect(fetchImpl, current, headers, request.allowPrivateNetwork, controller.signal, limits);
       }
       if (response.status >= 300 && response.status < 400 && response.status !== 304) {
         const location = response.headers.get('location');
@@ -162,7 +191,7 @@ export async function requestFeed(fetchImpl: FeedFetch, request: FeedHttpRequest
         permanent &&= response.status === 301 || response.status === 308;
         continue;
       }
-      const result = await toResult(response, current, now, maxBytes);
+      const result = await toResult(response, current, now, limits);
       return hop > 0 && permanent && result.kind === 'ok' ? { ...result, movedTo: current } : result;
     }
     throw new FeedHttpError('Feed redirected too many times.');

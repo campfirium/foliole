@@ -3,6 +3,7 @@ import { parseCanonicalAttachmentStorageKey } from '../../lib/platform/attachmen
 import { invalidateAttachmentResourceResolution } from '../shared/platform/attachmentResources';
 import { SelectedImportCancelled, type ChooseEpubSplit } from '../shared/platform/import/selectedEpubImport';
 import { prepareSelectedTextImport, type PreparedSelectedFileImport, type SelectedImportFile } from '../shared/platform/import/selectedImportFile';
+import { readWholeSelectedPdf } from '../shared/platform/import/selectedPdfImport';
 import { prepareSelectedZipImport, type SelectedZipImport } from '../shared/platform/import/selectedZipImport';
 import { getDemoAttachmentStore } from '../shared/platform/runtime/demoAttachmentStore';
 import type { WorkspacePersistedState, WorkspaceState } from '../store/workspaceStore';
@@ -18,12 +19,14 @@ export interface DemoSelectedImportResult { cancelledCount: number; error: strin
 const toFile = (file: { storageKey: string; bytes: Uint8Array }): DemoImportFile => ({ storageKey: file.storageKey, read: async () => file.bytes });
 
 function planFromPrepared(prepared: PreparedSelectedFileImport, fileName: string): DemoImportPlan {
-  const files = prepared.pdfSource ? [prepared.pdfSource] : prepared.epubBook?.files ?? prepared.inlineImageFiles ?? [];
+  const { pdfSource } = prepared;
+  const files = pdfSource ? [{ storageKey: pdfSource.storageKey, read: () => readWholeSelectedPdf(pdfSource) }]
+    : (prepared.epubBook?.files ?? prepared.inlineImageFiles ?? []).map(toFile);
   const resources = prepared.pdfSource
     ? [{ storage_key: prepared.pdfSource.storageKey, original_name: fileName, role: 'reference' as const }]
     : prepared.epubBook?.resources ?? prepared.localizedImageResources ?? [];
   return {
-    files: files.map(toFile),
+    files,
     items: [{ prepared, resources, ...(prepared.epubBook ? { chapters: prepared.epubBook.chapters } : {}),
       ...(prepared.epubReleaseMode ? { epubReleaseMode: prepared.epubReleaseMode } : {}) }]
   };

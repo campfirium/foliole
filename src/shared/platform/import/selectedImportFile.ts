@@ -8,7 +8,7 @@ import { prepareTextFileImportPayload } from '../../../../lib/core/import/textFi
 import type { ChooseEpubSplit, SelectedImportFile } from '../runtime/selectedFileImportContracts';
 
 import type { prepareSelectedEpubImport } from './selectedEpubImport';
-import { prepareSelectedPdfImport } from './selectedPdfImport';
+import { prepareSelectedPdfImport, type SelectedPdfSource } from './selectedPdfImport';
 import { readImageName, type SelectedSkippedImages } from './selectedSkippedImages';
 
 export type { SelectedImportFile } from '../runtime/selectedFileImportContracts';
@@ -18,7 +18,7 @@ export type PreparedSelectedFileImport = PreparedImportRecord & {
   importWarning?: SelectedImportWarning;
   epubBook?: Awaited<ReturnType<typeof prepareSelectedEpubImport>>['epubBook'];
   epubReleaseMode?: Awaited<ReturnType<typeof prepareSelectedEpubImport>>['epubReleaseMode'];
-  pdfSource?: { bytes: Uint8Array; storageKey: string };
+  pdfSource?: SelectedPdfSource;
   inlineImageFiles?: { bytes: Uint8Array; storageKey: string }[];
   skippedImages?: SelectedSkippedImages;
 };
@@ -27,10 +27,11 @@ export type PreparedSelectedFileImport = PreparedImportRecord & {
 export async function prepareSelectedTextImport(file: SelectedImportFile, signal?: AbortSignal,
   chooseEpubSplit?: ChooseEpubSplit): Promise<PreparedSelectedFileImport> {
   const kind = resolveImportFileKind(file.name.slice(file.name.lastIndexOf('.')));
+  // A PDF is read a piece at a time; it is the one kind whose size is unbounded in practice.
+  if (kind === 'pdf') return prepareSelectedPdfImport(file, signal);
   const bytes = new Uint8Array(await file.arrayBuffer());
   signal?.throwIfAborted();
   if (kind === 'epub') return (await import('./selectedEpubImport')).prepareSelectedEpubImport(bytes, file.name, signal, chooseEpubSplit);
-  if (kind === 'pdf') return prepareSelectedPdfImport(bytes, file.name, file.sourceLocator);
   const payload = await prepareTextFileImportPayload(bytes, kind);
   const source = createPreparedDesktopTextImport({
     ...payload, fileName: file.name, filePath: file.name,

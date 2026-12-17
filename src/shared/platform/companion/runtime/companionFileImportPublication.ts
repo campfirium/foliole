@@ -9,7 +9,23 @@ import { companionFramedFileOwner } from './companionFramedPayloadBudget';
 import { getIosCompanionDatabaseOwner } from './iosCompanionDatabaseBootstrap';
 
 export type CompanionImportedFileSource = { storageKey: string; bytes: Uint8Array }
-  | { storageKey: string; byteLength: number; read(): Promise<Uint8Array> };
+  | { storageKey: string; byteLength: number; read(): Promise<Uint8Array> }
+  /** A file too large to hold at once (a picked or downloaded PDF), read one block at a time. */
+  | { storageKey: string; byteLength: number; readRange(start: number, end: number): Promise<Uint8Array> };
+
+function blockReader(source: CompanionImportedFileSource, byteLength: number) {
+  if ('readRange' in source) return { read: (start: number, end: number) => source.readRange(start, end), release() {} };
+  let loaded: Uint8Array | null = null;
+  return {
+    async read(start: number, end: number) {
+      loaded ??= 'bytes' in source ? source.bytes : await source.read();
+      if (loaded.length !== byteLength) throw new Error('Import file changed while being read.');
+      return loaded.subarray(start, end);
+    },
+    // Later files are published inside this lease; do not hold every image until the commit.
+    release() { loaded = null; }
+  };
+}
 
 /** Reuse the library's verified attachment receiver, retaining its lease through the database commit. */
 export async function publishCompanionImportedFile<T>(source: CompanionImportedFileSource,
@@ -27,25 +43,22 @@ export async function publishCompanionImportedFile<T>(source: CompanionImportedF
   const byteLength = 'bytes' in source ? source.bytes.length : source.byteLength;
   const resource = { storageKey: source.storageKey, byteLength };
   const hash = source.storageKey.slice(0, 64);
+  const reader = blockReader(source, byteLength);
   try {
     let offset = 0;
-    let loaded: Uint8Array | null = null;
     while (offset < byteLength) {
       signal?.throwIfAborted();
       const start = offset;
       const result = await session.receiveWindow(resource, start, async () => {
         if (!start) await files.truncate(hash, 0);
-        loaded ??= 'bytes' in source ? source.bytes : await source.read();
-        if (loaded.length !== byteLength) throw new Error('Import file changed while being read.');
         let blocks = 0;
         for (; blocks < 64 && offset < byteLength; blocks++) {
           signal?.throwIfAborted();
-          const bytes = loaded.subarray(offset, offset + ATTACHMENT_BLOCK_BYTES);
+          const bytes = await reader.read(offset, Math.min(byteLength, offset + ATTACHMENT_BLOCK_BYTES));
           await files.append(hash, offset, bytes);
           offset += bytes.length;
         }
-        // Later files are published inside this lease; do not hold every image until the commit.
-        if (offset >= byteLength) loaded = null;
+        if (offset >= byteLength) reader.release();
         return { offset, blocks, pending: false };
       });
       offset = result.offset;

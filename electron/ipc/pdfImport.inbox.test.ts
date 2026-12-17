@@ -1,5 +1,6 @@
 // @vitest-environment node
 
+import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -208,4 +209,23 @@ it('imports pdf through manual import and keeps node/import/opening chain valid'
     sourceLocator: filePath,
     sourceName: 'same-path.pdf'
   });
+});
+
+it('copies a large PDF into attachments piece by piece under its whole-file hash, and reuses it on a second import', async () => {
+  const filePath = path.join(tempRoot, 'large.pdf');
+  const body = Buffer.alloc(9 * 1024 * 1024 + 123, 7);
+  body.write('%PDF-1.4\n');
+  await fs.writeFile(filePath, body);
+  const options = { highlightPolicy: 'reference_only' as const, importedAt: '2026-04-01T12:20:00.000Z',
+    sourceTrackingMode: 'untracked' as const, titleStrategy: 'file_name' as const };
+  const first = runPreparedImport(await loadPreparedImportRecord(resolveSingleFileImportSource(filePath), options));
+  const hash = createHash('sha256').update(body).digest('hex');
+  expect(listNodeAttachments(first.nodeId as string)[0]?.attachmentId).toBe(hash);
+  const stored = await resolveAttachmentFile(`${hash}.pdf`);
+  if (stored.status !== 'ready') throw new Error('Expected the stored original');
+  expect(createHash('sha256').update(await fs.readFile(stored.filePath)).digest('hex')).toBe(hash);
+  const second = runPreparedImport(await loadPreparedImportRecord(resolveSingleFileImportSource(filePath),
+    { ...options, importedAt: '2026-04-01T12:21:00.000Z' }));
+  expect(listNodeAttachments(second.nodeId as string)[0]?.attachmentId).toBe(hash);
+  expect(await fs.readdir(path.dirname(stored.filePath))).toEqual([`${hash}.pdf`]);
 });

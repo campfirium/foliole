@@ -11,6 +11,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.RandomAccessFile;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
@@ -42,8 +43,8 @@ final class FolioleRemoteImageFiles {
     }
 
     /**
-     * One public file, up to 50 MB, streamed to a file the app reads by its local address, so its bytes never cross
-     * the bridge whole. Redirects come back as a status and location; a larger file answers tooLarge.
+     * One public file, up to 50 MB, streamed to a file the app reads a range at a time with readDownload, so its
+     * bytes never cross the bridge whole. Redirects come back as a status and location; a larger file answers tooLarge.
      */
     static JSObject download(Context context, PluginCall call) throws Exception {
         URL url = new URL(required(call, "url"));
@@ -80,13 +81,36 @@ final class FolioleRemoteImageFiles {
         } finally { connection.disconnect(); }
     }
 
-    /** Removes a file download wrote; nothing outside its directory. */
-    static JSObject removeDownload(Context context, PluginCall call) throws Exception {
+    /** A file download wrote; nothing outside its directory. */
+    private static File downloadedFile(Context context, PluginCall call) throws Exception {
         File directory = downloadDirectory(context).getCanonicalFile();
         File target = new File(required(call, "path")).getCanonicalFile();
         if (!directory.equals(target.getParentFile())) throw new IllegalArgumentException("Not a download");
+        return target;
+    }
+
+    /** Removes a file download wrote; nothing outside its directory. */
+    static JSObject removeDownload(Context context, PluginCall call) throws Exception {
+        File target = downloadedFile(context, call);
         if (target.exists() && !target.delete()) throw new IllegalStateException("Download not removed");
         return new JSObject();
+    }
+
+    private static final int READ_MAX_BYTES = 4 * 1024 * 1024;
+
+    /** One range of a downloaded file, so the page never holds the whole file at once. */
+    static JSObject readDownload(Context context, PluginCall call) throws Exception {
+        Long offset = call.getLong("offset");
+        Integer length = call.getInt("length");
+        if (offset == null || length == null || offset < 0 || length < 0 || length > READ_MAX_BYTES) {
+            throw new IllegalArgumentException("Invalid range");
+        }
+        byte[] bytes = new byte[length];
+        try (RandomAccessFile file = new RandomAccessFile(downloadedFile(context, call), "r")) {
+            file.seek(offset);
+            file.readFully(bytes);
+        }
+        return new JSObject().put("base64", Base64.encodeToString(bytes, Base64.NO_WRAP));
     }
 
     private static JSObject fetch(String value, int limit, int connectTimeout, int readTimeout, boolean contentType)

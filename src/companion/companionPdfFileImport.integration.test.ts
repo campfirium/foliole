@@ -243,3 +243,27 @@ it('records a parser failure even when its error message is empty', async () => 
 it.each(['trash', 'purge', 'shared'] as const)('respects %s when PDF indexing completes after the topic is deleted', async mode => {
   await verifyPdfIndexAfterTopicDeletion(mode, { importPdf, library, storageKey });
 });
+
+it('imports a large PDF a piece at a time, with the same key and text as a whole-file read', async () => {
+  const { PDFDocument } = await import('pdf-lib');
+  const document = await PDFDocument.load(bytes);
+  // An unreferenced 12 MB stream makes the file large without adding pages or text.
+  document.context.register(document.context.stream(new Uint8Array(12 * 1024 * 1024)));
+  const large = Buffer.from(await document.save({ useObjectStreams: false }));
+  const file = new File([Uint8Array.from(large)], 'Large.pdf');
+  const reads: number[] = [];
+  const arrayBuffer = vi.fn(() => file.arrayBuffer());
+  const result = await createCompanionFileImportHandler({ refreshAfterMutation: async () => null })({
+    name: file.name, size: file.size, arrayBuffer,
+    slice: (start: number, end: number) => { reads.push(end - start); return file.slice(start, end); }
+  });
+  if (!('nodeId' in result)) throw new Error('Import failed');
+  const hash = createHash('sha256').update(large).digest('hex');
+  expect(await readFile(path.join(directory, `${hash}.pdf`))).toEqual(large);
+  expect(await loadCompanionWorkspaceNode(result.nodeId)).toMatchObject({
+    resourceReferences: [{ storage_key: `${hash}.pdf`, original_name: 'Large.pdf', role: 'reference' }] });
+  expect((await loadIosPdfPageText(hash)).map(page => page.text)).toEqual([1, 2, 3].map(page =>
+    `Foliole PDF User Journey Page ${page} ${['alpha', 'beta', 'gamma'][page - 1]} keyword`));
+  expect(arrayBuffer).not.toHaveBeenCalled();
+  expect(Math.max(...reads)).toBeLessThanOrEqual(4 * 1024 * 1024);
+});

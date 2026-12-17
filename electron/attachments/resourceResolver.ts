@@ -59,7 +59,7 @@ export function resolveAttachmentFileForSync(storageKey: string) {
   }
 }
 
-function resolveAttachmentAssetsDir() {
+export function resolveAttachmentAssetsDir() {
   const snapshot = readAttachmentLibraryPathSnapshot();
   if (!snapshot) throw new Error('attachment library path snapshot is unavailable');
   return snapshot.assetsDir;

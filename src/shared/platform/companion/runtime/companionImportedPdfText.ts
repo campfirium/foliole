@@ -3,6 +3,7 @@ import type { WorkspaceNodeSnapshot } from '../../../../../lib/core/database/wor
 import { PDF_READER_PLACEHOLDER_TEXT, resolveNodeOpeningText } from '../../../../../lib/core/nodes/nodeOpeningPreview';
 import type { DbPort } from '../../../../../lib/core/sync/dbPort';
 import { buildPdfTextArtifact, importPdfTextArtifact, PDF_TEXT_EXTRACTOR_VERSION } from '../../../../../lib/core/sync/pdfTextArtifact';
+import type { PdfRangeSource } from '../../runtime/pdfPageTextExtraction';
 
 import { runCompanionHistoryMutation } from './companionFlowHistory';
 import { getIosCompanionDatabaseOwner } from './iosCompanionDatabaseBootstrap';
@@ -10,12 +11,13 @@ import { getIosCompanionDatabaseOwner } from './iosCompanionDatabaseBootstrap';
 type Owner = ReturnType<typeof getIosCompanionDatabaseOwner>;
 
 /** Original metadata is already committed. Derived text failure must never roll it back. */
-export async function completeCompanionPdfTextImport(source: { storageKey: string; bytes: Uint8Array },
+export async function completeCompanionPdfTextImport(source: { storageKey: string } & PdfRangeSource,
   nodeId: string, owner: Owner, signal?: AbortSignal) {
   const pdf = source.storageKey.slice(0, 64);
   try {
     const { extractRuntimePdfPageText } = await import('../../runtime/pdfPageTextExtraction');
-    const pages = await extractRuntimePdfPageText(source.bytes, signal);
+    // Read through the original's own ranges: only what the text needs is loaded, whatever the file's size.
+    const pages = await extractRuntimePdfPageText(source, signal);
     const artifact = buildPdfTextArtifact(pdf, pages.map(page => ({ page: page.page, text: page.text,
       page_width: page.pageWidth, page_height: page.pageHeight })));
     await runCompanionHistoryMutation(async db => {

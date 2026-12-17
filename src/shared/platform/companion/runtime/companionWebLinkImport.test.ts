@@ -133,16 +133,26 @@ it('imports the ar5iv conversion of a paper arXiv has no web version for', async
 
 const abstractPage = encode('<html><head><meta name="citation_title" content="Steam &amp; Power Cycles"></head></html>');
 
-it('downloads the paper PDF to a local file named after the paper, without passing its bytes over the bridge', async () => {
+/** The host's range read of a downloaded file holding `body`. */
+function hostFile(body: string | Uint8Array) {
+  const bytes = typeof body === 'string' ? new TextEncoder().encode(body) : body;
+  return vi.fn(async ({ offset, length }: { path: string; offset: number; length: number }) => {
+    let binary = '';
+    for (const byte of bytes.subarray(offset, offset + length)) binary += String.fromCharCode(byte);
+    return { base64: btoa(binary) };
+  });
+}
+
+it('downloads the paper PDF to a local file named after the paper, read a range at a time', async () => {
   const download = vi.fn(async ({ url }: { url: string }) => url === 'https://arxiv.org/pdf/2405.00007'
     ? { status: 301, location: '/pdf/2405.00007v1' } : { status: 200, path: '/cache/foliole-downloads/a.download', byteLength: 9 });
   const remove = vi.fn(async () => undefined);
-  const readFile = vi.fn(async () => new Blob(['%PDF-1.7\n']));
+  const readRange = hostFile('%PDF-1.7\n');
   const result = await downloadCompanionArxivPdf({ id: '2405.00007', version: null }, 'https://arxiv.org/pdf/2405.00007.pdf',
-    { download, readFile, readPage: async () => abstractPage, remove });
+    { download, readRange, readPage: async () => abstractPage, remove });
 
   expect(download.mock.calls.map(([args]) => args.url)).toEqual(['https://arxiv.org/pdf/2405.00007', 'https://arxiv.org/pdf/2405.00007v1']);
-  expect(readFile).toHaveBeenCalledWith('/cache/foliole-downloads/a.download');
+  expect(readRange).toHaveBeenCalledWith({ path: '/cache/foliole-downloads/a.download', offset: 0, length: 9 });
   if (result.kind !== 'file') throw new Error('expected a file');
   expect(result.file.name).toBe('Steam & Power Cycles.pdf');
   expect(result.file.sourceLocator).toBe('https://arxiv.org/abs/2405.00007');
@@ -156,11 +166,27 @@ it('says why a paper PDF stays a link, and removes anything it downloaded', asyn
   const remove = vi.fn(async () => undefined);
   const paper = { id: '2405.00007', version: null };
   const run = (download: NonNullable<CompanionWebLinkDeps['download']>, body = '%PDF-1.7') => downloadCompanionArxivPdf(paper,
-    'https://arxiv.org/abs/2405.00007', { download, readFile: async () => new Blob([body]), readPage: async () => abstractPage, remove });
+    'https://arxiv.org/abs/2405.00007', { download, readRange: hostFile(body), readPage: async () => abstractPage, remove });
   await expect(run(async () => ({ status: 200, tooLarge: true }))).resolves.toEqual({ kind: 'fallback', reason: 'too_large' });
   await expect(run(async () => ({ status: 503 }))).resolves.toEqual({ kind: 'fallback', reason: 'unreachable' });
   await expect(run(async () => { throw new Error('offline'); })).resolves.toEqual({ kind: 'fallback', reason: 'unreachable' });
   await expect(run(async () => ({ status: 200, path: '/cache/foliole-downloads/b.download' }), '<html>captcha</html>'))
     .resolves.toEqual({ kind: 'fallback', reason: 'not_web_page' });
   expect(remove).toHaveBeenCalledWith({ path: '/cache/foliole-downloads/b.download' });
+});
+
+it('never asks the host for more than one bridge-sized piece of a large downloaded PDF', async () => {
+  const body = new Uint8Array(9 * 1024 * 1024 + 7);
+  body.set(new TextEncoder().encode('%PDF-1.7\n'));
+  body[body.length - 1] = 42;
+  const readRange = hostFile(body);
+  const result = await downloadCompanionArxivPdf({ id: '2405.00007', version: null }, 'https://arxiv.org/abs/2405.00007', {
+    download: async () => ({ status: 200, path: '/cache/foliole-downloads/c.download', byteLength: body.length }),
+    readRange, readPage: async () => abstractPage, remove: async () => undefined });
+  if (result.kind !== 'file') throw new Error('expected a file');
+  const tail = new Uint8Array(await result.file.slice!(body.length - 3, body.length).arrayBuffer());
+  expect([...tail]).toEqual([0, 0, 42]);
+  const whole = new Uint8Array(await result.file.slice!(0, body.length).arrayBuffer());
+  expect(whole).toEqual(body);
+  expect(Math.max(...readRange.mock.calls.map(([args]) => args.length))).toBe(4 * 1024 * 1024);
 });

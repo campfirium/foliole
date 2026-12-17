@@ -35,6 +35,16 @@ extension FolioleCompanionSyncPlugin {
         catch { call.reject("File removal failed: \(error.localizedDescription)") }
     }
 
+    @objc func readDownloadedFile(_ call: CAPPluginCall) {
+        Task {
+            do {
+                let data = try FolioleRemoteImageFiles.readDownload(call.getString("path") ?? "",
+                    offset: call.getInt("offset") ?? -1, length: call.getInt("length") ?? -1)
+                call.resolve(["base64": data.base64EncodedString()])
+            } catch { call.reject("File read failed: \(error.localizedDescription)") }
+        }
+    }
+
     @objc func writeImageAttachment(_ call: CAPPluginCall) {
         Task {
             do { call.resolve(try FolioleRemoteImageFiles.write(call)) }
@@ -70,8 +80,8 @@ enum FolioleRemoteImageFiles {
     }
 
     /**
-     * One public file, up to 50 MB, streamed to a file the app reads by its local address, so its bytes never cross
-     * the bridge whole. Redirects come back as a status and location; a larger file answers tooLarge.
+     * One public file, up to 50 MB, streamed to a file the app reads a range at a time with `readDownload`, so its
+     * bytes never cross the bridge whole. Redirects come back as a status and location; a larger file answers tooLarge.
      */
     static func download(_ value: String) async throws -> JSObject {
         guard let url = URL(string: value), ["http", "https"].contains(url.scheme ?? ""),
@@ -109,12 +119,31 @@ enum FolioleRemoteImageFiles {
         return result
     }
 
-    /** Removes a file `download` wrote; nothing outside its directory. */
-    static func removeDownload(_ path: String) throws {
+    /** A file `download` wrote; nothing outside its directory. */
+    private static func downloadedFile(_ path: String) throws -> URL {
         let directory = try downloadDirectory().standardizedFileURL.resolvingSymlinksInPath()
         let target = URL(fileURLWithPath: path).standardizedFileURL.resolvingSymlinksInPath()
         guard target.deletingLastPathComponent().path == directory.path else { throw invalid("Not a download") }
+        return target
+    }
+
+    /** Removes a file `download` wrote; nothing outside its directory. */
+    static func removeDownload(_ path: String) throws {
+        let target = try downloadedFile(path)
         if FileManager.default.fileExists(atPath: target.path) { try FileManager.default.removeItem(at: target) }
+    }
+
+    private static let readMaxBytes = 4 * 1024 * 1024
+
+    /** One range of a downloaded file, so the page never holds the whole file at once. */
+    static func readDownload(_ path: String, offset: Int, length: Int) throws -> Data {
+        guard offset >= 0, length >= 0, length <= readMaxBytes else { throw invalid("Invalid range") }
+        let handle = try FileHandle(forReadingFrom: try downloadedFile(path))
+        defer { try? handle.close() }
+        try handle.seek(toOffset: UInt64(offset))
+        let data = try handle.read(upToCount: length) ?? Data()
+        guard data.count == length else { throw invalid("Range past the end of the file") }
+        return data
     }
 
     private static func fetch(_ value: String, limit: Int, request: TimeInterval, resource: TimeInterval,

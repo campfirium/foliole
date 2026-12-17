@@ -1,5 +1,3 @@
-import { Capacitor } from '@capacitor/core';
-
 import { completeFolderAttachmentCopy } from '../../../../../lib/core/database/companionFolderAttachmentWork';
 import { recordFramedSyncResourceAvailability } from '../../../../../lib/core/database/framedSyncResourceAvailability';
 import type { NodeResourceReference } from '../../../../../lib/core/database/nodeResourceReferences';
@@ -12,13 +10,14 @@ import { readWebLinkArticle, type WebLinkPageRead } from '../../../../../lib/cor
 import { canonicalWebLinkSource, findWebLinkLibraryTopic } from '../../../../../lib/core/import/webLinkLibraryMatch';
 import { decodeWebPageBytes, extractWebPageArticle } from '../../../../../lib/core/import/webPageArticle';
 import type { NativeWebLinkFallback } from '../../../../../lib/platform/nativeImportContract';
-import { REMOTE_IMAGE_MAX_REDIRECTS, type RemoteFileDownload } from '../../../../../lib/platform/remoteImageResourceContract';
+import { REMOTE_FILE_READ_MAX_BYTES, REMOTE_IMAGE_MAX_REDIRECTS, type RemoteFileDownload } from '../../../../../lib/platform/remoteImageResourceContract';
 import { isAllowedRemoteImageHostname } from '../../../../../lib/platform/remoteImageUrlGuard';
 import { INBOX_NODE_ID } from '../../../../features/nodes/model/specialNodes';
 import { invalidateAttachmentResourceResolution } from '../../attachmentResources';
 import { requireAvailableCompanionRuntime } from '../../companionRuntimeCapabilities';
 import { FolioleCompanionSync } from '../../companionWorkspaceRuntimeRepository';
 import type { SelectedImportFile } from '../../runtime/selectedFileImportContracts';
+import { decodeCompanionFileBytes } from '../sync/framed/companionFileBytes';
 
 import { runCompanionHistoryMutation } from './companionFlowHistory';
 import { importCompanionImageResource } from './companionImageImporter';
@@ -40,7 +39,7 @@ export interface CompanionWebLinkDeps {
   readPage?: typeof FolioleCompanionSync.readRemoteWebPage;
   download?: typeof FolioleCompanionSync.downloadRemoteFile;
   remove?: typeof FolioleCompanionSync.removeDownloadedFile;
-  readFile?: (path: string) => Promise<Blob>;
+  readRange?: typeof FolioleCompanionSync.readDownloadedFile;
   findExisting?: (url: string) => Promise<{ deleted: boolean; nodeId: string } | null>;
   restore?: (nodeId: string) => Promise<unknown>;
   importImage?: (url: string) => Promise<{ originalName: string; storageKey: string }>;
@@ -205,19 +204,28 @@ export type CompanionPaperDownload =
   | { kind: 'file'; file: SelectedImportFile; dispose(): Promise<void> }
   | { kind: 'fallback'; reason: 'not_web_page' | 'too_large' | 'unreachable' };
 
-function readDownloadedFile(path: string) {
-  return fetch(Capacitor.convertFileSrc(path)).then((response) => {
-    if (!response.ok) throw new Error('downloaded_file_unreadable');
-    return response.blob();
-  });
+/** Reads a range of the downloaded file through the host, never more than one bridge-sized piece at a time. */
+function downloadedFileRange(path: string, read: typeof FolioleCompanionSync.readDownloadedFile) {
+  return async (start: number, end: number) => {
+    const bytes = new Uint8Array(end - start);
+    for (let offset = start; offset < end;) {
+      const length = Math.min(end - offset, REMOTE_FILE_READ_MAX_BYTES);
+      const { base64 } = await read({ path, offset, length });
+      const piece = decodeCompanionFileBytes(base64);
+      if (piece.length !== length) throw new Error('downloaded_file_unreadable');
+      bytes.set(piece, offset - start);
+      offset += length;
+    }
+    return bytes;
+  };
 }
 
 /**
  * Downloads an arXiv paper's PDF, up to 50 MB, to a local file the host keeps until dispose, and offers it to the file
- * import named after the paper's title. The bytes reach the page through the file's local address, never the bridge.
+ * import named after the paper's title. The page reads the file a range at a time, never holding it whole.
  */
 export async function downloadCompanionArxivPdf(paper: ArxivPaper, url: string,
-  deps: Pick<CompanionWebLinkDeps, 'download' | 'readFile' | 'readPage' | 'remove'> = {}): Promise<CompanionPaperDownload> {
+  deps: Pick<CompanionWebLinkDeps, 'download' | 'readPage' | 'readRange' | 'remove'> = {}): Promise<CompanionPaperDownload> {
   const abstract = await readPage(deps.readPage ?? ((args) => FolioleCompanionSync.readRemoteWebPage(args)), arxivAbsUrl(paper));
   const title = abstract.kind === 'ok' ? readArxivCitationTitle(new TextDecoder().decode(abstract.bytes.subarray(0, 64 * 1024))) : null;
   const download = deps.download ?? ((args) => FolioleCompanionSync.downloadRemoteFile(args));
@@ -240,15 +248,17 @@ export async function downloadCompanionArxivPdf(paper: ArxivPaper, url: string,
   if (!path) return { kind: 'fallback', reason: 'unreachable' };
   const dispose = () => remove({ path }).catch(() => undefined);
   try {
-    const blob = await (deps.readFile ?? readDownloadedFile)(path);
-    const head = new TextDecoder('latin1').decode(new Uint8Array(await blob.slice(0, 1024).arrayBuffer()));
+    const size = response?.byteLength ?? 0;
+    const readRange = downloadedFileRange(path, deps.readRange ?? ((args) => FolioleCompanionSync.readDownloadedFile(args)));
+    const head = new TextDecoder('latin1').decode(await readRange(0, Math.min(size, 1024)));
     if (!head.includes('%PDF-')) {
       await dispose();
       return { kind: 'fallback', reason: 'not_web_page' };
     }
+    const range = (start: number, end: number) => ({ arrayBuffer: async () => (await readRange(start, end)).slice().buffer });
     const file: SelectedImportFile = {
-      name: `${title ?? paper.id}.pdf`, size: blob.size, arrayBuffer: () => blob.arrayBuffer(),
-      slice: (start, end) => blob.slice(start, end), sourceLocator: canonicalWebLinkSource(url)
+      name: `${title ?? paper.id}.pdf`, size, arrayBuffer: () => range(0, size).arrayBuffer(),
+      slice: (start, end) => range(Math.min(start, size), Math.min(end, size)), sourceLocator: canonicalWebLinkSource(url)
     };
     return { kind: 'file', file, dispose };
   } catch {
