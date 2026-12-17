@@ -11,7 +11,7 @@ private final class ImageRedirectDelegate: NSObject, URLSessionTaskDelegate {
 extension FolioleCompanionSyncPlugin {
     @objc func readRemoteImageResponse(_ call: CAPPluginCall) {
         Task {
-            do { call.resolve(try await FolioleRemoteImageFiles.read(call.getString("url") ?? "")) }
+            do { call.resolve(try await FolioleRemoteImageFiles.read(call.getString("url") ?? "", referer: call.getString("referer"))) }
             catch { call.reject("Image download failed: \(error.localizedDescription)") }
         }
     }
@@ -59,8 +59,8 @@ enum FolioleRemoteImageFiles {
 
     private static let pageMaxBytes = 20 * 1024 * 1024
 
-    static func read(_ value: String) async throws -> JSObject {
-        guard let result = try await fetch(value, limit: maxBytes, request: 30, resource: 60) else {
+    static func read(_ value: String, referer: String? = nil) async throws -> JSObject {
+        guard let result = try await fetch(value, limit: maxBytes, request: 30, resource: 60, referer: referer) else {
             throw invalid("Image too large")
         }
         return result
@@ -155,7 +155,7 @@ enum FolioleRemoteImageFiles {
     }
 
     private static func fetch(_ value: String, limit: Int, request: TimeInterval, resource: TimeInterval,
-                              contentType: Bool = false) async throws -> JSObject? {
+                              contentType: Bool = false, referer: String? = nil) async throws -> JSObject? {
         guard let url = URL(string: value), ["http", "https"].contains(url.scheme ?? ""),
               url.user == nil, url.password == nil else { throw invalid("Invalid URL") }
         let configuration = URLSessionConfiguration.ephemeral
@@ -163,7 +163,14 @@ enum FolioleRemoteImageFiles {
         configuration.timeoutIntervalForResource = resource
         let session = URLSession(configuration: configuration, delegate: ImageRedirectDelegate(), delegateQueue: nil)
         defer { session.invalidateAndCancel() }
-        let (stream, response) = try await session.bytes(from: url)
+        var urlRequest = URLRequest(url: url)
+        // The page address the web app says the image came from, so a hotlink-protected image host answers.
+        if let referer, !referer.isEmpty {
+            guard let page = URL(string: referer), ["http", "https"].contains(page.scheme ?? ""),
+                  page.user == nil, page.password == nil else { throw invalid("Invalid referer") }
+            urlRequest.setValue(referer, forHTTPHeaderField: "Referer")
+        }
+        let (stream, response) = try await session.bytes(for: urlRequest)
         guard let http = response as? HTTPURLResponse else { throw invalid("Invalid response") }
         var result: JSObject = ["status": http.statusCode]
         if let location = http.value(forHTTPHeaderField: "Location") { result["location"] = location }

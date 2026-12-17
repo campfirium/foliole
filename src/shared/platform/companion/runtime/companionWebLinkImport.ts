@@ -42,7 +42,7 @@ export interface CompanionWebLinkDeps {
   readRange?: typeof FolioleCompanionSync.readDownloadedFile;
   findExisting?: (url: string) => Promise<{ deleted: boolean; nodeId: string } | null>;
   restore?: (nodeId: string) => Promise<unknown>;
-  importImage?: (url: string) => Promise<{ originalName: string; storageKey: string }>;
+  importImage?: (url: string, pageUrl: string) => Promise<{ originalName: string; storageKey: string }>;
   persist?: (prepared: ReturnType<typeof createPreparedDesktopTextImport>, extras: PersistExtras) => Promise<string>;
 }
 
@@ -95,7 +95,8 @@ async function readPage(read: NonNullable<CompanionWebLinkDeps['readPage']>, sta
 }
 
 type FallbackOutcome = Extract<CompanionWebLinkOutcome, { kind: 'fallback' }>;
-type ArticleRead = WebLinkPageRead<Extract<ReturnType<typeof extractWebPageArticle>, { kind: 'article' }>, FallbackOutcome>;
+/** The article with the address its page finally answered from, after redirects. */
+type ArticleRead = WebLinkPageRead<Extract<ReturnType<typeof extractWebPageArticle>, { kind: 'article' }> & { finalUrl: string }, FallbackOutcome>;
 
 async function readArticle(read: NonNullable<CompanionWebLinkDeps['readPage']>, pageUrl: string, paperOnly: boolean):
   Promise<ArticleRead> {
@@ -111,11 +112,11 @@ async function readArticle(read: NonNullable<CompanionWebLinkDeps['readPage']>, 
   const article = extractWebPageArticle(document, response.finalUrl, { paperOnly });
   if (article.kind === 'blocked') return { kind: 'failed', outcome: { kind: 'fallback', reason: 'blocked' } };
   if (article.kind === 'no-article') return { kind: 'missing', outcome: { kind: 'fallback', reason: 'no_article' } };
-  return { kind: 'article', article };
+  return { kind: 'article', article: { ...article, finalUrl: response.finalUrl } };
 }
 
 /** Stores the article's remote images as attachments; any that fail stay remote for the reader to fetch later. */
-async function localizeImages(markdown: string, importImage: NonNullable<CompanionWebLinkDeps['importImage']>) {
+async function localizeImages(markdown: string, pageUrl: string, importImage: NonNullable<CompanionWebLinkDeps['importImage']>) {
   const urls = new Set<string>();
   rewriteImportedImageReferences(markdown, (reference) => {
     if (/^https?:\/\//i.test(reference.destination)) urls.add(reference.destination);
@@ -125,7 +126,7 @@ async function localizeImages(markdown: string, importImage: NonNullable<Compani
   const deadline = Date.now() + IMAGE_BUDGET_MS;
   for (const url of urls) {
     if (Date.now() > deadline) break;
-    try { stored.set(url, await importImage(url)); }
+    try { stored.set(url, await importImage(url, pageUrl)); }
     catch { /* stays remote */ }
   }
   const { content } = rewriteImportedImageReferences(markdown, (reference) => {
@@ -187,7 +188,7 @@ export async function importCompanionWebLink(url: string, parentNodeId = INBOX_N
 
   const html = article.titleInHtml ? article.html : `<h1>${escapeHtml(article.title)}</h1>\n${article.html}`;
   const payload = toTextFileImportPayload(html, 'html', await resolvePresentationMathConverter(html));
-  const images = await localizeImages(payload.content, deps.importImage ?? importCompanionImageResource);
+  const images = await localizeImages(payload.content, article.finalUrl, deps.importImage ?? importCompanionImageResource);
   const prepared = createPreparedDesktopTextImport({
     ...payload, content: images.content, fileName: article.title, filePath: url, kind: 'html',
     hideTitleHeadingOverride: false, importedAt: new Date().toISOString(),

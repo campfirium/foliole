@@ -2,6 +2,7 @@ import { completeFolderAttachmentCopy, prepareFolderAttachmentCopy } from '../..
 import { attachmentSourceVerification } from '../../../../../lib/core/sync/attachmentSourceVerification.js';
 import { classifyAttachmentBytes } from '../../../../../lib/platform/attachmentByteClassification';
 import { buildCanonicalAttachmentStorageKey } from '../../../../../lib/platform/attachmentResource';
+import { remoteImageReferer } from '../../../../../lib/platform/remoteImageReferer';
 import { REMOTE_IMAGE_MAX_BYTES, REMOTE_IMAGE_MAX_REDIRECTS } from '../../../../../lib/platform/remoteImageResourceContract';
 import { isAllowedRemoteImageHostname } from '../../../../../lib/platform/remoteImageUrlGuard';
 import { canonicalImageBytes } from '../../../../../lib/platform/svgSanitizer';
@@ -17,11 +18,21 @@ function safeUrl(value: string) {
   return url.toString();
 }
 
-async function downloadImage(sourceUrl: string) {
+const REDIRECT_STATUSES = [301, 302, 303, 307, 308];
+
+/** An image asked for plainly first; a host that refuses it is asked again with the article page as Referer. */
+async function readImageResponse(url: string, pageUrl: string | undefined) {
+  const response = await FolioleCompanionSync.readRemoteImageResponse({ url });
+  if (response.status >= 200 && response.status < 300 || REDIRECT_STATUSES.includes(response.status)) return response;
+  const referer = remoteImageReferer(pageUrl, url);
+  return referer ? FolioleCompanionSync.readRemoteImageResponse({ referer, url }) : response;
+}
+
+async function downloadImage(sourceUrl: string, pageUrl: string | undefined) {
   let url = safeUrl(sourceUrl);
   for (let redirect = 0; redirect <= REMOTE_IMAGE_MAX_REDIRECTS; redirect += 1) {
-    const response = await FolioleCompanionSync.readRemoteImageResponse({ url });
-    if ([301, 302, 303, 307, 308].includes(response.status) && response.location) {
+    const response = await readImageResponse(url, pageUrl);
+    if (REDIRECT_STATUSES.includes(response.status) && response.location) {
       url = safeUrl(new URL(response.location, url).toString());
       continue;
     }
@@ -56,9 +67,10 @@ async function storeCompanionImageBytes(received: Uint8Array<ArrayBuffer>, recei
   return { contentHash, mimeType, sizeBytes: bytes.length, storageKey, storedFile: stored.storedFile };
 }
 
-export async function importCompanionImageResource(sourceUrl: string) {
+/** `pageUrl` is the article the image belongs to; its origin is the Referer for hosts that refuse hotlinking. */
+export async function importCompanionImageResource(sourceUrl: string, pageUrl?: string) {
   requireAvailableCompanionRuntime('remote-image-import');
-  const { bytes, bytesBase64 } = await downloadImage(sourceUrl);
+  const { bytes, bytesBase64 } = await downloadImage(sourceUrl, pageUrl);
   const stored = await storeCompanionImageBytes(bytes, bytesBase64);
   const originalName = decodeURIComponent(new URL(sourceUrl).pathname.split('/').at(-1) ?? '') || stored.storageKey;
   return { ...stored, originalName };

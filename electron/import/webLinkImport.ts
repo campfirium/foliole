@@ -19,6 +19,7 @@ import { buildPreparedImportRecord } from '../ipc/importPreparedRecord.js';
 import { importTargetParentNodeProps, resolveImportHighlightPolicy, resolveImportNodeTitleStrategy } from '../ipc/importSourcePipeline.js';
 import { toNativeTextImportResult } from '../ipc/importTextFile.js';
 
+import { normalizeRemoteImageSourceOrigin } from '../attachments/remoteImageLearnedSources.js';
 import { ImageLocalizationContext, linkLocalizedImagesToNode } from './imageLocalizationContext.js';
 import { withTextImportNodeMutationPatch } from './importNodeMutationPatch.js';
 import { openWebLinkLibraryTopic, type WebLinkExistingTopic } from './webLinkLibrary.js';
@@ -36,7 +37,7 @@ export interface WebLinkImportDeps {
   extract?: (input: WebPageExtractInput) => Promise<WebPageArticleResult>;
   fetch?: FeedFetch;
   findExisting?: (url: string) => Promise<WebLinkExistingTopic | null>;
-  localizeImages?: (markdown: string) => Promise<{
+  localizeImages?: (markdown: string, sourceOrigin: string | null) => Promise<{
     imageSources: Record<string, string>;
     resourceReferences: Parameters<typeof linkLocalizedImagesToNode>[1];
     text: string;
@@ -126,7 +127,8 @@ async function importArxivPdf(paper: ArxivPaper, url: string, args: NativeTextIm
   }
 }
 
-type ArticleRead = WebLinkPageRead<Extract<WebPageArticleResult, { kind: 'article' }>, WebLinkImportOutcome>;
+/** The article with the address its page finally answered from, after redirects. */
+type ArticleRead = WebLinkPageRead<Extract<WebPageArticleResult, { kind: 'article' }> & { finalUrl: string }, WebLinkImportOutcome>;
 
 async function readArticle(fetch: FeedFetch, extract: NonNullable<WebLinkImportDeps['extract']>, pageUrl: string,
   paperOnly: boolean): Promise<ArticleRead> {
@@ -142,7 +144,7 @@ async function readArticle(fetch: FeedFetch, extract: NonNullable<WebLinkImportD
   const article = await extract({ bytes: response.bytes, contentType: response.contentType, paperOnly, url: response.finalUrl });
   if (article.kind === 'blocked') return { kind: 'failed', outcome: fallback('blocked') };
   if (article.kind === 'no-article') return { kind: 'missing', outcome: fallback('no_article') };
-  return { kind: 'article', article };
+  return { kind: 'article', article: { ...article, finalUrl: response.finalUrl } };
 }
 
 /** Answers with the Topic already holding the page; nothing is imported, so no import is recorded. */
@@ -186,8 +188,8 @@ export async function runWebLinkImport(url: string, args: NativeTextImportArgs |
   const html = article.titleInHtml ? article.html : `<h1>${escapeHtml(article.title)}</h1>\n${article.html}`;
   const payload = toTextFileImportPayload(html, 'html', await resolvePresentationMathConverter(html));
   const localize = deps.localizeImages
-    ?? ((markdown: string) => new ImageLocalizationContext({ deadlineAt: Date.now() + IMAGE_LOCALIZATION_BUDGET_MS }).localizeMarkdown(markdown));
-  const localized = await localize(payload.content);
+    ?? ((markdown: string, sourceOrigin: string | null) => new ImageLocalizationContext({ deadlineAt: Date.now() + IMAGE_LOCALIZATION_BUDGET_MS, sourceOrigin }).localizeMarkdown(markdown));
+  const localized = await localize(payload.content, normalizeRemoteImageSourceOrigin(article.finalUrl));
   const prepared = buildPreparedImportRecord(
     { filePath: url, kind: 'html', sourceName: article.title },
     { content: localized.text, degradedReason: payload.degradedReason, ...importOptions(args, url) }

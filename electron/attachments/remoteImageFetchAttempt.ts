@@ -1,3 +1,5 @@
+import { remoteImageReferer } from '../../lib/platform/remoteImageReferer.js';
+
 import {
   REMOTE_IMAGE_MAX_REDIRECTS,
   RemoteImagePolicyError,
@@ -26,10 +28,12 @@ export interface RemoteImageFetchResponse {
   signal: AbortSignal;
 }
 
-function createAttemptHeaders(attempt: RemoteImageAttempt): Record<string, string> {
+function createAttemptHeaders(sourceUrl: string, attempt: RemoteImageAttempt): Record<string, string> {
   const headers: Record<string, string> = { Accept: 'image/*,*/*;q=0.8' };
-  if (attempt.strategy === 'source-origin' && attempt.sourceOrigin) {
-    headers.Referer = attempt.sourceOrigin;
+  // An https page's address never goes to a plain http image host.
+  const referer = attempt.strategy === 'source-origin' ? remoteImageReferer(attempt.sourceOrigin, sourceUrl) : null;
+  if (referer) {
+    headers.Referer = referer;
     headers['Sec-Fetch-Dest'] = 'image';
     headers['Sec-Fetch-Site'] = 'cross-site';
   }
@@ -47,7 +51,7 @@ async function fetchRemoteImageOnce(
   try {
     const response = await transport(sourceUrl, {
       credentials: 'omit',
-      headers: createAttemptHeaders(attempt),
+      headers: createAttemptHeaders(sourceUrl, attempt),
       redirect: 'manual',
       signal: controller.signal
     });

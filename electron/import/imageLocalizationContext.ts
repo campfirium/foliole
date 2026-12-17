@@ -42,6 +42,8 @@ interface ImageLocalizationContextOptions {
   bypassFailureCache?: boolean;
   deadlineAt?: number;
   fetchAttempts?: number;
+  /** The article page's origin; an image host that refuses a plain request is asked again with it as Referer. */
+  sourceOrigin?: string | null;
 }
 
 function isRemoteImageUrl(value: string) {
@@ -175,12 +177,13 @@ export class ImageLocalizationContext {
   private async fetchRemoteImage(sourceUrl: string) {
     if (this.deadlineExpired()) return imageLocalizationBudgetError(sourceUrl);
     const attempts = Math.max(1, Math.floor(this.options.fetchAttempts ?? 1));
+    const sourceOrigin = this.options.sourceOrigin ?? null;
     let result = await fetchRemoteImageResource(sourceUrl, {
-      bypassFailureCache: Boolean(this.options.bypassFailureCache)
+      bypassFailureCache: Boolean(this.options.bypassFailureCache), sourceOrigin
     });
     for (let attempt = 1; attempt < attempts && result.status === 'error'; attempt += 1) {
       if (this.deadlineExpired()) break;
-      result = await fetchRemoteImageResource(sourceUrl, { bypassFailureCache: true });
+      result = await fetchRemoteImageResource(sourceUrl, { bypassFailureCache: true, sourceOrigin });
     }
     return result;
   }

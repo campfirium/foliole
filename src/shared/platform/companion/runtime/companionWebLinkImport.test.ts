@@ -36,7 +36,8 @@ it('follows redirects, keeps the post with its image stored and records one sour
     .resolves.toEqual({ kind: 'imported', nodeId: 'node-page' });
 
   expect(readPage.mock.calls.map(([args]) => args.url)).toEqual(['https://blog.example/p/1?utm_source=x', 'https://blog.example/posts/1']);
-  expect(importImage).toHaveBeenCalledWith('https://blog.example/img/figure.png');
+  // The Referer's page is where the redirects ended, not the link that was shared.
+  expect(importImage).toHaveBeenCalledWith('https://blog.example/img/figure.png', 'https://blog.example/posts/1');
   const [prepared, extras] = persist.mock.calls[0]!;
   expect(prepared.sourceLocator).toBe('https://blog.example/p/1');
   expect(prepared.sourceKind).toBe('html');
@@ -128,7 +129,7 @@ it('imports the ar5iv conversion of a paper arXiv has no web version for', async
   const [prepared] = persist.mock.calls[0]!;
   expect(prepared.sourceLocator).toBe('https://arxiv.org/abs/1101.0001');
   expect(prepared.content.match(/^# Survey$/gm)).toHaveLength(1);
-  expect(importImage).toHaveBeenCalledWith('https://ar5iv.labs.arxiv.org/html/1101.0001/assets/x1.png');
+  expect(importImage).toHaveBeenCalledWith('https://ar5iv.labs.arxiv.org/html/1101.0001/assets/x1.png', expect.any(String));
 });
 
 const abstractPage = encode('<html><head><meta name="citation_title" content="Steam &amp; Power Cycles"></head></html>');

@@ -23,14 +23,14 @@ final class FolioleRemoteImageFiles {
     private static final int PAGE_MAX_BYTES = 20 * 1024 * 1024;
 
     static JSObject read(PluginCall call) throws Exception {
-        JSObject result = fetch(required(call, "url"), MAX_BYTES, 15000, 30000, false);
+        JSObject result = fetch(required(call, "url"), MAX_BYTES, 15000, 30000, false, referer(call));
         if (result == null) throw new IllegalArgumentException("Image too large");
         return result;
     }
 
     /** One public page, without following redirects; a body over 5 MB answers tooLarge instead of its bytes. */
     static JSObject readPage(PluginCall call) throws Exception {
-        JSObject result = fetch(required(call, "url"), PAGE_MAX_BYTES, 15000, 15000, true);
+        JSObject result = fetch(required(call, "url"), PAGE_MAX_BYTES, 15000, 15000, true, null);
         return result != null ? result : new JSObject().put("status", 200).put("tooLarge", true);
     }
 
@@ -116,7 +116,25 @@ final class FolioleRemoteImageFiles {
         return new JSObject().put("base64", Base64.encodeToString(bytes, Base64.NO_WRAP));
     }
 
-    private static JSObject fetch(String value, int limit, int connectTimeout, int readTimeout, boolean contentType)
+    /**
+     * The page address the web app says an image came from, sent as Referer so a hotlink-protected image host answers.
+     * The app decides when to send it; only a plain http(s) address without credentials is passed on.
+     */
+    private static String referer(PluginCall call) {
+        String value = call.getString("referer");
+        if (value == null || value.isEmpty()) return null;
+        try {
+            URL page = new URL(value);
+            if (!(page.getProtocol().equals("https") || page.getProtocol().equals("http")) || page.getUserInfo() != null) {
+                throw new IllegalArgumentException("Invalid referer");
+            }
+        } catch (java.net.MalformedURLException error) {
+            throw new IllegalArgumentException("Invalid referer");
+        }
+        return value;
+    }
+
+    private static JSObject fetch(String value, int limit, int connectTimeout, int readTimeout, boolean contentType, String referer)
         throws Exception {
         URL url = new URL(value);
         if (!(url.getProtocol().equals("https") || url.getProtocol().equals("http")) || url.getUserInfo() != null) {
@@ -126,6 +144,7 @@ final class FolioleRemoteImageFiles {
         connection.setInstanceFollowRedirects(false);
         connection.setConnectTimeout(connectTimeout);
         connection.setReadTimeout(readTimeout);
+        if (referer != null) connection.setRequestProperty("Referer", referer);
         try {
             int status = connection.getResponseCode();
             JSObject result = new JSObject().put("status", status);

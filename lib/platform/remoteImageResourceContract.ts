@@ -5,7 +5,7 @@ export interface RemoteImageResponse {
 }
 
 export interface RemoteImageResourcePlugin {
-  readRemoteImageResponse(args: { url: string }): Promise<RemoteImageResponse>;
+  readRemoteImageResponse(args: { referer?: string; url: string }): Promise<RemoteImageResponse>;
   writeImageAttachment(args: {
     bytesBase64: string;
     contentHash: string;

@@ -37,7 +37,7 @@ function respond(body: string, init: { contentType?: string; status?: number } =
   }));
 }
 
-const localizeImages = vi.fn(async (markdown: string) => ({
+const localizeImages = vi.fn(async (markdown: string, _sourceOrigin?: string | null) => ({
   imageSources: { 'att-1': 'https://blog.example/posts/images/figure.png' },
   resourceReferences: [{ storage_key: 'att-1' }] as never,
   text: markdown.replace('https://blog.example/posts/images/figure.png', 'asset://att-1')
@@ -63,6 +63,8 @@ it('imports the article of a public page with its images stored locally and its 
   expect(prepared.content).toContain('Incremental reading keeps many articles moving');
   // Relative addresses resolve against the page before the image is fetched.
   expect(localizeImages.mock.calls[0]![0]).toContain('https://blog.example/posts/images/figure.png');
+  // Images a hotlink-protected host refuses are asked again with the article page's origin as Referer.
+  expect(localizeImages.mock.calls[0]![1]).toBe('https://blog.example/');
   expect(prepared.content).toContain('asset://att-1');
   expect(prepared.content).toContain('https://blog.example/notes');
   expect(prepared.content).not.toContain('track()');

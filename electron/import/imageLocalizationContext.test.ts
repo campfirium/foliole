@@ -110,7 +110,19 @@ it('bypasses the failure cache and retries once for import-time localization', a
 
   expect(result.text).toContain(`asset://${'a'.repeat(64)}.png`);
   expect(mocks.fetchRemoteImageResource).toHaveBeenNthCalledWith(1,
-    'https://cdn.example.com/image.png', { bypassFailureCache: true });
+    'https://cdn.example.com/image.png', { bypassFailureCache: true, sourceOrigin: null });
   expect(mocks.fetchRemoteImageResource).toHaveBeenNthCalledWith(2,
-    'https://cdn.example.com/image.png', { bypassFailureCache: true });
+    'https://cdn.example.com/image.png', { bypassFailureCache: true, sourceOrigin: null });
+});
+
+it('hands the article page origin to every image fetch so a hotlink-protected host can be asked with a Referer', async () => {
+  mocks.fetchRemoteImageResource.mockResolvedValue({
+    error: { error_code: 'download_failed', message: 'x', source_path: 'source', status: 'error' }, status: 'error'
+  });
+  await new ImageLocalizationContext({ fetchAttempts: 2, sourceOrigin: 'https://sspai.com/' })
+    .localizeMarkdown('![](https://cdn.example.com/image.png)');
+  expect(mocks.fetchRemoteImageResource).toHaveBeenCalledTimes(2);
+  for (const call of mocks.fetchRemoteImageResource.mock.calls) {
+    expect(call[1]).toMatchObject({ sourceOrigin: 'https://sspai.com/' });
+  }
 });

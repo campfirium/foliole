@@ -50,6 +50,35 @@ it('does not write a failed or non-image response', async () => {
   expect(native.writeImageAttachment).not.toHaveBeenCalled();
 });
 
+it('asks again with the article page origin as Referer when an image host refuses a plain request', async () => {
+  native.readRemoteImageResponse.mockResolvedValueOnce({ status: 403 }).mockResolvedValueOnce({ status: 200, bytesBase64: png });
+  await importCompanionImageResource('https://cdn.example/a.png', 'https://news.example/post/1?x=1#top');
+  expect(native.readRemoteImageResponse.mock.calls).toEqual([
+    [{ url: 'https://cdn.example/a.png' }],
+    [{ referer: 'https://news.example/', url: 'https://cdn.example/a.png' }]
+  ]);
+});
+
+it('sends no Referer for an image a plain request already gets, or without an article page', async () => {
+  native.readRemoteImageResponse.mockResolvedValue({ status: 200, bytesBase64: png });
+  await importCompanionImageResource('https://cdn.example/a.png', 'https://news.example/post/1');
+  expect(native.readRemoteImageResponse).toHaveBeenCalledTimes(1);
+  native.readRemoteImageResponse.mockReset().mockResolvedValue({ status: 403 });
+  await expect(importCompanionImageResource('https://cdn.example/a.png')).rejects.toThrow('download_failed');
+  expect(native.readRemoteImageResponse).toHaveBeenCalledTimes(1);
+});
+
+it('keeps the Referer off a plain http image from an https page, and asks again on each redirect hop', async () => {
+  native.readRemoteImageResponse.mockResolvedValue({ status: 403 });
+  await expect(importCompanionImageResource('http://cdn.example/a.png', 'https://news.example/post')).rejects.toThrow('download_failed');
+  expect(native.readRemoteImageResponse).toHaveBeenCalledTimes(1);
+  native.readRemoteImageResponse.mockReset()
+    .mockResolvedValueOnce({ status: 302, location: 'https://cdn2.example/b.png' })
+    .mockResolvedValueOnce({ status: 403 }).mockResolvedValueOnce({ status: 200, bytesBase64: png });
+  await importCompanionImageResource('https://cdn.example/a.png', 'https://news.example/post');
+  expect(native.readRemoteImageResponse.mock.calls[2]![0]).toEqual({ referer: 'https://news.example/', url: 'https://cdn2.example/b.png' });
+});
+
 it('retains the native file reuse result', async () => {
   native.readRemoteImageResponse.mockResolvedValue({ status: 200, bytesBase64: png });
   native.writeImageAttachment.mockResolvedValue({ storedFile: 'reused' });

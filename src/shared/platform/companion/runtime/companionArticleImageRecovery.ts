@@ -4,11 +4,12 @@ import { localizeArticleImageSource, replaceArticleImageSource } from '../../../
 import { parseCanonicalAttachmentStorageKey } from '../../../../../lib/platform/attachmentResource';
 import { FolioleCompanionSync } from '../../companionWorkspaceRuntimeRepository';
 
-import { commitCompanionImageArticle, readCompanionImageArticle } from './companionArticleImageStore';
+import { commitCompanionImageArticle, readCompanionArticleSourcePage, readCompanionImageArticle } from './companionArticleImageStore';
 import { importCompanionImageResource } from './companionImageImporter';
 
 export async function recoverCompanionArticleImage(nodeId: string, storageKey: string, expectedContent: string) {
   let resource: NodeResourceReference | undefined;
+  const pageUrl = await readCompanionArticleSourcePage(nodeId);
   return recoverArticleImage({
     storageKey,
     replaceSource: replaceArticleImageSource,
@@ -28,7 +29,7 @@ export async function recoverCompanionArticleImage(nodeId: string, storageKey: s
         })).status === 'ready';
       },
       importImage: async (url) => {
-        const image = await importCompanionImageResource(url);
+        const image = await importCompanionImageResource(url, pageUrl);
         resource = { storage_key: image.storageKey, original_name: image.originalName, role: 'image' };
         return image.storageKey;
       },
@@ -40,7 +41,7 @@ export async function recoverCompanionArticleImage(nodeId: string, storageKey: s
 export async function importCompanionArticleImage(nodeId: string, sourceUrl: string) {
   const before = await readCompanionImageArticle(nodeId);
   if (!before) return null;
-  const image = await importCompanionImageResource(sourceUrl);
+  const image = await importCompanionImageResource(sourceUrl, await readCompanionArticleSourcePage(nodeId));
   const localizedContent = localizeArticleImageSource(before.content, sourceUrl, image.storageKey);
   const saved = localizedContent === before.content || await commitCompanionImageArticle(nodeId, before, {
     content: localizedContent,

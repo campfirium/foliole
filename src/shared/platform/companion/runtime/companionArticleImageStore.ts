@@ -10,6 +10,7 @@ import {
   loadCompanionWorkspaceNode,
   loadCompanionWorkspaceNodeFromDb
 } from './companionWorkspaceNodeStore';
+import { readIosCompanionDatabase } from './iosCompanionActiveDatabase';
 import { getIosCompanionDatabaseOwner } from './iosCompanionDatabaseBootstrap';
 import { iosCompanionHostName } from './iosCompanionMutationState';
 
@@ -32,4 +33,14 @@ export function commitCompanionImageArticle(nodeId: string, before: RecoverableI
     const result = await applyLocalNodeVersionsWithDbPort(db, [version], 'local_mutation');
     return result.appliedIds.includes(nodeId);
   }, { kind: 'business' }), { kind: 'full' });
+}
+
+/** The page address a Topic was imported from, the Referer's source when one of its images is fetched again. */
+export function readCompanionArticleSourcePage(nodeId: string) {
+  return readIosCompanionDatabase(async (db) => {
+    const rows = await db.query<{ source_locator: string }>(
+      `SELECT source_locator FROM import_sources WHERE latest_node_id = ? AND source_kind = 'html'
+       ORDER BY last_imported_at DESC LIMIT 1`, [nodeId]);
+    return rows[0]?.source_locator;
+  }).catch(() => undefined);
 }
