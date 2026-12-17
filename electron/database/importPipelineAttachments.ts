@@ -6,7 +6,7 @@ import { FRAMED_SYNC_RESOURCE_AVAILABILITY_SQL } from '../../lib/core/database/f
 import { upsertNodeResourceReference } from '../../lib/core/database/nodeResourceReferences.js';
 import { isUnmanagedImportImage } from '../../lib/core/import/importImagePolicy.js';
 import { hashFile } from '../attachments/canonicalAttachmentPreflightFiles.js';
-import { prepareCanonicalImageAttachment } from '../attachments/importImageAttachmentBytes.js';
+import { MAX_IMAGE_BYTES, prepareCanonicalImageAttachment } from '../attachments/importImageAttachmentBytes.js';
 import { resolveAttachmentAssetsDir, resolveAttachmentStoragePath } from '../attachments/resourceResolver.js';
 
 import { openDatabaseConnection } from './connection.js';
@@ -38,7 +38,8 @@ function importLocalImageAttachment(nodeId: string, sourcePath: string, label = 
   let createdFile = false;
   let storagePath = '';
   try {
-    const sourceBytes = fs.readFileSync(sourcePath);
+    // A file past the import size limit is read as empty, which is rejected as unsupported, never held whole.
+    const sourceBytes = fs.statSync(sourcePath).size > MAX_IMAGE_BYTES ? Buffer.alloc(0) : fs.readFileSync(sourcePath);
     const prepared = prepareCanonicalImageAttachment(sourceBytes);
     if (!prepared) return { message: `Unsupported local image: ${label}`, reason: 'unsupported' as const, status: 'error' as const };
     storagePath = resolveAttachmentStoragePath(prepared.hash, undefined, prepared.mimeType);
@@ -112,6 +113,37 @@ export function persistPdfSourceFile(sourcePath: string) {
   } finally {
     fs.closeSync(source);
     fs.rmSync(temporary, { force: true });
+  }
+}
+
+/** The same chunked copy for callers outside a synchronous transaction, so a large file never stalls the main process. */
+export async function persistPdfSourceFileAsync(sourcePath: string) {
+  const assetsDir = resolveAttachmentAssetsDir();
+  await fs.promises.mkdir(assetsDir, { recursive: true });
+  const temporary = path.join(assetsDir, `.import-${randomUUID()}.part`);
+  const hash = createHash('sha256');
+  const buffer = Buffer.allocUnsafe(PDF_COPY_CHUNK_BYTES);
+  const source = await fs.promises.open(sourcePath, 'r');
+  try {
+    const target = await fs.promises.open(temporary, 'wx');
+    try {
+      for (let read; (read = (await source.read(buffer, 0, buffer.length, null)).bytesRead) > 0;) {
+        const chunk = buffer.subarray(0, read);
+        hash.update(chunk);
+        await target.write(chunk);
+      }
+    } finally { await target.close(); }
+    const contentHash = hash.digest('hex');
+    const storagePath = resolveAttachmentStoragePath(contentHash, assetsDir, PDF_MIME_TYPE);
+    if (fs.existsSync(storagePath)) {
+      if (hashFile(storagePath) !== contentHash) throw new Error('canonical attachment path contains different bytes');
+    } else {
+      await fs.promises.rename(temporary, storagePath);
+    }
+    return contentHash;
+  } finally {
+    await source.close();
+    await fs.promises.rm(temporary, { force: true });
   }
 }
 

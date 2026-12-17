@@ -52,7 +52,7 @@ export async function applyAttachmentPdfCompression(input: {
 
   const savedPath = source.earlierOriginalPath
     ? null
-    : await saveOriginalCopy(input.originalFolder, source.name, await fs.readFile(resolved.filePath));
+    : await saveOriginalCopy(input.originalFolder, source.name, resolved.filePath);
   persistAttachmentFile(resolveAttachmentStoragePath(hash, undefined, 'application/pdf'), input.bytes);
   const moved = await runWithDatabaseConnectionOwner(() => {
     const owners = pdfOwners(input.storageKey);

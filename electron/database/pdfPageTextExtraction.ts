@@ -30,11 +30,8 @@ async function mapPdfPages<T>(loadingTask: PdfLoadingTask, read: (pdfPage: PdfPa
 
 const PDF_TEXT_RANGE_CHUNK_BYTES = 1024 * 1024;
 
-/**
- * Reads every page's text; pdf.js parses in the calling thread, so the main process runs this in a worker. The file
- * is read a range at a time, so only the parts the text needs are loaded, whatever its size.
- */
-export async function extractPdfPageTextFromFile(filePath: string): Promise<ExtractedPdfPage[]> {
+/** Opens the file for pdf.js a range at a time, so only the parts a read needs are loaded, whatever its size. */
+async function mapPdfPagesFromFile<T>(filePath: string, read: (pdfPage: PdfPageProxy, page: number) => Promise<T>) {
   const file = await fs.open(filePath, 'r');
   let readFailure: { error: unknown } | null = null;
   try {
@@ -52,7 +49,7 @@ export async function extractPdfPageTextFromFile(filePath: string): Promise<Extr
         void loadingTask.destroy().catch(() => undefined);
       });
     };
-    return await mapPdfPages(loadingTask, readPdfTextPage);
+    return await mapPdfPages(loadingTask, read);
   } catch (error) {
     const failure = readFailure as { error: unknown } | null;
     throw failure ? failure.error : error;
@@ -61,21 +58,33 @@ export async function extractPdfPageTextFromFile(filePath: string): Promise<Extr
   }
 }
 
-/** Reads positioned text items so Readwise highlights can be matched to PDF page geometry. */
+/** Reads every page's text; pdf.js parses in the calling thread, so the main process runs this in a worker. */
+export function extractPdfPageTextFromFile(filePath: string): Promise<ExtractedPdfPage[]> {
+  return mapPdfPagesFromFile(filePath, readPdfTextPage);
+}
+
+async function readMatchPage(pdfPage: PdfPageProxy, page: number): Promise<PdfPageForMatch> {
+  const viewport = pdfPage.getViewport({ scale: 1 });
+  const content = await pdfPage.getTextContent();
+  return {
+    geometrySupported: viewport.transform.every((value, index) =>
+      Math.abs(value - [1, 0, 0, -1, 0, viewport.height][index]!) < 0.001
+    ),
+    height: viewport.height,
+    items: content.items.filter((item) => 'str' in item).map((item) => ({
+      direction: item.dir, height: item.height, str: item.str, transform: item.transform, width: item.width
+    })),
+    page,
+    width: viewport.width
+  };
+}
+
+/** Reads positioned text items from a file a range at a time, so Readwise highlights can be matched to page geometry. */
+export function extractPdfMatchPagesFromFile(filePath: string): Promise<PdfPageForMatch[]> {
+  return mapPdfPagesFromFile(filePath, readMatchPage);
+}
+
+/** Reads positioned text items from bytes already in memory (a download that was just made). */
 export function extractPdfMatchPages(bytes: Uint8Array): Promise<PdfPageForMatch[]> {
-  return mapPdfPages(getDocument({ data: toPdfDocumentData(bytes), useWorkerFetch: false }), async (pdfPage, page) => {
-    const viewport = pdfPage.getViewport({ scale: 1 });
-    const content = await pdfPage.getTextContent();
-    return {
-      geometrySupported: viewport.transform.every((value, index) =>
-        Math.abs(value - [1, 0, 0, -1, 0, viewport.height][index]!) < 0.001
-      ),
-      height: viewport.height,
-      items: content.items.filter((item) => 'str' in item).map((item) => ({
-        direction: item.dir, height: item.height, str: item.str, transform: item.transform, width: item.width
-      })),
-      page,
-      width: viewport.width
-    };
-  });
+  return mapPdfPages(getDocument({ data: toPdfDocumentData(bytes), useWorkerFetch: false }), readMatchPage);
 }

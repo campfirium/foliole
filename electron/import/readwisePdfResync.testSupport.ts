@@ -37,6 +37,11 @@ vi.mock('../database/pdfPageTextWorkerClient.js', async (importOriginal) => {
       const pages = await actual.extractPdfMatchPagesOffMainThread(bytes);
       await pauseAfterParsing?.();
       return pages;
+    },
+    extractPdfMatchPagesFromFileOffMainThread: async (filePath: string) => {
+      const pages = await actual.extractPdfMatchPagesFromFileOffMainThread(filePath);
+      await pauseAfterParsing?.();
+      return pages;
     }
   };
 });

@@ -139,3 +139,20 @@ it('serves SVG with a sandboxing content security policy so it is inert when ope
   expect(response.headers.get('content-security-policy')).toMatch(/^sandbox;.*default-src 'none'/u);
   expect(response.headers.get('x-content-type-options')).toBe('nosniff');
 });
+
+it('streams a large file instead of holding the whole body, with or without a range', async () => {
+  const bytes = Buffer.concat([PNG_PREFIX, Buffer.alloc(3 * 1024 * 1024, 0x41)]);
+  const resource = await storeImage(bytes);
+  for (const range of [undefined, 'bytes=8-']) {
+    const response = await request(buildAttachmentAssetUrl(resource), range);
+    const expected = range ? bytes.length - 8 : bytes.length;
+    expect(response.headers.get('content-length')).toBe(String(expected));
+    expect(response.body).toBeInstanceOf(ReadableStream);
+    const reader = response.body!.getReader();
+    const first = await reader.read();
+    expect(first.value!.length).toBeLessThan(expected);
+    let total = first.value!.length;
+    for (let next = await reader.read(); !next.done; next = await reader.read()) total += next.value.length;
+    expect(total).toBe(expected);
+  }
+});

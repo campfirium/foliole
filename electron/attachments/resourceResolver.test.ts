@@ -105,7 +105,7 @@ it('allows queued event-loop work to run while validating a large displayed atta
     const resolved = await resolveAttachmentFile(resource.storageKey, tempRoot);
     expect(resolved.status).toBe('ready');
     expect(serviced).toBe(true);
-    if (resolved.status === 'ready') expect(resolved.bytes.equals(bytes)).toBe(true);
+    if (resolved.status === 'ready') expect(resolved.sizeBytes).toBe(bytes.length);
   } finally { await queued; }
 });
 
@@ -121,20 +121,23 @@ it('keeps an in-flight resource read bound to its starting library', async () =>
     const pending = resolveAttachmentFile(resource.storageKey);
     publishAttachmentLibraryPathSnapshot({ assetsDir: otherAssets, libraryScope: 'other' });
     const resolved = await pending;
-    expect(resolved).toMatchObject({ status: 'ready', bytes });
+    expect(resolved).toMatchObject({ status: 'ready', sizeBytes: bytes.length });
     expect(await resolveAttachmentFile(resource.storageKey)).toMatchObject({ status: 'missing_file' });
   } finally { clearAttachmentLibraryPathSnapshot(); }
 });
 
-it('validates the same file buffer that it returns for PDF export', async () => {
-  const bytes = Buffer.from('%PDF-1.7\nattachment bytes');
+it('verifies a large PDF by streaming the hash, never reading the file whole', async () => {
+  const bytes = Buffer.concat([Buffer.from('%PDF-1.7\n'), Buffer.alloc(9 * 1024 * 1024, 0x61)]);
   const hash = createHash('sha256').update(bytes).digest('hex');
   const key = buildCanonicalAttachmentStorageKey(hash, 'application/pdf')!;
-  await fs.writeFile(resolveAttachmentStorageKeyPath(tempRoot, key), bytes);
+  const filePath = resolveAttachmentStorageKeyPath(tempRoot, key);
+  await fs.writeFile(filePath, bytes);
   const digest = vi.spyOn(webcrypto.subtle, 'digest');
+  const handleRead = vi.spyOn(fs, 'readFile');
   const resolved = await resolveAttachmentFile(key, tempRoot);
-  expect(resolved.status).toBe('ready');
-  if (resolved.status !== 'ready') throw new Error('Expected a verified attachment');
-  expect(resolved.bytes.equals(bytes)).toBe(true);
-  expect(digest.mock.calls[0]?.[1] === resolved.bytes).toBe(true);
+  expect(resolved).toEqual({ status: 'ready', filePath, mimeType: 'application/pdf', sizeBytes: bytes.length });
+  expect(digest).not.toHaveBeenCalled();
+  expect(handleRead).not.toHaveBeenCalled();
+  await fs.writeFile(filePath, Buffer.concat([bytes.subarray(0, bytes.length - 1), Buffer.from('b')]));
+  expect(await resolveAttachmentFile(key, tempRoot)).toEqual({ status: 'missing_file', mimeType: 'application/pdf' });
 });

@@ -43,15 +43,17 @@ it('saves the linked PDF bytes with its original filename', async () => {
   }]);
   loadAttachmentResourceDescription.mockReturnValue({ mimeType: 'application/pdf', storageKey: 'pdf-hash.pdf' });
   loadNodeSourceDetails.mockReturnValue({ importSource: { source_name: 'Paper.pdf' } });
-  resolveAttachmentFile.mockReturnValue({ status: 'ready', filePath: '/library/Assets/pdf-hash.pdf', bytes });
+  const sourcePath = path.join(directory, 'stored.pdf');
+  resolveAttachmentFile.mockReturnValue({ status: 'ready', filePath: sourcePath, sizeBytes: bytes.length });
   showSaveDialog.mockResolvedValue({ canceled: false, filePath: destination });
 
   try {
+    await fs.writeFile(sourcePath, bytes);
     await fs.writeFile(destination, 'Previous PDF');
     await expect(exportNodePdf('topic-1', null)).resolves.toEqual({ status: 'saved', path: destination });
     expect(showSaveDialog).toHaveBeenCalledWith(expect.objectContaining({ defaultPath: 'Paper.pdf' }));
     expect(await fs.readFile(destination)).toEqual(bytes);
-    expect(await fs.readdir(directory)).toEqual(['Paper.pdf']);
+    expect((await fs.readdir(directory)).sort()).toEqual(['Paper.pdf', 'stored.pdf']);
     expect(listNodeAttachments).toHaveBeenCalledWith('topic-1');
   } finally {
     await fs.rm(directory, { recursive: true, force: true });
@@ -67,20 +69,23 @@ it('keeps the existing destination when writing the replacement PDF fails partwa
     attachmentId: 'pdf-hash', role: 'reference',
     attachment: { mimeType: 'application/pdf', originalName: 'Paper.pdf' }
   }]);
-  resolveAttachmentFile.mockResolvedValue({ status: 'ready', filePath: '/library/Assets/pdf-hash.pdf', bytes });
+  const sourcePath = path.join(directory, 'stored.pdf');
+  resolveAttachmentFile.mockResolvedValue({ status: 'ready', filePath: sourcePath, sizeBytes: bytes.length });
   showSaveDialog.mockResolvedValue({ canceled: false, filePath: destination });
 
   try {
+    await fs.writeFile(sourcePath, bytes);
     await fs.writeFile(destination, original);
-    const writeFile = fs.writeFile.bind(fs);
-    vi.spyOn(fs, 'writeFile').mockImplementationOnce(async (file, _data, options) => {
-      await writeFile(file, bytes.subarray(0, 5), options);
+    const copyFile = fs.copyFile.bind(fs);
+    vi.spyOn(fs, 'copyFile').mockImplementationOnce(async (from, to, mode) => {
+      await copyFile(from, to, mode);
+      await fs.writeFile(to, bytes.subarray(0, 5));
       throw Object.assign(new Error('disk full'), { code: 'ENOSPC' });
     });
 
     await expect(exportNodePdf('topic-1', null)).resolves.toEqual({ status: 'save_failed', path: null });
     expect(await fs.readFile(destination)).toEqual(original);
-    expect(await fs.readdir(directory)).toEqual(['Paper.pdf']);
+    expect((await fs.readdir(directory)).sort()).toEqual(['Paper.pdf', 'stored.pdf']);
   } finally {
     await fs.rm(directory, { recursive: true, force: true });
   }

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { constants as fsConstants } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
@@ -49,7 +50,7 @@ export function revealPdfOriginalCopy(filePath: string) {
 }
 
 /** Saves under the original name; a taken name gets " (2)", " (3)" and so on. */
-export async function saveOriginalCopy(folder: PdfCompressOriginalFolder, fileName: string, bytes: Buffer) {
+export async function saveOriginalCopy(folder: PdfCompressOriginalFolder, fileName: string, sourcePath: string) {
   const directory = originalsDirectory(folder);
   await fs.mkdir(directory, { recursive: true });
   const extension = path.extname(fileName);
@@ -57,7 +58,7 @@ export async function saveOriginalCopy(folder: PdfCompressOriginalFolder, fileNa
   for (let index = 1; index < 1000; index += 1) {
     const candidate = path.join(directory, index === 1 ? fileName : `${stem} (${index})${extension}`);
     try {
-      await fs.writeFile(candidate, bytes, { flag: 'wx' });
+      await fs.copyFile(sourcePath, candidate, fsConstants.COPYFILE_EXCL);
       return candidate;
     } catch (error) {
       if (!(error instanceof Error) || !('code' in error) || error.code !== 'EEXIST') throw error;
@@ -129,7 +130,7 @@ export async function applyNodePdfCompression(input: {
   // A compressed topic (now dropping its images) replaces a compressed copy: Downloads already holds the true original.
   const savedPath = source.earlierOriginalPath
     ? null
-    : await saveOriginalCopy(input.originalFolder, source.name, await fs.readFile(resolved.filePath));
+    : await saveOriginalCopy(input.originalFolder, source.name, resolved.filePath);
   persistAttachmentFile(resolveAttachmentStoragePath(hash, undefined, PDF_MIME_TYPE), input.bytes);
   const swapped = await runWithDatabaseConnectionOwner(
     () => swapPdfReference(input.nodeId, input.expectedStorageKey, storageKey, source.originalName)

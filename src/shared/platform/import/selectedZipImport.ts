@@ -3,7 +3,7 @@ import { bytesToHex } from '@noble/hashes/utils.js';
 
 import type { NodeResourceReference } from '../../../../lib/core/database/nodeResourceReferences';
 import type { PreparedImportRecord } from '../../../../lib/core/import/contract';
-import { readEpubArchiveIndex, type EpubArchiveReader, type EpubZipEntry } from '../../../../lib/core/import/epub/epubArchive';
+import { readEpubArchiveIndex, type EpubZipEntry } from '../../../../lib/core/import/epub/epubArchive';
 import { createPreparedDesktopTextImport } from '../../../../lib/core/import/fingerprint';
 import { localizeImportDataImages } from '../../../../lib/core/import/importDataImages';
 import { formatImportImageDegradation, isUnmanagedImportImage, type SkippedImportImage } from '../../../../lib/core/import/importImagePolicy';
@@ -16,6 +16,7 @@ import { classifyAttachmentBytes } from '../../../../lib/platform/attachmentByte
 import { buildCanonicalAttachmentStorageKey } from '../../../../lib/platform/attachmentResource';
 import { canonicalImageBytes } from '../../../../lib/platform/svgSanitizer';
 
+import { openSelectedFileReader } from './selectedFileReader';
 import type { SelectedImportFile } from './selectedImportFile';
 import { readImageName, type SelectedSkippedImages } from './selectedSkippedImages';
 import { inflateSelectedZipEntry } from './selectedZipEntry';
@@ -42,18 +43,8 @@ export interface SelectedZipImport {
 
 type ImageEntry = { storageKey: string } | { reason: SkippedImportImage['reason'] };
 
-/** Reads ranges of the chosen file; a file that cannot be sliced is read once. */
-async function openReader(file: SelectedImportFile): Promise<EpubArchiveReader> {
-  const { slice, size } = file;
-  if (slice && size !== undefined) {
-    return { size, read: async (offset, length) => new Uint8Array(await slice.call(file, offset, offset + length).arrayBuffer()) };
-  }
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  return { size: bytes.length, read: async (offset, length) => bytes.subarray(offset, offset + length) };
-}
-
 async function openPackage(file: SelectedImportFile, signal?: AbortSignal) {
-  const reader = await openReader(file);
+  const reader = await openSelectedFileReader(file);
   const entries = listZipImportEntries<EpubZipEntry>(await readEpubArchiveIndex(reader, decodeZipEntryName));
   const extract = async (name: string) => {
     signal?.throwIfAborted();

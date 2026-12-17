@@ -90,7 +90,7 @@ export async function recoverArticleImageAttachment(args: NativeImportRemoteImag
       if (!stat) return null;
       return { status: 'imported', attachment_id: identity.contentHash, attachment_record: 'reused',
         created_at: stat.birthtime.toISOString(), hash: identity.contentHash, mime_type: identity.mimeType,
-        original_name: path.basename(resource.filePath), size_bytes: resource.bytes.byteLength,
+        original_name: path.basename(resource.filePath), size_bytes: resource.sizeBytes,
         storage_key: result.storageKey, stored_file: 'reused' };
     });
   }

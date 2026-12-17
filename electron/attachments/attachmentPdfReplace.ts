@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
@@ -6,14 +5,23 @@ import { app, dialog, type BrowserWindow } from 'electron';
 
 import type { NativeReplaceNodePdfResult, PdfCompressOriginalFolder } from '../../lib/platform/nativePdfCompressContract.js';
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
-import { persistAttachmentFile } from '../database/importPipelineAttachments.js';
+import { persistPdfSourceFileAsync } from '../database/importPipelineAttachments.js';
 
 import { originalFileName, originalsDirectory, saveOriginalCopy } from './attachmentPdfCompress.js';
 import { currentPdfReference, deleteUnreferencedAttachment, swapPdfReference } from './attachmentPdfSwap.js';
 import { clearPdfCompressOriginalRecord, readPdfCompressOriginalRecord } from './pdfCompressOriginalStore.js';
-import { resolveAttachmentFileForSync, resolveAttachmentStoragePath } from './resourceResolver.js';
+import { resolveAttachmentFileForSync } from './resourceResolver.js';
 
-const PDF_MIME_TYPE = 'application/pdf';
+
+async function startsWithPdfHeader(filePath: string) {
+  const file = await fs.open(filePath, 'r').catch(() => null);
+  if (!file) return false;
+  try {
+    const header = Buffer.alloc(5);
+    const { bytesRead } = await file.read(header, 0, header.length, 0);
+    return bytesRead === header.length && header.equals(Buffer.from('%PDF-'));
+  } finally { await file.close(); }
+}
 
 async function pickerStartFolder(recordPath: string | null, folder: PdfCompressOriginalFolder) {
   const candidates = [recordPath ? path.dirname(recordPath) : null, originalsDirectory(folder)];
@@ -45,19 +53,18 @@ export async function replaceNodePdf(
   };
   const picked = window ? await dialog.showOpenDialog(window, options) : await dialog.showOpenDialog(options);
   if (picked.canceled || !picked.filePaths[0]) return { status: 'cancelled' };
-  const bytes = await fs.readFile(picked.filePaths[0]).catch(() => null);
-  if (!bytes || !bytes.subarray(0, 5).equals(Buffer.from('%PDF-'))) return { status: 'invalid' };
+  if (!(await startsWithPdfHeader(picked.filePaths[0]))) return { status: 'invalid' };
 
-  const hash = createHash('sha256').update(bytes).digest('hex');
+  // Copied a chunk at a time while it is hashed, so a PDF of any size never sits in memory.
+  const hash = await persistPdfSourceFileAsync(picked.filePaths[0]);
   const storageKey = `${hash}.pdf`;
   const fromKey = state.current.storage_key;
   if (storageKey !== fromKey) {
     const resolved = resolveAttachmentFileForSync(fromKey);
     if (!state.record && resolved.status === 'ready') {
       const name = await runWithDatabaseConnectionOwner(() => originalFileName(nodeId, state.current!.original_name));
-      await saveOriginalCopy(originalFolder, name, await fs.readFile(resolved.filePath));
+      await saveOriginalCopy(originalFolder, name, resolved.filePath);
     }
-    persistAttachmentFile(resolveAttachmentStoragePath(hash, undefined, PDF_MIME_TYPE), bytes);
     const swapped = await runWithDatabaseConnectionOwner(
       () => swapPdfReference(nodeId, fromKey, storageKey, path.basename(picked.filePaths[0]!), 'reindex')
     );

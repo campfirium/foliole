@@ -1,7 +1,6 @@
-import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
-import { prepareCanonicalImageAttachment } from '../attachments/importImageAttachmentBytes.js';
+import { prepareCanonicalImageAttachment, readImageSourceBytes } from '../attachments/importImageAttachmentBytes.js';
 
 const SUPPORTED_LOCAL_IMAGE_EXTENSIONS = new Set(['.avif', '.bmp', '.gif', '.jpeg', '.jpg', '.png', '.svg', '.webp']);
 const UNSUPPORTED_LOCAL_IMAGE_EXTENSIONS = new Set(['.heic', '.heif', '.tif', '.tiff']);
@@ -37,7 +36,7 @@ export function createUnsupportedLocalImageMessage() {
 
 export async function validateLocalImageInboxFile(filePath: string) {
   try {
-    const bytes = await fs.readFile(filePath);
+    const bytes = await readImageSourceBytes(filePath);
     return prepareCanonicalImageAttachment(bytes) ? null : 'The image file is invalid, unsupported, or too large.';
   } catch {
     return 'The source image could not be read.';

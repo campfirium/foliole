@@ -1,10 +1,8 @@
-import { promises as fs } from 'node:fs';
-
 import type {
   NativeImportLocalImageAttachmentResult
 } from '../../lib/platform/nativeStorageContract.js';
 
-import { importImageAttachmentBytes, resolveImageMimeType } from './importImageAttachmentBytes.js';
+import { importImageAttachmentBytes, readImageSourceBytes, resolveImageMimeType } from './importImageAttachmentBytes.js';
 
 function createErrorResult(
   errorCode: 'source_not_found' | 'source_read_failed',
@@ -21,7 +19,7 @@ function createErrorResult(
 
 async function readSourceBytes(sourcePath: string) {
   try {
-    return await fs.readFile(sourcePath);
+    return await readImageSourceBytes(sourcePath);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
       return null;

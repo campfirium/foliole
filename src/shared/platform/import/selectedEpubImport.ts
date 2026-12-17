@@ -2,6 +2,7 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 
 import { hashTextBody } from '../../../../lib/core/database/textBodyHash';
+import type { EpubArchiveReader } from '../../../../lib/core/import/epub/epubArchive';
 import { epubBookLinkRewriters } from '../../../../lib/core/import/epub/epubBookLinkRewrite';
 import { rewriteEpubEmbeddedImages } from '../../../../lib/core/import/epub/epubImageReferences';
 import { buildRawEpubBook } from '../../../../lib/core/import/epub/epubImportBook';
@@ -20,8 +21,8 @@ export type { ChooseEpubSplit, SelectedEpubSplitChoice } from '../runtime/select
 
 export class SelectedImportCancelled extends Error {}
 
-export async function prepareSelectedEpubImport(bytes: Uint8Array, name: string, signal?: AbortSignal, chooseSplit?: ChooseEpubSplit) {
-  const entries = await SelectedEpubArchive.open(bytes, signal);
+export async function prepareSelectedEpubImport(source: Uint8Array | EpubArchiveReader, name: string, signal?: AbortSignal, chooseSplit?: ChooseEpubSplit) {
+  const entries = await SelectedEpubArchive.open(source, signal);
   const book = await buildRawEpubBook(entries, name);
   await entries.readImages();
   const outlines = chooseSplit ? describeEpubSplitOutlines(book) : undefined;

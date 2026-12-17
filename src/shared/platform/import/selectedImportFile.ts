@@ -8,6 +8,7 @@ import { prepareTextFileImportPayload } from '../../../../lib/core/import/textFi
 import type { ChooseEpubSplit, SelectedImportFile } from '../runtime/selectedFileImportContracts';
 
 import type { prepareSelectedEpubImport } from './selectedEpubImport';
+import { openSelectedFileReader } from './selectedFileReader';
 import { prepareSelectedPdfImport, type SelectedPdfSource } from './selectedPdfImport';
 import { readImageName, type SelectedSkippedImages } from './selectedSkippedImages';
 
@@ -29,9 +30,14 @@ export async function prepareSelectedTextImport(file: SelectedImportFile, signal
   const kind = resolveImportFileKind(file.name.slice(file.name.lastIndexOf('.')));
   // A PDF is read a piece at a time; it is the one kind whose size is unbounded in practice.
   if (kind === 'pdf') return prepareSelectedPdfImport(file, signal);
+  // An EPUB is a ZIP package: its entries are read by range, so the archive is never held whole beside them.
+  if (kind === 'epub') {
+    const reader = await openSelectedFileReader(file);
+    signal?.throwIfAborted();
+    return (await import('./selectedEpubImport')).prepareSelectedEpubImport(reader, file.name, signal, chooseEpubSplit);
+  }
   const bytes = new Uint8Array(await file.arrayBuffer());
   signal?.throwIfAborted();
-  if (kind === 'epub') return (await import('./selectedEpubImport')).prepareSelectedEpubImport(bytes, file.name, signal, chooseEpubSplit);
   const payload = await prepareTextFileImportPayload(bytes, kind);
   const source = createPreparedDesktopTextImport({
     ...payload, fileName: file.name, filePath: file.name,

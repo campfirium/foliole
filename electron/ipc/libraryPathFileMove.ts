@@ -1,6 +1,8 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
+import { sameFileBytes } from '../database/sameFileBytes.js';
+
 const MOVE_RETRY_CODES = new Set(['EACCES', 'EBUSY', 'EPERM']);
 const MOVE_RETRY_DELAYS_MS = [50, 100, 200, 400];
 const VOLATILE_SQLITE_SUFFIXES = ['-wal', '-shm'];
@@ -92,8 +94,7 @@ async function moveFile(sourcePath: string, targetPath: string, onBusyRetry?: ()
   }
 
   if (await pathExists(targetPath)) {
-    const [sourceBytes, targetBytes] = await Promise.all([fs.readFile(sourcePath), fs.readFile(targetPath)]);
-    if (!sourceBytes.equals(targetBytes)) {
+    if (!(await sameFileBytes(sourcePath, targetPath))) {
       throw new Error(`library path move conflict: ${targetPath}`);
     }
     await unlinkWithBusyRetry(sourcePath, onBusyRetry);

@@ -42,3 +42,8 @@ export function extractPdfPageTextOffMainThread(filePath: string): Promise<Extra
 export function extractPdfMatchPagesOffMainThread(bytes: Uint8Array): Promise<PdfPageForMatch[]> {
   return runOffMainThread({ bytes, operation: 'match_pages' });
 }
+
+/** Reads positioned PDF text from a stored file a range at a time, in the same worker. */
+export function extractPdfMatchPagesFromFileOffMainThread(filePath: string): Promise<PdfPageForMatch[]> {
+  return runOffMainThread({ filePath, operation: 'match_pages_file' });
+}

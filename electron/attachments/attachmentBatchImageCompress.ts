@@ -76,7 +76,7 @@ export async function applyAttachmentImageCompression(input: {
   const storageKey = kind.startsWith('image/') ? buildCanonicalAttachmentStorageKey(hash, kind) : null;
   if (!storageKey || storageKey === input.storageKey || input.bytes.byteLength >= resolved.sizeBytes) return { status: 'invalid' };
 
-  const savedPath = await saveOriginalCopy(input.originalFolder, source.name, await fs.readFile(resolved.filePath));
+  const savedPath = await saveOriginalCopy(input.originalFolder, source.name, resolved.filePath);
   persistAttachmentFile(resolveAttachmentStoragePath(hash, undefined, kind), input.bytes);
   const changedIds = await runWithDatabaseConnectionOwner(() => {
     const { driver } = openDatabaseConnection();

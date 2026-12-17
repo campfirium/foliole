@@ -1,3 +1,4 @@
+import { constants as fsConstants } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
@@ -18,11 +19,11 @@ function suggestedPdfName(originalName: string | null) {
   return safeName.toLowerCase().endsWith('.pdf') ? safeName : `${safeName}.pdf`;
 }
 
-async function savePdfFile(destination: string, bytes: Buffer) {
+async function savePdfFile(destination: string, sourcePath: string) {
   const directory = await fs.mkdtemp(path.join(path.dirname(destination), '.foliole-pdf-export-'));
   const temporaryPath = path.join(directory, 'document.pdf');
   try {
-    await fs.writeFile(temporaryPath, bytes, { flag: 'wx', flush: true });
+    await fs.copyFile(sourcePath, temporaryPath, fsConstants.COPYFILE_EXCL);
     await fs.rename(temporaryPath, destination);
   } finally {
     await fs.rm(directory, { force: true, recursive: true }).catch(() => {});
@@ -63,7 +64,7 @@ export async function exportNodePdf(
   }
 
   try {
-    await savePdfFile(selection.filePath, resolved.bytes);
+    await savePdfFile(selection.filePath, resolved.filePath);
     return { path: selection.filePath, status: 'saved' };
   } catch {
     return { path: null, status: 'save_failed' };

@@ -221,3 +221,22 @@ it('reveals only originals saved in the Downloads originals folder', async () =>
   expect(revealPdfOriginalCopy(path.join(tempRoot, 'elsewhere.pdf'))).toEqual({ status: 'invalid' });
   expect(showItemInFolder).toHaveBeenCalledTimes(1);
 });
+
+it('replaces a PDF and saves the original copy without reading either file whole', async () => {
+  openDatabaseConnection().sqlite.prepare('DELETE FROM nodes WHERE id = ?').run('shared');
+  const large = Buffer.concat([Buffer.from('%PDF-1.7\n'), Buffer.alloc(9 * 1024 * 1024, 0x62)]);
+  const picked = path.join(tempRoot, 'Large.pdf');
+  await fs.writeFile(picked, large);
+  showOpenDialog.mockResolvedValueOnce({ canceled: false, filePaths: [picked] });
+  const readFile = vi.spyOn(fs, 'readFile');
+
+  await expect(replaceNodePdf('book', 'en')).resolves.toEqual({ status: 'replaced' });
+
+  expect(loadNodeResourceReferences('book')[0]?.storage_key).toBe(`${hashOf(large)}.pdf`);
+  await expect(fs.readFile(resolveAttachmentStoragePath(hashOf(large), undefined, 'application/pdf'))).resolves.toEqual(large);
+  const wholeReads = readFile.mock.calls.map(call => String(call[0]));
+  expect(wholeReads).not.toContain(picked);
+  expect(wholeReads.filter(file => file.endsWith('.pdf') && !file.includes(hashOf(large)))).toEqual([]);
+  const saved = path.join(mockedDownloadsDir, 'Foliole Original Files', 'Alice.pdf');
+  await expect(fs.readFile(saved)).resolves.toEqual(ORIGINAL);
+});

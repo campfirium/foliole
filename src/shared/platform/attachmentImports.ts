@@ -5,6 +5,7 @@ import { classifyAttachmentBytes } from '../../../lib/platform/attachmentByteCla
 import { buildCanonicalAttachmentStorageKey } from '../../../lib/platform/attachmentResource';
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 import type { NativeImportLocalImageAttachmentResult } from '../../../lib/platform/nativeStorageContract';
+import { REMOTE_IMAGE_MAX_BYTES } from '../../../lib/platform/remoteImageResourceContract';
 import { canonicalImageBytes } from '../../../lib/platform/svgSanitizer';
 
 import { getDemoAttachmentStore } from './runtime/demoAttachmentStore';
@@ -93,6 +94,8 @@ export async function importClipboardImageAttachment(nodeId: string, file: File)
     }
     return importDemoImageBytes(new Uint8Array(await file.arrayBuffer()), file.name);
   }
+  // The desktop host refuses a larger image anyway; refuse it before reading and Base64-encoding the whole file.
+  if (file.size > REMOTE_IMAGE_MAX_BYTES) return null;
   const bytes = new Uint8Array(await file.arrayBuffer());
   return importClipboardImageAttachmentBytes({
     bytesBase64: encodeBytesToBase64(bytes),

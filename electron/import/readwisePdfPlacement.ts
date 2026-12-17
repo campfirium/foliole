@@ -5,7 +5,7 @@ import { loadNodeBodyResolution, NodeBodyUnavailableError } from '../../lib/core
 import { locateReadwiseTextInPdf, type PdfPageForMatch } from '../../lib/core/readwise/readwisePdfMatch.js';
 import { resolveAttachmentFile } from '../attachments/resourceResolver.js';
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
-import { extractPdfMatchPagesOffMainThread } from '../database/pdfPageTextWorkerClient.js';
+import { extractPdfMatchPagesFromFileOffMainThread, extractPdfMatchPagesOffMainThread } from '../database/pdfPageTextWorkerClient.js';
 import { loadReadwiseApiImportSource } from '../database/readwiseApiImportState.js';
 
 interface HighlightRow extends DatabaseRow {
@@ -63,7 +63,7 @@ export async function placeReadwisePdfHighlightsFromAttachment(input: {
 }, prepareCommit?: () => Promise<() => ReadonlySet<string>>) {
   const file = await resolveAttachmentFile(`${input.attachmentId}.pdf`);
   if (file.status !== 'ready') return false;
-  const pages = await readReadwisePdfPages(file.bytes);
+  const pages = await extractPdfMatchPagesFromFileOffMainThread(file.filePath);
   const commit = await prepareCommit?.();
   await runWithDatabaseConnectionOwner(() => openDatabaseConnection().driver.transaction(() => {
     const relocateNodeIds = commit?.();

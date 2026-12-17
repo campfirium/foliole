@@ -1,4 +1,4 @@
-import { webcrypto } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 
 import { classifyAttachmentBytes } from '../../lib/platform/attachmentByteClassification.js';
@@ -12,9 +12,9 @@ import { buildAttachmentStorageFileName, resolveAttachmentStorageKeyPath } from 
 
 export type ResolvedAttachmentFile =
   | {
-      bytes: Buffer;
       filePath: string;
       mimeType: string | null;
+      sizeBytes: number;
       status: 'ready';
     }
   | {
@@ -65,6 +65,28 @@ export function resolveAttachmentAssetsDir() {
   return snapshot.assetsDir;
 }
 
+const VERIFY_CHUNK_BYTES = 4 * 1024 * 1024;
+/** Enough to tell every signature apart; only an SVG, which is size-capped, is judged on its whole text. */
+const CLASSIFY_PREFIX_BYTES = 64 * 1024;
+
+/** Hashes the open file a chunk at a time and returns its first bytes; the file is never held whole. */
+async function hashOpenFile(descriptor: fs.promises.FileHandle, size: number) {
+  const hash = createHash('sha256');
+  const buffer = Buffer.allocUnsafe(Math.min(VERIFY_CHUNK_BYTES, Math.max(size, 1)));
+  let prefix = Buffer.alloc(0);
+  for (let position = 0; position < size;) {
+    const { bytesRead } = await descriptor.read(buffer, 0, buffer.length, position);
+    if (bytesRead === 0) throw new Error('attachment file changed while being read');
+    const chunk = buffer.subarray(0, bytesRead);
+    if (prefix.length < CLASSIFY_PREFIX_BYTES) {
+      prefix = Buffer.concat([prefix, chunk.subarray(0, CLASSIFY_PREFIX_BYTES - prefix.length)]);
+    }
+    hash.update(chunk);
+    position += bytesRead;
+  }
+  return { hash: hash.digest('hex'), prefix };
+}
+
 export async function resolveAttachmentFile(storageKey: string, assetsDir?: string): Promise<ResolvedAttachmentFile> {
   const snapshot = readAttachmentLibraryPathSnapshot();
   if (!assetsDir && !snapshot) return { status: 'not_found' };
@@ -72,7 +94,7 @@ export async function resolveAttachmentFile(storageKey: string, assetsDir?: stri
   const parsed = parseCanonicalAttachmentStorageKey(storageKey);
   if (!parsed) return { status: 'not_found' };
   const canonicalPath = resolveAttachmentStorageKeyPath(resolvedAssetsDir, storageKey);
-  let bytes: Buffer<ArrayBuffer>;
+  let sizeBytes: number;
   try {
     if (!fs.existsSync(canonicalPath)) restoreAttachmentFromTrash(resolvedAssetsDir, storageKey);
     const linkStat = await fs.promises.lstat(canonicalPath);
@@ -84,9 +106,11 @@ export async function resolveAttachmentFile(storageKey: string, assetsDir?: stri
     try {
       const stat = await descriptor.stat();
       if (!stat.isFile()) return { status: 'missing_file', mimeType: parsed.mimeType };
-      bytes = await descriptor.readFile();
-      if (Buffer.from(await webcrypto.subtle.digest('SHA-256', bytes)).toString('hex') !== parsed.contentHash ||
-          classifyAttachmentBytes(bytes) !== parsed.mimeType) {
+      sizeBytes = stat.size;
+      const { hash, prefix } = await hashOpenFile(descriptor, stat.size);
+      // An SVG is judged on its whole text; it is size-capped at import, so reading it again is bounded.
+      const judged = parsed.mimeType === 'image/svg+xml' ? await descriptor.readFile() : prefix;
+      if (hash !== parsed.contentHash || classifyAttachmentBytes(judged) !== parsed.mimeType) {
         return { status: 'missing_file', mimeType: parsed.mimeType };
       }
     } finally {
@@ -103,10 +127,10 @@ export async function resolveAttachmentFile(storageKey: string, assetsDir?: stri
     return { status: 'missing_file', mimeType: parsed.mimeType };
   }
   return {
-    bytes,
     status: 'ready',
     filePath: canonicalPath,
-    mimeType: parsed.mimeType
+    mimeType: parsed.mimeType,
+    sizeBytes
   };
 }
 

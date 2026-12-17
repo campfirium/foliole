@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { Readable } from 'node:stream';
 
 import { protocol } from 'electron';
 
@@ -27,13 +28,14 @@ export function registerAttachmentProtocol() {
     const size = resolved.sizeBytes;
     const range = parseByteRange(request.headers.get('range'), size);
     const start = range?.start ?? 0;
-    const body = await readFileRange(resolved.filePath, start, range ? range.end - start + 1 : size);
+    const length = range ? range.end - start + 1 : size;
+    const body = await openFileRange(resolved.filePath, start, length);
     if (!body) return new Response(null, { status: 404 });
     const headers: Record<string, string> = {
         'access-control-allow-origin': '*',
         'accept-ranges': 'bytes',
         'content-type': resolved.mimeType ?? 'application/octet-stream',
-        'content-length': String(body.length),
+        'content-length': String(length),
         'cache-control': 'public, max-age=31536000, immutable',
         ...svgResponseHeadersFor(resolved.mimeType)
     };
@@ -45,21 +47,16 @@ export function registerAttachmentProtocol() {
   });
 }
 
-async function readFileRange(filePath: string, start: number, length: number) {
+/** Streams the requested bytes, so an open-ended or whole-file request never holds the file in memory. */
+async function openFileRange(filePath: string, start: number, length: number) {
   try {
     const handle = await fs.promises.open(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0));
-    try {
-      const bytes = new Uint8Array(length);
-      let offset = 0;
-      while (offset < length) {
-        const { bytesRead } = await handle.read(bytes, offset, length - offset, start + offset);
-        if (bytesRead === 0) return null;
-        offset += bytesRead;
-      }
-      return bytes;
-    } finally {
+    if (length === 0) {
       await handle.close();
+      return new Uint8Array(0);
     }
+    const stream = handle.createReadStream({ autoClose: true, end: start + length - 1, start });
+    return Readable.toWeb(stream) as ReadableStream<Uint8Array>;
   } catch {
     return null;
   }

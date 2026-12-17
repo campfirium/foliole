@@ -1,15 +1,17 @@
 import type { PreparedImportEmbeddedImage } from '../../../../lib/core/import/contract';
-import { readEpubArchiveIndex, type EpubZipEntry } from '../../../../lib/core/import/epub/epubArchive';
+import { readEpubArchiveIndex, type EpubArchiveReader, type EpubZipEntry } from '../../../../lib/core/import/epub/epubArchive';
 import type { EpubBookEntries } from '../../../../lib/core/import/epub/epubBookEntries';
 
+import { readerOverBytes } from './selectedFileReader';
 import { inflateSelectedZipEntry } from './selectedZipEntry';
 
 export class SelectedEpubArchive extends Map<string, Uint8Array> implements EpubBookEntries {
   private readonly images = new Set<string>();
-  constructor(private readonly bytes: Uint8Array, private readonly index: Map<string, EpubZipEntry>, private readonly signal?: AbortSignal) { super(); }
-  static async open(bytes: Uint8Array, signal?: AbortSignal) {
-    return new SelectedEpubArchive(bytes, await readEpubArchiveIndex({ size: bytes.length,
-      read: async (offset, length) => bytes.subarray(offset, offset + length) }), signal);
+  constructor(private readonly reader: EpubArchiveReader, private readonly index: Map<string, EpubZipEntry>, private readonly signal?: AbortSignal) { super(); }
+  /** Reads the package through ranges of the file, so the whole archive is never held beside its entries. */
+  static async open(source: Uint8Array | EpubArchiveReader, signal?: AbortSignal) {
+    const reader = source instanceof Uint8Array ? readerOverBytes(source) : source;
+    return new SelectedEpubArchive(reader, await readEpubArchiveIndex(reader), signal);
   }
   image(name: string, metadata: Omit<PreparedImportEmbeddedImage, 'bytes'>) {
     if (!this.index.has(name)) return undefined;
@@ -27,7 +29,7 @@ export class SelectedEpubArchive extends Map<string, Uint8Array> implements Epub
     this.signal?.throwIfAborted();
     const entry = this.index.get(name);
     if (!entry || super.has(name)) return;
-    this.set(name, await inflateSelectedZipEntry(this.bytes.subarray(entry.dataOffset, entry.dataOffset + entry.compressedSize),
+    this.set(name, await inflateSelectedZipEntry(await this.reader.read(entry.dataOffset, entry.compressedSize),
       entry, this.signal));
   }
 }

@@ -14,7 +14,16 @@ import { publishImmutableAttachmentBytes } from './publishImmutableAttachment.js
 import { resolveAttachmentStoragePath } from './resourceResolver.js';
 import { buildAttachmentStorageFileName } from './storagePath.js';
 
-const MAX_IMAGE_BYTES = 32 * 1024 * 1024;
+export const MAX_IMAGE_BYTES = 32 * 1024 * 1024;
+
+/**
+ * Reads a local image source, but not past the import size limit: a larger file comes back empty, which
+ * `prepareCanonicalImageAttachment` already rejects, so it is refused without ever being held in memory.
+ */
+export async function readImageSourceBytes(sourcePath: string) {
+  const stat = await fs.stat(sourcePath);
+  return stat.size > MAX_IMAGE_BYTES ? Buffer.alloc(0) : fs.readFile(sourcePath);
+}
 
 const MIME_TYPE_EXTENSION_MAP = new Map([
   ['image/avif', '.avif'],

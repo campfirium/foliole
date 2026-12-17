@@ -51,3 +51,13 @@ it('uses native invoke outside the demo', async () => {
   expect(mocks.invoke).toHaveBeenCalledTimes(1);
   expect(put).not.toHaveBeenCalled();
 });
+
+it('refuses an image past the native size limit before reading it', async () => {
+  mocks.isDemo = false;
+  const huge = file(PNG);
+  Object.defineProperty(huge, 'size', { value: 33 * 1024 * 1024 });
+  const read = vi.spyOn(huge, 'arrayBuffer');
+  expect(await importClipboardImageAttachment('n', huge)).toBeNull();
+  expect(read).not.toHaveBeenCalled();
+  expect(mocks.invoke).not.toHaveBeenCalled();
+});

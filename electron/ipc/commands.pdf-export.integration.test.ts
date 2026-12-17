@@ -31,7 +31,7 @@ vi.mock('../attachments/attachmentLibraryPathSnapshot.js', () => ({
   readAttachmentLibraryPathSnapshot: () => ({ assetsDir: '/library/assets' })
 }));
 vi.mock('../attachments/resourceResolver.js', () => ({
-  resolveAttachmentFile: () => ({ status: 'ready', filePath: '/library/assets/export.pdf', bytes: Buffer.from('PDF') })
+  resolveAttachmentFile: () => ({ status: 'ready', filePath: '/library/assets/export.pdf', sizeBytes: 3 })
 }));
 vi.mock('../database/databaseReadiness.js', () => ({ waitForDatabaseReady: vi.fn() }));
 vi.mock('./assistantCommands.js', () => ({ handleAssistantCommand: vi.fn() }));
