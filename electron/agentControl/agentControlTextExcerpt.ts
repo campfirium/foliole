@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { NODE_PDF_RESOURCES_SQL } from '../../lib/core/database/nodePdfResourcesSql.js';
 import { folioleMarkdownParser } from '../../lib/core/markdown/folioleMarkdownParser.js';
+import { joinNodeFrontmatterAndBody } from '../../lib/core/markdown/leadingFrontmatter.js';
 import { deriveNodeTitleFromContent } from '../../lib/core/nodes/deriveNodeTitle.js';
 import { openDatabaseConnection } from '../database/connection.js';
 import { createVersionedNodeSnapshot } from '../database/nodeVersionedMutations.js';
@@ -26,7 +27,10 @@ export function createAgentControlTextExcerpt(input: ExcerptInput) {
     }
     const pdf = driver.queryOne(`SELECT 1 FROM (${NODE_PDF_RESOURCES_SQL}) WHERE node_id = ? LIMIT 1`, [source.id]);
     if (source.kind !== 'topic' || source.special_kind || pdf) throw invalidSelection();
-    const locator = resolveSelection(source.content, input.from, input.to);
+    // Offsets arrive in the joined text the agent read; anchors live in the body, so shift past the YAML field.
+    const yamlLength = readYamlLength(source.id, source.content);
+    if (input.from < yamlLength) throw invalidSelection();
+    const locator = resolveSelection(source.content.slice(yamlLength), input.from - yamlLength, input.to - yamlLength);
     const nodeId = `node-${randomUUID()}`;
     const now = new Date().toISOString();
     createVersionedNodeSnapshot({
@@ -39,6 +43,13 @@ export function createAgentControlTextExcerpt(input: ExcerptInput) {
     if (!material) throw new AgentMaterialMutationError('not_found', 404);
     return material;
   }).immediate();
+}
+
+function readYamlLength(nodeId: string, joined: string) {
+  const row = openDatabaseConnection().driver.queryOne<{ frontmatter: string | null }>(
+    'SELECT frontmatter FROM nodes WHERE id = ?', [nodeId]);
+  const field = row?.frontmatter;
+  return field && joined.startsWith(field) ? joinNodeFrontmatterAndBody(field, 'X').length - 1 : 0;
 }
 
 function resolveSelection(content: string, from: number, to: number) {

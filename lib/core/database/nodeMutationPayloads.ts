@@ -73,6 +73,8 @@ export interface UpsertNodeSnapshotInput {
   isTitleManual: boolean;
   hideTitleHeading?: boolean;
   content: string;
+  /** Leading YAML block kept apart from `content`; `undefined` leaves the stored field alone, `null` clears it. */
+  frontmatter?: string | null;
   openingText?: string | null;
   virtualFilter?: VirtualNodeFilter | null;
   reveal: string | null;

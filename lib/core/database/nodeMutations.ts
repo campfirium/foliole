@@ -32,6 +32,7 @@ import { prepareNodeSearchInvalidationForUpsert } from './nodeSearchInvalidation
 import type { NodeSearchInvalidationOptions } from './nodeSearchInvalidationForMutation.js';
 import {
   enqueueWorkspaceSearchDeleteInvalidationForSubtreeRootIds,
+  enqueueWorkspaceSearchInvalidationForNodeIds,
   enqueueWorkspaceSearchRestoreInvalidationForSubtreeRootIds
 } from './searchIndexInvalidations.js';
 import { collectTextBodyBlobCandidates } from './textBodyBlobCollection.js';
@@ -175,6 +176,11 @@ export function upsertNodeSnapshot(
     const bodyBlobHash = previousBody?.body_blob_hash && previousBody.same_body === 1
       ? previousBody.body_blob_hash : hashTextBody(input.content);
     const { changes } = runNodeTableUpsert(statements.upsertNode.run, input, bodyBlobHash);
+    if (input.frontmatter !== undefined) {
+      const written = driver.execute('UPDATE nodes SET frontmatter = ? WHERE id = ? AND frontmatter IS NOT ?',
+        [input.frontmatter, input.nodeId, input.frontmatter]);
+      if (written.changes > 0) enqueueWorkspaceSearchInvalidationForNodeIds(driver, [input.nodeId]);
+    }
     if (!previousNode && input.kind === 'item') initializeCreatedReviewSchedule(driver, input.nodeId, input.review);
     if (!previousNode || previousNode.parent_id !== input.parentNodeId) {
       ensureNodeParentMembership(driver, input.nodeId, options.parentMembership);

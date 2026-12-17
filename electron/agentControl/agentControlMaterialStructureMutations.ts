@@ -9,6 +9,7 @@ import {
   TRASH_NODE_ID,
   VIRTUAL_ROOT_NODE_ID
 } from '../../lib/core/database/specialNodeIds.js';
+import { splitNodeFrontmatterAndBody } from '../../lib/core/markdown/leadingFrontmatter.js';
 import { deriveNodeTitleFromContent } from '../../lib/core/nodes/deriveNodeTitle.js';
 import { moveOrderChildren } from '../../lib/core/nodes/structureMoveOrder.js';
 import { openDatabaseConnection } from '../database/connection.js';
@@ -56,8 +57,10 @@ function insertAgentControlMaterial(input: CreateMaterialInput) {
   const id = randomUUID();
   const itemSchedule = input.kind === 'item' ? input.reviewSchedule : undefined;
   const review = input.kind === 'item' ? createAgentControlItemReview(nodes, parentId, now, itemSchedule?.due) : null;
+  const split = input.kind === 'topic' ? splitNodeFrontmatterAndBody(input.content ?? '') : null;
   upsertNodeSnapshot({
-    anchorLink: null, content: input.content ?? '', createdAt: now, isTitleManual: input.kind !== 'item',
+    anchorLink: null, content: split ? split.body : input.content ?? '', createdAt: now,
+    ...(split ? { frontmatter: split.frontmatter } : {}), isTitleManual: input.kind !== 'item',
     kind: input.kind, nodeId: id, parentNodeId: parentId, position: null,
     reveal: input.kind === 'item' ? input.reveal : null,
     ...(review ? { review } : {}),

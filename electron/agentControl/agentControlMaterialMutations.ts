@@ -5,6 +5,7 @@ import type {
   NodeImageRegionGroupPayload,
   UpsertNodeSnapshotInput
 } from '../../lib/core/database/nodeMutationPayloads.js';
+import { splitNodeFrontmatterAndBody } from '../../lib/core/markdown/leadingFrontmatter.js';
 import { deriveNodeTitleFromContent } from '../../lib/core/nodes/deriveNodeTitle.js';
 import { parseManualChildOrder } from '../../lib/core/nodes/manualChildOrder.js';
 import type { NodeKind } from '../../lib/core/nodes/nodeKind.js';
@@ -106,8 +107,9 @@ function updateMaterial(input: MaterialUpdate): AgentMaterialReadPayload {
   const updatedAt = input.priority === undefined ? undefined : nextPriorityRevision(row.updated_at);
   if (updatedAt && input.priority !== undefined) writeMaterialPriority(row, input.priority, updatedAt);
   if (input.priority === undefined || input.content !== undefined || input.reveal !== undefined || hasExplicitTitle) {
+    const split = typeof input.content === 'string' ? splitNodeFrontmatterAndBody(input.content) : null;
     rewriteAgentControlNodeSnapshot({
-      content: input.content ?? readRowContent(row), id: input.id,
+      content: split ? split.body : readRowContent(row), id: input.id, ...(split ? { frontmatter: split.frontmatter } : {}),
       ...(hasExplicitTitle ? { isTitleManual: true } : {}),
       ...(input.reveal === undefined ? {} : { reveal: input.reveal }),
       ...(updatedAt === undefined ? {} : { updatedAt }),
@@ -144,6 +146,7 @@ function writeMaterialPriority(row: MaterialSnapshotRow, priority: number | null
 
 export function rewriteAgentControlNodeSnapshot(input: {
   content?: string;
+  frontmatter?: string | null;
   id: string;
   isTitleManual?: boolean;
   manualChildOrder?: string[] | null;
@@ -162,6 +165,7 @@ export function rewriteAgentControlNodeSnapshot(input: {
     title: input.title ?? row.title,
     updatedAt
   });
+  if (input.frontmatter !== undefined) snapshot.frontmatter = input.frontmatter;
   if (input.manualChildOrder !== undefined) snapshot.manualChildOrder = input.manualChildOrder;
   if (input.virtualFilter !== undefined) snapshot.virtualFilter = input.virtualFilter;
   // The editor saves against the current version, so a rewrite must advance it together with the content,
