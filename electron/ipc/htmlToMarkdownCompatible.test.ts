@@ -211,3 +211,29 @@ describe('convertHtmlToMarkdownCompatible formula layout tables', () => {
     expect(convertHtmlToMarkdownCompatible(html).content).not.toContain('$$');
   });
 });
+
+describe('convertHtmlToMarkdownCompatible non-content elements', () => {
+  it('keeps one copy of a KaTeX formula by dropping its hidden visual half', () => {
+    const katex = `<span class="katex"><span class="katex-mathml">${mathml('', '<msup><mi>x</mi><mn>2</mn></msup>', 'x^2')}</span>`
+      + '<span class="katex-html" aria-hidden="true"><span class="base">x2</span></span></span>';
+
+    expect(convertHtmlToMarkdownCompatible(`<p>Square ${katex} here.</p>`).content).toBe('Square $x^2$ here.');
+  });
+
+  it('drops hidden, noscript and template content', () => {
+    const html = '<p>Shown</p><div hidden><p>Dialog</p></div><p aria-hidden="TRUE">Copy</p><noscript><p>Enable JS</p></noscript>'
+      + '<template><p>Row</p></template><dialog><p>Report issue</p></dialog><dialog open><p>Open dialog</p></dialog>'
+      + '<p aria-hidden="false">Visible</p>';
+
+    expect(convertHtmlToMarkdownCompatible(html).content).toBe('Shown\n\nOpen dialog\n\nVisible');
+  });
+
+  it('drops navigation only from a whole page imported as a Topic', () => {
+    const page = '<!doctype html><html><body><nav><a href="#s1">1 Intro</a></nav><p>Body</p></body></html>';
+    const fragment = '<nav><a href="#s1">1 Intro</a></nav><p>Body</p>';
+
+    expect(convertHtmlToMarkdownCompatible(page, { pageImport: true }).content).toBe('Body');
+    expect(convertHtmlToMarkdownCompatible(page).content).toContain('1 Intro');
+    expect(convertHtmlToMarkdownCompatible(fragment, { pageImport: true }).content).toContain('1 Intro');
+  });
+});

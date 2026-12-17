@@ -39,7 +39,25 @@ export const BLOCK_TAGS = new Set([
   'table',
   'ul'
 ]);
-export const CONTENT_STRIP_TAGS = new Set(['script', 'style']);
+export const CONTENT_STRIP_TAGS = new Set(['noscript', 'script', 'style', 'template']);
+
+/** Hidden copies (such as the visual half of rendered formulas) and inactive markup are not body text. */
+function isHiddenElement(node: HtmlElement) {
+  // A dialog without `open` is never shown.
+  if (node.tagName === 'dialog' && !node.attrs.some((attribute) => attribute.name === 'open')) return true;
+  return node.attrs.some((attribute) => attribute.name === 'hidden'
+    || (attribute.name === 'aria-hidden' && attribute.value.trim().toLowerCase() === 'true'));
+}
+
+/** Removes hidden and inactive elements in place; navigation too when a whole page is imported. */
+export function pruneNonContentNodes(nodes: HtmlNode[], dropNavigation: boolean): HtmlNode[] {
+  return nodes.filter((node) => {
+    if (!('tagName' in node)) return true;
+    if (CONTENT_STRIP_TAGS.has(node.tagName) || isHiddenElement(node) || (dropNavigation && node.tagName === 'nav')) return false;
+    node.childNodes = pruneNonContentNodes(node.childNodes, dropNavigation) as typeof node.childNodes;
+    return true;
+  });
+}
 export const EMBEDDED_TAGS = new Set(['audio', 'embed', 'iframe', 'object', 'video']);
 
 export function buildImageMarkdown(node: HtmlElement) {

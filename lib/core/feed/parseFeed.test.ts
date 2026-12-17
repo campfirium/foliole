@@ -136,6 +136,13 @@ describe('feed sanitization', () => {
     expect(markdown).toBe('Visible');
   });
 
+  it('keeps KaTeX formulas as TeX', () => {
+    const markdown = feedHtmlToMarkdown('<p>Let <span class="katex"><span class="katex-mathml"><math><semantics><mi>x</mi>'
+      + '<annotation encoding="application/x-tex">x_1</annotation></semantics></math></span>'
+      + '<span class="katex-html" aria-hidden="true">x1</span></span> vary.</p>', 'https://example.com/a');
+    expect(markdown).toBe('Let $x_1$ vary.');
+  });
+
   it('keeps only http(s)/mailto links and http(s) images, rejecting data: and junk', () => {
     const markdown = feedHtmlToMarkdown(`<p><a href="javascript:alert(1)">js</a> <a href="mailto:a@b.c">mail</a>
       <a href="/rel">rel</a> <a href="http://[bad">bad</a> <a href="file:///etc/passwd">file</a></p>

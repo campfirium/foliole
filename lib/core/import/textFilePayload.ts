@@ -8,7 +8,7 @@ export type TextFileImportKind = Extract<ImportSourceKind, 'text' | 'markdown' |
 export function toTextFileImportPayload(content: string, kind: TextFileImportKind) {
   const normalized = content.replace(/^\uFEFF/u, '');
   if (kind !== 'html') return { content: normalized, degradedReason: null };
-  const converted = convertHtmlToMarkdownCompatible(normalized);
+  const converted = convertHtmlToMarkdownCompatible(normalized, { pageImport: true });
   return { content: converted.content, degradedReason: formatHtmlConversionDegradedReason(converted.warnings) };
 }
 

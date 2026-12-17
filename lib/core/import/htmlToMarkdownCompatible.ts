@@ -23,6 +23,7 @@ import {
   normalizeMarkdown,
   normalizeTextNode,
   prefixLines,
+  pruneNonContentNodes,
   sanitizeMarkdownUrl,
   wrapCode
 } from './htmlToMarkdownCompatibleUtils.js';
@@ -53,9 +54,15 @@ export function formatHtmlConversionDegradedReason(warnings: HtmlConversionWarni
   return `HTML conversion degraded: ${warningLabels.join(', ')}`;
 }
 
-export function convertHtmlToMarkdownCompatible(html: string): HtmlToMarkdownCompatibleResult {
+export interface HtmlToMarkdownCompatibleOptions {
+  /** A whole web page imported as a Topic: its site navigation is not body text. Fragments keep `nav`. */
+  pageImport?: boolean;
+}
+
+export function convertHtmlToMarkdownCompatible(html: string, options: HtmlToMarkdownCompatibleOptions = {}): HtmlToMarkdownCompatibleResult {
   const warnings = new Set<HtmlConversionWarning>();
-  const rootNodes = selectRootNodes(html.replace(/\r\n?/g, '\n'));
+  const root = selectRootNodes(html.replace(/\r\n?/g, '\n'));
+  const rootNodes = pruneNonContentNodes(root.nodes, Boolean(options.pageImport) && root.wholeDocument);
   const footnoteDefinitions = collectHtmlFootnoteDefinitions(rootNodes);
   const content = normalizeMarkdown(renderBlockNodes(rootNodes, warnings, footnoteDefinitions).join('\n\n'));
   return { content, warnings: [...warnings] };
@@ -66,9 +73,9 @@ function selectRootNodes(html: string) {
     const document = parse(html);
     const htmlElement = findElement(document.childNodes, 'html');
     const bodyElement = htmlElement ? findElement(htmlElement.childNodes, 'body') : null;
-    return bodyElement?.childNodes ?? document.childNodes;
+    return { nodes: bodyElement?.childNodes ?? document.childNodes, wholeDocument: true };
   }
-  return parseFragment(html).childNodes;
+  return { nodes: parseFragment(html).childNodes, wholeDocument: false };
 }
 
 function renderBlockNodes(nodes: HtmlNode[], warnings: Set<HtmlConversionWarning>, footnoteDefinitions: HtmlFootnoteDefinitions) {
