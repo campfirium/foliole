@@ -71,7 +71,8 @@ afterEach(async () => {
 
 it.each(['incremental', 'full'] as const)('captures library metadata once and validates only rendered bodies for a stable %s pass', async (mode) => {
   for (const id of ['first', 'second', 'third']) {
-    save(id, null, 'topic', id, `---\nauthor: ${id}\n---\nBody`, '2026-10-06T00:00:00.000Z');
+    save(id, null, 'topic', id, 'Body', '2026-10-06T00:00:00.000Z');
+    setFrontmatter(id, `---\nauthor: ${id}\n---\n`);
   }
   const load = vi.spyOn(workspaceSnapshot, 'loadWorkspaceSnapshot');
   const loadDocument = vi.spyOn(nodeDocument, 'loadWorkspaceNodeDocument');
@@ -85,13 +86,14 @@ it.each(['incremental', 'full'] as const)('captures library metadata once and va
 });
 
 it('preserves the full revision including author frontmatter in scoped validation', () => {
-  save('article', null, 'topic', 'Article', '---\nauthor: Ada\n---\nBody', '2026-10-06T00:00:00.000Z');
+  save('article', null, 'topic', 'Article', 'Body', '2026-10-06T00:00:00.000Z');
+  setFrontmatter('article', '---\nauthor: Ada\n---\n');
   const captured = captureMirrorOutputSnapshot();
   const plan = captured.plans[0]!;
   const revision = mirrorPlanRevision(captured.snapshot!, plan);
   const currency = createMirrorPlanCurrency(captured);
   expect(currency.isPlanCurrent(plan.articleId, revision)).toBe(true);
-  save('article', null, 'topic', 'Article', '---\nauthor: Grace\n---\nBody', '2026-10-06T00:00:00.000Z');
+  setFrontmatter('article', '---\nauthor: Grace\n---\n');
   expect(currency.isPlanCurrent(plan.articleId, revision)).toBe(false);
 });
 
@@ -125,6 +127,10 @@ function save(id: string, parentNodeId: string | null, kind: 'folder' | 'topic',
   upsertNodeSnapshot({ nodeId: id, parentNodeId, kind, title, isTitleManual: true,
     hideTitleHeading: false, content, reveal: null, anchorLink: null, position: 0,
     createdAt: '2026-10-06T00:00:00.000Z', updatedAt });
+}
+
+function setFrontmatter(id: string, frontmatter: string) {
+  openDatabaseConnection().sqlite.prepare('UPDATE nodes SET frontmatter = ? WHERE id = ?').run(frontmatter, id);
 }
 
 function mirrorPath(...parts: string[]) {

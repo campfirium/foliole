@@ -6,12 +6,14 @@ import { renderSingleArticleMirror, type MirrorRenderableNode } from './articleM
 
 function createArticle(args: {
   content: string;
+  frontmatter?: string;
   hideTitleHeading?: boolean;
   title: string;
 }): MirrorRenderableNode {
   return {
     anchorLink: null,
     content: args.content,
+    ...(args.frontmatter ? { frontmatter: args.frontmatter } : {}),
     hideTitleHeading: args.hideTitleHeading ?? false,
     id: 'node-article',
     kind: 'topic',
@@ -23,6 +25,16 @@ function createArticle(args: {
 }
 
 describe('article mirror title rendering', () => {
+  it.each([
+    ['LF block', '---\nauthor: Ada\n---\n', 'Body', '---\nauthor: Ada\n---\n# Node Title\n\nBody\n'],
+    ['CRLF block', '---\r\nauthor: Ada\r\n---\r\n', 'Body', '---\r\nauthor: Ada\r\n---\r\n# Node Title\n\nBody\n'],
+    ['block without trailing newline', '---\na: 1\n---', 'Body', '---\na: 1\n---\n# Node Title\n\nBody\n'],
+    ['block with its own H1 body', '---\na: 1\n---\n', '# Own\n\nBody', '---\na: 1\n---\n# Own\n\nBody\n'],
+    ['block only', '---\na: 1\n---\n', '', '---\na: 1\n---\n# Node Title\n']
+  ])('puts the stored YAML before the title heading: %s', (_name, frontmatter, content, expected) => {
+    expect(renderSingleArticleMirror(createArticle({ content, frontmatter, title: 'Node Title' }), [], [])).toBe(expected);
+  });
+
   it('keeps an existing body H1 instead of adding the node title', () => {
     const markdown = renderSingleArticleMirror(
       createArticle({

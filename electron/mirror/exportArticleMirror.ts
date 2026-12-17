@@ -19,6 +19,7 @@ interface MirrorNodeRow {
   is_title_manual: number;
   hide_title_heading: number;
   content: string;
+  frontmatter: string | null;
   reveal: string | null;
   anchor_link: string | null;
   created_at: string;
@@ -121,6 +122,7 @@ interface ArticleNodeView {
   title: string;
   hideTitleHeading: boolean;
   content: string;
+  frontmatter: string | null;
   reveal: string | null;
   anchorLink: StoredAnchorLink | null;
   updatedAt: string;
@@ -134,6 +136,7 @@ function toNodeView(row: MirrorNodeRow): ArticleNodeView {
     title: row.title,
     hideTitleHeading: row.hide_title_heading === 1,
     content: row.content,
+    frontmatter: row.frontmatter,
     reveal: row.reveal,
     anchorLink: parseStoredAnchorLink(row.anchor_link),
     updatedAt: row.updated_at

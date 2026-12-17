@@ -1,6 +1,7 @@
 import { getPdfAnchorLocators } from '../../lib/core/anchors/pdfAnchorLocator.js';
 import type { StoredAnchorLink } from '../../lib/core/database/anchorLinkCodec.js';
 import type { NodeResourceReference } from '../../lib/core/database/nodeResourceReferences.js';
+import { findLeadingFrontmatter, joinNodeFrontmatterAndBody } from '../../lib/core/markdown/leadingFrontmatter.js';
 import { buildAssetMarkdownUrl } from '../../lib/platform/assetMarkdownUrl.js';
 import type { WorkspaceSnapshot } from '../database/workspaceSnapshot.js';
 
@@ -140,14 +141,19 @@ function renderArticleMarkdown(article: ArticleNode, derivedChildren: MirrorRend
   const title = article.title.trim() || 'Untitled';
   const answer = article.kind === 'item' ? article.reveal?.trim() : '';
   const answerSection = answer ? `\n\n## Answer\n\n${answer}` : '';
-  const body = `${renderArticleBody(article, derivedChildren).trim()}${answerSection}${renderManualTopicAppendix(manualTopics, derivedChildren)}`.trim();
+  const rendered = `${renderArticleBody(article, derivedChildren).trim()}${answerSection}${renderManualTopicAppendix(manualTopics, derivedChildren)}`;
+  // The stored YAML block leads the file; the title heading goes after it, never in front of it.
+  const body = joinNodeFrontmatterAndBody(article.frontmatter, rendered).trim();
   if (body.length === 0) {
     return `# ${title}\n`;
   }
   if (hasArticleBodyTitleHeading(body)) {
     return `${body}\n`;
   }
-  return `# ${title}\n\n${body}\n`;
+  const yamlEnd = findLeadingFrontmatter(body)?.bodyStart ?? 0;
+  const rest = body.slice(yamlEnd);
+  const yaml = body.slice(0, yamlEnd);
+  return `${yaml && !yaml.endsWith('\n') ? `${yaml}\n` : yaml}# ${title}\n${rest ? `\n${rest}\n` : ''}`;
 }
 
 export interface MirrorRenderableNode {
@@ -157,6 +163,7 @@ export interface MirrorRenderableNode {
   title: string;
   hideTitleHeading: boolean;
   content: string;
+  frontmatter?: string | null;
   reveal: string | null;
   anchorLink: StoredAnchorLink | null;
   resourceReferences?: NodeResourceReference[];

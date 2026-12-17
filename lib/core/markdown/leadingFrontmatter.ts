@@ -105,3 +105,14 @@ export function countLeadingFrontmatterLines(lines: readonly string[]) {
   }
   return 0;
 }
+
+/**
+ * Full Markdown text of a Topic stored as separate YAML field and body: the field already ends with its
+ * closing delimiter line. Only when the field has no trailing line ending and the body is not empty is one
+ * line ending (the field's own style) added, so the delimiter never fuses with the first body line.
+ */
+export function joinNodeFrontmatterAndBody(frontmatter: string | null | undefined, body: string) {
+  if (!frontmatter) return body;
+  if (!body || frontmatter.endsWith('\n')) return `${frontmatter}${body}`;
+  return `${frontmatter}${frontmatter.includes('\r\n') ? '\r\n' : '\n'}${body}`;
+}

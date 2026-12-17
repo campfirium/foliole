@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   findLeadingFrontmatter,
   joinLeadingFrontmatter,
+  joinNodeFrontmatterAndBody,
   readLeadingFrontmatterLines,
   splitLeadingFrontmatter,
   stripLeadingFrontmatter
@@ -77,5 +78,20 @@ describe('leading frontmatter recognition', () => {
   it('replaces the yaml text while keeping delimiters and body', () => {
     const parts = splitLeadingFrontmatter('---\na: 1\n---\nbody')!;
     expect(joinLeadingFrontmatter(parts, 'a: 2\nb: 3')).toBe('---\na: 2\nb: 3\n---\nbody');
+  });
+});
+
+describe('node frontmatter and body join', () => {
+  it.each(roundTrips)('restores the original text from the stored field and body: %j', (source) => {
+    const block = findLeadingFrontmatter(source)!;
+    expect(joinNodeFrontmatterAndBody(source.slice(0, block.bodyStart), source.slice(block.bodyStart))).toBe(source);
+  });
+
+  it('adds one line ending only when a non-empty body would fuse with the closing delimiter', () => {
+    expect(joinNodeFrontmatterAndBody('---\na: 1\n---', 'body')).toBe('---\na: 1\n---\nbody');
+    expect(joinNodeFrontmatterAndBody('---\r\na: 1\r\n---', 'body')).toBe('---\r\na: 1\r\n---\r\nbody');
+    expect(joinNodeFrontmatterAndBody('---\na: 1\n---', '')).toBe('---\na: 1\n---');
+    expect(joinNodeFrontmatterAndBody(null, 'body')).toBe('body');
+    expect(joinNodeFrontmatterAndBody('', 'body')).toBe('body');
   });
 });

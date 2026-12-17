@@ -67,7 +67,7 @@ function loadMirrorPlanBodies(snapshot: WorkspaceSnapshot, plans: ArticleMirrorP
     const node = nodesById[nodeId];
     const document = loadWorkspaceNodeDocument(nodeId);
     if (!node || !document) throw new Error(`Mirror render node is missing: ${nodeId}`);
-    nodesById[nodeId] = { ...node, content: document.content, reveal: document.reveal, authorText: readNodeAuthorText(document.content) };
+    nodesById[nodeId] = { ...node, content: document.content, frontmatter: document.frontmatter, reveal: document.reveal, authorText: readNodeAuthorText(document.frontmatter ?? '') };
   }
   return { ...snapshot, nodesById };
 }
@@ -135,7 +135,7 @@ export function createMirrorPlanCurrency(seed: CapturedMirrorOutput) {
         const node = snapshot.nodesById[nodeId];
         const document = loadWorkspaceNodeDocument(nodeId);
         if (!node || !document) return false;
-        nodesById[nodeId] = { ...node, content: document.content, reveal: document.reveal, authorText: readNodeAuthorText(document.content) };
+        nodesById[nodeId] = { ...node, content: document.content, frontmatter: document.frontmatter, reveal: document.reveal, authorText: readNodeAuthorText(document.frontmatter ?? '') };
       }
       return mirrorPlanRevision({ ...snapshot, nodesById }, plan) === revision;
     },
