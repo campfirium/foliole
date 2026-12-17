@@ -1,7 +1,7 @@
+import { countLeadingFrontmatterLines } from '../../../../lib/core/markdown/leadingFrontmatter';
 import { normalizeNodeTitle } from '../../../../lib/core/nodes/nodeTitleBudget';
 
 const FENCE_PATTERN = /^\s{0,3}(```|~~~)/;
-const FRONTMATTER_DELIMITER_PATTERN = /^\s*---\s*$/;
 const LEVEL_ONE_HEADING_PATTERN = /^(\s{0,3})#\s+(.+?)\s*#*\s*$/;
 
 export interface ArticleTitleHeading {
@@ -22,15 +22,11 @@ function collectArticleTitleHeadings(content: string) {
   const lines = content.replace(/\r\n?/g, '\n').split('\n');
   const headings: ArticleTitleHeading[] = [];
   let activeFence: '```' | '~~~' | null = null;
-  let inFrontmatter = FRONTMATTER_DELIMITER_PATTERN.test(lines[0] ?? '');
+  const frontmatterLineCount = countLeadingFrontmatterLines(lines);
 
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
     const line = lines[lineIndex] ?? '';
-    if (lineIndex > 0 && inFrontmatter && FRONTMATTER_DELIMITER_PATTERN.test(line)) {
-      inFrontmatter = false;
-      continue;
-    }
-    if (inFrontmatter) continue;
+    if (lineIndex < frontmatterLineCount) continue;
 
     const fenceMatch = line.match(FENCE_PATTERN);
     if (fenceMatch) {

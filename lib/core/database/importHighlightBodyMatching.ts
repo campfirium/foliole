@@ -1,3 +1,5 @@
+import { findLeadingFrontmatter } from '../markdown/leadingFrontmatter.js';
+
 export interface ImportedBodyRange {
   from: number;
   to: number;
@@ -8,8 +10,7 @@ export type ImportedBodyMatch =
   | { range: null; status: 'ambiguous' | 'missing' };
 
 function resolveFrontmatterEnd(content: string) {
-  const match = /^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/u.exec(content);
-  return match?.[0].length ?? 0;
+  return findLeadingFrontmatter(content)?.bodyStart ?? 0;
 }
 
 function resolveFirstHeadingEnd(content: string, from: number) {

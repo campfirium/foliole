@@ -1,4 +1,5 @@
-const FRONTMATTER_DELIMITER_PATTERN = /^---[ \t]*$/;
+import { countLeadingFrontmatterLines } from '../markdown/leadingFrontmatter.js';
+
 const TITLE_ENTRY_PATTERN = /^([ \t]*)title[ \t]*:[ \t]*(.*)$/i;
 const HEADING_ONE_PATTERN = /^\s{0,3}#\s+(.+?)\s*#*\s*$/;
 const HEADING_PATTERN = /^(\s{0,3})(#{1,6})([ \t]+.*)$/;
@@ -17,15 +18,8 @@ function unquoteYamlScalar(value: string) {
 }
 
 function findFrontmatterEnd(lines: string[]) {
-  if (!FRONTMATTER_DELIMITER_PATTERN.test(lines[0] ?? '')) {
-    return -1;
-  }
-  for (let index = 1; index < lines.length; index += 1) {
-    if (FRONTMATTER_DELIMITER_PATTERN.test(lines[index] ?? '')) {
-      return index;
-    }
-  }
-  return -1;
+  const count = countLeadingFrontmatterLines(lines);
+  return count > 0 ? count - 1 : -1;
 }
 
 function normalizeBodyWithTitle(bodyLines: string[], title: string) {

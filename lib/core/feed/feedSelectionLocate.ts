@@ -1,3 +1,5 @@
+import { findLeadingFrontmatter } from '../markdown/leadingFrontmatter.js';
+
 /** Reader text without heading markers, plus where each kept character sits in the original. */
 function withoutHeadingMarkers(source: string) {
   let text = '';
@@ -20,9 +22,7 @@ function withoutHeadingMarkers(source: string) {
 
 /** Where a Topic's own text starts: after the frontmatter block and the `# title` line. */
 function topicBodyStart(topic: string) {
-  let start = 0;
-  const frontmatter = /^---\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/.exec(topic);
-  if (frontmatter) start = frontmatter[0].length;
+  const start = findLeadingFrontmatter(topic)?.bodyStart ?? 0;
   const title = /^\s*# [^\n]*(?:\n|$)/.exec(topic.slice(start));
   return title ? start + title[0].length : start;
 }

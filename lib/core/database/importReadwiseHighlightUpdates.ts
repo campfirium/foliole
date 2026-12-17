@@ -1,4 +1,5 @@
 import type { PreparedImportRecord } from '../import/contract.js';
+import { findLeadingFrontmatter } from '../markdown/leadingFrontmatter.js';
 
 import { applyImportedHighlightAnchors } from './importHighlightAnchors.js';
 
@@ -34,8 +35,10 @@ function toUnanchoredMatchedHighlightRecords(
 
 function extractTopFrontmatter(content: string) {
   const normalized = content.replace(/\r\n?/g, '\n');
-  const match = /^---\n[\s\S]*?\n---(?:\n+|$)/.exec(normalized);
-  return match ? { body: normalized.slice(match[0].length), frontmatter: match[0].trimEnd() } : null;
+  const block = findLeadingFrontmatter(normalized);
+  return block
+    ? { body: normalized.slice(block.bodyStart).replace(/^\n+/, ''), frontmatter: normalized.slice(0, block.bodyStart).trimEnd() }
+    : null;
 }
 
 function refreshReadwiseFrontmatter(existingContent: string, preparedContent: string) {

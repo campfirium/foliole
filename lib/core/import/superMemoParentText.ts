@@ -1,6 +1,7 @@
 import type { DefaultTreeAdapterTypes } from 'parse5';
 
 import type { TextAnchorLocator } from '../anchors/textAnchorLocator.js';
+import { findLeadingFrontmatter } from '../markdown/leadingFrontmatter.js';
 
 import { normalizeFullTextWithMap } from './contextExcerptFullTextNormalize.js';
 import type { SuperMemoMarkKind, SuperMemoNativeMarks } from './superMemoNativeMarks.js';
@@ -11,8 +12,7 @@ export function isSuperMemoReference(node: DefaultTreeAdapterTypes.Element) {
 }
 
 export function prepareSuperMemoParentText(body: string, nativeMarks?: SuperMemoNativeMarks) {
-  const frontmatter = /^---\n[\s\S]*?\n---(?:\n|$)/u.exec(body);
-  const offset = frontmatter?.[0].length ?? 0;
+  const offset = findLeadingFrontmatter(body)?.bodyStart ?? 0;
   return { ...normalizeFullTextWithMap(body.slice(offset)), offset, nativeMarks };
 }
 

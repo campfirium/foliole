@@ -1,3 +1,5 @@
+import { findLeadingFrontmatter } from '../../../lib/core/markdown/leadingFrontmatter';
+
 export const NODE_TITLE_SLOT_PADDING_TOP = 'calc(var(--editor-space-xs) + var(--editor-space-md) + 2.485em + var(--editor-space-xs))';
 
 export interface NodeTitleSlotNode {
@@ -15,15 +17,8 @@ export function hasVisibleTitleHeading(content: string, _hideTitleHeading: boole
 }
 
 function resolveVisibleContentStart(content: string) {
-  if (!content.startsWith('---\n') && !content.startsWith('---\r\n')) {
-    return content;
-  }
-  const normalized = content.replace(/\r\n?/g, '\n');
-  const closingMatch = /^---$/m.exec(normalized.slice(4));
-  if (!closingMatch?.index && closingMatch?.index !== 0) {
-    return content;
-  }
-  return normalized.slice(4 + closingMatch.index + closingMatch[0].length).trimStart();
+  const block = findLeadingFrontmatter(content);
+  return block ? content.slice(block.bodyStart).replace(/\r\n?/g, '\n').trimStart() : content;
 }
 
 export function shouldReserveNodeTitleSlot<T extends NodeTitleSlotNode>(

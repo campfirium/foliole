@@ -1,4 +1,5 @@
 import type { StoredAnchorLink } from '../database/anchorLinkCodec.js';
+import { findLeadingFrontmatter } from '../markdown/leadingFrontmatter.js';
 
 export interface AideContextNode {
   anchor: StoredAnchorLink | null;
@@ -82,6 +83,6 @@ function findText(body: string, text: string) {
 }
 
 export function readAideFrontmatterRange(content: string) {
-  const match = /^\s*---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/u.exec(content);
-  return match ? { end: match[0].length, yaml: match[1] ?? '' } : { end: 0, yaml: '' };
+  const block = findLeadingFrontmatter(content);
+  return block ? { end: block.bodyStart, yaml: block.frontmatter } : { end: 0, yaml: '' };
 }

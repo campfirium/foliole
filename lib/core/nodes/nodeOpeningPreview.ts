@@ -1,6 +1,6 @@
 import { projectMarkdownImageLabel } from '../import/markdownImageLabel.js';
+import { stripLeadingFrontmatter } from '../markdown/leadingFrontmatter.js';
 
-const FRONTMATTER_DELIMITER_PATTERN = /^\s*---\s*$/;
 const WIKILINK_WRAPPER_PATTERN = /\[\[([^\]]+)\]\]/g;
 
 export const NODE_OPENING_PREVIEW_FALLBACK = 'No opening yet.';
@@ -27,21 +27,6 @@ function stripChapterPrefix(value: string) {
   const strippedChinese = trimmed.replace(/^\s*第\s*[零〇一二两三四五六七八九十百千万\d]+\s*[章节回部卷篇]\s*[:：、.\-)]?\s*/u, '');
   const strippedEnglish = strippedChinese.replace(/^\s*chapter\s+(?:\d+|[ivxlcdm]+)\s*[:：.\-)]?\s*/iu, '');
   return strippedEnglish.trim();
-}
-
-function stripLeadingFrontmatter(content: string) {
-  const lines = content.split('\n');
-  if (lines.length < 3 || !FRONTMATTER_DELIMITER_PATTERN.test(lines[0] ?? '')) {
-    return content;
-  }
-
-  for (let index = 1; index < lines.length; index += 1) {
-    if (FRONTMATTER_DELIMITER_PATTERN.test(lines[index] ?? '')) {
-      return lines.slice(index + 1).join('\n');
-    }
-  }
-
-  return content;
 }
 
 function stripLeadingTitleHeading(content: string) {

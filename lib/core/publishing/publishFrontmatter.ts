@@ -1,45 +1,38 @@
 import { isMap, isNode, isScalar, parseDocument, stringify, type Pair, type YAMLMap } from 'yaml';
 
+import { splitLeadingFrontmatter } from '../markdown/leadingFrontmatter.js';
+
 export const PUBLISH_SCHEMA_VERSION = 1;
 
 type ErrorFactory = (message: string) => Error;
 
 export interface MarkdownFrontmatterParts {
   body: string;
+  closingLine?: string;
   closingNewline: string;
   frontmatter: string | null;
   newline: string;
-}
-
-function findClosingDelimiter(content: string, newline: string, from: number) {
-  const marker = `${newline}---`;
-  let index = content.indexOf(marker, from);
-  while (index >= 0) {
-    const after = index + marker.length;
-    if (after === content.length || content.startsWith(newline, after)) return index;
-    index = content.indexOf(marker, index + marker.length);
-  }
-  return -1;
+  openingLine?: string;
 }
 
 export function splitMarkdownFrontmatter(content: string, createError: ErrorFactory): MarkdownFrontmatterParts {
-  const opening = /^---(\r?\n)/u.exec(content);
-  if (!opening) return { body: content, closingNewline: '\n', frontmatter: null, newline: '\n' };
-  const newline = opening[1]!;
-  const endIndex = findClosingDelimiter(content, newline, opening[0].length);
-  if (endIndex < 0) throw createError('Topic frontmatter is not closed.');
-  const closingEnd = endIndex + newline.length + 3;
-  const closingNewline = content.startsWith(newline, closingEnd) ? newline : '';
+  const block = splitLeadingFrontmatter(content);
+  if (!block) {
+    if (/^---\r?\n/u.test(content)) throw createError('Topic frontmatter is not closed.');
+    return { body: content, closingNewline: '\n', frontmatter: null, newline: '\n' };
+  }
   return {
-    body: content.slice(closingEnd + closingNewline.length),
-    closingNewline,
-    frontmatter: content.slice(opening[0].length, endIndex),
-    newline
+    body: block.body,
+    closingLine: block.closingLine,
+    closingNewline: block.closingNewline,
+    frontmatter: block.frontmatter,
+    newline: block.newline,
+    openingLine: block.openingLine
   };
 }
 
 export function joinMarkdownFrontmatter(parts: MarkdownFrontmatterParts, frontmatter: string) {
-  return `---${parts.newline}${frontmatter}${parts.newline}---${parts.closingNewline}${parts.body}`;
+  return `${parts.openingLine ?? '---'}${parts.newline}${frontmatter}${parts.newline}${parts.closingLine ?? '---'}${parts.closingNewline}${parts.body}`;
 }
 
 export function stripOpeningPublishTitle(content: string) {

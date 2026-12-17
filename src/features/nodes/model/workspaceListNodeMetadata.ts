@@ -1,31 +1,16 @@
+import { stripLeadingFrontmatter } from '../../../../lib/core/markdown/leadingFrontmatter';
 import { readNodeAuthorText } from '../../../../lib/core/nodes/nodeAuthorFrontmatter';
 import { extractNodeOpeningPreview, NODE_OPENING_PREVIEW_FALLBACK } from '../../../../lib/core/nodes/nodeOpeningPreview';
 
 import { projectMarkdownDisplayText } from './nodeListLabelProjection';
 import type { Node } from './nodeTypes';
 
-const FRONTMATTER_DELIMITER_PATTERN = /^\s*---\s*$/;
 export const WORKSPACE_LIST_SUMMARY_FALLBACK = 'No summary yet.';
 export const WORKSPACE_LIST_OPENING_FALLBACK = NODE_OPENING_PREVIEW_FALLBACK;
 export const WORKSPACE_LIST_DATE_FALLBACK = 'Unknown date';
 const WORKSPACE_LIST_LAST_OPENED_FALLBACK = 'Never opened';
 
 const WORKSPACE_LIST_SUMMARY_MAX_LENGTH = 160;
-
-function stripLeadingFrontmatter(content: string) {
-  const lines = content.split('\n');
-  if (lines.length < 3 || !FRONTMATTER_DELIMITER_PATTERN.test(lines[0] ?? '')) {
-    return content;
-  }
-
-  for (let index = 1; index < lines.length; index += 1) {
-    if (FRONTMATTER_DELIMITER_PATTERN.test(lines[index] ?? '')) {
-      return lines.slice(index + 1).join('\n');
-    }
-  }
-
-  return content;
-}
 
 function normalizeText(value: string) {
   return value.trim().replace(/\s+/g, ' ');

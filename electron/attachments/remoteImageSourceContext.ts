@@ -1,5 +1,6 @@
 import type { DatabaseDriver, DatabaseRow } from '../../lib/core/database/driver.js';
 import { loadNodeBodyResolution } from '../../lib/core/database/nodeBodyResolution.js';
+import { readLeadingFrontmatterLines } from '../../lib/core/markdown/leadingFrontmatter.js';
 import { openDatabaseConnection } from '../database/connection.js';
 
 import {
@@ -15,15 +16,7 @@ export interface RemoteImageSourceContext {
 }
 
 function extractFrontmatterUrl(content: string | null | undefined) {
-  const lines = (content ?? '').replace(/\r\n?/g, '\n').split('\n');
-  if (lines[0]?.trim() !== '---') {
-    return null;
-  }
-  for (let index = 1; index < lines.length; index += 1) {
-    const line = lines[index] ?? '';
-    if (line.trim() === '---') {
-      return null;
-    }
+  for (const line of readLeadingFrontmatterLines(content ?? '')) {
     const match = /^(?:url|source_url|link):\s*(.+?)\s*$/.exec(line.trim());
     if (match?.[1]) {
       return match[1].replace(/^['"]|['"]$/g, '').trim();

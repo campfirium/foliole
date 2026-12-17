@@ -1,5 +1,7 @@
 import type { BlockContext, Line } from '@lezer/markdown';
 
+import { findLeadingFrontmatter } from './leadingFrontmatter.js';
+
 interface MarkdownInputAccess {
   input?: {
     length: number;
@@ -20,38 +22,20 @@ function isFrontmatterDelimiterText(value: string) {
   return value.trim() === '---';
 }
 
-function findNextLineEnd(source: string, from: number) {
-  const newline = source.indexOf('\n', from);
-  return newline < 0 ? source.length : newline;
-}
-
-function trimCarriageReturn(source: string, to: number) {
-  return to > 0 && source[to - 1] === '\r' ? to - 1 : to;
-}
-
 function findFrontmatterBlockBounds(source: string): FrontmatterBlockBounds | null {
-  const openingLineEnd = findNextLineEnd(source, 0);
-  const openingTo = trimCarriageReturn(source, openingLineEnd);
-  if (!isFrontmatterDelimiterText(source.slice(0, openingTo))) return null;
-
-  let lineFrom = openingLineEnd < source.length ? openingLineEnd + 1 : source.length;
-  while (lineFrom < source.length) {
-    const lineEnd = findNextLineEnd(source, lineFrom);
-    const lineTo = trimCarriageReturn(source, lineEnd);
-    if (isFrontmatterDelimiterText(source.slice(lineFrom, lineTo))) {
-      return {
-        afterTo: lineEnd < source.length ? lineEnd + 1 : lineEnd,
-        closingFrom: lineFrom,
-        closingTo: lineTo,
-        contentFrom: openingLineEnd < source.length ? openingLineEnd + 1 : openingLineEnd,
-        contentTo: lineFrom > 0 && source[lineFrom - 1] === '\n' ? lineFrom - 1 : lineFrom,
-        openingTo
-      };
-    }
-    lineFrom = lineEnd < source.length ? lineEnd + 1 : source.length;
-  }
-
-  return null;
+  const block = findLeadingFrontmatter(source);
+  if (!block) return null;
+  const openingTo = block.openingLine.length;
+  const contentFrom = openingTo + block.newline.length;
+  const closingFrom = block.bodyStart - block.closingNewline.length - block.closingLine.length;
+  return {
+    afterTo: block.bodyStart,
+    closingFrom,
+    closingTo: closingFrom + block.closingLine.length,
+    contentFrom,
+    contentTo: block.empty ? contentFrom : closingFrom - 1,
+    openingTo
+  };
 }
 
 export function parseFrontmatterBlock(cx: BlockContext, line: Line) {
