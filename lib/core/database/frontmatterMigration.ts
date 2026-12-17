@@ -17,13 +17,14 @@ type SourceRow = { id: string; content: string; body_blob_hash: string | null; v
   body_text: string | null; snapshot_json: string };
 type Statement = { sql: string; params: DbParams };
 
-/** The current version of every node as the planner reads it; a node whose body disagrees with its version stays as is. */
+/** The current version of every node as the planner reads it. */
 function sourceRecords(rows: readonly SourceRow[]) {
   const records: NativeSyncNodeRecord[] = [];
   for (const row of rows) {
     const snapshot = JSON.parse(row.snapshot_json) as NativeSyncNodeRecord['snapshot'];
-    if (snapshot.body_blob_hash && hashTextBody(row.content) !== snapshot.body_blob_hash) continue;
-    records.push({ ancestor_version_ids: [], body_text: row.content, content_hash: row.content_hash,
+    // A body this device does not hold completely is unknown to the plan, which then keeps the whole unit as is.
+    const complete = !snapshot.body_blob_hash || hashTextBody(row.content) === snapshot.body_blob_hash;
+    records.push({ ancestor_version_ids: [], body_text: complete ? row.content : null, content_hash: row.content_hash,
       host_name: row.host_name, object_id: row.id, object_type: 'node', parent_version_id: row.parent_version_id,
       snapshot, updated_at: snapshot.updated_at, version_created_at: row.version_created_at,
       version_id: row.version_id });
