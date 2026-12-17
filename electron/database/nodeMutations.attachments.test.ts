@@ -139,7 +139,8 @@ it('keeps shared inline images until the last body reference is permanently dele
     pdfSearchRows: 0
   });
 
-  await expect(fs.stat(filePath)).rejects.toMatchObject({ code: 'ENOENT' });
+  // The file stays on disk; unreferenced attachments are removed later from the attachment manager.
+  await expect(fs.stat(filePath)).resolves.toBeDefined();
 });
 
 it('keeps shared pdf attachments until the last mounted node is permanently deleted, then clears index rows too', async () => {
@@ -192,5 +193,6 @@ it('keeps shared pdf attachments until the last mounted node is permanently dele
      WHERE object_type = 'pdf_page_text' AND object_id = ?`,
     [`${PDF_ID}:1`]
   )).toBeUndefined();
-  await expect(fs.stat(filePath)).rejects.toMatchObject({ code: 'ENOENT' });
+  // The file stays on disk; unreferenced attachments are removed later from the attachment manager.
+  await expect(fs.stat(filePath)).resolves.toBeDefined();
 });

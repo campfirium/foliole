@@ -1,14 +1,16 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-const { getFormalImportFailureMessage, getFormalImportLatestResult } = vi.hoisted(() => ({
+const { getFormalImportFailureMessage, getFormalImportLatestResult, getFormalImportWebLinkFallback } = vi.hoisted(() => ({
+  getFormalImportWebLinkFallback: vi.fn((): null => null),
   getFormalImportFailureMessage: vi.fn((): string | null => null),
   getFormalImportLatestResult: vi.fn((): { nodeId: string | null; resultStatus: 'degraded' | 'failed' | 'imported' } | null => null)
 }));
 
 vi.mock('../hooks/useFormalImport', () => ({
   getFormalImportFailureMessage,
-  getFormalImportLatestResult
+  getFormalImportLatestResult,
+  getFormalImportWebLinkFallback
 }));
 
 vi.mock('./WorkspaceMainTitleBar', () => ({
