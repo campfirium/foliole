@@ -33,6 +33,9 @@ export function increaseMarkdownHeadingLevels(content: string) {
       if (!headingMatch) {
         return line;
       }
+      if (headingMatch[2].length >= 6) {
+        return line;
+      }
       return `${headingMatch[1]}${headingMatch[2]}#${headingMatch[3]}`;
     })
     .join('\n');
