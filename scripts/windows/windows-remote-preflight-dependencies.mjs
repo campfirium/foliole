@@ -65,13 +65,16 @@ export function npmFailureLines(output) {
 // Installs the locked dependencies only when the lock or the installed tree
 // changed since this action last materialized them; any other action that
 // reinstalls node_modules moves the installed stamp and forces a refresh.
-export async function ensureWindowsPreflightDependencies({ ciArgs, ciCommand, execute, fsApi, home, paths }) {
+export async function ensureWindowsPreflightDependencies({ ciArgs, ciCommand = 'ci', execute, fsApi, home, paths }) {
   const lock = fsApi.readFileSync(path.join(paths.repoRoot, 'package-lock.json'));
   const lockSha256 = createHash('sha256').update(lock).digest('hex');
+  // A different install mode must not reuse a tree another mode left behind.
+  const mode = ciCommand === 'ci' && !ciArgs?.length ? undefined : [ciCommand, ...(ciArgs ?? [])].join(' ');
   const markerPath = path.join(paths.repoRoot, ...MARKER);
   const marker = readMarker(fsApi, markerPath);
   const stamp = installedStamp(fsApi, paths.repoRoot);
-  if (stamp !== null && marker?.lockSha256 === lockSha256 && marker.installedStamp === stamp) {
+  if (stamp !== null && marker?.lockSha256 === lockSha256 && marker.installedStamp === stamp
+      && marker.mode === mode) {
     return { installed: false, lockSha256, output: '' };
   }
   await assertNodeModulesUnoccupied({ execute, paths });
@@ -93,7 +96,7 @@ export async function ensureWindowsPreflightDependencies({ ciArgs, ciCommand, ex
   }
   fsApi.mkdirSync(path.dirname(markerPath), { recursive: true });
   fsApi.writeFileSync(markerPath, `${JSON.stringify({
-    installedStamp: installedStamp(fsApi, paths.repoRoot), lockSha256
+    installedStamp: installedStamp(fsApi, paths.repoRoot), lockSha256, ...(mode ? { mode } : {})
   }, null, 2)}\n`, 'utf8');
   return { installed: true, lockSha256, output };
 }
