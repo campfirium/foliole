@@ -203,3 +203,51 @@ it('reports toc targets that point to non-linear spine items', async () => {
   expect(imported.resultStatus).toBe('degraded');
   expect(imported.degradedReason).toContain('EPUB TOC target is non-linear spine item');
 });
+
+function readImportedTree() {
+  return openDatabaseConnection().sqlite
+    .prepare(`SELECT n.title, p.title AS parentTitle, ${buildNodeBodyContentSql()} AS content FROM nodes n
+      LEFT JOIN nodes p ON p.id = n.parent_id
+      LEFT JOIN content_blob_data cbd ON cbd.hash = n.body_blob_hash ORDER BY n.title ASC`)
+    .all() as Array<{ content: string; parentTitle: string | null; title: string }>;
+}
+
+function nestedBaseNavPoints() {
+  return '<navPoint><navLabel><text>Part 3</text></navLabel><content src="text/book.xhtml#part-3"/>'
+    + '<navPoint><navLabel><text>3.1 First</text></navLabel><content src="text/book.xhtml"/></navPoint>'
+    + `${navPoint('3.2 Second', 's32')}</navPoint>`;
+}
+
+async function importNestedBaseBook(body: string) {
+  const filePath = await writeEpub(createFragmentBookEntries({ body, navPoints: nestedBaseNavPoints() }));
+  await runEpubImport(
+    { adapterId: 'text_file', filePath, kind: 'epub', sourceName: path.basename(filePath) },
+    '2026-04-01T12:01:00.000Z'
+  );
+  const tree = readImportedTree();
+  return (title: string) => tree.find((node) => node.title === title);
+}
+
+it('starts an anchorless TOC child after its same-file parent anchor instead of leaving it empty', async () => {
+  const find = await importNestedBaseBook(
+    '<h1 id="part-3">Part 3</h1><h2>3.1 First</h2><p>Body of 3.1.</p><h2 id="s32">3.2 Second</h2><p>Body of 3.2.</p>'
+  );
+
+  expect(find('Part 3')?.content).not.toContain('Body of 3.1.');
+  expect(find('3.1 First')).toEqual(expect.objectContaining({ parentTitle: 'Part 3' }));
+  expect(find('3.1 First')?.content).toContain('Body of 3.1.');
+  expect(find('3.1 First')?.content).not.toContain('Body of 3.2.');
+  expect(find('3.2 Second')?.content).toContain('Body of 3.2.');
+});
+
+it('finds an anchor written on a section that wraps the chapter', async () => {
+  const find = await importNestedBaseBook(
+    '<section id="part-3"><h1>Part 3</h1><h2>3.1 First</h2><p>Body of 3.1.</p></section>'
+    + '<section id="s32"><h2>3.2 Second</h2><p>Body of 3.2.</p></section>'
+  );
+
+  expect(find('Part 3')?.content).not.toContain('Body of 3.1.');
+  expect(find('3.1 First')?.content).toContain('Body of 3.1.');
+  expect(find('3.1 First')?.content).not.toContain('Body of 3.2.');
+  expect(find('3.2 Second')?.content).toContain('Body of 3.2.');
+});

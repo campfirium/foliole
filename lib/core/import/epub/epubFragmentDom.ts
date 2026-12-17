@@ -95,6 +95,30 @@ export function blockContainsFragment(node: HtmlNode, fragment: string): boolean
   return node.childNodes.some((child) => blockContainsFragment(child, fragment));
 }
 
+function findFragmentNode(nodes: HtmlNode[], fragment: string): HtmlNode | null {
+  for (const node of nodes) {
+    if (nodeHasFragment(node, fragment)) return node;
+    const found = 'childNodes' in node ? findFragmentNode(node.childNodes, fragment) : null;
+    if (found) return found;
+  }
+  return null;
+}
+
+function isDescendantOf(node: HtmlNode, ancestor: HtmlNode) {
+  for (let current = (node as { parentNode?: HtmlNode | null }).parentNode; current; current = (current as { parentNode?: HtmlNode | null }).parentNode) {
+    if (current === ancestor) return true;
+  }
+  return false;
+}
+
+/** Index of the block where a fragment starts; an anchor on an expanded container starts at its first block. */
+export function findFragmentBlockIndex(blocks: HtmlNode[], rootNodes: HtmlNode[], fragment: string) {
+  const direct = blocks.findIndex((block) => blockContainsFragment(block, fragment));
+  if (direct >= 0) return direct;
+  const target = findFragmentNode(rootNodes, fragment);
+  return target ? blocks.findIndex((block) => isDescendantOf(block, target)) : -1;
+}
+
 export function countFragmentMatches(nodes: HtmlNode[], fragment: string) {
   let count = 0;
   const visit = (node: HtmlNode) => {

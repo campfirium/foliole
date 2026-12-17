@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { increaseMarkdownHeadingLevels } from './epubImportChapterHeuristics';
+import { increaseMarkdownHeadingLevels } from './epubImportChapterHeuristics.js';
 
 describe('increaseMarkdownHeadingLevels', () => {
   it('demotes headings by one level and keeps the deepest level at six', () => {

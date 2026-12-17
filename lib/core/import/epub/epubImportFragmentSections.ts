@@ -5,10 +5,10 @@ import type { PreparedImportEmbeddedImage } from '../contract.js';
 import { buildChapterMarkdown } from './epubChapterMarkdown.js';
 import { collectManagedEpubImages } from './epubEmbeddedImages.js';
 import {
-  blockContainsFragment,
   collectRenderableBlocks,
   countFragmentMatches,
   findBody,
+  findFragmentBlockIndex,
   normalizeFragment,
   serializeBlocks
 } from './epubFragmentDom.js';
@@ -51,6 +51,24 @@ function entriesForChapter(toc: EpubTocEntry[], chapterHref: string) {
   };
   visit(toc);
   return entries;
+}
+
+/** The nearest TOC ancestor of the anchorless entry for this file that points into the same file. */
+function findBaseEntryAnchorParent(toc: EpubTocEntry[], chapterHref: string) {
+  let found: { base: EpubTocEntry; parent: EpubTocEntry } | null = null;
+  const visit = (items: EpubTocEntry[], ancestors: EpubTocEntry[]) => {
+    for (const item of items) {
+      if (found) return;
+      if (item.href === chapterHref) {
+        const parent = [...ancestors].reverse().find((ancestor) => stripFragment(ancestor.href) === chapterHref && fragmentKey(ancestor.href));
+        if (parent) found = { base: item, parent };
+        return;
+      }
+      visit(item.children, [...ancestors, item]);
+    }
+  };
+  visit(toc, []);
+  return found as { base: EpubTocEntry; parent: EpubTocEntry } | null;
 }
 
 function hasBaseEntry(toc: EpubTocEntry[], chapterHref: string) {
@@ -120,7 +138,7 @@ function buildIntroChapter(
   if (blocks.map(textOf).join('') !== textOf(body)) return null;
   const starts = tocEntries.map((entry) => {
     const fragment = normalizeFragment(fragmentKey(entry.href) ?? '');
-    return fragment ? blocks.findIndex((block) => blockContainsFragment(block, fragment)) : -1;
+    return fragment ? findFragmentBlockIndex(blocks, body.childNodes, fragment) : -1;
   });
   if (starts.some((start) => start < 0)) return null;
   const html = serializeBlocks(blocks.slice(0, Math.min(...starts)));
@@ -143,7 +161,8 @@ function splitChapterByFragments(
   chapter: FragmentSourceChapter,
   tocEntries: EpubTocEntry[],
   includePreambleInFirstFragment: boolean,
-  entries: ReadonlyMap<string, Uint8Array>
+  entries: ReadonlyMap<string, Uint8Array>,
+  baseAfter: EpubTocEntry | null = null
 ) {
   const document = parse(chapter.rawHtml);
   const body = findBody(document);
@@ -151,21 +170,23 @@ function splitChapterByFragments(
   const located = tocEntries.map((entry) => {
     const fragment = normalizeFragment(fragmentKey(entry.href) ?? '');
     const matches = fragment ? countFragmentMatches(body?.childNodes ?? [], fragment) : 0;
-    const blockIndex = fragment ? blocks.findIndex((block) => blockContainsFragment(block, fragment)) : -1;
+    const blockIndex = fragment ? findFragmentBlockIndex(blocks, body?.childNodes ?? [], fragment) : -1;
     return { blockIndex, entry, fragment, matches };
   });
 
-  const findNextPhysicalBlockIndex = (blockIndex: number) => located.reduce<number | null>((next, candidate) => {
-    if (candidate.blockIndex <= blockIndex) return next;
-    return next === null ? candidate.blockIndex : Math.min(next, candidate.blockIndex);
-  }, null);
+  const baseStart = resolveBaseStart(located, baseAfter);
+  const findNextPhysicalBlockIndex = (blockIndex: number) => [...located.map((item) => item.blockIndex), baseStart ?? -1]
+    .reduce<number | null>((next, candidate) => {
+      if (candidate <= blockIndex) return next;
+      return next === null ? candidate : Math.min(next, candidate);
+    }, null);
 
   const foundIndexes = located.flatMap((item) => item.blockIndex >= 0 ? [item.blockIndex] : []);
   // With no anchor to cut at, splitting would leave every section empty and drop the page.
   if (foundIndexes.length === 0) return null;
   const firstBlockIndex = Math.min(...foundIndexes);
 
-  return located.map((item, index) => {
+  const sections = located.map((item, index) => {
     if (!item.fragment || item.blockIndex < 0) {
       return buildMissingFragmentChapter(chapter, item.entry, `EPUB TOC fragment could not be matched: ${item.entry.href ?? item.fragment}`);
     }
@@ -183,6 +204,34 @@ function splitChapterByFragments(
       index
     });
   });
+  if (baseStart === null) return { base: null, sections };
+  // The parent page keeps only its own heading, like an empty intro; health checks skip it.
+  const parentIndex = located.findIndex((item) => item.entry === baseAfter);
+  const parentSection = sections[parentIndex];
+  if (parentSection && !parentSection.content.trim()) parentSection.withoutIntro = true;
+  const baseEnd = located.reduce((end, item) => item.blockIndex >= baseStart ? Math.min(end, item.blockIndex) : end, blocks.length);
+  return { base: buildBaseChapter(chapter, blocks.slice(baseStart, baseEnd), entries), sections };
+}
+
+// The anchorless child starts after the block holding its parent's anchor (TOC "Part 3 > 3.1").
+function resolveBaseStart(located: Array<{ blockIndex: number; entry: EpubTocEntry }>, baseAfter: EpubTocEntry | null) {
+  if (!baseAfter) return null;
+  const parent = located.find((item) => item.entry === baseAfter);
+  return parent && parent.blockIndex >= 0 ? parent.blockIndex + 1 : null;
+}
+
+function buildBaseChapter(chapter: FragmentSourceChapter, blocks: HtmlNode[], entries: ReadonlyMap<string, Uint8Array>): FragmentChapter {
+  const html = serializeBlocks(blocks);
+  const markdown = html ? buildChapterMarkdown(`<body>${html}</body>`, chapter.title) : null;
+  const content = markdown?.content ?? '';
+  return {
+    ...chapter,
+    content,
+    degradedReason: markdown?.degradedReason ?? null,
+    embeddedImages: collectManagedEpubImages(content, chapter.href, entries),
+    rawHtml: html,
+    withoutIntro: !content
+  };
 }
 
 export function splitEpubChaptersByTocFragments(input: {
@@ -197,9 +246,11 @@ export function splitEpubChaptersByTocFragments(input: {
     if (tocEntries.length === 0) return [chapter];
     const intro = keepBaseChapter ? buildIntroChapter(chapter, tocEntries, input.entries) : null;
     if (!intro && tocEntries.length <= 1) return [chapter];
-    const fragments = splitChapterByFragments(chapter, tocEntries, !keepBaseChapter, input.entries);
-    if (!fragments) return [chapter];
-    return keepBaseChapter ? [intro ?? chapter, ...fragments] : fragments;
+    const anchorParent = intro ? findBaseEntryAnchorParent(input.toc, chapter.href)?.parent ?? null : null;
+    const split = splitChapterByFragments(chapter, tocEntries, !keepBaseChapter || anchorParent !== null, input.entries, anchorParent);
+    if (!split) return [chapter];
+    if (split.base) return [split.base, ...split.sections];
+    return keepBaseChapter ? [intro ?? chapter, ...split.sections] : split.sections;
   });
   const chapterHrefs = new Set(input.chapters.map((chapter) => chapter.href));
   const nonLinearChapters = Array.from(input.nonLinearHrefs ?? []).flatMap((href) => {
