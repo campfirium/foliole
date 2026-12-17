@@ -10,11 +10,11 @@ import {
   restorePointStatKey
 } from './automaticBackupProof.js';
 import type { ApplicationDatabaseBackupEntry } from './backupCatalog.js';
-import { sameFileBytes } from './sameFileBytes.js';
 import {
   commitVerifiedCompressedSqliteFile,
   materializeCompressedSqliteBackup
 } from './compressedSqliteBackup.js';
+import { sameFileBytes } from './sameFileBytes.js';
 import {
   backupSqliteDatabase,
   type BackupSqliteDatabaseOptions,

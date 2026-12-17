@@ -45,8 +45,8 @@ export function CompanionNodeLinkProvider(props: {
   const value = useMemo(() => open, [open]);
   return <CompanionNodeLinkContext.Provider value={value}>
     {props.children}
-    {message ? <div className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex justify-center px-4" role="status">
-      <p className="max-w-full rounded-full bg-companion-subtle px-4 py-2 text-sm text-foreground shadow-lg">{message}</p>
+    {message ? <div className="pointer-events-none fixed inset-x-0 bottom-24 z-floating flex justify-center px-4" role="status">
+      <p className="max-w-full rounded-full bg-companion-subtle px-4 py-2 text-sm text-foreground shadow-popover">{message}</p>
     </div> : null}
   </CompanionNodeLinkContext.Provider>;
 }

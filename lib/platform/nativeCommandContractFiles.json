@@ -5,6 +5,7 @@
   "lib/platform/nativeAssistantContract.ts",
   "lib/platform/nativeAssistantImageContract.ts",
   "lib/platform/nativeAssistantModelSettingsContract.ts",
+  "lib/platform/nativeAttachmentListContract.ts",
   "lib/platform/nativeBackupSearchContract.ts",
   "lib/platform/nativeContract.ts",
   "lib/platform/nativeDiscoursePublishContract.ts",

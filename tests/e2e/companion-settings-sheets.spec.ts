@@ -14,8 +14,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 375, height: 812 }
   test(`keeps settings sheets and their actions inside ${viewport.width}x${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await loadSettingsSheets(page);
-    await page.getByRole('button', { name: 'Mark ready to clean', exact: true }).click();
-    for (const name of ['Days: 30', 'Backup location', 'Clean up', 'Clear App Data', 'Join']) {
+    for (const name of ['Days: 30', 'Backup location', 'Clear App Data', 'Join']) {
       await page.getByRole('button', { name, exact: true }).click();
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();

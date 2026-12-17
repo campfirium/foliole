@@ -13,7 +13,8 @@ const root = path.resolve('android/app/src/main/java/com/foliole/android');
 const stubs = {
   'Context.java': `package android.content;
     public class Context { private final java.io.File files; public Context(java.io.File files) { this.files = files; }
-      public java.io.File getFilesDir() { return files; } }`,
+      public java.io.File getFilesDir() { return files; }
+      public java.io.File getCacheDir() { return files; } }`,
   'ErrnoException.java': 'package android.system; public class ErrnoException extends Exception { public int errno = OsConstants.ENOENT; }',
   'StructStat.java': 'package android.system; public final class StructStat { public final int st_mode; public StructStat(int mode) { st_mode = mode; } }',
   'OsConstants.java': `package android.system; public final class OsConstants {
@@ -34,7 +35,10 @@ const stubs = {
   'PluginCall.java': `package com.getcapacitor;
     public class PluginCall { private final java.util.Map<String, String> data;
       public PluginCall(java.util.Map<String, String> data) { this.data = data; }
-      public String getString(String key) { return data.get(key); } }`
+      public String getString(String key) { return data.get(key); }
+      public Long getLong(String key) { String v = data.get(key); return v == null ? null : Long.valueOf(v); }
+      public Integer getInt(String key) { String v = data.get(key); return v == null ? null : Integer.valueOf(v); }
+      public Boolean getBoolean(String key, boolean fallback) { String v = data.get(key); return v == null ? fallback : Boolean.valueOf(v); } }`
 };
 
 const fixture = `package com.foliole.android;
@@ -110,6 +114,7 @@ it('publishes a hashed remote image without re-reading it and still checks an ex
     { encoding: 'utf8', timeout: 30000 });
     expect(compiled.error).toBeUndefined();
     expect(compiled.stderr).not.toMatch(/error/u);
+    if (compiled.status !== 0) throw new Error(`javac failed: ${compiled.stdout}${compiled.stderr}`);
     expect(compiled.status).toBe(0);
     const result = spawnSync(binary('java'), ['-cp', directory, 'com.foliole.android.RemoteImagePublishFixture'],
       { encoding: 'utf8', timeout: 15000 });

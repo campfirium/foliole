@@ -13,9 +13,9 @@ import type { NativeWebLinkFallback } from '../../../../../lib/platform/nativeIm
 import { REMOTE_FILE_READ_MAX_BYTES, REMOTE_IMAGE_MAX_REDIRECTS, type RemoteFileDownload } from '../../../../../lib/platform/remoteImageResourceContract';
 import { isAllowedRemoteImageHostname } from '../../../../../lib/platform/remoteImageUrlGuard';
 import { INBOX_NODE_ID } from '../../../../features/nodes/model/specialNodes';
-import { invalidateAttachmentResourceResolution } from '../../attachmentResources';
 import { requireAvailableCompanionRuntime } from '../../companionRuntimeCapabilities';
 import { FolioleCompanionSync } from '../../companionWorkspaceRuntimeRepository';
+import { invalidateImportedAttachmentResolution } from '../../external/importedAttachmentResolution';
 import type { SelectedImportFile } from '../../runtime/selectedFileImportContracts';
 import { decodeCompanionFileBytes } from '../sync/framed/companionFileBytes';
 
@@ -158,7 +158,7 @@ function persistWebPage(prepared: ReturnType<typeof createPreparedDesktopTextImp
     const node = await persistCompanionImportedTextWithDb(db, prepared, extras.parentNodeId, extras.resources, [],
       extras.imageSources);
     for (const resource of extras.resources) {
-      invalidateAttachmentResourceResolution(resource.storage_key);
+      invalidateImportedAttachmentResolution(resource.storage_key);
       await recordFramedSyncResourceAvailability(db, [resource.storage_key.slice(0, 64)], true);
       await completeFolderAttachmentCopy(db, resource.storage_key);
     }
