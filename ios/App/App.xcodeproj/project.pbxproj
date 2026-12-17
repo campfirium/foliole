@@ -96,6 +96,7 @@
 		50F203011FED79650016851F /* FoliolePhysicalArticleImageUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F203021FED79650016851F /* FoliolePhysicalArticleImageUITests.swift */; };
 		50F205011FED79650016851F /* FoliolePhysicalFontUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F205021FED79650016851F /* FoliolePhysicalFontUITests.swift */; };
 		50F204011FED79650016851F /* FoliolePhysicalT111LinkUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F204021FED79650016851F /* FoliolePhysicalT111LinkUITests.swift */; };
+		50F2D0A01FED79650016851F /* FoliolePhysicalImportUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F2D0A11FED79650016851F /* FoliolePhysicalImportUITests.swift */; };
 		50F110011FED79650016851F /* FolioleAcceptanceSyncEventProjectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F110021FED79650016851F /* FolioleAcceptanceSyncEventProjectionTests.swift */; };
 		50F203111FED79650016851F /* FolioleArticleImageProjectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F203121FED79650016851F /* FolioleArticleImageProjectionTests.swift */; };
 		50F110111FED79650016851F /* FolioleAcceptanceGroupDiscoveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F110121FED79650016851F /* FolioleAcceptanceGroupDiscoveryTests.swift */; };
@@ -253,6 +254,7 @@
 		50F203021FED79650016851F /* FoliolePhysicalArticleImageUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoliolePhysicalArticleImageUITests.swift; sourceTree = "<group>"; };
 		50F205021FED79650016851F /* FoliolePhysicalFontUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoliolePhysicalFontUITests.swift; sourceTree = "<group>"; };
 		50F204021FED79650016851F /* FoliolePhysicalT111LinkUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoliolePhysicalT111LinkUITests.swift; sourceTree = "<group>"; };
+		50F2D0A11FED79650016851F /* FoliolePhysicalImportUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoliolePhysicalImportUITests.swift; sourceTree = "<group>"; };
 		50F100031FED79650016851F /* AppPhysicalUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AppPhysicalUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		50F110021FED79650016851F /* FolioleAcceptanceSyncEventProjectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioleAcceptanceSyncEventProjectionTests.swift; sourceTree = "<group>"; };
 		50F203121FED79650016851F /* FolioleArticleImageProjectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioleArticleImageProjectionTests.swift; sourceTree = "<group>"; };
@@ -463,6 +465,7 @@
 				50F203021FED79650016851F /* FoliolePhysicalArticleImageUITests.swift */,
 				50F205021FED79650016851F /* FoliolePhysicalFontUITests.swift */,
 				50F204021FED79650016851F /* FoliolePhysicalT111LinkUITests.swift */,
+				50F2D0A11FED79650016851F /* FoliolePhysicalImportUITests.swift */,
 				50F100421FED79650016851F /* FoliolePhysicalPermissionUITests.swift */,
 				50F220121FED79650016851F /* FoliolePhysicalOfflineJourneyUITests.swift */,
 				50F100321FED79650016851F /* FoliolePhysicalSyncGroupMutationUITestSupport.swift */,
@@ -772,6 +775,7 @@
 				50F203011FED79650016851F /* FoliolePhysicalArticleImageUITests.swift in Sources */,
 				50F205011FED79650016851F /* FoliolePhysicalFontUITests.swift in Sources */,
 				50F204011FED79650016851F /* FoliolePhysicalT111LinkUITests.swift in Sources */,
+				50F2D0A01FED79650016851F /* FoliolePhysicalImportUITests.swift in Sources */,
 				50F100411FED79650016851F /* FoliolePhysicalPermissionUITests.swift in Sources */,
 				50F220111FED79650016851F /* FoliolePhysicalOfflineJourneyUITests.swift in Sources */,
 				50F100311FED79650016851F /* FoliolePhysicalSyncGroupMutationUITestSupport.swift in Sources */,
