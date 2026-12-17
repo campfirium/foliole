@@ -26,6 +26,7 @@ import { migrateForegroundSources, retireForegroundIdentityTriggers } from './fo
 import { INVALIDATE_ALL_SYNC_DIGESTS, INVALIDATE_UNREADY_SYNC_DIGESTS, migrateFramedSyncDigests } from './framedSyncDigestSchema.js';
 import { migrateFramedSyncInventoryLookups } from './framedSyncInventoryLookupMigration.js';
 import { reinstallNodeHistoryInventoryUpdates } from './framedSyncInventorySchema.js';
+import { migrateNodeFrontmatter } from './frontmatterMigration.js';
 import { migrateFsrs7 } from './fsrs7Migration.js';
 import { migrateImportLookupIndexes } from './importLookupIndexes.js';
 import { migrateIndependentImportHistoryInventory } from './independentImportHistoryInventoryMigration.js';
@@ -141,5 +142,7 @@ export const SYNC_MODEL_SCHEMA_MIGRATIONS: NumberedSchemaMigration[] = [
   // Images with a bracketed label are now read as references.
   { version: 218, migrate: resetAttachmentReferenceCache },
   // Leading YAML moves into its own node field; this step only adds the empty column.
-  { version: 219, migrate: db => addColumnIfMissing(db, 'nodes', 'frontmatter', 'TEXT') }
+  { version: 219, migrate: db => addColumnIfMissing(db, 'nodes', 'frontmatter', 'TEXT') },
+  // Moves the leading YAML of every node into that field as one deterministic successor version.
+  { version: 220, migrate: db => { migrateNodeFrontmatter(db); } }
 ];

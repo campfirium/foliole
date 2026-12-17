@@ -4,6 +4,7 @@ import { expect, it, vi } from 'vitest';
 
 import { VIRTUAL_PUBLISHED_NODE_ID } from '../../../../../../lib/core/database/specialNodeIds.js';
 import { removeFolioleWebBinding, writeFolioleWebBinding } from '../../../../../../lib/core/foliolePublish/folioleWebPublishFrontmatter.js';
+import { splitNodeFrontmatterAndBody } from '../../../../../../lib/core/markdown/leadingFrontmatter.js';
 import type { DbParams, DbRow } from '../../../../../../lib/core/sync/dbPort.js';
 import { COMPANION_DATABASE_VERSION } from '../../../../../../lib/platform/nativeCompanionContract.js';
 import { createCompanionRequestFixture } from '../../../../../test/companionRequestSync.testSupport.js';
@@ -112,6 +113,12 @@ it('finishes a real HTTP update when its snapshot interrupts attachment observat
 });
 
 
+// The node stores its leading YAML in its own field, apart from the body.
+function seedFields(source: string) {
+  const { body, frontmatter } = splitNodeFrontmatterAndBody(source);
+  return { content: body, ...(frontmatter === null ? {} : { frontmatter }) };
+}
+
 it('syncs a desktop publication and its withdrawal to a separate mobile database', async () => {
   invalidateCompanionReadingScope();
   const host = await createCompanionRequestFixture();
@@ -122,20 +129,20 @@ it('syncs a desktop publication and its withdrawal to a separate mobile database
     site: 'https://example.com', url: 'https://example.com/topics/1/'
   });
   try {
-    await host.fixture.right.seed({ nodeId, title, content: published });
+    await host.fixture.right.seed({ nodeId, title, ...seedFields(published) });
     await host.sync();
     const before = await refreshCompanionWorkspaceSnapshot({ kind: 'full' });
     expect(resolveCompanionFolderViewByNodeId(before, VIRTUAL_PUBLISHED_NODE_ID)?.items.map(item => item.nodeId))
       .toEqual([nodeId]);
 
     const withdrawn = removeFolioleWebBinding(published);
-    await host.fixture.right.seed({ nodeId, title, content: withdrawn });
+    await host.fixture.right.seed({ nodeId, title, ...seedFields(withdrawn) });
     await host.sync();
     const after = await refreshCompanionWorkspaceSnapshot();
     expect(resolveCompanionFolderViewByNodeId(after, VIRTUAL_PUBLISHED_NODE_ID)?.items).toEqual([]);
     const reloaded = await loadIosCompanionWorkspaceSnapshot(host.db);
     expect(resolveCompanionFolderViewByNodeId(reloaded, VIRTUAL_PUBLISHED_NODE_ID)?.items).toEqual([]);
-    const sql = 'SELECT content FROM nodes WHERE id = ?';
+    const sql = "SELECT COALESCE(frontmatter, '') || content FROM nodes WHERE id = ?";
     const desktop = new Database(host.fixture.rightSnapshot.databasePath, { readonly: true });
     try {
       expect(desktop.prepare(sql).pluck().get(nodeId)).toBe(withdrawn);

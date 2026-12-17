@@ -5,6 +5,7 @@ import { NODE_DELETED_AT_INDEX_RETIREMENT, NODE_IMPORT_FINGERPRINT_INDEX_SCHEMA 
 import { migrateCompanionDailyFlowReadiness } from './dailyFlowReadinessMigration.js';
 import { INVALIDATE_ALL_SYNC_DIGESTS } from './framedSyncDigestSchema.js';
 import { reinstallNodeHistoryInventoryUpdates } from './framedSyncInventorySchema.js';
+import { migrateCompanionNodeFrontmatter } from './frontmatterMigration.js';
 import { migrateCompanionIndependentImportHistoryInventory } from './independentImportHistoryInventoryMigration.js';
 import { migrateCompanionLocalDerivedIndexes } from './localDerivedIndexMigration.js';
 import { RETIRE_COVERED_NODE_CHILD_STATE } from './nodeTombstoneStateRetirementMigration.js';
@@ -46,4 +47,6 @@ export async function migrateCompanionNodeInventoryVersions(db: DbPort, currentV
     const columns = await db.query<{ name: string }>('PRAGMA table_info(nodes)');
     if (!columns.some(column => column.name === 'frontmatter')) await db.run('ALTER TABLE nodes ADD COLUMN frontmatter TEXT');
   }
+  // Leading YAML moves into that column, the same deterministic step the desktop library runs.
+  if (currentVersion < 132 && targetVersion >= 132) await migrateCompanionNodeFrontmatter(db);
 }

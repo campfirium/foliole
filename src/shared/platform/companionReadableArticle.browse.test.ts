@@ -43,7 +43,7 @@ function createSnapshot(): WorkspaceSnapshot {
       'folder-2': createNodeRecord({ id: 'folder-2', kind: 'folder', parentNodeId: 'folder-1', title: 'Nested folder' }),
       'folder-3': createNodeRecord({ deletedAt: '2026-04-22T11:00:00.000Z', id: 'folder-3', kind: 'folder', title: 'Archived folder' }),
       'node-1': createNodeRecord({ content: '# Older\n\nOlder body', id: 'node-1', parentNodeId: 'folder-1', title: 'Older note', updatedAt: '2026-04-20T10:00:00.000Z' }),
-      'node-2': createNodeRecord({ content: '---\nauthor: Ada\n---\n# Newer\n\nLatest body', id: 'node-2', parentNodeId: 'folder-2', title: 'Newer note', updatedAt: '2026-04-21T10:00:00.000Z' }),
+      'node-2': createNodeRecord({ content: '# Newer\n\nLatest body', frontmatter: '---\nauthor: Ada\n---\n', id: 'node-2', parentNodeId: 'folder-2', title: 'Newer note', updatedAt: '2026-04-21T10:00:00.000Z' }),
       'node-3': createNodeRecord({ id: 'node-3', parentNodeId: 'folder-1', title: 'Empty note', updatedAt: '2026-04-22T10:00:00.000Z' }),
       'node-4': createNodeRecord({ content: '# Hidden\n\nShould not show', deletedAt: '2026-04-22T12:00:00.000Z', id: 'node-4', parentNodeId: 'folder-1', title: 'Hidden note' }),
       'node-5': createNodeRecord({ content: '# Child\n\nShould not show', id: 'node-5', parentNodeId: 'node-2', title: 'Child topic' }),

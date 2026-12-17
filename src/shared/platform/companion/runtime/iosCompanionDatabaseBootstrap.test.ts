@@ -102,8 +102,8 @@ function updateMeta(sql: string, values: unknown[], meta: Map<string, string>) {
 describe('iosCompanionDatabaseBootstrap version contract', () => {
   it('tracks the latest shared companion migration independently of the desktop schema', async () => {
     expect(COMPANION_DATABASE_VERSION).toBe(
-      // The leading-YAML column (131) installs outside the historical beforeVersion plan.
-      Math.max(131, COMPANION_TEXT_BODY_OWNERSHIP_VERSION,
+      // The leading-YAML column (131) and its move (132) install outside the historical beforeVersion plan.
+      Math.max(132, COMPANION_TEXT_BODY_OWNERSHIP_VERSION,
         ...ANDROID_COMPANION_MIGRATION_PLAN.map((migration) => migration.beforeVersion))
     );
     const { connection, manager } = harness({ existed: true, storedId: 'ios-device', version: 113 });

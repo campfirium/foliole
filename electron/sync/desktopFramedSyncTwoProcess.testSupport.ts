@@ -173,7 +173,7 @@ function startFixtureProcess(input: FixtureProcessInput) {
     diagnostics: () => diagnostics, invoke: send,
     init: async () => parseSnapshot(await send('init')),
     seed: async (args: Readonly<{
-      anchorLink?: NativeWorkspaceAnchorLink; content: string; kind?: 'folder' | 'item' | 'topic'; nodeId: string;
+      anchorLink?: NativeWorkspaceAnchorLink; content: string; frontmatter?: string; kind?: 'folder' | 'item' | 'topic'; nodeId: string;
       parentNodeId?: string; title: string; updatedAt?: string
     }>) =>
       parseSnapshot(await send('seed', args)),

@@ -119,6 +119,7 @@ function seed(args: Readonly<Record<string, unknown>>) {
     anchorLink: asAnchorLink(args.anchorLink, 'anchorLink'),
     content: String(args.content),
     createdAt: '2026-10-05T00:00:00.000Z',
+    ...(typeof args.frontmatter === 'string' ? { frontmatter: args.frontmatter } : {}),
     isTitleManual: true,
     kind: args.kind === 'item' || args.kind === 'folder' ? args.kind : 'topic',
     nodeId: String(args.nodeId),

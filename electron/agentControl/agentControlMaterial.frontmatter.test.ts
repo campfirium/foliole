@@ -44,7 +44,8 @@ function readField(id: string) {
 
 it('splits YAML out of agent-written text and reads it back joined', () => {
   const source = '---\ntags: [a]\n---\n\n# Note\n\nAlpha text here.';
-  const { material } = createAgentControlMaterial({ content: source, kind: 'topic', parentId: null, title: 'Note' });
+  const created = createAgentControlMaterial({ content: source, kind: 'topic', parentId: null, title: 'Note' });
+  const material = readAgentControlMaterial(created.material.id)!;
   expect(readField(material.id)).toEqual({ content: '\n# Note\n\nAlpha text here.', frontmatter: '---\ntags: [a]\n---\n' });
   expect(readAgentControlMaterial(material.id, 'full')?.content).toBe(source);
 
@@ -59,7 +60,8 @@ it('splits YAML out of agent-written text and reads it back joined', () => {
 
 it('maps excerpt offsets read from the joined text onto the body', () => {
   const source = '---\ntags: [a]\n---\n\n# Note\n\nAlpha text here.';
-  const { material } = createAgentControlMaterial({ content: source, kind: 'topic', parentId: null, title: 'Note' });
+  const created = createAgentControlMaterial({ content: source, kind: 'topic', parentId: null, title: 'Note' });
+  const material = readAgentControlMaterial(created.material.id)!;
   const from = source.indexOf('Alpha');
   const child = createAgentControlTextExcerpt({
     expectedUpdatedAt: material.updated_at, from, sourceId: material.id, to: from + 'Alpha text here.'.length
