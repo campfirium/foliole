@@ -21,12 +21,25 @@ function createImageResponse(body: BodyInit | null, headers: Record<string, stri
 }
 
 it('rejects unsupported image mime subtypes', async () => {
-  const transport = vi.fn(async () => createImageResponse(new TextEncoder().encode('<svg></svg>'), {
-    'content-type': 'image/svg+xml'
+  const transport = vi.fn(async () => createImageResponse(new TextEncoder().encode('tiff'), {
+    'content-type': 'image/tiff'
   }));
 
   await expect(downloadRemoteImageBytes(SOURCE_URL, CACHE_KEY, null, transport))
     .resolves.toMatchObject({ error: { error_code: 'unsupported_format' }, status: 'error' });
+});
+
+it('keeps a remote SVG only as its sanitized form', async () => {
+  const transport = vi.fn(async () => createImageResponse(new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" onload="x()"><script>1</script><path d="M0 0"/></svg>'), {
+    'content-type': 'image/svg+xml'
+  }));
+
+  const result = await downloadRemoteImageBytes(SOURCE_URL, CACHE_KEY, null, transport);
+  if (result.status !== 'ready') throw new Error('expected a ready image');
+  const text = new TextDecoder().decode(result.resource.bytes);
+  expect(result.resource.mimeType).toBe('image/svg+xml');
+  expect(text).toContain('<path');
+  expect(text).not.toMatch(/onload|script/u);
 });
 
 it('rejects image responses whose bytes do not match the declared mime type', async () => {
