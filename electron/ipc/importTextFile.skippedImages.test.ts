@@ -53,18 +53,18 @@ async function importChosen(filePaths: string[]) {
 }
 
 it('names each skipped image once per document and suggests a package only for unreadable ones', async () => {
-  await write('drawing.svg', '<svg/>');
-  const lost = await write('lost.md', '![a](images/%E5%9B%BE.png)\n\n![again](images/%E5%9B%BE.png)\n\n![s](drawing.svg)');
-  const unsupported = await write('vector.md', '![s](drawing.svg)');
+  await write('drawing.tiff', 'tiff');
+  const lost = await write('lost.md', '![a](images/%E5%9B%BE.png)\n\n![again](images/%E5%9B%BE.png)\n\n![s](drawing.tiff)');
+  const unsupported = await write('vector.md', '![s](drawing.tiff)');
   const fine = await write('fine.md', 'No images');
 
   const result = await importChosen([lost, unsupported, fine]);
 
   expect(result.skipped_images).toEqual([
     { source_name: 'lost.md', suggest_package: true, images: [
-      { path: 'images/图.png', reason: 'missing' }, { path: 'drawing.svg', reason: 'unsupported' }
+      { path: 'images/图.png', reason: 'missing' }, { path: 'drawing.tiff', reason: 'unsupported' }
     ] },
-    { source_name: 'vector.md', suggest_package: false, images: [{ path: 'drawing.svg', reason: 'unsupported' }] }
+    { source_name: 'vector.md', suggest_package: false, images: [{ path: 'drawing.tiff', reason: 'unsupported' }] }
   ]);
 });
 
