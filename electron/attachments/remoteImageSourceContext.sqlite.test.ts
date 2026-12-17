@@ -41,9 +41,9 @@ afterEach(async () => {
 function seedSourceChain() {
   const sqlite = openDatabaseConnection().sqlite;
   sqlite.prepare(`INSERT INTO nodes
-    (id, parent_id, kind, title, content, anchor_link, created_at, updated_at)
-    VALUES (?, ?, 'topic', ?, ?, ?, ?, ?)`).run(
-    'parent-1', null, 'Parent', '---\nurl: https://frontmatter.example/article\n---', null,
+    (id, parent_id, kind, title, content, frontmatter, anchor_link, created_at, updated_at)
+    VALUES (?, ?, 'topic', ?, '', ?, ?, ?, ?)`).run(
+    'parent-1', null, 'Parent', '---\nurl: https://frontmatter.example/article\n---\n', null,
     '2026-09-12T00:00:00.000Z', '2026-09-12T00:00:00.000Z'
   );
   sqlite.prepare(`INSERT INTO nodes
@@ -82,7 +82,7 @@ it('preserves import source, run, derived-parent frontmatter, and learned priori
   expect(resolveRemoteImageSourceContext('child-1', sourceUrl)).toMatchObject({
     source: 'node', sourceOrigin: 'https://frontmatter.example/'
   });
-  sqlite.prepare("UPDATE nodes SET content = '# No source' WHERE id = 'parent-1'").run();
+  sqlite.prepare("UPDATE nodes SET frontmatter = NULL WHERE id = 'parent-1'").run();
   expect(resolveRemoteImageSourceContext('child-1', sourceUrl)).toMatchObject({
     source: 'learned', sourceOrigin: 'https://learned.example/'
   });
@@ -90,10 +90,10 @@ it('preserves import source, run, derived-parent frontmatter, and learned priori
 
 it('uses the complete owned article body for source context and mutations without legacy caches', () => {
   const { sqlite, driver } = openDatabaseConnection();
-  const body = `---\nurl: https://body.example/article\n---\n${'中😀'.repeat(100_000)}`;
+  const body = '中😀'.repeat(100_000);
   const hash = hashTextBody(body);
-  sqlite.prepare(`INSERT INTO nodes (id,kind,title,content,body_blob_hash,created_at,updated_at)
-    VALUES ('article','topic','Title',?,?,'now','now')`).run(body, hash);
+  sqlite.prepare(`INSERT INTO nodes (id,kind,title,content,frontmatter,body_blob_hash,created_at,updated_at)
+    VALUES ('article','topic','Title',?,?,?,'now','now')`).run(body, '---\nurl: https://body.example/article\n---\n', hash);
   const image = { contentHash: 'a'.repeat(64), storageKey: `${'a'.repeat(64)}.png` };
   const expectedOrigin = resolveRemoteImageSourceOriginWithDriver(driver, 'article');
   expect(expectedOrigin).toBe('https://body.example/');
@@ -107,6 +107,7 @@ it('uses the complete owned article body for source context and mutations withou
   expect(driver.queryOne<{ content: string }>("SELECT content FROM nodes WHERE id = 'article'")?.content).toBe(body);
   expect(applyParentContentChange({ driver, nodeId: 'article',
     nextContent: 'Replacement', previousContent: body, updatedAt: 'later' })).toMatchObject({ written: true });
+  sqlite.prepare("UPDATE nodes SET frontmatter = NULL WHERE id = 'article'").run();
   expect(resolveRemoteImageSourceOriginWithDriver(driver, 'article')).toBeNull();
   expect(migrateImageAddressInNode(driver, 'article', image, 'host', 'now')).toBe(false);
   expect(driver.queryOne<{ content: string }>("SELECT content FROM nodes WHERE id = 'article'")?.content).toBe('Replacement');

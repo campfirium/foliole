@@ -69,11 +69,7 @@ it('reads only the derived child parent body when locators have no HTTP origin',
   mocks.driver.queryOne
     .mockReturnValueOnce({ anchor_link: '{"kind":"highlight"}', id: 'child-1', parent_id: 'parent-1' })
     .mockReturnValueOnce({ source_locator: '/imports/article.md' })
-    .mockReturnValueOnce({
-      body_blob_data: null,
-      body_blob_hash: null,
-      content: '---\nurl: https://frontmatter.example/article?id=1\n---\n# Parent'
-    });
+    .mockReturnValueOnce({ frontmatter: '---\nurl: https://frontmatter.example/article?id=1\n---\n' });
   mocks.driver.queryAll.mockReturnValue([{ source_locator: 'D:\\Articles\\saved.md' }]);
 
   expect(resolveRemoteImageSourceOriginWithDriver(mocks.driver as never, 'child-1'))

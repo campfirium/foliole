@@ -1,5 +1,4 @@
 import type { DatabaseDriver, DatabaseRow } from '../../lib/core/database/driver.js';
-import { loadNodeBodyResolution } from '../../lib/core/database/nodeBodyResolution.js';
 import { readLeadingFrontmatterLines } from '../../lib/core/markdown/leadingFrontmatter.js';
 import { openDatabaseConnection } from '../database/connection.js';
 
@@ -64,10 +63,8 @@ function readImportRunOrigin(driver: DatabaseDriver, nodeId: string) {
 }
 
 function readFrontmatterOrigin(driver: DatabaseDriver, nodeId: string) {
-  const body = loadNodeBodyResolution(driver, nodeId);
-  return body?.status === 'resolved'
-    ? normalizeRemoteImageSourceOrigin(extractFrontmatterUrl(body.content))
-    : null;
+  const row = driver.queryOne<{ frontmatter: string | null }>('SELECT frontmatter FROM nodes WHERE id = ?', [nodeId]);
+  return normalizeRemoteImageSourceOrigin(extractFrontmatterUrl(row?.frontmatter));
 }
 
 export function resolveRemoteImageSourceOriginWithDriver(driver: DatabaseDriver, nodeId: string) {
