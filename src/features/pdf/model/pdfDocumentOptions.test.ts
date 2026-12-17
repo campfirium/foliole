@@ -7,6 +7,8 @@ describe('PDF document options', () => {
     expect(PDF_DOCUMENT_OPTIONS).toEqual({
       cMapPacked: true,
       cMapUrl: new URL('./pdfjs-resources/cmaps/', document.baseURI).toString(),
+      disableAutoFetch: true,
+      disableStream: true,
       iccUrl: new URL('./pdfjs-resources/iccs/', document.baseURI).toString(),
       standardFontDataUrl: new URL('./pdfjs-resources/standard_fonts/', document.baseURI).toString(),
       wasmUrl: new URL('./pdfjs-resources/wasm/', document.baseURI).toString()

@@ -15,9 +15,13 @@ function resourceUrl(group: string) {
   return resolvePdfJsResourceUrl(`${group}/`).toString();
 }
 
+// Read the file by byte range on demand. With the pdf.js defaults the whole file is streamed into memory in the
+// background, so a 300 MB PDF costs about 300 MB of renderer memory however few pages are read.
 export const PDF_DOCUMENT_OPTIONS = Object.freeze({
   cMapPacked: true,
   cMapUrl: resourceUrl('cmaps'),
+  disableAutoFetch: true,
+  disableStream: true,
   iccUrl: resourceUrl('iccs'),
   standardFontDataUrl: resourceUrl('standard_fonts'),
   wasmUrl: resourceUrl('wasm')
