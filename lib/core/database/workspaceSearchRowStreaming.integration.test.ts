@@ -23,11 +23,11 @@ function searchHost() {
   const page = db.prepare(`INSERT INTO search.pdf_search(title,path,text,node_id,attachment_id,page,updated_at,page_text_length,is_trashed)
     VALUES (?,?,?,?,'att',?,?,?,0)`);
   for (let i = 0; i < 60; i++) {
-    const body = `${i % 3 ? 'plain' : 'harbor light'} note ${i} ${'filler '.repeat(i)}`;
+    const body = `${i % 3 ? 'plain' : 'harbor light'} note ${i} ${i % 5 ? '' : 'port side '}${'filler '.repeat(i)}`;
     node.run(i % 7 ? `Note ${i}` : `Harbor ${i}`, 'Root', body, `n${i}`, `2026-12-${String(10 + (i % 9)).padStart(2, '0')}`);
   }
   for (let i = 1; i <= 6; i++) {
-    const text = i % 2 ? 'the harbor light on this page' : 'unrelated page';
+    const text = i % 2 ? 'the harbor light on this page' : 'unrelated port page';
     const row = page.run('Paper.pdf', 'Root', text, 'p1', String(i), '2026-12-11', String(text.length));
     db.prepare('INSERT INTO search.pdf_page_map(row_id,node_id,attachment_id,page) VALUES (?,?,?,?)').run(row.lastInsertRowid, 'p1', 'att', i);
   }
@@ -53,5 +53,17 @@ it('reads search hits row by row and returns the same ordered results as a whole
     const streamed = searchWorkspace(withoutSearchQueryAll(driver), query);
     expect(streamed.length).toBeGreaterThan(0);
     expect(streamed).toEqual(searchWorkspace(wholeResultDriver, query));
+  }
+});
+
+it('reads alias search hits row by row and keeps the same best row for each result', () => {
+  const driver = searchHost();
+  const wholeResultDriver: DatabaseDriver = { ...driver };
+  delete wholeResultDriver.iterate;
+  const aliases = [['harbor', 'port']];
+  for (const query of ['harbor', 'port', 'harbor light', 'port side']) {
+    const streamed = searchWorkspace(withoutSearchQueryAll(driver), query, aliases);
+    expect(streamed.some((result) => result.aliasMatches?.length)).toBe(true);
+    expect(streamed).toEqual(searchWorkspace(wholeResultDriver, query, aliases));
   }
 });
