@@ -3,7 +3,8 @@ import { ASSET_MARKDOWN_SCHEME } from '../../../platform/assetMarkdownUrl.js';
 import type { PreparedImportEmbeddedImage } from '../contract.js';
 import { collectMarkdownImageReferences, parseMarkdownImageTarget } from '../markdownImageReferences.js';
 
-import { archiveEmbeddedImage } from './epubBookEntries.js';
+import { archiveEmbeddedImage, type EpubBookEntries } from './epubBookEntries.js';
+import { readInlineEpubSvg } from './epubInlineSvgEntries.js';
 import { resolveImageMimeType } from './epubImageMimeType.js';
 import { epubPath as path } from './epubPath.js';
 
@@ -67,7 +68,10 @@ export function collectManagedEpubImages(
       mimeType,
       originalName: path.posix.basename(archivePath)
     };
-    const image = archiveEmbeddedImage(entries, archivePath, metadata);
+    const inlineSvg = readInlineEpubSvg(entries, archivePath);
+    const image = inlineSvg
+      ? (entries as Partial<EpubBookEntries>).virtualImage?.(archivePath, inlineSvg, metadata) ?? { ...metadata, bytes: inlineSvg }
+      : archiveEmbeddedImage(entries, archivePath, metadata);
     if (image) managedImages.push(image);
   }
 

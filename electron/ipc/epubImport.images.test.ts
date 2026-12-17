@@ -100,3 +100,34 @@ it('imports embedded chapter images and rewrites relative epub image paths to st
   expect(attachments[0]?.attachment.mimeType).toBe('image/jpeg');
   expect(attachments[0]?.attachment.originalName).toBe('00006.png');
 });
+
+it('keeps SVG figures and inline drawings as sanitized SVG attachments', async () => {
+  const figure = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" onload="x()"><script>alert(1)</script><rect width="40" height="20"/></svg>';
+  const filePath = await writeEpub('svg-images.epub', [
+    { content: 'application/epub+zip', name: 'mimetype' },
+    {
+      content: '<?xml version="1.0"?><container version="1.0"><rootfiles><rootfile full-path="OPS/book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
+      name: 'META-INF/container.xml'
+    },
+    {
+      content: '<?xml version="1.0"?><package version="3.0" xmlns:dc="http://purl.org/dc/elements/1.1/"><metadata><dc:title>Svg Book</dc:title></metadata><manifest><item id="chapter" href="text/chapter.xhtml" media-type="application/xhtml+xml"/><item id="fig" href="images/fig.svg" media-type="image/svg+xml"/></manifest><spine><itemref idref="chapter"/></spine></package>',
+      name: 'OPS/book.opf'
+    },
+    {
+      content: '<html><head><title>Figure Chapter</title></head><body><p>Intro paragraph.</p><img src="../images/fig.svg" alt="Fig"/>'
+        + '<p>Formula <svg viewBox="0 0 10 10" width="2ex" height="1ex"><path d="M0 0h10v10z"/></svg> done.</p></body></html>',
+      name: 'OPS/text/chapter.xhtml'
+    },
+    { content: figure, name: 'OPS/images/fig.svg' }
+  ]);
+
+  const imported = await runEpubImport(source(filePath), '2026-04-01T12:12:00.000Z');
+  const child = openDatabaseConnection().sqlite
+    .prepare(`SELECT n.id, ${buildNodeBodyContentSql()} AS content FROM nodes n WHERE n.parent_id = ? ORDER BY n.title ASC LIMIT 1`)
+    .get(imported.nodeId) as { content: string; id: string };
+  const attachments = listNodeAttachments(child.id);
+
+  expect(imported.resultStatus).toBe('imported');
+  expect(child.content.match(/asset:\/\/[a-f0-9]{64}\.svg/gu)).toHaveLength(2);
+  expect(attachments.map((entry) => entry.attachment.mimeType)).toEqual(['image/svg+xml', 'image/svg+xml']);
+});

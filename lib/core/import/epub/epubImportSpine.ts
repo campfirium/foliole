@@ -6,7 +6,9 @@ import { collectManagedEpubImages, holdsOnlyCoverImage } from './epubEmbeddedIma
 import { isCoverLikeChapter } from './epubImportChapterHeuristics.js';
 import { buildCoverRootContentFromChapter, type RootBookContent } from './epubImportRootContent.js';
 import type { RawBookNode } from './epubImportTree.js';
+import { registerInlineEpubSvg } from './epubInlineSvgEntries.js';
 import { parseManifest, type SpineItem } from './epubPackageDocument.js';
+import { epubPath as path } from './epubPath.js';
 import { inlineEpubSvgImages } from './epubSvgImages.js';
 
 interface SpineChapterNode extends RawBookNode {
@@ -84,7 +86,8 @@ function buildSpineChapterNode(input: {
       reason: `EPUB chapter missing entry: ${input.href}`
     });
   }
-  const html = inlineEpubSvgImages(decodeText(htmlBytes));
+  const html = inlineEpubSvgImages(decodeText(htmlBytes), (name, bytes) =>
+    registerInlineEpubSvg(input.entries, path.posix.join(path.posix.dirname(input.href), name), bytes));
   const chapter = buildChapterMarkdown(html, input.fallbackTitle, input.bookTitle);
   const embeddedImages = collectManagedEpubImages(chapter.content, input.href, input.entries);
   if (

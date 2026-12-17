@@ -5,6 +5,8 @@ export type EpubTextStage = <T extends object>(object: T, fields: Array<keyof T>
 export interface EpubBookEntries extends ReadonlyMap<string, Uint8Array> {
   extract(name: string): Promise<void>;
   image?(name: string, metadata: ImageMetadata): PreparedImportEmbeddedImage | undefined;
+  /** Keeps bytes that have no file in the book (a drawing written into a page) in the book's own storage. */
+  virtualImage?(name: string, bytes: Uint8Array, metadata: ImageMetadata): PreparedImportEmbeddedImage;
 }
 
 export function archiveEmbeddedImage(entries: ReadonlyMap<string, Uint8Array>, name: string, metadata: ImageMetadata) {

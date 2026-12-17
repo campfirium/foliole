@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -11,7 +11,8 @@ import { createFileBackedEpubImage } from './epubStagedContent.js';
 export class EpubArchiveEntries extends Map<string, Uint8Array> {
   readonly files = new Map<string, string>();
   private readonly extracted = new Set<string>();
-  private constructor(private readonly sourcePath: string, private readonly index: Map<string, EpubZipEntry>, root: string) {
+  private readonly virtualFiles = new Map<string, string>();
+  private constructor(private readonly sourcePath: string, private readonly index: Map<string, EpubZipEntry>, private readonly root: string) {
     super();
     for (const name of index.keys()) this.files.set(name, path.join(root, `entry-${this.files.size}`));
   }
@@ -24,6 +25,15 @@ export class EpubArchiveEntries extends Map<string, Uint8Array> {
     if (!entry || !filePath || this.extracted.has(name)) return;
     await extractEpubEntry(this.sourcePath, entry, filePath);
     this.extracted.add(name);
+  }
+  virtualImage(name: string, bytes: Uint8Array, metadata: Omit<PreparedImportEmbeddedImage, 'bytes'>) {
+    let filePath = this.virtualFiles.get(name);
+    if (!filePath) {
+      filePath = path.join(this.root, `virtual-${this.virtualFiles.size}`);
+      writeFileSync(filePath, bytes, { mode: 0o600 });
+      this.virtualFiles.set(name, filePath);
+    }
+    return createFileBackedEpubImage(metadata, filePath);
   }
   image(name: string, metadata: Omit<PreparedImportEmbeddedImage, 'bytes'>) {
     const filePath = this.files.get(name);
