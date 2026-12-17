@@ -41,6 +41,7 @@ export function normalizeResolutionMetadataSnapshot(
     manual_child_order: snapshot.manual_child_order ?? null,
     sequential_reading_enabled: snapshot.sequential_reading_enabled ?? null,
     ...(snapshot.enforce_priority ? { enforce_priority: true as const } : {}),
+    ...(snapshot.frontmatter ? { frontmatter: snapshot.frontmatter } : {}),
     shelved_at: snapshot.shelved_at ?? null,
     updated_at: updatedAt
   };

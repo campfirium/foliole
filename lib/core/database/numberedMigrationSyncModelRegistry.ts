@@ -139,5 +139,7 @@ export const SYNC_MODEL_SCHEMA_MIGRATIONS: NumberedSchemaMigration[] = [
   { version: 216, migrate: migrateFeedGapEvents },
   { version: 217, migrate: migrateFeedAllowPrivateNetworkSetting },
   // Images with a bracketed label are now read as references.
-  { version: 218, migrate: resetAttachmentReferenceCache }
+  { version: 218, migrate: resetAttachmentReferenceCache },
+  // Leading YAML moves into its own node field; this step only adds the empty column.
+  { version: 219, migrate: db => addColumnIfMissing(db, 'nodes', 'frontmatter', 'TEXT') }
 ];

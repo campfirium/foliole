@@ -8,7 +8,7 @@ export const TOPIC_FIELD_GROUPS: ReadonlyArray<{
   // An anchor is a place in the parent's text, so its last check against that text stays with it.
   { compared: ['anchor_link', 'image_regions'], carried: ['anchor_resolution_status', 'anchor_source_version_id'] },
   ...['priority', 'enforce_priority', 'reveal', 'shelved_at', 'desired_retention', 'enable_short_term',
-    'sequential_reading_enabled', 'hide_title_heading', 'virtual_filter'].map(name => ({ compared: [name] })),
+    'sequential_reading_enabled', 'hide_title_heading', 'virtual_filter', 'frontmatter'].map(name => ({ compared: [name] })),
   // A derived title follows the winning body, so only a typed one can move across (`topicTitleMerge`).
   { compared: ['title', 'is_title_manual'], typedTitle: true }
 ];

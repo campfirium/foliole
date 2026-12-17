@@ -42,4 +42,8 @@ export async function migrateCompanionNodeInventoryVersions(db: DbPort, currentV
   if (currentVersion < 129 && targetVersion >= 129) await migrateCompanionLocalDerivedIndexes(db);
   // Images with a bracketed label are now read as references.
   if (currentVersion < 130 && targetVersion >= 130) await db.run(ATTACHMENT_REFERENCE_CACHE_RESET);
+  if (currentVersion < 131 && targetVersion >= 131) {
+    const columns = await db.query<{ name: string }>('PRAGMA table_info(nodes)');
+    if (!columns.some(column => column.name === 'frontmatter')) await db.run('ALTER TABLE nodes ADD COLUMN frontmatter TEXT');
+  }
 }

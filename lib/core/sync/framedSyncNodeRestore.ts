@@ -118,6 +118,7 @@ function readSnapshot(value: CanonicalValue): NativeSyncNodeRecord['snapshot'] {
     position: readNumber(get('position')),
     priority: readNumber(get('priority')),
     ...(values.has('enforce_priority') ? { enforce_priority: true as const } : {}),
+    ...(values.has('frontmatter') ? { frontmatter: readString(get('frontmatter'))! } : {}),
     ...(resourceReferences === null ? {} : { resource_references: resourceReferences }),
     reveal: readString(get('reveal'), true),
     sequential_reading_enabled: readBool(get('sequential_reading_enabled'), true),

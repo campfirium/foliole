@@ -64,3 +64,15 @@ it('ignores retired positions when both peers resolve the same folder versions',
   }
   expect(original.snapshot).not.toHaveProperty('position');
 });
+
+it('keeps the version identity of a node without leading YAML unchanged and binds one that has it', () => {
+  const a = record('a');
+  const b = record('b');
+  const plain = buildResolutionRecord([a, b], a, 'Body');
+  const explicitAbsent = buildResolutionRecord([a, b], { ...a, snapshot: { ...a.snapshot, frontmatter: undefined } }, 'Body');
+  expect(explicitAbsent).toEqual(plain);
+  const block = '---\ntitle: x\n---\n';
+  const withBlock = buildResolutionRecord([a, b], { ...a, snapshot: { ...a.snapshot, frontmatter: block } }, 'Body');
+  expect(withBlock.snapshot.frontmatter).toBe(block);
+  expect(withBlock.version_id).not.toBe(plain.version_id);
+});

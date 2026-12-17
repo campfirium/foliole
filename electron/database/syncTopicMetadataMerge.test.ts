@@ -66,3 +66,21 @@ it('keeps settings changed on the side whose body loses', async () => {
   expect(result.snapshot).toMatchObject({ priority: 1, enforce_priority: true, desired_retention: 0.85,
     shelved_at: '2026-10-07T00:02:00.000Z' });
 });
+
+it('keeps leading YAML edited on one side while the other side edits the body, in both arrival orders', async () => {
+  const block = '---\ntitle: edited\n---\n';
+  const base = branch('base', 'Body', 0, { frontmatter: '---\ntitle: base\n---\n' });
+  const properties = branch('properties', 'Body', 1, { frontmatter: block }, base);
+  const edited = branch('edited', 'Body\nedited', 2, {}, base);
+  const result = await merged(properties, edited, base);
+  expect(result.body_text).toBe('Body\nedited');
+  expect(result.snapshot.frontmatter).toBe(block);
+});
+
+it('removes the leading YAML when only one side removed it', async () => {
+  const base = branch('base', 'Body', 0, { frontmatter: '---\ntitle: base\n---\n' });
+  const removed = branch('removed', 'Body', 1, { frontmatter: undefined }, base);
+  const edited = branch('edited', 'Body\nedited', 2, {}, base);
+  const result = await merged(removed, edited, base);
+  expect(result.snapshot).not.toHaveProperty('frontmatter');
+});

@@ -28,6 +28,7 @@ function snapshotHashInput(snapshot: NativeSyncNodeRecord['snapshot']) {
     enableShortTerm: snapshot.enable_short_term ?? null,
     sequentialReadingEnabled: snapshot.sequential_reading_enabled ?? null,
     enforcePriority: snapshot.enforce_priority ?? null,
+    frontmatter: snapshot.frontmatter ?? null,
     shelvedAt: snapshot.shelved_at ?? null,
     initialReviewDue: snapshot.initial_review_due ?? null,
     manualChildOrder: snapshot.manual_child_order ?? null,

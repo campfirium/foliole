@@ -6,6 +6,7 @@ export const nodes = sqliteTable('nodes', {
   kind: text('kind').notNull().default('topic'),
   priority: integer('priority'),
   enforcePriority: integer('enforce_priority', { mode: 'boolean' }),
+  frontmatter: text('frontmatter'),
   desiredRetention: real('desired_retention'),
   enableShortTerm: integer('enable_short_term', { mode: 'boolean' }),
   sequentialReadingEnabled: integer('sequential_reading_enabled', { mode: 'boolean' }),

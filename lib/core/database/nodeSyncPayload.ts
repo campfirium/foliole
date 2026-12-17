@@ -37,6 +37,7 @@ export interface NodeSyncHashInput {
   position?: number | null;
   priority: number | null;
   enforcePriority?: boolean | null;
+  frontmatter?: string | null;
   reveal: string | null;
   title: string;
   updatedAt: string;
@@ -96,6 +97,7 @@ export function buildCanonicalNodeSyncPayload(input: NodeSyncHashInput) {
     parent_id: normalizeNullableText(input.parentId),
     priority: input.priority ?? null,
     ...(input.kind === 'folder' && input.enforcePriority === true ? { enforce_priority: true as const } : {}),
+    ...(input.frontmatter ? { frontmatter: input.frontmatter } : {}),
     reveal: normalizeNullableText(input.reveal),
     title: input.title,
     updated_at: normalizeIso(input.updatedAt),

@@ -49,6 +49,7 @@ export interface WorkspaceNodeSnapshot {
   kind: NodeKind;
   priority?: number | null;
   enforcePriority?: boolean | null;
+  frontmatter?: string | null;
   desiredRetention?: number | null;
   enableShortTerm?: boolean | null;
   sequentialReadingEnabled?: boolean | null;
@@ -118,6 +119,7 @@ export interface WorkspaceNodeRowShape {
   parent_id: string | null;
   priority: number | null;
   enforce_priority?: number | null;
+  frontmatter?: string | null;
   reading_interval_duration_ms: number | null;
   reading_interval_growth_factor: number | null;
   reading_last_handled_at: string | null;
@@ -183,18 +185,13 @@ export function buildWorkspaceSnapshotMetadata(row: Omit<WorkspaceNodeRowShape,
   if (typeof row.priority === 'number') {
     node.priority = row.priority;
   }
-  if (typeof row.desired_retention === 'number') {
-    node.desiredRetention = row.desired_retention;
-  }
-  if (typeof row.enable_short_term === 'number') {
-    node.enableShortTerm = row.enable_short_term === 1;
-  }
-  if (typeof row.sequential_reading_enabled === 'number') {
-    node.sequentialReadingEnabled = row.sequential_reading_enabled === 1;
-  }
+  if (typeof row.desired_retention === 'number') node.desiredRetention = row.desired_retention;
+  if (typeof row.enable_short_term === 'number') node.enableShortTerm = row.enable_short_term === 1;
+  if (typeof row.sequential_reading_enabled === 'number') node.sequentialReadingEnabled = row.sequential_reading_enabled === 1;
   node.shelvedAt = row.shelved_at ?? null;
   if (row.initial_review_due) node.initialReviewDue = row.initial_review_due;
   if (row.enforce_priority === 1) node.enforcePriority = true;
+  if (row.frontmatter) node.frontmatter = row.frontmatter;
   if (node.kind === 'folder') {
     node.manualChildOrder = parseManualChildOrder(row.manual_child_order);
   }

@@ -156,6 +156,8 @@ export interface NativeSyncNodeRecord {
     position?: number | null;
     priority: number | null;
     enforce_priority?: true;
+    /** Whole leading YAML block (delimiters included); absent when the node has none. */
+    frontmatter?: string;
     reveal: string | null;
     title: string;
     updated_at: string;

@@ -66,3 +66,20 @@ it('preserves the selected snapshot without a common base and returns its input 
   expect(result.snapshot).toEqual(left.snapshot);
   expect(result.winner).toBe(left);
 });
+
+it('lets the side that changed the leading YAML keep it while the other side keeps its body or title edit', () => {
+  const block = (name: string) => `---\ntitle: ${name}\n---\n`;
+  const base = record('base', '2026-01-01');
+  base.snapshot = { ...base.snapshot, kind: 'item', frontmatter: block('base') };
+  const properties = record('properties', '2026-01-02');
+  properties.snapshot = { ...base.snapshot, frontmatter: block('edited'), updated_at: '2026-01-02' };
+  const title = record('title', '2026-01-03');
+  title.snapshot = { ...base.snapshot, title: 'Typed title', is_title_manual: true, updated_at: '2026-01-03' };
+  const merged = mergeNodeSnapshot(base.snapshot, properties, title, false);
+  expect(merged.snapshot.frontmatter).toBe(block('edited'));
+  expect(merged.snapshot.title).toBe('Typed title');
+  const removed = record('removed', '2026-01-04');
+  removed.snapshot = { ...base.snapshot, frontmatter: undefined, updated_at: '2026-01-04' };
+  const cleared = mergeNodeSnapshot(base.snapshot, removed, title, false);
+  expect(cleared.snapshot).not.toHaveProperty('frontmatter');
+});

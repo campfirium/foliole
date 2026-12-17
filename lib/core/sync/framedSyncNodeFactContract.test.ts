@@ -171,3 +171,24 @@ it.each([
   expect(() => assertNodeVersionFactShape(record)).toThrow();
   expect(() => restoreFramedSyncNodeMetadata(record)).toThrow();
 });
+
+function withFrontmatter(value: CanonicalField['value']) {
+  return replaceBodyField(fact(), 'snapshot', { kind: 'object', value: [
+    ...snapshot('02'.repeat(32)), { name: 'frontmatter', value }
+  ] });
+}
+
+it('carries the leading YAML block as an optional non-empty string and restores it byte for byte', () => {
+  const block = '---\r\ntitle:  "x" # keep\r\n---\r\n';
+  const record = withFrontmatter(string(block));
+  expect(() => assertNodeVersionFactShape(record)).not.toThrow();
+  expect(restoreFramedSyncNodeMetadata(record).snapshot.frontmatter).toBe(block);
+  expect(restoreFramedSyncNodeMetadata(fact()).snapshot).not.toHaveProperty('frontmatter');
+});
+
+it.each([string(''), { kind: 'null' as const }, { kind: 'bool' as const, value: true }])(
+  'rejects a frontmatter field that is empty, null or not text: %j',
+  value => {
+    expect(() => assertNodeVersionFactShape(withFrontmatter(value))).toThrow();
+  }
+);

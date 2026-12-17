@@ -11,6 +11,7 @@ export const DESKTOP_CORE_SCHEMA_STATEMENTS = [
     kind TEXT NOT NULL DEFAULT 'topic',
     priority INTEGER,
     enforce_priority INTEGER,
+    frontmatter TEXT,
     desired_retention REAL,
     enable_short_term INTEGER,
     sequential_reading_enabled INTEGER,

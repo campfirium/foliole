@@ -53,6 +53,8 @@ export function mergeNodeSnapshot<T extends NodeSnapshotRecordMetadata>(
     const rightChanged = !sameValue(rightValues[key], baseValues[key]);
     if (leftChanged && !rightChanged) merged[key] = leftValues[key];
     if (rightChanged && !leftChanged) merged[key] = rightValues[key];
+    // An optional field one side removed stays absent, not present-but-undefined.
+    if (merged[key] === undefined) delete merged[key];
   }
   if (mergeFolderMembers) {
     merged.manual_child_order = mergeManualMembers(base, left.snapshot, right.snapshot, winner.snapshot);

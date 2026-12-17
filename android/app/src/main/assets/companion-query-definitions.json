@@ -2869,6 +2869,12 @@
             "omitWhenNull": true
           },
           {
+            "outputKey": "frontmatter",
+            "rowKey": "frontmatter",
+            "type": "nullableString",
+            "omitWhenNull": true
+          },
+          {
             "outputKey": "desiredRetention",
             "rowKey": "desired_retention",
             "type": "double",

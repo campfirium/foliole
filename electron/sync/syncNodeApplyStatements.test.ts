@@ -58,6 +58,7 @@ it('builds the canonical remote node upsert params', () => {
     'item',
     2,
     null,
+    null,
     0.8,
     1,
     0,
@@ -106,7 +107,7 @@ it('normalizes incomplete remote provenance to a double null', () => {
     }
   });
 
-  expect(buildRemoteNodeUpsert(record, 'body-hash').params.slice(24, 26)).toEqual([null, null]);
+  expect(buildRemoteNodeUpsert(record, 'body-hash').params.slice(25, 27)).toEqual([null, null]);
 });
 
 it('builds an explicit update for an existing remote node', () => {
@@ -142,4 +143,13 @@ it('stores a complete incoming body once alongside its metadata snapshot', () =>
   const statement = buildRemoteNodeVersionUpsert(createNodeRecord());
   expect(statement?.params[6]).toBe('remote body');
   expect(JSON.parse(String(statement?.params[7]))).toMatchObject({ content: null });
+});
+
+it('stores the leading YAML block beside priority enforcement and clears it when absent', () => {
+  const block = '---\ntitle: x\n---\n';
+  const withBlock = buildRemoteNodeUpsert(createNodeRecord({
+    snapshot: { ...createNodeRecord().snapshot, frontmatter: block }
+  }), 'body-hash').params;
+  expect(withBlock[5]).toBe(block);
+  expect(buildRemoteNodeUpsert(createNodeRecord(), 'body-hash').params[5]).toBeNull();
 });

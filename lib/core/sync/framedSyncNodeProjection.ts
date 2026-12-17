@@ -80,6 +80,7 @@ function snapshotFields(snapshot: NativeSyncNodeRecord['snapshot'], bodyHash: st
     field('position', numberValue(snapshot.position)),
     field('priority', numberValue(snapshot.priority)),
     ...(snapshot.enforce_priority ? [field('enforce_priority', scalarValue(true))] : []),
+    ...(snapshot.frontmatter ? [field('frontmatter', scalarValue(snapshot.frontmatter))] : []),
     field('resource_references', scalarValue(snapshot.resource_references)),
     field('reveal', scalarValue(snapshot.reveal)),
     field('sequential_reading_enabled', scalarValue(snapshot.sequential_reading_enabled)),

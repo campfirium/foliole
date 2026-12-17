@@ -34,6 +34,7 @@ interface SyncNodeRow extends DatabaseRow {
   reveal: string | null;
   sequential_reading_enabled: number | null;
   enforce_priority: number | null;
+  frontmatter: string | null;
   snapshot_json: string | null;
   title: string;
   updated_at: string;
@@ -105,6 +106,7 @@ function fallbackSnapshot(row: SyncNodeRow): NativeSyncNodeRecord['snapshot'] {
     reveal: row.reveal,
     sequential_reading_enabled: row.sequential_reading_enabled === null ? null : row.sequential_reading_enabled === 1,
     ...(row.kind === 'folder' && row.enforce_priority === 1 ? { enforce_priority: true as const } : {}),
+    ...(row.frontmatter ? { frontmatter: row.frontmatter } : {}),
     title: row.title,
     updated_at: row.updated_at,
     virtual_filter: row.virtual_filter
@@ -153,6 +155,7 @@ const SYNC_NODE_SELECT_COLUMNS = `
   n.enable_short_term,
   n.sequential_reading_enabled,
   n.enforce_priority,
+  n.frontmatter,
   n.shelved_at,
   n.manual_child_order,
   n.title,

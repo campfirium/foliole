@@ -101,6 +101,7 @@ function buildWorkspaceRowsSql(options: WorkspaceSnapshotLoadOptions) {
        n.kind,
        n.priority,
        n.enforce_priority,
+       n.frontmatter,
        n.desired_retention,
        n.enable_short_term,
        n.sequential_reading_enabled,

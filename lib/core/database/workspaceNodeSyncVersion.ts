@@ -25,6 +25,7 @@ export function canonicalWorkspaceNodePayload(node: WorkspaceNodeSnapshot) {
     enableShortTerm: node.enableShortTerm ?? null,
     sequentialReadingEnabled: node.sequentialReadingEnabled ?? null,
     enforcePriority: node.enforcePriority ?? null,
+    frontmatter: node.frontmatter ?? null,
     shelvedAt: node.shelvedAt ?? null,
     manualChildOrder: node.kind === 'folder' ? serialize(node.manualChildOrder) : null,
     hideTitleHeading: node.hideTitleHeading,
