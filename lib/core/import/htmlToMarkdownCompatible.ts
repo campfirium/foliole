@@ -8,7 +8,7 @@ import {
   renderInlineSuperscriptFootnote,
   type HtmlFootnoteDefinitions
 } from './htmlToMarkdownCompatibleFootnotes.js';
-import { renderMathElement } from './htmlToMarkdownCompatibleMath.js';
+import { isMathElement, renderMathElement } from './htmlToMarkdownCompatibleMath.js';
 import { renderTable } from './htmlToMarkdownCompatibleTables.js';
 import {
   buildEmbedPlaceholder,
@@ -27,6 +27,7 @@ import {
   sanitizeMarkdownUrl,
   wrapCode
 } from './htmlToMarkdownCompatibleUtils.js';
+import type { PresentationMathConverter } from './presentationMathConverter.js';
 
 type HtmlNode = DefaultTreeAdapterTypes.Node;
 type HtmlElement = DefaultTreeAdapterTypes.Element;
@@ -55,17 +56,28 @@ export function formatHtmlConversionDegradedReason(warnings: HtmlConversionWarni
 }
 
 export interface HtmlToMarkdownCompatibleOptions {
+  /** Recovers formulas with neither a TeX annotation nor alttext; loaded by the async caller only when needed. */
+  mathConverter?: PresentationMathConverter | undefined;
   /** A whole web page imported as a Topic: its site navigation is not body text. Fragments keep `nav`. */
   pageImport?: boolean;
 }
+
+/** The converter of the conversion running now; conversion is synchronous, so one call owns it at a time. */
+let activeMathConverter: PresentationMathConverter | undefined;
 
 export function convertHtmlToMarkdownCompatible(html: string, options: HtmlToMarkdownCompatibleOptions = {}): HtmlToMarkdownCompatibleResult {
   const warnings = new Set<HtmlConversionWarning>();
   const root = selectRootNodes(html.replace(/\r\n?/g, '\n'));
   const rootNodes = pruneNonContentNodes(root.nodes, Boolean(options.pageImport) && root.wholeDocument);
   const footnoteDefinitions = collectHtmlFootnoteDefinitions(rootNodes);
-  const content = normalizeMarkdown(renderBlockNodes(rootNodes, warnings, footnoteDefinitions).join('\n\n'));
-  return { content, warnings: [...warnings] };
+  const previousConverter = activeMathConverter;
+  activeMathConverter = options.mathConverter;
+  try {
+    const content = normalizeMarkdown(renderBlockNodes(rootNodes, warnings, footnoteDefinitions).join('\n\n'));
+    return { content, warnings: [...warnings] };
+  } finally {
+    activeMathConverter = previousConverter;
+  }
 }
 
 function selectRootNodes(html: string) {
@@ -116,7 +128,7 @@ function renderBlockNode(node: HtmlNode, warnings: Set<HtmlConversionWarning>, f
   if (node.tagName === 'hr') return ['---'];
   if (node.tagName === 'pre') return [renderCodeFence(node)];
   if (node.tagName === 'blockquote') return [prefixLines(joinBlocks(node.childNodes, warnings, footnoteDefinitions), '> ')];
-  if (node.tagName === 'table') return renderEquationLayoutTable(node) ?? [renderTable(node, warnings, footnoteDefinitions, renderInlineNodes)];
+  if (node.tagName === 'table') return renderEquationLayoutTable(node, activeMathConverter) ?? [renderTable(node, warnings, footnoteDefinitions, renderInlineNodes)];
   if (node.tagName === 'ul' || node.tagName === 'ol') return renderList(node, warnings, footnoteDefinitions);
   const footnoteDefinition = renderFootnoteDefinitionBlock(node);
   if (footnoteDefinition) return [footnoteDefinition.markdown];
@@ -172,8 +184,8 @@ function renderInlineNode(node: HtmlNode, warnings: Set<HtmlConversionWarning>, 
   if (node.tagName === 'br') return '  \n';
   if (node.tagName === 'code') return wrapCode(normalizeInline(getTextContent(node, true)));
   if (node.tagName === 'img') return buildImageMarkdown(node);
-  if (node.tagName === 'math') {
-    const math = renderMathElement(node);
+  if (isMathElement(node)) {
+    const math = renderMathElement(node, activeMathConverter);
     if (math.degraded) warnings.add('math_degraded');
     return math.markdown;
   }

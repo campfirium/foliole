@@ -5,6 +5,7 @@ import {
   formatHtmlConversionDegradedReason
 } from '../htmlToMarkdownCompatible.js';
 import { extractUniqueLevelOneHeading } from '../importedNodeTitle.js';
+import type { PresentationMathConverter } from '../presentationMathConverter.js';
 
 import {
   extractFirstMeaningfulBodyLine,
@@ -59,13 +60,14 @@ function findFirstHeadingText(node: HtmlNode): string | null {
   return null;
 }
 
-export function buildChapterMarkdown(html: string, fallbackTitle: string, bookTitle?: string) {
+export function buildChapterMarkdown(html: string, fallbackTitle: string, bookTitle?: string,
+  mathConverter?: PresentationMathConverter) {
   const document = parse(html);
   const documentTitle = normalizePageTitle(findFirstText(document, 'title'));
   const repeatsBookTitle = Boolean(documentTitle && documentTitle === bookTitle?.trim());
   const pageTitle = repeatsBookTitle ? null : documentTitle;
   const firstHeading = findFirstHeadingText(document);
-  const converted = convertHtmlToMarkdownCompatible(html);
+  const converted = convertHtmlToMarkdownCompatible(html, { mathConverter });
   const body = converted.content.trim();
   const bodyTitle = extractFirstMarkdownHeadingText(body) ?? extractUniqueLevelOneHeading(body) ?? extractFirstMeaningfulBodyLine(body);
   const headingTitle = repeatsBookTitle ? extractFirstMarkdownHeadingText(body) : bodyTitle;

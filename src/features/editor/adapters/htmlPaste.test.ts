@@ -172,7 +172,17 @@ function runArxivMathCase() {
   expectInsert(view, { from: 0, insert: 'Scaled by $\\sqrt{d_{k}}$.', to: 0 }, 'Scaled by $\\sqrt{d_{k}}$.'.length);
 }
 
+async function runPresentationMathCase() {
+  const view = createPasteView({ from: 0, to: 0 });
+  const html = '<p>Root <math><msqrt><mi>z</mi></msqrt></math>.</p>';
+  expect(handleMarkdownCompatibleHtmlPaste({ getData: (format: string) => (format === 'text/html' ? html : 'Root z.') }, view)).toBe(true);
+  await vi.waitFor(() => expect(view.dispatch).toHaveBeenCalledWith(expect.objectContaining({
+    changes: { from: 0, insert: 'Root $\\sqrt{z}$.', to: 0 }
+  })));
+}
+
 describe('handleMarkdownCompatibleHtmlPaste', () => {
+  it('converts pasted formulas without TeX once the MathML converter loads', runPresentationMathCase);
   it('keeps formulas copied from arXiv pages as TeX', runArxivMathCase);
   it('converts clipboard HTML into markdown-compatible text before insertion', runHtmlMarkdownCase);
   it('leaves plain text paste untouched when clipboard has no HTML', runHtmlMissingCase);

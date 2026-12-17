@@ -4,7 +4,7 @@ import { localizeImportDataImages } from '../../../../lib/core/import/importData
 import { resolveImportFileKind } from '../../../../lib/core/import/importFileKind';
 import { formatImportImageDegradation, isUnmanagedImportImage, type SkippedImportImage } from '../../../../lib/core/import/importImagePolicy';
 import { rewriteImportedImageReferences } from '../../../../lib/core/import/importImageReferences';
-import { readTextFileImportPayload } from '../../../../lib/core/import/textFilePayload';
+import { prepareTextFileImportPayload } from '../../../../lib/core/import/textFilePayload';
 import type { ChooseEpubSplit, SelectedImportFile } from '../runtime/selectedFileImportContracts';
 
 import type { prepareSelectedEpubImport } from './selectedEpubImport';
@@ -31,7 +31,7 @@ export async function prepareSelectedTextImport(file: SelectedImportFile, signal
   signal?.throwIfAborted();
   if (kind === 'epub') return (await import('./selectedEpubImport')).prepareSelectedEpubImport(bytes, file.name, signal, chooseEpubSplit);
   if (kind === 'pdf') return prepareSelectedPdfImport(bytes, file.name);
-  const payload = readTextFileImportPayload(bytes, kind);
+  const payload = await prepareTextFileImportPayload(bytes, kind);
   const source = createPreparedDesktopTextImport({
     ...payload, fileName: file.name, filePath: file.name,
     sourceIdentity: crypto.randomUUID(), sourceTrackingMode: 'untracked',

@@ -1,6 +1,7 @@
-import type { DefaultTreeAdapterTypes } from 'parse5';
+import { serializeOuter, type DefaultTreeAdapterTypes } from 'parse5';
 
 import { getAttribute, normalizeTextNode } from './htmlToMarkdownCompatibleUtils.js';
+import type { PresentationMathConverter } from './presentationMathConverter.js';
 
 type HtmlNode = DefaultTreeAdapterTypes.Node;
 type HtmlElement = DefaultTreeAdapterTypes.Element;
@@ -17,6 +18,15 @@ function isElement(node: HtmlNode): node is HtmlElement {
   return 'tagName' in node;
 }
 
+/** The element name without a namespace prefix: publisher EPUBs write `<m:math>` and `<mml:mi>`. */
+function localName(node: HtmlElement) {
+  return node.tagName.slice(node.tagName.indexOf(':') + 1);
+}
+
+export function isMathElement(node: HtmlNode): boolean {
+  return isElement(node) && localName(node) === 'math';
+}
+
 function textOf(node: HtmlNode): string {
   if (node.nodeName === '#text') return (node as DefaultTreeAdapterTypes.TextNode).value;
   return 'childNodes' in node ? node.childNodes.map(textOf).join('') : '';
@@ -24,7 +34,7 @@ function textOf(node: HtmlNode): string {
 
 function findTexAnnotation(node: HtmlNode): string | null {
   if (!isElement(node)) return null;
-  if (node.tagName === 'annotation' && TEX_ENCODINGS.has(getAttribute(node, 'encoding')?.trim().toLowerCase() ?? '')) {
+  if (localName(node) === 'annotation' && TEX_ENCODINGS.has(getAttribute(node, 'encoding')?.trim().toLowerCase() ?? '')) {
     return textOf(node);
   }
   for (const child of node.childNodes) {
@@ -37,7 +47,7 @@ function findTexAnnotation(node: HtmlNode): string | null {
 /** Readable fallback: the presentation text without annotations. */
 function presentationText(node: HtmlNode): string {
   if (node.nodeName === '#text') return (node as DefaultTreeAdapterTypes.TextNode).value;
-  if (isElement(node) && ANNOTATION_TAGS.has(node.tagName)) return '';
+  if (isElement(node) && ANNOTATION_TAGS.has(localName(node))) return '';
   return 'childNodes' in node ? node.childNodes.map(presentationText).join('') : '';
 }
 
@@ -51,20 +61,21 @@ function isDisplayMath(node: HtmlElement) {
     || getAttribute(node, 'mode')?.trim().toLowerCase() === 'display';
 }
 
-/** TeX source order: a TeX annotation, then alttext; null when the formula carries neither. */
-function resolveMathTex(node: HtmlElement) {
+/** TeX source order: a TeX annotation, then alttext, then the presentation markup converted; null when all fail. */
+function resolveMathTex(node: HtmlElement, convert?: PresentationMathConverter) {
   const tex = findTexAnnotation(node) ?? getAttribute(node, 'alttext');
-  return tex?.trim() ? tex : null;
+  if (tex?.trim()) return tex;
+  return convert?.(serializeOuter(node)) ?? null;
 }
 
 /** The formula's TeX with bare dollars escaped and whitespace collapsed to one line, or null without a TeX source. */
-export function readMathTex(node: HtmlElement) {
-  const tex = resolveMathTex(node);
+export function readMathTex(node: HtmlElement, convert?: PresentationMathConverter) {
+  const tex = resolveMathTex(node, convert);
   return tex === null ? null : escapeBareTexDollars(tex).replace(/\s+/g, ' ').trim();
 }
 
-export function renderMathElement(node: HtmlElement): MathRenderResult {
-  const tex = resolveMathTex(node);
+export function renderMathElement(node: HtmlElement, convert?: PresentationMathConverter): MathRenderResult {
+  const tex = resolveMathTex(node, convert);
   if (tex === null) {
     return { degraded: true, markdown: normalizeTextNode(presentationText(node)).trim() };
   }

@@ -8,7 +8,7 @@ import { createPreparedDesktopTextImport } from '../../../../lib/core/import/fin
 import { localizeImportDataImages } from '../../../../lib/core/import/importDataImages';
 import { formatImportImageDegradation, isUnmanagedImportImage, type SkippedImportImage } from '../../../../lib/core/import/importImagePolicy';
 import { rewriteImportedImageReferences } from '../../../../lib/core/import/importImageReferences';
-import { readTextFileImportPayload } from '../../../../lib/core/import/textFilePayload';
+import { prepareTextFileImportPayload } from '../../../../lib/core/import/textFilePayload';
 import {
   decodeZipEntryName, findZipImageEntry, listZipImportEntries, listZipImportNotes, zipImportNoteKind
 } from '../../../../lib/core/import/zipImportEntries';
@@ -94,7 +94,7 @@ async function prepareNote(zip: ZipPackage, images: ReturnType<typeof createImag
   const sourceName = noteName.slice(noteName.lastIndexOf('/') + 1);
   const kind = zipImportNoteKind(noteName);
   const source = createPreparedDesktopTextImport({
-    ...readTextFileImportPayload(await zip.extract(noteName), kind),
+    ...(await prepareTextFileImportPayload(await zip.extract(noteName), kind)),
     fileName: sourceName, filePath: `${packageName}/${noteName}`, sourceIdentity: crypto.randomUUID(),
     sourceTrackingMode: 'untracked', importedAt: new Date().toISOString(), kind
   });

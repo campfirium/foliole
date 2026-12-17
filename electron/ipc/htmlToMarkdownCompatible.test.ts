@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { convertHtmlToMarkdownCompatible } from '../../lib/core/import/htmlToMarkdownCompatible.js';
+import { loadPresentationMathConverter } from '../../lib/core/import/presentationMathConverter.js';
 
 describe('convertHtmlToMarkdownCompatible', () => {
   it('preserves stable markdown structures from rich HTML', () => {
@@ -235,5 +236,33 @@ describe('convertHtmlToMarkdownCompatible non-content elements', () => {
     expect(convertHtmlToMarkdownCompatible(page, { pageImport: true }).content).toBe('Body');
     expect(convertHtmlToMarkdownCompatible(page).content).toContain('1 Intro');
     expect(convertHtmlToMarkdownCompatible(fragment, { pageImport: true }).content).toContain('1 Intro');
+  });
+});
+
+describe('convertHtmlToMarkdownCompatible presentation MathML', () => {
+  it('converts formulas without TeX through the supplied converter', async () => {
+    const mathConverter = await loadPresentationMathConverter();
+    const html = '<p>A <math><mfrac><mrow><mi>a</mi><mo>+</mo><mn>1</mn></mrow><mi>b</mi></mfrac></math> b</p>'
+      + '<math display="block"><msup><mi>x</mi><mn>2</mn></msup></math><p><math><mtext>costs $5</mtext></math></p>';
+
+    expect(convertHtmlToMarkdownCompatible(html, { mathConverter })).toEqual({
+      content: 'A $\\frac{a + 1}{b}$ b\n\n$$\nx^{2}\n$$\n\n$\\text{costs }\\$\\text{5}$',
+      warnings: []
+    });
+  });
+
+  it('recognizes namespace-prefixed formulas from publisher EPUBs', async () => {
+    const mathConverter = await loadPresentationMathConverter();
+    const html = '<p><mml:math alttext="y"><mml:mi>y</mml:mi></mml:math> and '
+      + '<m:math xmlns:m="http://www.w3.org/1998/Math/MathML"><m:msqrt><m:mi>z</m:mi></m:msqrt></m:math></p>';
+
+    expect(convertHtmlToMarkdownCompatible(html).content).toBe('$y$ and z');
+    expect(convertHtmlToMarkdownCompatible(html, { mathConverter }).content).toBe('$y$ and $\\sqrt{z}$');
+  });
+
+  it('keeps the text and reports degradation when the converter yields nothing', () => {
+    const result = convertHtmlToMarkdownCompatible('<p>Value <math><mi>x</mi></math></p>', { mathConverter: () => null });
+
+    expect(result).toEqual({ content: 'Value x', warnings: ['math_degraded'] });
   });
 });

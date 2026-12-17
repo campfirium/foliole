@@ -1,7 +1,8 @@
 import type { DefaultTreeAdapterTypes } from 'parse5';
 
-import { readMathTex } from './htmlToMarkdownCompatibleMath.js';
+import { isMathElement, readMathTex } from './htmlToMarkdownCompatibleMath.js';
 import { getAttribute } from './htmlToMarkdownCompatibleUtils.js';
+import type { PresentationMathConverter } from './presentationMathConverter.js';
 
 type HtmlNode = DefaultTreeAdapterTypes.Node;
 type HtmlElement = DefaultTreeAdapterTypes.Element;
@@ -23,9 +24,9 @@ function descendants(node: HtmlNode, tagName: string, found: HtmlElement[] = [])
   if (!('childNodes' in node)) return found;
   for (const child of node.childNodes) {
     if (!isElement(child)) continue;
-    if (child.tagName === tagName) found.push(child);
+    if (tagName === 'math' ? isMathElement(child) : child.tagName === tagName) found.push(child);
     // Rows of a nested table belong to that table.
-    if (child.tagName !== 'table' && child.tagName !== 'math') descendants(child, tagName, found);
+    if (child.tagName !== 'table' && !isMathElement(child)) descendants(child, tagName, found);
   }
   return found;
 }
@@ -38,20 +39,20 @@ function hasTagClass(node: HtmlNode): boolean {
 
 /** Text outside formulas; a layout cell holds none, or only an equation number. */
 function textOutsideMath(node: HtmlNode): string {
-  if (isElement(node) && node.tagName === 'math') return '';
+  if (isMathElement(node)) return '';
   if (node.nodeName === '#text') return (node as DefaultTreeAdapterTypes.TextNode).value;
   return 'childNodes' in node ? node.childNodes.map(textOutsideMath).join('') : '';
 }
 
 function hasNonMathContent(node: HtmlNode): boolean {
   if (!isElement(node)) return false;
-  if (node.tagName === 'math') return false;
+  if (isMathElement(node)) return false;
   if (node.tagName === 'img' || node.tagName === 'table') return true;
   return node.childNodes.some(hasNonMathContent);
 }
 
 /** Reads one row; null when a cell holds anything besides formulas and an equation number. */
-function readEquationRow(row: HtmlElement): EquationRow | null {
+function readEquationRow(row: HtmlElement, convert?: PresentationMathConverter): EquationRow | null {
   const equation: EquationRow = { tag: null, tex: [] };
   for (const cell of row.childNodes.filter(isElement)) {
     if (cell.tagName !== 'td' && cell.tagName !== 'th') continue;
@@ -65,7 +66,7 @@ function readEquationRow(row: HtmlElement): EquationRow | null {
     }
     if (outside || hasNonMathContent(cell)) return null;
     for (const formula of formulas) {
-      const tex = readMathTex(formula);
+      const tex = readMathTex(formula, convert);
       if (tex === null) return null;
       equation.tex.push(tex);
     }
@@ -82,12 +83,12 @@ function renderEquationBlock(row: EquationRow) {
  * Formula layout tables (LaTeXML numbered equations and aligned groups) become block formulas,
  * one per row, each carrying its number as `\tag{n}`. Returns null for any other table.
  */
-export function renderEquationLayoutTable(table: HtmlElement) {
+export function renderEquationLayoutTable(table: HtmlElement, convert?: PresentationMathConverter) {
   const rows = descendants(table, 'tr');
   if (rows.length === 0) return null;
   const equations: EquationRow[] = [];
   for (const row of rows) {
-    const equation = readEquationRow(row);
+    const equation = readEquationRow(row, convert);
     if (!equation) return null;
     if (equation.tex.length > 0) {
       equations.push(equation);

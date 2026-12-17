@@ -1,6 +1,7 @@
 import { parse } from 'parse5';
 
 import type { PreparedImportEmbeddedImage } from '../contract.js';
+import type { PresentationMathConverter } from '../presentationMathConverter.js';
 
 import { buildChapterMarkdown } from './epubChapterMarkdown.js';
 import { collectManagedEpubImages } from './epubEmbeddedImages.js';
@@ -108,7 +109,7 @@ function buildFragmentChapter(input: {
   index: number;
 }): FragmentChapter {
   const html = serializeBlocks(input.blocks);
-  const markdown = buildChapterMarkdown(`<body>${html}</body>`, input.entry.title || input.chapter.title);
+  const markdown = buildChapterMarkdown(`<body>${html}</body>`, input.entry.title || input.chapter.title, undefined, fragmentMathConverter);
   return {
     content: markdown.content,
     degradedReason: appendReason(markdown.degradedReason, input.degradedReason),
@@ -142,7 +143,7 @@ function buildIntroChapter(
   });
   if (starts.some((start) => start < 0)) return null;
   const html = serializeBlocks(blocks.slice(0, Math.min(...starts)));
-  const markdown = html ? buildChapterMarkdown(`<body>${html}</body>`, chapter.title) : null;
+  const markdown = html ? buildChapterMarkdown(`<body>${html}</body>`, chapter.title, undefined, fragmentMathConverter) : null;
   const content = markdown?.content ?? '';
   return {
     ...chapter,
@@ -222,7 +223,7 @@ function resolveBaseStart(located: Array<{ blockIndex: number; entry: EpubTocEnt
 
 function buildBaseChapter(chapter: FragmentSourceChapter, blocks: HtmlNode[], entries: ReadonlyMap<string, Uint8Array>): FragmentChapter {
   const html = serializeBlocks(blocks);
-  const markdown = html ? buildChapterMarkdown(`<body>${html}</body>`, chapter.title) : null;
+  const markdown = html ? buildChapterMarkdown(`<body>${html}</body>`, chapter.title, undefined, fragmentMathConverter) : null;
   const content = markdown?.content ?? '';
   return {
     ...chapter,
@@ -234,7 +235,26 @@ function buildBaseChapter(chapter: FragmentSourceChapter, blocks: HtmlNode[], en
   };
 }
 
+/** The MathML converter of the split running now; splitting is synchronous, so one call owns it at a time. */
+let fragmentMathConverter: PresentationMathConverter | undefined;
+
 export function splitEpubChaptersByTocFragments(input: {
+  chapters: FragmentSourceChapter[];
+  entries: ReadonlyMap<string, Uint8Array>;
+  mathConverter?: PresentationMathConverter | undefined;
+  nonLinearHrefs?: ReadonlySet<string>;
+  toc: EpubTocEntry[];
+}) {
+  const previousConverter = fragmentMathConverter;
+  fragmentMathConverter = input.mathConverter;
+  try {
+    return splitChaptersByTocFragments(input);
+  } finally {
+    fragmentMathConverter = previousConverter;
+  }
+}
+
+function splitChaptersByTocFragments(input: {
   chapters: FragmentSourceChapter[];
   entries: ReadonlyMap<string, Uint8Array>;
   nonLinearHrefs?: ReadonlySet<string>;

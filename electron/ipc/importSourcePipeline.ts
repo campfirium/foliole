@@ -8,7 +8,7 @@ import type {
 import { buildRetainedDegradedImportContent } from '../../lib/core/import/controlledContext.js';
 import { normalizeImportNodeTitleStrategy, type ImportNodeTitleStrategy } from '../../lib/core/import/importManagerSettings.js';
 import { buildPdfReaderPlaceholder } from '../../lib/core/import/pdfReaderPlaceholder.js';
-import { readTextFileImportPayload, toTextFileImportPayload } from '../../lib/core/import/textFilePayload.js';
+import { prepareTextFileImportPayload, toTextFileImportPayload } from '../../lib/core/import/textFilePayload.js';
 import type { NativeTextImportArgs } from '../../lib/platform/nativeContract.js';
 
 import { buildPreparedImportRecord, type LoadPreparedImportOptions } from './importPreparedRecord.js';
@@ -64,7 +64,7 @@ export async function loadPreparedImportRecord(
   const payload =
     source.kind === 'epub' || source.kind === 'pdf'
       ? toImportPayload('', source.kind, source.sourceName)
-      : readTextFileImportPayload(await fs.readFile(source.filePath), source.kind);
+      : await prepareTextFileImportPayload(await fs.readFile(source.filePath), source.kind);
   return buildPreparedImportRecord(source, {
     ...payload,
     ...options,

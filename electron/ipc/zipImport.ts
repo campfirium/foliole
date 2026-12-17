@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import type { PersistedImportRecord } from '../../lib/core/import/contract.js';
 import { rewriteImportedImageReferences } from '../../lib/core/import/importImageReferences.js';
-import { readTextFileImportPayload } from '../../lib/core/import/textFilePayload.js';
+import { prepareTextFileImportPayload } from '../../lib/core/import/textFilePayload.js';
 import {
   decodeZipEntryName, findZipImageEntry, isZipImportName, listZipImportEntries, listZipImportNotes, zipImportNoteKind
 } from '../../lib/core/import/zipImportEntries.js';
@@ -48,7 +48,7 @@ async function prepareNote(zip: Awaited<ReturnType<typeof openPackage>>, zipPath
   const kind = zipImportNoteKind(noteName);
   const prepared = buildPreparedImportRecord(
     { filePath: `${zipPath}/${noteName}`, kind, sourceName: path.posix.basename(noteName) },
-    { ...readTextFileImportPayload(bytes, kind), ...options, importedAt: new Date().toISOString() }
+    { ...(await prepareTextFileImportPayload(bytes, kind)), ...options, importedAt: new Date().toISOString() }
   );
   const destinations: string[] = [];
   rewriteImportedImageReferences(prepared.content, reference => {

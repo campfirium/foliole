@@ -252,6 +252,25 @@ it('finds an anchor written on a section that wraps the chapter', async () => {
   expect(find('3.2 Second')?.content).toContain('Body of 3.2.');
 });
 
+it('converts formulas without TeX, including prefixed ones, inside fragment sections', async () => {
+  const mathml = 'xmlns:m="http://www.w3.org/1998/Math/MathML"';
+  const filePath = await writeEpub(createFragmentBookEntries({
+    body: `<h1 id="chapter-1">Chapter 1</h1><p>Root <m:math ${mathml}><m:msqrt><m:mi>z</m:mi></m:msqrt></m:math>.</p>`
+      + '<h1 id="chapter-2">Chapter 2</h1><math display="block"><mfrac><mn>1</mn><mn>2</mn></mfrac></math>',
+    navPoints: `${navPoint('Chapter 1', 'chapter-1')}${navPoint('Chapter 2', 'chapter-2')}`
+  }));
+
+  const imported = await runEpubImport(
+    { adapterId: 'text_file', filePath, kind: 'epub', sourceName: path.basename(filePath) },
+    '2026-04-01T12:01:00.000Z'
+  );
+
+  expect(readImportedChildren(imported.nodeId as string)).toEqual([
+    expect.objectContaining({ content: '# Chapter 1\n\nRoot $\\sqrt{z}$.', title: 'Chapter 1' }),
+    expect.objectContaining({ content: '# Chapter 2\n\n$$\n\\frac{1}{2}\n$$', title: 'Chapter 2' })
+  ]);
+});
+
 it('keeps text and formulas that sit directly in the body of a split section', async () => {
   const filePath = await writeEpub(createFragmentBookEntries({
     body: '<h1 id="chapter-1">Chapter 1</h1><p>First body.</p><h1 id="chapter-2">Chapter 2</h1>Loose text '

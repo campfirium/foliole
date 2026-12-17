@@ -1,4 +1,5 @@
 import { buildRetainedDegradedImportContent } from '../controlledContext.js';
+import { resolvePresentationMathConverter, type PresentationMathConverter } from '../presentationMathConverter.js';
 
 import { type EpubBookEntries, type EpubTextStage } from './epubBookEntries.js';
 import { buildChapterMarkdown } from './epubChapterMarkdown.js';
@@ -67,6 +68,7 @@ function buildSpineChapterNode(input: {
   guideCoverPaths: ReadonlySet<string>;
   href: string;
   index: number;
+  mathConverter?: PresentationMathConverter | undefined;
   mediaType: string | null;
 }): SpineChapterBuildResult {
   if (input.mediaType && !['application/xhtml+xml', 'text/html'].includes(input.mediaType)) {
@@ -88,7 +90,7 @@ function buildSpineChapterNode(input: {
   }
   const html = inlineEpubSvgImages(decodeText(htmlBytes), (name, bytes) =>
     registerInlineEpubSvg(input.entries, path.posix.join(path.posix.dirname(input.href), name), bytes));
-  const chapter = buildChapterMarkdown(html, input.fallbackTitle, input.bookTitle);
+  const chapter = buildChapterMarkdown(html, input.fallbackTitle, input.bookTitle, input.mathConverter);
   const embeddedImages = collectManagedEpubImages(chapter.content, input.href, input.entries);
   if (
     isCoverLikeChapter({ content: chapter.content, title: chapter.title }, input.href, input.guideCoverPaths) ||
@@ -117,6 +119,19 @@ function buildSpineChapterNode(input: {
   };
 }
 
+interface SpineChapterNodes {
+  chapters: SpineChapterNode[];
+  coverHrefs: Set<string>;
+  mathConverter?: PresentationMathConverter | undefined;
+  rootCover: RootBookContent | null;
+}
+
+/** Loaded once per book, at the first chapter whose formulas carry no TeX. */
+async function resolveBookMathConverter(current: PresentationMathConverter | undefined, chapterBytes: Uint8Array | undefined) {
+  if (current || !chapterBytes) return current;
+  return resolvePresentationMathConverter(decodeText(chapterBytes));
+}
+
 export async function buildSpineChapterNodes(input: {
   bookTitle: string;
   coverImagePaths: ReadonlySet<string>;
@@ -126,9 +141,7 @@ export async function buildSpineChapterNodes(input: {
   manifest: ReturnType<typeof parseManifest>;
   spine: SpineItem[];
 }) {
-  const result: { chapters: SpineChapterNode[]; coverHrefs: Set<string>; rootCover: RootBookContent | null } = {
-    chapters: [], coverHrefs: new Set(), rootCover: null
-  };
+  const result: SpineChapterNodes = { chapters: [], coverHrefs: new Set(), rootCover: null };
   for (const [index, spineItem] of input.spine.entries()) {
     if (!spineItem.linear) {
       continue;
@@ -153,6 +166,7 @@ export async function buildSpineChapterNodes(input: {
       continue;
     }
     await input.entries.extract(item.href);
+    result.mathConverter = await resolveBookMathConverter(result.mathConverter, input.entries.get(item.href));
     const built = buildSpineChapterNode({
       bookTitle: input.bookTitle,
       coverImagePaths: input.coverImagePaths,
@@ -162,6 +176,7 @@ export async function buildSpineChapterNodes(input: {
       guideCoverPaths: input.guideCoverPaths,
       href: item.href,
       index,
+      mathConverter: result.mathConverter,
       mediaType: item.mediaType
     });
     if (built?.chapter) {

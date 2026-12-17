@@ -85,8 +85,10 @@ export async function buildRawEpubBook(entries: EpubBookEntries, sourceName: str
   );
   const storeNode = <T extends RawBookNode>(node: T) => stage(node, ['content']);
   const nodes = builtSpine.chapters.flatMap((chapter) =>
-    splitEpubChaptersByTocFragments({ chapters: [chapter], entries, toc }).map(storeNode));
-  nodes.push(...splitEpubChaptersByTocFragments({ chapters: [], entries, nonLinearHrefs, toc }).map(storeNode));
+    splitEpubChaptersByTocFragments({ chapters: [chapter], entries, mathConverter: builtSpine.mathConverter, toc }).map(storeNode));
+  nodes.push(...splitEpubChaptersByTocFragments({
+    chapters: [], entries, mathConverter: builtSpine.mathConverter, nonLinearHrefs, toc
+  }).map(storeNode));
   const healthReason = diagnoseEpubImportHealth(nodes);
   const rootCover = builtSpine.rootCover ?? buildRootCoverFromImage({ entries, manifest, opfXml });
 

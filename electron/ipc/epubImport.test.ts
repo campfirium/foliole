@@ -263,6 +263,7 @@ it('imports EPUB 3 MathML formulas as editable TeX', async () => {
       content: `<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>Formulas</title></head><body><h1>Formulas</h1>`
         + `<p>Inline <math ${math} alttext="a^2"><msup><mi>a</mi><mn>2</mn></msup></math> here.</p>`
         + `<math ${math} display="block"><semantics><mfrac><mn>1</mn><mn>2</mn></mfrac><annotation encoding="application/x-tex">\\frac{1}{2}</annotation></semantics></math>`
+        + `<p>Root <math ${math}><msqrt><mi>z</mi></msqrt></math>.</p>`
         + '</body></html>',
       name: 'OPS/text/one.xhtml'
     }
@@ -273,4 +274,5 @@ it('imports EPUB 3 MathML formulas as editable TeX', async () => {
 
   expect(content).toContain('Inline $a^2$ here.');
   expect(content).toContain('$$\n\\frac{1}{2}\n$$');
+  expect(content).toContain('Root $\\sqrt{z}$.');
 });

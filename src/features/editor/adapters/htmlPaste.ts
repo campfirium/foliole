@@ -3,6 +3,11 @@ import type { EditorView } from '@codemirror/view';
 import { decideClipboardPasteSource } from '../../../../lib/clipboard/clipboardPasteSource';
 import { convertHtmlToMarkdownCompatible } from '../../../../lib/core/import/htmlToMarkdownCompatible';
 import {
+  loadPresentationMathConverter,
+  needsPresentationMathConverter,
+  type PresentationMathConverter
+} from '../../../../lib/core/import/presentationMathConverter';
+import {
   extractMarkedTextAnchorRanges,
   parseStructuredClipboardPayload
 } from '../model/anchorClipboardPayload';
@@ -71,17 +76,27 @@ export function handleMarkdownCompatibleHtmlPaste(clipboard: ClipboardLike | nul
     return true;
   }
 
-  const converted = convertHtmlToMarkdownCompatible(source.content).content;
+  if (needsPresentationMathConverter(source.content)) {
+    void pasteWithMathConverter(view, source.content, plainText);
+    return true;
+  }
+  return insertConvertedHtml(view, source.content);
+}
+
+function insertConvertedHtml(view: EditorView, html: string, mathConverter?: PresentationMathConverter) {
+  const converted = convertHtmlToMarkdownCompatible(html, { mathConverter }).content;
   if (!converted) {
     return false;
   }
-
-  const convertedMarkedText = resolveClipboardTextAnchors(converted);
-  if (convertedMarkedText) {
-    dispatchInsertedText(view, convertedMarkedText.text);
-    return true;
-  }
-
-  dispatchInsertedText(view, converted);
+  dispatchInsertedText(view, resolveClipboardTextAnchors(converted)?.text ?? converted);
   return true;
+}
+
+/** Formulas without TeX need the MathML converter, loaded on first such paste; the text lands where the paste began. */
+async function pasteWithMathConverter(view: EditorView, html: string, plainText: string) {
+  const doc = view.state.doc;
+  const { from, to } = view.state.selection.main;
+  const mathConverter = await loadPresentationMathConverter().catch(() => undefined);
+  if (view.state.doc === doc) view.dispatch({ selection: { anchor: from, head: to } });
+  if (!insertConvertedHtml(view, html, mathConverter) && plainText) dispatchInsertedText(view, plainText);
 }
