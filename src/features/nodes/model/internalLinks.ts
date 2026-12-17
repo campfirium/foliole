@@ -1,3 +1,4 @@
+import { bodyPartPrefix } from '../../../../lib/core/database/bodyPartitionIdentity';
 import { getStoredAppLocale } from '../../../shared/localization/appLanguage';
 import { translate } from '../../../shared/localization/translations';
 
@@ -89,6 +90,50 @@ export function resolveInternalLinkTargetId(args: {
     }
   }
   return null;
+}
+
+export type InternalLinkResolution =
+  | { status: 'found'; nodeId: string }
+  | { status: 'deleted' }
+  | { status: 'missing' };
+
+interface LinkSnapshot {
+  nodeOrder: string[];
+  nodesById: Record<string, Node>;
+  trashedNodeIds: string[];
+}
+
+function isBodyEmpty(node: Node) {
+  if (node.hasContent !== undefined) return !node.hasContent;
+  if (node.bodyStatus !== undefined) return node.bodyStatus === 'empty';
+  return node.content.trim() === '';
+}
+
+// An oversized chapter keeps its own ID but an empty body; its text lives in the parts below it.
+function firstLiveBodyPartId(nodeId: string, snapshot: LinkSnapshot) {
+  const prefix = bodyPartPrefix(nodeId);
+  const trashed = new Set(snapshot.trashedNodeIds);
+  const slots = new Map<string, string>();
+  for (const id of Object.keys(snapshot.nodesById)) {
+    if (!id.startsWith(prefix) || !/^\d{12}(?:-\d{12})?$/u.test(id.slice(prefix.length))) continue;
+    const slot = id.slice(0, prefix.length + 12);
+    if ((slots.get(slot) ?? '') < id) slots.set(slot, id);
+  }
+  for (const slot of [...slots.keys()].sort()) {
+    const part = snapshot.nodesById[slots.get(slot) as string];
+    if (part && part.parentNodeId === nodeId && !trashed.has(part.id)) return part.id;
+  }
+  return null;
+}
+
+/** Resolves a clicked `[[...]]` link: a deleted `node-id:` target is reported, a missing title is left to the caller. */
+export function resolveInternalLink(args: LinkSnapshot & { title: string }): InternalLinkResolution {
+  const targetId = resolveInternalLinkTargetId(args);
+  if (!targetId) return readInternalLinkNodeId(args.title) ? { status: 'deleted' } : { status: 'missing' };
+  const target = args.nodesById[targetId];
+  const part = readInternalLinkNodeId(args.title) && target && isBodyEmpty(target)
+    ? firstLiveBodyPartId(targetId, args) : null;
+  return { status: 'found', nodeId: part ?? targetId };
 }
 
 export function collectBacklinks(args: {

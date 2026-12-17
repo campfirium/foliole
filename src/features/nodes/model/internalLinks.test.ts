@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest';
 
-import { collectBacklinks, collectWikiLinkMatches, resolveInternalLinkTargetId } from './internalLinks';
+import { bodyPartNodeId } from '../../../../lib/core/database/bodyPartitionIdentity';
+
+import { collectBacklinks, collectWikiLinkMatches, resolveInternalLink, resolveInternalLinkTargetId } from './internalLinks';
 import type { Node } from './nodeTypes';
 
 function createNode(overrides: Partial<Node>): Node {
@@ -10,6 +12,7 @@ function createNode(overrides: Partial<Node>): Node {
     kind: overrides.kind ?? 'topic',
     title: overrides.title ?? 'Node',
     content: overrides.content ?? '',
+    ...(overrides.hasContent !== undefined ? { hasContent: overrides.hasContent } : {}),
     anchorLink: overrides.anchorLink ?? null,
     reveal: overrides.reveal ?? null,
     review: overrides.review ?? null,
@@ -80,4 +83,31 @@ it('opens an imported article by its node ID even when two articles have the sam
   expect(resolveInternalLinkTargetId({
     title: 'node-id:article', nodesById, nodeOrder: ['other', 'article'], trashedNodeIds: []
   })).toBe('article');
+});
+
+const snapshotOf = (nodes: Node[], trashedNodeIds: string[] = []) => ({
+  nodesById: Object.fromEntries(nodes.map(node => [node.id, node])), nodeOrder: nodes.map(node => node.id), trashedNodeIds
+});
+
+it('reports an ID link to a deleted or unknown topic as deleted, and an unknown title as missing', () => {
+  const snapshot = snapshotOf([createNode({ id: 'gone', title: 'Gone' })], ['gone']);
+  expect(resolveInternalLink({ ...snapshot, title: 'node-id:gone' })).toEqual({ status: 'deleted' });
+  expect(resolveInternalLink({ ...snapshot, title: 'node-id:never-existed' })).toEqual({ status: 'deleted' });
+  expect(resolveInternalLink({ ...snapshot, title: 'Gone' })).toEqual({ status: 'missing' });
+});
+
+it('opens the first live body part of an emptied chapter and the chapter itself otherwise', () => {
+  const part = (index: number, extra: Partial<Node> = {}) => createNode({
+    id: bodyPartNodeId('chapter', index), parentNodeId: 'chapter', title: `Part ${index}`, ...extra
+  });
+  const chapter = createNode({ id: 'chapter', title: 'Chapter', content: '', hasContent: false });
+  const snapshot = snapshotOf([chapter, part(2), part(1)]);
+  expect(resolveInternalLink({ ...snapshot, title: 'node-id:chapter' }))
+    .toEqual({ status: 'found', nodeId: bodyPartNodeId('chapter', 1) });
+  const firstTrashed = snapshotOf([chapter, part(1), part(2)], [bodyPartNodeId('chapter', 1)]);
+  expect(resolveInternalLink({ ...firstTrashed, title: 'node-id:chapter' }))
+    .toEqual({ status: 'found', nodeId: bodyPartNodeId('chapter', 2) });
+  const withBody = snapshotOf([createNode({ id: 'chapter', title: 'Chapter', content: 'text', hasContent: true }), part(1)]);
+  expect(resolveInternalLink({ ...withBody, title: 'node-id:chapter' })).toEqual({ status: 'found', nodeId: 'chapter' });
+  expect(resolveInternalLink({ ...snapshot, title: 'Chapter' })).toEqual({ status: 'found', nodeId: 'chapter' });
 });

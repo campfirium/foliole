@@ -4,10 +4,13 @@ import { isNodeTitleTruncated } from '../../../lib/core/nodes/nodeTitleBudget';
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
 import type { EditorSearchDecorations, EditorSelection, EditorViewportMode } from '../../features/editor/adapters/EditorAdapter';
 import type { BacklinkItem } from '../../features/nodes/model/internalLinks';
-import { readInternalLinkNodeId, resolveInternalLinkTargetId } from '../../features/nodes/model/internalLinks';
+import { resolveInternalLink } from '../../features/nodes/model/internalLinks';
 import type { Node } from '../../features/nodes/model/nodeTypes';
+import { getStoredAppLocale } from '../../shared/localization/appLanguage';
 import type { Translate } from '../../shared/localization/LocalizationProvider';
+import { translate } from '../../shared/localization/translations';
 import type { ExternalLinkOpenRequest } from '../../shared/platform/externalLinkOpenRequest';
+import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
 import { showNodeTextLimitNotice } from '../../shared/ui/nodeTextSaveBudget';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
@@ -33,12 +36,16 @@ function useOpenNodeLink(onSelectNode: DocumentPanelSectionProps['onSelectNode']
     const titleKey = title.toLocaleLowerCase();
     if (!title || pendingTitle.current === titleKey) return;
     const state = useWorkspaceStore.getState();
-    const targetNodeId = resolveInternalLinkTargetId({ ...state, title });
-    if (targetNodeId) {
-      onSelectNode(targetNodeId);
+    const target = resolveInternalLink({ ...state, title });
+    if (target.status === 'found') {
+      onSelectNode(target.nodeId);
       return;
     }
-    if (readInternalLinkNodeId(title) || pendingTitle.current) return;
+    if (target.status === 'deleted') {
+      showAppRuntimeNotice(translate(getStoredAppLocale(), 'desktop.links.targetDeleted'), 'info');
+      return;
+    }
+    if (pendingTitle.current) return;
     if (isNodeTitleTruncated(title)) {
       showNodeTextLimitNotice();
       return;

@@ -42,6 +42,7 @@ test('opens a missing named wiki link as a single new Inbox topic', async ({ des
 
   await page.evaluate(id => window.__folioleWorkspaceDebug!.openNode(id), SOURCE_ID);
   await link('removed topic').click();
+  await expect(page.getByTestId('app-runtime-notice')).toContainText(/no longer exists|已不存在/);
   expect(await activeNodeId()).toBe(SOURCE_ID);
   const source = await page.evaluate(id => window.electronAPI.invoke('load_node_document', { nodeId: id }), SOURCE_ID);
   expect(source?.content).toBe(SOURCE_CONTENT);

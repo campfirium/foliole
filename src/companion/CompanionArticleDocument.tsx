@@ -16,6 +16,7 @@ import './companionReadableArticleAnchors.css';
 import './companionImageCopy.css';
 
 import { companionArticleMinHeightClassName } from './companionCssCompatibility';
+import { useCompanionNodeLinkOpener } from './CompanionNodeLinks';
 import { useCompanionImageCopy } from './useCompanionImageCopy';
 
 import { definedProps } from '@/shared/lib/definedProps';
@@ -43,6 +44,7 @@ interface CompanionArticleDocumentProps {
 }
 
 export function CompanionArticleDocument(props: CompanionArticleDocumentProps) {
+  const onOpenNodeLink = useCompanionNodeLinkOpener();
   const imageCopy = useCompanionImageCopy(props.nodeId, Boolean(props.onChange) && !props.nodeId.endsWith('::answer'), props.content);
   const onReady = useCallback((adapter: EditorAdapter | null) => {
     imageCopy.onReady(adapter);
@@ -80,6 +82,7 @@ export function CompanionArticleDocument(props: CompanionArticleDocumentProps) {
           onBlurCapture: props.onBlurCapture,
           onDocumentInput: props.onDocumentInput,
           onMissingAttachmentResource: props.onMissingAttachmentResource,
+          onOpenNodeLink: onOpenNodeLink ?? undefined,
           onReady,
           onCompleteApplyingReadingPosition: props.onCompleteApplyingReadingPosition,
           readingRestoreCommandId: props.readingRestoreCommandId,

@@ -8,6 +8,7 @@ import { resolveAncestorAnchorLink } from '../store/workspaceNavigation';
 import { CompanionBottomReviewBar } from './CompanionBottomReviewBar';
 import { CompanionReadingClozeLayers } from './CompanionFormulaClozeLayer';
 import { CompanionFlowNextTopicFooter, CompanionNextTopicFooter } from './CompanionNextTopicFooter';
+import { CompanionNodeLinkProvider } from './CompanionNodeLinks';
 import { resolveNodeMutationProps } from './companionNodeMutationProps';
 import { ImmersiveReadableArticle } from './CompanionReadableArticleSurface';
 import { CompanionReadingSession } from './CompanionReadingSession';
@@ -159,5 +160,13 @@ function ShellReader(props: ShellReadableArticleProps) {
 }
 
 export function CompanionShellReadableArticle(props: ShellReadableArticleProps) {
-  return <CompanionReadingSession><ShellReader {...props} /></CompanionReadingSession>;
+  const { surface } = props;
+  const openedNodeId = surface.readableArticle?.nodeId;
+  return <CompanionReadingSession>
+    <CompanionNodeLinkProvider isEditing={() => surface.readingActivity.editing === true}
+      snapshot={props.workspaceSync.state.workspace_snapshot}
+      onOpenNode={targetId => { if (openedNodeId) surface.handleOpenBacklink(openedNodeId, targetId); }}>
+      <ShellReader {...props} />
+    </CompanionNodeLinkProvider>
+  </CompanionReadingSession>;
 }
