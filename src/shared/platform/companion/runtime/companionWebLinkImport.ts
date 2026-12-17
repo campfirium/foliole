@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { completeFolderAttachmentCopy } from '../../../../../lib/core/database/companionFolderAttachmentWork';
 import { recordFramedSyncResourceAvailability } from '../../../../../lib/core/database/framedSyncResourceAvailability';
 import type { NodeResourceReference } from '../../../../../lib/core/database/nodeResourceReferences';
-import { arxivAbsUrl, arxivHtmlUrl, arxivPdfUrl, parseArxivLink, readArxivCitationTitle, type ArxivPaper } from '../../../../../lib/core/import/arxivLink';
+import { ar5ivHtmlUrl, arxivAbsUrl, arxivHtmlUrl, arxivPdfUrl, parseArxivLink, readArxivCitationTitle, type ArxivPaper } from '../../../../../lib/core/import/arxivLink';
 import { createPreparedDesktopTextImport } from '../../../../../lib/core/import/fingerprint';
 import { rewriteImportedImageReferences } from '../../../../../lib/core/import/importImageReferences';
 import { resolvePresentationMathConverter } from '../../../../../lib/core/import/presentationMathConverter';
@@ -94,6 +94,30 @@ async function readPage(read: NonNullable<CompanionWebLinkDeps['readPage']>, sta
   return { kind: 'unreachable' };
 }
 
+type FallbackOutcome = Extract<CompanionWebLinkOutcome, { kind: 'fallback' }>;
+type ArticleRead =
+  | { article: Extract<ReturnType<typeof extractWebPageArticle>, { kind: 'article' }> }
+  /** The page is not there, or holds no article. */
+  | { missing: true; outcome: FallbackOutcome }
+  | { outcome: FallbackOutcome };
+
+async function readArticle(read: NonNullable<CompanionWebLinkDeps['readPage']>, pageUrl: string, paperOnly: boolean):
+  Promise<ArticleRead> {
+  const response = await readPage(read, pageUrl);
+  if (response.kind === 'unreachable') return { outcome: { kind: 'fallback', reason: 'unreachable' } };
+  if (response.kind === 'too-large') return { missing: true, outcome: { kind: 'fallback', reason: 'no_article' } };
+  if (response.kind === 'http-error') {
+    const reason = response.status === 401 || response.status === 403 ? 'blocked' : 'unreachable';
+    return response.status === 404 ? { missing: true, outcome: { kind: 'fallback', reason } } : { outcome: { kind: 'fallback', reason } };
+  }
+  if (!isHtmlContentType(response.contentType)) return { outcome: { kind: 'fallback', reason: 'not_web_page' } };
+  const document = parsePage(response.bytes, response.contentType, response.finalUrl);
+  const article = extractWebPageArticle(document, response.finalUrl, { paperOnly });
+  if (article.kind === 'blocked') return { outcome: { kind: 'fallback', reason: 'blocked' } };
+  if (article.kind === 'no-article') return { missing: true, outcome: { kind: 'fallback', reason: 'no_article' } };
+  return { article };
+}
+
 /** Stores the article's remote images as attachments; any that fail stay remote for the reader to fetch later. */
 async function localizeImages(markdown: string, importImage: NonNullable<CompanionWebLinkDeps['importImage']>) {
   const urls = new Set<string>();
@@ -160,18 +184,15 @@ export async function importCompanionWebLink(url: string, parentNodeId = INBOX_N
     return { kind: 'imported', nodeId: existing.nodeId, notice: existing.deleted ? 'restored' : 'existing' };
   }
   const arxiv = parseArxivLink(url);
-  const response = await readPage(deps.readPage ?? ((args) => FolioleCompanionSync.readRemoteWebPage(args)), arxiv ? arxivHtmlUrl(arxiv) : url);
-  if (response.kind === 'unreachable') return { kind: 'fallback', reason: 'unreachable' };
-  if (response.kind === 'too-large') return { kind: 'fallback', reason: 'no_article' };
-  if (response.kind === 'http-error') {
-    if (arxiv && response.status === 404) return { kind: 'paper', paper: arxiv, url };
-    return { kind: 'fallback', reason: response.status === 401 || response.status === 403 ? 'blocked' : 'unreachable' };
+  const read = deps.readPage ?? ((args) => FolioleCompanionSync.readRemoteWebPage(args));
+  let page = await readArticle(read, arxiv ? arxivHtmlUrl(arxiv) : url, Boolean(arxiv));
+  if (arxiv && 'missing' in page) {
+    // arXiv has no web version: ar5iv often converted the paper anyway, and only then does the PDF come in.
+    page = await readArticle(read, ar5ivHtmlUrl(arxiv), true);
+    if (!('article' in page)) return { kind: 'paper', paper: arxiv, url };
   }
-  if (!isHtmlContentType(response.contentType)) return { kind: 'fallback', reason: 'not_web_page' };
-  const document = parsePage(response.bytes, response.contentType, response.finalUrl);
-  const article = extractWebPageArticle(document, response.finalUrl, { paperOnly: Boolean(arxiv) });
-  if (article.kind === 'blocked') return { kind: 'fallback', reason: 'blocked' };
-  if (article.kind === 'no-article') return arxiv ? { kind: 'paper', paper: arxiv, url } : { kind: 'fallback', reason: 'no_article' };
+  if (!('article' in page)) return page.outcome;
+  const article = page.article;
 
   const html = article.titleInHtml ? article.html : `<h1>${escapeHtml(article.title)}</h1>\n${article.html}`;
   const payload = toTextFileImportPayload(html, 'html', await resolvePresentationMathConverter(html));

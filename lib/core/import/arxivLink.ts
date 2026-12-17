@@ -33,6 +33,14 @@ export function arxivHtmlUrl(paper: ArxivPaper) {
   return `https://arxiv.org/html/${paperPath(paper)}`;
 }
 
+/**
+ * The same LaTeXML conversion from arXivLabs' ar5iv, which also covers many papers arXiv itself has no web version
+ * for. A paper it could not convert redirects to its abstract page, which holds no paper body.
+ */
+export function ar5ivHtmlUrl(paper: ArxivPaper) {
+  return `https://ar5iv.labs.arxiv.org/html/${paperPath(paper)}`;
+}
+
 export function arxivPdfUrl(paper: ArxivPaper) {
   return `https://arxiv.org/pdf/${paperPath(paper)}`;
 }

@@ -135,17 +135,37 @@ it('opens the web version of an arXiv abstract or PDF link and keeps formulas, n
   }
 });
 
-function arxivRoutes(html: Response | (() => Response), pdf: () => Response) {
+const abstractPage = () => new Response('<html><head><meta name="citation_title" content="Pieces &amp; Wholes"></head></html>',
+  { headers: { 'content-type': 'text/html' } });
+
+/** ar5iv answers a paper it could not convert by sending the reader to the abstract page, which holds no paper. */
+function arxivRoutes(html: Response | (() => Response), pdf: () => Response, ar5iv: () => Response = abstractPage) {
   return vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
     if (url.startsWith('https://arxiv.org/html/')) return typeof html === 'function' ? html() : html;
+    if (url.startsWith('https://ar5iv.labs.arxiv.org/html/')) return ar5iv();
     if (url.startsWith('https://arxiv.org/pdf/')) return pdf();
-    if (url === 'https://arxiv.org/abs/2101.00001') {
-      return new Response('<html><head><meta name="citation_title" content="Pieces &amp; Wholes"></head></html>', { headers: { 'content-type': 'text/html' } });
-    }
+    if (url === 'https://arxiv.org/abs/2101.00001') return abstractPage();
     throw new Error(`unexpected ${url}`);
   });
 }
+
+it('imports the ar5iv conversion of a paper arXiv has no web version for, before trying its PDF', async () => {
+  runPreparedImport.mockClear();
+  const pdf = vi.fn(() => new Response('%PDF-1.7 paper', { headers: { 'content-type': 'application/pdf' } }));
+  const fetch = arxivRoutes(() => new Response('missing', { status: 404 }), pdf,
+    () => new Response(latexmlPaper(), { headers: { 'content-type': 'text/html' } }));
+
+  const outcome = await runWebLinkImport('https://arxiv.org/abs/2101.00001', undefined, { fetch, localizeImages });
+
+  expect(outcome).toMatchObject({ kind: 'imported' });
+  expect(fetch.mock.calls.map(([input]) => String(input)))
+    .toEqual(['https://arxiv.org/html/2101.00001', 'https://ar5iv.labs.arxiv.org/html/2101.00001']);
+  expect(pdf).not.toHaveBeenCalled();
+  const prepared = runPreparedImport.mock.calls[0]![0] as { content: string; sourceLocator: string; sourceName: string };
+  expect(prepared).toMatchObject({ sourceLocator: 'https://arxiv.org/abs/2101.00001', sourceName: 'Selective State Spaces' });
+  expect(prepared.content).toContain('$$\nh_t=Ah_{t-1}+Bx_t \\tag{1}\n$$');
+});
 
 it('imports the PDF of an arXiv paper that has no web version, named by its title', async () => {
   const notice = `<html><head><title>No HTML</title></head><body><main><h1>HTML is not available for the source.</h1><p>${PARAGRAPH.repeat(6)}</p></main></body></html>`;

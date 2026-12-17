@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { arxivAbsUrl, arxivHtmlUrl, arxivPdfUrl, parseArxivLink, readArxivCitationTitle, type ArxivPaper } from '../../lib/core/import/arxivLink.js';
+import { ar5ivHtmlUrl, arxivAbsUrl, arxivHtmlUrl, arxivPdfUrl, parseArxivLink, readArxivCitationTitle, type ArxivPaper } from '../../lib/core/import/arxivLink.js';
 import { buildPdfReaderPlaceholder } from '../../lib/core/import/pdfReaderPlaceholder.js';
 import { resolvePresentationMathConverter } from '../../lib/core/import/presentationMathConverter.js';
 import { toTextFileImportPayload } from '../../lib/core/import/textFilePayload.js';
@@ -114,6 +114,28 @@ async function importArxivPdf(paper: ArxivPaper, url: string, args: NativeTextIm
   }
 }
 
+type ArticleRead =
+  | { article: Extract<WebPageArticleResult, { kind: 'article' }> }
+  /** The page is not there, or holds no article. */
+  | { missing: true; outcome: WebLinkImportOutcome }
+  | { outcome: WebLinkImportOutcome };
+
+async function readArticle(fetch: FeedFetch, extract: NonNullable<WebLinkImportDeps['extract']>, pageUrl: string,
+  paperOnly: boolean): Promise<ArticleRead> {
+  const response = await fetchPage(fetch, pageUrl);
+  if (response.kind === 'network-error') return { outcome: fallback('unreachable') };
+  if (response.kind === 'too-large' || response.kind === 'not-modified') return { missing: true, outcome: fallback('no_article') };
+  if (response.kind === 'http-error') {
+    const outcome = fallback(response.status === 401 || response.status === 403 ? 'blocked' : 'unreachable', response.status);
+    return response.status === 404 ? { missing: true, outcome } : { outcome };
+  }
+  if (!isHtmlContentType(response.contentType)) return { outcome: fallback('not_web_page') };
+  const article = await extract({ bytes: response.bytes, contentType: response.contentType, paperOnly, url: response.finalUrl });
+  if (article.kind === 'blocked') return { outcome: fallback('blocked') };
+  if (article.kind === 'no-article') return { missing: true, outcome: fallback('no_article') };
+  return { article };
+}
+
 /** Answers with the Topic already holding the page; nothing is imported, so no import is recorded. */
 function existingTopicResult(url: string, existing: WebLinkExistingTopic): NativeTextImportResult {
   const source = canonicalWebLinkSource(url);
@@ -146,19 +168,16 @@ export async function runWebLinkImport(url: string, args: NativeTextImportArgs |
   const existing = await (deps.findExisting ?? openWebLinkLibraryTopic)(url);
   if (existing) return { kind: 'imported', result: existingTopicResult(url, existing) };
   const fetch = deps.fetch ?? globalThis.fetch;
-  const arxiv = parseArxivLink(url);
-  const response = await fetchPage(fetch, arxiv ? arxivHtmlUrl(arxiv) : url);
-  if (response.kind === 'network-error') return fallback('unreachable');
-  if (response.kind === 'too-large' || response.kind === 'not-modified') return fallback('no_article');
-  if (response.kind === 'http-error') {
-    if (arxiv && response.status === 404) return importArxivPdf(arxiv, url, args, fetch);
-    return fallback(response.status === 401 || response.status === 403 ? 'blocked' : 'unreachable', response.status);
-  }
-  if (!isHtmlContentType(response.contentType)) return fallback('not_web_page');
   const extract = deps.extract ?? extractWebPageOffMainThread;
-  const article = await extract({ bytes: response.bytes, contentType: response.contentType, paperOnly: Boolean(arxiv), url: response.finalUrl });
-  if (article.kind === 'blocked') return fallback('blocked');
-  if (article.kind === 'no-article') return arxiv ? importArxivPdf(arxiv, url, args, fetch) : fallback('no_article');
+  const arxiv = parseArxivLink(url);
+  let read = await readArticle(fetch, extract, arxiv ? arxivHtmlUrl(arxiv) : url, Boolean(arxiv));
+  if (arxiv && 'missing' in read) {
+    // arXiv has no web version: ar5iv often converted the paper anyway, and only then does the PDF come in.
+    read = await readArticle(fetch, extract, ar5ivHtmlUrl(arxiv), true);
+    if (!('article' in read)) return importArxivPdf(arxiv, url, args, fetch);
+  }
+  if (!('article' in read)) return read.outcome;
+  const article = read.article;
 
   const html = article.titleInHtml ? article.html : `<h1>${escapeHtml(article.title)}</h1>\n${article.html}`;
   const payload = toTextFileImportPayload(html, 'html', await resolvePresentationMathConverter(html));

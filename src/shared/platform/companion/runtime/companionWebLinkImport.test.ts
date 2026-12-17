@@ -104,12 +104,31 @@ it('opens the Topic already holding the page, bringing it back from Trash first,
   expect(readPage).not.toHaveBeenCalled();
 });
 
-it('hands an arXiv paper with no web version to the PDF import', async () => {
-  for (const response of [{ status: 404 }, encode('<html><body><p>No HTML for this paper yet.</p></body></html>')]) {
-    await expect(importCompanionWebLink('https://arxiv.org/abs/2405.00007', undefined, deps(async () => response)))
+it('hands an arXiv paper to the PDF import only when neither arXiv nor ar5iv has its web version', async () => {
+  const abstract = encode('<html><head><meta name="citation_title" content="Paper"></head><body><p>Abstract</p></body></html>');
+  for (const official of [{ status: 404 }, encode('<html><body><p>No HTML for this paper yet.</p></body></html>')]) {
+    // ar5iv sends a paper it could not convert to the abstract page.
+    const readPage = vi.fn(async ({ url }: { url: string }) => url.startsWith('https://arxiv.org/html/') ? official
+      : url.startsWith('https://ar5iv.labs.arxiv.org/') ? { status: 307, location: 'https://arxiv.org/abs/2405.00007' } : abstract);
+    await expect(importCompanionWebLink('https://arxiv.org/abs/2405.00007', undefined, deps(readPage)))
       .resolves.toEqual({ kind: 'paper', paper: { id: '2405.00007', version: null }, url: 'https://arxiv.org/abs/2405.00007' });
+    expect(readPage.mock.calls.map(([args]) => args.url)).toEqual(['https://arxiv.org/html/2405.00007',
+      'https://ar5iv.labs.arxiv.org/html/2405.00007', 'https://arxiv.org/abs/2405.00007']);
   }
   expect(persist).not.toHaveBeenCalled();
+});
+
+it('imports the ar5iv conversion of a paper arXiv has no web version for', async () => {
+  const paper = `<html><head><title>[1101.0001] Survey</title></head><body>
+    <article class="ltx_document"><h1 class="ltx_title ltx_title_document">Survey</h1>
+    <p class="ltx_p">${PARAGRAPH.repeat(4)}</p><img src="/html/1101.0001/assets/x1.png"></article></body></html>`;
+  const readPage = vi.fn(async ({ url }: { url: string }) => url.startsWith('https://arxiv.org/html/') ? { status: 404 } : encode(paper));
+  await expect(importCompanionWebLink('https://arxiv.org/abs/1101.0001', undefined, deps(readPage)))
+    .resolves.toMatchObject({ kind: 'imported' });
+  const [prepared] = persist.mock.calls[0]!;
+  expect(prepared.sourceLocator).toBe('https://arxiv.org/abs/1101.0001');
+  expect(prepared.content.match(/^# Survey$/gm)).toHaveLength(1);
+  expect(importImage).toHaveBeenCalledWith('https://ar5iv.labs.arxiv.org/html/1101.0001/assets/x1.png');
 });
 
 const abstractPage = encode('<html><head><meta name="citation_title" content="Steam &amp; Power Cycles"></head></html>');
