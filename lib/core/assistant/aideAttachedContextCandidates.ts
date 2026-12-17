@@ -4,7 +4,7 @@ import type { AideContextCandidates, AideContextUnit } from './aideAttachedConte
 import {
   locateAideFocusRange,
   readAideAnchorOriginalText,
-  readAideFrontmatterRange,
+  readAideFrontmatterYaml,
   resolveAideContextSource,
   type AideContextNode,
   type AideContextSourceChain
@@ -62,7 +62,7 @@ function buildItemUnits(node: AideContextNode, related: boolean): AideContextUni
 
 function buildMetadataUnits(source: AideContextNode): AideContextUnit[] {
   const blocks: string[] = [];
-  for (const line of readAideFrontmatterRange(source.content).yaml.split(/\r?\n/u)) {
+  for (const line of readAideFrontmatterYaml(source.frontmatter).split(/\r?\n/u)) {
     if (/^[^\s#-][^:]*:/u.test(line)) blocks.push(line.trimEnd());
     else if (line.trim() && blocks.length) blocks[blocks.length - 1] += `\n${line.trimEnd()}`;
   }

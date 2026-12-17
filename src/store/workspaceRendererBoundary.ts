@@ -44,7 +44,7 @@ function projectCollections(node: Node) {
   if (!isNodeDocumentLoaded(node)) return node.collections;
   let collections: string[];
   try {
-    collections = readTopicCollections(node.content);
+    collections = readTopicCollections(node.frontmatter ?? '');
   } catch {
     collections = [];
   }
@@ -58,7 +58,7 @@ export function toRendererBoundaryNode(source: Node, keepDocument: boolean): Nod
   const node = projectNodeLearningSummary(source);
   const nextHasContent = resolveNodeContentState(node);
   const nextHasReveal = resolveNodeRevealState(node);
-  const authorText = isNodeDocumentLoaded(node) ? readNodeAuthorText(node.content) : node.authorText ?? null;
+  const authorText = isNodeDocumentLoaded(node) ? readNodeAuthorText(node.frontmatter ?? '') : node.authorText ?? null;
   const collections = projectCollections(node);
   if (keepDocument) {
     return {
@@ -111,7 +111,7 @@ function isBoundaryProjectionReusable(currentNode: Node | undefined, sourceNode:
     currentNode.hasContent === resolveNodeContentState(sourceNode) &&
     currentNode.hasReveal === resolveNodeRevealState(sourceNode) &&
     currentNode.authorText === (
-      isNodeDocumentLoaded(sourceNode) ? readNodeAuthorText(sourceNode.content) : sourceNode.authorText ?? null
+      isNodeDocumentLoaded(sourceNode) ? readNodeAuthorText(sourceNode.frontmatter ?? '') : sourceNode.authorText ?? null
     ) &&
     currentNode.content === (keepDocument ? sourceNode.content : '') &&
     currentNode.reveal === (keepDocument ? sourceNode.reveal : null) &&

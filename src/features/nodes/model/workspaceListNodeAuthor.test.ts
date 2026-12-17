@@ -12,7 +12,8 @@ it('uses projected author text only while the document body is unloaded', () => 
   expect(getWorkspaceListNodeAuthor({
     authorText: 'Ada',
     bodyStatus: 'ready',
-    content: '---\nauthor: Grace\n---\nEdited body',
+    content: 'Edited body',
+    frontmatter: '---\nauthor: Grace\n---\n',
     hasContent: true
   })).toBe('Grace');
 });

@@ -107,6 +107,8 @@ interface NodeAttachment {
 
 export interface Node {
   authorText?: string | null;
+  /** Leading YAML block (raw text including both `---` lines), stored apart from `content`. */
+  frontmatter?: string | null;
   id: string;
   parentNodeId: string | null;
   kind: NodeKind;

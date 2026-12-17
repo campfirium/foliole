@@ -4,6 +4,8 @@ import { findLeadingFrontmatter } from '../markdown/leadingFrontmatter.js';
 export interface AideContextNode {
   anchor: StoredAnchorLink | null;
   content: string;
+  /** Leading YAML block kept apart from the body; offsets in `content` are body offsets. */
+  frontmatter?: string | null;
   id: string;
   kind: string;
   reveal?: string | null;
@@ -82,7 +84,6 @@ function findText(body: string, text: string) {
   return from >= 0 ? { from, to: from + text.length } : null;
 }
 
-export function readAideFrontmatterRange(content: string) {
-  const block = findLeadingFrontmatter(content);
-  return block ? { end: block.bodyStart, yaml: block.frontmatter } : { end: 0, yaml: '' };
+export function readAideFrontmatterYaml(frontmatter: string | null | undefined) {
+  return (frontmatter ? findLeadingFrontmatter(frontmatter)?.frontmatter : null) ?? '';
 }

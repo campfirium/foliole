@@ -12,6 +12,7 @@ import { openDatabaseConnection } from '../database/connection.js';
 
 interface ContextRow extends DatabaseRow, NodeBodyRow {
   anchor_link: string | null;
+  frontmatter: string | null;
   id: string;
   kind: string;
   reveal: string | null;
@@ -28,7 +29,7 @@ interface CollectionRow extends DatabaseRow {
 }
 
 const CHILD_LIMIT = 40;
-const NODE_COLUMNS = `n.id, n.parent_id, n.kind, n.title, n.content, n.body_blob_hash, n.reveal, n.anchor_link,
+const NODE_COLUMNS = `n.id, n.parent_id, n.kind, n.title, n.content, n.frontmatter, n.body_blob_hash, n.reveal, n.anchor_link,
   cbd.data AS body_blob_data`;
 
 export function loadAideAttachedContextSnapshot(nodeId: string, selectionText?: string): AideContextSnapshot | null {
@@ -69,6 +70,7 @@ function toContextNode(row: ContextRow): AideContextNode {
   return {
     anchor: readAnchor(row.anchor_link),
     content: requireResolvedNodeBody(row).content,
+    frontmatter: row.frontmatter,
     id: row.id,
     kind: row.kind,
     reveal: row.reveal,
@@ -86,7 +88,7 @@ function readAnchor(value: string | null): AideContextNode['anchor'] {
 
 function readSourceCollections(source: AideContextNode) {
   const dives: string[] = [];
-  const indexes = new Set(readCollectionNames(source.content));
+  const indexes = new Set(readCollectionNames(source.frontmatter ?? ''));
   const rows = openDatabaseConnection().driver.queryAll<CollectionRow>(
     `SELECT id, kind, manual_child_order, parent_id, title, virtual_filter FROM nodes
      WHERE kind = 'folder' AND deleted_at IS NULL AND virtual_filter IS NOT NULL`,

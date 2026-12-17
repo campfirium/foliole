@@ -75,6 +75,7 @@ function toWorkspaceNodeRow(row: SqlRow) {
   // These keys are fixed SQL columns; copying incrementally avoids costly spread shapes on mobile.
   for (const key of Object.keys(row)) copy[key] = row[key];
   return Object.assign(copy, {
+    frontmatter: row.collection_source_content ?? null,
     reading_interval_duration_ms: row.interval_duration_ms,
     reading_interval_growth_factor: row.interval_growth_factor,
     reading_last_handled_at: row.last_handled_at,

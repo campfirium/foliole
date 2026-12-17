@@ -11,10 +11,10 @@ it('reads node facts and scoped children independently of import sources', async
   const database = new Database(':memory:');
   try {
     installCompanionNodeSchema(database);
-    database.exec(`INSERT INTO nodes (id, parent_id, title, content, created_at, updated_at) VALUES
-      ('root', NULL, 'Root', '---\ncollections: [One]\n---\nBody', 'now', 'now'),
-      ('child', 'root', 'Child', 'Child body', 'now', 'now'),
-      ('other', NULL, 'Other', 'Unrelated body', 'now', 'now');
+    database.exec(`INSERT INTO nodes (id, parent_id, title, content, frontmatter, created_at, updated_at) VALUES
+      ('root', NULL, 'Root', 'Body', '---\ncollections: [One]\n---\n', 'now', 'now'),
+      ('child', 'root', 'Child', 'Child body', NULL, 'now', 'now'),
+      ('other', NULL, 'Other', 'Unrelated body', NULL, 'now', 'now');
       DROP TABLE import_sources;`);
     const port = createCapacitorSqliteDbPort(createFakeCapacitorConnection(database) as never, 'android');
     const all = await loadCompanionSnapshotNodeRows(port, 'Phone');

@@ -6,8 +6,9 @@ import type { Node } from '../features/nodes/model/nodeTypes';
 
 import { toRendererBoundaryNode } from './workspaceRendererBoundary';
 
-function article(content: string, collections: string[]): Node {
+function article(content: string, collections: string[], frontmatter: string | null = null): Node {
   return {
+    ...(frontmatter ? { frontmatter } : {}),
     id: 'article', kind: 'topic', title: 'Article', parentNodeId: null,
     content, collections, reveal: null, reading: null, review: null,
     hasContent: content.trim().length > 0, hasReveal: false,
@@ -23,14 +24,14 @@ function matchingIds(node: Node) {
 }
 
 it.each([
-  ['removed header', 'Complete plain body.', ['Guide'], []],
-  ['added header', '---\ncollections:\n  - "Guide"\n---\nComplete body.', [], ['article']],
-  ['empty body', '', ['Guide'], []],
-  ['BOM and CRLF header', '\ufeff---\r\ncollections:\r\n  - "Guide"\r\n---\r\n中😀\r\n', [], ['article']],
-  ['invalid collections', '---\ncollections: wrong-shape\n---\nComplete body.', ['Guide'], []]
-] as [string, string, string[], string[]][])(
-  'keeps collection membership current after switching away from %s', (_name, body, oldCollections, expected) => {
-    const active = toRendererBoundaryNode(article(body, oldCollections), true);
+  ['removed header', 'Complete plain body.', null, ['Guide'], []],
+  ['added header', 'Complete body.', '---\ncollections:\n  - "Guide"\n---\n', [], ['article']],
+  ['empty body', '', null, ['Guide'], []],
+  ['BOM and CRLF header', '中😀\r\n', '\ufeff---\r\ncollections:\r\n  - "Guide"\r\n---\r\n', [], ['article']],
+  ['invalid collections', 'Complete body.', '---\ncollections: wrong-shape\n---\n', ['Guide'], []]
+] as [string, string, string | null, string[], string[]][])(
+  'keeps collection membership current after switching away from %s', (_name, body, frontmatter, oldCollections, expected) => {
+    const active = toRendererBoundaryNode(article(body, oldCollections, frontmatter), true);
     expect(active.content).toBe(body);
     const inactive = toRendererBoundaryNode(active, false);
     expect(inactive.content).toBe('');

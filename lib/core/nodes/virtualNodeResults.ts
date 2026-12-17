@@ -6,6 +6,7 @@ export interface VirtualNodeResultCandidate {
   anchorLink?: unknown;
   collections?: readonly string[];
   content?: string;
+  frontmatter?: string | null;
   id: string;
   kind: string;
   parentNodeId?: string | null;
@@ -26,10 +27,10 @@ function getRunnableConditions(filter: VirtualNodeFilter | null | undefined) {
     .filter((condition) => condition.value.length > 0);
 }
 
-function readCandidateCollections(node: Pick<VirtualNodeResultCandidate, 'collections' | 'content'>) {
-  if (node.content) {
+function readCandidateCollections(node: Pick<VirtualNodeResultCandidate, 'collections' | 'frontmatter'>) {
+  if (node.frontmatter !== undefined) {
     try {
-      return readTopicCollections(node.content);
+      return readTopicCollections(node.frontmatter ?? '');
     } catch {
       return [];
     }
@@ -46,8 +47,12 @@ export function canUseManualVirtualFolderSource(node: VirtualNodeResultCandidate
   return node.kind === 'folder' || (node.kind === 'topic' && isVirtualResultCandidate(node));
 }
 
+function searchableNodeText(node: Pick<VirtualNodeResultCandidate, 'content' | 'frontmatter' | 'title'>) {
+  return `${node.title}\n${node.frontmatter ?? ''}${node.content ?? ''}`.toLocaleLowerCase();
+}
+
 function matchesVirtualNodeFilter(
-  node: Pick<VirtualNodeResultCandidate, 'collections' | 'content'>,
+  node: Pick<VirtualNodeResultCandidate, 'collections' | 'frontmatter'>,
   searchableText: string,
   conditions: ReturnType<typeof getRunnableConditions>
 ) {
@@ -61,8 +66,8 @@ function matchesVirtualNodeFilter(
 export function createConditionalVirtualNodeMatcher(filter: VirtualNodeFilter | null | undefined) {
   const conditions = getRunnableConditions(filter);
   if (conditions.length === 0) return null;
-  return (node: Pick<VirtualNodeResultCandidate, 'collections' | 'content' | 'title'>,
-    searchableText = `${node.title}\n${node.content ?? ''}`.toLocaleLowerCase()) =>
+  return (node: Pick<VirtualNodeResultCandidate, 'collections' | 'content' | 'frontmatter' | 'title'>,
+    searchableText = searchableNodeText(node)) =>
     matchesVirtualNodeFilter(node, searchableText, conditions);
 }
 
@@ -99,7 +104,7 @@ export function createVirtualNodeResultResolver(args: {
   function getSearchableTextById() {
     searchableTextById ??= new Map(candidateIds.map((nodeId) => {
       const node = args.nodesById[nodeId]!;
-      return [nodeId, `${node.title}\n${node.content ?? ''}`.toLocaleLowerCase()];
+      return [nodeId, searchableNodeText(node)];
     }));
     return searchableTextById;
   }

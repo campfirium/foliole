@@ -24,9 +24,9 @@ function loadSavedMatchedTopics(db: SqliteDatabase, driver: DatabaseDriver, filt
   const matches = createConditionalVirtualNodeMatcher(filter);
   if (!matches) return [];
   const ids = new Set<string>();
-  const candidates = db.prepare(`SELECT id, title, content FROM nodes WHERE kind = 'topic'
+  const candidates = db.prepare(`SELECT id, title, content, frontmatter FROM nodes WHERE kind = 'topic'
     AND deleted_at IS NULL AND anchor_link IS NULL AND virtual_filter IS NULL`)
-    .iterate() as Iterable<{ id: string; title: string; content: string }>;
+    .iterate() as Iterable<{ id: string; title: string; content: string; frontmatter: string | null }>;
   for (const topic of candidates) {
     if (matches(topic)) ids.add(topic.id);
   }

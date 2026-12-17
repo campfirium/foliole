@@ -16,6 +16,7 @@ function createNode(overrides: Partial<Node> & Pick<Node, 'id' | 'title'>): Node
     kind: overrides.kind ?? 'topic',
     title: overrides.title,
     content: overrides.content ?? '',
+    ...(overrides.frontmatter ? { frontmatter: overrides.frontmatter } : {}),
     openingText: overrides.openingText ?? null,
     reveal: overrides.reveal ?? null,
     review: overrides.review ?? null,
@@ -63,7 +64,7 @@ describe('FolderListView opening metadata', () => {
         createNode({
           id: 'node-3',
           title: 'Child topic',
-          content: '---\nauthor: Ada\n---\n# Child topic\n\nUseful body text\n\nLater paragraph',
+          content: '# Child topic\n\nUseful body text\n\nLater paragraph', frontmatter: '---\nauthor: Ada\n---\n',
           createdAt: '2026-04-03T10:30:00.000Z',
           updatedAt: ''
         })

@@ -84,10 +84,10 @@ function resolveWorkspaceListLastOpenedTimestamp(openState: { lastOpenedAt?: str
   return null;
 }
 export function getWorkspaceListNodeAuthor(
-  node: Pick<Node, 'authorText' | 'bodyStatus' | 'content' | 'hasContent'>
+  node: Pick<Node, 'authorText' | 'bodyStatus' | 'content' | 'frontmatter' | 'hasContent'>
 ) {
   if (node.content.trim() || node.hasContent === false || node.bodyStatus === 'empty') {
-    return readNodeAuthorText(node.content);
+    return readNodeAuthorText(node.frontmatter ?? '');
   }
   return node.authorText ?? null;
 }

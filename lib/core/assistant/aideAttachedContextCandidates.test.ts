@@ -27,12 +27,8 @@ function highlightOf(body: string, text: string, id = 'h1'): AideContextNode {
   };
 }
 
+const ARTICLE_FRONTMATTER = '---\ntitle: Why context matters\nauthor: Foliole\ntags: [aide]\n---\n';
 const ARTICLE = [
-  '---',
-  'title: Why context matters',
-  'author: Foliole',
-  'tags: [aide]',
-  '---',
   '# Why context matters',
   '',
   'Giving the model relevant context leads to better answers.',
@@ -59,7 +55,7 @@ describe('buildAideAttachedContextCandidates', () => {
   });
 
   it('restores the original sentence of an article highlight and skips tags and the repeated title', () => {
-    const article: AideContextNode = { anchor: null, content: ARTICLE, id: 'art', kind: 'topic', title: 'Why context matters' };
+    const article: AideContextNode = { anchor: null, content: ARTICLE, frontmatter: ARTICLE_FRONTMATTER, id: 'art', kind: 'topic', title: 'Why context matters' };
     const highlight = highlightOf(ARTICLE, 'More context is not always better.');
     const text = attach({ ancestors: [article, folder('f', 'Articles')], children: [], collections: { dives: [], indexes: [] }, focus: highlight });
     expect(text).toContain('[Selected content]\nMore context is not always better.');
@@ -99,7 +95,7 @@ describe('buildAideAttachedContextCandidates for PDFs and excerpt chains', () =>
   });
 
   it('walks a deep excerpt chain back to the source and drops repeated excerpts', () => {
-    const source: AideContextNode = { anchor: null, content: ARTICLE, id: 'src', kind: 'topic', title: 'Why context matters' };
+    const source: AideContextNode = { anchor: null, content: ARTICLE, frontmatter: ARTICLE_FRONTMATTER, id: 'src', kind: 'topic', title: 'Why context matters' };
     const level1 = highlightOf(ARTICLE, 'More context is not always better. Noise hides what matters.', 'l1');
     const level2: AideContextNode = {
       anchor: { id: 'a-l2', kind: 'highlight', locator: { from: 0, originalText: 'More context is not always better.', to: 34 } },

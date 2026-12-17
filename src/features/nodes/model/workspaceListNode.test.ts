@@ -158,7 +158,8 @@ it('suppresses opening previews for folder rows', () => {
 
 it('keeps author display and sorting on the same fallback rule', () => {
   const namedAuthorNode = {
-    content: ['---', 'author: Ada', '---', '# Named author'].join('\n'),
+    content: '# Named author',
+    frontmatter: '---\nauthor: Ada\n---\n',
     title: 'Named author'
   };
   const missingAuthorANode = {

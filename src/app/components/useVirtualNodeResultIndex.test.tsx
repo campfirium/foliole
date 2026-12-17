@@ -82,7 +82,7 @@ it('keeps collection fallback and frontmatter precedence current', () => {
   rerender(inputs);
   expectResults(result.current, []);
   inputs = { ...inputs, nodesById: { ...inputs.nodesById, first: {
-    ...inputs.nodesById.first!, content: addTopicCollection('body', 'Reading')
+    ...inputs.nodesById.first!, content: 'body', frontmatter: addTopicCollection('', 'Reading')
   } } };
   rerender(inputs);
   expectResults(result.current, ['first']);

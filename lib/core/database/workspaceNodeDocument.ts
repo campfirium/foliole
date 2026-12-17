@@ -10,6 +10,7 @@ interface WorkspaceNodeDocumentRow extends DatabaseRow, NodeBodyRow {
   hide_title_heading: number;
   id: string;
   current_version_id: string | null;
+  frontmatter: string | null;
   kind: string | null;
   reveal: string | null;
   image_regions: string | null;
@@ -24,7 +25,7 @@ function parseNodeKind(value: string | null): NodeKind {
 
 export function loadWorkspaceNodeDocument(driver: DatabaseDriver, nodeId: string) {
   const row = driver.queryOne<WorkspaceNodeDocumentRow>(
-    `SELECT n.id, n.kind, n.content, n.body_blob_hash, n.reveal,
+    `SELECT n.id, n.kind, n.content, n.frontmatter, n.body_blob_hash, n.reveal,
        n.current_version_id,
        n.hide_title_heading, n.image_regions, n.image_sources, n.virtual_filter, n.updated_at
      FROM nodes n
@@ -40,6 +41,7 @@ export function loadWorkspaceNodeDocument(driver: DatabaseDriver, nodeId: string
     imageSources: parseImageSources(row.image_sources),
     kind: parseNodeKind(row.kind),
     content: row.content,
+    frontmatter: row.frontmatter,
     currentVersionId: row.current_version_id,
     hideTitleHeading: row.hide_title_heading === 1,
     ...(imageRegions ? { imageRegions } : {}),

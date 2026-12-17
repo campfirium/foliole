@@ -9,6 +9,7 @@ export interface WorkspaceNodeDocument {
   bodyStatus?: WorkspaceNodeDocumentStatus;
   content: string;
   currentVersionId?: string | null;
+  frontmatter?: string | null;
   hideTitleHeading: boolean;
   imageRegions?: Node['imageRegions'];
   imageSources?: Node['imageSources'];
@@ -99,6 +100,7 @@ export function mergeWorkspaceNodeDocument<T extends object & { id?: string; upd
       ? (content.trim().length > 0 ? 'ready' : 'empty')
       : document.bodyStatus ?? (content.trim().length > 0 ? 'ready' : 'empty'),
     content,
+    frontmatter: keepLocalContent ? (stateNode as { frontmatter?: string | null }).frontmatter ?? null : document.frontmatter ?? null,
     hasContent: content.trim().length > 0,
     hideTitleHeading: document.hideTitleHeading,
     imageRegions: document.imageRegions ?? null,

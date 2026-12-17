@@ -82,9 +82,9 @@ it('recomputes result references after source data changes', () => {
 
 it('matches collection filters exactly from Topic YAML and ignores malformed YAML', () => {
   const nodes = {
-    exact: { ...baseNode, id: 'exact', content: '---\ncollections:\n  - "Guide"\n---\nBody' },
-    malformed: { ...baseNode, id: 'malformed', content: '---\ncollections: Guide\n---\nBody' },
-    partial: { ...baseNode, id: 'partial', content: '---\ncollections:\n  - "Guide extra"\n---\nBody' }
+    exact: { ...baseNode, id: 'exact', content: 'Body', frontmatter: '---\ncollections:\n  - "Guide"\n---\n' },
+    malformed: { ...baseNode, id: 'malformed', content: 'Body', frontmatter: '---\ncollections: Guide\n---\n' },
+    partial: { ...baseNode, id: 'partial', content: 'Body', frontmatter: '---\ncollections:\n  - "Guide extra"\n---\n' }
   };
 
   expect(getVirtualNodeResultReferences('virtual-1', nodes, createCollectionVirtualNodeFilter('Guide')))

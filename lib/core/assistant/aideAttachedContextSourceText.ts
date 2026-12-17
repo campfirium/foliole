@@ -1,5 +1,5 @@
 import type { AideContextUnit } from './aideAttachedContextAllocation.js';
-import { readAideFrontmatterRange, type AideContextNode } from './aideAttachedContextSource.js';
+import type { AideContextNode } from './aideAttachedContextSource.js';
 
 interface TextBlock {
   end: number;
@@ -55,7 +55,7 @@ function distance(index: number, current: number | undefined) {
 
 function readBlocks(content: string): TextBlock[] {
   const blocks: TextBlock[] = [];
-  let offset = readAideFrontmatterRange(content).end;
+  let offset = 0;
   let fenced = false;
   let current: { lines: string[]; start: number } | null = null;
   const flush = (end: number) => {

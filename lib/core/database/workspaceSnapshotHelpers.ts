@@ -157,7 +157,7 @@ export function buildWorkspaceSnapshotMetadata(row: Omit<WorkspaceNodeRowShape,
   `reading_${string}` | `review_${string}`>): Omit<WorkspaceNodeSnapshot, 'reading' | 'review'> {
   const imageRegions = parseStoredImageRegions(row.image_regions);
   const node: Omit<WorkspaceNodeSnapshot, 'reading' | 'review'> = {
-    authorText: readNodeAuthorText(row.content),
+    authorText: readNodeAuthorText(row.frontmatter ?? ''),
     id: row.id,
     imageSources: parseImageSources(row.image_sources),
     resourceReferences: parseNodeResourceReferences(row.resource_references),
