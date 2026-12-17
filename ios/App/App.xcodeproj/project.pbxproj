@@ -503,6 +503,7 @@
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
 				221P00000000000000000004 /* Embed App Extensions */,
+				50F2D0B01FED79650016851F /* Expose Documents To Files For Acceptance */,
 			);
 			buildRules = (
 			);
@@ -667,6 +668,28 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		50F2D0B01FED79650016851F /* Expose Documents To Files For Acceptance */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Expose Documents To Files For Acceptance";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Only acceptance builds (FOLIOLE_ACCEPTANCE_FILE_SHARING=1) show the app Documents folder in Files.\nif [ \"$FOLIOLE_ACCEPTANCE_FILE_SHARING\" = \"1\" ]; then\n  plist=\"$TARGET_BUILD_DIR/$INFOPLIST_PATH\"\n  /usr/libexec/PlistBuddy -c \"Delete :UIFileSharingEnabled\" \"$plist\" 2>/dev/null\n  /usr/libexec/PlistBuddy -c \"Delete :LSSupportsOpeningDocumentsInPlace\" \"$plist\" 2>/dev/null\n  /usr/libexec/PlistBuddy -c \"Add :UIFileSharingEnabled bool true\" \"$plist\"\n  /usr/libexec/PlistBuddy -c \"Add :LSSupportsOpeningDocumentsInPlace bool true\" \"$plist\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		504EC3001FED79650016851F /* Sources */ = {

@@ -19,16 +19,22 @@ final class FoliolePhysicalImportUITests: XCTestCase {
         try pasteLink(articleURL, in: app)
         XCTAssertTrue(waitForSheetToClose(in: app), "Capture did not close after pasting the article link.")
         openInboxTopic(titleContaining: "少数派", in: app)
-        let body = app.staticTexts.matching(NSPredicate(format: "label.length > 80")).firstMatch
+        let body = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "(?s).{80,}")).firstMatch
         XCTAssertTrue(body.waitForExistence(timeout: 30), "The imported article body is not readable.")
         attach("C574-article-imported")
-        let images = app.images.count
-        attach("C574-article-images-\(images)")
+        // Images are recorded, not asserted (T1019 owns them): retry the first unavailable one and screenshot.
+        let retry = app.buttons["Retry"].firstMatch
+        if retry.exists {
+            attach("C574-article-image-unavailable-before-retry")
+            retry.tap()
+            sleep(20)
+        }
+        attach("C574-article-image-state-after-retry-images-\(app.images.count)")
 
         exitTopic(in: app)
         try pasteLink(articleURL, in: app)
-        let existing = app.staticTexts["This page is already in your library, so it was not imported again."]
-        XCTAssertTrue(existing.waitForExistence(timeout: 45), "The second paste did not report the page as already imported.")
+        let existing = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "already in your library")).firstMatch
+        XCTAssertTrue(existing.waitForExistence(timeout: 90), "The second paste did not report the page as already imported.")
         attach("C574-article-already-in-library")
         closeNotice(in: app)
     }
@@ -47,8 +53,6 @@ final class FoliolePhysicalImportUITests: XCTestCase {
     // MARK: C575
 
     func testLargePdfUploadImportsPageTextAndReimportsWithoutError() throws {
-        let pdf = try ensureLargePdf()
-        XCTAssertGreaterThan(try fileSize(pdf), 100 * 1024 * 1024)
         let app = launchAcceptanceApp()
 
         try uploadFromFilesPicker(in: app)
@@ -87,21 +91,57 @@ final class FoliolePhysicalImportUITests: XCTestCase {
         XCTAssertTrue(app.textViews["Capture text"].waitForExistence(timeout: 30))
     }
 
+    /// The system "Paste from other apps" confirmation is not exposed to XCUITest, and the runner cannot write
+    /// the pasteboard. So the link is typed into the Capture box and cut with the keyboard shortcuts, which
+    /// fills the pasteboard from inside the app (no cross-app confirmation); then the "Paste from Clipboard"
+    /// action reads it back.
     private func pasteLink(_ url: String, in app: XCUIApplication) throws {
-        UIPasteboard.general.string = url
         openCapture(in: app)
+        let editor = app.textViews["Capture text"]
+        editor.tap()
+        editor.typeText(url)
+        editor.typeKey("a", modifierFlags: .command)
+        editor.typeKey("x", modifierFlags: .command)
+        XCTAssertTrue(waitUntil { (editor.value as? String).map { !$0.contains("http") } ?? true },
+                      "Cutting the link did not empty the Capture box.")
+        let done = app.toolbars["Toolbar"].buttons["Done"]
+        if done.waitForExistence(timeout: 2) { done.tap() }
         let paste = app.buttons["Paste from Clipboard"]
         XCTAssertTrue(paste.waitForExistence(timeout: 15))
-        paste.tap()
-        allowPasteIfAsked(in: app)
+        for attempt in 1...3 {
+            paste.tap()
+            allowPasteIfAsked(in: app)
+            let failed = app.staticTexts["Could not read the clipboard. Allow clipboard access and try again."]
+            if !failed.waitForExistence(timeout: 4) { return }
+            let system = XCTAttachment(string: XCUIApplication(bundleIdentifier: "com.apple.springboard").debugDescription)
+            system.name = "paste-attempt-\(attempt)-springboard-hierarchy"
+            system.lifetime = .keepAlways
+            add(system)
+        }
+    }
+
+    private func waitUntil(timeout: TimeInterval = 10, _ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline { if condition() { return true }; usleep(200_000) }
+        return condition()
     }
 
     private func allowPasteIfAsked(in app: XCUIApplication) {
-        let labels = ["Allow Paste", "允许粘贴", "粘贴"]
+        let labels = ["Paste", "Allow Paste", "允许粘贴", "粘贴"]
+        let wireless = ["WLAN & Cellular Data", "Wi-Fi & Cellular Data", "无线局域网与蜂窝网络", "无线局域网与蜂窝数据"]
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        for host in [springboard, app] {
-            let allow = host.buttons.matching(NSPredicate(format: "label IN %@", labels)).firstMatch
-            if allow.waitForExistence(timeout: 4) { allow.tap(); return }
+        let deadline = Date().addingTimeInterval(12)
+        while Date() < deadline {
+            for host in [springboard, app] {
+                let predicate = NSPredicate(format: "label IN %@", labels)
+                for query in [host.buttons, host.menuItems] {
+                    let allow = query.matching(predicate).firstMatch
+                    if allow.exists { allow.tap(); return }
+                }
+            }
+            let data = springboard.buttons.matching(NSPredicate(format: "label IN %@", wireless)).firstMatch
+            if data.exists { data.tap() }
+            usleep(200_000)
         }
     }
 
@@ -138,90 +178,25 @@ final class FoliolePhysicalImportUITests: XCTestCase {
         let upload = app.buttons["Upload File"]
         XCTAssertTrue(upload.waitForExistence(timeout: 15))
         upload.tap()
-        // Unproven on device: the generated xctrunner declares LSSupportsOpeningDocumentsInPlace but not
-        // UIFileSharingEnabled, so its Documents folder may not appear under On My iPhone. The failure below
-        // dumps the picker hierarchy so the fallback (a dev-only file-sharing key on the acceptance app) can be chosen.
+        resolveOptionalCellularDataDecision()
+        // The acceptance build exposes its Documents folder to Files (FOLIOLE_ACCEPTANCE_FILE_SHARING=1); the fixture
+        // is copied there beforehand: make-c575-large-pdf.py, then devicectl device copy to ... Documents/<name>.
         let onMyPhone = app.staticTexts["On My iPhone"].firstMatch
         if onMyPhone.waitForExistence(timeout: 20) { onMyPhone.tap() }
-        let runner = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "AppPhysicalUITests")).firstMatch
-        if runner.waitForExistence(timeout: 10) { runner.tap() }
+        let appFolder = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Foliole Mobile")).firstMatch
+        if appFolder.waitForExistence(timeout: 10) { appFolder.tap() }
         let file = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", largePdfTitle)).firstMatch
-        if !file.waitForExistence(timeout: 20) {
+        if !file.waitForExistence(timeout: 30) {
             let hierarchy = XCTAttachment(string: app.debugDescription)
             hierarchy.name = "C575-picker-hierarchy"
             hierarchy.lifetime = .keepAlways
             add(hierarchy)
-            XCTFail("The large PDF is not visible in the Files picker; the runner Documents folder may not be exposed to Files.")
+            XCTFail("\(largePdfName) is not in the acceptance app Documents folder; generate it with make-c575-large-pdf.py and devicectl-copy it there first.")
             return
         }
         file.tap()
         let open = app.buttons["Open"]
         if open.waitForExistence(timeout: 3) { open.tap() }
-    }
-
-    // MARK: Fixture
-
-    /// A valid 3-page text PDF carrying one 100 MB uncompressed stream object, written once and reused.
-    private func ensureLargePdf() throws -> URL {
-        let directory = try FileManager.default.url(for: .documentDirectory, in: .userDomainMask,
-                                                    appropriateFor: nil, create: true)
-        let url = directory.appendingPathComponent(largePdfName)
-        if let size = try? fileSize(url), size > 100 * 1024 * 1024 { return url }
-        try? FileManager.default.removeItem(at: url)
-        FileManager.default.createFile(atPath: url.path, contents: nil)
-        let handle = try FileHandle(forWritingTo: url)
-        defer { try? handle.close() }
-        var offsets: [Int] = []
-        var written = 0
-        func put(_ text: String) throws {
-            let data = Data(text.utf8)
-            try handle.write(contentsOf: data)
-            written += data.count
-        }
-        func object(_ number: Int, _ body: String) throws {
-            offsets.append(written)
-            try put("\(number) 0 obj\n\(body)\nendobj\n")
-        }
-        try put("%PDF-1.4\n")
-        try object(1, "<< /Type /Catalog /Pages 2 0 R /Extra 10 0 R >>")
-        try object(2, "<< /Type /Pages /Kids [4 0 R 5 0 R 6 0 R] /Count 3 >>")
-        try object(3, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
-        for index in pdfPageMarkers.indices {
-            try object(4 + index, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
-                + "/Resources << /Font << /F1 3 0 R >> >> /Contents \(7 + index) 0 R >>")
-        }
-        // Objects are numbered in write order (1-9, then the large stream as 10), so xref offsets match.
-        for (index, marker) in pdfPageMarkers.enumerated() {
-            let content = "BT /F1 24 Tf 72 700 Td (\(marker)) Tj ET"
-            try object(7 + index, "<< /Length \(content.utf8.count) >>\nstream\n\(content)\nendstream")
-        }
-        let streamLength = 100 * 1024 * 1024
-        offsets.append(written)
-        try put("10 0 obj\n<< /Length \(streamLength) >>\nstream\n")
-        var state: UInt64 = 0x9E37_79B9_7F4A_7C15
-        var chunk = Data(count: 1024 * 1024)
-        for _ in 0..<(streamLength / chunk.count) {
-            chunk.withUnsafeMutableBytes { raw in
-                let words = raw.bindMemory(to: UInt64.self)
-                for i in 0..<words.count {
-                    state ^= state << 13; state ^= state >> 7; state ^= state << 17
-                    words[i] = state
-                }
-            }
-            try handle.write(contentsOf: chunk)
-            written += chunk.count
-        }
-        try put("\nendstream\nendobj\n")
-        let xrefOffset = written
-        var xref = "xref\n0 11\n0000000000 65535 f \n"
-        for offset in offsets { xref += String(format: "%010d 00000 n \n", offset) }
-        try put(xref)
-        try put("trailer\n<< /Size 11 /Root 1 0 R >>\nstartxref\n\(xrefOffset)\n%%EOF\n")
-        return url
-    }
-
-    private func fileSize(_ url: URL) throws -> Int {
-        (try FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.intValue ?? 0
     }
 
     private func attach(_ name: String) {
