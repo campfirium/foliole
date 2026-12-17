@@ -101,6 +101,7 @@ export function updateExistingReadwiseNode(input: {
   });
   const nodeId = updateExistingNode({
     content: readwiseUpdate.content,
+    ...(readwiseUpdate.frontmatter === undefined ? {} : { frontmatter: readwiseUpdate.frontmatter }),
     driver: input.driver,
     existingNode: input.existingNode,
     hideTitleHeading: input.hideTitleHeading,

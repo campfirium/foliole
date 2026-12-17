@@ -56,6 +56,8 @@ function ensureInboxNode(driver: DatabaseDriver, importedAt: string) {
 
 export function writeNewNode(input: {
   content: string;
+  /** Leading YAML block kept apart from `content`, which is the body only. */
+  frontmatter?: string | null;
   driver: DatabaseDriver;
   hideTitleHeading: boolean;
   importedAt: string;
@@ -70,19 +72,22 @@ export function writeNewNode(input: {
   const nodeId = `node-${randomUUID()}`;
   const resolvedTitle = resolveNextImportedTitle(input.driver, input.title, input.budgetFailures);
   reportTitleShortening(input.title, input.budgetFailures);
-  const openingText = resolveNodeOpeningText(input.content, resolvedTitle);
-  const bodyBlobHash = hashTextBody(input.content);
+  const body = input.content;
+  const frontmatter = input.frontmatter ?? null;
+  const openingText = resolveNodeOpeningText(body, resolvedTitle);
+  const bodyBlobHash = hashTextBody(body);
   input.driver.execute(
     `INSERT INTO nodes (
      id, parent_id, kind, priority, desired_retention, title, is_title_manual, hide_title_heading,
-     content, body_blob_hash, opening_text, reveal, anchor_link, created_at, updated_at, deleted_at
-     ) VALUES (?, ?, 'topic', NULL, NULL, ?, 1, ?, ?, ?, ?, NULL, NULL, ?, ?, NULL)`,
+     content, frontmatter, body_blob_hash, opening_text, reveal, anchor_link, created_at, updated_at, deleted_at
+     ) VALUES (?, ?, 'topic', NULL, NULL, ?, 1, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, NULL)`,
     [
       nodeId,
       parentNodeId,
       resolvedTitle,
       input.hideTitleHeading ? 1 : 0,
-      input.content,
+      body,
+      frontmatter,
       bodyBlobHash,
       openingText,
       input.importedAt,
@@ -95,6 +100,8 @@ export function writeNewNode(input: {
 
 export function updateExistingNode(input: {
   content: string;
+  /** New YAML field; `undefined` leaves the stored field alone, `null` clears it. */
+  frontmatter?: string | null;
   driver: DatabaseDriver;
   existingNode: ExistingNodeRow;
   hideTitleHeading: boolean;
@@ -116,6 +123,13 @@ export function updateExistingNode(input: {
       input.existingNode.id
     ]
   );
+  const frontmatter = input.frontmatter;
+  const storedFrontmatter = input.driver.queryOne<{ frontmatter: string | null }>(
+    'SELECT frontmatter FROM nodes WHERE id = ?', [input.existingNode.id]
+  )?.frontmatter ?? null;
+  if (frontmatter !== undefined && storedFrontmatter !== frontmatter) {
+    input.driver.execute('UPDATE nodes SET frontmatter = ?, sync_dirty = 1 WHERE id = ?', [frontmatter, input.existingNode.id]);
+  }
   const contentChange = applyParentContentChange({
     driver: input.driver,
     nextContent: input.content,

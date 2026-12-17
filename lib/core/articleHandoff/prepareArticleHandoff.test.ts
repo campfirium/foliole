@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { prepareArticleHandoff } from './prepareArticleHandoff';
+import { prepareArticleHandoff } from './prepareArticleHandoff.js';
 
 describe('prepareArticleHandoff', () => {
   it('joins the YAML field and the body into the handed-off markdown', async () => {

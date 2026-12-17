@@ -118,7 +118,7 @@ it('wires readwise keep import into existing highlight-derived child creation', 
   const secondAnchorLink = parseAnchorLink(childRows[1]!.anchor_link!);
 
   expect(childRows).toHaveLength(2);
-  expect(parentRow.content).toContain('---\nauthor: Someone\n---');
+  expect(parentRow.frontmatter).toBe('---\nauthor: Someone\n---\n');
   expect(parentRow.content).toContain('This is the highlighted sentence.');
   expect(parentRow.content).toContain('Another matching excerpt.');
   expect(childRows[0]).toEqual({

@@ -19,7 +19,7 @@ vi.mock('../ipc/paths.js', () => ({
 
 import { createPreparedDesktopTextImport } from '../../lib/core/import/fingerprint.js';
 
-import { closeDatabaseConnection } from './connection.js';
+import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
 import { resetSeededWorkspace } from './databaseTestWorkspace.js';
 import { runPreparedImport } from './importPipeline.js';
 import { readPersistedImportState } from './importPipeline.test-support.js';
@@ -58,17 +58,10 @@ it('persists external frontmatter titles as internal document titles', () => {
 
   const { nodeRow } = readPersistedImportState(imported.sourceFingerprint, imported.nodeId);
 
+  expect(openDatabaseConnection().sqlite.prepare('SELECT frontmatter FROM nodes WHERE id = ?').get(imported.nodeId))
+    .toEqual({ frontmatter: '---\nauthor: Jane\nurl: https://example.com/article\n---\n' });
   expect(nodeRow).toEqual({
-    content: [
-      '---',
-      'author: Jane',
-      'url: https://example.com/article',
-      '---',
-      '',
-      '# External Article',
-      '',
-      'Opening paragraph.'
-    ].join('\n'),
+    content: ['', '# External Article', '', 'Opening paragraph.'].join('\n'),
     hide_title_heading: 1,
     opening_text: 'Opening paragraph.',
     parent_id: 'special-inbox',

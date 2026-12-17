@@ -132,8 +132,10 @@ it('runs candidates with owned bodies through indexing, local reuse and document
   const existing = sources.find((row) => row.remote_document_id === 'article-1')!;
   const created = sources.find((row) => row.remote_document_id === 'new-article')!;
   expect(loadNodeBodyResolution(driver, created.latest_node_id)).toMatchObject({
-    content: '---\ncategory: article\nfull_title: New article\nid: new-article\n---\n# New article\n\nRemote new body'
+    content: '\n# New article\n\nRemote new body'
   });
+  expect(driver.queryOne<{ frontmatter: string | null }>('SELECT frontmatter FROM nodes WHERE id = ?', [created.latest_node_id])?.frontmatter)
+    .toBe('---\ncategory: article\nfull_title: New article\nid: new-article\n---\n');
   withHighlight = true;
   requestedIds.length = 0;
   await expect(runReadwiseApiImport(input)).resolves.toMatchObject({ committed_count: 1, skipped_count: 1, status: 'completed' });

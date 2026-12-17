@@ -4,6 +4,7 @@ import type { DatabaseRow } from '../../lib/core/database/driver.js';
 import { writeNewNode } from '../../lib/core/database/importPipelineNodes.js';
 import type { NodeAnchorLinkPayload, NodeImageRegionGroupPayload } from '../../lib/core/database/nodeMutationPayloads.js';
 import { resolveImportedNodeTitle, shouldHideImportedTitleHeading } from '../../lib/core/import/importedNodeTitle.js';
+import { splitNodeFrontmatterAndBody } from '../../lib/core/markdown/leadingFrontmatter.js';
 import { openDatabaseConnection } from '../database/connection.js';
 import { upsertNodeSnapshot } from '../database/nodeMutations.js';
 import { enqueueCoalescedWorkspaceSearchInvalidation } from '../database/searchIndexInvalidationCoalescer.js';
@@ -204,8 +205,10 @@ export function importPendingIncomingUpdateAsNewTopic(id: string) {
   }
   const importedAt = new Date().toISOString();
   const sourceName = path.basename(update.sourcePath) || 'incoming-update.md';
+  const split = splitNodeFrontmatterAndBody(update.updatedContent);
   const newNodeId = writeNewNode({
-    content: update.updatedContent,
+    content: split.body,
+    frontmatter: split.frontmatter,
     driver: openDatabaseConnection().driver,
     hideTitleHeading: shouldHideImportedTitleHeading(update.updatedContent),
     importedAt,

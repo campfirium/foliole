@@ -39,6 +39,8 @@ export interface PreparedImportRecord {
   sourceFingerprint: string;
   contentFingerprint: string;
   content: string;
+  /** Leading YAML block split off `content` when the import is persisted. */
+  frontmatter?: string | null;
   matchedHighlights?: PreparedImportHighlightRecord[];
   unmatchedHighlights?: PreparedImportHighlightRecord[];
   degradedReason: string | null;

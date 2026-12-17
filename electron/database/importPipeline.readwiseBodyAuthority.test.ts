@@ -58,8 +58,8 @@ function readState(nodeId: string) {
       'SELECT content, anchor_link FROM nodes WHERE parent_id = ? ORDER BY created_at ASC',
       [nodeId]
     ),
-    node: driver.queryOne<{ body_blob_hash: string; content: string }>(
-      'SELECT content, body_blob_hash FROM nodes WHERE id = ?',
+    node: driver.queryOne<{ body_blob_hash: string; content: string; frontmatter: string | null }>(
+      'SELECT content, frontmatter, body_blob_hash FROM nodes WHERE id = ?',
       [nodeId]
     ),
     runCount: driver.queryOne<{ count: number }>('SELECT COUNT(*) AS count FROM import_runs')?.count ?? 0
@@ -73,7 +73,7 @@ it('keeps complete owned Readwise bodies and local edits across update and dupli
     '2026-09-04T01:00:00.000Z'
   ));
   const nodeId = first.nodeId as string;
-  const localBody = ['---', 'author: One', '---', '# Article', '', 'Alpha sentence.', '', 'Beta sentence.', '', 'Local appendix.'].join('\n');
+  const localBody = ['# Article', '', 'Alpha sentence.', '', 'Beta sentence.', '', 'Local appendix.'].join('\n');
   writeNodeBody({
     content: localBody,
     driver: openDatabaseConnection().driver,
@@ -95,10 +95,9 @@ it('keeps complete owned Readwise bodies and local edits across update and dupli
   expect(updated.duplicateSemantic).toBe('updated');
   expect(duplicate.duplicateSemantic).toBe('duplicate');
   expect(afterUpdate.body).toMatchObject({ source: 'node', status: 'resolved' });
-  expect(afterUpdate.body?.status === 'resolved' ? afterUpdate.body.content : '').toContain('author: Two');
+  expect(afterUpdate.node?.frontmatter).toBe('---\nauthor: Two\n---\n');
   expect(afterUpdate.body?.status === 'resolved' ? afterUpdate.body.content : '').toContain('Local appendix.');
   expect(afterUpdate.node?.content).toContain('Local appendix.');
-  expect(afterUpdate.node?.content).toContain('author: Two');
   expect(afterUpdate.children).toHaveLength(2);
   expect(afterDuplicate.body).toEqual(afterUpdate.body);
   expect(afterDuplicate.children).toEqual(afterUpdate.children);

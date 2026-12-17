@@ -6,7 +6,7 @@ import type { ReadwiseAutoImportPolicy } from '../../lib/core/import/readwiseAut
 import { extractReadwiseFullDocumentFrontmatter } from '../../lib/core/import/readwiseFullDocumentParsing.js';
 import type { ReadwiseReaderConfig } from '../../lib/core/import/readwiseReaderSettings.js';
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
-import { readKeepImportItem, readKeepImportNodeContent, readKeepImportNodeState, upsertKeepImportItem } from '../database/keepImportItems.js';
+import { readKeepImportItem, readKeepImportNodeFullText, readKeepImportNodeState, upsertKeepImportItem } from '../database/keepImportItems.js';
 import { hasReadwiseExternalDocument } from '../database/readwiseManagedExternalDocuments.js';
 import type { DirectoryImportSourceDescriptor } from '../ipc/importSourcePipeline.js';
 
@@ -86,7 +86,7 @@ export async function shouldRunUnchangedReadwiseDestination(
     return true;
   }
   const existingContent = await runWithDatabaseConnectionOwner(() =>
-    readKeepImportNodeContent(existingItem.last_node_id!));
+    readKeepImportNodeFullText(existingItem.last_node_id!));
   if (!existingContent) {
     return true;
   }

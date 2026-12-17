@@ -1,5 +1,5 @@
 import type { PreparedImportRecord } from '../import/contract.js';
-import { findLeadingFrontmatter } from '../markdown/leadingFrontmatter.js';
+import { findLeadingFrontmatter, splitNodeFrontmatterAndBody } from '../markdown/leadingFrontmatter.js';
 
 import { applyImportedHighlightAnchors } from './importHighlightAnchors.js';
 
@@ -41,16 +41,6 @@ function extractTopFrontmatter(content: string) {
     : null;
 }
 
-function refreshReadwiseFrontmatter(existingContent: string, preparedContent: string) {
-  const preparedFrontmatter = extractTopFrontmatter(preparedContent);
-  if (!preparedFrontmatter) {
-    return existingContent;
-  }
-  const existingFrontmatter = extractTopFrontmatter(existingContent);
-  const body = existingFrontmatter ? existingFrontmatter.body : existingContent.replace(/\r\n?/g, '\n');
-  return `${preparedFrontmatter.frontmatter}\n${body.replace(/^\n+/, '')}`;
-}
-
 export function needsReadwiseFrontmatterRefresh(existingContent: string, preparedContent: string) {
   const preparedFrontmatter = extractTopFrontmatter(preparedContent);
   if (!preparedFrontmatter) {
@@ -80,7 +70,10 @@ export function resolveReadwiseHighlightUpdate(input: {
         Boolean(highlight.nodeId) || !existingAnchoredHighlightContentSet.has(normalized)
       );
     }) ?? [];
-  const content = refreshReadwiseFrontmatter(input.existingContent, input.prepared.content);
+  const preparedFrontmatter = input.prepared.frontmatter !== undefined
+    ? input.prepared.frontmatter
+    : splitNodeFrontmatterAndBody(input.prepared.content).frontmatter;
+  const content = input.existingContent;
   const anchoredImport = applyImportedHighlightAnchors({
     content,
     highlights: newMatchedHighlights
@@ -94,6 +87,8 @@ export function resolveReadwiseHighlightUpdate(input: {
 
   return {
     content: anchoredImport.content,
+    /** New YAML field when the source brings one; `undefined` keeps the stored field. */
+    frontmatter: preparedFrontmatter ?? undefined,
     highlights: [
       ...anchoredImport.highlights,
       ...toUnanchoredMatchedHighlightRecords(

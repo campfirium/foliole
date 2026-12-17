@@ -11,6 +11,7 @@ import {
 } from '../../lib/core/database/keepImportItems.js';
 import { loadNodeBodyResolution, NodeBodyUnavailableError } from '../../lib/core/database/nodeBodyResolution.js';
 import { requestSearchIndexInvalidationProcessing } from '../../lib/core/database/searchIndexInvalidationRuntime.js';
+import { joinNodeFrontmatterAndBody } from '../../lib/core/markdown/leadingFrontmatter.js';
 
 import { openDatabaseConnection } from './connection.js';
 
@@ -47,6 +48,16 @@ export function readKeepImportNodeContent(nodeId: string) {
   const body = loadNodeBodyResolution(driver, row.id);
   if (!body) throw new NodeBodyUnavailableError([row.id]);
   return body.content;
+}
+
+/** Body with its YAML field in front: the text the import source is compared against. */
+export function readKeepImportNodeFullText(nodeId: string) {
+  const body = readKeepImportNodeContent(nodeId);
+  if (body === null) return null;
+  const row = openDatabaseConnection().driver.queryOne<{ frontmatter: string | null }>(
+    'SELECT frontmatter FROM nodes WHERE id = ?', [nodeId]
+  );
+  return joinNodeFrontmatterAndBody(row?.frontmatter, body);
 }
 
 export function listRemovedKeepImportItems() {

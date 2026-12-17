@@ -1,5 +1,5 @@
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
-import { readKeepImportItem, readKeepImportNodeContent } from '../database/keepImportItems.js';
+import { readKeepImportItem, readKeepImportNodeFullText } from '../database/keepImportItems.js';
 import type { DirectoryImportSourceDescriptor } from '../ipc/importSourcePipeline.js';
 
 import { loadPreparedKeepImportRecord, resolveKeepImportSourceSignature } from './keepImportPreparedRecord.js';
@@ -30,7 +30,7 @@ export async function shouldDeferReadwiseToSourceUpdate(
     return true;
   }
   const existingContent = await runWithDatabaseConnectionOwner(() =>
-    readKeepImportNodeContent(existingItem.last_node_id!));
+    readKeepImportNodeFullText(existingItem.last_node_id!));
   if (existingContent === null) {
     return true;
   }

@@ -1,4 +1,5 @@
 import type { PersistedImportRecord, PreparedImportRecord } from '../import/contract.js';
+import { splitNodeFrontmatterAndBody } from '../markdown/leadingFrontmatter.js';
 
 import type { DatabaseDriver } from './driver.js';
 import { filterImportHighlightsWithinBudget } from './importHighlightTextBudget.js';
@@ -82,6 +83,7 @@ function resolvePreparedNodeId(input: {
     }
     return updateExistingNode({
       content: input.anchoredContent,
+      frontmatter: input.prepared.frontmatter ?? null,
       driver: input.driver,
       existingNode: input.existingNode,
       hideTitleHeading: input.prepared.hideTitleHeading,
@@ -91,6 +93,7 @@ function resolvePreparedNodeId(input: {
   }
   return writeNewNode({
     content: input.anchoredContent,
+    frontmatter: input.prepared.frontmatter ?? null,
     driver: input.driver,
     hideTitleHeading: input.prepared.hideTitleHeading,
     importedAt: input.baseRecord.importedAt,
@@ -117,8 +120,14 @@ function withAnnotationFailures(record: PersistedImportRecord, failures: string[
     degradedReason: [record.degradedReason, ...new Set(failures)].filter(Boolean).join('; ') };
 }
 
+function withSplitFrontmatter(prepared: PreparedImportRecord): PreparedImportRecord {
+  const { body, frontmatter } = splitNodeFrontmatterAndBody(prepared.content);
+  return { ...prepared, content: body, frontmatter };
+}
+
 function performPreparedImport(driver: DatabaseDriver, prepared: PreparedImportRecord, options: RunPreparedImportOptions) {
   const budgetFailures: string[] = [];
+  prepared = withSplitFrontmatter(prepared);
   const rejectedHighlights = options.preserveExistingHighlightNodes ? [] : filterImportHighlightsWithinBudget(
     [...(prepared.matchedHighlights ?? []), ...(prepared.unmatchedHighlights ?? [])], prepared.content, budgetFailures
   ).rejected;
@@ -142,7 +151,7 @@ function performPreparedImport(driver: DatabaseDriver, prepared: PreparedImportR
   if (duplicateSemantic === 'duplicate') {
     return finalizeDuplicateImport(driver, prepared, existingNode, baseRecord, budgetFailures);
   }
-  if (prepared.content.trim().length === 0) {
+  if (prepared.content.trim().length === 0 && !prepared.frontmatter) {
     return finalizeImportRecord(driver, withAnnotationFailures({
       ...baseRecord,
       degradedReason: prepared.degradedReason ?? 'empty_content',

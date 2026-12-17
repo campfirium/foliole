@@ -116,3 +116,19 @@ export function joinNodeFrontmatterAndBody(frontmatter: string | null | undefine
   if (!body || frontmatter.endsWith('\n')) return `${frontmatter}${body}`;
   return `${frontmatter}${frontmatter.includes('\r\n') ? '\r\n' : '\n'}${body}`;
 }
+
+/** A stored YAML field larger than this stays in the body instead (same cap as the one-time migration). */
+export const NODE_FRONTMATTER_MAX_BYTES = 64 * 1024;
+
+/**
+ * Inbound split for text that enters a Topic as one string (import, Readwise, Feed, Agent, alternate body).
+ * The leading block moves whole (fences, line endings and delimiter whitespace untouched) into the field;
+ * an over-sized block stays in the body. `joinNodeFrontmatterAndBody` of the result reproduces the input.
+ */
+export function splitNodeFrontmatterAndBody(source: string): { body: string; frontmatter: string | null } {
+  const block = findLeadingFrontmatter(source);
+  if (!block) return { body: source, frontmatter: null };
+  const frontmatter = source.slice(0, block.bodyStart);
+  if (new TextEncoder().encode(frontmatter).length > NODE_FRONTMATTER_MAX_BYTES) return { body: source, frontmatter: null };
+  return { body: source.slice(block.bodyStart), frontmatter };
+}

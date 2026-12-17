@@ -219,14 +219,14 @@ it('re-imports a removed Readwise source through the Readwise pipeline', async (
 
   const result = await restoreRemovedSource('draft-import-source-readwise', 'Plain.md');
   const importedNode = openDatabaseConnection().sqlite
-    .prepare(`SELECT ${buildNodeBodyContentSql('nodes')} AS content FROM nodes LEFT JOIN content_blob_data cbd ON cbd.hash = nodes.body_blob_hash WHERE nodes.id = ?`)
-    .get(result.node_id) as { content: string } | undefined;
+    .prepare(`SELECT ${buildNodeBodyContentSql('nodes')} AS content, nodes.frontmatter AS frontmatter FROM nodes LEFT JOIN content_blob_data cbd ON cbd.hash = nodes.body_blob_hash WHERE nodes.id = ?`)
+    .get(result.node_id) as { content: string; frontmatter: string | null } | undefined;
 
   expect(result).toMatchObject({ status: 'restored' });
   expect(result.node_id).toEqual(expect.any(String));
   expect(result.node_id).not.toBe(firstRow.last_node_id);
   expect(importedNode?.content).toContain('Plain body from Readwise.');
-  expect(importedNode?.content).toContain('author: Reader');
+  expect(importedNode?.frontmatter).toContain('author: Reader');
   expect(importedNode?.content).not.toContain('## Metadata');
   expect(importedNode?.content).not.toContain('## Full Document');
   expect(

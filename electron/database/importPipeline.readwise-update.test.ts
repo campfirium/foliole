@@ -197,8 +197,8 @@ it('refreshes readwise frontmatter metadata without replacing the edited parent 
   const { childRows, nodeRow } = readPersistedImportState(updated.sourceFingerprint, updated.nodeId);
 
   expect(updated.nodeId).toBe(first.nodeId);
-  expect(nodeRow).toMatchObject({
-    content: [
+  expect(openDatabaseConnection().sqlite.prepare('SELECT frontmatter FROM nodes WHERE id = ?').get(updated.nodeId)).toEqual({
+    frontmatter: [
       '---',
       'author: [[waudero]]',
       'full_title: Lists Twitter List: January 17',
@@ -206,12 +206,10 @@ it('refreshes readwise frontmatter metadata without replacing the edited parent 
       'summary: Tweets from 卡尔的AI沃茨, and 宝玉.',
       'url: https://twitter.com/i/lists/1869949878283186480?ts=1737155739.175127',
       '---',
-      '# Article',
-      '',
-      'Kept local body.'
-    ].join('\n'),
-    title: 'Article'
+      ''
+    ].join('\n')
   });
+  expect(nodeRow).toMatchObject({ content: ['', '# Article', '', 'Kept local body.'].join('\n'), title: 'Article' });
   const anchorLink = parseAnchorLink(childRows[0]!.anchor_link);
   const content = (nodeRow as { content: string }).content;
   expect(anchorLink.locator).toMatchObject({ originalText: 'Kept local body.' });

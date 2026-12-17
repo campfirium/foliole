@@ -111,6 +111,12 @@ function persistMergedHighlights(input: {
 }) {
   const connection = openDatabaseConnection();
   connection.driver.transaction(() => {
+    if (input.update.frontmatter !== undefined) {
+      connection.driver.execute(
+        'UPDATE nodes SET frontmatter = ?, updated_at = ?, sync_dirty = 1 WHERE id = ? AND frontmatter IS NOT ?',
+        [input.update.frontmatter, input.importedAt, input.nodeId, input.update.frontmatter]
+      );
+    }
     if (input.update.content !== input.previousContent) {
       applyParentContentChange({
         driver: connection.driver,
@@ -177,7 +183,7 @@ export async function mergeReadwiseTopicHighlightsFromFile(
     existingContent: mergeInput.localized.sourceContent,
     prepared: mergeInput.prepared
   });
-  if (readwiseUpdate.highlights.length === 0 && readwiseUpdate.content === sourceNode.content) {
+  if (readwiseUpdate.highlights.length === 0 && readwiseUpdate.content === sourceNode.content && readwiseUpdate.frontmatter === undefined) {
     return { merged_highlight_count: 0, node_id: nodeId, status: 'noop' };
   }
 

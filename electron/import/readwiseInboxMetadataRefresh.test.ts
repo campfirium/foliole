@@ -76,8 +76,8 @@ async function seedReadwiseSource(fullDocumentMarkdown: string) {
 
 function readImportedNodeContent() {
   return openDatabaseConnection().sqlite
-    .prepare(`SELECT ${buildNodeBodyContentSql('nodes')} AS content FROM nodes LEFT JOIN content_blob_data cbd ON cbd.hash = nodes.body_blob_hash WHERE nodes.title = 'Highlighted'`)
-    .get() as { content: string } | undefined;
+    .prepare(`SELECT ${buildNodeBodyContentSql('nodes')} AS content, nodes.frontmatter AS frontmatter FROM nodes LEFT JOIN content_blob_data cbd ON cbd.hash = nodes.body_blob_hash WHERE nodes.title = 'Highlighted'`)
+    .get() as { content: string; frontmatter: string | null } | undefined;
 }
 
 it('refreshes Readwise Inbox metadata when stored source signatures are already current', async () => {
@@ -106,7 +106,8 @@ it('refreshes Readwise Inbox metadata when stored source signatures are already 
   await runReadwiseReaderImport();
 
   expect(readImportedNodeContent()).toEqual({
-    content: [
+    content: 'Highlighted body.',
+    frontmatter: [
       '---',
       'author: [[waudero]]',
       'full_title: Lists Twitter List: January 17',
@@ -114,7 +115,7 @@ it('refreshes Readwise Inbox metadata when stored source signatures are already 
       'summary: Tweets from 卡尔的AI沃茨, and 宝玉.',
       'url: https://twitter.com/i/lists/1869949878283186480?ts=1737155739.175127',
       '---',
-      'Highlighted body.'
+      ''
     ].join('\n')
   });
 });
