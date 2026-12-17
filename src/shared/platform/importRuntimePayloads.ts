@@ -22,10 +22,17 @@ export interface RuntimeSkippedImportImages {
 export type RuntimeWebLinkFallbackReason =
   'blocked' | 'existing' | 'no_article' | 'not_web_page' | 'paper_pdf' | 'restored' | 'too_large' | 'unreachable';
 
+export interface RuntimeWebLinkLargePdf {
+  bytes: number | null;
+  url: string;
+}
+
 export interface RuntimeTextImportResult {
   skippedImages?: RuntimeSkippedImportImages[];
   /** A single link kept as a plain link note because its page gave no article. */
   webLinkFallback?: RuntimeWebLinkFallbackReason;
+  /** For `too_large`: the paper's link and its PDF's size (null when unknown), to offer the download. */
+  webLinkLargePdf?: RuntimeWebLinkLargePdf;
   contentFingerprint: string;
   degradedReason: string | null;
   duplicateSemantic: 'new' | 'updated' | 'duplicate';
@@ -142,9 +149,11 @@ export function toRuntimeTextImportResult(value: unknown): RuntimeTextImportResu
   }
   const skippedImages = toRuntimeSkippedImages(payload.skipped_images);
   const webLinkFallback = toRuntimeWebLinkFallback(payload.web_link_fallback);
+  const webLinkLargePdf = webLinkFallback === 'too_large' ? toRuntimeWebLinkLargePdf(payload.web_link_fallback) : null;
   return {
     ...(skippedImages.length ? { skippedImages } : {}),
     ...(webLinkFallback ? { webLinkFallback } : {}),
+    ...(webLinkLargePdf ? { webLinkLargePdf } : {}),
     contentFingerprint: payload.content_fingerprint,
     degradedReason: payload.degraded_reason,
     duplicateSemantic: payload.duplicate_semantic,
@@ -165,6 +174,12 @@ export function toRuntimeTextImportResult(value: unknown): RuntimeTextImportResu
 const WEB_LINK_FALLBACK_REASONS = new Set<RuntimeWebLinkFallbackReason>([
   'blocked', 'existing', 'no_article', 'not_web_page', 'paper_pdf', 'restored', 'too_large', 'unreachable'
 ]);
+
+function toRuntimeWebLinkLargePdf(value: unknown): RuntimeWebLinkLargePdf | null {
+  const { bytes, url } = value as { bytes?: unknown; url?: unknown };
+  if (typeof url !== 'string') return null;
+  return { bytes: typeof bytes === 'number' && Number.isFinite(bytes) && bytes > 0 ? bytes : null, url };
+}
 
 function toRuntimeWebLinkFallback(value: unknown) {
   const reason = value && typeof value === 'object' ? (value as { reason?: unknown }).reason : undefined;

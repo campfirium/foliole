@@ -25,7 +25,8 @@ extension FolioleCompanionSyncPlugin {
 
     @objc func downloadRemoteFile(_ call: CAPPluginCall) {
         Task {
-            do { call.resolve(try await FolioleRemoteImageFiles.download(call.getString("url") ?? "")) }
+            do { call.resolve(try await FolioleRemoteImageFiles.download(call.getString("url") ?? "",
+                unlimited: call.getBool("unlimited") ?? false)) }
             catch { call.reject("File download failed: \(error.localizedDescription)") }
         }
     }
@@ -56,7 +57,7 @@ extension FolioleCompanionSyncPlugin {
 enum FolioleRemoteImageFiles {
     private static let maxBytes = 32 * 1024 * 1024
 
-    private static let pageMaxBytes = 5 * 1024 * 1024
+    private static let pageMaxBytes = 20 * 1024 * 1024
 
     static func read(_ value: String) async throws -> JSObject {
         guard let result = try await fetch(value, limit: maxBytes, request: 30, resource: 60) else {
@@ -67,10 +68,11 @@ enum FolioleRemoteImageFiles {
 
     /** One public page, without following redirects; a body over 5 MB answers tooLarge instead of its bytes. */
     static func readPage(_ value: String) async throws -> JSObject {
-        try await fetch(value, limit: pageMaxBytes, request: 15, resource: 30, contentType: true) ?? ["status": 200, "tooLarge": true]
+        try await fetch(value, limit: pageMaxBytes, request: 15, resource: 60, contentType: true) ?? ["status": 200, "tooLarge": true]
     }
 
-    private static let downloadMaxBytes = 50 * 1024 * 1024
+    /** Past this the app asks before downloading; `unlimited` is that yes. */
+    private static let downloadPromptBytes = 100 * 1024 * 1024
 
     private static func downloadDirectory() throws -> URL {
         let caches = try FileManager.default.url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
@@ -80,24 +82,30 @@ enum FolioleRemoteImageFiles {
     }
 
     /**
-     * One public file, up to 50 MB, streamed to a file the app reads a range at a time with `readDownload`, so its
+     * One public file, up to 100 MB unless `unlimited`, streamed to a file the app reads a range at a time with `readDownload`, so its
      * bytes never cross the bridge whole. Redirects come back as a status and location; a larger file answers tooLarge.
      */
-    static func download(_ value: String) async throws -> JSObject {
+    static func download(_ value: String, unlimited: Bool = false) async throws -> JSObject {
         guard let url = URL(string: value), ["http", "https"].contains(url.scheme ?? ""),
               url.user == nil, url.password == nil else { throw invalid("Invalid URL") }
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 30
-        configuration.timeoutIntervalForResource = 120
+        // A download the user asked for may be large; only a stalled one fails.
+        configuration.timeoutIntervalForResource = unlimited ? 6 * 3600 : 300
         let session = URLSession(configuration: configuration, delegate: ImageRedirectDelegate(), delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         let (stream, response) = try await session.bytes(from: url)
+        let limit = unlimited ? Int.max : downloadPromptBytes
         guard let http = response as? HTTPURLResponse else { throw invalid("Invalid response") }
         var result: JSObject = ["status": http.statusCode]
         if let location = http.value(forHTTPHeaderField: "Location") { result["location"] = location }
         if let type = http.value(forHTTPHeaderField: "Content-Type") { result["contentType"] = type }
         guard (200..<300).contains(http.statusCode) else { return result }
-        if response.expectedContentLength > downloadMaxBytes { result["tooLarge"] = true; return result }
+        if response.expectedContentLength > limit {
+            result["tooLarge"] = true
+            result["declaredBytes"] = Double(response.expectedContentLength)
+            return result
+        }
         let target = try downloadDirectory().appendingPathComponent("\(UUID().uuidString).download")
         guard FileManager.default.createFile(atPath: target.path, contents: nil) else { throw invalid("Download file unavailable") }
         var kept = false
@@ -108,7 +116,7 @@ enum FolioleRemoteImageFiles {
         var total = 0
         for try await byte in stream {
             total += 1
-            if total > downloadMaxBytes { result["tooLarge"] = true; return result }
+            if total > limit { result["tooLarge"] = true; return result }
             buffer.append(byte)
             if buffer.count >= 256 * 1024 { try handle.write(contentsOf: buffer); buffer.removeAll(keepingCapacity: true) }
         }

@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { arxivAbsUrl, arxivPdfUrl, readArxivCitationTitle, type ArxivPaper } from '../../lib/core/import/arxivLink.js';
+import { arxivAbsUrl, arxivPdfUrl, parseArxivLink, readArxivCitationTitle, type ArxivPaper } from '../../lib/core/import/arxivLink.js';
 import { buildPdfReaderPlaceholder } from '../../lib/core/import/pdfReaderPlaceholder.js';
 import { resolvePresentationMathConverter } from '../../lib/core/import/presentationMathConverter.js';
 import { toTextFileImportPayload } from '../../lib/core/import/textFilePayload.js';
@@ -10,6 +10,7 @@ import { readWebLinkArticle, type WebLinkPageRead } from '../../lib/core/import/
 import { canonicalWebLinkSource } from '../../lib/core/import/webLinkLibraryMatch.js';
 import type { WebPageArticleResult } from '../../lib/core/import/webPageArticle.js';
 import type { NativeTextImportArgs, NativeTextImportResult, NativeWebLinkFallback } from '../../lib/platform/nativeContract.js';
+import { REMOTE_FILE_DOWNLOAD_PROMPT_BYTES, REMOTE_WEB_PAGE_MAX_BYTES } from '../../lib/platform/remoteImageResourceContract.js';
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { runPreparedImport } from '../database/importPipeline.js';
 import { registerNodeImageSources } from '../database/nodeImageSources.js';
@@ -26,8 +27,10 @@ import { extractWebPageOffMainThread } from './webPageWorkerClient.js';
 
 const PAGE_ACCEPT = 'text/html, application/xhtml+xml;q=0.9, */*;q=0.1';
 const IMAGE_LOCALIZATION_BUDGET_MS = 30_000;
-const PAPER_PDF_MAX_BYTES = 50 * 1024 * 1024;
-const PAPER_PDF_TIMEOUT_MS = 60_000;
+const PAGE_TIMEOUT_MS = 60_000;
+const PAPER_PDF_TIMEOUT_MS = 120_000;
+/** A PDF the user chose to download past the prompt size; only a download that never ends fails. */
+const LARGE_PAPER_PDF_TIMEOUT_MS = 6 * 60 * 60_000;
 
 export interface WebLinkImportDeps {
   extract?: (input: WebPageExtractInput) => Promise<WebPageArticleResult>;
@@ -55,10 +58,14 @@ function isHtmlContentType(contentType: string | null) {
 
 async function fetchPage(fetch: FeedFetch, url: string, limits: Pick<FeedHttpRequest, 'accept' | 'maxBytes' | 'saveTo' | 'timeoutMs'> = {}) {
   try {
-    return await requestFeed(fetch, { accept: PAGE_ACCEPT, allowPrivateNetwork: false, ...limits, url }, Date.now());
+    return await requestFeed(fetch, {
+      accept: PAGE_ACCEPT, allowPrivateNetwork: false, maxBytes: REMOTE_WEB_PAGE_MAX_BYTES, timeoutMs: PAGE_TIMEOUT_MS, ...limits, url
+    }, Date.now());
   } catch (error) {
     const message = error instanceof FeedHttpError || error instanceof Error ? error.message : String(error);
-    return error instanceof FeedTooLargeError ? { kind: 'too-large' as const, message } : { kind: 'network-error' as const, message };
+    return error instanceof FeedTooLargeError
+      ? { declaredBytes: error.declaredBytes, kind: 'too-large' as const, message }
+      : { kind: 'network-error' as const, message };
   }
 }
 
@@ -87,18 +94,22 @@ function importOptions(args: NativeTextImportArgs | undefined, url: string) {
 
 /**
  * A paper with no web version yet arrives as its PDF, read in the PDF reader like an imported PDF file. The
- * download is kept on disk only until the attachment holds a copy.
+ * download is kept on disk only until the attachment holds a copy. Past REMOTE_FILE_DOWNLOAD_PROMPT_BYTES it stops
+ * and answers `too_large` with the size, so the user decides; `unlimited` is that yes.
  */
-async function importArxivPdf(paper: ArxivPaper, url: string, args: NativeTextImportArgs | undefined, fetch: FeedFetch):
-  Promise<WebLinkImportOutcome> {
+async function importArxivPdf(paper: ArxivPaper, url: string, args: NativeTextImportArgs | undefined, fetch: FeedFetch,
+  unlimited = false): Promise<WebLinkImportOutcome> {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-paper-'));
   try {
     // The body streams straight to disk; only its first KiB is kept to check that it is a PDF.
     const pdfSourcePath = path.join(directory, `${paper.id.replace('/', '_')}${paper.version ?? ''}.pdf`);
     const response = await fetchPage(fetch, arxivPdfUrl(paper), {
-      accept: 'application/pdf', maxBytes: PAPER_PDF_MAX_BYTES, saveTo: pdfSourcePath, timeoutMs: PAPER_PDF_TIMEOUT_MS
+      accept: 'application/pdf', maxBytes: unlimited ? Number.POSITIVE_INFINITY : REMOTE_FILE_DOWNLOAD_PROMPT_BYTES,
+      saveTo: pdfSourcePath, timeoutMs: unlimited ? LARGE_PAPER_PDF_TIMEOUT_MS : PAPER_PDF_TIMEOUT_MS
     });
-    if (response.kind === 'too-large') return fallback('too_large');
+    if (response.kind === 'too-large') {
+      return { fallback: { reason: 'too_large', bytes: response.declaredBytes, url }, kind: 'fallback' };
+    }
     if (response.kind === 'network-error' || response.kind === 'not-modified') return fallback('unreachable');
     if (response.kind === 'http-error') return fallback('unreachable', response.status);
     if (new TextDecoder().decode(response.bytes.subarray(0, 5)) !== '%PDF-') return fallback('no_article');
@@ -190,4 +201,15 @@ export async function runWebLinkImport(url: string, args: NativeTextImportArgs |
     return withTextImportNodeMutationPatch(native);
   });
   return { kind: 'imported', result };
+}
+
+/**
+ * The PDF of a paper whose link was saved because the PDF passed the prompt size, downloaded once the user agreed,
+ * whatever its size. Anything but a PDF import answers why, and the saved link stays.
+ */
+export async function runWebLinkLargePdfImport(url: string, args: NativeTextImportArgs | undefined, deps: Pick<WebLinkImportDeps, 'fetch'> = {}):
+  Promise<WebLinkImportOutcome> {
+  const paper = parseArxivLink(url);
+  if (!paper) return fallback('not_web_page');
+  return importArxivPdf(paper, url, args, deps.fetch ?? globalThis.fetch, true);
 }

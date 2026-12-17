@@ -21,7 +21,7 @@ import {
   validateLocalImageInboxFile
 } from '../import/localImageInboxSource.js';
 import { notifyManagedInboxUpdated } from '../import/managedInboxEvents.js';
-import { runWebLinkImport } from '../import/webLinkImport.js';
+import { runWebLinkImport, runWebLinkLargePdfImport } from '../import/webLinkImport.js';
 
 import { collectClipboardFilePaths } from './clipboardFilePaths.js';
 import { resolveClipboardTextSourceName } from './clipboardTextSourceName.js';
@@ -226,7 +226,17 @@ async function runClipboardTextImport(args?: NativeTextImportArgs) {
   return web?.kind === 'fallback' ? { ...patchedResult, web_link_fallback: web.fallback } : patchedResult;
 }
 
+/** The PDF of a link saved past the prompt size, which the user chose to download; the saved link stays. */
+async function runWebLinkPdfImport(url: string, args: NativeTextImportArgs) {
+  const web = await runWebLinkLargePdfImport(url, args);
+  if (web.kind !== 'imported') throw new Error(`web_link_pdf_unfinished:${web.fallback.reason}`);
+  notifyManagedInboxUpdated(web.result.import_id, web.result.node_mutation_patch);
+  return web.result;
+}
+
 export async function runClipboardImport(args?: NativeTextImportArgs) {
+  // Only an arXiv link is downloaded; anything else answers that the PDF did not come in.
+  if (typeof args?.web_link_pdf_url === 'string') return runWebLinkPdfImport(args.web_link_pdf_url, args);
   const filePaths = await collectClipboardFilePaths();
   if (filePaths.length > 0) {
     return runClipboardFileImport(filePaths, args);

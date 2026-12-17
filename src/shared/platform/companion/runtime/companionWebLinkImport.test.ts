@@ -167,7 +167,9 @@ it('says why a paper PDF stays a link, and removes anything it downloaded', asyn
   const paper = { id: '2405.00007', version: null };
   const run = (download: NonNullable<CompanionWebLinkDeps['download']>, body = '%PDF-1.7') => downloadCompanionArxivPdf(paper,
     'https://arxiv.org/abs/2405.00007', { download, readRange: hostFile(body), readPage: async () => abstractPage, remove });
-  await expect(run(async () => ({ status: 200, tooLarge: true }))).resolves.toEqual({ kind: 'fallback', reason: 'too_large' });
+  await expect(run(async () => ({ status: 200, tooLarge: true, declaredBytes: 180 })))
+    .resolves.toEqual({ kind: 'fallback', reason: 'too_large', bytes: 180 });
+  await expect(run(async () => ({ status: 200, tooLarge: true }))).resolves.toEqual({ kind: 'fallback', reason: 'too_large', bytes: null });
   await expect(run(async () => ({ status: 503 }))).resolves.toEqual({ kind: 'fallback', reason: 'unreachable' });
   await expect(run(async () => { throw new Error('offline'); })).resolves.toEqual({ kind: 'fallback', reason: 'unreachable' });
   await expect(run(async () => ({ status: 200, path: '/cache/foliole-downloads/b.download' }), '<html>captcha</html>'))

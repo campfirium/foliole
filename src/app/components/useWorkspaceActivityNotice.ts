@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 
 import { useLocalization, type Translate } from '../../shared/localization/LocalizationProvider';
 import { resolveSystemEntryDisplayName } from '../../shared/localization/systemEntryNames';
 import { isImportAccessDenied } from '../../shared/platform/import/importAccess';
+import { confirmLargePdfDownload } from '../../shared/ui/largePdfConfirmation';
 import {
   getFormalImportFailureMessage,
   getFormalImportLatestResult,
@@ -108,15 +109,50 @@ export function applyWorkspaceImportNoticeResolution(
   setNotice(nextNotice);
 }
 
-export function useWorkspaceActivityNotice(
-  onStartClipboardImport: (detail?: ClipboardImportRequestDetail) => boolean | Promise<boolean>,
-  onStartFileImport: (options?: { onImportStarted?: () => void }) => boolean | Promise<boolean>,
-  onOpenImportedTopic: (nodeId: string) => void
-) {
-  const { locale, t } = useLocalization();
-  const inboxTitle = resolveSystemEntryDisplayName(locale, 'inbox');
-  const [notice, setNotice] = useState<WorkspaceActivityNoticeState | null>(null);
+function confirmDesktopLargePdf(bytes: number | null, t: Translate) {
+  const key = 'desktop.workspaceActivity.import.webLink.largePdf';
+  return confirmLargePdfDownload(bytes, {
+    body: (size) => t(`${key}.body`, { size }),
+    bodyUnknownSize: t(`${key}.bodyUnknownSize`),
+    download: t(`${key}.download`),
+    keepLink: t(`${key}.keepLink`),
+    saved: t(`${key}.saved`),
+    title: t(`${key}.title`)
+  });
+}
 
+/**
+ * A link whose PDF passed the prompt size was saved and opened; the user then decides whether to download the PDF.
+ * Keeping only the link says nothing more; a download that does not finish says the link is still there.
+ */
+export async function offerLargePdf(args: {
+  detail: ClipboardImportRequestDetail | undefined;
+  id: number;
+  inbox: string;
+  largePdf: { bytes: number | null; url: string };
+  onOpenImportedTopic: (nodeId: string) => void;
+  run: (detail: ClipboardImportRequestDetail) => boolean | Promise<boolean>;
+  setNotice: SetWorkspaceActivityNotice;
+  t: Translate;
+}) {
+  const { id, setNotice, t } = args;
+  if (!(await confirmDesktopLargePdf(args.largePdf.bytes, t))) return;
+  setNotice({ id, message: t('desktop.workspaceActivity.import.webLink.largePdf.downloading'), nodeId: null, tone: 'loading' });
+  const imported = await args.run({
+    ...(args.detail?.targetParentNodeId ? { targetParentNodeId: args.detail.targetParentNodeId } : {}),
+    webLinkPdfUrl: args.largePdf.url
+  });
+  if (imported && getFormalImportWebLinkFallback()?.reason === 'paper_pdf') {
+    applyWorkspaceImportNoticeResolution(resolveImportNotice(id, 'clipboard', true, args.inbox, t), args.onOpenImportedTopic, setNotice);
+    return;
+  }
+  setNotice({ id, message: t('desktop.workspaceActivity.import.webLink.largePdf.unfinished'), nodeId: null,
+    staysAfterOpen: true, tone: 'error' });
+}
+
+/** A finished notice goes away by itself; one still loading stays. */
+function useNoticeTimeout(notice: WorkspaceActivityNoticeState | null,
+  setNotice: Dispatch<SetStateAction<WorkspaceActivityNoticeState | null>>) {
   useEffect(() => {
     if (!notice || notice.tone === 'loading') {
       return;
@@ -126,7 +162,18 @@ export function useWorkspaceActivityNotice(
       notice.staysAfterOpen ? EXPLAINING_NOTICE_TIMEOUT_MS : NOTICE_TIMEOUT_MS
     );
     return () => window.clearTimeout(timeout);
-  }, [notice]);
+  }, [notice, setNotice]);
+}
+
+export function useWorkspaceActivityNotice(
+  onStartClipboardImport: (detail?: ClipboardImportRequestDetail) => boolean | Promise<boolean>,
+  onStartFileImport: (options?: { onImportStarted?: () => void }) => boolean | Promise<boolean>,
+  onOpenImportedTopic: (nodeId: string) => void
+) {
+  const { locale, t } = useLocalization();
+  const inboxTitle = resolveSystemEntryDisplayName(locale, 'inbox');
+  const [notice, setNotice] = useState<WorkspaceActivityNoticeState | null>(null);
+  useNoticeTimeout(notice, setNotice);
 
   const startImport = useCallback(
     async (kind: ImportNoticeKind, runner: () => boolean | Promise<boolean>) => {
@@ -141,9 +188,19 @@ export function useWorkspaceActivityNotice(
   );
 
   const startClipboardImport = useCallback(
-    (detail?: ClipboardImportRequestDetail) =>
-      startImport('clipboard', () => onStartClipboardImport(detail)),
-    [onStartClipboardImport, startImport]
+    async (detail?: ClipboardImportRequestDetail) => {
+      const imported = await startImport('clipboard', () => onStartClipboardImport(detail));
+      const webLink = imported ? getFormalImportWebLinkFallback() : null;
+      if (webLink?.reason === 'too_large' && webLink.largePdf) {
+        // The saved link is open; its notice gives way to the question.
+        const id = Date.now();
+        setNotice(null);
+        await offerLargePdf({ detail, id, inbox: inboxTitle, largePdf: webLink.largePdf, onOpenImportedTopic,
+          run: onStartClipboardImport, setNotice, t });
+      }
+      return imported;
+    },
+    [inboxTitle, onOpenImportedTopic, onStartClipboardImport, startImport, t]
   );
 
   const startFileImport = useCallback(async () => {

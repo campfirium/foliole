@@ -27,3 +27,11 @@ it('forgets the reason once a later import succeeds', () => {
 
   expect(getFormalImportWebLinkFallback()).toBeNull();
 });
+
+it('keeps the link and size of a paper PDF past the prompt size, to offer its download', () => {
+  applyImportResultStatus({ ...result('import-link'), webLinkFallback: 'too_large',
+    webLinkLargePdf: { bytes: null, url: 'https://arxiv.org/abs/2101.00001' } });
+
+  expect(getFormalImportWebLinkFallback()).toEqual({
+    largePdf: { bytes: null, url: 'https://arxiv.org/abs/2101.00001' }, nodeId: 'node-1', reason: 'too_large' });
+});

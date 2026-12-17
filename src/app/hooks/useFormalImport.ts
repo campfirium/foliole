@@ -157,12 +157,15 @@ function useFileImportActions() {
 
 function useFormalImportActions() {
   const startClipboardImport = useCallback(
-    (detail?: { targetParentNodeId?: string }) =>
+    (detail?: { targetParentNodeId?: string; webLinkPdfUrl?: string }) =>
       runImportFlow(
         () => runRuntimeClipboardImport(
           undefined,
           undefined,
-          detail?.targetParentNodeId ? { targetParentNodeId: detail.targetParentNodeId } : undefined
+          detail?.targetParentNodeId || detail?.webLinkPdfUrl ? {
+            ...(detail.targetParentNodeId ? { targetParentNodeId: detail.targetParentNodeId } : {}),
+            ...(detail.webLinkPdfUrl ? { webLinkPdfUrl: detail.webLinkPdfUrl } : {})
+          } : undefined
         ),
         shouldRehydrateWorkspace,
         () => refreshFormalImportOverview(undefined, { rehydrateFreshResult: false }),

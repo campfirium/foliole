@@ -32,8 +32,8 @@ export type CompanionWebLinkOutcome =
   /** An arXiv paper with no web version yet, which comes in as its PDF through the file import. */
   | { kind: 'paper'; paper: ArxivPaper; url: string };
 
-/** What a link became, for the notice; a plain new Topic says nothing. */
-export type CompanionWebLinkNotice = NativeWebLinkFallback['reason'];
+/** What a link became, for the notice; a plain new Topic says nothing. The large-PDF notices follow the user's yes. */
+export type CompanionWebLinkNotice = NativeWebLinkFallback['reason'] | 'largePdf.downloading' | 'largePdf.unfinished';
 
 export interface CompanionWebLinkDeps {
   readPage?: typeof FolioleCompanionSync.readRemoteWebPage;
@@ -202,7 +202,9 @@ export async function importCompanionWebLink(url: string, parentNodeId = INBOX_N
 
 export type CompanionPaperDownload =
   | { kind: 'file'; file: SelectedImportFile; dispose(): Promise<void> }
-  | { kind: 'fallback'; reason: 'not_web_page' | 'too_large' | 'unreachable' };
+  | { kind: 'fallback'; reason: 'not_web_page' | 'unreachable' }
+  /** Past REMOTE_FILE_DOWNLOAD_PROMPT_BYTES: nothing was kept, and the user decides; `bytes` when the server said. */
+  | { kind: 'fallback'; reason: 'too_large'; bytes: number | null };
 
 /** Reads a range of the downloaded file through the host, never more than one bridge-sized piece at a time. */
 function downloadedFileRange(path: string, read: typeof FolioleCompanionSync.readDownloadedFile) {
@@ -221,11 +223,13 @@ function downloadedFileRange(path: string, read: typeof FolioleCompanionSync.rea
 }
 
 /**
- * Downloads an arXiv paper's PDF, up to 50 MB, to a local file the host keeps until dispose, and offers it to the file
- * import named after the paper's title. The page reads the file a range at a time, never holding it whole.
+ * Downloads an arXiv paper's PDF to a local file the host keeps until dispose, and offers it to the file import named
+ * after the paper's title. The page reads the file a range at a time, never holding it whole. Past
+ * REMOTE_FILE_DOWNLOAD_PROMPT_BYTES it stops unless `unlimited`, the user's yes to that size.
  */
 export async function downloadCompanionArxivPdf(paper: ArxivPaper, url: string,
-  deps: Pick<CompanionWebLinkDeps, 'download' | 'readPage' | 'readRange' | 'remove'> = {}): Promise<CompanionPaperDownload> {
+  deps: Pick<CompanionWebLinkDeps, 'download' | 'readPage' | 'readRange' | 'remove'> & { unlimited?: boolean } = {}):
+  Promise<CompanionPaperDownload> {
   const abstract = await readPage(deps.readPage ?? ((args) => FolioleCompanionSync.readRemoteWebPage(args)), arxivAbsUrl(paper));
   const title = abstract.kind === 'ok' ? readArxivCitationTitle(new TextDecoder().decode(abstract.bytes.subarray(0, 64 * 1024))) : null;
   const download = deps.download ?? ((args) => FolioleCompanionSync.downloadRemoteFile(args));
@@ -234,7 +238,7 @@ export async function downloadCompanionArxivPdf(paper: ArxivPaper, url: string,
   try {
     let target = publicUrl(arxivPdfUrl(paper));
     for (let redirect = 0; target && redirect <= REMOTE_IMAGE_MAX_REDIRECTS; redirect += 1) {
-      const answer = await download({ url: target });
+      const answer = await download(deps.unlimited ? { url: target, unlimited: true } : { url: target });
       if ([301, 302, 303, 307, 308].includes(answer.status) && answer.location) {
         target = publicUrl(new URL(answer.location, target).toString());
         continue;
@@ -243,7 +247,7 @@ export async function downloadCompanionArxivPdf(paper: ArxivPaper, url: string,
       break;
     }
   } catch { /* offline, refused or timed out */ }
-  if (response?.tooLarge) return { kind: 'fallback', reason: 'too_large' };
+  if (response?.tooLarge) return { kind: 'fallback', reason: 'too_large', bytes: response.declaredBytes ?? null };
   const path = response && response.status >= 200 && response.status < 300 ? response.path : undefined;
   if (!path) return { kind: 'fallback', reason: 'unreachable' };
   const dispose = () => remove({ path }).catch(() => undefined);

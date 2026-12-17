@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 import type { RuntimeTextImportResult } from '../../shared/platform/importExecutionRuntimeRepository';
 import type { RuntimeImportOverview } from '../../shared/platform/importOverviewRuntimeRepository';
-import type { RuntimeWebLinkFallbackReason } from '../../shared/platform/importRuntimePayloads';
+import type { RuntimeWebLinkFallbackReason, RuntimeWebLinkLargePdf } from '../../shared/platform/importRuntimePayloads';
 
 import {
   buildSuccessStatus,
@@ -20,7 +20,7 @@ export const DEFAULT_IMPORT_OVERVIEW: RuntimeImportOverview = {
 interface FormalImportUiState {
   hasLoadedOverview: boolean;
   /** Why the last single-link import kept only the link; the overview reread from the library does not carry it. */
-  lastWebLinkFallback: { nodeId: string | null; reason: RuntimeWebLinkFallbackReason } | null;
+  lastWebLinkFallback: { largePdf?: RuntimeWebLinkLargePdf; nodeId: string | null; reason: RuntimeWebLinkFallbackReason } | null;
   isImporting: boolean;
   lastSeenResultImportId: string | null;
   overview: RuntimeImportOverview;
@@ -40,7 +40,9 @@ export function applyImportResultStatus(result: RuntimeTextImportResult) {
   useFormalImportState.setState((current) => ({
     isImporting: false,
     lastSeenResultImportId: result.importId,
-    lastWebLinkFallback: result.webLinkFallback ? { nodeId: result.nodeId, reason: result.webLinkFallback } : null,
+    lastWebLinkFallback: result.webLinkFallback ? {
+      nodeId: result.nodeId, reason: result.webLinkFallback, ...(result.webLinkLargePdf ? { largePdf: result.webLinkLargePdf } : {})
+    } : null,
     overview: {
       ...current.overview,
       latestFailure: result.resultStatus === 'failed' ? result : current.overview.latestFailure,

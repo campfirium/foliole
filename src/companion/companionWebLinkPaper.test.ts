@@ -3,7 +3,7 @@ import { expect, it, vi } from 'vitest';
 vi.mock('./companionFileImportActions', () => ({ createCompanionFileImportHandler: vi.fn() }));
 vi.mock('../shared/platform/companion/runtime/companionWebLinkImport', () => ({ downloadCompanionArxivPdf: vi.fn() }));
 
-import { importCompanionPaperPdf } from './companionWebLinkPaper';
+import { importCompanionPaperPdf, pendingLargeCompanionPaperPdf } from './companionWebLinkPaper';
 
 const outcome = { kind: 'paper' as const, paper: { id: '2405.00007', version: null }, url: 'https://arxiv.org/abs/2405.00007' };
 const workspace = { refreshAfterMutation: vi.fn(async () => undefined) };
@@ -26,6 +26,23 @@ it('removes the download when the import fails, and passes on why a PDF stays a 
     .rejects.toThrow('disk full');
   expect(dispose).toHaveBeenCalled();
   await expect(importCompanionPaperPdf(outcome, workspace, undefined,
-    { download: async () => ({ kind: 'fallback', reason: 'too_large' }), importFile: vi.fn() }))
-    .resolves.toEqual({ fallback: 'too_large' });
+    { download: async () => ({ kind: 'fallback', reason: 'too_large', bytes: 180 }), importFile: vi.fn() }))
+    .resolves.toEqual({ fallback: 'too_large', bytes: 180 });
+});
+
+it('downloads a large PDF with no size limit once the user agrees, and answers null when it does not finish', async () => {
+  const dispose = vi.fn(async () => undefined);
+  const download = vi.fn(async () => ({ kind: 'file' as const, file, dispose }));
+  const large = pendingLargeCompanionPaperPdf(outcome, 180, workspace, 'node-parent',
+    { download, importFile: async () => ({ nodeId: 'node-pdf' }) });
+  expect(large.bytes).toBe(180);
+  await expect(large.download()).resolves.toBe('node-pdf');
+  expect(download).toHaveBeenCalledWith(outcome.paper, outcome.url, { unlimited: true });
+
+  const failing = pendingLargeCompanionPaperPdf(outcome, null, workspace, undefined,
+    { download: async () => ({ kind: 'fallback', reason: 'unreachable' }) });
+  await expect(failing.download()).resolves.toBeNull();
+  const throwing = pendingLargeCompanionPaperPdf(outcome, null, workspace, undefined,
+    { download: async () => { throw new Error('offline'); } });
+  await expect(throwing.download()).resolves.toBeNull();
 });

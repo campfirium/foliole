@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { useTranslation } from '../shared/localization/LocalizationProvider';
 import type { ChooseEpubSplit } from '../shared/platform/import/selectedEpubImport';
 import type { SelectedImportFile, SelectedImportWarning } from '../shared/platform/import/selectedImportFile';
 import type { SelectedSkippedImages } from '../shared/platform/import/selectedSkippedImages';
 
+
 import { clearCaptureBackDraft, persistCaptureBackDraft, readCaptureBackDraft } from './companionCaptureDraftStorage';
 import type { CompanionCaptureSaveOptions, CompanionCaptureTextSaveError, CompanionCaptureTextSaveResult } from './companionCaptureTextController';
+import { offerCompanionLargePaperPdf } from './companionLargePaperPdfOffer';
+import type { CompanionLargePaperPdf } from './companionWebLinkPaper';
 import { useCompanionEpubReadingMode, type CompanionEpubReadingModeChoice } from './useCompanionEpubReadingMode';
 import { useCompanionEpubSplit } from './useCompanionEpubSplit';
 
@@ -64,6 +68,7 @@ interface CaptureDraftProps {
 
 export function useCompanionCaptureDraft(props: CaptureDraftProps) {
   const state = useCaptureDraftState(props.open, props.draftScope);
+  const t = useTranslation();
   const epubMode = useCompanionEpubReadingMode();
   const epubSplit = useCompanionEpubSplit();
   const { draft, error, isSaving, retryRefresh, resetDraft, preserveOnClose, handleDraftChange } = state;
@@ -79,7 +84,8 @@ export function useCompanionCaptureDraft(props: CaptureDraftProps) {
     if (draft.trim()) props.onOpenChange(false, 'preserve-draft');
     else props.onOpenChange(false);
   };
-  const saveText = createCaptureTextSaver(props, state, handleOpenChange, { offerEpubMode: epubMode.offer, askEpubSplit: epubSplit.ask });
+  const saveText = createCaptureTextSaver(props, state, handleOpenChange, { offerEpubMode: epubMode.offer, askEpubSplit: epubSplit.ask,
+    offerLargePdf: (large) => { void offerCompanionLargePaperPdf(large, t, state.setWebLinkNotice); } });
   return {
     epubMode, epubSplit: epubSplit.question, draft, error, isSaving, isSaved: Boolean(retryRefresh), importWarning: state.importWarning,
     skippedImages: state.skippedImages, webLinkNotice: state.webLinkNotice,
@@ -94,6 +100,7 @@ export function useCompanionCaptureDraft(props: CaptureDraftProps) {
 function createCaptureCompletion(props: CaptureDraftProps, state: ReturnType<typeof useCaptureDraftState>, options: {
   session: number; clipboard: boolean; handleOpenChange(open: boolean): void;
   offerEpubMode(choices: readonly CompanionEpubReadingModeChoice[]): void;
+  offerLargePdf(large: CompanionLargePaperPdf): void;
 }) {
   const { draft, attempt, preserveOnClose, setError, setRetryRefresh } = state;
   return (result: Extract<CompanionCaptureTextSaveResult, { nodeId: string }>) => {
@@ -116,6 +123,8 @@ function createCaptureCompletion(props: CaptureDraftProps, state: ReturnType<typ
       props.onClipboardCreated?.(nodeId);
       if (choices?.length) options.offerEpubMode(choices);
     } else options.handleOpenChange(false);
+    // The pasted paper's link is saved; its large PDF is asked about once the sheet has closed.
+    if (result.largePdf) options.offerLargePdf(result.largePdf);
   };
 }
 
@@ -123,6 +132,7 @@ function createCaptureTextSaver(props: CaptureDraftProps, state: ReturnType<type
   handleOpenChange: (open: boolean) => void, epub: {
     offerEpubMode(choices: readonly CompanionEpubReadingModeChoice[]): void;
     askEpubSplit: ReturnType<typeof useCompanionEpubSplit>['ask'];
+    offerLargePdf(large: CompanionLargePaperPdf): void;
   }) {
   const { draft, retryRefresh, attempt, preserveOnClose, setError, setIsSaving, setRetryRefresh } = state;
   return async (text: string | readonly SelectedImportFile[], clipboard: boolean) => {
@@ -132,7 +142,8 @@ function createCaptureTextSaver(props: CaptureDraftProps, state: ReturnType<type
       return;
     }
     const session = attempt.current.session;
-    const complete = createCaptureCompletion(props, state, { session, clipboard, handleOpenChange, offerEpubMode: epub.offerEpubMode });
+    const complete = createCaptureCompletion(props, state, { session, clipboard, handleOpenChange, offerEpubMode: epub.offerEpubMode,
+      offerLargePdf: epub.offerLargePdf });
     attempt.current.busy = true;
     const controller = typeof text === 'string' ? null : new AbortController();
     attempt.current.controller = controller;

@@ -12,6 +12,11 @@ export interface NativeTextImportArgs {
   sequential_reading_mode?: 'free' | 'sequential';
   target_parent_node_id?: string;
   title_strategy?: NativeImportNodeTitleStrategy;
+  /**
+   * For the clipboard import: instead of reading the clipboard, download this paper's PDF, whatever its size. Sent
+   * after a link was saved because the PDF passed the prompt size and the user chose to download it.
+   */
+  web_link_pdf_url?: string;
 }
 export interface NativeDirectoryImportArgs extends NativeTextImportArgs {
   directory_path?: string;
@@ -145,6 +150,10 @@ export interface NativeSkippedImportImages {
 export interface NativeWebLinkFallback {
   reason: 'blocked' | 'existing' | 'no_article' | 'not_web_page' | 'paper_pdf' | 'restored' | 'too_large' | 'unreachable';
   status?: number;
+  /** For `too_large`: the PDF's size when the server gave it, else null. */
+  bytes?: number | null;
+  /** For `too_large`: the link, to download its PDF once the user agrees. */
+  url?: string;
 }
 
 export interface NativeTextImportResult {

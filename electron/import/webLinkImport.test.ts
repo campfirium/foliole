@@ -17,7 +17,7 @@ vi.mock('./importNodeMutationPatch.js', () => ({ withTextImportNodeMutationPatch
 vi.mock('./webLinkLibrary.js', () => ({ openWebLinkLibraryTopic: vi.fn(async () => null) }));
 vi.mock('./imageLocalizationContext.js', () => ({ ImageLocalizationContext: class {}, linkLocalizedImagesToNode }));
 
-import { runWebLinkImport } from './webLinkImport.js';
+import { runWebLinkImport, runWebLinkLargePdfImport } from './webLinkImport.js';
 
 const PARAGRAPH = 'Incremental reading keeps many articles moving a little every day instead of finishing one at once. ';
 
@@ -191,11 +191,18 @@ it('imports the PDF of an arXiv paper that has no web version, named by its titl
   }
 });
 
-it('keeps only the link when the paper PDF is over the size limit or is not a PDF', async () => {
-  const huge = () => new Response('%PDF-', { headers: { 'content-length': String(60 * 1024 * 1024), 'content-type': 'application/pdf' } });
+const PDF_180_MB = 180 * 1024 * 1024;
+
+function hugePdf() {
+  return new Response('%PDF-1.7 large', { headers: { 'content-length': String(PDF_180_MB), 'content-type': 'application/pdf' } });
+}
+
+it('keeps only the link, with the PDF size, when the paper PDF is past the prompt size, and only the link when it is not a PDF', async () => {
+  runPreparedImport.mockClear();
   await expect(runWebLinkImport('https://arxiv.org/abs/2101.00001', undefined, {
-    fetch: arxivRoutes(() => new Response('', { status: 404 }), huge), localizeImages
-  })).resolves.toEqual({ fallback: { reason: 'too_large' }, kind: 'fallback' });
+    fetch: arxivRoutes(() => new Response('', { status: 404 }), hugePdf), localizeImages
+  })).resolves.toEqual({ fallback: { bytes: PDF_180_MB, reason: 'too_large', url: 'https://arxiv.org/abs/2101.00001' }, kind: 'fallback' });
+  expect(runPreparedImport).not.toHaveBeenCalled();
   await expect(runWebLinkImport('https://arxiv.org/abs/2101.00001', undefined, {
     fetch: arxivRoutes(() => new Response('', { status: 404 }), () => new Response('<html>withdrawn</html>')), localizeImages
   })).resolves.toEqual({ fallback: { reason: 'no_article' }, kind: 'fallback' });
@@ -215,4 +222,34 @@ it('opens the Topic already holding the page instead of fetching it again', asyn
   });
   expect(fetch).not.toHaveBeenCalled();
   expect(runPreparedImport).not.toHaveBeenCalled();
+});
+
+it('downloads a paper PDF past the prompt size once the user agrees, and only for an arXiv link', async () => {
+  runPreparedImport.mockClear();
+  let storedPdf = '';
+  runPreparedImport.mockImplementationOnce((prepared: { pdfSourcePath: string; sourceKind: string; sourceLocator: string }) => {
+    storedPdf = readFileSync(prepared.pdfSourcePath, 'latin1');
+    return { importId: 'import-pdf', nodeId: 'node-pdf', resultStatus: 'imported', sourceKind: prepared.sourceKind, sourceLocator: prepared.sourceLocator };
+  });
+  const fetch = arxivRoutes(() => new Response('', { status: 404 }), hugePdf);
+
+  await expect(runWebLinkLargePdfImport('https://arxiv.org/abs/2101.00001', undefined, { fetch }))
+    .resolves.toMatchObject({ kind: 'imported', result: { node_id: 'node-pdf', web_link_fallback: { reason: 'paper_pdf' } } });
+  expect(storedPdf).toBe('%PDF-1.7 large');
+
+  const other = vi.fn();
+  await expect(runWebLinkLargePdfImport('https://example.com/big.pdf', undefined, { fetch: other }))
+    .resolves.toEqual({ fallback: { reason: 'not_web_page' }, kind: 'fallback' });
+  expect(other).not.toHaveBeenCalled();
+});
+
+it('reads a web page of up to 20 MB for its article, and keeps only the link past that', async () => {
+  const page = (bytes: number) => vi.fn(async () => new Response(articlePage(), {
+    headers: { 'content-length': String(bytes), 'content-type': 'text/html' } }));
+  const extract = vi.fn(async () => ({ kind: 'no-article' as const }));
+  await runWebLinkImport('https://blog.example/big', undefined, { extract, fetch: page(6 * 1024 * 1024), localizeImages });
+  expect(extract).toHaveBeenCalledTimes(1);
+  await expect(runWebLinkImport('https://blog.example/huge', undefined, { extract, fetch: page(21 * 1024 * 1024), localizeImages }))
+    .resolves.toEqual({ fallback: { reason: 'no_article' }, kind: 'fallback' });
+  expect(extract).toHaveBeenCalledTimes(1);
 });

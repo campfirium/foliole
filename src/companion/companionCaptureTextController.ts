@@ -8,7 +8,7 @@ import {
   getCompanionCaptureTextErrorCode,
   persistCompanionCapturedText
 } from './companionCaptureTextActions';
-import { importCompanionPaperPdf } from './companionWebLinkPaper';
+import { importCompanionPaperPdf, pendingLargeCompanionPaperPdf, type CompanionLargePaperPdf } from './companionWebLinkPaper';
 import type { CompanionEpubReadingModeChoice } from './useCompanionEpubReadingMode';
 import type { useCompanionWorkspaceSync } from './useCompanionWorkspaceSync';
 
@@ -32,6 +32,8 @@ export type CompanionCaptureTextSaveResult =
     failedFileCount?: number;
     /** What a pasted web address became, when that needs saying. */
     webLinkNotice?: CompanionWebLinkNotice;
+    /** The pasted paper's PDF passed the prompt size: its link was saved, and the user decides on the download. */
+    largePdf?: CompanionLargePaperPdf;
   };
 
 export interface CompanionCaptureSaveOptions {
@@ -43,6 +45,7 @@ export function createCompanionCaptureTextSaveHandler(workspaceSync: CompanionWo
   importWebLink: typeof importCompanionWebLink = importCompanionWebLink, importPaper: typeof importCompanionPaperPdf = importCompanionPaperPdf) {
   return async (text: string, options?: CompanionCaptureSaveOptions): Promise<CompanionCaptureTextSaveResult> => {
     let webLinkNotice: CompanionWebLinkNotice | undefined;
+    let largePdf: CompanionLargePaperPdf | undefined;
     try {
       const link = options?.fromClipboard && isAvailableNativeCompanionRuntime() ? parseSingleWebLink(text) : null;
       const web = link ? await importWebLink(link, parentNodeId) : null;
@@ -56,7 +59,8 @@ export function createCompanionCaptureTextSaveHandler(workspaceSync: CompanionWo
       if (web?.kind === 'paper') {
         const paper = await importPaper(web, workspaceSync, parentNodeId);
         if (!('fallback' in paper)) return paper;
-        webLinkNotice = paper.fallback;
+        if (paper.fallback === 'too_large') largePdf = pendingLargeCompanionPaperPdf(web, paper.bytes, workspaceSync, parentNodeId);
+        else webLinkNotice = paper.fallback;
       } else if (web) webLinkNotice = web.reason;
       const result = await persistCompanionCapturedText({
         deviceId: workspaceSync.bootstrapState.device_id,
@@ -66,7 +70,7 @@ export function createCompanionCaptureTextSaveHandler(workspaceSync: CompanionWo
       });
       // A native write already published the new topic; handing the refresh its preview would reread the library.
       const preview = result.published ? undefined : result.snapshot;
-      const notice = webLinkNotice ? { webLinkNotice } : {};
+      const notice = { ...(webLinkNotice ? { webLinkNotice } : {}), ...(largePdf ? { largePdf } : {}) };
       try {
         await workspaceSync.refreshAfterMutation(preview);
       } catch {

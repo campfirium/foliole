@@ -29,7 +29,8 @@ export interface RemoteWebPageResponse {
 
 export interface RemoteWebPagePlugin {
   readRemoteWebPage(args: { url: string }): Promise<RemoteWebPageResponse>;
-  downloadRemoteFile(args: { url: string }): Promise<RemoteFileDownload>;
+  /** Stops past REMOTE_FILE_DOWNLOAD_PROMPT_BYTES unless `unlimited`, which the user's yes to a large file sets. */
+  downloadRemoteFile(args: { url: string; unlimited?: boolean }): Promise<RemoteFileDownload>;
   removeDownloadedFile(args: { path: string }): Promise<void>;
   /** One range of a file downloadRemoteFile wrote, at most REMOTE_FILE_READ_MAX_BYTES, as Base64. */
   readDownloadedFile(args: { path: string; offset: number; length: number }): Promise<{ base64: string }>;
@@ -37,7 +38,8 @@ export interface RemoteWebPagePlugin {
 
 export const REMOTE_FILE_READ_MAX_BYTES = 4 * 1024 * 1024;
 
-export const REMOTE_WEB_PAGE_MAX_BYTES = 5 * 1024 * 1024;
+/** A web page read for its article, on every end; past it the page is not read. */
+export const REMOTE_WEB_PAGE_MAX_BYTES = 20 * 1024 * 1024;
 
 /** One public file the phone host streamed to a local file; redirects come back as a status and location. */
 export interface RemoteFileDownload {
@@ -47,8 +49,14 @@ export interface RemoteFileDownload {
   /** The local file, read a range at a time with readDownloadedFile and removed with removeDownloadedFile. */
   path?: string;
   byteLength?: number;
-  /** The body passed REMOTE_FILE_DOWNLOAD_MAX_BYTES, so nothing was kept. */
+  /** The body passed REMOTE_FILE_DOWNLOAD_PROMPT_BYTES, so nothing was kept. */
   tooLarge?: boolean;
+  /** The size the server gave for a body past the threshold, when it gave one. */
+  declaredBytes?: number;
 }
 
-export const REMOTE_FILE_DOWNLOAD_MAX_BYTES = 50 * 1024 * 1024;
+/**
+ * A file a link brings in downloads by itself up to this size, on every end; past it the user, told the size, decides.
+ * It is no limit on what can be imported.
+ */
+export const REMOTE_FILE_DOWNLOAD_PROMPT_BYTES = 100 * 1024 * 1024;

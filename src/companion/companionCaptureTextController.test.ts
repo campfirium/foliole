@@ -7,7 +7,8 @@ vi.mock('./companionCaptureTextActions', () => ({
 }));
 vi.mock('../shared/platform/companionWorkspaceRuntimeRepository', () => ({ isAvailableNativeCompanionRuntime: runtime.native }));
 vi.mock('../shared/platform/companion/runtime/companionWebLinkImport', () => ({ importCompanionWebLink: vi.fn() }));
-vi.mock('./companionWebLinkPaper', () => ({ importCompanionPaperPdf: vi.fn() }));
+vi.mock('./companionWebLinkPaper', () => ({ importCompanionPaperPdf: vi.fn(),
+  pendingLargeCompanionPaperPdf: (_outcome: unknown, bytes: number | null) => ({ bytes, download: async () => null }) }));
 
 import { createCompanionCaptureTextSaveHandler } from './companionCaptureTextController';
 
@@ -52,9 +53,12 @@ it('imports a pasted paper with no web version as its PDF, or keeps the link whe
   const paper = { kind: 'paper' as const, paper: { id: '2405.00007', version: null }, url: 'https://arxiv.org/abs/2405.00007' };
   const importWebLink = vi.fn(async () => paper);
   const importPaper = vi.fn().mockResolvedValueOnce({ nodeId: 'node-pdf', webLinkNotice: 'paper_pdf' })
-    .mockResolvedValueOnce({ fallback: 'too_large' });
+    .mockResolvedValueOnce({ fallback: 'too_large', bytes: 180 }).mockResolvedValueOnce({ fallback: 'unreachable' });
   const save = createCompanionCaptureTextSaveHandler(workspace(), undefined, importWebLink, importPaper);
   await expect(save(paper.url, { fromClipboard: true })).resolves.toEqual({ nodeId: 'node-pdf', webLinkNotice: 'paper_pdf' });
-  await expect(save(paper.url, { fromClipboard: true })).resolves.toEqual({ nodeId: 'node-note', webLinkNotice: 'too_large' });
-  expect(runtime.persist).toHaveBeenCalledTimes(1);
+  // A PDF past the prompt size: the link is saved first, and the download waits for the user.
+  await expect(save(paper.url, { fromClipboard: true })).resolves.toEqual({
+    nodeId: 'node-note', largePdf: { bytes: 180, download: expect.any(Function) } });
+  await expect(save(paper.url, { fromClipboard: true })).resolves.toEqual({ nodeId: 'node-note', webLinkNotice: 'unreachable' });
+  expect(runtime.persist).toHaveBeenCalledTimes(2);
 });

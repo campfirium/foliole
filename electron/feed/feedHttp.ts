@@ -37,8 +37,12 @@ export type FeedHttpResult =
 
 export class FeedHttpError extends Error {}
 
-/** The response is larger than the request allows. */
-export class FeedTooLargeError extends FeedHttpError {}
+/** The response is larger than the request allows; `declaredBytes` is the size the server gave, when it gave one. */
+export class FeedTooLargeError extends FeedHttpError {
+  constructor(message: string, readonly declaredBytes: number | null = null) {
+    super(message);
+  }
+}
 
 function megabytes(bytes: number) {
   return `${Math.round(bytes / (1024 * 1024))} MB`;
@@ -94,7 +98,7 @@ async function saveLimited(response: Response, maxBytes: number, filePath: strin
 async function readLimited(response: Response, { maxBytes, saveTo }: BodyLimits) {
   const declared = Number(response.headers.get('content-length'));
   if (Number.isFinite(declared) && declared > maxBytes) {
-    throw new FeedTooLargeError(`Feed is larger than ${megabytes(maxBytes)}.`);
+    throw new FeedTooLargeError(`Feed is larger than ${megabytes(maxBytes)}.`, declared);
   }
   if (saveTo) return saveLimited(response, maxBytes, saveTo);
   if (!response.body) return new Uint8Array(await response.arrayBuffer());

@@ -17,7 +17,8 @@ vi.mock('../shared/platform/companion/shareInbox', () => ({
 vi.mock('./companionCaptureTextActions', () => ({ persistCompanionCapturedText: runtime.persist }));
 vi.mock('../shared/platform/companionWorkspaceRuntimeRepository', () => ({ isAvailableNativeCompanionRuntime: runtime.native }));
 vi.mock('../shared/platform/companion/runtime/companionWebLinkImport', () => ({ importCompanionWebLink: runtime.web }));
-vi.mock('./companionWebLinkPaper', () => ({ importCompanionPaperPdf: runtime.paper }));
+vi.mock('./companionWebLinkPaper', () => ({ importCompanionPaperPdf: runtime.paper,
+  pendingLargeCompanionPaperPdf: (_outcome: unknown, bytes: number | null) => ({ bytes, download: async () => null }) }));
 
 import { consumeCompanionShareInbox } from './companionShareInboxRuntime';
 
@@ -96,7 +97,7 @@ it('brings in the page of a shared web address and acknowledges the share only a
   runtime.web.mockResolvedValue({ kind: 'imported', nodeId: 'node-page' });
   const target = workspace();
 
-  await expect(consumeCompanionShareInbox(target)).resolves.toEqual({ webLinkNotice: undefined });
+  await expect(consumeCompanionShareInbox(target)).resolves.toEqual({ largePdfs: [], webLinkNotice: undefined });
 
   expect(runtime.web).toHaveBeenCalledWith('https://arxiv.org/abs/2312.00752');
   expect(runtime.persist).not.toHaveBeenCalled();
@@ -111,7 +112,7 @@ it('keeps a page that cannot be brought in as its link, and says why', async () 
   runtime.web.mockResolvedValue({ kind: 'fallback', reason: 'blocked' });
   runtime.persist.mockResolvedValue({ nodeId: 'node-share', snapshot: {} });
 
-  await expect(consumeCompanionShareInbox(workspace())).resolves.toEqual({ webLinkNotice: 'blocked' });
+  await expect(consumeCompanionShareInbox(workspace())).resolves.toEqual({ largePdfs: [], webLinkNotice: 'blocked' });
   expect(runtime.persist).toHaveBeenCalledWith(expect.objectContaining({ text: 'https://www.zhihu.com/question/1' }));
   expect(runtime.acknowledge).toHaveBeenCalledWith('00000000-0000-4000-8000-000000000005');
 });
@@ -144,7 +145,7 @@ it('imports the PDF of a shared paper with no web version, and keeps the share q
   runtime.web.mockResolvedValue(paper);
   runtime.load.mockResolvedValue([linkShare('9', [{ kind: 'url', value: 'https://arxiv.org/abs/2405.00007' }])]);
   runtime.paper.mockResolvedValueOnce({ nodeId: 'node-pdf', webLinkNotice: 'paper_pdf' });
-  await expect(consumeCompanionShareInbox(workspace())).resolves.toEqual({ webLinkNotice: 'paper_pdf' });
+  await expect(consumeCompanionShareInbox(workspace())).resolves.toEqual({ largePdfs: [], webLinkNotice: 'paper_pdf' });
   expect(runtime.persist).not.toHaveBeenCalled();
   expect(runtime.acknowledge).toHaveBeenCalledWith('00000000-0000-4000-8000-000000000009');
 
@@ -153,8 +154,10 @@ it('imports the PDF of a shared paper with no web version, and keeps the share q
   await expect(consumeCompanionShareInbox(workspace())).rejects.toThrow('save-failed');
   expect(runtime.acknowledge).not.toHaveBeenCalled();
 
-  runtime.paper.mockResolvedValueOnce({ fallback: 'too_large' });
+  runtime.paper.mockResolvedValueOnce({ fallback: 'too_large', bytes: null });
   runtime.persist.mockResolvedValue({ nodeId: 'node-share', snapshot: {} });
-  await expect(consumeCompanionShareInbox(workspace())).resolves.toEqual({ webLinkNotice: 'too_large' });
+  await expect(consumeCompanionShareInbox(workspace())).resolves.toEqual({
+    largePdfs: [{ bytes: null, download: expect.any(Function) }], webLinkNotice: undefined });
+  expect(runtime.acknowledge).toHaveBeenCalledWith('00000000-0000-4000-8000-000000000009');
   expect(runtime.persist).toHaveBeenCalledWith(expect.objectContaining({ text: 'https://arxiv.org/abs/2405.00007' }));
 });

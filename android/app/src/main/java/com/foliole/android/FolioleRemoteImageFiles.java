@@ -20,7 +20,7 @@ final class FolioleRemoteImageFiles {
     private static final int MAX_BYTES = 32 * 1024 * 1024;
     private FolioleRemoteImageFiles() {}
 
-    private static final int PAGE_MAX_BYTES = 5 * 1024 * 1024;
+    private static final int PAGE_MAX_BYTES = 20 * 1024 * 1024;
 
     static JSObject read(PluginCall call) throws Exception {
         JSObject result = fetch(required(call, "url"), MAX_BYTES, 15000, 30000, false);
@@ -34,7 +34,8 @@ final class FolioleRemoteImageFiles {
         return result != null ? result : new JSObject().put("status", 200).put("tooLarge", true);
     }
 
-    private static final long DOWNLOAD_MAX_BYTES = 50L * 1024 * 1024;
+    /** Past this the app asks before downloading; unlimited is that yes. */
+    private static final long DOWNLOAD_PROMPT_BYTES = 100L * 1024 * 1024;
 
     private static File downloadDirectory(Context context) {
         File directory = new File(context.getCacheDir(), "foliole-downloads");
@@ -43,7 +44,7 @@ final class FolioleRemoteImageFiles {
     }
 
     /**
-     * One public file, up to 50 MB, streamed to a file the app reads a range at a time with readDownload, so its
+     * One public file, up to 100 MB unless unlimited, streamed to a file the app reads a range at a time with readDownload, so its
      * bytes never cross the bridge whole. Redirects come back as a status and location; a larger file answers tooLarge.
      */
     static JSObject download(Context context, PluginCall call) throws Exception {
@@ -55,6 +56,7 @@ final class FolioleRemoteImageFiles {
         connection.setInstanceFollowRedirects(false);
         connection.setConnectTimeout(15000);
         connection.setReadTimeout(30000);
+        long limit = Boolean.TRUE.equals(call.getBoolean("unlimited", false)) ? Long.MAX_VALUE : DOWNLOAD_PROMPT_BYTES;
         try {
             int status = connection.getResponseCode();
             JSObject result = new JSObject().put("status", status);
@@ -63,7 +65,8 @@ final class FolioleRemoteImageFiles {
             String type = connection.getContentType();
             if (type != null) result.put("contentType", type);
             if (status < 200 || status >= 300) return result;
-            if (connection.getContentLengthLong() > DOWNLOAD_MAX_BYTES) return result.put("tooLarge", true);
+            long declared = connection.getContentLengthLong();
+            if (declared > limit) return result.put("tooLarge", true).put("declaredBytes", declared);
             File target = new File(downloadDirectory(context), java.util.UUID.randomUUID() + ".download");
             boolean kept = false;
             long total = 0;
@@ -72,7 +75,7 @@ final class FolioleRemoteImageFiles {
                 int count;
                 while ((count = stream.read(buffer)) != -1) {
                     total += count;
-                    if (total > DOWNLOAD_MAX_BYTES) return result.put("tooLarge", true);
+                    if (total > limit) return result.put("tooLarge", true);
                     output.write(buffer, 0, count);
                 }
                 kept = true;

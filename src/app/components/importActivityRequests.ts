@@ -3,6 +3,8 @@ export const FILE_IMPORT_REQUEST_EVENT = 'foliole:file-import-request';
 
 export interface ClipboardImportRequestDetail {
   targetParentNodeId?: string;
+  /** Downloads this paper's PDF, whatever its size, instead of reading the clipboard. */
+  webLinkPdfUrl?: string;
 }
 
 function dispatchImportRequest(eventName: string, detail?: ClipboardImportRequestDetail) {

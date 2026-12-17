@@ -20,6 +20,8 @@ export interface RuntimeTextImportOptions {
   filePath?: string;
   sequentialReadingMode?: ImportSequentialReadingMode;
   targetParentNodeId?: string;
+  /** The clipboard import downloads this paper's PDF, whatever its size, instead of reading the clipboard. */
+  webLinkPdfUrl?: string;
 }
 export type { RuntimeDirectoryImportResult, RuntimeImportedTextFile, RuntimeTextImportResult } from './importRuntimePayloads';
 
@@ -34,7 +36,8 @@ function toImportArgs(
     ...(highlightPolicy ? { highlight_policy: highlightPolicy } : {}),
     ...(options?.sequentialReadingMode ? { sequential_reading_mode: options.sequentialReadingMode } : {}),
     ...(options?.targetParentNodeId ? { target_parent_node_id: options.targetParentNodeId } : {}),
-    ...(titleStrategy ? { title_strategy: titleStrategy } : {})
+    ...(titleStrategy ? { title_strategy: titleStrategy } : {}),
+    ...(options?.webLinkPdfUrl ? { web_link_pdf_url: options.webLinkPdfUrl } : {})
   };
 }
 
@@ -117,7 +120,7 @@ export async function runRuntimeTextFileImport(
 export async function runRuntimeClipboardImport(
   highlightPolicy?: ImportHighlightPolicy,
   titleStrategy?: ImportNodeTitleStrategy,
-  options?: Pick<RuntimeTextImportOptions, 'targetParentNodeId'>
+  options?: Pick<RuntimeTextImportOptions, 'targetParentNodeId' | 'webLinkPdfUrl'>
 ): Promise<RuntimeTextImportResult | null> {
   const runtimeInvoke = getRuntimeInvoke();
   if (!runtimeInvoke) {

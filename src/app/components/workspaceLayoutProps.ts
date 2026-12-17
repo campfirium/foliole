@@ -187,7 +187,7 @@ export interface WorkspaceLayoutFieldTypes {
   onSetRightSidebarWidth: (width: number) => void;
   onRunImportFile: (options?: { onImportStarted?: () => void }) => Promise<boolean>;
   onRunImportFolder: () => Promise<boolean>;
-  onStartClipboardImport: (detail?: { targetParentNodeId?: string }) => boolean | Promise<boolean>;
+  onStartClipboardImport: (detail?: { targetParentNodeId?: string; webLinkPdfUrl?: string }) => boolean | Promise<boolean>;
   onGoBack: () => void;
   onGoForward: () => void;
   onGoParent: () => void;

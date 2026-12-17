@@ -11,7 +11,7 @@ import {
 import { isAvailableNativeCompanionRuntime } from '../shared/platform/companionWorkspaceRuntimeRepository';
 
 import { persistCompanionCapturedText } from './companionCaptureTextActions';
-import { importCompanionPaperPdf } from './companionWebLinkPaper';
+import { importCompanionPaperPdf, pendingLargeCompanionPaperPdf, type CompanionLargePaperPdf } from './companionWebLinkPaper';
 
 interface ShareInboxWorkspace {
   bootstrapState: { device_id: string };
@@ -38,6 +38,7 @@ export async function consumeCompanionShareInbox(workspace: ShareInboxWorkspace,
   let snapshot = workspace.state.workspace_snapshot;
   let oversizedShare: TextBodyTooLargeError | undefined;
   let webLinkNotice: CompanionWebLinkNotice | undefined;
+  const largePdfs: CompanionLargePaperPdf[] = [];
   for (const item of await loadPendingCompanionShares()) {
     const text = combineNativeCompanionShareParts(item.parts);
     if (!text) {
@@ -76,7 +77,9 @@ export async function consumeCompanionShareInbox(workspace: ShareInboxWorkspace,
         await acknowledgeCompanionShare(item.delivery_id);
         continue;
       }
-      if ('fallback' in paper) webLinkNotice = paper.fallback;
+      // A PDF past the prompt size is offered once its link is saved and the delivery acknowledged.
+      if ('fallback' in paper && paper.fallback === 'too_large') largePdfs.push(pendingLargeCompanionPaperPdf(web, paper.bytes, workspace));
+      else if ('fallback' in paper) webLinkNotice = paper.fallback;
     } else if (web) webLinkNotice = web.reason;
     const result = await persistCompanionCapturedText({
       deviceId: workspace.bootstrapState.device_id,
@@ -94,7 +97,7 @@ export async function consumeCompanionShareInbox(workspace: ShareInboxWorkspace,
   }
   if (oversizedShare) throw oversizedShare;
   if (blankAcknowledgementFailure) throw blankAcknowledgementFailure.error;
-  return { webLinkNotice };
+  return { largePdfs, webLinkNotice };
 }
 
 export function listenForCompanionShares(listener: () => void) {
