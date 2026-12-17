@@ -1,3 +1,4 @@
+import { discoverFeedAnchors, type FeedAnchorCandidates } from './discoverFeedAnchors.js';
 import { decodeFeedBytes, normalizeFeedItem, type NormalizedFeedItem } from './normalizeFeedItem.js';
 import { discoverFeedLinks, parseFeed } from './parseFeed.js';
 
@@ -15,7 +16,7 @@ export type FeedPagination = { kind: 'link'; url: string } | { kind: 'wordpress'
 
 export type FeedResponseResult =
   | { items: NormalizedFeedItem[]; kind: 'feed'; pagination?: FeedPagination | null; siteUrl: string | null; title: string }
-  | { candidates: string[]; kind: 'page' };
+  | { anchors?: FeedAnchorCandidates; candidates: string[]; kind: 'page' };
 
 function looksLikeHtml(text: string, contentType: string | null) {
   if (/text\/html|application\/xhtml/i.test(contentType ?? '')) return !/^\s*<\?xml|<(rss|feed|rdf:rdf)\b/i.test(text.slice(0, 2000));
@@ -38,7 +39,7 @@ function feedPagination(nextPageUrl: string | null, generator: string | null, ur
 export function processFeedResponse(input: FeedResponseInput): FeedResponseResult {
   const text = decodeFeedBytes(input.bytes, input.contentType);
   if (looksLikeHtml(text, input.contentType)) {
-    return { candidates: discoverFeedLinks(text, input.url), kind: 'page' };
+    return { anchors: discoverFeedAnchors(text, input.url), candidates: discoverFeedLinks(text, input.url), kind: 'page' };
   }
   const feed = parseFeed(text);
   return {

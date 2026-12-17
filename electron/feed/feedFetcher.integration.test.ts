@@ -77,6 +77,30 @@ afterEach(async () => {
   await fs.rm(root, { recursive: true, force: true });
 });
 
+it('finds the feed a page only links to in its body, and goes on to the usual paths when that link is not a feed', async () => {
+  routes['/'] = (_, response) => response.writeHead(200, { 'content-type': 'text/html' })
+    .end('<html><body><footer><a href="/elsewhere/rss">RSS</a></footer></body></html>');
+  routes['/elsewhere/rss'] = (_, response) => response.writeHead(200, { 'content-type': 'application/rss+xml' }).end(rss([1]));
+  const linked = await addFeedSubscription(deps(), { url: `${base}/` });
+  expect(linked.subscription.feedUrl).toBe(`${base}/elsewhere/rss`);
+
+  routes['/second'] = (_, response) => response.writeHead(200, { 'content-type': 'text/html' })
+    .end('<html><body><a href="/not-a-feed/rss">RSS</a></body></html>');
+  routes['/not-a-feed/rss'] = (_, response) => response.writeHead(200, { 'content-type': 'text/html' }).end('<html></html>');
+  routes['/feed'] = (_, response) => response.writeHead(200, { 'content-type': 'application/rss+xml' }).end(rss([1, 2]));
+  const fallback = await addFeedSubscription(deps(), { url: `${base}/second` });
+  expect(fallback.subscription.feedUrl).toBe(`${base}/feed`);
+});
+
+it('does not send a link to another site the private-network permission', async () => {
+  const other = base.replace('127.0.0.1', 'localhost');
+  routes['/'] = (_, response) => response.writeHead(200, { 'content-type': 'text/html' })
+    .end(`<html><body><a href="${other}/outside/rss">RSS</a></body></html>`);
+  routes['/outside/rss'] = (_, response) => response.writeHead(200, { 'content-type': 'application/rss+xml' }).end(rss([1]));
+  await expect(addFeedSubscription(deps(), { url: `${base}/` })).rejects.toThrow(/No feed was found/);
+  expect(requests.map((request) => request.url)).not.toContain('/outside/rss');
+});
+
 it('subscribes from a website page, stores the newest 20 posts and reads them back', async () => {
   routes['/'] = (_, response) => response.writeHead(200, { 'content-type': 'text/html' })
     .end('<html><head><link rel="alternate" type="application/rss+xml" href="/feed.xml"></head></html>');

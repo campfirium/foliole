@@ -87,7 +87,7 @@ async function loadSubscribableFeed(deps: FeedFetcherDeps, url: string, siteUrl:
     loaded = moved;
   }
   if (loaded.parsed.kind === 'page') {
-    loaded = await sniffFeed(deps, (loaded.response as FeedOkResponse).finalUrl, loaded.parsed.candidates, allowPrivateNetwork);
+    loaded = await sniffFeed(deps, (loaded.response as FeedOkResponse).finalUrl, loaded.parsed.candidates, allowPrivateNetwork, loaded.parsed.anchors);
   }
   const { parsed } = loaded;
   if (parsed.kind === 'page') throw new FeedSubscriptionError('No feed was found at this address.');
@@ -184,7 +184,7 @@ async function fetchSubscription(deps: FeedFetcherDeps, subscription: FeedSubscr
   if (parsed.kind !== 'page') return { kind: 'fetched' as const, feed: parsed, movedTo: response.movedTo ?? null, response };
   // A website address kept from an import that failed: look for its feed once the site answers.
   if (neverFetched) {
-    const found = await sniffFeed(deps, response.finalUrl, parsed.candidates, allowPrivateNetwork);
+    const found = await sniffFeed(deps, response.finalUrl, parsed.candidates, allowPrivateNetwork, parsed.anchors);
     if (found.parsed.kind !== 'page') {
       return { kind: 'fetched' as const, feed: found.parsed, movedTo: found.feedUrl, response: found.response as FeedOkResponse };
     }
