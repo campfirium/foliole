@@ -7,6 +7,7 @@ import {
 import { runWindowsReadwiseApiConnectionAcceptance } from './windows-readwise-api-connection-action.mjs';
 import { runWindowsReadwiseApiExternalAcceptance } from './windows-readwise-api-external-action.mjs';
 import { runWindowsReadwiseApiImportAcceptance } from './windows-readwise-api-import-action.mjs';
+import { runWindowsWebLinkImportAcceptance } from './windows-web-link-import-action.mjs';
 import { runWindowsReadwiseApiSchedulerAcceptance } from './windows-readwise-api-scheduler-action.mjs';
 
 export function runWindowsDevDesktopAction(options) {
@@ -29,6 +30,9 @@ export function runWindowsDevDesktopAction(options) {
   }
   if (options.action === 'readwise-api-scheduler') {
     return runWindowsReadwiseApiSchedulerAcceptance(options.action, options.execute, options.paths);
+  }
+  if (options.action === 'web-link-import') {
+    return runWindowsWebLinkImportAcceptance(options.action, options.execute, options.paths);
   }
   return runWindowsDesktopDnsSdRouteControl(options);
 }

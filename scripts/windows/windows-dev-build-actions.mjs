@@ -5,7 +5,7 @@ export const WINDOWS_DEV_BUILD_ACTIONS = [
   'default-sync-journey',
   'desktop-dnssd-host-facts', 'sync-sqlite-diagnostic',
   'frozen-revision-preflight', 'live', 'readwise-api-connection', 'readwise-api-external', 'readwise-api-import',
-  'readwise-api-scheduler', 'secondary',
+  'readwise-api-scheduler', 'secondary', 'web-link-import',
   'sync-group-join-prepare',
   ...WINDOWS_SYNC_GROUP_ACTIONS, 'verify'
 ];
