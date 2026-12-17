@@ -29,6 +29,22 @@ export interface RemoteWebPageResponse {
 
 export interface RemoteWebPagePlugin {
   readRemoteWebPage(args: { url: string }): Promise<RemoteWebPageResponse>;
+  downloadRemoteFile(args: { url: string }): Promise<RemoteFileDownload>;
+  removeDownloadedFile(args: { path: string }): Promise<void>;
 }
 
 export const REMOTE_WEB_PAGE_MAX_BYTES = 5 * 1024 * 1024;
+
+/** One public file the phone host streamed to a local file; redirects come back as a status and location. */
+export interface RemoteFileDownload {
+  status: number;
+  location?: string;
+  contentType?: string;
+  /** The local file, read through its WebView address and removed with removeDownloadedFile. */
+  path?: string;
+  byteLength?: number;
+  /** The body passed REMOTE_FILE_DOWNLOAD_MAX_BYTES, so nothing was kept. */
+  tooLarge?: boolean;
+}
+
+export const REMOTE_FILE_DOWNLOAD_MAX_BYTES = 50 * 1024 * 1024;

@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { arxivAbsUrl, arxivHtmlUrl, arxivPdfUrl, parseArxivLink, type ArxivPaper } from '../../lib/core/import/arxivLink.js';
+import { arxivAbsUrl, arxivHtmlUrl, arxivPdfUrl, parseArxivLink, readArxivCitationTitle, type ArxivPaper } from '../../lib/core/import/arxivLink.js';
 import { buildPdfReaderPlaceholder } from '../../lib/core/import/pdfReaderPlaceholder.js';
 import { resolvePresentationMathConverter } from '../../lib/core/import/presentationMathConverter.js';
 import { toTextFileImportPayload } from '../../lib/core/import/textFilePayload.js';
@@ -65,20 +65,11 @@ function fallback(reason: NativeWebLinkFallback['reason'], status?: number): Web
   return { fallback: status === undefined ? { reason } : { reason, status }, kind: 'fallback' };
 }
 
-function decodeEntities(value: string) {
-  return value
-    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([\da-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))
-    .replace(/&(quot|apos|lt|gt|amp);/g, (_, name: string) => ({ amp: '&', apos: "'", gt: '>', lt: '<', quot: '"' })[name]!);
-}
-
 /** The paper's title from its abstract page, which every arXiv paper has. */
 async function readArxivTitle(fetch: FeedFetch, paper: ArxivPaper) {
   const response = await fetchPage(fetch, arxivAbsUrl(paper));
   if (response.kind !== 'ok') return null;
-  const head = new TextDecoder().decode(response.bytes.subarray(0, 64 * 1024));
-  const match = /<meta\s+name=["']citation_title["']\s+content=["']([^"']+)["']/i.exec(head);
-  return match ? decodeEntities(match[1]!).replace(/\s+/g, ' ').trim() || null : null;
+  return readArxivCitationTitle(new TextDecoder().decode(response.bytes.subarray(0, 64 * 1024)));
 }
 
 function importOptions(args: NativeTextImportArgs | undefined, url: string) {

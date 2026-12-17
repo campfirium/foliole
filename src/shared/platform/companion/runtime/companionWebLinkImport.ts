@@ -1,7 +1,9 @@
+import { Capacitor } from '@capacitor/core';
+
 import { completeFolderAttachmentCopy } from '../../../../../lib/core/database/companionFolderAttachmentWork';
 import { recordFramedSyncResourceAvailability } from '../../../../../lib/core/database/framedSyncResourceAvailability';
 import type { NodeResourceReference } from '../../../../../lib/core/database/nodeResourceReferences';
-import { arxivHtmlUrl, parseArxivLink } from '../../../../../lib/core/import/arxivLink';
+import { arxivAbsUrl, arxivHtmlUrl, arxivPdfUrl, parseArxivLink, readArxivCitationTitle, type ArxivPaper } from '../../../../../lib/core/import/arxivLink';
 import { createPreparedDesktopTextImport } from '../../../../../lib/core/import/fingerprint';
 import { rewriteImportedImageReferences } from '../../../../../lib/core/import/importImageReferences';
 import { resolvePresentationMathConverter } from '../../../../../lib/core/import/presentationMathConverter';
@@ -9,12 +11,13 @@ import { toTextFileImportPayload } from '../../../../../lib/core/import/textFile
 import { canonicalWebLinkSource, findWebLinkLibraryTopic } from '../../../../../lib/core/import/webLinkLibraryMatch';
 import { decodeWebPageBytes, extractWebPageArticle } from '../../../../../lib/core/import/webPageArticle';
 import type { NativeWebLinkFallback } from '../../../../../lib/platform/nativeImportContract';
-import { REMOTE_IMAGE_MAX_REDIRECTS } from '../../../../../lib/platform/remoteImageResourceContract';
+import { REMOTE_IMAGE_MAX_REDIRECTS, type RemoteFileDownload } from '../../../../../lib/platform/remoteImageResourceContract';
 import { isAllowedRemoteImageHostname } from '../../../../../lib/platform/remoteImageUrlGuard';
 import { INBOX_NODE_ID } from '../../../../features/nodes/model/specialNodes';
 import { invalidateAttachmentResourceResolution } from '../../attachmentResources';
 import { requireAvailableCompanionRuntime } from '../../companionRuntimeCapabilities';
 import { FolioleCompanionSync } from '../../companionWorkspaceRuntimeRepository';
+import type { SelectedImportFile } from '../../runtime/selectedFileImportContracts';
 
 import { runCompanionHistoryMutation } from './companionFlowHistory';
 import { importCompanionImageResource } from './companionImageImporter';
@@ -25,14 +28,18 @@ import { readIosCompanionDatabase } from './iosCompanionActiveDatabase';
 /** A shared or pasted link either became a Topic, or says why it stays a plain link. */
 export type CompanionWebLinkOutcome =
   | { kind: 'imported'; nodeId: string; notice?: 'existing' | 'restored' }
-  | { kind: 'fallback'; reason: Exclude<NativeWebLinkFallback['reason'], 'existing' | 'restored' | 'paper_pdf' | 'too_large'> };
+  | { kind: 'fallback'; reason: Exclude<NativeWebLinkFallback['reason'], 'existing' | 'restored' | 'paper_pdf' | 'too_large'> }
+  /** An arXiv paper with no web version yet, which comes in as its PDF through the file import. */
+  | { kind: 'paper'; paper: ArxivPaper; url: string };
 
 /** What a link became, for the notice; a plain new Topic says nothing. */
-export type CompanionWebLinkNotice = NonNullable<Extract<CompanionWebLinkOutcome, { kind: 'imported' }>['notice']>
-  | Extract<CompanionWebLinkOutcome, { kind: 'fallback' }>['reason'];
+export type CompanionWebLinkNotice = NativeWebLinkFallback['reason'];
 
 export interface CompanionWebLinkDeps {
   readPage?: typeof FolioleCompanionSync.readRemoteWebPage;
+  download?: typeof FolioleCompanionSync.downloadRemoteFile;
+  remove?: typeof FolioleCompanionSync.removeDownloadedFile;
+  readFile?: (path: string) => Promise<Blob>;
   findExisting?: (url: string) => Promise<{ deleted: boolean; nodeId: string } | null>;
   restore?: (nodeId: string) => Promise<unknown>;
   importImage?: (url: string) => Promise<{ originalName: string; storageKey: string }>;
@@ -157,13 +164,14 @@ export async function importCompanionWebLink(url: string, parentNodeId = INBOX_N
   if (response.kind === 'unreachable') return { kind: 'fallback', reason: 'unreachable' };
   if (response.kind === 'too-large') return { kind: 'fallback', reason: 'no_article' };
   if (response.kind === 'http-error') {
-    return { kind: 'fallback', reason: response.status === 401 || response.status === 403 ? 'blocked' : arxiv ? 'no_article' : 'unreachable' };
+    if (arxiv && response.status === 404) return { kind: 'paper', paper: arxiv, url };
+    return { kind: 'fallback', reason: response.status === 401 || response.status === 403 ? 'blocked' : 'unreachable' };
   }
   if (!isHtmlContentType(response.contentType)) return { kind: 'fallback', reason: 'not_web_page' };
   const document = parsePage(response.bytes, response.contentType, response.finalUrl);
   const article = extractWebPageArticle(document, response.finalUrl, { paperOnly: Boolean(arxiv) });
   if (article.kind === 'blocked') return { kind: 'fallback', reason: 'blocked' };
-  if (article.kind === 'no-article') return { kind: 'fallback', reason: 'no_article' };
+  if (article.kind === 'no-article') return arxiv ? { kind: 'paper', paper: arxiv, url } : { kind: 'fallback', reason: 'no_article' };
 
   const html = article.titleInHtml ? article.html : `<h1>${escapeHtml(article.title)}</h1>\n${article.html}`;
   const payload = toTextFileImportPayload(html, 'html', await resolvePresentationMathConverter(html));
@@ -178,4 +186,60 @@ export async function importCompanionWebLink(url: string, parentNodeId = INBOX_N
   const nodeId = await (deps.persist ?? persistWebPage)(prepared,
     { imageSources: images.imageSources, parentNodeId, resources: images.resources });
   return { kind: 'imported', nodeId };
+}
+
+export type CompanionPaperDownload =
+  | { kind: 'file'; file: SelectedImportFile; dispose(): Promise<void> }
+  | { kind: 'fallback'; reason: 'not_web_page' | 'too_large' | 'unreachable' };
+
+function readDownloadedFile(path: string) {
+  return fetch(Capacitor.convertFileSrc(path)).then((response) => {
+    if (!response.ok) throw new Error('downloaded_file_unreadable');
+    return response.blob();
+  });
+}
+
+/**
+ * Downloads an arXiv paper's PDF, up to 50 MB, to a local file the host keeps until dispose, and offers it to the file
+ * import named after the paper's title. The bytes reach the page through the file's local address, never the bridge.
+ */
+export async function downloadCompanionArxivPdf(paper: ArxivPaper, url: string,
+  deps: Pick<CompanionWebLinkDeps, 'download' | 'readFile' | 'readPage' | 'remove'> = {}): Promise<CompanionPaperDownload> {
+  const abstract = await readPage(deps.readPage ?? ((args) => FolioleCompanionSync.readRemoteWebPage(args)), arxivAbsUrl(paper));
+  const title = abstract.kind === 'ok' ? readArxivCitationTitle(new TextDecoder().decode(abstract.bytes.subarray(0, 64 * 1024))) : null;
+  const download = deps.download ?? ((args) => FolioleCompanionSync.downloadRemoteFile(args));
+  const remove = deps.remove ?? ((args) => FolioleCompanionSync.removeDownloadedFile(args));
+  let response: RemoteFileDownload | null = null;
+  try {
+    let target = publicUrl(arxivPdfUrl(paper));
+    for (let redirect = 0; target && redirect <= REMOTE_IMAGE_MAX_REDIRECTS; redirect += 1) {
+      const answer = await download({ url: target });
+      if ([301, 302, 303, 307, 308].includes(answer.status) && answer.location) {
+        target = publicUrl(new URL(answer.location, target).toString());
+        continue;
+      }
+      response = answer;
+      break;
+    }
+  } catch { /* offline, refused or timed out */ }
+  if (response?.tooLarge) return { kind: 'fallback', reason: 'too_large' };
+  const path = response && response.status >= 200 && response.status < 300 ? response.path : undefined;
+  if (!path) return { kind: 'fallback', reason: 'unreachable' };
+  const dispose = () => remove({ path }).catch(() => undefined);
+  try {
+    const blob = await (deps.readFile ?? readDownloadedFile)(path);
+    const head = new TextDecoder('latin1').decode(new Uint8Array(await blob.slice(0, 1024).arrayBuffer()));
+    if (!head.includes('%PDF-')) {
+      await dispose();
+      return { kind: 'fallback', reason: 'not_web_page' };
+    }
+    const file: SelectedImportFile = {
+      name: `${title ?? paper.id}.pdf`, size: blob.size, arrayBuffer: () => blob.arrayBuffer(),
+      slice: (start, end) => blob.slice(start, end), sourceLocator: canonicalWebLinkSource(url)
+    };
+    return { kind: 'file', file, dispose };
+  } catch {
+    await dispose();
+    return { kind: 'fallback', reason: 'unreachable' };
+  }
 }

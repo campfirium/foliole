@@ -33,6 +33,62 @@ final class FolioleRemoteImageFiles {
         return result != null ? result : new JSObject().put("status", 200).put("tooLarge", true);
     }
 
+    private static final long DOWNLOAD_MAX_BYTES = 50L * 1024 * 1024;
+
+    private static File downloadDirectory(Context context) {
+        File directory = new File(context.getCacheDir(), "foliole-downloads");
+        if (!directory.isDirectory() && !directory.mkdirs()) throw new IllegalStateException("Download directory unavailable");
+        return directory;
+    }
+
+    /**
+     * One public file, up to 50 MB, streamed to a file the app reads by its local address, so its bytes never cross
+     * the bridge whole. Redirects come back as a status and location; a larger file answers tooLarge.
+     */
+    static JSObject download(Context context, PluginCall call) throws Exception {
+        URL url = new URL(required(call, "url"));
+        if (!(url.getProtocol().equals("https") || url.getProtocol().equals("http")) || url.getUserInfo() != null) {
+            throw new IllegalArgumentException("Invalid URL");
+        }
+        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+        connection.setInstanceFollowRedirects(false);
+        connection.setConnectTimeout(15000);
+        connection.setReadTimeout(30000);
+        try {
+            int status = connection.getResponseCode();
+            JSObject result = new JSObject().put("status", status);
+            String location = connection.getHeaderField("Location");
+            if (location != null) result.put("location", location);
+            String type = connection.getContentType();
+            if (type != null) result.put("contentType", type);
+            if (status < 200 || status >= 300) return result;
+            if (connection.getContentLengthLong() > DOWNLOAD_MAX_BYTES) return result.put("tooLarge", true);
+            File target = new File(downloadDirectory(context), java.util.UUID.randomUUID() + ".download");
+            boolean kept = false;
+            long total = 0;
+            try (InputStream stream = connection.getInputStream(); FileOutputStream output = new FileOutputStream(target)) {
+                byte[] buffer = new byte[65536];
+                int count;
+                while ((count = stream.read(buffer)) != -1) {
+                    total += count;
+                    if (total > DOWNLOAD_MAX_BYTES) return result.put("tooLarge", true);
+                    output.write(buffer, 0, count);
+                }
+                kept = true;
+            } finally { if (!kept) target.delete(); }
+            return result.put("path", target.getAbsolutePath()).put("byteLength", total);
+        } finally { connection.disconnect(); }
+    }
+
+    /** Removes a file download wrote; nothing outside its directory. */
+    static JSObject removeDownload(Context context, PluginCall call) throws Exception {
+        File directory = downloadDirectory(context).getCanonicalFile();
+        File target = new File(required(call, "path")).getCanonicalFile();
+        if (!directory.equals(target.getParentFile())) throw new IllegalArgumentException("Not a download");
+        if (target.exists() && !target.delete()) throw new IllegalStateException("Download not removed");
+        return new JSObject();
+    }
+
     private static JSObject fetch(String value, int limit, int connectTimeout, int readTimeout, boolean contentType)
         throws Exception {
         URL url = new URL(value);

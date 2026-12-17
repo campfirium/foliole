@@ -11,6 +11,7 @@ import {
 import { isAvailableNativeCompanionRuntime } from '../shared/platform/companionWorkspaceRuntimeRepository';
 
 import { persistCompanionCapturedText } from './companionCaptureTextActions';
+import { importCompanionPaperPdf } from './companionWebLinkPaper';
 
 interface ShareInboxWorkspace {
   bootstrapState: { device_id: string };
@@ -27,7 +28,7 @@ function stableShareVersionId(deliveryId: string) {
 }
 
 export async function consumeCompanionShareInbox(workspace: ShareInboxWorkspace,
-  importWebLink: typeof importCompanionWebLink = importCompanionWebLink) {
+  importWebLink: typeof importCompanionWebLink = importCompanionWebLink, importPaper: typeof importCompanionPaperPdf = importCompanionPaperPdf) {
   // Android product decision (2026-10-04): save valid shares without secondary confirmation.
   // The public entry cannot prove a Sharesheet selection; unsolicited content from another
   // installed app is an accepted quick-capture tradeoff. Do not add confirmation solely
@@ -66,7 +67,17 @@ export async function consumeCompanionShareInbox(workspace: ShareInboxWorkspace,
       await acknowledgeCompanionShare(item.delivery_id);
       continue;
     }
-    if (web) webLinkNotice = web.reason;
+    if (web?.kind === 'paper') {
+      const paper = await importPaper(web, workspace);
+      // A failed save leaves the delivery queued for the next attempt; a PDF that cannot be fetched keeps the link.
+      if ('error' in paper) throw new Error(`Shared paper not imported: ${paper.error}`);
+      if ('nodeId' in paper) {
+        webLinkNotice = 'paper_pdf';
+        await acknowledgeCompanionShare(item.delivery_id);
+        continue;
+      }
+      if ('fallback' in paper) webLinkNotice = paper.fallback;
+    } else if (web) webLinkNotice = web.reason;
     const result = await persistCompanionCapturedText({
       deviceId: workspace.bootstrapState.device_id,
       nodeId: stableShareNodeId(item.delivery_id),

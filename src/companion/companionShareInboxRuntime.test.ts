@@ -4,6 +4,7 @@ const runtime = vi.hoisted(() => ({
   acknowledge: vi.fn(),
   load: vi.fn(),
   native: vi.fn(),
+  paper: vi.fn(),
   persist: vi.fn(),
   web: vi.fn()
 }));
@@ -16,6 +17,7 @@ vi.mock('../shared/platform/companion/shareInbox', () => ({
 vi.mock('./companionCaptureTextActions', () => ({ persistCompanionCapturedText: runtime.persist }));
 vi.mock('../shared/platform/companionWorkspaceRuntimeRepository', () => ({ isAvailableNativeCompanionRuntime: runtime.native }));
 vi.mock('../shared/platform/companion/runtime/companionWebLinkImport', () => ({ importCompanionWebLink: runtime.web }));
+vi.mock('./companionWebLinkPaper', () => ({ importCompanionPaperPdf: runtime.paper }));
 
 import { consumeCompanionShareInbox } from './companionShareInboxRuntime';
 
@@ -134,4 +136,25 @@ it('saves a share with other words or several addresses as text', async () => {
   await consumeCompanionShareInbox(workspace());
   expect(runtime.web).not.toHaveBeenCalled();
   expect(runtime.persist).toHaveBeenCalledTimes(2);
+});
+
+it('imports the PDF of a shared paper with no web version, and keeps the share queued when saving it fails', async () => {
+  runtime.native.mockReturnValue(true);
+  const paper = { kind: 'paper', paper: { id: '2405.00007', version: null }, url: 'https://arxiv.org/abs/2405.00007' };
+  runtime.web.mockResolvedValue(paper);
+  runtime.load.mockResolvedValue([linkShare('9', [{ kind: 'url', value: 'https://arxiv.org/abs/2405.00007' }])]);
+  runtime.paper.mockResolvedValueOnce({ nodeId: 'node-pdf', webLinkNotice: 'paper_pdf' });
+  await expect(consumeCompanionShareInbox(workspace())).resolves.toEqual({ webLinkNotice: 'paper_pdf' });
+  expect(runtime.persist).not.toHaveBeenCalled();
+  expect(runtime.acknowledge).toHaveBeenCalledWith('00000000-0000-4000-8000-000000000009');
+
+  runtime.acknowledge.mockClear();
+  runtime.paper.mockResolvedValueOnce({ error: 'save-failed' });
+  await expect(consumeCompanionShareInbox(workspace())).rejects.toThrow('save-failed');
+  expect(runtime.acknowledge).not.toHaveBeenCalled();
+
+  runtime.paper.mockResolvedValueOnce({ fallback: 'too_large' });
+  runtime.persist.mockResolvedValue({ nodeId: 'node-share', snapshot: {} });
+  await expect(consumeCompanionShareInbox(workspace())).resolves.toEqual({ webLinkNotice: 'too_large' });
+  expect(runtime.persist).toHaveBeenCalledWith(expect.objectContaining({ text: 'https://arxiv.org/abs/2405.00007' }));
 });

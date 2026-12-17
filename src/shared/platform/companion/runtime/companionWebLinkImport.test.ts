@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import type { RemoteWebPageResponse } from '../../../../../lib/platform/remoteImageResourceContract';
 
-import { importCompanionWebLink, type CompanionWebLinkDeps } from './companionWebLinkImport';
+import { downloadCompanionArxivPdf, importCompanionWebLink, type CompanionWebLinkDeps } from './companionWebLinkImport';
 
 const PARAGRAPH = 'Readers keep what they understand, and they understand what they connect to earlier notes. ';
 
@@ -102,4 +102,46 @@ it('opens the Topic already holding the page, bringing it back from Trash first,
     .resolves.toEqual({ kind: 'imported', nodeId: 'node-trashed', notice: 'restored' });
   expect(restore).toHaveBeenCalledWith('node-trashed');
   expect(readPage).not.toHaveBeenCalled();
+});
+
+it('hands an arXiv paper with no web version to the PDF import', async () => {
+  for (const response of [{ status: 404 }, encode('<html><body><p>No HTML for this paper yet.</p></body></html>')]) {
+    await expect(importCompanionWebLink('https://arxiv.org/abs/2405.00007', undefined, deps(async () => response)))
+      .resolves.toEqual({ kind: 'paper', paper: { id: '2405.00007', version: null }, url: 'https://arxiv.org/abs/2405.00007' });
+  }
+  expect(persist).not.toHaveBeenCalled();
+});
+
+const abstractPage = encode('<html><head><meta name="citation_title" content="Steam &amp; Power Cycles"></head></html>');
+
+it('downloads the paper PDF to a local file named after the paper, without passing its bytes over the bridge', async () => {
+  const download = vi.fn(async ({ url }: { url: string }) => url === 'https://arxiv.org/pdf/2405.00007'
+    ? { status: 301, location: '/pdf/2405.00007v1' } : { status: 200, path: '/cache/foliole-downloads/a.download', byteLength: 9 });
+  const remove = vi.fn(async () => undefined);
+  const readFile = vi.fn(async () => new Blob(['%PDF-1.7\n']));
+  const result = await downloadCompanionArxivPdf({ id: '2405.00007', version: null }, 'https://arxiv.org/pdf/2405.00007.pdf',
+    { download, readFile, readPage: async () => abstractPage, remove });
+
+  expect(download.mock.calls.map(([args]) => args.url)).toEqual(['https://arxiv.org/pdf/2405.00007', 'https://arxiv.org/pdf/2405.00007v1']);
+  expect(readFile).toHaveBeenCalledWith('/cache/foliole-downloads/a.download');
+  if (result.kind !== 'file') throw new Error('expected a file');
+  expect(result.file.name).toBe('Steam & Power Cycles.pdf');
+  expect(result.file.sourceLocator).toBe('https://arxiv.org/abs/2405.00007');
+  expect(new TextDecoder().decode(await result.file.arrayBuffer())).toBe('%PDF-1.7\n');
+  expect(remove).not.toHaveBeenCalled();
+  await result.dispose();
+  expect(remove).toHaveBeenCalledWith({ path: '/cache/foliole-downloads/a.download' });
+});
+
+it('says why a paper PDF stays a link, and removes anything it downloaded', async () => {
+  const remove = vi.fn(async () => undefined);
+  const paper = { id: '2405.00007', version: null };
+  const run = (download: NonNullable<CompanionWebLinkDeps['download']>, body = '%PDF-1.7') => downloadCompanionArxivPdf(paper,
+    'https://arxiv.org/abs/2405.00007', { download, readFile: async () => new Blob([body]), readPage: async () => abstractPage, remove });
+  await expect(run(async () => ({ status: 200, tooLarge: true }))).resolves.toEqual({ kind: 'fallback', reason: 'too_large' });
+  await expect(run(async () => ({ status: 503 }))).resolves.toEqual({ kind: 'fallback', reason: 'unreachable' });
+  await expect(run(async () => { throw new Error('offline'); })).resolves.toEqual({ kind: 'fallback', reason: 'unreachable' });
+  await expect(run(async () => ({ status: 200, path: '/cache/foliole-downloads/b.download' }), '<html>captcha</html>'))
+    .resolves.toEqual({ kind: 'fallback', reason: 'not_web_page' });
+  expect(remove).toHaveBeenCalledWith({ path: '/cache/foliole-downloads/b.download' });
 });

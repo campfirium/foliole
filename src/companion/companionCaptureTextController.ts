@@ -8,6 +8,7 @@ import {
   getCompanionCaptureTextErrorCode,
   persistCompanionCapturedText
 } from './companionCaptureTextActions';
+import { importCompanionPaperPdf } from './companionWebLinkPaper';
 import type { CompanionEpubReadingModeChoice } from './useCompanionEpubReadingMode';
 import type { useCompanionWorkspaceSync } from './useCompanionWorkspaceSync';
 
@@ -39,7 +40,7 @@ export interface CompanionCaptureSaveOptions {
 }
 
 export function createCompanionCaptureTextSaveHandler(workspaceSync: CompanionWorkspaceSyncApi, parentNodeId?: string,
-  importWebLink: typeof importCompanionWebLink = importCompanionWebLink) {
+  importWebLink: typeof importCompanionWebLink = importCompanionWebLink, importPaper: typeof importCompanionPaperPdf = importCompanionPaperPdf) {
   return async (text: string, options?: CompanionCaptureSaveOptions): Promise<CompanionCaptureTextSaveResult> => {
     let webLinkNotice: CompanionWebLinkNotice | undefined;
     try {
@@ -52,7 +53,11 @@ export function createCompanionCaptureTextSaveHandler(workspaceSync: CompanionWo
         return { nodeId: web.nodeId, ...notice };
       }
       // A page that cannot be brought in is kept as its link, with the reason.
-      if (web) webLinkNotice = web.reason;
+      if (web?.kind === 'paper') {
+        const paper = await importPaper(web, workspaceSync, parentNodeId);
+        if (!('fallback' in paper)) return paper;
+        webLinkNotice = paper.fallback;
+      } else if (web) webLinkNotice = web.reason;
       const result = await persistCompanionCapturedText({
         deviceId: workspaceSync.bootstrapState.device_id,
         snapshot: workspaceSync.state.workspace_snapshot,

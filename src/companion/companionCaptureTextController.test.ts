@@ -7,6 +7,7 @@ vi.mock('./companionCaptureTextActions', () => ({
 }));
 vi.mock('../shared/platform/companionWorkspaceRuntimeRepository', () => ({ isAvailableNativeCompanionRuntime: runtime.native }));
 vi.mock('../shared/platform/companion/runtime/companionWebLinkImport', () => ({ importCompanionWebLink: vi.fn() }));
+vi.mock('./companionWebLinkPaper', () => ({ importCompanionPaperPdf: vi.fn() }));
 
 import { createCompanionCaptureTextSaveHandler } from './companionCaptureTextController';
 
@@ -45,4 +46,15 @@ it('saves a typed address, or pasted text with other words, as text', async () =
   await save('Read https://blog.example/posts/1', { fromClipboard: true });
   expect(importWebLink).not.toHaveBeenCalled();
   expect(runtime.persist).toHaveBeenCalledTimes(2);
+});
+
+it('imports a pasted paper with no web version as its PDF, or keeps the link when the PDF cannot be fetched', async () => {
+  const paper = { kind: 'paper' as const, paper: { id: '2405.00007', version: null }, url: 'https://arxiv.org/abs/2405.00007' };
+  const importWebLink = vi.fn(async () => paper);
+  const importPaper = vi.fn().mockResolvedValueOnce({ nodeId: 'node-pdf', webLinkNotice: 'paper_pdf' })
+    .mockResolvedValueOnce({ fallback: 'too_large' });
+  const save = createCompanionCaptureTextSaveHandler(workspace(), undefined, importWebLink, importPaper);
+  await expect(save(paper.url, { fromClipboard: true })).resolves.toEqual({ nodeId: 'node-pdf', webLinkNotice: 'paper_pdf' });
+  await expect(save(paper.url, { fromClipboard: true })).resolves.toEqual({ nodeId: 'node-note', webLinkNotice: 'too_large' });
+  expect(runtime.persist).toHaveBeenCalledTimes(1);
 });

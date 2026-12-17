@@ -30,7 +30,7 @@ export async function prepareSelectedTextImport(file: SelectedImportFile, signal
   const bytes = new Uint8Array(await file.arrayBuffer());
   signal?.throwIfAborted();
   if (kind === 'epub') return (await import('./selectedEpubImport')).prepareSelectedEpubImport(bytes, file.name, signal, chooseEpubSplit);
-  if (kind === 'pdf') return prepareSelectedPdfImport(bytes, file.name);
+  if (kind === 'pdf') return prepareSelectedPdfImport(bytes, file.name, file.sourceLocator);
   const payload = await prepareTextFileImportPayload(bytes, kind);
   const source = createPreparedDesktopTextImport({
     ...payload, fileName: file.name, filePath: file.name,

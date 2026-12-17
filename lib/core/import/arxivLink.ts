@@ -40,3 +40,16 @@ export function arxivPdfUrl(paper: ArxivPaper) {
 export function arxivAbsUrl(paper: ArxivPaper) {
   return `https://arxiv.org/abs/${paperPath(paper)}`;
 }
+
+function decodeEntities(value: string) {
+  return value
+    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([\da-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&(quot|apos|lt|gt|amp);/g, (_, name: string) => ({ amp: '&', apos: "'", gt: '>', lt: '<', quot: '"' })[name]!);
+}
+
+/** The paper's title from its abstract page's citation metadata, which every arXiv paper has. */
+export function readArxivCitationTitle(html: string) {
+  const match = /<meta\s+name=["']citation_title["']\s+content=["']([^"']+)["']/i.exec(html);
+  return match ? decodeEntities(match[1]!).replace(/\s+/g, ' ').trim() || null : null;
+}

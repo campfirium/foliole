@@ -217,6 +217,14 @@ public class FolioleCompanionSyncPlugin extends Plugin {
         async(call, "Failed to read page.", () -> FolioleRemoteImageFiles.readPage(call));
     }
 
+    @PluginMethod public void downloadRemoteFile(PluginCall call) {
+        async(call, "Failed to download file.", () -> FolioleRemoteImageFiles.download(getContext(), call));
+    }
+
+    @PluginMethod public void removeDownloadedFile(PluginCall call) {
+        async(call, "Failed to remove file.", () -> FolioleRemoteImageFiles.removeDownload(getContext(), call));
+    }
+
     @PluginMethod public void writeImageAttachment(PluginCall call) {
         async(call, "Failed to store image.", () -> FolioleRemoteImageFiles.write(getContext(), call));
     }

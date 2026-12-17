@@ -22,6 +22,8 @@ public class FolioleCompanionSyncPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "loadSyncParticipationState", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readRemoteImageResponse", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readRemoteWebPage", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "downloadRemoteFile", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "removeDownloadedFile", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "writeImageAttachment", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "resolveAttachmentResource", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "startSyncGroupProvider", returnType: CAPPluginReturnPromise),

@@ -17,14 +17,13 @@ import { assertCaptureParentAvailable, getCompanionCaptureTextErrorCode } from '
 import type { CompanionCaptureTextSaveError, CompanionCaptureTextSaveResult } from './companionCaptureTextController';
 import { importSelectedZipFile } from './companionZipImportActions';
 import type { CompanionEpubReadingModeChoice } from './useCompanionEpubReadingMode';
-import type { useCompanionWorkspaceSync } from './useCompanionWorkspaceSync';
 
 export type ImportedFileOutcome = { nodeId: string; importWarning?: SelectedImportWarning; skippedImages?: SelectedSkippedImages[];
   epubReadingMode?: CompanionEpubReadingModeChoice; interrupted?: true }
   | { error: CompanionCaptureTextSaveError } | { cancelled: true };
 
 /** Imports the chosen files one after another and refreshes the workspace once for the whole batch. */
-export function createCompanionFileImportHandler(workspace: Pick<ReturnType<typeof useCompanionWorkspaceSync>, 'refreshAfterMutation'>,
+export function createCompanionFileImportHandler(workspace: { refreshAfterMutation(): Promise<unknown> },
   parentNodeId = INBOX_NODE_ID) {
   return async (selection: SelectedImportFile | readonly SelectedImportFile[], signal?: AbortSignal,
     chooseEpubSplit?: ChooseEpubSplit): Promise<CompanionCaptureTextSaveResult> => {
