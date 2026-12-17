@@ -17,6 +17,7 @@ vi.mock('../ipc/paths.js', () => ({
   })
 }));
 
+import { rebuildWorkspaceSearchIndexes } from '../../lib/core/database/workspaceSearchIndex.js';
 import { createPreparedDesktopTextImport } from '../../lib/core/import/fingerprint.js';
 import { joinNodeFrontmatterAndBody } from '../../lib/core/markdown/leadingFrontmatter.js';
 
@@ -76,4 +77,12 @@ it('anchors imported highlights against the body without the YAML offset', () =>
   const { childRows } = readPersistedImportState(imported.sourceFingerprint, imported.nodeId);
   const locator = parseAnchorLink(childRows[0]!.anchor_link).locator!;
   expect(row.content.slice(locator.from, locator.to)).toBe('Alpha sentence here.');
+});
+
+it('indexes the YAML field so its keywords stay searchable', () => {
+  const { imported } = importText('---\ntags: [zebraquartz]\n---\n\n# Note\n\nPlain body.');
+  rebuildWorkspaceSearchIndexes(openDatabaseConnection().driver);
+  const hit = openDatabaseConnection().sqlite
+    .prepare("SELECT node_id FROM search.node_search WHERE content LIKE '%zebraquartz%'").all();
+  expect(hit).toEqual([{ node_id: imported.nodeId }]);
 });

@@ -1,7 +1,8 @@
 import { buildNodeBodyContentSql } from './nodeBodyResolution.js';
 import { NODE_PDF_RESOURCES_SQL } from './nodePdfResourcesSql.js';
 
-const NODE_BODY_CONTENT_SQL = buildNodeBodyContentSql();
+// The leading YAML lives in its own field; search indexes it in front of the body so its words stay findable.
+const NODE_BODY_CONTENT_SQL = `COALESCE(n.frontmatter, '') || ${buildNodeBodyContentSql()}`;
 
 function nodePathsCte(affectedTable?: string) {
   const requiredNodes = affectedTable ? `required_nodes(id, parent_id, title, deleted_at) AS (
