@@ -139,11 +139,14 @@ function renderListItem(
   if (blocks.length === 0) return prefix.trimEnd();
   const continuation = ' '.repeat(prefix.length);
   const [firstBlock, ...restBlocks] = blocks;
-  return [
-    `${prefix}${firstBlock}`,
-    ...restBlocks.map((block) => indentLines(block, continuation))
-  ].join('\n');
+  // Paragraphs inside one item need a blank line or they merge into a single paragraph; a sublist follows directly.
+  return restBlocks.reduce(
+    (markdown, block) => `${markdown}${LIST_MARKER_START.test(block) ? '\n' : '\n\n'}${indentLines(block, continuation)}`,
+    `${prefix}${firstBlock}`
+  );
 }
+
+const LIST_MARKER_START = /^(?:[-*+]|\d+[.)])(?: |$)/;
 
 function renderInlineNodes(nodes: HtmlNode[], warnings: Set<HtmlConversionWarning>, footnoteDefinitions: HtmlFootnoteDefinitions) {
   return nodes.map((node) => renderInlineNode(node, warnings, footnoteDefinitions)).join('');
