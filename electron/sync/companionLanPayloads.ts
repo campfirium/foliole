@@ -5,22 +5,11 @@ import { resolveDesktopSyncGroupPlatform } from '../../lib/platform/syncGroupPla
 import { CURRENT_SYNC_PROTOCOL_DESCRIPTOR } from '../../lib/platform/syncProtocolContract.js';
 import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 import { loadDesktopSyncGroup } from '../database/syncGroupStore.js';
-import type { WorkspaceSnapshot, WorkspaceVersionMetadata } from '../database/workspaceSnapshot.js';
+import type { WorkspaceVersionMetadata } from '../database/workspaceSnapshot.js';
 
 import { isDesktopForeground } from './desktopForegroundPresence.js';
 import { loadSyncGroupRuntimeInstanceId } from './syncGroupRuntimeInstance.js';
 import { loadDesktopWorkgroupKey } from './workgroupKeyStore.js';
-
-export function buildWorkspaceSnapshotPayload(appVersion: string, peerId: string, snapshot: WorkspaceSnapshot | null) {
-  return {
-    app_version: appVersion,
-    desktop_name: 'Foliole Desktop',
-    exported_at: new Date().toISOString(),
-    peer_id: peerId,
-    workspace_version: new Date().toISOString(),
-    workspace_snapshot: snapshot
-  };
-}
 
 export function buildWorkspaceVersionPayload(appVersion: string, peerId: string, version: WorkspaceVersionMetadata) {
   return {

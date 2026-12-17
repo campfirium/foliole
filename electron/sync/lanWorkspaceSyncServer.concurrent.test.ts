@@ -47,7 +47,6 @@ vi.mock('./companionLanRequestHandler.js', () => ({
   SYNC_GROUP_MEMBER_STATE_PATH: '/member-state',
   SYNC_DIAGNOSTICS_PATH: '/diagnostics',
   SYNC_PACK_PATH: '/sync-pack',
-  WORKSPACE_SNAPSHOT_PATH: '/snapshot',
   WORKSPACE_VERSION_PATH: '/version'
 }));
 vi.mock('./companionMdnsAdvertisement.js', () => ({

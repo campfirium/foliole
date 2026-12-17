@@ -89,8 +89,7 @@ vi.mock('./workgroupHttpCrypto.js', () => ({
 
 import {
   createLanWorkspaceSyncRequestHandler,
-  WORKSPACE_VERSION_PATH,
-  WORKSPACE_SNAPSHOT_PATH
+  WORKSPACE_VERSION_PATH
 } from './companionLanRequestHandler.js';
 
 beforeEach(() => {
@@ -201,12 +200,14 @@ it('does not load the full workspace snapshot for unknown authenticated GET path
   expect(workspaceSnapshotMock.loadWorkspaceSnapshot).not.toHaveBeenCalled();
 });
 
-it('loads the workspace snapshot only for the snapshot endpoint', async () => {
+it('answers the retired whole-library snapshot endpoint with 410 without loading it', async () => {
   const response = createResponse();
-  await createHandler()(createRequest({ headers: {}, method: 'GET', url: WORKSPACE_SNAPSHOT_PATH }), response);
+  await createHandler()(createRequest({
+    headers: {}, method: 'GET', url: '/companion/workspace-snapshot'
+  }), response);
 
-  expect(response.writeHead).toHaveBeenCalledWith(200, expect.any(Object));
-  expect(workspaceSnapshotMock.loadWorkspaceSnapshot).toHaveBeenCalledTimes(1);
+  expect(response.writeHead).toHaveBeenCalledWith(410, expect.any(Object));
+  expect(workspaceSnapshotMock.loadWorkspaceSnapshot).not.toHaveBeenCalled();
 });
 
 it('loads lightweight version metadata for the version endpoint', async () => {

@@ -1,16 +1,12 @@
 import type http from 'node:http';
 
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
-import { loadWorkspaceSnapshot } from '../database/workspaceSnapshot.js';
 import { appendMainProcessDiagnosticLog } from '../diagnostics/mainProcessDiagnostics.js';
 
 import type { buildCompanionSyncDiagnostics } from './buildCompanionSyncDiagnostics.js';
 import { handleAuthenticatedPost } from './companionLanAuthenticatedPost.js';
 import { loadCompanionLanDiscovery } from './companionLanDiscovery.js';
 import { handleProductionCompanionFramedSyncPost } from './companionLanFramedSyncRoute.js';
-import {
-  buildWorkspaceSnapshotPayload,
-} from './companionLanPayloads.js';
 import { observeSlowRequest } from './companionLanRequestTiming.js';
 import { writeJson, writeOptions } from './companionLanResponses.js';
 import {
@@ -38,7 +34,6 @@ export const DISCOVERY_ENDPOINT_PATH = '/companion/discovery';
 export const ATTACHMENT_RESOURCE_PATH = '/companion/attachment-resource';
 export const SYNC_GROUP_JOIN_ACCEPTANCE_PATH = '/sync-group/join-acceptance';
 export const SYNC_GROUP_JOIN_REQUESTS_PATH = '/sync-group/join-requests';
-export const WORKSPACE_SNAPSHOT_PATH = '/companion/workspace-snapshot';
 export { SYNC_DIAGNOSTICS_PATH, WORKSPACE_VERSION_PATH };
 export {
   SYNC_INDEX_PATH,
@@ -50,6 +45,7 @@ export {
 };
 
 const RETIRED_GET_PATHS = new Set([
+  '/companion/workspace-snapshot',
   '/companion/attachment-resource',
   '/companion/content-blob',
   '/companion/sync-identity-changed-page',
@@ -128,12 +124,7 @@ async function handleAuthenticatedGet(
     return;
   }
   if (handleWorkspaceMetadataGet(request, response, parsedRequestUrl, args)) return;
-  if (parsedRequestUrl.pathname !== WORKSPACE_SNAPSHOT_PATH) {
-    writeJson(request, response, 404, { error: 'not_found' });
-    return;
-  }
-  const snapshot = loadWorkspaceSnapshot({ includeBody: true });
-  writeJson(request, response, 200, buildWorkspaceSnapshotPayload(args.appVersion, args.deviceId, snapshot));
+  writeJson(request, response, 404, { error: 'not_found' });
 }
 
 export function createLanWorkspaceSyncRequestHandler(args: {
