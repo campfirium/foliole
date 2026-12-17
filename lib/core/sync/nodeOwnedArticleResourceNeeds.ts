@@ -30,6 +30,21 @@ const RESOURCE_BYTES = `COALESCE(length(CAST(${RESOURCE_CONTENT} AS BLOB)), 0)
 // Only these nodes can yield a key: an asset URL in the body, mounted files, or an unreadable body to report.
 const RESOURCE_CANDIDATE = `content IS NULL OR ${HAS_ASSET_URL} OR resource_references IS NOT '[]'`;
 
+interface AlternativeResources extends DbRow {
+  body_text: string;
+  resource_references: string;
+}
+
+// A conflict alternative is a body the user can still choose: its images count like the current body's,
+// whether or not a mount row was carried along with it.
+const ALTERNATIVE_HAS_ASSET_URL = `instr(CAST(body_text AS BLOB), CAST('asset://' AS BLOB)) > 0`;
+const ALTERNATIVE_COLUMNS = `resource_references, CASE WHEN ${ALTERNATIVE_HAS_ASSET_URL} THEN body_text ELSE '' END AS body_text`;
+
+function addAlternativeNeeds(needs: Map<string, ArticleAttachmentNeed>, choice: AlternativeResources) {
+  for (const reference of parseNodeResourceReferences(choice.resource_references)) addNeed(needs, reference.storage_key);
+  for (const key of collectArticleImageStorageKeys(choice.body_text)) addNeed(needs, key);
+}
+
 /** Every node that can hold a reference, with the bytes its resource read would transfer, in id order. */
 export function listArticleResourceCandidates(port: DbPort) {
   return port.query<ArticleResourceSize>(`SELECT id, ${RESOURCE_BYTES} AS bytes FROM nodes
@@ -39,12 +54,11 @@ export function listArticleResourceCandidates(port: DbPort) {
 /** Mounted files of every available text alternative of an existing node. */
 export async function loadLibraryAlternativeResourceNeeds(port: DbPort) {
   const needs = new Map<string, ArticleAttachmentNeed>();
-  const choices = await port.query<{ resource_references: string }>(`SELECT resource_references
-    FROM node_text_alternatives WHERE status = 'available' AND resource_references IS NOT '[]'
+  const choices = await port.query<AlternativeResources>(`SELECT ${ALTERNATIVE_COLUMNS}
+    FROM node_text_alternatives WHERE status = 'available'
+      AND (resource_references IS NOT '[]' OR ${ALTERNATIVE_HAS_ASSET_URL})
       AND node_id IN (SELECT id FROM nodes)`);
-  for (const choice of choices) for (const reference of parseNodeResourceReferences(choice.resource_references)) {
-    addNeed(needs, reference.storage_key);
-  }
+  for (const choice of choices) addAlternativeNeeds(needs, choice);
   return [...needs.values()];
 }
 
@@ -116,12 +130,10 @@ async function collectNeeds(port: DbPort, articles: AsyncIterable<ArticleResourc
     for (const key of collectArticleImageStorageKeys(article.content ?? '')) addNeed(needs, key);
   }
   for (let offset = 0; offset < alternativeNodeIds.length; offset += ARTICLE_QUERY_IDS) {
-    const choices = await port.query<{ resource_references: string }>(`SELECT resource_references
+    const choices = await port.query<AlternativeResources>(`SELECT ${ALTERNATIVE_COLUMNS}
       FROM node_text_alternatives WHERE node_id IN (SELECT value FROM json_each(?)) AND status = 'available'`,
     [JSON.stringify(alternativeNodeIds.slice(offset, offset + ARTICLE_QUERY_IDS))]);
-    for (const choice of choices) for (const reference of parseNodeResourceReferences(choice.resource_references)) {
-      addNeed(needs, reference.storage_key);
-    }
+    for (const choice of choices) addAlternativeNeeds(needs, choice);
   }
   return { needs: [...needs.values()], unreadableArticleIds };
 }

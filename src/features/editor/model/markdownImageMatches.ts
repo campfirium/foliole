@@ -1,3 +1,4 @@
+import { collectBracketedAltImages } from '../../../../lib/core/markdown/bracketedAltImages';
 import { parseAssetMarkdownUrl } from '../../../../lib/platform/assetMarkdownUrl';
 import { parseCanonicalAttachmentStorageKey } from '../../../../lib/platform/attachmentResource';
 
@@ -17,7 +18,6 @@ import { parseMarkdownProjectionText } from './markdownProjectionParse';
 export type { MarkdownImageMatch } from './markdownImageTypes';
 
 type MarkdownSyntaxNode = MarkdownSyntaxTree['topNode'];
-const BRACKETED_ALT_IMAGE_PREFIX = '![[';
 
 interface ParserImageMatch {
   altText: string;
@@ -75,43 +75,13 @@ function normalizeBracketedAltText(value: string) {
   return label.trim() || value.trim();
 }
 
-function findInlineClosingParen(text: string, from: number) {
-  let escaped = false;
-  for (let cursor = from; cursor < text.length; cursor += 1) {
-    const character = text[cursor] ?? '';
-    if (character === '\n') return -1;
-    if (!escaped && character === ')') return cursor;
-    escaped = !escaped && character === '\\';
-  }
-  return -1;
-}
-
-function createBracketedAltImageMatch(text: string, start: number): ParserImageMatch | null {
-  const altFrom = start + BRACKETED_ALT_IMAGE_PREFIX.length;
-  const altTo = text.indexOf(']]', altFrom);
-  if (altTo < 0 || text[altTo + 2] !== '(') return null;
-  const targetFrom = altTo + 3;
-  const targetTo = findInlineClosingParen(text, targetFrom);
-  if (targetTo < 0) return null;
-  return {
-    altText: normalizeBracketedAltText(text.slice(altFrom, altTo)),
-    fullMatch: text.slice(start, targetTo + 1),
-    rawTarget: normalizeImageUrl(text.slice(targetFrom, targetTo)),
-    start
-  };
-}
-
-function collectBracketedAltImageMatches(text: string) {
-  const matches: ParserImageMatch[] = [];
-  let cursor = 0;
-  while (cursor < text.length) {
-    const start = text.indexOf(BRACKETED_ALT_IMAGE_PREFIX, cursor);
-    if (start < 0) break;
-    const match = createBracketedAltImageMatch(text, start);
-    if (match) matches.push(match);
-    cursor = match ? match.start + match.fullMatch.length : start + 3;
-  }
-  return matches;
+function collectBracketedAltImageMatches(text: string): ParserImageMatch[] {
+  return collectBracketedAltImages(text).map((image) => ({
+    altText: normalizeBracketedAltText(image.alt),
+    fullMatch: text.slice(image.start, image.end),
+    rawTarget: normalizeImageUrl(text.slice(image.targetFrom, image.targetTo)),
+    start: image.start
+  }));
 }
 
 function resolveReferenceImageTarget(

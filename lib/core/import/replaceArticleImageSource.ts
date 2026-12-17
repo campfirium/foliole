@@ -1,6 +1,14 @@
 import { ASSET_MARKDOWN_SCHEME, buildAssetMarkdownUrl, parseAssetMarkdownUrl } from '../../platform/assetMarkdownUrl.js';
+import { collectBracketedAltImages } from '../markdown/bracketedAltImages.js';
 import { folioleMarkdownParser } from '../markdown/folioleMarkdownParser.js';
 import { collectMarkdownReferenceDefinitions, resolveMarkdownReference } from '../markdown/markdownReferences.js';
+
+/** Same target reading as the editor's `![[label]](target)` images: trimmed, angle brackets removed. */
+function bracketedTarget(content: string, from: number, to: number) {
+  const trimmed = content.slice(from, to).trim();
+  const wrapped = trimmed.startsWith('<') && trimmed.endsWith('>');
+  return { raw: wrapped ? trimmed.slice(1, -1).trim() : trimmed, wrapped };
+}
 
 function replaceImageTarget(content: string, matches: (source: string) => boolean, newKey: string) {
   const replacements: { from: number; to: number; text: string }[] = [];
@@ -21,6 +29,14 @@ function replaceImageTarget(content: string, matches: (source: string) => boolea
         : { from: node.from, to: node.to, text: `![${reference!.text}](${target}${reference!.title ? ` ${reference!.title}` : ''})` });
     }
   });
+  for (const image of collectBracketedAltImages(content)) {
+    if (replacements.some((change) => change.from < image.end && image.start < change.to)) continue;
+    const { raw, wrapped } = bracketedTarget(content, image.targetFrom, image.targetTo);
+    if (!matches(raw)) continue;
+    const target = buildAssetMarkdownUrl(newKey);
+    replacements.push({ from: image.targetFrom, to: image.targetTo, text: wrapped ? `<${target}>` : target });
+  }
+  replacements.sort((left, right) => left.from - right.from);
   let next = content;
   for (const change of replacements.reverse()) {
     next = next.slice(0, change.from) + change.text + next.slice(change.to);
@@ -49,5 +65,9 @@ export function collectArticleImageStorageKeys(content: string) {
     const key = parseAssetMarkdownUrl(raw.startsWith('<') && raw.endsWith('>') ? raw.slice(1, -1) : raw);
     if (key) keys.add(key);
   } });
+  for (const image of collectBracketedAltImages(content)) {
+    const key = parseAssetMarkdownUrl(bracketedTarget(content, image.targetFrom, image.targetTo).raw);
+    if (key) keys.add(key);
+  }
   return [...keys];
 }

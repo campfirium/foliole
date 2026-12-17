@@ -14,7 +14,7 @@ function fixture(count = 1) {
   const db = new Database(':memory:');
   db.exec(`CREATE TABLE nodes (id TEXT PRIMARY KEY, content TEXT, body_blob_hash TEXT,
     resource_references TEXT NOT NULL DEFAULT '[]');
-    CREATE TABLE node_text_alternatives (node_id TEXT, status TEXT, resource_references TEXT);`);
+    CREATE TABLE node_text_alternatives (node_id TEXT, status TEXT, resource_references TEXT, body_text TEXT NOT NULL DEFAULT '');`);
   const insert = db.prepare('INSERT INTO nodes(id, content, resource_references) VALUES (?, ?, ?)');
   for (let index = 0; index < count; index++) insert.run(`node-${index}`, `![image](asset://${image})`,
     serializeNodeResourceReferences([{ role: 'reference', storage_key: pdf, original_name: 'Original.pdf' }]));

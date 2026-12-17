@@ -122,3 +122,15 @@ it('shows what happens to each kind of selected file and only the kinds selected
   expect(within(dialog).queryByRole('radio')).not.toBeInTheDocument();
   expect(within(dialog).getByRole('heading', { name: '1 image' })).toBeInTheDocument();
 });
+
+it('writes pending editor text before reading which files are unused', async () => {
+  const order: string[] = [];
+  const runtime = window as Window & { __folioleFlushPendingEditorDraftBeforeClose?: () => Promise<boolean> };
+  runtime.__folioleFlushPendingEditorDraftBeforeClose = async () => { order.push('flush'); return true; };
+  const answer = runAttachmentMaintenance.getMockImplementation();
+  runAttachmentMaintenance.mockImplementation(async (...args: unknown[]) => { order.push('read'); return answer?.(...args); });
+  try {
+    renderWithLocalization(<AttachmentManagerDialog onClose={vi.fn()} onOpenNode={vi.fn()} />);
+    await waitFor(() => expect(order).toEqual(['flush', 'read']));
+  } finally { delete runtime.__folioleFlushPendingEditorDraftBeforeClose; }
+});

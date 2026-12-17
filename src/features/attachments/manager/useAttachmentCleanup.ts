@@ -9,6 +9,16 @@ export type AttachmentCleanupLoad =
   | { status: 'ready'; trash: AttachmentFileEntry[]; unreferenced: UnreferencedAttachment[] };
 
 /**
+ * Text typed in the editor reaches the database after a short delay. References are read from the database,
+ * so an image pasted a moment ago must be written first or it would be listed as unused.
+ */
+async function writePendingEditorText() {
+  const flush = (window as Window & { __folioleFlushPendingEditorDraftBeforeClose?: () => Promise<boolean> })
+    .__folioleFlushPendingEditorDraftBeforeClose;
+  if (await flush?.() === false) throw new Error('attachment_cleanup_editor_unsaved');
+}
+
+/**
  * One read serves both cleanup tabs, since a file moving to or from the trash changes both lists. Every change
  * rechecks references in the main process and then reloads.
  */
@@ -17,7 +27,8 @@ export function useAttachmentCleanup() {
   const [generation, setGeneration] = useState(0);
   useEffect(() => {
     let current = true;
-    runAttachmentMaintenance({ action: 'unreferenced' })
+    writePendingEditorText()
+      .then(() => runAttachmentMaintenance({ action: 'unreferenced' }))
       .then((status) => {
         if (!current) return;
         setLoad(status?.unreferenced
@@ -28,7 +39,7 @@ export function useAttachmentCleanup() {
     return () => { current = false; };
   }, [generation]);
   const change = async (request: AttachmentMaintenanceRequest) => {
-    await runAttachmentMaintenance(request).catch(() => undefined);
+    await writePendingEditorText().then(() => runAttachmentMaintenance(request)).catch(() => undefined);
     setGeneration((value) => value + 1);
   };
   return {

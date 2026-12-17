@@ -13,7 +13,7 @@ db.exec(`CREATE TABLE nodes (id TEXT PRIMARY KEY, content TEXT, body_blob_hash T
   CREATE TABLE content_blob_data (hash TEXT PRIMARY KEY, data BLOB);
   CREATE TABLE attachments (id TEXT PRIMARY KEY, mime_type TEXT, size_bytes INTEGER);
   CREATE TABLE node_attachments (node_id TEXT, attachment_id TEXT, role TEXT);
-  CREATE TABLE node_text_alternatives (node_id TEXT, status TEXT, resource_references TEXT);`);
+  CREATE TABLE node_text_alternatives (node_id TEXT, status TEXT, resource_references TEXT, body_text TEXT NOT NULL DEFAULT '');`);
 afterEach(() => {
   for (const table of ['nodes', 'content_blobs', 'content_blob_data', 'attachments', 'node_attachments', 'node_text_alternatives']) db.exec(`DELETE FROM ${table}`);
 });
@@ -57,7 +57,7 @@ it('does not use registry byte counts as file transfer truth', async () => {
 it('includes available independent alternative resources only for participating owners', async () => {
   put('one', 'Current text');
   put('other', 'Unrelated text');
-  const insert = db.prepare('INSERT INTO node_text_alternatives VALUES (?, ?, ?)');
+  const insert = db.prepare('INSERT INTO node_text_alternatives(node_id, status, resource_references) VALUES (?, ?, ?)');
   const references = (key: string) => JSON.stringify([{ storage_key: key, role: 'image', original_name: 'Image.png' }]);
   insert.run('one', 'available', references(image));
   insert.run('one', 'dismissed', references(`${old}.png`));

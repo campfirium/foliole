@@ -1,5 +1,6 @@
 import { readCompleteAttachmentReferenceKeys, saveAttachmentReferenceResults } from '../../lib/core/attachments/attachmentReferenceCache.js';
 import { attachmentDatabaseRevision } from '../../lib/core/attachments/attachmentReferenceSnapshot.js';
+import { loadLibraryAlternativeResourceNeeds } from '../../lib/core/sync/nodeOwnedArticleResourceNeeds.js';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
 
@@ -28,7 +29,9 @@ export async function readDesktopObservationReferences(signal?: AbortSignal) {
     return db.transaction(async tx => {
       const storageKeys = await readCompleteAttachmentReferenceKeys(tx);
       if (storageKeys === null) return null;
-      return { storageKeys, revision: await attachmentDatabaseRevision(tx) };
+      // The cache holds node bodies and mounts only; conflict alternatives are few and read directly.
+      const alternatives = (await loadLibraryAlternativeResourceNeeds(tx)).map(need => need.storageKey);
+      return { storageKeys: [...new Set([...storageKeys, ...alternatives])], revision: await attachmentDatabaseRevision(tx) };
     });
   });
 }

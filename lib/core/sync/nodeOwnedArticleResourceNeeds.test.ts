@@ -5,14 +5,14 @@ import { expect, it, vi } from 'vitest';
 import { createBetterSqliteDbPort } from '../../../electron/database/betterSqliteDbPort.js';
 import { serializeNodeResourceReferences } from '../database/nodeResourceReferences.js';
 
-import { loadNodeOwnedArticleResourceNeeds } from './nodeOwnedArticleResourceNeeds.js';
+import { loadLibraryAlternativeResourceNeeds, loadNodeOwnedArticleResourceNeeds } from './nodeOwnedArticleResourceNeeds.js';
 
 function fixture() {
   const db = new Database(':memory:');
   db.exec(`CREATE TABLE nodes (id TEXT PRIMARY KEY, content TEXT, body_blob_hash TEXT,
     resource_references TEXT NOT NULL DEFAULT '[]', image_sources TEXT);
     CREATE TABLE node_sync_versions (snapshot_json TEXT);
-    CREATE TABLE node_text_alternatives (node_id TEXT, status TEXT, resource_references TEXT);`);
+    CREATE TABLE node_text_alternatives (node_id TEXT, status TEXT, resource_references TEXT, body_text TEXT NOT NULL DEFAULT '');`);
   return { db, port: createBetterSqliteDbPort(db, { name: 'node-owned-resource-needs' }) };
 }
 const image = `${'a'.repeat(64)}.png`;
@@ -85,5 +85,19 @@ it('reads exact current text with a hash and keeps mounted files without shared 
     db.prepare('UPDATE nodes SET content = ? WHERE id = ?').run('', 'article');
     expect((await loadNodeOwnedArticleResourceNeeds(port, ['article'])).needs.map((need) => need.storageKey))
       .toEqual([pdf]);
+  } finally { db.close(); }
+});
+
+it('counts images a conflict alternative shows even when no mount row came with it', async () => {
+  const { db, port } = fixture();
+  try {
+    db.prepare('INSERT INTO nodes(id, content) VALUES (?, ?)').run('topic', 'current text');
+    const insert = db.prepare('INSERT INTO node_text_alternatives(node_id, status, resource_references, body_text) VALUES (?, ?, ?, ?)');
+    insert.run('topic', 'available', '[]', `kept ![[label]](asset://${image}) and ![x](asset://${old})`);
+    insert.run('topic', 'dismissed', '[]', `gone ![x](asset://${pdf})`);
+    const forNode = await loadNodeOwnedArticleResourceNeeds(port, ['topic']);
+    expect(forNode.needs.map(need => need.storageKey).sort()).toEqual([image, old]);
+    const forLibrary = await loadLibraryAlternativeResourceNeeds(port);
+    expect(forLibrary.map(need => need.storageKey).sort()).toEqual([image, old]);
   } finally { db.close(); }
 });
