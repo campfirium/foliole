@@ -1,5 +1,9 @@
 /* global process */
 
+import os from 'node:os';
+
+import { ensureWindowsPreflightDependencies } from './windows-remote-preflight-dependencies.mjs';
+
 const ACTION = 'web-link-import';
 const ACCEPTANCE_SPECS = ['tests/desktop/web-link-clipboard-import.spec.ts'];
 const TIMEOUT_MS = 10 * 60_000;
@@ -25,4 +29,17 @@ export async function runWindowsWebLinkImportAcceptance(action, execute, paths) 
     output: result.output,
     webLinkImport: { resultStatus: 'passed', specs: ACCEPTANCE_SPECS }
   };
+}
+
+// The Mac controller ships the locked npm tarballs, Electron archive and headers first (as for internal-install);
+// this installs them offline, and does nothing while the lock and node_modules are unchanged.
+export async function prepareWindowsWebLinkImportDependencies(action, { execute, fsApi, paths, ensure = ensureWindowsPreflightDependencies }) {
+  if (action !== ACTION) return '';
+  try {
+    return (await ensure({ execute, fsApi, home: os.homedir(), paths })).output ?? '';
+  } catch (error) {
+    throw Object.assign(new Error(error.message), {
+      exitCode: 74, output: error.output, stage: error.stage ?? 'web-link-import-dependencies'
+    });
+  }
 }

@@ -15,6 +15,7 @@ import {
 } from './windows-dev-build-support.mjs';
 import { runWindowsDevDesktopAction } from './windows-dev-desktop-action-routing.mjs';
 import { runWindowsDevDesktopBuild } from './windows-dev-desktop-build.mjs';
+import { prepareWindowsWebLinkImportDependencies } from './windows-web-link-import-action.mjs';
 import {
   requiresWindowsDevDesktopBuild, windowsDevRequiredTools
 } from './windows-dev-build-preflight.mjs';
@@ -117,6 +118,7 @@ export async function runWindowsDevBuild({
           && !isWindowsSyncGroupAction(action), paths
       });
     }
+    output += await prepareWindowsWebLinkImportDependencies(action, { execute, fsApi, paths });
     if (requiresWindowsDevDesktopBuild(action)) {
       output += await runWindowsDevDesktopBuild(execute, paths, checked, {
         materializeDependencies: preparesWindowsSyncGroupCandidate(action)

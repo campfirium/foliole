@@ -6,7 +6,9 @@ import { WINDOWS_DEV_ACTIONS } from './windows-dev-actions.mjs';
 import { WINDOWS_DEV_BUILD_ACTIONS } from './windows-dev-build-actions.mjs';
 import { requiresWindowsDevDesktopBuild, windowsDevRequiredTools } from './windows-dev-build-preflight.mjs';
 import { parseWindowsDevActionArgs } from './windows-dev-action-args.mjs';
-import { runWindowsWebLinkImportAcceptance } from './windows-web-link-import-action.mjs';
+import {
+  prepareWindowsWebLinkImportDependencies, runWindowsWebLinkImportAcceptance
+} from './windows-web-link-import-action.mjs';
 
 const paths = { repoRoot: 'D:\\C\\foliole', systemNode: 'node.exe', systemNpmCli: 'npm-cli.js' };
 
@@ -31,4 +33,16 @@ it('reports a failed run with the last output line', async () => {
   await expect(runWindowsWebLinkImportAcceptance('web-link-import', execute, paths))
     .rejects.toMatchObject({ exitCode: 74, message: 'boom' });
   await expect(runWindowsWebLinkImportAcceptance('other', execute, paths)).resolves.toBeNull();
+});
+
+it('installs locked dependencies offline only for this action and keeps the failing stage', async () => {
+  const ensure = vi.fn(async () => ({ output: 'installed' }));
+  const args = { execute: vi.fn(), fsApi: {}, paths, ensure };
+  await expect(prepareWindowsWebLinkImportDependencies('web-link-import', args)).resolves.toBe('installed');
+  expect(ensure).toHaveBeenCalledWith(expect.objectContaining({ paths }));
+  await expect(prepareWindowsWebLinkImportDependencies('build', args)).resolves.toBe('');
+  expect(ensure).toHaveBeenCalledTimes(1);
+  ensure.mockRejectedValueOnce(Object.assign(new Error('no cache'), { stage: 'dependencies' }));
+  await expect(prepareWindowsWebLinkImportDependencies('web-link-import', args))
+    .rejects.toMatchObject({ exitCode: 74, stage: 'dependencies' });
 });
