@@ -12,14 +12,19 @@ export interface MirrorArticleRecord {
 }
 
 export function loadMirrorArticleRecords() {
+  const records = new Map<string, MirrorArticleRecord>();
+  // Stream rows into the map so the full row array never coexists with it.
   const rows = openDatabaseConnection().sqlite
     .prepare('SELECT article_id, relative_path, mirrored_at FROM mirror_articles')
-    .all() as Array<{ article_id: string; mirrored_at: string; relative_path: string }>;
-  return new Map(rows.map((row) => [row.article_id, {
-    articleId: row.article_id,
-    mirroredAt: row.mirrored_at,
-    relativePath: row.relative_path
-  } satisfies MirrorArticleRecord]));
+    .iterate() as IterableIterator<{ article_id: string; mirrored_at: string; relative_path: string }>;
+  for (const row of rows) {
+    records.set(row.article_id, {
+      articleId: row.article_id,
+      mirroredAt: row.mirrored_at,
+      relativePath: row.relative_path
+    });
+  }
+  return records;
 }
 
 export function saveMirrorArticleRecord(record: MirrorArticleRecord) {
