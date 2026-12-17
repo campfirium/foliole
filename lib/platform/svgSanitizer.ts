@@ -79,6 +79,49 @@ function escapeAttribute(value: string) {
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARACTER = /[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/u;
 
+function parseStartTag(source: string, from: number): { end: number; node: SvgNode; selfClosing: boolean } {
+  const match = /^<([A-Za-z_][A-Za-z0-9_.:-]*)/u.exec(source.slice(from, from + 256));
+  if (!match) fail();
+  const node: SvgNode = { attrs: [], children: [], name: match[1]! };
+  let position = from + match[0].length;
+  const seen = new Set<string>();
+  for (;;) {
+    while (/\s/u.test(source[position] ?? '')) position += 1;
+    if (source.startsWith('/>', position) || source[position] === '>') break;
+    const attr = /^([A-Za-z_][A-Za-z0-9_.:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/u.exec(source.slice(position, position + 70_000));
+    if (!attr) fail();
+    const raw = attr[2] ?? attr[3] ?? '';
+    if (raw.includes('<')) fail();
+    assertNoBareAmpersand(raw);
+    if (seen.has(attr[1]!)) fail();
+    seen.add(attr[1]!);
+    node.attrs.push([attr[1]!, decodeEntities(raw)]);
+    position += attr[0].length;
+  }
+  const selfClosing = source.startsWith('/>', position);
+  return { end: position + (selfClosing ? 2 : 1), node, selfClosing };
+}
+
+/** A DOCTYPE may declare entities; it is dropped and any reference to them fails the parse. */
+function skipDoctype(source: string, from: number) {
+  const bracket = source.indexOf('[', from);
+  const close = source.indexOf('>', from);
+  if (close < 0) fail();
+  if (bracket < 0 || bracket > close) return close + 1;
+  const end = source.indexOf(']>', bracket);
+  if (end < 0) fail();
+  return end + 2;
+}
+
+function appendText(parent: SvgNode | undefined, raw: string) {
+  if (!parent) {
+    if (raw.trim()) fail();
+    return;
+  }
+  assertNoBareAmpersand(raw);
+  parent.children.push(decodeEntities(raw));
+}
+
 function parseDocument(source: string): SvgNode {
   if (CONTROL_CHARACTER.test(source)) fail();
   let position = 0;
@@ -97,15 +140,8 @@ function parseDocument(source: string): SvgNode {
     if (source[position] !== '<') {
       const next = source.indexOf('<', position);
       const end = next < 0 ? source.length : next;
-      const raw = source.slice(position, end);
+      appendText(stack[stack.length - 1], source.slice(position, end));
       position = end;
-      const parent = stack[stack.length - 1];
-      if (!parent) {
-        if (raw.trim()) fail();
-        continue;
-      }
-      assertNoBareAmpersand(raw);
-      parent.children.push(decodeEntities(raw));
       continue;
     }
     if (startsWith('<!--')) {
@@ -122,17 +158,7 @@ function parseDocument(source: string): SvgNode {
       skipPast('?>');
     } else if (startsWith('<!')) {
       if (root) fail();
-      // A DOCTYPE may declare entities; it is dropped and any reference to them fails the parse.
-      const bracket = source.indexOf('[', position);
-      const close = source.indexOf('>', position);
-      if (close < 0) fail();
-      if (bracket >= 0 && bracket < close) {
-        const end = source.indexOf(']>', bracket);
-        if (end < 0) fail();
-        position = end + 2;
-      } else {
-        position = close + 1;
-      }
+      position = skipDoctype(source, position);
     } else if (startsWith('</')) {
       const end = source.indexOf('>', position);
       if (end < 0) fail();
@@ -141,28 +167,11 @@ function parseDocument(source: string): SvgNode {
       if (!open || open.name !== name) fail();
       position = end + 1;
     } else {
-      const match = /^<([A-Za-z_][A-Za-z0-9_.:-]*)/u.exec(source.slice(position, position + 256));
-      if (!match) fail();
-      const node: SvgNode = { attrs: [], children: [], name: match[1]! };
-      position += match[0].length;
+      const tag = parseStartTag(source, position);
+      const { node, selfClosing } = tag;
+      position = tag.end;
       elementCount += 1;
       if (elementCount > MAX_ELEMENTS || stack.length >= MAX_DEPTH) fail();
-      const seen = new Set<string>();
-      for (;;) {
-        while (/\s/u.test(source[position] ?? '')) position += 1;
-        if (startsWith('/>') || source[position] === '>') break;
-        const attr = /^([A-Za-z_][A-Za-z0-9_.:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/u.exec(source.slice(position, position + 70_000));
-        if (!attr) fail();
-        const raw = attr[2] ?? attr[3] ?? '';
-        if (raw.includes('<')) fail();
-        assertNoBareAmpersand(raw);
-        if (seen.has(attr[1]!)) fail();
-        seen.add(attr[1]!);
-        node.attrs.push([attr[1]!, decodeEntities(raw)]);
-        position += attr[0].length;
-      }
-      const selfClosing = startsWith('/>');
-      position += selfClosing ? 2 : 1;
       const parent = stack[stack.length - 1];
       if (parent) parent.children.push(node);
       else if (root) fail();
@@ -231,7 +240,7 @@ function serializeChildren(node: SvgNode) {
 export function sanitizeSvgText(text: string): string | null {
   if (text.length > MAX_SVG_ATTACHMENT_BYTES) return null;
   try {
-    return serialize(parseDocument(text.replace(/^﻿/u, '')), true);
+    return serialize(parseDocument(text.replace(/^\ufeff/u, '')), true);
   } catch (error) {
     if (error instanceof SvgParseError) return null;
     throw error;

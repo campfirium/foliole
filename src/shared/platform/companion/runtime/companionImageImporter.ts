@@ -1,10 +1,10 @@
 import { completeFolderAttachmentCopy, prepareFolderAttachmentCopy } from '../../../../../lib/core/database/companionFolderAttachmentWork';
 import { attachmentSourceVerification } from '../../../../../lib/core/sync/attachmentSourceVerification.js';
 import { classifyAttachmentBytes } from '../../../../../lib/platform/attachmentByteClassification';
-import { canonicalImageBytes } from '../../../../../lib/platform/svgSanitizer';
 import { buildCanonicalAttachmentStorageKey } from '../../../../../lib/platform/attachmentResource';
 import { REMOTE_IMAGE_MAX_BYTES, REMOTE_IMAGE_MAX_REDIRECTS } from '../../../../../lib/platform/remoteImageResourceContract';
 import { isAllowedRemoteImageHostname } from '../../../../../lib/platform/remoteImageUrlGuard';
+import { canonicalImageBytes } from '../../../../../lib/platform/svgSanitizer';
 import { requireAvailableCompanionRuntime } from '../../companionRuntimeCapabilities';
 import { FolioleCompanionSync } from '../../companionWorkspaceRuntimeRepository';
 import { currentCompanionFramedSyncFiles } from '../sync/framed/companionFramedSyncFiles';

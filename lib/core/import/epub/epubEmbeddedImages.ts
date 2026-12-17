@@ -4,8 +4,8 @@ import type { PreparedImportEmbeddedImage } from '../contract.js';
 import { collectMarkdownImageReferences, parseMarkdownImageTarget } from '../markdownImageReferences.js';
 
 import { archiveEmbeddedImage, type EpubBookEntries } from './epubBookEntries.js';
-import { readInlineEpubSvg } from './epubInlineSvgEntries.js';
 import { resolveImageMimeType } from './epubImageMimeType.js';
+import { readInlineEpubSvg } from './epubInlineSvgEntries.js';
 import { epubPath as path } from './epubPath.js';
 
 function decodeDestination(destination: string) {

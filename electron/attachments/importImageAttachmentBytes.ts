@@ -4,8 +4,8 @@ import path from 'node:path';
 
 import { FRAMED_SYNC_RESOURCE_AVAILABILITY_SQL } from '../../lib/core/database/framedSyncResourceAvailability.js';
 import { classifyAttachmentBytes } from '../../lib/platform/attachmentByteClassification.js';
-import { canonicalImageBytes } from '../../lib/platform/svgSanitizer.js';
 import type { NativeImportLocalImageAttachmentResult } from '../../lib/platform/nativeStorageContract.js';
+import { canonicalImageBytes } from '../../lib/platform/svgSanitizer.js';
 import { runWithDatabaseConnectionOwner, openDatabaseConnection } from '../database/connection.js';
 import { readImageIntrinsicSize } from '../import/imageIntrinsicSize.js';
 

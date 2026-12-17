@@ -84,7 +84,7 @@ async function readAttachmentAsPngBase64(storageKey: string) {
   if (resource?.status !== 'ready' || !resource.resource_url) return null;
   const response = await fetch(resource.resource_url);
   if (!response.ok) return null;
-  const png = await convertImageToPng(await response.blob());
+  const png = await convertImageToPng(await response.blob(), storageKey.endsWith('.svg'));
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '');
@@ -99,7 +99,7 @@ async function copyDemoAttachmentImage(storageKey: string): Promise<NativeCopyAt
   if (!blob) return { status: 'not_found' };
   try {
     // Browsers accept only PNG images on the clipboard.
-    const png = blob.type === 'image/png' ? blob : await convertImageToPng(blob);
+    const png = blob.type === 'image/png' ? blob : await convertImageToPng(blob, storageKey.endsWith('.svg'));
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
     return { status: 'copied' };
   } catch {
@@ -107,7 +107,33 @@ async function copyDemoAttachmentImage(storageKey: string): Promise<NativeCopyAt
   }
 }
 
-async function convertImageToPng(blob: Blob) {
+/** A drawing is rasterized onto a white page at a readable size, since a clipboard image has no vector form. */
+async function rasterizeSvgToPng(blob: Blob) {
+  const url = URL.createObjectURL(new Blob([await blob.arrayBuffer()], { type: 'image/svg+xml' }));
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const natural = image.naturalWidth > 0 && image.naturalHeight > 0 ? { height: image.naturalHeight, width: image.naturalWidth } : { height: 768, width: 1024 };
+    const scale = Math.min(4, Math.max(1, 1024 / natural.width));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(natural.width * scale);
+    canvas.height = Math.round(natural.height * scale);
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('PNG conversion failed');
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((png) => { if (png) resolve(png); else reject(new Error('PNG conversion failed')); }, 'image/png');
+    });
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function convertImageToPng(blob: Blob, isSvg: boolean) {
+  if (isSvg) return rasterizeSvgToPng(blob);
   const bitmap = await createImageBitmap(blob);
   const canvas = document.createElement('canvas');
   canvas.width = bitmap.width;

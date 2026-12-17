@@ -7,8 +7,8 @@ import { buildEpubRootContent, localizeEpubDataImages, prepareEpubBookNode } fro
 import { describeEpubSplitOutlines, splitRawEpubBook } from '../../../../lib/core/import/epub/epubSplitOutline';
 import { createPreparedDesktopTextImport } from '../../../../lib/core/import/fingerprint';
 import { classifyAttachmentBytes } from '../../../../lib/platform/attachmentByteClassification';
-import { canonicalImageBytes } from '../../../../lib/platform/svgSanitizer';
 import { buildCanonicalAttachmentStorageKey } from '../../../../lib/platform/attachmentResource';
+import { canonicalImageBytes } from '../../../../lib/platform/svgSanitizer';
 import type { ChooseEpubSplit } from '../runtime/selectedFileImportContracts';
 
 import { SelectedEpubArchive } from './selectedEpubArchive';

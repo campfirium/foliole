@@ -1,5 +1,5 @@
-import { readSvgDimensions } from '../../lib/platform/svgImageSize.js';
 import { readAvifDimensions, readBmpDimensions } from '../../lib/platform/avifBmpDimensions.js';
+import { readSvgDimensions } from '../../lib/platform/svgImageSize.js';
 
 export interface ImageIntrinsicSize {
   height: number;

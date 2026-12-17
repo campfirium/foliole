@@ -1,5 +1,5 @@
-import { readSvgDimensions } from './svgImageSize.js';
 import { readAvifDimensions, readBmpDimensions } from './avifBmpDimensions.js';
+import { readSvgDimensions } from './svgImageSize.js';
 
 const SAFE_MARKDOWN_DATA_IMAGE_MIME_TYPES = new Set([
   'image/avif',

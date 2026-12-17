@@ -1031,6 +1031,12 @@ b {
   width: 100%;
 }
 
+/* A vector drawing is drawn by its own colours and cannot follow the page theme, so it keeps a light backing in the dark theme. */
+.cm-md-image-element[src*='.svg'] {
+  background: #fff;
+  border-radius: 4px;
+}
+
 .cm-md-image-preview-trigger {
   opacity: 0;
   pointer-events: none;
