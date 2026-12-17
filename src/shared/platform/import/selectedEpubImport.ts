@@ -1,10 +1,13 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 
+import { hashTextBody } from '../../../../lib/core/database/textBodyHash';
+import { epubBookLinkRewriters } from '../../../../lib/core/import/epub/epubBookLinkRewrite';
 import { rewriteEpubEmbeddedImages } from '../../../../lib/core/import/epub/epubImageReferences';
 import { buildRawEpubBook } from '../../../../lib/core/import/epub/epubImportBook';
 import { buildEpubRootContent, localizeEpubDataImages, prepareEpubBookNode } from '../../../../lib/core/import/epub/epubPreparedBook';
 import { describeEpubSplitOutlines, splitRawEpubBook } from '../../../../lib/core/import/epub/epubSplitOutline';
+import { createEpubGeneratedNodeId } from '../../../../lib/core/import/epubGeneratedNodeIdentity';
 import { createPreparedDesktopTextImport } from '../../../../lib/core/import/fingerprint';
 import { classifyAttachmentBytes } from '../../../../lib/platform/attachmentByteClassification';
 import { buildCanonicalAttachmentStorageKey } from '../../../../lib/platform/attachmentResource';
@@ -30,7 +33,9 @@ export async function prepareSelectedEpubImport(bytes: Uint8Array, name: string,
     content: book.rootContent, degradedReason: book.rootDegradedReason, embeddedImages: book.rootEmbeddedImages
   };
   const importedAt = new Date().toISOString();
-  const root = createPreparedDesktopTextImport({ content: buildEpubRootContent(book.title, bookRoot.content),
+  const placed = split?.nodes ?? book.nodes;
+  const links = epubBookLinkRewriters(book, placed);
+  const root = createPreparedDesktopTextImport({ content: buildEpubRootContent(book.title, links.forBookTopic(bookRoot.content, null)),
     degradedReason: bookRoot.degradedReason, fileName: name, filePath: name, importedAt, kind: 'epub',
     sourceIdentity: crypto.randomUUID(), sourceTrackingMode: 'untracked', sourceProfile: 'epub', titleStrategy: 'heading',
     managedEpubImageDestinations: bookRoot.embeddedImages.map(image => image.destination) });
@@ -56,8 +61,11 @@ export async function prepareSelectedEpubImport(bytes: Uint8Array, name: string,
   const rootImages = await localize({ content: rootInline.node.content, embeddedImages: bookRoot.embeddedImages });
   const chapters = [];
   const reasons = [rootInline.node.degradedReason, ...rootImages.degradedMessages];
-  for (const [index, raw] of (split?.nodes ?? book.nodes).entries()) {
-    const inline = localizeInline(prepareEpubBookNode(raw, index, importedAt));
+  // Chapter ids follow the book's fingerprint and key, exactly as the hosts that write them derive them.
+  const rewriteLinks = links.forChapters(key => createEpubGeneratedNodeId(hashTextBody(`${root.sourceFingerprint}\u001f${key}`)));
+  for (const [index, raw] of placed.entries()) {
+    const linked = { ...raw, content: rewriteLinks(raw.content, raw.key) };
+    const inline = localizeInline(prepareEpubBookNode(linked, index, importedAt));
     const images = await localize(inline.node);
     reasons.push(inline.node.degradedReason, ...images.degradedMessages);
     chapters.push({ ...inline.node, content: images.rewrittenContent,

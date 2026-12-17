@@ -6,6 +6,7 @@ import { upsertNodeSnapshot } from '../../lib/core/database/nodeMutations.js';
 import type { NodeResourceReference } from '../../lib/core/database/nodeResourceReferences.js';
 import { readBodyPartIds } from '../../lib/core/database/partitionedNodeBody.js';
 import { partitionStoredNodeBody } from '../../lib/core/database/partitionedNodeBodyMutation.js';
+import { epubBookLinkRewriters, type EpubBookLinkRewriter } from '../../lib/core/import/epub/epubBookLinkRewrite.js';
 import { prepareEpubBookNode, buildEpubRootContent, localizeEpubDataImages, type PreparedBookNode } from '../../lib/core/import/epub/epubPreparedBook.js';
 import { type EpubSplitDepth } from '../../lib/core/import/epub/epubSplitDepth.js';
 import { describeEpubSplitOutlines, splitRawEpubBook } from '../../lib/core/import/epub/epubSplitOutline.js';
@@ -64,16 +65,20 @@ function createBookNodes(
   parentNodeId: string,
   sourceFingerprint: string,
   importedAt: string,
-  nodes: ImportBookNode[]
+  nodes: ImportBookNode[],
+  linkRewriterFor: (idForKey: (key: string) => string) => EpubBookLinkRewriter
 ) {
-  const nodeIdsByKey = new Map<string, string>();
+  const nodeIdsByKey = new Map(nodes.map((node) => [node.key, createEpubGeneratedNodeId(
+    createHash('sha256').update(`${sourceFingerprint}\u001f${node.key}`).digest('hex')
+  )]));
+  const rewriteLinks = linkRewriterFor((key) => nodeIdsByKey.get(key)!);
   for (const node of nodes) {
-    const nodeId = createEpubGeneratedNodeId(
-      createHash('sha256').update(`${sourceFingerprint}\u001f${node.key}`).digest('hex')
-    );
+    const nodeId = nodeIdsByKey.get(node.key)!;
+    const linked = rewriteLinks(node.content, node.key);
+    // Staged bodies write through, so the image pass below reads the linked text too.
+    if (linked !== node.content) node.content = linked;
     const content = node.content;
     const needsPartition = utf8ByteLength(content) > TEXT_BODY_MAX_BYTES;
-    nodeIdsByKey.set(node.key, nodeId);
     upsertNodeSnapshot(driver, {
       anchorLink: null,
       content: needsPartition ? '' : content,
@@ -127,27 +132,39 @@ export async function loadEpubPreview(source: ImportSourceDescriptor) {
   } finally { await book.dispose?.(); }
 }
 
+function prepareRootImport(
+  source: ImportSourceDescriptor,
+  importedAt: string,
+  root: { content: string; degradedReason: string | null; embeddedImages: Array<{ destination: string }> },
+  options?: EpubImportOptions
+) {
+  return stageDataImages(createPreparedDesktopTextImport({
+    content: root.content,
+    degradedReason: root.degradedReason,
+    fileName: source.sourceName,
+    filePath: source.filePath,
+    importedAt,
+    kind: 'epub',
+    managedEpubImageDestinations: root.embeddedImages.map((image) => image.destination),
+    ...(options?.sourceIdentity === undefined ? {} : { sourceIdentity: options.sourceIdentity }),
+    sourceTrackingMode: options?.sourceTrackingMode ?? 'untracked',
+    sourceProfile: 'epub',
+    titleStrategy: 'heading'
+  }));
+}
+
 export async function runEpubImport(source: ImportSourceDescriptor, importedAt: string, options?: EpubImportOptions) {
   const book = await readRawEpubBook(source);
   try {
     const split = options?.splitDepth === undefined ? null : splitRawEpubBook(book, options.splitDepth, renameSplitImage);
-    const root = split?.root ?? {
+    const { root, nodes: placed } = split ?? { nodes: book.nodes, root: {
       content: book.rootContent, degradedReason: book.rootDegradedReason, embeddedImages: book.rootEmbeddedImages
-    };
-    const nodes = (split?.nodes ?? book.nodes).map((node, index) => prepareImportNode(node, index, importedAt, book.workingDirectory));
-    const rootNode = stageDataImages(createPreparedDesktopTextImport({
-      content: buildEpubRootContent(book.title, root.content),
-      degradedReason: root.degradedReason,
-      fileName: source.sourceName,
-      filePath: source.filePath,
-      importedAt,
-      kind: 'epub',
-      managedEpubImageDestinations: root.embeddedImages.map((image) => image.destination),
-      ...(options?.sourceIdentity === undefined ? {} : { sourceIdentity: options.sourceIdentity }),
-      sourceTrackingMode: options?.sourceTrackingMode ?? 'untracked',
-      sourceProfile: 'epub',
-      titleStrategy: 'heading'
-    }));
+    } };
+    const nodes = placed.map((node, index) => prepareImportNode(node, index, importedAt, book.workingDirectory));
+    const links = epubBookLinkRewriters(book, placed);
+    const rootNode = prepareRootImport(source, importedAt, {
+      ...root, content: buildEpubRootContent(book.title, links.forBookTopic(root.content, null))
+    }, options);
     const { imported, nodeId, nodeIdsByKey } = await runWithDatabaseConnectionOwner(() => {
       const { driver, sqlite } = openDatabaseConnection();
       return sqlite.transaction(() => {
@@ -157,7 +174,7 @@ export async function runEpubImport(source: ImportSourceDescriptor, importedAt: 
         if (!nodeId) throw new Error('EPUB import failed: parent node was not created');
         linkDataImageResources(driver, nodeId, rootNode.dataImageResources);
         return { imported, nodeId, nodeIdsByKey: createBookNodes(
-          driver, nodeId, imported.sourceFingerprint, importedAt, nodes) };
+          driver, nodeId, imported.sourceFingerprint, importedAt, nodes, links.forChapters) };
       }).immediate();
     });
     const finalizedRoot = await importEmbeddedImagesForNode(nodeId, importedAt, {

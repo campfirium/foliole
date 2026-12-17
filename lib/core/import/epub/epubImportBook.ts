@@ -2,6 +2,7 @@
 import type { PreparedImportEmbeddedImage } from '../contract.js';
 
 import type { EpubBookEntries, EpubTextStage } from './epubBookEntries.js';
+import { buildEpubBookLinkIndex, type EpubBookLinkIndex } from './epubBookLinkIndex.js';
 import { splitEpubChaptersByTocFragments } from './epubImportFragmentSections.js';
 import { diagnoseEpubImportHealth } from './epubImportHealth.js';
 import {
@@ -24,6 +25,8 @@ import { readEpubToc } from './epubToc.js';
 export interface RawEpubBook {
   /** The book lists its own contents; without that, topics are one per page and there is nothing to choose. */
   hasContents: boolean;
+  /** Where the book's pages landed, so links between them can be pointed at the imported topics. */
+  links?: EpubBookLinkIndex;
   nodes: RawBookNode[];
   rootContent: string;
   rootDegradedReason: string | null;
@@ -96,9 +99,11 @@ export async function buildRawEpubBook(entries: EpubBookEntries, sourceName: str
     Array.from(manifest.values()).flatMap((item) => item.properties.includes('nav') ? [item.href] : [])
   );
 
+  const bookNodes = buildBookNodes({ chapters: nodes, coverHrefs: builtSpine.coverHrefs, navigationHrefs, toc, storeNode });
   const book = {
     hasContents: toc.length > 0,
-    nodes: buildBookNodes({ chapters: nodes, coverHrefs: builtSpine.coverHrefs, navigationHrefs, toc, storeNode }),
+    links: buildEpubBookLinkIndex(nodes, bookNodes),
+    nodes: bookNodes,
     rootContent: rootCover?.content ?? '',
     rootDegradedReason: appendReason(rootCover?.degradedReason ?? null, healthReason),
     rootEmbeddedImages: rootCover?.embeddedImages ?? [],

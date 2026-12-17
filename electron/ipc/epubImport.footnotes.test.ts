@@ -85,6 +85,7 @@ it('maps paired epub footnotes into hover-ready markers without misclassifying o
   expect(imported.resultStatus).toBe('imported');
   expect(children).toHaveLength(1);
   expect(children[0]?.content).toContain('Weight^[1]{1 pound is about 0.454 kilograms. — Editor note} matters.');
-  expect(children[0]?.content).toContain('Chapter jump [1](chapter.xhtml#c1) stays a real link.');
+  // A link back into the page it sits in has nowhere else to go, so only its text stays.
+  expect(children[0]?.content).toContain('Chapter jump 1 stays a real link.');
   expect(children[0]?.content).not.toContain('Chapter jump ^[1]');
 });

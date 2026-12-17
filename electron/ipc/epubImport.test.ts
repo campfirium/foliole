@@ -128,7 +128,8 @@ it('keeps nav documents as real chapters while still skipping guide-marked cover
   expect(children).toHaveLength(2);
   const contentsNode = children.find((child) => child.title === 'Contents');
   expect(contentsNode?.content).toContain('# Contents');
-  expect(contentsNode?.content).toContain('[Chapter 1](text/chapter.xhtml)');
+  // Its entries now open the imported chapter (exact ids: epubImport.bookLinks.test.ts).
+  expect(contentsNode?.content).toMatch(/\[\[node-id:node-epub-[0-9a-f]{24}\|Chapter 1\]\]/u);
   expect(children.find((child) => child.title === 'Real Chapter')).toEqual({
     content: '# Real Chapter\n\nHello world.',
     title: 'Real Chapter'
@@ -199,8 +200,8 @@ it('keeps toc-like chapters even when the epub does not mark them as nav documen
   const contentsNode = children.find((child) => child.title === 'Contents');
   expect(contentsNode?.content).toContain('# Contents');
   expect(contentsNode?.content).toContain('目录');
-  expect(contentsNode?.content).toContain('[One](chapter.xhtml#c1)');
-  expect(contentsNode?.content).toContain('[Five](chapter.xhtml#c5)');
+  expect(contentsNode?.content).toMatch(/\[\[node-id:node-epub-[0-9a-f]{24}\|One\]\]/u);
+  expect(contentsNode?.content).toMatch(/\[\[node-id:node-epub-[0-9a-f]{24}\|Five\]\]/u);
   expect(children.find((child) => child.title === 'Real Chapter')).toEqual({
     content: '# Real Chapter\n\nHello world.',
     title: 'Real Chapter'
