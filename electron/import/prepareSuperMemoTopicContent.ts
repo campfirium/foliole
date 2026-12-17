@@ -89,7 +89,7 @@ export async function prepareSuperMemoTopicContent(parts: string[], collectionDi
     }
     if (!resolved) continue;
     const { image, canonical } = resolved;
-    await stageManagedAttachmentFile({ ...image, mimeType: canonical.mimeType });
+    await stageManagedAttachmentFile({ ...image, bytes: canonical.bytes, mimeType: canonical.mimeType });
     destinations.set(source, buildAssetMarkdownUrl(canonical.storageKey));
     references.set(canonical.storageKey, {
       storage_key: canonical.storageKey, original_name: image.originalName, role: 'image'

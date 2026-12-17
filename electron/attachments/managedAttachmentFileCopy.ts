@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 import { createReadStream, constants } from 'node:fs';
-import { copyFile, open, stat } from 'node:fs/promises';
+import { copyFile, open, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { classifyAttachmentBytes } from '../../lib/platform/attachmentByteClassification.js';
+import { canonicalImageBytes, looksLikeSvg, MAX_SVG_ATTACHMENT_BYTES } from '../../lib/platform/svgSanitizer.js';
 
 import type { StagedManagedAttachment } from './managedAttachmentFileStage.js';
 import { publishImmutableAttachment } from './publishImmutableAttachment.js';
@@ -26,10 +27,20 @@ export async function readAttachmentPrefix(filePath: string) {
 }
 
 export async function prepareCanonicalImageAttachmentFile(filePath: string) {
-  const mimeType = classifyAttachmentBytes(await readAttachmentPrefix(filePath));
+  const prefix = await readAttachmentPrefix(filePath);
+  if (looksLikeSvg(prefix)) {
+    // An SVG is stored as its sanitized text, so it is read whole and its hash covers what is written.
+    if ((await stat(filePath)).size > MAX_SVG_ATTACHMENT_BYTES) return null;
+    const bytes = canonicalImageBytes(await readFile(filePath));
+    const svgType = classifyAttachmentBytes(bytes);
+    if (svgType !== 'image/svg+xml') return null;
+    const hash = createHash('sha256').update(bytes).digest('hex');
+    return { bytes, hash, mimeType: svgType, sizeBytes: bytes.byteLength, storageKey: buildAttachmentStorageFileName(hash, svgType) };
+  }
+  const mimeType = classifyAttachmentBytes(prefix);
   if (!mimeType.startsWith('image/')) return null;
   const hash = await hashAttachmentFile(filePath);
-  return { hash, mimeType, sizeBytes: (await stat(filePath)).size, storageKey: buildAttachmentStorageFileName(hash, mimeType) };
+  return { bytes: null as Uint8Array | null, hash, mimeType, sizeBytes: (await stat(filePath)).size, storageKey: buildAttachmentStorageFileName(hash, mimeType) };
 }
 
 export async function stageManagedAttachmentFileCopy(input: {
@@ -38,11 +49,14 @@ export async function stageManagedAttachmentFileCopy(input: {
   contentHash: string;
   mimeType: string;
   originalName: string;
+  bytes?: Uint8Array;
   now?: string;
 }): Promise<StagedManagedAttachment> {
   const storagePath = resolveAttachmentStoragePath(input.contentHash, input.assetsDir, input.mimeType);
   const createdFile = await publishImmutableAttachment(storagePath, input.contentHash,
-    temporary => copyFile(input.sourcePath, temporary, constants.COPYFILE_EXCL));
+    temporary => input.bytes
+      ? writeFile(temporary, input.bytes, { flag: 'wx' })
+      : copyFile(input.sourcePath, temporary, constants.COPYFILE_EXCL));
   return {
     contentHash: input.contentHash, createdAt: input.now ?? new Date().toISOString(), createdFile,
     mimeType: input.mimeType, originalName: path.basename(input.originalName),

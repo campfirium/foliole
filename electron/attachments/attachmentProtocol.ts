@@ -2,6 +2,8 @@ import fs from 'node:fs';
 
 import { protocol } from 'electron';
 
+import { svgResponseHeadersFor } from '../../lib/platform/svgResponseHeaders.js';
+
 import { ATTACHMENT_PROTOCOL_SCHEME, parseAttachmentAssetUrl } from './attachmentAssetUrl.js';
 import { resolveAttachmentFileForSync } from './resourceResolver.js';
 
@@ -32,7 +34,8 @@ export function registerAttachmentProtocol() {
         'accept-ranges': 'bytes',
         'content-type': resolved.mimeType ?? 'application/octet-stream',
         'content-length': String(body.length),
-        'cache-control': 'public, max-age=31536000, immutable'
+        'cache-control': 'public, max-age=31536000, immutable',
+        ...svgResponseHeadersFor(resolved.mimeType)
     };
     if (range) headers['content-range'] = `bytes ${range.start}-${range.end}/${size}`;
     return new Response(body, {

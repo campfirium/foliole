@@ -24,6 +24,9 @@ function resolveFallbackFileName(attachmentId: string, originalName: string | nu
   if (mimeType === 'image/bmp') {
     return `${attachmentId}.bmp`;
   }
+  if (mimeType === 'image/svg+xml') {
+    return `${attachmentId}.svg`;
+  }
   if (mimeType === 'image/jpeg') {
     return `${attachmentId}.jpg`;
   }
@@ -46,6 +49,9 @@ function resolveDialogFilters(fileName: string, mimeType: string | null) {
   }
   if (mimeType === 'image/bmp') {
     return [{ extensions: ['bmp'], name: 'BMP images' }];
+  }
+  if (mimeType === 'image/svg+xml') {
+    return [{ extensions: ['svg'], name: 'SVG images' }];
   }
   if (mimeType === 'image/jpeg') {
     return [{ extensions: ['jpg', 'jpeg'], name: 'JPEG images' }];

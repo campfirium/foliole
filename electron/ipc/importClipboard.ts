@@ -82,7 +82,7 @@ async function runClipboardFileImport(filePaths: string[], args?: NativeTextImpo
   }
   if (!lastResult) {
     throw new Error(
-      'Clipboard file format is not supported. Supported formats: PDF, EPUB, Markdown, HTML, text, png, jpg, jpeg, webp, gif, avif, and bmp.'
+      'Clipboard file format is not supported. Supported formats: PDF, EPUB, Markdown, HTML, text, png, jpg, jpeg, webp, gif, avif, bmp, and svg.'
     );
   }
   const nodeMutationPatch = await runWithDatabaseConnectionOwner(() => buildImportNodeMutationPatch(results));

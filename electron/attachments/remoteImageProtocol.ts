@@ -4,6 +4,7 @@ import {
   parseRemoteImageRenderUrl,
   REMOTE_IMAGE_PROTOCOL_SCHEME
 } from '../../lib/platform/remoteImageProtocolUrl.js';
+import { svgResponseHeadersFor } from '../../lib/platform/svgResponseHeaders.js';
 
 import { fetchRemoteImageResource, importRemoteImageAttachment } from './remoteImagePipeline.js';
 
@@ -14,7 +15,8 @@ function createRemoteImageResponse(bytes: Uint8Array, mimeType: string) {
   return new Response(body, {
     headers: {
       'content-type': mimeType,
-      'cache-control': 'public, max-age=31536000, immutable'
+      'cache-control': 'public, max-age=31536000, immutable',
+      ...svgResponseHeadersFor(mimeType)
     },
     status: 200
   });

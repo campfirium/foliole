@@ -149,7 +149,7 @@ it('rejects files whose bytes do not match the declared image type', async () =>
   await expect(importLocalImageAttachment('node-1', sourcePath)).resolves.toEqual({
     status: 'error',
     error_code: 'unsupported_format',
-    message: 'Only valid png, jpg, webp, gif, avif, and bmp image bytes are supported.',
+    message: 'Only valid png, jpg, webp, gif, avif, bmp, and svg image bytes are supported.',
     source_path: sourcePath
   });
   expect(countResourceReferences()).toBe(0);
@@ -159,13 +159,13 @@ it('rejects files whose bytes do not match the declared image type', async () =>
 
 it('returns explicit errors for unsupported formats and missing source files', async () => {
   seedNode('node-1');
-  const vectorPath = path.join(tempRoot, 'vector.svg');
-  await fs.writeFile(vectorPath, '<svg></svg>');
+  const vectorPath = path.join(tempRoot, 'vector.tiff');
+  await fs.writeFile(vectorPath, 'II*\0not supported');
 
   await expect(importLocalImageAttachment('node-1', vectorPath)).resolves.toEqual({
     status: 'error',
     error_code: 'unsupported_format',
-    message: 'Only valid png, jpg, webp, gif, avif, and bmp image bytes are supported.',
+    message: 'Only valid png, jpg, webp, gif, avif, bmp, and svg image bytes are supported.',
     source_path: vectorPath
   });
 

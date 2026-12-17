@@ -1,6 +1,7 @@
 import path from 'node:path';
 
 import { classifyAttachmentBytes } from '../../lib/platform/attachmentByteClassification.js';
+import { canonicalImageBytes } from '../../lib/platform/svgSanitizer.js';
 import { readImageIntrinsicSize, type ImageIntrinsicSize } from '../import/imageIntrinsicSize.js';
 
 import { normalizeImageFileName } from './importImageAttachmentBytes.js';
@@ -126,7 +127,7 @@ function createUnsupportedFormatResult(sourceUrl: string): RemoteImageErrorResul
   return {
     status: 'error',
     error_code: 'unsupported_format',
-    message: 'Only png, jpg, jpeg, webp, gif, avif, and bmp images are supported.',
+    message: 'Only png, jpg, jpeg, webp, gif, avif, bmp, and svg images are supported.',
     source_path: sourceUrl
   };
 }
@@ -159,7 +160,7 @@ async function readSupportedRemoteImageBytes(
   if (readResult.status === 'too_large')
     return createReadFailure(args, readResult.bytes, 'The remote image is larger than the supported size limit.');
   if (readResult.bytes.length === 0) return createReadFailure(args, 0, 'The remote image response was empty.');
-  return { status: 'ready', value: readResult.bytes };
+  return { status: 'ready', value: canonicalImageBytes(readResult.bytes) };
 }
 
 function createReadFailure(

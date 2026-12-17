@@ -123,3 +123,19 @@ it('fails closed for non-canonical paths', async () => {
   const response = await request(`foliole-asset://attachment/../${resource.storageKey}`);
   expect(response.status).toBe(400);
 });
+
+it('serves SVG with a sandboxing content security policy so it is inert when opened as a page', async () => {
+  const bytes = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><rect width="1" height="1"/></svg>');
+  const contentHash = createHash('sha256').update(bytes).digest('hex');
+  const storageKey = buildCanonicalAttachmentStorageKey(contentHash, 'image/svg+xml')!;
+  await fs.writeFile(resolveAttachmentStorageKeyPath(tempRoot, storageKey), bytes);
+  const resource = { attachmentId: contentHash, availability: 'local' as const, contentHash,
+    libraryScope: 'library-1', mimeType: 'image/svg+xml' as const, storageKey };
+
+  const response = await request(buildAttachmentAssetUrl(resource));
+
+  expect(response.status).toBe(200);
+  expect(response.headers.get('content-type')).toBe('image/svg+xml');
+  expect(response.headers.get('content-security-policy')).toMatch(/^sandbox;.*default-src 'none'/u);
+  expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+});

@@ -78,12 +78,12 @@ async function prepareBody(
     references.set(canonical.storageKey, { storage_key: canonical.storageKey, original_name: image.originalName, role: 'image' });
     signal?.throwIfAborted();
     if (!filePath) {
-      await stageBytes({ bytes: image.bytes, hash: canonical.hash, mimeType: canonical.mimeType,
+      await stageBytes({ bytes: canonical.bytes ?? image.bytes, hash: canonical.hash, mimeType: canonical.mimeType,
         originalName: image.originalName }, now, stages);
     } else if (!stages.has(canonical.hash)) {
       stages.set(canonical.hash, await stageManagedAttachmentFileCopy({
         sourcePath: filePath, contentHash: canonical.hash, mimeType: canonical.mimeType,
-        now, originalName: image.originalName
+        ...(canonical.bytes ? { bytes: canonical.bytes } : {}), now, originalName: image.originalName
       }));
     }
     const suffix = parsed.suffix ? ` ${parsed.suffix}` : '';

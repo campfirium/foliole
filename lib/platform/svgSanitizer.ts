@@ -260,3 +260,14 @@ export function isCleanSvgBytes(bytes: Uint8Array) {
   const text = decodeUtf8(bytes);
   return text !== null && sanitizeSvgText(text) === text;
 }
+
+/** True when the leading text reads as an SVG document, whether or not it is clean yet. */
+export function looksLikeSvg(bytes: Uint8Array) {
+  const head = new TextDecoder('utf-8').decode(bytes.subarray(0, 2048));
+  return !head.includes('\u0000') && /<svg[\s>/]/u.test(head);
+}
+
+/** The sanitized bytes for SVG-looking input; everything else (and unusable SVG) comes back unchanged. */
+export function canonicalImageBytes(bytes: Uint8Array): Uint8Array {
+  return looksLikeSvg(bytes) ? sanitizeSvgBytes(bytes) ?? bytes : bytes;
+}

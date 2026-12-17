@@ -6,6 +6,7 @@ import {
   EXT_DOC_IMAGE_PROTOCOL_SCHEME,
   parseExtDocImageRenderUrl
 } from '../../lib/platform/extDocImageProtocolUrl.js';
+import { svgResponseHeadersFor } from '../../lib/platform/svgResponseHeaders.js';
 import { resolveExternalSearchFolder } from '../database/externalSearchFolderOwnership.js';
 import { loadExternalSearchFolders } from '../database/externalSearchFolders.js';
 import { resolveExternalPreviewImageResource } from '../database/externalSearchPreviewContent.js';
@@ -44,7 +45,8 @@ export function registerExtDocImageProtocol() {
     return new Response(response.body, {
       headers: {
         'cache-control': 'no-store',
-        'content-type': resource.mimeType
+        'content-type': resource.mimeType,
+        ...svgResponseHeadersFor(resource.mimeType)
       },
       status: response.status >= 200 && response.status <= 599 ? response.status : 200
     });

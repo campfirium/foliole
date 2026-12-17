@@ -49,6 +49,7 @@ function assetsDir() {
 
 it('derives one jpg key from JPEG bytes without source hints', () => {
   expect(prepareCanonicalImageAttachment(jpeg)).toEqual({
+    bytes: jpeg,
     hash: hash(jpeg),
     mimeType: 'image/jpeg',
     sizeBytes: jpeg.byteLength,
@@ -112,7 +113,7 @@ it('keeps database reads available during file storage and serializes the same i
 
 it('leaves no file or database rows when bytes are unsupported', async () => {
   await expect(importImageAttachmentBytes({
-    bytes: Buffer.from('<svg></svg>'),
+    bytes: Buffer.from('<html>not an image</html>'),
     errorSource: 'image.png',
     mimeType: 'image/png',
     originalName: 'image.png'
@@ -154,4 +155,21 @@ it('returns each prepared original name without adding descriptions or versions 
     expect(loadNodeResourceReferences(nodeId)).toEqual([]);
   }
   await expect(fs.readFile(path.join(assetsDir(), `${hash(jpeg)}.jpg`))).resolves.toEqual(jpeg);
+});
+
+it('stores an SVG only as its sanitized text and keys it by the sanitized bytes', async () => {
+  const dirty = Buffer.from('<?xml version="1.0"?><svg width="8" height="4" onload="x()"><script>alert(1)</script><rect width="8" height="4"/></svg>');
+  const prepared = prepareCanonicalImageAttachment(dirty);
+  expect(prepared).toMatchObject({ mimeType: 'image/svg+xml' });
+  expect(Buffer.from(prepared!.bytes).toString()).not.toMatch(/script|onload/u);
+  expect(prepared!.hash).toBe(hash(prepared!.bytes));
+  const result = await importImageAttachmentBytes({
+    bytes: dirty, errorSource: 'figure.svg', mimeType: 'image/svg+xml', originalName: 'figure.svg'
+  });
+  expect(result).toMatchObject({
+    status: 'imported', mime_type: 'image/svg+xml', storage_key: `${prepared!.hash}.svg`, intrinsic_size: { height: 4, width: 8 }
+  });
+  const stored = await fs.readFile(path.join(assetsDir(), `${prepared!.hash}.svg`));
+  expect(stored.toString()).not.toMatch(/script|onload/u);
+  expect(prepareCanonicalImageAttachment(Buffer.from('<svg><foreignObject/>'))).toBeNull();
 });

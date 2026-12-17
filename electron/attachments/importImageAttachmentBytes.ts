@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import { FRAMED_SYNC_RESOURCE_AVAILABILITY_SQL } from '../../lib/core/database/framedSyncResourceAvailability.js';
 import { classifyAttachmentBytes } from '../../lib/platform/attachmentByteClassification.js';
+import { canonicalImageBytes } from '../../lib/platform/svgSanitizer.js';
 import type { NativeImportLocalImageAttachmentResult } from '../../lib/platform/nativeStorageContract.js';
 import { runWithDatabaseConnectionOwner, openDatabaseConnection } from '../database/connection.js';
 import { readImageIntrinsicSize } from '../import/imageIntrinsicSize.js';
@@ -21,6 +22,7 @@ const MIME_TYPE_EXTENSION_MAP = new Map([
   ['image/gif', '.gif'],
   ['image/jpeg', '.jpg'],
   ['image/png', '.png'],
+  ['image/svg+xml', '.svg'],
   ['image/webp', '.webp']
 ]);
 
@@ -38,12 +40,14 @@ function createContentHash(bytes: Uint8Array) {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
-export function prepareCanonicalImageAttachment(bytes: Uint8Array) {
+export function prepareCanonicalImageAttachment(sourceBytes: Uint8Array) {
+  const bytes = canonicalImageBytes(sourceBytes);
   if (bytes.byteLength === 0 || bytes.byteLength > MAX_IMAGE_BYTES) return null;
   const mimeType = classifyAttachmentBytes(bytes);
   if (!MIME_TYPE_EXTENSION_MAP.has(mimeType)) return null;
   const hash = createContentHash(bytes);
   return {
+    bytes,
     hash,
     mimeType,
     sizeBytes: bytes.byteLength,
@@ -117,7 +121,7 @@ export async function importImageAttachmentBytes(
 ): Promise<NativeImportLocalImageAttachmentResult> {
   const prepared = prepareCanonicalImageAttachment(input.bytes);
   if (!prepared) {
-    return createErrorResult('unsupported_format', 'Only valid png, jpg, webp, gif, avif, and bmp image bytes are supported.', input.errorSource);
+    return createErrorResult('unsupported_format', 'Only valid png, jpg, webp, gif, avif, bmp, and svg image bytes are supported.', input.errorSource);
   }
   return runWithImageAttachmentHashOwner(prepared.hash, () => importPreparedImageAttachmentBytes(input, prepared));
 }
@@ -140,7 +144,7 @@ async function importPreparedImageAttachmentBytes(
 
   let storedFile: 'created' | 'reused';
   try {
-    storedFile = await persistAttachmentFile(storagePath, prepared.hash, input.bytes);
+    storedFile = await persistAttachmentFile(storagePath, prepared.hash, prepared.bytes);
     await runWithDatabaseConnectionOwner(() => openDatabaseConnection().driver.execute(
       FRAMED_SYNC_RESOURCE_AVAILABILITY_SQL, [prepared.hash, 1]));
   } catch {
@@ -156,7 +160,7 @@ async function importPreparedImageAttachmentBytes(
   return toImportedResult({
     attachment,
     attachmentRecord: storedFile,
-    intrinsicSize: readImageIntrinsicSize(input.bytes),
+    intrinsicSize: readImageIntrinsicSize(prepared.bytes),
     mimeType: prepared.mimeType,
     sizeBytes: prepared.sizeBytes,
     storageKey: prepared.storageKey,

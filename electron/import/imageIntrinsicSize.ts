@@ -1,3 +1,4 @@
+import { readSvgDimensions } from '../../lib/platform/svgImageSize.js';
 import { readAvifDimensions, readBmpDimensions } from '../../lib/platform/avifBmpDimensions.js';
 
 export interface ImageIntrinsicSize {
@@ -117,6 +118,7 @@ export function readImageIntrinsicSize(bytes: Uint8Array): ImageIntrinsicSize | 
     readGifSize(bytes) ??
     readWebpSize(bytes) ??
     readAvifDimensions(bytes) ??
-    readBmpDimensions(bytes)
+    readBmpDimensions(bytes) ??
+    readSvgDimensions(new TextDecoder().decode(bytes.subarray(0, 4096)))
   );
 }

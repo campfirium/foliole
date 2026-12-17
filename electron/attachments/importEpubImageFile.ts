@@ -23,7 +23,8 @@ export async function importEpubImageFile(input: {
       status: 'error', error_code: 'node_not_found', message: 'The target node does not exist.', source_path: input.errorSource
     };
     const stage = await stageManagedAttachmentFileCopy({
-      sourcePath: input.sourcePath, contentHash: canonical.hash, mimeType: canonical.mimeType, originalName: input.originalName
+      sourcePath: input.sourcePath, contentHash: canonical.hash, mimeType: canonical.mimeType, originalName: input.originalName,
+      ...(canonical.bytes ? { bytes: canonical.bytes } : {})
     });
     await runWithDatabaseConnectionOwner(() => openDatabaseConnection().driver.execute(
       FRAMED_SYNC_RESOURCE_AVAILABILITY_SQL, [canonical.hash, 1]));
@@ -32,7 +33,7 @@ export async function importEpubImageFile(input: {
       size_bytes: canonical.sizeBytes, storage_key: canonical.storageKey, original_name: input.originalName,
       created_at: (await stat(stage.storagePath)).birthtime.toISOString(), attachment_record: stage.createdFile ? 'created' : 'reused',
       stored_file: stage.createdFile ? 'created' : 'reused',
-      intrinsic_size: readImageIntrinsicSize(await readAttachmentPrefix(input.sourcePath))
+      intrinsic_size: readImageIntrinsicSize(canonical.bytes ?? await readAttachmentPrefix(input.sourcePath))
     };
   });
 }

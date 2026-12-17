@@ -41,7 +41,7 @@ function importLocalImageAttachment(nodeId: string, sourcePath: string, label = 
     const prepared = prepareCanonicalImageAttachment(sourceBytes);
     if (!prepared) return { message: `Unsupported local image: ${label}`, reason: 'unsupported' as const, status: 'error' as const };
     storagePath = resolveAttachmentStoragePath(prepared.hash, undefined, prepared.mimeType);
-    createdFile = persistAttachmentFile(storagePath, sourceBytes);
+    createdFile = persistAttachmentFile(storagePath, prepared.bytes);
     openDatabaseConnection().driver.execute(FRAMED_SYNC_RESOURCE_AVAILABILITY_SQL, [prepared.hash, 1]);
     openDatabaseConnection().driver.transaction(() => {
       const driver = openDatabaseConnection().driver;

@@ -122,7 +122,7 @@ it('reuses the same attachment record when the same image enters the managed inb
 
 it('returns an explicit failed result for unsupported image types in managed inbox import', async () => {
   const managedRoot = path.join(tempRoot, 'managed-inbox-unsupported');
-  const sourcePath = path.join(managedRoot, 'vector.svg');
+  const sourcePath = path.join(managedRoot, 'vector.heic');
   await fs.mkdir(managedRoot, { recursive: true });
   await fs.writeFile(sourcePath, '<svg xmlns="http://www.w3.org/2000/svg"/>', 'utf8');
 
@@ -131,10 +131,10 @@ it('returns an explicit failed result for unsupported image types in managed inb
   expect(result).toEqual(expect.objectContaining({ consumed_count: 0, discovered_count: 1, failed_count: 1, imported_count: 0 }));
   expect(result.entries[0]).toEqual(
     expect.objectContaining({
-      failure_reason: 'Only png, jpg, jpeg, webp, gif, avif, and bmp images are supported.',
+      failure_reason: 'Only png, jpg, jpeg, webp, gif, avif, bmp, and svg images are supported.',
       result_status: 'failed',
       source_kind: 'markdown',
-      source_name: 'vector.svg'
+      source_name: 'vector.heic'
     })
   );
   await expect(fs.readFile(sourcePath, 'utf8')).resolves.toContain('<svg');
