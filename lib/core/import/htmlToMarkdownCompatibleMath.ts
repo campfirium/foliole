@@ -57,6 +57,12 @@ function resolveMathTex(node: HtmlElement) {
   return tex?.trim() ? tex : null;
 }
 
+/** The formula's TeX with bare dollars escaped and whitespace collapsed to one line, or null without a TeX source. */
+export function readMathTex(node: HtmlElement) {
+  const tex = resolveMathTex(node);
+  return tex === null ? null : escapeBareTexDollars(tex).replace(/\s+/g, ' ').trim();
+}
+
 export function renderMathElement(node: HtmlElement): MathRenderResult {
   const tex = resolveMathTex(node);
   if (tex === null) {

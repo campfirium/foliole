@@ -1,5 +1,6 @@
 import { parse, parseFragment, type DefaultTreeAdapterTypes } from 'parse5';
 
+import { renderEquationLayoutTable } from './htmlToMarkdownCompatibleEquationTables.js';
 import {
   collectHtmlFootnoteDefinitions,
   renderFootnoteDefinitionBlock,
@@ -108,7 +109,7 @@ function renderBlockNode(node: HtmlNode, warnings: Set<HtmlConversionWarning>, f
   if (node.tagName === 'hr') return ['---'];
   if (node.tagName === 'pre') return [renderCodeFence(node)];
   if (node.tagName === 'blockquote') return [prefixLines(joinBlocks(node.childNodes, warnings, footnoteDefinitions), '> ')];
-  if (node.tagName === 'table') return [renderTable(node, warnings, footnoteDefinitions, renderInlineNodes)];
+  if (node.tagName === 'table') return renderEquationLayoutTable(node) ?? [renderTable(node, warnings, footnoteDefinitions, renderInlineNodes)];
   if (node.tagName === 'ul' || node.tagName === 'ol') return renderList(node, warnings, footnoteDefinitions);
   const footnoteDefinition = renderFootnoteDefinitionBlock(node);
   if (footnoteDefinition) return [footnoteDefinition.markdown];

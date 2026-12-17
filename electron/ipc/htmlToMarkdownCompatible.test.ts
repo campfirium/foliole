@@ -175,3 +175,39 @@ describe('convertHtmlToMarkdownCompatible MathML', () => {
     expect(result.warnings).toEqual(['math_degraded']);
   });
 });
+
+function eqnCell(tex: string, display = 'inline') {
+  return `<td class="ltx_td ltx_eqn_cell">${mathml(`alttext="${tex}" display="${display}"`, '<mi>x</mi>', tex)}</td>`;
+}
+
+const PAD = '<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>';
+const tagCell = (n: string) => `<td rowspan="1" class="ltx_eqn_cell ltx_eqn_eqno"><span class="ltx_tag ltx_tag_equation ltx_align_right">(${n})</span></td>`;
+
+describe('convertHtmlToMarkdownCompatible formula layout tables', () => {
+  it('unwraps a numbered LaTeXML equation into a tagged block formula', () => {
+    const html = `<p>See</p><table id="S3.E1" class="ltx_equation ltx_eqn_table"><tbody><tr class="ltx_equation ltx_eqn_row">${PAD}${eqnCell('a=b', 'block')}${PAD}${tagCell('1')}</tr></tbody></table><p>Next</p>`;
+
+    expect(convertHtmlToMarkdownCompatible(html)).toEqual({ content: 'See\n\n$$\na=b \\tag{1}\n$$\n\nNext', warnings: [] });
+  });
+
+  it('writes each row of an aligned group as its own block formula', () => {
+    const html = '<table class="ltx_equationgroup ltx_eqn_align ltx_eqn_table">'
+      + `<tbody id="S3.Ex1"><tr class="ltx_equation ltx_eqn_row">${PAD}${eqnCell('\\displaystyle f(x)')}${eqnCell('\\displaystyle=x+1')}${tagCell('2a')}</tr></tbody>`
+      + `<tbody id="S3.Ex2"><tr class="ltx_equation ltx_eqn_row">${PAD}${eqnCell('\\displaystyle g(x)')}${eqnCell('\\displaystyle=2x')}${PAD}</tr></tbody></table>`;
+
+    expect(convertHtmlToMarkdownCompatible(html).content)
+      .toBe('$$\n\\displaystyle f(x) \\displaystyle=x+1 \\tag{2a}\n$$\n\n$$\n\\displaystyle g(x) \\displaystyle=2x\n$$');
+  });
+
+  it('keeps data tables that merely contain formulas as tables', () => {
+    const html = `<table><tr><th>Model</th><th>Cost</th></tr><tr><td>Base</td><td>${mathml('alttext="O(n)"', '<mi>n</mi>')}</td></tr></table>`;
+
+    expect(convertHtmlToMarkdownCompatible(html).content).toBe('| Model | Cost |\n| --- | --- |\n| Base | $O(n)$ |');
+  });
+
+  it('keeps an unmarked grid of unnumbered formulas as a table', () => {
+    const html = `<table><tr>${eqnCell('a')}${eqnCell('b')}</tr><tr>${eqnCell('c')}${eqnCell('d')}</tr></table>`;
+
+    expect(convertHtmlToMarkdownCompatible(html).content).not.toContain('$$');
+  });
+});
