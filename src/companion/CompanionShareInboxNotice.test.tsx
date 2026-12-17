@@ -62,3 +62,11 @@ it('removes a late native listener when its surface has already unmounted', asyn
   await act(async () => runtime.listen.mock.calls[0]![0]());
   expect(runtime.consume).toHaveBeenCalledTimes(1);
 });
+
+it('says what a shared web address became until the user closes the notice', async () => {
+  runtime.consume.mockResolvedValueOnce({ webLinkNotice: 'blocked' });
+  renderInbox();
+  expect(await screen.findByRole('status')).toHaveTextContent('This page needs a sign-in or check, so only the link was saved.');
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+});

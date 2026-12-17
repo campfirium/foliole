@@ -23,7 +23,7 @@ it('directly creates clipboard content and opens the created topic without anoth
   const { props } = renderSheet();
   expect(clipboard.readClipboardText).not.toHaveBeenCalled();
   paste();
-  await waitFor(() => expect(props.onSave).toHaveBeenCalledWith('# Title\n\nText'));
+  await waitFor(() => expect(props.onSave).toHaveBeenCalledWith('# Title\n\nText', { fromClipboard: true }));
   await waitFor(() => expect(props.onClipboardCreated).toHaveBeenCalledWith('captured'));
   expect(props.onOpenChange).toHaveBeenCalledWith(false);
 });
@@ -38,7 +38,7 @@ it('keeps typed input separate, includes edits during reading in the restored dr
   expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
   fireEvent.change(text(), { target: { value: 'Latest' } });
   await act(async () => resolve('Clipboard'));
-  expect(props.onSave).toHaveBeenCalledExactlyOnceWith('Clipboard');
+  expect(props.onSave).toHaveBeenCalledExactlyOnceWith('Clipboard', { fromClipboard: true });
   rerender(<CompanionCaptureSheet {...props} open={false} />);
   rerender(<CompanionCaptureSheet {...props} open />);
   expect(text()).toHaveValue('Latest');
@@ -62,7 +62,7 @@ it('reports access failure and allows a direct import retry', async () => {
   expect(props.onSave).not.toHaveBeenCalled();
   paste();
   await waitFor(() => expect(props.onClipboardCreated).toHaveBeenCalledWith('captured'));
-  expect(props.onSave).toHaveBeenCalledExactlyOnceWith('Retry');
+  expect(props.onSave).toHaveBeenCalledExactlyOnceWith('Retry', { fromClipboard: true });
 });
 
 it.each(['cancel', 'system-back'])('ignores late clipboard reads after %s and reopening', async close => {
@@ -91,7 +91,7 @@ it('keeps the window and draft on write failure and retries without mixing the d
   expect(props.onClipboardCreated).not.toHaveBeenCalled();
   paste();
   await waitFor(() => expect(props.onClipboardCreated).toHaveBeenCalledWith('captured'));
-  expect(props.onSave.mock.calls).toEqual([['Clipboard'], ['Clipboard']]);
+  expect(props.onSave.mock.calls).toEqual([['Clipboard', { fromClipboard: true }], ['Clipboard', { fromClipboard: true }]]);
 });
 
 it('retries only refresh after a committed import, even with an empty draft', async () => {
@@ -122,4 +122,14 @@ it('does not navigate when an earlier write completes after cancel and reopening
   rerender(<CompanionCaptureSheet {...props} open />);
   await act(async () => resolve({ nodeId: 'old-topic' }));
   expect(props.onClipboardCreated).not.toHaveBeenCalled();
+});
+
+it('opens what a pasted web address became and says so when that needs saying', async () => {
+  clipboard.readClipboardText.mockResolvedValue('https://blog.example/posts/1');
+  const { props } = renderSheet();
+  props.onSave.mockResolvedValueOnce({ nodeId: 'page', webLinkNotice: 'existing' });
+  paste();
+  await waitFor(() => expect(props.onClipboardCreated).toHaveBeenCalledWith('page'));
+  // The sheet stays open in this harness, so the notice behind it is found by its text.
+  expect(await screen.findByText('This page is already in your library, so it was not imported again.')).toBeInTheDocument();
 });

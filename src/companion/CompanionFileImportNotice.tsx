@@ -1,4 +1,5 @@
 import { useTranslation } from '../shared/localization/LocalizationProvider';
+import type { CompanionWebLinkNotice } from '../shared/platform/companion/runtime/companionWebLinkImport';
 import type { SelectedImportWarning } from '../shared/platform/import/selectedImportFile';
 import type { SelectedSkippedImages } from '../shared/platform/import/selectedSkippedImages';
 import { AppButton, appShelllessSurfaceClassName } from '../shared/ui';
@@ -30,14 +31,17 @@ function SkippedImageList({ documents }: { documents: readonly SelectedSkippedIm
 export function CompanionFileImportNotice(props: {
   warning: SelectedImportWarning | null;
   skippedImages?: readonly SelectedSkippedImages[];
+  /** What a pasted web address became; shown alone when the import had no other warning. */
+  webLinkNotice?: CompanionWebLinkNotice | null;
   onClose(): void;
 }) {
   const t = useTranslation();
-  if (!props.warning) return null;
+  if (!props.warning && !props.webLinkNotice) return null;
   return <div className="pointer-events-none fixed inset-0 z-workspace-overlay flex items-center justify-center px-6">
     <div className={appShelllessSurfaceClassName('pointer-events-auto flex w-full max-w-sm flex-col gap-3 px-4 py-3 text-ui-md')}>
       <div role="alert" className="flex flex-col gap-3">
-        {props.skippedImages?.length ? <SkippedImageList documents={props.skippedImages} />
+        {!props.warning ? <p>{t(`companion.webLink.${props.webLinkNotice!}`)}</p>
+          : props.skippedImages?.length ? <SkippedImageList documents={props.skippedImages} />
           : <p>{t(props.warning === 'images'
             ? 'companion.capture.import.imagesUnavailable' : 'companion.capture.import.conversionIncomplete')}</p>}
       </div>

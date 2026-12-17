@@ -4,7 +4,7 @@ import type { NativeCompanionFramedPayloadBudgetPlugin } from '../../../lib/plat
 import type { NativeCompanionSignedRequestHeaders } from '../../../lib/platform/nativeCompanionSyncContract';
 import type { NativeHttpCancellation, NativeRequestSyncHttpPlugin } from '../../../lib/platform/nativeRequestSyncHttpContract';
 import type { NativeWebDavRelayHttpPlugin } from '../../../lib/platform/nativeWebDavRelayHttpContract';
-import type { RemoteImageResourcePlugin } from '../../../lib/platform/remoteImageResourceContract';
+import type { RemoteImageResourcePlugin, RemoteWebPagePlugin } from '../../../lib/platform/remoteImageResourceContract';
 import type { SyncParticipationSnapshot } from '../../../lib/platform/syncParticipationContract';
 import type { SyncTriggerReason } from '../../../lib/platform/syncTriggerContract';
 
@@ -38,7 +38,7 @@ export interface CompanionSyncGroupProviderState {
 export type CompanionSyncParticipationState = SyncParticipationSnapshot;
 
 export interface CompanionWorkspaceSyncPlugin
-  extends AttachmentMaintenanceHostPlugin, RemoteImageResourcePlugin,
+  extends AttachmentMaintenanceHostPlugin, RemoteImageResourcePlugin, RemoteWebPagePlugin,
   NativeCompanionFramedPayloadBudgetPlugin, NativeCompanionFramedFilesPlugin, NativeRequestSyncHttpPlugin, NativeWebDavRelayHttpPlugin {
   desktopHttpRequest(args: {
     body?: string;

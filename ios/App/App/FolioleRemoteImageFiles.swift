@@ -16,6 +16,13 @@ extension FolioleCompanionSyncPlugin {
         }
     }
 
+    @objc func readRemoteWebPage(_ call: CAPPluginCall) {
+        Task {
+            do { call.resolve(try await FolioleRemoteImageFiles.readPage(call.getString("url") ?? "")) }
+            catch { call.reject("Page download failed: \(error.localizedDescription)") }
+        }
+    }
+
     @objc func writeImageAttachment(_ call: CAPPluginCall) {
         Task {
             do { call.resolve(try FolioleRemoteImageFiles.write(call)) }
@@ -27,23 +34,39 @@ extension FolioleCompanionSyncPlugin {
 enum FolioleRemoteImageFiles {
     private static let maxBytes = 32 * 1024 * 1024
 
+    private static let pageMaxBytes = 5 * 1024 * 1024
+
     static func read(_ value: String) async throws -> JSObject {
+        guard let result = try await fetch(value, limit: maxBytes, request: 30, resource: 60) else {
+            throw invalid("Image too large")
+        }
+        return result
+    }
+
+    /** One public page, without following redirects; a body over 5 MB answers tooLarge instead of its bytes. */
+    static func readPage(_ value: String) async throws -> JSObject {
+        try await fetch(value, limit: pageMaxBytes, request: 15, resource: 30, contentType: true) ?? ["status": 200, "tooLarge": true]
+    }
+
+    private static func fetch(_ value: String, limit: Int, request: TimeInterval, resource: TimeInterval,
+                              contentType: Bool = false) async throws -> JSObject? {
         guard let url = URL(string: value), ["http", "https"].contains(url.scheme ?? ""),
-              url.user == nil, url.password == nil else { throw invalid("Invalid image URL") }
+              url.user == nil, url.password == nil else { throw invalid("Invalid URL") }
         let configuration = URLSessionConfiguration.ephemeral
-        configuration.timeoutIntervalForRequest = 30
-        configuration.timeoutIntervalForResource = 60
+        configuration.timeoutIntervalForRequest = request
+        configuration.timeoutIntervalForResource = resource
         let session = URLSession(configuration: configuration, delegate: ImageRedirectDelegate(), delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         let (stream, response) = try await session.bytes(from: url)
-        guard let http = response as? HTTPURLResponse else { throw invalid("Invalid image response") }
+        guard let http = response as? HTTPURLResponse else { throw invalid("Invalid response") }
         var result: JSObject = ["status": http.statusCode]
         if let location = http.value(forHTTPHeaderField: "Location") { result["location"] = location }
+        if contentType, let type = http.value(forHTTPHeaderField: "Content-Type") { result["contentType"] = type }
         guard (200..<300).contains(http.statusCode) else { return result }
-        if response.expectedContentLength > maxBytes { throw invalid("Image too large") }
+        if response.expectedContentLength > limit { return nil }
         var bytes = Data()
         for try await byte in stream {
-            if bytes.count >= maxBytes { throw invalid("Image too large") }
+            if bytes.count >= limit { return nil }
             bytes.append(byte)
         }
         result["bytesBase64"] = bytes.base64EncodedString()

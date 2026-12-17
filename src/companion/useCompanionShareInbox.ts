@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { TextBodyTooLargeError } from '../../lib/core/nodes/textBodyBudget';
+import type { CompanionWebLinkNotice } from '../shared/platform/companion/runtime/companionWebLinkImport';
 
 import { consumeCompanionShareInbox, listenForCompanionShares } from './companionShareInboxRuntime';
 import type { useCompanionWorkspaceSync } from './useCompanionWorkspaceSync';
@@ -10,6 +11,7 @@ export function useCompanionShareInbox(workspace: ReturnType<typeof useCompanion
   workspaceRef.current = workspace;
   const [failed, setFailed] = useState<false | 'incomplete' | 'text-too-large'>(false);
   const [pending, setPending] = useState(false);
+  const [webLinkNotice, setWebLinkNotice] = useState<CompanionWebLinkNotice | null>(null);
   const retryRef = useRef<() => void>(() => {});
   const hasWorkspaceSnapshot = Boolean(workspace.state.workspace_snapshot);
 
@@ -26,8 +28,11 @@ export function useCompanionShareInbox(workspace: ReturnType<typeof useCompanion
       do {
         rerun = false;
         try {
-          await consumeCompanionShareInbox(workspaceRef.current);
-          if (!disposed) setFailed(false);
+          const notice = (await consumeCompanionShareInbox(workspaceRef.current))?.webLinkNotice;
+          if (!disposed) {
+            setFailed(false);
+            if (notice) setWebLinkNotice(notice);
+          }
         } catch (error) {
           if (!disposed) setFailed(error instanceof TextBodyTooLargeError ? 'text-too-large' : 'incomplete');
         }
@@ -50,5 +55,6 @@ export function useCompanionShareInbox(workspace: ReturnType<typeof useCompanion
       void remove?.();
     };
   }, [hasWorkspaceSnapshot, workspace.isWorkspaceSyncStateReady]);
-  return { failed, pending, retry: () => retryRef.current(), dismiss: () => setFailed(false) };
+  return { failed, pending, retry: () => retryRef.current(), dismiss: () => setFailed(false),
+    webLinkNotice, dismissWebLinkNotice: () => setWebLinkNotice(null) };
 }

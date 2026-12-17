@@ -19,25 +19,43 @@ final class FolioleRemoteImageFiles {
     private static final int MAX_BYTES = 32 * 1024 * 1024;
     private FolioleRemoteImageFiles() {}
 
+    private static final int PAGE_MAX_BYTES = 5 * 1024 * 1024;
+
     static JSObject read(PluginCall call) throws Exception {
-        URL url = new URL(required(call, "url"));
+        JSObject result = fetch(required(call, "url"), MAX_BYTES, 15000, 30000, false);
+        if (result == null) throw new IllegalArgumentException("Image too large");
+        return result;
+    }
+
+    /** One public page, without following redirects; a body over 5 MB answers tooLarge instead of its bytes. */
+    static JSObject readPage(PluginCall call) throws Exception {
+        JSObject result = fetch(required(call, "url"), PAGE_MAX_BYTES, 15000, 15000, true);
+        return result != null ? result : new JSObject().put("status", 200).put("tooLarge", true);
+    }
+
+    private static JSObject fetch(String value, int limit, int connectTimeout, int readTimeout, boolean contentType)
+        throws Exception {
+        URL url = new URL(value);
         if (!(url.getProtocol().equals("https") || url.getProtocol().equals("http")) || url.getUserInfo() != null) {
-            throw new IllegalArgumentException("Invalid image URL");
+            throw new IllegalArgumentException("Invalid URL");
         }
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
         connection.setInstanceFollowRedirects(false);
-        connection.setConnectTimeout(15000);
-        connection.setReadTimeout(30000);
+        connection.setConnectTimeout(connectTimeout);
+        connection.setReadTimeout(readTimeout);
         try {
-            if (BuildConfig.DEBUG) android.util.Log.d("FolioleImage", "readRemoteImageResponse");
             int status = connection.getResponseCode();
             JSObject result = new JSObject().put("status", status);
             String location = connection.getHeaderField("Location");
             if (location != null) result.put("location", location);
+            String type = connection.getContentType();
+            if (contentType && type != null) result.put("contentType", type);
             if (status >= 200 && status < 300) {
-                if (connection.getContentLengthLong() > MAX_BYTES) throw new IllegalArgumentException("Image too large");
+                if (connection.getContentLengthLong() > limit) return null;
                 try (InputStream stream = connection.getInputStream()) {
-                    result.put("bytesBase64", Base64.encodeToString(readBounded(stream), Base64.NO_WRAP));
+                    byte[] bytes = readBounded(stream, limit);
+                    if (bytes == null) return null;
+                    result.put("bytesBase64", Base64.encodeToString(bytes, Base64.NO_WRAP));
                 }
             }
             return result;
@@ -76,12 +94,12 @@ final class FolioleRemoteImageFiles {
         } finally { temporary.delete(); }
     }
 
-    private static byte[] readBounded(InputStream stream) throws Exception {
+    private static byte[] readBounded(InputStream stream, int limit) throws Exception {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         byte[] buffer = new byte[16384];
         int count;
         while ((count = stream.read(buffer)) != -1) {
-            if (output.size() + count > MAX_BYTES) throw new IllegalArgumentException("Image too large");
+            if (output.size() + count > limit) return null;
             output.write(buffer, 0, count);
         }
         return output.toByteArray();

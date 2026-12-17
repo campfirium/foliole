@@ -1,11 +1,14 @@
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
+import { parseSingleWebLink } from '../../lib/core/import/webLinkDetection';
 import { assertTextBodyWithinBudget, TextBodyTooLargeError } from '../../lib/core/nodes/textBodyBudget';
-import { combineNativeCompanionShareParts } from '../../lib/platform/companionShareInboxContract';
+import { combineNativeCompanionShareParts, readSingleSharedWebLink } from '../../lib/platform/companionShareInboxContract';
+import { importCompanionWebLink, type CompanionWebLinkNotice } from '../shared/platform/companion/runtime/companionWebLinkImport';
 import {
   acknowledgeCompanionShare,
   FolioleCompanionShareInbox,
   loadPendingCompanionShares
 } from '../shared/platform/companion/shareInbox';
+import { isAvailableNativeCompanionRuntime } from '../shared/platform/companionWorkspaceRuntimeRepository';
 
 import { persistCompanionCapturedText } from './companionCaptureTextActions';
 
@@ -23,7 +26,8 @@ function stableShareVersionId(deliveryId: string) {
   return `ver_share_${deliveryId.toLowerCase()}`;
 }
 
-export async function consumeCompanionShareInbox(workspace: ShareInboxWorkspace) {
+export async function consumeCompanionShareInbox(workspace: ShareInboxWorkspace,
+  importWebLink: typeof importCompanionWebLink = importCompanionWebLink) {
   // Android product decision (2026-10-04): save valid shares without secondary confirmation.
   // The public entry cannot prove a Sharesheet selection; unsolicited content from another
   // installed app is an accepted quick-capture tradeoff. Do not add confirmation solely
@@ -32,6 +36,7 @@ export async function consumeCompanionShareInbox(workspace: ShareInboxWorkspace)
   let blankAcknowledgementFailure: { error: unknown } | undefined;
   let snapshot = workspace.state.workspace_snapshot;
   let oversizedShare: TextBodyTooLargeError | undefined;
+  let webLinkNotice: CompanionWebLinkNotice | undefined;
   for (const item of await loadPendingCompanionShares()) {
     const text = combineNativeCompanionShareParts(item.parts);
     if (!text) {
@@ -52,6 +57,16 @@ export async function consumeCompanionShareInbox(workspace: ShareInboxWorkspace)
       oversizedShare ??= error;
       continue;
     }
+    // A share that is one web address becomes the page itself; the delivery stays queued until that is saved.
+    const link = isAvailableNativeCompanionRuntime() ? readSingleSharedWebLink(item.parts, parseSingleWebLink) : null;
+    const web = link ? await importWebLink(link) : null;
+    if (web?.kind === 'imported') {
+      if (web.notice) webLinkNotice = web.notice;
+      await workspace.refreshAfterMutation();
+      await acknowledgeCompanionShare(item.delivery_id);
+      continue;
+    }
+    if (web) webLinkNotice = web.reason;
     const result = await persistCompanionCapturedText({
       deviceId: workspace.bootstrapState.device_id,
       nodeId: stableShareNodeId(item.delivery_id),
@@ -68,6 +83,7 @@ export async function consumeCompanionShareInbox(workspace: ShareInboxWorkspace)
   }
   if (oversizedShare) throw oversizedShare;
   if (blankAcknowledgementFailure) throw blankAcknowledgementFailure.error;
+  return { webLinkNotice };
 }
 
 export function listenForCompanionShares(listener: () => void) {

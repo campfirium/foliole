@@ -3,7 +3,9 @@ import { beforeEach, expect, it, vi } from 'vitest';
 const runtime = vi.hoisted(() => ({
   acknowledge: vi.fn(),
   load: vi.fn(),
-  persist: vi.fn()
+  native: vi.fn(),
+  persist: vi.fn(),
+  web: vi.fn()
 }));
 
 vi.mock('../shared/platform/companion/shareInbox', () => ({
@@ -12,6 +14,8 @@ vi.mock('../shared/platform/companion/shareInbox', () => ({
   loadPendingCompanionShares: runtime.load
 }));
 vi.mock('./companionCaptureTextActions', () => ({ persistCompanionCapturedText: runtime.persist }));
+vi.mock('../shared/platform/companionWorkspaceRuntimeRepository', () => ({ isAvailableNativeCompanionRuntime: runtime.native }));
+vi.mock('../shared/platform/companion/runtime/companionWebLinkImport', () => ({ importCompanionWebLink: runtime.web }));
 
 import { consumeCompanionShareInbox } from './companionShareInboxRuntime';
 
@@ -71,4 +75,63 @@ it('reports the oversized share while acknowledging a later valid share', async 
   expect(runtime.persist).toHaveBeenCalledTimes(1);
   expect(runtime.persist).toHaveBeenCalledWith(expect.objectContaining({ text: 'Short note' }));
   expect(runtime.acknowledge.mock.calls).toEqual([[valid.delivery_id]]);
+});
+
+const linkShare = (id: string, parts: { kind: 'text' | 'title' | 'url'; value: string }[]) => ({
+  delivery_id: `00000000-0000-4000-8000-00000000000${id}`, received_at: '2026-12-17T00:00:00.000Z', parts
+});
+const workspace = () => ({
+  bootstrapState: { device_id: 'device' }, refreshAfterMutation: vi.fn(async () => undefined),
+  state: { workspace_snapshot: {} as never }
+});
+
+it('brings in the page of a shared web address and acknowledges the share only after it is saved', async () => {
+  runtime.native.mockReturnValue(true);
+  runtime.load.mockResolvedValue([linkShare('4', [
+    { kind: 'title', value: 'Mamba' }, { kind: 'url', value: 'https://arxiv.org/abs/2312.00752' },
+    { kind: 'text', value: 'https://arxiv.org/abs/2312.00752' }
+  ])]);
+  runtime.web.mockResolvedValue({ kind: 'imported', nodeId: 'node-page' });
+  const target = workspace();
+
+  await expect(consumeCompanionShareInbox(target)).resolves.toEqual({ webLinkNotice: undefined });
+
+  expect(runtime.web).toHaveBeenCalledWith('https://arxiv.org/abs/2312.00752');
+  expect(runtime.persist).not.toHaveBeenCalled();
+  expect(target.refreshAfterMutation.mock.invocationCallOrder[0]!)
+    .toBeLessThan(runtime.acknowledge.mock.invocationCallOrder[0]!);
+  expect(runtime.acknowledge).toHaveBeenCalledWith('00000000-0000-4000-8000-000000000004');
+});
+
+it('keeps a page that cannot be brought in as its link, and says why', async () => {
+  runtime.native.mockReturnValue(true);
+  runtime.load.mockResolvedValue([linkShare('5', [{ kind: 'url', value: 'https://www.zhihu.com/question/1' }])]);
+  runtime.web.mockResolvedValue({ kind: 'fallback', reason: 'blocked' });
+  runtime.persist.mockResolvedValue({ nodeId: 'node-share', snapshot: {} });
+
+  await expect(consumeCompanionShareInbox(workspace())).resolves.toEqual({ webLinkNotice: 'blocked' });
+  expect(runtime.persist).toHaveBeenCalledWith(expect.objectContaining({ text: 'https://www.zhihu.com/question/1' }));
+  expect(runtime.acknowledge).toHaveBeenCalledWith('00000000-0000-4000-8000-000000000005');
+});
+
+it('leaves the share queued when bringing in the page fails, so it runs again', async () => {
+  runtime.native.mockReturnValue(true);
+  runtime.load.mockResolvedValue([linkShare('6', [{ kind: 'url', value: 'https://example.org/post' }])]);
+  runtime.web.mockRejectedValue(new Error('storage unavailable'));
+
+  await expect(consumeCompanionShareInbox(workspace())).rejects.toThrow('storage unavailable');
+  expect(runtime.acknowledge).not.toHaveBeenCalled();
+});
+
+it('saves a share with other words or several addresses as text', async () => {
+  runtime.native.mockReturnValue(true);
+  runtime.load.mockResolvedValue([
+    linkShare('7', [{ kind: 'text', value: 'Read this https://example.org/post' }]),
+    linkShare('8', [{ kind: 'url', value: 'https://example.org/a' }, { kind: 'text', value: 'https://example.org/b' }])
+  ]);
+  runtime.persist.mockResolvedValue({ nodeId: 'node-share', snapshot: {} });
+
+  await consumeCompanionShareInbox(workspace());
+  expect(runtime.web).not.toHaveBeenCalled();
+  expect(runtime.persist).toHaveBeenCalledTimes(2);
 });

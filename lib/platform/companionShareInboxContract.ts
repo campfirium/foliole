@@ -37,3 +37,18 @@ export function isNativeCompanionShareInboxPayload(value: unknown): value is Nat
     ))
   ));
 }
+
+/**
+ * The one web address a share carries, when it carries nothing else to keep: a title may come with it, and a text
+ * part that is only the same address. Several addresses or any other words stay a text share.
+ */
+export function readSingleSharedWebLink(parts: NativeCompanionSharePart[], parse: (text: string) => string | null) {
+  const links = new Set<string>();
+  for (const part of parts) {
+    if (part.kind === 'title' || !part.value.trim()) continue;
+    const link = parse(part.value);
+    if (!link) return null;
+    links.add(link);
+  }
+  return links.size === 1 ? [...links][0]! : null;
+}

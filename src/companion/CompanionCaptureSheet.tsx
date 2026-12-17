@@ -20,7 +20,7 @@ import {
 } from '../shared/ui';
 
 import { COMPANION_ANDROID_CAPTURE_BACK_EVENT } from './companionAndroidBackEvent';
-import type { CompanionCaptureTextSaveError, CompanionCaptureTextSaveResult } from './companionCaptureTextController';
+import type { CompanionCaptureSaveOptions, CompanionCaptureTextSaveError, CompanionCaptureTextSaveResult } from './companionCaptureTextController';
 import { companionMobileRailClassName } from './companionCssCompatibility';
 import { CompanionEpubSplitDialog } from './CompanionEpubSplitDialog';
 import { CompanionFileImportNotice } from './CompanionFileImportNotice';
@@ -157,7 +157,7 @@ function CaptureEpubDialogs({ epubMode, epubSplit, importWarning }: ReturnType<t
 
 export function CompanionCaptureSheet(props: {
   draftScope: string;
-  onSave(text: string): Promise<CompanionCaptureTextSaveResult>;
+  onSave(text: string, options?: CompanionCaptureSaveOptions): Promise<CompanionCaptureTextSaveResult>;
   onImportFile?(files: readonly SelectedImportFile[], signal?: AbortSignal,
     chooseEpubSplit?: ChooseEpubSplit): Promise<CompanionCaptureTextSaveResult>;
   onClipboardCreated?(nodeId: string): void;
@@ -209,7 +209,7 @@ export function CompanionCaptureSheet(props: {
       </AppDialogPortal>}
     </AppDialog>
     <CaptureEpubDialogs {...state} />
-    <CompanionFileImportNotice warning={state.importWarning} skippedImages={state.skippedImages}
+    <CompanionFileImportNotice warning={state.importWarning} skippedImages={state.skippedImages} webLinkNotice={state.webLinkNotice}
       onClose={state.dismissImportWarning} />
     </>
   );

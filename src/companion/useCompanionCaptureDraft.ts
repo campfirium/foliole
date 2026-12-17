@@ -5,7 +5,7 @@ import type { SelectedImportFile, SelectedImportWarning } from '../shared/platfo
 import type { SelectedSkippedImages } from '../shared/platform/import/selectedSkippedImages';
 
 import { clearCaptureBackDraft, persistCaptureBackDraft, readCaptureBackDraft } from './companionCaptureDraftStorage';
-import type { CompanionCaptureTextSaveError, CompanionCaptureTextSaveResult } from './companionCaptureTextController';
+import type { CompanionCaptureSaveOptions, CompanionCaptureTextSaveError, CompanionCaptureTextSaveResult } from './companionCaptureTextController';
 import { useCompanionEpubReadingMode, type CompanionEpubReadingModeChoice } from './useCompanionEpubReadingMode';
 import { useCompanionEpubSplit } from './useCompanionEpubSplit';
 
@@ -16,6 +16,7 @@ function useCaptureDraftState(open: boolean, draftScope: string) {
   const [retryRefresh, setRetryRefresh] = useState<(() => Promise<unknown>) | null>(null);
   const [importWarning, setImportWarning] = useState<SelectedImportWarning | null>(null);
   const [skippedImages, setSkippedImages] = useState<SelectedSkippedImages[]>([]);
+  const [webLinkNotice, setWebLinkNotice] = useState<CompanionCaptureWebLinkNotice | null>(null);
   const attempt = useRef({ session: 0, busy: false, controller: null as AbortController | null });
   const preserveOnClose = useRef(false);
   const wasOpen = useRef(open);
@@ -42,16 +43,18 @@ function useCaptureDraftState(open: boolean, draftScope: string) {
   };
   return {
     draft, error, isSaving, retryRefresh, attempt, resetDraft, preserveOnClose, importWarning, setImportWarning,
-    skippedImages, setSkippedImages,
+    skippedImages, setSkippedImages, webLinkNotice, setWebLinkNotice,
     setError, setIsSaving, setRetryRefresh, handleDraftChange
   };
 }
+
+type CompanionCaptureWebLinkNotice = NonNullable<Extract<CompanionCaptureTextSaveResult, { nodeId: string }>['webLinkNotice']>;
 
 export type CompanionCaptureOpenChange = (open: boolean, reason?: 'saving-draft' | 'preserve-draft') => void;
 
 interface CaptureDraftProps {
   draftScope: string;
-  onSave(text: string): Promise<CompanionCaptureTextSaveResult>;
+  onSave(text: string, options?: CompanionCaptureSaveOptions): Promise<CompanionCaptureTextSaveResult>;
   onImportFile?(files: readonly SelectedImportFile[], signal?: AbortSignal,
     chooseEpubSplit?: ChooseEpubSplit): Promise<CompanionCaptureTextSaveResult>;
   onClipboardCreated?(nodeId: string): void;
@@ -79,8 +82,8 @@ export function useCompanionCaptureDraft(props: CaptureDraftProps) {
   const saveText = createCaptureTextSaver(props, state, handleOpenChange, { offerEpubMode: epubMode.offer, askEpubSplit: epubSplit.ask });
   return {
     epubMode, epubSplit: epubSplit.question, draft, error, isSaving, isSaved: Boolean(retryRefresh), importWarning: state.importWarning,
-    skippedImages: state.skippedImages,
-    dismissImportWarning: () => { state.setImportWarning(null); state.setSkippedImages([]); },
+    skippedImages: state.skippedImages, webLinkNotice: state.webLinkNotice,
+    dismissImportWarning: () => { state.setImportWarning(null); state.setSkippedImages([]); state.setWebLinkNotice(null); },
     canSave: (Boolean(retryRefresh) || draft.trim().length > 0) && !isSaving,
     handleDraftChange, handleOpenChange, handleSave: () => saveText(draft, false),
     handleSaveClipboard: (text: string) => saveText(text, true), closeForSystemBack,
@@ -103,6 +106,7 @@ function createCaptureCompletion(props: CaptureDraftProps, state: ReturnType<typ
       return;
     }
     if (warning) state.setImportWarning(warning);
+    state.setWebLinkNotice(result.webLinkNotice ?? null);
     state.setSkippedImages(result.skippedImages ?? []);
     if (options.clipboard) {
       persistCaptureBackDraft(props.draftScope, draft);
@@ -142,7 +146,7 @@ function createCaptureTextSaver(props: CaptureDraftProps, state: ReturnType<type
     try {
       let result: CompanionCaptureTextSaveResult | null = null;
       if (retryRefresh) { await retryRefresh(); return; }
-      else if (typeof text === 'string') result = await props.onSave(text);
+      else if (typeof text === 'string') result = await (clipboard ? props.onSave(text, { fromClipboard: true }) : props.onSave(text));
       else if (props.onImportFile) {
         result = await props.onImportFile(text, controller?.signal,
           (fileName, outlines) => epub.askEpubSplit(fileName, outlines, controller?.signal));

@@ -26,6 +26,15 @@ export function CompanionShareInboxNotice(props: {
           </div>
         </div>
       </div>
+    ) : share.webLinkNotice ? (
+      <div className="pointer-events-none fixed inset-0 z-workspace-overlay flex items-center justify-center px-6">
+        <div className={appShelllessSurfaceClassName('pointer-events-auto flex max-w-sm flex-col gap-3 px-4 py-3 text-ui-md')}>
+          <p role="status">{t(`companion.webLink.${share.webLinkNotice}`)}</p>
+          <div className="flex justify-end">
+            <AppButton onClick={share.dismissWebLinkNotice} variant="ghost">{t('companion.capture.close')}</AppButton>
+          </div>
+        </div>
+      </div>
     ) : null}
   </>;
 }

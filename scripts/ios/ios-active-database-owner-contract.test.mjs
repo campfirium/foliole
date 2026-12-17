@@ -34,7 +34,7 @@ describe('iOS active database ownership', () => {
       'releaseFramedSyncPayloadLoan', 'validateFramedSyncPayloadLoan',
       'acceptSyncGroupJoinRequest', 'beginSyncRun', 'desktopHttpRequest',
       'loadDiscoveryCandidates', 'loadSyncGroupDeviceIdentity', 'loadSyncGroupProviderState',
-      'loadSyncParticipationState', 'maintainAttachmentFiles', 'readRemoteImageResponse',
+      'loadSyncParticipationState', 'maintainAttachmentFiles', 'readRemoteImageResponse', 'readRemoteWebPage',
       'rejectSyncGroupJoinRequest',
       'resolveAttachmentResource',
       'resolveSyncGroupDataRequest', 'setSyncEnabled', 'setSyncPaused', 'setSyncScreenAwake',

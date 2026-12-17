@@ -20,7 +20,8 @@ import { iosCompanionContentHash, iosCompanionHostName, markIosCompanionMutation
 
 /** Called inside the current library writer transaction after validating the target. */
 export async function persistCompanionImportedTextWithDb(db: DbPort, prepared: PreparedImportRecord, parentNodeId: string,
-  resourceReferences: NodeResourceReference[] = [], chapters: (PreparedBookNode & { resourceReferences: NodeResourceReference[] })[] = []) {
+  resourceReferences: NodeResourceReference[] = [], chapters: (PreparedBookNode & { resourceReferences: NodeResourceReference[] })[] = [],
+  imageSources?: Record<string, string>) {
   if (!prepared.content.trim()) throw new Error('The selected file has no readable text.');
   const title = await resolveTitle(db, prepared.nodeTitle);
   const node: WorkspaceNodeSnapshot = {
@@ -29,7 +30,7 @@ export async function persistCompanionImportedTextWithDb(db: DbPort, prepared: P
     openingText: resolveNodeOpeningText(prepared.content, title), anchorLink: null,
     createdAt: prepared.importedAt, updatedAt: prepared.importedAt, reading: null, reveal: null, review: null,
     importSourceFingerprint: prepared.sourceFingerprint, importContentFingerprint: prepared.contentFingerprint,
-    resourceReferences
+    resourceReferences, ...(imageSources && Object.keys(imageSources).length ? { imageSources } : {})
   };
   const hostName = await iosCompanionHostName(db);
   const { nodes, childIdsByParent, wholeOpenings } = buildImportedBookNodes(node, prepared, chapters);
