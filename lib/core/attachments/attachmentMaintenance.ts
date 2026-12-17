@@ -1,8 +1,15 @@
+import { ATTACHMENT_DELETE_BATCH } from '../../platform/attachmentMaintenanceContract.js';
 import type {
-  AttachmentFileEntry, AttachmentMaintenanceRequest, AttachmentMaintenanceStatus, AttachmentObservationState,
-  AttachmentMaintenanceResult, AttachmentObservationRequest, AttachmentObservationResult, AttachmentStatusRequest
+  AttachmentDeleteResult, AttachmentFileEntry, AttachmentMaintenanceRequest, AttachmentMaintenanceStatus,
+  AttachmentObservationState, AttachmentMaintenanceResult, AttachmentObservationRequest, AttachmentObservationResult,
+  AttachmentDeleteRequest, AttachmentStatusRequest
 } from '../../platform/attachmentMaintenanceContract.js';
 
+/**
+ * `move(key, true)` puts a file in the staging folder and `removeTrash` deletes it from there. A deletion is
+ * those two steps back to back; a file found in staging later (an interrupted deletion, or the former
+ * user-visible cleanup folder) goes back to the attachment folder, because only references decide deletion.
+ */
 export interface AttachmentMaintenancePort {
   generation(): Promise<string>;
   references(): Promise<{ revision: string; storageKeys: string[] } | null>;
@@ -18,6 +25,9 @@ export interface AttachmentMaintenancePort {
 export function maintainAttachments(port: AttachmentMaintenancePort, request: AttachmentObservationRequest,
   day: string, signal?: AbortSignal): Promise<AttachmentObservationResult>;
 // eslint-disable-next-line no-redeclare -- Action-specific TypeScript overloads share one implementation.
+export function maintainAttachments(port: AttachmentMaintenancePort, request: AttachmentDeleteRequest,
+  day: string, signal?: AbortSignal): Promise<AttachmentDeleteResult>;
+// eslint-disable-next-line no-redeclare -- Action-specific TypeScript overloads share one implementation.
 export function maintainAttachments(port: AttachmentMaintenancePort, request: AttachmentStatusRequest,
   day: string, signal?: AbortSignal): Promise<AttachmentMaintenanceStatus>;
 // eslint-disable-next-line no-redeclare -- Action-specific TypeScript overloads share one implementation.
@@ -31,6 +41,7 @@ export async function maintainAttachments(
   const stored = await port.readState();
   validateObservationState(stored);
   const state = stateForGeneration(stored, generation);
+  await returnStagedFiles(port, state, signal);
   if (request.action === 'configure') {
     const threshold = request.settings.observationThreshold;
     if (!Number.isSafeInteger(threshold) || threshold < 1 || typeof request.settings.automatic !== 'boolean') {
@@ -39,30 +50,13 @@ export async function maintainAttachments(
     Object.assign(state, request.settings);
     await port.writeState(state);
   }
-  if (request.action === 'restore') {
-    for (const key of request.storageKeys) { signal?.throwIfAborted(); await port.move(key, false); delete state.counts[key]; }
-    await port.writeState(state);
-  }
-  if (request.action === 'empty-trash') {
-    for (const file of await port.inventory(true)) { signal?.throwIfAborted(); await port.removeTrash(file.storageKey); }
-  }
-  if (request.action === 'remove-trash-files') {
-    const trashed = new Set((await port.inventory(true)).map((file) => file.storageKey));
-    for (const key of request.storageKeys.filter((entry) => trashed.has(entry))) { signal?.throwIfAborted(); await port.removeTrash(key); }
-  }
   if (request.action === 'unreferenced') {
     const found = await unreferencedFiles(port, state, signal);
     return { ...await status(port, state), ...(found ? { unreferenced: found.files } : {}) };
   }
-  if (request.action === 'trash-files') {
-    await trashChosenFiles(port, state, request.storageKeys, signal);
-  }
+  if (request.action === 'delete-files') return deleteUnreferenced(port, state, request.storageKeys, signal);
   if (request.action === 'observe') {
-    return { observationComplete: await observeAndClean(port, state, 'observe', day, signal) };
-  }
-  if (request.action === 'clean') {
-    const complete = await observeAndClean(port, state, 'clean', day, signal);
-    return { ...await status(port, state), observationComplete: complete };
+    return { observationComplete: await observeAndClean(port, state, day, signal) };
   }
   return status(port, state);
 }
@@ -84,8 +78,19 @@ function stateForGeneration(stored: AttachmentObservationState | null, generatio
     counts: stored?.databaseGeneration === generation ? { ...stored.counts } : {} };
 }
 
-async function observeAndClean(port: AttachmentMaintenancePort, state: AttachmentObservationState,
-  action: 'observe' | 'clean', day: string, signal?: AbortSignal) {
+/** Restored files start their unused days again from zero. */
+async function returnStagedFiles(port: AttachmentMaintenancePort, state: AttachmentObservationState, signal?: AbortSignal) {
+  const staged = await port.inventory(true);
+  if (!staged.length) return;
+  for (const file of staged) {
+    signal?.throwIfAborted();
+    await port.move(file.storageKey, false);
+    delete state.counts[file.storageKey];
+  }
+  await port.writeState(state);
+}
+
+async function observeAndClean(port: AttachmentMaintenancePort, state: AttachmentObservationState, day: string, signal?: AbortSignal) {
   signal?.throwIfAborted();
   const snapshot = await port.references();
   if (snapshot === null) return false;
@@ -93,7 +98,7 @@ async function observeAndClean(port: AttachmentMaintenancePort, state: Attachmen
   const references = new Set(snapshot.storageKeys);
   const present = new Set(files.map((file) => file.storageKey));
   const missing = snapshot.storageKeys.filter((key) => !present.has(key));
-  const increment = action === 'observe' && state.lastObservationDay !== day;
+  const increment = state.lastObservationDay !== day;
   const counts: Record<string, number> = {};
   for (const file of files) {
     counts[file.storageKey] = references.has(file.storageKey) ? 0 : (state.counts[file.storageKey] ?? 0) + Number(increment);
@@ -102,15 +107,10 @@ async function observeAndClean(port: AttachmentMaintenancePort, state: Attachmen
   state.counts = counts;
   if (increment) state.lastObservationDay = day;
   await port.recordObservation(snapshot.revision, state, missing);
-  if (action === 'clean' || (increment && state.automatic)) {
-    for (const file of files.filter((entry) => counts[entry.storageKey]! >= state.observationThreshold)) {
-      signal?.throwIfAborted();
-      await port.withStableRevision(snapshot.revision, async () => {
-        if (await port.generation() !== state.databaseGeneration) throw new Error('attachment_scan_database_replaced');
-        await port.move(file.storageKey, true);
-      });
-      delete state.counts[file.storageKey];
-      await port.writeState(state);
+  if (increment && state.automatic) {
+    const due = files.filter((entry) => counts[entry.storageKey]! >= state.observationThreshold).map((entry) => entry.storageKey);
+    for (let offset = 0; offset < due.length; offset += ATTACHMENT_DELETE_BATCH) {
+      await deleteUnreferenced(port, state, due.slice(offset, offset + ATTACHMENT_DELETE_BATCH), signal);
     }
   }
   return true;
@@ -128,30 +128,50 @@ async function unreferencedFiles(port: AttachmentMaintenancePort, state: Attachm
 }
 
 /**
- * Moves only chosen files that are still unreferenced and past the observation threshold; each move rechecks that
- * the library has not changed since the references were read.
+ * Deletes the given files that are still unreferenced when references are read again now; a file a topic started
+ * using meanwhile is kept and reported, never deleted. Moving the batch aside happens under one revision check, so
+ * no reference can appear between the check and the move; removal runs after it, because removing may read
+ * references or wait for a file in use. A file that cannot be removed now stays aside and is returned to the
+ * attachment folder by the next maintenance run.
  */
-async function trashChosenFiles(port: AttachmentMaintenancePort, state: AttachmentObservationState, keys: string[], signal?: AbortSignal) {
+async function deleteUnreferenced(port: AttachmentMaintenancePort, state: AttachmentObservationState, keys: string[],
+  signal?: AbortSignal): Promise<AttachmentDeleteResult> {
+  if (keys.length > ATTACHMENT_DELETE_BATCH) throw new Error('attachment_delete_batch_too_large');
   const found = await unreferencedFiles(port, state, signal);
-  if (!found) return;
-  const chosen = new Set(keys);
-  for (const file of found.files.filter((entry) => chosen.has(entry.storageKey))) {
-    signal?.throwIfAborted();
-    await port.withStableRevision(found.revision, async () => {
-      if (await port.generation() !== state.databaseGeneration) throw new Error('attachment_scan_database_replaced');
-      await port.move(file.storageKey, true);
-    });
-    delete state.counts[file.storageKey];
-    await port.writeState(state);
+  if (!found) throw new Error('attachment_scan_incomplete');
+  const unused = new Set(found.files.map((file) => file.storageKey));
+  const chosen = keys.filter((key) => unused.has(key));
+  const kept = keys.filter((key) => !unused.has(key));
+  if (!chosen.length) return { deleted: [], kept };
+  signal?.throwIfAborted();
+  await port.withStableRevision(found.revision, async () => {
+    if (await port.generation() !== state.databaseGeneration) throw new Error('attachment_scan_database_replaced');
+    for (const key of chosen) {
+      signal?.throwIfAborted();
+      await port.move(key, true);
+    }
+  });
+  const deleted: string[] = [];
+  for (const key of chosen) {
+    if (signal?.aborted) { kept.push(key); continue; }
+    try {
+      await port.removeTrash(key);
+      deleted.push(key);
+      delete state.counts[key];
+    } catch {
+      kept.push(key);
+    }
   }
+  await port.writeState(state);
+  signal?.throwIfAborted();
+  return { deleted, kept };
 }
 
 async function status(port: AttachmentMaintenancePort, state: AttachmentObservationState): Promise<AttachmentMaintenanceStatus> {
-  const [files, trash] = await Promise.all([port.inventory(false), port.inventory(true)]);
+  const files = await port.inventory(false);
   return { automatic: state.automatic, observationThreshold: state.observationThreshold,
-    usedBytes: [...files, ...trash].reduce((sum, file) => sum + file.sizeBytes, 0),
+    usedBytes: files.reduce((sum, file) => sum + file.sizeBytes, 0),
     eligibleBytes: files.filter((file) => (state.counts[file.storageKey] ?? 0) >= state.observationThreshold)
       .reduce((sum, file) => sum + file.sizeBytes, 0),
-    trashBytes: trash.reduce((sum, file) => sum + file.sizeBytes, 0), trash,
     lastObservationDay: state.lastObservationDay };
 }

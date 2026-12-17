@@ -1,6 +1,7 @@
 import { readAttachmentReferenceInputs, readCompleteAttachmentReferenceKeys,
   saveAttachmentReferenceResults } from '../../../../../lib/core/attachments/attachmentReferenceCache';
 import { attachmentDatabaseRevision } from '../../../../../lib/core/attachments/attachmentReferenceSnapshot';
+import { loadLibraryAlternativeResourceNeeds } from '../../../../../lib/core/sync/nodeOwnedArticleResourceNeeds';
 
 import type { CapacitorCompanionDatabaseOwner } from './capacitorCompanionDatabaseOwner';
 import { createCompanionAttachmentParser } from './companionAttachmentParser';
@@ -41,7 +42,10 @@ export async function readCompanionObservationReferences(owner: CapacitorCompani
       assertOwner();
       return db.transaction(async tx => {
         const storageKeys = await readCompleteAttachmentReferenceKeys(tx);
-        return storageKeys === null ? null : { storageKeys, revision: await attachmentDatabaseRevision(tx) };
+        if (storageKeys === null) return null;
+        // The cache holds node bodies and mounts only; conflict alternatives are few and read directly.
+        const alternatives = (await loadLibraryAlternativeResourceNeeds(tx)).map(need => need.storageKey);
+        return { storageKeys: [...new Set([...storageKeys, ...alternatives])], revision: await attachmentDatabaseRevision(tx) };
       });
     });
   } finally { parser?.close(); }

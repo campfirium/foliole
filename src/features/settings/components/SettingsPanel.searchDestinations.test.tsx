@@ -14,8 +14,7 @@ const attachments = {
   observationThreshold: 30,
   usedBytes: 0,
   eligibleBytes: 0,
-  trashBytes: 0,
-  trash: []
+  lastObservationDay: null
 };
 
 beforeAll(() => preloadTranslationCatalog('zh-Hans'));

@@ -17,6 +17,6 @@ export async function collectDesktopFramedSyncFixtureContent() {
   await runDesktopAttachmentMaintenance({ action: 'configure',
     settings: { automatic: false, observationThreshold: 1 } });
   await runDesktopAttachmentMaintenance({ action: 'observe' });
-  const resources = await runDesktopAttachmentMaintenance({ action: 'clean' });
+  const resources = await runDesktopAttachmentMaintenance({ action: 'status' });
   return { bodies, resources };
 }

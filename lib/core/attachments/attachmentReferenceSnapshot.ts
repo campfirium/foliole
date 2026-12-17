@@ -1,11 +1,9 @@
 import type { DbPort } from '../sync/dbPort.js';
 import { loadNodeOwnedArticleResourceNeeds } from '../sync/nodeOwnedArticleResourceNeeds.js';
 
-export async function attachmentDatabaseRevision(port: DbPort, excludedChanges?: number) {
+export async function attachmentDatabaseRevision(port: DbPort) {
   const data = await port.query('PRAGMA data_version');
-  const changes = excludedChanges === undefined
-    ? await port.query('SELECT total_changes() AS changes')
-    : await port.query('SELECT total_changes() - ? AS changes', [excludedChanges]);
+  const changes = await port.query('SELECT total_changes() AS changes');
   return JSON.stringify([data, changes]);
 }
 

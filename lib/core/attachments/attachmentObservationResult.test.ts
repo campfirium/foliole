@@ -44,23 +44,22 @@ function fixture(automatic = false) {
   return { port, write, inventories, state: () => state };
 }
 
-it.each([false, true])('returns only completion without a second inventory, automatic=%s', async automatic => {
+it.each([false, true])('returns only completion and reads the attachment folder again only to delete, automatic=%s', async automatic => {
   const f = fixture(automatic);
-  const key = f.write('original');
+  f.write('original');
   expect(await maintainAttachments(f.port, { action: 'observe' }, 'day-1')).toEqual({ observationComplete: true });
-  expect(f.inventories).toEqual([false]);
+  expect(f.inventories).toEqual(automatic ? [true, false, false] : [true, false]);
   expect(f.state().lastObservationDay).toBe('day-1');
-  expect(await maintainAttachments(f.port, { action: 'status' }, 'day-1')).toMatchObject({ usedBytes: 8,
-    eligibleBytes: automatic ? 0 : 8, trashBytes: automatic ? 8 : 0,
-    trash: automatic ? [{ storageKey: key, sizeBytes: 8 }] : [] });
+  expect(await maintainAttachments(f.port, { action: 'status' }, 'day-1')).toMatchObject({
+    usedBytes: automatic ? 0 : 8, eligibleBytes: automatic ? 0 : 8 });
 });
 
-it('reports incomplete without reading either directory or advancing the day', async () => {
+it('reports incomplete without reading the attachment folder or advancing the day', async () => {
   const f = fixture(true);
   f.write('original');
   f.port.references = async () => null;
   expect(await maintainAttachments(f.port, { action: 'observe' }, 'day-1')).toEqual({ observationComplete: false });
-  expect(f.inventories).toEqual([]);
+  expect(f.inventories).toEqual([true]);
   expect(f.state()).toMatchObject({ counts: {}, lastObservationDay: null });
 });
 
@@ -75,9 +74,8 @@ it('lets explicit status read newly arrived files after observation', async () =
     f.write('arrived-bytes');
   };
   await maintainAttachments(f.port, { action: 'observe' }, 'day-1');
-  expect(f.inventories).toEqual([false]);
-  expect(await maintainAttachments(f.port, { action: 'status' }, 'day-1')).toMatchObject({
-    usedBytes: 21, eligibleBytes: 8, trashBytes: 0, trash: [] });
+  expect(f.inventories).toEqual([true, false]);
+  expect(await maintainAttachments(f.port, { action: 'status' }, 'day-1')).toMatchObject({ usedBytes: 21, eligibleBytes: 8 });
 });
 
 it.each(['inventory', 'writeState', 'recordObservation', 'move'] as const)('propagates %s failure without a completion receipt', async operation => {
@@ -93,7 +91,8 @@ it('does not request a storage summary that could fail after a completed observa
   const inventory = f.port.inventory;
   let reads = 0;
   f.port.inventory = async trash => {
-    if (++reads > 1) throw new Error('summary_inventory_failed');
+    // The aside folder, then the attachment folder for the observation itself.
+    if (++reads > 2) throw new Error('summary_inventory_failed');
     return inventory(trash);
   };
   expect(await maintainAttachments(f.port, { action: 'observe' }, 'day-1')).toEqual({ observationComplete: true });

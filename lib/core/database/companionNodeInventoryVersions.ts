@@ -1,5 +1,6 @@
 import type { DbPort } from '../sync/dbPort.js';
 
+import { ATTACHMENT_REFERENCE_CACHE_RESET } from './attachmentReferenceCacheSchema.js';
 import { NODE_DELETED_AT_INDEX_RETIREMENT, NODE_IMPORT_FINGERPRINT_INDEX_SCHEMA } from './coreIndexSchemaStatements.js';
 import { migrateCompanionDailyFlowReadiness } from './dailyFlowReadinessMigration.js';
 import { INVALIDATE_ALL_SYNC_DIGESTS } from './framedSyncDigestSchema.js';
@@ -39,4 +40,6 @@ export async function migrateCompanionNodeInventoryVersions(db: DbPort, currentV
   }
   if (currentVersion < 128 && targetVersion >= 128) await db.run(NODE_DELETED_AT_INDEX_RETIREMENT);
   if (currentVersion < 129 && targetVersion >= 129) await migrateCompanionLocalDerivedIndexes(db);
+  // Images with a bracketed label are now read as references.
+  if (currentVersion < 130 && targetVersion >= 130) await db.run(ATTACHMENT_REFERENCE_CACHE_RESET);
 }

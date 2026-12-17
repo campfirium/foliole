@@ -21,7 +21,6 @@ vi.mock('../ipc/paths.js', () => ({
 
 import { buildNodeBodyContentSql } from '../../lib/core/database/nodeBodySql.js';
 import { buildCanonicalAttachmentStorageKey } from '../../lib/platform/attachmentResource.js';
-import { restoreAttachmentFromTrash } from '../attachments/attachmentTrashFiles.js';
 import { resolveAttachmentStoragePath } from '../attachments/resourceResolver.js';
 
 import { closeDatabaseConnection, openDatabaseConnection } from './connection.js';
@@ -116,7 +115,8 @@ it('keeps inline image attachments held only by a restorable trashed node', asyn
 
   deleteNodesPermanently({ nodeIds: ['node-trash'] });
   expect(readCounts(SOFT_IMAGE_ID)).toEqual({ linkRows: 0, pdfRows: 0 });
-  await expect(fs.stat(filePath)).rejects.toMatchObject({ code: 'ENOENT' });
+  // The file stays as unreferenced; attachment maintenance deletes it later.
+  await expect(fs.stat(filePath)).resolves.toBeDefined();
 });
 
 it('keeps mounted pdf attachments held only by a restorable trashed node', async () => {
@@ -143,19 +143,21 @@ it('keeps mounted pdf attachments held only by a restorable trashed node', async
   deleteNodesPermanently({ nodeIds: ['node-pdf-trash'] });
 
   expect(readCounts(SOFT_PDF_ID)).toEqual({ linkRows: 0, pdfRows: 0 });
-  await expect(fs.stat(filePath)).rejects.toMatchObject({ code: 'ENOENT' });
+  await expect(fs.stat(filePath)).resolves.toBeDefined();
 });
 
-it('keeps moved files recoverable when orphan metadata cleanup rolls back', async () => {
-  seedNode('node-cleanup', `![Cover](asset://${DB_ONLY_IMAGE_ID}.png)`);
+it('leaves the file in place and its text rows intact when orphan cleanup rolls back', async () => {
+  seedNode('node-cleanup', '# PDF');
   const filePath = await seedAttachment({
     attachmentId: DB_ONLY_IMAGE_ID,
-    mimeType: 'image/png',
+    mimeType: 'application/pdf',
     nodeIds: ['node-cleanup'],
-    originalName: 'cover.png',
-    role: 'image'
+    originalName: 'book.pdf',
+    role: 'reference'
   });
   const connection = openDatabaseConnection();
+  connection.sqlite.prepare('INSERT INTO pdf_page_text (attachment_id, page, text, page_width, page_height) VALUES (?, ?, ?, ?, ?)')
+    .run(DB_ONLY_IMAGE_ID, 1, 'Page 1', 800, 1200);
   const plan = createAttachmentCleanupPlan(['node-cleanup']);
 
   expect(() =>
@@ -165,21 +167,14 @@ it('keeps moved files recoverable when orphan metadata cleanup rolls back', asyn
       throw new Error('rollback cleanup');
     })
   ).toThrow('rollback cleanup');
-
-  expect(readCounts(DB_ONLY_IMAGE_ID)).toEqual({ linkRows: 1, pdfRows: 0 });
-  const trashPath = path.join(`${path.dirname(filePath)}.trash`, path.basename(filePath));
-  await expect(fs.readFile(trashPath, 'utf8')).resolves.toBe(`image/png:${DB_ONLY_IMAGE_ID}`);
-  restoreAttachmentFromTrash(path.dirname(filePath), path.basename(filePath));
-  await expect(fs.stat(filePath)).resolves.toBeDefined();
+  expect(readCounts(DB_ONLY_IMAGE_ID)).toEqual({ linkRows: 1, pdfRows: 1 });
 
   withTransaction(connection.driver, () => {
     connection.driver.execute('DELETE FROM nodes WHERE id = ?', ['node-cleanup']);
     return cleanupOrphanAttachments(connection.driver, plan);
   });
-
   expect(readCounts(DB_ONLY_IMAGE_ID)).toEqual({ linkRows: 0, pdfRows: 0 });
-  await expect(fs.readFile(trashPath, 'utf8')).resolves.toBe(`image/png:${DB_ONLY_IMAGE_ID}`);
-  await expect(fs.stat(filePath)).rejects.toMatchObject({ code: 'ENOENT' });
+  await expect(fs.readFile(filePath, 'utf8')).resolves.toBe(`application/pdf:${DB_ONLY_IMAGE_ID}`);
 });
 
 it('keeps an inline attachment referenced by an owned active body without shared cache', async () => {
@@ -197,7 +192,7 @@ it('keeps an inline attachment referenced by an owned active body without shared
   await expect(fs.stat(filePath)).resolves.toBeDefined();
 });
 
-it('deletes an unreferenced attachment without requiring unrelated retired body cache', async () => {
+it('releases an unreferenced attachment without requiring unrelated retired body cache', async () => {
   seedNode('node-delete', `![Shared](asset://${UNAVAILABLE_IMAGE_ID}.png)`);
   seedNode('node-missing', 'Other body');
   const filePath = await seedAttachment({
@@ -215,5 +210,5 @@ it('deletes an unreferenced attachment without requiring unrelated retired body 
   expect(connection.driver.queryOne('SELECT content FROM nodes WHERE id = ?', ['node-missing']))
     .toEqual({ content: 'Other body' });
   expect(readCounts(UNAVAILABLE_IMAGE_ID).linkRows).toBe(0);
-  await expect(fs.stat(filePath)).rejects.toMatchObject({ code: 'ENOENT' });
+  await expect(fs.stat(filePath)).resolves.toBeDefined();
 });

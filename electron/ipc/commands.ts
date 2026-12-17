@@ -166,6 +166,8 @@ const STORAGE_COMMANDS_WITH_INTERNAL_COORDINATION = new Set<string>([
   NATIVE_COMMANDS.applyAttachmentPdfCompression,
   NATIVE_COMMANDS.applyAttachmentImageCompression,
   NATIVE_COMMANDS.openAttachmentFile,
+  // Reads references in a worker and takes the connection only around each batch's database steps.
+  NATIVE_COMMANDS.maintainAttachments,
   NATIVE_COMMANDS.activateReadwiseOnThisHost,
   NATIVE_COMMANDS.completeSyncGroupJoin,
   NATIVE_COMMANDS.importRemoteImageAttachment,

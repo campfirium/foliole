@@ -61,7 +61,7 @@ afterEach(() => {
 });
 
 it.each(['current-dispatch', 'previous-outer-owner'] as const)(
-  '%s preserves bytes and completes cleanup when a resource request arrives after the move', async mode => {
+  '%s finishes deleting without waiting on a resource request that arrives after the move', async mode => {
     const { assetsDir } = resolveRuntimeDataPaths();
     const bytes = Buffer.from('89504e470d0a1a0a00000000', 'hex');
     const storageKey = `${createHash('sha256').update(bytes).digest('hex')}.png`;
@@ -77,9 +77,13 @@ it.each(['current-dispatch', 'previous-outer-owner'] as const)(
         args: { storage_key: storageKey } });
       return mode === 'previous-outer-owner' ? runWithDatabaseConnectionOwner(invoke) : invoke();
     });
-    await expect(runDesktopAttachmentMaintenance({ action: 'clean' })).resolves.toBeDefined();
-    await expect(reading).resolves.toMatchObject({ status: 'ready' });
-    expect(fs.readFileSync(path.join(assetsDir, storageKey))).toEqual(bytes);
-    expect(attachmentFileAvailable(assetsDir, storageKey)).toBe(true);
+    const result = await runDesktopAttachmentMaintenance({ action: 'delete-files', storageKeys: [storageKey] });
+    await expect(reading).resolves.toBeDefined();
+    // A read that returned the file before removal keeps it; otherwise the deletion completes. Either way the
+    // file, its availability and the reported outcome agree.
+    const present = fs.existsSync(path.join(assetsDir, storageKey));
+    expect(result).toEqual(present ? { deleted: [], kept: [storageKey] } : { deleted: [storageKey], kept: [] });
+    if (present) expect(fs.readFileSync(path.join(assetsDir, storageKey))).toEqual(bytes);
+    expect(attachmentFileAvailable(assetsDir, storageKey)).toBe(present);
   }
 );

@@ -17,12 +17,11 @@ import {
 } from './attachmentManagerView';
 import { BatchCompressConfirm, BatchCompressDone } from './BatchCompressDialogs';
 import { ManagerList } from './ManagerList';
-import { TrashPane } from './TrashPane';
 import { UnreferencedPane } from './UnreferencedPane';
 import { cleanupBytes, useAttachmentCleanup, type AttachmentCleanupLoad } from './useAttachmentCleanup';
 import { useBatchCompress } from './useBatchCompress';
 
-const TABS: AttachmentManagerTab[] = ['all', 'pdf', 'image', 'unreferenced', 'trash'];
+const TABS: AttachmentManagerTab[] = ['all', 'pdf', 'image', 'unreferenced'];
 const ROW = 'grid grid-cols-[28px_minmax(0,1.3fr)_minmax(0,1fr)_96px] items-center gap-4 px-6';
 
 type Load = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; files: NativeUsedAttachment[] };
@@ -103,11 +102,10 @@ function useManagerSelection(files: NativeUsedAttachment[]) {
 type ManagerSelection = ReturnType<typeof useManagerSelection>;
 
 function tabSize(files: NativeUsedAttachment[], cleanup: AttachmentCleanupLoad, tab: AttachmentManagerTab) {
-  if (tab !== 'unreferenced' && tab !== 'trash') return tabBytes(files, tab);
+  if (tab !== 'unreferenced') return tabBytes(files, tab);
   if (cleanup.status !== 'ready') return null;
-  const listed = tab === 'trash' ? cleanup.trash : cleanup.unreferenced;
   // An empty list shows no size rather than the smallest rounded one.
-  return listed.length ? cleanupBytes(listed) : null;
+  return cleanup.unreferenced.length ? cleanupBytes(cleanup.unreferenced) : null;
 }
 
 function TabBar(props: { cleanup: AttachmentCleanupLoad; files: NativeUsedAttachment[]; view: ManagerSelection }) {
@@ -222,7 +220,7 @@ function SearchField(props: { onChange: (value: string) => void; value: string }
   );
 }
 
-function CleanupTab(props: { cleanup: ReturnType<typeof useAttachmentCleanup>; query: string; tab: 'trash' | 'unreferenced' }) {
+function CleanupTab(props: { cleanup: ReturnType<typeof useAttachmentCleanup>; query: string }) {
   const t = useTranslation();
   const { cleanup } = props;
   if (cleanup.load.status !== 'ready') {
@@ -232,9 +230,7 @@ function CleanupTab(props: { cleanup: ReturnType<typeof useAttachmentCleanup>; q
       </p>
     );
   }
-  return props.tab === 'trash'
-    ? <TrashPane files={cleanup.load.trash} onRemove={cleanup.remove} onRestore={cleanup.restore} />
-    : <UnreferencedPane files={cleanup.load.unreferenced} onTrash={cleanup.trash} query={props.query} />;
+  return <UnreferencedPane files={cleanup.load.unreferenced} onDeleted={cleanup.reload} query={props.query} />;
 }
 
 export function AttachmentManagerDialog(props: { onClose: () => void; onOpenNode: (nodeId: string) => void }) {
@@ -254,9 +250,9 @@ export function AttachmentManagerDialog(props: { onClose: () => void; onOpenNode
           <AppDialogBody className="flex min-h-0 flex-1 flex-col overflow-hidden !p-0">
             <div className="flex flex-none items-center gap-4 border-b border-foreground/[0.06] px-6">
               <TabBar cleanup={cleanup.load} files={files} view={view} />
-              {view.tab === 'trash' ? null : <SearchField onChange={view.setQuery} value={view.query} />}
+              <SearchField onChange={view.setQuery} value={view.query} />
             </div>
-            {view.tab === 'unreferenced' || view.tab === 'trash' ? <CleanupTab cleanup={cleanup} query={view.query} tab={view.tab} /> : (
+            {view.tab === 'unreferenced' ? <CleanupTab cleanup={cleanup} query={view.query} /> : (
               <>
                 <ListHeader view={view} />
                 <Rows load={load} onOpenNode={props.onOpenNode} view={view} />

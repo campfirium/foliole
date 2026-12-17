@@ -30,6 +30,14 @@ final class FolioleCompanionCanonicalAttachmentKey {
             && EXTENSIONS.containsValue(key.substring(64));
     }
 
+    /** Every canonical key that stores the same content hash under another type. */
+    static java.util.List<String> sameContent(String key) {
+        java.util.List<String> keys = new java.util.ArrayList<>();
+        if (!valid(key)) return keys;
+        for (String extension : EXTENSIONS.values()) keys.add(key.substring(0, 64) + extension);
+        return keys;
+    }
+
     static String mimeType(String key) {
         if (!valid(key)) return null;
         for (Map.Entry<String, String> entry : EXTENSIONS.entrySet()) {

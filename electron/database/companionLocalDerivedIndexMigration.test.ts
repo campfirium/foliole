@@ -95,12 +95,12 @@ async function upgradeLargeLibrary() {
 
 describe('phone local derived indexes (schema 129)', () => {
   it('upgrades a 128 library to the same shape a new library gets, and repeats cleanly', async () => {
-    expect(COMPANION_DATABASE_VERSION).toBe(129);
+    expect(COMPANION_DATABASE_VERSION).toBeGreaterThanOrEqual(129);
     const fresh = await open();
     const upgraded = await open();
     restoreVersion128(upgraded);
     await open(upgraded, false);
-    expect(upgraded.pragma('user_version', { simple: true })).toBe(129);
+    expect(upgraded.pragma('user_version', { simple: true })).toBe(COMPANION_DATABASE_VERSION);
     expect(readSchemaShape(upgraded)).toEqual(readSchemaShape(fresh));
     await open(upgraded, false);
     expect(readSchemaShape(upgraded)).toEqual(readSchemaShape(fresh));

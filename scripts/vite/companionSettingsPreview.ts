@@ -10,7 +10,7 @@ export function createCompanionSettingsPreview(): CompanionSettingsPreview {
     backup: { configured: true, directoryLabel: 'Documents / Foliole Backups', directoryId: 'preview',
       databaseSavedAt: null, phase: 'pending', errorMessage: null, pendingItems: 3 },
     attachments: { automatic: true, observationThreshold: 30, usedBytes: Math.round(16.2 * mb),
-      eligibleBytes: Math.round(12.4 * mb), trashBytes: 0, trash: [], lastObservationDay: null }
+      eligibleBytes: Math.round(12.4 * mb), lastObservationDay: null }
   };
   const emit = () => { for (const listener of listeners) listener(); };
   const updateBackup = (patch: Partial<CompanionSettingsPreviewSnapshot['backup']>) => {
@@ -34,13 +34,6 @@ export function createCompanionSettingsPreview(): CompanionSettingsPreview {
     async maintainAttachments(request: AttachmentStatusRequest) {
       let attachments = { ...state.attachments };
       if (request.action === 'configure') attachments = { ...attachments, ...request.settings };
-      if (request.action === 'clean' && attachments.eligibleBytes) attachments = { ...attachments,
-        trashBytes: attachments.trashBytes + attachments.eligibleBytes, eligibleBytes: 0,
-        trash: [{ storageKey: 'preview-attachment', sizeBytes: attachments.eligibleBytes }] };
-      if (request.action === 'restore') attachments = { ...attachments,
-        eligibleBytes: attachments.eligibleBytes + attachments.trashBytes, trashBytes: 0, trash: [] };
-      if (request.action === 'empty-trash') attachments = { ...attachments,
-        usedBytes: attachments.usedBytes - attachments.trashBytes, trashBytes: 0, trash: [] };
       state = { ...state, attachments }; emit(); return attachments;
     }
   };

@@ -141,16 +141,10 @@
 .settings-touch-surface [data-settings-summary] h4 { min-width: 0; }
 .settings-touch-surface [data-settings-summary] + p { margin-top: 6px; }
 .settings-touch-surface [data-settings-inline-value] { font-size: 13px; line-height: 20px; color: var(--role-text-secondary); }
-.settings-touch-surface [data-settings-trash-actions] [data-settings-control-slot] { justify-content: flex-end; gap: 8px; }
-.settings-touch-surface [data-settings-trash-actions] [data-settings-control-slot] > button { flex: 0 0 auto; }
 
 .settings-touch-surface [data-settings-home] [data-companion-list-section] > h2 { padding-bottom: 4px; line-height: 22px; }
 .settings-touch-surface [data-settings-home] [data-settings-row] { margin-top: 8px; }
 .settings-touch-surface [data-settings-row] h4 + p { margin-top: 4px; }
-.settings-touch-surface [data-settings-trash-row] { display: block; padding: 16px 0; border-bottom: 1px solid var(--settings-touch-line); }
-.settings-touch-surface [data-settings-trash-row] p { margin: 6px 0 4px; font-size: 13px; line-height: 21px; }
-.settings-touch-surface [data-settings-trash-row] [data-settings-inline-value] { font-size: 14px; }
-.settings-touch-surface [data-settings-trash-actions] { margin-top: 12px; }
 
 .settings-touch-surface [data-settings-color-row] [data-settings-control-slot] { justify-content: flex-end; }
 .settings-touch-surface [data-settings-color-row] [data-settings-control-slot] > button {

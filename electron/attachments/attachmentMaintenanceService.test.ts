@@ -81,8 +81,9 @@ it('observes recoverable trash bodies and preserves local settings across reopen
   closeDatabaseConnection();
   initializeDatabase();
   expect(await runDesktopAttachmentMaintenance({ action: 'status' })).toMatchObject({ observationThreshold: 1, eligibleBytes: 6 });
-  const cleaned = await runDesktopAttachmentMaintenance({ action: 'clean' });
-  expect(cleaned.trash.map((entry) => entry.storageKey)).toEqual([orphan]);
+  expect(await runDesktopAttachmentMaintenance({ action: 'delete-files', storageKeys: [orphan, retained] }))
+    .toEqual({ deleted: [orphan], kept: [retained] });
+  expect(fs.existsSync(path.join(resolveRuntimeDataPaths().assetsDir, orphan))).toBe(false);
   expect(fs.existsSync(path.join(resolveRuntimeDataPaths().assetsDir, retained))).toBe(true);
 });
 
@@ -95,8 +96,8 @@ it('invalidates old orphan conclusions when the database file is replaced', asyn
   fs.copyFileSync(databasePath, `${databasePath}.restored`);
   fs.renameSync(`${databasePath}.restored`, databasePath);
   initializeDatabase();
-  const result = await runDesktopAttachmentMaintenance({ action: 'clean' });
-  expect(result).toMatchObject({ eligibleBytes: 0, trashBytes: 0 });
+  const result = await runDesktopAttachmentMaintenance({ action: 'status' });
+  expect(result).toMatchObject({ eligibleBytes: 0 });
   expect(fs.existsSync(path.join(resolveRuntimeDataPaths().assetsDir, key))).toBe(true);
 });
 
@@ -113,21 +114,29 @@ it('observes owned body references after retired shared caches are removed', asy
   expect(await runDesktopAttachmentMaintenance({ action: 'status' })).toMatchObject({ lastObservationDay: status.lastObservationDay });
 });
 
-it('keeps recoverable files available through trash and removes availability only after physical retirement', async () => {
-  const key = file('orphan with original bytes');
-  const hash = key.slice(0, 64);
-  await runDesktopAttachmentMaintenance({ action: 'configure', settings: { automatic: false, observationThreshold: 1 } });
-  await runDesktopAttachmentMaintenance({ action: 'observe' });
-  await runDesktopAttachmentMaintenance({ action: 'clean' });
+it('keeps a content hash available while a copy under another extension remains', async () => {
+  const { assetsDir } = resolveRuntimeDataPaths();
+  const png = file('same bytes');
+  const jpg = `${png.slice(0, 64)}.jpg`;
+  fs.copyFileSync(path.join(assetsDir, png), path.join(assetsDir, jpg));
+  node('topic', `![image](asset://${png})`);
   const available = () => openDatabaseConnection().sqlite.prepare(
-    'SELECT available FROM framed_sync_resource_availability WHERE hash = ?').pluck().get(hash);
+    'SELECT available FROM framed_sync_resource_availability WHERE hash = ?').pluck().get(png.slice(0, 64));
+  expect(await runDesktopAttachmentMaintenance({ action: 'delete-files', storageKeys: [jpg] })).toEqual({ deleted: [jpg], kept: [] });
+  expect(fs.existsSync(path.join(assetsDir, jpg))).toBe(false);
   expect(available()).toBe(1);
-  await runDesktopAttachmentMaintenance({ action: 'restore', storageKeys: [key] });
-  expect(available()).toBe(1);
-  moveAttachmentToTrash(resolveRuntimeDataPaths().assetsDir, key);
-  await runDesktopAttachmentMaintenance({ action: 'empty-trash' });
+  openDatabaseConnection().sqlite.prepare("UPDATE nodes SET content = '', body_blob_hash = NULL WHERE id = 'topic'").run();
+  expect(await runDesktopAttachmentMaintenance({ action: 'delete-files', storageKeys: [png] })).toEqual({ deleted: [png], kept: [] });
   expect(available()).toBe(0);
-  expect(fs.existsSync(path.join(resolveRuntimeDataPaths().assetsDir, key))).toBe(false);
+});
+
+it('returns files the former cleanup folder held to the attachment folder', async () => {
+  const { assetsDir } = resolveRuntimeDataPaths();
+  const key = file('left in the cleanup folder');
+  moveAttachmentToTrash(assetsDir, key);
+  expect(await runDesktopAttachmentMaintenance({ action: 'status' })).toMatchObject({ usedBytes: 26 });
+  expect(fs.existsSync(path.join(assetsDir, key))).toBe(true);
+  expect(fs.readdirSync(`${assetsDir}.trash`)).toEqual([]);
 });
 
 it('ignores retired transfer artifacts while retaining owned bodies and active attachment send leases', async () => {
@@ -143,10 +152,10 @@ it('ignores retired transfer artifacts while retaining owned bodies and active a
   await runDesktopAttachmentMaintenance({ action: 'observe' });
   expect(await runDesktopAttachmentMaintenance({ action: 'status' })).toMatchObject({ eligibleBytes: 6 });
   await withAttachmentFileLease(path.join(assetsDir, orphan), async () => {
-    await expect(runDesktopAttachmentMaintenance({ action: 'clean' })).rejects.toThrow('attachment_send_busy');
+    await expect(runDesktopAttachmentMaintenance({ action: 'delete-files', storageKeys: [orphan] })).rejects.toThrow('attachment_send_busy');
     expect(fs.readFileSync(path.join(assetsDir, orphan), 'utf8')).toBe('orphan');
   });
-  expect((await runDesktopAttachmentMaintenance({ action: 'clean' })).trash.map(entry => entry.storageKey)).toEqual([orphan]);
+  expect(await runDesktopAttachmentMaintenance({ action: 'delete-files', storageKeys: [orphan] })).toEqual({ deleted: [orphan], kept: [] });
   expect(fs.readFileSync(path.join(assetsDir, owned), 'utf8')).toBe('owned');
   expect(openDatabaseConnection().sqlite.prepare('SELECT * FROM node_sync_versions').all()).toEqual(originals);
 });
@@ -158,7 +167,7 @@ it('reuses unchanged observation inputs without parsing their bodies again on th
   await runDesktopAttachmentMaintenance({ action: 'observe' });
   parsing.calls = 0;
   expect(await runDesktopAttachmentMaintenance({ action: 'observe' })).toEqual({ observationComplete: true });
-  expect(await runDesktopAttachmentMaintenance({ action: 'status' })).toMatchObject({ eligibleBytes: 0, trashBytes: 0 });
+  expect(await runDesktopAttachmentMaintenance({ action: 'status' })).toMatchObject({ eligibleBytes: 0 });
   expect(parsing.calls, 'unchanged observations must not reparse article bodies on the main thread').toBe(0);
 });
 
@@ -171,7 +180,8 @@ it('retains the last complete day when foreground edits overtake a worker batch 
   };
   parsing.inventories = [];
   expect(await runDesktopAttachmentMaintenance({ action: 'observe' })).toEqual({ observationComplete: false });
-  expect(parsing.inventories).toEqual([]);
+  // Only the aside folder is listed, to return its files; the attachment folder is not read without a complete scan.
+  expect(parsing.inventories).not.toContain(false);
   expect(await runDesktopAttachmentMaintenance({ action: 'status' })).toMatchObject({ lastObservationDay: null });
   expect(openDatabaseConnection().sqlite.prepare("SELECT count(*) FROM attachment_reference_cache WHERE node_id='edited'").pluck().get()).toBe(0);
   expect(await runDesktopAttachmentMaintenance({ action: 'observe' })).toMatchObject({ observationComplete: true });
@@ -191,14 +201,12 @@ it('rejects a late batch when its library has been replaced', async () => {
 });
 
 
-it.each([false, true])('only inventories active files during background observation, automatic=%s', async automatic => {
+it.each([false, true])('deletes due files during background observation only when automatic=%s', async automatic => {
   const key = file('unreferenced bytes');
   await runDesktopAttachmentMaintenance({ action: 'configure', settings: { automatic, observationThreshold: 1 } });
-  parsing.inventories = [];
   expect(await runDesktopAttachmentMaintenance({ action: 'observe' })).toEqual({ observationComplete: true });
-  expect(parsing.inventories).toEqual([false]);
   const status = await runDesktopAttachmentMaintenance({ action: 'status' });
-  expect(status).toMatchObject({ usedBytes: 18, eligibleBytes: automatic ? 0 : 18,
-    trashBytes: automatic ? 18 : 0, trash: automatic ? [{ storageKey: key, sizeBytes: 18 }] : [] });
+  expect(status).toMatchObject({ usedBytes: automatic ? 0 : 18, eligibleBytes: automatic ? 0 : 18 });
+  expect(fs.existsSync(path.join(resolveRuntimeDataPaths().assetsDir, key))).toBe(!automatic);
   expect(status.lastObservationDay).not.toBeNull();
 });

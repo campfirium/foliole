@@ -4,11 +4,9 @@ import { parseNodeResourceReferences } from '../../lib/core/database/nodeResourc
 import { collectArticleImageStorageKeys } from '../../lib/core/import/replaceArticleImageSource.js';
 import { ASSET_MARKDOWN_SCHEME } from '../../lib/platform/assetMarkdownUrl.js';
 import { buildCanonicalAttachmentStorageKey, parseCanonicalAttachmentStorageKey } from '../../lib/platform/attachmentResource.js';
-import { moveAttachmentToTrash } from '../attachments/attachmentTrashFiles.js';
 
 import { openDatabaseConnection } from './connection.js';
 import { deletePdfPageTextRowsForAttachment } from './pdfPageTextRows.js';
-import { resolveRuntimeDataPaths } from './runtimeDataPaths.js';
 import { withTransaction } from './transaction.js';
 
 interface NodeResourcesRow extends DatabaseRow, NodeBodyRow {
@@ -76,27 +74,20 @@ export function createAttachmentCleanupPlan(nodeIds: string[]): AttachmentCleanu
   return { candidates, retainedKeys: [...retainedKeys] };
 }
 
-export function cleanupAttachmentsAfterDelete(driver: DatabaseDriver, candidates: AttachmentFileRow[]) {
-  if (!candidates.length) return;
+export function cleanupAttachmentsAfterDelete(driver: DatabaseDriver, candidates: AttachmentFileRow[]): AttachmentFileRow[] {
+  if (!candidates.length) return [];
   // Other writes could add references between committed chunks.
-  withTransaction(driver, () => {
-    cleanupOrphanAttachments(driver, { candidates, retainedKeys: [...collectRetainedKeys(driver, candidates)] });
-  });
+  return withTransaction(driver, () =>
+    cleanupOrphanAttachments(driver, { candidates, retainedKeys: [...collectRetainedKeys(driver, candidates)] }));
 }
 
-export function deleteAttachmentFiles(rows: AttachmentFileRow[]) {
-  const { assetsDir } = resolveRuntimeDataPaths();
-  for (const row of rows) {
-    const key = buildCanonicalAttachmentStorageKey(row.id, row.mime_type);
-    if (!key) throw new Error('attachment_delete_noncanonical_identity');
-    moveAttachmentToTrash(assetsDir, key);
-  }
-}
-
+/**
+ * Drops the derived PDF text of attachments no remaining topic uses. The files stay in the attachment folder as
+ * unreferenced; attachment maintenance deletes them after the idle period or when the user deletes them.
+ */
 export function cleanupOrphanAttachments(driver: DatabaseDriver, plan: AttachmentCleanupPlan) {
   const retained = new Set(plan.retainedKeys);
   const files = plan.candidates.filter((row) => !retained.has(buildCanonicalAttachmentStorageKey(row.id, row.mime_type)!));
-  deleteAttachmentFiles(files);
   for (const file of files) {
     deletePdfPageTextRowsForAttachment(file.id);
     driver.execute('DELETE FROM pdf_index_state WHERE attachment_id = ?', [file.id]);

@@ -1,4 +1,4 @@
-export const attachmentTimingKinds = ['observe', 'status', 'clean', 'empty-trash', 'restore', 'configure',
+export const attachmentTimingKinds = ['observe', 'status', 'unreferenced', 'delete-files', 'configure',
   'file.inventory', 'file.read-state', 'file.write-state', 'file.move', 'file.remove-trash', 'file.generation',
   'protected-write'] as const;
 

@@ -1,16 +1,15 @@
 import { maintainAttachments, type AttachmentMaintenancePort } from '../../../../../lib/core/attachments/attachmentMaintenance';
 import { requeueMissingObservedAttachments } from '../../../../../lib/core/attachments/attachmentReferenceCache';
 import { attachmentDatabaseRevision } from '../../../../../lib/core/attachments/attachmentReferenceSnapshot';
-import { requeueMissingAttachmentArticles } from '../../../../../lib/core/sync/attachmentDemandQueue.js';
 import type { DbPort } from '../../../../../lib/core/sync/dbPort';
-import type { AttachmentMaintenanceResult, AttachmentMaintenanceStatus, AttachmentObservationRequest,
-  AttachmentObservationResult, AttachmentStatusRequest, AttachmentMaintenanceRequest, AttachmentObservationState } from '../../../../../lib/platform/attachmentMaintenanceContract';
+import type { AttachmentDeleteRequest, AttachmentDeleteResult, AttachmentMaintenanceResult, AttachmentMaintenanceStatus,
+  AttachmentObservationRequest, AttachmentObservationResult, AttachmentStatusRequest, AttachmentMaintenanceRequest,
+  AttachmentObservationState } from '../../../../../lib/platform/attachmentMaintenanceContract';
 import { FolioleCompanionSync } from '../../companionWorkspaceRuntimeRepository';
 
 import type { CapacitorCompanionDatabaseOwner } from './capacitorCompanionDatabaseOwner';
 import { companionAttachmentFileOperation } from './companionAttachmentFileOperation';
 import { readCompanionObservationReferences } from './companionAttachmentObservation';
-import { readCompanionAttachmentReferences } from './companionAttachmentReferenceSnapshot';
 import { timeCompanionAttachment } from './companionAttachmentTiming';
 import { getIosCompanionDatabaseOwner } from './iosCompanionDatabaseBootstrap';
 
@@ -29,6 +28,8 @@ export function companionAttachmentDay(now: Date) {
 }
 
 export function runCompanionAttachmentMaintenance(request: AttachmentObservationRequest, signal?: AbortSignal): Promise<AttachmentObservationResult>;
+// eslint-disable-next-line no-redeclare -- Action-specific TypeScript overloads share one implementation.
+export function runCompanionAttachmentMaintenance(request: AttachmentDeleteRequest, signal?: AbortSignal): Promise<AttachmentDeleteResult>;
 // eslint-disable-next-line no-redeclare -- Action-specific TypeScript overloads share one implementation.
 export function runCompanionAttachmentMaintenance(request: AttachmentStatusRequest, signal?: AbortSignal): Promise<AttachmentMaintenanceStatus>;
 // eslint-disable-next-line no-redeclare -- Action-specific TypeScript overloads share one implementation.
@@ -59,15 +60,16 @@ function maintain(owner: CapacitorCompanionDatabaseOwner, request: AttachmentMai
     await files({ operation: 'write-state', state: JSON.stringify(state) });
     assertOwner();
   };
-  const readRevision = request.action === 'clean'
-    ? (db: DbPort) => attachmentDatabaseRevision(db, owner.committedWrites.usageChangeCount)
-    : attachmentDatabaseRevision;
-  const revision = companionAttachmentRevisionGuard(owner, assertOwner, readRevision);
-  const updateAvailability = companionAttachmentFileOperation(owner, files, revision.write, signal);
+  const revision = companionAttachmentRevisionGuard(owner, assertOwner, attachmentDatabaseRevision);
+  let checked: { revision: string; storageKeys: string[] } | null = null;
+  const updateAvailability = companionAttachmentFileOperation(owner, files, revision.write, signal, async () => checked);
   return maintainAttachments({
     generation,
-    references: () => request.action === 'observe'
-      ? readCompanionObservationReferences(owner, generation, signal) : readCompanionAttachmentReferences(owner, signal, readRevision),
+    // Bodies are parsed once and cached by hash, so every action reads references incrementally.
+    references: async () => {
+      checked = await readCompanionObservationReferences(owner, generation, signal);
+      return checked;
+    },
     inventory: async (trash) => {
       const result = await files({ operation: 'inventory', trash });
       if (!result.files) throw new Error('attachment_inventory_missing');
@@ -81,8 +83,7 @@ function maintain(owner: CapacitorCompanionDatabaseOwner, request: AttachmentMai
     recordObservation: async (snapshotRevision, state, missing) => {
       if (await generation() !== state.databaseGeneration) throw new Error('attachment_scan_database_replaced');
       if (missing.length) {
-        const requeue = request.action === 'observe' ? requeueMissingObservedAttachments : requeueMissingAttachmentArticles;
-        await revision.commit(snapshotRevision, db => requeue(db, missing));
+        await revision.commit(snapshotRevision, db => requeueMissingObservedAttachments(db, missing));
       } else await owner.read(db => revision.check(db, snapshotRevision));
       // Counts are advisory. A later move still has to revalidate the reference revision.
       await writeState(state);

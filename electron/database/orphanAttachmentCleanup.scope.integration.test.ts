@@ -89,8 +89,9 @@ it('keeps every attachment still named by another node, however the reference is
 
   const plan = createAttachmentCleanupPlan(['image-role']);
   expect(plan.candidates).toEqual([]);
-  cleanupAttachmentsAfterDelete(openDatabaseConnection().driver, candidates);
-  expect(await remainingAssets([...kept, '2'])).toEqual(kept);
+  expect(cleanupAttachmentsAfterDelete(openDatabaseConnection().driver, candidates)).toEqual([candidate('2')]);
+  // Files stay put: attachment maintenance deletes the unreferenced one later.
+  expect(await remainingAssets([...kept, '2'])).toEqual([...kept, '2']);
 
   setNode('deleted', ['a', 'd', 'e', 'f', '1', '3'].map((character) => `![x](asset://${key(character)})`).join('\n'));
   const scoped = createAttachmentCleanupPlan(['deleted']);

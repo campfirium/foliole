@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import { attachmentSourceVerification } from '../../lib/core/sync/attachmentSourceVerification.js';
 import type { AttachmentFileEntry } from '../../lib/platform/attachmentMaintenanceContract.js';
-import { parseCanonicalAttachmentStorageKey } from '../../lib/platform/attachmentResource.js';
+import { CANONICAL_EXTENSION_BY_MIME, parseCanonicalAttachmentStorageKey } from '../../lib/platform/attachmentResource.js';
 
 import { assertAttachmentFileNotLeased } from './attachmentFileLease.js';
 
@@ -57,11 +57,18 @@ function assertRegularFile(file: string) {
   if (!stat.isFile() || stat.isSymbolicLink()) throw new Error('attachment_file_unsafe');
 }
 
+/**
+ * Availability is recorded per content hash, so a copy of the same bytes under another extension keeps the hash
+ * available after this key's file is gone.
+ */
 export function attachmentFileAvailable(assetsDir: string, storageKey: string) {
-  if (!parseCanonicalAttachmentStorageKey(storageKey)) throw new Error('attachment_storage_key_invalid');
+  const identity = parseCanonicalAttachmentStorageKey(storageKey);
+  if (!identity) throw new Error('attachment_storage_key_invalid');
   for (const root of [assetsDir, attachmentTrashDirectory(assetsDir)]) {
-    const file = path.join(root, storageKey);
-    if (fs.existsSync(file)) { assertRegularFile(file); return true; }
+    for (const extension of new Set(Object.values(CANONICAL_EXTENSION_BY_MIME))) {
+      const file = path.join(root, `${identity.contentHash}${extension}`);
+      if (fs.existsSync(file)) { assertRegularFile(file); return true; }
+    }
   }
   return false;
 }

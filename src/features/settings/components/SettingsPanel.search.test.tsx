@@ -37,7 +37,7 @@ beforeEach(() => {
     }
     if (command === 'load_backup_settings') return defaultSettings;
     if (command === 'maintain_attachments') {
-      return { automatic: false, observationThreshold: 30, usedBytes: 0, eligibleBytes: 0, trashBytes: 0, trash: [] };
+      return { automatic: false, observationThreshold: 30, usedBytes: 0, eligibleBytes: 0, lastObservationDay: null };
     }
     if (command === 'load_search_index_rebuild_status') return null;
     if (command === 'load_library_path_settings') {

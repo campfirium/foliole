@@ -9,7 +9,7 @@ import {
 
 import { migrateAttachmentDemands } from './attachmentDemandSchema.js';
 import { retireAttachmentInventory } from './attachmentInventoryRetirementMigration.js';
-import { migrateAttachmentReferenceCache } from './attachmentReferenceCacheSchema.js';
+import { migrateAttachmentReferenceCache, resetAttachmentReferenceCache } from './attachmentReferenceCacheSchema.js';
 import { NODE_DELETED_AT_INDEX_RETIREMENT, NODE_IMPORT_FINGERPRINT_INDEX_SCHEMA } from './coreIndexSchemaStatements.js';
 import { migrateCurrentParentOrders } from './currentParentOrderMigration.js';
 import { migrateCycleFlow } from './cycleFlowMigration.js';
@@ -137,5 +137,7 @@ export const SYNC_MODEL_SCHEMA_MIGRATIONS: NumberedSchemaMigration[] = [
   { version: 214, migrate: migrateFeedSubscriptionFullText },
   { version: 215, migrate: migrateFeedSubscriptionLocalOnly },
   { version: 216, migrate: migrateFeedGapEvents },
-  { version: 217, migrate: migrateFeedAllowPrivateNetworkSetting }
+  { version: 217, migrate: migrateFeedAllowPrivateNetworkSetting },
+  // Images with a bracketed label are now read as references.
+  { version: 218, migrate: resetAttachmentReferenceCache }
 ];

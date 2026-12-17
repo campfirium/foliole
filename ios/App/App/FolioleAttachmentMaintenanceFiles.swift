@@ -62,12 +62,15 @@ enum FolioleAttachmentMaintenanceFiles {
         return ["available": try available(key)]
     }
 
+    /// Availability is per content hash, so a copy stored under another type keeps it available.
     private static func available(_ key: String) throws -> Bool {
-        for trash in [false, true] {
-            let file = try directory(trash).appendingPathComponent(key)
-            if manager.fileExists(atPath: file.path) {
-                try FolioleAttachmentTrashMove.requireRegularFile(file)
-                return true
+        for candidate in FolioleCompanionCanonicalAttachmentKey.sameContent(key) {
+            for trash in [false, true] {
+                let file = try directory(trash).appendingPathComponent(candidate)
+                if manager.fileExists(atPath: file.path) {
+                    try FolioleAttachmentTrashMove.requireRegularFile(file)
+                    return true
+                }
             }
         }
         return false

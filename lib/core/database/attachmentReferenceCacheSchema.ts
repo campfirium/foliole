@@ -33,3 +33,13 @@ export async function migrateCompanionAttachmentReferenceCache(db: DbPort) {
       [hashTextBody(row.content), row.id]);
   }
 }
+
+/**
+ * Cached rows are reused while a body is unchanged, so a change to how bodies are read leaves rows parsed the old
+ * way; clearing them makes the next observation parse every body once with the current rules.
+ */
+export const ATTACHMENT_REFERENCE_CACHE_RESET = 'DELETE FROM attachment_reference_cache';
+
+export function resetAttachmentReferenceCache(db: DatabaseMigrationTarget) {
+  db.exec(ATTACHMENT_REFERENCE_CACHE_RESET);
+}

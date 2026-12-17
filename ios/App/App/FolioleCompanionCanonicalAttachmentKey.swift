@@ -20,6 +20,12 @@ enum FolioleCompanionCanonicalAttachmentKey {
         return extensions.values.contains(String(key.dropFirst(64)))
     }
 
+    /// Every canonical key that stores the same content hash under another type.
+    static func sameContent(_ key: String) -> [String] {
+        guard valid(key) else { return [] }
+        return extensions.values.map { String(key.prefix(64)) + $0 }
+    }
+
     static func mimeType(_ key: String) -> String? {
         guard valid(key) else { return nil }
         return extensions.first { $0.value == String(key.dropFirst(64)) }?.key

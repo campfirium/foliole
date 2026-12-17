@@ -2,11 +2,10 @@ import fs from 'node:fs';
 
 import { maintainAttachments } from '../../lib/core/attachments/attachmentMaintenance.js';
 import { requeueMissingObservedAttachments } from '../../lib/core/attachments/attachmentReferenceCache.js';
-import { attachmentDatabaseRevision, readAttachmentReferenceSnapshot } from '../../lib/core/attachments/attachmentReferenceSnapshot.js';
+import { attachmentDatabaseRevision } from '../../lib/core/attachments/attachmentReferenceSnapshot.js';
 import { recordFramedSyncResourceAvailability } from '../../lib/core/database/framedSyncResourceAvailability.js';
-import { requeueMissingAttachmentArticles } from '../../lib/core/sync/attachmentDemandQueue.js';
-import type { AttachmentMaintenanceResult, AttachmentMaintenanceStatus, AttachmentObservationRequest,
-  AttachmentObservationResult, AttachmentStatusRequest, AttachmentMaintenanceRequest } from '../../lib/platform/attachmentMaintenanceContract.js';
+import type { AttachmentDeleteRequest, AttachmentDeleteResult, AttachmentMaintenanceResult, AttachmentMaintenanceStatus,
+  AttachmentObservationRequest, AttachmentObservationResult, AttachmentStatusRequest, AttachmentMaintenanceRequest } from '../../lib/platform/attachmentMaintenanceContract.js';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { resolveRuntimeDataPaths } from '../database/runtimeDataPaths.js';
@@ -17,6 +16,8 @@ import { attachmentFileAvailable, attachmentTrashDirectory, inventoryAttachmentD
   removeTrashedAttachment, restoreAttachmentFromTrash } from './attachmentTrashFiles.js';
 
 export function runDesktopAttachmentMaintenance(request: AttachmentObservationRequest, signal?: AbortSignal): Promise<AttachmentObservationResult>;
+// eslint-disable-next-line no-redeclare -- Action-specific TypeScript overloads share one implementation.
+export function runDesktopAttachmentMaintenance(request: AttachmentDeleteRequest, signal?: AbortSignal): Promise<AttachmentDeleteResult>;
 // eslint-disable-next-line no-redeclare -- Action-specific TypeScript overloads share one implementation.
 export function runDesktopAttachmentMaintenance(request: AttachmentStatusRequest, signal?: AbortSignal): Promise<AttachmentMaintenanceStatus>;
 // eslint-disable-next-line no-redeclare -- Action-specific TypeScript overloads share one implementation.
@@ -39,11 +40,9 @@ export function runDesktopAttachmentMaintenance(request: AttachmentMaintenanceRe
   return maintainAttachments({
     generation: () => runWithDatabaseConnectionOwner(() =>
       attachmentDatabaseGeneration(currentDatabasePath())),
-    references: () => request.action === 'observe' ? readDesktopObservationReferences(signal) : runWithDatabaseConnectionOwner(() => {
-      const connection = openDatabaseConnection();
-      return readAttachmentReferenceSnapshot(
-        createBetterSqliteDbPort(connection.sqlite, { name: 'attachment-maintenance-snapshot' }), signal);
-    }),
+    // Bodies are parsed in a worker and cached by body hash, so listing and deleting never parse the library on
+    // the main process; a later read parses only the bodies that changed.
+    references: () => readDesktopObservationReferences(signal),
     inventory: async (trash) => inventoryAttachmentDirectory(trash ? attachmentTrashDirectory(assetsDir) : assetsDir),
     readState: () => runWithDatabaseConnectionOwner(() =>
       readAttachmentObservationState(currentDatabasePath())),
@@ -63,7 +62,7 @@ export function runDesktopAttachmentMaintenance(request: AttachmentMaintenanceRe
       writeAttachmentObservationState(path, state);
       // An absent folder means unmounted or relocated storage, not files to download again.
       if (missing.length && fs.existsSync(assetsDir)) {
-        await (request.action === 'observe' ? requeueMissingObservedAttachments : requeueMissingAttachmentArticles)(
+        await requeueMissingObservedAttachments(
           createBetterSqliteDbPort(openDatabaseConnection().sqlite), missing);
       }
     }),

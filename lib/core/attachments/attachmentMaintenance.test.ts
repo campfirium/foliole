@@ -7,7 +7,7 @@ import { maintainAttachments, type AttachmentMaintenancePort } from './attachmen
 function fixture() {
   let state: AttachmentObservationState | null = null;
   const values = { generation: 'db-1', revision: 'r1', scanRevision: 'r1', references: [] as string[],
-    files: ['a.png'], trash: [] as string[], unreadable: false, failMove: false };
+    files: ['a.png'], trash: [] as string[], unreadable: false, failMove: false, failRemove: [] as string[] };
   const port: AttachmentMaintenancePort = {
     generation: async () => values.generation,
     references: async () => {
@@ -31,29 +31,28 @@ function fixture() {
       if (await port.generation() !== next.databaseGeneration) throw new Error('attachment_scan_database_replaced');
       await port.writeState(next);
     }),
-    removeTrash: async (key) => { values.trash.splice(values.trash.indexOf(key), 1); }
+    removeTrash: async (key) => {
+      if (values.failRemove.includes(key)) throw new Error('attachment_send_busy');
+      values.trash.splice(values.trash.indexOf(key), 1);
+    }
   };
   return { port, values, state: () => state };
 }
 
-it('counts at most once per use day, rechecks manual cleanup, and resets re-referenced files', async () => {
+it('counts at most once per use day and resets re-referenced files', async () => {
   const f = fixture();
   await maintainAttachments(f.port, { action: 'configure', settings: { automatic: false, observationThreshold: 2 } }, 'day-1');
   await maintainAttachments(f.port, { action: 'observe' }, 'day-1');
   await maintainAttachments(f.port, { action: 'observe' }, 'day-1');
   expect(f.state()?.counts['a.png']).toBe(1);
-  await maintainAttachments(f.port, { action: 'clean' }, 'day-2');
-  expect(f.values.files).toEqual(['a.png']);
   f.values.references = ['a.png'];
   await maintainAttachments(f.port, { action: 'observe' }, 'day-2');
   expect(f.state()?.counts['a.png']).toBe(0);
   f.values.references = [];
   await maintainAttachments(f.port, { action: 'observe' }, 'day-3');
   await maintainAttachments(f.port, { action: 'observe' }, 'day-4');
-  expect(f.values.files).toEqual(['a.png']);
-  await maintainAttachments(f.port, { action: 'clean' }, 'day-4');
-  expect(f.values.trash).toEqual(['a.png']);
-  await maintainAttachments(f.port, { action: 'restore', storageKeys: ['a.png'] }, 'day-4');
+  expect(f.state()?.counts['a.png']).toBe(2);
+  // Without automatic cleanup nothing is deleted, however long a file stays unused.
   expect(f.values.files).toEqual(['a.png']);
 });
 
@@ -68,51 +67,37 @@ it('does not count interrupted, unreadable, or changed scans', async () => {
   expect(f.state()).toBeNull();
 });
 
-it('invalidates conclusions after database replacement and preserves files on move failure', async () => {
+it('deletes due files permanently after a new valid observation when automatic cleanup is on', async () => {
   const f = fixture();
-  await maintainAttachments(f.port, { action: 'configure', settings: { automatic: false, observationThreshold: 1 } }, 'day-1');
+  f.values.files = ['a.png', 'used.png'];
+  f.values.references = ['used.png'];
+  await maintainAttachments(f.port, { action: 'configure', settings: { automatic: true, observationThreshold: 2 } }, 'day-1');
   await maintainAttachments(f.port, { action: 'observe' }, 'day-1');
-  f.values.failMove = true;
-  await expect(maintainAttachments(f.port, { action: 'clean' }, 'day-1')).rejects.toThrow('rename failed');
-  expect(f.values.files).toEqual(['a.png']);
-  f.values.generation = 'restored';
-  expect((await maintainAttachments(f.port, { action: 'status' }, 'day-1')).eligibleBytes).toBe(0);
-  f.values.failMove = false;
-  await maintainAttachments(f.port, { action: 'clean' }, 'day-1');
-  expect(f.values.files).toEqual(['a.png']);
-});
-
-it('runs automatic cleanup only after a new valid observation and retains trash until explicit empty', async () => {
-  const f = fixture();
-  await maintainAttachments(f.port, { action: 'configure', settings: { automatic: true, observationThreshold: 1 } }, 'day-1');
-  await maintainAttachments(f.port, { action: 'observe' }, 'day-1');
-  expect(f.values.trash).toEqual(['a.png']);
+  expect(f.values.files).toEqual(['a.png', 'used.png']);
   await maintainAttachments(f.port, { action: 'observe' }, 'day-2');
-  expect(f.values.trash).toEqual(['a.png']);
-  await maintainAttachments(f.port, { action: 'empty-trash' }, 'day-2');
+  expect(f.values.files).toEqual(['used.png']);
   expect(f.values.trash).toEqual([]);
+  expect(f.state()?.counts).toEqual({ 'used.png': 0 });
 });
 
 it('requires thirty complete observations by default and rejects corrupt persisted counts', async () => {
   const f = fixture();
   for (let day = 1; day <= 29; day++) await maintainAttachments(f.port, { action: 'observe' }, `day-${day}`);
-  expect((await maintainAttachments(f.port, { action: 'clean' }, 'day-29')).eligibleBytes).toBe(0);
-  expect(f.values.files).toEqual(['a.png']);
+  expect((await maintainAttachments(f.port, { action: 'status' }, 'day-29')).eligibleBytes).toBe(0);
   await maintainAttachments(f.port, { action: 'observe' }, 'day-30');
   expect((await maintainAttachments(f.port, { action: 'status' }, 'day-30')).eligibleBytes).toBe(10);
   await f.port.writeState({ ...f.state()!, observationThreshold: 0 });
-  await expect(maintainAttachments(f.port, { action: 'clean' }, 'day-30')).rejects.toThrow('state_invalid');
+  await expect(maintainAttachments(f.port, { action: 'status' }, 'day-30')).rejects.toThrow('state_invalid');
   expect(f.values.files).toEqual(['a.png']);
 });
 
-it('rechecks the database immediately before moving a previously eligible file', async () => {
+it('invalidates conclusions after database replacement', async () => {
   const f = fixture();
   await maintainAttachments(f.port, { action: 'configure', settings: { automatic: false, observationThreshold: 1 } }, 'day-1');
   await maintainAttachments(f.port, { action: 'observe' }, 'day-1');
-  const save = f.port.writeState;
-  f.port.writeState = async (state) => { await save(state); f.values.revision = 'new-reference'; };
-  await expect(maintainAttachments(f.port, { action: 'clean' }, 'day-1')).rejects.toThrow('changed');
-  expect(f.values.files).toEqual(['a.png']);
+  expect((await maintainAttachments(f.port, { action: 'status' }, 'day-1')).eligibleBytes).toBe(10);
+  f.values.generation = 'restored';
+  expect((await maintainAttachments(f.port, { action: 'status' }, 'day-1')).eligibleBytes).toBe(0);
 });
 
 it('keeps incomplete incremental scans from advancing observations or starting automatic cleanup', async () => {
@@ -122,10 +107,9 @@ it('keeps incomplete incremental scans from advancing observations or starting a
   expect(await maintainAttachments(f.port, { action: 'observe' }, 'day-1')).toMatchObject({ observationComplete: false });
   expect(f.state()).toMatchObject({ counts: {}, lastObservationDay: null });
   expect(f.values.files).toEqual(['a.png']);
-  expect(f.values.trash).toEqual([]);
 });
 
-it('lists unreferenced files from fresh references and moves any chosen file that is still unreferenced', async () => {
+it('lists unreferenced files with their days and deletes only chosen files still unreferenced now', async () => {
   const f = fixture();
   f.values.files = ['a.png', 'b.pdf', 'c.jpg', 'used.png'];
   f.values.references = ['used.png'];
@@ -140,22 +124,47 @@ it('lists unreferenced files from fresh references and moves any chosen file tha
   expect('unreferenced' in listed && listed.unreferenced?.map((file) => [file.storageKey, file.observedDays]))
     .toEqual([['a.png', 2], ['b.pdf', 2], ['c.jpg', 0]]);
 
+  // A topic started using b.pdf after the list was shown.
   f.values.references = ['used.png', 'b.pdf'];
-  await maintainAttachments(f.port, { action: 'trash-files', storageKeys: ['a.png', 'b.pdf', 'c.jpg', 'used.png'] }, 'day-2');
-  expect(f.values.trash).toEqual(['a.png', 'c.jpg']);
+  expect(await maintainAttachments(f.port, { action: 'delete-files', storageKeys: ['a.png', 'b.pdf', 'c.jpg', 'used.png'] }, 'day-2'))
+    .toEqual({ deleted: ['a.png', 'c.jpg'], kept: ['b.pdf', 'used.png'] });
   expect(f.values.files).toEqual(['b.pdf', 'used.png']);
-
-  f.values.scanRevision = 'r0';
-  await expect(maintainAttachments(f.port, { action: 'trash-files', storageKeys: ['b.pdf'] }, 'day-2')).resolves.toBeTruthy();
-  f.values.references = ['used.png'];
-  await expect(maintainAttachments(f.port, { action: 'trash-files', storageKeys: ['b.pdf'] }, 'day-2')).rejects.toThrow('changed');
-  expect(f.values.trash).toEqual(['a.png', 'c.jpg']);
+  expect(f.values.trash).toEqual([]);
 });
 
-it('deletes only the chosen files from the trash', async () => {
+it('moves nothing when another writer committed between reading references and the check', async () => {
   const f = fixture();
-  f.values.files = [];
-  f.values.trash = ['a.png', 'b.pdf'];
-  await maintainAttachments(f.port, { action: 'remove-trash-files', storageKeys: ['b.pdf', 'missing.jpg'] }, 'day-1');
-  expect(f.values.trash).toEqual(['a.png']);
+  f.values.scanRevision = 'r0';
+  await expect(maintainAttachments(f.port, { action: 'delete-files', storageKeys: ['a.png'] }, 'day-1')).rejects.toThrow('changed');
+  expect(f.values.files).toEqual(['a.png']);
+  expect(f.values.trash).toEqual([]);
+});
+
+it('keeps a file it cannot remove now and returns it to the attachment folder on the next run', async () => {
+  const f = fixture();
+  f.values.files = ['a.png', 'b.png'];
+  f.values.failRemove = ['b.png'];
+  expect(await maintainAttachments(f.port, { action: 'delete-files', storageKeys: ['a.png', 'b.png'] }, 'day-1'))
+    .toEqual({ deleted: ['a.png'], kept: ['b.png'] });
+  expect(f.values.trash).toEqual(['b.png']);
+  await maintainAttachments(f.port, { action: 'status' }, 'day-1');
+  expect(f.values.files).toEqual(['b.png']);
+  expect(f.values.trash).toEqual([]);
+});
+
+it('returns files left aside by an earlier version or an interrupted run, with their days reset', async () => {
+  const f = fixture();
+  await maintainAttachments(f.port, { action: 'observe' }, 'day-1');
+  await f.port.writeState({ ...f.state()!, counts: { 'a.png': 1, 'old.pdf': 40 } });
+  f.values.trash = ['old.pdf'];
+  const status = await maintainAttachments(f.port, { action: 'status' }, 'day-1');
+  expect(f.values.files).toEqual(['a.png', 'old.pdf']);
+  expect(f.state()?.counts).toEqual({ 'a.png': 1 });
+  expect(status.usedBytes).toBe(20);
+});
+
+it('refuses a batch larger than one reference check covers', async () => {
+  const f = fixture();
+  const keys = Array.from({ length: 101 }, (_, index) => `${index}.png`);
+  await expect(maintainAttachments(f.port, { action: 'delete-files', storageKeys: keys }, 'day-1')).rejects.toThrow('batch_too_large');
 });

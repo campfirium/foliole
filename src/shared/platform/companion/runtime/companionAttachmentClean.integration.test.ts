@@ -1,9 +1,10 @@
 // @vitest-environment node
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { saveForegroundTime } from '../../../../../lib/core/database/foregroundTimeStore';
 
 import { runCompanionAttachmentMaintenance } from './companionAttachmentMaintenance';
+import { installCompanionAttachmentTestWorker } from './companionAttachmentWorker.testSupport';
 import { companionNodeSqliteLibrary } from './companionNodeSqlite.testSupport';
 import { iosCompanionContentHash, iosCompanionHostName, markIosCompanionMutation } from './iosCompanionMutationState';
 
@@ -20,23 +21,34 @@ const image = `${'a'.repeat(64)}.png`;
 const day = '2026-11-24';
 let files: Array<{ storageKey: string; sizeBytes: number }>;
 let trash: typeof files;
-let afterObservation: (() => Promise<void>) | undefined;
+let afterReferenceCheck: (() => Promise<void>) | undefined;
 
-beforeEach(() => {
+let worker: Awaited<ReturnType<typeof installCompanionAttachmentTestWorker>>;
+afterEach(() => worker.close());
+
+beforeEach(async () => {
+  worker = await installCompanionAttachmentTestWorker();
   files = [{ storageKey: image, sizeBytes: 9 }];
   trash = [];
-  afterObservation = undefined;
+  afterReferenceCheck = undefined;
   native.maintainAttachmentFiles.mockImplementation(async ({ operation, trash: inTrash, storageKey }) => {
     if (operation === 'generation') return { generation: 'fixture' };
     if (operation === 'read-state') return { state: JSON.stringify({
       automatic: false, databaseGeneration: 'fixture', lastObservationDay: day,
       observationThreshold: 30, counts: { [image]: 30 }
     }) };
-    if (operation === 'inventory') return { files: inTrash ? trash : files };
-    if (operation === 'write-state') { await afterObservation?.(); return {}; }
+    if (operation === 'inventory') {
+      if (!inTrash) await afterReferenceCheck?.();
+      return { files: inTrash ? trash : files };
+    }
+    if (operation === 'write-state') return {};
     if (operation === 'move' && inTrash && storageKey === image) {
       trash = files;
       files = [];
+      return { available: true };
+    }
+    if (operation === 'remove-trash' && storageKey === image) {
+      trash = [];
       return { available: false };
     }
     throw new Error(`unexpected_attachment_operation:${operation}`);
@@ -56,7 +68,7 @@ function recordUsage(owner: Owner) {
   }), { kind: 'usage' });
 }
 
-it('moves eligible attachments even when the foreground checkpoint commits between scan reads', async () => {
+it('deletes chosen attachments even when the foreground checkpoint commits between scan reads', async () => {
   const library = companionNodeSqliteLibrary();
   try {
     const owner = await library.open();
@@ -68,27 +80,28 @@ it('moves eligible attachments even when the foreground checkpoint commits betwe
       return result;
     };
 
-    const result = await runCompanionAttachmentMaintenance({ action: 'clean' });
-    expect(result).toMatchObject({ observationComplete: true, trashBytes: 9, usedBytes: 9 });
-    expect(trash).toEqual([{ storageKey: image, sizeBytes: 9 }]);
+    const result = await runCompanionAttachmentMaintenance({ action: 'delete-files', storageKeys: [image] });
+    expect(result).toEqual({ deleted: [image], kept: [] });
+    expect(trash).toEqual([]);
     expect(files).toEqual([]);
     expect(await owner.read(db => db.query('SELECT duration_ms FROM foreground_daily_time')))
       .toEqual([{ duration_ms: 60_000 }]);
   } finally { await library.dispose(); }
 });
 
-it('blocks the move when a newly saved reference overtakes the clean scan', async () => {
+it('moves nothing when a reference is saved after the batch reference check', async () => {
   const library = companionNodeSqliteLibrary();
   try {
     const owner = await library.open();
-    afterObservation = async () => {
-      afterObservation = undefined;
+    afterReferenceCheck = async () => {
+      afterReferenceCheck = undefined;
       await owner.runWriter(db => db.run(
         "INSERT INTO nodes (id, title, content, created_at, updated_at) VALUES ('new-topic', 'Topic', ?, 'now', 'now')",
         [`![image](asset://${image})`]
       ), { kind: 'business' });
     };
-    await expect(runCompanionAttachmentMaintenance({ action: 'clean' })).rejects.toThrow('attachment_scan_database_changed');
+    await expect(runCompanionAttachmentMaintenance({ action: 'delete-files', storageKeys: [image] }))
+      .rejects.toThrow('attachment_scan_database_changed');
     expect(trash).toEqual([]);
     expect(files).toEqual([{ storageKey: image, sizeBytes: 9 }]);
     expect(await owner.read(db => db.query("SELECT content FROM nodes WHERE id = 'new-topic'")))

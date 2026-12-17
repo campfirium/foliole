@@ -263,7 +263,6 @@ export class CapacitorCompanionDatabaseOwner {
     await this.manager.closeConnection(COMPANION_DATABASE_NAME, false);
     this.connection = null;
     this.db = null;
-    this.committedWrites.resetUsageChanges();
     this.journalMode = null;
     this.path = null;
     this.snapshots = null;

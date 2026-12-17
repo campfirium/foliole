@@ -54,9 +54,7 @@ function DataSettingsSection(props: {
         detail={companionBackupSummary(backup.state, backup.automatic, backup.error, t)}
         onClick={props.onOpenBackup} testId="companion-settings-backup" /> : null}
       <SettingsListItem Icon={HardDrive} title={t('settings.attachments.title')}
-        detail={attachments.status ? t('companion.settings.storage.attachmentSummary', {
-          used: formatBytes(attachments.status.usedBytes), trash: formatBytes(attachments.status.trashBytes)
-        }) : ''} onClick={props.onOpenAttachments} testId="companion-settings-attachments" />
+        detail={attachments.status ? formatBytes(attachments.status.usedBytes) : ''} onClick={props.onOpenAttachments} testId="companion-settings-attachments" />
       <CompanionStorageSettingsContent />
     </SettingsListSection> : null;
 }

@@ -47,10 +47,13 @@ final class FolioleAttachmentMaintenanceFiles {
         });
     }
 
+    /** Availability is per content hash, so a copy stored under another type keeps it available. */
     private static boolean available(Context context, String key) {
-        for (boolean trash : new boolean[] { false, true }) {
-            File file = new File(directory(context, trash), key);
-            if (file.exists()) { requireFile(file); return true; }
+        for (String candidate : FolioleCompanionCanonicalAttachmentKey.sameContent(key)) {
+            for (boolean trash : new boolean[] { false, true }) {
+                File file = new File(directory(context, trash), candidate);
+                if (file.exists()) { requireFile(file); return true; }
+            }
         }
         return false;
     }

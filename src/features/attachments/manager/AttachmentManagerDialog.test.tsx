@@ -14,15 +14,20 @@ vi.mock('./attachmentFileLabel', () => ({
 }));
 
 const MB = 1024 * 1024;
+let unreferenced: Array<{ storageKey: string; sizeBytes: number; observedDays: number }> = [];
 
 beforeEach(() => {
   runAttachmentMaintenance.mockReset();
-  runAttachmentMaintenance.mockResolvedValue({ observationThreshold: 30, trash: [
-    { storageKey: 'aaaaaaaa11.pdf', sizeBytes: 5 * MB }, { storageKey: 'bbbbbbbb22.png', sizeBytes: 1 * MB }
-  ], unreferenced: [
+  unreferenced = [
     { storageKey: 'old.pdf', sizeBytes: 12 * MB, observedDays: 30 },
     { storageKey: 'new.png', sizeBytes: 2 * MB, observedDays: 18 }
-  ] });
+  ];
+  runAttachmentMaintenance.mockImplementation(async (request: { action: string; storageKeys?: string[] }) => {
+    if (request.action !== 'delete-files') return { unreferenced };
+    const kept: string[] = request.storageKeys!.filter(key => key === 'old.pdf');
+    unreferenced = unreferenced.filter(file => kept.includes(file.storageKey) || !request.storageKeys!.includes(file.storageKey));
+    return { deleted: request.storageKeys!.filter(key => !kept.includes(key)), kept };
+  });
   listUsedAttachments.mockReset();
   listUsedAttachments.mockResolvedValue([
     { storage_key: 'a.pdf', kind: 'pdf', name: 'Book.pdf', size_bytes: 38 * MB, topics: [{ node_id: 'book', path: ['Books', 'Cognition'] }] },
@@ -53,36 +58,45 @@ it('counts the selection and drops rows a tab hides', async () => {
   expect(screen.queryByText('IMG_2041.jpg')).not.toBeInTheDocument();
 });
 
-it('lists unreferenced files and moves any chosen one to the trash', async () => {
+it('lists unreferenced files with days unused and deletes chosen ones only after confirmation', async () => {
   renderWithLocalization(<AttachmentManagerDialog onClose={vi.fn()} onOpenNode={vi.fn()} />);
   await screen.findByText('Book.pdf');
   fireEvent.click(screen.getByRole('tab', { name: /^Unreferenced/ }));
 
   expect(screen.getByRole('tab', { name: /^Unreferenced/ })).toHaveTextContent('14 MB');
-  expect(screen.getByRole('button', { name: 'Move to Trash' })).toBeDisabled();
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Select new.png' }));
-  expect(screen.getByText('1 selected · 2 MB')).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Move to Trash' }));
-  await waitFor(() => expect(runAttachmentMaintenance).toHaveBeenCalledWith({ action: 'trash-files', storageKeys: ['new.png'] }));
+  expect(screen.getByText('18 days')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Delete…' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
+  expect(screen.getByText('2 selected · 14 MB')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Delete…' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Delete files (2)?' });
+  expect(dialog).toHaveTextContent('older backup');
+  expect(runAttachmentMaintenance).not.toHaveBeenCalledWith(expect.objectContaining({ action: 'delete-files' }));
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+  await waitFor(() => expect(runAttachmentMaintenance).toHaveBeenCalledWith({ action: 'delete-files', storageKeys: ['old.pdf', 'new.png'] }));
+  expect(await screen.findByText(/Deleted: 1\. Kept because a topic uses them again: 1\./)).toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByText('new.png')).not.toBeInTheDocument());
 });
 
-it('restores trashed files and deletes them permanently only after confirmation', async () => {
-  renderWithLocalization(<AttachmentManagerDialog onClose={vi.fn()} onOpenNode={vi.fn()} />);
-  await screen.findByText('Book.pdf');
-  fireEvent.click(screen.getByRole('tab', { name: /^Trash/ }));
-
-  expect(screen.getByRole('tab', { name: /^Trash/ })).toHaveTextContent('6 MB');
-  expect(screen.getByText('PDF · aaaaaaaa')).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Select Image (PNG) · bbbbbbbb' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
-  await waitFor(() => expect(runAttachmentMaintenance).toHaveBeenCalledWith({ action: 'restore', storageKeys: ['bbbbbbbb22.png'] }));
-
-  fireEvent.click(await screen.findByRole('checkbox', { name: 'Select PDF · aaaaaaaa' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Delete Permanently' }));
-  const dialog = await screen.findByRole('dialog', { name: 'Delete files permanently (1)?' });
-  expect(runAttachmentMaintenance).not.toHaveBeenCalledWith(expect.objectContaining({ action: 'remove-trash-files' }));
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Delete Permanently' }));
-  await waitFor(() => expect(runAttachmentMaintenance).toHaveBeenCalledWith({ action: 'remove-trash-files', storageKeys: ['aaaaaaaa11.pdf'] }));
+it('deletes a large selection in batches and writes pending editor text before each', async () => {
+  unreferenced = Array.from({ length: 150 }, (_, index) => ({ storageKey: `${String(index).padStart(64, '0')}.png`, sizeBytes: 1024, observedDays: 3 }));
+  let flushes = 0;
+  const runtime = window as Window & { __folioleFlushPendingEditorDraftBeforeClose?: () => Promise<boolean> };
+  runtime.__folioleFlushPendingEditorDraftBeforeClose = async () => { flushes++; return true; };
+  try {
+    renderWithLocalization(<AttachmentManagerDialog onClose={vi.fn()} onOpenNode={vi.fn()} />);
+    await screen.findByText('Book.pdf');
+    fireEvent.click(screen.getByRole('tab', { name: /^Unreferenced/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
+    const before = flushes;
+    fireEvent.click(screen.getByRole('button', { name: 'Delete…' }));
+    fireEvent.click(within(await screen.findByRole('dialog', { name: 'Delete files (150)?' })).getByRole('button', { name: 'Delete' }));
+    expect(await screen.findByText('Deleted: 150.')).toBeInTheDocument();
+    const batches = runAttachmentMaintenance.mock.calls.map(([request]) => request)
+      .filter((request: { action: string }) => request.action === 'delete-files');
+    expect(batches.map((request: { storageKeys: string[] }) => request.storageKeys.length)).toEqual([100, 50]);
+    expect(flushes - before).toBeGreaterThanOrEqual(2);
+  } finally { delete runtime.__folioleFlushPendingEditorDraftBeforeClose; }
 });
 
 it('mounts only the rows near the viewport when the library holds thousands of attachments', async () => {
@@ -128,7 +142,7 @@ it('writes pending editor text before reading which files are unused', async () 
   const runtime = window as Window & { __folioleFlushPendingEditorDraftBeforeClose?: () => Promise<boolean> };
   runtime.__folioleFlushPendingEditorDraftBeforeClose = async () => { order.push('flush'); return true; };
   const answer = runAttachmentMaintenance.getMockImplementation();
-  runAttachmentMaintenance.mockImplementation(async (...args: unknown[]) => { order.push('read'); return answer?.(...args); });
+  runAttachmentMaintenance.mockImplementation(async (...args: [{ action: string }]) => { order.push('read'); return answer?.(...args); });
   try {
     renderWithLocalization(<AttachmentManagerDialog onClose={vi.fn()} onOpenNode={vi.fn()} />);
     await waitFor(() => expect(order).toEqual(['flush', 'read']));

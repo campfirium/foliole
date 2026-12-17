@@ -102,8 +102,8 @@ function updateMeta(sql: string, values: unknown[], meta: Map<string, string>) {
 describe('iosCompanionDatabaseBootstrap version contract', () => {
   it('tracks the latest shared companion migration independently of the desktop schema', async () => {
     expect(COMPANION_DATABASE_VERSION).toBe(
-      // The local derived indexes (129) install outside the historical beforeVersion plan.
-      Math.max(129, COMPANION_TEXT_BODY_OWNERSHIP_VERSION,
+      // The attachment reference cache reset (130) installs outside the historical beforeVersion plan.
+      Math.max(130, COMPANION_TEXT_BODY_OWNERSHIP_VERSION,
         ...ANDROID_COMPANION_MIGRATION_PLAN.map((migration) => migration.beforeVersion))
     );
     const { connection, manager } = harness({ existed: true, storedId: 'ios-device', version: 113 });
