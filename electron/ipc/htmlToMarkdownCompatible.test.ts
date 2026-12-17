@@ -30,14 +30,6 @@ describe('convertHtmlToMarkdownCompatible', () => {
     expect(result.warnings).toEqual([]);
   });
 
-  it('keeps each paragraph of a list item as its own paragraph and nests sublists without a blank line', () => {
-    const result = convertHtmlToMarkdownCompatible(
-      '<ol><li><p>Line 1</p><p>Line 2</p><ul><li>Nested</li></ul></li><li>Next</li></ol>'
-    );
-
-    expect(result.content).toBe('1. Line 1\n\n   Line 2\n   - Nested\n\n2. Next');
-  });
-
   it('converts simple HTML tables to GFM tables and keeps embedded placeholders visible', () => {
     const result = convertHtmlToMarkdownCompatible(`
       <table>
@@ -136,5 +128,15 @@ describe('convertHtmlToMarkdownCompatible footnotes', () => {
     expect(result.content).toContain('Chapter jump [1](chapter.xhtml#c1) stays a normal link.');
     expect(result.content).not.toContain('Chapter jump ^[1]');
     expect(result.warnings).toEqual([]);
+  });
+});
+
+describe('convertHtmlToMarkdownCompatible list items', () => {
+  it('keeps each paragraph of a list item as its own paragraph and nests sublists without a blank line', () => {
+    const result = convertHtmlToMarkdownCompatible(
+      '<ol><li><p>Line 1</p><p>Line 2</p><ul><li>Nested</li></ul></li><li>Next</li></ol>'
+    );
+
+    expect(result.content).toBe('1. Line 1\n\n   Line 2\n   - Nested\n\n2. Next');
   });
 });
