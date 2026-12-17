@@ -6,7 +6,7 @@ import {
   readLeadingFrontmatterLines,
   splitLeadingFrontmatter,
   stripLeadingFrontmatter
-} from './leadingFrontmatter';
+} from './leadingFrontmatter.js';
 
 const roundTrips = [
   '---\nauthor: A\n---\nbody',
