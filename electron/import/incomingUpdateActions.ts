@@ -154,9 +154,11 @@ export function acceptPendingIncomingUpdate(input: { content: string; id: string
     return { incoming_update_id: input.id, node_id: update.topicId, status: 'unavailable' as const };
   }
   const updatedAt = new Date().toISOString();
+  const accepted = splitNodeFrontmatterAndBody(input.content);
   upsertNodeSnapshot({
     anchorLink: parseJsonOrNull<NodeAnchorLinkPayload>(node.anchor_link),
-    content: input.content,
+    content: accepted.body,
+    frontmatter: accepted.frontmatter,
     createdAt: node.created_at,
     desiredRetention: node.desired_retention,
     enableShortTerm: node.enable_short_term == null ? null : node.enable_short_term === 1,
