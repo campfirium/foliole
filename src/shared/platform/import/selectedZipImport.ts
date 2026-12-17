@@ -10,7 +10,7 @@ import { formatImportImageDegradation, isUnmanagedImportImage, type SkippedImpor
 import { rewriteImportedImageReferences } from '../../../../lib/core/import/importImageReferences';
 import { readTextFileImportPayload } from '../../../../lib/core/import/textFilePayload';
 import {
-  decodeZipEntryName, findZipImageEntry, listZipImportEntries, listZipImportNotes
+  decodeZipEntryName, findZipImageEntry, listZipImportEntries, listZipImportNotes, zipImportNoteKind
 } from '../../../../lib/core/import/zipImportEntries';
 import { classifyAttachmentBytes } from '../../../../lib/platform/attachmentByteClassification';
 import { buildCanonicalAttachmentStorageKey } from '../../../../lib/platform/attachmentResource';
@@ -92,10 +92,11 @@ function createImageIndex(zip: ZipPackage) {
 async function prepareNote(zip: ZipPackage, images: ReturnType<typeof createImageIndex>, packageName: string,
   noteName: string) {
   const sourceName = noteName.slice(noteName.lastIndexOf('/') + 1);
+  const kind = zipImportNoteKind(noteName);
   const source = createPreparedDesktopTextImport({
-    ...readTextFileImportPayload(await zip.extract(noteName), 'markdown'),
+    ...readTextFileImportPayload(await zip.extract(noteName), kind),
     fileName: sourceName, filePath: `${packageName}/${noteName}`, sourceIdentity: crypto.randomUUID(),
-    sourceTrackingMode: 'untracked', importedAt: new Date().toISOString(), kind: 'markdown'
+    sourceTrackingMode: 'untracked', importedAt: new Date().toISOString(), kind
   });
   const data = localizeImportDataImages(source);
   const { content } = data.prepared;
@@ -134,7 +135,7 @@ async function prepareNote(zip: ZipPackage, images: ReturnType<typeof createImag
 }
 
 /**
- * Reads every Markdown file of a package and the images beside them, before anything is written.
+ * Reads every Markdown or HTML file of a package and the images beside them, before anything is written.
  * A package that cannot be read completely imports nothing.
  */
 export async function prepareSelectedZipImport(file: SelectedImportFile, signal?: AbortSignal): Promise<SelectedZipImport> {

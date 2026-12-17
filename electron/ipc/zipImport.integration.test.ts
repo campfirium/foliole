@@ -99,7 +99,7 @@ it('imports nothing from a package that is damaged or has no Markdown file', asy
 
   await expect(runZipImport(zipPath, options)).rejects.toThrow('ZIP import failed: ZIP size or checksum mismatch');
   await expect(runZipImport(await writeZip([{ name: 'x.png', content: png(7) }]), options))
-    .rejects.toThrow('ZIP import failed: the package has no Markdown file');
+    .rejects.toThrow('ZIP import failed: the package has no Markdown or HTML file');
   expect(topicCount()).toBe(0);
 });
 
@@ -130,4 +130,23 @@ it('rolls back every topic when writing a later one fails', async () => {
   expect(topicCount()).toBe(0);
   expect(openDatabaseConnection().sqlite.prepare("SELECT COUNT(*) AS count FROM nodes WHERE title IN ('one', 'two')")
     .get()).toEqual({ count: 0 });
+});
+
+it('imports a saved web page with its image folder and formulas as one Topic', async () => {
+  const page = '<!doctype html><html><head><title>Paper</title></head><body><nav><a href="#S1">1 Intro</a></nav>'
+    + '<p>Energy <math alttext="E=mc^2"><mi>E</mi></math>.</p><img src="Paper_files/fig%201.png" alt="Fig">'
+    + '<iframe src="Paper_files/frame.html"></iframe></body></html>';
+  const zipPath = await writeZip([
+    { name: 'Paper.html', content: page, compression: 'deflate' },
+    { name: 'Paper_files/fig 1.png', content: png(5) },
+    { name: 'Paper_files/frame.html', content: '<html><body><p>Advert</p></body></html>' }
+  ]);
+
+  const records = await runZipImport(zipPath, options);
+
+  expect(records.map(record => record.sourceName)).toEqual(['Paper.html']);
+  const content = readContent(records[0]!.nodeId!);
+  expect(content).toMatch(/^Energy \$E=mc\^2\$\.\n\n!\[Fig\]\(asset:\/\/[a-f0-9]{64}\.png\)/);
+  expect(content).not.toContain('1 Intro');
+  expect(listNodeAttachments(records[0]!.nodeId!).map(link => link.attachment.originalName)).toEqual(['fig 1.png']);
 });

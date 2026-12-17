@@ -68,7 +68,7 @@ it('reports a package without Markdown as one failed import', async () => {
 
   expect(result).toMatchObject({
     result_status: 'failed',
-    failure_reason: 'ZIP import failed: the package has no Markdown file',
+    failure_reason: 'ZIP import failed: the package has no Markdown or HTML file',
     source_name: 'book.zip'
   });
 });

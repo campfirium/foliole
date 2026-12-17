@@ -90,3 +90,19 @@ it('lists the images a single Markdown file names and suggests packing them with
   expect(result).toMatchObject({ importWarning: 'images', skippedImages: [
     { sourceName: 'note.md', suggestPackage: true, images: [{ path: 'images/figure one.png', reason: 'missing' }] }] });
 });
+
+it('imports a saved web page with its image folder as one Topic with TeX formulas', async () => {
+  const page = '<!doctype html><html><body><nav><a href="#S1">1 Intro</a></nav>'
+    + '<p>Energy <math alttext="E=mc^2"><mi>E</mi></math>.</p><img src="Paper_files/fig.png" alt="Fig"></body></html>';
+  const zip = createTestZip([
+    { name: 'Paper.html', content: page },
+    { name: 'Paper_files/fig.png', content: PNG },
+    { name: 'Paper_files/frame.html', content: '<p>Advert</p>' }
+  ]);
+  expect(await importFile(zip, 'paper.zip')).not.toHaveProperty('error');
+  const imported = topics();
+  expect(imported).toHaveLength(1);
+  await reopenSearchLibrary(library.root, '2026-11-30T04:00:00Z');
+  const node = await loadCompanionWorkspaceNode(imported[0]!.id);
+  expect(node!.content).toMatch(/^Energy \$E=mc\^2\$\.\n\n!\[Fig\]\(asset:\/\/[0-9a-f]{64}\.png\)$/);
+});

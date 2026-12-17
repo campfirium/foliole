@@ -1,5 +1,6 @@
-/** Rules for a package of Markdown files with their images, shared by every platform. */
-const MARKDOWN_ENTRY = /\.(?:md|markdown)$/i;
+/** Rules for a package of Markdown or HTML files with their images, shared by every platform. */
+const NOTE_ENTRY = /\.(?:md|markdown|html?)$/i;
+const HTML_ENTRY = /\.html?$/i;
 
 export function isZipImportName(name: string) {
   return /\.zip$/i.test(name);
@@ -33,8 +34,22 @@ export function listZipImportEntries<Entry>(index: ReadonlyMap<string, Entry>) {
   return entries;
 }
 
+export function zipImportNoteKind(name: string): 'html' | 'markdown' {
+  return HTML_ENTRY.test(name) ? 'html' : 'markdown';
+}
+
+/** A page a browser saved with its resources: frames inside `Page_files/` belong to `Page.html`, not new notes. */
+function isSavedPageResource(name: string, entries: ReadonlyMap<string, unknown>) {
+  const match = /^(.*?)_files\//.exec(name);
+  if (!match) return false;
+  const page = match[1] ?? '';
+  return entries.has(`${page}.html`) || entries.has(`${page}.htm`);
+}
+
 export function listZipImportNotes(entries: ReadonlyMap<string, unknown>) {
-  return [...entries.keys()].filter(name => MARKDOWN_ENTRY.test(name)).sort();
+  return [...entries.keys()]
+    .filter(name => NOTE_ENTRY.test(name) && !(HTML_ENTRY.test(name) && isSavedPageResource(name, entries)))
+    .sort();
 }
 
 function decodeImagePath(destination: string) {
