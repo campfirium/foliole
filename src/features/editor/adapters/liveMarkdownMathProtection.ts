@@ -67,7 +67,8 @@ function mayAffectProtectedMath(transaction: Transaction) {
     if (from === to && inserted.sliceString(0, 1) === '\n') return;
     if (from < doc.length && !/[\r\n]/.test(doc.sliceString(from, from + 1))) return;
     const closing = doc.lineAt(from).text.trim();
-    candidate = closing === '$$' || closing === '\\]';
+    // Single-line display formulas (`$$x$$`, `\[x\]`) end their own line too.
+    candidate = closing.endsWith('$$') || closing.endsWith('\\]');
   });
   return candidate;
 }
