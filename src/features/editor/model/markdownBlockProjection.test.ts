@@ -109,7 +109,7 @@ describe('markdownBlockProjection shared tree reuse', () => {
 
 describe('markdownBlockProjection list markers', () => {
   it('keeps list marker prefixes on the marker line when the item body starts on a later line', () => {
-    for (const text of ['-\n  Body text', '1.\n   Body text', '- \n\n  Body text']) {
+    for (const text of ['-\n  Body text', '1.\n   Body text', '- \n\n  Body text', '- > Quote\n  Body text', '- $$\n  x\n  $$\n  Body text', '1. - Nested\n   Body text']) {
       for (const range of collectMarkdownPrefixRanges(text)) {
         expect(text.slice(range.from, range.to)).not.toContain('\n');
       }
