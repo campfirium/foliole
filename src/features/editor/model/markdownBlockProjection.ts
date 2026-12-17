@@ -161,6 +161,10 @@ function collectListItemPrefix(args: {
     ? nestedTaskMarker
     : null;
   const paragraph = findChild(args.node, 'Paragraph');
+  // The body may start on a later line ("-\n  Body"); a prefix replace must never span a line break.
+  const listPrefixTo = paragraph && findLineStart(args.source, paragraph.from) === findLineStart(args.source, listMark.from)
+    ? paragraph.from
+    : extendTrailingSpaces(args.source, listMark.to);
   if ((args.parentName === 'BulletList' || args.parentName === 'OrderedList') && taskMarker) {
     addPrefixRange(args.prefixes, args.source, args.offset, {
       checked: args.source.slice(taskMarker.from, taskMarker.to).toLowerCase().includes('x'),
@@ -178,7 +182,7 @@ function collectListItemPrefix(args: {
       kind: 'unordered-list',
       listDepth: args.listDepth,
       markerText: '•',
-      to: paragraph?.from ?? extendTrailingSpaces(args.source, listMark.to)
+      to: listPrefixTo
     });
   } else if (args.parentName === 'OrderedList') {
     addPrefixRange(args.prefixes, args.source, args.offset, {
@@ -186,7 +190,7 @@ function collectListItemPrefix(args: {
       kind: 'ordered-list',
       listDepth: args.listDepth,
       markerText: args.source.slice(listMark.from, listMark.to),
-      to: paragraph?.from ?? extendTrailingSpaces(args.source, listMark.to)
+      to: listPrefixTo
     });
   }
 }

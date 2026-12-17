@@ -60,6 +60,14 @@ describe('markdownBlockProjection', () => {
     ]);
   });
 
+  it('keeps list marker prefixes on the marker line when the item body starts on a later line', () => {
+    for (const text of ['-\n  Body text', '1.\n   Body text', '- \n\n  Body text']) {
+      for (const range of collectMarkdownPrefixRanges(text)) {
+        expect(text.slice(range.from, range.to)).not.toContain('\n');
+      }
+    }
+  });
+
   it('collects line classes and hidden syntax ranges for strong-wrapped ATX compatibility headings', () => {
     const text = '**# Article Title**\n**## Deep dive**';
 
