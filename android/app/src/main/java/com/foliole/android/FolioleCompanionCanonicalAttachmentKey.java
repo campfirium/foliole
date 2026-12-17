@@ -11,6 +11,7 @@ final class FolioleCompanionCanonicalAttachmentKey {
         EXTENSIONS.put("application/epub+zip", ".epub");
         EXTENSIONS.put("image/avif", ".avif");
         EXTENSIONS.put("image/bmp", ".bmp");
+        EXTENSIONS.put("image/svg+xml", ".svg");
         EXTENSIONS.put("image/gif", ".gif");
         EXTENSIONS.put("image/jpeg", ".jpg");
         EXTENSIONS.put("image/png", ".png");

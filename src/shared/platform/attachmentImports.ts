@@ -2,6 +2,7 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 
 import { classifyAttachmentBytes } from '../../../lib/platform/attachmentByteClassification';
+import { canonicalImageBytes } from '../../../lib/platform/svgSanitizer';
 import { buildCanonicalAttachmentStorageKey } from '../../../lib/platform/attachmentResource';
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 import type { NativeImportLocalImageAttachmentResult } from '../../../lib/platform/nativeStorageContract';
@@ -29,10 +30,11 @@ function encodeBytesToBase64(bytes: Uint8Array) {
   return btoa(binary);
 }
 
-export async function importDemoImageBytes(bytes: Uint8Array, originalName: string | undefined) {
-  if (bytes.length > DEMO_MAX_IMAGE_BYTES) {
+export async function importDemoImageBytes(received: Uint8Array, originalName: string | undefined) {
+  if (received.length > DEMO_MAX_IMAGE_BYTES) {
     return null;
   }
+  const bytes = canonicalImageBytes(received);
   const mimeType = classifyAttachmentBytes(bytes);
   if (!mimeType.startsWith('image/')) {
     return null;

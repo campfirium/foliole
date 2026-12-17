@@ -1,6 +1,7 @@
 import { completeFolderAttachmentCopy, prepareFolderAttachmentCopy } from '../../../../../lib/core/database/companionFolderAttachmentWork';
 import { attachmentSourceVerification } from '../../../../../lib/core/sync/attachmentSourceVerification.js';
 import { classifyAttachmentBytes } from '../../../../../lib/platform/attachmentByteClassification';
+import { canonicalImageBytes } from '../../../../../lib/platform/svgSanitizer';
 import { buildCanonicalAttachmentStorageKey } from '../../../../../lib/platform/attachmentResource';
 import { REMOTE_IMAGE_MAX_BYTES, REMOTE_IMAGE_MAX_REDIRECTS } from '../../../../../lib/platform/remoteImageResourceContract';
 import { isAllowedRemoteImageHostname } from '../../../../../lib/platform/remoteImageUrlGuard';
@@ -34,7 +35,9 @@ async function downloadImage(sourceUrl: string) {
   throw new Error('remote_image_redirect_limit');
 }
 
-async function storeCompanionImageBytes(bytes: Uint8Array<ArrayBuffer>, bytesBase64: string) {
+async function storeCompanionImageBytes(received: Uint8Array<ArrayBuffer>, receivedBase64: string) {
+  const bytes = canonicalImageBytes(received) as Uint8Array<ArrayBuffer>;
+  const bytesBase64 = bytes === received ? receivedBase64 : encodeBase64(bytes);
   const mimeType = classifyAttachmentBytes(bytes);
   if (!mimeType.startsWith('image/')) throw new Error('remote_image_type_rejected');
   const digest = await crypto.subtle.digest('SHA-256', bytes);

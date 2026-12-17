@@ -18,10 +18,10 @@ describe('canonical attachment preflight corpus', () => {
       ['application/epub+zip', `${hash}.epub`],
       ['image/avif', `${hash}.avif`], ['image/bmp', `${hash}.bmp`],
       ['image/png', `${hash}.png`], ['image/jpeg', `${hash}.jpg`], ['image/gif', `${hash}.gif`],
-      ['image/webp', `${hash}.webp`], ['application/pdf', `${hash}.pdf`]
+      ['image/webp', `${hash}.webp`], ['application/pdf', `${hash}.pdf`], ['image/svg+xml', `${hash}.svg`]
     ];
     expect(cases.map(([mime, expected]) => buildCanonicalAttachmentKey(hash, mime) === expected))
-      .toEqual([true, true, true, true, true, true, true, true]);
+      .toEqual([true, true, true, true, true, true, true, true, true]);
     expect(buildCanonicalAttachmentKey(hash, 'text/html')).toBeNull();
   });
 

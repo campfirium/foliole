@@ -14,13 +14,14 @@ import {
 } from '../../../../lib/core/import/zipImportEntries';
 import { classifyAttachmentBytes } from '../../../../lib/platform/attachmentByteClassification';
 import { buildCanonicalAttachmentStorageKey } from '../../../../lib/platform/attachmentResource';
+import { canonicalImageBytes } from '../../../../lib/platform/svgSanitizer';
 
 import type { SelectedImportFile } from './selectedImportFile';
 import { readImageName, type SelectedSkippedImages } from './selectedSkippedImages';
 import { inflateSelectedZipEntry } from './selectedZipEntry';
 
 const MAX_IMAGE_BYTES = 32 * 1024 * 1024;
-const IMAGE_TYPES = new Set(['image/avif', 'image/bmp', 'image/gif', 'image/jpeg', 'image/png', 'image/webp']);
+const IMAGE_TYPES = new Set(['image/avif', 'image/bmp', 'image/gif', 'image/jpeg', 'image/png', 'image/svg+xml', 'image/webp']);
 
 /** An attachment whose bytes are read only while it is being written. */
 export interface SelectedImportSource { storageKey: string; byteLength: number; read(): Promise<Uint8Array> }
@@ -73,12 +74,13 @@ function createImageIndex(zip: ZipPackage) {
     if (existing) return existing;
     let result: ImageEntry = { reason: 'unsupported' };
     if (zip.entries.get(name)!.size <= MAX_IMAGE_BYTES) {
-      const bytes = await zip.extract(name);
+      const extracted = await zip.extract(name);
+      const bytes = canonicalImageBytes(extracted);
       const mime = classifyAttachmentBytes(bytes);
       const storageKey = IMAGE_TYPES.has(mime) ? buildCanonicalAttachmentStorageKey(bytesToHex(sha256(bytes)), mime) : null;
       if (storageKey) {
         result = { storageKey };
-        files.set(storageKey, { storageKey, byteLength: bytes.length, read: () => zip.extract(name) });
+        files.set(storageKey, { storageKey, byteLength: bytes.length, read: async () => canonicalImageBytes(await zip.extract(name)) });
       }
     }
     seen.set(name, result);

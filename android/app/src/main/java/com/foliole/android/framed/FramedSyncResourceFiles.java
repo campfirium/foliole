@@ -82,7 +82,9 @@ final class FramedSyncResourceFiles {
             return ".webp";
         }
         if (isAvif(bytes, length)) return ".avif";
-        return isBmp(bytes, length) ? ".bmp" : null;
+        if (isBmp(bytes, length)) return ".bmp";
+        // A stored SVG is canonical text that starts at the root element; the desktop sanitizer wrote it.
+        return starts(bytes, length, "<svg".getBytes()) ? ".svg" : null;
     }
 
     private static boolean isAvif(byte[] bytes, int length) {

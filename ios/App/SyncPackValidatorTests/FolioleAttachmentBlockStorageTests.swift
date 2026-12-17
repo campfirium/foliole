@@ -101,7 +101,7 @@ final class FolioleAttachmentBlockStorageTests: XCTestCase {
         let fixture = try AttachmentBlockStorageFixture()
         defer { fixture.close() }
         let hash = String(repeating: "b", count: 64)
-        for (mime, ext) in [("image/avif", ".avif"), ("image/bmp", ".bmp")] {
+        for (mime, ext) in [("image/avif", ".avif"), ("image/bmp", ".bmp"), ("image/svg+xml", ".svg")] {
             let key = "\(hash)\(ext)"
             XCTAssertEqual(FolioleCompanionCanonicalAttachmentKey.storageKey(contentHash: hash, mimeType: mime), key)
             XCTAssertTrue(FolioleCompanionCanonicalAttachmentKey.valid(key))

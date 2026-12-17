@@ -7,6 +7,7 @@ import { buildEpubRootContent, localizeEpubDataImages, prepareEpubBookNode } fro
 import { describeEpubSplitOutlines, splitRawEpubBook } from '../../../../lib/core/import/epub/epubSplitOutline';
 import { createPreparedDesktopTextImport } from '../../../../lib/core/import/fingerprint';
 import { classifyAttachmentBytes } from '../../../../lib/platform/attachmentByteClassification';
+import { canonicalImageBytes } from '../../../../lib/platform/svgSanitizer';
 import { buildCanonicalAttachmentStorageKey } from '../../../../lib/platform/attachmentResource';
 import type { ChooseEpubSplit } from '../runtime/selectedFileImportContracts';
 
@@ -37,7 +38,7 @@ export async function prepareSelectedEpubImport(bytes: Uint8Array, name: string,
   const localize = async (node: { content: string; embeddedImages: typeof book.rootEmbeddedImages }) => {
     return rewriteEpubEmbeddedImages(node, async image => {
       signal?.throwIfAborted();
-      const bytes = image.bytes;
+      const bytes = canonicalImageBytes(image.bytes);
       const mime = classifyAttachmentBytes(bytes);
       const storageKey = mime.startsWith('image/') ? buildCanonicalAttachmentStorageKey(bytesToHex(sha256(bytes)), mime) : null;
       if (!storageKey) return { status: 'error', message: `Unsupported EPUB image: ${image.destination}` };

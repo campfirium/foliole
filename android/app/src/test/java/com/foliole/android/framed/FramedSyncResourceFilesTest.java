@@ -53,6 +53,20 @@ public final class FramedSyncResourceFilesTest {
     }
 
     @Test
+    public void recognizesSanitizedSvgFromItsRootElement() throws Exception {
+        File root = Files.createTempDirectory("foliole-framed-svg").toFile();
+        try {
+            byte[] svg = "<svg xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M0 0\"/></svg>".getBytes("UTF-8");
+            File image = new File(root, "image.partial");
+            Files.write(image.toPath(), svg);
+            byte[] hash = MessageDigest.getInstance("SHA-256").digest(svg);
+            assertEquals(FramedSyncResourceFiles.hex(hash) + ".svg", FramedSyncResourceFiles.verify(image, hash, svg.length, 2));
+        } finally {
+            delete(root);
+        }
+    }
+
+    @Test
     public void recognizesAvifAndBmpImagesFromTheirHeaders() throws Exception {
         File root = Files.createTempDirectory("foliole-framed-image").toFile();
         try {
