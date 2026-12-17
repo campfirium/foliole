@@ -57,11 +57,20 @@ export function collectRenderableBlocks(nodes: HtmlNode[], blocks: HtmlNode[] = 
       }
       continue;
     }
+    // Loose text and inline runs (formulas, links, emphasis) are content too, or a split section would lose them.
+    if (node.nodeName === '#text' ? 'value' in node && node.value.trim() !== '' : isHtmlElement(node) && !hasBlockDescendant(node)) {
+      blocks.push(node);
+      continue;
+    }
     if ('childNodes' in node) {
       collectRenderableBlocks(node.childNodes, blocks);
     }
   }
   return blocks;
+}
+
+function hasBlockDescendant(node: HtmlElement): boolean {
+  return node.childNodes.some((child) => isHtmlElement(child) && (BLOCK_TAGS.has(child.tagName) || hasBlockDescendant(child)));
 }
 
 function nodeHasFragment(node: HtmlNode, fragment: string) {
