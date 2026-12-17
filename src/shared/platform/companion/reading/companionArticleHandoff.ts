@@ -37,7 +37,7 @@ export async function handoffCompanionArticle(args: {
       db => isCurrent() ? loadCompanionNodeDocument(db, args.nodeId) : Promise.resolve(null)
     );
     if (!document || document.deleted_at || document.content_status !== 'ready' || !document.content.trim()) return null;
-    return { content: document.content, title: document.title };
+    return { content: document.content, frontmatter: document.frontmatter, title: document.title };
   });
   if (!isCurrent()) return { status: 'cancelled' } as const;
   if (!article) return { status: 'unavailable' } as const;

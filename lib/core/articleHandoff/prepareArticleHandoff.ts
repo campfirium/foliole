@@ -1,12 +1,13 @@
 import type { ArticleBody } from '../../platform/articleTarget.js';
+import { joinNodeFrontmatterAndBody } from '../markdown/leadingFrontmatter.js';
 
 export async function prepareArticleHandoff(
   flushDraft: () => Promise<boolean>,
-  readDocument: () => Promise<{ content: string; title: string } | null>
+  readDocument: () => Promise<{ content: string; frontmatter?: string | null | undefined; title: string } | null>
 ): Promise<ArticleBody | null> {
   if (!await flushDraft()) return null;
   const document = await readDocument();
-  return document ? { title: document.title, markdown: document.content } : null;
+  return document ? { title: document.title, markdown: joinNodeFrontmatterAndBody(document.frontmatter, document.content) } : null;
 }
 
 export function resolveArticleHandoffLanguage(markdown: string, fallback: string) {

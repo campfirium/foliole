@@ -32,7 +32,7 @@ export function createSendToEdgeCommand(args: {
         () => runtime.flushPendingEditorDraftImmediately(),
         async () => {
           const document = await ensureWorkspaceNodeDocumentReady(nodeId, { forceLoad: true });
-          return document && { content: document.content, title: ws.nodesById[nodeId]?.title || 'Untitled' };
+          return document && { content: document.content, frontmatter: document.frontmatter, title: ws.nodesById[nodeId]?.title || 'Untitled' };
         }
       );
       if (!article) return false;
