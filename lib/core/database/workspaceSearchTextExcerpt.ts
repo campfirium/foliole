@@ -10,5 +10,13 @@ export function buildWorkspaceSearchTextExcerpt(content: string, query: string, 
   const end = matchStart >= 0
     ? Math.min(text.length, matchStart + query.length + CONTEXT_AFTER_MATCH)
     : Math.min(text.length, CONTEXT_AFTER_MATCH);
-  return `${start > 0 ? '...' : ''}${text.slice(start, end)}${end < text.length ? '...' : ''}`;
+  return detachSearchText(`${start > 0 ? '...' : ''}${text.slice(start, end)}${end < text.length ? '...' : ''}`);
+}
+
+/**
+ * Copies a short piece of a long text into a string of its own. A JavaScript slice can keep the whole source string
+ * alive, so without this every search result would hold its full Topic body or PDF page until the results are dropped.
+ */
+export function detachSearchText(value: string): string {
+  return JSON.parse(JSON.stringify(value)) as string;
 }

@@ -2,6 +2,9 @@ import { findSearchAliasSpans, prepareSearchAliasText } from './searchAliasEvide
 
 // A plan owns its temporary text evidence. Nothing survives the query plan.
 const contexts = new WeakMap<object, Map<string, ReturnType<typeof prepareSearchAliasText>>>();
+// One candidate is checked and then described through a handful of fields (title, path, body), so only the
+// most recent texts are kept; holding every candidate's text would grow with the number of hits.
+const RECENT_TEXTS_PER_PLAN = 8;
 
 function preparedText(owner: object, text: string) {
   let context = contexts.get(owner);
@@ -10,10 +13,13 @@ function preparedText(owner: object, text: string) {
     contexts.set(owner, context);
   }
   let prepared = context.get(text);
-  if (!prepared) {
+  if (prepared) {
+    context.delete(text);
+  } else {
     prepared = prepareSearchAliasText(text);
-    context.set(text, prepared);
+    if (context.size >= RECENT_TEXTS_PER_PLAN) context.delete(context.keys().next().value!);
   }
+  context.set(text, prepared);
   return prepared;
 }
 
