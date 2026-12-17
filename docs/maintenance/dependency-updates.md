@@ -179,7 +179,32 @@ cleanup still owed by its owner.
 
 ## Pending centralized QA
 
-None.
+### December 17 centralized batch (candidate pending)
+
+Adopted locally on dev by the QA owner before freezing the candidate (commit
+recorded below once made); desktop quality with dependency hardening and full
+quality must cover them before closure. Versions are the proposal versions, all
+older than seven days on 2026-12-17.
+
+| PR | Reviewed head | Change |
+| --- | --- | --- |
+| #418 | `b57c9cae0` | glob 15.0.0 → 15.0.3 (two overrides) |
+| #417 | `4cf591911` | @typescript-eslint/eslint-plugin and parser 8.74.0 → 8.75.0 |
+| #415 | `e3886026f` | lucide-react 1.87.0 → 1.89.0 |
+| #414 | `850831429` | @noble/hashes 2.4.0 → 2.5.0 |
+| #413 | `8ab377638` | @radix-ui dialog 1.3.4, dropdown-menu 2.2.4, tooltip 1.4.4 |
+| #412 | `3004758aa` | vite 8.4.1 → 8.4.2 |
+| #411 | `de6311e44` | tar 8.1.3 → 8.1.5 |
+| #410 | `938b1128b` | minimatch 11.0.10 → 11.0.12 |
+| #409, #408 | `59101fe34`, `f1e2c4595` | @emnapi/runtime and core 2.0.0-beta.5 → beta.6 |
+| #401 | `33ce4fccc` | knip 6.51.0 → 6.54.0 |
+| #396 | `f7cdde9d3` | eslint-plugin-import-x 4.18.1 → 4.19.0 |
+
+Local evidence: `npm install`, `deps:scan` and `typecheck:desktop:raw` pass.
+Not adopted this batch: #416 (sqlcipher-android 4.22.0) needs the pinned
+DBPAGE JNI rebuild and checksum update in `scripts/build/mobile-sqlcipher-pins.json`
+and stays open for a native dependency batch; #379 (Capacitor 9) stays deferred
+as recorded below.
 
 ### Completed December 11 centralized batch
 
