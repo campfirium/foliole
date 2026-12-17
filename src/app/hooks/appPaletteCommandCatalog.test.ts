@@ -103,6 +103,22 @@ describe('getAppPaletteCommands localization', () => {
     expect(matchedIds('分隔行')).toContain(APP_COMMAND_IDS.repairTable);
     expect(matchedIds('separator row')).toContain(APP_COMMAND_IDS.repairTable);
   });
+
+  it('finds clipboard import from URL, link and web page words in English and Chinese', () => {
+    const matchedIds = (language: 'en' | 'zh-Hans', query: string) =>
+      buildCommandMenuSections(
+        getAppPaletteCommands({ ...enabledOptions, t: (key) => translate(language, key) }),
+        [],
+        query
+      ).flatMap((section) => section.items).map((item) => item.id);
+
+    for (const query of ['url', 'link', 'web page', 'blog', 'arxiv']) {
+      expect(matchedIds('en', query)).toContain(APP_COMMAND_IDS.clipboardImport);
+    }
+    for (const query of ['网址', '链接', '博客']) {
+      expect(matchedIds('zh-Hans', query)).toContain(APP_COMMAND_IDS.clipboardImport);
+    }
+  });
 });
 
 describe('getAppPaletteCommands', () => {

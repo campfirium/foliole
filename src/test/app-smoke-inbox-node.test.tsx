@@ -72,7 +72,7 @@ it('shows import and clipboard import actions in the left toolbar without Watch 
   render(<App />);
 
   expect(screen.getByRole('button', { name: 'Import' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Import Clipboard' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Import from Clipboard' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Watch Manager' })).not.toBeInTheDocument();
 });
 
@@ -185,5 +185,5 @@ it('shows the imported PDF node in Inbox after manual import', async () => {
 it('keeps clipboard import marked as in progress in the left toolbar', () => {
   render(<App />);
 
-  expect(screen.getByRole('button', { name: 'Import Clipboard' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Import from Clipboard' })).toBeInTheDocument();
 });

@@ -74,7 +74,7 @@ function buildWorkspaceMenu(state: MenuState): MenuItemConstructorOptions {
       commandItem('Open External Document…', 'localFile.open', state),
       commandItem('Import Files…', 'import.singleFileToInbox', state),
       commandItem('Import Folder…', 'import.folderToInbox', state),
-      commandItem('Import Clipboard', 'import.clipboard', state),
+      commandItem('Import from Clipboard', 'import.clipboard', state),
       { type: 'separator' },
       commandItem('Open Notes', 'workspace.openNotes', state),
       commandItem('Open Guided Sample', 'workspace.openGuidedSample', state),

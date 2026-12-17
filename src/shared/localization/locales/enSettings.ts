@@ -221,7 +221,7 @@ export const EN_SETTINGS_TRANSLATIONS = {
   'settings.rail.area.top': 'Top',
   'settings.rail.dropBottom': 'Drop action at the bottom',
   'settings.rail.item.import': 'Import',
-  'settings.rail.item.importClipboard': 'Import Clipboard',
+  'settings.rail.item.importClipboard': 'Import from Clipboard',
   'settings.rail.item.readingMode': 'Reading Mode',
   'settings.rail.item.appearanceMode': 'Appearance Mode',
   'settings.rail.item.feedback': 'Send Feedback',

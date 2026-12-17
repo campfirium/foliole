@@ -120,7 +120,7 @@ it('dispatches import shortcuts before an editor target can stop bubbling', () =
     <Harness
       items={[
         { enabled: true, id: 'import.singleFileToInbox', title: 'Import Files' },
-        { enabled: true, id: 'import.clipboard', title: 'Import Clipboard' }
+        { enabled: true, id: 'import.clipboard', title: 'Import from Clipboard' }
       ]}
       runCommand={runCommand}
     />

@@ -165,7 +165,7 @@ export const WORKSPACE_RAIL_COMMAND_LABELS: Record<string, string> = {
   [APP_COMMAND_IDS.openWorkspaceSearch]: 'Search',
   [APP_COMMAND_IDS.openCommandPalette]: 'Command Palette',
   [APP_COMMAND_IDS.importSingleFile]: 'Import',
-  [APP_COMMAND_IDS.clipboardImport]: 'Import Clipboard',
+  [APP_COMMAND_IDS.clipboardImport]: 'Import from Clipboard',
   [APP_COMMAND_IDS.toggleImmersiveMode]: 'Reading Mode',
   [APP_COMMAND_IDS.sendFeedback]: 'Send Feedback',
   [APP_COMMAND_IDS.toggleBaseColorMode]: 'Appearance Mode',
