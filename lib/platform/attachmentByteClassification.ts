@@ -1,3 +1,5 @@
+import { isCleanSvgBytes } from './svgSanitizer.js';
+
 export type AttachmentByteKind =
   | 'application/epub+zip'
   | 'application/pdf'
@@ -6,6 +8,7 @@ export type AttachmentByteKind =
   | 'image/gif'
   | 'image/jpeg'
   | 'image/png'
+  | 'image/svg+xml'
   | 'image/webp'
   | 'approved_html'
   | 'unknown';
@@ -65,6 +68,7 @@ export function classifyAttachmentBytes(bytes: Uint8Array): AttachmentByteKind {
       startsWith(bytes.subarray(8), [0x57, 0x45, 0x42, 0x50])) return 'image/webp';
   if (isAvifBytes(bytes)) return 'image/avif';
   if (isBmpBytes(bytes)) return 'image/bmp';
+  if (isCleanSvgBytes(bytes)) return 'image/svg+xml';
   if (ascii.startsWith('%PDF-')) return 'application/pdf';
   if (ascii.startsWith(XHTML_TRANSITIONAL) || ascii.startsWith(HTML5)) return 'approved_html';
   return 'unknown';
