@@ -72,15 +72,15 @@ function resolveImportNotice(
       : 'desktop.workspaceActivity.import.file.empty'
   );
 
-  const webLinkFallback = didImport ? getFormalImportWebLinkFallback(latestImport?.importId) : null;
-  if (webLinkFallback) {
+  const webLink = imported ? getFormalImportWebLinkFallback() : null;
+  if (webLink) {
     return {
       id,
-      message: t(`desktop.workspaceActivity.import.webLink.${webLinkFallback}`),
-      nodeId,
+      message: t(`desktop.workspaceActivity.import.webLink.${webLink.reason}`),
+      nodeId: webLink.nodeId ?? nodeId,
       staysAfterOpen: true,
-      // The paper still arrived, as its PDF; every other reason left only the link.
-      tone: webLinkFallback === 'paper_pdf' ? 'success' : 'error'
+      // The page still arrived, as a PDF or as the Topic already holding it; every other reason left only the link.
+      tone: ['existing', 'paper_pdf', 'restored'].includes(webLink.reason) ? 'success' : 'error'
     };
   }
   return {

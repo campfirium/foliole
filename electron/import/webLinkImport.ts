@@ -6,6 +6,7 @@ import { arxivAbsUrl, arxivHtmlUrl, arxivPdfUrl, parseArxivLink, type ArxivPaper
 import { buildPdfReaderPlaceholder } from '../../lib/core/import/pdfReaderPlaceholder.js';
 import { resolvePresentationMathConverter } from '../../lib/core/import/presentationMathConverter.js';
 import { toTextFileImportPayload } from '../../lib/core/import/textFilePayload.js';
+import { canonicalWebLinkSource } from '../../lib/core/import/webLinkLibraryMatch.js';
 import type { WebPageArticleResult } from '../../lib/core/import/webPageArticle.js';
 import type { NativeTextImportArgs, NativeTextImportResult, NativeWebLinkFallback } from '../../lib/platform/nativeContract.js';
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
@@ -18,6 +19,7 @@ import { toNativeTextImportResult } from '../ipc/importTextFile.js';
 
 import { ImageLocalizationContext, linkLocalizedImagesToNode } from './imageLocalizationContext.js';
 import { withTextImportNodeMutationPatch } from './importNodeMutationPatch.js';
+import { openWebLinkLibraryTopic, type WebLinkExistingTopic } from './webLinkLibrary.js';
 import type { WebPageExtractInput } from './webPageExtract.js';
 import { extractWebPageOffMainThread } from './webPageWorkerClient.js';
 
@@ -29,6 +31,7 @@ const PAPER_PDF_TIMEOUT_MS = 60_000;
 export interface WebLinkImportDeps {
   extract?: (input: WebPageExtractInput) => Promise<WebPageArticleResult>;
   fetch?: FeedFetch;
+  findExisting?: (url: string) => Promise<WebLinkExistingTopic | null>;
   localizeImages?: (markdown: string) => Promise<{
     imageSources: Record<string, string>;
     resourceReferences: Parameters<typeof linkLocalizedImagesToNode>[1];
@@ -82,7 +85,8 @@ function importOptions(args: NativeTextImportArgs | undefined, url: string) {
   return {
     highlightPolicy: resolveImportHighlightPolicy(args),
     importedAt: new Date().toISOString(),
-    sourceLocator: url,
+    // The same page copied again, from any arXiv form or with other tracking parameters, finds this Topic.
+    sourceLocator: canonicalWebLinkSource(url),
     sourceTrackingMode: 'untracked' as const,
     ...importTargetParentNodeProps(args),
     titleStrategy: args?.title_strategy ? resolveImportNodeTitleStrategy(args) : 'heading' as const
@@ -119,6 +123,27 @@ async function importArxivPdf(paper: ArxivPaper, url: string, args: NativeTextIm
   }
 }
 
+/** Answers with the Topic already holding the page; nothing is imported, so no import is recorded. */
+function existingTopicResult(url: string, existing: WebLinkExistingTopic): NativeTextImportResult {
+  const source = canonicalWebLinkSource(url);
+  return {
+    content_fingerprint: '',
+    degraded_reason: null,
+    duplicate_semantic: 'duplicate',
+    failure_reason: null,
+    import_id: `web-link-existing:${existing.nodeId}:${Date.now()}`,
+    imported_at: new Date().toISOString(),
+    node_id: existing.nodeId,
+    provider: 'desktop_text_file',
+    result_status: 'imported',
+    source_fingerprint: '',
+    source_kind: 'html',
+    source_locator: source,
+    source_name: source,
+    web_link_fallback: { reason: existing.restored ? 'restored' : 'existing' }
+  };
+}
+
 /**
  * Fetches one public page, keeps its article and imports it the way a saved HTML page is imported, with
  * the images stored as attachments. Anything short of an article answers why, so the caller can keep the
@@ -127,6 +152,8 @@ async function importArxivPdf(paper: ArxivPaper, url: string, args: NativeTextIm
 export async function runWebLinkImport(url: string, args: NativeTextImportArgs | undefined, deps: WebLinkImportDeps = {}):
   Promise<WebLinkImportOutcome> {
   // An arXiv abstract or PDF link opens the paper's web version, whose formulas carry TeX.
+  const existing = await (deps.findExisting ?? openWebLinkLibraryTopic)(url);
+  if (existing) return { kind: 'imported', result: existingTopicResult(url, existing) };
   const fetch = deps.fetch ?? globalThis.fetch;
   const arxiv = parseArxivLink(url);
   const response = await fetchPage(fetch, arxiv ? arxivHtmlUrl(arxiv) : url);

@@ -20,7 +20,7 @@ export const DEFAULT_IMPORT_OVERVIEW: RuntimeImportOverview = {
 interface FormalImportUiState {
   hasLoadedOverview: boolean;
   /** Why the last single-link import kept only the link; the overview reread from the library does not carry it. */
-  lastWebLinkFallback: { importId: string; reason: RuntimeWebLinkFallbackReason } | null;
+  lastWebLinkFallback: { nodeId: string | null; reason: RuntimeWebLinkFallbackReason } | null;
   isImporting: boolean;
   lastSeenResultImportId: string | null;
   overview: RuntimeImportOverview;
@@ -40,7 +40,7 @@ export function applyImportResultStatus(result: RuntimeTextImportResult) {
   useFormalImportState.setState((current) => ({
     isImporting: false,
     lastSeenResultImportId: result.importId,
-    lastWebLinkFallback: result.webLinkFallback ? { importId: result.importId, reason: result.webLinkFallback } : null,
+    lastWebLinkFallback: result.webLinkFallback ? { nodeId: result.nodeId, reason: result.webLinkFallback } : null,
     overview: {
       ...current.overview,
       latestFailure: result.resultStatus === 'failed' ? result : current.overview.latestFailure,
@@ -76,9 +76,12 @@ export function getFormalImportFailureMessage() {
   return status.lastRun === 'Import failed' && status.failures ? status.failures : null;
 }
 
-export function getFormalImportWebLinkFallback(importId: string | undefined) {
-  const fallback = useFormalImportState.getState().lastWebLinkFallback;
-  return fallback && fallback.importId === importId ? fallback.reason : null;
+/**
+ * What the import that just finished did with a single link. Every finished import replaces it, and the
+ * overview reread from the library does not carry it; an already-saved page records no import at all.
+ */
+export function getFormalImportWebLinkFallback() {
+  return useFormalImportState.getState().lastWebLinkFallback;
 }
 
 export function getFormalImportLatestResult() {

@@ -138,11 +138,12 @@ export interface NativeSkippedImportImages {
 }
 
 /**
- * What a single copied or shared link fell back to: a plain link note instead of an imported article, or, for
- * `paper_pdf`, the PDF of an arXiv paper that has no web version.
+ * What a single copied or shared link fell back to: a plain link note instead of an imported article; for
+ * `paper_pdf`, the PDF of an arXiv paper that has no web version; for `existing` and `restored`, the Topic
+ * that already held the page, opened instead of importing it again.
  */
 export interface NativeWebLinkFallback {
-  reason: 'blocked' | 'no_article' | 'not_web_page' | 'paper_pdf' | 'too_large' | 'unreachable';
+  reason: 'blocked' | 'existing' | 'no_article' | 'not_web_page' | 'paper_pdf' | 'restored' | 'too_large' | 'unreachable';
   status?: number;
 }
 

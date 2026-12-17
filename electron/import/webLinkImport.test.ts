@@ -14,6 +14,7 @@ vi.mock('../database/connection.js', () => ({ runWithDatabaseConnectionOwner: <T
 vi.mock('../database/importPipeline.js', () => ({ runPreparedImport }));
 vi.mock('../database/nodeImageSources.js', () => ({ registerNodeImageSources }));
 vi.mock('./importNodeMutationPatch.js', () => ({ withTextImportNodeMutationPatch: <T>(result: T) => result }));
+vi.mock('./webLinkLibrary.js', () => ({ openWebLinkLibraryTopic: vi.fn(async () => null) }));
 vi.mock('./imageLocalizationContext.js', () => ({ ImageLocalizationContext: class {}, linkLocalizedImagesToNode }));
 
 import { runWebLinkImport } from './webLinkImport.js';
@@ -178,5 +179,20 @@ it('keeps only the link when the paper PDF is over the size limit or is not a PD
   await expect(runWebLinkImport('https://arxiv.org/abs/2101.00001', undefined, {
     fetch: arxivRoutes(() => new Response('', { status: 404 }), () => new Response('<html>withdrawn</html>')), localizeImages
   })).resolves.toEqual({ fallback: { reason: 'no_article' }, kind: 'fallback' });
+  expect(runPreparedImport).not.toHaveBeenCalled();
+});
+
+it('opens the Topic already holding the page instead of fetching it again', async () => {
+  const fetch = vi.fn();
+  const findExisting = vi.fn(async () => ({ nodeId: 'node-saved', restored: true }));
+
+  const outcome = await runWebLinkImport('https://arxiv.org/pdf/2312.00752.pdf', undefined, { fetch, findExisting, localizeImages });
+
+  expect(findExisting).toHaveBeenCalledWith('https://arxiv.org/pdf/2312.00752.pdf');
+  expect(outcome).toMatchObject({
+    kind: 'imported',
+    result: { duplicate_semantic: 'duplicate', node_id: 'node-saved', source_locator: 'https://arxiv.org/abs/2312.00752', web_link_fallback: { reason: 'restored' } }
+  });
+  expect(fetch).not.toHaveBeenCalled();
   expect(runPreparedImport).not.toHaveBeenCalled();
 });

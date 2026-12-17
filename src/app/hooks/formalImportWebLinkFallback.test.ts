@@ -18,13 +18,12 @@ it('keeps why a link was saved as a note after the overview is reread from the l
   // The overview refresh replaces the latest result with the stored record, which has no fallback.
   useFormalImportState.setState((current) => ({ overview: { ...current.overview, latestResult: result('import-link') } }));
 
-  expect(getFormalImportWebLinkFallback('import-link')).toBe('blocked');
-  expect(getFormalImportWebLinkFallback('import-other')).toBeNull();
+  expect(getFormalImportWebLinkFallback()).toEqual({ nodeId: 'node-1', reason: 'blocked' });
 });
 
 it('forgets the reason once a later import succeeds', () => {
   applyImportResultStatus(result('import-link', 'blocked'));
   applyImportResultStatus(result('import-next'));
 
-  expect(getFormalImportWebLinkFallback('import-link')).toBeNull();
+  expect(getFormalImportWebLinkFallback()).toBeNull();
 });

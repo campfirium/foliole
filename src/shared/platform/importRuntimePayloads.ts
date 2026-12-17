@@ -19,7 +19,8 @@ export interface RuntimeSkippedImportImages {
   suggestPackage: boolean;
 }
 
-export type RuntimeWebLinkFallbackReason = 'blocked' | 'no_article' | 'not_web_page' | 'paper_pdf' | 'too_large' | 'unreachable';
+export type RuntimeWebLinkFallbackReason =
+  'blocked' | 'existing' | 'no_article' | 'not_web_page' | 'paper_pdf' | 'restored' | 'too_large' | 'unreachable';
 
 export interface RuntimeTextImportResult {
   skippedImages?: RuntimeSkippedImportImages[];
@@ -162,7 +163,7 @@ export function toRuntimeTextImportResult(value: unknown): RuntimeTextImportResu
 }
 
 const WEB_LINK_FALLBACK_REASONS = new Set<RuntimeWebLinkFallbackReason>([
-  'blocked', 'no_article', 'not_web_page', 'paper_pdf', 'too_large', 'unreachable'
+  'blocked', 'existing', 'no_article', 'not_web_page', 'paper_pdf', 'restored', 'too_large', 'unreachable'
 ]);
 
 function toRuntimeWebLinkFallback(value: unknown) {
