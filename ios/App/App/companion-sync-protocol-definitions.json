@@ -20,6 +20,7 @@
       "independent-topic-text-alternatives-v1",
       "lan-sync-v1",
       "local-daily-flow-actions-v1",
+      "node-frontmatter-v1",
       "node-owned-resource-references-v1",
       "node-tombstone-pack-v1",
       "opaque-sync-refs-v1",

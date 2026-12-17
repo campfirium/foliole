@@ -26,6 +26,15 @@ it('rejects peers that cannot preserve External provider identities and retireme
   });
 });
 
+it('rejects peers that would keep a node\'s leading YAML inside the body', () => {
+  const legacy = descriptor({ capabilities: CURRENT_SYNC_PROTOCOL_DESCRIPTOR.capabilities
+    .filter(value => value !== 'node-frontmatter-v1') });
+  expect(evaluateSyncProtocolCompatibility(legacy)).toMatchObject({
+    status: 'incompatible', reason: 'required_capability_missing',
+    missing_capabilities: ['node-frontmatter-v1']
+  });
+});
+
 it('rejects peers that discard External display paths', () => {
   const legacy = descriptor({ capabilities: CURRENT_SYNC_PROTOCOL_DESCRIPTOR.capabilities
     .filter(value => value !== 'external-library-reported-path-v1') });
