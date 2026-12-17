@@ -133,7 +133,7 @@ export function runPreparedImport(input: PreparedImportRecord, options?: RunPrep
     const record = rewriteImportLocalImages(imported, prepared, imageLocator);
     linkImportImages(record, staged);
     if (input.sourceKind === 'pdf' && record.nodeId && record.resultStatus !== 'failed') {
-      importPdfSourceAttachment(record.nodeId, input.sourceLocator);
+      importPdfSourceAttachment(record.nodeId, input.pdfSourcePath ?? input.sourceLocator);
     }
     if (record.nodeId && record.resultStatus !== 'failed') {
       partitionStoredNodeBody(driver, record.nodeId, record.importedAt);

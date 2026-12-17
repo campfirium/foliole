@@ -79,7 +79,8 @@ function resolveImportNotice(
       message: t(`desktop.workspaceActivity.import.webLink.${webLinkFallback}`),
       nodeId,
       staysAfterOpen: true,
-      tone: 'error'
+      // The paper still arrived, as its PDF; every other reason left only the link.
+      tone: webLinkFallback === 'paper_pdf' ? 'success' : 'error'
     };
   }
   return {

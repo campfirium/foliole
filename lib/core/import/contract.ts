@@ -44,6 +44,8 @@ export interface PreparedImportRecord {
   degradedReason: string | null;
   importedAt: string;
   localizedImageResources?: NodeResourceReference[];
+  /** Local copy the PDF attachment is read from when `sourceLocator` is a web address. */
+  pdfSourcePath?: string;
   sourceProfile?: PreparedImportSourceProfile;
   sourceTrackingMode?: ImportSourceTrackingMode;
   targetParentNodeId?: string | null;

@@ -13,6 +13,10 @@ export interface FeedHttpRequest {
   allowPrivateNetwork: boolean;
   etag?: string | null;
   lastModified?: string | null;
+  /** Defaults to the 5 MB feed limit; a paper PDF needs more. */
+  maxBytes?: number;
+  /** Defaults to 15 seconds. */
+  timeoutMs?: number;
   url: string;
 }
 
@@ -26,6 +30,13 @@ export type FeedHttpResult =
   | { kind: 'http-error'; retryAfterMs: number | null; status: number };
 
 export class FeedHttpError extends Error {}
+
+/** The response is larger than the request allows. */
+export class FeedTooLargeError extends FeedHttpError {}
+
+function megabytes(bytes: number) {
+  return `${Math.round(bytes / (1024 * 1024))} MB`;
+}
 
 /** Only http(s); literal loopback/private addresses need the global LAN switch, and only for a feed whose own address is private. */
 export function assertFetchableFeedUrl(value: string, allowPrivateNetwork: boolean) {
@@ -52,10 +63,10 @@ function parseRetryAfter(value: string | null, now: number) {
   return Number.isNaN(at) ? null : Math.max(0, at - now);
 }
 
-async function readLimited(response: Response) {
+async function readLimited(response: Response, maxBytes: number) {
   const declared = Number(response.headers.get('content-length'));
-  if (Number.isFinite(declared) && declared > FEED_MAX_RESPONSE_BYTES) {
-    throw new FeedHttpError('Feed is larger than 5 MB.');
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    throw new FeedTooLargeError(`Feed is larger than ${megabytes(maxBytes)}.`);
   }
   if (!response.body) return new Uint8Array(await response.arrayBuffer());
   const reader = response.body.getReader();
@@ -65,9 +76,9 @@ async function readLimited(response: Response) {
     const { done, value } = await reader.read();
     if (done) break;
     total += value.byteLength;
-    if (total > FEED_MAX_RESPONSE_BYTES) {
+    if (total > maxBytes) {
       await reader.cancel();
-      throw new FeedHttpError('Feed is larger than 5 MB.');
+      throw new FeedTooLargeError(`Feed is larger than ${megabytes(maxBytes)}.`);
     }
     chunks.push(value);
   }
@@ -80,7 +91,7 @@ async function readLimited(response: Response) {
   return bytes;
 }
 
-async function toResult(response: Response, finalUrl: string, now: number): Promise<FeedHttpResult> {
+async function toResult(response: Response, finalUrl: string, now: number, maxBytes: number): Promise<FeedHttpResult> {
   if (response.status === 304) return { kind: 'not-modified', finalUrl };
   if (!response.ok) {
     await response.body?.cancel();
@@ -88,7 +99,7 @@ async function toResult(response: Response, finalUrl: string, now: number): Prom
   }
   return {
     kind: 'ok',
-    bytes: await readLimited(response),
+    bytes: await readLimited(response, maxBytes),
     contentType: response.headers.get('content-type'),
     etag: response.headers.get('etag'),
     finalUrl,
@@ -101,7 +112,8 @@ async function followOpaqueRedirect(
   url: string,
   headers: Record<string, string>,
   allowPrivateNetwork: boolean,
-  signal: AbortSignal
+  signal: AbortSignal,
+  maxBytes: number
 ) {
   const response = await fetchImpl(url, { credentials: 'omit', headers, redirect: 'follow', referrerPolicy: 'no-referrer', signal });
   const finalUrl = response.url || url;
@@ -111,7 +123,7 @@ async function followOpaqueRedirect(
     await response.body?.cancel();
     throw error;
   }
-  return toResult(response, finalUrl, Date.now());
+  return toResult(response, finalUrl, Date.now(), maxBytes);
 }
 
 /**
@@ -120,7 +132,9 @@ async function followOpaqueRedirect(
  */
 export async function requestFeed(fetchImpl: FeedFetch, request: FeedHttpRequest, now = Date.now()): Promise<FeedHttpResult> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FEED_TIMEOUT_MS);
+  const timeoutMs = request.timeoutMs ?? FEED_TIMEOUT_MS;
+  const maxBytes = request.maxBytes ?? FEED_MAX_RESPONSE_BYTES;
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     let current = assertFetchableFeedUrl(request.url, request.allowPrivateNetwork).toString();
     let permanent = true;
@@ -138,7 +152,7 @@ export async function requestFeed(fetchImpl: FeedFetch, request: FeedHttpRequest
       });
       if (response.type === 'opaqueredirect' || response.status === 0) {
         // A fetch that hides manual redirects: let it follow, then check where it landed.
-        return await followOpaqueRedirect(fetchImpl, current, headers, request.allowPrivateNetwork, controller.signal);
+        return await followOpaqueRedirect(fetchImpl, current, headers, request.allowPrivateNetwork, controller.signal, maxBytes);
       }
       if (response.status >= 300 && response.status < 400 && response.status !== 304) {
         const location = response.headers.get('location');
@@ -148,12 +162,12 @@ export async function requestFeed(fetchImpl: FeedFetch, request: FeedHttpRequest
         permanent &&= response.status === 301 || response.status === 308;
         continue;
       }
-      const result = await toResult(response, current, now);
+      const result = await toResult(response, current, now, maxBytes);
       return hop > 0 && permanent && result.kind === 'ok' ? { ...result, movedTo: current } : result;
     }
     throw new FeedHttpError('Feed redirected too many times.');
   } catch (error) {
-    if (controller.signal.aborted) throw new FeedHttpError('Feed did not respond within 15 seconds.');
+    if (controller.signal.aborted) throw new FeedHttpError(`Feed did not respond within ${Math.round(timeoutMs / 1000)} seconds.`);
     throw error;
   } finally {
     clearTimeout(timer);

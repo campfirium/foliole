@@ -137,15 +137,18 @@ export interface NativeSkippedImportImages {
   images: import('../core/import/importImagePolicy.js').SkippedImportImage[];
 }
 
-/** Why a single copied or shared link was kept as a plain link note instead of an imported article. */
+/**
+ * What a single copied or shared link fell back to: a plain link note instead of an imported article, or, for
+ * `paper_pdf`, the PDF of an arXiv paper that has no web version.
+ */
 export interface NativeWebLinkFallback {
-  reason: 'blocked' | 'no_article' | 'not_web_page' | 'unreachable';
+  reason: 'blocked' | 'no_article' | 'not_web_page' | 'paper_pdf' | 'too_large' | 'unreachable';
   status?: number;
 }
 
 export interface NativeTextImportResult {
   skipped_images?: NativeSkippedImportImages[];
-  /** Present when a single link could not be imported as an article and was saved as a link note. */
+  /** Present when a single link could not be imported as an article; see `NativeWebLinkFallback`. */
   web_link_fallback?: NativeWebLinkFallback;
   import_id: string;
   provider: 'desktop_text_file';

@@ -39,6 +39,8 @@ export const EN_DESKTOP_FOLDER_LIST_TRANSLATIONS = {
   'desktop.workspaceActivity.import.webLink.blocked': 'This page needs a sign-in or verification, so only the link was saved. Save the page in your browser and import the file, or copy the text and paste it.',
   'desktop.workspaceActivity.import.webLink.unreachable': 'Couldn\'t open this page, so only the link was saved. Try again later, or save the page in your browser and import the file.',
   'desktop.workspaceActivity.import.webLink.no_article': 'No readable text was found on this page, so only the link was saved. Copy the text and paste it instead.',
+  'desktop.workspaceActivity.import.webLink.paper_pdf': 'This paper has no web version yet, so its PDF was imported.',
+  'desktop.workspaceActivity.import.webLink.too_large': 'This paper\'s PDF is over 50 MB, so only the link was saved. Download the PDF and import it instead.',
   'desktop.workspaceActivity.import.webLink.not_web_page': 'This link isn\'t a web page, so only the link was saved. Download the file and import it instead.',
   'desktop.workspaceActivity.import.file.loading': 'Importing file...',
   'desktop.workspaceActivity.import.file.imported': 'File imported',

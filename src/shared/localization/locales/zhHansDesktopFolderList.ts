@@ -41,6 +41,8 @@ export const ZH_HANS_DESKTOP_FOLDER_LIST_TRANSLATIONS: Partial<Record<Translatio
   'desktop.workspaceActivity.import.webLink.blocked': '此网页需要登录或验证，只保存了链接。可在浏览器里保存网页后导入文件，或复制正文后粘贴。',
   'desktop.workspaceActivity.import.webLink.unreachable': '打不开此网页，只保存了链接。可稍后重试，或在浏览器里保存网页后导入文件。',
   'desktop.workspaceActivity.import.webLink.no_article': '此网页没有可提取的正文，只保存了链接。可复制正文后粘贴。',
+  'desktop.workspaceActivity.import.webLink.paper_pdf': '这篇论文还没有网页版，已导入 PDF。',
+  'desktop.workspaceActivity.import.webLink.too_large': '这篇论文的 PDF 超过 50 MB，只保存了链接。可下载 PDF 后导入。',
   'desktop.workspaceActivity.import.webLink.not_web_page': '此链接不是网页，只保存了链接。可下载文件后导入。',
   'desktop.workspaceActivity.import.file.loading': '正在导入文件...',
   'desktop.workspaceActivity.import.file.imported': '文件已导入',

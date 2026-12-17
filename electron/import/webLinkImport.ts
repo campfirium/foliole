@@ -1,4 +1,9 @@
-import { arxivHtmlUrl, parseArxivLink } from '../../lib/core/import/arxivLink.js';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+
+import { arxivAbsUrl, arxivHtmlUrl, arxivPdfUrl, parseArxivLink, type ArxivPaper } from '../../lib/core/import/arxivLink.js';
+import { buildPdfReaderPlaceholder } from '../../lib/core/import/pdfReaderPlaceholder.js';
 import { resolvePresentationMathConverter } from '../../lib/core/import/presentationMathConverter.js';
 import { toTextFileImportPayload } from '../../lib/core/import/textFilePayload.js';
 import type { WebPageArticleResult } from '../../lib/core/import/webPageArticle.js';
@@ -6,7 +11,7 @@ import type { NativeTextImportArgs, NativeTextImportResult, NativeWebLinkFallbac
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { runPreparedImport } from '../database/importPipeline.js';
 import { registerNodeImageSources } from '../database/nodeImageSources.js';
-import { FeedHttpError, requestFeed, type FeedFetch } from '../feed/feedHttp.js';
+import { FeedHttpError, FeedTooLargeError, requestFeed, type FeedFetch, type FeedHttpRequest } from '../feed/feedHttp.js';
 import { buildPreparedImportRecord } from '../ipc/importPreparedRecord.js';
 import { importTargetParentNodeProps, resolveImportHighlightPolicy, resolveImportNodeTitleStrategy } from '../ipc/importSourcePipeline.js';
 import { toNativeTextImportResult } from '../ipc/importTextFile.js';
@@ -18,6 +23,8 @@ import { extractWebPageOffMainThread } from './webPageWorkerClient.js';
 
 const PAGE_ACCEPT = 'text/html, application/xhtml+xml;q=0.9, */*;q=0.1';
 const IMAGE_LOCALIZATION_BUDGET_MS = 30_000;
+const PAPER_PDF_MAX_BYTES = 50 * 1024 * 1024;
+const PAPER_PDF_TIMEOUT_MS = 60_000;
 
 export interface WebLinkImportDeps {
   extract?: (input: WebPageExtractInput) => Promise<WebPageArticleResult>;
@@ -42,11 +49,73 @@ function isHtmlContentType(contentType: string | null) {
   return /^(text\/html|application\/xhtml\+xml)\b/i.test(contentType.trim());
 }
 
-async function fetchPage(fetch: FeedFetch, url: string) {
+async function fetchPage(fetch: FeedFetch, url: string, limits: Pick<FeedHttpRequest, 'accept' | 'maxBytes' | 'timeoutMs'> = {}) {
   try {
-    return await requestFeed(fetch, { accept: PAGE_ACCEPT, allowPrivateNetwork: false, url }, Date.now());
+    return await requestFeed(fetch, { accept: PAGE_ACCEPT, allowPrivateNetwork: false, ...limits, url }, Date.now());
   } catch (error) {
-    return { kind: 'network-error' as const, message: error instanceof FeedHttpError || error instanceof Error ? error.message : String(error) };
+    const message = error instanceof FeedHttpError || error instanceof Error ? error.message : String(error);
+    return error instanceof FeedTooLargeError ? { kind: 'too-large' as const, message } : { kind: 'network-error' as const, message };
+  }
+}
+
+function fallback(reason: NativeWebLinkFallback['reason'], status?: number): WebLinkImportOutcome {
+  return { fallback: status === undefined ? { reason } : { reason, status }, kind: 'fallback' };
+}
+
+function decodeEntities(value: string) {
+  return value
+    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([\da-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&(quot|apos|lt|gt|amp);/g, (_, name: string) => ({ amp: '&', apos: "'", gt: '>', lt: '<', quot: '"' })[name]!);
+}
+
+/** The paper's title from its abstract page, which every arXiv paper has. */
+async function readArxivTitle(fetch: FeedFetch, paper: ArxivPaper) {
+  const response = await fetchPage(fetch, arxivAbsUrl(paper));
+  if (response.kind !== 'ok') return null;
+  const head = new TextDecoder().decode(response.bytes.subarray(0, 64 * 1024));
+  const match = /<meta\s+name=["']citation_title["']\s+content=["']([^"']+)["']/i.exec(head);
+  return match ? decodeEntities(match[1]!).replace(/\s+/g, ' ').trim() || null : null;
+}
+
+function importOptions(args: NativeTextImportArgs | undefined, url: string) {
+  return {
+    highlightPolicy: resolveImportHighlightPolicy(args),
+    importedAt: new Date().toISOString(),
+    sourceLocator: url,
+    sourceTrackingMode: 'untracked' as const,
+    ...importTargetParentNodeProps(args),
+    titleStrategy: args?.title_strategy ? resolveImportNodeTitleStrategy(args) : 'heading' as const
+  };
+}
+
+/**
+ * A paper with no web version yet arrives as its PDF, read in the PDF reader like an imported PDF file. The
+ * download is kept on disk only until the attachment holds a copy.
+ */
+async function importArxivPdf(paper: ArxivPaper, url: string, args: NativeTextImportArgs | undefined, fetch: FeedFetch):
+  Promise<WebLinkImportOutcome> {
+  const response = await fetchPage(fetch, arxivPdfUrl(paper), {
+    accept: 'application/pdf', maxBytes: PAPER_PDF_MAX_BYTES, timeoutMs: PAPER_PDF_TIMEOUT_MS
+  });
+  if (response.kind === 'too-large') return fallback('too_large');
+  if (response.kind === 'network-error' || response.kind === 'not-modified') return fallback('unreachable');
+  if (response.kind === 'http-error') return fallback('unreachable', response.status);
+  if (new TextDecoder().decode(response.bytes.subarray(0, 5)) !== '%PDF-') return fallback('no_article');
+  const title = await readArxivTitle(fetch, paper) ?? `arXiv ${paper.id}`;
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'foliole-paper-'));
+  try {
+    const pdfSourcePath = path.join(directory, `${paper.id.replace('/', '_')}${paper.version ?? ''}.pdf`);
+    await fs.writeFile(pdfSourcePath, response.bytes);
+    const prepared = buildPreparedImportRecord(
+      { filePath: url, kind: 'pdf', sourceName: title },
+      { content: buildPdfReaderPlaceholder(`${title}.pdf`), degradedReason: null, ...importOptions(args, url) }
+    );
+    const result = await runWithDatabaseConnectionOwner(() =>
+      withTextImportNodeMutationPatch(toNativeTextImportResult(runPreparedImport({ ...prepared, pdfSourcePath }))));
+    return { kind: 'imported', result: { ...result, web_link_fallback: { reason: 'paper_pdf' } } };
+  } finally {
+    await fs.rm(directory, { force: true, recursive: true });
   }
 }
 
@@ -58,38 +127,29 @@ async function fetchPage(fetch: FeedFetch, url: string) {
 export async function runWebLinkImport(url: string, args: NativeTextImportArgs | undefined, deps: WebLinkImportDeps = {}):
   Promise<WebLinkImportOutcome> {
   // An arXiv abstract or PDF link opens the paper's web version, whose formulas carry TeX.
+  const fetch = deps.fetch ?? globalThis.fetch;
   const arxiv = parseArxivLink(url);
-  const response = await fetchPage(deps.fetch ?? globalThis.fetch, arxiv ? arxivHtmlUrl(arxiv) : url);
-  if (response.kind === 'network-error') return { fallback: { reason: 'unreachable' }, kind: 'fallback' };
-  if (response.kind === 'not-modified') return { fallback: { reason: 'no_article' }, kind: 'fallback' };
+  const response = await fetchPage(fetch, arxiv ? arxivHtmlUrl(arxiv) : url);
+  if (response.kind === 'network-error') return fallback('unreachable');
+  if (response.kind === 'too-large' || response.kind === 'not-modified') return fallback('no_article');
   if (response.kind === 'http-error') {
-    const status = response.status;
-    return { fallback: { reason: status === 401 || status === 403 ? 'blocked' : 'unreachable', status }, kind: 'fallback' };
+    if (arxiv && response.status === 404) return importArxivPdf(arxiv, url, args, fetch);
+    return fallback(response.status === 401 || response.status === 403 ? 'blocked' : 'unreachable', response.status);
   }
-  if (!isHtmlContentType(response.contentType)) return { fallback: { reason: 'not_web_page' }, kind: 'fallback' };
+  if (!isHtmlContentType(response.contentType)) return fallback('not_web_page');
   const extract = deps.extract ?? extractWebPageOffMainThread;
   const article = await extract({ bytes: response.bytes, contentType: response.contentType, paperOnly: Boolean(arxiv), url: response.finalUrl });
-  if (article.kind === 'blocked') return { fallback: { reason: 'blocked' }, kind: 'fallback' };
-  if (article.kind === 'no-article') return { fallback: { reason: 'no_article' }, kind: 'fallback' };
+  if (article.kind === 'blocked') return fallback('blocked');
+  if (article.kind === 'no-article') return arxiv ? importArxivPdf(arxiv, url, args, fetch) : fallback('no_article');
 
   const html = article.titleInHtml ? article.html : `<h1>${escapeHtml(article.title)}</h1>\n${article.html}`;
   const payload = toTextFileImportPayload(html, 'html', await resolvePresentationMathConverter(html));
   const localize = deps.localizeImages
     ?? ((markdown: string) => new ImageLocalizationContext({ deadlineAt: Date.now() + IMAGE_LOCALIZATION_BUDGET_MS }).localizeMarkdown(markdown));
   const localized = await localize(payload.content);
-  const importedAt = new Date().toISOString();
   const prepared = buildPreparedImportRecord(
     { filePath: url, kind: 'html', sourceName: article.title },
-    {
-      content: localized.text,
-      degradedReason: payload.degradedReason,
-      highlightPolicy: resolveImportHighlightPolicy(args),
-      importedAt,
-      sourceLocator: url,
-      sourceTrackingMode: 'untracked',
-      ...importTargetParentNodeProps(args),
-      titleStrategy: args?.title_strategy ? resolveImportNodeTitleStrategy(args) : 'heading'
-    }
+    { content: localized.text, degradedReason: payload.degradedReason, ...importOptions(args, url) }
   );
   const result = await runWithDatabaseConnectionOwner(() => {
     const native = toNativeTextImportResult(runPreparedImport({ ...prepared, hideTitleHeading: false }));

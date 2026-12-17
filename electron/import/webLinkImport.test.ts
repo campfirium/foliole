@@ -1,5 +1,7 @@
 // @vitest-environment node
 
+import { existsSync, readFileSync } from 'node:fs';
+
 import { beforeEach, expect, it, vi } from 'vitest';
 
 const { linkLocalizedImagesToNode, registerNodeImageSources, runPreparedImport } = vi.hoisted(() => ({
@@ -132,8 +134,49 @@ it('opens the web version of an arXiv abstract or PDF link and keeps formulas, n
   }
 });
 
-it('treats an arXiv answer without a LaTeXML paper as no web version', async () => {
+function arxivRoutes(html: Response | (() => Response), pdf: () => Response) {
+  return vi.fn(async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url.startsWith('https://arxiv.org/html/')) return typeof html === 'function' ? html() : html;
+    if (url.startsWith('https://arxiv.org/pdf/')) return pdf();
+    if (url === 'https://arxiv.org/abs/2101.00001') {
+      return new Response('<html><head><meta name="citation_title" content="Pieces &amp; Wholes"></head></html>', { headers: { 'content-type': 'text/html' } });
+    }
+    throw new Error(`unexpected ${url}`);
+  });
+}
+
+it('imports the PDF of an arXiv paper that has no web version, named by its title', async () => {
   const notice = `<html><head><title>No HTML</title></head><body><main><h1>HTML is not available for the source.</h1><p>${PARAGRAPH.repeat(6)}</p></main></body></html>`;
-  await expect(runWebLinkImport('https://arxiv.org/abs/2101.00001', undefined, { fetch: respond(notice), localizeImages }))
-    .resolves.toEqual({ fallback: { reason: 'no_article' }, kind: 'fallback' });
+  const answers = [() => new Response('missing', { status: 404 }), () => new Response(notice, { headers: { 'content-type': 'text/html' } })];
+  for (const html of answers) {
+    runPreparedImport.mockClear();
+    let storedPdf = '';
+    runPreparedImport.mockImplementationOnce((prepared: { pdfSourcePath: string; sourceKind: string; sourceLocator: string; sourceName: string }) => {
+      storedPdf = readFileSync(prepared.pdfSourcePath, 'latin1');
+      return { importId: 'import-pdf', nodeId: 'node-pdf', resultStatus: 'imported', sourceKind: prepared.sourceKind, sourceLocator: prepared.sourceLocator };
+    });
+    const fetch = arxivRoutes(html, () => new Response('%PDF-1.7 paper', { headers: { 'content-type': 'application/pdf' } }));
+
+    const outcome = await runWebLinkImport('https://arxiv.org/abs/2101.00001', undefined, { fetch, localizeImages });
+
+    expect(outcome).toMatchObject({ kind: 'imported', result: { source_kind: 'pdf', web_link_fallback: { reason: 'paper_pdf' } } });
+    const prepared = runPreparedImport.mock.calls[0]![0] as { content: string; pdfSourcePath: string; sourceLocator: string; sourceName: string };
+    expect(prepared).toMatchObject({ sourceLocator: 'https://arxiv.org/abs/2101.00001', sourceName: 'Pieces & Wholes' });
+    expect(prepared.content).toMatch(/^# Pieces & Wholes\n/);
+    expect(storedPdf).toBe('%PDF-1.7 paper');
+    // The download lives only until the attachment holds its copy.
+    expect(existsSync(prepared.pdfSourcePath)).toBe(false);
+  }
+});
+
+it('keeps only the link when the paper PDF is over the size limit or is not a PDF', async () => {
+  const huge = () => new Response('%PDF-', { headers: { 'content-length': String(60 * 1024 * 1024), 'content-type': 'application/pdf' } });
+  await expect(runWebLinkImport('https://arxiv.org/abs/2101.00001', undefined, {
+    fetch: arxivRoutes(() => new Response('', { status: 404 }), huge), localizeImages
+  })).resolves.toEqual({ fallback: { reason: 'too_large' }, kind: 'fallback' });
+  await expect(runWebLinkImport('https://arxiv.org/abs/2101.00001', undefined, {
+    fetch: arxivRoutes(() => new Response('', { status: 404 }), () => new Response('<html>withdrawn</html>')), localizeImages
+  })).resolves.toEqual({ fallback: { reason: 'no_article' }, kind: 'fallback' });
+  expect(runPreparedImport).not.toHaveBeenCalled();
 });
