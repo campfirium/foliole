@@ -21,3 +21,8 @@ it('builds the web version and PDF addresses', () => {
   expect(arxivHtmlUrl(paper)).toBe('https://arxiv.org/html/2312.00752v2');
   expect(arxivPdfUrl({ id: 'hep-th/9901001', version: null })).toBe('https://arxiv.org/pdf/hep-th/9901001');
 });
+
+it('reads the paper behind an ar5iv link the same way', () => {
+  expect(parseArxivLink('https://ar5iv.labs.arxiv.org/html/1706.03762')).toEqual({ id: '1706.03762', version: null });
+  expect(parseArxivLink('https://ar5iv.org/abs/hep-th/9901001')).toEqual({ id: 'hep-th/9901001', version: null });
+});

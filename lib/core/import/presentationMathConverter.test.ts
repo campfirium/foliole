@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { loadPresentationMathConverter, needsPresentationMathConverter, stripMathmlPrefixes } from './presentationMathConverter.js';
+import { loadPresentationMathConverter, needsPresentationMathConverter, resolvePresentationMathConverter, stripMathmlPrefixes } from './presentationMathConverter.js';
+import { toTextFileImportPayload } from './textFilePayload.js';
 
 describe('presentation MathML converter', () => {
   it('is needed only when a formula has neither alttext nor a TeX annotation', () => {
@@ -24,5 +25,31 @@ describe('presentation MathML converter', () => {
     expect(convert('<m:math><m:mfrac><m:mn>1</m:mn><m:mn>2</m:mn></m:mfrac></m:math>')).toBe('\\frac{1}{2}');
     expect(convert('<math></math>')).toBeNull();
     expect(convert(`<math><mi>${'x'.repeat(100_001)}</mi></math>`)).toBeNull();
+  });
+});
+
+describe('formulas KaTeX cannot draw', () => {
+  const latexml = (tex: string, presentation: string) => `<p>See <math alttext="${tex}"><semantics><mrow>${presentation}</mrow>`
+    + `<annotation-xml encoding="MathML-Content"><ci>ignored</ci></annotation-xml>`
+    + `<annotation encoding="application/x-tex">${tex}</annotation></semantics></math> here.</p>`;
+
+  it('takes an author macro from the formula\'s presentation markup, keeping TeX KaTeX draws as written', async () => {
+    const macro = latexml('z\\mathrel{\\mathchoice{\\vbox{\\halign{#\\cr<\\crcr\\sim\\crcr}}}{}{}{}}2',
+      '<mi>z</mi><mo>&gt;</mo><mn>2</mn>');
+    const plain = latexml('h_{t}=Ah_{t-1}', '<mi>x</mi>');
+    const html = `${macro}${plain}`;
+
+    const converted = toTextFileImportPayload(html, 'html', await resolvePresentationMathConverter(html)).content;
+    expect(converted).toContain('$z > 2$');
+    expect(converted).toContain('$h_{t}=Ah_{t-1}$');
+    expect(converted).not.toContain('ignored');
+    // Without the converter the author's TeX is kept as it was.
+    expect(toTextFileImportPayload(html, 'html', undefined).content).toContain('\\vbox');
+  });
+
+  it('only drops LaTeXML\'s empty array option when that is all KaTeX refuses', async () => {
+    const html = latexml('\\left(\\begin{array}[]{cc}1&amp;p\\\\ q&amp;1\\end{array}\\right)', '<mi>wrong</mi>');
+    expect(toTextFileImportPayload(html, 'html', await resolvePresentationMathConverter(html)).content)
+      .toContain('$\\left(\\begin{array}{cc}1&p\\\\ q&1\\end{array}\\right)$');
   });
 });

@@ -61,11 +61,23 @@ function isDisplayMath(node: HtmlElement) {
     || getAttribute(node, 'mode')?.trim().toLowerCase() === 'display';
 }
 
-/** TeX source order: a TeX annotation, then alttext, then the presentation markup converted; null when all fail. */
+/**
+ * TeX source order: a TeX annotation, then alttext, then the presentation markup converted; null when all fail. A
+ * TeX source KaTeX cannot draw gives way to the converted markup when that draws.
+ */
 function resolveMathTex(node: HtmlElement, convert?: PresentationMathConverter) {
   const tex = findTexAnnotation(node) ?? getAttribute(node, 'alttext');
-  if (tex?.trim()) return tex;
-  return convert?.(serializeOuter(node)) ?? null;
+  if (!tex?.trim()) return convert?.(serializeOuter(node)) ?? null;
+  const renders = convert?.rendersTex;
+  if (!renders) return tex;
+  // Judged as saved, with bare dollars escaped: `\text{3$\times$3}` then no longer draws.
+  const draws = (candidate: string) => renders(escapeBareTexDollars(candidate));
+  if (draws(tex)) return tex;
+  // LaTeXML writes `\begin{array}[]{c}`, whose empty position option KaTeX refuses; the author's TeX is kept when that is all.
+  const repaired = tex.replace(/\\begin\{array\}\[[tbc]?\]/g, '\\begin{array}');
+  if (repaired !== tex && draws(repaired)) return repaired;
+  const converted = convert(serializeOuter(node));
+  return converted && draws(converted) ? converted : tex;
 }
 
 /** The formula's TeX with bare dollars escaped and whitespace collapsed to one line, or null without a TeX source. */

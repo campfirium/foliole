@@ -3,11 +3,12 @@ import { Capacitor } from '@capacitor/core';
 import { completeFolderAttachmentCopy } from '../../../../../lib/core/database/companionFolderAttachmentWork';
 import { recordFramedSyncResourceAvailability } from '../../../../../lib/core/database/framedSyncResourceAvailability';
 import type { NodeResourceReference } from '../../../../../lib/core/database/nodeResourceReferences';
-import { ar5ivHtmlUrl, arxivAbsUrl, arxivHtmlUrl, arxivPdfUrl, parseArxivLink, readArxivCitationTitle, type ArxivPaper } from '../../../../../lib/core/import/arxivLink';
+import { arxivAbsUrl, arxivPdfUrl, readArxivCitationTitle, type ArxivPaper } from '../../../../../lib/core/import/arxivLink';
 import { createPreparedDesktopTextImport } from '../../../../../lib/core/import/fingerprint';
 import { rewriteImportedImageReferences } from '../../../../../lib/core/import/importImageReferences';
 import { resolvePresentationMathConverter } from '../../../../../lib/core/import/presentationMathConverter';
 import { toTextFileImportPayload } from '../../../../../lib/core/import/textFilePayload';
+import { readWebLinkArticle, type WebLinkPageRead } from '../../../../../lib/core/import/webLinkArticleSource';
 import { canonicalWebLinkSource, findWebLinkLibraryTopic } from '../../../../../lib/core/import/webLinkLibraryMatch';
 import { decodeWebPageBytes, extractWebPageArticle } from '../../../../../lib/core/import/webPageArticle';
 import type { NativeWebLinkFallback } from '../../../../../lib/platform/nativeImportContract';
@@ -95,27 +96,23 @@ async function readPage(read: NonNullable<CompanionWebLinkDeps['readPage']>, sta
 }
 
 type FallbackOutcome = Extract<CompanionWebLinkOutcome, { kind: 'fallback' }>;
-type ArticleRead =
-  | { article: Extract<ReturnType<typeof extractWebPageArticle>, { kind: 'article' }> }
-  /** The page is not there, or holds no article. */
-  | { missing: true; outcome: FallbackOutcome }
-  | { outcome: FallbackOutcome };
+type ArticleRead = WebLinkPageRead<Extract<ReturnType<typeof extractWebPageArticle>, { kind: 'article' }>, FallbackOutcome>;
 
 async function readArticle(read: NonNullable<CompanionWebLinkDeps['readPage']>, pageUrl: string, paperOnly: boolean):
   Promise<ArticleRead> {
   const response = await readPage(read, pageUrl);
-  if (response.kind === 'unreachable') return { outcome: { kind: 'fallback', reason: 'unreachable' } };
-  if (response.kind === 'too-large') return { missing: true, outcome: { kind: 'fallback', reason: 'no_article' } };
+  if (response.kind === 'unreachable') return { kind: 'failed', outcome: { kind: 'fallback', reason: 'unreachable' } };
+  if (response.kind === 'too-large') return { kind: 'too-large', outcome: { kind: 'fallback', reason: 'no_article' } };
   if (response.kind === 'http-error') {
     const reason = response.status === 401 || response.status === 403 ? 'blocked' : 'unreachable';
-    return response.status === 404 ? { missing: true, outcome: { kind: 'fallback', reason } } : { outcome: { kind: 'fallback', reason } };
+    return { kind: response.status === 404 ? 'missing' : 'failed', outcome: { kind: 'fallback', reason } };
   }
-  if (!isHtmlContentType(response.contentType)) return { outcome: { kind: 'fallback', reason: 'not_web_page' } };
+  if (!isHtmlContentType(response.contentType)) return { kind: 'failed', outcome: { kind: 'fallback', reason: 'not_web_page' } };
   const document = parsePage(response.bytes, response.contentType, response.finalUrl);
   const article = extractWebPageArticle(document, response.finalUrl, { paperOnly });
-  if (article.kind === 'blocked') return { outcome: { kind: 'fallback', reason: 'blocked' } };
-  if (article.kind === 'no-article') return { missing: true, outcome: { kind: 'fallback', reason: 'no_article' } };
-  return { article };
+  if (article.kind === 'blocked') return { kind: 'failed', outcome: { kind: 'fallback', reason: 'blocked' } };
+  if (article.kind === 'no-article') return { kind: 'missing', outcome: { kind: 'fallback', reason: 'no_article' } };
+  return { kind: 'article', article };
 }
 
 /** Stores the article's remote images as attachments; any that fail stay remote for the reader to fetch later. */
@@ -183,16 +180,11 @@ export async function importCompanionWebLink(url: string, parentNodeId = INBOX_N
     if (existing.deleted) await (deps.restore ?? ((nodeId: string) => restoreCompanionBatchFromTrash([{ id: nodeId }])))(existing.nodeId);
     return { kind: 'imported', nodeId: existing.nodeId, notice: existing.deleted ? 'restored' : 'existing' };
   }
-  const arxiv = parseArxivLink(url);
   const read = deps.readPage ?? ((args) => FolioleCompanionSync.readRemoteWebPage(args));
-  let page = await readArticle(read, arxiv ? arxivHtmlUrl(arxiv) : url, Boolean(arxiv));
-  if (arxiv && 'missing' in page) {
-    // arXiv has no web version: ar5iv often converted the paper anyway, and only then does the PDF come in.
-    page = await readArticle(read, ar5ivHtmlUrl(arxiv), true);
-    if (!('article' in page)) return { kind: 'paper', paper: arxiv, url };
-  }
-  if (!('article' in page)) return page.outcome;
-  const article = page.article;
+  const source = await readWebLinkArticle(url, (pageUrl, paperOnly) => readArticle(read, pageUrl, paperOnly));
+  if (source.kind === 'paper-pdf') return { kind: 'paper', paper: source.paper, url };
+  if (source.kind === 'failed') return source.outcome;
+  const article = source.article;
 
   const html = article.titleInHtml ? article.html : `<h1>${escapeHtml(article.title)}</h1>\n${article.html}`;
   const payload = toTextFileImportPayload(html, 'html', await resolvePresentationMathConverter(html));

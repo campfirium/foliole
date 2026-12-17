@@ -1,4 +1,5 @@
-const ARXIV_HOSTS = new Set(['arxiv.org', 'www.arxiv.org', 'export.arxiv.org']);
+/** arXiv itself, and ar5iv's conversions of its papers, which name papers the same way. */
+const ARXIV_HOSTS = new Set(['arxiv.org', 'www.arxiv.org', 'export.arxiv.org', 'ar5iv.labs.arxiv.org', 'ar5iv.org', 'www.ar5iv.org']);
 /** `2312.00752` since 2007, `hep-th/9901001` or `math.GT/0309136` before. */
 const ARXIV_ID = String.raw`(\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?\/\d{7})(v\d+)?`;
 const ARXIV_PATH = new RegExp(String.raw`^\/(abs|pdf|html)\/${ARXIV_ID}(?:\.pdf)?(?:\/.*)?$`);
