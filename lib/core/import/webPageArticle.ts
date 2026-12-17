@@ -8,7 +8,14 @@ export const WEB_ARTICLE_MIN_WORDS = 20;
 
 export type WebPageArticleResult =
   /** Sanitized article HTML whose links and images are absolute. */
-  | { html: string; kind: 'article'; title: string; wordCount: number }
+  | {
+    html: string;
+    kind: 'article';
+    title: string;
+    /** True when the HTML already opens with the document's own title heading. */
+    titleInHtml: boolean;
+    wordCount: number;
+  }
   /** A bot check, login wall or access-denied page instead of the article. */
   | { kind: 'blocked' }
   | { kind: 'no-article' };
@@ -44,14 +51,59 @@ export function decodeWebPageBytes(bytes: Uint8Array, contentType: string | null
   return decodeFeedBytes(bytes, meta ? `text/html; charset=${meta}` : contentType);
 }
 
+const IMAGE_OBJECT_DATA = /\.(?:svg|png|jpe?g|gif|webp)(?:[?#].*)?$/i;
+
+/**
+ * LaTeXML papers (arXiv's web versions) place figures as `<object type="image/svg+xml" data=…>`; every
+ * other `<object>` is dropped as active content, so these become plain images first.
+ */
+function promoteImageObjects(document: Document) {
+  for (const object of Array.from(document.querySelectorAll('object[data]'))) {
+    const data = object.getAttribute('data') ?? '';
+    const type = (object.getAttribute('type') ?? '').toLowerCase();
+    if (!type.startsWith('image/') && !(type === '' && IMAGE_OBJECT_DATA.test(data))) continue;
+    const image = document.createElement('img');
+    image.setAttribute('src', data);
+    image.setAttribute('alt', object.getAttribute('alt') ?? object.textContent?.trim() ?? '');
+    object.replaceWith(image);
+  }
+}
+
+/**
+ * A LaTeXML paper keeps its whole text in `article.ltx_document`. Readability would drop its equation
+ * tables, theorem blocks and classes, which the HTML import reads to keep formulas as TeX.
+ */
+function readLatexmlPaper(document: Document, url: string, pageTitle: string): WebPageArticleResult | null {
+  const paper = document.querySelector('article.ltx_document');
+  if (!paper) return null;
+  for (const decoration of Array.from(paper.querySelectorAll('.ltx_pagination, .ltx_page_navbar'))) decoration.remove();
+  const html = sanitizeFeedHtml(paper.outerHTML, url);
+  const wordCount = countFeedWords(feedHtmlToPlainText(html, url));
+  if (wordCount < WEB_ARTICLE_MIN_WORDS) return { kind: 'no-article' };
+  const heading = paper.querySelector('.ltx_title_document')?.textContent?.replace(/\s+/g, ' ').trim();
+  const title = heading || pageTitle.trim() || new URL(url).hostname;
+  return { html, kind: 'article', title, titleInHtml: Boolean(heading), wordCount };
+}
+
 /**
  * Finds the readable article of a parsed web page. Readability edits the document, so the page's
  * own title and text are read first for the block check. Any DOM works: linkedom on the desktop,
  * the WebView's own `DOMParser` on phones.
  */
-export function extractWebPageArticle(document: Document, url: string): WebPageArticleResult {
+export function extractWebPageArticle(
+  document: Document,
+  url: string,
+  options: {
+    /** An arXiv web version: a page that is not a LaTeXML paper is the "no web version yet" notice. */
+    paperOnly?: boolean;
+  } = {}
+): WebPageArticleResult {
   const pageTitle = document.title ?? '';
   const pageText = document.body?.textContent ?? '';
+  promoteImageObjects(document);
+  const paper = readLatexmlPaper(document, url, pageTitle);
+  if (paper) return paper;
+  if (options.paperOnly) return { kind: 'no-article' };
   const article = new Readability(document, { keepClasses: false }).parse();
   if (!article?.content) return looksLikeBlockedPage(pageTitle, pageText) ? { kind: 'blocked' } : { kind: 'no-article' };
   const html = sanitizeFeedHtml(article.content, url);
@@ -59,5 +111,5 @@ export function extractWebPageArticle(document: Document, url: string): WebPageA
   if (wordCount < 80 && looksLikeBlockedPage(pageTitle, pageText)) return { kind: 'blocked' };
   if (wordCount < WEB_ARTICLE_MIN_WORDS) return { kind: 'no-article' };
   const title = (article.title ?? '').trim() || pageTitle.trim() || new URL(url).hostname;
-  return { html, kind: 'article', title, wordCount };
+  return { html, kind: 'article', title, titleInHtml: false, wordCount };
 }

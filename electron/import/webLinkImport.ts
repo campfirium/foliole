@@ -1,3 +1,4 @@
+import { arxivHtmlUrl, parseArxivLink } from '../../lib/core/import/arxivLink.js';
 import { resolvePresentationMathConverter } from '../../lib/core/import/presentationMathConverter.js';
 import { toTextFileImportPayload } from '../../lib/core/import/textFilePayload.js';
 import type { WebPageArticleResult } from '../../lib/core/import/webPageArticle.js';
@@ -56,7 +57,9 @@ async function fetchPage(fetch: FeedFetch, url: string) {
  */
 export async function runWebLinkImport(url: string, args: NativeTextImportArgs | undefined, deps: WebLinkImportDeps = {}):
   Promise<WebLinkImportOutcome> {
-  const response = await fetchPage(deps.fetch ?? globalThis.fetch, url);
+  // An arXiv abstract or PDF link opens the paper's web version, whose formulas carry TeX.
+  const arxiv = parseArxivLink(url);
+  const response = await fetchPage(deps.fetch ?? globalThis.fetch, arxiv ? arxivHtmlUrl(arxiv) : url);
   if (response.kind === 'network-error') return { fallback: { reason: 'unreachable' }, kind: 'fallback' };
   if (response.kind === 'not-modified') return { fallback: { reason: 'no_article' }, kind: 'fallback' };
   if (response.kind === 'http-error') {
@@ -65,11 +68,11 @@ export async function runWebLinkImport(url: string, args: NativeTextImportArgs |
   }
   if (!isHtmlContentType(response.contentType)) return { fallback: { reason: 'not_web_page' }, kind: 'fallback' };
   const extract = deps.extract ?? extractWebPageOffMainThread;
-  const article = await extract({ bytes: response.bytes, contentType: response.contentType, url: response.finalUrl });
+  const article = await extract({ bytes: response.bytes, contentType: response.contentType, paperOnly: Boolean(arxiv), url: response.finalUrl });
   if (article.kind === 'blocked') return { fallback: { reason: 'blocked' }, kind: 'fallback' };
   if (article.kind === 'no-article') return { fallback: { reason: 'no_article' }, kind: 'fallback' };
 
-  const html = `<h1>${escapeHtml(article.title)}</h1>\n${article.html}`;
+  const html = article.titleInHtml ? article.html : `<h1>${escapeHtml(article.title)}</h1>\n${article.html}`;
   const payload = toTextFileImportPayload(html, 'html', await resolvePresentationMathConverter(html));
   const localize = deps.localizeImages
     ?? ((markdown: string) => new ImageLocalizationContext({ deadlineAt: Date.now() + IMAGE_LOCALIZATION_BUDGET_MS }).localizeMarkdown(markdown));
