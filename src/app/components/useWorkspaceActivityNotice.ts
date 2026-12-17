@@ -5,7 +5,8 @@ import { resolveSystemEntryDisplayName } from '../../shared/localization/systemE
 import { isImportAccessDenied } from '../../shared/platform/import/importAccess';
 import {
   getFormalImportFailureMessage,
-  getFormalImportLatestResult
+  getFormalImportLatestResult,
+  getFormalImportWebLinkFallback
 } from '../hooks/useFormalImport';
 
 import type { ClipboardImportRequestDetail } from './importActivityRequests';
@@ -15,11 +16,15 @@ interface WorkspaceActivityNoticeState {
   id: number;
   message: string;
   nodeId: string | null;
+  /** The topic opens and the notice still stays, to say why the result is not what was asked for. */
+  staysAfterOpen?: boolean;
   tone: WorkspaceActivityNoticeTone;
 }
 type SetWorkspaceActivityNotice = (notice: WorkspaceActivityNoticeState | null) => void;
 
 const NOTICE_TIMEOUT_MS = 3600;
+/** Long enough to read why only the link was saved and what to do instead. */
+const EXPLAINING_NOTICE_TIMEOUT_MS = 8000;
 type ImportNoticeKind = 'clipboard' | 'file';
 
 function formatLoadingMessage(kind: ImportNoticeKind, t: Translate) {
@@ -67,6 +72,16 @@ function resolveImportNotice(
       : 'desktop.workspaceActivity.import.file.empty'
   );
 
+  const webLinkFallback = didImport ? getFormalImportWebLinkFallback(latestImport?.importId) : null;
+  if (webLinkFallback) {
+    return {
+      id,
+      message: t(`desktop.workspaceActivity.import.webLink.${webLinkFallback}`),
+      nodeId,
+      staysAfterOpen: true,
+      tone: 'error'
+    };
+  }
   return {
     id,
     message: didImport
@@ -86,7 +101,7 @@ export function applyWorkspaceImportNoticeResolution(
 ) {
   if (nextNotice.nodeId) {
     onOpenImportedTopic(nextNotice.nodeId);
-    setNotice(null);
+    setNotice(nextNotice.staysAfterOpen ? { ...nextNotice, nodeId: null } : null);
     return;
   }
   setNotice(nextNotice);
@@ -107,7 +122,7 @@ export function useWorkspaceActivityNotice(
     }
     const timeout = window.setTimeout(
       () => setNotice((current) => (current?.id === notice.id ? null : current)),
-      NOTICE_TIMEOUT_MS
+      notice.staysAfterOpen ? EXPLAINING_NOTICE_TIMEOUT_MS : NOTICE_TIMEOUT_MS
     );
     return () => window.clearTimeout(timeout);
   }, [notice]);

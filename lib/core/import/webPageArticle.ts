@@ -1,0 +1,63 @@
+import { Readability } from '@mozilla/readability';
+
+import { decodeFeedBytes } from '../feed/normalizeFeedItem.js';
+import { countFeedWords, feedHtmlToPlainText, sanitizeFeedHtml } from '../feed/sanitizeFeedHtml.js';
+
+/** Fewer words than this is navigation or a caption, not an article. */
+export const WEB_ARTICLE_MIN_WORDS = 20;
+
+export type WebPageArticleResult =
+  /** Sanitized article HTML whose links and images are absolute. */
+  | { html: string; kind: 'article'; title: string; wordCount: number }
+  /** A bot check, login wall or access-denied page instead of the article. */
+  | { kind: 'blocked' }
+  | { kind: 'no-article' };
+
+/** Titles and phrases of the common bot-check and access-denied pages. */
+const BLOCK_PAGE_PATTERNS = [
+  /just a moment\.{0,3}/i,
+  /attention required/i,
+  /access denied/i,
+  /verify (that )?you are (a )?human/i,
+  /are you a robot/i,
+  /checking your browser/i,
+  /enable javascript and cookies to continue/i,
+  /captcha/i,
+  /请完成安全验证|人机验证|访问被拒绝/
+];
+
+export function looksLikeBlockedPage(title: string, text: string) {
+  const sample = `${title}\n${text.slice(0, 2000)}`;
+  return BLOCK_PAGE_PATTERNS.some((pattern) => pattern.test(sample));
+}
+
+function charsetFromMeta(bytes: Uint8Array) {
+  const head = new TextDecoder('latin1').decode(bytes.subarray(0, 4096));
+  const match = /<meta[^>]+charset\s*=\s*["']?\s*([\w-]+)/i.exec(head);
+  return match?.[1] ?? null;
+}
+
+/** HTTP charset first, then the page's own `<meta charset>`, then detection. */
+export function decodeWebPageBytes(bytes: Uint8Array, contentType: string | null) {
+  if (/charset\s*=/i.test(contentType ?? '')) return decodeFeedBytes(bytes, contentType);
+  const meta = charsetFromMeta(bytes);
+  return decodeFeedBytes(bytes, meta ? `text/html; charset=${meta}` : contentType);
+}
+
+/**
+ * Finds the readable article of a parsed web page. Readability edits the document, so the page's
+ * own title and text are read first for the block check. Any DOM works: linkedom on the desktop,
+ * the WebView's own `DOMParser` on phones.
+ */
+export function extractWebPageArticle(document: Document, url: string): WebPageArticleResult {
+  const pageTitle = document.title ?? '';
+  const pageText = document.body?.textContent ?? '';
+  const article = new Readability(document, { keepClasses: false }).parse();
+  if (!article?.content) return looksLikeBlockedPage(pageTitle, pageText) ? { kind: 'blocked' } : { kind: 'no-article' };
+  const html = sanitizeFeedHtml(article.content, url);
+  const wordCount = countFeedWords(feedHtmlToPlainText(html, url));
+  if (wordCount < 80 && looksLikeBlockedPage(pageTitle, pageText)) return { kind: 'blocked' };
+  if (wordCount < WEB_ARTICLE_MIN_WORDS) return { kind: 'no-article' };
+  const title = (article.title ?? '').trim() || pageTitle.trim() || new URL(url).hostname;
+  return { html, kind: 'article', title, wordCount };
+}

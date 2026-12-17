@@ -36,3 +36,14 @@ it('keeps the import notice when there is no known imported node', () => {
   expect(onOpenImportedTopic).not.toHaveBeenCalled();
   expect(setNotice).toHaveBeenCalledWith(notice);
 });
+
+it('opens the link note and still says why when a copied link gave no article', () => {
+  const onOpenImportedTopic = vi.fn();
+  const setNotice = vi.fn();
+  const notice = { id: 3, message: 'Only the link was saved', nodeId: 'node-link', staysAfterOpen: true, tone: 'error' as const };
+
+  applyWorkspaceImportNoticeResolution(notice, onOpenImportedTopic, setNotice);
+
+  expect(onOpenImportedTopic).toHaveBeenCalledWith('node-link');
+  expect(setNotice).toHaveBeenCalledWith({ ...notice, nodeId: null });
+});

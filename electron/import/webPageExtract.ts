@@ -1,0 +1,15 @@
+import { parseHTML } from 'linkedom';
+
+import { decodeWebPageBytes, extractWebPageArticle, type WebPageArticleResult } from '../../lib/core/import/webPageArticle.js';
+
+export interface WebPageExtractInput {
+  bytes: Uint8Array;
+  contentType: string | null;
+  url: string;
+}
+
+/** Parses a fetched page with linkedom and finds its article. */
+export function extractWebPage(input: WebPageExtractInput): WebPageArticleResult {
+  const { document } = parseHTML(decodeWebPageBytes(input.bytes, input.contentType));
+  return extractWebPageArticle(document as unknown as Document, input.url);
+}

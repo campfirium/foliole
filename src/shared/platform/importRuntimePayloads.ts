@@ -19,8 +19,12 @@ export interface RuntimeSkippedImportImages {
   suggestPackage: boolean;
 }
 
+export type RuntimeWebLinkFallbackReason = 'blocked' | 'no_article' | 'not_web_page' | 'unreachable';
+
 export interface RuntimeTextImportResult {
   skippedImages?: RuntimeSkippedImportImages[];
+  /** A single link kept as a plain link note because its page gave no article. */
+  webLinkFallback?: RuntimeWebLinkFallbackReason;
   contentFingerprint: string;
   degradedReason: string | null;
   duplicateSemantic: 'new' | 'updated' | 'duplicate';
@@ -136,8 +140,10 @@ export function toRuntimeTextImportResult(value: unknown): RuntimeTextImportResu
     return null;
   }
   const skippedImages = toRuntimeSkippedImages(payload.skipped_images);
+  const webLinkFallback = toRuntimeWebLinkFallback(payload.web_link_fallback);
   return {
     ...(skippedImages.length ? { skippedImages } : {}),
+    ...(webLinkFallback ? { webLinkFallback } : {}),
     contentFingerprint: payload.content_fingerprint,
     degradedReason: payload.degraded_reason,
     duplicateSemantic: payload.duplicate_semantic,
@@ -153,6 +159,13 @@ export function toRuntimeTextImportResult(value: unknown): RuntimeTextImportResu
     sourceLocator: payload.source_locator,
     sourceName: payload.source_name
   };
+}
+
+const WEB_LINK_FALLBACK_REASONS = new Set<RuntimeWebLinkFallbackReason>(['blocked', 'no_article', 'not_web_page', 'unreachable']);
+
+function toRuntimeWebLinkFallback(value: unknown) {
+  const reason = value && typeof value === 'object' ? (value as { reason?: unknown }).reason : undefined;
+  return WEB_LINK_FALLBACK_REASONS.has(reason as RuntimeWebLinkFallbackReason) ? reason as RuntimeWebLinkFallbackReason : null;
 }
 
 export function toRuntimeDirectoryImportResult(value: unknown): RuntimeDirectoryImportResult | null {

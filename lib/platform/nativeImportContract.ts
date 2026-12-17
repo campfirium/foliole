@@ -137,8 +137,16 @@ export interface NativeSkippedImportImages {
   images: import('../core/import/importImagePolicy.js').SkippedImportImage[];
 }
 
+/** Why a single copied or shared link was kept as a plain link note instead of an imported article. */
+export interface NativeWebLinkFallback {
+  reason: 'blocked' | 'no_article' | 'not_web_page' | 'unreachable';
+  status?: number;
+}
+
 export interface NativeTextImportResult {
   skipped_images?: NativeSkippedImportImages[];
+  /** Present when a single link could not be imported as an article and was saved as a link note. */
+  web_link_fallback?: NativeWebLinkFallback;
   import_id: string;
   provider: 'desktop_text_file';
   source_name: string;

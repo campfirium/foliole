@@ -2,6 +2,7 @@ import path from 'node:path';
 
 import { decideClipboardPasteSource } from '../../lib/clipboard/clipboardPasteSource.js';
 import { writeNodeBody } from '../../lib/core/database/nodeBodyMutation.js';
+import { readSingleWebLink } from '../../lib/core/import/webLinkDetection.js';
 import { buildAssetMarkdownUrl } from '../../lib/platform/assetMarkdownUrl.js';
 import type { NativeTextImportArgs, NativeTextImportResult } from '../../lib/platform/nativeContract.js';
 import {
@@ -20,6 +21,7 @@ import {
   validateLocalImageInboxFile
 } from '../import/localImageInboxSource.js';
 import { notifyManagedInboxUpdated } from '../import/managedInboxEvents.js';
+import { runWebLinkImport } from '../import/webLinkImport.js';
 
 import { collectClipboardFilePaths } from './clipboardFilePaths.js';
 import { resolveClipboardTextSourceName } from './clipboardTextSourceName.js';
@@ -187,14 +189,26 @@ async function readClipboardTextContent() {
   }
   return {
     content: source.content,
-    kind: source.kind === 'rich-html' ? 'html' as const : 'text' as const
+    kind: source.kind === 'rich-html' ? 'html' as const : 'text' as const,
+    webLink: readSingleWebLink({ html, plainText: text })
   };
 }
 
 async function runClipboardTextImport(args?: NativeTextImportArgs) {
-  const textContent = await readClipboardTextContent();
-  if (!textContent) {
+  const clipboard = await readClipboardTextContent();
+  if (!clipboard) {
     return null;
+  }
+  const { webLink, ...textContent } = clipboard;
+  // A copied link alone imports its page; a page with no article keeps the link as a note and says why.
+  const web = webLink ? await runWebLinkImport(webLink, args) : null;
+  if (web?.kind === 'imported') {
+    notifyManagedInboxUpdated(web.result.import_id, web.result.node_mutation_patch);
+    return web.result;
+  }
+  if (web) {
+    textContent.content = webLink!;
+    textContent.kind = 'text';
   }
   const importedAt = new Date().toISOString();
   const patchedResult = await runWithDatabaseConnectionOwner(() => withTextImportNodeMutationPatch(
@@ -209,7 +223,7 @@ async function runClipboardTextImport(args?: NativeTextImportArgs) {
     )
   ));
   notifyManagedInboxUpdated(patchedResult.import_id, patchedResult.node_mutation_patch);
-  return patchedResult;
+  return web?.kind === 'fallback' ? { ...patchedResult, web_link_fallback: web.fallback } : patchedResult;
 }
 
 export async function runClipboardImport(args?: NativeTextImportArgs) {

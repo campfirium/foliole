@@ -1,0 +1,30 @@
+import { beforeEach, expect, it } from 'vitest';
+
+import { applyImportResultStatus, DEFAULT_IMPORT_OVERVIEW, getFormalImportWebLinkFallback, useFormalImportState } from './formalImportState';
+
+function result(importId: string, webLinkFallback?: 'blocked') {
+  return {
+    contentFingerprint: 'c', degradedReason: null, duplicateSemantic: 'new' as const, failureReason: null, importId,
+    importedAt: '2026-12-17T00:00:00.000Z', nodeId: 'node-1', provider: 'desktop_text_file' as const, resultStatus: 'imported' as const,
+    sourceFingerprint: 's', sourceKind: 'text' as const, sourceLocator: 'clipboard://text/x', sourceName: 'x',
+    ...(webLinkFallback ? { webLinkFallback } : {})
+  };
+}
+
+beforeEach(() => useFormalImportState.setState({ lastWebLinkFallback: null, overview: DEFAULT_IMPORT_OVERVIEW }));
+
+it('keeps why a link was saved as a note after the overview is reread from the library', () => {
+  applyImportResultStatus(result('import-link', 'blocked'));
+  // The overview refresh replaces the latest result with the stored record, which has no fallback.
+  useFormalImportState.setState((current) => ({ overview: { ...current.overview, latestResult: result('import-link') } }));
+
+  expect(getFormalImportWebLinkFallback('import-link')).toBe('blocked');
+  expect(getFormalImportWebLinkFallback('import-other')).toBeNull();
+});
+
+it('forgets the reason once a later import succeeds', () => {
+  applyImportResultStatus(result('import-link', 'blocked'));
+  applyImportResultStatus(result('import-next'));
+
+  expect(getFormalImportWebLinkFallback('import-link')).toBeNull();
+});

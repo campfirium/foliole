@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import type { RuntimeTextImportResult } from '../../shared/platform/importExecutionRuntimeRepository';
 import type { RuntimeImportOverview } from '../../shared/platform/importOverviewRuntimeRepository';
+import type { RuntimeWebLinkFallbackReason } from '../../shared/platform/importRuntimePayloads';
 
 import {
   buildSuccessStatus,
@@ -18,6 +19,8 @@ export const DEFAULT_IMPORT_OVERVIEW: RuntimeImportOverview = {
 
 interface FormalImportUiState {
   hasLoadedOverview: boolean;
+  /** Why the last single-link import kept only the link; the overview reread from the library does not carry it. */
+  lastWebLinkFallback: { importId: string; reason: RuntimeWebLinkFallbackReason } | null;
   isImporting: boolean;
   lastSeenResultImportId: string | null;
   overview: RuntimeImportOverview;
@@ -27,6 +30,7 @@ interface FormalImportUiState {
 export const useFormalImportState = create<FormalImportUiState>(() => ({
   hasLoadedOverview: false,
   isImporting: false,
+  lastWebLinkFallback: null,
   lastSeenResultImportId: null,
   overview: DEFAULT_IMPORT_OVERVIEW,
   status: DEFAULT_FORMAL_IMPORT_STATUS
@@ -36,6 +40,7 @@ export function applyImportResultStatus(result: RuntimeTextImportResult) {
   useFormalImportState.setState((current) => ({
     isImporting: false,
     lastSeenResultImportId: result.importId,
+    lastWebLinkFallback: result.webLinkFallback ? { importId: result.importId, reason: result.webLinkFallback } : null,
     overview: {
       ...current.overview,
       latestFailure: result.resultStatus === 'failed' ? result : current.overview.latestFailure,
@@ -69,6 +74,11 @@ export function applyImportFailureStatus(message: string) {
 export function getFormalImportFailureMessage() {
   const status = useFormalImportState.getState().status;
   return status.lastRun === 'Import failed' && status.failures ? status.failures : null;
+}
+
+export function getFormalImportWebLinkFallback(importId: string | undefined) {
+  const fallback = useFormalImportState.getState().lastWebLinkFallback;
+  return fallback && fallback.importId === importId ? fallback.reason : null;
 }
 
 export function getFormalImportLatestResult() {

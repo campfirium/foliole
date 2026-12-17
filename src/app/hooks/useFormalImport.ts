@@ -23,6 +23,7 @@ import {
   DEFAULT_IMPORT_OVERVIEW,
   getFormalImportFailureMessage,
   getFormalImportLatestResult,
+  getFormalImportWebLinkFallback,
   useFormalImportState
 } from './formalImportState';
 import {
@@ -37,7 +38,8 @@ import { useManagedInboxFocusRefresh, useManagedInboxUpdateSubscription } from '
 
 export {
   getFormalImportFailureMessage,
-  getFormalImportLatestResult
+  getFormalImportLatestResult,
+  getFormalImportWebLinkFallback
 };
 
 let managedInboxRefreshInFlight: Promise<void> | null = null;
