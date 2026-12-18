@@ -22,6 +22,7 @@ interface FolderListHeaderProps {
   searchReadOnly?: boolean;
   searchResultLabel: string | null;
   showCountAndTitle: boolean;
+  viewControls?: ReactNode;
   sortDirection: FolderListSortDirection;
   sortKey: FolderListSortKey;
   sortOptions?: { key: FolderListSortKey; label: string }[] | undefined;
@@ -54,7 +55,8 @@ function FolderListHeader(props: FolderListHeaderProps) {
           searchQuery={props.searchQuery}
           searchResultLabel={props.searchResultLabel}
         />
-        <div className="shrink-0">
+        <div className="flex shrink-0 items-center gap-4">
+          {props.viewControls}
           <FolderListSortControls
             onChangeSortDirection={props.onChangeSortDirection}
             onChangeSortKey={props.onChangeSortKey}
@@ -138,11 +140,14 @@ function renderFolderListHeader(props: Parameters<typeof FolderListViewLayout>[0
       sortKey={props.sortKey}
       sortOptions={props.sortOptions}
       t={props.t}
+      viewControls={props.viewControls}
     />
   );
 }
 
 export function FolderListViewLayout(props: {
+  cards?: boolean;
+  viewControls?: ReactNode;
   currentViewActions?: ReactNode;
   emptyState?: {
     description: string;
@@ -176,6 +181,7 @@ export function FolderListViewLayout(props: {
         {props.navigationOverlay}
         {renderFolderListHeader(props)}
         <FolderListBody
+          cards={props.cards}
           emptyState={props.emptyState}
           filteredNodes={props.filteredNodes}
           onRenderItem={props.onRenderItem}

@@ -4,7 +4,6 @@ import { LIBRARY_PATH_LOCATIONS } from '../../lib/platform/libraryPaths.js';
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
 import { requestAutomaticBackupReconcile } from '../automaticBackupScheduler.js';
 import { loadBackupSettings, saveBackupSettings } from '../database/backupSettings.js';
-import { loadFolderListSortMemory, saveFolderListSortMemory } from '../database/folderListSortMemory.js';
 import { loadReadwiseHostAssignment } from '../database/readwiseHostAssignment.js';
 import { ensureSearchAliasFile, searchAliasMirrorStatus, startSearchAliasMirror } from '../database/searchAliasMirror.js';
 import { restoreSourceDispositions } from '../database/sourceDispositionRestore.js';
@@ -47,6 +46,7 @@ import { activateReadwiseWithHandoff } from '../sync/readwiseOwnerHandoff.js';
 import { asBoolean, asLiteralUnion, asNullableString, asString } from './commandParsers.js';
 import { listCssSnippetFiles, resolveCssSnippetDirectory } from './cssSnippetFiles.js';
 import { loadDatabaseMaintenanceStatus } from './databaseMaintenanceStatus.js';
+import { handleFolderListCommand } from './folderListCommands.js';
 import { handleLibraryMergeCommand } from './libraryMergeCommands.js';
 import {
   loadLibraryPathSettings,
@@ -121,8 +121,8 @@ async function handleAppSettingsCommand(command: string, args: Record<string, un
   if (command === NATIVE_COMMANDS.loadSystemEntryDisplayNames) return loadSystemEntryDisplayNames();
   if (command === NATIVE_COMMANDS.saveSystemEntryDisplayNames)
     return saveSystemEntryDisplayNames(args.payload);
-  if (command === NATIVE_COMMANDS.loadFolderListSortMemory) return loadFolderListSortMemory(asString(args.libraryScope, 'libraryScope'));
-  if (command === NATIVE_COMMANDS.saveFolderListSortMemory) return saveFolderListSortMemory(args);
+  const folderListResult = handleFolderListCommand(command, args);
+  if (folderListResult !== undefined) return folderListResult;
   if (command !== NATIVE_COMMANDS.saveAppSettingsState) return undefined;
   if (args.pdfPreference !== undefined) {
     await saveAppSettingsState({}, args.pdfPreference);

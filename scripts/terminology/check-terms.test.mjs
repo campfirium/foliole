@@ -53,6 +53,15 @@ describe('check-terms', () => {
     expect(findTermIssues('Open release notes', 'en', terms)).toEqual([]);
   });
 
+  it('exempts only the approved catalog entry, not the word', () => {
+    const file = 'src/shared/localization/locales/enDesktopFolderList.ts';
+    const line = (key) => ({ file, line: 1, text: `  '${key}': 'Cards',` });
+    expect(checkAddedLines([line('desktop.folderList.view.cards')], terms)).toEqual([]);
+    expect(checkAddedLines([line('desktop.folderList.other')], terms)).toEqual([
+      expect.objectContaining({ rule: 'card', severity: 'error' })
+    ]);
+  });
+
   it('checks only added lines of English and Simplified Chinese catalogs in a staged diff', () => {
     const diff = [
       'diff --git a/src/shared/localization/locales/enCompanion.ts b/src/shared/localization/locales/enCompanion.ts',

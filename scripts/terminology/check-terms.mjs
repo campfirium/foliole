@@ -76,12 +76,17 @@ export function findTermIssues(text, locale, terms) {
   return issues;
 }
 
+function isAllowedKey(line, terms) {
+  const key = line.match(/^\s*(['"])([^'"]+)\1\s*:/u)?.[2];
+  return key !== undefined && (terms.allowKeys ?? []).includes(key);
+}
+
 // Checks added catalog lines: [{ file, line, text }] -> issues with location.
 export function checkAddedLines(addedLines, terms) {
   const issues = [];
   for (const added of addedLines) {
     const locale = localeOfFile(added.file);
-    if (!locale) continue;
+    if (!locale || isAllowedKey(added.text, terms)) continue;
     for (const value of extractCopyValues(added.text)) {
       for (const issue of findTermIssues(value, locale, terms)) {
         issues.push({ ...issue, file: added.file, line: added.line, text: value });

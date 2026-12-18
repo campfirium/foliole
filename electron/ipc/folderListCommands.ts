@@ -1,0 +1,14 @@
+import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
+import { loadFolderListSortMemory, saveFolderListSortMemory } from '../database/folderListSortMemory.js';
+import { loadFolderListImages, loadFolderListViews, saveFolderListView } from '../database/folderListViews.js';
+
+import { asString } from './commandParsers.js';
+
+export function handleFolderListCommand(command: string, args: Record<string, unknown>) {
+  if (command === NATIVE_COMMANDS.loadFolderListSortMemory) return loadFolderListSortMemory(asString(args.libraryScope, 'libraryScope'));
+  if (command === NATIVE_COMMANDS.saveFolderListSortMemory) return saveFolderListSortMemory(args);
+  if (command === NATIVE_COMMANDS.loadFolderListViews) return loadFolderListViews(asString(args.libraryScope, 'libraryScope'));
+  if (command === NATIVE_COMMANDS.saveFolderListView) return saveFolderListView(args);
+  if (command === NATIVE_COMMANDS.loadFolderListImages) return loadFolderListImages(args);
+  return undefined;
+}

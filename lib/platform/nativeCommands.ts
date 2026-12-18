@@ -1,5 +1,6 @@
 import { NATIVE_ARTICLE_TARGET_COMMANDS } from './articleTarget.js';
 import { NATIVE_FOLDER_LIST_SORT_COMMANDS } from './folderListSortMemoryContract.js';
+import { NATIVE_FOLDER_LIST_VIEW_COMMANDS } from './folderListViewContract.js';
 import { NATIVE_ASSISTANT_COMMANDS } from './nativeAssistantCommands.js';
 import { NATIVE_ATTACHMENT_FILE_COMMANDS } from './nativeAttachmentFileCommands.js';
 import { NATIVE_BACKUP_TOOL_COMMANDS } from './nativeBackupToolCommands.js';
@@ -250,7 +251,7 @@ export const NATIVE_COMMANDS = {
   softDeleteNodes: 'soft_delete_nodes',
   restoreNodes: 'restore_nodes',
   deleteNodesPermanently: 'delete_nodes_permanently',
-  ...NATIVE_DAILY_FLOW_COMMANDS, ...NATIVE_REMINDER_COMMANDS, ...NATIVE_FOLDER_LIST_SORT_COMMANDS,
+  ...NATIVE_DAILY_FLOW_COMMANDS, ...NATIVE_REMINDER_COMMANDS, ...NATIVE_FOLDER_LIST_SORT_COMMANDS, ...NATIVE_FOLDER_LIST_VIEW_COMMANDS,
   ...NATIVE_BACKUP_TOOL_COMMANDS, ...NATIVE_ATTACHMENT_FILE_COMMANDS,
   applyReviewGrade: 'apply_review_grade'
 } as const;

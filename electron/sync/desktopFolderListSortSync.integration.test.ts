@@ -8,6 +8,7 @@ import { computeSyncContentHash } from '../../lib/core/database/syncState.js';
 import { buildCanonicalSettingSyncPayload } from '../../lib/core/sync/canonicalPrivateStatePayload.js';
 import { applySyncObjectInTransaction } from '../../lib/core/sync/syncObjectApplyExecutor.js';
 import { FOLDER_LIST_SORT_MEMORY_SETTING_KEY } from '../../lib/platform/folderListSortMemoryContract.js';
+import { FOLDER_LIST_VIEW_SETTING_KEY } from '../../lib/platform/folderListViewContract.js';
 import { createBetterSqlite3Driver } from '../database/betterSqlite3Driver.js';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { writeJsonSetting } from '../database/settingsStore.js';
@@ -16,15 +17,17 @@ import { reconnectFixturePeer } from './desktopFramedSyncPublicationRecovery.tes
 import { createDesktopFramedSyncTwoProcessFixture } from './desktopFramedSyncTwoProcess.testSupport.js';
 
 const desktopChoice = { sortByListId: { inbox: { direction: 'desc', key: 'dateImported' } }, version: 1 };
+const desktopViews = { version: 1, viewByListId: { inbox: 'cards' } };
 const phoneChoice = { sortByListId: { inbox: { direction: 'asc', key: 'name' } }, version: 1 };
 
-it('brings one desktop\'s folder sort choices to another desktop without taking the phones\' choices', async () => {
+it('brings one desktop\'s folder sort and view choices to another desktop without taking the phones\' choices', async () => {
   const fixture = await createDesktopFramedSyncTwoProcessFixture(undefined, true, true);
   try {
     const source = new Database(fixture.leftSnapshot.databasePath);
     try {
       const driver = createBetterSqlite3Driver(source);
       driver.transaction((tx) => writeJsonSetting(tx, FOLDER_LIST_SORT_MEMORY_SETTING_KEY, desktopChoice, '2026-11-22T10:00:00.000Z'));
+      driver.transaction((tx) => writeJsonSetting(tx, FOLDER_LIST_VIEW_SETTING_KEY, desktopViews, '2026-11-22T10:00:00.000Z'));
       const phonePayload = buildCanonicalSettingSyncPayload({ form_factor: 'phone', host_name: '*',
         key: FOLDER_LIST_SORT_MEMORY_SETTING_KEY, platform: 'android', scope: 'user_space', value_json: JSON.stringify(phoneChoice) });
       await applySyncObjectInTransaction(createBetterSqliteDbPort(source), { object_type: 'setting',
@@ -39,6 +42,8 @@ it('brings one desktop\'s folder sort choices to another desktop without taking 
     try {
       expect(target.prepare('SELECT value FROM settings WHERE key = ?').pluck().get(FOLDER_LIST_SORT_MEMORY_SETTING_KEY))
         .toBe(JSON.stringify(desktopChoice));
+      expect(target.prepare('SELECT value FROM settings WHERE key = ?').pluck().get(FOLDER_LIST_VIEW_SETTING_KEY))
+        .toBe(JSON.stringify(desktopViews));
       expect(target.prepare(`SELECT platform, form_factor, value_json FROM setting_records
         WHERE key = ? AND scope = 'user_space' ORDER BY form_factor`).all(FOLDER_LIST_SORT_MEMORY_SETTING_KEY)).toEqual([
         { form_factor: 'desktop', platform: 'windows', value_json: JSON.stringify(desktopChoice) },

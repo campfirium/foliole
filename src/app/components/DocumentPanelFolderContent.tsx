@@ -63,6 +63,7 @@ export function DocumentPanelFolderContent({
           sortDirection={normalizedSort.direction}
           sortKey={normalizedSort.key}
           trashedNodeIds={trashedNodeIds}
+          viewListId={activeNodeId}
         />
       </FolderListPositionScope>
     </>

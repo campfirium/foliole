@@ -1,5 +1,5 @@
 {
-  "$comment": "Machine-readable product terminology. Only English and Simplified Chinese are controlled here; other locales translate from these. Rationale lives in the private terminology spec and term cards. Avoid rules with status decided block newly added UI copy at pre-commit; status open only warns. Adding allowPhrases that keep card, entry, note, or nested needs the user's explicit approval; these words leak in easily from casual discussion.",
+  "$comment": "Machine-readable product terminology. Only English and Simplified Chinese are controlled here; other locales translate from these. Rationale lives in the private terminology spec and term cards. Avoid rules with status decided block newly added UI copy at pre-commit; status open only warns. Adding allowPhrases that keep card, entry, note, or nested needs the user's explicit approval; these words leak in easily from casual discussion. allowKeys exempts single catalog entries: the folder view named Cards is a layout name the user chose, not a word for material.",
   "version": 1,
   "controlledLocales": [
     "en",
@@ -378,6 +378,9 @@
     "for example Note:",
     "SuperMemo cards",
     "SuperMemo 卡片"
+  ],
+  "allowKeys": [
+    "desktop.folderList.view.cards"
   ],
   "discoveryBaseline": "9854f1fbaf248db8dfe321ed706def033b2d9585"
 }

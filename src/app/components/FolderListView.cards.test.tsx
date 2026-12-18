@@ -1,0 +1,128 @@
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+import { parseFolderListViewPayload, withFolderListView } from '../../../lib/platform/folderListViewContract';
+import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
+import type { Node } from '../../features/nodes/model/nodeTypes';
+import { renderWithLocalization } from '../../shared/localization/testLocalization';
+import { resetFolderListImagesForTests } from '../../shared/platform/desktop/folderListImageRepository';
+import { hydrateFolderListViews, resetFolderListViewsForTests } from '../../shared/platform/desktop/folderListViewStore';
+import { getRuntimeInvoke } from '../../shared/platform/runtimeInvoke';
+
+import { FolderListView } from './FolderListView';
+
+vi.mock('../../shared/platform/runtimeInvoke', () => ({ getRuntimeInvoke: vi.fn() }));
+
+const libraryScope = 'library';
+const cover = 'https://example.com/cover.jpg';
+let saved: unknown = null;
+const invoke = vi.fn(async (command: string, args: Record<string, unknown> = {}) => {
+  if (command === NATIVE_COMMANDS.loadFolderListViews) return saved;
+  if (command === NATIVE_COMMANDS.saveFolderListView) {
+    saved = withFolderListView(parseFolderListViewPayload(saved), String(args.listId), String(args.viewId));
+    return saved;
+  }
+  if (command === NATIVE_COMMANDS.loadFolderListImages) {
+    return Object.fromEntries((args.nodeIds as string[]).map((id) => [id, id === 'b-0' ? cover : null]));
+  }
+  throw new Error(`unexpected command ${command}`);
+});
+
+function node(id: string, parentNodeId: string | null): Node {
+  return {
+    content: '', createdAt: '2026-04-01T00:00:00.000Z', id, kind: parentNodeId ? 'topic' : 'folder', parentNodeId,
+    reveal: null, review: null, title: `Title ${id}`, updatedAt: '2026-04-01T00:00:00.000Z'
+  };
+}
+
+const nodesById = Object.fromEntries([
+  node('books', null), node('notes', null), node('n-0', 'notes'),
+  ...Array.from({ length: 120 }, (_, index) => node(`b-${index}`, 'books'))
+].map((entry) => [entry.id, entry]));
+const onSelectNode = vi.fn();
+
+function renderFolder(folderId: string, viewListId: string | undefined = folderId) {
+  return renderWithLocalization(
+    <FolderListView folderNodeId={folderId} nodeOrder={Object.keys(nodesById)} nodesById={nodesById}
+      onSelectNode={onSelectNode} viewListId={viewListId} />
+  );
+}
+
+function chooseView(current: string, next: string) {
+  fireEvent.keyDown(screen.getByRole('button', { name: `View: ${current}` }), { key: 'ArrowDown' });
+  fireEvent.click(screen.getByRole('menuitem', { name: next }));
+}
+
+beforeEach(async () => {
+  for (const size of ['clientHeight', 'clientWidth', 'offsetHeight', 'offsetWidth'] as const) {
+    vi.spyOn(HTMLElement.prototype, size, 'get').mockReturnValue(size.endsWith('Height') ? 600 : 860);
+  }
+  saved = null;
+  invoke.mockClear();
+  onSelectNode.mockClear();
+  vi.mocked(getRuntimeInvoke).mockReturnValue(invoke as never);
+  await hydrateFolderListViews({ demo: false, libraryScope });
+});
+
+afterEach(() => {
+  resetFolderListViewsForTests();
+  resetFolderListImagesForTests();
+  vi.restoreAllMocks();
+});
+
+it('switches one folder to Cards, keeps the choice for it and leaves other folders as a list', async () => {
+  const view = renderFolder('books');
+  expect(screen.queryByTestId('folder-list-card-row')).toBeNull();
+  chooseView('List', 'Cards');
+  expect(screen.getAllByTestId('folder-list-card-row').length).toBeGreaterThan(0);
+  await waitFor(() => expect(saved).toEqual({ version: 1, viewByListId: { books: 'cards' } }));
+  view.unmount();
+
+  resetFolderListViewsForTests();
+  await act(() => hydrateFolderListViews({ demo: false, libraryScope }));
+  const reopened = renderFolder('books');
+  expect(screen.getAllByTestId('folder-list-card-row').length).toBeGreaterThan(0);
+  chooseView('Cards', 'List');
+  expect(screen.queryByTestId('folder-list-card-row')).toBeNull();
+  await waitFor(() => expect(saved).toEqual({ version: 1, viewByListId: {} }));
+  reopened.unmount();
+
+  renderFolder('notes');
+  expect(screen.getByRole('button', { name: 'View: List' })).toBeInTheDocument();
+});
+
+it('asks for the images of the rows on screen only and opens the topic that was clicked', async () => {
+  saved = { version: 1, viewByListId: { books: 'cards' } };
+  await act(() => hydrateFolderListViews({ demo: false, libraryScope }));
+  renderFolder('books');
+
+  const list = screen.getByRole('list', { name: 'Folder contents' });
+  expect(within(screen.getAllByTestId('folder-list-card-row')[0]!).getAllByRole('button')).toHaveLength(4);
+  expect(await within(list).findByTestId('folder-list-image-b-0')).toHaveAttribute(
+    'src', `foliole-remote-image://render?source=${encodeURIComponent(cover)}&v=3`
+  );
+  const requested = invoke.mock.calls.filter(([command]) => command === NATIVE_COMMANDS.loadFolderListImages)
+    .flatMap(([, args]) => args?.nodeIds as string[]);
+  expect(requested.length).toBeLessThan(120);
+  expect(new Set(requested).size).toBe(requested.length);
+
+  fireEvent.click(within(list).getByRole('button', { name: 'Open Title b-0' }));
+  expect(onSelectNode).toHaveBeenCalledWith('b-0');
+});
+
+it('treats an icon-sized image as no image', async () => {
+  saved = { version: 1, viewByListId: { books: 'cards' } };
+  await act(() => hydrateFolderListViews({ demo: false, libraryScope }));
+  renderFolder('books');
+  const image = await screen.findByTestId('folder-list-image-b-0');
+  Object.defineProperty(image, 'naturalWidth', { value: 48 });
+  fireEvent.load(image);
+  expect(screen.queryByTestId('folder-list-image-b-0')).toBeNull();
+});
+
+it('offers no view choice on lists that do not opt in', () => {
+  renderWithLocalization(
+    <FolderListView folderNodeId="books" nodeOrder={Object.keys(nodesById)} nodesById={nodesById} onSelectNode={onSelectNode} />
+  );
+  expect(screen.queryByRole('button', { name: /^View:/ })).toBeNull();
+});

@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 
 import { FOLDER_LIST_SORT_MEMORY_SETTING_KEY } from '../../../lib/platform/folderListSortMemoryContract';
+import { FOLDER_LIST_VIEW_SETTING_KEY } from '../../../lib/platform/folderListViewContract';
 import { refreshReviewTrainingParameters } from '../../features/review/model/reviewTrainingSession';
 import { loadReviewSchedulerSettings } from '../../features/settings/model/reviewSchedulerSettings';
 import { hydrateDiveTargets } from '../../shared/platform/desktop/diveTargetStore';
 import { hydrateFolderListSortMemory } from '../../shared/platform/desktop/folderListSortMemoryStore';
+import { hydrateFolderListViews } from '../../shared/platform/desktop/folderListViewStore';
 import { hydrateRuntimeSystemEntryDisplayNames } from '../../shared/platform/desktop/systemEntryDisplayNamesRuntimeRepository';
 import {
   onWorkspaceContentChanged,
@@ -58,6 +60,12 @@ export function useWorkspaceSyncAppliedRefresh() {
           const libraryScope = useWorkspaceStore.getState().libraryScope;
           if (libraryScope && (!payload.libraryScope || payload.libraryScope === libraryScope)) {
             void hydrateFolderListSortMemory({ demo: false, libraryScope }).catch(() => undefined);
+          }
+        }
+        if (payload.appliedObjectIds.some(id => id.endsWith(`:${FOLDER_LIST_VIEW_SETTING_KEY}`))) {
+          const libraryScope = useWorkspaceStore.getState().libraryScope;
+          if (libraryScope && (!payload.libraryScope || payload.libraryScope === libraryScope)) {
+            void hydrateFolderListViews({ demo: false, libraryScope }).catch(() => undefined);
           }
         }
       }

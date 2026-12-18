@@ -17,6 +17,7 @@ import { renderFolderListItem } from './folderListItemRender';
 import { resolveFolderManualChildOrder, resolveListedFolderNodes } from './folderListManualOrdering';
 import { FolderListMouseGestureSurface } from './FolderListMouseGestureSurface';
 import { FolderListNavigationOverlay, type FolderListNavigationOverlayProps } from './FolderListNavigationOverlay';
+import { FolderListViewControls, useFolderListView } from './FolderListViewControls';
 import type { FolderListItemLayout } from './FolderListViewItem';
 import { FolderListViewLayout } from './FolderListViewLayout';
 import { useFolderListSelection } from './useFolderListSelection';
@@ -59,6 +60,8 @@ interface FolderListViewProps {
   /** Keeps this list's own sort choice when the caller does not control the sort; omit for transient lists. */
   sortMemoryId?: string | undefined;
   trashedNodeIds?: string[];
+  /** Lets people choose a view for this list and remembers it; omit for lists that only have the plain list. */
+  viewListId?: string | undefined;
 }
 
 function resolveFolderTitle(folderTitle: string | undefined, folderNodeId: string | undefined, nodesById: Record<string, Node>) {
@@ -106,6 +109,7 @@ function buildFolderListCurrentViewActions(
 }
 
 function useResolvedFolderListState(props: FolderListViewProps) {
+  const cards = useFolderListView(props.viewListId) === 'cards';
   const storeNodeOpenStateById = useWorkspaceStore((state) => state.nodeOpenStateById);
   const nodeOpenStateById = props.nodeOpenStateById ?? storeNodeOpenStateById;
   const listedNodes = useMemo(
@@ -147,6 +151,7 @@ function useResolvedFolderListState(props: FolderListViewProps) {
   });
 
   return {
+    cards,
     nodeOpenStateById,
     resolvedFolderTitle: resolveFolderTitle(props.folderTitle, props.folderNodeId, props.nodesById),
     state
@@ -154,6 +159,7 @@ function useResolvedFolderListState(props: FolderListViewProps) {
 }
 
 function renderFolderListViewItem(args: {
+  cards: boolean;
   node: Node;
   nodeOpenStateById: Record<string, { lastOpenedAt?: string | null } | undefined>;
   props: FolderListViewProps;
@@ -163,7 +169,7 @@ function renderFolderListViewItem(args: {
   return renderFolderListItem({
     activeNodeId: args.props.activeNodeId,
     isBulkSelectionActive: args.selection.selectedNodeIds.length > 1 && args.selection.selectedNodeIds.includes(args.node.id),
-    itemLayout: args.props.itemLayout ?? 'default',
+    itemLayout: args.cards ? 'card' : args.props.itemLayout ?? 'default',
     node: args.node,
     nodeOpenStateById: args.nodeOpenStateById,
     nodesById: args.props.nodesById,
@@ -176,7 +182,7 @@ function renderFolderListViewItem(args: {
 
 export function FolderListView(props: FolderListViewProps) {
   const t = useTranslation();
-  const { nodeOpenStateById, resolvedFolderTitle, state } = useResolvedFolderListState(props);
+  const { cards, nodeOpenStateById, resolvedFolderTitle, state } = useResolvedFolderListState(props);
   const deleteNodes = useWorkspaceStore((storeState) => storeState.deleteNodes);
   const scrollElementRef = useRef<HTMLDivElement | null>(null);
   const topicSnapshots = useMemo(() => buildCurrentViewTopicSnapshots(state.filteredNodes), [state.filteredNodes]);
@@ -189,6 +195,7 @@ export function FolderListView(props: FolderListViewProps) {
   const content = (
     <section aria-label={props.regionLabel ?? t('desktop.folderList.view')} className="mx-auto flex w-full flex-1 flex-col">
       <FolderListViewLayout
+        cards={cards}
         currentViewActions={props.currentViewActions ?? currentViewActions}
         {...definedProps({ emptyState: props.emptyState })}
         filteredNodes={state.filteredNodes}
@@ -200,6 +207,7 @@ export function FolderListView(props: FolderListViewProps) {
         onChangeSortDirection={state.updateSortDirection}
         onChangeSortKey={state.updateSortKey}
         onRenderItem={(node) => renderFolderListViewItem({
+          cards,
           node,
           nodeOpenStateById,
           props,
@@ -220,6 +228,7 @@ export function FolderListView(props: FolderListViewProps) {
         sortKey={state.sortKey}
         sortOptions={props.sortOptions}
         t={t}
+        viewControls={props.viewListId ? <FolderListViewControls listId={props.viewListId} /> : null}
       />
     </section>
   );
