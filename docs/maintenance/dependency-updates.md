@@ -177,6 +177,10 @@ in place and record the reason and next action if it is still in use, out of
 scope, or the deletion fails. The pending row or deferral record retains any
 cleanup still owed by its owner.
 
+`npm run deps:close -- --comment-file <file> <number>:<reviewed head>...` does
+the closure, the leased deletion and both verifications for several proposals
+and reports each one; a refused one stays open for review.
+
 ## Pending centralized QA
 
 No proposal is waiting for centralized QA. PRs #428–#432 arrived after the

@@ -3,8 +3,24 @@
 const PASSING_JOB_CONCLUSIONS = new Set(['neutral', 'skipped', 'success']);
 const POLL_INTERVAL_MS = 15_000;
 
+const READ_RETRY_DELAYS_MS = [5_000, 15_000, 45_000];
+const DROPPED_CONNECTION = /\bEOF\b|connection (?:reset|refused)|i\/o timeout|TLS handshake timeout|HTTP 50[234]/iu;
+
+// Only reads are repeated: a dropped connection leaves a dispatch or rerun in an unknown state.
+function isRetryableRead(command, args, output) {
+  if (command !== 'gh' || args.includes('POST') || args.includes('rerun')) return false;
+  // Offline, `gh auth status` reports a good token as invalid.
+  return DROPPED_CONNECTION.test(output) || (args[0] === 'auth' && /is invalid/iu.test(output));
+}
+
 export async function requireSuccess(runner, command, args, options = {}) {
-  const result = await runner(command, args, options);
+  const { retryWait = (duration) => new Promise((resolve) => setTimeout(resolve, duration)), ...rest } = options;
+  let result = await runner(command, args, rest);
+  for (const delay of READ_RETRY_DELAYS_MS) {
+    if (result.code === 0 || !isRetryableRead(command, args, `${result.stderr}${result.stdout}`)) break;
+    await retryWait(delay);
+    result = await runner(command, args, rest);
+  }
   if (result.code !== 0) {
     throw new Error(`${command} ${args.join(' ')} failed: ${result.stderr || result.stdout}`.trim());
   }

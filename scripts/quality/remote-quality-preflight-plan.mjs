@@ -91,7 +91,7 @@ async function selectDependencyTests(options, changedFiles, testFiles) {
 // wherever it is planned; `revision` reads the committed head instead of the working tree.
 // A Windows preflight only selects tests that a hosted Windows leaf runs.
 export async function planPreflightSelection({
-  base, cap = MAX_PREFLIGHT_TESTS, cwd, git = 'git', head, host = 'mac', readText, revision = false, runner
+  base, budget = {}, cap = MAX_PREFLIGHT_TESTS, cwd, git = 'git', head, host = 'mac', readText, revision = false, runner
 }) {
   const diff = await capturePreflight(runner, git,
     ['diff', '--name-only', '--no-renames', base, head], cwd);
@@ -104,5 +104,5 @@ export async function planPreflightSelection({
   const dependencyTests = await selectDependencyTests({ base, cwd, git, head, runner }, changedFiles, testFiles);
   const entries = selectPreflightTests({ changedFiles, dependencyTests, readText: read, testFiles });
   const durations = await readDurations({ cwd, git, head, host, revision, runner });
-  return { cap, changedFiles, entries, ...budgetPreflightTests(entries, { cap, durations }) };
+  return { cap, changedFiles, entries, ...budgetPreflightTests(entries, { ...budget, cap, durations }) };
 }
