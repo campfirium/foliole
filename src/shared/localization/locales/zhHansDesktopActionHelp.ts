@@ -73,7 +73,7 @@ export const ZH_HANS_DESKTOP_ACTION_HELP_TRANSLATIONS: Partial<Record<Translatio
   'desktop.actionHelp.nodeList.sequentialReadingEnable.sourceLabel': '主题列表菜单',
   'desktop.actionHelp.nodeList.shelveTopic.title': '搁置整个主题',
   'desktop.actionHelp.nodeList.shelveTopic.body': '把这个主题及其派生主题暂时放到一边。',
-  'desktop.actionHelp.nodeList.shelveTopic.detail': '它们当前的阅读状态会保留。',
+  'desktop.actionHelp.nodeList.shelveTopic.detail': '它们当前的阅读状态会保留，不影响检测项的复习。',
   'desktop.actionHelp.nodeList.shelveTopic.sourceLabel': '主题列表菜单',
   'desktop.actionHelp.nodeList.unshelveTopic.title': '取消搁置',
   'desktop.actionHelp.nodeList.unshelveTopic.body': '停止搁置这个主题。',

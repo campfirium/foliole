@@ -71,7 +71,7 @@
   "desktop.actionHelp.nodeList.sequentialReadingEnable.sourceLabel": "Меню списка тем",
   "desktop.actionHelp.nodeList.shelveTopic.title": "Отложить всю тему",
   "desktop.actionHelp.nodeList.shelveTopic.body": "Отложите эту тему и производные от нее темы в сторону.",
-  "desktop.actionHelp.nodeList.shelveTopic.detail": "Их текущие состояния чтения сохраняются.",
+  "desktop.actionHelp.nodeList.shelveTopic.detail": "Их текущие состояния чтения сохраняются, а повторение элементов не затрагивается.",
   "desktop.actionHelp.nodeList.shelveTopic.sourceLabel": "Меню списка тем",
   "desktop.actionHelp.nodeList.unshelveTopic.title": "Разложить по полкам",
   "desktop.actionHelp.nodeList.unshelveTopic.body": "Хватит откладывать эту тему.",

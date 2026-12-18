@@ -71,7 +71,7 @@ export const EN_DESKTOP_ACTION_HELP_TRANSLATIONS = {
   'desktop.actionHelp.nodeList.sequentialReadingEnable.sourceLabel': 'Topic list menu',
   'desktop.actionHelp.nodeList.shelveTopic.title': 'Shelve entire topic',
   'desktop.actionHelp.nodeList.shelveTopic.body': 'Set this topic and its derived topics aside.',
-  'desktop.actionHelp.nodeList.shelveTopic.detail': 'Their current reading states are kept.',
+  'desktop.actionHelp.nodeList.shelveTopic.detail': 'Their current reading states are preserved, and item reviews are unaffected.',
   'desktop.actionHelp.nodeList.shelveTopic.sourceLabel': 'Topic list menu',
   'desktop.actionHelp.nodeList.unshelveTopic.title': 'Unshelve',
   'desktop.actionHelp.nodeList.unshelveTopic.body': 'Stop shelving this topic.',

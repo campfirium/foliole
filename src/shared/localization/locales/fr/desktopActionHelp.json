@@ -71,7 +71,7 @@
   "desktop.actionHelp.nodeList.sequentialReadingEnable.sourceLabel": "Menu liste de sujets",
   "desktop.actionHelp.nodeList.shelveTopic.title": "Mettre de côté tout le sujet",
   "desktop.actionHelp.nodeList.shelveTopic.body": "Mettez de côté ce sujet et ses sujets dérivés.",
-  "desktop.actionHelp.nodeList.shelveTopic.detail": "Leurs états de lecture actuels sont conservés.",
+  "desktop.actionHelp.nodeList.shelveTopic.detail": "Leurs états de lecture actuels sont conservés et la révision des cartes n’est pas affectée.",
   "desktop.actionHelp.nodeList.shelveTopic.sourceLabel": "Menu liste de sujets",
   "desktop.actionHelp.nodeList.unshelveTopic.title": "Retirer les étagères",
   "desktop.actionHelp.nodeList.unshelveTopic.body": "Arrêtez de mettre ce sujet de côté.",

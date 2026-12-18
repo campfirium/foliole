@@ -71,7 +71,7 @@
   "desktop.actionHelp.nodeList.sequentialReadingEnable.sourceLabel": "Menú de lista de temas",
   "desktop.actionHelp.nodeList.shelveTopic.title": "Archivar todo el tema",
   "desktop.actionHelp.nodeList.shelveTopic.body": "Deje a un lado este tema y sus temas derivados.",
-  "desktop.actionHelp.nodeList.shelveTopic.detail": "Se mantienen sus estados de lectura actuales.",
+  "desktop.actionHelp.nodeList.shelveTopic.detail": "Se mantienen sus estados de lectura actuales y el repaso de los ítems no se ve afectado.",
   "desktop.actionHelp.nodeList.shelveTopic.sourceLabel": "Menú de lista de temas",
   "desktop.actionHelp.nodeList.unshelveTopic.title": "Dejar de estantería",
   "desktop.actionHelp.nodeList.unshelveTopic.body": "Deja de archivar este tema.",

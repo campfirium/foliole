@@ -71,7 +71,7 @@
   "desktop.actionHelp.nodeList.sequentialReadingEnable.sourceLabel": "Menu elenco argomenti",
   "desktop.actionHelp.nodeList.shelveTopic.title": "Archivia l'intero argomento",
   "desktop.actionHelp.nodeList.shelveTopic.body": "Metti da parte questo argomento e gli argomenti derivati.",
-  "desktop.actionHelp.nodeList.shelveTopic.detail": "Lo stato di lettura corrente viene mantenuto.",
+  "desktop.actionHelp.nodeList.shelveTopic.detail": "Lo stato di lettura corrente viene mantenuto e il ripasso degli elementi non cambia.",
   "desktop.actionHelp.nodeList.shelveTopic.sourceLabel": "Menu elenco argomenti",
   "desktop.actionHelp.nodeList.unshelveTopic.title": "Rimuovi dallo scaffale",
   "desktop.actionHelp.nodeList.unshelveTopic.body": "Smettila di accantonare questo argomento.",

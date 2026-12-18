@@ -71,7 +71,7 @@
   "desktop.actionHelp.nodeList.sequentialReadingEnable.sourceLabel": "主題清單菜單",
   "desktop.actionHelp.nodeList.shelveTopic.title": "擱置整個主題",
   "desktop.actionHelp.nodeList.shelveTopic.body": "將此主題及其派生主題放在一邊。",
-  "desktop.actionHelp.nodeList.shelveTopic.detail": "他們當前的閱讀狀態被保留。",
+  "desktop.actionHelp.nodeList.shelveTopic.detail": "它們目前的閱讀狀態會保留，不影響檢測項的複習。",
   "desktop.actionHelp.nodeList.shelveTopic.sourceLabel": "主題清單菜單",
   "desktop.actionHelp.nodeList.unshelveTopic.title": "取消擱置",
   "desktop.actionHelp.nodeList.unshelveTopic.body": "別再擱置這個話題了。",

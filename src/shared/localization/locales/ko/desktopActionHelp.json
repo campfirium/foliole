@@ -71,7 +71,7 @@
   "desktop.actionHelp.nodeList.sequentialReadingEnable.sourceLabel": "주제 목록 메뉴",
   "desktop.actionHelp.nodeList.shelveTopic.title": "전체 주제 보류",
   "desktop.actionHelp.nodeList.shelveTopic.body": "이 주제와 파생된 주제를 별도로 설정하세요.",
-  "desktop.actionHelp.nodeList.shelveTopic.detail": "현재 읽기 상태는 유지됩니다.",
+  "desktop.actionHelp.nodeList.shelveTopic.detail": "현재 읽기 상태는 유지되며, 항목 복습에는 영향이 없습니다.",
   "desktop.actionHelp.nodeList.shelveTopic.sourceLabel": "주제 목록 메뉴",
   "desktop.actionHelp.nodeList.unshelveTopic.title": "보류 해제",
   "desktop.actionHelp.nodeList.unshelveTopic.body": "이 주제를 보류하지 마세요.",

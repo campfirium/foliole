@@ -71,7 +71,7 @@
   "desktop.actionHelp.nodeList.sequentialReadingEnable.sourceLabel": "विषय सूची का मेनू",
   "desktop.actionHelp.nodeList.shelveTopic.title": "पूरा विषय बाद के लिए रखें",
   "desktop.actionHelp.nodeList.shelveTopic.body": "इस विषय और इससे बने विषयों को कुछ समय के लिए अलग रखें।",
-  "desktop.actionHelp.nodeList.shelveTopic.detail": "उनकी पढ़ने की मौजूदा स्थिति बनी रहेगी।",
+  "desktop.actionHelp.nodeList.shelveTopic.detail": "उनकी पढ़ने की मौजूदा स्थिति बनी रहेगी और अभ्यास प्रश्नों की दोहराई पर असर नहीं पड़ेगा।",
   "desktop.actionHelp.nodeList.shelveTopic.sourceLabel": "विषय सूची का मेनू",
   "desktop.actionHelp.nodeList.unshelveTopic.title": "बाद के लिए रखा विषय वापस लाएँ",
   "desktop.actionHelp.nodeList.unshelveTopic.body": "इस विषय को बाद के लिए रखना बंद करें।",

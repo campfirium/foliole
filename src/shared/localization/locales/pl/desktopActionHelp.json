@@ -71,7 +71,7 @@
   "desktop.actionHelp.nodeList.sequentialReadingEnable.sourceLabel": "Menu listy tematów",
   "desktop.actionHelp.nodeList.shelveTopic.title": "Odłóż cały temat na półkę",
   "desktop.actionHelp.nodeList.shelveTopic.body": "Odłóż na bok ten temat i powiązane z nim tematy.",
-  "desktop.actionHelp.nodeList.shelveTopic.detail": "Aktualne stany odczytu zostaną zachowane.",
+  "desktop.actionHelp.nodeList.shelveTopic.detail": "Aktualne stany czytania zostaną zachowane, a powtórki elementów pozostaną bez zmian.",
   "desktop.actionHelp.nodeList.shelveTopic.sourceLabel": "Menu listy tematów",
   "desktop.actionHelp.nodeList.unshelveTopic.title": "Odłóż na półkę",
   "desktop.actionHelp.nodeList.unshelveTopic.body": "Przestań odkładać ten temat na półkę.",

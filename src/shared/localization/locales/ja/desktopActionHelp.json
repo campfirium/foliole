@@ -71,7 +71,7 @@
   "desktop.actionHelp.nodeList.sequentialReadingEnable.sourceLabel": "トピックリストメニュー",
   "desktop.actionHelp.nodeList.shelveTopic.title": "トピック全体を棚上げする",
   "desktop.actionHelp.nodeList.shelveTopic.body": "このトピックとその派生トピックは脇に置いてください。",
-  "desktop.actionHelp.nodeList.shelveTopic.detail": "現在の読み取り状態が保持されます。",
+  "desktop.actionHelp.nodeList.shelveTopic.detail": "現在の読書状態は保持され、アイテムの復習には影響しません。",
   "desktop.actionHelp.nodeList.shelveTopic.sourceLabel": "トピックリストメニュー",
   "desktop.actionHelp.nodeList.unshelveTopic.title": "保留解除",
   "desktop.actionHelp.nodeList.unshelveTopic.body": "このトピックの棚上げはやめてください。",

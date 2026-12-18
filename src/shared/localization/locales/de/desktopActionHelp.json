@@ -71,7 +71,7 @@
   "desktop.actionHelp.nodeList.sequentialReadingEnable.sourceLabel": "Themenlistenmenü",
   "desktop.actionHelp.nodeList.shelveTopic.title": "Gesamtes Thema zurückstellen",
   "desktop.actionHelp.nodeList.shelveTopic.body": "Legen Sie dieses Thema und seine abgeleiteten Themen beiseite.",
-  "desktop.actionHelp.nodeList.shelveTopic.detail": "Ihr aktueller Lesestatus bleibt erhalten.",
+  "desktop.actionHelp.nodeList.shelveTopic.detail": "Ihr aktueller Lesestatus bleibt erhalten, und die Wiederholung der Elemente ist nicht betroffen.",
   "desktop.actionHelp.nodeList.shelveTopic.sourceLabel": "Themenlistenmenü",
   "desktop.actionHelp.nodeList.unshelveTopic.title": "Regal aufheben",
   "desktop.actionHelp.nodeList.unshelveTopic.body": "Hören Sie auf, dieses Thema zurückzustellen.",

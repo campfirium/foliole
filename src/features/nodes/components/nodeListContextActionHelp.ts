@@ -74,7 +74,7 @@ export const NODE_LIST_CONTEXT_ACTION_HELP = {
   },
   shelveTopic: {
     body: 'Set this topic and its derived topics aside.',
-    detail: 'Their current reading states are kept.',
+    detail: 'Their current reading states are preserved, and item reviews are unaffected.',
     id: 'actionHelp.nodeList.shelveTopic',
     keywords: ['aside', 'shelve', 'state'],
     sourceLabel: 'Topic list menu',
