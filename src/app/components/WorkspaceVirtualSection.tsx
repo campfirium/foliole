@@ -1,11 +1,11 @@
 import {
+  useCallback,
   useMemo,
   useState,
-  type Dispatch,
-  type MouseEvent as ReactMouseEvent,
-  type SetStateAction
+  type MouseEvent as ReactMouseEvent
 } from 'react';
 
+import { useFolderSectionOpen } from '../../features/nodes/components/folderSectionOpenState';
 import { FolderSectionRows, useFolderSectionControl, useFolderSectionStack } from '../../features/nodes/components/FolderSectionStack';
 import { getNodeListRowSpacing } from '../../features/nodes/components/nodeListRowSpacingSettings';
 import { createNodeListRowKeydownHandler } from '../../features/nodes/components/NodeListTreeKeyboard';
@@ -134,31 +134,37 @@ function useVirtualFolderActions(
 }
 
 function useVirtualSectionTreeModel(
-  props: WorkspaceVirtualSectionProps,
-  collapsedIds: Set<string>,
-  setCollapsedIds: Dispatch<SetStateAction<Set<string>>>
+  props: WorkspaceVirtualSectionProps
 ) {
+  const [isOpen, toggleOpen] = useFolderSectionOpen('virtual');
+  const [collapsedFolderIds, setCollapsedFolderIds] = useState<Set<string>>(() => new Set());
+  const collapsedIds = useMemo(
+    () => isOpen ? collapsedFolderIds : new Set([...collapsedFolderIds, VIRTUAL_ROOT_NODE_ID]),
+    [collapsedFolderIds, isOpen]
+  );
+  const onToggleCollapse = useCallback((nodeId: string) => {
+    if (nodeId === VIRTUAL_ROOT_NODE_ID) toggleOpen();
+    else toggleCollapsed(nodeId, setCollapsedFolderIds);
+  }, [toggleOpen]);
   const allRows = useMemo(() => buildWorkspaceVirtualRows(props.nodeOrder, props.nodesById), [props.nodeOrder, props.nodesById]);
   const rows = useMemo(() => buildVisibleNodeTreeRows(allRows, collapsedIds), [allRows, collapsedIds]);
   const branchIds = useMemo(() => allRows.filter((row) => row.depth === 1 && row.hasChildren).map((row) => row.node.id), [allRows]);
-  useFolderSectionControl(rows[0]?.node.id === VIRTUAL_ROOT_NODE_ID,
-    collapsedIds.has(VIRTUAL_ROOT_NODE_ID), branchIds, collapsedIds,
-    (overview) => setCollapsedIds(new Set(overview ? branchIds : [])));
+  useFolderSectionControl(isOpen && rows[0]?.node.id === VIRTUAL_ROOT_NODE_ID, branchIds, collapsedIds,
+    (overview) => setCollapsedFolderIds(new Set(overview ? branchIds : [])));
   const keyboardRows = useMemo(() => getVirtualKeyboardRows(rows, collapsedIds), [collapsedIds, rows]);
   const onRowKeyDown = useMemo(() => createNodeListRowKeydownHandler({
     collapsedNodeIds: collapsedIds,
     onSelect: (nodeId) => selectVirtualKeyboardRow(nodeId, props),
-    onToggleCollapse: (nodeId) => toggleCollapsed(nodeId, setCollapsedIds),
+    onToggleCollapse,
     rows: keyboardRows
-  }), [collapsedIds, keyboardRows, props, setCollapsedIds]);
-  return { onRowKeyDown, rows };
+  }), [collapsedIds, keyboardRows, onToggleCollapse, props]);
+  return { collapsedIds, onRowKeyDown, onToggleCollapse, rows };
 }
 
 export function WorkspaceVirtualSection(props: WorkspaceVirtualSectionProps) {
   const { locale, t } = useLocalization();
   const stack = useFolderSectionStack();
   const { isDemo } = useDemoRuntimeState();
-  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() => new Set());
   const [contextMenu, setContextMenu] = useState<{ left: number; nodeId: string; top: number } | null>(null);
   const deleteNode = useWorkspaceStore((state) => state.deleteNode);
   const updateNodeTitle = useWorkspaceStore((state) => state.updateNodeTitle);
@@ -171,7 +177,7 @@ export function WorkspaceVirtualSection(props: WorkspaceVirtualSectionProps) {
     ...(props.onOpenVirtualView ? { onOpenVirtualView: props.onOpenVirtualView } : {})
   });
   const drop = useWorkspaceVirtualFolderDrop();
-  const tree = useVirtualSectionTreeModel(props, collapsedIds, setCollapsedIds);
+  const tree = useVirtualSectionTreeModel(props);
 
   if (tree.rows.length === 0) return null;
 
@@ -179,7 +185,7 @@ export function WorkspaceVirtualSection(props: WorkspaceVirtualSectionProps) {
     <div className="mt-1 flex min-w-0 flex-col">
       <section aria-label={t('desktop.workspace.virtualFolderTree')} className="flex flex-col pt-1" role="tree">
         <FolderSectionRows rows={renderVirtualRows({
-          collapsedIds,
+          collapsedIds: tree.collapsedIds,
           onRowKeyDown: tree.onRowKeyDown,
           props: {
             ...props,
@@ -200,8 +206,8 @@ export function WorkspaceVirtualSection(props: WorkspaceVirtualSectionProps) {
           },
           dropTargetNodeId: drop.targetId,
           rowSpacing: getNodeListRowSpacing(),
-          rows: tree.rows,
-          setCollapsedIds
+          onToggleCollapse: tree.onToggleCollapse,
+          rows: tree.rows
         })} />
         {renderSavedSearchContextMenu({
           contextMenu,

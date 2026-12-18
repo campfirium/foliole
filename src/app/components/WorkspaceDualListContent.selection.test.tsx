@@ -1,8 +1,9 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { useState } from 'react';
-import { expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 
 import { DIVE_NODE_FILTER } from '../../../lib/core/nodes/dive';
+import { openAllFolderSections } from '../../features/nodes/components/folderSectionOpenState.testSupport';
 import { HOME_NODE_ID, VIRTUAL_PUBLISHED_NODE_ID, VIRTUAL_ROOT_NODE_ID } from '../../features/nodes/model/specialNodes';
 import { projectWorkspaceListNodesById } from '../../features/nodes/model/workspaceListNode';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
@@ -62,6 +63,8 @@ function Workspace() {
     />
   );
 }
+
+beforeEach(openAllFolderSections);
 
 it('shows selection only at the navigation entry used, even when a folder appears in several places', async () => {
   const { container } = renderWithLocalization(<Workspace />);

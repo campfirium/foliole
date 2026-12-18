@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { useFolderSectionOpen } from '../../features/nodes/components/folderSectionOpenState';
 import { FolderSectionRows, useFolderSectionControl, useFolderSectionStack } from '../../features/nodes/components/FolderSectionStack';
 import { getNodeListRowSpacing } from '../../features/nodes/components/nodeListRowSpacingSettings';
 import { NodeTreeRow } from '../../features/nodes/components/NodeTreeRow';
@@ -65,11 +66,10 @@ function renderExternalHeading(
   title: string,
   rowSpacing: number,
   collapsed: boolean,
-  setCollapsed: React.Dispatch<React.SetStateAction<boolean>>,
+  toggle: () => void,
   props: ExternalLibrarySectionProps
 ) {
   const selected = props.isExternalViewOpen && props.selection.kind === 'root';
-  const toggle = () => setCollapsed((value) => !value);
   return [
     <NodeTreeRow key="heading" depth={0} hasChildren isActive={selected} isCollapsed={collapsed}
       isSelected={selected} label={title} nodeId={EXTERNAL_HEADING_ID}
@@ -89,13 +89,12 @@ function useExternalSectionCollapse(
   collapsedIds: Set<string>,
   setCollapsedIds: React.Dispatch<React.SetStateAction<Set<string>>>
 ) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [isOpen, toggleOpen] = useFolderSectionOpen('external');
   const branchIds = rows.filter((row) => row.depth === 1 && row.hasChildren).map((row) => row.id);
-  useFolderSectionControl(hasHeading, collapsed, branchIds, collapsedIds, (overview) => {
-    setCollapsed(false);
-    setCollapsedIds(new Set(overview ? branchIds : []));
-  });
-  return [collapsed, setCollapsed] as const;
+  useFolderSectionControl(hasHeading && isOpen, branchIds, collapsedIds,
+    (overview) => setCollapsedIds(new Set(overview ? branchIds : [])));
+  // Without a heading there is no row to open the section from, so its folders always show.
+  return [hasHeading && !isOpen, toggleOpen] as const;
 }
 
 export function ExternalLibrarySection(props: ExternalLibrarySectionProps) {
@@ -141,14 +140,14 @@ function VisibleExternalLibrarySection(props: ExternalLibrarySectionProps) {
   const [openedMenu, setOpenedMenu] = useState<OpenedFilesContextMenuState | null>(null);
   const [isSetupDialogOpen, setIsSetupDialogOpen] = useState(false);
   const rows = useExternalTreeRows({ ...props, folders: orderedFolders }, collapsedIds, Boolean(stack));
-  const [sectionCollapsed, setSectionCollapsed] = useExternalSectionCollapse(Boolean(stack), rows, collapsedIds, setCollapsedIds);
+  const [sectionCollapsed, toggleSection] = useExternalSectionCollapse(Boolean(stack), rows, collapsedIds, setCollapsedIds);
   const onRowKeyDown = useExternalRowKeyDown(collapsedIds, rows, props.onOpenExternalSelection, setCollapsedIds);
   const drag = useExternalFolderDrag(orderedFolders, setFolderOrder);
   return (
     <div className="mt-1 flex min-w-0 flex-col">
       <section aria-label={t('desktop.externalLibrary.folderTree')} className="flex flex-col pb-2 pt-1" role="tree">
         <FolderSectionRows rows={[
-          ...(stack ? renderExternalHeading(t('desktop.externalLibrary.setupLabel'), rowSpacing, sectionCollapsed, setSectionCollapsed, props) : []),
+          ...(stack ? renderExternalHeading(t('desktop.externalLibrary.setupLabel'), rowSpacing, sectionCollapsed, toggleSection, props) : []),
           ...(sectionCollapsed ? [] : [
             ...rows.map((row) => (
               <ExternalLibraryRow

@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react';
-import { beforeAll, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
+import { openAllFolderSections } from '../../features/nodes/components/folderSectionOpenState.testSupport';
 import { APP_LANGUAGE_STORAGE_KEY } from '../../shared/localization/appLanguage';
 import { preloadTranslationCatalog } from '../../shared/localization/translations';
 
@@ -12,6 +13,8 @@ beforeAll(async () => {
     preloadTranslationCatalog('zh-Hans')
   ]);
 });
+
+beforeEach(openAllFolderSections);
 
 it('describes external folders in a setup dialog before connecting a folder', () => {
   const onOpenExternalLibrarySettings = vi.fn();

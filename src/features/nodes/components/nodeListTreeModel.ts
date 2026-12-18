@@ -113,8 +113,8 @@ function useHomeSectionControl(enabled: boolean, treeData: NodeListTreeData, col
     const rootId = noteRowsAll.some((row) => row.node.id === HOME_NODE_ID) ? HOME_NODE_ID : null;
     return noteRowsAll.filter((row) => row.hasChildren && noteParentById[row.node.id] === rootId).map((row) => row.node.id);
   }, [enabled, noteParentById, noteRowsAll]);
-  useFolderSectionControl(enabled, collapse.collapsedNoteNodeIds.has(HOME_NODE_ID), branchIds, collapse.collapsedNoteNodeIds,
-    (overview) => overview ? collapse.collapseAllNotes(true) : collapse.expandAllNotes());
+  useFolderSectionControl(enabled && !collapse.collapsedNoteNodeIds.has(HOME_NODE_ID), branchIds, collapse.collapsedNoteNodeIds,
+    (overview) => overview ? collapse.collapseAllNotes() : collapse.expandAllNotes());
 }
 
 export function useNodeListTreeModel({

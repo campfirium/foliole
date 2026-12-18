@@ -4,6 +4,7 @@ import type { NodeTreeRow } from '../model/nodeTree';
 import { HOME_NODE_ID, isHomeNode } from '../model/specialNodes';
 import type { WorkspaceListNodesById } from '../model/workspaceListNode';
 
+import { useFolderSectionOpen } from './folderSectionOpenState';
 import {
   mergeCollapsedNodeIds,
   removeForcedExpandedNodeIds
@@ -27,7 +28,7 @@ export interface CollapsedNodeState {
   setCollapsedTrashNodeIdList: Dispatch<SetStateAction<string[]>>;
   expandNoteCollapse: (nodeId: string) => void;
   toggleNoteCollapse: (nodeId: string) => void;
-  collapseAllNotes: (keepHomeOpen?: boolean) => void;
+  collapseAllNotes: () => void;
   expandAllNotes: () => void;
 }
 
@@ -49,7 +50,7 @@ export function useCollapsedNodeState({
   trashRowsAll
 }: UseCollapsedNodeStateInput): CollapsedNodeState {
   const [collapsedTrashNodeIdList, setCollapsedTrashNodeIdList] = useSessionCollapsedTrashNodeIds();
-  const noteState = useNoteCollapsedState({ collapsibleHome, forceExpandedNodeId: forceExpandedNodeId ?? null, noteParentById, noteRowsAll });
+  const noteState = useNoteCollapsedState({ forceExpandedNodeId: forceExpandedNodeId ?? null, noteParentById, noteRowsAll });
   const collapsedTrashNodeIds = useMemo(
     () => new Set(collapsedTrashNodeIdList),
     [collapsedTrashNodeIdList]
@@ -59,44 +60,62 @@ export function useCollapsedNodeState({
     saveCollapsedTrashNodeIds(collapsedTrashNodeIdList);
   }, [collapsedTrashNodeIdList]);
 
+  const { isHomeCollapsed, toggleHome } = useHomeSectionCollapse(collapsibleHome, noteRowsAll);
+  const collapsedNoteNodeIds = useMemo(
+    () => isHomeCollapsed ? new Set([...noteState.collapsedNoteNodeIds, HOME_NODE_ID]) : noteState.collapsedNoteNodeIds,
+    [isHomeCollapsed, noteState.collapsedNoteNodeIds]
+  );
+
   return {
     hasCollapsedNotes: noteState.hasCollapsedNotes,
     hasCollapsibleNotes: noteState.hasCollapsibleNotes,
-    collapsedNoteNodeIds: noteState.collapsedNoteNodeIds,
+    collapsedNoteNodeIds,
     collapsedTrashNodeIds,
     setCollapsedTrashNodeIdList,
-    expandNoteCollapse: (nodeId: string) =>
-      noteState.noteCollapsibleNodeIds.has(nodeId)
+    expandNoteCollapse: (nodeId: string) => {
+      if (nodeId === HOME_NODE_ID) return isHomeCollapsed ? toggleHome() : undefined;
+      return noteState.noteCollapsibleNodeIds.has(nodeId)
         ? expandManualCollapseNode(
             nodeId,
             noteState.setManualCollapsedNoteNodeIdList,
             noteState.setManualExpandedNoteNodeIdList
           )
-        : undefined,
-    toggleNoteCollapse: (nodeId: string) =>
-      noteState.noteCollapsibleNodeIds.has(nodeId)
+        : undefined;
+    },
+    toggleNoteCollapse: (nodeId: string) => {
+      if (nodeId === HOME_NODE_ID) return toggleHome();
+      return noteState.noteCollapsibleNodeIds.has(nodeId)
         ? toggleManualCollapseNode(
             nodeId,
             noteState.collapsedNoteNodeIds,
             noteState.setManualCollapsedNoteNodeIdList,
             noteState.setManualExpandedNoteNodeIdList
           )
-        : undefined,
+        : undefined;
+    },
     collapseAllNotes: noteState.collapseAllNotes,
     expandAllNotes: noteState.expandAllNotes
   };
 }
 
+/** Home is a sidebar section: it opens and closes apart from the folders inside it. */
+function useHomeSectionCollapse(collapsibleHome: boolean, noteRowsAll: NodeTreeRow[]) {
+  const [isOpen, toggleOpen] = useFolderSectionOpen('home');
+  const canCollapse = useMemo(
+    () => collapsibleHome && noteRowsAll.some((row) => row.hasChildren && isHomeNode(row.node)),
+    [collapsibleHome, noteRowsAll]
+  );
+  return { isHomeCollapsed: canCollapse && !isOpen, toggleHome: () => canCollapse ? toggleOpen() : undefined };
+}
+
 function useNoteCollapsedState({
-  collapsibleHome,
   forceExpandedNodeId,
   noteParentById,
   noteRowsAll
 }: Pick<UseCollapsedNodeStateInput, 'noteParentById' | 'noteRowsAll'> & {
-  collapsibleHome: boolean;
   forceExpandedNodeId: string | null;
 }) {
-  const noteCollapsibleNodeIds = useNoteCollapsibleNodeIds(noteRowsAll, collapsibleHome);
+  const noteCollapsibleNodeIds = useNoteCollapsibleNodeIds(noteRowsAll);
   const [dismissedRevealId, setDismissedRevealId] = useState<string | null>(null);
   useEffect(() => {
     setDismissedRevealId(null);
@@ -116,13 +135,9 @@ function useNoteCollapsedState({
         manualCollapsedNoteNodeIdList,
         manualExpandedNoteNodeIdList
       );
-      const homeManuallyCollapsed = collapsed.has(HOME_NODE_ID) && manualCollapsedNoteNodeIdList.includes(HOME_NODE_ID);
-      collapsed.delete(HOME_NODE_ID);
-      const revealed = dismissedRevealId === forceExpandedNodeId
+      return dismissedRevealId === forceExpandedNodeId
         ? collapsed
         : removeForcedExpandedNodeIds(collapsed, noteParentById, forceExpandedNodeId);
-      if (!homeManuallyCollapsed) return revealed;
-      return new Set([...revealed, HOME_NODE_ID]);
     },
     [
       forceExpandedNodeId,
@@ -135,9 +150,9 @@ function useNoteCollapsedState({
   );
 
   return {
-    collapseAllNotes: (keepHomeOpen?: boolean) => {
-      if (keepHomeOpen) setDismissedRevealId(forceExpandedNodeId);
-      collapseAllNotes(keepHomeOpen);
+    collapseAllNotes: () => {
+      setDismissedRevealId(forceExpandedNodeId);
+      collapseAllNotes();
     },
     hasCollapsibleNotes: noteCollapsibleNodeIds.size > 0,
     noteCollapsibleNodeIds,
@@ -149,10 +164,10 @@ function useNoteCollapsedState({
   };
 }
 
-function useNoteCollapsibleNodeIds(noteRowsAll: NodeTreeRow[], collapsibleHome: boolean) {
+function useNoteCollapsibleNodeIds(noteRowsAll: NodeTreeRow[]) {
   return useMemo(
-    () => new Set(noteRowsAll.filter((row) => row.hasChildren && (collapsibleHome || !isHomeNode(row.node))).map((row) => row.node.id)),
-    [noteRowsAll, collapsibleHome]
+    () => new Set(noteRowsAll.filter((row) => row.hasChildren && !isHomeNode(row.node)).map((row) => row.node.id)),
+    [noteRowsAll]
   );
 }
 
@@ -174,11 +189,11 @@ function useNoteManualCollapseState(noteCollapsibleNodeIds: ReadonlySet<string>)
   }, [manualExpandedNoteNodeIdList]);
 
   return {
-    collapseAllNotes: (keepHomeOpen?: boolean) =>
+    collapseAllNotes: () =>
       setManualCollapseState(
         setManualCollapsedNoteNodeIdList,
         setManualExpandedNoteNodeIdList,
-        [...noteCollapsibleNodeIds].filter((id) => !keepHomeOpen || id !== HOME_NODE_ID),
+        [...noteCollapsibleNodeIds],
         'collapsed'
       ),
     expandAllNotes: () =>

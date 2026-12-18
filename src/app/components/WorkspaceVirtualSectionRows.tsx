@@ -80,7 +80,7 @@ export function renderVirtualRows(args: {
   props: WorkspaceVirtualRowsProps;
   rowSpacing: number;
   rows: ReturnType<typeof buildVisibleNodeTreeRows>;
-  setCollapsedIds: Dispatch<SetStateAction<Set<string>>>;
+  onToggleCollapse: (nodeId: string) => void;
 }) {
   return args.rows.flatMap((row) => renderVirtualRow({ ...args, row }));
 }
@@ -140,11 +140,11 @@ function renderMainVirtualRow(args: Parameters<typeof renderVirtualRow>[0] & {
           args.props.onOpenVirtualView?.(nodeId);
           return;
         }
-        if (args.isVirtualRoot) toggleCollapsed(nodeId, args.setCollapsedIds);
+        if (args.isVirtualRoot) args.onToggleCollapse(nodeId);
         args.props.onOpenVirtualView?.(nodeId);
         args.props.onSelectNodeInVirtualView(nodeId);
       }}
-      onToggleCollapse={(nodeId) => toggleCollapsed(nodeId, args.setCollapsedIds)}
+      onToggleCollapse={args.onToggleCollapse}
     />
   );
   return row;

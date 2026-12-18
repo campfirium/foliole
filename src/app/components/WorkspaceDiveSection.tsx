@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type MouseEvent } from 'react';
 
 import { DIVE_SECTION_ROW_ID, type Dive } from '../../../lib/core/nodes/dive';
+import { setFolderSectionOpen, useFolderSectionOpen } from '../../features/nodes/components/folderSectionOpenState';
 import { FolderSectionRows, useFolderSectionControl } from '../../features/nodes/components/FolderSectionStack';
 import { getNodeListRowSpacing } from '../../features/nodes/components/nodeListRowSpacingSettings';
 import { NodeTreeRow } from '../../features/nodes/components/NodeTreeRow';
@@ -50,7 +51,7 @@ function useDiveSection(dives: readonly Dive[], selectDive: (id: string) => void
       const create = getDiveRepository()?.create;
       if (!create) return;
       void saveWorkspaceDive(() => create(untitled)).then((dive) => {
-        setCollapsed((current) => new Set([...current].filter((id) => id !== rootId)));
+        setFolderSectionOpen('dive', true);
         selectDive(dive.id);
         setPendingRename(dive.id);
       }).catch(failed);
@@ -128,11 +129,11 @@ export function WorkspaceDiveSection(props: {
     return true;
   };
   const available = Boolean(getDiveRepository());
-  const collapsed = section.collapsed.has(rootId);
+  const [isOpen, toggleOpen] = useFolderSectionOpen('dive');
   const branchIds = section.dives
     .filter((dive) => dive.directSourceIds.some((id) => props.nodesById[id]?.kind === 'folder'))
     .map((dive) => rowId(dive.id));
-  useFolderSectionControl(available, collapsed, branchIds, section.collapsed,
+  useFolderSectionControl(available && isOpen, branchIds, section.collapsed,
     (overview) => section.setCollapsed(new Set(overview ? branchIds : [])));
   if (!available) return null;
   const selected = props.activeDiveId === rootId;
@@ -141,17 +142,17 @@ export function WorkspaceDiveSection(props: {
     <div className="mt-1 flex min-w-0 flex-col">
       <section aria-label={title} className="flex flex-col pt-1" role="tree">
         <FolderSectionRows rows={[
-          <NodeTreeRow key={rootId} depth={0} hasChildren isActive={selected} isCollapsed={collapsed} isSelected={selected}
+          <NodeTreeRow key={rootId} depth={0} hasChildren isActive={selected} isCollapsed={!isOpen} isSelected={selected}
           label={title} nodeId={rootId} rowSpacing={getNodeListRowSpacing()} showIcon={false}
           showLeafChevronPlaceholder={false}
           onContextMenu={section.openMenu} onRename={renameSection} onSelect={() => props.onSelectDive(rootId)}
-          onKeyDown={(id, event) => {
-            if (event.key !== (collapsed ? 'ArrowRight' : 'ArrowLeft')) return;
+          onKeyDown={(_id, event) => {
+            if (event.key !== (isOpen ? 'ArrowLeft' : 'ArrowRight')) return;
             event.preventDefault();
-            section.toggle(id);
+            toggleOpen();
           }}
-          onToggleCollapse={section.toggle} />,
-          ...(!collapsed ? section.dives.flatMap(dive => renderDiveRows({ ...props, dive, section })) : [])
+          onToggleCollapse={toggleOpen} />,
+          ...(isOpen ? section.dives.flatMap(dive => renderDiveRows({ ...props, dive, section })) : [])
         ]} />
         {section.context ? (
           <DiveContextMenu context={section.context}

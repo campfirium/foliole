@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { openAllFolderSections } from '../../features/nodes/components/folderSectionOpenState.testSupport';
 import { INBOX_NODE_ID } from '../../features/nodes/model/specialNodes';
 import { definedProps } from '../../shared/lib/definedProps';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
@@ -39,6 +40,8 @@ beforeEach(() => {
   resetExternalCollapsedRowIds();
   useWorkspaceStore.setState((state) => ({ ...state, trashedNodeIds: [] }));
 });
+
+beforeEach(openAllFolderSections);
 
 it('renders Readwise-managed external folders distinctly in the workspace node lists', () => {
   renderWithLocalization(

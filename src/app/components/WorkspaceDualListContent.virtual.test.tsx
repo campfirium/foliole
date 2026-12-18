@@ -2,6 +2,7 @@ import { act, fireEvent, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { openAllFolderSections } from '../../features/nodes/components/folderSectionOpenState.testSupport';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { INBOX_NODE_ID, VIRTUAL_ROOT_NODE_ID, VIRTUAL_SHELVED_NODE_ID } from '../../features/nodes/model/specialNodes';
 import type { WorkspaceListNode } from '../../features/nodes/model/workspaceListNode';
@@ -134,6 +135,8 @@ beforeEach(() => {
     trashedNodeIds: []
   }));
 });
+
+beforeEach(openAllFolderSections);
 
 it('routes an active virtual node into the right content column', () => {
   const { onSelectNodeInVirtualView } = renderVirtualContentColumn();

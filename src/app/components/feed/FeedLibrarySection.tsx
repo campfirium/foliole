@@ -1,7 +1,8 @@
 import { useState } from 'react';
 
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
-import { FolderSectionRows } from '../../../features/nodes/components/FolderSectionStack';
+import { useFolderSectionOpen } from '../../../features/nodes/components/folderSectionOpenState';
+import { FolderSectionRows, useFolderSectionControl } from '../../../features/nodes/components/FolderSectionStack';
 import { getNodeListRowSpacing } from '../../../features/nodes/components/nodeListRowSpacingSettings';
 import { NodeTreeRow } from '../../../features/nodes/components/NodeTreeRow';
 import { useTranslation } from '../../../shared/localization/LocalizationProvider';
@@ -30,21 +31,21 @@ export function FeedLibrarySection(props: FeedLibrarySectionProps) {
 
 function VisibleFeedLibrarySection({ isExternalViewOpen, onOpenExternalSelection, selection }: FeedLibrarySectionProps) {
   const t = useTranslation();
-  const [collapsed, setCollapsed] = useState(false);
+  const [isOpen, toggleOpen] = useFolderSectionOpen('feeds');
   const [menu, setMenu] = useState<{ left: number; top: number } | null>(null);
   // Neither a source nor a group: the heading itself is open, listing every post like the reference library's heading.
   const selectedRowId = isExternalViewOpen && (selection.kind === 'feed' || selection.kind === 'feed_item')
     ? selection.sourceId ?? (selection.groupName ? groupRowId(selection.groupName) : FEED_HEADING_ID)
     : null;
   const rows = useFeedLibraryRows({
-    collapsed,
+    collapsed: !isOpen,
     onOpen: (sourceId) => onOpenExternalSelection({ kind: 'feed', sourceId }),
     onOpenGroup: (groupName) => onOpenExternalSelection({ groupName, kind: 'feed', sourceId: null }),
     onOpenMenu: (event) => {
       event.preventDefault();
       setMenu({ left: event.clientX, top: event.clientY });
     },
-    onToggle: () => setCollapsed((value) => !value),
+    onToggle: toggleOpen,
     selectedRowId
   });
   return (
@@ -71,6 +72,15 @@ function toggled(keys: ReadonlySet<string>, key: string) {
   return next;
 }
 
+/** Groups start closed, like the folders under Home. */
+function useFeedGroupCollapse(isSectionOpen: boolean, groupNames: string[]) {
+  const [expandedGroups, setExpandedGroups] = useState<ReadonlySet<string>>(new Set());
+  const collapsedGroups = new Set(groupNames.filter((name) => !expandedGroups.has(name)));
+  useFolderSectionControl(isSectionOpen, groupNames, collapsedGroups,
+    (overview) => setExpandedGroups(new Set(overview ? [] : groupNames)));
+  return [collapsedGroups, (name: string) => setExpandedGroups((current) => toggled(current, name))] as const;
+}
+
 function useFeedLibraryRows(args: {
   collapsed: boolean;
   onOpen: (sourceId: string | null) => void;
@@ -85,8 +95,8 @@ function useFeedLibraryRows(args: {
   const subscriptions = useFeedSubscriptions();
   const remoteSources = useFeedRemoteSources();
   const drag = useFeedTreeDrag();
-  const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<string>>(new Set());
-  const toggleGroup = (name: string) => setCollapsedGroups((current) => toggled(current, name));
+  const { groups, ungrouped } = groupFeedSubscriptions(subscriptions);
+  const [collapsedGroups, toggleGroup] = useFeedGroupCollapse(!args.collapsed, groups.map((group) => group.name));
   const folder = (row: FeedFolderRow) => (
     <NodeTreeRow key={row.id} {...drag({ folder: true, group: row.group })} depth={row.depth} hasChildren isActive={args.selectedRowId === row.selectionId} isCollapsed={row.collapsed}
       isSelected={args.selectedRowId === row.selectionId} label={row.label} nodeId={row.id}
@@ -112,7 +122,6 @@ function useFeedLibraryRows(args: {
   const heading = folder({ collapsed: args.collapsed, depth: 0, group: null, id: FEED_HEADING_ID, label: t('desktop.feed.librarySection'),
     onSelect: () => args.onOpen(null), onToggle: args.onToggle, selectionId: FEED_HEADING_ID });
   if (args.collapsed) return [heading];
-  const { groups, ungrouped } = groupFeedSubscriptions(subscriptions);
   return [
     heading,
     ...groups.flatMap((group) => {

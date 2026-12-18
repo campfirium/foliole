@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { openAllFolderSections } from '../../features/nodes/components/folderSectionOpenState.testSupport';
 import { FolderSectionStack } from '../../features/nodes/components/FolderSectionStack';
 import { APP_SETTINGS_STORAGE_KEYS } from '../../shared/config/appSettings';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
@@ -37,6 +38,8 @@ beforeEach(() => {
   window.localStorage.clear();
   resetExternalFolderRuntimeProviderForTest();
 });
+
+beforeEach(openAllFolderSections);
 
 it('shows external folders in the persisted manual order', () => {
   window.localStorage.setItem(

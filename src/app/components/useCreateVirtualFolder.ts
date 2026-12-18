@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { setFolderSectionOpen } from '../../features/nodes/components/folderSectionOpenState';
 import { requestNodeRename } from '../../features/nodes/components/NodeTreeRowRename';
 import type { WorkspaceListNodesById } from '../../features/nodes/model/workspaceListNode';
 import { useWorkspaceStore } from '../../store/workspaceStore';
@@ -27,6 +28,8 @@ export function useCreateVirtualFolder(args: {
       args.setStatus(args.failedMessage);
       return;
     }
+    // The new folder is named in its own row, so the section has to be open.
+    setFolderSectionOpen('virtual', true);
     args.onOpenVirtualView?.(nodeId);
     args.onSelectNodeInVirtualView(nodeId);
     setPendingRenameNodeId(nodeId);

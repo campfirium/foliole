@@ -1,9 +1,12 @@
 import { fireEvent, screen } from '@testing-library/react';
-import { expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 
+import { openAllFolderSections } from '../../features/nodes/components/folderSectionOpenState.testSupport';
 import { INBOX_NODE_ID, VIRTUAL_ROOT_NODE_ID } from '../../features/nodes/model/specialNodes';
 
 import { createWorkspaceContentNode, renderWorkspaceContent } from './WorkspaceDualListContent.testUtils';
+
+beforeEach(openAllFolderSections);
 
 it('opens virtual view when selecting a virtual folder from the lower section while it is inactive', () => {
   const onOpenVirtualView = vi.fn();

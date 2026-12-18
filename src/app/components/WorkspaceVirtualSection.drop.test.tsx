@@ -3,6 +3,7 @@ import type { DragEvent as ReactDragEvent } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { createCollectionVirtualNodeFilter, createManualVirtualNodeFilter } from '../../../lib/core/nodes/virtualNodeFilter';
+import { openAllFolderSections } from '../../features/nodes/components/folderSectionOpenState.testSupport';
 import { clearNodeListDragSource, writeNodeListDragSource } from '../../features/nodes/components/NodeListDragSource';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { VIRTUAL_ROOT_NODE_ID } from '../../features/nodes/model/specialNodes';
@@ -43,6 +44,8 @@ beforeEach(() => {
     trashedNodeIds: []
   });
 });
+
+beforeEach(openAllFolderSections);
 
 it('copies a dragged Topic into a manual virtual folder without moving its physical parent', () => {
   const root = listNode({ id: VIRTUAL_ROOT_NODE_ID, parentNodeId: null, specialKind: 'virtual-root', title: 'Virtual' });

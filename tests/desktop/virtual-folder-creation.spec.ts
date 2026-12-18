@@ -16,7 +16,7 @@ test('creates, recognizes, and persists a manual virtual folder', async ({ deskt
     ]);
   }, TOPIC_TITLE);
 
-  await desktopWindow.getByRole('treeitem', { name: 'Virtual', exact: true }).click({ button: 'right' });
+  await desktopWindow.getByRole('treeitem', { name: /^(Virtual|索引)$/ }).click({ button: 'right' });
   await desktopWindow.getByRole('menuitem', { name: /^(Create in Virtual|创建索引)$/ }).click();
   const renameInput = desktopWindow.getByRole('textbox', { name: /^(Rename|重命名) / });
   await expect(renameInput).toBeVisible();
@@ -24,7 +24,7 @@ test('creates, recognizes, and persists a manual virtual folder', async ({ deskt
   await renameInput.press('Enter');
   await expect(desktopWindow.getByRole('treeitem', { name: FOLDER_TITLE })).toBeVisible();
 
-  await desktopWindow.getByRole('treeitem', { name: 'Home', exact: true }).click();
+  await desktopWindow.getByRole('treeitem', { name: /^(Home|材料)$/ }).click();
   await desktopWindow.getByRole('treeitem', { name: TOPIC_TITLE }).click({ button: 'right' });
   await desktopWindow.getByRole('menuitem', { name: /^(Add to Virtual…|添加到索引\.\.\.)$/ }).click();
   const dialog = desktopWindow.getByRole('dialog', { name: /^(Add to Virtual|添加到索引)$/ });

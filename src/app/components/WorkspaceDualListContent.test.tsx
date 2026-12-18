@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import { openAllFolderSections } from '../../features/nodes/components/folderSectionOpenState.testSupport';
 import { INBOX_NODE_ID } from '../../features/nodes/model/specialNodes';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
 import * as externalLibraryRuntime from '../../shared/platform/externalLibraryBrowseRepository';
@@ -79,6 +80,8 @@ function createExternalEntry(args: {
 }) {
   return { ...args, extension: 'md' as const, modifiedAt: '2026-04-21T00:00:00.000Z' };
 }
+
+beforeEach(openAllFolderSections);
 
 it('keeps the dual-column layout when opening trash search', () => {
   const trashNodesById = {

@@ -34,7 +34,7 @@ async function createAndOpenSavedSearch(
     ]);
   }, { id: TOPIC_ID, query: QUERY, title: TOPIC_TITLE });
 
-  await virtualFolderTree(page).getByRole('treeitem', { name: /^(Virtual|虚拟)$/ }).click();
+  await virtualFolderTree(page).getByRole('treeitem', { name: /^(Virtual|索引)$/ }).click();
   const search = page.getByRole('searchbox', { name: /^(Search topics to save as list|搜索主题并保存为列表)$/ });
   await search.fill(QUERY);
   await page.getByRole('button', { name: /^(Save search|保存搜索)$/ }).click();
@@ -125,7 +125,7 @@ test('keeps Home as the browse root after opening a topic and relaunching', asyn
       ]);
     }, { id: HOME_TOPIC_ID, title: HOME_TOPIC_TITLE });
 
-    const homeRow = desktopWindow.getByRole('treeitem', { name: 'Home', exact: true });
+    const homeRow = desktopWindow.getByRole('treeitem', { name: /^(Home|材料)$/ });
     await homeRow.click();
     const topicRow = currentFolderContents(desktopWindow).getByRole('treeitem', { name: HOME_TOPIC_TITLE });
     await expect(topicRow).toBeVisible();
@@ -139,7 +139,7 @@ test('keeps Home as the browse root after opening a topic and relaunching', asyn
     });
     await expectWorkspaceShell(secondSession.firstWindow);
 
-    await expect(secondSession.firstWindow.getByRole('treeitem', { name: 'Home', exact: true }))
+    await expect(secondSession.firstWindow.getByRole('treeitem', { name: /^(Home|材料)$/ }))
       .toHaveAttribute('aria-current', 'page');
     await expect(currentFolderContents(secondSession.firstWindow)
       .getByRole('treeitem', { name: HOME_TOPIC_TITLE })).toBeVisible();

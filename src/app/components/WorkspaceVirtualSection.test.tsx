@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { createCollectionVirtualNodeFilter } from '../../../lib/core/nodes/virtualNodeFilter';
+import { openAllFolderSections } from '../../features/nodes/components/folderSectionOpenState.testSupport';
 import {
   VIRTUAL_REMOVED_NODE_ID,
   VIRTUAL_PUBLISHED_NODE_ID,
@@ -42,6 +43,8 @@ beforeEach(() => {
     updateNodeTitle: vi.fn(async () => true)
   });
 });
+
+beforeEach(openAllFolderSections);
 
 it('moves from the virtual root through built-in virtual rows with arrow keys', () => {
   const onOpenVirtualView = vi.fn();

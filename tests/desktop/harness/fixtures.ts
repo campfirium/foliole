@@ -61,6 +61,15 @@ async function focusVisibleWindow(session: DesktopSession) {
   ).toBe(true);
 }
 
+/** Every sidebar section but Home starts closed; specs work with what is inside them, so open them up front. */
+export async function openSidebarSections(page: Page) {
+  await page.evaluate(() => {
+    const sections = { dive: true, external: true, feeds: true, home: true, virtual: true };
+    window.localStorage.setItem('foliole-folder-sections-open', JSON.stringify(sections));
+    window.dispatchEvent(new Event('storage'));
+  });
+}
+
 export async function normalizeDesktopWindow(session: DesktopSession) {
   if (process.env.FOLIOLE_ELECTRON_NATIVE_HIDDEN === '1') {
     // Hidden native mode must stay offscreen and must not call show() or focus().
@@ -70,6 +79,7 @@ export async function normalizeDesktopWindow(session: DesktopSession) {
     await session.firstWindow.setViewportSize({ width: 1600, height: 1000 });
     await session.firstWindow.waitForTimeout(150);
   }
+  await openSidebarSections(session.firstWindow);
   const searchEnhancementPrompt = session.firstWindow.getByRole('dialog', {
     name: /(Turn on search enhancement for languages without spaces|要为无空格语言开启搜索增强)/
   });

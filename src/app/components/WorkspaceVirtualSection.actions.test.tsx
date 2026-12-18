@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
+import { openAllFolderSections } from '../../features/nodes/components/folderSectionOpenState.testSupport';
 import { VIRTUAL_ROOT_NODE_ID } from '../../features/nodes/model/specialNodes';
 import type { WorkspaceListNode } from '../../features/nodes/model/workspaceListNode';
 import { APP_LANGUAGE_STORAGE_KEY } from '../../shared/localization/appLanguage';
@@ -79,6 +80,8 @@ beforeEach(() => {
     updateNodeTitle: vi.fn(async () => true)
   });
 });
+
+beforeEach(openAllFolderSections);
 
 it('uses the shared localized rename action for a built-in Virtual folder', async () => {
   window.localStorage.setItem(APP_LANGUAGE_STORAGE_KEY, 'zh-Hans');

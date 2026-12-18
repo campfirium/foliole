@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import { openAllFolderSections } from '../../features/nodes/components/folderSectionOpenState.testSupport';
 import { AppearanceSettingsProvider } from '../../features/settings/context/AppearanceSettingsProvider';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
 import * as previewRuntime from '../../shared/platform/externalDocumentPreviewRepository';
@@ -109,6 +110,8 @@ function expectDocumentTitles(titles: string[]) {
 function renderExternalWorkspace() {
   renderWithLocalization(<AppearanceSettingsProvider><ExternalWorkspace /></AppearanceSettingsProvider>);
 }
+
+beforeEach(openAllFolderSections);
 
 it('keeps Reference selected when opening a nested document and restores that scope through history', async () => {
   renderExternalWorkspace();

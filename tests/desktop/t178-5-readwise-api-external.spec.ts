@@ -13,7 +13,7 @@ import {
 import { prepareMacosHiddenElectronRuntime } from '../../scripts/desktop/macos-hidden-electron-runtime.mjs';
 import { launchDesktopSession } from '../../scripts/desktop/playwright-desktop-harness.mjs';
 
-import { expect, test } from './harness/fixtures';
+import { expect, openSidebarSections, test } from './harness/fixtures';
 import type { DesktopSession } from './harness/fixtures';
 import { connectAndCutoverReadwiseApi, expectWorkspaceShell, openSettingsCategory } from './harness/settings';
 
@@ -112,6 +112,7 @@ test('browses, searches, previews, opens, and explicitly imports a Reader API Ex
     await installApiFixture(desktopApp);
     await expectWorkspaceShell(desktopWindow);
     await configureExternalImport(desktopWindow);
+    await openSidebarSections(desktopWindow);
 
     const externalTree = desktopWindow.getByRole('tree', { name: /^(External folder tree|外部文件夹树)$/ });
     const readwiseGroup = externalTree.getByRole('treeitem', { name: /Readwise/ });

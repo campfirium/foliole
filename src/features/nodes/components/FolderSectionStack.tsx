@@ -44,16 +44,16 @@ export function useFolderSectionToolbar() {
   };
 }
 
+/** Puts a section's folders under the toolbar button. A closed section stays out of both its state and its action. */
 export function useFolderSectionControl(
-  enabled: boolean,
-  rootCollapsed: boolean,
+  isOpen: boolean,
   branchIds: readonly string[],
   collapsedIds: ReadonlySet<string>,
   setOverview: SectionControl['setOverview']
 ) {
   const register = useFolderSectionStack()?.register;
-  const canToggle = enabled && (rootCollapsed || branchIds.length > 0);
-  const hasExpandedBranches = !rootCollapsed && branchIds.some((id) => !collapsedIds.has(id));
+  const canToggle = isOpen && branchIds.length > 0;
+  const hasExpandedBranches = branchIds.some((id) => !collapsedIds.has(id));
   const setOverviewRef = useRef(setOverview);
   useLayoutEffect(() => {
     setOverviewRef.current = setOverview;

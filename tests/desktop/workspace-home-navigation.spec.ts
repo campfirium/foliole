@@ -98,9 +98,9 @@ test('keeps section entries reachable in a long folder list', async ({ desktopWi
   await expect(homeRow).not.toBeInViewport();
   await virtual.scrollIntoViewIfNeeded();
   const published = folderPanel.getByRole('treeitem', { name: /^(Published|发布)$/ });
-  await virtual.press('Enter');
+  await virtual.press('ArrowLeft');
   await expect(published).toHaveCount(0);
-  await virtual.press('Enter');
+  await virtual.press('ArrowRight');
   await published.scrollIntoViewIfNeeded();
   await expect(published).toBeInViewport();
   await expect.poll(() => published.evaluate(row => {

@@ -136,6 +136,7 @@ export const APP_SETTINGS_STORAGE_KEYS = {
   nodeIconDismissedItemAppearance: 'foliole-node-icon-dismissed-item-appearance',
   folderSectionRetainedRows: 'foliole-folder-section-retained-rows',
   folderSectionGap: 'foliole-folder-section-gap',
+  folderSectionsOpen: 'foliole-folder-sections-open',
   nodeListRowSpacing: 'foliole-node-list-row-spacing',
   nodeListManualCollapsed: 'foliole-node-list-manual-collapsed',
   nodeListManualExpanded: 'foliole-node-list-manual-expanded',

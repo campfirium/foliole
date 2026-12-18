@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { DIVE_NODE_FILTER } from '../../../lib/core/nodes/dive';
+import { openAllFolderSections } from '../../features/nodes/components/folderSectionOpenState.testSupport';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { HOME_NODE_ID } from '../../features/nodes/model/specialNodes';
 import { projectWorkspaceListNodesById } from '../../features/nodes/model/workspaceListNode';
@@ -48,6 +49,8 @@ function Workspace({ nodesById, trashedNodeIds = [] }: { nodesById: Record<strin
     </>
   );
 }
+
+beforeEach(openAllFolderSections);
 
 it('keeps the selected Dive live as a subfolder moves out of a source', async () => {
   const nodes = {

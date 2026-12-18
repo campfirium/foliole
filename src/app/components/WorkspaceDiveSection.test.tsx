@@ -1,7 +1,8 @@
 import { fireEvent, screen, within } from '@testing-library/react';
-import { expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 
 import { DIVE_SECTION_ROW_ID } from '../../../lib/core/nodes/dive';
+import { openAllFolderSections } from '../../features/nodes/components/folderSectionOpenState.testSupport';
 import { FolderSectionStack } from '../../features/nodes/components/FolderSectionStack';
 import type { WorkspaceListNode } from '../../features/nodes/model/workspaceListNode';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
@@ -18,6 +19,8 @@ function source(id: string, kind: 'folder' | 'topic', title: string): WorkspaceL
     createdAt: '2026-11-08T00:00:00Z', updatedAt: '2026-11-08T00:00:00Z'
   };
 }
+
+beforeEach(openAllFolderSections);
 
 it('keeps folder sources available after collapsing and reopening the Dive section', async () => {
   const onSelectDive = vi.fn();

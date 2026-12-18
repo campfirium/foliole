@@ -1,7 +1,9 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { DIVE_NODE_FILTER } from '../../../lib/core/nodes/dive';
+import { openAllFolderSections } from '../../features/nodes/components/folderSectionOpenState.testSupport';
+import { resetNodeListCollapseSessionForTest } from '../../features/nodes/components/nodeListCollapseSession';
 import { HOME_NODE_ID, VIRTUAL_ROOT_NODE_ID } from '../../features/nodes/model/specialNodes';
 import { projectWorkspaceListNodesById } from '../../features/nodes/model/workspaceListNode';
 
@@ -13,9 +15,10 @@ vi.mock('../../shared/platform/desktop/diveRepository', () => ({ getDiveReposito
 beforeEach(() => {
   localStorage.clear();
   resetExternalCollapsedRowIds();
+  resetNodeListCollapseSessionForTest();
 });
 
-it('collapses a mixed sidebar to each section’s first level and then expands its branches', () => {
+function renderMixedSidebar() {
   const nodes = {
     [HOME_NODE_ID]: createWorkspaceContentNode({ id: HOME_NODE_ID, kind: 'folder', specialKind: 'home', title: 'Home' }),
     source: createWorkspaceContentNode({ id: 'source', kind: 'folder', title: 'Source' }),
@@ -44,10 +47,16 @@ it('collapses a mixed sidebar to each section’s first level and then expands i
       relativePath: 'Archive/ref.md', title: 'Reference note'
     }] }
   });
+}
 
+const row = (name: string | RegExp) => screen.getByRole('treeitem', { name });
+const toggle = (name: string) => fireEvent.click(row(name).querySelector('[data-node-tree-chevron]')!);
+
+it('collapses a mixed sidebar to each section’s first level and then expands its branches', () => {
+  openAllFolderSections();
+  renderMixedSidebar();
   const dive = within(screen.getByRole('tree', { name: 'Dive' }));
   const external = within(screen.getByRole('tree', { name: 'External folder tree' }));
-  fireEvent.keyDown(external.getByRole('treeitem', { name: 'External' }), { key: 'ArrowLeft' });
   expect(dive.getByRole('treeitem', { name: 'Source' })).toBeVisible();
 
   fireEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
@@ -65,4 +74,41 @@ it('collapses a mixed sidebar to each section’s first level and then expands i
   expect(screen.getByRole('treeitem', { name: 'Saved search' })).toBeVisible();
   expect(screen.getByRole('treeitem', { name: 'Nested' })).toBeVisible();
   expect(external.getByRole('treeitem', { name: /^Archive/ })).toBeVisible();
+});
+
+it('starts with only Home open and remembers each section on its own', () => {
+  renderMixedSidebar();
+  expect(row('Home')).toHaveAttribute('aria-expanded', 'true');
+  for (const name of ['Dive', 'Virtual', 'External']) expect(row(name)).toHaveAttribute('aria-expanded', 'false');
+
+  toggle('Virtual');
+  toggle('Home');
+  cleanup();
+  renderMixedSidebar();
+
+  expect(row('Virtual')).toHaveAttribute('aria-expanded', 'true');
+  for (const name of ['Home', 'Dive', 'External']) expect(row(name)).toHaveAttribute('aria-expanded', 'false');
+});
+
+it('keeps closed sections out of the toolbar button’s state and action', () => {
+  openAllFolderSections();
+  renderMixedSidebar();
+  fireEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
+  toggle('Index folder');
+  expect(screen.getByRole('button', { name: 'Collapse all' })).toBeEnabled();
+
+  toggle('Virtual');
+  fireEvent.click(screen.getByRole('button', { name: 'Expand all' }));
+  expect(row('Nested')).toBeVisible();
+  expect(row('Virtual')).toHaveAttribute('aria-expanded', 'false');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
+  toggle('Virtual');
+  expect(row('Saved search')).toBeVisible();
+});
+
+it('turns the toolbar button off when no open section has folders to fold', () => {
+  renderMixedSidebar();
+  toggle('Home');
+  expect(screen.getByRole('button', { name: 'Expand all' })).toBeDisabled();
 });
