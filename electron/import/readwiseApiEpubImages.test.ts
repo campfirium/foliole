@@ -69,7 +69,7 @@ it('localizes body images independently from the document cover', async () => {
   ]);
   expect(prepared?.sections[0]?.attachmentIds).toEqual(['attachment-section.png.png']);
   expect(mocks.fetchRemoteImageResource).toHaveBeenCalledTimes(2);
-  expect(mocks.fetchRemoteImageResource).toHaveBeenCalledWith(expect.any(String), { bypassFailureCache: true });
+  expect(mocks.fetchRemoteImageResource).toHaveBeenCalledWith(expect.any(String), { bypassFailureCache: true, sourceOrigin: null });
 });
 
 function documentFixture(): PreparedReadwiseApiDocument {

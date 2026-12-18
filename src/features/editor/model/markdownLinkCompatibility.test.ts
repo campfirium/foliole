@@ -1,10 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { collectInlineLinkPresentationPlan } from './inlinePresentationPlans';
 import { collectMarkdownForumTitleLinkRanges } from './markdownForumTitleLinkProjection';
 import { collectMarkdownInlineLinkRanges } from './markdownInlineLinkProjection';
 import { projectMarkdownInlineText } from './markdownInlineTextProjection';
 import { tokenizeMarkdownTableInlineText } from './markdownTableInline';
+
+beforeEach(() => {
+  vi.stubGlobal('navigator', { platform: 'Win32', languages: ['en'] });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('markdown link compatibility matrix plain links', () => {
   it('keeps escaped plain links readable and projectable', () => {

@@ -104,26 +104,27 @@ async function inspectImportedState(electronApp: ElectronApplication, addLocalEd
     const mutations = require(pathApi.join(input.cwd, 'dist/lib/core/database/parentContentMutation.js'));
     return connection.runWithDatabaseConnectionOwner(() => {
       const driver = connection.openDatabaseConnection().driver;
-      const topic = driver.queryOne("SELECT n.id, n.title, CAST(cbd.data AS TEXT) content FROM import_sources i JOIN nodes n ON n.id=i.latest_node_id JOIN content_blob_data cbd ON cbd.hash=n.body_blob_hash WHERE i.remote_document_id='article-1'");
+      const topic = driver.queryOne("SELECT n.id, n.title, n.content FROM import_sources i JOIN nodes n ON n.id=i.latest_node_id WHERE i.remote_document_id='article-1'");
       if (input.addLocalEdit && topic) mutations.applyParentContentChange({
         driver, nextContent: `${topic.content}\n\nLocal edit`, nodeId: topic.id,
         previousContent: topic.content, title: topic.title, updatedAt: '2026-09-07T01:00:00.000Z'
       });
-      const current = driver.queryOne("SELECT CAST(cbd.data AS TEXT) content FROM import_sources i JOIN nodes n ON n.id=i.latest_node_id JOIN content_blob_data cbd ON cbd.hash=n.body_blob_hash WHERE i.remote_document_id='article-1'");
+      const current = driver.queryOne("SELECT n.content, n.frontmatter FROM import_sources i JOIN nodes n ON n.id=i.latest_node_id WHERE i.remote_document_id='article-1'");
       const annotation = driver.queryOne("SELECT content FROM nodes WHERE id LIKE 'node-readwise-%' AND parent_id=?", [topic?.id]);
       return {
         annotationContentPreserved: annotation?.content.includes('quoted passage')
           && annotation.content.includes('Reader note'),
         bodyPreserved: current?.content.includes('Local edit') ?? false,
         importSources: driver.queryOne("SELECT COUNT(*) count FROM import_sources WHERE remote_provider='readwise'").count,
-        metadataProjected: current?.content.includes('author: API Author')
-          && current.content.includes('full_title: article-1')
-          && current.content.includes('summary: Summary for article-1')
-          && current.content.includes('source_url: https://example.com/article-1'),
+        metadataProjected: current?.frontmatter?.includes('author: API Author')
+          && current.frontmatter.includes('full_title: article-1')
+          && current.frontmatter.includes('summary: Summary for article-1')
+          && current.frontmatter.includes('source_url: https://example.com/article-1')
+          && !current.content.includes('author: API Author'),
         readwiseNodes: driver.queryOne(`SELECT COUNT(*) count FROM nodes WHERE deleted_at IS NULL AND
           (id LIKE 'node-readwise-%' OR import_source_fingerprint IN
             (SELECT source_fingerprint FROM import_sources WHERE remote_provider='readwise'))`).count,
-        titleHeadingProjected: current?.content.includes('---\n\n# article-1\n\nBody with quoted passage')
+        titleHeadingProjected: /^\n*# article-1\n\nBody with quoted passage/.test(current?.content ?? '')
       };
     });
   }, { addLocalEdit, cwd: process.cwd() });

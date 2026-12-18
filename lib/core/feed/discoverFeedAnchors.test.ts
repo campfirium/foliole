@@ -89,7 +89,8 @@ describe('feed links the page body must not offer', () => {
     expect(result).toEqual({
       anchors: { crossSite: [], sameSite: ['https://example.com/rss'] },
       candidates: ['https://example.com/declared.xml'],
-      kind: 'page'
+      kind: 'page',
+      web: { lists: [], title: '' }
     });
   });
 });

@@ -3,7 +3,7 @@ import { Fragment, useLayoutEffect, useMemo, useRef, useState, type ReactNode, t
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { VirtualListSurface } from '../../shared/ui';
-import { DOCUMENT_WIDTH_DEFAULT } from '../../store/workspaceStore';
+import { DOCUMENT_WIDTH_DEFAULT } from '../../store/workspaceLayoutDomain';
 
 import { groupIntoRows, resolveCardsPerRow } from './folderListCardsModel';
 import { useFolderListPosition } from './FolderListPosition';

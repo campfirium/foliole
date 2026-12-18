@@ -4,8 +4,9 @@ import type { FolderListViewLook } from '../../../../lib/platform/folderListView
 import { NATIVE_COMMANDS } from '../../../../lib/platform/nativeCommands';
 import { createBoundedCache } from '../../lib/boundedCache';
 import { resolveRuntimeAttachmentResource } from '../attachmentResources';
-import { resolveRemoteImageRenderSource } from '../external/remoteImageRenderSource';
 import { getRuntimeInvoke } from '../runtimeInvoke';
+
+import { resolveRemoteImageRenderSource } from './remoteImageRenderSource';
 
 type LocalNode = { content: string; frontmatter?: string | null; kind: string; parentNodeId: string | null };
 type ImageSource = FolderListViewLook['imageSource'];

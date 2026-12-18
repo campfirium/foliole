@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
-import type { FolderListImageLoader } from '../../shared/platform/desktop/folderListImageRepository';
+import type { FolderListImageLoader } from '../../shared/platform/external/folderListImageRepository';
 
 export const FolderListImageContext = createContext<FolderListImageLoader | null>(null);
 

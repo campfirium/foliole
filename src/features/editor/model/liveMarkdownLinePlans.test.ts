@@ -1,6 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { collectPreviewLineDecorationPlan, collectSourceLineDecorationPlan } from './liveMarkdownLinePlans';
+
+beforeEach(() => {
+  vi.stubGlobal('navigator', { platform: 'Win32', languages: ['en'] });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('liveMarkdown dangling note preview line plans', () => {
   it('hides dangling note emphasis markers in blockquote preview', () => {

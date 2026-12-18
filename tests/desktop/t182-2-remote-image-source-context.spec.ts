@@ -4,6 +4,7 @@ import path from 'node:path';
 import type { ElectronApplication, Page, TestInfo } from '@playwright/test';
 
 import { expect, test } from './harness/fixtures';
+import { moveSeededFrontmatter } from './harness/nodeFrontmatter';
 import { expectWorkspaceShell } from './harness/settings';
 
 const ARTIFACT_DIR = path.resolve('.tmp/artifacts/desktop-acceptance/t182-2');
@@ -15,26 +16,28 @@ const IDS = {
   parent: 't182-2-parent'
 };
 
+const PARENT_YAML = '---\nurl: https://parent.example/article\n---\n';
+
 type MainProbe = {
   queries: Array<{ params: unknown[]; sql: string }>;
   requests: Array<{ referer: string | null; url: string }>;
 };
 
 async function seedWorkspace(page: Page) {
-  await page.evaluate(async ({ ids }) => {
+  await page.evaluate(async ({ ids, parentYaml }) => {
     await window.__folioleWorkspaceDebug?.seedNodes?.([
       { content: '# Ordinary', id: ids.ordinary, kind: 'topic', title: 'Ordinary' },
       { content: '![Conflict](https://cdn.example/conflict.png)', id: ids.conflict, kind: 'topic', title: 'Conflict source' },
-      { content: '---\nurl: https://parent.example/article\n---\n# Parent', id: ids.parent, kind: 'topic', title: 'Derived parent' },
+      { content: `${parentYaml}# Parent`, id: ids.parent, kind: 'topic', title: 'Derived parent' },
       {
-        anchorLink: { id: 't182-anchor', kind: 'highlight', locator: { from: 0, originalText: 'Parent', to: 6 } },
+        anchorLink: { id: 't182-anchor', kind: 'highlight', locator: { from: parentYaml.length + 2, originalText: 'Parent', to: parentYaml.length + 8 } },
         content: '![Derived](https://derived-cdn.example/derived.png)', id: ids.derived, kind: 'item',
         parentNodeId: ids.parent, title: 'Derived child'
       },
       { content: '![Failure](https://failure-cdn.example/missing.png)', id: ids.failure, kind: 'topic', title: 'Learned failure' }
     ], { persist: true });
     window.localStorage.setItem('foliole-auto-localize-remote-images', 'false');
-  }, { ids: IDS });
+  }, { ids: IDS, parentYaml: PARENT_YAML });
 }
 
 async function installMainProbe(app: ElectronApplication) {
@@ -136,6 +139,13 @@ test('keeps source priority and reuses failure provenance across retry', async (
   test.info().annotations.push({ type: 'calibrated-ms', description: String(120_000) });
   await expectWorkspaceShell(desktopWindow);
   await seedWorkspace(desktopWindow);
+  await moveSeededFrontmatter(desktopApp, [IDS.parent]);
+  await desktopWindow.reload();
+  await expectWorkspaceShell(desktopWindow);
+  await desktopWindow.waitForFunction(() => Boolean(window.__folioleWorkspaceDebug));
+  expect(await desktopWindow.evaluate((nodeId) =>
+    window.electronAPI.invoke('load_node_document', { nodeId }), IDS.parent))
+    .toMatchObject({ content: '# Parent', frontmatter: PARENT_YAML });
   await installMainProbe(desktopApp);
 
   await openNode(desktopWindow, IDS.conflict);

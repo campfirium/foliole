@@ -33,6 +33,7 @@ function createMockCodeMirrorEditorAdapterClass() {
     getContent() { return mockGetContent() || currentContent; }
     getDocumentPositionAtViewportY() { return 0; }
     getLineBlockHeight() { return 24; }
+    setNodeFrontmatter() {}
     setContent(content: string) { currentContent = content; mockSetContent(content); }
     setDiffDecorations(diffDecorations: unknown) { mockSetDiffDecorations(diffDecorations); }
     setSearchDecorations(searchDecorations: unknown) { mockSetSearchDecorations(searchDecorations); }

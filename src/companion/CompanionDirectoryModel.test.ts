@@ -98,7 +98,7 @@ describe('CompanionDirectoryModel', () => {
           virtualFilter: createCollectionVirtualNodeFilter('Guides')
         },
         'topic-1': { collections: ['Guides'], id: 'topic-1', kind: 'topic', parentNodeId: null, title: 'One' },
-        'topic-2': { content: '---\ncollections:\n  - "Guides"\n---\nTwo', id: 'topic-2', kind: 'topic', parentNodeId: null, title: 'Two' }
+        'topic-2': { content: 'Two', frontmatter: '---\ncollections:\n  - "Guides"\n---\n', id: 'topic-2', kind: 'topic', parentNodeId: null, title: 'Two' }
       },
       trashedNodeIds: [],
       untitledSequenceByParent: {}

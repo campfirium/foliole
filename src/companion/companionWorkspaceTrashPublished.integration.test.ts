@@ -12,7 +12,7 @@ vi.mock('@capacitor/core', async () => {
 });
 
 const AT = '2026-12-03T00:00:00.000Z';
-const published = writeFolioleWebBinding('Body', {
+const published = writeFolioleWebBinding('', {
   fields: [], lastPublishedAt: AT, pageId: '1', site: 'https://example.com', url: 'https://example.com/1'
 });
 
@@ -21,13 +21,13 @@ beforeEach(async () => {
   library = await createSearchLibrary(2, 16);
   await mutateCompanionWorkspace({ type: 'create', nodeId: 'shelf', kind: 'folder', parentNodeId: null, title: 'Shelf' });
   await mutateCompanionWorkspace({ type: 'create', nodeId: 'live', kind: 'topic', parentNodeId: 'shelf', title: 'Live' });
-  await saveContent('live', published, 'live-published');
+  await saveFrontmatter('live', published, 'live-published');
 });
 afterEach(async () => { await library.close(); });
 
-async function saveContent(nodeId: string, content: string, versionId: string) {
+async function saveFrontmatter(nodeId: string, frontmatter: string, versionId: string) {
   const source = await readCompanionContentSource(nodeId);
-  await saveCompanionContentEdit({ nodeId, baseVersionId: source.versionId, versionId, content, updatedAt: AT });
+  await saveCompanionContentEdit({ nodeId, baseVersionId: source.versionId, versionId, content: 'Body', frontmatter, updatedAt: AT });
 }
 
 const trashed = () => library.database.prepare("SELECT id FROM nodes WHERE id IN ('shelf', 'live') AND deleted_at IS NOT NULL ORDER BY id").all();
@@ -38,7 +38,7 @@ it.each([['the published topic', 'live'], ['a folder holding a published topic',
 });
 
 it('moves the topic to Trash once it is unpublished', async () => {
-  await saveContent('live', removeFolioleWebBinding(published), 'live-unpublished');
+  await saveFrontmatter('live', removeFolioleWebBinding(published), 'live-unpublished');
   await mutateCompanionWorkspace({ type: 'delete', nodeId: 'live' });
   expect(trashed()).toEqual([{ id: 'live' }]);
 });

@@ -30,7 +30,7 @@ beforeEach(async () => {
   await mutateCompanionWorkspace({ type: 'create', nodeId: 'live', kind: 'topic', parentNodeId: 'shelf', title: 'Live' });
   const source = await readCompanionContentSource('live');
   await saveCompanionContentEdit({ nodeId: 'live', baseVersionId: source.versionId, versionId: 'live-published', updatedAt: AT,
-    content: writeFolioleWebBinding('Body', {
+    content: 'Body', frontmatter: writeFolioleWebBinding('', {
       fields: [], lastPublishedAt: AT, pageId: '1', site: 'https://example.com', url: 'https://example.com/1'
     }) });
   snapshot = await stored();

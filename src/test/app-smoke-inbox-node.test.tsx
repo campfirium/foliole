@@ -1,9 +1,10 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 
 import './app-smoke.shared';
 
 import { App } from '../app/App';
+import { openAllFolderSections } from '../features/nodes/components/folderSectionOpenState.testSupport';
 import type { ElectronAPI } from '../shared/platform/electronApi';
 import { useWorkspaceStore } from '../store/workspaceStore';
 
@@ -13,6 +14,8 @@ import {
   createSuccessfulImportResult,
   resolveInboxSmokeStartupCommand
 } from './app-smoke-inbox-node.support';
+
+beforeEach(openAllFolderSections);
 
 async function getNodeListPanel() {
   return (await screen.findAllByRole('complementary', { name: 'Topic list panel' }))[0]!;

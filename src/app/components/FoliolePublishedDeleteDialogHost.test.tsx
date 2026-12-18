@@ -44,7 +44,7 @@ it('unpublishes successfully before moving the Topic to Trash', async () => {
     published_node_ids: ['topic-1'], source_keys: ['node:topic-1'], status: 'requires_unpublish'
   });
   publishMocks.unpublishFolioleTopicsFromRuntime.mockResolvedValue({ status: 'unpublished' });
-  const content = writeFolioleWebBinding('Body', {
+  const frontmatter = writeFolioleWebBinding('', {
     fields: [], lastPublishedAt: 'now', pageId: '1', site: 'https://example.com', url: 'https://example.com/topics/1/'
   });
   const updateNodeContent = vi.fn<WorkspaceState['updateNodeContent']>(
@@ -53,7 +53,7 @@ it('unpublishes successfully before moving the Topic to Trash', async () => {
       return true;
     }
   );
-  loadDocument.mockResolvedValue({ content, currentVersionId: 'version-1' });
+  loadDocument.mockResolvedValue({ content: 'Body', frontmatter, currentVersionId: 'version-1' });
   useWorkspaceStore.setState({ updateNodeContent });
   renderWithLocalization(<FoliolePublishedDeleteDialogHost />);
 
@@ -62,8 +62,9 @@ it('unpublishes successfully before moving the Topic to Trash', async () => {
 
   await waitFor(() => expect(useWorkspaceStore.getState().deleteNodes).toHaveBeenCalledWith(['topic-1']));
   expect(publishMocks.unpublishFolioleTopicsFromRuntime).toHaveBeenCalledWith(['node:topic-1']);
-  expect(updateNodeContent).toHaveBeenCalledWith('topic-1',
-    '---\nfoliole:\n  publish:\n    schemaVersion: 1\n---\nBody', expect.objectContaining({ baseContent: content }));
+  expect(updateNodeContent).toHaveBeenCalledWith('topic-1', 'Body', expect.objectContaining({
+    baseContent: 'Body', frontmatter: '---\nfoliole:\n  publish:\n    schemaVersion: 1\n---\n'
+  }));
 });
 
 it('keeps the Topic in place when the local unpublish state cannot be committed', async () => {

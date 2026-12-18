@@ -16,8 +16,9 @@ beforeEach(startLibraries);
 afterEach(closeLibraries);
 
 const FRONTMATTER = '---\nauthor: Ada\ncollections:\n  - "Guide"\n---\n';
-const INITIAL = FRONTMATTER + 'Original complete article.\n'.repeat(100);
-const NEXT = FRONTMATTER + 'Updated complete article.\r\n'.repeat(100);
+// The leading YAML lives in its own node field; the body holds only the article text.
+const INITIAL = 'Original complete article.\n'.repeat(100);
+const NEXT = 'Updated complete article.\r\n'.repeat(100);
 const NOW = '2026-10-01T01:00:00.000Z';
 
 function assertMetadata(peer: Peer) {
@@ -34,7 +35,7 @@ function assertDirectBody(peer: Peer, body: string) {
 
 it('creates readable complete bodies in its business record without a permanent shared blob', () => {
   const source = createPeer('source');
-  const version = edit(source, INITIAL);
+  const version = edit(source, INITIAL, 'Topic', null, 'topic', FRONTMATTER);
   assertPersisted(source, INITIAL, version);
   assertMetadata(source);
   assertDirectBody(source, INITIAL);
@@ -42,7 +43,7 @@ it('creates readable complete bodies in its business record without a permanent 
 
 it('keeps edited body and list metadata after reopening through direct business records', () => {
   const source = createPeer('source');
-  edit(source, INITIAL);
+  edit(source, INITIAL, 'Topic', null, 'topic', FRONTMATTER);
   source.driver.transaction((driver) => writeNodeBody({
     driver, nodeId: 'topic', title: 'Topic', content: NEXT, updatedAt: NOW
   }));
@@ -57,7 +58,7 @@ it('preserves both peers complete bodies and metadata with direct readable curre
   const source = createPeer('source');
   const target = createPeer('target');
   joinPeers(source, target);
-  const version = edit(source, INITIAL);
+  const version = edit(source, INITIAL, 'Topic', null, 'topic', FRONTMATTER);
   await sync(source, target);
   assertPersisted(source, INITIAL, version);
   assertPersisted(target, INITIAL, version);
@@ -69,7 +70,7 @@ it('preserves both peers complete bodies and metadata with direct readable curre
 it('imports a complete article with a direct body and lightweight list projection', () => {
   const source = createPeer('source');
   const id = source.driver.transaction((driver) => writeNewNode({
-    driver, content: INITIAL, hideTitleHeading: false, title: 'Imported', importedAt: NOW
+    driver, content: INITIAL, frontmatter: FRONTMATTER, hideTitleHeading: false, title: 'Imported', importedAt: NOW
   }));
   expect(loadWorkspaceNodeDocument(source.driver, id)?.content).toBe(INITIAL);
   expect(source.db.prepare('SELECT count(*) FROM content_blob_data').pluck().get()).toBe(0);
@@ -81,11 +82,11 @@ it('imports a complete article with a direct body and lightweight list projectio
 it('preserves CRLF frontmatter metadata and an empty body across production writes', () => {
   const source = createPeer('source');
   const crlf = INITIAL.replaceAll('\n', '\r\n');
-  const version = edit(source, crlf);
+  const version = edit(source, crlf, 'Topic', null, 'topic', FRONTMATTER.replaceAll('\n', '\r\n'));
   assertPersisted(source, crlf, version);
   assertMetadata(source);
   assertDirectBody(source, crlf);
-  const emptyVersion = edit(source, '');
+  const emptyVersion = edit(source, '', 'Topic', null, 'topic', null);
   assertPersisted(source, '', emptyVersion);
   expect(loadWorkspaceListSnapshot(source.driver)?.nodesById.topic).toMatchObject({
     authorText: null, collections: []
@@ -94,7 +95,7 @@ it('preserves CRLF frontmatter metadata and an empty body across production writ
 
 it('reads direct current bodies independently of obsolete shared blob availability', () => {
   const source = createPeer('source');
-  edit(source, INITIAL);
+  edit(source, INITIAL, 'Topic', null, 'topic', FRONTMATTER);
   expect(loadWorkspaceNodeDocument(source.driver, 'topic')?.content).toBe(INITIAL);
   assertMetadata(source);
   edit(source, NEXT);

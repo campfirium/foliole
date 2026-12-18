@@ -212,7 +212,7 @@ it('supports date last opened sorting from recent to old', () => {
   expect(screen.getByTestId('folder-list-date-note-3')).toHaveTextContent('Never opened');
 });
 
-it('falls back to the empty summary copy when a child node has no usable body text', () => {
+it('leaves out the excerpt line when a child node has no usable body text', () => {
   useWorkspaceStore.setState((state) => ({
     activeNodeId: 'folder-1',
     nodeOrder: ['folder-1', 'note-1'],
@@ -230,5 +230,6 @@ it('falls back to the empty summary copy when a child node has no usable body te
 
   render(<App />);
 
-  expect(screen.getByTestId('folder-list-excerpt-note-1')).toHaveTextContent('');
+  expect(screen.getByRole('button', { name: 'Open Empty child' })).toBeInTheDocument();
+  expect(screen.queryByTestId('folder-list-excerpt-note-1')).not.toBeInTheDocument();
 });

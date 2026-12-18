@@ -26,6 +26,7 @@ vi.mock('../adapters/CodeMirrorEditorAdapter', () => ({
     replaceSelection() {}
     restoreSelection() {}
     revealSelection() {}
+    setNodeFrontmatter() {}
     setContent() {}
     setDiffDecorations() {}
     setHideTitleHeading() {}

@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { openAllFolderSections } from '../../features/nodes/components/folderSectionOpenState.testSupport';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { INBOX_NODE_ID } from '../../features/nodes/model/specialNodes';
 import { toWorkspaceListNode } from '../../features/nodes/model/workspaceListNode';
@@ -17,6 +18,7 @@ import { WorkspaceListArea } from './WorkspaceLayoutGridSections';
 
 beforeEach(() => {
   window.localStorage.clear();
+  openAllFolderSections();
 });
 
 function createNode(args: {

@@ -17,6 +17,27 @@ import { textBranch, textDevice } from './topicTextState.testSupport.js';
 const devices: ReturnType<typeof textDevice>[] = [];
 afterEach(() => devices.splice(0).forEach((device) => device.sqlite.close()));
 const content = '---\r\ntitle: Body\r\n---\r\n\ufeff完整正文😀\u0000end';
+const yaml = '---\r\ntitle: Body\r\n---\r\n';
+
+/**
+ * Desktop 220 moves the leading YAML into the node's own field as a successor version; companion 79 predates it.
+ * Either way every earlier version stays exactly as it was.
+ */
+async function expectUpgradedText(host: Awaited<ReturnType<typeof fixture>>['host'], driver: ReturnType<typeof createBetterSqlite3Driver>,
+  record: { version_id?: string | null }, versions: unknown[], companion: boolean) {
+  const body = companion ? content : content.slice(yaml.length);
+  expect(loadNodeBodyResolution(driver, 'topic')).toMatchObject({ status: 'resolved', content: body });
+  expect(host.sqlite.prepare('SELECT frontmatter FROM nodes WHERE id = ?').pluck().get('topic')).toBe(companion ? null : yaml);
+  const after = host.sqlite.prepare('SELECT * FROM node_sync_versions').all();
+  if (companion) {
+    expect(after).toEqual(versions);
+    expect((await host.current()).version_id).toBe(record.version_id);
+    return;
+  }
+  expect(after).toHaveLength(versions.length + 1);
+  expect(after).toEqual(expect.arrayContaining(versions));
+  expect((await host.current()).parent_version_id).toBe(record.version_id);
+}
 
 async function fixture() {
   const host = textDevice();
@@ -48,9 +69,7 @@ it.each([false, true])('converts legacy projected text atomically through compan
   if (companion) await host.db.transaction((tx) => migrateCompanionDatabase(tx, 78, 79));
   else initializeDatabaseSchema(host.sqlite);
   host.sqlite.exec('DELETE FROM content_blob_data');
-  expect(loadNodeBodyResolution(driver, 'topic')).toMatchObject({ status: 'resolved', content });
-  expect(host.sqlite.prepare('SELECT * FROM node_sync_versions').all()).toEqual(versions);
-  expect((await host.current()).version_id).toBe(record.version_id);
+  await expectUpgradedText(host, driver, record, versions, companion);
   if (companion) await host.db.transaction((tx) => migrateCompanionDatabase(tx, 79, 79));
   else initializeDatabaseSchema(host.sqlite);
 });
@@ -63,9 +82,7 @@ it.each([false, true])('keeps already complete current text during upgrade witho
   const versions = host.sqlite.prepare('SELECT * FROM node_sync_versions').all();
   if (companion) await host.db.transaction((tx) => migrateCompanionDatabase(tx, 78, 79));
   else initializeDatabaseSchema(host.sqlite);
-  expect(loadNodeBodyResolution(driver, 'topic')).toMatchObject({ status: 'resolved', content });
-  expect(host.sqlite.prepare('SELECT * FROM node_sync_versions').all()).toEqual(versions);
-  expect((await host.current()).version_id).toBe(record.version_id);
+  await expectUpgradedText(host, driver, record, versions, companion);
 });
 
 it.each([false, true])('preserves contradictory inline text and schema version on failed conversion companion=%s', async (companion) => {

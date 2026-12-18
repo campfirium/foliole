@@ -135,7 +135,9 @@ it('retains SQLite collection projections by reference without serializing the w
   expect(value?.state.nodesById[nodeId]?.authorText).toBe('Ada');
   expect(stringify.mock.calls.filter(([input]) => input?.state?.nodesById || input?.nodesById)).toHaveLength(0);
   closeDatabaseConnection();
-  expect(loadWorkspaceNodeDocument(nodeId)?.content).toBe(content);
+  // The import keeps the leading YAML in the node's own field and the rest as the body.
+  const frontmatter = '---\ncollections:\n  - Research\nauthor: Ada\n---\n';
+  expect(loadWorkspaceNodeDocument(nodeId)).toMatchObject({ content: content.slice(frontmatter.length), frontmatter });
 });
 
 it('publishes consecutive SQLite body commits in one hydrated store while preserving navigation and original fields', async () => {

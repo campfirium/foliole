@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 
 import type { FolderListViewLook } from '../../../lib/platform/folderListViewLook';
-import { createFolderListImageLoader } from '../../shared/platform/desktop/folderListImageRepository';
+import { createFolderListImageLoader } from '../../shared/platform/external/folderListImageRepository';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
 import { FolderListImageContext, isIconSized, retryStoredImage } from './folderListCardImage';

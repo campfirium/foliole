@@ -16,6 +16,7 @@ vi.mock('../adapters/CodeMirrorEditorAdapter', () => ({
     getContent() { return ''; }
     getDocumentPositionAtViewportY() { return 0; }
     getLineBlockHeight() { return 24; }
+    setNodeFrontmatter() {}
     setContent() {}
     setDiffDecorations() {}
     setTextAnchorDecorations() {}

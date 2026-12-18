@@ -137,19 +137,19 @@ it('describes empty built-in virtual views using their desktop labels', async ()
 });
 
 it('shows synced Web metadata in Published and removes a withdrawn topic in the same view', async () => {
-  const published = writeFolioleWebBinding('Article body', {
+  const published = writeFolioleWebBinding('', {
     fields: [], lastPublishedAt: '2026-11-08T00:00:00.000Z', pageId: '1',
     site: 'https://example.com', url: 'https://example.com/topics/1/'
   });
   library.database.exec(`INSERT INTO nodes (id,parent_id,title,kind,content,created_at,updated_at)
     VALUES ('special-virtual-root',NULL,'Virtual','folder','','2026-01-01','2026-01-01')`);
-  const saveBody = library.database.prepare("UPDATE nodes SET content = ?, updated_at = ? WHERE id = 'article'");
-  saveBody.run(published, '2026-11-08');
+  const saveFrontmatter = library.database.prepare("UPDATE nodes SET frontmatter = ?, updated_at = ? WHERE id = 'article'");
+  saveFrontmatter.run(published, '2026-11-08');
   await start();
   fireEvent.click(await screen.findByTestId('companion-tab-shortcut'));
   fireEvent.click(await screen.findByRole('button', { name: 'Open folder Published' }));
   expect(await screen.findByRole('button', { name: 'Open topic Article' })).toBeVisible();
-  saveBody.run(removeFolioleWebBinding(published), '2026-11-09');
+  saveFrontmatter.run(removeFolioleWebBinding(published) || null, '2026-11-09');
   await publishCommittedFacts(['article']);
   expect(await screen.findByText('No published topics')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Open topic Article' })).toBeNull();

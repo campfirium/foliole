@@ -179,3 +179,41 @@ it.each(['inline', 'retry'] as const)('resumes an old %s cursor without reducing
   expect(batch(peer, 32)).toEqual({ completed: true, paused: false });
   expect(peer.db.prepare('SELECT hash FROM content_blobs WHERE hash = ?').get(laterGarbage)).toBeDefined();
 });
+
+const YAML = '---\nauthor: Ada\n---\n';
+const YAML_BODY = `${YAML}Canonical historical article.\n`;
+const split = (peer: ReturnType<typeof createPeer>) => peer.db.prepare(`SELECT n.content, n.frontmatter, v.body_text,
+  json_extract(v.snapshot_json, '$.frontmatter') AS version_frontmatter,
+  EXISTS (SELECT 1 FROM content_blob_data d WHERE d.hash = n.body_blob_hash) AS blob
+  FROM nodes n JOIN node_sync_versions v ON v.version_id = n.current_version_id WHERE n.id = 'topic'`).get();
+
+it('moves the leading YAML of a legacy body that only the consistency repair restores', () => {
+  const peer = createPeer('source');
+  const stale = edit(peer, '');
+  writeNodeBody({ driver: peer.driver, nodeId: 'topic', title: 'Topic', content: YAML_BODY, updatedAt: NOW });
+  upsertTextBodyBlob(peer.driver, YAML_BODY, NOW);
+  peer.db.prepare("UPDATE nodes SET sync_dirty = 0 WHERE id = 'topic'").run();
+  restoreVersion123(peer);
+  upgrade(peer);
+  const body = YAML_BODY.slice(YAML.length);
+  expect(split(peer)).toEqual({ content: body, frontmatter: YAML, body_text: body, version_frontmatter: YAML, blob: 1 });
+  // The stale version and the repaired one stay in history; the move is their successor.
+  expect(history(peer).map(row => [row.parent_version_id === null, row.body_text])).toEqual(
+    [[true, ''], [false, YAML_BODY], [false, body]]);
+  expect(history(peer)[0]!.version_id).toBe(stale);
+  expect(readDataMigrationState(peer.db, BODY_REPAIR_ID)?.status).toBe('completed');
+  const count = history(peer).length;
+  upgrade(peer);
+  expect(history(peer)).toHaveLength(count);
+});
+
+it('lets the repair complete over a body whose YAML the schema step already moved', () => {
+  const peer = createPeer('source');
+  edit(peer, YAML_BODY);
+  restoreVersion123(peer);
+  upgrade(peer);
+  const body = YAML_BODY.slice(YAML.length);
+  expect(split(peer)).toEqual({ content: body, frontmatter: YAML, body_text: body, version_frontmatter: YAML, blob: 1 });
+  expect(readDataMigrationState(peer.db, BODY_REPAIR_ID)?.status).toBe('completed');
+  expect(peer.db.prepare('SELECT * FROM legacy_body_migration_protections').all()).toEqual([]);
+});
