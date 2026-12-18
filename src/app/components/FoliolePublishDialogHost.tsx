@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import { normalizeFolioleWebFields } from '../../../lib/core/foliolePublish/folioleWebPublishFrontmatter';
+import { normalizeFolioleWebFields, readFolioleWebBinding, writeFolioleWebBinding } from '../../../lib/core/foliolePublish/folioleWebPublishFrontmatter';
 import type { NativeFoliolePublishField, NativeFoliolePublishResult } from '../../../lib/platform/nativeFoliolePublishContract';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import {
@@ -13,7 +13,7 @@ import {
 import { openExternalUrl } from '../../shared/platform/runtimeExternalNavigation';
 import { AppButton, AppDialog, AppDialogActions, AppDialogBody, AppDialogContent, AppDialogOverlay, AppDialogPortal, AppDialogTitle, requestAppConfirmation } from '../../shared/ui';
 import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
-import { useWorkspaceStore } from '../../store/workspaceStore';
+import { writeNodeFrontmatter } from '../../store/workspaceNodeFrontmatterWrite';
 
 import { buildFolioleFieldChoices, readFoliolePublishForm } from './foliolePublishDialogModel';
 import { FOLIOLE_PUBLISH_DIALOG_REQUEST_EVENT, readFoliolePublishDialogRequest, type FoliolePublishDialogRequest } from './foliolePublishDialogRequest';
@@ -31,8 +31,9 @@ async function executePublishAction(input: {
   const result = input.kind === 'preview' ? await previewFoliolePublishFromRuntime(args) : await publishTopicToFoliole(args);
   if (input.kind === 'preview') return null;
   if (!result.updated_content) throw new Error(input.t('desktop.foliolePublish.localSaveError'));
-  const saved = await useWorkspaceStore.getState().updateNodeContent(input.request.nodeId, result.updated_content);
-  return { result, saved };
+  const binding = readFolioleWebBinding(result.updated_content)!;
+  const outcome = await writeNodeFrontmatter(input.request.nodeId, (field) => writeFolioleWebBinding(field, binding));
+  return { result, saved: outcome !== 'failed' };
 }
 
 function showPublishResultNotice(input: {

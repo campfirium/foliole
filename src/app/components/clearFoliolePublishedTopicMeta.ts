@@ -14,12 +14,14 @@ export async function clearFoliolePublishedTopicMeta(
       if (useWorkspaceStore.getState().nodesById[nodeId]) throw new Error(failureMessage);
       continue;
     }
-    const content = removeFolioleWebBinding(document.content);
-    if (content === document.content) continue;
+    const field = document.frontmatter ?? '';
+    const frontmatter = removeFolioleWebBinding(field);
+    if (frontmatter === field) continue;
     let reportFailure!: (saved: boolean) => void;
     const failed = new Promise<boolean>(resolve => { reportFailure = resolve; });
     const historySave = createEditorTextReplaySave(() => reportFailure(false));
-    const accepted = await useWorkspaceStore.getState().updateNodeContent(nodeId, content, {
+    const accepted = await useWorkspaceStore.getState().updateNodeContent(nodeId, document.content, {
+      frontmatter,
       historySave,
       baseContent: document.content,
       baseVersionId: document.currentVersionId ?? null,

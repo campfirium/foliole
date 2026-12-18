@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { readDiscourseTopicBinding, writeDiscourseTopicBinding } from '../../../lib/core/discourse/discourseFrontmatter';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { publishTopicToDiscourse, saveDiscoursePublishDraftToRuntime } from '../../shared/platform/discoursePublishRepository';
 import { openExternalUrl } from '../../shared/platform/runtimeExternalNavigation';
@@ -14,7 +15,7 @@ import {
   AppDialogTitle
 } from '../../shared/ui';
 import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
-import { useWorkspaceStore } from '../../store/workspaceStore';
+import { writeNodeFrontmatter } from '../../store/workspaceNodeFrontmatterWrite';
 
 import {
   readPublishDetails,
@@ -137,8 +138,9 @@ export function DiscoursePublishDialogHost() {
         tags: toTags(form.tags),
         title: readPublishTitle(request.content, request.title)
       });
-      const saved = await useWorkspaceStore.getState().updateNodeContent(request.nodeId, result.updated_content);
-      if (!saved) throw new Error(t('desktop.discoursePublish.error.localSave'));
+      const binding = readDiscourseTopicBinding(result.updated_content)!;
+      const saved = await writeNodeFrontmatter(request.nodeId, (field) => writeDiscourseTopicBinding(field, binding));
+      if (saved === 'failed') throw new Error(t('desktop.discoursePublish.error.localSave'));
       await saveDiscoursePublishDraftToRuntime(request.nodeId, null).catch(() => null);
       setRequest(null);
       showAppRuntimeNotice(

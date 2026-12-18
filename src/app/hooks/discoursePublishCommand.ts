@@ -1,3 +1,4 @@
+import { joinNodeFrontmatterAndBody } from '../../../lib/core/markdown/leadingFrontmatter';
 import { isDiscoursePublishConfigured, loadDiscoursePublishSettingsFromRuntime } from '../../shared/platform/discoursePublishRepository';
 import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
 import { ensureWorkspaceNodeDocumentReady } from '../../store/workspaceNodePreparation';
@@ -23,7 +24,7 @@ export function createPublishToDiscourseCommand(args: {
     await args.runtime.flushPendingEditorDraftImmediately();
     const document = await ensureWorkspaceNodeDocumentReady(nodeId, { forceLoad: true });
     requestDiscoursePublishDialog({
-      content: document?.content ?? node.content ?? '',
+      content: joinNodeFrontmatterAndBody(document?.frontmatter ?? node.frontmatter, document?.content ?? node.content ?? ''),
       nodeId,
       title: node.title.trim() || 'Untitled'
     });

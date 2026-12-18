@@ -17,6 +17,10 @@ const navigationMocks = vi.hoisted(() => ({ openExternalUrl: vi.fn() }));
 vi.mock('../../shared/platform/wordpressPublishRepository', () => repositoryMocks);
 vi.mock('../../shared/platform/runtimeExternalNavigation', () => navigationMocks);
 vi.mock('../../shared/ui/AppRuntimeNotice', () => noticeMocks);
+vi.mock('../../store/workspaceNodeFrontmatterWrite', () => ({
+  writeNodeFrontmatter: async (nodeId: string, apply: (field: string) => string) =>
+    await workspaceStoreMocks.updateNodeContent(nodeId, apply('')) ? 'updated' : 'failed'
+}));
 vi.mock('../../store/workspaceStore', () => ({ useWorkspaceStore: { getState: () => workspaceStoreMocks } }));
 
 function requestDialog(content = '# Post title\n\nBody') {
@@ -68,7 +72,10 @@ beforeEach(() => {
   repositoryMocks.publishTopicToWordPress.mockResolvedValue({
     mode: 'created',
     post_id: '123',
-    updated_content: '# Post title\n\nBody with binding',
+    updated_content: writeWordPressPostBinding('# Post title\n\nBody', {
+      adapter: 'core_rest', lastPublishedAt: '2026-07-01T00:00:00.000Z', postId: '123',
+      site: 'https://blog.example.com', url: 'https://blog.example.com/post'
+    }),
     url: 'https://blog.example.com/post'
   });
   workspaceStoreMocks.updateNodeContent.mockResolvedValue(true);
@@ -157,7 +164,7 @@ it('publishes with the selected status and saves the returned binding locally', 
     tags: [{ id: 11, name: 'foliole' }],
     title: 'Post title'
   }));
-  expect(workspaceStoreMocks.updateNodeContent).toHaveBeenCalledWith('topic-1', '# Post title\n\nBody with binding');
+  expect(workspaceStoreMocks.updateNodeContent).toHaveBeenCalledWith('topic-1', expect.stringContaining('    wordpress:'));
   const action = noticeMocks.showAppRuntimeNotice.mock.calls[0]?.[2];
   expect(action?.label).toBe('View post');
   action?.onSelect();

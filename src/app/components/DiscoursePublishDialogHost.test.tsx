@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { writeDiscourseTopicBinding } from '../../../lib/core/discourse/discourseFrontmatter';
 import type { NativeDiscoursePublishCatalog } from '../../../lib/platform/nativeDiscoursePublishContract';
 
 import { DiscoursePublishDialogHost } from './DiscoursePublishDialogHost';
@@ -19,6 +20,10 @@ const externalNavigationMocks = vi.hoisted(() => ({ openExternalUrl: vi.fn() }))
 vi.mock('../../shared/platform/discoursePublishRepository', () => discourseRepositoryMocks);
 vi.mock('../../shared/platform/runtimeExternalNavigation', () => externalNavigationMocks);
 vi.mock('../../shared/ui/AppRuntimeNotice', () => runtimeNoticeMocks);
+vi.mock('../../store/workspaceNodeFrontmatterWrite', () => ({
+  writeNodeFrontmatter: async (nodeId: string, apply: (field: string) => string) =>
+    await workspaceStoreMocks.updateNodeContent(nodeId, apply('')) ? 'updated' : 'failed'
+}));
 vi.mock('../../store/workspaceStore', () => ({ useWorkspaceStore: { getState: () => workspaceStoreMocks } }));
 
 function deferred<T>() {
@@ -109,7 +114,10 @@ it('uses catalog defaults and publishes only through the visible publish action'
     mode: 'created',
     post_id: 1,
     topic_id: 2,
-    updated_content: '# Cached-first topic\n\nLong enough body for preview.',
+    updated_content: writeDiscourseTopicBinding('# Cached-first topic\n\nLong enough body for preview.', {
+      categoryId: null, lastPublishedAt: '2026-07-01T00:00:00.000Z', postId: 1,
+      site: 'https://forum.example.com', tags: [], topicId: 2, url: 'https://forum.example.com/t/2'
+    }),
     url: 'https://forum.example.com/t/2'
   });
 
@@ -130,7 +138,7 @@ it('uses catalog defaults and publishes only through the visible publish action'
       tags: ['cached-tag']
     }))
   );
-  expect(workspaceStoreMocks.updateNodeContent).toHaveBeenCalledWith('test-topic', '# Cached-first topic\n\nLong enough body for preview.');
+  expect(workspaceStoreMocks.updateNodeContent).toHaveBeenCalledWith('test-topic', expect.stringContaining('    discourse:'));
   expect(discourseRepositoryMocks.saveDiscoursePublishDraftToRuntime).toHaveBeenLastCalledWith('test-topic', null);
   const noticeAction = runtimeNoticeMocks.showAppRuntimeNotice.mock.calls.at(-1)?.[2];
   expect(noticeAction).toMatchObject({ label: 'Open topic' });

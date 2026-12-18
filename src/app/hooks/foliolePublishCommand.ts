@@ -1,3 +1,4 @@
+import { joinNodeFrontmatterAndBody } from '../../../lib/core/markdown/leadingFrontmatter';
 import {
   loadFoliolePublishSettingsFromRuntime
 } from '../../shared/platform/foliolePublishRepository';
@@ -19,7 +20,7 @@ export function createPublishToFolioleCommand(args: {
       await args.runtime.flushPendingEditorDraftImmediately();
       const document = await ensureWorkspaceNodeDocumentReady(nodeId, { forceLoad: true });
       requestFoliolePublishDialog({
-        content: document?.content ?? node.content ?? '',
+        content: joinNodeFrontmatterAndBody(document?.frontmatter ?? node.frontmatter, document?.content ?? node.content ?? ''),
         nodeId,
         settings,
         title: node.title.trim() || 'Untitled'

@@ -1,3 +1,4 @@
+import { joinNodeFrontmatterAndBody } from '../../../lib/core/markdown/leadingFrontmatter';
 import {
   isWordPressPublishConfigured,
   loadWordPressPublishSettingsFromRuntime
@@ -26,7 +27,7 @@ export function createPublishToWordPressCommand(args: {
     await args.runtime.flushPendingEditorDraftImmediately();
     const document = await ensureWorkspaceNodeDocumentReady(nodeId, { forceLoad: true });
     requestWordPressPublishDialog({
-      content: document?.content ?? node.content ?? '',
+      content: joinNodeFrontmatterAndBody(document?.frontmatter ?? node.frontmatter, document?.content ?? node.content ?? ''),
       nodeId,
       targetSiteUrl: settings.site_url,
       title: node.title.trim() || 'Untitled'

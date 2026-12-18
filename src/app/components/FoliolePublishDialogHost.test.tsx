@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { writeFolioleWebBinding } from '../../../lib/core/foliolePublish/folioleWebPublishFrontmatter';
+
 import { FoliolePublishDialogHost } from './FoliolePublishDialogHost';
 
 const repository = vi.hoisted(() => ({
@@ -16,6 +18,14 @@ const navigation = vi.hoisted(() => ({ openExternalUrl: vi.fn() }));
 vi.mock('../../shared/platform/foliolePublishRepository', () => ({
   ...repository,
   isFoliolePublishConfigured: (settings: { has_credentials?: boolean }) => Boolean(settings.has_credentials)
+}));
+const PUBLISHED = writeFolioleWebBinding('Body', {
+  fields: [], lastPublishedAt: '2026-07-01T00:00:00.000Z', pageId: '1',
+  site: 'https://site.example', url: 'https://site.example/topics/1/'
+});
+vi.mock('../../store/workspaceNodeFrontmatterWrite', () => ({
+  writeNodeFrontmatter: async (nodeId: string, apply: (field: string) => string) =>
+    await workspace.updateNodeContent(nodeId, apply('')) ? 'updated' : 'failed'
 }));
 vi.mock('../../store/workspaceStore', () => ({ useWorkspaceStore: { getState: () => workspace } }));
 vi.mock('../../shared/ui/AppRuntimeNotice', () => notices);
@@ -67,7 +77,7 @@ it('matches the site taxonomy fields and Topic YAML on first publish', async () 
 it('keeps empty fields in a confirmed publish binding request', async () => {
   repository.publishTopicToFoliole.mockResolvedValue({
     local_path: '/Library/Publish/Site/index.html', status: 'deployed_and_committed',
-    updated_content: '---\nfoliole: {}\n---\nBody', url: 'https://site.example/topics/1/'
+    updated_content: PUBLISHED, url: 'https://site.example/topics/1/'
   });
   render(<FoliolePublishDialogHost />);
   await openDialog(true, 'Body');
@@ -90,7 +100,7 @@ it('keeps empty fields in a confirmed publish binding request', async () => {
 it('offers to open the published Topic without opening it automatically', async () => {
   repository.publishTopicToFoliole.mockResolvedValue({
     local_path: '/Library/Publish/Site/index.html', status: 'deployed_and_committed',
-    updated_content: '---\nfoliole: {}\n---\nBody', url: 'https://site.example/topics/1/'
+    updated_content: PUBLISHED, url: 'https://site.example/topics/1/'
   });
   render(<FoliolePublishDialogHost />);
   await openDialog(true, 'Body');
@@ -110,7 +120,7 @@ it.each([
 ] as const)('keeps the open action when publishing reports %s', async (status, message) => {
   repository.publishTopicToFoliole.mockResolvedValue({
     local_path: '/Library/Publish/Site/index.html', status,
-    updated_content: '---\nfoliole: {}\n---\nBody', url: 'https://site.example/topics/1/'
+    updated_content: PUBLISHED, url: 'https://site.example/topics/1/'
   });
   render(<FoliolePublishDialogHost />);
   await openDialog(true, 'Body');
@@ -127,7 +137,7 @@ it.each([
 it('reports a local Topic binding failure without losing the published URL', async () => {
   repository.publishTopicToFoliole.mockResolvedValue({
     local_path: '/Library/Publish/Site/index.html', status: 'deployed_and_committed',
-    updated_content: '---\nfoliole: {}\n---\nBody', url: 'https://site.example/topics/1/'
+    updated_content: PUBLISHED, url: 'https://site.example/topics/1/'
   });
   workspace.updateNodeContent.mockResolvedValue(false);
   render(<FoliolePublishDialogHost />);

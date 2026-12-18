@@ -1,5 +1,6 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 
+import { readWordPressPostBinding, writeWordPressPostBinding } from '../../../lib/core/wordpress/wordpressFrontmatter';
 import type { NativeWordPressPostStatus } from '../../../lib/platform/nativeWordPressPublishContract';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { openExternalUrl } from '../../shared/platform/runtimeExternalNavigation';
@@ -17,7 +18,7 @@ import {
   settingsFieldClassName
 } from '../../shared/ui';
 import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
-import { useWorkspaceStore } from '../../store/workspaceStore';
+import { writeNodeFrontmatter } from '../../store/workspaceNodeFrontmatterWrite';
 
 import { toTags, type PublishFormState } from './discoursePublishDialogModel';
 import { DiscoursePublishFields, type CatalogState } from './DiscoursePublishFields';
@@ -58,8 +59,9 @@ function useWordPressPublishAction(args: {
         }),
         title: args.details.title
       });
-      const saved = await useWorkspaceStore.getState().updateNodeContent(args.request.nodeId, result.updated_content);
-      if (!saved) throw new Error(t('desktop.wordpressPublish.error.localSave'));
+      const binding = readWordPressPostBinding(result.updated_content)!;
+      const saved = await writeNodeFrontmatter(args.request.nodeId, (field) => writeWordPressPostBinding(field, binding));
+      if (saved === 'failed') throw new Error(t('desktop.wordpressPublish.error.localSave'));
       args.onComplete();
       showAppRuntimeNotice(t(result.mode === 'created'
         ? 'desktop.wordpressPublish.created'
