@@ -1,6 +1,7 @@
 import type { NativeSyncNodeRecord } from '../../platform/nativeSyncContract.js';
 import { projectNodeResourceLinks } from '../database/nodeResourceReferences.js';
 import { hashTextBody } from '../database/textBodyHash.js';
+import { NODE_FRONTMATTER_MAX_BYTES } from '../markdown/leadingFrontmatter.js';
 import { assertNodeTextFieldsWithinBudget } from '../nodes/nodeTextBudget.js';
 import { normalizeNodeTitle } from '../nodes/nodeTitleBudget.js';
 
@@ -20,6 +21,8 @@ export interface LocalContentEdit {
   /** Answer-only input uses content as a base witness, never as a replacement. */
   field?: 'reveal';
   reveal?: string | null;
+  /** Leading-YAML field written with this edit: omitted keeps the base value, null removes the field. */
+  frontmatter?: string | null;
   newImageReferences?: readonly ContentImageReference[];
   baseContent?: string;
   baseVersionId: string;
@@ -44,6 +47,13 @@ export interface LocalContentEditStorage {
   fastForward?: boolean;
   collectInline?: boolean;
   known?: { base: NativeSyncNodeRecord; current: NativeSyncNodeRecord | null };
+}
+
+function assertEditWithinBudget(input: LocalContentEditInput) {
+  assertNodeTextFieldsWithinBudget(input);
+  if (input.frontmatter && new TextEncoder().encode(input.frontmatter).length > NODE_FRONTMATTER_MAX_BYTES) {
+    throw new Error('content_edit_frontmatter_too_large');
+  }
 }
 
 /** Uses the same version graph and resolution as an offline edit arriving from a peer. */
@@ -72,7 +82,7 @@ export async function applyLocalContentEdit(port: DbPort, input: LocalContentEdi
     }
     input = resolveEditFields(input, base);
     if (input.title !== base.snapshot.title) input = { ...input, title: normalizeNodeTitle(input.title) };
-    assertNodeTextFieldsWithinBudget(input);
+    assertEditWithinBudget(input);
     const added = parseNewImageReferences(input.newImageReferences);
     const imageInputHash = contentEditImageInputHash(added);
     const bodyHash = input.content === base.body_text ? base.snapshot.body_blob_hash : hashTextBody(input.content);
@@ -84,7 +94,8 @@ export async function applyLocalContentEdit(port: DbPort, input: LocalContentEdi
         return { current, submittedVersionId: input.versionId };
       }
     }
-    if (!stored && sameBody && (input.reveal === undefined || input.reveal === base.snapshot.reveal) && added.length === 0) return { current, submittedVersionId: base.version_id! };
+    if (!stored && sameBody && (input.reveal === undefined || input.reveal === base.snapshot.reveal) && added.length === 0
+      && (input.frontmatter === undefined || (input.frontmatter || null) === (base.snapshot.frontmatter ?? null))) return { current, submittedVersionId: base.version_id! };
     const reveal = input.reveal === undefined ? base.snapshot.reveal : input.reveal;
     const imageSources = stored?.snapshot.image_sources ?? localContentEditImageSources(current, input.content + '\n' + (reveal ?? ''), added);
     const record = createEditRecord(base, input, sameBody, imageSources,
@@ -140,6 +151,8 @@ function createEditRecord(base: NativeSyncNodeRecord, input: LocalContentEditInp
       ? base.snapshot.text_selection ?? { version_id: base.version_id!, created_at: base.version_created_at! }
       : { version_id: input.versionId, created_at: input.updatedAt }
   };
+  if (input.frontmatter === null || input.frontmatter === '') delete snapshot.frontmatter;
+  else if (input.frontmatter !== undefined) snapshot.frontmatter = input.frontmatter;
   delete snapshot.body_deleted;
   delete snapshot.text_alternatives;
   const record: NativeSyncNodeRecord = {
@@ -167,6 +180,8 @@ function matchesEdit(stored: NativeSyncNodeRecord, base: NativeSyncNodeRecord,
     && (stored.body_text === input.content || stored.snapshot.body_blob_hash === (bodyHash ?? hashTextBody(input.content)))
     && stored.snapshot.reveal === (input.reveal === undefined ? base.snapshot.reveal : input.reveal)
     && stored.snapshot.title === input.title
+    && (stored.snapshot.frontmatter ?? null) === (input.frontmatter === undefined
+      ? base.snapshot.frontmatter ?? null : input.frontmatter || null)
     && stored.snapshot.hide_title_heading === input.hideTitleHeading
     && stored.updated_at === input.updatedAt;
 }

@@ -139,6 +139,8 @@ export interface WorkspaceNodeContentOptions {
   deriveTitle?: boolean;
   preserveTitle?: boolean;
   publishLocal?: boolean;
+  /** Leading-YAML field written with this content: omitted keeps it, null removes it. */
+  frontmatter?: string | null;
 }
 
 export interface WorkspaceNodeCreationOptions {

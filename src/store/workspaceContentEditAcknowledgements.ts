@@ -64,6 +64,7 @@ export function acknowledgeContentEdit(args: {
       ...current,
       bodyStatus: persisted.content.trim().length > 0 ? 'ready' : 'empty',
       content: persisted.content,
+      ...(persisted.frontmatter === undefined ? {} : { frontmatter: persisted.frontmatter }),
       currentVersionId: acknowledgement.currentVersionId,
       pendingImageReferences: (current.pendingImageReferences ?? []).filter(reference => !args.edit?.newImageReferences?.some(
         saved => saved.storage_key === reference.storage_key && saved.original_name === reference.original_name)),

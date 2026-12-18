@@ -225,3 +225,24 @@ it.each([42, 'content'])('rejects an unsupported field before writing: %s', asyn
   expect(openDatabaseConnection().sqlite.prepare('SELECT content, reveal FROM nodes WHERE id = ?').get(initial.nodeId))
     .toEqual({ content: 'Question', reveal: null });
 });
+
+it('stores the YAML field with its edit, keeps it on a body save and removes it when cleared', async () => {
+  const initial = nodeInput('Body', '2026-07-25T04:30:00.000Z');
+  const baseVersionId = upsertVersionedNodeSnapshot(initial)!;
+  await retainLocalEditBase(createBetterSqliteDbPort(openDatabaseConnection().sqlite), {
+    holdId: 'editor', nodeId: initial.nodeId, versionId: baseVersionId
+  });
+  const save = (versionId: string, base: string, content: string, extra: Record<string, unknown> = {}) =>
+    handleLocalContentEditCommand({ parent: { ...initial, content, updatedAt: '2026-07-25T04:31:00.000Z' },
+      affectedAnchors: [], edit: { baseVersionId: base, versionId, ...extra } }, null);
+  const stored = () => openDatabaseConnection().sqlite
+    .prepare('SELECT content, frontmatter FROM nodes WHERE id = ?').get(initial.nodeId);
+  const field = '---\ntitle: x\n---\n';
+
+  await save('with-field', baseVersionId, 'Body', { frontmatter: field });
+  expect(stored()).toEqual({ content: 'Body', frontmatter: field });
+  await save('body-only', 'with-field', 'Body edited');
+  expect(stored()).toEqual({ content: 'Body edited', frontmatter: field });
+  await save('cleared', 'body-only', 'Body edited', { frontmatter: null });
+  expect(stored()).toEqual({ content: 'Body edited', frontmatter: null });
+});

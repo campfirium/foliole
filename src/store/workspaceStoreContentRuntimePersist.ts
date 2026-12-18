@@ -87,6 +87,7 @@ async function runNodeContentRuntimePersist(args: {
   libraryScope?: string | undefined;
   isCurrent?: (() => boolean) | undefined;
   baseContent?: string | undefined;
+  frontmatter?: string | null | undefined;
   edit?: LocalContentEdit | undefined;
   inputBaseVersionId?: string | undefined;
   submittedVersionId?: string | undefined;
@@ -102,6 +103,7 @@ async function runNodeContentRuntimePersist(args: {
   if (editingReady) await editingReady;
   if (!args.edit) args.edit = captureContentEdit(args.nextNodeForSync, args.baseContent);
   args.inputBaseVersionId ??= args.edit?.baseVersionId;
+  if (args.frontmatter !== undefined && args.edit) args.edit.frontmatter = args.frontmatter;
   if (args.field === 'reveal' && args.edit) {
     args.edit.field = 'reveal';
     args.edit.reveal = args.nextNodeForSync.reveal;
@@ -162,7 +164,8 @@ export function scheduleNodeContentRuntimePersist(args: Parameters<typeof runNod
   });
   const commit = contentPersistQueue.schedule(args.nextNodeForSync.id,
     { ...args, set: scopedSet, libraryScope, isCurrent, edit, inputBaseVersionId: edit?.baseVersionId },
-    { fixed: Boolean(args.historySave) || args.field === 'reveal' });
+    // A YAML change is its own commit: a later draft must not replace it before it is stored.
+    { fixed: Boolean(args.historySave) || args.field === 'reveal' || args.frontmatter !== undefined });
   args.historySave?.submit(async () => {
     await waitForNodeCreateConfirmations([args.nextNodeForSync.id]);
     return commit.run();

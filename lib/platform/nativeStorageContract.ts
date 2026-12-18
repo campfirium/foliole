@@ -200,6 +200,8 @@ export interface NativeNodeSnapshotArgs {
   content: string;
   virtualFilter?: VirtualNodeFilter | null;
   reveal: string | null;
+  /** Stored leading-YAML field; present on results that report it, null when the node has none. */
+  frontmatter?: string | null;
   anchorLink: NativeWorkspaceAnchorLink | null;
   imageRegions?: NativeWorkspaceImageRegionGroup[] | null;
   imageSources?: Record<string, string> | null;

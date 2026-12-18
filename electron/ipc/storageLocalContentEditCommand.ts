@@ -31,6 +31,7 @@ export async function handleLocalContentEditCommand(args: Record<string, unknown
     ...(edit.field === 'reveal' ? { field: 'reveal' as const } : {}),
     ...(edit.baseContent !== undefined ? { baseContent: asString(edit.baseContent, 'baseContent') } : {}),
     ...(edit.reveal !== undefined ? { reveal: asNullableString(edit.reveal, 'reveal') } : {}),
+    ...(edit.frontmatter !== undefined ? { frontmatter: asNullableString(edit.frontmatter, 'frontmatter') } : {}),
     baseVersionId: asString(edit.baseVersionId, 'baseVersionId'),
     versionId,
     newImageReferences: parseNewImageReferences(edit.newImageReferences),
@@ -40,7 +41,7 @@ export async function handleLocalContentEditCommand(args: Record<string, unknown
     nodeId: parent.nodeId,
     title: parent.title,
     updatedAt: parent.updatedAt
-  }, applyContentRecord(parent, affectedAnchors, versionId));
+  }, applyContentRecord(parent, affectedAnchors, versionId, edit.frontmatter !== undefined));
   // applyLocalContentEdit already released the superseded bodies inside its transaction (WA-064).
   const anchorUpdates = await readContentEditAnchorUpdates(port, parent.nodeId);
   const updatedNodeIds = [parent.nodeId, ...anchorUpdates.map((child) => child.nodeId)];
@@ -57,6 +58,7 @@ export async function handleLocalContentEditCommand(args: Record<string, unknown
       nodes: [{
         ...parent,
         content,
+        frontmatter: result.current.snapshot.frontmatter ?? null,
         reveal: result.current.snapshot.reveal ?? null,
         hideTitleHeading: result.current.snapshot.hide_title_heading,
         title,
@@ -85,7 +87,8 @@ async function readContentEditAnchorUpdates(port: ReturnType<typeof createBetter
 function applyContentRecord(
   parent: ReturnType<typeof parseNodeSnapshotArgs>,
   affectedAnchors: ReturnType<typeof parseNodeAnchorLocatorUpdateArray>,
-  versionId: string
+  versionId: string,
+  writesFrontmatter: boolean
 ) {
   return (record: NativeSyncNodeRecord) => {
     const { driver } = openDatabaseConnection();
@@ -94,7 +97,9 @@ function applyContentRecord(
     upsertVersionedNodeContentWithAnchors({ ...parent,
       content: record.body_text ?? '', title: record.snapshot.title,
       hideTitleHeading: record.snapshot.hide_title_heading ?? false,
-      reveal: record.snapshot.reveal ?? null
+      reveal: record.snapshot.reveal ?? null,
+      // A body save leaves the field column as it is: no statement spent on an unchanged value.
+      ...(writesFrontmatter ? { frontmatter: record.snapshot.frontmatter ?? null } : {})
     }, affectedAnchors, { versionId });
   };
 }

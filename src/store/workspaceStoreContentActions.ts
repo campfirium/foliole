@@ -69,6 +69,7 @@ function prepareNodeContentLocalState(args: ContentUpdateOptions & {
   args.metrics.guardMs = args.diagnosticsEnabled ? readEditorInputDiagnosticTime() - guardStartedAt : 0;
   const timestamp = new Date().toISOString();
   const nextNode = prepareNextContentNode(node, args.content, timestamp, args);
+  if (args.frontmatter !== undefined) nextNode.frontmatter = args.frontmatter;
   if (!canSaveNodeText(nextNode)) return args.state;
   if (args.newImageReferences?.length) nextNode.pendingImageReferences = [...new Map(
     [...node.pendingImageReferences ?? [], ...args.newImageReferences].map(reference => [reference.storage_key, reference])).values()];
@@ -189,6 +190,7 @@ async function updateNodeContent(
   scheduleNodeContentRuntimePersist({
     historySave: options.historySave,
     baseContent: options.baseContent,
+    ...(options.frontmatter === undefined ? {} : { frontmatter: options.frontmatter }),
     contentLength: content.length,
     diagnosticsEnabled,
     localState,
