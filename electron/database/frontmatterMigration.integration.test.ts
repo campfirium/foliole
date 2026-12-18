@@ -150,3 +150,12 @@ it('unlocates a row anchor that reaches into the block', async () => {
   expect(JSON.parse(child.anchor_link as string)).toEqual({ id: 'a', kind: 'highlight' });
   expect(child.anchor_resolution_status).toBe('unmapped_missing');
 });
+
+it('leaves a node whose current version stored no snapshot as it is while moving the others', async () => {
+  const device = await loaded();
+  const before = row(device, 'child');
+  device.sqlite.prepare("UPDATE node_sync_versions SET snapshot_json = NULL WHERE object_id = 'child'").run();
+  migrate(device);
+  expect(row(device, 'parent').frontmatter).toBe(YAML);
+  expect(row(device, 'child').current_version_id).toBe(before.current_version_id);
+});

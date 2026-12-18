@@ -14,7 +14,7 @@ const SOURCE_SQL = `SELECT n.id, n.content, n.body_blob_hash, v.version_id, v.pa
   FROM nodes n JOIN node_sync_versions v ON v.version_id = n.current_version_id ORDER BY n.id`;
 type SourceRow = { id: string; content: string; body_blob_hash: string | null; version_id: string;
   parent_version_id: string | null; host_name: string; version_created_at: string; content_hash: string;
-  body_text: string | null; snapshot_json: string };
+  body_text: string | null; snapshot_json: string | null };
 type Statement = { sql: string; params: DbParams };
 /**
  * What this device holds on the node row itself. It can be newer than the current version: anchor repair moves
@@ -28,7 +28,9 @@ type LiveRow = { id: string; parent_id: string | null; anchor_link: string | nul
 function sourceRecords(rows: readonly SourceRow[]) {
   const records: NativeSyncNodeRecord[] = [];
   for (const row of rows) {
-    const snapshot = JSON.parse(row.snapshot_json) as NativeSyncNodeRecord['snapshot'];
+    const snapshot = JSON.parse(row.snapshot_json ?? 'null') as NativeSyncNodeRecord['snapshot'] | null;
+    // A version without a stored snapshot gives the plan nothing to move; the node stays as it is.
+    if (!snapshot) continue;
     // A body this device does not hold completely is unknown to the plan, which then keeps the whole unit as is.
     const complete = !snapshot.body_blob_hash || hashTextBody(row.content) === snapshot.body_blob_hash;
     records.push({ ancestor_version_ids: [], body_text: complete ? row.content : null, content_hash: row.content_hash,

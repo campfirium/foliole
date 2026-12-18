@@ -69,10 +69,11 @@ export function joinPeers(...members: Peer[]) {
 }
 
 export function edit(peer: Peer, content: string, title = 'Topic', anchorLink: NodeAnchorLinkPayload | null = null,
-  kind: 'topic' | 'folder' | 'item' = 'topic') {
+  kind: 'topic' | 'folder' | 'item' = 'topic', frontmatter?: string | null) {
   const at = new Date(Date.UTC(2026, 8, 30, 0, 0, ++sequence)).toISOString();
   return peer.driver.transaction((driver) => {
     upsertNodeSnapshot(driver, { anchorLink, content, createdAt: '2026-09-30T00:00:00.000Z',
+      ...(frontmatter === undefined ? {} : { frontmatter }),
       hostName: peer.name, isTitleManual: true, kind, nodeId: 'topic', parentNodeId: null,
       position: null, reveal: null, title, updatedAt: at });
     return flushNodeSyncVersionWithDriver(driver, 'topic', peer.name, at)!;
