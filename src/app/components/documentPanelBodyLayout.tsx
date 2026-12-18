@@ -2,7 +2,6 @@ import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 
 import type { EditorAdapter, EditorContentChangeMeta, EditorDiffDecorations, EditorSelection, EditorTextAnchorDecoration, EditorViewportMode } from '../../features/editor/adapters/EditorAdapter';
 import type { EditorAdapterConnection } from '../../features/editor/adapters/editorAdapterConnection';
-import { MarkdownEditor } from '../../features/editor/components/MarkdownEditor';
 import type { ClipboardAnchorRange } from '../../features/editor/model/anchorClipboardPayload';
 import type { EditorRestoreSelectionMode } from '../../features/editor/model/editorRestoreCommand';
 import type { EditorNodeLinkPreviewRequest } from '../../features/editor/model/nodeLinkPreview';
@@ -14,6 +13,7 @@ import type { NodeViewState } from '../../store/workspaceStore';
 
 import { DocumentOutlineLayer } from './DocumentOutlineLayer';
 import { DocumentPanelAnswerSection } from './DocumentPanelAnswerSection';
+import { NodeMarkdownEditor } from './NodeMarkdownEditor';
 import { measureWorkspaceDiagnostic } from './workspaceInputLagRenderDiagnostic';
 
 export interface BlockImageMetrics {
@@ -96,7 +96,7 @@ function renderDocumentBodyContent(props: DocumentPanelBodyLayoutProps) {
 
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col">
-      <MarkdownEditor
+      <NodeMarkdownEditor
         ariaLabel="Prompt editor"
         className="prompt-editor-host"
         key={promptEditorKey}

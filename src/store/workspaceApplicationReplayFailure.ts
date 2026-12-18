@@ -45,6 +45,12 @@ export async function replaySourceStillCanonical(operation: ApplicationOperation
       return get().libraryScope === scope && Boolean(entry.historyFacts?.length);
     }
     const entry = operation.entry;
+    if (entry.type === 'node.frontmatter') {
+      const document = await loadWorkspaceNodeDocumentFromRuntime(entry.nodeId);
+      const expected = request.direction === 'undo' ? entry.after : entry.before;
+      return get().libraryScope === scope && document?.content === expected.content
+        && (document.frontmatter ?? null) === expected.frontmatter;
+    }
     if (entry.type === 'structure.create' || entry.type === 'structure.delete' || entry.type === 'structure.move' || entry.type === 'structure.rename')
       return isWorkspaceStructureHistoryApplicable(native, entry, request.direction);
     if (entry.type === 'workspace.delete' || entry.type === 'workspace.restore') {

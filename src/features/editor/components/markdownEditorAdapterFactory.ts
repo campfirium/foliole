@@ -11,6 +11,7 @@ export function createMarkdownEditorAdapter(args: {
   debugId: string | undefined;
   displayMode: EditorDisplayMode | undefined;
   frontmatterMetaFields: string | undefined;
+  nodeFrontmatter: MarkdownEditorProps['nodeFrontmatter'];
   hideTitleHeading: boolean;
   host: HTMLDivElement;
   initialContent: string;
@@ -35,6 +36,7 @@ export function createMarkdownEditorAdapter(args: {
     ...(args.applicationCutEnabled !== undefined ? { applicationCutEnabled: args.applicationCutEnabled } : {}),
     ...(args.displayMode !== undefined ? { displayMode: args.displayMode } : {}),
     ...(args.frontmatterMetaFields !== undefined ? { frontmatterMetaFields: args.frontmatterMetaFields } : {}),
+    ...(args.nodeFrontmatter ? { nodeFrontmatter: args.nodeFrontmatter } : {}),
     hideTitleHeading: args.hideTitleHeading,
     initialContent: args.initialContent,
     nodeId: args.nodeId,

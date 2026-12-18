@@ -23,6 +23,7 @@ function syncEditorAdapterInputRefs(
   refs.applicationCutEnabledRef.current = args.applicationCutEnabled;
   refs.displayModeRef.current = args.displayMode;
   refs.frontmatterMetaFieldsRef.current = args.frontmatterMetaFields;
+  refs.nodeFrontmatterRef.current = args.nodeFrontmatter;
   refs.onChangeRef.current = args.onChange;
   refs.onDocumentInputRef.current = args.onDocumentInput;
   refs.onMissingAttachmentResourceRef.current = args.onMissingAttachmentResource;
@@ -52,6 +53,7 @@ function useEditorAdapterInputRefs(
     applicationCutEnabledRef: useRef(args.applicationCutEnabled),
     displayModeRef: useRef(args.displayMode),
     frontmatterMetaFieldsRef: useRef(args.frontmatterMetaFields),
+    nodeFrontmatterRef: useRef(args.nodeFrontmatter),
     hideTitleHeadingRef: useRef(args.hideTitleHeading),
     initialValueRef: useRef(args.initialValue),
     nodeIdRef: useRef(args.nodeId),
@@ -80,6 +82,7 @@ function useEditorAdapterInputs(args: {
   displayMode: EditorDisplayMode | undefined;
   frontmatterMetaFields: string | undefined;
   hideTitleHeading: boolean;
+  nodeFrontmatter: MarkdownEditorProps['nodeFrontmatter'];
   initialValue: string;
   nodeId: string | null;
   liveMarkdownEnabled: boolean | undefined;
@@ -123,6 +126,7 @@ function useEditorAdapterLifecycle(args: {
       debugId,
       displayMode: inputs.displayModeRef.current,
       frontmatterMetaFields: inputs.frontmatterMetaFieldsRef.current,
+      nodeFrontmatter: inputs.nodeFrontmatterRef.current,
       hideTitleHeading: inputs.hideTitleHeadingRef.current,
       host,
       initialContent: inputs.initialValueRef.current,
@@ -160,6 +164,28 @@ function useEditorAdapterLifecycle(args: {
   }, [adapterRef, debugId, hostRef]);
 }
 
+function useEditorAdapterLiveSettings(
+  adapterRef: MutableRefObject<CodeMirrorEditorAdapter | null>,
+  settings: {
+    localDocumentPath: string | null | undefined;
+    nodeFrontmatter: MarkdownEditorProps['nodeFrontmatter'];
+    readOnly: boolean | undefined;
+  }
+) {
+  const { localDocumentPath, nodeFrontmatter, readOnly } = settings;
+  useLayoutEffect(() => {
+    adapterRef.current?.setLocalDocumentPath?.(localDocumentPath ?? null);
+  }, [localDocumentPath]);
+
+  useLayoutEffect(() => {
+    adapterRef.current?.setNodeFrontmatter(nodeFrontmatter ?? null);
+  }, [nodeFrontmatter?.value, nodeFrontmatter?.onChange]);
+
+  useLayoutEffect(() => {
+    adapterRef.current?.setReadOnly?.(readOnly === true);
+  }, [readOnly]);
+}
+
 export function useEditorAdapter(
   hostRef: MutableRefObject<HTMLDivElement | null>,
   debugId: string | undefined,
@@ -183,7 +209,11 @@ export function useEditorAdapter(
   readOnlyInteractionMode: MarkdownEditorProps['readOnlyInteractionMode'],
   trailingDivider: boolean | undefined,
   nodeId: string | null,
-  fixed: { displayMode: EditorDisplayMode | undefined; frontmatterMetaFields: string | undefined }
+  fixed: {
+    displayMode: EditorDisplayMode | undefined;
+    frontmatterMetaFields: string | undefined;
+    nodeFrontmatter: MarkdownEditorProps['nodeFrontmatter'];
+  }
 ) {
   const adapterRef = useRef<CodeMirrorEditorAdapter | null>(null);
   const inputs = useEditorAdapterInputs({
@@ -214,13 +244,7 @@ export function useEditorAdapter(
 
   useTextAnchorPresentationSync(adapterRef, inputs.resolvedTextAnchorDecorations, initialValue);
 
-  useLayoutEffect(() => {
-    adapterRef.current?.setLocalDocumentPath?.(localDocumentPath ?? null);
-  }, [localDocumentPath]);
-
-  useLayoutEffect(() => {
-    adapterRef.current?.setReadOnly?.(readOnly === true);
-  }, [readOnly]);
+  useEditorAdapterLiveSettings(adapterRef, { localDocumentPath, nodeFrontmatter: fixed.nodeFrontmatter, readOnly });
 
   return adapterRef;
 }

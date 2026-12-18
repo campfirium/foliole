@@ -187,7 +187,7 @@ function createFrontmatterMetaLine(
   return metaLine;
 }
 
-function createFrontmatterHeader(
+export function createFrontmatterHeader(
   view: EditorView,
   entries: readonly FrontmatterEntry[],
   metaFields: string,
@@ -202,6 +202,18 @@ function createFrontmatterHeader(
     })
   );
   return header;
+}
+
+export function createFrontmatterTextarea(text: string, onCommit: (next: string) => void) {
+  const input = document.createElement('textarea');
+  input.className = 'cm-md-frontmatter-yaml-input';
+  input.defaultValue = text;
+  input.spellcheck = false;
+  input.rows = Math.max(3, text.split('\n').length);
+  input.addEventListener('blur', () => {
+    if (input.value !== text) onCommit(input.value);
+  });
+  return input;
 }
 
 export class FrontmatterYamlWidget extends WidgetType {
@@ -229,14 +241,8 @@ export class FrontmatterYamlWidget extends WidgetType {
     const element = document.createElement('div');
     element.className = 'cm-md-frontmatter-yaml';
 
-    const input = document.createElement('textarea');
-    input.className = 'cm-md-frontmatter-yaml-input';
-    input.defaultValue = this.text;
-    input.spellcheck = false;
-    input.rows = Math.max(3, this.text.split('\n').length);
-    input.addEventListener('blur', () => {
-      if (input.value === this.text) return;
-      view.dispatch({ changes: { from: this.from, insert: input.value, to: this.to } });
+    const input = createFrontmatterTextarea(this.text, (next) => {
+      view.dispatch({ changes: { from: this.from, insert: next, to: this.to } });
     });
 
     element.append(createFrontmatterHeader(view, this.entries, this.metaFields, this.discourseMeta), input);

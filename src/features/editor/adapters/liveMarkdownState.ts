@@ -1,4 +1,4 @@
-import { Facet, type EditorState, type Extension } from '@codemirror/state';
+import { Facet, StateEffect, StateField, type EditorState, type Extension } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 
 import type { ExternalLinkOpenRequest } from '../../../shared/platform/externalLinkOpenRequest';
@@ -77,6 +77,25 @@ export const editorDisplayModeOverrideFacet = Facet.define<EditorDisplayMode | n
 
 export const frontmatterMetaFieldsOverrideFacet = Facet.define<string | null, string | null>({
   combine: (values) => values[0] ?? null
+});
+
+/** The node's own leading-YAML field. Present means the properties area edits the field and body YAML stays raw. */
+export interface NodeFrontmatterSource {
+  value: string | null;
+  onChange?: (next: string | null) => void;
+}
+
+export const setNodeFrontmatterEffect = StateEffect.define<NodeFrontmatterSource | null>();
+
+export const nodeFrontmatterField = StateField.define<NodeFrontmatterSource | null>({
+  create: () => null,
+  update(value, transaction) {
+    let nextValue = value;
+    for (const effect of transaction.effects) {
+      if (effect.is(setNodeFrontmatterEffect)) nextValue = effect.value;
+    }
+    return nextValue;
+  }
 });
 
 export function resolveEditorDisplayMode(state: EditorState): EditorDisplayMode {

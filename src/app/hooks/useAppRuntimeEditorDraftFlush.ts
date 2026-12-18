@@ -3,6 +3,7 @@ import { useCallback, type MutableRefObject } from 'react';
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
 import { flushDirtyWorkspaceNodeSyncVersions } from '../../shared/platform/workspaceRuntimeRepository';
 import { waitForWorkspaceContentCommands } from '../../store/workspaceContentCommands';
+import { moveAllEditedLeadingYaml } from '../../store/workspaceLeadingYamlMove';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 import { drainPendingNodeContentRuntimePersists } from '../../store/workspaceStoreContentRuntimePersist';
 
@@ -50,8 +51,11 @@ export function useEditorDraftFlushRegistry(refs: EditorDraftFlushRefs) {
     const { libraryScope, activeNodeId } = useWorkspaceStore.getState();
     if (libraryScope && activeNodeId && !await waitForWorkspaceContentCommands(libraryScope, activeNodeId)) return false;
     if (await refs.editorDraftCloseFlushRef.current?.() === false) return false;
+    // Quitting unmounts nothing: commit the last input, then move leading YAML as leaving the document would.
+    flushPendingEditorDraft();
+    await moveAllEditedLeadingYaml();
     return flushPendingEditorDraftImmediately();
-  }, [flushPendingEditorDraftImmediately, refs.editorDraftCloseFlushRef]);
+  }, [flushPendingEditorDraft, flushPendingEditorDraftImmediately, refs.editorDraftCloseFlushRef]);
   const registerPendingEditorDraftFlush = useCallback(
     (
       flush: (() => boolean) | null,

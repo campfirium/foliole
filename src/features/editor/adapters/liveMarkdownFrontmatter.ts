@@ -15,8 +15,14 @@ import {
   FrontmatterYamlWidget,
   setFrontmatterModeEffect
 } from './liveMarkdownFrontmatterWidget';
+import { buildNodeFrontmatterDecorationState } from './liveMarkdownNodeFrontmatter';
 import { addLine, addReplace } from './liveMarkdownPrimitives';
-import { activeNodeIdFacet, frontmatterMetaFieldsOverrideFacet, resolveEditorDisplayMode } from './liveMarkdownState';
+import {
+  activeNodeIdFacet,
+  frontmatterMetaFieldsOverrideFacet,
+  nodeFrontmatterField,
+  resolveEditorDisplayMode
+} from './liveMarkdownState';
 
 export { extractFrontmatterEntries, resolveFrontmatterBounds } from '../model/markdownFrontmatterProjection';
 
@@ -97,6 +103,8 @@ function buildFrontmatterDecorationState(
   override: FrontmatterModeOverride | null = null
 ): FrontmatterDecorationState {
   const state = viewOrState instanceof EditorView ? viewOrState.state : viewOrState;
+  const source = state.field(nodeFrontmatterField, false) ?? null;
+  if (source) return buildNodeFrontmatterDecorationState(state, source, resolveEffectiveMode(override));
   const { doc } = state;
   const ranges: Range<Decoration>[] = [];
   const projection = projectMarkdownFrontmatter(doc.toString());
@@ -179,8 +187,12 @@ const frontmatterDecorationsField = StateField.define<FrontmatterDecorationState
   update(value, transaction) {
     const override = transaction.state.field(frontmatterModeOverrideField, false) ?? null;
     const nodeChanged = transaction.startState.facet(activeNodeIdFacet) !== transaction.state.facet(activeNodeIdFacet);
+    const sourceChanged =
+      transaction.startState.field(nodeFrontmatterField, false) !== transaction.state.field(nodeFrontmatterField, false) ||
+      transaction.startState.readOnly !== transaction.state.readOnly;
     if (
       nodeChanged ||
+      sourceChanged ||
       transaction.effects.some((effect) => effect.is(setFrontmatterModeEffect)) ||
       (transaction.docChanged && shouldRebuildFrontmatter(transaction, value.inspectedUntilLine))
     ) {

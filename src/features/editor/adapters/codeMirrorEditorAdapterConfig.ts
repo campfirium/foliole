@@ -23,7 +23,7 @@ import { preserveDevanagariConjunctPointerSelection } from './devanagariPointerS
 import { editorDiffDecorationsStateField } from './lineDiffDecorations';
 import { createLiveMarkdownExtensions } from './liveMarkdown';
 import { createApplicationCutExtensions } from './liveMarkdownInteractions';
-import { createLiveMarkdownStateExtensions, editorDisplayModeOverrideFacet, frontmatterMetaFieldsOverrideFacet, trailingDividerFacet } from './liveMarkdownState';
+import { createLiveMarkdownStateExtensions, editorDisplayModeOverrideFacet, frontmatterMetaFieldsOverrideFacet, nodeFrontmatterField, trailingDividerFacet } from './liveMarkdownState';
 import { trailingDividerExtension } from './liveMarkdownTrailingDivider';
 import { markdownInputAssist } from './markdownInputAssist';
 
@@ -136,7 +136,8 @@ function createEditorOptionFacets(options: CodeMirrorEditorAdapterOptions): Exte
   return [
     editorDisplayModeOverrideFacet.of(options.displayMode ?? null),
     frontmatterMetaFieldsOverrideFacet.of(options.frontmatterMetaFields ?? null),
-    trailingDividerFacet.of(options.trailingDivider === true)
+    trailingDividerFacet.of(options.trailingDivider === true),
+    nodeFrontmatterField.init(() => options.nodeFrontmatter ?? null)
   ];
 }
 

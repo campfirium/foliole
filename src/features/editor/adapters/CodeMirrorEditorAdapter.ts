@@ -35,6 +35,7 @@ import {
 } from './EditorAdapter';
 import { EditorBodyOverflowSignal } from './editorBodyOverflowSignal';
 import { EditorExternalChangeBuffer } from './editorExternalChangeBuffer';
+import { setNodeFrontmatterEffect } from './liveMarkdownState';
 import { clearRetainedRemoteImageSources } from './retainedRemoteImageDisplay';
 
 export class CodeMirrorEditorAdapter extends CodeMirrorEditorNavigation implements EditorAdapter {
@@ -141,6 +142,9 @@ export class CodeMirrorEditorAdapter extends CodeMirrorEditorNavigation implemen
   setHideTitleHeading(hideTitleHeading: boolean) {
     this.hideTitleHeading = hideTitleHeading;
     this.reconfigureLiveMarkdown();
+  }
+  setNodeFrontmatter(source: import('./liveMarkdownState').NodeFrontmatterSource | null) {
+    this.view.dispatch({ effects: setNodeFrontmatterEffect.of(source) });
   }
   setReadOnly(readOnly: boolean) {
     const retainReplayFocus = readOnly && this.view.hasFocus && this.textHistory.ownsReplayFocus(this.view);

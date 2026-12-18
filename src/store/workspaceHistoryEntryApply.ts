@@ -4,6 +4,7 @@ import type { WorkspaceActionHistoryEntry } from './workspaceActionHistoryEntry'
 import { applyWorkspaceDeleteHistory } from './workspaceDeleteHistoryApply';
 import type { WorkspaceHistoryApplyResult, WorkspaceHistoryExecution } from './workspaceHistoryApplyResult';
 import { createWorkspaceHistoryMutationTimestamp } from './workspaceHistoryTimestamp';
+import { applyWorkspaceNodeFrontmatterHistory } from './workspaceNodeFrontmatterHistory';
 import { applyWorkspaceReadingHistory } from './workspaceReadingHistoryApply';
 import { applyWorkspaceRestoreHistory } from './workspaceRestoreHistory';
 import { applyWorkspaceReviewGradeHistory } from './workspaceReviewGradeHistoryApply';
@@ -22,6 +23,7 @@ export function applyWorkspaceHistoryEntry(args: {
   const mutationTimestamp = createWorkspaceHistoryMutationTimestamp(
     'mutationTimestamp' in args.entry ? args.entry.mutationTimestamp : null
   );
+  if (args.entry.type === 'node.frontmatter') return applyWorkspaceNodeFrontmatterHistory({ ...args, entry: args.entry });
   if (args.entry.type === 'topic.dismiss') {
     return applyWorkspaceReadingHistory({ ...args, entry: args.entry, mutationTimestamp });
   }

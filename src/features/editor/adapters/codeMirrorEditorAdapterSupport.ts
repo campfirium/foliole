@@ -27,6 +27,7 @@ export interface CodeMirrorEditorAdapterOptions {
   applicationCutEnabled?: boolean;
   displayMode?: EditorDisplayMode;
   frontmatterMetaFields?: string;
+  nodeFrontmatter?: import('./liveMarkdownState').NodeFrontmatterSource | null;
   textAnchorDecorations?: readonly EditorTextAnchorDecoration[];
   hideTitleHeading?: boolean;
   initialContent: string;

@@ -11,6 +11,7 @@ import type {
   EditorViewportMode
 } from '../adapters/EditorAdapter';
 import type { EditorSelection } from '../adapters/EditorAdapter';
+import type { NodeFrontmatterSource } from '../adapters/liveMarkdownState';
 import type { ClipboardAnchorRange } from '../model/anchorClipboardPayload';
 import type { EditorDisplayMode } from '../model/editorDisplayMode';
 import type { EditorRestoreSelectionMode } from '../model/editorRestoreCommand';
@@ -38,6 +39,8 @@ export interface MarkdownEditorProps {
   displayMode?: EditorDisplayMode;
   /** Meta line fields, fixed per mount like `displayMode`. Defaults to the document setting. */
   frontmatterMetaFields?: string;
+  /** The node's stored YAML field. Omit for documents whose YAML is part of `value` (external files, feed text). */
+  nodeFrontmatter?: NodeFrontmatterSource;
   fitBlockImagesToViewport?: boolean;
   fullscreenImagePreview?: boolean;
   textAnchorDecorations?: readonly EditorTextAnchorDecoration[];
