@@ -958,22 +958,6 @@ b {
   position: relative;
 }
 
-.markdown-editor-host .cm-editor .cm-line.cm-paragraph-marker-line-image::before {
-  display: none;
-}
-
-.markdown-editor-host .cm-editor .cm-line.cm-paragraph-marker-line-image .cm-md-image-widget-block::before {
-  background-color: var(--role-accent);
-  bottom: 0;
-  content: '';
-  left: -1.2em;
-  pointer-events: none;
-  position: absolute;
-  top: 0;
-  width: 3px;
-  z-index: var(--z-local-accent);
-}
-
 .markdown-editor-host .cm-md-image-surface[data-md-image-highlighted='true'] {
   background:
     linear-gradient(

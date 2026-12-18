@@ -1,13 +1,7 @@
 import { RangeSetBuilder } from '@codemirror/state';
 import { Decoration, type DecorationSet, type EditorView } from '@codemirror/view';
 
-import { collectImageMatches } from '../model/markdownImageMatches';
-
 import type { EditorSelection } from './EditorAdapter';
-
-function isStandaloneMarkdownImageLine(text: string) {
-  return collectImageMatches(0, text).some((match) => match.display === 'block' && match.from === 0 && match.to === text.length);
-}
 
 function clampSelection(selection: EditorSelection, maxLength: number) {
   const from = Math.max(0, Math.min(selection.from, selection.to, maxLength));
@@ -34,10 +28,7 @@ export function buildParagraphMarkerDecorations(
 
   while (lineNumber <= lastLineNumber) {
     const line = view.state.doc.line(lineNumber);
-    const className = isStandaloneMarkdownImageLine(line.text)
-      ? 'cm-paragraph-marker-line cm-paragraph-marker-line-image'
-      : 'cm-paragraph-marker-line';
-    builder.add(line.from, line.from, Decoration.line({ attributes: { class: className } }));
+    builder.add(line.from, line.from, Decoration.line({ attributes: { class: 'cm-paragraph-marker-line' } }));
     lineNumber += 1;
   }
 
