@@ -41,7 +41,7 @@ const {
   mockStateEffectDefine: vi.fn(() => ({
     of: vi.fn((value) => value)
   })),
-  mockStateFieldDefine: vi.fn((value) => value),
+  mockStateFieldDefine: vi.fn((value) => ({ ...value, init: vi.fn(() => []) })),
   mockRangeSetBuilder: vi.fn().mockImplementation(() => ({
     add: vi.fn(),
     finish: vi.fn(() => 'paragraph-marker-decorations')
@@ -79,7 +79,8 @@ vi.mock('@codemirror/state', () => ({
     define: mockFacetDefine
   },
   Prec: {
-    highest: vi.fn((value) => value)
+    highest: vi.fn((value) => value),
+    lowest: vi.fn((value) => value)
   },
   StateEffect: {
     define: mockStateEffectDefine

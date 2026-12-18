@@ -42,6 +42,7 @@ vi.mock('./liveMarkdown', () => ({
 }));
 
 vi.mock('./liveMarkdownState', () => ({
+  nodeFrontmatterField: { init: vi.fn(() => []) },
   createLiveMarkdownStateExtensions: vi.fn(() => []),
   editorDisplayModeOverrideFacet: { of: vi.fn((value) => value) },
   frontmatterMetaFieldsOverrideFacet: { of: vi.fn((value) => value) },

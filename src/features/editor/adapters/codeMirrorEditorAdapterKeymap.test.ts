@@ -33,7 +33,7 @@ vi.mock('@codemirror/state', () => ({
     allowMultipleSelections: { of: vi.fn(() => 'allow-multiple-selections') },
     transactionFilter: { of: vi.fn((value) => value) }
   },
-  Prec: { highest: vi.fn((value) => value) },
+  Prec: { highest: vi.fn((value) => value), lowest: vi.fn((value) => value) },
   StateEffect: {
     define: vi.fn(() => ({ of: vi.fn((value) => value) }))
   },
@@ -75,6 +75,7 @@ vi.mock('./liveMarkdown', () => ({
 }));
 
 vi.mock('./liveMarkdownState', () => ({
+  nodeFrontmatterField: { init: vi.fn(() => []) },
   createLiveMarkdownStateExtensions: vi.fn(() => 'live-markdown-state-extensions'),
   editorDisplayModeOverrideFacet: { of: vi.fn((value) => value) },
   frontmatterMetaFieldsOverrideFacet: { of: vi.fn((value) => value) },

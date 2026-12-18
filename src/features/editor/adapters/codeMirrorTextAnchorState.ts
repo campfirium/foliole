@@ -1,5 +1,6 @@
 import {
   type ChangeDesc,
+  Prec,
   StateEffect,
   StateField,
   type Extension
@@ -129,7 +130,9 @@ function createTextAnchorDecorationField(
 export function createTextAnchorDecorationsExtension(
   initialDecorations: readonly EditorTextAnchorDecoration[]
 ): Extension {
-  return createTextAnchorDecorationField(initialDecorations);
+  // Lowest precedence nests anchor marks outside inline Markdown marks, so bold or link text
+  // does not split one highlight into several separately rounded boxes.
+  return Prec.lowest(createTextAnchorDecorationField(initialDecorations));
 }
 
 export function updateTextAnchorDecorations(args: {

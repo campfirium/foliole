@@ -1,5 +1,5 @@
 import { EditorState } from '@codemirror/state';
-import { EditorView } from '@codemirror/view';
+import { Decoration, EditorView } from '@codemirror/view';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -141,9 +141,34 @@ function registerOverlapTests() {
   });
 }
 
+function registerInlineStyleNestingTest() {
+  it('keeps one highlight surface across an inline style boundary', () => {
+    // Same order as the editor: anchors are registered before the live Markdown marks.
+    const strong = Decoration.set([Decoration.mark({ class: 'cm-md-strong' }).range(0, 5)]);
+    const view = new EditorView({
+      parent: document.createElement('div'),
+      state: EditorState.create({
+        doc: 'Alpha: Beta',
+        extensions: [
+          createTextAnchorDecorationsExtension([{ from: 0, kind: 'highlight', to: 11 }]),
+          EditorView.decorations.of(strong)
+        ]
+      })
+    });
+
+    try {
+      const highlights = view.contentDOM.querySelectorAll('.cm-md-highlight');
+      expect([...highlights].map((element) => element.textContent)).toEqual(['Alpha: Beta']);
+    } finally {
+      view.destroy();
+    }
+  });
+}
+
 describe('codeMirrorTextAnchorState', () => {
   registerChangeMappingTest();
   registerOutOfRangeNormalizationTest();
   registerBoundaryInsertionTests();
   registerOverlapTests();
+  registerInlineStyleNestingTest();
 });
