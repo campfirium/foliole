@@ -12,14 +12,15 @@ const getItemKey = (node: Node) => node.id;
 const estimateSize = () => FOLDER_LIST_ROW_HEIGHT_PX;
 
 export function FolderListBody({
-  cards = false,
+  cardsPerRow,
   filteredNodes,
   emptyState,
   onRenderItem,
   searchQuery = '',
   scrollElementRef
 }: {
-  cards?: boolean | undefined;
+  /** Set when the list shows as cards. */
+  cardsPerRow?: number | undefined;
   emptyState?: {
     description: string;
     title: string;
@@ -42,9 +43,12 @@ export function FolderListBody({
     return <div aria-hidden="true" className="min-h-[240px] flex-1" />;
   }
 
-  if (cards) {
+  if (cardsPerRow !== undefined) {
     return (
-      <FolderListCards nodes={filteredNodes} onRenderItem={onRenderItem} scrollElementRef={scrollElementRef} searchQuery={searchQuery} />
+      <FolderListCards
+        {...{ cardsPerRow, onRenderItem, scrollElementRef, searchQuery }}
+        nodes={filteredNodes}
+      />
     );
   }
 

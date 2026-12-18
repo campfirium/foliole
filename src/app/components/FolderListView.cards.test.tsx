@@ -1,7 +1,12 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { parseFolderListViewPayload, withFolderListView } from '../../../lib/platform/folderListViewContract';
+import {
+  parseFolderListViewPayload,
+  withFolderListView,
+  withFolderListViewLook,
+  type FolderListViewLook
+} from '../../../lib/platform/folderListViewContract';
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
@@ -20,6 +25,10 @@ const invoke = vi.fn(async (command: string, args: Record<string, unknown> = {})
   if (command === NATIVE_COMMANDS.loadFolderListViews) return saved;
   if (command === NATIVE_COMMANDS.saveFolderListView) {
     saved = withFolderListView(parseFolderListViewPayload(saved), String(args.listId), String(args.viewId));
+    return saved;
+  }
+  if (command === NATIVE_COMMANDS.saveFolderListViewLook) {
+    saved = withFolderListViewLook(parseFolderListViewPayload(saved), String(args.viewId), args.look as FolderListViewLook);
     return saved;
   }
   if (command === NATIVE_COMMANDS.loadFolderListImages) {
@@ -75,7 +84,7 @@ it('switches one folder to Cards, keeps the choice for it and leaves other folde
   expect(screen.queryByTestId('folder-list-card-row')).toBeNull();
   chooseView('List', 'Cards');
   expect(screen.getAllByTestId('folder-list-card-row').length).toBeGreaterThan(0);
-  await waitFor(() => expect(saved).toEqual({ version: 1, viewByListId: { books: 'cards' } }));
+  await waitFor(() => expect(saved).toEqual({ version: 1, viewByListId: { books: 'cards' }, views: {} }));
   view.unmount();
 
   resetFolderListViewsForTests();
@@ -84,7 +93,7 @@ it('switches one folder to Cards, keeps the choice for it and leaves other folde
   expect(screen.getAllByTestId('folder-list-card-row').length).toBeGreaterThan(0);
   chooseView('Cards', 'List');
   expect(screen.queryByTestId('folder-list-card-row')).toBeNull();
-  await waitFor(() => expect(saved).toEqual({ version: 1, viewByListId: {} }));
+  await waitFor(() => expect(saved).toEqual({ version: 1, viewByListId: {}, views: {} }));
   reopened.unmount();
 
   renderFolder('notes');
@@ -125,4 +134,44 @@ it('offers no view choice on lists that do not opt in', () => {
     <FolderListView folderNodeId="books" nodeOrder={Object.keys(nodesById)} nodesById={nodesById} onSelectNode={onSelectNode} />
   );
   expect(screen.queryByRole('button', { name: /^View:/ })).toBeNull();
+});
+
+const cardsInFirstRow = () => within(screen.getAllByTestId('folder-list-card-row')[0]!).getAllByRole('button').length;
+
+function choosePerRow(next: number) {
+  fireEvent.keyDown(screen.getByRole('button', { name: /^Per row/ }), { key: 'ArrowDown' });
+  fireEvent.click(screen.getByRole('menuitem', { name: `${next} across` }));
+}
+
+it('previews cards per row while editing, drops it on cancel and saves it for every folder using the view', async () => {
+  saved = { version: 1, viewByListId: { books: 'cards', notes: 'cards', gone: 'cards' } };
+  await act(() => hydrateFolderListViews({ demo: false, libraryScope }));
+  const view = renderFolder('books');
+  chooseView('Cards', 'Edit view');
+  choosePerRow(3);
+  expect(cardsInFirstRow()).toBe(3);
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(cardsInFirstRow()).toBe(4);
+  expect(screen.queryByRole('group', { name: 'Edit view' })).toBeNull();
+
+  chooseView('Cards', 'Edit view');
+  choosePerRow(2);
+  fireEvent.click(screen.getByRole('button', { name: 'Save to 2 folders' }));
+  expect(cardsInFirstRow()).toBe(2);
+  await waitFor(() => expect(saved).toMatchObject({ views: { cards: { cardsPerRow: 2 } } }));
+  view.unmount();
+  renderFolder('books');
+  expect(cardsInFirstRow()).toBe(2);
+});
+
+it('leaves editing without saving when another view is chosen', async () => {
+  saved = { version: 1, viewByListId: { books: 'cards' } };
+  await act(() => hydrateFolderListViews({ demo: false, libraryScope }));
+  renderFolder('books');
+  chooseView('Cards', 'Edit view');
+  choosePerRow(5);
+  chooseView('Cards', 'List');
+  chooseView('List', 'Cards');
+  expect(screen.queryByRole('group', { name: 'Edit view' })).toBeNull();
+  expect(cardsInFirstRow()).toBe(4);
 });

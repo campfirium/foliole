@@ -5,6 +5,8 @@ import {
   EMPTY_FOLDER_LIST_VIEWS,
   parseFolderListViewPayload,
   withFolderListView,
+  withFolderListViewLook,
+  type FolderListViewLook,
   type FolderListViewPayload
 } from '../../../../lib/platform/folderListViewContract';
 import { NATIVE_COMMANDS } from '../../../../lib/platform/nativeCommands';
@@ -56,14 +58,15 @@ export async function hydrateFolderListViews(options: LibraryContext) {
   if (readRevision === revision) publish(parseFolderListViewPayload(result));
 }
 
-/** Applies the choice at once and saves it behind any earlier save, so quick changes keep their order. */
-export function chooseFolderListView(listId: string, viewId: string) {
+type Invoke = NonNullable<ReturnType<typeof getRuntimeInvoke>>;
+
+/** Applies a change at once and saves it behind any earlier save, so quick changes keep their order. */
+function applyChange(next: FolderListViewPayload, save: (invoke: Invoke, libraryScope: string) => Promise<unknown>) {
   const target = context;
   const { demo, libraryScope } = target;
   const invoke = getRuntimeInvoke();
   if (invoke && !demo && !libraryScope) return;
 
-  const next = withFolderListView(snapshot, listId, viewId);
   const writeRevision = ++revision;
   publish(next);
   if (demo) {
@@ -77,9 +80,21 @@ export function chooseFolderListView(listId: string, viewId: string) {
   if (!invoke || !libraryScope) return;
   pendingSave = pendingSave.then(async () => {
     if (context !== target) return;
-    const result = await invoke(NATIVE_COMMANDS.saveFolderListView, { libraryScope, listId, viewId });
+    const result = await save(invoke, libraryScope);
     if (writeRevision === revision) publish(parseFolderListViewPayload(result));
   }).catch((error: unknown) => console.warn('[folder-list-views] save failed', error));
+}
+
+export function chooseFolderListView(listId: string, viewId: string) {
+  applyChange(withFolderListView(snapshot, listId, viewId), (invoke, libraryScope) => (
+    invoke(NATIVE_COMMANDS.saveFolderListView, { libraryScope, listId, viewId })
+  ));
+}
+
+export function saveFolderListViewLook(viewId: string, look: FolderListViewLook) {
+  applyChange(withFolderListViewLook(snapshot, viewId, look), (invoke, libraryScope) => (
+    invoke(NATIVE_COMMANDS.saveFolderListViewLook, { libraryScope, look, viewId })
+  ));
 }
 
 function subscribe(listener: () => void) {
@@ -89,8 +104,12 @@ function subscribe(listener: () => void) {
 
 const getSnapshot = () => snapshot;
 
+export function useFolderListViews() {
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+}
+
 export function useFolderListViewId(listId: string | null | undefined) {
-  const { viewByListId } = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const { viewByListId } = useFolderListViews();
   return (listId && viewByListId[listId]) || DEFAULT_FOLDER_LIST_VIEW_ID;
 }
 

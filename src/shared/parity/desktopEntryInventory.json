@@ -208,6 +208,8 @@
   {"id": "menu:src/app/components/EditorContextCommandItems.tsx#AppSelectionDropdownMenuItem", "mobile": "entry", "mobileEntry": "选中文字 → 浮动工具栏"},
   {"id": "menu:src/app/components/FolderListSortControls.tsx#AppDropdownMenuCheckItem", "mobile": "entry", "mobileEntry": "列表 ⋯ → 排序", "capmapRef": "sorting"},
   {"id": "menu:src/app/components/FolderListViewControls.tsx#AppDropdownMenuCheckItem", "mobile": "desktopOnly", "reason": "多列卡片在手机窄屏上不好用；不依赖桌面底层服务；无用户提出手机需求", "capmapRef": "sorting"},
+  {"id": "menu:src/app/components/FolderListViewEditing.tsx#AppDropdownMenuCheckItem", "mobile": "desktopOnly", "reason": "多列卡片在手机窄屏上不好用；不依赖桌面底层服务；无用户提出手机需求", "capmapRef": "sorting"},
+  {"id": "menu:desktop.folderList.view.edit", "mobile": "desktopOnly", "reason": "只用来调整多列卡片，手机没有卡片视图；不依赖桌面底层服务；无用户提出手机需求", "capmapRef": "sorting"},
   {"id": "menu:src/app/components/ImportCatalogSortControls.tsx#AppDropdownMenuCheckItem", "mobile": "desktopOnly", "reason": "拍板不做导入来源重导与更新", "capmapRef": "import-management"},
   {"id": "menu:src/app/components/ReadwiseReaderImportBehavior.tsx#AppDropdownMenuCheckItem", "mobile": "desktopOnly", "reason": "Readwise Reader 导入拍板等需求再做", "capmapRef": "readwise-reader"},
   {"id": "menu:src/app/components/ReviewTopicDelayPanel.tsx#AppDropdownMenuCheckItem", "mobile": "entry", "mobileEntry": "浏览长按或阅读页（Flow 外）⋯ → 推迟主题", "capmapRef": "entry-postpone-by-duration"},

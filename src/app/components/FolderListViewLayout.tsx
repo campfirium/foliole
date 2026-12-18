@@ -140,14 +140,13 @@ function renderFolderListHeader(props: Parameters<typeof FolderListViewLayout>[0
       sortKey={props.sortKey}
       sortOptions={props.sortOptions}
       t={props.t}
-      viewControls={props.viewControls}
+      viewControls={props.view.controls}
     />
   );
 }
 
 export function FolderListViewLayout(props: {
-  cards?: boolean;
-  viewControls?: ReactNode;
+  view: { cardsPerRow: number | undefined; controls: ReactNode; editBar: ReactNode };
   currentViewActions?: ReactNode;
   emptyState?: {
     description: string;
@@ -180,8 +179,9 @@ export function FolderListViewLayout(props: {
       <section aria-label={props.t('desktop.folderList.body')} className="relative mx-auto flex w-full max-w-[var(--document-max-width)] flex-col">
         {props.navigationOverlay}
         {renderFolderListHeader(props)}
+        {props.view.editBar}
         <FolderListBody
-          cards={props.cards}
+          cardsPerRow={props.view.cardsPerRow}
           emptyState={props.emptyState}
           filteredNodes={props.filteredNodes}
           onRenderItem={props.onRenderItem}

@@ -17,7 +17,7 @@ import { reconnectFixturePeer } from './desktopFramedSyncPublicationRecovery.tes
 import { createDesktopFramedSyncTwoProcessFixture } from './desktopFramedSyncTwoProcess.testSupport.js';
 
 const desktopChoice = { sortByListId: { inbox: { direction: 'desc', key: 'dateImported' } }, version: 1 };
-const desktopViews = { version: 1, viewByListId: { inbox: 'cards' } };
+const desktopViews = { version: 1, viewByListId: { inbox: 'cards' }, views: { cards: { cardsPerRow: 3 } } };
 const phoneChoice = { sortByListId: { inbox: { direction: 'asc', key: 'name' } }, version: 1 };
 
 it('brings one desktop\'s folder sort and view choices to another desktop without taking the phones\' choices', async () => {

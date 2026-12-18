@@ -17,7 +17,7 @@ import { renderFolderListItem } from './folderListItemRender';
 import { resolveFolderManualChildOrder, resolveListedFolderNodes } from './folderListManualOrdering';
 import { FolderListMouseGestureSurface } from './FolderListMouseGestureSurface';
 import { FolderListNavigationOverlay, type FolderListNavigationOverlayProps } from './FolderListNavigationOverlay';
-import { FolderListViewControls, useFolderListView } from './FolderListViewControls';
+import { useFolderListViewEditing } from './FolderListViewEditing';
 import type { FolderListItemLayout } from './FolderListViewItem';
 import { FolderListViewLayout } from './FolderListViewLayout';
 import { useFolderListSelection } from './useFolderListSelection';
@@ -109,7 +109,7 @@ function buildFolderListCurrentViewActions(
 }
 
 function useResolvedFolderListState(props: FolderListViewProps) {
-  const cards = useFolderListView(props.viewListId) === 'cards';
+  const view = useFolderListViewEditing(props.viewListId, props.nodesById, props.trashedNodeIds);
   const storeNodeOpenStateById = useWorkspaceStore((state) => state.nodeOpenStateById);
   const nodeOpenStateById = props.nodeOpenStateById ?? storeNodeOpenStateById;
   const listedNodes = useMemo(
@@ -151,10 +151,10 @@ function useResolvedFolderListState(props: FolderListViewProps) {
   });
 
   return {
-    cards,
     nodeOpenStateById,
     resolvedFolderTitle: resolveFolderTitle(props.folderTitle, props.folderNodeId, props.nodesById),
-    state
+    state,
+    view
   };
 }
 
@@ -182,7 +182,7 @@ function renderFolderListViewItem(args: {
 
 export function FolderListView(props: FolderListViewProps) {
   const t = useTranslation();
-  const { cards, nodeOpenStateById, resolvedFolderTitle, state } = useResolvedFolderListState(props);
+  const { nodeOpenStateById, resolvedFolderTitle, state, view } = useResolvedFolderListState(props);
   const deleteNodes = useWorkspaceStore((storeState) => storeState.deleteNodes);
   const scrollElementRef = useRef<HTMLDivElement | null>(null);
   const topicSnapshots = useMemo(() => buildCurrentViewTopicSnapshots(state.filteredNodes), [state.filteredNodes]);
@@ -195,7 +195,6 @@ export function FolderListView(props: FolderListViewProps) {
   const content = (
     <section aria-label={props.regionLabel ?? t('desktop.folderList.view')} className="mx-auto flex w-full flex-1 flex-col">
       <FolderListViewLayout
-        cards={cards}
         currentViewActions={props.currentViewActions ?? currentViewActions}
         {...definedProps({ emptyState: props.emptyState })}
         filteredNodes={state.filteredNodes}
@@ -207,7 +206,7 @@ export function FolderListView(props: FolderListViewProps) {
         onChangeSortDirection={state.updateSortDirection}
         onChangeSortKey={state.updateSortKey}
         onRenderItem={(node) => renderFolderListViewItem({
-          cards,
+          cards: view.cardsPerRow !== undefined,
           node,
           nodeOpenStateById,
           props,
@@ -228,7 +227,7 @@ export function FolderListView(props: FolderListViewProps) {
         sortKey={state.sortKey}
         sortOptions={props.sortOptions}
         t={t}
-        viewControls={props.viewListId ? <FolderListViewControls listId={props.viewListId} /> : null}
+        view={view}
       />
     </section>
   );

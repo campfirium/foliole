@@ -7,7 +7,7 @@ import { VirtualListSurface } from '../../shared/ui';
 import { DOCUMENT_WIDTH_DEFAULT, useWorkspaceStore } from '../../store/workspaceStore';
 
 import { FolderListImageContext } from './folderListCardImage';
-import { DEFAULT_FOLDER_LIST_CARDS_PER_ROW, groupIntoRows, resolveCardsPerRow } from './folderListCardsModel';
+import { groupIntoRows, resolveCardsPerRow } from './folderListCardsModel';
 import { useFolderListPosition } from './FolderListPosition';
 
 const ESTIMATED_ROW_HEIGHT_PX = 360;
@@ -33,7 +33,8 @@ function useCardsPerRow(rootRef: RefObject<HTMLDivElement | null>, chosen: numbe
   return perRow;
 }
 
-export function FolderListCards({ nodes, onRenderItem, scrollElementRef, searchQuery }: {
+export function FolderListCards({ cardsPerRow, nodes, onRenderItem, scrollElementRef, searchQuery }: {
+  cardsPerRow: number;
   nodes: Node[];
   onRenderItem: (node: Node) => ReactNode;
   scrollElementRef: RefObject<HTMLDivElement | null>;
@@ -41,7 +42,7 @@ export function FolderListCards({ nodes, onRenderItem, scrollElementRef, searchQ
 }) {
   const t = useTranslation();
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const perRow = useCardsPerRow(rootRef, DEFAULT_FOLDER_LIST_CARDS_PER_ROW);
+  const perRow = useCardsPerRow(rootRef, cardsPerRow);
   const rows = useMemo(() => groupIntoRows(nodes, perRow), [nodes, perRow]);
   const position = useFolderListPosition(searchQuery, 'cards');
   const libraryScope = useWorkspaceStore((state) => state.libraryScope);

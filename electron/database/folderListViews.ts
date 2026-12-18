@@ -6,8 +6,10 @@ import {
   FOLDER_LIST_VIEW_SETTING_KEY,
   parseFolderListViewPayload,
   withFolderListView,
+  withFolderListViewLook,
   type FolderListImages,
   type FolderListViewEdit,
+  type FolderListViewLookEdit,
   type FolderListViewPayload
 } from '../../lib/platform/folderListViewContract.js';
 
@@ -17,6 +19,11 @@ import { loadJsonSetting, writeJsonSetting } from './settingsStore.js';
 
 const viewEdit = z.object({
   libraryScope: z.string().min(1), listId: z.string().min(1), viewId: z.string().min(1).max(100)
+}).strict();
+const lookEdit = z.object({
+  libraryScope: z.string().min(1),
+  look: z.object({ cardsPerRow: z.number().int().optional() }).strict(),
+  viewId: z.string().min(1).max(100)
 }).strict();
 const imageRequest = z.object({ nodeIds: z.array(z.string().min(1)).max(FOLDER_LIST_IMAGES_MAX_NODES) }).strict();
 
@@ -29,15 +36,24 @@ export function loadFolderListViews(libraryScope: string): FolderListViewPayload
   return parseFolderListViewPayload(loadJsonSetting(FOLDER_LIST_VIEW_SETTING_KEY));
 }
 
-export function saveFolderListView(value: unknown): FolderListViewPayload {
-  const { libraryScope, listId, viewId }: FolderListViewEdit = viewEdit.parse(value);
+function updateFolderListViews(libraryScope: string, update: (current: FolderListViewPayload) => FolderListViewPayload) {
   assertLibraryScope(libraryScope);
   return openDatabaseConnection().driver.transaction((driver) => {
     const current = loadFolderListViews(libraryScope);
-    const next = withFolderListView(current, listId, viewId);
+    const next = update(current);
     if (JSON.stringify(current) !== JSON.stringify(next)) writeJsonSetting(driver, FOLDER_LIST_VIEW_SETTING_KEY, next);
     return next;
   });
+}
+
+export function saveFolderListView(value: unknown) {
+  const { libraryScope, listId, viewId }: FolderListViewEdit = viewEdit.parse(value);
+  return updateFolderListViews(libraryScope, (current) => withFolderListView(current, listId, viewId));
+}
+
+export function saveFolderListViewLook(value: unknown) {
+  const { libraryScope, look, viewId } = lookEdit.parse(value) as FolderListViewLookEdit;
+  return updateFolderListViews(libraryScope, (current) => withFolderListViewLook(current, viewId, look));
 }
 
 /** Reads only the requested rows, so the work follows what is on screen and not the size of the folder. */

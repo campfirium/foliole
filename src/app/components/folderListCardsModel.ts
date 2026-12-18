@@ -1,5 +1,4 @@
 export const FOLDER_LIST_CARD_GAP_PX = 40;
-export const DEFAULT_FOLDER_LIST_CARDS_PER_ROW = 4;
 const MIN_CARD_WIDTH_PX = 200;
 const MIN_WIDTH_RATIO = 0.75;
 

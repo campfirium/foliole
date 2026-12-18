@@ -4,11 +4,13 @@ import {
 } from '../../../lib/platform/folderListViewContract';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import type { TranslationKey } from '../../shared/localization/translations';
-import { chooseFolderListView, useFolderListViewId } from '../../shared/platform/desktop/folderListViewStore';
+import { chooseFolderListView } from '../../shared/platform/desktop/folderListViewStore';
 import {
   AppDropdownMenu,
   AppDropdownMenuCheckItem,
   AppDropdownMenuContent,
+  AppDropdownMenuItem,
+  AppDropdownMenuSeparator,
   AppDropdownMenuTrigger
 } from '../../shared/ui';
 
@@ -21,14 +23,14 @@ const VIEW_ICONS: Record<BuiltInFolderListViewId, string> = {
   list: 'M5.5 4H14M5.5 8H14M5.5 12H14M2.2 4h.1M2.2 8h.1M2.2 12h.1'
 };
 
-/** A view this version does not know shows as the list. */
-export function useFolderListView(listId: string | undefined): BuiltInFolderListViewId {
-  return useFolderListViewId(listId) === 'cards' ? 'cards' : 'list';
-}
-
-export function FolderListViewControls({ listId }: { listId: string }) {
+export function FolderListViewControls({ listId, onChoose, onEdit, viewId }: {
+  listId: string;
+  onChoose: () => void;
+  /** Absent while the view is being edited or has nothing to edit. */
+  onEdit?: (() => void) | undefined;
+  viewId: BuiltInFolderListViewId;
+}) {
   const t = useTranslation();
-  const viewId = useFolderListView(listId);
   return (
     <AppDropdownMenu>
       <AppDropdownMenuTrigger asChild>
@@ -44,10 +46,24 @@ export function FolderListViewControls({ listId }: { listId: string }) {
       </AppDropdownMenuTrigger>
       <AppDropdownMenuContent align="end" sideOffset={8}>
         {BUILT_IN_FOLDER_LIST_VIEW_IDS.map((id) => (
-          <AppDropdownMenuCheckItem checked={id === viewId} key={id} onSelect={() => chooseFolderListView(listId, id)}>
+          <AppDropdownMenuCheckItem
+            checked={id === viewId}
+            key={id}
+            onSelect={() => {
+              if (id === viewId) return;
+              onChoose();
+              chooseFolderListView(listId, id);
+            }}
+          >
             {t(VIEW_LABELS[id])}
           </AppDropdownMenuCheckItem>
         ))}
+        {onEdit ? (
+          <>
+            <AppDropdownMenuSeparator />
+            <AppDropdownMenuItem onSelect={onEdit}>{t('desktop.folderList.view.edit')}</AppDropdownMenuItem>
+          </>
+        ) : null}
       </AppDropdownMenuContent>
     </AppDropdownMenu>
   );

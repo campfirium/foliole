@@ -115,7 +115,17 @@ test('shows a folder as cards with its images and keeps the view and position', 
   await expect.poll(async () => Math.abs((await readScroll(page)).offset - before.offset)).toBeLessThan(2);
   await testInfo.attach('cards-after-returning', { body: await page.screenshot(), contentType: 'image/png' });
 
+  await list.getByRole('button', { name: /^(View: Cards|视图：卡片)$/ }).click();
+  await page.getByRole('menuitem', { name: /^(Edit view|编辑视图)$/ }).click();
+  await page.getByRole('button', { name: /^(Per row|每行) / }).click();
+  await page.getByRole('menuitem', { name: /^(3 across|3 张)$/ }).click();
+  await list.hover();
+  await page.mouse.wheel(0, -10_000);
+  await expect(page.getByRole('group', { name: /^(Edit view|编辑视图)$/ })).toBeInViewport();
+  await testInfo.attach('cards-editing', { body: await page.screenshot(), contentType: 'image/png' });
+  await page.getByRole('button', { name: /^(Save|保存)$/ }).click();
+
   await page.reload();
   await openFolder(page);
-  await expect(list.getByTestId('folder-list-card-row').first()).toBeVisible();
+  await expect(list.getByTestId('folder-list-card-row').first().getByRole('button')).toHaveCount(3);
 });
