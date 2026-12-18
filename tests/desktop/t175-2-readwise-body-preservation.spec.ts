@@ -23,32 +23,20 @@ function openDatabase(databasePath: string) {
   return database;
 }
 
-function writeBlobOnlyLocalEdit(database: DatabaseSync, nodeId: string, content: string) {
+function writeLocalBodyEdit(database: DatabaseSync, nodeId: string, content: string) {
   const hash = createHash('sha256').update(content, 'utf8').digest('hex');
-  const now = new Date().toISOString();
-  const size = Buffer.byteLength(content, 'utf8');
-  database.prepare(
-    `INSERT INTO content_blobs (
-       hash, storage_key, kind, mime_type, compression, original_size_bytes, stored_size_bytes,
-       original_sha256, stored_sha256, availability, created_at, cached_at, last_verified_at
-     ) VALUES (?, ?, 'text_body', 'text/plain', 'none', ?, ?, ?, ?, 'local', ?, ?, ?)`
-  ).run(hash, `text/${hash}`, size, size, hash, hash, now, now, now);
-  database.prepare('INSERT INTO content_blob_data (hash, data) VALUES (?, ?)').run(hash, Buffer.from(content));
-  database.prepare("UPDATE nodes SET content = '', body_blob_hash = ?, updated_at = ? WHERE id = ?")
-    .run(hash, now, nodeId);
+  database.prepare('UPDATE nodes SET content = ?, body_blob_hash = ?, updated_at = ? WHERE id = ?')
+    .run(content, hash, new Date().toISOString(), nodeId);
 }
 
-function prepareBlobOnlyLocalEdit(databasePath: string) {
+function prepareLocalBodyEdit(databasePath: string) {
   const database = openDatabase(databasePath);
-  const row = database.prepare('SELECT id FROM nodes WHERE title = ? AND deleted_at IS NULL')
-    .get('T175 Article') as { id: string } | undefined;
+  const row = database.prepare('SELECT id, content, frontmatter FROM nodes WHERE title = ? AND deleted_at IS NULL')
+    .get('T175 Article') as { content: string; frontmatter: string | null; id: string } | undefined;
   if (!row) throw new Error('missing imported Readwise article');
-  const firstBody = database.prepare(
-    `SELECT CAST(cbd.data AS TEXT) AS body
-     FROM nodes n JOIN content_blob_data cbd ON cbd.hash = n.body_blob_hash
-     WHERE n.id = ?`
-  ).get(row.id) as { body: string };
-  writeBlobOnlyLocalEdit(database, row.id, `${firstBody.body}\n\n${LOCAL_APPENDIX}`);
+  expect(row.frontmatter).toContain('author: Initial');
+  expect(row.content).toContain('Alpha sentence.');
+  writeLocalBodyEdit(database, row.id, `${row.content}\n\n${LOCAL_APPENDIX}`);
   database.close();
   return row.id;
 }
@@ -114,7 +102,7 @@ async function runReadwiseAfterStartupOwnership(
   return completed;
 }
 
-test('Readwise re-import preserves a Blob-only local body and appends highlights across reload', async ({
+test('Readwise re-import preserves a local body edit and appends highlights across reload', async ({
   desktopApp,
   desktopWindow
 }, testInfo) => {
@@ -137,7 +125,7 @@ test('Readwise re-import preserves a Blob-only local body and appends highlights
 
   const firstRun = await runReadwiseAfterStartupOwnership(desktopWindow, settings);
   expect(firstRun).toMatchObject({ imported_count: 1, status: 'completed' });
-  const imported = { id: prepareBlobOnlyLocalEdit(databasePath) };
+  const imported = { id: prepareLocalBodyEdit(databasePath) };
 
   await writeReadwiseFixture(readwiseRoot, true);
   const refreshed = await desktopWindow.evaluate((nextSettings) => (
@@ -150,7 +138,8 @@ test('Readwise re-import preserves a Blob-only local body and appends highlights
   const document = await desktopWindow.evaluate((nodeId) => (
     window.electronAPI.invoke('load_node_document', { nodeId })
   ), imported.id);
-  expect(document.content).toContain('author: Updated');
+  expect(document.frontmatter).toContain('author: Updated');
+  expect(document.content).not.toContain('author:');
   expect(document.content).toContain(LOCAL_APPENDIX);
 
   const verified = openDatabase(databasePath);

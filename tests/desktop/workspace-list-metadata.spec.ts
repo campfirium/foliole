@@ -1,7 +1,8 @@
 import { expect, test } from './harness/fixtures';
+import { moveSeededFrontmatter } from './harness/nodeFrontmatter';
 import { expectWorkspaceShell } from './harness/settings';
 
-test('preserves authors, collections and openings in list reads and after reload', async ({ desktopWindow: page }) => {
+test('preserves authors, collections and openings in list reads and after reload', async ({ desktopApp, desktopWindow: page }) => {
   await expectWorkspaceShell(page);
   await page.evaluate(async () => {
     await window.__folioleWorkspaceDebug!.seedNodes([
@@ -11,6 +12,7 @@ test('preserves authors, collections and openings in list reads and after reload
       { id: 'metadata-plain', parentNodeId: 'metadata-folder', kind: 'topic', title: 'Plain article', content: 'Plain readable opening.' }
     ], { persist: true });
   });
+  await moveSeededFrontmatter(desktopApp, ['metadata-header']);
   const checkMetadata = async () => {
     const payload = await page.evaluate(async () => {
       const full = await window.electronAPI.invoke('load_workspace_list_snapshot', {});
@@ -27,6 +29,12 @@ test('preserves authors, collections and openings in list reads and after reload
         authorText: null, collections: [], hasContent: true, content: ''
       });
     }
+    const document = await page.evaluate(() =>
+      window.electronAPI.invoke('load_node_document', { nodeId: 'metadata-header' }));
+    expect(document).toMatchObject({
+      content: 'Metadata readable opening.',
+      frontmatter: '---\nauthor: [[Ada Lovelace]]\ncollections:\n  - "Guide"\n---\n'
+    });
     await page.getByRole('treeitem', { name: 'Metadata folder', exact: true }).click();
     await expect(page.getByTestId('folder-list-meta-metadata-header')).toContainText('Ada Lovelace');
     await expect(page.getByTestId('folder-list-excerpt-metadata-header')).toContainText('Metadata readable opening.');

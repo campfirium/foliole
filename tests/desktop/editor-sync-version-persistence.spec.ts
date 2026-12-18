@@ -1,4 +1,5 @@
 import { expect, test, type DesktopSession } from './harness/fixtures';
+import { moveSeededFrontmatter } from './harness/nodeFrontmatter';
 import { expectWorkspaceShell } from './harness/settings';
 
 type WindowPage = DesktopSession['firstWindow'];
@@ -120,17 +121,21 @@ test('preserves late editor input as a whole alternative and survives continued 
 });
 
 
-test('reopens a complete BOM and CRLF article with its author and collection metadata', async ({ desktopWindow }) => {
+test('reopens a complete BOM and CRLF article with its author and collection metadata', async ({ desktopApp, desktopWindow }) => {
   await expectWorkspaceShell(desktopWindow);
   const nodeId = 'playwright-crlf-article';
-  const body = '\ufeff---\r\nauthor: Ada\r\ncollections:\r\n  - "Guide"\r\n---\r\nComplete article 中😀\r\n';
+  const header = '\ufeff---\r\nauthor: Ada\r\ncollections:\r\n  - "Guide"\r\n---\r\n';
+  const body = 'Complete article 中😀\r\n';
   await desktopWindow.evaluate(async ({ id, content }) => {
     await window.__folioleWorkspaceDebug?.seedNodes([{ id, content, kind: 'topic', title: 'CRLF article' }], { persist: true });
-  }, { id: nodeId, content: body });
+  }, { id: nodeId, content: header + body });
+  await moveSeededFrontmatter(desktopApp, [nodeId]);
   await desktopWindow.reload();
   await expectWorkspaceShell(desktopWindow);
   await openEditor(desktopWindow, nodeId);
   await expect.poll(() => persistedContent(desktopWindow, nodeId)).toBe(body);
+  expect(await desktopWindow.evaluate(async (id) =>
+    (await window.electronAPI?.invoke('load_node_document', { nodeId: id }))?.frontmatter, nodeId)).toBe(header);
   const snapshot = await desktopWindow.evaluate(() => window.electronAPI?.invoke('load_workspace_list_snapshot'));
   expect(snapshot?.nodesById[nodeId]).toMatchObject({ authorText: 'Ada', collections: ['Guide'] });
   expect(snapshot?.nodesById[nodeId]?.currentVersionId).toBeTruthy();

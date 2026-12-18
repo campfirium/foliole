@@ -1,7 +1,8 @@
-import type { Page } from '@playwright/test';
+import type { ElectronApplication, Page } from '@playwright/test';
 
 import { expect, test } from './harness/fixtures';
 import { loadNodeDocument } from './harness/localDataFileAcceptance';
+import { moveSeededFrontmatter } from './harness/nodeFrontmatter';
 import { expectWorkspaceShell } from './harness/settings';
 
 const FOLDER = 'collection-metadata-folder';
@@ -10,8 +11,10 @@ const HEADER = 'collection-metadata-header';
 const BOM = 'collection-metadata-bom';
 const SAVED_TITLE = 'Collection metadata results';
 const PLAIN_BODY = 'Complete plain article body.';
-const HEADER_BODY = '---\nauthor: Ada\ncollections:\n  - "Guide"\n---\nComplete header article body.';
-const BOM_BODY = '\ufeff---\r\nauthor: Ada\r\ncollections:\r\n  - "Guide"\r\n---\r\nComplete 中😀 body.\r\n';
+const YAML = '---\nauthor: Ada\ncollections:\n  - "Guide"\n---\n';
+const HEADER_BODY = 'Complete header article body.';
+const BOM_YAML = '\ufeff---\r\nauthor: Ada\r\ncollections:\r\n  - "Guide"\r\n---\r\n';
+const BOM_BODY = 'Complete 中😀 body.\r\n';
 const TITLES = {
   [PLAIN]: 'Plain collection article', [HEADER]: 'Header collection article', [BOM]: 'BOM collection article'
 };
@@ -20,7 +23,7 @@ function virtualTree(page: Page) {
   return page.getByRole('tree', { name: /^(Virtual tree|索引树)$/ });
 }
 
-async function seedCollectionWorkspace(page: Page) {
+async function seedCollectionWorkspace(desktopApp: ElectronApplication, page: Page) {
   await page.evaluate(async ({ folder, plain, header, bom, plainBody, headerBody, bomBody }) => {
     await window.__folioleWorkspaceDebug!.seedNodes([
       { id: folder, kind: 'folder', title: 'Collection metadata folder', content: '' },
@@ -29,7 +32,8 @@ async function seedCollectionWorkspace(page: Page) {
       { id: bom, parentNodeId: folder, title: 'BOM collection article', content: bomBody }
     ], { persist: true });
   }, { folder: FOLDER, plain: PLAIN, header: HEADER, bom: BOM,
-    plainBody: PLAIN_BODY, headerBody: HEADER_BODY, bomBody: BOM_BODY });
+    plainBody: PLAIN_BODY, headerBody: YAML + HEADER_BODY, bomBody: BOM_YAML + BOM_BODY });
+  await moveSeededFrontmatter(desktopApp, [HEADER, BOM]);
   await page.reload();
   await expectWorkspaceShell(page);
   await virtualTree(page).getByRole('treeitem', { name: /^(Virtual|索引)$/ }).click();
@@ -66,31 +70,56 @@ async function expectCollectionMembers(page: Page, ids: string[]) {
   }
 }
 
-async function replaceBody(page: Page, nodeId: string, title: string, content: string) {
+async function openFromFolder(page: Page, nodeId: string, title: string) {
   await page.getByRole('treeitem', { name: 'Collection metadata folder', exact: true }).click();
   const list = page.getByRole('complementary', { name: /^(Current folder contents|当前文件夹内容)$/ });
   await list.getByRole('treeitem', { name: title, exact: true }).click();
   await expect.poll(() => page.evaluate(() => window.__folioleWorkspaceDebug!.getActiveNodeId())).toBe(nodeId);
+  return list;
+}
+
+/** `typed` goes into the body; a YAML block typed at its top moves to the properties field on leave. */
+async function replaceBody(page: Page, nodeId: string, title: string, typed: string,
+  saved: { content: string; frontmatter: string | null } = { content: typed, frontmatter: null }) {
+  const list = await openFromFolder(page, nodeId, title);
   const editor = page.locator('.prompt-editor-host .cm-content');
   await expect(editor).toBeVisible();
   const original = await loadNodeDocument(page, nodeId);
   await expect.poll(() => page.evaluate(() => window.__folioleDebug!.getEditorContent('prompt-editor'))).toBe(original?.content);
   await editor.click();
   await page.keyboard.press('ControlOrMeta+A');
-  await page.keyboard.insertText(content);
+  await page.keyboard.insertText(typed);
   await page.getByRole('treeitem', { name: 'Collection metadata folder', exact: true }).click();
-  await expect.poll(async () => (await loadNodeDocument(page, nodeId))?.content).toBe(content);
+  await expectSaved(page, nodeId, saved);
   await expect(list.getByRole('treeitem', { name: title, exact: true })).toBeVisible();
 }
 
-test('updates saved collection membership when edited headers are added and removed', async ({ desktopWindow: page }, testInfo) => {
+async function removeProperties(page: Page, nodeId: string, title: string, content: string) {
+  const list = await openFromFolder(page, nodeId, title);
+  await page.locator('.prompt-editor-host .cm-md-frontmatter-toggle').click();
+  const properties = page.locator('.prompt-editor-host .cm-md-frontmatter-yaml-input');
+  await properties.fill('');
+  await properties.blur();
+  await page.getByRole('treeitem', { name: 'Collection metadata folder', exact: true }).click();
+  await expectSaved(page, nodeId, { content, frontmatter: null });
+  await expect(list.getByRole('treeitem', { name: title, exact: true })).toBeVisible();
+}
+
+async function expectSaved(page: Page, nodeId: string, saved: { content: string; frontmatter: string | null }) {
+  await expect.poll(async () => {
+    const document = await loadNodeDocument(page, nodeId);
+    return { content: document?.content, frontmatter: document?.frontmatter ?? null };
+  }).toEqual(saved);
+}
+
+test('updates saved collection membership when edited headers are added and removed', async ({ desktopApp, desktopWindow: page }, testInfo) => {
   await expectWorkspaceShell(page);
-  await seedCollectionWorkspace(page);
+  await seedCollectionWorkspace(desktopApp, page);
   await expectCollectionMembers(page, [HEADER, BOM]);
-  const addedBody = `---\nauthor: Ada\ncollections:\n  - "Guide"\n---\n${PLAIN_BODY}`;
-  await replaceBody(page, PLAIN, 'Plain collection article', addedBody);
+  await replaceBody(page, PLAIN, 'Plain collection article', YAML + PLAIN_BODY,
+    { content: PLAIN_BODY, frontmatter: YAML });
   await expectCollectionMembers(page, [PLAIN, HEADER, BOM]);
-  await replaceBody(page, HEADER, 'Header collection article', 'Complete header article body.');
+  await removeProperties(page, HEADER, 'Header collection article', HEADER_BODY);
   const metadata = await page.evaluate(async nodeId => {
     const full = await window.electronAPI.invoke('load_workspace_list_snapshot', {});
     const scoped = await window.electronAPI.invoke('load_workspace_list_projection', {
@@ -100,30 +129,31 @@ test('updates saved collection membership when edited headers are added and remo
   }, HEADER);
   for (const node of metadata) expect(node).toMatchObject({ authorText: null, collections: [] });
   await expectCollectionMembers(page, [PLAIN, BOM]);
-  await replaceBody(page, PLAIN, 'Plain collection article', PLAIN_BODY);
-  await replaceBody(page, HEADER, 'Header collection article', HEADER_BODY);
+  await removeProperties(page, PLAIN, 'Plain collection article', PLAIN_BODY);
+  await replaceBody(page, HEADER, 'Header collection article', YAML + HEADER_BODY,
+    { content: HEADER_BODY, frontmatter: YAML });
   await expectCollectionMembers(page, [HEADER, BOM]);
   await page.reload();
   await expectWorkspaceShell(page);
   await expectCollectionMembers(page, [HEADER, BOM]);
-  for (const [id, content] of [[PLAIN, PLAIN_BODY], [HEADER, HEADER_BODY], [BOM, BOM_BODY]]) {
-    expect((await loadNodeDocument(page, id!))?.content).toBe(content);
-  }
+  await expectSaved(page, PLAIN, { content: PLAIN_BODY, frontmatter: null });
+  await expectSaved(page, HEADER, { content: HEADER_BODY, frontmatter: YAML });
+  await expectSaved(page, BOM, { content: BOM_BODY, frontmatter: BOM_YAML });
   await testInfo.attach('collection-membership-after-reopen', {
     contentType: 'image/png', body: await page.screenshot()
   });
 });
 
-test('removes a header-free article from saved collection results before reload', async ({ desktopWindow: page }, testInfo) => {
+test('removes a header-free article from saved collection results before reload', async ({ desktopApp, desktopWindow: page }, testInfo) => {
   await expectWorkspaceShell(page);
-  await seedCollectionWorkspace(page);
+  await seedCollectionWorkspace(desktopApp, page);
   await expectCollectionMembers(page, [HEADER, BOM]);
-  await replaceBody(page, HEADER, 'Header collection article', 'Complete header article body.');
+  await removeProperties(page, HEADER, 'Header collection article', HEADER_BODY);
   const snapshot = await page.evaluate(() => window.electronAPI.invoke('load_workspace_list_snapshot', {}));
   expect(snapshot!.nodesById[HEADER]).toMatchObject({ authorText: null, collections: [] });
   await expectCollectionMembers(page, [BOM]);
-  expect((await loadNodeDocument(page, HEADER))?.content).toBe('Complete header article body.');
-  expect((await loadNodeDocument(page, BOM))?.content).toBe(BOM_BODY);
+  await expectSaved(page, HEADER, { content: HEADER_BODY, frontmatter: null });
+  await expectSaved(page, BOM, { content: BOM_BODY, frontmatter: BOM_YAML });
   await testInfo.attach('removed-collection-before-reload', {
     contentType: 'image/png', body: await page.screenshot()
   });
