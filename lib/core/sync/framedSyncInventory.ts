@@ -3,6 +3,7 @@ import { bytesToHex } from '@noble/hashes/utils.js';
 import { assertFramedSyncDigest } from './framedSyncContract.js';
 import { sameFramedSyncInventoryEntry } from './framedSyncInventoryEntryEquality.js';
 import { changedNodeVersionIds, missingNodeRelationIds, needsNodeCurrentReference, permanentDeletionNeed } from './framedSyncNodeInventoryState.js';
+import { heldNodeBodyHashes } from './requestSyncHeldBodies.js';
 import { compareSyncFactText } from './syncFactKeyOrder.js';
 
 export type FramedSyncInventoryEntry = Readonly<{
@@ -32,6 +33,8 @@ export type FramedSyncInventoryNeed = Readonly<{
   reviewFactIds: readonly string[];
   sharedState: boolean;
   stateFactIds?: readonly string[];
+  /** Node bodies the destination already holds; they are declared but not transmitted. */
+  heldBodyHashes?: readonly Uint8Array[];
 }>;
 
 export type FramedSyncInventoryDifference = Readonly<{
@@ -115,7 +118,9 @@ function needFrom(source: FramedSyncInventoryEntry, destination?: FramedSyncInve
   const versionIds = source.versionStates ? changedNodeVersionIds(source, destination) :
     missingStrings(source.frontierFactIds, destination?.frontierFactIds ?? []);
   const resourceHashes = missingHashes(source.resourceHashes, destination?.resourceHashes ?? []);
+  const heldBodyHashes = heldNodeBodyHashes(source, destination, versionIds);
   return {
+    ...(heldBodyHashes.length ? { heldBodyHashes } : {}),
     frontierFactIds: versionIds,
     requiredRelationIds: source.versionStates ? missingNodeRelationIds(source, destination) : missingStrings(
       source.requiredRelationIds, destination?.requiredRelationIds ?? []),

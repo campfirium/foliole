@@ -4,6 +4,7 @@ import { deliverFramedSyncDifferencesInDependencyOrder, readFramedSyncMissingDep
 import { REQUEST_SYNC_BATCH_OBJECTS, type RequestSyncObjectFailureStage, type RequestSyncObjectResult } from './requestSyncBatchContract.js';
 import { hasConfirmedRequestSyncCommit } from './requestSyncCommittedProgress.js';
 import { dailyFlowPriorityDifferences } from './requestSyncDailyFlowPriority.js';
+import { HELD_BODY_UNAVAILABLE, rememberHeldBodyUnavailable, withoutUnavailableHeldBodies } from './requestSyncHeldBodies.js';
 import { analyzeRequestSyncInventories, type RequestSyncInventoryAnalysis } from './requestSyncInventoryAnalysis.js';
 import { isRequestSyncObjectFailure } from './requestSyncObjectFailure.js';
 import { requestSyncDependencyRejection, requestSyncRejection, requestSyncRoundUnsynced, type RequestSyncRejections } from './requestSyncRoundUnsynced.js';
@@ -70,7 +71,8 @@ export async function runRequestSyncDatabaseRound(port: RequestSyncDatabaseRound
       analysis = nextAnalysis;
       return result(nextAnalysis.pending);
     }
-    if (nextAnalysis.stateUnchanged &&
+    // A body the peer could not restore is sent in full next pass, although the inventories have not moved.
+    if (nextAnalysis.stateUnchanged && !round.resendBodies &&
         !next.inventoryDeferred && !inventories.inventoryDeferred) {
       if (priority.length && priority.length < all.length) {
         prioritize = false;
@@ -114,6 +116,7 @@ async function sendLocalChanges(port: RequestSyncDatabaseRoundPort, inventories:
 export async function deliverRequestSyncDatabaseDifferences(port: RequestSyncDatabaseRoundPort,
   inventories: RequestSyncInventories, differences: readonly FramedSyncInventoryDifference[], signal?: AbortSignal,
   localChanged = port.watchLocalChanges?.(), rejected: RequestSyncRejections = new Map()) {
+  differences = differences.map(withoutUnavailableHeldBodies);
   const outcomes = new Map<string, RequestSyncObjectResult>();
   const attempted: FramedSyncInventoryDifference[] = [];
   const sizer = pullBatchSizer(Boolean(localChanged), port.pullTargetMs);
@@ -133,6 +136,7 @@ export async function deliverRequestSyncDatabaseDifferences(port: RequestSyncDat
   const delivered: FramedSyncInventoryDifference[] = [];
   const completed = new Set<string>();
   let sourceChanged = false;
+  let resendBodies = false;
   const deferred = await deliverFramedSyncDifferencesInDependencyOrder(attempted, async difference => {
     signal?.throwIfAborted();
     if (rejected.has(key(difference))) return 'deferred';
@@ -155,13 +159,18 @@ export async function deliverRequestSyncDatabaseDifferences(port: RequestSyncDat
     } catch (error) {
       signal?.throwIfAborted();
       const detail = (error instanceof Error ? error.message : String(error)).replace(/^framed_sync_http_400:/u, '');
-      const changed = detail === 'framed_sync_source_changed' || detail === 'framed_sync_difference_request_source_changed';
+      if (detail === HELD_BODY_UNAVAILABLE) {
+        rememberHeldBodyUnavailable(difference.globalId);
+        resendBodies = true;
+      }
+      const changed = detail === HELD_BODY_UNAVAILABLE || detail === 'framed_sync_source_changed' ||
+        detail === 'framed_sync_difference_request_source_changed';
       if (!changed) throw error;
       sourceChanged ||= changed;
       return 'deferred';
     }
   }, createFramedSyncInventoryDependencyLookup(inventories), propagateRejection(rejected));
-  return { delivered, deferred, sourceChanged, yielded };
+  return { delivered, deferred, sourceChanged, resendBodies, yielded };
 }
 
 function propagateRejection(rejected: RequestSyncRejections) {

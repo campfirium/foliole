@@ -6,6 +6,8 @@ import { assertRequestSyncBatchEnd, assertRequestSyncObjectIdentity, readRequest
   readRequestSyncObjectResult, REQUEST_SYNC_BATCH_OBJECTS,
   type RequestSyncObjectIdentity, type RequestSyncObjectResult } from './requestSyncBatchContract.js';
 import { withRequestSyncFiles } from './requestSyncFiles.js';
+import { HELD_BODY_UNAVAILABLE } from './requestSyncHeldBodies.js';
+import { completeHeldBodies } from './requestSyncHeldBodyReceive.js';
 import type { RequestSyncDatabaseHost, receiveRequestSyncObject } from './requestSyncObjectEndpoint.js';
 import { assertRequestSyncObjectSource } from './requestSyncObjectMessages.js';
 import { receiveRequestSyncObjectMessages, type RequestSyncDecodedMessage } from './requestSyncObjectReceiver.js';
@@ -17,6 +19,8 @@ type ReceiveInput = Omit<Parameters<typeof receiveRequestSyncObject>[1], 'expect
   expected?: readonly (RequestSyncObjectIdentity & { sourceSnapshot?: FramedSyncInventoryEntry; need?: FramedSyncInventoryNeed })[];
   requestId?: Uint8Array;
   receiveReviewsIndependently?: boolean;
+  /** Relay packets are built without a destination inventory and never omit bodies. */
+  rejectOmittedBodies?: boolean;
   performanceStage?: SyncReceiveStage;
 };
 
@@ -82,11 +86,17 @@ async function receiveRest(batch: ReceivingBatch): Promise<{ requestId: Uint8Arr
     return withRequestSyncFiles(batch.host.files, async files => {
       const stage = input.performanceStage;
       const measurement = stage ? requestSyncPerformance : undefined;
-      const header = await receiveRequestSyncObjectMessages(objectMessages(next.value, messages),
+      const received = await receiveRequestSyncObjectMessages(objectMessages(next.value, messages),
         decodeFramedSyncPreamble(input.preamble).contextId, files, input.receiveReviewsIndependently,
         measurement && stage ? () => measurement.decodedTombstone(stage) : undefined);
-      assertRequestSyncObjectSource(header, expected?.sourceSnapshot);
+      if (input.rejectOmittedBodies && 'omittedBodies' in received) throw new Error('request_sync_body_omission_unrequested');
+      assertRequestSyncObjectSource(received, expected?.sourceSnapshot);
       if (expected?.need) await assertReceivedRequestFacts(files, expected.need);
+      const { header, complete } = await completeHeldBodies(batch.host, files, received, expected?.need, input.signal);
+      if (!complete) {
+        results.push({ ...header, error: HELD_BODY_UNAVAILABLE, failureStage: 'prepare' });
+        return receiveNext(batch);
+      }
       batch.staged.push({ header, files, index: results.length });
       results.push(null);
       return receiveNext(batch);

@@ -15,6 +15,8 @@ import type { RequestSyncObjectHeader } from './requestSyncObjectMessages.js';
 
 class RequestBodies {
   readonly known = new Map<string, CanonicalBlob>();
+  readonly omitted: CanonicalBlob[] = [];
+  omittedKeys: ReadonlySet<string> = new Set();
   private readonly pending: CanonicalBlob[] = [];
   private data: Uint8Array | undefined;
   private offset = 0;
@@ -31,7 +33,10 @@ class RequestBodies {
       if (previous && previous.byteLength !== blob.byteLength) throw new Error('request_sync_body_identity_mismatch');
       if (previous) continue;
       this.known.set(key, blob);
-      if (blob.byteLength === 0n) await this.files.writeBody(blob, new Uint8Array());
+      if (this.omittedKeys.has(key)) {
+        if (blob.role !== 1 || !blob.byteLength) throw new Error('request_sync_body_omission_invalid');
+        this.omitted.push(blob);
+      } else if (blob.byteLength === 0n) await this.files.writeBody(blob, new Uint8Array());
       else this.pending.push(blob);
     }
   }
@@ -76,6 +81,7 @@ export async function receiveRequestSyncObjectMessages(messages: AsyncIterable<R
     if (ended) throw new Error('request_sync_object_trailing_data');
     if (!header) {
       header = readHeader(message);
+      bodies.omittedKeys = readOmittedKeys(message, header.objectType);
     } else if (message.payloadCase === 'request_object_end') {
       if (fragment || !bodies.complete || (files.dailyFlow.begin && !files.dailyFlow.complete) ||
           !same(bytes(message.payload.requestId, 'request_id'), header.requestId) ||
@@ -118,9 +124,21 @@ export async function receiveRequestSyncObjectMessages(messages: AsyncIterable<R
     sequence++;
   }
   if (!header || !ended || (header.objectType === 'daily_flow' && !files.dailyFlow.complete)) throw new Error('request_sync_object_incomplete');
+  return receivedHeader(header, bodies, receiveReviewsIndependently && facts.size > 0 && reviewsOnly);
+}
+
+function receivedHeader(header: RequestSyncObjectHeader, bodies: RequestBodies, reviewsOnly: boolean) {
+  if (bodies.omitted.length !== bodies.omittedKeys.size) throw new Error('request_sync_body_omission_invalid');
+  const received: RequestSyncObjectHeader & { omittedBodies?: readonly CanonicalBlob[] } =
+    bodies.omitted.length ? { ...header, omittedBodies: bodies.omitted } : header;
   // DAV has no live peer inventory. A review-only object needs the node, but does not need this body version.
-  return receiveReviewsIndependently && header.objectType === 'node' && facts.size && reviewsOnly
-    ? { ...header, currentVersionId: '' } : header;
+  return reviewsOnly && header.objectType === 'node' ? { ...received, currentVersionId: '' } : received;
+}
+
+function readOmittedKeys(message: ValidatedProtocolMessage, objectType: string) {
+  const values = (message.payload.omittedBodyHashes ?? []) as readonly unknown[];
+  if (values.length && objectType !== 'node') throw new Error('request_sync_body_omission_invalid');
+  return new Set(values.map(value => bytesToHex(bytes(value, 'omitted_body_hash'))));
 }
 
 function isPermanentDeletion(fact: CanonicalFact) {

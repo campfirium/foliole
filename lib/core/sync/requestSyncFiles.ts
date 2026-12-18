@@ -28,6 +28,7 @@ export class RequestSyncFiles {
 
   get byteLength() { return this.writtenBytes; }
   private nextFrame = 0;
+  private readonly omittedBodies = new Map<string, Uint8Array>();
   private closed = false;
 
   constructor(private readonly files: RequestSyncFilePort, readonly directory: string,
@@ -112,6 +113,22 @@ export class RequestSyncFiles {
       }
       if (!complete) throw new Error('request_sync_fact_incomplete');
     }
+  }
+
+  /**
+   * The destination already holds this written body, so the object only declares its hash. The snapshot stays
+   * complete; the bytes no longer count towards the transfer size.
+   */
+  omitBody(blob: CanonicalBlob) {
+    this.check();
+    const key = bytesToHex(blob.sha256);
+    if (this.omittedBodies.has(key)) return;
+    this.omittedBodies.set(key, blob.sha256.slice());
+    this.writtenBytes -= Number(blob.byteLength);
+  }
+
+  omittedBodyHashes(): readonly Uint8Array[] {
+    return [...this.omittedBodies.values()];
   }
 
   async writeBody(blob: CanonicalBlob, bytes: Uint8Array) {

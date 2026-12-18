@@ -50,6 +50,7 @@ export function projectFramedSyncDifferenceRequestPayload(input: {
     objectType: difference.objectType,
     currentVersionId: difference.sourceSnapshot.currentVersionId ?? '',
     blobHashes: difference.need.resourceHashes,
+    heldBodyHashes: difference.need.heldBodyHashes ?? [],
     facts,
     resources: [],
     sourceStateHash: difference.sourceSnapshot.sharedStateHash,
@@ -81,6 +82,8 @@ export function decodeFramedSyncDifferenceRequest(message: ValidatedProtocolMess
   return {
     blobHashes: list(payload.blobHashes).map((value) => bytes(value, 'blob_hash').slice()),
     facts,
+    ...(list(payload.heldBodyHashes ?? []).length ? { heldBodyHashes: list(payload.heldBodyHashes)
+      .map((value) => bytes(value, 'held_body_hash').slice()) } : {}),
     globalId: typeof payload.globalId === 'string' ? payload.globalId : '',
     objectType: typeof payload.objectType === 'string' ? payload.objectType : '',
     currentVersionId: typeof payload.currentVersionId === 'string' ? payload.currentVersionId : '',
@@ -125,6 +128,7 @@ export function resolveFramedSyncDifferenceRequest(
       frontierFactIds,
       requiredRelationIds,
       resourceHashes: request.blobHashes,
+      ...(request.heldBodyHashes ? { heldBodyHashes: request.heldBodyHashes } : {}),
       reviewFactIds,
       stateFactIds,
       sharedState: frontierFactIds.length > 0 || (current.objectType !== 'node' && stateFactIds.length > 0)

@@ -7,6 +7,8 @@ import { decodeFramedSyncPreamble } from './framedSyncFraming.js';
 import type { FramedSyncInventoryDifference, FramedSyncInventoryNeed } from './framedSyncInventory.js';
 import { trackCommittedAttachmentArticles } from './requestSyncAttachmentPreparation.js';
 import { withRequestSyncFiles, type RequestSyncFilePort } from './requestSyncFiles.js';
+import { HELD_BODY_UNAVAILABLE } from './requestSyncHeldBodies.js';
+import { completeHeldBodies } from './requestSyncHeldBodyReceive.js';
 import { applyRequestSyncObject, type RequestSyncObjectInput } from './requestSyncObjectApply.js';
 import { assertRequestSyncObjectSource, requestSyncObjectMessages, type RequestSyncObjectHeader } from './requestSyncObjectMessages.js';
 import { receiveRequestSyncObjectMessages } from './requestSyncObjectReceiver.js';
@@ -63,12 +65,14 @@ export async function receiveRequestSyncObject(host: RequestSyncDatabaseHost, in
 }) {
   return withRequestSyncFiles(host.files, async files => {
     const contextId = decodeFramedSyncPreamble(input.preamble).contextId;
-    const header = await receiveRequestSyncObjectMessages(readRequestSyncWire(input), contextId, files);
-    if (header.globalId !== input.expectedObject.globalId || header.objectType !== input.expectedObject.objectType) {
+    const received = await receiveRequestSyncObjectMessages(readRequestSyncWire(input), contextId, files);
+    if (received.globalId !== input.expectedObject.globalId || received.objectType !== input.expectedObject.objectType) {
       throw new Error('request_sync_object_identity_mismatch');
     }
-    assertRequestSyncObjectSource(header, input.expectedObject.sourceSnapshot);
+    assertRequestSyncObjectSource(received, input.expectedObject.sourceSnapshot);
     if (input.expectedObject.need) await assertReceivedRequestFacts(files, input.expectedObject.need);
+    const { header, complete } = await completeHeldBodies(host, files, received, input.expectedObject.need, input.signal);
+    if (!complete) throw new Error(HELD_BODY_UNAVAILABLE);
     return applyReceivedRequestSyncObject(host, input, header, files);
   }, input.signal);
 }

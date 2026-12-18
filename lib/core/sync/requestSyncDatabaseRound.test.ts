@@ -157,6 +157,22 @@ it('retries a missing dependency after its batched parent succeeds and isolates 
   expect(new Set(errors)).toEqual(new Set(['c-broken']));
 });
 
+it('resends in the same round an object whose held body the peer could not restore', async () => {
+  const accepted: FramedSyncInventoryEntry[] = [];
+  let attempts = 0;
+  const result = await runRequestSyncDatabaseRound({
+    exchangeInventory: async () => ({ local: [entry('released')], remote: [...accepted] }),
+    transferObjects: async differences => differences.map(difference => {
+      if (++attempts === 1) return outcome(difference, 'request_sync_held_body_unavailable');
+      accepted.push(difference.sourceSnapshot);
+      return outcome(difference);
+    }),
+    reportObjectError: () => { throw new Error('unexpected_error'); }
+  });
+  expect(result).toMatchObject({ complete: true, pending: 0 });
+  expect(attempts).toBe(2);
+});
+
 it('does not count accepted transfers as progress when inventories remain unchanged', async () => {
   const result = await runRequestSyncDatabaseRound({
     exchangeInventory: async () => ({ local: [entry('unchanged')], remote: [] }),

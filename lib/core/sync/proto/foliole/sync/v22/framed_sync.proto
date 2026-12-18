@@ -160,6 +160,7 @@ message DifferenceRequest {
   string object_type = 6;
   string global_id = 7;
   string current_version_id = 8;
+  repeated bytes held_body_hashes = 9;
 }
 message ResourceDemand {
   string demand_id = 1;

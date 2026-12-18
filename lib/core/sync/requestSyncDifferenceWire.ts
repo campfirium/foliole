@@ -10,7 +10,8 @@ export async function* requestSyncDifferenceMessages(difference: FramedSyncInven
   for (let offset = 0; offset < payload.facts.length;) {
     let count = Math.min(512, payload.facts.length - offset);
     for (;;) {
-      const part = { ...payload, facts: payload.facts.slice(offset, offset + count), blobHashes: offset ? [] : payload.blobHashes };
+      const part = { ...payload, facts: payload.facts.slice(offset, offset + count), blobHashes: offset ? [] : payload.blobHashes,
+        heldBodyHashes: offset ? [] : payload.heldBodyHashes };
       const encoded = encodeValidatedProtocolMessage('difference_request', part);
       if (encoded.length <= FRAMED_SYNC_LIMITS.maxControlMessageBytes) {
         yield { payloadCase: 'difference_request', payload: part };
@@ -40,7 +41,8 @@ export async function readRequestSyncDifference(messages: AsyncIterable<Validate
       identities.add(key);
     }
     if (request) {
-      if (!equal(request.roundId, part.roundId) || !equal(request.sourceStateHash, part.sourceStateHash) || part.blobHashes.length) {
+      if (!equal(request.roundId, part.roundId) || !equal(request.sourceStateHash, part.sourceStateHash) ||
+          part.blobHashes.length || part.heldBodyHashes) {
         throw new Error('request_sync_difference_identity_mismatch');
       }
       request.facts.push(...part.facts);

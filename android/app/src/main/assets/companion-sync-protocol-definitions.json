@@ -21,6 +21,7 @@
       "lan-sync-v1",
       "local-daily-flow-actions-v1",
       "node-frontmatter-v1",
+      "held-body-omission-v1",
       "node-owned-resource-references-v1",
       "node-tombstone-pack-v1",
       "opaque-sync-refs-v1",
@@ -40,9 +41,9 @@
       "workgroup-aead-v1",
       "workgroup-restore-v1"
     ],
-    "max_supported_version": 41,
-    "min_supported_version": 41,
-    "version": 41
+    "max_supported_version": 42,
+    "min_supported_version": 42,
+    "version": 42
   },
   "pushAck": {
     "clientOpIdKeys": [

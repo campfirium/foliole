@@ -552,6 +552,12 @@
                       "type": "string",
                       "id": 8,
                       "protoName": "current_version_id"
+                    },
+                    "heldBodyHashes": {
+                      "rule": "repeated",
+                      "type": "bytes",
+                      "id": 9,
+                      "protoName": "held_body_hashes"
                     }
                   }
                 },
@@ -1066,6 +1072,12 @@
                       "type": "string",
                       "id": 5,
                       "protoName": "current_version_id"
+                    },
+                    "omittedBodyHashes": {
+                      "rule": "repeated",
+                      "type": "bytes",
+                      "id": 6,
+                      "protoName": "omitted_body_hashes"
                     }
                   }
                 },

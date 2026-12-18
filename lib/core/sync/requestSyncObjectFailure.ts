@@ -1,4 +1,5 @@
 import { readFramedSyncMissingDependency } from './framedSyncInventoryRoundDelivery.js';
+import { HELD_BODY_UNAVAILABLE } from './requestSyncHeldBodies.js';
 
 // Failures of the session, the peer or this device's storage. Every other failure that is bound to one
 // verified object only holds that object back; a system failure missing here still reports it as unsynced.
@@ -17,6 +18,6 @@ const SESSION_FAILURE = new RegExp([
 
 export function isRequestSyncObjectFailure(error: string) {
   const detail = error.replace(/^framed_sync_http_400:/u, '');
-  return detail !== 'framed_sync_source_changed' && detail !== 'framed_sync_difference_request_source_changed' &&
+  return detail !== 'framed_sync_source_changed' && detail !== HELD_BODY_UNAVAILABLE && detail !== 'framed_sync_difference_request_source_changed' &&
     !readFramedSyncMissingDependency(detail) && !SESSION_FAILURE.test(detail);
 }

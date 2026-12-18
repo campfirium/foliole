@@ -36,7 +36,10 @@ export async function* requestSyncObjectMessages(header: RequestSyncObjectHeader
     digest.update(encoded);
     return message;
   };
-  yield account({ payloadCase: 'request_object_header', payload: header });
+  const omitted = files.omittedBodyHashes();
+  const omittedKeys = new Set(omitted.map(hash => bytesToHex(hash)));
+  yield account({ payloadCase: 'request_object_header',
+    payload: omitted.length ? { ...header, omittedBodyHashes: omitted } : header });
   if (files.dailyFlow.complete) {
     for await (const message of files.dailyFlow.messages()) yield account(message);
   }
@@ -51,6 +54,7 @@ export async function* requestSyncObjectMessages(header: RequestSyncObjectHeader
     for (const blob of fact.blobs) {
       const key = bytesToHex(blob.sha256);
       if (bodyHashes.has(key)) continue;
+      if (omittedKeys.has(key)) { bodyHashes.add(key); continue; }
       const data = await files.loadBody(blob);
       for (let offset = 0; offset < data.length; offset += FRAMED_SYNC_LIMITS.blobChunkBytes) {
         yield account({ payloadCase: 'blob_chunk', payload: { transferId: contextId, blobHash: blob.sha256,

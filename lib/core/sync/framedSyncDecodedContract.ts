@@ -69,6 +69,7 @@ export function assertDecodedProtocolPayload(payloadCase: ProtocolPayloadCase, v
     const hashes = list(payload.blobHashes, FRAMED_SYNC_LIMITS.maxBlobsPerTransfer)
       .map((hash) => hex(digest(hash, 'blob_hash')));
     unique(hashes, 'blob_hash');
+    hashList(payload.heldBodyHashes, 'held_body_hash');
     const resources = readFramedSyncRequestedResources(payload.resources);
     if (resources.length && (hashes.length || list(payload.facts).length)) {
       throw new Error('framed_sync_resource_request_mixed');
@@ -82,6 +83,10 @@ export function assertDecodedProtocolPayload(payloadCase: ProtocolPayloadCase, v
       .map((hash) => hex(digest(hash, 'blob_hash')));
     unique(hashes, 'missing_blob_hash');
   } else validateRemainingPayload(payloadCase, payload);
+}
+
+function hashList(value: unknown, name: string) {
+  unique(list(value ?? [], FRAMED_SYNC_LIMITS.maxBlobsPerTransfer).map((hash) => hex(digest(hash, name))), name);
 }
 
 function validateRequestPayload(payloadCase: ProtocolPayloadCase, payload: Record<string, unknown>) {
@@ -104,6 +109,7 @@ function validateRequestPayload(payloadCase: ProtocolPayloadCase, payload: Recor
   } else if (payloadCase === 'request_object_header') {
     text(payload.objectType, 'object_type'); text(payload.globalId, 'global_id');
     digest(payload.sourceStateHash, 'source_state_hash');
+    hashList(payload.omittedBodyHashes, 'omitted_body_hash');
   } else {
     digest(payload.streamHash, 'stream_hash');
     unsigned(payload.factCount, 'fact_count'); unsigned(payload.bodyCount, 'body_count');

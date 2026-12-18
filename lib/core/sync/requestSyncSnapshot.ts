@@ -1,5 +1,8 @@
+import { bytesToHex } from '@noble/hashes/utils.js';
+
 import { writeDailyFlowTableSnapshot } from './dailyFlowTableSnapshot.js';
 import type { DbPort } from './dbPort.js';
+import type { CanonicalBlob } from './framedSyncCanonicalManifest.js';
 import { hasInlineTextBody, loadFramedExternalDocumentBody } from './framedSyncExternalDocumentBody.js';
 import { revalidateFramedSyncInventorySource, requiredFramedSyncNodeVersionIds,
   type FramedSyncInventoryDifference } from './framedSyncInventory.js';
@@ -17,6 +20,11 @@ import { isNodeVersionIdentityOnly } from './syncNodeVersionHistory.js';
 
 async function writeNodes(db: DbPort, difference: FramedSyncInventoryDifference, files: RequestSyncFiles) {
   const requested = requiredFramedSyncNodeVersionIds(difference);
+  const held = new Set((difference.need.heldBodyHashes ?? []).map(hash => bytesToHex(hash)));
+  const carry = async (blob: CanonicalBlob, data: Uint8Array) => {
+    await files.writeBody(blob, data);
+    if (blob.byteLength && held.has(bytesToHex(blob.sha256))) files.omitBody(blob);
+  };
   for (const id of requested) {
     const scope = difference.sourceSnapshot.permanentlyDeleted ? 'deletion-only' : undefined;
     const record = await loadRetainedSyncNodeVersionFact(db, id, false, scope);
@@ -29,8 +37,8 @@ async function writeNodes(db: DbPort, difference: FramedSyncInventoryDifference,
     const fact = projection.manifest.facts[0];
     const body = fact?.blobs.find(blob => blob.role === 1);
     if (!fact || !body) throw new Error('request_sync_body_descriptor_missing');
-    await files.writeBody(body, projection.bodyBlob);
-    for (const alternative of projection.alternativeBodyBlobs ?? []) await files.writeBody(alternative.blob, alternative.data);
+    await carry(body, projection.bodyBlob);
+    for (const alternative of projection.alternativeBodyBlobs ?? []) await carry(alternative.blob, alternative.data);
     await files.writeFact(fact);
   }
   const related = await selectFramedSyncRelationReviewFactsWithDbPort(db, difference);

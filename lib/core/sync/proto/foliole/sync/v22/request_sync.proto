@@ -8,6 +8,7 @@ message RequestObjectHeader {
   string global_id = 3;
   bytes source_state_hash = 4;
   string current_version_id = 5;
+  repeated bytes omitted_body_hashes = 6;
 }
 message RequestObjectEnd {
   bytes request_id = 1;

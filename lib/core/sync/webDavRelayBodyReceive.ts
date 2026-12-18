@@ -136,7 +136,7 @@ async function receivePacket(input: Input, packet: Packet) {
     }
     const stream = await readFramedSyncStream(body);
     const result = await receiveRequestSyncBatch(host, { ...stream, context: scope.receive,
-      groupKey: input.groupKey, peerState: webDavRelayPeerState(scope), author: 'initiator', receiveReviewsIndependently: true,
+      groupKey: input.groupKey, peerState: webDavRelayPeerState(scope), author: 'initiator', receiveReviewsIndependently: true, rejectOmittedBodies: true,
       ...(signal ? { signal } : {}) });
     const failure = result.results.find(value => value.error);
     if (failure) throw new Error(failure.error);

@@ -23,6 +23,7 @@ export const CURRENT_SYNC_PROTOCOL_DESCRIPTOR = Object.freeze({
     'current-parent-order-sources-v1',
     'folder-enforced-priority-v1',
     'node-frontmatter-v1',
+    'held-body-omission-v1',
     'relayed-node-member-positions-v1',
     'canonical-attachment-storage-key-v1',
     'device-sync-groups-v1',
@@ -54,9 +55,9 @@ export const CURRENT_SYNC_PROTOCOL_DESCRIPTOR = Object.freeze({
     'workgroup-aead-v1',
     WORKGROUP_RESTORE_CAPABILITY
   ].sort()),
-  max_supported_version: 41,
-  min_supported_version: 41,
-  version: 41
+  max_supported_version: 42,
+  min_supported_version: 42,
+  version: 42
 } as const satisfies SyncProtocolDescriptor);
 
 export const REQUIRED_SYNC_PROTOCOL_CAPABILITIES = CURRENT_SYNC_PROTOCOL_DESCRIPTOR.capabilities;
