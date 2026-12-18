@@ -69,13 +69,22 @@ it('leaves nodes without a block, with a field already, or without a local body 
   expect(plan.skipped).toEqual([{ nodeId: 'done', reason: 'already_split' }, { nodeId: 'missing', reason: 'body_missing' }]);
 });
 
-it('skips the whole parent and child unit when an anchor lies inside the block or a child body is missing', () => {
+it('unlocates a highlight that reaches into the block and still moves the block out', () => {
   const body = `${YAML}Body highlight`;
   const parent = record('parent', body);
   const inside = record('inside', 'title', { parent_id: 'parent', anchor_link: anchor(4, 9, 'title'),
-    anchor_source_version_id: parent.version_id });
-  expect(planFrontmatterMigration([parent, inside])).toEqual({ migrated: [],
-    skipped: [{ nodeId: 'parent', reason: 'child_anchor_in_block' }] });
+    anchor_resolution_status: 'resolved', anchor_source_version_id: parent.version_id });
+  const plan = planFrontmatterMigration([parent, inside]);
+  expect(plan.skipped).toEqual([]);
+  const [card, moved] = plan.migrated;
+  expect(moved!.frontmatter).toBe(YAML);
+  expect(card!.record.snapshot).toMatchObject({ anchor_link: JSON.stringify({ id: 'a', kind: 'highlight' }),
+    anchor_resolution_status: 'unmapped_missing', anchor_source_version_id: moved!.record.version_id });
+});
+
+it('skips the whole parent and child unit when a child body is missing', () => {
+  const body = `${YAML}Body highlight`;
+  const parent = record('parent', body);
   const bodiless = { ...child(body, parent, 'highlight'), body_text: null };
   expect(planFrontmatterMigration([parent, bodiless]).skipped).toEqual([
     { nodeId: 'parent', reason: 'child_body_missing' }, { nodeId: 'child', reason: 'body_missing' }]);

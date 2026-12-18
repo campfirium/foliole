@@ -77,12 +77,13 @@ function anchorStatements(plan: FrontmatterMigrationPlan, rows: readonly LiveRow
     const parent = row.parent_id ? moved.get(row.parent_id) : undefined;
     if (!parent) return [];
     const shift = shiftAnchorLink(row.anchor_link, parent.frontmatter!.length);
-    // A row span that reaches into the block no longer fits the body: keep its old source version so repair still sees it.
-    const checked = shift.kind !== 'inside' && row.anchor_source_version_id === parent.previousVersionId;
-    if (shift.kind !== 'shifted' && !checked) return [];
-    return [{ sql: 'UPDATE nodes SET anchor_link = ?, anchor_source_version_id = ? WHERE id = ?',
-      params: [shift.kind === 'shifted' ? shift.value : row.anchor_link,
-        checked ? parent.record.version_id! : row.anchor_source_version_id, row.id] }];
+    const checked = row.anchor_source_version_id === parent.previousVersionId;
+    if (shift.kind === 'none' && !checked) return [];
+    const sourceVersionId = checked ? parent.record.version_id! : row.anchor_source_version_id;
+    const anchorLink = shift.kind === 'none' ? row.anchor_link : shift.value;
+    const unlocated = shift.kind === 'unlocated' ? ", anchor_resolution_status = 'unmapped_missing'" : '';
+    return [{ sql: `UPDATE nodes SET anchor_link = ?, anchor_source_version_id = ?${unlocated} WHERE id = ?`,
+      params: [anchorLink, sourceVersionId, row.id] }];
   });
 }
 

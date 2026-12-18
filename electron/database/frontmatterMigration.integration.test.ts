@@ -142,10 +142,11 @@ it('leaves facts kept only on the node row as they are', async () => {
     import_content_fingerprint: 'content', title: 'renamed here', updated_at: '2026-12-02T00:00:00.000Z', sync_dirty: 1 });
 });
 
-it('keeps the old source version of a row anchor that reaches into the block', async () => {
+it('unlocates a row anchor that reaches into the block', async () => {
   const device = await loaded();
-  const before = row(device, 'child');
   device.sqlite.prepare(`UPDATE nodes SET anchor_link = json_set(anchor_link, '$.locator.from', 0) WHERE id = 'child'`).run();
   migrate(device);
-  expect(row(device, 'child').anchor_source_version_id).toBe(before.anchor_source_version_id);
+  const child = row(device, 'child');
+  expect(JSON.parse(child.anchor_link as string)).toEqual({ id: 'a', kind: 'highlight' });
+  expect(child.anchor_resolution_status).toBe('unmapped_missing');
 });

@@ -6,7 +6,7 @@ import { buildResolutionRecord } from '../sync/syncNodeResolution.js';
 export const FRONTMATTER_MIGRATION_MAX_BYTES = 64 * 1024;
 
 export type FrontmatterMigrationSkipReason =
-  | 'already_split' | 'body_missing' | 'child_anchor_in_block' | 'child_body_missing' | 'too_large';
+  | 'already_split' | 'body_missing' | 'child_body_missing' | 'too_large';
 
 export interface FrontmatterMigrationStep {
   /** The body without its leading YAML block (the successor's body). */
@@ -23,11 +23,14 @@ export interface FrontmatterMigrationPlan {
 }
 
 type Snapshot = NativeSyncNodeRecord['snapshot'];
-type Shift = { kind: 'none' } | { kind: 'inside' } | { kind: 'shifted'; value: string };
+type Shift = { kind: 'none' } | { kind: 'shifted' | 'unlocated'; value: string };
 
 interface Patch { by: number; frontmatter: string | null; body: string | null; parentId: string | null }
 
-/** Offsets of a text anchor point into its parent's body; only those move when the YAML leaves the body. */
+/**
+ * Offsets of a text anchor point into its parent's body; only those move when the YAML leaves the body.
+ * A highlight that reaches into the block was made by mistake: it loses its place and its card stays.
+ */
 export function shiftAnchorLink(anchorLink: string | null, by: number): Shift {
   if (!anchorLink) return { kind: 'none' };
   let anchor: { locator?: Record<string, unknown> };
@@ -39,7 +42,10 @@ export function shiftAnchorLink(anchorLink: string | null, by: number): Shift {
     : isBodyTextSpan(locator) ? [locator] : [];
   if (!spans.length) return { kind: 'none' };
   if (spans.some(span => typeof span.from !== 'number' || typeof span.to !== 'number')) return { kind: 'none' };
-  if (spans.some(span => (span.from as number) < by)) return { kind: 'inside' };
+  if (spans.some(span => (span.from as number) < by)) {
+    delete anchor.locator;
+    return { kind: 'unlocated', value: JSON.stringify(anchor) };
+  }
   for (const span of spans) { span.from = (span.from as number) - by; span.to = (span.to as number) - by; }
   return { kind: 'shifted', value: JSON.stringify(anchor) };
 }
@@ -77,9 +83,6 @@ function patchParent(parent: NativeSyncNodeRecord, children: NativeSyncNodeRecor
   for (const child of children) {
     if (shiftAnchorLink(child.snapshot.anchor_link, block.bodyStart).kind === 'none') continue;
     if (typeof child.body_text !== 'string') { skipped.push({ nodeId, reason: 'child_body_missing' }); return null; }
-    if (shiftAnchorLink(child.snapshot.anchor_link, block.bodyStart).kind === 'inside') {
-      skipped.push({ nodeId, reason: 'child_anchor_in_block' }); return null;
-    }
   }
   return { by: block.bodyStart, frontmatter, body: source.slice(block.bodyStart), parentId: null };
 }
@@ -108,7 +111,7 @@ export function planFrontmatterMigration(nodes: readonly NativeSyncNodeRecord[])
     if (!patch) continue;
     own.set(node.object_id, patch);
     for (const child of children) {
-      if (shiftAnchorLink(child.snapshot.anchor_link, patch.by).kind === 'shifted') {
+      if (shiftAnchorLink(child.snapshot.anchor_link, patch.by).kind !== 'none') {
         shifts.set(child.object_id, { by: patch.by, parent: node });
       }
     }
@@ -123,7 +126,8 @@ export function planFrontmatterMigration(nodes: readonly NativeSyncNodeRecord[])
     if (patch?.frontmatter) snapshot.frontmatter = patch.frontmatter;
     if (shift) {
       const moved = shiftAnchorLink(node.snapshot.anchor_link, shift.by);
-      if (moved.kind === 'shifted') snapshot.anchor_link = moved.value;
+      if (moved.kind !== 'none') snapshot.anchor_link = moved.value;
+      if (moved.kind === 'unlocated') snapshot.anchor_resolution_status = 'unmapped_missing';
       // The check follows the parent's text; it moves to the successor only if it was made against its current version.
       if (node.snapshot.anchor_source_version_id === shift.parent.version_id) {
         snapshot.anchor_source_version_id = build(shift.parent).record.version_id;
