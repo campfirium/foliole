@@ -56,7 +56,8 @@ function stepStatements(step: FrontmatterMigrationStep, row: LiveRow, searchQueu
   // Positions on this device are character offsets into the body that just lost its leading block.
   if (step.frontmatter) {
     const cut = step.frontmatter.length;
-    statements.push(
+    // The row now names the shorter body's hash; its bytes must exist like those of any other stored body.
+    statements.push(...bodyBlobStatements(step.body, now),
       { sql: 'UPDATE node_reading_host_state SET reading_position = MAX(0, reading_position - ?) WHERE node_id = ?',
         params: [cut, step.nodeId] },
       { sql: `UPDATE node_view_state SET reading_offset = MAX(0, reading_offset - ?),
@@ -68,6 +69,16 @@ function stepStatements(step: FrontmatterMigrationStep, row: LiveRow, searchQueu
       { sql: INSERT_NODE_SEARCH_PENDING_SQL, params: [step.nodeId, now, now] });
   }
   return statements;
+}
+
+function bodyBlobStatements(body: string, now: string): Statement[] {
+  const hash = hashTextBody(body);
+  const data = new TextEncoder().encode(body);
+  return [{ sql: `INSERT INTO content_blobs (hash, storage_key, kind, mime_type, compression, original_size_bytes,
+      stored_size_bytes, original_sha256, stored_sha256, availability, created_at, cached_at, last_verified_at)
+      VALUES (?, ?, 'text_body', 'text/plain', 'none', ?, ?, ?, ?, 'local', ?, ?, ?) ON CONFLICT(hash) DO NOTHING`,
+  params: [hash, `text/${hash}`, data.length, data.length, hash, hash, now, now, now] },
+  { sql: 'INSERT INTO content_blob_data (hash, data) VALUES (?, ?) ON CONFLICT(hash) DO NOTHING', params: [hash, data] }];
 }
 
 /** The highlights this device shows into a body that lost its leading block, moved from where the row has them. */
@@ -107,9 +118,20 @@ export function frontmatterMigrationStatements(plan: FrontmatterMigrationPlan, r
   return statements;
 }
 
-/** The enclosing schema transaction owns atomicity: a failure leaves no node half moved and the step reruns whole. */
-export function migrateNodeFrontmatter(sqlite: DatabaseMigrationTarget, now = new Date().toISOString()) {
-  const plan = planFrontmatterMigration(sourceRecords(sqlite.prepare(SOURCE_SQL).all() as SourceRow[]));
+/** Only the given nodes and the children anchored in them, as the migration would have seen them. */
+function scopedRecords(records: NativeSyncNodeRecord[], nodeIds?: ReadonlySet<string>) {
+  if (!nodeIds) return records;
+  return records.filter(record => nodeIds.has(record.object_id) ||
+    (record.snapshot.parent_id != null && nodeIds.has(record.snapshot.parent_id)));
+}
+
+/**
+ * The enclosing schema transaction owns atomicity: a failure leaves no node half moved and the step reruns whole.
+ * `nodeIds` limits the move to nodes whose current version only became complete after the schema step ran.
+ */
+export function migrateNodeFrontmatter(sqlite: DatabaseMigrationTarget, now = new Date().toISOString(),
+  nodeIds?: ReadonlySet<string>) {
+  const plan = planFrontmatterMigration(scopedRecords(sourceRecords(sqlite.prepare(SOURCE_SQL).all() as SourceRow[]), nodeIds));
   const rows = sqlite.prepare(ROW_SQL).all() as LiveRow[];
   for (const statement of frontmatterMigrationStatements(plan, rows, true, now)) {
     sqlite.prepare(statement.sql).run(...statement.params);

@@ -7,7 +7,9 @@ import { loadNodeDocument } from './harness/localDataFileAcceptance';
 import { expectWorkspaceShell } from './harness/settings';
 
 const ID = 't291-legacy-body';
-const BODY = '---\nauthor: Ada\n---\nCanonical historical article.\n';
+const HEADER = '---\nauthor: Ada\n---\n';
+const BODY = 'Canonical historical article.\n';
+const LEGACY = HEADER + BODY;
 
 async function readFacts(session: DesktopSession) {
   return session.electronApp.evaluate(async (_, id) => {
@@ -16,7 +18,7 @@ async function readFacts(session: DesktopSession) {
       await new Promise<void>(resolve => setImmediate(resolve));
     return connection.runWithDatabaseConnectionOwner(() => {
       const db = connection.openDatabaseConnection().sqlite;
-      return { node: db.prepare('SELECT current_version_id, content FROM nodes WHERE id = ?').get(id),
+      return { node: db.prepare('SELECT current_version_id, content, frontmatter FROM nodes WHERE id = ?').get(id),
         versions: db.prepare('SELECT version_id, parent_version_id, body_text FROM node_sync_versions WHERE object_id = ?').all(id),
         repair: db.prepare("SELECT * FROM legacy_body_migration_progress WHERE migration_id = 'legacy-current-body-v1'").get() };
     });
@@ -30,8 +32,8 @@ async function prepareLegacyLibrary(session: DesktopSession) {
       { id: 'legacy-holder', content: '', title: 'Fixture folder', kind: 'folder' },
       { id, content, title: 'Historical body', kind: 'topic' }
     ], { persist: true });
-  }, { id: ID, content: BODY });
-  await expect.poll(async () => (await loadNodeDocument(session.firstWindow, ID))?.content).toBe(BODY);
+  }, { id: ID, content: LEGACY });
+  await expect.poll(async () => (await loadNodeDocument(session.firstWindow, ID))?.content).toBe(LEGACY);
   return await session.electronApp.evaluate(async (_, { id, body }) => {
     const require = process.getBuiltinModule('module')!.createRequire(`${process.cwd()}/package.json`);
     const connection = require(`${process.cwd()}/dist/electron/database/connection.js`);
@@ -67,7 +69,7 @@ async function prepareLegacyLibrary(session: DesktopSession) {
       return { version: node.current_version_id, dbPath,
         legacyBody: db.prepare('SELECT body_text FROM node_sync_versions WHERE version_id = ?').pluck().get(node.current_version_id) };
     });
-  }, { id: ID, body: BODY });
+  }, { id: ID, body: LEGACY });
 }
 
 test('upgrades an isolated legacy library, reads and edits its repaired body and survives process restart', async ({ desktopSession }, testInfo) => {
@@ -80,13 +82,18 @@ test('upgrades an isolated legacy library, reads and edits its repaired body and
     await desktopSession.electronApp.close();
     restarted = await launchDesktopSession({ env });
     await expectWorkspaceShell(restarted.firstWindow);
-    await expect.poll(async () => (await loadNodeDocument(restarted!.firstWindow, ID))?.content).toBe(BODY);
+    // The leading YAML moves out of the repaired body even though the schema step found the version empty.
+    await expect.poll(() => loadNodeDocument(restarted!.firstWindow, ID)).toMatchObject({ content: BODY, frontmatter: HEADER });
     await restarted.firstWindow.evaluate((id) => window.__folioleWorkspaceDebug?.openNode?.(id), ID);
     await expect.poll(() => restarted!.firstWindow.evaluate(() => window.__folioleDebug?.getEditorContent?.('prompt-editor'))).toBe(BODY);
     const after = await readFacts(restarted);
     expect(after.node.current_version_id).not.toBe(fixture.version);
     expect(after.versions.find((row: { version_id: string }) => row.version_id === fixture.version)?.body_text).toBe('');
-    expect(after.versions.find((row: { version_id: string }) => row.version_id === after.node.current_version_id)?.body_text).toBe(BODY);
+    expect(after.node).toMatchObject({ content: BODY, frontmatter: HEADER });
+    const current = after.versions.find((row: { version_id: string }) => row.version_id === after.node.current_version_id);
+    expect(current?.body_text).toBe(BODY);
+    // The repair's own version keeps the whole legacy text and is the parent of the move.
+    expect(after.versions.find((row: { version_id: string }) => row.version_id === current?.parent_version_id)?.body_text).toBe(LEGACY);
     const edited = `${BODY}Persisted edit after upgrade.`;
     await restarted.firstWindow.locator('.prompt-editor-host .cm-content').focus();
     await restarted.firstWindow.evaluate((position) => window.__folioleDebug?.setEditorSelection?.('prompt-editor', position, position), BODY.length);

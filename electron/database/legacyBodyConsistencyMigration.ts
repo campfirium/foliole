@@ -1,6 +1,7 @@
 import { decodeTextBodyBlobData, hashTextBody } from '../../lib/core/database/contentBodyBlobs.js';
 import { readDataMigrationState } from '../../lib/core/database/dataMigrationState.js';
 import type { DatabaseDriver } from '../../lib/core/database/driver.js';
+import { migrateNodeFrontmatter } from '../../lib/core/database/frontmatterMigration.js';
 import { isLegacyPdfImportPlaceholder } from '../../lib/core/database/legacyPdfImportPlaceholder.js';
 import { projectNodeInlineContent } from '../../lib/core/database/nodeInlineProjection.js';
 import { storedSyncNodeVersionBody } from '../../lib/core/sync/syncNodeGraph.js';
@@ -80,6 +81,7 @@ export function migrateLegacyBodyConsistency(connection: Pick<DatabaseConnection
   const progress = readBodyMigrationProgress(driver, BODY_REPAIR_ID) ?? initialBodyMigrationProgress(BODY_REPAIR_ID, 'consistency');
   const retry = Boolean(readBodyMigrationProgress(driver, BODY_REPAIR_ID));
   let protectedCount = 0;
+  const repaired = new Set<string>();
   if (!fresh) for (const row of loadConsistencyCandidates(driver, retry)) {
     driver.execute('DELETE FROM legacy_body_migration_protections WHERE migration_id = ? AND object_id = ?', [BODY_REPAIR_ID, row.id]);
     const inspection = inspectCandidate(driver, row);
@@ -95,9 +97,11 @@ export function migrateLegacyBodyConsistency(connection: Pick<DatabaseConnection
       if (inspection.repair && row.current_version_id && repairCurrentVersionBodyWithDriver(driver, {
         nodeId: row.id, expectedVersionId: row.current_version_id, expectedBodyBlobHash: row.body_blob_hash,
         hostName, now: new Date().toISOString()
-      })) progress.changed++;
+      })) { progress.changed++; repaired.add(row.id); }
     }
   }
+  // The leading YAML move skipped these while their current version lacked the body; it applies now that it has it.
+  if (repaired.size) migrateNodeFrontmatter(connection.sqlite, new Date().toISOString(), repaired);
   saveBodyMigrationProgress(connection, progress, protectedCount === 0);
   if (fresh) for (const id of [BODY_COLLECTION_ID, BODY_RECLAIM_ID]) {
     saveBodyMigrationProgress(connection, initialBodyMigrationProgress(id, 'done'), true);
