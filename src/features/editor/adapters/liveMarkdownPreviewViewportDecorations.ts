@@ -1,6 +1,7 @@
 import { type Range } from '@codemirror/state';
 import { Decoration } from '@codemirror/view';
 
+import { hasTextBesideImages } from '../model/imageLineText';
 import { collectAiCitationMarkerMatches } from '../model/inlineMarkdownMatches';
 import type { InlinePresentationPlan } from '../model/inlinePresentationPlans';
 import type { InlineTextDecorationPlan } from '../model/inlineTextDecorationPlans';
@@ -49,10 +50,15 @@ function applyInlinePresentationPlan(ranges: Range<Decoration>[], plan: InlinePr
 
 function addPreviewImageDecorations(
   ranges: Range<Decoration>[],
+  lineFrom: number,
+  lineText: string,
   plan: ViewportPreviewLinePlan['plan'],
   context: PreviewDecorationContext
 ) {
   if (!plan.imageVisible) return;
+  if (plan.imageMatches.length && hasTextBesideImages(lineFrom, lineText, plan.imageMatches)) {
+    addLine(ranges, lineFrom, 'cm-line-image-with-text');
+  }
   addImageDecorations(
     ranges,
     plan.imageMatches,
@@ -93,7 +99,7 @@ export function addPreviewViewportDecorations(
     if (context.mermaidLineFroms?.has(lineFrom)) continue;
     if (plan.lineClass) addLine(ranges, lineFrom, plan.lineClass);
     if (context.hideLinkReferenceDefinition(ranges, lineFrom)) continue;
-    addPreviewImageDecorations(ranges, plan, context);
+    addPreviewImageDecorations(ranges, lineFrom, lineText, plan, context);
     addPreviewPrefixDecorations(ranges, lineFrom, lineText, plan, context);
     addThematicBreakDecoration(ranges, lineFrom, lineText, plan.showSyntaxOnLine, plan.isThematicBreak);
     addCodeFenceDecoration(ranges, lineFrom, lineText, plan.showSyntaxOnLine, plan.isCodeFenceLine);
