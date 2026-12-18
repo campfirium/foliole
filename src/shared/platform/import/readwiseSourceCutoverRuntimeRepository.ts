@@ -3,6 +3,7 @@ import type {
   NativeReadwiseSourceCutoverPreview,
   NativeReadwiseSourceCutoverResult
 } from '../../../../lib/platform/nativeReadwiseSourceCutoverContract';
+import { refreshRuntimeExternalSearchFolders } from '../externalSearchRuntimeRepository';
 import { getRuntimeInvoke } from '../runtimeInvoke';
 
 export async function previewReadwiseSourceCutoverInRuntime(): Promise<NativeReadwiseSourceCutoverPreview> {
@@ -14,7 +15,9 @@ export async function previewReadwiseSourceCutoverInRuntime(): Promise<NativeRea
 
 export async function runReadwiseSourceCutoverInRuntime(): Promise<NativeReadwiseSourceCutoverResult> {
   const invoke = getRuntimeInvoke();
-  return invoke
-    ? invoke(NATIVE_COMMANDS.runReadwiseSourceCutover)
-    : { error_reason: 'request_failed', migrated_count: 0, status: 'failed', unmatched_count: 0 };
+  if (!invoke) return { error_reason: 'request_failed', migrated_count: 0, status: 'failed', unmatched_count: 0 };
+  const result = await invoke(NATIVE_COMMANDS.runReadwiseSourceCutover);
+  // The migration writes External documents, so the sidebar's source list is stale until it is reloaded.
+  await refreshRuntimeExternalSearchFolders();
+  return result;
 }
