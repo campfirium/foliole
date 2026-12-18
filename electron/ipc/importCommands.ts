@@ -246,7 +246,7 @@ async function handleTextImportCommand(
       const isReadwiseDocument = await runWithDatabaseConnectionOwner(() =>
         Boolean(loadReadwiseApiExternalReference(documentId)));
       const result = isReadwiseDocument
-        ? await runWithDatabaseConnectionOwner(() => promoteReadwiseApiExternalDocument(documentId))
+        ? await promoteReadwiseApiExternalDocument(documentId)
         : await runImportForMirrorDocument(documentId, args);
       notifyIfTextImportChanged(result, resolveTargetWindow(context));
       return result;
