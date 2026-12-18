@@ -12,7 +12,7 @@ import {
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
 import { asBoolean, asString, asStringArray } from '../ipc/commandParsers.js';
 
-import { addFeedSubscription } from './feedFetcher.js';
+import { addFeedSubscription, FeedWebPageError } from './feedFetcher.js';
 import { readFeedItemWithLibraryMatch, saveFeedItemCommand } from './feedLibrarySaveCommand.js';
 import { handleFeedManagementCommand, isFeedManagementCommand } from './feedManagementCommands.js';
 import {
@@ -105,7 +105,12 @@ export function handleFeedCommand(command: string, args: Record<string, unknown>
         groupName: typeof args.groupName === 'string' ? args.groupName : null,
         url: asString(args.url, 'url')
       };
-      return runFeedFetchExclusive(() => addFeedSubscription(createFeedFetcherDeps(), input)).finally(rescheduleFeedFetching);
+      return runFeedFetchExclusive(() => addFeedSubscription(createFeedFetcherDeps(), input))
+        .catch((error: unknown) => {
+          if (error instanceof FeedWebPageError) return { webPage: error.webPage };
+          throw error;
+        })
+        .finally(rescheduleFeedFetching);
     }
   }
 }

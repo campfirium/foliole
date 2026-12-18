@@ -12,9 +12,11 @@ import type { DatabaseMigrationTarget } from '../../lib/core/database/migrationT
 import { FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/feedSidecarSchema.js';
 import { getFeedSubscription, listFeedItems, listFeedSubscriptions } from '../../lib/core/feed/feedStore.js';
 import { processFeedResponse } from '../../lib/core/feed/processFeedResponse.js';
+import { webListAddress } from '../../lib/core/feed/webListRule.js';
 
 import {
   addFeedSubscription,
+  FeedWebPageError,
   refreshAllFeedSubscriptions,
   refreshFeedSubscription,
   type FeedFetcherDeps
@@ -229,4 +231,22 @@ it('finds the site icon once after a fetch, stores it on the synced source and l
   clock += 31 * 24 * 60 * 60 * 1000;
   await refreshFeedSubscription(iconDeps, subscription.id);
   expect(requests.filter((request) => request.url === '/i.png').length).toBe(before + 1);
+});
+
+it('offers the post list of a page without a feed and follows the picked one', async () => {
+  let count = 3;
+  routes['/news'] = (_request, response) => {
+    response.writeHead(200, { 'content-type': 'text/html' });
+    response.end(`<html><head><title>Lab news</title></head><body><main>${Array.from({ length: count }, (_, index) =>
+      `<article><a href="/news/item-${index}">A news post titled number ${index}</a></article>`).reverse().join('')}</main></body></html>`);
+  };
+  const offer = await addFeedSubscription(deps(), { url: `${base}/news` }).catch((error: unknown) => error);
+  if (!(offer instanceof FeedWebPageError)) throw new Error('No list was offered.');
+  expect(listFeedSubscriptions(sqlite)).toHaveLength(0);
+  const added = await addFeedSubscription(deps(), { url: webListAddress(offer.webPage.url, offer.webPage.lists[0]!.shape) });
+  expect(added.inserted).toBe(3);
+  expect(added.subscription).toMatchObject({ autoFullText: true, title: 'Lab news' });
+  count = 4;
+  clock += 60 * 60 * 1000;
+  expect(await refreshFeedSubscription(deps(), added.subscription.id)).toMatchObject({ error: null, inserted: 1 });
 });

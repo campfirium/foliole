@@ -1,5 +1,6 @@
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import type { FeedSubscriptionPatch } from '../../../../lib/core/feed/feedSubscriptions';
+import type { FeedAddResult } from '../../../../lib/platform/nativeFeedContract';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
 import { requestAppConfirmation, requestAppTextInput } from '../../../shared/ui';
@@ -26,10 +27,16 @@ export async function refreshAllFeedSubscriptions(t: ReturnType<typeof useLocali
   }
 }
 
-/** Subscribes to a feed or website URL and reports the result; returns true when added. */
+export type FeedWebPage = Extract<FeedAddResult, { webPage: unknown }>['webPage'];
+
+/**
+ * Subscribes to a feed or website URL and reports the result. Returns true when
+ * added, or the page's post lists when it has no feed and one must be picked.
+ */
 export async function addFeedSubscriptionWithNotice(url: string, t: ReturnType<typeof useLocalization>['t']) {
   try {
     const result = await getFeedRepository()!.addSubscription(url.trim());
+    if ('webPage' in result) return result.webPage;
     notifyFeedDataChanged();
     showAppRuntimeNotice(t('desktop.feed.added', { count: result.inserted, title: result.subscription.title }), 'success');
     return true;

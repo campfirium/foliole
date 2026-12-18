@@ -4,8 +4,14 @@ import type { FeedRemoteSource } from '../core/feed/feedRemoteSources.js';
 import type { FeedFetchSettings } from '../core/feed/feedSchedule.js';
 import type { FeedItem, FeedItemFilter, FeedItemSummary, FeedSourceItemStats, FeedSubscription, FeedSubscriptionPatch } from '../core/feed/feedStore.js';
 import type { OpmlFeedEntry } from '../core/feed/opml.js';
+import type { WebPageLists } from '../core/feed/webListExtract.js';
 
 import { NATIVE_COMMANDS } from './nativeCommands.js';
+
+/** Either a subscription, or the post lists of a page that has no feed. */
+export type FeedAddResult =
+  | { created: boolean; inserted: number; subscription: FeedSubscription }
+  | { webPage: WebPageLists & { url: string } };
 
 export interface FeedRefreshSummary {
   error: string | null;
@@ -139,7 +145,7 @@ export interface NativeFeedCommandMap {
   [NATIVE_COMMANDS.fetchFeedItemFullText]: { args: { itemId: string }; result: FeedFullTextResult };
   [NATIVE_COMMANDS.addFeedSubscription]: {
     args: { groupName?: string | null; url: string };
-    result: { created: boolean; inserted: number; subscription: FeedSubscription };
+    result: FeedAddResult;
   };
   /** Without `sourceIds`, every subscription not backing off from failures. */
   [NATIVE_COMMANDS.refreshFeedSubscriptions]: { args: { sourceIds?: string[] } | undefined; result: FeedRefreshSummary[] };
