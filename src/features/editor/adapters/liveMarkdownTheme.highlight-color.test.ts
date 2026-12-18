@@ -74,6 +74,6 @@ it('offsets the paragraph marker by the content font size on zero-font image lin
     .join('\n');
 
   expect(cssText).toMatch(
-    /\.cm-paragraph-marker-line:has\(\.cm-md-image-widget-block\)::before \{left: calc\(-1\.2 \* var\(--content-panel-font-size, 1\.0625rem\)\);\}/
+    /\.cm-paragraph-marker-line:not\(\.cm-line-image-with-text\):has\(\.cm-md-image-widget-block\)::before \{left: calc\(-1\.2 \* var\(--content-panel-font-size, 1\.0625rem\)\);\}/
   );
 });

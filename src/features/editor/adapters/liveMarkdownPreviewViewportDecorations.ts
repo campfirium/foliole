@@ -56,7 +56,7 @@ function addPreviewImageDecorations(
   context: PreviewDecorationContext
 ) {
   if (!plan.imageVisible) return;
-  if (plan.imageMatches.length && hasTextBesideImages(lineFrom, lineText, plan.imageMatches)) {
+  if (plan.imageMatches.length && hasTextBesideImages(lineFrom, lineText, plan.imageMatches, plan.showSyntaxOnLine)) {
     addLine(ranges, lineFrom, 'cm-line-image-with-text');
   }
   addImageDecorations(

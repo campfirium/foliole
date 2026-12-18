@@ -49,7 +49,8 @@ export const liveMarkdownTheme = EditorView.theme({
   '.cm-line-code, .cm-line-code-fence, .cm-md-inline-code, .cm-md-math-widget-inline, .cm-md-math-widget-block, .cm-line-math-block': { fontWeight: '400', textAutospace: 'no-autospace' },
   '.cm-md-frontmatter-compact, .cm-md-frontmatter-header, .cm-md-frontmatter-meta-line': { textAutospace: 'no-autospace' },
   '.cm-line.cm-line-paragraph': { paddingBottom: 'var(--content-panel-paragraph-spacing, 0.75em)' },
-  '.cm-line:not(.cm-line-image-with-text):has(.cm-md-image-widget-block)': { fontSize: '0', lineHeight: '0', minHeight: '0' },
+  // :where keeps the weight of the plain selector, so heading and hidden-line rules still win.
+  '.cm-line:has(.cm-md-image-widget-block):where(:not(.cm-line-image-with-text, :has(.cm-md-image-widget-inline)))': { fontSize: '0', lineHeight: '0', minHeight: '0' },
   '.cm-line.cm-line-h1': { fontSize: 'var(--content-panel-h1-font-size, 1.5rem)', fontWeight: 'var(--content-panel-heading-font-weight, 700)', letterSpacing: '-0.01em', paddingBottom: liveMarkdownSpacing.h1BlockEnd, paddingTop: liveMarkdownSpacing.h1BlockStart },
   '.cm-line.cm-line-h2': { fontSize: 'var(--content-panel-h2-font-size, 1.25rem)', fontWeight: '700', paddingBottom: liveMarkdownSpacing.h2BlockEnd, paddingTop: liveMarkdownSpacing.h2BlockStart },
   '.cm-line.cm-line-h3': { fontSize: 'var(--content-panel-h3-font-size, 1.08rem)', fontWeight: 'var(--content-panel-subheading-font-weight, 650)', paddingTop: liveMarkdownSpacing.h3BlockStart },
@@ -228,7 +229,7 @@ export const liveMarkdownTheme = EditorView.theme({
     width: '3px'
   },
   // An image-only block line has a zero font size, so an em offset would put the marker under the image.
-  '.cm-paragraph-marker-line:has(.cm-md-image-widget-block)::before': {
+  '.cm-paragraph-marker-line:not(.cm-line-image-with-text):has(.cm-md-image-widget-block)::before': {
     left: 'calc(-1.2 * var(--content-panel-font-size, 1.0625rem))'
   },
   '.cm-activeLine': { backgroundColor: 'transparent' },

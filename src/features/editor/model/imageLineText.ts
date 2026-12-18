@@ -1,10 +1,17 @@
 import type { MarkdownImageMatch } from './markdownImageTypes';
 
-const BLOCK_PREFIX = /^(?:\s*(?:>|[-+*]\s|\d+[.)]\s|#{1,6}\s|\[[ xX]\]\s|\[![\w-]+\][-+]?))*/;
+// Only quote and heading syntax is hidden in preview; list, task and callout markers stay on screen.
+const HIDDEN_PREFIX = /^\s*(?:(?:>|#{1,6}\s)\s*)*/;
 const LINK_DESTINATION = /\]\([^)]*\)/g;
+const VISIBLE_CHARACTER = /[^\s=*_~[\]]/;
 
-/** Whether a line shows any words besides its images; prefixes and link targets are hidden in preview. */
-export function hasTextBesideImages(lineFrom: number, lineText: string, images: readonly MarkdownImageMatch[]) {
+/** Whether a line shows anything besides its images. */
+export function hasTextBesideImages(
+  lineFrom: number,
+  lineText: string,
+  images: readonly MarkdownImageMatch[],
+  prefixShown = false
+) {
   let rest = '';
   let end = 0;
   for (const image of images) {
@@ -12,5 +19,6 @@ export function hasTextBesideImages(lineFrom: number, lineText: string, images: 
     end = image.to - lineFrom;
   }
   rest += lineText.slice(end);
-  return /[\p{L}\p{N}]/u.test(rest.replace(BLOCK_PREFIX, '').replace(LINK_DESTINATION, ']'));
+  const content = prefixShown ? rest : rest.replace(HIDDEN_PREFIX, '');
+  return VISIBLE_CHARACTER.test(content.replace(LINK_DESTINATION, ']'));
 }
