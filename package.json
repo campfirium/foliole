@@ -305,7 +305,7 @@
     "knip": "6.55.0",
     "node-gyp": "13.2.0",
     "playwright": "1.65.2",
-    "postcss": "8.5.34",
+    "postcss": "8.5.35",
     "postject": "1.0.0-alpha.6",
     "prettier": "3.10.2",
     "tailwindcss": "4.3.5",
