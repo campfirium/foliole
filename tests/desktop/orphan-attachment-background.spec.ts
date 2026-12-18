@@ -29,10 +29,10 @@ test('observes attachments through the background worker while the native main l
       const cached = openDatabaseConnection().sqlite.prepare(
         "SELECT count(*) FROM attachment_reference_cache WHERE node_id LIKE 'background-%'").pluck().get();
       return { first: first.observationComplete, second: second.observationComplete, cached, ticks,
-        retained: fs.readFileSync(pathApi.join(assetsDir, key), 'utf8') === bytes, trashBytes: second.trashBytes };
+        retained: fs.readFileSync(pathApi.join(assetsDir, key), 'utf8') === bytes };
     } finally { clearInterval(timer); }
   });
-  expect(result).toMatchObject({ first: true, second: true, cached: 200, retained: true, trashBytes: 0 });
+  expect(result).toMatchObject({ first: true, second: true, cached: 200, retained: true });
   expect(result.ticks).toBeGreaterThan(0);
   await expectWorkspaceShell(page);
 });

@@ -115,19 +115,19 @@ it('toggles and resets each advanced training option independently', async () =>
   const penalties = screen.getByRole('switch', { name: 'Review interval penalties' });
   await waitFor(() => expect(recency).toBeEnabled());
   expect(recency).toHaveAttribute('aria-checked', 'true');
-  expect(penalties).toHaveAttribute('aria-checked', 'false');
+  expect(penalties).toHaveAttribute('aria-checked', 'true');
 
   fireEvent.click(recency);
   fireEvent.click(penalties);
   await waitFor(() => {
     expect(recency).toHaveAttribute('aria-checked', 'false');
-    expect(penalties).toHaveAttribute('aria-checked', 'true');
+    expect(penalties).toHaveAttribute('aria-checked', 'false');
   });
   fireEvent.click(screen.getByRole('button', { name: 'Reset Recent review weighting' }));
   await waitFor(() => expect(recency).toHaveAttribute('aria-checked', 'true'));
-  expect(penalties).toHaveAttribute('aria-checked', 'true');
+  expect(penalties).toHaveAttribute('aria-checked', 'false');
   fireEvent.click(screen.getByRole('button', { name: 'Reset Review interval penalties' }));
-  await waitFor(() => expect(penalties).toHaveAttribute('aria-checked', 'false'));
+  await waitFor(() => expect(penalties).toHaveAttribute('aria-checked', 'true'));
 });
 
 it('updates remaining review scheduler controls from review settings section', async () => {

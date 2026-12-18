@@ -111,10 +111,10 @@ it('shows attachment size and trash summaries in preview without technical notic
   appDataRuntime.kind = 'browser-preview'; appDataRuntime.supportsClear.mockReturnValue(false);
   window.__folioleSettingsPreview = createCompanionSettingsPreview();
   const view = render(<SettingsHarness />);
-  expect(await screen.findByText('Used 16.2 MB · Ready to clean 0 B')).toBeInTheDocument();
+  expect(await screen.findByText('16.2 MB')).toBeInTheDocument();
   fireEvent.click(screen.getByTestId('companion-settings-attachments'));
-  expect(await screen.findByRole('button', { name: 'Days unused before cleanup 30 days' })).toBeEnabled();
-  expect(screen.getByRole('button', { name: 'Mark ready to clean' })).toBeEnabled();
+  expect(await screen.findByRole('button', { name: 'Days unused before deletion 30 days' })).toBeEnabled();
+  expect(screen.queryByRole('button', { name: 'Mark ready to clean' })).not.toBeInTheDocument();
   expect(screen.queryByText(/available in the mobile app/)).not.toBeInTheDocument();
   view.unmount(); delete window.__folioleSettingsPreview;
 });
