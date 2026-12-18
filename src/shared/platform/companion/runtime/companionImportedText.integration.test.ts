@@ -76,3 +76,20 @@ it('persists nested EPUB sibling order with work proportional to the number of c
     library.close();
   }
 });
+
+it('separates leading YAML from an imported file into the properties field', async () => {
+  library = await openCompanionImportTestDatabase();
+  const prepared = createPreparedDesktopTextImport({
+    content: '---\nauthor: Lin Test\n# note\n---\nQuartz alpha', fileName: 'note.md', filePath: 'note.md', kind: 'markdown',
+    importedAt: '2026-01-01T00:00:00.000Z', sourceTrackingMode: 'untracked'
+  });
+  try {
+    const root = await library.db.transaction(db => persistCompanionImportedTextWithDb(db, prepared, INBOX_NODE_ID));
+    const [row] = await library.db.query<{ frontmatter: string | null }>('SELECT frontmatter FROM nodes WHERE id = ?', [root.id]);
+    expect(row?.frontmatter).toBe('---\nauthor: Lin Test\n# note\n---\n');
+    expect(root.content).toBe('Quartz alpha');
+  } finally {
+    await settleCompanionNodeVersionCollections();
+    library.close();
+  }
+});

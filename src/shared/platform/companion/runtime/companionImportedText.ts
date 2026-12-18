@@ -9,6 +9,7 @@ import type { PreparedBookNode } from '../../../../../lib/core/import/epub/epubP
 import { createEpubGeneratedNodeId } from '../../../../../lib/core/import/epubGeneratedNodeIdentity';
 import { planImportBodyParts } from '../../../../../lib/core/import/importBodyPartPlan';
 import { importedTitleCandidate } from '../../../../../lib/core/import/importedTitleCandidate';
+import { splitNodeFrontmatterAndBody } from '../../../../../lib/core/markdown/leadingFrontmatter';
 import { resolveNodeOpeningText } from '../../../../../lib/core/nodes/nodeOpeningPreview';
 import { saveLocalCurrentParentOrderWithDbPort } from '../../../../../lib/core/sync/currentParentOrderStore';
 import type { DbPort } from '../../../../../lib/core/sync/dbPort';
@@ -24,10 +25,12 @@ export async function persistCompanionImportedTextWithDb(db: DbPort, prepared: P
   imageSources?: Record<string, string>) {
   if (!prepared.content.trim()) throw new Error('The selected file has no readable text.');
   const title = await resolveTitle(db, prepared.nodeTitle);
+  // The record and fingerprints keep the source as read; only the stored topic separates its leading YAML.
+  const { body, frontmatter } = splitNodeFrontmatterAndBody(prepared.content);
   const node: WorkspaceNodeSnapshot = {
     id: `node-${crypto.randomUUID()}`, parentNodeId, kind: 'topic', title,
-    content: prepared.content, isTitleManual: true, hideTitleHeading: prepared.hideTitleHeading,
-    openingText: resolveNodeOpeningText(prepared.content, title), anchorLink: null,
+    content: body, frontmatter, isTitleManual: true, hideTitleHeading: prepared.hideTitleHeading,
+    openingText: resolveNodeOpeningText(body, title), anchorLink: null,
     createdAt: prepared.importedAt, updatedAt: prepared.importedAt, reading: null, reveal: null, review: null,
     importSourceFingerprint: prepared.sourceFingerprint, importContentFingerprint: prepared.contentFingerprint,
     resourceReferences, ...(imageSources && Object.keys(imageSources).length ? { imageSources } : {})
@@ -93,7 +96,7 @@ function buildImportedBookNodes(node: WorkspaceNodeSnapshot, prepared: PreparedI
     const id = createEpubGeneratedNodeId(hashTextBody(`${prepared.sourceFingerprint}\u001f${chapter.key}`));
     ids.set(chapter.key, id);
     const parentId = chapter.parentKey ? ids.get(chapter.parentKey) ?? node.id : node.id;
-    const child = { ...node, id, title: chapter.title, content: chapter.content,
+    const child = { ...node, id, title: chapter.title, content: chapter.content, frontmatter: null,
       hideTitleHeading: chapter.hideTitleHeading, resourceReferences: chapter.resourceReferences,
       openingText: resolveNodeOpeningText(chapter.content, chapter.title),
       parentNodeId: parentId };

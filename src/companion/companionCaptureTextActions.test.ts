@@ -71,6 +71,24 @@ describe('companion capture text actions', () => {
   });
 });
 
+describe('companion capture with leading YAML', () => {
+  it('keeps the YAML in the properties field and titles the topic from its body', async () => {
+    const { persistCompanionCapturedText } = await import('./companionCaptureTextActions');
+
+    const result = await persistCompanionCapturedText({
+      deviceId: 'android-device',
+      snapshot: createSnapshot(),
+      text: '---\nauthor: Lin Test\n---\nQuartz alpha'
+    });
+
+    expect(result.snapshot.nodesById[result.nodeId]).toMatchObject({
+      content: 'Quartz alpha',
+      frontmatter: '---\nauthor: Lin Test\n---\n',
+      title: 'Quartz alpha'
+    });
+  });
+});
+
 describe('companion shared text delivery', () => {
   it('preserves shared boundary whitespace and reuses a stable delivery node', async () => {
     const { persistCompanionCapturedText } = await import('./companionCaptureTextActions');

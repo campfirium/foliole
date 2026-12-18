@@ -1,5 +1,6 @@
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
 import type { WorkspaceNodeSnapshot } from '../../lib/core/database/workspaceSnapshotHelpers';
+import { splitNodeFrontmatterAndBody } from '../../lib/core/markdown/leadingFrontmatter';
 import { resolveNodeOpeningText } from '../../lib/core/nodes/nodeOpeningPreview';
 import type { DbPort } from '../../lib/core/sync/dbPort';
 import type { NativeSyncNodeRecord } from '../../lib/platform/nativeSyncContract';
@@ -46,16 +47,18 @@ interface CaptureTextDraft {
 }
 
 function createCaptureNode(content: string, timestamp: string, nodeId?: string, parentNodeId = INBOX_NODE_ID): WorkspaceNodeSnapshot {
-  const title = deriveNodeTitleFromContent(content);
+  const { body, frontmatter } = splitNodeFrontmatterAndBody(content);
+  const title = deriveNodeTitleFromContent(body);
   return {
     anchorLink: null,
-    content,
+    content: body,
     createdAt: timestamp,
+    frontmatter,
     hideTitleHeading: false,
     id: nodeId ?? `node-${createCompanionUuid()}`,
     isTitleManual: false,
     kind: 'topic',
-    openingText: resolveNodeOpeningText(content, title),
+    openingText: resolveNodeOpeningText(body, title),
     parentNodeId,
     reading: null,
     reveal: null,
@@ -87,7 +90,8 @@ async function buildCaptureTextDraft(args: PersistCompanionCapturedTextArgs): Pr
     existingNode = currentNode;
   }
   if (existingNode) {
-    if (existingNode.content !== content || existingNode.parentNodeId !== parentNodeId) {
+    if (existingNode.content !== node.content || (existingNode.frontmatter ?? null) !== (node.frontmatter ?? null)
+      || existingNode.parentNodeId !== parentNodeId) {
       throw new Error('share_delivery_collision');
     }
     return { node: existingNode, nodeVersion: await toCompanionNativeNodeVersion(
