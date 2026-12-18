@@ -58,7 +58,20 @@ function stripTruncatedMarkdownFragments(value: string) {
     .replace(/\*\*/g, '');
 }
 
+const DISPLAY_TEXT_CACHE_LIMIT = 4000;
+const displayTextCache = new Map<string, string>();
+
+// Both list columns re-render on every jump; the projection depends only on the input text.
 export function projectMarkdownDisplayText(label: string) {
+  const cached = displayTextCache.get(label);
+  if (cached !== undefined) return cached;
+  const projected = parseMarkdownDisplayText(label);
+  if (displayTextCache.size >= DISPLAY_TEXT_CACHE_LIMIT) displayTextCache.delete(displayTextCache.keys().next().value!);
+  displayTextCache.set(label, projected);
+  return projected;
+}
+
+function parseMarkdownDisplayText(label: string) {
   const imageOnlyLabel = projectImageOnlyMarkdownLabel(label);
   if (imageOnlyLabel) {
     return imageOnlyLabel;
@@ -70,18 +83,7 @@ export function projectMarkdownDisplayText(label: string) {
     .replace(/\s+/g, ' ');
 }
 
-const LABEL_CACHE_LIMIT = 4000;
-const labelCache = new Map<string, string>();
-
-// Rows remount on every list jump; the projection depends only on the label text.
-export function projectNodeListLabel(label: string) {
-  const cached = labelCache.get(label);
-  if (cached !== undefined) return cached;
-  const projected = projectMarkdownDisplayText(label);
-  if (labelCache.size >= LABEL_CACHE_LIMIT) labelCache.delete(labelCache.keys().next().value!);
-  labelCache.set(label, projected);
-  return projected;
-}
+export const projectNodeListLabel = projectMarkdownDisplayText;
 
 // Search excerpts are raw Markdown slices that may span several lines; project each line so
 // block markers after a line break (headings, list items, quotes) are removed as well.
