@@ -55,6 +55,13 @@ async function* loadDirectChildAnchors(port: DbPort, parentNodeId: string) {
   }
 }
 
+export async function readNodeBodyHash(port: DbPort, nodeId: string) {
+  const [row] = await port.query<DbRow & { body_blob_hash: string | null }>(
+    'SELECT body_blob_hash FROM nodes WHERE id = ?', [nodeId]);
+  return row?.body_blob_hash ?? null;
+}
+
+/** Anchors follow the parent's text alone: a change of its properties must not stamp, and so republish, its children. */
 export async function repairDirectChildAnchorsForAppliedParent(input: {
   content: string;
   excludedNodeIds?: ReadonlySet<string>;

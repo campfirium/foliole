@@ -146,7 +146,9 @@ export async function applyLocalNodeVersionsWithDbPort(port: DbPort, records: Na
     const batch = new Set(ordered.map(record => record.object_id));
     for (const record of ordered) {
       const content = record.body_text ?? record.snapshot.content;
-      if (record.snapshot.deleted_at || typeof content !== 'string' || !states.get(record.object_id)!.anchored_children) continue;
+      const state = states.get(record.object_id)!;
+      if (record.snapshot.deleted_at || typeof content !== 'string' || !state.anchored_children) continue;
+      if (state.body_blob_hash && state.body_blob_hash === stored.get(record.object_id)!.body_blob_hash) continue;
       await repairDirectChildAnchorsForAppliedParent({ content, excludedNodeIds: batch, parentNodeId: record.object_id,
         port: tx, sourceVersionId: record.version_id, updatedAt: record.snapshot.updated_at });
     }

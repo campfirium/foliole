@@ -228,7 +228,7 @@ async function copyAlternatives(keep: Keep, nodeId: string, keptId: string) {
 async function moveChildren(keep: Keep, node: LocalNode, keptId: string, keptVersionId: string | null) {
   const children = await keep.tx.query<LocalNode>(`${NODE_SQL} parent_id = ? ORDER BY id`, [node.id]);
   for (const child of children) {
-    const anchor = keptVersionId && child.anchor_source_version_id === node.current_version_id
+    const anchor = keptVersionId && await isCheckedOnCurrentText(keep.tx, child.anchor_source_version_id, node)
       ? keptVersionId : child.anchor_source_version_id;
     const source = await currentRecord(keep.tx, child);
     if (source) {
@@ -241,6 +241,18 @@ async function moveChildren(keep: Keep, node: LocalNode, keptId: string, keptVer
     }
     keep.result.appliedIds.push(child.id);
   }
+}
+
+/** A child's check stays behind on an earlier version while only the parent's properties change. */
+async function isCheckedOnCurrentText(tx: DbPort, checkedOn: string | null, parent: LocalNode) {
+  if (checkedOn === parent.current_version_id) return true;
+  // The text itself may already be retired from the older version; its hash stays.
+  const [match] = await tx.query(`SELECT 1 FROM node_sync_versions checked JOIN node_sync_versions current
+      ON current.version_id = ? AND current.object_id = checked.object_id
+    WHERE checked.version_id = ? AND json_extract(checked.snapshot_json, '$.body_blob_hash')
+      = json_extract(current.snapshot_json, '$.body_blob_hash')`,
+  [parent.current_version_id, checkedOn]);
+  return Boolean(match);
 }
 
 async function copyRows(tx: DbPort, table: string, key: string, from: string, to: string,

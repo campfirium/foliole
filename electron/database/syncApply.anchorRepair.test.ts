@@ -19,6 +19,7 @@ vi.mock('../ipc/paths.js', () => ({
 
 import { initializeDatabaseConnection } from '../../lib/core/database/index.js';
 import { hashTextBody } from '../../lib/core/database/textBodyHash.js';
+import { applyLocalNodeVersionsWithDbPort } from '../../lib/core/sync/localNodeVersionApply.js';
 import { collectNodeVersionPayloads } from '../../lib/core/sync/nodeVersionPayloadCollector.js';
 import type { NativeSyncNodeRecord } from '../../lib/platform/nativeSyncContract.js';
 
@@ -108,6 +109,41 @@ it('remaps a child after its old anchor source main text has retired', async () 
     json_extract(anchor_link, '$.locator.to') AS end, anchor_resolution_status,
     anchor_source_version_id FROM nodes WHERE id = 'child-1'`).get())
     .toEqual({ start: 13, end: 17, anchor_resolution_status: 'resolved', anchor_source_version_id: 'phone#parent-v3' });
+});
+
+it('leaves anchored children alone when only parent properties change', async () => {
+  insertLocalNode({ id: 'parent-1', content: 'Alpha Beta Gamma', versionId: 'desktop#parent-v1' });
+  insertLocalNode({ id: 'child-1', parentId: 'parent-1', anchorLink: JSON.stringify({
+    id: 'anchor-1', kind: 'highlight', locator: { from: 6, originalText: 'Beta', to: 10 }
+  }) });
+  const db = openDatabaseConnection().sqlite;
+  db.prepare("UPDATE nodes SET body_blob_hash = ? WHERE id = 'parent-1'").run(hashTextBody('Alpha Beta Gamma'));
+  seedNodeVersion(db, 'parent-1', 'desktop#parent-v1');
+  const record = parentRecord('Alpha Beta Gamma');
+  record.snapshot.frontmatter = '---\ntags: a\n---\n';
+
+  await expect(applySyncNodesAsync([record])).resolves.toEqual(['parent-1']);
+
+  expect(db.prepare("SELECT sync_dirty, anchor_source_version_id, anchor_resolution_status FROM nodes WHERE id = 'child-1'").get())
+    .toEqual({ sync_dirty: 0, anchor_source_version_id: null, anchor_resolution_status: null });
+});
+
+it('leaves anchored children alone when this device changes only parent properties', async () => {
+  insertLocalNode({ id: 'parent-1', content: 'Alpha Beta Gamma', versionId: 'desktop#parent-v1' });
+  insertLocalNode({ id: 'child-1', parentId: 'parent-1', anchorLink: JSON.stringify({
+    id: 'anchor-1', kind: 'highlight', locator: { from: 6, originalText: 'Beta', to: 10 }
+  }) });
+  const db = openDatabaseConnection().sqlite;
+  db.prepare("UPDATE nodes SET body_blob_hash = ? WHERE id = 'parent-1'").run(hashTextBody('Alpha Beta Gamma'));
+  seedNodeVersion(db, 'parent-1', 'desktop#parent-v1');
+  const record = parentRecord('Alpha Beta Gamma');
+  record.snapshot.frontmatter = '---\ntags: a\n---\n';
+
+  await applyLocalNodeVersionsWithDbPort(createBetterSqliteDbPort(db), [record], 'local_mutation');
+
+  expect(db.prepare("SELECT frontmatter FROM nodes WHERE id = 'parent-1'").pluck().get()).toBe(record.snapshot.frontmatter);
+  expect(db.prepare("SELECT sync_dirty, anchor_source_version_id FROM nodes WHERE id = 'child-1'").get())
+    .toEqual({ sync_dirty: 0, anchor_source_version_id: null });
 });
 
 function insertLocalNode(args: {

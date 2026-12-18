@@ -5,6 +5,7 @@ import { INBOX_NODE_ID } from '../database/specialNodeIds.js';
 
 import type { DbPort } from './dbPort.js';
 import {
+  readNodeBodyHash,
   repairDirectChildAnchorsForAppliedParent,
   type SyncNodeAnchorRepairRecord,
   type SyncNodeAnchorUnmappedRecord
@@ -174,6 +175,7 @@ export async function applyAcceptedRemoteNode(input: {
   const projection = deletedParent
     ? { ...input.record, snapshot: { ...input.record.snapshot, parent_id: INBOX_NODE_ID } }
     : input.record;
+  const previousBodyHash = input.localNode === null ? null : await readNodeBodyHash(input.tx, input.record.object_id);
   await upsertRemoteNode(
     input.tx,
     projection,
@@ -184,7 +186,9 @@ export async function applyAcceptedRemoteNode(input: {
   if (!input.versionAlreadyRetained) await upsertRemoteVersion(input.tx, input.record);
   await recordAppliedNodeLocalOrigin(input.tx, input.record.version_id, input.operation);
   const content = input.record.body_text ?? input.record.snapshot.content;
-  if (!input.record.snapshot.deleted_at && typeof content === 'string') {
+  const textKept = previousBodyHash !== null
+    && previousBodyHash === await readNodeBodyHash(input.tx, input.record.object_id);
+  if (!input.record.snapshot.deleted_at && typeof content === 'string' && !textKept) {
     const repairResult = await repairDirectChildAnchorsForAppliedParent({
       content,
       excludedNodeIds: input.remoteNodeIdsInBatch,

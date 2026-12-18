@@ -135,6 +135,26 @@ it('moves content added after the join under the kept parent', async () => {
   expect(kept.topic!.id).not.toBe('topic');
 });
 
+it('re-anchors a child checked before a properties-only change of its moved parent', async () => {
+  const records = await groupDeletions(new Date(Date.now() - HOUR).toISOString());
+  const device = mergingDevice();
+  merge(device);
+  write(device, 'added', 'topic', 'written after joining');
+  const checkedOn = device.db.prepare("SELECT current_version_id FROM nodes WHERE id = 'topic'").pluck().get();
+  device.driver.transaction((driver) => {
+    device.db.prepare(`UPDATE nodes SET anchor_source_version_id = ?, sync_dirty = 1 WHERE id = 'added'`).run(checkedOn);
+    flushNodeSyncVersionWithDriver(driver, 'added', 'joining', SEEDED_AT);
+    device.db.prepare("UPDATE nodes SET frontmatter = '---\ntags: a\n---\n', sync_dirty = 1 WHERE id = 'topic'").run();
+    flushNodeSyncVersionWithDriver(driver, 'topic', 'joining', SEEDED_AT);
+  });
+
+  await receive(device, records);
+
+  expect(device.db.prepare(`SELECT version.object_id FROM nodes node
+    JOIN node_sync_versions version ON version.version_id = node.anchor_source_version_id
+    WHERE node.id = 'added'`).pluck().get()).toBe(keptByTitle(device).topic!.id);
+});
+
 it('keeps edits that have no version yet', async () => {
   const records = await groupDeletions(new Date(Date.now() - HOUR).toISOString());
   const device = mergingDevice();

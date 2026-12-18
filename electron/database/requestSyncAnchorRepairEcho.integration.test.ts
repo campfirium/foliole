@@ -166,6 +166,28 @@ it('accepts a later real change that carries the same moved anchor this device a
   expect(persisted(target)).toEqual(persisted(source));
 });
 
+it('publishes no child version on either device when only the parent properties change', async () => {
+  const source = createPeer('source');
+  const target = createPeer('target');
+  joinPeers(source, target);
+  const first = node('parent', textBranch('parent-v1', 'Alpha Beta Gamma', undefined, '2026-09-30T00:00:00.000Z'));
+  const highlight = node('child', textBranch('child-v1', 'Note', undefined, '2026-09-30T00:00:00.000Z'), {
+    parent_id: 'parent',
+    anchor_link: JSON.stringify({ id: 'anchor-1', kind: 'highlight', locator: { from: 6, originalText: 'Beta', to: 10 } })
+  });
+  for (const peer of [source, target]) await applyConvergentSyncNodesWithDbPort(peer.port, [first, highlight]);
+  source.db.prepare("UPDATE nodes SET frontmatter = '---\ntags: a\n---\n', sync_dirty = 1 WHERE id = 'parent'").run();
+  flushNodeSyncVersionWithDriver(source.driver, 'parent', 'source', '2026-09-30T01:00:00.000Z');
+
+  await withLibraryRequestSnapshot(source, target, replay => replay());
+
+  for (const peer of [source, target]) {
+    expect(peer.db.prepare("SELECT frontmatter FROM nodes WHERE id = 'parent'").pluck().get()).toContain('tags: a');
+    expect(child(peer)).toMatchObject({ current_version_id: 'child-v1', sync_dirty: 0 });
+    expect(peer.db.prepare("SELECT count(*) FROM node_sync_versions WHERE object_id = 'child'").pluck().get()).toBe(1);
+  }
+});
+
 function persisted(peer: Peer) {
   const reopened = new Database(peer.file, { readonly: true });
   try {
