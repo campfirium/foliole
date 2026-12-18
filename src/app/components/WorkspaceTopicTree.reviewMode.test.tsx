@@ -155,7 +155,7 @@ it('scrolls an offscreen review item into view without second-row anchoring', as
   await waitFor(() => expect(scrollContainer.scrollTop).toBe(222));
 });
 
-it('keeps folder-root review topics from moving the topic list anchor', async () => {
+it('scrolls an offscreen folder-root review topic into view', async () => {
   const nodesById = {
     'earlier-topic': createNode({
       id: 'earlier-topic',
@@ -191,7 +191,7 @@ it('keeps folder-root review topics from moving the topic list anchor', async ()
   Object.defineProperty(reviewRow, 'offsetHeight', { configurable: true, value: 30 });
   scrollContainer.scrollTop = 0;
 
-  await waitFor(() => expect(scrollContainer.scrollTop).toBe(0));
+  await waitFor(() => expect(scrollContainer.scrollTop).toBe(222));
 });
 
 it('keeps a visible parent topic anchored for child review items', async () => {
