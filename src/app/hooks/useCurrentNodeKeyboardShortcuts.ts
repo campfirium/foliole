@@ -83,7 +83,9 @@ function useCurrentNodeEditingState(blocked: boolean, editingContextRef: Mutable
       if (target instanceof HTMLElement && target.closest('[role="dialog"]')) {
         return;
       }
-      const nextIsEditing = isEditableKeyboardTarget(target);
+      // Toolbar inputs such as find-in-topic are not note editing and keep their own Escape layer.
+      const nextIsEditing =
+        isEditableKeyboardTarget(target) && !(target as Element).closest('[data-note-editing="false"]');
       editingContextRef.current = nextIsEditing;
       setIsEditing(nextIsEditing);
     };

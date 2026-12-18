@@ -155,3 +155,16 @@ describe.each([
     expect(screen.queryByLabelText('Topic search')).not.toBeInTheDocument();
   });
 });
+
+it('closes topic search and clears highlights with one Escape', async () => {
+  mockPlatform('MacIntel');
+  const { input, setSearchDecorations } = await createTopicSearchSession('metaKey');
+  fireEvent.change(input, { target: { value: 'alpha' } });
+
+  fireEvent.keyDown(input, { key: 'Escape', isComposing: true });
+  expect(screen.getByLabelText('Topic search')).toBeInTheDocument();
+
+  fireEvent.keyDown(input, { key: 'Escape' });
+  await waitFor(() => expect(screen.queryByLabelText('Topic search')).not.toBeInTheDocument());
+  expect(setSearchDecorations).toHaveBeenLastCalledWith(null);
+});

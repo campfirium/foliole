@@ -16,6 +16,7 @@ import { useAppearanceSettings } from '../../features/settings/context/Appearanc
 import { APP_COMMAND_IDS } from '../../shared/commands/ids';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { AppIconButton, appFloatingToolbarClassName, AppInput } from '../../shared/ui';
+import { useDismissibleSurface } from '../../shared/ui/useDismissibleSurface';
 import { useCommandShortcutState } from '../hooks/reviewHotkeysState';
 
 import { useDocumentTopicSearchActivation } from './useDocumentTopicSearchActivation';
@@ -54,14 +55,8 @@ function handleSearchInputKeyDown(
   event: ReactKeyboardEvent<HTMLInputElement>,
   hasMatches: boolean,
   onNext: () => void,
-  onPrevious: () => void,
-  onClose: () => void
+  onPrevious: () => void
 ) {
-  if (event.key === 'Escape') {
-    event.preventDefault();
-    onClose();
-    return;
-  }
   if (event.key !== 'Enter' || !hasMatches) {
     return;
   }
@@ -90,6 +85,12 @@ function useTopicSearchState(args: DocumentTopicSearchToolbarProps): TopicSearch
   useTopicSearchDecorations(query, matches, currentIndex, isOpen, args.onUpdateSearchDecorations);
   useFocusTopicSearchInput(focusRequestId, inputRef);
   useDocumentTopicSearchActivation(findShortcut, isSearchAvailable, setFocusRequestId, setIsOpen);
+  useDismissibleSurface({
+    enabled: isOpen && isSearchAvailable,
+    onDismiss: () => setIsOpen(false),
+    // Escape during IME composition only cancels the composition.
+    shouldDismiss: (event) => (event.isComposing ? 'native' : true)
+  });
 
   return {
     close: () => setIsOpen(false),
@@ -197,7 +198,7 @@ function TopicSearchPanel(state: TopicSearchState) {
     event.preventDefault();
   };
   return (
-    <div className="sticky top-0 z-surface-overlay h-0 w-full px-4 pt-3 pointer-events-none" data-testid="topic-search-toolbar">
+    <div className="sticky top-0 z-surface-overlay h-0 w-full px-4 pt-3 pointer-events-none" data-note-editing="false" data-testid="topic-search-toolbar">
       <div className={appFloatingToolbarClassName()}>
         <div className="flex items-center gap-1">
           <Search aria-hidden="true" className="ml-1 text-foreground/55" size={15} strokeWidth={2.1} />
@@ -205,7 +206,7 @@ function TopicSearchPanel(state: TopicSearchState) {
             aria-label={t('desktop.topicSearch.input')}
             className="h-8 w-40 border-transparent bg-transparent px-2 text-xs "
             onChange={(event) => state.setQuery(event.target.value)}
-            onKeyDown={(event) => handleSearchInputKeyDown(event, state.hasMatches, () => state.step(1), () => state.step(-1), state.close)}
+            onKeyDown={(event) => handleSearchInputKeyDown(event, state.hasMatches, () => state.step(1), () => state.step(-1))}
             placeholder={t('desktop.topicSearch.placeholder')}
             ref={state.inputRef}
             type="text"

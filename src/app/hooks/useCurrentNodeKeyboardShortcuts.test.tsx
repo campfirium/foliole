@@ -80,6 +80,9 @@ function HookHarness(props: {
         Alpha
       </div>
       <button type="button">Origin</button>
+      <div data-note-editing="false">
+        <input aria-label="Toolbar input" type="search" />
+      </div>
       {props.showDialog ? (
         <div role="dialog">
           <button type="button">Delay</button>
@@ -256,5 +259,17 @@ it('closes a surface opened while editing before leaving the editor', () => {
 
   expect(surface).toHaveBeenCalledTimes(1);
   expect(document.activeElement).toBe(editor);
+  unlisten();
+});
+
+it('does not put an editing layer over a toolbar input that is not note editing', () => {
+  const closeToolbar = vi.fn();
+  render(<HookHarness />);
+  const unlisten = onWindowEscape(() => { closeToolbar(); });
+  act(() => screen.getByLabelText('Toolbar input').focus());
+
+  fireEvent.keyDown(screen.getByLabelText('Toolbar input'), { key: 'Escape' });
+
+  expect(closeToolbar).toHaveBeenCalledTimes(1);
   unlisten();
 });
