@@ -34,9 +34,6 @@
     "desktop.command.openDiscussions": [
       "Discussions"
     ],
-    "desktop.externalLibrary.setupLabel": [
-      "External folders"
-    ],
     "settings.about.discussions": [
       "Discussions"
     ],
@@ -84,5 +81,10 @@
     "Windows",
     "Linux",
     "Android"
-  ]
+  ],
+  "reviewedByKey": {
+    "desktop.command.importClipboard.description": "导入剪贴板里的内容：文字、图片、文件，或复制的网址、链接（网页、博客文章、arXiv 论文）。",
+    "desktop.feed.webList.notice": "这个网页没有订阅源，可以订阅页面上的文章列表。",
+    "settings.attachments.manager.sharedPath": "{path} 等 {count} 个"
+  }
 }

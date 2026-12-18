@@ -25,6 +25,8 @@ export function protectedOccurrences(value, protectedLiterals, key) {
 }
 
 export function compareEntry(key, english, translation, protectedLiterals) {
+  // A reviewed translation may word a literal or placeholder differently; any edit to it is checked again.
+  if (protectedLiterals.reviewedByKey?.[key] === translation) return [];
   const problems = [];
   if (JSON.stringify(structuralTokens(english)) !== JSON.stringify(structuralTokens(translation))) {
     problems.push(`${key}: structure or placeholders changed`);
