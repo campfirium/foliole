@@ -65,10 +65,12 @@ vi.mock('../database/importPipeline.js', () => ({ runPreparedImport }));
 vi.mock('../attachments/importImageAttachmentBytes.js', () => ({
   importImageAttachmentBytes,
   normalizeImageFileName: vi.fn((originalName: string | null | undefined) => originalName || 'pasted-image.png'),
-  prepareCanonicalImageAttachment
+  prepareCanonicalImageAttachment,
+  readImageSourceBytes: vi.fn((filePath: string) => fs.readFile(filePath))
 }));
 vi.mock('../database/connection.js', () => ({
   openDatabaseConnection: vi.fn(() => ({ driver: databaseDriver })),
+  registerDatabaseConnectionCleanup: vi.fn(),
   runWithDatabaseConnectionOwner: vi.fn((execute: () => unknown) => execute())
 }));
 vi.mock('../../lib/core/database/searchIndexInvalidations.js', () => ({

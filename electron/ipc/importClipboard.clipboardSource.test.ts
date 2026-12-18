@@ -28,6 +28,7 @@ vi.mock('../attachments/importImageAttachmentBytes.js', () => ({
 }));
 vi.mock('../database/connection.js', () => ({
   openDatabaseConnection: vi.fn(),
+  registerDatabaseConnectionCleanup: vi.fn(),
   runWithDatabaseConnectionOwner: vi.fn((execute: () => unknown) => execute())
 }));
 vi.mock('../../lib/core/database/searchIndexInvalidations.js', () => ({
