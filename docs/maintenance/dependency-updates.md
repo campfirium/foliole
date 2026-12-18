@@ -179,57 +179,32 @@ cleanup still owed by its owner.
 
 ## Pending centralized QA
 
-### December 18 centralized batch
+No proposal is waiting for centralized QA. PRs #428–#432 arrived after the
+December 18 inventory and belong to the next batch.
 
-The December 17 batch below is covered by full quality run 50313081838; its PR
-closure waits for remote `dev` containment. This batch was adopted locally on
-dev before freezing the next candidate; full quality with dependency hardening
-must cover it before closure. npm versions are the newest releases at least
-seven days old on 2026-12-18 (Electron is exempt).
+### Completed December 18 centralized batch
 
-| PR | Reviewed head | Change |
-| --- | --- | --- |
-| #267 | `ec9dacfb1` | electron 45.7.0 → 45.8.2 (latest stable) |
-| #421 | `9419de41b` | @tanstack/react-virtual 3.14.32 → 3.14.34 |
-| #415 | `3b9b5fa01` | lucide-react 1.89.0 → 1.90.0 |
-| #411 | `fa411ed53` | tar 8.1.5 → 8.1.7 |
-| #401 | `4ed12b351` | knip 6.54.0 → 6.55.0 |
-| #396 | `0b887ea01` | eslint-plugin-import-x 4.19.0 → 4.20.0 |
-| #423 | `603d9848f` | swift-protobuf 1.43.0 → 1.44.0 (both manifests and lock graphs) |
-| #422 | `aca666b9e` | coordinatorlayout 1.3.0 → 1.4.0 |
-| alert #132 | — | semver 7.x pinned to 7.8.6 through an override |
+Full quality run 50339094073, including dependency hardening, passed. The
+validated dev tip `0cc3e32b7` is on remote `dev`; the proposals are closed
+without merging and their source branches are deleted. Alert #132 (semver) is
+reported fixed by GitHub.
 
-Local evidence: `npm install`, native rebuild, `deps:scan`,
-`typecheck:desktop:raw`, virtual list and security workflow tests, Android debug
-build and unsigned iOS app compile pass. PRs #428–#432 arrived after this
-inventory and belong to the next batch.
+| Closed PR | Local adoption |
+| --- | --- |
+| #267, #421, #415, #411, #401, #396, #423, #422 | `3f28332c5`: electron 45.8.2, react-virtual 3.14.34, lucide-react 1.90.0, tar 8.1.7, knip 6.55.0, eslint-plugin-import-x 4.20.0, swift-protobuf 1.44.0, coordinatorlayout 1.4.0 |
 
-### December 17 centralized batch (candidate pending)
+### Completed December 17 centralized batch
 
-Adopted locally on dev by the QA owner before freezing the candidate (commit
-recorded below once made); desktop quality with dependency hardening and full
-quality must cover them before closure. Versions are the proposal versions, all
-older than seven days on 2026-12-17.
+Full quality run 50313081838 passed; closed with the delivery above.
 
-| PR | Reviewed head | Change |
-| --- | --- | --- |
-| #418 | `b57c9cae0` | glob 15.0.0 → 15.0.3 (two overrides) |
-| #417 | `4cf591911` | @typescript-eslint/eslint-plugin and parser 8.74.0 → 8.75.0 |
-| #415 | `e3886026f` | lucide-react 1.87.0 → 1.89.0 |
-| #414 | `850831429` | @noble/hashes 2.4.0 → 2.5.0 |
-| #413 | `8ab377638` | @radix-ui dialog 1.3.4, dropdown-menu 2.2.4, tooltip 1.4.4 |
-| #412 | `3004758aa` | vite 8.4.1 → 8.4.2 |
-| #411 | `de6311e44` | tar 8.1.3 → 8.1.5 |
-| #410 | `938b1128b` | minimatch 11.0.10 → 11.0.12 |
-| #409, #408 | `59101fe34`, `f1e2c4595` | @emnapi/runtime and core 2.0.0-beta.5 → beta.6 |
-| #401 | `33ce4fccc` | knip 6.51.0 → 6.54.0 |
-| #396 | `f7cdde9d3` | eslint-plugin-import-x 4.18.1 → 4.19.0 |
+| Closed PR | Local adoption |
+| --- | --- |
+| #418, #417, #414, #413, #412, #410, #409, #408 | `cbde5f43e` (versions of the same batch that #415, #411, #401 and #396 later superseded) |
 
-Local evidence: `npm install`, `deps:scan` and `typecheck:desktop:raw` pass.
-Not adopted this batch: #416 (sqlcipher-android 4.22.0) needs the pinned
-DBPAGE JNI rebuild and checksum update in `scripts/build/mobile-sqlcipher-pins.json`
-and stays open for a native dependency batch; #379 (Capacitor 9) stays deferred
-as recorded below.
+#416 (sqlcipher-android 4.22.0) is not adopted and stays open: it needs the
+pinned DBPAGE JNI rebuild and checksum update in
+`scripts/build/mobile-sqlcipher-pins.json` (task T1032). #379 (Capacitor 9) stays
+deferred as recorded below.
 
 ### Completed December 11 centralized batch
 
