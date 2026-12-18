@@ -37,6 +37,7 @@ interface MaterialSnapshotRow extends DatabaseRow, NodeBodyRow {
   created_at: string;
   deleted_at: string | null;
   desired_retention: number | null;
+  frontmatter: string | null;
   enable_short_term: number | null;
   hide_title_heading: number;
   id: string;
@@ -173,14 +174,14 @@ export function rewriteAgentControlNodeSnapshot(input: {
   return upsertVersionedNodeContentWithAnchors(snapshot, []);
 }
 
-export function readAgentControlNodeSnapshot(id: string) {
+export function readAgentControlNodeSnapshot(id: string): UpsertNodeSnapshotInput & { frontmatter?: string | null } {
   const row = readMaterialSnapshotRow(id);
   if (!row) throw new AgentMaterialMutationError('not_found', 404);
-  return toUpsertInput(row, {
-    content: readRowContent(row),
-    title: row.title,
-    updatedAt: row.updated_at
-  });
+  // The YAML field is reported for the renderer only; the upsert input itself never writes it here.
+  return {
+    ...toUpsertInput(row, { content: readRowContent(row), title: row.title, updatedAt: row.updated_at }),
+    frontmatter: row.frontmatter
+  };
 }
 
 export function softDeleteAgentControlMaterial(input: {
@@ -219,7 +220,7 @@ function readLiveSubtreeIds(nodeId: string) {
 function readMaterialSnapshotRow(nodeId: string) {
   return openDatabaseConnection().driver.queryOne<MaterialSnapshotRow>(
     `SELECT n.id, n.parent_id, n.kind, n.priority, n.desired_retention, n.enable_short_term,
-            n.sequential_reading_enabled, n.enforce_priority, n.shelved_at, n.manual_child_order, n.title,
+            n.sequential_reading_enabled, n.enforce_priority, n.shelved_at, n.manual_child_order, n.title, n.frontmatter,
             n.is_title_manual, n.hide_title_heading, n.content, n.body_blob_hash, cbd.data AS body_blob_data,
             n.virtual_filter, n.reveal, n.anchor_link, n.image_regions, n.position,
             n.created_at, n.updated_at, n.deleted_at

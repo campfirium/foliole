@@ -13,7 +13,10 @@ import { restoreStructureParentOrders } from './workspaceStructureParentOrders';
 type WorkspacePatch = Partial<Pick<WorkspaceState, 'activeNodeId' | 'nodeOrder' | 'nodesById'>>;
 
 function nodeFromSnapshot(snapshot: WorkspaceRuntimeNodeSnapshot, current?: Node): Node {
+  // A result that does not report the YAML field leaves the loaded one in place.
+  const frontmatter = snapshot.frontmatter !== undefined ? snapshot.frontmatter : current?.frontmatter;
   return {
+    ...(frontmatter !== undefined ? { frontmatter } : {}),
     id: snapshot.nodeId,
     currentVersionId: snapshot.currentVersionId ?? current?.currentVersionId ?? null,
     parentNodeId: snapshot.parentNodeId,
@@ -138,11 +141,12 @@ export function createWorkspaceNodeMutationPatch(
     for (const nodeId of rename.nodeIds) {
       const current = state.nodesById[nodeId];
       const incoming = nextNodesById[nodeId];
-      if (!current || !incoming) continue;
+      // Only a loaded field can hold unsaved edits; an unloaded node takes the database's field as reported.
+      if (typeof current?.frontmatter !== 'string' || !incoming) continue;
       try {
         nextNodesById[nodeId] = {
           ...incoming,
-          frontmatter: replaceTopicCollection(current.frontmatter ?? '', rename.from, rename.to) || null
+          frontmatter: replaceTopicCollection(current.frontmatter, rename.from, rename.to) || null
         };
       } catch {
         // The database transaction already validated persisted YAML; keep its authoritative snapshot.

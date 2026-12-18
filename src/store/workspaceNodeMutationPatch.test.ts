@@ -228,4 +228,18 @@ describe('createWorkspaceNodeMutationPatch empty runtime body guard', () => {
     expect(patch.nodesById?.['node-local']?.content).toBe('Local body');
     expect(patch.nodesById?.['node-local']?.hasContent).toBe(true);
   });
+
+  it('keeps the reported YAML field of a node whose document was not loaded', () => {
+    const state = createInitialWorkspaceState(new Date('2026-03-06T00:00:00.000Z'));
+    const field = '---\ncollections:\n  - "New"\n---\n';
+    const patch = createWorkspaceNodeMutationPatch({
+      ...state,
+      nodesById: { ...state.nodesById, 'node-local': { ...createLocalNode(state), content: '' } }
+    }, {
+      collectionRenames: [{ from: 'Old', nodeIds: ['node-local'], to: 'New' }],
+      nodes: [createRuntimeSnapshot({ content: 'Persisted body', frontmatter: field, updatedAt: '2026-03-07T00:00:01.000Z' })]
+    });
+
+    expect(patch.nodesById?.['node-local']?.frontmatter).toBe(field);
+  });
 });
