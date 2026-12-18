@@ -35,6 +35,14 @@ describe('article mirror title rendering', () => {
     expect(renderSingleArticleMirror(createArticle({ content, frontmatter, title: 'Node Title' }), [], [])).toBe(expected);
   });
 
+  it.each([
+    ['a body heading', '\n# Own\n\nBody', '---\na: 1\n---\n\n# Own\n\nBody\n'],
+    ['the added title heading', '\nBody', '---\na: 1\n---\n# Node Title\n\n\nBody\n']
+  ])('keeps the blank line between the YAML block and %s', (_name, content, expected) => {
+    const article = createArticle({ content, frontmatter: '---\na: 1\n---\n', title: 'Node Title' });
+    expect(renderSingleArticleMirror(article, [], [])).toBe(expected);
+  });
+
   it('keeps an existing body H1 instead of adding the node title', () => {
     const markdown = renderSingleArticleMirror(
       createArticle({

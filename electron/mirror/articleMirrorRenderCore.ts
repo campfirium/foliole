@@ -143,7 +143,9 @@ function renderArticleMarkdown(article: ArticleNode, derivedChildren: MirrorRend
   const answerSection = answer ? `\n\n## Answer\n\n${answer}` : '';
   const rendered = `${renderArticleBody(article, derivedChildren).trim()}${answerSection}${renderManualTopicAppendix(manualTopics, derivedChildren)}`;
   // The stored YAML block leads the file; the title heading goes after it, never in front of it.
-  const body = joinNodeFrontmatterAndBody(article.frontmatter, rendered).trim();
+  // Blank lines that separate the block from the body belong to the body and survive the export.
+  const gap = article.frontmatter ? /^(?:\r?\n)*/u.exec(article.content)?.[0] ?? '' : '';
+  const body = joinNodeFrontmatterAndBody(article.frontmatter, `${gap}${rendered}`).trim();
   if (body.length === 0) {
     return `# ${title}\n`;
   }

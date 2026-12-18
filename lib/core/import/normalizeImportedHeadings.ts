@@ -1,3 +1,5 @@
+import { findLeadingFrontmatter } from '../markdown/leadingFrontmatter.js';
+
 const BLOCKQUOTE_PATTERN = /^\s{0,3}>/;
 const FENCE_PATTERN = /^\s{0,3}(```|~~~)/;
 const HEADING_PATTERN = /^(\s{0,3})(#+)([ \t]+.*)$/;
@@ -43,7 +45,13 @@ function collectBodyHeadingStats(lines: string[]) {
   return { levelOneCount, levels };
 }
 
+/** `#` lines inside the leading YAML block are comments, not headings: only the body is normalized. */
 export function normalizeImportedMarkdownHeadings(content: string) {
+  const bodyStart = findLeadingFrontmatter(content)?.bodyStart ?? 0;
+  return `${content.slice(0, bodyStart)}${normalizeBodyHeadings(content.slice(bodyStart))}`;
+}
+
+function normalizeBodyHeadings(content: string) {
   const lines = content.split('\n');
   const { levelOneCount, levels: headingLevels } = collectBodyHeadingStats(lines);
   const highestLevel = Math.min(...headingLevels);

@@ -110,3 +110,42 @@ it('migrates a trashed node and keeps it trashed', async () => {
   expect(gone.frontmatter).toBe(YAML);
   expect(gone.deleted_at).toBe('2026-12-01T00:00:00.000Z');
 });
+
+/** Anchor repair rewrites the child row on this device without publishing a version. */
+function staleVersionAnchor(device: ReturnType<typeof textDevice>, anchorLink: string | null) {
+  device.sqlite.prepare(`UPDATE node_sync_versions SET snapshot_json = json_set(snapshot_json, '$.anchor_link', ?)
+    WHERE version_id = (SELECT current_version_id FROM nodes WHERE id = 'child')`).run(anchorLink);
+}
+
+const highlighted = (device: ReturnType<typeof textDevice>) => {
+  const { locator } = JSON.parse(row(device, 'child').anchor_link as string) as { locator: { from: number; to: number } };
+  return (row(device, 'parent').content as string).slice(locator.from, locator.to);
+};
+
+it.each([
+  ['records an older position', JSON.stringify({ id: 'a', kind: 'highlight',
+    locator: { from: YAML.length + 1, to: YAML.length + 10, originalText: 'highlight' } })],
+  ['has no anchor at all', null]
+])('moves the anchor this device shows when the current version %s', async (_name, versionAnchor) => {
+  const device = await loaded();
+  staleVersionAnchor(device, versionAnchor);
+  migrate(device);
+  expect(highlighted(device)).toBe('highlight');
+});
+
+it('leaves facts kept only on the node row as they are', async () => {
+  const device = await loaded();
+  device.sqlite.prepare(`UPDATE nodes SET import_source_fingerprint = 'source', import_content_fingerprint = 'content',
+    title = 'renamed here', updated_at = '2026-12-02T00:00:00.000Z', sync_dirty = 1 WHERE id = 'parent'`).run();
+  migrate(device);
+  expect(row(device, 'parent')).toMatchObject({ frontmatter: YAML, import_source_fingerprint: 'source',
+    import_content_fingerprint: 'content', title: 'renamed here', updated_at: '2026-12-02T00:00:00.000Z', sync_dirty: 1 });
+});
+
+it('keeps the old source version of a row anchor that reaches into the block', async () => {
+  const device = await loaded();
+  const before = row(device, 'child');
+  device.sqlite.prepare(`UPDATE nodes SET anchor_link = json_set(anchor_link, '$.locator.from', 0) WHERE id = 'child'`).run();
+  migrate(device);
+  expect(row(device, 'child').anchor_source_version_id).toBe(before.anchor_source_version_id);
+});

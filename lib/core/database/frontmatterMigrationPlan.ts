@@ -28,7 +28,7 @@ type Shift = { kind: 'none' } | { kind: 'inside' } | { kind: 'shifted'; value: s
 interface Patch { by: number; frontmatter: string | null; body: string | null; parentId: string | null }
 
 /** Offsets of a text anchor point into its parent's body; only those move when the YAML leaves the body. */
-function shiftAnchorLink(anchorLink: string | null, by: number): Shift {
+export function shiftAnchorLink(anchorLink: string | null, by: number): Shift {
   if (!anchorLink) return { kind: 'none' };
   let anchor: { locator?: Record<string, unknown> };
   try { anchor = JSON.parse(anchorLink) as typeof anchor; } catch { return { kind: 'none' }; }

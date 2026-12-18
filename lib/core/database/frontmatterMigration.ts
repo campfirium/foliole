@@ -1,9 +1,9 @@
 import type { NativeSyncNodeRecord } from '../../platform/nativeSyncContract.js';
 import { type DbPort, type DbParams } from '../sync/dbPort.js';
-import { buildRemoteNodeUpdate, buildRemoteNodeVersionUpsert } from '../sync/syncNodeApplyStatements.js';
+import { buildRemoteNodeVersionUpsert } from '../sync/syncNodeApplyStatements.js';
 import { appliedNodeSyncStateStatement } from '../sync/syncNodeStateApplyExecutor.js';
 
-import { type FrontmatterMigrationPlan, type FrontmatterMigrationStep, planFrontmatterMigration } from './frontmatterMigrationPlan.js';
+import { type FrontmatterMigrationPlan, type FrontmatterMigrationStep, planFrontmatterMigration, shiftAnchorLink } from './frontmatterMigrationPlan.js';
 import type { DatabaseMigrationTarget } from './migrationTypes.js';
 import { DELETE_NODE_SEARCH_PENDING_SQL, INSERT_NODE_SEARCH_PENDING_SQL } from './searchPendingState.js';
 import { hashTextBody } from './textBodyHash.js';
@@ -16,6 +16,13 @@ type SourceRow = { id: string; content: string; body_blob_hash: string | null; v
   parent_version_id: string | null; host_name: string; version_created_at: string; content_hash: string;
   body_text: string | null; snapshot_json: string };
 type Statement = { sql: string; params: DbParams };
+/**
+ * What this device holds on the node row itself. It can be newer than the current version: anchor repair moves
+ * highlights without publishing one, and the version may not carry the import fingerprints.
+ */
+const ROW_SQL = `SELECT id, parent_id, anchor_link, anchor_source_version_id, sync_dirty FROM nodes`;
+type LiveRow = { id: string; parent_id: string | null; anchor_link: string | null;
+  anchor_source_version_id: string | null; sync_dirty: number };
 
 /** The current version of every node as the planner reads it. */
 function sourceRecords(rows: readonly SourceRow[]) {
@@ -32,17 +39,19 @@ function sourceRecords(rows: readonly SourceRow[]) {
   return records;
 }
 
-function stepStatements(step: FrontmatterMigrationStep, searchQueued: boolean, now: string): Statement[] {
+function stepStatements(step: FrontmatterMigrationStep, row: LiveRow, searchQueued: boolean, now: string): Statement[] {
   const { record } = step;
-  const bodyHash = hashTextBody(step.body);
   const version = buildRemoteNodeVersionUpsert(record)!;
-  const node = buildRemoteNodeUpdate(record, bodyHash, 0);
   const statements: Statement[] = [
     { sql: version.sql, params: version.params },
     { sql: `INSERT INTO node_sync_version_parents (version_id, parent_version_id, ordinal) VALUES (?, ?, 0)
       ON CONFLICT(version_id, parent_version_id) DO NOTHING`, params: [record.version_id!, step.previousVersionId] },
-    { sql: node.sql, params: node.params },
-    { ...appliedNodeSyncStateStatement(record, { baseContentHash: null, syncDirty: 0 }) } as Statement
+    // Only what the migration changes: rewriting the row from the version would undo what this device keeps there.
+    step.frontmatter
+      ? { sql: 'UPDATE nodes SET content = ?, body_blob_hash = ?, frontmatter = ?, current_version_id = ? WHERE id = ?',
+        params: [step.body, hashTextBody(step.body), step.frontmatter, record.version_id!, step.nodeId] }
+      : { sql: 'UPDATE nodes SET current_version_id = ? WHERE id = ?', params: [record.version_id!, step.nodeId] },
+    { ...appliedNodeSyncStateStatement(record, { baseContentHash: null, syncDirty: row.sync_dirty }) } as Statement
   ];
   // Positions on this device are character offsets into the body that just lost its leading block.
   if (step.frontmatter) {
@@ -61,9 +70,28 @@ function stepStatements(step: FrontmatterMigrationStep, searchQueued: boolean, n
   return statements;
 }
 
+/** The highlights this device shows into a body that lost its leading block, moved from where the row has them. */
+function anchorStatements(plan: FrontmatterMigrationPlan, rows: readonly LiveRow[]): Statement[] {
+  const moved = new Map(plan.migrated.filter(step => step.frontmatter).map(step => [step.nodeId, step]));
+  return rows.flatMap(row => {
+    const parent = row.parent_id ? moved.get(row.parent_id) : undefined;
+    if (!parent) return [];
+    const shift = shiftAnchorLink(row.anchor_link, parent.frontmatter!.length);
+    // A row span that reaches into the block no longer fits the body: keep its old source version so repair still sees it.
+    const checked = shift.kind !== 'inside' && row.anchor_source_version_id === parent.previousVersionId;
+    if (shift.kind !== 'shifted' && !checked) return [];
+    return [{ sql: 'UPDATE nodes SET anchor_link = ?, anchor_source_version_id = ? WHERE id = ?',
+      params: [shift.kind === 'shifted' ? shift.value : row.anchor_link,
+        checked ? parent.record.version_id! : row.anchor_source_version_id, row.id] }];
+  });
+}
+
 /** Writes the planned successors as already-settled versions: every device derives the same ones, so none is pushed. */
-export function frontmatterMigrationStatements(plan: FrontmatterMigrationPlan, searchQueued: boolean, now: string) {
-  const statements = plan.migrated.flatMap(step => stepStatements(step, searchQueued, now));
+export function frontmatterMigrationStatements(plan: FrontmatterMigrationPlan, rows: readonly LiveRow[],
+  searchQueued: boolean, now: string) {
+  const byId = new Map(rows.map(row => [row.id, row]));
+  const statements = [...plan.migrated.flatMap(step => stepStatements(step, byId.get(step.nodeId)!, searchQueued, now)),
+    ...anchorStatements(plan, rows)];
   if (searchQueued && plan.migrated.length) {
     statements.push(
       ...[[WORKSPACE_SEARCH_SOURCE_IDENTITY_KEY, globalThis.crypto.randomUUID()], [WORKSPACE_SEARCH_QUEUED_REVISION_KEY, '0'],
@@ -81,7 +109,8 @@ export function frontmatterMigrationStatements(plan: FrontmatterMigrationPlan, s
 /** The enclosing schema transaction owns atomicity: a failure leaves no node half moved and the step reruns whole. */
 export function migrateNodeFrontmatter(sqlite: DatabaseMigrationTarget, now = new Date().toISOString()) {
   const plan = planFrontmatterMigration(sourceRecords(sqlite.prepare(SOURCE_SQL).all() as SourceRow[]));
-  for (const statement of frontmatterMigrationStatements(plan, true, now)) {
+  const rows = sqlite.prepare(ROW_SQL).all() as LiveRow[];
+  for (const statement of frontmatterMigrationStatements(plan, rows, true, now)) {
     sqlite.prepare(statement.sql).run(...statement.params);
   }
   return plan;
@@ -89,6 +118,7 @@ export function migrateNodeFrontmatter(sqlite: DatabaseMigrationTarget, now = ne
 
 export async function migrateCompanionNodeFrontmatter(db: DbPort, now = new Date().toISOString()) {
   const plan = planFrontmatterMigration(sourceRecords(await db.query<SourceRow>(SOURCE_SQL)));
-  for (const statement of frontmatterMigrationStatements(plan, false, now)) await db.run(statement.sql, statement.params);
+  const rows = await db.query<LiveRow>(ROW_SQL);
+  for (const statement of frontmatterMigrationStatements(plan, rows, false, now)) await db.run(statement.sql, statement.params);
   return plan;
 }
