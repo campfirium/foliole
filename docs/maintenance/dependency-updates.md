@@ -179,6 +179,31 @@ cleanup still owed by its owner.
 
 ## Pending centralized QA
 
+### December 18 centralized batch
+
+The December 17 batch below is covered by full quality run 50313081838; its PR
+closure waits for remote `dev` containment. This batch was adopted locally on
+dev before freezing the next candidate; full quality with dependency hardening
+must cover it before closure. npm versions are the newest releases at least
+seven days old on 2026-12-18 (Electron is exempt).
+
+| PR | Reviewed head | Change |
+| --- | --- | --- |
+| #267 | `ec9dacfb1` | electron 45.7.0 → 45.8.2 (latest stable) |
+| #421 | `9419de41b` | @tanstack/react-virtual 3.14.32 → 3.14.34 |
+| #415 | `3b9b5fa01` | lucide-react 1.89.0 → 1.90.0 |
+| #411 | `fa411ed53` | tar 8.1.5 → 8.1.7 |
+| #401 | `4ed12b351` | knip 6.54.0 → 6.55.0 |
+| #396 | `0b887ea01` | eslint-plugin-import-x 4.19.0 → 4.20.0 |
+| #423 | `603d9848f` | swift-protobuf 1.43.0 → 1.44.0 (both manifests and lock graphs) |
+| #422 | `aca666b9e` | coordinatorlayout 1.3.0 → 1.4.0 |
+| alert #132 | — | semver 7.x pinned to 7.8.6 through an override |
+
+Local evidence: `npm install`, native rebuild, `deps:scan`,
+`typecheck:desktop:raw`, virtual list and security workflow tests, Android debug
+build and unsigned iOS app compile pass. PRs #428–#432 arrived after this
+inventory and belong to the next batch.
+
 ### December 17 centralized batch (candidate pending)
 
 Adopted locally on dev by the QA owner before freezing the candidate (commit
