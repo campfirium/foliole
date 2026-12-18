@@ -6,9 +6,9 @@ import path from 'node:path';
 import { runtimeArchivePath } from './runtime-download-cache.mjs';
 
 export const NODE_SEA_RELEASE = {
-  archive: 'node-v26.13.0-darwin-arm64.tar.gz',
-  sha256: 'd38bd5e5a2ddce6bbb5ce45e46e208337da4d51fffe611e567fd32073d6439f6',
-  version: '26.13.0'
+  archive: 'node-v26.15.1-darwin-arm64.tar.gz',
+  sha256: '61736b6519adcc3142aba5a7cffe0763cd750f96b58a27ea4c95f109d9fe6515',
+  version: '26.15.1'
 };
 
 export function resolveNodeSeaReleasePaths(root) {

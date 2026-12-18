@@ -1,4 +1,4 @@
-param([string]$Version = "26.13.0")
+param([string]$Version = "26.15.1")
 
 $ErrorActionPreference = "Stop"
 $deviceRoot = Join-Path $env:LOCALAPPDATA "Foliole\windows-device"

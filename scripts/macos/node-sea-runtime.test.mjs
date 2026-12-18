@@ -8,11 +8,11 @@ import { NODE_SEA_RELEASE, resolveNodeSeaReleasePaths } from './node-sea-runtime
 
 it('pins the official arm64 Node SEA runtime and checksum', () => {
   expect(NODE_SEA_RELEASE).toEqual({
-    archive: 'node-v26.13.0-darwin-arm64.tar.gz',
-    sha256: 'd38bd5e5a2ddce6bbb5ce45e46e208337da4d51fffe611e567fd32073d6439f6',
-    version: '26.13.0'
+    archive: 'node-v26.15.1-darwin-arm64.tar.gz',
+    sha256: '61736b6519adcc3142aba5a7cffe0763cd750f96b58a27ea4c95f109d9fe6515',
+    version: '26.15.1'
   });
   expect(resolveNodeSeaReleasePaths('/repo').nodePath).toBe(
-    path.join('/repo', '.tmp/macos/node-sea-runtime/node-v26.13.0-darwin-arm64/bin/node')
+    path.join('/repo', '.tmp/macos/node-sea-runtime/node-v26.15.1-darwin-arm64/bin/node')
   );
 });
