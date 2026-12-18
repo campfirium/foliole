@@ -189,7 +189,8 @@ describe('createWorkspaceNodeMutationPatch collection rename', () => {
     const state = createInitialWorkspaceState(new Date('2026-03-06T00:00:00.000Z'));
     const localNode = {
       ...createLocalNode(state),
-      content: '---\ncollections:\n  - Old\n---\nUnsaved local body'
+      content: 'Unsaved local body',
+      frontmatter: '---\ncollections:\n  - Old\n---\n'
     };
     markNodeContentEdited('node-local');
     const patch = createWorkspaceNodeMutationPatch({
@@ -198,14 +199,13 @@ describe('createWorkspaceNodeMutationPatch collection rename', () => {
     }, {
       collectionRenames: [{ from: 'Old', nodeIds: ['node-local'], to: 'New' }],
       nodes: [createRuntimeSnapshot({
-        content: '---\ncollections:\n  - New\n---\nPersisted body',
+        content: 'Persisted body',
         updatedAt: '2026-03-07T00:00:01.000Z'
       })]
     });
 
-    expect(patch.nodesById?.['node-local']?.content).toContain('- "New"');
-    expect(patch.nodesById?.['node-local']?.content).toContain('Unsaved local body');
-    expect(patch.nodesById?.['node-local']?.content).not.toContain('- "Old"');
+    expect(patch.nodesById?.['node-local']?.frontmatter).toBe('---\ncollections:\n  - "New"\n---\n');
+    expect(patch.nodesById?.['node-local']?.content).toBe('Unsaved local body');
   });
 });
 

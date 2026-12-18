@@ -1,5 +1,4 @@
 import type { DatabaseRow } from '../../lib/core/database/driver.js';
-import { requireResolvedNodeBody, type NodeBodyRow } from '../../lib/core/database/nodeBodyResolution.js';
 import { parseManualChildOrder } from '../../lib/core/nodes/manualChildOrder.js';
 import { readTopicCollections } from '../../lib/core/nodes/topicCollectionsFrontmatter.js';
 import { isManualVirtualNodeFilter, parseVirtualNodeFilter } from '../../lib/core/nodes/virtualNodeFilter.js';
@@ -23,7 +22,8 @@ interface FolderRow extends DatabaseRow {
   virtual_filter: string | null;
 }
 
-export interface AgentVirtualFolderTopicRow extends DatabaseRow, NodeBodyRow {
+export interface AgentVirtualFolderTopicRow extends DatabaseRow {
+  frontmatter: string | null;
   id: string;
   kind: string;
   title: string;
@@ -131,8 +131,8 @@ export function readCollectionVirtualFolderRow(id: string) {
 
 function readActiveTopics() {
   return openDatabaseConnection().driver.queryAll<AgentVirtualFolderTopicRow>(
-    `SELECT n.id, n.kind, n.title, n.content, n.body_blob_hash, n.updated_at, cbd.data AS body_blob_data
-     FROM nodes n LEFT JOIN content_blob_data cbd ON cbd.hash = n.body_blob_hash
+    `SELECT n.id, n.kind, n.title, n.frontmatter, n.updated_at
+     FROM nodes n
      WHERE n.kind = 'topic' AND n.deleted_at IS NULL
      ORDER BY COALESCE(n.position, 999999), lower(n.title), n.id`,
     []
@@ -142,7 +142,7 @@ function readActiveTopics() {
 function matchingTopics(name: string, rows: AgentVirtualFolderTopicRow[]) {
   return rows.filter((row) => {
     try {
-      return readTopicCollections(readTopicContent(row)).includes(name);
+      return readTopicCollections(row.frontmatter ?? '').includes(name);
     } catch {
       return false;
     }
@@ -151,10 +151,6 @@ function matchingTopics(name: string, rows: AgentVirtualFolderTopicRow[]) {
 
 export function readCollectionVirtualFolderTopics(name: string) {
   return matchingTopics(name, readActiveTopics());
-}
-
-export function readTopicContent(row: Pick<AgentVirtualFolderTopicRow, 'body_blob_data' | 'body_blob_hash' | 'content' | 'id'>) {
-  return requireResolvedNodeBody(row).content;
 }
 
 function orderedMemberTopics(folder: FolderRow, rows: AgentVirtualFolderTopicRow[]) {

@@ -140,11 +140,9 @@ export function createWorkspaceNodeMutationPatch(
       const incoming = nextNodesById[nodeId];
       if (!current || !incoming) continue;
       try {
-        const content = replaceTopicCollection(current.content, rename.from, rename.to);
         nextNodesById[nodeId] = {
           ...incoming,
-          content,
-          hasContent: content.trim().length > 0
+          frontmatter: replaceTopicCollection(current.frontmatter ?? '', rename.from, rename.to) || null
         };
       } catch {
         // The database transaction already validated persisted YAML; keep its authoritative snapshot.

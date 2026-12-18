@@ -1,3 +1,5 @@
+import { countLeadingFrontmatterLines, findLeadingFrontmatter } from '../markdown/leadingFrontmatter.js';
+
 export class TopicCollectionsFrontmatterError extends Error {
   constructor() {
     super('invalid_collections_frontmatter');
@@ -58,15 +60,15 @@ function createFrontmatter(content: string, values: string[]) {
 }
 
 function readFrontmatterRange(content: string): FrontmatterRange | null {
-  const firstBreak = content.indexOf('\n');
-  const firstLine = firstBreak < 0 ? content : content.slice(0, firstBreak).replace(/\r$/, '');
-  if (firstLine.replace(/^\ufeff/, '') !== '---') return null;
-  const newline = content.includes('\r\n') ? '\r\n' : '\n';
+  const block = findLeadingFrontmatter(content);
   const lines = content.split(/\r?\n/);
-  if (lines[0]?.replace(/^\ufeff/, '') !== '---') return null;
-  const close = lines.slice(1).findIndex((line) => line === '---') + 1;
-  if (close === 0) throw new TopicCollectionsFrontmatterError();
-  return { close, lines, newline, open: 0 };
+  if (!block) {
+    // An opened but never closed block is malformed, not an article without properties.
+    if ((lines[0] ?? '').trim() === '---') throw new TopicCollectionsFrontmatterError();
+    return null;
+  }
+  const newline = block.newline === '\r\n' ? '\r\n' : '\n';
+  return { close: countLeadingFrontmatterLines(lines) - 1, lines, newline, open: 0 };
 }
 
 function findCollectionsBlock(range: FrontmatterRange) {

@@ -71,15 +71,18 @@ it('keeps highlight and cloze anchors on their text when Agent Control rewrites 
   }
 });
 
-it('keeps member anchors on their text when a collection rename rewrites the frontmatter', () => {
-  seedParentWithAnchors(`---\ncollections:\n  - Old\n---\n${body}`);
+it('leaves the body and member anchors alone when a collection rename rewrites the YAML field', () => {
+  seedParentWithAnchors(body);
+  openDatabaseConnection().driver.execute('UPDATE nodes SET frontmatter = ? WHERE id = ?',
+    ['---\ncollections:\n  - Old\n---\n', 'parent']);
   upsertVersionedNodeSnapshot({ nodeId: 'collection', kind: 'folder', title: 'Old', content: '', isTitleManual: true,
     parentNodeId: VIRTUAL_ROOT_NODE_ID, position: null, anchorLink: null, reveal: null, createdAt, updatedAt: createdAt,
     virtualFilter: createCollectionVirtualNodeFilter('Old') });
+  const before = { cloze: readNode('cloze'), highlight: readNode('highlight') };
 
   const result = renameCollectionVirtualFolder({ id: 'collection', title: 'A longer name', expectedUpdatedAt: createdAt });
 
-  expect(anchoredText('highlight')).toBe('important');
-  expect(anchoredText('cloze')).toBe('important');
-  expect(result.anchorUpdates.map((anchor) => anchor.nodeId).sort()).toEqual(['cloze', 'highlight']);
+  expect(readNode('parent').content).toBe(body);
+  expect(result.anchorUpdates).toEqual([]);
+  expect({ cloze: readNode('cloze'), highlight: readNode('highlight') }).toEqual(before);
 });

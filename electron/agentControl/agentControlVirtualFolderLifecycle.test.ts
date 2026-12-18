@@ -14,13 +14,13 @@ vi.mock('../ipc/paths.js', () => ({
 }));
 vi.mock('../mirror/mirrorSyncScheduler.js', () => ({ scheduleMirrorSync: vi.fn() }));
 
+import { splitNodeFrontmatterAndBody } from '../../lib/core/markdown/leadingFrontmatter.js';
 import { readTopicCollections } from '../../lib/core/nodes/topicCollectionsFrontmatter.js';
 import { createCollectionVirtualNodeFilter } from '../../lib/core/nodes/virtualNodeFilter.js';
-import { closeDatabaseConnection } from '../database/connection.js';
+import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 import { initializeDatabase } from '../database/migrate.js';
 import { upsertNodeSnapshot } from '../database/nodeMutations.js';
 
-import { readAgentControlMaterial } from './agentControlMaterials.js';
 import {
   renameCollectionVirtualFolder,
   updateAgentControlVirtualFolder
@@ -58,9 +58,9 @@ it('renames a manual virtual Folder without changing member Topic YAML', () => {
     title: 'Renamed'
   });
   expect(updated).toMatchObject({ title: 'Renamed' });
-  expect(readTopicCollections(readAgentControlMaterial('material-a')?.content ?? '')).toEqual(['List']);
-  expect(readTopicCollections(readAgentControlMaterial('material-b')?.content ?? '')).toEqual(['List']);
-  expect(readTopicCollections(readAgentControlMaterial('material-c')?.content ?? '')).toEqual(['List']);
+  expect(readTopicCollections(readField('material-a'))).toEqual(['List']);
+  expect(readTopicCollections(readField('material-b'))).toEqual(['List']);
+  expect(readTopicCollections(readField('material-c'))).toEqual(['List']);
 
   createAgentControlVirtualFolder({ title: 'Other' });
   expect(() => updateAgentControlVirtualFolder({
@@ -68,7 +68,7 @@ it('renames a manual virtual Folder without changing member Topic YAML', () => {
     id: folderId,
     title: 'Other'
   })).toThrow('conflict');
-  expect(readTopicCollections(readAgentControlMaterial('material-a')?.content ?? '')).toEqual(['List']);
+  expect(readTopicCollections(readField('material-a'))).toEqual(['List']);
 });
 
 it('stores add, remove, and reorder operations in manual membership only', () => {
@@ -94,7 +94,7 @@ it('stores add, remove, and reorder operations in manual membership only', () =>
     .toMatchObject({ removed: ['material-b'] });
   expect(readAgentControlVirtualFolder(folderId, 10)?.items.map((item) => item.id))
     .toEqual(['material-a']);
-  expect(readTopicCollections(readAgentControlMaterial('material-a')?.content ?? '')).toEqual([]);
+  expect(readTopicCollections(readField('material-a'))).toEqual([]);
 });
 
 it('keeps Collection filter renames transactional with Topic YAML', () => {
@@ -116,18 +116,33 @@ it('keeps Collection filter renames transactional with Topic YAML', () => {
     virtualFilter: createCollectionVirtualNodeFilter('List')
   });
 
+  const before = readBodyState('material-a');
+
   expect(renameCollectionVirtualFolder({
     expectedUpdatedAt: '2026-07-05T00:00:00.000Z',
     id: 'collection-folder',
     title: 'Renamed'
   })).toMatchObject({ collectionRenames: [{ from: 'List', nodeIds: ['material-a'], to: 'Renamed' }] });
-  expect(readTopicCollections(readAgentControlMaterial('material-a')?.content ?? '')).toEqual(['Renamed']);
+  expect(readTopicCollections(readField('material-a'))).toEqual(['Renamed']);
+  expect(readBodyState('material-a')).toEqual(before);
 });
 
-function insertTopic(id: string, content: string) {
+function readField(id: string) {
+  return openDatabaseConnection().driver.queryOne<{ frontmatter: string | null }>(
+    'SELECT frontmatter FROM nodes WHERE id = ?', [id])?.frontmatter ?? '';
+}
+
+function readBodyState(id: string) {
+  return openDatabaseConnection().driver.queryOne(
+    'SELECT content, body_blob_hash FROM nodes WHERE id = ?', [id]);
+}
+
+function insertTopic(id: string, source: string) {
+  const { body, frontmatter } = splitNodeFrontmatterAndBody(source);
   upsertNodeSnapshot({
+    frontmatter,
     anchorLink: null,
-    content,
+    content: body,
     createdAt: '2026-07-05T00:00:00.000Z',
     hideTitleHeading: false,
     imageRegions: null,

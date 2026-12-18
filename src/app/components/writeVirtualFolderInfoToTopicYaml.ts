@@ -2,9 +2,8 @@ import { addTopicCollection } from '../../../lib/core/nodes/topicCollectionsFron
 import { isManualVirtualNodeFilter } from '../../../lib/core/nodes/virtualNodeFilter';
 import { isVirtualNode } from '../../features/nodes/model/specialNodes';
 import { buildVirtualNodeResultIndex } from '../../features/nodes/model/virtualNodeDetail';
-import { ensureWorkspaceNodeDocumentReady } from '../../store/workspaceNodePreparation';
+import { writeNodeFrontmatter } from '../../store/workspaceNodeFrontmatterWrite';
 import { useWorkspaceStore } from '../../store/workspaceStore';
-import { drainPendingNodeContentRuntimePersist } from '../../store/workspaceStoreContentRuntimePersist';
 
 export interface VirtualFolderYamlWriteResult {
   failed: number;
@@ -39,19 +38,7 @@ export async function writeVirtualFolderInfoToTopicYaml(nodeId: string): Promise
   const result = { failed: 0, unchanged: 0, updated: 0 };
   for (const topicId of topicIds) {
     try {
-      const document = await ensureWorkspaceNodeDocumentReady(topicId, { forceLoad: true, keepWarm: true });
-      if (!document) {
-        result.failed += 1;
-        continue;
-      }
-      const content = addTopicCollection(document.content, folder.title);
-      if (content === document.content) {
-        result.unchanged += 1;
-        continue;
-      }
-      const saved = await useWorkspaceStore.getState().updateNodeContent(topicId, content);
-      const persisted = saved && await drainPendingNodeContentRuntimePersist(topicId);
-      result[persisted ? 'updated' : 'failed'] += 1;
+      result[await writeNodeFrontmatter(topicId, (field) => addTopicCollection(field, folder.title))] += 1;
     } catch {
       result.failed += 1;
     }

@@ -98,15 +98,19 @@ it('keeps an Agent Control answer change through a later question edit', async (
 });
 
 it('saves an editor change after an Agent Control collection rename rewrote the topic', async () => {
-  seed('member', '---\ncollections:\n  - Old\n---\nBody\n');
+  seed('member', 'Body\n');
+  openDatabaseConnection().driver.execute('UPDATE nodes SET frontmatter = ? WHERE id = ?',
+    ['---\ncollections:\n  - Old\n---\n', 'member']);
   upsertVersionedNodeSnapshot({ nodeId: 'collection', kind: 'folder', title: 'Old', content: '', isTitleManual: true,
     parentNodeId: VIRTUAL_ROOT_NODE_ID, position: null, anchorLink: null, reveal: null, createdAt, updatedAt: createdAt,
     virtualFilter: createCollectionVirtualNodeFilter('Old') });
   renameCollectionVirtualFolder({ id: 'collection', title: 'New', expectedUpdatedAt: createdAt });
   const opened = openInEditor('member');
-  expect(opened.content).toContain('New');
+  expect(opened.content).toBe('Body\n');
 
   await saveFromEditor('member', opened, `${opened.content}typed\n`);
 
   expect(openInEditor('member').content).toBe(`${opened.content}typed\n`);
+  expect(openDatabaseConnection().driver.queryOne('SELECT frontmatter FROM nodes WHERE id = ?', ['member']))
+    .toEqual({ frontmatter: '---\ncollections:\n  - "New"\n---\n' });
 });

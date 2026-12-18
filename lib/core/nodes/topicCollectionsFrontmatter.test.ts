@@ -9,9 +9,11 @@ import {
 } from './topicCollectionsFrontmatter.js';
 
 describe('topic collections frontmatter', () => {
-  it('keeps strict leading delimiters and incomplete-header errors', () => {
-    for (const content of [' ---\ncollections:\n  - Guide\n---', '---\r',
-      `${'Body '.repeat(200_000)}\n---\ncollections:\n  - Guide\n---`]) {
+  it('recognizes the leading block like the stored YAML field does and rejects an unclosed one', () => {
+    const spaced = '--- \ncollections:\n  - Guide\n--- \n';
+    expect(readTopicCollections(spaced)).toEqual(['Guide']);
+    expect(addTopicCollection(spaced, 'Next')).toBe('--- \ncollections:\n  - "Guide"\n  - "Next"\n--- \n');
+    for (const content of [`${'Body '.repeat(200_000)}\n---\ncollections:\n  - Guide\n---`]) {
       expect(readTopicCollections(content)).toEqual([]);
       expect(addTopicCollection(content, 'Next')).toBe(`---\ncollections:\n  - "Next"\n---\n${content}`);
     }

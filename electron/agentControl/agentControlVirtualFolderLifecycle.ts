@@ -16,8 +16,7 @@ import {
 import {
   readAgentVirtualFolderRow,
   readCollectionVirtualFolderRow,
-  readCollectionVirtualFolderTopics,
-  readTopicContent
+  readCollectionVirtualFolderTopics
 } from './agentControlVirtualFolders.js';
 
 export function updateAgentControlVirtualFolder(input: { expectedUpdatedAt: string; id: string; title: string }) {
@@ -67,7 +66,7 @@ export function renameCollectionVirtualFolder(input: {
     const updatedAt = input.updatedAt ?? new Date().toISOString();
     const topics = readCollectionVirtualFolderTopics(row.title);
     const anchorUpdates = topics.flatMap((topic) => rewriteAgentControlNodeSnapshot({
-      content: replaceTopicCollection(readTopicContent(topic), row.title, title),
+      frontmatter: replaceTopicCollection(topic.frontmatter ?? '', row.title, title),
       id: topic.id,
       updatedAt
     }));

@@ -40,7 +40,8 @@ beforeEach(() => {
 
 it('force-loads matching Topics and idempotently merges the virtual folder collection', async () => {
   vi.mocked(ensureWorkspaceNodeDocumentReady).mockImplementation(async (nodeId) => ({
-    content: nodeId === 'topic-a' ? 'Body A' : '---\ncollections:\n  - Flow\n---\nBody B',
+    content: nodeId === 'topic-a' ? 'Body A' : 'Body B',
+    frontmatter: nodeId === 'topic-a' ? null : '---\ncollections:\n  - Flow\n---\n',
     hideTitleHeading: false,
     imageRegions: null,
     kind: 'topic',
@@ -58,7 +59,8 @@ it('force-loads matching Topics and idempotently merges the virtual folder colle
   expect(ensureWorkspaceNodeDocumentReady).toHaveBeenCalledWith('topic-b', { forceLoad: true, keepWarm: true });
   expect(useWorkspaceStore.getState().updateNodeContent).toHaveBeenCalledWith(
     'topic-a',
-    expect.stringContaining('collections:\n  - "Flow"')
+    'Body A',
+    expect.objectContaining({ frontmatter: '---\ncollections:\n  - "Flow"\n---\n' })
   );
   expect(drainPendingNodeContentRuntimePersist).toHaveBeenCalledWith('topic-a');
 });
@@ -99,13 +101,14 @@ it('writes manual virtual Folder membership to Topic YAML only when explicitly r
   });
   expect(useWorkspaceStore.getState().updateNodeContent).toHaveBeenCalledWith(
     'topic-a',
-    expect.stringContaining('collections:\n  - "Manual flow"')
+    'Body A',
+    expect.objectContaining({ frontmatter: '---\ncollections:\n  - "Manual flow"\n---\n' })
   );
 });
 
 it('reports a failed force load without hiding successful items', async () => {
   vi.mocked(ensureWorkspaceNodeDocumentReady).mockImplementation(async (nodeId) => nodeId === 'topic-a' ? null : ({
-    content: '---\ncollections:\n  - Flow\n---\nBody B', hideTitleHeading: false,
+    content: 'Body B', frontmatter: '---\ncollections:\n  - Flow\n---\n', hideTitleHeading: false,
     imageRegions: null, kind: 'topic', nodeId, reveal: null, virtualFilter: null
   }));
 
