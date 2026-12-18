@@ -95,6 +95,7 @@ const controlledElectronSqliteTests = [
   'electron/foregroundTimeRuntime.test.ts',
   'electron/database/backupRestore.foregroundTime.test.ts',
   'electron/database/foregroundTimeOwner.test.ts',
+  'electron/database/frontmatterMigration.companion.test.ts',
   'electron/sync/foregroundTimeFramedSync.integration.test.ts',
   'src/shared/platform/companion/runtime/companionForegroundTimeOwner.sqlite.test.ts',
   'src/shared/platform/companion/runtime/companionReviewTraining.integration.test.ts',

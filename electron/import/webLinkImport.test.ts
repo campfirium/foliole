@@ -37,7 +37,7 @@ function respond(body: string, init: { contentType?: string; status?: number } =
   }));
 }
 
-const localizeImages = vi.fn(async (markdown: string, _sourceOrigin?: string | null) => ({
+const localizeImages = vi.fn<(markdown: string, sourceOrigin?: string | null) => Promise<{ imageSources: Record<string, string>; resourceReferences: never; text: string }>>(async (markdown) => ({
   imageSources: { 'att-1': 'https://blog.example/posts/images/figure.png' },
   resourceReferences: [{ storage_key: 'att-1' }] as never,
   text: markdown.replace('https://blog.example/posts/images/figure.png', 'asset://att-1')

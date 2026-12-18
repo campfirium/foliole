@@ -11,6 +11,7 @@ import { canonicalWebLinkSource } from '../../lib/core/import/webLinkLibraryMatc
 import type { WebPageArticleResult } from '../../lib/core/import/webPageArticle.js';
 import type { NativeTextImportArgs, NativeTextImportResult, NativeWebLinkFallback } from '../../lib/platform/nativeContract.js';
 import { REMOTE_FILE_DOWNLOAD_PROMPT_BYTES, REMOTE_WEB_PAGE_MAX_BYTES } from '../../lib/platform/remoteImageResourceContract.js';
+import { normalizeRemoteImageSourceOrigin } from '../attachments/remoteImageLearnedSources.js';
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { runPreparedImport } from '../database/importPipeline.js';
 import { registerNodeImageSources } from '../database/nodeImageSources.js';
@@ -19,7 +20,6 @@ import { buildPreparedImportRecord } from '../ipc/importPreparedRecord.js';
 import { importTargetParentNodeProps, resolveImportHighlightPolicy, resolveImportNodeTitleStrategy } from '../ipc/importSourcePipeline.js';
 import { toNativeTextImportResult } from '../ipc/importTextFile.js';
 
-import { normalizeRemoteImageSourceOrigin } from '../attachments/remoteImageLearnedSources.js';
 import { ImageLocalizationContext, linkLocalizedImagesToNode } from './imageLocalizationContext.js';
 import { withTextImportNodeMutationPatch } from './importNodeMutationPatch.js';
 import { openWebLinkLibraryTopic, type WebLinkExistingTopic } from './webLinkLibrary.js';

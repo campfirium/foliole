@@ -10,8 +10,8 @@ import type { FolderListViewLook } from '../../../lib/platform/folderListViewLoo
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
-import { resetFolderListImagesForTests } from '../../shared/platform/desktop/folderListImageRepository';
 import { hydrateFolderListViews, resetFolderListViewsForTests } from '../../shared/platform/desktop/folderListViewStore';
+import { resetFolderListImagesForTests } from '../../shared/platform/external/folderListImageRepository';
 import { getRuntimeInvoke } from '../../shared/platform/runtimeInvoke';
 
 import { FolderListView } from './FolderListView';
