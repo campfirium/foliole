@@ -6,11 +6,11 @@ import {
   resolveReceivePaths, runWindowsDevReceive, WINDOWS_DEV_RECEIVE_COMMAND
 } from './windows-dev-receive.mjs';
 
-it('resolves only the fixed Scoop Git and DEV bare repository', () => {
-  expect(resolveReceivePaths({ LOCALAPPDATA: 'C:\\Users\\dev\\AppData\\Local', USERPROFILE: 'C:\\Users\\dev' }))
+it('resolves the fixed Scoop Git and the bare repository beside the receiver', () => {
+  expect(resolveReceivePaths({ USERPROFILE: 'C:\\Users\\dev' }, 'D:\\C\\foliole-receive\\receive.mjs'))
     .toEqual({
       gitPath: 'C:\\Users\\dev\\scoop\\apps\\git\\current\\cmd\\git.exe',
-      repository: 'C:\\Users\\dev\\AppData\\Local\\Foliole\\windows-dev-git\\repository.git'
+      repository: 'D:\\C\\foliole-receive\\repository.git'
     });
 });
 

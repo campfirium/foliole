@@ -6,6 +6,7 @@ export const WINDOWS_DEV_REPO_ROOT = 'D:\\C\\foliole';
 export const WINDOWS_DEV_REPO_ROOT_POSIX = 'D:/C/foliole';
 export const WINDOWS_DEV_EVIDENCE_PREFIX =
   `${WINDOWS_DEV_REPO_ROOT_POSIX}/.tmp/artifacts/windows-dev-action/`;
+export const WINDOWS_DEV_GIT_ROOT = 'D:\\C\\foliole-receive';
 export const WINDOWS_DEV_SYSTEM_NODE = 'C:\\Program Files\\nodejs\\node.exe';
 export const WINDOWS_DEV_SYSTEM_NPM_CLI = 'C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js';
 
@@ -21,7 +22,7 @@ export function windowsDevPaths({
 } = {}) {
   const appData = required(localAppData, 'LOCALAPPDATA');
   const profile = required(userProfile, 'USERPROFILE');
-  const gitRoot = path.win32.join(appData, 'Foliole', 'windows-dev-git');
+  const gitRoot = WINDOWS_DEV_GIT_ROOT;
   const oldLabRoot = path.win32.join(appData, 'Foliole', 'windows-android-lab');
   return {
     adbPath: path.win32.join(appData, 'Android', 'Sdk', 'platform-tools', 'adb.exe'),

@@ -3,17 +3,17 @@
 
 import { spawn } from 'node:child_process';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const WINDOWS_DEV_RECEIVE_COMMAND = "git-receive-pack 'foliole-dev.git'";
 
-export function resolveReceivePaths(env = process.env) {
-  if (!env.LOCALAPPDATA || !env.USERPROFILE) {
-    throw new Error('Windows Git receiver requires LOCALAPPDATA and USERPROFILE');
+export function resolveReceivePaths(env = process.env, scriptPath = fileURLToPath(import.meta.url)) {
+  if (!env.USERPROFILE) {
+    throw new Error('Windows Git receiver requires USERPROFILE');
   }
   return {
     gitPath: path.win32.join(env.USERPROFILE, 'scoop', 'apps', 'git', 'current', 'cmd', 'git.exe'),
-    repository: path.win32.join(env.LOCALAPPDATA, 'Foliole', 'windows-dev-git', 'repository.git')
+    repository: path.win32.join(path.win32.dirname(scriptPath), 'repository.git')
   };
 }
 
