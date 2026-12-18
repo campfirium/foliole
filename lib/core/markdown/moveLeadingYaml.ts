@@ -68,6 +68,47 @@ function mergeField(field: string, incomingYaml: string): string | null {
   return `${parts.openingLine}${parts.newline}${yaml}${parts.newline}${parts.closingLine}${closingNewline}`;
 }
 
+/** Top-level keys by line: source frontmatter such as Readwise's is often not strict YAML. */
+function readKeyLines(yaml: string): TopLevelMapping {
+  const entries: Array<{ key: string; lines: string[] }> = [];
+  const preamble: string[] = [];
+  for (const line of yaml.split(/\r?\n/u)) {
+    const key = /^([^\s#-][^:]*):(?:\s|$)/u.exec(line)?.[1];
+    if (key !== undefined) entries.push({ key, lines: [line] });
+    else (entries.at(-1)?.lines ?? preamble).push(line);
+  }
+  return {
+    entries: entries.map(({ key, lines }) => ({ key, text: lines.join('\n').replace(/\n+$/u, '') })),
+    preamble: preamble.join('\n')
+  };
+}
+
+/**
+ * The field to store when a source refreshes an existing node: the source's keys override,
+ * keys the user added stay. A field that would outgrow the limit is kept as it is.
+ */
+export function mergeSourceFrontmatter(existing: string | null, incoming: string): string {
+  if (!existing) return incoming;
+  const parts = splitLeadingFrontmatter(existing);
+  const source = splitLeadingFrontmatter(incoming);
+  if (!parts || !source) return existing;
+  const stored = readKeyLines(parts.frontmatter);
+  const overrides = new Map(readKeyLines(source.frontmatter).entries.map((entry) => [entry.key, entry.text]));
+  if (overrides.size === 0) return existing;
+  const replaced = new Set<string>();
+  const kept = stored.entries.flatMap(({ key, text }) => {
+    if (replaced.has(key)) return [];
+    const next = overrides.get(key);
+    if (next === undefined) return [text];
+    overrides.delete(key);
+    replaced.add(key);
+    return [next];
+  });
+  const yaml = [stored.preamble, ...kept, ...overrides.values()].filter(Boolean).join('\n').replace(/\n/gu, parts.newline);
+  const next = `${parts.openingLine}${parts.newline}${yaml}${parts.newline}${parts.closingLine}${parts.closingNewline || parts.newline}`;
+  return new TextEncoder().encode(next).length <= NODE_FRONTMATTER_MAX_BYTES ? next : existing;
+}
+
 export function moveLeadingYamlIntoFrontmatter(
   content: string,
   frontmatter: string | null

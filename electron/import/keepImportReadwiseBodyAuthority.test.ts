@@ -139,7 +139,8 @@ it('keeps the complete body available for import and source preview without a ca
   expect(after.children).toEqual(before.children);
   expect(after.body).toMatchObject({ content: before.node!.content, source: 'node', status: 'resolved' });
   await expect(loadNodeSourceUpdatePreview(nodeId)).resolves.toMatchObject({
-    current_content: before.node!.content,
+    // The preview compares whole texts, so the stored YAML field is shown in front of the body.
+    current_content: expect.stringContaining(before.node!.content.trim()),
     updated_content: expect.stringContaining('Unavailable replacement.')
   });
 });

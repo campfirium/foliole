@@ -97,6 +97,8 @@ export function updateExistingReadwiseNode(input: {
     existingAnchoredChildContents: existingChildren.filter((row) => row.anchor_link).map((row) => row.content),
     existingChildContents: existingChildren.map((row) => row.content),
     existingContent: input.existingNode.content,
+    existingFrontmatter: input.driver.queryOne<{ frontmatter: string | null }>(
+      'SELECT frontmatter FROM nodes WHERE id = ?', [input.existingNode.id])?.frontmatter ?? null,
     prepared: input.prepared
   });
   const nodeId = updateExistingNode({

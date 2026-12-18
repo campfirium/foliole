@@ -1,5 +1,6 @@
 import type { PreparedImportRecord } from '../import/contract.js';
 import { findLeadingFrontmatter, splitNodeFrontmatterAndBody } from '../markdown/leadingFrontmatter.js';
+import { mergeSourceFrontmatter } from '../markdown/moveLeadingYaml.js';
 
 import { applyImportedHighlightAnchors } from './importHighlightAnchors.js';
 
@@ -53,6 +54,7 @@ export function resolveReadwiseHighlightUpdate(input: {
   existingAnchoredChildContents?: string[];
   existingChildContents: string[];
   existingContent: string;
+  existingFrontmatter: string | null;
   prepared: PreparedImportRecord;
 }) {
   const existingHighlightContentSet = new Set(
@@ -73,6 +75,9 @@ export function resolveReadwiseHighlightUpdate(input: {
   const preparedFrontmatter = input.prepared.frontmatter !== undefined
     ? input.prepared.frontmatter
     : splitNodeFrontmatterAndBody(input.prepared.content).frontmatter;
+  const frontmatter = preparedFrontmatter
+    ? mergeSourceFrontmatter(input.existingFrontmatter, preparedFrontmatter)
+    : input.existingFrontmatter;
   const content = input.existingContent;
   const anchoredImport = applyImportedHighlightAnchors({
     content,
@@ -87,8 +92,8 @@ export function resolveReadwiseHighlightUpdate(input: {
 
   return {
     content: anchoredImport.content,
-    /** New YAML field when the source brings one; `undefined` keeps the stored field. */
-    frontmatter: preparedFrontmatter ?? undefined,
+    /** The YAML field to store when the source changes it; `undefined` keeps the stored field. */
+    frontmatter: frontmatter && frontmatter !== input.existingFrontmatter ? frontmatter : undefined,
     highlights: [
       ...anchoredImport.highlights,
       ...toUnanchoredMatchedHighlightRecords(

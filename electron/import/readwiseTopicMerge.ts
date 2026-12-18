@@ -102,6 +102,10 @@ async function selectHighlightFilePath(window?: BrowserWindow | null) {
   return selectedPath?.trim() ? path.normalize(selectedPath.trim()) : null;
 }
 
+function changesTopic(update: ReturnType<typeof resolveReadwiseHighlightUpdate>, previousContent: string) {
+  return update.highlights.length > 0 || update.content !== previousContent || update.frontmatter !== undefined;
+}
+
 function persistMergedHighlights(input: {
   importedAt: string;
   imageSources: Record<string, string>;
@@ -171,7 +175,6 @@ export async function mergeReadwiseTopicHighlightsFromFile(
     return { merged_highlight_count: 0, node_id: nodeId, status: 'noop' };
   }
 
-  const importedAt = new Date().toISOString();
   const mergeInput = await prepareLocalizedManualHighlightMerge({
     existingHighlightContentSet,
     highlightFilePath: normalizedHighlightFilePath,
@@ -181,14 +184,15 @@ export async function mergeReadwiseTopicHighlightsFromFile(
   const readwiseUpdate = resolveReadwiseHighlightUpdate({
     existingChildContents: readExistingHighlightContents(nodeId),
     existingContent: mergeInput.localized.sourceContent,
+    existingFrontmatter: sourceNode.frontmatter,
     prepared: mergeInput.prepared
   });
-  if (readwiseUpdate.highlights.length === 0 && readwiseUpdate.content === sourceNode.content && readwiseUpdate.frontmatter === undefined) {
+  if (!changesTopic(readwiseUpdate, sourceNode.content)) {
     return { merged_highlight_count: 0, node_id: nodeId, status: 'noop' };
   }
 
   persistMergedHighlights({
-    importedAt,
+    importedAt: new Date().toISOString(),
     imageSources: mergeInput.localized.imageSources,
     nodeId,
     previousContent: sourceNode.content,
@@ -196,7 +200,6 @@ export async function mergeReadwiseTopicHighlightsFromFile(
   });
   linkLocalizedImagesToNode(nodeId, mergeInput.localized.resourceReferences);
   registerNodeImageSources(nodeId, mergeInput.localized.imageSources);
-
   scheduleMirrorSync([nodeId]);
   return {
     merged_highlight_count: readwiseUpdate.highlights.length,

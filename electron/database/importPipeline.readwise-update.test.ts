@@ -215,3 +215,24 @@ it('refreshes readwise frontmatter metadata without replacing the edited parent 
   expect(anchorLink.locator).toMatchObject({ originalText: 'Kept local body.' });
   expect(anchorLink.locator ? content.slice(anchorLink.locator.from, anchorLink.locator.to) : null).toBe('Kept local body.');
 });
+
+it('refreshes only the source keys of a Readwise topic and keeps the keys the user added', () => {
+  const readField = (nodeId: string) => openDatabaseConnection().driver.queryOne<{
+    body_blob_hash: string; frontmatter: string | null }>(
+    'SELECT body_blob_hash, frontmatter FROM nodes WHERE id = ?', [nodeId])!;
+  const body = '# Article\n\nAlpha sentence.';
+  const first = runPreparedImport(createReadwiseImport(
+    `---\nauthor: Old\ntags:\n  - a\n---\n${body}`, ['Alpha sentence.'], '2026-03-24T00:00:00.000Z'));
+  const nodeId = first.nodeId!;
+  openDatabaseConnection().driver.execute('UPDATE nodes SET frontmatter = ? WHERE id = ?',
+    ['---\nauthor: Old\nrating: 5\ntags:\n  - a\n---\n', nodeId]);
+  const before = readField(nodeId);
+
+  runPreparedImport(createReadwiseImport(
+    `---\nauthor: New\ntags:\n  - b\n---\n${body}`, ['Alpha sentence.'], '2026-03-25T00:00:00.000Z'));
+
+  expect(readField(nodeId)).toEqual({
+    body_blob_hash: before.body_blob_hash,
+    frontmatter: '---\nauthor: New\nrating: 5\ntags:\n  - b\n---\n'
+  });
+});

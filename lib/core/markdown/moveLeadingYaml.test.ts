@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { moveLeadingYamlIntoFrontmatter } from './moveLeadingYaml.js';
+import { mergeSourceFrontmatter, moveLeadingYamlIntoFrontmatter } from './moveLeadingYaml.js';
 
 describe('moveLeadingYamlIntoFrontmatter', () => {
   it('moves a valid mapping into an empty field byte for byte', () => {
@@ -34,5 +34,20 @@ describe('moveLeadingYamlIntoFrontmatter', () => {
 
   it('leaves the body alone when the stored field cannot be merged', () => {
     expect(moveLeadingYamlIntoFrontmatter('---\na: 1\n---\n', '---\n: [\n---\n')).toBeNull();
+  });
+});
+
+describe('mergeSourceFrontmatter', () => {
+  it('overrides source keys and keeps the keys the user added', () => {
+    expect(mergeSourceFrontmatter('---\nauthor: Old\nrating: 5\n---\n', '---\nauthor: New\n---\n'))
+      .toBe('---\nauthor: New\nrating: 5\n---\n');
+  });
+
+  it('takes the source block for an empty field and merges values that are not strict YAML', () => {
+    expect(mergeSourceFrontmatter(null, '---\na: 1\n---\n')).toBe('---\na: 1\n---\n');
+    expect(mergeSourceFrontmatter(
+      '---\ntitle: A: old\n备注: mine\ntags:\n- a\n---\n',
+      '---\ntitle: A: new\ntags:\n- b\n- c\n---\n'
+    )).toBe('---\ntitle: A: new\n备注: mine\ntags:\n- b\n- c\n---\n');
   });
 });

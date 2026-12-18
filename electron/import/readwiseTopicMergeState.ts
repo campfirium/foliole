@@ -3,6 +3,7 @@ import { requireResolvedNodeBody, type NodeBodyRow } from '../../lib/core/databa
 import { openDatabaseConnection } from '../database/connection.js';
 
 export interface ReadwiseTopicMergeSourceNode extends DatabaseRow, NodeBodyRow {
+  frontmatter: string | null;
   id: string;
   kind: string;
   source_kind: string | null;
@@ -14,7 +15,7 @@ export interface ReadwiseTopicMergeSourceNode extends DatabaseRow, NodeBodyRow {
 export function readReadwiseTopicMergeSourceNode(nodeId: string) {
   const row = openDatabaseConnection().driver.queryOne<ReadwiseTopicMergeSourceNode>(
     `SELECT nodes.id, nodes.content, nodes.body_blob_hash, cbd.data AS body_blob_data,
-            nodes.title, nodes.kind, import_sources.source_kind,
+            nodes.frontmatter, nodes.title, nodes.kind, import_sources.source_kind,
             import_sources.source_locator, import_sources.source_name
      FROM nodes
      LEFT JOIN content_blob_data cbd ON cbd.hash = nodes.body_blob_hash
