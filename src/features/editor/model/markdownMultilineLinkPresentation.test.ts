@@ -1,9 +1,17 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { folioleMarkdownParser } from './folioleMarkdownParser';
 import { collectMarkdownInlineLinkRangesFromTree } from './markdownInlineLinkProjection';
 import { collectMarkdownLinkReferencesFromTree } from './markdownLinkReferences';
 import { collectMultilineLinkPresentationPlans } from './markdownMultilineLinkPresentation';
+
+beforeEach(() => {
+  vi.stubGlobal('navigator', { platform: 'Win32', languages: ['en'] });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 const MULTILINE_LINK = [
   '* [FAQ & Troubleshooting   ',

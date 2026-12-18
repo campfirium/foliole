@@ -37,6 +37,7 @@ vi.mock('../../features/editor/adapters/CodeMirrorEditorAdapter', () => ({
     getLineBlockHeight() {
       return 24;
     }
+    setNodeFrontmatter() {}
     setContent() {}
     setDiffDecorations() {}
     setHideTitleHeading() {}

@@ -8,10 +8,7 @@ vi.mock('../../ui/chooseSyncGroupJoinMode', () => ({ chooseSyncGroupJoinMode: ch
 
 const runtime = vi.hoisted(() => ({
   events: [] as string[],
-  complete: vi.fn(async () => {
-    runtime.events.push('complete');
-    return { current_device: { device_name: 'V', platform: 'win32' } };
-  }),
+  complete: vi.fn(),
   overview: vi.fn(async () => ({ replacing_from_phone: true })),
   request: vi.fn(async () => {
     runtime.events.push('request');
@@ -39,6 +36,11 @@ import { useDesktopSyncGroupJoinActions } from './useSyncGroupJoinActions';
 beforeEach(() => {
   vi.clearAllMocks();
   runtime.events.length = 0;
+  // clearAllMocks keeps implementations, so a case that never completes would leak into the next ones.
+  runtime.complete.mockReset().mockImplementation(async () => {
+    runtime.events.push('complete');
+    return { current_device: { device_name: 'V', platform: 'win32' } };
+  });
   choice.select.mockResolvedValue('use-group');
 });
 

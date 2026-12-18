@@ -14,6 +14,7 @@ vi.mock('../adapters/CodeMirrorEditorAdapter', () => ({
     refreshImageClozePresentation() {}
     onContentChange() { return () => undefined; }
     onScroll() { return () => undefined; }
+    setNodeFrontmatter() {}
     setContent() {}
     setDiffDecorations() {}
     setHideTitleHeading() {}

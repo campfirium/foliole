@@ -9,6 +9,7 @@ export const SPECIALIZED_SURFACE_PATTERN = /\b(?:bg-bg-(?:panel|elevated)(?:\/\d
 export const ALLOWED_SPECIALIZED_SURFACE_FILES = [
   'src/app/components/SyncGroupJoinRequestsDialog.tsx',
   'src/app/components/EditorInputDiagnosticsPanel.tsx',
+  'src/app/components/FolderListCard.tsx',
   'src/app/components/PdfDocumentPageRender.tsx',
   'src/app/components/PdfPageCanvas.tsx',
   'src/app/components/ReadwiseReaderSetupParts.tsx',

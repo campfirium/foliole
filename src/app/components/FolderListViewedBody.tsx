@@ -4,6 +4,7 @@ import { readFolderListFieldValue, readFolderListNodeTitle, type FolderListTextF
 import { withFolderListFilter } from '../../features/nodes/model/folderListFilters';
 import { resolveFolderListLines } from '../../features/nodes/model/folderListLines';
 import type { Node } from '../../features/nodes/model/nodeTypes';
+import { getWorkspaceListNodeLastOpenedLabel } from '../../features/nodes/model/workspaceListNode';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 
 import { FolderListCard } from './FolderListCard';
@@ -62,7 +63,13 @@ function ViewedNodes(props: BodyProps) {
   const { draft, look, state } = viewed;
   const { readCell, readEntry } = useEntryReader(props);
   const shared = { nodes: state.filteredNodes, scrollElementRef, searchQuery: state.searchQuery };
-  const readLines = (node: Node) => resolveFolderListLines(look.lines, (field) => readCell(node, field, 'line'));
+  // A built-in view shows when a Topic was last opened in place of its import date while sorted by that.
+  const showsLastOpened = !look.name && viewed.sort.key === 'dateLastOpened';
+  const readLines = (node: Node) => resolveFolderListLines(look.lines, (field) => {
+    if (!showsLastOpened || field !== 'dateImported') return readCell(node, field, 'line');
+    const lastOpenedAt = viewed.data.nodeOpenStateById[node.id]?.lastOpenedAt;
+    return getWorkspaceListNodeLastOpenedLabel(lastOpenedAt === undefined ? {} : { lastOpenedAt });
+  });
   if (look.layout === 'table') {
     return (
       <FolderListTable
