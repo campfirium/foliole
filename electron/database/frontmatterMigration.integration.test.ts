@@ -17,7 +17,7 @@ const NOW = '2026-12-17T00:00:00.000Z';
 function node(id: string, body: string, extra: Partial<NativeSyncNodeRecord['snapshot']> = {}): NativeSyncNodeRecord {
   const base = textBranch(`v-${id}`, body, undefined, '2026-12-01T00:00:00.000Z');
   return { ...base, object_id: id, host_name: 'host', snapshot: { ...base.snapshot, id, title: id,
-    text_selection: undefined, ...extra } };
+    text_selection: undefined as never, ...extra } };
 }
 
 function fixture() {

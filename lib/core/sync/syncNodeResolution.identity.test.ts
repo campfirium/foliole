@@ -69,7 +69,7 @@ it('keeps the version identity of a node without leading YAML unchanged and bind
   const a = record('a');
   const b = record('b');
   const plain = buildResolutionRecord([a, b], a, 'Body');
-  const explicitAbsent = buildResolutionRecord([a, b], { ...a, snapshot: { ...a.snapshot, frontmatter: undefined } }, 'Body');
+  const explicitAbsent = buildResolutionRecord([a, b], { ...a, snapshot: { ...a.snapshot, frontmatter: undefined as never } }, 'Body');
   expect(explicitAbsent).toEqual(plain);
   const block = '---\ntitle: x\n---\n';
   const withBlock = buildResolutionRecord([a, b], { ...a, snapshot: { ...a.snapshot, frontmatter: block } }, 'Body');

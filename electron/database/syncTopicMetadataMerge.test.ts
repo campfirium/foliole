@@ -79,7 +79,7 @@ it('keeps leading YAML edited on one side while the other side edits the body, i
 
 it('removes the leading YAML when only one side removed it', async () => {
   const base = branch('base', 'Body', 0, { frontmatter: '---\ntitle: base\n---\n' });
-  const removed = branch('removed', 'Body', 1, { frontmatter: undefined }, base);
+  const removed = branch('removed', 'Body', 1, { frontmatter: undefined as never }, base);
   const edited = branch('edited', 'Body\nedited', 2, {}, base);
   const result = await merged(removed, edited, base);
   expect(result.snapshot).not.toHaveProperty('frontmatter');

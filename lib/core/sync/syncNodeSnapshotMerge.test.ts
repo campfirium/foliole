@@ -79,7 +79,7 @@ it('lets the side that changed the leading YAML keep it while the other side kee
   expect(merged.snapshot.frontmatter).toBe(block('edited'));
   expect(merged.snapshot.title).toBe('Typed title');
   const removed = record('removed', '2026-01-04');
-  removed.snapshot = { ...base.snapshot, frontmatter: undefined, updated_at: '2026-01-04' };
+  removed.snapshot = { ...base.snapshot, frontmatter: undefined as never, updated_at: '2026-01-04' };
   const cleared = mergeNodeSnapshot(base.snapshot, removed, title, false);
   expect(cleared.snapshot).not.toHaveProperty('frontmatter');
 });

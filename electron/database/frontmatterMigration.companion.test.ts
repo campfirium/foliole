@@ -68,7 +68,7 @@ it('derives on the phone the same versions the desktop derives, then both sides 
   }
   const exchanged = [await current(desk.db, 'parent'), await current(desk.db, 'child')] as NativeSyncNodeRecord[];
   const result = await applyConvergentSyncNodesWithDbPort(phone.db, exchanged);
-  expect(result.conflictRecords ?? []).toEqual([]);
+  expect(result.handledConflictCount).toBe(0);
   expect(phone.sqlite.prepare("SELECT COUNT(*) FROM node_text_alternatives").pluck().get()).toBe(0);
   expect(phone.sqlite.prepare('SELECT sync_dirty FROM nodes WHERE id = ?').pluck().get('parent')).toBe(0);
 });
@@ -79,7 +79,7 @@ it('lets a desktop that migrated fast-forward a phone that kept the body unmigra
   desk.sqlite.transaction(() => migrateNodeFrontmatter(desk.sqlite, NOW))();
   const migrated = [await current(desk.db, 'parent'), await current(desk.db, 'child')] as NativeSyncNodeRecord[];
   const result = await applyConvergentSyncNodesWithDbPort(phone.db, migrated);
-  expect(result.conflictRecords ?? []).toEqual([]);
+  expect(result.handledConflictCount).toBe(0);
   expect((await current(phone.db, 'parent'))!.version_id).toBe(migrated[0]!.version_id);
   expect(phone.sqlite.prepare('SELECT frontmatter FROM nodes WHERE id = ?').pluck().get('parent')).toBe(YAML);
 });
