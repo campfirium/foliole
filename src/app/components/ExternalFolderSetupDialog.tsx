@@ -1,4 +1,5 @@
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
+import { useDemoRuntimeState } from '../../shared/platform/runtime/demoRuntime';
 import {
   AppButton,
   AppDialog,
@@ -18,13 +19,18 @@ export function ExternalFolderSetupDialog(props: {
   open: boolean;
 }) {
   const t = useTranslation();
+  const { isDemo } = useDemoRuntimeState();
   return (
     <AppDialog open={props.open} onOpenChange={(open) => !open && props.onClose()}>
       <AppDialogPortal>
         <AppDialogOverlay />
         <AppDialogContent className="w-[min(420px,calc(100vw-32px))]" layout="task">
           <AppDialogTitle>{t('desktop.externalLibrary.setup.title')}</AppDialogTitle>
-          <AppDialogBody><AppDialogDescription>{t('desktop.externalLibrary.setup.description')}</AppDialogDescription></AppDialogBody>
+          <AppDialogBody>
+            <AppDialogDescription>
+              {t(isDemo ? 'desktop.externalLibrary.setup.description' : 'settings.externalSources.description')}
+            </AppDialogDescription>
+          </AppDialogBody>
           <AppDialogActions>
             <AppDialogClose asChild>
               <AppButton variant="ghost">{t('common.cancel')}</AppButton>

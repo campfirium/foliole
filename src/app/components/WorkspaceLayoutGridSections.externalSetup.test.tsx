@@ -91,7 +91,10 @@ it('opens the simplified external folder setup dialog from the Connect folder ro
   fireEvent.click(screen.getByRole('treeitem', { name: 'Connect folder' }));
 
   expect(onOpenExternalSelection).toHaveBeenCalledWith({ kind: 'root' });
-  expect(screen.getByRole('dialog', { name: 'Connect an external folder' })).toBeInTheDocument();
+  // The real app describes the feature; the Demo notice belongs to the web Demo only.
+  expect(screen.getByRole('dialog', { name: 'Connect an external folder' }))
+    .toHaveAccessibleDescription(/browse, search, and import/);
+  expect(screen.queryByText(/demo/i)).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Connect folder' }));
   expect(onOpenExternalLibrarySettings).toHaveBeenCalledTimes(1);
 });
