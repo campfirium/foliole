@@ -2,7 +2,7 @@ import type { FolderListSortKey } from '../features/nodes/model/folderListOrderi
 import type { useTranslation } from '../shared/localization/LocalizationProvider';
 import type { TranslationKey } from '../shared/localization/translations';
 
-export const COMPANION_SORT_LABEL_KEYS: Record<FolderListSortKey, TranslationKey> = {
+const SORT_LABEL_KEYS: Partial<Record<FolderListSortKey, TranslationKey>> = {
   dateDeleted: 'companion.browse.sort.dateDeleted',
   dateImported: 'companion.browse.sort.dateImported',
   dateLastOpened: 'companion.browse.sort.lastOpened',
@@ -10,6 +10,11 @@ export const COMPANION_SORT_LABEL_KEYS: Record<FolderListSortKey, TranslationKey
   manual: 'companion.browse.sort.manual',
   name: 'companion.browse.sort.name'
 };
+
+/** Phones only offer the shared orders; anything else reads as the default one. */
+export function companionSortLabelKey(key: FolderListSortKey): TranslationKey {
+  return SORT_LABEL_KEYS[key] ?? 'companion.browse.sort.dateModified';
+}
 
 export function translateCompanionSortOrderLabel(label: string, t: ReturnType<typeof useTranslation>) {
   if (label === 'A -> Z') return t('companion.browse.sortOrder.az');

@@ -1,17 +1,22 @@
 import { sortManualFolderNodes } from '../../../../lib/core/nodes/manualFolderOrder';
 import { isReadwiseUnlocatedNodeId } from '../../../../lib/core/readwise/readwiseBookUnlocated';
+import type { FolderListSortMemoryEntry } from '../../../../lib/platform/folderListSortMemoryContract';
 
 import type { Node } from './nodeTypes';
 import { compareWorkspaceListNodeDateDesc } from './workspaceListNode';
 
-export type FolderListSortKey = 'dateDeleted' | 'dateImported' | 'dateLastOpened' | 'dateSaved' | 'manual' | 'name';
+export type FolderListSortKey = FolderListSortMemoryEntry['key'];
 export type FolderListSortDirection = 'desc' | 'asc';
 
 export const DEFAULT_FOLDER_LIST_SORT_KEY: FolderListSortKey = 'dateSaved';
 export const DEFAULT_FOLDER_LIST_SORT_DIRECTION: FolderListSortDirection = 'desc';
 
+const ASCENDING_FIRST = new Set<FolderListSortKey>([
+  'author', 'manual', 'name', 'nextAt', 'opening', 'priority', 'state'
+]);
+
 export function resolveDefaultFolderListSortDirection(sortKey?: FolderListSortKey): FolderListSortDirection {
-  return sortKey === 'manual' || sortKey === 'name' ? 'asc' : 'desc';
+  return sortKey && ASCENDING_FIRST.has(sortKey) ? 'asc' : 'desc';
 }
 
 function normalizeSortText(value: string) {
@@ -187,7 +192,7 @@ export function sortFolderListNodes(
     .map((entry) => entry.node));
 }
 
-function placeReadwiseUnlocatedLast(nodes: Node[]) {
+export function placeReadwiseUnlocatedLast(nodes: Node[]) {
   return [
     ...nodes.filter((node) => !isReadwiseUnlocatedNodeId(node.id)),
     ...nodes.filter((node) => isReadwiseUnlocatedNodeId(node.id))

@@ -222,15 +222,17 @@ export function isInactiveWorkspaceListReadingTopic(node: WorkspaceListNode | nu
 
 export type TopicFocusNode = Pick<WorkspaceListNode, 'id' | 'kind' | 'parentNodeId' | 'reading' | 'shelvedAt'>;
 
-function hasShelvedWorkspaceListTopicAncestor(
-  node: TopicFocusNode | null | undefined,
-  nodesById: Record<string, TopicFocusNode | undefined>
+type ShelvedNode = Pick<Node, 'id' | 'kind' | 'parentNodeId' | 'shelvedAt'> | Omit<TopicFocusNode, 'reading'>;
+
+export function hasShelvedWorkspaceListTopicAncestor(
+  node: ShelvedNode | null | undefined,
+  nodesById: Record<string, ShelvedNode | undefined>
 ) {
   if (node?.kind !== 'topic') {
     return false;
   }
   const visitedNodeIds = new Set<string>();
-  let currentNode: TopicFocusNode | undefined = node;
+  let currentNode: ShelvedNode | undefined = node;
   while (currentNode && !visitedNodeIds.has(currentNode.id)) {
     if (currentNode.kind === 'topic' && currentNode.shelvedAt) {
       return true;

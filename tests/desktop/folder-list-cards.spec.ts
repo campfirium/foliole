@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { expect, test } from './harness/fixtures';
 import { loadNodeDocument } from './harness/localDataFileAcceptance';
@@ -94,7 +94,7 @@ test('shows a folder as cards with its images and keeps the view and position', 
     await expect(image).toHaveAttribute('src', /^foliole-asset:/);
     await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(96);
   }
-  await expect(list.locator('li img')).toHaveCount(BOOK_IDS.length);
+  await expect(list.locator('img')).toHaveCount(BOOK_IDS.length);
   const excerptHeight = (nodeId: string) => list.getByTestId(`folder-list-excerpt-${nodeId}`)
     .evaluate((element) => element.getBoundingClientRect().height);
   expect(await excerptHeight(BOOK_IDS[0]!)).toBe(3 * 21);
@@ -104,7 +104,7 @@ test('shows a folder as cards with its images and keeps the view and position', 
 
   await list.hover();
   await page.mouse.wheel(0, 2400);
-  await expect(list.locator('li img')).toHaveCount(0);
+  await expect(list.locator('img')).toHaveCount(0);
   const before = await readScroll(page);
   expect(before.id).not.toBeNull();
   await list.getByTestId(before.id!).click();
@@ -127,5 +127,88 @@ test('shows a folder as cards with its images and keeps the view and position', 
 
   await page.reload();
   await openFolder(page);
-  await expect(list.getByTestId('folder-list-card-row').first().getByRole('button')).toHaveCount(3);
+  await expect(list.getByTestId('folder-list-card-row').first().getByRole('listitem')).toHaveCount(3);
+});
+
+async function chooseView(page: Page, current: RegExp, next: RegExp) {
+  await folderList(page).getByRole('button', { name: current }).click();
+  await page.getByRole('menuitem', { name: next }).click();
+}
+
+async function readFrame(page: Page) {
+  return folderList(page).evaluate((element) => {
+    const box = (part: string) => element.querySelector(`[data-view-edit="${part}"]`)?.getBoundingClientRect();
+    return { bar: box('bar')?.width ?? 0, target: box('target')?.width ?? 0 };
+  });
+}
+
+async function changePickedAndUndo(page: Page, bar: Locator, shot: (name: string) => Promise<void>) {
+  const row = folderList(page).getByRole('row').filter({ hasText: 'Cards topic 58' });
+  // Taking an action back counts as a change, so the modified date moves on.
+  const readState = async () => (await row.innerText()).replace(/\d{4}-\d{2}-\d{2}/g, '');
+  const before = await readState();
+  for (const name of [/^(Shelve|搁置)$/, /^Dismiss$/]) {
+    await bar.getByRole('button', { name: /^(More|更多)$/ }).click();
+    await page.getByRole('menuitem', { name }).click();
+    await expect(bar.getByRole('status')).toContainText('3');
+    expect(await readState()).not.toBe(before);
+    await shot(`picked-${name.source.includes('Shelve') ? 'shelved' : 'dismissed'}`);
+    await bar.getByRole('button', { name: /^(Undo|撤销)$/ }).click();
+    await expect.poll(readState).toBe(before);
+  }
+  await bar.getByRole('button', { name: /^(More|更多)$/ }).click();
+  await page.getByRole('menuitem', { name: /^(Set priority|设置优先级)/ }).click();
+  await page.getByRole('menuitem', { name: 'P1', exact: true }).click();
+  await expect(bar.getByRole('status')).toContainText('3');
+  await bar.getByRole('button', { name: /^(Undo|撤销)$/ }).click();
+  await expect(bar.getByRole('status')).toHaveCount(0);
+}
+
+test('edits every layout in place, filters a table and tidies picked topics', async ({ desktopWindow: page }, testInfo) => {
+  const shot = async (name: string) => testInfo.attach(name, { body: await page.screenshot(), contentType: 'image/png' });
+  await seedFolder(page);
+  const list = folderList(page);
+  await shot('list');
+  expect(await readHorizontalOverflow(page)).toBe(0);
+  await chooseView(page, /^(View: List|视图：列表)$/, /^(Edit view|编辑视图)$/);
+  await shot('list-editing');
+  const listFrame = await readFrame(page);
+  expect(Math.abs(listFrame.bar - listFrame.target)).toBeLessThan(40);
+
+  const settings = page.getByRole('group', { name: /^(Edit view|编辑视图)$/ });
+  const chooseLayout = async (name: RegExp) => {
+    await settings.getByRole('button', { name: /^(Layout|布局) / }).click();
+    await page.getByRole('menuitem', { name }).click();
+  };
+  await chooseLayout(/^(Cards|卡片)$/);
+  await shot('cards-template');
+  const cardsFrame = await readFrame(page);
+  expect(cardsFrame.target).toBeLessThan(cardsFrame.bar / 2);
+  await chooseLayout(/^(Table|表格)$/);
+  await shot('table-editing');
+  await page.getByRole('button', { name: /^(Cancel|取消)$/ }).click();
+
+  await chooseView(page, /^(View: List|视图：列表)$/, /^(Table|表格)$/);
+  await expect(list.getByRole('table')).toBeVisible();
+  await shot('table');
+  expect(await readHorizontalOverflow(page)).toBe(0);
+  await list.getByRole('columnheader', { name: /^(Title|标题)/ }).getByRole('button').click();
+  await shot('table-menu');
+  await page.getByRole('textbox', { name: /^(Contains…|包含…)$/ }).fill('topic 5');
+  await page.keyboard.press('Escape');
+  await expect(list.getByTestId('folder-list-count')).toHaveText('11 / 60');
+
+  await list.getByRole('button', { name: /^(Select several|选择多篇|多选)$/ }).click();
+  const bar = page.getByRole('toolbar', { name: /^(Select several|选择多篇|多选)$/ });
+  await list.getByRole('button', { name: /^Open Cards topic 59$/ }).click();
+  await list.getByRole('button', { name: /^Open Cards topic 57$/ }).click({ modifiers: ['Shift'] });
+  await shot('table-picking');
+  await changePickedAndUndo(page, bar, shot);
+  await bar.getByRole('button', { name: /^(More|更多)$/ }).click();
+  await page.getByRole('menuitem', { name: /^(Delete|删除)$/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /^(Delete|删除)$/ }).click();
+  await expect(list.getByTestId('folder-list-count')).toHaveText('8 / 57');
+  await shot('picked-deleted');
+  await bar.getByRole('button', { name: /^(Undo|撤销)$/ }).click();
+  await expect(list.getByTestId('folder-list-count')).toHaveText('11 / 60');
 });

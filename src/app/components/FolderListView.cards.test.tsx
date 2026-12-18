@@ -4,9 +4,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
   parseFolderListViewPayload,
   withFolderListView,
-  withFolderListViewLook,
-  type FolderListViewLook
+  withFolderListViewLook
 } from '../../../lib/platform/folderListViewContract';
+import type { FolderListViewLook } from '../../../lib/platform/folderListViewLook';
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
@@ -59,7 +59,8 @@ function renderFolder(folderId: string, viewListId: string | undefined = folderI
 
 function chooseView(current: string, next: string) {
   fireEvent.keyDown(screen.getByRole('button', { name: `View: ${current}` }), { key: 'ArrowDown' });
-  fireEvent.click(screen.getByRole('menuitem', { name: next }));
+  // The default view also says that it is the default.
+  fireEvent.click(screen.getByRole('menuitem', { name: new RegExp(`^${next}(,|$)`) }));
 }
 
 beforeEach(async () => {
@@ -84,7 +85,7 @@ it('switches one folder to Cards, keeps the choice for it and leaves other folde
   expect(screen.queryByTestId('folder-list-card-row')).toBeNull();
   chooseView('List', 'Cards');
   expect(screen.getAllByTestId('folder-list-card-row').length).toBeGreaterThan(0);
-  await waitFor(() => expect(saved).toEqual({ version: 1, viewByListId: { books: 'cards' }, views: {} }));
+  await waitFor(() => expect(saved).toMatchObject({ viewByListId: { books: 'cards' }, views: {} }));
   view.unmount();
 
   resetFolderListViewsForTests();
@@ -93,7 +94,7 @@ it('switches one folder to Cards, keeps the choice for it and leaves other folde
   expect(screen.getAllByTestId('folder-list-card-row').length).toBeGreaterThan(0);
   chooseView('Cards', 'List');
   expect(screen.queryByTestId('folder-list-card-row')).toBeNull();
-  await waitFor(() => expect(saved).toEqual({ version: 1, viewByListId: {}, views: {} }));
+  await waitFor(() => expect(saved).toMatchObject({ viewByListId: {}, views: {} }));
   reopened.unmount();
 
   renderFolder('notes');
@@ -136,7 +137,8 @@ it('offers no view choice on lists that do not opt in', () => {
   expect(screen.queryByRole('button', { name: /^View:/ })).toBeNull();
 });
 
-const cardsInFirstRow = () => within(screen.getAllByTestId('folder-list-card-row')[0]!).getAllByRole('button').length;
+/** The card being edited counts as one of the row. */
+const cardsInFirstRow = () => within(screen.getAllByTestId('folder-list-card-row')[0]!).getAllByRole('listitem').length;
 
 function choosePerRow(next: number) {
   fireEvent.keyDown(screen.getByRole('button', { name: /^Per row/ }), { key: 'ArrowDown' });

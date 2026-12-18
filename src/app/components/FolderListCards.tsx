@@ -1,18 +1,17 @@
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Fragment, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
-import { createFolderListImageLoader } from '../../shared/platform/desktop/folderListImageRepository';
 import { VirtualListSurface } from '../../shared/ui';
-import { DOCUMENT_WIDTH_DEFAULT, useWorkspaceStore } from '../../store/workspaceStore';
+import { DOCUMENT_WIDTH_DEFAULT } from '../../store/workspaceStore';
 
-import { FolderListImageContext } from './folderListCardImage';
 import { groupIntoRows, resolveCardsPerRow } from './folderListCardsModel';
 import { useFolderListPosition } from './FolderListPosition';
 
 const ESTIMATED_ROW_HEIGHT_PX = 360;
 const VIRTUAL_ROW_THRESHOLD = 12;
-const getRowKey = (row: Node[]) => row[0]!.id;
+/** A row's first cell is empty when the card being edited takes it. */
+const getRowKey = (row: (Node | null)[]) => row[0]?.id ?? 'template';
 const estimateSize = () => ESTIMATED_ROW_HEIGHT_PX;
 
 function useCardsPerRow(rootRef: RefObject<HTMLDivElement | null>, chosen: number) {
@@ -33,48 +32,47 @@ function useCardsPerRow(rootRef: RefObject<HTMLDivElement | null>, chosen: numbe
   return perRow;
 }
 
-export function FolderListCards({ cardsPerRow, nodes, onRenderItem, scrollElementRef, searchQuery }: {
+export function FolderListCards({ cardsPerRow, nodes, renderItem, scrollElementRef, searchQuery, template }: {
   cardsPerRow: number;
   nodes: Node[];
-  onRenderItem: (node: Node) => ReactNode;
+  renderItem: (node: Node) => ReactNode;
   scrollElementRef: RefObject<HTMLDivElement | null>;
   searchQuery: string;
+  /** Takes the first card's place while the view is edited. */
+  template: ReactNode;
 }) {
   const t = useTranslation();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const perRow = useCardsPerRow(rootRef, cardsPerRow);
-  const rows = useMemo(() => groupIntoRows(nodes, perRow), [nodes, perRow]);
+  const isEditing = Boolean(template);
+  const rows = useMemo(() => groupIntoRows(isEditing ? [null, ...nodes] : nodes, perRow), [isEditing, nodes, perRow]);
   const position = useFolderListPosition(searchQuery, 'cards');
-  const libraryScope = useWorkspaceStore((state) => state.libraryScope);
-  const imageLoader = useMemo(() => createFolderListImageLoader({
-    getNodesById: () => useWorkspaceStore.getState().nodesById, libraryScope
-  }), [libraryScope]);
 
   return (
-    <FolderListImageContext.Provider value={imageLoader}>
-      <div aria-label={t('desktop.workspace.folderContents')} className="pt-2" ref={rootRef} role="list">
-        <VirtualListSurface
-          accountForOffset
-          estimateSize={estimateSize}
-          getItemKey={getRowKey}
-          items={rows}
-          measureItems
-          overscan={2}
-          {...(position ? { position } : {})}
-          renderItem={(row) => (
-            <div
-              className="-mx-2 grid gap-x-6"
-              data-testid="folder-list-card-row"
-              key={getRowKey(row)}
-              style={{ gridTemplateColumns: `repeat(${perRow}, minmax(0, 1fr))` }}
-            >
-              {row.map((node) => onRenderItem(node))}
-            </div>
-          )}
-          scrollElementRef={scrollElementRef}
-          threshold={VIRTUAL_ROW_THRESHOLD}
-        />
-      </div>
-    </FolderListImageContext.Provider>
+    <div aria-label={t('desktop.workspace.folderContents')} className="pt-2" ref={rootRef} role="list">
+      <VirtualListSurface
+        accountForOffset
+        estimateSize={estimateSize}
+        getItemKey={getRowKey}
+        items={rows}
+        measureItems
+        overscan={2}
+        {...(position ? { position } : {})}
+        renderItem={(row) => (
+          <div
+            className="-mx-2 grid gap-x-6"
+            data-testid="folder-list-card-row"
+            key={getRowKey(row)}
+            style={{ gridTemplateColumns: `repeat(${perRow}, minmax(0, 1fr))` }}
+          >
+            {row.map((node) => node
+              ? <Fragment key={node.id}>{renderItem(node)}</Fragment>
+              : <div className="min-w-0 px-2 py-4" key="template" role="listitem">{template}</div>)}
+          </div>
+        )}
+        scrollElementRef={scrollElementRef}
+        threshold={VIRTUAL_ROW_THRESHOLD}
+      />
+    </div>
   );
 }

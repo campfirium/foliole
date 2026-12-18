@@ -22,7 +22,7 @@ import {
   type CompanionBrowsePage
 } from './CompanionBrowseContainerMenu';
 import {
-  COMPANION_SORT_LABEL_KEYS,
+  companionSortLabelKey,
   translateCompanionSortOrderLabel
 } from './companionBrowseSortLabels';
 import { useCompanionDirectoryBatchMenuAction, useCompanionEmptyTrashMenuAction } from './CompanionDirectoryBatchMenu';
@@ -127,7 +127,7 @@ function BrowseSortMenu(props: {
         <CompanionMenuRow
           active={props.sortKey === option.key}
           key={option.key}
-          label={t(COMPANION_SORT_LABEL_KEYS[option.key])}
+          label={t(companionSortLabelKey(option.key))}
           onSelect={() => props.onChangeSortKey(option.key)}
         />
       ))}
@@ -173,7 +173,7 @@ export function CompanionBrowseMenuSheet(props: CompanionBrowseMenuSheetProps) {
     >
       {view === 'menu' ? (
         <BrowseMainMenu
-          activeSortLabel={t(COMPANION_SORT_LABEL_KEYS[props.sortKey])}
+          activeSortLabel={t(companionSortLabelKey(props.sortKey))}
           diveActions={props.diveActions}
           page={page}
           onClose={close}

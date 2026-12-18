@@ -7,7 +7,8 @@ export const FOLDER_LIST_SORT_MEMORY_PAYLOAD_VERSION = 1;
 export const FOLDER_LIST_SORT_MEMORY_MAX_ENTRIES = 2000;
 
 export const FOLDER_LIST_SORT_MEMORY_KEYS = [
-  'dateDeleted', 'dateImported', 'dateLastOpened', 'dateSaved', 'manual', 'name'
+  'dateDeleted', 'dateImported', 'dateLastOpened', 'dateSaved', 'manual', 'name',
+  'author', 'excerpts', 'items', 'lastHandled', 'nextAt', 'opening', 'priority', 'reads', 'state'
 ] as const;
 
 export type FolderListSortMemoryKey = (typeof FOLDER_LIST_SORT_MEMORY_KEYS)[number];

@@ -14,11 +14,14 @@ import {
   getWorkspaceListNodeOpening
 } from '../../features/nodes/model/workspaceListNode';
 
+type SortNodes = (nodes: Node[], sortKey: FolderListSortKey, sortDirection: FolderListSortDirection) => Node[];
 type UseFolderListViewStateArgs = {
   controlledSearchQuery: string | undefined;
   controlledSortDirection: FolderListSortDirection | undefined;
   controlledSortKey: FolderListSortKey | undefined;
   defaultSortKey: FolderListSortKey;
+  /** Narrows the list before searching. */
+  filterNodes?: ((nodes: Node[]) => Node[]) | undefined;
   filterSearchResults?: boolean | undefined;
   listedNodes: Node[];
   listRebuildKey: string;
@@ -27,6 +30,8 @@ type UseFolderListViewStateArgs = {
   onChangeSearchQuery: ((searchQuery: string) => void) | undefined;
   onChangeSortDirection: ((sortDirection: FolderListSortDirection) => void) | undefined;
   onChangeSortKey: ((sortKey: FolderListSortKey) => void) | undefined;
+  /** Sorts by any field in either direction; without it a list has the five usual orders. */
+  sortNodes?: SortNodes | undefined;
 };
 
 function formatItemCount(count: number) {
@@ -84,7 +89,8 @@ function useSortedFolderListNodes(
   sortKey: FolderListSortKey,
   sortDirection: FolderListSortDirection,
   listRebuildKey: string,
-  manualChildOrder?: readonly string[] | null
+  manualChildOrder?: readonly string[] | null,
+  sortNodes?: SortNodes
 ) {
   const dynamicSortSnapshotRef = useRef<{ key: string; orderedIds: string[] } | null>(null);
   const previousSortControlKeyRef = useRef<string | null>(null);
@@ -93,13 +99,16 @@ function useSortedFolderListNodes(
   const dynamicSortSnapshotKey = `${listRebuildKey}\u0000${listMembershipKey}\u0000${sortKey}\u0000${sortDirection}`;
 
   return useMemo(() => {
+    const sort = sortNodes ?? ((nodes: Node[]) => (
+      sortFolderListNodes(nodes, sortKey, sortDirection, nodeOpenStateById, manualChildOrder)
+    ));
     if (!isDynamicFolderListSortKey(sortKey)) {
       previousSortControlKeyRef.current = sortControlKey;
-      return sortFolderListNodes(listedNodes, sortKey, sortDirection, nodeOpenStateById, manualChildOrder);
+      return sort(listedNodes, sortKey, sortDirection);
     }
     const snapshot = dynamicSortSnapshotRef.current;
     if (!snapshot || snapshot.key !== dynamicSortSnapshotKey || previousSortControlKeyRef.current !== sortControlKey) {
-      const sortedNodes = sortFolderListNodes(listedNodes, sortKey, sortDirection, nodeOpenStateById, manualChildOrder);
+      const sortedNodes = sort(listedNodes, sortKey, sortDirection);
       dynamicSortSnapshotRef.current = {
         key: dynamicSortSnapshotKey,
         orderedIds: sortedNodes.map((node) => node.id)
@@ -108,7 +117,7 @@ function useSortedFolderListNodes(
       return sortedNodes;
     }
     return resolveNodesBySnapshotOrder(listedNodes, snapshot.orderedIds);
-  }, [dynamicSortSnapshotKey, listedNodes, manualChildOrder, nodeOpenStateById, sortControlKey, sortDirection, sortKey]);
+  }, [dynamicSortSnapshotKey, listedNodes, manualChildOrder, nodeOpenStateById, sortControlKey, sortDirection, sortKey, sortNodes]);
 }
 
 function applyFolderSortDirection(args: {
@@ -116,9 +125,10 @@ function applyFolderSortDirection(args: {
   nextSortDirection: FolderListSortDirection;
   onChangeSortDirection: ((sortDirection: FolderListSortDirection) => void) | undefined;
   setUncontrolledSortDirection: (value: FolderListSortDirection) => void;
-  sortKey: FolderListSortKey;
+  /** Last opened only has one direction in lists without views. */
+  forced: boolean;
 }) {
-  const nextDirection = args.sortKey === 'dateLastOpened' ? 'desc' : args.nextSortDirection;
+  const nextDirection = args.forced ? 'desc' : args.nextSortDirection;
   if (args.controlledSortDirection === undefined) {
     args.setUncontrolledSortDirection(nextDirection);
   }
@@ -159,6 +169,18 @@ function applyFolderSortKey(args: {
   args.onChangeSortDirection?.(nextSortDirection);
 }
 
+function useNarrowedNodes(
+  childNodes: Node[], searchQuery: string, args: Pick<UseFolderListViewStateArgs, 'filterNodes' | 'filterSearchResults'>
+) {
+  const { filterNodes } = args;
+  const searches = args.filterSearchResults !== false;
+  const keptNodes = useMemo(() => filterNodes ? filterNodes(childNodes) : childNodes, [childNodes, filterNodes]);
+  const filteredNodes = useMemo(
+    () => searches ? filterFolderListNodes(keptNodes, searchQuery) : keptNodes, [keptNodes, searchQuery, searches]
+  );
+  return { filteredNodes, isNarrowed: keptNodes !== childNodes || (searches && Boolean(searchQuery.trim())) };
+}
+
 export function useFolderListViewState(args: UseFolderListViewStateArgs) {
   const [sortRefreshVersion, setSortRefreshVersion] = useState(0);
   const [uncontrolledSortKey, setUncontrolledSortKey] = useState<FolderListSortKey>(args.defaultSortKey);
@@ -168,16 +190,14 @@ export function useFolderListViewState(args: UseFolderListViewStateArgs) {
   const [uncontrolledSearchQuery, setUncontrolledSearchQuery] = useState('');
   const searchQuery = resolveControlledValue(args.controlledSearchQuery, uncontrolledSearchQuery);
   const sortKey = resolveControlledValue(args.controlledSortKey, uncontrolledSortKey);
-  const sortDirection = resolveEffectiveSortDirection(sortKey, args.controlledSortDirection, uncontrolledSortDirection);
-  const childNodes = useSortedFolderListNodes(args.listedNodes, args.nodeOpenStateById, sortKey, sortDirection, `${args.listRebuildKey}\u0000${sortRefreshVersion}`, args.manualChildOrder);
-  const shouldFilterSearchResults = args.filterSearchResults !== false;
-  const filteredNodes = useMemo(
-    () => shouldFilterSearchResults ? filterFolderListNodes(childNodes, searchQuery) : childNodes,
-    [childNodes, searchQuery, shouldFilterSearchResults]
-  );
+  const sortDirection = args.sortNodes
+    ? resolveControlledValue(args.controlledSortDirection, uncontrolledSortDirection)
+    : resolveEffectiveSortDirection(sortKey, args.controlledSortDirection, uncontrolledSortDirection);
+  const childNodes = useSortedFolderListNodes(args.listedNodes, args.nodeOpenStateById, sortKey, sortDirection, `${args.listRebuildKey}\u0000${sortRefreshVersion}`, args.manualChildOrder, args.sortNodes);
+  const { filteredNodes, isNarrowed } = useNarrowedNodes(childNodes, searchQuery, args);
   const itemCount = childNodes.length;
   const itemCountLabel = formatItemCount(itemCount);
-  const searchResultLabel = shouldFilterSearchResults && searchQuery.trim() ? `${filteredNodes.length} / ${itemCount}` : null;
+  const searchResultLabel = isNarrowed ? `${filteredNodes.length} / ${itemCount}` : null;
 
   return {
     childNodes,
@@ -213,7 +233,7 @@ export function useFolderListViewState(args: UseFolderListViewStateArgs) {
         nextSortDirection,
         onChangeSortDirection: args.onChangeSortDirection,
         setUncontrolledSortDirection,
-        sortKey
+        forced: !args.sortNodes && sortKey === 'dateLastOpened'
       });
     }
   };

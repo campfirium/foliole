@@ -1,6 +1,9 @@
 import type { DesktopSyncDiagnosticsPayload } from './desktopSyncDiagnosticsContract.js';
 import type { FolderListSortMemoryEdit, FolderListSortMemoryPayload } from './folderListSortMemoryContract.js';
-import type { FolderListImages, FolderListViewEdit, FolderListViewLookEdit, FolderListViewPayload } from './folderListViewContract.js';
+import type {
+  FolderListImageRequest, FolderListImages, FolderListSchedule, FolderListViewEdit, FolderListViewLookEdit,
+  FolderListViewManageEdit, FolderListViewPayload
+} from './folderListViewContract.js';
 import { NATIVE_COMMANDS } from './nativeCommands.js';
 import type { DesktopSyncGroupOverviewPayload } from './nativeCompanionSyncContract.js';
 import type {
@@ -49,8 +52,16 @@ export type NativeSyncCommandMap = {
     result: FolderListViewPayload;
   };
   [NATIVE_COMMANDS.loadFolderListImages]: {
-    args: { nodeIds: string[] };
+    args: FolderListImageRequest;
     result: FolderListImages;
+  };
+  [NATIVE_COMMANDS.loadFolderListSchedule]: {
+    args: { nodeIds: string[] };
+    result: FolderListSchedule;
+  };
+  [NATIVE_COMMANDS.manageFolderListView]: {
+    args: FolderListViewManageEdit;
+    result: FolderListViewPayload;
   };
   [NATIVE_COMMANDS.loadSyncIndex]: {
     args: undefined;

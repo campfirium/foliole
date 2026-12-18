@@ -1,0 +1,124 @@
+import { useRef, type MouseEvent as ReactMouseEvent, type RefObject } from 'react';
+
+import { readFolderListFieldValue, readFolderListNodeTitle, type FolderListTextField } from '../../features/nodes/model/folderListFields';
+import { withFolderListFilter } from '../../features/nodes/model/folderListFilters';
+import { resolveFolderListLines } from '../../features/nodes/model/folderListLines';
+import type { Node } from '../../features/nodes/model/nodeTypes';
+import { useTranslation } from '../../shared/localization/LocalizationProvider';
+
+import { FolderListCard } from './FolderListCard';
+import { FolderListCards } from './FolderListCards';
+import { FolderListEditFrame } from './FolderListEditFrame';
+import type { FolderListEntryProps } from './folderListEntry';
+import { formatFolderListFieldValue } from './folderListFieldLabels';
+import { FolderListImageScope } from './FolderListImage';
+import { FolderListRow } from './FolderListRow';
+import { FolderListRows } from './FolderListRows';
+import { FolderListTable } from './FolderListTable';
+import { FolderListTableHeading, FolderListTableHeadingEditor } from './FolderListTableHeading';
+import { FolderListTemplateEditor } from './FolderListTemplateEditor';
+import { FolderListViewEditBar } from './FolderListViewEditBar';
+import type { FolderListPicking } from './useFolderListPicking';
+import type { useFolderListSelection } from './useFolderListSelection';
+import type { FolderListViewed } from './useFolderListViewed';
+
+interface BodyProps {
+  activeNodeId: string | null | undefined;
+  picking: FolderListPicking;
+  scrollElementRef: RefObject<HTMLDivElement | null>;
+  selection: ReturnType<typeof useFolderListSelection>;
+  viewed: FolderListViewed;
+}
+
+function useEntryReader({ activeNodeId, picking, selection, viewed }: BodyProps) {
+  const t = useTranslation();
+  const { data, look } = viewed;
+  const readCell = (node: Node, field: FolderListTextField, place: 'cell' | 'line') => (
+    formatFolderListFieldValue(field, readFolderListFieldValue(node, field, data), t, place)
+  );
+  const readEntry = (node: Node): Omit<FolderListEntryProps, 'lines'> => {
+    const { isPicking } = picking;
+    const picked = isPicking && picking.isPicked(node.id);
+    const bulkSelected = selection.selectedNodeIds.length > 1 && selection.selectedNodeIds.includes(node.id);
+    return {
+      bulkSelected,
+      highlighted: isPicking ? picked : bulkSelected || activeNodeId === node.id,
+      look,
+      node,
+      onClick: (event: ReactMouseEvent) => {
+        if (isPicking) picking.pick(node.id, event.shiftKey);
+        else selection.handleSelectNode(node.id, { ctrlKey: event.ctrlKey, metaKey: event.metaKey, shiftKey: event.shiftKey });
+      },
+      onPick: isPicking ? (range) => picking.pick(node.id, range) : undefined,
+      picked,
+      title: readFolderListNodeTitle(node)
+    };
+  };
+  return { readCell, readEntry };
+}
+
+function ViewedNodes(props: BodyProps) {
+  const { scrollElementRef, viewed } = props;
+  const { draft, look, state } = viewed;
+  const { readCell, readEntry } = useEntryReader(props);
+  const shared = { nodes: state.filteredNodes, scrollElementRef, searchQuery: state.searchQuery };
+  const readLines = (node: Node) => resolveFolderListLines(look.lines, (field) => readCell(node, field, 'line'));
+  if (look.layout === 'table') {
+    return (
+      <FolderListTable
+        {...shared} isEditing={draft.isEditing} look={look}
+        readRow={(node) => ({ ...readEntry(node), readCell: (field) => readCell(node, field, 'cell') })}
+        renderHeading={(fields, grid) => draft.isEditing ? (
+          <FolderListTableHeadingEditor fields={fields} grid={grid} look={look} onChange={draft.change} />
+        ) : (
+          <FolderListTableHeading
+            data={viewed.data} fields={fields} filters={viewed.filters} grid={grid} nodes={state.childNodes}
+            onFilter={(field, filter) => viewed.setFilters((filters) => withFolderListFilter(filters, field, filter))}
+            onSort={viewed.changeSort} sort={viewed.sort}
+          />
+        )}
+      />
+    );
+  }
+  const template = draft.isEditing ? <FolderListTemplateEditor look={look} onChange={draft.change} /> : null;
+  if (look.layout === 'cards') {
+    return (
+      <FolderListCards
+        {...shared} cardsPerRow={look.cardsPerRow} template={template}
+        renderItem={(node) => <FolderListCard {...readEntry(node)} lines={readLines(node)} />}
+      />
+    );
+  }
+  return (
+    <>
+      {template ? <div className="py-3.5">{template}</div> : null}
+      <FolderListRows {...shared} renderItem={(node) => <FolderListRow {...readEntry(node)} lines={readLines(node)} />} />
+    </>
+  );
+}
+
+/** The folder in its view. While editing, the settings and the edited part share one outline above the real entries. */
+export function FolderListViewedBody(props: BodyProps) {
+  const t = useTranslation();
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const { draft, look, sort, state } = props.viewed;
+  return (
+    <FolderListImageScope look={look}>
+      <div className="relative flex-1" ref={containerRef}>
+        {draft.isEditing ? (
+          <>
+            <FolderListEditFrame bends={look.layout === 'cards'} containerRef={containerRef} />
+            <FolderListViewEditBar
+              folderCount={draft.folderCount} look={look} onCancel={draft.cancel} onChange={draft.change}
+              onSave={draft.save} sort={sort.viewSort}
+            />
+          </>
+        ) : null}
+        <ViewedNodes {...props} />
+        {state.filteredNodes.length === 0 && state.childNodes.length > 0 ? (
+          <p className="py-10 text-center text-sm text-foreground/50">{t('desktop.folderList.noMatch')}</p>
+        ) : null}
+      </div>
+    </FolderListImageScope>
+  );
+}

@@ -1,0 +1,165 @@
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+import {
+  parseFolderListSortMemoryPayload,
+  withFolderListSortChoice,
+  type FolderListSortMemoryEdit
+} from '../../../lib/platform/folderListSortMemoryContract';
+import {
+  parseFolderListViewPayload,
+  withFolderListView,
+  withFolderListViewLook,
+  withManagedFolderListView,
+  type FolderListViewAction
+} from '../../../lib/platform/folderListViewContract';
+import type { FolderListViewLook } from '../../../lib/platform/folderListViewLook';
+import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
+import type { Node } from '../../features/nodes/model/nodeTypes';
+import { renderWithLocalization } from '../../shared/localization/testLocalization';
+import { resetFolderListImagesForTests } from '../../shared/platform/desktop/folderListImageRepository';
+import { hydrateFolderListSortMemory, resetFolderListSortMemoryForTests } from '../../shared/platform/desktop/folderListSortMemoryStore';
+import { hydrateFolderListViews, resetFolderListViewsForTests } from '../../shared/platform/desktop/folderListViewStore';
+import { getRuntimeInvoke } from '../../shared/platform/runtimeInvoke';
+import { registerAppConfirmationHandler, registerAppTextInputHandler } from '../../shared/ui/appConfirmation';
+
+import { FolderListView } from './FolderListView';
+
+vi.mock('../../shared/platform/runtimeInvoke', () => ({ getRuntimeInvoke: vi.fn() }));
+
+const libraryScope = 'library';
+let saved: unknown = null;
+let sorts = parseFolderListSortMemoryPayload(null);
+const stored = () => parseFolderListViewPayload(saved);
+const invoke = vi.fn(async (command: string, args: Record<string, unknown> = {}) => {
+  const viewId = String(args.viewId);
+  if (command === NATIVE_COMMANDS.loadFolderListSortMemory) return sorts;
+  if (command === NATIVE_COMMANDS.saveFolderListSortMemory) {
+    const { choice, fallback, listId } = args as unknown as FolderListSortMemoryEdit;
+    sorts = withFolderListSortChoice(sorts, listId, choice, fallback);
+    return sorts;
+  }
+  if (command === NATIVE_COMMANDS.loadFolderListImages || command === NATIVE_COMMANDS.loadFolderListSchedule) return {};
+  if (command === NATIVE_COMMANDS.saveFolderListView) saved = withFolderListView(stored(), String(args.listId), viewId);
+  else if (command === NATIVE_COMMANDS.saveFolderListViewLook) saved = withFolderListViewLook(stored(), viewId, args.look as FolderListViewLook);
+  else if (command === NATIVE_COMMANDS.manageFolderListView) saved = withManagedFolderListView(stored(), args.action as FolderListViewAction, viewId);
+  else if (command !== NATIVE_COMMANDS.loadFolderListViews) return null;
+  return saved;
+});
+
+function node(id: string, title: string, parentNodeId: string | null, day = 1): Node {
+  return {
+    content: '', createdAt: '2026-04-01T00:00:00.000Z', id, kind: parentNodeId ? 'topic' : 'folder', parentNodeId,
+    priority: id === 'b' ? 2 : null, reveal: null, review: null, title, updatedAt: `2026-04-0${day}T00:00:00.000Z`
+  };
+}
+const nodesById = Object.fromEntries([
+  node('f', 'Folder', null), node('g', 'Other', null),
+  node('a', 'Apple', 'f', 3), node('b', 'Banana', 'f', 2), node('c', 'Cherry', 'f', 1), node('d', 'Date', 'f', 4)
+].map((entry) => [entry.id, entry]));
+const onSelectNode = vi.fn();
+let stopConfirming: (() => void)[] = [];
+
+async function renderFolder(payload: Record<string, unknown> | null = null) {
+  saved = payload && { version: 1, viewByListId: {}, ...payload };
+  await act(() => Promise.all([
+    hydrateFolderListSortMemory({ demo: false, libraryScope }), hydrateFolderListViews({ demo: false, libraryScope })
+  ]));
+  return renderWithLocalization(
+    <FolderListView folderNodeId="f" nodeOrder={Object.keys(nodesById)} nodesById={nodesById}
+      onSelectNode={onSelectNode} viewListId="f" />
+  );
+}
+const titles = () => screen.getAllByRole('button', { name: /^Open / }).map((button) => button.getAttribute('aria-label')!.slice(5));
+const openMenu = (name: string | RegExp) => fireEvent.keyDown(screen.getByRole('button', { name }), { key: 'ArrowDown' });
+const choose = (name: string | RegExp) => fireEvent.click(screen.getByRole('menuitem', { name }));
+
+beforeEach(() => {
+  for (const size of ['clientHeight', 'clientWidth', 'offsetHeight', 'offsetWidth'] as const) {
+    vi.spyOn(HTMLElement.prototype, size, 'get').mockReturnValue(size.endsWith('Height') ? 600 : 1200);
+  }
+  invoke.mockClear();
+  onSelectNode.mockClear();
+  vi.mocked(getRuntimeInvoke).mockReturnValue(invoke as never);
+  stopConfirming = [registerAppConfirmationHandler(async () => true), registerAppTextInputHandler(async () => 'Reading')];
+});
+afterEach(() => {
+  stopConfirming.forEach((stop) => stop());
+  resetFolderListSortMemoryForTests();
+  resetFolderListViewsForTests();
+  sorts = parseFolderListSortMemoryPayload(null);
+  resetFolderListImagesForTests();
+  vi.restoreAllMocks();
+});
+
+it('sorts from a table heading and filters by a column, with the table still there when nothing is left', async () => {
+  await renderFolder({ defaultViewId: 'table' });
+  expect(titles()).toEqual(['Date', 'Apple', 'Banana', 'Cherry']);
+  openMenu(/^Title/);
+  choose('A -> Z');
+  expect(titles()).toEqual(['Apple', 'Banana', 'Cherry', 'Date']);
+  openMenu(/^Title/);
+  fireEvent.change(screen.getByRole('textbox', { name: 'Contains…' }), { target: { value: 'an' } });
+  expect(screen.getByTestId('folder-list-count')).toHaveTextContent('1 / 4');
+  fireEvent.change(screen.getByRole('textbox', { name: 'Contains…' }), { target: { value: 'zzz' } });
+  expect(screen.getByRole('table', { hidden: true })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { hidden: true, name: /^Open / })).toBeNull();
+});
+
+it('keeps a filter visible after changing the view and removes it from there', async () => {
+  await renderFolder({ defaultViewId: 'table' });
+  openMenu(/^Title/);
+  fireEvent.change(screen.getByRole('textbox', { name: 'Contains…' }), { target: { value: 'an' } });
+  fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+  openMenu('View: Table');
+  choose(/^List/);
+  expect(titles()).toEqual(['Banana']);
+  fireEvent.click(screen.getByRole('button', { name: 'Remove filter: Title' }));
+  expect(titles()).toHaveLength(4);
+});
+
+it('goes back to the sort of the view', async () => {
+  await renderFolder();
+  openMenu(/^Sort/);
+  expect(screen.queryByRole('menuitem', { name: 'Follow view' })).toBeNull();
+  choose('Priority');
+  expect(titles()[0]).toBe('Banana');
+  openMenu(/^Sort/);
+  choose('Follow view');
+  expect(titles()).toEqual(['Date', 'Apple', 'Banana', 'Cherry']);
+});
+
+it('makes a view from the current one, uses it here, and returns to the default one when it is deleted', async () => {
+  await renderFolder();
+  openMenu('View: List');
+  choose(/^New view/);
+  await screen.findByRole('group', { name: 'Edit view' });
+  openMenu(/^Layout/);
+  choose('Table');
+  fireEvent.click(screen.getByRole('button', { name: 'Remove Author' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(Object.values(stored().views)).toMatchObject([{ layout: 'table', name: 'Reading' }]));
+  expect(screen.queryByRole('columnheader', { name: /Author/ })).toBeNull();
+
+  openMenu('View: Reading');
+  fireEvent.click(screen.getByRole('button', { name: 'Manage Reading' }));
+  expect(screen.getByRole('menu')).toHaveTextContent('1');
+  choose('Delete view');
+  await screen.findByRole('button', { name: 'View: List' });
+  expect(stored().views).toEqual({});
+});
+
+it('picks several topics without opening them, and drops those that leave the list', async () => {
+  await renderFolder();
+  fireEvent.click(screen.getByRole('button', { name: 'Select several' }));
+  const bar = screen.getByRole('toolbar', { name: 'Select several' });
+  fireEvent.click(screen.getByRole('button', { name: 'Open Date' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Open Banana' }), { shiftKey: true });
+  expect(bar).toHaveTextContent('3 selected');
+  expect(onSelectNode).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Apple' } });
+  expect(bar).toHaveTextContent('1 selected');
+  fireEvent.click(screen.getByRole('button', { name: 'Select several' }));
+  fireEvent.click(within(screen.getByRole('list')).getByRole('button', { name: 'Open Apple' }));
+  expect(onSelectNode).toHaveBeenCalledWith('a');
+});

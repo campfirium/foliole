@@ -1,5 +1,6 @@
 import { parseAssetMarkdownUrl } from '../../platform/assetMarkdownUrl.js';
 import { collectMarkdownImageReferences, parseMarkdownImageTarget } from '../import/markdownImageReferences.js';
+import { readLeadingFrontmatterLines } from '../markdown/leadingFrontmatter.js';
 
 export interface FolderListImageNode {
   kind: string;
@@ -8,6 +9,8 @@ export interface FolderListImageNode {
 
 export interface FolderListImageReader {
   readBody: (nodeId: string) => string;
+  /** Present when the image comes from the `image_url` property instead of the body. */
+  readProperty?: (nodeId: string) => string;
   /** Returns null for a missing or deleted node. */
   readNode: (nodeId: string) => FolderListImageNode | null;
 }
@@ -29,6 +32,15 @@ export function findFirstListImage(body: string) {
   const rest = body.slice(start);
   const early = findUsableImage(rest.slice(0, FIRST_SCAN_LENGTH));
   return early ?? (rest.length > FIRST_SCAN_LENGTH ? findUsableImage(rest) : null);
+}
+
+/** The web image an importer stored in the `image_url` property. */
+export function findPropertyImage(frontmatter: string) {
+  for (const line of readLeadingFrontmatterLines(frontmatter)) {
+    const value = /^image_url\s*:\s*(.+)$/iu.exec(line)?.[1]?.trim().replace(/^(['"])(.*)\1$/u, '$2');
+    if (value && /^https?:\/\//iu.test(value)) return value;
+  }
+  return null;
 }
 
 function isReadingMaterial(node: FolderListImageNode | null): node is FolderListImageNode {
@@ -56,7 +68,9 @@ export function resolveFolderListImages(nodeIds: readonly string[], reader: Fold
   const readImage = (nodeId: string) => {
     const known = imageById.get(nodeId);
     if (known !== undefined) return known;
-    const image = findFirstListImage(reader.readBody(nodeId));
+    const image = reader.readProperty
+      ? findPropertyImage(reader.readProperty(nodeId))
+      : findFirstListImage(reader.readBody(nodeId));
     imageById.set(nodeId, image);
     return image;
   };

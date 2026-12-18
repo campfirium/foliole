@@ -16,7 +16,7 @@ export function FolderListPositionScope({ children, folderId }: { children: Reac
   return <FolderContext.Provider value={folderId}>{children}</FolderContext.Provider>;
 }
 
-export function useFolderListPosition(query: string, layout?: 'cards'): VirtualListPosition | undefined {
+export function useFolderListPosition(query: string, layout?: 'cards' | 'table'): VirtualListPosition | undefined {
   const positions = useContext(PositionsContext);
   const folderId = useContext(FolderContext);
   const identity = JSON.stringify(layout ? [folderId, query, layout] : [folderId, query]);

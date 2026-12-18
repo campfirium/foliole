@@ -1,11 +1,9 @@
-import type { ReactNode, RefObject } from 'react';
+import type { ReactNode } from 'react';
 
 import type { FolderListSortDirection, FolderListSortKey } from '../../features/nodes/model/folderListOrdering';
-import type { Node } from '../../features/nodes/model/nodeTypes';
 import { definedProps } from '../../shared/lib/definedProps';
 import type { Translate } from '../../shared/localization/LocalizationProvider';
 
-import { FolderListBody } from './FolderListBody';
 import { FolderListHeaderSearchGroup } from './FolderListHeaderSearchGroup';
 import { FolderListSortControls } from './FolderListSortControls';
 
@@ -22,6 +20,9 @@ interface FolderListHeaderProps {
   searchReadOnly?: boolean;
   searchResultLabel: string | null;
   showCountAndTitle: boolean;
+  /** Sits in the margin left of the header. */
+  marginControl?: ReactNode;
+  /** Replaces the plain sort menu, for lists that can be shown in different views. */
   viewControls?: ReactNode;
   sortDirection: FolderListSortDirection;
   sortKey: FolderListSortKey;
@@ -34,6 +35,7 @@ interface FolderListHeaderProps {
 function FolderListHeader(props: FolderListHeaderProps) {
   return (
     <div className="folder-list-header relative flex flex-wrap items-center gap-3 border-b border-transparent pb-3">
+      {props.marginControl}
       {props.showCountAndTitle ? (
         <FolderListHeaderSummary
           currentViewActions={props.currentViewActions}
@@ -56,14 +58,15 @@ function FolderListHeader(props: FolderListHeaderProps) {
           searchResultLabel={props.searchResultLabel}
         />
         <div className="flex shrink-0 items-center gap-4">
-          {props.viewControls}
-          <FolderListSortControls
-            onChangeSortDirection={props.onChangeSortDirection}
-            onChangeSortKey={props.onChangeSortKey}
-            {...definedProps({ options: props.sortOptions })}
-            sortDirection={props.sortDirection}
-            sortKey={props.sortKey}
-          />
+          {props.viewControls ?? (
+            <FolderListSortControls
+              onChangeSortDirection={props.onChangeSortDirection}
+              onChangeSortKey={props.onChangeSortKey}
+              {...definedProps({ options: props.sortOptions })}
+              sortDirection={props.sortDirection}
+              sortKey={props.sortKey}
+            />
+          )}
         </div>
       </div>
     </div>
@@ -140,19 +143,19 @@ function renderFolderListHeader(props: Parameters<typeof FolderListViewLayout>[0
       sortKey={props.sortKey}
       sortOptions={props.sortOptions}
       t={props.t}
-      viewControls={props.view.controls}
+      marginControl={props.marginControl}
+      viewControls={props.viewControls}
     />
   );
 }
 
 export function FolderListViewLayout(props: {
-  view: { cardsPerRow: number | undefined; controls: ReactNode; editBar: ReactNode };
+  children: ReactNode;
+  marginControl?: ReactNode;
+  viewControls?: ReactNode;
+  /** Tables may be wider than a column of text. */
+  wide?: boolean;
   currentViewActions?: ReactNode;
-  emptyState?: {
-    description: string;
-    title: string;
-  } | undefined;
-  filteredNodes: Node[];
   folderTitle: string;
   itemCountLabel: string;
   t: Translate;
@@ -166,9 +169,7 @@ export function FolderListViewLayout(props: {
   onChangeSearchQuery: (value: string) => void;
   onChangeSortDirection: (sortDirection: FolderListSortDirection) => void;
   onChangeSortKey: (sortKey: FolderListSortKey) => void;
-  onRenderItem: (node: Node) => ReactNode;
   searchQuery: string;
-  scrollElementRef: RefObject<HTMLDivElement | null>;
   headerMode: 'full' | 'search-only' | 'hidden';
   sortDirection: FolderListSortDirection;
   sortKey: FolderListSortKey;
@@ -176,18 +177,13 @@ export function FolderListViewLayout(props: {
 }) {
   return (
     <FolderListSurface>
-      <section aria-label={props.t('desktop.folderList.body')} className="relative mx-auto flex w-full max-w-[var(--document-max-width)] flex-col">
+      <section
+        aria-label={props.t('desktop.folderList.body')}
+        className={`relative mx-auto flex w-full flex-col ${props.wide ? 'max-w-[max(1280px,var(--document-max-width))]' : 'max-w-[var(--document-max-width)]'}`}
+      >
         {props.navigationOverlay}
         {renderFolderListHeader(props)}
-        {props.view.editBar}
-        <FolderListBody
-          cardsPerRow={props.view.cardsPerRow}
-          emptyState={props.emptyState}
-          filteredNodes={props.filteredNodes}
-          onRenderItem={props.onRenderItem}
-          searchQuery={props.searchQuery}
-          scrollElementRef={props.scrollElementRef}
-        />
+        {props.children}
       </section>
     </FolderListSurface>
   );

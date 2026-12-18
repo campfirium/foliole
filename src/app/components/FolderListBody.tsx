@@ -4,7 +4,6 @@ import type { Node } from '../../features/nodes/model/nodeTypes';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { AppEmptyState, VirtualListSurface } from '../../shared/ui';
 
-import { FolderListCards } from './FolderListCards';
 import { FOLDER_LIST_ROW_HEIGHT_PX } from './FolderListItemRow';
 import { useFolderListPosition } from './FolderListPosition';
 
@@ -12,15 +11,12 @@ const getItemKey = (node: Node) => node.id;
 const estimateSize = () => FOLDER_LIST_ROW_HEIGHT_PX;
 
 export function FolderListBody({
-  cardsPerRow,
   filteredNodes,
   emptyState,
   onRenderItem,
   searchQuery = '',
   scrollElementRef
 }: {
-  /** Set when the list shows as cards. */
-  cardsPerRow?: number | undefined;
   emptyState?: {
     description: string;
     title: string;
@@ -41,15 +37,6 @@ export function FolderListBody({
       );
     }
     return <div aria-hidden="true" className="min-h-[240px] flex-1" />;
-  }
-
-  if (cardsPerRow !== undefined) {
-    return (
-      <FolderListCards
-        {...{ cardsPerRow, onRenderItem, scrollElementRef, searchQuery }}
-        nodes={filteredNodes}
-      />
-    );
   }
 
   if (filteredNodes.length < 100 && !position) {

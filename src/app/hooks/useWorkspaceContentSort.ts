@@ -20,7 +20,7 @@ const FOLDER_KEY_BY_CONTENT_KEY: Record<WorkspaceContentSortKey, FolderListSortK
   savedAt: 'dateSaved'
 };
 
-const CONTENT_KEY_BY_FOLDER_KEY: Record<FolderListSortKey, WorkspaceContentSortKey> = {
+const CONTENT_KEY_BY_FOLDER_KEY: Partial<Record<FolderListSortKey, WorkspaceContentSortKey>> = {
   dateDeleted: 'deletedAt',
   dateImported: 'importedAt',
   dateLastOpened: 'lastOpenedAt',
@@ -44,7 +44,8 @@ export function useWorkspaceContentSort(
     { direction: fallback.direction, key: FOLDER_KEY_BY_CONTENT_KEY[fallback.key] },
     fallback.key === 'deletedAt' ? undefined : 'dateDeleted'
   );
-  const key = CONTENT_KEY_BY_FOLDER_KEY[remembered.key];
+  // Only the main list sorts by the other fields.
+  const key = CONTENT_KEY_BY_FOLDER_KEY[remembered.key] ?? 'modifiedAt';
   const direction = resolveDirection(key, remembered.direction);
   // Stable while the choice is unchanged, so lists are not re-sorted on every render.
   const sort = useMemo<WorkspaceContentSortState>(() => ({ direction, key }), [direction, key]);

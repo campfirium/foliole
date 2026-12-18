@@ -9,6 +9,7 @@ import { buildCanonicalSettingSyncPayload } from '../../lib/core/sync/canonicalP
 import { applySyncObjectInTransaction } from '../../lib/core/sync/syncObjectApplyExecutor.js';
 import { FOLDER_LIST_SORT_MEMORY_SETTING_KEY } from '../../lib/platform/folderListSortMemoryContract.js';
 import { FOLDER_LIST_VIEW_SETTING_KEY } from '../../lib/platform/folderListViewContract.js';
+import { BUILT_IN_FOLDER_LIST_VIEWS } from '../../lib/platform/folderListViewLook.js';
 import { createBetterSqlite3Driver } from '../database/betterSqlite3Driver.js';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { writeJsonSetting } from '../database/settingsStore.js';
@@ -17,7 +18,10 @@ import { reconnectFixturePeer } from './desktopFramedSyncPublicationRecovery.tes
 import { createDesktopFramedSyncTwoProcessFixture } from './desktopFramedSyncTwoProcess.testSupport.js';
 
 const desktopChoice = { sortByListId: { inbox: { direction: 'desc', key: 'dateImported' } }, version: 1 };
-const desktopViews = { version: 1, viewByListId: { inbox: 'cards' }, views: { cards: { cardsPerRow: 3 } } };
+const desktopViews = {
+  defaultViewId: 'table', removedViewIds: ['cards'], version: 1, viewByListId: { inbox: 'mine' },
+  views: { mine: { ...BUILT_IN_FOLDER_LIST_VIEWS.cards, name: 'Mine', sort: { direction: 'asc', key: 'author' } } }
+};
 const phoneChoice = { sortByListId: { inbox: { direction: 'asc', key: 'name' } }, version: 1 };
 
 it('brings one desktop\'s folder sort and view choices to another desktop without taking the phones\' choices', async () => {

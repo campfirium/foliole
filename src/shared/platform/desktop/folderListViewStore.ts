@@ -1,14 +1,15 @@
 import { useSyncExternalStore } from 'react';
 
 import {
-  DEFAULT_FOLDER_LIST_VIEW_ID,
   EMPTY_FOLDER_LIST_VIEWS,
   parseFolderListViewPayload,
   withFolderListView,
   withFolderListViewLook,
-  type FolderListViewLook,
+  withManagedFolderListView,
+  type FolderListViewAction,
   type FolderListViewPayload
 } from '../../../../lib/platform/folderListViewContract';
+import type { FolderListViewLook } from '../../../../lib/platform/folderListViewLook';
 import { NATIVE_COMMANDS } from '../../../../lib/platform/nativeCommands';
 import { getRuntimeInvoke } from '../runtimeInvoke';
 
@@ -97,6 +98,12 @@ export function saveFolderListViewLook(viewId: string, look: FolderListViewLook)
   ));
 }
 
+export function manageFolderListView(action: FolderListViewAction, viewId: string) {
+  applyChange(withManagedFolderListView(snapshot, action, viewId), (invoke, libraryScope) => (
+    invoke(NATIVE_COMMANDS.manageFolderListView, { action, libraryScope, viewId })
+  ));
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);
@@ -106,11 +113,6 @@ const getSnapshot = () => snapshot;
 
 export function useFolderListViews() {
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
-}
-
-export function useFolderListViewId(listId: string | null | undefined) {
-  const { viewByListId } = useFolderListViews();
-  return (listId && viewByListId[listId]) || DEFAULT_FOLDER_LIST_VIEW_ID;
 }
 
 export function resetFolderListViewsForTests() {

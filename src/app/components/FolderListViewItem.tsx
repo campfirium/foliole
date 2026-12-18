@@ -13,11 +13,10 @@ import {
 } from '../../features/nodes/model/workspaceListNode';
 import { TruncatedTextTooltip } from '../../shared/ui';
 
-import { FolderListCard } from './FolderListCard';
 import { FolderListTextItem } from './FolderListItemRow';
 import { resolveFolderListLocationPath } from './folderListLocationPath';
 
-export type FolderListItemLayout = 'card' | 'default' | 'virtual-result';
+export type FolderListItemLayout = 'default' | 'virtual-result';
 
 type FolderListItemProps = {
   active?: boolean | undefined;
@@ -106,17 +105,17 @@ export function FolderListViewItem(props: FolderListItemProps) {
     return renderVirtualResultItem({ ...props, dateLabel, displayTitle, locationPath });
   }
 
-  const textProps = {
-    active: props.active,
-    ariaLabel: `Open ${displayTitle}`,
-    author,
-    ...(props.isBulkSelectionActive === undefined ? {} : { isBulkSelectionActive: props.isBulkSelectionActive }),
-    nodeId: props.node.id,
-    onClick: (event: ReactMouseEvent<HTMLButtonElement>) => props.onSelectNode(props.node.id, toNodeSelectModifiers(event)),
-    summary,
-    title: displayTitle
-  };
-  return props.itemLayout === 'card'
-    ? <FolderListCard {...textProps} />
-    : <FolderListTextItem {...textProps} dateLabel={dateLabel} />;
+  return (
+    <FolderListTextItem
+      active={props.active}
+      ariaLabel={`Open ${displayTitle}`}
+      author={author}
+      dateLabel={dateLabel}
+      {...(props.isBulkSelectionActive === undefined ? {} : { isBulkSelectionActive: props.isBulkSelectionActive })}
+      nodeId={props.node.id}
+      onClick={(event) => props.onSelectNode(props.node.id, toNodeSelectModifiers(event))}
+      summary={summary}
+      title={displayTitle}
+    />
+  );
 }

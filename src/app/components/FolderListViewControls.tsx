@@ -1,78 +1,159 @@
-import {
-  BUILT_IN_FOLDER_LIST_VIEW_IDS,
-  type BuiltInFolderListViewId
-} from '../../../lib/platform/folderListViewContract';
+import { useState } from 'react';
+
+import { listFolderListViews } from '../../../lib/platform/folderListViewContract';
+import type { Node } from '../../features/nodes/model/nodeTypes';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
-import type { TranslationKey } from '../../shared/localization/translations';
-import { chooseFolderListView } from '../../shared/platform/desktop/folderListViewStore';
+import { manageFolderListView, saveFolderListViewLook } from '../../shared/platform/desktop/folderListViewStore';
 import {
   AppDropdownMenu,
   AppDropdownMenuCheckItem,
   AppDropdownMenuContent,
   AppDropdownMenuItem,
+  AppDropdownMenuLabel,
   AppDropdownMenuSeparator,
   AppDropdownMenuTrigger
 } from '../../shared/ui';
+import { requestAppConfirmation, requestAppTextInput } from '../../shared/ui/appConfirmation';
 
-const VIEW_LABELS: Record<BuiltInFolderListViewId, TranslationKey> = {
-  cards: 'desktop.folderList.view.cards',
-  list: 'desktop.folderList.view.list'
-};
-const VIEW_ICONS: Record<BuiltInFolderListViewId, string> = {
-  cards: 'M2.5 2.5h4.4v4.4H2.5zM9.1 2.5h4.4v4.4H9.1zM2.5 9.1h4.4v4.4H2.5zM9.1 9.1h4.4v4.4H9.1z',
-  list: 'M5.5 4H14M5.5 8H14M5.5 12H14M2.2 4h.1M2.2 8h.1M2.2 12h.1'
-};
+import { folderListViewLabel } from './folderListFieldLabels';
+import { FolderListChevronIcon, FolderListLayoutIcon } from './FolderListViewIcons';
+import { countFoldersUsingView, type FolderListViewDraft } from './useFolderListViewDraft';
 
-export function FolderListViewControls({ listId, onChoose, onEdit, viewId }: {
-  listId: string;
-  onChoose: () => void;
-  /** Absent while the view is being edited or has nothing to edit. */
-  onEdit?: (() => void) | undefined;
-  viewId: BuiltInFolderListViewId;
+/** Chooses this folder's view, and is the one place to edit, add, rename and delete views. */
+export function FolderListViewControls({ draft, nodesById, trashedNodeIds }: {
+  draft: FolderListViewDraft; nodesById: Record<string, Node>; trashedNodeIds: readonly string[];
 }) {
   const t = useTranslation();
+  const [managedId, setManagedId] = useState<string | null>(null);
+  const views = listFolderListViews(draft.payload);
+  const managed = views.find((view) => view.id === managedId);
+  const label = folderListViewLabel(draft.view, t);
   return (
-    <AppDropdownMenu>
+    <AppDropdownMenu onOpenChange={(open) => { if (!open) setManagedId(null); }}>
       <AppDropdownMenuTrigger asChild>
         <button
-          aria-label={t('desktop.folderList.view.current', { label: t(VIEW_LABELS[viewId]) })}
+          aria-label={t('desktop.folderList.view.current', { label })}
           className="inline-flex h-8 items-center gap-2 bg-transparent px-0 text-sm font-medium text-foreground/72 transition-colors hover:text-foreground"
           type="button"
         >
-          <Icon path={VIEW_ICONS[viewId]} />
-          <span>{t(VIEW_LABELS[viewId])}</span>
-          <Icon path="m4.5 6.5 3.5 3.5 3.5-3.5" />
+          <FolderListLayoutIcon layout={draft.view.look.layout} />
+          <span className="max-w-40 truncate">{label}</span>
+          <FolderListChevronIcon />
         </button>
       </AppDropdownMenuTrigger>
-      <AppDropdownMenuContent align="end" sideOffset={8}>
-        {BUILT_IN_FOLDER_LIST_VIEW_IDS.map((id) => (
-          <AppDropdownMenuCheckItem
-            checked={id === viewId}
-            key={id}
-            onSelect={() => {
-              if (id === viewId) return;
-              onChoose();
-              chooseFolderListView(listId, id);
-            }}
-          >
-            {t(VIEW_LABELS[id])}
-          </AppDropdownMenuCheckItem>
-        ))}
-        {onEdit ? (
+      <AppDropdownMenuContent
+        align="end" className="app-scrollbar max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[232px] overflow-y-auto"
+        sideOffset={8}
+      >
+        {managed ? (
+          <ManageView
+            isDefault={managed.id === draft.payload.defaultViewId} label={folderListViewLabel(managed, t)}
+            folderCount={countFoldersUsingView(draft.payload, managed.id, nodesById, trashedNodeIds)}
+            draft={draft} onBack={() => setManagedId(null)} view={managed}
+          />
+        ) : (
           <>
+            {views.map((view) => (
+              <ViewItem
+                checked={view.id === draft.view.id} isDefault={view.id === draft.payload.defaultViewId} key={view.id}
+                label={folderListViewLabel(view, t)} onChoose={() => draft.choose(view.id)} onManage={() => setManagedId(view.id)}
+              />
+            ))}
             <AppDropdownMenuSeparator />
-            <AppDropdownMenuItem onSelect={onEdit}>{t('desktop.folderList.view.edit')}</AppDropdownMenuItem>
+            {draft.isEditing ? null : (
+              <AppDropdownMenuItem onSelect={draft.edit}>{t('desktop.folderList.view.edit')}</AppDropdownMenuItem>
+            )}
+            <AppDropdownMenuItem onSelect={() => void createView(draft, t)}>{t('desktop.folderList.view.new')}</AppDropdownMenuItem>
           </>
-        ) : null}
+        )}
       </AppDropdownMenuContent>
     </AppDropdownMenu>
   );
 }
 
-function Icon({ path }: { path: string }) {
+async function createView(draft: FolderListViewDraft, t: ReturnType<typeof useTranslation>) {
+  const name = await requestAppTextInput({
+    inputLabel: t('desktop.folderList.view.name'), title: t('desktop.folderList.view.new')
+  });
+  if (name?.trim()) draft.create(name.trim());
+}
+
+function ViewItem({ checked, isDefault, label, onChoose, onManage }: {
+  checked: boolean; isDefault: boolean; label: string; onChoose: () => void; onManage: () => void;
+}) {
+  const t = useTranslation();
+  const defaultLabel = t('desktop.folderList.view.default');
   return (
-    <svg aria-hidden="true" className="h-4 w-4 text-current" viewBox="0 0 16 16">
-      <path d={path} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.1" />
-    </svg>
+    <AppDropdownMenuCheckItem
+      aria-label={isDefault ? `${label}, ${defaultLabel}` : label} checked={checked}
+      onKeyDown={(event) => {
+        if (event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        onManage();
+      }}
+      onSelect={onChoose}
+    >
+      <span className="flex min-w-0 flex-1 items-center gap-2">
+        <span className="min-w-0 max-w-48 truncate">{label}</span>
+        {isDefault ? <span className="text-ui-sm text-foreground/45">{defaultLabel}</span> : null}
+        <button
+          aria-label={t('desktop.folderList.view.manage', { label })}
+          className="-my-1 ml-auto h-7 w-7 rounded-md text-foreground/50 hover:bg-foreground/[0.06] hover:text-foreground"
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            onManage();
+          }}
+          tabIndex={-1}
+          type="button"
+        >
+          ⋯
+        </button>
+      </span>
+    </AppDropdownMenuCheckItem>
+  );
+}
+
+function ManageView({ draft, folderCount, isDefault, label, onBack, view }: {
+  draft: FolderListViewDraft; folderCount: number; isDefault: boolean; label: string; onBack: () => void;
+  view: ReturnType<typeof listFolderListViews>[number];
+}) {
+  const t = useTranslation();
+  const rename = async () => {
+    const name = await requestAppTextInput({
+      defaultValue: label, inputLabel: t('desktop.folderList.view.name'), title: t('desktop.folderList.view.rename')
+    });
+    if (!name?.trim() || name.trim() === label) return;
+    saveFolderListViewLook(view.id, { ...view.look, name: name.trim() });
+    if (draft.view.id === view.id) draft.change({ name: name.trim() });
+  };
+  const remove = async () => {
+    const confirmed = await requestAppConfirmation({
+      confirmLabel: t('desktop.folderList.view.delete'),
+      description: t('desktop.folderList.view.delete.description'),
+      title: t('desktop.folderList.view.delete.title', { label })
+    });
+    if (!confirmed) return;
+    if (draft.view.id === view.id) draft.cancel();
+    manageFolderListView('remove', view.id);
+  };
+  return (
+    <>
+      <AppDropdownMenuItem
+        onSelect={(event) => {
+          event.preventDefault();
+          onBack();
+        }}
+      >
+        <span aria-hidden="true">‹</span><span className="max-w-48 truncate">{label}</span>
+      </AppDropdownMenuItem>
+      <AppDropdownMenuLabel>{t('desktop.folderList.view.usedBy', { count: String(folderCount) })}</AppDropdownMenuLabel>
+      <AppDropdownMenuSeparator />
+      <AppDropdownMenuItem onSelect={() => void rename()}>{t('desktop.folderList.view.rename')}</AppDropdownMenuItem>
+      <AppDropdownMenuItem disabled={isDefault} onSelect={() => manageFolderListView('setDefault', view.id)}>
+        {t('desktop.folderList.view.setDefault')}
+      </AppDropdownMenuItem>
+      <AppDropdownMenuItem disabled={isDefault} onSelect={() => void remove()}>{t('desktop.folderList.view.delete')}</AppDropdownMenuItem>
+    </>
   );
 }

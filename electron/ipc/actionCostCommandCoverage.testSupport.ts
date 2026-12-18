@@ -20,7 +20,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     loadReadingProgress loadReadingResume loadForegroundTimeHistory loadReviewCalendarHistory
     loadSourceDispositionSummary loadEditorOperationHistory loadNodeSourceDetails loadNodeSourceUpdatePreview
     loadNodeTextAlternativePreview loadImportOverview loadRemovedSources loadRemovedSourceDocument refreshRemovedSourceCaches loadPdfImportsInventory listDives
-    loadFolderListSortMemory loadFolderListViews loadFolderListImages loadAppSettingsState loadSplitTopicPreview loadRemoteImageSourceContext
+    loadFolderListSortMemory loadFolderListViews loadFolderListImages loadFolderListSchedule loadAppSettingsState loadSplitTopicPreview loadRemoteImageSourceContext
     loadRemoteImageMetadata resolveAttachmentResource reviewPreview reviewGrade bootReport
     createFolder createItem createPdfImageExcerpt updateNodeReveal flushDirtyNodeSyncVersions relearnNode replaceNodeOrder
     saveReadingProgress saveNodeOpenState saveEditorOperationHistory saveNodeReadingState saveNodeReviewState
@@ -29,7 +29,7 @@ export const UNMEASURED_COMMANDS: Record<string, CommandName[]> = {
     dismissNodeTextAlternative promoteNodeTextAlternative acceptIncomingUpdate dismissIncomingUpdate
     importIncomingUpdateAsNew mergeReadwiseTopicHighlights restoreRemovedSource saveWatchedFolderConflict
     importClipboardImageAttachment importLocalImageAttachment importRemoteImageAttachment forgetRemoteImageLearnedSource
-    saveRemoteImageSourceOrigin saveFolderListSortMemory saveFolderListView saveFolderListViewLook saveDiveTarget
+    saveRemoteImageSourceOrigin saveFolderListSortMemory saveFolderListView saveFolderListViewLook manageFolderListView saveDiveTarget
     loadNodePdfCompressionSource applyNodePdfCompression replaceNodePdf listUsedAttachments applyAttachmentPdfCompression applyAttachmentImageCompression openAttachmentFile
   `),
   /** Applies or reads sync data; needs a second library as the peer. */
