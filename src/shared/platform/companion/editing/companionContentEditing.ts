@@ -26,6 +26,7 @@ export async function readCompanionContentSource(nodeId: string, holdId?: string
     if (!current?.version_id || current.snapshot.deleted_at) throw new Error('content_edit_node_unavailable');
     if (holdId) await retainLocalEditBase(db, { holdId, nodeId, versionId: current.version_id });
     return { ...(current.snapshot.kind === 'item' ? { reveal: current.snapshot.reveal ?? null } : {}),
+      ...(current.snapshot.frontmatter ? { frontmatter: current.snapshot.frontmatter } : {}),
       content: current.body_text ?? '', imageReferences: contentImageReferences(current), versionId: current.version_id };
   };
   // Edit holds are device-local: every owner open clears them, so retaining one must not stale the backup.
@@ -90,6 +91,7 @@ export async function saveCompanionContentEditWithDb(db: DbPort, edit: Companion
   return {
     ...(result.current.snapshot.kind === 'item' ? { reveal: result.current.snapshot.reveal ?? null } : {}),
     content: result.current.body_text ?? '',
+    frontmatter: result.current.snapshot.frontmatter ?? null,
     currentVersionId: result.current.version_id,
     submittedVersionId: result.submittedVersionId
   };

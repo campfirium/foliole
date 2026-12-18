@@ -28,6 +28,7 @@ interface CompanionArticleDocumentProps {
   displayMode?: EditorDisplayMode;
   hideTitleHeading?: boolean;
   layout?: 'article' | 'review';
+  nodeFrontmatter?: MarkdownEditorProps['nodeFrontmatter'];
   nodeId: string;
   nodeViewState?: EditorViewState;
   onBlurCapture?: () => void;
@@ -78,6 +79,7 @@ export function CompanionArticleDocument(props: CompanionArticleDocumentProps) {
         {...definedProps({
           displayMode: props.displayMode,
           hideTitleHeading: props.hideTitleHeading,
+          nodeFrontmatter: props.nodeFrontmatter,
           nodeViewState: props.nodeViewState,
           onBlurCapture: props.onBlurCapture,
           onDocumentInput: props.onDocumentInput,

@@ -1,3 +1,4 @@
+import { leadingBlock, moveLeadingYamlIntoFrontmatter } from '../../../../../lib/core/markdown/moveLeadingYaml';
 import type { ContentImageReference } from '../../../../../lib/core/sync/localContentEditResources';
 import { createOpaqueVersionRef } from '../../../../../lib/core/sync/opaqueSyncRefs';
 import { createCompanionUuid } from '../../companionUuid';
@@ -11,6 +12,9 @@ export class ContentDraftSession {
   private history = new ContentDraftHistory();
   value: string;
   reveal: string | null | undefined;
+  frontmatter: string | null | undefined;
+  /** Leading block the body had before the first typed change since editing was last left. */
+  private editedBaseline: string | null = null;
   error: string | null = null;
   ready: boolean;
   /** Counts content adopted from versions this session did not submit. */
@@ -33,6 +37,7 @@ export class ContentDraftSession {
     this.value = base.content;
     this.baseHold = new ContentDraftBaseHold(nodeId, () => this.save);
     this.reveal = base.reveal;
+    this.frontmatter = base.frontmatter;
     this.ready = !save.retainHold;
   }
 
@@ -69,6 +74,7 @@ export class ContentDraftSession {
       this.base = source;
       this.value = source.content;
       this.reveal = source.reveal;
+      this.frontmatter = source.frontmatter;
       this.error = null;
       this.ready = true;
       this.publish();
@@ -102,6 +108,7 @@ export class ContentDraftSession {
       this.base = source;
       this.value = source.content;
       this.reveal = source.reveal;
+      this.frontmatter = source.frontmatter;
       this.publish();
       await this.baseHold.replace(nextHoldId);
     } catch {
@@ -120,6 +127,7 @@ export class ContentDraftSession {
       if (this.dirty) this.scheduleSave();
       return;
     }
+    this.editedBaseline ??= leadingBlock(this.value);
     this.value = value;
     this.sequence += 1;
     this.history.record(this.sequence, 'content', entries);
@@ -141,6 +149,29 @@ export class ContentDraftSession {
     this.history.record(this.sequence, 'reveal', entries);
     this.publish();
     this.scheduleSave();
+  }
+
+  changeFrontmatter(frontmatter: string | null) {
+    if (!this.ready || frontmatter === (this.frontmatter ?? null)) return;
+    this.frontmatter = frontmatter;
+    this.sequence += 1;
+    this.publish();
+    this.scheduleSave();
+  }
+
+  /** Leaving the editor moves YAML typed at the top of the body into the properties, as one saved change. */
+  async leaveEditing() {
+    await this.flush();
+    const baseline = this.editedBaseline;
+    this.editedBaseline = null;
+    if (baseline === null || this.dirty || leadingBlock(this.value) === baseline) return;
+    const moved = moveLeadingYamlIntoFrontmatter(this.value, this.frontmatter ?? null);
+    if (!moved) return;
+    this.value = moved.content;
+    this.frontmatter = moved.frontmatter;
+    this.sequence += 1;
+    this.publish();
+    await this.flush();
   }
 
   private scheduleSave() {
@@ -178,6 +209,7 @@ export class ContentDraftSession {
       historyTransactions: this.history.through(this.sequence),
       baseContent: this.base.content,
       ...(this.reveal === undefined ? {} : { reveal: this.reveal }),
+      ...((this.frontmatter ?? null) === (this.base.frontmatter ?? null) ? {} : { frontmatter: this.frontmatter ?? null }),
       nodeId: this.nodeId, content: this.value, baseVersionId: this.base.versionId,
       ...(this.baseHold.id ? { holdId: this.baseHold.id } : {}),
       versionId: createOpaqueVersionRef(createCompanionUuid()),
@@ -200,8 +232,10 @@ export class ContentDraftSession {
 
   private async acknowledge(edit: CompanionContentEdit & { sequence: number }, ack: CompanionContentAcknowledgement) {
     const acknowledged = { content: ack.content, versionId: ack.currentVersionId,
+      frontmatter: ack.frontmatter === undefined ? this.base.frontmatter ?? null : ack.frontmatter,
       ...(edit.reveal === undefined ? {} : { reveal: ack.reveal === undefined ? edit.reveal : ack.reveal }) };
     const submitted = { content: edit.content, versionId: ack.submittedVersionId,
+      frontmatter: edit.frontmatter === undefined ? this.base.frontmatter ?? null : edit.frontmatter,
       ...(edit.reveal === undefined ? {} : { reveal: edit.reveal }) };
     if (ack.currentVersionId !== ack.submittedVersionId) this.foreignAdoptions += 1;
     this.acknowledged = edit.sequence;
@@ -217,6 +251,7 @@ export class ContentDraftSession {
           this.base = acknowledged;
           this.value = ack.content;
           this.reveal = acknowledged.reveal;
+          this.frontmatter = acknowledged.frontmatter;
           await this.baseHold.replace(nextHoldId);
         }
         else if (nextHoldId) await this.baseHold.release(nextHoldId);
@@ -230,10 +265,12 @@ export class ContentDraftSession {
         this.base = acknowledged;
         this.value = ack.content;
         this.reveal = acknowledged.reveal;
+        this.frontmatter = acknowledged.frontmatter;
       } else {
         this.base = submitted;
         this.value = edit.content;
         this.reveal = submitted.reveal;
+        this.frontmatter = submitted.frontmatter;
       }
     } else {
       this.base = submitted;

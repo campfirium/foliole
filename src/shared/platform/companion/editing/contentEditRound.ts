@@ -12,6 +12,7 @@ export type ContentEditRevertResult = 'unchanged' | 'reverted' | 'blocked';
 interface RoundEntry {
   content: string;
   reveal: string | null | undefined;
+  frontmatter: string | null | undefined;
   foreignAdoptions: number;
   imageReferences: ContentImageReference[] | null;
 }
@@ -33,7 +34,7 @@ export class ContentEditRound {
   /** Captures the entry once the session is ready, before the first change of the round. */
   capture() {
     if (!this.armed || this.entry || !this.session.ready) return;
-    const entry: RoundEntry = { content: this.session.value, reveal: this.session.reveal, foreignAdoptions: this.session.foreignAdoptions, imageReferences: null };
+    const entry: RoundEntry = { content: this.session.value, reveal: this.session.reveal, frontmatter: this.session.frontmatter, foreignAdoptions: this.session.foreignAdoptions, imageReferences: null };
     this.entry = entry;
     if (!imageKeys(entry.content, entry.reveal).length) {
       entry.imageReferences = [];
@@ -51,21 +52,27 @@ export class ContentEditRound {
   }
 
   hasChanges() {
-    return Boolean(this.entry) && (this.session.value !== this.entry!.content || this.session.reveal !== this.entry!.reveal);
+    return Boolean(this.entry) && !this.matches(this.entry!);
   }
 
   async revert(): Promise<ContentEditRevertResult> {
     await this.session.flush();
     await this.images;
     const entry = this.entry;
-    if (!entry || (this.session.value === entry.content && this.session.reveal === entry.reveal)) return 'unchanged';
+    if (!entry || this.matches(entry)) return 'unchanged';
     if (this.session.foreignAdoptions !== entry.foreignAdoptions) return 'blocked';
     const restored = this.restoredImages(entry);
     if (!restored) return 'blocked';
     this.session.change(entry.content, restored);
     if (entry.reveal !== undefined) this.session.changeReveal(entry.reveal);
+    this.session.changeFrontmatter(entry.frontmatter ?? null);
     await this.session.flush();
     return 'reverted';
+  }
+
+  private matches(entry: RoundEntry) {
+    return this.session.value === entry.content && this.session.reveal === entry.reveal
+      && (this.session.frontmatter ?? null) === (entry.frontmatter ?? null);
   }
 
   private restoredImages(entry: RoundEntry) {

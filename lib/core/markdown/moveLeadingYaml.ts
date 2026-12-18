@@ -34,6 +34,12 @@ function readMapping(yaml: string): TopLevelMapping | null {
   };
 }
 
+/** The closed block at offset 0, or nothing; a visit that leaves it as it found it moves nothing. */
+export function leadingBlock(content: string) {
+  const block = findLeadingFrontmatter(content);
+  return block ? content.slice(0, block.bodyStart) : '';
+}
+
 function withoutTrailingNewlines(value: string) {
   return value.replace(/(?:\r?\n)+$/u, '');
 }

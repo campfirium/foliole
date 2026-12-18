@@ -2,6 +2,7 @@ import type { LocalContentEdit } from '../../../../../lib/core/sync/localContent
 import type { ContentImageReference } from '../../../../../lib/core/sync/localContentEditResources';
 
 export interface CompanionContentSource {
+  frontmatter?: string | null;
   reveal?: string | null;
   content: string;
   imageReferences?: ContentImageReference[];
@@ -17,6 +18,7 @@ export interface CompanionContentEdit extends LocalContentEdit {
 }
 
 export interface CompanionContentAcknowledgement {
+  frontmatter?: string | null;
   reveal?: string | null;
   content: string;
   currentVersionId: string;

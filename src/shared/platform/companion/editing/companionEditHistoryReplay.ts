@@ -61,7 +61,9 @@ async function replayText(db: DbPort, entry: EditorTextEditOperationEntry, mode:
   const replay = runNativeTextHistory(entry.nativeState, mode, entry.nativeGroup);
   if (!replay) throw new Error('editor_history_native_group_unavailable');
   const next = replay.newDoc.toString();
+  const frontmatter = target.field === 'content' ? await replayedFrontmatter(db, target, mode, version) : undefined;
   const saved = await saveCompanionContentEditWithDb(db, { nodeId: current.id, baseContent: current.content,
+    ...(frontmatter === undefined ? {} : { frontmatter }),
     baseVersionId: current.currentVersionId, versionId: createOpaqueVersionRef(createCompanionUuid()),
     content: target.field === 'content' ? next : current.content,
     ...(target.field === 'reveal' ? { reveal: next === '' && version.snapshot.reveal === null ? null : next } : {}),
@@ -70,6 +72,15 @@ async function replayText(db: DbPort, entry: EditorTextEditOperationEntry, mode:
   const nativeState = mode === 'redo' ? replay.state.update({ selection: editorHistorySelection(entry.afterSelection),
     annotations: Transaction.addToHistory.of(false) }).state : replay.state;
   return { nativeState, nodeId: current.id, versionId: saved.currentVersionId };
+}
+
+/** An edit that also wrote the properties (YAML moved out of the body) takes them back with its text. */
+async function replayedFrontmatter(db: DbPort, target: NonNullable<EditorTextEditOperationEntry['target']>, mode: Mode,
+  version: NonNullable<Awaited<ReturnType<typeof loadRetainedSyncNodeVersionFact>>>) {
+  const other = await loadRetainedSyncNodeVersionFact(db, mode === 'undo' ? target.afterVersionId : target.beforeVersionId);
+  if (!other) throw new Error('editor_history_version_unavailable');
+  const restored = version.snapshot.frontmatter ?? null;
+  return restored === (other.snapshot.frontmatter ?? null) ? undefined : restored;
 }
 
 async function replayAnnotations(db: DbPort, entry: EditorAnnotationOperationEntry, mode: Mode) {

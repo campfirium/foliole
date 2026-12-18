@@ -24,6 +24,8 @@ export interface CompanionReadableArticle {
   bodyBlobHash?: string | null;
   bodyStatus?: 'empty' | 'failed' | 'fetching' | 'missing' | 'ready';
   content: string;
+  /** The Topic's YAML block, shown as its properties above the body. */
+  frontmatter?: string | null;
   hideTitleHeading: boolean;
   isTrashed?: boolean;
   loadedNodeContentById?: Record<string, string>;
@@ -43,6 +45,7 @@ export interface CompanionNodeDocument {
   body_blob_hash: string | null;
   content: string;
   content_status: 'empty' | 'failed' | 'fetching' | 'missing' | 'ready';
+  frontmatter?: string | null;
   id: string;
   pdf_attachment_id: string | null;
   reveal: string | null;
@@ -67,6 +70,7 @@ function buildReadableArticle(node: CompanionReadableNode, persistedNodeViewStat
     bodyStatus: normalizeBodyStatus(node.bodyStatus) ?? 'ready' as const,
     bodyBlobHash: node.bodyBlobHash ?? null,
     content: node.content,
+    ...(node.frontmatter ? { frontmatter: node.frontmatter } : {}),
     hideTitleHeading: Boolean(node.hideTitleHeading),
     nodeId: node.id,
     persistedNodeViewState,
@@ -138,6 +142,7 @@ export function resolveLoadedCompanionArticle(
         currentVersionId: document.current_version_id ?? null,
         bodyStatus: document.content_status,
         content: document.content,
+        frontmatter: document.frontmatter ?? null,
         reveal: document.reveal,
         title: document.title
       }
@@ -160,7 +165,7 @@ export function resolveLoadedCompanionArticle(
  */
 export function rebaseLoadedCompanionArticle(snapshot: WorkspaceSnapshot | null, article: CompanionReadableArticle) {
   return resolveLoadedCompanionArticle(snapshot, { id: article.nodeId, current_version_id: article.currentVersionId ?? null,
-    body_blob_hash: article.bodyBlobHash ?? null, content: article.content, content_status: article.bodyStatus ?? 'ready',
+    body_blob_hash: article.bodyBlobHash ?? null, content: article.content, frontmatter: article.frontmatter ?? null, content_status: article.bodyStatus ?? 'ready',
     pdf_attachment_id: article.pdfAttachmentId, reveal: article.reveal ?? null, title: article.title });
 }
 

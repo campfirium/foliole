@@ -10,6 +10,7 @@ import {
 } from './companionAnnotationNodeVersion';
 
 interface PersistCompanionTopicContentArgs {
+  frontmatter?: string | null;
   content: string;
   reveal?: string | null;
   deviceId: string;
@@ -89,7 +90,8 @@ export async function persistCompanionTopicContent(args: PersistCompanionTopicCo
   if (!node?.currentVersionId) {
     throw new Error('Topic edit requires a synced base version.');
   }
-  if (args.content === node.content && (args.reveal === undefined || args.reveal === node.reveal)) {
+  if (args.content === node.content && (args.reveal === undefined || args.reveal === node.reveal)
+    && (args.frontmatter === undefined || args.frontmatter === (node.frontmatter ?? null))) {
     return {
       nodeId: node.id,
       snapshot: args.snapshot
@@ -101,6 +103,7 @@ export async function persistCompanionTopicContent(args: PersistCompanionTopicCo
     bodyBlobHash: null,
     content: args.content,
     ...(args.reveal === undefined ? {} : { reveal: args.reveal }),
+    ...(args.frontmatter === undefined ? {} : { frontmatter: args.frontmatter }),
     updatedAt: timestamp
   };
   const parentVersioned = await toVersionedNode({ deviceId: args.deviceId, node: updatedNode });

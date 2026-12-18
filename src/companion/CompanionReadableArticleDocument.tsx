@@ -88,6 +88,18 @@ function useReadableArticleEditorState(props: {
   return { canEdit: canEdit && editorState.ready, editorState };
 }
 
+/** The draft owns the properties once it exists; until then they are the article's. */
+function articleProperties({ canEdit, editorState, readableArticle }: {
+  canEdit: boolean;
+  editorState: ReturnType<typeof useCompanionTopicEditAutosave>;
+  readableArticle: ReadableArticle;
+}) {
+  return {
+    value: editorState.frontmatter === undefined ? readableArticle.frontmatter ?? null : editorState.frontmatter,
+    ...(canEdit ? { onChange: editorState.handleFrontmatterChange } : {})
+  };
+}
+
 function ReadableArticleTextDocument(props: {
   activity?: CompanionReadingActivity;
   canEdit: boolean;
@@ -124,6 +136,7 @@ function ReadableArticleTextDocument(props: {
         {...(props.isReviewItem ? { ariaLabel: t('companion.review.question') } : {})}
         key={props.canEdit ? `${props.readableArticle.nodeId}:editing:${displayMode}` : `${props.readableArticle.nodeId}:reading`}
         content={props.editorState.value}
+        nodeFrontmatter={articleProperties(props)}
         displayMode={displayMode}
         layout={props.layout ?? 'article'}
         hideTitleHeading={props.readableArticle.hideTitleHeading}
