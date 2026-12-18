@@ -227,6 +227,10 @@ export const liveMarkdownTheme = EditorView.theme({
     top: '0',
     width: '3px'
   },
+  // An image block line has a zero font size, so an em offset would put the marker under the image.
+  '.cm-paragraph-marker-line:has(.cm-md-image-widget-block)::before': {
+    left: 'calc(-1.2 * var(--content-panel-font-size, 1.0625rem))'
+  },
   '.cm-activeLine': { backgroundColor: 'transparent' },
   '.markdown-editor-host[data-review-caret-line="true"] &.cm-focused .cm-activeLine': {
     backgroundColor: 'rgb(var(--role-ink-rgb) / 0.035)'

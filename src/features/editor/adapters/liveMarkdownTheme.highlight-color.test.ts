@@ -62,3 +62,18 @@ it('uses dedicated selection, highlight, and cloze color tokens', () => {
     'padding: var(--editor-content-padding-top, 0.25rem) var(--document-content-inline-padding, 1.5rem) var(--editor-content-padding-bottom, 0.6rem);'
   );
 });
+
+it('offsets the paragraph marker by the content font size on zero-font image lines', () => {
+  view = new EditorView({
+    parent: document.body,
+    state: EditorState.create({ extensions: [liveMarkdownTheme] })
+  });
+
+  const cssText = Array.from(document.querySelectorAll('style'))
+    .map((style) => style.textContent ?? '')
+    .join('\n');
+
+  expect(cssText).toMatch(
+    /\.cm-paragraph-marker-line:has\(\.cm-md-image-widget-block\)::before \{left: calc\(-1\.2 \* var\(--content-panel-font-size, 1\.0625rem\)\);\}/
+  );
+});
