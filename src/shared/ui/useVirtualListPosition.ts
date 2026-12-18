@@ -14,7 +14,8 @@ interface PositionArgs {
 }
 
 export function useVirtualListPosition(args: PositionArgs) {
-  const keyOrder = JSON.stringify(args.keys);
+  // Only position restoration reads the key order; lists without it skip serializing every row id.
+  const keyOrder = args.position ? JSON.stringify(args.keys) : '';
   const latest = useRef(args);
   latest.current = args;
   const restoreAfterLayout = useRef<(() => void) | null>(null);

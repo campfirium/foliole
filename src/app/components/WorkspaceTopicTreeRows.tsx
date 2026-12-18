@@ -1,4 +1,4 @@
-import { useMemo, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { type MouseEvent, useMemo, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 
 import { requestNodeListDelete } from '../../features/nodes/components/nodeListDeleteAction';
 import {
@@ -10,6 +10,7 @@ import { NodeTreeRow as NodeTreeRowItem } from '../../features/nodes/components/
 import type { NodeTreeRow } from '../../features/nodes/model/nodeTree';
 import type { WorkspaceListNodesById } from '../../features/nodes/model/workspaceListNode';
 import { definedProps } from '../../shared/lib/definedProps';
+import { useStableCallback } from '../../shared/lib/useStableCallback';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { VirtualListSurface } from '../../shared/ui';
 import { isEditableKeyboardTarget } from '../hooks/workspaceKeyboardTarget';
@@ -67,6 +68,10 @@ function resolveScrollAnchorIndex(
   return null;
 }
 
+function getTopicRowKey(row: NodeTreeRow) {
+  return row.node.id;
+}
+
 function renderWorkspaceTopicTreeVirtualList(args: WorkspaceTopicTreeRowsProps & {
   onRowKeyDown: ReturnType<typeof createNodeListRowKeydownHandler>;
   rowGap: number;
@@ -77,7 +82,7 @@ function renderWorkspaceTopicTreeVirtualList(args: WorkspaceTopicTreeRowsProps &
     <VirtualListSurface
       autoScroll={args.scrollPlacement === 'second-visible-row' || args.scrollPlacement === 'near-visible-row'}
       estimateSize={(index) => resolveNodeTreeRowVirtualSize(args.rowSpacing, index === args.rows.length - 1 ? 0 : args.rowGap, args.titleFontSize)}
-      getItemKey={(row) => row.node.id}
+      getItemKey={getTopicRowKey}
       items={args.rows}
       renderItem={(row, meta) =>
         <WorkspaceTopicTreeRowItem
@@ -162,6 +167,27 @@ function useWorkspaceTopicTreeKeydown(props: WorkspaceTopicTreeRowsProps) {
   );
 }
 
+// Rows are memoized: hand them callbacks whose identity survives a list re-render.
+function useStableTopicRowHandlers(props: Pick<WorkspaceTopicTreeRowsProps,
+  'drag' | 'onContextMenu' | 'onRenameNode' | 'onSelectNode' | 'onToggleCollapse'> & {
+    onRowKeyDown: (nodeId: string, event: KeyboardEvent<HTMLButtonElement>) => void;
+  }) {
+  const onContextMenu = useStableCallback((nodeId: string, event: MouseEvent<HTMLButtonElement>) =>
+    props.onContextMenu?.(nodeId, event));
+  const onRenameNode = useStableCallback(props.onRenameNode);
+  const onRowKeyDown = useStableCallback(props.onRowKeyDown);
+  const onSelectNode = useStableCallback(props.onSelectNode);
+  const onToggleCollapse = useStableCallback(props.onToggleCollapse);
+  const onDragEnd = useStableCallback(props.drag.onDragEnd);
+  const onDragEnterNode = useStableCallback(props.drag.onDragEnterNode);
+  const onDragLeaveNode = useStableCallback(props.drag.onDragLeaveNode);
+  const onDragOverNode = useStableCallback(props.drag.onDragOverNode);
+  const onDragStartNode = useStableCallback(props.drag.onDragStartNode);
+  const onDropOnNode = useStableCallback(props.drag.onDropOnNode);
+  const drag = { ...props.drag, onDragEnd, onDragEnterNode, onDragLeaveNode, onDragOverNode, onDragStartNode, onDropOnNode };
+  return { drag, onContextMenu, onRenameNode, onRowKeyDown, onSelectNode, onToggleCollapse };
+}
+
 export function WorkspaceTopicTreeRows({
   activeNodeId,
   collapsedNodeIds,
@@ -188,7 +214,8 @@ export function WorkspaceTopicTreeRows({
     scrollPlacement,
     scrollTargetNodeId
   });
-  const onRowKeyDown = useWorkspaceTopicTreeKeydown({ activeNodeId, collapsedNodeIds, drag, nodesById, onContextMenu, onRenameNode, onSelectNode, onToggleCollapse, rows, scrollContainerRef, selectedNodeIds, ...definedProps({ onDeleteNodes, onFocusEditor, scrollPlacement, scrollTargetNodeId, tabStopNodeId }) });
+  const handleRowKeyDown = useWorkspaceTopicTreeKeydown({ activeNodeId, collapsedNodeIds, drag, nodesById, onContextMenu, onRenameNode, onSelectNode, onToggleCollapse, rows, scrollContainerRef, selectedNodeIds, ...definedProps({ onDeleteNodes, onFocusEditor, scrollPlacement, scrollTargetNodeId, tabStopNodeId }) });
+  const rowHandlers = useStableTopicRowHandlers({ drag, onContextMenu, onRenameNode, onRowKeyDown: handleRowKeyDown, onSelectNode, onToggleCollapse });
 
   return renderWorkspaceTopicTreeRowsSection({
     ariaLabel: t('desktop.workspace.topicList'),
@@ -200,14 +227,9 @@ export function WorkspaceTopicTreeRows({
     children: renderWorkspaceTopicTreeVirtualList({
         activeNodeId,
         collapsedNodeIds,
-        drag,
         nodesById,
-        onContextMenu,
         ...definedProps({ onFocusEditor }),
-        onRenameNode,
-        onRowKeyDown,
-        onSelectNode,
-        onToggleCollapse,
+        ...rowHandlers,
         rowGap,
         rows,
         rowSpacing,

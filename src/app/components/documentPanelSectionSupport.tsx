@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import { isNodeTitleTruncated } from '../../../lib/core/nodes/nodeTitleBudget';
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
@@ -74,6 +74,11 @@ export function useDocumentPanelInteractions(props: DocumentPanelSectionProps) {
     props.onEditorReady(adapter);
   };
 
+  // The search toolbar re-applies decorations whenever this changes, so it may only change with the editor.
+  const handlePreviewTopicSearchDecorations = useCallback((searchDecorations: EditorSearchDecorations | null) => {
+    editorAdapter?.setSearchDecorations(searchDecorations);
+  }, [editorAdapter]);
+
   return {
     editorAdapter,
     handleEditorReady,
@@ -88,9 +93,7 @@ export function useDocumentPanelInteractions(props: DocumentPanelSectionProps) {
       }
       editorAdapterRef.current?.restoreSelection(selection);
     },
-    handlePreviewTopicSearchDecorations: (searchDecorations: EditorSearchDecorations | null) => {
-      editorAdapterRef.current?.setSearchDecorations(searchDecorations);
-    }
+    handlePreviewTopicSearchDecorations
   };
 }
 
