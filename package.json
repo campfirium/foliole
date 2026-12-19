@@ -301,7 +301,7 @@
     "electron-builder": "26.18.0",
     "electron-winstaller": "file:electron/vendor/winstaller-backport/electron-winstaller-5.4.4-foliole.3.tgz",
     "eslint": "10.17.0",
-    "eslint-plugin-import-x": "4.20.0",
+    "eslint-plugin-import-x": "4.20.1",
     "globals": "17.15.0",
     "jsdom": "31.2.0",
     "knip": "6.55.0",
