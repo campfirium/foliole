@@ -2,6 +2,7 @@ import { parseHTML } from 'linkedom';
 
 import { readWebPageRules } from '../../lib/core/database/webPageRules.js';
 import { normalizeWebPageRuleScope, webPageRuleKey, webPageRuleSchema, type WebPageRule } from '../../lib/core/import/webPageRule.js';
+import { isPortableWebPageSelector } from '../../lib/core/import/webPageSelector.js';
 
 import { openDatabaseConnection } from './connection.js';
 import { writeJsonSetting } from './settingsStore.js';
@@ -24,8 +25,9 @@ export function listWebPageRules(): WebPageRule[] {
   return readWebPageRules(openDatabaseConnection().driver);
 }
 
-/** Refuses a selector the page parser cannot read. */
+/** Refuses a selector the page parser cannot read, or one only this computer's parser reads. */
 export function assertWebPageSelectors(selectors: (string | undefined)[]) {
+  if (!selectors.every((selector) => !selector || isPortableWebPageSelector(selector))) throw new WebPageRuleError('invalid_selector');
   const { document } = parseHTML('<html><body></body></html>');
   try {
     for (const selector of selectors) if (selector) document.querySelectorAll(selector);

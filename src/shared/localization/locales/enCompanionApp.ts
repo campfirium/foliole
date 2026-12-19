@@ -24,6 +24,7 @@ export const EN_COMPANION_APP_TRANSLATIONS = {
   'companion.webLink.no_article': 'No readable text was found on this page, so only the link was saved. Copy its text and paste it instead.',
   'companion.webLink.not_web_page': 'This link is not a web page, so only the link was saved. Download the file and import it instead.',
   'companion.webLink.paper_pdf': 'This paper has no web version yet, so its PDF was imported.',
+  'companion.webLink.rule_missed': 'The custom rule for this website found nothing on this page, so it was imported the default way.',
   'companion.webLink.too_large': 'This paper\'s PDF is over 100 MB, so only the link was saved.',
   'companion.webLink.largePdf.title': 'Download large PDF',
   'companion.webLink.largePdf.body': 'This PDF is {size} MB. Downloading it takes more data and time.',

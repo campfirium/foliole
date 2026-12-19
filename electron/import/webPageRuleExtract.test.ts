@@ -53,6 +53,13 @@ it('gives the detected article, unchanged, when the rule finds nothing', () => {
   expect(article({ content: '.post', remove: '.post' })).toEqual({ ...detected, ruleMissed: true });
 });
 
+it('finds names on an old page written in capitals', () => {
+  const page = `<HTML><BODY><DIV CLASS="Post"><P>First part.</P><A HREF="/b">More</A></DIV><article><p>${TEXT.repeat(8)}</p></article></BODY></HTML>`;
+  const result = article({ content: 'div.Post' }, page);
+  expect(result.ruleMissed).toBeUndefined();
+  expect(result.html).toContain('<a href="https://blog.example/b">More</a>');
+});
+
 it('still recognizes a verification page', () => {
   const page = '<html><head><title>Just a moment...</title></head><body><div class="post">Checking your browser</div></body></html>';
   expect(extract({ content: '.post' }, page)).toEqual({ kind: 'blocked' });

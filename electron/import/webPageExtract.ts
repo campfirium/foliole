@@ -25,8 +25,26 @@ function addMissingBody(document: Document, root: Element) {
   document.body.append(...nodes.slice(contentStart));
 }
 
-/** Parses a fetched page with linkedom, which keeps a page without `<html>` or `<body>` tags as it was written. */
-export function parseWebPage(input: Pick<WebPageExtractInput, 'bytes' | 'contentType'>): Document {
+/**
+ * Writes attribute names in lower case, as a browser does. linkedom keeps `CLASS="post"` as written, and no
+ * selector would find it.
+ */
+function lowerAttributeNames(document: Document) {
+  for (const element of Array.from(document.querySelectorAll('*'))) {
+    for (const { name, value } of Array.from(element.attributes)) {
+      const lower = name.toLowerCase();
+      if (lower === name || element.closest('svg')) continue;
+      element.removeAttribute(name);
+      if (!element.hasAttribute(lower)) element.setAttribute(lower, value);
+    }
+  }
+}
+
+/**
+ * Parses a fetched page with linkedom, which keeps a page without `<html>` or `<body>` tags as it was written.
+ * `forSelectors` prepares it for a custom rule's selectors; the automatic detection does not need it.
+ */
+export function parseWebPage(input: Pick<WebPageExtractInput, 'bytes' | 'contentType' | 'rule'>, forSelectors = Boolean(input.rule)): Document {
   const html = decodeWebPageBytes(input.bytes, input.contentType);
   let document = parseHTML(html).document as unknown as Document;
   if (document.documentElement?.tagName.toUpperCase() !== 'HTML') {
@@ -34,6 +52,7 @@ export function parseWebPage(input: Pick<WebPageExtractInput, 'bytes' | 'content
   }
   const root = document.documentElement;
   if (!Array.from(root.children).some((child) => child.tagName.toUpperCase() === 'BODY')) addMissingBody(document, root);
+  if (forSelectors) lowerAttributeNames(document);
   return document;
 }
 

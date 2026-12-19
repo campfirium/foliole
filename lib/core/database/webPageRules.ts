@@ -1,4 +1,5 @@
 import { parseWebPageRule, WEB_PAGE_RULE_KEY_PREFIX, type WebPageRule } from '../import/webPageRule.js';
+import type { DbPort } from '../sync/dbPort.js';
 
 import type { DatabaseDriver, DatabaseRow } from './driver.js';
 
@@ -12,8 +13,16 @@ interface RuleRow extends DatabaseRow { key: string; value_json: string }
 
 /** Every custom web page rule, by scope. */
 export function readWebPageRules(driver: DatabaseDriver): WebPageRule[] {
+  return latestRules(driver.queryAll<RuleRow>(WEB_PAGE_RULES_SQL));
+}
+
+export async function readWebPageRulesFromPort(db: DbPort): Promise<WebPageRule[]> {
+  return latestRules(await db.query<RuleRow>(WEB_PAGE_RULES_SQL));
+}
+
+function latestRules(rows: RuleRow[]) {
   const latest = new Map<string, WebPageRule | null>();
-  for (const row of driver.queryAll<RuleRow>(WEB_PAGE_RULES_SQL)) {
+  for (const row of rows) {
     if (!latest.has(row.key)) latest.set(row.key, parseWebPageRule(row.value_json));
   }
   return [...latest.values()].filter((rule): rule is WebPageRule => rule !== null);

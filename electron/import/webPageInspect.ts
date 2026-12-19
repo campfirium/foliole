@@ -80,7 +80,7 @@ function selectorPath(element: Element) {
 
 /** Returns part of the page's HTML, with scripts and styles taken out. */
 export function readWebPagePart(input: Pick<WebPageExtractInput, 'bytes' | 'contentType'>, part: WebPagePartRequest): WebPagePart {
-  const document = parseWebPage(input);
+  const document = parseWebPage(input, true);
   for (const hidden of Array.from(document.querySelectorAll('script, style'))) hidden.remove();
   if (part.kind === 'page') return { html: document.documentElement?.outerHTML ?? '', kind: 'html', matchCount: 1 };
   if (part.kind === 'selector') {

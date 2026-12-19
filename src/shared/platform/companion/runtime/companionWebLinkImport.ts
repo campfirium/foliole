@@ -1,6 +1,7 @@
 import { completeFolderAttachmentCopy } from '../../../../../lib/core/database/companionFolderAttachmentWork';
 import { recordFramedSyncResourceAvailability } from '../../../../../lib/core/database/framedSyncResourceAvailability';
 import type { NodeResourceReference } from '../../../../../lib/core/database/nodeResourceReferences';
+import { readWebPageRulesFromPort } from '../../../../../lib/core/database/webPageRules';
 import { arxivAbsUrl, arxivPdfUrl, readArxivCitationTitle, type ArxivPaper } from '../../../../../lib/core/import/arxivLink';
 import { createPreparedDesktopTextImport } from '../../../../../lib/core/import/fingerprint';
 import { rewriteImportedImageReferences } from '../../../../../lib/core/import/importImageReferences';
@@ -9,6 +10,7 @@ import { toTextFileImportPayload } from '../../../../../lib/core/import/textFile
 import { readWebLinkArticle, type WebLinkPageRead } from '../../../../../lib/core/import/webLinkArticleSource';
 import { canonicalWebLinkSource, findWebLinkLibraryTopic } from '../../../../../lib/core/import/webLinkLibraryMatch';
 import { decodeWebPageBytes, extractWebPageArticle } from '../../../../../lib/core/import/webPageArticle';
+import { matchWebPageRule, type WebPageRule } from '../../../../../lib/core/import/webPageRule';
 import type { NativeWebLinkFallback } from '../../../../../lib/platform/nativeImportContract';
 import { REMOTE_FILE_READ_MAX_BYTES, REMOTE_IMAGE_MAX_REDIRECTS, type RemoteFileDownload } from '../../../../../lib/platform/remoteImageResourceContract';
 import { isAllowedRemoteImageHostname } from '../../../../../lib/platform/remoteImageUrlGuard';
@@ -27,13 +29,13 @@ import { readIosCompanionDatabase } from './iosCompanionActiveDatabase';
 
 /** A shared or pasted link either became a Topic, or says why it stays a plain link. */
 export type CompanionWebLinkOutcome =
-  | { kind: 'imported'; nodeId: string; notice?: 'existing' | 'restored' }
+  | { kind: 'imported'; nodeId: string; notice?: 'existing' | 'restored' | 'rule_missed' }
   | { kind: 'fallback'; reason: Exclude<NativeWebLinkFallback['reason'], 'existing' | 'restored' | 'paper_pdf' | 'rule_missed' | 'too_large'> }
   /** An arXiv paper with no web version yet, which comes in as its PDF through the file import. */
   | { kind: 'paper'; paper: ArxivPaper; url: string };
 
 /** What a link became, for the notice; a plain new Topic says nothing. The large-PDF notices follow the user's yes. */
-export type CompanionWebLinkNotice = Exclude<NativeWebLinkFallback['reason'], 'rule_missed'> | 'largePdf.downloading' | 'largePdf.unfinished';
+export type CompanionWebLinkNotice = NativeWebLinkFallback['reason'] | 'largePdf.downloading' | 'largePdf.unfinished';
 
 export interface CompanionWebLinkDeps {
   readPage?: typeof FolioleCompanionSync.readRemoteWebPage;
@@ -41,6 +43,8 @@ export interface CompanionWebLinkDeps {
   remove?: typeof FolioleCompanionSync.removeDownloadedFile;
   readRange?: typeof FolioleCompanionSync.readDownloadedFile;
   findExisting?: (url: string) => Promise<{ deleted: boolean; nodeId: string } | null>;
+  /** The custom web page rules of the library, synced from the computer. */
+  listRules?: () => Promise<WebPageRule[]>;
   restore?: (nodeId: string) => Promise<unknown>;
   importImage?: (url: string, pageUrl: string) => Promise<{ originalName: string; storageKey: string }>;
   persist?: (prepared: ReturnType<typeof createPreparedDesktopTextImport>, extras: PersistExtras) => Promise<string>;
@@ -98,7 +102,8 @@ type FallbackOutcome = Extract<CompanionWebLinkOutcome, { kind: 'fallback' }>;
 /** The article with the address its page finally answered from, after redirects. */
 type ArticleRead = WebLinkPageRead<Extract<ReturnType<typeof extractWebPageArticle>, { kind: 'article' }> & { finalUrl: string }, FallbackOutcome>;
 
-async function readArticle(read: NonNullable<CompanionWebLinkDeps['readPage']>, pageUrl: string, paperOnly: boolean):
+async function readArticle(read: NonNullable<CompanionWebLinkDeps['readPage']>, pageUrl: string, paperOnly: boolean,
+  listRules: NonNullable<CompanionWebLinkDeps['listRules']>):
   Promise<ArticleRead> {
   const response = await readPage(read, pageUrl);
   if (response.kind === 'unreachable') return { kind: 'failed', outcome: { kind: 'fallback', reason: 'unreachable' } };
@@ -108,10 +113,11 @@ async function readArticle(read: NonNullable<CompanionWebLinkDeps['readPage']>, 
     return { kind: response.status === 404 ? 'missing' : 'failed', outcome: { kind: 'fallback', reason } };
   }
   if (!isHtmlContentType(response.contentType)) return { kind: 'failed', outcome: { kind: 'fallback', reason: 'not_web_page' } };
+  const rule = paperOnly ? null : matchWebPageRule(await listRules(), response.finalUrl);
   let article: ReturnType<typeof extractWebPageArticle>;
   try {
     const document = parsePage(response.bytes, response.contentType, response.finalUrl);
-    article = extractWebPageArticle(document, response.finalUrl, { paperOnly });
+    article = extractWebPageArticle(document, response.finalUrl, { paperOnly, rule });
   } catch (error) {
     // A page whose text cannot be decoded or parsed has no article, so its link is kept.
     console.warn('[web-link-import] page could not be read', error);
@@ -176,7 +182,7 @@ function persistWebPage(prepared: ReturnType<typeof createPreparedDesktopTextImp
 
 /**
  * Fetches one public page on the phone, keeps its article (an arXiv link opens the paper's web version) and saves it
- * like an imported HTML file. A page already in the library opens instead, brought back first from Trash. The caller
+ * like an imported HTML file. A custom rule covering the page picks the article, as on the computer. A page already in the library opens instead, brought back first from Trash. The caller
  * keeps the link as a note when the outcome is a fallback.
  */
 export async function importCompanionWebLink(url: string, parentNodeId = INBOX_NODE_ID,
@@ -188,7 +194,8 @@ export async function importCompanionWebLink(url: string, parentNodeId = INBOX_N
     return { kind: 'imported', nodeId: existing.nodeId, notice: existing.deleted ? 'restored' : 'existing' };
   }
   const read = deps.readPage ?? ((args) => FolioleCompanionSync.readRemoteWebPage(args));
-  const source = await readWebLinkArticle(url, (pageUrl, paperOnly) => readArticle(read, pageUrl, paperOnly));
+  const listRules = deps.listRules ?? (() => readIosCompanionDatabase(readWebPageRulesFromPort));
+  const source = await readWebLinkArticle(url, (pageUrl, paperOnly) => readArticle(read, pageUrl, paperOnly, listRules));
   if (source.kind === 'paper-pdf') return { kind: 'paper', paper: source.paper, url };
   if (source.kind === 'failed') return source.outcome;
   const article = source.article;
@@ -205,7 +212,7 @@ export async function importCompanionWebLink(url: string, parentNodeId = INBOX_N
   });
   const nodeId = await (deps.persist ?? persistWebPage)(prepared,
     { imageSources: images.imageSources, parentNodeId, resources: images.resources });
-  return { kind: 'imported', nodeId };
+  return { kind: 'imported', nodeId, ...(article.ruleMissed ? { notice: 'rule_missed' as const } : {}) };
 }
 
 export type CompanionPaperDownload =

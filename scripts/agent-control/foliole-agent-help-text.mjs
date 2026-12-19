@@ -10,7 +10,7 @@ export const FLAG_DESCRIPTIONS = {
   'include-relations': 'Pass true to include the source anchor and backlinks.',
   'include-learning': 'Pass true to include material priority and any reading or review schedule.',
   'content-stdin': 'Pass true to read UTF-8 content from standard input instead of --content.',
-  'content-selector': 'CSS selector of the article body. Several matches are joined in page order.',
+  'content-selector': 'CSS selector of the article body. Several matches are joined in page order. Use standard CSS: forms such as :contains() are refused, because phones cannot read them.',
   'content-mode': 'Use full for complete content and answers. The default is preview.',
   'expected-updated-at': 'The updated_at value returned by the latest read.',
   find: 'Text to look for in the page.',

@@ -98,6 +98,9 @@ it('imports pages by the rule saved for their final address, until the rule is d
 it('refuses a rule it could never apply, and deleting one that is not there', async () => {
   expect(await command('rules-save', { content_selector: 'div[', scope: 'blog.example' }))
     .toEqual({ body: { error: 'invalid_selector' }, status: 400 });
+  // The page parser here reads it, a phone's does not.
+  expect(await command('rules-save', { content_selector: 'main:contains("Reading")', scope: 'blog.example' }))
+    .toEqual({ body: { error: 'invalid_selector' }, status: 400 });
   expect(await command('rules-save', { content_selector: 'main', scope: 'not a site' }))
     .toEqual({ body: { error: 'invalid_scope' }, status: 400 });
   expect(await command('rules-delete', { scope: 'blog.example' })).toEqual({ body: { error: 'rule_not_found' }, status: 404 });

@@ -20,7 +20,7 @@ function encode(html: string): RemoteWebPageResponse {
 const persist = vi.fn<NonNullable<CompanionWebLinkDeps['persist']>>();
 const importImage = vi.fn<NonNullable<CompanionWebLinkDeps['importImage']>>();
 const deps = (readPage: NonNullable<CompanionWebLinkDeps['readPage']>, extra: Partial<CompanionWebLinkDeps> = {}) => ({
-  findExisting: async () => null, importImage, persist, readPage, restore: vi.fn(), ...extra
+  findExisting: async () => null, importImage, listRules: async () => [], persist, readPage, restore: vi.fn(), ...extra
 });
 
 beforeEach(() => {
@@ -103,6 +103,15 @@ it('opens the Topic already holding the page, bringing it back from Trash first,
     .resolves.toEqual({ kind: 'imported', nodeId: 'node-trashed', notice: 'restored' });
   expect(restore).toHaveBeenCalledWith('node-trashed');
   expect(readPage).not.toHaveBeenCalled();
+});
+
+it('never applies a custom rule to an arXiv paper', async () => {
+  const listRules = vi.fn(async () => [{ content: 'p', scope: 'arxiv.org' }]);
+  const paper = `<html><body><article class="ltx_document"><h1 class="ltx_title_document">Mamba</h1>
+    <p>${PARAGRAPH.repeat(4)}</p></article></body></html>`;
+  await expect(importCompanionWebLink('https://arxiv.org/abs/2312.00752', undefined, deps(async () => encode(paper), { listRules })))
+    .resolves.toEqual({ kind: 'imported', nodeId: 'node-page' });
+  expect(persist.mock.calls[0]![0].nodeTitle).toBe('Mamba');
 });
 
 it('hands an arXiv paper to the PDF import only when neither arXiv nor ar5iv has its web version', async () => {
