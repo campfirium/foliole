@@ -135,7 +135,7 @@ final class FoliolePhysicalDevWorkflowUITests: XCTestCase {
         XCTAssertTrue(body.waitForExistence(timeout: 120), "T219 readable topic did not open.")
         let readMs = elapsedMilliseconds(since: readStarted)
         body.tap()
-        tap("Edit topic", in: app, timeout: 30)
+        tap("Edit content", in: app, timeout: 30)
         let editor = app.textViews["Topic body"]
         XCTAssertTrue(editor.waitForExistence(timeout: 30), "T219 topic editor is unavailable.")
         let token = "T219 refreshed \(target)"

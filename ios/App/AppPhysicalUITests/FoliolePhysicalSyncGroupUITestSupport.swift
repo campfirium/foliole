@@ -150,7 +150,7 @@ extension FoliolePhysicalSyncGroupUITests {
         XCTAssertEqual(topics.count, 1, "Fri must fork exactly one attempt conflict seed.")
         topics.firstMatch.tap()
         revealReadingChrome(in: app)
-        tapButton(named: "Edit topic", in: app, timeout: 30)
+        tapButton(named: "Edit content", in: app, timeout: 30)
         let editor = app.textViews["Topic body"]
         XCTAssertTrue(editor.waitForExistence(timeout: 30),
                       "The public topic editor is unavailable on Fri.")

@@ -107,7 +107,7 @@ final class FoliolePhysicalArticleImageUITests: XCTestCase {
         let marker = app.staticTexts["S203 \(scenario) marker"]
         XCTAssertTrue(marker.waitForExistence(timeout: 15))
         marker.tap()
-        tap("Edit topic", in: app)
+        tap("Edit content", in: app)
         let editor = app.textViews["Topic body"]
         XCTAssertTrue(editor.waitForExistence(timeout: 15))
         XCTAssertEqual(editor.value as? String,
