@@ -132,8 +132,6 @@ function TableRow(props: FolderListTableRow & {
   return (
     <div
       className={`group/item relative grid cursor-default ${props.hasMultiLine ? 'items-start' : 'items-center'} border-b border-[var(--role-content-line)] transition-colors ${DENSITY_ROW_PADDING[props.look.density]} ${
-        props.dimmed ? 'opacity-62 hover:opacity-92' : ''
-      } ${
         props.highlighted
           ? 'bg-[rgb(var(--role-accent-rgb)/0.11)]'
           : 'hover:bg-[color-mix(in_srgb,var(--app-control-bg-hover-color)_75%,transparent)]'

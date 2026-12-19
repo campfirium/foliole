@@ -42,12 +42,11 @@ export function FolderListRow(props: FolderListEntryProps) {
     >
       <div
         className={`relative isolate -mx-3 flex w-[calc(100%+1.5rem)] cursor-default gap-4 rounded-sm px-3 text-left before:pointer-events-none before:absolute before:inset-0 before:-z-local-raised before:rounded-sm before:transition-colors ${ROW_PADDING[look.density]} ${
-          props.dimmed ? 'opacity-60 hover:opacity-90' : ''
-        } ${
           props.highlighted
             ? 'before:bg-[rgb(var(--role-accent-rgb)/0.11)]'
             : 'hover:before:bg-[color-mix(in_srgb,var(--app-control-bg-hover-color)_75%,transparent)]'
         }`}
+        data-node-dimmed={props.dimmed ? 'true' : undefined}
         onClick={props.onSelect}
         onContextMenu={props.onContextMenu}
         onDoubleClick={props.onOpen}

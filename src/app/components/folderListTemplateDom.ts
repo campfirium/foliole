@@ -29,17 +29,21 @@ export function fillTemplate(
   root.replaceChildren(...lines.flatMap((line) => {
     const row = document.createElement('div');
     const hasRight = line.some((part) => 'field' in part && part.field !== 'image' && part.align === 'right');
-    row.className = hasRight ? 'flex min-h-[28px] flex-wrap items-center gap-x-1' : 'min-h-[28px]';
+    row.className = hasRight ? 'flex min-h-[28px] flex-wrap items-center' : 'min-h-[28px]';
     let pushedRight = false;
+    let prevWasField = false;
     for (const part of line) {
       if ('text' in part) {
         row.append(part.text);
+        prevWasField = false;
       } else if (part.field !== 'image') {
         const host = getHost(part.field);
         const pushRight = part.align === 'right' && !pushedRight;
         if (pushRight) pushedRight = true;
-        host.className = `my-0.5 inline-flex max-w-full align-middle${pushRight ? ' ml-auto' : ''}`;
+        const margin = pushRight ? ' ml-auto' : prevWasField ? ' ml-1' : '';
+        host.className = `my-0.5 inline-flex max-w-full align-middle${margin}`;
         row.append(CARET_SPACE, host, CARET_SPACE);
+        prevWasField = true;
       } else if (includeImage) {
         const host = getHost('image');
         host.className = 'mb-1.5 mt-0.5 flex aspect-[4/3] w-full items-center justify-center rounded-sm bg-[rgb(var(--role-ink-rgb)/0.04)]';

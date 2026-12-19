@@ -23,12 +23,11 @@ export function FolderListCard(props: FolderListEntryProps) {
     >
       <div
         className={`relative isolate flex w-full min-w-0 cursor-default flex-col justify-start border-t border-[var(--role-content-line)] px-1 text-left before:pointer-events-none before:absolute before:inset-x-[-8px] before:inset-y-1 before:-z-local-raised before:rounded-sm before:transition-colors ${CARD_GAP[look.density]} ${
-          props.dimmed ? 'opacity-60 hover:opacity-90' : ''
-        } ${
           props.highlighted
             ? 'before:bg-[rgb(var(--role-accent-rgb)/0.11)]'
             : 'hover:before:bg-[color-mix(in_srgb,var(--app-control-bg-hover-color)_75%,transparent)]'
         }`}
+        data-node-dimmed={props.dimmed ? 'true' : undefined}
         onClick={props.onSelect}
         onContextMenu={props.onContextMenu}
         onDoubleClick={props.onOpen}

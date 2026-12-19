@@ -12,14 +12,14 @@ const CLAMP_CLASSES: Record<FolderListFieldMaxLines, string> = {
 };
 
 const LIST_STYLE_CLASSES: Record<FolderListFieldStyle, string> = {
-  body: 'text-[15px] leading-7 text-foreground/74',
+  body: 'text-[15px] leading-7 text-foreground/82',
   muted: 'text-[13px] leading-5 text-foreground/56',
   primary: 'text-[17px] font-normal leading-7 text-foreground'
 };
 
 const CARD_STYLE_CLASSES: Record<FolderListFieldStyle, string> = {
-  body: 'text-[13px] leading-[20px] text-foreground/72',
-  muted: 'text-[12px] leading-[18px] text-foreground/54',
+  body: 'text-[13px] leading-[20px] text-foreground/80',
+  muted: 'text-[12px] leading-[18px] text-foreground/56',
   primary: 'text-[14.5px] font-medium leading-[21px] text-foreground'
 };
 

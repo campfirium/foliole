@@ -164,11 +164,20 @@ async function changePickedAndUndo(page: Page, bar: Locator, shot: (name: string
   await expect(bar.getByRole('status')).toHaveCount(0);
 }
 
+async function verifyPreviewCallout(page: Page, shot: (name: string) => Promise<void>) {
+  const callout = page.getByTestId('folder-list-view-callout');
+  await expect(callout).toBeVisible();
+  await shot('list-with-preview-callout');
+  await callout.getByRole('button', { name: /^(Close|关闭)$/ }).click();
+  await expect(callout).toHaveCount(0);
+}
+
 test('edits every layout in place, filters a table and tidies picked topics via right-click and header Actions', async ({ desktopWindow: page }, testInfo) => {
   const shot = async (name: string) => testInfo.attach(name, { body: await page.screenshot(), contentType: 'image/png' });
   await seedFolder(page);
   const list = folderList(page);
   await expect(list.getByRole('checkbox')).toHaveCount(0);
+  await verifyPreviewCallout(page, shot);
   await shot('list');
   expect(await readHorizontalOverflow(page)).toBe(0);
   await chooseView(page, /^(View: List sample|视图：列表样例)$/, /^(Edit view|编辑视图)$/);

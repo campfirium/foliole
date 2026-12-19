@@ -380,6 +380,7 @@
     "SuperMemo 卡片"
   ],
   "allowKeys": [
+    "desktop.folderList.view.callout.body",
     "desktop.folderList.view.cards",
     "desktop.folderList.view.sample.cards"
   ],

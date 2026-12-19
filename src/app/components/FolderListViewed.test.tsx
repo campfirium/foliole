@@ -25,6 +25,7 @@ import { getRuntimeInvoke } from '../../shared/platform/runtimeInvoke';
 import { registerAppConfirmationHandler, registerAppTextInputHandler } from '../../shared/ui/appConfirmation';
 
 import { FolderListView } from './FolderListView';
+import { FOLDER_LIST_VIEWS_CALLOUT_STORAGE_KEY } from './FolderListViewCallout';
 
 vi.mock('../../shared/platform/runtimeInvoke', () => ({ getRuntimeInvoke: vi.fn() }));
 
@@ -76,6 +77,7 @@ const openMenu = (name: string | RegExp) => fireEvent.keyDown(screen.getByRole('
 const choose = (name: string | RegExp) => fireEvent.click(screen.getByRole('menuitem', { name }));
 
 beforeEach(() => {
+  window.localStorage.setItem(FOLDER_LIST_VIEWS_CALLOUT_STORAGE_KEY, '1');
   for (const size of ['clientHeight', 'clientWidth', 'offsetHeight', 'offsetWidth'] as const) {
     vi.spyOn(HTMLElement.prototype, size, 'get').mockReturnValue(size.endsWith('Height') ? 600 : 1200);
   }
@@ -230,4 +232,18 @@ it('shows the default view as an icon, filters from any layout, and hides duplic
   expect(screen.getByRole('button', { name: 'Filter (1)' })).toHaveTextContent('1');
   fireEvent.click(screen.getByRole('button', { name: 'Remove filter: Priority' }));
   expect(titles()).toHaveLength(4);
+});
+
+it('shows a one-time Preview callout pointing at the view button and remembers dismissal', async () => {
+  window.localStorage.removeItem(FOLDER_LIST_VIEWS_CALLOUT_STORAGE_KEY);
+  const view = await renderFolder();
+  const callout = screen.getByTestId('folder-list-view-callout');
+  expect(callout).toHaveTextContent('Custom views are now available');
+  expect(callout).toHaveTextContent('Preview');
+  fireEvent.click(within(callout).getByRole('button', { name: 'Close' }));
+  expect(screen.queryByTestId('folder-list-view-callout')).toBeNull();
+  view.unmount();
+
+  await renderFolder();
+  expect(screen.queryByTestId('folder-list-view-callout')).toBeNull();
 });
