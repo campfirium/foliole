@@ -16,9 +16,10 @@ function describeFilter(field: FolderListTextField, filter: FolderListFilter, t:
   ].filter(Boolean).join(' · ');
 }
 
-/** Filters that no visible table heading shows, so nothing is left out of the list without a sign of it. */
-export function FolderListConditions({ conditions, onRemove }: {
+/** Active filter strip shown across List, Cards, and Table layouts whenever a filter is on. */
+export function FolderListConditions({ conditions, onClearAll, onRemove }: {
   conditions: [FolderListTextField, FolderListFilter][];
+  onClearAll?: () => void;
   onRemove: (field: FolderListTextField) => void;
 }) {
   const t = useTranslation();
@@ -31,13 +32,22 @@ export function FolderListConditions({ conditions, onRemove }: {
         return (
           <button
             aria-label={t('desktop.folderList.filter.remove', { label })}
-            className="max-w-full truncate rounded-md bg-foreground/[0.07] px-2 py-0.5 text-foreground/78 hover:text-foreground"
+            className="max-w-full truncate rounded-md bg-[rgb(var(--role-accent-rgb)/0.12)] px-2 py-0.5 text-[rgb(var(--role-accent-rgb))] hover:bg-[rgb(var(--role-accent-rgb)/0.18)]"
             key={field} onClick={() => onRemove(field)} type="button"
           >
             {label}: {describeFilter(field, filter, t)} ✕
           </button>
         );
       })}
+      {onClearAll && conditions.length > 1 ? (
+        <button
+          className="px-1.5 py-0.5 text-foreground/56 hover:text-foreground"
+          onClick={onClearAll}
+          type="button"
+        >
+          {t('desktop.folderList.filter.clearAll')}
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -165,3 +165,17 @@ it('picks several topics without opening them, and drops those that leave the li
   fireEvent.click(within(screen.getByRole('list')).getByRole('button', { name: 'Open Apple' }));
   expect(onSelectNode).toHaveBeenCalledWith('a');
 });
+
+it('shows the default view as an icon, filters from any layout, and hides duplicate table sort text', async () => {
+  await renderFolder();
+  expect(screen.getByRole('button', { name: 'View: Default' })).toHaveTextContent('');
+  expect(screen.getByRole('button', { name: 'Sort list by Date modified' })).toHaveTextContent('Date modified');
+
+  openMenu('Filter');
+  choose(/^Priority/);
+  choose(/^P2/);
+  expect(titles()).toEqual(['Banana']);
+  expect(screen.getByRole('button', { name: 'Filter (1)' })).toHaveTextContent('1');
+  fireEvent.click(screen.getByRole('button', { name: 'Remove filter: Priority' }));
+  expect(titles()).toHaveLength(4);
+});

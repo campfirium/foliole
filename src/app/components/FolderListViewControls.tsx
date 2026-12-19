@@ -16,7 +16,7 @@ import {
 import { requestAppConfirmation, requestAppTextInput } from '../../shared/ui/appConfirmation';
 
 import { folderListViewLabel } from './folderListFieldLabels';
-import { FolderListChevronIcon, FolderListLayoutIcon } from './FolderListViewIcons';
+import { FolderListLayoutIcon } from './FolderListViewIcons';
 import { countFoldersUsingView, type FolderListViewDraft } from './useFolderListViewDraft';
 
 /** Chooses this folder's view, and is the one place to edit, add, rename and delete views. */
@@ -28,17 +28,24 @@ export function FolderListViewControls({ draft, nodesById, trashedNodeIds }: {
   const views = listFolderListViews(draft.payload);
   const managed = views.find((view) => view.id === managedId);
   const label = folderListViewLabel(draft.view, t);
+  const hasCustomName = Boolean(draft.view.look.name);
   return (
     <AppDropdownMenu onOpenChange={(open) => { if (!open) setManagedId(null); }}>
       <AppDropdownMenuTrigger asChild>
         <button
           aria-label={t('desktop.folderList.view.current', { label })}
-          className="inline-flex h-8 items-center gap-2 bg-transparent px-0 text-sm font-medium text-foreground/72 transition-colors hover:text-foreground"
+          className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition-colors ${
+            hasCustomName ? 'px-2' : 'w-8'
+          } ${
+            draft.isEditing
+              ? 'bg-[rgb(var(--role-accent-rgb)/0.12)] text-[rgb(var(--role-accent-rgb))]'
+              : 'text-foreground/64 hover:bg-foreground/[0.06] hover:text-foreground'
+          }`}
+          title={t('desktop.folderList.view.current', { label })}
           type="button"
         >
           <FolderListLayoutIcon layout={draft.view.look.layout} />
-          <span className="max-w-40 truncate">{label}</span>
-          <FolderListChevronIcon />
+          {hasCustomName ? <span className="max-w-36 truncate">{label}</span> : null}
         </button>
       </AppDropdownMenuTrigger>
       <AppDropdownMenuContent

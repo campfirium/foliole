@@ -50,12 +50,16 @@ export function useFolderListViewed(props: FolderListViewedSource) {
   const { look } = draft.view;
   const sort = useFolderListViewSort({ isEditing: draft.isEditing, listId: viewListId, look, manualChildOrder });
   const [filters, setFilters] = useState<FolderListFilters>({});
+  const [inspectingField, setInspectingField] = useState<FolderListTextField | null>(null);
   const listedNodes = useListedNodes(props, sort.key === 'manual');
   const nodeOpenStateById = useWorkspaceStore((state) => state.nodeOpenStateById);
 
   const sortField = folderListFieldOfSortKey(sort.key);
   const fieldsKey = [
-    ...shownFolderListFields(look), ...(sortField ? [sortField] : []), ...activeFolderListFilters(filters).map(([field]) => field)
+    ...shownFolderListFields(look),
+    ...(sortField ? [sortField] : []),
+    ...(inspectingField ? [inspectingField] : []),
+    ...activeFolderListFilters(filters).map(([field]) => field)
   ].join(' ');
   const fields = useMemo(() => new Set(fieldsKey.split(' ') as FolderListTextField[]), [fieldsKey]);
   const data = useFolderListFieldData({ fields, nodeOpenStateById, nodes: listedNodes, nodesById, trashedNodeIds });
@@ -84,7 +88,7 @@ export function useFolderListViewed(props: FolderListViewedSource) {
       state.updateSortKey(next.key);
       sort.set(next);
     },
-    data, draft, filters, look, setFilters, sort, state
+    data, draft, filters, look, setFilters, setInspectingField, sort, state
   };
 }
 export type FolderListViewed = ReturnType<typeof useFolderListViewed>;

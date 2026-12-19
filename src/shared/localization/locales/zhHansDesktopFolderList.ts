@@ -33,6 +33,8 @@ export const ZH_HANS_DESKTOP_FOLDER_LIST_TRANSLATIONS: Partial<Record<Translatio
   'desktop.folderList.field.remove': '去掉{label}',
   'desktop.folderList.field.state': '阅读状态',
   'desktop.folderList.field.title': '标题',
+  'desktop.folderList.filter': '筛选',
+  'desktop.folderList.filter.clearAll': '清空',
   'desktop.folderList.filter.contains': '包含…',
   'desktop.folderList.filter.containsValue': '包含“{value}”',
   'desktop.folderList.filter.empty': '空',

@@ -31,6 +31,8 @@ export const EN_DESKTOP_FOLDER_LIST_TRANSLATIONS = {
   'desktop.folderList.field.remove': 'Remove {label}',
   'desktop.folderList.field.state': 'Reading state',
   'desktop.folderList.field.title': 'Title',
+  'desktop.folderList.filter': 'Filter',
+  'desktop.folderList.filter.clearAll': 'Clear',
   'desktop.folderList.filter.contains': 'Contains…',
   'desktop.folderList.filter.containsValue': 'contains “{value}”',
   'desktop.folderList.filter.empty': 'Empty',

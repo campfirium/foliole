@@ -210,6 +210,8 @@
   {"id": "menu:desktop.folderList.view.edit", "mobile": "desktopOnly", "reason": "多列卡片、表格和自定义字段在手机窄屏上不好用；不依赖桌面底层服务；无用户提出手机需求", "capmapRef": "sorting"},
   {"id": "menu:src/app/components/FolderListAddField.tsx#AppDropdownMenuItem", "mobile": "desktopOnly", "reason": "多列卡片、表格和自定义字段在手机窄屏上不好用；不依赖桌面底层服务；无用户提出手机需求", "capmapRef": "sorting"},
   {"id": "menu:src/app/components/FolderListColumnMenu.tsx#AppDropdownMenuCheckItem", "mobile": "desktopOnly", "reason": "多列卡片、表格和自定义字段在手机窄屏上不好用；不依赖桌面底层服务；无用户提出手机需求", "capmapRef": "sorting"},
+  {"id": "menu:desktop.folderList.filter.filtered", "mobile": "desktopOnly", "reason": "桌面内容列表的多字段筛选；不依赖桌面底层服务；无用户提出手机需求", "capmapRef": "sorting"},
+  {"id": "menu:src/app/components/FolderListFilterMenu.tsx#AppDropdownMenuItem", "mobile": "desktopOnly", "reason": "桌面内容列表的多字段筛选；不依赖桌面底层服务；无用户提出手机需求", "capmapRef": "sorting"},
   {"id": "menu:src/app/components/FolderListSortMenu.tsx#AppDropdownMenuCheckItem", "mobile": "entry", "mobileEntry": "列表 ⋯ → 排序", "capmapRef": "sorting"},
   {"id": "menu:src/app/components/FolderListViewControls.tsx#AppDropdownMenuItem", "mobile": "desktopOnly", "reason": "多列卡片、表格和自定义字段在手机窄屏上不好用；不依赖桌面底层服务；无用户提出手机需求", "capmapRef": "sorting"},
   {"id": "menu:src/app/components/FolderListViewEditBar.tsx#AppDropdownMenuCheckItem", "mobile": "desktopOnly", "reason": "多列卡片、表格和自定义字段在手机窄屏上不好用；不依赖桌面底层服务；无用户提出手机需求", "capmapRef": "sorting"},

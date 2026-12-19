@@ -18,17 +18,12 @@ const OTHER_KEYS: FolderListSortKey[] = [
   'author', 'opening', 'state', 'excerpts', 'items', 'reads', 'lastHandled', 'nextAt', 'priority'
 ];
 
-/** Sorts by any field, whether or not the view shows it. */
-export function FolderListSortMenu({ isDefault = false, onChange, onFollowView, sort }: {
-  /** Sets the view's default sort instead of this folder's. */
-  isDefault?: boolean;
+function SortMenuItems({ onChange, onFollowView, sort }: {
   onChange: (sort: FolderListSortChoice) => void;
-  /** Present once the folder has a sort of its own. */
   onFollowView?: (() => void) | undefined;
   sort: FolderListSortChoice;
 }) {
   const t = useTranslation();
-  const label = folderListSortLabel(sort.key, t);
   const directions = folderListSortDirections(sort.key, t);
   const keyItem = (key: FolderListSortKey) => (
     <AppDropdownMenuCheckItem
@@ -39,16 +34,56 @@ export function FolderListSortMenu({ isDefault = false, onChange, onFollowView, 
     </AppDropdownMenuCheckItem>
   );
   return (
+    <>
+      {onFollowView ? (
+        <>
+          <AppDropdownMenuCheckItem checked={false} onSelect={onFollowView}>{t('desktop.folderList.view.follow')}</AppDropdownMenuCheckItem>
+          <AppDropdownMenuSeparator />
+        </>
+      ) : null}
+      {directions.map((option) => (
+        <AppDropdownMenuCheckItem
+          checked={sort.direction === option.value} key={option.value}
+          onSelect={() => onChange({ direction: option.value, key: sort.key })}
+        >
+          {option.label}
+        </AppDropdownMenuCheckItem>
+      ))}
+      {directions.length > 0 ? <AppDropdownMenuSeparator /> : null}
+      <AppDropdownMenuLabel>{t('desktop.sort.sortBy')}</AppDropdownMenuLabel>
+      {USUAL_KEYS.map(keyItem)}
+      <AppDropdownMenuSeparator />
+      {OTHER_KEYS.map(keyItem)}
+    </>
+  );
+}
+
+/** Sorts by any field, whether or not the view shows it. */
+export function FolderListSortMenu({ compactIconOnly = false, isDefault = false, onChange, onFollowView, sort }: {
+  compactIconOnly?: boolean;
+  isDefault?: boolean;
+  onChange: (sort: FolderListSortChoice) => void;
+  onFollowView?: (() => void) | undefined;
+  sort: FolderListSortChoice;
+}) {
+  const t = useTranslation();
+  const label = folderListSortLabel(sort.key, t);
+  const directions = folderListSortDirections(sort.key, t);
+  const arrow = directions.length > 0 ? (sort.direction === 'asc' ? ' ↑' : ' ↓') : '';
+  return (
     <AppDropdownMenu>
       <AppDropdownMenuTrigger asChild>
         <button
           aria-label={isDefault ? `${t('desktop.folderList.view.sort')} ${label}` : t('desktop.sort.listBy', { label })}
-          className="inline-flex h-8 items-center gap-2 bg-transparent px-0 text-sm font-medium text-foreground/72 transition-colors hover:text-foreground"
+          className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition-colors ${
+            compactIconOnly ? 'w-8' : 'px-2'
+          } text-foreground/68 hover:bg-foreground/[0.06] hover:text-foreground`}
+          title={`${label}${arrow}`}
           type="button"
         >
           {isDefault ? null : <FolderListSortIcon />}
-          <span>{label}</span>
-          <FolderListChevronIcon />
+          {compactIconOnly ? null : <span>{label}{isDefault ? '' : arrow}</span>}
+          {isDefault ? <FolderListChevronIcon /> : null}
         </button>
       </AppDropdownMenuTrigger>
       <AppDropdownMenuContent
@@ -56,25 +91,7 @@ export function FolderListSortMenu({ isDefault = false, onChange, onFollowView, 
         className="app-scrollbar max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[220px] overflow-y-auto"
         sideOffset={8}
       >
-        {onFollowView ? (
-          <>
-            <AppDropdownMenuCheckItem checked={false} onSelect={onFollowView}>{t('desktop.folderList.view.follow')}</AppDropdownMenuCheckItem>
-            <AppDropdownMenuSeparator />
-          </>
-        ) : null}
-        {directions.map((option) => (
-          <AppDropdownMenuCheckItem
-            checked={sort.direction === option.value} key={option.value}
-            onSelect={() => onChange({ direction: option.value, key: sort.key })}
-          >
-            {option.label}
-          </AppDropdownMenuCheckItem>
-        ))}
-        {directions.length > 0 ? <AppDropdownMenuSeparator /> : null}
-        <AppDropdownMenuLabel>{t('desktop.sort.sortBy')}</AppDropdownMenuLabel>
-        {USUAL_KEYS.map(keyItem)}
-        <AppDropdownMenuSeparator />
-        {OTHER_KEYS.map(keyItem)}
+        <SortMenuItems onChange={onChange} onFollowView={onFollowView} sort={sort} />
       </AppDropdownMenuContent>
     </AppDropdownMenu>
   );
