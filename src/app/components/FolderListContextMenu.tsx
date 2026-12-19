@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 
 import { PUSH_QUEUE_PRIORITIES } from '../../../lib/core/review/unifiedPushQueueRules';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
+import { appFloatingSurfaceClassName } from '../../shared/ui';
 import { useDismissibleSurface } from '../../shared/ui/useDismissibleSurface';
 
 import { POSTPONE_DAY_OPTIONS } from './folderListPickTargets';
@@ -160,7 +161,7 @@ export function FolderListContextMenu(props: {
       <div className="fixed inset-0 z-modal" onClick={props.onClose} onContextMenu={(event) => { event.preventDefault(); props.onClose(); }} />
       <div
         aria-label={t('desktop.folderList.pick.actions')}
-        className="fixed z-modal min-w-[208px] rounded-md border border-[var(--app-control-border-color)] bg-[var(--role-popover-bg,var(--role-content-bg))] p-1 shadow-lg"
+        className={appFloatingSurfaceClassName('popover', 'fixed z-modal min-w-[208px] p-1')}
         data-testid="folder-list-context-menu"
         role="menu"
         style={{ left, top }}
