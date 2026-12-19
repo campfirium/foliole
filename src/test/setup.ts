@@ -71,8 +71,12 @@ if (!globalThis.DOMMatrix) {
   } as typeof DOMMatrix;
 }
 
-// jsdom answers media queries for its fixed 1024px window, which would put every app test in the compact
-// sidebar layout. Tests that need a media query stub their own matchMedia.
+// jsdom 31.2 answers media queries for its fixed 1024px window, which would put every app test in the compact
+// sidebar layout, and rejects pointer capture for pointers that tests only simulate. Leave both out as before;
+// tests that need them stub their own.
 if (typeof window !== 'undefined') {
   Object.defineProperty(window, 'matchMedia', { configurable: true, value: undefined, writable: true });
+  for (const name of ['setPointerCapture', 'releasePointerCapture', 'hasPointerCapture'] as const) {
+    Reflect.deleteProperty(window.Element.prototype, name);
+  }
 }
