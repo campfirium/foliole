@@ -1,15 +1,21 @@
-/* global console, process */
+/* global console, process, setTimeout */
 
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { buildRelatedTestSteps } from './quality-fast-related-tests.mjs';
 import { capturePreflight, planPreflightSelection } from './remote-quality-preflight-plan.mjs';
+import { affectedSpecs, droppedNames, isSpecFile } from './task-related-specs.mjs';
 
-const USAGE = 'usage: node scripts/with-resource-gate.mjs node-heavy -- npm run test:related -- '
-  + '(<commit>... | --base <commit>) [--list]';
+const USAGE = 'usage: node scripts/quality/task-related-tests.mjs (<commit>... | --base <commit>) [--list]';
+const SCRIPT = fileURLToPath(import.meta.url);
+const GATE = path.join(path.dirname(SCRIPT), '../with-resource-gate.mjs');
+// Each batch takes the resource gate on its own, so other sessions get a turn between batches.
+const BATCH_FILES = 150;
+// The gate is not a queue: a waiter polls every second, so leave it time to take the free lock.
+const YIELD_MS = 3_000;
 
 export function parseTaskArgs(args) {
   const list = args.includes('--list');
@@ -76,22 +82,64 @@ export async function selectTaskTests({ base, commits = [], cwd = process.cwd(),
     .filter((file) => existsSync(path.join(cwd, file))).sort();
 }
 
-async function main(args) {
-  const { list, ...selection } = parseTaskArgs(args);
-  const files = await selectTaskTests(selection);
-  console.log(`[test:related] ${files.length} test file(s) reach these changes`);
-  if (list) return files.forEach((file) => console.log(`  ${file}`));
-  // Worker tests load compiled output. tsc still emits on a type error, so another session's one is reported, not fatal.
-  if (files.some((file) => file.startsWith('electron/'))
-    && spawnSync('npm', ['run', 'electron:compile'], { stdio: 'inherit' }).status !== 0) {
-    console.error('[test:related] electron:compile reported errors; check whose they are');
-    process.exitCode = 1;
-  }
-  // Both runtimes always run, so one failure does not hide the other's.
+export function batches(files, size = BATCH_FILES) {
+  return Array.from({ length: Math.ceil(files.length / size) }, (_, index) => files.slice(index * size, (index + 1) * size));
+}
+
+function gated(command) {
+  return spawnSync(process.execPath, [GATE, 'node-heavy', '--', ...command], { stdio: 'inherit' }).status === 0;
+}
+
+// Both runtimes always run, so one failure does not hide the other's.
+function runBatch(files) {
   for (const step of buildRelatedTestSteps(files)) {
     console.log(`[test:related] running: ${step.label}`);
     if (spawnSync(process.execPath, step.args, { stdio: 'inherit' }).status !== 0) process.exitCode = 1;
   }
+}
+
+export async function droppedNameSpecs({ base, commits = [], cwd = process.cwd(), runner = capture }) {
+  const git = (args) => capturePreflight(runner, 'git', args, cwd);
+  const diff = await git(commits.length > 0
+    ? ['show', '--format=', '--unified=0', '--no-renames', ...commits]
+    : ['diff', '--unified=0', '--no-renames', base, 'HEAD']);
+  const specs = (await git(['ls-files', 'tests', 'android', 'ios'])).split('\n').filter(isSpecFile);
+  return affectedSpecs(droppedNames(diff), specs, (file) => readFileSync(path.join(cwd, file), 'utf8'));
+}
+
+function reportSpecs(specs) {
+  if (specs.length === 0) return;
+  console.log(`[test:related] ${specs.length} desktop, mobile or native test file(s) still use a removed name; `
+    + 'run the desktop ones hidden, register the mobile ones for centralized acceptance:');
+  specs.forEach(([file, names]) => console.log(`  ${file} <- ${names.slice(0, 3).join(' | ')}`));
+}
+
+async function main(args) {
+  if (args[0] === '--batch') return runBatch(args.slice(1));
+  const { list, ...selection } = parseTaskArgs(args);
+  const files = await selectTaskTests(selection);
+  console.log(`[test:related] ${files.length} test file(s) reach these changes`);
+  const specs = await droppedNameSpecs(selection);
+  if (list) {
+    files.forEach((file) => console.log(`  ${file}`));
+    return reportSpecs(specs);
+  }
+  const started = Date.now();
+  const failed = [];
+  // Worker tests load compiled output. tsc still emits on a type error, so another session's one is reported, not fatal.
+  if (files.some((file) => file.startsWith('electron/')) && !gated(['npm', 'run', 'electron:compile'])) {
+    failed.push('electron:compile (check whose errors they are)');
+  }
+  const groups = batches(files);
+  for (const [index, group] of groups.entries()) {
+    if (index > 0) await new Promise((resolve) => setTimeout(resolve, YIELD_MS));
+    console.log(`[test:related] batch ${index + 1}/${groups.length}`);
+    if (!gated([process.execPath, SCRIPT, '--batch', ...group])) failed.push(`batch ${index + 1}`);
+  }
+  console.log(`[test:related] ${files.length} file(s) in ${((Date.now() - started) / 60_000).toFixed(1)} min`
+    + (failed.length > 0 ? `; FAILED: ${failed.join(', ')}` : '; all batches passed'));
+  if (failed.length > 0) process.exitCode = 1;
+  reportSpecs(specs);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {

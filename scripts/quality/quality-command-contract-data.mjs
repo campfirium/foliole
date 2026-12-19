@@ -29,7 +29,6 @@ export const LOCAL_QUICK_PACKAGES = [
   ['deps:scan', 'fixed repository dependency and binary declaration scan'],
   ['deps:close', 'closes reviewed bot proposals named with their reviewed heads'],
   ['test:files', 'explicit ordinary test file arguments'],
-  ['test:related', 'tests reached by the commits since a base, run through the resource gate'],
   ['test:sqlite:electron', 'explicit Electron ABI test file arguments'],
   ['check:android-boundary', 'fixed Android boundary contract suite'],
   ['quality:fast', 'changed-file guards, scoped lint, fixed typechecks, and related tests']

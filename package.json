@@ -78,7 +78,6 @@
     "test:quality:preview": "node scripts/quality/quality-command-contracts.mjs allow test:quality:preview && node scripts/electron-sqlite-runner.mjs scripts/run-script-test-bucket.mjs preview .tmp/vitest/quality-preview.json",
     "test:full": "node scripts/quality/quality-command-contracts.mjs allow test:full && node scripts/run-vitest-with-summary.mjs .tmp/vitest/full.json -- --silent=passed-only --pool=threads --maxWorkers=2 --no-file-parallelism",
     "test:files": "node scripts/test-files.mjs",
-    "test:related": "node scripts/quality/task-related-tests.mjs",
     "integration:maintain": "node scripts/system-integration-maintenance.mjs",
     "test:sqlite:electron": "node scripts/electron-sqlite-runner.mjs scripts/test-files.mjs",
     "test:changed": "node scripts/quality/quality-command-contracts.mjs allow test:changed && node scripts/electron-sqlite-runner.mjs scripts/run-vitest-with-summary.mjs .tmp/vitest/changed.json -- --silent=passed-only --pool=threads --maxWorkers=2 --no-file-parallelism --changed HEAD",
