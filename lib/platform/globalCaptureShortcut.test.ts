@@ -30,3 +30,15 @@ it('rejects malformed persisted overrides and preserves the platform default', (
     [GLOBAL_CAPTURE_COMMAND_ID]: { primary: 'Cmd+Shift+Not a key' }
   }, 'darwin')).toEqual(['Alt+A']);
 });
+
+it('keeps the platform default when only a second shortcut was added', () => {
+  const overrides = { [GLOBAL_CAPTURE_COMMAND_ID]: { secondary: 'Ctrl+U' } };
+  expect(resolveGlobalCaptureAccelerators(overrides, 'win32')).toEqual(['Alt+Shift+C', 'Control+U']);
+  expect(resolveGlobalCaptureAccelerators(overrides, 'darwin')).toEqual(['Alt+A', 'Control+U']);
+});
+
+it('drops a shortcut the user cleared instead of restoring the default', () => {
+  const resolve = (entry: object) => resolveGlobalCaptureAccelerators({ [GLOBAL_CAPTURE_COMMAND_ID]: entry }, 'win32');
+  expect(resolve({ primary: '' })).toEqual([]);
+  expect(resolve({ primary: '', secondary: 'Ctrl+U' })).toEqual(['Control+U']);
+});

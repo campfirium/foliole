@@ -35,6 +35,7 @@ export function useGlobalCaptureHotkeyItems(items: HotkeySettingItem[]) {
   const t = useTranslation();
   const unavailable = useGlobalCaptureAvailability();
   return useMemo(() => items.map((item) => item.commandId === APP_COMMAND_IDS.globalCaptureToInbox && unavailable
+    && (item.primaryShortcutLabel || item.secondaryShortcutLabel)
     ? { ...item, conflictMessage: t('settings.hotkeys.unavailable'), conflictSeverity: 'warning' as const }
     : item), [items, t, unavailable]);
 }

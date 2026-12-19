@@ -23,14 +23,21 @@ function normalizeAccelerator(label: unknown) {
   return normalized.join('+');
 }
 
+function isClearedSlot(label: unknown) {
+  return typeof label === 'string' && !label.trim();
+}
+
 export function resolveGlobalCaptureAccelerators(rawOverrides: unknown, platform: NodeJS.Platform) {
   const fallback = getDefaultGlobalCaptureAccelerator(platform);
   if (!fallback) return [];
   if (!rawOverrides || typeof rawOverrides !== 'object' || Array.isArray(rawOverrides)) return [fallback];
   const entry = (rawOverrides as Record<string, unknown>)[GLOBAL_CAPTURE_COMMAND_ID];
   if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return [fallback];
-  const accelerators = ['primary', 'secondary']
-    .map((slot) => normalizeAccelerator((entry as Record<string, unknown>)[slot]))
+  const slots = entry as Record<string, unknown>;
+  // Same slot rules as the hotkey settings: an untouched or unreadable slot keeps its default
+  // (only primary has one), and an empty label means the user cleared it.
+  const primary = isClearedSlot(slots.primary) ? null : normalizeAccelerator(slots.primary) ?? fallback;
+  const accelerators = [primary, normalizeAccelerator(slots.secondary)]
     .filter((value): value is string => Boolean(value));
-  return accelerators.length ? Array.from(new Set(accelerators)) : [fallback];
+  return Array.from(new Set(accelerators));
 }

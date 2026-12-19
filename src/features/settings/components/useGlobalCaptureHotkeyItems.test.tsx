@@ -45,3 +45,11 @@ it('shows the conflict until a completed settings save reports the shortcut acti
 
   await waitFor(() => expect(result.current[0]?.conflictMessage).toBeUndefined());
 });
+
+it('shows no conflict when the user cleared every capture shortcut', async () => {
+  const cleared = { ...ITEM, primaryShortcutLabel: '', shortcutSummaryLabel: '' };
+  const { result } = renderHook(() => useGlobalCaptureHotkeyItems([ITEM, cleared]), { wrapper: Wrapper });
+
+  await waitFor(() => expect(result.current[0]?.conflictMessage).toBeDefined());
+  expect(result.current[1]?.conflictMessage).toBeUndefined();
+});
