@@ -6,7 +6,8 @@ import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import type { readLibraryConnectionLifetime } from '../database/libraryConnectionLifetime.js';
 
 import type { AideSkillCatalog } from './aideSkillLibrary.js';
-import { createAideToolSession } from './aideToolSession.js';
+import { createAideToolSession, type AideToolSession } from './aideToolSession.js';
+import { findWebAddresses, readAideArticleAddresses, rememberAideWebAddresses } from './aideWebAccess.js';
 import { cancelAideWriteApprovals, requestAideWriteApproval } from './aideWriteApprovals.js';
 import { describeAideWriteRequests } from './aideWriteChangeDescriptions.js';
 import { loadFolioleAideToolPermissionSettings } from './folioleAideToolPermissionSettings.js';
@@ -17,6 +18,8 @@ export async function createTurnToolSession(input: {
   clientTurnId: string;
   library: ReturnType<typeof readLibraryConnectionLifetime>;
   linkedMaterialIds: readonly string[];
+  /** What the person wrote for this turn. */
+  message: string;
   provider: NativeAssistantProviderId;
   sender: WebContents | undefined;
   skills: AideSkillCatalog;
@@ -25,7 +28,9 @@ export async function createTurnToolSession(input: {
   const settings = await runWithDatabaseConnectionOwner(loadFolioleAideToolPermissionSettings)
     .catch(createDefaultAideToolPermissionSettings);
   if (!sender) {
-    return { ...createAideToolSession(settings, undefined, linkedMaterialIds), skills, trashSkill: trashSkillFolder, writeLibraryGeneration: library.generation };
+    const unattended = createAideToolSession(settings, undefined, linkedMaterialIds);
+    await rememberGivenAddresses(unattended, input);
+    return { ...unattended, skills, trashSkill: trashSkillFolder, writeLibraryGeneration: library.generation };
   }
   const send = createAssistantTurnEventSender(sender, clientTurnId);
   const session = createAideToolSession(settings, async (requests, turnSignal) => {
@@ -52,10 +57,17 @@ export async function createTurnToolSession(input: {
       sender.removeListener('destroyed', cancel);
     }
   }, linkedMaterialIds);
+  await rememberGivenAddresses(session, input);
   session.skills = skills;
   session.trashSkill = trashSkillFolder;
   session.writeLibraryGeneration = library.generation;
   return session;
+}
+
+/** Read before the reply starts, so nothing it writes into an article counts as that article's address. */
+async function rememberGivenAddresses(session: AideToolSession, input: { linkedMaterialIds: readonly string[]; message: string }) {
+  const articles = await runWithDatabaseConnectionOwner(() => readAideArticleAddresses(input.linkedMaterialIds)).catch(() => []);
+  rememberAideWebAddresses(session, [...findWebAddresses(input.message), ...articles]);
 }
 
 function trashSkillFolder(target: string) {

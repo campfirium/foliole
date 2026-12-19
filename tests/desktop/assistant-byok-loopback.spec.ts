@@ -16,6 +16,7 @@ import {
   removeByok,
   restoreAndConfigureByok
 } from './assistant-byok-loopback-ui.support';
+import { runWebRuleJourney } from './assistant-byok-loopback-web-rule.support';
 import {
   createByokLoopbackHarness,
   prepareAide,
@@ -30,6 +31,7 @@ const MODEL = 'foliole-loopback-model';
 const EVIDENCE_DIR = path.resolve('.tmp/artifacts/desktop-acceptance');
 const SCREENSHOT = path.join(EVIDENCE_DIR, 't168-aide-byok-tool-loop-hidden.png');
 const MODELS_SCREENSHOT = path.join(EVIDENCE_DIR, 'aide-models-settings-hidden.png');
+const WEB_RULE_SCREENSHOT = path.join(EVIDENCE_DIR, 'aide-web-rule-card-hidden.png');
 const RESULT = path.join(EVIDENCE_DIR, 't168-aide-byok-tool-loop-result.json');
 const CREATED_TOPIC = 'BYOK Agent Control Topic';
 const LONG_CREATED_TOPIC = 'BYOK Long Tool Chain Topic';
@@ -115,6 +117,7 @@ async function runInitialJourney(harness: Harness, testInfo: TestInfo) {
     assertSkillRequests(requestsForPrompt(harness.requests, SKILL_PROMPT), harness.libraryRoot);
     await runSaveSkillJourney(session.page, harness);
     await runOutlineJourney(session.page, harness.requests);
+    await runWebRuleJourney(session.page, harness.requests, WEB_RULE_SCREENSHOT);
     await captureAide(session.page, testInfo);
   } finally {
     await session.electronApp.close();

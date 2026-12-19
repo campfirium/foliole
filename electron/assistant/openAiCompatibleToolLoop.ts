@@ -4,6 +4,7 @@ import { validateAideToolArguments } from './aideToolArguments.js';
 import { executeAideTool } from './aideToolExecutor.js';
 import { AIDE_TOOL_REGISTRY } from './aideToolRegistry.js';
 import { confirmAideWrites, isAideToolOffered, type AideToolSession, type AideWriteRequest } from './aideToolSession.js';
+import { findAideWebRuleProblem } from './aideWebAccess.js';
 import {
   formatOpenAiCompatibleToolCall,
   readOpenAiCompatibleSse,
@@ -36,6 +37,8 @@ export async function runOpenAiCompatibleToolLoop(input: {
   let writeDispatched = false;
   let timedOut = false;
   const deadline = createActivityDeadline(() => {
+    // Waiting for the person's answer is not a stalled reply.
+    if (input.toolSession?.awaitingApproval) return deadline.refresh();
     timedOut = true;
     input.controller.abort();
   });
@@ -158,7 +161,7 @@ async function approveWriteBatch(
     if (!definition?.mutates || !isAideToolOffered(session, call.name)) continue;
     if (!input.allowedCapabilities.includes(definition.capability)) continue;
     const body = validateAideToolArguments(call.name, parseArguments(call));
-    if (body) requests.push({ arguments: body, tool: call.name });
+    if (body && !findAideWebRuleProblem(call.name, body)) requests.push({ arguments: body, tool: call.name });
   }
   if (!requests.length) return undefined;
   deadline.clear();

@@ -77,6 +77,16 @@ function pageOf({ feedUrl }: FeedSubscription) {
   return feedUrl.slice(0, feedUrl.length - webListFragment(feedUrl).length);
 }
 
+/** The subscriptions to any of these pages, and every address the pages go by. */
+export function subscriptionsToPages(sqlite: DatabaseMigrationTarget, urls: string[]) {
+  const addresses = urls.flatMap((page) => {
+    const url = new URL(page);
+    url.hash = '';
+    return feedAddressVariants(url.toString());
+  });
+  return { addresses, subscriptions: listFeedSubscriptions(sqlite).filter((subscription) => addresses.includes(pageOf(subscription))) };
+}
+
 /** Whether another computer follows this page, which then decides what its posts are. */
 function isFollowedElsewhere(sqlite: DatabaseMigrationTarget, addresses: string[]) {
   const prints = [...new Set(addresses.map(feedUrlFingerprint))];
@@ -126,13 +136,7 @@ export async function saveWebListRule(
   const inputUrl = webListAddress(input.url, input.links);
   return deps.withDatabase((sqlite) => {
     ensureFeedSidecar(sqlite, deps.sidecarPath());
-    const pages = [input.url, response.finalUrl].flatMap((page) => {
-      const url = new URL(page);
-      url.hash = '';
-      return feedAddressVariants(url.toString());
-    });
-    const onPage = listFeedSubscriptions(sqlite)
-      .filter((subscription) => pages.includes(pageOf(subscription)));
+    const { addresses: pages, subscriptions: onPage } = subscriptionsToPages(sqlite, [input.url, response.finalUrl]);
     const picked = input.subscriptionId ? onPage.filter(({ id }) => id === input.subscriptionId) : onPage;
     if (picked.length > 1) return { kind: 'several', subscriptions: picked };
     if (picked[0]) return changeSubscription(deps, sqlite, picked[0], input.links, feed, response);

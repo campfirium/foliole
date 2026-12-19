@@ -22,5 +22,6 @@ export const ZH_HANS_SETTINGS_AIDE_PERMISSIONS_TRANSLATIONS: Partial<Record<Tran
   'settings.aideDialog.permissions.write.trash.title': '移入回收站和恢复',
   'settings.aideDialog.permissions.write.manageIndexes.title': '管理索引',
   'settings.aideDialog.permissions.write.manageDives.title': '管理专题',
+  'settings.aideDialog.permissions.write.manageWebRules.title': '管理网页抓取规则',
   'settings.aideDialog.permissions.saveFailed': 'AI 权限设置未能保存。'
 };

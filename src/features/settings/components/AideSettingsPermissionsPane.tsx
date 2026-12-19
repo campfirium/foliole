@@ -21,7 +21,7 @@ import { useAideToolPermissionSettings } from '../model/useAideToolPermissionSet
 import { AideSettingsPaneFrame } from './AideSettingsPaneFrame';
 
 const WRITE_PERMISSION_ORDER: readonly AideWriteToolKey[] = [
-  'createMaterial', 'createExcerpt', 'editContent', 'moveAndOrder', 'manageIndexes', 'manageDives', 'trash'
+  'createMaterial', 'createExcerpt', 'editContent', 'moveAndOrder', 'manageIndexes', 'manageDives', 'manageWebRules', 'trash'
 ];
 
 // Each column spans one track for its heading, one for its first setting, and one per switch below it.

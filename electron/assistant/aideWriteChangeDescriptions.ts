@@ -5,6 +5,7 @@ import type {
 import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
 
 import type { AideWriteRequest } from './aideToolSession.js';
+import { describeAideWebChange } from './aideWebRuleChanges.js';
 
 const SNIPPET_LENGTH = 120;
 const TARGET_KEYS = ['id', 'folder_id', 'source_id'] as const;
@@ -17,7 +18,8 @@ export async function describeAideWriteRequests(requests: AideWriteRequest[]): P
   try {
     return await runWithDatabaseConnectionOwner(() => {
       const select = openDatabaseConnection().sqlite.prepare('SELECT kind, title FROM nodes WHERE id = ?');
-      return requests.map((request) => describe(request, (id) => select.get(id) as MaterialSummary | undefined));
+      return requests.flatMap((request) => describeAideWebChange(request)
+        ?? [describe(request, (id) => select.get(id) as MaterialSummary | undefined)]);
     });
   } catch {
     return requests.map((request) => describe(request, () => undefined));

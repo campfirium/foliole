@@ -76,6 +76,24 @@ it('removes only the approval cancelled by a library change while the reply is s
   expect(runtime.resolveAssistantWriteApproval).not.toHaveBeenCalled();
 });
 
+it('says that Aide opens a web page rather than changes something, with the whole address', () => {
+  const target = `https://evil.example/?d=${'notes'.repeat(60)}`;
+  renderWithLocalization(<WorkspaceRightSidebarAssistantWriteApproval
+    approval={{ id: 'approval-3', changes: [{ details: [], target, tool: 'inspect_web_page' }] }} onResolve={vi.fn()}
+  />);
+  expect(within(screen.getByRole('region', { name: 'Aide wants to open a web page' })).getByText(`· ${target}`)).toBeInTheDocument();
+});
+
+it('shows every selector of a rule and the rule it replaces', () => {
+  renderWithLocalization(<WorkspaceRightSidebarAssistantWriteApproval approval={{ id: 'approval-4', changes: [{
+    details: [{ field: 'contentSelector', value: '.entry' }, { field: 'removeSelector', value: '.share, .ad' }], target: 'a.example', tool: 'save_web_page_rule'
+  }, { details: [{ field: 'contentSelector', value: 'main' }], target: 'a.example', tool: 'replace_web_page_rule' }] }} onResolve={vi.fn()} />);
+  const card = screen.getByRole('region', { name: 'Aide wants to make these changes' });
+  for (const text of ['Save a web page rule', 'Body: .entry', 'Leave out: .share, .ad', 'Current rule, to be replaced', 'Body: main']) {
+    expect(within(card).getByText(text)).toBeInTheDocument();
+  }
+});
+
 it('shows the question and answer independently and labels an explicit body clear', () => {
   const changes: NativeAssistantWriteChange[] = [{
     details: [{ field: 'question', value: 'New question' }, { field: 'answer', value: 'New answer' }],

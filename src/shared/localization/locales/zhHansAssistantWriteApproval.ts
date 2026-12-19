@@ -1,5 +1,6 @@
 export const ZH_HANS_ASSISTANT_WRITE_APPROVAL_TRANSLATIONS = {
   'desktop.rightPanel.assistant.writeApproval.title': 'Aide 想做以下修改',
+  'desktop.rightPanel.assistant.writeApproval.openPageTitle': 'Aide 想打开网页',
   'desktop.rightPanel.assistant.writeApproval.allow': '允许',
   'desktop.rightPanel.assistant.writeApproval.decline': '拒绝',
   'desktop.rightPanel.assistant.writeApproval.field.title': '新标题',
@@ -10,6 +11,11 @@ export const ZH_HANS_ASSISTANT_WRITE_APPROVAL_TRANSLATIONS = {
   'desktop.rightPanel.assistant.writeApproval.field.answer': '答案',
   'desktop.rightPanel.assistant.writeApproval.field.description': '何时使用',
   'desktop.rightPanel.assistant.writeApproval.field.previous': '现有版本',
+  'desktop.rightPanel.assistant.writeApproval.field.contentSelector': '正文',
+  'desktop.rightPanel.assistant.writeApproval.field.titleSelector': '标题',
+  'desktop.rightPanel.assistant.writeApproval.field.removeSelector': '去掉',
+  'desktop.rightPanel.assistant.writeApproval.field.linksSelector': '文章链接',
+  'desktop.rightPanel.assistant.writeApproval.field.subscription': '订阅',
   'desktop.rightPanel.assistant.writeApproval.clear': '清空',
   'desktop.rightPanel.assistant.writeApproval.root': '资料库根目录',
   'desktop.rightPanel.assistant.writeApproval.tool.default': '修改',
@@ -34,5 +40,11 @@ export const ZH_HANS_ASSISTANT_WRITE_APPROVAL_TRANSLATIONS = {
   'desktop.rightPanel.assistant.writeApproval.tool.create_dive': '新建专题',
   'desktop.rightPanel.assistant.writeApproval.tool.rename_dive': '重命名专题',
   'desktop.rightPanel.assistant.writeApproval.tool.add_dive_sources': '加入专题',
-  'desktop.rightPanel.assistant.writeApproval.tool.remove_dive_sources': '移出专题'
+  'desktop.rightPanel.assistant.writeApproval.tool.remove_dive_sources': '移出专题',
+  'desktop.rightPanel.assistant.writeApproval.tool.inspect_web_page': '打开网页',
+  'desktop.rightPanel.assistant.writeApproval.tool.save_web_page_rule': '保存网页抓取规则',
+  'desktop.rightPanel.assistant.writeApproval.tool.replace_web_page_rule': '现有规则（将被替换）',
+  'desktop.rightPanel.assistant.writeApproval.tool.delete_web_page_rule': '删除网页抓取规则',
+  'desktop.rightPanel.assistant.writeApproval.tool.follow_web_page_posts': '按规则订阅网页文章，还没有订阅时会新建',
+  'desktop.rightPanel.assistant.writeApproval.tool.refetch_feed_post': '重新抓取订阅文章'
 } as const;

@@ -1,5 +1,6 @@
 export const EN_ASSISTANT_WRITE_APPROVAL_TRANSLATIONS = {
   'desktop.rightPanel.assistant.writeApproval.title': 'Aide wants to make these changes',
+  'desktop.rightPanel.assistant.writeApproval.openPageTitle': 'Aide wants to open a web page',
   'desktop.rightPanel.assistant.writeApproval.allow': 'Allow',
   'desktop.rightPanel.assistant.writeApproval.decline': 'Decline',
   'desktop.rightPanel.assistant.writeApproval.field.title': 'New title',
@@ -10,6 +11,11 @@ export const EN_ASSISTANT_WRITE_APPROVAL_TRANSLATIONS = {
   'desktop.rightPanel.assistant.writeApproval.field.answer': 'Answer',
   'desktop.rightPanel.assistant.writeApproval.field.description': 'When to use',
   'desktop.rightPanel.assistant.writeApproval.field.previous': 'Current version',
+  'desktop.rightPanel.assistant.writeApproval.field.contentSelector': 'Body',
+  'desktop.rightPanel.assistant.writeApproval.field.titleSelector': 'Title',
+  'desktop.rightPanel.assistant.writeApproval.field.removeSelector': 'Leave out',
+  'desktop.rightPanel.assistant.writeApproval.field.linksSelector': 'Posts',
+  'desktop.rightPanel.assistant.writeApproval.field.subscription': 'Subscription',
   'desktop.rightPanel.assistant.writeApproval.clear': 'Clear',
   'desktop.rightPanel.assistant.writeApproval.root': 'Library root',
   'desktop.rightPanel.assistant.writeApproval.tool.default': 'Change',
@@ -34,5 +40,11 @@ export const EN_ASSISTANT_WRITE_APPROVAL_TRANSLATIONS = {
   'desktop.rightPanel.assistant.writeApproval.tool.create_dive': 'Create a Dive',
   'desktop.rightPanel.assistant.writeApproval.tool.rename_dive': 'Rename Dive',
   'desktop.rightPanel.assistant.writeApproval.tool.add_dive_sources': 'Add to Dive',
-  'desktop.rightPanel.assistant.writeApproval.tool.remove_dive_sources': 'Remove from Dive'
+  'desktop.rightPanel.assistant.writeApproval.tool.remove_dive_sources': 'Remove from Dive',
+  'desktop.rightPanel.assistant.writeApproval.tool.inspect_web_page': 'Open a web page',
+  'desktop.rightPanel.assistant.writeApproval.tool.save_web_page_rule': 'Save a web page rule',
+  'desktop.rightPanel.assistant.writeApproval.tool.replace_web_page_rule': 'Current rule, to be replaced',
+  'desktop.rightPanel.assistant.writeApproval.tool.delete_web_page_rule': 'Delete a web page rule',
+  'desktop.rightPanel.assistant.writeApproval.tool.follow_web_page_posts': "Follow a web page's posts, subscribing if needed",
+  'desktop.rightPanel.assistant.writeApproval.tool.refetch_feed_post': 'Fetch a Feed post again'
 } as const;

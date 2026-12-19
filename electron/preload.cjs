@@ -58,6 +58,11 @@ const guidedSampleLocaleOverride = guidedSampleLocale === 'en-US' || guidedSampl
   : null;
 const systemLanguage = process.env.FOLIOLE_SYSTEM_LANGUAGE?.trim() || null;
 
+const APPROVAL_DETAIL_FIELDS = new Set([
+  'answer', 'content', 'description', 'materials', 'parent', 'previous', 'question', 'title',
+  'contentSelector', 'linksSelector', 'removeSelector', 'subscription', 'titleSelector'
+]);
+
 // Only the fields the confirmation card shows cross into the page.
 function normalizeAssistantWriteApproval(approval) {
   if (typeof approval?.id !== 'string' || !approval.id || !Array.isArray(approval.changes)) return undefined;
@@ -65,7 +70,7 @@ function normalizeAssistantWriteApproval(approval) {
   for (const change of approval.changes) {
     if (typeof change?.tool !== 'string') return undefined;
     const details = Array.isArray(change.details) ? change.details
-      .filter((detail) => ['answer', 'content', 'description', 'materials', 'parent', 'previous', 'question', 'title'].includes(detail?.field) && typeof detail.value === 'string')
+      .filter((detail) => APPROVAL_DETAIL_FIELDS.has(detail?.field) && typeof detail.value === 'string')
       .map((detail) => ({ field: detail.field, value: detail.value })) : [];
     changes.push({ details, ...(typeof change.target === 'string' ? { target: change.target } : {}), tool: change.tool });
   }

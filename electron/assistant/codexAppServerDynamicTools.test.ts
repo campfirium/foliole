@@ -51,7 +51,7 @@ it('keeps one dynamic tool for every capability Aide offers', () => {
 
   expect(namespace?.tools).toHaveLength(Object.keys(AIDE_TOOL_REGISTRY).length);
   expect(new Set(namespace?.tools.map((tool) => AIDE_TOOL_REGISTRY[tool.name]?.capability)))
-    .toEqual(new Set(AGENT_CONTROL_CAPABILITIES.filter((capability) => !capability.startsWith('webCapture.'))));
+    .toEqual(new Set(AGENT_CONTROL_CAPABILITIES));
 });
 
 it('describes conditional question-answer Item creation without enabling automatic saves', () => {

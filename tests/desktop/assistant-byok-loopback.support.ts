@@ -15,6 +15,7 @@ import { prepareMacosHiddenElectronRuntime } from '../../scripts/desktop/macos-h
 
 import { OUTLINE_PROMPT, outlineTurnChunks } from './assistant-byok-loopback-process.support';
 import { addLibrarySkill, SAVE_SKILL_PROMPT, SKILL_PROMPT, saveSkillTurnChunks, skillTurnChunks } from './assistant-byok-loopback-skill.support';
+import { WEB_RULE_PROMPT, webRuleTurnChunks } from './assistant-byok-loopback-web-rule.support';
 
 export type LoopbackRequest = {
   authorization: string;
@@ -158,6 +159,10 @@ function respondToTurn(response: import('node:http').ServerResponse, body: Loopb
   }
   if (prompt.includes(OUTLINE_PROMPT)) {
     sendSse(response, outlineTurnChunks(Boolean(hasToolResults)));
+    return;
+  }
+  if (prompt.includes(WEB_RULE_PROMPT)) {
+    sendSse(response, webRuleTurnChunks(body.messages?.filter((message) => message.role === 'tool').length ?? 0));
     return;
   }
   if (prompt.includes(SKILL_PROMPT)) {

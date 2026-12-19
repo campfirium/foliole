@@ -36,13 +36,15 @@ const ACTIONS = [
   { capabilities: ['virtualFolders.create', 'virtualFolders.update'], description: 'create or rename Virtual indexes and Dives' },
   { capabilities: ['virtualFolders.addItems', 'virtualFolders.removeItems', 'virtualFolders.reorder'], description: 'change what Virtual indexes and Dives list' },
   { capabilities: ['virtualFolders.deleteSoft', 'virtualFolders.restore'], description: 'move Virtual indexes to Trash or restore them' },
+  { capabilities: ['webCapture.inspect', 'webCapture.saveRule'], description: 'check how a web page is imported or followed, and manage the rules that correct it' },
 ];
 
 const WRITE_CAPABILITIES = [
   'materials.create', 'materials.createTextExcerpt', 'materials.update', 'materials.move', 'materials.reorder',
   'materials.deleteSoft', 'materials.restore', 'virtualFolders.create', 'virtualFolders.update',
   'virtualFolders.addItems', 'virtualFolders.removeItems', 'virtualFolders.reorder',
-  'virtualFolders.deleteSoft', 'virtualFolders.restore'
+  'virtualFolders.deleteSoft', 'virtualFolders.restore',
+  'webCapture.saveRule', 'webCapture.deleteRule', 'webCapture.refetchPost'
 ];
 
 function formatActiveContextGuidance(context: NativeAssistantWorkspaceContext, capabilities: Set<string>) {

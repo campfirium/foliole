@@ -19,7 +19,8 @@ export const AIDE_WRITE_TOOL_KEYS = [
   'moveAndOrder',
   'trash',
   'manageIndexes',
-  'manageDives'
+  'manageDives',
+  'manageWebRules'
 ] as const;
 
 export type AideWriteToolKey = typeof AIDE_WRITE_TOOL_KEYS[number];
@@ -33,6 +34,10 @@ export const AIDE_WRITE_TOOL_NAMES: Record<AideWriteToolKey, readonly string[]> 
   manageIndexes: [
     'create_virtual_folder', 'add_virtual_folder_items', 'remove_virtual_folder_items',
     'reorder_virtual_folder_items', 'update_virtual_folder', 'delete_virtual_folder', 'restore_virtual_folder'
+  ],
+  // Looking at a web page serves the rules, so this switch takes it away as well.
+  manageWebRules: [
+    'inspect_web_page', 'list_web_page_rules', 'save_web_page_rule', 'delete_web_page_rule', 'refetch_feed_post'
   ],
   moveAndOrder: ['move_material', 'reorder_materials'],
   trash: ['delete_material', 'restore_material']

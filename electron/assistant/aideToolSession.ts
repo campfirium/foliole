@@ -22,6 +22,8 @@ export interface AideToolSession {
   awaitingApproval: boolean;
   /** Present only when "ask before changing" is on. */
   confirmWrites?: AideWriteApprover;
+  /** Asks before a web page is opened at an address Aide may have made up; not tied to the write setting. */
+  confirmOpenPage: AideWriteApprover;
   disabledTools: ReadonlySet<string>;
   /** The AI permission settings in force, shown to the model so it can say what it may read or change. */
   permissions?: AideToolPermissionSettings;
@@ -29,6 +31,8 @@ export interface AideToolSession {
   /** Present when the reply knows its current materials; without it reads are not limited by place. */
   readScope?: AideReadScope;
   readUsed: number;
+  /** The question now before the person, so that calls made together ask one after another. */
+  question?: Promise<unknown>;
   /** Present when the reply offers Foliole Aide skills. */
   skills?: AideSkillCatalog;
   /** Moves a skill folder to the Trash; absent where the platform cannot. */
@@ -37,6 +41,8 @@ export interface AideToolSession {
   skillsUsed?: string[];
   /** Connection generation that owns this reply's writes. */
   writeLibraryGeneration?: string;
+  /** Web pages this reply may open without asking: the ones it was given, and the links on pages it opened. */
+  webAddresses: Set<string>;
 }
 
 export function createAideToolSession(
@@ -48,6 +54,7 @@ export function createAideToolSession(
     awaitingApproval: false,
     // With nobody to ask, an "ask first" reply cannot make changes at all.
     ...(settings.askBeforeWrite ? { confirmWrites: approver ?? (async () => false) } : {}),
+    confirmOpenPage: approver ?? (async () => false),
     disabledTools: new Set(listAideDisabledToolNames(settings)),
     permissions: settings,
     readBudget: settings.readBudget,
@@ -56,7 +63,8 @@ export function createAideToolSession(
       manage: { dives: settings.write.manageDives, indexes: settings.write.manageIndexes, trash: settings.write.trash },
       scopes: settings.read
     } } : {}),
-    readUsed: 0
+    readUsed: 0,
+    webAddresses: new Set()
   };
 }
 
@@ -65,15 +73,25 @@ export async function confirmAideWrites(
   requests: AideWriteRequest[],
   signal?: AbortSignal
 ) {
-  if (!session?.confirmWrites || !requests.length) return true;
-  session.awaitingApproval = true;
-  try {
-    return await session.confirmWrites(requests, signal);
-  } catch {
-    return false;
-  } finally {
-    session.awaitingApproval = false;
-  }
+  const confirm = session?.confirmWrites;
+  if (!confirm || !requests.length) return true;
+  return askAidePerson(session, () => confirm(requests, signal));
+}
+
+/** Puts one question to the person once any earlier one is answered; a question that fails counts as declined. */
+export function askAidePerson(session: AideToolSession, ask: () => Promise<boolean>): Promise<boolean> {
+  const answer = (session.question ?? Promise.resolve()).then(async () => {
+    session.awaitingApproval = true;
+    try {
+      return await ask();
+    } catch {
+      return false;
+    } finally {
+      session.awaitingApproval = false;
+    }
+  });
+  session.question = answer;
+  return answer;
 }
 
 export function isAideToolOffered(session: AideToolSession | undefined, toolName: string) {

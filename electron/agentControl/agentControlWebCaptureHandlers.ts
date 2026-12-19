@@ -8,6 +8,7 @@ import {
 } from '../database/webPageRuleSettings.js';
 import type { FeedPostReference } from '../feed/feedRefetch.js';
 import { loadFeedFetchSettings, refetchFeedPostNow } from '../feed/feedRuntime.js';
+import { readPublicPageUrl } from '../import/publicPageUrl.js';
 import { inspectWebLink, type WebLinkInspectRequest } from '../import/webLinkInspect.js';
 
 import {
@@ -106,15 +107,6 @@ export function handleWebCaptureRulesDelete(
 
 function isPosition(value: unknown): value is number | undefined {
   return value === undefined || (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0);
-}
-
-function readPublicPageUrl(value: unknown) {
-  try {
-    const url = new URL(String(value));
-    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url : null;
-  } catch {
-    return null;
-  }
 }
 
 /** What to look at: the article with the saved rules or a rule to try, or one part of the page's HTML. */

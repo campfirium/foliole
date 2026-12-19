@@ -144,7 +144,7 @@ async function sendMessage(args: Record<string, unknown>, sender?: WebContents) 
     continuation, openingLocation, forward: sender ? createAssistantTurnEventSender(sender, clientTurnId) : undefined
   });
   const toolSession = await createTurnToolSession({
-    clientTurnId, provider, sender, library, skills, linkedMaterialIds: readAideCurrentMaterialIds(workspaceContext)
+    clientTurnId, message, provider, sender, library, skills, linkedMaterialIds: readAideCurrentMaterialIds(workspaceContext)
   });
   const sent = await sendAssistantTurn({
     agentControl,

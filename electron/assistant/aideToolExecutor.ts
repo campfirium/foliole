@@ -21,6 +21,7 @@ import {
   isAideToolOffered,
   type AideToolSession
 } from './aideToolSession.js';
+import { findAideWebRuleProblem, mayOpenAideWebPage, rememberAidePageLinks } from './aideWebAccess.js';
 
 export interface AideToolCallResult {
   contentItems: Array<{ text: string; type: 'inputText' }>;
@@ -74,9 +75,12 @@ export async function executeAideTool(
   }
   const body = validateAideToolArguments(request.tool, request.arguments);
   if (!body) return invalidArguments(request);
+  const ruleProblem = findAideWebRuleProblem(request.tool, body);
+  if (ruleProblem) return failure(ruleProblem);
   const readScope = definition.mutates ? undefined : options.session?.readScope;
   if (readScope && await checkAideReadTarget(readScope, request.tool, body)) return outsideReadScope();
   if (definition.mutates) return executeWrite(request.tool, definition, body, descriptor, options);
+  if (!await mayOpenAideWebPage(options.session, request.tool, body, { shown: false, signal: options.signal })) return pageDeclined();
   const scopedSearch = request.tool === 'search_materials' ? readScope : undefined;
   const raw = scopedSearch
     ? await executeScopedSearch(scopedSearch, body, options)
@@ -84,7 +88,9 @@ export async function executeAideTool(
   if (!raw.success) return raw;
   const outcome = readScope && !scopedSearch ? await filterReadResult(readScope, request.tool, raw) : raw;
   const charge = chargeAideReadResult(options.session, outcome.contentItems[0]?.text ?? '');
-  return charge.ok ? outcome : readLimitReached(charge.remaining);
+  if (!charge.ok) return readLimitReached(charge.remaining);
+  rememberAidePageLinks(options.session, request.tool, outcome.contentItems[0]?.text ?? 'null');
+  return outcome;
 }
 
 async function executeSkill(args: unknown, session: AideToolSession | undefined) {
@@ -135,6 +141,10 @@ async function executeWrite(
   if (!matchesAgentControlLibraryGeneration(generation)) return failure('library_changed');
   const approved = options.writeApproval
     ?? await confirmAideWrites(options.session, [{ arguments: body, tool }], options.signal);
+  if (approved) {
+    const shown = Boolean(options.session?.confirmWrites);
+    if (!await mayOpenAideWebPage(options.session, tool, body, { shown, signal: options.signal })) return pageDeclined();
+  }
   if (!matchesAgentControlLibraryGeneration(generation)) return failure('library_changed');
   if (!approved) return writeDeclined();
   if (!definition.local) return executeRemote(definition, body, descriptor, options, generation);
@@ -228,6 +238,13 @@ function writeDeclined() {
   return result({
     error: 'write_declined',
     message: 'The person did not allow this change, so nothing was changed. Do not retry it unless they ask.'
+  }, false);
+}
+
+function pageDeclined() {
+  return result({
+    error: 'page_declined',
+    message: 'The person did not allow opening this address, so it was not opened. Do not retry it or put its contents into another address.'
   }, false);
 }
 

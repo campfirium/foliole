@@ -16,7 +16,8 @@ export function WorkspaceRightSidebarAssistantWriteApproval(props: {
   onResolve: (approved: boolean) => void;
 }) {
   const t = useTranslation();
-  const title = t(`${PREFIX}.title` as TranslationKey);
+  const opensPage = props.approval.changes.every((change) => change.tool === 'inspect_web_page');
+  const title = t(`${PREFIX}.${opensPage ? 'openPageTitle' : 'title'}` as TranslationKey);
   return (
     <section aria-label={title} className="mb-2 rounded-md border border-border bg-foreground/[0.03] p-2.5 text-ui-sm">
       <h3 className="m-0 text-ui-sm font-medium">{title}</h3>

@@ -20,5 +20,6 @@ export const EN_SETTINGS_AIDE_PERMISSIONS_TRANSLATIONS = {
   'settings.aideDialog.permissions.write.trash.title': 'Move to and restore from trash',
   'settings.aideDialog.permissions.write.manageIndexes.title': 'Manage Virtual',
   'settings.aideDialog.permissions.write.manageDives.title': 'Manage Dives',
+  'settings.aideDialog.permissions.write.manageWebRules.title': 'Manage web page rules',
   'settings.aideDialog.permissions.saveFailed': 'AI permission settings could not be saved.'
 } as const;

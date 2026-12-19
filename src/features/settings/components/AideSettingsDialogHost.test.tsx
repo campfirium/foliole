@@ -154,7 +154,7 @@ it('saves individual AI permission changes without offering a bulk reset', async
   const write = within(dialog).getByRole('region', { name: 'Edit permissions' });
   expect(within(write).getAllByRole('switch').map((node) => node.getAttribute('aria-label'))).toEqual([
     'Confirm before making changes', 'Create folders, topics, and Items', 'Create excerpts', 'Edit content',
-    'Move & reorder', 'Manage Virtual', 'Manage Dives', 'Move to and restore from trash'
+    'Move & reorder', 'Manage Virtual', 'Manage Dives', 'Manage web page rules', 'Move to and restore from trash'
   ]);
 
   const confirmBeforeChanges = within(write).getByRole('switch', { name: 'Confirm before making changes' });

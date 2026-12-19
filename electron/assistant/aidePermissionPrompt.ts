@@ -24,6 +24,7 @@ const CHANGES: Record<AideWriteToolKey, string> = {
   editContent: 'edit content',
   manageDives: 'manage Dives',
   manageIndexes: 'manage Virtual indexes',
+  manageWebRules: 'manage web page rules (which also lets you open web pages to check how they are read)',
   moveAndOrder: 'move and reorder',
   trash: 'move to and restore from Trash'
 };

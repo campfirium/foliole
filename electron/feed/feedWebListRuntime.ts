@@ -3,7 +3,7 @@ import { isWebListSelector, webListRuleOf } from '../../lib/core/feed/webListRul
 import { notifyRuntimeStateChanged } from '../ipc/runtimeStateChangedEvents.js';
 
 import { createFeedFetcherDeps, openFeedDatabase, rescheduleFeedFetching, runFeedFetchExclusive } from './feedRuntime.js';
-import { inspectWebList, saveWebListRule } from './feedWebListRule.js';
+import { inspectWebList, saveWebListRule, subscriptionsToPages } from './feedWebListRule.js';
 
 export function inspectWebListNow(url: string, links: string | null) {
   return inspectWebList(createFeedFetcherDeps(), url, links);
@@ -17,6 +17,11 @@ export async function saveWebListRuleNow(input: Parameters<typeof saveWebListRul
     notifyRuntimeStateChanged('feed');
   }
   return outcome;
+}
+
+/** The subscriptions a list rule for this page would change, as far as its address tells before opening it. */
+export function listSubscriptionsToPage(url: string) {
+  return subscriptionsToPages(openFeedDatabase(), [url]).subscriptions;
 }
 
 /** Subscriptions whose posts a CSS selector picks, with that selector. */

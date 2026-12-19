@@ -60,6 +60,16 @@ it('forwards write approval requests with only the fields the card shows', () =>
   expect(JSON.stringify(handler.mock.calls[0]?.[0])).not.toContain('dropped');
 });
 
+it('keeps every selector of a web page rule on the confirmation card', () => {
+  const { emit, handler } = subscribeTurnEvents();
+  const details = ['contentSelector', 'titleSelector', 'removeSelector', 'linksSelector', 'subscription'].map((field) => ({ field, value: field }));
+  emit({
+    approval: { changes: [{ details, target: 'blog.example', tool: 'save_web_page_rule' }], id: 'approval-3' },
+    clientTurnId: 'turn-1', kind: 'approval_requested', provider: 'codex-app-server'
+  });
+  expect(handler.mock.calls[0]?.[0].approval.changes[0].details).toEqual(details);
+});
+
 it('keeps the current version and the when-to-use line of a skill on the confirmation card', () => {
   const { emit, handler } = subscribeTurnEvents();
   emit({

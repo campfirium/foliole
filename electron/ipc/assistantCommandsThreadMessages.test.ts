@@ -195,7 +195,7 @@ it('continues a version-one tool thread with the current tools and saved history
   expect(result).toMatchObject({
     message: { threadId: 'thread-new' },
     threadIndex: {
-      agentToolVersion: 4,
+      agentToolVersion: 5,
       continuedFromThreadId: 'thread-old',
       providerThreadId: 'thread-new'
     }

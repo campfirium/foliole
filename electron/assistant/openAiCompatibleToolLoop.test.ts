@@ -6,6 +6,7 @@ const executeTool = vi.hoisted(() => vi.fn());
 
 vi.mock('./aideToolExecutor.js', () => ({ executeAideTool: executeTool }));
 
+import { askAidePerson, createAideToolSession, type AideToolSession } from './aideToolSession.js';
 import { runOpenAiCompatibleToolLoop } from './openAiCompatibleToolLoop.js';
 
 beforeEach(() => {
@@ -52,6 +53,21 @@ it('keeps what a tool round says apart from the reply of the final round', async
     expect.objectContaining({ name: 'read_material', role: 'tool', tool_call_id: 'read-1' }),
     expect.objectContaining({ name: 'update_material', role: 'tool', tool_call_id: 'write-1' })
   ]));
+});
+
+it('keeps waiting while the person has not answered a question a tool asks', async () => {
+  vi.useFakeTimers();
+  const toolSession = createAideToolSession();
+  executeTool.mockImplementation(() => askAidePerson(toolSession, () => new Promise((resolve) => { setTimeout(() => resolve(true), 600_000); }))
+    .then(() => ({ contentItems: [{ text: '{}', type: 'inputText' }], success: true })));
+  const fetchMock = queuedFetch([
+    sse([toolDelta([toolCall(0, 'open-1', 'inspect_web_page', '{"url":"https://a.example"}')])]),
+    sse([{ choices: [{ delta: { content: 'Done' }, finish_reason: 'stop' }] }])
+  ]);
+  vi.stubGlobal('fetch', fetchMock);
+  const reply = run(fetchMock, undefined, undefined, toolSession);
+  await vi.advanceTimersByTimeAsync(600_000);
+  await expect(reply).resolves.toMatchObject({ text: 'Done' });
 });
 
 it('rejects a repeated accepted tool-call id without executing it twice', async () => {
@@ -167,14 +183,16 @@ it('answers with the last narration when the final round says nothing, and fails
 function run(
   fetchMock: ReturnType<typeof vi.fn<typeof fetch>>,
   onReply: (reply: unknown) => void = () => undefined,
-  controller = new AbortController()
+  controller = new AbortController(),
+  toolSession?: AideToolSession
 ) {
   void fetchMock;
   return runOpenAiCompatibleToolLoop({
     allowedCapabilities: ['materials.read', 'materials.update'],
     apiKey: 'secret', controller, endpoint: 'https://models.example/chat',
     messages: [{ content: 'Prompt', role: 'user' }], model: 'model-a', onReply,
-    tools: [{ function: { name: 'read_material' }, type: 'function' }]
+    tools: [{ function: { name: 'read_material' }, type: 'function' }],
+    ...(toolSession ? { toolSession } : {})
   });
 }
 
@@ -223,7 +241,7 @@ it('asks once for all changes in a round, passes the answer to each change and w
   vi.stubGlobal('fetch', fetchMock);
   let allow: (approved: boolean) => void = () => undefined;
   const confirmWrites = vi.fn<(requests: unknown[]) => Promise<boolean>>(() => new Promise((resolve) => { allow = resolve; }));
-  const toolSession = { awaitingApproval: false, confirmWrites, disabledTools: new Set<string>(), readBudget: 20_000, readUsed: 0 };
+  const toolSession = { ...createAideToolSession(), confirmWrites };
   const result = runOpenAiCompatibleToolLoop({
     allowedCapabilities: ['materials.read', 'materials.update'],
     apiKey: 'secret', controller: new AbortController(), endpoint: 'https://models.example/chat',
