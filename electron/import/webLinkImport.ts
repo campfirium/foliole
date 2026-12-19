@@ -135,10 +135,17 @@ export async function runWebLinkImport(url: string, args: NativeTextImportArgs |
   if (existing) return { kind: 'imported', result: existingTopicResult(url, existing) };
   const fetch = deps.fetch ?? globalThis.fetch;
   const resolveRule = async (finalUrl: string) => matchWebPageRule(await (deps.listRules ?? readSavedWebPageRules)(), finalUrl);
+  // A page whose text cannot be decoded or parsed has no article, so its link is kept.
+  const extract = async (input: WebPageExtractInput): Promise<WebPageArticleResult> => {
+    try {
+      return await (deps.extract ?? extractWebPageOffMainThread)(input);
+    } catch (error) {
+      console.warn('[web-link-import] page could not be read', error);
+      return { kind: 'no-article' };
+    }
+  };
   const source = await readWebLinkArticle(url, (pageUrl, paperOnly) =>
-    readWebPageArticle({
-      extract: deps.extract ?? extractWebPageOffMainThread, fetchPage: (address) => fetchWebPage(fetch, address), resolveRule
-    }, pageUrl, paperOnly));
+    readWebPageArticle({ extract, fetchPage: (address) => fetchWebPage(fetch, address), resolveRule }, pageUrl, paperOnly));
   if (source.kind === 'paper-pdf') return importArxivPdf(source.paper, url, args, fetch);
   if (source.kind === 'failed') return source.outcome;
   const article = source.article;

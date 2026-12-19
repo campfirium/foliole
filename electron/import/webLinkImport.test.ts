@@ -256,3 +256,27 @@ it('reads a web page of up to 20 MB for its article, and keeps only the link pas
     .resolves.toEqual({ fallback: { reason: 'no_article' }, kind: 'fallback' });
   expect(extract).toHaveBeenCalledTimes(1);
 });
+
+/** One byte per character, as a server without an encoding would send it. */
+const rawPage = (inside: number[]) => new Uint8Array(Buffer.concat([
+  Buffer.from(`<html><head><title>Loops</title></head><body><article><h1>Loops</h1><p>${PARAGRAPH.repeat(10)}`, 'latin1'),
+  Buffer.from(inside), Buffer.from('</p></article></body></html>', 'latin1')
+]));
+
+const rawResponse = (inside: number[]) => vi.fn(async () =>
+  new Response(rawPage(inside), { headers: { 'content-type': 'text/html' } }));
+
+it('imports an old Western page that declares no encoding', async () => {
+  const outcome = await runWebLinkImport('https://old.example/loops.html', undefined,
+    { fetch: rawResponse([0x63, 0x61, 0x66, 0xe9, 0xa0]), localizeImages });
+
+  expect(outcome.kind).toBe('imported');
+  expect((runPreparedImport.mock.calls[0]![0] as { content: string }).content).toContain('caf\u00e9');
+});
+
+it('answers with a fallback, so the link is kept, when the text cannot be read', async () => {
+  await expect(runWebLinkImport('https://old.example/unknown.html', undefined,
+    { fetch: rawResponse([0x81, 0x40, 0x81, 0x40]), localizeImages }))
+    .resolves.toEqual({ fallback: { reason: 'no_article' }, kind: 'fallback' });
+  expect(runPreparedImport).not.toHaveBeenCalled();
+});

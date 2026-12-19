@@ -108,8 +108,15 @@ async function readArticle(read: NonNullable<CompanionWebLinkDeps['readPage']>, 
     return { kind: response.status === 404 ? 'missing' : 'failed', outcome: { kind: 'fallback', reason } };
   }
   if (!isHtmlContentType(response.contentType)) return { kind: 'failed', outcome: { kind: 'fallback', reason: 'not_web_page' } };
-  const document = parsePage(response.bytes, response.contentType, response.finalUrl);
-  const article = extractWebPageArticle(document, response.finalUrl, { paperOnly });
+  let article: ReturnType<typeof extractWebPageArticle>;
+  try {
+    const document = parsePage(response.bytes, response.contentType, response.finalUrl);
+    article = extractWebPageArticle(document, response.finalUrl, { paperOnly });
+  } catch (error) {
+    // A page whose text cannot be decoded or parsed has no article, so its link is kept.
+    console.warn('[web-link-import] page could not be read', error);
+    article = { kind: 'no-article' };
+  }
   if (article.kind === 'blocked') return { kind: 'failed', outcome: { kind: 'fallback', reason: 'blocked' } };
   if (article.kind === 'no-article') return { kind: 'missing', outcome: { kind: 'fallback', reason: 'no_article' } };
   return { kind: 'article', article: { ...article, finalUrl: response.finalUrl } };

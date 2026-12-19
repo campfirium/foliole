@@ -193,3 +193,14 @@ it('never asks the host for more than one bridge-sized piece of a large download
   expect(whole).toEqual(body);
   expect(Math.max(...readRange.mock.calls.map(([args]) => args.length))).toBe(4 * 1024 * 1024);
 });
+
+it('keeps the link as a note when the page text cannot be read', async () => {
+  const bytes = [...'<html><body><p>Short</p><p>', 0x81, 0x40, 0x81, 0x40].map((part) =>
+    typeof part === 'string' ? part.charCodeAt(0) : part);
+  const readPage = async (): Promise<RemoteWebPageResponse> =>
+    ({ status: 200, contentType: 'text/html', bytesBase64: btoa(String.fromCharCode(...bytes)) });
+
+  await expect(importCompanionWebLink('https://old.example/unknown.html', undefined, deps(readPage)))
+    .resolves.toEqual({ kind: 'fallback', reason: 'no_article' });
+  expect(persist).not.toHaveBeenCalled();
+});

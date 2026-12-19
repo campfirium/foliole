@@ -5,6 +5,7 @@ import { countFeedWords, feedHtmlToPlainText, sanitizeFeedHtml } from '../feed/s
 
 import type { WebPageRule } from './webPageRule.js';
 import { readWebPageRuleContent } from './webPageRuleArticle.js';
+import { readUndeclaredWesternPage } from './westernPageText.js';
 
 /** Fewer words than this is navigation or a caption, not an article. */
 export const WEB_ARTICLE_MIN_WORDS = 20;
@@ -49,11 +50,21 @@ function charsetFromMeta(bytes: Uint8Array) {
   return match?.[1] ?? null;
 }
 
-/** HTTP charset first, then the page's own `<meta charset>`, then detection. */
-export function decodeWebPageBytes(bytes: Uint8Array, contentType: string | null) {
+function decodeDeclaredOrDetected(bytes: Uint8Array, contentType: string | null) {
   if (/charset\s*=/i.test(contentType ?? '')) return decodeFeedBytes(bytes, contentType);
   const meta = charsetFromMeta(bytes);
   return decodeFeedBytes(bytes, meta ? `text/html; charset=${meta}` : contentType);
+}
+
+/** HTTP charset first, then the page's own `<meta charset>`, then detection, then a careful Western reading. */
+export function decodeWebPageBytes(bytes: Uint8Array, contentType: string | null) {
+  try {
+    return decodeDeclaredOrDetected(bytes, contentType);
+  } catch (error) {
+    const western = readUndeclaredWesternPage(bytes);
+    if (western === null) throw error;
+    return western;
+  }
 }
 
 const IMAGE_OBJECT_DATA = /\.(?:svg|png|jpe?g|gif|webp)(?:[?#].*)?$/i;
