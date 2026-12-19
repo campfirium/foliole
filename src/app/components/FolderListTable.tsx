@@ -1,7 +1,14 @@
-import type { CSSProperties, MouseEvent as ReactMouseEvent, ReactNode, RefObject } from 'react';
+import { useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react';
 
-import type { FolderListField, FolderListViewLook } from '../../../lib/platform/folderListViewLook';
-import type { FolderListTextField } from '../../features/nodes/model/folderListFields';
+import {
+  shownFolderListFieldParts,
+  type FolderListDensity,
+  type FolderListField,
+  type FolderListFieldMaxLines,
+  type FolderListFieldPart,
+  type FolderListViewLook
+} from '../../../lib/platform/folderListViewLook';
+import type { FolderListFieldValue, FolderListTextField } from '../../features/nodes/model/folderListFields';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { VirtualListSurface } from '../../shared/ui';
@@ -13,11 +20,22 @@ import { FolderListPickBox } from './FolderListPickBox';
 import { useFolderListPosition } from './FolderListPosition';
 import { isNumberColumn, resolveFolderListColumns, resolveFolderListTableGrid } from './folderListTableColumns';
 
-const ROW_HEIGHT_PX = 44;
-const IMAGE_ROW_HEIGHT_PX = 52;
+const DENSITY_ROW_HEIGHT_PX: Record<FolderListDensity, number> = { compact: 36, normal: 42, relaxed: 48 };
+const DENSITY_ROW_PADDING: Record<FolderListDensity, string> = { compact: 'py-1', normal: 'py-1.5', relaxed: 'py-2.5' };
+const CLAMP_CLASSES: Record<FolderListFieldMaxLines, string> = { 0: 'whitespace-normal break-words', 1: 'truncate', 2: 'line-clamp-2 break-words', 4: 'line-clamp-4 break-words' };
 const getItemKey = (node: Node) => node.id;
 
-export type FolderListTableRow = Omit<FolderListEntryProps, 'lines'> & { readCell: (field: FolderListTextField) => string };
+export type FolderListTableRow = Omit<FolderListEntryProps, 'lines'> & {
+  readCell: (field: FolderListTextField) => string;
+  readingState: FolderListFieldValue;
+};
+
+function stateDotClass(state: FolderListFieldValue) {
+  if (state === 'active') return 'bg-[rgb(var(--role-accent-rgb))]';
+  if (state === 'locked') return 'border border-[rgb(var(--role-accent-rgb)/0.65)] bg-transparent';
+  if (state === 'unhandled') return 'bg-foreground/40';
+  return 'bg-foreground/22';
+}
 
 export function FolderListTable({ isEditing, look, nodes, readRow, renderHeading, scrollElementRef, searchQuery }: {
   isEditing: boolean;
@@ -25,31 +43,52 @@ export function FolderListTable({ isEditing, look, nodes, readRow, renderHeading
   nodes: Node[];
   readRow: (node: Node) => FolderListTableRow;
   /** The whole heading row, so editing can replace it. */
-  renderHeading: (fields: FolderListField[], grid: CSSProperties) => ReactNode;
+  renderHeading: (
+    fields: FolderListField[],
+    grid: CSSProperties,
+    onPreviewWidth: (field: FolderListField, width: number | null) => void
+  ) => ReactNode;
   scrollElementRef: RefObject<HTMLDivElement | null>;
   searchQuery: string;
 }) {
   const t = useTranslation();
+  const [previewWidth, setPreviewWidth] = useState<{ field: FolderListField; width: number } | null>(null);
   const position = useFolderListPosition(searchQuery, 'table');
+  const parts = shownFolderListFieldParts(look);
+  const partsByField = new Map(parts.map((part) => [part.field, part]));
   const fields = resolveFolderListColumns(look);
-  const { gridTemplateColumns, minWidth } = resolveFolderListTableGrid(fields, isEditing, look.columnWidths);
-  const height = look.imageShown ? IMAGE_ROW_HEIGHT_PX : ROW_HEIGHT_PX;
+  const mergedWidths = previewWidth ? { ...look.columnWidths, [previewWidth.field]: previewWidth.width } : look.columnWidths;
+  const { gridTemplateColumns, minWidth } = resolveFolderListTableGrid(fields, isEditing, mergedWidths);
+  const hasMultiLine = parts.some((part) => part.field !== 'image' && (part.maxLines ?? 1) !== 1);
+  const baseHeight = DENSITY_ROW_HEIGHT_PX[look.density] + (look.imageShown ? 8 : 0);
+  const onPreviewWidth = (field: FolderListField, width: number | null) => {
+    setPreviewWidth(width === null ? null : { field, width });
+  };
+
   return (
-    // The padding keeps the checkboxes left of the first column inside the part that scrolls sideways.
-    <div className="app-scrollbar -ml-6 overflow-x-auto pl-6">
+    <div className="-ml-6 pl-6">
       <div
         aria-label={t('desktop.workspace.folderContents')} aria-rowcount={nodes.length + 1}
         className="relative" role="table" style={{ minWidth }}
       >
-        {renderHeading(fields, { gridTemplateColumns })}
+        {renderHeading(fields, { gridTemplateColumns }, onPreviewWidth)}
         <div role="rowgroup">
           <VirtualListSurface
             accountForOffset
-            estimateSize={() => height}
+            estimateSize={() => baseHeight}
             getItemKey={getItemKey}
             items={nodes}
+            measureItems={hasMultiLine}
             {...(position ? { position } : {})}
-            renderItem={(node) => <TableRow {...readRow(node)} fields={fields} style={{ gridTemplateColumns, height }} />}
+            renderItem={(node) => (
+              <TableRow
+                {...readRow(node)}
+                fields={fields}
+                hasMultiLine={hasMultiLine}
+                partsByField={partsByField}
+                style={{ gridTemplateColumns, minHeight: baseHeight }}
+              />
+            )}
             scrollElementRef={scrollElementRef}
             threshold={100}
           />
@@ -59,45 +98,79 @@ export function FolderListTable({ isEditing, look, nodes, readRow, renderHeading
   );
 }
 
-function TableRow(props: FolderListTableRow & { fields: FolderListField[]; style: CSSProperties }) {
+function TableCell({ field, openField, part, row }: {
+  field: FolderListTextField;
+  openField: FolderListField | undefined;
+  part: FolderListFieldPart | undefined;
+  row: FolderListTableRow;
+}) {
+  const text = field === 'title' ? row.title : row.readCell(field);
+  const align = part?.align ?? (isNumberColumn(field) ? 'right' : 'left');
+  const maxLines = part?.maxLines ?? 1;
+  const styleClass = field === 'title' || part?.style === 'primary'
+    ? 'text-[15px] text-foreground'
+    : part?.style === 'body' ? 'text-[13.5px] text-foreground/74' : 'text-[13px] text-foreground/64';
+  const body = field === 'state' && text ? (
+    <span className={`inline-flex min-w-0 max-w-full items-center gap-1.5 ${align === 'right' ? 'justify-end' : ''}`}>
+      <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${stateDotClass(row.readingState)}`} />
+      <span className={`block min-w-0 ${CLAMP_CLASSES[maxLines]}`} title={text}>{text}</span>
+    </span>
+  ) : (
+    <span className={`block ${CLAMP_CLASSES[maxLines]}`} title={text}>{text}</span>
+  );
+  return (
+    <div
+      className={`min-w-0 px-2 ${styleClass} ${align === 'right' ? 'text-right' : ''} ${isNumberColumn(field) ? 'tabular-nums' : ''}`}
+      data-testid={`folder-list-cell-${field}-${row.node.id}`}
+      role="cell"
+    >
+      {field === openField ? <OpenButton align={align} title={row.title}>{body}</OpenButton> : body}
+    </div>
+  );
+}
+
+function TableRow(props: FolderListTableRow & {
+  fields: FolderListField[];
+  hasMultiLine: boolean;
+  partsByField: Map<FolderListField, FolderListFieldPart>;
+  style: CSSProperties;
+}) {
   const openField = props.fields.find((field) => field !== 'image');
   const open = (event: ReactMouseEvent) => props.onClick(event);
   return (
     <div
-      className={`relative grid cursor-default items-center border-b border-[var(--role-content-line)] transition-colors ${
+      className={`relative grid cursor-default ${props.hasMultiLine ? 'items-start' : 'items-center'} border-b border-[var(--role-content-line)] transition-colors ${DENSITY_ROW_PADDING[props.look.density]} ${
+        props.dimmed ? 'opacity-62 hover:opacity-92' : ''
+      } ${
         props.highlighted
           ? 'bg-[rgb(var(--role-ink-rgb)/0.06)]'
           : 'hover:bg-[color-mix(in_srgb,var(--app-control-bg-hover-color)_75%,transparent)]'
       }`}
       data-node-bulk-selected={props.bulkSelected ? 'true' : undefined}
+      data-node-dimmed={props.dimmed ? 'true' : undefined}
       onClick={open}
       role="row"
       style={props.style}
     >
       <FolderListPickBox className="-left-[17px] top-1/2 -translate-y-1/2" {...props} />
-      {props.fields.map((field) => {
-        if (field === 'image') return <ImageCell key={field} look={props.look} nodeId={props.node.id} onOpen={openField ? null : props.title} />;
-        const text = field === 'title' ? props.title : props.readCell(field);
-        return (
-          <div
-            className={`min-w-0 px-2 ${field === 'title' ? 'text-[15px] text-foreground' : 'text-[13px] text-foreground/64'} ${
-              isNumberColumn(field) ? 'text-right tabular-nums' : ''
-            }`}
-            data-testid={`folder-list-cell-${field}-${props.node.id}`} key={field} role="cell"
-          >
-            {field === openField
-              ? <OpenButton title={props.title}>{text}</OpenButton>
-              : <span className="block truncate" title={text}>{text}</span>}
-          </div>
-        );
-      })}
+      {props.fields.map((field) => (
+        field === 'image' ? (
+          <ImageCell key={field} look={props.look} nodeId={props.node.id} onOpen={openField ? null : props.title} />
+        ) : (
+          <TableCell field={field} key={field} openField={openField} part={props.partsByField.get(field)} row={props} />
+        )
+      ))}
     </div>
   );
 }
 
 /** Gives the keyboard one stop per row; a click anywhere in the row reaches the same handler. */
-function OpenButton({ children, title }: { children: ReactNode; title: string }) {
-  return <button aria-label={`Open ${title}`} className="block w-full truncate text-left" type="button">{children}</button>;
+function OpenButton({ align = 'left', children, title }: { align?: 'left' | 'right'; children: ReactNode; title: string }) {
+  return (
+    <button aria-label={`Open ${title}`} className={`block w-full ${align === 'right' ? 'text-right' : 'text-left'}`} type="button">
+      {children}
+    </button>
+  );
 }
 
 function ImageCell({ look, nodeId, onOpen }: { look: FolderListViewLook; nodeId: string; onOpen: string | null }) {

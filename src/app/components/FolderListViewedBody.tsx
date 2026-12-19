@@ -75,14 +75,21 @@ function ViewedNodes(props: BodyProps) {
     return (
       <FolderListTable
         {...shared} isEditing={draft.isEditing} look={look}
-        readRow={(node) => ({ ...readEntry(node), readCell: (field) => readCell(node, field, 'cell') })}
-        renderHeading={(fields, grid) => draft.isEditing ? (
-          <FolderListTableHeadingEditor fields={fields} grid={grid} look={look} onChange={draft.change} />
+        readRow={(node) => ({
+          ...readEntry(node),
+          readCell: (field) => readCell(node, field, 'cell'),
+          readingState: readFolderListFieldValue(node, 'state', viewed.data)
+        })}
+        renderHeading={(fields, grid, onPreviewWidth) => draft.isEditing ? (
+          <FolderListTableHeadingEditor
+            fields={fields} grid={grid} look={look}
+            onChange={draft.change} onPreviewWidth={onPreviewWidth} onResizeColumn={draft.resizeColumn}
+          />
         ) : (
           <FolderListTableHeading
-            data={viewed.data} fields={fields} filters={viewed.filters} grid={grid} nodes={state.childNodes}
+            data={viewed.data} fields={fields} filters={viewed.filters} grid={grid} look={look} nodes={state.childNodes}
             onFilter={(field, filter) => viewed.setFilters((filters) => withFolderListFilter(filters, field, filter))}
-            onSort={viewed.changeSort} sort={viewed.sort}
+            onPreviewWidth={onPreviewWidth} onResizeColumn={draft.resizeColumn} onSort={viewed.changeSort} sort={viewed.sort}
           />
         )}
       />

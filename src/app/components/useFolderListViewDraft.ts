@@ -5,7 +5,7 @@ import {
   resolveFolderListView,
   type FolderListViewPayload
 } from '../../../lib/platform/folderListViewContract';
-import type { FolderListViewLook } from '../../../lib/platform/folderListViewLook';
+import type { FolderListField, FolderListViewLook } from '../../../lib/platform/folderListViewLook';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import {
   chooseFolderListView,
@@ -26,6 +26,13 @@ export function countFoldersUsingView(
     if ((chosen && usable.has(chosen) ? chosen : payload.defaultViewId) === viewId) count += 1;
   }
   return count;
+}
+
+function withResizedColumnWidth(look: FolderListViewLook, field: FolderListField, width: number | null) {
+  const columnWidths = { ...look.columnWidths };
+  if (width === null) delete columnWidths[field];
+  else columnWidths[field] = width;
+  return { ...look, columnWidths };
 }
 
 /** The list's view with any unsaved edit applied, and the ways to change it. */
@@ -63,6 +70,10 @@ export function useFolderListViewDraft(args: {
     isEditing: draft !== null,
     isNew: draft?.isNew ?? false,
     payload,
+    resizeColumn: (field: FolderListField, width: number | null) => {
+      if (draft) setDraft((editing) => editing ? { ...editing, look: withResizedColumnWidth(editing.look, field, width) } : editing);
+      else saveFolderListViewLook(current.id, withResizedColumnWidth(current.look, field, width));
+    },
     save: () => {
       if (!draft) return;
       saveFolderListViewLook(draft.id, draft.look);

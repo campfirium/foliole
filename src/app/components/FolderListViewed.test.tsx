@@ -94,13 +94,14 @@ afterEach(() => {
 
 const tableLook: FolderListViewLook = { ...BUILT_IN_FOLDER_LIST_VIEWS.default, layout: 'table', name: 'Table' };
 
-it('sorts from a table heading and filters by a column, with the table still there when nothing is left', async () => {
+it('sorts directly from a table heading, filters via the column funnel, and keeps the table when empty', async () => {
   await renderFolder({ defaultViewId: 'tbl', views: { tbl: tableLook } });
   expect(titles()).toEqual(['Date', 'Apple', 'Banana', 'Cherry']);
-  openMenu(/^Title/);
-  choose('A -> Z');
+  fireEvent.click(screen.getByRole('button', { name: 'Sort by Title' }));
   expect(titles()).toEqual(['Apple', 'Banana', 'Cherry', 'Date']);
-  openMenu(/^Title/);
+  fireEvent.click(screen.getByRole('button', { name: 'Sort by Title' }));
+  expect(titles()).toEqual(['Date', 'Cherry', 'Banana', 'Apple']);
+  openMenu('Filter Title');
   fireEvent.change(screen.getByRole('textbox', { name: 'Contains…' }), { target: { value: 'an' } });
   expect(screen.getByTestId('folder-list-count')).toHaveTextContent('1 / 4');
   fireEvent.change(screen.getByRole('textbox', { name: 'Contains…' }), { target: { value: 'zzz' } });
@@ -108,9 +109,20 @@ it('sorts from a table heading and filters by a column, with the table still the
   expect(screen.queryByRole('button', { hidden: true, name: /^Open / })).toBeNull();
 });
 
+it('resizes a table column by dragging and resets it on double-click', async () => {
+  await renderFolder({ defaultViewId: 'tbl', views: { tbl: tableLook } });
+  const resizer = screen.getByRole('separator', { name: 'Resize Title column' });
+  fireEvent.mouseDown(resizer, { clientX: 100 });
+  fireEvent.mouseMove(window, { clientX: 160 });
+  fireEvent.mouseUp(window);
+  await waitFor(() => expect(stored().views.tbl?.columnWidths?.title).toBe(280));
+  fireEvent.doubleClick(resizer);
+  await waitFor(() => expect(stored().views.tbl?.columnWidths?.title).toBeUndefined());
+});
+
 it('keeps a filter visible after changing the view and removes it from there', async () => {
   await renderFolder({ defaultViewId: 'default', viewByListId: { f: 'tbl' }, views: { tbl: tableLook } });
-  openMenu(/^Title/);
+  openMenu('Filter Title');
   fireEvent.change(screen.getByRole('textbox', { name: 'Contains…' }), { target: { value: 'an' } });
   fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
   openMenu('View: Table');
