@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { runAndroidDependencySecurity } from '../android/android-dependency-security.mjs';
 import { captured, execute } from '../android/macos-a5-process.mjs';
 import { collectSecurityMaintenance } from './security-maintenance.mjs';
+import { collectNodeAdvisories } from './node-advisories.mjs';
 
 export function verifyHostedSecurityTarget(root, expected, git = args => execFileSync('git', args,
   { cwd: root, encoding: 'utf8' }).trim()) {
@@ -17,7 +18,7 @@ export function verifyHostedSecurityTarget(root, expected, git = args => execFil
 
 export async function runHostedSecurityMaintenance({ root, output, expected,
   android = runAndroidDependencySecurity, aggregate = collectSecurityMaintenance,
-  executeCommand = execute, captureCommand = captured }) {
+  advisories = collectNodeAdvisories, executeCommand = execute, captureCommand = captured }) {
   verifyHostedSecurityTarget(root, expected);
   mkdirSync(output, { recursive: true });
   const runId = 'resolved';
@@ -27,7 +28,8 @@ export async function runHostedSecurityMaintenance({ root, output, expected,
     await android({ paths: { buildRoot: root, gradle: path.join(root, 'android/gradlew'),
       artifactsRoot: output, runId }, env: process.env, execute: executeCommand, captured: captureCommand });
   } catch (error) { nativeError = error.message; }
-  const report = aggregate({ root, output, nativeReports: { 'android-maven': nativeReport } });
+  const report = aggregate({ root, output, nativeReports: { 'android-maven': nativeReport },
+    nodeAdvisories: await advisories({ root }) });
   report.hosted = { target: expected, runId: process.env.GITHUB_RUN_ID,
     runAttempt: process.env.GITHUB_RUN_ATTEMPT, nativeError };
   writeFileSync(path.join(output, 'coverage.json'), `${JSON.stringify(report, null, 2)}\n`);

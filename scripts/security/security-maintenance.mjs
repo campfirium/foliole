@@ -9,6 +9,7 @@ import { createCoverageReport } from './security-coverage.mjs';
 import { npmAuditObservation } from './npm-security-evidence.mjs';
 import { digest, securityInputIdentity, workflowReferences } from './security-inputs.mjs';
 import { officialSecurityObservations } from './official-security-review.mjs';
+import { collectNodeAdvisories } from './node-advisories.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'));
@@ -57,7 +58,13 @@ function nativeObservation(asset, file, snapshot, observations) {
     findings: Array.isArray(evidence?.findings) ? evidence.findings : [] }; }
 }
 
-export function collectSecurityMaintenance({ root, output, nativeReports = {}, officialReview, now = Date.now(),
+function nodeObservation(advisories, snapshot) {
+  const environment = digest(JSON.stringify(advisories.evidence?.versions ?? {}));
+  snapshot.environments['node-npm:vendor-notices'] = environment;
+  return { ...advisories, asset: 'node-npm', route: 'vendor-notices', candidate: snapshot.candidate, environment };
+}
+
+export function collectSecurityMaintenance({ root, output, nativeReports = {}, officialReview, nodeAdvisories, now = Date.now(),
   run = (command, args, options) => spawnSync(command, args, options),
   git = args => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim() }) {
   mkdirSync(output, { recursive: true });
@@ -88,6 +95,7 @@ export function collectSecurityMaintenance({ root, output, nativeReports = {}, o
   });
   observations.push(...Object.entries(nativeReports).map(([asset, file]) => nativeObservation(asset, file, snapshot, observations)));
   observations.push(...officialSecurityObservations(officialReview, snapshot));
+  if (nodeAdvisories) observations.push(nodeObservation(nodeAdvisories, snapshot));
   const report = createCoverageReport({ snapshot, observations, now });
   if (tools.npm === 'unavailable' || snapshot.actions.errors.length) {
     report.overallStatus = 'incomplete';
@@ -114,7 +122,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       if (!asset || nativeReports[asset]) throw new Error(`Unknown/duplicate option: ${args[index]}`);
       nativeReports[asset] = args[index + 1];
     }
-    const report = collectSecurityMaintenance({ root, output: path.resolve(output), nativeReports, officialReview });
+    const nodeAdvisories = await collectNodeAdvisories({ root });
+    const report = collectSecurityMaintenance({ root, output: path.resolve(output), nativeReports, officialReview,
+      nodeAdvisories });
     console.log(JSON.stringify({ report: path.resolve(output, 'coverage.json'), status: report.overallStatus,
       findings: report.findings.map(row => row.id), gaps: report.gaps.map(row => row.id) }));
     if (report.overallStatus !== 'clean') process.exitCode = 1;
