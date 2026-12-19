@@ -17,8 +17,8 @@ export interface ImmersiveReadingModeSource {
   isImmersiveMode: boolean;
   isStudyMode: boolean;
   nodesById: Record<string, Node>;
-  onCreateSelectionNote: (payload: SelectionCommandPayload) => string | null;
   onExitImmersiveMode: () => void;
+  onOpenSelectionNote: () => void;
   onToggleImmersiveMode: () => void;
   onToggleSelectionHighlight: (payload: SelectionCommandPayload) => 'created' | 'deleted' | null;
   setReadingPositionSelection: (selection: EditorSelection) => void;

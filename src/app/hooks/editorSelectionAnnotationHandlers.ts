@@ -50,7 +50,9 @@ export function createSelectionAnnotationHandlers(args: {
     handleOpenSelectionNote: () => canCreateSelectionAnnotation(args.activeNodeId ? args.nodesById[args.activeNodeId] : null) && createOpenSelectionNotePanel({
       activeNodeId: args.activeNodeId,
       editorRef: args.editorRef,
-      setContextMenu: args.setContextMenu
+      nodesById: args.nodesById,
+      setContextMenu: args.setContextMenu,
+      trashedNodeIds: args.trashedNodeIds
     })(),
     handleToggleSelectionHighlightFromPayload,
     handleAddNoteToSelectionHighlightFromPayload

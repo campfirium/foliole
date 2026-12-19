@@ -8,8 +8,8 @@ export interface ImmersiveKeydownSource {
   beginApplyingReadingPosition: (selection: EditorSelection, reason: string) => void;
   editorAdapterRef: MutableRefObject<EditorAdapter | null>;
   isImmersiveMode: boolean;
-  onCreateSelectionNote: (payload: SelectionCommandPayload) => string | null;
   onExitImmersiveMode: () => void;
+  onOpenSelectionNote: () => void;
   onToggleImmersiveMode: () => void;
   onToggleSelectionHighlight: (payload: SelectionCommandPayload) => 'created' | 'deleted' | null;
 }

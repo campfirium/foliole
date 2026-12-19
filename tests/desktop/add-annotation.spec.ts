@@ -1,4 +1,5 @@
 import { expect, test } from './harness/fixtures';
+import { IMMERSIVE_READING_KEY } from './harness/immersiveReadingShortcut';
 import { loadNodeDocument } from './harness/localDataFileAcceptance';
 import { expectWorkspaceShell } from './harness/settings';
 
@@ -87,4 +88,40 @@ test('adding an annotation to an existing highlight persists the updated excerpt
   expect(createdId).toBeTruthy();
   await expect.poll(async () => (await loadNodeDocument(desktopWindow, createdId!))?.content)
     .toBe('Beta\n※ Added later');
+});
+
+test('the reading mode comment key opens the comment editor and reuses the highlight', async ({ desktopWindow }) => {
+  await expectWorkspaceShell(desktopWindow);
+  await desktopWindow.evaluate(async (topicId) => {
+    await window.__folioleWorkspaceDebug?.seedNodes?.([{
+      content: 'Alpha Beta Gamma', id: topicId, kind: 'topic', title: 'Annotation source'
+    }]);
+    await window.__folioleWorkspaceDebug?.openNode?.(topicId);
+  }, TOPIC_ID);
+  const listExcerpts = () => desktopWindow.evaluate((topicId) => window.__folioleWorkspaceDebug?.listNodes?.()
+    .map(({ id }) => window.__folioleWorkspaceDebug?.getNode?.(id))
+    .filter((node) => node?.parentNodeId === topicId)
+    .map((node) => node?.content), TOPIC_ID);
+  await desktopWindow.keyboard.press(IMMERSIVE_READING_KEY);
+  await expect(desktopWindow.getByLabel('Window controls')).toHaveCount(0);
+
+  await desktopWindow.keyboard.press('n');
+  const comment = desktopWindow.getByPlaceholder(/Add an annotation|添加批注/);
+  await expect(comment).toBeFocused();
+  await expect(comment).toHaveValue('');
+  expect(await listExcerpts()).toEqual([]);
+  const lineBox = (await desktopWindow.locator('.prompt-editor-host .cm-paragraph-marker-line').boundingBox())!;
+  const commentBox = (await desktopWindow.getByRole('dialog').boundingBox())!;
+  expect(commentBox.y - (lineBox.y + lineBox.height)).toBeLessThan(40);
+  await desktopWindow.screenshot({ path: '.tmp/artifacts/desktop-acceptance/reading-mode-comment.png' });
+  await comment.fill('Reading thought');
+  await desktopWindow.getByRole('button', { name: /^(Save|保存)$/ }).click();
+  await expect.poll(listExcerpts).toEqual(['Alpha Beta Gamma\n※ Reading thought']);
+
+  await desktopWindow.keyboard.press('n');
+  await expect(comment).toHaveValue('Reading thought');
+  await comment.press('Escape');
+  await expect(comment).toHaveCount(0);
+  await expect(desktopWindow.getByLabel('Window controls')).toHaveCount(0);
+  expect(await listExcerpts()).toHaveLength(1);
 });

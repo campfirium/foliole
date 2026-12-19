@@ -82,7 +82,7 @@ function buildProps() {
   let applyingSelection: EditorSelection | null = null;
   const onCreateSelectionHighlight = vi.fn(() => 'highlight-1');
   const onToggleSelectionHighlight = vi.fn(() => 'created' as const);
-  const onCreateSelectionNote = vi.fn(() => 'note-1');
+  const onOpenSelectionNote = vi.fn();
   const onRevealDocumentSelection = vi.fn((nextSelection: EditorSelection) => {
     adapter.revealSelection(nextSelection);
     readingSelection = nextSelection;
@@ -93,7 +93,7 @@ function buildProps() {
     adapter,
     onCreateSelectionHighlight,
     onToggleSelectionHighlight,
-    onCreateSelectionNote,
+    onOpenSelectionNote,
     onRevealDocumentSelection,
     onSelectNode,
     props: {
@@ -105,7 +105,7 @@ function buildProps() {
       nodesById: { 'node-1': createNode('node-1'), 'node-2': createNode('node-2') },
       onCreateSelectionHighlight,
       onToggleSelectionHighlight,
-      onCreateSelectionNote,
+      onOpenSelectionNote,
       onExitImmersiveMode: vi.fn(),
       onRevealDocumentSelection,
       beginApplyingReadingPosition: (selection: EditorSelection) => {
@@ -141,7 +141,7 @@ it('keeps the closing paragraph selected when ArrowDown reaches the end', () => 
   expect(props.editorAdapterRef.current?.getSelection()).toEqual({ from: 7, to: 7 });
 });
 it('runs highlight toggle and note actions from the current paragraph selection', () => {
-  const { adapter, onToggleSelectionHighlight, onCreateSelectionNote, props } = buildProps();
+  const { adapter, onToggleSelectionHighlight, onOpenSelectionNote, props } = buildProps();
   renderHook(() => useImmersiveReadingMode(props));
 
   act(() => {
@@ -156,12 +156,8 @@ it('runs highlight toggle and note actions from the current paragraph selection'
       selectionText: 'Beta'
     })
   );
-  expect(onCreateSelectionNote).toHaveBeenCalledWith(
-    expect.objectContaining({
-      parentNodeId: 'node-1',
-      selectionText: 'Beta'
-    })
-  );
+  expect(onOpenSelectionNote).toHaveBeenCalledTimes(1);
+  expect(onToggleSelectionHighlight).toHaveBeenCalledTimes(1);
   expect(adapter.setSelection).toHaveBeenCalledWith({ from: 7, to: 11 });
   expect(adapter.setSelectionRanges).toHaveBeenCalledWith([{ from: 7, to: 11 }]);
 });

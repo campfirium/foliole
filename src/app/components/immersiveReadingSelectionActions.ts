@@ -16,6 +16,7 @@ export function runImmersiveSelectionAction(args: {
   if (args.type === 'highlight') {
     return args.props.onToggleSelectionHighlight(payload) !== null;
   }
-  args.props.onCreateSelectionNote(payload);
+  // Resolving the payload selected the paragraph, which the comment editor reads.
+  args.props.onOpenSelectionNote();
   return true;
 }

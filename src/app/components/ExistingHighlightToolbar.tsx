@@ -57,6 +57,7 @@ function ExistingHighlightActions(props: {
 
 export function ExistingHighlightToolbar(props: {
   existingNote?: string | null;
+  initialNoteOpen?: boolean;
   left: number;
   onClose: () => void;
   onCreateNote: (note: string) => boolean | Promise<boolean> | void;
@@ -65,7 +66,7 @@ export function ExistingHighlightToolbar(props: {
   top: number;
 }) {
   const [noteDraft, setNoteDraft] = useState(props.existingNote ?? '');
-  const [isNoteOpen, setIsNoteOpen] = useState(false);
+  const [isNoteOpen, setIsNoteOpen] = useState(Boolean(props.initialNoteOpen));
   const noteSave = useAnnotationNoteSave({
     draft: noteDraft,
     onClose: props.onClose,
@@ -73,9 +74,9 @@ export function ExistingHighlightToolbar(props: {
   });
   useEffect(() => {
     setNoteDraft(props.existingNote ?? '');
-    setIsNoteOpen(false);
+    setIsNoteOpen(Boolean(props.initialNoteOpen));
     noteSave.clearError();
-  }, [noteSave.clearError, props.existingNote]);
+  }, [noteSave.clearError, props.existingNote, props.initialNoteOpen]);
 
   if (typeof document === 'undefined') {
     return null;

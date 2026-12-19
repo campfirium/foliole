@@ -86,8 +86,8 @@ export function buildProps() {
       nodesById: { 'node-1': createNode('node-1'), 'node-2': createNode('node-2') },
       onCreateSelectionHighlight: vi.fn(),
       onToggleSelectionHighlight: vi.fn(() => 'created'),
-      onCreateSelectionNote: vi.fn(),
       onExitImmersiveMode: vi.fn(),
+      onOpenSelectionNote: vi.fn(),
       onRevealDocumentSelection: vi.fn((nextSelection: EditorSelection) => {
         adapter.revealSelection(nextSelection);
         readingSelection = nextSelection;

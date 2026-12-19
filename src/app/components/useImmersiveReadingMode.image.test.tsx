@@ -83,7 +83,7 @@ function buildImageProps() {
       nodesById: { 'node-1': createNode('node-1') },
       onCreateSelectionHighlight: vi.fn(),
       onToggleSelectionHighlight: vi.fn(() => 'created' as const),
-      onCreateSelectionNote: vi.fn(),
+      onOpenSelectionNote: vi.fn(),
       onExitImmersiveMode: vi.fn(),
       onRevealDocumentSelection: vi.fn((nextSelection: EditorSelection) => {
         adapter.revealSelection(nextSelection);
