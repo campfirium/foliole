@@ -2,6 +2,7 @@ import { nodeReadingSummary } from '../../../../lib/core/nodes/nodeLearningSumma
 import type { FolderListSchedule } from '../../../../lib/platform/folderListViewContract';
 import type { FolderListField } from '../../../../lib/platform/folderListViewLook';
 
+import { readFolderListLocation } from './folderListMemberships';
 import type { FolderListSortKey } from './folderListOrdering';
 import { projectMarkdownDisplayText } from './nodeListLabelProjection';
 import type { Node } from './nodeTypes';
@@ -19,8 +20,9 @@ export const FOLDER_LIST_READING_STATES = ['unhandled', 'active', 'locked', 'she
 export type FolderListReadingState = (typeof FOLDER_LIST_READING_STATES)[number];
 
 const FIELD_KINDS: Record<FolderListTextField, FolderListFieldKind> = {
-  author: 'text', dateImported: 'date', dateLastOpened: 'date', dateSaved: 'date', excerpts: 'number', items: 'number',
-  lastHandled: 'date', nextAt: 'date', opening: 'text', priority: 'enum', reads: 'number', state: 'enum', title: 'text'
+  author: 'text', dateImported: 'date', dateLastOpened: 'date', dateSaved: 'date', dives: 'text', excerpts: 'number',
+  items: 'number', lastHandled: 'date', location: 'text', nextAt: 'date', opening: 'text', priority: 'enum',
+  reads: 'number', state: 'enum', title: 'text', virtuals: 'text'
 };
 
 export function folderListFieldKind(field: FolderListTextField) {
@@ -39,12 +41,14 @@ export function folderListFieldOfSortKey(key: FolderListSortKey): FolderListText
 
 /** Values that are not stored on the node itself. Parts nobody asked for stay empty. */
 export interface FolderListFieldData {
+  dives?: ReadonlyMap<string, string>;
   excerpts: ReadonlyMap<string, number>;
   items: ReadonlyMap<string, number>;
   nodeOpenStateById: Record<string, { lastOpenedAt?: string | null } | undefined>;
   nodesById: Record<string, Node | undefined>;
   priorities: ReadonlyMap<string, number>;
   schedule: FolderListSchedule;
+  virtuals?: ReadonlyMap<string, string>;
 }
 
 function timestamp(value: string | null | undefined) {
@@ -78,6 +82,9 @@ export function readFolderListFieldValue(
   switch (field) {
     case 'title': return readFolderListNodeTitle(node);
     case 'author': return getWorkspaceListNodeAuthor(node);
+    case 'location': return readFolderListLocation(node, data.nodesById);
+    case 'virtuals': return data.virtuals?.get(node.id) ?? null;
+    case 'dives': return data.dives?.get(node.id) ?? null;
     case 'opening': {
       const opening = getWorkspaceListNodeOpening(node);
       return opening === WORKSPACE_LIST_OPENING_FALLBACK ? null : projectMarkdownDisplayText(opening) || null;

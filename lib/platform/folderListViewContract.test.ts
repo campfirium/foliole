@@ -14,8 +14,8 @@ import { BUILT_IN_FOLDER_LIST_VIEWS, DEFAULT_FOLDER_LIST_VIEW_ID } from './folde
 const base = BUILT_IN_FOLDER_LIST_VIEWS.default;
 const ids = (payload: Parameters<typeof listFolderListViews>[0]) => listFolderListViews(payload).map((view) => view.id);
 
-it('exposes a single default view until someone creates another, and keeps folder choices independent', () => {
-  expect(ids(EMPTY_FOLDER_LIST_VIEWS)).toEqual([DEFAULT_FOLDER_LIST_VIEW_ID]);
+it('exposes the three built-in sample views by default and keeps folder choices independent', () => {
+  expect(ids(EMPTY_FOLDER_LIST_VIEWS)).toEqual([DEFAULT_FOLDER_LIST_VIEW_ID, 'table', 'cards']);
   const withCards = withFolderListViewLook(EMPTY_FOLDER_LIST_VIEWS, 'shelf', { ...base, cardsPerRow: 3, layout: 'cards', name: 'Shelf' });
   const chosen = withFolderListView(withCards, 'books', 'shelf');
   expect(chosen).toMatchObject({ viewByListId: { books: 'shelf' }, views: { shelf: { cardsPerRow: 3, layout: 'cards', name: 'Shelf' } } });
@@ -40,7 +40,7 @@ it('parses density, column widths, image slot settings, and atomic field attribu
         imageRatio: [4, 3],
         imageReserveSpace: false,
         layout: 'cards',
-        lines: [[{ field: 'image' }], [{ align: 'right', field: 'title', maxLines: 2, style: 'primary' }]],
+        lines: [[{ field: 'image' }], [{ align: 'right', field: 'title', maxLines: 2, reserveSpace: true, style: 'primary' }]],
         name: 'Shelf'
       }
     }
@@ -54,7 +54,7 @@ it('parses density, column widths, image slot settings, and atomic field attribu
     imageReserveSpace: false,
     imageShown: true,
     layout: 'cards',
-    lines: [[{ field: 'image' }], [{ align: 'right', field: 'title', maxLines: 2, style: 'primary' }]],
+    lines: [[{ field: 'image' }], [{ align: 'right', field: 'title', maxLines: 2, reserveSpace: true, style: 'primary' }]],
     name: 'Shelf'
   });
 });
@@ -66,7 +66,7 @@ it('sends folders back to the default view when theirs is deleted, and never del
   const removed = withManagedFolderListView(own, 'remove', 'mine');
   expect(resolveFolderListView(own, 'books').look.name).toBe('Mine');
   expect(resolveFolderListView(removed, 'books').id).toBe(DEFAULT_FOLDER_LIST_VIEW_ID);
-  expect(ids(removed)).toEqual([DEFAULT_FOLDER_LIST_VIEW_ID]);
+  expect(ids(removed)).toEqual([DEFAULT_FOLDER_LIST_VIEW_ID, 'table', 'cards']);
   expect(withManagedFolderListView(own, 'remove', DEFAULT_FOLDER_LIST_VIEW_ID)).toBe(own);
 });
 
@@ -75,6 +75,6 @@ it('follows a custom default view and keeps a deleted built-in view away after r
   const changed = withManagedFolderListView(withCustom, 'setDefault', 'mine');
   const removed = withManagedFolderListView(changed, 'remove', DEFAULT_FOLDER_LIST_VIEW_ID);
   const reread = parseFolderListViewPayload(JSON.parse(JSON.stringify(removed)));
-  expect(ids(reread)).toEqual(['mine']);
+  expect(ids(reread)).toEqual(['table', 'cards', 'mine']);
   expect(resolveFolderListView(reread, 'any').id).toBe('mine');
 });

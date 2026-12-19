@@ -115,7 +115,7 @@ it('resizes a table column by dragging and resets it on double-click', async () 
   fireEvent.mouseDown(resizer, { clientX: 100 });
   fireEvent.mouseMove(window, { clientX: 160 });
   fireEvent.mouseUp(window);
-  await waitFor(() => expect(stored().views.tbl?.columnWidths?.title).toBe(228));
+  await waitFor(() => expect(stored().views.tbl?.columnWidths?.title).toBe(210));
   fireEvent.doubleClick(resizer);
   await waitFor(() => expect(stored().views.tbl?.columnWidths?.title).toBeUndefined());
 });
@@ -126,7 +126,7 @@ it('keeps a filter visible after changing the view and removes it from there', a
   fireEvent.change(screen.getByRole('textbox', { name: 'Contains…' }), { target: { value: 'an' } });
   fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
   openMenu('View: Table');
-  choose(/^Default/);
+  choose(/^List sample/);
   expect(titles()).toEqual(['Banana']);
   fireEvent.click(screen.getByRole('button', { name: 'Remove filter: Title' }));
   expect(titles()).toHaveLength(4);
@@ -145,7 +145,7 @@ it('goes back to the sort of the view', async () => {
 
 it('makes a view from the current one, uses it here, and returns to the default one when it is deleted', async () => {
   await renderFolder();
-  openMenu('View: Default');
+  openMenu('View: List sample');
   choose(/^New view/);
   await screen.findByRole('group', { name: 'Edit view' });
   openMenu(/^Layout /);
@@ -159,13 +159,13 @@ it('makes a view from the current one, uses it here, and returns to the default 
   fireEvent.click(screen.getByRole('button', { name: 'Manage Reading' }));
   expect(screen.getByRole('menu')).toHaveTextContent('1');
   choose('Delete view');
-  await screen.findByRole('button', { name: 'View: Default' });
+  await screen.findByRole('button', { name: 'View: List sample' });
   expect(stored().views).toEqual({});
 });
 
 it('saves an edited default view as a new view and configures any atomic field via sliders', async () => {
   await renderFolder();
-  openMenu('View: Default');
+  openMenu('View: List sample');
   choose(/^Edit view/);
   openMenu('Configure Opening text');
   fireEvent.click(screen.getByRole('button', { name: '2 lines' }));
@@ -175,46 +175,51 @@ it('saves an edited default view as a new view and configures any atomic field v
   expect(screen.getByRole('button', { name: 'View: Reading' })).toHaveTextContent('Reading');
 });
 
-it('selects via checkboxes or header select-all, replaces the header in place, exposes grouped Actions, and clears on Escape', async () => {
+it('selects via row clicks, Shift/Cmd+A, and right-click context menu without checkboxes, while title clicks open', async () => {
   await renderFolder();
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Select Date' }));
+  expect(screen.queryByRole('checkbox')).toBeNull();
+
+  const list = screen.getByRole('list');
+  const dateRow = list.querySelector('[data-folder-list-item-id="d"] > div')!;
+  const bananaRow = list.querySelector('[data-folder-list-item-id="b"] > div')!;
+  fireEvent.click(dateRow);
   const bar = screen.getByRole('toolbar', { name: 'Select several' });
   expect(bar).toHaveTextContent('1 selected');
-  expect(screen.getByRole('checkbox', { name: 'Select all' })).toHaveAttribute('aria-checked', 'mixed');
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Select Banana' }), { shiftKey: true });
+  fireEvent.click(bananaRow, { shiftKey: true });
   expect(bar).toHaveTextContent('3 selected');
   expect(onSelectNode).not.toHaveBeenCalled();
 
+  fireEvent.contextMenu(bananaRow, { clientX: 200, clientY: 200 });
+  const ctx = screen.getByTestId('folder-list-context-menu');
+  expect(within(ctx).getByRole('menuitem', { name: 'Add to index…' })).toBeInTheDocument();
+  expect(within(ctx).getByRole('menuitem', { name: 'Select all' })).toBeInTheDocument();
+  expect(within(ctx).getByRole('menuitem', { name: 'Delete' })).toBeInTheDocument();
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(screen.queryByTestId('folder-list-context-menu')).toBeNull();
+  expect(screen.getByRole('toolbar', { name: 'Select several' })).toHaveTextContent('3 selected');
+
+  // Opening a submenu inside the portalized header Actions menu must not bubble and clear selection.
   openMenu('Actions');
-  expect(screen.getByRole('menuitem', { name: 'Add to index…' })).toBeInTheDocument();
-  expect(screen.getByRole('menuitem', { name: 'Postpone…' })).toBeInTheDocument();
-  expect(screen.getByRole('menuitem', { name: 'Relearn' })).toBeInTheDocument();
-  expect(screen.getByRole('menuitem', { name: 'Set priority…' })).toBeInTheDocument();
-  expect(screen.getByRole('menuitem', { name: 'Sequential reading' })).toBeInTheDocument();
-  expect(screen.getByRole('menuitem', { name: 'Delete' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Set priority…' }));
+  expect(screen.getByRole('menuitem', { name: 'P1' })).toBeInTheDocument();
   fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+  expect(screen.getByRole('toolbar', { name: 'Select several' })).toHaveTextContent('3 selected');
 
-  fireEvent.click(within(bar).getByRole('button', { name: 'Cancel' }));
-  expect(screen.queryByRole('toolbar', { name: 'Select several' })).toBeNull();
-
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
-  expect(screen.getByRole('toolbar', { name: 'Select several' })).toHaveTextContent('4 selected');
-  const clearAll = screen.getByRole('checkbox', { name: 'Clear' });
-  expect(clearAll).toHaveAttribute('aria-checked', 'true');
-  fireEvent.click(clearAll);
-  expect(screen.queryByRole('toolbar', { name: 'Select several' })).toBeNull();
-
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
   fireEvent.keyDown(window, { key: 'Escape' });
   expect(screen.queryByRole('toolbar', { name: 'Select several' })).toBeNull();
 
-  fireEvent.click(within(screen.getByRole('list')).getByRole('button', { name: 'Open Apple' }));
+  fireEvent.keyDown(window, { key: 'a', metaKey: true });
+  expect(screen.getByRole('toolbar', { name: 'Select several' })).toHaveTextContent('4 selected');
+  fireEvent.click(within(screen.getByRole('toolbar', { name: 'Select several' })).getByRole('button', { name: 'Cancel' }));
+  expect(screen.queryByRole('toolbar', { name: 'Select several' })).toBeNull();
+
+  fireEvent.click(within(list).getByRole('button', { name: 'Open Apple' }));
   expect(onSelectNode).toHaveBeenCalledWith('a');
 });
 
 it('shows the default view as an icon, filters from any layout, and hides duplicate table sort text', async () => {
   await renderFolder();
-  expect(screen.getByRole('button', { name: 'View: Default' })).toHaveTextContent('');
+  expect(screen.getByRole('button', { name: 'View: List sample' })).toHaveTextContent('');
   expect(screen.getByRole('button', { name: 'Sort list by Date modified' })).toHaveTextContent('Date modified');
 
   openMenu('Filter');

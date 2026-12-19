@@ -1,4 +1,27 @@
 import { FOLDER_LIST_SORT_MEMORY_KEYS, type FolderListSortMemoryEntry } from './folderListSortMemoryContract.js';
+import {
+  BUILT_IN_FOLDER_LIST_VIEW_IDS,
+  BUILT_IN_FOLDER_LIST_VIEWS,
+  CARDS_PER_ROW_OPTIONS,
+  DEFAULT_CARDS_PER_ROW,
+  DEFAULT_FOLDER_LIST_IMAGE_RATIO,
+  DEFAULT_FOLDER_LIST_VIEW_ID,
+  defaultFolderListFieldPart,
+  isBuiltInFolderListView,
+  type BuiltInFolderListViewId
+} from './folderListViewBuiltIns.js';
+
+export {
+  BUILT_IN_FOLDER_LIST_VIEW_IDS,
+  BUILT_IN_FOLDER_LIST_VIEWS,
+  CARDS_PER_ROW_OPTIONS,
+  DEFAULT_CARDS_PER_ROW,
+  DEFAULT_FOLDER_LIST_IMAGE_RATIO,
+  DEFAULT_FOLDER_LIST_VIEW_ID,
+  defaultFolderListFieldPart,
+  isBuiltInFolderListView,
+  type BuiltInFolderListViewId
+};
 
 export const FOLDER_LIST_LAYOUTS = ['list', 'table', 'cards'] as const;
 export type FolderListLayout = (typeof FOLDER_LIST_LAYOUTS)[number];
@@ -19,8 +42,8 @@ export const FOLDER_LIST_IMAGE_FITS = ['contain', 'cover'] as const;
 export type FolderListImageFit = (typeof FOLDER_LIST_IMAGE_FITS)[number];
 
 export const FOLDER_LIST_FIELDS = [
-  'image', 'title', 'author', 'opening', 'dateSaved', 'dateImported', 'dateLastOpened', 'state', 'excerpts', 'items',
-  'reads', 'lastHandled', 'nextAt', 'priority'
+  'image', 'title', 'author', 'location', 'opening', 'virtuals', 'dives', 'dateSaved', 'dateImported', 'dateLastOpened',
+  'state', 'excerpts', 'items', 'reads', 'lastHandled', 'nextAt', 'priority'
 ] as const;
 export type FolderListField = (typeof FOLDER_LIST_FIELDS)[number];
 
@@ -28,15 +51,14 @@ export type FolderListFieldPart = {
   align?: FolderListFieldAlign;
   field: FolderListField;
   maxLines?: FolderListFieldMaxLines;
+  /** Keeps the vertical height of `maxLines` even when a topic has shorter or empty content. */
+  reserveSpace?: boolean;
   style?: FolderListFieldStyle;
 };
 /** A view is lines of atomic field blocks with plain text between them. All layouts share the same lines. */
 export type FolderListViewPart = FolderListFieldPart | { text: string };
 export type FolderListViewLine = FolderListViewPart[];
 
-export const CARDS_PER_ROW_OPTIONS = [2, 3, 4, 5] as const;
-export const DEFAULT_CARDS_PER_ROW = 4;
-export const DEFAULT_FOLDER_LIST_IMAGE_RATIO: [number, number] = [3, 4];
 export const FOLDER_LIST_IMAGE_RATIO_MAX = 100;
 export const FOLDER_LIST_COLUMN_MIN_PX = 60;
 export const FOLDER_LIST_COLUMN_MAX_PX = 680;
@@ -67,43 +89,6 @@ export interface FolderListViewLook {
   name: string;
   /** Null follows the folder's usual order. */
   sort: FolderListSortMemoryEntry | null;
-}
-
-export function defaultFolderListFieldPart(field: FolderListField): FolderListFieldPart {
-  if (field === 'image') return { field };
-  if (field === 'title') return { align: 'left', field, maxLines: 1, style: 'primary' };
-  if (field === 'opening') return { align: 'left', field, maxLines: 4, style: 'body' };
-  return { align: 'left', field, maxLines: 1, style: 'muted' };
-}
-
-export const DEFAULT_FOLDER_LIST_VIEW_ID = 'default';
-export const BUILT_IN_FOLDER_LIST_VIEW_IDS = [DEFAULT_FOLDER_LIST_VIEW_ID] as const;
-export type BuiltInFolderListViewId = (typeof BUILT_IN_FOLDER_LIST_VIEW_IDS)[number];
-
-export const BUILT_IN_FOLDER_LIST_VIEWS: Record<BuiltInFolderListViewId, FolderListViewLook> = {
-  default: {
-    cardsPerRow: DEFAULT_CARDS_PER_ROW,
-    columnWidths: {},
-    density: 'relaxed',
-    imageFit: 'contain',
-    imageRatio: DEFAULT_FOLDER_LIST_IMAGE_RATIO,
-    imageReserveSpace: true,
-    imageShown: false,
-    imageSide: 'right',
-    imageSource: 'body',
-    layout: 'list',
-    lines: [
-      [defaultFolderListFieldPart('title'), { ...defaultFolderListFieldPart('dateImported'), align: 'right' }],
-      [defaultFolderListFieldPart('opening')],
-      [defaultFolderListFieldPart('author')]
-    ],
-    name: '',
-    sort: null
-  }
-};
-
-export function isBuiltInFolderListView(viewId: string): viewId is BuiltInFolderListViewId {
-  return Object.hasOwn(BUILT_IN_FOLDER_LIST_VIEWS, viewId);
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -141,6 +126,7 @@ function parseFieldPart(raw: Record<string, unknown>, known: FolderListField): F
     align: oneOf(FOLDER_LIST_FIELD_ALIGNS, raw.align, defaults.align ?? 'left'),
     field: known,
     maxLines: oneOf<FolderListFieldMaxLines>(FOLDER_LIST_FIELD_MAX_LINES, raw.maxLines, defaults.maxLines ?? 1),
+    ...(raw.reserveSpace === true ? { reserveSpace: true } : {}),
     style: oneOf(FOLDER_LIST_FIELD_STYLES, raw.style, defaults.style ?? 'muted')
   };
 }

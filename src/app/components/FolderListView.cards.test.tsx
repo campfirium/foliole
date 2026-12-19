@@ -95,7 +95,7 @@ it('switches one folder to a cards view, keeps the choice for it and leaves othe
   await act(() => hydrateFolderListViews({ demo: false, libraryScope }));
   const view = renderFolder('books');
   expect(screen.queryByTestId('folder-list-card-row')).toBeNull();
-  chooseView('Default', 'Shelf');
+  chooseView('List sample', 'Shelf');
   expect(screen.getAllByTestId('folder-list-card-row').length).toBeGreaterThan(0);
   await waitFor(() => expect(saved).toMatchObject({ viewByListId: { books: 'shelf' } }));
   view.unmount();
@@ -104,13 +104,13 @@ it('switches one folder to a cards view, keeps the choice for it and leaves othe
   await act(() => hydrateFolderListViews({ demo: false, libraryScope }));
   const reopened = renderFolder('books');
   expect(screen.getAllByTestId('folder-list-card-row').length).toBeGreaterThan(0);
-  chooseView('Shelf', 'Default');
+  chooseView('Shelf', 'List sample');
   expect(screen.queryByTestId('folder-list-card-row')).toBeNull();
   await waitFor(() => expect(saved).toMatchObject({ viewByListId: {} }));
   reopened.unmount();
 
   renderFolder('notes');
-  expect(screen.getByRole('button', { name: 'View: Default' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'View: List sample' })).toBeInTheDocument();
 });
 
 it('asks for visible images only, keeps equal-height placeholders when reserveSpace is on, and opens clicked topics', async () => {
@@ -189,8 +189,8 @@ it('leaves editing without saving when another view is chosen', async () => {
   renderFolder('books');
   chooseView('Shelf', 'Edit view');
   choosePerRow(5);
-  chooseView('Shelf', 'Default');
-  chooseView('Default', 'Shelf');
+  chooseView('Shelf', 'List sample');
+  chooseView('List sample', 'Shelf');
   expect(screen.queryByRole('group', { name: 'Edit view' })).toBeNull();
   expect(cardsInFirstRow()).toBe(4);
 });

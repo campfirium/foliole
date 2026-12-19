@@ -1,4 +1,4 @@
-import { useMemo, type MutableRefObject, type ReactNode } from 'react';
+import { useMemo, type MouseEvent as ReactMouseEvent, type MutableRefObject, type ReactNode } from 'react';
 
 import {
   GestureDirectionHintOverlay,
@@ -10,18 +10,28 @@ import { useMouseGestureSettings } from '../../features/settings/context/MouseGe
 
 const SURFACE_CLASS = 'app-scrollbar flex min-h-0 flex-1 overflow-y-auto pt-4 pb-4';
 const PLAIN_MARGINS = 'px-4 max-[1080px]:px-2';
-/** Leaves room for what sits beside the list: checkboxes and the outline of a view being edited. */
-const WIDE_MARGINS = 'pl-10 pr-5';
+/** Balanced breathing room around viewed lists and edit outlines (no left checkbox gutter needed). */
+const WIDE_MARGINS = 'px-6 max-[1080px]:px-3';
+
+interface ScrollSurfaceProps {
+  children: ReactNode;
+  disableUserSelect?: boolean;
+  hasWideMargins?: boolean;
+  onClick?: ((event: ReactMouseEvent<HTMLDivElement>) => void) | undefined;
+  onContextMenu?: ((event: ReactMouseEvent<HTMLDivElement>) => void) | undefined;
+  onMouseDown?: ((event: ReactMouseEvent<HTMLDivElement>) => void) | undefined;
+  surfaceRef: MutableRefObject<HTMLDivElement | null>;
+}
 
 export function FolderListMouseGestureSurface({
   children,
+  disableUserSelect = false,
   hasWideMargins = false,
+  onClick,
+  onContextMenu,
+  onMouseDown,
   surfaceRef
-}: {
-  children: ReactNode;
-  hasWideMargins?: boolean;
-  surfaceRef: MutableRefObject<HTMLDivElement | null>;
-}) {
+}: ScrollSurfaceProps) {
   const { bindings, settings } = useMouseGestureSettings();
   const gesture = useEditorMouseGesture(surfaceRef, bindings, settings);
   const trailPath = useMemo(
@@ -31,9 +41,11 @@ export function FolderListMouseGestureSurface({
 
   return (
     <div
-      className={`relative ${SURFACE_CLASS} ${hasWideMargins ? WIDE_MARGINS : PLAIN_MARGINS}`}
+      className={`relative ${SURFACE_CLASS} ${hasWideMargins ? WIDE_MARGINS : PLAIN_MARGINS} ${disableUserSelect ? 'select-none' : ''}`}
       data-folder-list-gesture-surface="true"
-      onContextMenu={(event) => gesture.handleContextMenu(event)}
+      onClick={onClick}
+      onContextMenu={(event) => gesture.handleContextMenu(event, onContextMenu)}
+      onMouseDown={onMouseDown}
       onMouseDownCapture={gesture.handleMouseDownCapture}
       ref={surfaceRef}
     >
@@ -48,19 +60,36 @@ export function FolderListMouseGestureSurface({
   );
 }
 
-/** The part of a list that scrolls, with mouse gestures where the list has room for them. */
-export function FolderListScrollSurface({ children, hasWideMargins = false, mouseGesturesEnabled, surfaceRef }: {
-  children: ReactNode;
-  hasWideMargins?: boolean;
-  mouseGesturesEnabled: boolean | undefined;
-  surfaceRef: MutableRefObject<HTMLDivElement | null>;
-}) {
+/** The part of a list that scrolls, with mouse gestures arbitrated cleanly against right-click context menus. */
+export function FolderListScrollSurface({
+  children,
+  disableUserSelect = false,
+  hasWideMargins = false,
+  mouseGesturesEnabled,
+  onClick,
+  onContextMenu,
+  onMouseDown,
+  surfaceRef
+}: ScrollSurfaceProps & { mouseGesturesEnabled: boolean | undefined }) {
   return mouseGesturesEnabled ? (
-    <FolderListMouseGestureSurface hasWideMargins={hasWideMargins} surfaceRef={surfaceRef}>
+    <FolderListMouseGestureSurface
+      disableUserSelect={disableUserSelect}
+      hasWideMargins={hasWideMargins}
+      onClick={onClick}
+      onContextMenu={onContextMenu}
+      onMouseDown={onMouseDown}
+      surfaceRef={surfaceRef}
+    >
       {children}
     </FolderListMouseGestureSurface>
   ) : (
-    <div ref={surfaceRef} className={`${SURFACE_CLASS} ${hasWideMargins ? WIDE_MARGINS : PLAIN_MARGINS}`}>
+    <div
+      className={`${SURFACE_CLASS} ${hasWideMargins ? WIDE_MARGINS : PLAIN_MARGINS} ${disableUserSelect ? 'select-none' : ''}`}
+      onClick={onClick}
+      onContextMenu={onContextMenu}
+      onMouseDown={onMouseDown}
+      ref={surfaceRef}
+    >
       {children}
     </div>
   );

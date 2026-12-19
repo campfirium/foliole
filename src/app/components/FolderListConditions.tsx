@@ -6,7 +6,7 @@ import { folderListFieldLabel, formatFolderListFieldValue } from './folderListFi
 
 function describeFilter(field: FolderListTextField, filter: FolderListFilter, t: Translate) {
   if (filter.values?.length) {
-    return filter.values.map((value) => value ? formatFolderListFieldValue(field, value, t) : t('desktop.folderList.filter.empty')).join(' / ');
+    return filter.values.map((value) => value ? formatFolderListFieldValue(field, value, t, 'filter') : t('desktop.folderList.filter.empty')).join(' / ');
   }
   if (filter.contains) return t('desktop.folderList.filter.containsValue', { value: filter.contains.trim() });
   const isNumber = folderListFieldKind(field) === 'number';

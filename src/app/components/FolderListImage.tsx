@@ -5,7 +5,6 @@ import { createFolderListImageLoader } from '../../shared/platform/external/fold
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
 import { FolderListImageContext, isIconSized, retryStoredImage } from './folderListCardImage';
-import { FolderListImagePlaceholderIcon } from './FolderListViewIcons';
 
 /** Gives the rows of one list a shared image loader; a list without images loads nothing. */
 export function FolderListImageScope({ children, look }: {
@@ -38,12 +37,10 @@ export function FolderListImageSlot({ className, fit, nodeId, onReject, ratio, r
     return (
       <span
         aria-hidden="true"
-        className={`flex items-center justify-center overflow-hidden rounded-md bg-[rgb(var(--role-ink-rgb)/0.03)] text-foreground/18 ${className}`}
+        className={`block ${className}`}
         data-testid={`folder-list-image-placeholder-${nodeId}`}
         style={style}
-      >
-        <FolderListImagePlaceholderIcon />
-      </span>
+      />
     );
   }
   const isCover = fit === 'cover';

@@ -11,7 +11,14 @@ import type { FolderListTextField } from './folderListFields';
 
 export type FolderListShownPiece =
   | { kind: 'text'; text: string }
-  | { field: FolderListTextField; kind: 'field'; maxLines: FolderListFieldMaxLines; style: FolderListFieldStyle; text: string };
+  | {
+    field: FolderListTextField;
+    kind: 'field';
+    maxLines: FolderListFieldMaxLines;
+    reserveSpace: boolean;
+    style: FolderListFieldStyle;
+    text: string;
+  };
 
 export type FolderListShownLine =
   | { kind: 'image' }
@@ -45,25 +52,29 @@ function trimEdgeText(pieces: FolderListShownPiece[], hasField: boolean) {
   return pieces;
 }
 
+const PURE_SEPARATOR = /^[\s·|,，、/—-]+$/u;
+
 function buildFieldPiece(part: FolderListFieldPart, text: string): FolderListShownPiece {
   const defaults = defaultFolderListFieldPart(part.field);
   return {
     field: part.field as FolderListTextField,
     kind: 'field',
     maxLines: part.maxLines ?? defaults.maxLines ?? 1,
+    reserveSpace: Boolean(part.reserveSpace),
     style: part.style ?? defaults.style ?? 'muted',
     text
   };
 }
 
 /**
- * Resolves one side of a line. Typed text belongs to the field after it, so empty fields hide their attached text
- * and dangling edge separators.
+ * Resolves one side of a line. Pure separators only appear when non-empty fields sit on both sides (preventing
+ * double dots like `· ·`), while fields with `reserveSpace` keep their vertical slot when empty.
  */
 function resolveSide(parts: readonly FolderListViewPart[], read: ReadField): FolderListShownPiece[] {
   const pieces: FolderListShownPiece[] = [];
+  const reservedEmpty: FolderListFieldPart[] = [];
   let held = '';
-  let previousShown = true;
+  let previousShown = false;
   let hasField = false;
   let hasValue = false;
   for (const part of parts) {
@@ -75,16 +86,26 @@ function resolveSide(parts: readonly FolderListViewPart[], read: ReadField): Fol
     hasField = true;
     const value = read(part.field);
     if (value) {
-      if (held) pieces.push({ kind: 'text', text: held });
+      if (held && (!PURE_SEPARATOR.test(held) || hasValue)) pieces.push({ kind: 'text', text: held });
       pieces.push(buildFieldPiece(part, value));
       hasValue = true;
+      previousShown = true;
+    } else {
+      if (part.reserveSpace) reservedEmpty.push(part);
+      previousShown = false;
     }
     held = '';
-    previousShown = Boolean(value);
   }
-  if (previousShown && held) pieces.push({ kind: 'text', text: held });
-  if (hasField && !hasValue) return [];
-  return trimEdgeText(pieces, hasField).filter((piece) => piece.text.length > 0);
+  if ((previousShown || !hasField) && held) pieces.push({ kind: 'text', text: held });
+  if (hasField && !hasValue) {
+    const slot = reservedEmpty[0];
+    return slot ? [buildFieldPiece(slot, '')] : [];
+  }
+  const result = trimEdgeText(pieces, hasField).filter((piece) => piece.text.length > 0);
+  for (const emptyPart of reservedEmpty) {
+    if ((emptyPart.maxLines ?? 1) > 1) result.push(buildFieldPiece(emptyPart, ''));
+  }
+  return result;
 }
 
 /** Resolves each view line into image markers or left/right field groups with zero field-name special cases. */

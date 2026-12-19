@@ -1,4 +1,4 @@
-import type { MouseEvent as ReactMouseEvent, RefObject } from 'react';
+import type { MouseEvent as ReactMouseEvent, MutableRefObject, RefObject } from 'react';
 
 import { readFolderListFieldValue, readFolderListNodeTitle, type FolderListTextField } from '../../features/nodes/model/folderListFields';
 import { withFolderListFilter } from '../../features/nodes/model/folderListFilters';
@@ -24,41 +24,43 @@ import type { FolderListViewed } from './useFolderListViewed';
 
 interface BodyProps {
   activeNodeId: string | null | undefined;
+  justDraggedRef?: MutableRefObject<boolean>;
   picking: FolderListPicking;
   scrollElementRef: RefObject<HTMLDivElement | null>;
   selection: ReturnType<typeof useFolderListSelection>;
   viewed: FolderListViewed;
 }
 
-function useEntryReader({ activeNodeId, picking, selection, viewed }: BodyProps) {
+function useEntryReader({ activeNodeId, justDraggedRef, picking, selection, viewed }: BodyProps) {
   const t = useTranslation();
   const { data, look } = viewed;
   const readCell = (node: Node, field: FolderListTextField, place: 'cell' | 'line') => (
     formatFolderListFieldValue(field, readFolderListFieldValue(node, field, data), t, place)
   );
   const readEntry = (node: Node): Omit<FolderListEntryProps, 'lines'> => {
-    const { isPicking } = picking;
     const isEditing = viewed.draft.isEditing;
     const picked = !isEditing && picking.isPicked(node.id);
     const bulkSelected = selection.selectedNodeIds.length > 1 && selection.selectedNodeIds.includes(node.id);
     const stateValue = readFolderListFieldValue(node, 'state', data);
-    const handleOpenOrPick = (event: ReactMouseEvent) => {
-      if (!isEditing && (isPicking || event.shiftKey || event.metaKey || event.ctrlKey)) {
-        picking.pick(node.id, event.shiftKey);
-      } else {
-        selection.handleSelectNode(node.id, { ctrlKey: false, metaKey: false, shiftKey: false });
-      }
+    const handleOpen = (event: ReactMouseEvent) => {
+      event.stopPropagation();
+      if (isEditing) return;
+      selection.handleSelectNode(node.id, { ctrlKey: false, metaKey: false, shiftKey: false });
+    };
+    const handleSelect = (event: ReactMouseEvent) => {
+      if (isEditing || justDraggedRef?.current) return;
+      if (event.target instanceof Element && event.target.closest('button')) return;
+      event.stopPropagation();
+      picking.select(node.id, { additive: event.metaKey || event.ctrlKey, range: event.shiftKey });
     };
     return {
       bulkSelected,
       dimmed: stateValue === 'dismissed' || stateValue === 'shelved',
-      hasAnyPicked: !isEditing && isPicking,
-      highlighted: isPicking ? picked : bulkSelected || activeNodeId === node.id,
+      highlighted: picking.isPicking ? picked : bulkSelected || activeNodeId === node.id,
       look,
       node,
-      onClick: handleOpenOrPick,
-      onOpenTitle: handleOpenOrPick,
-      onPick: isEditing ? undefined : (range) => picking.pick(node.id, range),
+      onOpen: handleOpen,
+      onSelect: handleSelect,
       picked,
       title: readFolderListNodeTitle(node)
     };
@@ -84,8 +86,7 @@ function ViewedNodes(props: BodyProps) {
         {...shared} isEditing={draft.isEditing} look={look}
         readRow={(node) => ({
           ...readEntry(node),
-          readCell: (field) => readCell(node, field, 'cell'),
-          readingState: readFolderListFieldValue(node, 'state', viewed.data)
+          readCell: (field) => readCell(node, field, 'cell')
         })}
         renderHeading={(fields, grid, onPreviewWidth) => draft.isEditing ? (
           <FolderListTableHeadingEditor

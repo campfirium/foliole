@@ -43,7 +43,7 @@ function EnumChoices({ counts, field, filter, onFilter }: {
         onFilter({ values: chosen.includes(value) ? chosen.filter((entry) => entry !== value) : [...chosen, value] });
       }}
     >
-      <span>{value ? formatFolderListFieldValue(field, value, t) : t('desktop.folderList.filter.empty')}</span>
+      <span>{value ? formatFolderListFieldValue(field, value, t, 'filter') : t('desktop.folderList.filter.empty')}</span>
       <span className="ml-auto pl-4 tabular-nums text-foreground/45">{counts.get(value) ?? 0}</span>
     </AppDropdownMenuCheckItem>
   ));

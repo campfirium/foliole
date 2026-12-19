@@ -16,16 +16,19 @@ const FIELD_LABELS: Record<FolderListField, TranslationKey> = {
   dateImported: 'desktop.sort.fallback.dateImported',
   dateLastOpened: 'desktop.sort.key.lastOpened',
   dateSaved: 'desktop.sort.key.dateModified',
+  dives: 'desktop.folderList.field.dives',
   excerpts: 'desktop.folderList.field.excerpts',
   image: 'desktop.folderList.field.image',
   items: 'desktop.folderList.field.items',
   lastHandled: 'desktop.folderList.field.lastHandled',
+  location: 'desktop.folderList.field.location',
   nextAt: 'desktop.folderList.field.nextAt',
   opening: 'desktop.folderList.field.opening',
   priority: 'desktop.folderList.field.priority',
   reads: 'desktop.folderList.field.reads',
   state: 'desktop.folderList.field.state',
-  title: 'desktop.folderList.field.title'
+  title: 'desktop.folderList.field.title',
+  virtuals: 'desktop.folderList.field.virtuals'
 };
 const STATE_LABELS: Record<(typeof FOLDER_LIST_READING_STATES)[number], TranslationKey> = {
   active: 'desktop.folderList.state.active',
@@ -48,17 +51,23 @@ const COUNT_LABELS: Partial<Record<FolderListTextField, [one: TranslationKey, ma
 export const folderListFieldLabel = (field: FolderListField, t: Translate) => t(FIELD_LABELS[field]);
 export const folderListLayoutLabel = (layout: FolderListLayout, t: Translate) => t(LAYOUT_LABELS[layout]);
 
-/** The unnamed default view keeps a translated label until someone renames it. */
+/** Unnamed built-in starter views keep localized sample names until someone renames them. */
 export function folderListViewLabel(view: { id: string; look: FolderListViewLook }, t: Translate) {
-  return view.look.name || t('desktop.folderList.view.default');
+  if (view.look.name) return view.look.name;
+  if (view.id === 'table') return t('desktop.folderList.view.sample.table');
+  if (view.id === 'cards') return t('desktop.folderList.view.sample.cards');
+  return t('desktop.folderList.view.sample.list');
 }
 
-/** A value as people read it. A table column already says what it counts, so its cells hold the bare number. */
+/** A value as people read it. Ordinary active/unread states stay blank in cells/lines and show full labels in filters. */
 export function formatFolderListFieldValue(
-  field: FolderListTextField, value: FolderListFieldValue, t: Translate, place: 'cell' | 'line' = 'line'
+  field: FolderListTextField, value: FolderListFieldValue, t: Translate, place: 'cell' | 'filter' | 'line' = 'line'
 ) {
   if (value === null || value === '' || value === undefined) return '';
-  if (field === 'state') return t(STATE_LABELS[value as keyof typeof STATE_LABELS]);
+  if (field === 'state') {
+    if (place !== 'filter' && (value === 'active' || value === 'unhandled')) return '';
+    return t(STATE_LABELS[value as keyof typeof STATE_LABELS]);
+  }
   if (field === 'priority') return `P${value}`;
   const kind = folderListFieldKind(field);
   if (kind === 'date') return folderListFieldDay(value);

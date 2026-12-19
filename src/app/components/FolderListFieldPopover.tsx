@@ -141,6 +141,7 @@ export function FolderListFieldDetailPanel({ look, onChange, part }: {
   const style = part.style ?? defaults.style ?? 'muted';
   const maxLines = part.maxLines ?? defaults.maxLines ?? 1;
   const align = part.align ?? defaults.align ?? 'left';
+  const reserveSpace = Boolean(part.reserveSpace);
   const update = (patch: Partial<Omit<FolderListFieldPart, 'field'>>) => (
     onChange({ lines: withUpdatedFolderListField(look.lines, part.field, patch) })
   );
@@ -166,6 +167,16 @@ export function FolderListFieldDetailPanel({ look, onChange, part }: {
           </Pill>
         ))}
       </Section>
+      {look.layout !== 'table' && maxLines !== 0 ? (
+        <Section label={t('desktop.folderList.field.reserveSpace')}>
+          <Pill active={reserveSpace} onClick={() => update({ reserveSpace: true })}>
+            {t('desktop.folderList.field.reserveSpace.keep')}
+          </Pill>
+          <Pill active={!reserveSpace} onClick={() => update({ reserveSpace: false })}>
+            {t('desktop.folderList.field.reserveSpace.collapse')}
+          </Pill>
+        </Section>
+      ) : null}
       <Section label={t('desktop.folderList.field.align')}>
         {FOLDER_LIST_FIELD_ALIGNS.map((option) => (
           <Pill active={align === option} key={option} onClick={() => update({ align: option })}>

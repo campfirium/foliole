@@ -61,11 +61,11 @@ async function chooseView(page: Page, current: RegExp, next: RegExp) {
 }
 
 async function switchToCardsWithImage(page: Page) {
-  await chooseView(page, /^(View: Default|视图：全局默认)$/, /^(Edit view|编辑视图)$/);
-  const settings = page.getByRole('group', { name: /^(Edit view|编辑视图)$/ });
-  await settings.getByRole('button', { name: /^(Layout|布局) / }).click();
-  await page.getByRole('menuitem', { name: /^(Cards|卡片)$/ }).click();
-  await settings.getByRole('button', { name: /^(Save|保存)$/ }).click();
+  await chooseView(page, /^(View: List sample|视图：列表样例)$/, /^(Cards sample|卡片样例)$/);
+  await expect(folderList(page).getByTestId('folder-list-card-row').first()).toBeVisible();
+  await chooseView(page, /^(View: Cards sample|视图：卡片样例)$/, /^(Edit view|编辑视图)$/);
+  await folderList(page).getByRole('button', { name: /^(Image|图片)/ }).click();
+  await page.getByRole('group', { name: /^(Edit view|编辑视图)$/ }).getByRole('button', { name: /^(Save|保存)$/ }).click();
   await expect(folderList(page).getByTestId('folder-list-card-row').first()).toBeVisible();
 }
 
@@ -122,7 +122,7 @@ test('shows a folder as cards with uniform image slots and keeps the view and po
   await expect.poll(async () => Math.abs((await readScroll(page)).offset - before.offset)).toBeLessThan(2);
   await testInfo.attach('cards-after-returning', { body: await page.screenshot(), contentType: 'image/png' });
 
-  await chooseView(page, /^(View: Default|视图：全局默认)$/, /^(Edit view|编辑视图)$/);
+  await chooseView(page, /^(View: Cards sample|视图：卡片样例)$/, /^(Edit view|编辑视图)$/);
   await page.getByRole('button', { name: /^(Per row|每行) / }).click();
   await page.getByRole('menuitem', { name: /^(2 across|2 张)$/ }).click();
   await list.hover();
@@ -145,16 +145,16 @@ async function readFrame(page: Page) {
 
 async function changePickedAndUndo(page: Page, bar: Locator, shot: (name: string) => Promise<void>) {
   const row = folderList(page).getByRole('row').filter({ hasText: 'Cards topic 58' });
-  const readState = async () => (await row.innerText()).replace(/\d{4}-\d{2}-\d{2}/g, '');
-  const before = await readState();
-  for (const name of [/^(Shelve|搁置)$/, /^Dismiss$/]) {
+  const isDimmed = async () => (await row.getAttribute('data-node-dimmed')) === 'true';
+  expect(await isDimmed()).toBe(false);
+  for (const name of [/^(Shelve|搁置)$/, /^(Dismiss|归档)$/]) {
     await bar.getByRole('button', { name: /^(Actions|操作)$/ }).click();
     await page.getByRole('menuitem', { name }).click();
     await expect(bar.getByRole('status')).toContainText('3');
-    expect(await readState()).not.toBe(before);
+    await expect.poll(isDimmed).toBe(true);
     await shot(`picked-${name.source.includes('Shelve') ? 'shelved' : 'dismissed'}`);
     await bar.getByRole('button', { name: /^(Undo|撤销)$/ }).click();
-    await expect.poll(readState).toBe(before);
+    await expect.poll(isDimmed).toBe(false);
   }
   await bar.getByRole('button', { name: /^(Actions|操作)$/ }).click();
   await page.getByRole('menuitem', { name: /^(Set priority…|设置优先级…)$/ }).click();
@@ -164,13 +164,14 @@ async function changePickedAndUndo(page: Page, bar: Locator, shot: (name: string
   await expect(bar.getByRole('status')).toHaveCount(0);
 }
 
-test('edits every layout in place, filters a table and tidies picked topics via header Actions', async ({ desktopWindow: page }, testInfo) => {
+test('edits every layout in place, filters a table and tidies picked topics via right-click and header Actions', async ({ desktopWindow: page }, testInfo) => {
   const shot = async (name: string) => testInfo.attach(name, { body: await page.screenshot(), contentType: 'image/png' });
   await seedFolder(page);
   const list = folderList(page);
+  await expect(list.getByRole('checkbox')).toHaveCount(0);
   await shot('list');
   expect(await readHorizontalOverflow(page)).toBe(0);
-  await chooseView(page, /^(View: Default|视图：全局默认)$/, /^(Edit view|编辑视图)$/);
+  await chooseView(page, /^(View: List sample|视图：列表样例)$/, /^(Edit view|编辑视图)$/);
   await shot('list-editing');
   const listFrame = await readFrame(page);
   expect(Math.abs(listFrame.bar - listFrame.target)).toBeLessThan(40);
@@ -199,14 +200,20 @@ test('edits every layout in place, filters a table and tidies picked topics via 
   await page.keyboard.press('Escape');
   await expect(list.getByTestId('folder-list-count')).toHaveText('11 / 60');
 
-  await list.getByRole('checkbox', { name: /^(Select all|全选)$/ }).click();
+  const row59 = list.getByTestId('folder-list-cell-dateSaved-cards-topic-59');
+  const row57 = list.getByTestId('folder-list-cell-dateSaved-cards-topic-57');
+  await row59.click({ button: 'right' });
+  const ctx = page.getByTestId('folder-list-context-menu');
+  await expect(ctx).toBeVisible();
+  await shot('table-context-menu');
+  await ctx.getByRole('menuitem', { name: /^(Select all|全选)$/ }).click();
   const selectAllBar = list.getByRole('toolbar', { name: /^(Select several|多选)$/ });
   await expect(selectAllBar).toContainText('11');
-  await selectAllBar.getByRole('checkbox', { name: /^(Clear|全部清除)$/ }).click();
+  await selectAllBar.getByRole('button', { name: /^(Clear|全部清除)$/ }).click();
   await expect(selectAllBar).toHaveCount(0);
 
-  await list.getByRole('checkbox', { name: /^(Select Cards topic 59|选择 Cards topic 59)$/ }).click({ force: true });
-  await list.getByRole('checkbox', { name: /^(Select Cards topic 57|选择 Cards topic 57)$/ }).click({ force: true, modifiers: ['Shift'] });
+  await row59.click();
+  await row57.click({ modifiers: ['Shift'] });
   const bar = list.getByRole('toolbar', { name: /^(Select several|多选)$/ });
   await expect(bar).toContainText('3');
   await shot('table-picking');

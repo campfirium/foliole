@@ -3,7 +3,6 @@ import type { TranslationKey } from '../../shared/localization/translations';
 import { AppButton } from '../../shared/ui';
 
 import { FolderListBulkActionsMenu } from './FolderListBulkActionsMenu';
-import { FolderListSelectAllBox } from './FolderListPickBox';
 import type { FolderListPickAction, FolderListPickResult, useFolderListPickActions } from './useFolderListPickActions';
 import type { FolderListPicking } from './useFolderListPicking';
 
@@ -57,16 +56,13 @@ export function FolderListBulkHeader({ actions, onAddToDive, onAddToIndex, picki
       className="folder-list-header relative flex min-h-8 flex-wrap items-center gap-3 border-b border-transparent pb-3"
       role="toolbar"
     >
-      <FolderListSelectAllBox
-        allPicked={picking.allPicked}
-        className="absolute -left-[26px] top-[7px]"
-        onToggle={picking.toggleAll}
-        somePicked={picking.somePicked}
-      />
       <span className="text-[13px] font-medium tabular-nums text-foreground">
         {t('desktop.folderList.pick.count', { count: String(picking.pickedIds.length) })}
       </span>
       <FolderListBulkActionsMenu actions={actions} onAddToDive={onAddToDive} onAddToIndex={onAddToIndex} />
+      <AppButton onClick={picking.toggleAll} size="sm" variant="ghost">
+        {picking.allPicked ? t('desktop.folderList.pick.clear') : t('desktop.folderList.pick.all')}
+      </AppButton>
       <div className="ml-auto flex items-center gap-2">
         <FolderListPickUndoNotice onDismiss={actions.dismissResult} result={actions.result} />
         <AppButton onClick={picking.clear} size="sm" variant="ghost">{t('common.cancel')}</AppButton>
