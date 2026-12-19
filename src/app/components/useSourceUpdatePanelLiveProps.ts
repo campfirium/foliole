@@ -1,5 +1,3 @@
-import { useEffect } from 'react';
-
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
 
 import type { DocumentSourceUpdatePanelProps } from './DocumentSourceUpdatePanel';
@@ -21,11 +19,6 @@ export function useSourceUpdatePanelLiveProps(
     snapshots.setUpdated(content);
     if (content !== props.manualContent) props.onManualContentChange(content);
   };
-  useEffect(() => {
-    if (props.open && props.comparisonMode === 'manual' && snapshots.updated !== props.manualContent) {
-      props.onManualContentChange(snapshots.updated);
-    }
-  }, [props, snapshots.updated]);
   return {
     ...props,
     currentContent: snapshots.current,
