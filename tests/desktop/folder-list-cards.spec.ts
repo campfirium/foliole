@@ -183,6 +183,8 @@ test('edits every layout in place, filters a table and tidies picked topics via 
   expect(cardsFrame.target).toBeLessThan(cardsFrame.bar / 2);
 
   await settings.getByRole('button', { name: /^(Table|表格)$/ }).click();
+  await list.getByRole('button', { name: /^\+ (Column|列)$/ }).click();
+  await page.getByRole('menuitem', { name: /^(Reading state|阅读状态)$/ }).click();
   await shot('table-editing');
   await settings.getByRole('button', { name: /^(Save|保存)$/ }).click();
 

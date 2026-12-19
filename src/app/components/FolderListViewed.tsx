@@ -71,7 +71,7 @@ export function FolderListViewed(props: FolderListViewedProps) {
   const viewed = useFolderListViewed(props);
   const { draft, filters, look, state } = viewed;
   const picking = useFolderListPicking(state.filteredNodes);
-  const pickActions = useFolderListPickActions(picking.pickedIds, props.onOpenMoveToNode);
+  const pickActions = useFolderListPickActions(picking.pickedIds, props.onOpenMoveToNode, picking.clear);
   const addToDive = useWorkspaceAddToDive();
   const [indexedIds, setIndexedIds] = useState<string[] | null>(null);
   const selection = useFolderListSelection({

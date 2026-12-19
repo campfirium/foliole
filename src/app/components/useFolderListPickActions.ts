@@ -88,7 +88,7 @@ function usePickResult() {
 
 type PickRun = ReturnType<typeof usePickResult>;
 
-function useRemovePicked(pickedIds: string[], begin: PickRun['begin'], finish: PickRun['finish']) {
+function useRemovePicked(pickedIds: string[], begin: PickRun['begin'], finish: PickRun['finish'], onClear?: () => void) {
   const t = useTranslation();
   return () => {
     const signal = begin();
@@ -102,6 +102,7 @@ function useRemovePicked(pickedIds: string[], begin: PickRun['begin'], finish: P
       if (!confirmed || signal.aborted) return;
       store().deleteNodes(ids);
       await waitForWorkspace((state) => ids.every((id) => state.trashedNodeIds.includes(id)), signal);
+      onClear?.();
       finish(signal, { action: 'delete', count: ids.length, ...undoLatest() });
     })() });
   };
@@ -183,12 +184,14 @@ function createScheduleActions(pickedIds: string[], begin: PickRun['begin'], fin
 }
 
 export function useFolderListPickActions(
-  pickedIds: string[], onOpenMoveToNode: ((snapshots?: CurrentViewTopicSnapshot[]) => void) | undefined
+  pickedIds: string[],
+  onOpenMoveToNode: ((snapshots?: CurrentViewTopicSnapshot[]) => void) | undefined,
+  onClearSelection?: () => void
 ) {
   const nodesById = useWorkspaceStore((state) => state.nodesById);
   const targets = useMemo(() => resolvePickTargets(pickedIds, nodesById), [nodesById, pickedIds]);
   const { begin, dismissResult, finish, result } = usePickResult();
-  const remove = useRemovePicked(pickedIds, begin, finish);
+  const remove = useRemovePicked(pickedIds, begin, finish, onClearSelection);
   const schedule = createScheduleActions(pickedIds, begin, finish);
   return {
     dismissResult,
@@ -202,6 +205,7 @@ export function useFolderListPickActions(
       })));
       const moved = (state: WorkspaceState) => nodes.filter((node) => state.nodesById[node.id]?.parentNodeId !== node.parentNodeId);
       await waitForWorkspace((state) => moved(state).length > 0, signal);
+      onClearSelection?.();
       finish(signal, { action: 'move', count: moved(store()).length, ...undoLatest() });
     }),
     remove,

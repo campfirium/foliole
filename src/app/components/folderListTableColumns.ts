@@ -17,10 +17,10 @@ export const isNumberColumn = (field: FolderListField) => field !== 'image' && f
 
 export function defaultFolderListColumnWidth(field: FolderListField): { grow: number; min: number } {
   if (field === 'image') return { grow: 0, min: IMAGE_COLUMN_PX };
-  if (field === 'title') return { grow: 3, min: 220 };
-  if (field === 'opening') return { grow: 3, min: 220 };
-  if (field === 'author') return { grow: 1, min: 112 };
-  return { grow: 0, min: { date: 118, enum: 128, number: 82, text: 128 }[folderListFieldKind(field)] };
+  if (field === 'title') return { grow: 3, min: 160 };
+  if (field === 'opening') return { grow: 2, min: 150 };
+  if (field === 'author') return { grow: 1, min: 96 };
+  return { grow: 0, min: { date: 102, enum: 108, number: 72, text: 108 }[folderListFieldKind(field)] };
 }
 
 /** Every row is its own grid, so columns line up because all rows share these widths. */

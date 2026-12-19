@@ -115,7 +115,7 @@ it('resizes a table column by dragging and resets it on double-click', async () 
   fireEvent.mouseDown(resizer, { clientX: 100 });
   fireEvent.mouseMove(window, { clientX: 160 });
   fireEvent.mouseUp(window);
-  await waitFor(() => expect(stored().views.tbl?.columnWidths?.title).toBe(280));
+  await waitFor(() => expect(stored().views.tbl?.columnWidths?.title).toBe(220));
   fireEvent.doubleClick(resizer);
   await waitFor(() => expect(stored().views.tbl?.columnWidths?.title).toBeUndefined());
 });
