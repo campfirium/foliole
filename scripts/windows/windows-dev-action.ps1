@@ -81,7 +81,8 @@ try {
           $runnerExit = $LASTEXITCODE
         }
         if ($runnerExit -eq 0) {
-          & $systemNode $lockedNpmCli ci --offline --ignore-scripts
+          # Peer checks would look up registry metadata that the tarball bundle lacks.
+          & $systemNode $lockedNpmCli ci --offline --ignore-scripts --legacy-peer-deps
           $runnerExit = $LASTEXITCODE
         }
         if ($runnerExit -eq 0) {

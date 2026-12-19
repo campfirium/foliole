@@ -13,9 +13,9 @@ import {
 it('builds the install command from the requested mode and defaults to npm ci', () => {
   const paths = { repoRoot: 'D:\\C\\foliole', systemNpmCli: 'npm-cli.js' };
   expect(windowsPreflightDependencyCommands(paths)[0].args)
-    .toEqual(['npm-cli.js', 'ci', '--offline', '--ignore-scripts']);
+    .toEqual(['npm-cli.js', 'ci', '--offline', '--ignore-scripts', '--legacy-peer-deps']);
   expect(windowsPreflightDependencyCommands(paths, { ciArgs: ['--no-save'], ciCommand: 'install' })[0].args)
-    .toEqual(['npm-cli.js', 'install', '--offline', '--ignore-scripts', '--no-save']);
+    .toEqual(['npm-cli.js', 'install', '--offline', '--ignore-scripts', '--legacy-peer-deps', '--no-save']);
 });
 
 it('does not reuse a dependency tree that another install mode left behind', async () => {

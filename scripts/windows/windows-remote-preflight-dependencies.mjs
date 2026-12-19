@@ -32,7 +32,7 @@ function installedStamp(fsApi, repoRoot) {
 // that cannot fetch prebuilt binaries.
 export function windowsPreflightDependencyCommands(paths, { ciArgs = [], ciCommand = 'ci' } = {}) {
   return [
-    { args: [paths.systemNpmCli, ciCommand, '--offline', '--ignore-scripts', ...ciArgs], stage: 'dependencies',
+    { args: [paths.systemNpmCli, ciCommand, '--offline', '--ignore-scripts', '--legacy-peer-deps', ...ciArgs], stage: 'dependencies',
       timeoutMs: 45 * 60_000 },
     { args: [path.join(paths.repoRoot, 'scripts', 'windows', 'windows-electron-offline-prepare.mjs'),
       WINDOWS_PREFLIGHT_RUNTIME_ROOT, '--native-headers'], stage: 'dependencies-electron', timeoutMs: 20 * 60_000 },

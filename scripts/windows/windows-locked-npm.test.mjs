@@ -44,5 +44,5 @@ it('runs the internal-install dependency install with the locked npm', () => {
   expect(source).not.toContain('$systemNpmCli ci');
   expect(source).toContain('$lockedNpmCli = & $systemNode $lockedNpm');
   expect(source).toContain('& $systemNode $npmImporter $lockedNpmCli');
-  expect(source).toContain('& $systemNode $lockedNpmCli ci --offline --ignore-scripts');
+  expect(source).toContain('& $systemNode $lockedNpmCli ci --offline --ignore-scripts --legacy-peer-deps');
 });
