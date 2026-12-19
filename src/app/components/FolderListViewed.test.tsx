@@ -234,13 +234,15 @@ it('shows the default view as an icon, filters from any layout, and hides duplic
   expect(titles()).toHaveLength(4);
 });
 
-it('shows a one-time Preview callout pointing at the view button and remembers dismissal', async () => {
+it('keeps the one-time custom views tip through Escape and the view menu until it is closed', async () => {
   window.localStorage.removeItem(FOLDER_LIST_VIEWS_CALLOUT_STORAGE_KEY);
   const view = await renderFolder();
-  const callout = screen.getByTestId('folder-list-view-callout');
-  expect(callout).toHaveTextContent('Custom views are now available');
-  expect(callout).toHaveTextContent('Preview');
-  fireEvent.click(within(callout).getByRole('button', { name: 'Close' }));
+  const tip = screen.getByTestId('folder-list-view-callout');
+  expect(tip).toHaveTextContent('Custom views (preview)');
+  fireEvent.keyDown(document.body, { key: 'Escape' });
+  openMenu(/^View: /);
+  fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+  fireEvent.click(within(screen.getByTestId('folder-list-view-callout')).getByRole('button', { name: 'Close' }));
   expect(screen.queryByTestId('folder-list-view-callout')).toBeNull();
   view.unmount();
 

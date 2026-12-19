@@ -14,6 +14,7 @@ import { FolderListContextMenu, type FolderListContextMenuState } from './Folder
 import { FolderListFilterMenu } from './FolderListFilterMenu';
 import { FolderListScrollSurface } from './FolderListMouseGestureSurface';
 import { FolderListSortMenu } from './FolderListSortMenu';
+import { FolderListViewCallout } from './FolderListViewCallout';
 import { FolderListViewControls } from './FolderListViewControls';
 import { FolderListViewedBody } from './FolderListViewedBody';
 import { FolderListViewLayout } from './FolderListViewLayout';
@@ -127,6 +128,7 @@ export function FolderListViewed(props: FolderListViewedProps) {
           viewControls={<FolderListHeaderActions nodesById={props.nodesById} trashedNodeIds={props.trashedNodeIds ?? []} viewed={viewed} />}
           wide={look.layout === 'table' || look.layout === 'cards'}
         >
+          <FolderListViewCallout isEditing={draft.isEditing} onEdit={draft.edit} />
           <FolderListConditions
             conditions={activeFolderListFilters(filters)}
             onClearAll={() => viewed.setFilters({})}

@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
-import { useDismissibleSurface } from '../../shared/ui/useDismissibleSurface';
 
 export const FOLDER_LIST_VIEWS_CALLOUT_STORAGE_KEY = 'foliole-folder-list-views-preview-callout-dismissed';
 
@@ -21,60 +20,46 @@ function writeDismissed() {
   }
 }
 
-/** One-time discovery state for the custom folder-list views preview callout. */
-export function useFolderListViewCallout(disabled: boolean) {
+/** A one-time line above the list announcing custom views; only its own buttons retire it. */
+export function FolderListViewCallout({ isEditing, onEdit }: { isEditing: boolean; onEdit: () => void }) {
+  const t = useTranslation();
   const [dismissed, setDismissed] = useState(readDismissed);
-  const visible = !disabled && !dismissed;
   const dismiss = useCallback(() => {
     writeDismissed();
     setDismissed(true);
   }, []);
-  useDismissibleSurface({ enabled: visible, onDismiss: dismiss });
-  return { dismiss, visible };
-}
-
-/** Floating callout anchored beneath the view icon button with a Preview badge. */
-export function FolderListViewCallout({ onDismiss, visible }: {
-  onDismiss: () => void;
-  visible: boolean;
-}) {
-  const t = useTranslation();
-  if (!visible) return null;
+  if (dismissed || isEditing) return null;
   return (
     <div
       aria-label={t('desktop.folderList.view.callout.title')}
-      className="absolute right-0 top-full z-local-raised mt-2.5 w-[316px] max-w-[calc(100vw-2rem)] rounded-lg border border-[var(--app-control-border-color)] bg-[var(--role-popover-bg,var(--role-content-bg))] p-3.5 text-left shadow-md"
+      className="mb-1 flex items-center gap-4 border-b border-[var(--role-content-line)] py-1.5 text-sm"
       data-testid="folder-list-view-callout"
+      data-view-edit="tip"
       role="status"
     >
-      <span
-        aria-hidden="true"
-        className="absolute -top-[6px] right-[11px] h-2.5 w-2.5 rotate-45 border-l border-t border-[var(--app-control-border-color)] bg-[var(--role-popover-bg,var(--role-content-bg))]"
-      />
-      <div className="flex items-start gap-2">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-          <span className="text-[13.5px] font-medium leading-5 text-foreground">
-            {t('desktop.folderList.view.callout.title')}
-          </span>
-          <span className="inline-flex items-center rounded-sm bg-[rgb(var(--role-accent-rgb)/0.12)] px-1.5 py-0.5 text-[11px] font-medium leading-none text-[rgb(var(--role-accent-rgb))]">
-            {t('desktop.folderList.view.callout.badge')}
-          </span>
-        </div>
-        <button
-          aria-label={t('desktop.folderList.view.callout.close')}
-          className="-mr-1 -mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-[13px] text-foreground/45 transition-colors hover:bg-[rgb(var(--role-ink-rgb)/0.06)] hover:text-foreground"
-          onClick={(event) => {
-            event.stopPropagation();
-            onDismiss();
-          }}
-          type="button"
-        >
-          ✕
-        </button>
-      </div>
-      <p className="mt-1.5 text-[12.5px] leading-[1.6] text-foreground/66">
+      <p className="m-0 min-w-0 flex-1 text-foreground/64">
+        <span className="font-medium text-foreground">{t('desktop.folderList.view.callout.title')}</span>
+        {' · '}
         {t('desktop.folderList.view.callout.body')}
       </p>
+      <button
+        className="h-8 shrink-0 rounded-md px-2 font-medium text-foreground transition-colors hover:bg-[rgb(var(--role-ink-rgb)/0.04)]"
+        onClick={() => {
+          dismiss();
+          onEdit();
+        }}
+        type="button"
+      >
+        {t('desktop.folderList.view.edit')}
+      </button>
+      <button
+        aria-label={t('desktop.folderList.view.callout.close')}
+        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-foreground/45 transition-colors hover:bg-[rgb(var(--role-ink-rgb)/0.04)] hover:text-foreground"
+        onClick={dismiss}
+        type="button"
+      >
+        ✕
+      </button>
     </div>
   );
 }
