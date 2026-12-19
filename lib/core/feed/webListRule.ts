@@ -1,17 +1,19 @@
 /**
  * A subscription to a web page that has no feed. Which links on the page are
  * its posts is kept in the address fragment, so it travels with the
- * subscription without any schema of its own.
+ * subscription without any schema of its own. A rule is either the shape the
+ * posts' addresses share, which starts with a slash, or the CSS selector of
+ * their links, which cannot start with one.
  */
 const MARKER = '#foliole-list=';
 
-export function webListAddress(pageUrl: string, shape: string) {
+export function webListAddress(pageUrl: string, rule: string) {
   const url = new URL(pageUrl);
   url.hash = '';
-  return `${url.toString()}${MARKER}${encodeURIComponent(shape)}`;
+  return `${url.toString()}${MARKER}${encodeURIComponent(rule)}`;
 }
 
-export function webListShape(address: string) {
+export function webListRuleOf(address: string) {
   const at = address.indexOf(MARKER);
   if (at < 0) return null;
   try {
@@ -19,6 +21,16 @@ export function webListShape(address: string) {
   } catch {
     return null;
   }
+}
+
+/** The part of an address that says which list of the page it follows; empty for an ordinary feed. */
+export function webListFragment(address: string) {
+  const at = address.indexOf(MARKER);
+  return at < 0 ? '' : address.slice(at);
+}
+
+export function isWebListSelector(rule: string) {
+  return !rule.startsWith('/');
 }
 
 /**

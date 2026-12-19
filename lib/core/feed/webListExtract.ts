@@ -11,6 +11,7 @@ export interface WebListEntry {
 
 export interface WebList {
   entries: WebListEntry[];
+  /** The rule that finds this list again: the shape of its addresses, or the selector that picked it. */
   shape: string;
 }
 
@@ -21,6 +22,8 @@ export interface WebPageLists {
 
 const MIN_ENTRIES = 3;
 const MAX_LISTS = 4;
+/** Far more than one fetch stores; keeps a selector that matches a whole archive cheap. */
+const MAX_SELECTED = 300;
 const MIN_TITLE = 8;
 const MIN_WIDE_TITLE = 4;
 /** Account links repeat beside every post and never are posts. */
@@ -142,6 +145,38 @@ export function extractWebLists(html: string, pageUrl: string): WebPageLists {
     lists: distinctLists(scored.map((entry) => entry.list)).slice(0, MAX_LISTS),
     title: pageTitle
   };
+}
+
+/**
+ * The posts a saved CSS selector picks: every web link it matches, to any site
+ * and however short its text, in page order. Finds no list when there is none.
+ */
+export function extractSelectedWebList(html: string, pageUrl: string, selector: string): WebPageLists {
+  const { document } = parseHTML(html);
+  const page = new URL(pageUrl);
+  page.hash = '';
+  const found = new Map<string, Node>();
+  for (const anchor of document.querySelectorAll(selector) as unknown as Node[]) {
+    const href = anchor.tagName === 'A' ? anchor.getAttribute('href') : null;
+    if (!href || !URL.canParse(href, page)) continue;
+    const url = new URL(href, page);
+    url.hash = '';
+    if (!/^https?:$/.test(url.protocol) || url.href === page.href) continue;
+    // A card often links twice (picture and title): the longer text names it.
+    const known = found.get(url.href);
+    if (known ? linkTitle(anchor).length > linkTitle(known).length : found.size < MAX_SELECTED) found.set(url.href, anchor);
+  }
+  const anchors = new Set(found.values());
+  const entries = [...found].map(([url, anchor]) => {
+    const others = new Set(anchors);
+    others.delete(anchor);
+    const box = entryBox(anchor, others);
+    const own = linkTitle(anchor);
+    const title = isTitle(own) ? own : textOf(box.querySelector(HEADING) as Node | null) || own;
+    const time = box.querySelector('time') as Node | null;
+    return { publishedAt: normalizeFeedDate(time?.getAttribute('datetime') || textOf(time)), title: title.slice(0, 300), url };
+  });
+  return { lists: entries.length ? [{ entries, shape: selector }] : [], title: textOf(document.querySelector('title') as Node | null) };
 }
 
 export function webListFeedItems(list: WebList): ParsedFeedItem[] {

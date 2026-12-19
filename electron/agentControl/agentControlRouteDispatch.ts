@@ -133,11 +133,11 @@ const VIRTUAL_FOLDER_ROUTES: Record<string, Handler> = {
 
 const NETWORK_ROUTES: Record<string, Handler> = {
   '/agent-control/v1/web-capture/inspect': handleWebCaptureInspect,
-  '/agent-control/v1/web-capture/refetch-post': handleWebCaptureRefetchPost
+  '/agent-control/v1/web-capture/refetch-post': handleWebCaptureRefetchPost,
+  '/agent-control/v1/web-capture/rules-save': handleWebCaptureRulesSave
 };
 
 const WEB_CAPTURE_ROUTES: Record<string, Handler> = {
   '/agent-control/v1/web-capture/rules-delete': handleWebCaptureRulesDelete,
-  '/agent-control/v1/web-capture/rules-list': handleWebCaptureRulesList,
-  '/agent-control/v1/web-capture/rules-save': handleWebCaptureRulesSave
+  '/agent-control/v1/web-capture/rules-list': handleWebCaptureRulesList
 };

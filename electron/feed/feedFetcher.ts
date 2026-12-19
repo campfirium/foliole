@@ -21,7 +21,7 @@ import {
   type FeedSubscription
 } from '../../lib/core/feed/feedStore.js';
 import type { FeedResponseInput, FeedResponseResult } from '../../lib/core/feed/processFeedResponse.js';
-import { webListAddress, webListShape } from '../../lib/core/feed/webListRule.js';
+import { webListAddress, webListRuleOf } from '../../lib/core/feed/webListRule.js';
 
 import { describeHttpStatus, FeedSubscriptionError, findMovedFeed, sniffFeed, type FeedOkResponse } from './feedDiscovery.js';
 import { createFeedBackfillBudget, pageBackForGap, type FeedBackfillBudget } from './feedGapBackfill.js';
@@ -94,7 +94,6 @@ export async function addFeedSubscription(deps: FeedFetcherDeps, input: AddFeedS
   // Like a stored subscription: only an address that is itself private reaches the local network.
   const allowPrivateNetwork = allowLocal && isPrivateNetworkFeedUrl(inputUrl);
   const { feedUrl, parsed: feed, response: okResponse } = await loadSubscribableFeed(deps, inputUrl, input.siteUrl ?? null, allowPrivateNetwork);
-  const now = (deps.now ?? Date.now)();
   return deps.withDatabase((sqlite) => {
     ensureFeedSidecar(sqlite, deps.sidecarPath());
     const duplicate = findKnownFeedSubscription(sqlite, feedUrl);
@@ -102,26 +101,38 @@ export async function addFeedSubscription(deps: FeedFetcherDeps, input: AddFeedS
       if (inputUrl !== feedUrl) rememberFeedAddress(sqlite, duplicate.id, inputUrl);
       return { created: false, inserted: 0, subscription: duplicate };
     }
-    const subscription = insertFeedSubscription(sqlite, {
-      feedUrl,
-      groupName: input.groupName ?? null,
-      now: iso(now),
-      siteUrl: feed.siteUrl,
-      title: input.title?.trim() || feed.title || new URL(feedUrl).hostname
-    });
-    if (inputUrl !== feedUrl) rememberFeedAddress(sqlite, subscription.id, inputUrl);
-    // A list page only carries titles and links: the article comes from each post's own page.
-    if (webListShape(feedUrl)) updateFeedSubscription(sqlite, subscription.id, { autoFullText: true }, iso(now));
-    const inserted = ingestFeedItems(sqlite, {
-      firstFetch: true, items: feed.items, now: iso(now), siteName: subscription.title, sourceId: subscription.id
-    });
-    recordFeedFetchOutcome(sqlite, subscription.id, {
-      at: iso(now), error: null, etag: okResponse.etag, lastModified: okResponse.lastModified,
-      nextFetchAt: iso(now + FEED_REFRESH_INTERVAL_MS)
-    });
-    if (inserted.length > 0) deps.onInserted?.(subscription.id, inserted);
-    return { created: true, inserted: inserted.length, subscription: getFeedSubscription(sqlite, subscription.id)! };
+    return storeNewFeedSubscription(deps, sqlite, { ...input, feed, feedUrl, inputUrl, response: okResponse });
   });
+}
+
+/** Stores a subscription just fetched for the first time, with its newest posts. */
+export function storeNewFeedSubscription(deps: FeedFetcherDeps, sqlite: DatabaseMigrationTarget, input: Pick<AddFeedSubscriptionInput, 'groupName' | 'title'> & {
+  feed: Extract<FeedResponseResult, { kind: 'feed' }>;
+  feedUrl: string;
+  inputUrl: string;
+  response: FeedOkResponse;
+}) {
+  const { feed, feedUrl, inputUrl, response } = input;
+  const now = (deps.now ?? Date.now)();
+  const subscription = insertFeedSubscription(sqlite, {
+    feedUrl,
+    groupName: input.groupName ?? null,
+    now: iso(now),
+    siteUrl: feed.siteUrl,
+    title: input.title?.trim() || feed.title || new URL(feedUrl).hostname
+  });
+  if (inputUrl !== feedUrl) rememberFeedAddress(sqlite, subscription.id, inputUrl);
+  // A list page only carries titles and links: the article comes from each post's own page.
+  if (webListRuleOf(feedUrl)) updateFeedSubscription(sqlite, subscription.id, { autoFullText: true }, iso(now));
+  const inserted = ingestFeedItems(sqlite, {
+    firstFetch: true, items: feed.items, now: iso(now), siteName: subscription.title, sourceId: subscription.id
+  });
+  recordFeedFetchOutcome(sqlite, subscription.id, {
+    at: iso(now), error: null, etag: response.etag, lastModified: response.lastModified,
+    nextFetchAt: iso(now + FEED_REFRESH_INTERVAL_MS)
+  });
+  if (inserted.length > 0) deps.onInserted?.(subscription.id, inserted);
+  return { created: true, inserted: inserted.length, subscription: getFeedSubscription(sqlite, subscription.id)! };
 }
 
 /**
@@ -153,7 +164,7 @@ async function fetchSubscription(deps: FeedFetcherDeps, subscription: FeedSubscr
     lastModified: subscription.lastModified,
     url: feedUrl
   }, now);
-  const webList = webListShape(feedUrl);
+  const webList = webListRuleOf(feedUrl);
   if (response.kind === 'not-modified') return { kind: 'unchanged' as const };
   const neverFetched = subscription.lastSuccessAt === null;
   if (response.kind === 'http-error') {
@@ -235,7 +246,7 @@ export async function refreshFeedSubscription(
       return !hasSeenFeedItems(sqlite, sourceId);
     });
   // A list page has no older pages to read back through.
-  const gap = outcome.kind === 'fetched' && !firstFetch && !webListShape(subscription.feedUrl) ? await closeFeedGap(deps, subscription, outcome, budget) : null;
+  const gap = outcome.kind === 'fetched' && !firstFetch && !webListRuleOf(subscription.feedUrl) ? await closeFeedGap(deps, subscription, outcome, budget) : null;
   const result = await deps.withDatabase((sqlite) => {
     if (outcome.kind === 'failed') {
       recordFeedFetchOutcome(sqlite, sourceId, {

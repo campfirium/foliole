@@ -119,7 +119,7 @@ it('keeps the library usable while a slow website answers', async () => {
   pageFetch.mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
   const waiting = inspect({ url: FINAL_URL });
   await vi.waitFor(() => expect(pageFetch).toHaveBeenCalled());
-  expect((await command('rules-list')).body).toEqual({ rules: [] });
+  expect((await command('rules-list')).body).toEqual({ list_rules: [], rules: [] });
   answer(new Response('denied', { status: 403 }));
   expect((await waiting).body.result).toEqual({ http_status: 403, reason: 'blocked', status: 'failed' });
 });

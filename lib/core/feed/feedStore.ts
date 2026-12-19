@@ -73,6 +73,8 @@ export function ingestFeedItems(sqlite: DatabaseMigrationTarget, input: {
   sourceId: string;
 }) {
   const now = input.now ?? new Date().toISOString();
+  // Posts without a date keep the order their feed or page lists them in.
+  const undatedSortAt = (index: number) => new Date(Date.parse(now) - index).toISOString();
   const limit = input.limit ?? (input.firstFetch ? FEED_FIRST_FETCH_LIMIT : FEED_FETCH_ITEM_LIMIT);
   const seen = sqlite.prepare('SELECT 1 FROM feed.feed_item_dedup WHERE source_id = ? AND dedup_key = ?');
   const remember = sqlite.prepare('INSERT INTO feed.feed_item_dedup (source_id, dedup_key, item_id) VALUES (?, ?, ?)');
@@ -97,7 +99,7 @@ export function ingestFeedItems(sqlite: DatabaseMigrationTarget, input: {
       insert.run(
         id, input.sourceId, item.url, item.title, item.author, input.siteName, item.publishedAt, item.summary,
         item.imageUrl, item.content, item.contentKind, item.wordCount, now, item.updatedAt ?? now,
-        item.publishedAt ?? now, feedTopicNodeIdFor(id), feedBodyHash(item.content), item.dedupKey,
+        item.publishedAt ?? undatedSortAt(inserted.length), feedTopicNodeIdFor(id), feedBodyHash(item.content), item.dedupKey,
         item.categories?.length ? JSON.stringify(item.categories) : null
       );
       recordFeedSyncChange(sqlite, 'feed_item', id, now);

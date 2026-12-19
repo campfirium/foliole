@@ -108,7 +108,7 @@ export const AGENT_CONTROL_ROUTE_REGISTRY = /** @type {const} */ ([
   registryRoute('product', 'POST', 'web-capture/inspect', 'webCapture.inspect', {
     capabilityOrder: 23,
     cli: cliRoute('web-capture/inspect', 'Show what importing a web page gives, or try a rule without saving it.', optionalAndRequired(
-      ['content-selector', 'title-selector', 'remove-selector', 'find', 'selector', 'show', 'offset', 'limit'], ['url']
+      ['content-selector', 'title-selector', 'remove-selector', 'links-selector', 'find', 'selector', 'show', 'offset', 'limit'], ['url']
     ))
   }),
   registryRoute('product', 'POST', 'web-capture/refetch-post', 'webCapture.refetchPost', {
@@ -123,11 +123,13 @@ export const AGENT_CONTROL_ROUTE_REGISTRY = /** @type {const} */ ([
   }),
   registryRoute('product', 'POST', 'web-capture/rules-list', 'webCapture.listRules', {
     capabilityOrder: 21,
-    cli: cliRoute('web-capture/rules-list', 'List the custom rules for importing web pages.')
+    cli: cliRoute('web-capture/rules-list', 'List the custom rules for web pages and for subscribed post lists.')
   }),
   registryRoute('product', 'POST', 'web-capture/rules-save', 'webCapture.saveRule', {
     capabilityOrder: 20,
-    cli: cliRoute('web-capture/rules-save', 'Create or replace the custom rule of a website or path.', optionalAndRequired(['title-selector', 'remove-selector'], ['scope', 'content-selector'])),
+    cli: cliRoute('web-capture/rules-save', 'Save the custom rule of a website or path, or of the post list of a page.', optionalAndRequired(
+      ['scope', 'content-selector', 'title-selector', 'remove-selector', 'url', 'links-selector', 'id'], []
+    )),
     writeKind: 'web_capture'
   })
 ]);

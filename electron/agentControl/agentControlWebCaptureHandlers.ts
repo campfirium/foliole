@@ -17,6 +17,7 @@ import {
   sendAgentControlJson
 } from './agentControlMutationHandlerSupport.js';
 import type { AgentControlRequestHandlerOptions } from './agentControlRequestHandler.js';
+import { inspectWebListForAgent, prepareLinksSelector, projectWebListRules, saveWebListRuleForAgent } from './agentControlWebListRules.js';
 
 type Body = Record<string, unknown>;
 type HandlerResult = { error: string; status: number } | { payload: Body } | null;
@@ -60,23 +61,38 @@ async function handle(
   sendAgentControlJson(response, 200, result.payload);
 }
 
+function saveListRule(body: Body): HandlerResult | Promise<HandlerResult> {
+  const { content_selector: content, id, links_selector: links, remove_selector: remove, scope, title_selector: title } = body;
+  if (typeof links !== 'string' || !optionalText(id)) return null;
+  if (content || remove || scope || title) return { error: 'conflicting_options', status: 400 };
+  const url = readPublicPageUrl(body.url);
+  if (!url) return { error: 'invalid_url', status: 400 };
+  return saveWebListRuleForAgent({ links, subscriptionId: id ? id as string : null, url: url.toString() });
+}
+
+/** A rule for articles is a setting; one for a page's list of posts belongs to its subscription and waits for the website. */
 export function handleWebCaptureRulesSave(
   request: http.IncomingMessage, response: http.ServerResponse, options: AgentControlRequestHandlerOptions
 ) {
   return handle(request, response, options, 'webCapture.saveRule', (body) => {
+    if (body.links_selector !== undefined) return saveListRule(body);
     const { content_selector: content, remove_selector: remove, scope, title_selector: title } = body;
     if (typeof scope !== 'string' || typeof content !== 'string' || !optionalText(remove) || !optionalText(title)) return null;
-    const saved = saveWebPageRule({
-      content, scope, ...(remove ? { remove: remove as string } : {}), ...(title ? { title: title as string } : {})
+    return runWithDatabaseConnectionOwner(() => {
+      const saved = saveWebPageRule({
+        content, scope, ...(remove ? { remove: remove as string } : {}), ...(title ? { title: title as string } : {})
+      });
+      return { payload: { replaced: saved.replaced, rule: projectRule(saved.rule) } };
     });
-    return { payload: { replaced: saved.replaced, rule: projectRule(saved.rule) } };
   });
 }
 
 export function handleWebCaptureRulesList(
   request: http.IncomingMessage, response: http.ServerResponse, options: AgentControlRequestHandlerOptions
 ) {
-  return handle(request, response, options, 'webCapture.listRules', () => ({ payload: { rules: listWebPageRules().map(projectRule) } }));
+  return handle(request, response, options, 'webCapture.listRules', () => ({
+    payload: { list_rules: projectWebListRules(), rules: listWebPageRules().map(projectRule) }
+  }));
 }
 
 export function handleWebCaptureRulesDelete(
@@ -126,11 +142,24 @@ function readInspectRequest(body: Body): WebLinkInspectRequest | { error: string
   return request;
 }
 
+/** The posts a subscription to the page would give, with a selector to try or as found automatically; null when not asked for. */
+function readListInspection(body: Body): { links: string | null; url: string } | { error: string } | null {
+  const { links_selector: links, show } = body;
+  if (typeof links !== 'string' && show !== 'posts') return null;
+  const others = [body.content_selector, body.find, body.remove_selector, body.selector, body.title_selector];
+  if (others.some(Boolean) || (show !== undefined && show !== 'posts')) return { error: 'conflicting_options' };
+  const url = readPublicPageUrl(body.url);
+  if (!url) return { error: 'invalid_url' };
+  return { links: typeof links === 'string' ? prepareLinksSelector(links) : null, url: url.toString() };
+}
+
 /** Waits for the website, so it runs without holding the library; only reading the saved rules takes it. */
 export function handleWebCaptureInspect(
   request: http.IncomingMessage, response: http.ServerResponse, options: AgentControlRequestHandlerOptions
 ) {
   return handle(request, response, options, 'webCapture.inspect', async (body) => {
+    const list = readListInspection(body);
+    if (list) return 'error' in list ? { error: list.error, status: 400 } : inspectWebListForAgent(list.url, list.links);
     const inspect = readInspectRequest(body);
     if (!inspect) return null;
     if ('error' in inspect) return { error: inspect.error, status: 400 };

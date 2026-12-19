@@ -1,13 +1,14 @@
 import { discoverFeedAnchors, type FeedAnchorCandidates } from './discoverFeedAnchors.js';
 import { decodeFeedBytes, normalizeFeedItem, type NormalizedFeedItem } from './normalizeFeedItem.js';
 import { discoverFeedLinks, parseFeed } from './parseFeed.js';
-import { extractWebLists, webListFeedItems, type WebPageLists } from './webListExtract.js';
+import { extractSelectedWebList, extractWebLists, webListFeedItems, type WebPageLists } from './webListExtract.js';
+import { isWebListSelector } from './webListRule.js';
 
 export interface FeedResponseInput {
   bytes: Uint8Array;
   contentType: string | null;
   url: string;
-  /** Read the page as the post list of this address shape instead of as a feed. */
+  /** Read the page as the post list of this rule instead of as a feed. */
   webList?: string | null;
 }
 
@@ -22,8 +23,10 @@ export type FeedResponseResult =
   | { anchors?: FeedAnchorCandidates; candidates: string[]; kind: 'page'; web?: WebPageLists };
 
 function looksLikeHtml(text: string, contentType: string | null) {
+  // XHTML pages start with a longer doctype, or an XML declaration before it.
+  if (/^\s*(<\?xml[^>]*>\s*)?<!doctype html\b/i.test(text)) return true;
   if (/text\/html|application\/xhtml/i.test(contentType ?? '')) return !/^\s*<\?xml|<(rss|feed|rdf:rdf)\b/i.test(text.slice(0, 2000));
-  return /^\s*(<!doctype html|<html\b)/i.test(text);
+  return /^\s*<html\b/i.test(text);
 }
 
 function feedPagination(nextPageUrl: string | null, generator: string | null, url: string): FeedPagination | null {
@@ -38,10 +41,12 @@ function feedPagination(nextPageUrl: string | null, generator: string | null, ur
   return /wordpress\.org/i.test(generator ?? '') ? { kind: 'wordpress' } : null;
 }
 
-function readWebList(html: string, url: string, shape: string): FeedResponseResult {
-  const page = extractWebLists(html, url);
-  const list = page.lists.find((entry) => entry.shape === shape);
-  if (!list) throw new Error('No posts were found on this page. Its layout may have changed.');
+export const WEB_LIST_EMPTY_MESSAGE = 'No posts were found on this page. Its layout may have changed.';
+
+function readWebList(html: string, url: string, rule: string): FeedResponseResult {
+  const page = isWebListSelector(rule) ? extractSelectedWebList(html, url, rule) : extractWebLists(html, url);
+  const list = page.lists.find((entry) => entry.shape === rule);
+  if (!list) throw new Error(WEB_LIST_EMPTY_MESSAGE);
   return {
     items: webListFeedItems(list).flatMap((item) => normalizeFeedItem(item, url) ?? []),
     kind: 'feed',

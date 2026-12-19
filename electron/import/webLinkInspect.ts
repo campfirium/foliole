@@ -3,30 +3,21 @@ import { arxivHtmlUrl, parseArxivLink } from '../../lib/core/import/arxivLink.js
 import { readWebLinkArticle } from '../../lib/core/import/webLinkArticleSource.js';
 import { matchWebPageRule, type WebPageRule } from '../../lib/core/import/webPageRule.js';
 
+import { keepLastWebPage } from './keptWebPage.js';
 import type { WebPageInspection, WebPagePart, WebPagePartRequest } from './webPageInspect.js';
 import {
   fetchWebPage, readSavedWebPageRules, readWebPageArticle, webPageArticlePayload, webPageFailure, type WebPage, type WebPageResponse
 } from './webPageRead.js';
 import { runWebPageInspectJobOffMainThread } from './webPageWorkerClient.js';
 
-const PAGE_KEPT_MS = 10 * 60_000;
-
-/** The last page an agent looked at, so trying rules reads the same content and asks the website once. */
-let keptPage: { page: WebPage; timer: NodeJS.Timeout; url: string } | null = null;
-
-export function releaseInspectedWebPage() {
-  if (keptPage) clearTimeout(keptPage.timer);
-  keptPage = null;
-}
+const keptPage = keepLastWebPage<WebPage>();
+export const releaseInspectedWebPage = keptPage.release;
 
 async function fetchInspectedPage(url: string): Promise<WebPageResponse> {
-  if (keptPage?.url === url) return keptPage.page;
+  const kept = keptPage.read(url);
+  if (kept) return kept;
   const page = await fetchWebPage(globalThis.fetch, url);
-  if (page.kind !== 'ok') return page;
-  releaseInspectedWebPage();
-  const timer = setTimeout(releaseInspectedWebPage, PAGE_KEPT_MS);
-  timer.unref();
-  keptPage = { page, timer, url };
+  if (page.kind === 'ok') keptPage.keep(url, page);
   return page;
 }
 

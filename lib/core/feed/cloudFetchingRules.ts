@@ -1,6 +1,6 @@
 import { isAllowedRemoteImageHostname } from '../../platform/remoteImageUrlGuard.js';
 
-import { webListShape } from './webListRule.js';
+import { webListRuleOf } from './webListRule.js';
 
 /** Query parameter names that usually carry a credential for a private feed. */
 const CREDENTIAL_PARAM = /token|key|auth|secret|sig|pass|session|hash/i;
@@ -187,7 +187,7 @@ export function assertCloudFetchingUrl(value: string) {
 /** The subscriptions the buffer fetches: every one not kept on this computer only. */
 export function cloudFetchingSubscriptionList(subscriptions: { feedUrl: string; id: string; localOnly: boolean }[]) {
   // Web page subscriptions are read by this computer only: the buffer only understands feeds.
-  return subscriptions.filter((subscription) => !subscription.localOnly && !webListShape(subscription.feedUrl))
+  return subscriptions.filter((subscription) => !subscription.localOnly && !webListRuleOf(subscription.feedUrl))
     .map((subscription) => ({ id: subscription.id, url: subscription.feedUrl }))
     .sort((left, right) => left.id.localeCompare(right.id));
 }

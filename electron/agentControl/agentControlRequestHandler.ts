@@ -188,7 +188,7 @@ async function handleRequest(
   if (capability) {
     await prepareAgentControlJsonBody(request, capability === 'materials.create' || capability === 'materials.update');
   }
-  if (capability === 'webCapture.inspect' || capability === 'webCapture.refetchPost') {
+  if (capability === 'webCapture.inspect' || capability === 'webCapture.refetchPost' || capability === 'webCapture.saveRule') {
     if (rejectChangedLibrary(request, response, options, capability)) return;
     if (await handleAgentControlNetworkRoute(request, response, options, url.pathname)) return;
   }

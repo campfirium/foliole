@@ -101,5 +101,5 @@ it('refuses a rule it could never apply, and deleting one that is not there', as
   expect(await command('rules-save', { content_selector: 'main', scope: 'not a site' }))
     .toEqual({ body: { error: 'invalid_scope' }, status: 400 });
   expect(await command('rules-delete', { scope: 'blog.example' })).toEqual({ body: { error: 'rule_not_found' }, status: 404 });
-  expect((await command('rules-list')).body).toEqual({ rules: [] });
+  expect((await command('rules-list')).body).toEqual({ list_rules: [], rules: [] });
 });

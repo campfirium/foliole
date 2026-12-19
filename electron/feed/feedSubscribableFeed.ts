@@ -1,5 +1,5 @@
 import type { WebPageLists } from '../../lib/core/feed/webListExtract.js';
-import { webListAddress, webListShape } from '../../lib/core/feed/webListRule.js';
+import { webListAddress, webListRuleOf } from '../../lib/core/feed/webListRule.js';
 
 import { FeedStatusError, FeedSubscriptionError, findMovedFeed, loadFeed, sniffFeed, type FeedLoadDeps, type FeedOkResponse } from './feedDiscovery.js';
 
@@ -16,7 +16,7 @@ export class FeedWebPageError extends FeedSubscriptionError {
 /** Finds the feed to subscribe to behind an address the user or an import gave. */
 export async function loadSubscribableFeed(deps: FeedLoadDeps, url: string, siteUrl: string | null, allowPrivateNetwork: boolean) {
   let loaded: Awaited<ReturnType<typeof loadFeed>> & { feedUrl?: string };
-  const shape = webListShape(url);
+  const shape = webListRuleOf(url);
   try {
     loaded = await loadFeed(deps, url, allowPrivateNetwork);
   } catch (error) {

@@ -21,15 +21,13 @@ export function buildAgentCliBody(command, flags) {
   if (command === 'virtual-folders/update') return buildVirtualFolderUpdateBody(flags);
   if (command === 'web-capture/inspect') {
     return requireFields(flags, ['url'], [
-      'content_selector', 'title_selector', 'remove_selector', 'find', 'selector', 'show', 'offset', 'limit'
+      'content_selector', 'title_selector', 'remove_selector', 'links_selector', 'find', 'selector', 'show', 'offset', 'limit'
     ]);
   }
   if (command === 'web-capture/refetch-post') return buildRefetchPostBody(flags);
   if (command === 'web-capture/rules-delete') return requireFields(flags, ['scope']);
   if (command === 'web-capture/rules-list') return requireFields(flags, []);
-  if (command === 'web-capture/rules-save') {
-    return requireFields(flags, ['scope', 'content_selector'], ['title_selector', 'remove_selector']);
-  }
+  if (command === 'web-capture/rules-save') return buildRulesSaveBody(flags);
   return requireFields(flags, ['folder_id', 'material_ids']);
 }
 
@@ -84,6 +82,14 @@ function buildRefetchPostBody(flags) {
   if (!flags.id && !flags.url) return { error: 'missing_id_or_url', ok: false, statusCode: 2 };
   if (flags.id && flags.url) return { error: 'conflicting_options', ok: false, statusCode: 2 };
   return requireFields(flags, [], ['id', 'url']);
+}
+
+function buildRulesSaveBody(flags) {
+  if (!flags.links_selector) return requireFields(flags, ['scope', 'content_selector'], ['title_selector', 'remove_selector']);
+  if (['scope', 'content_selector', 'title_selector', 'remove_selector'].some((field) => flags[field])) {
+    return { error: 'conflicting_options', ok: false, statusCode: 2 };
+  }
+  return requireFields(flags, ['url', 'links_selector'], ['id']);
 }
 
 function requireFields(flags, required, optional = []) {

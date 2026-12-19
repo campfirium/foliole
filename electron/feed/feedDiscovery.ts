@@ -1,6 +1,6 @@
 import type { FeedAnchorCandidates } from '../../lib/core/feed/discoverFeedAnchors.js';
 import type { FeedResponseInput, FeedResponseResult } from '../../lib/core/feed/processFeedResponse.js';
-import { webListShape } from '../../lib/core/feed/webListRule.js';
+import { webListRuleOf } from '../../lib/core/feed/webListRule.js';
 
 import { requestFeed, type FeedFetch, type FeedHttpResult } from './feedHttp.js';
 
@@ -27,7 +27,7 @@ export async function loadFeed(deps: FeedLoadDeps, url: string, allowPrivateNetw
   if (response.kind === 'http-error') throw new FeedStatusError(response.status);
   if (response.kind !== 'ok') throw new FeedSubscriptionError('Feed returned no content.');
   const parsed = await deps.process({
-    bytes: response.bytes, contentType: response.contentType, url: response.finalUrl, webList: webListShape(url)
+    bytes: response.bytes, contentType: response.contentType, url: response.finalUrl, webList: webListRuleOf(url)
   });
   return { parsed, response };
 }
