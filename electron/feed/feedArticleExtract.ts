@@ -1,7 +1,7 @@
 import { Readability } from '@mozilla/readability';
 
 import { countFeedWords, feedHtmlToMarkdown, feedHtmlToPlainText } from '../../lib/core/feed/sanitizeFeedHtml.js';
-import { isLatexmlPaper, looksLikeBlockedPage, readRuleArticle } from '../../lib/core/import/webPageArticle.js';
+import { isLatexmlPaper, looksLikeBlockedPage, missingArticleKind, readRuleArticle } from '../../lib/core/import/webPageArticle.js';
 import type { WebPageRule } from '../../lib/core/import/webPageRule.js';
 import { parseWebPage } from '../import/webPageExtract.js';
 
@@ -45,11 +45,11 @@ export function extractFeedArticle(input: FeedArticleInput): FeedArticleResult {
   if (selected) return selected.kind === 'article' ? toFeedArticle(selected.html, input.url, selected.wordCount, 'applied') : { kind: 'blocked' };
   // Readability edits the document it reads; the block check above reads it first.
   const article = new Readability(document, { keepClasses: false }).parse();
-  if (!article?.content) return looksLikeBlockedPage(pageTitle, pageText) ? { kind: 'blocked' } : { kind: 'no-article' };
+  if (!article?.content) return { kind: missingArticleKind(input.url, pageTitle, pageText) };
   const text = feedHtmlToPlainText(article.content, input.url);
   const wordCount = countFeedWords(text);
   if (wordCount < 80 && looksLikeBlockedPage(pageTitle, pageText)) return { kind: 'blocked' };
-  if (wordCount < FEED_ARTICLE_MIN_WORDS) return { kind: 'no-article' };
+  if (wordCount < FEED_ARTICLE_MIN_WORDS) return { kind: missingArticleKind(input.url, pageTitle, pageText) };
   return toFeedArticle(article.content, input.url, wordCount, rule ? 'missed' : undefined);
 }
 

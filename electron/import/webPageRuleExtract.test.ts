@@ -65,6 +65,18 @@ it('still recognizes a verification page', () => {
   expect(extract({ content: '.post' }, page)).toEqual({ kind: 'blocked' });
 });
 
+it('takes an empty page at a sign-in address as blocked, and never one with readable text', () => {
+  const at = (url: string, page: string) => extractWebPage({ bytes: new TextEncoder().encode(page), contentType: 'text/html', url });
+  const shell = '<html><head><title>Visitor System</title></head><body><div id="app">Loading</div></body></html>';
+  for (const url of ['https://passport.weibo.com/visitor/visitor?url=x', 'https://site.example/account/login.php', 'https://www.site.example/sign-in']) {
+    expect(at(url, shell)).toEqual({ kind: 'blocked' });
+    expect(at(url, `<html><body><article><p>${TEXT.repeat(8)}</p></article></body></html>`).kind).toBe('article');
+  }
+  for (const url of ['https://blog.example/login-tips', 'https://blog.example/p?next=/login', 'https://loginov.example/a']) {
+    expect(at(url, shell)).toEqual({ kind: 'no-article' });
+  }
+});
+
 it('keeps a LaTeXML paper whole', () => {
   const page = `<html><body><article class="ltx_document"><h1 class="ltx_title_document">Paper</h1><p>${TEXT.repeat(3)}</p></article></body></html>`;
   expect(article({ content: 'p' }, page)).toEqual(article(null, page));

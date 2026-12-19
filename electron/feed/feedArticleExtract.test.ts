@@ -72,6 +72,11 @@ it('recognizes a bot check instead of the article', () => {
   expect(extractFeedArticle({ bytes: encode(page), contentType: 'text/html', url: 'https://blog.example/p' })).toEqual({ kind: 'blocked' });
 });
 
+it('recognizes a sign-in page by the address it was sent to', () => {
+  const page = '<!doctype html><html><head><title>Visitor System</title></head><body><script>go()</script></body></html>';
+  expect(extractFeedArticle({ bytes: encode(page), contentType: 'text/html', url: 'https://passport.weibo.com/visitor/visitor?a=enter' })).toEqual({ kind: 'blocked' });
+});
+
 it('reports a page without article text', () => {
   const page = '<!doctype html><html><head><title>Gallery</title></head><body><nav><a href="/">Home</a></nav></body></html>';
   expect(extractFeedArticle({ bytes: encode(page), contentType: 'text/html', url: 'https://blog.example/g' })).toEqual({ kind: 'no-article' });

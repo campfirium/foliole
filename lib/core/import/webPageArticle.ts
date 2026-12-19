@@ -44,6 +44,24 @@ export function looksLikeBlockedPage(title: string, text: string) {
   return BLOCK_PAGE_PATTERNS.some((pattern) => pattern.test(sample));
 }
 
+const SIGN_IN_HOST_LABELS = new Set(['auth', 'login', 'passport', 'signin', 'sso']);
+const SIGN_IN_PATH_SEGMENT = /^(?:captcha|log[-_]?in|passport|sign[-_]?in|sso|unhuman)(?:\.\w+)?$/i;
+
+/** The address a site sends visitors to so they sign in or prove they are human. */
+function isSignInAddress(url: string) {
+  const { hostname, pathname } = new URL(url);
+  return hostname.split('.').slice(0, -1).some((label) => SIGN_IN_HOST_LABELS.has(label)) ||
+    pathname.split('/').some((segment) => SIGN_IN_PATH_SEGMENT.test(segment));
+}
+
+/**
+ * Why a page gave no article. Its final address counts only here: a page with readable text is imported
+ * wherever it is, while a sign-in page is often an empty shell that says nothing about itself.
+ */
+export function missingArticleKind(url: string, title: string, text: string) {
+  return looksLikeBlockedPage(title, text) || isSignInAddress(url) ? 'blocked' as const : 'no-article' as const;
+}
+
 function charsetFromMeta(bytes: Uint8Array) {
   const head = new TextDecoder('latin1').decode(bytes.subarray(0, 4096));
   const match = /<meta[^>]+charset\s*=\s*["']?\s*([\w-]+)/i.exec(head);
@@ -152,11 +170,11 @@ export function extractWebPageArticle(
 
 function detectArticle(document: Document, url: string, pageTitle: string, pageText: string): WebPageArticleResult {
   const article = new Readability(document, { keepClasses: false }).parse();
-  if (!article?.content) return looksLikeBlockedPage(pageTitle, pageText) ? { kind: 'blocked' } : { kind: 'no-article' };
+  if (!article?.content) return { kind: missingArticleKind(url, pageTitle, pageText) };
   const html = sanitizeFeedHtml(article.content, url);
   const wordCount = countFeedWords(feedHtmlToPlainText(html, url));
   if (wordCount < 80 && looksLikeBlockedPage(pageTitle, pageText)) return { kind: 'blocked' };
-  if (wordCount < WEB_ARTICLE_MIN_WORDS) return { kind: 'no-article' };
+  if (wordCount < WEB_ARTICLE_MIN_WORDS) return { kind: missingArticleKind(url, pageTitle, pageText) };
   const title = (article.title ?? '').trim() || pageTitle.trim() || new URL(url).hostname;
   return { html, kind: 'article', title, titleInHtml: false, wordCount };
 }
