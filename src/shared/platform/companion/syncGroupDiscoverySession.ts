@@ -3,11 +3,11 @@ import {
   evaluateSyncProtocolVersionHint,
   parseSyncProtocolTxt
 } from '../../../../lib/platform/syncProtocolContract';
-import { loadCompanionDiscoveryCandidates } from '../companionWorkspaceDiscovery';
 import { isNativeCompanionNetworkRuntime } from '../companionWorkspaceRuntimeRepository';
 import type { CompanionNativeDiscoveryEvent } from '../companionWorkspaceSyncPluginTypes';
 
 import { acquireCompanionDiscovery } from './network/companionDiscoveryLease';
+import { createDiscoveryQueries, type DiscoveryAnswers } from './syncGroupDiscoveryQueries';
 
 function isDesktopProvider(platform: string) {
   return ['darwin', 'macos', 'win32', 'windows'].includes(platform.toLowerCase());
@@ -39,6 +39,37 @@ function discoveryErrorCode(status: SyncGroupDiscoverySnapshot['status']) {
     : status === 'results' ? null : status;
 }
 
+/** Android reports one service it could not resolve while the ones it already lists stay valid. */
+function listedEvent(event: CompanionNativeDiscoveryEvent): CompanionNativeDiscoveryEvent {
+  if (!event.error_code?.startsWith('nsd_resolve_') || event.candidates.length === 0) return event;
+  return { ...event, change: 'changed', error_code: null, status: 'results' };
+}
+
+function answeredSnapshot({ answered, event, settled }: DiscoveryAnswers): SyncGroupDiscoverySnapshot | null {
+  const compatible = uniqueSyncGroups(
+    answered.filter((candidate) => candidate.compatibility.status === 'compatible')
+  );
+  // A failure is only known once every advertised endpoint has answered.
+  if (compatible.length === 0 && !settled) return null;
+  const status = compatible.length > 0
+    ? 'results'
+    : answered.length > 0 ? 'incompatible' : 'connection_failed';
+  return {
+    candidates: compatible.map((candidate) => ({
+      endpoint_url: candidate.endpointUrl,
+      group_display_name: candidate.discovery.group_display_name,
+      group_id: candidate.discovery.group_id,
+      group_tag: candidate.discovery.group_tag,
+      provider_device_id: candidate.discovery.provider_device_id,
+      provider_device_name: candidate.discovery.provider_device_name,
+      provider_platform: candidate.discovery.provider_platform
+    })),
+    change: status === 'results' ? event.change : 'failed',
+    error_code: discoveryErrorCode(status),
+    status
+  };
+}
+
 export async function startCompanionSyncGroupDiscoverySession(
   onSnapshot: (snapshot: SyncGroupDiscoverySnapshot) => void
 ) {
@@ -47,52 +78,30 @@ export async function startCompanionSyncGroupDiscoverySession(
     return async () => undefined;
   }
   let active = true;
-  const publish = async (event: CompanionNativeDiscoveryEvent) => {
+  const queries = createDiscoveryQueries((answers) => {
     if (!active) return;
-    if (event.status !== 'results') {
-      onSnapshot({ candidates: [], change: event.change, error_code: event.error_code, status: event.status });
-      return;
-    }
-    const desktopAdvertisements = event.candidates;
-    if (desktopAdvertisements.length === 0) return void onSnapshot(searchingSnapshot(event));
-    const candidates = await loadCompanionDiscoveryCandidates(desktopAdvertisements.map((candidate) => ({
-      endpointUrl: candidate.endpoint_url,
-      protocolTxt: candidate.protocol_txt ?? null,
-      source: candidate.source
-    })));
+    const snapshot = answeredSnapshot(answers);
+    if (snapshot) onSnapshot(snapshot);
+  });
+  const publish = (nativeEvent: CompanionNativeDiscoveryEvent) => {
     if (!active) return;
-    const compatible = uniqueSyncGroups(
-      candidates.filter((candidate) => candidate.compatibility.status === 'compatible')
-    );
-    const status = compatible.length > 0
-      ? 'results'
-      : candidates.length > 0 ? 'incompatible' : 'connection_failed';
-    onSnapshot({
-      candidates: compatible.map((candidate) => ({
-        endpoint_url: candidate.endpointUrl,
-        group_display_name: candidate.discovery.group_display_name,
-        group_id: candidate.discovery.group_id,
-        group_tag: candidate.discovery.group_tag,
-        provider_device_id: candidate.discovery.provider_device_id,
-        provider_device_name: candidate.discovery.provider_device_name,
-        provider_platform: candidate.discovery.provider_platform
-      })),
-      change: status === 'results' ? event.change : 'failed',
-      error_code: discoveryErrorCode(status),
-      status
-    });
+    const event = listedEvent(nativeEvent);
+    if (event.status === 'results' && event.candidates.length > 0) return queries.update(event);
+    queries.clear();
+    if (event.status === 'results') return onSnapshot(searchingSnapshot(event));
+    onSnapshot({ candidates: [], change: event.change, error_code: event.error_code, status: event.status });
   };
+  const deactivate = () => { active = false; queries.clear(); };
   let release: (() => Promise<void>) | null = null;
   try {
-    release = await acquireCompanionDiscovery(event => { void publish(event); });
+    release = await acquireCompanionDiscovery(publish);
   } catch {
-    active = false;
-    await release?.().catch(() => undefined);
+    deactivate();
     onSnapshot({ candidates: [], change: 'failed', error_code: 'bridge_incompatible', status: 'incompatible' });
     return async () => undefined;
   }
   return async () => {
-    active = false;
+    deactivate();
     await release().catch(() => undefined);
   };
 }
