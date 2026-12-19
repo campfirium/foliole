@@ -8,12 +8,33 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+#if DEBUG
+        // Runs before the web view and any plugin open the library; the process ends here.
+        resetAcceptanceDataIfRequested()
+#endif
         if ProcessInfo.processInfo.arguments.contains("--foliole-physical-acceptance") {
             application.isIdleTimerDisabled = true
         }
         UNUserNotificationCenter.current().delegate = FolioleReminderNotificationDelegate.shared
         return true
     }
+
+#if DEBUG
+    private func resetAcceptanceDataIfRequested() {
+        let reset = FolioleAcceptanceDataReset(
+            home: URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true),
+            defaults: .standard,
+            clearKeychain: FolioleAcceptanceDataReset.clearSystemKeychain,
+            clearShareInbox: FolioleShareInboxQueue.clear
+        )
+        do {
+            if try reset.run(arguments: ProcessInfo.processInfo.arguments,
+                             bundleIdentifier: Bundle.main.bundleIdentifier) { exit(0) }
+        } catch {
+            fatalError("Acceptance data reset failed: \(error)")
+        }
+    }
+#endif
 
     func applicationWillResignActive(_ application: UIApplication) {
         // Sent when the application is about to move from active to inactive state. This can occur for certain types of temporary interruptions (such as an incoming phone call or SMS message) or when the user quits the application and it begins the transition to the background state.

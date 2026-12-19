@@ -23,6 +23,7 @@
 		D631800A5CF4912970F79A66 /* FolioleCompanionFolderBackupPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 515FD13AC521FE4597F68AE0 /* FolioleCompanionFolderBackupPlugin.swift */; };
 		688100000000000000000003 /* FolioleCompanionAppDataFiles.swift in Share Sources */ = {isa = PBXBuildFile; fileRef = 688100000000000000000002 /* FolioleCompanionAppDataFiles.swift */; };
 		688100000000000000000001 /* FolioleCompanionAppDataFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 688100000000000000000002 /* FolioleCompanionAppDataFiles.swift */; };
+		104000000000000000000001 /* FolioleAcceptanceDataReset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104000000000000000000002 /* FolioleAcceptanceDataReset.swift */; };
 		50F100991FED79650016851F /* FoliolePhysicalClozeRecoveryUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F100981FED79650016851F; };
 		89FECD10EF4A4E16B6EA5756 /* FolioleRequestSyncRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6AA406AD5824E1DB7779A8A /* FolioleRequestSyncRoute.swift */; };
 		F10000000000000000000001 /* FoliolePhysicalReadonlySnapshotUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000002 /* FoliolePhysicalReadonlySnapshotUITests.swift */; };
@@ -181,6 +182,7 @@
 		7427B5060000000000000001 /* FolioleCompanionBackupRestorePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioleCompanionBackupRestorePlugin.swift; sourceTree = "<group>"; };
 		515FD13AC521FE4597F68AE0 /* FolioleCompanionFolderBackupPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioleCompanionFolderBackupPlugin.swift; sourceTree = "<group>"; };
 		688100000000000000000002 /* FolioleCompanionAppDataFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioleCompanionAppDataFiles.swift; sourceTree = "<group>"; };
+		104000000000000000000002 /* FolioleAcceptanceDataReset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioleAcceptanceDataReset.swift; sourceTree = "<group>"; };
 		50F100981FED79650016851F /* FoliolePhysicalClozeRecoveryUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoliolePhysicalClozeRecoveryUITests.swift; sourceTree = "<group>"; };
 		B6AA406AD5824E1DB7779A8A /* FolioleRequestSyncRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolioleRequestSyncRoute.swift; sourceTree = "<group>"; };
 		F10000000000000000000002 /* FoliolePhysicalReadonlySnapshotUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoliolePhysicalReadonlySnapshotUITests.swift; sourceTree = "<group>"; };
@@ -357,6 +359,7 @@
 				50F010041FED79650016851F /* FolioleCompanionBootstrapPlugin.swift */,
 				D2A94637071A4D0AA6B24D02 /* FolioleReminderNotificationDelegate.swift */,
 				688100000000000000000002 /* FolioleCompanionAppDataFiles.swift */,
+				104000000000000000000002 /* FolioleAcceptanceDataReset.swift */,
 				672DC90B7CFB246FC0F3B997 /* FolioleFolderBackupAttachmentPlugin.swift */,
 				7BAF75796B7B72FBA061C320 /* FolioleFolderBackupAttachments.swift */,
 				7DDC1529FF61DE260C49A7CE /* FolioleFolderBackupProfile.swift */,
@@ -702,6 +705,7 @@
 				50F010021FED79650016851F /* FolioleCompanionBootstrapPlugin.swift in Sources */,
 				D2A94637071A4D0AA6B24D01 /* FolioleReminderNotificationDelegate.swift in Sources */,
 				688100000000000000000001 /* FolioleCompanionAppDataFiles.swift in Sources */,
+				104000000000000000000001 /* FolioleAcceptanceDataReset.swift in Sources */,
 				0086CE83A4F2F2D01D990BF7 /* FolioleFolderBackupAttachmentPlugin.swift in Sources */,
 				C70EA252CA7C1F3B2F497ABA /* FolioleFolderBackupAttachments.swift in Sources */,
 				B32549765AC4F23C55D97F56 /* FolioleFolderBackupProfile.swift in Sources */,
