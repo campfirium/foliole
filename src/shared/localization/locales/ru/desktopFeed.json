@@ -174,5 +174,10 @@
   "desktop.feed.shortcuts.dismiss": "Закрыть список или поиск",
   "desktop.feed.shortcuts.pageDown": "Страница вниз, затем следующая запись",
   "desktop.feed.shortcuts.pageUp": "Страница вверх",
-  "desktop.feed.shortcuts.toggleUnreadOnly": "Только непрочитанные или все"
+  "desktop.feed.shortcuts.toggleUnreadOnly": "Только непрочитанные или все",
+  "desktop.feed.webList.notice": "На этой странице нет ленты. Foliole может отслеживать список публикаций на ней.",
+  "desktop.feed.webList.option": "Список {index} · публикаций: {count}",
+  "desktop.feed.webList.cancel": "Отмена",
+  "desktop.feed.webList.subscribe": "Подписаться на этот список",
+  "desktop.feed.fullText.ruleMissed": "Пользовательское правило для этого сайта ничего не нашло на странице, поэтому использован стандартный способ."
 }

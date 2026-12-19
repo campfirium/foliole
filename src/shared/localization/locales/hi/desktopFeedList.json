@@ -5,5 +5,8 @@
   "desktop.feed.reader.previous": "पिछला",
   "desktop.feed.reader.backToList": "सूची पर लौटें",
   "desktop.feed.group.today": "आज",
-  "desktop.feed.group.yesterday": "कल"
+  "desktop.feed.group.yesterday": "कल",
+  "settings.search.editorFeedFrontmatter.title": "Feed मेटाडेटा",
+  "settings.search.editorFeedFrontmatter.description": "Feed में पढ़ते समय मेटाडेटा पट्टी में सीधे दिखने वाले फ़ील्ड; दस्तावेज़ मेटाडेटा से अलग सेट होते हैं।",
+  "settings.editor.feedFrontmatter.reset": "Feed मेटाडेटा फ़ील्ड रीसेट करें"
 }

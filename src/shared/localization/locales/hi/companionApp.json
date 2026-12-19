@@ -31,5 +31,22 @@
   "companion.history.action.grade": "ग्रेड",
   "companion.history.action.dismiss": "Dismiss करें",
   "companion.app.switchingLibrary": "लाइब्रेरी बदली जा रही है…",
-  "companion.app.switchFailed": "लाइब्रेरी नहीं बदली जा सकी"
+  "companion.app.switchFailed": "लाइब्रेरी नहीं बदली जा सकी",
+  "companion.webLink.existing": "यह पेज आपकी लाइब्रेरी में पहले से मौजूद है, इसलिए इसे दोबारा इंपोर्ट नहीं किया गया।",
+  "companion.webLink.restored": "यह पेज ट्रैश में था, इसलिए इसे वापस लाया गया।",
+  "companion.webLink.blocked": "इस पेज के लिए साइन-इन या सत्यापन ज़रूरी है, इसलिए केवल लिंक सहेजा गया। इसके बजाय टेक्स्ट कॉपी करके पेस्ट करें।",
+  "companion.webLink.unreachable": "यह पेज खुल नहीं सका, इसलिए केवल लिंक सहेजा गया। बाद में फिर कोशिश करें।",
+  "companion.webLink.no_article": "इस पेज पर पढ़ने लायक टेक्स्ट नहीं मिला, इसलिए केवल लिंक सहेजा गया। इसके बजाय टेक्स्ट कॉपी करके पेस्ट करें।",
+  "companion.webLink.not_web_page": "यह लिंक कोई वेब पेज नहीं है, इसलिए केवल लिंक सहेजा गया। इसके बजाय फ़ाइल डाउनलोड करके इंपोर्ट करें।",
+  "companion.webLink.paper_pdf": "इस पेपर का अभी वेब संस्करण नहीं है, इसलिए इसका PDF इंपोर्ट किया गया।",
+  "companion.webLink.rule_missed": "इस वेबसाइट का कस्टम नियम इस पेज पर कुछ नहीं ढूँढ सका, इसलिए इसे डिफ़ॉल्ट तरीके से इंपोर्ट किया गया।",
+  "companion.webLink.too_large": "इस पेपर का PDF 100 MB से बड़ा है, इसलिए केवल लिंक सहेजा गया।",
+  "companion.webLink.largePdf.title": "बड़ा PDF डाउनलोड करें",
+  "companion.webLink.largePdf.body": "यह PDF {size} MB का है। इसे डाउनलोड करने में ज़्यादा डेटा और समय लगेगा।",
+  "companion.webLink.largePdf.bodyUnknownSize": "यह PDF 100 MB से बड़ा है। इसे डाउनलोड करने में ज़्यादा डेटा और समय लगेगा।",
+  "companion.webLink.largePdf.saved": "लिंक आपकी लाइब्रेरी में पहले से सहेजा जा चुका है, इसलिए डाउनलोड छोड़ने पर कुछ नहीं खोएगा।",
+  "companion.webLink.largePdf.keepLink": "केवल लिंक रखें",
+  "companion.webLink.largePdf.download": "डाउनलोड करके इंपोर्ट करें",
+  "companion.webLink.largePdf.downloading": "PDF डाउनलोड हो रहा है…",
+  "companion.webLink.largePdf.unfinished": "PDF पूरा डाउनलोड नहीं हो सका। लिंक अब भी आपकी लाइब्रेरी में है, आप बाद में फिर कोशिश कर सकते हैं।"
 }

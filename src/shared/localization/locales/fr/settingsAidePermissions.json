@@ -20,5 +20,6 @@
   "settings.aideDialog.permissions.write.trash.title": "Mettre à la corbeille et restaurer",
   "settings.aideDialog.permissions.write.manageIndexes.title": "Gérer les dossiers virtuels",
   "settings.aideDialog.permissions.write.manageDives.title": "Gérer les Dives",
-  "settings.aideDialog.permissions.saveFailed": "Impossible d’enregistrer les réglages d’autorisation de l’IA."
+  "settings.aideDialog.permissions.saveFailed": "Impossible d’enregistrer les réglages d’autorisation de l’IA.",
+  "settings.aideDialog.permissions.write.manageWebRules.title": "Gérer les règles de pages web"
 }

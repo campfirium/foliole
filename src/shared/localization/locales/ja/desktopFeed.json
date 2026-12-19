@@ -174,5 +174,10 @@
   "desktop.feed.shortcuts.dismiss": "一覧または検索を閉じる",
   "desktop.feed.shortcuts.pageDown": "ページ送り（末尾で次の記事）",
   "desktop.feed.shortcuts.pageUp": "前のページへ",
-  "desktop.feed.shortcuts.toggleUnreadOnly": "未読のみ／すべて表示を切り替え"
+  "desktop.feed.shortcuts.toggleUnreadOnly": "未読のみ／すべて表示を切り替え",
+  "desktop.feed.webList.notice": "このページにはフィードがありません。Foliole はページ上の記事一覧をフォローできます。",
+  "desktop.feed.webList.option": "一覧 {index} · {count} 件",
+  "desktop.feed.webList.cancel": "キャンセル",
+  "desktop.feed.webList.subscribe": "この一覧を購読",
+  "desktop.feed.fullText.ruleMissed": "このサイトのカスタムルールに該当しなかったため、標準の方法で取得しました。"
 }

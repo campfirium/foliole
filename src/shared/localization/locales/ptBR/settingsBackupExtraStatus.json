@@ -1,0 +1,16 @@
+{
+  "settings.backups.extra.status.title": "Última cópia confirmada",
+  "settings.backups.extra.status.confirmed": "{time}. Apenas o backup mais recente é atualizado; versões criadas enquanto o local estava indisponível não são copiadas.",
+  "settings.backups.extra.status.unconfirmed": "Ainda não confirmada. O Foliole não tem registro de nenhuma cópia que tenha chegado a este local.",
+  "settings.backups.extra.status.pending": "Um backup mais recente está aguardando para ser copiado.",
+  "settings.backups.extra.status.retry": "Tentar agora",
+  "settings.backups.extra.status.retrying": "Copiando…",
+  "settings.backups.extra.problem.unavailable": "Não foi possível acessar o local. Verifique se a pasta ou unidade está disponível.",
+  "settings.backups.extra.problem.permission": "O Foliole não tem permissão para gravar neste local.",
+  "settings.backups.extra.problem.no_space": "Não há espaço livre suficiente neste local.",
+  "settings.backups.extra.problem.same_directory": "Esta é a mesma pasta dos backups principais, então nada é copiado.",
+  "settings.backups.extra.problem.source_missing": "O backup que aguardava cópia foi removido. O próximo backup será copiado.",
+  "settings.backups.extra.problem.cleanup_failed": "A cópia foi gravada, mas não foi possível organizar as cópias antigas neste local.",
+  "settings.backups.extra.problem.state_unconfirmed": "Não foi possível confirmar a cópia neste dispositivo.",
+  "settings.backups.extra.problem.failed": "A cópia não foi concluída."
+}

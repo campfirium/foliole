@@ -40,6 +40,7 @@ import d22 from './zh-Hant/desktopSearch.json';
 import d23 from './zh-Hant/desktopSort.json';
 import desktopSourceConnections from './zh-Hant/desktopSourceConnections.json';
 import d24 from './zh-Hant/desktopSourceUpdate.json';
+import desktopWebPageRepair from './zh-Hant/desktopWebPageRepair.json';
 import d25 from './zh-Hant/desktopWordPress.json';
 import d26 from './zh-Hant/feedback.json';
 import reminders from './zh-Hant/reminders.json';
@@ -51,6 +52,7 @@ import settingsAideContext from './zh-Hant/settingsAideContext.json';
 import settingsAidePermissions from './zh-Hant/settingsAidePermissions.json';
 import d29 from './zh-Hant/settingsAppearance.json';
 import settingsAttachments from './zh-Hant/settingsAttachments.json';
+import settingsBackupExtraStatus from './zh-Hant/settingsBackupExtraStatus.json';
 import settingsBackups from './zh-Hant/settingsBackups.json';
 import d30 from './zh-Hant/settingsCapture.json';
 import settingsDatabaseMaintenance from './zh-Hant/settingsDatabaseMaintenance.json';
@@ -64,6 +66,7 @@ import d36 from './zh-Hant/settingsPublishing.json';
 import d37 from './zh-Hant/settingsStorage.json';
 import syncGroup from './zh-Hant/settingsSyncGroup.json';
 import d38 from './zh-Hant/settingsSystem.json';
+import settingsWebPageRules from './zh-Hant/settingsWebPageRules.json';
 import d39 from './zh-Hant/sharedUi.json';
 import superMemoConfirm from './zh-Hant/superMemoConfirm.json';
 import superMemoPriority from './zh-Hant/superMemoPriority.json';
@@ -136,5 +139,8 @@ export const TRANSLATIONS: TranslationCatalog = {
   ...desktopFeed,
   ...desktopFeedHandoff,
   ...desktopFeedList,
-  ...desktopFeedManage
+  ...desktopFeedManage,
+  ...desktopWebPageRepair,
+  ...settingsBackupExtraStatus,
+  ...settingsWebPageRules
 };

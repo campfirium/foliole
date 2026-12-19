@@ -31,5 +31,22 @@
   "companion.history.action.grade": "Bewerten",
   "companion.history.action.dismiss": "Verwerfen",
   "companion.app.switchingLibrary": "Bibliothek wird gewechselt…",
-  "companion.app.switchFailed": "Bibliothek konnte nicht gewechselt werden"
+  "companion.app.switchFailed": "Bibliothek konnte nicht gewechselt werden",
+  "companion.webLink.existing": "Diese Seite befindet sich bereits in Ihrer Bibliothek und wurde nicht erneut importiert.",
+  "companion.webLink.restored": "Diese Seite war im Papierkorb und wurde wiederhergestellt.",
+  "companion.webLink.blocked": "Diese Seite erfordert eine Anmeldung oder Prüfung, daher wurde nur der Link gespeichert. Kopieren Sie stattdessen den Text und fügen Sie ihn ein.",
+  "companion.webLink.unreachable": "Diese Seite konnte nicht geöffnet werden, daher wurde nur der Link gespeichert. Versuchen Sie es später erneut.",
+  "companion.webLink.no_article": "Auf dieser Seite wurde kein lesbarer Text gefunden, daher wurde nur der Link gespeichert. Kopieren Sie stattdessen den Text und fügen Sie ihn ein.",
+  "companion.webLink.not_web_page": "Dieser Link ist keine Webseite, daher wurde nur der Link gespeichert. Laden Sie stattdessen die Datei herunter und importieren Sie sie.",
+  "companion.webLink.paper_pdf": "Für diese Arbeit gibt es noch keine Webversion, daher wurde das PDF importiert.",
+  "companion.webLink.rule_missed": "Die eigene Regel für diese Website hat auf dieser Seite nichts gefunden, daher wurde sie auf dem Standardweg importiert.",
+  "companion.webLink.too_large": "Das PDF dieser Arbeit ist größer als 100 MB, daher wurde nur der Link gespeichert.",
+  "companion.webLink.largePdf.title": "Großes PDF herunterladen",
+  "companion.webLink.largePdf.body": "Dieses PDF ist {size} MB groß. Das Herunterladen benötigt mehr Datenvolumen und Zeit.",
+  "companion.webLink.largePdf.bodyUnknownSize": "Dieses PDF ist größer als 100 MB. Das Herunterladen benötigt mehr Datenvolumen und Zeit.",
+  "companion.webLink.largePdf.saved": "Der Link ist bereits in Ihrer Bibliothek gespeichert, sodass nichts verloren geht, wenn Sie den Download überspringen.",
+  "companion.webLink.largePdf.keepLink": "Nur Link behalten",
+  "companion.webLink.largePdf.download": "Herunterladen und importieren",
+  "companion.webLink.largePdf.downloading": "PDF wird heruntergeladen…",
+  "companion.webLink.largePdf.unfinished": "Das PDF wurde nicht vollständig heruntergeladen. Der Link bleibt in Ihrer Bibliothek, sodass Sie es später erneut versuchen können."
 }

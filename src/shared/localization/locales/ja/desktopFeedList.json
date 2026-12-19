@@ -5,5 +5,8 @@
   "desktop.feed.reader.previous": "前へ",
   "desktop.feed.reader.backToList": "一覧に戻る",
   "desktop.feed.group.today": "今日",
-  "desktop.feed.group.yesterday": "昨日"
+  "desktop.feed.group.yesterday": "昨日",
+  "settings.search.editorFeedFrontmatter.title": "Feed のメタデータ",
+  "settings.search.editorFeedFrontmatter.description": "Feed で読むときにメタデータ欄へ直接表示するフィールドです。文書のメタデータとは別に設定します。",
+  "settings.editor.feedFrontmatter.reset": "Feed のメタデータフィールドをリセット"
 }

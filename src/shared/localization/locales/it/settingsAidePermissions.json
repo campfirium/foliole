@@ -20,5 +20,6 @@
   "settings.aideDialog.permissions.write.trash.title": "Sposta nel Cestino e ripristina dal Cestino",
   "settings.aideDialog.permissions.write.manageIndexes.title": "Gestisci i Virtuali",
   "settings.aideDialog.permissions.write.manageDives.title": "Gestisci i Dive",
-  "settings.aideDialog.permissions.saveFailed": "Impossibile salvare le impostazioni dei permessi IA."
+  "settings.aideDialog.permissions.saveFailed": "Impossibile salvare le impostazioni dei permessi IA.",
+  "settings.aideDialog.permissions.write.manageWebRules.title": "Gestisci regole delle pagine web"
 }

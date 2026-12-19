@@ -225,5 +225,7 @@
   "desktop.splitTopic.unavailable.readOnly": "Este tema es actualmente de solo lectura.",
   "desktop.splitTopic.unavailable.trash": "Restaura este tema de la papelera antes de dividirlo.",
   "desktop.rightPanel.assistant.settings": "Ajustes de Aide",
-  "desktop.rightPanel.assistant.skillsUsed": "Habilidades usadas: {names}"
+  "desktop.rightPanel.assistant.skillsUsed": "Habilidades usadas: {names}",
+  "desktop.links.targetDeleted": "Este tema ya no existe.",
+  "desktop.links.targetNotFound": "No se pudo encontrar este tema."
 }

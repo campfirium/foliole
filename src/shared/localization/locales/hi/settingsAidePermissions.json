@@ -20,5 +20,6 @@
   "settings.aideDialog.permissions.write.trash.title": "ट्रैश में डालना और वापस लाना",
   "settings.aideDialog.permissions.write.manageIndexes.title": "इंडेक्स सँभालना",
   "settings.aideDialog.permissions.write.manageDives.title": "Dive सँभालना",
-  "settings.aideDialog.permissions.saveFailed": "AI की अनुमतियों की सेटिंग सहेजी नहीं जा सकी।"
+  "settings.aideDialog.permissions.saveFailed": "AI की अनुमतियों की सेटिंग सहेजी नहीं जा सकी।",
+  "settings.aideDialog.permissions.write.manageWebRules.title": "वेब पेज नियम सँभालना"
 }

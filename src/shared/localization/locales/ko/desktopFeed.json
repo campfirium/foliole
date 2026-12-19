@@ -174,5 +174,10 @@
   "desktop.feed.shortcuts.dismiss": "목록 또는 검색 닫기",
   "desktop.feed.shortcuts.pageDown": "페이지 아래로, 끝에서 다음 글",
   "desktop.feed.shortcuts.pageUp": "페이지 위로",
-  "desktop.feed.shortcuts.toggleUnreadOnly": "읽지 않은 글만 보기 또는 전체 보기"
+  "desktop.feed.shortcuts.toggleUnreadOnly": "읽지 않은 글만 보기 또는 전체 보기",
+  "desktop.feed.webList.notice": "이 페이지에는 피드가 없습니다. Foliole이 페이지의 글 목록을 팔로우할 수 있습니다.",
+  "desktop.feed.webList.option": "목록 {index} · 글 {count}개",
+  "desktop.feed.webList.cancel": "취소",
+  "desktop.feed.webList.subscribe": "이 목록 구독",
+  "desktop.feed.fullText.ruleMissed": "이 웹사이트의 사용자 지정 규칙으로 찾은 내용이 없어 기본 방식을 사용했습니다."
 }

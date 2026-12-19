@@ -27,7 +27,7 @@
   "desktop.command.openFile": "Externes Dokument öffnen",
   "desktop.command.importFiles": "Dateien importieren",
   "desktop.command.importFolder": "Ordner importieren",
-  "desktop.command.importClipboard": "Zwischenablage importieren",
+  "desktop.command.importClipboard": "Aus Zwischenablage importieren",
   "desktop.command.importClipboard.description": "Importiert den Inhalt der Zwischenablage: Text, Bilder, Dateien oder eine kopierte URL bzw. einen Link zu einer Webseite, einem Blogbeitrag oder einem arXiv-Paper.",
   "desktop.command.openTrash": "{trash} öffnen",
   "desktop.command.openGuidedSample": "Geführtes Beispiel öffnen",

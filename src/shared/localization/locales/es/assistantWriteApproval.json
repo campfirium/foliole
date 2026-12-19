@@ -34,5 +34,17 @@
   "desktop.rightPanel.assistant.writeApproval.tool.save_skill": "Guardar una habilidad",
   "desktop.rightPanel.assistant.writeApproval.tool.delete_skill": "Mover una habilidad a la papelera",
   "desktop.rightPanel.assistant.writeApproval.tool.disable_skill": "Desactivar una habilidad",
-  "desktop.rightPanel.assistant.writeApproval.tool.enable_skill": "Activar una habilidad"
+  "desktop.rightPanel.assistant.writeApproval.tool.enable_skill": "Activar una habilidad",
+  "desktop.rightPanel.assistant.writeApproval.openPageTitle": "Aide quiere abrir una página web",
+  "desktop.rightPanel.assistant.writeApproval.field.contentSelector": "Cuerpo",
+  "desktop.rightPanel.assistant.writeApproval.field.titleSelector": "Título",
+  "desktop.rightPanel.assistant.writeApproval.field.removeSelector": "Omitir",
+  "desktop.rightPanel.assistant.writeApproval.field.linksSelector": "Publicaciones",
+  "desktop.rightPanel.assistant.writeApproval.field.subscription": "Suscripción",
+  "desktop.rightPanel.assistant.writeApproval.tool.inspect_web_page": "Abrir una página web",
+  "desktop.rightPanel.assistant.writeApproval.tool.save_web_page_rule": "Guardar una regla de página web",
+  "desktop.rightPanel.assistant.writeApproval.tool.replace_web_page_rule": "Regla actual, se reemplazará",
+  "desktop.rightPanel.assistant.writeApproval.tool.delete_web_page_rule": "Eliminar una regla de página web",
+  "desktop.rightPanel.assistant.writeApproval.tool.follow_web_page_posts": "Seguir las publicaciones de una página web y suscribirse si hace falta",
+  "desktop.rightPanel.assistant.writeApproval.tool.refetch_feed_post": "Volver a obtener una publicación de Feed"
 }

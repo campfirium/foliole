@@ -225,5 +225,7 @@
   "desktop.splitTopic.unavailable.readOnly": "यह विषय अभी सिर्फ़ पढ़ने के लिए है।",
   "desktop.splitTopic.unavailable.trash": "बाँटने से पहले इस विषय को ट्रैश से वापस लाएँ।",
   "desktop.rightPanel.assistant.settings": "Aide की सेटिंग",
-  "desktop.rightPanel.assistant.skillsUsed": "उपयोग किए गए स्किल: {names}"
+  "desktop.rightPanel.assistant.skillsUsed": "उपयोग किए गए स्किल: {names}",
+  "desktop.links.targetDeleted": "यह विषय अब मौजूद नहीं है।",
+  "desktop.links.targetNotFound": "यह विषय नहीं मिला।"
 }

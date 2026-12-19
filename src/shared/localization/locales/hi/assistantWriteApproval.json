@@ -34,5 +34,17 @@
   "desktop.rightPanel.assistant.writeApproval.tool.save_skill": "स्किल सहेजें",
   "desktop.rightPanel.assistant.writeApproval.tool.delete_skill": "स्किल ट्रैश में डालें",
   "desktop.rightPanel.assistant.writeApproval.tool.disable_skill": "स्किल बंद करें",
-  "desktop.rightPanel.assistant.writeApproval.tool.enable_skill": "स्किल चालू करें"
+  "desktop.rightPanel.assistant.writeApproval.tool.enable_skill": "स्किल चालू करें",
+  "desktop.rightPanel.assistant.writeApproval.openPageTitle": "Aide एक वेब पेज खोलना चाहता है",
+  "desktop.rightPanel.assistant.writeApproval.field.contentSelector": "मुख्य सामग्री",
+  "desktop.rightPanel.assistant.writeApproval.field.titleSelector": "शीर्षक",
+  "desktop.rightPanel.assistant.writeApproval.field.removeSelector": "छोड़ें",
+  "desktop.rightPanel.assistant.writeApproval.field.linksSelector": "पोस्ट",
+  "desktop.rightPanel.assistant.writeApproval.field.subscription": "सदस्यता",
+  "desktop.rightPanel.assistant.writeApproval.tool.inspect_web_page": "वेब पेज खोलें",
+  "desktop.rightPanel.assistant.writeApproval.tool.save_web_page_rule": "वेब पेज नियम सहेजें",
+  "desktop.rightPanel.assistant.writeApproval.tool.replace_web_page_rule": "मौजूदा नियम, जिसे बदला जाएगा",
+  "desktop.rightPanel.assistant.writeApproval.tool.delete_web_page_rule": "वेब पेज नियम हटाएँ",
+  "desktop.rightPanel.assistant.writeApproval.tool.follow_web_page_posts": "वेब पेज की पोस्ट फ़ॉलो करें और ज़रूरत हो तो सदस्यता लें",
+  "desktop.rightPanel.assistant.writeApproval.tool.refetch_feed_post": "Feed पोस्ट फिर से लाएँ"
 }

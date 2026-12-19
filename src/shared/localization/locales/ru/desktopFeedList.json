@@ -5,5 +5,8 @@
   "desktop.feed.reader.previous": "Назад",
   "desktop.feed.reader.backToList": "Назад к списку",
   "desktop.feed.group.today": "Сегодня",
-  "desktop.feed.group.yesterday": "Вчера"
+  "desktop.feed.group.yesterday": "Вчера",
+  "settings.search.editorFeedFrontmatter.title": "Метаданные Feed",
+  "settings.search.editorFeedFrontmatter.description": "Поля, которые отображаются прямо на панели метаданных при чтении в Feed; настраиваются отдельно от метаданных документов.",
+  "settings.editor.feedFrontmatter.reset": "Сбросить поля метаданных Feed"
 }

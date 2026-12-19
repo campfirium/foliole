@@ -84,7 +84,6 @@
   "companion.settings.storage.backupPendingAutomatic": "Ожидают автоматического копирования: {count}",
   "companion.settings.storage.backupPendingManual": "Ожидают ручного копирования: {count}",
   "companion.settings.section.data": "Данные",
-  "companion.settings.storage.attachmentSummary": "Занято {used} · Готово к очистке {trash}",
   "companion.statistics.date": "Дата",
   "companion.settings.learning.reviewGroup": "Расписание повторений",
   "companion.settings.learning.priorityGroup": "Приоритет тем",

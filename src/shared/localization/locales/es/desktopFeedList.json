@@ -5,5 +5,8 @@
   "desktop.feed.reader.previous": "Anterior",
   "desktop.feed.reader.backToList": "Volver a la lista",
   "desktop.feed.group.today": "Hoy",
-  "desktop.feed.group.yesterday": "Ayer"
+  "desktop.feed.group.yesterday": "Ayer",
+  "settings.search.editorFeedFrontmatter.title": "Metadatos de Feed",
+  "settings.search.editorFeedFrontmatter.description": "Campos que se muestran directamente en la barra de metadatos al leer en Feed; se configuran aparte de los metadatos de los documentos.",
+  "settings.editor.feedFrontmatter.reset": "Restablecer los campos de metadatos de Feed"
 }

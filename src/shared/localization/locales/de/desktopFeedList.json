@@ -5,5 +5,8 @@
   "desktop.feed.reader.previous": "Zurück",
   "desktop.feed.reader.backToList": "Zurück zur Liste",
   "desktop.feed.group.today": "Heute",
-  "desktop.feed.group.yesterday": "Gestern"
+  "desktop.feed.group.yesterday": "Gestern",
+  "settings.search.editorFeedFrontmatter.title": "Feed-Metadaten",
+  "settings.search.editorFeedFrontmatter.description": "Felder, die beim Lesen im Feed direkt in der Metadatenleiste erscheinen; unabhängig von den Dokumentmetadaten eingestellt.",
+  "settings.editor.feedFrontmatter.reset": "Feed-Metadatenfelder zurücksetzen"
 }

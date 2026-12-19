@@ -84,7 +84,6 @@
   "companion.settings.storage.backupPendingAutomatic": "Ausstehende automatische Sicherung: {count}",
   "companion.settings.storage.backupPendingManual": "Ausstehende manuelle Sicherung: {count}",
   "companion.settings.section.data": "Daten",
-  "companion.settings.storage.attachmentSummary": "Belegt: {used} · Zur Bereinigung bereit: {trash}",
   "companion.statistics.date": "Datum",
   "companion.settings.learning.reviewGroup": "Wiederholungsplan",
   "companion.settings.learning.priorityGroup": "Themenpriorität",

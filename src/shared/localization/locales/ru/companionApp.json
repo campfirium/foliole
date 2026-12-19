@@ -31,5 +31,22 @@
   "companion.history.action.grade": "Оценка",
   "companion.history.action.dismiss": "Закрыть",
   "companion.app.switchingLibrary": "Переключение библиотеки…",
-  "companion.app.switchFailed": "Не удалось переключить библиотеку"
+  "companion.app.switchFailed": "Не удалось переключить библиотеку",
+  "companion.webLink.existing": "Эта страница уже есть в библиотеке, поэтому повторный импорт не выполнялся.",
+  "companion.webLink.restored": "Эта страница находилась в корзине и была восстановлена.",
+  "companion.webLink.blocked": "Для этой страницы требуется вход или проверка, поэтому сохранена только ссылка. Скопируйте текст и вставьте его вручную.",
+  "companion.webLink.unreachable": "Не удалось открыть эту страницу, поэтому сохранена только ссылка. Повторите попытку позже.",
+  "companion.webLink.no_article": "На этой странице не найден читаемый текст, поэтому сохранена только ссылка. Скопируйте текст и вставьте его вручную.",
+  "companion.webLink.not_web_page": "Эта ссылка не ведёт на веб-страницу, поэтому сохранена только ссылка. Скачайте файл и импортируйте его вручную.",
+  "companion.webLink.paper_pdf": "У этой статьи ещё нет веб-версии, поэтому был импортирован её PDF.",
+  "companion.webLink.rule_missed": "Пользовательское правило для этого сайта ничего не нашло на странице, поэтому использован стандартный импорт.",
+  "companion.webLink.too_large": "Размер PDF этой статьи превышает 100 МБ, поэтому сохранена только ссылка.",
+  "companion.webLink.largePdf.title": "Скачать большой PDF",
+  "companion.webLink.largePdf.body": "Размер этого PDF — {size} МБ. Загрузка потребует больше трафика и времени.",
+  "companion.webLink.largePdf.bodyUnknownSize": "Размер этого PDF превышает 100 МБ. Загрузка потребует больше трафика и времени.",
+  "companion.webLink.largePdf.saved": "Ссылка уже сохранена в библиотеке, поэтому вы ничего не потеряете, если пропустите загрузку.",
+  "companion.webLink.largePdf.keepLink": "Оставить только ссылку",
+  "companion.webLink.largePdf.download": "Скачать и импортировать",
+  "companion.webLink.largePdf.downloading": "Загрузка PDF…",
+  "companion.webLink.largePdf.unfinished": "Загрузка PDF не завершилась. Ссылка остаётся в библиотеке — можно повторить попытку позже."
 }

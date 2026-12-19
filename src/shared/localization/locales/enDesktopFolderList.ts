@@ -102,7 +102,7 @@ export const EN_DESKTOP_FOLDER_LIST_TRANSLATIONS = {
   'desktop.folderList.pick': 'Select several',
   'desktop.folderList.pick.actions': 'Actions',
   'desktop.folderList.pick.addToDive': 'Add to Dive…',
-  'desktop.folderList.pick.addToIndex': 'Add to index…',
+  'desktop.folderList.pick.addToIndex': 'Add to Virtual…',
   'desktop.folderList.pick.all': 'Select all',
   'desktop.folderList.pick.back': 'Back',
   'desktop.folderList.pick.clear': 'Clear',

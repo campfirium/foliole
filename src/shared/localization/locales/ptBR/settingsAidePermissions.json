@@ -20,5 +20,6 @@
   "settings.aideDialog.permissions.write.trash.title": "Mover para a Lixeira e restaurar dela",
   "settings.aideDialog.permissions.write.manageIndexes.title": "Gerenciar pastas virtuais",
   "settings.aideDialog.permissions.write.manageDives.title": "Gerenciar Dives",
-  "settings.aideDialog.permissions.saveFailed": "Não foi possível salvar as configurações de permissão da IA."
+  "settings.aideDialog.permissions.saveFailed": "Não foi possível salvar as configurações de permissão da IA.",
+  "settings.aideDialog.permissions.write.manageWebRules.title": "Gerenciar regras de páginas da web"
 }

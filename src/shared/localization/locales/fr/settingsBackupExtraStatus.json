@@ -1,0 +1,16 @@
+{
+  "settings.backups.extra.status.title": "Dernière copie confirmée",
+  "settings.backups.extra.status.confirmed": "{time}. Seule la sauvegarde la plus récente est rattrapée ; les versions créées pendant l’indisponibilité de l’emplacement ne sont pas copiées.",
+  "settings.backups.extra.status.unconfirmed": "Pas encore confirmée. Foliole n’a aucune trace d’une copie parvenue à cet emplacement.",
+  "settings.backups.extra.status.pending": "Une sauvegarde plus récente attend d’être copiée.",
+  "settings.backups.extra.status.retry": "Réessayer maintenant",
+  "settings.backups.extra.status.retrying": "Copie en cours…",
+  "settings.backups.extra.problem.unavailable": "Impossible d’accéder à cet emplacement. Vérifiez que le dossier ou le disque est disponible.",
+  "settings.backups.extra.problem.permission": "Foliole n’a pas l’autorisation d’écrire à cet emplacement.",
+  "settings.backups.extra.problem.no_space": "L’espace libre est insuffisant à cet emplacement.",
+  "settings.backups.extra.problem.same_directory": "C’est le même dossier que les sauvegardes principales ; rien n’est copié.",
+  "settings.backups.extra.problem.source_missing": "La sauvegarde en attente de copie a été supprimée. La suivante sera copiée.",
+  "settings.backups.extra.problem.cleanup_failed": "La copie a été écrite, mais les anciennes copies à cet emplacement n’ont pas pu être rangées.",
+  "settings.backups.extra.problem.state_unconfirmed": "La copie n’a pas pu être confirmée sur cet appareil.",
+  "settings.backups.extra.problem.failed": "La copie ne s’est pas terminée."
+}

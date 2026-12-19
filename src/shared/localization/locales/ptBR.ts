@@ -40,6 +40,7 @@ import d22 from './ptBR/desktopSearch.json';
 import d23 from './ptBR/desktopSort.json';
 import desktopSourceConnections from './ptBR/desktopSourceConnections.json';
 import d24 from './ptBR/desktopSourceUpdate.json';
+import desktopWebPageRepair from './ptBR/desktopWebPageRepair.json';
 import d25 from './ptBR/desktopWordPress.json';
 import d26 from './ptBR/feedback.json';
 import reminders from './ptBR/reminders.json';
@@ -51,6 +52,7 @@ import settingsAideContext from './ptBR/settingsAideContext.json';
 import settingsAidePermissions from './ptBR/settingsAidePermissions.json';
 import d29 from './ptBR/settingsAppearance.json';
 import settingsAttachments from './ptBR/settingsAttachments.json';
+import settingsBackupExtraStatus from './ptBR/settingsBackupExtraStatus.json';
 import settingsBackups from './ptBR/settingsBackups.json';
 import d30 from './ptBR/settingsCapture.json';
 import settingsDatabaseMaintenance from './ptBR/settingsDatabaseMaintenance.json';
@@ -64,6 +66,7 @@ import d36 from './ptBR/settingsPublishing.json';
 import d37 from './ptBR/settingsStorage.json';
 import syncGroup from './ptBR/settingsSyncGroup.json';
 import d38 from './ptBR/settingsSystem.json';
+import settingsWebPageRules from './ptBR/settingsWebPageRules.json';
 import d39 from './ptBR/sharedUi.json';
 import superMemoConfirm from './ptBR/superMemoConfirm.json';
 import superMemoPriority from './ptBR/superMemoPriority.json';
@@ -136,5 +139,8 @@ export const TRANSLATIONS: TranslationCatalog = {
   ...desktopFeed,
   ...desktopFeedHandoff,
   ...desktopFeedList,
-  ...desktopFeedManage
+  ...desktopFeedManage,
+  ...desktopWebPageRepair,
+  ...settingsBackupExtraStatus,
+  ...settingsWebPageRules
 };

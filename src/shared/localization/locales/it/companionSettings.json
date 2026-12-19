@@ -84,7 +84,6 @@
   "companion.settings.storage.backupPendingAutomatic": "Backup automatico in attesa: {count}",
   "companion.settings.storage.backupPendingManual": "Backup manuale in attesa: {count}",
   "companion.settings.section.data": "Dati",
-  "companion.settings.storage.attachmentSummary": "Usato: {used} · Pronto per la pulizia: {trash}",
   "companion.statistics.date": "Data",
   "companion.settings.learning.reviewGroup": "Pianificazione ripassi",
   "companion.settings.learning.priorityGroup": "Priorità argomenti",

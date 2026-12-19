@@ -80,5 +80,9 @@
   "desktop.feed.display.unreadIndicatorDim": "Jasność ikony",
   "desktop.feed.display.unreadIndicatorDot": "Kropka nieprzeczytanych",
   "desktop.feed.fetch.allowLocal": "Zezwalaj na kanały z sieci lokalnej",
-  "desktop.feed.fetch.allowLocalDescription": "Subskrybuj kanały z tego komputera lub sieci lokalnej. Domyślnie te kanały są pobierane tylko na tym komputerze."
+  "desktop.feed.fetch.allowLocalDescription": "Subskrybuj kanały z tego komputera lub sieci lokalnej. Domyślnie te kanały są pobierane tylko na tym komputerze.",
+  "desktop.feed.fetch.retention": "Zachowuj pełny tekst przeczytanych wpisów",
+  "desktop.feed.fetch.retentionDescription": "Po tym czasie przeczytane wpisy zachowują tylko podgląd; otwarcie wpisu ponownie pobiera jego pełny tekst. Wpisy bez strony internetowej oraz zapisane w bibliotece zawsze zachowują pełny tekst.",
+  "desktop.feed.fetch.retentionForever": "Zawsze",
+  "desktop.feed.fetch.retentionMonths": "{count} mies."
 }

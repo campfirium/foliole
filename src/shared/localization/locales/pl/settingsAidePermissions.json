@@ -20,5 +20,6 @@
   "settings.aideDialog.permissions.write.trash.title": "Przenoszenie do Kosza i przywracanie z Kosza",
   "settings.aideDialog.permissions.write.manageIndexes.title": "Zarządzanie Wirtualnym",
   "settings.aideDialog.permissions.write.manageDives.title": "Zarządzanie Dive",
-  "settings.aideDialog.permissions.saveFailed": "Nie udało się zapisać ustawień uprawnień AI."
+  "settings.aideDialog.permissions.saveFailed": "Nie udało się zapisać ustawień uprawnień AI.",
+  "settings.aideDialog.permissions.write.manageWebRules.title": "Zarządzanie regułami stron internetowych"
 }

@@ -225,5 +225,7 @@
   "desktop.splitTopic.unavailable.readOnly": "Ce sujet est actuellement en lecture seule.",
   "desktop.splitTopic.unavailable.trash": "Restaurez ce sujet depuis la corbeille avant de le diviser.",
   "desktop.rightPanel.assistant.settings": "Réglages d’Aide",
-  "desktop.rightPanel.assistant.skillsUsed": "Compétences utilisées : {names}"
+  "desktop.rightPanel.assistant.skillsUsed": "Compétences utilisées : {names}",
+  "desktop.links.targetDeleted": "Ce sujet n’existe plus.",
+  "desktop.links.targetNotFound": "Impossible de trouver ce sujet."
 }

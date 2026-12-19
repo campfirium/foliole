@@ -174,5 +174,10 @@
   "desktop.feed.shortcuts.dismiss": "Liste oder Suche schließen",
   "desktop.feed.shortcuts.pageDown": "Seite nach unten, danach nächster Beitrag",
   "desktop.feed.shortcuts.pageUp": "Seite nach oben",
-  "desktop.feed.shortcuts.toggleUnreadOnly": "Nur ungelesene oder alle anzeigen"
+  "desktop.feed.shortcuts.toggleUnreadOnly": "Nur ungelesene oder alle anzeigen",
+  "desktop.feed.webList.notice": "Diese Seite hat keinen Feed. Foliole kann der Beitragsliste auf dieser Seite folgen.",
+  "desktop.feed.webList.option": "Liste {index} · {count} Beiträge",
+  "desktop.feed.webList.cancel": "Abbrechen",
+  "desktop.feed.webList.subscribe": "Diese Liste abonnieren",
+  "desktop.feed.fullText.ruleMissed": "Die eigene Regel für diese Website hat auf dieser Seite nichts gefunden, daher wurde der Standardweg verwendet."
 }

@@ -174,5 +174,10 @@
   "desktop.feed.shortcuts.dismiss": "Fermer la liste ou la recherche",
   "desktop.feed.shortcuts.pageDown": "Page suivante, puis article suivant",
   "desktop.feed.shortcuts.pageUp": "Page précédente",
-  "desktop.feed.shortcuts.toggleUnreadOnly": "Afficher les non lus ou tous"
+  "desktop.feed.shortcuts.toggleUnreadOnly": "Afficher les non lus ou tous",
+  "desktop.feed.webList.notice": "Cette page n’a pas de flux. Foliole peut suivre la liste d’articles qu’elle contient.",
+  "desktop.feed.webList.option": "Liste {index} · {count} articles",
+  "desktop.feed.webList.cancel": "Annuler",
+  "desktop.feed.webList.subscribe": "S’abonner à cette liste",
+  "desktop.feed.fullText.ruleMissed": "La règle personnalisée de ce site n’a rien trouvé sur cette page ; la méthode par défaut a été utilisée."
 }

@@ -20,5 +20,6 @@
   "settings.aideDialog.permissions.write.trash.title": "Mover a la papelera y restaurar de ella",
   "settings.aideDialog.permissions.write.manageIndexes.title": "Gestionar Virtuales",
   "settings.aideDialog.permissions.write.manageDives.title": "Gestionar Dives",
-  "settings.aideDialog.permissions.saveFailed": "No se pudieron guardar los ajustes de permisos de IA."
+  "settings.aideDialog.permissions.saveFailed": "No se pudieron guardar los ajustes de permisos de IA.",
+  "settings.aideDialog.permissions.write.manageWebRules.title": "Gestionar reglas de páginas web"
 }

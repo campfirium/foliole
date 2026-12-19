@@ -1,0 +1,16 @@
+{
+  "desktop.webPageRepair.action": "Seitenerfassung korrigieren…",
+  "desktop.webPageRepair.prompt": "Diese Seite wurde fehlerhaft erfasst: ",
+  "desktop.webPageRepair.listPrompt": "Die Beiträge auf dieser Seite wurden fehlerhaft ausgewählt: ",
+  "desktop.webPageRepair.noModel": "Aide hat kein nutzbares Modell. Kopieren Sie die Anfrage stattdessen für einen anderen Agenten.",
+  "desktop.webPageRepair.copyForAgent": "Für anderen Agenten kopieren",
+  "desktop.webPageRepair.copied": "Kopiert. Fügen Sie die Anfrage in einen anderen Agenten ein.",
+  "desktop.webPageRepair.copyFailed": "Die Anfrage konnte nicht kopiert werden.",
+  "desktop.webPageRepair.agent.task": "Foliole erfasst diese Webseite fehlerhaft. Vergleiche die Erfassung mit der Seite, finde heraus, was fehlt oder nicht dazugehört, und speichere eine korrigierende Regel:",
+  "desktop.webPageRepair.agent.listTask": "Foliole wählt von dieser Webseite falsche oder gar keine Beiträge aus. Finde die Links zu den Beiträgen und speichere eine passende Regel:",
+  "desktop.webPageRepair.agent.cli": "Verwende die Befehlszeile foliole, während Foliole geöffnet ist. Ersetze SELECTOR durch einen CSS-Selektor.",
+  "desktop.webPageRepair.agent.inspect": "Aktuelle Erfassung anzeigen:",
+  "desktop.webPageRepair.agent.try": "Selektor testen, ohne ihn zu speichern:",
+  "desktop.webPageRepair.agent.save": "Regel speichern und danach Schritt 1 zur Prüfung erneut ausführen:",
+  "desktop.webPageRepair.agent.help": "Weitere Optionen:"
+}

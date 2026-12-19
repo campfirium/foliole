@@ -1,0 +1,16 @@
+{
+  "desktop.webPageRepair.action": "修復網頁抓取…",
+  "desktop.webPageRepair.prompt": "這個網頁抓取有問題：",
+  "desktop.webPageRepair.listPrompt": "這個網頁的文章列表抓取有問題：",
+  "desktop.webPageRepair.noModel": "Aide 沒有可用的模型，可改為複製給其他 Agent 處理。",
+  "desktop.webPageRepair.copyForAgent": "複製給其他 Agent",
+  "desktop.webPageRepair.copied": "已複製，可貼給其他 Agent。",
+  "desktop.webPageRepair.copyFailed": "無法複製請求。",
+  "desktop.webPageRepair.agent.task": "Foliole 抓取這個網頁有問題。請對照抓取結果與原網頁，找出缺少或多餘的內容，並儲存一條規則來修正：",
+  "desktop.webPageRepair.agent.listTask": "Foliole 從這個網頁挑出的文章不對，或沒有找到文章。請找出文章連結位置，並儲存一條規則來選取：",
+  "desktop.webPageRepair.agent.cli": "在 Foliole 開啟時使用 foliole 命令列，將 SELECTOR 替換為 CSS 選擇器。",
+  "desktop.webPageRepair.agent.inspect": "查看目前的抓取結果：",
+  "desktop.webPageRepair.agent.try": "不儲存先試用選擇器：",
+  "desktop.webPageRepair.agent.save": "儲存規則後，再執行第 1 步確認：",
+  "desktop.webPageRepair.agent.help": "更多選項："
+}

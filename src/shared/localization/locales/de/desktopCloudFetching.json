@@ -80,5 +80,9 @@
   "desktop.feed.display.unreadIndicatorDim": "Symbolhelligkeit",
   "desktop.feed.display.unreadIndicatorDot": "Ungelesen-Punkt",
   "desktop.feed.fetch.allowLocal": "Feeds im lokalen Netzwerk zulassen",
-  "desktop.feed.fetch.allowLocalDescription": "Abonnieren Sie Feeds auf diesem Computer oder in Ihrem lokalen Netzwerk. Standardmäßig werden diese Feeds nur auf diesem Computer abgerufen."
+  "desktop.feed.fetch.allowLocalDescription": "Abonnieren Sie Feeds auf diesem Computer oder in Ihrem lokalen Netzwerk. Standardmäßig werden diese Feeds nur auf diesem Computer abgerufen.",
+  "desktop.feed.fetch.retention": "Volltext gelesener Beiträge behalten",
+  "desktop.feed.fetch.retentionDescription": "Danach behalten gelesene Beiträge nur noch eine Vorschau; beim Öffnen wird der Volltext erneut abgerufen. Beiträge ohne Webseite und in Ihrer Bibliothek gespeicherte Beiträge behalten ihren Volltext immer.",
+  "desktop.feed.fetch.retentionForever": "Für immer",
+  "desktop.feed.fetch.retentionMonths": "{count} Monate"
 }

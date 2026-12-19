@@ -122,7 +122,7 @@ export const SHARED_TEST_BUCKETS = [
     label: 'features-guided',
     pool: 'threads', fileParallelism: true,
     report: '.tmp/vitest/shared-src-features-guided.json',
-    targets: ['src/features/attachments', 'src/features/guidedSample', 'src/features/help', 'src/features/import']
+    targets: ['src/features/attachments', 'src/features/guidedSample', 'src/features/help', 'src/features/import', 'src/features/webPageRepair']
   },
   { label: 'store-native', fileParallelism: true, report: '.tmp/vitest/shared-src-store-native.json', targets: nativeStoreTests },
   { label: 'store', pool: 'threads', fileParallelism: true, report: '.tmp/vitest/shared-src-store.json',

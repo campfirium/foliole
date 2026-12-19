@@ -194,7 +194,7 @@ it('selects via row clicks, Shift/Cmd+A, and right-click context menu without ch
 
   fireEvent.contextMenu(bananaRow, { clientX: 200, clientY: 200 });
   const ctx = screen.getByTestId('folder-list-context-menu');
-  expect(within(ctx).getByRole('menuitem', { name: 'Add to index…' })).toBeInTheDocument();
+  expect(within(ctx).getByRole('menuitem', { name: 'Add to Virtual…' })).toBeInTheDocument();
   expect(within(ctx).getByRole('menuitem', { name: 'Select all' })).toBeInTheDocument();
   expect(within(ctx).getByRole('menuitem', { name: 'Delete' })).toBeInTheDocument();
   fireEvent.keyDown(window, { key: 'Escape' });

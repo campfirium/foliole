@@ -1,0 +1,16 @@
+{
+  "desktop.webPageRepair.action": "Napraw przechwytywanie strony…",
+  "desktop.webPageRepair.prompt": "Ta strona została przechwycona błędnie: ",
+  "desktop.webPageRepair.listPrompt": "Wpisy na tej stronie zostały wybrane błędnie: ",
+  "desktop.webPageRepair.noModel": "Aide nie ma dostępnego modelu. Zamiast tego skopiuj zgłoszenie dla innego agenta.",
+  "desktop.webPageRepair.copyForAgent": "Kopiuj dla innego agenta",
+  "desktop.webPageRepair.copied": "Skopiowano. Wklej to w innym agencie.",
+  "desktop.webPageRepair.copyFailed": "Nie udało się skopiować zgłoszenia.",
+  "desktop.webPageRepair.agent.task": "Foliole błędnie przechwytuje tę stronę internetową. Porównaj wynik ze stroną, ustal, czego brakuje lub co jest zbędne, i zapisz regułę, która to poprawi:",
+  "desktop.webPageRepair.agent.listTask": "Foliole wybiera z tej strony błędne wpisy albo nie znajduje żadnych. Znajdź linki do wpisów i zapisz regułę, która je wybierze:",
+  "desktop.webPageRepair.agent.cli": "Użyj wiersza poleceń foliole, gdy Foliole jest otwarte. Zastąp SELECTOR selektorem CSS.",
+  "desktop.webPageRepair.agent.inspect": "Sprawdź, co jest teraz przechwytywane:",
+  "desktop.webPageRepair.agent.try": "Przetestuj selektor bez zapisywania:",
+  "desktop.webPageRepair.agent.save": "Zapisz regułę, a następnie ponownie uruchom krok 1 dla potwierdzenia:",
+  "desktop.webPageRepair.agent.help": "Więcej opcji:"
+}

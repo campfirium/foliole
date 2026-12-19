@@ -31,5 +31,22 @@
   "companion.history.action.grade": "評価",
   "companion.history.action.dismiss": "除外",
   "companion.app.switchingLibrary": "ライブラリを切り替えています…",
-  "companion.app.switchFailed": "ライブラリを切り替えられませんでした"
+  "companion.app.switchFailed": "ライブラリを切り替えられませんでした",
+  "companion.webLink.existing": "このページはすでにライブラリにあるため、重複してインポートしませんでした。",
+  "companion.webLink.restored": "このページはゴミ箱にあったため、復元しました。",
+  "companion.webLink.blocked": "このページはログインや確認が必要なため、リンクのみ保存しました。本文をコピーして貼り付けてください。",
+  "companion.webLink.unreachable": "このページを開けなかったため、リンクのみ保存しました。しばらくしてからもう一度お試しください。",
+  "companion.webLink.no_article": "このページから読み取れる本文が見つからなかったため、リンクのみ保存しました。本文をコピーして貼り付けてください。",
+  "companion.webLink.not_web_page": "このリンクは Web ページではないため、リンクのみ保存しました。ファイルをダウンロードしてからインポートしてください。",
+  "companion.webLink.paper_pdf": "この論文はまだ Web 版がないため、PDF をインポートしました。",
+  "companion.webLink.rule_missed": "このサイトのカスタムルールに該当しなかったため、標準の方法でインポートしました。",
+  "companion.webLink.too_large": "この論文の PDF は 100 MB を超えているため、リンクのみ保存しました。",
+  "companion.webLink.largePdf.title": "大きな PDF をダウンロード",
+  "companion.webLink.largePdf.body": "この PDF は {size} MB あります。ダウンロードには通信量と時間がかかります。",
+  "companion.webLink.largePdf.bodyUnknownSize": "この PDF は 100 MB を超えています。ダウンロードには通信量と時間がかかります。",
+  "companion.webLink.largePdf.saved": "リンクはすでにライブラリへ保存されているため、ダウンロードをスキップしても失われません。",
+  "companion.webLink.largePdf.keepLink": "リンクのみ残す",
+  "companion.webLink.largePdf.download": "ダウンロードしてインポート",
+  "companion.webLink.largePdf.downloading": "PDF をダウンロード中…",
+  "companion.webLink.largePdf.unfinished": "PDF のダウンロードが完了しませんでした。リンクはライブラリに残っているため、あとでもう一度お試しいただけます。"
 }

@@ -40,6 +40,7 @@ import d22 from './pl/desktopSearch.json';
 import d23 from './pl/desktopSort.json';
 import desktopSourceConnections from './pl/desktopSourceConnections.json';
 import d24 from './pl/desktopSourceUpdate.json';
+import desktopWebPageRepair from './pl/desktopWebPageRepair.json';
 import d25 from './pl/desktopWordPress.json';
 import d26 from './pl/feedback.json';
 import reminders from './pl/reminders.json';
@@ -51,6 +52,7 @@ import settingsAideContext from './pl/settingsAideContext.json';
 import settingsAidePermissions from './pl/settingsAidePermissions.json';
 import d29 from './pl/settingsAppearance.json';
 import settingsAttachments from './pl/settingsAttachments.json';
+import settingsBackupExtraStatus from './pl/settingsBackupExtraStatus.json';
 import settingsBackups from './pl/settingsBackups.json';
 import d30 from './pl/settingsCapture.json';
 import settingsDatabaseMaintenance from './pl/settingsDatabaseMaintenance.json';
@@ -64,6 +66,7 @@ import d36 from './pl/settingsPublishing.json';
 import d37 from './pl/settingsStorage.json';
 import syncGroup from './pl/settingsSyncGroup.json';
 import d38 from './pl/settingsSystem.json';
+import settingsWebPageRules from './pl/settingsWebPageRules.json';
 import d39 from './pl/sharedUi.json';
 import superMemoConfirm from './pl/superMemoConfirm.json';
 import superMemoPriority from './pl/superMemoPriority.json';
@@ -136,5 +139,8 @@ export const TRANSLATIONS: TranslationCatalog = {
   ...desktopFeed,
   ...desktopFeedHandoff,
   ...desktopFeedList,
-  ...desktopFeedManage
+  ...desktopFeedManage,
+  ...desktopWebPageRepair,
+  ...settingsBackupExtraStatus,
+  ...settingsWebPageRules
 };

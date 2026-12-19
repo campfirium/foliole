@@ -1,0 +1,16 @@
+{
+  "desktop.webPageRepair.action": "पेज कैप्चर सुधारें…",
+  "desktop.webPageRepair.prompt": "यह पेज गलत तरीके से कैप्चर हुआ है: ",
+  "desktop.webPageRepair.listPrompt": "इस पेज की पोस्ट गलत चुनी गई हैं: ",
+  "desktop.webPageRepair.noModel": "Aide के पास उपयोग के लिए कोई मॉडल नहीं है। इसके बजाय अनुरोध किसी दूसरे एजेंट के लिए कॉपी करें।",
+  "desktop.webPageRepair.copyForAgent": "दूसरे एजेंट के लिए कॉपी करें",
+  "desktop.webPageRepair.copied": "कॉपी हो गया। इसे दूसरे एजेंट में पेस्ट करें।",
+  "desktop.webPageRepair.copyFailed": "अनुरोध कॉपी नहीं हो सका।",
+  "desktop.webPageRepair.agent.task": "Foliole इस वेब पेज को गलत तरीके से कैप्चर कर रहा है। कैप्चर की तुलना मूल पेज से करें, पता लगाएँ कि क्या छूट रहा है या क्या अनावश्यक है, और इसे ठीक करने के लिए एक नियम सहेजें:",
+  "desktop.webPageRepair.agent.listTask": "Foliole इस वेब पेज से गलत पोस्ट चुन रहा है या कोई पोस्ट नहीं चुन रहा। इसकी पोस्ट के लिंक ढूँढें और उन्हें चुनने का नियम सहेजें:",
+  "desktop.webPageRepair.agent.cli": "Foliole खुले होने पर foliole कमांड लाइन का उपयोग करें। SELECTOR की जगह CSS सेलेक्टर रखें।",
+  "desktop.webPageRepair.agent.inspect": "अभी क्या कैप्चर हो रहा है, देखें:",
+  "desktop.webPageRepair.agent.try": "बिना सहेजे सेलेक्टर आज़माएँ:",
+  "desktop.webPageRepair.agent.save": "नियम सहेजें, फिर पुष्टि के लिए चरण 1 दोबारा चलाएँ:",
+  "desktop.webPageRepair.agent.help": "अधिक विकल्प:"
+}
