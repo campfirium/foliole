@@ -174,5 +174,10 @@
   "desktop.feed.shortcuts.dismiss": "Chiudi elenco o ricerca",
   "desktop.feed.shortcuts.pageDown": "Pagina giù, poi post successivo",
   "desktop.feed.shortcuts.pageUp": "Pagina su",
-  "desktop.feed.shortcuts.toggleUnreadOnly": "Mostra solo non letti o tutti"
+  "desktop.feed.shortcuts.toggleUnreadOnly": "Mostra solo non letti o tutti",
+  "desktop.feed.webList.notice": "Questa pagina non ha un feed. Foliole può seguire l’elenco dei post presenti sulla pagina.",
+  "desktop.feed.webList.option": "Elenco {index} · {count} post",
+  "desktop.feed.webList.cancel": "Annulla",
+  "desktop.feed.webList.subscribe": "Iscriviti a questo elenco",
+  "desktop.feed.fullText.ruleMissed": "La regola personalizzata per questo sito non ha trovato nulla in questa pagina, quindi è stato usato il metodo predefinito."
 }

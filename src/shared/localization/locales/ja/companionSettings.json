@@ -84,7 +84,6 @@
   "companion.settings.storage.backupPendingAutomatic": "自動バックアップ待ち：{count}",
   "companion.settings.storage.backupPendingManual": "手動バックアップ待ち：{count}",
   "companion.settings.section.data": "データ",
-  "companion.settings.storage.attachmentSummary": "使用中 {used} · クリーンアップ可能 {trash}",
   "companion.statistics.date": "日付",
   "companion.settings.learning.reviewGroup": "復習スケジュール",
   "companion.settings.learning.priorityGroup": "トピックの優先度",

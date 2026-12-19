@@ -1,0 +1,16 @@
+{
+  "desktop.webPageRepair.action": "Correggi acquisizione pagina…",
+  "desktop.webPageRepair.prompt": "Questa pagina è stata acquisita in modo errato: ",
+  "desktop.webPageRepair.listPrompt": "I post di questa pagina sono stati selezionati in modo errato: ",
+  "desktop.webPageRepair.noModel": "Aide non ha alcun modello disponibile. Copia invece la richiesta per un altro agente.",
+  "desktop.webPageRepair.copyForAgent": "Copia per un altro agente",
+  "desktop.webPageRepair.copied": "Copiato. Incollalo in un altro agente.",
+  "desktop.webPageRepair.copyFailed": "Impossibile copiare la richiesta.",
+  "desktop.webPageRepair.agent.task": "Foliole acquisisce in modo errato questa pagina web. Confronta l’acquisizione con la pagina, individua ciò che manca o è di troppo e salva una regola che la corregga:",
+  "desktop.webPageRepair.agent.listTask": "Foliole seleziona i post sbagliati da questa pagina web, oppure nessuno. Trova i link ai post e salva una regola che li selezioni:",
+  "desktop.webPageRepair.agent.cli": "Usa la riga di comando foliole mentre Foliole è aperto. Sostituisci SELECTOR con un selettore CSS.",
+  "desktop.webPageRepair.agent.inspect": "Vedi cosa viene acquisito ora:",
+  "desktop.webPageRepair.agent.try": "Prova un selettore senza salvarlo:",
+  "desktop.webPageRepair.agent.save": "Salva la regola, poi esegui di nuovo il passaggio 1 per confermare:",
+  "desktop.webPageRepair.agent.help": "Altre opzioni:"
+}

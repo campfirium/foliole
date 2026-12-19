@@ -84,7 +84,6 @@
   "companion.settings.storage.backupPendingAutomatic": "Oczekujące automatyczne kopie: {count}",
   "companion.settings.storage.backupPendingManual": "Oczekujące ręczne kopie: {count}",
   "companion.settings.section.data": "Dane",
-  "companion.settings.storage.attachmentSummary": "Zajęte: {used} · Gotowe do usunięcia: {trash}",
   "companion.statistics.date": "Data",
   "companion.settings.learning.reviewGroup": "Harmonogram powtórek",
   "companion.settings.learning.priorityGroup": "Priorytet tematów",

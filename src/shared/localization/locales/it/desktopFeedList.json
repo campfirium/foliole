@@ -5,5 +5,8 @@
   "desktop.feed.reader.previous": "Precedente",
   "desktop.feed.reader.backToList": "Torna all’elenco",
   "desktop.feed.group.today": "Oggi",
-  "desktop.feed.group.yesterday": "Ieri"
+  "desktop.feed.group.yesterday": "Ieri",
+  "settings.search.editorFeedFrontmatter.title": "Metadati Feed",
+  "settings.search.editorFeedFrontmatter.description": "Campi mostrati direttamente nella barra dei metadati durante la lettura in Feed; impostati separatamente dai metadati dei documenti.",
+  "settings.editor.feedFrontmatter.reset": "Reimposta i campi dei metadati Feed"
 }

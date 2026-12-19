@@ -31,5 +31,22 @@
   "companion.history.action.grade": "Calificar",
   "companion.history.action.dismiss": "Descartar",
   "companion.app.switchingLibrary": "Cambiando de biblioteca…",
-  "companion.app.switchFailed": "No se pudo cambiar de biblioteca"
+  "companion.app.switchFailed": "No se pudo cambiar de biblioteca",
+  "companion.webLink.existing": "Esta página ya está en tu biblioteca, así que no se importó de nuevo.",
+  "companion.webLink.restored": "Esta página estaba en la papelera y se restauró.",
+  "companion.webLink.blocked": "Esta página requiere iniciar sesión o una verificación, así que solo se guardó el enlace. Copia el texto y pégalo en su lugar.",
+  "companion.webLink.unreachable": "No se pudo abrir esta página, así que solo se guardó el enlace. Inténtalo más tarde.",
+  "companion.webLink.no_article": "No se encontró texto legible en esta página, así que solo se guardó el enlace. Copia el texto y pégalo en su lugar.",
+  "companion.webLink.not_web_page": "Este enlace no corresponde a una página web, así que solo se guardó el enlace. Descarga el archivo e impórtalo en su lugar.",
+  "companion.webLink.paper_pdf": "Este artículo aún no tiene versión web, así que se importó su PDF.",
+  "companion.webLink.rule_missed": "La regla personalizada de este sitio no encontró nada en esta página, así que se importó de la forma predeterminada.",
+  "companion.webLink.too_large": "El PDF de este artículo supera los 100 MB, así que solo se guardó el enlace.",
+  "companion.webLink.largePdf.title": "Descargar PDF grande",
+  "companion.webLink.largePdf.body": "Este PDF pesa {size} MB. Descargarlo consume más datos y tiempo.",
+  "companion.webLink.largePdf.bodyUnknownSize": "Este PDF supera los 100 MB. Descargarlo consume más datos y tiempo.",
+  "companion.webLink.largePdf.saved": "El enlace ya está guardado en tu biblioteca, así que no se perderá nada si omites la descarga.",
+  "companion.webLink.largePdf.keepLink": "Conservar solo el enlace",
+  "companion.webLink.largePdf.download": "Descargar e importar",
+  "companion.webLink.largePdf.downloading": "Descargando PDF…",
+  "companion.webLink.largePdf.unfinished": "La descarga del PDF no se completó. El enlace sigue en tu biblioteca para que puedas intentarlo más tarde."
 }

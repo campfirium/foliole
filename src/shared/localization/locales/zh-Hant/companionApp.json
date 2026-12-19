@@ -31,5 +31,22 @@
   "companion.history.action.create": "新增",
   "companion.history.action.import": "匯入",
   "companion.history.action.grade": "評分",
-  "companion.history.action.dismiss": "移除"
+  "companion.history.action.dismiss": "移除",
+  "companion.webLink.existing": "此網頁已在資料庫中，沒有重複匯入。",
+  "companion.webLink.restored": "此網頁在垃圾桶中，已還原。",
+  "companion.webLink.blocked": "此網頁需要登入或驗證，僅儲存了連結。請改為複製正文後貼上。",
+  "companion.webLink.unreachable": "無法開啟此網頁，僅儲存了連結。請稍後再試。",
+  "companion.webLink.no_article": "此網頁找不到可讀取的正文，僅儲存了連結。請改為複製正文後貼上。",
+  "companion.webLink.not_web_page": "此連結不是網頁，僅儲存了連結。請下載檔案後再匯入。",
+  "companion.webLink.paper_pdf": "這篇論文還沒有網頁版，已匯入 PDF。",
+  "companion.webLink.rule_missed": "此網站的自訂規則未在本頁找到內容，已改用預設方式匯入。",
+  "companion.webLink.too_large": "這篇論文的 PDF 超過 100 MB，僅儲存了連結。",
+  "companion.webLink.largePdf.title": "下載大型 PDF",
+  "companion.webLink.largePdf.body": "此 PDF 大小為 {size} MB，下載會消耗較多流量與時間。",
+  "companion.webLink.largePdf.bodyUnknownSize": "此 PDF 超過 100 MB，下載會消耗較多流量與時間。",
+  "companion.webLink.largePdf.saved": "連結已先儲存到資料庫，跳過下載也不會遺失。",
+  "companion.webLink.largePdf.keepLink": "僅保留連結",
+  "companion.webLink.largePdf.download": "下載並匯入",
+  "companion.webLink.largePdf.downloading": "正在下載 PDF…",
+  "companion.webLink.largePdf.unfinished": "PDF 未下載完成。連結仍保留在資料庫中，可稍後再試。"
 }

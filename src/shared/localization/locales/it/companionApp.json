@@ -31,5 +31,22 @@
   "companion.history.action.grade": "Valuta",
   "companion.history.action.dismiss": "Ignora",
   "companion.app.switchingLibrary": "Cambio libreria…",
-  "companion.app.switchFailed": "Impossibile cambiare libreria"
+  "companion.app.switchFailed": "Impossibile cambiare libreria",
+  "companion.webLink.existing": "Questa pagina è già nella tua libreria, quindi non è stata importata di nuovo.",
+  "companion.webLink.restored": "Questa pagina era nel Cestino ed è stata ripristinata.",
+  "companion.webLink.blocked": "Questa pagina richiede accesso o verifica, quindi è stato salvato solo il link. Copia invece il testo e incollalo.",
+  "companion.webLink.unreachable": "Impossibile aprire questa pagina, quindi è stato salvato solo il link. Riprova più tardi.",
+  "companion.webLink.no_article": "Nessun testo leggibile trovato in questa pagina, quindi è stato salvato solo il link. Copia invece il testo e incollalo.",
+  "companion.webLink.not_web_page": "Questo link non è una pagina web, quindi è stato salvato solo il link. Scarica invece il file e importalo.",
+  "companion.webLink.paper_pdf": "Questo articolo non ha ancora una versione web, quindi è stato importato il suo PDF.",
+  "companion.webLink.rule_missed": "La regola personalizzata per questo sito non ha trovato nulla in questa pagina, quindi è stata importata nel modo predefinito.",
+  "companion.webLink.too_large": "Il PDF di questo articolo supera i 100 MB, quindi è stato salvato solo il link.",
+  "companion.webLink.largePdf.title": "Scarica PDF di grandi dimensioni",
+  "companion.webLink.largePdf.body": "Questo PDF pesa {size} MB. Scaricarlo richiede più dati e tempo.",
+  "companion.webLink.largePdf.bodyUnknownSize": "Questo PDF supera i 100 MB. Scaricarlo richiede più dati e tempo.",
+  "companion.webLink.largePdf.saved": "Il link è già salvato nella tua libreria, quindi non perdi nulla se salti il download.",
+  "companion.webLink.largePdf.keepLink": "Mantieni solo il link",
+  "companion.webLink.largePdf.download": "Scarica e importa",
+  "companion.webLink.largePdf.downloading": "Download del PDF…",
+  "companion.webLink.largePdf.unfinished": "Il download del PDF non è andato a termine. Il link resta nella tua libreria e puoi riprovare più tardi."
 }

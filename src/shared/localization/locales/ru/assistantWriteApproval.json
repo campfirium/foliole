@@ -34,5 +34,17 @@
   "desktop.rightPanel.assistant.writeApproval.tool.save_skill": "Сохранить навык",
   "desktop.rightPanel.assistant.writeApproval.tool.delete_skill": "Переместить навык в корзину",
   "desktop.rightPanel.assistant.writeApproval.tool.disable_skill": "Отключить навык",
-  "desktop.rightPanel.assistant.writeApproval.tool.enable_skill": "Включить навык"
+  "desktop.rightPanel.assistant.writeApproval.tool.enable_skill": "Включить навык",
+  "desktop.rightPanel.assistant.writeApproval.openPageTitle": "Aide хочет открыть веб-страницу",
+  "desktop.rightPanel.assistant.writeApproval.field.contentSelector": "Основной текст",
+  "desktop.rightPanel.assistant.writeApproval.field.titleSelector": "Заголовок",
+  "desktop.rightPanel.assistant.writeApproval.field.removeSelector": "Исключить",
+  "desktop.rightPanel.assistant.writeApproval.field.linksSelector": "Публикации",
+  "desktop.rightPanel.assistant.writeApproval.field.subscription": "Подписка",
+  "desktop.rightPanel.assistant.writeApproval.tool.inspect_web_page": "Открыть веб-страницу",
+  "desktop.rightPanel.assistant.writeApproval.tool.save_web_page_rule": "Сохранить правило для веб-страниц",
+  "desktop.rightPanel.assistant.writeApproval.tool.replace_web_page_rule": "Текущее правило (будет заменено)",
+  "desktop.rightPanel.assistant.writeApproval.tool.delete_web_page_rule": "Удалить правило для веб-страниц",
+  "desktop.rightPanel.assistant.writeApproval.tool.follow_web_page_posts": "Отслеживать публикации веб-страницы (с подпиской при необходимости)",
+  "desktop.rightPanel.assistant.writeApproval.tool.refetch_feed_post": "Повторно загрузить публикацию Feed"
 }

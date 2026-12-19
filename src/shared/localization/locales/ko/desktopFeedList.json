@@ -5,5 +5,8 @@
   "desktop.feed.reader.previous": "이전",
   "desktop.feed.reader.backToList": "목록으로 돌아가기",
   "desktop.feed.group.today": "오늘",
-  "desktop.feed.group.yesterday": "어제"
+  "desktop.feed.group.yesterday": "어제",
+  "settings.search.editorFeedFrontmatter.title": "Feed 메타데이터",
+  "settings.search.editorFeedFrontmatter.description": "Feed에서 읽을 때 메타데이터 표시줄에 바로 표시할 필드입니다. 문서 메타데이터와 따로 설정합니다.",
+  "settings.editor.feedFrontmatter.reset": "Feed 메타데이터 필드 초기화"
 }

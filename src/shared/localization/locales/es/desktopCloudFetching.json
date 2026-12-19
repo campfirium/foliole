@@ -80,5 +80,9 @@
   "desktop.feed.display.unreadIndicatorDim": "Brillo del icono",
   "desktop.feed.display.unreadIndicatorDot": "Punto de no leídos",
   "desktop.feed.fetch.allowLocal": "Permitir feeds de red local",
-  "desktop.feed.fetch.allowLocalDescription": "Suscríbete a feeds en este equipo o en tu red local. Por defecto, estos feeds solo se obtienen en este equipo."
+  "desktop.feed.fetch.allowLocalDescription": "Suscríbete a feeds en este equipo o en tu red local. Por defecto, estos feeds solo se obtienen en este equipo.",
+  "desktop.feed.fetch.retention": "Conservar texto completo de publicaciones leídas",
+  "desktop.feed.fetch.retentionDescription": "Pasado este tiempo, las publicaciones leídas solo conservan una vista previa; al abrir una se vuelve a obtener el texto completo. Las publicaciones sin página web y las guardadas en tu biblioteca conservan siempre su texto completo.",
+  "desktop.feed.fetch.retentionForever": "Siempre",
+  "desktop.feed.fetch.retentionMonths": "{count} meses"
 }

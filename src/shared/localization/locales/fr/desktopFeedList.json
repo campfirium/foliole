@@ -5,5 +5,8 @@
   "desktop.feed.reader.previous": "Précédent",
   "desktop.feed.reader.backToList": "Retour à la liste",
   "desktop.feed.group.today": "Aujourd’hui",
-  "desktop.feed.group.yesterday": "Hier"
+  "desktop.feed.group.yesterday": "Hier",
+  "settings.search.editorFeedFrontmatter.title": "Métadonnées Feed",
+  "settings.search.editorFeedFrontmatter.description": "Champs affichés directement dans la barre de métadonnées pendant la lecture dans Feed ; réglés séparément des métadonnées des documents.",
+  "settings.editor.feedFrontmatter.reset": "Réinitialiser les champs de métadonnées Feed"
 }

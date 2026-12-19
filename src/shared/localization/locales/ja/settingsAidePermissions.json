@@ -20,5 +20,6 @@
   "settings.aideDialog.permissions.write.trash.title": "ゴミ箱への移動と復元",
   "settings.aideDialog.permissions.write.manageIndexes.title": "仮想を管理",
   "settings.aideDialog.permissions.write.manageDives.title": "Dive を管理",
-  "settings.aideDialog.permissions.saveFailed": "AI の権限設定を保存できませんでした。"
+  "settings.aideDialog.permissions.saveFailed": "AI の権限設定を保存できませんでした。",
+  "settings.aideDialog.permissions.write.manageWebRules.title": "Web ページルールを管理"
 }

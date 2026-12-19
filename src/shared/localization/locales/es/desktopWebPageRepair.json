@@ -1,0 +1,16 @@
+{
+  "desktop.webPageRepair.action": "Corregir captura de página…",
+  "desktop.webPageRepair.prompt": "Esta página se capturó mal: ",
+  "desktop.webPageRepair.listPrompt": "Las publicaciones de esta página se detectaron mal: ",
+  "desktop.webPageRepair.noModel": "Aide no tiene ningún modelo disponible. Copia la solicitud para otro agente en su lugar.",
+  "desktop.webPageRepair.copyForAgent": "Copiar para otro agente",
+  "desktop.webPageRepair.copied": "Copiado. Pégalo en otro agente.",
+  "desktop.webPageRepair.copyFailed": "No se pudo copiar la solicitud.",
+  "desktop.webPageRepair.agent.task": "Foliole captura mal esta página web. Compara la captura con la página, identifica qué falta o qué sobra y guarda una regla que lo corrija:",
+  "desktop.webPageRepair.agent.listTask": "Foliole detecta publicaciones incorrectas o ninguna en esta página web. Encuentra los enlaces a sus publicaciones y guarda una regla que los seleccione:",
+  "desktop.webPageRepair.agent.cli": "Usa la línea de comandos foliole mientras Foliole esté abierto. Sustituye SELECTOR por un selector CSS.",
+  "desktop.webPageRepair.agent.inspect": "Ver qué se captura ahora:",
+  "desktop.webPageRepair.agent.try": "Probar un selector sin guardarlo:",
+  "desktop.webPageRepair.agent.save": "Guardar la regla y volver a ejecutar el paso 1 para confirmar:",
+  "desktop.webPageRepair.agent.help": "Más opciones:"
+}

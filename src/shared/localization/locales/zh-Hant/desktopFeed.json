@@ -174,5 +174,10 @@
   "desktop.feed.shortcuts.dismiss": "關閉列表或搜尋",
   "desktop.feed.shortcuts.pageDown": "向下翻頁，到底後切換下一篇",
   "desktop.feed.shortcuts.pageUp": "向上翻頁",
-  "desktop.feed.shortcuts.toggleUnreadOnly": "只顯示未讀或全部顯示"
+  "desktop.feed.shortcuts.toggleUnreadOnly": "只顯示未讀或全部顯示",
+  "desktop.feed.webList.notice": "這個網頁沒有訂閱來源，Foliole 可以追蹤頁面上的文章列表。",
+  "desktop.feed.webList.option": "列表 {index} · {count} 篇",
+  "desktop.feed.webList.cancel": "取消",
+  "desktop.feed.webList.subscribe": "訂閱此列表",
+  "desktop.feed.fullText.ruleMissed": "此網站的自訂規則未在本頁找到內容，已改用預設方式抓取。"
 }

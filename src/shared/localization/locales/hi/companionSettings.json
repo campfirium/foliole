@@ -22,7 +22,6 @@
   "companion.settings.storage.backupPendingAutomatic": "अपने आप बैकअप होने बाकी: {count}",
   "companion.settings.storage.backupPendingManual": "मैन्युअल बैकअप बाकी: {count}",
   "companion.settings.section.data": "डेटा",
-  "companion.settings.storage.attachmentSummary": "इस्तेमाल में {used} · मिटाने के लिए तैयार {trash}",
   "companion.statistics.date": "तारीख",
   "companion.settings.learning.reviewGroup": "दोहराने का समय",
   "companion.settings.learning.priorityGroup": "विषय की प्राथमिकता",

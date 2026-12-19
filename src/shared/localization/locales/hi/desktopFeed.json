@@ -174,5 +174,10 @@
   "desktop.feed.shortcuts.dismiss": "सूची या खोज बंद करें",
   "desktop.feed.shortcuts.pageDown": "पेज नीचे जाएँ, फिर अगली पोस्ट",
   "desktop.feed.shortcuts.pageUp": "पेज ऊपर जाएँ",
-  "desktop.feed.shortcuts.toggleUnreadOnly": "केवल अपठित या सभी दिखाएँ"
+  "desktop.feed.shortcuts.toggleUnreadOnly": "केवल अपठित या सभी दिखाएँ",
+  "desktop.feed.webList.notice": "इस पेज पर कोई फ़ीड नहीं है। Foliole इस पेज की पोस्ट सूची को फ़ॉलो कर सकता है।",
+  "desktop.feed.webList.option": "सूची {index} · {count} पोस्ट",
+  "desktop.feed.webList.cancel": "रद्द करें",
+  "desktop.feed.webList.subscribe": "इस सूची की सदस्यता लें",
+  "desktop.feed.fullText.ruleMissed": "इस वेबसाइट का कस्टम नियम इस पेज पर कुछ नहीं ढूँढ सका, इसलिए डिफ़ॉल्ट तरीका अपनाया गया।"
 }

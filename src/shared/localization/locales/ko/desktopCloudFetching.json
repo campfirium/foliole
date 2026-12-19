@@ -80,5 +80,9 @@
   "desktop.feed.display.unreadIndicatorDim": "아이콘 밝기",
   "desktop.feed.display.unreadIndicatorDot": "읽지 않음 점",
   "desktop.feed.fetch.allowLocal": "로컬 네트워크 피드 허용",
-  "desktop.feed.fetch.allowLocalDescription": "이 컴퓨터나 로컬 네트워크의 피드를 구독합니다. 기본적으로 이 피드들은 이 컴퓨터에서만 가져옵니다."
+  "desktop.feed.fetch.allowLocalDescription": "이 컴퓨터나 로컬 네트워크의 피드를 구독합니다. 기본적으로 이 피드들은 이 컴퓨터에서만 가져옵니다.",
+  "desktop.feed.fetch.retention": "읽은 글의 전체 본문 보관",
+  "desktop.feed.fetch.retentionDescription": "이 기간이 지나면 읽은 글은 미리보기만 남고, 열 때 전체 본문을 다시 가져옵니다. 웹 페이지가 없는 글과 라이브러리에 저장한 글은 항상 전체 본문을 보관합니다.",
+  "desktop.feed.fetch.retentionForever": "계속 보관",
+  "desktop.feed.fetch.retentionMonths": "{count}개월"
 }

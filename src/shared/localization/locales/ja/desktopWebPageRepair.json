@@ -1,0 +1,16 @@
+{
+  "desktop.webPageRepair.action": "ページ取得を修復…",
+  "desktop.webPageRepair.prompt": "このページの取得結果が正しくありません：",
+  "desktop.webPageRepair.listPrompt": "このページの記事一覧の抽出が正しくありません：",
+  "desktop.webPageRepair.noModel": "Aide で使えるモデルがありません。代わりに別のエージェント用に依頼文をコピーしてください。",
+  "desktop.webPageRepair.copyForAgent": "別のエージェント用にコピー",
+  "desktop.webPageRepair.copied": "コピーしました。別のエージェントに貼り付けてください。",
+  "desktop.webPageRepair.copyFailed": "依頼文をコピーできませんでした。",
+  "desktop.webPageRepair.agent.task": "Foliole がこの Web ページを正しく取得できていません。取得結果と元のページを見比べ、不足している部分や不要な部分を特定し、修正用のルールを保存してください：",
+  "desktop.webPageRepair.agent.listTask": "Foliole がこの Web ページから誤った記事を抽出しているか、記事を見つけられていません。記事へのリンクを特定し、正しく抽出するルールを保存してください：",
+  "desktop.webPageRepair.agent.cli": "Foliole を開いた状態で foliole コマンドラインを使い、SELECTOR を CSS セレクターに置き換えてください。",
+  "desktop.webPageRepair.agent.inspect": "現在の取得結果を確認：",
+  "desktop.webPageRepair.agent.try": "保存せずにセレクターを試す：",
+  "desktop.webPageRepair.agent.save": "ルールを保存してから手順 1 を再実行して確認：",
+  "desktop.webPageRepair.agent.help": "その他のオプション："
+}

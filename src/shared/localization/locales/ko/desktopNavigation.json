@@ -225,5 +225,7 @@
   "desktop.splitTopic.unavailable.readOnly": "이 주제는 현재 읽기 전용입니다.",
   "desktop.splitTopic.unavailable.trash": "분할하기 전에 이 주제를 휴지통에서 복원하세요.",
   "desktop.rightPanel.assistant.settings": "Aide 설정",
-  "desktop.rightPanel.assistant.skillsUsed": "사용한 스킬: {names}"
+  "desktop.rightPanel.assistant.skillsUsed": "사용한 스킬: {names}",
+  "desktop.links.targetDeleted": "이 주제는 더 이상 존재하지 않습니다.",
+  "desktop.links.targetNotFound": "이 주제를 찾을 수 없습니다."
 }

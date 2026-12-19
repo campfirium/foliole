@@ -1,0 +1,16 @@
+{
+  "settings.backups.extra.status.title": "Ostatnia potwierdzona kopia",
+  "settings.backups.extra.status.confirmed": "{time}. Nadrabiana jest tylko najnowsza kopia zapasowa; wersje utworzone w czasie niedostępności lokalizacji nie są kopiowane.",
+  "settings.backups.extra.status.unconfirmed": "Jeszcze niepotwierdzona. Foliole nie ma zapisu potwierdzającego, że kopia dotarła do tej lokalizacji.",
+  "settings.backups.extra.status.pending": "Nowsza kopia zapasowa czeka na skopiowanie.",
+  "settings.backups.extra.status.retry": "Ponów teraz",
+  "settings.backups.extra.status.retrying": "Kopiowanie…",
+  "settings.backups.extra.problem.unavailable": "Nie udało się uzyskać dostępu do lokalizacji. Sprawdź, czy folder lub dysk jest dostępny.",
+  "settings.backups.extra.problem.permission": "Foliole nie ma uprawnień do zapisu w tej lokalizacji.",
+  "settings.backups.extra.problem.no_space": "W tej lokalizacji brakuje wolnego miejsca.",
+  "settings.backups.extra.problem.same_directory": "To ten sam folder co główne kopie zapasowe, więc nic nie jest kopiowane.",
+  "settings.backups.extra.problem.source_missing": "Kopia zapasowa oczekująca na skopiowanie została usunięta. Skopiowana zostanie następna.",
+  "settings.backups.extra.problem.cleanup_failed": "Kopię zapisano, ale nie udało się uporządkować starszych kopii w tej lokalizacji.",
+  "settings.backups.extra.problem.state_unconfirmed": "Nie udało się potwierdzić kopii na tym urządzeniu.",
+  "settings.backups.extra.problem.failed": "Kopiowanie nie zostało ukończone."
+}

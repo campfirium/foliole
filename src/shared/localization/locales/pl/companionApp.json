@@ -31,5 +31,22 @@
   "companion.history.action.grade": "Oceń",
   "companion.history.action.dismiss": "Odrzuć",
   "companion.app.switchingLibrary": "Przełączanie biblioteki…",
-  "companion.app.switchFailed": "Nie udało się przełączyć biblioteki"
+  "companion.app.switchFailed": "Nie udało się przełączyć biblioteki",
+  "companion.webLink.existing": "Ta strona jest już w Twojej bibliotece, więc nie została zaimportowana ponownie.",
+  "companion.webLink.restored": "Ta strona była w Koszu i została przywrócona.",
+  "companion.webLink.blocked": "Ta strona wymaga logowania lub weryfikacji, więc zapisano tylko link. Zamiast tego skopiuj i wklej jej tekst.",
+  "companion.webLink.unreachable": "Nie udało się otworzyć tej strony, więc zapisano tylko link. Spróbuj ponownie później.",
+  "companion.webLink.no_article": "Nie znaleziono na tej stronie tekstu do odczytania, więc zapisano tylko link. Zamiast tego skopiuj i wklej jej tekst.",
+  "companion.webLink.not_web_page": "Ten link nie prowadzi do strony internetowej, więc zapisano tylko link. Zamiast tego pobierz plik i zaimportuj go.",
+  "companion.webLink.paper_pdf": "Ta praca nie ma jeszcze wersji webowej, więc zaimportowano jej PDF.",
+  "companion.webLink.rule_missed": "Własna reguła dla tej witryny niczego nie znalazła na tej stronie, więc zaimportowano ją w sposób domyślny.",
+  "companion.webLink.too_large": "Plik PDF tej pracy ma ponad 100 MB, więc zapisano tylko link.",
+  "companion.webLink.largePdf.title": "Pobierz duży plik PDF",
+  "companion.webLink.largePdf.body": "Ten plik PDF ma {size} MB. Pobranie go wymaga więcej danych i czasu.",
+  "companion.webLink.largePdf.bodyUnknownSize": "Ten plik PDF ma ponad 100 MB. Pobranie go wymaga więcej danych i czasu.",
+  "companion.webLink.largePdf.saved": "Link jest już zapisany w Twojej bibliotece, więc nic nie przepadnie, jeśli pominiesz pobieranie.",
+  "companion.webLink.largePdf.keepLink": "Zachowaj tylko link",
+  "companion.webLink.largePdf.download": "Pobierz i zaimportuj",
+  "companion.webLink.largePdf.downloading": "Pobieranie pliku PDF…",
+  "companion.webLink.largePdf.unfinished": "Pobieranie pliku PDF nie zostało ukończone. Link nadal znajduje się w Twojej bibliotece, więc możesz spróbować ponownie później."
 }

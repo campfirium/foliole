@@ -20,5 +20,6 @@
   "settings.aideDialog.permissions.write.trash.title": "移到垃圾桶與還原",
   "settings.aideDialog.permissions.write.manageIndexes.title": "管理索引",
   "settings.aideDialog.permissions.write.manageDives.title": "管理專題",
-  "settings.aideDialog.permissions.saveFailed": "無法儲存 AI 權限設定。"
+  "settings.aideDialog.permissions.saveFailed": "無法儲存 AI 權限設定。",
+  "settings.aideDialog.permissions.write.manageWebRules.title": "管理網頁抓取規則"
 }

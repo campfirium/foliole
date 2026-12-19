@@ -84,7 +84,6 @@
   "companion.settings.storage.backupPendingAutomatic": "待自動備份：{count}",
   "companion.settings.storage.backupPendingManual": "待手動備份：{count}",
   "companion.settings.section.data": "數據",
-  "companion.settings.storage.attachmentSummary": "占用 {used} · 可清理 {trash}",
   "companion.statistics.date": "日期",
   "companion.settings.learning.reviewGroup": "複習安排",
   "companion.settings.learning.priorityGroup": "主題優先順序",

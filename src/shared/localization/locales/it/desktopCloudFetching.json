@@ -80,5 +80,9 @@
   "desktop.feed.display.unreadIndicatorDim": "Luminosità icona",
   "desktop.feed.display.unreadIndicatorDot": "Puntino non letti",
   "desktop.feed.fetch.allowLocal": "Consenti feed della rete locale",
-  "desktop.feed.fetch.allowLocalDescription": "Iscriviti a feed su questo computer o sulla tua rete locale. Per impostazione predefinita, questi feed vengono recuperati solo su questo computer."
+  "desktop.feed.fetch.allowLocalDescription": "Iscriviti a feed su questo computer o sulla tua rete locale. Per impostazione predefinita, questi feed vengono recuperati solo su questo computer.",
+  "desktop.feed.fetch.retention": "Mantieni il testo completo dei post letti",
+  "desktop.feed.fetch.retentionDescription": "Trascorso questo periodo, i post letti mantengono solo un’anteprima; aprirne uno recupera nuovamente il testo completo. I post senza pagina web e quelli salvati nella libreria mantengono sempre il testo completo.",
+  "desktop.feed.fetch.retentionForever": "Per sempre",
+  "desktop.feed.fetch.retentionMonths": "{count} mesi"
 }

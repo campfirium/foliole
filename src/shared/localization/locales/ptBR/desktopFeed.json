@@ -174,5 +174,10 @@
   "desktop.feed.shortcuts.dismiss": "Fechar lista ou pesquisa",
   "desktop.feed.shortcuts.pageDown": "Avançar página e ir para a próxima postagem",
   "desktop.feed.shortcuts.pageUp": "Voltar página",
-  "desktop.feed.shortcuts.toggleUnreadOnly": "Mostrar apenas não lidas ou todas"
+  "desktop.feed.shortcuts.toggleUnreadOnly": "Mostrar apenas não lidas ou todas",
+  "desktop.feed.webList.notice": "Esta página não tem feed. O Foliole pode acompanhar a lista de publicações dela.",
+  "desktop.feed.webList.option": "Lista {index} · {count} publicações",
+  "desktop.feed.webList.cancel": "Cancelar",
+  "desktop.feed.webList.subscribe": "Assinar esta lista",
+  "desktop.feed.fullText.ruleMissed": "A regra personalizada deste site não encontrou nada nesta página, portanto o método padrão foi usado."
 }

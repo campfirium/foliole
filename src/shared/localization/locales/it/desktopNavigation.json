@@ -225,5 +225,7 @@
   "desktop.splitTopic.unavailable.readOnly": "Questo argomento è attualmente di sola lettura.",
   "desktop.splitTopic.unavailable.trash": "Ripristina questo argomento dal Cestino prima di dividerlo.",
   "desktop.rightPanel.assistant.settings": "Impostazioni di Aide",
-  "desktop.rightPanel.assistant.skillsUsed": "Abilità usate: {names}"
+  "desktop.rightPanel.assistant.skillsUsed": "Abilità usate: {names}",
+  "desktop.links.targetDeleted": "Questo argomento non esiste più.",
+  "desktop.links.targetNotFound": "Impossibile trovare questo argomento."
 }

@@ -20,5 +20,6 @@
   "settings.aideDialog.permissions.write.trash.title": "Перемещение в корзину и восстановление из неё",
   "settings.aideDialog.permissions.write.manageIndexes.title": "Управление виртуальными папками",
   "settings.aideDialog.permissions.write.manageDives.title": "Управление Dive",
-  "settings.aideDialog.permissions.saveFailed": "Не удалось сохранить настройки разрешений ИИ."
+  "settings.aideDialog.permissions.saveFailed": "Не удалось сохранить настройки разрешений ИИ.",
+  "settings.aideDialog.permissions.write.manageWebRules.title": "Управление правилами веб-страниц"
 }

@@ -1,0 +1,16 @@
+{
+  "settings.backups.extra.status.title": "अंतिम पुष्ट प्रतिलिपि",
+  "settings.backups.extra.status.confirmed": "{time}। केवल सबसे नया बैकअप पूरा किया जाता है; स्थान उपलब्ध न होने के दौरान बने संस्करण कॉपी नहीं होते।",
+  "settings.backups.extra.status.unconfirmed": "अभी पुष्टि नहीं हुई। Foliole के पास इस स्थान पर प्रतिलिपि पहुँचने का कोई रिकॉर्ड नहीं है।",
+  "settings.backups.extra.status.pending": "एक नया बैकअप कॉपी होने की प्रतीक्षा में है।",
+  "settings.backups.extra.status.retry": "अभी फिर कोशिश करें",
+  "settings.backups.extra.status.retrying": "कॉपी हो रहा है…",
+  "settings.backups.extra.problem.unavailable": "इस स्थान तक पहुँचा नहीं जा सका। जाँचें कि फ़ोल्डर या ड्राइव उपलब्ध है या नहीं।",
+  "settings.backups.extra.problem.permission": "Foliole को इस स्थान पर लिखने की अनुमति नहीं है।",
+  "settings.backups.extra.problem.no_space": "इस स्थान पर पर्याप्त खाली जगह नहीं है।",
+  "settings.backups.extra.problem.same_directory": "यह मुख्य बैकअप जैसा ही फ़ोल्डर है, इसलिए कुछ भी कॉपी नहीं किया गया।",
+  "settings.backups.extra.problem.source_missing": "कॉपी होने की प्रतीक्षा में रखा बैकअप हटा दिया गया। अगला बैकअप कॉपी किया जाएगा।",
+  "settings.backups.extra.problem.cleanup_failed": "प्रतिलिपि लिख दी गई, लेकिन इस स्थान की पुरानी प्रतिलिपियाँ साफ़ नहीं हो सकीं।",
+  "settings.backups.extra.problem.state_unconfirmed": "इस डिवाइस पर प्रतिलिपि की पुष्टि नहीं हो सकी।",
+  "settings.backups.extra.problem.failed": "प्रतिलिपि पूरी नहीं हो सकी।"
+}

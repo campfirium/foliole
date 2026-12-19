@@ -1,0 +1,16 @@
+{
+  "settings.backups.extra.status.title": "Zuletzt bestätigte Kopie",
+  "settings.backups.extra.status.confirmed": "{time}. Nur das neueste Backup wird nachgeholt; Versionen, die entstanden sind, während der Speicherort nicht verfügbar war, werden nicht kopiert.",
+  "settings.backups.extra.status.unconfirmed": "Noch nicht bestätigt. Foliole hat keinen Nachweis, dass eine Kopie diesen Speicherort erreicht hat.",
+  "settings.backups.extra.status.pending": "Ein neueres Backup wartet auf das Kopieren.",
+  "settings.backups.extra.status.retry": "Jetzt wiederholen",
+  "settings.backups.extra.status.retrying": "Wird kopiert…",
+  "settings.backups.extra.problem.unavailable": "Der Speicherort war nicht erreichbar. Prüfen Sie, ob der Ordner oder das Laufwerk verfügbar ist.",
+  "settings.backups.extra.problem.permission": "Foliole hat keine Schreibberechtigung für diesen Speicherort.",
+  "settings.backups.extra.problem.no_space": "An diesem Speicherort ist nicht genügend freier Speicherplatz vorhanden.",
+  "settings.backups.extra.problem.same_directory": "Dies ist derselbe Ordner wie für die Hauptbackups, daher wird nichts kopiert.",
+  "settings.backups.extra.problem.source_missing": "Das zum Kopieren vorgesehene Backup wurde entfernt. Das nächste Backup wird kopiert.",
+  "settings.backups.extra.problem.cleanup_failed": "Die Kopie wurde geschrieben, aber alte Kopien an diesem Speicherort konnten nicht aufgeräumt werden.",
+  "settings.backups.extra.problem.state_unconfirmed": "Die Kopie konnte auf diesem Gerät nicht bestätigt werden.",
+  "settings.backups.extra.problem.failed": "Das Kopieren wurde nicht abgeschlossen."
+}

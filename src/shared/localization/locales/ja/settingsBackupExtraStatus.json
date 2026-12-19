@@ -1,0 +1,16 @@
+{
+  "settings.backups.extra.status.title": "最後に確認されたコピー",
+  "settings.backups.extra.status.confirmed": "{time}。最新のバックアップのみ追いついてコピーされます。保存先が利用できなかった間に作られたバージョンはコピーされません。",
+  "settings.backups.extra.status.unconfirmed": "まだ確認されていません。この保存先にコピーが届いた記録が Foliole にありません。",
+  "settings.backups.extra.status.pending": "新しいバックアップがコピー待ちです。",
+  "settings.backups.extra.status.retry": "今すぐ再試行",
+  "settings.backups.extra.status.retrying": "コピー中…",
+  "settings.backups.extra.problem.unavailable": "この保存先にアクセスできませんでした。フォルダーやドライブが利用可能か確認してください。",
+  "settings.backups.extra.problem.permission": "Foliole にはこの保存先への書き込み権限がありません。",
+  "settings.backups.extra.problem.no_space": "この保存先に十分な空き容量がありません。",
+  "settings.backups.extra.problem.same_directory": "メインのバックアップと同じフォルダーのため、コピーは行われません。",
+  "settings.backups.extra.problem.source_missing": "コピー待ちのバックアップは削除されました。次回のバックアップがコピーされます。",
+  "settings.backups.extra.problem.cleanup_failed": "コピーは書き込みましたが、この保存先にある古いコピーを整理できませんでした。",
+  "settings.backups.extra.problem.state_unconfirmed": "このデバイスでコピーを確認できませんでした。",
+  "settings.backups.extra.problem.failed": "コピーが完了しませんでした。"
+}

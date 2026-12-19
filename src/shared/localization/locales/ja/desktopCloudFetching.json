@@ -80,5 +80,9 @@
   "desktop.feed.display.unreadIndicatorDim": "アイコンの明るさ",
   "desktop.feed.display.unreadIndicatorDot": "未読ドット",
   "desktop.feed.fetch.allowLocal": "ローカルネットワークのフィードを許可",
-  "desktop.feed.fetch.allowLocalDescription": "このコンピューターやローカルネットワーク上のフィードを購読できます。既定では、これらのフィードはこのコンピューターのみで取得されます。"
+  "desktop.feed.fetch.allowLocalDescription": "このコンピューターやローカルネットワーク上のフィードを購読できます。既定では、これらのフィードはこのコンピューターのみで取得されます。",
+  "desktop.feed.fetch.retention": "既読記事の全文を保持",
+  "desktop.feed.fetch.retentionDescription": "この期間を過ぎた既読記事はプレビューのみ残ります。開くと全文を再取得します。Web ページのない記事やライブラリに保存した記事は常に全文を保持します。",
+  "desktop.feed.fetch.retentionForever": "無期限",
+  "desktop.feed.fetch.retentionMonths": "{count} か月"
 }

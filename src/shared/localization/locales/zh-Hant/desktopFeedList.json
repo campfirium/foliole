@@ -5,5 +5,8 @@
   "desktop.feed.reader.previous": "上一篇",
   "desktop.feed.reader.backToList": "返回列表",
   "desktop.feed.group.today": "今天",
-  "desktop.feed.group.yesterday": "昨天"
+  "desktop.feed.group.yesterday": "昨天",
+  "settings.search.editorFeedFrontmatter.title": "Feed 中繼資料",
+  "settings.search.editorFeedFrontmatter.description": "在 Feed 閱讀時，中繼資料列中直接顯示的欄位；與文件中繼資料分開設定。",
+  "settings.editor.feedFrontmatter.reset": "重設 Feed 中繼資料欄位"
 }

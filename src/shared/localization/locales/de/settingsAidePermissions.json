@@ -20,5 +20,6 @@
   "settings.aideDialog.permissions.write.trash.title": "In den Papierkorb verschieben und daraus wiederherstellen",
   "settings.aideDialog.permissions.write.manageIndexes.title": "Virtuell verwalten",
   "settings.aideDialog.permissions.write.manageDives.title": "Dives verwalten",
-  "settings.aideDialog.permissions.saveFailed": "Die KI-Berechtigungseinstellungen konnten nicht gespeichert werden."
+  "settings.aideDialog.permissions.saveFailed": "Die KI-Berechtigungseinstellungen konnten nicht gespeichert werden.",
+  "settings.aideDialog.permissions.write.manageWebRules.title": "Webseitenregeln verwalten"
 }

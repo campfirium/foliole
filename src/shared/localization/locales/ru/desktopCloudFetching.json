@@ -80,5 +80,9 @@
   "desktop.feed.display.unreadIndicatorDim": "Яркость значка",
   "desktop.feed.display.unreadIndicatorDot": "Точка непрочитанного",
   "desktop.feed.fetch.allowLocal": "Разрешить ленты из локальной сети",
-  "desktop.feed.fetch.allowLocalDescription": "Подписывайтесь на ленты на этом компьютере или в локальной сети. По умолчанию такие ленты загружаются только на этом компьютере."
+  "desktop.feed.fetch.allowLocalDescription": "Подписывайтесь на ленты на этом компьютере или в локальной сети. По умолчанию такие ленты загружаются только на этом компьютере.",
+  "desktop.feed.fetch.retention": "Хранить полный текст прочитанных публикаций",
+  "desktop.feed.fetch.retentionDescription": "После этого срока у прочитанных публикаций сохраняется только фрагмент; при открытии полный текст загружается снова. Публикации без веб-страницы и сохранённые в библиотеку всегда хранят полный текст.",
+  "desktop.feed.fetch.retentionForever": "Всегда",
+  "desktop.feed.fetch.retentionMonths": "{count} мес."
 }

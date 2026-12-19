@@ -80,5 +80,9 @@
   "desktop.feed.display.unreadIndicatorDim": "आइकन की चमक",
   "desktop.feed.display.unreadIndicatorDot": "अपठित बिंदु",
   "desktop.feed.fetch.allowLocal": "लोकल नेटवर्क फ़ीड की अनुमति दें",
-  "desktop.feed.fetch.allowLocalDescription": "इस कंप्यूटर या आपके लोकल नेटवर्क पर मौजूद फ़ीड सब्सक्राइब करें। डिफ़ॉल्ट रूप से ये फ़ीड केवल इस कंप्यूटर पर फ़ेच होते हैं।"
+  "desktop.feed.fetch.allowLocalDescription": "इस कंप्यूटर या आपके लोकल नेटवर्क पर मौजूद फ़ीड सब्सक्राइब करें। डिफ़ॉल्ट रूप से ये फ़ीड केवल इस कंप्यूटर पर फ़ेच होते हैं।",
+  "desktop.feed.fetch.retention": "पढ़ी गई पोस्ट का पूरा टेक्स्ट रखें",
+  "desktop.feed.fetch.retentionDescription": "इसके बाद पढ़ी गई पोस्ट में केवल झलक रहती है; खोलने पर पूरा टेक्स्ट फिर से लाया जाता है। बिना वेब पेज वाली पोस्ट और आपकी लाइब्रेरी में सहेजी गई पोस्ट का पूरा टेक्स्ट हमेशा रहता है।",
+  "desktop.feed.fetch.retentionForever": "हमेशा",
+  "desktop.feed.fetch.retentionMonths": "{count} महीने"
 }

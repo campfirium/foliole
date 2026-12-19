@@ -1,0 +1,16 @@
+{
+  "desktop.webPageRepair.action": "페이지 가져오기 수정…",
+  "desktop.webPageRepair.prompt": "이 페이지가 잘못 가져와졌습니다: ",
+  "desktop.webPageRepair.listPrompt": "이 페이지의 글 목록이 잘못 선택되었습니다: ",
+  "desktop.webPageRepair.noModel": "Aide에 사용할 수 있는 모델이 없습니다. 대신 다른 에이전트용으로 요청을 복사하세요.",
+  "desktop.webPageRepair.copyForAgent": "다른 에이전트용으로 복사",
+  "desktop.webPageRepair.copied": "복사했습니다. 다른 에이전트에 붙여넣으세요.",
+  "desktop.webPageRepair.copyFailed": "요청을 복사할 수 없습니다.",
+  "desktop.webPageRepair.agent.task": "Foliole이 이 웹 페이지를 잘못 가져옵니다. 가져온 결과와 원래 페이지를 비교해 빠지거나 불필요한 부분을 찾고, 이를 바로잡는 규칙을 저장하세요:",
+  "desktop.webPageRepair.agent.listTask": "Foliole이 이 웹 페이지에서 잘못된 글을 선택하거나 글을 찾지 못합니다. 글 링크를 찾아 올바르게 선택하는 규칙을 저장하세요:",
+  "desktop.webPageRepair.agent.cli": "Foliole이 열려 있는 상태에서 foliole 명령줄을 사용하세요. SELECTOR를 CSS 선택자로 바꾸세요.",
+  "desktop.webPageRepair.agent.inspect": "현재 가져온 결과 확인:",
+  "desktop.webPageRepair.agent.try": "저장하지 않고 선택자 시험:",
+  "desktop.webPageRepair.agent.save": "규칙을 저장한 뒤 1단계를 다시 실행해 확인:",
+  "desktop.webPageRepair.agent.help": "추가 옵션:"
+}

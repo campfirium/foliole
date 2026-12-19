@@ -1,0 +1,16 @@
+{
+  "settings.backups.extra.status.title": "Последняя подтверждённая копия",
+  "settings.backups.extra.status.confirmed": "{time}. Копируется только самая свежая резервная копия; версии, созданные пока место было недоступно, не копируются.",
+  "settings.backups.extra.status.unconfirmed": "Ещё не подтверждено. У Foliole нет записи о том, что копия попала в это расположение.",
+  "settings.backups.extra.status.pending": "Более новая резервная копия ожидает копирования.",
+  "settings.backups.extra.status.retry": "Повторить сейчас",
+  "settings.backups.extra.status.retrying": "Копирование…",
+  "settings.backups.extra.problem.unavailable": "Не удалось получить доступ к расположению. Проверьте, доступна ли папка или диск.",
+  "settings.backups.extra.problem.permission": "У Foliole нет прав на запись в это расположение.",
+  "settings.backups.extra.problem.no_space": "В этом расположении недостаточно свободного места.",
+  "settings.backups.extra.problem.same_directory": "Это та же папка, что и для основных резервных копий, поэтому копирование не выполняется.",
+  "settings.backups.extra.problem.source_missing": "Ожидавшая копирования резервная копия была удалена. Будет скопирована следующая.",
+  "settings.backups.extra.problem.cleanup_failed": "Копия записана, но не удалось убрать старые копии в этом расположении.",
+  "settings.backups.extra.problem.state_unconfirmed": "Не удалось подтвердить копию на этом устройстве.",
+  "settings.backups.extra.problem.failed": "Копирование не завершилось."
+}

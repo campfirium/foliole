@@ -27,7 +27,7 @@
   "desktop.command.openFile": "Ouvrir un document externe",
   "desktop.command.importFiles": "Importer des fichiers",
   "desktop.command.importFolder": "Dossier d'importation",
-  "desktop.command.importClipboard": "Importer le presse-papiers",
+  "desktop.command.importClipboard": "Importer depuis le presse-papiers",
   "desktop.command.importClipboard.description": "Importe le contenu du presse-papiers : texte, images, fichiers, ou une URL ou un lien copié vers une page web, un article de blog ou un papier arXiv.",
   "desktop.command.openTrash": "Ouvrir {trash}",
   "desktop.command.openGuidedSample": "Ouvrir un échantillon guidé",

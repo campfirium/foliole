@@ -225,5 +225,7 @@
   "desktop.splitTopic.unavailable.readOnly": "Este tópico está somente leitura no momento.",
   "desktop.splitTopic.unavailable.trash": "Restaure este tópico da Lixeira antes de dividi-lo.",
   "desktop.rightPanel.assistant.settings": "Configurações do Aide",
-  "desktop.rightPanel.assistant.skillsUsed": "Habilidades usadas: {names}"
+  "desktop.rightPanel.assistant.skillsUsed": "Habilidades usadas: {names}",
+  "desktop.links.targetDeleted": "Este tópico não existe mais.",
+  "desktop.links.targetNotFound": "Não foi possível encontrar este tópico."
 }

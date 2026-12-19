@@ -1,0 +1,16 @@
+{
+  "settings.backups.extra.status.title": "上次確認的複本",
+  "settings.backups.extra.status.confirmed": "{time}。只會補複製最新一份備份；該位置無法使用期間產生的中間版本不會補複製。",
+  "settings.backups.extra.status.unconfirmed": "尚未確認。Foliole 沒有複本已到達此位置的紀錄。",
+  "settings.backups.extra.status.pending": "有一份較新的備份等待複製。",
+  "settings.backups.extra.status.retry": "立即重試",
+  "settings.backups.extra.status.retrying": "正在複製…",
+  "settings.backups.extra.problem.unavailable": "無法存取此位置，請檢查資料夾或磁碟是否可用。",
+  "settings.backups.extra.problem.permission": "Foliole 沒有寫入此位置的權限。",
+  "settings.backups.extra.problem.no_space": "此位置的可用空間不足。",
+  "settings.backups.extra.problem.same_directory": "此資料夾與主備份相同，不會重複複製。",
+  "settings.backups.extra.problem.source_missing": "等待複製的備份已被移除，下一份備份將會正常複製。",
+  "settings.backups.extra.problem.cleanup_failed": "複本已寫入，但未能整理此位置的舊複本。",
+  "settings.backups.extra.problem.state_unconfirmed": "這台裝置無法確認複本是否完成。",
+  "settings.backups.extra.problem.failed": "複本沒有複製完成。"
+}

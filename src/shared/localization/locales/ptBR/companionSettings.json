@@ -84,7 +84,6 @@
   "companion.settings.storage.backupPendingAutomatic": "Backup automático pendente: {count}",
   "companion.settings.storage.backupPendingManual": "Backup manual pendente: {count}",
   "companion.settings.section.data": "Dados",
-  "companion.settings.storage.attachmentSummary": "Usado: {used} · Pronto para limpar: {trash}",
   "companion.statistics.date": "Data",
   "companion.settings.learning.reviewGroup": "Programação de revisões",
   "companion.settings.learning.priorityGroup": "Prioridade dos tópicos",

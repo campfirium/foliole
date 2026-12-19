@@ -225,5 +225,7 @@
   "desktop.splitTopic.unavailable.readOnly": "Ten temat jest obecnie tylko do odczytu.",
   "desktop.splitTopic.unavailable.trash": "Przywróć ten temat z Kosza, zanim go podzielisz.",
   "desktop.rightPanel.assistant.settings": "Ustawienia Aide",
-  "desktop.rightPanel.assistant.skillsUsed": "Użyte umiejętności: {names}"
+  "desktop.rightPanel.assistant.skillsUsed": "Użyte umiejętności: {names}",
+  "desktop.links.targetDeleted": "Ten temat już nie istnieje.",
+  "desktop.links.targetNotFound": "Nie udało się znaleźć tego tematu."
 }

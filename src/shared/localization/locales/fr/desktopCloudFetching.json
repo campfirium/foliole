@@ -80,5 +80,9 @@
   "desktop.feed.display.unreadIndicatorDim": "Luminosité de l’icône",
   "desktop.feed.display.unreadIndicatorDot": "Point de non-lus",
   "desktop.feed.fetch.allowLocal": "Autoriser les flux du réseau local",
-  "desktop.feed.fetch.allowLocalDescription": "Abonnez-vous aux flux sur cet ordinateur ou sur votre réseau local. Par défaut, ces flux sont récupérés uniquement sur cet ordinateur."
+  "desktop.feed.fetch.allowLocalDescription": "Abonnez-vous aux flux sur cet ordinateur ou sur votre réseau local. Par défaut, ces flux sont récupérés uniquement sur cet ordinateur.",
+  "desktop.feed.fetch.retention": "Conserver le texte intégral des articles lus",
+  "desktop.feed.fetch.retentionDescription": "Passé ce délai, les articles lus ne conservent qu’un aperçu ; en ouvrir un récupère de nouveau le texte intégral. Les articles sans page web et ceux enregistrés dans votre bibliothèque conservent toujours leur texte intégral.",
+  "desktop.feed.fetch.retentionForever": "Toujours",
+  "desktop.feed.fetch.retentionMonths": "{count} mois"
 }

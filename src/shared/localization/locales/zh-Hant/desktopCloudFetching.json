@@ -80,5 +80,9 @@
   "desktop.feed.display.unreadIndicatorDim": "圖示亮度",
   "desktop.feed.display.unreadIndicatorDot": "未讀圓點",
   "desktop.feed.fetch.allowLocal": "允許區域網路訂閱",
-  "desktop.feed.fetch.allowLocalDescription": "允許訂閱這部電腦或區域網路上的來源。預設情況下，這類訂閱僅在這部電腦上抓取。"
+  "desktop.feed.fetch.allowLocalDescription": "允許訂閱這部電腦或區域網路上的來源。預設情況下，這類訂閱僅在這部電腦上抓取。",
+  "desktop.feed.fetch.retention": "保留已讀文章全文",
+  "desktop.feed.fetch.retentionDescription": "超過這段時間的已讀文章只保留開頭預覽，開啟時會重新抓取全文。沒有原文網頁的文章和已儲存到資料庫的文章會始終保留全文。",
+  "desktop.feed.fetch.retentionForever": "永久",
+  "desktop.feed.fetch.retentionMonths": "{count} 個月"
 }

@@ -84,7 +84,6 @@
   "companion.settings.storage.backupPendingAutomatic": "자동 백업 대기: {count}",
   "companion.settings.storage.backupPendingManual": "수동 백업 대기: {count}",
   "companion.settings.section.data": "데이터",
-  "companion.settings.storage.attachmentSummary": "사용 중 {used} · 정리 가능 {trash}",
   "companion.statistics.date": "날짜",
   "companion.settings.learning.reviewGroup": "복습 일정",
   "companion.settings.learning.priorityGroup": "주제 우선순위",
