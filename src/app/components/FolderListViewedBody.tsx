@@ -41,8 +41,10 @@ function useEntryReader({ activeNodeId, picking, selection, viewed }: BodyProps)
     const { isPicking } = picking;
     const picked = isPicking && picking.isPicked(node.id);
     const bulkSelected = selection.selectedNodeIds.length > 1 && selection.selectedNodeIds.includes(node.id);
+    const stateValue = readFolderListFieldValue(node, 'state', data);
     return {
       bulkSelected,
+      dimmed: stateValue === 'dismissed' || stateValue === 'shelved',
       highlighted: isPicking ? picked : bulkSelected || activeNodeId === node.id,
       look,
       node,

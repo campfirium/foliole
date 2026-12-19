@@ -4,8 +4,19 @@ const FRONTMATTER_KEY_VALUE_PATTERN = /^([^:#\s][^:]*?)(\s*:\s*)(.*)$/;
 const FRONTMATTER_LIST_ITEM_PATTERN = /^(\s*)-\s+(.*)$/;
 const WIKILINK_WRAPPER_PATTERN = /\[\[([^\]]+)\]\]/g;
 
+function stripWrappingQuotes(value: string) {
+  const trimmed = value.trim();
+  if (trimmed.length >= 2 && trimmed.startsWith('"') && trimmed.endsWith('"')) {
+    return trimmed.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+  }
+  if (trimmed.length >= 2 && trimmed.startsWith("'") && trimmed.endsWith("'")) {
+    return trimmed.slice(1, -1).replace(/''/g, "'");
+  }
+  return trimmed;
+}
+
 function normalizeAuthorValue(value: string) {
-  return value.replace(WIKILINK_WRAPPER_PATTERN, '$1').trim().replace(/\s+/g, ' ');
+  return stripWrappingQuotes(value).replace(WIKILINK_WRAPPER_PATTERN, '$1').trim().replace(/\s+/g, ' ');
 }
 
 export function readNodeAuthorText(content: string) {

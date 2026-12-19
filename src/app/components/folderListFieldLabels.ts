@@ -48,11 +48,9 @@ const COUNT_LABELS: Partial<Record<FolderListTextField, [one: TranslationKey, ma
 export const folderListFieldLabel = (field: FolderListField, t: Translate) => t(FIELD_LABELS[field]);
 export const folderListLayoutLabel = (layout: FolderListLayout, t: Translate) => t(LAYOUT_LABELS[layout]);
 
-/** Built-in views keep a translated name until someone renames them. */
+/** The unnamed default view keeps a translated label until someone renames it. */
 export function folderListViewLabel(view: { id: string; look: FolderListViewLook }, t: Translate) {
-  return view.look.name || folderListLayoutLabel(
-    view.id === 'cards' || view.id === 'table' || view.id === 'list' ? view.id : view.look.layout, t
-  );
+  return view.look.name || t('desktop.folderList.view.default');
 }
 
 /** A value as people read it. A table column already says what it counts, so its cells hold the bare number. */

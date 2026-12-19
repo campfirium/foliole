@@ -1,6 +1,9 @@
 import {
+  defaultFolderListFieldPart,
+  hasFolderListImage,
   normalizeFolderListViewLines,
   type FolderListField,
+  type FolderListFieldPart,
   type FolderListViewLine,
   type FolderListViewLook,
   type FolderListViewPart
@@ -13,14 +16,27 @@ const isDot = (part: FolderListViewPart | undefined) => Boolean(part && 'text' i
 
 export const hasFolderListField = (line: FolderListViewLine, field: FolderListField) => line.some((part) => isField(part, field));
 export const listFolderListFields = (lines: Lines) => lines.flat().flatMap((part) => 'field' in part ? [part.field] : []);
+export const listFolderListFieldParts = (lines: Lines) => lines.flat().filter((part): part is FolderListFieldPart => 'field' in part);
 export const folderListImageLine = (lines: Lines) => lines.findIndex((line) => hasFolderListField(line, 'image'));
 
-/** A view has to show something: at least one field, or the image. */
-export function canSaveFolderListLook(look: Pick<FolderListViewLook, 'imageShown' | 'lines'>) {
-  return look.imageShown || listFolderListFields(look.lines).some((field) => field !== 'image');
+/** A view must show at least one atomic field (including image). */
+export function canSaveFolderListLook(look: Pick<FolderListViewLook, 'lines'>) {
+  return listFolderListFields(look.lines).length > 0;
 }
 
-/** Takes a field out together with the dot that joined it to its neighbour. */
+/** Keeps `imageShown` synchronized with whether `lines` contains the image field. */
+export function patchFolderListLines(lines: FolderListViewLine[]): Pick<FolderListViewLook, 'imageShown' | 'lines'> {
+  return { imageShown: hasFolderListImage(lines), lines };
+}
+
+/** Updates the visual settings on one atomic field part without disturbing its position. */
+export function withUpdatedFolderListField(
+  lines: Lines, field: FolderListField, patch: Partial<Omit<FolderListFieldPart, 'field'>>
+): FolderListViewLine[] {
+  return lines.map((line) => line.map((part) => (isField(part, field) ? { ...part, ...patch } : part)));
+}
+
+/** Takes a field out together with a joining dot separator when present. */
 export function withoutFolderListField(lines: Lines, field: FolderListField): FolderListViewLine[] {
   return lines.map((line) => {
     const at = line.findIndex((part) => isField(part, field));
@@ -28,49 +44,54 @@ export function withoutFolderListField(lines: Lines, field: FolderListField): Fo
     const from = isDot(line[at - 1]) ? at - 1 : at;
     const count = from < at || isDot(line[at + 1]) ? 2 : 1;
     return line.filter((_, index) => index < from || index >= from + count);
-  }).filter((line) => line.length > 0);
+  }).filter((line) => line.some((part) => 'field' in part || part.text.trim().length > 0));
 }
 
-/** Adds a field where a table would expect it: the title first, the opening on its own line, the rest together. */
+/** Appends a field on its own line (or at the top for image/title). */
 export function withFolderListField(lines: Lines, field: FolderListField): FolderListViewLine[] {
   if (listFolderListFields(lines).includes(field)) return [...lines];
-  if (field === 'title') return [[{ field }], ...lines];
-  const isDetails = (line: FolderListViewLine) => line.some((part) => 'field' in part)
-    && !(['image', 'title', 'opening'] as const).some((other) => hasFolderListField(line, other));
-  const details = field === 'opening' ? -1 : lines.findIndex(isDetails);
-  if (details < 0) return [...lines, [{ field }]];
-  return lines.map((line, index) => index === details ? [...line, { text: ' · ' }, { field }] : line);
+  const part = defaultFolderListFieldPart(field);
+  if (field === 'image' || field === 'title') return [[part], ...lines];
+  return [...lines, [part]];
 }
 
-/** Moves a column onto another one's place; lines and the text in them stay where they are. */
+/** Moves a field onto another field's slot while preserving every field part's settings. */
 export function withMovedFolderListField(lines: Lines, field: FolderListField, onto: FolderListField): FolderListViewLine[] {
-  const order = listFolderListFields(lines);
-  const to = order.indexOf(onto);
-  if (field === onto || to < 0 || !order.includes(field)) return [...lines];
-  const next = order.filter((entry) => entry !== field);
-  next.splice(to, 0, field);
+  const parts = listFolderListFieldParts(lines);
+  const from = parts.findIndex((part) => part.field === field);
+  const to = parts.findIndex((part) => part.field === onto);
+  if (field === onto || from < 0 || to < 0) return [...lines];
+  const next = [...parts];
+  const [moved] = next.splice(from, 1);
+  next.splice(to, 0, moved!);
   let index = 0;
   return normalizeFolderListViewLines(lines.map((line) => (
-    line.map((part) => 'field' in part ? { field: next[index++]! } : part)
+    line.map((part) => 'field' in part ? next[index++]! : part)
   )));
 }
 
-export function withShiftedFolderListImage(lines: Lines, by: -1 | 1): FolderListViewLine[] {
-  const from = folderListImageLine(lines);
-  const to = from + by;
-  if (from < 0 || to < 0 || to >= lines.length) return [...lines];
-  const next = [...lines];
-  [next[from], next[to]] = [next[to]!, next[from]!];
-  return next;
+/** Moves a field into a specific line index or onto a new line inserted at that index. */
+export function withMovedFolderListFieldToLine(
+  lines: Lines, field: FolderListField, targetIndex: number, asNewLine: boolean
+): FolderListViewLine[] {
+  const existing = listFolderListFieldParts(lines).find((part) => part.field === field);
+  if (!existing) return [...lines];
+  const stripped = withoutFolderListField(lines, field);
+  const safeIndex = Math.max(0, Math.min(targetIndex, stripped.length));
+  if (asNewLine || !stripped[safeIndex]) {
+    return normalizeFolderListViewLines([...stripped.slice(0, safeIndex), [existing], ...stripped.slice(safeIndex)]);
+  }
+  if (field === 'image' || hasFolderListField(stripped[safeIndex]!, 'image')) {
+    return normalizeFolderListViewLines([...stripped.slice(0, safeIndex), [existing], ...stripped.slice(safeIndex)]);
+  }
+  return normalizeFolderListViewLines(stripped.map((line, index) => (index === safeIndex ? [...line, existing] : line)));
 }
 
-/**
- * The image always has one line of its own. Returns the same array when the typed lines already have that shape, so
- * the caller can tell whether what is on screen still matches.
- */
+/** Ensures the image field always occupies its own line when present. */
 export function withImageOnOwnLine(lines: FolderListViewLine[], previousLine: number): FolderListViewLine[] {
   const at = folderListImageLine(lines);
   if (at < 0) {
+    if (previousLine < 0) return lines;
     const next = [...lines];
     next.splice(Math.max(0, Math.min(previousLine, next.length)), 0, IMAGE_LINE);
     return next;

@@ -1,22 +1,67 @@
-import type { FolderListViewLine, FolderListViewPart } from '../../../../lib/platform/folderListViewLook';
+import {
+  defaultFolderListFieldPart,
+  type FolderListFieldMaxLines,
+  type FolderListFieldPart,
+  type FolderListFieldStyle,
+  type FolderListViewLine,
+  type FolderListViewPart
+} from '../../../../lib/platform/folderListViewLook';
 
 import type { FolderListTextField } from './folderListFields';
 
+export type FolderListShownPiece =
+  | { kind: 'text'; text: string }
+  | { field: FolderListTextField; kind: 'field'; maxLines: FolderListFieldMaxLines; style: FolderListFieldStyle; text: string };
+
 export type FolderListShownLine =
   | { kind: 'image' }
-  | { kind: 'meta' | 'opening'; text: string }
-  | { kind: 'title'; rest: string; text: string };
+  | { kind: 'row'; left: FolderListShownPiece[]; right: FolderListShownPiece[] };
 
 type ReadField = (field: FolderListTextField) => string;
 const LEADING_SEPARATORS = /^[\s·|,，、/—-]+/u;
 const TRAILING_SEPARATORS = /[\s·|,，、/—-]+$/u;
 
+const isImagePart = (part: FolderListViewPart) => 'field' in part && part.field === 'image';
+
+function isRightAligned(part: FolderListViewPart, next: FolderListViewPart | undefined) {
+  if ('field' in part) return part.align === 'right';
+  return Boolean(next && 'field' in next && next.align === 'right');
+}
+
+function trimEdgeText(pieces: FolderListShownPiece[], hasField: boolean) {
+  if (!hasField || pieces.length === 0) return pieces;
+  const first = pieces[0];
+  if (first?.kind === 'text') {
+    const trimmed = first.text.replace(LEADING_SEPARATORS, '');
+    if (trimmed) pieces[0] = { kind: 'text', text: trimmed };
+    else pieces.shift();
+  }
+  const last = pieces.at(-1);
+  if (last?.kind === 'text') {
+    const trimmed = last.text.replace(TRAILING_SEPARATORS, '');
+    if (trimmed) pieces[pieces.length - 1] = { kind: 'text', text: trimmed };
+    else pieces.pop();
+  }
+  return pieces;
+}
+
+function buildFieldPiece(part: FolderListFieldPart, text: string): FolderListShownPiece {
+  const defaults = defaultFolderListFieldPart(part.field);
+  return {
+    field: part.field as FolderListTextField,
+    kind: 'field',
+    maxLines: part.maxLines ?? defaults.maxLines ?? 1,
+    style: part.style ?? defaults.style ?? 'muted',
+    text
+  };
+}
+
 /**
- * Joins a line's fields and text. Text belongs to the field after it, so it goes when that field is empty, and
- * separators left at either end go too. Only typed text is trimmed, never a value.
+ * Resolves one side of a line. Typed text belongs to the field after it, so empty fields hide their attached text
+ * and dangling edge separators.
  */
-function joinParts(parts: readonly FolderListViewPart[], read: ReadField) {
-  const pieces: { typed: boolean; value: string }[] = [];
+function resolveSide(parts: readonly FolderListViewPart[], read: ReadField): FolderListShownPiece[] {
+  const pieces: FolderListShownPiece[] = [];
   let held = '';
   let previousShown = true;
   let hasField = false;
@@ -29,32 +74,31 @@ function joinParts(parts: readonly FolderListViewPart[], read: ReadField) {
     if (part.field === 'image') continue;
     hasField = true;
     const value = read(part.field);
-    if (value) pieces.push({ typed: true, value: held }, { typed: false, value });
+    if (value) {
+      if (held) pieces.push({ kind: 'text', text: held });
+      pieces.push(buildFieldPiece(part, value));
+      hasValue = true;
+    }
     held = '';
     previousShown = Boolean(value);
-    hasValue ||= previousShown;
   }
-  if (previousShown) pieces.push({ typed: true, value: held });
-  if (hasField && !hasValue) return '';
-  const shown = pieces.filter((piece) => piece.value);
-  const first = shown[0];
-  if (first?.typed && hasField) first.value = first.value.replace(LEADING_SEPARATORS, '');
-  const last = shown.at(-1);
-  if (last?.typed && hasField) last.value = last.value.replace(TRAILING_SEPARATORS, '');
-  return shown.map((piece) => piece.value).join('').trim();
+  if (previousShown && held) pieces.push({ kind: 'text', text: held });
+  if (hasField && !hasValue) return [];
+  return trimEdgeText(pieces, hasField).filter((piece) => piece.text.length > 0);
 }
 
-const includes = (line: FolderListViewLine, field: string) => line.some((part) => 'field' in part && part.field === field);
-
-/** What one node shows for a view: lines whose fields are all empty are left out together with their text. */
+/** Resolves each view line into image markers or left/right field groups with zero field-name special cases. */
 export function resolveFolderListLines(lines: readonly FolderListViewLine[], read: ReadField): FolderListShownLine[] {
   return lines.flatMap((line): FolderListShownLine[] => {
-    if (includes(line, 'image')) return [{ kind: 'image' }];
-    const title = line.findIndex((part) => 'field' in part && part.field === 'title');
-    if (title >= 0) {
-      return [{ kind: 'title', rest: joinParts(line.slice(title + 1), read), text: joinParts(line.slice(0, title + 1), read) }];
-    }
-    const text = joinParts(line, read);
-    return text ? [{ kind: includes(line, 'opening') ? 'opening' : 'meta', text }] : [];
+    if (line.some(isImagePart)) return [{ kind: 'image' }];
+    const leftParts: FolderListViewPart[] = [];
+    const rightParts: FolderListViewPart[] = [];
+    line.forEach((part, index) => {
+      if (isRightAligned(part, line[index + 1])) rightParts.push(part);
+      else leftParts.push(part);
+    });
+    const left = resolveSide(leftParts, read);
+    const right = resolveSide(rightParts, read);
+    return left.length > 0 || right.length > 0 ? [{ kind: 'row', left, right }] : [];
   });
 }

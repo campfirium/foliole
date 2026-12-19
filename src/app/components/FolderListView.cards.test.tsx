@@ -6,7 +6,11 @@ import {
   withFolderListView,
   withFolderListViewLook
 } from '../../../lib/platform/folderListViewContract';
-import type { FolderListViewLook } from '../../../lib/platform/folderListViewLook';
+import {
+  BUILT_IN_FOLDER_LIST_VIEWS,
+  DEFAULT_FOLDER_LIST_VIEW_ID,
+  type FolderListViewLook
+} from '../../../lib/platform/folderListViewLook';
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
@@ -20,6 +24,13 @@ vi.mock('../../shared/platform/runtimeInvoke', () => ({ getRuntimeInvoke: vi.fn(
 
 const libraryScope = 'library';
 const cover = 'https://example.com/cover.jpg';
+const shelfLook: FolderListViewLook = {
+  ...BUILT_IN_FOLDER_LIST_VIEWS.default,
+  imageShown: true,
+  layout: 'cards',
+  lines: [[{ field: 'image' }], ...BUILT_IN_FOLDER_LIST_VIEWS.default.lines],
+  name: 'Shelf'
+};
 let saved: unknown = null;
 const invoke = vi.fn(async (command: string, args: Record<string, unknown> = {}) => {
   if (command === NATIVE_COMMANDS.loadFolderListViews) return saved;
@@ -59,7 +70,6 @@ function renderFolder(folderId: string, viewListId: string | undefined = folderI
 
 function chooseView(current: string, next: string) {
   fireEvent.keyDown(screen.getByRole('button', { name: `View: ${current}` }), { key: 'ArrowDown' });
-  // The default view also says that it is the default.
   fireEvent.click(screen.getByRole('menuitem', { name: new RegExp(`^${next}(,|$)`) }));
 }
 
@@ -80,29 +90,31 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it('switches one folder to Cards, keeps the choice for it and leaves other folders as a list', async () => {
+it('switches one folder to a cards view, keeps the choice for it and leaves other folders on Default', async () => {
+  saved = { version: 1, viewByListId: {}, views: { shelf: shelfLook } };
+  await act(() => hydrateFolderListViews({ demo: false, libraryScope }));
   const view = renderFolder('books');
   expect(screen.queryByTestId('folder-list-card-row')).toBeNull();
-  chooseView('List', 'Cards');
+  chooseView('Default', 'Shelf');
   expect(screen.getAllByTestId('folder-list-card-row').length).toBeGreaterThan(0);
-  await waitFor(() => expect(saved).toMatchObject({ viewByListId: { books: 'cards' }, views: {} }));
+  await waitFor(() => expect(saved).toMatchObject({ viewByListId: { books: 'shelf' } }));
   view.unmount();
 
   resetFolderListViewsForTests();
   await act(() => hydrateFolderListViews({ demo: false, libraryScope }));
   const reopened = renderFolder('books');
   expect(screen.getAllByTestId('folder-list-card-row').length).toBeGreaterThan(0);
-  chooseView('Cards', 'List');
+  chooseView('Shelf', 'Default');
   expect(screen.queryByTestId('folder-list-card-row')).toBeNull();
-  await waitFor(() => expect(saved).toMatchObject({ viewByListId: {}, views: {} }));
+  await waitFor(() => expect(saved).toMatchObject({ viewByListId: {} }));
   reopened.unmount();
 
   renderFolder('notes');
-  expect(screen.getByRole('button', { name: 'View: List' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'View: Default' })).toBeInTheDocument();
 });
 
-it('asks for the images of the rows on screen only and opens the topic that was clicked', async () => {
-  saved = { version: 1, viewByListId: { books: 'cards' } };
+it('asks for visible images only, keeps equal-height placeholders when reserveSpace is on, and opens clicked topics', async () => {
+  saved = { version: 1, viewByListId: { books: 'shelf' }, views: { shelf: shelfLook } };
   await act(() => hydrateFolderListViews({ demo: false, libraryScope }));
   renderFolder('books');
 
@@ -111,6 +123,7 @@ it('asks for the images of the rows on screen only and opens the topic that was 
   expect(await within(list).findByTestId('folder-list-image-b-0')).toHaveAttribute(
     'src', `foliole-remote-image://render?source=${encodeURIComponent(cover)}&v=3`
   );
+  expect(within(list).getByTestId('folder-list-image-placeholder-b-1')).toBeInTheDocument();
   const requested = invoke.mock.calls.filter(([command]) => command === NATIVE_COMMANDS.loadFolderListImages)
     .flatMap(([, args]) => args?.nodeIds as string[]);
   expect(requested.length).toBeLessThan(120);
@@ -120,11 +133,12 @@ it('asks for the images of the rows on screen only and opens the topic that was 
   expect(onSelectNode).toHaveBeenCalledWith('b-0');
 });
 
-it('treats an icon-sized image as no image', async () => {
-  saved = { version: 1, viewByListId: { books: 'cards' } };
+it('omits image placeholders when reserveSpace is off and treats icon-sized images as missing', async () => {
+  saved = { version: 1, viewByListId: { books: 'shelf' }, views: { shelf: { ...shelfLook, imageReserveSpace: false } } };
   await act(() => hydrateFolderListViews({ demo: false, libraryScope }));
   renderFolder('books');
   const image = await screen.findByTestId('folder-list-image-b-0');
+  expect(screen.queryByTestId('folder-list-image-placeholder-b-1')).toBeNull();
   Object.defineProperty(image, 'naturalWidth', { value: 48 });
   fireEvent.load(image);
   expect(screen.queryByTestId('folder-list-image-b-0')).toBeNull();
@@ -146,34 +160,37 @@ function choosePerRow(next: number) {
 }
 
 it('previews cards per row while editing, drops it on cancel and saves it for every folder using the view', async () => {
-  saved = { version: 1, viewByListId: { books: 'cards', notes: 'cards', gone: 'cards' } };
+  saved = { version: 1, viewByListId: { books: 'shelf', notes: 'shelf', gone: 'shelf' }, views: { shelf: shelfLook } };
   await act(() => hydrateFolderListViews({ demo: false, libraryScope }));
   const view = renderFolder('books');
-  chooseView('Cards', 'Edit view');
+  chooseView('Shelf', 'Edit view');
   choosePerRow(3);
   expect(cardsInFirstRow()).toBe(3);
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   expect(cardsInFirstRow()).toBe(4);
   expect(screen.queryByRole('group', { name: 'Edit view' })).toBeNull();
 
-  chooseView('Cards', 'Edit view');
+  chooseView('Shelf', 'Edit view');
   choosePerRow(2);
   fireEvent.click(screen.getByRole('button', { name: 'Save to 2 folders' }));
   expect(cardsInFirstRow()).toBe(2);
-  await waitFor(() => expect(saved).toMatchObject({ views: { cards: { cardsPerRow: 2 } } }));
+  await waitFor(() => expect(saved).toMatchObject({ views: { shelf: { cardsPerRow: 2 } } }));
   view.unmount();
   renderFolder('books');
   expect(cardsInFirstRow()).toBe(2);
 });
 
 it('leaves editing without saving when another view is chosen', async () => {
-  saved = { version: 1, viewByListId: { books: 'cards' } };
+  saved = {
+    defaultViewId: DEFAULT_FOLDER_LIST_VIEW_ID, version: 1,
+    viewByListId: { books: 'shelf' }, views: { shelf: shelfLook }
+  };
   await act(() => hydrateFolderListViews({ demo: false, libraryScope }));
   renderFolder('books');
-  chooseView('Cards', 'Edit view');
+  chooseView('Shelf', 'Edit view');
   choosePerRow(5);
-  chooseView('Cards', 'List');
-  chooseView('List', 'Cards');
+  chooseView('Shelf', 'Default');
+  chooseView('Default', 'Shelf');
   expect(screen.queryByRole('group', { name: 'Edit view' })).toBeNull();
   expect(cardsInFirstRow()).toBe(4);
 });

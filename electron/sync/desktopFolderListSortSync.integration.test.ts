@@ -19,8 +19,8 @@ import { createDesktopFramedSyncTwoProcessFixture } from './desktopFramedSyncTwo
 
 const desktopChoice = { sortByListId: { inbox: { direction: 'desc', key: 'dateImported' } }, version: 1 };
 const desktopViews = {
-  defaultViewId: 'table', removedViewIds: ['cards'], version: 1, viewByListId: { inbox: 'mine' },
-  views: { mine: { ...BUILT_IN_FOLDER_LIST_VIEWS.cards, name: 'Mine', sort: { direction: 'asc', key: 'author' } } }
+  defaultViewId: 'mine', removedViewIds: ['default'], version: 1, viewByListId: { inbox: 'mine' },
+  views: { mine: { ...BUILT_IN_FOLDER_LIST_VIEWS.default, layout: 'cards', name: 'Mine', sort: { direction: 'asc', key: 'author' } } }
 };
 const phoneChoice = { sortByListId: { inbox: { direction: 'asc', key: 'name' } }, version: 1 };
 

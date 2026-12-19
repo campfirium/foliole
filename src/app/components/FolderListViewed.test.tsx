@@ -13,7 +13,7 @@ import {
   withManagedFolderListView,
   type FolderListViewAction
 } from '../../../lib/platform/folderListViewContract';
-import type { FolderListViewLook } from '../../../lib/platform/folderListViewLook';
+import { BUILT_IN_FOLDER_LIST_VIEWS, type FolderListViewLook } from '../../../lib/platform/folderListViewLook';
 import { NATIVE_COMMANDS } from '../../../lib/platform/nativeCommands';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
@@ -92,8 +92,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+const tableLook: FolderListViewLook = { ...BUILT_IN_FOLDER_LIST_VIEWS.default, layout: 'table', name: 'Table' };
+
 it('sorts from a table heading and filters by a column, with the table still there when nothing is left', async () => {
-  await renderFolder({ defaultViewId: 'table' });
+  await renderFolder({ defaultViewId: 'tbl', views: { tbl: tableLook } });
   expect(titles()).toEqual(['Date', 'Apple', 'Banana', 'Cherry']);
   openMenu(/^Title/);
   choose('A -> Z');
@@ -107,12 +109,12 @@ it('sorts from a table heading and filters by a column, with the table still the
 });
 
 it('keeps a filter visible after changing the view and removes it from there', async () => {
-  await renderFolder({ defaultViewId: 'table' });
+  await renderFolder({ defaultViewId: 'default', viewByListId: { f: 'tbl' }, views: { tbl: tableLook } });
   openMenu(/^Title/);
   fireEvent.change(screen.getByRole('textbox', { name: 'Contains…' }), { target: { value: 'an' } });
   fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
   openMenu('View: Table');
-  choose(/^List/);
+  choose(/^Default/);
   expect(titles()).toEqual(['Banana']);
   fireEvent.click(screen.getByRole('button', { name: 'Remove filter: Title' }));
   expect(titles()).toHaveLength(4);
@@ -131,7 +133,7 @@ it('goes back to the sort of the view', async () => {
 
 it('makes a view from the current one, uses it here, and returns to the default one when it is deleted', async () => {
   await renderFolder();
-  openMenu('View: List');
+  openMenu('View: Default');
   choose(/^New view/);
   await screen.findByRole('group', { name: 'Edit view' });
   openMenu(/^Layout/);
@@ -145,7 +147,7 @@ it('makes a view from the current one, uses it here, and returns to the default 
   fireEvent.click(screen.getByRole('button', { name: 'Manage Reading' }));
   expect(screen.getByRole('menu')).toHaveTextContent('1');
   choose('Delete view');
-  await screen.findByRole('button', { name: 'View: List' });
+  await screen.findByRole('button', { name: 'View: Default' });
   expect(stored().views).toEqual({});
 });
 

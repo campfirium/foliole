@@ -1,6 +1,7 @@
 import {
   BUILT_IN_FOLDER_LIST_VIEW_IDS,
   BUILT_IN_FOLDER_LIST_VIEWS,
+  DEFAULT_FOLDER_LIST_VIEW_ID,
   isBuiltInFolderListView,
   normalizeFolderListViewLook,
   type FolderListViewLook
@@ -14,7 +15,7 @@ export const FOLDER_LIST_VIEW_SETTING_KEY = 'folder_list_views';
 export const FOLDER_LIST_VIEW_PAYLOAD_VERSION = 1;
 export const FOLDER_LIST_VIEW_MAX_ENTRIES = 2000;
 export const FOLDER_LIST_VIEW_MAX_VIEWS = 100;
-const FIRST_DEFAULT_VIEW_ID = 'list';
+const FIRST_DEFAULT_VIEW_ID = DEFAULT_FOLDER_LIST_VIEW_ID;
 
 export type FolderListViewEdit = { libraryScope: string; listId: string; viewId: string };
 export type FolderListViewLookEdit = { libraryScope: string; look: FolderListViewLook; viewId: string };
@@ -94,7 +95,7 @@ export function resolveFolderListView(payload: FolderListViewPayload, listId: st
   const views = listFolderListViews(payload);
   const find = (id: string | undefined) => views.find((view) => view.id === id);
   return find(payload.viewByListId[listId]) ?? find(payload.defaultViewId) ?? views[0]
-    ?? { id: FIRST_DEFAULT_VIEW_ID, look: BUILT_IN_FOLDER_LIST_VIEWS.list };
+    ?? { id: FIRST_DEFAULT_VIEW_ID, look: BUILT_IN_FOLDER_LIST_VIEWS.default };
 }
 
 /** Choosing the default removes the record; the newest choice moves to the end so trimming drops the oldest first. */

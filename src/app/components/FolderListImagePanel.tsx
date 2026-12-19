@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 
-import { FOLDER_LIST_IMAGE_RATIO_MAX, type FolderListViewLook } from '../../../lib/platform/folderListViewLook';
-import { folderListImageLine, withShiftedFolderListImage } from '../../features/nodes/model/folderListViewEdits';
+import { DEFAULT_FOLDER_LIST_IMAGE_RATIO, FOLDER_LIST_IMAGE_RATIO_MAX, type FolderListViewLook } from '../../../lib/platform/folderListViewLook';
+import { folderListImageLine, patchFolderListLines, withFolderListField, withoutFolderListField } from '../../features/nodes/model/folderListViewEdits';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 
 const DEFAULT_RATIO: [number, number] = [4, 3];
@@ -12,11 +12,20 @@ type Change = (patch: Partial<FolderListViewLook>) => void;
 export function FolderListImagePanel({ look, onChange }: { look: FolderListViewLook; onChange: Change }) {
   const t = useTranslation();
   const at = folderListImageLine(look.lines);
-  const shift = (by: -1 | 1) => onChange({ lines: withShiftedFolderListImage(look.lines, by) });
+  const shift = (by: -1 | 1) => {
+    const to = at + by;
+    if (at < 0 || to < 0 || to >= look.lines.length) return;
+    const next = [...look.lines];
+    [next[at], next[to]] = [next[to]!, next[at]!];
+    onChange({ lines: next });
+  };
   return (
     <span className="block cursor-grab select-none rounded-lg bg-[rgb(var(--role-ink-rgb)/0.07)] px-2.5 py-2 text-[13px] leading-6 text-foreground">
       <Choices
-        label={t('desktop.folderList.field.image')} onChoose={(imageShown) => onChange({ imageShown })}
+        label={t('desktop.folderList.field.image')}
+        onChoose={(imageShown) => onChange(patchFolderListLines(
+          imageShown ? withFolderListField(look.lines, 'image') : withoutFolderListField(look.lines, 'image')
+        ))}
         options={[[true, t('desktop.folderList.image.show')], [false, t('desktop.folderList.image.hide')]]}
         strong value={look.imageShown}
       />
@@ -83,23 +92,17 @@ function Choices<T extends boolean | string>({ label, onChoose, options, strong 
 
 function RatioRow({ look, onChange }: { look: FolderListViewLook; onChange: Change }) {
   const t = useTranslation();
-  const [last, setLast] = useState(look.imageRatio ?? DEFAULT_RATIO);
   const ratio = look.imageRatio;
-  const set = (next: [number, number]) => {
-    setLast(next);
-    onChange({ imageRatio: next });
-  };
+  const set = (next: [number, number]) => onChange({ imageRatio: next });
   return (
     <Row label={t('desktop.folderList.image.ratio')}>
-      <Option onClick={() => onChange({ imageRatio: null })} pressed={!ratio}>{t('desktop.folderList.image.original')}</Option>
-      <Option onClick={() => ratio ? undefined : set(last)} pressed={Boolean(ratio)}>{t('desktop.folderList.image.custom')}</Option>
-      {ratio ? (
-        <span className="inline-flex items-center gap-0.5">
-          <RatioInput label={t('desktop.folderList.image.width')} onChange={(width) => set([width, ratio[1]])} value={ratio[0]} />
-          :
-          <RatioInput label={t('desktop.folderList.image.height')} onChange={(height) => set([ratio[0], height])} value={ratio[1]} />
-        </span>
-      ) : null}
+      <Option onClick={() => set(DEFAULT_FOLDER_LIST_IMAGE_RATIO)} pressed={ratio[0] === 3 && ratio[1] === 4}>3:4</Option>
+      <Option onClick={() => set(DEFAULT_RATIO)} pressed={ratio[0] === 4 && ratio[1] === 3}>4:3</Option>
+      <span className="inline-flex items-center gap-0.5">
+        <RatioInput label={t('desktop.folderList.image.width')} onChange={(width) => set([width, ratio[1]])} value={ratio[0]} />
+        :
+        <RatioInput label={t('desktop.folderList.image.height')} onChange={(height) => set([ratio[0], height])} value={ratio[1]} />
+      </span>
     </Row>
   );
 }

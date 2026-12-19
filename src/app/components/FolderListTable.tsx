@@ -8,7 +8,7 @@ import { VirtualListSurface } from '../../shared/ui';
 
 import { useFolderListCardImage } from './folderListCardImage';
 import type { FolderListEntryProps } from './folderListEntry';
-import { FolderListImage } from './FolderListImage';
+import { FolderListImageSlot } from './FolderListImage';
 import { FolderListPickBox } from './FolderListPickBox';
 import { useFolderListPosition } from './FolderListPosition';
 import { isNumberColumn, resolveFolderListColumns, resolveFolderListTableGrid } from './folderListTableColumns';
@@ -102,8 +102,16 @@ function OpenButton({ children, title }: { children: ReactNode; title: string })
 
 function ImageCell({ look, nodeId, onOpen }: { look: FolderListViewLook; nodeId: string; onOpen: string | null }) {
   const image = useFolderListCardImage(nodeId);
-  const picture = look.imageShown && image.source ? (
-    <FolderListImage className="h-9 max-w-16 rounded-sm" nodeId={nodeId} onReject={image.reject} ratio={null} source={image.source} />
+  const picture = look.imageShown ? (
+    <FolderListImageSlot
+      className="h-9 w-12 rounded-sm"
+      fit={look.imageFit}
+      nodeId={nodeId}
+      onReject={image.reject}
+      ratio={[4, 3]}
+      reserveSpace={look.imageReserveSpace}
+      source={image.source}
+    />
   ) : null;
   return <div className="px-1" role="cell">{onOpen ? <OpenButton title={onOpen}>{picture}</OpenButton> : picture}</div>;
 }

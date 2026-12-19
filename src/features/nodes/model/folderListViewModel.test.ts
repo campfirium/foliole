@@ -10,34 +10,55 @@ import {
   listFolderListFields,
   withFolderListField,
   withMovedFolderListField,
+  withUpdatedFolderListField,
   withoutFolderListField
 } from './folderListViewEdits';
 import type { Node } from './nodeTypes';
 
 const lines: FolderListViewLine[] = [
-  [{ field: 'image' }], [{ field: 'title' }, { text: ' ' }, { field: 'dateSaved' }], [{ text: 'By ' }, { field: 'author' }]
+  [{ field: 'image' }],
+  [{ align: 'left', field: 'title', maxLines: 1, style: 'primary' }, { align: 'right', field: 'dateSaved', maxLines: 1, style: 'muted' }],
+  [{ text: 'By ' }, { align: 'left', field: 'author', maxLines: 1, style: 'muted' }]
 ];
 
-it('leaves out a line whose fields have nothing to show, with the words around them', () => {
+it('splits left and right pieces solely by each field align property and hides empty fields with their text', () => {
   const read = (values: Record<string, string>) => resolveFolderListLines(lines, (field) => values[field] ?? '');
-  expect(JSON.stringify(read({ author: 'Mill', title: 'Liberty' }))).toContain('By Mill');
-  expect(JSON.stringify(read({ title: 'Liberty' }))).not.toContain('By');
+  const full = read({ author: 'Mill', dateSaved: '2026-05-01', title: 'Liberty' });
+  expect(full[1]).toMatchObject({
+    kind: 'row',
+    left: [{ field: 'title', style: 'primary', text: 'Liberty' }],
+    right: [{ field: 'dateSaved', style: 'muted', text: '2026-05-01' }]
+  });
+  expect(full[2]).toMatchObject({
+    kind: 'row',
+    left: [{ kind: 'text', text: 'By ' }, { field: 'author', text: 'Mill' }],
+    right: []
+  });
+  expect(read({ title: 'Liberty' })).toHaveLength(2);
 });
 
-it('takes any field out and puts it back, and only refuses to save a view that shows nothing', () => {
-  const look = BUILT_IN_FOLDER_LIST_VIEWS.list;
-  const bare = listFolderListFields(look.lines).filter((field) => field !== 'image')
-    .reduce((left, field) => withoutFolderListField(left, field), look.lines as FolderListViewLine[]);
-  expect(canSaveFolderListLook({ ...look, imageShown: false, lines: bare })).toBe(false);
-  expect(canSaveFolderListLook({ ...look, imageShown: true, lines: bare })).toBe(true);
-  expect(canSaveFolderListLook({ ...look, imageShown: false, lines: withFolderListField(bare, 'title') })).toBe(true);
+it('keeps date beside title on the left when its align is changed to left', () => {
+  const leftAligned = withUpdatedFolderListField(lines, 'dateSaved', { align: 'left' });
+  const resolved = resolveFolderListLines(leftAligned, (field) => (field === 'title' ? 'Liberty' : field === 'dateSaved' ? '2026-05-01' : ''));
+  expect(resolved[1]).toMatchObject({
+    kind: 'row',
+    left: [{ field: 'title', text: 'Liberty' }, { field: 'dateSaved', text: '2026-05-01' }],
+    right: []
+  });
 });
 
-it('moves a column past another one without losing any', () => {
-  const before = listFolderListFields(lines);
-  const after = listFolderListFields(withMovedFolderListField(lines, 'author', 'title'));
-  expect([...after].sort()).toEqual([...before].sort());
-  expect(after.indexOf('author')).toBeLessThan(after.indexOf('dateSaved'));
+it('treats image as an equal atomic field and refuses to save an empty view', () => {
+  const look = BUILT_IN_FOLDER_LIST_VIEWS.default;
+  const bare = listFolderListFields(look.lines).reduce((left, field) => withoutFolderListField(left, field), look.lines);
+  expect(canSaveFolderListLook({ lines: bare })).toBe(false);
+  expect(canSaveFolderListLook({ lines: withFolderListField(bare, 'image') })).toBe(true);
+  expect(canSaveFolderListLook({ lines: withFolderListField(bare, 'title') })).toBe(true);
+});
+
+it('moves any field including image past another one while preserving field settings', () => {
+  const moved = withMovedFolderListField(lines, 'author', 'image');
+  expect(listFolderListFields(moved)).toEqual(['author', 'image', 'title', 'dateSaved']);
+  expect(moved.flat().find((part) => 'field' in part && part.field === 'dateSaved')).toMatchObject({ align: 'right' });
 });
 
 const topic = (id: string): Node => ({

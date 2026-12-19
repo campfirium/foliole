@@ -1,9 +1,16 @@
-import { TruncatedTextTooltip } from '../../shared/ui';
+import type { FolderListDensity } from '../../../lib/platform/folderListViewLook';
 
 import { useFolderListCardImage } from './folderListCardImage';
 import type { FolderListEntryProps } from './folderListEntry';
-import { FolderListImage } from './FolderListImage';
+import { FolderListImageSlot } from './FolderListImage';
+import { FolderListLineRow } from './FolderListLinePieces';
 import { FolderListPickBox } from './FolderListPickBox';
+
+const CARD_GAP: Record<FolderListDensity, string> = {
+  compact: 'gap-1 py-2.5',
+  normal: 'gap-1.5 py-3.5',
+  relaxed: 'gap-2 py-4'
+};
 
 export function FolderListCard(props: FolderListEntryProps) {
   const { look, node } = props;
@@ -13,7 +20,9 @@ export function FolderListCard(props: FolderListEntryProps) {
       <FolderListPickBox className="left-[-3px] top-[21px]" {...props} />
       <button
         aria-label={`Open ${props.title}`}
-        className={`flex w-full min-w-0 flex-col justify-start gap-1 rounded-xl px-2 py-4 text-left transition-colors ${
+        className={`flex w-full min-w-0 flex-col justify-start rounded-xl px-2 text-left transition-colors ${CARD_GAP[look.density]} ${
+          props.dimmed ? 'opacity-60 hover:opacity-90' : ''
+        } ${
           props.highlighted
             ? 'bg-[rgb(var(--role-ink-rgb)/0.06)]'
             : 'hover:bg-[color-mix(in_srgb,var(--app-control-bg-hover-color)_75%,transparent)]'
@@ -24,49 +33,22 @@ export function FolderListCard(props: FolderListEntryProps) {
       >
         {props.lines.map((line, index) => {
           if (line.kind === 'image') {
-            return image.source ? (
-              <FolderListImage
-                className="mb-1.5 mt-0.5 block w-full rounded object-top" key="image" nodeId={node.id}
-                onReject={image.reject} ratio={look.imageRatio} source={image.source}
+            return (
+              <FolderListImageSlot
+                className="mb-1 mt-0.5 w-full"
+                fit={look.imageFit}
+                key="image"
+                nodeId={node.id}
+                onReject={image.reject}
+                ratio={look.imageRatio}
+                reserveSpace={look.imageReserveSpace}
+                source={image.source}
               />
-            ) : null;
+            );
           }
-          return <CardLine hasImage={Boolean(image.source)} key={index} line={line} nodeId={node.id} />;
+          return <FolderListLineRow compact key={index} line={line} nodeId={node.id} />;
         })}
       </button>
     </li>
-  );
-}
-
-function CardLine({ hasImage, line, nodeId }: {
-  hasImage: boolean; line: Exclude<FolderListEntryProps['lines'][number], { kind: 'image' }>; nodeId: string;
-}) {
-  if (line.kind === 'title') {
-    return (
-      <>
-        <TruncatedTextTooltip
-          className="line-clamp-2 break-words text-[15px] leading-[22px] text-foreground"
-          data-testid={`folder-list-title-${nodeId}`} text={line.text}
-        >
-          {line.text}
-        </TruncatedTextTooltip>
-        {line.rest ? <span className="block truncate text-[13px] leading-5 text-foreground/56">{line.rest}</span> : null}
-      </>
-    );
-  }
-  if (line.kind === 'opening') {
-    return (
-      <span
-        className={`break-words text-[13px] leading-[21px] text-foreground/74 ${hasImage ? 'line-clamp-3' : 'line-clamp-[8]'}`}
-        data-testid={`folder-list-excerpt-${nodeId}`}
-      >
-        {line.text}
-      </span>
-    );
-  }
-  return (
-    <span className="block truncate text-[13px] leading-5 text-foreground/56" data-testid={`folder-list-meta-${nodeId}`}>
-      {line.text}
-    </span>
   );
 }
