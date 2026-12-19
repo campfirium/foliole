@@ -14,7 +14,7 @@ import { NATIVE_REMINDER_COMMANDS } from './nativeReminderContract.js';
 import { NATIVE_SOURCE_CONNECTION_COMMANDS } from './nativeSourceConnectionCommands.js';
 import { NATIVE_SYSTEM_SETTINGS_COMMANDS } from './nativeSystemSettingsCommands.js';
 import { NATIVE_WEBDAV_RELAY_COMMANDS } from './nativeWebDavRelayCommands.js';
-import { NATIVE_WEB_PAGE_RULE_COMMANDS } from './nativeWebPageRuleContract.js';
+import { NATIVE_WEB_PAGE_RULE_COMMANDS } from './nativeWebPageRuleCommands.js';
 
 export const NATIVE_COMMANDS = {
   loadReviewTrainingPlan: 'load_review_training_plan',

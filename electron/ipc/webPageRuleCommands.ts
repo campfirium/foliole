@@ -1,7 +1,6 @@
 import { webListFragment } from '../../lib/core/feed/webListRule.js';
-import {
-  NATIVE_WEB_PAGE_RULE_COMMANDS, type WebPageRuleDraft, type WebPageRuleField, type WebPageRuleOverview, type WebPageRuleSaveResult
-} from '../../lib/platform/nativeWebPageRuleContract.js';
+import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
+import type { WebPageRuleDraft, WebPageRuleField, WebPageRuleOverview, WebPageRuleSaveResult } from '../../lib/platform/nativeWebPageRuleContract.js';
 import { deleteWebPageRule, listWebPageRules, prepareWebPageRule, replaceWebPageRule, WebPageRuleError } from '../database/webPageRuleSettings.js';
 import { loadFeedFetchSettings } from '../feed/feedRuntime.js';
 import { listWebListRules } from '../feed/feedWebListRuntime.js';
@@ -57,8 +56,8 @@ function save(args: Record<string, unknown>): WebPageRuleSaveResult {
 }
 
 export function handleWebPageRuleCommand(command: string, args: Record<string, unknown>) {
-  if (command === NATIVE_WEB_PAGE_RULE_COMMANDS.listWebPageRules) return loadOverview();
-  if (command === NATIVE_WEB_PAGE_RULE_COMMANDS.saveWebPageRule) return save(args);
-  if (command === NATIVE_WEB_PAGE_RULE_COMMANDS.deleteWebPageRule) return deleteWebPageRule(asString(args.scope, 'scope'));
+  if (command === NATIVE_COMMANDS.listWebPageRules) return loadOverview();
+  if (command === NATIVE_COMMANDS.saveWebPageRule) return save(args);
+  if (command === NATIVE_COMMANDS.deleteWebPageRule) return deleteWebPageRule(asString(args.scope, 'scope'));
   return undefined;
 }

@@ -1,4 +1,4 @@
-import { NATIVE_WEB_PAGE_RULE_COMMANDS as NATIVE_COMMANDS } from '../../lib/platform/nativeWebPageRuleContract.js';
+import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
 
 export const NATIVE_WEB_PAGE_RULE_COMMAND_REGISTRY = [
   { command: NATIVE_COMMANDS.listWebPageRules, route: 'storage', capability: 'read' },

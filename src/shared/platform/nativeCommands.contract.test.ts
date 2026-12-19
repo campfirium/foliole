@@ -66,5 +66,7 @@ describe('native command contracts', () => {
     expect(canRecordNativeCommandArgs(NATIVE_COMMANDS.saveWebDavRelayDirectory)).toBe(false);
     expect(canRecordNativeCommandArgs(NATIVE_COMMANDS.connectWordPressPublishSettings)).toBe(false);
     expect(canRecordNativeCommandArgs(NATIVE_COMMANDS.saveSystemEntryDisplayNames)).toBe(false);
+    expect(canRecordNativeCommandArgs(NATIVE_COMMANDS.saveWebPageRule)).toBe(false);
+    expect(canRecordNativeCommandArgs(NATIVE_COMMANDS.deleteWebPageRule)).toBe(false);
   });
 });

@@ -1,10 +1,6 @@
 import type { WebPageRule } from '../core/import/webPageRule.js';
 
-export const NATIVE_WEB_PAGE_RULE_COMMANDS = {
-  listWebPageRules: 'list_web_page_rules',
-  saveWebPageRule: 'save_web_page_rule',
-  deleteWebPageRule: 'delete_web_page_rule'
-} as const;
+import { NATIVE_COMMANDS } from './nativeCommands.js';
 
 /** A subscription whose posts a CSS selector picks from a page. */
 export interface WebPageListRule {
@@ -42,7 +38,7 @@ export type WebPageRuleSaveResult =
   | { status: 'scope_taken' };
 
 export interface NativeWebPageRuleCommandMap {
-  [NATIVE_WEB_PAGE_RULE_COMMANDS.listWebPageRules]: { args: undefined; result: WebPageRuleOverview };
-  [NATIVE_WEB_PAGE_RULE_COMMANDS.saveWebPageRule]: { args: WebPageRuleSaveArgs; result: WebPageRuleSaveResult };
-  [NATIVE_WEB_PAGE_RULE_COMMANDS.deleteWebPageRule]: { args: { scope: string }; result: boolean };
+  [NATIVE_COMMANDS.listWebPageRules]: { args: undefined; result: WebPageRuleOverview };
+  [NATIVE_COMMANDS.saveWebPageRule]: { args: WebPageRuleSaveArgs; result: WebPageRuleSaveResult };
+  [NATIVE_COMMANDS.deleteWebPageRule]: { args: { scope: string }; result: boolean };
 }

@@ -17,6 +17,8 @@ const SENSITIVE_NATIVE_COMMAND_ARGS = new Set<string>([
   NATIVE_COMMANDS.connectFoliolePublishSettings,
   NATIVE_COMMANDS.saveEditorOperationHistory,
   NATIVE_COMMANDS.saveSystemEntryDisplayNames,
+  NATIVE_COMMANDS.saveWebPageRule,
+  NATIVE_COMMANDS.deleteWebPageRule,
   NATIVE_COMMANDS.saveDesktopReminder,
   NATIVE_COMMANDS.saveDiscoursePublishSettings,
   NATIVE_COMMANDS.saveWordPressPublishDraft,
