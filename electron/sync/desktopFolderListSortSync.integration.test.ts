@@ -8,7 +8,7 @@ import { computeSyncContentHash } from '../../lib/core/database/syncState.js';
 import { buildCanonicalSettingSyncPayload } from '../../lib/core/sync/canonicalPrivateStatePayload.js';
 import { applySyncObjectInTransaction } from '../../lib/core/sync/syncObjectApplyExecutor.js';
 import { FOLDER_LIST_SORT_MEMORY_SETTING_KEY } from '../../lib/platform/folderListSortMemoryContract.js';
-import { FOLDER_LIST_VIEW_SETTING_KEY } from '../../lib/platform/folderListViewContract.js';
+import { FOLDER_LIST_VIEW_PAYLOAD_VERSION, FOLDER_LIST_VIEW_SETTING_KEY } from '../../lib/platform/folderListViewContract.js';
 import { BUILT_IN_FOLDER_LIST_VIEWS } from '../../lib/platform/folderListViewLook.js';
 import { createBetterSqlite3Driver } from '../database/betterSqlite3Driver.js';
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
@@ -19,7 +19,7 @@ import { createDesktopFramedSyncTwoProcessFixture } from './desktopFramedSyncTwo
 
 const desktopChoice = { sortByListId: { inbox: { direction: 'desc', key: 'dateImported' } }, version: 1 };
 const desktopViews = {
-  defaultViewId: 'mine', removedViewIds: ['default'], version: 1, viewByListId: { inbox: 'mine' },
+  defaultViewId: 'mine', removedViewIds: ['default'], version: FOLDER_LIST_VIEW_PAYLOAD_VERSION, viewByListId: { inbox: 'mine' },
   views: { mine: { ...BUILT_IN_FOLDER_LIST_VIEWS.default, layout: 'cards', name: 'Mine', sort: { direction: 'asc', key: 'author' } } }
 };
 const phoneChoice = { sortByListId: { inbox: { direction: 'asc', key: 'name' } }, version: 1 };

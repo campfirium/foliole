@@ -2,6 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import {
+  FOLDER_LIST_VIEW_PAYLOAD_VERSION,
   parseFolderListViewPayload,
   withFolderListView,
   withFolderListViewLook
@@ -91,7 +92,7 @@ afterEach(() => {
 });
 
 it('switches one folder to a cards view, keeps the choice for it and leaves other folders on Default', async () => {
-  saved = { version: 1, viewByListId: {}, views: { shelf: shelfLook } };
+  saved = { version: FOLDER_LIST_VIEW_PAYLOAD_VERSION, viewByListId: {}, views: { shelf: shelfLook } };
   await act(() => hydrateFolderListViews({ demo: false, libraryScope }));
   const view = renderFolder('books');
   expect(screen.queryByTestId('folder-list-card-row')).toBeNull();
@@ -114,7 +115,7 @@ it('switches one folder to a cards view, keeps the choice for it and leaves othe
 });
 
 it('asks for visible images only, keeps equal-height placeholders when reserveSpace is on, and opens clicked topics', async () => {
-  saved = { version: 1, viewByListId: { books: 'shelf' }, views: { shelf: shelfLook } };
+  saved = { version: FOLDER_LIST_VIEW_PAYLOAD_VERSION, viewByListId: { books: 'shelf' }, views: { shelf: shelfLook } };
   await act(() => hydrateFolderListViews({ demo: false, libraryScope }));
   renderFolder('books');
 
@@ -134,7 +135,7 @@ it('asks for visible images only, keeps equal-height placeholders when reserveSp
 });
 
 it('omits image placeholders when reserveSpace is off and treats icon-sized images as missing', async () => {
-  saved = { version: 1, viewByListId: { books: 'shelf' }, views: { shelf: { ...shelfLook, imageReserveSpace: false } } };
+  saved = { version: FOLDER_LIST_VIEW_PAYLOAD_VERSION, viewByListId: { books: 'shelf' }, views: { shelf: { ...shelfLook, imageReserveSpace: false } } };
   await act(() => hydrateFolderListViews({ demo: false, libraryScope }));
   renderFolder('books');
   const image = await screen.findByTestId('folder-list-image-b-0');
@@ -160,7 +161,7 @@ function choosePerRow(next: number) {
 }
 
 it('previews cards per row while editing, drops it on cancel and saves it for every folder using the view', async () => {
-  saved = { version: 1, viewByListId: { books: 'shelf', notes: 'shelf', gone: 'shelf' }, views: { shelf: shelfLook } };
+  saved = { version: FOLDER_LIST_VIEW_PAYLOAD_VERSION, viewByListId: { books: 'shelf', notes: 'shelf', gone: 'shelf' }, views: { shelf: shelfLook } };
   await act(() => hydrateFolderListViews({ demo: false, libraryScope }));
   const view = renderFolder('books');
   chooseView('Shelf', 'Edit view');
@@ -182,7 +183,7 @@ it('previews cards per row while editing, drops it on cancel and saves it for ev
 
 it('leaves editing without saving when another view is chosen', async () => {
   saved = {
-    defaultViewId: DEFAULT_FOLDER_LIST_VIEW_ID, version: 1,
+    defaultViewId: DEFAULT_FOLDER_LIST_VIEW_ID, version: FOLDER_LIST_VIEW_PAYLOAD_VERSION,
     viewByListId: { books: 'shelf' }, views: { shelf: shelfLook }
   };
   await act(() => hydrateFolderListViews({ demo: false, libraryScope }));

@@ -7,6 +7,7 @@ import {
   type FolderListSortMemoryEdit
 } from '../../../lib/platform/folderListSortMemoryContract';
 import {
+  FOLDER_LIST_VIEW_PAYLOAD_VERSION,
   parseFolderListViewPayload,
   withFolderListView,
   withFolderListViewLook,
@@ -61,7 +62,7 @@ const onSelectNode = vi.fn();
 let stopConfirming: (() => void)[] = [];
 
 async function renderFolder(payload: Record<string, unknown> | null = null) {
-  saved = payload && { version: 1, viewByListId: {}, ...payload };
+  saved = payload && { version: FOLDER_LIST_VIEW_PAYLOAD_VERSION, viewByListId: {}, ...payload };
   await act(() => Promise.all([
     hydrateFolderListSortMemory({ demo: false, libraryScope }), hydrateFolderListViews({ demo: false, libraryScope })
   ]));

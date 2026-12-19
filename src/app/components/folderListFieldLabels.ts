@@ -51,11 +51,11 @@ const COUNT_LABELS: Partial<Record<FolderListTextField, [one: TranslationKey, ma
 export const folderListFieldLabel = (field: FolderListField, t: Translate) => t(FIELD_LABELS[field]);
 export const folderListLayoutLabel = (layout: FolderListLayout, t: Translate) => t(LAYOUT_LABELS[layout]);
 
-/** Unnamed built-in starter views keep localized sample names until someone renames them. */
+/** Unnamed built-in starter views keep localized sample names matching their layout until renamed. */
 export function folderListViewLabel(view: { id: string; look: FolderListViewLook }, t: Translate) {
   if (view.look.name) return view.look.name;
-  if (view.id === 'table') return t('desktop.folderList.view.sample.table');
-  if (view.id === 'cards') return t('desktop.folderList.view.sample.cards');
+  if (view.look.layout === 'table') return t('desktop.folderList.view.sample.table');
+  if (view.look.layout === 'cards') return t('desktop.folderList.view.sample.cards');
   return t('desktop.folderList.view.sample.list');
 }
 

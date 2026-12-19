@@ -12,7 +12,7 @@ import {
  * form factor, like the remembered sort order, so desktops share one set.
  */
 export const FOLDER_LIST_VIEW_SETTING_KEY = 'folder_list_views';
-export const FOLDER_LIST_VIEW_PAYLOAD_VERSION = 1;
+export const FOLDER_LIST_VIEW_PAYLOAD_VERSION = 2;
 export const FOLDER_LIST_VIEW_MAX_ENTRIES = 2000;
 export const FOLDER_LIST_VIEW_MAX_VIEWS = 100;
 const FIRST_DEFAULT_VIEW_ID = DEFAULT_FOLDER_LIST_VIEW_ID;

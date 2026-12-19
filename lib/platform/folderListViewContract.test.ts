@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 
 import {
   EMPTY_FOLDER_LIST_VIEWS,
+  FOLDER_LIST_VIEW_PAYLOAD_VERSION,
   listFolderListViews,
   parseFolderListViewPayload,
   resolveFolderListView,
@@ -29,7 +30,7 @@ it('drops the record when the built-in default view returns to its stock look', 
 
 it('parses density, column widths, image slot settings, and atomic field attributes while ignoring invalid values', () => {
   const parsed = parseFolderListViewPayload({
-    version: 1,
+    version: FOLDER_LIST_VIEW_PAYLOAD_VERSION,
     viewByListId: { books: 'shelf' },
     views: {
       shelf: {
@@ -77,4 +78,6 @@ it('follows a custom default view and keeps a deleted built-in view away after r
   const reread = parseFolderListViewPayload(JSON.parse(JSON.stringify(removed)));
   expect(ids(reread)).toEqual(['table', 'cards', 'mine']);
   expect(resolveFolderListView(reread, 'any').id).toBe('mine');
+  // Pre-release v1 payloads cleanly reset to the fresh three starter sample views.
+  expect(parseFolderListViewPayload({ version: 1, viewByListId: {}, views: { default: { layout: 'cards' } } })).toEqual(EMPTY_FOLDER_LIST_VIEWS);
 });
