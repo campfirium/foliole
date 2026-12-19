@@ -10,6 +10,7 @@ import {
   traceSelectionAlignment,
   traceSelectionAlignmentRetry
 } from './codeMirrorEditorSelectionAlignmentSupport';
+import { readPositionCoords } from './codeMirrorPositionClientRect';
 
 const activeAlignmentRequestIds = new WeakMap<EditorView, number>();
 
@@ -20,7 +21,7 @@ export function alignSelectionInViewport(view: EditorView, position: number, tar
 }
 
 export function resolvePositionViewportTop(view: EditorView, position: number) {
-  const cursorRect = view.coordsAtPos(position) ?? view.coordsAtPos(position, -1);
+  const cursorRect = readPositionCoords(view, position) ?? view.coordsAtPos(position, -1);
   if (cursorRect) {
     return { source: 'coords', viewportTop: cursorRect.top } as const;
   }

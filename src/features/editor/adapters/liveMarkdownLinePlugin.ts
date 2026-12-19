@@ -7,6 +7,7 @@ import { readVisibleMarkdownSyntaxTree } from './codeMirrorMarkdownSyntaxTree';
 import { buildPreviewAtomicRangeSet } from './liveMarkdownAtomicRanges';
 import { buildPreviewDecorationSet, buildSourceDecorationSet, type PreviewMarkdownParse } from './liveMarkdownDecorations';
 import { updateMarkdownImageWidgetDomRange } from './liveMarkdownImageWidgetDom';
+import { haveLineMarksChanged } from './liveMarkdownLineMarks';
 import { getEditedMathRange, isSameEditedMathRange } from './liveMarkdownMathEditState';
 import {
   activeNodeIdFacet,
@@ -192,6 +193,7 @@ export const markdownLinePlugin = ViewPlugin.fromClass(
 
       if (
         shouldRefreshLineDecorations(update, this.cursorLineNumber, nextCursorLineNumber) ||
+        haveLineMarksChanged(update.startState, update.state) ||
         nodeIdChanged ||
         localDocumentPathChanged ||
         imageClozePresentationChanged ||

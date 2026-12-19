@@ -10,15 +10,18 @@ import { getFormulaClozeEditorPresentation, type FormulaClozeEditorPresentation 
 import type { MarkdownMathRange } from '../model/markdownMathExtension';
 
 import { configureFormulaOverlay } from './liveMarkdownFormulaOverlay';
+import { resolveLineMarks } from './liveMarkdownLineMarks';
 import { isEditedMathRange, setEditedMathRangeEffect, type EditedMathRange } from './liveMarkdownMathEditState';
 
 class MarkdownMathWidget extends WidgetType {
   readonly editorNodeId: string | null;
+  readonly lineMarks: string;
   readonly mathRange: MarkdownMathRange;
   readonly presentationVersion: number;
 
-  constructor(mathRange: MarkdownMathRange, editorNodeId: string | null, presentationVersion: number) {
+  constructor(mathRange: MarkdownMathRange, editorNodeId: string | null, presentationVersion: number, lineMarks: string) {
     super();
+    this.lineMarks = lineMarks;
     this.editorNodeId = editorNodeId;
     this.mathRange = mathRange;
     this.presentationVersion = presentationVersion;
@@ -27,6 +30,7 @@ class MarkdownMathWidget extends WidgetType {
   override eq(other: MarkdownMathWidget) {
     return (
       this.editorNodeId === other.editorNodeId &&
+      this.lineMarks === other.lineMarks &&
       this.mathRange.display === other.mathRange.display &&
       this.mathRange.from === other.mathRange.from &&
       this.mathRange.source === other.mathRange.source &&
@@ -145,7 +149,7 @@ export function addMathDecorations(
     ranges.push(
       Decoration.replace({
         inclusive: false,
-        widget: new MarkdownMathWidget(mathRange, editorNodeId, presentationVersion)
+        widget: new MarkdownMathWidget(mathRange, editorNodeId, presentationVersion, resolveLineMarks(view.state, mathRange.from))
       }).range(mathRange.from, mathRange.to)
     );
   }
@@ -164,7 +168,7 @@ function addBlockMathDecorations(
   ranges.push(
     Decoration.replace({
       inclusive: false,
-      widget: new MarkdownMathWidget(mathRange, editorNodeId, presentationVersion)
+      widget: new MarkdownMathWidget(mathRange, editorNodeId, presentationVersion, resolveLineMarks(view.state, mathRange.from))
     }).range(mathRange.from, openingLine.to)
   );
   for (let lineNumber = openingLine.number + 1; lineNumber <= closingLine.number; lineNumber += 1) {

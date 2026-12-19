@@ -13,6 +13,7 @@ import {
   getViewportReadingSelection,
   syncParagraphMarkerToReadingPosition
 } from './immersiveReadingMarker';
+import { isAtReadingScrollMotionPosition } from './immersiveReadingViewportBandMotion';
 
 interface StoredReadingSelectionSource {
   editorAdapterRef: MutableRefObject<EditorAdapter | null>;
@@ -136,6 +137,7 @@ export function handleImmersiveScrollSyncEvent(args: {
     args.shouldSkipNextScrollSyncRef.current = false;
     return;
   }
+  if (isAtReadingScrollMotionPosition(args.editor)) return;
   syncViewportReadingSelection(args);
 }
 

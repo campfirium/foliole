@@ -29,6 +29,7 @@ interface PreviewDecorationContext {
   calloutPrefixRangeByLineFrom: ReturnType<typeof collectCalloutPrefixRangeByLineFrom>;
   cursorLineNumber: number | null;
   hideTitleHeading: boolean;
+  lineMarksAt?: (lineFrom: number) => string;
   imageClozePresentationVersion: number;
   localDocumentPath: string | null;
   markdownSyntaxVisible: boolean;
@@ -66,7 +67,8 @@ function addPreviewImageDecorations(
     context.nodeId,
     context.imageClozePresentationVersion,
     context.onMissingAttachmentResource,
-    context.localDocumentPath
+    context.localDocumentPath,
+    plan.imageMatches.length ? context.lineMarksAt?.(lineFrom) : undefined
   );
 }
 

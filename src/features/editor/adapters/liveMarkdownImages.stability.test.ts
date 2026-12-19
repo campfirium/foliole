@@ -120,3 +120,26 @@ describe('annotation updates', () => {
     adapter.destroy();
   });
 });
+
+describe('live markdown widgets under the reading marker', () => {
+  it.each([
+    ['image', `![Cover](${TEST_ATTACHMENT_ASSET_URL})`, '.cm-md-image-element'],
+    ['formula', '$$\nA = P(1 + r)^n\n$$', '.cm-md-math-widget-block'],
+    ['inline formula', '$r$ is the rate', '.cm-md-math-widget-inline']
+  ])('keeps the %s element while the reading marker moves onto and off its line', async (_name, block, selector) => {
+    const { adapter, host } = createAdapterHost(`Lead\n\n${block}\n\nTail`);
+    await waitFor(() => expect(host.querySelector(selector)).not.toBeNull());
+    const element = host.querySelector(selector);
+
+    adapter.setSelection({ from: 6, to: 6 });
+    adapter.setParagraphMarker({ from: 6, to: 6 + block.length });
+    expect(host.querySelector('.cm-paragraph-marker-line')?.contains(element)).toBe(true);
+    expect(host.querySelector(selector)).toBe(element);
+
+    adapter.setSelection({ from: 0, to: 0 });
+    adapter.setParagraphMarker({ from: 0, to: 4 });
+    expect(host.querySelector('.cm-paragraph-marker-line')?.textContent).toBe('Lead');
+    expect(host.querySelector(selector)).toBe(element);
+    adapter.destroy();
+  });
+});

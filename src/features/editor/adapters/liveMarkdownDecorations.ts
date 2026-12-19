@@ -33,6 +33,7 @@ import {
 import { addFootnoteDecorations } from './liveMarkdownFootnotes';
 import { addForumTitleLinkDecorations } from './liveMarkdownForumTitleLinkDecorations';
 import { collectViewportForumTitleLinks } from './liveMarkdownForumTitleLinkViewport';
+import { resolveLineMarks } from './liveMarkdownLineMarks';
 import type { EditedMathRange } from './liveMarkdownMathEditState';
 import { addEditedMathSourceDecorations } from './liveMarkdownMathSource';
 import { addOffViewportImageDecorations } from './liveMarkdownOffViewportImages';
@@ -190,6 +191,7 @@ export function buildPreviewDecorationSet(
   addPreviewViewportDecorations(ranges, data.viewportPlans, data.viewportTablePlans, {
     ...context,
     calloutPrefixRangeByLineFrom: data.calloutPrefixRangeByLineFrom,
+    lineMarksAt: (lineFrom) => resolveLineMarks(view.state, lineFrom),
     hideLinkReferenceDefinition: (targetRanges, lineFrom) =>
       hideLinkReferenceDefinition(targetRanges, view.state.doc, lineFrom, data.linkReferenceRangeByLineFrom),
     mermaidLineFroms: collectPreviewMermaidLineFroms(data.source, data.codeFenceProjection, view),

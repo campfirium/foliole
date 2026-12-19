@@ -4,6 +4,7 @@ import { EditorView } from '@codemirror/view';
 import { reconfigureDecorationCompartment } from './codeMirrorEditorAdapterView';
 import { createMappedDecorationsExtension } from './codeMirrorMappedDecorations';
 import type { EditorSelection } from './EditorAdapter';
+import { paragraphMarkerRangeFacet } from './liveMarkdownLineMarks';
 import { buildParagraphMarkerDecorations } from './paragraphMarkerDecorations';
 
 const viewsWithParagraphMarkers = new WeakSet<EditorView>();
@@ -27,7 +28,10 @@ export function applyParagraphMarkerState(args: {
   }
   syncParagraphMarkerSelectionVisibility(args.view);
   reconfigureDecorationCompartment({
-    buildDecorations: () => createMappedDecorationsExtension(buildParagraphMarkerDecorations(args.view, args.selection)),
+    buildDecorations: () => [
+      createMappedDecorationsExtension(buildParagraphMarkerDecorations(args.view, args.selection)),
+      args.selection ? paragraphMarkerRangeFacet.of(args.selection) : []
+    ],
     compartment: args.compartment,
     fallbackLabel: '[editor] failed to apply paragraph marker decorations, falling back to plain selection',
     view: args.view

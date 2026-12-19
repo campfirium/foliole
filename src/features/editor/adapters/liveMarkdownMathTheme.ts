@@ -10,7 +10,7 @@ export const liveMarkdownMathTheme = {
     position: 'relative',
     width: '100%'
   },
-  '.cm-line.cm-line-math-block::before': { content: 'none', display: 'none' },
+  '.cm-line.cm-line-math-block:not(.cm-paragraph-marker-line)::before': { content: 'none', display: 'none' },
   '.cm-line.cm-line-math-block': {
     alignItems: 'center',
     backgroundColor: 'rgb(var(--role-ink-rgb) / 0.055)',
@@ -58,7 +58,7 @@ export const liveMarkdownMathTheme = {
     lineHeight: '1.75',
     padding: '0.1rem 0.65rem'
   },
-  '.cm-line.cm-line-math-source::before': { content: 'none', display: 'none' },
+  '.cm-line.cm-line-math-source:not(.cm-paragraph-marker-line)::before': { content: 'none', display: 'none' },
   '.cm-md-math-source-shell': {
     fontFamily: 'var(--content-panel-mono-font-family, var(--font-family-mono))',
     whiteSpace: 'pre-wrap'

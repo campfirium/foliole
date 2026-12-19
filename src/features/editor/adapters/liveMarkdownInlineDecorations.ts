@@ -37,6 +37,7 @@ function resolveCurrentImageMatchFromDom(dom: HTMLElement | null, imageMatch: Ma
 class MarkdownImageWidget extends WidgetType {
   readonly editorNodeId: string | null;
   readonly imageMatch: MarkdownImageMatch;
+  readonly lineMarks: string;
   readonly localDocumentPath: string | null;
   readonly onMissingAttachmentResource: EditorMissingAttachmentResourceHandler | null;
   readonly presentationVersion: number;
@@ -46,9 +47,11 @@ class MarkdownImageWidget extends WidgetType {
     editorNodeId: string | null,
     presentationVersion: number,
     onMissingAttachmentResource: EditorMissingAttachmentResourceHandler | null,
-    localDocumentPath: string | null
+    localDocumentPath: string | null,
+    lineMarks: string
   ) {
     super();
+    this.lineMarks = lineMarks;
     this.editorNodeId = editorNodeId;
     this.imageMatch = imageMatch;
     this.localDocumentPath = localDocumentPath;
@@ -59,6 +62,7 @@ class MarkdownImageWidget extends WidgetType {
   override eq(other: MarkdownImageWidget) {
     return (
       this.editorNodeId === other.editorNodeId &&
+      this.lineMarks === other.lineMarks &&
       this.presentationVersion === other.presentationVersion &&
       this.imageMatch.alt === other.imageMatch.alt &&
       this.imageMatch.attachmentId === other.imageMatch.attachmentId &&
@@ -151,14 +155,15 @@ export function addImageDecorations(
   editorNodeId: string | null = null,
   presentationVersion = 0,
   onMissingAttachmentResource: EditorMissingAttachmentResourceHandler | null = null,
-  localDocumentPath: string | null = null
+  localDocumentPath: string | null = null,
+  lineMarks = ''
 ) {
   for (const imageMatch of imageMatches) {
     if (preserveSource) {
       ranges.push(
         Decoration.widget({
           side: 1,
-          widget: new MarkdownImageWidget(imageMatch, editorNodeId, presentationVersion, onMissingAttachmentResource, localDocumentPath)
+          widget: new MarkdownImageWidget(imageMatch, editorNodeId, presentationVersion, onMissingAttachmentResource, localDocumentPath, lineMarks)
         }).range(imageMatch.to)
       );
       continue;
@@ -166,7 +171,7 @@ export function addImageDecorations(
 
     ranges.push(
       Decoration.replace({
-        widget: new MarkdownImageWidget(imageMatch, editorNodeId, presentationVersion, onMissingAttachmentResource, localDocumentPath),
+        widget: new MarkdownImageWidget(imageMatch, editorNodeId, presentationVersion, onMissingAttachmentResource, localDocumentPath, lineMarks),
         inclusive: false
       }).range(
         imageMatch.from,

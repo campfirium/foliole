@@ -1,8 +1,10 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
+import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
 import { usesMacShortcutProjection } from '../../shared/platform/runtime/operatingSystem';
 
+import { startImmersiveReadingScrollMotion } from './immersiveReadingViewportBandMotion';
 import { useImmersiveReadingMode } from './useImmersiveReadingMode';
 import { buildImageScrollProps, buildProps, mountViewportHost } from './useImmersiveReadingMode.scrollSync.testSupport';
 
@@ -76,6 +78,37 @@ it('updates the reading position from manual scroll while immersive reading', ()
   expect(adapter.setSelection).toHaveBeenCalledWith({ from: 7, to: 7 });
   expect(adapter.setParagraphMarker).toHaveBeenCalledWith({ from: 7, to: 11 });
 });
+
+it('keeps the paragraph chosen by key while its own scroll motion runs, then follows a real scroll', () => {
+  const { adapter, props, triggerScroll } = buildProps();
+  mountViewportHost();
+  let scrollTop = 0;
+  const frames: FrameRequestCallback[] = [];
+  vi.mocked(adapter.getScrollTop).mockImplementation(() => scrollTop);
+  vi.mocked(adapter.setScrollTop).mockImplementation((value: number) => { scrollTop = value; });
+  const requestFrame = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => frames.push(callback));
+  vi.mocked(adapter.getPrimaryVisiblePosition).mockReturnValue(7);
+  renderHook(() => useImmersiveReadingMode(props));
+  startImmersiveReadingScrollMotion(adapter as unknown as EditorAdapter, 300);
+  vi.mocked(adapter.setSelection).mockClear();
+
+  // The wheel was used a moment ago, so these scroll events still count as user initiated.
+  for (const time of [0, 200, 468]) {
+    act(() => {
+      frames.splice(0).forEach((callback) => callback(time));
+      triggerScroll();
+    });
+  }
+  act(() => { triggerScroll(); });
+  expect(scrollTop).toBe(300);
+  expect(adapter.setSelection).not.toHaveBeenCalled();
+
+  scrollTop = 340;
+  act(() => { triggerScroll(); });
+  expect(adapter.setSelection).toHaveBeenCalledWith({ from: 7, to: 7 });
+  requestFrame.mockRestore();
+});
+
 it('does not resubscribe immersive scroll sync when props rerender around the same editor', () => {
   const { adapter, props } = buildProps();
   mountViewportHost();

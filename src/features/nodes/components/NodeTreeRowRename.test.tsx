@@ -46,6 +46,26 @@ it('selects the complete existing title when requested', async () => {
   });
 });
 
+it('starts from the current title after the row was retitled', () => {
+  const onRename = vi.fn(async () => true);
+  const row = (label: string) => (
+    <NodeTreeRow
+      depth={0} hasChildren={false} isActive isCollapsed={false} isSelected label={label} nodeId="node-1"
+      onKeyDown={vi.fn()} onRename={onRename} onSelect={vi.fn()} onToggleCollapse={vi.fn()} rowSpacing={0}
+    />
+  );
+  const { rerender } = render(row('Untitled 40'));
+  rerender(row('The Rule of 72'));
+
+  act(() => {
+    requestNodeRename('node-1');
+  });
+  const input = screen.getByRole('textbox', { name: 'Rename The Rule of 72' });
+  expect(input).toHaveValue('The Rule of 72');
+  fireEvent.blur(input);
+  expect(onRename).not.toHaveBeenCalled();
+});
+
 it('disables row dragging while the title is being edited', () => {
   const row = renderRow();
   const frame = row.parentElement;

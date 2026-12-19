@@ -95,7 +95,7 @@ export function useRenameState(
     };
     window.addEventListener(NODE_RENAME_REQUEST_EVENT, handleRenameRequest);
     return () => window.removeEventListener(NODE_RENAME_REQUEST_EVENT, handleRenameRequest);
-  }, [nodeId, onRename]);
+  }, [label, nodeId, onRename]);
 
   useEffect(() => {
     setDraftTitle(label);
