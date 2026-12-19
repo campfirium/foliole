@@ -1,24 +1,22 @@
 /* global console, process */
 
 import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { runRelatedTests } from './quality-fast-related-tests.mjs';
+import { buildRelatedTestSteps } from './quality-fast-related-tests.mjs';
 import { capturePreflight, planPreflightSelection } from './remote-quality-preflight-plan.mjs';
 
-const EVERY_TEST = { budgetSeconds: Infinity, heavySeconds: Infinity };
-const SCHEMA_PATH = /^(?:lib\/core\/database|electron\/database)\/(?!.*\.test\.)[^/]*(?:migration|schema)[^/]*\.ts$/iu;
-const UI_PATH = /^src\/(?:app|features)\/(?!.*\.test\.).*\.tsx?$/u;
+const USAGE = 'usage: node scripts/with-resource-gate.mjs node-heavy -- npm run test:related -- '
+  + '(<commit>... | --base <commit>) [--list]';
 
-// Selection by name misses two kinds of tests: database tests that reach a schema step only by opening a
-// library, and whole-app smoke tests that never name the screen they render.
-export function blindSpotTests(changedFiles, testFiles) {
-  const wanted = [];
-  if (changedFiles.some((file) => SCHEMA_PATH.test(file))) wanted.push(/^(?:electron|lib)\//u);
-  if (changedFiles.some((file) => UI_PATH.test(file))) wanted.push(/^src\/test\/app-smoke/u);
-  return testFiles.filter((file) => /\.test\.(?:mjs|ts|tsx)$/u.test(file)
-    && wanted.some((pattern) => pattern.test(file)));
+export function parseTaskArgs(args) {
+  const list = args.includes('--list');
+  const rest = args.filter((arg) => arg !== '--list');
+  if (rest[0] === '--base' && rest.length === 2) return { base: rest[1], commits: [], list };
+  if (rest.length === 0 || rest.some((arg) => arg.startsWith('-'))) throw new Error(USAGE);
+  return { commits: rest, list };
 }
 
 function capture(command, args, options = {}) {
@@ -33,34 +31,72 @@ function capture(command, args, options = {}) {
   });
 }
 
-export async function selectTaskTests({ base, cwd = process.cwd(), head = 'HEAD', revision = false, runner = capture }) {
+// A manifest or config change makes Vitest select every test, so only source files enter the import graph.
+const SOURCE_FILE = /^(?:electron|lib|scripts|src)\/.+\.(?:[cm]?js|tsx?)$/u;
+
+// Tests that import a changed file through any number of modules. A file the shared test setup imports
+// reaches every test, which says nothing about it, so it is left to name matching.
+async function importingTests(files, cwd) {
+  const { createVitest } = await import('vitest/node');
+  const vitest = await createVitest('test', { related: [], watch: false });
+  const tests = new Set();
+  const everywhere = [];
+  try {
+    const total = (await vitest.globTestSpecifications()).length;
+    for (const file of files) {
+      vitest.config.related = [path.join(cwd, file)];
+      const specifications = await vitest.getRelevantTestSpecifications();
+      if (specifications.length === total) everywhere.push(file);
+      else specifications.forEach(({ moduleId }) => tests.add(path.relative(cwd, moduleId)));
+    }
+  } finally {
+    await vitest.close();
+  }
+  if (everywhere.length > 0) {
+    console.log(`[test:related] reached by every test, selected by name only: ${everywhere.join(', ')}`);
+  }
+  return [...tests];
+}
+
+// Name matching adds the contract tests that read a source file instead of importing it.
+export async function selectTaskTests({ base, commits = [], cwd = process.cwd(), runner = capture }) {
+  const git = (args) => capturePreflight(runner, 'git', args, cwd);
+  let only;
+  if (commits.length > 0) {
+    const shown = await git(['show', '--name-only', '--no-renames', '--format=', ...commits]);
+    only = [...new Set(shown.split('\n').filter(Boolean))];
+  }
   const plan = await planPreflightSelection({
-    base, budget: EVERY_TEST, cap: Infinity, cwd, head, revision, runner
+    base: base ?? `${commits[0]}~1`, cwd, head: 'HEAD', only, runner,
+    readText: (file) => (existsSync(path.join(cwd, file)) ? readFileSync(path.join(cwd, file), 'utf8') : '')
   });
-  const listed = await capturePreflight(runner, 'git', ['ls-files', 'electron', 'lib', 'src/test'], cwd);
-  const files = plan.run.map(({ file }) => file);
-  return [...new Set([...files, ...blindSpotTests(plan.changedFiles, listed.split('\n'))])].sort();
+  const changed = plan.changedFiles.filter((file) => SOURCE_FILE.test(file) && existsSync(path.join(cwd, file)));
+  const imported = await importingTests(changed, cwd);
+  return [...new Set([...plan.entries.map(({ file }) => file), ...imported])]
+    .filter((file) => existsSync(path.join(cwd, file))).sort();
 }
 
 async function main(args) {
-  const [flag, base, list] = args;
-  if (flag !== '--base' || !base) throw new Error('usage: node scripts/with-resource-gate.mjs node-heavy -- npm run test:related -- --base <commit> [--list]');
-  const dirty = spawnSync('git', ['status', '--porcelain', '--untracked-files=no'], { encoding: 'utf8' }).stdout.trim();
-  if (dirty) console.log('[test:related] uncommitted changes do not select tests; commit the task first');
-  const files = await selectTaskTests({ base });
-  console.log(`[test:related] ${files.length} test file(s) reach the changes since ${base}`);
-  if (list === '--list') return files.forEach((file) => console.log(`  ${file}`));
-  // Worker tests load compiled output; a stale dist/electron reports failures the code does not have.
+  const { list, ...selection } = parseTaskArgs(args);
+  const files = await selectTaskTests(selection);
+  console.log(`[test:related] ${files.length} test file(s) reach these changes`);
+  if (list) return files.forEach((file) => console.log(`  ${file}`));
+  // Worker tests load compiled output. tsc still emits on a type error, so another session's one is reported, not fatal.
   if (files.some((file) => file.startsWith('electron/'))
     && spawnSync('npm', ['run', 'electron:compile'], { stdio: 'inherit' }).status !== 0) {
-    throw new Error('electron:compile failed');
+    console.error('[test:related] electron:compile reported errors; check whose they are');
+    process.exitCode = 1;
   }
-  if (files.length > 0) await runRelatedTests(files);
+  // Both runtimes always run, so one failure does not hide the other's.
+  for (const step of buildRelatedTestSteps(files)) {
+    console.log(`[test:related] running: ${step.label}`);
+    if (spawnSync(process.execPath, step.args, { stdio: 'inherit' }).status !== 0) process.exitCode = 1;
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   main(process.argv.slice(2)).catch((error) => {
-    console.error(`[test:related] ${error instanceof Error ? error.message : String(error)}`);
+    console.error(`[test:related] ${error.message}`);
     process.exitCode = 1;
   });
 }
