@@ -19,11 +19,13 @@ interface FeedViewState {
   /** The subscription management page is showing in the document column. */
   managing: boolean;
   open: boolean;
+  /** Subscription whose settings the management page opens with, until it has. */
+  requestedSubscriptionId: string | null;
   /** Post explicitly requested from outside Feed (e.g. global search). */
   requestedPost: FeedPostOpenRequest | null;
 }
 
-let state: FeedViewState = { dataRevision: 0, enabled: true, managing: false, open: false, requestedPost: null };
+let state: FeedViewState = { dataRevision: 0, enabled: true, managing: false, open: false, requestedPost: null, requestedSubscriptionId: null };
 let postRequestSeq = 0;
 let activeReaderAdapter: EditorAdapter | null = null;
 const listeners = new Set<() => void>();
@@ -80,11 +82,19 @@ export function previewFeedView(open: boolean) {
   update({ managing: false, open });
 }
 
-/** Opens Feed with the subscription management page showing. */
-export function openFeedManagement() {
+/** Opens Feed with the subscription management page showing, and one subscription's settings on it if given. */
+export function openFeedManagement(subscriptionId: string | null = null) {
   if (!state.enabled) return;
   if (!state.open) runBeforeEnterFeed();
-  if (!state.open || !state.managing) update({ managing: true, open: true });
+  update({ managing: true, open: true, requestedSubscriptionId: subscriptionId });
+}
+
+export function clearFeedRequestedSubscription() {
+  if (state.requestedSubscriptionId) update({ requestedSubscriptionId: null });
+}
+
+export function useFeedRequestedSubscriptionId() {
+  return useSyncExternalStore(subscribe, () => state.requestedSubscriptionId, () => null);
 }
 
 /** Opens Feed directly on a specific post (for example from global search). */

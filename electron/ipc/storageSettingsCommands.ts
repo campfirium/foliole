@@ -69,6 +69,7 @@ import { handleReadwiseCutoverCommand } from './storageReadwiseCutoverCommands.j
 import { handleSourceManagementCommand } from './storageSourceManagementCommands.js';
 import { handleWatchedFolderSettingsCommand } from './storageWatchedFolderCommands.js';
 import { handleSyncGroupCommand } from './syncGroupCommands.js';
+import { handleWebPageRuleCommand } from './webPageRuleCommands.js';
 import { notifyWorkspaceContentChanged } from './workspaceContentChangedEvents.js';
 
 function handleSourceDispositionCommand(command: string, window: BrowserWindow | null) {
@@ -121,7 +122,7 @@ async function handleAppSettingsCommand(command: string, args: Record<string, un
   if (command === NATIVE_COMMANDS.loadSystemEntryDisplayNames) return loadSystemEntryDisplayNames();
   if (command === NATIVE_COMMANDS.saveSystemEntryDisplayNames)
     return saveSystemEntryDisplayNames(args.payload);
-  const folderListResult = handleFolderListCommand(command, args);
+  const folderListResult = handleFolderListCommand(command, args) ?? handleWebPageRuleCommand(command, args);
   if (folderListResult !== undefined) return folderListResult;
   if (command !== NATIVE_COMMANDS.saveAppSettingsState) return undefined;
   if (args.pdfPreference !== undefined) {

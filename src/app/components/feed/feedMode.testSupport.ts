@@ -86,6 +86,7 @@ export function makeFeedModeValue(overrides: Partial<FeedModeValue['model']> = {
     current: null,
     model,
     openSettings: vi.fn(),
+    openWebPageRules: vi.fn(),
     readerRef: { current: null },
     searchOpen: false,
     setSearchOpen: vi.fn(),

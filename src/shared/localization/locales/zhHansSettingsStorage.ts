@@ -3,11 +3,13 @@ import type { TranslationKey } from '../translations';
 import { ZH_HANS_BACKUP_RESTORE_SYNC_TRANSLATIONS } from './zhHansBackupRestoreSync';
 import { ZH_HANS_SETTINGS_ATTACHMENTS_TRANSLATIONS } from './zhHansSettingsAttachments';
 import { ZH_HANS_BACKUP_EXTRA_STATUS_TRANSLATIONS } from './zhHansSettingsBackupExtraStatus';
+import { ZH_HANS_SETTINGS_WEB_PAGE_RULE_TRANSLATIONS } from './zhHansSettingsWebPageRules';
 
 export const ZH_HANS_SETTINGS_STORAGE_TRANSLATIONS: Partial<Record<TranslationKey, string>> = {
   ...ZH_HANS_BACKUP_RESTORE_SYNC_TRANSLATIONS,
   ...ZH_HANS_SETTINGS_ATTACHMENTS_TRANSLATIONS,
   ...ZH_HANS_BACKUP_EXTRA_STATUS_TRANSLATIONS,
+  ...ZH_HANS_SETTINGS_WEB_PAGE_RULE_TRANSLATIONS,
 
   'settings.category.library.label': '存储',
   'settings.category.library.description': '设置导入和存储文件夹。',

@@ -1,10 +1,13 @@
 import { EN_BACKUP_RESTORE_SYNC_TRANSLATIONS } from './enBackupRestoreSync';
 import { EN_SETTINGS_ATTACHMENTS_TRANSLATIONS } from './enSettingsAttachments';
 import { EN_BACKUP_EXTRA_STATUS_TRANSLATIONS } from './enSettingsBackupExtraStatus';
+import { EN_SETTINGS_WEB_PAGE_RULE_TRANSLATIONS } from './enSettingsWebPageRules';
+
 export const EN_SETTINGS_STORAGE_TRANSLATIONS = {
   ...EN_BACKUP_RESTORE_SYNC_TRANSLATIONS,
   ...EN_SETTINGS_ATTACHMENTS_TRANSLATIONS,
   ...EN_BACKUP_EXTRA_STATUS_TRANSLATIONS,
+  ...EN_SETTINGS_WEB_PAGE_RULE_TRANSLATIONS,
 
   'settings.category.library.label': 'Storage',
   'settings.category.library.description': 'Set import and storage folders.',

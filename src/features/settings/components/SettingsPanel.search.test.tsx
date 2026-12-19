@@ -2,6 +2,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
 import type { NativeInvoke } from '../../../../lib/platform/nativeContract';
+import { WebPageRulesSection } from '../../../app/components/WebPageRulesSection';
 import { APP_LANGUAGE_STORAGE_KEY } from '../../../shared/localization/appLanguage';
 import { preloadTranslationCatalog } from '../../../shared/localization/translations';
 import { DesktopCustomCssProvider } from '../context/DesktopCustomCssProvider';
@@ -52,6 +53,7 @@ beforeEach(() => {
       };
     }
     if (command === 'load_external_search_folders') return [];
+    if (command === 'list_web_page_rules') return { lists: [], rules: [] };
     if (command === 'foliole_cli_install') {
       return { commandPath: null, error: null, status: 'not_installed' };
     }
@@ -265,7 +267,11 @@ it('keeps registered row anchors renderable in their categories', async () => {
   for (const category of categories) {
     const { unmount } = renderWithMouseGestureProvider(
       <DesktopCustomCssProvider>
-        <SettingsPanel {...createProps()} requestedCategory={category} />
+        <SettingsPanel
+          {...createProps()}
+          importCategoryContent={<WebPageRulesSection onCloseSettings={() => undefined} />}
+          requestedCategory={category}
+        />
       </DesktopCustomCssProvider>
     );
     await waitFor(() => {

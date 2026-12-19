@@ -15,6 +15,7 @@ import { NATIVE_SOURCE_CONNECTION_COMMAND_REGISTRY } from './nativeSourceConnect
 import { NATIVE_SPLIT_TOPIC_COMMAND_REGISTRY } from './nativeSplitTopicCommandRegistry.js';
 import { NATIVE_SYSTEM_SETTINGS_COMMAND_REGISTRY } from './nativeSystemSettingsCommandRegistry.js';
 import { NATIVE_WEBDAV_COMMAND_REGISTRY } from './nativeWebDavCommandRegistry.js';
+import { NATIVE_WEB_PAGE_RULE_COMMAND_REGISTRY } from './nativeWebPageRuleCommandRegistry.js';
 
 export interface NativeCommandRegistryEntry {
   command: NativeCommandName;
@@ -27,7 +28,7 @@ export const NATIVE_COMMAND_REGISTRY = [
   ...NATIVE_SOURCE_CONNECTION_COMMAND_REGISTRY,
   ...NATIVE_ARTICLE_TARGET_COMMAND_REGISTRY, ...NATIVE_ASSISTANT_COMMAND_REGISTRY,
   ...NATIVE_BACKUP_COMMAND_REGISTRY, ...NATIVE_SPLIT_TOPIC_COMMAND_REGISTRY, ...NATIVE_FEED_COMMAND_REGISTRY,
-  ...NATIVE_ATTACHMENT_FILE_COMMAND_REGISTRY,
+  ...NATIVE_ATTACHMENT_FILE_COMMAND_REGISTRY, ...NATIVE_WEB_PAGE_RULE_COMMAND_REGISTRY,
   { command: NATIVE_COMMANDS.loadReviewTrainingPlan, route: 'review', capability: 'read' },
   { command: NATIVE_COMMANDS.loadReviewTrainingInput, route: 'review', capability: 'read' },
   { command: NATIVE_COMMANDS.saveReviewTrainingModel, route: 'review', capability: 'settingsMutation' },

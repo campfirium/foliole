@@ -1,4 +1,4 @@
-import { type ComponentProps, useMemo, useState } from 'react';
+import { type ComponentProps, useEffect, useMemo, useState } from 'react';
 
 import { classifyFeedFailure, isEveryFeedFailing } from '../../../../lib/core/feed/feedFailure';
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
@@ -15,6 +15,7 @@ import { FeedSubscriptionEditDialog } from './FeedSubscriptionEditDialog';
 import { FeedSubscriptionForm } from './FeedSubscriptionForm';
 import { FeedSubscriptionTable } from './FeedSubscriptionTable';
 import { FeedTreeContextMenu, type FeedTreeMenuState, openFeedTreeMenu } from './FeedTreeContextMenu';
+import { clearFeedRequestedSubscription, useFeedRequestedSubscriptionId } from './feedViewStore';
 import { useCloudFetchingView, useFeedItemStats } from './useFeedManagementData';
 import { useFeedRemoteSources, useFeedSubscriptions } from './useFeedViewModel';
 
@@ -94,21 +95,43 @@ function FeedManagementBody({ cloudFetchingView, everyFeedFailing, now, onEdit, 
   );
 }
 
+/** Opens the settings of the subscription the page was asked to show, once the list has it. */
+function useRequestedSubscription(subscriptions: FeedSubscription[], onEdit: (subscription: FeedSubscription) => void) {
+  const requestedId = useFeedRequestedSubscriptionId();
+  useEffect(() => {
+    const requested = requestedId && subscriptions.find((subscription) => subscription.id === requestedId);
+    if (!requested) return;
+    clearFeedRequestedSubscription();
+    onEdit(requested);
+  }, [onEdit, requestedId, subscriptions]);
+}
+
+/** The rows the search and the failing filter leave. */
+function useVisibleSubscriptions(subscriptions: FeedSubscription[]) {
+  const [query, setQuery] = useState('');
+  const [onlyFailing, setOnlyFailing] = useState(false);
+  const everyFeedFailing = isEveryFeedFailing(subscriptions);
+  const now = Date.now();
+  const failingIds = new Set(subscriptions.filter((subscription) => classifyFeedFailure(subscription, { everyFeedFailing, now }) !== null).map((subscription) => subscription.id));
+  const visible = filterSubscriptions(subscriptions, failingIds, onlyFailing, query);
+  return { everyFeedFailing, failingIds, now, onlyFailing, query, setOnlyFailing, setQuery, visible };
+}
+
 /** The subscription management page, shown in the document column: a narrow, compact list with row hover actions and an edit dialog. */
-export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () => void; onOpenSettings?: (() => void) | undefined }) {
+export function FeedManagementPage({ onClose, onOpenSettings, onOpenWebPageRules }: {
+  onClose: () => void;
+  onOpenSettings?: (() => void) | undefined;
+  onOpenWebPageRules?: (() => void) | undefined;
+}) {
   const subscriptions = useFeedSubscriptions();
   const cloudFetchingView = useCloudFetchingView();
   const actions = useManagementActions();
   const selection = useFeedSelection(subscriptions);
   const [menu, setMenu] = useState<FeedTreeMenuState | null>(null);
   const [editing, setEditing] = useState<FeedSubscription | null>(null);
-  const [query, setQuery] = useState('');
-  const [onlyFailing, setOnlyFailing] = useState(false);
-  const everyFeedFailing = isEveryFeedFailing(subscriptions);
-  const now = Date.now();
+  useRequestedSubscription(subscriptions, setEditing);
+  const { everyFeedFailing, failingIds, now, onlyFailing, query, setOnlyFailing, setQuery, visible } = useVisibleSubscriptions(subscriptions);
   const groupNames = useMemo(() => groupFeedSubscriptions(subscriptions).groups.map((group) => group.name), [subscriptions]);
-  const failingIds = new Set(subscriptions.filter((subscription) => classifyFeedFailure(subscription, { everyFeedFailing, now }) !== null).map((subscription) => subscription.id));
-  const visible = filterSubscriptions(subscriptions, failingIds, onlyFailing, query);
   // Batch actions act only on checked rows the search or failing filter still shows.
   const visibleSelectedIds = visible.filter((subscription) => selection.selectedIds.has(subscription.id)).map((subscription) => subscription.id);
   const editingFailure = editing ? classifyFeedFailure(editing, { everyFeedFailing, now }) : null;
@@ -124,6 +147,7 @@ export function FeedManagementPage({ onClose, onOpenSettings }: { onClose: () =>
             onChangeOnlyFailing={setOnlyFailing}
             onClose={onClose}
             onOpenSettings={onOpenSettings}
+            onOpenWebPageRules={onOpenWebPageRules}
             onlyFailing={onlyFailing}
             onQuery={setQuery}
             onRefreshAll={() => void actions.refreshAll()}

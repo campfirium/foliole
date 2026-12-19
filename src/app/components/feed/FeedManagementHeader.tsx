@@ -38,9 +38,10 @@ function FeedFailingFilter({ failingCount, onlyFailing, onChange }: { failingCou
 }
 
 /** Overflow menu holding Refresh all and OPML import/export with clear text labels. */
-function FeedManagementMoreMenu({ count, onOpenSettings, onRefreshAll, opml, refreshing }: {
+function FeedManagementMoreMenu({ count, onOpenSettings, onOpenWebPageRules, onRefreshAll, opml, refreshing }: {
   count: number;
   onOpenSettings?: (() => void) | undefined;
+  onOpenWebPageRules?: (() => void) | undefined;
   onRefreshAll: () => void;
   opml: FeedOpmlActions;
   refreshing: boolean;
@@ -71,6 +72,9 @@ function FeedManagementMoreMenu({ count, onOpenSettings, onRefreshAll, opml, ref
           <>
             <AppDropdownMenuSeparator />
             <AppDropdownMenuItem onSelect={onOpenSettings}>{t('desktop.feed.settingsEntry')}</AppDropdownMenuItem>
+            {onOpenWebPageRules ? (
+              <AppDropdownMenuItem onSelect={onOpenWebPageRules}>{t('settings.import.webRules.manageEntry')}</AppDropdownMenuItem>
+            ) : null}
           </>
         ) : null}
       </AppDropdownMenuContent>
@@ -79,7 +83,7 @@ function FeedManagementMoreMenu({ count, onOpenSettings, onRefreshAll, opml, ref
 }
 
 /** Management page header: back to the Feed on the left with the all/issues switch; search and a ⋯ menu on the right. */
-export function FeedManagementHeader({ count, failingCount, onChangeOnlyFailing, onClose, onOpenSettings, onlyFailing, onQuery, onRefreshAll, opml, query, refreshing }: {
+export function FeedManagementHeader({ count, failingCount, onChangeOnlyFailing, onClose, onOpenSettings, onOpenWebPageRules, onlyFailing, onQuery, onRefreshAll, opml, query, refreshing }: {
   count: number;
   failingCount: number;
   onChangeOnlyFailing: (onlyFailing: boolean) => void;
@@ -87,6 +91,7 @@ export function FeedManagementHeader({ count, failingCount, onChangeOnlyFailing,
   onlyFailing: boolean;
   onQuery: (query: string) => void;
   onOpenSettings?: (() => void) | undefined;
+  onOpenWebPageRules?: (() => void) | undefined;
   onRefreshAll: () => void;
   opml: FeedOpmlActions;
   query: string;
@@ -113,7 +118,7 @@ export function FeedManagementHeader({ count, failingCount, onChangeOnlyFailing,
         </div>
         <ToolbarActionGroup ariaLabel={t('desktop.feed.manage.title')}>
           {renderSearchLauncher(() => setSearchOpen(true))}
-          <FeedManagementMoreMenu count={count} onOpenSettings={onOpenSettings} onRefreshAll={onRefreshAll} opml={opml} refreshing={refreshing} />
+          <FeedManagementMoreMenu count={count} onOpenSettings={onOpenSettings} onOpenWebPageRules={onOpenWebPageRules} onRefreshAll={onRefreshAll} opml={opml} refreshing={refreshing} />
         </ToolbarActionGroup>
       </div>
       {searchOpen ? (

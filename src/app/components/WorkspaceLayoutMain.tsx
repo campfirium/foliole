@@ -5,6 +5,7 @@ import { AttachmentManagerHost } from '../../features/attachments/manager/Attach
 import type { NodeAnchorLink } from '../../features/nodes/model/nodeTypes';
 import { usePdfTopBars } from '../../features/pdf/components/PdfTopBarsContext';
 import { ReviewCalendarDialog } from '../../features/review/components/ReviewCalendarDialog';
+import { SETTINGS_WEB_PAGE_RULES_SEARCH_ROW_ID } from '../../features/settings/model/settingsSearchRowCatalog';
 import { definedProps } from '../../shared/lib/definedProps';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 
@@ -149,11 +150,12 @@ function WorkspaceMainContent(props: WorkspaceLayoutProps) {
 
   const { onOpenSettings } = props.settings;
   const openFeedSettings = useCallback(() => onOpenSettings('feed'), [onOpenSettings]);
+  const openWebPageRules = useCallback(() => onOpenSettings('import', SETTINGS_WEB_PAGE_RULES_SEARCH_ROW_ID), [onOpenSettings]);
 
   return (
     <main data-sidebar-tiers={layoutChrome.compactSidebars?.tiered || undefined} data-pdf-top-bars-floating={pdfTopBars.floating} data-pdf-top-bars-visible={pdfTopBars.visible} data-pdf-sidebar-hover={layoutChrome.compactSidebars?.hoverEnabled} aria-label={t('desktop.workspace.main')} data-floating-sidebar={layoutChrome.compactSidebars?.openSide ?? undefined} className="workspace-responsive-shell relative flex h-dvh flex-col overflow-hidden p-0" style={buildWorkspaceGridStyle(layoutChrome)}>
       <PdfWindowChrome isImmersiveMode={layoutChrome.isImmersiveMode} sidebarHoverEnabled={Boolean(layoutChrome.compactSidebars?.hoverEnabled)} leftSidebarVisible={!layoutChrome.isListCollapsed} />
-      <FeedModeProvider onOpenNode={handleSelectNode} onOpenSettings={openFeedSettings}>
+      <FeedModeProvider onOpenNode={handleSelectNode} onOpenSettings={openFeedSettings} onOpenWebPageRules={openWebPageRules}>
         <FeedWorkspaceLayoutSync {...layoutChrome} activeRightPanelId={activeRightPanelId} setActiveRightPanelId={setActiveRightPanelId} />
         <WorkspaceMainChrome
           activeRightPanelId={activeRightPanelId}

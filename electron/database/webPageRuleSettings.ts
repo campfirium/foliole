@@ -58,6 +58,24 @@ export function saveWebPageRule(input: WebPageRuleInput, updatedAt = new Date().
   });
 }
 
+/**
+ * Saves a rule as edited on the desktop: one whose site or path changed takes the place of the rule it was
+ * (`editing`, null for a new one). Null when another rule already has that site or path.
+ */
+export function replaceWebPageRule(input: WebPageRuleInput, editing: string | null, updatedAt = new Date().toISOString()) {
+  const rule = prepareWebPageRule(input);
+  const { driver } = openDatabaseConnection();
+  return driver.transaction((transaction) => {
+    const scopes = readWebPageRules(transaction).map((saved) => saved.scope);
+    if (rule.scope !== editing && scopes.includes(rule.scope)) return null;
+    if (editing && rule.scope !== editing && scopes.includes(editing)) {
+      writeJsonSetting(transaction, webPageRuleKey(editing), null, updatedAt);
+    }
+    writeJsonSetting(transaction, webPageRuleKey(rule.scope), rule, updatedAt);
+    return rule;
+  });
+}
+
 /** Removes a rule; false when the site or path has none. */
 export function deleteWebPageRule(scopeInput: string, updatedAt = new Date().toISOString()) {
   const scope = normalizeWebPageRuleScope(scopeInput);

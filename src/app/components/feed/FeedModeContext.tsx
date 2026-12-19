@@ -23,6 +23,8 @@ export interface FeedModeValue {
   model: FeedViewModel;
   /** Opens Settings → Feed over the workspace. */
   openSettings: () => void;
+  /** Opens Settings → Import at the web page rules. */
+  openWebPageRules: () => void;
   readerRef: MutableRefObject<EditorAdapter | null>;
   searchOpen: boolean;
   setSearchOpen: (open: boolean) => void;
@@ -41,10 +43,11 @@ export function useFeedMode() {
  * Holds Feed's state for the whole workspace frame while Feed is open.
  * The children never remount when Feed opens or closes; only the context value changes.
  */
-export function FeedModeProvider({ children, onOpenNode, onOpenSettings }: {
+export function FeedModeProvider({ children, onOpenNode, onOpenSettings, onOpenWebPageRules }: {
   children: ReactNode;
   onOpenNode: (nodeId: string) => void;
   onOpenSettings: () => void;
+  onOpenWebPageRules: () => void;
 }) {
   const open = useFeedViewOpen();
   const [value, setValue] = useState<FeedModeValue | null>(null);
@@ -53,22 +56,26 @@ export function FeedModeProvider({ children, onOpenNode, onOpenSettings }: {
   const onOpenSettingsRef = useRef(onOpenSettings);
   onOpenSettingsRef.current = onOpenSettings;
   const openSettings = useCallback(() => onOpenSettingsRef.current(), []);
+  const onOpenWebPageRulesRef = useRef(onOpenWebPageRules);
+  onOpenWebPageRulesRef.current = onOpenWebPageRules;
+  const openWebPageRules = useCallback(() => onOpenWebPageRulesRef.current(), []);
   const openNode = useCallback((nodeId: string) => {
     closeFeedView();
     onOpenNodeRef.current(nodeId);
   }, []);
   return (
     <FeedModeContext.Provider value={open ? value : null}>
-      {open ? <FeedModeState onOpenNode={openNode} onValue={setValue} openSettings={openSettings} /> : null}
+      {open ? <FeedModeState onOpenNode={openNode} onValue={setValue} openSettings={openSettings} openWebPageRules={openWebPageRules} /> : null}
       {children}
     </FeedModeContext.Provider>
   );
 }
 
-const FeedModeState = memo(function FeedModeState({ onOpenNode, onValue, openSettings }: {
+const FeedModeState = memo(function FeedModeState({ onOpenNode, onValue, openSettings, openWebPageRules }: {
   onOpenNode: (nodeId: string) => void;
   onValue: (value: FeedModeValue | null) => void;
   openSettings: () => void;
+  openWebPageRules: () => void;
 }) {
   const { t } = useLocalization();
   const model = useFeedViewModel(t, { remember: true });
@@ -79,9 +86,9 @@ const FeedModeState = memo(function FeedModeState({ onOpenNode, onValue, openSet
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   useFeedModeShortcuts({ commands, current, model, searchOpen, setSearchOpen, setShortcutsOpen, shortcutsOpen });
   const value = useMemo<FeedModeValue>(
-    () => ({ commands, current, model, openSettings, readerRef, searchOpen, setSearchOpen, shortcutsOpen }),
+    () => ({ commands, current, model, openSettings, openWebPageRules, readerRef, searchOpen, setSearchOpen, shortcutsOpen }),
     // `model` is a fresh object each render; depend on its fields so the value changes only with them.
-    [commands, current, openSettings, searchOpen, shortcutsOpen, ...Object.values(model)]
+    [commands, current, openSettings, openWebPageRules, searchOpen, shortcutsOpen, ...Object.values(model)]
   );
   useLayoutEffect(() => {
     onValue(value);

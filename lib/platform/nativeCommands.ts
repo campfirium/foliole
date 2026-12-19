@@ -14,13 +14,14 @@ import { NATIVE_REMINDER_COMMANDS } from './nativeReminderContract.js';
 import { NATIVE_SOURCE_CONNECTION_COMMANDS } from './nativeSourceConnectionCommands.js';
 import { NATIVE_SYSTEM_SETTINGS_COMMANDS } from './nativeSystemSettingsCommands.js';
 import { NATIVE_WEBDAV_RELAY_COMMANDS } from './nativeWebDavRelayCommands.js';
+import { NATIVE_WEB_PAGE_RULE_COMMANDS } from './nativeWebPageRuleContract.js';
 
 export const NATIVE_COMMANDS = {
   loadReviewTrainingPlan: 'load_review_training_plan',
   loadReviewTrainingInput: 'load_review_training_input',
   saveReviewTrainingModel: 'save_review_training_model',
   ...NATIVE_ARTICLE_TARGET_COMMANDS, ...NATIVE_SOURCE_CONNECTION_COMMANDS,
-  ...NATIVE_WEBDAV_RELAY_COMMANDS, ...NATIVE_ASSISTANT_COMMANDS,
+  ...NATIVE_WEBDAV_RELAY_COMMANDS, ...NATIVE_ASSISTANT_COMMANDS, ...NATIVE_WEB_PAGE_RULE_COMMANDS,
   ...NATIVE_LOCAL_FILE_COMMANDS, ...NATIVE_DATABASE_UPGRADE_COMMANDS,
   maintainAttachments: 'maintain_attachments',
   appGetVersion: 'app_get_version',

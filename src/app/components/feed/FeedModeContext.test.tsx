@@ -29,7 +29,7 @@ function Column() {
 }
 
 it('shows Feed over a column without remounting the library underneath', () => {
-  renderWithLocalization(<FeedModeProvider onOpenNode={vi.fn()} onOpenSettings={vi.fn()}><Column /></FeedModeProvider>);
+  renderWithLocalization(<FeedModeProvider onOpenNode={vi.fn()} onOpenSettings={vi.fn()} onOpenWebPageRules={vi.fn()}><Column /></FeedModeProvider>);
   const library = screen.getByTestId('library');
   expect(screen.queryByText('feed layer')).toBeNull();
 

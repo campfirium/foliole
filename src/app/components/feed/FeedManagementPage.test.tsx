@@ -25,6 +25,7 @@ const repository = vi.hoisted(() => ({
 vi.mock('../../../shared/platform/desktop/feedRepository', () => ({ getFeedRepository: () => repository }));
 
 const { FeedManagementPage } = await import('./FeedManagementPage');
+const { openFeedManagement } = await import('./feedViewStore');
 
 function subscription(patch: Partial<FeedSubscription>): FeedSubscription {
   return {
@@ -263,4 +264,20 @@ it('points from the import report to the feeds that could not be fetched', async
   expect((await screen.findByTestId('feed-opml-report')).textContent).toContain('Added 1 subscriptions');
   fireEvent.click(screen.getByRole('button', { name: 'View them' }));
   expect(screen.queryByTestId('feed-opml-report')).toBeNull();
+});
+
+it('opens the settings of the subscription it was asked to show, once, and leads to the web page rules', async () => {
+  const onOpenWebPageRules = vi.fn();
+  openFeedManagement('b');
+  const { unmount } = renderWithLocalization(
+    <FeedManagementPage onClose={() => undefined} onOpenSettings={() => undefined} onOpenWebPageRules={onOpenWebPageRules} />
+  );
+  expect(await screen.findByDisplayValue('Probe')).toBeInTheDocument();
+  unmount();
+  renderWithLocalization(<FeedManagementPage onClose={() => undefined} onOpenSettings={() => undefined} onOpenWebPageRules={onOpenWebPageRules} />);
+  await screen.findByText('Probe');
+  expect(screen.queryByDisplayValue('Probe')).toBeNull();
+  fireEvent.pointerDown(screen.getByRole('button', { name: 'More actions' }), { button: 0, ctrlKey: false });
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Web page rules…' }));
+  expect(onOpenWebPageRules).toHaveBeenCalled();
 });

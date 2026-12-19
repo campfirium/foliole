@@ -24,6 +24,7 @@ export const SETTINGS_MARKDOWN_ASSOCIATION_SEARCH_ROW_ID = 'general-markdown-fil
 export const SETTINGS_CAPTURE_POSITION_SEARCH_ROW_ID = 'capture-confirmation-position';
 export const SETTINGS_BACKUP_SEARCH_ROW_ID = 'backups-search-content';
 export const SETTINGS_LIBRARY_MERGE_SEARCH_ROW_ID = 'backups-merge-library';
+export const SETTINGS_WEB_PAGE_RULES_SEARCH_ROW_ID = 'import-web-page-rules';
 export const SETTINGS_LOCAL_ATTACHMENTS_SEARCH_ROW_ID = 'library-local-attachments';
 
 export const SETTINGS_CUSTOM_CSS_ROW_ID = 'appearance-css-snippets';
@@ -81,6 +82,7 @@ const SETTINGS_SEARCH_ROW_DEFINITIONS: SearchRowDefinition[] = [
   row('general', SETTINGS_CAPTURE_POSITION_SEARCH_ROW_ID, 'settings.capture.position.title', 'settings.capture.position.description'),
   row('backups', SETTINGS_BACKUP_SEARCH_ROW_ID, 'settings.backups.search.sectionTitle', 'settings.backups.search.description', 'settings.backups.search.terms'),
   row('backups', SETTINGS_LIBRARY_MERGE_SEARCH_ROW_ID, 'settings.backups.merge.title', 'settings.backups.merge.description', 'settings.backups.merge.searchTerms'),
+  row('import', SETTINGS_WEB_PAGE_RULES_SEARCH_ROW_ID, 'settings.import.webRules.title', 'settings.import.webRules.description', 'settings.import.webRules.searchTerms'),
   row('library', SETTINGS_LOCAL_ATTACHMENTS_SEARCH_ROW_ID, 'settings.attachments.title', 'settings.attachments.automaticHint', 'settings.attachments.searchTerms'),
   row('library', 'library-home', 'settings.search.libraryHome.title', 'settings.search.libraryHome.description'),
   row('library', 'library-assets', 'settings.search.libraryAssets.title', 'settings.search.libraryAssets.description'),
