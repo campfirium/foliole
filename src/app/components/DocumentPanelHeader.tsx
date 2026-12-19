@@ -67,6 +67,7 @@ function renderDocumentHeaderContent(args: DocumentPanelHeaderProps & {
   const navigationProps = buildNavigationProps(args);
   const showDocumentControls = args.showDocumentControls ?? true;
   const editorActions = renderDocumentHeaderActions({
+    activeNodeId: args.activeNodeId,
     canOpenComparisonView: Boolean(args.canOpenComparisonView),
     editorDisplayMode: args.editorDisplayMode,
     isFolderListView: args.isFolderListView,

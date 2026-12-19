@@ -1,9 +1,12 @@
 import type { Node } from '../../features/nodes/model/nodeTypes';
+import { clearWebPageRepairRequest, useWebPageRepairRequest } from '../../features/webPageRepair/webPageRepairRequest';
+import { webPageRepairAgentText } from '../../features/webPageRepair/webPageRepairText';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import {
   AppButton,
   inspectorListInsetPaddingClassName
 } from '../../shared/ui';
+import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
 
 import { useFolioleAideCapability } from './useFolioleAideCapability';
 import { useWorkspaceRightSidebarAssistantPanelController } from './useWorkspaceRightSidebarAssistantPanelController';
@@ -40,7 +43,7 @@ export function WorkspaceRightSidebarAssistantPanel(props: {
       {!capability.ready ? (
         <FolioleAideCapabilityGate
           onOpenModelSettings={props.onOpenModelSettings ?? (() => undefined)}
-          checking={capability.state === 'checking'}
+          checking={capability.state === 'checking' || capability.state === 'needsCheck'}
         />
       ) : null}
       {capability.ready ? (
@@ -78,7 +81,32 @@ function FolioleAideCapabilityGate(props: {
         >
           {t('desktop.rightPanel.assistant.openModelSettings')}
         </AppButton>
+        {props.checking ? null : <WebPageRepairCopy />}
       </div>
     </section>
+  );
+}
+
+/** Without a model, a page waiting to be fixed goes to an agent outside Foliole. */
+function WebPageRepairCopy() {
+  const t = useTranslation();
+  const pending = useWebPageRepairRequest((state) => state.pending);
+  if (!pending) return null;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(webPageRepairAgentText(pending, t));
+      clearWebPageRepairRequest();
+      showAppRuntimeNotice(t('desktop.webPageRepair.copied'), 'success');
+    } catch {
+      showAppRuntimeNotice(t('desktop.webPageRepair.copyFailed'));
+    }
+  };
+  return (
+    <>
+      <p className="m-0 mt-6 text-balance text-ui-sm leading-5 text-foreground/50">{t('desktop.webPageRepair.noModel')}</p>
+      <AppButton className="mt-3 px-4" onClick={() => void copy()} size="sm" type="button">
+        {t('desktop.webPageRepair.copyForAgent')}
+      </AppButton>
+    </>
   );
 }

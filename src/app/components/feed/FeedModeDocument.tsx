@@ -11,6 +11,7 @@ import { DocumentOutlineLayer } from '../DocumentOutlineLayer';
 import { DocumentPanelHeaderNavigation } from '../DocumentPanelHeaderNavigation';
 import { READER_END_CUSHION_PADDING } from '../documentPanelSectionModel';
 import { MarkdownEditorWithContextMenu } from '../MarkdownEditorWithContextMenu';
+import { FeedPostMoreMenu } from '../WebPageRepairMenu';
 
 import { FeedAnnotationSurface } from './FeedAnnotationSurface';
 import { resolveFeedSaveButtonState, shouldFetchFullTextOnOpen, useFeedFullTextFetch } from './feedArticleActions';
@@ -87,6 +88,7 @@ function FeedSourceActions({ canFetch, fetching, item, onFetchFullText, onOpenOr
         onClick={onOpenOriginal}
         title={openLabel}
       />
+      <FeedPostMoreMenu className={ICON_BUTTON_CLASS_NAME} url={item.url} />
     </>
   );
 }

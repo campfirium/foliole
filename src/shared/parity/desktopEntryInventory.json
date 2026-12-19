@@ -77,6 +77,7 @@
   {"id": "setting:src/app/components/feed/FeedRemoteSourceRow.tsx#SettingsRow", "mobile": "desktopOnly", "reason": "T962-9 Feed 订阅管理页属抓取端桌面功能：订阅、抓取与管理留在桌面；手机只读跟随同步来的订阅与文章"},
   {"id": "menu:desktop.feed.settingsEntry", "mobile": "desktopOnly", "reason": "此菜单打开桌面的 Feed 设置，手机没有桌面抓取设置"},
   {"id": "menu:settings.import.webRules.manageEntry", "mobile": "desktopOnly", "reason": "T1014-11 网页抓取规则只在电脑上编辑，手机使用同步来的规则"},
+  {"id": "menu:desktop.webPageRepair.action", "mobile": "desktopOnly", "reason": "T1014-11 修复要用桌面的 Aide 或命令行，规则只在电脑上编辑；手机使用同步来的规则"},
   {"id": "menu:settings.import.webRules.edit", "mobile": "desktopOnly", "reason": "T1014-11 网页抓取规则只在电脑上编辑，手机使用同步来的规则"},
   {"id": "menu:settings.import.webRules.delete", "mobile": "desktopOnly", "reason": "T1014-11 网页抓取规则只在电脑上编辑，手机使用同步来的规则"},
   {"id": "setting:import-web-page-rules", "mobile": "desktopOnly", "reason": "T1014-11 网页抓取规则只在电脑上编辑，手机使用同步来的规则"},

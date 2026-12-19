@@ -1,6 +1,7 @@
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import type { FeedSubscriptionPatch } from '../../../../lib/core/feed/feedSubscriptions';
 import type { FeedAddResult } from '../../../../lib/platform/nativeFeedContract';
+import { subscriptionRepairTarget, typedListRepairTarget } from '../../../features/webPageRepair/webPageRepairRequest';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
 import { requestAppConfirmation, requestAppTextInput } from '../../../shared/ui';
@@ -8,6 +9,7 @@ import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
 import { errorMessage } from './feedArticleActions';
 import { notifyFeedDataChanged } from './feedViewStore';
+import { repairNoticeAction } from './webPageRepairNotice';
 
 export async function patchSubscription(id: string, patch: FeedSubscriptionPatch) {
   await getFeedRepository()!.updateSubscription(id, patch);
@@ -41,7 +43,7 @@ export async function addFeedSubscriptionWithNotice(url: string, t: ReturnType<t
     showAppRuntimeNotice(t('desktop.feed.added', { count: result.inserted, title: result.subscription.title }), 'success');
     return true;
   } catch (error) {
-    showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) }));
+    showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) }), 'error', repairNoticeAction(typedListRepairTarget(url), t));
     return false;
   }
 }
@@ -53,7 +55,11 @@ export async function refreshFeedSubscriptions(ids: string[], t: ReturnType<type
     const results = await getFeedRepository()!.refreshSources(ids);
     notifyFeedDataChanged();
     const failed = results.find((result) => result.error);
-    if (failed?.error) fail(new Error(failed.error));
+    if (failed?.error) {
+      const source = await getFeedRepository()!.listSubscriptions().then((all) => all.find(({ id }) => id === failed.sourceId), () => undefined);
+      showAppRuntimeNotice(t('desktop.feed.failed', { message: failed.error }), 'error',
+        repairNoticeAction(source ? subscriptionRepairTarget(source.feedUrl) : null, t));
+    }
     else showAppRuntimeNotice(t('desktop.feed.refreshed', { count: results.reduce((total, result) => total + (result.inserted ?? 0), 0) }), 'success');
   } catch (error) {
     fail(error);

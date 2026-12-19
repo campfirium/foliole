@@ -1,7 +1,7 @@
 import { ArrowUpRight, CheckCircle2, XCircle } from 'lucide-react';
 
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
-import { appFloatingSurfaceClassName, AppSpinner } from '../../shared/ui';
+import { AppButton, appFloatingSurfaceClassName, AppSpinner } from '../../shared/ui';
 
 export type WorkspaceActivityNoticeTone = 'loading' | 'success' | 'error';
 
@@ -21,11 +21,13 @@ function renderIcon(tone: WorkspaceActivityNoticeTone) {
 export function WorkspaceActivityNotice({
   message,
   onOpen,
+  onRepair,
   openLabel,
   tone
 }: {
   message: string;
   onOpen?: () => void;
+  onRepair?: () => void;
   openLabel?: string;
   tone: WorkspaceActivityNoticeTone;
 }) {
@@ -47,7 +49,7 @@ export function WorkspaceActivityNotice({
   return (
     <div
       aria-live="polite"
-      className={appFloatingSurfaceClassName('popover', `absolute left-[calc(var(--workspace-rail-width)+theme(spacing.2))] top-[calc(var(--workspace-top-toolbar-height)+theme(spacing.2))] z-workspace-overlay max-w-80 text-ui-md text-foreground ${onOpen ? 'pointer-events-auto' : 'pointer-events-none'}`)}
+      className={appFloatingSurfaceClassName('popover', `absolute left-[calc(var(--workspace-rail-width)+theme(spacing.2))] top-[calc(var(--workspace-top-toolbar-height)+theme(spacing.2))] z-workspace-overlay max-w-80 text-ui-md text-foreground ${onOpen || onRepair ? 'pointer-events-auto' : 'pointer-events-none'}`)}
       data-testid="clipboard-import-notice"
       role="status"
     >
@@ -63,6 +65,11 @@ export function WorkspaceActivityNotice({
       ) : (
         <div className="flex items-start gap-2 px-3 py-2">{content}</div>
       )}
+      {onRepair ? (
+        <div className="flex justify-end px-2 pb-2">
+          <AppButton onClick={onRepair} size="sm" type="button" variant="ghost">{t('desktop.webPageRepair.action')}</AppButton>
+        </div>
+      ) : null}
     </div>
   );
 }

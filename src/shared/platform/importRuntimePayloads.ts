@@ -32,6 +32,8 @@ export interface RuntimeTextImportResult {
   skippedImages?: RuntimeSkippedImportImages[];
   /** A single link kept as a plain link note because its page gave no article. */
   webLinkFallback?: RuntimeWebLinkFallbackReason;
+  /** The link itself, to fix how its page is read. */
+  webLinkUrl?: string;
   /** For `too_large`: the paper's link and its PDF's size (null when unknown), to offer the download. */
   webLinkLargePdf?: RuntimeWebLinkLargePdf;
   contentFingerprint: string;
@@ -154,6 +156,7 @@ export function toRuntimeTextImportResult(value: unknown): RuntimeTextImportResu
   return {
     ...(skippedImages.length ? { skippedImages } : {}),
     ...(webLinkFallback ? { webLinkFallback } : {}),
+    ...(webLinkFallback ? toRuntimeWebLinkUrl(payload.web_link_fallback) : {}),
     ...(webLinkLargePdf ? { webLinkLargePdf } : {}),
     contentFingerprint: payload.content_fingerprint,
     degradedReason: payload.degraded_reason,
@@ -180,6 +183,11 @@ function toRuntimeWebLinkLargePdf(value: unknown): RuntimeWebLinkLargePdf | null
   const { bytes, url } = value as { bytes?: unknown; url?: unknown };
   if (typeof url !== 'string') return null;
   return { bytes: typeof bytes === 'number' && Number.isFinite(bytes) && bytes > 0 ? bytes : null, url };
+}
+
+function toRuntimeWebLinkUrl(value: unknown) {
+  const { url } = value as { url?: unknown };
+  return typeof url === 'string' ? { webLinkUrl: url } : {};
 }
 
 function toRuntimeWebLinkFallback(value: unknown) {

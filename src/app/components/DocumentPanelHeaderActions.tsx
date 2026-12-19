@@ -29,6 +29,7 @@ import type { SplitTopicUnavailableReason } from '../splitTopicAvailability';
 import { DocumentPanelHeaderBacklinksMenu } from './DocumentPanelHeaderBacklinksMenu';
 import { MoreOptionsIcon } from './DocumentPanelHeaderIcons';
 import { DocumentPriorityControl } from './DocumentPriorityControl';
+import { TopicWebPageRepairMenuItem } from './WebPageRepairMenu';
 
 const PUBLISH_COMMAND_IDS = new Set<string>([
   APP_COMMAND_IDS.publishToFoliole,
@@ -93,6 +94,7 @@ export function DefaultDocumentHeaderRightSlot(args: {
 }
 
 interface DocumentHeaderActionsProps {
+  activeNodeId?: string | null;
   canOpenComparisonView: boolean;
   editorDisplayMode: ReturnType<typeof useAppearanceSettings>['editorDisplayMode'];
   isFolderListView: boolean;
@@ -208,6 +210,7 @@ function DocumentHeaderActions(args: DocumentHeaderActionsProps): ReactNode {
         <AppDropdownMenuContent align="end" sideOffset={6}>
           {exitHere ? <AppDropdownMenuItem onSelect={exitHere}>{args.t('desktop.workspace.leaveFlowHere')}</AppDropdownMenuItem> : null}
           {renderDocumentMenuItems(menu.items, args)}
+          {args.activeNodeId ? <TopicWebPageRepairMenuItem nodeId={args.activeNodeId} /> : null}
         </AppDropdownMenuContent>
       </AppDropdownMenu>
     </ToolbarActionGroup>

@@ -17,5 +17,6 @@ it('carries the link and size of a paper PDF past the prompt size, and an unknow
     .toMatchObject({ webLinkFallback: 'too_large', webLinkLargePdf: { bytes: 188743680, url } });
   expect(toRuntimeTextImportResult(payload({ bytes: null, reason: 'too_large', url })))
     .toMatchObject({ webLinkLargePdf: { bytes: null, url } });
+  expect(toRuntimeTextImportResult(payload({ reason: 'no_article', url }))).toMatchObject({ webLinkFallback: 'no_article', webLinkUrl: url });
   expect(toRuntimeTextImportResult(payload({ reason: 'blocked', url }))).not.toHaveProperty('webLinkLargePdf');
 });

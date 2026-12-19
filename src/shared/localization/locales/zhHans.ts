@@ -29,6 +29,7 @@ import { ZH_HANS_DESKTOP_SEARCH_TRANSLATIONS } from './zhHansDesktopSearch';
 import { ZH_HANS_DESKTOP_SORT_TRANSLATIONS } from './zhHansDesktopSort';
 import { ZH_HANS_DESKTOP_SOURCE_CONNECTION_TRANSLATIONS } from './zhHansDesktopSourceConnections';
 import { ZH_HANS_DESKTOP_SOURCE_UPDATE_TRANSLATIONS } from './zhHansDesktopSourceUpdate';
+import { ZH_HANS_DESKTOP_WEB_PAGE_REPAIR_TRANSLATIONS } from './zhHansDesktopWebPageRepair';
 import { ZH_HANS_DESKTOP_WORDPRESS_TRANSLATIONS } from './zhHansDesktopWordPress';
 import { ZH_HANS_FEEDBACK_TRANSLATIONS } from './zhHansFeedback';
 import { ZH_HANS_SETTINGS_TRANSLATIONS } from './zhHansSettings';
@@ -95,6 +96,7 @@ export const ZH_HANS_TRANSLATIONS: Partial<Record<TranslationKey, string>> = {
   ...ZH_HANS_DESKTOP_SORT_TRANSLATIONS,
   ...ZH_HANS_DESKTOP_SOURCE_CONNECTION_TRANSLATIONS,
   ...ZH_HANS_DESKTOP_SOURCE_UPDATE_TRANSLATIONS,
+  ...ZH_HANS_DESKTOP_WEB_PAGE_REPAIR_TRANSLATIONS,
   ...ZH_HANS_DESKTOP_WORDPRESS_TRANSLATIONS,
   ...ZH_HANS_FEEDBACK_TRANSLATIONS,
   'language.system': '跟随系统',

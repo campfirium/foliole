@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
@@ -8,6 +8,7 @@ import {
   inspectorListMetaClassName
 } from '../../shared/ui';
 
+import { useWebPageRepairDraft } from './useWebPageRepairDraft';
 import { useWorkspaceRightSidebarAssistantPanelController } from './useWorkspaceRightSidebarAssistantPanelController';
 import { WorkspaceRightSidebarAssistantComposer } from './WorkspaceRightSidebarAssistantComposer';
 import { AssistantConversationView } from './WorkspaceRightSidebarAssistantConversationView';
@@ -29,6 +30,8 @@ export function FolioleAideReadyContent(props: {
   const t = useTranslation();
   const [showHistory, setShowHistory] = useState(true);
   const [newConversationRequest, setNewConversationRequest] = useState<number | null>(null);
+  const openInput = useCallback(() => setNewConversationRequest((current) => (current ?? 0) + 1), []);
+  useWebPageRepairDraft(props.controller, openInput);
   const conversationOpen = newConversationRequest !== null || isConversationOpen(props.controller);
   const closeConversation = () => {
     props.controller.handleNewThread();
@@ -43,7 +46,7 @@ export function FolioleAideReadyContent(props: {
         onBack={closeConversation}
         onNewThread={() => {
           props.controller.handleNewThread();
-          setNewConversationRequest((current) => (current ?? 0) + 1);
+          openInput();
         }}
         onShowHistory={() => {
           if (conversationOpen) {

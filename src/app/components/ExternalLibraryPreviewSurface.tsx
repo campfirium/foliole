@@ -49,6 +49,8 @@ export function ExternalLibraryPreviewSurface(args: {
     status: OpenedLocalFileSaveStatus;
   };
   preview: ExternalDocumentPreview;
+  /** The page of a Feed post, whose capture can be fixed. */
+  repairUrl?: string | null | undefined;
   /** The original web page, when the document has one outside Readwise. */
   sourceUrl?: string | null | undefined;
 }) {
@@ -120,6 +122,7 @@ function ExternalPreviewHeader(args: Parameters<typeof ExternalLibraryPreviewSur
             onHandleImport={args.onHandleImport}
             onOpenImportedNodeId={args.onOpenImportedNodeId}
             reference={args.preview.reference}
+            repairUrl={args.repairUrl}
             sourceUrl={args.sourceUrl}
           />
         )}

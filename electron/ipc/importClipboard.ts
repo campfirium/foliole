@@ -223,7 +223,7 @@ async function runClipboardTextImport(args?: NativeTextImportArgs) {
     )
   ));
   notifyManagedInboxUpdated(patchedResult.import_id, patchedResult.node_mutation_patch);
-  return web?.kind === 'fallback' ? { ...patchedResult, web_link_fallback: web.fallback } : patchedResult;
+  return web?.kind === 'fallback' ? { ...patchedResult, web_link_fallback: { url: webLink!, ...web.fallback } } : patchedResult;
 }
 
 /** The PDF of a link saved past the prompt size, which the user chose to download; the saved link stays. */

@@ -35,3 +35,9 @@ it('keeps the link and size of a paper PDF past the prompt size, to offer its do
   expect(getFormalImportWebLinkFallback()).toEqual({
     largePdf: { bytes: null, url: 'https://arxiv.org/abs/2101.00001' }, nodeId: 'node-1', reason: 'too_large' });
 });
+
+it('keeps the page of a link that gave no article, to fix how it is read', () => {
+  applyImportResultStatus({ ...result('import-link'), webLinkFallback: 'no_article', webLinkUrl: 'https://example.com/a' });
+
+  expect(getFormalImportWebLinkFallback()).toEqual({ nodeId: 'node-1', reason: 'no_article', url: 'https://example.com/a' });
+});

@@ -166,7 +166,7 @@ export async function runWebLinkImport(url: string, args: NativeTextImportArgs |
     }
     return withTextImportNodeMutationPatch(native);
   });
-  return { kind: 'imported', result: article.ruleMissed ? { ...result, web_link_fallback: { reason: 'rule_missed' } } : result };
+  return { kind: 'imported', result: article.ruleMissed ? { ...result, web_link_fallback: { reason: 'rule_missed', url } } : result };
 }
 
 /**

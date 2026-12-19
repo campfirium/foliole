@@ -1,6 +1,7 @@
 import type { MouseEvent as ReactMouseEvent } from 'react';
 
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
+import { requestWebPageRepair, subscriptionRepairTarget } from '../../../features/webPageRepair/webPageRepairRequest';
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
 import { openExternalUrl } from '../../../shared/platform/runtimeExternalNavigation';
 import { AppSelectionDropdownMenu, AppSelectionDropdownMenuItem } from '../../../shared/ui';
@@ -30,6 +31,7 @@ function Item({ action, children, onClose }: { action: () => unknown; children: 
 function SourceMenuItems({ onClose, onEdit, subscription }: { onClose: () => void; onEdit: (subscription: FeedSubscription) => void; subscription: FeedSubscription }) {
   const { t } = useLocalization();
   const actions = useFeedSubscriptionActions(subscription);
+  const repairTarget = subscriptionRepairTarget(subscription.feedUrl);
   const copyFeedUrl = async () => {
     await navigator.clipboard.writeText(subscription.feedUrl);
     showAppRuntimeNotice(t('desktop.feed.copiedFeedUrl'), 'success');
@@ -45,6 +47,7 @@ function SourceMenuItems({ onClose, onEdit, subscription }: { onClose: () => voi
       <Item action={actions.moveToGroup} onClose={onClose}>{t('desktop.feed.moveToGroup')}</Item>
       {subscription.siteUrl ? <Item action={() => openExternalUrl(subscription.siteUrl!)} onClose={onClose}>{t('desktop.feed.openSite')}</Item> : null}
       <Item action={() => copyFeedUrl().catch(actions.fail)} onClose={onClose}>{t('desktop.feed.copyFeedUrl')}</Item>
+      {repairTarget ? <Item action={() => requestWebPageRepair(repairTarget)} onClose={onClose}>{t('desktop.webPageRepair.action')}</Item> : null}
       <Item action={actions.unsubscribe} onClose={onClose}>{t('desktop.feed.unsubscribe')}</Item>
     </>
   );

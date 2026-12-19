@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import type { FeedFullTextResult, FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFeedContract';
+import { articleRepairTarget } from '../../../features/webPageRepair/webPageRepairRequest';
 import type { Translate } from '../../../shared/localization/LocalizationProvider';
 import { getFeedRepository } from '../../../shared/platform/desktop/feedRepository';
 import { openExternalUrl } from '../../../shared/platform/runtimeExternalNavigation';
@@ -8,6 +9,7 @@ import { requestAppConfirmation } from '../../../shared/ui/appConfirmation';
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
 import { notifyFeedDataChanged, useFeedDataRevision } from './feedViewStore';
+import { repairNoticeAction } from './webPageRepairNotice';
 
 export type FeedSaveButtonState = 'save' | 'saved' | 'restore' | 'in_library';
 
@@ -71,7 +73,7 @@ async function offerFullTextBeforeSave(item: FeedItemWithLibraryMatch, t: Transl
   const result = await getFeedRepository()!.fetchFullText(item.id);
   if (result.status === 'updated') return false;
   // Still saved: the summary is what is there.
-  if (result.status !== 'not_longer') showFullTextResult(result, t);
+  if (result.status !== 'not_longer') showFullTextResult(result, item.url, t);
   return true;
 }
 
@@ -108,13 +110,15 @@ export function useFeedArticleCommands(t: Translate, onOpenNode: (nodeId: string
   return { openNode: onOpenNode, openOriginal, save, setRead };
 }
 
-function showFullTextResult(result: FeedFullTextResult, t: Translate) {
-  if (result.rule?.status === 'missed') return showAppRuntimeNotice(t('desktop.feed.fullText.ruleMissed'), 'info');
+/** A result that may come from how the page is read offers to fix it; a site that refuses the request does not. */
+function showFullTextResult(result: FeedFullTextResult, url: string | null, t: Translate) {
+  const repair = repairNoticeAction(articleRepairTarget(url), t);
+  if (result.rule?.status === 'missed') return showAppRuntimeNotice(t('desktop.feed.fullText.ruleMissed'), 'info', repair);
   switch (result.status) {
     case 'updated':
       return showAppRuntimeNotice(t('desktop.feed.fullText.updated'), 'success');
     case 'not_longer':
-      return showAppRuntimeNotice(t('desktop.feed.fullText.notLonger'), 'info');
+      return showAppRuntimeNotice(t('desktop.feed.fullText.notLonger'), 'info', repair);
     case 'blocked':
       return showAppRuntimeNotice(t('desktop.feed.fullText.blocked'));
     case 'rate_limited':
@@ -122,7 +126,7 @@ function showFullTextResult(result: FeedFullTextResult, t: Translate) {
     case 'not_fetcher':
       return showAppRuntimeNotice(t('desktop.feed.fullText.notFetcher'), 'info');
     default:
-      return showAppRuntimeNotice(t('desktop.feed.failed', { message: result.message ?? '' }));
+      return showAppRuntimeNotice(t('desktop.feed.failed', { message: result.message ?? '' }), 'error', repair);
   }
 }
 
@@ -143,14 +147,14 @@ export function shouldFetchFullTextOnOpen(item: Pick<FeedItemWithLibraryMatch, '
 export function useFeedFullTextFetch(t: Translate) {
   const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(() => new Set());
   /** `quiet` is the automatic fetch on opening a post: only a longer body shows, nothing else is announced. */
-  const fetchFullText = useCallback(async (item: Pick<FeedItemWithLibraryMatch, 'id'>, quiet = false) => {
+  const fetchFullText = useCallback(async (item: Pick<FeedItemWithLibraryMatch, 'id' | 'url'>, quiet = false) => {
     const repository = getFeedRepository();
     if (!repository) return;
     setBusyIds((current) => new Set(current).add(item.id));
     try {
       const result = await repository.fetchFullText(item.id);
       if (result.status === 'updated') notifyFeedDataChanged();
-      if (!quiet) showFullTextResult(result, t);
+      if (!quiet) showFullTextResult(result, item.url, t);
     } catch (error) {
       if (!quiet) showAppRuntimeNotice(t('desktop.feed.failed', { message: errorMessage(error) }));
     } finally {

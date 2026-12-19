@@ -52,7 +52,7 @@ it('keeps the link as a note and says why when the page gives no article', async
 
   await expect(runClipboardImport()).resolves.toMatchObject({
     node_id: 'node-text',
-    web_link_fallback: { reason: 'blocked', status: 403 }
+    web_link_fallback: { reason: 'blocked', status: 403, url: URL_TEXT }
   });
   expect(runPreparedImport).toHaveBeenCalledWith(expect.objectContaining({ content: URL_TEXT, sourceKind: 'text' }));
 });

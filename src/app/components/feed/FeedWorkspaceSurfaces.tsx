@@ -196,6 +196,7 @@ function FeedPostPreview(props: FeedDocumentSurfaceProps & { item: FeedItemWithL
       onOpenSelection={props.onOpenSelection}
       onPreviewEditorReady={handleEditorReady}
       preview={preview}
+      repairUrl={item.url}
       sourceUrl={item.url}
     />
   );

@@ -20,7 +20,7 @@ export const DEFAULT_IMPORT_OVERVIEW: RuntimeImportOverview = {
 interface FormalImportUiState {
   hasLoadedOverview: boolean;
   /** Why the last single-link import kept only the link; the overview reread from the library does not carry it. */
-  lastWebLinkFallback: { largePdf?: RuntimeWebLinkLargePdf; nodeId: string | null; reason: RuntimeWebLinkFallbackReason } | null;
+  lastWebLinkFallback: { largePdf?: RuntimeWebLinkLargePdf; nodeId: string | null; reason: RuntimeWebLinkFallbackReason; url?: string } | null;
   isImporting: boolean;
   lastSeenResultImportId: string | null;
   overview: RuntimeImportOverview;
@@ -41,7 +41,8 @@ export function applyImportResultStatus(result: RuntimeTextImportResult) {
     isImporting: false,
     lastSeenResultImportId: result.importId,
     lastWebLinkFallback: result.webLinkFallback ? {
-      nodeId: result.nodeId, reason: result.webLinkFallback, ...(result.webLinkLargePdf ? { largePdf: result.webLinkLargePdf } : {})
+      nodeId: result.nodeId, reason: result.webLinkFallback, ...(result.webLinkUrl ? { url: result.webLinkUrl } : {}),
+      ...(result.webLinkLargePdf ? { largePdf: result.webLinkLargePdf } : {})
     } : null,
     overview: {
       ...current.overview,

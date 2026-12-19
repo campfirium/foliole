@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { renderWithLocalization } from '../../../shared/localization/testLocalization';
+import { clearWebPageRepairRequest, useWebPageRepairRequest } from '../../webPageRepair/webPageRepairRequest';
 
 import { NodeListContextMenu } from './NodeListContextMenu';
 
@@ -79,4 +80,16 @@ it('shows Replace PDF when the topic has a saved pre-compression original', asyn
   const restore = await screen.findByRole('menuitem', { name: 'Replace PDF…' });
   fireEvent.click(restore);
   await waitFor(() => expect(replaceNodePdf).toHaveBeenCalledWith('topic-1', 'en'));
+});
+
+it('offers to fix the capture of the web page the right-clicked topic came from', async () => {
+  loadRuntimeNodeSourceDetails.mockResolvedValue({
+    sourceNodeId: 'topic-1',
+    importSource: { sourceKind: 'html', sourceLocator: 'https://example.com/a' }
+  });
+  clearWebPageRepairRequest();
+  renderWithLocalization(<Menu nodeId="topic-1" />);
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Fix page capture…' }));
+  expect(useWebPageRepairRequest.getState().pending).toEqual({ kind: 'article', url: 'https://example.com/a' });
+  expect(screen.queryByText('Export PDF…')).not.toBeInTheDocument();
 });

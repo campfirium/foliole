@@ -1,4 +1,4 @@
-import { Download, FileDown, Replace } from 'lucide-react';
+import { Download, FileDown, Replace, Wrench } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { useLocalization } from '../../../shared/localization/LocalizationProvider';
@@ -7,6 +7,7 @@ import { loadNodePdfCompressionSource, pdfOriginalFolderFor, replaceNodePdf } fr
 import { loadRuntimeNodeSourceDetails } from '../../../shared/platform/nodeSourceRuntimeRepository';
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 import { requestPdfCompressPanel } from '../../pdf/compress/pdfCompressPanelRequest';
+import { requestWebPageRepair, topicRepairTarget, type WebPageRepairTarget } from '../../webPageRepair/webPageRepairRequest';
 
 import { NodeContextMenuItem, NodeContextMenuSeparator } from './nodeListContextMenuPresentation';
 import { ReadwiseSourceMenuItems } from './ReadwiseSourceMenuItems';
@@ -14,14 +15,17 @@ import { ReadwiseSourceMenuItems } from './ReadwiseSourceMenuItems';
 function usePdfSourceMenuState(nodeId: string | null) {
   const [pdfAvailable, setPdfAvailable] = useState(false);
   const [hasOriginalBackup, setHasOriginalBackup] = useState(false);
+  const [repairTarget, setRepairTarget] = useState<WebPageRepairTarget | null>(null);
 
   useEffect(() => {
     let active = true;
     setPdfAvailable(false);
     setHasOriginalBackup(false);
+    setRepairTarget(null);
     if (!nodeId) return () => { active = false; };
     void loadRuntimeNodeSourceDetails(nodeId).then((details) => {
       if (!active) return;
+      setRepairTarget(topicRepairTarget(nodeId, details));
       const available = Boolean(
         details?.sourceNodeId === nodeId &&
         details.importSource?.sourceKind.toLowerCase() === 'pdf' &&
@@ -36,7 +40,7 @@ function usePdfSourceMenuState(nodeId: string | null) {
     return () => { active = false; };
   }, [nodeId]);
 
-  return { hasOriginalBackup, pdfAvailable };
+  return { hasOriginalBackup, pdfAvailable, repairTarget };
 }
 
 export function PdfSourceMenuItems(props: {
@@ -45,7 +49,7 @@ export function PdfSourceMenuItems(props: {
   readwiseNodeId: string | null;
 }) {
   const { locale, t } = useLocalization();
-  const { hasOriginalBackup, pdfAvailable } = usePdfSourceMenuState(props.nodeId);
+  const { hasOriginalBackup, pdfAvailable, repairTarget } = usePdfSourceMenuState(props.nodeId);
 
   const exportPdf = async () => {
     if (!props.nodeId) return;
@@ -81,6 +85,14 @@ export function PdfSourceMenuItems(props: {
           ) : null}
           <NodeContextMenuItem icon={Download} onSelect={() => void exportPdf()}>
             {t('desktop.pdf.export.action')}
+          </NodeContextMenuItem>
+        </>
+      ) : null}
+      {repairTarget ? (
+        <>
+          {props.hasPreviousGroup ? <NodeContextMenuSeparator /> : null}
+          <NodeContextMenuItem icon={Wrench} onSelect={() => requestWebPageRepair(repairTarget)}>
+            {t('desktop.webPageRepair.action')}
           </NodeContextMenuItem>
         </>
       ) : null}

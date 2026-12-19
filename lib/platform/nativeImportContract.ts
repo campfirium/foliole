@@ -154,7 +154,7 @@ export interface NativeWebLinkFallback {
   status?: number;
   /** For `too_large`: the PDF's size when the server gave it, else null. */
   bytes?: number | null;
-  /** For `too_large`: the link, to download its PDF once the user agrees. */
+  /** The link: for `too_large`, to download its PDF once the user agrees; otherwise to fix how its page is read. */
   url?: string;
 }
 

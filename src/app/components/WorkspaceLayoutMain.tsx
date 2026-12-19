@@ -6,6 +6,7 @@ import type { NodeAnchorLink } from '../../features/nodes/model/nodeTypes';
 import { usePdfTopBars } from '../../features/pdf/components/PdfTopBarsContext';
 import { ReviewCalendarDialog } from '../../features/review/components/ReviewCalendarDialog';
 import { SETTINGS_WEB_PAGE_RULES_SEARCH_ROW_ID } from '../../features/settings/model/settingsSearchRowCatalog';
+import { useWebPageRepairRequest } from '../../features/webPageRepair/webPageRepairRequest';
 import { definedProps } from '../../shared/lib/definedProps';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 
@@ -80,7 +81,10 @@ function renderWorkspaceActivityNotice(controller: ReturnType<typeof useWorkspac
     <WorkspaceActivityNotice
       message={controller.notice.message}
       tone={controller.notice.tone}
-      {...definedProps({ onOpen: controller.notice.nodeId ? controller.openImportedTopic : undefined })}
+      {...definedProps({
+        onOpen: controller.notice.nodeId ? controller.openImportedTopic : undefined,
+        onRepair: controller.notice.repair ? controller.repairImportedPage : undefined
+      })}
     />
   );
 }
@@ -121,6 +125,9 @@ function useWorkspaceRightPanel(layoutChrome: WorkspaceLayoutProps['layoutChrome
   }, [layoutChrome.isRightSidebarCollapsed, layoutChrome.onToggleRightSidebarVisibility]);
 
   useEffect(() => subscribeWorkspaceRightPanelRequests(handleSelectRightPanel), [handleSelectRightPanel]);
+  useEffect(() => useWebPageRepairRequest.subscribe(({ pending }) => {
+    if (pending) handleSelectRightPanel('assistant');
+  }), [handleSelectRightPanel]);
 
   return { activeRightPanelId, handleSelectRightPanel, setActiveRightPanelId };
 }

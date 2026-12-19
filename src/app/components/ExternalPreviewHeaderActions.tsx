@@ -4,6 +4,7 @@ import { openExternalUrl } from '../../shared/platform/runtimeExternalNavigation
 import { AppButton, AppTooltip, AppTooltipContent, AppTooltipTrigger } from '../../shared/ui';
 
 import type { OpenedLocalFileSaveStatus } from './useOpenedLocalFileEditing';
+import { FeedPostMoreMenu } from './WebPageRepairMenu';
 
 export function ExternalPreviewHeaderActions(args: {
   canImport?: boolean | undefined;
@@ -18,6 +19,7 @@ export function ExternalPreviewHeaderActions(args: {
   onHandleImport: () => void;
   onOpenImportedNodeId: (nodeId: string) => void;
   reference?: RuntimeExternalDocumentReference | undefined;
+  repairUrl?: string | null | undefined;
   sourceUrl?: string | null | undefined;
 }) {
   return (
@@ -32,6 +34,7 @@ export function ExternalPreviewHeaderActions(args: {
           onOpenImportedNodeId={args.onOpenImportedNodeId}
         />
       )}
+      <FeedPostMoreMenu className="text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground" url={args.repairUrl ?? null} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 
+import { articleRepairTarget, requestWebPageRepair, type WebPageRepairTarget } from '../../features/webPageRepair/webPageRepairRequest';
 import { useLocalization, type Translate } from '../../shared/localization/LocalizationProvider';
 import { resolveSystemEntryDisplayName } from '../../shared/localization/systemEntryNames';
 import { isImportAccessDenied } from '../../shared/platform/import/importAccess';
@@ -17,6 +18,8 @@ interface WorkspaceActivityNoticeState {
   id: number;
   message: string;
   nodeId: string | null;
+  /** The page, when the result may come from how it is read. */
+  repair?: WebPageRepairTarget;
   /** The topic opens and the notice still stays, to say why the result is not what was asked for. */
   staysAfterOpen?: boolean;
   tone: WorkspaceActivityNoticeTone;
@@ -75,7 +78,10 @@ function resolveImportNotice(
 
   const webLink = imported ? getFormalImportWebLinkFallback() : null;
   if (webLink) {
+    // A page that asks for a sign-in or does not open cannot be fixed with a rule.
+    const repair = ['no_article', 'rule_missed'].includes(webLink.reason) ? articleRepairTarget(webLink.url) : null;
     return {
+      ...(repair ? { repair } : {}),
       id,
       message: t(`desktop.workspaceActivity.import.webLink.${webLink.reason}`),
       nodeId: webLink.nodeId ?? nodeId,
@@ -165,6 +171,14 @@ function useNoticeTimeout(notice: WorkspaceActivityNoticeState | null,
   }, [notice, setNotice]);
 }
 
+function useNoticeRepair(notice: WorkspaceActivityNoticeState | null, setNotice: SetWorkspaceActivityNotice) {
+  return useCallback(() => {
+    if (!notice?.repair) return;
+    requestWebPageRepair(notice.repair);
+    setNotice(null);
+  }, [notice?.repair, setNotice]);
+}
+
 export function useWorkspaceActivityNotice(
   onStartClipboardImport: (detail?: ClipboardImportRequestDetail) => boolean | Promise<boolean>,
   onStartFileImport: (options?: { onImportStarted?: () => void }) => boolean | Promise<boolean>,
@@ -174,6 +188,7 @@ export function useWorkspaceActivityNotice(
   const inboxTitle = resolveSystemEntryDisplayName(locale, 'inbox');
   const [notice, setNotice] = useState<WorkspaceActivityNoticeState | null>(null);
   useNoticeTimeout(notice, setNotice);
+  const repairImportedPage = useNoticeRepair(notice, setNotice);
 
   const startImport = useCallback(
     async (kind: ImportNoticeKind, runner: () => boolean | Promise<boolean>) => {
@@ -227,5 +242,5 @@ export function useWorkspaceActivityNotice(
     setNotice(null);
   }, [notice?.nodeId, onOpenImportedTopic]);
 
-  return { notice, openImportedTopic, startClipboardImport, startFileImport };
+  return { notice, openImportedTopic, repairImportedPage, startClipboardImport, startFileImport };
 }
