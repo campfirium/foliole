@@ -183,24 +183,20 @@ and reports each one; a refused one stays open for review.
 
 ## Pending centralized QA
 
-### December 19 pre-release batch
+No entries are pending. Completed batches follow.
 
-Adopted locally on dev before freezing the candidate; full quality with
-dependency hardening must cover it before closure. npm versions are the newest
-releases at least seven days old on 2026-12-19.
+### Completed December 19 pre-release batch
 
-| PR | Reviewed head | Change |
-| --- | --- | --- |
-| #428 | `5fee94fbb` | @codemirror/view 6.44.2 → 6.44.3 |
-| #429 | `a05e299f9` | @types/node 26.6.11 → 26.6.12 |
-| #430 | `02b130a0a` | opentype.js 2.0.0 → 2.0.1 |
-| #431 | `5d5853431` | jsdom 31.0.1 → 31.2.0 |
-| #432 | `8a6358458` | playwright and @playwright/test 1.65.2 → 1.66.0 |
-| #433 | `4f0e27277` | postcss 8.5.34 → 8.5.35 |
-| #434 | `eca33ae83` | eslint 10.16.0 → 10.17.0 |
+Full quality run 50476245422, including dependency hardening, passed on
+`778ff1a2d`. The validated dev tip `cdb3ee9a4` is on remote `dev`; the
+proposals are closed without merging and their source branches are deleted.
 
-#416 stays open under task T1032 and #379 under task S1037. GitHub listed no
-open Dependabot alert on 2026-12-19.
+| Closed PR | Local adoption |
+| --- | --- |
+| #428, #429, #430, #431, #432, #433, #434 | `57627e368`: @codemirror/view 6.44.3, @types/node 26.6.12, opentype.js 2.0.1, jsdom 31.2.0, playwright and @playwright/test 1.66.0, postcss 8.5.35, eslint 10.17.0 |
+
+#416 stays open under task T1032 and #379 under task S1037. #436, #437 and #438
+arrived after the candidate was frozen and wait for the next batch.
 
 ### Completed December 18 centralized batch
 
