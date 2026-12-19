@@ -183,8 +183,24 @@ and reports each one; a refused one stays open for review.
 
 ## Pending centralized QA
 
-No proposal is waiting for centralized QA. PRs #428–#432 arrived after the
-December 18 inventory and belong to the next batch.
+### December 19 pre-release batch
+
+Adopted locally on dev before freezing the candidate; full quality with
+dependency hardening must cover it before closure. npm versions are the newest
+releases at least seven days old on 2026-12-19.
+
+| PR | Reviewed head | Change |
+| --- | --- | --- |
+| #428 | `5fee94fbb` | @codemirror/view 6.44.2 → 6.44.3 |
+| #429 | `a05e299f9` | @types/node 26.6.11 → 26.6.12 |
+| #430 | `02b130a0a` | opentype.js 2.0.0 → 2.0.1 |
+| #431 | `5d5853431` | jsdom 31.0.1 → 31.2.0 |
+| #432 | `8a6358458` | playwright and @playwright/test 1.65.2 → 1.66.0 |
+| #433 | `4f0e27277` | postcss 8.5.34 → 8.5.35 |
+| #434 | `eca33ae83` | eslint 10.16.0 → 10.17.0 |
+
+#416 stays open under task T1032 and #379 under task S1037. GitHub listed no
+open Dependabot alert on 2026-12-19.
 
 ### Completed December 18 centralized batch
 
@@ -781,7 +797,7 @@ batch review also covers support changes without a new target version.
 | Proposal | Deferred target and evidence | Resume condition | Reviewed | Owner |
 | --- | --- | --- | --- | --- |
 | [#193](https://github.com/campfirium/foliole/pull/193) | TypeScript 7; typescript-eslint latest 8.75.0 declares `typescript >=4.8.4 <6.1.0`. | A published typescript-eslint release accepts TypeScript 7. | 2026-12-11 | Dependency batch handler |
-| [#379](https://github.com/campfirium/foliole/pull/379) | Capacitor 9.0.0; `@capacitor-community/sqlite` latest 8.1.1 declares `capacitor-swift-pm.git` `from: "8.0.0"` (`<9.0.0`), blocking iOS SPM resolution alongside Capacitor 9. | `@capacitor-community/sqlite` publishes a release accepting `capacitor-swift-pm` 9.x. | 2026-12-11 | Dependency batch handler |
+| [#379](https://github.com/campfirium/foliole/pull/379) | Capacitor 9.0.0; `@capacitor-community/sqlite` 9.0.0, its first release for Capacitor 9, was published on 2026-12-14 and is inside the seven-day maturity window. | The release is seven days old (2026-12-21); adoption is then the native migration task S1037. | 2026-12-19 | Dependency batch handler |
 | `tar` alerts #89–98, #114–120, #125–126 (development only) | `tar` 8.x; latest `@capacitor/cli` 9.1.1 (`^7.5.3`) and `app-builder-lib` 26.18.0 (`^7.5.7`) still declare `tar` 7.x (`node-gyp` 13.2.0 moved to `^8.0.2` on 2026-12-09). | Remaining dev toolchains publish releases accepting `tar` 8, or a patched 7.x appears. | 2026-12-11 | Dependency batch handler |
 
 The 2026-11-04 batch also rechecked the earlier deferrals: React-PDF latest
