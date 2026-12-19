@@ -29,6 +29,7 @@ import {
   handleVirtualFolderUpdate
 } from './agentControlVirtualFolderLifecycleHandlers.js';
 import {
+  handleWebCaptureInspect,
   handleWebCaptureRulesDelete,
   handleWebCaptureRulesList,
   handleWebCaptureRulesSave
@@ -81,6 +82,18 @@ export async function handleAgentControlWebCaptureRoute(
   const handler = WEB_CAPTURE_ROUTES[pathname];
   if (request.method !== 'POST' || !handler) return false;
   await handler(request, response, options);
+  return true;
+}
+
+/** Routes that wait for a website. They run without owning the library connection, which would stop the whole app meanwhile. */
+export async function handleAgentControlNetworkRoute(
+  request: http.IncomingMessage,
+  response: http.ServerResponse,
+  options: AgentControlRequestHandlerOptions,
+  pathname: string
+) {
+  if (request.method !== 'POST' || pathname !== '/agent-control/v1/web-capture/inspect') return false;
+  await handleWebCaptureInspect(request, response, options);
   return true;
 }
 

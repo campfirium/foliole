@@ -105,6 +105,12 @@ export const AGENT_CONTROL_ROUTE_REGISTRY = /** @type {const} */ ([
     cli: cliRoute('virtual-folders/reorder', 'Reorder Topics in a virtual Folder.', required('folder-id', 'material-ids')),
     writeKind: 'virtual_folder'
   }),
+  registryRoute('product', 'POST', 'web-capture/inspect', 'webCapture.inspect', {
+    capabilityOrder: 23,
+    cli: cliRoute('web-capture/inspect', 'Show what importing a web page gives, or try a rule without saving it.', optionalAndRequired(
+      ['content-selector', 'title-selector', 'remove-selector', 'find', 'selector', 'show', 'offset', 'limit'], ['url']
+    ))
+  }),
   registryRoute('product', 'POST', 'web-capture/rules-delete', 'webCapture.deleteRule', {
     capabilityOrder: 22,
     cli: cliRoute('web-capture/rules-delete', 'Delete the custom rule of a website or path.', required('scope')),

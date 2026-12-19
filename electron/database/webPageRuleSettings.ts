@@ -24,27 +24,34 @@ export function listWebPageRules(): WebPageRule[] {
   return readWebPageRules(openDatabaseConnection().driver);
 }
 
-function assertSelectors(rule: WebPageRule) {
+/** Refuses a selector the page parser cannot read. */
+export function assertWebPageSelectors(selectors: (string | undefined)[]) {
   const { document } = parseHTML('<html><body></body></html>');
   try {
-    for (const selector of [rule.content, rule.title, rule.remove]) if (selector) document.querySelectorAll(selector);
+    for (const selector of selectors) if (selector) document.querySelectorAll(selector);
   } catch {
     throw new WebPageRuleError('invalid_selector');
   }
 }
 
-/** Saves the one rule of a site or path, replacing the rule it had. Only later fetches are affected. */
-export function saveWebPageRule(input: WebPageRuleInput, updatedAt = new Date().toISOString()) {
+/** The rule as it would be saved, or why it cannot be. */
+export function prepareWebPageRule(input: WebPageRuleInput): WebPageRule {
   const scope = normalizeWebPageRuleScope(input.scope);
   if (!scope) throw new WebPageRuleError('invalid_scope');
   const parsed = webPageRuleSchema.safeParse({ ...input, scope });
   if (!parsed.success) throw new WebPageRuleError('invalid_rule');
   const rule = parsed.data;
-  assertSelectors(rule);
+  assertWebPageSelectors([rule.content, rule.title, rule.remove]);
+  return rule;
+}
+
+/** Saves the one rule of a site or path, replacing the rule it had. Only later fetches are affected. */
+export function saveWebPageRule(input: WebPageRuleInput, updatedAt = new Date().toISOString()) {
+  const rule = prepareWebPageRule(input);
   const { driver } = openDatabaseConnection();
   return driver.transaction((transaction) => {
-    const replaced = readWebPageRules(transaction).some((saved) => saved.scope === scope);
-    writeJsonSetting(transaction, webPageRuleKey(scope), rule, updatedAt);
+    const replaced = readWebPageRules(transaction).some((saved) => saved.scope === rule.scope);
+    writeJsonSetting(transaction, webPageRuleKey(rule.scope), rule, updatedAt);
     return { replaced, rule };
   });
 }

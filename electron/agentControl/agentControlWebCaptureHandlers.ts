@@ -1,7 +1,10 @@
 import type http from 'node:http';
 
 import type { WebPageRule } from '../../lib/core/import/webPageRule.js';
-import { deleteWebPageRule, listWebPageRules, saveWebPageRule, WebPageRuleError } from '../database/webPageRuleSettings.js';
+import {
+  assertWebPageSelectors, deleteWebPageRule, listWebPageRules, prepareWebPageRule, saveWebPageRule, WebPageRuleError
+} from '../database/webPageRuleSettings.js';
+import { inspectWebLink, type WebLinkInspectRequest } from '../import/webLinkInspect.js';
 
 import {
   readAuthorizedAgentControlBody,
@@ -12,6 +15,7 @@ import {
 import type { AgentControlRequestHandlerOptions } from './agentControlRequestHandler.js';
 
 type Body = Record<string, unknown>;
+type HandlerResult = { error: string; status: number } | { payload: Body } | null;
 
 function optionalText(value: unknown) {
   return value === undefined || value === null || typeof value === 'string';
@@ -32,13 +36,13 @@ async function handle(
   response: http.ServerResponse,
   options: AgentControlRequestHandlerOptions,
   capability: string,
-  run: (body: Body) => { error: string; status: number } | { payload: Body } | null
+  run: (body: Body) => HandlerResult | Promise<HandlerResult>
 ) {
   const body = await readAuthorizedAgentControlBody(request, response, options, capability);
   if (!body) return;
-  let result: ReturnType<typeof run>;
+  let result: HandlerResult;
   try {
-    result = run(body);
+    result = await run(body);
   } catch (error) {
     if (!(error instanceof WebPageRuleError)) throw error;
     result = { error: error.category, status: 400 };
@@ -77,5 +81,55 @@ export function handleWebCaptureRulesDelete(
   return handle(request, response, options, 'webCapture.deleteRule', (body) => {
     if (typeof body.scope !== 'string') return null;
     return deleteWebPageRule(body.scope) ? { payload: { deleted: true } } : { error: 'rule_not_found', status: 404 };
+  });
+}
+
+function isPosition(value: unknown): value is number | undefined {
+  return value === undefined || (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0);
+}
+
+function readPublicPageUrl(value: unknown) {
+  try {
+    const url = new URL(String(value));
+    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+/** What to look at: the article with the saved rules or a rule to try, or one part of the page's HTML. */
+function readInspectRequest(body: Body): WebLinkInspectRequest | { error: string } | null {
+  const { content_selector: content, find, limit, offset, remove_selector: remove, selector, show, title_selector: title } = body;
+  if (![content, find, remove, selector, title].every(optionalText) || !isPosition(limit) || !isPosition(offset)) return null;
+  if (show !== undefined && show !== 'article' && show !== 'page') return null;
+  const url = readPublicPageUrl(body.url);
+  if (!url) return { error: 'invalid_url' };
+  const tested = Boolean(content || remove || title);
+  if ([tested, find, selector, show === 'page'].filter(Boolean).length > 1) return { error: 'conflicting_options' };
+  const request: WebLinkInspectRequest = { limit, offset, url: url.toString() };
+  if (tested) {
+    if (!content) return { error: 'missing_content_selector' };
+    request.testRule = prepareWebPageRule({
+      content: content as string, scope: url.origin,
+      ...(remove ? { remove: remove as string } : {}), ...(title ? { title: title as string } : {})
+    });
+  }
+  if (selector) {
+    assertWebPageSelectors([selector as string]);
+    request.part = { kind: 'selector', selector: selector as string };
+  } else if (find) request.part = { kind: 'find', text: find as string };
+  else if (show === 'page') request.part = { kind: 'page' };
+  return request;
+}
+
+/** Waits for the website, so it runs without holding the library; only reading the saved rules takes it. */
+export function handleWebCaptureInspect(
+  request: http.IncomingMessage, response: http.ServerResponse, options: AgentControlRequestHandlerOptions
+) {
+  return handle(request, response, options, 'webCapture.inspect', async (body) => {
+    const inspect = readInspectRequest(body);
+    if (!inspect) return null;
+    if ('error' in inspect) return { error: inspect.error, status: 400 };
+    return { payload: await inspectWebLink(inspect) };
   });
 }

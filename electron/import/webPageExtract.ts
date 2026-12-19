@@ -13,10 +13,33 @@ export interface WebPageExtractInput {
   url: string;
 }
 
-/** Parses a fetched page with linkedom and finds its article. */
+const HEAD_ELEMENTS = new Set(['BASE', 'LINK', 'META', 'SCRIPT', 'STYLE', 'TITLE']);
+
+/** Puts what stands directly under the root into a head and a body, as a browser does when a page leaves the tags out. */
+function addMissingBody(document: Document, root: Element) {
+  const nodes = Array.from(root.childNodes).filter((node) => node.nodeName.toUpperCase() !== 'HEAD');
+  const firstContent = nodes.findIndex((node) => node.nodeType === 3 ? Boolean(node.textContent?.trim())
+    : node.nodeType === 1 && !HEAD_ELEMENTS.has(node.nodeName.toUpperCase()));
+  const contentStart = firstContent < 0 ? nodes.length : firstContent;
+  document.head.append(...nodes.slice(0, contentStart));
+  document.body.append(...nodes.slice(contentStart));
+}
+
+/** Parses a fetched page with linkedom, which keeps a page without `<html>` or `<body>` tags as it was written. */
+export function parseWebPage(input: Pick<WebPageExtractInput, 'bytes' | 'contentType'>): Document {
+  const html = decodeWebPageBytes(input.bytes, input.contentType);
+  let document = parseHTML(html).document as unknown as Document;
+  if (document.documentElement?.tagName.toUpperCase() !== 'HTML') {
+    document = parseHTML(`<html>${html.replace(/<!doctype[^>]*>/i, '')}</html>`).document as unknown as Document;
+  }
+  const root = document.documentElement;
+  if (!Array.from(root.children).some((child) => child.tagName.toUpperCase() === 'BODY')) addMissingBody(document, root);
+  return document;
+}
+
+/** Finds the article of a fetched page. */
 export function extractWebPage(input: WebPageExtractInput): WebPageArticleResult {
-  const { document } = parseHTML(decodeWebPageBytes(input.bytes, input.contentType));
-  return extractWebPageArticle(document as unknown as Document, input.url, {
+  return extractWebPageArticle(parseWebPage(input), input.url, {
     paperOnly: input.paperOnly === true, rule: input.rule ?? null
   });
 }

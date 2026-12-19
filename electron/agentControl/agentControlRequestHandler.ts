@@ -12,6 +12,7 @@ import {
 } from './agentControlRouteCapabilities.js';
 import {
   handleAgentControlMaterialRoute,
+  handleAgentControlNetworkRoute,
   handleAgentControlVirtualFolderRoute,
   handleAgentControlWebCaptureRoute
 } from './agentControlRouteDispatch.js';
@@ -144,6 +145,20 @@ function rejectForbiddenOrigin(
   sendJson(response, 403, { error: 'forbidden_origin' });
   return true;
 }
+
+function rejectChangedLibrary(
+  request: http.IncomingMessage,
+  response: http.ServerResponse,
+  options: AgentControlRequestHandlerOptions,
+  capability: string
+) {
+  const generation = request.headers[AGENT_CONTROL_LIBRARY_GENERATION_HEADER];
+  if (!Array.isArray(generation) && matchesAgentControlLibraryGeneration(generation)) return false;
+  recordRequest({ capability, errorCategory: 'library_changed', options, request, result: 'failed' });
+  sendJson(response, 409, { error: 'library_changed' });
+  return true;
+}
+
 async function handleRequest(
   request: http.IncomingMessage,
   response: http.ServerResponse,
@@ -173,13 +188,12 @@ async function handleRequest(
   if (capability) {
     await prepareAgentControlJsonBody(request, capability === 'materials.create' || capability === 'materials.update');
   }
+  if (capability === 'webCapture.inspect') {
+    if (rejectChangedLibrary(request, response, options, capability)) return;
+    if (await handleAgentControlNetworkRoute(request, response, options, url.pathname)) return;
+  }
   if (capability && await runWithDatabaseConnectionOwner(async () => {
-    const generation = request.headers[AGENT_CONTROL_LIBRARY_GENERATION_HEADER];
-    if (Array.isArray(generation) || !matchesAgentControlLibraryGeneration(generation)) {
-      recordRequest({ capability, errorCategory: 'library_changed', options, request, result: 'failed' });
-      sendJson(response, 409, { error: 'library_changed' });
-      return true;
-    }
+    if (rejectChangedLibrary(request, response, options, capability)) return true;
     if (await handleAgentControlMaterialRoute(request, response, options, url.pathname)) return true;
     if (await handleAgentControlVirtualFolderRoute(request, response, options, url.pathname)) return true;
     return handleAgentControlWebCaptureRoute(request, response, options, url.pathname);

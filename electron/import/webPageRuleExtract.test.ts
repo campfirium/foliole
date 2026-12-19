@@ -62,3 +62,13 @@ it('keeps a LaTeXML paper whole', () => {
   const page = `<html><body><article class="ltx_document"><h1 class="ltx_title_document">Paper</h1><p>${TEXT.repeat(3)}</p></article></body></html>`;
   expect(article({ content: 'p' }, page)).toEqual(article(null, page));
 });
+
+it('reads a page written without html or body tags, and takes an empty one as no article', () => {
+  const page = `<!doctype html><meta charset="utf-8"><title>Plain</title><header>Home</header><main><p>${TEXT.repeat(8)}</p></main>`;
+  for (const markup of [page, page.replace('<meta', '<html lang=en><meta')]) {
+    expect(article(null, markup)).toMatchObject({ title: 'Plain' });
+    expect(article(null, markup).html).toContain('Incremental reading');
+    expect(article({ content: 'main' }, markup).ruleMissed).toBeUndefined();
+  }
+  expect(extract(null, '')).toEqual({ kind: 'no-article' });
+});
