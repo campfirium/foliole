@@ -19,6 +19,12 @@ const ROW_GAP: Record<FolderListDensity, string> = {
   relaxed: 'gap-3'
 };
 
+const CHECKBOX_TOP: Record<FolderListDensity, string> = {
+  compact: 'top-[16px]',
+  normal: 'top-[22px]',
+  relaxed: 'top-[26px]'
+};
+
 export function FolderListRow(props: FolderListEntryProps) {
   const { look, node } = props;
   const image = useFolderListCardImage(node.id);
@@ -36,7 +42,7 @@ export function FolderListRow(props: FolderListEntryProps) {
   ) : null;
   return (
     <li className="folder-list-text-row group/item relative box-border list-none" data-highlighted={props.highlighted ? 'true' : undefined}>
-      <FolderListPickBox className="-left-[17px] top-[21px]" {...props} />
+      <FolderListPickBox className={`-left-[22px] ${CHECKBOX_TOP[look.density]}`} {...props} />
       <button
         aria-label={`Open ${props.title}`}
         className={`relative isolate -mx-5 flex w-[calc(100%+2.5rem)] gap-4 px-5 text-left before:pointer-events-none before:absolute before:inset-x-0.5 before:inset-y-0 before:-z-local-raised before:transition-colors ${ROW_PADDING[look.density]} ${

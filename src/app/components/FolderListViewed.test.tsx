@@ -115,7 +115,7 @@ it('resizes a table column by dragging and resets it on double-click', async () 
   fireEvent.mouseDown(resizer, { clientX: 100 });
   fireEvent.mouseMove(window, { clientX: 160 });
   fireEvent.mouseUp(window);
-  await waitFor(() => expect(stored().views.tbl?.columnWidths?.title).toBe(220));
+  await waitFor(() => expect(stored().views.tbl?.columnWidths?.title).toBe(240));
   fireEvent.doubleClick(resizer);
   await waitFor(() => expect(stored().views.tbl?.columnWidths?.title).toBeUndefined());
 });
@@ -180,6 +180,7 @@ it('selects via checkboxes or header select-all, replaces the header in place, e
   fireEvent.click(screen.getByRole('checkbox', { name: 'Select Date' }));
   const bar = screen.getByRole('toolbar', { name: 'Select several' });
   expect(bar).toHaveTextContent('1 selected');
+  expect(screen.getByRole('checkbox', { name: 'Select all' })).toHaveAttribute('aria-checked', 'mixed');
   fireEvent.click(screen.getByRole('checkbox', { name: 'Select Banana' }), { shiftKey: true });
   expect(bar).toHaveTextContent('3 selected');
   expect(onSelectNode).not.toHaveBeenCalled();
@@ -198,6 +199,12 @@ it('selects via checkboxes or header select-all, replaces the header in place, e
 
   fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
   expect(screen.getByRole('toolbar', { name: 'Select several' })).toHaveTextContent('4 selected');
+  const clearAll = screen.getByRole('checkbox', { name: 'Clear' });
+  expect(clearAll).toHaveAttribute('aria-checked', 'true');
+  fireEvent.click(clearAll);
+  expect(screen.queryByRole('toolbar', { name: 'Select several' })).toBeNull();
+
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
   fireEvent.keyDown(window, { key: 'Escape' });
   expect(screen.queryByRole('toolbar', { name: 'Select several' })).toBeNull();
 

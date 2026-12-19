@@ -1,13 +1,73 @@
 import {
+  BUILT_IN_FOLDER_LIST_VIEWS,
+  DEFAULT_CARDS_PER_ROW,
+  DEFAULT_FOLDER_LIST_IMAGE_RATIO,
   defaultFolderListFieldPart,
   hasFolderListImage,
   normalizeFolderListViewLines,
   type FolderListField,
   type FolderListFieldPart,
+  type FolderListLayout,
   type FolderListViewLine,
   type FolderListViewLook,
   type FolderListViewPart
 } from '../../../../lib/platform/folderListViewLook';
+
+export const FOLDER_LIST_LAYOUT_PRESETS: Record<
+  FolderListLayout,
+  Pick<FolderListViewLook, 'cardsPerRow' | 'density' | 'imageFit' | 'imageRatio' | 'imageReserveSpace' | 'imageShown' | 'imageSide' | 'lines'>
+> = {
+  cards: {
+    cardsPerRow: DEFAULT_CARDS_PER_ROW,
+    density: 'normal',
+    imageFit: 'contain',
+    imageRatio: DEFAULT_FOLDER_LIST_IMAGE_RATIO,
+    imageReserveSpace: true,
+    imageShown: true,
+    imageSide: 'right',
+    lines: [
+      [{ field: 'image' }],
+      [{ ...defaultFolderListFieldPart('title'), maxLines: 2 }],
+      [{ ...defaultFolderListFieldPart('opening'), maxLines: 2 }],
+      [defaultFolderListFieldPart('author'), { ...defaultFolderListFieldPart('dateImported'), align: 'right' }]
+    ]
+  },
+  list: {
+    cardsPerRow: BUILT_IN_FOLDER_LIST_VIEWS.default.cardsPerRow,
+    density: BUILT_IN_FOLDER_LIST_VIEWS.default.density,
+    imageFit: BUILT_IN_FOLDER_LIST_VIEWS.default.imageFit,
+    imageRatio: BUILT_IN_FOLDER_LIST_VIEWS.default.imageRatio,
+    imageReserveSpace: BUILT_IN_FOLDER_LIST_VIEWS.default.imageReserveSpace,
+    imageShown: BUILT_IN_FOLDER_LIST_VIEWS.default.imageShown,
+    imageSide: BUILT_IN_FOLDER_LIST_VIEWS.default.imageSide,
+    lines: BUILT_IN_FOLDER_LIST_VIEWS.default.lines
+  },
+  table: {
+    cardsPerRow: DEFAULT_CARDS_PER_ROW,
+    density: 'normal',
+    imageFit: 'contain',
+    imageRatio: DEFAULT_FOLDER_LIST_IMAGE_RATIO,
+    imageReserveSpace: true,
+    imageShown: false,
+    imageSide: 'right',
+    lines: [
+      [{ ...defaultFolderListFieldPart('title'), maxLines: 2 }],
+      [defaultFolderListFieldPart('author')],
+      [defaultFolderListFieldPart('state')],
+      [{ ...defaultFolderListFieldPart('excerpts'), align: 'right' }],
+      [{ ...defaultFolderListFieldPart('items'), align: 'right' }],
+      [{ ...defaultFolderListFieldPart('dateSaved'), align: 'right' }]
+    ]
+  }
+};
+
+/** Applies the target layout's preset when fields are still an untouched preset; preserves custom fields. */
+export function withSwitchedFolderListLayout(look: FolderListViewLook, nextLayout: FolderListLayout): Partial<FolderListViewLook> {
+  if (look.layout === nextLayout) return {};
+  const currentSerialized = JSON.stringify(look.lines);
+  const matchesPreset = Object.values(FOLDER_LIST_LAYOUT_PRESETS).some((preset) => JSON.stringify(preset.lines) === currentSerialized);
+  return matchesPreset ? { ...FOLDER_LIST_LAYOUT_PRESETS[nextLayout], layout: nextLayout } : { layout: nextLayout };
+}
 
 type Lines = readonly FolderListViewLine[];
 const IMAGE_LINE: FolderListViewLine = [{ field: 'image' }];

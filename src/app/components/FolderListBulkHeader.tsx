@@ -54,19 +54,18 @@ export function FolderListBulkHeader({ actions, onAddToDive, onAddToIndex, picki
   return (
     <div
       aria-label={t('desktop.folderList.pick')}
-      className="folder-list-header relative flex flex-wrap items-center gap-3 border-b border-transparent pb-3"
+      className="folder-list-header relative flex min-h-8 flex-wrap items-center gap-3 border-b border-transparent pb-3"
       role="toolbar"
     >
-      <div className="flex items-center gap-1">
-        <FolderListSelectAllBox
-          allPicked={picking.allPicked}
-          onToggle={picking.toggleAll}
-          somePicked={picking.somePicked}
-        />
-        <span className="text-[13px] font-medium tabular-nums text-foreground">
-          {t('desktop.folderList.pick.count', { count: String(picking.pickedIds.length) })}
-        </span>
-      </div>
+      <FolderListSelectAllBox
+        allPicked={picking.allPicked}
+        className="absolute -left-[22px] top-[7px]"
+        onToggle={picking.toggleAll}
+        somePicked={picking.somePicked}
+      />
+      <span className="text-[13px] font-medium tabular-nums text-foreground">
+        {t('desktop.folderList.pick.count', { count: String(picking.pickedIds.length) })}
+      </span>
       <FolderListBulkActionsMenu actions={actions} onAddToDive={onAddToDive} onAddToIndex={onAddToIndex} />
       <div className="ml-auto flex items-center gap-2">
         <FolderListPickUndoNotice onDismiss={actions.dismissResult} result={actions.result} />

@@ -19,7 +19,7 @@ export function createFieldHost(field: FolderListField, asBlock = false) {
   return host;
 }
 
-/** Draws the template lines into the contentEditable root, reusing stable chip hosts for React portals. */
+/** Draws the template lines into the contentEditable root, reusing stable chip hosts and reflecting right alignment. */
 export function fillTemplate(
   root: HTMLElement,
   lines: readonly FolderListViewLine[],
@@ -28,14 +28,22 @@ export function fillTemplate(
 ) {
   root.replaceChildren(...lines.flatMap((line) => {
     const row = document.createElement('div');
-    row.className = 'min-h-[28px]';
+    const hasRight = line.some((part) => 'field' in part && part.field !== 'image' && part.align === 'right');
+    row.className = hasRight ? 'flex min-h-[28px] flex-wrap items-center gap-x-1' : 'min-h-[28px]';
+    let pushedRight = false;
     for (const part of line) {
       if ('text' in part) {
         row.append(part.text);
       } else if (part.field !== 'image') {
-        row.append(CARET_SPACE, getHost(part.field), CARET_SPACE);
+        const host = getHost(part.field);
+        const pushRight = part.align === 'right' && !pushedRight;
+        if (pushRight) pushedRight = true;
+        host.className = `my-0.5 inline-flex max-w-full align-middle${pushRight ? ' ml-auto' : ''}`;
+        row.append(CARET_SPACE, host, CARET_SPACE);
       } else if (includeImage) {
-        row.append(getHost('image'));
+        const host = getHost('image');
+        host.className = 'my-0.5 block w-fit max-w-full';
+        row.append(host);
       }
     }
     return row.childNodes.length > 0 ? [row] : [];

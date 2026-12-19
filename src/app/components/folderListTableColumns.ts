@@ -6,7 +6,7 @@ import {
 import { folderListFieldKind } from '../../features/nodes/model/folderListFields';
 
 const IMAGE_COLUMN_PX = 72;
-const EDIT_ADD_COLUMN_PX = 86;
+const EDIT_ADD_COLUMN_PX = 100;
 
 /** Table columns are simply the fields in `lines`, in order—image is equal to every other field. */
 export function resolveFolderListColumns(look: FolderListViewLook): FolderListField[] {
@@ -17,10 +17,10 @@ export const isNumberColumn = (field: FolderListField) => field !== 'image' && f
 
 export function defaultFolderListColumnWidth(field: FolderListField): { grow: number; min: number } {
   if (field === 'image') return { grow: 0, min: IMAGE_COLUMN_PX };
-  if (field === 'title') return { grow: 3, min: 160 };
-  if (field === 'opening') return { grow: 2, min: 150 };
-  if (field === 'author') return { grow: 1, min: 96 };
-  return { grow: 0, min: { date: 102, enum: 108, number: 72, text: 108 }[folderListFieldKind(field)] };
+  if (field === 'title') return { grow: 3, min: 180 };
+  if (field === 'opening') return { grow: 5, min: 200 };
+  if (field === 'author') return { grow: 1, min: 92 };
+  return { grow: 0, min: { date: 100, enum: 104, number: 66, text: 104 }[folderListFieldKind(field)] };
 }
 
 /** Every row is its own grid, so columns line up because all rows share these widths. */

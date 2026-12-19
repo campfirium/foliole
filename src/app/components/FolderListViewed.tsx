@@ -85,10 +85,14 @@ export function FolderListViewed(props: FolderListViewedProps) {
       picking={picking}
     />
   ) : undefined;
-  const titleLeadingControl = draft.isEditing ? null : (
+  const marginControl = draft.isEditing ? null : (
     <FolderListSelectAllBox
-      allPicked={picking.allPicked} disabled={state.filteredNodes.length === 0}
-      onToggle={picking.toggleAll} somePicked={picking.somePicked} subtle
+      allPicked={picking.allPicked}
+      className="absolute -left-[22px] top-[7px]"
+      disabled={state.filteredNodes.length === 0}
+      onToggle={picking.toggleAll}
+      somePicked={picking.somePicked}
+      subtle
     />
   );
   return (
@@ -100,9 +104,10 @@ export function FolderListViewed(props: FolderListViewedProps) {
           headerNotice={!picking.isPicking ? <FolderListPickUndoNotice onDismiss={pickActions.dismissResult} result={pickActions.result} /> : null}
           headerOverride={headerOverride}
           itemCountLabel={state.searchQuery.trim() ? state.itemCountLabel : state.searchResultLabel ?? state.itemCountLabel}
+          marginControl={marginControl}
           onChangeSearchQuery={state.setSearchQuery} onChangeSortDirection={state.updateSortDirection} onChangeSortKey={state.updateSortKey}
           searchQuery={state.searchQuery} searchResultLabel={state.searchQuery.trim() ? state.searchResultLabel : null}
-          sortDirection={state.sortDirection} sortKey={state.sortKey} t={t} titleLeadingControl={titleLeadingControl}
+          sortDirection={state.sortDirection} sortKey={state.sortKey} t={t}
           viewControls={<FolderListHeaderActions nodesById={props.nodesById} trashedNodeIds={props.trashedNodeIds ?? []} viewed={viewed} />}
           wide={look.layout === 'table'}
         >

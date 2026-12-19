@@ -36,8 +36,8 @@ export function DocumentPanelHeaderNavigation(props: DocumentPanelHeaderNavigati
 
 export function FolderListHeaderNavigation(props: DocumentPanelHeaderNavigationProps) {
   return (
-    <div className="group h-12 w-28">
-      <div className="opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-within:opacity-100">
+    <div className="group relative h-3.5 w-20">
+      <div className="pointer-events-none absolute left-0 top-0.5 opacity-0 transition-opacity duration-150 group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100">
         <DocumentPanelHeaderNavigation {...props} />
       </div>
     </div>

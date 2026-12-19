@@ -29,7 +29,7 @@ export function FolderListAddField({ label, onAdd, used }: {
   return (
     <AppDropdownMenu onOpenChange={(open) => { if (!open) setShowsMore(false); }}>
       <AppDropdownMenuTrigger asChild>
-        <AppButton className="px-2 text-[rgb(var(--role-accent-rgb))]" disabled={available.length === 0} size="sm" variant="ghost">
+        <AppButton className="shrink-0 whitespace-nowrap px-2 text-[rgb(var(--role-accent-rgb))]" disabled={available.length === 0} size="sm" variant="ghost">
           + {label ?? t('desktop.folderList.field.add')}
         </AppButton>
       </AppDropdownMenuTrigger>

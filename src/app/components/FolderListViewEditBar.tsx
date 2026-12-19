@@ -6,7 +6,7 @@ import {
   FOLDER_LIST_LAYOUTS,
   type FolderListViewLook
 } from '../../../lib/platform/folderListViewLook';
-import { canSaveFolderListLook } from '../../features/nodes/model/folderListViewEdits';
+import { canSaveFolderListLook, withSwitchedFolderListLayout } from '../../features/nodes/model/folderListViewEdits';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import {
   AppButton,
@@ -112,7 +112,7 @@ export function FolderListViewEditBar({ folderCount, isNew, look, onCancel, onCh
     >
       <Choice
         label={t('desktop.folderList.view.layout')}
-        onChoose={(layout) => onChange({ layout })}
+        onChoose={(layout) => onChange(withSwitchedFolderListLayout(look, layout))}
         options={FOLDER_LIST_LAYOUTS.map((value) => ({ label: folderListLayoutLabel(value, t), value }))}
         value={look.layout}
       />

@@ -103,18 +103,20 @@ export function FolderListTable({ isEditing, look, nodes, readRow, renderHeading
   );
 }
 
-function TableCell({ field, openField, part, row }: {
+function TableCell({ field, hasMultiLine, openField, part, row }: {
   field: FolderListTextField;
+  hasMultiLine: boolean;
   openField: FolderListField | undefined;
   part: FolderListFieldPart | undefined;
   row: FolderListTableRow;
 }) {
   const text = field === 'title' ? row.title : row.readCell(field);
   const align = part?.align ?? (isNumberColumn(field) ? 'right' : 'left');
-  const maxLines = part?.maxLines ?? 1;
+  const rawMaxLines = part?.maxLines ?? 1;
+  const maxLines: FolderListFieldMaxLines = field === 'title' && hasMultiLine && rawMaxLines === 1 ? 2 : rawMaxLines;
   const styleClass = field === 'title' || part?.style === 'primary'
-    ? 'text-[15px] text-foreground'
-    : part?.style === 'body' ? 'text-[13.5px] text-foreground/74' : 'text-[13px] text-foreground/64';
+    ? 'text-[14.5px] leading-5 text-foreground'
+    : part?.style === 'body' ? 'text-[13.5px] leading-5 text-foreground/74' : 'text-[13px] leading-5 text-foreground/64';
   const body = field === 'state' && text ? (
     <span className={`inline-flex min-w-0 max-w-full items-center gap-1.5 ${align === 'right' ? 'justify-end' : ''}`}>
       <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${stateDotClass(row.readingState)}`} />
@@ -164,12 +166,12 @@ function TableRow(props: FolderListTableRow & {
       role="row"
       style={props.style}
     >
-      <FolderListPickBox className="-left-[17px] top-1/2 -translate-y-1/2" {...props} />
+      <FolderListPickBox className={`-left-[22px] ${props.hasMultiLine ? 'top-[14px]' : 'top-1/2 -translate-y-1/2'}`} {...props} />
       {props.fields.map((field) => (
         field === 'image' ? (
           <ImageCell key={field} look={props.look} nodeId={props.node.id} onOpen={openField ? null : { handler: props.onOpenTitle ?? props.onClick, title: props.title }} />
         ) : (
-          <TableCell field={field} key={field} openField={openField} part={props.partsByField.get(field)} row={props} />
+          <TableCell field={field} hasMultiLine={props.hasMultiLine} key={field} openField={openField} part={props.partsByField.get(field)} row={props} />
         )
       ))}
     </div>
@@ -186,7 +188,7 @@ function OpenButton({ align = 'left', children, onClick, title }: {
   return (
     <button
       aria-label={`Open ${title}`}
-      className={`block w-full hover:underline ${align === 'right' ? 'text-right' : 'text-left'}`}
+      className={`block w-full transition-colors hover:text-[rgb(var(--role-accent-rgb))] ${align === 'right' ? 'text-right' : 'text-left'}`}
       onClick={onClick}
       type="button"
     >

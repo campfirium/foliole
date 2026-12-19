@@ -1,8 +1,30 @@
-import { useEffect, useRef } from 'react';
-
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 
-/** Row or card checkbox: subtle on hover at rest, always visible once checked or while multi-selecting. */
+function CheckboxGlyph({ checked, indeterminate }: { checked: boolean; indeterminate?: boolean }) {
+  if (indeterminate) {
+    return (
+      <svg aria-hidden="true" className="h-2.5 w-2.5" viewBox="0 0 12 12">
+        <path d="M2.5 6h7" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+      </svg>
+    );
+  }
+  if (checked) {
+    return (
+      <svg aria-hidden="true" className="h-2.5 w-2.5" viewBox="0 0 12 12">
+        <path d="M2.4 6.2 4.8 8.6 9.6 3.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+      </svg>
+    );
+  }
+  return null;
+}
+
+function boxClass(active: boolean) {
+  return active
+    ? 'border-[rgb(var(--role-accent-rgb))] bg-[rgb(var(--role-accent-rgb))] text-white'
+    : 'border-foreground/28 bg-[var(--role-content-bg)] text-transparent hover:border-foreground/55';
+}
+
+/** Crisp Foliole-native item checkbox aligned in the left gutter (or card corner). */
 export function FolderListPickBox({ className, hasAnyPicked = false, onPick, picked, title }: {
   className: string;
   hasAnyPicked?: boolean;
@@ -16,46 +38,51 @@ export function FolderListPickBox({ className, hasAnyPicked = false, onPick, pic
     ? 'opacity-100'
     : 'opacity-0 group-hover/item:opacity-100 focus-visible:opacity-100';
   return (
-    <input
+    <button
+      aria-checked={picked}
       aria-label={t('desktop.folderList.pick.one', { title })}
-      checked={picked}
-      className={`absolute z-local-control m-0 h-3.5 w-3.5 cursor-pointer accent-[rgb(var(--role-accent-rgb))] transition-opacity ${visibility} ${className}`}
-      onChange={() => undefined}
+      className={`absolute z-local-control inline-flex h-[15px] w-[15px] cursor-pointer items-center justify-center rounded-[4px] border transition-all ${boxClass(picked)} ${visibility} ${className}`}
       onClick={(event) => {
         event.stopPropagation();
         onPick(event.shiftKey);
       }}
-      type="checkbox"
-    />
+      role="checkbox"
+      type="button"
+    >
+      <CheckboxGlyph checked={picked} />
+    </button>
   );
 }
 
-/** Unified select-all / indeterminate / clear checkbox placed before the folder title and in the bulk header. */
-export function FolderListSelectAllBox({ allPicked, disabled = false, onToggle, somePicked, subtle = false }: {
+/** Unified tri-state select-all checkbox anchored in the same left column as row checkboxes, above navigation overlays. */
+export function FolderListSelectAllBox({ allPicked, className = '', disabled = false, onToggle, somePicked, subtle = false }: {
   allPicked: boolean;
+  className?: string;
   disabled?: boolean;
   onToggle: () => void;
   somePicked: boolean;
   subtle?: boolean;
 }) {
   const t = useTranslation();
-  const ref = useRef<HTMLInputElement | null>(null);
-  useEffect(() => {
-    if (ref.current) ref.current.indeterminate = somePicked;
-  }, [somePicked]);
+  const active = allPicked || somePicked;
   const label = allPicked ? t('desktop.folderList.pick.clear') : t('desktop.folderList.pick.all');
   return (
-    <input
+    <button
+      aria-checked={somePicked ? 'mixed' : allPicked}
       aria-label={label}
-      checked={allPicked}
-      className={`m-0 mr-1.5 h-3.5 w-3.5 shrink-0 cursor-pointer accent-[rgb(var(--role-accent-rgb))] transition-opacity ${
-        subtle && !allPicked && !somePicked ? 'opacity-35 hover:opacity-100 focus-visible:opacity-100' : 'opacity-100'
-      }`}
+      className={`z-floating inline-flex h-[15px] w-[15px] shrink-0 cursor-pointer items-center justify-center rounded-[4px] border transition-all disabled:cursor-default disabled:opacity-30 ${boxClass(active)} ${
+        subtle && !active ? 'opacity-45 hover:opacity-100 focus-visible:opacity-100' : 'opacity-100'
+      } ${className}`}
       disabled={disabled}
-      onChange={onToggle}
-      ref={ref}
+      onClick={(event) => {
+        event.stopPropagation();
+        onToggle();
+      }}
+      role="checkbox"
       title={label}
-      type="checkbox"
-    />
+      type="button"
+    >
+      <CheckboxGlyph checked={allPicked} indeterminate={somePicked} />
+    </button>
   );
 }

@@ -8,6 +8,7 @@ import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { FolderListAddField } from './FolderListAddField';
 import { FolderListFieldChip } from './FolderListFieldChip';
 import { findTemplateLine, moveBlockBetweenLines, moveBlockToPoint } from './folderListTemplateDom';
+import { FolderListImagePlaceholderIcon } from './FolderListViewIcons';
 import { useFolderListTemplate } from './useFolderListTemplate';
 
 type Change = (patch: Partial<FolderListViewLook>) => void;
@@ -78,6 +79,21 @@ function DragMark({ mark }: { mark: { left: number; top: number; vertical: boole
   );
 }
 
+function HiddenImageToggle({ onShow }: { onShow: () => void }) {
+  const t = useTranslation();
+  return (
+    <button
+      className="inline-flex h-7 items-center gap-1 rounded-sm px-2 text-[12.5px] text-foreground/48 transition-colors hover:bg-[rgb(var(--role-ink-rgb)/0.06)] hover:text-foreground"
+      onClick={onShow}
+      type="button"
+    >
+      <FolderListImagePlaceholderIcon />
+      <span>{t('desktop.folderList.field.image')}</span>
+      <span className="text-[11px] text-foreground/40">· {t('desktop.folderList.image.hide')}</span>
+    </button>
+  );
+}
+
 /** Directly editable in-place template (type text and press Enter directly; drag atomic field chips anywhere). */
 export function FolderListTemplateEditor({ look, onChange }: { look: FolderListViewLook; onChange: Change }) {
   const t = useTranslation();
@@ -113,8 +129,9 @@ export function FolderListTemplateEditor({ look, onChange }: { look: FolderListV
           suppressContentEditableWarning
           tabIndex={0}
         />
-        <div className="-ml-2 mt-0.5">
+        <div className="-ml-2 mt-0.5 flex flex-wrap items-center gap-1">
           <FolderListAddField onAdd={template.insert} used={listFolderListFields(look.lines)} />
+          {!look.imageShown ? <HiddenImageToggle onShow={() => template.insert('image')} /> : null}
         </div>
       </div>
       {inlineParts.map((part) => createPortal(

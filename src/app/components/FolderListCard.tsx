@@ -17,7 +17,7 @@ export function FolderListCard(props: FolderListEntryProps) {
   const image = useFolderListCardImage(node.id);
   return (
     <li className="group/item relative flex min-w-0 list-none">
-      <FolderListPickBox className="left-[-3px] top-[21px]" {...props} />
+      <FolderListPickBox className="left-3 top-3 shadow-sm" {...props} />
       <button
         aria-label={`Open ${props.title}`}
         className={`flex w-full min-w-0 flex-col justify-start rounded-md px-2 text-left transition-colors ${CARD_GAP[look.density]} ${

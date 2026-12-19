@@ -65,8 +65,6 @@ async function switchToCardsWithImage(page: Page) {
   const settings = page.getByRole('group', { name: /^(Edit view|编辑视图)$/ });
   await settings.getByRole('button', { name: /^(Layout|布局) / }).click();
   await page.getByRole('menuitem', { name: /^(Cards|卡片)$/ }).click();
-  await folderList(page).getByRole('button', { name: /^\+ (Field|字段)$/ }).click();
-  await page.getByRole('menuitem', { name: /^(Image|图片)$/ }).click();
   await settings.getByRole('button', { name: /^(Save|保存)$/ }).click();
   await expect(folderList(page).getByTestId('folder-list-card-row').first()).toBeVisible();
 }
@@ -188,8 +186,6 @@ test('edits every layout in place, filters a table and tidies picked topics via 
   expect(cardsFrame.target).toBeLessThan(cardsFrame.bar / 2);
 
   await chooseLayout(/^(Table|表格)$/);
-  await list.getByRole('button', { name: /^\+ (Column|列)$/ }).click();
-  await page.getByRole('menuitem', { name: /^(Reading state|阅读状态)$/ }).click();
   await shot('table-editing');
   await settings.getByRole('button', { name: /^(Save|保存)$/ }).click();
 
@@ -201,6 +197,12 @@ test('edits every layout in place, filters a table and tidies picked topics via 
   await page.getByRole('textbox', { name: /^(Contains…|包含…)$/ }).fill('topic 5');
   await page.keyboard.press('Escape');
   await expect(list.getByTestId('folder-list-count')).toHaveText('11 / 60');
+
+  await list.getByRole('checkbox', { name: /^(Select all|全选)$/ }).click();
+  const selectAllBar = list.getByRole('toolbar', { name: /^(Select several|多选)$/ });
+  await expect(selectAllBar).toContainText('11');
+  await selectAllBar.getByRole('checkbox', { name: /^(Clear|全部清除)$/ }).click();
+  await expect(selectAllBar).toHaveCount(0);
 
   await list.getByRole('checkbox', { name: /^(Select Cards topic 59|选择 Cards topic 59)$/ }).click({ force: true });
   await list.getByRole('checkbox', { name: /^(Select Cards topic 57|选择 Cards topic 57)$/ }).click({ force: true, modifiers: ['Shift'] });

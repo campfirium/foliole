@@ -10,6 +10,7 @@ import {
   listFolderListFields,
   withFolderListField,
   withMovedFolderListField,
+  withSwitchedFolderListLayout,
   withUpdatedFolderListField,
   withoutFolderListField
 } from './folderListViewEdits';
@@ -78,4 +79,19 @@ it('combines conditions on different columns and offers a choice for nodes witho
   expect(keep({ priority: { values: [''] } })).toEqual(['c']);
   expect(keep({ priority: { values: ['1'] }, title: { contains: 'TITLE B' } })).toEqual(['b']);
   expect(countFolderListFieldValues(nodes, 'priority', data)).toEqual(new Map([['1', 2], ['', 1]]));
+});
+
+it('switches untouched layout presets to tailored Cards/Table fields while preserving custom fields', () => {
+  const defaultList = BUILT_IN_FOLDER_LIST_VIEWS.default;
+  const asCards = { ...defaultList, ...withSwitchedFolderListLayout(defaultList, 'cards') };
+  expect(asCards.imageShown).toBe(true);
+  expect(listFolderListFields(asCards.lines)).toEqual(['image', 'title', 'opening', 'author', 'dateImported']);
+
+  const asTable = { ...asCards, ...withSwitchedFolderListLayout(asCards, 'table') };
+  expect(asTable.imageShown).toBe(false);
+  expect(listFolderListFields(asTable.lines)).toEqual(['title', 'author', 'state', 'excerpts', 'items', 'dateSaved']);
+
+  const custom = { ...asTable, lines: withoutFolderListField(asTable.lines, 'author') };
+  const customAsList = { ...custom, ...withSwitchedFolderListLayout(custom, 'list') };
+  expect(listFolderListFields(customAsList.lines)).toEqual(['title', 'state', 'excerpts', 'items', 'dateSaved']);
 });

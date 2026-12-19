@@ -16,9 +16,9 @@ const LIST_STYLE_CLASSES: Record<FolderListFieldStyle, string> = {
 };
 
 const CARD_STYLE_CLASSES: Record<FolderListFieldStyle, string> = {
-  body: 'text-[13px] leading-[21px] text-foreground/74',
-  muted: 'text-[12px] leading-[18px] text-foreground/56',
-  primary: 'text-[15px] font-normal leading-[22px] text-foreground'
+  body: 'text-[13px] leading-[20px] text-foreground/72',
+  muted: 'text-[12px] leading-[18px] text-foreground/54',
+  primary: 'text-[14.5px] font-medium leading-[21px] text-foreground'
 };
 
 function pieceTestId(piece: Extract<FolderListShownPiece, { kind: 'field' }>, nodeId: string) {
