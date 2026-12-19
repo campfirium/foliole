@@ -229,3 +229,50 @@ test('moves downward reading from the lower trigger back near the top of the rea
     path: BAND_FOLLOW_SCREENSHOT
   });
 });
+
+test('marks a long paragraph once it reaches the reading line', async ({ desktopWindow }) => {
+  await expectWorkspaceShell(desktopWindow);
+  await openScrollableDocument(desktopWindow);
+  await desktopWindow.evaluate(async () => {
+    const api = globalThis.window?.__folioleWorkspaceDebug;
+    const long = (name: string) => `${name} ${'keeps going well past a full screen of text. '.repeat(150)}`;
+    const content = ['Opening line.', long('First long'), 'Short line.', long('Second long'), long('Third long')].join('\n\n');
+    const id = 'playwright-immersive-long-paragraphs';
+    await api?.seedNodes?.([{ content, id, kind: 'topic', title: 'Immersive Long Paragraphs' }]);
+    await api?.openNode?.(id);
+  });
+  await expect.poll(() => desktopWindow.evaluate(() =>
+    globalThis.window?.__folioleDebug?.getEditorContent?.('prompt-editor').includes('Third long') ?? false
+  )).toBe(true);
+  await desktopWindow.keyboard.press(IMMERSIVE_READING_KEY);
+  await desktopWindow.waitForTimeout(300);
+
+  const scroller = desktopWindow.locator('.prompt-editor-host .cm-scroller');
+  const box = await scroller.boundingBox();
+  if (!box) throw new Error('missing editor box');
+  await desktopWindow.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+
+  const readLines = () => scroller.evaluate((element) => {
+    const viewport = element.getBoundingClientRect();
+    const readingLine = viewport.top + viewport.height * 0.15;
+    const lines = Array.from(element.querySelectorAll('.cm-line')).filter((line) => line.textContent?.trim());
+    const name = (line: Element | undefined) => line?.textContent?.trim().slice(0, 11) ?? null;
+    return {
+      atReadingLine: name(lines.find((line) => {
+        const rect = line.getBoundingClientRect();
+        return rect.top <= readingLine && rect.bottom >= readingLine;
+      })),
+      marked: name(lines.find((line) => line.classList.contains('cm-paragraph-marker-line')))
+    };
+  });
+  const seen = new Set<string>();
+  for (let step = 0; step < 150 && !seen.has('Third long '); step += 1) {
+    await desktopWindow.mouse.wheel(0, 40);
+    await desktopWindow.waitForTimeout(60);
+    const { atReadingLine, marked } = await readLines();
+    if (!atReadingLine) continue;
+    expect(marked).toBe(atReadingLine);
+    seen.add(atReadingLine);
+  }
+  expect([...seen]).toEqual(expect.arrayContaining(['First long ', 'Second long', 'Third long ']));
+});

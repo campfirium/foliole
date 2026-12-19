@@ -16,7 +16,8 @@ export function resolvePrimaryVisiblePosition(view: EditorView) {
     .map((element) => {
       const rect = element.getBoundingClientRect();
       return {
-        distance: Math.abs((rect.top + rect.bottom) / 2 - anchorY),
+        // A whole paragraph is one wrapped line, so measure to its edges: measuring to its middle favors short ones.
+        distance: Math.max(rect.top - anchorY, anchorY - rect.bottom, 0),
         rect,
         text: element.textContent?.trim() ?? ''
       };
