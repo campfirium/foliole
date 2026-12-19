@@ -172,7 +172,7 @@ it('previews cards per row while editing, drops it on cancel and saves it for ev
 
   chooseView('Shelf', 'Edit view');
   choosePerRow(2);
-  fireEvent.click(screen.getByRole('button', { name: 'Save to 2 folders' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
   expect(cardsInFirstRow()).toBe(2);
   await waitFor(() => expect(saved).toMatchObject({ views: { shelf: { cardsPerRow: 2 } } }));
   view.unmount();

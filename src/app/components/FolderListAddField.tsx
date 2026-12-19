@@ -15,23 +15,29 @@ import { folderListFieldLabel } from './folderListFieldLabels';
 
 const LESS_USED = new Set<FolderListField>(['lastHandled', 'nextAt', 'priority', 'reads']);
 
-/** Offers the fields the view does not have yet, the less used ones behind "More". */
-export function FolderListAddField({ onAdd, used }: { onAdd: (field: FolderListField) => void; used: readonly FolderListField[] }) {
+/** Offers all unused fields including image; less common scheduling fields stay behind "More". */
+export function FolderListAddField({ label, onAdd, used }: {
+  label?: string;
+  onAdd: (field: FolderListField) => void;
+  used: readonly FolderListField[];
+}) {
   const t = useTranslation();
   const [showsMore, setShowsMore] = useState(false);
-  const available = FOLDER_LIST_FIELDS.filter((field) => field !== 'image' && !used.includes(field));
+  const available = FOLDER_LIST_FIELDS.filter((field) => !used.includes(field));
   const main = available.filter((field) => !LESS_USED.has(field));
   const more = available.filter((field) => LESS_USED.has(field));
   return (
     <AppDropdownMenu onOpenChange={(open) => { if (!open) setShowsMore(false); }}>
       <AppDropdownMenuTrigger asChild>
-        <AppButton className="px-2" disabled={available.length === 0} size="sm" variant="ghost">
-          + {t('desktop.folderList.field.add')}
+        <AppButton className="px-2 text-[rgb(var(--role-accent-rgb))]" disabled={available.length === 0} size="sm" variant="ghost">
+          + {label ?? t('desktop.folderList.field.add')}
         </AppButton>
       </AppDropdownMenuTrigger>
       <AppDropdownMenuContent align="start" sideOffset={4}>
         {(showsMore ? more : main).map((field) => (
-          <AppDropdownMenuItem key={field} onSelect={() => onAdd(field)}>{folderListFieldLabel(field, t)}</AppDropdownMenuItem>
+          <AppDropdownMenuItem key={field} onSelect={() => onAdd(field)}>
+            {folderListFieldLabel(field, t)}
+          </AppDropdownMenuItem>
         ))}
         {!showsMore && more.length > 0 ? (
           <>

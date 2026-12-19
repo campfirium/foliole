@@ -3,13 +3,20 @@ import { useRef, type CSSProperties } from 'react';
 import type { FolderListField, FolderListViewLook } from '../../../lib/platform/folderListViewLook';
 import type { FolderListFieldData, FolderListTextField } from '../../features/nodes/model/folderListFields';
 import { countFolderListFieldValues, type FolderListFilter, type FolderListFilters } from '../../features/nodes/model/folderListFilters';
-import { withMovedFolderListField, withoutFolderListField } from '../../features/nodes/model/folderListViewEdits';
+import {
+  listFolderListFieldParts,
+  listFolderListFields,
+  patchFolderListLines,
+  withFolderListField,
+  withMovedFolderListField
+} from '../../features/nodes/model/folderListViewEdits';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 
+import { FolderListAddField } from './FolderListAddField';
 import { FolderListColumnMenu } from './FolderListColumnMenu';
+import { FolderListFieldChip } from './FolderListFieldChip';
 import { folderListFieldLabel } from './folderListFieldLabels';
-import { FolderListImagePanel } from './FolderListImagePanel';
 import { isNumberColumn } from './folderListTableColumns';
 import type { FolderListSortChoice } from './useRememberedFolderListSort';
 
@@ -43,46 +50,56 @@ export function FolderListTableHeading({ data, fields, filters, grid, nodes, onF
   );
 }
 
-/** Editing a table happens in its heading: drag a column to move it, or take it out. */
+/** Editing a table happens right in its heading: every column—including image—is the same atomic field chip. */
 export function FolderListTableHeadingEditor({ fields, grid, look, onChange }: {
-  fields: FolderListField[]; grid: CSSProperties; look: FolderListViewLook; onChange: (patch: Partial<FolderListViewLook>) => void;
+  fields: FolderListField[];
+  grid: CSSProperties;
+  look: FolderListViewLook;
+  onChange: (patch: Partial<FolderListViewLook>) => void;
 }) {
   const t = useTranslation();
   const dragged = useRef<FolderListField | null>(null);
+  const partsByField = new Map(listFolderListFieldParts(look.lines).map((part) => [part.field, part]));
   return (
-    <div className={`${ROW_CLASS} mb-3 items-start py-1.5`} data-view-edit="target" role="row" style={grid}>
+    <div
+      className={`${ROW_CLASS} mb-2 rounded-lg border-[1.5px] border-[rgb(var(--role-accent-rgb)/0.52)] bg-[rgb(var(--role-accent-rgb)/0.04)] py-1.5`}
+      data-view-edit="target"
+      role="row"
+      style={grid}
+    >
       {fields.map((field) => {
-        const label = folderListFieldLabel(field, t);
+        const part = partsByField.get(field) ?? { field };
         return (
           <div
-            className="min-w-0 px-1" draggable key={field} role="columnheader"
-            onDragEnd={() => { dragged.current = null; }}
+            className="min-w-0 px-1"
+            key={field}
             onDragOver={(event) => { if (dragged.current) event.preventDefault(); }}
-            onDragStart={(event) => {
-              dragged.current = field;
-              event.dataTransfer.setData('text/plain', '');
-            }}
             onDrop={(event) => {
               if (!dragged.current) return;
               event.preventDefault();
-              onChange({ lines: withMovedFolderListField(look.lines, dragged.current, field) });
+              onChange(patchFolderListLines(withMovedFolderListField(look.lines, dragged.current, field)));
+              dragged.current = null;
             }}
+            role="columnheader"
           >
-            {field === 'image' ? <FolderListImagePanel look={look} onChange={onChange} /> : (
-              <span className="flex max-w-full cursor-grab items-center rounded-md bg-[rgb(var(--role-ink-rgb)/0.09)] pl-2 text-[13px] leading-6 text-foreground">
-                <span className="truncate">{label}</span>
-                <button
-                  aria-label={t('desktop.folderList.field.remove', { label })}
-                  className="ml-auto px-1.5 text-foreground/50 hover:text-foreground"
-                  onClick={() => onChange({ lines: withoutFolderListField(look.lines, field) })} type="button"
-                >
-                  ✕
-                </button>
-              </span>
-            )}
+            <FolderListFieldChip
+              fullWidth
+              look={look}
+              onChange={onChange}
+              onDragEnd={() => { dragged.current = null; }}
+              onDragStart={(source) => { dragged.current = source; }}
+              part={part}
+            />
           </div>
         );
       })}
+      <div className="px-1" role="columnheader">
+        <FolderListAddField
+          label={t('desktop.folderList.table.addColumn')}
+          onAdd={(field) => onChange(patchFolderListLines(withFolderListField(look.lines, field)))}
+          used={listFolderListFields(look.lines)}
+        />
+      </div>
     </div>
   );
 }

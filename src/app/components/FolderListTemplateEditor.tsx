@@ -1,120 +1,191 @@
-import { useRef, useState, type DragEvent } from 'react';
-import { createPortal } from 'react-dom';
+import { useRef, useState } from 'react';
 
-import type { FolderListViewLook } from '../../../lib/platform/folderListViewLook';
-import { listFolderListFields } from '../../features/nodes/model/folderListViewEdits';
+import type {
+  FolderListField,
+  FolderListFieldPart,
+  FolderListViewLine,
+  FolderListViewLook,
+  FolderListViewPart
+} from '../../../lib/platform/folderListViewLook';
+import {
+  listFolderListFields,
+  patchFolderListLines,
+  withFolderListField,
+  withMovedFolderListFieldToLine
+} from '../../features/nodes/model/folderListViewEdits';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 
 import { FolderListAddField } from './FolderListAddField';
-import { folderListFieldLabel } from './folderListFieldLabels';
-import { FolderListImagePanel } from './FolderListImagePanel';
-import { findTemplateLine, moveBlockBetweenLines, moveBlockToPoint } from './folderListTemplateDom';
-import { useFolderListTemplate } from './useFolderListTemplate';
+import { FolderListFieldChip } from './FolderListFieldChip';
 
 type Change = (patch: Partial<FolderListViewLook>) => void;
 
-const blockOf = (target: EventTarget) => target instanceof Element ? target.closest<HTMLElement>('[data-field]') : null;
-
-/** Dragging blocks: fields go anywhere in the text, the image between lines in cards and to either side in a list. */
-function useTemplateDrag(args: { commit: () => void; look: FolderListViewLook; onChange: Change; root: () => HTMLElement | null }) {
-  const dragged = useRef<HTMLElement | null>(null);
-  const [mark, setMark] = useState<{ left: number; top: number; vertical: boolean } | null>(null);
-  const isImage = () => dragged.current?.dataset.field === 'image';
-  const sideAt = (event: DragEvent<HTMLElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    return event.clientX < box.left + box.width / 2 ? 'left' as const : 'right' as const;
-  };
-  const goesBetweenLines = (event: DragEvent<HTMLElement>) => args.look.layout === 'cards'
-    && (isImage() || blockOf(event.target)?.dataset.field === 'image');
-  return {
-    handlers: {
-      onDragEnd: () => { dragged.current = null; setMark(null); },
-      onDragOver: (event: DragEvent<HTMLElement>) => {
-        const root = args.root();
-        if (!dragged.current || !root) return;
-        event.preventDefault();
-        const box = event.currentTarget.getBoundingClientRect();
-        if (args.look.layout === 'list' && isImage()) {
-          setMark({ left: sideAt(event) === 'left' ? 0 : box.width - 2, top: 0, vertical: true });
-          return;
-        }
-        const spot = goesBetweenLines(event) ? findTemplateLine(root, event.clientY, dragged.current) : null;
-        const line = spot?.line.getBoundingClientRect();
-        setMark(spot && line ? { left: 0, top: (spot.after ? line.bottom : line.top) - box.top, vertical: false } : null);
-      },
-      onDragStart: (event: DragEvent<HTMLElement>) => {
-        dragged.current = blockOf(event.target);
-        if (dragged.current) event.dataTransfer.setData('text/plain', '');
-      },
-      onDrop: (event: DragEvent<HTMLElement>) => {
-        const block = dragged.current;
-        const root = args.root();
-        if (!block || !root) return;
-        event.preventDefault();
-        if (args.look.layout === 'list' && isImage()) {
-          args.onChange({ imageSide: sideAt(event) });
-        } else {
-          if (goesBetweenLines(event)) moveBlockBetweenLines(root, block, event.clientY);
-          else moveBlockToPoint(root, block, event.clientX, event.clientY);
-          args.commit();
-        }
-        dragged.current = null;
-        setMark(null);
-      }
-    },
-    mark
-  };
+function splitLineParts(line: FolderListViewLine) {
+  const left: { index: number; part: FolderListViewPart }[] = [];
+  const right: { index: number; part: FolderListViewPart }[] = [];
+  line.forEach((part, index) => {
+    const next = line[index + 1];
+    const isRight = ('field' in part && part.align === 'right')
+      || ('text' in part && Boolean(next && 'field' in next && next.align === 'right'));
+    (isRight ? right : left).push({ index, part });
+  });
+  return { left, right };
 }
 
-/** The view's lines as editable text with field blocks in it, in the place and shape of one entry. */
-export function FolderListTemplateEditor({ look, onChange }: { look: FolderListViewLook; onChange: Change }) {
+function InlineTextInput({ onChange, onRemove, value }: {
+  onChange: (next: string) => void;
+  onRemove: () => void;
+  value: string;
+}) {
   const t = useTranslation();
-  const template = useFolderListTemplate(look, onChange, {
-    field: (field) => folderListFieldLabel(field, t),
-    remove: (field) => t('desktop.folderList.field.remove', { label: folderListFieldLabel(field, t) })
-  });
-  const drag = useTemplateDrag({ commit: template.commit, look, onChange, root: () => template.rootRef.current });
-  const inImage = (target: EventTarget) => blockOf(target)?.dataset.field === 'image';
-  const panel = <FolderListImagePanel look={look} onChange={onChange} />;
   return (
-    <div className="relative flex min-w-0 gap-4" data-view-edit="target" {...drag.handlers}>
-      {look.layout === 'list' ? (
-        <div className={`w-[248px] shrink-0 ${look.imageSide === 'left' ? '' : 'order-1'}`} data-field="image" draggable>{panel}</div>
-      ) : createPortal(panel, template.imageBlock)}
-      <div className="min-w-0 flex-1">
-        <div
-          aria-label={t('desktop.folderList.view.template')}
-          aria-multiline="true"
-          className="min-h-[60px] whitespace-pre-wrap break-words text-[15px] leading-[30px] text-foreground outline-none"
-          contentEditable
-          onClick={(event) => {
-            const remove = (event.target as Element).closest<HTMLElement>('[data-remove]');
-            if (!remove) return;
-            blockOf(remove)?.remove();
-            template.commit();
-          }}
-          onInput={(event) => { if (!inImage(event.target)) template.commit(); }}
-          onPaste={(event) => {
-            if (inImage(event.target)) return;
-            event.preventDefault();
-            document.execCommand('insertText', false, event.clipboardData.getData('text/plain'));
-          }}
-          ref={template.rootRef}
-          role="textbox"
-          spellCheck={false}
-          suppressContentEditableWarning
-          tabIndex={0}
-        />
-        <div className="-ml-2"><FolderListAddField onAdd={template.insert} used={listFolderListFields(look.lines)} /></div>
+    <input
+      aria-label={t('desktop.folderList.view.inlineText')}
+      className="min-w-[16px] rounded px-1 text-[12.5px] leading-5 text-foreground outline-none hover:bg-foreground/[0.05] focus:bg-[var(--role-content-bg)] focus:ring-1 focus:ring-[rgb(var(--role-accent-rgb)/0.5)]"
+      onBlur={() => { if (!value) onRemove(); }}
+      onChange={(event) => onChange(event.target.value)}
+      placeholder="…"
+      size={Math.max(2, value.length + 1)}
+      type="text"
+      value={value}
+    />
+  );
+}
+
+function updateLineText(lines: FolderListViewLine[], lineIndex: number, partIndex: number, text: string) {
+  return lines.map((entry, idx) => (
+    idx === lineIndex ? entry.map((part, pIdx) => (pIdx === partIndex ? { text } : part)) : entry
+  ));
+}
+
+function removeLineText(lines: FolderListViewLine[], lineIndex: number, partIndex: number) {
+  return lines
+    .map((entry, idx) => (idx === lineIndex ? entry.filter((_, pIdx) => pIdx !== partIndex) : entry))
+    .filter((entry) => entry.length > 0);
+}
+
+function LineDropGap({ onDrop }: { onDrop: () => void }) {
+  const [over, setOver] = useState(false);
+  return (
+    <div
+      className={`rounded transition-all ${over ? 'h-5 border border-dashed border-[rgb(var(--role-accent-rgb))] bg-[rgb(var(--role-accent-rgb)/0.1)]' : 'h-2'}`}
+      onDragLeave={() => setOver(false)}
+      onDragOver={(event) => { event.preventDefault(); setOver(true); }}
+      onDrop={(event) => { event.preventDefault(); setOver(false); onDrop(); }}
+    />
+  );
+}
+
+function EditableLine({ line, lineIndex, look, onChange, onDragEnd, onDragStart, onDropInto }: {
+  line: FolderListViewLine;
+  lineIndex: number;
+  look: FolderListViewLook;
+  onChange: Change;
+  onDragEnd: () => void;
+  onDragStart: (field: FolderListField) => void;
+  onDropInto: (lineIndex: number, asNewLine: boolean) => void;
+}) {
+  const t = useTranslation();
+  const [overLine, setOverLine] = useState(false);
+  const isImageLine = line.some((part) => 'field' in part && part.field === 'image');
+  const { left, right } = splitLineParts(line);
+  const renderEntry = ({ index, part }: { index: number; part: FolderListViewPart }) => (
+    'field' in part ? (
+      <FolderListFieldChip key={part.field} look={look} onChange={onChange} onDragEnd={onDragEnd} onDragStart={onDragStart} part={part} />
+    ) : (
+      <InlineTextInput
+        key={`t-${index}`}
+        onChange={(next) => onChange({ lines: updateLineText(look.lines, lineIndex, index, next) })}
+        onRemove={() => onChange({ lines: removeLineText(look.lines, lineIndex, index) })}
+        value={part.text}
+      />
+    )
+  );
+
+  return (
+    <>
+      <div
+        className={`flex min-h-8 flex-wrap items-center gap-1 rounded-md border border-dashed px-1 py-0.5 transition-colors ${
+          overLine ? 'border-[rgb(var(--role-accent-rgb))] bg-[rgb(var(--role-accent-rgb)/0.08)]' : 'border-transparent'
+        }`}
+        onDragLeave={() => setOverLine(false)}
+        onDragOver={(event) => { event.preventDefault(); setOverLine(true); }}
+        onDrop={(event) => { event.preventDefault(); setOverLine(false); onDropInto(lineIndex, false); }}
+      >
+        {left.map(renderEntry)}
+        {right.length > 0 ? <span className="min-w-2 flex-1" /> : null}
+        {right.map(renderEntry)}
+        {isImageLine ? null : (
+          <button
+            aria-label={t('desktop.folderList.view.addText')}
+            className="rounded px-1 text-[12px] text-foreground/40 hover:bg-foreground/[0.06] hover:text-foreground"
+            onClick={() => onChange({ lines: look.lines.map((entry, idx) => (idx === lineIndex ? [{ text: '' }, ...entry] : entry)) })}
+            title={t('desktop.folderList.view.addText')}
+            type="button"
+          >
+            T
+          </button>
+        )}
       </div>
-      {drag.mark ? (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute bg-[rgb(var(--role-accent-rgb))]"
-          style={drag.mark.vertical
-            ? { bottom: 0, left: drag.mark.left, top: 0, width: 2 }
-            : { height: 2, left: 0, right: 0, top: drag.mark.top }}
+      <LineDropGap onDrop={() => onDropInto(lineIndex + 1, true)} />
+    </>
+  );
+}
+
+/** Clean in-place template editor highlighted independently from the top edit bar. */
+export function FolderListTemplateEditor({ look, onChange }: { look: FolderListViewLook; onChange: Change }) {
+  const dragged = useRef<FolderListField | null>(null);
+  const isCard = look.layout === 'cards';
+  const imagePart = !isCard
+    ? look.lines.flat().find((part): part is FolderListFieldPart => 'field' in part && part.field === 'image') ?? null
+    : null;
+  const visibleLines = look.lines
+    .map((line, index) => ({
+      index,
+      line: isCard ? line : line.filter((part) => !('field' in part && part.field === 'image'))
+    }))
+    .filter((entry) => entry.line.length > 0);
+  const onDropInto = (targetIndex: number, asNewLine: boolean) => {
+    if (!dragged.current) return;
+    onChange(patchFolderListLines(withMovedFolderListFieldToLine(look.lines, dragged.current, targetIndex, asNewLine)));
+    dragged.current = null;
+  };
+  const body = (
+    <div className="flex min-w-0 flex-1 flex-col">
+      {visibleLines.map(({ index, line }) => (
+        <EditableLine
+          key={index}
+          line={line}
+          lineIndex={index}
+          look={look}
+          onChange={onChange}
+          onDragEnd={() => { dragged.current = null; }}
+          onDragStart={(field) => { dragged.current = field; }}
+          onDropInto={onDropInto}
         />
+      ))}
+      <div className="-ml-1.5 mt-0.5">
+        <FolderListAddField
+          onAdd={(field) => onChange(patchFolderListLines(withFolderListField(look.lines, field)))}
+          used={listFolderListFields(look.lines)}
+        />
+      </div>
+    </div>
+  );
+
+  return (
+    <div
+      className={`flex min-w-0 gap-4 rounded-xl border-[1.5px] border-[rgb(var(--role-accent-rgb)/0.52)] bg-[rgb(var(--role-accent-rgb)/0.035)] ${
+        isCard ? 'flex-col p-3' : `items-start p-3.5 ${imagePart && look.imageSide === 'left' ? 'flex-row-reverse' : ''}`
+      }`}
+      data-view-edit="target"
+    >
+      {body}
+      {imagePart ? (
+        <div className="flex w-28 shrink-0 flex-col items-center justify-center gap-1.5 self-stretch rounded-lg border border-dashed border-[var(--role-content-line)] bg-[var(--role-content-bg)]/70 p-2">
+          <FolderListFieldChip look={look} onChange={onChange} part={imagePart} />
+          <span className="text-[11px] text-foreground/50">{look.imageRatio.join(':')}</span>
+        </div>
       ) : null}
     </div>
   );

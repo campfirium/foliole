@@ -31,8 +31,8 @@ export function FolderListTable({ isEditing, look, nodes, readRow, renderHeading
 }) {
   const t = useTranslation();
   const position = useFolderListPosition(searchQuery, 'table');
-  const fields = resolveFolderListColumns(look, isEditing);
-  const { gridTemplateColumns, minWidth } = resolveFolderListTableGrid(fields, isEditing);
+  const fields = resolveFolderListColumns(look);
+  const { gridTemplateColumns, minWidth } = resolveFolderListTableGrid(fields, isEditing, look.columnWidths);
   const height = look.imageShown ? IMAGE_ROW_HEIGHT_PX : ROW_HEIGHT_PX;
   return (
     // The padding keeps the checkboxes left of the first column inside the part that scrolls sideways.

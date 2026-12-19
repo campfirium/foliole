@@ -136,8 +136,7 @@ it('makes a view from the current one, uses it here, and returns to the default 
   openMenu('View: Default');
   choose(/^New view/);
   await screen.findByRole('group', { name: 'Edit view' });
-  openMenu(/^Layout/);
-  choose('Table');
+  fireEvent.click(screen.getByRole('button', { name: 'Table' }));
   fireEvent.click(screen.getByRole('button', { name: 'Remove Author' }));
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(Object.values(stored().views)).toMatchObject([{ layout: 'table', name: 'Reading' }]));
@@ -149,6 +148,18 @@ it('makes a view from the current one, uses it here, and returns to the default 
   choose('Delete view');
   await screen.findByRole('button', { name: 'View: Default' });
   expect(stored().views).toEqual({});
+});
+
+it('saves an edited default view as a new view and configures any atomic field via sliders', async () => {
+  await renderFolder();
+  openMenu('View: Default');
+  choose(/^Edit view/);
+  openMenu('Configure Opening text');
+  fireEvent.click(screen.getByRole('button', { name: '2 lines' }));
+  fireEvent.keyDown(document.body, { key: 'Escape' });
+  fireEvent.click(screen.getByRole('button', { name: 'Save as…' }));
+  await waitFor(() => expect(Object.values(stored().views)).toMatchObject([{ name: 'Reading' }]));
+  expect(screen.getByRole('button', { name: 'View: Reading' })).toHaveTextContent('Reading');
 });
 
 it('picks several topics without opening them, and drops those that leave the list', async () => {

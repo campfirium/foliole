@@ -61,6 +61,7 @@ export function useFolderListViewDraft(args: {
     /** How many folders a save changes. */
     folderCount,
     isEditing: draft !== null,
+    isNew: draft?.isNew ?? false,
     payload,
     save: () => {
       if (!draft) return;
@@ -69,6 +70,14 @@ export function useFolderListViewDraft(args: {
         chooseFolderListView(listId, draft.id);
         args.onViewChange();
       }
+      setDraft(null);
+    },
+    saveAs: (name: string) => {
+      if (!draft) return;
+      const nextId = crypto.randomUUID();
+      saveFolderListViewLook(nextId, { ...draft.look, name });
+      chooseFolderListView(listId, nextId);
+      args.onViewChange();
       setDraft(null);
     },
     view: draft ?? current

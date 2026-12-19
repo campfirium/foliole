@@ -1,4 +1,4 @@
-import { useRef, type MouseEvent as ReactMouseEvent, type RefObject } from 'react';
+import type { MouseEvent as ReactMouseEvent, RefObject } from 'react';
 
 import { readFolderListFieldValue, readFolderListNodeTitle, type FolderListTextField } from '../../features/nodes/model/folderListFields';
 import { withFolderListFilter } from '../../features/nodes/model/folderListFilters';
@@ -9,7 +9,6 @@ import { useTranslation } from '../../shared/localization/LocalizationProvider';
 
 import { FolderListCard } from './FolderListCard';
 import { FolderListCards } from './FolderListCards';
-import { FolderListEditFrame } from './FolderListEditFrame';
 import type { FolderListEntryProps } from './folderListEntry';
 import { formatFolderListFieldValue } from './folderListFieldLabels';
 import { FolderListImageScope } from './FolderListImage';
@@ -106,22 +105,24 @@ function ViewedNodes(props: BodyProps) {
   );
 }
 
-/** The folder in its view. While editing, the settings and the edited part share one outline above the real entries. */
+/** The folder in its view. While editing, the settings bar and highlighted target sit cleanly separated. */
 export function FolderListViewedBody(props: BodyProps) {
   const t = useTranslation();
-  const containerRef = useRef<HTMLDivElement | null>(null);
   const { draft, look, sort, state } = props.viewed;
   return (
     <FolderListImageScope look={look}>
-      <div className="relative flex-1" ref={containerRef}>
+      <div className="relative flex-1">
         {draft.isEditing ? (
-          <>
-            <FolderListEditFrame bends={look.layout === 'cards'} containerRef={containerRef} />
-            <FolderListViewEditBar
-              folderCount={draft.folderCount} look={look} onCancel={draft.cancel} onChange={draft.change}
-              onSave={draft.save} sort={sort.viewSort}
-            />
-          </>
+          <FolderListViewEditBar
+            folderCount={draft.folderCount}
+            isNew={draft.isNew}
+            look={look}
+            onCancel={draft.cancel}
+            onChange={draft.change}
+            onSave={draft.save}
+            onSaveAs={draft.saveAs}
+            sort={sort.viewSort}
+          />
         ) : null}
         <ViewedNodes {...props} />
         {state.filteredNodes.length === 0 && state.childNodes.length > 0 ? (
