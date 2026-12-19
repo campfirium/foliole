@@ -20,8 +20,9 @@ import { FolderListLayoutIcon } from './FolderListViewIcons';
 import { countFoldersUsingView, type FolderListViewDraft } from './useFolderListViewDraft';
 
 /** Chooses this folder's view, and is the one place to edit, add, rename and delete views. */
-export function FolderListViewControls({ draft, nodesById, trashedNodeIds }: {
-  draft: FolderListViewDraft; nodesById: Record<string, Node>; trashedNodeIds: readonly string[];
+export function FolderListViewControls({ draft, menuOpen, nodesById, onMenuOpenChange, trashedNodeIds }: {
+  draft: FolderListViewDraft; menuOpen: boolean; nodesById: Record<string, Node>;
+  onMenuOpenChange: (open: boolean) => void; trashedNodeIds: readonly string[];
 }) {
   const t = useTranslation();
   const [managedId, setManagedId] = useState<string | null>(null);
@@ -30,7 +31,7 @@ export function FolderListViewControls({ draft, nodesById, trashedNodeIds }: {
   const label = folderListViewLabel(draft.view, t);
   const hasCustomName = Boolean(draft.view.look.name);
   return (
-    <AppDropdownMenu onOpenChange={(open) => { if (!open) setManagedId(null); }}>
+    <AppDropdownMenu open={menuOpen} onOpenChange={(open) => { onMenuOpenChange(open); if (!open) setManagedId(null); }}>
       <AppDropdownMenuTrigger asChild>
         <button
           aria-label={t('desktop.folderList.view.current', { label })}

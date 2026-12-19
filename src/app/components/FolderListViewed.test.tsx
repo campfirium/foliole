@@ -238,7 +238,7 @@ it('keeps the one-time custom views tip through Escape and the view menu until i
   window.localStorage.removeItem(FOLDER_LIST_VIEWS_CALLOUT_STORAGE_KEY);
   const view = await renderFolder();
   const tip = screen.getByTestId('folder-list-view-callout');
-  expect(tip).toHaveTextContent('Custom views (preview)');
+  expect(tip).toHaveTextContent('Custom views (Preview)');
   fireEvent.keyDown(document.body, { key: 'Escape' });
   openMenu(/^View: /);
   fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
@@ -248,4 +248,13 @@ it('keeps the one-time custom views tip through Escape and the view menu until i
 
   await renderFolder();
   expect(screen.queryByTestId('folder-list-view-callout')).toBeNull();
+});
+
+it('opens the view menu from the custom views tip without entering edit mode', async () => {
+  window.localStorage.removeItem(FOLDER_LIST_VIEWS_CALLOUT_STORAGE_KEY);
+  await renderFolder();
+  fireEvent.click(screen.getByRole('button', { name: 'Explore views' }));
+  expect(screen.getByRole('menuitem', { name: 'Edit view' })).toBeInTheDocument();
+  expect(screen.queryByTestId('folder-list-view-callout')).toBeNull();
+  expect(screen.queryByRole('group', { name: 'Edit view' })).toBeNull();
 });

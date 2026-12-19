@@ -34,7 +34,8 @@ interface FolderListViewedProps extends FolderListViewedSource {
   renderCurrentViewActions: (nodes: Node[]) => ReactNode;
 }
 
-function FolderListHeaderActions({ nodesById, trashedNodeIds, viewed }: {
+function FolderListHeaderActions({ menu, nodesById, trashedNodeIds, viewed }: {
+  menu: { open: boolean; setOpen: (open: boolean) => void };
   nodesById: Record<string, Node>;
   trashedNodeIds: readonly string[];
   viewed: FolderListViewedModel;
@@ -61,7 +62,9 @@ function FolderListHeaderActions({ nodesById, trashedNodeIds, viewed }: {
           sort={sort}
         />
       )}
-      <FolderListViewControls draft={draft} nodesById={nodesById} trashedNodeIds={trashedNodeIds} />
+      <FolderListViewControls
+        draft={draft} menuOpen={menu.open} nodesById={nodesById} onMenuOpenChange={menu.setOpen} trashedNodeIds={trashedNodeIds}
+      />
     </>
   );
 }
@@ -90,6 +93,11 @@ function useSurfaceHandlers({ isEditing, justDraggedRef, picking, setContextMenu
   return { onClick, onContextMenu };
 }
 
+function useViewMenu() {
+  const [open, setOpen] = useState(false);
+  return { open, setOpen };
+}
+
 /** A folder shown through one of the person's views: how it looks is the view's, what is in it is the folder's. */
 export function FolderListViewed(props: FolderListViewedProps) {
   const t = useTranslation();
@@ -100,6 +108,7 @@ export function FolderListViewed(props: FolderListViewedProps) {
   const marquee = useFolderListMarquee({ disabled: draft.isEditing, picking, surfaceRef: scrollElementRef });
   const pickActions = useFolderListPickActions(picking.pickedIds, props.onOpenMoveToNode, picking.clear);
   const addToDive = useWorkspaceAddToDive();
+  const viewMenu = useViewMenu();
   const [indexedIds, setIndexedIds] = useState<string[] | null>(null);
   const [contextMenu, setContextMenu] = useState<FolderListContextMenuState | null>(null);
   const selection = useFolderListSelection({
@@ -125,10 +134,10 @@ export function FolderListViewed(props: FolderListViewedProps) {
           onChangeSearchQuery={state.setSearchQuery} onChangeSortDirection={state.updateSortDirection} onChangeSortKey={state.updateSortKey}
           searchQuery={state.searchQuery} searchResultLabel={state.searchQuery.trim() ? state.searchResultLabel : null}
           sortDirection={state.sortDirection} sortKey={state.sortKey} t={t}
-          viewControls={<FolderListHeaderActions nodesById={props.nodesById} trashedNodeIds={props.trashedNodeIds ?? []} viewed={viewed} />}
+          viewControls={<FolderListHeaderActions menu={viewMenu} nodesById={props.nodesById} trashedNodeIds={props.trashedNodeIds ?? []} viewed={viewed} />}
           wide={look.layout === 'table' || look.layout === 'cards'}
         >
-          <FolderListViewCallout isEditing={draft.isEditing} onEdit={draft.edit} />
+          <FolderListViewCallout isEditing={draft.isEditing} onExplore={() => viewMenu.setOpen(true)} />
           <FolderListConditions
             conditions={activeFolderListFilters(filters)}
             onClearAll={() => viewed.setFilters({})}

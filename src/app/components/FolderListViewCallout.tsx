@@ -2,6 +2,8 @@ import { useCallback, useState } from 'react';
 
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 
+import { FolderListLayoutIcon } from './FolderListViewIcons';
+
 export const FOLDER_LIST_VIEWS_CALLOUT_STORAGE_KEY = 'foliole-folder-list-views-preview-callout-dismissed';
 
 function readDismissed() {
@@ -20,8 +22,8 @@ function writeDismissed() {
   }
 }
 
-/** A one-time line above the list announcing custom views; only its own buttons retire it. */
-export function FolderListViewCallout({ isEditing, onEdit }: { isEditing: boolean; onEdit: () => void }) {
+/** A one-time notice above the list announcing custom views; only its own buttons retire it. */
+export function FolderListViewCallout({ isEditing, onExplore }: { isEditing: boolean; onExplore: () => void }) {
   const t = useTranslation();
   const [dismissed, setDismissed] = useState(readDismissed);
   const dismiss = useCallback(() => {
@@ -32,25 +34,27 @@ export function FolderListViewCallout({ isEditing, onEdit }: { isEditing: boolea
   return (
     <div
       aria-label={t('desktop.folderList.view.callout.title')}
-      className="mb-1 flex items-center gap-4 border-b border-[var(--role-content-line)] py-1.5 text-sm"
+      className="my-2 flex items-center gap-3 rounded-lg bg-[rgb(var(--role-accent-rgb)/0.06)] px-4 py-3 text-sm"
       data-testid="folder-list-view-callout"
       data-view-edit="tip"
       role="status"
     >
-      <p className="m-0 min-w-0 flex-1 text-foreground/64">
-        <span className="font-medium text-foreground">{t('desktop.folderList.view.callout.title')}</span>
-        {' · '}
-        {t('desktop.folderList.view.callout.body')}
-      </p>
+      <span aria-hidden="true" className="inline-flex shrink-0 text-[rgb(var(--role-accent-rgb))]">
+        <FolderListLayoutIcon layout="table" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="m-0 font-medium leading-5 text-foreground">{t('desktop.folderList.view.callout.title')}</p>
+        <p className="m-0 mt-0.5 leading-5 text-foreground/64">{t('desktop.folderList.view.callout.body')}</p>
+      </div>
       <button
-        className="h-8 shrink-0 rounded-md px-2 font-medium text-foreground transition-colors hover:bg-[rgb(var(--role-ink-rgb)/0.04)]"
+        className="h-8 shrink-0 rounded-md px-2 font-medium text-[rgb(var(--role-accent-rgb))] transition-colors hover:bg-[rgb(var(--role-accent-rgb)/0.1)]"
         onClick={() => {
           dismiss();
-          onEdit();
+          onExplore();
         }}
         type="button"
       >
-        {t('desktop.folderList.view.edit')}
+        {t('desktop.folderList.view.callout.action')}
       </button>
       <button
         aria-label={t('desktop.folderList.view.callout.close')}
