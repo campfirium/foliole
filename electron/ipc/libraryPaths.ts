@@ -37,6 +37,7 @@ import {
   endLibraryHomeMigration
 } from './libraryPathMigrationRuntime.js';
 import { loadAppSettingsState } from './storage.js';
+import { readStoredLibraryPath } from './storedLibraryPath.js';
 
 const LIBRARY_PATH_SETTINGS_KEY = 'library_path_settings';
 
@@ -77,10 +78,10 @@ function normalizeStoredLibraryPathSettings(
 ): LibraryPathOverrides {
   const fallback = createEmptyLibraryPathOverrides();
   return {
-    assets_dir: normalizeLibraryPath(payload?.assets_dir),
-    inbox: normalizeLibraryPath(payload?.inbox) ?? normalizeLibraryPath(legacyManagedInboxPath) ?? fallback.inbox,
+    assets_dir: readStoredLibraryPath(payload?.assets_dir),
+    inbox: readStoredLibraryPath(payload?.inbox) ?? readStoredLibraryPath(legacyManagedInboxPath) ?? fallback.inbox,
     library_home: null,
-    mirror: normalizeLibraryPath(payload?.mirror),
+    mirror: readStoredLibraryPath(payload?.mirror),
     updated_at:
       typeof payload?.updated_at === 'string' && payload.updated_at.trim().length > 0
         ? payload.updated_at
@@ -95,7 +96,7 @@ function readStoredLibraryPathSettings() {
 
 async function loadStoredLibraryPathOverrides() {
   const settings = readStoredLibraryPathSettings() ?? readLegacyLibraryPathOverrides();
-  const shouldReadLegacyInbox = !normalizeLibraryPath(settings?.inbox);
+  const shouldReadLegacyInbox = !readStoredLibraryPath(settings?.inbox);
   const legacyManagedInboxPath = shouldReadLegacyInbox
     ? ((await loadAppSettingsState())[MANAGED_INBOX_APP_SETTING_KEY] ?? null)
     : null;

@@ -257,3 +257,19 @@ it('rejects non-absolute library path updates', async () => {
     'library path must be an absolute path: inbox'
   );
 });
+
+it('uses the default Inbox when the library carries a home folder from another computer', async () => {
+  const foreignHome = path.join(path.parse(os.homedir()).root, process.platform === 'linux' ? 'home' : 'Users',
+    'foliole-missing-home');
+  const assetsPath = path.join(tempRoot, 'AttachmentVault');
+  await writeStoredLibraryPathSettings({ assets_dir: assetsPath, inbox: path.join(foreignHome, 'Import'),
+    library_home: null, mirror: path.join(foreignHome, 'Mirror'), updated_at: '2026-08-21T00:00:00.000Z' });
+
+  const expected = {
+    assets_dir: assetsPath,
+    inbox: path.join(mockedDocumentsDir, 'Foliole', 'Import', 'Inbox'),
+    mirror: path.join(mockedDocumentsDir, 'Foliole', 'Mirror')
+  };
+  await expect(loadLibraryPathSettings()).resolves.toMatchObject(expected);
+  expect(loadLibraryPathSettingsSync()).toMatchObject(expected);
+});

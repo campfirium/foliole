@@ -32,15 +32,19 @@ export interface ResolvedLibraryPaths {
 
 const DEFAULT_UPDATED_AT = '1970-01-01T00:00:00.000Z';
 
-export function normalizeLibraryPath(value: unknown): string | null {
+export function normalizeLibraryPath(value: unknown, pathApi: typeof path.posix = path): string | null {
   if (typeof value !== 'string') {
     return null;
   }
   const trimmed = value.trim();
-  if (!trimmed || !path.isAbsolute(trimmed)) {
+  if (!trimmed || !pathApi.isAbsolute(trimmed)) {
     return null;
   }
-  return path.normalize(trimmed);
+  // Windows also calls a macOS or Linux path absolute, although it names no drive or share.
+  if (pathApi.sep === '\\' && pathApi.parse(trimmed).root.length <= 1) {
+    return null;
+  }
+  return pathApi.normalize(trimmed);
 }
 
 export function createEmptyLibraryPathOverrides(): LibraryPathOverrides {
