@@ -1,5 +1,6 @@
 import { BrowserWindow, ipcMain, screen, type IpcMainEvent } from 'electron';
 
+import { runWithDatabaseConnectionOwner } from './database/connection.js';
 import {
   GLOBAL_CAPTURE_PANEL_CANCEL_CHANNEL,
   GLOBAL_CAPTURE_PANEL_FOCUS_CHANNEL,
@@ -89,11 +90,12 @@ function loadPanelWindow(panel: BrowserWindow, forceReload = false) {
     const loadVersion = cachedPanelLoadVersion += 1;
     cachedPanelReady = false;
     cachedPanelLoad = resolveFloatingTheme(panel, PANEL_THEME_READ_TIMEOUT_MS)
-      .then((theme) => {
-        if (loadVersion !== cachedPanelLoadVersion || panel.isDestroyed()) return undefined;
-        return panel.loadURL(buildGlobalCapturePanelHtml({ ...theme, hintVisible: isGlobalClipHintVisible() }));
-      })
-      .then(() => undefined);
+      .then(async (theme) => {
+        // The startup prewarm overlaps follow-up tasks that hold the database connection.
+        const hintVisible = await runWithDatabaseConnectionOwner(isGlobalClipHintVisible);
+        if (loadVersion !== cachedPanelLoadVersion || panel.isDestroyed()) return;
+        await panel.loadURL(buildGlobalCapturePanelHtml({ ...theme, hintVisible }));
+      });
   }
   return cachedPanelLoad;
 }
