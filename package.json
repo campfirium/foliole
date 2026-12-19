@@ -111,7 +111,7 @@
     "macos:dev:stop": "node scripts/macos/macos-electron-dev.mjs stop",
     "macos:preview:reset": "node scripts/macos/macos-electron-dev.mjs reset-preview",
     "macos:security-bookmarks:build": "electron-rebuild -f -w @foliole/macos-security-bookmarks",
-    "electron:rebuild:native": "electron-rebuild -f -w better-sqlite3,@foliole/desktop-dnssd",
+    "electron:rebuild:native": "electron-rebuild -f -w better-sqlite3,@foliole/desktop-dnssd,@foliole/windows-clipboard",
     "electron:build": "npm run build && npm run electron:compile && electron-builder --config electron/builder.json",
     "build:macos": "node scripts/build/macos.mjs",
     "build:windows": "node scripts/build/windows.mjs",
@@ -271,7 +271,8 @@
   },
   "optionalDependencies": {
     "@foliole/desktop-dnssd": "file:electron/native/foliole-desktop-dnssd",
-    "@foliole/macos-security-bookmarks": "file:electron/native/foliole-macos-security-bookmarks"
+    "@foliole/macos-security-bookmarks": "file:electron/native/foliole-macos-security-bookmarks",
+    "@foliole/windows-clipboard": "file:electron/native/foliole-windows-clipboard"
   },
   "devDependencies": {
     "@capacitor/android": "8.7.1",

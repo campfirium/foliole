@@ -113,7 +113,7 @@ test('records normal clip cancellation only in the active support recording', as
         readBuffer: () => Buffer.alloc(0), readHTML: () => '', readImage: () => nativeImage.createEmpty(),
         readRTF: () => '', readText: () => '', write: () => {}
       },
-      sendCopyShortcut: async () => false,
+      runWindowsCopy: async () => false,
       showCapturePanel: async () => ({ type: 'cancelled' })
     });
     return result === null;

@@ -64,7 +64,7 @@ it('raises the open capture panel when the global shortcut repeats during captur
     clipboardRef: createClipboardSnapshotSource('old clipboard'),
     log,
     raiseCapturePanel,
-    sendCopyShortcut: vi.fn(async () => false),
+    runWindowsCopy: vi.fn(async () => false),
     showCapturePanel,
     showDesktopToast: vi.fn(() => ({ close: vi.fn(), update: vi.fn() })),
     waitForReady: vi.fn(async () => undefined)

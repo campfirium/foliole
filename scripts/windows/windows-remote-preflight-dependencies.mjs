@@ -37,7 +37,7 @@ export function windowsPreflightDependencyCommands(paths, { ciArgs = [], ciComma
     { args: [path.join(paths.repoRoot, 'scripts', 'windows', 'windows-electron-offline-prepare.mjs'),
       WINDOWS_PREFLIGHT_RUNTIME_ROOT, '--native-headers'], stage: 'dependencies-electron', timeoutMs: 20 * 60_000 },
     { args: [paths.systemNpmCli, 'exec', '--offline', '--', 'electron-rebuild', '-f',
-      '--build-from-source', '-w', 'better-sqlite3,@foliole/desktop-dnssd'],
+      '--build-from-source', '-w', 'better-sqlite3,@foliole/desktop-dnssd,@foliole/windows-clipboard'],
     before: assertCachedElectronHeaders, stage: 'dependencies-native', timeoutMs: 20 * 60_000 }
   ];
 }

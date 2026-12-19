@@ -1,15 +1,16 @@
-import { execFile } from 'node:child_process';
 import fs from 'node:fs';
-import { promisify } from 'node:util';
 
 import { electronClipboardAccess, readElectronClipboardTextType } from '../clipboardAccess.js';
+import { appendMainProcessDiagnosticLog } from '../diagnostics/mainProcessDiagnostics.js';
+import { loadWindowsClipboardAdapter } from '../windowsClipboardNative.js';
 
 const WINDOWS_FILE_NAME_FORMAT = 'FileNameW';
 const URI_LIST_FORMAT = 'text/uri-list';
-const execFileAsync = promisify(execFile);
+const FILE_LIST_READ_ATTEMPTS = 10;
+const FILE_LIST_RETRY_MS = 10;
 
 interface ClipboardFilePathCollectorOptions {
-  readWindowsFileDropList?: () => Promise<string[]>;
+  platform?: NodeJS.Platform;
 }
 
 function normalizeFilePath(value: string) {
@@ -74,38 +75,20 @@ function parseTextFilePaths(value: string) {
   return paths;
 }
 
-export function parseWindowsFileDropListPayload(value: string) {
-  if (!value.trim()) {
-    return [];
-  }
-  const parsed = JSON.parse(value) as unknown;
-  if (typeof parsed === 'string') {
-    return [parsed].map(normalizeFilePath).filter(Boolean);
-  }
-  if (!Array.isArray(parsed)) {
-    return [];
-  }
-  return parsed.filter((entry): entry is string => typeof entry === 'string').map(normalizeFilePath).filter(Boolean);
-}
-
-async function readWindowsFileDropList() {
-  if (process.platform !== 'win32') {
-    return [];
-  }
-  try {
-    const { stdout } = await execFileAsync(
-      'powershell.exe',
-      [
-        '-NoProfile',
-        '-NonInteractive',
-        '-Command',
-        '[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new($false); $OutputEncoding=[Console]::OutputEncoding; Add-Type -AssemblyName System.Windows.Forms; $paths=@([System.Windows.Forms.Clipboard]::GetFileDropList()); ConvertTo-Json -InputObject $paths -Compress'
-      ],
-      { encoding: 'utf8', timeout: 1500, windowsHide: true }
-    );
-    return parseWindowsFileDropListPayload(stdout);
-  } catch {
-    return [];
+// Another app may hold the clipboard briefly right after a copy.
+async function readWindowsFileDropList(platform: NodeJS.Platform) {
+  if (platform !== 'win32') return [];
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return loadWindowsClipboardAdapter().readFileDropList();
+    } catch (error) {
+      const busy = (error as NodeJS.ErrnoException).code === 'windows_clipboard_open_failed';
+      if (!busy || attempt >= FILE_LIST_READ_ATTEMPTS) {
+        appendMainProcessDiagnosticLog('clipboard_file_list_read_failed', { error });
+        return [];
+      }
+      await new Promise((resolve) => setTimeout(resolve, FILE_LIST_RETRY_MS));
+    }
   }
 }
 
@@ -134,7 +117,7 @@ export async function collectClipboardFilePaths(options: ClipboardFilePathCollec
   for (const filePath of parseTextFilePaths(await electronClipboardAccess.readText())) {
     filePaths.add(filePath);
   }
-  for (const filePath of await (options.readWindowsFileDropList ?? readWindowsFileDropList)()) {
+  for (const filePath of await readWindowsFileDropList(options.platform ?? process.platform)) {
     filePaths.add(filePath);
   }
   return Array.from(filePaths);

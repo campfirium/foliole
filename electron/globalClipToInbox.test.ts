@@ -93,10 +93,9 @@ it('imports the current clipboard when the capture panel is submitted empty', as
   await expect(runGlobalClipToInbox({
     clipboardRef: createClipboardSnapshotSource('old clipboard'),
     runImport: runImport as never,
-    sendCopyShortcut: vi.fn(async () => true),
     showCapturePanel: vi.fn(async () => ({ type: 'clipboard' as const })),
     showDesktopToast,
-    waitForClipboardChange: vi.fn(async () => false),
+    runWindowsCopy: vi.fn(async () => false),
     waitForReady: vi.fn(async () => undefined)
   })).resolves.toMatchObject({ import_id: 'import-1' });
 
@@ -112,10 +111,9 @@ it('captures typed panel text without importing the clipboard', async () => {
   await expect(runGlobalClipToInbox({
     clipboardRef: createClipboardSnapshotSource('old clipboard'),
     runImport,
-    sendCopyShortcut: vi.fn(async () => true),
     showDesktopToast: vi.fn(() => toast),
     showCapturePanel: vi.fn(async () => ({ text: 'quick thought', type: 'text' as const })),
-    waitForClipboardChange: vi.fn(async () => false),
+    runWindowsCopy: vi.fn(async () => false),
     waitForReady: vi.fn(async () => undefined)
   })).resolves.toBeNull();
 
@@ -133,28 +131,27 @@ it('imports selected text without opening the capture panel', async () => {
   const toast = createToastController();
   const showDesktopToast = vi.fn(() => toast);
   const waitForReady = vi.fn(async () => undefined);
-  const sendCopyShortcut = vi.fn(async () => true);
+  const runWindowsCopy = vi.fn(async () => true);
   const showCapturePanel = vi.fn(async () => ({ type: 'clipboard' as const }));
 
   await expect(runGlobalClipToInbox({
     clipboardRef: createClipboardSnapshotSource('new selected text'),
     runImport: runImport as never,
-    sendCopyShortcut,
     showCapturePanel,
     showDesktopToast,
-    waitForClipboardChange: vi.fn(async () => true),
+    runWindowsCopy,
     waitForReady
   })).resolves.toMatchObject({ import_id: 'import-1' });
 
   expect(showCapturePanel).not.toHaveBeenCalled();
-  expect(sendCopyShortcut).toHaveBeenCalledTimes(1);
+  expect(runWindowsCopy).toHaveBeenCalledTimes(1);
   expect(waitForReady).toHaveBeenCalledTimes(1);
   expect(runImport).toHaveBeenCalledTimes(1);
   expect(toast.update).toHaveBeenCalledWith('success', 'node-1', 'Clipboard preview');
 });
 
 it('opens the capture panel on macOS when the helper reports no clipboard write', async () => {
-  const sendCopyShortcut = vi.fn(async () => true);
+  const runWindowsCopy = vi.fn(async () => true);
   const showCapturePanel = vi.fn(async () => ({ type: 'cancelled' as const }));
   const runMacosCopy = vi.fn(async () => ({ copyWritten: false, permission: 'granted' as const }));
 
@@ -162,13 +159,13 @@ it('opens the capture panel on macOS when the helper reports no clipboard write'
     clipboardRef: createClipboardSnapshotSource('current clipboard'),
     platform: 'darwin',
     runMacosCopy,
-    sendCopyShortcut,
+    runWindowsCopy,
     showCapturePanel,
     showDesktopToast: vi.fn(() => createToastController()),
     waitForReady: vi.fn(async () => undefined)
   });
 
-  expect(sendCopyShortcut).not.toHaveBeenCalled();
+  expect(runWindowsCopy).not.toHaveBeenCalled();
   expect(runMacosCopy).toHaveBeenCalledTimes(1);
   expect(showCapturePanel).toHaveBeenCalledTimes(1);
 });

@@ -2,7 +2,7 @@
 /* global console, process */
 
 import { spawn } from 'node:child_process';
-import { rmSync } from 'node:fs';
+import { readdirSync, rmSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertBuiltArtifactsFresh, assertBuiltRendererMode } from './package-built-artifacts.mjs';
@@ -84,6 +84,15 @@ export function createNativePackageSteps(
     ...buildSteps,
     createCmdStep('electron-builder nsis', `npm exec -- electron-builder --config ${builderConfig} --win nsis --publish never`)
   ];
+}
+
+// electron-builder skips a module whose compiled output matches the Electron ABI,
+// and these linked folders survive npm ci, so a source-only fix would not ship.
+export function cleanFirstPartyNativeBuilds(rootDir = repoRoot) {
+  const nativeRoot = resolve(rootDir, 'electron/native');
+  for (const entry of readdirSync(nativeRoot, { withFileTypes: true })) {
+    if (entry.isDirectory()) rmSync(resolve(nativeRoot, entry.name, 'build'), { force: true, recursive: true });
+  }
 }
 
 function mergeEnv(extraEnv) {
@@ -188,6 +197,7 @@ async function main() {
   if (fromBuilt && !process.argv.includes('--skip-built-artifact-check')) {
     assertBuiltArtifactsFresh();
   }
+  cleanFirstPartyNativeBuilds(repoRoot);
   for (const step of steps) {
     await runStep(step);
   }

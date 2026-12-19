@@ -47,23 +47,23 @@ vi.mock('./database/databaseReadiness.js', () => ({ waitForDatabaseReady: vi.fn(
 vi.mock('./ipc/importClipboard.js', () => ({ runClipboardImport: vi.fn(async () => null) }));
 vi.mock('./ipc/importTextCapture.js', () => ({ runTextCaptureToInbox: vi.fn(async () => null) }));
 
-import { resolveWindowsCopyCommandForTests, runGlobalClipToInbox } from './globalClipToInbox.js';
+import { runGlobalClipToInbox } from './globalClipToInbox.js';
 
 it('opens workspace capture without requesting accessibility access or sending a copy shortcut', async () => {
   const runMacosCopy = vi.fn();
-  const sendCopyShortcut = vi.fn();
+  const runWindowsCopy = vi.fn();
   const showCapturePanel = vi.fn(async () => ({ type: 'cancelled' as const }));
 
   await expect(runGlobalClipToInbox({
     platform: 'darwin',
     runMacosCopy,
-    sendCopyShortcut,
+    runWindowsCopy,
     showCapturePanel
   }, 'panel')).resolves.toBeNull();
 
   expect(showCapturePanel).toHaveBeenCalledOnce();
   expect(runMacosCopy).not.toHaveBeenCalled();
-  expect(sendCopyShortcut).not.toHaveBeenCalled();
+  expect(runWindowsCopy).not.toHaveBeenCalled();
 });
 
 function createClipboardSnapshotSource(text: string, formats: string[]) {
@@ -80,67 +80,22 @@ function createClipboardSnapshotSource(text: string, formats: string[]) {
   };
 }
 
-it('tries to copy before opening the capture panel', async () => {
-  const sendCopyShortcut = vi.fn(async () => true);
-  const showCapturePanel = vi.fn(async () => ({ type: 'cancelled' as const }));
-  const waitForClipboardChange = vi.fn(async () => false);
-
-  await expect(runGlobalClipToInbox({
-    clipboardRef: createClipboardSnapshotSource('old clipboard', ['text/plain']),
-    log: vi.fn(),
-    runImport: vi.fn(),
-    sendCopyShortcut,
-    showCapturePanel,
-    showDesktopToast: vi.fn(),
-    waitForClipboardChange,
-    waitForReady: vi.fn(async () => undefined)
-  })).resolves.toBeNull();
-
-  expect(showCapturePanel).toHaveBeenCalledTimes(1);
-  expect(sendCopyShortcut).toHaveBeenCalledTimes(1);
-  expect(waitForClipboardChange).toHaveBeenCalledTimes(1);
-});
-
-it('opens the capture panel when copy cannot be sent', async () => {
-  const sendCopyShortcut = vi.fn(async () => false);
-  const showCapturePanel = vi.fn(async () => ({ type: 'cancelled' as const }));
-  const showDesktopToast = vi.fn();
-
-  await expect(runGlobalClipToInbox({
-    clipboardRef: createClipboardSnapshotSource('old clipboard', ['text/plain']),
-    log: vi.fn(),
-    runImport: vi.fn(),
-    sendCopyShortcut,
-    showCapturePanel,
-    showDesktopToast,
-    waitForClipboardChange: vi.fn(async () => true),
-    waitForReady: vi.fn(async () => undefined)
-  })).resolves.toBeNull();
-
-  expect(sendCopyShortcut).toHaveBeenCalledTimes(1);
-  expect(showDesktopToast).not.toHaveBeenCalled();
-  expect(showCapturePanel).toHaveBeenCalledTimes(1);
-});
-
 it('opens the capture panel when copy leaves the clipboard unchanged', async () => {
-  const sendCopyShortcut = vi.fn(async () => true);
   const showCapturePanel = vi.fn(async () => ({ type: 'cancelled' as const }));
-  const waitForClipboardChange = vi.fn(async () => false);
+  const runWindowsCopy = vi.fn(async () => false);
 
   await expect(runGlobalClipToInbox({
     clipboardRef: createClipboardSnapshotSource('old clipboard', ['text/plain']),
     log: vi.fn(),
     runImport: vi.fn(),
-    sendCopyShortcut,
     showCapturePanel,
     showDesktopToast: vi.fn(),
-    waitForClipboardChange,
+    runWindowsCopy,
     waitForReady: vi.fn(async () => undefined)
   })).resolves.toBeNull();
 
-  expect(sendCopyShortcut).toHaveBeenCalledTimes(1);
-  expect(waitForClipboardChange).toHaveBeenCalledTimes(1);
   expect(showCapturePanel).toHaveBeenCalledTimes(1);
+  expect(runWindowsCopy).toHaveBeenCalledTimes(1);
 });
 
 it('reports copy adapter failures without using the capture panel or result toast', async () => {
@@ -173,22 +128,19 @@ it.each([
   const showCapturePanel = vi.fn(async () => ({ type: 'cancelled' as const }));
   const toast = { close: vi.fn(), update: vi.fn() };
   const showDesktopToast = vi.fn(() => toast);
-  const sendCopyShortcut = vi.fn(async () => true);
-  const waitForClipboardChange = vi.fn(async () => true);
+  const runWindowsCopy = vi.fn(async () => true);
 
   await expect(runGlobalClipToInbox({
     clipboardRef: createClipboardSnapshotSource('copied content', formats),
     log,
     runImport: runImport as never,
-    sendCopyShortcut,
     showCapturePanel,
     showDesktopToast,
-    waitForClipboardChange,
+    runWindowsCopy,
     waitForReady: vi.fn(async () => undefined)
   })).resolves.toMatchObject({ import_id: 'import-1' });
 
-  expect(sendCopyShortcut).toHaveBeenCalledTimes(1);
-  expect(waitForClipboardChange).toHaveBeenCalledTimes(1);
+  expect(runWindowsCopy).toHaveBeenCalledTimes(1);
   expect(runImport).toHaveBeenCalledTimes(1);
   expect(showDesktopToast).toHaveBeenCalledWith('pending');
   expect(showCapturePanel).not.toHaveBeenCalled();
@@ -205,26 +157,12 @@ it('imports copied images without opening the capture panel', async () => {
   await runGlobalClipToInbox({
     clipboardRef: createClipboardSnapshotSource('', ['image/png']),
     runImport: runImport as never,
-    sendCopyShortcut: vi.fn(async () => true),
     showCapturePanel,
     showDesktopToast: vi.fn(() => ({ close: vi.fn(), update: vi.fn() })),
-    waitForClipboardChange: vi.fn(async () => true),
+    runWindowsCopy: vi.fn(async () => true),
     waitForReady: vi.fn(async () => undefined)
   });
 
   expect(runImport).toHaveBeenCalledTimes(1);
   expect(showCapturePanel).not.toHaveBeenCalled();
-});
-
-it('uses native Windows key events instead of WinForms SendKeys for copy', () => {
-  const command = resolveWindowsCopyCommandForTests();
-
-  expect(command).toContain('user32.dll');
-  expect(command).toContain('keybd_event');
-  expect(command).toContain('$alt = 0x12');
-  expect(command).toContain('$shift = 0x10');
-  expect(command.indexOf('keybd_event($alt, 0, $up, $zero)')).toBeLessThan(command.indexOf('keybd_event($ctrl, 0, 0, $zero)'));
-  expect(command.indexOf('keybd_event($shift, 0, $up, $zero)')).toBeLessThan(command.indexOf('keybd_event($ctrl, 0, 0, $zero)'));
-  expect(command).not.toContain('System.Windows.Forms');
-  expect(command).not.toContain('SendKeys');
 });

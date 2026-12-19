@@ -94,10 +94,9 @@ it('restores the original clipboard after strict text import succeeds', async ()
   await expect(runGlobalClipToInbox({
     clipboardRef: clipboard.source,
     runImport: vi.fn(async () => ({ import_id: 'import-1', node_id: 'node-1', source_kind: 'text', source_name: 'Selection' })) as never,
-    sendCopyShortcut: vi.fn(async () => true),
     showCapturePanel: vi.fn(async () => ({ type: 'cancelled' as const })),
     showDesktopToast: vi.fn(() => createToastController()),
-    waitForClipboardChange: vi.fn(async () => {
+    runWindowsCopy: vi.fn(async () => {
       clipboard.state.text = 'selected text';
       return true;
     }),
@@ -118,10 +117,9 @@ it('restores the original clipboard when strict text import fails', async () => 
     runImport: vi.fn(async () => {
       throw new Error('import failed');
     }),
-    sendCopyShortcut: vi.fn(async () => true),
     showCapturePanel: vi.fn(async () => ({ type: 'cancelled' as const })),
     showDesktopToast: vi.fn(() => createToastController()),
-    waitForClipboardChange: vi.fn(async () => {
+    runWindowsCopy: vi.fn(async () => {
       clipboard.state.text = 'selected text';
       return true;
     }),
@@ -139,10 +137,9 @@ it('restores after capture panel clipboard import and cancellation', async () =>
       clipboardRef: clipboard.source,
       log: vi.fn(),
       runImport: vi.fn(async () => ({ import_id: 'import-1', node_id: 'node-1', source_kind: 'text', source_name: 'Selection' })) as never,
-      sendCopyShortcut: vi.fn(async () => true),
       showCapturePanel: vi.fn(async () => panelResult),
       showDesktopToast: vi.fn(() => createToastController()),
-      waitForClipboardChange: vi.fn(async () => {
+      runWindowsCopy: vi.fn(async () => {
         clipboard.state.formats = ['FileNameW', 'text/plain'];
         clipboard.state.text = 'selected text';
         return true;
@@ -161,10 +158,9 @@ it('does not restore when copy leaves the clipboard unchanged', async () => {
     clipboardRef: clipboard.source,
     log: vi.fn(),
     runImport: vi.fn(),
-    sendCopyShortcut: vi.fn(async () => true),
     showCapturePanel: vi.fn(async () => ({ type: 'cancelled' as const })),
     showDesktopToast: vi.fn(() => createToastController()),
-    waitForClipboardChange: vi.fn(async () => false),
+    runWindowsCopy: vi.fn(async () => false),
     waitForReady: vi.fn(async () => undefined)
   });
 
@@ -184,10 +180,9 @@ it('skips restore when the clipboard changed after synthetic copy', async () => 
       clipboard.state.text = 'manual copy';
       return null;
     }),
-    sendCopyShortcut: vi.fn(async () => true),
     showCapturePanel: vi.fn(async () => ({ type: 'cancelled' as const })),
     showDesktopToast: vi.fn(() => createToastController()),
-    waitForClipboardChange: vi.fn(async () => {
+    runWindowsCopy: vi.fn(async () => {
       clipboard.state.formats = ['FileNameW', 'text/plain'];
       clipboard.state.text = 'selected text';
       return true;

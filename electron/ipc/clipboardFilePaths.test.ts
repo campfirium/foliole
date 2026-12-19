@@ -6,7 +6,8 @@ import path from 'node:path';
 
 import { beforeEach, expect, it, vi } from 'vitest';
 
-const { clipboard } = vi.hoisted(() => ({
+const { clipboard, readFileDropList } = vi.hoisted(() => ({
+  readFileDropList: vi.fn((): string[] => []),
   clipboard: {
     availableFormats: vi.fn((): string[] => []),
     read: vi.fn((format?: string) => {
@@ -23,34 +24,44 @@ vi.mock('../clipboardAccess.js', () => ({
   readElectronClipboardTextType: vi.fn((type: string) => clipboard.read(type))
 }));
 
-import { collectClipboardFilePaths, parseWindowsFileDropListPayload } from './clipboardFilePaths.js';
+vi.mock('../diagnostics/mainProcessDiagnostics.js', () => ({ appendMainProcessDiagnosticLog: vi.fn() }));
+vi.mock('../windowsClipboardNative.js', () => ({ loadWindowsClipboardAdapter: () => ({ readFileDropList }) }));
+
+import { collectClipboardFilePaths } from './clipboardFilePaths.js';
 
 beforeEach(() => {
   vi.clearAllMocks();
+  readFileDropList.mockReturnValue([]);
   clipboard.availableFormats.mockReturnValue([]);
   clipboard.read.mockReturnValue('');
   clipboard.readBuffer.mockReturnValue(Buffer.alloc(0));
   clipboard.readText.mockReturnValue('');
 });
 
-it('parses Windows FileDropList JSON from the native clipboard fallback', () => {
-  expect(parseWindowsFileDropListPayload('["C:\\\\Users\\\\me\\\\Desktop\\\\paper.pdf"]')).toEqual([
-    'C:\\Users\\me\\Desktop\\paper.pdf'
-  ]);
+it('imports every file copied in Windows Explorer, including non-ASCII names', async () => {
+  const copied = ['C:\\Users\\me\\Desktop\\paper.pdf', 'C:\\Users\\me\\Desktop\\渐进阅读报告.pdf'];
+  readFileDropList.mockReturnValue(copied);
+  clipboard.availableFormats.mockReturnValue(['FileNameW']);
+  clipboard.readBuffer.mockReturnValue(Buffer.from(`${copied[0]}\u0000`, 'utf16le'));
+
+  await expect(collectClipboardFilePaths({ platform: 'win32' })).resolves.toEqual(copied);
 });
 
-it('preserves non-ASCII paths from the Windows FileDropList fallback', () => {
-  expect(parseWindowsFileDropListPayload('["C:\\\\Users\\\\me\\\\Desktop\\\\渐进阅读报告.pdf"]')).toEqual([
-    'C:\\Users\\me\\Desktop\\渐进阅读报告.pdf'
-  ]);
+it('keeps paths from other clipboard formats when the Windows file list cannot be read', async () => {
+  readFileDropList.mockImplementation(() => { throw new Error('clipboard busy'); });
+  clipboard.availableFormats.mockReturnValue(['FileNameW']);
+  clipboard.readBuffer.mockReturnValue(Buffer.from('C:\\paper.pdf\u0000', 'utf16le'));
+
+  await expect(collectClipboardFilePaths({ platform: 'win32' })).resolves.toEqual(['C:\\paper.pdf']);
 });
 
-it('uses the Windows FileDropList fallback when Electron clipboard formats do not expose copied files', async () => {
-  await expect(
-    collectClipboardFilePaths({
-      readWindowsFileDropList: async () => ['C:\\Users\\me\\Desktop\\paper.pdf']
-    })
-  ).resolves.toEqual(['C:\\Users\\me\\Desktop\\paper.pdf']);
+it('waits for another app to release the clipboard before reading the Windows file list', async () => {
+  const copied = ["C:\\Docs\\draft'"];
+  readFileDropList.mockReturnValue(copied).mockImplementationOnce(() => {
+    throw Object.assign(new Error('clipboard busy'), { code: 'windows_clipboard_open_failed' });
+  });
+
+  await expect(collectClipboardFilePaths({ platform: 'win32' })).resolves.toEqual(copied);
 });
 
 it('ignores non-path clipboard text with malformed URI escapes', async () => {

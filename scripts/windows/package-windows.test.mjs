@@ -1,7 +1,7 @@
 // @vitest-environment node
 /* global process */
 
-import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -16,6 +16,7 @@ import {
   formatInternalBuildVersion
 } from './package-windows-internal-config.mjs';
 import {
+  cleanFirstPartyNativeBuilds,
   collectInstallerArtifactPaths,
   createCurrentUserInstallArgs,
   createNativePackageSteps,
@@ -33,6 +34,21 @@ import {
 } from './package-windows.mjs';
 
 describe('windows package runner', () => {
+  it('drops stale first-party native builds so source fixes are compiled into the package', () => {
+    const root = mkdtempSync(join(tmpdir(), 'foliole-native-build-'));
+    const module = join(root, 'electron/native/example');
+    mkdirSync(join(module, 'build/Release'), { recursive: true });
+    mkdirSync(join(module, 'src'));
+    writeFileSync(join(module, 'build/Release/.forge-meta'), 'win32--x64--1');
+    try {
+      cleanFirstPartyNativeBuilds(root);
+      expect(existsSync(join(module, 'build'))).toBe(false);
+      expect(existsSync(join(module, 'src'))).toBe(true);
+    } finally {
+      rmSync(root, { force: true, recursive: true });
+    }
+  });
+
   it('only supports packaging from a Windows checkout', () => {
     expect(resolvePackageMode('win32')).toBe('native');
     expect(resolvePackageMode('darwin')).toBe('unsupported');

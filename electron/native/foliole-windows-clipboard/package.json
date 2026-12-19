@@ -1,0 +1,12 @@
+{
+  "name": "@foliole/windows-clipboard",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "description": "Foliole Windows copy-keystroke and copied-file adapter.",
+  "main": "index.cjs",
+  "gypfile": true,
+  "os": [
+    "win32"
+  ]
+}
