@@ -22,8 +22,9 @@ extension FoliolePhysicalSyncGroupUITests {
         while Date() < deadline {
             let directory = localizedButton(named: "Directory", in: app)
             let browse = localizedButton(named: "Browse", in: app)
+            let exit = localizedButton(named: "Exit", in: app)
             let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-                body.exists || directory.isHittable || browse.isHittable
+                body.exists || directory.isHittable || browse.isHittable || exit.isHittable
             }, object: app)
             guard XCTWaiter.wait(for: [ready], timeout: max(0, deadline.timeIntervalSinceNow)) == .completed
             else { break }
@@ -41,6 +42,9 @@ extension FoliolePhysicalSyncGroupUITests {
                 browseSelected = true
             } else if openReviewBreadcrumb(in: app) {
                 continue
+            } else if !body.exists && exit.isHittable {
+                // A folder opened from review keeps the flow active and hides the tab bar until Exit.
+                exit.tap()
             } else if body.exists {
                 if !localizedButton(named: "Exit", in: app).exists {
                     let passage = body.staticTexts.firstMatch
