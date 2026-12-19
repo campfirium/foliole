@@ -19,7 +19,7 @@ import { requestAppTextInput } from '../../shared/ui/appConfirmation';
 
 import { folderListLayoutLabel } from './folderListFieldLabels';
 import { FolderListSortMenu } from './FolderListSortMenu';
-import { FolderListChevronIcon, FolderListLayoutIcon } from './FolderListViewIcons';
+import { FolderListChevronIcon } from './FolderListViewIcons';
 import type { FolderListSortChoice } from './useRememberedFolderListSort';
 
 function Choice<T extends number | string>({ label, onChoose, options, value }: {
@@ -32,7 +32,7 @@ function Choice<T extends number | string>({ label, onChoose, options, value }: 
         <AppDropdownMenuTrigger asChild>
           <button
             aria-label={`${label} ${current}`}
-            className="inline-flex h-7 items-center gap-1.5 rounded-md px-1.5 text-[13px] font-medium text-foreground/78 transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
+            className="inline-flex h-7 items-center gap-1.5 rounded-sm px-1 text-[13px] font-medium text-foreground/78 transition-colors hover:bg-[rgb(var(--role-ink-rgb)/0.05)] hover:text-foreground"
             type="button"
           >
             {current}<FolderListChevronIcon />
@@ -54,31 +54,6 @@ function Setting({ children, label }: { children: ReactNode; label: string }) {
   return <span className="inline-flex items-center gap-1 text-[13px]"><span className="text-foreground/50">{label}</span>{children}</span>;
 }
 
-function LayoutSwitcher({ layout, onChange }: { layout: FolderListViewLook['layout']; onChange: (next: FolderListViewLook['layout']) => void }) {
-  const t = useTranslation();
-  return (
-    <div aria-label={t('desktop.folderList.view.layout')} className="inline-flex gap-0.5 rounded-lg bg-foreground/[0.06] p-0.5" role="group">
-      {FOLDER_LIST_LAYOUTS.map((option) => {
-        const active = layout === option;
-        return (
-          <button
-            aria-pressed={active}
-            className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[13px] transition-colors ${
-              active ? 'bg-[var(--role-content-bg)] font-medium text-foreground shadow-sm' : 'text-foreground/60 hover:text-foreground'
-            }`}
-            key={option}
-            onClick={() => onChange(option)}
-            type="button"
-          >
-            <FolderListLayoutIcon layout={option} />
-            {folderListLayoutLabel(option, t)}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 function EditActions({ folderCount, isNew, onCancel, onSave, onSaveAs, saveable }: {
   folderCount: number;
   isNew: boolean;
@@ -96,10 +71,10 @@ function EditActions({ folderCount, isNew, onCancel, onSave, onSaveAs, saveable 
     if (name?.trim()) onSaveAs(name.trim());
   };
   return (
-    <div className="ml-auto flex items-center gap-1.5">
+    <div className="ml-auto flex items-center gap-1">
       <AppButton onClick={onCancel} size="sm" variant="ghost">{t('common.cancel')}</AppButton>
       {isNew ? null : (
-        <AppButton disabled={!saveable} onClick={() => void handleSaveAs()} size="sm" variant="default">
+        <AppButton disabled={!saveable} onClick={() => void handleSaveAs()} size="sm" variant="ghost">
           {t('desktop.folderList.view.saveAs')}
         </AppButton>
       )}
@@ -108,7 +83,7 @@ function EditActions({ folderCount, isNew, onCancel, onSave, onSaveAs, saveable 
         onClick={onSave}
         size="sm"
         title={folderCount > 1 ? t('desktop.folderList.view.usedBy', { count: String(folderCount) }) : undefined}
-        variant="emphasis"
+        variant="default"
       >
         {t('desktop.folderList.view.save')}
       </AppButton>
@@ -116,7 +91,7 @@ function EditActions({ folderCount, isNew, onCancel, onSave, onSaveAs, saveable 
   );
 }
 
-/** Standalone edit settings bar above the highlighted in-place row, card, or table heading. */
+/** Flat, single-row edit settings bar separated by hairlines above the in-place template or table heading. */
 export function FolderListViewEditBar({ folderCount, isNew, look, onCancel, onChange, onSave, onSaveAs, sort }: {
   folderCount: number;
   isNew: boolean;
@@ -131,11 +106,16 @@ export function FolderListViewEditBar({ folderCount, isNew, look, onCancel, onCh
   return (
     <div
       aria-label={t('desktop.folderList.view.edit')}
-      className="mt-3.5 mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-[rgb(var(--role-accent-rgb)/0.4)] bg-[rgb(var(--role-accent-rgb)/0.045)] px-3.5 py-2 text-sm"
+      className="mt-2 mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-y border-[var(--role-content-line)] py-1.5 text-sm"
       data-view-edit="bar"
       role="group"
     >
-      <LayoutSwitcher layout={look.layout} onChange={(layout) => onChange({ layout })} />
+      <Choice
+        label={t('desktop.folderList.view.layout')}
+        onChoose={(layout) => onChange({ layout })}
+        options={FOLDER_LIST_LAYOUTS.map((value) => ({ label: folderListLayoutLabel(value, t), value }))}
+        value={look.layout}
+      />
       <Choice
         label={t('desktop.folderList.view.density')}
         onChoose={(density) => onChange({ density })}

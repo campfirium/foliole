@@ -22,7 +22,12 @@ import { isNumberColumn, resolveFolderListColumns, resolveFolderListTableGrid } 
 
 const DENSITY_ROW_HEIGHT_PX: Record<FolderListDensity, number> = { compact: 36, normal: 42, relaxed: 48 };
 const DENSITY_ROW_PADDING: Record<FolderListDensity, string> = { compact: 'py-1', normal: 'py-1.5', relaxed: 'py-2.5' };
-const CLAMP_CLASSES: Record<FolderListFieldMaxLines, string> = { 0: 'whitespace-normal break-words', 1: 'truncate', 2: 'line-clamp-2 break-words', 4: 'line-clamp-4 break-words' };
+const CLAMP_CLASSES: Record<FolderListFieldMaxLines, string> = {
+  0: 'block whitespace-normal break-words',
+  1: 'block truncate',
+  2: 'line-clamp-2 break-words',
+  4: 'line-clamp-4 break-words'
+};
 const getItemKey = (node: Node) => node.id;
 
 export type FolderListTableRow = Omit<FolderListEntryProps, 'lines'> & {
@@ -113,10 +118,10 @@ function TableCell({ field, openField, part, row }: {
   const body = field === 'state' && text ? (
     <span className={`inline-flex min-w-0 max-w-full items-center gap-1.5 ${align === 'right' ? 'justify-end' : ''}`}>
       <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${stateDotClass(row.readingState)}`} />
-      <span className={`block min-w-0 ${CLAMP_CLASSES[maxLines]}`} title={text}>{text}</span>
+      <span className={`min-w-0 ${CLAMP_CLASSES[maxLines]}`} title={text}>{text}</span>
     </span>
   ) : (
-    <span className={`block ${CLAMP_CLASSES[maxLines]}`} title={text}>{text}</span>
+    <span className={CLAMP_CLASSES[maxLines]} title={text}>{text}</span>
   );
   return (
     <div

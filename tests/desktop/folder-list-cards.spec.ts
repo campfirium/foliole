@@ -63,7 +63,8 @@ async function chooseView(page: Page, current: RegExp, next: RegExp) {
 async function switchToCardsWithImage(page: Page) {
   await chooseView(page, /^(View: Default|视图：全局默认)$/, /^(Edit view|编辑视图)$/);
   const settings = page.getByRole('group', { name: /^(Edit view|编辑视图)$/ });
-  await settings.getByRole('button', { name: /^(Cards|卡片)$/ }).click();
+  await settings.getByRole('button', { name: /^(Layout|布局) / }).click();
+  await page.getByRole('menuitem', { name: /^(Cards|卡片)$/ }).click();
   await folderList(page).getByRole('button', { name: /^\+ (Field|字段)$/ }).click();
   await page.getByRole('menuitem', { name: /^(Image|图片)$/ }).click();
   await settings.getByRole('button', { name: /^(Save|保存)$/ }).click();
@@ -177,12 +178,16 @@ test('edits every layout in place, filters a table and tidies picked topics via 
   expect(Math.abs(listFrame.bar - listFrame.target)).toBeLessThan(40);
 
   const settings = page.getByRole('group', { name: /^(Edit view|编辑视图)$/ });
-  await settings.getByRole('button', { name: /^(Cards|卡片)$/ }).click();
+  const chooseLayout = async (name: RegExp) => {
+    await settings.getByRole('button', { name: /^(Layout|布局) / }).click();
+    await page.getByRole('menuitem', { name }).click();
+  };
+  await chooseLayout(/^(Cards|卡片)$/);
   await shot('cards-template');
   const cardsFrame = await readFrame(page);
   expect(cardsFrame.target).toBeLessThan(cardsFrame.bar / 2);
 
-  await settings.getByRole('button', { name: /^(Table|表格)$/ }).click();
+  await chooseLayout(/^(Table|表格)$/);
   await list.getByRole('button', { name: /^\+ (Column|列)$/ }).click();
   await page.getByRole('menuitem', { name: /^(Reading state|阅读状态)$/ }).click();
   await shot('table-editing');

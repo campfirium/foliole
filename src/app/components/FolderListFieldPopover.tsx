@@ -38,10 +38,10 @@ function Pill({ active, children, onClick }: { active: boolean; children: ReactN
   return (
     <button
       aria-pressed={active}
-      className={`rounded-md border px-2 py-1 text-[12px] leading-4 transition-colors ${
+      className={`rounded-sm border px-2 py-1 text-[12px] leading-4 transition-colors ${
         active
-          ? 'border-[rgb(var(--role-accent-rgb)/0.55)] bg-[rgb(var(--role-accent-rgb)/0.14)] font-medium text-[rgb(var(--role-accent-rgb))]'
-          : 'border-[var(--app-control-border-color)] text-foreground/64 hover:text-foreground'
+          ? 'border-transparent bg-[rgb(var(--role-ink-rgb)/0.1)] font-medium text-foreground'
+          : 'border-transparent text-foreground/60 hover:bg-[rgb(var(--role-ink-rgb)/0.05)] hover:text-foreground'
       }`}
       onClick={onClick}
       type="button"

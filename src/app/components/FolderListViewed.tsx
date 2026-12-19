@@ -101,7 +101,7 @@ export function FolderListViewed(props: FolderListViewedProps) {
           headerOverride={headerOverride}
           itemCountLabel={state.searchQuery.trim() ? state.itemCountLabel : state.searchResultLabel ?? state.itemCountLabel}
           onChangeSearchQuery={state.setSearchQuery} onChangeSortDirection={state.updateSortDirection} onChangeSortKey={state.updateSortKey}
-          searchQuery={state.searchQuery} searchResultLabel={state.searchResultLabel}
+          searchQuery={state.searchQuery} searchResultLabel={state.searchQuery.trim() ? state.searchResultLabel : null}
           sortDirection={state.sortDirection} sortKey={state.sortKey} t={t} titleLeadingControl={titleLeadingControl}
           viewControls={<FolderListHeaderActions nodesById={props.nodesById} trashedNodeIds={props.trashedNodeIds ?? []} viewed={viewed} />}
           wide={look.layout === 'table'}

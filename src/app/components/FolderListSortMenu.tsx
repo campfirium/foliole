@@ -75,9 +75,11 @@ export function FolderListSortMenu({ compactIconOnly = false, isDefault = false,
       <AppDropdownMenuTrigger asChild>
         <button
           aria-label={isDefault ? `${t('desktop.folderList.view.sort')} ${label}` : t('desktop.sort.listBy', { label })}
-          className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition-colors ${
-            compactIconOnly ? 'w-8' : 'px-2'
-          } text-foreground/68 hover:bg-foreground/[0.06] hover:text-foreground`}
+          className={`inline-flex items-center justify-center gap-1.5 font-medium transition-colors ${
+            isDefault
+              ? 'h-7 rounded-sm px-1 text-[13px] text-foreground/78 hover:bg-[rgb(var(--role-ink-rgb)/0.05)] hover:text-foreground'
+              : `h-8 rounded-md text-sm text-foreground/68 hover:bg-[rgb(var(--role-ink-rgb)/0.04)] hover:text-foreground ${compactIconOnly ? 'w-8' : 'px-2'}`
+          }`}
           title={`${label}${arrow}`}
           type="button"
         >

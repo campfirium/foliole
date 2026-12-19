@@ -148,7 +148,8 @@ it('makes a view from the current one, uses it here, and returns to the default 
   openMenu('View: Default');
   choose(/^New view/);
   await screen.findByRole('group', { name: 'Edit view' });
-  fireEvent.click(screen.getByRole('button', { name: 'Table' }));
+  openMenu(/^Layout /);
+  choose('Table');
   fireEvent.click(screen.getByRole('button', { name: 'Remove Author' }));
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(Object.values(stored().views)).toMatchObject([{ layout: 'table', name: 'Reading' }]));

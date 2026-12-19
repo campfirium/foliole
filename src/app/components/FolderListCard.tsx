@@ -20,7 +20,7 @@ export function FolderListCard(props: FolderListEntryProps) {
       <FolderListPickBox className="left-[-3px] top-[21px]" {...props} />
       <button
         aria-label={`Open ${props.title}`}
-        className={`flex w-full min-w-0 flex-col justify-start rounded-xl px-2 text-left transition-colors ${CARD_GAP[look.density]} ${
+        className={`flex w-full min-w-0 flex-col justify-start rounded-md px-2 text-left transition-colors ${CARD_GAP[look.density]} ${
           props.dimmed ? 'opacity-60 hover:opacity-90' : ''
         } ${
           props.highlighted

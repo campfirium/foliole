@@ -34,12 +34,12 @@ export function FolderListViewControls({ draft, nodesById, trashedNodeIds }: {
       <AppDropdownMenuTrigger asChild>
         <button
           aria-label={t('desktop.folderList.view.current', { label })}
-          className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition-colors ${
+          className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-md text-sm font-medium transition-colors ${
             hasCustomName ? 'px-2' : 'w-8'
           } ${
             draft.isEditing
-              ? 'bg-[rgb(var(--role-accent-rgb)/0.12)] text-[rgb(var(--role-accent-rgb))]'
-              : 'text-foreground/64 hover:bg-foreground/[0.06] hover:text-foreground'
+              ? 'bg-[rgb(var(--role-ink-rgb)/0.08)] text-foreground'
+              : 'text-foreground/64 hover:bg-[rgb(var(--role-ink-rgb)/0.04)] hover:text-foreground'
           }`}
           title={t('desktop.folderList.view.current', { label })}
           type="button"

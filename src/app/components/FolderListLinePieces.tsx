@@ -3,10 +3,10 @@ import type { FolderListShownLine, FolderListShownPiece } from '../../features/n
 import { TruncatedTextTooltip } from '../../shared/ui';
 
 const CLAMP_CLASSES: Record<FolderListFieldMaxLines, string> = {
-  0: '',
-  1: 'line-clamp-1',
-  2: 'line-clamp-2',
-  4: 'line-clamp-4'
+  0: 'block whitespace-normal break-words',
+  1: 'block truncate',
+  2: 'line-clamp-2 break-words',
+  4: 'line-clamp-4 break-words'
 };
 
 const LIST_STYLE_CLASSES: Record<FolderListFieldStyle, string> = {
@@ -32,7 +32,7 @@ function pieceTestId(piece: Extract<FolderListShownPiece, { kind: 'field' }>, no
 
 function PieceView({ compact, nodeId, piece }: { compact: boolean; nodeId: string; piece: FolderListShownPiece }) {
   if (piece.kind === 'text') {
-    return <span className={compact ? 'text-[12px] leading-[18px] text-foreground/52' : 'text-[13px] leading-5 text-foreground/52'}>{piece.text}</span>;
+    return <span className={compact ? 'shrink-0 text-[12px] leading-[18px] text-foreground/52' : 'shrink-0 text-[13px] leading-5 text-foreground/52'}>{piece.text}</span>;
   }
   const styleClass = (compact ? CARD_STYLE_CLASSES : LIST_STYLE_CLASSES)[piece.style];
   const clampClass = CLAMP_CLASSES[piece.maxLines];
@@ -40,7 +40,7 @@ function PieceView({ compact, nodeId, piece }: { compact: boolean; nodeId: strin
   if (piece.field === 'title') {
     return (
       <TruncatedTextTooltip
-        className={`block min-w-0 break-words ${clampClass} ${styleClass}`}
+        className={`min-w-0 max-w-full ${clampClass} ${styleClass}`}
         data-testid={testId}
         text={piece.text}
       >
@@ -49,7 +49,7 @@ function PieceView({ compact, nodeId, piece }: { compact: boolean; nodeId: strin
     );
   }
   return (
-    <span className={`min-w-0 break-words ${clampClass} ${styleClass}`} data-testid={testId}>
+    <span className={`min-w-0 max-w-full ${clampClass} ${styleClass}`} data-testid={testId}>
       {piece.text}
     </span>
   );
@@ -61,13 +61,14 @@ export function FolderListLineRow({ compact, line, nodeId }: {
   line: Exclude<FolderListShownLine, { kind: 'image' }>;
   nodeId: string;
 }) {
+  const singleLeft = line.left.length === 1;
   return (
-    <span className="flex min-w-0 items-baseline gap-3">
-      <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1 gap-y-0.5">
+    <span className="flex min-w-0 items-baseline gap-2.5">
+      <span className={`flex min-w-0 flex-1 items-baseline gap-x-1 gap-y-0.5 ${singleLeft ? 'overflow-hidden' : 'flex-wrap'}`}>
         {line.left.map((piece, index) => <PieceView compact={compact} key={index} nodeId={nodeId} piece={piece} />)}
       </span>
       {line.right.length > 0 ? (
-        <span className="flex max-w-[50%] shrink-0 items-baseline justify-end gap-x-1 text-right">
+        <span className="flex shrink-0 items-baseline justify-end gap-x-1 whitespace-nowrap text-right">
           {line.right.map((piece, index) => <PieceView compact={compact} key={index} nodeId={nodeId} piece={piece} />)}
         </span>
       ) : null}

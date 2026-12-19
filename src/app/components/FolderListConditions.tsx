@@ -32,7 +32,7 @@ export function FolderListConditions({ conditions, onClearAll, onRemove }: {
         return (
           <button
             aria-label={t('desktop.folderList.filter.remove', { label })}
-            className="max-w-full truncate rounded-md bg-[rgb(var(--role-accent-rgb)/0.12)] px-2 py-0.5 text-[rgb(var(--role-accent-rgb))] hover:bg-[rgb(var(--role-accent-rgb)/0.18)]"
+            className="max-w-full truncate rounded-sm bg-[rgb(var(--role-ink-rgb)/0.07)] px-2 py-0.5 text-foreground/78 transition-colors hover:bg-[rgb(var(--role-ink-rgb)/0.12)] hover:text-foreground"
             key={field} onClick={() => onRemove(field)} type="button"
           >
             {label}: {describeFilter(field, filter, t)} ✕

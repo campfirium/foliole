@@ -77,10 +77,10 @@ export function FolderListFilterMenu({ data, disabled, filters, nodes, onFilter,
       <AppDropdownMenuTrigger asChild>
         <button
           aria-label={activeCount > 0 ? `${label} (${activeCount})` : label}
-          className={`inline-flex h-8 items-center justify-center gap-1 rounded-lg transition-colors disabled:opacity-40 ${
+          className={`inline-flex h-8 items-center justify-center gap-1 rounded-md transition-colors disabled:opacity-40 ${
             activeCount > 0
-              ? 'bg-[rgb(var(--role-accent-rgb)/0.12)] px-2 text-[rgb(var(--role-accent-rgb))]'
-              : 'w-8 text-foreground/64 hover:bg-foreground/[0.06] hover:text-foreground'
+              ? 'bg-[rgb(var(--role-ink-rgb)/0.07)] px-2 text-foreground'
+              : 'w-8 text-foreground/64 hover:bg-[rgb(var(--role-ink-rgb)/0.04)] hover:text-foreground'
           }`}
           disabled={disabled}
           title={label}

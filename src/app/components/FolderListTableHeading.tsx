@@ -86,7 +86,7 @@ export function FolderListTableHeadingEditor({ fields, grid, look, onChange, onP
   const partsByField = new Map(listFolderListFieldParts(look.lines).map((part) => [part.field, part]));
   return (
     <div
-      className={`${ROW_CLASS} mb-2 rounded-lg border-[1.5px] border-[rgb(var(--role-accent-rgb)/0.52)] bg-[color-mix(in_srgb,rgb(var(--role-accent-rgb))_5%,var(--role-content-bg))] py-1.5`}
+      className={`${ROW_CLASS} mb-2 rounded-md border border-dashed border-[rgb(var(--role-accent-rgb)/0.5)] bg-[var(--role-content-bg)] py-1.5`}
       data-view-edit="target"
       role="row"
       style={grid}
