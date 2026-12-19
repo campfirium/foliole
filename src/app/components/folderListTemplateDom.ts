@@ -42,7 +42,7 @@ export function fillTemplate(
         row.append(CARET_SPACE, host, CARET_SPACE);
       } else if (includeImage) {
         const host = getHost('image');
-        host.className = 'my-0.5 block w-fit max-w-full';
+        host.className = 'mb-1.5 mt-0.5 flex aspect-[4/3] w-full items-center justify-center rounded-sm bg-[rgb(var(--role-ink-rgb)/0.04)]';
         row.append(host);
       }
     }

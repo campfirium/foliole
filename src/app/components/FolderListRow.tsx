@@ -42,10 +42,10 @@ export function FolderListRow(props: FolderListEntryProps) {
   ) : null;
   return (
     <li className="folder-list-text-row group/item relative box-border list-none" data-highlighted={props.highlighted ? 'true' : undefined}>
-      <FolderListPickBox className={`-left-[22px] ${CHECKBOX_TOP[look.density]}`} {...props} />
+      <FolderListPickBox className={`-left-[26px] ${CHECKBOX_TOP[look.density]}`} {...props} />
       <button
         aria-label={`Open ${props.title}`}
-        className={`relative isolate -mx-5 flex w-[calc(100%+2.5rem)] gap-4 px-5 text-left before:pointer-events-none before:absolute before:inset-x-0.5 before:inset-y-0 before:-z-local-raised before:transition-colors ${ROW_PADDING[look.density]} ${
+        className={`relative isolate -mx-3 flex w-[calc(100%+1.5rem)] gap-4 rounded-md px-3 text-left before:pointer-events-none before:absolute before:inset-0 before:-z-local-raised before:rounded-md before:transition-colors ${ROW_PADDING[look.density]} ${
           props.dimmed ? 'opacity-60 hover:opacity-90' : ''
         } ${
           props.highlighted

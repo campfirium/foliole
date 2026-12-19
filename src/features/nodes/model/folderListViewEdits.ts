@@ -18,10 +18,10 @@ export const FOLDER_LIST_LAYOUT_PRESETS: Record<
   Pick<FolderListViewLook, 'cardsPerRow' | 'density' | 'imageFit' | 'imageRatio' | 'imageReserveSpace' | 'imageShown' | 'imageSide' | 'lines'>
 > = {
   cards: {
-    cardsPerRow: DEFAULT_CARDS_PER_ROW,
+    cardsPerRow: 3,
     density: 'normal',
     imageFit: 'contain',
-    imageRatio: DEFAULT_FOLDER_LIST_IMAGE_RATIO,
+    imageRatio: [4, 3],
     imageReserveSpace: true,
     imageShown: true,
     imageSide: 'right',
@@ -29,7 +29,7 @@ export const FOLDER_LIST_LAYOUT_PRESETS: Record<
       [{ field: 'image' }],
       [{ ...defaultFolderListFieldPart('title'), maxLines: 2 }],
       [{ ...defaultFolderListFieldPart('opening'), maxLines: 2 }],
-      [defaultFolderListFieldPart('author'), { ...defaultFolderListFieldPart('dateImported'), align: 'right' }]
+      [defaultFolderListFieldPart('author'), { text: ' · ' }, defaultFolderListFieldPart('dateImported')]
     ]
   },
   list: {

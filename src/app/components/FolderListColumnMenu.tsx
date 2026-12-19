@@ -17,7 +17,7 @@ import { FolderListFilterControls } from './FolderListFilterFields';
 import { FolderListFilterIcon } from './FolderListViewIcons';
 import type { FolderListSortChoice } from './useRememberedFolderListSort';
 
-/** A table heading: click its label to toggle sort directly, or click its funnel icon to filter that column. */
+/** A table heading: click label to sort directly; hover reveals column funnel without shifting or wrapping text. */
 export function FolderListColumnMenu({ align = 'left', countValues, field, filter, onFilter, onSort, sort }: {
   align?: FolderListFieldAlign;
   countValues: () => ReadonlyMap<string, number>;
@@ -37,29 +37,30 @@ export function FolderListColumnMenu({ align = 'left', countValues, field, filte
     const nextDirection = isSorted ? (sort.direction === 'asc' ? 'desc' : 'asc') : defaultDirection;
     onSort({ direction: nextDirection, key });
   };
+  const funnelClass = isFiltered
+    ? 'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm text-[rgb(var(--role-accent-rgb))] hover:bg-[rgb(var(--role-ink-rgb)/0.06)]'
+    : `absolute top-1/2 -translate-y-1/2 inline-flex h-5 w-5 items-center justify-center rounded-sm bg-[var(--role-content-bg)] text-foreground/48 opacity-0 transition-opacity hover:bg-[rgb(var(--role-ink-rgb)/0.06)] hover:text-foreground focus-visible:opacity-100 group-hover/col:opacity-100 ${
+      align === 'right' ? 'left-0.5' : 'right-1.5'
+    }`;
 
   return (
-    <div className={`flex min-w-0 items-center gap-1 ${align === 'right' ? 'justify-end' : 'justify-between'}`}>
+    <div className={`relative flex min-w-0 items-center gap-1 ${align === 'right' ? 'justify-end' : 'justify-start'}`}>
       <button
         aria-label={t('desktop.folderList.table.sortColumn', { field: label })}
-        className={`inline-flex min-w-0 items-center gap-1 text-left leading-snug text-foreground/60 transition-colors hover:text-foreground ${
-          align === 'right' ? 'justify-end text-right' : ''
+        className={`inline-flex min-w-0 items-center gap-1 whitespace-nowrap leading-5 text-foreground/58 transition-colors hover:text-foreground ${
+          align === 'right' ? 'justify-end text-right' : 'text-left'
         }`}
         onClick={toggleSort}
         type="button"
       >
-        <span className="break-words">{label}</span>
+        <span className="truncate">{label}</span>
         {isSorted ? <span aria-hidden="true" className="shrink-0">{sort.direction === 'asc' ? '↑' : '↓'}</span> : null}
       </button>
       <AppDropdownMenu>
         <AppDropdownMenuTrigger asChild>
           <button
             aria-label={t('desktop.folderList.table.filterColumn', { field: label })}
-            className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded transition-opacity hover:bg-foreground/[0.06] ${
-              isFiltered
-                ? 'text-[rgb(var(--role-accent-rgb))] opacity-100'
-                : 'text-foreground/45 opacity-0 hover:text-foreground focus-visible:opacity-100 group-hover/col:opacity-100'
-            }`}
+            className={funnelClass}
             type="button"
           >
             <FolderListFilterIcon className="h-3 w-3" />

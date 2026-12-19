@@ -95,7 +95,7 @@ export function FolderListTableHeadingEditor({ fields, grid, look, onChange, onP
         const part = partsByField.get(field) ?? { field };
         return (
           <div
-            className="relative min-w-0 px-1.5"
+            className="relative min-w-0 px-1"
             key={field}
             onDragOver={(event) => { if (dragged.current) event.preventDefault(); }}
             onDrop={(event) => {
@@ -107,6 +107,7 @@ export function FolderListTableHeadingEditor({ fields, grid, look, onChange, onP
             role="columnheader"
           >
             <FolderListFieldChip
+              compact
               fullWidth
               look={look}
               onChange={onChange}

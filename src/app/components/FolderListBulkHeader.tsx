@@ -59,7 +59,7 @@ export function FolderListBulkHeader({ actions, onAddToDive, onAddToIndex, picki
     >
       <FolderListSelectAllBox
         allPicked={picking.allPicked}
-        className="absolute -left-[22px] top-[7px]"
+        className="absolute -left-[26px] top-[7px]"
         onToggle={picking.toggleAll}
         somePicked={picking.somePicked}
       />

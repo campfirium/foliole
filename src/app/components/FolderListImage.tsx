@@ -38,7 +38,7 @@ export function FolderListImageSlot({ className, fit, nodeId, onReject, ratio, r
     return (
       <span
         aria-hidden="true"
-        className={`flex items-center justify-center overflow-hidden rounded-md border border-dashed border-[var(--role-content-line)] bg-[rgb(var(--role-ink-rgb)/0.03)] text-foreground/28 ${className}`}
+        className={`flex items-center justify-center overflow-hidden rounded-md bg-[rgb(var(--role-ink-rgb)/0.03)] text-foreground/18 ${className}`}
         data-testid={`folder-list-image-placeholder-${nodeId}`}
         style={style}
       >
@@ -49,7 +49,7 @@ export function FolderListImageSlot({ className, fit, nodeId, onReject, ratio, r
   const isCover = fit === 'cover';
   return (
     <span
-      className={`flex overflow-hidden rounded-md bg-[rgb(var(--role-ink-rgb)/0.035)] ${isCover ? 'items-stretch' : 'items-start justify-center'} ${className}`}
+      className={`flex overflow-hidden rounded-md ${isCover ? 'items-stretch bg-[rgb(var(--role-ink-rgb)/0.03)]' : 'items-start justify-center'} ${className}`}
       style={style}
     >
       <img

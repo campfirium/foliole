@@ -71,7 +71,7 @@ export function FolderListTable({ isEditing, look, nodes, readRow, renderHeading
   };
 
   return (
-    <div className="-ml-6 pl-6">
+    <div className="-ml-7 pl-7">
       <div
         aria-label={t('desktop.workspace.folderContents')} aria-rowcount={nodes.length + 1}
         className="relative" role="table" style={{ minWidth }}
@@ -166,7 +166,7 @@ function TableRow(props: FolderListTableRow & {
       role="row"
       style={props.style}
     >
-      <FolderListPickBox className={`-left-[22px] ${props.hasMultiLine ? 'top-[14px]' : 'top-1/2 -translate-y-1/2'}`} {...props} />
+      <FolderListPickBox className={`-left-[26px] ${props.hasMultiLine ? 'top-[14px]' : 'top-1/2 -translate-y-1/2'}`} {...props} />
       {props.fields.map((field) => (
         field === 'image' ? (
           <ImageCell key={field} look={props.look} nodeId={props.node.id} onOpen={openField ? null : { handler: props.onOpenTitle ?? props.onClick, title: props.title }} />

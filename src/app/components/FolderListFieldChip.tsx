@@ -9,11 +9,14 @@ import { folderListFieldLabel } from './folderListFieldLabels';
 import { FolderListFieldDetailPanel } from './FolderListFieldPopover';
 import { FolderListImagePlaceholderIcon, FolderListSlidersIcon } from './FolderListViewIcons';
 
+const ICON_BASE = 'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-sm text-foreground/48 hover:bg-[rgb(var(--role-ink-rgb)/0.08)] hover:text-foreground';
+
 /**
  * The single atomic field block shared across List, Cards, and Table editing:
  * `[Field label | sliders | remove]`, styled with Foliole's flat ink-tint surface.
  */
-export function FolderListFieldChip({ draggable = true, fullWidth = false, look, onChange, onDragEnd, onDragStart, part }: {
+export function FolderListFieldChip({ compact = false, draggable = true, fullWidth = false, look, onChange, onDragEnd, onDragStart, part }: {
+  compact?: boolean;
   draggable?: boolean;
   fullWidth?: boolean;
   look: FolderListViewLook;
@@ -24,9 +27,12 @@ export function FolderListFieldChip({ draggable = true, fullWidth = false, look,
 }) {
   const t = useTranslation();
   const label = folderListFieldLabel(part.field, t);
+  const iconButtonClass = `${ICON_BASE} ${compact ? 'h-4 w-4' : 'h-5 w-5'}`;
   return (
     <span
-      className={`inline-flex max-w-full cursor-grab select-none items-center gap-0.5 rounded-sm bg-[rgb(var(--role-ink-rgb)/0.08)] pl-2 pr-0.5 text-[12.5px] leading-6 text-foreground transition-colors hover:bg-[rgb(var(--role-ink-rgb)/0.13)] ${
+      className={`inline-flex max-w-full cursor-grab select-none items-center rounded-sm bg-[rgb(var(--role-ink-rgb)/0.08)] text-foreground transition-colors hover:bg-[rgb(var(--role-ink-rgb)/0.13)] ${
+        compact ? 'gap-0 pl-1.5 pr-0.5 text-[12px] leading-6' : 'gap-0.5 pl-2 pr-0.5 text-[12.5px] leading-6'
+      } ${
         fullWidth ? 'w-full' : ''
       }`}
       data-field={draggable ? part.field : undefined}
@@ -44,7 +50,7 @@ export function FolderListFieldChip({ draggable = true, fullWidth = false, look,
         <AppDropdownMenuTrigger asChild>
           <button
             aria-label={t('desktop.folderList.field.configure', { label })}
-            className="inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-sm text-foreground/48 hover:bg-[rgb(var(--role-ink-rgb)/0.08)] hover:text-foreground"
+            className={iconButtonClass}
             onClick={(event) => event.stopPropagation()}
             type="button"
           >
@@ -57,7 +63,7 @@ export function FolderListFieldChip({ draggable = true, fullWidth = false, look,
       </AppDropdownMenu>
       <button
         aria-label={t('desktop.folderList.field.remove', { label })}
-        className="inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-sm text-[11px] text-foreground/48 hover:bg-[rgb(var(--role-ink-rgb)/0.08)] hover:text-foreground"
+        className={`${iconButtonClass} text-[11px]`}
         onClick={(event) => {
           event.stopPropagation();
           onChange(patchFolderListLines(withoutFolderListField(look.lines, part.field)));

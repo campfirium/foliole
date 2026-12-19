@@ -124,7 +124,7 @@ test('shows a folder as cards with uniform image slots and keeps the view and po
 
   await chooseView(page, /^(View: Default|视图：全局默认)$/, /^(Edit view|编辑视图)$/);
   await page.getByRole('button', { name: /^(Per row|每行) / }).click();
-  await page.getByRole('menuitem', { name: /^(3 across|3 张)$/ }).click();
+  await page.getByRole('menuitem', { name: /^(2 across|2 张)$/ }).click();
   await list.hover();
   await page.mouse.wheel(0, -10_000);
   await expect(page.getByRole('group', { name: /^(Edit view|编辑视图)$/ })).toBeInViewport();
@@ -133,7 +133,7 @@ test('shows a folder as cards with uniform image slots and keeps the view and po
 
   await page.reload();
   await openFolder(page);
-  await expect(list.getByTestId('folder-list-card-row').first().getByRole('listitem')).toHaveCount(3);
+  await expect(list.getByTestId('folder-list-card-row').first().getByRole('listitem')).toHaveCount(2);
 });
 
 async function readFrame(page: Page) {
@@ -187,6 +187,7 @@ test('edits every layout in place, filters a table and tidies picked topics via 
 
   await chooseLayout(/^(Table|表格)$/);
   await shot('table-editing');
+  expect(await readHorizontalOverflow(page)).toBe(0);
   await settings.getByRole('button', { name: /^(Save|保存)$/ }).click();
 
   await expect(list.getByRole('table')).toBeVisible();

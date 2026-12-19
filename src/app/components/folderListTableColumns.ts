@@ -6,7 +6,8 @@ import {
 import { folderListFieldKind } from '../../features/nodes/model/folderListFields';
 
 const IMAGE_COLUMN_PX = 72;
-const EDIT_ADD_COLUMN_PX = 100;
+const EDIT_ADD_COLUMN_PX = 64;
+const EDIT_MIN_COLUMN_PX = 76;
 
 /** Table columns are simply the fields in `lines`, in order—image is equal to every other field. */
 export function resolveFolderListColumns(look: FolderListViewLook): FolderListField[] {
@@ -17,10 +18,11 @@ export const isNumberColumn = (field: FolderListField) => field !== 'image' && f
 
 export function defaultFolderListColumnWidth(field: FolderListField): { grow: number; min: number } {
   if (field === 'image') return { grow: 0, min: IMAGE_COLUMN_PX };
-  if (field === 'title') return { grow: 3, min: 180 };
+  if (field === 'title') return { grow: 3, min: 168 };
   if (field === 'opening') return { grow: 5, min: 200 };
-  if (field === 'author') return { grow: 1, min: 92 };
-  return { grow: 0, min: { date: 100, enum: 104, number: 66, text: 104 }[folderListFieldKind(field)] };
+  if (field === 'author') return { grow: 1, min: 80 };
+  if (field === 'state') return { grow: 0, min: 132 };
+  return { grow: 0, min: { date: 100, enum: 96, number: 64, text: 100 }[folderListFieldKind(field)] };
 }
 
 /** Every row is its own grid, so columns line up because all rows share these widths. */
@@ -33,10 +35,11 @@ export function resolveFolderListTableGrid(
     const remembered = customWidths[field];
     const defaults = defaultFolderListColumnWidth(field);
     if (typeof remembered === 'number') {
-      const width = isEditing ? Math.max(remembered, 108) : remembered;
+      const width = isEditing ? Math.max(remembered, EDIT_MIN_COLUMN_PX) : remembered;
       return { fixed: true, grow: 0, min: width };
     }
-    const min = isEditing ? Math.max(defaults.min, 108) : defaults.min;
+    const baseMin = isEditing && field === 'title' ? 148 : defaults.min;
+    const min = isEditing ? Math.max(baseMin, EDIT_MIN_COLUMN_PX) : baseMin;
     return { fixed: false, grow: defaults.grow, min };
   });
   const canGrow = specs.some((spec) => !spec.fixed && spec.grow > 0);

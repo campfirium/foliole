@@ -11,7 +11,7 @@ import { useMouseGestureSettings } from '../../features/settings/context/MouseGe
 const SURFACE_CLASS = 'app-scrollbar flex min-h-0 flex-1 overflow-y-auto pt-4 pb-4';
 const PLAIN_MARGINS = 'px-4 max-[1080px]:px-2';
 /** Leaves room for what sits beside the list: checkboxes and the outline of a view being edited. */
-const WIDE_MARGINS = 'pl-9 pr-5';
+const WIDE_MARGINS = 'pl-10 pr-5';
 
 export function FolderListMouseGestureSurface({
   children,

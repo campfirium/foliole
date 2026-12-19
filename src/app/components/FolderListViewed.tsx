@@ -88,7 +88,7 @@ export function FolderListViewed(props: FolderListViewedProps) {
   const marginControl = draft.isEditing ? null : (
     <FolderListSelectAllBox
       allPicked={picking.allPicked}
-      className="absolute -left-[22px] top-[7px]"
+      className="absolute -left-[26px] top-[7px]"
       disabled={state.filteredNodes.length === 0}
       onToggle={picking.toggleAll}
       somePicked={picking.somePicked}
