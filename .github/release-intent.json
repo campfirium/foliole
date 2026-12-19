@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.9.0",
+  "version": "0.9.1",
   "publicationMode": "scoped",
   "selectedPlatforms": [
     "macos",
@@ -10,18 +10,18 @@
     "ios"
   ],
   "scopeBasis": {
-    "macos": "v0.9.0 changes the shared sync, database schema, Feed, image attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 40 to 41 (adding feed-objects-v1), so every active platform ships together and 0.8.7 and 0.9.0 clients cannot synchronize with each other.",
-    "windows": "v0.9.0 changes the shared sync, database schema, Feed, image attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 40 to 41 (adding feed-objects-v1), so every active platform ships together and 0.8.7 and 0.9.0 clients cannot synchronize with each other.",
-    "linux": "v0.9.0 changes the shared sync, database schema, Feed, image attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 40 to 41 (adding feed-objects-v1), so every active platform ships together and 0.8.7 and 0.9.0 clients cannot synchronize with each other.",
-    "android": "v0.9.0 changes the shared sync, database schema, Feed, image attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 40 to 41 (adding feed-objects-v1), so every active platform ships together and 0.8.7 and 0.9.0 clients cannot synchronize with each other.",
-    "ios": "v0.9.0 changes the shared sync, database schema, Feed, image attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 40 to 41 (adding feed-objects-v1), so every active platform ships together and 0.8.7 and 0.9.0 clients cannot synchronize with each other."
+    "macos": "v0.9.1 changes the shared sync, database, import, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 41 to 42 (adding node-frontmatter-v1 and held-body-omission-v1), so every active platform ships together and 0.9.0 and 0.9.1 clients cannot synchronize with each other.",
+    "windows": "v0.9.1 changes the shared sync, database, import, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 41 to 42 (adding node-frontmatter-v1 and held-body-omission-v1), so every active platform ships together and 0.9.0 and 0.9.1 clients cannot synchronize with each other.",
+    "linux": "v0.9.1 changes the shared sync, database, import, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 41 to 42 (adding node-frontmatter-v1 and held-body-omission-v1), so every active platform ships together and 0.9.0 and 0.9.1 clients cannot synchronize with each other.",
+    "android": "v0.9.1 changes the shared sync, database, import, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 41 to 42 (adding node-frontmatter-v1 and held-body-omission-v1), so every active platform ships together and 0.9.0 and 0.9.1 clients cannot synchronize with each other.",
+    "ios": "v0.9.1 changes the shared sync, database, import, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 41 to 42 (adding node-frontmatter-v1 and held-body-omission-v1), so every active platform ships together and 0.9.0 and 0.9.1 clients cannot synchronize with each other."
   },
   "syncCompatibility": {
     "mode": "coordinated",
-    "basis": "v0.9.0 changes the shared sync, database schema, Feed, image attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 40 to 41 (adding feed-objects-v1), so every active platform ships together and 0.8.7 and 0.9.0 clients cannot synchronize with each other."
+    "basis": "v0.9.1 changes the shared sync, database, import, attachment and settings layers used by macOS, Windows, Linux, Android and iPhone, and moves the sync protocol from 41 to 42 (adding node-frontmatter-v1 and held-body-omission-v1), so every active platform ships together and 0.9.0 and 0.9.1 clients cannot synchronize with each other."
   },
   "qualityBaseline": {
-    "runId": "48737176876",
-    "sha": "2033bd3c0aae3302eb65aaea765d37b0e20dde9e"
+    "runId": "50476245422",
+    "sha": "778ff1a2d7aafc1de79052ba27917ffec78916a7"
   }
 }
