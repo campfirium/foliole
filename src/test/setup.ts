@@ -70,3 +70,9 @@ if (!globalThis.DOMMatrix) {
     f = 0;
   } as typeof DOMMatrix;
 }
+
+// jsdom answers media queries for its fixed 1024px window, which would put every app test in the compact
+// sidebar layout. Tests that need a media query stub their own matchMedia.
+if (typeof window !== 'undefined') {
+  Object.defineProperty(window, 'matchMedia', { configurable: true, value: undefined, writable: true });
+}

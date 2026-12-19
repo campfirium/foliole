@@ -134,6 +134,8 @@ describe('CompanionApp bootstrap progress', () => {
     await act(() => vi.advanceTimersByTimeAsync(1700));
     expect(screen.getByText('Starting Foliole')).toBeInTheDocument();
     unmount();
+    // jsdom schedules its own 16 ms rendering update after DOM changes; let it run before counting app timers.
+    vi.advanceTimersByTime(20);
     expect(vi.getTimerCount()).toBe(0);
   });
 

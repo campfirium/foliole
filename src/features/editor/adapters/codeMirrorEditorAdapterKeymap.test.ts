@@ -33,6 +33,7 @@ vi.mock('@codemirror/state', () => ({
     allowMultipleSelections: { of: vi.fn(() => 'allow-multiple-selections') },
     transactionFilter: { of: vi.fn((value) => value) }
   },
+  Facet: { define: vi.fn(() => ({ of: vi.fn((value) => value) })) },
   Prec: { highest: vi.fn((value) => value), lowest: vi.fn((value) => value) },
   StateEffect: {
     define: vi.fn(() => ({ of: vi.fn((value) => value) }))
