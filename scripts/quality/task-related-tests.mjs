@@ -16,6 +16,8 @@ const GATE = path.join(path.dirname(SCRIPT), '../with-resource-gate.mjs');
 const BATCH_FILES = 150;
 // The gate is not a queue: a waiter polls every second, so leave it time to take the free lock.
 const YIELD_MS = 3_000;
+// A task waits for about one batch; a wider reach keeps the name matches and leaves the rest to centralized QA.
+const TASK_FILES = 150;
 
 export function parseTaskArgs(args) {
   const list = args.includes('--list');
@@ -78,8 +80,13 @@ export async function selectTaskTests({ base, commits = [], cwd = process.cwd(),
   });
   const changed = plan.changedFiles.filter((file) => SOURCE_FILE.test(file) && existsSync(path.join(cwd, file)));
   const imported = await importingTests(changed, cwd);
-  return [...new Set([...plan.entries.map(({ file }) => file), ...imported])]
-    .filter((file) => existsSync(path.join(cwd, file))).sort();
+  const present = (files) => [...new Set(files)].filter((file) => existsSync(path.join(cwd, file))).sort();
+  const named = plan.entries.map(({ file }) => file);
+  return { all: present([...named, ...imported]), named: present(named) };
+}
+
+export function withinTaskLimit({ all, named }, limit = TASK_FILES) {
+  return all.length > limit ? { files: named, left: all.length - named.length } : { files: all, left: 0 };
 }
 
 export function batches(files, size = BATCH_FILES) {
@@ -117,8 +124,11 @@ function reportSpecs(specs) {
 async function main(args) {
   if (args[0] === '--batch') return runBatch(args.slice(1));
   const { list, ...selection } = parseTaskArgs(args);
-  const files = await selectTaskTests(selection);
-  console.log(`[test:related] ${files.length} test file(s) reach these changes`);
+  const { files, left } = withinTaskLimit(await selectTaskTests(selection));
+  const leftNote = left > 0
+    ? `${left} more reach these changes only through imports (over ${TASK_FILES} in total), left to centralized QA`
+    : '';
+  console.log(`[test:related] ${files.length} test file(s) to run${leftNote && `; ${leftNote}`}`);
   const specs = await droppedNameSpecs(selection);
   if (list) {
     files.forEach((file) => console.log(`  ${file}`));
@@ -139,6 +149,7 @@ async function main(args) {
   console.log(`[test:related] ${files.length} file(s) in ${((Date.now() - started) / 60_000).toFixed(1)} min`
     + (failed.length > 0 ? `; FAILED: ${failed.join(', ')}` : '; all batches passed'));
   if (failed.length > 0) process.exitCode = 1;
+  if (leftNote) console.log(`[test:related] ${leftNote}`);
   reportSpecs(specs);
 }
 
