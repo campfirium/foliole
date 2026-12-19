@@ -36,7 +36,7 @@ test('preserves authors, collections and openings in list reads and after reload
       frontmatter: '---\nauthor: [[Ada Lovelace]]\ncollections:\n  - "Guide"\n---\n'
     });
     await page.getByRole('treeitem', { name: 'Metadata folder', exact: true }).click();
-    await expect(page.getByTestId('folder-list-meta-metadata-header')).toContainText('Ada Lovelace');
+    await expect(page.getByTestId('folder-list-meta-metadata-header').filter({ hasText: 'Ada Lovelace' })).toBeVisible();
     await expect(page.getByTestId('folder-list-excerpt-metadata-header')).toContainText('Metadata readable opening.');
     await expect(page.getByTestId('folder-list-excerpt-metadata-plain')).toContainText('Plain readable opening.');
   };
