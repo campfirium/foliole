@@ -10,6 +10,8 @@ import { WorkspaceActivityNotice } from './WorkspaceActivityNotice';
 
 const { loadRuntimeNodeSourceDetails } = vi.hoisted(() => ({ loadRuntimeNodeSourceDetails: vi.fn() }));
 vi.mock('../../shared/platform/nodeSourceRuntimeRepository', () => ({ loadRuntimeNodeSourceDetails }));
+const { loadWorkspaceNodeDocumentFromRuntime } = vi.hoisted(() => ({ loadWorkspaceNodeDocumentFromRuntime: vi.fn() }));
+vi.mock('../../shared/platform/workspaceRuntimeDocumentRepository', () => ({ loadWorkspaceNodeDocumentFromRuntime }));
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -30,6 +32,28 @@ it('asks for the page of the Topic being read', async () => {
   renderWithLocalization(<TopicMenu />);
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Fix page capture…' }));
   expect(useWebPageRepairRequest.getState().pending).toEqual({ kind: 'article', url: 'https://example.com/a' });
+});
+
+const SAVED_LINK = 'https://example.com/a_long/address/that/is/cut/in/the/recorded/name?id=1';
+
+it.each([
+  ['pasted here', { importSource: { sourceKind: 'text', sourceLocator: 'clipboard://text/x', sourceName: 'https://example.com/a long/address/that/is/cut...' }, sourceNodeId: 'topic-1' }],
+  ['saved on a phone', null]
+])('still asks for the page when only its link was saved: %s', async (_case, details) => {
+  loadRuntimeNodeSourceDetails.mockResolvedValue(details);
+  loadWorkspaceNodeDocumentFromRuntime.mockResolvedValue({ content: `${SAVED_LINK}\n` });
+  renderWithLocalization(<TopicMenu />);
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Fix page capture…' }));
+  expect(useWebPageRepairRequest.getState().pending).toEqual({ kind: 'article', url: SAVED_LINK });
+});
+
+it('offers nothing for a note that says more than a link', async () => {
+  loadRuntimeNodeSourceDetails.mockResolvedValue(null);
+  loadWorkspaceNodeDocumentFromRuntime.mockResolvedValue({ content: `${SAVED_LINK} read this later` });
+  renderWithLocalization(<TopicMenu />);
+  await waitFor(() => expect(loadWorkspaceNodeDocumentFromRuntime).toHaveBeenCalledWith('topic-1'));
+  await act(async () => {});
+  expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
 });
 
 it('offers nothing for a Topic from another source', async () => {

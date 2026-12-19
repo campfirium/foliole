@@ -7,7 +7,8 @@ import { loadNodePdfCompressionSource, pdfOriginalFolderFor, replaceNodePdf } fr
 import { loadRuntimeNodeSourceDetails } from '../../../shared/platform/nodeSourceRuntimeRepository';
 import { showAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 import { requestPdfCompressPanel } from '../../pdf/compress/pdfCompressPanelRequest';
-import { requestWebPageRepair, topicRepairTarget, type WebPageRepairTarget } from '../../webPageRepair/webPageRepairRequest';
+import { loadTopicRepairTarget } from '../../webPageRepair/topicRepairTargetLoader';
+import { requestWebPageRepair, type WebPageRepairTarget } from '../../webPageRepair/webPageRepairRequest';
 
 import { NodeContextMenuItem, NodeContextMenuSeparator } from './nodeListContextMenuPresentation';
 import { ReadwiseSourceMenuItems } from './ReadwiseSourceMenuItems';
@@ -25,7 +26,9 @@ function usePdfSourceMenuState(nodeId: string | null) {
     if (!nodeId) return () => { active = false; };
     void loadRuntimeNodeSourceDetails(nodeId).then((details) => {
       if (!active) return;
-      setRepairTarget(topicRepairTarget(nodeId, details));
+      void loadTopicRepairTarget(nodeId, details).then((target) => {
+        if (active) setRepairTarget(target);
+      });
       const available = Boolean(
         details?.sourceNodeId === nodeId &&
         details.importSource?.sourceKind.toLowerCase() === 'pdf' &&

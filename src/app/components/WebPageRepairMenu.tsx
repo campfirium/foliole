@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
+import { loadTopicRepairTarget } from '../../features/webPageRepair/topicRepairTargetLoader';
 import {
   articleRepairTarget,
   requestWebPageRepair,
-  topicRepairTarget,
   type WebPageRepairTarget
 } from '../../features/webPageRepair/webPageRepairRequest';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
@@ -19,15 +19,15 @@ import {
 
 import { MoreOptionsIcon } from './DocumentPanelHeaderIcons';
 
-/** Last in the reading page's menu, for a Topic imported from a web page. Its source is read when the menu opens. */
+/** Last in the reading page's menu, for a Topic imported from a web page or holding only its link. Its source is read when the menu opens. */
 export function TopicWebPageRepairMenuItem({ nodeId }: { nodeId: string }) {
   const t = useTranslation();
   const [target, setTarget] = useState<WebPageRepairTarget | null>(null);
   useEffect(() => {
     let active = true;
     setTarget(null);
-    void loadRuntimeNodeSourceDetails(nodeId).then((details) => {
-      if (active) setTarget(topicRepairTarget(nodeId, details));
+    void loadRuntimeNodeSourceDetails(nodeId).then((details) => loadTopicRepairTarget(nodeId, details)).then((loaded) => {
+      if (active) setTarget(loaded);
     });
     return () => { active = false; };
   }, [nodeId]);

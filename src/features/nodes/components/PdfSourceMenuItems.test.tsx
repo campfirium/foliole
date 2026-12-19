@@ -19,6 +19,8 @@ vi.mock('../../../shared/platform/desktop/pdfCompressActions', () => ({
   replaceNodePdf
 }));
 vi.mock('../../../shared/platform/nodeSourceRuntimeRepository', () => ({ loadRuntimeNodeSourceDetails }));
+const { loadWorkspaceNodeDocumentFromRuntime } = vi.hoisted(() => ({ loadWorkspaceNodeDocumentFromRuntime: vi.fn() }));
+vi.mock('../../../shared/platform/workspaceRuntimeDocumentRepository', () => ({ loadWorkspaceNodeDocumentFromRuntime }));
 vi.mock('./ReadwiseSourceMenuItems', () => ({ ReadwiseSourceMenuItems: () => null }));
 
 beforeEach(() => {
@@ -92,4 +94,16 @@ it('offers to fix the capture of the web page the right-clicked topic came from'
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Fix page capture…' }));
   expect(useWebPageRepairRequest.getState().pending).toEqual({ kind: 'article', url: 'https://example.com/a' });
   expect(screen.queryByText('Export PDF…')).not.toBeInTheDocument();
+});
+
+it('offers the fix for a right-clicked topic that holds only the link of a page that could not be read', async () => {
+  loadRuntimeNodeSourceDetails.mockResolvedValue({
+    sourceNodeId: 'topic-1',
+    importSource: { sourceKind: 'text', sourceLocator: 'clipboard://text/x', sourceName: 'https://example.com/a' }
+  });
+  loadWorkspaceNodeDocumentFromRuntime.mockResolvedValue({ content: 'https://example.com/a' });
+  clearWebPageRepairRequest();
+  renderWithLocalization(<Menu nodeId="topic-1" />);
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Fix page capture…' }));
+  expect(useWebPageRepairRequest.getState().pending).toEqual({ kind: 'article', url: 'https://example.com/a' });
 });
