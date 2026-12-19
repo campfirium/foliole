@@ -47,6 +47,7 @@ export const EN_DESKTOP_FEED_TRANSLATIONS = {
   'desktop.feed.fullText.fetching': 'Fetching full text…',
   'desktop.feed.fullText.updated': 'Full text fetched.',
   'desktop.feed.fullText.notLonger': 'The web page has no more text than this post.',
+  'desktop.feed.fullText.ruleMissed': 'The custom rule for this website found nothing on this page, so the default way was used.',
   'desktop.feed.fullText.blocked': 'The site blocked the request. Open the original to read it.',
   'desktop.feed.fullText.rateLimited': 'The site asked to slow down. Try again later.',
   'desktop.feed.fullText.notFetcher': 'Only the computer that fetches this feed can fetch the full text.',

@@ -111,6 +111,11 @@ export const AGENT_CONTROL_ROUTE_REGISTRY = /** @type {const} */ ([
       ['content-selector', 'title-selector', 'remove-selector', 'find', 'selector', 'show', 'offset', 'limit'], ['url']
     ))
   }),
+  registryRoute('product', 'POST', 'web-capture/refetch-post', 'webCapture.refetchPost', {
+    capabilityOrder: 24,
+    cli: cliRoute('web-capture/refetch-post', 'Fetch the full text of one Feed post again with the saved rules.', optionalAndRequired(['id', 'url'], [])),
+    writeKind: 'web_capture'
+  }),
   registryRoute('product', 'POST', 'web-capture/rules-delete', 'webCapture.deleteRule', {
     capabilityOrder: 22,
     cli: cliRoute('web-capture/rules-delete', 'Delete the custom rule of a website or path.', required('scope')),

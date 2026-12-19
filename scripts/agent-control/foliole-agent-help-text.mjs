@@ -18,7 +18,7 @@ export const FLAG_DESCRIPTIONS = {
   from: 'Inclusive UTF-16 offset in the complete Topic body.',
   'source-id': 'ID of the source Topic.',
   to: 'Exclusive UTF-16 offset in the complete Topic body.',
-  id: 'Topic, Folder, or Item ID.',
+  id: 'Topic, Folder, or Item ID, or Feed post ID for web-capture/refetch-post.',
   kind: 'Type to create: topic, folder, or item.',
   limit: 'Maximum number of results, or of characters for web-capture/inspect.',
   offset: 'Number of results or characters to skip.',
@@ -96,6 +96,15 @@ export const COMMAND_DETAILS = {
   ], [
     'foliole web-capture/inspect --url https://example.com/blog/a --find "missing sentence"',
     'foliole web-capture/inspect --url https://example.com/blog/a --content-selector ".post-body"'
+  ]),
+  'web-capture/refetch-post': details([
+    'Pass --id, the id of a feed result of materials/search, or --url, the address of the post.',
+    'Replaces the text of the post even when the new text is shorter. Without a rule, the default detection is used.',
+    'When the saved rule finds nothing on the page, rule.status is missed and only a longer text replaces the post.',
+    'A post saved to the library is refused, and its Topic stays as it is. So is a post another computer fetches.',
+    'If several subscriptions carry the address, the answer lists their posts and changes nothing. Run it again with --id.'
+  ], [
+    'foliole web-capture/refetch-post --url https://example.com/blog/a'
   ]),
   'web-capture/rules-delete': details(['Later imports from the website or path use the default detection. Saved Topics are unchanged.']),
   'web-capture/rules-save': details([

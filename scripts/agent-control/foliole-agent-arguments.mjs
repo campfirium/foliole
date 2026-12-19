@@ -24,6 +24,7 @@ export function buildAgentCliBody(command, flags) {
       'content_selector', 'title_selector', 'remove_selector', 'find', 'selector', 'show', 'offset', 'limit'
     ]);
   }
+  if (command === 'web-capture/refetch-post') return buildRefetchPostBody(flags);
   if (command === 'web-capture/rules-delete') return requireFields(flags, ['scope']);
   if (command === 'web-capture/rules-list') return requireFields(flags, []);
   if (command === 'web-capture/rules-save') {
@@ -77,6 +78,12 @@ function buildVirtualFolderReorderBody(flags) {
   if (!base.ok) return base;
   if (flags.material_ids) return { body: { ...base.body, material_ids: normalizeFieldValue('material_ids', flags.material_ids) }, ok: true };
   return { error: 'missing_material_ids', ok: false, statusCode: 2 };
+}
+
+function buildRefetchPostBody(flags) {
+  if (!flags.id && !flags.url) return { error: 'missing_id_or_url', ok: false, statusCode: 2 };
+  if (flags.id && flags.url) return { error: 'conflicting_options', ok: false, statusCode: 2 };
+  return requireFields(flags, [], ['id', 'url']);
 }
 
 function requireFields(flags, required, optional = []) {

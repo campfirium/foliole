@@ -21,16 +21,19 @@ export interface FeedRefreshSummary {
 
 /**
  * - `updated`: the post now carries the longer article.
- * - `not_longer`: the page held no more text than the post already had; nothing changed.
+ * - `not_longer`: the page held no more text than the post already had, or the same article; nothing changed.
+ * - `in_library`: the post is saved, or its Topic is in trash, so fetching it again was refused.
  * - `blocked`: the site refused (401/403) or answered with a bot check.
  * - `rate_limited`: the site kept asking to wait (429).
  * - `failed`: anything else, with a message.
  * - `not_fetcher`: the post belongs to a subscription another computer fetches.
  */
-export type FeedFullTextStatus = 'blocked' | 'failed' | 'not_fetcher' | 'not_longer' | 'rate_limited' | 'updated';
+export type FeedFullTextStatus = 'blocked' | 'failed' | 'in_library' | 'not_fetcher' | 'not_longer' | 'rate_limited' | 'updated';
 
 export interface FeedFullTextResult {
   message: string | null;
+  /** The custom rule covering the page, and whether it gave the article or found nothing. Absent without one. */
+  rule?: { scope: string; status: 'applied' | 'missed' };
   status: FeedFullTextStatus;
 }
 

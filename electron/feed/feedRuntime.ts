@@ -10,6 +10,7 @@ import { getFeedSubscription, listFeedSubscriptions } from '../../lib/core/feed/
 import { openDatabaseConnection, resolveDatabasePath, runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { loadJsonSetting, saveJsonSetting } from '../database/settingsStore.js';
 import { appendMainProcessDiagnosticLog } from '../diagnostics/mainProcessDiagnostics.js';
+import { readSavedWebPageRules } from '../import/webPageRead.js';
 import { notifyRuntimeStateChanged } from '../ipc/runtimeStateChangedEvents.js';
 import { fetchWithManualRedirect } from '../manualRedirectFetch.js';
 
@@ -20,6 +21,7 @@ import type { FeedFetcherDeps } from './feedFetcher.js';
 import { type FeedFullTextDeps, type FeedFullTextResult, resolveFeedFullTextTarget, runFeedFullTextJob } from './feedFullText.js';
 import { createFeedFullTextQueue } from './feedFullTextQueue.js';
 import { processFeedResponseOffMainThread } from './feedParseWorkerClient.js';
+import { type FeedPostReference, refetchFeedPost } from './feedRefetch.js';
 import { createFeedScheduler } from './feedScheduler.js';
 
 export function resolveFeedSidecarPath() {
@@ -54,7 +56,7 @@ export function createFeedFetcherDeps(): FeedFetcherDeps {
 
 function createFeedFullTextDeps(): FeedFullTextDeps {
   const { fetch, sidecarPath, withDatabase } = createFeedFetcherDeps();
-  return { extract: extractFeedArticleOffMainThread, fetch, sidecarPath, withDatabase };
+  return { extract: extractFeedArticleOffMainThread, fetch, readRules: readSavedWebPageRules, sidecarPath, withDatabase };
 }
 
 let fullTextQueue: ReturnType<typeof createFeedFullTextQueue<FeedFullTextResult>> | null = null;
@@ -82,6 +84,13 @@ export async function requestFeedItemFullText(itemId: string, manual: boolean): 
   const target = await resolveFeedFullTextTarget(createFeedFullTextDeps(), itemId);
   if ('status' in target) return target;
   return resolveFullTextQueue().enqueue({ host: target.host, itemId, manual });
+}
+
+/** Fetches one post again with the custom web page rules saved now. */
+export async function refetchFeedPostNow(reference: FeedPostReference) {
+  const outcome = await refetchFeedPost(createFeedFullTextDeps(), reference);
+  if (outcome.kind === 'fetched' && outcome.result.status === 'updated') notifyRuntimeStateChanged('feed');
+  return outcome;
 }
 
 /**

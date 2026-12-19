@@ -101,9 +101,15 @@ function readLatexmlPaper(document: Document, url: string, pageTitle: string): W
   return { html, kind: 'article', title, titleInHtml: Boolean(heading), wordCount };
 }
 
+/** A LaTeXML paper is read its own way, whatever the custom rules say. */
+export function isLatexmlPaper(document: Document) {
+  return document.querySelector('article.ltx_document') !== null;
+}
+
 /** The article a custom rule selects; null when the rule finds no text or image on this page. */
-function readRuleArticle(document: Document, url: string, pageTitle: string, pageText: string, rule: WebPageRule):
+export function readRuleArticle(document: Document, url: string, rule: WebPageRule, pageTitle: string, pageText: string):
   WebPageArticleResult | null {
+  promoteImageObjects(document);
   const content = readWebPageRuleContent(document, rule);
   if (!content) return null;
   const html = sanitizeFeedHtml(content.html, url);
@@ -137,7 +143,7 @@ export function extractWebPageArticle(
   if (paper) return paper;
   if (options.paperOnly) return { kind: 'no-article' };
   if (options.rule) {
-    const selected = readRuleArticle(document, url, pageTitle, pageText, options.rule);
+    const selected = readRuleArticle(document, url, options.rule, pageTitle, pageText);
     if (selected) return selected;
   }
   const detected = detectArticle(document, url, pageTitle, pageText);

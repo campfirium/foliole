@@ -1,9 +1,13 @@
 import type http from 'node:http';
 
 import type { WebPageRule } from '../../lib/core/import/webPageRule.js';
+import type { FeedFullTextStatus } from '../../lib/platform/nativeFeedContract.js';
+import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import {
   assertWebPageSelectors, deleteWebPageRule, listWebPageRules, prepareWebPageRule, saveWebPageRule, WebPageRuleError
 } from '../database/webPageRuleSettings.js';
+import type { FeedPostReference } from '../feed/feedRefetch.js';
+import { loadFeedFetchSettings, refetchFeedPostNow } from '../feed/feedRuntime.js';
 import { inspectWebLink, type WebLinkInspectRequest } from '../import/webLinkInspect.js';
 
 import {
@@ -131,5 +135,42 @@ export function handleWebCaptureInspect(
     if (!inspect) return null;
     if ('error' in inspect) return { error: inspect.error, status: 400 };
     return { payload: await inspectWebLink(inspect) };
+  });
+}
+
+const REFETCH_REFUSALS: Partial<Record<FeedFullTextStatus, string>> = {
+  in_library: 'post_in_library',
+  not_fetcher: 'post_fetched_by_another_computer'
+};
+
+function readPostReference(body: Body): FeedPostReference | { error: string } | null {
+  const { id, url } = body;
+  if (!optionalText(id) || !optionalText(url) || Boolean(id) === Boolean(url)) return null;
+  if (id) return { id: id as string };
+  return readPublicPageUrl(url) ? { url: url as string } : { error: 'invalid_url' };
+}
+
+/** Waits for the website like an inspection, then replaces the body of the one Feed post. */
+export function handleWebCaptureRefetchPost(
+  request: http.IncomingMessage, response: http.ServerResponse, options: AgentControlRequestHandlerOptions
+) {
+  return handle(request, response, options, 'webCapture.refetchPost', async (body) => {
+    const reference = readPostReference(body);
+    if (!reference) return null;
+    if ('error' in reference) return { error: reference.error, status: 400 };
+    if (!await runWithDatabaseConnectionOwner(() => loadFeedFetchSettings().enabled)) return { error: 'feed_disabled', status: 409 };
+    const outcome = await refetchFeedPostNow(reference);
+    if (outcome.kind === 'not-found') return { error: 'post_not_found', status: 404 };
+    if (outcome.kind === 'several') {
+      return { payload: { posts: outcome.posts.map(({ id, siteName, title }) => ({ id, site_name: siteName, title })), status: 'several_posts' } };
+    }
+    const { post, result } = outcome;
+    const refusal = REFETCH_REFUSALS[result.status];
+    if (refusal) return { error: refusal, status: 409 };
+    return { payload: {
+      id: post.id, message: result.message, rule: result.rule ?? null,
+      status: result.status === 'not_longer' ? 'unchanged' : result.status, title: post.title, url: post.url,
+      word_count: post.wordCount, word_count_before: post.wordCountBefore
+    } };
   });
 }

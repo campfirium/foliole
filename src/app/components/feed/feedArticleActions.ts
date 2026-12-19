@@ -109,6 +109,7 @@ export function useFeedArticleCommands(t: Translate, onOpenNode: (nodeId: string
 }
 
 function showFullTextResult(result: FeedFullTextResult, t: Translate) {
+  if (result.rule?.status === 'missed') return showAppRuntimeNotice(t('desktop.feed.fullText.ruleMissed'), 'info');
   switch (result.status) {
     case 'updated':
       return showAppRuntimeNotice(t('desktop.feed.fullText.updated'), 'success');

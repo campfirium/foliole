@@ -1,6 +1,7 @@
 import type { DatabaseMigrationTarget } from '../../lib/core/database/migrationTypes.js';
 import { ensureFeedSidecar } from '../../lib/core/feed/feedSidecarSchema.js';
 import { getFeedItem, getFeedSubscription, recordFeedFullTextAnswer, replaceFeedItemWithFullText } from '../../lib/core/feed/feedStore.js';
+import { matchWebPageRule, type WebPageRule } from '../../lib/core/import/webPageRule.js';
 import type { FeedFullTextResult, FeedFullTextStatus } from '../../lib/platform/nativeFeedContract.js';
 
 import type { FeedArticleInput, FeedArticleResult } from './feedArticleExtract.js';
@@ -15,6 +16,8 @@ export interface FeedFullTextDeps {
   extract: (input: FeedArticleInput) => Promise<FeedArticleResult>;
   fetch: FeedFetch;
   now?: () => number;
+  /** The saved custom web page rules. */
+  readRules: () => Promise<WebPageRule[]>;
   sidecarPath: () => string;
   withDatabase: <T>(run: (sqlite: DatabaseMigrationTarget) => T) => Promise<T>;
 }
@@ -30,8 +33,9 @@ export interface FeedFullTextTarget {
   wordCount: number;
 }
 
-function done(status: FeedFullTextStatus, message: string | null = null): FeedFullTextRunOutcome<FeedFullTextResult> {
-  return { kind: 'done', result: { message, status } };
+function done(status: FeedFullTextStatus, message: string | null = null, rule?: FeedFullTextResult['rule']):
+  FeedFullTextRunOutcome<FeedFullTextResult> {
+  return { kind: 'done', result: { message, ...(rule ? { rule } : {}), status } };
 }
 
 /** The post's page and whether this computer is the one that fetches its subscription. */
@@ -58,8 +62,12 @@ export async function resolveFeedFullTextTarget(deps: FeedFullTextDeps, itemId: 
   });
 }
 
-/** Fetches one post's page, extracts the article and keeps it when it is longer than what the post has. */
-export async function fetchFeedItemFullText(deps: FeedFullTextDeps, target: FeedFullTextTarget):
+/**
+ * Fetches one post's page, extracts the article and keeps it when it is longer than what the post has.
+ * What a custom rule selects is kept at any length. So is every article when the post is fetched `again`,
+ * unless its rule found nothing; a post in the library is then left alone.
+ */
+export async function fetchFeedItemFullText(deps: FeedFullTextDeps, target: FeedFullTextTarget, again = false):
   Promise<FeedFullTextRunOutcome<FeedFullTextResult>> {
   const now = deps.now ?? Date.now;
   let response: Awaited<ReturnType<typeof requestFeed>>;
@@ -76,18 +84,27 @@ export async function fetchFeedItemFullText(deps: FeedFullTextDeps, target: Feed
     if (response.status === 401 || response.status === 403) return done('blocked', `The site refused the request (HTTP ${response.status}).`);
     return done('failed', `The page answered HTTP ${response.status}.`);
   }
-  const article = await deps.extract({ bytes: response.bytes, contentType: response.contentType, url: response.finalUrl });
+  const saved = matchWebPageRule(await deps.readRules(), response.finalUrl);
+  const article = await deps.extract({ bytes: response.bytes, contentType: response.contentType, rule: saved, url: response.finalUrl });
   if (article.kind === 'blocked') return done('blocked', 'The site showed a verification page instead of the article.');
   if (article.kind === 'no-article') return done('failed', 'No article text was found on the page.');
   if (article.kind === 'too-large') return done('failed', 'The article is larger than 512 KB.');
-  if (article.wordCount <= target.wordCount) return done('not_longer');
-  const replaced = await deps.withDatabase((sqlite) => {
+  const rule = saved && article.rule ? { scope: saved.scope, status: article.rule } : undefined;
+  const anyLength = article.rule === 'applied' || (again && article.rule !== 'missed');
+  if (!anyLength && article.wordCount <= target.wordCount) return done('not_longer', null, rule);
+  const status = await deps.withDatabase((sqlite) => {
     ensureFeedSidecar(sqlite, deps.sidecarPath());
-    return replaceFeedItemWithFullText(sqlite, {
+    const item = getFeedItem(sqlite, target.itemId);
+    if (!item) return 'failed';
+    // Checked here too: it may have been saved while its page loaded.
+    if (again && item.libraryState !== 'none') return 'in_library';
+    if (item.contentKind === 'full' && item.content === article.content) return 'not_longer';
+    replaceFeedItemWithFullText(sqlite, {
       content: article.content, itemId: target.itemId, now: new Date(now()).toISOString(), wordCount: article.wordCount
     });
+    return 'updated';
   });
-  return replaced ? done('updated') : done('failed', 'Post not found.');
+  return done(status, status === 'failed' ? 'Post not found.' : null, rule);
 }
 
 /**

@@ -5,6 +5,7 @@ import type { FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFe
 import { AppearanceSettingsProvider } from '../../../features/settings/context/AppearanceSettingsProvider';
 import { renderWithLocalization } from '../../../shared/localization/testLocalization';
 import { preloadTranslationCatalog } from '../../../shared/localization/translations';
+import { useAppRuntimeNotice } from '../../../shared/ui/AppRuntimeNotice';
 
 import { FeedItemList } from './FeedListParts';
 import { makeFeedModeValue, makeItem } from './feedMode.testSupport';
@@ -112,6 +113,10 @@ it('renders unread contrast cleanly in the compact post list', () => {
   expect(onSelect).toHaveBeenCalledWith('item-2');
 });
 
+function Notice() {
+  return <p>{useAppRuntimeNotice()?.message}</p>;
+}
+
 it('puts article actions in the toolbar and offers a single read toggle', async () => {
   const fullItem: FeedItemWithLibraryMatch = {
     ...makeItem({ author: 'Simon Willison', siteName: 'Simon Willison', wordCount: 1000 }),
@@ -129,6 +134,7 @@ it('puts article actions in the toolbar and offers a single read toggle', async 
   const reader = (item: FeedItemWithLibraryMatch) => (
     <AppearanceSettingsProvider>
       <FeedModeDocument {...props} item={item} />
+      <Notice />
     </AppearanceSettingsProvider>
   );
   const { getFeedRepository } = await import('../../../shared/platform/desktop/feedRepository');
@@ -139,6 +145,10 @@ it('puts article actions in the toolbar and offers a single read toggle', async 
     const fetchButton = screen.getByRole('button', { name: 'Fetch full text' });
     await act(async () => fireEvent.click(fetchButton));
     expect(fetchFullText).toHaveBeenCalledWith(fullItem.id);
+    expect(await screen.findByText('The web page has no more text than this post.')).toBeInTheDocument();
+    fetchFullText.mockResolvedValueOnce({ message: null, rule: { scope: 'x.example', status: 'missed' }, status: 'updated' } as never);
+    await act(async () => fireEvent.click(fetchButton));
+    expect(await screen.findByText(/custom rule for this website found nothing/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Open original' }));
     expect(onOpenOriginal).toHaveBeenCalledOnce();
     expect(screen.queryByRole('button', { name: /More actions|Ignore/ })).toBeNull();

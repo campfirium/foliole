@@ -19,7 +19,8 @@ const EXPECTED_CAPABILITIES = [
   'virtualFolders.removeItems', 'virtualFolders.reorder', 'virtualFolders.update',
   'virtualFolders.deleteSoft', 'virtualFolders.restore', 'materials.update',
   'materials.deleteSoft', 'materials.listTrash', 'materials.createTextExcerpt',
-  'webCapture.saveRule', 'webCapture.listRules', 'webCapture.deleteRule', 'webCapture.inspect'
+  'webCapture.saveRule', 'webCapture.listRules', 'webCapture.deleteRule', 'webCapture.inspect',
+  'webCapture.refetchPost'
 ];
 
 describe('Agent Control contract registry', () => {

@@ -49,6 +49,7 @@ export const ZH_HANS_DESKTOP_FEED_TRANSLATIONS: Partial<Record<TranslationKey, s
   'desktop.feed.fullText.fetching': '正在抓取全文…',
   'desktop.feed.fullText.updated': '已抓取全文。',
   'desktop.feed.fullText.notLonger': '网页上的正文并不比这篇更长。',
+  'desktop.feed.fullText.ruleMissed': '自定义规则没有生效，已按默认方式抓取。',
   'desktop.feed.fullText.blocked': '网站拒绝了请求，可打开原文阅读。',
   'desktop.feed.fullText.rateLimited': '网站要求放慢请求，请稍后再试。',
   'desktop.feed.fullText.notFetcher': '只有抓取这个订阅的电脑能抓取全文。',

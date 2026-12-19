@@ -43,6 +43,7 @@ function deps(): FeedFullTextDeps {
     extract: async (input) => extractFeedArticle(input),
     fetch: (url, init) => fetch(url, init),
     now: () => Date.parse('2026-12-08T00:00:00.000Z'),
+    readRules: async () => [],
     sidecarPath: () => path.join(root, FEED_SIDECAR_FILE_NAME),
     withDatabase: async <T>(run: (db: DatabaseMigrationTarget) => T) => run(sqlite)
   };

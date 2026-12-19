@@ -106,3 +106,17 @@ function encodeGbk(text: string) {
   }
   return new Uint8Array(bytes);
 }
+
+it('reads the body a custom rule selects, however short, and the default one when it finds nothing', () => {
+  const page = { bytes: encode(articlePage(`<p>${PARAGRAPH.repeat(4)}</p><p class="note">Just this. <img data-src="/a.png" alt="A"></p>`)), contentType: 'text/html', url: 'https://blog.example/p' };
+  expect(extractFeedArticle({ ...page, rule: { content: '.note', scope: 'blog.example' } }))
+    .toEqual({ content: 'Just this. ![A](https://blog.example/a.png)', kind: 'article', rule: 'applied', wordCount: 2 });
+  const plain = extractFeedArticle(page);
+  expect(plain).not.toHaveProperty('rule');
+  expect(extractFeedArticle({ ...page, rule: { content: '.gone', scope: 'blog.example' } })).toEqual({ ...plain, rule: 'missed' });
+});
+
+it('reads a page that leaves out its body tag', () => {
+  const result = extractFeedArticle({ bytes: encode(`<title>Bare</title><p>${PARAGRAPH.repeat(6)}</p>`), contentType: 'text/html', url: 'https://blog.example/p' });
+  expect(result).toMatchObject({ kind: 'article' });
+});

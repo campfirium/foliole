@@ -30,6 +30,7 @@ import {
 } from './agentControlVirtualFolderLifecycleHandlers.js';
 import {
   handleWebCaptureInspect,
+  handleWebCaptureRefetchPost,
   handleWebCaptureRulesDelete,
   handleWebCaptureRulesList,
   handleWebCaptureRulesSave
@@ -92,8 +93,9 @@ export async function handleAgentControlNetworkRoute(
   options: AgentControlRequestHandlerOptions,
   pathname: string
 ) {
-  if (request.method !== 'POST' || pathname !== '/agent-control/v1/web-capture/inspect') return false;
-  await handleWebCaptureInspect(request, response, options);
+  const handler = NETWORK_ROUTES[pathname];
+  if (request.method !== 'POST' || !handler) return false;
+  await handler(request, response, options);
   return true;
 }
 
@@ -127,6 +129,11 @@ const VIRTUAL_FOLDER_ROUTES: Record<string, Handler> = {
   '/agent-control/v1/virtual-folders/reorder': handleVirtualFolderReorder,
   '/agent-control/v1/virtual-folders/restore': handleVirtualFolderRestore,
   '/agent-control/v1/virtual-folders/update': handleVirtualFolderUpdate
+};
+
+const NETWORK_ROUTES: Record<string, Handler> = {
+  '/agent-control/v1/web-capture/inspect': handleWebCaptureInspect,
+  '/agent-control/v1/web-capture/refetch-post': handleWebCaptureRefetchPost
 };
 
 const WEB_CAPTURE_ROUTES: Record<string, Handler> = {
