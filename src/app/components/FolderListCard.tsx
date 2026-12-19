@@ -16,7 +16,7 @@ export function FolderListCard(props: FolderListEntryProps) {
   const { look, node } = props;
   const image = useFolderListCardImage(node.id);
   return (
-    <li className="relative flex min-w-0 list-none">
+    <li className="group/item relative flex min-w-0 list-none">
       <FolderListPickBox className="left-[-3px] top-[21px]" {...props} />
       <button
         aria-label={`Open ${props.title}`}

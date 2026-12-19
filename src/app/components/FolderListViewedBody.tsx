@@ -38,20 +38,27 @@ function useEntryReader({ activeNodeId, picking, selection, viewed }: BodyProps)
   );
   const readEntry = (node: Node): Omit<FolderListEntryProps, 'lines'> => {
     const { isPicking } = picking;
-    const picked = isPicking && picking.isPicked(node.id);
+    const isEditing = viewed.draft.isEditing;
+    const picked = !isEditing && picking.isPicked(node.id);
     const bulkSelected = selection.selectedNodeIds.length > 1 && selection.selectedNodeIds.includes(node.id);
     const stateValue = readFolderListFieldValue(node, 'state', data);
+    const handleOpenOrPick = (event: ReactMouseEvent) => {
+      if (!isEditing && (isPicking || event.shiftKey || event.metaKey || event.ctrlKey)) {
+        picking.pick(node.id, event.shiftKey);
+      } else {
+        selection.handleSelectNode(node.id, { ctrlKey: false, metaKey: false, shiftKey: false });
+      }
+    };
     return {
       bulkSelected,
       dimmed: stateValue === 'dismissed' || stateValue === 'shelved',
+      hasAnyPicked: !isEditing && isPicking,
       highlighted: isPicking ? picked : bulkSelected || activeNodeId === node.id,
       look,
       node,
-      onClick: (event: ReactMouseEvent) => {
-        if (isPicking) picking.pick(node.id, event.shiftKey);
-        else selection.handleSelectNode(node.id, { ctrlKey: event.ctrlKey, metaKey: event.metaKey, shiftKey: event.shiftKey });
-      },
-      onPick: isPicking ? (range) => picking.pick(node.id, range) : undefined,
+      onClick: handleOpenOrPick,
+      onOpenTitle: handleOpenOrPick,
+      onPick: isEditing ? undefined : (range) => picking.pick(node.id, range),
       picked,
       title: readFolderListNodeTitle(node)
     };

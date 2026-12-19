@@ -99,7 +99,7 @@ function EditActions({ folderCount, isNew, onCancel, onSave, onSaveAs, saveable 
     <div className="ml-auto flex items-center gap-1.5">
       <AppButton onClick={onCancel} size="sm" variant="ghost">{t('common.cancel')}</AppButton>
       {isNew ? null : (
-        <AppButton disabled={!saveable} onClick={() => void handleSaveAs()} size="sm" variant="secondary">
+        <AppButton disabled={!saveable} onClick={() => void handleSaveAs()} size="sm" variant="default">
           {t('desktop.folderList.view.saveAs')}
         </AppButton>
       )}
@@ -108,6 +108,7 @@ function EditActions({ folderCount, isNew, onCancel, onSave, onSaveAs, saveable 
         onClick={onSave}
         size="sm"
         title={folderCount > 1 ? t('desktop.folderList.view.usedBy', { count: String(folderCount) }) : undefined}
+        variant="emphasis"
       >
         {t('desktop.folderList.view.save')}
       </AppButton>

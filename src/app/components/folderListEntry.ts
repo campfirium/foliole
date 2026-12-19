@@ -8,13 +8,14 @@ import type { Node } from '../../features/nodes/model/nodeTypes';
 export interface FolderListEntryProps {
   bulkSelected: boolean;
   dimmed?: boolean;
+  hasAnyPicked?: boolean;
   highlighted: boolean;
   lines: FolderListShownLine[];
   look: FolderListViewLook;
   node: Node;
   onClick: (event: ReactMouseEvent) => void;
   onOpenTitle?: (event: ReactMouseEvent) => void;
-  /** Present while picking several nodes. */
+  /** Present whenever the list is not being edited. */
   onPick: ((range: boolean) => void) | undefined;
   picked: boolean;
   title: string;

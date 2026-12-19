@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 
 import { shownFolderListFields } from '../../../lib/platform/folderListViewLook';
 import { folderListFieldOfSortKey } from '../../features/nodes/model/folderListFields';
@@ -7,17 +7,21 @@ import type { Node } from '../../features/nodes/model/nodeTypes';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import type { CurrentViewTopicSnapshot } from '../currentViewTopicSnapshot';
 
+import { AddToVirtualFolderDialog } from './AddToVirtualFolderDialog';
+import { FolderListBulkHeader, FolderListPickUndoNotice } from './FolderListBulkHeader';
 import { FolderListConditions } from './FolderListConditions';
 import { FolderListFilterMenu } from './FolderListFilterMenu';
 import { FolderListScrollSurface } from './FolderListMouseGestureSurface';
-import { FolderListPickBar, FolderListPickToggle } from './FolderListPickBar';
+import { FolderListSelectAllBox } from './FolderListPickBox';
 import { FolderListSortMenu } from './FolderListSortMenu';
 import { FolderListViewControls } from './FolderListViewControls';
 import { FolderListViewedBody } from './FolderListViewedBody';
 import { FolderListViewLayout } from './FolderListViewLayout';
+import { useFolderListPickActions } from './useFolderListPickActions';
 import { useFolderListPicking } from './useFolderListPicking';
 import { useFolderListSelection } from './useFolderListSelection';
 import { useFolderListViewed, type FolderListViewed as FolderListViewedModel, type FolderListViewedSource } from './useFolderListViewed';
+import { useWorkspaceAddToDive } from './WorkspaceAddToDive';
 
 interface FolderListViewedProps extends FolderListViewedSource {
   activeNodeId?: string | null | undefined;
@@ -67,26 +71,38 @@ export function FolderListViewed(props: FolderListViewedProps) {
   const viewed = useFolderListViewed(props);
   const { draft, filters, look, state } = viewed;
   const picking = useFolderListPicking(state.filteredNodes);
+  const pickActions = useFolderListPickActions(picking.pickedIds, props.onOpenMoveToNode);
+  const addToDive = useWorkspaceAddToDive();
+  const [indexedIds, setIndexedIds] = useState<string[] | null>(null);
   const selection = useFolderListSelection({
     activeNodeId: props.activeNodeId, filteredNodes: state.filteredNodes, onSelectNode: props.onSelectNode
   });
+  const headerOverride = picking.isPicking && !draft.isEditing ? (
+    <FolderListBulkHeader
+      actions={pickActions}
+      onAddToDive={addToDive.open ? () => addToDive.open?.(picking.pickedIds) : undefined}
+      onAddToIndex={() => setIndexedIds(picking.pickedIds)}
+      picking={picking}
+    />
+  ) : undefined;
+  const titleLeadingControl = draft.isEditing ? null : (
+    <FolderListSelectAllBox
+      allPicked={picking.allPicked} disabled={state.filteredNodes.length === 0}
+      onToggle={picking.toggleAll} somePicked={picking.somePicked} subtle
+    />
+  );
   return (
     <FolderListScrollSurface hasWideMargins mouseGesturesEnabled={props.mouseGesturesEnabled} surfaceRef={scrollElementRef}>
       <section aria-label={t('desktop.folderList.view')} className="mx-auto flex w-full flex-1 flex-col">
         <FolderListViewLayout
           currentViewActions={props.renderCurrentViewActions(state.filteredNodes)}
-          folderTitle={props.folderTitle}
-          headerMode="full"
+          folderTitle={props.folderTitle} headerMode="full"
+          headerNotice={!picking.isPicking ? <FolderListPickUndoNotice onDismiss={pickActions.dismissResult} result={pickActions.result} /> : null}
+          headerOverride={headerOverride}
           itemCountLabel={state.searchQuery.trim() ? state.itemCountLabel : state.searchResultLabel ?? state.itemCountLabel}
-          marginControl={draft.isEditing ? null : <FolderListPickToggle picking={picking} />}
-          onChangeSearchQuery={state.setSearchQuery}
-          onChangeSortDirection={state.updateSortDirection}
-          onChangeSortKey={state.updateSortKey}
-          searchQuery={state.searchQuery}
-          searchResultLabel={state.searchResultLabel}
-          sortDirection={state.sortDirection}
-          sortKey={state.sortKey}
-          t={t}
+          onChangeSearchQuery={state.setSearchQuery} onChangeSortDirection={state.updateSortDirection} onChangeSortKey={state.updateSortKey}
+          searchQuery={state.searchQuery} searchResultLabel={state.searchResultLabel}
+          sortDirection={state.sortDirection} sortKey={state.sortKey} t={t} titleLeadingControl={titleLeadingControl}
           viewControls={<FolderListHeaderActions nodesById={props.nodesById} trashedNodeIds={props.trashedNodeIds ?? []} viewed={viewed} />}
           wide={look.layout === 'table'}
         >
@@ -96,11 +112,10 @@ export function FolderListViewed(props: FolderListViewedProps) {
             onRemove={(field) => viewed.setFilters((current) => withFolderListFilter(current, field, {}))}
           />
           <FolderListViewedBody {...{ picking, scrollElementRef, selection, viewed }} activeNodeId={props.activeNodeId} />
-          {picking.isPicking && !draft.isEditing ? (
-            <FolderListPickBar onOpenMoveToNode={props.onOpenMoveToNode} picking={picking} />
-          ) : null}
         </FolderListViewLayout>
       </section>
+      {addToDive.dialog}
+      {indexedIds ? <AddToVirtualFolderDialog onClose={() => setIndexedIds(null)} sourceIds={indexedIds} /> : null}
     </FolderListScrollSurface>
   );
 }

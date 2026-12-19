@@ -23,7 +23,6 @@ export const FolderListSortIcon = () => <Icon path={SORT_PATH} />;
 export const FolderListFilterIcon = ({ className = 'h-4 w-4' }: { className?: string }) => <Icon className={className} path={FILTER_PATH} />;
 export const FolderListLayoutIcon = ({ layout }: { layout: FolderListLayout }) => <Icon path={LAYOUT_PATHS[layout]} />;
 export const FolderListImagePlaceholderIcon = () => <Icon path={IMAGE_PATH} />;
-export const FolderListPickIcon = () => <Icon path="m2 4.2 1.2 1.2L5.4 3M2 11.2l1.2 1.2L5.4 10M8 4.2h6M8 11.2h6" />;
 
 /** Two horizontal lines with two circles: opens the uniform field-style popover on any field chip. */
 export function FolderListSlidersIcon() {

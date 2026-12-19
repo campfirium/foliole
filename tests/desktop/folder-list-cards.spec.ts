@@ -55,9 +55,18 @@ async function seedFolder(page: Page) {
   await openFolder(page);
 }
 
-async function chooseCards(page: Page) {
-  await folderList(page).getByRole('button', { name: /^(View: List|视图：列表)$/ }).click();
-  await page.getByRole('menuitem', { name: /^(Cards|卡片)$/ }).click();
+async function chooseView(page: Page, current: RegExp, next: RegExp) {
+  await folderList(page).getByRole('button', { name: current }).click();
+  await page.getByRole('menuitem', { name: next }).click();
+}
+
+async function switchToCardsWithImage(page: Page) {
+  await chooseView(page, /^(View: Default|视图：全局默认)$/, /^(Edit view|编辑视图)$/);
+  const settings = page.getByRole('group', { name: /^(Edit view|编辑视图)$/ });
+  await settings.getByRole('button', { name: /^(Cards|卡片)$/ }).click();
+  await folderList(page).getByRole('button', { name: /^\+ (Field|字段)$/ }).click();
+  await page.getByRole('menuitem', { name: /^(Image|图片)$/ }).click();
+  await settings.getByRole('button', { name: /^(Save|保存)$/ }).click();
   await expect(folderList(page).getByTestId('folder-list-card-row').first()).toBeVisible();
 }
 
@@ -85,9 +94,9 @@ async function readScroll(page: Page) {
   });
 }
 
-test('shows a folder as cards with its images and keeps the view and position', async ({ desktopWindow: page }, testInfo) => {
+test('shows a folder as cards with uniform image slots and keeps the view and position', async ({ desktopWindow: page }, testInfo) => {
   await seedFolder(page);
-  await chooseCards(page);
+  await switchToCardsWithImage(page);
   const list = folderList(page);
   for (const nodeId of BOOK_IDS) {
     const image = list.getByTestId(`folder-list-image-${nodeId}`);
@@ -95,10 +104,9 @@ test('shows a folder as cards with its images and keeps the view and position', 
     await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(96);
   }
   await expect(list.locator('img')).toHaveCount(BOOK_IDS.length);
-  const excerptHeight = (nodeId: string) => list.getByTestId(`folder-list-excerpt-${nodeId}`)
-    .evaluate((element) => element.getBoundingClientRect().height);
-  expect(await excerptHeight(BOOK_IDS[0]!)).toBe(3 * 21);
-  expect(await excerptHeight('cards-topic-58')).toBe(8 * 21);
+  const titleTop = (nodeId: string) => list.getByTestId(`folder-list-title-${nodeId}`)
+    .evaluate((element) => element.getBoundingClientRect().top);
+  expect(Math.abs(await titleTop(BOOK_IDS[0]!) - await titleTop('cards-topic-58'))).toBeLessThan(2);
   expect(await readHorizontalOverflow(page)).toBe(0);
   await testInfo.attach('cards', { body: await page.screenshot(), contentType: 'image/png' });
 
@@ -115,8 +123,7 @@ test('shows a folder as cards with its images and keeps the view and position', 
   await expect.poll(async () => Math.abs((await readScroll(page)).offset - before.offset)).toBeLessThan(2);
   await testInfo.attach('cards-after-returning', { body: await page.screenshot(), contentType: 'image/png' });
 
-  await list.getByRole('button', { name: /^(View: Cards|视图：卡片)$/ }).click();
-  await page.getByRole('menuitem', { name: /^(Edit view|编辑视图)$/ }).click();
+  await chooseView(page, /^(View: Default|视图：全局默认)$/, /^(Edit view|编辑视图)$/);
   await page.getByRole('button', { name: /^(Per row|每行) / }).click();
   await page.getByRole('menuitem', { name: /^(3 across|3 张)$/ }).click();
   await list.hover();
@@ -130,11 +137,6 @@ test('shows a folder as cards with its images and keeps the view and position', 
   await expect(list.getByTestId('folder-list-card-row').first().getByRole('listitem')).toHaveCount(3);
 });
 
-async function chooseView(page: Page, current: RegExp, next: RegExp) {
-  await folderList(page).getByRole('button', { name: current }).click();
-  await page.getByRole('menuitem', { name: next }).click();
-}
-
 async function readFrame(page: Page) {
   return folderList(page).evaluate((element) => {
     const box = (part: string) => element.querySelector(`[data-view-edit="${part}"]`)?.getBoundingClientRect();
@@ -144,11 +146,10 @@ async function readFrame(page: Page) {
 
 async function changePickedAndUndo(page: Page, bar: Locator, shot: (name: string) => Promise<void>) {
   const row = folderList(page).getByRole('row').filter({ hasText: 'Cards topic 58' });
-  // Taking an action back counts as a change, so the modified date moves on.
   const readState = async () => (await row.innerText()).replace(/\d{4}-\d{2}-\d{2}/g, '');
   const before = await readState();
   for (const name of [/^(Shelve|搁置)$/, /^Dismiss$/]) {
-    await bar.getByRole('button', { name: /^(More|更多)$/ }).click();
+    await bar.getByRole('button', { name: /^(Actions|操作)$/ }).click();
     await page.getByRole('menuitem', { name }).click();
     await expect(bar.getByRole('status')).toContainText('3');
     expect(await readState()).not.toBe(before);
@@ -156,59 +157,56 @@ async function changePickedAndUndo(page: Page, bar: Locator, shot: (name: string
     await bar.getByRole('button', { name: /^(Undo|撤销)$/ }).click();
     await expect.poll(readState).toBe(before);
   }
-  await bar.getByRole('button', { name: /^(More|更多)$/ }).click();
-  await page.getByRole('menuitem', { name: /^(Set priority|设置优先级)/ }).click();
+  await bar.getByRole('button', { name: /^(Actions|操作)$/ }).click();
+  await page.getByRole('menuitem', { name: /^(Set priority…|设置优先级…)$/ }).click();
   await page.getByRole('menuitem', { name: 'P1', exact: true }).click();
   await expect(bar.getByRole('status')).toContainText('3');
   await bar.getByRole('button', { name: /^(Undo|撤销)$/ }).click();
   await expect(bar.getByRole('status')).toHaveCount(0);
 }
 
-test('edits every layout in place, filters a table and tidies picked topics', async ({ desktopWindow: page }, testInfo) => {
+test('edits every layout in place, filters a table and tidies picked topics via header Actions', async ({ desktopWindow: page }, testInfo) => {
   const shot = async (name: string) => testInfo.attach(name, { body: await page.screenshot(), contentType: 'image/png' });
   await seedFolder(page);
   const list = folderList(page);
   await shot('list');
   expect(await readHorizontalOverflow(page)).toBe(0);
-  await chooseView(page, /^(View: List|视图：列表)$/, /^(Edit view|编辑视图)$/);
+  await chooseView(page, /^(View: Default|视图：全局默认)$/, /^(Edit view|编辑视图)$/);
   await shot('list-editing');
   const listFrame = await readFrame(page);
   expect(Math.abs(listFrame.bar - listFrame.target)).toBeLessThan(40);
 
   const settings = page.getByRole('group', { name: /^(Edit view|编辑视图)$/ });
-  const chooseLayout = async (name: RegExp) => {
-    await settings.getByRole('button', { name: /^(Layout|布局) / }).click();
-    await page.getByRole('menuitem', { name }).click();
-  };
-  await chooseLayout(/^(Cards|卡片)$/);
+  await settings.getByRole('button', { name: /^(Cards|卡片)$/ }).click();
   await shot('cards-template');
   const cardsFrame = await readFrame(page);
   expect(cardsFrame.target).toBeLessThan(cardsFrame.bar / 2);
-  await chooseLayout(/^(Table|表格)$/);
-  await shot('table-editing');
-  await page.getByRole('button', { name: /^(Cancel|取消)$/ }).click();
 
-  await chooseView(page, /^(View: List|视图：列表)$/, /^(Table|表格)$/);
+  await settings.getByRole('button', { name: /^(Table|表格)$/ }).click();
+  await shot('table-editing');
+  await settings.getByRole('button', { name: /^(Save|保存)$/ }).click();
+
   await expect(list.getByRole('table')).toBeVisible();
   await shot('table');
   expect(await readHorizontalOverflow(page)).toBe(0);
-  await list.getByRole('columnheader', { name: /^(Title|标题)/ }).getByRole('button').click();
-  await shot('table-menu');
+  await list.getByRole('button', { name: /^(Filter Title|筛选 标题)$/ }).click();
+  await shot('table-filter');
   await page.getByRole('textbox', { name: /^(Contains…|包含…)$/ }).fill('topic 5');
   await page.keyboard.press('Escape');
   await expect(list.getByTestId('folder-list-count')).toHaveText('11 / 60');
 
-  await list.getByRole('button', { name: /^(Select several|选择多篇|多选)$/ }).click();
-  const bar = page.getByRole('toolbar', { name: /^(Select several|选择多篇|多选)$/ });
-  await list.getByRole('button', { name: /^Open Cards topic 59$/ }).click();
-  await list.getByRole('button', { name: /^Open Cards topic 57$/ }).click({ modifiers: ['Shift'] });
+  await list.getByRole('checkbox', { name: /^(Select Cards topic 59|选择 Cards topic 59)$/ }).click({ force: true });
+  await list.getByRole('checkbox', { name: /^(Select Cards topic 57|选择 Cards topic 57)$/ }).click({ force: true, modifiers: ['Shift'] });
+  const bar = list.getByRole('toolbar', { name: /^(Select several|多选)$/ });
+  await expect(bar).toContainText('3');
   await shot('table-picking');
   await changePickedAndUndo(page, bar, shot);
-  await bar.getByRole('button', { name: /^(More|更多)$/ }).click();
-  await page.getByRole('menuitem', { name: /^(Delete|删除)$/ }).click();
-  await page.getByRole('dialog').getByRole('button', { name: /^(Delete|删除)$/ }).click();
+
+  await bar.getByRole('button', { name: /^(Actions|操作)$/ }).click();
+  await page.getByRole('menuitem', { name: /^(Delete|移入废纸篓)$/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /^(Delete|移入废纸篓)$/ }).click();
   await expect(list.getByTestId('folder-list-count')).toHaveText('8 / 57');
   await shot('picked-deleted');
-  await bar.getByRole('button', { name: /^(Undo|撤销)$/ }).click();
+  await list.getByRole('button', { name: /^(Undo|撤销)$/ }).click();
   await expect(list.getByTestId('folder-list-count')).toHaveText('11 / 60');
 });

@@ -124,7 +124,11 @@ function TableCell({ field, openField, part, row }: {
       data-testid={`folder-list-cell-${field}-${row.node.id}`}
       role="cell"
     >
-      {field === openField ? <OpenButton align={align} title={row.title}>{body}</OpenButton> : body}
+      {field === openField ? (
+        <OpenButton align={align} onClick={(event) => { event.stopPropagation(); (row.onOpenTitle ?? row.onClick)(event); }} title={row.title}>
+          {body}
+        </OpenButton>
+      ) : body}
     </div>
   );
 }
@@ -136,10 +140,13 @@ function TableRow(props: FolderListTableRow & {
   style: CSSProperties;
 }) {
   const openField = props.fields.find((field) => field !== 'image');
-  const open = (event: ReactMouseEvent) => props.onClick(event);
+  const handleRowClick = (event: ReactMouseEvent) => {
+    if (props.onPick) props.onPick(event.shiftKey);
+    else props.onClick(event);
+  };
   return (
     <div
-      className={`relative grid cursor-default ${props.hasMultiLine ? 'items-start' : 'items-center'} border-b border-[var(--role-content-line)] transition-colors ${DENSITY_ROW_PADDING[props.look.density]} ${
+      className={`group/item relative grid cursor-default ${props.hasMultiLine ? 'items-start' : 'items-center'} border-b border-[var(--role-content-line)] transition-colors ${DENSITY_ROW_PADDING[props.look.density]} ${
         props.dimmed ? 'opacity-62 hover:opacity-92' : ''
       } ${
         props.highlighted
@@ -148,14 +155,14 @@ function TableRow(props: FolderListTableRow & {
       }`}
       data-node-bulk-selected={props.bulkSelected ? 'true' : undefined}
       data-node-dimmed={props.dimmed ? 'true' : undefined}
-      onClick={open}
+      onClick={handleRowClick}
       role="row"
       style={props.style}
     >
       <FolderListPickBox className="-left-[17px] top-1/2 -translate-y-1/2" {...props} />
       {props.fields.map((field) => (
         field === 'image' ? (
-          <ImageCell key={field} look={props.look} nodeId={props.node.id} onOpen={openField ? null : props.title} />
+          <ImageCell key={field} look={props.look} nodeId={props.node.id} onOpen={openField ? null : { handler: props.onOpenTitle ?? props.onClick, title: props.title }} />
         ) : (
           <TableCell field={field} key={field} openField={openField} part={props.partsByField.get(field)} row={props} />
         )
@@ -164,16 +171,30 @@ function TableRow(props: FolderListTableRow & {
   );
 }
 
-/** Gives the keyboard one stop per row; a click anywhere in the row reaches the same handler. */
-function OpenButton({ align = 'left', children, title }: { align?: 'left' | 'right'; children: ReactNode; title: string }) {
+/** Clicking the title button opens the topic (or picks when multi-selecting); clicking non-title table cells picks the row. */
+function OpenButton({ align = 'left', children, onClick, title }: {
+  align?: 'left' | 'right';
+  children: ReactNode;
+  onClick: (event: ReactMouseEvent) => void;
+  title: string;
+}) {
   return (
-    <button aria-label={`Open ${title}`} className={`block w-full ${align === 'right' ? 'text-right' : 'text-left'}`} type="button">
+    <button
+      aria-label={`Open ${title}`}
+      className={`block w-full hover:underline ${align === 'right' ? 'text-right' : 'text-left'}`}
+      onClick={onClick}
+      type="button"
+    >
       {children}
     </button>
   );
 }
 
-function ImageCell({ look, nodeId, onOpen }: { look: FolderListViewLook; nodeId: string; onOpen: string | null }) {
+function ImageCell({ look, nodeId, onOpen }: {
+  look: FolderListViewLook;
+  nodeId: string;
+  onOpen: { handler: (event: ReactMouseEvent) => void; title: string } | null;
+}) {
   const image = useFolderListCardImage(nodeId);
   const picture = look.imageShown ? (
     <FolderListImageSlot
@@ -186,5 +207,13 @@ function ImageCell({ look, nodeId, onOpen }: { look: FolderListViewLook; nodeId:
       source={image.source}
     />
   ) : null;
-  return <div className="px-1" role="cell">{onOpen ? <OpenButton title={onOpen}>{picture}</OpenButton> : picture}</div>;
+  return (
+    <div className="px-1" role="cell">
+      {onOpen ? (
+        <OpenButton onClick={(event) => { event.stopPropagation(); onOpen.handler(event); }} title={onOpen.title}>
+          {picture}
+        </OpenButton>
+      ) : picture}
+    </div>
+  );
 }

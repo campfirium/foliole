@@ -174,17 +174,32 @@ it('saves an edited default view as a new view and configures any atomic field v
   expect(screen.getByRole('button', { name: 'View: Reading' })).toHaveTextContent('Reading');
 });
 
-it('picks several topics without opening them, and drops those that leave the list', async () => {
+it('selects via checkboxes or header select-all, replaces the header in place, exposes grouped Actions, and clears on Escape', async () => {
   await renderFolder();
-  fireEvent.click(screen.getByRole('button', { name: 'Select several' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Select Date' }));
   const bar = screen.getByRole('toolbar', { name: 'Select several' });
-  fireEvent.click(screen.getByRole('button', { name: 'Open Date' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Open Banana' }), { shiftKey: true });
+  expect(bar).toHaveTextContent('1 selected');
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Select Banana' }), { shiftKey: true });
   expect(bar).toHaveTextContent('3 selected');
   expect(onSelectNode).not.toHaveBeenCalled();
-  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Apple' } });
-  expect(bar).toHaveTextContent('1 selected');
-  fireEvent.click(screen.getByRole('button', { name: 'Select several' }));
+
+  openMenu('Actions');
+  expect(screen.getByRole('menuitem', { name: 'Add to index…' })).toBeInTheDocument();
+  expect(screen.getByRole('menuitem', { name: 'Postpone…' })).toBeInTheDocument();
+  expect(screen.getByRole('menuitem', { name: 'Relearn' })).toBeInTheDocument();
+  expect(screen.getByRole('menuitem', { name: 'Set priority…' })).toBeInTheDocument();
+  expect(screen.getByRole('menuitem', { name: 'Sequential reading' })).toBeInTheDocument();
+  expect(screen.getByRole('menuitem', { name: 'Delete' })).toBeInTheDocument();
+  fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+
+  fireEvent.click(within(bar).getByRole('button', { name: 'Cancel' }));
+  expect(screen.queryByRole('toolbar', { name: 'Select several' })).toBeNull();
+
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
+  expect(screen.getByRole('toolbar', { name: 'Select several' })).toHaveTextContent('4 selected');
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(screen.queryByRole('toolbar', { name: 'Select several' })).toBeNull();
+
   fireEvent.click(within(screen.getByRole('list')).getByRole('button', { name: 'Open Apple' }));
   expect(onSelectNode).toHaveBeenCalledWith('a');
 });

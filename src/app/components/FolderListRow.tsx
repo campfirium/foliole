@@ -35,7 +35,7 @@ export function FolderListRow(props: FolderListEntryProps) {
     />
   ) : null;
   return (
-    <li className="folder-list-text-row relative box-border list-none" data-highlighted={props.highlighted ? 'true' : undefined}>
+    <li className="folder-list-text-row group/item relative box-border list-none" data-highlighted={props.highlighted ? 'true' : undefined}>
       <FolderListPickBox className="-left-[17px] top-[21px]" {...props} />
       <button
         aria-label={`Open ${props.title}`}

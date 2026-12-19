@@ -10,8 +10,10 @@ import { FolderListSortControls } from './FolderListSortControls';
 interface FolderListHeaderProps {
   currentViewActions?: ReactNode;
   folderTitle: string;
+  headerNotice?: ReactNode;
   itemCountLabel: string;
   t: Translate;
+  titleLeadingControl?: ReactNode;
   searchQuery: string;
   searchAction?: ReactNode;
   searchAriaLabel?: string | undefined;
@@ -42,8 +44,10 @@ function FolderListHeader(props: FolderListHeaderProps) {
           folderTitle={props.folderTitle}
           itemCountLabel={props.itemCountLabel}
           t={props.t}
+          titleLeadingControl={props.titleLeadingControl}
         />
       ) : null}
+      {props.headerNotice}
       <div className="ml-auto flex min-w-0 flex-1 flex-nowrap items-center gap-3" data-testid="folder-list-header-controls">
         <FolderListHeaderSearchGroup
           onChangeSearchQuery={props.onChangeSearchQuery}
@@ -77,15 +81,18 @@ function FolderListHeaderSummary({
   currentViewActions,
   folderTitle,
   itemCountLabel,
-  t
+  t,
+  titleLeadingControl
 }: {
   currentViewActions?: ReactNode;
   folderTitle: string;
   itemCountLabel: string;
   t: Translate;
+  titleLeadingControl?: ReactNode;
 }) {
   return (
     <div className="flex min-w-0 items-center gap-1">
+      {titleLeadingControl}
       <h2 className="truncate text-[13px] font-medium text-foreground">{folderTitle}</h2>
       {currentViewActions ?? (
         <span
@@ -121,10 +128,14 @@ function renderFolderListHeader(props: Parameters<typeof FolderListViewLayout>[0
   if (props.headerMode === 'hidden') {
     return null;
   }
+  if (props.headerOverride) {
+    return props.headerOverride;
+  }
   return (
     <FolderListHeader
       currentViewActions={props.currentViewActions}
       folderTitle={props.folderTitle}
+      headerNotice={props.headerNotice}
       itemCountLabel={props.itemCountLabel}
       onChangeSearchQuery={props.onChangeSearchQuery}
       onChangeSortDirection={props.onChangeSortDirection}
@@ -143,6 +154,7 @@ function renderFolderListHeader(props: Parameters<typeof FolderListViewLayout>[0
       sortKey={props.sortKey}
       sortOptions={props.sortOptions}
       t={props.t}
+      titleLeadingControl={props.titleLeadingControl}
       marginControl={props.marginControl}
       viewControls={props.viewControls}
     />
@@ -151,7 +163,10 @@ function renderFolderListHeader(props: Parameters<typeof FolderListViewLayout>[0
 
 export function FolderListViewLayout(props: {
   children: ReactNode;
+  headerNotice?: ReactNode;
+  headerOverride?: ReactNode;
   marginControl?: ReactNode;
+  titleLeadingControl?: ReactNode;
   viewControls?: ReactNode;
   /** Tables may be wider than a column of text. */
   wide?: boolean;

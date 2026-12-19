@@ -1,18 +1,32 @@
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import type { Node } from '../../features/nodes/model/nodeTypes';
+import { useDismissibleSurface } from '../../shared/ui/useDismissibleSurface';
 
 const NOTHING: ReadonlySet<string> = new Set();
 
-/** Which listed nodes are picked. Nodes a filter or a finished action took off the list no longer count. */
+/** Always-ready multi-selection over listed nodes. Escape clears the active selection cleanly. */
 export function useFolderListPicking(nodes: readonly Node[]) {
-  const [picked, setPicked] = useState<ReadonlySet<string> | null>(null);
+  const [picked, setPicked] = useState<ReadonlySet<string>>(NOTHING);
   const anchor = useRef<string | null>(null);
-  const pickedIds = useMemo(() => nodes.filter((node) => picked?.has(node.id)).map((node) => node.id), [nodes, picked]);
+  const pickedIds = useMemo(() => nodes.filter((node) => picked.has(node.id)).map((node) => node.id), [nodes, picked]);
+  const allPicked = nodes.length > 0 && pickedIds.length === nodes.length;
+  const somePicked = pickedIds.length > 0 && pickedIds.length < nodes.length;
+  const clear = useCallback(() => {
+    anchor.current = null;
+    setPicked(NOTHING);
+  }, []);
+  const pickAll = useCallback(() => {
+    setPicked(new Set(nodes.map((node) => node.id)));
+  }, [nodes]);
+
+  useDismissibleSurface({ enabled: pickedIds.length > 0, onDismiss: clear });
+
   return {
-    clear: () => setPicked(NOTHING),
-    isPicked: (nodeId: string) => picked?.has(nodeId) ?? false,
-    isPicking: picked !== null,
+    allPicked,
+    clear,
+    isPicked: (nodeId: string) => picked.has(nodeId),
+    isPicking: pickedIds.length > 0,
     pick: (nodeId: string, range: boolean) => {
       const from = range ? nodes.findIndex((node) => node.id === anchor.current) : -1;
       const to = nodes.findIndex((node) => node.id === nodeId);
@@ -25,11 +39,12 @@ export function useFolderListPicking(nodes: readonly Node[]) {
         return next;
       });
     },
-    pickAll: () => setPicked(new Set(nodes.map((node) => node.id))),
+    pickAll,
     pickedIds,
-    toggle: () => {
-      anchor.current = null;
-      setPicked((current) => current ? null : NOTHING);
+    somePicked,
+    toggleAll: () => {
+      if (allPicked) clear();
+      else pickAll();
     }
   };
 }
