@@ -26,7 +26,7 @@ function extractBundle(root) {
     lockBlob: BLOB, schemaVersion: 1 }));
 }
 
-function setup({ bundle = true, dirty = false, headers = true, holders = [], npm = true,
+function setup({ bundle = true, dirty = false, headers = true, holders = [], metadata = true, npm = true,
   override = () => null } = {}) {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'windows-remote-preflight-'));
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'windows-remote-preflight-home-'));
@@ -42,6 +42,7 @@ function setup({ bundle = true, dirty = false, headers = true, holders = [], npm
     }
   }
   if (bundle) write(path.join(repoRoot, '.tmp', 'artifacts', `windows-npm-bundle-${BLOB}.tar`));
+  if (metadata) write(path.join(repoRoot, '.tmp', 'artifacts', `windows-npm-metadata-${BLOB}.tar`));
   const commands = [];
   const execute = vi.fn(async (command, args) => {
     commands.push([command, ...args]);
@@ -50,7 +51,7 @@ function setup({ bundle = true, dirty = false, headers = true, holders = [], npm
     if (command === 'powershell.exe') return { code: 0, stdout: JSON.stringify(holders) };
     if (command === 'tar') {
       if (args[1].endsWith('.tgz')) write(lockedNpmCli(repoRoot));
-      else extractBundle(args[3]);
+      else if (args[1].includes('windows-npm-bundle-')) extractBundle(args[3]);
       return { code: 0, output: '' };
     }
     if (command !== 'git') return { code: 0, output: 'installed\n' };
@@ -124,7 +125,8 @@ it('installs locked dependencies once and reuses them while the lock is unchange
   const args = fixture.commands.filter(([command]) => command === 'node').slice(0, 4).map((c) => c.slice(1));
   expect(args[0].slice(0, 4)).toEqual([lockedNpmCli(fixture.repoRoot), 'cache', 'add', '--offline']);
   expect(args[0].slice(4).map((file) => path.basename(file))).toEqual(['one.tgz', 'two.tgz']);
-  expect(args[1]).toEqual([lockedNpmCli(fixture.repoRoot), 'ci', '--offline', '--ignore-scripts', '--legacy-peer-deps']);
+  expect(args[1]).toEqual([lockedNpmCli(fixture.repoRoot), 'ci', '--offline', '--ignore-scripts',
+    '--registry=https://registry.npmjs.org/']);
   expect(args[2][0]).toMatch(/windows-electron-offline-prepare\.mjs$/u);
   expect(args[2]).toContain('--native-headers');
   expect(args[3]).toEqual(expect.arrayContaining(['exec', '--offline', 'electron-rebuild', '--build-from-source']));

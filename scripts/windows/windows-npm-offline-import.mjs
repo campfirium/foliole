@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 
 import { executeBounded } from './windows-bounded-process.mjs';
 import { windowsDevPaths } from './windows-dev-paths.mjs';
+import { importWindowsNpmMetadata } from './windows-npm-offline-metadata.mjs';
 
 const IMPORT_CHUNK = 100;
 
@@ -56,6 +57,13 @@ export async function importWindowsNpmBundle({ execute, fsApi, paths }) {
   const manifest = JSON.parse(fsApi.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
   if (manifest.lockBlob !== lockBlob || !Array.isArray(manifest.files)) {
     throw stageError('dependencies-bundle', `npm bundle manifest does not describe lock ${lockBlob}`);
+  }
+  try {
+    await importWindowsNpmMetadata({ fsApi, lockBlob, repoRoot: paths.repoRoot,
+      extract: (archive, target) => run(execute, paths, paths.tarPath, ['-xf', archive, '-C', target],
+        'dependencies-bundle') });
+  } catch (error) {
+    throw stageError('dependencies-bundle', error.message, error.output);
   }
   let output = '';
   const files = manifest.files.map(({ file }) => path.join(root, 'tarballs', file));

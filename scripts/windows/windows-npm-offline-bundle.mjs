@@ -5,6 +5,8 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { prepareWindowsNpmMetadata } from './windows-npm-offline-metadata.mjs';
+
 // Windows installs dependencies with `npm ci --offline`, so the Mac packs every
 // locked tarball Windows x64 needs, verifies it against the lock and ships the
 // set over the LAN; Windows imports it with `npm cache add`.
@@ -101,9 +103,12 @@ export function prepareWindowsNpmBundle({ fsApi = fs, repoRoot, revision, run = 
 
 // Ships the bundle beside the Electron archive in the fixed Windows checkout.
 export async function transferWindowsNpmBundle({ env, executeScp, fsApi = fs, home, host, prepare =
-  prepareWindowsNpmBundle, repoRoot, revision, transport }) {
+  prepareWindowsNpmBundle, prepareMetadata = prepareWindowsNpmMetadata, repoRoot, revision, transport }) {
   const bundle = prepare({ fsApi, repoRoot, revision });
-  await executeScp(['-q', ...transport({ env, fsApi, home, host }).options, bundle.bundlePath,
-    `${host}:D:/C/foliole/${WINDOWS_NPM_BUNDLE_ROOT}/${path.basename(bundle.bundlePath)}`], { env });
+  const metadata = prepareMetadata({ fsApi, lockBlob: bundle.lockBlob, repoRoot, revision });
+  for (const file of [metadata, bundle.bundlePath]) {
+    await executeScp(['-q', ...transport({ env, fsApi, home, host }).options, file,
+      `${host}:D:/C/foliole/${WINDOWS_NPM_BUNDLE_ROOT}/${path.basename(file)}`], { env });
+  }
   return bundle;
 }
