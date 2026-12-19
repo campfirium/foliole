@@ -25,7 +25,9 @@ it('registers every Agent Control product capability exactly once on its protect
     .filter((route) => route.access === 'product')
     .map((route) => [route.capability, route.apiPath]));
 
-  expect(new Set(all.map((definition) => definition.capability))).toEqual(new Set(AGENT_CONTROL_CAPABILITIES));
+  // Web page rules are for external agents only, until Aide can show a rule for confirmation before saving it.
+  const offered = AGENT_CONTROL_CAPABILITIES.filter((capability) => !capability.startsWith('webCapture.'));
+  expect(new Set(all.map((definition) => definition.capability))).toEqual(new Set(offered));
   expect(new Set(definitions.map((definition) => definition.capability)).size).toBe(definitions.length);
   // Local tools are reads under materials.read, or Dive tools under the virtual Folder capabilities.
   expect(all.filter((definition) => definition.local).every((definition) => definition.capability === 'materials.read'

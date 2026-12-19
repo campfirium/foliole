@@ -142,6 +142,7 @@ export const EN_DESKTOP_FOLDER_LIST_TRANSLATIONS = {
   'desktop.workspaceActivity.import.webLink.existing': 'This page is already in your library, so it was opened instead of imported again.',
   'desktop.workspaceActivity.import.webLink.restored': 'This page was in the trash, so it was restored and opened.',
   'desktop.workspaceActivity.import.webLink.paper_pdf': 'This paper has no web version yet, so its PDF was imported.',
+  'desktop.workspaceActivity.import.webLink.rule_missed': 'The custom rule for this website found nothing on this page, so it was imported the default way.',
   'desktop.workspaceActivity.import.webLink.too_large': 'This paper\'s PDF is over 100 MB, so only the link was saved.',
   'desktop.workspaceActivity.import.webLink.largePdf.title': 'Download large PDF',
   'desktop.workspaceActivity.import.webLink.largePdf.body': 'This PDF is {size} MB. Downloading it takes more data and time.',

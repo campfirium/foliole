@@ -9,12 +9,14 @@ import { toTextFileImportPayload } from '../../lib/core/import/textFilePayload.j
 import { readWebLinkArticle, type WebLinkPageRead } from '../../lib/core/import/webLinkArticleSource.js';
 import { canonicalWebLinkSource } from '../../lib/core/import/webLinkLibraryMatch.js';
 import type { WebPageArticleResult } from '../../lib/core/import/webPageArticle.js';
+import { matchWebPageRule, type WebPageRule } from '../../lib/core/import/webPageRule.js';
 import type { NativeTextImportArgs, NativeTextImportResult, NativeWebLinkFallback } from '../../lib/platform/nativeContract.js';
 import { REMOTE_FILE_DOWNLOAD_PROMPT_BYTES, REMOTE_WEB_PAGE_MAX_BYTES } from '../../lib/platform/remoteImageResourceContract.js';
 import { normalizeRemoteImageSourceOrigin } from '../attachments/remoteImageLearnedSources.js';
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { runPreparedImport } from '../database/importPipeline.js';
 import { registerNodeImageSources } from '../database/nodeImageSources.js';
+import { listWebPageRules } from '../database/webPageRuleSettings.js';
 import { FeedHttpError, FeedTooLargeError, requestFeed, type FeedFetch, type FeedHttpRequest } from '../feed/feedHttp.js';
 import { buildPreparedImportRecord } from '../ipc/importPreparedRecord.js';
 import { importTargetParentNodeProps, resolveImportHighlightPolicy, resolveImportNodeTitleStrategy } from '../ipc/importSourcePipeline.js';
@@ -36,6 +38,7 @@ const LARGE_PAPER_PDF_TIMEOUT_MS = 6 * 60 * 60_000;
 export interface WebLinkImportDeps {
   extract?: (input: WebPageExtractInput) => Promise<WebPageArticleResult>;
   fetch?: FeedFetch;
+  listRules?: () => Promise<WebPageRule[]>;
   findExisting?: (url: string) => Promise<WebLinkExistingTopic | null>;
   localizeImages?: (markdown: string, sourceOrigin: string | null) => Promise<{
     imageSources: Record<string, string>;
@@ -130,8 +133,7 @@ async function importArxivPdf(paper: ArxivPaper, url: string, args: NativeTextIm
 /** The article with the address its page finally answered from, after redirects. */
 type ArticleRead = WebLinkPageRead<Extract<WebPageArticleResult, { kind: 'article' }> & { finalUrl: string }, WebLinkImportOutcome>;
 
-async function readArticle(fetch: FeedFetch, extract: NonNullable<WebLinkImportDeps['extract']>, pageUrl: string,
-  paperOnly: boolean): Promise<ArticleRead> {
+async function readArticle(deps: WebLinkImportDeps, fetch: FeedFetch, pageUrl: string, paperOnly: boolean): Promise<ArticleRead> {
   const response = await fetchPage(fetch, pageUrl);
   if (response.kind === 'network-error') return { kind: 'failed', outcome: fallback('unreachable') };
   if (response.kind === 'too-large') return { kind: 'too-large', outcome: fallback('no_article') };
@@ -141,7 +143,11 @@ async function readArticle(fetch: FeedFetch, extract: NonNullable<WebLinkImportD
     return { kind: response.status === 404 ? 'missing' : 'failed', outcome };
   }
   if (!isHtmlContentType(response.contentType)) return { kind: 'failed', outcome: fallback('not_web_page') };
-  const article = await extract({ bytes: response.bytes, contentType: response.contentType, paperOnly, url: response.finalUrl });
+  const rules = paperOnly ? [] : await (deps.listRules ?? (() => runWithDatabaseConnectionOwner(listWebPageRules)))();
+  const article = await (deps.extract ?? extractWebPageOffMainThread)({
+    bytes: response.bytes, contentType: response.contentType, paperOnly,
+    rule: matchWebPageRule(rules, response.finalUrl), url: response.finalUrl
+  });
   if (article.kind === 'blocked') return { kind: 'failed', outcome: fallback('blocked') };
   if (article.kind === 'no-article') return { kind: 'missing', outcome: fallback('no_article') };
   return { kind: 'article', article: { ...article, finalUrl: response.finalUrl } };
@@ -179,8 +185,7 @@ export async function runWebLinkImport(url: string, args: NativeTextImportArgs |
   const existing = await (deps.findExisting ?? openWebLinkLibraryTopic)(url);
   if (existing) return { kind: 'imported', result: existingTopicResult(url, existing) };
   const fetch = deps.fetch ?? globalThis.fetch;
-  const extract = deps.extract ?? extractWebPageOffMainThread;
-  const source = await readWebLinkArticle(url, (pageUrl, paperOnly) => readArticle(fetch, extract, pageUrl, paperOnly));
+  const source = await readWebLinkArticle(url, (pageUrl, paperOnly) => readArticle(deps, fetch, pageUrl, paperOnly));
   if (source.kind === 'paper-pdf') return importArxivPdf(source.paper, url, args, fetch);
   if (source.kind === 'failed') return source.outcome;
   const article = source.article;
@@ -202,7 +207,7 @@ export async function runWebLinkImport(url: string, args: NativeTextImportArgs |
     }
     return withTextImportNodeMutationPatch(native);
   });
-  return { kind: 'imported', result };
+  return { kind: 'imported', result: article.ruleMissed ? { ...result, web_link_fallback: { reason: 'rule_missed' } } : result };
 }
 
 /**

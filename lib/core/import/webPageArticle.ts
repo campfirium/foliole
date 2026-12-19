@@ -3,6 +3,9 @@ import { Readability } from '@mozilla/readability';
 import { decodeFeedBytes } from '../feed/normalizeFeedItem.js';
 import { countFeedWords, feedHtmlToPlainText, sanitizeFeedHtml } from '../feed/sanitizeFeedHtml.js';
 
+import type { WebPageRule } from './webPageRule.js';
+import { readWebPageRuleContent } from './webPageRuleArticle.js';
+
 /** Fewer words than this is navigation or a caption, not an article. */
 export const WEB_ARTICLE_MIN_WORDS = 20;
 
@@ -11,6 +14,8 @@ export type WebPageArticleResult =
   | {
     html: string;
     kind: 'article';
+    /** True when a custom rule covers the page but found nothing on it, so the automatic detection was used. */
+    ruleMissed?: true;
     title: string;
     /** True when the HTML already opens with the document's own title heading. */
     titleInHtml: boolean;
@@ -85,8 +90,22 @@ function readLatexmlPaper(document: Document, url: string, pageTitle: string): W
   return { html, kind: 'article', title, titleInHtml: Boolean(heading), wordCount };
 }
 
+/** The article a custom rule selects; null when the rule finds no text or image on this page. */
+function readRuleArticle(document: Document, url: string, pageTitle: string, pageText: string, rule: WebPageRule):
+  WebPageArticleResult | null {
+  const content = readWebPageRuleContent(document, rule);
+  if (!content) return null;
+  const html = sanitizeFeedHtml(content.html, url);
+  const wordCount = countFeedWords(feedHtmlToPlainText(html, url));
+  if (wordCount < 80 && looksLikeBlockedPage(pageTitle, pageText)) return { kind: 'blocked' };
+  if (wordCount === 0 && !/<img\b/i.test(html)) return null;
+  const title = content.title || pageTitle.trim() || new URL(url).hostname;
+  return { html, kind: 'article', title, titleInHtml: false, wordCount };
+}
+
 /**
- * Finds the readable article of a parsed web page. Readability edits the document, so the page's
+ * Finds the readable article of a parsed web page. A custom rule replaces the automatic detection; one that
+ * finds nothing gives way to it. Readability edits the document, so the page's
  * own title and text are read first for the block check. Any DOM works: linkedom on the desktop,
  * the WebView's own `DOMParser` on phones.
  */
@@ -96,6 +115,8 @@ export function extractWebPageArticle(
   options: {
     /** An arXiv web version: a page that is not a LaTeXML paper is the "no web version yet" notice. */
     paperOnly?: boolean;
+    /** The custom rule covering this address. */
+    rule?: WebPageRule | null;
   } = {}
 ): WebPageArticleResult {
   const pageTitle = document.title ?? '';
@@ -104,6 +125,15 @@ export function extractWebPageArticle(
   const paper = readLatexmlPaper(document, url, pageTitle);
   if (paper) return paper;
   if (options.paperOnly) return { kind: 'no-article' };
+  if (options.rule) {
+    const selected = readRuleArticle(document, url, pageTitle, pageText, options.rule);
+    if (selected) return selected;
+  }
+  const detected = detectArticle(document, url, pageTitle, pageText);
+  return options.rule && detected.kind === 'article' ? { ...detected, ruleMissed: true } : detected;
+}
+
+function detectArticle(document: Document, url: string, pageTitle: string, pageText: string): WebPageArticleResult {
   const article = new Readability(document, { keepClasses: false }).parse();
   if (!article?.content) return looksLikeBlockedPage(pageTitle, pageText) ? { kind: 'blocked' } : { kind: 'no-article' };
   const html = sanitizeFeedHtml(article.content, url);

@@ -104,6 +104,20 @@ export const AGENT_CONTROL_ROUTE_REGISTRY = /** @type {const} */ ([
     capabilityOrder: 12,
     cli: cliRoute('virtual-folders/reorder', 'Reorder Topics in a virtual Folder.', required('folder-id', 'material-ids')),
     writeKind: 'virtual_folder'
+  }),
+  registryRoute('product', 'POST', 'web-capture/rules-delete', 'webCapture.deleteRule', {
+    capabilityOrder: 22,
+    cli: cliRoute('web-capture/rules-delete', 'Delete the custom rule of a website or path.', required('scope')),
+    writeKind: 'web_capture'
+  }),
+  registryRoute('product', 'POST', 'web-capture/rules-list', 'webCapture.listRules', {
+    capabilityOrder: 21,
+    cli: cliRoute('web-capture/rules-list', 'List the custom rules for importing web pages.')
+  }),
+  registryRoute('product', 'POST', 'web-capture/rules-save', 'webCapture.saveRule', {
+    capabilityOrder: 20,
+    cli: cliRoute('web-capture/rules-save', 'Create or replace the custom rule of a website or path.', optionalAndRequired(['title-selector', 'remove-selector'], ['scope', 'content-selector'])),
+    writeKind: 'web_capture'
   })
 ]);
 
@@ -160,7 +174,7 @@ export function isAgentControlWritePath(pathname, writeKind) {
  * @param {Method} apiMethod
  * @param {string} path
  * @param {Capability} capability
- * @param {{ capabilityOrder?: number, cli?: ReturnType<typeof cliRoute>, writeKind?: 'material' | 'virtual_folder' }} options
+ * @param {{ capabilityOrder?: number, cli?: ReturnType<typeof cliRoute>, writeKind?: 'material' | 'virtual_folder' | 'web_capture' }} options
  */
 function registryRoute(access, apiMethod, path, capability, options = {}) {
   return {

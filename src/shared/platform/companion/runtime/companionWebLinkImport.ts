@@ -28,12 +28,12 @@ import { readIosCompanionDatabase } from './iosCompanionActiveDatabase';
 /** A shared or pasted link either became a Topic, or says why it stays a plain link. */
 export type CompanionWebLinkOutcome =
   | { kind: 'imported'; nodeId: string; notice?: 'existing' | 'restored' }
-  | { kind: 'fallback'; reason: Exclude<NativeWebLinkFallback['reason'], 'existing' | 'restored' | 'paper_pdf' | 'too_large'> }
+  | { kind: 'fallback'; reason: Exclude<NativeWebLinkFallback['reason'], 'existing' | 'restored' | 'paper_pdf' | 'rule_missed' | 'too_large'> }
   /** An arXiv paper with no web version yet, which comes in as its PDF through the file import. */
   | { kind: 'paper'; paper: ArxivPaper; url: string };
 
 /** What a link became, for the notice; a plain new Topic says nothing. The large-PDF notices follow the user's yes. */
-export type CompanionWebLinkNotice = NativeWebLinkFallback['reason'] | 'largePdf.downloading' | 'largePdf.unfinished';
+export type CompanionWebLinkNotice = Exclude<NativeWebLinkFallback['reason'], 'rule_missed'> | 'largePdf.downloading' | 'largePdf.unfinished';
 
 export interface CompanionWebLinkDeps {
   readPage?: typeof FolioleCompanionSync.readRemoteWebPage;

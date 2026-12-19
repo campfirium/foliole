@@ -80,8 +80,8 @@ function resolveImportNotice(
       message: t(`desktop.workspaceActivity.import.webLink.${webLink.reason}`),
       nodeId: webLink.nodeId ?? nodeId,
       staysAfterOpen: true,
-      // The page still arrived, as a PDF or as the Topic already holding it; every other reason left only the link.
-      tone: ['existing', 'paper_pdf', 'restored'].includes(webLink.reason) ? 'success' : 'error'
+      // The page still arrived, as a PDF, by the automatic detection or as the Topic already holding it; every other reason left only the link.
+      tone: ['existing', 'paper_pdf', 'restored', 'rule_missed'].includes(webLink.reason) ? 'success' : 'error'
     };
   }
   return {

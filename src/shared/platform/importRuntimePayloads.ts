@@ -20,7 +20,8 @@ export interface RuntimeSkippedImportImages {
 }
 
 export type RuntimeWebLinkFallbackReason =
-  'blocked' | 'existing' | 'no_article' | 'not_web_page' | 'paper_pdf' | 'restored' | 'too_large' | 'unreachable';
+  'blocked' | 'existing' | 'no_article' | 'not_web_page' | 'paper_pdf' | 'restored' | 'rule_missed' |
+  'too_large' | 'unreachable';
 
 export interface RuntimeWebLinkLargePdf {
   bytes: number | null;
@@ -172,7 +173,7 @@ export function toRuntimeTextImportResult(value: unknown): RuntimeTextImportResu
 }
 
 const WEB_LINK_FALLBACK_REASONS = new Set<RuntimeWebLinkFallbackReason>([
-  'blocked', 'existing', 'no_article', 'not_web_page', 'paper_pdf', 'restored', 'too_large', 'unreachable'
+  'blocked', 'existing', 'no_article', 'not_web_page', 'paper_pdf', 'restored', 'rule_missed', 'too_large', 'unreachable'
 ]);
 
 function toRuntimeWebLinkLargePdf(value: unknown): RuntimeWebLinkLargePdf | null {

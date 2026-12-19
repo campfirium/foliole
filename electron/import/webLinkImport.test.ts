@@ -13,6 +13,7 @@ const { linkLocalizedImagesToNode, registerNodeImageSources, runPreparedImport }
 vi.mock('../database/connection.js', () => ({ runWithDatabaseConnectionOwner: <T>(run: () => T) => run() }));
 vi.mock('../database/importPipeline.js', () => ({ runPreparedImport }));
 vi.mock('../database/nodeImageSources.js', () => ({ registerNodeImageSources }));
+vi.mock('../database/webPageRuleSettings.js', () => ({ listWebPageRules: () => [] }));
 vi.mock('./importNodeMutationPatch.js', () => ({ withTextImportNodeMutationPatch: <T>(result: T) => result }));
 vi.mock('./webLinkLibrary.js', () => ({ openWebLinkLibraryTopic: vi.fn(async () => null) }));
 vi.mock('./imageLocalizationContext.js', () => ({ ImageLocalizationContext: class {}, linkLocalizedImagesToNode }));

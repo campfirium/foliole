@@ -46,12 +46,12 @@ it('registers every enabled read and write tool', () => {
   ]);
 });
 
-it('keeps one dynamic tool for every product capability', () => {
+it('keeps one dynamic tool for every capability Aide offers', () => {
   const [namespace] = createFolioleDynamicTools(AGENT_CONTROL_CAPABILITIES);
 
   expect(namespace?.tools).toHaveLength(Object.keys(AIDE_TOOL_REGISTRY).length);
   expect(new Set(namespace?.tools.map((tool) => AIDE_TOOL_REGISTRY[tool.name]?.capability)))
-    .toEqual(new Set(AGENT_CONTROL_CAPABILITIES));
+    .toEqual(new Set(AGENT_CONTROL_CAPABILITIES.filter((capability) => !capability.startsWith('webCapture.'))));
 });
 
 it('describes conditional question-answer Item creation without enabling automatic saves', () => {

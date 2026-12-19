@@ -29,6 +29,11 @@ import {
   handleVirtualFolderUpdate
 } from './agentControlVirtualFolderLifecycleHandlers.js';
 import {
+  handleWebCaptureRulesDelete,
+  handleWebCaptureRulesList,
+  handleWebCaptureRulesSave
+} from './agentControlWebCaptureHandlers.js';
+import {
   captureAgentControlResponseJson,
   isMaterialWritePath,
   isVirtualFolderWritePath,
@@ -67,6 +72,18 @@ export async function handleAgentControlVirtualFolderRoute(
   return true;
 }
 
+export async function handleAgentControlWebCaptureRoute(
+  request: http.IncomingMessage,
+  response: http.ServerResponse,
+  options: AgentControlRequestHandlerOptions,
+  pathname: string
+) {
+  const handler = WEB_CAPTURE_ROUTES[pathname];
+  if (request.method !== 'POST' || !handler) return false;
+  await handler(request, response, options);
+  return true;
+}
+
 type Handler = (
   request: http.IncomingMessage,
   response: http.ServerResponse,
@@ -97,4 +114,10 @@ const VIRTUAL_FOLDER_ROUTES: Record<string, Handler> = {
   '/agent-control/v1/virtual-folders/reorder': handleVirtualFolderReorder,
   '/agent-control/v1/virtual-folders/restore': handleVirtualFolderRestore,
   '/agent-control/v1/virtual-folders/update': handleVirtualFolderUpdate
+};
+
+const WEB_CAPTURE_ROUTES: Record<string, Handler> = {
+  '/agent-control/v1/web-capture/rules-delete': handleWebCaptureRulesDelete,
+  '/agent-control/v1/web-capture/rules-list': handleWebCaptureRulesList,
+  '/agent-control/v1/web-capture/rules-save': handleWebCaptureRulesSave
 };

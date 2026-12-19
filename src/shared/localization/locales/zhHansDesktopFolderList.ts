@@ -144,6 +144,7 @@ export const ZH_HANS_DESKTOP_FOLDER_LIST_TRANSLATIONS: Partial<Record<Translatio
   'desktop.workspaceActivity.import.webLink.existing': '此网页已在资料库里，已直接打开，没有重复导入。',
   'desktop.workspaceActivity.import.webLink.restored': '此网页在回收站里，已恢复并打开。',
   'desktop.workspaceActivity.import.webLink.paper_pdf': '这篇论文还没有网页版，已导入 PDF。',
+  'desktop.workspaceActivity.import.webLink.rule_missed': '自定义规则没有生效，已按默认方式导入。',
   'desktop.workspaceActivity.import.webLink.too_large': '这篇论文的 PDF 超过 100 MB，只保存了链接。',
   'desktop.workspaceActivity.import.webLink.largePdf.title': '下载大型 PDF',
   'desktop.workspaceActivity.import.webLink.largePdf.body': '此 PDF 大小为 {size} MB，下载需要较多流量和时间。',

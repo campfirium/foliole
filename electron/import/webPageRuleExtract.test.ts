@@ -1,0 +1,64 @@
+// @vitest-environment node
+import { expect, it } from 'vitest';
+
+import type { WebPageRule } from '../../lib/core/import/webPageRule.js';
+
+import { extractWebPage } from './webPageExtract.js';
+
+const TEXT = 'Incremental reading keeps many articles moving a little every day instead of finishing one at once. ';
+const PAGE = `<html><head><title>Reading | Blog</title></head><body>
+  <article><h1>Wrong</h1><p>${TEXT.repeat(8)}</p></article>
+  <div class="post"><h1>Reading in pieces</h1><p>First part.</p>
+    <img class="lazyload" src="data:image/gif;base64,R0lGOD" data-src="/a?id=7" alt="Figure">
+    <div class="related"><div class="post">Read next</div></div></div>
+  <div class="post"><p>Second part.</p></div></body></html>`;
+
+function extract(rule: Omit<WebPageRule, 'scope'> | null, page = PAGE) {
+  return extractWebPage({
+    bytes: new TextEncoder().encode(page), contentType: 'text/html; charset=utf-8',
+    rule: rule && { ...rule, scope: 'blog.example' }, url: 'https://blog.example/a'
+  });
+}
+
+function article(...args: Parameters<typeof extract>) {
+  const result = extract(...args);
+  if (result.kind !== 'article') throw new Error(result.kind);
+  return result;
+}
+
+it('takes the selected body instead of the detected one', () => {
+  const result = article({ content: '.post', remove: '.related' });
+  expect(result.title).toBe('Reading in pieces');
+  expect(result.html.match(/First part|Second part/g)).toEqual(['First part', 'Second part']);
+  expect(result.html).not.toMatch(/Wrong|Read next|Reading in pieces/);
+  expect(result.html).toContain('src="https://blog.example/a?id=7"');
+  expect(result.ruleMissed).toBeUndefined();
+  // A body inside another selected body is not repeated.
+  expect(article({ content: '.post' }).html.match(/Read next/g)).toHaveLength(1);
+});
+
+it('uses the title the rule names', () => {
+  expect(article({ content: '.post', title: 'article h1' }).title).toBe('Wrong');
+});
+
+it('matches removed parts by where they stand on the page', () => {
+  expect(article({ content: '.post', remove: 'body > .post > .related' }).html).not.toContain('Read next');
+});
+
+it('gives the detected article, unchanged, when the rule finds nothing', () => {
+  const detected = article(null);
+  for (const content of ['.gone', 'div[']) {
+    expect(article({ content })).toEqual({ ...detected, ruleMissed: true });
+  }
+  expect(article({ content: '.post', remove: '.post' })).toEqual({ ...detected, ruleMissed: true });
+});
+
+it('still recognizes a verification page', () => {
+  const page = '<html><head><title>Just a moment...</title></head><body><div class="post">Checking your browser</div></body></html>';
+  expect(extract({ content: '.post' }, page)).toEqual({ kind: 'blocked' });
+});
+
+it('keeps a LaTeXML paper whole', () => {
+  const page = `<html><body><article class="ltx_document"><h1 class="ltx_title_document">Paper</h1><p>${TEXT.repeat(3)}</p></article></body></html>`;
+  expect(article({ content: 'p' }, page)).toEqual(article(null, page));
+});

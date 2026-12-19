@@ -1,7 +1,11 @@
 import { isWorkspaceSettingObject, OVERWRITE_SOURCE_SETTING_KEYS, WORKSPACE_SETTING_KEYS } from '../database/settingDataPolicy.js';
+import { WEB_PAGE_RULE_KEY_PREFIX } from '../import/webPageRule.js';
 import { DIVE_TARGET_KEY_PREFIX } from '../nodes/diveTarget.js';
 
 import type { DbPort } from './dbPort.js';
+
+const WORKSPACE_KEY_PREFIX_SQL = [DIVE_TARGET_KEY_PREFIX, WEB_PAGE_RULE_KEY_PREFIX]
+  .map((prefix) => `key LIKE '${prefix}%'`).join(' OR ');
 
 /** A library overwrite replaces shared settings and local source settings, keeping ordinary device preferences. */
 export async function clearRestoreWorkspaceSettings(db: DbPort, tables: ReadonlySet<string>) {
@@ -9,11 +13,11 @@ export async function clearRestoreWorkspaceSettings(db: DbPort, tables: Readonly
   const placeholders = keys.map(() => '?').join(', ');
   const sourcePlaceholders = OVERWRITE_SOURCE_SETTING_KEYS.map(() => '?').join(', ');
   if (tables.has('settings')) {
-    await db.run(`DELETE FROM main.settings WHERE key IN (${placeholders}) OR key LIKE '${DIVE_TARGET_KEY_PREFIX}%'`, keys);
+    await db.run(`DELETE FROM main.settings WHERE key IN (${placeholders}) OR ${WORKSPACE_KEY_PREFIX_SQL}`, keys);
   }
   if (tables.has('setting_records')) {
     await db.run(`DELETE FROM main.setting_records WHERE (scope = 'user_space'
-      AND (key IN (${WORKSPACE_SETTING_KEYS.map(() => '?').join(', ')}) OR key LIKE '${DIVE_TARGET_KEY_PREFIX}%'))
+      AND (key IN (${WORKSPACE_SETTING_KEYS.map(() => '?').join(', ')}) OR ${WORKSPACE_KEY_PREFIX_SQL}))
       OR key IN (${sourcePlaceholders})`, keys);
   }
   for (const table of ['sync_objects', 'sync_object_state']) {

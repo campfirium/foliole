@@ -19,6 +19,11 @@ export function buildAgentCliBody(command, flags) {
   }
   if (command === 'virtual-folders/reorder') return buildVirtualFolderReorderBody(flags);
   if (command === 'virtual-folders/update') return buildVirtualFolderUpdateBody(flags);
+  if (command === 'web-capture/rules-delete') return requireFields(flags, ['scope']);
+  if (command === 'web-capture/rules-list') return requireFields(flags, []);
+  if (command === 'web-capture/rules-save') {
+    return requireFields(flags, ['scope', 'content_selector'], ['title_selector', 'remove_selector']);
+  }
   return requireFields(flags, ['folder_id', 'material_ids']);
 }
 

@@ -12,7 +12,8 @@ import {
 } from './agentControlRouteCapabilities.js';
 import {
   handleAgentControlMaterialRoute,
-  handleAgentControlVirtualFolderRoute
+  handleAgentControlVirtualFolderRoute,
+  handleAgentControlWebCaptureRoute
 } from './agentControlRouteDispatch.js';
 import { isBearerTokenAuthorized } from './agentControlToken.js';
 import {
@@ -180,7 +181,8 @@ async function handleRequest(
       return true;
     }
     if (await handleAgentControlMaterialRoute(request, response, options, url.pathname)) return true;
-    return handleAgentControlVirtualFolderRoute(request, response, options, url.pathname);
+    if (await handleAgentControlVirtualFolderRoute(request, response, options, url.pathname)) return true;
+    return handleAgentControlWebCaptureRoute(request, response, options, url.pathname);
   })) {
     return;
   }
