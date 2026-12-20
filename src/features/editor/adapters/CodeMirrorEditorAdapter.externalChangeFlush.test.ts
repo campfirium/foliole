@@ -78,6 +78,40 @@ describe('CodeMirrorEditorAdapter external change flush boundaries', () => {
     adapter.destroy();
   });
 
+  it('keeps newer typing when the flushed content comes back late as the editor value', () => {
+    vi.useFakeTimers();
+    const { adapter, onChange, view } = createAdapter();
+    adapter.setNodeId('node-A');
+    view.dispatch({ changes: { from: 11, insert: ' a' }, selection: { anchor: 13 }, userEvent: 'input.type' });
+    vi.runAllTimers();
+    view.dispatch({ changes: { from: 13, insert: 'b' }, selection: { anchor: 14 }, userEvent: 'input.type' });
+
+    adapter.setContent('old content a');
+
+    expect(adapter.getContent()).toBe('old content ab');
+    expect(view.state.selection.main.head).toBe(14);
+    vi.runAllTimers();
+    expect(onChange).toHaveBeenLastCalledWith('old content ab', { nodeId: 'node-A' });
+    adapter.destroy();
+  });
+
+  it('still applies different external content while typing is waiting to be flushed', () => {
+    vi.useFakeTimers();
+    const { adapter, view } = createAdapter();
+    adapter.setNodeId('node-A');
+    view.dispatch({ changes: { from: 11, insert: ' a' }, userEvent: 'input.type' });
+    vi.runAllTimers();
+    view.dispatch({ changes: { from: 13, insert: 'b' }, userEvent: 'input.type' });
+
+    adapter.setContent('synced content');
+    expect(adapter.getContent()).toBe('synced content');
+    // A later return to the earlier flushed text is a real change, not the echo of that flush.
+    view.dispatch({ changes: { from: 0, insert: 'x' }, userEvent: 'input.type' });
+    adapter.setContent('old content a');
+    expect(adapter.getContent()).toBe('old content a');
+    adapter.destroy();
+  });
+
 });
 
 it('discards the delayed user buffer and publishes history replay immediately', () => {

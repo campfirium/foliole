@@ -16,6 +16,7 @@ export interface EditorExternalChangeBufferArgs {
 }
 
 export class EditorExternalChangeBuffer {
+  private delivered: { content: string; nodeId: string | null } | null = null;
   private inputChangeSequence = 0;
   private pendingChange: { newImageReferences?: readonly ContentImageReference[] | undefined; changedAtMs: number; content: string | null; nodeId: string | null; sampleId: number } | null = null;
   private pendingTimer: ReturnType<typeof setTimeout> | null = null;
@@ -70,6 +71,17 @@ export class EditorExternalChangeBuffer {
   discardPending() {
     this.clearTimer();
     this.pendingChange = null;
+    this.delivered = null;
+  }
+
+  // The flushed body comes back as the editor value after a low-priority render; typing can land first.
+  isOutdatedEcho(content: string) {
+    if (content !== this.delivered?.content) {
+      this.delivered = null;
+      return false;
+    }
+    const nodeId = this.args.getCurrentNodeId();
+    return this.delivered.nodeId === nodeId && this.pendingChange?.nodeId === nodeId;
   }
 
   private scheduleFlush() {
@@ -104,6 +116,7 @@ export class EditorExternalChangeBuffer {
     if (content === null) {
       return;
     }
+    this.delivered = { content, nodeId: nextChange.nodeId };
     if (nextChange.newImageReferences?.length) this.args.onFlush(content, nextChange.nodeId, nextChange.newImageReferences);
     else this.args.onFlush(content, nextChange.nodeId);
     this.logInputFlush({ ...nextChange, content }, flushStartedAt);
