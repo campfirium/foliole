@@ -1,6 +1,7 @@
 import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate } from '@codemirror/view';
 
 import { logEditorInputDiagnostic, readEditorInputDiagnosticTime } from '../../../store/workspaceEditorInputDiagnostics';
+import { withMarkdownProjectionCache } from '../model/markdownProjectionParse';
 import { getMarkdownSyntaxVisibility } from '../model/markdownSyntaxSetting';
 
 import { readVisibleMarkdownSyntaxTree } from './codeMirrorMarkdownSyntaxTree';
@@ -76,6 +77,14 @@ function buildAtomicRanges(view: EditorView, parsedPreviewMarkdown: PreviewMarkd
   return ranges;
 }
 
+/** Both passes read the same lines, so each line is parsed once per build. */
+function buildLineSets(view: EditorView, parsedPreviewMarkdown: PreviewMarkdownParse) {
+  return withMarkdownProjectionCache(() => {
+    const decorations = buildLineDecorations(view, parsedPreviewMarkdown);
+    return { atomicRanges: buildAtomicRanges(view, parsedPreviewMarkdown, decorations), decorations };
+  });
+}
+
 export function shouldReparsePreviewMarkdown(update: Pick<ViewUpdate, 'docChanged' | 'viewportChanged'>) {
   return update.docChanged || update.viewportChanged;
 }
@@ -148,8 +157,8 @@ export const markdownLinePlugin = ViewPlugin.fromClass(
     constructor(view: EditorView) {
       this.parsedPreviewMarkdown = parsePreviewMarkdown(view);
       this.cursorLineNumber = getCursorLineNumber(view);
-      this.decorations = buildLineDecorations(view, this.parsedPreviewMarkdown);
-      this.atomicRanges = buildAtomicRanges(view, this.parsedPreviewMarkdown, this.decorations);
+      ({ atomicRanges: this.atomicRanges, decorations: this.decorations } =
+        buildLineSets(view, this.parsedPreviewMarkdown));
     }
 
     update(update: ViewUpdate) {
@@ -204,8 +213,8 @@ export const markdownLinePlugin = ViewPlugin.fromClass(
           this.parsedPreviewMarkdown = parsePreviewMarkdown(update.view);
           this.previewParseDirty = false;
         }
-        this.decorations = buildLineDecorations(update.view, this.parsedPreviewMarkdown);
-        this.atomicRanges = buildAtomicRanges(update.view, this.parsedPreviewMarkdown, this.decorations);
+        ({ atomicRanges: this.atomicRanges, decorations: this.decorations } =
+          buildLineSets(update.view, this.parsedPreviewMarkdown));
       }
 
       this.cursorLineNumber = nextCursorLineNumber;

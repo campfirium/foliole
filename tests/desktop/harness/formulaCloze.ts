@@ -131,7 +131,9 @@ export async function dragFirstFormulaRowLeftRegion(desktopWindow: Page) {
         for (const child of children) visit(child);
       };
       if (visualRoot) visit(visualRoot);
-      return leaves.map((leaf) => leaf.getBoundingClientRect()).filter((rect) => rect.width > 1 && rect.height > 1);
+      // KaTeX's `vlist-s` spacer is invisible but as tall as its whole line, which would drag into the next row.
+      return leaves.filter((leaf) => !leaf.classList.contains('vlist-s'))
+        .map((leaf) => leaf.getBoundingClientRect()).filter((rect) => rect.width > 1 && rect.height > 1);
     };
     const widget = document.querySelector('.prompt-editor-host .cm-md-math-widget-block');
     const rects = getFormulaLeafRectsInPage();
