@@ -1,3 +1,5 @@
+import { isClozeMaskChangeOnly, notifyClozeRevealChanged } from '../../editor/model/clozeRevealChange';
+
 import type { ImageClozeLocator } from './imageCloze';
 
 export interface ImageClozeEditorPresentation {
@@ -26,7 +28,12 @@ function notifyImageClozePresentationChanged(editorNodeId: string) {
 }
 
 export function registerImageClozeEditorPresentation(editorNodeId: string, presentation: ImageClozeEditorPresentation) {
+  const previous = presentationByEditorNodeId.get(editorNodeId);
   presentationByEditorNodeId.set(editorNodeId, presentation);
+  if (previous?.isReviewItem && presentation.isReviewItem && isClozeMaskChangeOnly(previous, presentation)) {
+    notifyClozeRevealChanged(editorNodeId);
+    return;
+  }
   notifyImageClozePresentationChanged(editorNodeId);
 }
 

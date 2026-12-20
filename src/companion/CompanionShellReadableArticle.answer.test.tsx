@@ -2,12 +2,14 @@ import { screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { getImageClozeEditorPresentation } from '../features/image-cloze/model/imageClozePresentation';
 import { renderWithLocalization } from '../shared/localization/testLocalization';
 import { resolveLoadedCompanionArticle } from '../shared/platform/companionReadableArticle';
 
 import { createBreadcrumbSnapshot, createItemReviewSurface } from './CompanionShellBreadcrumbTestSupport';
 import { CompanionShellReadableArticle } from './CompanionShellReadableArticle';
 
+const hash = 'a'.repeat(64);
 vi.mock('@/features/editor/components/MarkdownEditor', () => ({
   MarkdownEditor: (props: { value: string }) => <article>{props.value}</article>
 }));
@@ -76,5 +78,30 @@ describe('Companion Item answer visibility', () => {
     view.rerender(<CompanionShellReadableArticle {...props} />);
     expect(screen.queryByText('Answer')).not.toBeInTheDocument();
     expect(screen.queryByText('Review answer')).not.toBeInTheDocument();
+  });
+
+  it('opens an untouched image cloze on the question image and keeps the pane for an edited answer', () => {
+    const image = `![Map](asset://${hash}.png)`;
+    const props = createProps(true);
+    const article = props.surface.readableArticle!;
+    const card = props.surface.effectiveReviewSession.currentCard!;
+    props.workspaceSync.state.workspace_snapshot!.nodesById['item-1']!.anchorLink = {
+      id: 'cloze-1', kind: 'cloze', locator: { attachmentId: hash, height: 0.2, width: 0.3, x: 0.1, y: 0.2 }
+    };
+    article.content = image;
+    card.reveal = image;
+    const hidden = () => getImageClozeEditorPresentation('item-1')?.hiddenRegionIds;
+    const view = renderWithLocalization(<CompanionShellReadableArticle {...props} />);
+    expect(hidden()).toEqual(['cloze-1']);
+
+    props.surface.isAnswerRevealed = true;
+    view.rerender(<CompanionShellReadableArticle {...props} />);
+    expect(screen.getAllByText(image)).toHaveLength(1);
+    expect(hidden()).toEqual([]);
+
+    card.reveal = `${image} Paris`;
+    view.rerender(<CompanionShellReadableArticle {...props} />);
+    expect(screen.getByText(`${image} Paris`)).toBeInTheDocument();
+    expect(hidden()).toEqual(['cloze-1']);
   });
 });

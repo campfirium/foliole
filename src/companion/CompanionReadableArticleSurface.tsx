@@ -220,7 +220,7 @@ function ReadableArticleReader(props: ImmersiveReadableArticleProps) {
           readableArticle={pendingReadableArticle.readableArticle} readingTypographySettings={readingTypography.settings}
           readingRestoreCommandId={model.reading.readingRestoreCommandId} readingSelection={model.reading.readingSelection}
           {...definedProps({
-            activity: props.activity, answer: props.answer, isReviewItem: props.isReviewItem,
+            activity: props.activity, answer: props.answer, answerInPlace: props.answerInPlace, isReviewItem: props.isReviewItem,
             onAttachmentResourceSynced: props.onAttachmentResourceSynced,
             onSaveArticleContent: props.onSaveArticleContent, syncEndpointUrl: props.syncEndpointUrl
           })}

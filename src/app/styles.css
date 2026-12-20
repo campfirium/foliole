@@ -11,6 +11,7 @@
 @import "./styles/pdf-selection.css";
 @import "./styles/pdf-top-bars.css";
 @import "./styles/image-crop.css";
+@import "./styles/cloze-reveal.css";
 
 * {
   box-sizing: border-box;
@@ -1089,7 +1090,6 @@ b {
 .cm-md-image-cloze-region[data-region-state='outlined'][data-region-scope='full-image'] {
   border-color: transparent;
 }
-
 
 .cm-md-image-cloze-region[data-region-state='selected'] {
   background: rgb(var(--role-cloze-rgb) / 0.14);

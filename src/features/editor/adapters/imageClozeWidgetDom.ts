@@ -6,6 +6,7 @@ import type { ImageExcerptTarget } from '../model/imageExcerptRegionSelection';
 import type { ImageFocusRect } from '../model/markdownImageFocus';
 import { dispatchMarkdownImagePreviewRequest } from '../model/markdownImagePreview';
 
+import { trackImageClozeSurface } from './clozeInPlaceReveal';
 import { attachImageClozeOverlayInteractions } from './imageClozeWidgetInteractions';
 import { createSavedRegionLayer, focusImageRegionInViewport } from './imageClozeWidgetOverlayHelpers';
 import { attachImageRegionClick } from './imageClozeWidgetRegionEdit';
@@ -121,6 +122,7 @@ function createImageSurfaceWrapper(args: {
     : 'cm-md-image-surface cm-md-image-surface-block group';
   wrapper.dataset.mdImageHighlighted = hasWholeImageHighlight(args.presentation, args.attachmentId) ? 'true' : 'false';
   if (args.display === 'block' && args.displayWidth) wrapper.style.width = `${args.displayWidth}px`;
+  trackImageClozeSurface(wrapper, args.presentation);
   return wrapper;
 }
 

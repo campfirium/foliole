@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo } from 'react';
 
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
+import { resolveClozeMaskState } from '../features/editor/model/clozeRevealChange';
 import { createFormulaClozePresentationRegion, type FormulaClozePresentationRegion } from '../features/formula-cloze/model/formulaCloze';
 import {
   getFormulaClozeAnswerEditorNodeId,
@@ -25,7 +26,7 @@ function listChildRegions(snapshot: WorkspaceSnapshot, nodeId: string) {
  * Masks a formula cloze Item's region in its prompt and outlines it in the answer, and outlines a source topic's
  * existing formula clozes, as desktop does. Mobile creates regions in its own sheet, so formulas never take drags here.
  */
-export function useCompanionFormulaClozePresentation(snapshot: WorkspaceSnapshot | null, nodeId: string) {
+export function useCompanionFormulaClozePresentation(snapshot: WorkspaceSnapshot | null, nodeId: string, revealed = false) {
   const node = snapshot?.nodesById[nodeId];
   const ownRegion = node?.anchorLink ? createFormulaClozePresentationRegion(node.anchorLink) : null;
   const hasOwnRegion = ownRegion !== null;
@@ -36,8 +37,8 @@ export function useCompanionFormulaClozePresentation(snapshot: WorkspaceSnapshot
   useLayoutEffect(() => {
     const answerId = getFormulaClozeAnswerEditorNodeId(nodeId)!;
     if (ownRegion) {
-      registerFormulaClozeEditorPresentation(nodeId, { canCreate: false, hiddenRegionIds: [ownRegion.id], outlinedRegionIds: [], matchByFormulaText: true, regions: [ownRegion] });
-      registerFormulaClozeEditorPresentation(answerId, { canCreate: false, hiddenRegionIds: [], outlinedRegionIds: [ownRegion.id], matchByFormulaText: true, regions: [ownRegion] });
+      registerFormulaClozeEditorPresentation(nodeId, { canCreate: false, ...resolveClozeMaskState([ownRegion.id], revealed), matchByFormulaText: true, regions: [ownRegion] });
+      registerFormulaClozeEditorPresentation(answerId, { canCreate: false, ...resolveClozeMaskState([ownRegion.id], true), matchByFormulaText: true, regions: [ownRegion] });
       return;
     }
     registerFormulaClozeEditorPresentation(nodeId, { canCreate: false, hiddenRegionIds: [], outlinedRegionIds: childRegions.map(region => region.id), regions: childRegions });

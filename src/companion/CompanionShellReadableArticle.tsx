@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { findNextSequentialReadingTopic } from '../../lib/core/review/sequentialReadingNextTopic';
+import { canRevealClozeInPlace } from '../features/image-cloze/model/inPlaceClozeReveal';
 import { useTranslation } from '../shared/localization/LocalizationProvider';
 import { FlowExitHereContext } from '../shared/ui/FlowExitHereContext';
 import { resolveAncestorAnchorLink } from '../store/workspaceNavigation';
@@ -97,6 +98,19 @@ type ShellReadableArticleProps = {
   workspaceSync: WorkspaceSync;
 };
 
+type SnapshotNode = NonNullable<WorkspaceSync['state']['workspace_snapshot']>['nodesById'][string];
+
+function resolveShellAnswer({ flow, surface }: ShellReadableArticleProps, node: SnapshotNode | undefined) {
+  const article = surface.readableArticle;
+  if (!flow) return { answer: node?.kind === 'item' ? article?.reveal ?? '' : null, answerInPlace: false };
+  if (!surface.isAnswerRevealed) return { answer: null, answerInPlace: false };
+  const card = surface.effectiveReviewSession.currentCard;
+  const answer = card?.reveal ?? '';
+  const answerInPlace = article !== null && card?.nodeId === article.nodeId &&
+    canRevealClozeInPlace({ anchorLink: node?.anchorLink, content: article.content, reveal: answer });
+  return { answer, answerInPlace };
+}
+
 function ShellReader(props: ShellReadableArticleProps) {
   const snapshot = props.workspaceSync.state.workspace_snapshot;
   const current = props.surface.effectiveReviewSession.currentCard;
@@ -116,13 +130,11 @@ function ShellReader(props: ShellReadableArticleProps) {
   if (!props.surface.readableArticle) return <CompanionReviewLoading header={header} footer={footer} />;
   const activity = props.surface.readingActivity, nodeId = props.surface.readableArticle.nodeId;
   const node = snapshot?.nodesById[nodeId];
-  const answer = props.flow
-    ? props.surface.isAnswerRevealed ? props.surface.effectiveReviewSession.currentCard?.reveal ?? '' : null
-    : node?.kind === 'item' ? props.surface.readableArticle.reveal ?? '' : null;
+  const { answer, answerInPlace } = resolveShellAnswer(props, node);
 
   return (
     <FlowExitHereContext.Provider value={props.surface.isFlowBrowsing ? () => props.surface.handleExitFlowHere(nodeId) : null}>
-    <CompanionReadingClozeLayers activity={activity} nodeId={nodeId} workspaceSync={props.workspaceSync}
+    <CompanionReadingClozeLayers activity={activity} nodeId={nodeId} workspaceSync={props.workspaceSync} answerInPlace={answerInPlace}
       content={props.surface.readableArticle.content} versionId={props.surface.readableArticle.currentVersionId ?? null}>
     <ImmersiveReadableArticle
       key={props.surface.readableArticle.nodeId}
@@ -133,7 +145,7 @@ function ShellReader(props: ShellReadableArticleProps) {
       flow={props.flow === true || props.surface.isFlowBrowsing}
       header={header}
       isReviewItem={node?.kind === 'item'}
-      answer={answer}
+      answer={answer} answerInPlace={answerInPlace}
       footer={footer}
       collapsibleFooter={props.flow === true && current?.itemKind === 'reading' && !(props.surface.readingError ?? props.surface.reviewError ?? props.surface.flowError)}
       endOfArticleAction={!props.surface.diveFlow && nextTopicId && nodeId === flowTopicId && canContinueToNext(props.surface.readableArticle) ? (

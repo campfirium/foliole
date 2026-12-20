@@ -49,6 +49,7 @@ export type WorkspaceDocumentSurfaceProps = WorkspaceDocumentSurfaceFlatSource &
   onExternalPreviewEditorReady?: (adapter: EditorAdapter | null) => void;
   onExitEditorFocus?: () => boolean;
   onShouldSuppressSelectionRestore: () => boolean;
+  canRevealAnswerInPlace: boolean;
   reviewCaretLineHighlight: boolean;
   reviewEscapeBlurEnabled: boolean;
   showDocumentOutline?: boolean;
@@ -76,6 +77,7 @@ function selectDocumentSurfaceState({
     isImmersiveEditing,
     isImmersiveMode: props.layoutChrome.isImmersiveMode,
     isPriorityQuickSetActive: props.document.isPriorityQuickSetActive,
+    canRevealAnswerInPlace: props.review.isStudyMode && documentNodeId !== null && props.review.reviewCurrentNodeId === documentNodeId,
     reviewCaretLineHighlight: props.review.isStudyMode && props.review.isReviewEditing,
     reviewEscapeBlurEnabled: props.review.isStudyMode,
     isTrashViewOpen: props.trash.isTrashViewOpen,

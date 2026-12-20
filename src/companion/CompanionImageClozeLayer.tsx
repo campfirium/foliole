@@ -19,14 +19,14 @@ import type { useCompanionWorkspaceSync } from './useCompanionWorkspaceSync';
 type Draft = Omit<CompanionImageClozeRequest, 'regions' | 'edits'> & { attachmentId: string; src: string; rects?: CompanionImageRects };
 
 export function CompanionImageClozeLayer(props: {
-  activity: CompanionReadingActivity; nodeId: string; content: string; versionId: string | null;
+  activity: CompanionReadingActivity; nodeId: string; content: string; versionId: string | null; answerInPlace?: boolean;
   workspaceSync: ReturnType<typeof useCompanionWorkspaceSync>; children: ReactNode;
 }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const accepted = useRef<string | null>(null);
   const snapshot = props.workspaceSync.state.workspace_snapshot;
   const node = snapshot?.nodesById[props.nodeId];
-  const savedRegions = useCompanionImageClozePresentation(snapshot, props.nodeId);
+  const savedRegions = useCompanionImageClozePresentation(snapshot, props.nodeId, props.answerInPlace);
   useEffect(() => subscribeCompanionReadingScope(() => setDraft(null)), []);
   useEffect(() => { setDraft(null); accepted.current = null; }, [props.nodeId]);
   function open(event: MouseEvent<HTMLDivElement>) {

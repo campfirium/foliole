@@ -6,6 +6,7 @@ import type { EditorTextEditOperationEntry } from '../model/editorOperationHisto
 import type { EditorNodeLinkPreviewRequest } from '../model/nodeLinkPreview';
 
 import { trackClipboardImagePaste } from './clipboardImagePasteTarget';
+import { syncClozeMasksInPlace } from './clozeInPlaceReveal';
 import { CodeMirrorDeferredFocus } from './codeMirrorDeferredFocus';
 import {
   applyCodeMirrorTextAnchorDecorationsWithPreview,
@@ -173,6 +174,7 @@ export class CodeMirrorEditorAdapter extends CodeMirrorEditorNavigation implemen
     this.localDocumentPath = localDocumentPath;
     this.reconfigureLiveMarkdown();
   }
+  syncClozeMasks() { syncClozeMasksInPlace(this.view, this.nodeId); }
   refreshImageClozePresentation() {
     this.imageClozePresentationVersion += 1;
     this.reconfigureLiveMarkdown();

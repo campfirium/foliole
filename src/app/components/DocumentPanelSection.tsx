@@ -1,5 +1,6 @@
 import { useLayoutEffect, useSyncExternalStore } from 'react';
 
+import { canRevealClozeInPlace } from '../../features/image-cloze/model/inPlaceClozeReveal';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { useAppearanceSettings } from '../../features/settings/context/AppearanceSettingsProvider';
 import { definedProps } from '../../shared/lib/definedProps';
@@ -40,18 +41,20 @@ import { useNodeLinkHoverPreview } from './useNodeLinkHoverPreview';
 
 export type { DocumentPanelSectionProps } from './documentPanelSectionTypes';
 
-function useDocumentPanelClozePresentations(activeNode: Node | undefined, props: DocumentPanelSectionProps) {
+function useDocumentPanelClozePresentations(activeNode: Node | undefined, props: DocumentPanelSectionProps, revealed: boolean) {
   useDocumentPanelImageClozePresentation({
     activeNode,
     editorNodeId: props.editorNodeId,
     nodesById: props.nodesById,
     onOpenNode: props.onSelectNode,
+    revealed,
     trashedNodeIds: props.trashedNodeIds
   });
   useDocumentPanelFormulaClozePresentation({
     activeNode,
     editorNodeId: props.editorNodeId,
     nodesById: props.nodesById,
+    revealed,
     trashedNodeIds: props.trashedNodeIds
   });
 }
@@ -70,8 +73,9 @@ function useDocumentPanelSectionModel(props: DocumentPanelSectionProps) {
   const { editorDisplayMode, immersiveDoubleClickEditEnabled, readingContentWidth } = useAppearanceSettings();
   const { isRetryingDocument, retryDocumentLoad } = useDocumentPanelDocumentRetry(props.editorNodeId);
   const activeNode = props.activeNodeId ? props.nodesById[props.activeNodeId] : undefined;
+  const isAnswerInPlace = props.canRevealAnswerInPlace === true && props.showAnswerSection && canRevealClozeInPlace(activeNode);
   const { bodyProps, documentLayoutStyle, documentStatus, isFolderListView, loadingLabel, panelKind } = getDocumentPanelView(
-    props,
+    isAnswerInPlace ? { ...props, showAnswerSection: false } : props,
     editorDisplayMode,
     readingContentWidth,
     t
@@ -101,7 +105,7 @@ function useDocumentPanelSectionModel(props: DocumentPanelSectionProps) {
     t
   });
   useDocumentPanelPerformanceMarkers(props, Boolean(bodyProps.emptyState), isEditorDocumentLoaded);
-  useDocumentPanelClozePresentations(activeNode, props);
+  useDocumentPanelClozePresentations(activeNode, props, isAnswerInPlace);
 
   return {
     bodyProps: readingBodyProps,

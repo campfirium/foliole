@@ -1,0 +1,23 @@
+/* Only a mask opened on screen fades: a card that is drawn already open or closed never animates. */
+.cm-md-image-cloze-region[data-cloze-revealing='true'] {
+  animation: image-cloze-reveal 150ms ease-out;
+}
+
+.cm-md-formula-cloze-region[data-cloze-revealing='true'] {
+  animation: formula-cloze-reveal 150ms ease-out;
+}
+
+@keyframes image-cloze-reveal {
+  from { background-color: rgb(var(--role-legacy-elevated-rgb)); }
+}
+
+@keyframes formula-cloze-reveal {
+  from { background-color: color-mix(in srgb, rgb(var(--role-ink-rgb)) 5.5%, var(--role-content-bg) 94.5%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-md-image-cloze-region[data-cloze-revealing='true'],
+  .cm-md-formula-cloze-region[data-cloze-revealing='true'] {
+    animation: none;
+  }
+}

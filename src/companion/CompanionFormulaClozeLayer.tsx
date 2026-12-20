@@ -29,14 +29,14 @@ function readFormulaWidget(widget: HTMLElement, content: string) {
 
 /** Tapping a rendered formula in a topic opens a sheet where drawn regions become formula cloze Items, as dragging does on desktop. */
 export function CompanionFormulaClozeLayer(props: {
-  activity: CompanionReadingActivity; nodeId: string; content: string; versionId: string | null;
+  activity: CompanionReadingActivity; nodeId: string; content: string; versionId: string | null; answerInPlace?: boolean;
   workspaceSync: ReturnType<typeof useCompanionWorkspaceSync>; children: ReactNode;
 }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const savedIds = useRef<Map<string, { nodeId: string; anchorId: string }>>(new Map());
   const snapshot = props.workspaceSync.state.workspace_snapshot;
   const node = snapshot?.nodesById[props.nodeId];
-  const savedRegions = useCompanionFormulaClozePresentation(snapshot, props.nodeId);
+  const savedRegions = useCompanionFormulaClozePresentation(snapshot, props.nodeId, props.answerInPlace);
   useEffect(() => subscribeCompanionReadingScope(() => setDraft(null)), []);
   useEffect(() => { setDraft(null); }, [props.nodeId]);
   function open(event: MouseEvent<HTMLDivElement>) {

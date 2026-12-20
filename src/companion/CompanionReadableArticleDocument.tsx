@@ -163,6 +163,7 @@ function ReadableArticleTextDocument(props: {
 type ReadableArticleDocumentProps = {
   activity?: CompanionReadingActivity;
   answer?: string | null;
+  answerInPlace?: boolean;
   isReviewItem?: boolean;
   allowContentEditing?: boolean;
   layout?: 'article' | 'review';
@@ -177,6 +178,10 @@ type ReadableArticleDocumentProps = {
   scrollContainer?: 'editor' | 'outer';
   syncEndpointUrl?: string | null;
 };
+
+function readingAnswer(props: ReadableArticleDocumentProps) {
+  return props.answerInPlace ? null : props.answer ?? null;
+}
 
 export function ReadableArticleDocument(props: ReadableArticleDocumentProps) {
   const pdfAttachmentId = props.readableArticle.pdfAttachmentId;
@@ -212,7 +217,7 @@ export function ReadableArticleDocument(props: ReadableArticleDocumentProps) {
         <CompanionPdfTextVersionToolbar onOpenPdf={pdfReading.onOpenPdf}
           originalUnavailable={pdfReading.originalUnavailable} onDismiss={pdfReading.dismissOriginalUnavailable} />
       ) : null}
-      <CompanionItemReviewLayout active={props.layout === 'review' && props.isReviewItem === true && !canEdit && Boolean(props.answer)}
+      <CompanionItemReviewLayout active={props.layout === 'review' && props.isReviewItem === true && !canEdit && Boolean(readingAnswer(props))}
         version={`${props.readableArticle.nodeId}:${props.readableArticle.content}:${props.answer}`}>
       <CompanionItemEditLayout active={canEditAnswer} style={typographyStyle(props.readingTypographySettings)} question={
         <ReadableArticleTextDocument
@@ -232,7 +237,7 @@ export function ReadableArticleDocument(props: ReadableArticleDocumentProps) {
           scrollContainer: canEditAnswer ? 'editor' : props.scrollContainer
         })}
       />} answer={
-        <CompanionItemAnswer answer={canEditAnswer ? editorState.reveal : props.answer ?? null}
+        <CompanionItemAnswer answer={canEditAnswer ? editorState.reveal : readingAnswer(props)}
         editing={canEditAnswer} nodeId={props.readableArticle.nodeId}
         style={typographyStyle(props.readingTypographySettings)} onMissingResource={syncMissingAttachmentResource}
         onChange={editorState.handleRevealChange} onEditorReady={onAnswerEditorReady}

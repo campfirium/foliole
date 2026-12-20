@@ -1,3 +1,5 @@
+import { isClozeMaskChangeOnly, notifyClozeRevealChanged } from '../../editor/model/clozeRevealChange';
+
 import type { FormulaClozePresentationRegion } from './formulaCloze';
 
 export interface FormulaClozeEditorPresentation {
@@ -26,6 +28,10 @@ export function registerFormulaClozeEditorPresentation(editorNodeId: string, pre
   const previous = presentationByEditorNodeId.get(editorNodeId);
   presentationByEditorNodeId.set(editorNodeId, presentation);
   if (previous && JSON.stringify(previous) === JSON.stringify(presentation)) return;
+  if (previous && presentation.matchByFormulaText && isClozeMaskChangeOnly(previous, presentation)) {
+    notifyClozeRevealChanged(editorNodeId);
+    return;
+  }
   notifyFormulaClozePresentationChanged(editorNodeId);
 }
 

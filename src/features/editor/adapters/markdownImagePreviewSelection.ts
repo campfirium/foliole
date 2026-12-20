@@ -2,6 +2,7 @@ import type { EditorState } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 
 import { IMAGE_CLOZE_PRESENTATION_CHANGE_EVENT, getImageClozeEditorPresentation } from '../../image-cloze/model/imageClozePresentation';
+import { CLOZE_REVEAL_CHANGE_EVENT } from '../model/clozeRevealChange';
 import { collectImageMatches, type MarkdownImageMatch } from '../model/markdownImageMatches';
 
 import { selectImageClozeOccurrencePresentation } from './imageClozeOccurrencePresentation';
@@ -94,12 +95,14 @@ export function mountMarkdownImagePreviewEditor(args: Omit<PreviewEditorOptions,
     if ((event as CustomEvent<{ editorNodeId: string }>).detail.editorNodeId === args.editorNodeId) queueMicrotask(refresh);
   };
   window.addEventListener(IMAGE_CLOZE_PRESENTATION_CHANGE_EVENT, onPresentation);
+  window.addEventListener(CLOZE_REVEAL_CHANGE_EVENT, onPresentation);
   refresh();
   return () => {
     disposed = true;
     lifetime.abort();
     unlisten();
     window.removeEventListener(IMAGE_CLOZE_PRESENTATION_CHANGE_EVENT, onPresentation);
+    window.removeEventListener(CLOZE_REVEAL_CHANGE_EVENT, onPresentation);
     if (widget) disposeMarkdownImageWidgetDom(widget);
     args.host.replaceChildren();
   };

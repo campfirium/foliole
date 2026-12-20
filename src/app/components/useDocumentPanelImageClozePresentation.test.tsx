@@ -126,3 +126,14 @@ it('keeps nonempty image presentation registered while updating its navigation c
   hook.unmount();
   window.removeEventListener(IMAGE_CLOZE_PRESENTATION_CHANGE_EVENT, notify);
 });
+it('leaves a card without an image cloze alone when its answer is shown', () => {
+  const notify = vi.fn();
+  const formulaCard: Node = { ...baseNode, kind: 'item', content: '$$E$$', reveal: '$$E$$' };
+  const initial = { activeNode: formulaCard, editorNodeId: formulaCard.id, nodesById: { [formulaCard.id]: formulaCard },
+    onOpenNode: vi.fn(), revealed: false, trashedNodeIds: [] as string[] };
+  const hook = renderHook(useDocumentPanelImageClozePresentation, { initialProps: initial });
+  window.addEventListener(IMAGE_CLOZE_PRESENTATION_CHANGE_EVENT, notify);
+  act(() => hook.rerender({ ...initial, revealed: true }));
+  window.removeEventListener(IMAGE_CLOZE_PRESENTATION_CHANGE_EVENT, notify);
+  expect(notify).not.toHaveBeenCalled();
+});

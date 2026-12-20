@@ -13,6 +13,7 @@ import { FORMULA_CLOZE_PRESENTATION_CHANGE_EVENT } from '../../formula-cloze/mod
 import { IMAGE_CLOZE_PRESENTATION_CHANGE_EVENT } from '../../image-cloze/model/imageClozePresentation';
 import { CodeMirrorEditorAdapter } from '../adapters/CodeMirrorEditorAdapter';
 import type { EditorDiffDecorations, EditorViewportMode } from '../adapters/EditorAdapter';
+import { CLOZE_REVEAL_CHANGE_EVENT } from '../model/clozeRevealChange';
 import type { EditorRestoreSelectionMode } from '../model/editorRestoreCommand';
 
 import {
@@ -139,9 +140,15 @@ export function useEditorAppearanceEffects(
       adapterRef.current?.refreshImageClozePresentation?.();
     };
 
+    const handleRevealChange = (event: Event) => {
+      if ((event as CustomEvent<{ editorNodeId?: string }>).detail?.editorNodeId === nodeId) adapterRef.current?.syncClozeMasks?.();
+    };
+
+    window.addEventListener(CLOZE_REVEAL_CHANGE_EVENT, handleRevealChange);
     window.addEventListener(IMAGE_CLOZE_PRESENTATION_CHANGE_EVENT, handlePresentationChange as EventListener);
     window.addEventListener(FORMULA_CLOZE_PRESENTATION_CHANGE_EVENT, handlePresentationChange as EventListener);
     return () => {
+      window.removeEventListener(CLOZE_REVEAL_CHANGE_EVENT, handleRevealChange);
       window.removeEventListener(IMAGE_CLOZE_PRESENTATION_CHANGE_EVENT, handlePresentationChange as EventListener);
       window.removeEventListener(FORMULA_CLOZE_PRESENTATION_CHANGE_EVENT, handlePresentationChange as EventListener);
     };

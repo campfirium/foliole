@@ -83,6 +83,7 @@ function buildDocumentEditorProps(
     onRevealDocumentPosition: props.onRevealDocumentPosition,
     onRevealDocumentSelection: props.onRevealDocumentSelection,
     priorityQuickSetShortcutLabel: props.priorityQuickSetShortcutLabel,
+    canRevealAnswerInPlace: props.canRevealAnswerInPlace,
     showAnswerSection: props.showAnswerSection
   };
 }

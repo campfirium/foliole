@@ -38,6 +38,8 @@ export interface ImmersiveReadableArticleProps extends CompanionImmersiveScrollO
   activity?: CompanionReadingActivity;
   flow?: boolean;
   answer?: string | null;
+  /** The answer shows on the question's own image or formula, so reading leaves out the answer pane. */
+  answerInPlace?: boolean;
   isReviewItem?: boolean;
   footer?: ReactNode;
   collapsibleFooter?: boolean;

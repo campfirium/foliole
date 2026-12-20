@@ -47,6 +47,8 @@ export interface DocumentPanelSectionProps {
   editorNodeViewState?: NodeViewState | undefined;
   onBeginApplyingReadingPosition?: (selection: EditorSelection, reason: string, commandId?: string) => void;
   onCompleteApplyingReadingPosition?: (reason: string, selection?: EditorSelection, commandId?: string) => void;
+  /** The current review card: an unedited cloze answer opens on the question's own image or formula. */
+  canRevealAnswerInPlace?: boolean;
   showAnswerSection: boolean;
   showDocumentOutline?: boolean;
   onAnswerChange: (answer: string, meta?: import('../../features/editor/adapters/EditorAdapter').EditorContentChangeMeta) => void;

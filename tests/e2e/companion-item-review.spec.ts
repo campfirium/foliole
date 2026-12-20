@@ -203,3 +203,27 @@ for (const viewport of [{ width: 375, height: 812 }, { width: 700, height: 360 }
     await expect(result).toHaveText('End');
   });
 }
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`${theme} review opens an image cloze on the question image without moving it`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.emulateMedia({ colorScheme: theme });
+    await openReview(page, 'hidden&question=cloze');
+    const image = page.locator('.cm-md-image-element-block');
+    const mask = page.locator('.cm-md-image-cloze-region');
+    await expect(mask).toHaveAttribute('data-region-state', 'hidden');
+    await expect.poll(() => image.evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await page.waitForTimeout(300);
+    const before = await image.boundingBox();
+    await image.evaluate(element => { element.dataset.revealProbe = 'same'; });
+    await page.screenshot({ path: `.tmp/artifacts/T1052/phone-${theme}-1-question.png` });
+    await page.getByRole('button', { name: 'Show Answer', exact: true }).click();
+    await expect(mask).toHaveAttribute('data-region-state', 'outlined');
+    await expect(page.getByRole('button', { name: 'Good', exact: true })).toBeInViewport();
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `.tmp/artifacts/T1052/phone-${theme}-2-answer.png` });
+    await expect(image).toHaveCount(1);
+    await expect(image).toHaveAttribute('data-reveal-probe', 'same');
+    expect(await image.boundingBox()).toEqual(before);
+  });
+}

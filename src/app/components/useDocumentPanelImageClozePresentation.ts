@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 
+import { resolveClozeMaskState } from '../../features/editor/model/clozeRevealChange';
 import {
   deriveImageClozeRegionsFromChildren,
   getImageClozeLocator,
@@ -9,7 +10,8 @@ import {
 import {
   getImageClozeAnswerEditorNodeId,
   registerImageClozeEditorPresentation,
-  unregisterImageClozeEditorPresentation
+  unregisterImageClozeEditorPresentation,
+  type ImageClozeEditorPresentation
 } from '../../features/image-cloze/model/imageClozePresentation';
 import { isTextAnchorLocator, type Node } from '../../features/nodes/model/nodeTypes';
 import { canCreateSelectionAnnotation } from '../../shared/selectionAnnotationEligibility';
@@ -23,7 +25,8 @@ function registerFocusedImageClozePresentation(
   promptNodeId: string,
   answerNodeId: string | null,
   activeNode: ImagePresentationSource,
-  locator: NonNullable<ReturnType<typeof getImageClozeLocator>>
+  locator: NonNullable<ReturnType<typeof getImageClozeLocator>>,
+  revealed: boolean
 ) {
   const currentRegions = listImageClozePresentationRegions(activeNode.imageRegions).filter(
     (region) => region.attachmentId === locator.attachmentId
@@ -35,8 +38,7 @@ function registerFocusedImageClozePresentation(
     canCreate: false,
     isReviewItem: true,
     focusRegionId: null,
-    hiddenRegionIds: currentRegionIds,
-    outlinedRegionIds: [],
+    ...resolveClozeMaskState(currentRegionIds, revealed),
     regions: resolvedRegions
   });
   if (answerNodeId) {
@@ -44,17 +46,11 @@ function registerFocusedImageClozePresentation(
       canCreate: false,
       isReviewItem: true,
       focusRegionId: currentRegionIds[0] ?? null,
-      hiddenRegionIds: [],
-      outlinedRegionIds: currentRegionIds,
+      ...resolveClozeMaskState(currentRegionIds, true),
       regions: resolvedRegions
     });
   }
-  return () => {
-    unregisterImageClozeEditorPresentation(promptNodeId);
-    if (answerNodeId) {
-      unregisterImageClozeEditorPresentation(answerNodeId);
-    }
-  };
+  return answerNodeId ? [promptNodeId, answerNodeId] : [promptNodeId];
 }
 
 function resolveParentPresentationImageRegions(activeNode: ImagePresentationSource) {
@@ -90,17 +86,48 @@ function listOccurrenceBoundImageExcerptRegions(args: {
   });
 }
 
+function registerPresentation(args: {
+  canCreate: boolean;
+  editorNodeId: string | null;
+  onOpenNode: (nodeId: string) => void;
+  parentRegions: ImageClozeEditorPresentation['regions'];
+  revealed: boolean;
+  source: ImagePresentationSource | undefined;
+}) {
+  const { editorNodeId, parentRegions, source } = args;
+  if (!editorNodeId || !source) return [];
+  const locator = getImageClozeLocator(source.anchorLink);
+  if (locator) {
+    return registerFocusedImageClozePresentation(editorNodeId, getImageClozeAnswerEditorNodeId(editorNodeId), source, locator, args.revealed);
+  }
+  if (parentRegions.length === 0 && args.canCreate) return [];
+  registerImageClozeEditorPresentation(editorNodeId, {
+    canCreate: args.canCreate,
+    focusRegionId: null,
+    hiddenRegionIds: [],
+    onOpenNode: args.onOpenNode,
+    outlinedRegionIds: parentRegions.map((region) => region.id),
+    regions: parentRegions
+  });
+  return [editorNodeId];
+}
+
+// Registrations are replaced in place, so opening the mask of a card reaches its editor as a mask change only.
 export function useDocumentPanelImageClozePresentation(args: {
   activeNode: Node | undefined;
   editorNodeId: string | null;
   nodesById: Record<string, Node>;
   onOpenNode: (nodeId: string) => void;
+  revealed?: boolean;
   trashedNodeIds: string[];
 }) {
   const { source, selectedNodesById } = useDocumentPanelImageInputs(
     args.editorNodeId ? args.activeNode : undefined, args.nodesById, args.trashedNodeIds
   );
   const { editorNodeId } = args;
+  // Other cards keep their registration: replacing it would redraw the formula being revealed.
+  const revealed = args.revealed === true && getImageClozeLocator(source?.anchorLink) !== null;
+  const registeredIdsRef = useRef<string[]>([]);
   const onOpenNodeRef = useRef(args.onOpenNode);
   useLayoutEffect(() => {
     onOpenNodeRef.current = args.onOpenNode;
@@ -120,27 +147,20 @@ export function useDocumentPanelImageClozePresentation(args: {
     ];
   }, [source, selectedNodesById]);
   useLayoutEffect(() => {
-    return measureWorkspaceDiagnostic('document-panel-image-cloze-layout-effect', {
+    measureWorkspaceDiagnostic('document-panel-image-cloze-layout-effect', {
       activeNodeId: source?.id,
       editorNodeId,
       imageNodeCount: Object.keys(selectedNodesById).length
     }, () => {
-      if (!editorNodeId || !source) return undefined;
-      const answerNodeId = getImageClozeAnswerEditorNodeId(editorNodeId);
-      const locator = getImageClozeLocator(source.anchorLink);
-      if (locator) {
-        return registerFocusedImageClozePresentation(editorNodeId, answerNodeId, source, locator);
+      const registeredIds = registerPresentation({ canCreate, editorNodeId, onOpenNode, parentRegions, revealed, source });
+      for (const id of registeredIdsRef.current) {
+        if (!registeredIds.includes(id)) unregisterImageClozeEditorPresentation(id);
       }
-      if (parentRegions.length === 0 && canCreate) return undefined;
-      registerImageClozeEditorPresentation(editorNodeId, {
-        canCreate,
-        focusRegionId: null,
-        hiddenRegionIds: [],
-        onOpenNode,
-        outlinedRegionIds: parentRegions.map((region) => region.id),
-        regions: parentRegions
-      });
-      return () => unregisterImageClozeEditorPresentation(editorNodeId);
+      registeredIdsRef.current = registeredIds;
     });
-  }, [source, editorNodeId, selectedNodesById, onOpenNode, parentRegions, canCreate]);
+  }, [source, editorNodeId, selectedNodesById, onOpenNode, parentRegions, canCreate, revealed]);
+  useLayoutEffect(() => () => {
+    registeredIdsRef.current.forEach(unregisterImageClozeEditorPresentation);
+    registeredIdsRef.current = [];
+  }, []);
 }

@@ -12,6 +12,7 @@ export function ImmersiveArticleContent(props: {
   onAttachmentResourceSynced?: () => void;
   activity?: CompanionReadingActivity;
   answer?: string | null;
+  answerInPlace?: boolean;
   isReviewItem?: boolean;
   isContentEditing: boolean;
   layout?: 'article' | 'review';
@@ -36,7 +37,7 @@ export function ImmersiveArticleContent(props: {
         readingSelection={props.readingSelection}
         scrollContainer="outer"
         {...definedProps({
-          activity: props.activity, answer: props.answer, isReviewItem: props.isReviewItem,
+          activity: props.activity, answer: props.answer, answerInPlace: props.answerInPlace, isReviewItem: props.isReviewItem,
           onAttachmentResourceSynced: props.onAttachmentResourceSynced,
           onCompleteApplyingReadingPosition: props.onCompleteApplyingReadingPosition,
           onSaveContent: props.onSaveArticleContent,
