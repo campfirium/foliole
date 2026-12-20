@@ -1,4 +1,4 @@
-import { Highlighter, MessageSquare, SquaresSubtract } from 'lucide-react';
+import { Highlighter, MessageSquare, MessageSquareText, SquaresSubtract } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -13,6 +13,7 @@ import { AnnotationToolbarButton } from './AnnotationToolbarButton';
 import { ClozeGuardPanel } from './ClozeGuardPanel';
 import type { EditorContextMenuProps } from './editorContextMenuProps';
 import { ExistingHighlightToolbar } from './ExistingHighlightToolbar';
+import { openImmersiveAide, useImmersiveReadingActive } from './immersiveAidePanel';
 import { useAnnotationNoteSave } from './useAnnotationNoteSave';
 import { WebLookupSelectionMenu } from './WebLookupSelectionMenu';
 
@@ -48,6 +49,23 @@ function ClozeToolbarButton(props: Pick<AnnotationToolbarProps, 'onCreateCloze' 
       onClick={createClozeToolbarAction(props)}
     >
       <SquaresSubtract aria-hidden="true" size={19} strokeWidth={2} />
+    </AnnotationToolbarButton>
+  );
+}
+
+// Reading mode only: opens Aide beside the text; the selection stays and is quoted when sending.
+function AideToolbarButton(props: Pick<AnnotationToolbarProps, 'onClose'>) {
+  const isReadingMode = useImmersiveReadingActive();
+  if (!isReadingMode) return null;
+  return (
+    <AnnotationToolbarButton
+      label="Aide"
+      onClick={() => {
+        props.onClose();
+        openImmersiveAide();
+      }}
+    >
+      <MessageSquareText aria-hidden="true" size={19} strokeWidth={2} />
     </AnnotationToolbarButton>
   );
 }
@@ -131,6 +149,7 @@ function AnnotationToolbar(props: AnnotationToolbarProps) {
           onOpenGuard={() => setIsClozeGuardOpen(true)}
           selectionPayload={props.selectionPayload}
         />
+        <AideToolbarButton onClose={props.onClose} />
       </div>
       <AnnotationToolbarPanels
         {...props}

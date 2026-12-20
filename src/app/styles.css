@@ -151,6 +151,7 @@
     'JetBrains Mono', 'Cascadia Code', 'Sarasa Mono SC', 'SFMono-Regular', Menlo, Consolas,
     'Noto Sans Mono CJK SC', monospace;
   --workspace-rail-width: 40px;
+  --immersive-aide-width: clamp(300px, 36%, 460px);
   --workspace-top-toolbar-height: 40px;
   --workspace-bottom-toolbar-height: 56px;
   --workspace-toolbar-inline-padding: 16px;

@@ -111,5 +111,7 @@ it('lists the immersive reading keys as editable items in their own section', ()
 
   const outline = settings.hotkeyItems.find((item) => item.commandId === APP_COMMAND_IDS.immersiveToggleOutline);
   expect(outline).toMatchObject({ primaryShortcutLabel: 'C', section: 'Reading Mode', title: 'Toggle outline' });
-  expect(settings.hotkeyItems.filter((item) => item.section === 'Reading Mode')).toHaveLength(5);
+  const aide = settings.hotkeyItems.find((item) => item.commandId === APP_COMMAND_IDS.immersiveToggleAide);
+  expect(aide).toMatchObject({ primaryShortcutLabel: 'A', section: 'Reading Mode', title: 'Toggle Aide' });
+  expect(settings.hotkeyItems.filter((item) => item.section === 'Reading Mode')).toHaveLength(6);
 });

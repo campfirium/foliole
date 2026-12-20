@@ -43,6 +43,7 @@ export const APP_COMMAND_IDS = {
   immersiveHighlightParagraph: 'immersive.highlightParagraph',
   immersiveCreateNote: 'immersive.createNote',
   immersiveToggleOutline: 'immersive.toggleOutline',
+  immersiveToggleAide: 'immersive.toggleAide',
   feedNextPost: 'feed.nextPost',
   feedPreviousPost: 'feed.previousPost',
   feedNextSource: 'feed.nextSource',

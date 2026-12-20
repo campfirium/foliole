@@ -5,9 +5,11 @@ import type {
 } from '../../../lib/platform/nativeAssistantContract';
 import type { NativeAssistantImageDraft } from '../../../lib/platform/nativeAssistantImageContract';
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
+import { resolveCurrentParagraphSelection } from '../../features/editor/model/readingParagraphs';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { sendAssistantMessage } from '../../shared/platform/assistantRuntime';
 
+import { isImmersiveAideOpen } from './immersiveAidePanel';
 import type { WorkspaceLayoutDocumentProps } from './workspaceLayoutPropGroups';
 import {
   resolveAssistantLocation
@@ -33,8 +35,9 @@ export async function sendAssistantTurn(
     nodesById: args.nodesById
   });
   if (materials.length) workspaceContext.conversationMaterials = materials;
+  const adapter = args.editorAdapterRef?.current ?? null;
   const selection = workspaceContext.activeNodeId === args.activeNodeId
-    ? readEditorSelectionContext(args.editorAdapterRef?.current ?? null)
+    ? readEditorSelectionContext(adapter) ?? (isImmersiveAideOpen() ? readReadingParagraphContext(adapter) : null)
     : null;
   if (selection) workspaceContext.selection = selection;
   return sendAssistantMessage({
@@ -60,8 +63,23 @@ export function readEditorSelectionContext(
 ): NativeAssistantWorkspaceSelectionContext | null {
   if (!adapter) return null;
   const { from, to } = adapter.getSelection();
+  return readRangeContext(adapter.getContent(), from, to);
+}
+
+// Reading mode tracks a current paragraph (the reading guide line). With nothing selected, Aide
+// quotes that paragraph so the question is anchored where the reader is.
+export function readReadingParagraphContext(
+  adapter: Pick<EditorAdapter, 'getContent' | 'getSelection'> | null
+): NativeAssistantWorkspaceSelectionContext | null {
+  if (!adapter) return null;
+  const content = adapter.getContent();
+  const paragraph = resolveCurrentParagraphSelection(content, adapter.getSelection());
+  return paragraph ? readRangeContext(content, paragraph.from, paragraph.to) : null;
+}
+
+function readRangeContext(content: string, from: number, to: number): NativeAssistantWorkspaceSelectionContext | null {
   if (to <= from) return null;
-  const text = adapter.getContent().slice(from, to);
+  const text = content.slice(from, to);
   if (!text.trim()) return null;
   return {
     charCount: text.length,

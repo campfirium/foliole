@@ -27,6 +27,7 @@ export const EN_DESKTOP_REVIEW_TRANSLATIONS = {
   'desktop.immersiveShortcuts.createNote': 'Annotate paragraph',
   'desktop.immersiveShortcuts.editTemporarily': 'Edit',
   'desktop.immersiveShortcuts.toggleOutline': 'Toggle outline',
+  'desktop.immersiveShortcuts.toggleAide': 'Toggle Aide',
   'desktop.immersiveShortcuts.toggleList': 'Toggle shortcuts',
   'desktop.immersiveShortcuts.exit': 'Exit',
   'desktop.reviewSession.summary.none': 'No queue actions yet.',

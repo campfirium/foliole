@@ -9,6 +9,7 @@ import { isEditorInputDiagnosticEnabled } from '../../store/workspaceEditorInput
 
 import { useExternalSearchPreviewDocument } from './externalSearchPreviewState';
 import { useFeedOutlineDocument } from './feed/FeedWorkspaceLayout';
+import { useImmersiveAideOpen } from './immersiveAidePanel';
 import {
   selectWorkspaceTopicEditorFocusRoundTripInput,
   useWorkspaceTopicEditorFocusRoundTrip
@@ -45,6 +46,7 @@ export function WorkspaceGridContent({
   props
 }: WorkspaceGridContentProps) {
   const finishDiagnostic = useWorkspaceGridContentDiagnostic({ documentNodeId, props });
+  const isImmersiveAideOpen = useImmersiveAideOpen() && props.layoutChrome.isImmersiveMode;
   const listNodesById = useProjectedListNodesById(props.nodeList.nodesById);
   const externalPreviewController = useExternalPreviewController(props);
   const feedOutlineDocument = useFeedOutlineDocument();
@@ -77,8 +79,8 @@ export function WorkspaceGridContent({
       isResizingList={props.layoutChrome.isResizingList}
       isResizingRightSidebar={props.layoutChrome.isResizingRightSidebar}
     >
-      {renderWorkspaceGridColumns(
-        selectWorkspaceGridColumnProps({
+      {renderWorkspaceGridColumns({
+        ...selectWorkspaceGridColumnProps({
           activeRightPanelId,
           documentNodeId,
           documentSurfaceProps,
@@ -89,8 +91,7 @@ export function WorkspaceGridContent({
           onSelectNode,
           onFocusTopicEditor: focusRoundTrip.focusEditor,
           props
-        })
-      )}
+        }), isImmersiveAideOpen })}
     </WorkspaceLayoutGridFrame>
   );
 }
@@ -224,10 +225,11 @@ function WorkspaceLayoutGridFrame({
   isResizingList: boolean;
   isResizingRightSidebar: boolean;
 }) {
+  const isImmersiveAideOpen = useImmersiveAideOpen() && isImmersiveMode;
   return (
     <div className={`${isImmersiveMode ? 'col-start-1' : 'col-start-2'} min-h-0 min-w-0 overflow-hidden`}>
       <div
-        className={`relative grid h-full min-h-0 gap-0 overflow-hidden ${getWorkspaceGridColumns({ isImmersiveMode })} max-[1080px]:grid-cols-1`}
+        className={`relative grid h-full min-h-0 gap-0 overflow-hidden ${getWorkspaceGridColumns({ isImmersiveAideOpen, isImmersiveMode })}`}
         data-workspace-document-grid={isImmersiveMode ? undefined : true}
         data-resizing={isResizingList || isResizingRightSidebar}
       >

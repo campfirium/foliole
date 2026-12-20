@@ -4,6 +4,7 @@ import { matchesShortcutSet } from '../../shared/commands/shortcuts';
 import type { CommandShortcutSet } from '../../shared/commands/types';
 
 import { isDocumentOutlinePinnedOpen, requestDocumentOutline } from './documentOutlineRequests';
+import { closeImmersiveAide, isImmersiveAideOpen, toggleImmersiveAide } from './immersiveAidePanel';
 import { isImmersiveDialogTarget, isImmersiveEditableElement, isImmersiveEscapeKey } from './immersiveReadingKeyboard';
 import type { ImmersiveKeydownSource } from './immersiveReadingKeydownTypes';
 import { blurImmersiveActiveElement, clearParagraphMarker } from './immersiveReadingMarker';
@@ -26,6 +27,7 @@ function handleImmersiveExit(args: {
   }
   clearParagraphMarker(props.editorAdapterRef);
   requestDocumentOutline('dismiss');
+  closeImmersiveAide();
   args.toggleImmersiveReading();
 }
 
@@ -76,6 +78,11 @@ function selectParagraph(args: {
   }
 }
 
+// Esc inside an open Aide menu (model picker and the like) closes that menu, not the Aide panel.
+function isPopupMenuTarget(target: EventTarget | null) {
+  return target instanceof Element && Boolean(target.closest('[role="menu"], [role="listbox"]'));
+}
+
 function handleImmersivePrimaryKey(args: {
   event: KeyboardEvent;
   isImmersiveEditing: boolean;
@@ -85,7 +92,13 @@ function handleImmersivePrimaryKey(args: {
   toggleImmersiveReading: () => void;
 }) {
   if (args.event.key === 'Escape') {
+    if (isImmersiveAideOpen() && isPopupMenuTarget(args.event.target)) return false;
     args.event.preventDefault();
+    if (isImmersiveAideOpen()) {
+      closeImmersiveAide();
+      args.props.editorAdapterRef.current?.focus();
+      return true;
+    }
     if (isDocumentOutlinePinnedOpen()) {
       requestDocumentOutline('dismiss');
       return true;
@@ -112,14 +125,15 @@ function handleImmersivePrimaryKey(args: {
   return false;
 }
 
-type ImmersiveReadingCommand = 'next' | 'previous' | 'highlight' | 'note' | 'outline';
+type ImmersiveReadingCommand = 'next' | 'previous' | 'highlight' | 'note' | 'outline' | 'aide';
 
 const IMMERSIVE_READING_COMMAND_BY_ID: ReadonlyArray<readonly [string, ImmersiveReadingCommand]> = [
   [APP_COMMAND_IDS.immersivePreviousParagraph, 'previous'],
   [APP_COMMAND_IDS.immersiveNextParagraph, 'next'],
   [APP_COMMAND_IDS.immersiveHighlightParagraph, 'highlight'],
   [APP_COMMAND_IDS.immersiveCreateNote, 'note'],
-  [APP_COMMAND_IDS.immersiveToggleOutline, 'outline']
+  [APP_COMMAND_IDS.immersiveToggleOutline, 'outline'],
+  [APP_COMMAND_IDS.immersiveToggleAide, 'aide']
 ];
 
 function resolveImmersiveReadingCommand(event: KeyboardEvent, shortcutMap: ImmersiveShortcutMap) {
@@ -153,6 +167,11 @@ function handleImmersiveReadingKey(args: {
     requestDocumentOutline('toggle');
     return;
   }
+  if (args.command === 'aide') {
+    args.event.preventDefault();
+    toggleImmersiveAide();
+    return;
+  }
   if (runImmersiveSelectionAction({ getReadingSelection: args.getReadingSelection, props: args.props, type: args.command })) {
     args.event.preventDefault();
   }
@@ -178,7 +197,10 @@ export function handleImmersiveKeydown(args: {
   if (matchesShortcutSet(args.event, args.toggleShortcuts)) {
     if (args.canToggleImmersiveMode || args.props.isImmersiveMode) {
       args.event.preventDefault();
-      if (args.props.isImmersiveMode) requestDocumentOutline('dismiss');
+      if (args.props.isImmersiveMode) {
+        requestDocumentOutline('dismiss');
+        closeImmersiveAide();
+      }
       args.toggleImmersiveReading();
     }
     return;

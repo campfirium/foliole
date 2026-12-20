@@ -4,6 +4,7 @@ import { useCommandShortcutMap } from '../../features/settings/context/hotkeySet
 import { APP_COMMAND_IDS } from '../../shared/commands/ids';
 import { onWindowKeydownCapture } from '../../shared/platform/keyboard';
 
+import { setImmersiveReadingActive } from './immersiveAidePanel';
 import { handleImmersiveKeydown } from './immersiveReadingKeydown';
 import {
   clearParagraphMarker,
@@ -33,11 +34,13 @@ function useImmersiveLifecycleReset(
   useEffect(() => {
     if (!props.isImmersiveMode) {
       clearParagraphMarker(props.editorAdapterRef);
+      setImmersiveReadingActive(false);
       setIsImmersiveEditing(false);
       setIsShortcutsOverlayOpen(false);
       return;
     }
     clearParagraphMarker(props.editorAdapterRef);
+    setImmersiveReadingActive(true);
     shouldSkipNextScrollSyncRef.current = false;
     setIsImmersiveEditing(false);
     setIsShortcutsOverlayOpen(false);

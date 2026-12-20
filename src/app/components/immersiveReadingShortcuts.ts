@@ -11,6 +11,7 @@ type ImmersiveShortcutSummaryKey =
   | 'desktop.immersiveShortcuts.highlightParagraph'
   | 'desktop.immersiveShortcuts.createNote'
   | 'desktop.immersiveShortcuts.toggleOutline'
+  | 'desktop.immersiveShortcuts.toggleAide'
   | 'desktop.immersiveShortcuts.editTemporarily'
   | 'desktop.immersiveShortcuts.toggleList'
   | 'desktop.immersiveShortcuts.exit';
@@ -30,7 +31,8 @@ export const IMMERSIVE_READING_SHORTCUT_COMMANDS = [
   { id: APP_COMMAND_IDS.immersivePreviousParagraph, summaryKey: 'desktop.immersiveShortcuts.previousParagraph' },
   { id: APP_COMMAND_IDS.immersiveHighlightParagraph, summaryKey: 'desktop.immersiveShortcuts.highlightParagraph' },
   { id: APP_COMMAND_IDS.immersiveCreateNote, summaryKey: 'desktop.immersiveShortcuts.createNote' },
-  { id: APP_COMMAND_IDS.immersiveToggleOutline, summaryKey: 'desktop.immersiveShortcuts.toggleOutline' }
+  { id: APP_COMMAND_IDS.immersiveToggleOutline, summaryKey: 'desktop.immersiveShortcuts.toggleOutline' },
+  { id: APP_COMMAND_IDS.immersiveToggleAide, summaryKey: 'desktop.immersiveShortcuts.toggleAide' }
 ] as const satisfies readonly { id: string; summaryKey: ImmersiveShortcutSummaryKey }[];
 
 export const IMMERSIVE_READING_SHORTCUT_COMMAND_IDS = IMMERSIVE_READING_SHORTCUT_COMMANDS.map((command) => command.id);

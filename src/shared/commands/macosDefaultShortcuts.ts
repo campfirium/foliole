@@ -49,6 +49,7 @@ export const MACOS_DEFAULT_APP_COMMAND_SHORTCUTS: DefaultCommandShortcuts = {
   [APP_COMMAND_IDS.immersiveHighlightParagraph]: { primary: { key: 'h' } },
   [APP_COMMAND_IDS.immersiveCreateNote]: { primary: { key: 'n' } },
   [APP_COMMAND_IDS.immersiveToggleOutline]: { primary: { key: 'c' } },
+  [APP_COMMAND_IDS.immersiveToggleAide]: { primary: { key: 'a' } },
   [APP_COMMAND_IDS.feedNextPost]: { primary: { key: 'j' }, secondary: { key: 'ArrowDown' } },
   [APP_COMMAND_IDS.feedPreviousPost]: { primary: { key: 'k' }, secondary: { key: 'ArrowUp' } },
   [APP_COMMAND_IDS.feedNextSource]: { primary: { key: 'j', shiftKey: true } },

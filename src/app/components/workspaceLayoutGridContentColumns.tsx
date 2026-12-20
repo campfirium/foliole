@@ -1,6 +1,7 @@
 import type { StudySessionCompleteSummaryProps } from '../../features/review/components/StudySessionCompleteSummary';
 import type { CompactWorkspaceSidebars } from '../hooks/useCompactWorkspaceSidebars';
 
+import { ImmersiveAideFocus } from './ImmersiveAideFocus';
 import { WorkspaceCompactRightPanelActions, WorkspaceCompactSidebarBackdrop } from './WorkspaceCompactSidebarControls';
 import type { WorkspaceDocumentSurfaceProps } from './workspaceDocumentSurfaceProps';
 import {
@@ -20,6 +21,7 @@ export interface WorkspaceGridColumnProps {
   documentSurfaceProps: WorkspaceDocumentSurfaceProps;
   showFeedDocumentOutline?: boolean;
   studySessionCompleteSummaryProps: StudySessionCompleteSummaryProps | null;
+  isImmersiveAideOpen?: boolean;
   isImmersiveMode: boolean;
   isListCollapsed: boolean;
   isRightSidebarCollapsed: boolean;
@@ -84,9 +86,10 @@ function renderListColumns(
 function renderRightSidebarColumns(
   args: Pick<
     WorkspaceGridColumnProps,
-    'isImmersiveMode' | 'isRightSidebarCollapsed' | 'rightSidebarProps' | 'rightSidebarSplitterProps' | 'compactSidebars'
+    'isImmersiveAideOpen' | 'isImmersiveMode' | 'isRightSidebarCollapsed' | 'rightSidebarProps' | 'rightSidebarSplitterProps' | 'compactSidebars'
   >
 ) {
+  if (args.isImmersiveMode && args.isImmersiveAideOpen) return [renderImmersiveAideColumn(args)];
   const floating = args.compactSidebars?.rightFloating;
   return [
     <WorkspaceSidebarFocusBoundary
@@ -125,6 +128,23 @@ function renderRightSidebarColumns(
       )}
     </WorkspaceSidebarFocusBoundary>
   ];
+}
+
+// Same key and element types as the regular right sidebar, so the Aide conversation stays mounted
+// when reading mode opens it beside the text.
+function renderImmersiveAideColumn(args: Pick<WorkspaceGridColumnProps, 'rightSidebarProps'>) {
+  return (
+    <WorkspaceSidebarFocusBoundary
+      side="right" unavailable={false}
+      data-immersive-aide="true"
+      className="col-start-2 row-start-1 flex min-w-0 flex-col overflow-hidden border-l border-border"
+      key="right-sidebar"
+    >
+      {null}
+      <WorkspaceRightSidebar {...args.rightSidebarProps} activePanelId="assistant" isPanelContentVisible />
+      <ImmersiveAideFocus />
+    </WorkspaceSidebarFocusBoundary>
+  );
 }
 
 export function renderWorkspaceGridColumns(args: WorkspaceGridColumnProps) {
