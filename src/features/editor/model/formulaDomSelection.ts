@@ -49,7 +49,7 @@ function getElementChildren(element: HTMLElement) {
 }
 
 function isIgnoredLeaf(element: HTMLElement) {
-  return element.classList.contains('katex-mathml') || element.classList.contains('strut');
+  return element.classList.contains('katex-mathml') || element.classList.contains('katex-strut');
 }
 
 function collectLeafElements(element: HTMLElement, leaves: HTMLElement[]) {

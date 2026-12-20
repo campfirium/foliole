@@ -74,6 +74,12 @@ describe('formulaDomSelection', () => {
     });
   });
 
+  it('leaves out the line strut KaTeX puts at the start of every formula', () => {
+    const root = renderFormula('x^{2}+y');
+    expect(root.querySelector('.katex-strut')).not.toBeNull();
+    expect(listFormulaSelectionLeaves(root).filter((leaf) => leaf.classList.contains('katex-strut'))).toEqual([]);
+  });
+
   it('returns null when the selection does not intersect formula leaves', () => {
     const root = renderFormula('\\frac{1}{2}');
     const descriptor = createFormulaDomSelectionDescriptor(root, rect(500, 500, 20, 20), () => rect(0, 0, 100, 30));

@@ -91,7 +91,7 @@ export async function dragFormulaClozeRegion(desktopWindow: Page) {
       const visualRoot = document.querySelector('.prompt-editor-host .cm-md-math-widget-block .katex-html');
       const leaves: Element[] = [];
       const visit = (element: Element) => {
-        const children = Array.from(element.children).filter((child) => !child.classList.contains('strut'));
+        const children = Array.from(element.children).filter((child) => !child.classList.contains('katex-strut'));
         if (children.length === 0) {
           leaves.push(element);
           return;
@@ -123,7 +123,7 @@ export async function dragFirstFormulaRowLeftRegion(desktopWindow: Page) {
       const visualRoot = document.querySelector('.prompt-editor-host .cm-md-math-widget-block .katex-html');
       const leaves: Element[] = [];
       const visit = (element: Element) => {
-        const children = Array.from(element.children).filter((child) => !child.classList.contains('strut'));
+        const children = Array.from(element.children).filter((child) => !child.classList.contains('katex-strut'));
         if (children.length === 0) {
           leaves.push(element);
           return;
