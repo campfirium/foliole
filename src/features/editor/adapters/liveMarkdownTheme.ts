@@ -10,7 +10,7 @@ import { liveMarkdownTableTheme } from './liveMarkdownTableTheme';
 
 const TEXT_SELECTION_BACKGROUND_COLOR = 'var(--role-text-selection-bg)';
 // Grow inline marks toward the line box so they match the native selection height, leaving a small gap between lines.
-const MARK_PADDING_BLOCK = 'clamp(0em, calc((var(--content-panel-line-height, 1.75) - 1.3) / 2 * 1em), 0.3em)';
+export const MARK_PADDING_BLOCK = 'clamp(0em, calc((var(--content-panel-line-height, 1.75) - 1.3) / 2 * 1em), 0.3em)';
 const SHARED_HIGHLIGHT_SURFACE_COLOR = 'var(--role-highlight-surface)';
 const SHARED_CLOZE_SURFACE_COLOR = 'var(--role-cloze-surface)';
 const DIFF_ADDED_SURFACE_COLOR = 'var(--app-diff-added-surface-color)';
