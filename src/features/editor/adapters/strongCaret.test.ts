@@ -1,4 +1,4 @@
-import { defaultKeymap } from '@codemirror/commands';
+import { defaultKeymap, undo } from '@codemirror/commands';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { EditorSelection, EditorState, Prec } from '@codemirror/state';
 import { EditorView, keymap, runScopeHandlers } from '@codemirror/view';
@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { setEditorDisplayMode } from '../model/editorDisplayMode';
 import { folioleMarkdownLanguageExtensions } from '../model/folioleMarkdownParser';
+import { nativeTextHistoryExtensions, nativeTextHistoryInputFilter } from '../model/nativeTextHistoryGroups';
 
 import { markdownFormattingKeymap } from './codeMirrorMarkdownFormatting';
 import { structuredListKeymap } from './codeMirrorStructuredListKeymap';
@@ -29,6 +30,8 @@ function open(marked: string) {
         markdown({ base: markdownLanguage, extensions: folioleMarkdownLanguageExtensions }),
         Prec.highest(keymap.of(structuredListKeymap)),
         keymap.of([...markdownFormattingKeymap, ...defaultKeymap]),
+        nativeTextHistoryExtensions,
+        nativeTextHistoryInputFilter(),
         markdownLinePlugin,
         strongCaretKeymap,
         strongCaretTransactionFilter,
@@ -186,6 +189,27 @@ describe('deleting around bold text', () => {
     view!.destroy();
     open('|**加粗**|');
     expect(type('X')).toBe('**X|**');
+  });
+});
+
+describe('undo around bold text', () => {
+  it.each([
+    ['a split line', '**加|粗**', () => press('Enter')],
+    ['a deletion across the closing marker', '**加|粗**后|面', () => press('Backspace')]
+  ])('restores %s in one step and keeps earlier typing', (_name, before, edit) => {
+    open('**加粗**后面|');
+    type('字');
+    const marked = before.split('|');
+    const typed = before.replaceAll('|', '');
+    view!.dispatch({ changes: { from: 0, insert: typed, to: view!.state.doc.length }, userEvent: 'input.paste' });
+    const anchor = marked[0]!.length;
+    view!.dispatch({ selection: { anchor, head: marked.length === 3 ? anchor + marked[1]!.length : anchor } });
+    edit();
+    expect(view!.state.doc.toString()).not.toBe(typed);
+    undo(view!);
+    expect(view!.state.doc.toString()).toBe(typed);
+    undo(view!);
+    expect(view!.state.doc.toString()).toBe('**加粗**后面字');
   });
 });
 

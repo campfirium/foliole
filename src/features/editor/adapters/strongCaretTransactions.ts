@@ -1,3 +1,4 @@
+import { isolateHistory } from '@codemirror/commands';
 import { EditorState, Transaction, type ChangeSpec, type TransactionSpec } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 
@@ -52,7 +53,9 @@ function keepMarkersPaired(transaction: Transaction): Transaction | TransactionS
     change.to <= repaired.from ? total + change.insert.length - (change.to - change.from) : total, 0);
   const changes: ChangeSpec[] = [...others, { from: repaired.from, insert: repaired.insert, to: repaired.to }];
   const userEvent = transaction.annotation(Transaction.userEvent);
+  const isolation = transaction.annotation(isolateHistory);
   return {
+    ...(isolation ? { annotations: isolateHistory.of(isolation) } : {}),
     changes,
     effects: transaction.effects,
     scrollIntoView: transaction.scrollIntoView,
