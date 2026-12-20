@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { canRevealClozeInPlace } from './inPlaceClozeReveal';
+import { canRevealClozeInPlace, findRepeatedVisualRange, listQuestionImageKeys } from './inPlaceClozeReveal';
 
 const hash = 'a'.repeat(64);
 const otherHash = 'b'.repeat(64);
@@ -14,31 +14,44 @@ const formulaLink = { id: 'cloze-2', kind: 'cloze', locator: {
     leaves: [{ path: [0], structureFingerprint: 'mord', textFingerprint: 'E' }] }
 } };
 
-it('opens an untouched image answer on the question image, also inside a longer question', () => {
-  expect(canRevealClozeInPlace({ anchorLink: imageLink, content: image, reveal: image })).toBe(true);
-  expect(canRevealClozeInPlace({ anchorLink: imageLink, content: `Intro\n\n${image}\n\nMore`, reveal: `${image}\n` })).toBe(true);
+const formula = '$$\nE=mc^2\n$$';
+
+it('opens the question image as long as the question still shows it', () => {
+  expect(canRevealClozeInPlace({ anchorLink: imageLink, content: image })).toBe(true);
+  expect(canRevealClozeInPlace({ anchorLink: imageLink, content: `Intro\n\n${image}\n\nMore` })).toBe(true);
+  expect(canRevealClozeInPlace({ anchorLink: imageLink, content: 'Where is this?' })).toBe(false);
+  expect(canRevealClozeInPlace({ anchorLink: imageLink, content: `![Other](asset://${otherHash}.png)` })).toBe(false);
 });
 
-it.each([
-  ['added text', `${image}\n\nParis`],
-  ['text only', 'Paris'],
-  ['another image', `![Other](asset://${otherHash}.png)`],
-  ['an extra image', `${image}\n\n![Other](asset://${otherHash}.png)`],
-  ['nothing', '']
-])('keeps the answer pane when the answer has %s', (_name, reveal) => {
-  expect(canRevealClozeInPlace({ anchorLink: imageLink, content: image, reveal })).toBe(false);
-});
-
-it('keeps the answer pane when the question no longer shows the image', () => {
-  expect(canRevealClozeInPlace({ anchorLink: imageLink, content: 'Where is this?', reveal: image })).toBe(false);
-});
-
-it('opens an untouched formula answer in place and keeps an edited one in its pane', () => {
-  const formula = '$$\nE=mc^2\n$$';
-  expect(canRevealClozeInPlace({ anchorLink: formulaLink, content: formula, reveal: formula })).toBe(true);
-  expect(canRevealClozeInPlace({ anchorLink: formulaLink, content: formula, reveal: `${formula}\n\nEnergy` })).toBe(false);
+it('opens the question formula as long as the question still shows it', () => {
+  expect(canRevealClozeInPlace({ anchorLink: formulaLink, content: `Energy\n\n${formula}` })).toBe(true);
+  expect(canRevealClozeInPlace({ anchorLink: formulaLink, content: 'Energy' })).toBe(false);
 });
 
 it('never applies to text cards', () => {
-  expect(canRevealClozeInPlace({ anchorLink: null, content: image, reveal: image })).toBe(false);
+  expect(canRevealClozeInPlace({ anchorLink: null, content: image })).toBe(false);
+});
+
+function leftOver(answer: string, visual: Parameters<typeof findRepeatedVisualRange>[1]) {
+  const range = findRepeatedVisualRange(answer, visual);
+  return range && { text: answer.slice(0, range.from) + answer.slice(range.to), missingBreaks: range.missingBreaks };
+}
+
+it.each([
+  ['only the image', image, { text: '', missingBreaks: 2 }],
+  ['one line break after it', `${image}\n`, { text: '', missingBreaks: 1 }],
+  ['text after it', `${image}\n\nParis`, { text: 'Paris', missingBreaks: 0 }],
+  ['text on both sides', `Paris\n\n${image}\n\nFrance`, { text: 'Paris\n\nFrance', missingBreaks: 0 }],
+  ['the image within a line', `See ${image} here`, { text: 'See  here', missingBreaks: 0 }],
+  ['a resized copy', `![Cover|300](asset://${hash}.png)\n\nParis`, { text: 'Paris', missingBreaks: 0 }],
+  ['an extra image', `${image}\n\n![Other](asset://${otherHash}.png)`, { text: `![Other](asset://${otherHash}.png)`, missingBreaks: 0 }],
+  ['text only', 'Paris', null]
+])('leaves the repeated image out of an answer with %s', (_name, answer, expected) => {
+  expect(leftOver(answer, { imageKeys: listQuestionImageKeys(image, hash) })).toEqual(expected);
+});
+
+it('leaves the repeated formula out of an answer', () => {
+  const region = { ...formulaLink.locator, id: 'cloze-2' } as never;
+  expect(leftOver(formula, { formula: region })).toEqual({ text: '', missingBreaks: 2 });
+  expect(leftOver(`${formula}\n\nEnergy`, { formula: region })).toEqual({ text: 'Energy', missingBreaks: 0 });
 });

@@ -1,13 +1,17 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
 import { resolveClozeMaskState } from '../features/editor/model/clozeRevealChange';
 import { deriveImageClozeRegionsFromChildren, getImageClozeLocator, listImageClozePresentationRegions, mergeImageClozeRegionGroups } from '../features/image-cloze/model/imageCloze';
 import { registerImageClozeEditorPresentation, unregisterImageClozeEditorPresentation, type ImageClozeEditorPresentation } from '../features/image-cloze/model/imageClozePresentation';
+import { listQuestionImageKeys, type ClozeAnswerPlacement } from '../features/image-cloze/model/inPlaceClozeReveal';
 
-export function useCompanionImageClozePresentation(snapshot: WorkspaceSnapshot | null, nodeId: string, isAnswerOpen = false) {
+export function useCompanionImageClozePresentation(snapshot: WorkspaceSnapshot | null, nodeId: string, answerPlacement: ClozeAnswerPlacement = 'separate', content = '') {
   // Other cards keep their registration: replacing it would redraw the formula being revealed.
-  const revealed = isAnswerOpen && Boolean(getImageClozeLocator(snapshot?.nodesById[nodeId]?.anchorLink));
+  const ownLocator = getImageClozeLocator(snapshot?.nodesById[nodeId]?.anchorLink);
+  const revealed = answerPlacement === 'open' && ownLocator !== null;
+  const ownAttachmentId = answerPlacement === 'separate' ? undefined : ownLocator?.attachmentId;
+  const repeatedImageKeys = useMemo(() => ownAttachmentId ? listQuestionImageKeys(content, ownAttachmentId) : undefined, [content, ownAttachmentId]);
   const registeredIds = useRef<string[]>([]);
   useLayoutEffect(() => {
     const node = snapshot?.nodesById[nodeId];
@@ -21,9 +25,9 @@ export function useCompanionImageClozePresentation(snapshot: WorkspaceSnapshot |
     const ids = current.map(region => region.id);
     const base: ImageClozeEditorPresentation = { canCreate: false, isReviewItem: Boolean(locator), regions: current, ...resolveClozeMaskState(ids, !locator || revealed) };
     registerImageClozeEditorPresentation(nodeId, base);
-    registerImageClozeEditorPresentation(nodeId + '::answer', { ...base, ...resolveClozeMaskState(ids, true) });
+    registerImageClozeEditorPresentation(nodeId + '::answer', { ...base, ...resolveClozeMaskState(ids, true), ...(repeatedImageKeys ? { repeatedImageKeys } : {}) });
     registeredIds.current = [nodeId, nodeId + '::answer'];
-  }, [nodeId, snapshot, revealed]);
+  }, [nodeId, snapshot, revealed, repeatedImageKeys]);
   // Kept through a reveal of the same card, so its editor repaints the mask instead of the image.
   useLayoutEffect(() => () => {
     registeredIds.current.forEach(unregisterImageClozeEditorPresentation);

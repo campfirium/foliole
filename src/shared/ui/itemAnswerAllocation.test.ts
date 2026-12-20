@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { allocateItemAnswerHeight } from './itemAnswerAllocation';
+import { allocateFollowingAnswerHeight, allocateItemAnswerHeight } from './itemAnswerAllocation';
 
 describe('item answer allocation', () => {
   it('supports a quieter mobile review balance without changing the desktop default', () => {
@@ -26,4 +26,11 @@ describe('item answer allocation', () => {
     expect(allocateItemAnswerHeight(500, 20, 20)).toEqual([309, 191]);
     expect(allocateItemAnswerHeight(0, 20, 20)).toEqual([0, 0]);
   });
+});
+
+it('puts the answer right below the question and shares the height only when both do not fit', () => {
+  expect(allocateFollowingAnswerHeight(1000, 300, 40)).toEqual([300, 700]);
+  expect(allocateFollowingAnswerHeight(1000, 900, 40)).toEqual([900, 100]);
+  expect(allocateFollowingAnswerHeight(1000, 2000, 40)).toEqual([960, 40]);
+  expect(allocateFollowingAnswerHeight(1000, 2000, 2000)).toEqual(allocateItemAnswerHeight(1000, 2000, 2000));
 });

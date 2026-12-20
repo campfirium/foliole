@@ -52,12 +52,12 @@ function Review() {
   const cloze = params.get('question') === 'cloze';
   const [snapshot] = useState(() => cloze ? createClozeSnapshot() : null);
   const content = cloze ? clozeContent : params.get('question') === 'image' ? `![Question illustration](${wideImage})` : params.has('question') ? long : 'How do you check Flow history?';
-  const answer = cloze ? clozeContent : params.get('answer') === 'image' ? `![Answer illustration](${wideImage})` : params.has('answer') ? long : 'Process entries, then undo and redo and verify the displayed entry.';
+  const answer = cloze ? clozeContent + (params.has('note') ? '\n\nMy note' : '') : params.get('answer') === 'image' ? `![Answer illustration](${wideImage})` : params.has('answer') ? long : 'Process entries, then undo and redo and verify the displayed entry.';
   const reading = params.has('reading');
   const pdfResumeTextOffset = params.has('pdfResume') ? content.indexOf('Paragraph 25.') : undefined;
   const [atEnd, setAtEnd] = useState<boolean | null>(null);
   const [revealed, setRevealed] = useState(!params.has('hidden'));
-  useCompanionImageClozePresentation(snapshot, 'review-item', revealed);
+  useCompanionImageClozePresentation(snapshot, 'review-item', !cloze ? 'separate' : revealed ? 'open' : 'covered', content);
   const [grade, setGrade] = useState<number | null>(null);
   return <LocalizationProvider initialLanguagePreference="en"><CompanionColorModeProvider><MouseGestureSettingsProvider><CompanionDraftProvider>
     {params.has('editing') ? <EditingReview content={content} answer={answer} /> : <>

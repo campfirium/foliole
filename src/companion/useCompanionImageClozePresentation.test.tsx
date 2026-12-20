@@ -4,6 +4,7 @@ import { expect, it, vi } from 'vitest';
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
 import { CLOZE_REVEAL_CHANGE_EVENT } from '../features/editor/model/clozeRevealChange';
 import { IMAGE_CLOZE_PRESENTATION_CHANGE_EVENT } from '../features/image-cloze/model/imageClozePresentation';
+import type { ClozeAnswerPlacement } from '../features/image-cloze/model/inPlaceClozeReveal';
 
 import { useCompanionImageClozePresentation } from './useCompanionImageClozePresentation';
 
@@ -15,12 +16,12 @@ it.each([
 ])('%s when its answer is shown', (_name, anchorLink, reveals) => {
   const node = { anchorLink, content: '', id: 'item-1', kind: 'item', parentNodeId: null };
   const snapshot = { nodesById: { 'item-1': node }, trashedNodeIds: [] } as unknown as WorkspaceSnapshot;
-  const hook = renderHook(({ revealed }) => useCompanionImageClozePresentation(snapshot, 'item-1', revealed), { initialProps: { revealed: false } });
+  const hook = renderHook(({ revealed }) => useCompanionImageClozePresentation(snapshot, 'item-1', revealed), { initialProps: { revealed: 'covered' as ClozeAnswerPlacement } });
   const redraw = vi.fn();
   const reveal = vi.fn();
   window.addEventListener(IMAGE_CLOZE_PRESENTATION_CHANGE_EVENT, redraw);
   window.addEventListener(CLOZE_REVEAL_CHANGE_EVENT, reveal);
-  act(() => hook.rerender({ revealed: true }));
+  act(() => hook.rerender({ revealed: 'open' }));
   window.removeEventListener(IMAGE_CLOZE_PRESENTATION_CHANGE_EVENT, redraw);
   window.removeEventListener(CLOZE_REVEAL_CHANGE_EVENT, reveal);
   expect(reveal).toHaveBeenCalledTimes(reveals);

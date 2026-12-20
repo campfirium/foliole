@@ -3,6 +3,7 @@ import { EditorState, type Transaction } from '@codemirror/state';
 import { collectMarkdownMathRanges } from '../model/markdownMathRanges';
 
 import { getEditedMathRange, isEditedMathRange } from './liveMarkdownMathEditState';
+import { followsRepeatedClozeVisual } from './liveMarkdownRepeatedClozeVisual';
 
 function isCollapsedSelectionOutsideRange(transaction: Transaction, from: number, to: number) {
   return transaction.startState.selection.ranges.every((range) => {
@@ -42,7 +43,7 @@ function changesBlockMathClosingBoundaryFromOutside(transaction: Transaction, ma
     for (const mathRange of mathRanges) {
       if (mathRange.display !== 'block' || isEditedMathRange(editedMathRange, mathRange.from, mathRange.to)) continue;
       if (!isCollapsedSelectionOutsideRange(transaction, mathRange.from, mathRange.to)) continue;
-      if (fromA === mathRange.to && (toA > fromA || !inserted.toString().startsWith('\n'))) {
+      if (fromA === mathRange.to && !followsRepeatedClozeVisual(transaction.startState, fromA) && (toA > fromA || !inserted.toString().startsWith('\n'))) {
         changesClosingBoundary = true;
         return;
       }

@@ -13,6 +13,7 @@ import {
   unregisterFormulaClozeEditorPresentation
 } from '../../features/formula-cloze/model/formulaClozePresentation';
 import { resolveFormulaClozeTargetKey } from '../../features/formula-cloze/model/formulaClozeTarget';
+import type { ClozeAnswerPlacement } from '../../features/image-cloze/model/inPlaceClozeReveal';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { canCreateSelectionAnnotation } from '../../shared/selectionAnnotationEligibility';
 
@@ -30,7 +31,7 @@ function registerParentFormulaPresentation(editorNodeId: string, activeNode: Nod
   return [editorNodeId];
 }
 
-function registerFocusedFormulaPresentation(editorNodeId: string, activeNode: Node, showAnswerNodeId: string | null, revealed: boolean) {
+function registerFocusedFormulaPresentation(editorNodeId: string, activeNode: Node, showAnswerNodeId: string | null, answerPlacement: ClozeAnswerPlacement) {
   if (!activeNode.anchorLink) return [];
   const region = createFormulaClozePresentationRegion(activeNode.anchorLink);
   const locator = getFormulaClozeLocator(activeNode.anchorLink);
@@ -38,7 +39,7 @@ function registerFocusedFormulaPresentation(editorNodeId: string, activeNode: No
   registerFormulaClozeEditorPresentation(editorNodeId, {
     canCreate: false,
     matchByFormulaText: true,
-    ...resolveClozeMaskState([region.id], revealed),
+    ...resolveClozeMaskState([region.id], answerPlacement === 'open'),
     targetOccurrenceKey: resolveFormulaClozeTargetKey(region, activeNode.content),
     regions: [region]
   });
@@ -47,6 +48,7 @@ function registerFocusedFormulaPresentation(editorNodeId: string, activeNode: No
     canCreate: false,
     matchByFormulaText: true,
     ...resolveClozeMaskState([region.id], true),
+    omitsRepeatedFormula: answerPlacement !== 'separate',
     regions: [region]
   });
   return [editorNodeId, showAnswerNodeId];
@@ -56,7 +58,7 @@ function registerFormulaPresentation(args: {
   activeNode: Node | undefined;
   editorNodeId: string | null;
   nodesById: Record<string, Node>;
-  revealed?: boolean;
+  answerPlacement?: ClozeAnswerPlacement;
   trashedNodeIds: string[];
 }) {
   if (!args.editorNodeId || !args.activeNode) return [];
@@ -65,7 +67,7 @@ function registerFormulaPresentation(args: {
       args.editorNodeId,
       args.activeNode,
       getFormulaClozeAnswerEditorNodeId(args.editorNodeId),
-      args.revealed === true
+      args.answerPlacement ?? 'separate'
     );
   }
   return registerParentFormulaPresentation(args.editorNodeId, args.activeNode, args.nodesById, args.trashedNodeIds);
@@ -77,7 +79,7 @@ export function useDocumentPanelFormulaClozePresentation(args: {
   activeNode: Node | undefined;
   editorNodeId: string | null;
   nodesById: Record<string, Node>;
-  revealed?: boolean;
+  answerPlacement?: ClozeAnswerPlacement;
   trashedNodeIds: string[];
 }) {
   const markerChildren = useDocumentPanelMarkerChildren(args.activeNode?.id ?? null, args.nodesById);
@@ -94,7 +96,7 @@ export function useDocumentPanelFormulaClozePresentation(args: {
       }
       registeredIdsRef.current = registeredIds;
     });
-  }, [args.activeNode, args.editorNodeId, markerChildren, args.trashedNodeIds, args.revealed]);
+  }, [args.activeNode, args.editorNodeId, markerChildren, args.trashedNodeIds, args.answerPlacement]);
   useLayoutEffect(() => () => {
     registeredIdsRef.current.forEach(unregisterFormulaClozeEditorPresentation);
     registeredIdsRef.current = [];

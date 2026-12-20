@@ -8,6 +8,8 @@ export interface FormulaClozeEditorPresentation {
   /** Standalone cards render the formula at a different offset than in the source topic. */
   matchByFormulaText?: boolean;
   outlinedRegionIds: string[];
+  /** Set on an answer whose formula opens on the question instead, so the answer leaves its own copy out. */
+  omitsRepeatedFormula?: boolean;
   /** Set when the card repeats the asked formula, so only the asked copy is masked. */
   targetOccurrenceKey?: string | null;
   regions: FormulaClozePresentationRegion[];

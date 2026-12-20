@@ -15,7 +15,7 @@ vi.mock('../../features/settings/context/AppearanceSettingsProvider', () => ({
 }));
 vi.mock('./DocumentPanelBody', () => ({
   DocumentPanelBody: (props: ComponentProps<typeof DocumentPanelBody>) => <div data-testid="body"
-    data-answer-pane={String(props.hasAnswerSection)} data-fit-images={String(props.fitBlockImagesToViewport)} />
+    data-answer-pane={String(props.hasAnswerSection)} data-follows={String(props.answerFollowsQuestion === true)} data-fit-images={String(props.fitBlockImagesToViewport)} />
 }));
 vi.mock('./ReadwiseBookActionsPanel', () => ({ ReadwiseBookActionsPanel: () => null }));
 vi.mock('./useNodeSourceUpdatePreview', () => ({ useNodeSourceUpdatePreview: () => ({ isLoading: false, value: null }) }));
@@ -29,23 +29,22 @@ function renderCard(args: { reveal: string; reviewing: boolean; showAnswer: bool
     nodesById: { 'node-1': { ...baseNode, kind: 'item', content: image, reveal: args.reveal,
       anchorLink: { id: 'cloze-1', kind: 'cloze', locator: { attachmentId: hash, height: 0.2, width: 0.3, x: 0.1, y: 0.2 } } } }
   });
-  const { answerPane, fitImages } = screen.getByTestId('body').dataset;
-  return { answerPane, fitImages, hidden: getImageClozeEditorPresentation('node-1')?.hiddenRegionIds };
+  const { answerPane, fitImages, follows } = screen.getByTestId('body').dataset;
+  return { answerPane, fitImages, follows, hidden: getImageClozeEditorPresentation('node-1')?.hiddenRegionIds,
+    repeated: getImageClozeEditorPresentation('node-1::answer')?.repeatedImageKeys?.length ?? 0 };
 }
 
 it('keeps the mask closed before the answer is shown', () => {
   expect(renderCard({ reveal: image, reviewing: true, showAnswer: false }))
-    .toEqual({ answerPane: 'false', fitImages: 'false', hidden: ['cloze-1'] });
+    .toEqual({ answerPane: 'false', fitImages: 'false', follows: 'false', hidden: ['cloze-1'], repeated: 1 });
 });
 
-it('opens the question image at its own size without an answer pane', () => {
-  expect(renderCard({ reveal: image, reviewing: true, showAnswer: true }))
-    .toEqual({ answerPane: 'false', fitImages: 'false', hidden: [] });
+it.each([['untouched', image], ['edited', `${image}\n\nParis`]])('opens the question image above the answer area for an %s answer', (_name, reveal) => {
+  expect(renderCard({ reveal, reviewing: true, showAnswer: true }))
+    .toEqual({ answerPane: 'true', fitImages: 'false', follows: 'true', hidden: [], repeated: 1 });
 });
 
-it.each([
-  ['an edited answer in review', { reveal: `${image}\n\nParis`, reviewing: true }],
-  ['any answer outside review', { reveal: image, reviewing: false }]
-])('keeps the answer pane for %s', (_name, card) => {
-  expect(renderCard({ ...card, showAnswer: true })).toMatchObject({ answerPane: 'true', hidden: ['cloze-1'] });
+it('keeps the whole answer in its own pane outside review', () => {
+  expect(renderCard({ reveal: image, reviewing: false, showAnswer: true }))
+    .toMatchObject({ answerPane: 'true', follows: 'false', hidden: ['cloze-1'], repeated: 0 });
 });

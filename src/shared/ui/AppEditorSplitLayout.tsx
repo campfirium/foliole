@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
-import { allocateItemAnswerHeight } from './itemAnswerAllocation';
+import { allocateFollowingAnswerHeight, allocateItemAnswerHeight } from './itemAnswerAllocation';
 
 import './AppEditorSplitLayout.css';
 
@@ -18,6 +18,8 @@ export function AppEditorSplitLayout(props: {
   answer: ReactNode;
   questionVersion: string;
   answerVersion: string;
+  /** The divider sits right below the question instead of at the reading balance. */
+  answerFollowsQuestion?: boolean;
   className?: string;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -30,7 +32,8 @@ export function AppEditorSplitLayout(props: {
     const answer = divider.nextElementSibling as HTMLElement;
     const update = () => {
       const available = root.clientHeight - divider.getBoundingClientRect().height;
-      const heights = allocateItemAnswerHeight(available, measureContent(question), measureContent(answer));
+      const allocate = props.answerFollowsQuestion ? allocateFollowingAnswerHeight : allocateItemAnswerHeight;
+      const heights = allocate(available, measureContent(question), measureContent(answer));
       root.style.gridTemplateRows = `${heights[0]}px auto ${heights[1]}px`;
     };
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
@@ -46,10 +49,10 @@ export function AppEditorSplitLayout(props: {
       observer?.disconnect();
       root.style.gridTemplateRows = '';
     };
-  }, [hasAnswer, props.questionVersion, props.answerVersion]);
+  }, [hasAnswer, props.answerFollowsQuestion, props.questionVersion, props.answerVersion]);
 
   return <div ref={rootRef}
-    className={`app-editor-split-layout h-full min-h-0 w-full flex-1 ${hasAnswer ? 'grid' : 'flex flex-col'} ${props.className ?? ''}`}
+    className={`app-editor-split-layout h-full min-h-0 w-full flex-1 ${hasAnswer ? 'grid grid-cols-1' : 'flex flex-col'} ${props.className ?? ''}`}
     style={hasAnswer ? { gridTemplateRows: 'minmax(0, 61.8fr) auto minmax(0, 38.2fr)' } : undefined}>
     <div data-item-field="question" className="flex min-h-0 flex-1 flex-col">{props.question}</div>
     {hasAnswer && <>

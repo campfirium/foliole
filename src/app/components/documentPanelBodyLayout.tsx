@@ -54,6 +54,7 @@ export interface DocumentPanelBodyLayoutProps {
   };
   fitBlockImagesToViewport?: boolean;
   textAnchorDecorations?: readonly EditorTextAnchorDecoration[];
+  answerFollowsQuestion?: boolean;
   hasAnswerSection: boolean;
   onAnswerChange: (answer: string, meta?: import('../../features/editor/adapters/EditorAdapter').EditorContentChangeMeta) => void;
   onAnswerImageLoadStateChange?: (state: { loadedCount: number; totalCount: number }) => void;
@@ -193,6 +194,7 @@ export function renderDocumentPanelBodyLayout(props: DocumentPanelBodyLayoutProp
         {renderDocumentOutline(props)}
         <AppEditorSplitLayout
           className="document-panel-editor-stack"
+          answerFollowsQuestion={props.answerFollowsQuestion === true}
           question={renderDocumentBodyContent(props)}
           answer={props.hasAnswerSection && !props.emptyState ? <DocumentPanelAnswerSection {...props} /> : null}
           questionVersion={`${props.editorAppearanceKey}:${props.editorNodeId}:${props.editorContentPaddingTop}:${props.editorHideTitleHeading}:${props.editorContent}`}

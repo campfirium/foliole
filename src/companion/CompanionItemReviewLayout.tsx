@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 
-import { allocateItemAnswerHeight } from '../shared/ui/itemAnswerAllocation';
+import { allocateFollowingAnswerHeight, allocateItemAnswerHeight } from '../shared/ui/itemAnswerAllocation';
 
 import './companionItemReviewLayout.css';
 import { useCompanionReadingDisplay } from './companionReadingDisplay';
@@ -14,7 +14,7 @@ function naturalHeight(pane: HTMLElement | null) {
     + (Number.parseFloat(getComputedStyle(content).paddingBottom) || 0);
 }
 
-function useReviewSpace(root: RefObject<HTMLDivElement | null>, active: boolean, version: string) {
+function useReviewSpace(root: RefObject<HTMLDivElement | null>, active: boolean, version: string, followsQuestion: boolean) {
   const { overlayToolbars } = useCompanionReadingDisplay();
   useLayoutEffect(() => {
     const element = root.current;
@@ -33,7 +33,8 @@ function useReviewSpace(root: RefObject<HTMLDivElement | null>, active: boolean,
       const answerHeight = naturalHeight(answer);
       element.style.minHeight = `${available}px`;
       element.style.gridTemplateRows = questionHeight + answerHeight <= available
-        ? allocateItemAnswerHeight(available, questionHeight, answerHeight, 0.55).map(height => `${height}px`).join(' ')
+        ? (followsQuestion ? allocateFollowingAnswerHeight(available, questionHeight, answerHeight)
+          : allocateItemAnswerHeight(available, questionHeight, answerHeight, 0.55)).map(height => `${height}px`).join(' ')
         : 'auto auto';
     };
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
@@ -53,11 +54,11 @@ function useReviewSpace(root: RefObject<HTMLDivElement | null>, active: boolean,
       element.style.minHeight = '';
       element.style.gridTemplateRows = '';
     };
-  }, [root, active, version, overlayToolbars]);
+  }, [root, active, version, followsQuestion, overlayToolbars]);
 }
 
-export function CompanionItemReviewLayout(props: { active: boolean; version: string; children: ReactNode }) {
+export function CompanionItemReviewLayout(props: { active: boolean; followsQuestion?: boolean; version: string; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
-  useReviewSpace(root, props.active, props.version);
+  useReviewSpace(root, props.active, props.version, props.followsQuestion === true);
   return <div ref={root} className="companion-item-review-layout" data-active={props.active}>{props.children}</div>;
 }

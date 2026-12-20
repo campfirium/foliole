@@ -80,7 +80,7 @@ describe('Companion Item answer visibility', () => {
     expect(screen.queryByText('Review answer')).not.toBeInTheDocument();
   });
 
-  it('opens an untouched image cloze on the question image and keeps the pane for an edited answer', () => {
+  it('opens an image cloze on the question image and keeps the answer area below it', () => {
     const image = `![Map](asset://${hash}.png)`;
     const props = createProps(true);
     const article = props.surface.readableArticle!;
@@ -96,12 +96,17 @@ describe('Companion Item answer visibility', () => {
 
     props.surface.isAnswerRevealed = true;
     view.rerender(<CompanionShellReadableArticle {...props} />);
-    expect(screen.getAllByText(image)).toHaveLength(1);
+    expect(screen.getAllByText(image)).toHaveLength(2);
+    expect(getImageClozeEditorPresentation('item-1::answer')?.repeatedImageKeys).toHaveLength(1);
     expect(hidden()).toEqual([]);
 
     card.reveal = `${image} Paris`;
     view.rerender(<CompanionShellReadableArticle {...props} />);
     expect(screen.getByText(`${image} Paris`)).toBeInTheDocument();
+    expect(hidden()).toEqual([]);
+
+    article.content = 'Where is this?';
+    view.rerender(<CompanionShellReadableArticle {...props} />);
     expect(hidden()).toEqual(['cloze-1']);
   });
 });

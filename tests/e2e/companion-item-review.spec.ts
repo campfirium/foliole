@@ -204,12 +204,14 @@ for (const viewport of [{ width: 375, height: 812 }, { width: 700, height: 360 }
   });
 }
 
-for (const theme of ['light', 'dark'] as const) {
-  test(`${theme} review opens an image cloze on the question image without moving it`, async ({ page }) => {
+for (const [theme, note] of [['light', ''], ['dark', 'My note']] as const) {
+  test(`${theme} review opens an image cloze on the question image and keeps the answer area below it`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.emulateMedia({ colorScheme: theme });
-    await openReview(page, 'hidden&question=cloze');
+    await openReview(page, `hidden&question=cloze${note ? '&note' : ''}`);
     const image = page.locator('.cm-md-image-element-block');
+    const answer = page.locator('.companion-item-answer');
+    await expect(answer).toHaveCount(0);
     const mask = page.locator('.cm-md-image-cloze-region');
     await expect(mask).toHaveAttribute('data-region-state', 'hidden');
     await expect.poll(() => image.evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
@@ -225,5 +227,10 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(image).toHaveCount(1);
     await expect(image).toHaveAttribute('data-reveal-probe', 'same');
     expect(await image.boundingBox()).toEqual(before);
+    await expect(answer.locator('.cm-content')).toHaveText(note);
+    await expect(answer).toHaveCSS('border-top-width', '1px');
+    const gap = (await answer.boundingBox())!.y - (before!.y + before!.height);
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThan(60);
   });
 }

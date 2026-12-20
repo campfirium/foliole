@@ -11,3 +11,9 @@ export function allocateItemAnswerHeight(available: number, question: number, an
   }
   return [questionHeight, height - questionHeight];
 }
+
+/** The question keeps its natural height and the answer takes the rest; only an overflow falls back to sharing. */
+export function allocateFollowingAnswerHeight(available: number, question: number, answer: number): [number, number] {
+  const height = Math.max(0, available);
+  return question + answer <= height ? [question, height - question] : allocateItemAnswerHeight(height, question, answer);
+}

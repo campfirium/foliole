@@ -14,6 +14,8 @@ export interface ImageClozeEditorPresentation {
     openNodeId?: string;
   }>;
   hiddenRegionIds: string[];
+  /** Set on an answer whose image opens on the question instead, so the answer leaves its own copy out. */
+  repeatedImageKeys?: readonly string[];
 }
 
 const presentationByEditorNodeId = new Map<string, ImageClozeEditorPresentation>();

@@ -4,6 +4,7 @@ import { markdownInteractionHandlers } from './liveMarkdownInteractions';
 import { markdownLinePlugin } from './liveMarkdownLinePlugin';
 import { editedMathRangeField } from './liveMarkdownMathEditState';
 import { protectCollapsedMathDeletion } from './liveMarkdownMathProtection';
+import { repeatedClozeVisualExtension } from './liveMarkdownRepeatedClozeVisual';
 import { liveMarkdownTheme } from './liveMarkdownTheme';
 import { markCaretKeymap } from './markCaretCommands';
 import { pendingMarkEnd } from './markCaretPending';
@@ -27,6 +28,8 @@ export function createLiveMarkdownExtensions() {
     markCaretInputHandler,
     markCaretTail,
     markCaretTap,
-    markdownInteractionHandlers
+    markdownInteractionHandlers,
+    // Last, so its transaction filter settles the edit before the formula protection reads it.
+    repeatedClozeVisualExtension
   ];
 }

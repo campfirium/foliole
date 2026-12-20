@@ -10,6 +10,7 @@ import { buildPreviewDecorationSet, buildSourceDecorationSet, type PreviewMarkdo
 import { updateMarkdownImageWidgetDomRange } from './liveMarkdownImageWidgetDom';
 import { haveLineMarksChanged } from './liveMarkdownLineMarks';
 import { getEditedMathRange, isSameEditedMathRange } from './liveMarkdownMathEditState';
+import { haveRepeatedClozeVisualChanged, omitRepeatedClozeVisual } from './liveMarkdownRepeatedClozeVisual';
 import {
   activeNodeIdFacet,
   hideTitleHeadingFacet,
@@ -80,7 +81,7 @@ function buildAtomicRanges(view: EditorView, parsedPreviewMarkdown: PreviewMarkd
 /** Both passes read the same lines, so each line is parsed once per build. */
 function buildLineSets(view: EditorView, parsedPreviewMarkdown: PreviewMarkdownParse) {
   return withMarkdownProjectionCache(() => {
-    const decorations = buildLineDecorations(view, parsedPreviewMarkdown);
+    const decorations = omitRepeatedClozeVisual(view.state, buildLineDecorations(view, parsedPreviewMarkdown));
     return { atomicRanges: buildAtomicRanges(view, parsedPreviewMarkdown, decorations), decorations };
   });
 }
@@ -203,6 +204,7 @@ export const markdownLinePlugin = ViewPlugin.fromClass(
       if (
         shouldRefreshLineDecorations(update, this.cursorLineNumber, nextCursorLineNumber) ||
         haveLineMarksChanged(update.startState, update.state) ||
+        haveRepeatedClozeVisualChanged(update.startState, update.state) ||
         nodeIdChanged ||
         localDocumentPathChanged ||
         imageClozePresentationChanged ||

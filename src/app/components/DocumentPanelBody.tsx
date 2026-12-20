@@ -52,6 +52,7 @@ interface DocumentPanelBodyProps {
     description: string;
     title: string;
   };
+  answerFollowsQuestion?: boolean;
   hasAnswerSection: boolean;
   onAnswerChange: (answer: string, meta?: import('../../features/editor/adapters/EditorAdapter').EditorContentChangeMeta) => void;
   onAnswerImageMetricsChange?: (metrics: BlockImageMetrics | null) => void;

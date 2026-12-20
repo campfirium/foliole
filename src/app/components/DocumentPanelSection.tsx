@@ -1,6 +1,6 @@
 import { useLayoutEffect, useSyncExternalStore } from 'react';
 
-import { canRevealClozeInPlace } from '../../features/image-cloze/model/inPlaceClozeReveal';
+import { canRevealClozeInPlace, type ClozeAnswerPlacement } from '../../features/image-cloze/model/inPlaceClozeReveal';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { useAppearanceSettings } from '../../features/settings/context/AppearanceSettingsProvider';
 import { definedProps } from '../../shared/lib/definedProps';
@@ -41,20 +41,25 @@ import { useNodeLinkHoverPreview } from './useNodeLinkHoverPreview';
 
 export type { DocumentPanelSectionProps } from './documentPanelSectionTypes';
 
-function useDocumentPanelClozePresentations(activeNode: Node | undefined, props: DocumentPanelSectionProps, revealed: boolean) {
+function resolveAnswerPlacement(activeNode: Node | undefined, props: DocumentPanelSectionProps): ClozeAnswerPlacement {
+  if (props.canRevealAnswerInPlace !== true || !canRevealClozeInPlace(activeNode)) return 'separate';
+  return props.showAnswerSection ? 'open' : 'covered';
+}
+
+function useDocumentPanelClozePresentations(activeNode: Node | undefined, props: DocumentPanelSectionProps, answerPlacement: ClozeAnswerPlacement) {
   useDocumentPanelImageClozePresentation({
     activeNode,
     editorNodeId: props.editorNodeId,
     nodesById: props.nodesById,
     onOpenNode: props.onSelectNode,
-    revealed,
+    answerPlacement,
     trashedNodeIds: props.trashedNodeIds
   });
   useDocumentPanelFormulaClozePresentation({
     activeNode,
     editorNodeId: props.editorNodeId,
     nodesById: props.nodesById,
-    revealed,
+    answerPlacement,
     trashedNodeIds: props.trashedNodeIds
   });
 }
@@ -73,15 +78,12 @@ function useDocumentPanelSectionModel(props: DocumentPanelSectionProps) {
   const { editorDisplayMode, immersiveDoubleClickEditEnabled, readingContentWidth } = useAppearanceSettings();
   const { isRetryingDocument, retryDocumentLoad } = useDocumentPanelDocumentRetry(props.editorNodeId);
   const activeNode = props.activeNodeId ? props.nodesById[props.activeNodeId] : undefined;
-  const isAnswerInPlace = props.canRevealAnswerInPlace === true && props.showAnswerSection && canRevealClozeInPlace(activeNode);
-  const { bodyProps, documentLayoutStyle, documentStatus, isFolderListView, loadingLabel, panelKind } = getDocumentPanelView(
-    isAnswerInPlace ? { ...props, showAnswerSection: false } : props,
-    editorDisplayMode,
-    readingContentWidth,
-    t
-  );
+  const answerPlacement = resolveAnswerPlacement(activeNode, props);
+  const { bodyProps, documentLayoutStyle, documentStatus, isFolderListView, loadingLabel, panelKind } = getDocumentPanelView(props, editorDisplayMode, readingContentWidth, t);
   const readingBodyProps = {
     ...bodyProps,
+    // The question keeps the size it was asked at, and the answer starts right below it.
+    ...(answerPlacement === 'open' ? { answerFollowsQuestion: true, fitBlockImagesToViewport: false } : {}),
     onEditorDoubleClick: resolveImmersiveDoubleClickEditHandler(
       bodyProps.onEditorDoubleClick,
       immersiveDoubleClickEditEnabled
@@ -105,7 +107,7 @@ function useDocumentPanelSectionModel(props: DocumentPanelSectionProps) {
     t
   });
   useDocumentPanelPerformanceMarkers(props, Boolean(bodyProps.emptyState), isEditorDocumentLoaded);
-  useDocumentPanelClozePresentations(activeNode, props, isAnswerInPlace);
+  useDocumentPanelClozePresentations(activeNode, props, answerPlacement);
 
   return {
     bodyProps: readingBodyProps,

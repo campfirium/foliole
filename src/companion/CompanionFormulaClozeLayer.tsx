@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 
 import { buildFormulaClozeSourcePayload, buildFormulaOccurrenceKey } from '../features/formula-cloze/model/formulaCloze';
+import type { ClozeAnswerPlacement } from '../features/image-cloze/model/inPlaceClozeReveal';
 import { createCompanionFormulaCloze, type CompanionFormulaClozeRequest } from '../shared/platform/companion/editing/companionFormulaCloze';
 import { getCompanionReadingScope, subscribeCompanionReadingScope } from '../shared/platform/companion/reading/companionReadingScope';
 import { createCompanionUuid } from '../shared/platform/companionUuid';
@@ -30,7 +31,7 @@ function readFormulaWidget(widget: HTMLElement, content: string) {
 
 /** Tapping a rendered formula in a topic opens a sheet where drawn regions become formula cloze Items, as dragging does on desktop. */
 export function CompanionFormulaClozeLayer(props: {
-  activity: CompanionReadingActivity; nodeId: string; content: string; versionId: string | null; answerInPlace?: boolean;
+  activity: CompanionReadingActivity; nodeId: string; content: string; versionId: string | null; answerPlacement?: ClozeAnswerPlacement;
   workspaceSync: ReturnType<typeof useCompanionWorkspaceSync>; children: ReactNode;
 }) {
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -38,7 +39,7 @@ export function CompanionFormulaClozeLayer(props: {
   const savedIds = useRef<Map<string, { nodeId: string; anchorId: string }>>(new Map());
   const snapshot = props.workspaceSync.state.workspace_snapshot;
   const node = snapshot?.nodesById[props.nodeId];
-  const savedRegions = useCompanionFormulaClozePresentation(snapshot, props.nodeId, props.answerInPlace, props.content);
+  const savedRegions = useCompanionFormulaClozePresentation(snapshot, props.nodeId, props.answerPlacement, props.content);
   useEffect(() => subscribeCompanionReadingScope(() => setDraft(null)), []);
   useEffect(() => { setDraft(null); }, [props.nodeId]);
   function open(event: MouseEvent<HTMLDivElement>) {

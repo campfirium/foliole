@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import type { ElectronApplication, Page } from '@playwright/test';
 
+import { undoShortcut } from './harness/contextualContentHistory';
 import { resetDailyFlowGeneration } from './harness/dailyFlowGeneration';
 import { expect, test } from './harness/fixtures';
 import { createFormulaClozeAnchor, FORMULA } from './harness/formulaCloze';
@@ -68,6 +69,43 @@ async function reveal(page: Page) {
   await expect(page.getByRole('button', { name: /^(Show Answer|Reveal Answer)$/ })).toHaveCount(0);
 }
 
+// The divider and an editable answer area always follow the question, without a second image or formula.
+async function checkAnswerArea(page: Page, text: string) {
+  const question = page.locator('.document-panel-editor-stack [data-item-field="question"]');
+  const answer = page.locator('.document-panel-editor-stack [data-item-field="answer"]');
+  await expect(answer).toBeInViewport();
+  await expect(answer.locator('.cm-content')).toHaveText(text);
+  await expect(answer.locator('.cm-md-image-widget, .cm-md-math-widget-block')).toHaveCount(0);
+  return { answer, question };
+}
+
+async function writeAnswer(page: Page, cardId: string) {
+  const { answer } = await checkAnswerArea(page, '');
+  await answer.locator('.cm-content').click();
+  const session = await page.context().newCDPSession(page);
+  await session.send('Input.imeSetComposition', { text: 'ni', selectionStart: 2, selectionEnd: 2 });
+  await session.send('Input.imeSetComposition', { text: 'ni hao', selectionStart: 6, selectionEnd: 6 });
+  await session.send('Input.insertText', { text: '你好' });
+  await page.keyboard.type(' world');
+  await expect(answer.locator('.cm-content')).toHaveText('你好 world');
+  const saved = () => page.evaluate(id => window.electronAPI!.invoke('load_workspace_snapshot', {})
+    .then(snapshot => snapshot.nodesById[id]?.reveal ?? null), cardId);
+  await expect.poll(saved).toMatch(/^(!\[Recall image\]\(asset:.*\)|\$\$[\s\S]*\$\$)\n\n你好 world$/);
+  await page.keyboard.press(undoShortcut());
+  await checkAnswerArea(page, '');
+  await session.send('Input.imeSetComposition', { text: 'zai', selectionStart: 3, selectionEnd: 3 });
+  await session.send('Input.insertText', { text: '再见' });
+  await checkAnswerArea(page, '再见');
+  await expect.poll(saved).toMatch(/\n\n再见$/);
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.press('Backspace');
+  await checkAnswerArea(page, '');
+  await expect.poll(saved).toMatch(/(\)|\$\$)\n\n$/);
+  await page.keyboard.type('Final');
+  await expect.poll(saved).toMatch(/(\)|\$\$)\n\nFinal$/);
+  await page.keyboard.press('Escape');
+}
+
 async function checkInPlace(page: Page, kind: 'image' | 'formula', output: string) {
   const prompt = page.locator('.prompt-editor-host');
   const visual = prompt.locator(kind === 'image' ? '.cm-md-image-element-block' : '.cm-md-math-widget-block').first();
@@ -89,6 +127,10 @@ async function checkInPlace(page: Page, kind: 'image' | 'formula', output: strin
     return { backgroundColor, borderStyle };
   });
   expect(style.borderStyle).toBe('dashed');
+  const { answer } = await checkAnswerArea(page, '');
+  const gap = (await answer.boundingBox())!.y - (before!.y + before!.height);
+  expect(gap).toBeGreaterThanOrEqual(0);
+  expect(gap).toBeLessThan(80);
 }
 
 test('opens image and formula clozes in place during review', async ({ desktopWindow: page, desktopApp }) => {
@@ -108,20 +150,28 @@ test('opens image and formula clozes in place during review', async ({ desktopWi
     await watchMasks(page);
     if (cardId === 'reveal-edited') {
       await reveal(page);
-      await expect(page.locator('.cm-md-image-element-block:visible')).toHaveCount(2);
-      await expect(page.getByText('My note')).toBeVisible();
+      await page.waitForTimeout(400);
+      await expect(page.locator('.cm-md-image-element-block:visible')).toHaveCount(1);
+      await checkAnswerArea(page, 'My note');
+      await page.screenshot({ path: path.join(output, 'edited-2-answer.png') });
     } else if (cardId === 'reveal-long') {
       await reveal(page);
       await expect(page.locator('.prompt-editor-host .cm-md-image-cloze-region').first()).toBeInViewport({ ratio: 1 });
       await expect(page.locator('.cm-md-image-element-block:visible')).toHaveCount(1);
+      await checkAnswerArea(page, '');
+      await page.waitForTimeout(400);
       await page.screenshot({ path: path.join(output, 'long-2-answer.png') });
     } else if (cardId === 'reveal-long-formula') {
       await reveal(page);
       await expect(page.locator('.prompt-editor-host .cm-md-formula-cloze-region').first()).toBeInViewport({ ratio: 1 });
       await expect(page.locator('.cm-md-math-widget-block:visible')).toHaveCount(1);
+      await checkAnswerArea(page, '');
+      await page.waitForTimeout(400);
       await page.screenshot({ path: path.join(output, 'long-formula-2-answer.png') });
     } else {
       await checkInPlace(page, cardId === 'reveal-image' ? 'image' : 'formula', output);
+      await writeAnswer(page, cardId);
+      await page.screenshot({ path: path.join(output, `${cardId}-3-written.png`) });
     }
     await page.getByRole('button', { name: /^Good/ }).click();
     if (seen.size < CARD_IDS.length) await expect.poll(() => currentCard(page)).not.toBe(cardId);

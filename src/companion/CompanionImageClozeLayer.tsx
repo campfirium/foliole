@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 're
 import { collectImageMatches } from '../features/editor/model/markdownImageMatches';
 import { buildImageClozeSourcePayload } from '../features/image-cloze/model/imageCloze';
 import type { ImageClozeRegionEdit } from '../features/image-cloze/model/imageClozeRegionEdit';
+import type { ClozeAnswerPlacement } from '../features/image-cloze/model/inPlaceClozeReveal';
 import { saveCompanionImageCloze, type CompanionImageClozeRequest } from '../shared/platform/companion/editing/companionImageCloze';
 import { deleteCompanionImageCloze } from '../shared/platform/companion/editing/companionImageClozeDeletion';
 import { saveCompanionImageRect, type CompanionImageRectKind } from '../shared/platform/companion/editing/companionImageRect';
@@ -21,7 +22,7 @@ import { useLongClozeFrontQuestion } from './useLongClozeFrontQuestion';
 type Draft = Omit<CompanionImageClozeRequest, 'regions' | 'edits'> & { attachmentId: string; src: string; rects?: CompanionImageRects };
 
 export function CompanionImageClozeLayer(props: {
-  activity: CompanionReadingActivity; nodeId: string; content: string; versionId: string | null; answerInPlace?: boolean;
+  activity: CompanionReadingActivity; nodeId: string; content: string; versionId: string | null; answerPlacement?: ClozeAnswerPlacement;
   workspaceSync: ReturnType<typeof useCompanionWorkspaceSync>; children: ReactNode;
 }) {
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -29,7 +30,7 @@ export function CompanionImageClozeLayer(props: {
   const longFront = useLongClozeFrontQuestion();
   const snapshot = props.workspaceSync.state.workspace_snapshot;
   const node = snapshot?.nodesById[props.nodeId];
-  const savedRegions = useCompanionImageClozePresentation(snapshot, props.nodeId, props.answerInPlace);
+  const savedRegions = useCompanionImageClozePresentation(snapshot, props.nodeId, props.answerPlacement, props.content);
   useEffect(() => { setDraft(null); accepted.current = null; return subscribeCompanionReadingScope(() => setDraft(null)); }, [props.nodeId]);
   function open(event: MouseEvent<HTMLDivElement>) {
     if (props.activity.editing || !node || !canCreateSelectionAnnotation(node) || node.deletedAt ||
