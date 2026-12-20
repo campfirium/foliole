@@ -65,14 +65,18 @@ export function toFeedItemSummary(row: FeedItemRow): FeedItemSummary {
 /** Posts per page of a Feed list; scrolling to its end asks for the next page. */
 export const FEED_LIST_PAGE_SIZE = 500;
 /**
- * The most posts one list shows: every loaded row is rendered, so the list stops here and says so; older posts stay
- * reachable through a single feed or search. Marking a whole list read is not bound by it.
+ * A list holds at most this many pages around where it is read: further pages load as it nears an end, and the pages
+ * farthest away are let go, to be read again when scrolled back to. Nothing is cut off, however long the list.
  */
-export const FEED_LIST_MAX = 5000;
+export const FEED_LIST_WINDOW_PAGES = 3;
+/** The most posts one read returns. */
+export const FEED_LIST_READ_MAX = FEED_LIST_PAGE_SIZE * FEED_LIST_WINDOW_PAGES;
 
-/** Mark-all-read reads unread posts only, so each pass reaches the next ones; a saved list is short and read once. */
-export function feedUnreadPassQuery(query: Omit<FeedItemListQuery, 'keepIds' | 'limit'>): FeedItemListQuery {
-  return { ...query, filter: query.filter === 'saved' ? 'saved' : 'unread', limit: FEED_LIST_MAX };
+export type FeedMarkReadQuery = Omit<FeedItemListQuery, 'before' | 'from' | 'keepIds' | 'limit'>;
+
+/** Mark-all-read reads unread posts only, so each pass reaches the next ones; a saved list is read once per pass too. */
+export function feedUnreadPassQuery(query: FeedMarkReadQuery): FeedItemListQuery {
+  return { ...query, filter: query.filter === 'saved' ? 'saved' : 'unread', limit: FEED_LIST_READ_MAX };
 }
 
 export interface FeedItemListQuery {
@@ -80,6 +84,12 @@ export interface FeedItemListQuery {
   /** Posts that stay listed even after leaving the filter, e.g. the one just opened. */
   keepIds?: readonly string[];
   limit?: number;
+  /** Starts the list just after this post, in the list's own order. */
+  after?: string;
+  /** The posts just before this one, still returned in the list's own order. */
+  before?: string;
+  /** Starts the list at this post, itself included. */
+  from?: string;
   /** `desc` (default) lists the newest posts first; `asc` starts from the oldest post of the scope. */
   order?: 'asc' | 'desc';
   query?: string;
@@ -93,10 +103,28 @@ export interface FeedItemListQuery {
  * so group membership there comes from the synced projections alone.
  */
 export function feedItemListSql(options: FeedItemListQuery = {}, host: { localSubscriptions: boolean } = { localSubscriptions: true }) {
-  const limit = Math.max(1, Math.min(options.limit ?? FEED_LIST_PAGE_SIZE, FEED_LIST_MAX));
+  const limit = Math.max(1, Math.min(options.limit ?? FEED_LIST_PAGE_SIZE, FEED_LIST_READ_MAX));
   const where: string[] = [];
   const params: (string | number)[] = [];
-  const direction = options.order === 'asc' ? 'ASC' : 'DESC';
+  const ascending = options.order === 'asc';
+  // Posts just before a given one are read walking away from it, then turned back into the list's order.
+  const reversed = options.before !== undefined;
+  const direction = ascending !== reversed ? 'ASC' : 'DESC';
+  const anchor = '(SELECT a.sort_at, a.id FROM feed.feed_items a WHERE a.id = ?)';
+  const later = ascending ? '>' : '<';
+  const earlier = ascending ? '<' : '>';
+  if (options.after !== undefined) {
+    where.push(`(i.sort_at, i.id) ${later} ${anchor}`);
+    params.push(options.after);
+  }
+  if (options.from !== undefined) {
+    where.push(`(i.sort_at, i.id) ${later}= ${anchor}`);
+    params.push(options.from);
+  }
+  if (options.before !== undefined) {
+    where.push(`(i.sort_at, i.id) ${earlier} ${anchor}`);
+    params.push(options.before);
+  }
   if (options.sourceId) {
     where.push('i.source_id = ?');
     params.push(options.sourceId);
@@ -124,6 +152,7 @@ export function feedItemListSql(options: FeedItemListQuery = {}, host: { localSu
   }
   return {
     params: [...params, limit],
+    reversed,
     sql: `SELECT ${FEED_ITEM_SUMMARY_COLUMNS} ${FEED_ITEM_JOINS}
     WHERE ${where.join(' AND ')} ORDER BY i.sort_at ${direction}, i.id ${direction} LIMIT ?`
   };
@@ -131,8 +160,9 @@ export function feedItemListSql(options: FeedItemListQuery = {}, host: { localSu
 
 /** Newest first. Requires the feed sidecar attached to the library connection. */
 export function listFeedItems(sqlite: DatabaseMigrationTarget, options: FeedItemListQuery = {}) {
-  const { params, sql } = feedItemListSql(options);
-  return (sqlite.prepare(sql).all(...params) as FeedItemRow[]).map(toFeedItemSummary);
+  const { params, reversed, sql } = feedItemListSql(options);
+  const rows = (sqlite.prepare(sql).all(...params) as FeedItemRow[]).map(toFeedItemSummary);
+  return reversed ? rows.reverse() : rows;
 }
 
 export interface FeedSearchCandidate {
@@ -249,14 +279,17 @@ export function setFeedItemsRead(sqlite: DatabaseMigrationTarget, input: {
   })();
 }
 
-/** Marks every unread post matching the list query as read, however many; returns them so the change can be undone. */
-export function markFeedItemsRead(sqlite: DatabaseMigrationTarget, query: Omit<FeedItemListQuery, 'keepIds' | 'limit'>, now?: string) {
+/**
+ * Marks every unread post matching the list query as read, however many (with `after`, those below that post);
+ * returns them so the change can be undone.
+ */
+export function markFeedItemsRead(sqlite: DatabaseMigrationTarget, query: FeedMarkReadQuery, now?: string) {
   const changed: string[] = [];
   for (;;) {
     const listed = listFeedItems(sqlite, feedUnreadPassQuery(query));
     const unread = listed.filter((item) => !item.isRead).map((item) => item.id);
     const marked = setFeedItemsRead(sqlite, { itemIds: unread, value: true, ...(now ? { now } : {}) });
     changed.push(...marked);
-    if (marked.length === 0 || listed.length < FEED_LIST_MAX || query.filter === 'saved') return changed;
+    if (marked.length === 0 || listed.length < FEED_LIST_READ_MAX || query.filter === 'saved') return changed;
   }
 }

@@ -238,6 +238,6 @@ it('loads the next page as the list nears its end', async () => {
   observers.at(-1)!([{ isIntersecting: true }]);
   expect(await screen.findByText('Post 500')).toBeInTheDocument();
   expect(feed.items).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 1000 }));
-  expect(screen.queryByTestId('load-more-sentinel')).toBeNull();
+  expect(screen.queryByTestId('load-more-sentinel-bottom')).toBeNull();
   vi.unstubAllGlobals();
 });

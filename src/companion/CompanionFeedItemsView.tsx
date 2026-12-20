@@ -1,11 +1,13 @@
 import { Circle, CircleDot, MoreHorizontal, Search, X } from 'lucide-react';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 
-import { FEED_LIST_MAX, FEED_LIST_PAGE_SIZE } from '../../lib/core/feed/feedItemQueries';
+import type { FeedItemListQuery } from '../../lib/core/feed/feedItemQueries';
+import { FEED_FIRST_PAGE, feedListHasMore, feedPageWithNext, feedPageWithPrevious } from '../../lib/core/feed/feedListPaging';
+import type { FeedItemSummary } from '../../lib/core/feed/feedStore';
 import { useTranslation } from '../shared/localization/LocalizationProvider';
-import { markAllCompanionFeedItemsRead, setCompanionFeedItemsRead } from '../shared/platform/companion/runtime/companionFeed';
+import { loadCompanionFeedItems, markAllCompanionFeedItemsRead, setCompanionFeedItemsRead } from '../shared/platform/companion/runtime/companionFeed';
 import { AppButton, AppEmptyState } from '../shared/ui';
-import { LoadMoreSentinel } from '../shared/ui/LoadMoreSentinel';
+import { LoadMoreSentinel, useKeepScrollAnchor } from '../shared/ui/LoadMoreSentinel';
 
 import { FeedItemGroups } from './CompanionFeedItemGroups';
 import { CompanionFeedItemRow } from './CompanionFeedItemRow';
@@ -26,19 +28,18 @@ export function CompanionFeedItemsView(props: {
   scope: CompanionFeedScope;
 }) {
   const t = useTranslation();
-  const { filter, keepId, limit, query, searchOpen } = props.list;
+  const { filter, keepId, page, query, searchOpen } = props.list;
   const { groupName, sourceId } = props.scope;
   const [notice, setNotice] = useState<{ ids: string[] } | null>(null);
   const matching = useMemo(() => ({
     filter, query: searchOpen ? query : '', ...(sourceId ? { sourceId } : {}), ...(groupName ? { groupName } : {})
   }), [filter, groupName, query, searchOpen, sourceId]);
-  const items = useCompanionFeedItems({ ...matching, limit, ...(keepId ? { keepIds: [keepId] } : {}) }, props.revision);
-  // A full page only says there may be more; the next one loads as the list nears its end.
-  const hasMore = items !== undefined && items.length >= limit && limit < FEED_LIST_MAX;
-  const loadMore = () => props.onChangeList({ ...props.list, limit: Math.min(limit + FEED_LIST_PAGE_SIZE, FEED_LIST_MAX) });
+  const kept = keepId ? { keepIds: [keepId] } : {};
+  const items = useCompanionFeedItems({ ...matching, ...kept, limit: page.size, ...(page.from ? { from: page.from } : {}) }, props.revision);
+  const paging = useCompanionFeedPaging(props, items, { ...matching, ...kept });
   const sources = useCompanionFeedSources(props.revision);
   const icons = useMemo(() => new Map(sources?.map((source) => [source.id, source])), [sources]);
-  const change = (next: Partial<CompanionFeedListState>) => props.onChangeList({ ...props.list, keepId: null, limit: FEED_LIST_PAGE_SIZE, ...next });
+  const change = (next: Partial<CompanionFeedListState>) => props.onChangeList({ ...props.list, keepId: null, page: FEED_FIRST_PAGE, ...next });
   const markAll = async () => {
     setNotice({ ids: await markAllCompanionFeedItemsRead(matching) });
     props.onChanged();
@@ -65,12 +66,45 @@ export function CompanionFeedItemsView(props: {
     </p> : null}
     {items && items.length === 0 ? <AppEmptyState className="min-h-[40vh] px-4 text-companion-text-secondary" description=""
       surface="floating" title={t('desktop.feed.empty')} /> : null}
+    {page.from ? <LoadMoreSentinel edge="top" key={`top-${items?.[0]?.id}`} onVisible={() => void paging.loadBefore()} /> : null}
+    <div ref={paging.listRef} className="[overflow-anchor:none]">
     <FeedItemGroups items={items ?? []} renderRow={(item) => <CompanionFeedItemRow item={item} source={icons.get(item.sourceId)} showSource={!sourceId}
       onOpen={() => props.onOpen(item.id, (items ?? []).map((entry) => entry.id))} />} />
-    {hasMore ? <LoadMoreSentinel onVisible={loadMore} /> : null}
-    {items && items.length >= FEED_LIST_MAX
-      ? <p role="status" className="py-4 text-center text-[13px] text-companion-text-secondary">{t('desktop.feed.listCapped', { count: FEED_LIST_MAX })}</p> : null}
+    </div>
+    {paging.hasMore ? <LoadMoreSentinel key={`end-${items?.length}-${items?.[0]?.id}`} onVisible={paging.loadMore} /> : null}
   </>);
+}
+
+/** Pages over the list like desktop: the next page as it nears its end, the one before as it nears its top. */
+function useCompanionFeedPaging(
+  props: { list: CompanionFeedListState; onChangeList(list: CompanionFeedListState): void },
+  items: FeedItemSummary[] | undefined,
+  query: FeedItemListQuery
+) {
+  const { page } = props.list;
+  const listRef = useRef<HTMLDivElement>(null);
+  useKeepScrollAnchor(listRef, items?.[0]?.id);
+  const hasMore = feedListHasMore(page, items);
+  const loadMore = () => {
+    const next = items && hasMore ? feedPageWithNext(page, items) : null;
+    if (next) props.onChangeList({ ...props.list, page: next });
+  };
+  const reading = useRef(false);
+  const latest = useRef(props);
+  latest.current = props;
+  const loadBefore = async () => {
+    if (!page.from || reading.current) return;
+    reading.current = true;
+    try {
+      const earlier = await loadCompanionFeedItems({ ...query, before: page.from, limit: FEED_FIRST_PAGE.size });
+      // Only if the list was not changed meanwhile.
+      const now = latest.current;
+      if (now.list.page === page) now.onChangeList({ ...now.list, page: feedPageWithPrevious(page, earlier) });
+    } finally {
+      reading.current = false;
+    }
+  };
+  return { hasMore, listRef, loadBefore, loadMore };
 }
 
 function FeedListActions(props: {

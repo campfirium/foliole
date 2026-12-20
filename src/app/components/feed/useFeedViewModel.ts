@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { FEED_LIST_MAX } from '../../../../lib/core/feed/feedItemQueries';
+import type { FeedListPage } from '../../../../lib/core/feed/feedListPaging';
 import type { FeedRemoteSource } from '../../../../lib/core/feed/feedRemoteSources';
 import type { FeedItemFilter, FeedItemSummary, FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import type { Translate } from '../../../shared/localization/LocalizationProvider';
@@ -58,14 +58,14 @@ function scopeArgs({ groupName, query, sourceId }: { groupName: string | null; q
   return { ...(query.trim() ? { query } : {}), ...(sourceId ? { sourceId } : {}), ...(groupName ? { groupName } : {}) };
 }
 
-function useFeedItemsRead({ filter, groupName, keepIds, limit, onRead, order, query, sourceId }: {
+function useFeedItemsRead({ filter, groupName, keepIds, onRead, order, page, query, sourceId }: {
   filter: FeedItemFilter;
   groupName: string | null;
   keepIds: string[];
-  limit: number;
   /** Sees the first answer to a changed query; null when nothing waits for it. */
   onRead: ((items: FeedItemSummary[]) => void) | null;
   order: 'asc' | 'desc';
+  page: FeedListPage;
   query: string;
   sourceId: string | null;
 }) {
@@ -79,7 +79,7 @@ function useFeedItemsRead({ filter, groupName, keepIds, limit, onRead, order, qu
       setItemsLoaded(true);
       return;
     }
-    void repository.listItems({ filter, keepIds, limit, order, ...scopeArgs({ groupName, query, sourceId }) })
+    void repository.listItems({ filter, keepIds, limit: page.size, order, ...(page.from ? { from: page.from } : {}), ...scopeArgs({ groupName, query, sourceId }) })
       .then((next) => {
         if (!active) return;
         setItems(next);
@@ -91,8 +91,12 @@ function useFeedItemsRead({ filter, groupName, keepIds, limit, onRead, order, qu
     return () => {
       active = false;
     };
-  }, [filter, groupName, keepIds, limit, onRead, order, query, revision, sourceId]);
-  return { fetchedItems, itemsLoaded };
+  }, [filter, groupName, keepIds, onRead, order, page, query, revision, sourceId]);
+  /** The posts just before one of them, to read a page back in above the held ones. */
+  const readBefore = useCallback(async (postId: string, count: number) => await getFeedRepository()?.listItems({
+    before: postId, filter, keepIds, limit: count, order, ...scopeArgs({ groupName, query, sourceId })
+  }) ?? [], [filter, groupName, keepIds, order, query, sourceId]);
+  return { fetchedItems, itemsLoaded, readBefore };
 }
 
 function useRequestedFeedPost(
@@ -129,7 +133,7 @@ function useFeedItemList(remember: boolean) {
   // The direction goes into the query, so oldest first starts from the oldest post of the scope, and J/K walk it as shown.
   const [sortDirection, setSortDirectionState] = useState<'asc' | 'desc'>(initial.sortDirection);
   const position = useFeedListPosition(initial.currentId);
-  const { currentId, keepIds, keepLastOpened, limit, onRead, resetPages, select, setKeepIds, setPending, showOnly } = position;
+  const { currentId, keepIds, keepLastOpened, onRead, page, resetPages, select, setKeepIds, setPending, showOnly } = position;
   const filterRef = useRef(filter);
   filterRef.current = filter;
   const openRequestedPost = useCallback((itemId: string, nextSourceId: string | null) => {
@@ -139,11 +143,10 @@ function useFeedItemList(remember: boolean) {
     showOnly(itemId);
   }, [showOnly]);
   useRequestedFeedPost(remember, openRequestedPost);
-  const { fetchedItems, itemsLoaded } = useFeedItemsRead({
-    filter, groupName, keepIds, limit, onRead, order: sortDirection, query, sourceId
+  const { fetchedItems: items, itemsLoaded, readBefore } = useFeedItemsRead({
+    filter, groupName, keepIds, onRead, order: sortDirection, page, query, sourceId
   });
-  const items = fetchedItems;
-  const { currentIndex, hasMore, loadMore, step } = useFeedListStep(position, items, itemsLoaded);
+  const { currentIndex, hasBefore, hasMore, loadBefore, loadMore, step } = useFeedListStep(position, items, itemsLoaded, readBefore);
   const setQuery = useCallback((next: string) => {
     setQueryState(next);
     resetPages();
@@ -182,7 +185,7 @@ function useFeedItemList(remember: boolean) {
   }, [keepLastOpened]);
 
   return {
-    currentId, currentIndex, filter, groupName, hasMore, keepIds, items, itemsLoaded, loadMore, openAllFeeds, query, select, setFilter, setGroupName, setKeepIds, setQuery, setSortDirection, setSourceId,
+    currentId, currentIndex, filter, groupName, hasBefore, hasMore, keepIds, items, itemsLoaded, loadBefore, loadMore, openAllFeeds, query, select, setFilter, setGroupName, setKeepIds, setQuery, setSortDirection, setSourceId,
     showScope, sortDirection, sourceId, step
   };
 }
@@ -190,7 +193,7 @@ function useFeedItemList(remember: boolean) {
 type FeedItemListState = ReturnType<typeof useFeedItemList>;
 
 function useFeedListActions(list: FeedItemListState, t: Translate) {
-  const { currentId, filter, groupName, keepIds, query, setKeepIds, sortDirection, sourceId } = list;
+  const { currentId, filter, groupName, query, setKeepIds, sortDirection, sourceId } = list;
   const announceRead = useCallback((changed: string[]) => {
     if (changed.length === 0) return;
     setKeepIds((previous) => [...new Set([...previous, ...changed])]);
@@ -211,15 +214,9 @@ function useFeedListActions(list: FeedItemListState, t: Translate) {
   const markBelowRead = useCallback(async () => {
     const repository = getFeedRepository();
     if (!repository || !currentId) return;
-    // Below reaches past the pages loaded so far.
-    const listed = await repository.listItems({ filter, keepIds, limit: FEED_LIST_MAX, order: sortDirection, ...scopeArgs({ groupName, query, sourceId }) });
-    const index = listed.findIndex((item) => item.id === currentId);
-    if (index === -1) return;
-    const below = listed.slice(index + 1).filter((item) => !item.isRead).map((item) => item.id);
-    if (below.length === 0) return;
-    await repository.setRead(below, true);
-    announceRead(below);
-  }, [announceRead, currentId, filter, groupName, keepIds, query, sortDirection, sourceId]);
+    // Below reaches past the pages held, to the end of the list.
+    announceRead(await repository.markAllRead({ after: currentId, filter, order: sortDirection, ...scopeArgs({ groupName, query, sourceId }) }));
+  }, [announceRead, currentId, filter, groupName, query, sortDirection, sourceId]);
   return { markAllRead, markBelowRead };
 }
 
@@ -258,7 +255,7 @@ export function useFeedViewModel(t: Translate, { remember = false }: { remember?
   const actions = useFeedListActions(list, t);
   const tasks = useFeedTasks(t);
   return {
-    currentId: list.currentId, filter: list.filter, groupName: list.groupName, items: list.items, hasMore: list.hasMore, itemsLoaded: list.itemsLoaded, loadMore: list.loadMore, openAllFeeds: list.openAllFeeds, query: list.query, select: list.select,
+    currentId: list.currentId, filter: list.filter, groupName: list.groupName, items: list.items, hasBefore: list.hasBefore, hasMore: list.hasMore, itemsLoaded: list.itemsLoaded, loadBefore: list.loadBefore, loadMore: list.loadMore, openAllFeeds: list.openAllFeeds, query: list.query, select: list.select,
     setFilter: list.setFilter, setGroupName: list.setGroupName, setQuery: list.setQuery, setSourceId: list.setSourceId, showScope: list.showScope,
     setSortDirection: list.setSortDirection, sortDirection: list.sortDirection, sourceId: list.sourceId, step: list.step,
     ...actions, ...tasks, remoteSources, subscriptions,

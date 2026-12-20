@@ -4,7 +4,8 @@ import {
   FEED_ITEM_BY_ID_SQL,
   FEED_ITEM_FILTER_SQL,
   FEED_ITEM_JOINS,
-  FEED_LIST_MAX,
+  FEED_LIST_READ_MAX,
+  type FeedMarkReadQuery,
   feedUnreadPassQuery,
   FEED_UNREAD_COUNTS_SQL,
   feedItemListSql,
@@ -66,8 +67,9 @@ export async function listFeedSourcesPort(db: DbPort): Promise<FeedPhoneSource[]
 
 /** Newest first; `query` matches title or body like the desktop Feed search. */
 export async function listFeedItemsPort(db: DbPort, options: FeedItemListQuery = {}): Promise<FeedItemSummary[]> {
-  const { params, sql } = feedItemListSql(options, { localSubscriptions: false });
-  return (await db.query<FeedItemRow & { [column: string]: unknown }>(sql, params)).map(toFeedItemSummary);
+  const { params, reversed, sql } = feedItemListSql(options, { localSubscriptions: false });
+  const rows = (await db.query<FeedItemRow & { [column: string]: unknown }>(sql, params)).map(toFeedItemSummary);
+  return reversed ? rows.reverse() : rows;
 }
 
 export async function getFeedItemPort(db: DbPort, id: string): Promise<FeedItem | null> {
@@ -110,14 +112,14 @@ export async function setFeedItemsReadPort(db: DbPort, input: {
 }
 
 /** Marks every unread post matching the list query as read; returns those posts so the change can be undone. */
-export async function markFeedItemsReadPort(db: DbPort, query: Omit<FeedItemListQuery, 'keepIds' | 'limit'>, now?: string) {
+export async function markFeedItemsReadPort(db: DbPort, query: FeedMarkReadQuery, now?: string) {
   const changed: string[] = [];
   for (;;) {
     const listed = await listFeedItemsPort(db, feedUnreadPassQuery(query));
     const unread = listed.filter((item) => !item.isRead).map((item) => item.id);
     const marked = await setFeedItemsReadPort(db, { itemIds: unread, value: true, ...(now ? { now } : {}) });
     changed.push(...marked);
-    if (marked.length === 0 || listed.length < FEED_LIST_MAX || query.filter === 'saved') return changed;
+    if (marked.length === 0 || listed.length < FEED_LIST_READ_MAX || query.filter === 'saved') return changed;
   }
 }
 

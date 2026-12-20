@@ -80,7 +80,8 @@ export function FeedListColumns({ feed }: { feed: FeedModeValue }) {
         contentColumn={(
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <FeedListHeader feed={feed} />
-            <FeedItemList activeId={feed.model.currentId} hasMore={feed.model.hasMore} items={feed.model.items} loaded={feed.model.itemsLoaded} onLoadMore={feed.model.loadMore} onSelect={feed.model.select} showSource={feed.model.sourceId === null} />
+            <FeedItemList activeId={feed.model.currentId} hasBefore={feed.model.hasBefore} hasMore={feed.model.hasMore} items={feed.model.items}
+              loaded={feed.model.itemsLoaded} onLoadBefore={() => void feed.model.loadBefore()} onLoadMore={feed.model.loadMore} onSelect={feed.model.select} showSource={feed.model.sourceId === null} />
           </div>
         )}
       />

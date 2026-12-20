@@ -16,7 +16,7 @@ export function CompanionFeedItemRow(props: {
 }) {
   const { item, source } = props;
   const meta = item.siteName ?? source?.title;
-  return <button type="button" className={`${companionFeedRowClassName} items-start`} data-testid={`companion-feed-item-${item.id}`}
+  return <button type="button" className={`${companionFeedRowClassName} items-start`} data-testid={`companion-feed-item-${item.id}`} data-scroll-anchor={item.id}
     onClick={props.onOpen}>
     <FeedItemMark item={item} />
     <span className="min-w-0 flex-1">

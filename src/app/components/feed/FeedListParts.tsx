@@ -1,12 +1,11 @@
 import { Bookmark } from 'lucide-react';
 import { type CSSProperties, useMemo, useRef } from 'react';
 
-import { FEED_LIST_MAX } from '../../../../lib/core/feed/feedItemQueries';
 import { type FeedListGroup, feedGroupHeading, groupFeedItemsByDay } from '../../../../lib/core/feed/feedListGroups';
 import type { FeedItemSummary } from '../../../../lib/core/feed/feedStore';
 import { projectMarkdownDisplayText } from '../../../features/nodes/model/nodeListLabelProjection';
 import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
-import { LoadMoreSentinel } from '../../../shared/ui/LoadMoreSentinel';
+import { LoadMoreSentinel, useKeepScrollAnchor } from '../../../shared/ui/LoadMoreSentinel';
 
 import { FEED_ITEM_LIST_ID, focusFeedItemList } from './feedItemListFocus';
 import { feedSummaryFontSize, feedSummaryLines, feedTitleFontSize, feedTitleLines } from './feedListLines';
@@ -52,6 +51,7 @@ function FeedPostRow({ active, item, onSelect, showSource, summaryLines, titleLi
       className="relative scroll-mt-8 list-none"
       data-active={active ? 'true' : undefined}
       data-feed-read={item.isRead ? 'true' : 'false'}
+      data-scroll-anchor={item.id}
     >
       <button
         aria-current={active ? 'true' : undefined}
@@ -96,13 +96,16 @@ function FeedPostRow({ active, item, onSelect, showSource, summaryLines, titleLi
 }
 
 /** Feed post list: title first, then the opening, then source and date; a single subscription leaves out its own name. */
-export function FeedItemList({ activeId, hasMore = false, items, loaded = true, onLoadMore, onSelect, showSource = true }: {
+export function FeedItemList({ activeId, hasBefore = false, hasMore = false, items, loaded = true, onLoadBefore, onLoadMore, onSelect, showSource = true }: {
   activeId: string | null;
+  /** Whether pages above were let go; they are read back as the list nears its top. */
+  hasBefore?: boolean;
   /** Whether a further page waits; its first rows load as the list nears its end. */
   hasMore?: boolean;
   items: FeedItemSummary[];
   /** False until the first read has settled; an empty list is not announced before then. */
   loaded?: boolean;
+  onLoadBefore?: () => void;
   onLoadMore?: () => void;
   onSelect: (itemId: string) => void;
   showSource?: boolean;
@@ -118,9 +121,11 @@ export function FeedItemList({ activeId, hasMore = false, items, loaded = true, 
   const groups = useMemo(() => groupFeedItemsByDay(items), [items]);
   useRevealActiveRowOnOpen(scrollRef, activeId, items.length);
   useFollowActiveRow(scrollRef, activeId, items.length);
+  useKeepScrollAnchor(scrollRef, items[0]?.id);
   return (
     <div className="app-scrollbar workspace-region-main-topic flex min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-1.5 pb-4 pt-0.5 focus:outline-none" data-testid="feed-item-list" id={FEED_ITEM_LIST_ID} ref={scrollRef} style={fontSizes} tabIndex={-1}>
-      <section aria-label={t('desktop.feed.title')} className="flex w-full flex-1 flex-col">
+      <section aria-label={t('desktop.feed.title')} className="flex w-full flex-1 flex-col [overflow-anchor:none]">
+        {hasBefore && onLoadBefore ? <LoadMoreSentinel edge="top" key={`top-${items[0]?.id}`} onVisible={onLoadBefore} rootRef={scrollRef} /> : null}
         <ul className="m-0 p-0">
           {groups.map((group, index) => (
             <li className="list-none" key={`${group.dayKey}-${index}`}>
@@ -140,8 +145,7 @@ export function FeedItemList({ activeId, hasMore = false, items, loaded = true, 
             </li>
           ))}
         </ul>
-        {hasMore && onLoadMore ? <LoadMoreSentinel onVisible={onLoadMore} rootRef={scrollRef} /> : null}
-        {items.length >= FEED_LIST_MAX ? <p className="px-3 pt-4 text-ui-md text-foreground/50" role="status">{t('desktop.feed.listCapped', { count: FEED_LIST_MAX })}</p> : null}
+        {hasMore && onLoadMore ? <LoadMoreSentinel key={`end-${items.length}-${items[0]?.id}`} onVisible={onLoadMore} rootRef={scrollRef} /> : null}
         {loaded && items.length === 0 ? <p className="px-3 pt-4 text-ui-md text-foreground/50" role="status">{t('desktop.feed.empty')}</p> : null}
       </section>
     </div>
