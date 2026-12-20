@@ -70,6 +70,7 @@ export function saveRuntimePdfReaderSettings(settings: Record<string, string>) {
 }
 
 function withBundledDemoPdfViews(settings: Record<string, string>) {
+  if (Object.keys(bundledDemoPdfViews).length === 0) return settings;
   const key = APP_SETTINGS_STORAGE_KEYS.pdfDocumentViews;
   let saved: Record<string, unknown>;
   try {
