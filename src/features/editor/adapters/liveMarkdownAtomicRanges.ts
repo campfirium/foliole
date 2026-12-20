@@ -8,7 +8,6 @@ import { collectMarkdownMathRangesFromTree } from '../model/markdownMathRanges';
 
 import type { PreviewMarkdownParse } from './liveMarkdownDecorations';
 import type { EditedMathRange } from './liveMarkdownMathEditState';
-import { isMarkCaretSupported } from './markCaretSpans';
 
 function isHiddenMarker(source: string, from: number, to: number, decoration: Decoration) {
   return to - from <= 2 && decoration.spec.class === undefined && decoration.spec.widget === undefined &&
@@ -33,12 +32,11 @@ export function buildPreviewAtomicRangeSet(
   const ranges: Range<Decoration>[] = [];
   if (displayMode === 'source') return Decoration.none;
   const { markdownTree, source } = parsed;
-  const markCaretSupported = isMarkCaretSupported();
   let collectedTo = -1;
   decorations.between(0, source.length, (from, to, decoration) => {
     const atomicPrefix = decoration.spec.atomicListPrefix === true && !source.slice(from, to).includes('\n');
     if (atomicPrefix) ranges.push(decoration.range(from, to));
-    else if (markCaretSupported && from > collectedTo && isHiddenMarker(source, from, to, decoration)) {
+    else if (from > collectedTo && isHiddenMarker(source, from, to, decoration)) {
       const line = collectLineMarkerRanges(source, from);
       ranges.push(...line.ranges);
       collectedTo = line.lineTo;

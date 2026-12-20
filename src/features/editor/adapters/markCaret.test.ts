@@ -1,6 +1,6 @@
 import { undo } from '@codemirror/commands';
 import { EditorView } from '@codemirror/view';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { usesMacShortcutProjection } from '../../../shared/platform/runtime/operatingSystem';
 import { setEditorDisplayMode } from '../model/editorDisplayMode';
@@ -166,12 +166,4 @@ describe('the bold shortcut', () => {
     open(before);
     expect(press('b', usesMacShortcutProjection() ? { metaKey: true } : { ctrlKey: true })).toBe(after);
   });
-});
-
-it('stays off where touch is the main input, such as a phone browser', () => {
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    addEventListener: vi.fn(), addListener: vi.fn(), matches: query === '(pointer: coarse)', removeEventListener: vi.fn(), removeListener: vi.fn()
-  }));
-  open('**加粗|**');
-  expect(resolveMarkCaretTail(view!.state)).toBeNull();
 });

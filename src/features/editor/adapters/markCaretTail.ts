@@ -3,7 +3,7 @@ import { EditorView, layer, RectangleMarker, type LayerMarker } from '@codemirro
 
 import { MARK_PADDING_BLOCK } from './liveMarkdownTheme';
 import { pendingMarkEndAt } from './markCaretPending';
-import { hiddenMarkerRunsAt } from './markCaretSpans';
+import { hiddenMarkerRunsAt, isComposingMarkedText } from './markCaretSpans';
 
 /** Matches the native caret, which keeps this width at every text size. */
 const CARET_WIDTH = 1;
@@ -60,7 +60,7 @@ function readFontSize(view: EditorView, position: number) {
 
 function createCaretMarkers(view: EditorView) {
   // An input method draws its own marked text, so the native caret stays in charge while composing.
-  const side = view.hasFocus && !view.composing ? resolveMarkCaretTail(view.state) : null;
+  const side = view.hasFocus && !isComposingMarkedText(view) ? resolveMarkCaretTail(view.state) : null;
   if (!side) return [];
   const { head } = view.state.selection.main;
   const fontSize = readFontSize(view, head);

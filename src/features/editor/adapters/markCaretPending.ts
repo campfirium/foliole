@@ -1,5 +1,5 @@
 import { EditorState, StateEffect, StateField, type Transaction, type TransactionSpec } from '@codemirror/state';
-import { ViewPlugin, type EditorView } from '@codemirror/view';
+import { ViewPlugin, type EditorView, type ViewUpdate } from '@codemirror/view';
 
 import { type InlineMarkKind, trailingSpace } from '../model/inlineMarkSpans';
 
@@ -34,10 +34,11 @@ export function pendingMarkEndAt(state: EditorState, position: number) {
   return pending?.at === position ? pending : null;
 }
 
-function joinText(state: EditorState, pending: PendingMarkEnd, text: string): TransactionSpec {
-  const { at, markers, markersFrom, textFrom } = pending;
+/** Moves the markers behind `text`, which replaces everything between them and the caret. */
+function joinText(pending: PendingMarkEnd, text: string): TransactionSpec & { changes: { from: number; insert: string; to: number } } {
+  const { at, markers, markersFrom } = pending;
   const trailing = trailingSpace(text);
-  const inner = state.sliceDoc(markersFrom + markers.length, textFrom) + text.slice(0, text.length - trailing.length);
+  const inner = text.slice(0, text.length - trailing.length);
   const closedAt = markersFrom + inner.length;
   const end = closedAt + markers.length + trailing.length;
   return {
@@ -54,18 +55,26 @@ export function continuePendingMark(
 ): TransactionSpec | null {
   const { startState } = transaction;
   const pending = pendingMarkEndAt(startState, startState.selection.main.head);
-  if (!pending || change.insert.includes('\n') || change.to !== pending.at) return null;
+  if (!pending || change.to !== pending.at) return null;
   const { at, markers, markersFrom, textFrom } = pending;
+  const spacesFrom = markersFrom + markers.length;
   const end = change.from + change.insert.length;
-  if (transaction.isUserEvent('input.type.compose') && change.from >= textFrom) {
+  const unjoined = at !== textFrom;
+  if (change.insert.includes('\n')) {
+    if (!unjoined || change.from !== at) return null;
+    const { from, insert, to } = joinText(pending, startState.sliceDoc(spacesFrom, at)).changes;
+    const split = insert + change.insert;
+    return { changes: { from, insert: split, to }, selection: { anchor: from + split.length } };
+  }
+  // Android can look finished in the middle of a composition, so only `joinComposedText` moves its text.
+  if (change.from >= textFrom && (unjoined || transaction.isUserEvent('input.type.compose'))) {
     return { changes: change, effects: setPendingMarkEnd.of({ ...pending, at: end }), selection: { anchor: end } };
   }
-  if (change.from === at && (change.insert.trim() || (change.insert && at !== textFrom))) {
-    return joinText(startState, pending, startState.sliceDoc(textFrom, at) + change.insert);
+  // Keyboards also replace the space just typed, as when two spaces become a period.
+  if (change.from >= spacesFrom && change.insert.trim()) {
+    return joinText(pending, startState.sliceDoc(spacesFrom, change.from) + change.insert);
   }
-  if (at !== textFrom) return null;
-  const spacesFrom = markersFrom + markers.length;
-  if (change.insert.trim() || change.from < spacesFrom) return null;
+  if (unjoined || change.insert.trim() || change.from < spacesFrom) return null;
   return end === spacesFrom
     ? { changes: change, selection: { anchor: markersFrom } }
     : { changes: change, effects: setPendingMarkEnd.of({ ...pending, at: end, textFrom: end }), selection: { anchor: end } };
@@ -76,30 +85,64 @@ const COMPOSITION_SETTLE_MS = 60;
 
 /** Text from an input method joins once the composition is over, so its marked text is never redrawn. */
 const joinComposedText = ViewPlugin.fromClass(class {
+  private composing = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
+
+  private editContext: EventTarget | null = null;
 
   constructor(private readonly view: EditorView) {}
 
-  schedule() {
+  update(update: ViewUpdate) {
+    this.followEditContext();
+    const pending = update.docChanged && !this.composing ? update.state.field(pendingMarkEndField) : null;
+    if (pending && pending.at !== pending.textFrom) this.schedule();
+  }
+
+  readonly begin = () => {
+    this.composing = true;
+    clearTimeout(this.timer);
+  };
+
+  readonly finish = () => {
+    this.composing = false;
+    this.schedule();
+  };
+
+  private schedule() {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.join(), COMPOSITION_SETTLE_MS);
   }
 
   destroy() {
     clearTimeout(this.timer);
+    this.listen('removeEventListener');
+  }
+
+  /** Android reports compositions here instead of on the content element, and only while the text is editable. */
+  private followEditContext() {
+    const { editContext = null } = this.view.contentDOM as HTMLElement & { editContext?: EventTarget | null };
+    if (editContext === this.editContext) return;
+    this.listen('removeEventListener');
+    this.editContext = editContext;
+    this.composing = false;
+    this.listen('addEventListener');
+  }
+
+  private listen(method: 'addEventListener' | 'removeEventListener') {
+    this.editContext?.[method]('compositionstart', this.begin);
+    this.editContext?.[method]('compositionend', this.finish);
   }
 
   private join() {
-    const { composing, state } = this.view;
+    const { state } = this.view;
     const pending = state.field(pendingMarkEndField);
-    if (!pending || pending.at === pending.textFrom || composing) return;
-    this.view.dispatch({ ...joinText(state, pending, state.sliceDoc(pending.textFrom, pending.at)), userEvent: 'input.format' });
+    if (!pending || pending.at === pending.textFrom || this.composing || this.view.composing) return;
+    this.view.dispatch({ ...joinText(pending, state.sliceDoc(pending.markersFrom + pending.markers.length, pending.at)), userEvent: 'input.format' });
   }
 }, {
   eventObservers: {
-    compositionend() {
-      this.schedule();
-    }
+    compositionend() { this.finish(); },
+    compositionstart() { this.begin(); }
   }
 });
 

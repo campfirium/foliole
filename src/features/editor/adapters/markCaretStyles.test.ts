@@ -98,15 +98,21 @@ describe('spaces at the end of styled text', () => {
     open('*|ab*');
     expect(type(' ')).toBe(' *|ab*');
   });
+});
 
-  it('join committed input method text when typing goes on at once', () => {
+describe('input method text after a space at the end of styled text', () => {
+  it('joins once committed when typing goes on at once', () => {
+    vi.useFakeTimers();
     open('*ab|*');
     type(' ');
     view!.dispatch({ changes: { from: 5, insert: '字' }, selection: { anchor: 6 }, userEvent: 'input.type.compose' });
-    expect(type('x')).toBe('*ab 字x|*');
+    type('x');
+    vi.advanceTimersByTime(100);
+    expect(shown()).toBe('*ab 字x|*');
+    vi.useRealTimers();
   });
 
-  it('join input method text only after it is committed', () => {
+  it('joins only after it is committed', () => {
     vi.useFakeTimers();
     open('*ab|*');
     type(' ');

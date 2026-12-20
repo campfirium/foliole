@@ -7,7 +7,7 @@ import { toggleMarkInLines } from '../model/inlineMarkToggle';
 
 import { resolveEditorDisplayMode } from './liveMarkdownState';
 import { pendingMarkEndAt } from './markCaretPending';
-import { hiddenMarkerRunsAt, isMarkCaretSupported, inlineMarkSpansAt } from './markCaretSpans';
+import { hiddenMarkerRunsAt, inlineMarkSpansAt } from './markCaretSpans';
 
 function directed(range: SelectionRange, from: number, to: number): [number, number] {
   return range.anchor <= range.head ? [from, to] : [to, from];
@@ -107,7 +107,7 @@ const toggleMark = (kind: ShortcutMark): Command => (view) => {
   const { doc, readOnly, selection } = view.state;
   if (readOnly) return false;
   const { main } = selection;
-  if (selection.ranges.length !== 1 || resolveEditorDisplayMode(view.state) === 'source' || !isMarkCaretSupported()) {
+  if (selection.ranges.length !== 1 || resolveEditorDisplayMode(view.state) === 'source') {
     return PLAIN_TOGGLES[kind](view);
   }
   if (main.empty) return toggleMarkAtCaret(view, kind);

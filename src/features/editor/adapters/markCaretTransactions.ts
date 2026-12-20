@@ -15,13 +15,17 @@ function settleCaret(transaction: Transaction): Transaction | readonly Transacti
   if (!selection || selection.ranges.length !== 1 || !selection.main.empty || transaction.startState.readOnly) return transaction;
   const { head } = selection.main;
   const clicked = transaction.isUserEvent('select.pointer');
+  const previous = transaction.startState.selection.main.head;
   for (const run of hiddenMarkerRunsAt(transaction.startState, head)) {
     if (head < run.from || head > run.to) continue;
     // Clicks settle outside the styled text; nothing ever rests between the two characters of a marker.
     const insideMarker = run.spans.some((span) =>
       (span.from < head && head < span.contentFrom) || (span.contentTo < head && head < span.to));
     const outside = run.closing ? run.to : run.from;
-    if (head !== outside && (clicked || insideMarker)) return [transaction, { selection: { anchor: outside }, sequential: true }];
+    // A keyboard that moves the caret by single characters crosses the whole edge instead of sticking to it.
+    const crossed = previous === run.from ? run.to : previous === run.to ? run.from : outside;
+    const target = clicked ? outside : crossed;
+    if (head !== target && (clicked || insideMarker)) return [transaction, { selection: { anchor: target }, sequential: true }];
   }
   return transaction;
 }

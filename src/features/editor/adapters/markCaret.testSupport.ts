@@ -13,6 +13,7 @@ import { structuredListKeymap } from './codeMirrorStructuredListKeymap';
 import { markdownLinePlugin } from './liveMarkdownLinePlugin';
 import { markCaretKeymap } from './markCaretCommands';
 import { pendingMarkEnd } from './markCaretPending';
+import { markCaretTap } from './markCaretTap';
 import { markCaretInputHandler, markCaretTransactionFilter } from './markCaretTransactions';
 
 /** Opens one editor per test with the caret extensions and the keymaps they cooperate with. */
@@ -37,7 +38,8 @@ export function open(marked: string) {
         markCaretKeymap,
         pendingMarkEnd,
         markCaretTransactionFilter,
-        markCaretInputHandler
+        markCaretInputHandler,
+        markCaretTap
       ],
       selection: EditorSelection.single(anchor, head)
     })

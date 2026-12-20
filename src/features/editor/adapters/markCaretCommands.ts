@@ -3,11 +3,11 @@ import { Direction, keymap, type Command, type EditorView } from '@codemirror/vi
 
 import { isHiddenBetween, type HiddenMarkerRun } from '../model/inlineMarkSpans';
 
-import { hiddenMarkerRunsAt } from './markCaretSpans';
+import { hiddenMarkerRunsAt, isComposingMarkedText } from './markCaretSpans';
 
 function editableCaret(view: EditorView) {
   const { readOnly, selection } = view.state;
-  if (view.composing || readOnly || selection.ranges.length !== 1 || !selection.main.empty) return null;
+  if (isComposingMarkedText(view) || readOnly || selection.ranges.length !== 1 || !selection.main.empty) return null;
   return selection.main.head;
 }
 

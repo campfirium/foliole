@@ -8,6 +8,7 @@ import { liveMarkdownTheme } from './liveMarkdownTheme';
 import { markCaretKeymap } from './markCaretCommands';
 import { pendingMarkEnd } from './markCaretPending';
 import { markCaretTail } from './markCaretTail';
+import { markCaretTap } from './markCaretTap';
 import { markCaretInputHandler, markCaretTransactionFilter } from './markCaretTransactions';
 import { markdownImagePreviewUpdates } from './markdownImagePreviewBindings';
 
@@ -25,6 +26,7 @@ export function createLiveMarkdownExtensions() {
     markCaretTransactionFilter,
     markCaretInputHandler,
     markCaretTail,
+    markCaretTap,
     markdownInteractionHandlers
   ];
 }
