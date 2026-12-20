@@ -3,7 +3,7 @@
   "settings.backups.search.sectionTitle": "Pesquisar no conteúdo dos backups",
   "settings.backups.search.terms": "pesquisa em backups|pesquisar nos backups",
   "settings.backups.search.description": "Descompacta os backups existentes um de cada vez e pesquisa seu conteúdo.",
-  "settings.backups.search.action": "Pesquisar no conteúdo dos backups",
+  "settings.backups.search.action": "Pesquisar",
   "settings.backups.search.title": "Pesquisar no conteúdo dos backups",
   "settings.backups.search.input": "Termo de pesquisa",
   "settings.backups.search.placeholder": "Digite um termo de pesquisa",

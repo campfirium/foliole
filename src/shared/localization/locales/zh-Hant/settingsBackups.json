@@ -3,7 +3,7 @@
   "settings.backups.search.sectionTitle": "搜尋備份內容",
   "settings.backups.search.terms": "備份搜尋|搜尋備份內容",
   "settings.backups.search.description": "逐份解壓縮現有備份，搜尋其中的內容。",
-  "settings.backups.search.action": "搜尋備份內容",
+  "settings.backups.search.action": "搜尋",
   "settings.backups.search.title": "搜尋備份內容",
   "settings.backups.search.input": "搜尋詞",
   "settings.backups.search.placeholder": "輸入關鍵字",

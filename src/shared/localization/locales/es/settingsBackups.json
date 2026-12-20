@@ -3,7 +3,7 @@
   "settings.backups.search.sectionTitle": "Buscar en el contenido de las copias",
   "settings.backups.search.terms": "búsqueda de copias de seguridad|buscar en copias de seguridad",
   "settings.backups.search.description": "Descomprime las copias existentes una por una y busca en su contenido.",
-  "settings.backups.search.action": "Buscar en el contenido de las copias",
+  "settings.backups.search.action": "Buscar",
   "settings.backups.search.title": "Buscar en el contenido de las copias",
   "settings.backups.search.input": "Término de búsqueda",
   "settings.backups.search.placeholder": "Escribe un término de búsqueda",

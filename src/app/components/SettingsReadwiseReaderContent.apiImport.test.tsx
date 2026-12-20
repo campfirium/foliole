@@ -68,7 +68,7 @@ it('keeps sync without cleanup alongside import rules', async () => {
   expect(screen.queryByRole('button', { name: 'Preview import' })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Connect Readwise' })).toBeInTheDocument();
   for (const name of ['Connect Readwise', 'Sync now']) {
-    expect(screen.getByRole('button', { name })).toHaveClass('w-36', 'min-h-8');
+    expect(screen.getByRole('button', { name })).toHaveClass('min-w-36', 'min-h-8');
   }
   expect(screen.queryByText('Migrate existing Topics')).not.toBeInTheDocument();
 });

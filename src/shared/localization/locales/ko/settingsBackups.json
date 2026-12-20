@@ -3,7 +3,7 @@
   "settings.backups.search.sectionTitle": "백업 내용 검색",
   "settings.backups.search.terms": "백업 검색|백업 내용 검색",
   "settings.backups.search.description": "기존 백업을 하나씩 압축 해제하여 내용을 검색합니다.",
-  "settings.backups.search.action": "백업 내용 검색",
+  "settings.backups.search.action": "검색",
   "settings.backups.search.title": "백업 내용 검색",
   "settings.backups.search.input": "검색어",
   "settings.backups.search.placeholder": "검색어 입력",

@@ -3,7 +3,7 @@
   "settings.backups.search.sectionTitle": "Поиск по содержимому резервных копий",
   "settings.backups.search.terms": "поиск по резервным копиям|искать в резервных копиях",
   "settings.backups.search.description": "Поочерёдно распаковывать существующие резервные копии и искать в их содержимом.",
-  "settings.backups.search.action": "Поиск по содержимому резервных копий",
+  "settings.backups.search.action": "Найти",
   "settings.backups.search.title": "Поиск по содержимому резервных копий",
   "settings.backups.search.input": "Поисковый запрос",
   "settings.backups.search.placeholder": "Введите поисковый запрос",

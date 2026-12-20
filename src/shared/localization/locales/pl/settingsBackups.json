@@ -3,7 +3,7 @@
   "settings.backups.search.sectionTitle": "Przeszukaj zawartość kopii zapasowych",
   "settings.backups.search.terms": "wyszukiwanie w kopiach zapasowych|przeszukaj kopie zapasowe",
   "settings.backups.search.description": "Rozpakowuj istniejące kopie zapasowe po kolei i przeszukuj ich zawartość.",
-  "settings.backups.search.action": "Przeszukaj zawartość kopii zapasowych",
+  "settings.backups.search.action": "Szukaj",
   "settings.backups.search.title": "Przeszukaj zawartość kopii zapasowych",
   "settings.backups.search.input": "Wyszukiwana fraza",
   "settings.backups.search.placeholder": "Wpisz wyszukiwaną frazę",

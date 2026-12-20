@@ -8,7 +8,7 @@ export { SettingsSection } from './SettingsSection';
 
 export { SettingsRow } from './SettingsRow';
 
-export const SETTINGS_ACTION_BUTTON_WIDTH_CLASS_NAME = 'w-36';
+export const SETTINGS_ACTION_BUTTON_WIDTH_CLASS_NAME = 'min-w-36';
 export const SETTINGS_INPUT_WIDTH_CLASS_NAME = 'flex-[0_0_160px] max-w-full';
 export const SETTINGS_AUTO_CONTROL_WIDTH_CLASS_NAME = 'flex-[0_0_auto] max-w-full';
 export const SETTINGS_COMPOUND_CONTROL_WIDTH_CLASS_NAME = SETTINGS_AUTO_CONTROL_WIDTH_CLASS_NAME;
@@ -71,7 +71,7 @@ export function settingsCompactFieldClassName(className?: string) {
 
 export function settingsButtonClassName(className?: string) {
   return cn(
-    'inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-settings-control-border bg-settings-control px-3 text-ui-md text-foreground/88 transition-colors',
+    'inline-flex h-9 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-settings-control-border bg-settings-control px-3 text-ui-md text-foreground/88 transition-colors',
     'hover:border-settings-control-border-hover hover:bg-settings-control-hover hover:text-foreground',
     'active:bg-settings-control-active focus-visible:border-settings-control-border-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
     'disabled:pointer-events-none disabled:opacity-45',

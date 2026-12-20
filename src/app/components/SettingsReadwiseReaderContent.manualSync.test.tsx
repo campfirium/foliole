@@ -78,7 +78,7 @@ it('keeps manual Readwise sync status compact while running', async () => {
 it('uses the shared fixed action size for folder sync without cleanup', () => {
   renderManualSyncHarness(vi.fn());
 
-  expect(screen.getByRole('button', { name: 'Sync now' })).toHaveClass('w-36', 'min-h-8');
+  expect(screen.getByRole('button', { name: 'Sync now' })).toHaveClass('min-w-36', 'min-h-8');
   expect(screen.queryByRole('button', { name: 'Clean up...' })).not.toBeInTheDocument();
 });
 

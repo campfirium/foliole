@@ -102,7 +102,7 @@
   "desktop.importSource.folder.notUsed": "Не используется",
   "desktop.importSource.folder.source": "Источник {index}",
   "desktop.importSource.folder.sourceFallback": "Исходная папка",
-  "desktop.importSource.preview": "Предварительный просмотр",
+  "desktop.importSource.preview": "Просмотр",
   "desktop.importSource.enabled": "Включено",
   "desktop.importSource.readyToEnable": "Готов включить",
   "desktop.importSource.needsPreview": "Требуется предварительный просмотр",

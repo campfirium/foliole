@@ -4,7 +4,7 @@ export const SETTINGS_ACTION_TABLE_IMPORT_SOURCE_COLUMNS_CLASS_NAME = '[grid-tem
 export const SETTINGS_ACTION_TABLE_EXTERNAL_LIBRARY_COLUMNS_CLASS_NAME = '[grid-template-columns:minmax(132px,0.72fr)_minmax(120px,0.62fr)_minmax(120px,0.62fr)_minmax(120px,0.5fr)_104px]';
 
 export function settingsActionTableClassName(className?: string) {
-  return cn('w-full min-w-0 overflow-hidden rounded-md bg-settings-group', className);
+  return cn('w-full min-w-0 overflow-x-auto rounded-md bg-settings-group', className);
 }
 
 export function settingsActionTableHeaderClassName(columnsClassName: string, className?: string) {

@@ -69,7 +69,7 @@ function TagShortcutGrid(props: {
     return (
       <div className="grid min-h-[5rem] grid-cols-5 gap-2">
         <button className="inline-flex h-9 min-w-0 items-center justify-start rounded-md border border-border-strong bg-settings-control px-3 text-ui-md text-foreground" onMouseDown={(event) => event.preventDefault()} onClick={props.onCreate} tabIndex={-1} type="button">
-          Enter + {props.draftValue.trim()}
+          <span className="min-w-0 truncate">Enter + {props.draftValue.trim()}</span>
         </button>
       </div>
     );

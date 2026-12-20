@@ -5,7 +5,7 @@ export const ZH_HANS_SETTINGS_BACKUP_SEARCH_TRANSLATIONS: Partial<Record<Transla
   'settings.backups.search.sectionTitle': '搜索备份内容',
   'settings.backups.search.terms': '备份搜索|查找备份内容|搜备份',
   'settings.backups.search.description': '逐份解压现有备份，搜索其中的内容。',
-  'settings.backups.search.action': '搜索备份内容',
+  'settings.backups.search.action': '搜索',
   'settings.backups.search.title': '搜索备份内容',
   'settings.backups.search.input': '搜索词',
   'settings.backups.search.placeholder': '输入关键词',

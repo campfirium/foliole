@@ -3,7 +3,7 @@
   "settings.backups.search.sectionTitle": "Sicherungsinhalte durchsuchen",
   "settings.backups.search.terms": "Backupsuche|Backups durchsuchen",
   "settings.backups.search.description": "Vorhandene Sicherungen nacheinander entpacken und ihre Inhalte durchsuchen.",
-  "settings.backups.search.action": "Sicherungsinhalte durchsuchen",
+  "settings.backups.search.action": "Suchen",
   "settings.backups.search.title": "Sicherungsinhalte durchsuchen",
   "settings.backups.search.input": "Suchbegriff",
   "settings.backups.search.placeholder": "Suchbegriff eingeben",

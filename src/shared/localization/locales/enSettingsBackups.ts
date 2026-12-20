@@ -3,7 +3,7 @@ export const EN_SETTINGS_BACKUP_SEARCH_TRANSLATIONS = {
   'settings.backups.search.sectionTitle': 'Search backup content',
   'settings.backups.search.terms': 'backup search|search backups',
   'settings.backups.search.description': 'Unpack existing backups one at a time and search their contents.',
-  'settings.backups.search.action': 'Search backup content',
+  'settings.backups.search.action': 'Search',
   'settings.backups.search.title': 'Search backup content',
   'settings.backups.search.input': 'Search term',
   'settings.backups.search.placeholder': 'Enter a search term',

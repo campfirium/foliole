@@ -3,7 +3,7 @@
   "settings.backups.search.sectionTitle": "Rechercher dans le contenu des sauvegardes",
   "settings.backups.search.terms": "recherche dans les sauvegardes|rechercher dans les sauvegardes",
   "settings.backups.search.description": "Décompresse les sauvegardes existantes une par une et recherche dans leur contenu.",
-  "settings.backups.search.action": "Rechercher dans le contenu des sauvegardes",
+  "settings.backups.search.action": "Rechercher",
   "settings.backups.search.title": "Rechercher dans le contenu des sauvegardes",
   "settings.backups.search.input": "Terme de recherche",
   "settings.backups.search.placeholder": "Saisissez un terme de recherche",
