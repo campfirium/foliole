@@ -1,12 +1,9 @@
-import { useEffect, useMemo, type MutableRefObject } from 'react';
+import { useMemo, type MutableRefObject } from 'react';
 
 import type { FeedItemWithLibraryMatch } from '../../../../lib/platform/nativeFeedContract';
 import type { EditorAdapter } from '../../../features/editor/adapters/EditorAdapter';
 import { useAppearanceSettings } from '../../../features/settings/context/AppearanceSettingsProvider';
-import { hasWorkspaceRuntimeRepository } from '../../../shared/platform/workspaceRuntimeRepository';
 import { HighlightRangeHandles } from '../../../shared/ui/HighlightRangeHandles';
-import { ensureWorkspaceNodeDocumentReady } from '../../../store/workspaceNodePreparation';
-import { isNodeDocumentLoaded } from '../../../store/workspaceRendererBoundary';
 import { useWorkspaceStore } from '../../../store/workspaceStore';
 import { useEditorContextCommands } from '../../hooks/useEditorContextCommands';
 import { DocumentPanelContextMenu } from '../DocumentPanelContextMenu';
@@ -16,22 +13,6 @@ import { createFeedDraftNode, useFeedFirstAnnotation } from './feedFirstAnnotati
 import { useFeedTopicAnnotationActions } from './feedSelectionAnnotation';
 
 const noop = () => undefined;
-
-/**
- * Loads the bodies of a post's highlights, clozes and notes. A body that is not loaded would show
- * an empty note when its toolbar opens, and saving it would overwrite the saved excerpt.
- */
-function useAnnotationBodiesLoaded(nodeId: string) {
-  const nodesById = useWorkspaceStore((state) => state.nodesById);
-  const pendingIds = useMemo(() => Object.values(nodesById)
-    .filter((node) => node.parentNodeId === nodeId && node.anchorLink && !isNodeDocumentLoaded(node))
-    .map((node) => node.id)
-    .join('\n'), [nodeId, nodesById]);
-  useEffect(() => {
-    if (!pendingIds || !hasWorkspaceRuntimeRepository()) return;
-    for (const id of pendingIds.split('\n')) void ensureWorkspaceNodeDocumentReady(id, { keepWarm: true });
-  }, [pendingIds]);
-}
 
 function FeedAnnotationMenu({ commands, menu, onOpenNode }: {
   commands: ReturnType<typeof useEditorContextCommands>;
@@ -90,7 +71,6 @@ export function FeedAnnotationSurface({ draft = false, editorRef, item, nodeId, 
   const firstAnnotation = useFeedFirstAnnotation({ editorRef, item, onOpenNode, readerBodyStart });
   const trashedNodeIds = useWorkspaceStore((state) => state.trashedNodeIds);
   const store = useWorkspaceStore.getState();
-  useAnnotationBodiesLoaded(nodeId);
   const commands = useEditorContextCommands({
     activeNodeId: nodeId,
     createChildNode: store.createChildNode,
