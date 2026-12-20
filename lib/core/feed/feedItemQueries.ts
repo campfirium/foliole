@@ -64,8 +64,16 @@ export function toFeedItemSummary(row: FeedItemRow): FeedItemSummary {
 
 /** Posts per page of a Feed list; scrolling to its end asks for the next page. */
 export const FEED_LIST_PAGE_SIZE = 500;
-/** The most posts one read returns; marking a whole list read works through this many. */
-export const FEED_LIST_MAX = 20000;
+/**
+ * The most posts one list shows: every loaded row is rendered, so the list stops here and says so; older posts stay
+ * reachable through a single feed or search. Marking a whole list read is not bound by it.
+ */
+export const FEED_LIST_MAX = 5000;
+
+/** Mark-all-read reads unread posts only, so each pass reaches the next ones; a saved list is short and read once. */
+export function feedUnreadPassQuery(query: Omit<FeedItemListQuery, 'keepIds' | 'limit'>): FeedItemListQuery {
+  return { ...query, filter: query.filter === 'saved' ? 'saved' : 'unread', limit: FEED_LIST_MAX };
+}
 
 export interface FeedItemListQuery {
   filter?: FeedItemFilter;
@@ -241,8 +249,14 @@ export function setFeedItemsRead(sqlite: DatabaseMigrationTarget, input: {
   })();
 }
 
-/** Marks every unread post matching the list query as read; returns those posts so the change can be undone. */
+/** Marks every unread post matching the list query as read, however many; returns them so the change can be undone. */
 export function markFeedItemsRead(sqlite: DatabaseMigrationTarget, query: Omit<FeedItemListQuery, 'keepIds' | 'limit'>, now?: string) {
-  const unread = listFeedItems(sqlite, { ...query, limit: FEED_LIST_MAX }).filter((item) => !item.isRead).map((item) => item.id);
-  return setFeedItemsRead(sqlite, { itemIds: unread, value: true, ...(now ? { now } : {}) });
+  const changed: string[] = [];
+  for (;;) {
+    const listed = listFeedItems(sqlite, feedUnreadPassQuery(query));
+    const unread = listed.filter((item) => !item.isRead).map((item) => item.id);
+    const marked = setFeedItemsRead(sqlite, { itemIds: unread, value: true, ...(now ? { now } : {}) });
+    changed.push(...marked);
+    if (marked.length === 0 || listed.length < FEED_LIST_MAX || query.filter === 'saved') return changed;
+  }
 }

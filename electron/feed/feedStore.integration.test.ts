@@ -6,6 +6,7 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, expect, it } from 'vitest';
 
+import { FEED_LIST_MAX } from '../../lib/core/feed/feedItemQueries.js';
 import { ensureFeedSidecar, FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/feedSidecarSchema.js';
 import {
   countFeedItemsBySource,
@@ -240,4 +241,18 @@ it('turns ignored posts into read ones when the sidecar upgrades, with sync reco
   expect(state(ignored)).toEqual({ content_hash: hashOf(ignored), sync_dirty: 1 });
   expect(state(kept)).toEqual({ content_hash: hashOf(kept), sync_dirty: 0 });
   expect(sqlite.pragma('feed.user_version', { simple: true })).toBe(8);
+});
+
+it('marks every unread post read, also past what one list shows', () => {
+  const source = insertFeedSubscription(sqlite, { feedUrl: 'https://example.com/feed', siteUrl: null, title: 'Example' });
+  const items = Array.from({ length: FEED_LIST_MAX + 3 }, (_, index) => ({
+    ...item(index), publishedAt: new Date(Date.UTC(2025, 0, 1) + index * 60_000).toISOString()
+  }));
+  // One fetch takes in a bounded number of posts, so the list is built over many.
+  for (let start = 0; start < items.length; start += 50) {
+    ingestFeedItems(sqlite, { firstFetch: false, items: items.slice(start, start + 50), siteName: null, sourceId: source.id });
+  }
+  expect(listFeedItems(sqlite, { filter: 'unread', limit: FEED_LIST_MAX * 2 })).toHaveLength(FEED_LIST_MAX);
+  expect(markFeedItemsRead(sqlite, { filter: 'all' })).toHaveLength(FEED_LIST_MAX + 3);
+  expect(countUnreadFeedItems(sqlite)).toEqual({});
 });

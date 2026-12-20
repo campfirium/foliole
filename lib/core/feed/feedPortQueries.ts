@@ -5,6 +5,7 @@ import {
   FEED_ITEM_FILTER_SQL,
   FEED_ITEM_JOINS,
   FEED_LIST_MAX,
+  feedUnreadPassQuery,
   FEED_UNREAD_COUNTS_SQL,
   feedItemListSql,
   type FeedItemListQuery,
@@ -110,8 +111,14 @@ export async function setFeedItemsReadPort(db: DbPort, input: {
 
 /** Marks every unread post matching the list query as read; returns those posts so the change can be undone. */
 export async function markFeedItemsReadPort(db: DbPort, query: Omit<FeedItemListQuery, 'keepIds' | 'limit'>, now?: string) {
-  const unread = (await listFeedItemsPort(db, { ...query, limit: FEED_LIST_MAX })).filter((item) => !item.isRead).map((item) => item.id);
-  return setFeedItemsReadPort(db, { itemIds: unread, value: true, ...(now ? { now } : {}) });
+  const changed: string[] = [];
+  for (;;) {
+    const listed = await listFeedItemsPort(db, feedUnreadPassQuery(query));
+    const unread = listed.filter((item) => !item.isRead).map((item) => item.id);
+    const marked = await setFeedItemsReadPort(db, { itemIds: unread, value: true, ...(now ? { now } : {}) });
+    changed.push(...marked);
+    if (marked.length === 0 || listed.length < FEED_LIST_MAX || query.filter === 'saved') return changed;
+  }
 }
 
 /** A post that matched the library search, with a short window of text around the match instead of its body. */

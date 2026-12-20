@@ -1,6 +1,7 @@
 import { Bookmark } from 'lucide-react';
 import { type CSSProperties, useMemo, useRef } from 'react';
 
+import { FEED_LIST_MAX } from '../../../../lib/core/feed/feedItemQueries';
 import { type FeedListGroup, feedGroupHeading, groupFeedItemsByDay } from '../../../../lib/core/feed/feedListGroups';
 import type { FeedItemSummary } from '../../../../lib/core/feed/feedStore';
 import { projectMarkdownDisplayText } from '../../../features/nodes/model/nodeListLabelProjection';
@@ -140,6 +141,7 @@ export function FeedItemList({ activeId, hasMore = false, items, loaded = true, 
           ))}
         </ul>
         {hasMore && onLoadMore ? <LoadMoreSentinel onVisible={onLoadMore} rootRef={scrollRef} /> : null}
+        {items.length >= FEED_LIST_MAX ? <p className="px-3 pt-4 text-ui-md text-foreground/50" role="status">{t('desktop.feed.listCapped', { count: FEED_LIST_MAX })}</p> : null}
         {loaded && items.length === 0 ? <p className="px-3 pt-4 text-ui-md text-foreground/50" role="status">{t('desktop.feed.empty')}</p> : null}
       </section>
     </div>

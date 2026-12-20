@@ -68,6 +68,8 @@ export function CompanionFeedItemsView(props: {
     <FeedItemGroups items={items ?? []} renderRow={(item) => <CompanionFeedItemRow item={item} source={icons.get(item.sourceId)} showSource={!sourceId}
       onOpen={() => props.onOpen(item.id, (items ?? []).map((entry) => entry.id))} />} />
     {hasMore ? <LoadMoreSentinel onVisible={loadMore} /> : null}
+    {items && items.length >= FEED_LIST_MAX
+      ? <p role="status" className="py-4 text-center text-[13px] text-companion-text-secondary">{t('desktop.feed.listCapped', { count: FEED_LIST_MAX })}</p> : null}
   </>);
 }
 

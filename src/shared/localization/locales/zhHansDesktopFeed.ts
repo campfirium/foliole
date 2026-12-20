@@ -78,6 +78,7 @@ export const ZH_HANS_DESKTOP_FEED_TRANSLATIONS: Partial<Record<TranslationKey, s
   'desktop.feed.gap.adviceCloudFetchingCheck': '云端抓取已开启却仍有断档：看看下方最近一次收取是否成功。',
   'desktop.feed.readingTime': '{count} 分钟',
   'desktop.feed.empty': '这里没有文章。',
+  'desktop.feed.listCapped': '列表最多显示 {count} 篇，其余的可进入单个订阅或用搜索查找。',
   'desktop.feed.noSubscriptions': '还没有订阅。点 ＋ 添加一个。',
   'desktop.feed.noSyncedSubscriptions': '在电脑上添加的订阅，同步后会出现在这里。',
   'desktop.feed.openInLibrary': '在资料库中打开',

@@ -76,6 +76,7 @@ export const EN_DESKTOP_FEED_TRANSLATIONS = {
   'desktop.feed.gap.adviceCloudFetchingCheck': 'Cloud Fetching is on but gaps remain: check whether its last collection below succeeded.',
   'desktop.feed.readingTime': '{count} min',
   'desktop.feed.empty': 'No posts here.',
+  'desktop.feed.listCapped': 'This list shows up to {count} posts. Open a single feed or search to find the rest.',
   'desktop.feed.noSubscriptions': 'No subscriptions yet. Add one with +.',
   'desktop.feed.noSyncedSubscriptions': 'Subscriptions added on a computer show up here after syncing.',
   'desktop.feed.openInLibrary': 'Open in library',
