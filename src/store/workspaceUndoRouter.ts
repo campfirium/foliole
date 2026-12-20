@@ -49,6 +49,10 @@ export function registerUndoRouterContentContext(documentId: string, context: Ed
   };
 }
 
+export function flushUndoRouterContentDrafts() {
+  contentContexts.forEach(context => context.flushDraft?.());
+}
+
 export function getUndoRouterContentContext(fallback: EditorOperationApplyContext | undefined) {
   return contentDocumentId ? contentContexts.get(contentDocumentId) : fallback;
 }

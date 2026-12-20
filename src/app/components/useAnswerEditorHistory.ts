@@ -21,6 +21,7 @@ export function useAnswerEditorHistory(answerDocumentId: string | null, targetNo
     const context: EditorOperationApplyContext = {
       applyText: (entry, mode) => applyEditorTextReplay(adapterRef.current, entry, mode),
       currentContent: adapter.getContent(),
+      flushDraft: () => adapterRef.current?.flushContentChanges?.(),
       getCurrentContent: () => adapterRef.current?.getContent() ?? '',
       nodeId: answerDocumentId
     };

@@ -12,6 +12,7 @@ import { resolveWorkspaceHistoryCommand, type HistoryCommandMode } from './works
 import type { WorkspaceState } from './workspaceStore';
 import type { EditorOperationApplyContext } from './workspaceStoreTypes';
 import {
+  flushUndoRouterContentDrafts,
   getUndoRouterContentContext,
   getUndoRouterContentDocumentId,
   getUndoRouterOwner,
@@ -62,6 +63,7 @@ export function createHistoryCommands(args: {
   const execute = (mode: HistoryCommandMode) => {
     if (args.ws.appActionHistory?.application) {
       args.flushPendingEditorDraft?.();
+      flushUndoRouterContentDrafts();
       const context = getUndoRouterContentContext(args.getEditorOperationContext());
       return (mode === 'undo' ? args.ws.undoApplicationOperation : args.ws.redoApplicationOperation)?.(context) ?? false;
     }

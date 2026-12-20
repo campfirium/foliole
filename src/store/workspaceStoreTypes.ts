@@ -117,6 +117,8 @@ export interface WorkspaceState {
 export interface EditorOperationApplyContext {
   applyText: (entry: EditorTextEditOperationEntry, mode: 'redo' | 'undo') => boolean | EditorTextHistoryReplayResult;
   currentContent: string;
+  /** Publishes input the editor still buffers, so the store matches the history it recorded. */
+  flushDraft?: () => void;
   getCurrentContent?: () => string;
   nodeId: string;
 }

@@ -9,7 +9,7 @@ import { createEmptyWorkspaceActionHistory } from './workspaceActionHistoryState
 import { projectApplicationEditorHistory } from './workspaceApplicationEditorHistory';
 import { createApplicationHistory } from './workspaceApplicationHistory';
 import { projectApplicationWorkspaceHistory } from './workspaceApplicationWorkspaceHistory';
-import { setUndoRouterTarget } from './workspaceUndoRouter';
+import { registerUndoRouterContentContext, setUndoRouterTarget } from './workspaceUndoRouter';
 
 beforeAll(() => preloadTranslationCatalog('en'));
 const t = translate.bind(null, 'en');
@@ -34,4 +34,20 @@ it.each(['workspace', 'content'] as const)('offers and executes the same latest 
   expect(flushPendingEditorDraft).toHaveBeenCalledOnce();
   expect(undoEditorOperation).not.toHaveBeenCalled();
   expect(undoWorkspaceAction).not.toHaveBeenCalled();
+});
+
+it.each(['undo', 'redo'] as const)('saves pending answer input before reserving an %s, wherever focus is', mode => {
+  const appActionHistory = projectApplicationWorkspaceHistory(createEmptyWorkspaceActionHistory(), createApplicationHistory());
+  const calls: string[] = [];
+  const unregister = registerUndoRouterContentContext('answer', { nodeId: 'answer', currentContent: '',
+    applyText: () => false, flushDraft: () => { calls.push('flush'); } });
+  const replay = () => { calls.push('replay'); return true; };
+  const commands = createHistoryCommands({ getEditorOperationContext: () => undefined,
+    ws: { appActionHistory, undoApplicationOperation: replay, redoApplicationOperation: replay,
+      undoEditorOperation: () => false, undoWorkspaceAction: () => false,
+      redoEditorOperation: () => false, redoWorkspaceAction: () => false } });
+  setUndoRouterTarget('workspace', null);
+  commands[mode]();
+  unregister();
+  expect(calls).toEqual(['flush', 'replay']);
 });
