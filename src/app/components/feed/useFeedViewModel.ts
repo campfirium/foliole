@@ -165,22 +165,33 @@ function useFeedItemList(remember: boolean) {
 type FeedItemListState = ReturnType<typeof useFeedItemList>;
 
 function useFeedListActions(list: FeedItemListState, t: Translate) {
-  const { filter, groupName, query, setKeepIds, sourceId } = list;
-  const markAllRead = useCallback(async () => {
-    const repository = getFeedRepository();
-    if (!repository) return;
-    const changed = await repository.markAllRead({ filter, ...scopeArgs({ groupName, query, sourceId }) });
+  const { currentIndex, filter, groupName, items, query, setKeepIds, sourceId } = list;
+  const announceRead = useCallback((changed: string[]) => {
     if (changed.length === 0) return;
     setKeepIds((previous) => [...new Set([...previous, ...changed])]);
     notifyFeedDataChanged();
     showAppRuntimeNotice(t('desktop.feed.markedAllRead', { count: changed.length }), 'info', {
       label: t('desktop.feed.undo'),
       onSelect: () => {
-        void repository.setRead(changed, false).then(() => notifyFeedDataChanged());
+        void getFeedRepository()?.setRead(changed, false).then(() => notifyFeedDataChanged());
       }
     });
-  }, [filter, groupName, query, setKeepIds, sourceId, t]);
-  return { markAllRead };
+  }, [setKeepIds, t]);
+  const markAllRead = useCallback(async () => {
+    const repository = getFeedRepository();
+    if (!repository) return;
+    announceRead(await repository.markAllRead({ filter, ...scopeArgs({ groupName, query, sourceId }) }));
+  }, [announceRead, filter, groupName, query, sourceId]);
+  /** Marks the posts listed after the open one as read; without an open post in the list there is no "below". */
+  const markBelowRead = useCallback(async () => {
+    const repository = getFeedRepository();
+    if (!repository || currentIndex === -1) return;
+    const below = items.slice(currentIndex + 1).filter((item) => !item.isRead).map((item) => item.id);
+    if (below.length === 0) return;
+    await repository.setRead(below, true);
+    announceRead(below);
+  }, [announceRead, currentIndex, items]);
+  return { markAllRead, markBelowRead };
 }
 
 function useFeedTasks(t: Translate) {

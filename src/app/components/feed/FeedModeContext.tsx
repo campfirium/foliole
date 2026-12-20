@@ -140,6 +140,7 @@ function useFeedModeShortcuts({ commands, current, model, searchOpen, setSearchO
       // The toolbar button exists only while fetching can change the post, and is disabled while it runs.
       fetchFullText: () => document.querySelector<HTMLButtonElement>('[data-feed-article] [data-testid="feed-fetch-full-text"]')?.click(),
       markAllRead: () => void model.markAllRead(),
+      markBelowRead: () => void model.markBelowRead(),
       next: () => model.step(1),
       nextSource: () => stepSource(1),
       openOriginal: () => current && commands.openOriginal(current),

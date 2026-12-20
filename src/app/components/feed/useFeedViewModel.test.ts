@@ -7,12 +7,14 @@ import { closeFeedView, openFeedPost } from './feedViewStore';
 import { useFeedViewModel } from './useFeedViewModel';
 
 const listItems = vi.fn<(args: Record<string, unknown>) => Promise<never[]>>(async () => []);
+const setRead = vi.fn(async () => []);
 
 vi.mock('../../../shared/platform/desktop/feedRepository', () => ({
   getFeedRepository: () => ({
     listItems,
     listRemoteSources: async () => [],
-    listSubscriptions: async () => []
+    listSubscriptions: async () => [],
+    setRead
   })
 }));
 
@@ -21,6 +23,7 @@ const t = ((key: string) => key) as Parameters<typeof useFeedViewModel>[0];
 beforeEach(() => {
   window.localStorage.removeItem(APP_SETTINGS_STORAGE_KEYS.feedViewState);
   listItems.mockClear();
+  setRead.mockClear();
 });
 
 it('reopens Feed on the scope, filter, order and post it was left on', async () => {
@@ -91,4 +94,18 @@ it('jumps directly to a post requested via openFeedPost both on mount and while 
   expect(hook.result.current.query).toBe('');
   hook.unmount();
   closeFeedView();
+});
+
+it('marks only the unread posts listed after the open one as read', async () => {
+  const posts = [{ id: 'above', isRead: false }, { id: 'open', isRead: true }, { id: 'seen', isRead: true }, { id: 'below', isRead: false }];
+  listItems.mockImplementation(async () => posts as never[]);
+  const hook = renderHook(() => useFeedViewModel(t));
+  await waitFor(() => expect(hook.result.current.items).toHaveLength(4));
+  await act(() => hook.result.current.markBelowRead());
+  expect(setRead).not.toHaveBeenCalled();
+  act(() => hook.result.current.select('open'));
+  await act(() => hook.result.current.markBelowRead());
+  expect(setRead).toHaveBeenCalledExactlyOnceWith(['below'], true);
+  hook.unmount();
+  listItems.mockImplementation(async () => []);
 });

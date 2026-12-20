@@ -16,6 +16,7 @@ export const FEED_SHORTCUT_COMMANDS = [
   { action: 'save', id: APP_COMMAND_IDS.feedSave, summaryKey: 'desktop.feed.save' },
   { action: 'openOriginal', id: APP_COMMAND_IDS.feedOpenOriginal, summaryKey: 'desktop.feed.openOriginal' },
   { action: 'markAllRead', id: APP_COMMAND_IDS.feedMarkAllRead, summaryKey: 'desktop.feed.markListRead' },
+  { action: 'markBelowRead', id: APP_COMMAND_IDS.feedMarkBelowRead, summaryKey: 'desktop.feed.shortcuts.markBelowRead' },
   { action: 'fetchFullText', id: APP_COMMAND_IDS.feedFetchFullText, summaryKey: 'desktop.feed.fullText.fetch' },
   { action: 'toggleUnreadOnly', id: APP_COMMAND_IDS.feedToggleUnreadOnly, summaryKey: 'desktop.feed.shortcuts.toggleUnreadOnly' },
   { action: 'refresh', id: APP_COMMAND_IDS.feedRefresh, summaryKey: 'desktop.feed.refresh' },

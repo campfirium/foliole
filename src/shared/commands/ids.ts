@@ -52,6 +52,7 @@ export const APP_COMMAND_IDS = {
   feedSave: 'feed.save',
   feedOpenOriginal: 'feed.openOriginal',
   feedMarkAllRead: 'feed.markAllRead',
+  feedMarkBelowRead: 'feed.markBelowRead',
   feedSearch: 'feed.search',
   feedFetchFullText: 'feed.fetchFullText',
   feedToggleUnreadOnly: 'feed.toggleUnreadOnly',

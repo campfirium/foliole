@@ -9,6 +9,7 @@ export interface FeedViewShortcutActions {
   focusSearch: () => void;
   fetchFullText: () => void;
   markAllRead: () => void;
+  markBelowRead: () => void;
   next: () => void;
   nextSource: () => void;
   openOriginal: () => void;

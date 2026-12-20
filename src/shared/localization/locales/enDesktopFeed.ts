@@ -177,6 +177,7 @@ export const EN_DESKTOP_FEED_TRANSLATIONS = {
   'desktop.feed.shortcuts.nextSource': 'Next feed or folder',
   'desktop.feed.shortcuts.previousSource': 'Previous feed or folder',
   'desktop.feed.shortcuts.toggleRead': 'Mark as read or unread',
+  'desktop.feed.shortcuts.markBelowRead': 'Mark posts below as read',
   'desktop.feed.shortcuts.toggleList': 'Shortcut list',
   'desktop.feed.shortcuts.dismiss': 'Close list or search',
   'desktop.feed.shortcuts.pageDown': 'Page down, then next post',

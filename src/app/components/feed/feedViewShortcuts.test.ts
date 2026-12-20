@@ -8,7 +8,7 @@ import { handleFeedViewShortcut, type FeedViewShortcutActions } from './feedView
 function createActions(): FeedViewShortcutActions {
   return {
     allPosts: vi.fn(), nextSource: vi.fn(), previousSource: vi.fn(),
-    dismiss: vi.fn(() => false), fetchFullText: vi.fn(), focusSearch: vi.fn(), markAllRead: vi.fn(), next: vi.fn(),
+    dismiss: vi.fn(() => false), fetchFullText: vi.fn(), focusSearch: vi.fn(), markAllRead: vi.fn(), markBelowRead: vi.fn(), next: vi.fn(),
     pageDown: vi.fn(() => true), pageUp: vi.fn(() => true), refresh: vi.fn(), toggleUnreadOnly: vi.fn(),
     openOriginal: vi.fn(), previous: vi.fn(), save: vi.fn(), toggleRead: vi.fn(), toggleShortcuts: vi.fn()
   };
@@ -37,9 +37,12 @@ describe('handleFeedViewShortcut', () => {
     expect(event.defaultPrevented).toBe(true);
   });
 
-  it('marks all read only with Shift+M', () => {
+  it('marks the list read with Shift+A and the posts below with Shift+M', () => {
     const actions = createActions();
     expect(handle(press({ key: 'M', shiftKey: true }), actions)).toBe(true);
+    expect(actions.markBelowRead).toHaveBeenCalledOnce();
+    expect(actions.markAllRead).not.toHaveBeenCalled();
+    expect(handle(press({ key: 'A', shiftKey: true }), actions)).toBe(true);
     expect(actions.markAllRead).toHaveBeenCalledOnce();
     expect(actions.toggleRead).not.toHaveBeenCalled();
   });
