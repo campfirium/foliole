@@ -84,7 +84,7 @@ it('opens a subscription, reads a post, marks it read and saves it to the Inbox'
   render(<Directory onSelectNode={vi.fn()} />);
   fireEvent.click(screen.getByTestId('companion-feed-entry'));
   fireEvent.click(await screen.findByRole('button', { name: /Example/ }));
-  expect(feed.items).toHaveBeenLastCalledWith({ filter: 'unread', query: '', sourceId: 'source-1' });
+  expect(feed.items).toHaveBeenLastCalledWith({ filter: 'unread', limit: 500, query: '', sourceId: 'source-1' });
 
   fireEvent.click(await screen.findByTestId('companion-feed-item-post-1'));
   expect(await screen.findByText('Body about rivers')).toBeInTheDocument();
@@ -114,7 +114,7 @@ it('walks the list order frozen when reading began and ends with a way back', as
   expect(feed.setState).toHaveBeenCalledWith(['post-2'], true);
 
   fireEvent.click(screen.getAllByRole('button', { name: 'desktop.feed.reader.backToList' })[0]!);
-  await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'unread', keepIds: ['post-2'], query: '', sourceId: 'source-1' }));
+  await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'unread', keepIds: ['post-2'], limit: 500, query: '', sourceId: 'source-1' }));
 });
 
 it('keeps the list filter and search after returning from a post, and keeps that post listed', async () => {
@@ -128,12 +128,12 @@ it('keeps the list filter and search after returning from a post, and keeps that
   await screen.findByText('Body about rivers');
 
   fireEvent.click(screen.getByRole('button', { name: 'companion.back' }));
-  await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'all', keepIds: ['post-1'], query: 'riv' }));
+  await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'all', keepIds: ['post-1'], limit: 500, query: 'riv' }));
   expect(screen.getByRole('button', { name: 'desktop.feed.showUnreadOnly' })).toHaveAttribute('aria-pressed', 'false');
   expect(screen.getByRole('searchbox', { name: 'desktop.feed.search' })).toHaveValue('riv');
 
   fireEvent.click(screen.getByRole('button', { name: 'shared.close' }));
-  await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'all', query: '' }));
+  await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'all', limit: 500, query: '' }));
   expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
 });
 
@@ -219,4 +219,25 @@ it('keeps an unsaved post read-only when the Feed page has no workspace', async 
   await openPost();
   await screen.findByText('Body about rivers');
   expect(screen.queryByRole('button', { name: 'annotate' })).not.toBeInTheDocument();
+});
+
+it('loads the next page as the list nears its end', async () => {
+  const observers: Array<(entries: Array<{ isIntersecting: boolean }>) => void> = [];
+  vi.stubGlobal('IntersectionObserver', class {
+    constructor(callback: (entries: Array<{ isIntersecting: boolean }>) => void) { observers.push(callback); }
+    disconnect() {}
+    observe() {}
+  });
+  const page = Array.from({ length: 500 }, (_, index) => ({ ...post, id: `post-${index}`, title: `Post ${index}` }));
+  feed.items.mockResolvedValue(page);
+  render(<Directory onSelectNode={vi.fn()} />);
+  fireEvent.click(screen.getByTestId('companion-feed-entry'));
+  fireEvent.click(await screen.findByRole('button', { name: /desktop.feed.allFeeds/ }));
+  await screen.findByText('Post 499');
+  feed.items.mockResolvedValue([...page, { ...post, id: 'post-500', title: 'Post 500' }]);
+  observers.at(-1)!([{ isIntersecting: true }]);
+  expect(await screen.findByText('Post 500')).toBeInTheDocument();
+  expect(feed.items).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 1000 }));
+  expect(screen.queryByTestId('load-more-sentinel')).toBeNull();
+  vi.unstubAllGlobals();
 });

@@ -120,7 +120,7 @@ it('goes to every feed on its first unread post and keeps the post left half rea
   act(() => hook.result.current.openAllFeeds());
   await waitFor(() => expect(hook.result.current.currentId).toBe('fresh'));
   expect(hook.result.current.sourceId).toBeNull();
-  expect(listItems.mock.calls[0]![0]).toEqual({ filter: 'unread', keepIds: ['half-read'], order: 'desc' });
+  expect(listItems.mock.calls[0]![0]).toEqual({ filter: 'unread', keepIds: ['half-read'], limit: 500, order: 'desc' });
   expect(listItems.mock.calls.at(-1)![0]).toMatchObject({ keepIds: ['half-read', 'fresh'] });
   hook.unmount();
   listItems.mockImplementation(async () => []);
@@ -149,4 +149,21 @@ it('remembers the last opened post across several feeds passed without opening o
   act(() => hook.result.current.setFilter('saved'));
   expect(listItems).toHaveBeenLastCalledWith(expect.objectContaining({ filter: 'saved', keepIds: [] }));
   hook.unmount();
+});
+
+it('steps past the last post of a full page onto the first post of the next', async () => {
+  const page = (count: number) => Array.from({ length: count }, (_, index) => ({ id: `post-${index}`, isRead: false }));
+  listItems.mockImplementation(async (args) => page(args.limit === 500 ? 500 : 501) as never[]);
+  const hook = renderHook(() => useFeedViewModel(t));
+  await waitFor(() => expect(hook.result.current.hasMore).toBe(true));
+  act(() => hook.result.current.select('post-499'));
+  await waitFor(() => expect(hook.result.current.items).toHaveLength(500));
+  act(() => hook.result.current.step(1));
+  await waitFor(() => expect(hook.result.current.currentId).toBe('post-500'));
+  expect(listItems).toHaveBeenCalledWith(expect.objectContaining({ limit: 1000 }));
+  expect(hook.result.current.hasMore).toBe(false);
+  act(() => hook.result.current.setSourceId('source-1'));
+  expect(listItems).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 500, sourceId: 'source-1' }));
+  hook.unmount();
+  listItems.mockImplementation(async () => []);
 });

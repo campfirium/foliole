@@ -199,8 +199,8 @@ export function FeedSubscriptionColumn({
       model,
     onToggleGroup,
     openMenu: (event, target) => openFeedTreeMenu(event, target, setMenu),
-    selectGroup: model.setGroupName,
-    selectSource: model.setSourceId
+    selectGroup: (groupName) => model.showScope({ groupName }),
+    selectSource: (sourceId) => sourceId === null ? model.openAllFeeds() : model.showScope({ sourceId })
   });
   const scrollRef = useRef<HTMLDivElement>(null);
   const activeKey = model.sourceId ?? model.groupName ?? 'all';

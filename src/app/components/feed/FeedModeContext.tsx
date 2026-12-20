@@ -131,9 +131,7 @@ function useFeedModeShortcuts({ commands, current, model, searchOpen, setSearchO
       });
       if (!scope) return;
       // Passing a feed on the way to another must not mark any of its posts read: J opens the first one.
-      model.select(null);
-      if (scope.groupName) model.setGroupName(scope.groupName);
-      else model.setSourceId(scope.sourceId);
+      model.showScope(scope.groupName ? { groupName: scope.groupName } : { sourceId: scope.sourceId });
     };
     const onKeyDown = (event: KeyboardEvent) => handleFeedViewShortcut(event, {
       allPosts: model.openAllFeeds,

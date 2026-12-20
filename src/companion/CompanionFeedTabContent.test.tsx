@@ -78,14 +78,14 @@ it('opens the bottom Feed tab directly on the flat all-posts stream and preserve
   expect(await screen.findByText('Body about rivers')).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('button', { name: 'companion.back' }));
-  await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'all', keepIds: ['post-1'], query: 'riv' }));
+  await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'all', keepIds: ['post-1'], limit: 500, query: 'riv' }));
 });
 
 it('opens the subscription tree from the stream and returns to it for all posts', async () => {
   render(<CompanionFeedTabContent onOpenTopic={vi.fn()} workspaceSync={null} />);
   fireEvent.click(await screen.findByRole('button', { name: 'desktop.feed.subscriptions' }));
   fireEvent.click(await screen.findByRole('button', { name: /Example/ }));
-  await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'unread', query: '', sourceId: 'source-1' }));
+  await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'unread', limit: 500, query: '', sourceId: 'source-1' }));
   fireEvent.click(screen.getByRole('button', { name: 'companion.back' }));
   fireEvent.click(await screen.findByRole('button', { name: /desktop.feed.allFeeds/ }));
   expect(screen.getByTestId('companion-feed-tab')).toBeInTheDocument();
@@ -125,7 +125,7 @@ it('folds groups, opens a whole group as one list and filters the tree to unread
   fireEvent.click(screen.getByRole('button', { name: 'desktop.nodeList.collapseAll' }));
 
   fireEvent.click(screen.getByRole('button', { name: /^Tech/ }));
-  await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'unread', groupName: 'Tech', query: '' }));
+  await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'unread', groupName: 'Tech', limit: 500, query: '' }));
   fireEvent.click(screen.getByRole('button', { name: 'companion.back' }));
   expect(await screen.findByRole('button', { name: 'desktop.feed.expandGroup' })).toBeInTheDocument();
 });

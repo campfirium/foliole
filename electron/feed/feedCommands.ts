@@ -52,6 +52,10 @@ function parseListQuery(args: Record<string, unknown>): FeedItemListQuery {
     query.order = args.order;
   }
   if (args.keepIds !== undefined) query.keepIds = asStringArray(args.keepIds, 'keepIds');
+  if (args.limit !== undefined) {
+    if (typeof args.limit !== 'number' || !Number.isInteger(args.limit) || args.limit < 1) throw new Error('limit must be a positive integer');
+    query.limit = args.limit;
+  }
   if (args.query !== undefined) query.query = asString(args.query, 'query');
   if (args.sourceId !== undefined) query.sourceId = asString(args.sourceId, 'sourceId');
   if (args.groupName !== undefined) query.groupName = asString(args.groupName, 'groupName');
@@ -97,6 +101,7 @@ export function handleFeedCommand(command: string, args: Record<string, unknown>
     case NATIVE_COMMANDS.markFeedItemsRead: {
       const query = parseListQuery(args);
       delete query.keepIds;
+      delete query.limit;
       return markFeedItemsRead(openFeedDatabase(), query);
     }
     default: {

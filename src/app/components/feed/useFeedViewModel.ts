@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { FEED_LIST_MAX } from '../../../../lib/core/feed/feedItemQueries';
 import type { FeedRemoteSource } from '../../../../lib/core/feed/feedRemoteSources';
 import type { FeedItemFilter, FeedItemSummary, FeedSubscription } from '../../../../lib/core/feed/feedStore';
 import type { Translate } from '../../../shared/localization/LocalizationProvider';
@@ -10,6 +11,7 @@ import { errorMessage } from './feedArticleActions';
 import { DEFAULT_FEED_VIEW_MEMORY, loadFeedViewMemory, saveFeedViewMemory } from './feedViewMemory';
 import { getFeedSessionQuery, setFeedSessionQuery } from './feedViewSession';
 import { clearFeedRequestedPost, notifyFeedDataChanged, useFeedDataRevision, useFeedRequestedPost } from './feedViewStore';
+import { useFeedListPosition, useFeedListStep } from './useFeedListPosition';
 
 /** Reads a local Feed list on mount and whenever Feed data changes; `loaded` flips once the first read settles. */
 function useFeedList<T>(read: () => Promise<T[]> | undefined) {
@@ -56,10 +58,11 @@ function scopeArgs({ groupName, query, sourceId }: { groupName: string | null; q
   return { ...(query.trim() ? { query } : {}), ...(sourceId ? { sourceId } : {}), ...(groupName ? { groupName } : {}) };
 }
 
-function useFeedItemsRead({ filter, groupName, keepIds, onRead, order, query, sourceId }: {
+function useFeedItemsRead({ filter, groupName, keepIds, limit, onRead, order, query, sourceId }: {
   filter: FeedItemFilter;
   groupName: string | null;
   keepIds: string[];
+  limit: number;
   /** Sees the first answer to a changed query; null when nothing waits for it. */
   onRead: ((items: FeedItemSummary[]) => void) | null;
   order: 'asc' | 'desc';
@@ -76,7 +79,7 @@ function useFeedItemsRead({ filter, groupName, keepIds, onRead, order, query, so
       setItemsLoaded(true);
       return;
     }
-    void repository.listItems({ filter, keepIds, order, ...scopeArgs({ groupName, query, sourceId }) })
+    void repository.listItems({ filter, keepIds, limit, order, ...scopeArgs({ groupName, query, sourceId }) })
       .then((next) => {
         if (!active) return;
         setItems(next);
@@ -88,7 +91,7 @@ function useFeedItemsRead({ filter, groupName, keepIds, onRead, order, query, so
     return () => {
       active = false;
     };
-  }, [filter, groupName, keepIds, onRead, order, query, revision, sourceId]);
+  }, [filter, groupName, keepIds, limit, onRead, order, query, revision, sourceId]);
   return { fetchedItems, itemsLoaded };
 }
 
@@ -104,38 +107,17 @@ function useRequestedFeedPost(
   }, [apply, remember, requestedPost]);
 }
 
-/** Which post is open, and which posts stay listed although they left the filter. */
-function useFeedOpenPost(initialId: string | null) {
-  const [currentId, setCurrentId] = useState<string | null>(initialId);
-  // Posts opened under the current scope and filter stay listed until either changes; the last one opened stays even then.
-  const [keepIds, setKeepIds] = useState<string[]>(initialId ? [initialId] : []);
-  const [openingFirstUnread, setOpeningFirstUnread] = useState(false);
-  const lastOpenedRef = useRef(currentId);
-  if (currentId) lastOpenedRef.current = currentId;
-  const keepLastOpened = useCallback((filter: FeedItemFilter) => {
-    setOpeningFirstUnread(false);
-    // Only the unread list drops a post for having been opened.
-    setKeepIds(filter === 'unread' && lastOpenedRef.current ? [lastOpenedRef.current] : []);
-  }, []);
-  const select = useCallback((itemId: string | null) => {
-    setCurrentId(itemId);
-    setOpeningFirstUnread(false);
-    if (itemId) setKeepIds((previous) => previous.includes(itemId) ? previous : [...previous, itemId]);
-  }, []);
-  const showOnly = useCallback((itemId: string) => {
-    setCurrentId(itemId);
-    setOpeningFirstUnread(false);
-    setKeepIds([itemId]);
-  }, []);
-  const openFirstUnread = useCallback((items: FeedItemSummary[]) => {
-    setOpeningFirstUnread(false);
-    const first = items.find((item) => !item.isRead);
-    if (first) select(first.id);
-  }, [select]);
-  const openFirstUnreadNext = useCallback(() => setOpeningFirstUnread(true), []);
-  return {
-    currentId, keepIds, keepLastOpened, onRead: openingFirstUnread ? openFirstUnread : null, openFirstUnreadNext, select, setKeepIds, showOnly
-  };
+/** With `remember`, keeps what reopening Feed starts from. */
+function useRememberFeedView(remember: boolean, view: {
+  currentId: string | null; filter: FeedItemFilter; groupName: string | null; query: string; sortDirection: 'asc' | 'desc'; sourceId: string | null;
+}) {
+  const { currentId, filter, groupName, query, sortDirection, sourceId } = view;
+  useEffect(() => {
+    if (remember) saveFeedViewMemory({ currentId, filter, groupName, sortDirection, sourceId });
+  }, [currentId, filter, groupName, remember, sortDirection, sourceId]);
+  useEffect(() => {
+    if (remember) setFeedSessionQuery(query);
+  }, [query, remember]);
 }
 
 function useFeedItemList(remember: boolean) {
@@ -143,30 +125,35 @@ function useFeedItemList(remember: boolean) {
   const [sourceId, setSourceIdState] = useState<string | null>(initial.sourceId);
   const [groupName, setGroupNameState] = useState<string | null>(initial.groupName);
   const [filter, setFilterState] = useState<FeedItemFilter>(initial.filter);
-  const [query, setQuery] = useState(() => remember ? getFeedSessionQuery() : '');
+  const [query, setQueryState] = useState(() => remember ? getFeedSessionQuery() : '');
   // The direction goes into the query, so oldest first starts from the oldest post of the scope, and J/K walk it as shown.
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>(initial.sortDirection);
-  const { currentId, keepIds, keepLastOpened, onRead, openFirstUnreadNext, select, setKeepIds, showOnly } = useFeedOpenPost(initial.currentId);
+  const [sortDirection, setSortDirectionState] = useState<'asc' | 'desc'>(initial.sortDirection);
+  const position = useFeedListPosition(initial.currentId);
+  const { currentId, keepIds, keepLastOpened, limit, onRead, resetPages, select, setKeepIds, setPending, showOnly } = position;
   const filterRef = useRef(filter);
   filterRef.current = filter;
   const openRequestedPost = useCallback((itemId: string, nextSourceId: string | null) => {
     setSourceIdState(nextSourceId);
     setGroupNameState(null);
-    setQuery('');
+    setQueryState('');
     showOnly(itemId);
   }, [showOnly]);
   useRequestedFeedPost(remember, openRequestedPost);
   const { fetchedItems, itemsLoaded } = useFeedItemsRead({
-    filter, groupName, keepIds, onRead, order: sortDirection, query, sourceId
+    filter, groupName, keepIds, limit, onRead, order: sortDirection, query, sourceId
   });
   const items = fetchedItems;
+  const { currentIndex, hasMore, loadMore, step } = useFeedListStep(position, items, itemsLoaded);
+  const setQuery = useCallback((next: string) => {
+    setQueryState(next);
+    resetPages();
+  }, [resetPages]);
+  const setSortDirection = useCallback((next: 'asc' | 'desc') => {
+    setSortDirectionState(next);
+    resetPages();
+  }, [resetPages]);
 
-  useEffect(() => {
-    if (remember) saveFeedViewMemory({ currentId, filter, groupName, sortDirection, sourceId });
-  }, [currentId, filter, groupName, remember, sortDirection, sourceId]);
-  useEffect(() => {
-    if (remember) setFeedSessionQuery(query);
-  }, [query, remember]);
+  useRememberFeedView(remember, { currentId, filter, groupName, query, sortDirection, sourceId });
 
   const setSourceId = useCallback((next: string | null) => {
     setSourceIdState(next);
@@ -181,30 +168,29 @@ function useFeedItemList(remember: boolean) {
   /** Leaves the open post for every feed's list, landing on its first unread post; without one the open post stays. */
   const openAllFeeds = useCallback(() => {
     setSourceId(null);
-    openFirstUnreadNext();
-  }, [openFirstUnreadNext, setSourceId]);
+    setPending('firstUnread');
+  }, [setPending, setSourceId]);
+  /** Leaves the open post for another feed or folder: the reader clears and J opens its first post. */
+  const showScope = useCallback((scope: { groupName: string } | { sourceId: string | null }) => {
+    select(null);
+    if ('groupName' in scope) setGroupName(scope.groupName);
+    else setSourceId(scope.sourceId);
+  }, [select, setGroupName, setSourceId]);
   const setFilter = useCallback((next: FeedItemFilter) => {
     setFilterState(next);
     keepLastOpened(next);
   }, [keepLastOpened]);
-  const currentIndex = useMemo(() => items.findIndex((item) => item.id === currentId), [currentId, items]);
-  const step = useCallback((delta: 1 | -1) => {
-    if (items.length === 0) return;
-    const nextIndex = currentIndex === -1 ? (delta === 1 ? 0 : items.length - 1)
-      : Math.min(items.length - 1, Math.max(0, currentIndex + delta));
-    select(items[nextIndex]!.id);
-  }, [currentIndex, items, select]);
 
   return {
-    currentId, currentIndex, filter, groupName, items, itemsLoaded, openAllFeeds, query, select, setFilter, setGroupName, setKeepIds, setQuery, setSortDirection, setSourceId,
-    sortDirection, sourceId, step
+    currentId, currentIndex, filter, groupName, hasMore, keepIds, items, itemsLoaded, loadMore, openAllFeeds, query, select, setFilter, setGroupName, setKeepIds, setQuery, setSortDirection, setSourceId,
+    showScope, sortDirection, sourceId, step
   };
 }
 
 type FeedItemListState = ReturnType<typeof useFeedItemList>;
 
 function useFeedListActions(list: FeedItemListState, t: Translate) {
-  const { currentIndex, filter, groupName, items, query, setKeepIds, sourceId } = list;
+  const { currentId, filter, groupName, keepIds, query, setKeepIds, sortDirection, sourceId } = list;
   const announceRead = useCallback((changed: string[]) => {
     if (changed.length === 0) return;
     setKeepIds((previous) => [...new Set([...previous, ...changed])]);
@@ -224,12 +210,16 @@ function useFeedListActions(list: FeedItemListState, t: Translate) {
   /** Marks the posts listed after the open one as read; without an open post in the list there is no "below". */
   const markBelowRead = useCallback(async () => {
     const repository = getFeedRepository();
-    if (!repository || currentIndex === -1) return;
-    const below = items.slice(currentIndex + 1).filter((item) => !item.isRead).map((item) => item.id);
+    if (!repository || !currentId) return;
+    // Below reaches past the pages loaded so far.
+    const listed = await repository.listItems({ filter, keepIds, limit: FEED_LIST_MAX, order: sortDirection, ...scopeArgs({ groupName, query, sourceId }) });
+    const index = listed.findIndex((item) => item.id === currentId);
+    if (index === -1) return;
+    const below = listed.slice(index + 1).filter((item) => !item.isRead).map((item) => item.id);
     if (below.length === 0) return;
     await repository.setRead(below, true);
     announceRead(below);
-  }, [announceRead, currentIndex, items]);
+  }, [announceRead, currentId, filter, groupName, keepIds, query, sortDirection, sourceId]);
   return { markAllRead, markBelowRead };
 }
 
@@ -268,8 +258,8 @@ export function useFeedViewModel(t: Translate, { remember = false }: { remember?
   const actions = useFeedListActions(list, t);
   const tasks = useFeedTasks(t);
   return {
-    currentId: list.currentId, filter: list.filter, groupName: list.groupName, items: list.items, itemsLoaded: list.itemsLoaded, openAllFeeds: list.openAllFeeds, query: list.query, select: list.select,
-    setFilter: list.setFilter, setGroupName: list.setGroupName, setQuery: list.setQuery, setSourceId: list.setSourceId,
+    currentId: list.currentId, filter: list.filter, groupName: list.groupName, items: list.items, hasMore: list.hasMore, itemsLoaded: list.itemsLoaded, loadMore: list.loadMore, openAllFeeds: list.openAllFeeds, query: list.query, select: list.select,
+    setFilter: list.setFilter, setGroupName: list.setGroupName, setQuery: list.setQuery, setSourceId: list.setSourceId, showScope: list.showScope,
     setSortDirection: list.setSortDirection, sortDirection: list.sortDirection, sourceId: list.sourceId, step: list.step,
     ...actions, ...tasks, remoteSources, subscriptions,
     /** False until the first local read of subscriptions has settled, so an empty list is not shown before it is known to be empty. */

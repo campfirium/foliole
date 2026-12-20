@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
 import type { FeedSubscription } from '../../../../lib/core/feed/feedStore';
@@ -28,4 +28,13 @@ it('marks only a long-failing feed in the tree and keeps a hiccup quiet', () => 
   renderWithLocalization(<FeedSubscriptionColumn collapsedGroups={new Set()} model={model as never} onToggleGroup={vi.fn()} />);
   expect(screen.getAllByLabelText(/long time|很久|长期/)).toHaveLength(1);
   expect(screen.queryByLabelText(/503/)).toBeNull();
+});
+
+it('opens every feed on its first unread post and leaves the open post for another feed', () => {
+  const model = { groupName: null, openAllFeeds: vi.fn(), remoteSources: [], showScope: vi.fn(), sourceId: 'a', subscriptions: [sub({})] };
+  renderWithLocalization(<FeedSubscriptionColumn collapsedGroups={new Set()} model={model as never} onToggleGroup={vi.fn()} />);
+  fireEvent.click(screen.getByText(/All feeds|所有订阅/));
+  expect(model.openAllFeeds).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByText('Alpha'));
+  expect(model.showScope).toHaveBeenCalledWith({ sourceId: 'a' });
 });

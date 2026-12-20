@@ -62,6 +62,11 @@ export function toFeedItemSummary(row: FeedItemRow): FeedItemSummary {
   };
 }
 
+/** Posts per page of a Feed list; scrolling to its end asks for the next page. */
+export const FEED_LIST_PAGE_SIZE = 500;
+/** The most posts one read returns; marking a whole list read works through this many. */
+export const FEED_LIST_MAX = 20000;
+
 export interface FeedItemListQuery {
   filter?: FeedItemFilter;
   /** Posts that stay listed even after leaving the filter, e.g. the one just opened. */
@@ -80,7 +85,7 @@ export interface FeedItemListQuery {
  * so group membership there comes from the synced projections alone.
  */
 export function feedItemListSql(options: FeedItemListQuery = {}, host: { localSubscriptions: boolean } = { localSubscriptions: true }) {
-  const limit = Math.max(1, Math.min(options.limit ?? 500, 2000));
+  const limit = Math.max(1, Math.min(options.limit ?? FEED_LIST_PAGE_SIZE, FEED_LIST_MAX));
   const where: string[] = [];
   const params: (string | number)[] = [];
   const direction = options.order === 'asc' ? 'ASC' : 'DESC';
@@ -238,6 +243,6 @@ export function setFeedItemsRead(sqlite: DatabaseMigrationTarget, input: {
 
 /** Marks every unread post matching the list query as read; returns those posts so the change can be undone. */
 export function markFeedItemsRead(sqlite: DatabaseMigrationTarget, query: Omit<FeedItemListQuery, 'keepIds' | 'limit'>, now?: string) {
-  const unread = listFeedItems(sqlite, { ...query, limit: 2000 }).filter((item) => !item.isRead).map((item) => item.id);
+  const unread = listFeedItems(sqlite, { ...query, limit: FEED_LIST_MAX }).filter((item) => !item.isRead).map((item) => item.id);
   return setFeedItemsRead(sqlite, { itemIds: unread, value: true, ...(now ? { now } : {}) });
 }

@@ -5,6 +5,7 @@ import { type FeedListGroup, feedGroupHeading, groupFeedItemsByDay } from '../..
 import type { FeedItemSummary } from '../../../../lib/core/feed/feedStore';
 import { projectMarkdownDisplayText } from '../../../features/nodes/model/nodeListLabelProjection';
 import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
+import { LoadMoreSentinel } from '../../../shared/ui/LoadMoreSentinel';
 
 import { FEED_ITEM_LIST_ID, focusFeedItemList } from './feedItemListFocus';
 import { feedSummaryFontSize, feedSummaryLines, feedTitleFontSize, feedTitleLines } from './feedListLines';
@@ -94,11 +95,14 @@ function FeedPostRow({ active, item, onSelect, showSource, summaryLines, titleLi
 }
 
 /** Feed post list: title first, then the opening, then source and date; a single subscription leaves out its own name. */
-export function FeedItemList({ activeId, items, loaded = true, onSelect, showSource = true }: {
+export function FeedItemList({ activeId, hasMore = false, items, loaded = true, onLoadMore, onSelect, showSource = true }: {
   activeId: string | null;
+  /** Whether a further page waits; its first rows load as the list nears its end. */
+  hasMore?: boolean;
   items: FeedItemSummary[];
   /** False until the first read has settled; an empty list is not announced before then. */
   loaded?: boolean;
+  onLoadMore?: () => void;
   onSelect: (itemId: string) => void;
   showSource?: boolean;
 }) {
@@ -135,6 +139,7 @@ export function FeedItemList({ activeId, items, loaded = true, onSelect, showSou
             </li>
           ))}
         </ul>
+        {hasMore && onLoadMore ? <LoadMoreSentinel onVisible={onLoadMore} rootRef={scrollRef} /> : null}
         {loaded && items.length === 0 ? <p className="px-3 pt-4 text-ui-md text-foreground/50" role="status">{t('desktop.feed.empty')}</p> : null}
       </section>
     </div>

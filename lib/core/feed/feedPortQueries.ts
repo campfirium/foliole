@@ -4,6 +4,7 @@ import {
   FEED_ITEM_BY_ID_SQL,
   FEED_ITEM_FILTER_SQL,
   FEED_ITEM_JOINS,
+  FEED_LIST_MAX,
   FEED_UNREAD_COUNTS_SQL,
   feedItemListSql,
   type FeedItemListQuery,
@@ -109,7 +110,7 @@ export async function setFeedItemsReadPort(db: DbPort, input: {
 
 /** Marks every unread post matching the list query as read; returns those posts so the change can be undone. */
 export async function markFeedItemsReadPort(db: DbPort, query: Omit<FeedItemListQuery, 'keepIds' | 'limit'>, now?: string) {
-  const unread = (await listFeedItemsPort(db, { ...query, limit: 2000 })).filter((item) => !item.isRead).map((item) => item.id);
+  const unread = (await listFeedItemsPort(db, { ...query, limit: FEED_LIST_MAX })).filter((item) => !item.isRead).map((item) => item.id);
   return setFeedItemsReadPort(db, { itemIds: unread, value: true, ...(now ? { now } : {}) });
 }
 

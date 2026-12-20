@@ -117,6 +117,8 @@ export interface CloudFetchingSyncSummary {
 export interface FeedItemListArgs {
   filter?: FeedItemFilter;
   keepIds?: string[];
+  /** How many posts to return; a page of FEED_LIST_PAGE_SIZE when left out. */
+  limit?: number;
   order?: 'asc' | 'desc';
   query?: string;
   sourceId?: string;

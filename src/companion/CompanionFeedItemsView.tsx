@@ -1,9 +1,11 @@
 import { Circle, CircleDot, MoreHorizontal, Search, X } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 
+import { FEED_LIST_MAX, FEED_LIST_PAGE_SIZE } from '../../lib/core/feed/feedItemQueries';
 import { useTranslation } from '../shared/localization/LocalizationProvider';
 import { markAllCompanionFeedItemsRead, setCompanionFeedItemsRead } from '../shared/platform/companion/runtime/companionFeed';
 import { AppButton, AppEmptyState } from '../shared/ui';
+import { LoadMoreSentinel } from '../shared/ui/LoadMoreSentinel';
 
 import { FeedItemGroups } from './CompanionFeedItemGroups';
 import { CompanionFeedItemRow } from './CompanionFeedItemRow';
@@ -24,16 +26,19 @@ export function CompanionFeedItemsView(props: {
   scope: CompanionFeedScope;
 }) {
   const t = useTranslation();
-  const { filter, keepId, query, searchOpen } = props.list;
+  const { filter, keepId, limit, query, searchOpen } = props.list;
   const { groupName, sourceId } = props.scope;
   const [notice, setNotice] = useState<{ ids: string[] } | null>(null);
   const matching = useMemo(() => ({
     filter, query: searchOpen ? query : '', ...(sourceId ? { sourceId } : {}), ...(groupName ? { groupName } : {})
   }), [filter, groupName, query, searchOpen, sourceId]);
-  const items = useCompanionFeedItems(keepId ? { ...matching, keepIds: [keepId] } : matching, props.revision);
+  const items = useCompanionFeedItems({ ...matching, limit, ...(keepId ? { keepIds: [keepId] } : {}) }, props.revision);
+  // A full page only says there may be more; the next one loads as the list nears its end.
+  const hasMore = items !== undefined && items.length >= limit && limit < FEED_LIST_MAX;
+  const loadMore = () => props.onChangeList({ ...props.list, limit: Math.min(limit + FEED_LIST_PAGE_SIZE, FEED_LIST_MAX) });
   const sources = useCompanionFeedSources(props.revision);
   const icons = useMemo(() => new Map(sources?.map((source) => [source.id, source])), [sources]);
-  const change = (next: Partial<CompanionFeedListState>) => props.onChangeList({ ...props.list, keepId: null, ...next });
+  const change = (next: Partial<CompanionFeedListState>) => props.onChangeList({ ...props.list, keepId: null, limit: FEED_LIST_PAGE_SIZE, ...next });
   const markAll = async () => {
     setNotice({ ids: await markAllCompanionFeedItemsRead(matching) });
     props.onChanged();
@@ -62,6 +67,7 @@ export function CompanionFeedItemsView(props: {
       surface="floating" title={t('desktop.feed.empty')} /> : null}
     <FeedItemGroups items={items ?? []} renderRow={(item) => <CompanionFeedItemRow item={item} source={icons.get(item.sourceId)} showSource={!sourceId}
       onOpen={() => props.onOpen(item.id, (items ?? []).map((entry) => entry.id))} />} />
+    {hasMore ? <LoadMoreSentinel onVisible={loadMore} /> : null}
   </>);
 }
 
