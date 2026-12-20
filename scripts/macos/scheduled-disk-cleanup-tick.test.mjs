@@ -73,6 +73,27 @@ describe('scheduled disk cleanup tick', () => {
     }
   });
 
+  it('retries today only when the round was blocked, and names a held worktree once', () => {
+    const { calls, done, tick } = harness();
+    const round = (status, held = []) => ({
+      round: () => { calls.rounds.push(status);
+        return { free: { after: { ud: 0 } }, overCap: [], reportPath: 'r.json', status, steps: { worktrees: { held } } }; }
+    });
+    const held = [{ message: 'not reachable', path: '/ud/Foliole-T1' }];
+    try {
+      tick(at(12), round('deferred'));
+      expect(calls.notes).toEqual([]);
+      tick(at(13), round('failed', held));
+      expect(tick(at(20), round('complete')).action).toBe('idle');
+      tick(at(12, 23), round('complete', held));
+      expect(calls.rounds).toEqual(['deferred', 'failed', 'complete']);
+      expect(calls.notes.filter((note) => note.includes('Foliole-T1'))).toHaveLength(1);
+      expect(calls.notes.filter((note) => note.includes('有步骤失败'))).toHaveLength(1);
+    } finally {
+      done();
+    }
+  });
+
   it('cleans early when UD runs low, at most every six hours, and notifies once', () => {
     const { calls, done, space, tick } = harness({ ud: UD_LOW_BYTES - GIB });
     try {

@@ -56,7 +56,7 @@ function worktreeStep(config, apply) {
   const pruned = before.split('\n').filter(Boolean);
   return { pruned, status: sweep.ok ? 'complete' : 'failed', sweep,
     ...(sweep.ok ? {} : { error: JSON.stringify(sweep.failures) }),
-    summary: `删除 ${sweep.removed.length} 个，收回 ${pruned.length} 条失效登记` };
+    held: sweep.held, summary: `删除 ${sweep.removed.length} 个，收回 ${pruned.length} 条失效登记，保留待处理 ${sweep.held.length} 个` };
 }
 
 function templateStep(config, apply) {
@@ -144,7 +144,8 @@ export function runRound({ config = cleanupConfig(), env = process.env, nowMs = 
   report.free.after = free();
   report.finishedAt = new Date().toISOString();
   const failed = Object.values(report.steps).some((step) => step.status === 'failed');
-  report.status = report.interruptedBy ? 'interrupted' : failed ? 'failed' : 'complete';
+  const deferred = Object.values(report.steps).some((step) => step.status === 'deferred');
+  report.status = report.interruptedBy ? 'interrupted' : failed ? 'failed' : deferred ? 'deferred' : 'complete';
   return writeReport(config.reportRoot, report, nowMs);
 }
 

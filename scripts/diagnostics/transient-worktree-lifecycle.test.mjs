@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import {
-  existsSync, mkdirSync, mkdtempSync, readFileSync, utimesSync, writeFileSync
+  existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, utimesSync, writeFileSync
 } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -45,7 +45,7 @@ function fixture() {
   git(repo, 'config', 'user.email', 'test@example.com');
   git(repo, 'config', 'user.name', 'Test');
   writeFileSync(join(repo, 'README.md'), 'base\n');
-  writeFileSync(join(repo, '.gitignore'), 'cache/\n');
+  writeFileSync(join(repo, '.gitignore'), 'cache/\nnode_modules/\n');
   git(repo, 'add', 'README.md', '.gitignore');
   git(repo, 'commit', '-m', 'base');
   return { repo, root };
@@ -159,6 +159,39 @@ describe('transient worktree lifecycle', () => {
     expect(() => finishTransientWorktree({ repoRoot: repo, worktreePath: path }))
       .toThrow(/dirty/u);
     expect(existsSync(path)).toBe(true);
+  });
+
+  it('removes a worktree whose only untracked entry links the shared dependencies, keeping their target', () => {
+    const { repo, root } = fixture();
+    const path = addAcceptance(repo, root);
+    const dependencies = join(repo, 'node_modules');
+    mkdirSync(dependencies);
+    writeFileSync(join(dependencies, 'package.txt'), 'shared\n');
+    symlinkSync(dependencies, join(path, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');
+
+    finishTransientWorktree({ repoRoot: repo, worktreePath: path });
+
+    expect(existsSync(path)).toBe(false);
+    expect(readFileSync(join(dependencies, 'package.txt'), 'utf8')).toBe('shared\n');
+  });
+
+  it('removes an acceptance worktree pinned to an old commit once its fixes reach dev', () => {
+    const { repo, root } = fixture();
+    const path = join(root, 'pinned');
+    createTransientWorktree({
+      kind: 'acceptance', repoRoot: repo, targetRef: git(repo, 'rev-parse', 'HEAD'), worktreePath: path
+    });
+    writeFileSync(join(path, 'fix.txt'), 'fix\n');
+    git(path, 'add', 'fix.txt');
+    git(path, 'commit', '-m', 'fix');
+    const sweep = () => sweepTransientWorktrees({ days: 0, nowMs: Date.now() + 1000, repoRoot: repo });
+
+    expect(sweep()).toMatchObject({
+      failures: [], held: [{ message: expect.stringMatching(/not reachable/u) }], ok: true, removed: []
+    });
+    git(repo, 'merge', '--ff-only', git(path, 'rev-parse', 'HEAD'));
+    expect(sweep()).toMatchObject({ failures: [], held: [], ok: true });
+    expect(existsSync(path)).toBe(false);
   });
 
   it('unlocks and sweeps only expired registered worktrees', () => {

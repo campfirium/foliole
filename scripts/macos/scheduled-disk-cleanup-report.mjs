@@ -24,6 +24,7 @@ export function freedBytes(report) {
 function line(name, step) {
   if (!step) return `- ${name}：未执行`;
   if (step.status === 'failed') return `- ${name}：失败（${step.error}）`;
+  if (step.status === 'deferred') return `- ${name}：推迟（${step.reason}），已处理 ${step.removed.length} 个`;
   if (step.status === 'skipped') return `- ${name}：跳过（${step.reason}）`;
   return `- ${name}：${step.summary ?? '完成'}`;
 }
@@ -47,6 +48,9 @@ export function renderSummary(report) {
     line('无任务号目录移入隔离区', steps.quarantine),
     ''
   ];
+  if (steps.worktrees?.held?.length) {
+    rows.push('## 保留待处理的工作树（有未提交修改或未合入提交）', ...steps.worktrees.held.map((item) => `- ${item.message}`), '');
+  }
   if (report.overCap?.length) {
     rows.push('## 超过 5G 的任务', ...report.overCap.map((item) => `- ${item.task}：${gib(item.bytes)}`), '');
   }

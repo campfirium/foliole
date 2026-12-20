@@ -9,7 +9,7 @@ import process from 'node:process';
 import { describe, expect, it } from 'vitest';
 
 import { cleanupConfig, runRound } from './scheduled-disk-cleanup.mjs';
-import { DAY_MS, classifyArtifacts, purgeQuarantine, readLedgerContext } from './scheduled-disk-cleanup-steps.mjs';
+import { DAY_MS, classifyArtifacts, closedTaskStep, purgeQuarantine, readLedgerContext } from './scheduled-disk-cleanup-steps.mjs';
 
 const nowMs = Date.now();
 
@@ -146,6 +146,20 @@ describe('scheduled disk cleanup', () => {
       expect(preview.steps.quarantine.moved.length).toBe(2);
       expect(fs.existsSync(path.join(config.artifactsRoot, 'a5-empty-copy'))).toBe(true);
       expect(fs.existsSync(path.join(config.artifactsRoot, 'T100-closed-old'))).toBe(true);
+    } finally {
+      done();
+    }
+  });
+
+  it('defers closed-task removal when the helper finds a running build', () => {
+    const { config, done } = fixture();
+    try {
+      write(path.join(config.artifactsRoot, 'T100/data'), 'x', 3);
+      const run = (command, args, options) => args.includes('--apply')
+        ? { status: 1, stderr: 'Traceback\nRuntimeError: Local build/acceptance is busy; no cleanup: []' }
+        : spawnSync(command, args, options);
+      expect(closedTaskStep({ apply: true, helper: config.closedHelper, interpreter: process.execPath, nowMs, run, sleep: () => {} }))
+        .toMatchObject({ removed: [], status: 'deferred' });
     } finally {
       done();
     }

@@ -106,7 +106,8 @@ export function runTick({
     once('round-failed', `自动清理没有完成：${error.message}`);
     return save({ action: 'failed', error: error.message, reasons });
   }
-  if (report.status === 'complete') state.lastRoundDay = dayStamp(nowMs);
+  // A failed step waits for the next day; only a round cut short or blocked by other work retries today.
+  if (['complete', 'failed'].includes(report.status)) state.lastRoundDay = dayStamp(nowMs);
   if (reasons.includes('ud-low')) {
     state.lastLowSpaceRoundAt = nowMs;
     const after = report.free.after.ud;
@@ -119,7 +120,11 @@ export function runTick({
     notifyUser(`超过 5G 的任务目录：${fresh.slice(0, 3).map((item) => `${item.task} ${gib(item.bytes)}`).join('、')}。`);
   }
   state.overCapNotified = (report.overCap ?? []).map((item) => item.task);
-  if (report.status !== 'complete') once('round-failed', `自动清理${report.status === 'interrupted' ? '中途停止' : '有步骤失败'}，见 ${report.reportPath}`);
+  const held = (report.steps.worktrees?.held ?? []).map((item) => item.path);
+  const newlyHeld = held.filter((item) => !(state.heldNotified ?? []).includes(item));
+  if (newlyHeld.length > 0) notifyUser(`${newlyHeld.length} 个过期工作树有未合入的内容，已保留：${newlyHeld.slice(0, 3).map((item) => path.basename(item)).join('、')}。`);
+  if (report.steps.worktrees?.held) state.heldNotified = held;
+  if (['failed', 'interrupted'].includes(report.status)) once('round-failed', `自动清理${report.status === 'interrupted' ? '中途停止' : '有步骤失败'}，见 ${report.reportPath}`);
   return save({ action: 'round', reasons, report: report.reportPath, status: report.status });
 }
 

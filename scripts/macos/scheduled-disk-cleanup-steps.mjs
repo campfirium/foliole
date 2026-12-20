@@ -20,6 +20,7 @@ const CODE_REFERENCE = String.raw`artifacts['"]?[,/] *['"]?[A-Za-z0-9._-]+`;
 const TOKEN_PATTERN = /^([A-Za-z]+\d+(?:-\d+)*)/u;
 const ID_PATTERN = /^[A-Z]+\d+(?:-\d+)*$/u;
 const REFERENCE_PATTERN = /\.tmp\/artifacts\/([^/\s`"')\]}>,;]+)/gu;
+const HELPER_BUSY = 'Local build/acceptance is busy';
 const NEVER_TOUCHED = new Set(['local-cleanup', ...REGISTERED_ARTIFACT_CATEGORIES, ...TASK_OWNED_ARTIFACT_CATEGORIES]);
 
 export function artifactOwner(name) {
@@ -198,6 +199,7 @@ export function closedTaskStep({ apply, helper, interpreter = 'python3', nowMs, 
       const applied = call(['--task', task, '--apply']);
       outcome.removed.push({ bytes: Math.round(applied.removed_gib * 1024 ** 3), report: applied.report, task });
     } catch (error) {
+      if (error.message.includes(HELPER_BUSY)) return { ...outcome, reason: '本机正在构建或测试', status: 'deferred' };
       return { ...outcome, error: error.message, status: 'failed' };
     }
   }

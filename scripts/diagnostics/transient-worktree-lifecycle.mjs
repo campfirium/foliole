@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* global console, process */
 
-import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +15,7 @@ const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const defaultRepoRoot = resolve(scriptDirectory, '../..');
 const MARKER_NAME = 'foliole-transient-worktree.json';
 const DAY_MS = 24 * 60 * 60 * 1000;
+const INTEGRATION_REF = 'dev';
 
 function git(cwd, args) {
   const result = spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
@@ -144,17 +145,30 @@ export function createTransientWorktree({
   }
 }
 
+// Work that still needs its owner is expected; a sweep reports it without counting as a failure.
+function heldError(message) {
+  return Object.assign(new Error(message), { held: true });
+}
+
+// The `node_modules/` ignore rule only matches directories, so a shared dependency symlink shows as untracked.
+function isDependencySymlink(worktreePath, statusLine) {
+  const path = /^\?\? ((?:.*\/)?node_modules)$/u.exec(statusLine)?.[1];
+  return Boolean(path) && lstatSync(join(worktreePath, path)).isSymbolicLink();
+}
+
+function isReachable(repoRoot, head, ref) {
+  return spawnSync('git', ['-C', repoRoot, 'merge-base', '--is-ancestor', head, ref]).status === 0;
+}
+
 function assertReadyToRemove(repoRoot, worktreePath, marker) {
-  const status = git(worktreePath, ['status', '--porcelain', '--untracked-files=all']);
-  if (status) throw new Error(`transient worktree is dirty: ${worktreePath}`);
+  const changes = git(worktreePath, ['status', '--porcelain', '--untracked-files=all']).split('\n')
+    .filter((line) => line && !isDependencySymlink(worktreePath, line));
+  if (changes.length > 0) throw heldError(`transient worktree is dirty: ${worktreePath}`);
   const head = git(worktreePath, ['rev-parse', 'HEAD']);
-  const result = spawnSync(
-    'git',
-    ['-C', repoRoot, 'merge-base', '--is-ancestor', head, marker.targetRef],
-    { encoding: 'utf8' }
-  );
-  if (result.status !== 0) {
-    throw new Error(`transient HEAD is not reachable from ${marker.targetRef}: ${worktreePath}`);
+  // Acceptance targets are often a pinned commit; fixes made on top of it land in the integration branch.
+  const targets = marker.kind === 'acceptance' ? [marker.targetRef, INTEGRATION_REF] : [marker.targetRef];
+  if (!targets.some((ref) => isReachable(repoRoot, head, ref))) {
+    throw heldError(`transient HEAD is not reachable from ${marker.targetRef}: ${worktreePath}`);
   }
 }
 
@@ -182,6 +196,7 @@ export function sweepTransientWorktrees({
   if (!Number.isFinite(days) || days < 0) throw new Error('days must be a non-negative number');
   const removed = [];
   const failures = [];
+  const held = [];
   for (const entry of listWorktrees(repoRoot)) {
     if (!existsSync(entry.worktree)) continue;
     try {
@@ -197,10 +212,10 @@ export function sweepTransientWorktrees({
       finishTransientWorktree({ repoRoot, worktreePath: entry.worktree });
       removed.push(canonicalPath);
     } catch (error) {
-      failures.push({ message: error.message, path: entry.worktree });
+      (error.held ? held : failures).push({ message: error.message, path: entry.worktree });
     }
   }
-  return { failures, ok: failures.length === 0, removed };
+  return { failures, held, ok: failures.length === 0, removed };
 }
 
 function argumentValue(args, name) {
