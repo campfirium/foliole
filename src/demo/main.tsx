@@ -46,7 +46,8 @@ const [
   import('./demoUrlSync'),
   import('./DemoUrlSyncBridge'),
   import('./demoWorkspaceSnapshot'),
-  import('../app/App')
+  import('../app/App'),
+  import('./demo.css')
 ]);
 
 const { startupRouteNodeId } = await installDemoWorkspaceSnapshot();
