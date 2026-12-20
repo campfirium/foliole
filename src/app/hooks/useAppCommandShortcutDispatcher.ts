@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 
+import { EDITOR_FORMATTING_COMMAND_IDS } from '../../shared/commands/editorFormattingShortcuts';
 import { APP_COMMAND_IDS } from '../../shared/commands/ids';
 import { resolveCommandShortcutDispatch } from '../../shared/commands/shortcutDispatcher';
 import { matchesShortcutSet } from '../../shared/commands/shortcuts';
@@ -17,6 +18,7 @@ const DEDICATED_SHORTCUT_COMMAND_IDS = new Set<string>([
   ...REVIEW_SHORTCUT_COMMAND_IDS,
   ...IMMERSIVE_READING_SHORTCUT_COMMAND_IDS,
   ...FEED_SHORTCUT_COMMAND_IDS,
+  ...EDITOR_FORMATTING_COMMAND_IDS,
   APP_COMMAND_IDS.closeSettings,
   APP_COMMAND_IDS.openCommandPalette,
   APP_COMMAND_IDS.openWorkspaceSearch,

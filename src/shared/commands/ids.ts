@@ -37,6 +37,8 @@ export const APP_COMMAND_IDS = {
   toggleEditorDisplayMode: 'editor.toggleDisplayMode',
   toggleImmersiveMode: 'editor.toggleImmersiveMode',
   immersiveNextParagraph: 'immersive.nextParagraph',
+  toggleBold: 'editor.toggleBold',
+  toggleItalic: 'editor.toggleItalic',
   immersivePreviousParagraph: 'immersive.previousParagraph',
   immersiveHighlightParagraph: 'immersive.highlightParagraph',
   immersiveCreateNote: 'immersive.createNote',

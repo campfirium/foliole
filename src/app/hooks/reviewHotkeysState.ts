@@ -18,6 +18,7 @@ import { APP_SETTINGS_STORAGE_KEYS } from '../../shared/config/appSettings';
 import { definedProps } from '../../shared/lib/definedProps';
 import { IMMERSIVE_READING_SHORTCUT_COMMAND_IDS } from '../components/immersiveReadingShortcuts';
 
+import { findEditorFormattingShortcutRejection } from './editorFormattingShortcutConflicts';
 import { findFeedShortcutRejection } from './feedShortcutValidation';
 
 export const REVIEW_SHORTCUT_COMMAND_IDS = [
@@ -81,13 +82,17 @@ function validateShortcutUpdate(args: {
   })) {
     return { status: 'blocked', message: 'This shortcut conflicts with the global Capture shortcut. Choose another shortcut.' };
   }
-  const feedRejection = findFeedShortcutRejection({
+  const rejection = findEditorFormattingShortcutRejection({
+    candidate: args.parsed,
+    commandId: args.commandId,
+    shortcutMap: args.shortcutMap
+  }) ?? findFeedShortcutRejection({
     candidate: args.parsed,
     commandId: args.commandId,
     modeCommandIds: MODE_SHORTCUT_COMMAND_IDS,
     shortcutMap: args.shortcutMap
   });
-  return feedRejection ? { status: 'blocked', message: feedRejection } : null;
+  return rejection ? { status: 'blocked', message: rejection } : null;
 }
 
 export const DOCUMENT_SHORTCUT_COMMAND_IDS = [APP_COMMAND_IDS.enterPriorityMode] as const;

@@ -1,3 +1,4 @@
+import type { EditorShortcutMap } from '../../../shared/commands/editorFormattingShortcuts';
 import type { ExternalLinkOpenRequest } from '../../../shared/platform/externalLinkOpenRequest';
 import { CodeMirrorEditorAdapter } from '../adapters/CodeMirrorEditorAdapter';
 import type { EditorTextAnchorDecoration } from '../adapters/EditorAdapter';
@@ -10,6 +11,7 @@ export function createMarkdownEditorAdapter(args: {
   applicationCutEnabled: boolean | undefined;
   debugId: string | undefined;
   displayMode: EditorDisplayMode | undefined;
+  getCommandShortcutMap: () => EditorShortcutMap;
   frontmatterMetaFields: string | undefined;
   nodeFrontmatter: MarkdownEditorProps['nodeFrontmatter'];
   hideTitleHeading: boolean;
@@ -37,6 +39,7 @@ export function createMarkdownEditorAdapter(args: {
     ...(args.displayMode !== undefined ? { displayMode: args.displayMode } : {}),
     ...(args.frontmatterMetaFields !== undefined ? { frontmatterMetaFields: args.frontmatterMetaFields } : {}),
     ...(args.nodeFrontmatter ? { nodeFrontmatter: args.nodeFrontmatter } : {}),
+    getCommandShortcutMap: args.getCommandShortcutMap,
     hideTitleHeading: args.hideTitleHeading,
     initialContent: args.initialContent,
     nodeId: args.nodeId,

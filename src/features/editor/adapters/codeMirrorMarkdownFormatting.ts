@@ -1,6 +1,8 @@
 import { EditorSelection, type SelectionRange } from '@codemirror/state';
 import type { Command, EditorView, KeyBinding } from '@codemirror/view';
 
+import { findEditorFormattingCommand, type EditorFormattingCommandId, type EditorShortcutMap } from '../../../shared/commands/editorFormattingShortcuts';
+import { APP_COMMAND_IDS } from '../../../shared/commands/ids';
 import { toggleStrongInLines } from '../model/strongToggle';
 
 import { resolveEditorDisplayMode } from './liveMarkdownState';
@@ -110,7 +112,17 @@ const toggleStrong: Command = (view) => {
   return true;
 };
 
-export const markdownFormattingKeymap: readonly KeyBinding[] = [
-  { key: 'Mod-b', run: toggleStrong },
-  { key: 'Mod-i', run: toggleMarkdownInlineFormat('*') }
-];
+export const markdownFormattingCommands: Record<EditorFormattingCommandId, Command> = {
+  [APP_COMMAND_IDS.toggleBold]: toggleStrong,
+  [APP_COMMAND_IDS.toggleItalic]: toggleMarkdownInlineFormat('*')
+};
+
+/** Reads the shortcut map on every key press, so changes in settings apply to open editors. */
+export function createMarkdownFormattingKeyBinding(getShortcutMap: () => EditorShortcutMap = () => ({})): KeyBinding {
+  return {
+    any: (view, event) => {
+      const commandId = findEditorFormattingCommand(event, getShortcutMap());
+      return commandId ? markdownFormattingCommands[commandId](view) : false;
+    }
+  };
+}

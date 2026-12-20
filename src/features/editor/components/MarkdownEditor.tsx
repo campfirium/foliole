@@ -7,6 +7,7 @@ import {
 } from 'react';
 
 import { collectMarkdownImageReferences } from '../../../../lib/core/import/markdownImageReferences';
+import { useCommandShortcutMap } from '../../settings/context/hotkeySettingsContext';
 import { useMouseGestureSettings } from '../../settings/context/MouseGestureSettingsProvider';
 import { CodeMirrorEditorAdapter } from '../adapters/CodeMirrorEditorAdapter';
 
@@ -79,6 +80,7 @@ function useMarkdownEditorSurfaceModel(args: {
 }
 
 function useMarkdownEditorModel(props: MarkdownEditorProps) {
+  const commandShortcutMap = useCommandShortcutMap();
   const { bindings, settings } = useMouseGestureSettings();
   const hostRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -105,7 +107,7 @@ function useMarkdownEditorModel(props: MarkdownEditorProps) {
     props.readOnlyInteractionMode,
     props.trailingDivider,
     props.nodeId,
-    { displayMode: props.displayMode, frontmatterMetaFields: props.frontmatterMetaFields, nodeFrontmatter: props.nodeFrontmatter }
+    { commandShortcutMap, displayMode: props.displayMode, frontmatterMetaFields: props.frontmatterMetaFields, nodeFrontmatter: props.nodeFrontmatter }
   );
   const { closePreview, previewImage } = useMarkdownImagePreview(hostRef);
   const { closePreview: closeMermaidPreview, previewMermaid } = useMarkdownMermaidPreview(hostRef);

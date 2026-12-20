@@ -106,6 +106,8 @@ export const EN_DESKTOP_COMMAND_TRANSLATIONS = {
   'desktop.command.exitImmersiveReading': 'Exit Immersive Reading',
   'desktop.command.toggleDismissedTopicsVisibility': 'Toggle Topic Focus',
   'desktop.command.setPriority': 'Set Priority...',
+  'desktop.command.toggleBold': 'Bold',
+  'desktop.command.toggleItalic': 'Italic',
   'desktop.command.toggleEditorDisplayMode': 'Toggle Editor Display Mode',
   'desktop.command.openReviewCalendar': 'Open review statistics',
   'desktop.command.openSettings': 'Open Settings',

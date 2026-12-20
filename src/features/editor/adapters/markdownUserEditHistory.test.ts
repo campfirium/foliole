@@ -1,10 +1,11 @@
 import { EditorView } from '@codemirror/view';
 import { afterEach, expect, it } from 'vitest';
 
+import { APP_COMMAND_IDS } from '../../../shared/commands/ids';
 import type { EditorTextHistoryInput } from '../model/editorOperationHistory';
 import { nativeTextHistoryGroups } from '../model/nativeTextHistoryGroups';
 
-import { markdownFormattingKeymap } from './codeMirrorMarkdownFormatting';
+import { markdownFormattingCommands } from './codeMirrorMarkdownFormatting';
 import { markdownInputAssist } from './markdownInputAssist';
 import { nativeHistoryTestView } from './nativeTextHistory.testSupport';
 
@@ -35,11 +36,11 @@ function input(view: EditorView, text: string) {
 
 afterEach(() => views.splice(0).forEach((view) => view.destroy()));
 
-it.each([['Mod-b', '**'], ['Mod-i', '*']])('undoes %s then earlier typing and redoes both', (key, marker) => {
+it.each([[APP_COMMAND_IDS.toggleBold, '**'], [APP_COMMAND_IDS.toggleItalic, '*']] as const)('undoes %s then earlier typing and redoes both', (command, marker) => {
   const runtime = editor('important');
   runtime.view.dispatch({ changes: { from: 9, insert: ' typed' }, userEvent: 'input.type' });
   runtime.view.dispatch({ selection: { anchor: 9, head: 0 } });
-  expect(markdownFormattingKeymap.find((binding) => binding.key === key)?.run?.(runtime.view)).toBe(true);
+  expect(markdownFormattingCommands[command](runtime.view)).toBe(true);
   expect(runtime.text()).toBe(`${marker}important${marker} typed`);
   expect(runtime.entries).toHaveLength(2);
   replay(runtime.view, runtime.entries[1]!, 'undo');

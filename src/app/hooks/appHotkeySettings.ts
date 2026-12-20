@@ -2,6 +2,7 @@ import type {
   HotkeySettingItem,
   HotkeyUpdateResult
 } from '../../features/settings/model/hotkeySettings';
+import { EDITOR_FORMATTING_COMMANDS } from '../../shared/commands/editorFormattingShortcuts';
 import { APP_COMMAND_IDS } from '../../shared/commands/ids';
 import {
   buildShortcutOverrideLabel,
@@ -17,6 +18,7 @@ import { resolveSystemEntryDisplayName } from '../../shared/localization/systemE
 import { FEED_SHORTCUT_COMMANDS } from '../components/feed/feedShortcutCommands';
 import { IMMERSIVE_READING_SHORTCUT_COMMANDS } from '../components/immersiveReadingShortcuts';
 
+import { markEditorFormattingShortcutConflicts } from './editorFormattingShortcutConflicts';
 import { mapPaletteItemsToHotkeyItems } from './reviewHotkeysState';
 
 export interface AppHotkeySettings {
@@ -69,6 +71,14 @@ function buildFeedHotkeyItems(
     buildModeHotkeyItem(command.id, t(command.summaryKey), t('desktop.feed.shortcuts.section'), hotkeys));
 }
 
+function buildEditorFormattingHotkeyItems(
+  hotkeys: Pick<Parameters<typeof buildHotkeySettings>[1], 'overrides' | 'shortcutMap'>,
+  t: LocalizationContextValue['t']
+) {
+  return EDITOR_FORMATTING_COMMANDS.map((command) =>
+    buildModeHotkeyItem(command.id, t(command.titleKey), t('desktop.command.section.editor'), hotkeys));
+}
+
 export function buildHotkeySettings(
   paletteItems: CommandPaletteItem[],
   hotkeys: {
@@ -105,12 +115,13 @@ export function buildHotkeySettings(
     })
   };
   return {
-    hotkeyItems: [
+    hotkeyItems: markEditorFormattingShortcutConflicts([
       globalCaptureItem,
       ...mapPaletteItemsToHotkeyItems(paletteItems, hotkeys.overrides),
+      ...buildEditorFormattingHotkeyItems(hotkeys, t),
       ...buildImmersiveHotkeyItems(hotkeys, t),
       ...buildFeedHotkeyItems(hotkeys, t)
-    ],
+    ], hotkeys.shortcutMap, t),
     onHotkeyReset: hotkeys.resetShortcut,
     onHotkeyResetAll: hotkeys.resetAllShortcuts,
     onHotkeyUpdate: hotkeys.updateShortcut,

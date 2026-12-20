@@ -1,6 +1,7 @@
 import { Compartment, EditorState, type StateEffect } from '@codemirror/state';
 import { Decoration, EditorView } from '@codemirror/view';
 
+import type { EditorShortcutMap } from '../../../shared/commands/editorFormattingShortcuts';
 import { recoverMissingArticleImage } from '../../../shared/platform/external/articleImageRecovery';
 import type { ExternalLinkOpenRequest } from '../../../shared/platform/externalLinkOpenRequest';
 import type { ClipboardAnchorRange } from '../model/anchorClipboardPayload';
@@ -24,6 +25,7 @@ import {
 } from './remoteImageLocalizationEvents';
 
 export interface CodeMirrorEditorAdapterOptions {
+  getCommandShortcutMap?: () => EditorShortcutMap;
   applicationCutEnabled?: boolean;
   displayMode?: EditorDisplayMode;
   frontmatterMetaFields?: string;

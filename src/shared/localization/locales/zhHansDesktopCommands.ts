@@ -108,6 +108,8 @@ export const ZH_HANS_DESKTOP_COMMAND_TRANSLATIONS: Partial<Record<TranslationKey
   'desktop.command.exitImmersiveReading': '退出沉浸阅读',
   'desktop.command.toggleDismissedTopicsVisibility': '切换主题聚焦',
   'desktop.command.setPriority': '设置优先级...',
+  'desktop.command.toggleBold': '加粗',
+  'desktop.command.toggleItalic': '斜体',
   'desktop.command.toggleEditorDisplayMode': '切换编辑器显示模式',
   'desktop.command.openReviewCalendar': '打开复习统计',
   'desktop.command.openSettings': '打开设置',

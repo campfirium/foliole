@@ -44,6 +44,8 @@ export const DEFAULT_APP_COMMAND_SHORTCUTS: DefaultCommandShortcuts = {
   [APP_COMMAND_IDS.createSelectionCloze]: { primary: { key: 'x', altKey: true } },
   [APP_COMMAND_IDS.addSelectionNote]: { primary: { key: 'a', altKey: true } },
   [APP_COMMAND_IDS.enterPriorityMode]: { primary: { key: 'm', ctrlKey: true }, secondary: { key: 'm', metaKey: true } },
+  [APP_COMMAND_IDS.toggleBold]: { primary: { key: 'b', ctrlKey: true } },
+  [APP_COMMAND_IDS.toggleItalic]: { primary: { key: 'i', ctrlKey: true } },
   [APP_COMMAND_IDS.toggleEditorDisplayMode]: { primary: { key: '\\', ctrlKey: true }, secondary: { key: '\\', metaKey: true } },
   [APP_COMMAND_IDS.toggleImmersiveMode]: { primary: { key: 'F11' } },
   [APP_COMMAND_IDS.immersiveNextParagraph]: { primary: { key: ' ' }, secondary: { key: 'ArrowDown' } },

@@ -41,6 +41,8 @@ export const MACOS_DEFAULT_APP_COMMAND_SHORTCUTS: DefaultCommandShortcuts = {
   [APP_COMMAND_IDS.addSelectionNote]: { primary: { key: 'a', metaKey: true, shiftKey: true } },
   [APP_COMMAND_IDS.enterPriorityMode]: { primary: { key: 'm', ctrlKey: true } },
   [APP_COMMAND_IDS.toggleEditorDisplayMode]: { primary: { key: '\\', metaKey: true } },
+  [APP_COMMAND_IDS.toggleBold]: { primary: { key: 'b', metaKey: true } },
+  [APP_COMMAND_IDS.toggleItalic]: { primary: { key: 'i', metaKey: true } },
   [APP_COMMAND_IDS.toggleImmersiveMode]: { primary: { key: 'r', altKey: true } },
   [APP_COMMAND_IDS.immersiveNextParagraph]: { primary: { key: ' ' }, secondary: { key: 'ArrowDown' } },
   [APP_COMMAND_IDS.immersivePreviousParagraph]: { primary: { key: ' ', shiftKey: true }, secondary: { key: 'ArrowUp' } },

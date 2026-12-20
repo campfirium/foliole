@@ -53,6 +53,7 @@ vi.mock('@codemirror/commands', () => ({
   invertedEffects: { of: vi.fn() },
   defaultKeymap: ['default-keymap'],
   redo: vi.fn(),
+  selectParentSyntax: vi.fn(),
   toggleComment: vi.fn(),
   undo: vi.fn()
 }));

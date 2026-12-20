@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type MutableRefObject } from 'react';
 
+import type { EditorShortcutMap } from '../../../shared/commands/editorFormattingShortcuts';
 import { clearDebugEditorAdapter, registerDebugEditorAdapter } from '../../../shared/diagnostics/debugTrace';
 import type { ExternalLinkOpenRequest } from '../../../shared/platform/externalLinkOpenRequest';
 import { CodeMirrorEditorAdapter } from '../adapters/CodeMirrorEditorAdapter';
@@ -21,6 +22,7 @@ function syncEditorAdapterInputRefs(
   resolvedTextAnchorDecorations: readonly EditorTextAnchorDecoration[]
 ) {
   refs.applicationCutEnabledRef.current = args.applicationCutEnabled;
+  refs.commandShortcutMapRef.current = args.commandShortcutMap;
   refs.displayModeRef.current = args.displayMode;
   refs.frontmatterMetaFieldsRef.current = args.frontmatterMetaFields;
   refs.nodeFrontmatterRef.current = args.nodeFrontmatter;
@@ -51,6 +53,7 @@ function useEditorAdapterInputRefs(
 ) {
   return {
     applicationCutEnabledRef: useRef(args.applicationCutEnabled),
+    commandShortcutMapRef: useRef(args.commandShortcutMap),
     displayModeRef: useRef(args.displayMode),
     frontmatterMetaFieldsRef: useRef(args.frontmatterMetaFields),
     nodeFrontmatterRef: useRef(args.nodeFrontmatter),
@@ -79,6 +82,7 @@ function useEditorAdapterInputRefs(
 
 function useEditorAdapterInputs(args: {
   applicationCutEnabled: boolean | undefined;
+  commandShortcutMap: EditorShortcutMap;
   displayMode: EditorDisplayMode | undefined;
   frontmatterMetaFields: string | undefined;
   hideTitleHeading: boolean;
@@ -125,6 +129,7 @@ function useEditorAdapterLifecycle(args: {
       applicationCutEnabled: inputs.applicationCutEnabledRef.current,
       debugId,
       displayMode: inputs.displayModeRef.current,
+      getCommandShortcutMap: () => inputs.commandShortcutMapRef.current,
       frontmatterMetaFields: inputs.frontmatterMetaFieldsRef.current,
       nodeFrontmatter: inputs.nodeFrontmatterRef.current,
       hideTitleHeading: inputs.hideTitleHeadingRef.current,
@@ -210,6 +215,7 @@ export function useEditorAdapter(
   trailingDivider: boolean | undefined,
   nodeId: string | null,
   fixed: {
+    commandShortcutMap: EditorShortcutMap;
     displayMode: EditorDisplayMode | undefined;
     frontmatterMetaFields: string | undefined;
     nodeFrontmatter: MarkdownEditorProps['nodeFrontmatter'];

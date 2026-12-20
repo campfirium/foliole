@@ -1,4 +1,4 @@
-import { defaultKeymap, redo, toggleComment, undo } from '@codemirror/commands';
+import { defaultKeymap, redo, selectParentSyntax, toggleComment, undo } from '@codemirror/commands';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { EditorState, Prec, type Extension } from '@codemirror/state';
 import { Decoration, EditorView, highlightActiveLine, keymap, type ViewUpdate } from '@codemirror/view';
@@ -15,7 +15,7 @@ import {
   createLiveMarkdownReconfigureEffect
 } from './codeMirrorEditorAdapterSupport';
 import { createMappedDecorationsExtension } from './codeMirrorMappedDecorations';
-import { markdownFormattingKeymap } from './codeMirrorMarkdownFormatting';
+import { createMarkdownFormattingKeyBinding } from './codeMirrorMarkdownFormatting';
 import { syncParagraphMarkerSelectionVisibility } from './codeMirrorParagraphMarkerState';
 import { structuredListKeymap } from './codeMirrorStructuredListKeymap';
 import { createTextAnchorDecorationsExtension } from './codeMirrorTextAnchorState';
@@ -28,7 +28,7 @@ import { trailingDividerExtension } from './liveMarkdownTrailingDivider';
 import { markdownInputAssist } from './markdownInputAssist';
 
 const folioleDefaultKeymap = defaultKeymap.filter(
-  (binding) => binding.run !== toggleComment && binding.run !== undo && binding.run !== redo
+  (binding) => binding.run !== toggleComment && binding.run !== selectParentSyntax && binding.run !== undo && binding.run !== redo
 );
 
 // Let a selection drag reach the scroll zone before the pointer hits the window edge.
@@ -87,7 +87,7 @@ function createEditorInputExtensions(options: CodeMirrorEditorAdapterOptions) {
     ...(options.readOnlyInteractionMode === 'document' && getCompanionRuntimeCapability().kind === 'android-native'
       ? [] : [preserveDevanagariConjunctPointerSelection]),
     Prec.highest(keymap.of(structuredListKeymap)),
-    keymap.of([...escapeBlurKeymap, ...markdownFormattingKeymap, ...folioleDefaultKeymap]),
+    keymap.of([...escapeBlurKeymap, createMarkdownFormattingKeyBinding(options.getCommandShortcutMap), ...folioleDefaultKeymap]),
     ...createApplicationCutExtensions(options.applicationCutEnabled === true)
   ];
 }

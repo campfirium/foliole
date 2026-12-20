@@ -4,11 +4,13 @@ import { EditorSelection, EditorState, Prec } from '@codemirror/state';
 import { EditorView, keymap, runScopeHandlers } from '@codemirror/view';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { usesMacShortcutProjection } from '../../../shared/platform/runtime/operatingSystem';
 import { setEditorDisplayMode } from '../model/editorDisplayMode';
 import { folioleMarkdownLanguageExtensions } from '../model/folioleMarkdownParser';
 import { nativeTextHistoryExtensions, nativeTextHistoryInputFilter } from '../model/nativeTextHistoryGroups';
 
-import { markdownFormattingKeymap } from './codeMirrorMarkdownFormatting';
+
+import { createMarkdownFormattingKeyBinding } from './codeMirrorMarkdownFormatting';
 import { structuredListKeymap } from './codeMirrorStructuredListKeymap';
 import { markdownLinePlugin } from './liveMarkdownLinePlugin';
 import { strongCaretKeymap } from './strongCaretCommands';
@@ -29,7 +31,7 @@ function open(marked: string) {
       extensions: [
         markdown({ base: markdownLanguage, extensions: folioleMarkdownLanguageExtensions }),
         Prec.highest(keymap.of(structuredListKeymap)),
-        keymap.of([...markdownFormattingKeymap, ...defaultKeymap]),
+        keymap.of([createMarkdownFormattingKeyBinding(), ...defaultKeymap]),
         nativeTextHistoryExtensions,
         nativeTextHistoryInputFilter(),
         markdownLinePlugin,
@@ -225,6 +227,6 @@ describe('the bold shortcut', () => {
     ['starts bold text at the caret', 'a |', 'a **|**']
   ])('%s', (_name, before, after) => {
     open(before);
-    expect(press('b', /Mac/.test(navigator.platform) ? { metaKey: true } : { ctrlKey: true })).toBe(after);
+    expect(press('b', usesMacShortcutProjection() ? { metaKey: true } : { ctrlKey: true })).toBe(after);
   });
 });
