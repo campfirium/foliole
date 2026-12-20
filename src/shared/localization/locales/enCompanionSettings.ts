@@ -160,6 +160,7 @@ export const EN_COMPANION_SETTINGS_TRANSLATIONS = {
   'companion.settings.storage.restoreNothingReplaced': 'Nothing on this phone has been replaced yet.',
   'companion.settings.storage.restoreErrorSyncGroup': 'This phone is in a sync group. Leave the sync group before restoring.',
   'companion.settings.storage.restoreErrorNotBackup': 'This isn’t a Foliole backup. Choose the backup folder or a zip of it.',
+  'companion.settings.storage.restoreErrorDesktopBackup': 'Desktop backups cannot be restored on mobile. To transfer your library to this device, use a sync group.',
   'companion.settings.storage.restoreErrorMultiple': 'This zip holds more than one backup. Zip only one backup folder.',
   'companion.settings.storage.restoreErrorIncomplete': 'This backup didn’t finish. Back up again on the other phone.',
   'companion.settings.storage.restoreErrorNewer': 'This backup is from a newer version of Foliole. Update Foliole on this phone first.',

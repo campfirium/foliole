@@ -64,6 +64,24 @@ public class FolioleBackupRestoreStagingTest {
         staging().sidecar(new ByteArrayInputStream(new byte[0]));
     }
 
+    @Test public void namesADesktopBackupOnlyWhenThereIsNoPhoneBackup() throws Exception {
+        FolioleBackupRestoreArchiveLayout layout = new FolioleBackupRestoreArchiveLayout("Foliole.sqlite");
+        String desktop = "Backups/foliole-manual-261220-101500.db.gz";
+        assertEquals(FolioleBackupRestoreArchiveLayout.Kind.DESKTOP_BACKUP, layout.classify(desktop).kind);
+        assertEquals(FolioleBackupRestoreArchiveLayout.Kind.IGNORED, layout.classify("__MACOSX/Backups/._a.db.gz").kind);
+        assertTrue(FolioleBackupRestoreArchiveLayout.isDesktopBackup("foliole-auto-261220-101500.DB.GZ"));
+        assertFalse(FolioleBackupRestoreArchiveLayout.isDesktopBackup("Foliole backup.zip"));
+        assertFalse(FolioleBackupRestoreArchiveLayout.isDesktopBackup(null));
+
+        FolioleBackupRestoreStaging desktopOnly = staging();
+        desktopOnly.desktopBackup();
+        expectFailure("restore_desktop_backup", desktopOnly::finish);
+        FolioleBackupRestoreStaging both = staging();
+        both.desktopBackup();
+        both.database(new ByteArrayInputStream(DATABASE));
+        both.finish();
+    }
+
     @Test public void resetRemovesAPreviousStagingCopy() throws Exception {
         FolioleBackupRestoreStaging first = staging();
         first.database(new ByteArrayInputStream(DATABASE));

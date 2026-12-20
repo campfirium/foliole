@@ -24,7 +24,7 @@ final class FolioleBackupRestoreStaging {
     private final BooleanSupplier cancelled;
     private final Progress progress;
     private final Set<String> staged = new LinkedHashSet<>();
-    private boolean hasDatabase;
+    private boolean hasDatabase, sawDesktopBackup;
     private int skipped, damaged, files;
     private long bytes;
 
@@ -87,7 +87,11 @@ final class FolioleBackupRestoreStaging {
         counted();
     }
 
+    /** Remembered only to explain a source that holds no phone backup. */
+    void desktopBackup() { sawDesktopBackup = true; }
+
     void finish() {
+        if (!hasDatabase && sawDesktopBackup) throw new IllegalStateException("restore_desktop_backup");
         if (!hasDatabase) throw new IllegalStateException("restore_not_backup");
     }
 

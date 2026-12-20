@@ -71,6 +71,18 @@ final class FolioleBackupRestoreStagingTests: XCTestCase {
         }
     }
 
+    func testDesktopBackupIsNamedOnlyWhenThereIsNoPhoneBackup() throws {
+        let desktop = root.appendingPathComponent("desktop")
+        try write(Data([0x1f, 0x8b, 8, 0]), desktop.appendingPathComponent("foliole-manual-261220-101500.db.gz"))
+        try expectZip(desktop, "restore_desktop_backup")
+        XCTAssertThrowsError(try stage { try FolioleBackupRestoreSources.readFolder(desktop, databaseName: databaseName, staging: $0) }) {
+            XCTAssertEqual(($0 as NSError).localizedDescription, "restore_desktop_backup")
+        }
+        try write(database, desktop.appendingPathComponent(databaseName))
+        let staging = try stage { try FolioleBackupRestoreSources.readFolder(desktop, databaseName: databaseName, staging: $0) }
+        XCTAssertEqual(try Data(contentsOf: staging.database), database)
+    }
+
     func testUnsafeAndForeignEntryNames() throws {
         let layout = FolioleBackupRestoreArchiveLayout(databaseName: databaseName)
         for name in ["../Foliole.sqlite", "/Foliole.sqlite", "C:/Foliole.sqlite", "a//Foliole.sqlite"] {

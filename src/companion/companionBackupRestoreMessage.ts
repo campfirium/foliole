@@ -4,6 +4,7 @@ import type { Translate } from '../shared/localization/LocalizationProvider';
 const NATIVE_REASONS: Record<string, Parameters<Translate>[0]> = {
   restore_sync_group_active: 'companion.settings.storage.restoreErrorSyncGroup',
   restore_not_backup: 'companion.settings.storage.restoreErrorNotBackup',
+  restore_desktop_backup: 'companion.settings.storage.restoreErrorDesktopBackup',
   restore_not_archive: 'companion.settings.storage.restoreErrorNotBackup',
   restore_not_database: 'companion.settings.storage.restoreErrorNotBackup',
   restore_unsafe_archive: 'companion.settings.storage.restoreErrorNotBackup',

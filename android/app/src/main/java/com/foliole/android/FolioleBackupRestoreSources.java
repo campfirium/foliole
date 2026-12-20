@@ -27,6 +27,9 @@ final class FolioleBackupRestoreSources {
     private FolioleBackupRestoreSources() {}
 
     static void readZip(Context context, Uri zip, String databaseName, FolioleBackupRestoreStaging staging) throws Exception {
+        if (FolioleBackupRestoreArchiveLayout.isDesktopBackup(label(context, zip, false))) {
+            throw new IllegalStateException("restore_desktop_backup");
+        }
         requireSpace(context, openableSize(context.getContentResolver(), zip));
         FolioleBackupRestoreArchiveLayout layout = new FolioleBackupRestoreArchiveLayout(databaseName);
         try (InputStream raw = open(context.getContentResolver(), zip); ZipInputStream input = new ZipInputStream(raw)) {
@@ -38,6 +41,7 @@ final class FolioleBackupRestoreSources {
                 if (mapped.kind == FolioleBackupRestoreArchiveLayout.Kind.DATABASE) staging.database(input);
                 else if (mapped.kind == FolioleBackupRestoreArchiveLayout.Kind.SIDECAR) staging.sidecar(input);
                 else if (mapped.kind == FolioleBackupRestoreArchiveLayout.Kind.ATTACHMENT) staging.attachment(mapped.name, input);
+                else if (mapped.kind == FolioleBackupRestoreArchiveLayout.Kind.DESKTOP_BACKUP) staging.desktopBackup();
             }
             if (!any) throw new IllegalStateException("restore_not_archive");
         } catch (java.util.zip.ZipException error) {
@@ -54,8 +58,9 @@ final class FolioleBackupRestoreSources {
         for (Child child : root) {
             if (child.name.equals(databaseName) && !child.directory()) { database = child; size += child.size; }
             if (child.name.equals(FolioleBackupRestoreArchiveLayout.ATTACHMENT_FOLDER) && child.directory()) attachmentFolder = child;
+            if (!child.directory() && FolioleBackupRestoreArchiveLayout.isDesktopBackup(child.name)) staging.desktopBackup();
         }
-        if (database == null) throw new IllegalStateException("restore_not_backup");
+        if (database == null) { staging.finish(); return; }
         List<Child> attachments = attachmentFolder == null ? new ArrayList<>() : children(resolver, tree, attachmentFolder.id);
         for (Child child : attachments) size += child.size;
         requireSpace(context, size);

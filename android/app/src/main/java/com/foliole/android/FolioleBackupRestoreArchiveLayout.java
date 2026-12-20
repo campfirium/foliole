@@ -1,12 +1,14 @@
 package com.foliole.android;
 
+import java.util.Locale;
+
 /**
  * Maps archive entry names onto the folder backup layout. A zip made from the backup folder
  * may hold the files at its root or inside one enclosing folder; every backup file must
  * share that one location, and unsafe or foreign entries never reach the staging area.
  */
 final class FolioleBackupRestoreArchiveLayout {
-    enum Kind { DATABASE, SIDECAR, ATTACHMENT, IGNORED }
+    enum Kind { DATABASE, SIDECAR, ATTACHMENT, DESKTOP_BACKUP, IGNORED }
 
     static final class Entry {
         final Kind kind;
@@ -15,6 +17,7 @@ final class FolioleBackupRestoreArchiveLayout {
     }
 
     static final String ATTACHMENT_FOLDER = "Attachments";
+    private static final String DESKTOP_BACKUP_SUFFIX = ".db.gz";
     private final String databaseName;
     private String prefix;
 
@@ -31,6 +34,7 @@ final class FolioleBackupRestoreArchiveLayout {
         if (parts[0].equals("__MACOSX")) return ignored();
         String last = parts[parts.length - 1];
         if (last.startsWith("._") || last.startsWith(".foliole-")) return ignored();
+        if (isDesktopBackup(last)) return new Entry(Kind.DESKTOP_BACKUP, last);
         if (parts.length <= 2 && isDatabaseFile(last)) {
             claim(parts.length == 2 ? parts[0] : "");
             return new Entry(last.equals(databaseName) ? Kind.DATABASE : Kind.SIDECAR, last);
@@ -40,6 +44,11 @@ final class FolioleBackupRestoreArchiveLayout {
             return new Entry(Kind.ATTACHMENT, last);
         }
         return ignored();
+    }
+
+    /** Desktop Foliole writes its backups as one compressed database, which no phone can restore. */
+    static boolean isDesktopBackup(String name) {
+        return name != null && name.toLowerCase(Locale.ROOT).endsWith(DESKTOP_BACKUP_SUFFIX);
     }
 
     private boolean isDatabaseFile(String name) {

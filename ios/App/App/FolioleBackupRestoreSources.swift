@@ -12,7 +12,8 @@ enum FolioleBackupRestoreSources {
         let planned = FolioleBackupRestoreArchiveLayout(databaseName: databaseName)
         var needed: Int64 = 0
         for entry in entries {
-            if try planned.classify(entry.name).kind != .ignored { needed += Int64(clamping: entry.size) }
+            let kind = try planned.classify(entry.name).kind
+            if kind != .ignored && kind != .desktopBackup { needed += Int64(clamping: entry.size) }
         }
         try requireSpace(needed, at: staging.database.deletingLastPathComponent())
         let layout = FolioleBackupRestoreArchiveLayout(databaseName: databaseName)
@@ -23,6 +24,7 @@ enum FolioleBackupRestoreSources {
             case .database: try staging.database(chunks)
             case .sidecar: try staging.sidecar(chunks)
             case .attachment: try staging.attachment(mapped.name, chunks)
+            case .desktopBackup: staging.desktopBackup()
             case .ignored: continue
             }
         }
@@ -31,8 +33,11 @@ enum FolioleBackupRestoreSources {
 
     static func readFolder(_ folder: URL, databaseName: String, staging: FolioleBackupRestoreStaging) throws {
         let root = try children(folder)
+        if root.contains(where: { FolioleBackupRestoreArchiveLayout.isDesktopBackup($0.lastPathComponent) && !isDirectory($0) }) {
+            staging.desktopBackup()
+        }
         guard let database = root.first(where: { $0.lastPathComponent == databaseName && !isDirectory($0) }) else {
-            throw restoreError("restore_not_backup")
+            return try staging.finish()
         }
         let layout = FolioleBackupRestoreArchiveLayout(databaseName: databaseName)
         let attachmentFolder = folder.appendingPathComponent(FolioleBackupRestoreArchiveLayout.attachmentFolder, isDirectory: true)

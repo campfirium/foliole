@@ -16,6 +16,7 @@ final class FolioleBackupRestoreStaging {
     private(set) var stagedKeys: [String] = []
     private var staged = Set<String>()
     private var hasDatabase = false
+    private var sawDesktopBackup = false
     private(set) var skippedFiles = 0
     private(set) var damagedFiles = 0
     private var files = 0
@@ -95,7 +96,11 @@ final class FolioleBackupRestoreStaging {
         counted()
     }
 
+    /// Remembered only to explain a source that holds no phone backup.
+    func desktopBackup() { sawDesktopBackup = true }
+
     func finish() throws {
+        if !hasDatabase && sawDesktopBackup { throw restoreError("restore_desktop_backup") }
         if !hasDatabase { throw restoreError("restore_not_backup") }
     }
 

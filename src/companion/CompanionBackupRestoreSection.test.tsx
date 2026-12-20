@@ -71,6 +71,15 @@ it('explains why a backup cannot be used and lets the user choose again', async 
   expect(fixture.discard).not.toHaveBeenCalled();
 });
 
+it('points a desktop backup to the sync group instead of calling it invalid', async () => {
+  fixture.stage.mockRejectedValueOnce(new Error('restore_desktop_backup'));
+  render(<CompanionBackupRestoreSection />);
+  fireEvent.click(screen.getByTestId('companion-restore-open'));
+  fireEvent.click(await screen.findByTestId('companion-restore-zip'));
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Desktop backups cannot be restored on mobile. To transfer your library to this device, use a sync group.');
+});
+
 it('cancels a backup that is still being read instead of closing over it', async () => {
   fixture.stage.mockReturnValueOnce(new Promise(() => undefined));
   render(<CompanionBackupRestoreSection />);

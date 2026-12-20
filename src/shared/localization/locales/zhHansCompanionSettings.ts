@@ -160,6 +160,7 @@ export const ZH_HANS_COMPANION_SETTINGS_TRANSLATIONS: Partial<Record<Translation
   'companion.settings.storage.restoreNothingReplaced': '这台手机上的内容尚未被替换。',
   'companion.settings.storage.restoreErrorSyncGroup': '这台手机已加入同步组。请先退出同步组再恢复。',
   'companion.settings.storage.restoreErrorNotBackup': '这不是 Foliole 备份。请选择备份文件夹或它的 zip 压缩包。',
+  'companion.settings.storage.restoreErrorDesktopBackup': '移动端不支持恢复桌面端备份。如需将资料库迁移至此设备，请使用同步组。',
   'companion.settings.storage.restoreErrorMultiple': '这个 zip 里有不止一份备份。请只压缩一个备份文件夹。',
   'companion.settings.storage.restoreErrorIncomplete': '这份备份没有完成。请在另一台手机上重新备份。',
   'companion.settings.storage.restoreErrorNewer': '这份备份来自更新版本的 Foliole。请先更新这台手机上的 Foliole。',

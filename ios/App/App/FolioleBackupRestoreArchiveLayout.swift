@@ -4,9 +4,10 @@ import Foundation
 /// may hold the files at its root or inside one enclosing folder; every backup file must
 /// share that one location, and unsafe or foreign entries never reach the staging area.
 final class FolioleBackupRestoreArchiveLayout {
-    enum Kind { case database, sidecar, attachment, ignored }
+    enum Kind { case database, sidecar, attachment, desktopBackup, ignored }
 
     static let attachmentFolder = "Attachments"
+    private static let desktopBackupSuffix = ".db.gz"
     private let databaseName: String
     private var prefix: String?
 
@@ -23,6 +24,7 @@ final class FolioleBackupRestoreArchiveLayout {
         if parts[0] == "__MACOSX" { return (.ignored, "") }
         let last = parts[parts.count - 1]
         if last.hasPrefix("._") || last.hasPrefix(".foliole-") { return (.ignored, "") }
+        if Self.isDesktopBackup(last) { return (.desktopBackup, last) }
         if parts.count <= 2 && isDatabaseFile(last) {
             try claim(parts.count == 2 ? parts[0] : "")
             return (last == databaseName ? .database : .sidecar, last)
@@ -33,6 +35,9 @@ final class FolioleBackupRestoreArchiveLayout {
         }
         return (.ignored, "")
     }
+
+    /// Desktop Foliole writes its backups as one compressed database, which no phone can restore.
+    static func isDesktopBackup(_ name: String) -> Bool { name.lowercased().hasSuffix(desktopBackupSuffix) }
 
     func isSidecar(_ name: String) -> Bool { name == databaseName + "-journal" || name == databaseName + "-wal" }
 
