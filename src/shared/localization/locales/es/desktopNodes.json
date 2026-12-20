@@ -105,6 +105,7 @@
   "desktop.nodeList.addToVirtualFolder.results": "Carpetas virtuales",
   "desktop.nodeList.addToVirtualFolder.empty": "No hay carpetas virtuales disponibles",
   "desktop.nodeList.addToVirtualFolder.noResults": "No hay carpetas virtuales coincidentes",
+  "desktop.nodeList.menu.previewReview": "Ver cómo se verá en el repaso",
   "desktop.nodeList.menu.relearn": "Reaprender",
   "desktop.nodeList.relearn.single.title": "¿Reaprender este tema?",
   "desktop.nodeList.relearn.single.description": "Se borrará su progreso de repaso y el tema volverá a la cola de repaso.",

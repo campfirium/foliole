@@ -105,6 +105,7 @@
   "desktop.nodeList.addToVirtualFolder.results": "Cartelle virtuali",
   "desktop.nodeList.addToVirtualFolder.empty": "Nessuna cartella virtuale disponibile",
   "desktop.nodeList.addToVirtualFolder.noResults": "Nessuna cartella virtuale corrispondente",
+  "desktop.nodeList.menu.previewReview": "Vedi come appare nel ripasso",
   "desktop.nodeList.menu.relearn": "Impara di nuovo",
   "desktop.nodeList.relearn.single.title": "Imparare di nuovo questo argomento?",
   "desktop.nodeList.relearn.single.description": "I progressi di ripasso saranno azzerati e l’argomento tornerà nella coda di ripasso.",

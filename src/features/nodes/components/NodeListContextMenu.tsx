@@ -29,6 +29,7 @@ export interface NodeListContextMenuProps {
   onOpenReviewScheduling?: () => void;
   onOpenPostponeTopic?: () => void;
   onPasteIntoNode?: () => void;
+  onPreviewReview?: () => void;
   membershipSourceLabel?: string;
   removeMembershipLabel?: 'desktop.nodeList.menu.removeFromDive' | 'desktop.nodeList.menu.removeDirectVirtualReference';
   onRemoveFromCurrentVirtualFolder?: () => void;

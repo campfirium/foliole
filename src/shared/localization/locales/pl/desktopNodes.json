@@ -105,6 +105,7 @@
   "desktop.nodeList.addToVirtualFolder.results": "Wirtualne foldery",
   "desktop.nodeList.addToVirtualFolder.empty": "Brak dostępnych folderów wirtualnych",
   "desktop.nodeList.addToVirtualFolder.noResults": "Brak pasujących folderów wirtualnych",
+  "desktop.nodeList.menu.previewReview": "Zobacz, jak wygląda w powtórce",
   "desktop.nodeList.menu.relearn": "Naucz się na nowo",
   "desktop.nodeList.relearn.single.title": "Nauczyć się tego tematu od nowa?",
   "desktop.nodeList.relearn.single.description": "Dotychczasowe postępy w powtórkach zostaną wyczyszczone, a temat wróci do kolejki powtórek.",

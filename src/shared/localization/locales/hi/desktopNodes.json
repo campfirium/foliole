@@ -160,6 +160,7 @@
   "desktop.nodeList.addToVirtualFolder.results": "इंडेक्स",
   "desktop.nodeList.addToVirtualFolder.empty": "इंडेक्स में कुछ भी उपलब्ध नहीं है",
   "desktop.nodeList.addToVirtualFolder.noResults": "इंडेक्स में कोई मेल नहीं मिला",
+  "desktop.nodeList.menu.previewReview": "देखें कि दोहराई में यह कैसा दिखता है",
   "desktop.nodeList.menu.relearn": "फिर से सीखें",
   "desktop.nodeList.relearn.single.title": "यह विषय फिर से सीखें?",
   "desktop.nodeList.relearn.single.description": "इस विषय की दोहराई की प्रगति मिट जाएगी और यह दोहराई की कतार में वापस आ जाएगा।",

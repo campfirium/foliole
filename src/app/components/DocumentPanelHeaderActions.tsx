@@ -26,6 +26,7 @@ import { APP_PALETTE_COMMANDS } from '../hooks/appPaletteCommandList';
 import { localizePaletteCommandTitle } from '../hooks/appPaletteCommandLocalization';
 import type { SplitTopicUnavailableReason } from '../splitTopicAvailability';
 
+import { DemoReviewPreviewMenuItem } from './DemoReviewPreviewMenuItem';
 import { DocumentPanelHeaderBacklinksMenu } from './DocumentPanelHeaderBacklinksMenu';
 import { MoreOptionsIcon } from './DocumentPanelHeaderIcons';
 import { DocumentPriorityControl } from './DocumentPriorityControl';
@@ -209,6 +210,7 @@ function DocumentHeaderActions(args: DocumentHeaderActionsProps): ReactNode {
         </AppDropdownMenuTrigger>
         <AppDropdownMenuContent align="end" sideOffset={6}>
           {exitHere ? <AppDropdownMenuItem onSelect={exitHere}>{args.t('desktop.workspace.leaveFlowHere')}</AppDropdownMenuItem> : null}
+          {args.activeNodeId ? <DemoReviewPreviewMenuItem nodeId={args.activeNodeId} /> : null}
           {renderDocumentMenuItems(menu.items, args)}
           {args.activeNodeId ? <TopicWebPageRepairMenuItem nodeId={args.activeNodeId} /> : null}
         </AppDropdownMenuContent>

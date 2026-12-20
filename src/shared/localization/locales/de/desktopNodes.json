@@ -105,6 +105,7 @@
   "desktop.nodeList.addToVirtualFolder.results": "Virtuelle Ordner",
   "desktop.nodeList.addToVirtualFolder.empty": "Keine virtuellen Ordner verfügbar",
   "desktop.nodeList.addToVirtualFolder.noResults": "Keine passenden virtuellen Ordner",
+  "desktop.nodeList.menu.previewReview": "Ansicht beim Wiederholen zeigen",
   "desktop.nodeList.menu.relearn": "Neu lernen",
   "desktop.nodeList.relearn.single.title": "Dieses Thema neu lernen?",
   "desktop.nodeList.relearn.single.description": "Der bisherige Wiederholungsfortschritt wird gelöscht und das Thema kommt zurück in die Wiederholungswarteschlange.",

@@ -105,6 +105,7 @@
   "desktop.nodeList.addToVirtualFolder.results": "Pastas virtuais",
   "desktop.nodeList.addToVirtualFolder.empty": "Nenhuma pasta virtual disponível",
   "desktop.nodeList.addToVirtualFolder.noResults": "Nenhuma pasta virtual correspondente",
+  "desktop.nodeList.menu.previewReview": "Ver como aparece na revisão",
   "desktop.nodeList.menu.relearn": "Reaprender",
   "desktop.nodeList.relearn.single.title": "Reaprender este tópico?",
   "desktop.nodeList.relearn.single.description": "O progresso de revisão atual será apagado e o tópico voltará para a fila de revisão.",

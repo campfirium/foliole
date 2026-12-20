@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { readDiveNode } from '../../../lib/core/nodes/dive';
 import { ReminderDraftProvider } from '../../features/settings/context/ReminderDraftRequest';
+import { FlowCurrentNodeContext } from '../../shared/ui/FlowCurrentNodeContext';
 import { FlowExitHereContext } from '../../shared/ui/FlowExitHereContext';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 
@@ -46,9 +47,11 @@ export function WorkspaceLayout(props: WorkspaceLayoutProps) {
   return <FlowExitHereContext.Provider value={canExitHere ? props.review.onExitFlowHere ?? null : null}>
     <DiveFlowActionContext.Provider value={props.review.onOpenDiveFlow}>
       <DiveFlowCheckpointContext.Provider value={checkpoint}>
-        <ReminderDraftProvider openReminders={openReminders}>
-          <WorkspaceLayoutMain {...props} />
-        </ReminderDraftProvider>
+        <FlowCurrentNodeContext.Provider value={props.review.isStudyMode ? props.review.reviewCurrentNodeId : null}>
+          <ReminderDraftProvider openReminders={openReminders}>
+            <WorkspaceLayoutMain {...props} />
+          </ReminderDraftProvider>
+        </FlowCurrentNodeContext.Provider>
       </DiveFlowCheckpointContext.Provider>
     </DiveFlowActionContext.Provider>
   </FlowExitHereContext.Provider>;

@@ -10,6 +10,7 @@ import type { WorkspaceListNodesById } from '../model/workspaceListNode';
 import { NodeListContextMenu, type NodeListContextMenuProps } from './NodeListContextMenu';
 import { canPostponeTopic, canToggleSequentialReading, hasDismissEntireTopicTargets, hasDismissTargets, hasReturnTargets, hasShelveTopicTarget, hasUnshelveTopicTarget } from './nodeListContextMenuReview';
 import { requestNodeListDelete } from './nodeListDeleteAction';
+import { createDemoReviewPreviewMenuProps } from './nodeListDemoReviewPreview';
 import { createDismissEntireTopicAction, createDismissNodeAction, createReturnNodeAction, createShelveTopicAction, createToggleSequentialReadingAction, createUnshelveTopicAction } from './nodeListMenuActions';
 import { createOptionalNodeMenuHandler } from './nodeListMenuOpenHandlers';
 import { createCreateNodeHandler, resolveCreateCommands, type NodeListCreateMenuSurface } from './NodeListTreeCreateMenu';
@@ -202,6 +203,7 @@ function buildNodeListContextMenuProps(
       onAddToDive(diveTargets);
       props.contextMenu.closeContextMenu();
     } } : {}),
+    ...(menuState.isNotesMenu ? createDemoReviewPreviewMenuProps(menuState.contextTargets, props.nodesById, props.contextMenu.closeContextMenu) : {}),
     createCommands: resolveCreateCommands(menuState),
     ...(props.emptyTrashAction && isTrashNode(menuState.primaryTarget) ? { emptyTrashAction: props.emptyTrashAction } : {}),
     isTrashMenu: props.contextMenu.contextMenuMode === 'trash',

@@ -105,6 +105,7 @@
   "desktop.nodeList.addToVirtualFolder.results": "Виртуальные папки",
   "desktop.nodeList.addToVirtualFolder.empty": "Нет доступных виртуальных папок",
   "desktop.nodeList.addToVirtualFolder.noResults": "Нет подходящих виртуальных папок",
+  "desktop.nodeList.menu.previewReview": "Посмотреть, как это выглядит при повторении",
   "desktop.nodeList.menu.relearn": "Переучиться",
   "desktop.nodeList.relearn.single.title": "Переучить эту тему?",
   "desktop.nodeList.relearn.single.description": "Текущий прогресс повторения будет сброшен, и тема вернётся в очередь повторения.",

@@ -113,6 +113,7 @@
   "desktop.nodeList.addToVirtualFolder.results": "索引",
   "desktop.nodeList.addToVirtualFolder.empty": "沒有可用的索引",
   "desktop.nodeList.addToVirtualFolder.noResults": "沒有符合的索引",
+  "desktop.nodeList.menu.previewReview": "查看複習時的效果",
   "desktop.nodeList.menu.relearn": "重新學習",
   "desktop.nodeList.relearn.single.title": "重新學習此主題？",
   "desktop.nodeList.relearn.single.description": "這將清除此主題的複習進度，並將它放回複習佇列。",

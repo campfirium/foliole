@@ -186,6 +186,7 @@
   {"id": "menu:desktop.nodeList.menu.moveTo", "mobile": "entry", "mobileEntry": "主题行菜单／阅读更多 → 移动到", "capmapRef": "topic-move"},
   {"id": "menu:desktop.nodeList.menu.pasteAsTopic", "mobile": "entry", "mobileEntry": "捕获 → 粘贴", "capmapRef": "import-clipboard"},
   {"id": "menu:desktop.nodeList.menu.postponeTopic", "mobile": "entry", "mobileEntry": "浏览长按或阅读页（Flow 外）⋯ → 推迟主题", "capmapRef": "entry-postpone-by-duration"},
+  {"id": "menu:desktop.nodeList.menu.previewReview", "mobile": "desktopOnly", "reason": "仅网页体验版：当场查看检测项的复习效果"},
   {"id": "menu:desktop.nodeList.menu.relearn", "mobile": "entry", "mobileEntry": "移除索引 → 重新学习（支持批量）", "capmapRef": "sys-bulk-relearn"},
   {"id": "menu:desktop.nodeList.menu.removeFromCurrentVirtualFolder", "mobile": "entry", "mobileEntry": "目录长按手动索引行 → 移除来源", "capmapRef": "idx-remove"},
   {"id": "menu:desktop.nodeList.menu.removeFromDive", "mobile": "entry", "mobileEntry": "专题内直接来源行菜单 → 移出专题", "capmapRef": "dive-remove"},

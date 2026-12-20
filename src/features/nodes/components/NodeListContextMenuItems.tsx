@@ -5,6 +5,7 @@ import {
   CalendarClock,
   CircleOff,
   Clipboard,
+  Eye,
   GitMerge,
   ListPlus,
   ListMinus,
@@ -68,6 +69,7 @@ function shouldShowEditGroup(props: NoteMenuItemsProps) {
 
 function shouldShowReviewGroup(props: NoteMenuItemsProps) {
   return !props.showRootCreateOnly && Boolean(
+    props.onPreviewReview ||
     (props.showReturnAction && props.onReturnNode) ||
     (props.showReviewSchedulingAction && props.onOpenReviewScheduling) ||
     (props.showPostponeTopicAction && props.onOpenPostponeTopic) ||
@@ -126,6 +128,7 @@ function renderReviewItems(t: Translate, props: NoteMenuItemsProps, helpEnabled:
     help ? { help: resolveNodeListActionHelp(copy) } : {};
   return (
     <>
+      {props.onPreviewReview ? <NodeContextMenuItem icon={Eye} onSelect={props.onPreviewReview}>{t('desktop.nodeList.menu.previewReview')}</NodeContextMenuItem> : null}
       {props.showReturnAction && props.onReturnNode ? <NodeContextMenuItem {...helpProps(NODE_LIST_CONTEXT_ACTION_HELP.relearn)} icon={RelearnMenuIcon} onSelect={props.onReturnNode}>{t('desktop.nodeList.menu.relearn')}</NodeContextMenuItem> : null}
       {props.showReviewSchedulingAction && props.onOpenReviewScheduling ? <NodeContextMenuItem icon={SlidersHorizontal} onSelect={props.onOpenReviewScheduling}>{t('desktop.nodeList.menu.reviewOptions')}</NodeContextMenuItem> : null}
       {props.showPostponeTopicAction && props.onOpenPostponeTopic ? <NodeContextMenuItem {...helpProps(NODE_LIST_CONTEXT_ACTION_HELP.postponeTopic)} icon={CalendarClock} onSelect={props.onOpenPostponeTopic}>{t('desktop.nodeList.menu.postponeTopic')}</NodeContextMenuItem> : null}
@@ -208,6 +211,7 @@ export function NodeListContextMenuItems(props: NodeListContextMenuProps) {
       {...(props.onOpenReviewScheduling ? { onOpenReviewScheduling: props.onOpenReviewScheduling } : {})}
       {...(props.onOpenPostponeTopic ? { onOpenPostponeTopic: props.onOpenPostponeTopic } : {})}
       {...(props.onPasteIntoNode ? { onPasteIntoNode: props.onPasteIntoNode } : {})}
+      {...(props.onPreviewReview ? { onPreviewReview: props.onPreviewReview } : {})}
       {...(props.removeMembershipLabel ? { removeMembershipLabel: props.removeMembershipLabel } : {})}
       {...(props.onRemoveFromCurrentVirtualFolder ? { onRemoveFromCurrentVirtualFolder: props.onRemoveFromCurrentVirtualFolder } : {})}
       {...(props.onRenameNode ? { onRenameNode: props.onRenameNode } : {})}

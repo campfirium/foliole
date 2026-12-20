@@ -105,6 +105,7 @@
   "desktop.nodeList.addToVirtualFolder.results": "仮想フォルダー",
   "desktop.nodeList.addToVirtualFolder.empty": "使用可能な仮想フォルダーがありません",
   "desktop.nodeList.addToVirtualFolder.noResults": "一致する仮想フォルダーがありません",
+  "desktop.nodeList.menu.previewReview": "復習時の表示を見る",
   "desktop.nodeList.menu.relearn": "再学習",
   "desktop.nodeList.relearn.single.title": "このトピックを再学習しますか？",
   "desktop.nodeList.relearn.single.description": "現在の復習進捗が消去され、このトピックは復習キューに戻ります。",

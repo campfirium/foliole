@@ -1,6 +1,7 @@
 import { isReviewSessionCompleted } from '../../store/workspaceReviewReading';
 
 import type { useWorkspaceControllerState, useWorkspaceSelectors } from './appControllerState';
+import { useDemoReviewPreviewRequests } from './useDemoReviewPreviewRequests';
 import { useGuidedSampleAutoOpen } from './useGuidedSampleAutoOpen';
 import {
   useReviewModeRestoredSessionAutoOpen,
@@ -49,6 +50,11 @@ export function useControllerStartupEffects(args: {
     resumeReviewSession: args.ws.resumeReviewSession,
     reviewCurrentNodeId: args.ws.reviewSession.currentNodeId,
     startReviewSession: args.ws.startReviewSession
+  });
+  useDemoReviewPreviewRequests({
+    flushPendingEditorDraft: args.controller.runtime.flushPendingEditorDraft,
+    openNotesView: () => openNotesViewForRestoredReviewMode(args.controller),
+    startStudyMode: args.startStudyMode
   });
   useGuidedSampleAutoOpen(args.isWorkspaceHydrated, {
     openNotesView: args.controller.trash.closeTrashView,

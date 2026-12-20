@@ -162,6 +162,7 @@ export const EN_DESKTOP_NODES_TRANSLATIONS = {
   'desktop.nodeList.addToVirtualFolder.results': 'Virtual',
   'desktop.nodeList.addToVirtualFolder.empty': 'Nothing available in Virtual',
   'desktop.nodeList.addToVirtualFolder.noResults': 'No matches in Virtual',
+  'desktop.nodeList.menu.previewReview': 'See How It Looks in Review',
   'desktop.nodeList.menu.relearn': 'Relearn',
   'desktop.nodeList.relearn.single.title': 'Relearn this topic?',
   'desktop.nodeList.relearn.single.description': 'This clears its current review progress and puts it back in the review queue.',

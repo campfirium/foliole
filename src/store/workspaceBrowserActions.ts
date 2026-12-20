@@ -27,21 +27,27 @@ function candidateActions(candidate: BrowserWorkspaceCandidate) {
   };
 }
 
+/** Runs one user action on a candidate and saves everything it changed at once, or nothing when it is not accepted. */
+export async function runBrowserWorkspaceAction<T>(store: Store, action: (candidate: BrowserWorkspaceCandidate) => Promise<T>,
+  accepts: (result: T) => boolean): Promise<T | false> {
+  const candidate = createBrowserWorkspaceCandidate(store.getState, store.setState);
+  candidates.add(candidate);
+  try {
+    const result = await action(candidate);
+    if (accepts(result)) candidate.publish();
+    return result;
+  } catch (error) {
+    console.error('Could not save the browser workspace.', error);
+    return false;
+  } finally { candidates.delete(candidate); }
+}
+
 export function createBrowserWorkspaceActions(store: Store): Partial<WorkspaceState> {
   const keys = Object.keys(candidateActions(createBrowserWorkspaceCandidate(store.getState, store.setState)));
   return Object.fromEntries(keys.filter(key => key !== 'revealReviewAnswer' && key !== 'exitReviewSession')
-    .map(key => [key, async (...args: unknown[]) => {
-      const candidate = createBrowserWorkspaceCandidate(store.getState, store.setState);
-      candidates.add(candidate);
-      try {
-        const actions = candidateActions(candidate);
-        const action = actions[key as keyof typeof actions] as (...values: unknown[]) => unknown;
-        const result = await action(...args);
-        if (result !== false || ['startReviewSession', 'resumeReviewSession', 'continueReviewSessionReading'].includes(key)) candidate.publish();
-        return result;
-      } catch (error) {
-        console.error('Could not save the browser workspace.', error);
-        return false;
-      } finally { candidates.delete(candidate); }
-    }]));
+    .map(key => [key, (...args: unknown[]) => runBrowserWorkspaceAction(store, async candidate => {
+      const actions = candidateActions(candidate);
+      const action = actions[key as keyof typeof actions] as (...values: unknown[]) => unknown;
+      return await action(...args);
+    }, result => result !== false || ['startReviewSession', 'resumeReviewSession', 'continueReviewSessionReading'].includes(key))]));
 }
