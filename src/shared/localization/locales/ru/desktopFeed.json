@@ -1,7 +1,6 @@
 {
   "desktop.command.toggleFeedView": "Открыть Feed",
   "desktop.feed.title": "Feed",
-  "desktop.feed.allPosts": "Все записи",
   "desktop.feed.subscriptions": "Подписки",
   "desktop.feed.librarySection": "Feeds",
   "desktop.feed.openView": "Открыть вид Feed",

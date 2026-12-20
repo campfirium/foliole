@@ -56,7 +56,7 @@ export function CompanionFeedTree(props: {
   </li>;
   return props.frame(actions, <ul>
     <li><FeedTreeRow count={sumUnread(sources)} leading={<span className="w-9 shrink-0" />}
-      title={t('desktop.feed.allPosts')} onOpen={props.onOpenAll} /></li>
+      title={t('desktop.feed.allFeeds')} onOpen={props.onOpenAll} /></li>
     {groups.map((group) => {
       const folded = collapsed.has(group.name);
       const toggle = () => {

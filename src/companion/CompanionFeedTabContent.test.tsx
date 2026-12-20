@@ -87,7 +87,7 @@ it('opens the subscription tree from the stream and returns to it for all posts'
   fireEvent.click(await screen.findByRole('button', { name: /Example/ }));
   await waitFor(() => expect(feed.items).toHaveBeenLastCalledWith({ filter: 'unread', query: '', sourceId: 'source-1' }));
   fireEvent.click(screen.getByRole('button', { name: 'companion.back' }));
-  fireEvent.click(await screen.findByRole('button', { name: /desktop.feed.allPosts/ }));
+  fireEvent.click(await screen.findByRole('button', { name: /desktop.feed.allFeeds/ }));
   expect(screen.getByTestId('companion-feed-tab')).toBeInTheDocument();
   expect(screen.queryByTestId('companion-feed')).not.toBeInTheDocument();
 });

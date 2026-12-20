@@ -39,12 +39,17 @@ export function useRevealActiveRowOnOpen(containerRef: RefObject<HTMLElement | n
 
 /**
  * Keeps the active row on screen when the selection moves (J/K, arrows). It acts once per selection,
- * so reloading the same list does not undo the reader's own scrolling.
+ * so reloading the same list does not undo the reader's own scrolling. Clearing the selection returns to the top.
  */
 export function useFollowActiveRow(containerRef: RefObject<HTMLElement | null>, activeKey: string | null, rowCount: number) {
   const followed = useRef<string | null>(null);
   useLayoutEffect(() => {
     if (followed.current === activeKey) return;
+    if (!activeKey) {
+      followed.current = null;
+      if (containerRef.current) containerRef.current.scrollTop = 0;
+      return;
+    }
     const row = containerRef.current?.querySelector<HTMLElement>(ACTIVE_ROW_SELECTOR);
     if (!row) return;
     followed.current = activeKey;

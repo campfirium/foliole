@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import { APP_SETTINGS_STORAGE_KEYS } from '../../../shared/config/appSettings';
 
-import { closeFeedView, openFeedPost } from './feedViewStore';
+import { closeFeedView, notifyFeedDataChanged, openFeedPost } from './feedViewStore';
 import { useFeedViewModel } from './useFeedViewModel';
 
 const listItems = vi.fn<(args: Record<string, unknown>) => Promise<never[]>>(async () => []);
@@ -108,4 +108,45 @@ it('marks only the unread posts listed after the open one as read', async () => 
   expect(setRead).toHaveBeenCalledExactlyOnceWith(['below'], true);
   hook.unmount();
   listItems.mockImplementation(async () => []);
+});
+
+it('goes to every feed on its first unread post and keeps the post left half read listed', async () => {
+  const posts = [{ id: 'half-read', isRead: true }, { id: 'fresh', isRead: false }, { id: 'later', isRead: false }];
+  listItems.mockImplementation(async () => posts as never[]);
+  const hook = renderHook(() => useFeedViewModel(t));
+  act(() => hook.result.current.setSourceId('source-1'));
+  act(() => hook.result.current.select('half-read'));
+  listItems.mockClear();
+  act(() => hook.result.current.openAllFeeds());
+  await waitFor(() => expect(hook.result.current.currentId).toBe('fresh'));
+  expect(hook.result.current.sourceId).toBeNull();
+  expect(listItems.mock.calls[0]![0]).toEqual({ filter: 'unread', keepIds: ['half-read'], order: 'desc' });
+  expect(listItems.mock.calls.at(-1)![0]).toMatchObject({ keepIds: ['half-read', 'fresh'] });
+  hook.unmount();
+  listItems.mockImplementation(async () => []);
+});
+
+it('keeps the open post when every feed is read, and opens nothing on a later refresh', async () => {
+  listItems.mockImplementation(async () => [{ id: 'open', isRead: true }] as never[]);
+  const hook = renderHook(() => useFeedViewModel(t));
+  act(() => hook.result.current.select('open'));
+  await act(async () => hook.result.current.openAllFeeds());
+  listItems.mockImplementation(async () => [{ id: 'new', isRead: false }, { id: 'open', isRead: true }] as never[]);
+  await act(async () => notifyFeedDataChanged());
+  await waitFor(() => expect(hook.result.current.items).toHaveLength(2));
+  expect(hook.result.current.currentId).toBe('open');
+  hook.unmount();
+  listItems.mockImplementation(async () => []);
+});
+
+it('remembers the last opened post across several feeds passed without opening one', async () => {
+  const hook = renderHook(() => useFeedViewModel(t));
+  act(() => hook.result.current.select('half-read'));
+  act(() => { hook.result.current.select(null); hook.result.current.setSourceId('source-1'); });
+  act(() => { hook.result.current.select(null); hook.result.current.setGroupName('News'); });
+  expect(hook.result.current.currentId).toBeNull();
+  expect(listItems).toHaveBeenLastCalledWith(expect.objectContaining({ groupName: 'News', keepIds: ['half-read'] }));
+  act(() => hook.result.current.setFilter('saved'));
+  expect(listItems).toHaveBeenLastCalledWith(expect.objectContaining({ filter: 'saved', keepIds: [] }));
+  hook.unmount();
 });

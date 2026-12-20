@@ -174,7 +174,7 @@ function useFeedTreeRows(args: {
     depth: 0,
     drag: drag({ folder: true, group: null }),
     id: 'feed-all-posts',
-    label: t('desktop.feed.allPosts'),
+    label: t('desktop.feed.allFeeds'),
     onSelect: () => selectSource(null)
   });
   return [allRow, ...sectionRows, ...remoteRows];

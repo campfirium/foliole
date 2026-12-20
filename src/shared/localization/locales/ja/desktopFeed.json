@@ -1,7 +1,6 @@
 {
   "desktop.command.toggleFeedView": "Feed を開く",
   "desktop.feed.title": "Feed",
-  "desktop.feed.allPosts": "すべての記事",
   "desktop.feed.subscriptions": "購読",
   "desktop.feed.librarySection": "Feeds",
   "desktop.feed.openView": "Feed ビューを開く",

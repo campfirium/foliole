@@ -1,7 +1,7 @@
 export const EN_DESKTOP_FEED_TRANSLATIONS = {
   'desktop.command.toggleFeedView': 'Open Feed',
   'desktop.feed.title': 'Feed',
-  'desktop.feed.allPosts': 'All posts',
+  'desktop.feed.allFeeds': 'All feeds',
   'desktop.feed.subscriptions': 'Subscriptions',
   'desktop.feed.librarySection': 'Feeds',
   'desktop.feed.openView': 'Open Feed view',

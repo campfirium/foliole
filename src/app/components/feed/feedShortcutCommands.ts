@@ -9,7 +9,7 @@ export const FEED_SHORTCUT_COMMANDS = [
   { action: 'previous', id: APP_COMMAND_IDS.feedPreviousPost, summaryKey: 'desktop.feed.shortcuts.previousPost' },
   { action: 'nextSource', id: APP_COMMAND_IDS.feedNextSource, summaryKey: 'desktop.feed.shortcuts.nextSource' },
   { action: 'previousSource', id: APP_COMMAND_IDS.feedPreviousSource, summaryKey: 'desktop.feed.shortcuts.previousSource' },
-  { action: 'allPosts', id: APP_COMMAND_IDS.feedAllPosts, summaryKey: 'desktop.feed.allPosts' },
+  { action: 'allPosts', id: APP_COMMAND_IDS.feedAllPosts, summaryKey: 'desktop.feed.allFeeds' },
   { action: 'pageDown', id: APP_COMMAND_IDS.feedPageDown, summaryKey: 'desktop.feed.shortcuts.pageDown' },
   { action: 'pageUp', id: APP_COMMAND_IDS.feedPageUp, summaryKey: 'desktop.feed.shortcuts.pageUp' },
   { action: 'toggleRead', id: APP_COMMAND_IDS.feedToggleRead, summaryKey: 'desktop.feed.shortcuts.toggleRead' },

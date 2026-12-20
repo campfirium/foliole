@@ -1,7 +1,6 @@
 {
   "desktop.command.toggleFeedView": "開啟 Feed",
   "desktop.feed.title": "Feed",
-  "desktop.feed.allPosts": "全部文章",
   "desktop.feed.subscriptions": "訂閱",
   "desktop.feed.librarySection": "Feeds",
   "desktop.feed.openView": "開啟 Feed 檢視",

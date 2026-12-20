@@ -1,7 +1,6 @@
 {
   "desktop.command.toggleFeedView": "Feed 열기",
   "desktop.feed.title": "Feed",
-  "desktop.feed.allPosts": "모든 글",
   "desktop.feed.subscriptions": "구독",
   "desktop.feed.librarySection": "Feeds",
   "desktop.feed.openView": "Feed 보기 열기",

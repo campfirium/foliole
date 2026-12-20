@@ -1,7 +1,6 @@
 {
   "desktop.command.toggleFeedView": "Otwórz Feed",
   "desktop.feed.title": "Feed",
-  "desktop.feed.allPosts": "Wszystkie wpisy",
   "desktop.feed.subscriptions": "Subskrypcje",
   "desktop.feed.librarySection": "Feeds",
   "desktop.feed.openView": "Otwórz widok Feed",

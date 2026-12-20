@@ -130,11 +130,13 @@ function useFeedModeShortcuts({ commands, current, model, searchOpen, setSearchO
         sourceId: model.sourceId, subscriptions: model.subscriptions, unreadCounts: model.filter === 'unread' ? unreadCounts : null
       });
       if (!scope) return;
+      // Passing a feed on the way to another must not mark any of its posts read: J opens the first one.
+      model.select(null);
       if (scope.groupName) model.setGroupName(scope.groupName);
       else model.setSourceId(scope.sourceId);
     };
     const onKeyDown = (event: KeyboardEvent) => handleFeedViewShortcut(event, {
-      allPosts: () => model.setSourceId(null),
+      allPosts: model.openAllFeeds,
       dismiss,
       focusSearch: () => setSearchOpen(true),
       // The toolbar button exists only while fetching can change the post, and is disabled while it runs.

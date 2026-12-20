@@ -120,7 +120,7 @@ it('walks the list order frozen when reading began and ends with a way back', as
 it('keeps the list filter and search after returning from a post, and keeps that post listed', async () => {
   render(<Directory onSelectNode={vi.fn()} />);
   fireEvent.click(screen.getByTestId('companion-feed-entry'));
-  fireEvent.click(await screen.findByRole('button', { name: /desktop.feed.allPosts/ }));
+  fireEvent.click(await screen.findByRole('button', { name: /desktop.feed.allFeeds/ }));
   fireEvent.click(await screen.findByRole('button', { name: 'desktop.feed.showUnreadOnly' }));
   fireEvent.click(screen.getByRole('button', { name: 'desktop.feed.search' }));
   fireEvent.change(screen.getByRole('searchbox', { name: 'desktop.feed.search' }), { target: { value: 'riv' } });

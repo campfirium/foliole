@@ -54,7 +54,7 @@ export function CompanionFeedTabContent(props: {
   const [treeOpen, setTreeOpen] = useState(false);
   const [revision, setRevision] = useState(0);
   const [list, setList] = useState<CompanionFeedListState>(INITIAL_FEED_LIST);
-  const scope = useMemo<CompanionFeedScope>(() => ({ title: t('desktop.feed.allPosts') }), [t]);
+  const scope = useMemo<CompanionFeedScope>(() => ({ title: t('desktop.feed.allFeeds') }), [t]);
   const changed = useCallback(() => setRevision((value) => value + 1), []);
   const exitArticle = useCallback(() => {
     setReading(null);
@@ -145,7 +145,7 @@ function CompanionFeedContent(props: {
   const openScope = (scope: CompanionFeedScope) => { setList(INITIAL_FEED_LIST); setPage({ kind: 'items', scope }); };
   if (page.kind === 'sources') {
     return <CompanionFeedTree frame={frame(null)} revision={revision} onOpen={openScope}
-      onOpenAll={props.onOpenAll ?? (() => openScope({ title: t('desktop.feed.allPosts') }))} />;
+      onOpenAll={props.onOpenAll ?? (() => openScope({ title: t('desktop.feed.allFeeds') }))} />;
   }
   return <CompanionFeedItemsView frame={frame(page.scope.title)} scope={page.scope} revision={revision} onChanged={changed}
     list={list} onChangeList={setList}

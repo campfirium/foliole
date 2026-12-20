@@ -3,7 +3,7 @@ import type { TranslationKey } from '../translations';
 export const ZH_HANS_DESKTOP_FEED_TRANSLATIONS: Partial<Record<TranslationKey, string>> = {
   'desktop.command.toggleFeedView': '打开 Feed',
   'desktop.feed.title': 'Feed',
-  'desktop.feed.allPosts': '全部文章',
+  'desktop.feed.allFeeds': '所有订阅',
   'desktop.feed.subscriptions': '订阅',
   'desktop.feed.librarySection': 'Feeds',
   'desktop.feed.openView': '打开 Feed 视图',

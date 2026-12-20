@@ -58,6 +58,7 @@ export function makeFeedModeValue(overrides: Partial<FeedModeValue['model']> = {
     itemsLoaded: true,
     markAllRead: vi.fn(async () => undefined),
     markBelowRead: vi.fn(async () => undefined),
+    openAllFeeds: vi.fn(),
     query: '',
     refresh: vi.fn(async () => true),
     remoteSources: [],
