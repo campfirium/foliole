@@ -133,7 +133,7 @@ function ToolbarSession(props: CompanionSelectionAnnotationToolbarProps) {
           if (!result) throw new Error('companion_highlight_node_unavailable');
         }, () => {})} /> : null}
       {creation.guardPayload ? <CompanionClozeGuardDialog
-        disabled={creation.saving || creation.saved} onCancel={creation.cancelGuard} onChoose={creation.confirmGuard}
+        disabled={creation.saving || creation.saved} onCancel={creation.cancelGuard} onConfirm={creation.confirmGuard}
         status={creation.error ? <CreationStatus creation={creation} /> : null} /> : null}
       {!hideDeletedControls ? <CompanionSelectionToolbarActions isExistingHighlight={isExistingHighlight} isCloze={state.existingHighlight?.kind === 'cloze'} disabled={disabled}
         getCopyText={() => resolveCopyText(props)} titleText={resolveToolbarTitle(props)}

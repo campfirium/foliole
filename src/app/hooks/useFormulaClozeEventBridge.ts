@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { MutableRefObject } from 'react';
 
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
@@ -9,6 +9,9 @@ import {
   type FormulaClozeCreateEventDetail
 } from '../../features/formula-cloze/model/formulaClozeEvents';
 import type { Node } from '../../features/nodes/model/nodeTypes';
+import { shouldRemindLongClozeFront } from '../../shared/selectionClozeGuard';
+
+import { confirmLongClozeSource, showClozeSaveFailed } from './longClozeFrontRequest';
 
 export function useFormulaClozeEventBridge(args: {
   activeNode?: Node;
@@ -21,8 +24,10 @@ export function useFormulaClozeEventBridge(args: {
   editorRef: MutableRefObject<EditorAdapter | null>;
   flushPendingEditorDraft: () => boolean;
 }) {
+  const latest = useRef(args);
+  useLayoutEffect(() => { latest.current = args; });
   useEffect(() => {
-    const handleFormulaClozeCreate = (event: Event) => {
+    const handleFormulaClozeCreate = async (event: Event) => {
       const detail = (event as CustomEvent<FormulaClozeCreateEventDetail>).detail;
       if (!args.activeNodeId || !detail?.occurrenceKey) {
         return;
@@ -32,10 +37,12 @@ export function useFormulaClozeEventBridge(args: {
         args.editorRef.current?.getContent() ?? args.activeNode?.content ?? '',
         detail.formulaRange
       );
-      if (sourcePayload) {
-        args.flushPendingEditorDraft();
-        args.createFormulaClozeNode(args.activeNodeId, detail, sourcePayload);
-      }
+      if (!sourcePayload) return;
+      if (shouldRemindLongClozeFront(sourcePayload.promptContent) && !await confirmLongClozeSource(latest)) return;
+      latest.current.flushPendingEditorDraft();
+      // The question now holds the whole topic, so it can be refused for its size.
+      const createdId = await Promise.resolve(latest.current.createFormulaClozeNode(args.activeNodeId, detail, sourcePayload)).catch(() => null);
+      if (!createdId) showClozeSaveFailed();
     };
 
     window.addEventListener(FORMULA_CLOZE_CREATE_EVENT, handleFormulaClozeCreate as EventListener);

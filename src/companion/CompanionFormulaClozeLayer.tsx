@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 
-import { buildFormulaOccurrenceKey } from '../features/formula-cloze/model/formulaCloze';
+import { buildFormulaClozeSourcePayload, buildFormulaOccurrenceKey } from '../features/formula-cloze/model/formulaCloze';
 import { createCompanionFormulaCloze, type CompanionFormulaClozeRequest } from '../shared/platform/companion/editing/companionFormulaCloze';
 import { getCompanionReadingScope, subscribeCompanionReadingScope } from '../shared/platform/companion/reading/companionReadingScope';
 import { createCompanionUuid } from '../shared/platform/companionUuid';
@@ -12,6 +12,7 @@ import { CompanionImageClozeLayer } from './CompanionImageClozeLayer';
 import type { CompanionReadingActivity } from './companionReadingActivity';
 import { useCompanionFormulaClozePresentation } from './useCompanionFormulaClozePresentation';
 import type { useCompanionWorkspaceSync } from './useCompanionWorkspaceSync';
+import { useLongClozeFrontQuestion } from './useLongClozeFrontQuestion';
 
 type Draft = { request: Omit<CompanionFormulaClozeRequest, 'regions'>; tex: string };
 
@@ -33,10 +34,11 @@ export function CompanionFormulaClozeLayer(props: {
   workspaceSync: ReturnType<typeof useCompanionWorkspaceSync>; children: ReactNode;
 }) {
   const [draft, setDraft] = useState<Draft | null>(null);
+  const longFront = useLongClozeFrontQuestion();
   const savedIds = useRef<Map<string, { nodeId: string; anchorId: string }>>(new Map());
   const snapshot = props.workspaceSync.state.workspace_snapshot;
   const node = snapshot?.nodesById[props.nodeId];
-  const savedRegions = useCompanionFormulaClozePresentation(snapshot, props.nodeId, props.answerInPlace);
+  const savedRegions = useCompanionFormulaClozePresentation(snapshot, props.nodeId, props.answerInPlace, props.content);
   useEffect(() => subscribeCompanionReadingScope(() => setDraft(null)), []);
   useEffect(() => { setDraft(null); }, [props.nodeId]);
   function open(event: MouseEvent<HTMLDivElement>) {
@@ -50,11 +52,13 @@ export function CompanionFormulaClozeLayer(props: {
     if (!read) return;
     event.preventDefault(); event.stopPropagation();
     savedIds.current = new Map();
+    longFront.reset();
     setDraft({ tex: read.tex, request: { ...read.formula, parentNodeId: node.id, expectedContent: props.content,
       expectedVersionId: props.versionId, scope: getCompanionReadingScope() } });
   }
   async function confirm(drafts: CompanionFormulaClozeDraft[]) {
     if (!draft) return;
+    if (!await longFront.allows(buildFormulaClozeSourcePayload(draft.request.expectedContent, draft.request.formulaRange)?.promptContent)) return;
     // Each drawn region keeps its Item id across retries, so a retry after a committed save does not create it twice.
     const regions = drafts.map(value => {
       const ids = savedIds.current.get(value.id) ?? { nodeId: `node-${createCompanionUuid()}`, anchorId: `formula-${createCompanionUuid()}` };

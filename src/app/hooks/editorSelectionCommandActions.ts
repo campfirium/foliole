@@ -57,7 +57,6 @@ function createNoteFromPayloadHandler(args: {
 }
 
 function createClozeHandlers(args: {
-  createHighlightFromPayload: (payload: SelectionCommandPayload) => string | null;
   createQANodeFromSelection: (
     parentNodeId: string,
     clozeContent: string,
@@ -93,9 +92,6 @@ function createClozeHandlers(args: {
     if (action === 'remind') {
       options?.onRemind?.();
       return null;
-    }
-    if (action === 'highlight') {
-      return args.createHighlightFromPayload(payload);
     }
     if (flushDraft) args.flushPendingEditorDraft();
     return createClozeFromPayload(payload);
@@ -205,10 +201,7 @@ export function createSelectionHandlers(args: {
   }) => string | null;
 }) {
   const highlightHandlers = createHighlightHandlers(args);
-  const clozeHandlers = createClozeHandlers({
-    ...args,
-    createHighlightFromPayload: highlightHandlers.handleCreateHighlightFromPayload
-  });
+  const clozeHandlers = createClozeHandlers(args);
 
   return {
     ...clozeHandlers,

@@ -1,14 +1,13 @@
 import type { ReactNode } from 'react';
 
 import { useTranslation } from '../shared/localization/LocalizationProvider';
-import { AppButton, AppDialogBody, AppDialogContent, AppDialogDescription, AppDialogOverlay,
+import { AppButton, AppDialogActions, AppDialogBody, AppDialogContent, AppDialogDescription, AppDialogOverlay,
   AppDialogPortal, AppDialogTitle, AppNoticeDialog } from '../shared/ui';
-import { AppChoiceDialog } from '../shared/ui/AppChoiceDialog';
 
 export function CompanionClozeGuardDialog(props: {
   disabled: boolean;
   onCancel(): void;
-  onChoose(kind: 'cloze' | 'highlight'): void;
+  onConfirm(): void;
   status: ReactNode;
 }) {
   const t = useTranslation();
@@ -21,16 +20,15 @@ export function CompanionClozeGuardDialog(props: {
         <AppDialogBody>
           <AppDialogDescription>{t('desktop.clozeGuard.description')}</AppDialogDescription>
           {props.status}
-          <fieldset disabled={props.disabled}>
-            <AppChoiceDialog options={{ title: t('desktop.clozeGuard.title'), choices: [
-              { value: 'highlight', label: t('desktop.clozeGuard.highlight'), tone: 'primary' },
-              { value: 'cloze', label: t('desktop.clozeGuard.cloze') }
-            ] }} onChoose={value => props.onChoose(value as 'cloze' | 'highlight')} />
-            <AppButton className="mt-2 min-h-11 w-full" variant="ghost" onClick={props.onCancel}>
-              {t('common.cancel')}
-            </AppButton>
-          </fieldset>
         </AppDialogBody>
+        <AppDialogActions className="flex-wrap">
+          <AppButton className="max-w-full py-1.5 leading-snug" disabled={props.disabled} variant="ghost" onClick={props.onCancel}>
+            {t('shared.confirm.cancel')}
+          </AppButton>
+          <AppButton className="max-w-full py-1.5 leading-snug" disabled={props.disabled} onClick={props.onConfirm}>
+            {t('desktop.clozeGuard.cloze')}
+          </AppButton>
+        </AppDialogActions>
       </AppDialogContent>
     </AppDialogPortal>
   </AppNoticeDialog>;

@@ -53,11 +53,11 @@ export function useCompanionSelectionApply(args: {
       void run(() => args.onApply(action, payload, note));
     },
     cancelGuard: () => { setGuardPayload(null); args.onClose(); },
-    confirmGuard: (kind: 'cloze' | 'highlight') => {
+    confirmGuard: () => {
       if (!guardPayload || pending.current || recovery.current) return;
       const payload = guardPayload;
       void run(async () => {
-        const keepOpen = await args.onApply(kind, payload);
+        const keepOpen = await args.onApply('cloze', payload);
         if (mounted.current) setGuardPayload(null);
         return keepOpen;
       });

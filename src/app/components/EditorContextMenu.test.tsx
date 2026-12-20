@@ -1,7 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, it, expect, vi } from 'vitest';
 
-import { APP_SETTINGS_STORAGE_KEYS } from '../../shared/config/appSettings';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
 
 import { EditorContextMenu } from './EditorContextMenu';
@@ -128,44 +127,15 @@ it('shows an app panel before creating a long cloze front', () => {
 
   fireEvent.click(screen.getByRole('button', { name: 'Cloze' }));
 
-  expect(screen.getByText('Confirm action')).toBeInTheDocument();
+  expect(screen.getByText('This cloze would have a very long front')).toBeInTheDocument();
   expect(screen.queryByText(/foliole/i)).toBeNull();
 
-  const highlightButtons = screen.getAllByRole('button', { name: 'Highlight' });
-  fireEvent.click(highlightButtons[highlightButtons.length - 1]!);
-  expect(onCreateHighlightFromPayload).toHaveBeenCalledWith(createLongClozePayload());
-
-  const clozeButtons = screen.getAllByRole('button', { name: 'Cloze' });
-  fireEvent.click(clozeButtons[clozeButtons.length - 1]!);
+  expect(onCreateClozeFromPayload).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Create anyway' }));
   expect(onCreateClozeFromPayload).toHaveBeenCalledWith(createLongClozePayload(), { skipGuard: true });
   expect(onCreateCloze).not.toHaveBeenCalled();
   expect(onCreateHighlight).not.toHaveBeenCalled();
-});
-
-it('converts a long cloze front from the floating toolbar when conversion mode is enabled', () => {
-  const onCreateClozeFromPayload = vi.fn();
-  const onCreateHighlightFromPayload = vi.fn();
-  window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.longClozeFrontGuardMode, 'convert');
-
-  renderWithLocalization(
-    <EditorContextMenu
-      kind="selection"
-      left={16}
-      mode="annotation-toolbar"
-      selectionPayload={createLongClozePayload()}
-      top={24}
-      {...requiredActionProps({
-        onCreateClozeFromPayload,
-        onCreateHighlightFromPayload
-      })}
-    />
-  );
-
-  fireEvent.click(screen.getByRole('button', { name: 'Cloze' }));
-
-  expect(onCreateHighlightFromPayload).toHaveBeenCalledWith(createLongClozePayload());
-  expect(onCreateClozeFromPayload).not.toHaveBeenCalled();
-  expect(screen.queryByText('Long cloze')).toBeNull();
+  expect(onCreateHighlightFromPayload).not.toHaveBeenCalled();
 });
 
 it('saves add note text from the floating note panel', async () => {

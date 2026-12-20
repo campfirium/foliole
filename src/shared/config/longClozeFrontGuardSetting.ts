@@ -9,7 +9,8 @@ export const LONG_CLOZE_GUARD_LIMITS = {
   selectionMin: { min: 0, max: 500 },
   frontMax: { min: 50, max: 10000 }
 } as const;
-const LONG_CLOZE_FRONT_GUARD_MODE_OPTIONS = ['remind', 'convert', 'off'] as const;
+/** Devices may still hold the retired `convert` value; it reads as the default reminder. */
+const LONG_CLOZE_FRONT_GUARD_MODE_OPTIONS = ['remind', 'off'] as const;
 
 export type LongClozeFrontGuardMode = (typeof LONG_CLOZE_FRONT_GUARD_MODE_OPTIONS)[number];
 

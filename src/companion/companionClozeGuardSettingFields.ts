@@ -27,6 +27,5 @@ export const CLOZE_GUARD_SETTING_FIELDS: ClozeGuardSettingField[] = [
 
 export const CLOZE_GUARD_MODE_LABELS = {
   remind: 'settings.editor.clozeGuard.remind',
-  convert: 'settings.editor.clozeGuard.convert',
   off: 'settings.editor.clozeGuard.off'
 } as const;

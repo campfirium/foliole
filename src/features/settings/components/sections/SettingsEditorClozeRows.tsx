@@ -43,7 +43,6 @@ export function LongClozeFrontGuardRow() {
           onChange={(value) => setMode(setLongClozeFrontGuardMode(value))}
           options={[
             { label: t('settings.editor.clozeGuard.remind'), value: DEFAULT_LONG_CLOZE_FRONT_GUARD_MODE },
-            { label: t('settings.editor.clozeGuard.convert'), value: 'convert' },
             { label: t('settings.editor.clozeGuard.off'), value: 'off' }
           ]}
           value={mode}

@@ -3,23 +3,19 @@ import {
   getLongClozeFrontGuardMode,
   getLongClozeSelectionGuardMin
 } from './config/longClozeFrontGuardSetting';
-import { shouldGuardLongSelectionClozeFront } from './selectionAnnotationActions';
 import type { SelectionAnnotationPayload } from './selectionAnnotationActions';
+import { shouldGuardLongSelectionClozeFront } from './selectionAnnotationActions';
 
-export type LongClozeGuardAction = 'cloze' | 'highlight' | 'remind';
+export type LongClozeGuardAction = 'cloze' | 'remind';
+
+/** Image and formula answers have no text length of their own, so only the front counts. */
+export function shouldRemindLongClozeFront(front: string) {
+  return getLongClozeFrontGuardMode() !== 'off' &&
+    shouldGuardLongSelectionClozeFront({ clozeContent: front }, getLongClozeFrontGuardThreshold());
+}
+
 export function resolveLongClozeGuardAction(payload: Pick<SelectionAnnotationPayload, 'selectionText' | 'clozeContent'>): LongClozeGuardAction {
   const selectionMin = getLongClozeSelectionGuardMin();
   const shouldCheckSelection = selectionMin <= 0 || payload.selectionText.trim().length > selectionMin;
-  if (!shouldCheckSelection || !shouldGuardLongSelectionClozeFront(payload, getLongClozeFrontGuardThreshold())) {
-    return 'cloze';
-  }
-
-  const mode = getLongClozeFrontGuardMode();
-  if (mode === 'off') {
-    return 'cloze';
-  }
-  if (mode === 'convert') {
-    return 'highlight';
-  }
-  return 'remind';
+  return shouldCheckSelection && shouldRemindLongClozeFront(payload.clozeContent) ? 'remind' : 'cloze';
 }

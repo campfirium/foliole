@@ -40,10 +40,10 @@ it('checks every cloze when the selected text limit is zero', () => {
   expect(resolveLongClozeGuardAction(createPayload('A'.repeat(501), 'short selection'))).toBe('remind');
 });
 
-it('converts long cloze fronts when the guard mode is convert', () => {
+it('asks first when a device still holds the retired convert mode', () => {
   window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.longClozeFrontGuardMode, 'convert');
 
-  expect(resolveLongClozeGuardAction(createPayload('A'.repeat(501)))).toBe('highlight');
+  expect(resolveLongClozeGuardAction(createPayload('A'.repeat(501)))).toBe('remind');
 });
 
 it('requests an app confirmation panel in remind mode', () => {

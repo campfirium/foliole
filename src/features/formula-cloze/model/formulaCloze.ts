@@ -56,6 +56,7 @@ export function deriveFormulaClozeSelectionLabel(selection: FormulaDomSelectionD
     .trim();
 }
 
+/** Like a text cloze, the question keeps everything around the answer. */
 export function buildFormulaClozeSourcePayload(
   source: string,
   range: { from: number; to: number }
@@ -68,7 +69,7 @@ export function buildFormulaClozeSourcePayload(
     return null;
   }
   return {
-    promptContent: formulaSource,
+    promptContent: source.trim(),
     revealContent: formulaSource
   };
 }

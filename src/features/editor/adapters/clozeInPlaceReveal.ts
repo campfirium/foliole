@@ -1,6 +1,7 @@
 import { EditorView } from '@codemirror/view';
 
 import { getFormulaClozeEditorPresentation } from '../../formula-cloze/model/formulaClozePresentation';
+import { findFormulaClozeTarget } from '../../formula-cloze/model/formulaClozeTarget';
 import { getImageClozeEditorPresentation, type ImageClozeEditorPresentation } from '../../image-cloze/model/imageClozePresentation';
 import { collectImageMatches } from '../model/markdownImageMatches';
 
@@ -55,16 +56,21 @@ function isMaskVisible(mask: HTMLElement) {
   return Boolean(hit && mask.closest('.cm-line, .cm-md-image-widget, .cm-md-math-widget-block')?.contains(hit));
 }
 
-/** A long question can leave its image far off screen; the answer then has to be brought into view. */
-function showRevealedRegion(view: EditorView, revealed: HTMLElement[], image: ImageClozeEditorPresentation | null) {
+/** A long question can leave its image or formula far off screen; the answer then has to be brought into view. */
+function showRevealedRegion(view: EditorView, revealed: HTMLElement[], image: ImageClozeEditorPresentation | null, editorNodeId: string) {
   const [first] = revealed;
   if (first) {
     if (!revealed.some(isMaskVisible)) first.scrollIntoView?.({ block: 'center' });
     return;
   }
   const attachmentId = image?.hiddenRegionIds.length === 0 ? image.regions[0]?.attachmentId : undefined;
-  if (!attachmentId) return;
-  const target = collectImageMatches(0, view.state.doc.toString()).find(match => match.attachmentId === attachmentId);
+  const formula = getFormulaClozeEditorPresentation(editorNodeId);
+  const region = formula?.matchByFormulaText && formula.hiddenRegionIds.length === 0 ? formula.regions[0] : undefined;
+  if (!attachmentId && !region) return;
+  const content = view.state.doc.toString();
+  const target = attachmentId
+    ? collectImageMatches(0, content).find(match => match.attachmentId === attachmentId)
+    : region && findFormulaClozeTarget(region, content);
   if (target) view.dispatch({ effects: EditorView.scrollIntoView(target.from, { y: 'center' }) });
 }
 
@@ -72,5 +78,5 @@ export function syncClozeMasksInPlace(view: EditorView, editorNodeId: string | n
   if (!editorNodeId) return;
   const image = getImageClozeEditorPresentation(editorNodeId);
   const revealed = [...image ? syncImageMasks(view.dom, image) : [], ...syncFormulaMasks(view.dom, editorNodeId)];
-  showRevealedRegion(view, revealed, image);
+  showRevealedRegion(view, revealed, image, editorNodeId);
 }

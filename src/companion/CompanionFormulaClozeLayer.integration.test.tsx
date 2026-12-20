@@ -84,7 +84,7 @@ it.each([
   const ids = library.database.prepare("SELECT id FROM nodes WHERE kind='item'").all() as { id: string }[];
   expect(ids).toHaveLength(1);
   const saved = await loadCompanionWorkspaceNode(ids[0]!.id);
-  expect(saved).toMatchObject({ parentNodeId: 'topic', content: formula, reveal: formula });
+  expect(saved).toMatchObject({ parentNodeId: 'topic', content, reveal: formula });
   expect(getFormulaClozeLocator(saved?.anchorLink)?.selection.leaves.length).toBeGreaterThan(0);
 
   workspace.state = await loadCompanionWorkspaceSyncState();
@@ -105,6 +105,9 @@ it.each([
   view.rerender(renderArticle(saved!.id, saved!.content, saved!.reveal));
   await waitFor(() => expect(view.container.querySelector('[data-md-formula-region-hidden="true"]')).toBeTruthy());
   expect(view.container.querySelector('[data-md-formula-region-outlined="true"]')).toBeTruthy();
+  const masked = (widget: Element) => widget.querySelector('[data-md-formula-region-hidden="true"]') !== null;
+  // The question shows the whole passage, and a repeated formula is masked only where it was asked.
+  expect(Array.from(view.container.querySelector('.cm-editor')!.querySelectorAll(selector), masked)).toEqual([true, false].slice(0, occurrences));
   // An Item is not a source: tapping its formula does not open the sheet.
   await act(async () => { fireEvent.click(view.container.querySelector(`${selector} .katex`)!); });
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

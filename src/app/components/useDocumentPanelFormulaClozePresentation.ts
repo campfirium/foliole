@@ -12,6 +12,7 @@ import {
   registerFormulaClozeEditorPresentation,
   unregisterFormulaClozeEditorPresentation
 } from '../../features/formula-cloze/model/formulaClozePresentation';
+import { resolveFormulaClozeTargetKey } from '../../features/formula-cloze/model/formulaClozeTarget';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { canCreateSelectionAnnotation } from '../../shared/selectionAnnotationEligibility';
 
@@ -38,6 +39,7 @@ function registerFocusedFormulaPresentation(editorNodeId: string, activeNode: No
     canCreate: false,
     matchByFormulaText: true,
     ...resolveClozeMaskState([region.id], revealed),
+    targetOccurrenceKey: resolveFormulaClozeTargetKey(region, activeNode.content),
     regions: [region]
   });
   if (!showAnswerNodeId) return [editorNodeId];

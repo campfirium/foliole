@@ -46,7 +46,7 @@ it('creates one reviewable formula cloze Item per region that desktop can presen
   const request = await prepare();
   expect(await createCompanionFormulaCloze(request)).toEqual(['item-m', 'item-c']);
   const saved = await loadCompanionWorkspaceNode('item-m');
-  expect(saved).toMatchObject({ kind: 'item', parentNodeId: 'topic', title: 'm', content: formula, reveal: formula });
+  expect(saved).toMatchObject({ kind: 'item', parentNodeId: 'topic', title: 'm', content, reveal: formula });
   expect(getFormulaClozeLocator(saved?.anchorLink)).toEqual({ kind: 'formula-region', display: 'block', formulaSource: formula,
     occurrenceKey: request.occurrenceKey, fallbackRect: request.regions[0]!.selection.fallbackRect, selection: request.regions[0]!.selection });
   expect((await loadCompanionWorkspaceNode('topic'))?.content).toBe(content);

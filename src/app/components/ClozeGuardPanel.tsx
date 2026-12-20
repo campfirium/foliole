@@ -10,14 +10,11 @@ const CLOZE_GUARD_CARD_CLASS_NAME = cn(
   appFloatingSurfaceClassName('panel'),
   'fixed z-floating w-[26rem] rounded-lg p-4 text-foreground'
 );
-const CLOZE_GUARD_BORDERED_ACTION_CLASS_NAME =
-  'border-[var(--app-control-border-color)] hover:border-[var(--app-control-border-hover-color)]';
 
 export function ClozeGuardPanel(props: {
   left: number;
   onCancel: () => void;
   onCreateCloze: () => void;
-  onCreateHighlight: () => void;
   top: number;
 }) {
   const t = useTranslation();
@@ -49,15 +46,10 @@ export function ClozeGuardPanel(props: {
           <Settings2 aria-hidden="true" size={17} strokeWidth={1.9} />
         </button>
         <div className="flex items-center gap-2">
-          <AppButton onClick={props.onCreateHighlight} size="sm" variant="default">
-            {t('desktop.clozeGuard.highlight')}
+          <AppButton onClick={props.onCancel} size="sm" variant="ghost">
+            {t('shared.confirm.cancel')}
           </AppButton>
-          <AppButton
-            className={CLOZE_GUARD_BORDERED_ACTION_CLASS_NAME}
-            onClick={props.onCreateCloze}
-            size="sm"
-            variant="ghost"
-          >
+          <AppButton onClick={props.onCreateCloze} size="sm" variant="default">
             {t('desktop.clozeGuard.cloze')}
           </AppButton>
         </div>

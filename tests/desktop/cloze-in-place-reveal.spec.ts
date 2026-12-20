@@ -8,7 +8,7 @@ import { expect, test } from './harness/fixtures';
 import { createFormulaClozeAnchor, FORMULA } from './harness/formulaCloze';
 import { expectWorkspaceShell } from './harness/settings';
 
-const CARD_IDS = ['reveal-image', 'reveal-long', 'reveal-edited', 'reveal-formula'] as const;
+const CARD_IDS = ['reveal-image', 'reveal-long', 'reveal-edited', 'reveal-formula', 'reveal-long-formula'] as const;
 const LEAD = Array.from({ length: 40 }, (_, index) => `Lead paragraph ${index + 1}`).join('\n\n');
 
 async function seedCards(page: Page, app: ElectronApplication) {
@@ -34,7 +34,8 @@ async function seedCards(page: Page, app: ElectronApplication) {
       { ...item, id: 'reveal-image', title: 'Image', content: image, reveal: image, anchorLink: region('region-image') },
       { ...item, id: 'reveal-long', title: 'Long', content: `${lead}\n\n${image}`, reveal: image, anchorLink: region('region-long') },
       { ...item, id: 'reveal-edited', title: 'Edited', content: image, reveal: `${image}\n\nMy note`, anchorLink: region('region-edited') },
-      { ...item, id: 'reveal-formula', title: 'Formula', content: formula, reveal: formula, anchorLink: formulaAnchor }
+      { ...item, id: 'reveal-formula', title: 'Formula', content: formula, reveal: formula, anchorLink: formulaAnchor },
+      { ...item, id: 'reveal-long-formula', title: 'Long formula', content: `${lead}\n\n${formula}`, reveal: formula, anchorLink: formulaAnchor }
     ], { persist: true });
   }, { bytes: bytesBase64, formula: FORMULA, formulaAnchor: createFormulaClozeAnchor(), lead: LEAD });
   await resetDailyFlowGeneration(app);
@@ -95,7 +96,7 @@ test('opens image and formula clozes in place during review', async ({ desktopWi
   fs.mkdirSync(output, { recursive: true });
   await seedCards(page, desktopApp);
   const seen = new Set<string>();
-  for (let step = 0; step < 8 && seen.size < CARD_IDS.length; step += 1) {
+  for (let step = 0; step < 10 && seen.size < CARD_IDS.length; step += 1) {
     await expect(page.getByRole('button', { name: /^(Show Answer|Reveal Answer|Next)$/ }).first()).toBeVisible();
     const cardId = (await currentCard(page))!;
     if (!CARD_IDS.includes(cardId as typeof CARD_IDS[number])) {
@@ -114,6 +115,11 @@ test('opens image and formula clozes in place during review', async ({ desktopWi
       await expect(page.locator('.prompt-editor-host .cm-md-image-cloze-region').first()).toBeInViewport({ ratio: 1 });
       await expect(page.locator('.cm-md-image-element-block:visible')).toHaveCount(1);
       await page.screenshot({ path: path.join(output, 'long-2-answer.png') });
+    } else if (cardId === 'reveal-long-formula') {
+      await reveal(page);
+      await expect(page.locator('.prompt-editor-host .cm-md-formula-cloze-region').first()).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('.cm-md-math-widget-block:visible')).toHaveCount(1);
+      await page.screenshot({ path: path.join(output, 'long-formula-2-answer.png') });
     } else {
       await checkInPlace(page, cardId === 'reveal-image' ? 'image' : 'formula', output);
     }

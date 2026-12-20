@@ -23,20 +23,12 @@ function resolveNotePanelPosition(props: Pick<EditorContextMenuProps, 'left' | '
   };
 }
 
-type AnnotationToolbarProps = Pick<EditorContextMenuProps, 'initialNoteOpen' | 'left' | 'notePanelLeft' | 'notePanelTop' | 'selectionPayload' | 'top' | 'onClose' | 'onCreateHighlight' | 'onCreateClozeFromPayload' | 'onCreateHighlightFromPayload' | 'onCreateNote' | 'onCreateCloze'>;
+type AnnotationToolbarProps = Pick<EditorContextMenuProps, 'initialNoteOpen' | 'left' | 'notePanelLeft' | 'notePanelTop' | 'selectionPayload' | 'top' | 'onClose' | 'onCreateHighlight' | 'onCreateClozeFromPayload' | 'onCreateNote' | 'onCreateCloze'>;
 
-function createClozeToolbarAction(props: Pick<AnnotationToolbarProps, 'onCreateCloze' | 'onCreateClozeFromPayload' | 'onCreateHighlight' | 'onCreateHighlightFromPayload' | 'selectionPayload'> & { onOpenGuard: () => void }) {
+function createClozeToolbarAction(props: Pick<AnnotationToolbarProps, 'onCreateCloze' | 'onCreateClozeFromPayload' | 'selectionPayload'> & { onOpenGuard: () => void }) {
   return () => {
     const payload = props.selectionPayload;
     const action = payload ? resolveLongClozeGuardAction(payload) : 'cloze';
-    if (action === 'highlight') {
-      if (payload) {
-        props.onCreateHighlightFromPayload(payload);
-        return;
-      }
-      props.onCreateHighlight();
-      return;
-    }
     if (action === 'remind') {
       props.onOpenGuard();
       return;
@@ -49,7 +41,7 @@ function createClozeToolbarAction(props: Pick<AnnotationToolbarProps, 'onCreateC
   };
 }
 
-function ClozeToolbarButton(props: Pick<AnnotationToolbarProps, 'onCreateCloze' | 'onCreateClozeFromPayload' | 'onCreateHighlight' | 'onCreateHighlightFromPayload' | 'selectionPayload'> & { onOpenGuard: () => void }) {
+function ClozeToolbarButton(props: Pick<AnnotationToolbarProps, 'onCreateCloze' | 'onCreateClozeFromPayload' | 'selectionPayload'> & { onOpenGuard: () => void }) {
   return (
     <AnnotationToolbarButton
       label="Cloze"
@@ -94,13 +86,6 @@ function AnnotationToolbarPanels(props: AnnotationToolbarProps & {
             }
             props.onCreateCloze({ skipGuard: true });
           }}
-          onCreateHighlight={() => {
-            if (props.selectionPayload) {
-              props.onCreateHighlightFromPayload(props.selectionPayload);
-              return;
-            }
-            props.onCreateHighlight();
-          }}
         />
       ) : null}
     </>
@@ -143,8 +128,6 @@ function AnnotationToolbar(props: AnnotationToolbarProps) {
         <ClozeToolbarButton
           onCreateCloze={props.onCreateCloze}
           onCreateClozeFromPayload={props.onCreateClozeFromPayload}
-          onCreateHighlight={props.onCreateHighlight}
-          onCreateHighlightFromPayload={props.onCreateHighlightFromPayload}
           onOpenGuard={() => setIsClozeGuardOpen(true)}
           selectionPayload={props.selectionPayload}
         />

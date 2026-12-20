@@ -8,6 +8,7 @@ import {
   registerFormulaClozeEditorPresentation,
   unregisterFormulaClozeEditorPresentation
 } from '../features/formula-cloze/model/formulaClozePresentation';
+import { resolveFormulaClozeTargetKey } from '../features/formula-cloze/model/formulaClozeTarget';
 import { prepareWorkspaceNodeChildrenIndex } from '../features/nodes/model/workspaceNodeChildrenIndex';
 import { isCanonicalTrashedNodeId } from '../shared/workspaceCanonicalSelectors';
 
@@ -26,10 +27,14 @@ function listChildRegions(snapshot: WorkspaceSnapshot, nodeId: string) {
  * Masks a formula cloze Item's region in its prompt and outlines it in the answer, and outlines a source topic's
  * existing formula clozes, as desktop does. Mobile creates regions in its own sheet, so formulas never take drags here.
  */
-export function useCompanionFormulaClozePresentation(snapshot: WorkspaceSnapshot | null, nodeId: string, revealed = false) {
+export function useCompanionFormulaClozePresentation(snapshot: WorkspaceSnapshot | null, nodeId: string, revealed = false, content = '') {
   const node = snapshot?.nodesById[nodeId];
   const ownRegion = node?.anchorLink ? createFormulaClozePresentationRegion(node.anchorLink) : null;
   const hasOwnRegion = ownRegion !== null;
+  const targetOccurrenceKey = useMemo(() => {
+    const region = node?.anchorLink ? createFormulaClozePresentationRegion(node.anchorLink) : null;
+    return region && resolveFormulaClozeTargetKey(region, content);
+  }, [node?.anchorLink, content]);
   const childRegions = useMemo(() => snapshot && !hasOwnRegion
     ? listChildRegions(snapshot, nodeId)
     : [], [snapshot, nodeId, hasOwnRegion]);
@@ -37,7 +42,7 @@ export function useCompanionFormulaClozePresentation(snapshot: WorkspaceSnapshot
   useLayoutEffect(() => {
     const answerId = getFormulaClozeAnswerEditorNodeId(nodeId)!;
     if (ownRegion) {
-      registerFormulaClozeEditorPresentation(nodeId, { canCreate: false, ...resolveClozeMaskState([ownRegion.id], revealed), matchByFormulaText: true, regions: [ownRegion] });
+      registerFormulaClozeEditorPresentation(nodeId, { canCreate: false, ...resolveClozeMaskState([ownRegion.id], revealed), matchByFormulaText: true, targetOccurrenceKey, regions: [ownRegion] });
       registerFormulaClozeEditorPresentation(answerId, { canCreate: false, ...resolveClozeMaskState([ownRegion.id], true), matchByFormulaText: true, regions: [ownRegion] });
       return;
     }

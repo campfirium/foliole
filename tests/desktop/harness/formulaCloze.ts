@@ -85,7 +85,7 @@ export async function readFormulaClozeCreateEventCount(desktopWindow: Page) {
 }
 
 export async function dragFormulaClozeRegion(desktopWindow: Page) {
-  await desktopWindow.locator('.prompt-editor-host .cm-md-math-widget-block').click({ trial: true });
+  await desktopWindow.locator('.prompt-editor-host .cm-md-math-widget-block').first().click({ trial: true });
   const box = await desktopWindow.evaluate(() => {
     const getFormulaLeafRectsInPage = () => {
       const visualRoot = document.querySelector('.prompt-editor-host .cm-md-math-widget-block .katex-html');

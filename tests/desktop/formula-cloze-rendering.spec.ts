@@ -175,3 +175,35 @@ test('creates a row-sized formula cloze when dragging only one row of a multilin
   expect(childState.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
   expect(childState.height).toBeLessThan(widgetHeight * 0.72);
 });
+
+test('asks before a formula cloze takes a long topic and masks only the asked copy', async ({ desktopWindow }, testInfo) => {
+  await expectWorkspaceShell(desktopWindow);
+  const tail = Array.from({ length: 12 }, (_, index) => `Context paragraph ${index + 1} keeps this topic long enough to matter.`).join('\n\n');
+  const content = `${FORMULA}\n\nThe same formula again.\n\n${FORMULA}\n\n${tail}`;
+  await desktopWindow.evaluate(async source => {
+    const api = window.__folioleWorkspaceDebug;
+    await api?.seedNodes?.([{ content: source, id: 'playwright-formula-drag-parent', kind: 'topic', title: 'Long Formula Parent' }]);
+    await api?.openNode?.('playwright-formula-drag-parent');
+  }, content);
+  const formulas = desktopWindow.locator('.prompt-editor-host .cm-md-math-widget-block');
+  await expect(formulas).toHaveCount(2);
+  const question = desktopWindow.getByRole('dialog').filter({ has: desktopWindow.getByTestId('app-confirm-accept') });
+
+  await dragFormulaClozeRegion(desktopWindow);
+  await expect(question).toBeVisible();
+  await testInfo.attach('long-cloze-question', { body: await desktopWindow.screenshot(), contentType: 'image/png' });
+  await question.getByRole('button').first().click();
+  await expect(question).toBeHidden();
+  expect(await findFormulaClozeChildId(desktopWindow)).toBeNull();
+
+  await dragFormulaClozeRegion(desktopWindow);
+  await question.getByTestId('app-confirm-accept').click();
+  await expect.poll(() => findFormulaClozeChildId(desktopWindow)).not.toBeNull();
+  const childId = await findFormulaClozeChildId(desktopWindow);
+  await openFormulaClozeChild(desktopWindow, childId);
+  await expect(desktopWindow.locator('.prompt-editor-host').getByText('Context paragraph 1 keeps')).toBeVisible();
+  await expect(formulas).toHaveCount(2);
+  await expect(formulas.first().locator('[data-md-formula-region-hidden="true"]')).toHaveCount(1);
+  await expect(formulas.nth(1).locator('.cm-md-formula-cloze-region')).toHaveCount(0);
+  await testInfo.attach('long-formula-card', { body: await desktopWindow.screenshot(), contentType: 'image/png' });
+});

@@ -80,7 +80,7 @@ it('creates a formula cloze item from the formula widget selection event', () =>
   });
 
   expect(createFormulaClozeNode).toHaveBeenCalledWith('node-1', payload, {
-    promptContent: formulaMarkdown,
+    promptContent: content,
     revealContent: formulaMarkdown
   });
 });

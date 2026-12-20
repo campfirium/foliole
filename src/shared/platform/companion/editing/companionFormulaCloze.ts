@@ -40,7 +40,8 @@ export interface CompanionFormulaClozeRequest extends Omit<FormulaClozeCreatePay
 }
 
 function formulaClozeNode(request: CompanionFormulaClozeRequest, region: CompanionFormulaClozeRegion,
-  source: { promptContent: string; revealContent: string }, review: WorkspaceNodeSnapshot['review'], now: string): WorkspaceNodeSnapshot {
+  source: { promptContent: string; revealContent: string }, parent: WorkspaceNodeSnapshot, review: WorkspaceNodeSnapshot['review'],
+  now: string): WorkspaceNodeSnapshot {
   return {
     id: region.nodeId, parentNodeId: request.parentNodeId, kind: 'item',
     title: deriveFormulaClozeSelectionLabel(region.selection) || deriveNodeTitleForCloze(source.promptContent, source.revealContent),
@@ -50,7 +51,7 @@ function formulaClozeNode(request: CompanionFormulaClozeRequest, region: Compani
       kind: 'formula-region', display: request.display, fallbackRect: region.selection.fallbackRect,
       formulaSource: request.formulaSource, occurrenceKey: request.occurrenceKey, selection: region.selection
     } },
-    imageSources: {}, resourceReferences: []
+    imageSources: parent.imageSources ?? {}, resourceReferences: parent.resourceReferences ?? []
   };
 }
 
@@ -103,11 +104,11 @@ export async function createCompanionFormulaCloze(request: CompanionFormulaCloze
     for (const [index, region] of request.regions.entries()) {
       const saved = existing[index];
       if (saved) {
-        if (!sameFormulaCloze(saved, formulaClozeNode(request, region, source, saved.review, now))) throw new Error('formula_cloze_request_mismatch');
+        if (!sameFormulaCloze(saved, formulaClozeNode(request, region, source, parent, saved.review, now))) throw new Error('formula_cloze_request_mismatch');
         continue;
       }
       const review = createInitialNewItemReviewProfile(dueDates[pendingIndex++]!);
-      const node = formulaClozeNode(request, region, source, review, now);
+      const node = formulaClozeNode(request, region, source, parent, review, now);
       assertNodeTextForSave(node);
       const nodeVersion = await toWorkspaceNativeNodeVersion(node, host);
       const applied = await applyLocalNodeVersionsWithDbPort(tx, [nodeVersion], 'local_mutation');

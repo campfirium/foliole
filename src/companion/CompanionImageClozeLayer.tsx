@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 
 import { collectImageMatches } from '../features/editor/model/markdownImageMatches';
+import { buildImageClozeSourcePayload } from '../features/image-cloze/model/imageCloze';
 import type { ImageClozeRegionEdit } from '../features/image-cloze/model/imageClozeRegionEdit';
 import { saveCompanionImageCloze, type CompanionImageClozeRequest } from '../shared/platform/companion/editing/companionImageCloze';
 import { deleteCompanionImageCloze } from '../shared/platform/companion/editing/companionImageClozeDeletion';
@@ -15,6 +16,7 @@ import type { CompanionReadingActivity } from './companionReadingActivity';
 import { useCompanionImageClozePresentation } from './useCompanionImageClozePresentation';
 import type { CompanionImageRects } from './useCompanionImageRectSession';
 import type { useCompanionWorkspaceSync } from './useCompanionWorkspaceSync';
+import { useLongClozeFrontQuestion } from './useLongClozeFrontQuestion';
 
 type Draft = Omit<CompanionImageClozeRequest, 'regions' | 'edits'> & { attachmentId: string; src: string; rects?: CompanionImageRects };
 
@@ -24,11 +26,11 @@ export function CompanionImageClozeLayer(props: {
 }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const accepted = useRef<string | null>(null);
+  const longFront = useLongClozeFrontQuestion();
   const snapshot = props.workspaceSync.state.workspace_snapshot;
   const node = snapshot?.nodesById[props.nodeId];
   const savedRegions = useCompanionImageClozePresentation(snapshot, props.nodeId, props.answerInPlace);
-  useEffect(() => subscribeCompanionReadingScope(() => setDraft(null)), []);
-  useEffect(() => { setDraft(null); accepted.current = null; }, [props.nodeId]);
+  useEffect(() => { setDraft(null); accepted.current = null; return subscribeCompanionReadingScope(() => setDraft(null)); }, [props.nodeId]);
   function open(event: MouseEvent<HTMLDivElement>) {
     if (props.activity.editing || !node || !canCreateSelectionAnnotation(node) || node.deletedAt ||
       !supportsCompanionNodeMutationSurface('selection-annotation')) return;
@@ -42,14 +44,15 @@ export function CompanionImageClozeLayer(props: {
     const match = collectImageMatches(0, props.content).find(value => value.from === from && value.to === to);
     if (!match?.attachmentId || !match.source.startsWith('asset://')) return;
     event.preventDefault(); event.stopPropagation();
-    accepted.current = null;
+    accepted.current = null; longFront.reset();
     setDraft({ nodeId: `node-${createCompanionUuid()}`, parentNodeId: node.id, expectedContent: props.content,
       expectedVersionId: props.versionId, imageRange: { from, to }, attachmentId: match.attachmentId,
       src: image.currentSrc || image.src, scope: getCompanionReadingScope(),
       ...(match.focusEditable === false || props.content.startsWith('![[', from) ? {} : { rects: { focus: match.focus ?? null, crop: match.crop ?? null } }) });
   }
   async function confirm(regions: CompanionImageClozeRequest['regions'], edits: ImageClozeRegionEdit[] = []) {
-    if (!draft) return;
+    // Only new regions create a card; moving saved ones does not make a question any longer.
+    if (!draft || regions.length && !await longFront.allows(buildImageClozeSourcePayload(draft.expectedContent, draft.imageRange)?.promptContent)) return;
     await props.activity.flush('image-cloze');
     await props.activity.run('image-cloze', async () => {
       const signature = JSON.stringify({ regions, edits });

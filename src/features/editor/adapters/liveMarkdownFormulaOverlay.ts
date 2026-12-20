@@ -1,6 +1,7 @@
 import { buildFormulaOccurrenceKey } from '../../formula-cloze/model/formulaCloze';
 import { FORMULA_CLOZE_CREATE_EVENT, type FormulaClozeCreateEventDetail } from '../../formula-cloze/model/formulaClozeEvents';
 import type { FormulaClozeEditorPresentation } from '../../formula-cloze/model/formulaClozePresentation';
+import { isSameFormulaText } from '../../formula-cloze/model/formulaClozeTarget';
 import { createFormulaDomSelectionDescriptor, measureFormulaDomSelectionDescriptor } from '../model/formulaDomSelection';
 import type { MarkdownMathRange } from '../model/markdownMathExtension';
 
@@ -89,25 +90,9 @@ function doesRegionMatchMathRange(
   occurrenceKey: string,
   presentation: FormulaClozeEditorPresentation
 ) {
-  if (region.occurrenceKey === occurrenceKey) return true;
-  return (
-    presentation.matchByFormulaText === true &&
-    region.display === mathRange.display &&
-    getFormulaSourceTex(region.formulaSource) === normalizeFormulaText(mathRange.tex)
-  );
-}
-
-function getFormulaSourceTex(source: string) {
-  const trimmed = source.trim();
-  if (trimmed.startsWith('$$') && trimmed.endsWith('$$')) return normalizeFormulaText(trimmed.slice(2, -2));
-  if (trimmed.startsWith('\\[') && trimmed.endsWith('\\]')) return normalizeFormulaText(trimmed.slice(2, -2));
-  if (trimmed.startsWith('$') && trimmed.endsWith('$')) return normalizeFormulaText(trimmed.slice(1, -1));
-  if (trimmed.startsWith('\\(') && trimmed.endsWith('\\)')) return normalizeFormulaText(trimmed.slice(2, -2));
-  return normalizeFormulaText(trimmed);
-}
-
-function normalizeFormulaText(value: string) {
-  return value.replace(/\r\n/g, '\n').trim();
+  if (presentation.targetOccurrenceKey) return presentation.targetOccurrenceKey === occurrenceKey;
+  return region.occurrenceKey === occurrenceKey ||
+    (presentation.matchByFormulaText === true && isSameFormulaText(region, mathRange));
 }
 
 function findFormulaVisualRoot(wrapper: HTMLElement) {

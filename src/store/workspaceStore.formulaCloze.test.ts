@@ -73,7 +73,7 @@ it('creates a formula cloze child without storing formula regions as image attac
     'node-1',
     createPayload(),
     {
-      promptContent: '$E=mc^2$',
+      promptContent: 'Before $E=mc^2$ after',
       revealContent: '$E=mc^2$'
     }
   );
@@ -83,7 +83,7 @@ it('creates a formula cloze child without storing formula regions as image attac
   expect(createdNode?.parentNodeId).toBe('node-1');
   expect(createdNode?.kind).toBe('item');
   expect(createdNode?.title).toBe('E=mc2');
-  expect(createdNode?.content).toBe('$E=mc^2$');
+  expect(createdNode?.content).toBe('Before $E=mc^2$ after');
   expect(createdNode?.reveal).toBe('$E=mc^2$');
   expect(createdNode?.review).not.toBeNull();
   expect(createdNode?.imageRegions).toBeUndefined();
@@ -99,7 +99,7 @@ it('creates a formula cloze child without storing formula regions as image attac
     }
   });
   expect(readCachedWorkspaceNodeDocument(createdId as string)).toMatchObject({
-    content: '$E=mc^2$',
+    content: 'Before $E=mc^2$ after',
     reveal: '$E=mc^2$'
   });
   const createCall = mutationRepository.syncNodeCreation.mock.calls[0];

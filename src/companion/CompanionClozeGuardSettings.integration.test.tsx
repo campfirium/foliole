@@ -83,15 +83,15 @@ it('saves from the settings home, uses all three fields in actual creation and r
   expect(screen.getByRole('button', { name: `${selectionTitle} 20` })).toBeInTheDocument();
   changeSetting(selectionTitle, '0');
   changeSetting(frontTitle, '600');
-  changeSetting(modeTitle, 'convert');
-  expect(getLongClozeFrontGuardMode()).toBe('convert');
+  changeSetting(modeTitle, 'off');
+  expect(getLongClozeFrontGuardMode()).toBe('off');
   expect(getLongClozeSelectionGuardMin()).toBe(0);
   expect(getLongClozeFrontGuardThreshold()).toBe(600);
   ui.unmount();
-  expect((await createFromToolbar()).map(row => row.kind)).toEqual(['topic']);
+  expect((await createFromToolbar()).map(row => row.kind)).toEqual(['item']);
   library.database = (await reopenSearchLibrary(library.root, '2026-11-05T11:00:00Z')).db;
   const reopened = mountSettings();
-  expect(openSetting(modeTitle)).toHaveValue('convert');
+  expect(openSetting(modeTitle)).toHaveValue('off');
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   expect(openSetting(selectionTitle)).toHaveValue(0);
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -99,16 +99,16 @@ it('saves from the settings home, uses all three fields in actual creation and r
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   reopened.unmount();
   const rows = await createFromToolbar();
-  expect(rows.map(row => row.kind)).toEqual(['topic', 'topic']);
-  for (const row of rows) expect(await loadCompanionWorkspaceNode(row.id)).toMatchObject({ content: answer,
-    reveal: null, anchorLink: { kind: 'highlight', locator: { from: 0, to: answer.length, originalText: answer } } });
+  expect(rows.map(row => row.kind)).toEqual(['item', 'item']);
+  for (const row of rows) expect(await loadCompanionWorkspaceNode(row.id)).toMatchObject({ content: payload.clozeContent.trim(),
+    reveal: answer, anchorLink: { kind: 'cloze', locator: { from: 0, to: answer.length, originalText: answer } } });
   expect((await loadCompanionWorkspaceNode('source'))?.content).toBe(content);
-  expect(library.database.prepare('SELECT * FROM node_review').all()).toEqual([]);
+  expect(library.database.prepare('SELECT * FROM node_review').all()).toHaveLength(2);
 });
 
 it('uses the saved front limit to allow a normal cloze with its learning state', async () => {
   const ui = mountSettings();
-  changeSetting(selectionTitle, '0'); changeSetting(frontTitle, '2000'); changeSetting(modeTitle, 'convert');
+  changeSetting(selectionTitle, '0'); changeSetting(frontTitle, '2000'); changeSetting(modeTitle, 'remind');
   ui.unmount();
   const rows = await createFromToolbar();
   expect(rows).toHaveLength(1);
@@ -117,7 +117,7 @@ it('uses the saved front limit to allow a normal cloze with its learning state',
 });
 
 it.each([
-  [modeTitle, keys.longClozeFrontGuardMode, 'convert', 'remind', getLongClozeFrontGuardMode],
+  [modeTitle, keys.longClozeFrontGuardMode, 'off', 'remind', getLongClozeFrontGuardMode],
   [selectionTitle, keys.longClozeFrontGuardSelectionMin, '0', 20, getLongClozeSelectionGuardMin],
   [frontTitle, keys.longClozeFrontGuardFrontMax, '800', 500, getLongClozeFrontGuardThreshold]
 ] as const)('keeps the saved value and draft after %s fails, then retries', async (title, key, value, previous, read) => {

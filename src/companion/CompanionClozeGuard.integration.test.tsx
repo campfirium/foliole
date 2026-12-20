@@ -51,7 +51,7 @@ async function mountToolbar(options: { resolve?: () => typeof payload | null; re
 
 it('asks before any permanent write and cancel leaves the source and learning facts intact', async () => {
   const ui = await mountToolbar();
-  expect(screen.getByRole('dialog')).toHaveTextContent('overly long item');
+  expect(screen.getByRole('dialog')).toHaveTextContent('Extract a passage first');
   expect(creations()).toEqual([]);
   expect(ui.onApply).not.toHaveBeenCalled();
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }));
@@ -61,34 +61,33 @@ it('asks before any permanent write and cancel leaves the source and learning fa
   expect(library.database.prepare("SELECT content FROM nodes WHERE id='source'").get()).toEqual({ content });
 });
 
-it.each(['Cloze', 'Highlight'])('confirms %s using the captured selection after focus loses the native selection and survives reopening', async choice => {
+it('confirms using the captured selection after focus loses the native selection and survives reopening', async () => {
   let current: typeof payload | null = payload;
   const ui = await mountToolbar({ resolve: () => current });
   current = null;
-  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: choice }));
+  expect(within(screen.getByRole('dialog')).queryByRole('button', { name: 'Highlight' })).not.toBeInTheDocument();
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Create anyway' }));
   await waitFor(() => expect(ui.onClose).toHaveBeenCalledTimes(1));
   expect(creations()).toHaveLength(1);
   const id = creations()[0]!.id;
   const node = await loadCompanionWorkspaceNode(id);
-  expect(node).toMatchObject({ kind: choice === 'Cloze' ? 'item' : 'topic',
-    content: choice === 'Cloze' ? payload.clozeContent.trim() : answer,
-    reveal: choice === 'Cloze' ? answer : null,
-    anchorLink: { id: payload.anchorId, kind: choice === 'Cloze' ? 'cloze' : 'highlight',
+  expect(node).toMatchObject({ kind: 'item', content: payload.clozeContent.trim(), reveal: answer,
+    anchorLink: { id: payload.anchorId, kind: 'cloze',
       locator: { from: 0, to: answer.length, originalText: answer } } });
-  expect(library.database.prepare('SELECT * FROM node_review WHERE node_id=?').all(id)).toHaveLength(choice === 'Cloze' ? 1 : 0);
+  expect(library.database.prepare('SELECT * FROM node_review WHERE node_id=?').all(id)).toHaveLength(1);
   ui.unmount();
   await reopenSearchLibrary(library.root, '2026-11-05T10:00:00Z');
   expect(await loadCompanionWorkspaceNode(id)).toEqual(node);
   expect((await loadCompanionWorkspaceNode('source'))?.content).toBe(content);
 });
 
-it.each([['convert', 'topic'], ['off', 'item']] as const)('applies the desktop %s strategy through real storage', async (mode, kind) => {
-  window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.longClozeFrontGuardMode, mode);
+it('creates the cloze directly when the reminder is off', async () => {
+  window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.longClozeFrontGuardMode, 'off');
   const ui = await mountToolbar();
   await waitFor(() => expect(ui.onClose).toHaveBeenCalledTimes(1));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(creations()).toHaveLength(1);
-  expect((await loadCompanionWorkspaceNode(creations()[0]!.id))?.kind).toBe(kind);
+  expect((await loadCompanionWorkspaceNode(creations()[0]!.id))?.kind).toBe('item');
 });
 
 it('keeps the original payload after a write failure and retries without a partial item', async () => {
@@ -97,13 +96,13 @@ it('keeps the original payload after a write failure and retries without a parti
   const ui = await mountToolbar({ resolve: () => current });
   current = null;
   library.database.exec("CREATE TRIGGER reject_cloze BEFORE INSERT ON nodes BEGIN SELECT RAISE(ABORT,'full'); END");
-  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cloze' }));
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Create anyway' }));
   await screen.findAllByRole('alert');
   expect(ui.onClose).not.toHaveBeenCalled();
   expect(creations()).toEqual([]);
   expect(library.database.prepare('SELECT * FROM node_review').all()).toEqual([]);
   library.database.exec('DROP TRIGGER reject_cloze');
-  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cloze' }));
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Create anyway' }));
   await waitFor(() => expect(ui.onClose).toHaveBeenCalledTimes(1));
   expect(creations()).toHaveLength(1);
   expect((await loadCompanionWorkspaceNode(creations()[0]!.id))?.reveal).toBe(answer);
@@ -113,10 +112,10 @@ it('retries only refresh after a confirmed creation was already committed', asyn
   vi.spyOn(console, 'error').mockImplementation(() => {});
   const refresh = vi.fn().mockRejectedValueOnce(new Error('refresh')).mockResolvedValue(undefined);
   const ui = await mountToolbar({ refresh });
-  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cloze' }));
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Create anyway' }));
   await screen.findAllByRole('alert');
   expect(creations()).toHaveLength(1);
-  expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cloze' })).toBeDisabled();
+  expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Create anyway' })).toBeDisabled();
   await act(async () => { fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Refresh' })); });
   expect(ui.onClose).toHaveBeenCalledTimes(1);
   expect(creations()).toHaveLength(1);
