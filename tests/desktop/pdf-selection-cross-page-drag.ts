@@ -26,12 +26,16 @@ export async function dragAcrossPdfPages(page: Page, texts: string[], reverse: b
   await page.mouse.down();
   for (let step = 0; step < 30; step += 1) {
     const target = await finish.count() ? await finish.boundingBox() : null;
-    if (target && target.y >= viewport.y + 10 && target.y + target.height < viewport.y + viewport.height - 10) {
-      await page.mouse.move(target.x + (reverse ? 1 : target.width - 1), target.y + target.height / 2, { steps: 15 });
+    const point = target && { x: target.x + (reverse ? 1 : target.width - 1), y: target.y + target.height / 2 };
+    // The floating PDF toolbar covers the top of the scroll area, so stop only where the pointer reaches the text.
+    if (target && point && target.y >= viewport.y + 10 && target.y + target.height < viewport.y + viewport.height - 10 &&
+      await finish.evaluate((element, { x, y }) => element.contains(document.elementFromPoint(x, y)), point)) {
+      await page.mouse.move(point.x, point.y, { steps: 15 });
       await expect.poll(() => page.evaluate(() => window.getSelection()?.toString() ?? '')).toContain(lastText);
       return;
     }
-    await page.mouse.move(bounds.x + 5, reverse ? viewport.y + 35 : viewport.y + viewport.height - 35, { steps: 5 });
+    // Wheel events over the floating toolbar do not scroll the PDF, so drag backwards from mid-height.
+    await page.mouse.move(bounds.x + 5, reverse ? viewport.y + viewport.height / 2 : viewport.y + viewport.height - 35, { steps: 5 });
     const before = await page.getByTestId('pdf-scroll-container').evaluate(element => element.scrollTop);
     await page.mouse.wheel(0, reverse ? -140 : 140);
     await expect.poll(() => page.getByTestId('pdf-scroll-container').evaluate(element => element.scrollTop)).not.toBe(before);
