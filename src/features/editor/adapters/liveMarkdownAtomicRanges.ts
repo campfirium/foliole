@@ -7,6 +7,13 @@ import { collectMarkdownMathRangesFromTree } from '../model/markdownMathRanges';
 
 import type { PreviewMarkdownParse } from './liveMarkdownDecorations';
 import type { EditedMathRange } from './liveMarkdownMathEditState';
+import { isStrongCaretSupported } from './strongCaretSpans';
+
+function isHiddenStrongMarker(source: string, from: number, to: number, decoration: Decoration) {
+  if (to - from !== 2 || decoration.spec.class !== undefined || decoration.spec.widget !== undefined) return false;
+  const text = source.slice(from, to);
+  return text === '**' || text === '__';
+}
 
 export function buildPreviewAtomicRangeSet(
   parsed: PreviewMarkdownParse,
@@ -17,8 +24,10 @@ export function buildPreviewAtomicRangeSet(
   const ranges: Range<Decoration>[] = [];
   if (displayMode === 'source') return Decoration.none;
   const { markdownTree, source } = parsed;
+  const strongCaretSupported = isStrongCaretSupported();
   decorations.between(0, source.length, (from, to, decoration) => {
-    if (decoration.spec.atomicListPrefix === true && !source.slice(from, to).includes('\n')) {
+    const atomicPrefix = decoration.spec.atomicListPrefix === true && !source.slice(from, to).includes('\n');
+    if (atomicPrefix || (strongCaretSupported && isHiddenStrongMarker(source, from, to, decoration))) {
       ranges.push(decoration.range(from, to));
     }
   });

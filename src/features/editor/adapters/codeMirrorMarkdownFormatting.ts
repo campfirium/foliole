@@ -1,10 +1,17 @@
 import { EditorSelection, type SelectionRange } from '@codemirror/state';
-import type { Command, KeyBinding } from '@codemirror/view';
+import type { Command, EditorView, KeyBinding } from '@codemirror/view';
+
+import { toggleStrongInLines } from '../model/strongToggle';
+
+import { resolveEditorDisplayMode } from './liveMarkdownState';
+import { isStrongCaretSupported, strongSpansAt } from './strongCaretSpans';
+
+function directed(range: SelectionRange, from: number, to: number): [number, number] {
+  return range.anchor <= range.head ? [from, to] : [to, from];
+}
 
 function preserveDirection(range: SelectionRange, from: number, to: number) {
-  return range.anchor <= range.head
-    ? EditorSelection.range(from, to)
-    : EditorSelection.range(to, from);
+  return EditorSelection.range(...directed(range, from, to));
 }
 
 function isStandaloneAsterisk(content: string, from: number, to: number) {
@@ -61,7 +68,49 @@ function toggleMarkdownInlineFormat(marker: string): Command {
   };
 }
 
+const toggleMarkdownStrong = toggleMarkdownInlineFormat('**');
+
+/** At a bold edge the shortcut switches the caret side; inside bold text it removes the whole span. */
+function toggleStrongAtCaret(view: EditorView): boolean {
+  const { head } = view.state.selection.main;
+  const span = strongSpansAt(view.state, head).find((candidate) => candidate.from <= head && head <= candidate.to);
+  if (!span) return toggleMarkdownStrong(view);
+  const otherSide = new Map([
+    [span.from, span.contentFrom], [span.contentFrom, span.from],
+    [span.contentTo, span.to], [span.to, span.contentTo]
+  ]).get(head);
+  view.dispatch(otherSide !== undefined ? { selection: { anchor: otherSide } } : {
+    changes: [{ from: span.from, to: span.contentFrom }, { from: span.contentTo, to: span.to }],
+    userEvent: 'input.format'
+  });
+  return true;
+}
+
+const toggleStrong: Command = (view) => {
+  const { doc, readOnly, selection } = view.state;
+  if (readOnly) return false;
+  const { main } = selection;
+  if (selection.ranges.length !== 1 || resolveEditorDisplayMode(view.state) === 'source' || !isStrongCaretSupported()) {
+    return toggleMarkdownStrong(view);
+  }
+  if (main.empty) return toggleStrongAtCaret(view);
+  const lines = [];
+  for (let number = doc.lineAt(main.from).number; number <= doc.lineAt(main.to).number; number += 1) {
+    const line = doc.line(number);
+    lines.push({ from: line.from, spans: strongSpansAt(view.state, line.from), text: line.text });
+  }
+  const changes = view.state.changes(toggleStrongInLines(lines, main.from, main.to));
+  if (changes.empty) return true;
+  const from = changes.mapPos(main.from, 1);
+  view.dispatch({
+    changes,
+    selection: EditorSelection.single(...directed(main, from, Math.max(from, changes.mapPos(main.to, -1)))),
+    userEvent: 'input.format'
+  });
+  return true;
+};
+
 export const markdownFormattingKeymap: readonly KeyBinding[] = [
-  { key: 'Mod-b', run: toggleMarkdownInlineFormat('**') },
+  { key: 'Mod-b', run: toggleStrong },
   { key: 'Mod-i', run: toggleMarkdownInlineFormat('*') }
 ];
