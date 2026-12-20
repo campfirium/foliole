@@ -127,7 +127,7 @@ it('shows an app panel before creating a long cloze front', () => {
 
   fireEvent.click(screen.getByRole('button', { name: 'Cloze' }));
 
-  expect(screen.getByText('This cloze would have a very long front')).toBeInTheDocument();
+  expect(screen.getByText('This cloze would have a very long question')).toBeInTheDocument();
   expect(screen.queryByText(/foliole/i)).toBeNull();
 
   expect(onCreateClozeFromPayload).not.toHaveBeenCalled();

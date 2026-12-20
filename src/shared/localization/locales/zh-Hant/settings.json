@@ -112,7 +112,7 @@
   "settings.editor.clozeGuard.selectionAria": "完形填空保護所選文字限制",
   "settings.editor.clozeGuard.frontTitle": "再檢查新檢測項的題面是否長於",
   "settings.editor.clozeGuard.frontDescription": "題面是把答案挖空後的主題文字。圖片和公式挖空只按這個長度檢查。",
-  "settings.editor.clozeGuard.frontAria": "完形填空護罩前部長度限制",
+  "settings.editor.clozeGuard.frontAria": "題面長度限制",
   "settings.search.reviewRetention.title": "期望的保留率",
   "settings.search.reviewRetention.description": "目標保持率越高，複習間隔通常越短。建議0.80-0.95左右。",
   "settings.review.newItemLoadBalancing.title": "新檢測項負載平衡",

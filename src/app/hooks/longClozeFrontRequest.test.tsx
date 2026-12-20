@@ -48,7 +48,7 @@ beforeEach(() => {
 it.each([['image', createImage], ['formula', createFormula]] as const)('stops a long %s cloze until it is confirmed', async (kind, create) => {
   renderWithLocalization(view());
   draw(kind);
-  await screen.findByRole('dialog', { name: 'This cloze would have a very long front' });
+  await screen.findByRole('dialog', { name: 'This cloze would have a very long question' });
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   expect(create).not.toHaveBeenCalled();

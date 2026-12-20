@@ -31,7 +31,7 @@ import type { useCompanionWorkspaceSync } from './useCompanionWorkspaceSync';
 const hash = 'b'.repeat(64);
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aB9sAAAAASUVORK5CYII=';
 const content = `![Diagram](asset://${hash}.png)\n\n$$\nE = mc^2\n$$\n\n${'Context. '.repeat(70)}`.trim();
-const question = 'This cloze would have a very long front';
+const question = 'This cloze would have a very long question';
 let library: Awaited<ReturnType<typeof createSearchLibrary>>;
 let restoreGeometry: () => void;
 

@@ -99,7 +99,7 @@ export const EN_DESKTOP_SEARCH_TRANSLATIONS = {
   'desktop.editor.imageFailure.remove': 'Remove',
   'desktop.editor.imageFailure.forgetLearnedSource': 'Forget learned source for this site',
   'desktop.editor.openInBrowserHint': '{modifier}-click to open in browser',
-  'desktop.clozeGuard.title': 'This cloze would have a very long front',
+  'desktop.clozeGuard.title': 'This cloze would have a very long question',
   'desktop.clozeGuard.description': 'Extract a passage first, then create the cloze in the excerpt.',
   'desktop.clozeGuard.openSettings': 'Open cloze guard settings',
   'desktop.clozeGuard.settingsTitle': 'Cloze guard settings',

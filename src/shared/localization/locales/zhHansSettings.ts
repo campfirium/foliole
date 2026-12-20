@@ -139,7 +139,7 @@ export const ZH_HANS_SETTINGS_TRANSLATIONS: Partial<Record<TranslationKey, strin
   'settings.editor.clozeGuard.selectionAria': '挖空保护选中文本长度限制',
   'settings.editor.clozeGuard.frontTitle': '再检查新检测项的题面是否长于',
   'settings.editor.clozeGuard.frontDescription': '题面是把答案挖空后的主题文本。图片和公式挖空只按这个长度检查。',
-  'settings.editor.clozeGuard.frontAria': '挖空保护正面长度限制',
+  'settings.editor.clozeGuard.frontAria': '挖空保护题面长度限制',
   'settings.search.reviewRetention.title': '目标保持率',
   'settings.search.reviewRetention.description': '目标保持率越高，复习间隔通常越短。建议保持在 0.80-0.95 附近。',
   "settings.review.newItemLoadBalancing.title": "新检测项负载均衡",

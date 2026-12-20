@@ -92,7 +92,7 @@ it('edits the long cloze front guard mode from editor settings', () => {
   expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.longClozeFrontGuardMode)).toBe('off');
 
   const selectionLimit = screen.getByLabelText('Cloze guard selected text limit');
-  const frontLimit = screen.getByLabelText('Cloze guard front length limit');
+  const frontLimit = screen.getByLabelText('Cloze guard question length limit');
   expect(selectionLimit).toHaveValue(20);
   expect(frontLimit).toHaveValue(500);
 
