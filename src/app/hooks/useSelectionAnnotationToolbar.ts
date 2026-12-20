@@ -84,7 +84,23 @@ function createAnnotationToolbarMouseDownHandler(args: SelectionAnnotationToolba
   };
 }
 
-function openExistingHighlightToolbar(args: SelectionAnnotationToolbarArgs, event: MouseEvent) {
+function selectionReachesBeyondHighlight(
+  payload: ReturnType<typeof getSelectionCommandPayload>,
+  match: { locator?: { from: number; to: number } | null }
+) {
+  if (!payload) return false;
+  if (payload.entries.length !== 1) return true;
+  const selected = payload.entries[0]?.locator;
+  const highlight = match.locator;
+  if (!selected || !highlight) return false;
+  return selected.from < highlight.from || selected.to > highlight.to;
+}
+
+function openExistingHighlightToolbar(
+  args: SelectionAnnotationToolbarArgs,
+  event: MouseEvent,
+  payload: ReturnType<typeof getSelectionCommandPayload> = null
+) {
   const position = isHighlightTarget(event.target)
     ? resolveHighlightClickPosition(args.editorRef.current, event)
     : null;
@@ -92,6 +108,10 @@ function openExistingHighlightToolbar(args: SelectionAnnotationToolbarArgs, even
     ? findTextAnchorAtPosition(args.activeNodeId ?? '', args.nodesById, position, args.trashedNodeIds)
     : null;
   if (!highlightMatch) {
+    return false;
+  }
+  // A drag that began outside this highlight is a new selection, not a click on the old note.
+  if (selectionReachesBeyondHighlight(payload, highlightMatch)) {
     return false;
   }
   const node = args.nodesById[highlightMatch.nodeId];
@@ -160,10 +180,10 @@ function createAnnotationToolbarMouseUpHandler(args: SelectionAnnotationToolbarA
       startedInToolbar.wholeImageHandled = true;
       return;
     }
-    if (isHighlightTarget(event.target) && openExistingHighlightToolbar(args, event)) {
+    const payload = getSelectionCommandPayload(args.activeNodeId, args.editorRef.current);
+    if (isHighlightTarget(event.target) && openExistingHighlightToolbar(args, event, payload)) {
       return;
     }
-    const payload = getSelectionCommandPayload(args.activeNodeId, args.editorRef.current);
     if (!payload) {
       openExistingHighlightToolbar(args, event);
       return;

@@ -150,3 +150,36 @@ test('adding an annotation to an older highlight whose body was trimmed still sa
   const failed = await win.getByText(/未能保存|Could not save annotation/).count();
   expect(failed).toBe(0);
 });
+
+test('dragging a new selection that ends on an existing highlight annotates the new selection', async ({ desktopWindow: win }) => {
+  const id = 'playwright-add-annotation-drag';
+  await expectWorkspaceShell(win);
+  await win.evaluate(async (topicId) => {
+    await window.__folioleWorkspaceDebug?.seedNodes?.([{ content: 'Alpha Beta Gamma Delta', id: topicId, kind: 'topic', title: 'src' }]);
+    await window.__folioleWorkspaceDebug?.openNode?.(topicId);
+  }, id);
+  await expect.poll(() => win.evaluate(() => window.__folioleDebug?.setEditorSelection?.('prompt-editor', 6, 10) ?? false)).toBe(true);
+  await win.locator('.prompt-editor-host .cm-content').evaluate((el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0, clientX: r.left + 120, clientY: r.top + 20 }));
+  });
+  await win.locator('[data-annotation-toolbar="true"]').getByRole('button', { name: 'Highlight' }).click();
+  await expect(win.locator('.cm-md-highlight').first()).toBeVisible();
+  // Drag from "ha" (3) into the highlight "Beta" and release on it.
+  await expect.poll(() => win.evaluate(() => window.__folioleDebug?.setEditorSelection?.('prompt-editor', 3, 8) ?? false)).toBe(true);
+  await win.locator('.cm-md-highlight').first().evaluate((el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
+  });
+  const toolbar = win.locator('[data-annotation-toolbar="true"]');
+  await expect(toolbar).toBeVisible();
+  await toolbar.getByRole('button', { name: /^(Add Annotation|添加批注)$/ }).click();
+  await win.getByPlaceholder(/Add an annotation|添加批注/).fill('new note');
+  await win.getByRole('button', { name: /^(Save|保存)$/ }).click();
+  await win.waitForTimeout(1500);
+  const children = await win.evaluate((topicId) => window.__folioleWorkspaceDebug?.listNodes?.()
+    .map(({ id: nid }) => window.__folioleWorkspaceDebug?.getNode?.(nid))
+    .filter((node) => node?.parentNodeId === topicId && Boolean(node.anchorLink))
+    .map((node) => ({ content: node!.content, text: (node!.anchorLink as any)?.locator?.originalText })), id);
+  expect(children).toHaveLength(2);
+});
