@@ -1,8 +1,6 @@
 import type { MutableRefObject } from 'react';
 
-import { replaceExcerptAnnotation } from '../../../lib/core/annotations/textAnnotationContent';
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
-import { getHighlightAnnotationPrefix } from '../../features/editor/model/highlightAnnotationPrefixSetting';
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import type { SelectionCommandPayload } from '../contextCommands';
 
@@ -103,46 +101,6 @@ function resolveExistingHighlightMatch(
     trashedNodeIds
   );
   return locatorMatch;
-}
-
-export function createAddNoteToSelectionHighlightFromPayloadHandler(args: {
-  activeNodeId: string | null;
-  createHighlightFromPayload: (payload: SelectionCommandPayload, note?: string) => string | null;
-  editorRef: MutableRefObject<EditorAdapter | null>;
-  flushPendingEditorDraft: () => boolean;
-  nodesById: Record<string, Node>;
-  onSelectNode: (nodeId: string) => void;
-  trashedNodeIds: string[];
-  updateNodeContent: (
-    nodeId: string,
-    content: string,
-    options?: { preserveTitle?: boolean; publishLocal?: boolean }
-  ) => Promise<boolean>;
-}) {
-  return (payload: SelectionCommandPayload, note = '') => {
-    const existingHighlightMatch = resolveExistingHighlightMatch(
-      args.activeNodeId,
-      payload,
-      args.editorRef,
-      args.nodesById,
-      args.trashedNodeIds
-    );
-    if (!existingHighlightMatch) {
-      return args.createHighlightFromPayload(payload, note);
-    }
-    const node = args.nodesById[existingHighlightMatch.nodeId];
-    if (!node) {
-      return null;
-    }
-    args.flushPendingEditorDraft();
-    args.updateNodeContent(existingHighlightMatch.nodeId, replaceExcerptAnnotation({
-      content: node.content,
-      note,
-      notePrefix: getHighlightAnnotationPrefix()
-    }), { preserveTitle: true });
-    args.onSelectNode(existingHighlightMatch.nodeId);
-    return existingHighlightMatch.nodeId;
-  };
 }
 
 export function createToggleSelectionHighlightFromPayloadHandler(args: {

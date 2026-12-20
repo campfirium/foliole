@@ -7,7 +7,6 @@ import { canCreateSelectionAnnotation } from '../../shared/selectionAnnotationEl
 import type { createSelectionHandlers } from './editorSelectionCommandActions';
 import { createOpenSelectionNotePanel } from './editorSelectionNotePanelCommand';
 import {
-  createAddNoteToSelectionHighlightFromPayloadHandler,
   createToggleSelectionHighlightFromPayloadHandler
 } from './selectionHighlightToggle';
 import type { EditorContextMenuState } from './useEditorContextCommandHelpers';
@@ -35,17 +34,6 @@ export function createSelectionAnnotationHandlers(args: {
     syncActiveNodeContentFromEditor: args.syncActiveNodeContentFromEditor,
     trashedNodeIds: args.trashedNodeIds
   });
-  const handleAddNoteToSelectionHighlightFromPayload = createAddNoteToSelectionHighlightFromPayloadHandler({
-    activeNodeId: args.activeNodeId,
-    createHighlightFromPayload: args.selectionHandlers.handleCreateNoteFromPayload,
-    editorRef: args.editorRef,
-    flushPendingEditorDraft: args.flushPendingEditorDraft,
-    nodesById: args.nodesById,
-    onSelectNode: args.onSelectNode,
-    trashedNodeIds: args.trashedNodeIds,
-    updateNodeContent: args.updateNodeContent
-  });
-
   return {
     handleOpenSelectionNote: () => canCreateSelectionAnnotation(args.activeNodeId ? args.nodesById[args.activeNodeId] : null) && createOpenSelectionNotePanel({
       activeNodeId: args.activeNodeId,
@@ -54,7 +42,6 @@ export function createSelectionAnnotationHandlers(args: {
       setContextMenu: args.setContextMenu,
       trashedNodeIds: args.trashedNodeIds
     })(),
-    handleToggleSelectionHighlightFromPayload,
-    handleAddNoteToSelectionHighlightFromPayload
+    handleToggleSelectionHighlightFromPayload
   };
 }
