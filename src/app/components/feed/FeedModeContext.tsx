@@ -9,8 +9,10 @@ import { onWindowKeydownCapture } from '../../../shared/platform/keyboard';
 import { useFeedArticle, useFeedArticleCommands } from './feedArticleActions';
 import { focusFeedItemList } from './feedItemListFocus';
 import { turnFeedPage } from './feedReaderPaging';
+import { findAdjacentFeedScope } from './feedScopeStep';
+import { getFeedSessionCollapsedGroups } from './feedViewSession';
 import { handleFeedViewShortcut } from './feedViewShortcuts';
-import { closeFeedView, getActiveFeedReaderAdapter, useFeedManaging, useFeedViewOpen } from './feedViewStore';
+import { closeFeedView, getActiveFeedReaderAdapter, useFeedManaging, useFeedUnreadCounts, useFeedViewOpen } from './feedViewStore';
 import { useFeedViewModel } from './useFeedViewModel';
 
 export type FeedViewModel = ReturnType<typeof useFeedViewModel>;
@@ -108,6 +110,7 @@ function useFeedModeShortcuts({ commands, current, model, searchOpen, setSearchO
 }) {
   const shortcutMap = useCommandShortcutMap();
   const managing = useFeedManaging();
+  const unreadCounts = useFeedUnreadCounts();
   useEffect(() => {
     const dismiss = () => {
       if (shortcutsOpen) setShortcutsOpen(false);
@@ -121,17 +124,29 @@ function useFeedModeShortcuts({ commands, current, model, searchOpen, setSearchO
     const turnPage = (direction: 'down' | 'up', repeat: boolean) => turnFeedPage({
       currentId: model.currentId, direction, reader: getActiveFeedReaderAdapter(), repeat, shownId: current?.id ?? null, step: model.step
     });
+    const stepSource = (delta: 1 | -1) => {
+      const scope = findAdjacentFeedScope({
+        collapsedGroups: getFeedSessionCollapsedGroups(), delta, groupName: model.groupName, remoteSources: model.remoteSources,
+        sourceId: model.sourceId, subscriptions: model.subscriptions, unreadCounts: model.filter === 'unread' ? unreadCounts : null
+      });
+      if (!scope) return;
+      if (scope.groupName) model.setGroupName(scope.groupName);
+      else model.setSourceId(scope.sourceId);
+    };
     const onKeyDown = (event: KeyboardEvent) => handleFeedViewShortcut(event, {
+      allPosts: () => model.setSourceId(null),
       dismiss,
       focusSearch: () => setSearchOpen(true),
       // The toolbar button exists only while fetching can change the post, and is disabled while it runs.
       fetchFullText: () => document.querySelector<HTMLButtonElement>('[data-feed-article] [data-testid="feed-fetch-full-text"]')?.click(),
       markAllRead: () => void model.markAllRead(),
       next: () => model.step(1),
+      nextSource: () => stepSource(1),
       openOriginal: () => current && commands.openOriginal(current),
       pageDown: (repeat) => !managing && turnPage('down', repeat),
       pageUp: () => !managing && turnPage('up', false),
       previous: () => model.step(-1),
+      previousSource: () => stepSource(-1),
       refresh: () => { if (!model.busy) void model.refresh(); },
       save: () => current && void commands.save(current),
       toggleRead: () => current && void commands.setRead(current.id, !current.isRead),
@@ -139,5 +154,5 @@ function useFeedModeShortcuts({ commands, current, model, searchOpen, setSearchO
       toggleUnreadOnly: () => model.setFilter(model.filter === 'unread' ? 'all' : 'unread')
     }, shortcutMap);
     return onWindowKeydownCapture(onKeyDown);
-  }, [commands, current, managing, model, searchOpen, setSearchOpen, setShortcutsOpen, shortcutMap, shortcutsOpen]);
+  }, [commands, current, managing, model, searchOpen, setSearchOpen, setShortcutsOpen, shortcutMap, shortcutsOpen, unreadCounts]);
 }

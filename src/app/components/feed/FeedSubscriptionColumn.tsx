@@ -15,7 +15,7 @@ import { feedGapShortText } from './feedManagementModel';
 import { FeedSubscriptionEditDialog } from './FeedSubscriptionEditDialog';
 import { FeedTreeContextMenu, type FeedTreeMenuState, openFeedTreeMenu } from './FeedTreeContextMenu';
 import { useFeedTreeDrag } from './feedTreeDrag';
-import { useRevealActiveRowOnOpen } from './feedViewSession';
+import { useFollowActiveRow, useRevealActiveRowOnOpen } from './feedViewSession';
 import { sumFeedUnreadCounts, useFeedUnreadCounts } from './feedViewStore';
 import type { useFeedViewModel } from './useFeedViewModel';
 
@@ -203,7 +203,9 @@ export function FeedSubscriptionColumn({
     selectSource: model.setSourceId
   });
   const scrollRef = useRef<HTMLDivElement>(null);
-  useRevealActiveRowOnOpen(scrollRef, model.sourceId ?? model.groupName ?? 'all', model.subscriptions.length);
+  const activeKey = model.sourceId ?? model.groupName ?? 'all';
+  useRevealActiveRowOnOpen(scrollRef, activeKey, model.subscriptions.length);
+  useFollowActiveRow(scrollRef, activeKey, model.subscriptions.length);
   return (
     <nav aria-label={t('desktop.feed.subscriptions')} className="relative flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="relative min-h-0 flex-1">

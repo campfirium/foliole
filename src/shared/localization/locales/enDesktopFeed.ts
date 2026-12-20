@@ -174,6 +174,8 @@ export const EN_DESKTOP_FEED_TRANSLATIONS = {
   'desktop.feed.shortcuts.title': 'Keyboard shortcuts',
   'desktop.feed.shortcuts.nextPost': 'Next post',
   'desktop.feed.shortcuts.previousPost': 'Previous post',
+  'desktop.feed.shortcuts.nextSource': 'Next feed or folder',
+  'desktop.feed.shortcuts.previousSource': 'Previous feed or folder',
   'desktop.feed.shortcuts.toggleRead': 'Mark as read or unread',
   'desktop.feed.shortcuts.toggleList': 'Shortcut list',
   'desktop.feed.shortcuts.dismiss': 'Close list or search',

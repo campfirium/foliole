@@ -3,17 +3,20 @@ import { matchesShortcutSet } from '../../../shared/commands/shortcuts';
 import { FEED_SHORTCUT_COMMANDS, resolveFeedShortcutSet, type FeedShortcutMap } from './feedShortcutCommands';
 
 export interface FeedViewShortcutActions {
+  allPosts: () => void;
   /** Closes the shortcut list or the search; false when neither is open. */
   dismiss: () => boolean;
   focusSearch: () => void;
   fetchFullText: () => void;
   markAllRead: () => void;
   next: () => void;
+  nextSource: () => void;
   openOriginal: () => void;
   /** Page keys report false when there is nothing to page, so the key keeps its usual effect. */
   pageDown: (repeat: boolean) => boolean;
   pageUp: () => boolean;
   previous: () => void;
+  previousSource: () => void;
   refresh: () => void;
   save: () => void;
   toggleRead: () => void;

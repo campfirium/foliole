@@ -176,6 +176,8 @@ export const ZH_HANS_DESKTOP_FEED_TRANSLATIONS: Partial<Record<TranslationKey, s
   'desktop.feed.shortcuts.title': '快捷键',
   'desktop.feed.shortcuts.nextPost': '下一篇',
   'desktop.feed.shortcuts.previousPost': '上一篇',
+  'desktop.feed.shortcuts.nextSource': '下一个订阅或文件夹',
+  'desktop.feed.shortcuts.previousSource': '上一个订阅或文件夹',
   'desktop.feed.shortcuts.toggleRead': '标记已读／未读',
   'desktop.feed.shortcuts.toggleList': '快捷键列表',
   'desktop.feed.shortcuts.dismiss': '关闭列表或搜索',

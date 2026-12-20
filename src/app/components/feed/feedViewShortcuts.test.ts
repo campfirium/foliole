@@ -7,6 +7,7 @@ import { handleFeedViewShortcut, type FeedViewShortcutActions } from './feedView
 
 function createActions(): FeedViewShortcutActions {
   return {
+    allPosts: vi.fn(), nextSource: vi.fn(), previousSource: vi.fn(),
     dismiss: vi.fn(() => false), fetchFullText: vi.fn(), focusSearch: vi.fn(), markAllRead: vi.fn(), next: vi.fn(),
     pageDown: vi.fn(() => true), pageUp: vi.fn(() => true), refresh: vi.fn(), toggleUnreadOnly: vi.fn(),
     openOriginal: vi.fn(), previous: vi.fn(), save: vi.fn(), toggleRead: vi.fn(), toggleShortcuts: vi.fn()
@@ -26,7 +27,7 @@ function press(init: KeyboardEventInit, target: EventTarget = document.body) {
 describe('handleFeedViewShortcut', () => {
   it.each([
     ['j', 'next'], ['ArrowDown', 'next'], ['k', 'previous'], ['ArrowUp', 'previous'],
-    ['m', 'toggleRead'], ['s', 'save'], ['b', 'openOriginal'], ['/', 'focusSearch'], ['w', 'fetchFullText'], ['u', 'toggleUnreadOnly'],
+    ['m', 'toggleRead'], ['s', 'save'], ['b', 'openOriginal'], ['v', 'openOriginal'], ['a', 'allPosts'], ['/', 'focusSearch'], ['w', 'fetchFullText'], ['u', 'toggleUnreadOnly'],
     ['r', 'refresh'], [' ', 'pageDown']
   ] as const)('maps %s to %s', (key, action) => {
     const actions = createActions();
@@ -41,7 +42,6 @@ describe('handleFeedViewShortcut', () => {
     expect(handle(press({ key: 'M', shiftKey: true }), actions)).toBe(true);
     expect(actions.markAllRead).toHaveBeenCalledOnce();
     expect(actions.toggleRead).not.toHaveBeenCalled();
-    expect(handle(press({ key: 'J', shiftKey: true }), actions)).toBe(false);
   });
 
   it('leaves typing, dialogs and modified keys alone', () => {
@@ -83,6 +83,24 @@ describe('handleFeedViewShortcut', () => {
     expect(actions.next).toHaveBeenCalledOnce();
   });
 
+});
+
+describe('Feed keys that change the list', () => {
+  it.each([['J', 'nextSource'], ['K', 'previousSource'], ['A', 'markAllRead']] as const)('maps Shift+%s to %s only', (key, action) => {
+    const actions = createActions();
+    expect(handle(press({ key, shiftKey: true }), actions)).toBe(true);
+    expect(actions[action]).toHaveBeenCalledOnce();
+    expect(actions.next).not.toHaveBeenCalled();
+    expect(actions.previous).not.toHaveBeenCalled();
+    expect(actions.allPosts).not.toHaveBeenCalled();
+  });
+
+  it('leaves G alone, so G then A also goes to all posts', () => {
+    const actions = createActions();
+    expect(handle(press({ key: 'g' }), actions)).toBe(false);
+    expect(handle(press({ key: 'a' }), actions)).toBe(true);
+    expect(actions.allPosts).toHaveBeenCalledOnce();
+  });
 });
 
 describe('Feed shortcut settings and fixed keys', () => {

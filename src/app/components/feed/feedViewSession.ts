@@ -7,6 +7,8 @@ import { type RefObject, useLayoutEffect, useRef } from 'react';
 let collapsedGroups: ReadonlySet<string> = new Set();
 let query = '';
 
+const ACTIVE_ROW_SELECTOR = '[data-active="true"], [aria-selected="true"]';
+
 export function getFeedSessionCollapsedGroups() {
   return collapsedGroups;
 }
@@ -28,7 +30,7 @@ export function useRevealActiveRowOnOpen(containerRef: RefObject<HTMLElement | n
   const revealed = useRef(false);
   useLayoutEffect(() => {
     if (revealed.current || !activeKey || rowCount === 0) return;
-    const row = containerRef.current?.querySelector<HTMLElement>('[data-active="true"], [aria-selected="true"]');
+    const row = containerRef.current?.querySelector<HTMLElement>(ACTIVE_ROW_SELECTOR);
     if (!row) return;
     revealed.current = true;
     row.scrollIntoView?.({ block: 'center' });
@@ -43,7 +45,7 @@ export function useFollowActiveRow(containerRef: RefObject<HTMLElement | null>, 
   const followed = useRef<string | null>(null);
   useLayoutEffect(() => {
     if (followed.current === activeKey) return;
-    const row = containerRef.current?.querySelector<HTMLElement>('[data-active="true"]');
+    const row = containerRef.current?.querySelector<HTMLElement>(ACTIVE_ROW_SELECTOR);
     if (!row) return;
     followed.current = activeKey;
     row.scrollIntoView?.({ block: 'nearest' });
