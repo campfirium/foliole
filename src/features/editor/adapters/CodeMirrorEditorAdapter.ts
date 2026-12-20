@@ -136,7 +136,10 @@ export class CodeMirrorEditorAdapter extends CodeMirrorEditorNavigation implemen
   }
   setParagraphMarker(selection: EditorSelection | null) { applyParagraphMarkerState({ compartment: this.paragraphMarkerCompartment, selection, view: this.view }); }
   setContent(content: string) {
+    const previousDoc = this.view.state.doc;
     this.textHistory.setContent(content, this.view);
+    // Replacing the body drops every anchor mark, and ranges that did not move are never sent again.
+    if (this.view.state.doc !== previousDoc) this.applyTextAnchorDecorationsWithPreview();
     this.remoteImageLocalization.schedule();
   }
   setHideTitleHeading(hideTitleHeading: boolean) {
