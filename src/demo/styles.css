@@ -1,0 +1,6 @@
+/* Match the desktop default on macOS, which the app only applies inside Electron.
+   Kept out of index.html because the website serves the Demo from its own page shell,
+   which picks up bundled files named `styles`. */
+:root {
+  -webkit-font-smoothing: antialiased;
+}

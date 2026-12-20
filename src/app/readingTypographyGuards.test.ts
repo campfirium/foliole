@@ -63,8 +63,8 @@ describe('reading typography guards', () => {
   });
 
   it('matches the desktop default text weight on macOS in the web demo', () => {
-    expect(readWorkspaceFile('src/demo/demo.css')).toContain('-webkit-font-smoothing: antialiased;');
-    expect(readWorkspaceFile('src/demo/main.tsx')).toContain("import('./demo.css')");
+    expect(readWorkspaceFile('src/demo/styles.css')).toContain('-webkit-font-smoothing: antialiased;');
+    expect(readWorkspaceFile('src/demo/main.tsx')).toContain("import('./styles.css')");
   });
 
   it('keeps UI defaults on system fonts and keeps Inter out of default text variables', () => {
