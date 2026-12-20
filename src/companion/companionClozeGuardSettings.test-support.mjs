@@ -39,25 +39,26 @@ async function verifySavedCreation(page, file) {
   const children = () => withDatabase(file, db => db.prepare("SELECT kind,content,reveal,anchor_link FROM nodes WHERE parent_id='guard-source'").all());
   await openTopic(page);
   await selectAnswer(page, 'Long topic', false);
-  await page.getByRole('toolbar').getByRole('button', { name: 'Close Highlight', exact: true }).waitFor();
+  await page.getByRole('toolbar').getByRole('button', { name: 'Delete cloze', exact: true }).waitFor();
   assert.equal(children().length, 1);
-  assert.equal(children()[0].kind, 'topic');
-  assert.equal(children()[0].content, 'Long topic');
-  assert.equal(JSON.parse(children()[0].anchor_link).kind, 'highlight');
+  assert.equal(children()[0].kind, 'item');
+  assert.equal(children()[0].reveal, 'Long topic');
   // A second settings visit changes the next action without rebuilding intermediate state.
   await page.locator('[data-node-id="guard-source"] .cm-line').last().click();
   await openSettings(page);
-  await edit(page, 'Long cloze mistake guard', 'off');
+  await edit(page, 'Long cloze mistake guard', 'remind');
   await openTopic(page);
-  await selectAnswer(page, answer, false);
-  await page.getByRole('toolbar').getByRole('button', { name: 'Delete cloze', exact: true }).waitFor();
+  await selectAnswer(page);
+  assert.equal(children().length, 1);
+  await page.getByRole('dialog').getByRole('button', { name: 'Create anyway', exact: true }).click();
+  await page.getByRole('dialog').waitFor({ state: 'hidden' });
   assert.equal(children().length, 2);
   assert.ok(children().some(node => node.kind === 'item' && node.reveal === answer));
   assert.equal(withDatabase(file, db => db.prepare("SELECT content FROM nodes WHERE id='guard-source'").get()).content, content);
 }
 
 async function verifyRestoredSettings(page, output) {
-  await page.getByRole('button', { name: 'Long cloze mistake guard Convert', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Long cloze mistake guard Off', exact: true }).waitFor();
   assert.equal(await page.getByRole('button', { name: 'Only check when selected answer is longer than 0', exact: true }).count(), 1);
   assert.equal(await page.getByRole('button', { name: 'Then check if the question of the new item is longer than 600', exact: true }).count(), 1);
   await page.screenshot({ path: path.join(output, 'settings-375.png') });
@@ -103,7 +104,7 @@ async function main() {
     await openSettings(page);
     await edit(page, 'Only check when selected answer is longer than', '0');
     await edit(page, 'Then check if the question of the new item is longer than', '600');
-    await edit(page, 'Long cloze mistake guard', 'convert');
+    await edit(page, 'Long cloze mistake guard', 'off');
     await context.close();
     context = await launch();
     page = await context.newPage();
@@ -111,7 +112,7 @@ async function main() {
     page.on('pageerror', error => result.errors.push(error.message));
     await page.goto(url);
     await page.locator('[data-companion-preview-ready="true"]').waitFor({ state: 'attached' });
-    if (await page.getByRole('button', { name: 'Long cloze mistake guard Convert', exact: true }).count() === 0) await openSettings(page);
+    if (await page.getByRole('button', { name: 'Long cloze mistake guard Off', exact: true }).count() === 0) await openSettings(page);
     await verifyRestoredSettings(page, output);
     await verifySavedCreation(page, file);
     assert.deepEqual(result.errors, []);

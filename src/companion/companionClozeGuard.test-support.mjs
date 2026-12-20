@@ -9,7 +9,7 @@ import Database from 'better-sqlite3';
 import { createServer } from 'vite';
 
 export const answer = 'A selected answer long enough to trigger protection';
-const secondAnswer = 'A different selected answer for creating a highlight';
+const secondAnswer = 'A second sentence that is left unselected';
 export const content = `# Long topic\n\n${answer}. ${secondAnswer}. ${'The rest of this topic provides context for reading. '.repeat(15)}`;
 
 export function withDatabase(file, run) {
@@ -66,7 +66,7 @@ async function verifyJourney(page, frame, file, output, result) {
       const dialog = frame.getByRole('dialog');
       const box = await dialog.boundingBox();
       assert.ok(box.x >= 0 && box.x + box.width <= width);
-      for (const label of ['Cloze', 'Highlight', 'Cancel']) {
+      for (const label of ['Create anyway', 'Cancel']) {
         const button = await dialog.getByRole('button', { name: label, exact: true }).boundingBox();
         assert.ok(button.height >= 44);
       }
@@ -78,18 +78,13 @@ async function verifyJourney(page, frame, file, output, result) {
     await frame.getByRole('dialog').waitFor({ state: 'hidden' });
     assert.deepEqual(children(), []);
     await selectAnswer(frame);
-    await frame.getByRole('dialog').getByRole('button', { name: 'Cloze', exact: true }).click();
+    await frame.getByRole('dialog').getByRole('button', { name: 'Create anyway', exact: true }).click();
     await frame.getByRole('dialog').waitFor({ state: 'hidden' });
     assert.equal(children().length, 1);
     assert.equal(children()[0].reveal, answer);
     assert.equal(children()[0].content, content.replace(answer, '[...]').trim());
     assert.equal(JSON.parse(children()[0].anchor_link).kind, 'cloze');
     assert.equal(await frame.evaluate(() => window.getSelection()?.toString()), '');
-    await selectAnswer(frame, secondAnswer);
-    await frame.getByRole('dialog').getByRole('button', { name: 'Highlight', exact: true }).click();
-    await frame.getByRole('dialog').waitFor({ state: 'hidden' });
-    assert.equal(children().length, 2);
-    assert.ok(children().some(node => node.kind === 'topic' && node.content === secondAnswer && JSON.parse(node.anchor_link).kind === 'highlight'));
     assert.equal(withDatabase(file, db => db.prepare("SELECT content FROM nodes WHERE id='guard-source'").get()).content, content);
     assert.deepEqual(result.errors, []);
     result.passed = true;

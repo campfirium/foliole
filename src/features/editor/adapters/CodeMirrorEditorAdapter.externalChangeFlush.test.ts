@@ -95,6 +95,9 @@ describe('CodeMirrorEditorAdapter external change flush boundaries', () => {
     adapter.destroy();
   });
 
+});
+
+describe('CodeMirrorEditorAdapter late external content', () => {
   it('still applies different external content while typing is waiting to be flushed', () => {
     vi.useFakeTimers();
     const { adapter, view } = createAdapter();

@@ -22,10 +22,10 @@ export function CompanionClozeGuardDialog(props: {
           {props.status}
         </AppDialogBody>
         <AppDialogActions className="flex-wrap">
-          <AppButton className="max-w-full py-1.5 leading-snug" disabled={props.disabled} variant="ghost" onClick={props.onCancel}>
+          <AppButton className="min-h-11 max-w-full py-1.5 leading-snug" disabled={props.disabled} variant="ghost" onClick={props.onCancel}>
             {t('shared.confirm.cancel')}
           </AppButton>
-          <AppButton className="max-w-full py-1.5 leading-snug" disabled={props.disabled} onClick={props.onConfirm}>
+          <AppButton className="min-h-11 max-w-full py-1.5 leading-snug" disabled={props.disabled} onClick={props.onConfirm}>
             {t('desktop.clozeGuard.cloze')}
           </AppButton>
         </AppDialogActions>
