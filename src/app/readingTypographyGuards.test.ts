@@ -62,6 +62,10 @@ describe('reading typography guards', () => {
     expect(styles).toContain('strong,\nb {\n  font-weight: 600;');
   });
 
+  it('matches the desktop default text weight on macOS in the web demo', () => {
+    expect(readWorkspaceFile('src/demo/index.html')).toContain('-webkit-font-smoothing: antialiased;');
+  });
+
   it('keeps UI defaults on system fonts and keeps Inter out of default text variables', () => {
     const styles = readWorkspaceFile('src/app/styles.css');
 
