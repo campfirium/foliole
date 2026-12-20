@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export function createTwoColumnPdf(filePath: string) {
-  const content = [
+  writeSinglePagePdf(filePath, [
     'BT /F1 12 Tf 40 440 Td (Left column heading) Tj ET',
     'BT /F1 12 Tf 40 80 Td (Boundary phrase begins ) Tj ET',
     'BT /F1 12 Tf 40 60 Td (Sentence.) Tj ET',
@@ -11,7 +11,20 @@ export function createTwoColumnPdf(filePath: string) {
     'BT /F1 12 Tf 330 408 Td (Right column lead-in) Tj ET',
     'BT /F1 12 Tf 330 400 Td (and continues across columns) Tj ET',
     'BT /F1 12 Tf 330 370 Td (Right column remainder) Tj ET'
-  ].join('\n');
+  ].join('\n'));
+}
+
+/** A textbook page whose file stores the right column before the left one. */
+export function createRightColumnFirstPdf(filePath: string) {
+  const column = (x: number, lines: string[]) =>
+    lines.map((line, index) => `BT /F1 12 Tf ${x} ${240 - index * 16} Td (${line}) Tj ET`);
+  writeSinglePagePdf(filePath, [
+    ...column(330, ['right column opening line', 'right column second line', 'right column third line', 'right column closing line']),
+    ...column(40, ['Left column opening line', 'Left column second line', 'Although this paragraph starts', 'Left column closing line'])
+  ].join('\n'));
+}
+
+function writeSinglePagePdf(filePath: string, content: string) {
   const bodies = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',

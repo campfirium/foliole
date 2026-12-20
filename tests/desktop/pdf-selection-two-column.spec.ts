@@ -1,15 +1,29 @@
 import path from 'node:path';
 
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { expect, test } from './harness/fixtures';
 import { importPdf } from './pdf-image-excerpt-test-support';
-import { createTwoColumnPdf } from './pdf-selection-two-column-fixture';
+import { createRightColumnFirstPdf, createTwoColumnPdf } from './pdf-selection-two-column-fixture';
 
 const LEFT_TEXT = 'Boundary phrase begins';
 const RIGHT_TEXT = 'and continues across columns';
 
-async function dragAcrossColumns(page: Page, reverse: boolean) {
+async function showPdfAtFullSize(page: Page, text: string) {
+  await page.getByRole('button', { name: /^(Custom fit|自定义适配)$/ }).click();
+  await page.getByRole('button', { name: /^(Confirm|确认)$/ }).click();
+  await page.getByRole('button', { name: /Set zoom level|设置缩放级别/ }).click();
+  await page.getByRole('menuitem', { name: '100%' }).click();
+  await expect(page.locator('.textLayer')).toContainText(text);
+  await expect.poll(() => page.evaluate(() => {
+    const layer = document.querySelector('.textLayer');
+    const canvas = document.querySelector('.react-pdf__Page canvas');
+    return !!layer && !!canvas && Math.abs(layer.getBoundingClientRect().width - canvas.getBoundingClientRect().width) < 1;
+  })).toBe(true);
+}
+
+/** Waits for the page to stop moving, then enters it so that the toolbar gets out of the way of the drag. */
+async function settlePdfPage(page: Page, entry: Locator) {
   let previousLayout = '';
   await expect.poll(async () => {
     const layout = await page.locator('.textLayer span').evaluateAll(spans => JSON.stringify(spans.map(span => {
@@ -20,13 +34,17 @@ async function dragAcrossColumns(page: Page, reverse: boolean) {
     previousLayout = layout;
     return stable;
   }, { intervals: [150] }).toBe(true);
-  const left = page.locator('.textLayer span').filter({ hasText: LEFT_TEXT }).first();
-  const right = page.locator('.textLayer span').filter({ hasText: RIGHT_TEXT }).first();
-  const entryBox = await left.boundingBox();
+  const entryBox = await entry.boundingBox();
   if (!entryBox) throw new Error('Two-column text is not rendered');
   await page.mouse.click(entryBox.x + 3, entryBox.y + entryBox.height / 2);
   await page.mouse.move(entryBox.x + 3, entryBox.y + entryBox.height / 2 + 25);
   await expect(page.getByTestId('pdf-document-toolbar')).toHaveAttribute('data-toolbar-visible', 'false');
+}
+
+async function dragAcrossColumns(page: Page, reverse: boolean) {
+  const left = page.locator('.textLayer span').filter({ hasText: LEFT_TEXT }).first();
+  const right = page.locator('.textLayer span').filter({ hasText: RIGHT_TEXT }).first();
+  await settlePdfPage(page, left);
   const leftBox = await left.boundingBox();
   const rightBox = await right.boundingBox();
   if (!leftBox || !rightBox) throw new Error('Two-column text is not rendered');
@@ -178,16 +196,7 @@ for (const reverse of [false, true]) {
       document.documentElement.dataset.pdfReadingMode = 'inverted';
     });
     await importPdf(desktopApp, desktopWindow, fixture);
-    await desktopWindow.getByRole('button', { name: /^(Custom fit|自定义适配)$/ }).click();
-    await desktopWindow.getByRole('button', { name: /^(Confirm|确认)$/ }).click();
-    await desktopWindow.getByRole('button', { name: /Set zoom level|设置缩放级别/ }).click();
-    await desktopWindow.getByRole('menuitem', { name: '100%' }).click();
-    await expect(desktopWindow.locator('.textLayer')).toContainText(RIGHT_TEXT);
-    await expect.poll(() => desktopWindow.evaluate(() => {
-      const layer = document.querySelector('.textLayer');
-      const canvas = document.querySelector('.react-pdf__Page canvas');
-      return !!layer && !!canvas && Math.abs(layer.getBoundingClientRect().width - canvas.getBoundingClientRect().width) < 1;
-    })).toBe(true);
+    await showPdfAtFullSize(desktopWindow, RIGHT_TEXT);
     await dragAcrossColumns(desktopWindow, reverse);
     await expectBothColumnsCovered(desktopWindow, 'pdf-selection-rect');
     await expectUniformSelectionColor(desktopWindow);
@@ -204,3 +213,30 @@ for (const reverse of [false, true]) {
     await expectSavedFragmentCoverage(desktopWindow);
   });
 }
+
+test('PDF two-column selection @pdf follows the columns when the file stores the right one first', async ({ desktopApp, desktopWindow }) => {
+  const fixture = path.resolve('.tmp/artifacts/T1047/right-column-first.pdf');
+  createRightColumnFirstPdf(fixture);
+  const exitFlow = desktopWindow.getByRole('button', { name: /^(Exit Flow|退出 Flow)$/ });
+  await expect(exitFlow).toBeVisible();
+  await exitFlow.click();
+  await importPdf(desktopApp, desktopWindow, fixture);
+  const start = desktopWindow.locator('.textLayer span').filter({ hasText: 'Although this paragraph' }).first();
+  const finish = desktopWindow.locator('.textLayer span').filter({ hasText: 'right column second line' }).first();
+  await showPdfAtFullSize(desktopWindow, 'right column second line');
+  await settlePdfPage(desktopWindow, start);
+  const startBox = await start.boundingBox();
+  const finishBox = await finish.boundingBox();
+  if (!startBox || !finishBox) throw new Error('Two-column text is not rendered');
+  await desktopWindow.mouse.move(startBox.x + 1, startBox.y + startBox.height / 2);
+  await desktopWindow.mouse.down();
+  await desktopWindow.mouse.move(startBox.x + startBox.width / 2, startBox.y + startBox.height / 2, { steps: 6 });
+  await desktopWindow.mouse.move(finishBox.x + finishBox.width - 1, finishBox.y + finishBox.height / 2, { steps: 12 });
+  await desktopWindow.mouse.up();
+  const selected = () => desktopWindow.evaluate(() => window.getSelection()?.toString().replace(/\s+/g, ' ').trim() ?? '');
+  await expect.poll(selected).toMatch(
+    /^Although this paragraph starts Left column closing line right column opening line right column second lin/);
+  expect(await selected()).not.toMatch(/third line|Left column opening/);
+  await desktopWindow.getByRole('button', { name: /^(Highlight|高亮)$/ }).click();
+  await expect(desktopWindow.getByRole('treeitem', { name: /Although this paragraph starts.*right column opening line/ })).toBeVisible();
+});

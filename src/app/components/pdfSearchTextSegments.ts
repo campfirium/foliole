@@ -1,3 +1,5 @@
+import { sortByPdfContentOrder } from '../../features/pdf/model/pdfTextLayerReadingOrder';
+
 export interface TextSpanSegment {
   element: HTMLElement;
   end: number;
@@ -19,7 +21,7 @@ export function collectTextItemNodes(pageBounds: HTMLElement) {
   if (!textLayer) return [];
   const directItems = Array.from(textLayer.querySelectorAll<HTMLElement>('span[role="presentation"], div[role="presentation"]'));
   if (directItems.length > 0) {
-    return directItems;
+    return sortByPdfContentOrder(directItems);
   }
   return Array.from(textLayer.querySelectorAll<HTMLElement>('span, div')).filter((node) => {
     if (node.children.length > 0) {

@@ -3,6 +3,8 @@ import { usePageContext } from 'react-pdf';
 // eslint-disable-next-line import/order -- React-PDF must initialize the PDF.js core before the viewer evaluates.
 import { TextLayerBuilder } from 'pdfjs-dist/web/pdf_viewer.mjs';
 
+import { applyPdfTextLayerReadingOrder } from '../../features/pdf/model/pdfTextLayerReadingOrder';
+
 export function PdfOfficialTextLayer() {
   const context = usePageContext();
   const callbacks = useRef(context);
@@ -33,6 +35,7 @@ export function PdfOfficialTextLayer() {
       })
     ]).then(([textContent]) => {
       if (cancelled) return;
+      applyPdfTextLayerReadingOrder(layer.div, textContent, page.getViewport({ scale: 1 }).transform);
       container.dataset.pdfTextLayerState = 'ready';
       container.dispatchEvent(new Event('pdftextlayerready', { bubbles: true }));
       callbacks.current?.onGetTextSuccess?.(textContent);
