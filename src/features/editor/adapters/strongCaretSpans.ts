@@ -8,10 +8,11 @@ import { resolveEditorDisplayMode } from './liveMarkdownState';
 
 const CODE_BLOCK_NODES = new Set(['CodeBlock', 'FencedCode']);
 
-/** Phones keep the previous behavior until their input methods are verified with the two-sided caret. */
+/** Phones, in the app or a browser, keep the previous behavior until their input methods are verified with the two-sided caret. */
 export function isStrongCaretSupported() {
   const { kind } = getCompanionRuntimeCapability();
-  return kind !== 'android-native' && kind !== 'ios-native';
+  if (kind === 'android-native' || kind === 'ios-native') return false;
+  return window.matchMedia?.('(pointer: coarse)').matches !== true;
 }
 
 function isInsideCodeBlock(state: EditorState, position: number) {

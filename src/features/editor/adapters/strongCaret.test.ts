@@ -2,7 +2,7 @@ import { defaultKeymap, undo } from '@codemirror/commands';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { EditorSelection, EditorState, Prec } from '@codemirror/state';
 import { EditorView, keymap, runScopeHandlers } from '@codemirror/view';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { usesMacShortcutProjection } from '../../../shared/platform/runtime/operatingSystem';
 import { setEditorDisplayMode } from '../model/editorDisplayMode';
@@ -69,6 +69,7 @@ afterEach(() => {
   view?.destroy();
   view = null;
   document.body.innerHTML = '';
+  vi.unstubAllGlobals();
 });
 
 describe('caret sides of hidden bold markers', () => {
@@ -229,4 +230,12 @@ describe('the bold shortcut', () => {
     open(before);
     expect(press('b', usesMacShortcutProjection() ? { metaKey: true } : { ctrlKey: true })).toBe(after);
   });
+});
+
+it('stays off where touch is the main input, such as a phone browser', () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    addEventListener: vi.fn(), addListener: vi.fn(), matches: query === '(pointer: coarse)', removeEventListener: vi.fn(), removeListener: vi.fn()
+  }));
+  open('**加粗|**');
+  expect(resolveStrongCaretTail(view!.state)).toBeNull();
 });
