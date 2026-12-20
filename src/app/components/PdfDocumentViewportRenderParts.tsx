@@ -4,7 +4,7 @@ import { Document } from 'react-pdf';
 
 import { type PdfSelectionLocator } from '../../features/nodes/model/nodeTypes';
 import { usePdfReadingView } from '../../features/pdf/components/PdfReadingViewContext';
-import { PDF_DOCUMENT_OPTIONS } from '../../features/pdf/model/pdfDocumentOptions';
+import { getPdfDocumentOptions } from '../../features/pdf/model/pdfDocumentOptions';
 import type { PdfJumpRequest } from '../../features/pdf/model/pdfSystemApi';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
 
@@ -129,7 +129,7 @@ function renderPdfDocument(
         noData={<p className="text-sm text-foreground/70">{noDataLabel}</p>}
         onLoadError={(error) => props.onLoadError(error.message || 'Failed to load PDF document.')}
         onLoadSuccess={handleDocumentLoadSuccess}
-        options={PDF_DOCUMENT_OPTIONS}
+        options={getPdfDocumentOptions()}
       >
         <PdfReadingViewDocument />
         {renderPdfDocumentPages(props, pageDimensionsByNumber, handlePageRenderReady, handlePageLoadSuccess)}

@@ -1,3 +1,5 @@
+import { getDemoRuntimeState } from './demoRuntime';
+
 const PDFJS_RESOURCE_PUBLIC_PATH = 'pdfjs-resources';
 
 /**
@@ -26,3 +28,15 @@ export const PDF_DOCUMENT_OPTIONS = Object.freeze({
   standardFontDataUrl: resourceUrl('standard_fonts'),
   wasmUrl: resourceUrl('wasm')
 });
+
+// The web Demo reads small files over the network, where every byte range costs a round trip.
+const DEMO_PDF_DOCUMENT_OPTIONS = Object.freeze({
+  ...PDF_DOCUMENT_OPTIONS,
+  disableAutoFetch: false,
+  disableRange: true,
+  disableStream: false
+});
+
+export function getPdfDocumentOptions() {
+  return getDemoRuntimeState().isDemo ? DEMO_PDF_DOCUMENT_OPTIONS : PDF_DOCUMENT_OPTIONS;
+}

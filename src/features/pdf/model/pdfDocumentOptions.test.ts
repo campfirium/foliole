@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { PDF_DOCUMENT_OPTIONS } from './pdfDocumentOptions';
+import { installDemoRuntimeController, getDemoRuntimeState } from '../../../shared/platform/runtime/demoRuntime';
+
+import { getPdfDocumentOptions, PDF_DOCUMENT_OPTIONS } from './pdfDocumentOptions';
 
 describe('PDF document options', () => {
   it('provides every external PDF.js resource family from the renderer base URL', () => {
@@ -13,5 +15,19 @@ describe('PDF document options', () => {
       standardFontDataUrl: new URL('./pdfjs-resources/standard_fonts/', document.baseURI).toString(),
       wasmUrl: new URL('./pdfjs-resources/wasm/', document.baseURI).toString()
     });
+  });
+
+  it('downloads the whole file only in the web Demo', () => {
+    expect(getPdfDocumentOptions()).toBe(PDF_DOCUMENT_OPTIONS);
+    const state = getDemoRuntimeState();
+    installDemoRuntimeController({
+      clearLocalData: () => Promise.resolve(false),
+      continueToNextPreviewDay: () => undefined,
+      getNowIso: realNow => realNow.toISOString(),
+      getState: () => ({ ...state, isDemo: true }),
+      importMarkdown: () => Promise.resolve({ ignoredCount: 0, importedTopicCount: 0 }),
+      subscribe: () => () => undefined
+    });
+    expect(getPdfDocumentOptions()).toMatchObject({ disableAutoFetch: false, disableRange: true, disableStream: false });
   });
 });

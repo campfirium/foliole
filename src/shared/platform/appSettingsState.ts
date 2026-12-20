@@ -9,6 +9,12 @@ import { getRuntimeInvoke } from './runtimeInvoke';
 // Both start with the Demo storage prefix, so resetting the Demo clears them with the rest of its local data.
 const DEMO_PDF_PREFERENCES_STORAGE_KEY = 'foliole-demo-pdf-preferences-v1';
 const DEMO_APP_SETTINGS_STORAGE_KEY = 'foliole-demo-app-settings-v1';
+let bundledDemoPdfViews: Record<string, unknown> = {};
+
+/** Views of the Demo's bundled PDFs; anything the visitor saved for the same document wins. */
+export function registerDemoPdfReadingViews(views: Record<string, unknown>) {
+  bundledDemoPdfViews = views;
+}
 
 function toStringRecord(value: unknown): Record<string, string> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -48,7 +54,7 @@ export function saveRuntimeAppSettingsState(settings: Record<string, string>) {
 
 /** The PDF reader's settings; the web Demo has no native settings store, so it keeps them in the browser. */
 export async function loadRuntimePdfDocumentSettings(): Promise<Record<string, string> | null> {
-  if (getDemoRuntimeState().isDemo) return readDemoPdfPreferences();
+  if (getDemoRuntimeState().isDemo) return withBundledDemoPdfViews(readDemoPdfPreferences());
   return loadRuntimeAppSettingsState();
 }
 
@@ -61,6 +67,17 @@ export function saveRuntimePdfDocumentPreference(pdfPreference: PdfDocumentPrefe
 export function saveRuntimePdfReaderSettings(settings: Record<string, string>) {
   if (getDemoRuntimeState().isDemo) return Promise.resolve(writeDemoPdfPreferences({ ...readDemoPdfPreferences(), ...settings }));
   return saveRuntimeAppSettingsState(settings);
+}
+
+function withBundledDemoPdfViews(settings: Record<string, string>) {
+  const key = APP_SETTINGS_STORAGE_KEYS.pdfDocumentViews;
+  let saved: Record<string, unknown>;
+  try {
+    saved = JSON.parse(settings[key] ?? '{}') as Record<string, unknown>;
+  } catch {
+    return settings;
+  }
+  return { ...settings, [key]: JSON.stringify({ ...bundledDemoPdfViews, ...saved }) };
 }
 
 function readDemoPdfPreferences() {

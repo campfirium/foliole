@@ -19,6 +19,7 @@ import { WorkspaceLayoutWithReviewQueueDialog } from './components/WorkspaceLayo
 import { prewarmWorkspaceRightSidebarPanels } from './components/workspaceRightSidebarPanelLoaders';
 import type { WorkspaceSearchResult } from './components/workspaceSearch';
 import { prewarmWorkspaceSettingsOverlay } from './components/WorkspaceSettingsOverlay';
+import { prewarmDemoPdfReader, useDemoFolderPdfPrefetch } from './demoPdfPrewarm';
 import { useAppBackgroundEffects } from './hooks/useAppBackgroundEffects';
 import { useAppController } from './hooks/useAppController';
 import { useLibrarySettingsHydration } from './hooks/useLibrarySettingsHydration';
@@ -184,13 +185,14 @@ function runStartupPrewarmQueue(tasks: Array<() => Promise<unknown>>) {
 }
 
 function usePrewarmInteractiveSurfacesAfterReady(hasReportedAppReady?: boolean, isDemo = false) {
+  useDemoFolderPdfPrefetch(isDemo);
   useEffect(() => {
     if (!hasReportedAppReady) {
       return undefined;
     }
     const prewarmTasks = [
       prewarmAppOverlayStack,
-      ...(!isDemo ? [prewarmWorkspaceSettingsOverlay] : []),
+      ...(isDemo ? [prewarmDemoPdfReader] : [prewarmWorkspaceSettingsOverlay]),
       prewarmWorkspaceRightSidebarPanels,
       prewarmImportSourceWorkspace
     ];

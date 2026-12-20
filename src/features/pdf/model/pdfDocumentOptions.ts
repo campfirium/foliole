@@ -1,1 +1,1 @@
-export { PDF_DOCUMENT_OPTIONS } from '../../../shared/platform/runtime/pdfDocumentOptions';
+export { getPdfDocumentOptions, PDF_DOCUMENT_OPTIONS } from '../../../shared/platform/runtime/pdfDocumentOptions';

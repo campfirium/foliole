@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createKeywordVirtualNodeFilter } from '../../lib/core/nodes/virtualNodeFilter';
 import { resolvePdfDocumentSurface } from '../app/components/documentPanelPdfView';
 import { INBOX_NODE_ID } from '../features/nodes/model/specialNodes';
+import { loadRuntimePdfDocumentSettings } from '../shared/platform/appSettingsState';
 import { clearDemoNodeSourceDetailsForTests } from '../shared/platform/import/demoNodeSourceDetails';
 import { loadRuntimeNodeSourceDetails } from '../shared/platform/nodeSourceRuntimeRepository';
 import { installDemoRuntimeController, type DemoRuntimeController } from '../shared/platform/runtime/demoRuntime';
@@ -68,6 +69,16 @@ it('gives the reader absolute URLs to both bundled PDFs so each opens as a PDF s
     const surface = resolvePdfDocumentSurface(sample.id, false, details);
     expect(surface?.state).toBe('ready');
     expect(surface?.sourceHint).toBe(details?.importSource?.sourceLocator);
+  }
+});
+
+it('ships page sizes and the reading view so a sample shows without measuring its pages first', async () => {
+  createDemoWorkspaceSnapshot('/en/demo/', NOW);
+  const views = JSON.parse((await loadRuntimePdfDocumentSettings())?.['foliole-pdf-document-views'] ?? '{}') as Record<string, unknown>;
+  for (const sample of DEMO_SAMPLE_PDFS) {
+    const details = await loadRuntimeNodeSourceDetails(sample.id);
+    expect(details?.pdfPageDimensions).toHaveLength(sample.pageSizes.length);
+    expect(views[sample.fingerprint]).toMatchObject({ mode: 'auto', automaticVersion: 1, automatic: { width: 1, height: 1 } });
   }
 });
 
