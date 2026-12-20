@@ -1,83 +1,19 @@
-import { defaultKeymap, undo } from '@codemirror/commands';
-import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
-import { EditorSelection, EditorState, Prec } from '@codemirror/state';
-import { EditorView, keymap, runScopeHandlers } from '@codemirror/view';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { undo } from '@codemirror/commands';
+import { EditorView } from '@codemirror/view';
+import { describe, expect, it, vi } from 'vitest';
 
 import { usesMacShortcutProjection } from '../../../shared/platform/runtime/operatingSystem';
 import { setEditorDisplayMode } from '../model/editorDisplayMode';
-import { folioleMarkdownLanguageExtensions } from '../model/folioleMarkdownParser';
-import { nativeTextHistoryExtensions, nativeTextHistoryInputFilter } from '../model/nativeTextHistoryGroups';
 
-
-import { createMarkdownFormattingKeyBinding } from './codeMirrorMarkdownFormatting';
-import { structuredListKeymap } from './codeMirrorStructuredListKeymap';
-import { markdownLinePlugin } from './liveMarkdownLinePlugin';
-import { strongCaretKeymap } from './strongCaretCommands';
-import { resolveStrongCaretTail } from './strongCaretTail';
-import { strongCaretInputHandler, strongCaretTransactionFilter } from './strongCaretTransactions';
-
-let view: EditorView | null = null;
-
-/** `|` marks the caret, or both ends of a selection. */
-function open(marked: string) {
-  const [first = '', second, third] = marked.split('|');
-  const anchor = first.length;
-  const head = third === undefined ? anchor : anchor + second!.length;
-  view = new EditorView({
-    parent: document.body,
-    state: EditorState.create({
-      doc: marked.replaceAll('|', ''),
-      extensions: [
-        markdown({ base: markdownLanguage, extensions: folioleMarkdownLanguageExtensions }),
-        Prec.highest(keymap.of(structuredListKeymap)),
-        keymap.of([createMarkdownFormattingKeyBinding(), ...defaultKeymap]),
-        nativeTextHistoryExtensions,
-        nativeTextHistoryInputFilter(),
-        markdownLinePlugin,
-        strongCaretKeymap,
-        strongCaretTransactionFilter,
-        strongCaretInputHandler
-      ],
-      selection: EditorSelection.single(anchor, head)
-    })
-  });
-}
-
-function shown() {
-  const { doc, selection: { main } } = view!.state;
-  const text = doc.toString();
-  if (main.empty) return `${text.slice(0, main.head)}|${text.slice(main.head)}`;
-  return `${text.slice(0, main.from)}|${text.slice(main.from, main.to)}|${text.slice(main.to)}`;
-}
-
-const KEY_CODES: Record<string, number> = { ArrowLeft: 37, ArrowRight: 39, Backspace: 8, Delete: 46, Enter: 13, b: 66 };
-
-function press(key: string, modifiers: KeyboardEventInit = {}) {
-  runScopeHandlers(view!, new KeyboardEvent('keydown', { key, keyCode: KEY_CODES[key] ?? 0, ...modifiers }), 'editor');
-  return shown();
-}
-
-function type(text: string) {
-  view!.dispatch({ ...view!.state.replaceSelection(text), userEvent: 'input.type' });
-  return shown();
-}
-
-beforeEach(() => setEditorDisplayMode('preview'));
-
-afterEach(() => {
-  view?.destroy();
-  view = null;
-  document.body.innerHTML = '';
-  vi.unstubAllGlobals();
-});
+import { open, press, shown, type, view } from './markCaret.testSupport';
+import { resolveMarkCaretTail } from './markCaretTail';
 
 describe('caret sides of hidden bold markers', () => {
   it('switches sides at the end of a line before moving on', () => {
     open('**加粗|**\n下一行');
-    expect(resolveStrongCaretTail(view!.state)).toBe('left');
+    expect(resolveMarkCaretTail(view!.state)).toBe('left');
     expect(press('ArrowRight')).toBe('**加粗**|\n下一行');
-    expect(resolveStrongCaretTail(view!.state)).toBe('right');
+    expect(resolveMarkCaretTail(view!.state)).toBe('right');
     expect(press('ArrowRight')).toBe('**加粗**\n|下一行');
     press('ArrowLeft');
     expect(press('ArrowLeft')).toBe('**加粗|**\n下一行');
@@ -86,9 +22,9 @@ describe('caret sides of hidden bold markers', () => {
 
   it('switches sides at the start of a line', () => {
     open('|**加粗**');
-    expect(resolveStrongCaretTail(view!.state)).toBe('left');
+    expect(resolveMarkCaretTail(view!.state)).toBe('left');
     expect(press('ArrowRight')).toBe('**|加粗**');
-    expect(resolveStrongCaretTail(view!.state)).toBe('right');
+    expect(resolveMarkCaretTail(view!.state)).toBe('right');
     expect(press('ArrowRight')).toBe('**加|粗**');
   });
 
@@ -128,7 +64,7 @@ describe('caret sides of hidden bold markers', () => {
 
   it('leaves source mode and code blocks alone', () => {
     open('```\n**加粗**|\n```');
-    expect(resolveStrongCaretTail(view!.state)).toBeNull();
+    expect(resolveMarkCaretTail(view!.state)).toBeNull();
     expect(press('Backspace')).toBe('```\n**加粗*|\n```');
     view!.destroy();
     setEditorDisplayMode('source');
@@ -237,5 +173,5 @@ it('stays off where touch is the main input, such as a phone browser', () => {
     addEventListener: vi.fn(), addListener: vi.fn(), matches: query === '(pointer: coarse)', removeEventListener: vi.fn(), removeListener: vi.fn()
   }));
   open('**加粗|**');
-  expect(resolveStrongCaretTail(view!.state)).toBeNull();
+  expect(resolveMarkCaretTail(view!.state)).toBeNull();
 });

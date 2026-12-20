@@ -20,8 +20,8 @@ import {
 } from './liveMarkdownState';
 import { shouldRefreshLineDecorations } from './liveMarkdownViewport';
 
-const MARKDOWN_INSERTION_CONTEXT_PATTERN = /[\\`*_{}[\]()#+\-!|<>]/;
-const LINE_MARKDOWN_DECORATION_CONTEXT_PATTERN = /[\\`*_{}[\]()#+|<>]/;
+const MARKDOWN_INSERTION_CONTEXT_PATTERN = /[\\`*_~={}[\]()#+\-!|<>]/;
+const LINE_MARKDOWN_DECORATION_CONTEXT_PATTERN = /[\\`*_~={}[\]()#+|<>]/;
 const LINE_MARKDOWN_STRUCTURAL_CONTEXT_PATTERN = /^\s*(?:[-+]\s|\d+[.)]\s|>{1,}\s|#{1,6}\s|---+\s*$|___+\s*$)/;
 
 function getCursorLineNumber(view: EditorView) {
