@@ -74,6 +74,19 @@ it.each([false, true])('captures all text in document order and each page in its
   }
 });
 
+it('separates the wrapped lines inside each page the same way as a single-page selection', () => {
+  const input = fixture(['First page', 'Second page']);
+  input.nodes.forEach((node, index) => {
+    const wrapped = document.createElement('span');
+    wrapped.textContent = index === 0 ? 'ending' : 'beginning';
+    node.parentElement?.after(document.createElement('br'), wrapped);
+    input.nodes[index] = wrapped.firstChild as Text;
+  });
+  const first = input.pageElements[1]?.querySelector('span')?.firstChild as Text;
+  input.selection.setBaseAndExtent(first, 0, input.nodes[1]!, input.nodes[1]!.length);
+  expect(resolvePdfSelectionSnapshot(input.surface)?.selectionText).toBe('First page ending\nSecond page beginning');
+});
+
 it('rejects loading, failed and missing text layers on the second page', () => {
   const input = fixture();
   selectAll(input);

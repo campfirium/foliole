@@ -238,5 +238,5 @@ test('PDF two-column selection @pdf follows the columns when the file stores the
     /^Although this paragraph starts Left column closing line right column opening line right column second lin/);
   expect(await selected()).not.toMatch(/third line|Left column opening/);
   await desktopWindow.getByRole('button', { name: /^(Highlight|高亮)$/ }).click();
-  await expect(desktopWindow.getByRole('treeitem', { name: /Although this paragraph starts.*right column opening line/ })).toBeVisible();
+  await expect(desktopWindow.getByRole('treeitem', { name: /Although this paragraph starts Left column closing line right column opening line/ })).toBeVisible();
 });
