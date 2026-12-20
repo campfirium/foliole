@@ -3,6 +3,10 @@ import type { MutableRefObject } from 'react';
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
 import { requestImageExcerptRegionSelection } from '../../features/editor/model/imageExcerptRegionSelection';
 import type { Node } from '../../features/nodes/model/nodeTypes';
+import { hasWorkspaceRuntimeRepository } from '../../shared/platform/workspaceRuntimeRepository';
+import { ensureWorkspaceNodeDocumentReady } from '../../store/workspaceNodePreparation';
+import { isNodeDocumentLoaded } from '../../store/workspaceRendererBoundary';
+import { useWorkspaceStore } from '../../store/workspaceStore';
 import { getSelectionCommandPayload } from '../contextCommands';
 
 import { resolveExistingExcerptNode } from './existingExcerptTarget';
@@ -57,15 +61,25 @@ export function createOpenSelectionNotePanel(args: {
     const highlight = match ? args.nodesById[match.nodeId] : undefined;
     // A passage that is already highlighted gets its comment on that highlight.
     if (match && highlight) {
-      args.setContextMenu({
+      const open = (openNode: Node) => args.setContextMenu({
         ...menu,
-        existingHighlight: resolveExistingExcerptNode(highlight, {
+        existingHighlight: resolveExistingExcerptNode(openNode, {
           canAdjustRange: Boolean(match.canAdjustRange),
           locator: match.locator,
           originalText: match.originalText
         }),
         mode: 'existing-highlight-toolbar',
         payload: null
+      });
+      if (isNodeDocumentLoaded(highlight) || !hasWorkspaceRuntimeRepository()) {
+        open(highlight);
+        return;
+      }
+      // An older highlight's body may be trimmed from the renderer; load it so its note shows and saves.
+      void ensureWorkspaceNodeDocumentReady(highlight.id, { keepWarm: true }).then(() => {
+        const state = useWorkspaceStore.getState();
+        const current = state.nodesById[highlight.id];
+        if (state.activeNodeId === args.activeNodeId && current && isNodeDocumentLoaded(current)) open(current);
       });
       return;
     }

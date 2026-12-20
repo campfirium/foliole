@@ -4,6 +4,7 @@ import { loadNodeDocument } from './harness/localDataFileAcceptance';
 import { expectWorkspaceShell } from './harness/settings';
 
 const TOPIC_ID = 'playwright-add-annotation';
+const OLDER_TOPIC_ID = 'playwright-add-annotation-older';
 
 test('saving an annotation from a text selection persists the excerpt', async ({ desktopWindow }) => {
   await expectWorkspaceShell(desktopWindow);
@@ -124,4 +125,28 @@ test('the reading mode comment key opens the comment editor and reuses the highl
   await expect(comment).toHaveCount(0);
   await expect(desktopWindow.getByLabel('Window controls')).toHaveCount(0);
   expect(await listExcerpts()).toHaveLength(1);
+});
+
+test('adding an annotation to an older highlight whose body was trimmed still saves', async ({ desktopWindow: win }) => {
+  await expectWorkspaceShell(win);
+  await win.evaluate(async (id) => {
+    await window.__folioleWorkspaceDebug?.seedNodes?.([{ content: 'Alpha Beta Gamma Delta', id, kind: 'topic', title: 'src' }]);
+    await window.__folioleWorkspaceDebug?.openNode?.(id);
+  }, OLDER_TOPIC_ID);
+  for (const [f, t] of [[0, 5], [6, 10], [11, 16]]) {
+    await expect.poll(() => win.evaluate(([a, b]: number[]) => window.__folioleDebug?.setEditorSelection?.('prompt-editor', a!, b!) ?? false, [f, t])).toBe(true);
+    await win.locator('.prompt-editor-host .cm-content').evaluate((el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0, clientX: r.left + 120, clientY: r.top + 20 }));
+    });
+    await win.locator('[data-annotation-toolbar="true"]').getByRole('button', { name: 'Highlight' }).click();
+    await win.waitForTimeout(600);
+  }
+  await win.locator('.cm-md-highlight').first().click();
+  await win.locator('[data-annotation-toolbar="true"]').getByRole('button', { name: /^(Add Annotation|添加批注)$/ }).click();
+  await win.getByPlaceholder(/Add an annotation|添加批注/).fill('later');
+  await win.getByRole('button', { name: /^(Save|保存)$/ }).click();
+  await win.waitForTimeout(1500);
+  const failed = await win.getByText(/未能保存|Could not save annotation/).count();
+  expect(failed).toBe(0);
 });

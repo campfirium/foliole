@@ -3,6 +3,10 @@ import type { MutableRefObject } from 'react';
 
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
 import type { Node } from '../../features/nodes/model/nodeTypes';
+import { hasWorkspaceRuntimeRepository } from '../../shared/platform/workspaceRuntimeRepository';
+import { ensureWorkspaceNodeDocumentReady } from '../../store/workspaceNodePreparation';
+import { isNodeDocumentLoaded } from '../../store/workspaceRendererBoundary';
+import { useWorkspaceStore } from '../../store/workspaceStore';
 import { getSelectionCommandPayload } from '../contextCommands';
 
 import {
@@ -93,21 +97,34 @@ function openExistingHighlightToolbar(args: SelectionAnnotationToolbarArgs, even
   const node = args.nodesById[highlightMatch.nodeId];
   if (!node) return false;
   const toolbarPosition = resolveSelectionToolbarPosition(event, getHighlightElement(event.target));
-  getHighlightElement(event.target)?.classList.add(ACTIVE_HIGHLIGHT_CLASS);
-  args.setContextMenu({
-    canRunCommands: true,
-    existingHighlight: resolveExistingExcerptNode(node, {
-      canAdjustRange: Boolean(highlightMatch.canAdjustRange),
-      locator: highlightMatch.locator,
-      originalText: highlightMatch.originalText
-    }),
-    kind: 'selection',
-    left: toolbarPosition.left,
-    mode: 'existing-highlight-toolbar',
-    notePanelLeft: toolbarPosition.notePanelLeft,
-    notePanelTop: toolbarPosition.notePanelTop,
-    payload: null,
-    top: toolbarPosition.top
+  const highlightElement = getHighlightElement(event.target);
+  const open = (openNode: typeof node) => {
+    highlightElement?.classList.add(ACTIVE_HIGHLIGHT_CLASS);
+    args.setContextMenu({
+      canRunCommands: true,
+      existingHighlight: resolveExistingExcerptNode(openNode, {
+        canAdjustRange: Boolean(highlightMatch.canAdjustRange),
+        locator: highlightMatch.locator,
+        originalText: highlightMatch.originalText
+      }),
+      kind: 'selection',
+      left: toolbarPosition.left,
+      mode: 'existing-highlight-toolbar',
+      notePanelLeft: toolbarPosition.notePanelLeft,
+      notePanelTop: toolbarPosition.notePanelTop,
+      payload: null,
+      top: toolbarPosition.top
+    });
+  };
+  if (isNodeDocumentLoaded(node) || !hasWorkspaceRuntimeRepository()) {
+    open(node);
+    return true;
+  }
+  // An older highlight's body may be trimmed from the renderer; load it so its note shows and saves.
+  void ensureWorkspaceNodeDocumentReady(node.id, { keepWarm: true }).then(() => {
+    const state = useWorkspaceStore.getState();
+    const current = state.nodesById[node.id];
+    if (state.activeNodeId === args.activeNodeId && current && isNodeDocumentLoaded(current)) open(current);
   });
   return true;
 }
