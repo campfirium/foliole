@@ -132,17 +132,22 @@ function renderRightSidebarColumns(
 
 // Same key and element types as the regular right sidebar, so the Aide conversation stays mounted
 // when reading mode opens it beside the text.
-function renderImmersiveAideColumn(args: Pick<WorkspaceGridColumnProps, 'rightSidebarProps'>) {
+// It shares the regular sidebar's width and splitter, which sits on its own edge so the reading
+// outline's hover zone at the text's edge never takes the drag.
+function renderImmersiveAideColumn(args: Pick<WorkspaceGridColumnProps, 'rightSidebarProps' | 'rightSidebarSplitterProps'>) {
   return (
     <WorkspaceSidebarFocusBoundary
       side="right" unavailable={false}
       data-immersive-aide="true"
-      className="col-start-2 row-start-1 flex min-w-0 flex-col overflow-hidden border-l border-border"
+      className="relative col-start-2 row-start-1 flex min-w-0 flex-col overflow-hidden border-l border-border"
       key="right-sidebar"
     >
       {null}
       <WorkspaceRightSidebar {...args.rightSidebarProps} activePanelId="assistant" isPanelContentVisible />
       <ImmersiveAideFocus />
+      <div className="absolute inset-y-0 left-0 z-surface-overlay flex" data-immersive-aide-splitter="true">
+        <WorkspaceRightSidebarSplitter {...args.rightSidebarSplitterProps} isCollapsed={false} />
+      </div>
     </WorkspaceSidebarFocusBoundary>
   );
 }

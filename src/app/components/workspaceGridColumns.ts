@@ -6,7 +6,7 @@ export interface WorkspaceGridColumnState {
 // Reading mode with Aide open splits the text and Aide side by side at every window width.
 export function getWorkspaceGridColumns(props: WorkspaceGridColumnState) {
   if (props.isImmersiveMode && props.isImmersiveAideOpen) {
-    return '[grid-template-columns:minmax(0,1fr)_var(--immersive-aide-width)]';
+    return '[grid-template-columns:minmax(0,1fr)_min(var(--workspace-right-sidebar-width),50%)]';
   }
   if (props.isImmersiveMode) {
     return 'grid-cols-1 xl:grid-cols-1 max-[1080px]:grid-cols-1';
