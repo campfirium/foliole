@@ -16,6 +16,7 @@ import {
   moveDemoGuidesBeforeInbox
 } from './demoGuides';
 import { DEMO_CAPTURED_VERSION, DEMO_SNAPSHOT_VERSION } from './demoLocalStorage';
+import { renderDemoTopicMarkdown } from './demoNodeText';
 import type { DemoPackReviewItem, DemoPackReviewScheduleSeed } from './demoPack';
 import { createDemoSampleNodes } from './demoPdf';
 import { isLocaleDemoPath, resolveDemoLocalePathSegment, resolveGuideSlugFromPath } from './demoRoutes';
@@ -130,16 +131,6 @@ function createDemoReviewItemNode(item: DemoPackReviewItem, parentNodeId: string
     createdAt: timestamp,
     updatedAt: timestamp
   };
-}
-
-export function renderDemoTopicMarkdown(topic: DemoTopic) {
-  return [
-    `# ${topic.title}`,
-    ...topic.blocks.map((block) => {
-      if (block.kind === 'heading') return `## ${block.text}`;
-      return block.text;
-    })
-  ].join('\n\n');
 }
 
 function requireDemoReviewSchedule(topic: DemoTopic, reviewItemId: string): DemoPackReviewScheduleSeed {

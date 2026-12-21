@@ -11,6 +11,7 @@ import {
 
 import { coalesceParagraphBlocks } from './demo-guides-markdown-blocks.ts';
 import { createDemoReadingSeed, createDemoReviewScheduleSeed } from './demo-pack-schedule-seeds.ts';
+import { renderPublishedTextUpdate } from './demo-published-text.ts';
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*$/;
 const SOURCE_GENERATED_AT = '1970-01-01T00:00:00.000Z';
@@ -45,6 +46,8 @@ export async function buildDemoGuidesContent(args: BuildDemoGuidesContentArgs) {
     await buildPackForLocale(args.contentRoot, entries, locale)
   ]))) as Record<string, DemoPack>;
   await writeGeneratedPacks(args.outputPath, packs);
+  const publishedPath = path.join(path.dirname(args.outputPath), 'demoPublishedText.ts');
+  await writeIfChanged(publishedPath, await renderPublishedTextUpdate(publishedPath, Object.values(packs)));
   return packs;
 }
 

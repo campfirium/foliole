@@ -2,32 +2,22 @@ import { emptyBrowserDailyFlow } from '../shared/platform/runtime/browserDailyFl
 import { replaceBrowserWorkspace } from '../store/installBrowserWorkspace';
 import { createInitialWorkspaceState, useWorkspaceStore } from '../store/workspaceStore';
 
-import { DEMO_TOPICS_BY_LOCALE, getDemoTopicsForLocale, getDemoTopicNodeId } from './demoContent';
+import { getDemoTopicsForLocale } from './demoContent';
 import { DEMO_DIVE_NODE_ID, localizeDemoDiveTitle } from './demoDive';
+import { refreshDemoGuideText } from './demoGuideRefresh';
 import { DEMO_GUIDES_NODE_ID, localizeDemoGuidesTitle } from './demoGuides';
 import { DEMO_CAPTURED_VERSION, DEMO_SNAPSHOT_VERSION } from './demoLocalStorage';
 import { DEMO_SAMPLES_NODE_ID, localizeDemoSamplesTitle } from './demoPdf';
 import { resolveDemoLocalePathSegment } from './demoRoutes';
-import { createDemoWorkspaceSnapshot, renderDemoTopicMarkdown } from './demoWorkspaceSnapshot';
+import { createDemoWorkspaceSnapshot } from './demoWorkspaceSnapshot';
 
 export function syncDemoWorkspaceSnapshotLocale(pathname = window.location.pathname) {
   const locale = resolveDemoLocalePathSegment(pathname);
   const topics = getDemoTopicsForLocale(locale);
   const state = useWorkspaceStore.getState();
-  const nodesById = { ...state.nodesById };
-  let changed = false;
-  for (const topic of topics) {
-    const id = getDemoTopicNodeId(topic);
-    const node = nodesById[id];
-    if (!node) continue;
-    const originals = Object.values(DEMO_TOPICS_BY_LOCALE).flatMap(items => items.filter(item => item.id === topic.id));
-    const title = originals.some(item => item.title === node.title) ? topic.title : node.title;
-    const content = originals.some(item => renderDemoTopicMarkdown(item) === node.content) ? renderDemoTopicMarkdown(topic) : node.content;
-    const openingText = originals.some(item => item.summary === node.openingText) ? topic.summary : node.openingText;
-    if (title === node.title && content === node.content && openingText === node.openingText) continue;
-    nodesById[id] = { ...node, title, content, ...(openingText === undefined ? {} : { openingText }) };
-    changed = true;
-  }
+  const refreshed = refreshDemoGuideText(state.nodesById, locale);
+  const nodesById = { ...refreshed };
+  let changed = refreshed !== state.nodesById;
   const guides = nodesById[DEMO_GUIDES_NODE_ID];
   const localizedGuides = guides && localizeDemoGuidesTitle(guides, locale);
   if (localizedGuides && localizedGuides !== guides) {
