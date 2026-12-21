@@ -56,6 +56,7 @@ export function DocumentPanelContextMenu({
         canSendToEdge,
         mode: contextMenu.mode,
         existingNote: contextMenu.existingHighlight?.note,
+        existingHighlightQuote: resolveExistingHighlightQuote(contextMenu.existingHighlight),
         initialNoteOpen: contextMenu.initialNoteOpen,
         notePanelLeft: contextMenu.notePanelLeft,
         notePanelTop: contextMenu.notePanelTop
@@ -81,4 +82,13 @@ export function DocumentPanelContextMenu({
       {...definedProps({ repairTableAvailable: contextMenu.repairTableAvailable })}
     />
   );
+}
+
+function resolveExistingHighlightQuote(
+  highlight: { locator?: { from: number; to: number }; originalText: string } | null | undefined
+) {
+  if (!highlight?.originalText) return undefined;
+  return highlight.locator
+    ? { from: highlight.locator.from, text: highlight.originalText, to: highlight.locator.to }
+    : { text: highlight.originalText };
 }

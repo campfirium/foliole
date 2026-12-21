@@ -5,11 +5,12 @@ import { APP_COMMAND_IDS } from '../../shared/commands/ids';
 import { renderWithLocalization } from '../../shared/localization/testLocalization';
 
 import { EditorContextMenu } from './EditorContextMenu';
-import { closeImmersiveAide, isImmersiveAideOpen, openImmersiveAide, setImmersiveReadingActive } from './immersiveAidePanel';
+import { ExistingHighlightToolbar } from './ExistingHighlightToolbar';
+import { closeImmersiveAide, isImmersiveAideOpen, openImmersiveAide, openImmersiveAideWithQuote, setImmersiveReadingActive, takeImmersiveAideQuote } from './immersiveAidePanel';
 import { handleImmersiveKeydown } from './immersiveReadingKeydown';
 import type { ImmersiveKeydownSource } from './immersiveReadingKeydownTypes';
 import type { ImmersiveShortcutMap } from './immersiveReadingShortcuts';
-import { readReadingParagraphContext } from './workspaceRightSidebarAssistantSend';
+import { readQuoteContext, readReadingParagraphContext } from './workspaceRightSidebarAssistantSend';
 
 afterEach(() => {
   act(() => setImmersiveReadingActive(false));
@@ -103,6 +104,15 @@ describe('reading mode Aide context', () => {
   });
 });
 
+describe('reading mode Aide highlight quote', () => {
+  it('sends the highlight text and its place in the document', () => {
+    expect(readQuoteContext({ from: 4, text: 'Highlighted words', to: 21 })).toEqual({
+      charCount: 17, ranges: [{ from: 4, to: 21 }], text: 'Highlighted words', truncated: false
+    });
+    expect(readQuoteContext({ text: 'Highlighted words' })?.ranges).toEqual([]);
+  });
+});
+
 describe('selection toolbar Aide entry', () => {
   function renderToolbar(onClose = vi.fn()) {
     renderWithLocalization(
@@ -139,5 +149,44 @@ describe('selection toolbar Aide entry', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Aide' }));
     expect(onClose).toHaveBeenCalled();
     expect(isImmersiveAideOpen()).toBe(true);
+  });
+});
+
+describe('existing highlight Aide entry', () => {
+  function renderHighlightToolbar(onClose = vi.fn()) {
+    renderWithLocalization(
+      <ExistingHighlightToolbar
+        existingHighlightQuote={{ from: 4, text: 'Highlighted words', to: 21 }}
+        left={16}
+        onClose={onClose}
+        onCreateNote={vi.fn()}
+        onDeleteExistingHighlight={vi.fn()}
+        onOpenExistingHighlight={vi.fn()}
+        top={24}
+      />
+    );
+    return onClose;
+  }
+
+  it('is absent outside reading mode', () => {
+    renderHighlightToolbar();
+    expect(screen.queryByRole('button', { name: 'Aide' })).toBeNull();
+  });
+
+  it('opens Aide quoting the highlight for the next message only', () => {
+    setImmersiveReadingActive(true);
+    const onClose = renderHighlightToolbar();
+    fireEvent.click(screen.getByRole('button', { name: 'Aide' }));
+    expect(onClose).toHaveBeenCalled();
+    expect(isImmersiveAideOpen()).toBe(true);
+    expect(takeImmersiveAideQuote()).toEqual({ from: 4, text: 'Highlighted words', to: 21 });
+    expect(takeImmersiveAideQuote()).toBeNull();
+  });
+
+  it('drops an unsent highlight quote when Aide closes', () => {
+    setImmersiveReadingActive(true);
+    openImmersiveAideWithQuote({ text: 'Highlighted words' });
+    closeImmersiveAide();
+    expect(takeImmersiveAideQuote()).toBeNull();
   });
 });

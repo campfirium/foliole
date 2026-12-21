@@ -1,4 +1,4 @@
-import { CornerDownRight, MessageSquare, X } from 'lucide-react';
+import { CornerDownRight, MessageSquare, MessageSquareText, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -8,6 +8,7 @@ import { appFloatingSurfaceClassName } from '../../shared/ui';
 
 import { AnnotationNotePanel } from './AnnotationNotePanel';
 import { AnnotationToolbarButton } from './AnnotationToolbarButton';
+import { openImmersiveAideWithQuote, useImmersiveReadingActive, type ImmersiveAideQuote } from './immersiveAidePanel';
 import { useAnnotationNoteSave } from './useAnnotationNoteSave';
 
 function ExistingHighlightNotePanel(props: {
@@ -36,6 +37,7 @@ function ExistingHighlightNotePanel(props: {
 
 function ExistingHighlightActions(props: {
   onAddAnnotation: () => void;
+  onAskAide?: (() => void) | undefined;
   onDelete: () => void;
   onOpen: () => void;
 }) {
@@ -51,11 +53,27 @@ function ExistingHighlightActions(props: {
       <AnnotationToolbarButton label={t('desktop.highlightToolbar.open')} onClick={props.onOpen}>
         <CornerDownRight aria-hidden="true" size={19} strokeWidth={2} />
       </AnnotationToolbarButton>
+      {props.onAskAide ? (
+        <AnnotationToolbarButton label="Aide" onClick={props.onAskAide}>
+          <MessageSquareText aria-hidden="true" size={19} strokeWidth={2} />
+        </AnnotationToolbarButton>
+      ) : null}
     </div>
   );
 }
 
+// Reading mode only: opens Aide beside the text and quotes this highlight in the next message.
+function useExistingHighlightAideAction(quote: ImmersiveAideQuote | undefined, onClose: () => void) {
+  const isReadingMode = useImmersiveReadingActive();
+  if (!isReadingMode || !quote) return undefined;
+  return () => {
+    onClose();
+    openImmersiveAideWithQuote(quote);
+  };
+}
+
 export function ExistingHighlightToolbar(props: {
+  existingHighlightQuote?: ImmersiveAideQuote | undefined;
   existingNote?: string | null;
   initialNoteOpen?: boolean;
   left: number;
@@ -65,6 +83,7 @@ export function ExistingHighlightToolbar(props: {
   onOpenExistingHighlight: () => void;
   top: number;
 }) {
+  const onAskAide = useExistingHighlightAideAction(props.existingHighlightQuote, props.onClose);
   const [noteDraft, setNoteDraft] = useState(props.existingNote ?? '');
   const [isNoteOpen, setIsNoteOpen] = useState(Boolean(props.initialNoteOpen));
   const noteSave = useAnnotationNoteSave({
@@ -94,6 +113,7 @@ export function ExistingHighlightToolbar(props: {
         onAddAnnotation={() => setIsNoteOpen(true)}
         onDelete={props.onDeleteExistingHighlight}
         onOpen={props.onOpenExistingHighlight}
+        onAskAide={onAskAide}
       />
       {isNoteOpen ? (
         <ExistingHighlightNotePanel

@@ -9,7 +9,7 @@ import { resolveCurrentParagraphSelection } from '../../features/editor/model/re
 import type { Node } from '../../features/nodes/model/nodeTypes';
 import { sendAssistantMessage } from '../../shared/platform/assistantRuntime';
 
-import { isImmersiveAideOpen } from './immersiveAidePanel';
+import { isImmersiveAideOpen, takeImmersiveAideQuote, type ImmersiveAideQuote } from './immersiveAidePanel';
 import type { WorkspaceLayoutDocumentProps } from './workspaceLayoutPropGroups';
 import {
   resolveAssistantLocation
@@ -37,7 +37,7 @@ export async function sendAssistantTurn(
   if (materials.length) workspaceContext.conversationMaterials = materials;
   const adapter = args.editorAdapterRef?.current ?? null;
   const selection = workspaceContext.activeNodeId === args.activeNodeId
-    ? readEditorSelectionContext(adapter) ?? (isImmersiveAideOpen() ? readReadingParagraphContext(adapter) : null)
+    ? readEditorSelectionContext(adapter) ?? readImmersiveAideFocusContext(adapter)
     : null;
   if (selection) workspaceContext.selection = selection;
   return sendAssistantMessage({
@@ -68,6 +68,29 @@ export function readEditorSelectionContext(
 
 // Reading mode tracks a current paragraph (the reading guide line). With nothing selected, Aide
 // quotes that paragraph so the question is anchored where the reader is.
+// In reading mode with nothing selected, a highlight opened into Aide is quoted once; otherwise
+// the paragraph under the reading guide is.
+function readImmersiveAideFocusContext(
+  adapter: Pick<EditorAdapter, 'getContent' | 'getSelection'> | null
+): NativeAssistantWorkspaceSelectionContext | null {
+  if (!isImmersiveAideOpen()) return null;
+  const quote = takeImmersiveAideQuote();
+  if (quote) return readQuoteContext(quote);
+  return readReadingParagraphContext(adapter);
+}
+
+export function readQuoteContext(quote: ImmersiveAideQuote): NativeAssistantWorkspaceSelectionContext | null {
+  const text = quote.text;
+  if (!text.trim()) return null;
+  const hasRange = quote.from !== undefined && quote.to !== undefined && quote.to > quote.from;
+  return {
+    charCount: text.length,
+    ranges: hasRange ? [{ from: quote.from as number, to: quote.to as number }] : [],
+    text: text.slice(0, MAX_SELECTION_CHARS),
+    truncated: text.length > MAX_SELECTION_CHARS
+  };
+}
+
 export function readReadingParagraphContext(
   adapter: Pick<EditorAdapter, 'getContent' | 'getSelection'> | null
 ): NativeAssistantWorkspaceSelectionContext | null {

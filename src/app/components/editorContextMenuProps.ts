@@ -1,9 +1,12 @@
 import type { SelectionCommandPayload } from '../contextCommands';
 import type { LongClozeGuardOptions } from '../hooks/editorClozeGuardrail';
 
+import type { ImmersiveAideQuote } from './immersiveAidePanel';
+
 export interface EditorContextMenuProps {
   canSendToEdge?: boolean;
   existingNote?: string | null;
+  existingHighlightQuote?: ImmersiveAideQuote;
   kind: 'image' | 'selection';
   left: number;
   initialNoteOpen?: boolean;
