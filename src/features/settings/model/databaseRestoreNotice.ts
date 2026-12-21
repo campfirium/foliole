@@ -13,6 +13,7 @@ function describeReason(reason: string, t: Translate) {
   let explanation = '';
   if (reason.includes('file is not a database')) explanation = t('settings.backups.restore.failure.invalidBackup');
   else if (reason.includes('delivery_authorization_ambiguous:')) explanation = t('settings.backups.restore.failure.ambiguousAuthorization');
+  else if (/schema version \d+ is newer than supported/.test(reason)) explanation = t('settings.backups.restore.failure.newerVersion');
   else if (reason.includes('backup_restore_sync_settings_changed')) explanation = t('settings.backups.restore.failure.settingsChanged');
   return explanation ? `${explanation} (${reason})` : reason;
 }
