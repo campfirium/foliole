@@ -765,6 +765,16 @@ b {
   color: rgb(var(--immersive-aide-ink));
 }
 
+/* With Aide beside it, the text's scrollbar would sit right on the shared edge and read as a second
+   rule, so it stays hidden until the pointer is over the text, and then only in its lightest shade. */
+:has(> [data-immersive-aide='true']) .markdown-editor-host .cm-scroller {
+  scrollbar-color: transparent transparent;
+}
+
+:has(> [data-immersive-aide='true']) .markdown-editor-host .cm-scroller:hover {
+  scrollbar-color: var(--app-scrollbar-thumb-color) transparent;
+}
+
 [data-immersive-aide-splitter='true'] [role='separator']::after {
   content: '';
   position: absolute;
