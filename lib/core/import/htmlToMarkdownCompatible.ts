@@ -211,7 +211,7 @@ function renderInlineNode(node: HtmlNode, warnings: Set<HtmlConversionWarning>, 
     const href = sanitizeMarkdownUrl(getAttribute(node, 'href'));
     const label = normalizeInline(inline);
     if (!href) return label;
-    if (isHeadingPermalink(label, href)) return '';
+    if (isHeadingPermalink(node, label, href)) return '';
     return `[${label || href}](${href})`;
   }
   const superscriptFootnote = renderInlineSuperscriptFootnote(node);
@@ -219,12 +219,41 @@ function renderInlineNode(node: HtmlNode, warnings: Set<HtmlConversionWarning>, 
   return applyInlineFormatting(node, inline);
 }
 
+const HEADING_TAG_PATTERN = /^h[1-6]$/;
+const PERMALINK_CLASS_PATTERN = /(?:^|\s)(?:anchor|anchor-link|headerlink|heading-anchor|permalink)(?:\s|$)/i;
+
+function isHeadingElement(node: unknown) {
+  return Boolean(node && typeof node === 'object' && 'tagName' in node && HEADING_TAG_PATTERN.test(String(node.tagName)));
+}
+
+function isInsideHeading(node: HtmlElement) {
+  for (let parent = node.parentNode; parent; parent = 'parentNode' in parent ? parent.parentNode : null) {
+    if (isHeadingElement(parent)) return true;
+  }
+  return false;
+}
+
+/** GitHub places the anchor right after the heading, both inside a wrapper, rather than inside it. */
+function followsHeading(node: HtmlElement) {
+  const siblings = node.parentNode?.childNodes ?? [];
+  for (let index = siblings.indexOf(node) - 1; index >= 0; index -= 1) {
+    const sibling = siblings[index];
+    if (sibling && 'value' in sibling && sibling.nodeName === '#text' && !sibling.value.trim()) continue;
+    return isHeadingElement(sibling);
+  }
+  return false;
+}
+
 /**
- * A heading's own anchor link, such as GitHub's link icon or Sphinx's pilcrow: it carries only an icon
- * or a mark and points at a fragment, so written out it would leave the bare page address as text.
+ * A heading's own anchor link, such as GitHub's link icon or Sphinx's pilcrow, is a page control, not content:
+ * written out it would leave the bare page address as text. Like Defuddle, it is one that carries no text or
+ * only a mark, points at a fragment, and sits in or right after a heading or is marked as a permalink.
  */
-function isHeadingPermalink(label: string, href: string) {
-  return href.includes('#') && (label === '' || /^[¶§#🔗]$/u.test(label));
+function isHeadingPermalink(node: HtmlElement, label: string, href: string) {
+  if (!href.includes('#') || (label !== '' && !/^[¶§#🔗]$/u.test(label))) return false;
+  const marked = PERMALINK_CLASS_PATTERN.test(getAttribute(node, 'class') ?? '')
+    || /permalink/i.test(`${getAttribute(node, 'aria-label') ?? ''} ${getAttribute(node, 'title') ?? ''}`);
+  return marked || isInsideHeading(node) || followsHeading(node);
 }
 
 function renderCodeFence(node: HtmlElement) {

@@ -90,6 +90,18 @@ it('drops heading permalink icons instead of writing their address as text', () 
     .toBe('See [https://example.com/a](https://example.com/a)');
 });
 
+it('drops a heading anchor that follows the heading once its classes are gone, as after article extraction', () => {
+  const extracted = '<h3>Open source</h3><a aria-label="Permalink: Open source" href="https://example.com/r#open-source"></a><p>Body.</p>';
+  expect(convertHtmlToMarkdownCompatible(extracted).content).toBe('### Open source\n\nBody.');
+  const unmarked = '<h3>Open source</h3>\n<a href="https://example.com/r#open-source"></a><p>Body.</p>';
+  expect(convertHtmlToMarkdownCompatible(unmarked).content).toBe('### Open source\n\nBody.');
+});
+
+it('keeps an empty fragment link in body text, away from any heading', () => {
+  expect(convertHtmlToMarkdownCompatible('<p>Back to <a href="https://example.com/r#top"></a></p>').content)
+    .toBe('Back to [https://example.com/r#top](https://example.com/r#top)');
+});
+
 describe('convertHtmlToMarkdownCompatible URL hygiene', () => {
   it('drops unsafe link and image URL protocols while keeping readable text', () => {
     const result = convertHtmlToMarkdownCompatible(`
