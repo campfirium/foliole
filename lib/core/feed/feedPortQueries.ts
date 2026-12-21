@@ -155,7 +155,7 @@ export async function searchFeedItemsPort(db: DbPort, terms: readonly string[], 
         ELSE substr(COALESCE(i.content, ''), 1, ${FEED_SEARCH_WINDOW_LENGTH}) END AS excerpt_source
     ${FEED_ITEM_JOINS}
     WHERE ${FEED_ITEM_FILTER_SQL.all} AND (n.id IS NULL OR n.deleted_at IS NOT NULL) AND ${match.sql}
-    ORDER BY i.sort_at DESC, i.id LIMIT ?`,
+    ORDER BY i.sort_at DESC, i.id DESC LIMIT ?`,
   [first, first, ...match.params, Math.max(1, Math.min(limit, 200))]);
   return rows.map((row) => ({
     excerptSource: row.excerpt_source ?? '', fetchedAt: row.fetched_at, id: row.id, publishedAt: row.published_at,

@@ -88,6 +88,8 @@ it('jumps directly to a post requested via openFeedPost both on mount and while 
   await waitFor(() => expect(hook.result.current.currentId).toBe('post-101'));
   expect(hook.result.current.sourceId).toBe('source-a');
   expect(hook.result.current.query).toBe('');
+  // The list is read as far as that post, however far down it lies.
+  await waitFor(() => expect(listItems).toHaveBeenLastCalledWith(expect.objectContaining({ through: 'post-101' })));
 
   act(() => {
     hook.result.current.setQuery('old-query');
@@ -96,6 +98,11 @@ it('jumps directly to a post requested via openFeedPost both on mount and while 
   await waitFor(() => expect(hook.result.current.currentId).toBe('post-202'));
   expect(hook.result.current.sourceId).toBe('source-b');
   expect(hook.result.current.query).toBe('');
+  // Browsing on keeps that reach; another scope starts from its first page again.
+  act(() => hook.result.current.select('post-1'));
+  await waitFor(() => expect(listItems).toHaveBeenLastCalledWith(expect.objectContaining({ through: 'post-202' })));
+  act(() => hook.result.current.setSourceId('source-c'));
+  expect(listItems.mock.calls.at(-1)![0]).not.toHaveProperty('through');
   hook.unmount();
   closeFeedView();
 });

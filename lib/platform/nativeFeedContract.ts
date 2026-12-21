@@ -121,6 +121,8 @@ export interface FeedItemListArgs {
   limit?: number;
   /** Starts the list just after this post, see FeedItemListQuery. */
   after?: string;
+  /** Reads on until this post is listed, see FeedItemListQuery. */
+  through?: string;
   order?: 'asc' | 'desc';
   query?: string;
   sourceId?: string;

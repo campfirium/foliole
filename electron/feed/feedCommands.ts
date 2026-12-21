@@ -56,6 +56,7 @@ function parseListQuery(args: Record<string, unknown>): FeedItemListQuery {
     if (typeof args.limit !== 'number' || !Number.isInteger(args.limit) || args.limit < 1) throw new Error('limit must be a positive integer');
     query.limit = args.limit;
   }
+  if (args.through !== undefined) query.through = asString(args.through, 'through');
   if (args.after !== undefined) query.after = asString(args.after, 'after');
   if (args.query !== undefined) query.query = asString(args.query, 'query');
   if (args.sourceId !== undefined) query.sourceId = asString(args.sourceId, 'sourceId');

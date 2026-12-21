@@ -6,7 +6,7 @@ import { feedTopicNodeIdFor } from './feedTopicId.js';
 
 export const FEED_SIDECAR_FILE_NAME = 'foliole-feed.db';
 export const FEED_SIDECAR_SCHEMA_NAME = 'feed';
-export const FEED_SIDECAR_SCHEMA_VERSION = 8;
+export const FEED_SIDECAR_SCHEMA_VERSION = 9;
 /** Newest version reached by statements alone; v6 rewrites state rows and their sync records. */
 export const FEED_SIDECAR_STATEMENTS_VERSION = 5;
 
@@ -141,6 +141,14 @@ export const FEED_SEARCH_INDEX_BACKFILL = [
  */
 export const FEED_SIDECAR_SCHEMA_V8 = ['ALTER TABLE feed.feed_items ADD COLUMN compacted_at TEXT'];
 
+/** v9: list indexes ordered like the list query, ties by id included, so a page is read off the index without sorting. */
+export const FEED_SIDECAR_SCHEMA_V9 = [
+  'DROP INDEX IF EXISTS feed.idx_feed_items_sort',
+  'DROP INDEX IF EXISTS feed.idx_feed_items_source_sort',
+  'CREATE INDEX feed.idx_feed_items_sort ON feed_items (sort_at DESC, id DESC)',
+  'CREATE INDEX feed.idx_feed_items_source_sort ON feed_items (source_id, sort_at DESC, id DESC)'
+];
+
 /** Statements that bring an attached Feed database from `version` to the current schema, without the data backfills. */
 export function feedSidecarUpgradeStatements(version: number) {
   return [
@@ -192,6 +200,10 @@ export function ensureFeedSidecar(sqlite: DatabaseMigrationTarget, sidecarPath: 
   if (version < 8) sqlite.transaction(() => {
     const hasColumn = (sqlite.prepare('PRAGMA feed.table_info(feed_items)').all() as { name: string }[]).some((column) => column.name === 'compacted_at');
     if (!hasColumn) for (const statement of FEED_SIDECAR_SCHEMA_V8) sqlite.exec(statement);
+    sqlite.pragma(`${FEED_SIDECAR_SCHEMA_NAME}.user_version = 8`);
+  })();
+  if (version < 9) sqlite.transaction(() => {
+    for (const statement of FEED_SIDECAR_SCHEMA_V9) sqlite.exec(statement);
     sqlite.pragma(`${FEED_SIDECAR_SCHEMA_NAME}.user_version = ${FEED_SIDECAR_SCHEMA_VERSION}`);
   })();
 }

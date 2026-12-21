@@ -67,7 +67,7 @@ export const FEED_LIST_PAGE_SIZE = 500;
 /** Posts marked read per pass of mark-all-read. */
 export const FEED_MARK_READ_BATCH = 1500;
 
-export type FeedMarkReadQuery = Omit<FeedItemListQuery, 'keepIds' | 'limit' | 'unreadOnly'>;
+export type FeedMarkReadQuery = Omit<FeedItemListQuery, 'keepIds' | 'limit' | 'through' | 'unreadOnly'>;
 
 /** Mark-all-read reads the matching unread posts only, so each pass reaches the next ones. */
 export function feedUnreadPassQuery(query: FeedMarkReadQuery): FeedItemListQuery {
@@ -81,6 +81,8 @@ export interface FeedItemListQuery {
   limit?: number;
   /** Starts the list just after this post, in the list's own order. */
   after?: string;
+  /** Reads on, by whole pages past `limit` if need be, until this post is listed: one opened from outside the list. */
+  through?: string;
   /** Unread posts only, on top of the filter (kept posts included). */
   unreadOnly?: boolean;
   /** `desc` (default) lists the newest posts first; `asc` starts from the oldest post of the scope. */
@@ -131,11 +133,20 @@ export function feedItemListSql(options: FeedItemListQuery = {}, host: { localSu
   } else {
     where.push(filter);
   }
+  const matching = `${FEED_ITEM_JOINS}
+    WHERE ${where.join(' AND ')}`;
+  const reach = options.through === undefined ? null : feedPagesThroughSql(matching, options.order);
   return {
-    params: [...params, limit],
-    sql: `SELECT ${FEED_ITEM_SUMMARY_COLUMNS} ${FEED_ITEM_JOINS}
-    WHERE ${where.join(' AND ')} ORDER BY i.sort_at ${direction}, i.id ${direction} LIMIT ?`
+    params: [...params, limit, ...(reach ? [...params, options.through!] : [])],
+    sql: `SELECT ${FEED_ITEM_SUMMARY_COLUMNS} ${matching} ORDER BY i.sort_at ${direction}, i.id ${direction}
+    LIMIT ${reach ? `MAX(?, ${reach})` : '?'}`
   };
+}
+
+/** The rows of the whole pages that end with a post: those listed up to it, rounded up. One page for an unknown post. */
+function feedPagesThroughSql(matching: string, order: FeedItemListQuery['order']) {
+  return `(SELECT ((COUNT(*) - 1) / ${FEED_LIST_PAGE_SIZE} + 1) * ${FEED_LIST_PAGE_SIZE} ${matching}
+    AND (i.sort_at, i.id) ${order === 'asc' ? '<=' : '>='} (SELECT t.sort_at, t.id FROM feed.feed_items t WHERE t.id = ?))`;
 }
 
 /** Newest first. Requires the feed sidecar attached to the library connection. */
@@ -165,7 +176,7 @@ export function searchFeedItemCandidates(sqlite: DatabaseMigrationTarget, term: 
   const rows = sqlite.prepare(`SELECT i.id, i.source_id, i.title, i.site_name, i.published_at, i.fetched_at,
       COALESCE(i.content, '') AS content ${FEED_ITEM_JOINS}
     WHERE ${FEED_ITEM_FILTER_SQL.all} AND (n.id IS NULL OR n.deleted_at IS NOT NULL) AND ${search.sql}
-    ORDER BY i.sort_at DESC, i.id LIMIT ?`).all(...search.params, Math.max(1, Math.min(limit, 1000))) as Array<{
+    ORDER BY i.sort_at DESC, i.id DESC LIMIT ?`).all(...search.params, Math.max(1, Math.min(limit, 1000))) as Array<{
     content: string; fetched_at: string; id: string; published_at: string | null; site_name: string | null; source_id: string; title: string;
   }>;
   return rows.map((row): FeedSearchCandidate => ({

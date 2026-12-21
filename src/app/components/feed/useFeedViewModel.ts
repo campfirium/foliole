@@ -57,7 +57,7 @@ function scopeArgs({ groupName, query, sourceId }: { groupName: string | null; q
   return { ...(query.trim() ? { query } : {}), ...(sourceId ? { sourceId } : {}), ...(groupName ? { groupName } : {}) };
 }
 
-function useFeedItemsRead({ filter, groupName, keepIds, limit, onRead, order, query, sourceId }: {
+function useFeedItemsRead({ filter, groupName, keepIds, limit, onRead, order, query, sourceId, through }: {
   filter: FeedItemFilter;
   groupName: string | null;
   keepIds: string[];
@@ -67,6 +67,7 @@ function useFeedItemsRead({ filter, groupName, keepIds, limit, onRead, order, qu
   order: 'asc' | 'desc';
   query: string;
   sourceId: string | null;
+  through: string | null;
 }) {
   const revision = useFeedDataRevision();
   const [fetchedItems, setItems] = useState<FeedItemSummary[]>([]);
@@ -78,7 +79,7 @@ function useFeedItemsRead({ filter, groupName, keepIds, limit, onRead, order, qu
       setItemsLoaded(true);
       return;
     }
-    void repository.listItems({ filter, keepIds, limit, order, ...scopeArgs({ groupName, query, sourceId }) })
+    void repository.listItems({ filter, keepIds, limit, order, ...(through ? { through } : {}), ...scopeArgs({ groupName, query, sourceId }) })
       .then((next) => {
         if (!active) return;
         setItems(next);
@@ -90,7 +91,7 @@ function useFeedItemsRead({ filter, groupName, keepIds, limit, onRead, order, qu
     return () => {
       active = false;
     };
-  }, [filter, groupName, keepIds, limit, onRead, order, query, revision, sourceId]);
+  }, [filter, groupName, keepIds, limit, onRead, order, query, revision, sourceId, through]);
   return { fetchedItems, itemsLoaded };
 }
 
@@ -130,7 +131,7 @@ function useFeedItemList(remember: boolean) {
   // The direction goes into the query, so oldest first starts from the oldest post of the scope, and J/K walk it as shown.
   const [sortDirection, setSortDirectionState] = useState<'asc' | 'desc'>(initial.sortDirection);
   const position = useFeedListPosition(initial.currentId);
-  const { currentId, keepIds, keepLastOpened, limit, onRead, resetPages, select, setKeepIds, setPending, showOnly } = position;
+  const { currentId, keepIds, keepLastOpened, limit, onRead, resetPages, select, setKeepIds, setPending, showOnly, through } = position;
   const filterRef = useRef(filter);
   filterRef.current = filter;
   const openRequestedPost = useCallback((itemId: string, nextSourceId: string | null) => {
@@ -142,7 +143,7 @@ function useFeedItemList(remember: boolean) {
   useRequestedFeedPost(remember, openRequestedPost);
   const { fetchedItems: items, itemsLoaded } = useFeedItemsRead({
     // Every post is in the "all" list anyway; leaving them out also spares a read each time a post opens.
-    filter, groupName, keepIds: filter === 'all' ? NO_KEPT_POSTS : keepIds, limit, onRead, order: sortDirection, query, sourceId
+    filter, groupName, keepIds: filter === 'all' ? NO_KEPT_POSTS : keepIds, limit, onRead, order: sortDirection, query, sourceId, through
   });
   const { currentIndex, hasMore, loadMore, step } = useFeedListStep(position, items, itemsLoaded);
   const setQuery = useCallback((next: string) => {

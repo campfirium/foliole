@@ -7,6 +7,7 @@ import {
   FEED_SIDECAR_SCHEMA_NAME,
   FEED_SIDECAR_SCHEMA_V7,
   FEED_SIDECAR_SCHEMA_V8,
+  FEED_SIDECAR_SCHEMA_V9,
   FEED_SIDECAR_SCHEMA_VERSION,
   FEED_SIDECAR_STATEMENTS_VERSION,
   feedSidecarUpgradeStatements
@@ -54,11 +55,17 @@ export async function attachFeedSidecarPort(port: DbPort, databasePath: string) 
         await tx.run(`PRAGMA ${FEED_SIDECAR_SCHEMA_NAME}.user_version = 7`);
       });
     }
+    if (version < 8) {
+      await port.transaction(async (tx) => {
+        const columns = await tx.query<{ name: string }>('PRAGMA feed.table_info(feed_items)');
+        if (!columns.some((column) => column.name === 'compacted_at')) {
+          for (const statement of FEED_SIDECAR_SCHEMA_V8) await tx.run(statement);
+        }
+        await tx.run(`PRAGMA ${FEED_SIDECAR_SCHEMA_NAME}.user_version = 8`);
+      });
+    }
     await port.transaction(async (tx) => {
-      const columns = await tx.query<{ name: string }>('PRAGMA feed.table_info(feed_items)');
-      if (!columns.some((column) => column.name === 'compacted_at')) {
-        for (const statement of FEED_SIDECAR_SCHEMA_V8) await tx.run(statement);
-      }
+      for (const statement of FEED_SIDECAR_SCHEMA_V9) await tx.run(statement);
       await tx.run(`PRAGMA ${FEED_SIDECAR_SCHEMA_NAME}.user_version = ${FEED_SIDECAR_SCHEMA_VERSION}`);
     });
   }

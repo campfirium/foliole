@@ -14,6 +14,8 @@ export function useFeedListPosition(initialId: string | null) {
   // Posts opened under the current scope and filter stay listed until either changes; the last one opened stays even then.
   const [keepIds, setKeepIds] = useState<string[]>(initialId ? [initialId] : []);
   const [limit, setLimit] = useState(FEED_LIST_PAGE_SIZE);
+  // A post opened from outside the list may lie past the loaded pages: each read reaches at least to it.
+  const [through, setThrough] = useState(initialId);
   // What to open once the next read answers: the first unread post, or the one after a post that ended the loaded pages.
   const [pending, setPending] = useState<Pending>(null);
   const lastOpenedRef = useRef(currentId);
@@ -21,6 +23,7 @@ export function useFeedListPosition(initialId: string | null) {
   /** A new search or order starts again from its first page. */
   const resetPages = useCallback(() => {
     setLimit(FEED_LIST_PAGE_SIZE);
+    setThrough(null);
     setPending(null);
   }, []);
   /** A new scope or filter: its first page, and only the post opened last stays listed. */
@@ -39,6 +42,7 @@ export function useFeedListPosition(initialId: string | null) {
     resetPages();
     setCurrentId(itemId);
     setKeepIds([itemId]);
+    setThrough(itemId);
   }, [resetPages]);
   const openPending = useCallback((items: FeedItemSummary[]) => {
     setPending(null);
@@ -52,7 +56,7 @@ export function useFeedListPosition(initialId: string | null) {
     if (next) select(next.id);
   }, [pending, select]);
   return {
-    currentId, keepIds, keepLastOpened, limit, onRead: pending ? openPending : null, resetPages, select, setKeepIds, setLimit, setPending, showOnly
+    currentId, keepIds, keepLastOpened, limit, onRead: pending ? openPending : null, resetPages, select, setKeepIds, setLimit, setPending, showOnly, through
   };
 }
 
