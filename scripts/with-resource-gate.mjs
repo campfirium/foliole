@@ -5,7 +5,8 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { withResourceGate } from './lib/resource-gate.mjs';
+import { gateStatusLines, withResourceGate } from './lib/resource-gate.mjs';
+import { correctGateClass } from './lib/resource-gate-class-correction.mjs';
 import { normalizeSpawnCommand } from './lib/spawn-command.mjs';
 import { killPid } from './lib/process-control.mjs';
 
@@ -24,12 +25,12 @@ function parseArgs(argv) {
   const className = argv[0];
   const command = separatorIndex === -1 ? [] : argv.slice(separatorIndex + 1);
   if (!className || command.length === 0) {
-    throw new Error('Usage: node scripts/with-resource-gate.mjs <node-heavy|preview|exclusive> -- <command...>');
+    throw new Error('Usage: node scripts/with-resource-gate.mjs <node-heavy|preview|exclusive> -- <command...> | --status');
   }
   return { className, command };
 }
 
-function runCommand(command, env) {
+function runCommand(command, env, { timeout: useTimeout = true } = {}) {
   return new Promise((resolve) => {
     const { args, bin } = normalizeSpawnCommand(command);
     let settled = false;
@@ -53,7 +54,7 @@ function runCommand(command, env) {
     });
     activeChild = child;
     const timeoutMs = parsePositiveInt(env.FOLIOLE_RESOURCE_GATE_COMMAND_TIMEOUT_MS, DEFAULT_COMMAND_TIMEOUT_MS);
-    timeout = setTimeout(() => {
+    timeout = useTimeout && setTimeout(() => {
       timedOut = true;
       process.stdout.write(`[validation-resource-gate] command timed out after ${timeoutMs}ms; terminating pid=${child.pid ?? 'unknown'}\n`);
       if (!child.pid) {
@@ -70,7 +71,7 @@ function runCommand(command, env) {
           finish(1);
         });
     }, timeoutMs);
-    timeout.unref?.();
+    timeout?.unref?.();
     child.on('error', (error) => {
       process.stderr.write(`[validation-resource-gate] command launch ${error.message}\n`);
       finish(1);
@@ -92,7 +93,20 @@ function stopActiveChild(signal) {
 }
 
 async function main() {
-  const { className, command } = parseArgs(process.argv.slice(2));
+  if (process.argv[2] === '--status') {
+    process.stdout.write(`${(await gateStatusLines(REPO_ROOT)).join('\n')}\n`);
+    return 0;
+  }
+  const parsed = parseArgs(process.argv.slice(2));
+  const { command } = parsed;
+  const { className, note, passthrough } = correctGateClass(parsed.className, command);
+  if (note) process.stdout.write(`[validation-resource-gate] ${note}\n`);
+  if (passthrough) {
+    // The command takes the gate itself, batch by batch; an outer lock or timeout would defeat that.
+    process.once('SIGINT', () => stopActiveChild('SIGINT'));
+    process.once('SIGTERM', () => stopActiveChild('SIGTERM'));
+    return runCommand(command, process.env, { timeout: false });
+  }
   return withResourceGate({
     className,
     commandLabel: command.join(' '),

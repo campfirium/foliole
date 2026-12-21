@@ -1,16 +1,25 @@
 /* global process */
 
 import { readFileSync, statSync } from 'node:fs';
-import { mkdir, open, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, open, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+
+import {
+  DEFAULT_HEARTBEAT_MS,
+  formatGateQueueMessage,
+  formatResidentBlockNote,
+  formatStatusLine,
+  isLockStale,
+  parsePositiveInt
+} from './resource-gate-status.mjs';
+
+export { formatGateQueueMessage, isLockStale, isPidAlive } from './resource-gate-status.mjs';
 
 const DEFAULT_POLL_MS = 1_000;
 const DEFAULT_PROGRESS_MS = 30_000;
 const DEFAULT_STALE_MS = 60 * 60_000;
-const DEFAULT_HEARTBEAT_MS = 30_000;
 const HELD_ENV = 'FOLIOLE_RESOURCE_GATE_HELD';
-const LOG_PREFIX = '[validation-resource-gate]';
 const RESOURCE_ORDER = ['node-heavy', 'preview', 'exclusive'];
 const RESOURCE_CLASSES = {
   exclusive: ['node-heavy', 'preview', 'exclusive'],
@@ -22,18 +31,6 @@ const RESOURCE_CLASSES = {
   'hidden-desktop': ['node-heavy']
 };
 
-export function formatGateQueueMessage({ className, holderPid, resource, seconds }) {
-  return `${LOG_PREFIX} queue held_by_class=${className} resource=${resource} holder_pid=${holderPid} elapsed=${seconds}s eta=unknown`;
-}
-
-export function isPidAlive(pid) {
-  try {
-    return Number.isInteger(pid) && pid > 0 && process.kill(pid, 0);
-  } catch {
-    return false;
-  }
-}
-
 export function resourcesForClass(className) {
   const resources = RESOURCE_CLASSES[className];
   if (!resources) {
@@ -42,18 +39,8 @@ export function resourcesForClass(className) {
   return resources.toSorted((left, right) => RESOURCE_ORDER.indexOf(left) - RESOURCE_ORDER.indexOf(right));
 }
 
-function parsePositiveInt(value, fallback) {
-  const parsed = Number.parseInt(value ?? '', 10);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
-}
-
 function heldResources(env = process.env) {
-  return new Set(
-    (env[HELD_ENV] ?? '')
-      .split(',')
-      .map((item) => item.trim())
-      .filter(Boolean)
-  );
+  return new Set((env[HELD_ENV] ?? '').split(',').map((item) => item.trim()).filter(Boolean));
 }
 
 // Every git worktree of this repository must share one set of locks; otherwise sessions in
@@ -77,8 +64,8 @@ function runtimeDir(repoRoot, env = process.env) {
   return override ? path.resolve(repoRoot, override) : path.join(sharedGateRoot(repoRoot), '.lab/internal/runtime');
 }
 
-function lockPath(repoRoot, resource, env = process.env) {
-  return path.join(runtimeDir(repoRoot, env), `resource-gate.${resource}.lock`);
+function lockPath(repoRoot, resource) {
+  return path.join(runtimeDir(repoRoot), `resource-gate.${resource}.lock`);
 }
 
 async function readLock(filePath) {
@@ -89,8 +76,11 @@ async function readLock(filePath) {
   }
 }
 
+// Write beside the lock and rename over it, so a holder killed mid-write never leaves a truncated lock.
 async function writeLock(filePath, lock) {
-  await writeFile(filePath, `${JSON.stringify(lock)}\n`, 'utf8');
+  const temporary = `${filePath}.${process.pid}.tmp`;
+  await writeFile(temporary, `${JSON.stringify(lock)}\n`, 'utf8');
+  await rename(temporary, filePath);
 }
 
 async function tryAcquireLock({ className, commandLabel, filePath, resource }) {
@@ -98,92 +88,41 @@ async function tryAcquireLock({ className, commandLabel, filePath, resource }) {
   try {
     await mkdir(path.dirname(filePath), { recursive: true });
     handle = await open(filePath, 'wx');
+    const now = Date.now();
     await handle.writeFile(`${JSON.stringify({
-      className,
-      command: commandLabel,
-      heartbeatAt: Date.now(),
-      pid: process.pid,
-      resource,
-      schemaVersion: 1,
-      startedAt: Date.now()
+      className, command: commandLabel, heartbeatAt: now, pid: process.pid, resource, schemaVersion: 1, startedAt: now
     })}\n`);
     return true;
   } catch (error) {
-    if (error?.code !== 'EEXIST') {
-      throw error;
-    }
+    if (error?.code !== 'EEXIST') throw error;
     return false;
   } finally {
     await handle?.close();
   }
 }
 
-// A sandboxed caller cannot see processes it did not start, so a live holder can look dead.
-// A missing pid only counts once the holder has also missed its heartbeats.
-export function isLockStale(lock, staleMs, heartbeatMs = DEFAULT_HEARTBEAT_MS) {
-  if (!lock || lock.schemaVersion !== 1) {
-    return true;
-  }
-  const lastSeenAt = Number(lock.heartbeatAt ?? lock.startedAt ?? 0);
-  if (!Number.isFinite(lastSeenAt)) return true;
-  const ageMs = Date.now() - lastSeenAt;
-  if (ageMs > staleMs) return true;
-  return ageMs > Math.min(staleMs, heartbeatMs * 3) && !isPidAlive(Number(lock.pid));
-}
-
-async function removeStaleLock(filePath, staleMs) {
+// Returns true when the lock file is gone or was stale and has been removed.
+async function clearIfFree(filePath, staleMs) {
   const lock = await readLock(filePath);
-  if (!lock) {
-    try {
-      const fileAgeMs = Date.now() - (await stat(filePath)).mtimeMs;
-      if (fileAgeMs <= staleMs) return false;
-      await rm(filePath, { force: true });
-      return true;
-    } catch (error) {
-      if (error?.code === 'ENOENT') return true;
-      throw error;
+  try {
+    if (!lock) {
+      if (Date.now() - (await stat(filePath)).mtimeMs <= staleMs) return false;
+    } else if (!isLockStale(lock, staleMs, parsePositiveInt(process.env.FOLIOLE_RESOURCE_GATE_HEARTBEAT_MS, DEFAULT_HEARTBEAT_MS))) {
+      return false;
     }
-  }
-  const heartbeatMs = parsePositiveInt(process.env.FOLIOLE_RESOURCE_GATE_HEARTBEAT_MS, DEFAULT_HEARTBEAT_MS);
-  if (isLockStale(lock, staleMs, heartbeatMs)) {
     await rm(filePath, { force: true });
     return true;
+  } catch (error) {
+    if (error?.code === 'ENOENT') return true;
+    throw error;
   }
-  return false;
 }
 
-async function printQueueProgress({ filePath, lastProgressAt, progressMs, resource }) {
-  const now = Date.now();
-  if (now - lastProgressAt < progressMs) {
-    return lastProgressAt;
+async function findBlocker(targets, staleMs) {
+  for (const target of targets) {
+    if (!(await clearIfFree(target.filePath, staleMs))) return target;
   }
-  const lock = await readLock(filePath);
-  if (lock?.pid) {
-    const seconds = Math.max(0, Math.round((now - Number(lock.startedAt ?? now)) / 1000));
-    process.stdout.write(`${formatGateQueueMessage({
-      className: lock.className ?? 'unknown',
-      holderPid: lock.pid,
-      resource,
-      seconds
-    })}\n`);
-  }
-  return now;
-}
-
-async function acquireOne({ className, commandLabel, repoRoot, resource }) {
-  const filePath = lockPath(repoRoot, resource);
-  const pollMs = parsePositiveInt(process.env.FOLIOLE_RESOURCE_GATE_POLL_MS, DEFAULT_POLL_MS);
-  const progressMs = parsePositiveInt(process.env.FOLIOLE_RESOURCE_GATE_PROGRESS_MS, DEFAULT_PROGRESS_MS);
-  const staleMs = parsePositiveInt(process.env.FOLIOLE_RESOURCE_GATE_STALE_MS, DEFAULT_STALE_MS);
-  let lastProgressAt = 0;
-  while (!(await tryAcquireLock({ className, commandLabel, filePath, resource }))) {
-    if (await removeStaleLock(filePath, staleMs)) {
-      continue;
-    }
-    lastProgressAt = await printQueueProgress({ filePath, lastProgressAt, progressMs, resource });
-    await delay(pollMs);
-  }
-  return { filePath, resource };
+  return null;
 }
 
 async function releaseOne(lock) {
@@ -193,17 +132,61 @@ async function releaseOne(lock) {
   }
 }
 
+async function releaseAll(locks) {
+  for (const lock of locks.splice(0).toReversed()) {
+    await releaseOne(lock);
+  }
+}
+
+// All or nothing: a caller takes its locks only once every one is free and never waits while holding one,
+// so a run queued behind the resident desktop session cannot block node-heavy work.
+async function acquireAll({ className, commandLabel, held, nested, targets }) {
+  const pollMs = parsePositiveInt(process.env.FOLIOLE_RESOURCE_GATE_POLL_MS, DEFAULT_POLL_MS);
+  const progressMs = parsePositiveInt(process.env.FOLIOLE_RESOURCE_GATE_PROGRESS_MS, DEFAULT_PROGRESS_MS);
+  const staleMs = parsePositiveInt(process.env.FOLIOLE_RESOURCE_GATE_STALE_MS, DEFAULT_STALE_MS);
+  const progress = { lastAt: 0, residentNoted: false };
+  for (;;) {
+    const blocker = await findBlocker(targets, staleMs);
+    if (!blocker) {
+      for (const target of targets) {
+        if (!(await tryAcquireLock({ className, commandLabel, ...target }))) break;
+        held.push(target);
+      }
+      if (held.length === targets.length) return;
+      await releaseAll(held);
+    } else if (nested) {
+      throw new Error(`class ${className} cannot widen the locks already held by this command chain while ${blocker.resource} is taken; run it outside the gated command`);
+    } else {
+      await printQueueProgress({ blocker, className, progress, progressMs });
+    }
+    await delay(pollMs);
+  }
+}
+
+async function printQueueProgress({ blocker, className, progress, progressMs }) {
+  const now = Date.now();
+  if (now - progress.lastAt < progressMs) return;
+  progress.lastAt = now;
+  const lock = await readLock(blocker.filePath);
+  if (!lock?.pid) return;
+  const seconds = Math.max(0, Math.round((now - Number(lock.startedAt ?? now)) / 1000));
+  process.stdout.write(`${formatGateQueueMessage({
+    className: lock.className ?? 'unknown', command: lock.command, holderPid: lock.pid, resource: blocker.resource, seconds
+  })}\n`);
+  if (lock.className === 'resident-preview' && !progress.residentNoted) {
+    progress.residentNoted = true;
+    process.stdout.write(`${formatResidentBlockNote(className)}\n`);
+  }
+}
+
 function startHeartbeat(locks) {
   const heartbeatMs = parsePositiveInt(process.env.FOLIOLE_RESOURCE_GATE_HEARTBEAT_MS, DEFAULT_HEARTBEAT_MS);
   const timer = globalThis.setInterval(() => {
     for (const lock of locks) {
       readLock(lock.filePath)
-        .then((current) => {
-          if (Number(current?.pid) === process.pid) {
-            return writeLock(lock.filePath, { ...current, heartbeatAt: Date.now() });
-          }
-          return undefined;
-        })
+        .then((current) => (Number(current?.pid) === process.pid
+          ? writeLock(lock.filePath, { ...current, heartbeatAt: Date.now() })
+          : undefined))
         .catch(() => undefined);
     }
   }, heartbeatMs);
@@ -211,8 +194,12 @@ function startHeartbeat(locks) {
   return () => globalThis.clearInterval(timer);
 }
 
-function mergeHeldResources(resources, env = process.env) {
-  return [...new Set([...heldResources(env), ...resources])].join(',');
+export async function gateStatusLines(repoRoot) {
+  const lines = [];
+  for (const resource of RESOURCE_ORDER) {
+    lines.push(formatStatusLine(resource, await readLock(lockPath(repoRoot, resource))));
+  }
+  return lines;
 }
 
 export async function withResourceGate({ className, commandLabel = className, fn, onSignal, repoRoot }) {
@@ -222,37 +209,37 @@ export async function withResourceGate({ className, commandLabel = className, fn
     return fn(process.env);
   }
 
-  const locks = [];
-  for (const resource of resources) {
-    if (!alreadyHeld.has(resource)) {
-      locks.push(await acquireOne({ className, commandLabel, repoRoot, resource }));
-    }
-  }
-  const stopHeartbeat = startHeartbeat(locks);
-  const stopSignalCleanup = installSignalCleanup({ locks, onSignal, stopHeartbeat });
-  const childEnv = { ...process.env, [HELD_ENV]: mergeHeldResources(resources) };
+  const targets = resources.filter((resource) => !alreadyHeld.has(resource))
+    .map((resource) => ({ filePath: lockPath(repoRoot, resource), resource }));
+  const held = [];
+  let stopHeartbeat = () => undefined;
+  const stopSignalCleanup = installSignalCleanup({ held, onSignal, stopHeartbeat: () => stopHeartbeat() });
   try {
+    await acquireAll({ className, commandLabel, held, nested: alreadyHeld.size > 0, targets });
+    stopHeartbeat = startHeartbeat(held);
+    const childEnv = { ...process.env, [HELD_ENV]: [...new Set([...alreadyHeld, ...resources])].join(',') };
     return await fn(childEnv);
   } finally {
     stopSignalCleanup();
     stopHeartbeat();
-    for (const lock of locks.toReversed()) {
-      await releaseOne(lock);
-    }
+    await releaseAll(held);
   }
 }
 
-function installSignalCleanup({ locks, onSignal, stopHeartbeat }) {
+function installSignalCleanup({ held, onSignal, stopHeartbeat }) {
   let exiting = false;
-  const cleanupThenExit = (code, signal) => {
-    if (exiting) {
-      return;
-    }
+  const cleanupThenExit = async (code, signal) => {
+    if (exiting) return;
     exiting = true;
     stopHeartbeat();
-    Promise.resolve(onSignal?.(signal))
-      .then(() => Promise.all(locks.toReversed().map((lock) => releaseOne(lock))))
-      .finally(() => process.exit(code));
+    try {
+      await onSignal?.(signal);
+    } catch {
+      // The locks still go back below even when stopping the command fails.
+    } finally {
+      await releaseAll(held).catch(() => undefined);
+      process.exit(code);
+    }
   };
   const onSigint = () => cleanupThenExit(130, 'SIGINT');
   const onSigterm = () => cleanupThenExit(143, 'SIGTERM');
