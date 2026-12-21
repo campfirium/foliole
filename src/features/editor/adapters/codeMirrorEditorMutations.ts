@@ -20,7 +20,9 @@ export function applyExternalEditorContent(args: {
 }) {
   args.view.dispatch({
     annotations: Transaction.addToHistory.of(false),
-    changes: { from: 0, to: args.currentContent.length, insert: args.content }
+    changes: { from: 0, to: args.currentContent.length, insert: args.content },
+    // Edit guards must not veto or rewrite a saved body: emptying a document with formulas reads as deleting them.
+    filter: false
   });
 }
 
