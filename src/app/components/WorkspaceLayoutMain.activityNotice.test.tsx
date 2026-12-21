@@ -174,7 +174,7 @@ it('opens the imported clipboard topic after the import resolves', async () => {
   renderWithLocalization(<WorkspaceLayoutMain {...createProps({ onCloseImportManagement, onSelectNode, onStartClipboardImport })} />);
 
   fireEvent.click(screen.getByTestId('workspace-grid'));
-  expect(await screen.findByRole('status')).toHaveTextContent('Importing clipboard...');
+  expect(await screen.findByRole('status')).toHaveTextContent('Importing from clipboard…');
 
   importResult.resolve(true);
 
@@ -217,7 +217,7 @@ it('runs requested clipboard imports through the workspace notice controller', a
   renderWithLocalization(<WorkspaceLayoutMain {...createProps({ onStartClipboardImport })} />);
 
   requestClipboardImport();
-  expect(await screen.findByRole('status')).toHaveTextContent('Importing clipboard...');
+  expect(await screen.findByRole('status')).toHaveTextContent('Importing from clipboard…');
   expect(onStartClipboardImport).toHaveBeenCalledTimes(1);
 
   importResult.resolve(false);
@@ -234,7 +234,7 @@ it('forwards clipboard import request targets to the workspace notice controller
   renderWithLocalization(<WorkspaceLayoutMain {...createProps({ onStartClipboardImport })} />);
 
   requestClipboardImport({ targetParentNodeId: 'node-target' });
-  expect(await screen.findByRole('status')).toHaveTextContent('Importing clipboard...');
+  expect(await screen.findByRole('status')).toHaveTextContent('Importing from clipboard…');
   expect(onStartClipboardImport).toHaveBeenCalledWith({ targetParentNodeId: 'node-target' });
 
   importResult.resolve(false);

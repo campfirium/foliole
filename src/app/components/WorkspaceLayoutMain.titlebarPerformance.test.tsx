@@ -150,10 +150,10 @@ describe('WorkspaceLayoutMain title bar rendering', () => {
 
     fireEvent.click(screen.getByTestId('workspace-grid'));
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Importing clipboard...');
+    expect(await screen.findByRole('status')).toHaveTextContent('Importing from clipboard…');
     importResult.resolve(true);
     await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent('Clipboard imported to Inbox');
+      expect(screen.getByRole('status')).toHaveTextContent('Imported from clipboard to Inbox');
     });
     expect(onStartClipboardImport).toHaveBeenCalledTimes(1);
   });
