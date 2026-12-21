@@ -1,17 +1,17 @@
 import { Circle, CircleDot, MoreHorizontal, Search, X } from 'lucide-react';
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 
-import type { FeedItemListQuery } from '../../lib/core/feed/feedItemQueries';
-import { FEED_FIRST_PAGE, feedListHasMore, feedPageWithNext, feedPageWithPrevious } from '../../lib/core/feed/feedListPaging';
+import { FEED_LIST_PAGE_SIZE } from '../../lib/core/feed/feedItemQueries';
+import { feedGroupHeading, feedListRows } from '../../lib/core/feed/feedListGroups';
 import type { FeedItemSummary } from '../../lib/core/feed/feedStore';
-import { useTranslation } from '../shared/localization/LocalizationProvider';
-import { loadCompanionFeedItems, markAllCompanionFeedItemsRead, setCompanionFeedItemsRead } from '../shared/platform/companion/runtime/companionFeed';
+import { useLocalization, useTranslation } from '../shared/localization/LocalizationProvider';
+import { type FeedPhoneSource, markAllCompanionFeedItemsRead, setCompanionFeedItemsRead } from '../shared/platform/companion/runtime/companionFeed';
 import { AppButton, AppEmptyState } from '../shared/ui';
-import { LoadMoreSentinel, useKeepScrollAnchor } from '../shared/ui/LoadMoreSentinel';
+import { LoadMoreRow } from '../shared/ui/LoadMoreRow';
 
-import { FeedItemGroups } from './CompanionFeedItemGroups';
 import { CompanionFeedItemRow } from './CompanionFeedItemRow';
 import type { CompanionFeedListState, CompanionFeedScope } from './CompanionFeedViews';
+import { CompanionListViewport } from './CompanionListViewport';
 import { CompanionMenuRow, CompanionMenuSheet } from './CompanionMenuSheet';
 import { CompanionTopActionButton } from './CompanionTopActionButton';
 import { useCompanionFeedItems, useCompanionFeedSources } from './useCompanionFeed';
@@ -28,18 +28,20 @@ export function CompanionFeedItemsView(props: {
   scope: CompanionFeedScope;
 }) {
   const t = useTranslation();
-  const { filter, keepId, page, query, searchOpen } = props.list;
+  const { filter, keepId, limit, query, searchOpen } = props.list;
   const { groupName, sourceId } = props.scope;
   const [notice, setNotice] = useState<{ ids: string[] } | null>(null);
   const matching = useMemo(() => ({
     filter, query: searchOpen ? query : '', ...(sourceId ? { sourceId } : {}), ...(groupName ? { groupName } : {})
   }), [filter, groupName, query, searchOpen, sourceId]);
   const kept = keepId ? { keepIds: [keepId] } : {};
-  const items = useCompanionFeedItems({ ...matching, ...kept, limit: page.size, ...(page.from ? { from: page.from } : {}) }, props.revision);
-  const paging = useCompanionFeedPaging(props, items, { ...matching, ...kept });
+  const items = useCompanionFeedItems({ ...matching, ...kept, limit }, props.revision);
+  // Kept posts can fill a page too, so a full page only says there may be more.
+  const hasMore = (items?.length ?? 0) >= limit;
+  const loadMore = () => { if (items && hasMore) props.onChangeList({ ...props.list, limit: items.length + FEED_LIST_PAGE_SIZE }); };
   const sources = useCompanionFeedSources(props.revision);
   const icons = useMemo(() => new Map(sources?.map((source) => [source.id, source])), [sources]);
-  const change = (next: Partial<CompanionFeedListState>) => props.onChangeList({ ...props.list, keepId: null, page: FEED_FIRST_PAGE, ...next });
+  const change = (next: Partial<CompanionFeedListState>) => props.onChangeList({ ...props.list, keepId: null, limit: FEED_LIST_PAGE_SIZE, ...next });
   const markAll = async () => {
     setNotice({ ids: await markAllCompanionFeedItemsRead(matching) });
     props.onChanged();
@@ -50,7 +52,7 @@ export function CompanionFeedItemsView(props: {
     props.onChanged();
   };
   const actions = <FeedListActions title={props.scope.title} filter={filter} searchOpen={searchOpen}
-    canMarkAll={Boolean(items?.some((item) => !item.isRead))} onMarkAll={() => void markAll()}
+    canMarkAll={Boolean(items?.some((item) => !item.isRead)) || hasMore} onMarkAll={() => void markAll()}
     onToggleSearch={() => change({ query: '', searchOpen: !searchOpen })}
     onToggleUnread={() => change({ filter: filter === 'unread' ? 'all' : 'unread' })} />;
   return props.frame(actions, <>
@@ -66,45 +68,36 @@ export function CompanionFeedItemsView(props: {
     </p> : null}
     {items && items.length === 0 ? <AppEmptyState className="min-h-[40vh] px-4 text-companion-text-secondary" description=""
       surface="floating" title={t('desktop.feed.empty')} /> : null}
-    {page.from ? <LoadMoreSentinel edge="top" key={`top-${items?.[0]?.id}`} onVisible={() => void paging.loadBefore()} /> : null}
-    <div ref={paging.listRef} className="[overflow-anchor:none]">
-    <FeedItemGroups items={items ?? []} renderRow={(item) => <CompanionFeedItemRow item={item} source={icons.get(item.sourceId)} showSource={!sourceId}
-      onOpen={() => props.onOpen(item.id, (items ?? []).map((entry) => entry.id))} />} />
-    </div>
-    {paging.hasMore ? <LoadMoreSentinel key={`end-${items?.length}-${items?.[0]?.id}`} onVisible={paging.loadMore} /> : null}
+    <CompanionFeedRows items={items ?? []} hasMore={hasMore} onLoadMore={loadMore} showSource={!sourceId} icons={icons}
+      viewKey={`feed:${groupName ?? ''}:${sourceId ?? ''}:${filter}:${matching.query}`}
+      onOpen={(itemId) => props.onOpen(itemId, (items ?? []).map((entry) => entry.id))} />
   </>);
 }
 
-/** Pages over the list like desktop: the next page as it nears its end, the one before as it nears its top. */
-function useCompanionFeedPaging(
-  props: { list: CompanionFeedListState; onChangeList(list: CompanionFeedListState): void },
-  items: FeedItemSummary[] | undefined,
-  query: FeedItemListQuery
-) {
-  const { page } = props.list;
-  const listRef = useRef<HTMLDivElement>(null);
-  useKeepScrollAnchor(listRef, items?.[0]?.id);
-  const hasMore = feedListHasMore(page, items);
-  const loadMore = () => {
-    const next = items && hasMore ? feedPageWithNext(page, items) : null;
-    if (next) props.onChangeList({ ...props.list, page: next });
-  };
-  const reading = useRef(false);
-  const latest = useRef(props);
-  latest.current = props;
-  const loadBefore = async () => {
-    if (!page.from || reading.current) return;
-    reading.current = true;
-    try {
-      const earlier = await loadCompanionFeedItems({ ...query, before: page.from, limit: FEED_FIRST_PAGE.size });
-      // Only if the list was not changed meanwhile.
-      const now = latest.current;
-      if (now.list.page === page) now.onChangeList({ ...now.list, page: feedPageWithPrevious(page, earlier) });
-    } finally {
-      reading.current = false;
-    }
-  };
-  return { hasMore, listRef, loadBefore, loadMore };
+/** The posts under one heading per day, only the rows near the view drawn, the next page loading as the end comes near. */
+function CompanionFeedRows(props: {
+  hasMore: boolean;
+  icons: Map<string, FeedPhoneSource>;
+  items: FeedItemSummary[];
+  onLoadMore(): void;
+  onOpen(itemId: string): void;
+  showSource: boolean;
+  viewKey: string;
+}) {
+  const t = useTranslation();
+  const { locale } = useLocalization();
+  const rows = useMemo(() => feedListRows(props.items, props.hasMore), [props.hasMore, props.items]);
+  return <CompanionListViewport viewKey={props.viewKey} items={rows} getItemKey={(row) => row.key}
+    estimateSize={(index) => rows[index]?.kind === 'heading' ? 36 : rows[index]?.kind === 'more' ? 1 : 88}
+    renderItem={(row) => row.kind === 'heading'
+      ? <div role="heading" aria-level={3} data-testid="companion-feed-day-heading"
+        className={`pb-1 text-[13px] font-medium text-companion-text-tertiary ${row.first ? 'pt-1' : 'pt-4'}`}>
+        {feedGroupHeading(row.group, locale, { today: t('desktop.feed.group.today'), yesterday: t('desktop.feed.group.yesterday') })}
+      </div>
+      : row.kind === 'post'
+        ? <CompanionFeedItemRow item={row.item} source={props.icons.get(row.item.sourceId)} showSource={props.showSource}
+          onOpen={() => props.onOpen(row.item.id)} />
+        : <LoadMoreRow key={row.key} onVisible={props.onLoadMore} />} />;
 }
 
 function FeedListActions(props: {

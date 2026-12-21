@@ -56,9 +56,10 @@ export function useCompanionFeedSources(revision: number): FeedPhoneSource[] | u
 }
 
 export function useCompanionFeedItems(query: FeedItemListQuery, revision: number): FeedItemSummary[] | undefined {
-  // The post just read is kept by `keepIds`; returning from it is still the same list.
+  // The post just read is kept by `keepIds`, and more pages only lengthen it: one list keeps one entry.
   const list = { ...query };
   delete list.keepIds;
+  delete list.limit;
   return useLoaded(JSON.stringify(query), revision, () => loadCompanionFeedItems(query), `items:${JSON.stringify(list)}`);
 }
 

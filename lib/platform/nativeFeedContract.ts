@@ -119,10 +119,8 @@ export interface FeedItemListArgs {
   keepIds?: string[];
   /** How many posts to return; a page of FEED_LIST_PAGE_SIZE when left out. */
   limit?: number;
-  /** Cursors over the list's order, see FeedItemListQuery. */
+  /** Starts the list just after this post, see FeedItemListQuery. */
   after?: string;
-  before?: string;
-  from?: string;
   order?: 'asc' | 'desc';
   query?: string;
   sourceId?: string;

@@ -45,7 +45,8 @@ it('reopens Feed on the scope, filter, order and post it was left on', async () 
   expect(second.result.current.sortDirection).toBe('asc');
   expect(second.result.current.currentId).toBe('item-9');
   // The reopened post stays listed even if it was read since.
-  await waitFor(() => expect(listItems).toHaveBeenCalledWith(expect.objectContaining({ keepIds: ['item-9'], sourceId: 'source-1' })));
+  // Every post is in the all-posts list anyway, so none is sent along as kept.
+  await waitFor(() => expect(listItems).toHaveBeenCalledWith(expect.objectContaining({ keepIds: [], sourceId: 'source-1' })));
 });
 
 it('reopens a view left on the retired ignored filter on all posts', () => {
@@ -153,15 +154,9 @@ it('remembers the last opened post across several feeds passed without opening o
   hook.unmount();
 });
 
-it('walks a list of any length page by page, holding at most three pages, and back again', async () => {
-  const all = Array.from({ length: 2600 }, (_, index) => ({ id: `post-${index}`, isRead: false }));
-  const at = (id: unknown) => all.findIndex((post) => post.id === id);
-  listItems.mockImplementation(async (args) => {
-    const limit = Number(args.limit ?? 500);
-    if (args.before) return all.slice(Math.max(0, at(args.before) - limit), at(args.before)) as never[];
-    const start = args.from ? at(args.from) : 0;
-    return all.slice(start, start + limit) as never[];
-  });
+it('walks a list of any length page by page, keeping what it loaded, and starts a new scope from its first page', async () => {
+  const all = Array.from({ length: 1600 }, (_, index) => ({ id: `post-${index}`, isRead: false }));
+  listItems.mockImplementation(async (args) => all.slice(0, Number(args.limit ?? 500)) as never[]);
   const hook = renderHook(() => useFeedViewModel(t));
   const stepFrom = async (id: string, delta: 1 | -1, expected: string) => {
     act(() => hook.result.current.select(id));
@@ -171,18 +166,13 @@ it('walks a list of any length page by page, holding at most three pages, and ba
   await waitFor(() => expect(hook.result.current.hasMore).toBe(true));
   await stepFrom('post-499', 1, 'post-500');
   await stepFrom('post-999', 1, 'post-1000');
-  expect(hook.result.current.items).toHaveLength(1500);
-  // The fourth page lets the first go.
   await stepFrom('post-1499', 1, 'post-1500');
-  expect(hook.result.current.items[0]!.id).toBe('post-500');
-  expect(hook.result.current.items).toHaveLength(1500);
-  expect(hook.result.current.hasBefore).toBe(true);
-  // K above the pages held reads the one before back in.
-  await stepFrom('post-500', -1, 'post-499');
+  expect(hook.result.current.items).toHaveLength(1600);
   expect(hook.result.current.items[0]!.id).toBe('post-0');
+  expect(hook.result.current.hasMore).toBe(false);
+  await stepFrom('post-3', -1, 'post-2');
   act(() => hook.result.current.setSourceId('source-1'));
   expect(listItems).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 500, sourceId: 'source-1' }));
-  expect(listItems.mock.lastCall![0]).not.toHaveProperty('from');
   hook.unmount();
   listItems.mockImplementation(async () => []);
 });

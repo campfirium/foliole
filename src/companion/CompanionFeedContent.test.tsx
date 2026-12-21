@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { useCompanionDirectoryFeed } from './CompanionFeedContent';
@@ -52,6 +52,11 @@ vi.mock('./companionFeedFirstAnnotation', async (importOriginal) => ({
 
 const external = vi.hoisted(() => ({ open: vi.fn() }));
 vi.mock('../shared/platform/runtimeExternalNavigation', () => ({ openExternalUrl: external.open }));
+// jsdom has no layout, so the list draws every row here instead of the ones near the view.
+vi.mock('../shared/ui/VirtualListSurface', () => ({
+  VirtualListSurface: (props: { getItemKey(item: unknown): string; items: unknown[]; renderItem(item: unknown): ReactNode }) =>
+    <>{props.items.map((item) => <Fragment key={props.getItemKey(item)}>{props.renderItem(item)}</Fragment>)}</>
+}));
 
 const topic = vi.hoisted(() => ({ article: null as { nodeId: string; title: string } | null }));
 vi.mock('./CompanionFeedTopicReader', () => ({
@@ -221,23 +226,14 @@ it('keeps an unsaved post read-only when the Feed page has no workspace', async 
   expect(screen.queryByRole('button', { name: 'annotate' })).not.toBeInTheDocument();
 });
 
-it('loads the next page as the list nears its end', async () => {
-  const observers: Array<(entries: Array<{ isIntersecting: boolean }>) => void> = [];
-  vi.stubGlobal('IntersectionObserver', class {
-    constructor(callback: (entries: Array<{ isIntersecting: boolean }>) => void) { observers.push(callback); }
-    disconnect() {}
-    observe() {}
-  });
-  const page = Array.from({ length: 500 }, (_, index) => ({ ...post, id: `post-${index}`, title: `Post ${index}` }));
-  feed.items.mockResolvedValue(page);
+it('loads the next page once its end row is drawn', async () => {
+  const posts = Array.from({ length: 700 }, (_, index) => ({ ...post, id: `post-${index}`, title: `Post ${index}` }));
+  feed.items.mockImplementation(async (query: { limit?: number }) => posts.slice(0, query.limit ?? 500));
   render(<Directory onSelectNode={vi.fn()} />);
   fireEvent.click(screen.getByTestId('companion-feed-entry'));
   fireEvent.click(await screen.findByRole('button', { name: /desktop.feed.allFeeds/ }));
-  await screen.findByText('Post 499');
-  feed.items.mockResolvedValue([...page, { ...post, id: 'post-500', title: 'Post 500' }]);
-  observers.at(-1)!([{ isIntersecting: true }]);
-  expect(await screen.findByText('Post 500')).toBeInTheDocument();
+  // Every row is drawn here (see the list mock above), so the end row asks for the next page at once.
+  expect(await screen.findByText('Post 699')).toBeInTheDocument();
   expect(feed.items).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 1000 }));
-  expect(screen.queryByTestId('load-more-sentinel-bottom')).toBeNull();
-  vi.unstubAllGlobals();
+  expect(screen.queryByTestId('load-more-row')).toBeNull();
 });

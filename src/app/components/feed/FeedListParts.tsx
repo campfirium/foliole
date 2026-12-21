@@ -1,19 +1,23 @@
 import { Bookmark } from 'lucide-react';
 import { type CSSProperties, useMemo, useRef } from 'react';
 
-import { type FeedListGroup, feedGroupHeading, groupFeedItemsByDay } from '../../../../lib/core/feed/feedListGroups';
+import { type FeedListGroup, feedGroupHeading, feedListRows } from '../../../../lib/core/feed/feedListGroups';
 import type { FeedItemSummary } from '../../../../lib/core/feed/feedStore';
 import { projectMarkdownDisplayText } from '../../../features/nodes/model/nodeListLabelProjection';
 import { type Translate, useLocalization } from '../../../shared/localization/LocalizationProvider';
-import { LoadMoreSentinel, useKeepScrollAnchor } from '../../../shared/ui/LoadMoreSentinel';
+import { LoadMoreRow } from '../../../shared/ui/LoadMoreRow';
+import { VirtualListSurface } from '../../../shared/ui/VirtualListSurface';
 
 import { FEED_ITEM_LIST_ID, focusFeedItemList } from './feedItemListFocus';
 import { feedSummaryFontSize, feedSummaryLines, feedTitleFontSize, feedTitleLines } from './feedListLines';
-import { useFollowActiveRow, useRevealActiveRowOnOpen } from './feedViewSession';
+import { useFollowActiveRow } from './feedViewSession';
 
 function feedGroupLabel(group: Pick<FeedListGroup<never>, 'date' | 'kind'>, locale: string, t: Translate) {
   return feedGroupHeading(group, locale, { today: t('desktop.feed.group.today'), yesterday: t('desktop.feed.group.yesterday') });
 }
+
+/** First guesses of row heights; drawn rows are measured. */
+const FEED_ROW_HEIGHT = { heading: 30, more: 1, post: 96 } as const;
 
 // The list has its own text sizes (set on its container); the source and date follow the summary.
 const POST_TITLE_CLASS_NAME = '[font-size:var(--feed-title-font-size)] [line-height:calc(var(--feed-title-font-size)*1.6)]';
@@ -47,11 +51,11 @@ function FeedPostRow({ active, item, onSelect, showSource, summaryLines, titleLi
   const saved = item.libraryState === 'saved';
   // The status marker uses the same gutter on every row, keeping titles aligned.
   return (
-    <li
-      className="relative scroll-mt-8 list-none"
+    <div
+      className="relative scroll-mt-8"
       data-active={active ? 'true' : undefined}
       data-feed-read={item.isRead ? 'true' : 'false'}
-      data-scroll-anchor={item.id}
+      role="listitem"
     >
       <button
         aria-current={active ? 'true' : undefined}
@@ -91,21 +95,18 @@ function FeedPostRow({ active, item, onSelect, showSource, summaryLines, titleLi
           ) : null}
         </div>
       </button>
-    </li>
+    </div>
   );
 }
 
 /** Feed post list: title first, then the opening, then source and date; a single subscription leaves out its own name. */
-export function FeedItemList({ activeId, hasBefore = false, hasMore = false, items, loaded = true, onLoadBefore, onLoadMore, onSelect, showSource = true }: {
+export function FeedItemList({ activeId, hasMore = false, items, loaded = true, onLoadMore, onSelect, showSource = true }: {
   activeId: string | null;
-  /** Whether pages above were let go; they are read back as the list nears its top. */
-  hasBefore?: boolean;
-  /** Whether a further page waits; its first rows load as the list nears its end. */
+  /** Whether a further page waits; it loads as the list nears its end. */
   hasMore?: boolean;
   items: FeedItemSummary[];
   /** False until the first read has settled; an empty list is not announced before then. */
   loaded?: boolean;
-  onLoadBefore?: () => void;
   onLoadMore?: () => void;
   onSelect: (itemId: string) => void;
   showSource?: boolean;
@@ -118,34 +119,25 @@ export function FeedItemList({ activeId, hasBefore = false, hasMore = false, ite
     '--feed-title-font-size': `${feedTitleFontSize.useValue()}px`,
     '--feed-summary-font-size': `${feedSummaryFontSize.useValue()}px`
   } as CSSProperties;
-  const groups = useMemo(() => groupFeedItemsByDay(items), [items]);
-  useRevealActiveRowOnOpen(scrollRef, activeId, items.length);
+  // Only the rows near the view are drawn, so a list of any length scrolls and opens posts as lightly as a short one.
+  const rows = useMemo(() => feedListRows(items, hasMore && Boolean(onLoadMore)), [hasMore, items, onLoadMore]);
+  const activeRow = rows.findIndex((row) => row.kind === 'post' && row.item.id === activeId);
   useFollowActiveRow(scrollRef, activeId, items.length);
-  useKeepScrollAnchor(scrollRef, items[0]?.id);
   return (
     <div className="app-scrollbar workspace-region-main-topic flex min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-1.5 pb-4 pt-0.5 focus:outline-none" data-testid="feed-item-list" id={FEED_ITEM_LIST_ID} ref={scrollRef} style={fontSizes} tabIndex={-1}>
-      <section aria-label={t('desktop.feed.title')} className="flex w-full flex-1 flex-col [overflow-anchor:none]">
-        {hasBefore && onLoadBefore ? <LoadMoreSentinel edge="top" key={`top-${items[0]?.id}`} onVisible={onLoadBefore} rootRef={scrollRef} /> : null}
-        <ul className="m-0 p-0">
-          {groups.map((group, index) => (
-            <li className="list-none" key={`${group.dayKey}-${index}`}>
-              <div
-                aria-level={3}
-                className={`pl-[18px] pr-3 pb-1 font-medium tabular-nums text-foreground/48 ${POST_META_CLASS_NAME} ${index === 0 ? 'pt-1.5' : 'pt-3.5'}`}
-                data-testid="feed-day-heading"
-                role="heading"
-              >
-                {feedGroupLabel(group, locale, t)}
+      <section aria-label={t('desktop.feed.title')} className="flex w-full flex-1 flex-col">
+        <div role="list">
+          <VirtualListSurface accountForOffset estimateSize={(index) => FEED_ROW_HEIGHT[rows[index]?.kind ?? 'post']} getItemKey={(row) => row.key}
+            items={rows} measureItems scrollElementRef={scrollRef} scrollToIndex={activeRow === -1 ? null : activeRow}
+            renderItem={(row) => row.kind === 'heading' ? (
+              <div aria-level={3} className={`pl-[18px] pr-3 pb-1 font-medium tabular-nums text-foreground/48 ${POST_META_CLASS_NAME} ${row.first ? 'pt-1.5' : 'pt-3.5'}`}
+                data-testid="feed-day-heading" role="heading">
+                {feedGroupLabel(row.group, locale, t)}
               </div>
-              <ul className="m-0 p-0">
-                {group.items.map((item) => (
-                  <FeedPostRow active={item.id === activeId} item={item} key={item.id} onSelect={onSelect} showSource={showSource} summaryLines={summaryLines} titleLines={titleLines} />
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
-        {hasMore && onLoadMore ? <LoadMoreSentinel key={`end-${items.length}-${items[0]?.id}`} onVisible={onLoadMore} rootRef={scrollRef} /> : null}
+            ) : row.kind === 'post' ? (
+              <FeedPostRow active={row.item.id === activeId} item={row.item} onSelect={onSelect} showSource={showSource} summaryLines={summaryLines} titleLines={titleLines} />
+            ) : <LoadMoreRow key={row.key} onVisible={onLoadMore!} />} />
+        </div>
         {loaded && items.length === 0 ? <p className="px-3 pt-4 text-ui-md text-foreground/50" role="status">{t('desktop.feed.empty')}</p> : null}
       </section>
     </div>

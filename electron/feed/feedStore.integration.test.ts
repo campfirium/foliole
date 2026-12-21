@@ -6,7 +6,7 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, expect, it } from 'vitest';
 
-import { FEED_LIST_READ_MAX } from '../../lib/core/feed/feedItemQueries.js';
+import { FEED_MARK_READ_BATCH } from '../../lib/core/feed/feedItemQueries.js';
 import { ensureFeedSidecar, FEED_SIDECAR_FILE_NAME } from '../../lib/core/feed/feedSidecarSchema.js';
 import {
   countFeedItemsBySource,
@@ -243,9 +243,9 @@ it('turns ignored posts into read ones when the sidecar upgrades, with sync reco
   expect(sqlite.pragma('feed.user_version', { simple: true })).toBe(8);
 });
 
-it('pages either way from any post, and marks every unread post read however many, or those below one', () => {
+it('lists any number of posts, and marks every unread post read however many, or those below one, saved ones too', () => {
   const source = insertFeedSubscription(sqlite, { feedUrl: 'https://example.com/feed', siteUrl: null, title: 'Example' });
-  const items = Array.from({ length: FEED_LIST_READ_MAX + 3 }, (_, index) => ({
+  const items = Array.from({ length: FEED_MARK_READ_BATCH + 3 }, (_, index) => ({
     ...item(index), publishedAt: new Date(Date.UTC(2025, 0, 1) + index * 60_000).toISOString()
   }));
   // One fetch takes in a bounded number of posts, so the list is built over many.
@@ -256,10 +256,13 @@ it('pages either way from any post, and marks every unread post read however man
   const newest = listFeedItems(sqlite, { limit: 3 });
   expect(newest.map((entry) => entry.title)).toEqual([`Post ${items.length - 1}`, `Post ${items.length - 2}`, `Post ${items.length - 3}`]);
   expect(titles({ after: newest[0]!.id, limit: 2 })).toEqual([`Post ${items.length - 2}`, `Post ${items.length - 3}`]);
-  expect(titles({ from: newest[1]!.id, limit: 2 })).toEqual([`Post ${items.length - 2}`, `Post ${items.length - 3}`]);
-  expect(titles({ before: newest[2]!.id, limit: 5 })).toEqual([`Post ${items.length - 1}`, `Post ${items.length - 2}`]);
-  expect(titles({ before: newest[1]!.id, limit: 1, order: 'asc' })).toEqual([`Post ${items.length - 3}`]);
-  expect(listFeedItems(sqlite, { filter: 'unread', limit: FEED_LIST_READ_MAX * 2 })).toHaveLength(FEED_LIST_READ_MAX);
+  expect(titles({ after: newest[0]!.id, limit: 1, order: 'asc' })).toEqual([]);
+  expect(listFeedItems(sqlite, { filter: 'unread', limit: items.length * 2 })).toHaveLength(items.length);
+  // Every post saved: a saved list is marked read past one batch as well.
+  const all = listFeedItems(sqlite, { limit: items.length });
+  for (const entry of all) sqlite.prepare('INSERT INTO nodes (id, deleted_at) VALUES (?, NULL)').run(feedTopicNodeIdFor(entry.id));
+  expect(markFeedItemsRead(sqlite, { filter: 'saved' })).toHaveLength(items.length);
+  setFeedItemsRead(sqlite, { itemIds: all.map((entry) => entry.id), value: false });
 
   expect(markFeedItemsRead(sqlite, { after: newest[0]!.id, filter: 'all' })).toHaveLength(items.length - 1);
   expect(countUnreadFeedItems(sqlite)).toEqual({ [source.id]: 1 });

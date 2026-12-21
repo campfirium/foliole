@@ -65,3 +65,24 @@ export function feedGroupHeading(
   const sameYear = group.date.getFullYear() === now.getFullYear();
   return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', ...(sameYear ? {} : { year: 'numeric' }) }).format(group.date);
 }
+
+/** One row of a post list drawn only where it is seen: a day heading, a post, or the end that loads the next page. */
+export type FeedListRow<T> =
+  | { first: boolean; group: FeedListGroup<T & Pick<FeedItemSummary, 'fetchedAt' | 'publishedAt'>>; key: string; kind: 'heading' }
+  | { item: T; key: string; kind: 'post' }
+  | { key: string; kind: 'more' };
+
+/** The day groups laid out as one run of rows, the end row last while a further page may follow. */
+export function feedListRows<T extends Pick<FeedItemSummary, 'fetchedAt' | 'id' | 'publishedAt'>>(
+  items: readonly T[],
+  hasMore: boolean,
+  now: Date = new Date()
+): FeedListRow<T>[] {
+  const rows: FeedListRow<T>[] = [];
+  groupFeedItemsByDay(items, now).forEach((group, index) => {
+    rows.push({ first: index === 0, group, key: `day:${group.dayKey}:${index}`, kind: 'heading' });
+    for (const item of group.items) rows.push({ item, key: item.id, kind: 'post' });
+  });
+  if (hasMore) rows.push({ key: `more:${items.length}`, kind: 'more' });
+  return rows;
+}

@@ -4,7 +4,7 @@ import {
   FEED_ITEM_BY_ID_SQL,
   FEED_ITEM_FILTER_SQL,
   FEED_ITEM_JOINS,
-  FEED_LIST_READ_MAX,
+  FEED_MARK_READ_BATCH,
   type FeedMarkReadQuery,
   feedUnreadPassQuery,
   FEED_UNREAD_COUNTS_SQL,
@@ -67,9 +67,8 @@ export async function listFeedSourcesPort(db: DbPort): Promise<FeedPhoneSource[]
 
 /** Newest first; `query` matches title or body like the desktop Feed search. */
 export async function listFeedItemsPort(db: DbPort, options: FeedItemListQuery = {}): Promise<FeedItemSummary[]> {
-  const { params, reversed, sql } = feedItemListSql(options, { localSubscriptions: false });
-  const rows = (await db.query<FeedItemRow & { [column: string]: unknown }>(sql, params)).map(toFeedItemSummary);
-  return reversed ? rows.reverse() : rows;
+  const { params, sql } = feedItemListSql(options, { localSubscriptions: false });
+  return (await db.query<FeedItemRow & { [column: string]: unknown }>(sql, params)).map(toFeedItemSummary);
 }
 
 export async function getFeedItemPort(db: DbPort, id: string): Promise<FeedItem | null> {
@@ -119,7 +118,7 @@ export async function markFeedItemsReadPort(db: DbPort, query: FeedMarkReadQuery
     const unread = listed.filter((item) => !item.isRead).map((item) => item.id);
     const marked = await setFeedItemsReadPort(db, { itemIds: unread, value: true, ...(now ? { now } : {}) });
     changed.push(...marked);
-    if (marked.length === 0 || listed.length < FEED_LIST_READ_MAX || query.filter === 'saved') return changed;
+    if (marked.length === 0 || listed.length < FEED_MARK_READ_BATCH) return changed;
   }
 }
 
