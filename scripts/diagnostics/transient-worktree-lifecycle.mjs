@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* global console, process */
 
-import { existsSync, lstatSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -156,6 +156,17 @@ function isDependencySymlink(worktreePath, statusLine) {
   return Boolean(path) && lstatSync(join(worktreePath, path)).isSymbolicLink();
 }
 
+// Git for Windows lists a junction as an ignored directory and will not remove it, so drop the links first.
+function unlinkDependencySymlinks(worktreePath) {
+  const others = git(worktreePath, ['ls-files', '-z', '--others', '--directory']).split('\0');
+  for (const listed of others) {
+    const path = listed.replace(/\/$/u, '');
+    if (!/(?:^|\/)node_modules$/u.test(path)) continue;
+    const absolute = join(worktreePath, path);
+    if (lstatSync(absolute).isSymbolicLink()) unlinkSync(absolute);
+  }
+}
+
 function isReachable(repoRoot, head, ref) {
   return spawnSync('git', ['-C', repoRoot, 'merge-base', '--is-ancestor', head, ref]).status === 0;
 }
@@ -180,6 +191,7 @@ export function finishTransientWorktree({ repoRoot = defaultRepoRoot, worktreePa
   }
   assertReadyToRemove(repoRoot, worktreePath, marker);
   if (entry.locked) git(repoRoot, ['worktree', 'unlock', worktreePath]);
+  unlinkDependencySymlinks(worktreePath);
   git(repoRoot, ['worktree', 'remove', '--force', worktreePath]);
   if (marker.kind === 'development' && marker.branch) {
     git(repoRoot, ['branch', '-d', marker.branch.replace(/^refs\/heads\//u, '')]);
