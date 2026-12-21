@@ -2,18 +2,26 @@ import type { Node } from '../../features/nodes/model/nodeTypes';
 import { clearWebPageRepairRequest, useWebPageRepairRequest } from '../../features/webPageRepair/webPageRepairRequest';
 import { webPageRepairAgentText } from '../../features/webPageRepair/webPageRepairText';
 import { useTranslation } from '../../shared/localization/LocalizationProvider';
+import { useDemoRuntimeState } from '../../shared/platform/runtime/demoRuntime';
 import {
   AppButton,
   inspectorListInsetPaddingClassName
 } from '../../shared/ui';
 import { showAppRuntimeNotice } from '../../shared/ui/AppRuntimeNotice';
 
+import { DemoAidePanel } from './DemoAidePanel';
 import { useFolioleAideCapability } from './useFolioleAideCapability';
 import { useWorkspaceRightSidebarAssistantPanelController } from './useWorkspaceRightSidebarAssistantPanelController';
 import type { WorkspaceLayoutDocumentProps } from './workspaceLayoutPropGroups';
 import { FolioleAideReadyContent } from './WorkspaceRightSidebarAssistantReadyContent';
 
-export function WorkspaceRightSidebarAssistantPanel(props: {
+export function WorkspaceRightSidebarAssistantPanel(props: Parameters<typeof NativeAidePanel>[0]) {
+  const { isDemo } = useDemoRuntimeState();
+  // The Demo has no AI runtime, so it shows sample conversations instead of the capability gate.
+  return isDemo ? <DemoAidePanel {...props} /> : <NativeAidePanel {...props} />;
+}
+
+function NativeAidePanel(props: {
   activeNodeId: string | null;
   editorAdapterRef?: WorkspaceLayoutDocumentProps['editorAdapterRef'] | undefined;
   nodesById: Record<string, Node>;

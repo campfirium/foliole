@@ -1,0 +1,86 @@
+[
+  {
+    "title": "What is Aide?",
+    "messages": [
+      {
+        "role": "user",
+        "text": "What is Aide?"
+      },
+      {
+        "role": "assistant",
+        "text": "Aide is the AI assistant built into the Foliole desktop app. It sits in the right sidebar so you can open it anytime while reading or organizing your library.\n\nIt works directly with your existing ChatGPT subscription (using the Codex usage included in your plan), or with your own OpenAI-compatible models via an API key."
+      },
+      {
+        "role": "user",
+        "text": "Can I use it directly in this online demo?"
+      },
+      {
+        "role": "assistant",
+        "text": "The online demo only shows sample conversations—the full Aide experience is available in the Foliole desktop app. Once you install it, you can sign in with your ChatGPT account or add an API key to start using it."
+      }
+    ]
+  },
+  {
+    "title": "How is Aide different from a standalone AI assistant?",
+    "messages": [
+      {
+        "role": "user",
+        "text": "How is Aide different from a standalone AI assistant?"
+      },
+      {
+        "role": "assistant",
+        "text": "A standalone assistant only sees the snippets you paste in. Aide works directly inside your Foliole library.\n\nWhen you link a material, Aide attaches your selection, surrounding text, section outline, and related excerpts, annotations, and Items according to your settings. Beyond the current Topic, it can trace back to its Source Topic and other derived materials, and search across your library (including PDFs), External documents, and Feed posts within your allowed scope."
+      },
+      {
+        "role": "user",
+        "text": "If it can edit my library directly, could it mess up my materials?"
+      },
+      {
+        "role": "assistant",
+        "text": "It won't make changes on its own. You control each read scope, the per-reply read limit, and every edit permission individually. With **Confirm before making changes** enabled by default, Aide shows a confirmation prompt with the exact change before creating, editing, moving, or saving rules, and only proceeds after you approve."
+      }
+    ]
+  },
+  {
+    "title": "What can I do with Aide?",
+    "messages": [
+      {
+        "role": "user",
+        "text": "What can I do with Aide?"
+      },
+      {
+        "role": "assistant",
+        "text": "Whether you are reading a specific material closely or starting a library-wide task, you can ask Aide in plain language to:\n\n- **Read closely with context:** Explain selected passages, formulas, or terms, answer questions about pasted screenshots, or trace back to the Source Topic to check surrounding context.\n- **Search across sources:** Find related passages across your library, PDFs, External documents, and Feed posts, and compare perspectives from different sources.\n- **Save results back to your library:** Create anchored excerpts from a Topic, create or edit Topics, or turn key points into question-answer Items when you explicitly ask.\n- **Organize and repair:** Move and reorder Topics and Folders, manage Virtual indexes and Dives, restore materials from Trash, or inspect a web page and save web page rules to fix broken imports and Feed subscriptions."
+      },
+      {
+        "role": "user",
+        "text": "If I reuse the same format or reading workflow often, do I have to explain it every time?"
+      },
+      {
+        "role": "assistant",
+        "text": "No. Alongside global custom instructions in settings, you can tell Aide right in chat to handle similar tasks that way from now on, and it will save the workflow as a Skill. Matching Skills activate automatically in future conversations and show which Skill was used under the reply—and you can update, disable, or delete them in chat anytime."
+      }
+    ]
+  },
+  {
+    "title": "Why only ChatGPT subscriptions?",
+    "messages": [
+      {
+        "role": "user",
+        "text": "Why only ChatGPT subscriptions?"
+      },
+      {
+        "role": "assistant",
+        "text": "Most AI providers keep consumer subscriptions strictly separate from API billing. They do not offer an official way for third-party desktop apps to sign in and use subscription allowances, and some explicitly disallow it in their terms.\n\nOpenAI currently provides an official local Codex integration that lets desktop apps sign in with a ChatGPT account and use the Codex usage included in the plan. Foliole only builds on official, stable integrations that comply with provider terms—not unofficial endpoints or session-scraping workarounds that can break unexpectedly or put your account at risk."
+      },
+      {
+        "role": "user",
+        "text": "What if I want to use other models?"
+      },
+      {
+        "role": "assistant",
+        "text": "You can connect them with an API key. The limitation only applies to reusing consumer subscriptions, not to which models you can choose—any model with an OpenAI-compatible Chat Completions endpoint that supports tool calling can be configured directly."
+      }
+    ]
+  }
+]

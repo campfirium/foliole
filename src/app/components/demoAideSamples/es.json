@@ -1,0 +1,86 @@
+[
+  {
+    "title": "¿Qué es Aide?",
+    "messages": [
+      {
+        "role": "user",
+        "text": "¿Qué es Aide?"
+      },
+      {
+        "role": "assistant",
+        "text": "Aide es el asistente de IA integrado en la aplicación de escritorio de Foliole. Está en la barra lateral derecha para que puedas abrirlo en cualquier momento mientras lees u organizas tu biblioteca.\n\nFunciona directamente con tu plan de ChatGPT existente (usando el cupo de Codex incluido en tu plan) o con tus propios modelos compatibles con OpenAI mediante una clave de API."
+      },
+      {
+        "role": "user",
+        "text": "¿Puedo usarlo directamente en esta demo en línea?"
+      },
+      {
+        "role": "assistant",
+        "text": "La demo en línea solo muestra conversaciones de ejemplo; la experiencia completa de Aide está disponible en la aplicación de escritorio de Foliole. Una vez instalada, puedes iniciar sesión con tu cuenta de ChatGPT o añadir una clave de API para empezar a usarlo."
+      }
+    ]
+  },
+  {
+    "title": "¿En qué se diferencia Aide de un asistente de IA independiente?",
+    "messages": [
+      {
+        "role": "user",
+        "text": "¿En qué se diferencia Aide de un asistente de IA independiente?"
+      },
+      {
+        "role": "assistant",
+        "text": "Un asistente independiente solo ve los fragmentos que le pegas. Aide trabaja directamente dentro de tu biblioteca de Foliole.\n\nAl vincular un material, Aide adjunta tu contenido seleccionado, el texto circundante, la estructura de capítulos y los extractos, anotaciones e ítems relacionados según tu configuración. Más allá del tema actual, puede rastrear hasta su tema base y otros materiales derivados, y buscar en tu biblioteca (incluidos los PDF), documentos externos y publicaciones de Feed dentro del alcance que permitas."
+      },
+      {
+        "role": "user",
+        "text": "Si puede editar mi biblioteca directamente, ¿no podría desordenar mis materiales?"
+      },
+      {
+        "role": "assistant",
+        "text": "No hará cambios por su cuenta. Tú controlas de forma individual cada alcance de lectura, el límite de lectura por respuesta y cada permiso de edición. Con **Confirmar antes de hacer cambios** activado de forma predeterminada, Aide muestra una confirmación con el cambio exacto antes de crear, editar, mover o guardar reglas, y solo avanza si lo apruebas."
+      }
+    ]
+  },
+  {
+    "title": "¿Qué puedo hacer con Aide?",
+    "messages": [
+      {
+        "role": "user",
+        "text": "¿Qué puedo hacer con Aide?"
+      },
+      {
+        "role": "assistant",
+        "text": "Tanto si estás leyendo a fondo un material concreto como si inicias una tarea en toda la biblioteca, puedes pedirle a Aide en lenguaje natural que:\n\n- **Lea contigo en contexto:** Explique pasajes seleccionados, fórmulas o términos, responda preguntas sobre capturas de pantalla pegadas o vuelva al tema base para comprobar el contexto.\n- **Busque entre distintas fuentes:** Encuentre pasajes relacionados en tu biblioteca, PDF, documentos externos y publicaciones de Feed, y compare puntos de vista de distintas fuentes.\n- **Guarde los resultados en tu biblioteca:** Cree extractos anclados desde un tema, cree o edite temas, o convierta puntos clave en ítems de pregunta y respuesta cuando se lo pidas explícitamente.\n- **Organice y repare:** Mueva y reordene temas y carpetas, gestione índices Virtuales y Dives, restaure materiales de la Papelera o inspeccione una página web y guarde reglas de páginas web para corregir importaciones y suscripciones de Feed defectuosas."
+      },
+      {
+        "role": "user",
+        "text": "Si reutilizo a menudo el mismo formato o flujo de lectura, ¿tengo que explicarlo cada vez?"
+      },
+      {
+        "role": "assistant",
+        "text": "No. Además de las instrucciones personalizadas globales en los ajustes, puedes decirle a Aide directamente en el chat que a partir de ahora trate tareas similares de esa manera, y guardará el flujo como una habilidad (Skill). Las habilidades pertinentes se activan automáticamente en futuras conversaciones y muestran qué habilidad se usó debajo de la respuesta; también puedes actualizarlas, desactivarlas o eliminarlas en el chat en cualquier momento."
+      }
+    ]
+  },
+  {
+    "title": "¿Por qué solo suscripciones de ChatGPT?",
+    "messages": [
+      {
+        "role": "user",
+        "text": "¿Por qué solo suscripciones de ChatGPT?"
+      },
+      {
+        "role": "assistant",
+        "text": "La mayoría de los proveedores de IA mantienen estrictamente separadas las suscripciones de consumo de la facturación por API. No ofrecen una forma oficial para que aplicaciones de escritorio de terceros inicien sesión y utilicen las cuotas de suscripción, y algunos lo prohíben expresamente en sus condiciones.\n\nActualmente, OpenAI ofrece una integración local oficial de Codex que permite a las aplicaciones de escritorio iniciar sesión con una cuenta de ChatGPT y usar el cupo de Codex incluido en el plan. Foliole solo se apoya en integraciones oficiales y estables que cumplan las condiciones de los proveedores, y no en puntos de conexión no oficiales ni en métodos de captura de sesión que puedan dejar de funcionar sin aviso o poner en riesgo tu cuenta."
+      },
+      {
+        "role": "user",
+        "text": "¿Qué pasa si quiero usar otros modelos?"
+      },
+      {
+        "role": "assistant",
+        "text": "Puedes conectarlos con una clave de API. Esta limitación solo afecta a la reutilización de suscripciones de consumo, no a los modelos que puedes elegir: cualquier modelo con un punto de conexión compatible con OpenAI Chat Completions que admita llamadas a herramientas puede configurarse directamente."
+      }
+    ]
+  }
+]

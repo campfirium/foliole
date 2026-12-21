@@ -1,0 +1,86 @@
+[
+  {
+    "title": "Qu’est-ce qu’Aide ?",
+    "messages": [
+      {
+        "role": "user",
+        "text": "Qu’est-ce qu’Aide ?"
+      },
+      {
+        "role": "assistant",
+        "text": "Aide est l’assistant IA intégré à l’application de bureau Foliole. Il se trouve dans la barre latérale droite afin que vous puissiez l’ouvrir à tout moment pendant que vous lisez ou organisez votre bibliothèque.\n\nIl fonctionne directement avec votre offre ChatGPT existante (en utilisant le quota Codex inclus dans votre offre), ou avec vos propres modèles compatibles OpenAI via une clé API."
+      },
+      {
+        "role": "user",
+        "text": "Puis-je l’utiliser directement dans cette démo en ligne ?"
+      },
+      {
+        "role": "assistant",
+        "text": "La démo en ligne n’affiche que des conversations d’exemple : l’expérience complète d’Aide est disponible dans l’application de bureau Foliole. Une fois installée, vous pouvez vous connecter avec votre compte ChatGPT ou ajouter une clé API pour commencer à l’utiliser."
+      }
+    ]
+  },
+  {
+    "title": "En quoi Aide est-il différent d’un assistant IA indépendant ?",
+    "messages": [
+      {
+        "role": "user",
+        "text": "En quoi Aide est-il différent d’un assistant IA indépendant ?"
+      },
+      {
+        "role": "assistant",
+        "text": "Un assistant indépendant ne voit que les extraits que vous lui collez. Aide travaille directement dans votre bibliothèque Foliole.\n\nLorsque vous liez un matériel, Aide joint selon vos réglages le contenu sélectionné, le texte environnant, la structure des chapitres ainsi que les extraits, annotations et cartes associés. Au-delà du sujet en cours, il peut remonter jusqu’à son sujet de base et aux autres matériels dérivés, et effectuer des recherches dans votre bibliothèque (y compris les PDF), vos documents externes et vos articles Feed dans le périmètre autorisé."
+      },
+      {
+        "role": "user",
+        "text": "S’il peut modifier directement ma bibliothèque, ne risque-t-il pas de dérégler mes matériels ?"
+      },
+      {
+        "role": "assistant",
+        "text": "Il n’effectue aucun changement de lui-même. Vous contrôlez individuellement chaque périmètre de lecture, la limite de lecture par réponse et chaque autorisation de modification. Avec **Confirmer avant d’effectuer des modifications** activé par défaut, Aide affiche une demande de confirmation indiquant la modification exacte avant de créer, modifier, déplacer ou enregistrer des règles, et n’agit qu’après votre accord."
+      }
+    ]
+  },
+  {
+    "title": "Que puis-je faire avec Aide ?",
+    "messages": [
+      {
+        "role": "user",
+        "text": "Que puis-je faire avec Aide ?"
+      },
+      {
+        "role": "assistant",
+        "text": "Que vous lisiez attentivement un matériel précis ou que vous lanciez une tâche sur l’ensemble de la bibliothèque, vous pouvez demander à Aide en langage naturel de :\n\n- **Lire en profondeur avec le contexte :** expliquer des passages sélectionnés, des formules ou des termes, répondre à des questions sur des captures d’écran collées, ou remonter au sujet de base pour vérifier le contexte.\n- **Rechercher entre plusieurs sources :** trouver des passages liés dans votre bibliothèque, vos PDF, vos documents externes et vos articles Feed, et comparer différents points de vue.\n- **Enregistrer les résultats dans la bibliothèque :** créer des extraits ancrés depuis un sujet, créer ou modifier des sujets, ou transformer des points clés en cartes questions-réponses lorsque vous le demandez explicitement.\n- **Organiser et réparer :** déplacer et réordonner des sujets et des dossiers, gérer des Dossiers virtuels et des Dives, restaurer des matériels depuis la Corbeille, ou inspecter une page web et enregistrer des règles de pages web pour corriger des importations ou des abonnements Feed défectueux."
+      },
+      {
+        "role": "user",
+        "text": "Si je réutilise souvent le même format ou la même méthode de lecture, dois-je tout réexpliquer à chaque fois ?"
+      },
+      {
+        "role": "assistant",
+        "text": "Non. En plus des instructions personnalisées globales dans les réglages, vous pouvez dire à Aide directement dans la conversation de traiter désormais ce type de tâche de cette façon, et il enregistrera ce processus en tant que compétence (Skill). Les compétences correspondantes s’activent automatiquement lors des échanges suivants et s’affichent sous la réponse ; vous pouvez aussi les modifier, les désactiver ou les supprimer dans la conversation à tout moment."
+      }
+    ]
+  },
+  {
+    "title": "Pourquoi uniquement les abonnements ChatGPT ?",
+    "messages": [
+      {
+        "role": "user",
+        "text": "Pourquoi uniquement les abonnements ChatGPT ?"
+      },
+      {
+        "role": "assistant",
+        "text": "La plupart des fournisseurs d’IA séparent strictement les abonnements grand public de la facturation par API. Ils ne proposent aucun moyen officiel permettant à des applications de bureau tierces de se connecter pour utiliser le quota d’un abonnement, et certains l’interdisent explicitement dans leurs conditions.\n\nOpenAI propose actuellement une intégration locale officielle de Codex permettant aux applications de bureau de se connecter avec un compte ChatGPT et d’utiliser le quota Codex inclus dans l’offre. Foliole s’appuie uniquement sur des intégrations officielles, stables et conformes aux conditions des fournisseurs, plutôt que sur des points d’accès non officiels ou des contournements de session susceptibles de casser sans préavis ou de mettre votre compte en danger."
+      },
+      {
+        "role": "user",
+        "text": "Et si je souhaite utiliser d’autres modèles ?"
+      },
+      {
+        "role": "assistant",
+        "text": "Vous pouvez les connecter avec une clé API. Cette limite ne concerne que la réutilisation d’un abonnement grand public, pas le choix des modèles : tout modèle disposant d’un point d’accès Chat Completions compatible OpenAI prenant en charge les appels d’outils peut être configuré directement."
+      }
+    ]
+  }
+]
