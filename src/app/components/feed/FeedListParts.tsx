@@ -128,7 +128,7 @@ export function FeedItemList({ activeId, hasMore = false, items, loaded = true, 
       <section aria-label={t('desktop.feed.title')} className="flex w-full flex-1 flex-col">
         <div role="list">
           <VirtualListSurface accountForOffset estimateSize={(index) => FEED_ROW_HEIGHT[rows[index]?.kind ?? 'post']} getItemKey={(row) => row.key}
-            items={rows} measureItems scrollElementRef={scrollRef} scrollToIndex={activeRow === -1 ? null : activeRow}
+            followEnd={false} items={rows} measureItems scrollElementRef={scrollRef} scrollToIndex={activeRow === -1 ? null : activeRow}
             renderItem={(row) => row.kind === 'heading' ? (
               <div aria-level={3} className={`pl-[18px] pr-3 pb-1 font-medium tabular-nums text-foreground/48 ${POST_META_CLASS_NAME} ${row.first ? 'pt-1.5' : 'pt-3.5'}`}
                 data-testid="feed-day-heading" role="heading">

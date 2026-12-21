@@ -14,6 +14,7 @@ interface VirtualListSurfaceVirtualProps<TItem> {
   position?: VirtualListPosition;
   pinnedItemKey?: string | null;
   className?: string;
+  followEnd?: boolean;
   estimateSize: (index: number) => number;
   getItemKey: (item: TItem) => string;
   items: readonly TItem[];
@@ -168,8 +169,9 @@ export function VirtualListSurfaceVirtual<TItem>(props: VirtualListSurfaceVirtua
   const [scrollElement, setScrollElement] = useState<HTMLElement | null>(null);
   useEffect(() => { setScrollElement(props.scrollElementRef.current); }, [props.scrollElementRef]);
   const getScrollElement = useCallback(() => scrollElement, [scrollElement]);
+  const followEnd = props.followEnd ?? (props.measureItems && !props.position);
   const pinnedToEndRef = useVirtualListEndPin({
-    enabled: props.measureItems && !props.position,
+    enabled: followEnd,
     scrollElementRef: props.scrollElementRef
   });
   const rangeExtractor = usePinnedRange(props.items.length, [props.scrollToIndex, props.scrollAnchorIndex, interactionIndex]);
@@ -180,7 +182,7 @@ export function VirtualListSurfaceVirtual<TItem>(props: VirtualListSurfaceVirtua
     getItemKey: getVirtualItemKey,
     getScrollElement,
     initialRect: { height: props.estimateSize(0) * 12, width: 0 },
-    onChange: () => scheduleEndPin(props.measureItems && !props.position, pinnedToEndRef, props.scrollElementRef),
+    onChange: () => scheduleEndPin(followEnd, pinnedToEndRef, props.scrollElementRef),
     overscan: props.overscan,
     rangeExtractor,
     useAnimationFrameWithResizeObserver: true

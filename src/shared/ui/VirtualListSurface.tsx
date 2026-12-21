@@ -24,6 +24,8 @@ interface VirtualListSurfaceProps<TItem> {
   autoScroll?: boolean;
   className?: string;
   enabled?: boolean;
+  /** Stay at the end as measured rows grow, like a chat; on by default for measured lists without a kept position. */
+  followEnd?: boolean;
   measureItems?: boolean;
   position?: VirtualListPosition;
   accountForOffset?: boolean;
@@ -71,6 +73,7 @@ export function VirtualListSurface<TItem>({
   className,
   enabled = true,
   estimateSize,
+  followEnd,
   getItemKey,
   items,
   measureItems = false,
@@ -95,6 +98,7 @@ export function VirtualListSurface<TItem>({
   return (
     <VirtualListSurfaceVirtual
       autoScroll={autoScroll}
+      {...(followEnd !== undefined ? { followEnd } : {})}
       accountForOffset={accountForOffset}
       {...(position ? { position } : {})}
       {...(pinnedItemKey !== undefined ? { pinnedItemKey } : {})}
