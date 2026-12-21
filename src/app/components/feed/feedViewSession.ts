@@ -37,12 +37,10 @@ export function useRevealActiveRowOnOpen(containerRef: RefObject<HTMLElement | n
   }, [activeKey, containerRef, rowCount]);
 }
 
-/**
- * A list drawn in part mounts its active row some frames after its rows arrive, and on attaching to its scroll
- * box puts the position back to the start. So the row is brought into view over several frames once it is there.
- */
+/** A list drawn in part mounts its active row some frames after its rows arrive; how long to wait for it. */
 const FOLLOW_ROW_FRAMES = 120;
-const FOLLOW_HELD_FRAMES = 4;
+/** On attaching to its scroll box that list puts the position back to the start; how long to watch for it. */
+const FOLLOW_HELD_FRAMES = 30;
 
 /**
  * Keeps the active row on screen when the selection moves (J/K, arrows). It acts once per selection,
@@ -50,26 +48,38 @@ const FOLLOW_HELD_FRAMES = 4;
  */
 export function useFollowActiveRow(containerRef: RefObject<HTMLElement | null>, activeKey: string | null, rowCount: number) {
   const followed = useRef<string | null>(null);
+  // Not tied to the effect below: the list may grow while the row just followed is still being held.
+  const frame = useRef(0);
+  useLayoutEffect(() => () => cancelAnimationFrame(frame.current), []);
   useLayoutEffect(() => {
     if (followed.current === activeKey) return;
+    cancelAnimationFrame(frame.current);
     if (!activeKey) {
       followed.current = null;
       if (containerRef.current) containerRef.current.scrollTop = 0;
       return;
     }
-    let frame = 0;
-    let waited = 0;
-    let held = 0;
-    const follow = () => {
+    let frames = 0;
+    let shownAt = 0;
+    const next = (run: () => void, limit: number) => {
+      if ((frames += 1) < limit) frame.current = requestAnimationFrame(run);
+    };
+    const reveal = () => {
       const row = containerRef.current?.querySelector<HTMLElement>(ACTIVE_ROW_SELECTOR);
-      if (row) {
-        row.scrollIntoView?.({ block: 'nearest' });
-        held += 1;
-      }
-      if (held === FOLLOW_HELD_FRAMES) followed.current = activeKey;
-      else if ((waited += 1) < FOLLOW_ROW_FRAMES) frame = requestAnimationFrame(follow);
+      row?.scrollIntoView?.({ block: 'nearest' });
+      return Boolean(row);
+    };
+    const hold = () => {
+      if (shownAt > 0 && containerRef.current?.scrollTop === 0) reveal();
+      next(hold, FOLLOW_HELD_FRAMES);
+    };
+    const follow = () => {
+      if (!reveal()) return next(follow, FOLLOW_ROW_FRAMES);
+      followed.current = activeKey;
+      shownAt = containerRef.current?.scrollTop ?? 0;
+      frames = 0;
+      next(hold, FOLLOW_HELD_FRAMES);
     };
     follow();
-    return () => cancelAnimationFrame(frame);
   }, [activeKey, containerRef, rowCount]);
 }
