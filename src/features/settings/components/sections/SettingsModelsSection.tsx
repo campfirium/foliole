@@ -6,6 +6,7 @@ import type {
 } from '../../../../../lib/platform/nativeAssistantContract';
 import { NATIVE_ASSISTANT_CODEX_MODEL_ID } from '../../../../../lib/platform/nativeAssistantModelSettingsContract';
 import { useTranslation } from '../../../../shared/localization/LocalizationProvider';
+import { useDemoRuntimeState } from '../../../../shared/platform/runtime/demoRuntime';
 import {
   AppStatusBadge,
   settingsActionTableClassName,
@@ -95,8 +96,10 @@ function ChatGptPlanRow(props: {
   onSelect: () => void;
 }) {
   const t = useTranslation();
-  const canConnect = props.connection === 'signed_out' || props.connection === 'connecting';
-  const canRetry = props.connection === 'unavailable' || props.connection === 'missing';
+  // The Demo cannot reach a model, so the row says where it works instead of reporting a failed check.
+  const { isDemo } = useDemoRuntimeState();
+  const canConnect = !isDemo && (props.connection === 'signed_out' || props.connection === 'connecting');
+  const canRetry = !isDemo && (props.connection === 'unavailable' || props.connection === 'missing');
   const label = t('settings.models.chatgpt.plan');
   return (
     <div className={settingsActionTableRowClassName(MODEL_COLUMNS)}>
@@ -109,10 +112,10 @@ function ChatGptPlanRow(props: {
       <strong className="text-ui-sm font-medium">{label}</strong>
       <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
         <span className="text-ui-sm text-foreground/60">{t('settings.models.chatgpt.allowance')}</span>
-        {canConnect || canRetry ? (
+        {isDemo || canConnect || canRetry ? (
           <AppStatusBadge
-            label={t(`settings.models.chatgpt.status.${props.connection}`)}
-            tone={codexStatusTone(props.connection)}
+            label={t(isDemo ? 'settings.about.diagnostic.desktopOnly' : `settings.models.chatgpt.status.${props.connection}`)}
+            tone={isDemo ? 'neutral' : codexStatusTone(props.connection)}
           />
         ) : null}
       </div>
@@ -132,7 +135,7 @@ function ChatGptPlanRow(props: {
             {t('settings.models.chatgpt.retry')}
           </SettingsButton>
         ) : null}
-        {canConnect || canRetry ? null : (
+        {isDemo || canConnect || canRetry ? null : (
           // Same shape as the custom rows' Test button so the connection column lines up; it is a status, not an action.
           <span aria-live="polite" className={settingsButtonClassName('pointer-events-none w-full px-2')} role="status">
             {t(`settings.models.chatgpt.status.${props.connection}`)}

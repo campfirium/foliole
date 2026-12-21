@@ -17,8 +17,13 @@ const assistantRuntime = vi.hoisted(() => ({
 
 vi.mock('../../../../shared/platform/assistantRuntime', () => assistantRuntime);
 
+const demoRuntime = vi.hoisted(() => ({ isDemo: false }));
+
+vi.mock('../../../../shared/platform/runtime/demoRuntime', () => ({ useDemoRuntimeState: () => demoRuntime }));
+
 beforeEach(() => {
   vi.clearAllMocks();
+  demoRuntime.isDemo = false;
   assistantRuntime.loadAssistantModelSettings.mockResolvedValue({
     models: [{
       api_key_length: 37,
@@ -128,4 +133,15 @@ it('explains an unavailable ChatGPT connection and lets the user check again', a
 
   fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
   expect(await screen.findByRole('button', { name: 'Connect' })).toBeEnabled();
+});
+
+it('says the ChatGPT plan works in the desktop app instead of reporting a failed check in the demo', async () => {
+  demoRuntime.isDemo = true;
+  renderWithLocalization(<SettingsModelsSection />);
+
+  expect(await screen.findByDisplayValue('model-a')).toBeInTheDocument();
+  expect(screen.getByText('Available in the desktop app.')).toBeInTheDocument();
+  expect(screen.queryByText('Connection check failed')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Check again' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Connect' })).not.toBeInTheDocument();
 });
