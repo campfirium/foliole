@@ -133,3 +133,33 @@ it('numbers release and dev work as one continuous history through merge-backs',
   const next = spawnSync('node', [SCRIPT_PATH, 'next'], { cwd: repoDir, encoding: 'utf8' });
   expect(next.stdout.trim()).toBe('000007');
 });
+
+it('stops numbering after 010000', { meta: { calibratedMs: 15_000 } }, async () => {
+  const repoDir = await mkdtemp(path.join(os.tmpdir(), 'foliole-sequence-'));
+  tempDirs.push(repoDir);
+  git(repoDir, 'init', '-b', 'dev');
+  git(repoDir, 'config', 'user.name', 'Sequence Test');
+  git(repoDir, 'config', 'user.email', 'sequence@example.com');
+  const seed = commit(repoDir, '009999 seed');
+  git(repoDir, 'update-ref', 'refs/remotes/origin/dev', seed);
+  const messagePath = path.join(repoDir, 'message.txt');
+  const check = async (subject) => {
+    await writeFile(messagePath, `${subject}\n`, 'utf8');
+    return checkMessage(repoDir, messagePath);
+  };
+  expect((await check('010000 last numbered')).status).toBe(0);
+  commit(repoDir, '010000 last numbered');
+
+  const over = await check('010001 one too many');
+  expect(over.status).not.toBe(0);
+  expect(over.stderr).toContain('commit numbering ended at 010000');
+  expect((await check('unnumbered work')).status).toBe(0);
+  const next = spawnSync('node', [SCRIPT_PATH, 'next'], { cwd: repoDir, encoding: 'utf8' });
+  expect(next.stdout.trim()).toBe('');
+
+  const head = commit(repoDir, 'unnumbered work');
+  const push = checkPush(repoDir, 'refs/heads/dev', head, 'refs/heads/dev', seed);
+  expect(push.status, push.stderr).toBe(0);
+  const extra = commit(repoDir, '010001 one too many');
+  expect(checkPush(repoDir, 'refs/heads/dev', extra, 'refs/heads/dev', seed).stderr).toContain('numbering ended');
+});

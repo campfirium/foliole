@@ -88,7 +88,7 @@ export async function integrateQaWorkspace({ repoRoot, validate, verifyRun = ver
       const sequence = execFileSync(process.execPath,
         [path.join(record.devRoot, 'scripts/git/check-commit-sequence.mjs'), 'next'],
         { cwd: record.devRoot, encoding: 'utf8' }).trim();
-      qaGit(record.devRoot, 'commit', '-m', `${sequence} integrate verified QA repairs`, '-m',
+      qaGit(record.devRoot, 'commit', '-m', [sequence, 'integrate verified QA repairs'].filter(Boolean).join(' '), '-m',
         'context: QA repairs were validated independently.\nchange: merge the verified QA prefix after affected integration checks.\nintent: return repairs without importing new development into QA.');
     }
   } catch (error) {

@@ -4,6 +4,7 @@
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 
 import {
+  LAST_SEQUENCE,
   formatSequence,
   getNextGlobalSequence,
   hasHead,
@@ -16,6 +17,7 @@ import {
 
 const ZERO_SHA = /^0{40}$/;
 const COMMIT_CONTEXT_PREFIX = '# foliole-commit-context: ';
+const RETIRED_MESSAGE = `commit numbering ended at ${formatSequence(LAST_SEQUENCE)}; write the subject without a number`;
 
 function getHeadSequence() {
   return hasHead() ? parseNumberedSubject(runGit(['show', '-s', '--format=%s', 'HEAD']).trim()) : null;
@@ -57,6 +59,11 @@ function checkCommitMessage(messagePath) {
     return;
   }
 
+  if (expected === null) {
+    console.error(`error: ${RETIRED_MESSAGE}.`);
+    process.exit(1);
+  }
+
   const expectedText = formatSequence(expected);
   const actualText = actual === null ? 'missing' : formatSequence(actual);
   console.error(`error: commit subject must start with next sequence ${expectedText}; got ${actualText}.`);
@@ -80,7 +87,9 @@ function checkReferenceUpdate({ oldSha, newSha, refName }) {
     if (isReferencedCommit(newSha)) return;
     const expected = getNextGlobalSequence({ exclude: [newSha] });
     if (newCommit.sequence !== expected) {
-      throw new Error(`${refName} new commit sequence must be ${formatSequence(expected)}.`);
+      throw new Error(expected === null
+        ? `${refName}: ${RETIRED_MESSAGE}.`
+        : `${refName} new commit sequence must be ${formatSequence(expected)}.`);
     }
     return;
   }
@@ -104,9 +113,14 @@ function readPushedCommits({ localSha, remoteSha }, extraArgs = []) {
 
 function checkUniqueSequences(commits, refName, taken) {
   const seen = new Set();
+  const retired = taken.has(LAST_SEQUENCE) || commits.some(({ sequence }) => sequence === LAST_SEQUENCE);
   commits.forEach(({ subject, sequence }) => {
     if (sequence === null) {
+      if (retired) return;
       throw new Error(`${refName} contains an unnumbered commit subject: ${subject}`);
+    }
+    if (sequence > LAST_SEQUENCE) {
+      throw new Error(`${refName}: ${RETIRED_MESSAGE}: ${subject}`);
     }
     if (taken.has(sequence) || seen.has(sequence)) {
       throw new Error(`${refName} contains duplicate sequence ${formatSequence(sequence)}.`);
@@ -131,7 +145,10 @@ function checkContinuousSequences(pushed, refName, taken) {
 }
 
 function checkIncreasingBranch(update) {
-  const sequences = readPushedCommits(update, ['--first-parent']).map(({ sequence }) => sequence).reverse();
+  const sequences = readPushedCommits(update, ['--first-parent'])
+    .map(({ sequence }) => sequence)
+    .filter((sequence) => sequence !== null)
+    .reverse();
   sequences.forEach((sequence, index) => {
     if (index > 0 && sequence <= sequences[index - 1]) {
       const previous = formatSequence(sequences[index - 1]);
@@ -179,7 +196,8 @@ function main() {
     return;
   }
   if (mode === 'next') {
-    console.log(formatSequence(getNextGlobalSequence()));
+    const next = getNextGlobalSequence();
+    console.log(next === null ? '' : formatSequence(next));
     return;
   }
   console.error('usage: check-commit-sequence.mjs commit-msg <message-file> | pre-push | reference-transaction <state> | next');

@@ -229,7 +229,7 @@ export function buildCommitNotePrompt({ sequence, task, evidence }) {
     '- Use skill: commit-note',
     'Prepare a commit message for the already staged git changes.',
     'Return only the final commit message block.',
-    `Required sequence prefix: ${sequence}`,
+    sequence ? `Required sequence prefix: ${sequence}` : 'Commit numbering has ended: do not prefix the subject with a number.',
     `Task hint: ${toEnglishTaskHint(task)}`,
     'Staged files:',
     filesPreview,
@@ -240,7 +240,7 @@ export function buildCommitNotePrompt({ sequence, task, evidence }) {
 
 function isValidCommitMessage(message, sequence) {
   const normalized = message.trim();
-  if (!normalized.startsWith(`${sequence} `)) {
+  if (sequence ? !normalized.startsWith(`${sequence} `) : /^\d{6}\s/.test(normalized)) {
     return false;
   }
   const lines = normalized.split('\n');
@@ -301,7 +301,7 @@ export function buildFallbackCommitMessage({ sequence, task, evidence }) {
   const intent = `intent: keep ${truncateWords(buildFileTopic(evidence.files) || 'the changed area', 6)} aligned with the staged implementation.`;
 
   return [
-    `${sequence} ${subject}`,
+    [sequence, subject].filter(Boolean).join(' '),
     '',
     context,
     change,
@@ -309,7 +309,13 @@ export function buildFallbackCommitMessage({ sequence, task, evidence }) {
   ].join('\n');
 }
 
+// Numbering ended at this value; an empty sequence means an unnumbered subject.
+const LAST_SEQUENCE = '010000';
+
 export async function getNextCommitSequence(cwd) {
+  const last = await runCommand('git', ['log', '--all', '-1', '--format=%h', `--grep=^${LAST_SEQUENCE} `], { cwd });
+  if (last.stdout.trim()) return '';
+
   const result = await runCommand('git', ['log', '--pretty=%s', '-n', '200'], { cwd });
   const subjects = result.stdout.split('\n');
   let maxSequence = 0;

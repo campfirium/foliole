@@ -77,11 +77,13 @@ function readStagedFiles(message) {
   const head = runGit(['rev-parse', '--verify', '-q', 'HEAD'], { allowFailure: true })?.trim();
   if (!head) return splitLines(runGit(['diff', '--cached', '--name-only', '--root']));
   const staged = splitLines(runGit(['diff', '--cached', '--name-only', 'HEAD']));
-  // An amend keeps the HEAD sequence; its files are HEAD's own plus whatever is staged now.
-  const sequence = message.split(/\r?\n/u)[0].match(SEQUENCE_SUBJECT)?.[1];
+  // An amend keeps the HEAD sequence (or, unnumbered, its subject); its files are HEAD's own plus whatever is staged now.
+  const subject = message.split(/\r?\n/u)[0];
+  const sequence = subject.match(SEQUENCE_SUBJECT)?.[1];
   const headSubject = runGit(['show', '-s', '--format=%s', 'HEAD']).trim();
   const headSequence = headSubject.match(SEQUENCE_SUBJECT)?.[1];
-  return sequence && sequence === headSequence ? [...new Set([...staged, ...readCommitFiles('HEAD')])] : staged;
+  const amends = sequence ? sequence === headSequence : subject === headSubject;
+  return amends ? [...new Set([...staged, ...readCommitFiles('HEAD')])] : staged;
 }
 
 function checkCommitMessage(messagePath) {

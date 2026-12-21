@@ -4,6 +4,8 @@ const NUMBERED_SUBJECT = /^(\d{6})\s+\S/;
 // Sequences are global across local and remote-tracking branches, so parallel
 // branches never reuse a number and merged history stays continuous.
 const SEQUENCE_REFS = ['refs/heads', 'refs/remotes'];
+// Numbering is retired: this is the final number, and commits after it are unnumbered.
+export const LAST_SEQUENCE = 10000;
 
 export function runGit(args) {
   const result = spawnSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
@@ -55,7 +57,8 @@ export function readGlobalSequences({ exclude = [] } = {}) {
 
 export function getNextGlobalSequence(options) {
   const numbers = [...readGlobalSequences(options).keys()];
-  return numbers.length > 0 ? Math.max(...numbers) + 1 : 1;
+  const next = numbers.length > 0 ? Math.max(...numbers) + 1 : 1;
+  return next > LAST_SEQUENCE ? null : next;
 }
 
 export function isReferencedCommit(revision) {
