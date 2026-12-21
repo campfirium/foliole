@@ -653,6 +653,143 @@ b {
   --app-scrollbar-thumb-hover-color: var(--role-sidebar-scrollbar-hover);
 }
 
+/* Reading mode Aide sits on the page like a margin note: the text's own background, a faint fading
+   spine instead of a full-height rule, quiet ink, and hairline outlines in place of grey fills. */
+[data-immersive-aide='true'] {
+  --immersive-aide-ink: var(--role-ink-rgb);
+  --immersive-aide-line: rgb(var(--immersive-aide-ink) / 0.11);
+  --immersive-aide-line-soft: rgb(var(--immersive-aide-ink) / 0.085);
+  --immersive-aide-line-focus: rgb(var(--immersive-aide-ink) / 0.24);
+  --immersive-aide-faint: rgb(var(--immersive-aide-ink) / 0.34);
+  --immersive-aide-muted: rgb(var(--immersive-aide-ink) / 0.48);
+}
+
+[data-immersive-aide='true']::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  z-index: 1;
+  width: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 3%,
+    rgb(var(--immersive-aide-ink) / 0.075) 16%,
+    rgb(var(--immersive-aide-ink) / 0.075) 84%,
+    transparent 97%
+  );
+}
+
+[data-immersive-aide='true'] > .workspace-region-main-sidebar {
+  background: var(--role-content-bg);
+  --app-surface: var(--role-content-bg);
+}
+
+[data-immersive-aide='true'] [data-panel-content-root='assistant'] header {
+  background: var(--role-content-bg);
+}
+
+[data-immersive-aide='true'] [data-panel-content-root='assistant'] header h2 {
+  font-size: 12.5px;
+  color: var(--immersive-aide-faint);
+}
+
+[data-immersive-aide='true'] [data-panel-content-root='assistant'] header button {
+  color: var(--immersive-aide-faint);
+}
+
+[data-immersive-aide='true'] [data-panel-content-root='assistant'] header button:hover {
+  color: rgb(var(--immersive-aide-ink));
+}
+
+[data-immersive-aide='true'] [data-panel-content-root='assistant'] .bg-divider {
+  display: none;
+}
+
+[data-immersive-aide='true'] [data-panel-content-root='assistant'] li .text-foreground\/88 {
+  color: rgb(var(--immersive-aide-ink) / 0.74);
+}
+
+[data-immersive-aide='true'] [data-message-role='user'] > p {
+  border: 1px solid var(--immersive-aide-line);
+  border-radius: 10px;
+  background: transparent;
+  color: rgb(var(--immersive-aide-ink) / 0.88);
+}
+
+[data-immersive-aide='true'] [data-message-role='assistant'] .text-foreground\/86 {
+  color: rgb(var(--immersive-aide-ink) / 0.78);
+}
+
+[data-immersive-aide='true'] [data-message-role] code {
+  background: rgb(var(--immersive-aide-ink) / 0.045);
+}
+
+[data-immersive-aide='true'] [data-message-role] > div.flex.items-center {
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+
+[data-immersive-aide='true'] [data-message-role]:hover > div.flex.items-center,
+[data-immersive-aide='true'] [data-message-role] > div.flex.items-center:focus-within {
+  opacity: 1;
+}
+
+[data-immersive-aide='true'] [data-panel-content-root='assistant'] .rounded-md.border-border {
+  border-color: var(--immersive-aide-line-soft);
+  background: transparent;
+  color: var(--immersive-aide-muted);
+}
+
+[data-immersive-aide='true'] [data-panel-content-root='assistant'] form {
+  border-color: var(--immersive-aide-line);
+  border-radius: 10px;
+  background: var(--role-content-bg);
+  box-shadow: none;
+}
+
+[data-immersive-aide='true'] [data-panel-content-root='assistant'] form:focus-within {
+  border-color: var(--immersive-aide-line-focus);
+}
+
+[data-immersive-aide='true'] [data-panel-content-root='assistant'] form button[type='submit'] {
+  border: 1px solid var(--immersive-aide-line);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--immersive-aide-muted);
+}
+
+[data-immersive-aide='true'] [data-panel-content-root='assistant'] form button[type='submit']:hover {
+  background: rgb(var(--immersive-aide-ink) / 0.03);
+  color: rgb(var(--immersive-aide-ink));
+}
+
+[data-immersive-aide-splitter='true'] [role='separator']::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 1.5px;
+  pointer-events: none;
+  background: transparent;
+  transition: background 0.14s ease;
+}
+
+[data-immersive-aide-splitter='true'] [role='separator']:hover::after {
+  background: linear-gradient(
+    to bottom,
+    transparent 4%,
+    rgb(var(--role-ink-rgb) / 0.26) 20%,
+    rgb(var(--role-ink-rgb) / 0.26) 80%,
+    transparent 96%
+  );
+}
+
+.workspace-resizing [data-immersive-aide-splitter='true'] [role='separator']::after {
+  background: rgb(var(--role-ink-rgb) / 0.36);
+}
+
 .workspace-bottom-region-grid [data-workspace-surface-column] {
   position: relative;
 }

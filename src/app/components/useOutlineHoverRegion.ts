@@ -25,6 +25,14 @@ function isPointerInsideOutline(event: MouseEvent, layer: HTMLElement, host: HTM
   return isPointInside(event.clientX, event.clientY, bounds);
 }
 
+// Controls over the document stay theirs, and Aide beside the text in reading mode keeps its own edge,
+// so resizing it never summons the outline.
+function isOutlineExcludedTarget(target: Element | null, layer: HTMLElement, host: HTMLElement) {
+  if (target?.closest('[data-immersive-aide]')) return true;
+  return host.contains(target) && !layer.contains(target)
+    && Boolean(target?.closest('button, a, input, textarea, select, [role="button"]'));
+}
+
 export function useOutlineHoverRegion(props: {
   isOpen: boolean;
   isPinned: boolean;
@@ -63,7 +71,7 @@ export function useOutlineHoverRegion(props: {
     const move = (event: MouseEvent) => {
       const target = event.target instanceof Element ? event.target : null;
       // The window-level listener also sees the pointer once it lands on the splitter beside the pane.
-      if (host.contains(target) && !layer.contains(target) && target?.closest('button, a, input, textarea, select, [role="button"]')) {
+      if (isOutlineExcludedTarget(target, layer, host)) {
         leave();
         return;
       }

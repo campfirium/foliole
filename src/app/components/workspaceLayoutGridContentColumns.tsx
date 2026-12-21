@@ -139,7 +139,7 @@ function renderImmersiveAideColumn(args: Pick<WorkspaceGridColumnProps, 'rightSi
     <WorkspaceSidebarFocusBoundary
       side="right" unavailable={false}
       data-immersive-aide="true"
-      className="relative col-start-2 row-start-1 flex min-w-0 flex-col overflow-hidden border-l border-border"
+      className="relative col-start-2 row-start-1 flex min-w-0 flex-col overflow-hidden"
       key="right-sidebar"
     >
       {null}

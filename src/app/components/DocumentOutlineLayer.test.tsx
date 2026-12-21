@@ -283,3 +283,24 @@ describe('DocumentOutlineLayer gutter styling', () => {
     expect(screen.getByLabelText('Topic outline')).toHaveClass('py-1');
   });
 });
+
+describe('DocumentOutlineLayer beside reading-mode Aide', () => {
+  it('leaves the splitter of Aide beside the text in reading mode to resizing', () => {
+    vi.useFakeTimers();
+    renderOutline('# Title\n## Section');
+    const zone = screen.getByLabelText('Document outline hover zone');
+    const host = zone.parentElement!;
+    vi.spyOn(zone, 'getBoundingClientRect').mockReturnValue({ left: 100, right: 200, top: 0, bottom: 400 } as DOMRect);
+    vi.spyOn(host, 'getBoundingClientRect').mockReturnValue({ left: 0, right: 200, top: 0, bottom: 400 } as DOMRect);
+    const aide = document.createElement('div');
+    aide.dataset.immersiveAide = 'true';
+    document.body.append(aide);
+    fireEvent.mouseMove(aide, { clientX: 204, clientY: 200 });
+    advanceOutlineOpenDelay();
+    expect(screen.getByLabelText('Topic outline').parentElement).toHaveAttribute('aria-hidden', 'true');
+    fireEvent.mouseMove(document.body, { clientX: 204, clientY: 200 });
+    advanceOutlineOpenDelay();
+    expect(screen.getByLabelText('Topic outline').parentElement).toHaveAttribute('aria-hidden', 'false');
+    aide.remove();
+  });
+});
