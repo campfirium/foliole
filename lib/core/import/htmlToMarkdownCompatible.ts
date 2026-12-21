@@ -211,11 +211,20 @@ function renderInlineNode(node: HtmlNode, warnings: Set<HtmlConversionWarning>, 
     const href = sanitizeMarkdownUrl(getAttribute(node, 'href'));
     const label = normalizeInline(inline);
     if (!href) return label;
+    if (isHeadingPermalink(label, href)) return '';
     return `[${label || href}](${href})`;
   }
   const superscriptFootnote = renderInlineSuperscriptFootnote(node);
   if (superscriptFootnote) return superscriptFootnote;
   return applyInlineFormatting(node, inline);
+}
+
+/**
+ * A heading's own anchor link, such as GitHub's link icon or Sphinx's pilcrow: it carries only an icon
+ * or a mark and points at a fragment, so written out it would leave the bare page address as text.
+ */
+function isHeadingPermalink(label: string, href: string) {
+  return href.includes('#') && (label === '' || /^[¶§#🔗]$/u.test(label));
 }
 
 function renderCodeFence(node: HtmlElement) {

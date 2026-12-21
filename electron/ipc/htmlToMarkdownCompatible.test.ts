@@ -76,6 +76,20 @@ it('does not invent link text for empty anchors without a destination', () => {
   expect(convertHtmlToMarkdownCompatible('<p>Before<a></a>After</p>').content).toBe('BeforeAfter');
 });
 
+it('drops heading permalink icons instead of writing their address as text', () => {
+  const github = [
+    '<div class="markdown-heading"><h2 class="heading-element">Local first</h2>',
+    '<a id="user-content-local-first" class="anchor" aria-label="Permalink: Local first" href="https://github.com/o/r/blob/dev/README.md#local-first">',
+    '<svg class="octicon octicon-link" aria-hidden="true"><path d="m7 3"></path></svg></a></div>',
+    '<p>No account.</p>'
+  ].join('');
+  expect(convertHtmlToMarkdownCompatible(github, { pageImport: true }).content).toBe('## Local first\n\nNo account.');
+  const sphinx = '<h2>Setup<a class="headerlink" href="#setup" title="Link to this heading">¶</a></h2>';
+  expect(convertHtmlToMarkdownCompatible(sphinx).content).toBe('## Setup');
+  expect(convertHtmlToMarkdownCompatible('<p>See <a href="https://example.com/a"></a></p>').content)
+    .toBe('See [https://example.com/a](https://example.com/a)');
+});
+
 describe('convertHtmlToMarkdownCompatible URL hygiene', () => {
   it('drops unsafe link and image URL protocols while keeping readable text', () => {
     const result = convertHtmlToMarkdownCompatible(`
