@@ -101,7 +101,7 @@ it('shows backup settings and backup list in the backups section', async () => {
   expect(screen.getByRole('heading', { name: 'Extra backup copy' })).toBeInTheDocument();
   expect(screen.getByText('Location')).toBeInTheDocument();
   expect(screen.getByText('Backup scope')).toBeInTheDocument();
-  expect(screen.getByText(/They do not restore external original files/)).toBeInTheDocument();
+  expect(screen.getByText(/They do not include files in the Attachments folder/)).toBeInTheDocument();
   expect(screen.getAllByDisplayValue('10')).toHaveLength(1);
   expect(screen.getByRole('button', { name: 'Create backup' }).className).not.toContain('min-w-[');
   expect(screen.getByText('Current')).toBeInTheDocument();
