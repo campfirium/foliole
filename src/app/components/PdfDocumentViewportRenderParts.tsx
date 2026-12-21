@@ -11,7 +11,6 @@ import { useTranslation } from '../../shared/localization/LocalizationProvider';
 import { PdfDocumentPages } from './PdfDocumentPages';
 import type { PdfSearchVisualHighlight } from './PdfDocumentSearch';
 import type { PdfPageElementsRef } from './PdfDocumentViewportParts';
-import { describePdfLoadError } from './pdfLoadError';
 import type { PdfPageDimensions } from './pdfPageDimensions';
 import type { PdfPageTextEntry } from './pdfPageText';
 import { PdfReadingViewDocument } from './PdfReadingViewDocument';
@@ -128,7 +127,7 @@ function renderPdfDocument(
         file={props.pdfSource}
         loading={null}
         noData={<p className="text-sm text-foreground/70">{noDataLabel}</p>}
-        onLoadError={(error) => props.onLoadError(describePdfLoadError(error, props.pdfSource))}
+        onLoadError={(error) => props.onLoadError(error.message || 'Failed to load PDF document.')}
         onLoadSuccess={handleDocumentLoadSuccess}
         options={getPdfDocumentOptions()}
       >

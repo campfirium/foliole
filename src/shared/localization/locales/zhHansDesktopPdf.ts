@@ -69,8 +69,6 @@ export const ZH_HANS_DESKTOP_PDF_TRANSLATIONS: Partial<Record<TranslationKey, st
   'desktop.pdf.export.failed': '无法导出这个 PDF。',
   'desktop.pdf.previewUnavailable': 'PDF 预览不可用',
   'desktop.pdf.retry': '重试',
-  'desktop.pdf.fileMissing.title': '这台电脑上找不到这个 PDF 文件',
-  'desktop.pdf.fileMissing.description': '主题还在，但附件文件夹里没有它的 PDF 文件。如果这个资料库来自另一台电脑，请把那台电脑附件文件夹里的文件复制到这台电脑的附件文件夹，然后点“重试”。',
   'desktop.pdf.loading.progress': 'PDF 阅读器进度',
   'desktop.pdf.failed.title': 'PDF 阅读器失败',
   'desktop.pdf.failed.description': '已找到这个 PDF 主题，但无法准备链接的文件。请重新导入或重新连接来源。',

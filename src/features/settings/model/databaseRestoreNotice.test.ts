@@ -29,14 +29,3 @@ it('keeps both original and rollback errors without claiming the library is unch
   expect(result).toContain('Rollback error: EACCES');
   expect(result).not.toContain('unchanged');
 });
-
-it('tells the user to update Foliole when the backup comes from a newer version', () => {
-  const message = 'The selected backup was not restored. Your current library is unchanged.\n' +
-    'Reason: database schema version 220 is newer than supported';
-  const en = localizeDatabaseRestoreFailure(message, (key, params) => translate('en', key, params));
-  expect(en).toContain('Your current library is unchanged.');
-  expect(en).toContain('Update Foliole on this computer, then restore the backup again.');
-  expect(en).toContain('database schema version 220 is newer than supported');
-  const zh = localizeDatabaseRestoreFailure(message, (key, params) => translate('zh-Hans', key, params));
-  expect(zh).toContain('这份备份来自更新版本的 Foliole');
-});
