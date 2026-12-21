@@ -25,7 +25,7 @@ function npmScript(words) {
 
 function classify(command) {
   const words = stripPrefix(command);
-  const bin = baseName(words[0] ?? '').replace(/\.(?:exe|cmd)$/u, '');
+  const bin = baseName(words[0] ?? '').replace(/\.(?:exe|cmd)$/u, '').toLowerCase();
   if (bin === 'vitest' || (['npx', 'pnpm', 'yarn', 'bunx'].includes(bin) && words[1] === 'vitest')) return 'unit';
   if (bin === 'npm') {
     const script = npmScript(words);
@@ -33,7 +33,7 @@ function classify(command) {
     if (SELF_GATED_SCRIPTS.has(script)) return 'self-gated';
     return null;
   }
-  if (bin === 'node') {
+  if (bin === 'node' || bin === 'electron') {
     const entry = words.slice(1).find((word) => !word.startsWith('-')) ?? '';
     if (endsWithAny(entry, SELF_GATED_FILES)) return 'self-gated';
     if (endsWithAny(entry, UNIT_TEST_FILES) || entry.replaceAll('\\', '/').includes('/vitest/')) return 'unit';

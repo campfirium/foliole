@@ -180,6 +180,6 @@ test('dragging a new selection that ends on an existing highlight annotates the 
   const children = await win.evaluate((topicId) => window.__folioleWorkspaceDebug?.listNodes?.()
     .map(({ id: nid }) => window.__folioleWorkspaceDebug?.getNode?.(nid))
     .filter((node) => node?.parentNodeId === topicId && Boolean(node.anchorLink))
-    .map((node) => ({ content: node!.content, text: (node!.anchorLink as any)?.locator?.originalText })), id);
+    .map((node) => ({ content: node!.content, text: (node!.anchorLink as { locator?: { originalText?: string } } | undefined)?.locator?.originalText })), id);
   expect(children).toHaveLength(2);
 });
