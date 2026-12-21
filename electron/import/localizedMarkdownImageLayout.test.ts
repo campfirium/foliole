@@ -45,3 +45,18 @@ it('keeps small and unknown-size images inline', () => {
     'Lead ![](asset://unknown.jpg) trailing'
   );
 });
+
+it('keeps a linked large image whole when it already occupies its own line', () => {
+  expect(layout('[![](https://cdn.example.com/image.jpg)](https://example.com/full.png)'))
+    .toBe('[![](asset://image.jpg)](https://example.com/full.png)');
+});
+
+it('moves a linked large image beside text as one piece, leaving its link intact', () => {
+  expect(layout('Lead [![](https://cdn.example.com/image.jpg)](https://example.com/a_(b).png) trailing'))
+    .toBe('Lead\n\n[![](asset://image.jpg)](https://example.com/a_(b).png)\n\ntrailing');
+});
+
+it('treats a lone bracket before an image as text when no link follows it', () => {
+  expect(layout('[![](https://cdn.example.com/image.jpg) trailing'))
+    .toBe('[\n\n![](asset://image.jpg)\n\ntrailing');
+});

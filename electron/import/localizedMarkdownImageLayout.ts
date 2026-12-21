@@ -34,6 +34,35 @@ function consumeInlineWhitespace(text: string, index: number) {
   return cursor;
 }
 
+/** Where the link wrapping an image ends, `](target)` right after it, or -1; the target may hold balanced parentheses. */
+function findWrappingLinkEnd(text: string, index: number) {
+  if (!text.startsWith('](', index)) return -1;
+  let depth = 0;
+  for (let cursor = index + 2; cursor < text.length; cursor += 1) {
+    const character = text[cursor];
+    if (character === '\n') return -1;
+    if (character === '(') depth += 1;
+    else if (character === ')') {
+      if (depth === 0) return cursor + 1;
+      depth -= 1;
+    }
+  }
+  return -1;
+}
+
+/**
+ * A linked image, `[![alt](src)](target)`, moves as one piece: its link brackets are not text beside the image,
+ * and a break inside them would undo the link.
+ */
+function findImageBlockRange(text: string, range: MarkdownImageRange) {
+  let labelStart = range.from;
+  while (labelStart > 0 && (text[labelStart - 1] === ' ' || text[labelStart - 1] === '\t')) labelStart -= 1;
+  if (text[labelStart - 1] !== '[') return range;
+  const labelEnd = consumeInlineWhitespace(text, range.to);
+  const linkEnd = findWrappingLinkEnd(text, labelEnd);
+  return linkEnd < 0 ? range : { from: labelStart - 1, to: linkEnd };
+}
+
 export function layoutLocalizedMarkdownImage(input: {
   imageMarkdown: string;
   markdown: string;
@@ -45,18 +74,18 @@ export function layoutLocalizedMarkdownImage(input: {
     return { before: input.textBeforeImage, cursor: input.range.to, image: input.imageMarkdown };
   }
 
-  const lineStart = findLineStart(input.markdown, input.range.from);
-  const lineEnd = findLineEnd(input.markdown, input.range.to);
-  const beforeOnLine = input.markdown.slice(lineStart, input.range.from);
-  const afterOnLine = input.markdown.slice(input.range.to, lineEnd);
-  const hasTextBefore = beforeOnLine.trim().length > 0;
-  const hasTextAfter = afterOnLine.trim().length > 0;
-  if (!hasTextBefore && !hasTextAfter) {
-    return { before: input.textBeforeImage, cursor: input.range.to, image: input.imageMarkdown };
-  }
-
-  const before = hasTextBefore ? `${input.textBeforeImage.replace(/[ \t]+$/u, '')}\n\n` : input.textBeforeImage;
-  const image = hasTextAfter ? `${input.imageMarkdown}\n\n` : input.imageMarkdown;
-  const cursor = hasTextAfter ? consumeInlineWhitespace(input.markdown, input.range.to) : input.range.to;
+  const linked = findImageBlockRange(input.markdown, input.range);
+  const prefix = input.markdown.slice(linked.from, input.range.from);
+  const block = prefix.length <= input.textBeforeImage.length ? linked : input.range;
+  const blockPrefix = input.markdown.slice(block.from, input.range.from);
+  const blockSuffix = input.markdown.slice(input.range.to, block.to);
+  const lineStart = findLineStart(input.markdown, block.from);
+  const lineEnd = findLineEnd(input.markdown, block.to);
+  const hasTextBefore = input.markdown.slice(lineStart, block.from).trim().length > 0;
+  const hasTextAfter = input.markdown.slice(block.to, lineEnd).trim().length > 0;
+  const textBeforeBlock = input.textBeforeImage.slice(0, input.textBeforeImage.length - blockPrefix.length);
+  const before = hasTextBefore ? `${textBeforeBlock.replace(/[ \t]+$/u, '')}\n\n${blockPrefix}` : input.textBeforeImage;
+  const image = `${input.imageMarkdown}${blockSuffix}${hasTextAfter ? '\n\n' : ''}`;
+  const cursor = hasTextAfter ? consumeInlineWhitespace(input.markdown, block.to) : block.to;
   return { before, cursor, image };
 }
