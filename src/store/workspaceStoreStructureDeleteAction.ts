@@ -43,7 +43,8 @@ function showTrashUndoNotice(entry: WorkspaceDeleteHistoryEntry, get: () => Work
     },
     {
       durationMs: TRASH_NOTICE_DURATION_MS,
-      presentation: 'trash-row'
+      presentation: 'trash-row',
+      restoreNodeId: entry.rootNodeId
     }
   );
 }

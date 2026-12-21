@@ -54,3 +54,23 @@ test('empties a large trash at once and keeps it empty after reload', async ({ d
     expect(await collectNode(desktopWindow, nodeId)).toBeNull();
   }
 });
+
+test('drops the restore action when the trash is emptied right after a deletion', async ({ desktopWindow }) => {
+  await expectWorkspaceShell(desktopWindow);
+  await desktopWindow.waitForFunction(() => Boolean(window.__folioleWorkspaceDebug));
+  await desktopWindow.evaluate(async () => {
+    await window.__folioleWorkspaceDebug?.seedNodes?.([
+      { content: '', id: 'undo-then-empty', kind: 'topic', title: 'Deleted then emptied' }
+    ]);
+    await window.__folioleWorkspaceDebug?.deleteNode?.('undo-then-empty');
+  });
+  const undo = desktopWindow.getByRole('button', { name: 'Restore last deleted item' });
+  await expect(undo).toBeVisible();
+
+  await desktopWindow.getByRole('treeitem', { name: /^(Trash|回收站|废纸篓)$/ }).click({ button: 'right' });
+  await desktopWindow.getByRole('menuitem', { name: /^(Empty trash|清空废纸篓)$/ }).click();
+  await desktopWindow.getByRole('dialog').getByRole('button', { name: /^(Empty trash|清空废纸篓)$/ }).click();
+
+  // Well inside the 8s undo window, so only the emptying can remove the button.
+  await expect(undo).toBeHidden({ timeout: 1_000 });
+});

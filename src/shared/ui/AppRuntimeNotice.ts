@@ -10,6 +10,8 @@ export interface AppRuntimeNoticeAction {
 export interface AppRuntimeNoticeOptions {
   durationMs?: number;
   presentation?: 'overlay' | 'trash-row';
+  /** Node the trash-row action restores; the action is offered only while that node is in Trash. */
+  restoreNodeId?: string;
   /** Shown before the main action; choosing it keeps the notice open. */
   secondaryAction?: AppRuntimeNoticeAction;
 }
@@ -21,6 +23,7 @@ interface AppRuntimeNoticeState {
   id: number;
   message: string;
   presentation?: 'overlay' | 'trash-row';
+  restoreNodeId?: string;
   tone: AppRuntimeNoticeTone;
 }
 
@@ -58,6 +61,7 @@ export function showAppRuntimeNotice(
     ...(options?.durationMs ? { durationMs: options.durationMs } : {}),
     message: trimmedMessage,
     ...(options?.presentation ? { presentation: options.presentation } : {}),
+    ...(options?.restoreNodeId ? { restoreNodeId: options.restoreNodeId } : {}),
     ...(options?.secondaryAction ? { secondaryAction: options.secondaryAction } : {}),
     tone
   };
