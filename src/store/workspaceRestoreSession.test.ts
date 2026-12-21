@@ -73,10 +73,11 @@ it('discards pre-restore pending snapshots and hands completion to the new rende
   stagePendingNodeSync({ nodeId: 'old-topic', updatedAt: '2026-09-15T00:00:00.000Z' } as never);
   const reload = vi.fn();
 
-  completeWorkspaceRestoreSession('restore-point.db', reload);
+  completeWorkspaceRestoreSession({ fileName: 'restore-point.db', attachmentNotice: 'other_computer' }, reload);
 
   expect(reload).toHaveBeenCalledOnce();
   expect(prepareWorkspaceRestoreHydrate()).toBe(true);
-  expect(consumeWorkspaceRestoreCompletion()).toBe('restore-point.db');
+  expect(consumeWorkspaceRestoreCompletion())
+    .toEqual({ fileName: 'restore-point.db', attachmentNotice: 'other_computer' });
   expect(consumeWorkspaceRestoreCompletion()).toBeNull();
 });

@@ -8,4 +8,5 @@ export interface NativeCssSnippetDirectory {
 export type NativeCssSnippetCommandMap = {
   [NATIVE_COMMANDS.listCssSnippetFiles]: { args: undefined; result: NativeCssSnippetDirectory };
   [NATIVE_COMMANDS.openCssSnippetFolder]: { args: undefined; result: null };
+  [NATIVE_COMMANDS.openAttachmentsFolder]: { args: undefined; result: null };
 };

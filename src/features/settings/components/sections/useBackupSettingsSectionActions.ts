@@ -158,8 +158,8 @@ async function restoreWorkspaceBackup(entry: DatabaseBackupEntry, args: BackupAc
   await runRestoreBackup(entry, args.setRestoringPath, (message) => {
     if (message) reportRestoreFailure(localizeDatabaseRestoreFailure(message, t), args, t);
     else args.setStatusMessage('');
-  }, async (fileName) => {
-    completeWorkspaceRestoreSession(fileName);
+  }, async (completion) => {
+    completeWorkspaceRestoreSession(completion);
   }, cancelWorkspaceRestoreSession, choice);
 }
 

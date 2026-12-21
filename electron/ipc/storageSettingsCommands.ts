@@ -1,7 +1,10 @@
+import fs from 'node:fs';
+
 import { shell, type BrowserWindow } from 'electron';
 
 import { LIBRARY_PATH_LOCATIONS } from '../../lib/platform/libraryPaths.js';
 import { NATIVE_COMMANDS } from '../../lib/platform/nativeCommands.js';
+import { resolveAttachmentAssetsDir } from '../attachments/resourceResolver.js';
 import { requestAutomaticBackupReconcile } from '../automaticBackupScheduler.js';
 import { loadBackupSettings, saveBackupSettings } from '../database/backupSettings.js';
 import { loadReadwiseHostAssignment } from '../database/readwiseHostAssignment.js';
@@ -184,6 +187,13 @@ async function openCssSnippetFolder() {
   return null;
 }
 
+async function openAttachmentsFolder() {
+  const directory = resolveAttachmentAssetsDir();
+  await fs.promises.mkdir(directory, { recursive: true });
+  if (await shell.openPath(directory)) throw new Error('Could not open the Attachments folder.');
+  return null;
+}
+
 async function handleSearchAliasCommand(command: string) {
   if (command === NATIVE_COMMANDS.loadSearchAliasFileStatus) return searchAliasMirrorStatus();
   if (command !== NATIVE_COMMANDS.openSearchAliasFile) return undefined;
@@ -206,6 +216,7 @@ export async function handleSettingsStorageCommand(
 ) {
   if (command === NATIVE_COMMANDS.listCssSnippetFiles) return listCssSnippetFiles(loadLibraryPathSettingsSync().library_home);
   if (command === NATIVE_COMMANDS.openCssSnippetFolder) return openCssSnippetFolder();
+  if (command === NATIVE_COMMANDS.openAttachmentsFolder) return openAttachmentsFolder();
   const externalSearchResult = handleSourceSettingsCommand(command, args);
   if (externalSearchResult !== undefined) return externalSearchResult;
   const syncGroupResult = handleSyncGroupCommand(command, args);

@@ -1,5 +1,6 @@
 import type { BackupRestoreSyncChoice } from '../../../../../lib/platform/backupRestoreSyncContract';
 import type { RuntimeSourceDispositionSummary } from '../../../../shared/platform/settingsRuntimeRepository';
+import type { WorkspaceRestoreCompletion } from '../../../../store/workspaceRestoreSession';
 import {
   createDatabaseBackup,
   exportSourceDispositions,
@@ -123,7 +124,7 @@ export async function runRestoreBackup(
   entry: DatabaseBackupEntry,
   setRestoringPath: (value: string) => void,
   setStatusMessage: (value: string) => void,
-  onRestored: (fileName: string) => Promise<void>,
+  onRestored: (completion: WorkspaceRestoreCompletion) => Promise<void>,
   onFailed: () => void = () => undefined,
   choice?: BackupRestoreSyncChoice
 ) {
@@ -143,7 +144,7 @@ export async function runRestoreBackup(
     return;
   }
   try {
-    await onRestored(entry.fileName);
+    await onRestored({ fileName: entry.fileName, attachmentNotice: result.value.attachmentNotice ?? null });
     setRestoringPath('');
   } catch {
     setStatusMessage('The backup was restored, but Foliole could not reload the library. Restart Foliole before making more changes.');

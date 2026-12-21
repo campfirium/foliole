@@ -40,8 +40,7 @@ import { initializeDatabase } from './migrate.js';
 import { cleanupOrphanedBackupSidecars } from './orphanedBackupSidecars.js';
 import {
   backupSqliteDatabase,
-  type SqliteBackupResult,
-  type SqliteRestoreResult
+  type SqliteBackupResult
 } from './sqliteBackupRestore.js';
 import { verifySqliteDatabaseFileOffMainThread } from './sqliteFileOffMainThread.js';
 
@@ -189,7 +188,7 @@ function reportSidecarCleanup(result: Awaited<ReturnType<typeof cleanupOrphanedB
 
 export async function restoreApplicationDatabaseBackup(
   options: RestoreApplicationDatabaseBackupOptions
-): Promise<SqliteRestoreResult> {
+): Promise<Awaited<ReturnType<typeof restoreDatabaseBackupInMaintenance>>> {
   const restoredAt = new Date().toISOString();
   const finishRestore = beginApplicationDatabaseRestore();
   let resumeLibraryTasks: (() => void) | null = null;

@@ -75,7 +75,7 @@ it('rebuilds the renderer session after a successful restore', async () => {
   fireEvent.click(restoreButton);
 
   await waitFor(() => expect(restoreDatabaseBackup).toHaveBeenCalledWith(defaultBackups[0]?.filePath, expect.objectContaining({ source: 'current', action: 'local' })));
-  await waitFor(() => expect(completeWorkspaceRestoreSession).toHaveBeenCalledWith(initialBackup.fileName));
+  await waitFor(() => expect(completeWorkspaceRestoreSession).toHaveBeenCalledWith({ fileName: initialBackup.fileName, attachmentNotice: null }));
   expect(cancelWorkspaceRestoreSession).not.toHaveBeenCalled();
   expect(listDatabaseBackups).toHaveBeenCalledTimes(1);
 });

@@ -67,6 +67,8 @@ export const EN_DESKTOP_PDF_TRANSLATIONS = {
   'desktop.pdf.export.failed': 'Could not export this PDF.',
   'desktop.pdf.previewUnavailable': 'PDF preview unavailable',
   'desktop.pdf.retry': 'Retry',
+  'desktop.pdf.fileMissing.title': 'PDF file not found',
+  'desktop.pdf.fileMissing.description': 'This PDF is missing from the Attachments folder on this computer.',
   'desktop.pdf.loading.progress': 'PDF reader progress',
   'desktop.pdf.failed.title': 'PDF reader failed',
   'desktop.pdf.failed.description': 'The PDF topic was found, but the linked file could not be prepared. Re-import or reconnect the source.',

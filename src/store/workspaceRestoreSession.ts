@@ -1,3 +1,5 @@
+import type { NativeRestoreAttachmentNotice } from '../../lib/platform/nativeUtilityContract';
+import { readRestoreAttachmentNotice } from '../../lib/platform/restoreAttachmentNotice';
 import {
   freezeWorkspaceRuntimeWrites,
   unfreezeWorkspaceRuntimeWrites,
@@ -15,7 +17,13 @@ import {
   replayPendingWorkspaceNodeSync
 } from '../shared/platform/workspaceRuntimeRepository';
 
+
 const RESTORE_HANDOFF_KEY = 'foliole-workspace-restore-handoff-v1';
+
+export interface WorkspaceRestoreCompletion {
+  fileName: string;
+  attachmentNotice: NativeRestoreAttachmentNotice | null;
+}
 let restoreSessionActive = false;
 
 type WorkspaceRestoreWindow = Window & {
@@ -67,10 +75,11 @@ export function cancelWorkspaceRestoreSession() {
   restoreSessionActive = false;
 }
 
-export function completeWorkspaceRestoreSession(fileName: string, reload = () => window.location.reload()) {
+export function completeWorkspaceRestoreSession(completion: WorkspaceRestoreCompletion,
+  reload = () => window.location.reload()) {
   discardPendingWorkspaceNodeSync();
   discardPendingWorkspaceDurableMutations();
-  getSessionStorage()?.setItem(RESTORE_HANDOFF_KEY, JSON.stringify({ fileName }));
+  getSessionStorage()?.setItem(RESTORE_HANDOFF_KEY, JSON.stringify(completion));
   reload();
 }
 
@@ -85,15 +94,15 @@ export function isWorkspaceRestoreHydratePending() {
   return Boolean(getSessionStorage()?.getItem(RESTORE_HANDOFF_KEY));
 }
 
-export function consumeWorkspaceRestoreCompletion() {
+export function consumeWorkspaceRestoreCompletion(): WorkspaceRestoreCompletion | null {
   const storage = getSessionStorage();
   const raw = storage?.getItem(RESTORE_HANDOFF_KEY);
   if (!raw) return null;
   try {
-    const fileName = (JSON.parse(raw) as { fileName?: unknown }).fileName;
+    const { fileName, attachmentNotice } = JSON.parse(raw) as { fileName?: unknown; attachmentNotice?: unknown };
     if (typeof fileName !== 'string' || !fileName.trim()) return null;
     storage?.removeItem(RESTORE_HANDOFF_KEY);
-    return fileName;
+    return { fileName, attachmentNotice: readRestoreAttachmentNotice(attachmentNotice) };
   } catch {
     return null;
   }

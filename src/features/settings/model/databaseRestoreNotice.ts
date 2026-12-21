@@ -22,6 +22,10 @@ export function localizeDatabaseRestoreFailure(message: string, t: Translate) {
   const summary = localizeOutcome(outcome, t);
   if (!details.length) return summary;
   const [reason = '', ...rollback] = details.join('\nReason: ').split('\nRollback: ');
+  // Nothing was touched yet, and the remedy is fully stated: the schema detail stays in the diagnostic log.
+  if (/schema version \d+ is newer than supported/u.test(reason) && !rollback.length) {
+    return t('settings.backups.restore.failure.newerVersion');
+  }
   return `${summary}\n${t('settings.backups.restore.failure.reason', { reason: describeReason(reason, t) })}` +
     (rollback.length ? `\n${t('settings.backups.restore.failure.rollbackReason', { reason: rollback.join('\nRollback: ') })}` : '');
 }

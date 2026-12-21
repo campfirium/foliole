@@ -6,4 +6,5 @@ export const NATIVE_LOCAL_FILE_COMMANDS = {
   removeLocalFiles: 'remove_local_files',
   listCssSnippetFiles: 'list_css_snippet_files',
   openCssSnippetFolder: 'open_css_snippet_folder',
+  openAttachmentsFolder: 'open_attachments_folder',
 } as const;

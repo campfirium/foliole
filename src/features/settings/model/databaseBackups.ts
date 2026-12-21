@@ -1,4 +1,5 @@
 import type { BackupRestoreSyncChoice } from '../../../../lib/platform/backupRestoreSyncContract';
+import { readRestoreAttachmentNotice } from '../../../../lib/platform/restoreAttachmentNotice';
 import {
   createDatabaseBackupInRuntime,
   hasSettingsRuntimeRepository,
@@ -164,7 +165,7 @@ function normalizeSqliteRestoreResult(value: unknown): RuntimeSqliteRestoreResul
   if (!sourcePath || !targetPath || totalPages === null || remainingPages === null) {
     return null;
   }
-  return { sourcePath, targetPath, totalPages, remainingPages };
+  return { sourcePath, targetPath, totalPages, remainingPages, attachmentNotice: readRestoreAttachmentNotice(payload.attachmentNotice) };
 }
 
 function readErrorMessage(error: unknown) {

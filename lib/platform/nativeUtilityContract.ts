@@ -236,9 +236,13 @@ export interface NativeSqliteBackupEntry {
   updatedAt: string;
 }
 
+/** Shown once after a restore when the restored library's attachment files are likely not on this computer. */
+export type NativeRestoreAttachmentNotice = 'other_computer' | 'empty_folder';
+
 export interface NativeSqliteRestoreResult {
   sourcePath: string;
   targetPath: string;
   totalPages: number;
   remainingPages: number;
+  attachmentNotice?: NativeRestoreAttachmentNotice | null;
 }

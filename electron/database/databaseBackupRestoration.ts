@@ -1,8 +1,11 @@
 import path from 'node:path';
 
 import { SEED_ATTACHMENT_PARSE_QUEUE } from '../../lib/core/database/attachmentDemandSchema.js';
+import type { DatabaseDriver } from '../../lib/core/database/driver.js';
 import { readForegroundTimePreservation } from '../../lib/core/database/foregroundTimeRestore.js';
 import type { BackupRestoreSyncChoice } from '../../lib/platform/backupRestoreSyncContract.js';
+import type { NativeRestoreAttachmentNotice } from '../../lib/platform/nativeUtilityContract.js';
+import { resolveAttachmentAssetsDir } from '../attachments/resourceResolver.js';
 
 import { retainReadwiseOwnerAfterBackupRestore } from './backupRestoreReadwiseOwner.js';
 import { snapshotBackupRestoreSource } from './backupRestoreSourceSnapshot.js';
@@ -29,6 +32,7 @@ import {
 } from './managedSafetySnapshots.js';
 import { initializeDatabase } from './migrate.js';
 import { loadReadwiseHostAssignment } from './readwiseHostAssignment.js';
+import { decideRestoreAttachmentNotice, readBackupHostName } from './restoreAttachmentNotice.js';
 import { backupNeedsStoredDataImageMigration, convertRestoredLibraryDataImages } from './restoredLibraryDataImages.js';
 import { rebuildRestoredLibrarySearchIndex } from './restoredLibrarySearchIndex.js';
 import { startSearchAliasMirror } from './searchAliasMirror.js';
@@ -40,11 +44,14 @@ import {
 
 export async function restoreDatabaseBackupInMaintenance(
   sourcePath: string, restoredAt = new Date().toISOString(), choice?: BackupRestoreSyncChoice
-): Promise<SqliteRestoreResult> {
+): Promise<RestoredBackupResult> {
   return withDesktopForegroundTimeMaintenance(() => restoreBackup(sourcePath, restoredAt, choice));
 }
 
-async function restoreBackup(sourcePath: string, restoredAt: string, choice?: BackupRestoreSyncChoice): Promise<SqliteRestoreResult> {
+type RestoredBackupResult = SqliteRestoreResult & { attachmentNotice: NativeRestoreAttachmentNotice | null };
+
+async function restoreBackup(sourcePath: string, restoredAt: string,
+  choice?: BackupRestoreSyncChoice): Promise<RestoredBackupResult> {
   const connection = openDatabaseConnection();
   const foregroundTime = await readForegroundTimePreservation(createBetterSqliteDbPort(connection.sqlite));
   const targetPath = connection.dbPath;
@@ -61,7 +68,8 @@ async function restoreBackup(sourcePath: string, restoredAt: string, choice?: Ba
     const selection = await selectBackupRestoreSync({ sourcePath, databasePath,
       targetPath, current: connection.driver, ...(choice ? { choice } : {}) });
     const convertImages = backupNeedsStoredDataImageMigration(databasePath);
-    await prepareForegroundTimeBackupCandidate(databasePath, foregroundTime, loadOrCreateDesktopHostName());
+    const hosts = { current: loadOrCreateDesktopHostName(), backup: readBackupHostName(databasePath) };
+    await prepareForegroundTimeBackupCandidate(databasePath, foregroundTime, hosts.current);
     safetySnapshot = await createManagedSafetySnapshotWithBackup({
       destinationDirectory: backupDirectory,
       reason: 'pre-restore',
@@ -79,7 +87,8 @@ async function restoreBackup(sourcePath: string, restoredAt: string, choice?: Ba
     await startSearchAliasMirror('restore');
     retainReadwiseOwnerAfterBackupRestore(wasLocalReadwiseOwner);
     clearDatabaseConnectionUnavailable();
-    return { ...result, sourcePath: path.resolve(sourcePath) };
+    const attachmentNotice = await readRestoreAttachmentNotice(restored.driver, hosts.backup, hosts.current);
+    return { ...result, sourcePath: path.resolve(sourcePath), attachmentNotice };
   } catch (error) {
     if (!connectionClosed || !safetySnapshot) {
       console.error('[backup] restore failed before database replacement', error);
@@ -99,6 +108,19 @@ async function restoreBackup(sourcePath: string, restoredAt: string, choice?: Ba
       backupDirectory, replacementComplete, settings: backupSettings,
       snapshot: safetySnapshot, sourcePath
     });
+  }
+}
+
+/** A hint for the completion dialog only: failing to work it out never fails a finished restore. */
+async function readRestoreAttachmentNotice(driver: DatabaseDriver, backupHostName: string | null,
+  currentHostName: string) {
+  try {
+    let assetsDir: string | null = null;
+    try { assetsDir = resolveAttachmentAssetsDir(); } catch { assetsDir = null; }
+    return await decideRestoreAttachmentNotice({ driver, backupHostName, currentHostName, assetsDir });
+  } catch (error) {
+    console.warn('[backup] could not check attachment files after restore', error);
+    return null;
   }
 }
 

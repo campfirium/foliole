@@ -10,6 +10,7 @@ export const NATIVE_BACKUP_COMMAND_REGISTRY = [
   { command: NATIVE_COMMANDS.listSqliteBackups, route: 'storage', capability: 'read' },
   { command: NATIVE_COMMANDS.backupSqliteDatabase, route: 'storage', capability: 'filesystemWrite' },
   { command: NATIVE_COMMANDS.restoreSqliteDatabase, route: 'storage', capability: 'restoreMutation' },
+  { command: NATIVE_COMMANDS.openAttachmentsFolder, route: 'storage', capability: 'filesystemOpen' },
   { command: NATIVE_COMMANDS.compactSqliteDatabase, route: 'storage', capability: 'restoreMutation' },
   { command: NATIVE_COMMANDS.pickLibraryMergeSource, route: 'storage', capability: 'read' },
   { command: NATIVE_COMMANDS.pickLibraryMergeAttachments, route: 'storage', capability: 'read' },

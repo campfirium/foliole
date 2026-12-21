@@ -38,6 +38,7 @@ vi.mock('./PdfOfficialTextLayer', () => ({ PdfOfficialTextLayer: () => null }));
 
 import { PdfDocumentErrorState } from './PdfDocumentErrorState';
 import { PdfDocumentViewport } from './PdfDocumentViewport';
+import { describePdfLoadError } from './pdfLoadError';
 import { PdfVisualExcerptRuntimeProvider } from './PdfVisualExcerptRuntime';
 
 function buildViewportProps(loadError: string | null, onRetryLoad: () => void) {
@@ -108,6 +109,25 @@ describe('PdfDocumentViewport error state', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRetry).toHaveBeenCalledTimes(2);
+  });
+
+  it('explains a library PDF whose file is missing on this computer instead of the raw server response', () => {
+    const missing = Object.assign(new Error('Unexpected server response (404) while retrieving PDF "x".'), { missing: true });
+    const loadError = describePdfLoadError(missing, 'foliole-asset://attachment/abc.pdf');
+
+    renderWithLocalization(<PdfDocumentErrorState loadError={loadError} onRetry={() => undefined} />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('PDF file not found');
+    expect(screen.getByRole('alert')).toHaveTextContent('This PDF is missing from the Attachments folder on this computer.');
+    expect(screen.getByRole('alert')).not.toHaveTextContent('404');
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+  });
+
+  it('keeps the pdf.js message for failures that are not a missing library file', () => {
+    const missingRemote = Object.assign(new Error('Unexpected server response (404).'), { missing: true });
+    expect(describePdfLoadError(missingRemote, 'https://example.com/a.pdf')).toBe('Unexpected server response (404).');
+    expect(describePdfLoadError(new Error('Invalid PDF structure.'), 'foliole-asset://attachment/abc.pdf'))
+      .toBe('Invalid PDF structure.');
   });
 
   it('remounts the PDF document after retry clears the load error', async () => {
