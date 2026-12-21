@@ -23,6 +23,8 @@ type ThreadListProps = {
   onSelectRecord: (record: NativeAssistantThreadIndexRecord) => void;
   onRemoveRecord: (record: NativeAssistantThreadIndexRecord) => void;
   removingThreadId: string | null;
+  /** Keeps the material line's height on rows that link no material. */
+  reserveMaterialLine?: boolean;
 };
 
 export function WorkspaceRightSidebarAssistantThreadList(props: ThreadListProps) {
@@ -54,7 +56,7 @@ function AssistantHistoryRow({ record, list }: { record: NativeAssistantThreadIn
     >
       <div className="min-w-0">
         <AssistantHistorySelect active={active} record={record} onSelect={() => list.onSelectRecord(record)} />
-        <div className="mt-0.5 empty:hidden">
+        <div className={cn('mt-0.5', list.reserveMaterialLine ? 'min-h-5' : 'empty:hidden')}>
           <WorkspaceRightSidebarAssistantMaterialTags
             appearance="history"
             location={record.location}

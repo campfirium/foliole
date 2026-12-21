@@ -104,6 +104,7 @@ function DemoAideBody(props: {
           records={props.demo.threads.map((thread) =>
             toDemoAideRecord(thread.id, thread.title, thread.messages[1]?.text ?? ''))}
           removingThreadId={null}
+          reserveMaterialLine
           selectedThreadId={null}
         />
       )}
