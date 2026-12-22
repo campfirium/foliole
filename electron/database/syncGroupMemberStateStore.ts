@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { restoreHeardWhileAdopting } from '../../lib/core/sync/syncGroupAdoptionSource.js';
 import { selfReportsDeparture } from '../../lib/core/sync/syncGroupDepartureNotice.js';
 import { mergedSyncGroupDeviceMembership, selfReportsNewerMembership, supersededRemovalStatements,
   SYNC_GROUP_DEVICE_MEMBERSHIP_UPDATE_SQL } from '../../lib/core/sync/syncGroupDeviceMembership.js';
@@ -115,7 +116,8 @@ export function applyDesktopSyncGroupMemberState(
   driver.transaction(() => {
     saveDesktopSyncGroupPeerAdoption(driver, local, incoming, now);
     const localRestore = settleUnreceivableDesktopSyncGroupRestore(driver,
-      receiveDesktopSyncGroupRestoreState(driver, incoming.group_id, incoming.restore), incoming, now);
+      receiveDesktopSyncGroupRestoreState(driver, incoming.group_id,
+        restoreHeardWhileAdopting(local.adopting_from, incoming)), incoming, now);
     // Coverage is plain fact; even a peer that may not sync yet tells this device how far the group moved.
     if (!local.adopting_from) {
       mergeDesktopSyncGroupCoverage(driver, incoming.group_id, incoming.coverage);
@@ -251,7 +253,8 @@ function mergeNotReadySender(incoming: SyncGroupMemberStatePayload, local: SyncG
   const existing = openDatabaseConnection().driver.queryOne<{ joined_at: string }>(
     'SELECT joined_at FROM sync_group_devices WHERE group_id = ? AND device_identity_key = ?',
     [incoming.group_id, senderId]);
-  const departs = !local.adopting_from && selfReportsDeparture(existing, own);
+  // The provider's own departure is what lets another member take its place.
+  const departs = (!local.adopting_from || local.adopting_from === senderId) && selfReportsDeparture(existing, own);
   const returns = own.state === 'active' &&
     (receivesLocalRestore || (!local.adopting_from && selfReportsNewerMembership(existing, own)));
   if (departs || returns) {

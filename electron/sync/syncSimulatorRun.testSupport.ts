@@ -86,11 +86,16 @@ export async function withWorld<T>(seed: number, ids: (next: (() => string) | nu
   }
 }
 
-/** A phone whose provider left cannot finish receiving; the app offers to leave, which its user then does. */
+/**
+ * A phone whose provider left goes on from another computer that knows. When the notice reached none, it cannot
+ * finish receiving; the app offers to leave, which its user then does.
+ */
 async function abandonStrandedPhones(world: SimWorld) {
   for (const phone of world.devices.filter(device => !device.desktop && isMember(device))) {
     const provider = adoptionOf(phone)?.providerDeviceId;
     if (!provider || world.members.some(member => member.peer.deviceId === provider)) continue;
+    if (world.members.some(member => member.desktop && member.peer.sqlite.prepare(`SELECT 1 FROM sync_group_devices
+      WHERE device_identity_key = ? AND state = 'left'`).get(provider))) continue;
     world.trace.push(`${phone.id} gives up receiving from a computer that left`);
     await leave(world, phone);
   }

@@ -1,9 +1,12 @@
+import { replaceDepartedAdoptionProvider } from '../../lib/core/sync/syncGroupAdoptionSource.js';
 import { parseSyncGroupMemberState } from '../../lib/platform/syncGroupMemberStateContract.js';
 import type { SyncGroupMemberStatePayload } from '../../lib/platform/syncGroupMemberStateContract.js';
 import { evaluateSyncProtocolCompatibility } from '../../lib/platform/syncProtocolContract.js';
+import { isMobileSyncPlatform } from '../../lib/platform/syncSchedulingPlatform.js';
 import { syncWireDeviceId } from '../../lib/platform/syncWireDeviceId.js';
 import { syncMemberStateReplySender } from '../../lib/platform/syncWireDeviceResolution.js';
-import { runWithDatabaseConnectionOwner } from '../database/connection.js';
+import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
+import { openDatabaseConnection, runWithDatabaseConnectionOwner } from '../database/connection.js';
 import {
   applyDesktopSyncGroupMemberState,
   isDesktopSyncGroupDeviceBlocked,
@@ -18,7 +21,8 @@ import {
   markDesktopSyncGroupMemberStateReady,
   revokeDesktopSyncGroupMemberStateReadiness
 } from './desktopSyncGroupMemberStateReadiness.js';
-import type { DesktopSyncGroupPeer } from './desktopSyncGroupRoutes.js';
+import { loadDesktopSyncGroupPhoneEndpoints } from './desktopSyncGroupPhoneEndpoints.js';
+import { type DesktopSyncGroupPeer, loadDesktopSyncGroupRoutes } from './desktopSyncGroupRoutes.js';
 import { loadDesktopWorkgroupKey } from './workgroupKeyStore.js';
 
 export const SYNC_GROUP_MEMBER_STATE_PATH = '/sync-group/member-state';
@@ -29,7 +33,7 @@ export function acceptDesktopSyncGroupMemberState(bodyText: string, authenticate
   updateMemberStateReadiness(incoming, applied, authenticatedDeviceId);
   if (applied.watchedDecisionReceived && !applied.localExited) scheduleWatchedDecisionSync();
   // A phone reporting in is in the foreground, so a replacement of this library with its data can go on.
-  if (!applied.localExited) scheduleAdoptionResume(authenticatedDeviceId);
+  if (!applied.localExited) scheduleAdoptionResume(incoming, receivesFromAnother(applied.state, authenticatedDeviceId));
   if (!applied.normalSyncReady && applied.state.restore && !applied.state.restore.applied) {
     scheduleRestoreSync();
   }
@@ -48,9 +52,20 @@ function updateMemberStateReadiness(incoming: SyncGroupMemberStatePayload,
   else revokeDesktopSyncGroupMemberStateReadiness(authenticatedDeviceId);
 }
 
-function scheduleAdoptionResume(deviceId: string) {
-  void import('./desktopPhoneAdoptionResume.js').then(({ schedulePhoneAdoptionResume }) =>
-    schedulePhoneAdoptionResume(syncWireDeviceId(deviceId)));
+const receivesFromAnother = (local: SyncGroupMemberStatePayload, deviceId: string) =>
+  Boolean(local.adopting_from && local.adopting_from !== deviceId);
+
+function scheduleAdoptionResume(incoming: SyncGroupMemberStatePayload, receivesElsewhere: boolean) {
+  const deviceId = incoming.sender_device_identity_key;
+  void import('./desktopPhoneAdoptionResume.js').then(async ({ schedulePhoneAdoptionResume }) => {
+    // This computer dials neither a phone nor a lower-ranked computer by itself, so such a member stands in when it reports.
+    const peer = receivesElsewhere && [...loadDesktopSyncGroupRoutes(incoming.group_id),
+      ...loadDesktopSyncGroupPhoneEndpoints(incoming.group_id)].find(known => known.peer_device_id === deviceId);
+    if (peer && await takeOverAdoption(incoming, peer.endpoint_url) && !isMobileSyncPlatform(peer.peer_platform)) {
+      scheduleRestoreSync();
+    }
+    schedulePhoneAdoptionResume(syncWireDeviceId(deviceId));
+  }).catch(error => console.info('[sync-group] receiving the group data will retry', error));
 }
 
 function scheduleRestoreSync() {
@@ -79,7 +94,22 @@ function scheduleWatchedDecisionSync() {
   });
 }
 
+/** Lets this member stand in when the one this computer was joining from is gone; true when it now does. */
+async function takeOverAdoption(incoming: SyncGroupMemberStatePayload, endpointUrl: string) {
+  return Boolean(await runWithDatabaseConnectionOwner(() => createBetterSqliteDbPort(openDatabaseConnection().sqlite)
+    .transaction(tx => replaceDepartedAdoptionProvider(tx, incoming, endpointUrl))));
+}
+
 export async function exchangeDesktopSyncGroupMemberState(peer: DesktopSyncGroupPeer, assertCurrent?: () => void) {
+  const { result, receivesElsewhere } = await exchangeOnce(peer, assertCurrent);
+  // The peer serves this computer only once it has been told that the library now comes from it.
+  if (receivesElsewhere && await takeOverAdoption(result.peerState, peer.endpoint_url)) {
+    return (await exchangeOnce(peer, assertCurrent)).result;
+  }
+  return result;
+}
+
+async function exchangeOnce(peer: DesktopSyncGroupPeer, assertCurrent?: () => void) {
   const request = await runWithDatabaseConnectionOwner(() => {
     assertCurrent?.();
     const workgroup = loadDesktopWorkgroupKey(peer.group_id);
@@ -100,7 +130,7 @@ export async function exchangeDesktopSyncGroupMemberState(peer: DesktopSyncGroup
     pathWithQuery: SYNC_GROUP_MEMBER_STATE_PATH,
     secret: request.secret
   });
-  const result = await runWithDatabaseConnectionOwner(() => {
+  const { receivesElsewhere, ...result } = await runWithDatabaseConnectionOwner(() => {
     assertCurrent?.();
     const peerDeviceId = syncMemberStateReplySender(peer.peer_device_id, payload);
     const incoming = readCompatibleMemberState(payload, peerDeviceId);
@@ -109,6 +139,7 @@ export async function exchangeDesktopSyncGroupMemberState(peer: DesktopSyncGroup
     if (localRestore && !localRestore.applied) clearDesktopSyncGroupMemberStateReadiness();
     else updateMemberStateReadiness(incoming, applied, peerDeviceId);
     return {
+      receivesElsewhere: receivesFromAnother(applied.state, peerDeviceId),
       localLibraryEpoch: request.localLibraryEpoch,
       peerDeviceId,
       peerState: incoming,
@@ -126,7 +157,7 @@ export async function exchangeDesktopSyncGroupMemberState(peer: DesktopSyncGroup
   });
   if (result.watchedDecisionReceived && !result.localExited) scheduleWatchedDecisionSync();
   await refreshKeepImportMonitorFromSettings();
-  return result;
+  return { result, receivesElsewhere };
 }
 
 function readCompatibleMemberState(value: unknown, deviceId: string) {

@@ -48,12 +48,30 @@ describe('pending overwrite identity on actual SQLite', () => {
     expect(await assertSyncGroupOverwriteInbound(host.port(), context)).toBe(true);
   });
 
-  it('rejects changed source epochs and devices without changing durable progress', async () => {
+  it('starts a join over when its provider moved to another library', async () => {
     const { host } = await fixture();
+    await prepareSyncGroupOverwrite(host.port(), progress);
+    const moved = { ...progress, providerLibraryEpoch: 'other-epoch' };
+    expect((await prepareSyncGroupOverwrite(host.port(), moved)).cleared).toBe(true);
+    expect(await loadSyncGroupOverwriteProgress(host.port())).toEqual(moved);
+    expect((await prepareSyncGroupOverwrite(host.port(), moved)).cleared).toBe(false);
+    await expect(assertSyncGroupOverwriteInbound(host.port(), context)).rejects.toThrow('sync_group_overwrite_source_changed');
+  });
+
+  it('keeps a restore bound to the library it started from', async () => {
+    const { host } = await fixture('restore');
     await prepareSyncGroupOverwrite(host.port(), progress);
     const before = overwriteBusinessState(host);
     await expect(prepareSyncGroupOverwrite(host.port(), { ...progress, providerLibraryEpoch: 'other-epoch' }))
       .rejects.toThrow('sync_group_overwrite_source_changed');
+    expect(overwriteBusinessState(host)).toEqual(before);
+    expect(await loadSyncGroupOverwriteProgress(host.port())).toEqual(progress);
+  });
+
+  it('rejects a provider the join does not name without changing durable progress', async () => {
+    const { host } = await fixture();
+    await prepareSyncGroupOverwrite(host.port(), progress);
+    const before = overwriteBusinessState(host);
     await expect(prepareSyncGroupOverwrite(host.port(), { ...progress, providerDeviceId: 'other-device' }))
       .rejects.toThrow('sync_group_local_adoption_source_mismatch');
     expect(overwriteBusinessState(host)).toEqual(before);

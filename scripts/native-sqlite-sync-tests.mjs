@@ -270,4 +270,5 @@ export const controlledSyncSqliteTests = [
   'src/store/workspaceContentEditSync.integration.test.ts',
   'electron/sync/syncEdgeLibrary.integration.test.ts',
   'electron/sync/syncSimulator.integration.test.ts',
+  'electron/sync/syncSimulatorAdoption.integration.test.ts',
 ];

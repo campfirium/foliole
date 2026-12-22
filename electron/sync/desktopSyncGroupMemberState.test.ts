@@ -11,10 +11,18 @@ const mocks = vi.hoisted(() => ({
   post: vi.fn(),
   key: vi.fn(),
   markReady: vi.fn(),
-  revokeReady: vi.fn()
+  revokeReady: vi.fn(),
+  replaceProvider: vi.fn(),
+  resumePhone: vi.fn(),
+  requestSync: vi.fn()
 }));
 
+vi.mock('../../lib/core/sync/syncGroupAdoptionSource.js', () => ({ replaceDepartedAdoptionProvider: mocks.replaceProvider }));
+vi.mock('../database/betterSqliteDbPort.js', () => ({
+  createBetterSqliteDbPort: () => ({ transaction: async (run: (tx: unknown) => unknown) => run({}) })
+}));
 vi.mock('../database/connection.js', () => ({
+  openDatabaseConnection: () => ({ sqlite: {} }),
   runWithDatabaseConnectionOwner: async (run: () => unknown) => run()
 }));
 vi.mock('../database/syncGroupMemberStateStore.js', () => ({
@@ -35,11 +43,15 @@ vi.mock('./desktopSyncGroupMemberStateReadiness.js', async importOriginal => {
     markDesktopSyncGroupMemberStateReady: mocks.markReady.mockImplementation(actual.markDesktopSyncGroupMemberStateReady),
     revokeDesktopSyncGroupMemberStateReadiness: mocks.revokeReady.mockImplementation(actual.revokeDesktopSyncGroupMemberStateReadiness) };
 });
+vi.mock('./desktopPhoneAdoptionResume.js', () => ({ schedulePhoneAdoptionResume: mocks.resumePhone }));
+vi.mock('./desktopMemberSyncCadence.js', () => ({ requestDesktopHighValueSync: mocks.requestSync }));
 vi.mock('./workgroupKeyStore.js', () => ({ loadDesktopWorkgroupKey: mocks.key }));
 
 import { acceptDesktopSyncGroupMemberState, exchangeDesktopSyncGroupMemberState } from './desktopSyncGroupMemberState.js';
 import { clearDesktopSyncGroupMemberStateReadiness, desktopSyncGroupMemberStateReadiness,
   readDesktopVerifiedMemberState } from './desktopSyncGroupMemberStateReadiness.js';
+import { forgetDesktopSyncGroupPhone, rememberDesktopSyncGroupPhone } from './desktopSyncGroupPhoneEndpoints.js';
+import { clearDesktopSyncGroupRoutes, saveDesktopSyncGroupRoute } from './desktopSyncGroupRoutes.js';
 
 const groupId = 'group-test';
 const sourceDeviceId = 'mac-source';
@@ -152,4 +164,42 @@ it.each(['different-restore', 'already-applied', 'different-source'] as const)(
     });
     expect(desktopSyncGroupMemberStateReadiness(receiverDeviceId)).toBeNull();
     expect(() => readDesktopVerifiedMemberState(receiverDeviceId)).toThrow('sync_group_member_state_required');
+  });
+
+it.each([['stands in', true], ['cannot stand in', false]] as const)(
+  'tells a member that %s for a departed provider at once', async (_, replaced) => {
+    const peer = { endpoint_url: 'http://peer', group_id: groupId, local_device_id: sourceDeviceId,
+      peer_device_id: receiverDeviceId, peer_device_name: 'Peer', peer_platform: 'desktop' };
+    const applied = (provider: string) => ({ localExited: false, normalSyncReady: provider === receiverDeviceId,
+      state: { ...memberState(), adopting_from: provider, sender_device_identity_key: sourceDeviceId } });
+    mocks.post.mockResolvedValue(memberState());
+    mocks.apply.mockReturnValueOnce(applied('gone-provider'));
+    if (replaced) mocks.apply.mockReturnValueOnce(applied(receiverDeviceId));
+    mocks.replaceProvider.mockResolvedValueOnce(replaced ? {} : null);
+    const calls = mocks.post.mock.calls.length;
+    const result = await exchangeDesktopSyncGroupMemberState(peer);
+    expect(mocks.replaceProvider).toHaveBeenLastCalledWith({}, memberState(), 'http://peer');
+    expect(mocks.post.mock.calls.length - calls).toBe(replaced ? 2 : 1);
+    expect(result.normalSyncReady).toBe(replaced);
+  });
+
+it.each([['desktop', 1], ['android-capacitor', 0]] as const)(
+  'lets a reporting %s that this computer would not dial stand in for a departed provider', async (platform, rounds) => {
+    const peer = { endpoint_url: 'http://stand-in', group_id: groupId, local_device_id: sourceDeviceId,
+      peer_device_id: receiverDeviceId, peer_device_name: 'Peer', peer_platform: platform };
+    if (platform === 'desktop') saveDesktopSyncGroupRoute(peer);
+    else rememberDesktopSyncGroupPhone(peer);
+    mocks.apply.mockReturnValue({ localExited: false, normalSyncReady: false,
+      state: { ...memberState(), adopting_from: 'gone-provider', sender_device_identity_key: sourceDeviceId } });
+    mocks.replaceProvider.mockResolvedValueOnce({});
+    try {
+      acceptDesktopSyncGroupMemberState(JSON.stringify(memberState()), receiverDeviceId);
+      await vi.waitFor(() => expect(mocks.replaceProvider).toHaveBeenCalledWith({}, memberState(), 'http://stand-in'));
+      if (rounds) await vi.waitFor(() => expect(mocks.requestSync).toHaveBeenCalledTimes(rounds));
+      else await vi.waitFor(() => expect(mocks.resumePhone).toHaveBeenCalled());
+      expect(mocks.requestSync).toHaveBeenCalledTimes(rounds);
+    } finally {
+      clearDesktopSyncGroupRoutes();
+      forgetDesktopSyncGroupPhone();
+    }
   });

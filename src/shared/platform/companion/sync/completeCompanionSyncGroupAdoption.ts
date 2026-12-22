@@ -1,3 +1,4 @@
+import { replaceDepartedAdoptionProvider } from '../../../../../lib/core/sync/syncGroupAdoptionSource';
 import { loadSyncGroupLocalAdoption, type SyncGroupLocalAdoption } from '../../../../../lib/core/sync/syncGroupLocalAdoption';
 import { CURRENT_SYNC_PROTOCOL_DESCRIPTOR } from '../../../../../lib/platform/syncProtocolContract.js';
 import { isMobileSyncPlatform } from '../../../../../lib/platform/syncSchedulingPlatform.js';
@@ -17,6 +18,22 @@ export async function completeCompanionSyncGroupAdoption(
   const adoption = await getIosCompanionDatabaseOwner().read(loadSyncGroupLocalAdoption);
   if (!adoption) return;
   await ensureCompanionSyncGroupDataOwner();
+  const { endpointUrl, peerLibraryEpoch, providerDeviceId } = await meetProvider(adoption)
+    .catch(async (error: unknown) => {
+      const replaced = await findStandIn(adoption).catch(() => null);
+      if (!replaced) throw error;
+      return meetProvider(replaced);
+    });
+  const receiveOptions = { ...options, framedPeer: {
+    deviceId: providerDeviceId, libraryEpoch: peerLibraryEpoch,
+    protocolVersion: CURRENT_SYNC_PROTOCOL_DESCRIPTOR.version
+  } };
+  const label = import.meta.env.VITE_FOLIOLE_ADOPTION_PERFORMANCE_LABEL;
+  if (label) await measureCompanionAdoption(label, () => syncCompanionIdentityObjects(endpointUrl, receiveOptions));
+  else await syncCompanionIdentityObjects(endpointUrl, receiveOptions);
+}
+
+async function meetProvider(adoption: SyncGroupLocalAdoption) {
   const endpointUrl = await currentProviderEndpoint(adoption);
   const state = await exchangeCompanionSyncGroupMemberState({ endpointUrl,
     deviceId: adoption.providerDeviceId, groupId: adoption.groupId });
@@ -24,13 +41,22 @@ export async function completeCompanionSyncGroupAdoption(
   if (state.localExited || state.peerRemoved || !state.normalSyncReady || !peerLibraryEpoch) {
     throw new Error('sync_group_local_adoption_source_unavailable');
   }
-  const receiveOptions = { ...options, framedPeer: {
-    deviceId: adoption.providerDeviceId, libraryEpoch: peerLibraryEpoch,
-    protocolVersion: CURRENT_SYNC_PROTOCOL_DESCRIPTOR.version
-  } };
-  const label = import.meta.env.VITE_FOLIOLE_ADOPTION_PERFORMANCE_LABEL;
-  if (label) await measureCompanionAdoption(label, () => syncCompanionIdentityObjects(endpointUrl, receiveOptions));
-  else await syncCompanionIdentityObjects(endpointUrl, receiveOptions);
+  return { endpointUrl, peerLibraryEpoch, providerDeviceId: adoption.providerDeviceId };
+}
+
+/** A provider that does not answer may have left or been removed; only another member can tell, and then stands in. */
+async function findStandIn(adoption: SyncGroupLocalAdoption) {
+  const found = await discoverCompanionDesktops(adoption.endpointUrl, { requiredGroupId: adoption.groupId });
+  for (const { discovery, endpointUrl } of found) {
+    const deviceId = discovery.provider_device_id;
+    if (!deviceId || deviceId === syncWireDeviceId(adoption.providerDeviceId)) continue;
+    const { peerState } = await exchangeCompanionSyncGroupMemberState({ endpointUrl, deviceId, groupId: adoption.groupId })
+      .catch(() => ({ peerState: null }));
+    const replaced = peerState && await getIosCompanionDatabaseOwner().runWriter(
+      db => db.transaction(tx => replaceDepartedAdoptionProvider(tx, peerState, endpointUrl)), { kind: 'business' });
+    if (replaced) return replaced;
+  }
+  return null;
 }
 
 /**

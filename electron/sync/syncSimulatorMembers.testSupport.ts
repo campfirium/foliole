@@ -1,5 +1,6 @@
 // Who is in the group and what two members tell each other before a round. These repeat the inner steps of the HTTP
 // shells (desktopSyncGroupMemberState.ts, companionSyncGroupMemberState.ts) without the transport.
+import { replaceDepartedAdoptionProvider } from '../../lib/core/sync/syncGroupAdoptionSource.js';
 import type { SyncGroupMemberStatePayload } from '../../lib/platform/syncGroupMemberStateContract.js';
 import { parseSyncGroupMemberState } from '../../lib/platform/syncGroupMemberStateContract.js';
 import { createSyncGroupDeviceIdentity } from '../../lib/platform/syncGroupUnifiedContract.js';
@@ -88,8 +89,26 @@ export function applyState(device: SimDevice, incoming: SyncGroupMemberStatePayl
   });
 }
 
+/**
+ * A device still receiving from a member that is gone goes on from the one it just met. A phone asks around when its
+ * provider no longer answers; a computer hears it from any member it exchanges with.
+ */
+async function takeOverAdoption(receiver: SimDevice, incoming: SyncGroupMemberStatePayload, from: SimDevice) {
+  if (!adoptionOf(receiver) || adoptionOf(receiver)!.providerDeviceId === from.peer.deviceId) return false;
+  return Boolean(await receiver.peer.db.transaction(tx =>
+    replaceDepartedAdoptionProvider(tx, incoming, `http://${from.id}.local`)));
+}
+
 /** The dialing device sends its state, the other answers with its own after applying, as one HTTP exchange does. */
 export async function exchangeMemberState(initiator: SimDevice, responder: SimDevice) {
+  const first = await exchangeOnce(initiator, responder);
+  if (await takeOverAdoption(initiator, first.responderState, responder)) return exchangeOnce(initiator, responder);
+  // A computer may never dial this member by itself: it takes over when the member reports, and dials it afterwards.
+  if (responder.desktop) await takeOverAdoption(responder, first.initiatorState, initiator);
+  return first;
+}
+
+async function exchangeOnce(initiator: SimDevice, responder: SimDevice) {
   const answered = await applyState(responder, await loadState(initiator));
   const incoming = answered.state;
   const mine = await applyState(initiator, incoming);

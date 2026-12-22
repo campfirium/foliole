@@ -32,15 +32,21 @@ async function assertPendingOwner(db: DbPort, expected: SyncGroupOverwriteProgre
       restore.event.source_device_identity_key !== expected.providerDeviceId) throw new Error('framed_sync_restore_state_invalid');
 }
 
-/** The reset and its durable phase marker commit together, independently of later received units. */
+/**
+ * The reset and its durable phase marker commit together, independently of later received units. A joining device
+ * whose provider moved to another library, or was replaced, starts over: what it received may no longer exist there
+ * and would come back as its own. A restore has one fixed source and stays refused.
+ */
 export async function prepareSyncGroupOverwrite(db: DbPort, value: SyncGroupOverwriteProgress) {
   const expected = schema.parse(value);
   return db.transaction(async (tx) => {
     await assertPendingOwner(tx, expected);
     const current = await loadSyncGroupOverwriteProgress(tx);
     if (current?.overwriteId === expected.overwriteId && current.groupId === expected.groupId) {
-      if (JSON.stringify(current) !== JSON.stringify(expected)) throw new Error('sync_group_overwrite_source_changed');
-      return { removedNodeIds: [] as string[], cleared: false };
+      if (JSON.stringify(current) === JSON.stringify(expected)) return { removedNodeIds: [] as string[], cleared: false };
+      if (current.receiverDeviceId !== expected.receiverDeviceId || !await loadSyncGroupLocalAdoption(tx)) {
+        throw new Error('sync_group_overwrite_source_changed');
+      }
     }
     const foreground = await readForegroundTimePreservation(tx);
     const removedNodeIds = await clearWorkgroupSyncDataForRestore(tx, expected.overwriteId);

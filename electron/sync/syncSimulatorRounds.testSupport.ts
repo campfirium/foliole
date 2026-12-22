@@ -45,8 +45,9 @@ async function meet(world: SimWorld, left: SimDevice, right: SimDevice) {
 export async function simRound(world: SimWorld, a: SimDevice, b: SimDevice, mode: RoundMode = 'normal', keep = 0) {
   const failures: ObjectFailure[] = [];
   if (!inGroup(a) || !inGroup(b)) return failures;
-  // A phone receiving a library talks only to the computer it receives from (companionSyncCoordinator.ts).
-  if ((!a.desktop && receivesElsewhere(a, b)) || (!b.desktop && receivesElsewhere(b, a))) return failures;
+  // A phone receiving a library talks only to the device it receives from (companionSyncCoordinator.ts), and to the
+  // others once that one no longer answers.
+  if ((!a.desktop && receivesElsewhere(world, a, b)) || (!b.desktop && receivesElsewhere(world, b, a))) return failures;
   await publishPending(a, b);
   const [left, right] = dialingOrder(a, b);
   const members = await meet(world, left, right);
@@ -105,10 +106,10 @@ export async function simRound(world: SimWorld, a: SimDevice, b: SimDevice, mode
   return failures;
 }
 
-/** This device is receiving the group's library from a device other than `other`. */
-const receivesElsewhere = (device: SimDevice, other: SimDevice) => {
-  const adoption = adoptionOf(device);
-  return Boolean(adoption && adoption.providerDeviceId !== other.peer.deviceId);
+/** This device is receiving the group's library from a member other than `other`. */
+const receivesElsewhere = (world: SimWorld, device: SimDevice, other: SimDevice) => {
+  const provider = adoptionOf(device)?.providerDeviceId;
+  return Boolean(provider && provider !== other.peer.deviceId && world.members.some(member => member.peer.deviceId === provider));
 };
 
 /** Whoever has something to replace dials, as only the receiving side can ask for it; otherwise a phone dials. */

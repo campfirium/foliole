@@ -51,6 +51,8 @@ export async function hydrateCompanionSyncGroupAdoptionRun() {
     return false;
   }
   if (current.phase === 'none') active('receiving', { providerName: adoption.providerDeviceName });
+  // Another member may have taken the provider's place since.
+  else if (current.providerName !== adoption.providerDeviceName) publish({ ...current, providerName: adoption.providerDeviceName });
   return true;
 }
 

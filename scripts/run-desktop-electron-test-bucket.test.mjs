@@ -59,7 +59,8 @@ it('runs isolated sync fixtures in bounded native fork workers', () => {
     'electron/sync/desktopFramedSyncCompleteInventory.integration.test.ts',
     'electron/sync/desktopRequestSyncScale.integration.test.ts',
     'electron/sync/syncEdgeLibrary.integration.test.ts',
-    'electron/sync/syncSimulator.integration.test.ts'
+    'electron/sync/syncSimulator.integration.test.ts',
+    'electron/sync/syncSimulatorAdoption.integration.test.ts'
   ]);
   expect(heavy.workers).toBe(2);
   expect(parallel.every(({ label }) => label.startsWith('sync'))).toBe(true);

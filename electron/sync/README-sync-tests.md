@@ -64,14 +64,15 @@ First write one sentence on why these tests missed it, then close that gap:
 - **Missing operation** (something a user or device does): add a step to `syncSimulatorOps.testSupport.ts`,
   `syncSimulatorReadingOps.testSupport.ts` or `syncSimulatorStateOps.testSupport.ts`. A step only picks what the device's own library allows, as the UI would,
   and calls the production write path (`syncSimulatorActions.testSupport.ts` and the desktop and phone files).
-  Membership steps are in `syncSimulatorMembership.testSupport.ts`; a phone still receiving from a computer that left
-  gives up before the final rounds, as its user would. The member-state exchange repeats the inner steps of
+  Membership steps are in `syncSimulatorMembership.testSupport.ts`; a phone still receiving from a computer whose
+  departure reached no other computer gives up before the final rounds, as its user would. The member-state exchange repeats the inner steps of
   the HTTP handlers in `syncSimulatorMembers.testSupport.ts`, so a change to those handlers must be copied there.
 - **Missing invariant** (devices end up wrong without any check noticing): add it to
   `syncSimulatorInvariants.testSupport.ts`.
 - **A sequence random seeds practically never produce**: add a fixed sequence to
   `syncSimulatorScenarios.testSupport.ts` (membership: `syncSimulatorMemberScenarios.testSupport.ts`; collection:
-  `syncSimulatorHistoryScenarios.testSupport.ts`) and register it in `syncSimulator.integration.test.ts`.
+  `syncSimulatorHistoryScenarios.testSupport.ts`) and register it in `syncSimulator.integration.test.ts`. What happens
+  to a device that has received only part of the group's library is in `syncSimulatorAdoption.integration.test.ts`.
 
 Then revert the fix and confirm the new check fails. A seed number is only good for replaying: changing any operation
 or weight changes what every seed does, so keep a regression as a fixed sequence, not as a seed.

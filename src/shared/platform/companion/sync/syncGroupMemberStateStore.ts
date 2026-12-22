@@ -1,4 +1,5 @@
 import type { DbPort, DbRow } from '../../../../../lib/core/sync/dbPort';
+import { restoreHeardWhileAdopting } from '../../../../../lib/core/sync/syncGroupAdoptionSource';
 import { loadSyncGroupCoverage, loadSyncGroupLocalExpiry, mergeIncomingSyncGroupCoverage,
   syncGroupMembersCurrent } from '../../../../../lib/core/sync/syncGroupCoverageStore';
 import { selfReportsDeparture } from '../../../../../lib/core/sync/syncGroupDepartureNotice';
@@ -78,11 +79,10 @@ async function applyMemberState(tx: DbPort, incoming: SyncGroupMemberStatePayloa
     [peerAdoptionKey, new Date().toISOString()]);
   else await tx.run('DELETE FROM sync_group_metadata WHERE key = ?', [peerAdoptionKey]);
   let localRestore = await loadLatestSyncGroupRestoreEvent(tx, context.groupId);
-  if (incoming.restore) {
-    localRestore = await receiveSyncGroupRestoreEvent(tx, incoming.restore.event);
-  }
-  localRestore = await settleUnreceivableCompanionSyncGroupRestore(tx, localRestore, incoming);
   const adoption = await loadSyncGroupLocalAdoption(tx);
+  const heardRestore = restoreHeardWhileAdopting(adoption?.providerDeviceId, incoming);
+  if (heardRestore) localRestore = await receiveSyncGroupRestoreEvent(tx, heardRestore.event);
+  localRestore = await settleUnreceivableCompanionSyncGroupRestore(tx, localRestore, incoming);
   if (!adoption) await mergeIncomingSyncGroupCoverage(tx, context.groupId, incoming.coverage);
   const normalSyncReady = companionMemberStateReady(incoming, adoption, localRestore, context.localDeviceId) &&
     (adoption ? true : incoming.adopting_from === context.localDeviceId ? !await loadSyncGroupLocalExpiry(tx, context.groupId)

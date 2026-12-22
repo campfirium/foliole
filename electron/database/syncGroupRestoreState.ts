@@ -1,5 +1,5 @@
 import type { DatabaseDriver } from '../../lib/core/database/driver.js';
-import { SYNC_GROUP_LOCAL_ADOPTION_KEY } from '../../lib/core/sync/syncGroupLocalAdoption.js';
+import { parseSyncGroupLocalAdoption, SYNC_GROUP_LOCAL_ADOPTION_KEY } from '../../lib/core/sync/syncGroupLocalAdoption.js';
 import { SYNC_GROUP_MERGE_LEDGER_SQL } from '../../lib/core/sync/syncGroupMerge.js';
 import { settledBySyncGroupMerge } from '../../lib/core/sync/syncGroupMergeRestoreBaseline.js';
 import { SYNC_GROUP_OVERWRITE_PROGRESS_KEY } from '../../lib/core/sync/syncGroupOverwriteProgress.js';
@@ -75,9 +75,11 @@ export function loadDesktopSyncGroupRestoreState(driver: DatabaseDriver, groupId
   return row ? { event: parseSyncGroupRestoreEvent(row), applied: row.applied_at !== null } : null;
 }
 
-/** The device whose whole-group restore this computer has yet to receive; only that device can supply it. */
+/** The one device this computer has to receive a whole library from: the one it joins from, or a restore's source. */
 export function loadDesktopPendingSyncGroupRestoreSource(driver: DatabaseDriver, groupId: string) {
-  if (driver.queryOne('SELECT 1 AS value FROM sync_group_metadata WHERE key = ?', [SYNC_GROUP_LOCAL_ADOPTION_KEY])) return null;
+  const adoption = parseSyncGroupLocalAdoption(driver.queryOne<{ value: string }>(
+    'SELECT value FROM sync_group_metadata WHERE key = ?', [SYNC_GROUP_LOCAL_ADOPTION_KEY])?.value);
+  if (adoption) return adoption.groupId === groupId ? adoption.providerDeviceId : null;
   const restore = loadDesktopSyncGroupRestoreState(driver, groupId);
   return restore && !restore.applied ? restore.event.source_device_identity_key : null;
 }
