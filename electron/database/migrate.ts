@@ -2,11 +2,9 @@ import { createHash } from 'node:crypto';
 
 import { readUserVersion } from '../../lib/core/database/databaseUserVersion.js';
 import {
-  DATABASE_SCHEMA_VERSION,
   initializeDatabaseConnection,
   isLegacyDatabaseRebuildRequiredError
 } from '../../lib/core/database/migrations.js';
-import { NUMBERED_MIGRATION_BASE_VERSION } from '../../lib/core/database/numberedMigrations.js';
 import { bindParentOrderWriter } from '../../lib/core/database/parentOrderWriter.js';
 import { initializeWorkspaceSearchSidecar } from '../../lib/core/database/workspaceSearchSidecar.js';
 import { reconcileFeedSyncState } from '../../lib/core/feed/feedSyncReconcile.js';
@@ -21,6 +19,7 @@ import {
   notifyDatabaseConnectionReady,
   resolveDatabasePath
 } from './connection.js';
+import { isDatabaseFileDamaged, setAsideDamagedSidecars } from './databaseFileDamage.js';
 import type { DatabaseFileNameMigrationResult } from './databaseFileNameMigration.js';
 import { runDesktopLibraryDataUpgrade } from './desktopLibraryUpgradeHooks.js';
 import { clearRetiredEditorOperationHistory } from './editorOperationHistory.js';
@@ -32,20 +31,13 @@ import {
   verifyDatabaseIntegrity
 } from './integrity.js';
 import { captureLegacyAttachmentTargets } from './legacyAttachmentReferenceMigration.js';
-import { needsLegacyBodyConsistencySnapshot } from './legacyBodyConsistencyMigration.js';
-import { needsBodyReclamationSnapshot } from './legacyBodyMigrationState.js';
-import {
-  createManagedSafetySnapshotForMigration,
-  settleManagedMigrationSnapshot
-} from './managedSafetySnapshots.js';
-import { needsOrphanedReadingStateSnapshot } from './orphanedReadingStateMigration.js';
+import { runWithPreMigrationSnapshot } from './preMigrationSnapshot.js';
 import { migrateLegacyReadwiseDeviceConnection } from './readwiseDeviceConnection.js';
 import { ensureReadwiseSourceModeInitialized } from './readwiseSourceMode.js';
 import { cleanAbandonedRequestSyncFiles } from './requestSyncTemporaryCleanup.js';
 import { removeRetiredExternalSearchCache } from './retiredExternalSearchCache.js';
 import { resolveRuntimeDataPaths } from './runtimeDataPaths.js';
 import { rebindStartupMemberIdentity } from './startupMemberIdentity.js';
-import { assertStoredDataImageUpgradeSpace } from './storedDataImageUpgradeSpace.js';
 import { seedInitialWorkspace } from './workspaceBootstrap.js';
 
 export { DATABASE_SCHEMA_VERSION, initializeDatabaseSchema } from '../../lib/core/database/migrations.js';
@@ -92,17 +84,8 @@ function initializeOpenedDatabase(connection: ReturnType<typeof openDatabaseConn
     return connection;
   }
   reportStage?.('database_schema_init_start');
-  const pendingSnapshot = createPreMigrationSnapshotIfNeeded(connection);
-  let initializedConnection: ReturnType<typeof initializeSchemaWorkspaceAndSearch>;
-  try {
-    initializedConnection = initializeSchemaWorkspaceAndSearch(connection, resolveDesktopHostName(), deferSearchIndex, rebindMemberIdentity);
-  } catch (error) {
-    pendingSnapshot?.protection.release();
-    throw error;
-  }
-  if (pendingSnapshot) {
-    settleManagedMigrationSnapshot(pendingSnapshot.snapshot, pendingSnapshot.protection);
-  }
+  const initializedConnection = runWithPreMigrationSnapshot(connection, (onCommitted) =>
+    initializeSchemaWorkspaceAndSearch(connection, resolveDesktopHostName(), deferSearchIndex, rebindMemberIdentity, onCommitted));
   clearRetiredEditorOperationHistory();
   removeRetiredExternalSearchCache(connection.dbPath);
   reportStage?.('database_schema_init_complete');
@@ -113,7 +96,8 @@ function initializeSchemaWorkspaceAndSearch(
   connection: ReturnType<typeof openDatabaseConnection>,
   currentHostName: string,
   deferSearchIndex = false,
-  rebindMemberIdentity = false
+  rebindMemberIdentity = false,
+  onCommitted: () => void = () => undefined
 ) {
   const version = readUserVersion(connection.sqlite);
   const fresh = version === 0;
@@ -127,6 +111,7 @@ function initializeSchemaWorkspaceAndSearch(
         attachmentTargets, fresh, hostName: currentHostName, version });
     }
   });
+  onCommitted();
   // Renderer drafts and their retry queue do not survive a process restart.
   initializedConnection.sqlite.prepare("DELETE FROM node_version_local_holds WHERE hold_id LIKE 'desktop:%'").run();
   const assetsDir = resolveRuntimeDataPaths().assetsDir;
@@ -138,6 +123,38 @@ function initializeSchemaWorkspaceAndSearch(
   });
   seedInitialWorkspace(initializedConnection);
   return deferSearchIndex ? initializedConnection : initializeWorkspaceSearchSidecar(initializedConnection);
+}
+
+function replaceCorruptedDatabase(error: Error, reportStage?: DatabaseInitStageReporter, deferSearchIndex = false) {
+  closeDatabaseConnection();
+  const recovery = recoverCorruptedDatabase(resolveDatabasePath());
+  console.error('[database] recovered corrupted sqlite database during startup', {
+    originalPath: recovery.originalPath,
+    recoveredPath: recovery.recoveredPath,
+    nextStep: 'restore from a known backup if application data is missing',
+    cause: error.message
+  });
+
+  reportStage?.('database_recovery_open_connection_start', {
+    databasePath: resolveDatabasePath()
+  });
+  const connection = openDatabaseConnection({
+    applyJournalMode: false,
+    reportFileNameMigration: (result) => reportDatabaseFileNameMigration(reportStage, result)
+  });
+  reportStage?.('database_recovery_open_connection_complete', {
+    dbPath: connection.dbPath
+  });
+  reportStage?.('database_recovery_integrity_check_start');
+  verifyDatabaseIntegrity(connection.sqlite);
+  reportStage?.('database_recovery_integrity_check_complete');
+  enableDatabaseWriteAheadLog(connection);
+  reportStage?.('database_recovery_schema_init_start');
+  const initializedConnection = initializeSchemaWorkspaceAndSearch(connection, resolveDesktopHostName(), deferSearchIndex);
+  clearRetiredEditorOperationHistory();
+  removeRetiredExternalSearchCache(connection.dbPath);
+  reportStage?.('database_recovery_schema_init_complete');
+  return initializedConnection;
 }
 
 function initializeDatabaseInternal(reportStage?: DatabaseInitStageReporter, options: { deferSearchIndex?: boolean; recovery?: 'startup' | 'fail'; rebindMemberIdentity?: boolean } = {}) {
@@ -162,43 +179,25 @@ function initializeDatabaseInternal(reportStage?: DatabaseInitStageReporter, opt
       throw error;
     }
   } catch (error) {
+    const corrupted = isDatabaseCorruptionError(error);
+    if (corrupted) {
+      const sidecars = setAsideDamagedSidecars(databasePath);
+      if (sidecars.length > 0) {
+        console.error('[database] set aside damaged database files the library can do without', { sidecars, cause: error.message });
+        reportStage?.('database_damaged_sidecars_set_aside', { sidecars });
+        return initializeDatabaseInternal(reportStage, options);
+      }
+    }
     if (options.recovery === 'fail') throw error;
     if (isLegacyDatabaseRebuildRequiredError(error)) {
       return rebuildLegacyDevelopmentDatabase(databasePath, reportStage, options.deferSearchIndex);
     }
-    if (!isDatabaseCorruptionError(error)) {
+    // A failed safety snapshot also reports corruption; only the library file itself may be replaced.
+    if (!corrupted || !isDatabaseFileDamaged(databasePath)) {
       throw error;
     }
 
-    closeDatabaseConnection();
-    const recovery = recoverCorruptedDatabase(resolveDatabasePath());
-    console.error('[database] recovered corrupted sqlite database during startup', {
-      originalPath: recovery.originalPath,
-      recoveredPath: recovery.recoveredPath,
-      nextStep: 'restore from a known backup if application data is missing',
-      cause: error.message
-    });
-
-    reportStage?.('database_recovery_open_connection_start', {
-      databasePath: resolveDatabasePath()
-    });
-    const connection = openDatabaseConnection({
-      applyJournalMode: false,
-      reportFileNameMigration: (result) => reportDatabaseFileNameMigration(reportStage, result)
-    });
-    reportStage?.('database_recovery_open_connection_complete', {
-      dbPath: connection.dbPath
-    });
-    reportStage?.('database_recovery_integrity_check_start');
-    verifyDatabaseIntegrity(connection.sqlite);
-    reportStage?.('database_recovery_integrity_check_complete');
-    enableDatabaseWriteAheadLog(connection);
-    reportStage?.('database_recovery_schema_init_start');
-    const initializedConnection = initializeSchemaWorkspaceAndSearch(connection, resolveDesktopHostName(), options.deferSearchIndex);
-    clearRetiredEditorOperationHistory();
-    removeRetiredExternalSearchCache(connection.dbPath);
-    reportStage?.('database_recovery_schema_init_complete');
-    return initializedConnection;
+    return replaceCorruptedDatabase(error, reportStage, options.deferSearchIndex);
   }
 }
 
@@ -209,23 +208,6 @@ export function initializeDatabase(reportStage?: DatabaseInitStageReporter, opti
   catch (error) { console.error('[feed] could not reconcile Feed sync records', error); }
   notifyDatabaseConnectionReady();
   return connection;
-}
-
-function createPreMigrationSnapshotIfNeeded(connection: ReturnType<typeof openDatabaseConnection>) {
-  const currentVersion = readUserVersion(connection.sqlite);
-  const retryRepair = currentVersion === DATABASE_SCHEMA_VERSION &&
-    (needsLegacyBodyConsistencySnapshot(connection) || needsOrphanedReadingStateSnapshot(connection) ||
-      needsBodyReclamationSnapshot(connection.sqlite));
-  if (currentVersion < NUMBERED_MIGRATION_BASE_VERSION || (currentVersion >= DATABASE_SCHEMA_VERSION && !retryRepair)) {
-    return null;
-  }
-  const { dbPath, sqlite } = connection;
-  assertStoredDataImageUpgradeSpace(sqlite, { assetsDir: resolveRuntimeDataPaths().assetsDir, dbPath, version: currentVersion });
-  return createManagedSafetySnapshotForMigration({
-    reason: 'pre-migration',
-    sourceDatabase: connection.sqlite,
-    sourcePath: connection.dbPath
-  });
 }
 
 function rebuildLegacyDevelopmentDatabase(databasePath: string, reportStage?: DatabaseInitStageReporter, deferSearchIndex = false) {

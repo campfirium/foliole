@@ -57,8 +57,25 @@ export function createManagedSafetySnapshotForMigration(options: SafetySnapshotO
     assertSqliteSnapshotIntegrity(snapshot.destinationPath);
     return { protection, snapshot };
   } catch (error) {
+    // The path was free when it was reserved, so whatever is there is this unfinished copy.
+    removeUnusedSnapshot(protection.currentPath);
     protection.release();
     throw error;
+  }
+}
+
+/** Drop the snapshot of an upgrade that rolled back: the library still holds everything the copy does. */
+export function discardManagedMigrationSnapshot(snapshot: InternalDatabaseSnapshotResult, protection: ManagedSafetySnapshot) {
+  removeUnusedSnapshot(snapshot.destinationPath);
+  protection.release();
+}
+
+/** Runs while the real failure is on its way up, so a folder that cannot be reached must not replace it. */
+function removeUnusedSnapshot(filePath: string) {
+  try {
+    rmSync(filePath, { force: true });
+  } catch (error) {
+    console.error('[backup] could not remove an unused safety snapshot', { error, filePath });
   }
 }
 

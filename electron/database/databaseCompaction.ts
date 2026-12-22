@@ -68,7 +68,7 @@ export async function compactDatabaseInMaintenance(
     connectionClosed = true;
     await restoreSqliteDatabase({ sourcePath: candidatePath, sourceVerified: true, targetPath });
     replacementComplete = true;
-    initializeWorkspaceSearchSidecar(initializeDatabase(), { requireCurrentSource: true });
+    initializeWorkspaceSearchSidecar(initializeDatabase(undefined, { recovery: 'fail' }), { requireCurrentSource: true });
     clearDatabaseConnectionUnavailable();
     const afterConnection = openDatabaseConnection();
     // The search index is derived data that never goes through the candidate copy, so its free pages are

@@ -146,7 +146,7 @@ export async function reconcileAutomaticDatabaseBackups(now = new Date()) {
 export async function createApplicationDatabaseBackup(
   options: CreateApplicationDatabaseBackupOptions = {}
 ): Promise<ApplicationDatabaseBackupResult> {
-  await runWithDatabaseConnectionOwner(() => initializeDatabase());
+  await runWithDatabaseConnectionOwner(() => initializeDatabase(undefined, { recovery: 'fail' }));
   const now = new Date();
   const settings = await runWithDatabaseConnectionOwner(loadBackupSettings);
   const backupDirectory = ensureManagedBackupDirectory(settings);

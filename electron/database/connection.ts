@@ -71,6 +71,19 @@ function attachSearchDatabase(sqlite: SqliteDatabase, searchDbPath: string) {
   sqlite.prepare('ATTACH DATABASE ? AS search').run(searchDbPath);
 }
 
+function prepareRawConnection(rawSqlite: SqliteDatabase, dbPath: string, searchDbPath: string, applyJournalMode: boolean) {
+  // Stored-source candidates must use the same case conversion as the JS matcher.
+  rawSqlite.function('source_search_lower', { deterministic: true, directOnly: true },
+    (value: unknown) => typeof value === 'string' ? value.toLowerCase() : null);
+  if (applyJournalMode) {
+    rawSqlite.pragma('journal_mode = WAL');
+  }
+  rawSqlite.pragma('foreign_keys = ON');
+  attachSearchDatabase(rawSqlite, searchDbPath);
+  // Feed rows sync with the library, so every build attaches their database (kept out of backups).
+  ensureFeedSidecar(rawSqlite, path.join(path.dirname(dbPath), FEED_SIDECAR_FILE_NAME));
+}
+
 export function openDatabaseConnection(options: OpenDatabaseConnectionOptions = {}): DatabaseConnection {
   mainDatabaseCoordinator.assertAccess();
   if (databaseUnavailableError) throw databaseUnavailableError;
@@ -90,16 +103,13 @@ export function openDatabaseConnection(options: OpenDatabaseConnectionOptions = 
   });
 
   const rawSqlite = new BetterSqlite3(dbPath);
-  // Stored-source candidates must use the same case conversion as the JS matcher.
-  rawSqlite.function('source_search_lower', { deterministic: true, directOnly: true },
-    (value: unknown) => typeof value === 'string' ? value.toLowerCase() : null);
-  if (applyJournalMode) {
-    rawSqlite.pragma('journal_mode = WAL');
+  try {
+    prepareRawConnection(rawSqlite, dbPath, searchDbPath, applyJournalMode);
+  } catch (error) {
+    // An unfinished connection would keep a damaged file open and stop it from being moved on Windows.
+    rawSqlite.close();
+    throw error;
   }
-  rawSqlite.pragma('foreign_keys = ON');
-  attachSearchDatabase(rawSqlite, searchDbPath);
-  // Feed rows sync with the library, so every build attaches their database (kept out of backups).
-  ensureFeedSidecar(rawSqlite, path.join(path.dirname(dbPath), FEED_SIDECAR_FILE_NAME));
   const sqlite = guardBetterSqliteDatabase(rawSqlite, mainDatabaseCoordinator);
 
   const framedSyncPayloadBudget = new FramedSyncPayloadBudget();
