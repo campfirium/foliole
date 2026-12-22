@@ -14,8 +14,7 @@ export async function moveSeededFrontmatter(desktopApp: ElectronApplication, nod
     const migration = require(pathApi.join(process.cwd(), 'dist/lib/core/database/frontmatterMigration.js'));
     return connection.runWithDatabaseConnectionOwner(() => {
       const { sqlite } = connection.openDatabaseConnection();
-      return sqlite.transaction(() => migration.migrateNodeFrontmatter(sqlite))()
-        .migrated.map((step: { nodeId: string }) => step.nodeId);
+      return sqlite.transaction(() => migration.migrateNodeFrontmatter(sqlite))().migrated;
     });
   });
   expect(migrated).toEqual(expect.arrayContaining(nodeIds));

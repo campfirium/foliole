@@ -1,5 +1,6 @@
 import { expect, test } from './harness/fixtures';
 import { readDocument } from './harness/imageClozeSource';
+import { moveSeededFrontmatter } from './harness/nodeFrontmatter';
 import { expectWorkspaceShell } from './harness/settings';
 
 const YAML = '---\nauthor: Ada Lovelace\ncategory: memory\n---\n';
@@ -22,14 +23,7 @@ test('a migrated article shows its properties with its highlight, and typed YAML
     ], { persist: true });
   }, { content: YAML + BODY, from });
 
-  await desktopApp.evaluate(async () => {
-    const pathApi = process.getBuiltinModule('path')!;
-    const require = process.getBuiltinModule('module')!.createRequire(pathApi.join(process.cwd(), 'package.json'));
-    const { openDatabaseConnection } = require(pathApi.join(process.cwd(), 'dist/electron/database/connection.js'));
-    const { migrateNodeFrontmatter } = require(pathApi.join(process.cwd(), 'dist/lib/core/database/frontmatterMigration.js'));
-    const { sqlite } = openDatabaseConnection();
-    sqlite.transaction(() => migrateNodeFrontmatter(sqlite))();
-  });
+  await moveSeededFrontmatter(desktopApp, ['legacy-article']);
   await page.reload();
   await expectWorkspaceShell(page);
   await page.waitForFunction(() => Boolean(window.__folioleWorkspaceDebug));
@@ -53,4 +47,36 @@ test('a migrated article shows its properties with its highlight, and typed YAML
   await page.evaluate(() => window.__folioleWorkspaceDebug!.openNode('other-article'));
   await expect(page.locator('.cm-md-frontmatter-compact, .cm-md-frontmatter-header').first()).toContainText('Grace Hopper');
   await page.screenshot({ path: testInfo.outputPath('moved-properties.png') });
+});
+
+test('a Topic imported from the clipboard shows its YAML properties as soon as it opens', async ({
+  desktopApp, desktopWindow: page
+}, testInfo) => {
+  await expectWorkspaceShell(page);
+  await page.waitForFunction(() => Boolean(window.__folioleWorkspaceDebug));
+  // The clipboard is replaced inside the app, so the machine's own clipboard is left alone.
+  await desktopApp.evaluate(async ({ nativeImage }, text) => {
+    const pathApi = process.getBuiltinModule('path')!;
+    const require = process.getBuiltinModule('module')!.createRequire(pathApi.join(process.cwd(), 'package.json'));
+    const { electronClipboardAccess } = require(pathApi.join(process.cwd(), 'dist/electron/clipboardAccess.js'));
+    Object.assign(electronClipboardAccess, {
+      availableFormats: () => ['text/plain'],
+      readBookmark: () => ({ title: '', url: '' }),
+      readBuffer: () => Buffer.alloc(0),
+      readHTML: () => '',
+      readImage: () => nativeImage.createEmpty(),
+      readText: () => text
+    });
+  }, `${YAML}\n# Clipboard article\n\n${BODY}`);
+  const nodeId = await page.evaluate(async () => {
+    const result = await window.electronAPI!.invoke('run_clipboard_import', {}) as { node_id: string };
+    return result.node_id;
+  });
+  await page.waitForFunction((id) => {
+    window.__folioleWorkspaceDebug!.openNode(id);
+    return document.querySelector('.cm-content')?.textContent?.includes('Spacing keeps') === true;
+  }, nodeId);
+
+  await expect(page.locator('.cm-md-frontmatter-compact, .cm-md-frontmatter-header').first()).toContainText('Ada Lovelace');
+  await page.screenshot({ path: testInfo.outputPath('imported-properties.png') });
 });
