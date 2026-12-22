@@ -15,7 +15,7 @@ function subscription(id: string, patch: Partial<FeedSubscription> = {}): FeedSu
 }
 
 /** A manual clock: timers fire only when the test advances time. */
-function harness(settings: FeedFetchSettings, initial: FeedSubscription[]) {
+function harness(settings: FeedFetchSettings, initial: FeedSubscription[], loadSettings = async () => settings) {
   let now = Date.parse('2026-12-08T00:00:00.000Z');
   let timers: { at: number; id: number; run: () => void }[] = [];
   let nextId = 1;
@@ -32,7 +32,7 @@ function harness(settings: FeedFetchSettings, initial: FeedSubscription[]) {
       }
     },
     listSubscriptions: async () => subscriptions,
-    loadSettings: () => settings,
+    loadSettings,
     refresh: async (ids) => {
       refreshed.push(ids);
       const at = new Date(now).toISOString();
@@ -66,6 +66,7 @@ describe('feed scheduler', () => {
   it('fetches every source shortly after launch, then each on its interval', async () => {
     const run = harness({ allowPrivateNetwork: false, enabled: true, intervalMinutes: 30, refreshOnLaunch: true, retentionMonths: 12 }, [subscription('a'), subscription('b', { refreshIntervalMinutes: 60 })]);
     run.scheduler.start();
+    await run.flush();
     await run.advance(FEED_LAUNCH_DELAY_MS - 1);
     expect(run.refreshed).toEqual([]);
     await run.advance(1);
@@ -92,8 +93,24 @@ describe('feed scheduler', () => {
     const failing = subscription('down', { failureCount: 3, nextFetchAt: '2026-12-08T06:00:00.000Z' });
     const run = harness({ allowPrivateNetwork: false, enabled: true, intervalMinutes: 30, refreshOnLaunch: true, retentionMonths: 12 }, [subscription('up'), failing]);
     run.scheduler.start();
+    await run.flush();
     await run.advance(FEED_LAUNCH_DELAY_MS);
     expect(run.refreshed).toEqual([['up']]);
+    run.scheduler.stop();
+  });
+
+  it('keeps a wake armed when the first read of the settings fails', async () => {
+    const settings: FeedFetchSettings = { allowPrivateNetwork: false, enabled: true, intervalMinutes: 30, refreshOnLaunch: false, retentionMonths: 12 };
+    let failures = 1;
+    const run = harness(settings, [subscription('a')], async () => {
+      if (failures-- > 0) throw new Error('library is busy');
+      return settings;
+    });
+    run.scheduler.start();
+    await run.flush();
+    expect(run.pending()).toBe(1);
+    await run.advance(10 * 60_000);
+    expect(run.refreshed).toEqual([['a']]);
     run.scheduler.stop();
   });
 });

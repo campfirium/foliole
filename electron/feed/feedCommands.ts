@@ -19,7 +19,7 @@ import {
   createFeedFetcherDeps,
   openFeedDatabase,
   requestFeedItemFullText,
-  assertFeedEnabled,
+  assertFeedEnabledWhenFree,
   rescheduleFeedFetching,
   runFeedFetchExclusive
 } from './feedRuntime.js';
@@ -80,9 +80,10 @@ export function handleFeedCommand(command: string, args: Record<string, unknown>
       return countUnreadFeedItems(openFeedDatabase());
     case NATIVE_COMMANDS.getFeedItem:
       return readFeedItemWithLibraryMatch(asString(args.itemId, 'itemId'));
-    case NATIVE_COMMANDS.fetchFeedItemFullText:
-      assertFeedEnabled();
-      return requestFeedItemFullText(asString(args.itemId, 'itemId'), true);
+    case NATIVE_COMMANDS.fetchFeedItemFullText: {
+      const itemId = asString(args.itemId, 'itemId');
+      return assertFeedEnabledWhenFree().then(() => requestFeedItemFullText(itemId, true));
+    }
     case NATIVE_COMMANDS.saveFeedItemToLibrary:
       return saveFeedItemCommand(asString(args.itemId, 'itemId'), { textOnly: args.textOnly !== undefined && asBoolean(args.textOnly, 'textOnly') });
     case NATIVE_COMMANDS.setFeedItemState: {
@@ -107,12 +108,12 @@ export function handleFeedCommand(command: string, args: Record<string, unknown>
       return markFeedItemsRead(openFeedDatabase(), query);
     }
     default: {
-      assertFeedEnabled();
       const input = {
         groupName: typeof args.groupName === 'string' ? args.groupName : null,
         url: asString(args.url, 'url')
       };
-      return runFeedFetchExclusive(() => addFeedSubscription(createFeedFetcherDeps(), input))
+      return assertFeedEnabledWhenFree()
+        .then(() => runFeedFetchExclusive(() => addFeedSubscription(createFeedFetcherDeps(), input)))
         .catch((error: unknown) => {
           if (error instanceof FeedWebPageError) return { webPage: error.webPage };
           throw error;

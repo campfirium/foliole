@@ -15,7 +15,7 @@ import { handleCloudFetchingCommand, hasActiveCloudFetchingDeploy } from './clou
 import { loadCloudFetchingSettingsView, saveCloudFetchingSettings } from './cloudFetchingRuntime.js';
 import { importFeedSubscriptions } from './feedImport.js';
 import {
-  assertFeedEnabled,
+  assertFeedEnabledWhenFree,
   createFeedFetcherDeps,
   loadFeedFetchSettings,
   openFeedDatabase,
@@ -106,7 +106,11 @@ async function exportSubscriptions() {
 
 /** Subscription management on the fetcher: refresh, OPML, per-source settings and fetch settings. */
 export function handleFeedManagementCommand(command: string, args: Record<string, unknown>, owner?: WebContents) {
-  if (FETCHING_COMMANDS.has(command)) assertFeedEnabled();
+  if (!FETCHING_COMMANDS.has(command)) return runManagementCommand(command, args, owner);
+  return assertFeedEnabledWhenFree().then<unknown>(() => runManagementCommand(command, args, owner));
+}
+
+function runManagementCommand(command: string, args: Record<string, unknown>, owner?: WebContents) {
   switch (command) {
     case NATIVE_COMMANDS.refreshFeedSubscriptions: {
       const deps = createFeedFetcherDeps();

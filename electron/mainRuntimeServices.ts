@@ -1,3 +1,4 @@
+import { runWithDatabaseConnectionOwner } from './database/connection.js';
 import { markDatabaseReady, markDatabaseStartupFailed } from './database/databaseReadiness.js';
 import { initializeDatabase } from './database/migrate.js';
 import { finishInterruptedBackupRestore } from './database/restoredLibraryCompletion.js';
@@ -43,7 +44,12 @@ export async function initializeRuntimeServices() {
     await appendBootEvent('database_init_complete');
     startDesktopForegroundTime();
     startDesktopReminders();
-    startFeedScheduler();
+    // Startup tasks above may already be queued for the library, so Feed waits its turn too.
+    try {
+      await runWithDatabaseConnectionOwner(startFeedScheduler);
+    } catch (error) {
+      appendMainProcessDiagnosticLog('feed_scheduler_start_failed', { error });
+    }
     installAppMenu();
     markDatabaseReady();
   } catch (error) {

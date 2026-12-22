@@ -99,9 +99,9 @@ export async function refetchFeedPostNow(reference: FeedPostReference) {
  * when it was just turned on. Older posts wait until they are opened.
  */
 export async function queueAutoFullText(sourceId: string, itemIds?: string[]) {
-  if (!loadFeedFetchSettings().enabled) return;
   try {
     const picked = await runWithDatabaseConnectionOwner(() => {
+      if (!loadFeedFetchSettings().enabled) return [];
       const sqlite = openFeedDatabase();
       const subscription = getFeedSubscription(sqlite, sourceId);
       if (!subscription?.autoFullText || subscription.autoFullTextPaused) return [];
@@ -178,7 +178,7 @@ export function startFeedScheduler() {
   feedScheduler = createFeedScheduler({
     clock: { clearTimeout: (handle) => clearTimeout(handle as NodeJS.Timeout), now: Date.now, setTimeout: (run, delayMs) => setTimeout(run, delayMs) },
     listSubscriptions: () => deps.withDatabase((sqlite) => listFeedSubscriptions(sqlite)),
-    loadSettings: loadFeedFetchSettings,
+    loadSettings: () => runWithDatabaseConnectionOwner(loadFeedFetchSettings),
     onError: (error) => appendMainProcessDiagnosticLog('feed_scheduled_fetch_failed', { error }),
     refresh: async (sourceIds) => {
       await runFeedFetchExclusive(() => refreshFeedsWithCloudFetching(deps, sourceIds));
@@ -207,6 +207,11 @@ export function scheduleFeedHandoffProcessing() {
       })
       .catch((error: unknown) => appendMainProcessDiagnosticLog('feed_handoff_failed', { error }));
   }, 0);
+}
+
+/** For commands that fetch outside the database owner: waits its turn before reading the switch. */
+export function assertFeedEnabledWhenFree() {
+  return runWithDatabaseConnectionOwner(assertFeedEnabled);
 }
 
 /** Local fetch entry points stop here while the Feed master switch is off. */

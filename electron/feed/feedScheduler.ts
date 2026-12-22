@@ -21,7 +21,8 @@ export interface FeedSchedulerClock {
 export interface FeedSchedulerDeps {
   clock: FeedSchedulerClock;
   listSubscriptions: () => Promise<FeedSubscription[]>;
-  loadSettings: () => FeedFetchSettings;
+  /** Resolves once the database is free; the scheduler runs between other database owners. */
+  loadSettings: () => Promise<FeedFetchSettings>;
   /** Fetches the given subscriptions; resolves once all are stored. */
   refresh: (sourceIds: string[]) => Promise<void>;
   onError?: (error: unknown) => void;
@@ -33,13 +34,30 @@ async function refreshDueFeedSubscriptions(deps: FeedSchedulerDeps, launch: bool
   const subscriptions = await deps.listSubscriptions();
   const due = launch
     ? subscriptions.filter((subscription) => !isFeedSubscriptionBackingOff(subscription, now))
-    : dueFeedSubscriptions(subscriptions, deps.loadSettings(), now);
+    : dueFeedSubscriptions(subscriptions, await deps.loadSettings(), now);
   if (due.length > 0) await deps.refresh(due.map((subscription) => subscription.id));
 }
 
 async function feedSleepMs(deps: FeedSchedulerDeps) {
-  const wakeAt = nextFeedWakeAt(await deps.listSubscriptions(), deps.loadSettings());
+  const wakeAt = nextFeedWakeAt(await deps.listSubscriptions(), await deps.loadSettings());
   return wakeAt === null ? FEED_MAX_SLEEP_MS : wakeAt - deps.clock.now();
+}
+
+/** At most one pending wake: setting a new one drops the previous one. */
+function createFeedWakeTimer(clock: FeedSchedulerClock) {
+  let timer: unknown = null;
+  const clear = () => {
+    if (timer !== null) clock.clearTimeout(timer);
+    timer = null;
+  };
+  const set = (run: () => void, delayMs: number) => {
+    clear();
+    timer = clock.setTimeout(() => {
+      timer = null;
+      run();
+    }, delayMs);
+  };
+  return { clear, set };
 }
 
 /**
@@ -47,23 +65,14 @@ async function feedSleepMs(deps: FeedSchedulerDeps) {
  * subscription on its own interval. Manual refreshes share the same fetch path.
  */
 export function createFeedScheduler(deps: FeedSchedulerDeps) {
-  let timer: unknown = null;
+  const timer = createFeedWakeTimer(deps.clock);
   let running = false;
   let stopped = true;
   let launchPending = false;
 
-  const clear = () => {
-    if (timer !== null) deps.clock.clearTimeout(timer);
-    timer = null;
-  };
-
   const arm = (delayMs: number) => {
-    clear();
     if (stopped) return;
-    timer = deps.clock.setTimeout(() => {
-      timer = null;
-      void tick(false);
-    }, Math.min(FEED_MAX_SLEEP_MS, Math.max(FEED_MIN_SLEEP_MS, delayMs)));
+    timer.set(() => void tick(false), Math.min(FEED_MAX_SLEEP_MS, Math.max(FEED_MIN_SLEEP_MS, delayMs)));
   };
 
   const scheduleNext = async () => arm(await feedSleepMs(deps));
@@ -81,21 +90,31 @@ export function createFeedScheduler(deps: FeedSchedulerDeps) {
     }
   }
 
+  /** A failed first read still leaves a timer, so automatic fetching never stops for the session. */
+  async function begin() {
+    const { refreshOnLaunch } = await deps.loadSettings();
+    if (stopped) return;
+    if (!refreshOnLaunch) {
+      launchPending = false;
+      await scheduleNext();
+      return;
+    }
+    timer.set(() => {
+      launchPending = false;
+      void tick(true);
+    }, FEED_LAUNCH_DELAY_MS);
+  }
+
   return {
     start() {
       if (!stopped) return;
       stopped = false;
-      if (deps.loadSettings().refreshOnLaunch) {
-        clear();
-        launchPending = true;
-        timer = deps.clock.setTimeout(() => {
-          timer = null;
-          launchPending = false;
-          void tick(true);
-        }, FEED_LAUNCH_DELAY_MS);
-        return;
-      }
-      void scheduleNext().catch((error) => deps.onError?.(error));
+      launchPending = true;
+      void begin().catch((error: unknown) => {
+        deps.onError?.(error);
+        launchPending = false;
+        arm(FEED_MAX_SLEEP_MS);
+      });
     },
     /** Settings or subscriptions changed: recompute when to wake next. */
     reschedule() {
@@ -105,7 +124,7 @@ export function createFeedScheduler(deps: FeedSchedulerDeps) {
     stop() {
       stopped = true;
       launchPending = false;
-      clear();
+      timer.clear();
     }
   };
 }
