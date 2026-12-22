@@ -4,6 +4,7 @@ import { getNavigationTitleFontSize } from '../../features/nodes/components/navi
 import { resolveNodeTreeRowVirtualSize } from '../../features/nodes/components/nodeListRowSpacingSettings';
 import { resolveNodeListRowGap } from '../../features/nodes/components/nodeListRowSpacingSettings';
 import { getNodeListRowSpacing } from '../../features/nodes/components/nodeListRowSpacingSettings';
+import { getTopicListTitleLines } from '../../features/nodes/components/topicListTitleLinesSettings';
 import type { NodeTreeRow } from '../../features/nodes/model/nodeTree';
 import { useOptionalAppearanceSettings } from '../../features/settings/context/AppearanceSettingsProvider';
 
@@ -21,9 +22,7 @@ export function resolveSecondVisibleRowScrollPadding(
 function useSecondVisibleRowScrollPadding(args: {
   enabled: boolean;
   placement?: WorkspaceTopicTreeScrollPlacement | undefined;
-  rowGap: number;
-  rowSpacing: number;
-  titleFontSize: number;
+  rowSize: number;
   scrollContainerRef: RefObject<HTMLDivElement | null>;
 }) {
   const [scrollPadding, setScrollPadding] = useState(0);
@@ -38,14 +37,13 @@ function useSecondVisibleRowScrollPadding(args: {
       return;
     }
     const measurePadding = () => {
-      const rowSize = resolveNodeTreeRowVirtualSize(args.rowSpacing, args.rowGap, args.titleFontSize);
-      setScrollPadding(resolveSecondVisibleRowScrollPadding(container.clientHeight, rowSize, args.placement));
+      setScrollPadding(resolveSecondVisibleRowScrollPadding(container.clientHeight, args.rowSize, args.placement));
     };
     measurePadding();
     const resizeObserver = new ResizeObserver(measurePadding);
     resizeObserver.observe(container);
     return () => resizeObserver.disconnect();
-  }, [args.enabled, args.placement, args.rowGap, args.rowSpacing, args.scrollContainerRef, args.titleFontSize]);
+  }, [args.enabled, args.placement, args.rowSize, args.scrollContainerRef]);
   return scrollPadding;
 }
 
@@ -60,33 +58,30 @@ export function useWorkspaceTopicTreeRowScrollLayout(args: {
   const navigationTitleFontSize = getNavigationTitleFontSize();
   const rowSpacing = appearance?.nodeListRowSpacing ?? getNodeListRowSpacing();
   const rowGap = resolveNodeListRowGap(rowSpacing);
+  const titleLines = appearance?.topicListTitleLines ?? getTopicListTitleLines();
+  // Only fixed two-line rows are reliably taller; a wrapping row may still be one line.
+  const rowSize = resolveNodeTreeRowVirtualSize(rowSpacing, rowGap, navigationTitleFontSize, titleLines === 'two' ? 2 : 1);
   const isReviewScrollPlacement = args.scrollPlacement === 'second-visible-row' || args.scrollPlacement === 'near-visible-row';
   const scrollPaddingTop = resolveReviewScrollPaddingTop({
     activeNodeId: args.activeNodeId,
-    rowGap,
     rows: args.rows,
-    rowSpacing,
-    titleFontSize: navigationTitleFontSize,
+    rowSize,
     scrollPlacement: args.scrollPlacement,
     scrollTargetNodeId: args.scrollTargetNodeId
   });
   const scrollPaddingBottom = useSecondVisibleRowScrollPadding({
     enabled: isReviewScrollPlacement,
     placement: args.scrollPlacement,
-    rowGap,
-    rowSpacing,
-    titleFontSize: navigationTitleFontSize,
+    rowSize,
     scrollContainerRef: args.scrollContainerRef
   });
-  return { navigationTitleFontSize, rowGap, rowSpacing, scrollPaddingBottom, scrollPaddingTop };
+  return { navigationTitleFontSize, rowGap, rowSpacing, scrollPaddingBottom, scrollPaddingTop, titleLines };
 }
 
 function resolveReviewScrollPaddingTop(args: {
   activeNodeId: string | null;
-  rowGap: number;
   rows: readonly NodeTreeRow[];
-  rowSpacing: number;
-  titleFontSize: number;
+  rowSize: number;
   scrollPlacement: WorkspaceTopicTreeScrollPlacement | undefined;
   scrollTargetNodeId: string | null | undefined;
 }) {
@@ -95,5 +90,5 @@ function resolveReviewScrollPaddingTop(args: {
   }
   const targetNodeId = args.scrollTargetNodeId ?? args.activeNodeId;
   const targetRowIndex = targetNodeId ? args.rows.findIndex((row) => row.node.id === targetNodeId) : -1;
-  return targetRowIndex === 0 ? resolveNodeTreeRowVirtualSize(args.rowSpacing, args.rowGap, args.titleFontSize) : 0;
+  return targetRowIndex === 0 ? args.rowSize : 0;
 }

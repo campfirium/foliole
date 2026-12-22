@@ -239,3 +239,15 @@ it('keeps one topic-tree Tab stop and sends forward Tab to the editor owner', ()
   fireEvent.keyDown(secondRow, { key: 'Tab' });
   expect(onFocusEditor).toHaveBeenCalledWith(second.id, secondRow);
 });
+
+it.each([
+  [null, 'one'],
+  ['upToTwo', 'upToTwo'],
+  ['two', 'two'],
+  ['unknown', 'one']
+])('applies the stored title line setting %s as %s', (stored, applied) => {
+  if (stored) window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.topicListTitleLines, stored);
+  const node = createTopicNode(1);
+  renderTopicRows([createRow(node)], { [node.id]: node });
+  expect(screen.getByRole('tree')).toHaveAttribute('data-topic-title-lines', applied);
+});

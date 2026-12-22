@@ -3,6 +3,7 @@ import { createContext, useContext } from 'react';
 import type { EditorDisplayMode } from '../../editor/model/editorDisplayMode';
 import type { FrontmatterDisplayMode } from '../../editor/model/frontmatterDisplayModeSetting';
 import type { MarkdownSyntaxVisibility } from '../../editor/model/markdownSyntaxSetting';
+import type { TopicListTitleLines } from '../../nodes/components/topicListTitleLinesSettings';
 import type {
   AccentColorPreset,
   ClozeColorPreset,
@@ -56,6 +57,7 @@ export interface AppearanceSettingsContextValue {
   monospaceFontPreset: MonospaceFontPreset;
   nodeListRowSpacing: number;
   topicListFontSize: number;
+  topicListTitleLines: TopicListTitleLines;
   activeWorkspaceSurfaceAssignments: WorkspaceSurfaceAssignments;
   activeWorkspaceSurfacePalette: WorkspaceSurfacePalette;
   activeWorkspaceSurfaceTarget: WorkspaceSurfaceTarget;
@@ -97,6 +99,7 @@ export interface AppearanceSettingsContextValue {
   setSelectionToolbarOpacityPercent: (value: number) => void;
   setMonospaceFontPreset: (value: MonospaceFontPreset) => void;
   setNodeListRowSpacing: (value: number) => void;
+  setTopicListTitleLines: (value: TopicListTitleLines) => void;
   setTopicListFontSize: (value: number) => void;
   setPdfReadingMode: (value: PdfReadingMode) => void;
   setReadingContentWidth: (value: number) => void;

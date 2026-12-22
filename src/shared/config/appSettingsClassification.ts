@@ -135,6 +135,7 @@ const RUNTIME_MIRRORED_APP_SETTING_NAMES = [
   'nodeIconDismissedTopicAppearance',
   'nodeIconDismissedItemAppearance',
   'nodeListRowSpacing',
+  'topicListTitleLines',
   'folderSectionRetainedRows',
   'folderSectionGap',
   'folderSectionsOpen',

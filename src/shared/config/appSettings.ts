@@ -138,6 +138,7 @@ export const APP_SETTINGS_STORAGE_KEYS = {
   folderSectionGap: 'foliole-folder-section-gap',
   folderSectionsOpen: 'foliole-folder-sections-open',
   nodeListRowSpacing: 'foliole-node-list-row-spacing',
+  topicListTitleLines: 'foliole-topic-list-title-lines',
   nodeListManualCollapsed: 'foliole-node-list-manual-collapsed',
   nodeListManualExpanded: 'foliole-node-list-manual-expanded',
   nodeTrashManualCollapsed: 'foliole-node-trash-manual-collapsed',

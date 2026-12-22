@@ -1,4 +1,4 @@
-import { type MouseEvent, useMemo, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { type CSSProperties, type MouseEvent, useMemo, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 
 import { requestNodeListDelete } from '../../features/nodes/components/nodeListDeleteAction';
 import {
@@ -7,6 +7,7 @@ import {
 import { createNodeListRowKeydownHandler } from '../../features/nodes/components/NodeListTreeKeyboard';
 import type { NodeSelectModifiers } from '../../features/nodes/components/NodeListTreeState';
 import { NodeTreeRow as NodeTreeRowItem } from '../../features/nodes/components/NodeTreeRow';
+import type { TopicListTitleLines } from '../../features/nodes/components/topicListTitleLinesSettings';
 import type { NodeTreeRow } from '../../features/nodes/model/nodeTree';
 import type { WorkspaceListNodesById } from '../../features/nodes/model/workspaceListNode';
 import { definedProps } from '../../shared/lib/definedProps';
@@ -18,6 +19,7 @@ import { isEditableKeyboardTarget } from '../hooks/workspaceKeyboardTarget';
 import type { WorkspaceTopicTreeDragController } from './workspaceTopicTreeDrag';
 import { WorkspaceTopicTreeRowItem } from './WorkspaceTopicTreeRowItem';
 import { useWorkspaceTopicTreeRowScrollLayout } from './workspaceTopicTreeScrollPadding';
+import './workspace-topic-title-lines.css';
 
 export type WorkspaceTopicTreeScrollPlacement = 'comfort' | 'second-visible-row' | 'near-visible-row';
 
@@ -68,6 +70,14 @@ function resolveScrollAnchorIndex(
   return null;
 }
 
+// First guess for rows not measured yet; mounted rows replace it with their real height.
+const LIKELY_WRAPPED_TITLE_LENGTH = 16;
+
+function estimateTitleLines(titleLines: TopicListTitleLines, title: string) {
+  if (titleLines === 'two') return 2;
+  return titleLines === 'upToTwo' && title.length > LIKELY_WRAPPED_TITLE_LENGTH ? 2 : 1;
+}
+
 function getTopicRowKey(row: NodeTreeRow) {
   return row.node.id;
 }
@@ -77,11 +87,15 @@ function renderWorkspaceTopicTreeVirtualList(args: WorkspaceTopicTreeRowsProps &
   rowGap: number;
   rowSpacing: number;
   titleFontSize: number;
+  titleLines: TopicListTitleLines;
 }) {
   return (
     <VirtualListSurface
+      key={args.titleLines}
       autoScroll={args.scrollPlacement === 'second-visible-row' || args.scrollPlacement === 'near-visible-row'}
-      estimateSize={(index) => resolveNodeTreeRowVirtualSize(args.rowSpacing, index === args.rows.length - 1 ? 0 : args.rowGap, args.titleFontSize)}
+      estimateSize={(index) => resolveNodeTreeRowVirtualSize(args.rowSpacing, index === args.rows.length - 1 ? 0 : args.rowGap, args.titleFontSize, estimateTitleLines(args.titleLines, args.rows[index]?.node.title ?? ''))}
+      followEnd={false}
+      measureItems={args.titleLines === 'upToTwo'}
       getItemKey={getTopicRowKey}
       items={args.rows}
       renderItem={(row, meta) =>
@@ -117,6 +131,7 @@ function renderWorkspaceTopicTreeRowsSection(args: {
   rowSpacing: number;
   scrollPaddingBottom: number;
   scrollPaddingTop: number;
+  titleLines: TopicListTitleLines;
 }) {
   return (
     <section
@@ -125,8 +140,9 @@ function renderWorkspaceTopicTreeRowsSection(args: {
       data-node-list-row-gap={String(args.rowGap)}
       data-node-list-row-spacing={String(args.rowSpacing)}
       data-topic-editor-focus-tree={args.focusRoundTripEnabled ? 'true' : undefined}
+      data-topic-title-lines={args.titleLines}
       role="tree"
-      style={{ gap: `${args.rowGap}px`, paddingBottom: args.scrollPaddingBottom, paddingTop: args.scrollPaddingTop }}
+      style={{ '--topic-row-gap': `${args.rowGap}px`, gap: `${args.rowGap}px`, paddingBottom: args.scrollPaddingBottom, paddingTop: args.scrollPaddingTop } as CSSProperties}
     >
       {args.children}
     </section>
@@ -207,7 +223,7 @@ export function WorkspaceTopicTreeRows({
   tabStopNodeId
 }: WorkspaceTopicTreeRowsProps) {
   const t = useTranslation();
-  const { navigationTitleFontSize, rowGap, rowSpacing, scrollPaddingBottom, scrollPaddingTop } = useWorkspaceTopicTreeRowScrollLayout({
+  const { navigationTitleFontSize, rowGap, rowSpacing, scrollPaddingBottom, scrollPaddingTop, titleLines } = useWorkspaceTopicTreeRowScrollLayout({
     activeNodeId,
     rows,
     scrollContainerRef,
@@ -224,6 +240,7 @@ export function WorkspaceTopicTreeRows({
     rowSpacing,
     scrollPaddingBottom,
     scrollPaddingTop,
+    titleLines,
     children: renderWorkspaceTopicTreeVirtualList({
         activeNodeId,
         collapsedNodeIds,
@@ -234,6 +251,7 @@ export function WorkspaceTopicTreeRows({
         rows,
         rowSpacing,
         titleFontSize: navigationTitleFontSize,
+        titleLines,
         scrollContainerRef,
         selectedNodeIds,
         ...definedProps({ scrollPlacement, scrollTargetNodeId, tabStopNodeId })

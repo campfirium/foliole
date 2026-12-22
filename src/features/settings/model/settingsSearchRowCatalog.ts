@@ -56,6 +56,7 @@ const SETTINGS_SEARCH_ROW_DEFINITIONS: SearchRowDefinition[] = [
   row('typography', 'typography-reading-width', 'settings.appearance.readingWidth.title', 'settings.appearance.readingWidth.description'),
   row('typography', 'typography-topic-list-font-size', 'settings.appearance.topicList.fontSize.title', 'settings.appearance.topicList.fontSize.description'),
   row('typography', 'typography-navigation-row-spacing', 'settings.appearance.topicList.rowSpacing.title', 'settings.appearance.topicList.rowSpacing.description'),
+  row('typography', 'typography-topic-list-title-lines', 'settings.appearance.topicList.titleLines.title', 'settings.appearance.topicList.titleLines.description'),
   row('appearance', SETTINGS_CUSTOM_CSS_ROW_ID, 'companion.settings.appearance.css.title', 'companion.settings.appearance.css.globalDescription'),
   row('appearance', 'appearance-folder-section-gap', 'settings.appearance.folderSections.gap', 'settings.appearance.folderSections.gapDescription'),
   row('editor', 'editor-immersive-double-click-edit', 'settings.search.editorImmersiveDoubleClick.title', 'settings.search.editorImmersiveDoubleClick.description'),

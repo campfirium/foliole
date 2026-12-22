@@ -39,8 +39,8 @@ export function resolveNodeListRowGap(rowSpacing: number) {
   return Math.max(1, rowSpacing - 2);
 }
 
-export function resolveNodeTreeRowVirtualSize(rowSpacing: number, rowGap = 0, titleFontSize = DEFAULT_NAVIGATION_TITLE_FONT_SIZE) {
-  return resolveNavigationTitleLineHeight(titleFontSize) + rowSpacing * 2 + rowGap;
+export function resolveNodeTreeRowVirtualSize(rowSpacing: number, rowGap = 0, titleFontSize = DEFAULT_NAVIGATION_TITLE_FONT_SIZE, titleLines = 1) {
+  return resolveNavigationTitleLineHeight(titleFontSize) * titleLines + rowSpacing * 2 + rowGap;
 }
 
 export function resolveNodeTreeRowWithSecondaryVirtualSize(rowSpacing: number, titleFontSize: number, metaFontSize: number, rowGap = 0) {
