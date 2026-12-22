@@ -12,6 +12,8 @@ export type CompanionJournalMode = 'delete' | 'wal';
 
 export interface CompanionDatabaseBootstrapRequest {
   allowCreate: boolean;
+  /** Also create in an existing file nothing was ever committed to, left by a first creation that stopped midway. */
+  allowCreateInUnwrittenFile?: boolean;
   inventoryResourceStorageKeys?: () => Promise<readonly string[]>;
   beforeVersionCommit?: () => void | Promise<void>;
   expectedHostName?: string;
@@ -42,7 +44,9 @@ export async function bootstrapCompanionDatabase(
   const openedJournalMode = await readJournalMode(db);
   const version = await readUserVersion(db);
   const hasSchema = await hasCompanionSchema(db);
-  if (!hasSchema && !request.allowCreate) throw new CompanionDatabaseBlockedError('missing');
+  const mayCreate = request.allowCreate ||
+    Boolean(request.allowCreateInUnwrittenFile) && version === 0 && await hasNoCommittedSchema(db);
+  if (!hasSchema && !mayCreate) throw new CompanionDatabaseBlockedError('missing');
   if (version > COMPANION_DATABASE_VERSION) throw new CompanionDatabaseBlockedError('newer-version');
   const currentHostName = request.expectedHostName?.trim();
   if (!currentHostName) throw new CompanionDatabaseBlockedError('host-missing');
@@ -127,6 +131,12 @@ async function hasCompanionSchema(db: DbPort) {
     "SELECT 1 AS present FROM sqlite_master WHERE type = 'table' AND name = 'companion_meta' LIMIT 1"
   );
   return rows.length > 0;
+}
+
+/** SQLite raises this counter with every committed schema change, so a library that lost its tables never reads 0. */
+async function hasNoCommittedSchema(db: DbPort) {
+  const rows = await db.query('PRAGMA schema_version');
+  return Number(Object.values(rows[0] ?? {})[0] ?? Number.NaN) === 0;
 }
 
 async function requireExistingDeviceIdentity(db: DbPort) {

@@ -100,7 +100,8 @@ export class CapacitorCompanionDatabaseOwner {
     const db = createCompanionEditHistorySession(createCapacitorSqliteDbPort(connection, this.platform));
     try {
       await db.query('PRAGMA busy_timeout = 5000');
-      const result = await bootstrapCompanionDatabase(db, { expectedJournalMode: 'wal', ...request, allowCreate: !existed });
+      const result = await bootstrapCompanionDatabase(db, { expectedJournalMode: 'wal', ...request, allowCreate: !existed,
+        allowCreateInUnwrittenFile: request.allowCreate !== false });
       // In-memory editor drafts cannot survive a fresh renderer/database owner session.
       await db.run("DELETE FROM node_version_local_holds WHERE hold_id LIKE 'companion:%'");
       await clearRetiredCompanionEditHistory(db);
