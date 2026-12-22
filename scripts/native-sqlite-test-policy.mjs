@@ -300,7 +300,14 @@ const controlledElectronSqliteTests = [
   'electron/import/mobileLibraryMerge.integration.test.ts',
   'electron/ipc/libraryMergeCommands.integration.test.ts',
   'electron/sync/desktopFolderListSortSync.integration.test.ts',
-  'electron/sync/libraryMergeSync.integration.test.ts'
+  'electron/sync/libraryMergeSync.integration.test.ts',
+  'electron/database/companionHostStateRehash.integration.test.ts',
+  'electron/database/companionReleaseUpgrade.integration.test.ts',
+  'electron/database/frontmatterMigration.batches.test.ts',
+  'electron/database/restoreAttachmentNotice.test.ts',
+  'electron/feed/feedListIndex.integration.test.ts',
+  'src/shared/platform/companion/backupRestore/companionLibrarySetAside.integration.test.ts',
+  'src/shared/platform/companion/runtime/companionDatabaseInterruptedCreation.integration.test.ts'
 ];
 
 const ordinaryNodeSqliteTextOnlyTests = [
