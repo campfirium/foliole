@@ -22,6 +22,7 @@ interface ImportedNodeRow extends DatabaseRow, NodeBodyRow {
   deleted_at: string | null;
   desired_retention: number | null;
   enable_short_term: number | null;
+  frontmatter: string | null;
   hide_title_heading: number;
   id: string;
   image_regions: string | null;
@@ -90,6 +91,7 @@ function readImportedNodeRows(driver: DatabaseDriver, nodeIds: string[]) {
        n.opening_text,
        ${WORKSPACE_BODY_STATUS_SQL} AS body_status,
        n.content,
+       n.frontmatter,
        n.reveal,
        n.anchor_link,
        n.image_regions,
@@ -142,6 +144,7 @@ function toNodeMutationSnapshot(row: ImportedNodeRow, positionOf: (nodeId: strin
     isTitleManual: node.isTitleManual,
     hideTitleHeading: node.hideTitleHeading,
     content: node.content,
+    frontmatter: node.frontmatter ?? null,
     virtualFilter: node.virtualFilter ?? null,
     reveal: node.reveal,
     anchorLink: node.anchorLink,

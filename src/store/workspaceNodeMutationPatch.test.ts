@@ -184,6 +184,20 @@ describe('createWorkspaceNodeMutationPatch body guard', () => {
 
 });
 
+describe('createWorkspaceNodeMutationPatch property guard', () => {
+  it('keeps an unsaved property edit when a newer runtime snapshot reports the stored field', () => {
+    const state = createInitialWorkspaceState(new Date('2026-03-06T00:00:00.000Z'));
+    state.nodesById['node-local'] = { ...createLocalNode(state), frontmatter: '---\nauthor: Local\n---\n' };
+    markNodeContentEdited('node-local');
+
+    const patch = createWorkspaceNodeMutationPatch(state, {
+      nodes: [createRuntimeSnapshot({ frontmatter: '---\nauthor: Stored\n---\n', updatedAt: '2026-03-07T00:00:01.000Z' })]
+    });
+
+    expect(patch.nodesById?.['node-local']?.frontmatter).toBe('---\nauthor: Local\n---\n');
+  });
+});
+
 describe('createWorkspaceNodeMutationPatch collection rename', () => {
   it('merges a structural rename into dirty local content without replacing its body', () => {
     const state = createInitialWorkspaceState(new Date('2026-03-06T00:00:00.000Z'));

@@ -69,8 +69,10 @@ function mergeRuntimeNodePatch(current: Node | undefined, next: Node): Node {
   })) {
     return next;
   }
+  // Property edits share the content version, so an unsaved one is kept with the body.
   return {
     ...next,
+    ...(current.frontmatter !== undefined ? { frontmatter: current.frontmatter } : {}),
     content: current.content,
     hasContent: current.hasContent ?? current.content.trim().length > 0
   };

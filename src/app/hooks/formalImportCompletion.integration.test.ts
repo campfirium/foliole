@@ -108,3 +108,24 @@ it.each(['notification-first', 'result-first'])('publishes one completion withou
     unsubscribe();
   }
 });
+
+it('shows the YAML properties of an imported Topic without a workspace reload', async () => {
+  const field = '---\nauthor: Gemini\n---\n';
+  const imported = runPreparedImport({
+    content: `${field}\n# Sample\n\nBody text`, contentFingerprint: 'yaml-content', degradedReason: null,
+    importedAt: '2026-10-29T10:00:00.000Z', nodeTitle: 'Sample',
+    provider: 'desktop_text_file', sourceFingerprint: 'yaml-source',
+    sourceKind: 'text', sourceLocator: 'clipboard://text/yaml', sourceName: 'Sample',
+    sourceTrackingMode: 'untracked', hideTitleHeading: false
+  });
+  const native = toNativeResult(imported);
+  const result = toRuntimeTextImportResult({ ...native, node_mutation_patch: buildImportNodeMutationPatch([native]) })!;
+  useWorkspaceStore.setState({ nodesById: {}, nodeOrder: [], activeNodeId: null });
+
+  await runImportFlow(() => Promise.resolve(result), shouldRehydrateWorkspace, vi.fn().mockResolvedValue(undefined));
+
+  const node = useWorkspaceStore.getState().nodesById[imported.nodeId!]!;
+  expect(node.frontmatter).toBe(field);
+  expect(node.content).not.toContain('author: Gemini');
+  expect(node.content).toContain('Body text');
+});
