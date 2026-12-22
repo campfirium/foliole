@@ -6,14 +6,21 @@ export class WebDavServiceBusyError extends Error {
   }
 }
 
+// A server date is compared with this device's clock, so a slow clock or an absurd header must not stop sync for days.
+const MAX_WAIT_MS = 60 * 60_000;
+
+export function limitWebDavWait(retryAt: number, now: number) {
+  return Math.min(retryAt, now + MAX_WAIT_MS);
+}
+
 export function readWebDavRetryAfter(header: string | undefined, receivedAt: number) {
   const value = header?.trim();
   if (!value) return undefined;
-  if (/^\d+$/u.test(value)) return Math.min(Number.MAX_SAFE_INTEGER, receivedAt + Number(value) * 1_000);
+  if (/^\d+$/u.test(value)) return limitWebDavWait(receivedAt + Number(value) * 1_000, receivedAt);
   const asctime = /^[a-z]{3} [a-z]{3} +\d{1,2} \d{2}:\d{2}:\d{2} \d{4}$/iu.test(value);
   if (!asctime && !/^[a-z]+, .*\d{2}:\d{2}:\d{2} GMT$/iu.test(value)) return undefined;
   const date = Date.parse(asctime ? `${value} GMT` : value);
-  return Number.isFinite(date) ? date : undefined;
+  return Number.isFinite(date) ? limitWebDavWait(date, receivedAt) : undefined;
 }
 
 export async function consumeWebDavResponse<Result>(

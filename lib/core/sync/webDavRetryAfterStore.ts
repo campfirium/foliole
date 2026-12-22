@@ -1,5 +1,5 @@
 import type { RequestSyncDatabaseHost } from './requestSyncObjectEndpoint.js';
-import { WebDavServiceBusyError } from './webDavRetryAfter.js';
+import { limitWebDavWait, WebDavServiceBusyError } from './webDavRetryAfter.js';
 
 export async function runWithWebDavRetryAfter<T>(host: RequestSyncDatabaseHost, scopeKey: string,
   signal: AbortSignal | undefined, run: () => Promise<T>) {
@@ -8,7 +8,10 @@ export async function runWithWebDavRetryAfter<T>(host: RequestSyncDatabaseHost, 
     'SELECT value FROM sync_group_metadata WHERE key = ?', [key]), signal);
   if (saved) {
     const [status, retryAt] = saved.value.split(':').map(Number);
-    if ((status === 429 || status === 503) && retryAt !== undefined && Number.isSafeInteger(retryAt) && retryAt > Date.now()) {
+    const now = Date.now();
+    // A saved time past the limit was recorded before the clock was set back.
+    if ((status === 429 || status === 503) && retryAt !== undefined && Number.isSafeInteger(retryAt) && retryAt > now
+      && retryAt === limitWebDavWait(retryAt, now)) {
       throw new WebDavServiceBusyError(status, retryAt, undefined, true);
     }
   }
