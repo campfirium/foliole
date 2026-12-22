@@ -21,7 +21,9 @@ function createWindowMock() {
     }),
     webContents: {
       executeJavaScript: vi.fn(() => Promise.resolve(true)),
-      isDestroyed: vi.fn(() => false)
+      isCrashed: vi.fn(() => false),
+      isDestroyed: vi.fn(() => false),
+      isLoadingMainFrame: vi.fn(() => false)
     },
     triggerClose() {
       const event = { preventDefault: vi.fn() };
@@ -120,4 +122,16 @@ it('allows the close event through when the app is quitting', () => {
   expect(closeEvent.preventDefault).not.toHaveBeenCalled();
   expect(window.webContents.executeJavaScript).not.toHaveBeenCalled();
   expect(window.hide).not.toHaveBeenCalled();
+});
+
+it('leaves the window open when the user keeps it for unsaved content', async () => {
+  const window = createWindowMock();
+  window.webContents.executeJavaScript.mockResolvedValue(false);
+  const confirmUnsavedContent = vi.fn(async () => 'keep-open' as const);
+  bindWindowReadingProgressFlush(window as never, { confirmUnsavedContent });
+
+  expect(window.triggerClose().preventDefault).toHaveBeenCalledTimes(1);
+  await vi.waitFor(() => expect(confirmUnsavedContent).toHaveBeenCalledTimes(1));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(window.close).not.toHaveBeenCalled();
 });

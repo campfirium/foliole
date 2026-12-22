@@ -3,6 +3,9 @@ interface BeforeQuitEvent {
 }
 
 interface BeforeQuitCoordinatorOptions {
+  /** Runs before anything is stopped; resolving false leaves the app running as it was. */
+  confirm?: () => Promise<boolean>;
+  onCancelled?: () => void;
   prepare?: () => void;
   flush: () => Promise<void>;
   onPrepareError?: (error: unknown) => void;
@@ -11,18 +14,13 @@ interface BeforeQuitCoordinatorOptions {
   scheduleQuit?: (quit: () => void) => void;
 }
 
-type QuitPhase = 'idle' | 'flushing' | 'ready';
+type QuitPhase = 'idle' | 'confirming' | 'flushing' | 'ready';
 
 export function createBeforeQuitCoordinator(options: BeforeQuitCoordinatorOptions) {
   let phase: QuitPhase = 'idle';
   const scheduleQuit = options.scheduleQuit ?? setImmediate;
 
-  return (event: BeforeQuitEvent) => {
-    if (phase === 'ready') return;
-
-    event.preventDefault();
-    if (phase === 'flushing') return;
-
+  const stop = () => {
     phase = 'flushing';
     if (options.prepare) {
       try {
@@ -37,5 +35,20 @@ export function createBeforeQuitCoordinator(options: BeforeQuitCoordinatorOption
         phase = 'ready';
         scheduleQuit(options.quit);
       });
+  };
+
+  return (event: BeforeQuitEvent) => {
+    if (phase === 'ready') return;
+
+    event.preventDefault();
+    if (phase !== 'idle') return;
+    if (!options.confirm) return stop();
+
+    phase = 'confirming';
+    void options.confirm().then((confirmed) => {
+      if (confirmed) return stop();
+      phase = 'idle';
+      options.onCancelled?.();
+    });
   };
 }

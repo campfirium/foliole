@@ -1,5 +1,7 @@
 import type { BrowserWindow } from 'electron';
 
+import { settleUnsavedContentBeforeClose, type ConfirmUnsavedContentClose } from './unsavedContentCloseGuard.js';
+
 const windowsAllowedToClose = new WeakSet<BrowserWindow>();
 const WINDOW_CLOSE_FLUSH_TIMEOUT_MS = 2500;
 
@@ -8,6 +10,7 @@ type FlushableWindow = Pick<BrowserWindow, 'close' | 'isDestroyed' | 'webContent
 export interface WindowReadingProgressFlushOptions {
   shouldAllowClose?: () => boolean;
   requestAppQuit?: () => boolean;
+  confirmUnsavedContent?: ConfirmUnsavedContentClose;
 }
 
 export function createWindowReadingProgressFlushOptions(
@@ -67,6 +70,14 @@ export async function flushReadingProgressForWindows(windows: FlushableWindow[])
   }
 }
 
+async function closeAfterFlush(window: BrowserWindow, confirm?: ConfirmUnsavedContentClose) {
+  if (confirm && !await settleUnsavedContentBeforeClose(window, confirm)) return;
+  await flushWindowReadingProgress(window);
+  if (!canFlushWindow(window)) return;
+  allowWindowCloseWithoutReadingProgressFlush(window);
+  window.close();
+}
+
 export function bindWindowReadingProgressFlush(window: BrowserWindow, options: WindowReadingProgressFlushOptions = {}) {
   window.on('close', (event) => {
     if (options.shouldAllowClose?.() === true) {
@@ -78,12 +89,6 @@ export function bindWindowReadingProgressFlush(window: BrowserWindow, options: W
     }
     event.preventDefault();
     if (options.requestAppQuit?.()) return;
-    void flushWindowReadingProgress(window).finally(() => {
-      if (!canFlushWindow(window)) {
-        return;
-      }
-      allowWindowCloseWithoutReadingProgressFlush(window);
-      window.close();
-    });
+    void closeAfterFlush(window, options.confirmUnsavedContent);
   });
 }

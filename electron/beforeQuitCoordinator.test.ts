@@ -61,3 +61,26 @@ it('continues to the deferred quit retry when flushing fails', async () => {
   expect(onFlushError).toHaveBeenCalledWith(error);
   expect(scheduleQuit).toHaveBeenCalledTimes(1);
 });
+
+it('stays running when quitting is not confirmed and asks again next time', async () => {
+  const confirm = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  const flush = vi.fn().mockResolvedValue(undefined);
+  const onCancelled = vi.fn();
+  const prepare = vi.fn();
+  const scheduleQuit = vi.fn();
+  const coordinateBeforeQuit = createBeforeQuitCoordinator({
+    confirm, flush, onCancelled, onFlushError: vi.fn(), prepare, quit: vi.fn(), scheduleQuit
+  });
+
+  coordinateBeforeQuit({ preventDefault: vi.fn() });
+  coordinateBeforeQuit({ preventDefault: vi.fn() });
+  await settlePromiseCallbacks();
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(onCancelled).toHaveBeenCalledTimes(1);
+  expect(prepare).not.toHaveBeenCalled();
+  expect(flush).not.toHaveBeenCalled();
+
+  coordinateBeforeQuit({ preventDefault: vi.fn() });
+  await vi.waitFor(() => expect(scheduleQuit).toHaveBeenCalledTimes(1));
+  expect(prepare).toHaveBeenCalledTimes(1);
+});
