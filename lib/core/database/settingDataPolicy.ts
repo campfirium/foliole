@@ -32,7 +32,7 @@ const groups: readonly SettingPolicyGroup[] = [
     'remote-image-learned-sources-v1', 'readwise_books_inventory_state', 'watch_import_cursor_state'
   ] },
   { scope: 'local_only', recovery: 'regenerated', keys: [
-    'backup_restore_pending_sync', 'sync_group_last_trigger_result', 'sync_group_activity', 'feed_buffer_state'
+    'backup_restore_pending_sync', 'backup_restore_unfinished', 'sync_group_last_trigger_result', 'sync_group_activity', 'feed_buffer_state'
   ] }
 ];
 

@@ -1,5 +1,6 @@
 import { markDatabaseReady, markDatabaseStartupFailed } from './database/databaseReadiness.js';
 import { initializeDatabase } from './database/migrate.js';
+import { finishInterruptedBackupRestore } from './database/restoredLibraryCompletion.js';
 import { startSearchAliasMirror } from './database/searchAliasMirror.js';
 import { upgradeLibraryBeforeStartup } from './database/startupLibraryUpgrade.js';
 import { appendMainProcessDiagnosticLog } from './diagnostics/mainProcessDiagnostics.js';
@@ -25,6 +26,7 @@ export async function initializeRuntimeServices() {
       }));
     }, { deferSearchIndex: true, rebindMemberIdentity: true });
     await appendBootEvent('database_initialize_call_complete');
+    if (await finishInterruptedBackupRestore()) await appendBootEvent('database_interrupted_restore_finished');
     try {
       await initializeCssSnippetDirectory(loadLibraryPathSettingsSync().library_home);
     } catch (error) {

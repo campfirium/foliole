@@ -1,18 +1,15 @@
 import path from 'node:path';
 
-import { SEED_ATTACHMENT_PARSE_QUEUE } from '../../lib/core/database/attachmentDemandSchema.js';
 import type { DatabaseDriver } from '../../lib/core/database/driver.js';
 import { readForegroundTimePreservation } from '../../lib/core/database/foregroundTimeRestore.js';
 import type { BackupRestoreSyncChoice } from '../../lib/platform/backupRestoreSyncContract.js';
 import type { NativeRestoreAttachmentNotice } from '../../lib/platform/nativeUtilityContract.js';
 import { resolveAttachmentAssetsDir } from '../attachments/resourceResolver.js';
 
-import { retainReadwiseOwnerAfterBackupRestore } from './backupRestoreReadwiseOwner.js';
 import { snapshotBackupRestoreSource } from './backupRestoreSourceSnapshot.js';
-import { selectBackupRestoreSync, finishLocalOnlyBackupRestore } from './backupRestoreSyncSelection.js';
+import { selectBackupRestoreSync } from './backupRestoreSyncSelection.js';
 import {
   loadBackupSettings,
-  reapplyBackupSettingsAfterRestore,
   resolveManagedBackupDirectory
 } from './backupSettings.js';
 import { createBetterSqliteDbPort } from './betterSqliteDbPort.js';
@@ -30,17 +27,14 @@ import {
   createManagedSafetySnapshotWithBackup,
   type ManagedSafetySnapshot
 } from './managedSafetySnapshots.js';
-import { initializeDatabase } from './migrate.js';
 import { loadReadwiseHostAssignment } from './readwiseHostAssignment.js';
 import { decideRestoreAttachmentNotice, readBackupHostName } from './restoreAttachmentNotice.js';
-import { backupNeedsStoredDataImageMigration, convertRestoredLibraryDataImages } from './restoredLibraryDataImages.js';
-import { rebuildRestoredLibrarySearchIndex } from './restoredLibrarySearchIndex.js';
+import { completeRestoredLibrary } from './restoredLibraryCompletion.js';
+import { backupNeedsStoredDataImageMigration } from './restoredLibraryDataImages.js';
 import { startSearchAliasMirror } from './searchAliasMirror.js';
 import { restoreSqliteDatabase, type SqliteRestoreResult } from './sqliteBackupRestore.js';
 import { verifySqliteDatabaseFileOffMainThread } from './sqliteFileOffMainThread.js';
-import {
-  finishSyncGroupBackupRestore
-} from './syncGroupBackupRestore.js';
+import { markBackupRestoreUnfinished, type BackupRestoreCompletion } from './unfinishedBackupRestore.js';
 
 export async function restoreDatabaseBackupInMaintenance(
   sourcePath: string, restoredAt = new Date().toISOString(), choice?: BackupRestoreSyncChoice
@@ -67,9 +61,11 @@ async function restoreBackup(sourcePath: string, restoredAt: string,
     await verifySqliteDatabaseFileOffMainThread(databasePath);
     const selection = await selectBackupRestoreSync({ sourcePath, databasePath,
       targetPath, current: connection.driver, ...(choice ? { choice } : {}) });
-    const convertImages = backupNeedsStoredDataImageMigration(databasePath);
+    const completion: BackupRestoreCompletion = { backupSettings, restoredAt, selection, wasLocalReadwiseOwner,
+      convertImages: backupNeedsStoredDataImageMigration(databasePath) };
     const hosts = { current: loadOrCreateDesktopHostName(), backup: readBackupHostName(databasePath) };
     await prepareForegroundTimeBackupCandidate(databasePath, foregroundTime, hosts.current);
+    markBackupRestoreUnfinished(databasePath, completion);
     safetySnapshot = await createManagedSafetySnapshotWithBackup({
       destinationDirectory: backupDirectory,
       reason: 'pre-restore',
@@ -81,11 +77,7 @@ async function restoreBackup(sourcePath: string, restoredAt: string,
     connectionClosed = true;
     const result = await replaceWithVerifiedCandidate(databasePath, targetPath, artifacts);
     replacementComplete = true;
-    const restored = await finishRestoredLibrary(selection, restoredAt, convertImages);
-    await rebuildRestoredLibrarySearchIndex(restored);
-    reapplyBackupSettingsAfterRestore(backupSettings);
-    await startSearchAliasMirror('restore');
-    retainReadwiseOwnerAfterBackupRestore(wasLocalReadwiseOwner);
+    const restored = await completeRestoredLibrary(completion);
     clearDatabaseConnectionUnavailable();
     const attachmentNotice = await readRestoreAttachmentNotice(restored.driver, hosts.backup, hosts.current);
     return { ...result, sourcePath: path.resolve(sourcePath), attachmentNotice };
@@ -150,20 +142,4 @@ async function finishRestoreArtifacts(artifacts: DatabaseRestoreArtifacts,
     args.snapshot?.release();
     console.error('[backup] restore outcome preserved; temporary cleanup failed', error);
   });
-}
-
-async function finishRestoredLibrary(selection: Awaited<ReturnType<typeof selectBackupRestoreSync>>,
-  restoredAt: string, convertImages: boolean) {
-  const restored = initializeRestoredLibrary();
-  if (selection.snapshot) finishSyncGroupBackupRestore(restored.driver, selection.snapshot, restoredAt,
-    selection.mode === 'pause' ? 'pause' : 'overwrite');
-  else finishLocalOnlyBackupRestore(restored.driver, selection.host);
-  if (!convertImages) return restored;
-  return convertRestoredLibraryDataImages(restored, loadOrCreateDesktopHostName(), initializeRestoredLibrary);
-}
-
-function initializeRestoredLibrary() {
-  const restored = initializeDatabase(undefined, { deferSearchIndex: true, recovery: 'fail' });
-  restored.sqlite.exec(SEED_ATTACHMENT_PARSE_QUEUE);
-  return restored;
 }

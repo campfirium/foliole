@@ -38,6 +38,7 @@ import { cleanAbandonedRequestSyncFiles } from './requestSyncTemporaryCleanup.js
 import { removeRetiredExternalSearchCache } from './retiredExternalSearchCache.js';
 import { resolveRuntimeDataPaths } from './runtimeDataPaths.js';
 import { rebindStartupMemberIdentity } from './startupMemberIdentity.js';
+import { loadUnfinishedBackupRestore } from './unfinishedBackupRestore.js';
 import { seedInitialWorkspace } from './workspaceBootstrap.js';
 
 export { DATABASE_SCHEMA_VERSION, initializeDatabaseSchema } from '../../lib/core/database/migrations.js';
@@ -104,7 +105,8 @@ function initializeSchemaWorkspaceAndSearch(
   const attachmentTargets = captureLegacyAttachmentTargets(connection);
   const initializedConnection = initializeDatabaseConnection(connection, {
     beforeVersionCommit: () => {
-      const rebound = rebindMemberIdentity ? rebindStartupMemberIdentity(connection.driver, connection.dbPath) : null;
+      // An interrupted restore still holds the backup's identity; finishing it puts this device's own back.
+      const rebound = rebindMemberIdentity && !loadUnfinishedBackupRestore(connection.driver) ? rebindStartupMemberIdentity(connection.driver, connection.dbPath) : null;
       bindParentOrderWriter(connection.driver, loadDesktopLibraryWriterBinding(connection.dbPath));
       migrateDesktopHostProfile(connection, currentHostName, undefined, rebound?.previousDeviceId);
       runDesktopLibraryDataUpgrade(connection, { assetsDir: resolveRuntimeDataPaths().assetsDir,
