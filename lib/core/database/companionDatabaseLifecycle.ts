@@ -67,7 +67,7 @@ export async function bootstrapCompanionDatabase(
       if (version < 71 && request.inventoryResourceStorageKeys) {
         await initializeFramedSyncResourceAvailability(tx, await request.inventoryResourceStorageKeys());
       }
-      await transferCompanionHostState(tx, previousHostName, currentHostName, request.now);
+      await transferCompanionHostState(tx, previousHostName, currentHostName, request.now, version < COMPANION_DATABASE_VERSION);
     }
   });
   return {
@@ -152,7 +152,8 @@ async function readMeta(db: DbPort, key: string) {
   return typeof rows[0]?.value === 'string' && rows[0].value.trim() ? rows[0].value.trim() : null;
 }
 
-async function transferCompanionHostState(db: DbPort, previous: string, current: string, now: string) {
+async function transferCompanionHostState(db: DbPort, previous: string, current: string, now: string,
+  upgraded: boolean) {
   if (previous !== current) {
     await renameCompanionLocalSyncGroupDevice(db, current, now);
     await transferCompanionSourceHosts(db, previous, current);
@@ -168,7 +169,8 @@ async function transferCompanionHostState(db: DbPort, previous: string, current:
       FROM setting_records WHERE host_name = ? AND scope <> 'user_space'`, [current, previous]);
     await rewriteCompanionHostObjectIds(db, previous, current);
   }
-  await rehashCompanionHostState(db, current);
+  // Every write stores its own hash; only an upgrade or a rename changes what the stored hashes cover.
+  if (upgraded || previous !== current) await rehashCompanionHostState(db, current);
   await db.run('DELETE FROM node_reading_host_state WHERE host_name <> ?', [current]);
   await db.run('DELETE FROM node_view_state WHERE host_name <> ?', [current]);
   await db.run("DELETE FROM setting_records WHERE scope <> 'user_space' AND host_name <> ?", [current]);
