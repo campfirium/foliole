@@ -1,3 +1,5 @@
+import { sha256 } from '@noble/hashes/sha2.js';
+import { bytesToHex } from '@noble/hashes/utils.js';
 import { z } from 'zod';
 
 import { FEED_SYNC_OBJECT_TYPES } from '../feed/feedSyncPayloads.js';
@@ -62,8 +64,11 @@ export async function hasWebDavRelayBodyToSend(db: DbPort, scope: WebDavRelayBod
   return row?.pending === 1;
 }
 
-export function webDavRelayPacketDirectory(scope: WebDavRelayBodyScope) {
-  return `webdav-relay/${scope.key.split(':').slice(1).join('-')}`;
+/** Bodies own the plain slot; attachments and repairs stage beside it, so neither can hold back text. */
+export function webDavRelayPacketDirectory(scope: WebDavRelayBodyScope, kind?: 'attachment' | 'repair') {
+  const path = `webdav-relay/${scope.key.split(':').slice(1).join('-')}`;
+  // Native transports accept only this shape, so the kind is folded into the trailing hash.
+  return kind ? `${path.slice(0, -64)}${bytesToHex(sha256(new TextEncoder().encode(`${path}:${kind}`)))}` : path;
 }
 
 type FreezeInput = {

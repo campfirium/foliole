@@ -37,6 +37,7 @@ type Input = {
 };
 
 const prefix = (scope: Pick<WebDavRelayBodyScope, 'key'>) => `${scope.key}:attachment:`;
+const attachmentSlot = (scope: WebDavRelayBodyScope) => webDavRelayPacketDirectory(scope, 'attachment');
 export const webDavRelayAttachmentOutboxKey = (scope: WebDavRelayBodyScope) => `${scope.key}:attachment-outbox`;
 
 export async function hasWebDavRelayAttachmentsToSend(db: DbPort, scope: WebDavRelayBodyScope) {
@@ -93,11 +94,15 @@ export async function resumeWebDavRelayAttachment(input: Input) {
   if (input.lanConnected()) return false;
   input.progress.retries++;
   const pending = pendingSchema.parse(JSON.parse(row.value));
+  if (!await input.files.read(`${attachmentSlot(input.scope)}/0`)) {
+    // Staged before attachments had their own slot. Bodies are already sent, so the shared slot is free to clear.
+    await input.assertScope();
+    await discardStaged(input, pending.key);
+    await input.files.remove(webDavRelayPacketDirectory(input.scope));
+    return true;
+  }
   const repair = await readRepair(input, pending.key);
-  const limit = input.scope.attachmentPolicy;
-  if (repair && (!await isAuthorizedRepair(input, pending.key, repair) ||
-      (limit.mode === 'limited' && pending.resourceBytes !== undefined &&
-        pending.resourceBytes > limit.max_mib * WEB_DAV_ATTACHMENT_MIB))) {
+  if (repair && (!await isAuthorizedRepair(input, pending.key, repair) || exceedsPolicy(input.scope, pending.resourceBytes))) {
     await discardStaged(input, pending.key, 'lan');
     return true;
   }
@@ -108,11 +113,20 @@ export async function resumeWebDavRelayAttachment(input: Input) {
   }
   try { return await publish(input, pending, repair); }
   catch (error) {
-    if (!repair || !(error instanceof Error) || error.message !== 'webdav_relay_destination_conflict') throw error;
+    const conflict = repair && error instanceof Error && error.message === 'webdav_relay_destination_conflict';
+    // Lowering the limit releases a file the server keeps refusing.
+    const excluded = !conflict && exceedsPolicy(input.scope, pending.resourceBytes);
+    if (!conflict && !excluded) throw error;
     await input.assertScope();
-    await discardStaged(input, pending.key);
+    await discardStaged(input, pending.key, excluded ? 'lan' : undefined);
+    if (excluded) throw error;
     return true;
   }
+}
+
+function exceedsPolicy({ attachmentPolicy: policy }: WebDavRelayBodyScope, bytes: number | undefined) {
+  return policy.mode === 'off' ||
+    (policy.mode === 'limited' && bytes !== undefined && bytes > policy.max_mib * WEB_DAV_ATTACHMENT_MIB);
 }
 
 export async function publishWebDavRelayAttachments(input: Input, continueBatches = false) {
@@ -177,11 +191,10 @@ async function freeze(input: Input, key: string, repair?: RepairRequest) {
   let staging = false;
   try {
     const pending = await input.attachments.withFile(key, async file => {
-      const policy = scope.attachmentPolicy;
-      if (policy.mode === 'limited' && file.resource.byteLength > policy.max_mib * WEB_DAV_ATTACHMENT_MIB) return 'lan';
+      if (exceedsPolicy(scope, file.resource.byteLength)) return 'lan';
       const wire = await prepareWebDavAttachment(file, { context: scope.send, groupKey: input.groupKey, signal });
       staging = true;
-      return { key, resourceBytes: file.resource.byteLength, ...(repair ? { repairId: repair.id } : {}), ...await stageWebDavRelayPacket(input.files, scope, wire, WEB_DAV_ATTACHMENT_SUFFIX) };
+      return { key, resourceBytes: file.resource.byteLength, ...(repair ? { repairId: repair.id } : {}), ...await stageWebDavRelayPacket(input.files, scope, wire, WEB_DAV_ATTACHMENT_SUFFIX, attachmentSlot(scope)) };
     }, { shouldYield: () => { signal?.throwIfAborted(); return input.lanConnected(); } });
     if (pending !== 'lan') await host.write(db => db.run('INSERT INTO sync_group_metadata (key, value, updated_at) VALUES (?, ?, ?)',
       [webDavRelayAttachmentOutboxKey(scope), JSON.stringify(pending), new Date().toISOString()]));
@@ -191,7 +204,7 @@ async function freeze(input: Input, key: string, repair?: RepairRequest) {
     if (!(error instanceof AttachmentVerificationPending) &&
         !(error instanceof Error && (error.message === 'attachment_source_missing' ||
           error.message === 'attachment_source_invalid' || error.message === 'attachment_source_truncated'))) throw error;
-    if (staging) await input.files.remove(webDavRelayPacketDirectory(scope));
+    if (staging) await input.files.remove(attachmentSlot(scope));
     // Defer the retry without replacing its repair request.
     await host.write(db => db.run(`UPDATE sync_group_metadata SET updated_at = ?
       WHERE key = ? AND (value = 'pending' OR substr(value, 1, 1) = '{')`,
@@ -210,8 +223,16 @@ async function publish(input: Input, pending: Pending, repair?: RepairRequest) {
     if (repair && !await isAuthorizedRepair(input, pending.key, repair)) throw new Error('webdav_relay_repair_authorization_changed');
   };
   await assertPublication();
-  await publishWebDavRelayAttachment(request, new URL(pending.name, scope.outgoing),
-    webDavRelayPacketBytes(files, scope, pending), assertPublication);
+  try {
+    await publishWebDavRelayAttachment(request, new URL(pending.name, scope.outgoing),
+      webDavRelayPacketBytes(files, scope, pending, attachmentSlot(scope)), assertPublication);
+  } catch (error) {
+    if (!(error instanceof Error) || error.message !== 'webdav_relay_stage_failed:413') throw error;
+    // The server will never take a file this large. Leave it to LAN, as for files over the user's own limit.
+    await input.assertScope();
+    await discardStaged(input, pending.key, 'lan');
+    return true;
+  }
   await input.assertScope();
   await host.write(db => db.transaction(async tx => {
     await markWebDavRelayAttachment(tx, scope, pending.key, 'done');
@@ -219,15 +240,15 @@ async function publish(input: Input, pending: Pending, repair?: RepairRequest) {
     await tx.run('DELETE FROM sync_group_metadata WHERE key = ?', [webDavRelayAttachmentOutboxKey(scope)]);
   }));
   input.progress.published++;
-  await files.remove(webDavRelayPacketDirectory(scope));
+  await files.remove(attachmentSlot(scope));
   return true;
 }
 
-async function discardStaged(input: Input, key: string, state?: 'lan') {
+async function discardStaged(input: Input, key: string, state?: 'lan' | undefined) {
   const { host, scope, files } = input;
   await host.write(db => db.transaction(async tx => {
     if (state) await markWebDavRelayAttachment(tx, scope, key, state);
     await tx.run('DELETE FROM sync_group_metadata WHERE key = ?', [webDavRelayAttachmentOutboxKey(scope)]);
   }));
-  await files.remove(webDavRelayPacketDirectory(scope));
+  await files.remove(attachmentSlot(scope));
 }

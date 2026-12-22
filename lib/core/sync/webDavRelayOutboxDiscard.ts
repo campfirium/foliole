@@ -27,6 +27,7 @@ export async function discardRetiredWebDavRelayPackets({ host, files, scope, sig
   // Keep the discard markers until the staged files are gone so an interrupted cleanup can retry.
   await assertScope();
   if (retired.has(body) || retired.has(attachment)) await files.remove(webDavRelayPacketDirectory(scope));
+  if (retired.has(attachment)) await files.remove(webDavRelayPacketDirectory(scope, 'attachment'));
   if (retired.has(repair)) await files.remove(webDavRelayRepairPacketDirectory(scope));
 
   // Keep the body cursor, the attachment queue entries, and the live repair demand.

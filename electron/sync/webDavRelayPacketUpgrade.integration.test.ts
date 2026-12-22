@@ -98,7 +98,7 @@ it('rebuilds a staged BIN attachment from its queued source file', async () => {
     const scope = (await fixture.scope(source.peer))!;
     const key = `${scope.key}:attachment-outbox`;
     const original = await markAsBin(source.peer, key, '$.name');
-    const slot = webDavRelayPacketDirectory(scope);
+    const slot = webDavRelayPacketDirectory(scope, 'attachment');
     await replaceStagedChunk(source.peer, slot);
 
     await source.reopen();
@@ -115,6 +115,32 @@ it('rebuilds a staged BIN attachment from its queued source file', async () => {
     await target.reopen();
     expect(await readFile(path.join(target.assets, attachment))).toEqual(bytes);
     expect(relay.binRequests).toEqual([]);
+  } finally { await fixture.close(); }
+});
+
+it('restages an attachment left in the slot it once shared with bodies', async () => {
+  const relay = datOnlyRelay(405);
+  const fixture = await relayFixture(undefined, { intercept: relay.intercept });
+  try {
+    const [source, target] = fixture.peers;
+    const bytes = Buffer.from('Staged in the shared slot');
+    const attachment = storageKey(bytes);
+    await writeFile(path.join(source.assets, attachment), bytes);
+    await editArticle(source.peer, [attachment], 'attachment');
+    relay.rejectPut = /\.asset\.dat\.partial$/u;
+    await expect(fixture.sync(source)).rejects.toThrow('webdav_relay_stage_failed:500');
+    const scope = (await fixture.scope(source.peer))!;
+    const { files } = source.peer.host;
+    const [own, shared] = [webDavRelayPacketDirectory(scope, 'attachment'), webDavRelayPacketDirectory(scope)];
+    await files.write(`${shared}/0`, (await files.read(`${own}/0`))!);
+    await files.remove(own);
+
+    relay.rejectPut = undefined;
+    await source.reopen();
+    await fixture.sync(source);
+    expect(await files.list('webdav-relay')).toEqual([]);
+    await fixture.sync(target);
+    expect(await readFile(path.join(target.assets, attachment))).toEqual(bytes);
   } finally { await fixture.close(); }
 });
 

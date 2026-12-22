@@ -1,5 +1,3 @@
-import { sha256 } from '@noble/hashes/sha2.js';
-import { bytesToHex } from '@noble/hashes/utils.js';
 import { z } from 'zod';
 
 import { attachmentWorkBudget } from './attachmentWorkBudget.js';
@@ -39,9 +37,7 @@ type Input = {
 
 export const webDavRelayRepairOutboxKey = (scope: WebDavRelayBodyScope) => `${scope.key}:repair-outbox`;
 export function webDavRelayRepairPacketDirectory(scope: WebDavRelayBodyScope) {
-  const path = webDavRelayPacketDirectory(scope);
-  const source = bytesToHex(sha256(new TextEncoder().encode(`${path}:repair`)));
-  return `${path.slice(0, -64)}${source}`;
+  return webDavRelayPacketDirectory(scope, 'repair');
 }
 
 function repairPolicy(scope: WebDavRelayBodyScope) {

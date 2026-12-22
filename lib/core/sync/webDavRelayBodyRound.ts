@@ -81,11 +81,12 @@ async function publishPending(input: Input, attachments: (Input & { attachments:
     if (await publishWebDavRelayRepair(attachments)) input.progress.published++;
     if (await input.host.readSnapshot(db => hasWebDavRelayRepairToSend(db, input.scope), input.signal)) input.requestSend?.();
   }
-  // Settle an existing publication before applying the policy to new attachment packets.
-  if (attachments && !await resumeWebDavRelayAttachment(attachments)) return true;
   const slotFree = await publishChanges(input);
   if (!attachments) return false;
-  const settled = slotFree && await publishWebDavRelayAttachments(attachments, input.continueAttachmentBatches);
+  // Text goes first: a file the server keeps refusing must not hold it back.
+  // Settle an existing publication before applying the policy to new attachment packets.
+  const settled = slotFree && await resumeWebDavRelayAttachment(attachments) &&
+    await publishWebDavRelayAttachments(attachments, input.continueAttachmentBatches);
   const pending = await readPendingAttachments(input);
   if (pending && !input.lanConnected() && (settled || input.progress.published > publishedBefore)) input.requestSend?.();
   return pending;
