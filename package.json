@@ -310,7 +310,7 @@
     "playwright": "1.66.0",
     "postcss": "8.5.35",
     "postject": "1.0.0-alpha.6",
-    "prettier": "3.10.2",
+    "prettier": "3.10.3",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "vite": "8.4.2",
