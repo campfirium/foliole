@@ -1,5 +1,7 @@
 import path from 'node:path';
 
+import { UNCOLLECTED_TESTS } from '../test-collection-policy.mjs';
+
 const TEST_FILE_PATTERN = /\.test\.(?:mjs|ts|tsx)$/u;
 const MIN_TOKEN_LENGTH = 8;
 const GENERIC_NAMES = new Set([
@@ -7,8 +9,9 @@ const GENERIC_NAMES = new Set([
 ]);
 const REASON_PRIORITY = { dependency: 0, changed: 1, sibling: 2, path: 3, name: 4 };
 
+// Tests outside every hosted run, such as release-only checks, would block ordinary changes here.
 export function isPreflightTestFile(file) {
-  return TEST_FILE_PATTERN.test(file);
+  return TEST_FILE_PATTERN.test(file) && !UNCOLLECTED_TESTS.has(file);
 }
 
 function escapeRegExp(value) {

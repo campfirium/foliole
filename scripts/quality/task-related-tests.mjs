@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { buildRelatedTestSteps } from './quality-fast-related-tests.mjs';
 import { capturePreflight, planPreflightSelection } from './remote-quality-preflight-plan.mjs';
+import { isPreflightTestFile } from './remote-quality-preflight-select.mjs';
 import { affectedSpecs, droppedNames, isSpecFile } from './task-related-specs.mjs';
 
 const USAGE = 'usage: node scripts/quality/task-related-tests.mjs (<commit>... | --base <commit>) [--list]';
@@ -82,7 +83,7 @@ export async function selectTaskTests({ base, commits = [], cwd = process.cwd(),
   const imported = await importingTests(changed, cwd);
   const present = (files) => [...new Set(files)].filter((file) => existsSync(path.join(cwd, file))).sort();
   const named = plan.entries.map(({ file }) => file);
-  return { all: present([...named, ...imported]), named: present(named) };
+  return { all: present([...named, ...imported.filter(isPreflightTestFile)]), named: present(named) };
 }
 
 export function withinTaskLimit({ all, named }, limit = TASK_FILES) {
