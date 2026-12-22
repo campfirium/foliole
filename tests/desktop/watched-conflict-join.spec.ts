@@ -29,22 +29,31 @@ async function syncResult(app: ElectronApplication) {
     const coordinator = require(pathApi.join(electronApp.getAppPath(), 'sync', 'desktopSyncCoordinator.js'));
     const routes = require(pathApi.join(electronApp.getAppPath(), 'sync', 'desktopSyncGroupRoutes.js'));
     const members = require(pathApi.join(electronApp.getAppPath(), 'sync', 'desktopSyncGroupMemberStateSession.js'));
+    const transport = require(pathApi.join(electronApp.getAppPath(), 'sync', 'desktopSyncGroupTransport.js'));
     const groupStore = require(pathApi.join(electronApp.getAppPath(), 'database', 'syncGroupStore.js'));
     return connection.runWithDatabaseConnectionOwner(() => ({
       result: coordinator.loadDesktopSyncTriggerResult(),
       active: Boolean(coordinator.loadActiveDesktopSyncRun()),
+      dials: transport.loadDesktopSyncUpstreamPeers().length > 0,
       routes: routes.loadDesktopSyncGroupRoutes(groupStore.loadDesktopSyncGroup()?.group_id ?? ''),
       endpoints: members.loadDesktopSyncGroupMemberEndpoints(groupStore.loadDesktopSyncGroup()?.group_id ?? '')
     }));
   });
 }
 
-async function expectBothSyncCompleted(provider: DesktopSession, member: DesktopSession) {
+/**
+ * Only the desktop with an upstream dials and records a round result; the other one serves it. Which is which
+ * follows the random device identities, so convergence is checked on both and the result on the dialling one.
+ */
+async function expectDecisionSynced(provider: DesktopSession, member: DesktopSession) {
   try {
-    for (const session of [provider, member]) {
-      await expect.poll(() => syncResult(session.electronApp), { timeout: 60_000 })
-        .toMatchObject({ result: { status: 'completed' } });
-    }
+    await expect(async () => {
+      const snapshots = [await syncResult(provider.electronApp), await syncResult(member.electronApp)];
+      expect(snapshots.filter((snapshot) => snapshot.dials)).toMatchObject([{ result: { status: 'completed' } }]);
+      const providerSources = await sourceDecisionState(provider.electronApp);
+      expect(providerSources?.selected).toHaveLength(1);
+      expect(await sourceDecisionState(member.electronApp)).toEqual(providerSources);
+    }).toPass({ timeout: 60_000 });
   } catch (error) {
     console.log('T254 sync snapshots', JSON.stringify({
       provider: await syncResult(provider.electronApp), member: await syncResult(member.electronApp)
@@ -216,11 +225,8 @@ for (const savingSide of ['member', 'provider'] as const) test(
       await expect(memberDialog).toHaveCount(0);
       await expect(providerDialog).toHaveCount(0);
 
-      await expectBothSyncCompleted(provider, member);
+      await expectDecisionSynced(provider, member);
       const providerSources = await sourceDecisionState(provider.electronApp);
-      const memberSources = await sourceDecisionState(member.electronApp);
-      expect(providerSources).toEqual(memberSources);
-      expect(providerSources?.selected).toHaveLength(1);
       expect(providerSources?.aliases.length).toBeGreaterThan(0);
       expect(providerSources?.resolved).toEqual(providerSources?.aliases.map(() =>
         `watched:${providerSources.selected[0]}`));

@@ -81,7 +81,9 @@ export async function seedCompletedReadwiseApiMode(
   app: ElectronApplication,
   completedAt = '2026-09-15T00:00:00.000Z'
 ) {
-  await app.evaluate((_electron, timestamp) => {
+  await app.evaluate(async (_electron, timestamp) => {
+    // The inspector can interrupt a running query; leave that stack before touching the database.
+    await new Promise((resolve) => setImmediate(resolve));
     const moduleApi = process.getBuiltinModule('module');
     const pathApi = process.getBuiltinModule('path');
     if (!moduleApi || !pathApi) throw new Error('Node built-ins unavailable.');
@@ -91,7 +93,7 @@ export async function seedCompletedReadwiseApiMode(
     const cutover = require(pathApi.join(process.cwd(), 'dist/electron/database/readwiseSourceCutover.js'));
     const cutoverContract = require(pathApi.join(process.cwd(), 'dist/lib/core/readwise/readwiseSourceCutover.js'));
     const sourceMode = require(pathApi.join(process.cwd(), 'dist/electron/database/readwiseSourceMode.js'));
-    connection.runWithDatabaseConnectionOwner(() => {
+    await connection.runWithDatabaseConnectionOwner(() => {
       host.activateReadwiseOnThisHost();
       const sourceHost = host.loadReadwiseHostAssignment().current_host_name;
       cutover.writeReadwiseSourceCutover({

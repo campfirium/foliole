@@ -67,8 +67,13 @@ async function installFixture(app: ElectronApplication) {
   }, originalEpubBase64());
 }
 
+/**
+ * `evaluate` runs through the inspector, which can interrupt the main process while SQLite is still building a
+ * row. Database work started there fails as busy, so it first moves to its own macrotask.
+ */
 async function inspect(app: ElectronApplication) {
-  return app.evaluate(() => {
+  return app.evaluate(async () => {
+    await new Promise((resolve) => setImmediate(resolve));
     const runtime = globalThis as typeof globalThis & {
       __T183_EPUB_FETCH_COUNT__?: number;
     };
@@ -98,7 +103,8 @@ async function inspect(app: ElectronApplication) {
 
 async function seedApiState(app: ElectronApplication) {
   await seedCompletedReadwiseApiMode(app, '2026-09-12T00:00:00.000Z');
-  await app.evaluate(() => {
+  await app.evaluate(async () => {
+    await new Promise((resolve) => setImmediate(resolve));
     const moduleApi = process.getBuiltinModule('module');
     const pathApi = process.getBuiltinModule('path');
     if (!moduleApi || !pathApi) throw new Error('Node built-ins unavailable.');
@@ -108,7 +114,7 @@ async function seedApiState(app: ElectronApplication) {
     const identity = require(pathApi.join(process.cwd(), 'dist/electron/database/readwiseRemoteIdentity.js'));
     const materialization = require(pathApi.join(process.cwd(), 'dist/electron/import/readwiseApiMaterialization.js'));
     const secret = require(pathApi.join(process.cwd(), 'dist/electron/import/readwiseApiSecret.js'));
-    connection.runWithDatabaseConnectionOwner(() => {
+    await connection.runWithDatabaseConnectionOwner(() => {
       const now = '2026-09-12T00:00:00.000Z';
       const source = identity.createReadwiseRemoteSource(now);
       const secretRef = 'readwise-api-00000000-0000-4000-8000-000000000183.bin';

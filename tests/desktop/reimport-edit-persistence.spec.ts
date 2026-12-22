@@ -10,6 +10,7 @@ const TITLE = 'Reimport edit source';
 const ORIGINAL = `# ${TITLE}\n\nOriginal tracked body.`;
 const UPDATED = `# ${TITLE}\n\nReimported complete body 中😀.\n`;
 const APPEND = 'Accepted keyboard append after reimport.';
+const HOME_ITEM = '[role="treeitem"][data-node-id="special-home"]';
 
 async function prepareSource(app: DesktopSession['electronApp']) {
   return app.evaluate(async (_, original) => {
@@ -38,7 +39,7 @@ async function prepareSource(app: DesktopSession['electronApp']) {
 }
 
 async function openSource(page: DesktopSession['firstWindow'], body: string) {
-  await page.getByRole('treeitem', { name: 'Home', exact: true }).click();
+  await page.locator(HOME_ITEM).click();
   await page.getByRole('treeitem', { name: TITLE, exact: true }).click();
   await expect.poll(() => page.evaluate(() => window.__folioleDebug!.getEditorContent('prompt-editor'))).toBe(body);
 }
@@ -53,7 +54,7 @@ test('saves an edit of a reimported body and restores it after a native restart'
     await page.reload();
     await expectWorkspaceShell(page);
     await openSource(page, ORIGINAL);
-    await page.getByRole('treeitem', { name: 'Home', exact: true }).click();
+    await page.locator(HOME_ITEM).click();
     await fs.writeFile(source.file, UPDATED);
     const result = await page.evaluate(nodeId => window.electronAPI.invoke(
       'dev_reimport_current_topic_source', { node_id: nodeId }), source.nodeId);
@@ -67,7 +68,7 @@ test('saves an edit of a reimported body and restores it after a native restart'
     await page.keyboard.insertText(APPEND);
     const expected = `${UPDATED}${APPEND}`;
     await expect.poll(() => page.evaluate(() => window.__folioleDebug!.getEditorContent('prompt-editor'))).toBe(expected);
-    await page.getByRole('treeitem', { name: 'Home', exact: true }).click();
+    await page.locator(HOME_ITEM).click();
     await expect.poll(async () => (await loadNodeDocument(page, source.nodeId))?.content).toBe(expected);
     const before = await loadNodeDocument(page, source.nodeId);
     const stateRoot = desktopSession.target.runtimeStateRoot;

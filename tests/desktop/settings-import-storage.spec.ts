@@ -41,6 +41,7 @@ test('groups Aide, external access and migration in General settings', async ({ 
     /^(Interface|界面)$/,
     /^(Search|搜索)$/,
     /^(Global capture|全局剪辑)$/,
+    /^(External Markdown files|外部 Markdown 文件)$/,
     /^Foliole Aide$/,
     /^(External access|外部访问)$/,
     /^(Data migration|数据迁移)$/
