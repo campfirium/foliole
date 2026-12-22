@@ -21,6 +21,7 @@ describe('collectReadwiseOriginalFilePlaceholderRanges', () => {
 
     expect(collectReadwiseOriginalFilePlaceholderRanges(source)).toEqual([
       {
+        downloadUrl: 'https://readwise.io/reader/document_raw_content/1',
         from: source.indexOf('Full text'),
         hiddenRanges: [
           {
@@ -44,6 +45,7 @@ describe('collectReadwiseOriginalFilePlaceholderRanges', () => {
 
     expect(collectReadwiseOriginalFilePlaceholderRangesFromLines(lines)).toEqual([
       {
+        downloadUrl: 'https://readwise.io/reader/document_raw_content/2',
         from: 10_000,
         hiddenRanges: [{ from: 10_067, to: 10_144 }],
         kind: 'EPUB',
@@ -73,6 +75,7 @@ describe('collectReadwiseOriginalFilePlaceholderRanges legacy book status', () =
 
     expect(collectReadwiseOriginalFilePlaceholderRanges(source)).toEqual([
       {
+        downloadUrl: null,
         from: source.indexOf('## Current status'),
         hiddenRanges: [
           {

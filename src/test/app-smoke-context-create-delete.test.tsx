@@ -193,26 +193,6 @@ it('deletes all selected nodes from node-list context menu', async () => {
   }
 });
 
-it('marks in-progress import actions on ordinary node context menus', () => {
-  useWorkspaceStore.setState((state) => ({
-    activeNodeId: 'node-article',
-    nodeOrder: [INBOX_NODE_ID, 'node-article'],
-    nodesById: {
-      ...state.nodesById,
-      'node-article': createNode({ id: 'node-article', kind: 'topic', parentNodeId: INBOX_NODE_ID, title: 'Article node', content: '# Article body' })
-    }
-  }));
-  render(<App />);
-
-  fireEvent.contextMenu(getCurrentFolderTreeItem('Article node'), {
-    clientX: 56,
-    clientY: 64
-  });
-
-  expect(screen.getByRole('menuitem', { name: 'Merge highlights' })).toBeInTheDocument();
-  expect(screen.getByRole('menuitem', { name: 'Paste as Topic' })).toBeInTheDocument();
-});
-
 it('requests clipboard topic creation from the blank current-folder area', () => {
   const requests: unknown[] = [];
   const onRequest = (event: Event) => {
@@ -234,7 +214,7 @@ it('requests clipboard topic creation from the blank current-folder area', () =>
   }
 });
 
-it('hides import actions on derived node context menus', async () => {
+it('keeps Paste as Topic on derived node context menus', async () => {
   useWorkspaceStore.setState((state) => ({
     activeNodeId: 'node-article',
     nodeOrder: [INBOX_NODE_ID, 'node-article'],
@@ -255,6 +235,5 @@ it('hides import actions on derived node context menus', async () => {
     clientY: 64
   });
 
-  expect(screen.queryByRole('menuitem', { name: 'Merge highlights' })).toBeNull();
   expect(screen.getByRole('menuitem', { name: 'Paste as Topic' })).toBeInTheDocument();
 });

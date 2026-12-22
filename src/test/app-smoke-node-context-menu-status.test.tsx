@@ -254,24 +254,3 @@ it('creates an inbox topic from the current folder create button', async () => {
     expect(inboxChildren).toHaveLength(initialInboxChildCount + 1);
   });
 });
-
-it('shows merge import actions on ordinary article topics', () => {
-  seedTopicInInbox({
-    nodeId: 'node-source',
-    title: 'Source node',
-    extraNode: createNode({
-      id: 'node-target',
-      kind: 'topic',
-      parentNodeId: INBOX_NODE_ID,
-      title: 'Target node',
-      content: ''
-    })
-  });
-
-  render(<App />);
-
-  openNodeMenu('Source node');
-  expect(screen.getByRole('menuitem', { name: 'Merge highlights' })).toBeInTheDocument();
-  expect(screen.getByRole('menuitem', { name: 'Paste as Topic' })).toBeInTheDocument();
-  expect(screen.getByRole('menuitem', { name: 'Delete' })).toBeInTheDocument();
-});
