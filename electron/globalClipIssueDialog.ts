@@ -1,6 +1,6 @@
 import { app, dialog, shell, type MessageBoxOptions } from 'electron';
 
-export type GlobalClipIssueStatus = 'copyFailed' | 'empty' | 'importFailed' | 'permissionRequired';
+export type GlobalClipIssueStatus = 'copyFailed' | 'empty' | 'importFailed' | 'permissionRequired' | 'textNotSaved';
 
 const MACOS_ACCESSIBILITY_SETTINGS_URL =
   'x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility';
@@ -41,6 +41,8 @@ function resolveZhHansIssueText(status: GlobalClipIssueStatus) {
         detail: 'Foliole 需要辅助功能权限才能复制其他应用中的选区。',
         message: '允许 Foliole 进行全局剪辑'
       };
+    case 'textNotSaved':
+      return { detail: '你写的内容还在，关闭这条提示后可以再次保存。', message: '未能保存' };
   }
 }
 
@@ -57,6 +59,8 @@ function resolveEnglishIssueText(status: GlobalClipIssueStatus) {
         detail: 'Foliole needs Accessibility access to copy selections from other apps.',
         message: 'Allow Foliole to clip from any app'
       };
+    case 'textNotSaved':
+      return { detail: 'Your text is still here. Close this message to try again.', message: 'Could not save' };
   }
 }
 

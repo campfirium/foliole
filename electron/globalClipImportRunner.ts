@@ -83,6 +83,8 @@ export async function handleGlobalCapturePanelResult(args: {
   const text = args.panelResult.text;
   return importWithGlobalClipToast({
     ...args,
+    // Typed text comes back in the panel after any failure, so the message points there.
+    presentIssue: () => args.presentIssue('textNotSaved'),
     run: () => runTextCaptureToInbox(text),
     toast
   });

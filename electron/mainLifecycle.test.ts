@@ -93,6 +93,7 @@ vi.mock('./initialLibrarySetup.js', () => ({
 }));
 vi.mock('./backgroundPresence.js', () => ({
   installBackgroundTray: vi.fn(),
+  clearAppQuittingForBackgroundPresence: vi.fn(),
   markAppQuittingForBackgroundPresence: vi.fn()
 }));
 vi.mock('./import/keepImportMonitor.js', () => ({ startKeepImportMonitor: vi.fn(), stopKeepImportMonitor: vi.fn() }));
@@ -256,9 +257,7 @@ it('shows a startup error surface when the workspace renderer cannot load', asyn
     loadMainWindow,
     runtimeMode: { allowParallelInstance: true } as never
   });
-  await vi.waitFor(() => {
-    expect(loadMainWindow).toHaveBeenCalledTimes(2);
-  });
+  await vi.waitFor(() => expect(loadMainWindow).toHaveBeenCalledTimes(2));
 
   expect(mocks.registerAttachmentProtocol).toHaveBeenCalledTimes(1);
   expect(firstInvocationOrder(mocks.registerAttachmentProtocol)).toBeLessThan(firstInvocationOrder(loadMainWindow));

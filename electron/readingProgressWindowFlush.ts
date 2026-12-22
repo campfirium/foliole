@@ -16,11 +16,12 @@ export interface WindowReadingProgressFlushOptions {
 export function createWindowReadingProgressFlushOptions(
   platform: NodeJS.Platform,
   shouldAllowClose: () => boolean,
-  requestAppQuit: () => boolean
+  requestAppQuit: () => boolean,
+  confirmUnsavedContent: ConfirmUnsavedContentClose
 ): WindowReadingProgressFlushOptions {
   return platform === 'darwin' || platform === 'win32'
-    ? { shouldAllowClose, requestAppQuit }
-    : {};
+    ? { shouldAllowClose, requestAppQuit, confirmUnsavedContent }
+    : { confirmUnsavedContent };
 }
 
 function canFlushWindow(window: FlushableWindow) {

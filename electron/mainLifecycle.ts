@@ -2,7 +2,7 @@ import { app, BrowserWindow, powerMonitor } from 'electron';
 
 import { stopAgentControlApiServer } from './agentControl/agentControlServer.js';
 import { resolveFolioleAppVersion } from './appVersion.js';
-import { markAppQuittingForBackgroundPresence } from './backgroundPresence.js';
+import { clearAppQuittingForBackgroundPresence, markAppQuittingForBackgroundPresence } from './backgroundPresence.js';
 import { shouldShowInitialWindow } from './backgroundStartup.js';
 import { createBeforeQuitCoordinator } from './beforeQuitCoordinator.js';
 import { beginDatabaseStartup, markDatabaseStartupFailed } from './database/databaseReadiness.js';
@@ -59,6 +59,8 @@ import type { StartupRendererAppearance } from './startupRendererPreparation.js'
 import { isDesktopCompanionSyncParticipating } from './sync/desktopCompanionSyncPreference.js';
 import { recoverDesktopSyncGroupDiscovery } from './sync/desktopSyncGroupAutoSync.js';
 import { stopLanWorkspaceSyncServer } from './sync/lanWorkspaceSyncServer.js';
+import { settleUnsavedContentForWindows } from './unsavedContentCloseGuard.js';
+import { createUnsavedContentConfirmation } from './unsavedContentDialog.js';
 
 export interface MainLifecycleArgs {
   activateMainWindow: (window: BrowserWindow) => Promise<void>;
@@ -88,6 +90,8 @@ function installBeforeQuitLifecycle() {
   const devRendererReloadIntentWatcher = installDevRendererReloadIntentWatcher({ getWindows: () => BrowserWindow.getAllWindows() });
   let cloudDeploymentAtQuit: ReturnType<typeof stopCloudFetchingDeploy>;
   const coordinateBeforeQuit = createBeforeQuitCoordinator({
+    confirm: () => settleUnsavedContentForWindows(BrowserWindow.getAllWindows(), createUnsavedContentConfirmation('quit')),
+    onCancelled: clearAppQuittingForBackgroundPresence,
     prepare: () => {
       markAppQuittingForBackgroundPresence();
       devRestartIntentWatcher?.close();

@@ -82,6 +82,7 @@ vi.mock('./initialLibrarySetup.js', () => ({
 }));
 vi.mock('./backgroundPresence.js', () => ({
   installBackgroundTray: vi.fn(),
+  clearAppQuittingForBackgroundPresence: vi.fn(),
   markAppQuittingForBackgroundPresence: vi.fn()
 }));
 vi.mock('./import/keepImportMonitor.js', () => ({ startKeepImportMonitor: vi.fn(), stopKeepImportMonitor: vi.fn() }));

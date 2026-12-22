@@ -41,14 +41,17 @@ beforeEach(() => {
 
 it.each(['darwin', 'win32'] as const)('closes the main window after saving when background operation is enabled on %s', async (platform) => {
   const window = createWindowMock();
+  const confirmUnsavedContent = vi.fn();
   bindWindowReadingProgressFlush(window as never, createWindowReadingProgressFlushOptions(
-    platform, () => false, () => false
+    platform, () => false, () => false, confirmUnsavedContent
   ));
 
   const event = window.triggerClose();
   await vi.waitFor(() => expect(window.close).toHaveBeenCalledTimes(1));
   expect(event.preventDefault).toHaveBeenCalled();
-  expect(window.webContents.executeJavaScript).toHaveBeenCalledTimes(1);
+  // Content first, so the question can come up, then the reading position.
+  expect(window.webContents.executeJavaScript).toHaveBeenCalledTimes(2);
+  expect(confirmUnsavedContent).not.toHaveBeenCalled();
   expect(window.hide).not.toHaveBeenCalled();
 });
 
@@ -56,7 +59,7 @@ it.each(['darwin', 'win32'] as const)('hands window close to normal app quit on 
   const window = createWindowMock();
   const quit = vi.fn(() => true);
   bindWindowReadingProgressFlush(window as never, createWindowReadingProgressFlushOptions(
-    platform, () => false, quit
+    platform, () => false, quit, vi.fn()
   ));
 
   expect(window.triggerClose().preventDefault).toHaveBeenCalled();

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, expect, it, vi } from 'vitest';
 
-const { getDisplayMatching, mockWindow, setMainWindowNativeControlsVisible } = vi.hoisted(() => ({
+const { getDisplayMatching, mockWindow, relaunch, settleUnsavedContentBeforeClose, setMainWindowNativeControlsVisible } = vi.hoisted(() => ({
   getDisplayMatching: vi.fn(),
   mockWindow: {
     getBounds: vi.fn(() => ({ x: -940, y: 0, width: 960, height: 850 })),
@@ -9,11 +9,13 @@ const { getDisplayMatching, mockWindow, setMainWindowNativeControlsVisible } = v
     isMaximized: vi.fn(() => false),
     webContents: { toggleDevTools: vi.fn() }
   },
-  setMainWindowNativeControlsVisible: vi.fn()
+  relaunch: vi.fn(),
+  setMainWindowNativeControlsVisible: vi.fn(),
+  settleUnsavedContentBeforeClose: vi.fn()
 }));
 
 vi.mock('electron', () => ({
-  app: { exit: vi.fn(), isPackaged: false, relaunch: vi.fn() },
+  app: { exit: vi.fn(), isPackaged: false, relaunch },
   screen: { getDisplayMatching },
   BrowserWindow: {
     fromWebContents: vi.fn(() => mockWindow),
@@ -31,6 +33,8 @@ vi.mock('../readingProgressWindowFlush.js', () => ({
   allowWindowCloseWithoutReadingProgressFlush: vi.fn(),
   flushWindowReadingProgress: vi.fn().mockResolvedValue(undefined)
 }));
+vi.mock('../unsavedContentCloseGuard.js', () => ({ settleUnsavedContentBeforeClose }));
+vi.mock('../unsavedContentDialog.js', () => ({ createUnsavedContentConfirmation: vi.fn((action) => action) }));
 
 import { handleWindowControlCommand } from './windowControlCommands.js';
 
@@ -64,4 +68,11 @@ it('uses the work area of the display matched to the window bounds', async () =>
 it('returns no metrics for an unavailable work area', async () => {
   getDisplayMatching.mockReturnValue({ workArea: { width: 0 } });
   await expect(handleWindowControlCommand({ command: 'window_sidebar_layout_metrics' })).resolves.toBeNull();
+});
+
+it.each([[true, 1], [false, 0]])('restarts only when unsaved content allows it (%s)', async (mayRestart, relaunches) => {
+  settleUnsavedContentBeforeClose.mockResolvedValue(mayRestart);
+  await expect(handleWindowControlCommand({ command: 'window_restart_app' })).resolves.toBeNull();
+  expect(settleUnsavedContentBeforeClose).toHaveBeenCalledWith(mockWindow, 'restart');
+  expect(relaunch).toHaveBeenCalledTimes(relaunches);
 });

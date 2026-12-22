@@ -7,6 +7,8 @@ import {
   allowWindowCloseWithoutReadingProgressFlush,
   flushWindowReadingProgress
 } from '../readingProgressWindowFlush.js';
+import { settleUnsavedContentBeforeClose } from '../unsavedContentCloseGuard.js';
+import { createUnsavedContentConfirmation } from '../unsavedContentDialog.js';
 
 import { asBoolean } from './commandParsers.js';
 import type { InvokeContext } from './commands.js';
@@ -21,9 +23,11 @@ export function resolveTargetWindow(context?: InvokeContext) {
 }
 
 async function prepareWindowForRestart(window: BrowserWindow | null) {
-  if (!window) return;
+  if (!window) return true;
+  if (!await settleUnsavedContentBeforeClose(window, createUnsavedContentConfirmation('restart'))) return false;
   await flushWindowReadingProgress(window);
   allowWindowCloseWithoutReadingProgressFlush(window);
+  return true;
 }
 
 function handleImmediateWindowCommand(request: InvokeRequest, window: BrowserWindow | null) {
@@ -62,7 +66,7 @@ async function handleWindowLifecycleCommand(request: InvokeRequest, window: Brow
     request.command === NATIVE_COMMANDS.windowRestartApp ||
     request.command === NATIVE_COMMANDS.windowRestartDevApp
   ) {
-    await prepareWindowForRestart(window);
+    if (!await prepareWindowForRestart(window)) return null;
     if (
       request.command === NATIVE_COMMANDS.windowRestartDevApp &&
       requestDevShellRestart({ reason: 'in-app-dev-restart' })

@@ -49,6 +49,13 @@ it('keeps ordinary clip problems in a native informational dialog', () => {
   });
 });
 
+it.each([
+  ['zh-CN', '未能保存', '你写的内容还在，关闭这条提示后可以再次保存。', '知道了'],
+  ['en-US', 'Could not save', 'Your text is still here. Close this message to try again.', 'OK']
+])('says typed text is kept after a failed save in %s', (locale, message, detail, button) => {
+  expect(resolveGlobalClipIssueDialogOptions('textNotSaved', locale)).toMatchObject({ buttons: [button], detail, message });
+});
+
 it('maps copy permission problems to issue dialogs', () => {
   expect(resolveGlobalClipCopyIssue('granted')).toBeNull();
   expect(resolveGlobalClipCopyIssue('denied')).toBe('permissionRequired');

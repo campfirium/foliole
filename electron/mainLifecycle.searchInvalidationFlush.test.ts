@@ -2,6 +2,8 @@
 import { expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
+  clearAppQuitting: vi.fn(),
+  settleUnsavedContent: vi.fn(async () => true),
   app: {
     getVersion: vi.fn(() => '0.1.0-test'),
     on: vi.fn(),
@@ -37,7 +39,11 @@ vi.mock('./externalSearchBackgroundRefreshRuntime.js', () => ({
 }));
 vi.mock('./backgroundPresence.js', () => ({
   installBackgroundTray: vi.fn(),
+  clearAppQuittingForBackgroundPresence: mocks.clearAppQuitting,
   markAppQuittingForBackgroundPresence: vi.fn()
+}));
+vi.mock('./unsavedContentCloseGuard.js', async (original) => ({
+  ...await original<object>(), settleUnsavedContentForWindows: mocks.settleUnsavedContent
 }));
 vi.mock('./globalClipToastNavigation.js', () => ({ installGlobalCaptureToastOpenHandler: vi.fn() }));
 vi.mock('./guidedSampleStartupSeed.js', () => ({ seedStartupGuidedSample: vi.fn().mockResolvedValue(undefined) }));
@@ -122,4 +128,24 @@ it('waits for search invalidations and restore settlement before quitting', asyn
   await vi.waitFor(() => expect(mocks.waitForApplicationDatabaseRestoreSettlement).toHaveBeenCalledOnce());
   finishRestore();
   await vi.waitFor(() => expect(mocks.app.quit).toHaveBeenCalledOnce());
+});
+
+it('keeps running when the user returns to unsaved content instead of quitting', async () => {
+  vi.clearAllMocks();
+  mocks.settleUnsavedContent.mockResolvedValueOnce(false);
+  const { installMainLifecycle } = await import('./mainLifecycle.js');
+  installMainLifecycle({
+    activateMainWindow: vi.fn(),
+    createMainWindow: vi.fn(),
+    installInvokeHandler: vi.fn(),
+    loadMainWindow: vi.fn(),
+    runtimeMode: { allowParallelInstance: true } as never
+  });
+  const preventDefault = vi.fn();
+  mocks.app.on.mock.calls.find((call) => call[0] === 'before-quit')?.[1]({ preventDefault });
+
+  await vi.waitFor(() => expect(mocks.clearAppQuitting).toHaveBeenCalledOnce());
+  expect(preventDefault).toHaveBeenCalledOnce();
+  expect(mocks.flushCoalescedWorkspaceSearchInvalidations).not.toHaveBeenCalled();
+  expect(mocks.app.quit).not.toHaveBeenCalled();
 });

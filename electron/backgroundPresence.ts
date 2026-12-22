@@ -17,6 +17,10 @@ export function markAppQuittingForBackgroundPresence() {
   appIsQuitting = true;
 }
 
+export function clearAppQuittingForBackgroundPresence() {
+  appIsQuitting = false;
+}
+
 export function resetBackgroundPresenceForTests() {
   tray?.destroy();
   tray = null;

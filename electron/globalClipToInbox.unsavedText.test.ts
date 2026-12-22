@@ -36,12 +36,15 @@ it('reopens the panel with the typed text until it is stored', async () => {
     .mockResolvedValueOnce(savedCapture as never);
   const showCapturePanel = vi.fn(async (draft?: string) => ({ text: draft ?? 'quick thought', type: 'text' as const }));
 
+  const presentIssue = vi.fn(async () => true);
   await expect(runGlobalClipToInbox({
-    presentIssue: vi.fn(async () => true),
+    presentIssue,
     showCapturePanel,
     showDesktopToast: vi.fn(() => createToastController()),
     waitForReady: vi.fn(async () => undefined)
   }, 'panel')).resolves.toMatchObject({ import_id: 'import-text' });
+
+  expect(presentIssue.mock.calls).toEqual([['textNotSaved']]);
 
   expect(showCapturePanel.mock.calls).toEqual([[], ['quick thought']]);
   expect(vi.mocked(runTextCaptureToInbox).mock.calls).toEqual([['quick thought'], ['quick thought']]);

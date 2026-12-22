@@ -34,7 +34,7 @@ vi.mock('./appVersion.js', () => ({ resolveFolioleAppVersion: vi.fn(() => '0.1.0
 vi.mock('./attachments/attachmentProtocol.js', () => ({ registerAttachmentProtocol: vi.fn() }));
 vi.mock('./attachments/extDocImageProtocol.js', () => ({ registerExtDocImageProtocol: vi.fn() }));
 vi.mock('./attachments/remoteImageProtocol.js', () => ({ registerRemoteImageProtocol: vi.fn() }));
-vi.mock('./backgroundPresence.js', () => ({ installBackgroundTray: vi.fn(), markAppQuittingForBackgroundPresence: vi.fn() }));
+vi.mock('./backgroundPresence.js', () => ({ installBackgroundTray: vi.fn(), clearAppQuittingForBackgroundPresence: vi.fn(), markAppQuittingForBackgroundPresence: vi.fn() }));
 vi.mock('./database/backupRestore.js', () => ({ reconcileAutomaticDatabaseBackups: vi.fn() }));
 vi.mock('./database/databaseReadiness.js', () => ({ beginDatabaseStartup: vi.fn(), markDatabaseReady: vi.fn(), markDatabaseStartupFailed: vi.fn() }));
 vi.mock('./database/deviceIdentity.js', () => ({ loadOrCreateDesktopDeviceId: vi.fn(() => 'device-desktop') }));

@@ -56,6 +56,7 @@ import {
 import { resolveRuntimeMode } from './runtimeMode.js';
 import { publishRuntimeSystemLanguage } from './runtimeSystemLanguage.js';
 import { prepareStartupRendererAppearance } from './startupRendererPreparation.js';
+import { createUnsavedContentConfirmation } from './unsavedContentDialog.js';
 import { desktopUpdateService } from './update/desktopUpdateRuntime.js';
 import { bindWindowBlurEvents } from './windowBlurEvents.js';
 import { bindWindowRuntimeDiagnostics, setStartupWindowPresentation } from './windowRuntimeDiagnostics.js';
@@ -195,7 +196,8 @@ async function createMainWindow(
     bindWindowReadingProgressFlush(
       window,
       createWindowReadingProgressFlushOptions(
-        process.platform, isAppQuittingForBackgroundPresence, requestQuitOnMainWindowClose
+        process.platform, isAppQuittingForBackgroundPresence, requestQuitOnMainWindowClose,
+        createUnsavedContentConfirmation('close')
       )
     );
     bindWindowStatePersistence(window);
