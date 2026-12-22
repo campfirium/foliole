@@ -25,8 +25,9 @@ async function readingLine(page: Page) {
   });
 }
 
-function sourceMarks(page: Page) {
-  return page.locator('.prompt-editor-host .cm-line', { hasText: '**this**' }).count();
+/** Live preview still shows the marks of the line holding the caret, so one marked line is not source mode. */
+async function showsSource(page: Page) {
+  return await page.locator('.prompt-editor-host .cm-line', { hasText: '**this**' }).count() > 1;
 }
 
 test('stays on the line being read when switching to source mode and back', async ({ desktopWindow: page }) => {
@@ -38,16 +39,16 @@ test('stays on the line being read when switching to source mode and back', asyn
   await expect.poll(() => readingLine(page)).toBeGreaterThan(40);
   await page.waitForTimeout(1500);
   const line = await readingLine(page);
-  expect(await sourceMarks(page)).toBe(0);
+  expect(await showsSource(page)).toBe(false);
 
   await page.keyboard.press(toggle);
-  await expect.poll(() => sourceMarks(page)).toBeGreaterThan(0);
+  await expect.poll(() => showsSource(page)).toBe(true);
   // Delayed restores could still move the page after the first frame.
   await page.waitForTimeout(1500);
   expect(Math.abs(await readingLine(page) - line)).toBeLessThanOrEqual(1);
 
   await page.keyboard.press(toggle);
-  await expect.poll(() => sourceMarks(page)).toBe(0);
+  await expect.poll(() => showsSource(page)).toBe(false);
   await page.waitForTimeout(1500);
   expect(Math.abs(await readingLine(page) - line)).toBeLessThanOrEqual(1);
 });
