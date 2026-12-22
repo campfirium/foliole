@@ -8,6 +8,9 @@ import process from 'node:process';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
+import { RELEASE_ACCEPTANCE_JOB } from './quality/release-quality-evidence.mjs';
+import { RELEASE_METADATA_PATHS } from './release-tip-contract.mjs';
+
 const source = fs.readFileSync('.github/workflows/t7-release.yml', 'utf8');
 const assemblySource = fs.readFileSync('.github/workflows/release-assembly.yml', 'utf8');
 const qualityRecheckSource = fs.readFileSync('.github/workflows/release-quality-recheck.yml', 'utf8');
@@ -40,6 +43,8 @@ describe('T7 release workflow contract', () => {
     expect(workflow.on.push['paths-ignore']).toEqual([
       'releases/github/**', 'releases/notes/**', 'releases/update-manifest.json'
     ]);
+    // A push the workflow ignores starts no new run, so assembly must accept exactly those paths on top.
+    expect(workflow.on.push['paths-ignore']).toEqual(RELEASE_METADATA_PATHS);
     expect(workflow.concurrency).toEqual({
       group: 'quality-release',
       'cancel-in-progress': false,
@@ -90,9 +95,13 @@ describe('T7 release workflow contract', () => {
     expect(jobs.release_candidate.if).toContain("needs.t6_quality.result == 'success'");
     expect(jobs.release_candidate.with.target_sha).toContain('needs.t6_quality.outputs.accepted_sha');
     expect(jobs.release_candidate.with.target_sha).toContain('needs.release_context.outputs.target_sha');
-    expect(jobs.macos_package.needs).toEqual(['release_context', 'release_candidate']);
-    expect(jobs.windows_package.needs).toEqual(['release_context', 'release_candidate']);
-    expect(jobs.linux_package.needs).toEqual(['release_context', 'release_candidate']);
+    expect(jobs.macos_package.needs).toEqual(['release_context', 'quality_evidence', 'release_candidate']);
+    expect(jobs.windows_package.needs).toEqual(['release_context', 'quality_evidence', 'release_candidate']);
+    expect(jobs.linux_package.needs).toEqual(['release_context', 'quality_evidence', 'release_candidate']);
+    for (const job of [jobs.ios_package, jobs.android_package]) {
+      expect(job.needs).toEqual(['release_context', 'quality_evidence', 'release_candidate',
+        'macos_package', 'windows_package', 'linux_package']);
+    }
     for (const job of [jobs.macos_package, jobs.windows_package, jobs.linux_package]) {
       expect(job.with.target_sha).toContain('needs.release_candidate.outputs.accepted_sha');
       expect(job.with.target_sha).toContain('needs.release_context.outputs.target_sha');
@@ -170,6 +179,20 @@ describe('T7 release workflow contract', () => {
       ['quality_reuse', 'reuse_windows_acceptance', 'reuse_localization']));
   });
 
+  it('checks earlier quality evidence for the exact commit before a resume packages anything', () => {
+    const evidence = workflow.jobs.quality_evidence;
+    expect(evidence.needs).toBe('release_context');
+    expect(evidence.permissions).toEqual({ actions: 'read', contents: 'read' });
+    const check = evidence.steps.at(-1);
+    expect(check.run).toBe('node scripts/quality/release-quality-evidence.mjs');
+    expect(check['continue-on-error']).toBeFalsy();
+    expect(check.env.TARGET_SHA).toBe('${{ needs.release_context.outputs.target_sha }}');
+    const candidate = parse(fs.readFileSync('.github/workflows/release-candidate-quality.yml', 'utf8'));
+    expect(Object.values(candidate.jobs).map(job => `${workflow.jobs.release_candidate.name} / ${job.name}`))
+      .toContain(RELEASE_ACCEPTANCE_JOB);
+    expect(workflow['run-name']).toBe("Release (${{ inputs.stage || 'full' }}) @ ${{ github.sha }}");
+  });
+
   it('routes each package stage alone and rebuilds selected producers for assembly', () => {
     const stageJobs = { linux: workflow.jobs.linux_package, macos: workflow.jobs.macos_package,
       windows: workflow.jobs.windows_package };
@@ -224,7 +247,7 @@ describe('T7 release workflow contract', () => {
 
   it('guards stale runs and reconciles only an unpublished draft', () => {
     expect(assemblySource).toContain('git ls-remote origin refs/heads/release');
-    expect(assemblySource).toContain('test "$remote_sha" = "$TARGET_SHA"');
+    expect(assemblySource).toContain('RELEASE_TIP_SHA="$remote_sha" node scripts/release-tip-contract.mjs');
     expect(assemblySource).toContain('Another unpublished release draft must be retired first');
     expect(assemblySource).toContain('test "$draft_state" = "true"');
     expect(assemblySource).toContain('gh release create "$tag" --draft');
@@ -235,6 +258,30 @@ describe('T7 release workflow contract', () => {
     expect(assemblySource).not.toContain('gh release delete "$tag"');
     expect(assemblySource).not.toContain('releases/github/${tag}.md');
   });
+});
+
+it('refuses to touch Draft assets while the same tag is being published', () => {
+  const run = assembly.jobs.assemble.steps.find(step => step.name === 'Reconcile the single unpublished draft').run;
+  const publish = parse(fs.readFileSync('.github/workflows/release-publish.yml', 'utf8'));
+  expect(publish['run-name']).toBe('Release publish ${{ inputs.tag }}');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'release-assembly-guard-'));
+  const guard = run.slice(run.indexOf('publishing='), run.indexOf('other_drafts='));
+  const attempt = runs => spawnSync('bash', ['-c', `set -euo pipefail
+    gh() { while [[ "$1" != --jq ]]; do shift; done; jq -r "$2" <<< "$RUNS"; }
+    tag=v1.2.3\n${guard}`], { cwd: root, encoding: 'utf8', env: { ...process.env, RUNS: JSON.stringify(runs) } });
+  const entry = (displayTitle, status) => ({ databaseId: 7, displayTitle, status });
+  try {
+    for (const status of ['in_progress', 'queued', 'waiting']) {
+      const result = attempt([entry('Release publish v1.2.3', status)]);
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain('Cancel the hosted publication of v1.2.3');
+    }
+    const clear = attempt([entry('Release publish v1.2.3', 'completed'), entry('Release publish v1.2.4', 'queued')]);
+    expect(clear.status, clear.stderr).toBe(0);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  for (const change of ['gh release edit', 'gh release create', 'gh release delete-asset', 'gh release upload']) {
+    expect(run.indexOf(change)).toBeGreaterThan(run.indexOf('publishing='));
+  }
 });
 
 it('requires both SHA-bound responsiveness modes and rejects incomplete or failing evidence', () => {

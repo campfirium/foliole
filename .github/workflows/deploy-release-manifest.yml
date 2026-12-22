@@ -70,12 +70,12 @@ jobs:
     timeout-minutes: 10
     if: needs.gate.outputs.check == 'true' && (github.ref == 'refs/heads/dev' || github.event_name == 'release')
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { ref: dev, persist-credentials: false }
       - name: Record the source for both jobs
         id: source
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version-file: .node-version }
       - name: Check the registered store builds
         env:
@@ -84,21 +84,21 @@ jobs:
           IOS_APP_STORE_API_KEY_ID: ${{ secrets.IOS_APP_STORE_API_KEY_ID }}
           IOS_APP_STORE_API_KEY_BASE64: ${{ secrets.IOS_APP_STORE_API_KEY_BASE64 }}
         run: mkdir -p .tmp && node scripts/mobile/site-store-status.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: site-store-status
           path: .tmp/site-store-status.json
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: testflight-review-status
           path: .tmp/testflight-review-status.json
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: play-release-status
           path: .tmp/play-release-status.json
@@ -113,15 +113,15 @@ jobs:
     timeout-minutes: 5
     permissions: { contents: write }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { ref: '${{ needs.stores.outputs.source_sha }}', persist-credentials: false }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version-file: .node-version }
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: testflight-review-status
           path: .tmp
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: play-release-status
           path: .tmp
@@ -143,7 +143,7 @@ jobs:
           DEPLOY_REF: ${{ github.event_name == 'release' && 'refs/heads/dev' || github.ref }}
         run: test "$DEPLOY_REF" = "refs/heads/dev"
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ needs.stores.outputs.source_sha }}
           fetch-depth: 2
@@ -158,7 +158,7 @@ jobs:
             --jq 'select(.draft == false and .published_at != null) | .tag_name')"
           test "$published_tag" = "v${latest_version}"
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: site-store-status
           path: .tmp
@@ -187,7 +187,7 @@ jobs:
 
       - name: Upload Pages artifact
         if: steps.compare.outputs.changed == 'true'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: _site
 
@@ -205,4 +205,4 @@ jobs:
     steps:
       - name: Deploy release manifest
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

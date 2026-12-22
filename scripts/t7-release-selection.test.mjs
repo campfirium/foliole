@@ -18,6 +18,7 @@ function context(scope, stage = '', event = 'push') {
       release_context: { result: 'success', outputs: {
         release_scope: scope.join(','), release_scope_json: JSON.stringify(scope)
       } },
+      quality_evidence: { result: stage === 'ios' || (stage === 'assembly' && !scope.includes('android')) ? 'success' : 'skipped' },
       release_candidate: { result: stage && stage !== 'full' && !(stage === 'assembly' && scope.includes('android')) ? 'skipped' : 'success' },
       ...Object.fromEntries(platforms.map(platform => [`${platform}_package`, {
         result: scope.includes(platform) ? 'success' : 'skipped',
@@ -55,6 +56,41 @@ describe('selected release packaging', () => {
     for (const result of ['failure', 'skipped']) {
       values.needs.release_candidate.result = result;
       for (const platform of scope) expect(enabled(jobs[`${platform}_package`].if, values)).toBe(false);
+    }
+  });
+
+  it.each(scopes.map(scope => [scope]))('never resumes %s without quality evidence', scope => {
+    for (const stage of ['ios', 'assembly']) {
+      const values = context(scope, stage, 'workflow_dispatch');
+      const rerunsChain = stage === 'assembly' && scope.includes('android');
+      const needs = { release_context: values.needs.release_context };
+      expect(enabled(workflow.jobs.quality_evidence.if, { ...values, needs })).toBe(!rerunsChain);
+      for (const result of ['failure', 'cancelled', 'skipped']) {
+        values.needs[rerunsChain ? 'release_candidate' : 'quality_evidence'].result = result;
+        for (const platform of platforms) {
+          expect(enabled(workflow.jobs[`${platform}_package`].if, values), `${stage}:${platform}:${result}`).toBe(false);
+        }
+      }
+    }
+    for (const [stage, event] of [['', 'push'], ['full', 'workflow_dispatch'], ['macos', 'workflow_dispatch']]) {
+      const values = context(scope, stage, event);
+      expect(enabled(workflow.jobs.quality_evidence.if,
+        { ...values, needs: { release_context: values.needs.release_context } })).toBe(false);
+    }
+  });
+
+  it.each(scopes.map(scope => [scope]))('starts store submissions of %s only after every selected desktop package', scope => {
+    const stores = ['ios', 'android'];
+    for (const [stage, event] of [['', 'push'], ['full', 'workflow_dispatch'], ['assembly', 'workflow_dispatch']]) {
+      for (const desktop of scope.filter(platform => !stores.includes(platform))) {
+        for (const result of ['failure', 'cancelled', 'skipped']) {
+          const values = context(scope, stage, event);
+          values.needs[`${desktop}_package`].result = result;
+          for (const store of stores) {
+            expect(enabled(workflow.jobs[`${store}_package`].if, values), `${stage}:${store}:${desktop}`).toBe(false);
+          }
+        }
+      }
     }
   });
 

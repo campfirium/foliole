@@ -101,7 +101,15 @@ jobs:
           set -euo pipefail
           tag="v${TARGET_VERSION}"
           remote_sha="$(git ls-remote origin refs/heads/release | cut -f1)"
-          test "$remote_sha" = "$TARGET_SHA"
+          test -n "$remote_sha"
+          git cat-file -e "${remote_sha}^{commit}" 2>/dev/null || git fetch --no-tags origin "$remote_sha"
+          RELEASE_TIP_SHA="$remote_sha" node scripts/release-tip-contract.mjs
+          publishing="$(gh run list --workflow release-publish.yml --limit 100 --json databaseId,displayTitle,status \
+            --jq ".[] | select(.status != \"completed\" and .displayTitle == \"Release publish ${tag}\") | .databaseId")"
+          if [[ -n "$publishing" ]]; then
+            echo "Cancel the hosted publication of $tag before replacing its assets, then rerun this job: $publishing" >&2
+            exit 1
+          fi
           other_drafts="$(gh release list --limit 100 --json isDraft,tagName --jq ".[] | select(.isDraft and .tagName != \"${tag}\") | .tagName")"
           if [[ -n "$other_drafts" ]]; then
             echo "Another unpublished release draft must be retired first: $other_drafts" >&2

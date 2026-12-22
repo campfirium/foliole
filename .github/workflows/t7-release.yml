@@ -187,10 +187,34 @@ jobs:
       target_version: ${{ needs.release_context.outputs.target_version }}
       trigger_ref: ${{ needs.release_context.outputs.trigger_ref }}
 
+  # A resumed assembly without Android, and the iPhone stage that submits to TestFlight review, skip the chain in
+  # their own run; they need an earlier full run that accepted this exact commit. Android assembly reruns the chain.
+  quality_evidence:
+    name: Earlier quality evidence
+    if: inputs.stage == 'ios' || (inputs.stage == 'assembly' && !contains(fromJSON(needs.release_context.outputs.release_scope_json), 'android'))
+    needs: release_context
+    runs-on: ubuntu-latest
+    permissions: { actions: read, contents: read }
+    steps:
+      - name: Check out release candidate
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.release_context.outputs.target_sha }}
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .node-version
+      - name: Require a full release run that accepted this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_SHA: ${{ needs.release_context.outputs.target_sha }}
+        run: node scripts/quality/release-quality-evidence.mjs
+
   macos_package:
     name: macOS package
-    if: ${{ !cancelled() && needs.release_context.result == 'success' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'macos') && (((github.event_name == 'push' || inputs.stage == 'full') && needs.release_candidate.result == 'success') || inputs.stage == 'macos' || (inputs.stage == 'assembly' && (!contains(fromJSON(needs.release_context.outputs.release_scope_json), 'android') || needs.release_candidate.result == 'success'))) }}
-    needs: [release_context, release_candidate]
+    if: ${{ !cancelled() && needs.release_context.result == 'success' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'macos') && (((github.event_name == 'push' || inputs.stage == 'full') && needs.release_candidate.result == 'success') || inputs.stage == 'macos' || (inputs.stage == 'assembly' && (needs.quality_evidence.result == 'success' || needs.release_candidate.result == 'success'))) }}
+    needs: [release_context, quality_evidence, release_candidate]
     permissions:
       artifact-metadata: write
       attestations: write
@@ -214,8 +238,8 @@ jobs:
 
   windows_package:
     name: Windows package
-    if: ${{ !cancelled() && needs.release_context.result == 'success' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'windows') && (((github.event_name == 'push' || inputs.stage == 'full') && needs.release_candidate.result == 'success') || inputs.stage == 'windows' || (inputs.stage == 'assembly' && (!contains(fromJSON(needs.release_context.outputs.release_scope_json), 'android') || needs.release_candidate.result == 'success'))) }}
-    needs: [release_context, release_candidate]
+    if: ${{ !cancelled() && needs.release_context.result == 'success' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'windows') && (((github.event_name == 'push' || inputs.stage == 'full') && needs.release_candidate.result == 'success') || inputs.stage == 'windows' || (inputs.stage == 'assembly' && (needs.quality_evidence.result == 'success' || needs.release_candidate.result == 'success'))) }}
+    needs: [release_context, quality_evidence, release_candidate]
     permissions:
       artifact-metadata: write
       attestations: write
@@ -235,8 +259,8 @@ jobs:
 
   linux_package:
     name: Linux Experimental package
-    if: ${{ !cancelled() && needs.release_context.result == 'success' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'linux') && (((github.event_name == 'push' || inputs.stage == 'full') && needs.release_candidate.result == 'success') || inputs.stage == 'linux' || (inputs.stage == 'assembly' && (!contains(fromJSON(needs.release_context.outputs.release_scope_json), 'android') || needs.release_candidate.result == 'success'))) }}
-    needs: [release_context, release_candidate]
+    if: ${{ !cancelled() && needs.release_context.result == 'success' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'linux') && (((github.event_name == 'push' || inputs.stage == 'full') && needs.release_candidate.result == 'success') || inputs.stage == 'linux' || (inputs.stage == 'assembly' && (needs.quality_evidence.result == 'success' || needs.release_candidate.result == 'success'))) }}
+    needs: [release_context, quality_evidence, release_candidate]
     permissions: { artifact-metadata: write, attestations: write, contents: read, id-token: write }
     uses: ./.github/workflows/release-linux.yml
     with:
@@ -246,10 +270,11 @@ jobs:
       trigger_ref: ${{ needs.release_context.outputs.trigger_ref }}
       attest_artifact: true
 
+  # Store submissions cannot be withdrawn automatically, so they start only once every selected desktop package passed.
   ios_package:
     name: iPhone TestFlight
-    if: ${{ !cancelled() && needs.release_context.result == 'success' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'ios') && (((github.event_name == 'push' || inputs.stage == 'full') && needs.release_candidate.result == 'success') || inputs.stage == 'ios' || (inputs.stage == 'assembly' && (!contains(fromJSON(needs.release_context.outputs.release_scope_json), 'android') || needs.release_candidate.result == 'success'))) }}
-    needs: [release_context, release_candidate]
+    if: ${{ !cancelled() && needs.release_context.result == 'success' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'ios') && (((github.event_name == 'push' || inputs.stage == 'full') && needs.release_candidate.result == 'success') || (inputs.stage == 'ios' && needs.quality_evidence.result == 'success') || (inputs.stage == 'assembly' && (needs.quality_evidence.result == 'success' || needs.release_candidate.result == 'success'))) && (inputs.stage == 'ios' || ((!contains(fromJSON(needs.release_context.outputs.release_scope_json), 'macos') || needs.macos_package.result == 'success') && (!contains(fromJSON(needs.release_context.outputs.release_scope_json), 'windows') || needs.windows_package.result == 'success') && (!contains(fromJSON(needs.release_context.outputs.release_scope_json), 'linux') || needs.linux_package.result == 'success'))) }}
+    needs: [release_context, quality_evidence, release_candidate, macos_package, windows_package, linux_package]
     permissions: { contents: read, actions: read, deployments: write }
     uses: ./.github/workflows/release-ios.yml
     with:
@@ -266,8 +291,8 @@ jobs:
 
   android_package:
     name: Android Play package
-    if: ${{ !cancelled() && needs.release_context.result == 'success' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'android') && (((github.event_name == 'push' || inputs.stage == 'full') && needs.release_candidate.result == 'success') || (inputs.stage == 'assembly' && (!contains(fromJSON(needs.release_context.outputs.release_scope_json), 'android') || needs.release_candidate.result == 'success'))) }}
-    needs: [release_context, release_candidate]
+    if: ${{ !cancelled() && needs.release_context.result == 'success' && contains(fromJSON(needs.release_context.outputs.release_scope_json), 'android') && (((github.event_name == 'push' || inputs.stage == 'full') && needs.release_candidate.result == 'success') || (inputs.stage == 'assembly' && (needs.quality_evidence.result == 'success' || needs.release_candidate.result == 'success'))) && (!contains(fromJSON(needs.release_context.outputs.release_scope_json), 'macos') || needs.macos_package.result == 'success') && (!contains(fromJSON(needs.release_context.outputs.release_scope_json), 'windows') || needs.windows_package.result == 'success') && (!contains(fromJSON(needs.release_context.outputs.release_scope_json), 'linux') || needs.linux_package.result == 'success') }}
+    needs: [release_context, quality_evidence, release_candidate, macos_package, windows_package, linux_package]
     permissions: { contents: read, actions: read, deployments: write }
     uses: ./.github/workflows/release-android.yml
     with:

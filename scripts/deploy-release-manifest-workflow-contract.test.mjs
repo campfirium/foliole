@@ -60,6 +60,15 @@ describe('deploy release manifest workflow contract', () => {
     expect(checksStores('', channels('available'))).toBe(true);
   });
 
+  it('runs every external action from a full commit', () => {
+    const uses = [...source.matchAll(/uses: (\S+)(.*)/gu)];
+    expect(uses.length).toBeGreaterThan(0);
+    for (const [, action, note] of uses) {
+      expect(action).toMatch(/^[\w-]+\/[\w-]+@[0-9a-f]{40}$/u);
+      expect(note, action).toMatch(/^ # v\d+\.\d+\.\d+$/u);
+    }
+  });
+
   it('does not download public release attachments while refreshing metadata', () => {
     expect(source).not.toMatch(/\bgh\s+release\s+download\b/u);
   });
@@ -83,7 +92,7 @@ describe('deploy release manifest workflow contract', () => {
     expect(source).toContain('releases/tags/v${latest_version}');
     expect(source).toContain('select(.draft == false and .published_at != null)');
     expect(source).toContain('node scripts/prepare-release-manifest-site.mjs');
-    expect(workflow.jobs.build.steps.find((step) => step.uses === 'actions/checkout@v4').with['fetch-depth']).toBe(2);
+    expect(workflow.jobs.build.steps.find((step) => step.uses?.startsWith('actions/checkout@')).with['fetch-depth']).toBe(2);
     expect(source).not.toContain('- main');
   });
 });
