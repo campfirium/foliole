@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import type { ReadwiseApiOriginalFileState } from '../../lib/core/readwise/readwiseApiImportState.js';
 import { buildCanonicalAttachmentStorageKey } from '../../lib/platform/attachmentResource.js';
+import { writeFileDurably } from '../attachments/durableAttachmentFile.js';
 import { resolveAttachmentStoragePath } from '../attachments/resourceResolver.js';
 import { runWithDatabaseConnectionOwner } from '../database/connection.js';
 import { loadNodeResourceReferences, persistNodeResourceReference } from '../database/nodeResources.js';
@@ -134,7 +135,7 @@ async function persistValidatedFile(storagePath: string, bytes: Uint8Array) {
     return;
   } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
   await fs.mkdir(path.dirname(storagePath), { recursive: true });
-  await fs.writeFile(storagePath, bytes, { flag: 'wx' });
+  await writeFileDurably(storagePath, bytes);
 }
 
 function degraded(hasHtmlBody: boolean, reason: string): PreparedReadwiseOriginalFile {

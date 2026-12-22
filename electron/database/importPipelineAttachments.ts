@@ -6,6 +6,7 @@ import { FRAMED_SYNC_RESOURCE_AVAILABILITY_SQL } from '../../lib/core/database/f
 import { upsertNodeResourceReference } from '../../lib/core/database/nodeResourceReferences.js';
 import { isUnmanagedImportImage } from '../../lib/core/import/importImagePolicy.js';
 import { hashFile } from '../attachments/canonicalAttachmentPreflightFiles.js';
+import { writeFileDurablySync } from '../attachments/durableAttachmentFile.js';
 import { MAX_IMAGE_BYTES, prepareCanonicalImageAttachment } from '../attachments/importImageAttachmentBytes.js';
 import { resolveAttachmentAssetsDir, resolveAttachmentStoragePath } from '../attachments/resourceResolver.js';
 
@@ -30,7 +31,7 @@ export function persistAttachmentFile(storagePath: string, bytes: Uint8Array) {
     return false;
   }
   fs.mkdirSync(path.dirname(storagePath), { recursive: true });
-  fs.writeFileSync(storagePath, bytes, { flag: 'wx' });
+  writeFileDurablySync(storagePath, bytes);
   return true;
 }
 
@@ -101,6 +102,7 @@ export function persistPdfSourceFile(sourcePath: string) {
         hash.update(chunk);
         fs.writeSync(target, chunk);
       }
+      fs.fsyncSync(target);
     } finally { fs.closeSync(target); }
     const contentHash = hash.digest('hex');
     const storagePath = resolveAttachmentStoragePath(contentHash, assetsDir, PDF_MIME_TYPE);
@@ -132,6 +134,7 @@ export async function persistPdfSourceFileAsync(sourcePath: string) {
         hash.update(chunk);
         await target.write(chunk);
       }
+      await target.sync();
     } finally { await target.close(); }
     const contentHash = hash.digest('hex');
     const storagePath = resolveAttachmentStoragePath(contentHash, assetsDir, PDF_MIME_TYPE);

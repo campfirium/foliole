@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 
 import type { ImportDataImage } from '../../lib/core/import/importDataImages.js';
+import { writeAndFlushSync } from '../attachments/durableAttachmentFile.js';
 import { resolveAttachmentStorageKeyPath } from '../attachments/storagePath.js';
 
 const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
@@ -13,7 +14,7 @@ export function writeStoredDataImageFiles(assetsDir: string, images: ImportDataI
     if (fs.existsSync(target) && digest(fs.readFileSync(target)) === image.hash) continue;
     fs.mkdirSync(assetsDir, { recursive: true });
     const temporary = `${target}.partial`;
-    fs.writeFileSync(temporary, image.bytes);
+    writeAndFlushSync(temporary, image.bytes, 'w');
     fs.renameSync(temporary, target);
   }
 }

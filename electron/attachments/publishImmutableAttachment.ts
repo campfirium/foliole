@@ -6,6 +6,7 @@ import path from 'node:path';
 import { attachmentSourceVerification } from '../../lib/core/sync/attachmentSourceVerification.js';
 
 import { notifyAttachmentPublished } from './attachmentPublishedEvents.js';
+import { flushFile } from './durableAttachmentFile.js';
 
 /** Only a fully written, verified inode becomes visible at a content-addressed path. */
 export async function publishImmutableAttachment(destination: string, expectedHash: string,
@@ -43,6 +44,7 @@ async function verify(file: string, expected: string) {
 /** The caller has verified the complete temporary file before publishing it. */
 export async function renameVerifiedAttachment(temporary: string, destination: string, expectedHash: string, notify = true) {
   attachmentSourceVerification.invalidate(path.basename(destination));
+  await flushFile(temporary);
   try {
     await rename(temporary, destination);
     if (notify) notifyAttachmentPublished(path.basename(destination));
