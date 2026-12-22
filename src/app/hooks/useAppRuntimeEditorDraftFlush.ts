@@ -1,6 +1,8 @@
 import { useCallback, type MutableRefObject } from 'react';
 
 import type { EditorAdapter } from '../../features/editor/adapters/EditorAdapter';
+import { commitActiveNodeRename } from '../../features/nodes/components/nodeRenameCommitCapability';
+import { logRuntimeError } from '../../shared/platform/runtimeLogging';
 import { flushDirtyWorkspaceNodeSyncVersions } from '../../shared/platform/workspaceRuntimeRepository';
 import { waitForWorkspaceContentCommands } from '../../store/workspaceContentCommands';
 import { moveAllEditedLeadingYaml } from '../../store/workspaceLeadingYamlMove';
@@ -37,17 +39,23 @@ export function useEditorDraftFlushRegistry(refs: EditorDraftFlushRefs) {
     async () => {
       flushActiveEditorTransaction(null);
       refs.editorDraftFlushRef.current?.();
+      let contentFlushed: boolean;
       try {
-        const contentFlushed = await drainPendingNodeContentRuntimePersists();
-        await flushDirtyWorkspaceNodeSyncVersions();
-        return contentFlushed;
+        contentFlushed = await drainPendingNodeContentRuntimePersists();
       } catch {
         return false;
       }
+      // Versions still owed to sync stay marked in the library; the content itself is already stored.
+      await flushDirtyWorkspaceNodeSyncVersions().catch(error => {
+        logRuntimeError('sync versions could not be flushed', { area: 'persistence', action: 'flush_dirty_sync_versions', error });
+      });
+      return contentFlushed;
     },
     [flushActiveEditorTransaction, refs.editorDraftFlushRef]
   );
   const flushPendingEditorDraftBeforeClose = useCallback(async () => {
+    // A title still being typed in the list is saved by nothing else on the way out.
+    if (!await commitActiveNodeRename()) return false;
     const { libraryScope, activeNodeId } = useWorkspaceStore.getState();
     if (libraryScope && activeNodeId && !await waitForWorkspaceContentCommands(libraryScope, activeNodeId)) return false;
     if (await refs.editorDraftCloseFlushRef.current?.() === false) return false;

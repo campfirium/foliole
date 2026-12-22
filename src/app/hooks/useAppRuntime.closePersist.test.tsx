@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { registerActiveNodeRenameCommit } from '../../features/nodes/components/nodeRenameCommitCapability';
 import { flushDirtyWorkspaceNodeSyncVersions } from '../../shared/platform/workspaceRuntimeRepository';
 import {
   markNodeCreateConfirmed,
@@ -133,6 +134,32 @@ function runFreshEditorContentFallbackFlushCase() {
   expect(pendingFlush).toHaveBeenCalledTimes(1);
 }
 
+async function runActiveRenameCloseFlushCase() {
+  const { result } = renderHook(() => useAppRuntime(320, 360));
+  const commit = vi.fn(async () => true);
+  const unregister = registerActiveNodeRenameCommit(commit);
+  try {
+    await act(async () => {
+      expect(await result.current.flushPendingEditorDraftBeforeClose()).toBe(true);
+    });
+    expect(commit).toHaveBeenCalledTimes(1);
+    commit.mockResolvedValue(false);
+    await act(async () => {
+      expect(await result.current.flushPendingEditorDraftBeforeClose()).toBe(false);
+    });
+  } finally {
+    unregister();
+  }
+}
+
+async function runSyncVersionFlushFailureCase() {
+  vi.mocked(flushDirtyWorkspaceNodeSyncVersions).mockRejectedValueOnce(new Error('sync version failed'));
+  const { result } = renderHook(() => useAppRuntime(320, 360));
+  await act(async () => {
+    expect(await result.current.flushPendingEditorDraftBeforeClose()).toBe(true);
+  });
+}
+
 describe('useAppRuntime close flush persistence boundary', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -147,4 +174,8 @@ describe('useAppRuntime close flush persistence boundary', () => {
   it('captures fresh editor content when completing the close flush', runFreshEditorContentCloseFlushCase);
 
   it('falls back to pending draft flush when fresh editor content is not accepted', runFreshEditorContentFallbackFlushCase);
+
+  it('saves a title still being typed before the close flush resolves', runActiveRenameCloseFlushCase);
+
+  it('does not report stored content as unsaved when sync versions fail to flush', runSyncVersionFlushFailureCase);
 });
