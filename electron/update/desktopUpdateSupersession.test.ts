@@ -71,11 +71,45 @@ it('replaces a downloaded candidate without installing skipped releases', async 
   expect(harness.updater.downloadUpdate).toHaveBeenCalledTimes(2);
 });
 
-it('ignores stale targets after a newer candidate is active', async () => {
+it('moves back to the manifest target when a newer candidate is withdrawn', async () => {
+  const harness = createHarness({
+    providerVersion: '0.9.0',
+    storedRecord: { checkpoint: 'downloaded', installedVersion: '0.6.0', schemaVersion: 1, targetVersion: '0.9.0' }
+  });
+  await harness.service.check('', harness.sender as never);
+  await vi.waitFor(() => expect(harness.updater.downloadUpdate).toHaveBeenCalledTimes(1));
+  harness.resolveDownload();
+  await vi.waitFor(() => expect(harness.service.getState()).toMatchObject({ phase: 'ready', version: '0.9.0' }));
+  harness.updater.checkForUpdates.mockResolvedValue({ isUpdateAvailable: true, updateInfo: { version: '0.8.0' } });
+
+  await expect(harness.service.check('0.8.0', harness.sender as never)).resolves.toMatchObject({
+    phase: 'downloading', version: '0.8.0'
+  });
+  expect(harness.stateStore.write).toHaveBeenLastCalledWith(expect.objectContaining({ targetVersion: '0.8.0' }));
+  await expect(harness.service.install('0.9.0')).resolves.toMatchObject({ phase: 'downloading', version: '0.8.0' });
+  harness.resolveDownload();
+  await vi.waitFor(() => expect(harness.service.getState()).toMatchObject({ phase: 'ready', version: '0.8.0' }));
+  expect(harness.updater.quitAndInstall).not.toHaveBeenCalled();
+});
+
+it('replaces a withdrawn candidate that is still downloading once that download settles', async () => {
+  const harness = createHarness({ providerVersion: '0.9.0' });
+  await harness.service.check('0.9.0', harness.sender as never);
+  harness.updater.checkForUpdates.mockResolvedValue({ isUpdateAvailable: true, updateInfo: { version: '0.8.0' } });
+
+  await expect(harness.service.check('0.8.0', harness.sender as never)).resolves.toMatchObject({
+    phase: 'pending-asset', version: '0.8.0'
+  });
+  expect(harness.updater.checkForUpdates).toHaveBeenCalledTimes(1);
+  harness.resolveDownload();
+  await vi.waitFor(() => expect(harness.service.getState()).toMatchObject({ phase: 'downloading', version: '0.8.0' }));
+});
+
+it('never replaces a candidate with a target older than the installed version', async () => {
   const harness = createHarness({ providerVersion: '0.9.0' });
   await harness.service.check('0.9.0', harness.sender as never);
 
-  await expect(harness.service.check('0.8.0', harness.sender as never)).resolves.toMatchObject({
+  await expect(harness.service.check('0.5.0', harness.sender as never)).resolves.toMatchObject({
     phase: 'downloading', version: '0.9.0'
   });
   expect(harness.updater.checkForUpdates).toHaveBeenCalledTimes(1);

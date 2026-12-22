@@ -26,8 +26,11 @@ export class DesktopUpdateCandidate {
     private readonly stateStore: DesktopUpdateStateStore
   ) {}
 
+  /** The manifest owns the target: a withdrawn candidate gives way to a lower one that still upgrades this app. */
   accepts(version: string) {
-    return isValidDesktopUpdateVersion(version) && (!this.version || isNewerVersion(version, this.version));
+    if (!isValidDesktopUpdateVersion(version) || version === this.version) return false;
+    return !this.version || isNewerVersion(version, this.version) ||
+      isNewerVersion(version, this.getInstalledVersion());
   }
 
   async activate(version: string, queued = false) {

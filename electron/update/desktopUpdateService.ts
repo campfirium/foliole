@@ -34,6 +34,7 @@ export class DesktopUpdateService {
   private updaterPromise: Promise<DesktopUpdaterAdapter> | null = null;
   private readonly retry: DesktopUpdateRetry;
   private downloadPromise: Promise<NativeDesktopUpdateState> | null = null;
+  private packageRejected = false;
 
   constructor(private readonly options: DesktopUpdateServiceOptions) {
     this.state = IDLE_STATE;
@@ -58,6 +59,7 @@ export class DesktopUpdateService {
     const normalizedVersion = targetVersion.trim();
     if (!normalizedVersion || this.state.phase === 'restarting') return this.state;
     if (normalizedVersion === this.options.getCurrentVersion()) return this.clearTarget();
+    if (this.canRetryFailedTarget(normalizedVersion)) return this.retryFailedTarget(normalizedVersion);
     if (!this.candidate.accepts(normalizedVersion)) return this.state;
     if (this.downloadPromise) return this.queueTargetAfterDownload(normalizedVersion);
     await this.beginTarget(normalizedVersion);
@@ -90,6 +92,18 @@ export class DesktopUpdateService {
     return this.state;
   }
 
+  private canRetryFailedTarget(version: string) {
+    return this.state.phase === 'error' && this.candidate.version === version &&
+      !this.downloadPromise && !this.packageRejected;
+  }
+
+  /** Later checks are the retry cadence once the burst is spent, so each one gets a single attempt. */
+  private retryFailedTarget(version: string) {
+    this.retry.cancel();
+    this.candidate.restore(version);
+    return this.startCheck(this.candidate.operationId, version);
+  }
+
   private async beginTarget(version: string) {
     if (!(await this.activateCandidate(version))) return;
     await this.startCheck(this.candidate.operationId, version);
@@ -107,6 +121,7 @@ export class DesktopUpdateService {
 
   private async activateCandidate(version: string, queued = false) {
     this.retry.reset();
+    this.packageRejected = false;
     try {
       return await this.candidate.activate(version, queued);
     } catch {
@@ -168,6 +183,8 @@ export class DesktopUpdateService {
     });
     if (kind === 'structural') {
       this.retry.reset();
+      // Downloading a package that failed verification again every hour would only waste bandwidth.
+      this.packageRejected = stage === 'download';
       this.setState({ errorCode: `${stage}-failed`, phase: 'error', version });
       return;
     }

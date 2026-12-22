@@ -18,9 +18,14 @@ export class DesktopUpdateRetry {
     return true;
   }
 
-  reset() {
+  /** Stops the pending attempt without granting another burst. */
+  cancel() {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
+  }
+
+  reset() {
+    this.cancel();
     this.attempt = 0;
   }
 }
