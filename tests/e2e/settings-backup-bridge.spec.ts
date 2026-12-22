@@ -66,7 +66,7 @@ test('desktop backup action remains enabled and surfaces native errors', async (
   await createBackupButton.click();
 
   await expect(
-    page.getByText(/Backup creation failed: EPERM: operation not permitted/)
+    page.getByText('Backup creation failed. Foliole is not allowed to write to this location. (Code: EPERM)')
   ).toBeVisible();
 });
 
@@ -93,6 +93,6 @@ test('desktop backup action unblocks after reload into a healthy bridge runtime'
   await createBackupButton.click();
 
   await expect(
-    page.getByText(/Backup creation failed: EPERM: operation not permitted/)
+    page.getByText('Backup creation failed. Foliole is not allowed to write to this location. (Code: EPERM)')
   ).toBeVisible();
 });
