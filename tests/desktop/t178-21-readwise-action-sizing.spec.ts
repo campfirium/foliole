@@ -69,7 +69,7 @@ async function capture(settings: Locator, testInfo: TestInfo, name: string) {
   await testInfo.attach(name, { contentType: 'image/png', path: target });
 }
 
-test('keeps Readwise row actions fixed and hides cleanup across source modes', async ({ browserName }, testInfo) => {
+test('keeps Readwise row actions fixed and offers no cleanup', async ({ browserName }, testInfo) => {
   void browserName;
   test.info().annotations.push({ type: 'calibrated-ms', description: String(120_000) });
   const stateRoot = await mkdtemp(path.join(os.tmpdir(), 'foliole-t178-21-'));
@@ -77,29 +77,20 @@ test('keeps Readwise row actions fixed and hides cleanup across source modes', a
   try {
     session = await createT178ApiAcceptanceSession(stateRoot);
     await expectWorkspaceShell(session.firstWindow);
-    let settings = await openSettingsCategory(session.firstWindow, 'ReadwiseReader');
-    const folderRows = settings.getByLabel(/^(Readwise Reader import|Readwise Reader 导入)$/, { exact: true });
-    await expect(folderRows.getByRole('button', { name: /^(Sync|同步)$/ })).toBeVisible();
-    await expect(folderRows.getByRole('button', {
-      name: /^(Clean up…|清理…|Clean up\.\.\.|清理\.\.\.)$/
-    })).toHaveCount(0);
-    await expect(settings.getByRole('combobox', { name: /^(Sync frequency|同步频率)$/ }))
-      .not.toHaveClass(/w-36/);
-    await capture(settings, testInfo, 'folder-actions');
-
     await seedCompletedApiMode(session.electronApp);
     await session.firstWindow.reload();
     await expectWorkspaceShell(session.firstWindow);
-    settings = await openSettingsCategory(session.firstWindow, 'ReadwiseReader');
+    const settings = await openSettingsCategory(session.firstWindow, 'ReadwiseReader');
     const connectionRows = settings.getByLabel(/^(API connection|API 连接)$/);
     const syncRows = settings.getByLabel(/^(Readwise Reader sync|Readwise Reader 同步)$/);
     await expectSameSize([
       connectionRows.getByRole('button', { name: /^(Connect Readwise|连接 Readwise)$/ }),
-      syncRows.getByRole('button', { name: /^(Sync|同步)$/ })
+      syncRows.getByRole('button', { name: /^(Sync now|立即同步)$/ })
     ]);
     await expect(syncRows.getByRole('button', {
       name: /^(Clean up…|清理…|Clean up\.\.\.|清理\.\.\.)$/
     })).toHaveCount(0);
+    await expect(settings.getByRole('combobox', { name: /^(Sync frequency|同步频率)$/ })).toBeVisible();
     await expect(settings.getByRole('radiogroup', {
       name: /^(Readwise source mode|Readwise 来源模式)$/
     })).not.toHaveClass(/w-36/);

@@ -192,7 +192,7 @@ for (const savingSide of ['member', 'provider'] as const) test(
       await addWatchedSource(provider.electronApp, folder, 'provider-rule');
       await invoke(memberPage, 'enable_companion_sync');
       await discoverCandidate(member.electronApp, candidate);
-      await invoke(memberPage, 'request_sync_group_join', { endpoint_url: candidate.endpoint_url, mode: 'use-group' });
+      await invoke(memberPage, 'request_sync_group_join', { endpoint_url: candidate.endpoint_url, locale: 'en', mode: 'use-group' });
       let requestId: string | null = null;
       await expect.poll(async () => {
         const state = await invoke<{ join_requests: Array<{ request_id: string }> }>(
