@@ -10,12 +10,12 @@ const PRELOAD_PATH = path.resolve(process.cwd(), 'electron', 'globalCapturePanel
 
 function executePanelPreload() {
   const ipcSend = vi.fn();
-  const ipcHandlers = new Map<string, () => void>();
+  const ipcHandlers = new Map<string, (...args: unknown[]) => void>();
   const sandboxRequire = vi.fn((specifier: string) => {
     if (specifier === 'electron') {
       return {
         ipcRenderer: {
-          on: vi.fn((channel: string, handler: () => void) => {
+          on: vi.fn((channel: string, handler: (...args: unknown[]) => void) => {
             ipcHandlers.set(channel, handler);
           }),
           send: ipcSend
@@ -31,7 +31,7 @@ function executePanelPreload() {
   }, { filename: PRELOAD_PATH });
   window.dispatchEvent(new Event('DOMContentLoaded'));
   return {
-    emitFocus: () => ipcHandlers.get('foliole:global-capture-panel:focus')?.(),
+    emitFocus: (...args: unknown[]) => ipcHandlers.get('foliole:global-capture-panel:focus')?.({}, ...args),
     ipcSend
   };
 }
@@ -181,4 +181,16 @@ it('cancels on Escape or close button', () => {
 
   expect(ipcSend).toHaveBeenCalledWith('foliole:global-capture-panel:cancel');
   expect(countChannelCalls(ipcSend, 'foliole:global-capture-panel:cancel')).toBe(2);
+});
+
+it('puts unsaved text back into the empty entry with the caret after it', () => {
+  const { emitFocus, ipcSend } = executePanelPreload();
+  const input = document.getElementById('capture') as HTMLTextAreaElement;
+
+  emitFocus('typed before\nthe save failed');
+
+  expect(input.value).toBe('typed before\nthe save failed');
+  expect(input.selectionStart).toBe(input.value.length);
+  document.getElementById('form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  expect(ipcSend).toHaveBeenCalledWith('foliole:global-capture-panel:submit', 'typed before\nthe save failed');
 });

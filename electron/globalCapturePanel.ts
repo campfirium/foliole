@@ -118,7 +118,7 @@ export function resetGlobalCapturePanelWindowForTests() {
   cachedPanelLoadVersion += 1;
 }
 
-function raisePanelWindow(panel: BrowserWindow, sendFocusRequest: boolean) {
+function raisePanelWindow(panel: BrowserWindow, focusRequest?: { draft?: string | undefined }) {
   panel.setIgnoreMouseEvents(false);
   if (!panel.isVisible()) panel.showInactive();
   panel.setOpacity(1);
@@ -126,19 +126,21 @@ function raisePanelWindow(panel: BrowserWindow, sendFocusRequest: boolean) {
   panel.moveTop();
   panel.focus();
   panel.webContents.focus();
-  if (sendFocusRequest) panel.webContents.send(GLOBAL_CAPTURE_PANEL_FOCUS_CHANNEL);
+  if (focusRequest) {
+    panel.webContents.send(GLOBAL_CAPTURE_PANEL_FOCUS_CHANNEL, ...(focusRequest.draft ? [focusRequest.draft] : []));
+  }
   panel.setAlwaysOnTop(false);
   panel.moveTop();
 }
 
-function revealPanel(panel: BrowserWindow) {
+function revealPanel(panel: BrowserWindow, draft?: string) {
   panel.setOpacity(0);
-  raisePanelWindow(panel, true);
+  raisePanelWindow(panel, { draft });
 }
 
 export function raiseGlobalCapturePanelWindow() {
   if (!cachedPanelReady || !cachedPanelWindow || cachedPanelWindow.isDestroyed()) return false;
-  raisePanelWindow(cachedPanelWindow, false);
+  raisePanelWindow(cachedPanelWindow);
   return true;
 }
 
@@ -165,7 +167,7 @@ function removePanelIpcListeners(handlers: PanelIpcHandlers) {
   ipcMain.removeListener(GLOBAL_CAPTURE_PANEL_HINT_VISIBLE_CHANNEL, handlers.handleHintVisible);
 }
 
-export function showGlobalCapturePanel(): Promise<GlobalCapturePanelResult> {
+export function showGlobalCapturePanel(draft?: string): Promise<GlobalCapturePanelResult> {
   return new Promise((resolve) => {
     const panel = getPanelWindow();
     let settled = false;
@@ -176,7 +178,7 @@ export function showGlobalCapturePanel(): Promise<GlobalCapturePanelResult> {
       if (!cachedPanelReady) return;
       if (shown || settled || panel.isDestroyed()) return;
       shown = true;
-      revealPanel(panel);
+      revealPanel(panel, draft);
     };
     const settle = (result: GlobalCapturePanelResult) => {
       if (settled) return;

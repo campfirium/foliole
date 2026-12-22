@@ -105,6 +105,7 @@ it('imports the current clipboard when the capture panel is submitted empty', as
 });
 
 it('captures typed panel text without importing the clipboard', async () => {
+  vi.mocked(runTextCaptureToInbox).mockResolvedValueOnce({ import_id: 'import-text' } as never);
   const runImport = vi.fn();
   const toast = createToastController();
 
@@ -115,7 +116,7 @@ it('captures typed panel text without importing the clipboard', async () => {
     showCapturePanel: vi.fn(async () => ({ text: 'quick thought', type: 'text' as const })),
     runWindowsCopy: vi.fn(async () => false),
     waitForReady: vi.fn(async () => undefined)
-  })).resolves.toBeNull();
+  })).resolves.toMatchObject({ import_id: 'import-text' });
 
   expect(runImport).not.toHaveBeenCalled();
   expect(runTextCaptureToInbox).toHaveBeenCalledWith('quick thought');

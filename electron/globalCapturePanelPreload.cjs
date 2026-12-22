@@ -113,7 +113,10 @@ window.addEventListener('DOMContentLoaded', () => {
   focusCaptureInput();
   bindPanelDrag(form);
   runAfterInitialPaint(() => ipcRenderer.send(READY_CHANNEL));
-  ipcRenderer.on(FOCUS_CHANNEL, focusCaptureInput);
+  ipcRenderer.on(FOCUS_CHANNEL, (_event, draft) => {
+    if (input && typeof draft === 'string' && !input.value) input.value = draft;
+    focusCaptureInput();
+  });
   input?.addEventListener('input', resizeCaptureSurface);
   form?.addEventListener('submit', (event) => {
     event.preventDefault();

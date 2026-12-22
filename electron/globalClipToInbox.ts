@@ -35,7 +35,7 @@ export interface GlobalClipToInboxDeps {
   prepareCapturePanel?: () => void;
   raiseCapturePanel?: () => boolean;
   prepareDesktopToast?: () => void;
-  showCapturePanel?: () => Promise<GlobalCapturePanelResult>;
+  showCapturePanel?: (draft?: string) => Promise<GlobalCapturePanelResult>;
   showDesktopToast?: (status: GlobalClipToastStatus) => GlobalClipDesktopToast;
   presentIssue?: (status: GlobalClipIssueStatus) => Promise<boolean>;
   waitForReady?: typeof waitForDatabaseReady;
@@ -138,14 +138,18 @@ async function runGlobalClipToInboxOnce(args: {
 
 async function captureFromPanel(
   args: Omit<Parameters<typeof handleGlobalCapturePanelResult>[0], 'panelResult'> & {
-    showCapturePanel: () => Promise<GlobalCapturePanelResult>;
+    showCapturePanel: (draft?: string) => Promise<GlobalCapturePanelResult>;
   }
 ) {
   args.log('global_clip_opening_capture_panel', {}, 'info');
-  return handleGlobalCapturePanelResult({
-    ...args,
-    panelResult: await args.showCapturePanel()
-  });
+  let panelResult = await args.showCapturePanel();
+  for (;;) {
+    const result = await handleGlobalCapturePanelResult({ ...args, panelResult });
+    if (result || panelResult.type !== 'text') return result;
+    // Typed text exists nowhere else, so a failed save hands it back until it is stored or dismissed.
+    args.log('global_clip_reopening_unsaved_text', {}, 'warn');
+    panelResult = await args.showCapturePanel(panelResult.text);
+  }
 }
 
 export function prepareGlobalClipToInboxWindows(deps: GlobalClipToInboxDeps = {}) {

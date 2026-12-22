@@ -228,3 +228,15 @@ it('clamps auto-grow resize requests from the panel sender', async () => {
   panelWindow.emitCancel();
   await expect(promise).resolves.toEqual({ type: 'cancelled' });
 });
+
+it('hands unsaved text back to the reopened panel', async () => {
+  const promise = showGlobalCapturePanel('typed before the save failed');
+  await waitForPanelLoad();
+  panelWindow.emitReady();
+  await waitForPanelReveal();
+
+  expect(panelWindow.webContents.send)
+    .toHaveBeenCalledWith('foliole:global-capture-panel:focus', 'typed before the save failed');
+  panelWindow.emitCancel();
+  await expect(promise).resolves.toEqual({ type: 'cancelled' });
+});
