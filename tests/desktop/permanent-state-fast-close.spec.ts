@@ -52,12 +52,8 @@ async function scrollTopicWithoutWaitingForDebounce(page: DesktopSession['firstW
   await page.getByRole('treeitem', { name: TOPIC_TITLE }).click();
   const scroller = page.locator('.prompt-editor-host .cm-scroller');
   await scroller.waitFor({ state: 'visible' });
-  await page.waitForFunction((nodeId) => (
-    globalThis.window?.__folioleDebug?.getTraces?.().some((trace) => (
-      trace.event === 'runtime.reading-position.applying-complete' &&
-      (trace.payload as { activeNodeId?: string } | undefined)?.activeNodeId === nodeId
-    )) === true
-  ), TOPIC_ID, { timeout: 2000 });
+  // A never-read topic has no saved position to restore; it is ready once its own text fills the editor.
+  await expect(scroller.getByText('Durable line 1', { exact: true })).toBeVisible();
   await scroller.hover();
   await page.mouse.wheel(0, 8000);
   await page.waitForFunction(() => (
