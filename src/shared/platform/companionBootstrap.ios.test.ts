@@ -88,3 +88,19 @@ describe('companionBootstrap ios boundary', () => {
     expect(initializeIosCompanionDatabase).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('companionBootstrap ios failure', () => {
+  it('names the phone and the reason when the library cannot be opened', async () => {
+    loadBootstrap.mockResolvedValue({
+      booted_at: '2026-07-19T08:00:00Z', database_path: null, database_ready: false,
+      host_name: 'iPhone', runtime_kind: 'ios-capacitor'
+    });
+    initializeIosCompanionDatabase.mockRejectedValue(
+      Object.assign(new Error('Companion database blocked: newer-version'), { reason: 'newer-version' }));
+    const { loadCompanionBootstrapState } = await import('./companionBootstrap');
+    await expect(loadCompanionBootstrapState()).rejects.toMatchObject({
+      hostName: 'iPhone', message: 'Companion database blocked: newer-version', newerVersion: true
+    });
+    initializeIosCompanionDatabase.mockResolvedValue(undefined);
+  });
+});

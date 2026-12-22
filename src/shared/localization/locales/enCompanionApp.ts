@@ -48,6 +48,18 @@ export const EN_COMPANION_APP_TRANSLATIONS = {
   'companion.app.restoreUnfinished.title': 'Backup restore not completed',
   'companion.app.restoreUnfinished.message':
     'Make sure this phone has enough free storage, then retry. To avoid losing data, don’t uninstall Foliole or clear its app data.',
+  'companion.app.libraryFailed.title': 'Your library can’t be opened',
+  'companion.app.libraryFailed.message': 'The library on this phone hasn’t been deleted. Make sure the phone has enough free storage, then try again.',
+  'companion.app.libraryFailed.emptyHint': 'If it still can’t be opened, you can start with an empty library and sync from your computer. The current library stays on this phone.',
+  'companion.app.libraryFailed.keepApp': 'Don’t uninstall Foliole or clear its app data, or the library on this phone will be lost.',
+  'companion.app.libraryNewer.title': 'Update Foliole',
+  'companion.app.libraryNewer.message': 'The library on this phone is from a newer version of Foliole. Update Foliole to open it. Your library hasn’t been changed.',
+  'companion.app.emptyLibrary.open': 'Use an empty library…',
+  'companion.app.emptyLibrary.title': 'Use an empty library?',
+  'companion.app.emptyLibrary.kept': 'The current library stays on this phone and isn’t deleted. Anything not yet synced to your computer is only in that library.',
+  'companion.app.emptyLibrary.rejoin': 'Foliole reopens when it’s done. This phone needs to join your sync group again to get your library from your computer.',
+  'companion.app.emptyLibrary.putBack': 'You can put the original library back later in Settings, after leaving the sync group.',
+  'companion.app.emptyLibrary.confirm': 'Use an empty library',
   'companion.app.iosPrepared.eyebrow': 'Foliole for iPhone',
   'companion.app.iosPrepared.message':
     'Local storage is ready. Topic browsing, review, and sync are not available in this build.',

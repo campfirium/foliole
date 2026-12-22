@@ -13,6 +13,7 @@ import {
 } from '../shared/ui/StartupSurface';
 
 import { CompanionColorModeProvider } from './CompanionColorModeProvider';
+import { CompanionLibraryFailureSurface } from './CompanionLibraryFailureSurface';
 import { CompanionLibrarySwitchGate } from './CompanionLibrarySwitchGate';
 import { useApplyCompanionToolbarAppearance } from './companionSelectionToolbarPreference';
 import { CompanionShell } from './CompanionShell';
@@ -42,6 +43,12 @@ function CompanionAppContent() {
   const content = (() => {
     if (bootstrap.status === 'booting') {
       return <StartupLoadingSurface title={t('shared.startup.bootTitle')} />;
+    }
+
+    if (bootstrap.status === 'failed' && bootstrap.library) {
+      return <CompanionLibrarySwitchGate onReopen={reloadCompanionRuntime}>
+        <CompanionLibraryFailureSurface library={bootstrap.library} reason={bootstrap.message} onRetry={reloadCompanionRuntime} />
+      </CompanionLibrarySwitchGate>;
     }
 
     if (bootstrap.status === 'failed') {

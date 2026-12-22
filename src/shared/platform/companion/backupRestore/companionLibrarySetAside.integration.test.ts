@@ -17,7 +17,7 @@ async function blockedDevice() {
   await device.owner.close();
   await expect(device.reopen()).rejects.toThrow('identity-missing');
   const context = { hostName: 'Spare Phone', now: () => '2026-12-22T00:00:00Z', openCandidate: device.openCandidate,
-    port: device.port, reload: vi.fn() };
+    port: device.port, forgetBackupFolder: vi.fn(async () => undefined), reload: vi.fn() };
   return { context, device };
 }
 
@@ -60,6 +60,17 @@ describe('a library that cannot be opened', () => {
     expect(device.port.discard).toHaveBeenCalledOnce();
     expect(context.reload).not.toHaveBeenCalled();
     expect(readFileSync(device.library).equals(before)).toBe(true);
+  });
+
+  it('leaves the backup folder of the old library alone, so the empty library never backs up over it', async () => {
+    const { context } = await blockedDevice();
+    await setAsideCompanionLibrary({ ...context, openCandidate: async () => { throw new Error('disk full'); } }).catch(() => undefined);
+    expect(context.forgetBackupFolder).not.toHaveBeenCalled();
+    context.forgetBackupFolder.mockRejectedValueOnce(new Error('folder unavailable'));
+    await setAsideCompanionLibrary(context);
+    expect(context.forgetBackupFolder).toHaveBeenCalledOnce();
+    expect(context.reload).toHaveBeenCalledOnce();
+    expect(context.forgetBackupFolder.mock.invocationCallOrder[0]).toBeLessThan(context.reload.mock.invocationCallOrder[0]!);
   });
 
   it('never replaces an earlier kept library unless the user agreed to that', async () => {

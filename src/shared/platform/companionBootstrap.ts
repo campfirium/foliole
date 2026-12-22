@@ -64,6 +64,17 @@ function createWebPreviewBootstrapState(): NativeCompanionBootstrapState {
   };
 }
 
+/** The phone started, but its library could not be upgraded or opened. */
+export class CompanionLibraryOpenError extends Error {
+  readonly newerVersion: boolean;
+
+  constructor(readonly hostName: string, cause: unknown) {
+    super(cause instanceof Error && cause.message.trim() ? cause.message : String(cause), { cause });
+    this.name = 'CompanionLibraryOpenError';
+    this.newerVersion = (cause as { reason?: unknown } | null)?.reason === 'newer-version';
+  }
+}
+
 export function isNativeCompanionRuntime() {
   const runtime = getCompanionRuntimeCapability();
   return runtime.kind !== 'web-preview' && runtime.kind !== 'native-unavailable';
@@ -80,7 +91,8 @@ async function initializeNativeCompanionBootstrapState() {
     throw new Error('Native companion bootstrap returned an invalid payload.');
   }
   const { initializeIosCompanionDatabase } = await import('./companion/runtime/iosCompanionDatabaseBootstrap');
-  return initializeIosCompanionDatabase(result);
+  try { return await initializeIosCompanionDatabase(result); }
+  catch (error) { throw new CompanionLibraryOpenError(result.host_name, error); }
 }
 
 export async function loadCompanionBootstrapState(): Promise<NativeCompanionBootstrapState> {

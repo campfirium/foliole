@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react';
 
 import type { NativeCompanionBootstrapState } from '../../lib/platform/nativeCompanionContract';
-import { loadCompanionBootstrapState } from '../shared/platform/companionBootstrap';
+import { CompanionLibraryOpenError, loadCompanionBootstrapState } from '../shared/platform/companionBootstrap';
+
+/** The library that could not be opened: the phone it belongs to, and whether only an app update can open it. */
+export interface CompanionUnopenedLibrary {
+  hostName: string;
+  newerVersion: boolean;
+}
 
 export type CompanionBootstrapStatus =
   | { status: 'booting' }
-  | { status: 'failed'; message: string }
+  | { status: 'failed'; message: string; library?: CompanionUnopenedLibrary }
   | { status: 'ready'; state: NativeCompanionBootstrapState };
 
 const INITIAL_STATUS: CompanionBootstrapStatus = { status: 'booting' };
@@ -28,7 +34,9 @@ export function useCompanionBootstrap() {
           return;
         }
         const message = error instanceof Error && error.message.trim() ? error.message : 'Companion runtime bootstrap failed.';
-        setBootstrap({ status: 'failed', message });
+        setBootstrap({ status: 'failed', message,
+          ...(error instanceof CompanionLibraryOpenError
+            ? { library: { hostName: error.hostName, newerVersion: error.newerVersion } } : {}) });
       });
 
     return () => {

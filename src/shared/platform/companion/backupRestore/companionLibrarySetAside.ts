@@ -4,6 +4,8 @@ import type { CompanionBackupRestorePort } from '../../../../../lib/platform/com
 import type { CompanionBackupRestoreContext } from './companionBackupRestore';
 
 export interface CompanionLibrarySetAsideContext extends Pick<CompanionBackupRestoreContext, 'openCandidate'> {
+  /** Drops the backup folder the native host still holds, so the empty library never backs up over the old one's. */
+  forgetBackupFolder(): Promise<unknown>;
   hostName: string;
   now?: () => string;
   port: Pick<CompanionBackupRestorePort, 'commit' | 'discard' | 'previous' | 'stageEmpty'>;
@@ -28,5 +30,6 @@ export async function setAsideCompanionLibrary(context: CompanionLibrarySetAside
     throw error;
   }
   await context.port.commit();
+  await context.forgetBackupFolder().catch(() => undefined);
   context.reload();
 }

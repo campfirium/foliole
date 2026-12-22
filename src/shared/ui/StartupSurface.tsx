@@ -13,6 +13,8 @@ export interface StartupSurfaceAction {
 }
 
 export interface StartupSurfaceModel {
+  /** Further paragraphs below the message, in the ordinary text color. */
+  details?: string[];
   eyebrow: string;
   logPath?: string | null;
   message: string;
@@ -94,6 +96,7 @@ export function StartupSurface(props: {
       <p className="startup-surface__message" data-tone={isCritical ? 'critical' : 'default'}>
         {props.model.message}
       </p>
+      {props.model.details?.map(line => <p className="startup-surface__message" data-tone="default" key={line}>{line}</p>)}
       {props.model.logPath ? <p className="startup-surface__meta">{t('shared.startup.logs', { path: props.model.logPath })}</p> : null}
       {props.actions?.length ? (
         <div className="startup-surface__actions">
