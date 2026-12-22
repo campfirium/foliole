@@ -1,3 +1,4 @@
+import { createTextAnchorLocatorRemapper } from '../../lib/core/anchors/textAnchorLocator';
 import { remapStoredTextAnchorLink } from '../../lib/core/database/storedAnchorLinkRemap';
 import type { WorkspaceSnapshot } from '../../lib/core/database/workspaceSnapshot';
 import type { WorkspaceNodeSnapshot } from '../../lib/core/database/workspaceSnapshotHelpers';
@@ -51,6 +52,7 @@ async function remapCompanionChildAnchorVersions(args: {
 }) {
   const versions: NativeSyncNodeRecord[] = [];
   const nodesById: Record<string, WorkspaceNodeSnapshot> = {};
+  const remapLocator = createTextAnchorLocatorRemapper(args.nextContent, args.previousContent);
   for (const child of Object.values(args.snapshot.nodesById)) {
     if (child.parentNodeId !== args.parentNodeId || child.deletedAt || !child.anchorLink) {
       continue;
@@ -59,7 +61,8 @@ async function remapCompanionChildAnchorVersions(args: {
       anchorLink: child.anchorLink,
       ...(child.imageRegions !== undefined ? { imageRegions: child.imageRegions } : {}),
       nextContent: args.nextContent,
-      previousContent: args.previousContent
+      previousContent: args.previousContent,
+      remapLocator
     });
     if (!remapped || (areJsonEqual(remapped.anchorLink, child.anchorLink) && areJsonEqual(remapped.imageRegions, child.imageRegions))) {
       continue;

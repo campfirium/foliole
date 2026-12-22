@@ -2,9 +2,7 @@ import {
   deriveMarkdownImageTextAnchorRegions,
   expandMarkdownImageTextLocator
 } from '../../lib/core/anchors/markdownImageTextAnchor';
-import {
-  remapTextAnchorLocator
-} from '../features/editor/model/textAnchorLocatorResolution';
+import { createTextAnchorLocatorRemapper, type TextAnchorLocatorRemapper } from '../../lib/core/anchors/textAnchorLocator';
 import {
   getTextAnchorLocators,
   type Node,
@@ -63,6 +61,7 @@ function buildNextTextAnchorNode(args: {
   nextContent: string;
   node: Node;
   previousContent?: string;
+  remapLocator: TextAnchorLocatorRemapper;
   timestamp: string;
 }) {
   const buildStartedAt = args.diagnostics ? readEditorInputDiagnosticTime() : 0;
@@ -75,7 +74,7 @@ function buildNextTextAnchorNode(args: {
   }
   const nextLocators = currentLocators.map((locator) => {
     const remapStartedAt = args.diagnostics ? readEditorInputDiagnosticTime() : 0;
-    const remappedLocator = remapTextAnchorLocator(args.nextContent, locator, args.previousContent);
+    const remappedLocator = args.remapLocator(locator);
     if (args.diagnostics) {
       args.diagnostics.remapMs += readEditorInputDiagnosticTime() - remapStartedAt;
     }
@@ -134,6 +133,7 @@ function syncTextAnchorLocatorNode(args: {
   node: Node;
   parentNodeId: string;
   previousContent?: string;
+  remapLocator: TextAnchorLocatorRemapper;
   state: TextAnchorLocatorSyncState;
   timestamp: string;
 }) {
@@ -148,6 +148,7 @@ function syncTextAnchorLocatorNode(args: {
     nextContent: args.nextContent,
     node: args.node,
     ...(args.previousContent !== undefined ? { previousContent: args.previousContent } : {}),
+    remapLocator: args.remapLocator,
     timestamp: args.timestamp
   });
   if (!nextNode) {
@@ -177,6 +178,7 @@ export function syncTextAnchorLocatorsForParentContent(args: {
     originalNodesById: args.nodesById,
     updatedNodes: []
   };
+  const remapLocator = createTextAnchorLocatorRemapper(args.nextContent, args.previousContent);
   readTextAnchorLocatorSyncNodes({ diagnostics, nodesById: args.nodesById, parentNodeId: args.parentNodeId }).forEach((node) => {
     syncTextAnchorLocatorNode({
       diagnostics,
@@ -185,6 +187,7 @@ export function syncTextAnchorLocatorsForParentContent(args: {
       node,
       parentNodeId: args.parentNodeId,
       ...(args.previousContent !== undefined ? { previousContent: args.previousContent } : {}),
+      remapLocator,
       state: syncState,
       timestamp: args.timestamp
     });

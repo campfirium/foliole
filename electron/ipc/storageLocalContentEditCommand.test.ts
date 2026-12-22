@@ -22,6 +22,7 @@ import { retainLocalEditBase } from '../../lib/core/sync/nodeVersionLocalEditHol
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { closeDatabaseConnection, openDatabaseConnection } from '../database/connection.js';
 import { initializeDatabase } from '../database/migrate.js';
+import { drainDirtyNodeSyncVersions } from '../database/nodeSyncVersionDrain.js';
 import {
   upsertVersionedNodeSnapshot
 } from '../database/nodeVersionedMutations.js';
@@ -40,6 +41,8 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  // An edit that moved highlights leaves their versions to a background drain; let it finish in this library.
+  await drainDirtyNodeSyncVersions();
   closeDatabaseConnection();
   await fs.rm(tempRoot, { recursive: true, force: true });
 });

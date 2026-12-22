@@ -76,7 +76,9 @@ function assertExpectedNodeTimestamps(driver: ReturnType<typeof openDatabaseConn
 export function upsertVersionedNodeContentWithAnchors(
   parent: UpsertNodeSnapshotInput,
   affectedAnchors: UpdateNodeAnchorLinkInput[],
-  options: UpsertNodeSnapshotOptions & { versionId?: string; expectedNodeTimestamps?: ExpectedNodeTimestamp[] } = {}
+  options: UpsertNodeSnapshotOptions & { versionId?: string; expectedNodeTimestamps?: ExpectedNodeTimestamp[];
+    /** Leaves moved anchors dirty; the caller schedules the version drain once the edit is committed. */
+    deferAnchorVersions?: boolean } = {}
 ) {
   const driver = openDatabaseConnection().driver;
   const hostName = loadOrCreateDesktopHostName(parent.updatedAt);
@@ -101,7 +103,7 @@ export function upsertVersionedNodeContentWithAnchors(
     const ids = JSON.stringify(anchorIds);
     driver.execute(`UPDATE nodes SET last_modified_by_host_name = ?, sync_dirty = 1
       WHERE id IN (SELECT value FROM json_each(?))`, [hostName, ids]);
-    for (const nodeId of anchorIds) flushVersion(driver, nodeId, hostName, parent.updatedAt);
+    if (!options.deferAnchorVersions) for (const nodeId of anchorIds) flushVersion(driver, nodeId, hostName, parent.updatedAt);
     const rows = new Map(driver.queryAll<{ id: string; anchor_link: string | null; image_regions: string | null; updated_at: string }>(
       'SELECT id, anchor_link, image_regions, updated_at FROM nodes WHERE id IN (SELECT value FROM json_each(?))', [ids]
     ).map((row) => [row.id, row]));

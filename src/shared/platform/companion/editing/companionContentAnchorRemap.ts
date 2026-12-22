@@ -1,3 +1,4 @@
+import { createTextAnchorLocatorRemapper } from '../../../../../lib/core/anchors/textAnchorLocator';
 import { remapRawStoredAnchorLink } from '../../../../../lib/core/database/storedAnchorLinkRemap';
 import type { DbPort, DbRow } from '../../../../../lib/core/sync/dbPort';
 import { applyEditorSyncNodeRecord } from '../../../../../lib/core/sync/localContentEditBranch';
@@ -29,10 +30,11 @@ export async function remapCompanionContentAnchors(args: {
   updatedAt: string;
 }) {
   if (args.previousContent === args.nextContent) return;
+  const remapLocator = createTextAnchorLocatorRemapper(args.nextContent, args.previousContent);
   const changed = args.children.flatMap(child => {
     const remapped = remapRawStoredAnchorLink({
       value: child.anchor_link, imageRegions: child.image_regions,
-      previousContent: args.previousContent, nextContent: args.nextContent
+      previousContent: args.previousContent, nextContent: args.nextContent, remapLocator
     });
     if (!('value' in remapped)) return [];
     if (remapped.value === child.anchor_link && remapped.imageRegions === child.image_regions) return [];

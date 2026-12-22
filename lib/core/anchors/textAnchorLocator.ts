@@ -112,20 +112,33 @@ function resolveOriginalTextInChangedRange(args: {
 }
 
 
+interface ContentChange {
+  nextChangeFrom: number;
+  nextChangeTo: number;
+  previousChangeFrom: number;
+  previousChangeTo: number;
+}
+
+function resolveContentChange(previousContent: string, nextContent: string): ContentChange {
+  const sharedPrefixLength = getSharedPrefixLength(previousContent, nextContent);
+  const sharedSuffixLength = getSharedSuffixLength(previousContent, nextContent, sharedPrefixLength);
+  return {
+    nextChangeFrom: sharedPrefixLength,
+    nextChangeTo: nextContent.length - sharedSuffixLength,
+    previousChangeFrom: sharedPrefixLength,
+    previousChangeTo: previousContent.length - sharedSuffixLength
+  };
+}
+
 function remapTextAnchorLocatorThroughContentChange(
-  previousContent: string,
   nextContent: string,
-  locator: TextAnchorLocator
+  locator: TextAnchorLocator,
+  readChange: () => ContentChange
 ) {
   if (nextContent.slice(locator.from, locator.to) === locator.originalText) {
     return locator;
   }
-  const sharedPrefixLength = getSharedPrefixLength(previousContent, nextContent);
-  const sharedSuffixLength = getSharedSuffixLength(previousContent, nextContent, sharedPrefixLength);
-  const previousChangeFrom = sharedPrefixLength;
-  const previousChangeTo = previousContent.length - sharedSuffixLength;
-  const nextChangeFrom = sharedPrefixLength;
-  const nextChangeTo = nextContent.length - sharedSuffixLength;
+  const { nextChangeFrom, nextChangeTo, previousChangeFrom, previousChangeTo } = readChange();
   const exactChangedRangeMatch = resolveOriginalTextInChangedRange({
     locator,
     nextChangeFrom,
@@ -170,24 +183,26 @@ function remapTextAnchorLocatorThroughContentChange(
   };
 }
 
+export type TextAnchorLocatorRemapper = (locator: TextAnchorLocator) => TextAnchorLocator;
+
+/** Finding what an edit changed compares both whole texts, so every anchor of that edit shares one comparison. */
+export function createTextAnchorLocatorRemapper(content: string, previousContent?: string): TextAnchorLocatorRemapper {
+  if (typeof previousContent !== 'string') {
+    return (locator) => ({ ...clampTextAnchorSelection(content, locator), originalText: locator.originalText });
+  }
+  // An edit saves a CRLF parent with LF breaks; compare both sides in LF so only the edit itself counts.
+  const convertsLineEndings = previousContent.includes('\r') && !content.includes('\r');
+  let change: ContentChange | undefined;
+  const readChange = () => change ??= resolveContentChange(
+    convertsLineEndings ? toLineFeed(previousContent) : previousContent, content);
+  return (locator) => remapTextAnchorLocatorThroughContentChange(content,
+    convertsLineEndings ? toLineFeedLocator(previousContent, locator) ?? locator : locator, readChange);
+}
+
 export function remapTextAnchorLocator(
   content: string,
   locator: TextAnchorLocator,
   previousContent?: string
 ): TextAnchorLocator {
-  if (typeof previousContent === 'string') {
-    // An edit saves a CRLF parent with LF breaks; compare both sides in LF so only the edit itself counts.
-    if (previousContent.includes('\r') && !content.includes('\r')) {
-      const previous = toLineFeed(previousContent);
-      return remapTextAnchorLocatorThroughContentChange(previous, content,
-        toLineFeedLocator(previousContent, locator) ?? locator);
-    }
-    return remapTextAnchorLocatorThroughContentChange(previousContent, content, locator);
-  }
-  const selection = clampTextAnchorSelection(content, locator);
-  return {
-    from: selection.from,
-    originalText: locator.originalText,
-    to: selection.to
-  };
+  return createTextAnchorLocatorRemapper(content, previousContent)(locator);
 }

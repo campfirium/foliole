@@ -1,3 +1,5 @@
+import { createTextAnchorLocatorRemapper, type TextAnchorLocatorRemapper } from '../anchors/textAnchorLocator.js';
+
 import type { DatabaseDriver } from './driver.js';
 import { writeNodeBody } from './nodeBodyMutation.js';
 import { loadNodeBodyResolution } from './nodeBodyResolution.js';
@@ -60,12 +62,14 @@ function remapRawAnchorLink(
   value: string,
   imageRegions: string | null,
   previousContent: string,
-  nextContent: string
+  nextContent: string,
+  remapLocator: TextAnchorLocatorRemapper
 ): RawAnchorRemapResult {
   return remapRawStoredAnchorLink({
     imageRegions,
     nextContent,
     previousContent,
+    remapLocator,
     value
   });
 }
@@ -109,6 +113,7 @@ export function applyParentContentChange(input: {
 
   const affectedChildIds: string[] = [];
   const skippedAnchors: ParentContentChangeResult['skippedAnchors'] = [];
+  const remapLocator = createTextAnchorLocatorRemapper(input.nextContent, previousContent);
   readChildAnchors(input.driver, input.nodeId).forEach((row) => {
     if (!row.anchor_link) {
       return;
@@ -117,7 +122,8 @@ export function applyParentContentChange(input: {
       row.anchor_link,
       row.image_regions,
       previousContent,
-      input.nextContent
+      input.nextContent,
+      remapLocator
     );
     if (!('value' in remapped)) {
       skippedAnchors.push({ nodeId: row.id, reason: remapped.reason });

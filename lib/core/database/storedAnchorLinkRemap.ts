@@ -1,5 +1,9 @@
 import { deriveMarkdownImageTextAnchorRegions, expandMarkdownImageTextLocator } from '../anchors/markdownImageTextAnchor.js';
-import { remapTextAnchorLocator, type TextAnchorLocator } from '../anchors/textAnchorLocator.js';
+import {
+  createTextAnchorLocatorRemapper,
+  type TextAnchorLocator,
+  type TextAnchorLocatorRemapper
+} from '../anchors/textAnchorLocator.js';
 
 import { parseStoredAnchorLink, type StoredAnchorLink } from './anchorLinkCodec.js';
 import type { StoredImageRegionGroup } from './imageRegionCodec.js';
@@ -50,11 +54,13 @@ function remapLocators(input: {
   nextContent: string;
   previousContent: string;
   locators: TextAnchorLocator[];
+  remapLocator?: TextAnchorLocatorRemapper;
 }) {
+  const remapLocator = input.remapLocator ?? createTextAnchorLocatorRemapper(input.nextContent, input.previousContent);
   return input.locators.map((locator) =>
     expandMarkdownImageTextLocator(
       input.nextContent,
-      remapTextAnchorLocator(input.nextContent, locator, input.previousContent),
+      remapLocator(locator),
       locator,
       input.previousContent
     )
@@ -77,6 +83,8 @@ export function remapStoredTextAnchorLink(input: {
   imageRegions?: StoredImageRegionGroup[] | null;
   nextContent: string;
   previousContent: string;
+  /** Shared by every anchor of one edit; built from the same two texts. */
+  remapLocator?: TextAnchorLocatorRemapper;
 }): StoredAnchorLinkRemapResult | null {
   const locators = readTextLocators(input.anchorLink.locator);
   if (locators.length === 0) {
@@ -85,7 +93,8 @@ export function remapStoredTextAnchorLink(input: {
   const nextLocators = remapLocators({
     locators,
     nextContent: input.nextContent,
-    previousContent: input.previousContent
+    previousContent: input.previousContent,
+    ...(input.remapLocator ? { remapLocator: input.remapLocator } : {})
   });
   return {
     anchorLink: {
@@ -102,6 +111,8 @@ export function remapRawStoredAnchorLink(input: {
   imageRegions?: string | null;
   nextContent: string;
   previousContent: string;
+  /** Shared by every anchor of one edit; built from the same two texts. */
+  remapLocator?: TextAnchorLocatorRemapper;
   value: string;
 }): RawStoredAnchorLinkRemapResult {
   const parsed = parseStoredAnchorLink(input.value);
@@ -119,7 +130,8 @@ export function remapRawStoredAnchorLink(input: {
   const nextLocators = remapLocators({
     locators,
     nextContent: input.nextContent,
-    previousContent: input.previousContent
+    previousContent: input.previousContent,
+    ...(input.remapLocator ? { remapLocator: input.remapLocator } : {})
   });
   raw.locator = createLocatorValue(nextLocators);
   const imageRegions = raw.kind === 'image-excerpt'

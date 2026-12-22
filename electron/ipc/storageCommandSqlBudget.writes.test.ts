@@ -149,9 +149,10 @@ export const ACTIONS: Record<string, Action> = {
   'set priority': { run: cmd(NATIVE_COMMANDS.updateNodeContent, () => snapshotArgs('topic-1', { priority: 3 })), budget: { write: 20, deferred: 2 },
     overBudget: { wa: 'WA-065', write: 31, deferred: 2 } },
   // The shared edit path still reads the version graph and retires bodies a second time (lib/core/sync/localContentEdit.ts).
-  'body save': { run: bodyEdit, budget: { write: 45, deferred: 2 }, overBudget: { wa: 'WA-064', write: 80, deferred: 2 } },
-  'body save (4 anchors)': { library: { anchors: 4 }, run: bodyEdit, budget: { write: 60, deferred: 2 },
-    overBudget: { wa: 'WA-064', write: 116, deferred: 2 } },
+  // Highlights the edit moved are versioned by the background drain, not by the save itself.
+  'body save': { run: bodyEdit, budget: { write: 45, deferred: 12 }, overBudget: { wa: 'WA-064', write: 71, deferred: 12 } },
+  'body save (4 anchors)': { library: { anchors: 4 }, run: bodyEdit, budget: { write: 60, deferred: 39 },
+    overBudget: { wa: 'WA-064', write: 80, deferred: 39 } },
   grade: { library: { anchors: 0 }, run: cmd(NATIVE_COMMANDS.applyReviewGrade, () => gradeArgs('topic-1')), budget: { write: 10, deferred: 2 } }
 };
 
@@ -238,9 +239,8 @@ it('keeps the per-anchor statement growth of a desktop body save small', async (
   const at = async (anchors: number) => (await countAction({ library: { anchors }, run: bodyEdit, budget: { write: 0, deferred: 0 } })).write.statements;
   const one = await at(1);
   const four = await at(4);
-  // Each shifted highlight writes its own version (flush and body retirement per child, WA-064).
   assertSlope('body save anchors', { write: (four - one) / 3, deferred: 0 }, { write: 4, deferred: 0 },
-    { wa: 'WA-064', write: 12, deferred: 0 }, `1 anchor ${one}, 4 anchors ${four}`);
+    undefined, `1 anchor ${one}, 4 anchors ${four}`);
 });
 
 it('keeps a desktop folder move independent of the moved subtree size', async () => {

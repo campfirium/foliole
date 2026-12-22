@@ -8,6 +8,7 @@ import { currentLibraryScope } from '../database/attachmentResourceDescription.j
 import { createBetterSqliteDbPort } from '../database/betterSqliteDbPort.js';
 import { openDatabaseConnection } from '../database/connection.js';
 import { loadOrCreateDesktopHostName } from '../database/hostProfile.js';
+import { scheduleNodeSyncVersionDrain } from '../database/nodeSyncVersionDrain.js';
 import { upsertVersionedNodeContentWithAnchors } from '../database/nodeVersionedMutations.js';
 import { enqueueCoalescedWorkspaceSearchInvalidation } from '../database/searchIndexInvalidationCoalescer.js';
 import { scheduleMirrorSync } from '../mirror/mirrorSyncScheduler.js';
@@ -47,6 +48,8 @@ export async function handleLocalContentEditCommand(args: Record<string, unknown
   const updatedNodeIds = [parent.nodeId, ...anchorUpdates.map((child) => child.nodeId)];
   enqueueCoalescedWorkspaceSearchInvalidation(updatedNodeIds);
   scheduleMirrorSync(updatedNodeIds);
+  // One edit can move hundreds of highlights; versioning them all here would hold up the next keystrokes.
+  if (anchorUpdates.length) scheduleNodeSyncVersionDrain();
   const content = result.current.body_text ?? '';
   const title = result.current.snapshot.title;
   const backlinkSourceChange = describeNodeBacklinkSourceChange(parent.nodeId, previous, { content, title });
@@ -100,6 +103,6 @@ function applyContentRecord(
       reveal: record.snapshot.reveal ?? null,
       // A body save leaves the field column as it is: no statement spent on an unchanged value.
       ...(writesFrontmatter ? { frontmatter: record.snapshot.frontmatter ?? null } : {})
-    }, affectedAnchors, { versionId });
+    }, affectedAnchors, { versionId, deferAnchorVersions: true });
   };
 }
