@@ -35,6 +35,7 @@ import { bindMenuToWindow } from './ipc/menu.js';
 import { installMainLifecycle } from './mainLifecycle.js';
 import { requestQuitOnMainWindowClose } from './mainWindowCloseSettings.js';
 import { prepareMainWindowStartupOptions } from './mainWindowStartupOptions.js';
+import { ignoreDeveloperEnvironmentWhenPackaged } from './packagedDeveloperEnvironment.js';
 import {
   bindWindowReadingProgressFlush,
   createWindowReadingProgressFlushOptions
@@ -62,6 +63,8 @@ import { bindWindowStatePersistence } from './windowStateLifecycle.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+ignoreDeveloperEnvironmentWhenPackaged(app.isPackaged);
 
 const remoteDebuggingPort = process.env.FOLIOLE_REMOTE_DEBUGGING_PORT?.trim();
 if (remoteDebuggingPort && /^\d{2,5}$/.test(remoteDebuggingPort)) {
