@@ -74,7 +74,6 @@ function resolveScrollAnchorIndex(
 const LIKELY_WRAPPED_TITLE_LENGTH = 16;
 
 function estimateTitleLines(titleLines: TopicListTitleLines, title: string) {
-  if (titleLines === 'two') return 2;
   return titleLines === 'upToTwo' && title.length > LIKELY_WRAPPED_TITLE_LENGTH ? 2 : 1;
 }
 

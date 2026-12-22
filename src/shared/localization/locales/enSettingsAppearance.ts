@@ -121,7 +121,6 @@ export const EN_SETTINGS_APPEARANCE_TRANSLATIONS = {
   'settings.appearance.topicList.titleLines.description': 'Set how many lines each title can use in the topic list.',
   'settings.appearance.topicList.titleLines.one': 'One line',
   'settings.appearance.topicList.titleLines.upToTwo': 'Up to two lines',
-  'settings.appearance.topicList.titleLines.two': 'Always two lines',
   'settings.appearance.topicList.fontSize.title': 'List font size',
   'settings.appearance.topicList.fontSize.description': 'Set topic list font size in pixels. The default is {defaultValue}px.',
   'settings.appearance.topicList.fontSize.reset': 'Reset topic list font size',

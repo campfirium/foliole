@@ -185,7 +185,8 @@ it('does not show chevron placeholders for topic rows without children', () => {
   expect(screen.getByRole('treeitem', { name: 'Topic 4' }).querySelector('[data-node-tree-chevron="true"]')).not.toBeNull();
 });
 
-it('keeps virtual row sizing aligned with folder tree row spacing', () => {
+it('keeps one-line virtual row sizing aligned with folder tree row spacing', () => {
+  window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.topicListTitleLines, 'one');
   window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.nodeListRowSpacing, '6');
   const nodes = Array.from({ length: 20 }, (_, index) => createTopicNode(index));
   const nodesById = Object.fromEntries(nodes.map((node) => [node.id, node])) as WorkspaceListNodesById;
@@ -241,10 +242,9 @@ it('keeps one topic-tree Tab stop and sends forward Tab to the editor owner', ()
 });
 
 it.each([
-  [null, 'one'],
-  ['upToTwo', 'upToTwo'],
-  ['two', 'two'],
-  ['unknown', 'one']
+  [null, 'upToTwo'],
+  ['one', 'one'],
+  ['two', 'upToTwo']
 ])('applies the stored title line setting %s as %s', (stored, applied) => {
   if (stored) window.localStorage.setItem(APP_SETTINGS_STORAGE_KEYS.topicListTitleLines, stored);
   const node = createTopicNode(1);

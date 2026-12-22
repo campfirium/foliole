@@ -50,16 +50,16 @@ it('resets node list row spacing to the default value', async () => {
   });
 });
 
-it('stores the topic title line choice and removes it when set back to one line', () => {
+it('stores the topic title line choice and removes it when set back to the default', () => {
   renderWithMouseGestureProvider(<SettingsPanel {...createProps()} />);
 
   fireEvent.click(screen.getByRole('button', { name: 'Typography' }));
   const select = screen.getByLabelText('Title lines');
-  expect(select).toHaveValue('one');
-  fireEvent.change(select, { target: { value: 'two' } });
-  expect(select).toHaveValue('two');
-  expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.topicListTitleLines)).toBe('two');
+  expect(select).toHaveValue('upToTwo');
   fireEvent.change(select, { target: { value: 'one' } });
+  expect(select).toHaveValue('one');
+  expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.topicListTitleLines)).toBe('one');
+  fireEvent.change(select, { target: { value: 'upToTwo' } });
   expect(window.localStorage.getItem(APP_SETTINGS_STORAGE_KEYS.topicListTitleLines)).toBeNull();
 });
 

@@ -5,10 +5,10 @@ import {
   setWhitelistedLocalStorageItem
 } from '../../../shared/platform/storage';
 
-/** one: a single line; upToTwo: long titles wrap once; two: every row is two lines tall. */
-export const TOPIC_LIST_TITLE_LINES = ['one', 'upToTwo', 'two'] as const;
+/** one: a single line; upToTwo: long titles wrap once, short titles stay on one line. */
+export const TOPIC_LIST_TITLE_LINES = ['one', 'upToTwo'] as const;
 export type TopicListTitleLines = (typeof TOPIC_LIST_TITLE_LINES)[number];
-export const DEFAULT_TOPIC_LIST_TITLE_LINES: TopicListTitleLines = 'one';
+export const DEFAULT_TOPIC_LIST_TITLE_LINES: TopicListTitleLines = 'upToTwo';
 
 export function getTopicListTitleLines(): TopicListTitleLines {
   const stored = getWhitelistedLocalStorageItem(APP_SETTINGS_STORAGE_KEYS.topicListTitleLines);

@@ -1,5 +1,4 @@
-[data-topic-title-lines="upToTwo"],
-[data-topic-title-lines="two"] {
+[data-topic-title-lines="upToTwo"] {
   /* Icon, arrow and count stay on the first line of the title. */
   [role="treeitem"] > span:has(> .node-tree-row-content),
   .node-tree-row-content > span:first-child {
@@ -28,11 +27,7 @@
   }
 }
 
-[data-topic-title-lines="two"] .node-tree-row-content {
-  min-block-size: calc(2 * var(--navigation-title-line-height));
-}
-
-/* Measured rows carry their own gap; fixed-height rows get it from the estimate. */
+/* Measured rows carry their own gap; one-line rows get it from the estimate. */
 [data-topic-title-lines="upToTwo"] [data-virtual-list] > [data-index] {
   padding-block-end: var(--topic-row-gap);
 }

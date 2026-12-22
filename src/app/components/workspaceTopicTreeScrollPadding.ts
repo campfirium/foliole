@@ -59,8 +59,8 @@ export function useWorkspaceTopicTreeRowScrollLayout(args: {
   const rowSpacing = appearance?.nodeListRowSpacing ?? getNodeListRowSpacing();
   const rowGap = resolveNodeListRowGap(rowSpacing);
   const titleLines = appearance?.topicListTitleLines ?? getTopicListTitleLines();
-  // Only fixed two-line rows are reliably taller; a wrapping row may still be one line.
-  const rowSize = resolveNodeTreeRowVirtualSize(rowSpacing, rowGap, navigationTitleFontSize, titleLines === 'two' ? 2 : 1);
+  // A wrapping row may still be one line, so scroll placement assumes the shorter height.
+  const rowSize = resolveNodeTreeRowVirtualSize(rowSpacing, rowGap, navigationTitleFontSize);
   const isReviewScrollPlacement = args.scrollPlacement === 'second-visible-row' || args.scrollPlacement === 'near-visible-row';
   const scrollPaddingTop = resolveReviewScrollPaddingTop({
     activeNodeId: args.activeNodeId,
