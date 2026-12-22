@@ -24,7 +24,7 @@ export const liveMarkdownFrontmatterTheme = {
     gap: '0.58rem',
     justifyContent: 'flex-start',
     lineHeight: '1.5',
-    marginBottom: '0.5rem',
+    marginBottom: '0.38rem',
     minWidth: 0,
     width: '100%'
   },
@@ -90,26 +90,36 @@ export const liveMarkdownFrontmatterTheme = {
   },
   '.cm-md-frontmatter-yaml': {
     boxSizing: 'border-box',
-    margin: '0.42rem 0 0.7rem',
+    margin: '0.22rem 0 0.78rem',
     padding: 0,
     width: '100%'
   },
   '.cm-md-frontmatter-yaml-input': {
-    backgroundColor: 'rgb(var(--role-ink-rgb) / 0.026)',
-    border: '1px solid rgb(var(--role-legacy-border-rgb) / 0.58)',
-    borderRadius: 'var(--editor-radius-sm)',
+    backgroundColor: 'transparent',
+    border: 0,
+    borderBottom: '1px solid var(--role-content-line)',
+    borderRadius: 0,
+    borderTop: '1px solid var(--role-content-line)',
     boxSizing: 'border-box',
-    color: 'color-mix(in srgb, var(--role-text-secondary) 92%, var(--role-text))',
+    color: 'color-mix(in srgb, var(--role-text-secondary) 84%, transparent)',
     display: 'block',
+    fieldSizing: 'content',
     fontFamily: 'var(--content-panel-mono-font-family, var(--font-family-mono))',
-    fontSize: 'var(--content-panel-code-font-size, 0.86rem)',
-    lineHeight: '1.58',
+    fontSize: '0.78rem',
+    lineHeight: '1.62',
+    maxHeight: '26rem',
     outline: 'none',
-    padding: '0.52rem 0.62rem',
-    resize: 'vertical',
+    overflowY: 'auto',
+    padding: '0.52rem 0',
+    resize: 'none',
+    scrollbarColor: 'var(--role-content-scrollbar) transparent',
+    scrollbarWidth: 'thin',
+    transition: 'border-color 140ms ease, color 140ms ease',
     width: '100%'
   },
   '.cm-md-frontmatter-yaml-input:focus': {
-    borderColor: 'rgb(var(--role-legacy-border-strong-rgb) / 0.72)'
+    borderBottomColor: 'rgb(var(--role-ink-rgb) / 0.22)',
+    borderTopColor: 'rgb(var(--role-ink-rgb) / 0.22)',
+    color: 'color-mix(in srgb, var(--role-text-secondary) 86%, var(--role-text))'
   }
 };

@@ -189,7 +189,7 @@ describe('live markdown frontmatter interactions', () => {
 
     expect(host.querySelector('.cm-md-frontmatter-compact')).toBeNull();
     expect(host.querySelector('.cm-md-frontmatter-meta-line')?.textContent).toBe('Jane');
-    expect(host.textContent).toContain('Close');
+    expect(host.querySelector<HTMLButtonElement>('.cm-md-frontmatter-toggle')?.textContent).toBe('hide');
     expect(host.querySelector<HTMLTextAreaElement>('.cm-md-frontmatter-yaml-input')?.value).toBe('---\nauthor: Jane\n---');
     expect(host.querySelector('.cm-md-frontmatter-yaml')).not.toBeNull();
     expect(host.textContent).not.toContain('YAML');

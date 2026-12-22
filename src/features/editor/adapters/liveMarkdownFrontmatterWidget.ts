@@ -3,7 +3,6 @@ import { EditorView, WidgetType } from '@codemirror/view';
 
 import type { DiscoursePublishedMeta } from '../../../../lib/core/discourse/discourseFrontmatter';
 import { getStoredAppLocale } from '../../../shared/localization/appLanguage';
-import { translate, type TranslationKey } from '../../../shared/localization/translations';
 import { parseFrontmatterMetaFieldGroups } from '../model/frontmatterMetaFieldsSetting';
 import type { FrontmatterEntry } from '../model/markdownFrontmatterProjection';
 
@@ -14,10 +13,6 @@ import {
 import { openExternalLinkFacet } from './liveMarkdownState';
 
 export const setFrontmatterModeEffect = StateEffect.define<'compact' | 'full'>();
-
-function t(key: TranslationKey) {
-  return translate(getStoredAppLocale(), key);
-}
 
 function isSourceLikeField(key: string) {
   return ['link', 'source', 'source_url', 'url'].includes(key.toLowerCase());
@@ -197,11 +192,17 @@ export function createFrontmatterHeader(
   header.className = 'cm-md-frontmatter-header';
   header.append(
     createFrontmatterMetaLine(view, entries, metaFields, discourseMeta),
-    createFrontmatterToggle(t('desktop.editor.frontmatter.close'), () => {
+    createFrontmatterToggle('hide', () => {
       view.dispatch({ effects: setFrontmatterModeEffect.of('compact') });
     })
   );
   return header;
+}
+
+function syncFrontmatterTextareaHeight(input: HTMLTextAreaElement) {
+  if (typeof CSS !== 'undefined' && CSS.supports?.('field-sizing', 'content')) return;
+  input.style.height = 'auto';
+  if (input.scrollHeight > 0) input.style.height = `${input.scrollHeight}px`;
 }
 
 export function createFrontmatterTextarea(text: string, onCommit: (next: string) => void) {
@@ -210,9 +211,13 @@ export function createFrontmatterTextarea(text: string, onCommit: (next: string)
   input.defaultValue = text;
   input.spellcheck = false;
   input.rows = Math.max(3, text.split('\n').length);
+  input.addEventListener('input', () => syncFrontmatterTextareaHeight(input));
   input.addEventListener('blur', () => {
     if (input.value !== text) onCommit(input.value);
   });
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => syncFrontmatterTextareaHeight(input));
+  }
   return input;
 }
 
